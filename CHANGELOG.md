@@ -1,7 +1,12 @@
 # Promene (patch notes)
 
-Svaka verzija ima git tag (`v0.5`, ...). Novu granu od određene verzije:
-`git switch -c moja-grana v0.5`
+Svaka verzija ima svoju granu `release/vX.Y` (npr. `release/v0.5`) koja pokazuje tačno na tu verziju;
+razvoj se nastavlja na grani `main`. Novu granu od određene verzije:
+
+```
+git fetch origin
+git switch -c moja-grana origin/release/v0.5
+```
 
 ## v0.5 — 2026-11-20
 **Allred skor za ER i PR**
