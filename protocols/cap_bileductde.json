@@ -233,11 +233,19 @@
      },
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "gastric",
+       "label": "Želudačni",
+       "label_en": "Gastric"
+      },
+      {
+       "id": "pancreatobiliary",
+       "label": "Pankreatobilijarni",
+       "label_en": "Pancreatobiliary"
+      },
+      {
+       "id": "intestinal",
+       "label": "Intestinalni",
+       "label_en": "Intestinal"
       },
       {
        "id": "mixed",
@@ -425,21 +433,46 @@
       },
       {
        "id": "invades_other_adjacent_structu_2",
+       "label": "Invadira druge susedne strukture – duodenum",
+       "label_en": "Invades other adjacent structure(s) – duodenum"
+      },
+      {
+       "id": "invades_other_adjacent_structu_3",
+       "label": "Invadira druge susedne strukture – ampula",
+       "label_en": "Invades other adjacent structure(s) – ampulla"
+      },
+      {
+       "id": "invades_other_adjacent_structu_4",
+       "label": "Invadira druge susedne strukture – želudac",
+       "label_en": "Invades other adjacent structure(s) – stomach"
+      },
+      {
+       "id": "invades_other_adjacent_structu_5",
+       "label": "Invadira druge susedne strukture – žučna kesa",
+       "label_en": "Invades other adjacent structure(s) – gallbladder"
+      },
+      {
+       "id": "invades_other_adjacent_structu_6",
+       "label": "Invadira druge susedne strukture – omentum",
+       "label_en": "Invades other adjacent structure(s) – omentum"
+      },
+      {
+       "id": "invades_other_adjacent_structu_7",
        "label": "Invadira druge susedne strukture – celijačno stablo",
        "label_en": "Invades other adjacent structure(s) – celiac axis"
       },
       {
-       "id": "invades_other_adjacent_structu_3",
+       "id": "invades_other_adjacent_structu_8",
        "label": "Invadira druge susedne strukture – gornja mezenterična arterija",
        "label_en": "Invades other adjacent structure(s) – superior mesenteric artery"
       },
       {
-       "id": "invades_other_adjacent_structu_4",
+       "id": "invades_other_adjacent_structu_9",
        "label": "Invadira druge susedne strukture – zajednička hepatična arterija",
        "label_en": "Invades other adjacent structure(s) – common hepatic artery"
       },
       {
-       "id": "invades_other_adjacent_structu_5",
+       "id": "invades_other_adjacent_structu_10",
        "label": "Invadira druge susedne strukture – drugo (navesti)",
        "label_en": "Invades other adjacent structure(s) – other (specify)",
        "input": "text"
@@ -510,8 +543,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -532,8 +569,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -1323,7 +1364,8 @@
        "label_en": "pM1: Distant metastasis",
        "code": "pM1"
       }
-     ]
+     ],
+     "suggest": "generic_pm"
     }
    ]
   },
@@ -1346,8 +1388,12 @@
       {
        "id": "choledochal_cyst",
        "label": "Holedohusna cista",
-       "label_en": "Choledochal cyst",
-       "input": "text"
+       "label_en": "Choledochal cyst"
+      },
+      {
+       "id": "dysplasia",
+       "label": "Displazija",
+       "label_en": "Dysplasia"
       },
       {
        "id": "primary_sclerosing_cholangitis",

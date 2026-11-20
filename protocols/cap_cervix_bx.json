@@ -206,8 +206,12 @@
       {
        "id": "endometrioid_adenocarcinoma_no",
        "label": "Endometrioidni adenokarcinom, NOS",
-       "label_en": "Endometrioid adenocarcinoma, NOS",
-       "input": "text"
+       "label_en": "Endometrioid adenocarcinoma, NOS"
+      },
+      {
+       "id": "carcinosarcoma",
+       "label": "Karcinosarkom",
+       "label_en": "Carcinosarcoma"
       },
       {
        "id": "adenosquamous_carcinoma",
@@ -469,8 +473,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "equivocal",
@@ -854,8 +862,12 @@
       {
        "id": "endocervical_adenocarcinoma_in",
        "label": "Endocervikalni adenokarcinom in situ",
-       "label_en": "Endocervical adenocarcinoma in situ",
-       "input": "text"
+       "label_en": "Endocervical adenocarcinoma in situ"
+      },
+      {
+       "id": "inflammation",
+       "label": "Inflamacija",
+       "label_en": "Inflammation"
       },
       {
        "id": "other",
@@ -869,8 +881,20 @@
      "id": "p16_immunohistochemistry",
      "label": "p16 imunohistohemija",
      "label_en": "p16 Immunohistochemistry",
-     "type": "text",
-     "required": false
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "positive",
+       "label": "Pozitivan",
+       "label_en": "Positive"
+      },
+      {
+       "id": "negative",
+       "label": "Negativan",
+       "label_en": "Negative"
+      }
+     ]
     }
    ]
   },

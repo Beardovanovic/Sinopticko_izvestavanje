@@ -20,15 +20,13 @@
      "id": "prior_therapy",
      "label": "Prethodna terapija",
      "label_en": "Prior Therapy",
-     "type": "choice",
+     "type": "multi",
      "required": false,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "none",
+       "label": "Nema",
+       "label_en": "None"
       },
       {
        "id": "surgery",
@@ -111,10 +109,19 @@
        "input": "text"
       },
       {
+       "id": "palatectomy",
+       "label": "Palatektomija",
+       "label_en": "Palatectomy"
+      },
+      {
        "id": "base_of_tongue_resection",
        "label": "Resekcija korena jezika",
-       "label_en": "Base of tongue resection",
-       "input": "text"
+       "label_en": "Base of tongue resection"
+      },
+      {
+       "id": "tonsillectomy",
+       "label": "Tonzilektomija",
+       "label_en": "Tonsillectomy"
       },
       {
        "id": "endoscopic_endonasal_resection",
@@ -156,8 +163,12 @@
       {
        "id": "total_laryngectomy",
        "label": "Totalna laringektomija",
-       "label_en": "Total laryngectomy",
-       "input": "text"
+       "label_en": "Total laryngectomy"
+      },
+      {
+       "id": "laryngopharyngectomy",
+       "label": "Laringofaringektomija",
+       "label_en": "Laryngopharyngectomy"
       },
       {
        "id": "other",
@@ -214,11 +225,9 @@
      "required": true,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "unifocal",
+       "label": "Unifokalno",
+       "label_en": "Unifocal"
       },
       {
        "id": "multifocal",
@@ -461,8 +470,12 @@
       {
        "id": "soft_palate",
        "label": "Meko nepce",
-       "label_en": "Soft palate",
-       "input": "text"
+       "label_en": "Soft palate"
+      },
+      {
+       "id": "uvula",
+       "label": "Uvula",
+       "label_en": "Uvula"
       },
       {
        "id": "lateral_wall_of_oropharynx",
@@ -472,8 +485,12 @@
       {
        "id": "posterior_wall_of_oropharynx",
        "label": "Zadnji zid orofarinksa",
-       "label_en": "Posterior wall of oropharynx",
-       "input": "text"
+       "label_en": "Posterior wall of oropharynx"
+      },
+      {
+       "id": "vallecula",
+       "label": "Valekula",
+       "label_en": "Vallecula"
       },
       {
        "id": "epiglottis_anterior_surface",
@@ -503,8 +520,12 @@
       {
        "id": "aryepiglottic_fold_hypopharyng",
        "label": "Ariepiglotični nabor, hipofaringealna strana",
-       "label_en": "Aryepiglottic fold, hypopharyngeal aspect",
-       "input": "text"
+       "label_en": "Aryepiglottic fold, hypopharyngeal aspect"
+      },
+      {
+       "id": "postcricoid",
+       "label": "Postkrikoidno",
+       "label_en": "Postcricoid"
       },
       {
        "id": "posterior_wall_of_hypopharynx",
@@ -539,8 +560,12 @@
       {
        "id": "false_vocal_cord",
        "label": "Lažna glasna žica",
-       "label_en": "False vocal cord",
-       "input": "text"
+       "label_en": "False vocal cord"
+      },
+      {
+       "id": "ventricle",
+       "label": "Komora",
+       "label_en": "Ventricle"
       }
      ]
     },
@@ -683,15 +708,23 @@
      "id": "tumor_laterality",
      "label": "Lateralnost tumora",
      "label_en": "Tumor Laterality",
-     "type": "choice",
+     "type": "multi",
      "required": true,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "right",
+       "label": "Desno",
+       "label_en": "Right"
+      },
+      {
+       "id": "left",
+       "label": "Levo",
+       "label_en": "Left"
+      },
+      {
+       "id": "midline",
+       "label": "Srednja linija",
+       "label_en": "Midline"
       },
       {
        "id": "not_specified",
@@ -731,11 +764,19 @@
      "note": "C",
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "desmoplastic",
+       "label": "Dezmoplastični",
+       "label_en": "Desmoplastic"
+      },
+      {
+       "id": "lentiginous",
+       "label": "Lentiginozni",
+       "label_en": "Lentiginous"
+      },
+      {
+       "id": "nodular",
+       "label": "Nodularni",
+       "label_en": "Nodular"
       },
       {
        "id": "other",
@@ -762,8 +803,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       }
      ]
     },
@@ -798,8 +843,17 @@
       {
        "id": "deep_soft_tissues_or_muscle",
        "label": "Duboka meka tkiva ili mišić",
-       "label_en": "Deep soft tissues or muscle",
-       "input": "text"
+       "label_en": "Deep soft tissues or muscle"
+      },
+      {
+       "id": "cartilage",
+       "label": "Hrskavica",
+       "label_en": "Cartilage"
+      },
+      {
+       "id": "bone",
+       "label": "Kost",
+       "label_en": "Bone"
       },
       {
        "id": "overlying_skin",
@@ -816,11 +870,14 @@
      "required": true,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "brain",
+       "label": "Mozak",
+       "label_en": "Brain"
+      },
+      {
+       "id": "dura",
+       "label": "Dura",
+       "label_en": "Dura"
       },
       {
        "id": "skull_base",
@@ -913,8 +970,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -1978,8 +2039,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -2005,8 +2070,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       }
      ]
     },
@@ -2325,7 +2394,8 @@
        "label_en": "pM1: Distant metastasis present",
        "code": "pM1"
       }
-     ]
+     ],
+     "suggest": "generic_pm"
     }
    ]
   },

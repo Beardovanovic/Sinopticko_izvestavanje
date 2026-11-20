@@ -31,8 +31,12 @@
       {
        "id": "anorectal_junction",
        "label": "Anorektalni prelaz",
-       "label_en": "Anorectal junction",
-       "input": "text"
+       "label_en": "Anorectal junction"
+      },
+      {
+       "id": "rectum",
+       "label": "Rektum",
+       "label_en": "Rectum"
       },
       {
        "id": "perianal_skin",
@@ -91,11 +95,14 @@
      "note": "A",
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "intact",
+       "label": "Očuvano (intact)",
+       "label_en": "Intact"
+      },
+      {
+       "id": "fragmented",
+       "label": "Fragmentisan",
+       "label_en": "Fragmented"
       },
       {
        "id": "other",
@@ -111,6 +118,12 @@
      "label_en": "Number of Fragments",
      "type": "choice",
      "required": false,
+     "show_if": {
+      "item": "specimen_integrity",
+      "in": [
+       "fragmented"
+      ]
+     },
      "options": [
       {
        "id": "specify_number",
@@ -194,8 +207,12 @@
       {
        "id": "verrucous_squamous_cell_carcin",
        "label": "Verukozni skvamocelularni karcinom",
-       "label_en": "Verrucous squamous cell carcinoma",
-       "input": "text"
+       "label_en": "Verrucous squamous cell carcinoma"
+      },
+      {
+       "id": "adenocarcinoma",
+       "label": "Adenokarcinom",
+       "label_en": "Adenocarcinoma"
       },
       {
        "id": "large_cell_neuroendocrine_carc",
@@ -422,8 +439,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -443,8 +464,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",

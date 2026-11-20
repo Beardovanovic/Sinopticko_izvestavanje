@@ -110,11 +110,9 @@
      "required": true,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "debulking",
+       "label": "Citoredukcija (debulking)",
+       "label_en": "Debulking"
       },
       {
        "id": "gross_total_resection",
@@ -276,8 +274,12 @@
       {
        "id": "embryonal_carcinoma",
        "label": "Embrionalni karcinom",
-       "label_en": "Embryonal carcinoma",
-       "input": "text"
+       "label_en": "Embryonal carcinoma"
+      },
+      {
+       "id": "choriocarcinoma",
+       "label": "Horiokarcinom",
+       "label_en": "Choriocarcinoma"
       },
       {
        "id": "mixed_germ_cell_tumor",
@@ -393,8 +395,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -466,8 +472,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -487,8 +497,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -521,8 +535,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -541,7 +559,7 @@
      "show_if": {
       "item": "to_include_necrosis_fibrosis_and_other_t",
       "in": [
-       "not_identified"
+       "present"
       ]
      },
      "options": [
@@ -574,7 +592,7 @@
      "show_if": {
       "item": "to_include_necrosis_fibrosis_and_other_t",
       "in": [
-       "not_identified"
+       "present"
       ]
      },
      "options": [
@@ -607,7 +625,7 @@
      "show_if": {
       "item": "to_include_necrosis_fibrosis_and_other_t",
       "in": [
-       "not_identified"
+       "present"
       ]
      },
      "options": [
@@ -1205,8 +1223,17 @@
       {
        "id": "not_known",
        "label": "Nije poznato",
-       "label_en": "Not known",
-       "input": "text"
+       "label_en": "Not known"
+      },
+      {
+       "id": "klinefelter",
+       "label": "Klinefelter",
+       "label_en": "Klinefelter"
+      },
+      {
+       "id": "down",
+       "label": "Daun",
+       "label_en": "Down"
       },
       {
        "id": "gonadal_dysgenesis",
@@ -1280,8 +1307,22 @@
       {
        "id": "not_performed",
        "label": "Nije urađeno",
-       "label_en": "Not performed",
-       "input": "text"
+       "label_en": "Not performed"
+      },
+      {
+       "id": "positive",
+       "label": "Pozitivan",
+       "label_en": "Positive"
+      },
+      {
+       "id": "negative",
+       "label": "Negativan",
+       "label_en": "Negative"
+      },
+      {
+       "id": "pending",
+       "label": "U toku",
+       "label_en": "Pending"
       }
      ]
     },
@@ -1295,8 +1336,22 @@
       {
        "id": "not_performed",
        "label": "Nije urađeno",
-       "label_en": "Not performed",
-       "input": "text"
+       "label_en": "Not performed"
+      },
+      {
+       "id": "positive",
+       "label": "Pozitivan",
+       "label_en": "Positive"
+      },
+      {
+       "id": "negative",
+       "label": "Negativan",
+       "label_en": "Negative"
+      },
+      {
+       "id": "pending",
+       "label": "U toku",
+       "label_en": "Pending"
       }
      ]
     },
@@ -1310,8 +1365,22 @@
       {
        "id": "not_performed",
        "label": "Nije urađeno",
-       "label_en": "Not performed",
-       "input": "text"
+       "label_en": "Not performed"
+      },
+      {
+       "id": "positive",
+       "label": "Pozitivan",
+       "label_en": "Positive"
+      },
+      {
+       "id": "negative",
+       "label": "Negativan",
+       "label_en": "Negative"
+      },
+      {
+       "id": "pending",
+       "label": "U toku",
+       "label_en": "Pending"
       }
      ]
     },
@@ -1325,8 +1394,22 @@
       {
        "id": "not_performed",
        "label": "Nije urađeno",
-       "label_en": "Not performed",
-       "input": "text"
+       "label_en": "Not performed"
+      },
+      {
+       "id": "positive",
+       "label": "Pozitivan",
+       "label_en": "Positive"
+      },
+      {
+       "id": "negative",
+       "label": "Negativan",
+       "label_en": "Negative"
+      },
+      {
+       "id": "pending",
+       "label": "U toku",
+       "label_en": "Pending"
       }
      ]
     },
@@ -1340,8 +1423,22 @@
       {
        "id": "not_performed",
        "label": "Nije urađeno",
-       "label_en": "Not performed",
-       "input": "text"
+       "label_en": "Not performed"
+      },
+      {
+       "id": "positive",
+       "label": "Pozitivan",
+       "label_en": "Positive"
+      },
+      {
+       "id": "negative",
+       "label": "Negativan",
+       "label_en": "Negative"
+      },
+      {
+       "id": "pending",
+       "label": "U toku",
+       "label_en": "Pending"
       }
      ]
     },
@@ -1355,8 +1452,22 @@
       {
        "id": "not_performed",
        "label": "Nije urađeno",
-       "label_en": "Not performed",
-       "input": "text"
+       "label_en": "Not performed"
+      },
+      {
+       "id": "positive",
+       "label": "Pozitivan",
+       "label_en": "Positive"
+      },
+      {
+       "id": "negative",
+       "label": "Negativan",
+       "label_en": "Negative"
+      },
+      {
+       "id": "pending",
+       "label": "U toku",
+       "label_en": "Pending"
       }
      ]
     },
@@ -1370,8 +1481,22 @@
       {
        "id": "not_performed",
        "label": "Nije urađeno",
-       "label_en": "Not performed",
-       "input": "text"
+       "label_en": "Not performed"
+      },
+      {
+       "id": "positive",
+       "label": "Pozitivan",
+       "label_en": "Positive"
+      },
+      {
+       "id": "negative",
+       "label": "Negativan",
+       "label_en": "Negative"
+      },
+      {
+       "id": "pending",
+       "label": "U toku",
+       "label_en": "Pending"
       }
      ]
     },
@@ -1385,8 +1510,22 @@
       {
        "id": "not_performed",
        "label": "Nije urađeno",
-       "label_en": "Not performed",
-       "input": "text"
+       "label_en": "Not performed"
+      },
+      {
+       "id": "positive",
+       "label": "Pozitivan",
+       "label_en": "Positive"
+      },
+      {
+       "id": "negative",
+       "label": "Negativan",
+       "label_en": "Negative"
+      },
+      {
+       "id": "pending",
+       "label": "U toku",
+       "label_en": "Pending"
       }
      ]
     },
@@ -1400,8 +1539,22 @@
       {
        "id": "not_performed",
        "label": "Nije urađeno",
-       "label_en": "Not performed",
-       "input": "text"
+       "label_en": "Not performed"
+      },
+      {
+       "id": "positive",
+       "label": "Pozitivan",
+       "label_en": "Positive"
+      },
+      {
+       "id": "negative",
+       "label": "Negativan",
+       "label_en": "Negative"
+      },
+      {
+       "id": "pending",
+       "label": "U toku",
+       "label_en": "Pending"
       }
      ]
     },
@@ -1434,8 +1587,12 @@
       {
        "id": "not_performed",
        "label": "Nije urađeno",
-       "label_en": "Not performed",
-       "input": "text"
+       "label_en": "Not performed"
+      },
+      {
+       "id": "pending",
+       "label": "U toku",
+       "label_en": "Pending"
       },
       {
        "id": "normal_karyotype",
@@ -1477,8 +1634,12 @@
       {
        "id": "not_performed",
        "label": "Nije urađeno",
-       "label_en": "Not performed",
-       "input": "text"
+       "label_en": "Not performed"
+      },
+      {
+       "id": "pending",
+       "label": "U toku",
+       "label_en": "Pending"
       },
       {
        "id": "serum_alpha_fetoprotein",

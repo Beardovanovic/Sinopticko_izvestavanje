@@ -43,7 +43,7 @@ def test_breast_complete_case(protocols):
     assert [i.id for i in p.missing_required(BREAST)] == []
     text = p.render_text(BREAST, {"case_number": "H-1"})
     assert "Najveći kontinuirani fokus invazivnog karcinoma: 17 mm" in text
-    assert "pTNM (AJCC 8): pT1c pN1a(sn)" in text
+    assert "pTNM (AJCC 8): pT1cN1a(sn)" in text
     # hidden conditional items not shown (no DCIS percent given, tumour extent n/a)
     assert "Status kože" not in text
 
@@ -121,7 +121,7 @@ def test_chained_visibility(protocols):
 def test_y_prefix(protocols):
     p = protocols["breast_invasive_res"]
     a = dict(BREAST, modifier=["y"], treatment_breast="response", treatment_ln="response")
-    assert "ypT1c ypN1a(sn)" in p.render_text(a)
+    assert "ypT1cN1a(sn)" in p.render_text(a)
 
 
 def test_exports_and_db(protocols, tmp_path):
@@ -253,6 +253,67 @@ def test_converted_tnm_summary(protocols):
     pt = next(o.id for o in p.item("pt_category").options if o.code == "pT3")
     pn = next(o.id for o in p.item("pn_category").options if o.code == "pN1")
     text = p.render_text({"pt_category": pt, "pn_category": pn, "modified_classification": ["y"]})
-    assert "pTNM (AJCC-UICC 8): ypT3 ypN1" in text
+    assert "pTNM (AJCC-UICC 8): ypT3N1" in text
     a = {"pt_category": pt, "pn_category": pn, "_excluded": ["pn_category"]}
     assert "pTNM (AJCC-UICC 8): pT3\n" in p.render_text(a) + "\n"
+
+
+def test_compact_tnm_and_pm_suggestions(protocols):
+    assert calculators.compact_tnm("y", "pT4b", "pN2a", "pM1c") == "ypT4bN2aM1c"
+    assert calculators.compact_tnm("", "", "pN1", "") == "pN1"
+    crc = protocols["colorectal_res"]
+    assert crc.suggestions({"distant_sites": ["liver"]})["pm"][0] == "pM1a"
+    assert crc.suggestions({"distant_sites": ["liver", "nonregional_ln"]})["pm"][0] == "pM1b"
+    assert crc.suggestions({"distant_sites": ["liver", "peritoneum"]})["pm"][0] == "pM1c"
+    assert crc.suggestions({"distant_sites": ["na"]})["pm"][0] == "na"
+    br = protocols["breast_invasive_res"]
+    assert br.suggestions({"distant_sites": ["bone"]})["pm"][0] == "pM1"
+    net = protocols["panc_endo"]
+    code = lambda a: net.item("pm_category").option(net.suggestions(a)["pm_category"][0]).code
+    assert code({"distant_site_involved_if_applicable": ["liver"]}) == "pM1a"
+    assert code({"distant_site_involved_if_applicable": ["lung"]}) == "pM1b"
+    assert code({"distant_site_involved_if_applicable": ["liver", "bone"]}) == "pM1c"
+    st = protocols["stomach"]
+    s = st.suggestions({"distant_site_involved_if_applicable": ["liver"]})
+    assert st.item("pm_category").option(s["pm_category"][0]).code == "pM1"
+
+
+def test_staging_notes(protocols):
+    assert "pM1c1" in protocols["colorectal_res"].item("pm").staging_note
+    assert "LCIS" in protocols["breast_invasive_res"].item("pt").staging_note
+    assert protocols["testis"].item("pt_category").staging_note
+    assert protocols["uterus"].item("pt_category").staging_note
+    assert protocols["lung"].item("pt_category").staging_note is None   # CAP = AJCC 9 = UICC 9
+
+
+def test_extended_tnm(protocols):
+    p = protocols["colorectal_res"]
+    a = {"pt": "pT4b", "pn": "pN2a", "pm": "pM1c", "lvi": ["small", "large_extramural"],
+         "pni": "present", "budding": "high", "margin_invasive": "negative", "grade": "g3",
+         "mmr_done": "done", "mmr_interpretation": "proficient", "tumor_deposits": "present",
+         "deposits_number": "exact", "deposits_number:exact": "2"}
+    assert "Prošireni" not in p.render_text(a)                      # off by default
+    a["_ext_tnm"] = "uicc"
+    assert "Prošireni TNM: pT4bN2aM1c L1 V1 Pn1 G3 R0 | Bd3 TD2 pMMR" in p.render_text(a)
+    a["_ext_tnm"] = "compact"
+    assert "Prošireni TNM: pT4bN2aM1cL1V1Pn1G3R0Bd3TD2pMMR" in p.render_text(a)
+    a.update(lvi=["nos"], _ext_tnm="uicc")
+    assert " LV1 Pn1" in p.render_text(a)
+    b = protocols["breast_invasive_res"]
+    t = b.render_text({"pt": "pT1c", "pn": "pN0", "lvi": "not_identified", "overall_grade": "g2", "histologic_type": "nst",
+                       "margin_invasive": "gt2", "er": "positive", "pr": "positive",
+                       "her2_ihc": "1plus", "_ext_tnm": "uicc"})
+    assert "Prošireni TNM: pT1cN0 L0 V0 G2 R0 | ER+ PR+ HER2 1+" in t
+    s = protocols["stomach"]
+    pt = next(o.id for o in s.item("pt_category").options if o.code == "pT3")
+    t = s.render_text({"pt_category": pt, "perineural_invasion": "present",
+                       "lymphatic_and_or_vascular_invasion": ["not_identified"],
+                       "histologic_grade": "g3_poorly_differentiated", "_ext_tnm": "uicc"})
+    assert "Prošireni TNM: pT3 L0 V0 Pn1 G3" in t
+
+
+def test_converter_keeps_present_option(protocols):
+    # regression: "___ Present" used to be merged into the previous option
+    opts = [o.id for o in protocols["ampulla"].item("perineural_invasion").options]
+    assert "present" in opts
+    assert "dog1" in [o.id for o in protocols["gist"].item("immunohistochemical_studies").options]

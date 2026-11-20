@@ -54,11 +54,14 @@
      "required": true,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "right",
+       "label": "Desno",
+       "label_en": "Right"
+      },
+      {
+       "id": "left",
+       "label": "Levo",
+       "label_en": "Left"
       },
       {
        "id": "not_specified",
@@ -200,11 +203,9 @@
      "note": "C",
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "none",
+       "label": "Nema",
+       "label_en": "None"
       },
       {
        "id": "mild",
@@ -233,23 +234,19 @@
      "id": "stromal_overgrowth",
      "label": "Prerastanje strome",
      "label_en": "Stromal Overgrowth",
-     "type": "header",
-     "required": true,
-     "note": "D"
-    },
-    {
-     "id": "stromal_overgrowth_is_present_when_there",
-     "label": "Prerastanje strome je prisutno kada postoji najmanje jedno polje malog uvećanja (objektiv 4× i okular 10× ili 22,9 mm²) koje sadrži samo stromu bez epitelnih elemenata. Proširenje strome usled edema, infarkta i miksoidne promene ne treba uzimati u obzir pri proceni prerastanja strome.",
-     "label_en": "Stromal overgrowth is present when there is at least one low-power microscopic field (4x objective and 10x eyepiece or 22.9 mm2) that contains stroma only without epithelial elements. Expansion of the stroma due to edema, infarction, and myxoid change should not be considered in assessing stromal overgrowth.",
      "type": "choice",
      "required": true,
+     "note": "D",
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "absent",
+       "label": "Odsutno",
+       "label_en": "Absent"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -302,8 +299,12 @@
       {
        "id": "infiltrative_focal_limited",
        "label": "Infiltrativni (permeativni) – fokalno / ograničeno",
-       "label_en": "Infiltrative (permeative) – focal / limited",
-       "input": "text"
+       "label_en": "Infiltrative (permeative) – focal / limited"
+      },
+      {
+       "id": "infiltrative_extensive",
+       "label": "Infiltrativni (permeativni) – opsežno",
+       "label_en": "Infiltrative (permeative) – extensive"
       },
       {
        "id": "cannot_be_determined",
@@ -329,8 +330,17 @@
       {
        "id": "liposarcoma",
        "label": "Liposarkom (osim dobro diferentovanog liposarkoma)",
-       "label_en": "Liposarcoma (excluding well-differentiated liposarcoma)",
-       "input": "text"
+       "label_en": "Liposarcoma (excluding well-differentiated liposarcoma)"
+      },
+      {
+       "id": "osteosarcoma",
+       "label": "Osteosarkom",
+       "label_en": "Osteosarcoma"
+      },
+      {
+       "id": "chondrosarcoma",
+       "label": "Hondrosarkom",
+       "label_en": "Chondrosarcoma"
       },
       {
        "id": "other",
@@ -351,8 +361,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       }
      ]
     },
@@ -924,7 +938,8 @@
        "label_en": "pM1: Distant metastasis",
        "code": "pM1"
       }
-     ]
+     ],
+     "suggest": "generic_pm"
     }
    ]
   },

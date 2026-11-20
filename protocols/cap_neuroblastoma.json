@@ -141,11 +141,9 @@
      "required": true,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "resection",
+       "label": "Resekcija",
+       "label_en": "Resection"
       },
       {
        "id": "other",
@@ -251,11 +249,9 @@
      "note": "D",
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "neuroblastoma",
+       "label": "Neuroblastom",
+       "label_en": "Neuroblastoma"
       },
       {
        "id": "ganglioneuroblastoma_nodular_s",
@@ -265,8 +261,12 @@
       {
        "id": "ganglioneuroblastoma_intermixe",
        "label": "Ganglioneuroblastom, intermiksni podtip",
-       "label_en": "Ganglioneuroblastoma, intermixed subtype",
-       "input": "text"
+       "label_en": "Ganglioneuroblastoma, intermixed subtype"
+      },
+      {
+       "id": "ganglioneuroma",
+       "label": "Ganglioneurom",
+       "label_en": "Ganglioneuroma"
       },
       {
        "id": "ganglioneuroma_maturing",
@@ -367,14 +367,22 @@
       {
        "id": "not_applicable",
        "label": "Nije primenljivo",
-       "label_en": "Not applicable",
-       "input": "text"
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "undifferentiated",
+       "label": "Nediferentovan",
+       "label_en": "Undifferentiated"
       },
       {
        "id": "poorly_differentiated",
        "label": "Slabo diferentovan",
-       "label_en": "Poorly differentiated",
-       "input": "text"
+       "label_en": "Poorly differentiated"
+      },
+      {
+       "id": "differentiating",
+       "label": "Diferentujući",
+       "label_en": "Differentiating"
       },
       {
        "id": "cannot_be_determined",
@@ -443,8 +451,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -463,7 +475,7 @@
      "show_if": {
       "item": "treatment_effect",
       "in": [
-       "not_identified"
+       "present"
       ]
      },
      "options": [
@@ -495,7 +507,7 @@
      "show_if": {
       "item": "treatment_effect",
       "in": [
-       "not_identified"
+       "present"
       ]
      },
      "options": [
@@ -908,6 +920,11 @@
        "label": "Ne može se odrediti",
        "label_en": "Cannot be determined",
        "input": "text"
+      },
+      {
+       "id": "pending",
+       "label": "U toku",
+       "label_en": "Pending"
       }
      ]
     },
@@ -922,8 +939,12 @@
       {
        "id": "not_performed",
        "label": "Nije urađeno",
-       "label_en": "Not performed",
-       "input": "text"
+       "label_en": "Not performed"
+      },
+      {
+       "id": "pending",
+       "label": "U toku",
+       "label_en": "Pending"
       },
       {
        "id": "segmental_chromosomal_aberrati",
@@ -962,6 +983,11 @@
        "label": "Sekvenciranje (navesti tip, ako je poznat)",
        "label_en": "Sequencing (specify type, if known)",
        "input": "text"
+      },
+      {
+       "id": "microarray",
+       "label": "Mikročip (microarray)",
+       "label_en": "Microarray"
       },
       {
        "id": "other",

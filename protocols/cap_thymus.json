@@ -24,11 +24,9 @@
      "required": true,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "thymectomy",
+       "label": "Timektomija",
+       "label_en": "Thymectomy"
       },
       {
        "id": "partial_thymectomy",
@@ -62,11 +60,9 @@
      "required": true,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "thymus",
+       "label": "Timus",
+       "label_en": "Thymus"
       },
       {
        "id": "other",
@@ -427,8 +423,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -453,8 +453,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -473,7 +477,7 @@
      "show_if": {
       "item": "treatment_effect",
       "in": [
-       "not_identified"
+       "present"
       ]
      },
      "options": [
@@ -588,8 +592,27 @@
       {
        "id": "intrapericardial_pulmonary_vei",
        "label": "Intraperikardne plućne vene",
-       "label_en": "Intrapericardial pulmonary veins",
-       "input": "text"
+       "label_en": "Intrapericardial pulmonary veins"
+      },
+      {
+       "id": "myocardium",
+       "label": "Miokard",
+       "label_en": "Myocardium"
+      },
+      {
+       "id": "trachea",
+       "label": "Traheja",
+       "label_en": "Trachea"
+      },
+      {
+       "id": "esophagus",
+       "label": "Jednjak",
+       "label_en": "Esophagus"
+      },
+      {
+       "id": "diaphragm",
+       "label": "Dijafragma",
+       "label_en": "Diaphragm"
       },
       {
        "id": "other",
@@ -1236,7 +1259,8 @@
        "label_en": "pM1 (subcategory cannot be determined)",
        "code": "pM1"
       }
-     ]
+     ],
+     "suggest": "generic_pm"
     }
    ]
   },
@@ -1254,8 +1278,12 @@
       {
        "id": "age_appropriate_involutional_c",
        "label": "Involutivne promene primerene uzrastu",
-       "label_en": "Age-appropriate involutional changes",
-       "input": "text"
+       "label_en": "Age-appropriate involutional changes"
+      },
+      {
+       "id": "fibrosis",
+       "label": "Fibroza",
+       "label_en": "Fibrosis"
       },
       {
        "id": "follicular_thymic_hyperplasia",

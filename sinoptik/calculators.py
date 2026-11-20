@@ -3,6 +3,8 @@ Suggestions are only shown to the pathologist; they are never applied
 automatically."""
 from __future__ import annotations
 
+import re
+
 
 def _num(answers, key):
     try:
@@ -286,12 +288,12 @@ def mmr_interpretation(a):
 
 # ----------------------------------------------------------------- summaries
 
-def tnm_summary(protocol, a):
-    """Composite pTNM line, e.g. 'pTNM (AJCC 8): ypT1c(m) pN1a(sn)'.
+def tnm_core(protocol, a) -> str | None:
+    """Compact pTNM string (e.g. 'ypT1c(m)N1a(sn)M1') from the answered pT/pN/pM items.
 
     Works for the hand-made protocols (items pt / pn / pm, modifier, t_suffix,
     n_suffix) and for the CAP-converted ones (pt_category[_N], pn_category,
-    pm_category, modified_classification)."""
+    pm_category, modified_classification); the first visible answered pT item wins."""
     excluded = set(a.get("_excluded") or [])
 
     def code(*prefixes):
@@ -316,20 +318,294 @@ def tnm_summary(protocol, a):
     prefix = "".join(m for m in ("r", "y") if m in mods)
     t_suffix = "(m)" if a.get("t_suffix") == "m" else ""
     n_suffix = "".join(f"({s})" for s in ("sn", "f") if s in (a.get("n_suffix") or []))
-    parts = []
-    if pt:
-        parts.append(prefix + pt + t_suffix)
-    if pn:
-        parts.append(prefix + pn + n_suffix)
     pm = code("pm", "pm_category")
-    if pm:
-        parts.append(pm)
+    return compact_tnm(prefix, pt + t_suffix if pt else "", pn + n_suffix if pn else "", pm)
+
+
+def tnm_summary(protocol, a):
+    """Composite pTNM line, e.g. 'pTNM (AJCC 8): ypT1c(m)N1a(sn)' (+ optional extended line)."""
+    core = tnm_core(protocol, a)
+    if not core:
+        return None
     staging = protocol.staging.split(",")[0].strip() or "AJCC"
-    return f"pTNM ({staging}): " + " ".join(parts)
+    line = f"pTNM ({staging}): {core}"
+    ext = extended_tnm(protocol, a, core)
+    return line + ("\n" + ext if ext else "")
+
+
+def compact_tnm(prefix: str, t: str, n: str, m: str) -> str:
+    """Join categories the way pathologists write them: ypT1c(m)N1a(sn)M1 –
+    the 'p' (and y/r) is written once, in front of the first category."""
+    out = ""
+    for part in (t, n, m):
+        if not part:
+            continue
+        if out and part[:1] == "p" and part[1:2] in "TNM":
+            part = part[1:]
+        out += part
+    return prefix + out
 
 
 def _fmt(x):
     return f"{x:g}".replace(".", ",")
+
+
+# ---------------------------------------------------------------- extended TNM
+# Optional line combining pTNM with the UICC TNM descriptors (L, V, Pn, G, R) and
+# site-specific prognostic / predictive factors, e.g.
+#   UICC style:    Prošireni TNM: pT4bN2aM1c L1 V1 Pn1 G3 R0 | Bd3 TD2 dMMR
+#   compact style: Prošireni TNM: pT4bN2aM1cL1V1Pn1G3R0Bd3TD2dMMR
+# Turned on per case with answers["_ext_tnm"] = "uicc" | "compact".
+EXT_KEY = "_ext_tnm"
+
+
+def _vals(a, item_id):
+    v = a.get(item_id)
+    if v is None:
+        return set()
+    return {v} if isinstance(v, str) else set(v)
+
+
+def _visible(protocol, a, item_id):
+    try:
+        it = protocol.item(item_id)
+    except KeyError:
+        return False
+    return protocol.is_visible(it, a) and item_id not in set(a.get("_excluded") or [])
+
+
+def _lv_from_options(sel: set[str]) -> list[str]:
+    """Map CAP lymphovascular answers to UICC L / V (LV1 when the type is not stated)."""
+    if not sel:
+        return []
+    if all(s.startswith(("not_identified", "none")) for s in sel):
+        return ["L0", "V0"]
+    if all(s.startswith(("cannot", "cnd")) for s in sel):
+        return ["LX", "VX"]
+    lym = any(k in s for s in sel for k in ("small", "lymphatic", "lymph"))
+    ven = any(k in s for s in sel for k in ("large", "venous", "vein", "angioinvasion", "vascular_invasion"))
+    if not lym and not ven:
+        return ["LV1"]          # present, type not specified (not an official UICC symbol)
+    return [("L1" if lym else "L0"), ("V1" if ven else "V0")]
+
+
+def _pn(sel):
+    if not sel:
+        return []
+    s = next(iter(sel))
+    if s.startswith("not_identified"):
+        return ["Pn0"]
+    if s.startswith("present"):
+        return ["Pn1"]
+    if s.startswith(("cannot", "cnd")):
+        return ["PnX"]
+    return []
+
+
+def _grade(sel):
+    for s in sel:
+        m = re.match(r"^g([1-4x])", s)
+        if m:
+            return ["G" + m.group(1).upper()]
+    return []
+
+
+def _descriptors_colorectal(protocol, a):
+    d, x = [], []
+    if _visible(protocol, a, "lvi"):
+        sel = _vals(a, "lvi")
+        if "nos" in sel and not sel & {"small", "large_intramural", "large_extramural"}:
+            d.append("LV1")
+        else:
+            d += _lv_from_options(sel - {"nos"})
+    if _visible(protocol, a, "pni"):
+        d += _pn(_vals(a, "pni"))
+    if _visible(protocol, a, "grade"):
+        d += _grade(_vals(a, "grade"))
+    if _visible(protocol, a, "margin_invasive"):
+        d += {"negative": ["R0"], "involved": ["R1"], "cnd": ["RX"]}.get(a.get("margin_invasive"), [])
+    if _visible(protocol, a, "budding"):
+        b = {"low": "Bd1", "intermediate": "Bd2", "high": "Bd3"}.get(a.get("budding"))
+        if b:
+            x.append(b)
+    if _visible(protocol, a, "tumor_deposits") and a.get("tumor_deposits") == "present":
+        n = _num(a, "deposits_number:exact") if a.get("deposits_number") == "exact" else None
+        x.append(f"TD{int(n)}" if n else "TD+")
+    if _visible(protocol, a, "mmr_interpretation") and a.get("mmr_interpretation"):
+        x.append("pMMR" if a["mmr_interpretation"] == "proficient" else "dMMR")
+    return d, x
+
+
+def _descriptors_breast(protocol, a):
+    d, x = [], []
+    if _visible(protocol, a, "lvi"):
+        sel = _vals(a, "lvi")
+        d += (["L0", "V0"] if sel == {"not_identified"} else ["LX", "VX"] if sel == {"cnd"}
+              else ["LV1"] if sel & {"focal", "extensive"} else [])
+    if _visible(protocol, a, "overall_grade"):
+        d += _grade(_vals(a, "overall_grade"))
+    if a.get("inv_margin_ink") == "specify":
+        d.append("R1")
+    elif a.get("margin_invasive") in ("gt2", "within2"):
+        d.append("R0")
+    elif a.get("margin_invasive") == "cnd":
+        d.append("RX")
+    er = {"positive": "ER+", "low": "ER low+", "negative": "ER−"}.get(a.get("er"))
+    pr = {"positive": "PR+", "negative": "PR−"}.get(a.get("pr"))
+    x += [v for v in (er, pr) if v]
+    ihc, ish = a.get("her2_ihc"), a.get("her2_ish")
+    her2 = {"0": "HER2 0", "0plus": "HER2 0+", "1plus": "HER2 1+", "3plus": "HER2 3+"}.get(ihc)
+    if ihc == "2plus":
+        her2 = "HER2 2+/ISH+" if ish == "positive" else "HER2 2+/ISH−" if ish == "negative" else "HER2 2+"
+    if her2:
+        x.append(her2)
+    if a.get("ki67") == "exact":
+        k = _num(a, "ki67:exact")
+        if k is not None:
+            x.append(f"Ki-67 {_fmt(k)}%")
+    return d, x
+
+
+_NON_INVASIVE = ("non_invasive", "noninvasive", "dysplasia", "hsil", "in_situ", "intraepi",
+                 "precursor", "paget", "high_grade", "ais", "melanoma_in")
+
+
+def _descriptors_generic(protocol, a):
+    d = []
+    for it in protocol.items():
+        if not protocol.is_visible(it, a) or it.id in set(a.get("_excluded") or []):
+            continue
+        sel = _vals(a, it.id)
+        if not sel:
+            continue
+        iid = it.id
+        if not any(x.startswith(("L", "LV")) for x in d) and (
+                "lymphovascular" in iid or iid.startswith(("lymphatic_and_or_vascular", "lymphatic_invasion"))):
+            d += _lv_from_options(sel)
+        elif "perineural_invasion" == iid and not any(x.startswith("Pn") for x in d):
+            d += _pn(sel)
+        elif iid == "histologic_grade" and not any(x.startswith("G") for x in d):
+            d += _grade(sel)
+        elif "margin_status" in iid and not any(k in iid for k in _NON_INVASIVE) \
+                and not any(x.startswith("R") for x in d):
+            s = next(iter(sel))
+            if s.startswith("all_") or "negative" in s:
+                d.append("R0")
+            elif "present" in s or "involved" in s:
+                d.append("R1")
+            elif s.startswith("cannot"):
+                d.append("RX")
+    order = {"L": 0, "V": 1, "P": 2, "G": 3, "R": 4}
+    return sorted(d, key=lambda t: order.get(t[0], 9)), []
+
+
+def extended_tnm(protocol, a, core=None):
+    style = a.get(EXT_KEY)
+    if style not in ("uicc", "compact"):
+        return None
+    core = core or tnm_core(protocol, a)
+    if not core:
+        return None
+    if protocol.id == "colorectal_res":
+        d, x = _descriptors_colorectal(protocol, a)
+    elif protocol.id == "breast_invasive_res":
+        d, x = _descriptors_breast(protocol, a)
+    else:
+        d, x = _descriptors_generic(protocol, a)
+    if style == "compact":
+        text = core + "".join(d) + "".join(v.replace(" ", "") for v in x)
+    else:
+        text = " ".join([core] + d) + (" | " + " ".join(x) if x else "")
+    return "Prošireni TNM: " + text
+
+
+# ---------------------------------------------------------------- pM
+
+def _sites(a, item_id):
+    v = a.get(item_id)
+    if v is None:
+        return set()
+    return {v} if isinstance(v, str) else set(v)
+
+
+def breast_pm(a):
+    s = _sites(a, "distant_sites")
+    if not s or "cnd" in s and len(s) == 1:
+        return None
+    real = s - {"na", "cnd"}
+    if not real:
+        return "na", "Udaljene metastaze nisu patološki potvrđene"
+    return "pM1", "Histološki potvrđena udaljena metastaza (veća od 0,2 mm)"
+
+
+def crc_pm(a):
+    s = _sites(a, "distant_sites")
+    real = s - {"na", "cnd"}
+    if not s or (not real and "cnd" in s):
+        return None
+    if not real:
+        return "na", "Udaljene metastaze nisu patološki potvrđene"
+    if "peritoneum" in real:
+        uicc = "pM1c1" if real == {"peritoneum"} else "pM1c2"
+        return "pM1c", f"Metastaze na peritonealnoj površini (po UICC TNM 9: {uicc})"
+    if len(real) >= 2:
+        return "pM1b", "Metastaze u dva ili više organa / mesta, bez peritoneuma"
+    if real == {"other"}:
+        return "pM1a", "Jedno mesto „drugo” – ako je zahvaćeno više organa, izabrati pM1b"
+    return "pM1a", "Metastaza u jednom organu / mestu, bez peritoneuma"
+
+
+_NET = {"stomach_net", "panc_endo", "appendix_net", "colorectal_net", "duodamp_net", "jejunum_ileum_net"}
+
+
+def generic_pm(a, protocol):
+    """pM suggestion for CAP-converted protocols from the 'Distant Site(s) Involved' answer."""
+    ds = next((it for it in protocol.items() if it.id.startswith("distant_site")), None)
+    pm = next((it for it in protocol.items() if it.id.startswith("pm_category")), None)
+    if not ds or not pm:
+        return None
+    s = _sites(a, ds.id)
+    if not s:
+        return None
+    na = {o for o in s if o.startswith("not_applicable")}
+    cnd = {o for o in s if o.startswith("cannot_be_determined")}
+    real = s - na - cnd
+    by_code = {o.code: o.id for o in pm.options if o.code}
+    if not real:
+        if cnd:
+            return None
+        na_opt = next((o.id for o in pm.options if o.id.startswith("not_applicable")), None)
+        return (na_opt, "Udaljene metastaze nisu patološki potvrđene") if na_opt else None
+    pid = protocol.id
+    code = why = None
+    if set(by_code) == {"pM1"}:
+        code, why = "pM1", "Patološki potvrđena udaljena metastaza"
+    elif pid in _NET:
+        liver = "liver" in real
+        extra = bool(real - {"liver"})
+        code = "pM1c" if liver and extra else "pM1a" if liver else "pM1b"
+        why = {"pM1a": "Metastaze samo u jetri", "pM1b": "Samo ekstrahepatične metastaze",
+               "pM1c": "Metastaze u jetri i ekstrahepatično"}[code]
+    elif pid == "prostate":
+        code = ("pM1c" if real - {"nonregional_lymph_node", "bone"} else
+                "pM1b" if "bone" in real else "pM1a")
+        why = {"pM1a": "Samo neregionalni limfni čvorovi", "pM1b": "Metastaze u kostima",
+               "pM1c": "Druga mesta, sa ili bez kostiju"}[code]
+    elif pid == "skin_inv_melanoma_res":
+        if "cns_site" in real:
+            code, why = "pM1d", "Metastaza u CNS"
+        elif real & {"liver", "other_non_cns_site", "other"}:
+            code, why = "pM1c", "Visceralna mesta van CNS"
+        elif "lung" in real:
+            code, why = "pM1b", "Metastaza u plućima"
+        else:
+            code, why = "pM1a", "Koža, potkožno / meko tkivo ili neregionalni limfni čvor"
+    if code and code in by_code:
+        return by_code[code], why
+    return None
+
+
+generic_pm.wants_protocol = True
 
 
 SUGGESTERS = {
@@ -345,6 +621,9 @@ SUGGESTERS = {
     "breast_pn": breast_pn,
     "crc_pt": crc_pt,
     "crc_pn": crc_pn,
+    "breast_pm": breast_pm,
+    "crc_pm": crc_pm,
+    "generic_pm": generic_pm,
     "mmr_interpretation": mmr_interpretation,
 }
 

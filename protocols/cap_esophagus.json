@@ -26,8 +26,17 @@
       {
        "id": "endoscopic_resection",
        "label": "Endoskopska resekcija",
-       "label_en": "Endoscopic resection",
-       "input": "text"
+       "label_en": "Endoscopic resection"
+      },
+      {
+       "id": "esophagectomy",
+       "label": "Ezofagektomija",
+       "label_en": "Esophagectomy"
+      },
+      {
+       "id": "esophagogastrectomy",
+       "label": "Ezofagogastrektomija",
+       "label_en": "Esophagogastrectomy"
       },
       {
        "id": "other",
@@ -196,11 +205,9 @@
      "note": "C",
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "adenocarcinoma",
+       "label": "Adenokarcinom",
+       "label_en": "Adenocarcinoma"
       },
       {
        "id": "adenoid_cystic_carcinoma",
@@ -551,8 +558,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -572,8 +583,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -1481,7 +1496,8 @@
        "label_en": "pM1: Distant metastasis",
        "code": "pM1"
       }
-     ]
+     ],
+     "suggest": "generic_pm"
     }
    ]
   },

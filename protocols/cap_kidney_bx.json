@@ -67,11 +67,14 @@
      "required": true,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "right",
+       "label": "Desno",
+       "label_en": "Right"
+      },
+      {
+       "id": "left",
+       "label": "Levo",
+       "label_en": "Left"
       },
       {
        "id": "other",
@@ -102,8 +105,12 @@
       {
        "id": "upper_pole",
        "label": "Gornji pol",
-       "label_en": "Upper pole",
-       "input": "text"
+       "label_en": "Upper pole"
+      },
+      {
+       "id": "middle",
+       "label": "Srednji",
+       "label_en": "Middle"
       },
       {
        "id": "lower_pole",
@@ -375,8 +382,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -395,7 +406,7 @@
      "show_if": {
       "item": "rhabdoid_features",
       "in": [
-       "not_identified"
+       "present"
       ]
      }
     },
@@ -410,8 +421,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -430,7 +445,7 @@
      "show_if": {
       "item": "sarcomatoid_features",
       "in": [
-       "not_identified"
+       "present"
       ]
      }
     },
@@ -445,8 +460,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       }
      ]
     },
@@ -460,8 +479,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",

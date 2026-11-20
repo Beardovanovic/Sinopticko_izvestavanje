@@ -70,8 +70,12 @@
       {
        "id": "radical_hysterectomy",
        "label": "Radikalna histerektomija",
-       "label_en": "Radical hysterectomy",
-       "input": "text"
+       "label_en": "Radical hysterectomy"
+      },
+      {
+       "id": "hysterectomy",
+       "label": "Histerektomija",
+       "label_en": "Hysterectomy"
       },
       {
        "id": "bilateral_salpingo_oophorectom",
@@ -131,8 +135,12 @@
       {
        "id": "vaginal_cuff_resection",
        "label": "Resekcija vaginalnog batrljka",
-       "label_en": "Vaginal cuff resection",
-       "input": "text"
+       "label_en": "Vaginal cuff resection"
+      },
+      {
+       "id": "omentectomy",
+       "label": "Omentektomija",
+       "label_en": "Omentectomy"
       },
       {
        "id": "peritoneal_biopsy",
@@ -160,11 +168,19 @@
      "required": false,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "intact",
+       "label": "Očuvano (intact)",
+       "label_en": "Intact"
+      },
+      {
+       "id": "opened",
+       "label": "Otvoren",
+       "label_en": "Opened"
+      },
+      {
+       "id": "morcellated",
+       "label": "Morcelisan",
+       "label_en": "Morcellated"
       },
       {
        "id": "other",
@@ -267,8 +283,12 @@
       {
        "id": "undifferentiated_carcinoma",
        "label": "Nediferentovani karcinom",
-       "label_en": "Undifferentiated carcinoma",
-       "input": "text"
+       "label_en": "Undifferentiated carcinoma"
+      },
+      {
+       "id": "carcinosarcoma",
+       "label": "Karcinosarkom",
+       "label_en": "Carcinosarcoma"
       },
       {
        "id": "mesonephric_like_adenocarcinom",
@@ -408,13 +428,43 @@
       },
       {
        "id": "loss_of_nuclear_mmr_protein_ex",
-       "label": "Gubitak nuklearne ekspresije MMR proteina",
-       "label_en": "Loss of nuclear MMR protein expression"
+       "label": "Gubitak nuklearne ekspresije MMR proteina – MLH1",
+       "label_en": "Loss of nuclear MMR protein expression – MLH1"
+      },
+      {
+       "id": "loss_of_nuclear_mmr_protein_ex_2",
+       "label": "Gubitak nuklearne ekspresije MMR proteina – PMS2",
+       "label_en": "Loss of nuclear MMR protein expression – PMS2"
+      },
+      {
+       "id": "loss_of_nuclear_mmr_protein_ex_3",
+       "label": "Gubitak nuklearne ekspresije MMR proteina – MSH2",
+       "label_en": "Loss of nuclear MMR protein expression – MSH2"
+      },
+      {
+       "id": "loss_of_nuclear_mmr_protein_ex_4",
+       "label": "Gubitak nuklearne ekspresije MMR proteina – MSH6",
+       "label_en": "Loss of nuclear MMR protein expression – MSH6"
       },
       {
        "id": "subclonal_loss_of_nuclear_mmr",
-       "label": "Subklonski gubitak nuklearne ekspresije MMR proteina",
-       "label_en": "Subclonal loss of nuclear MMR protein expression"
+       "label": "Subklonski gubitak nuklearne ekspresije MMR proteina – MLH1",
+       "label_en": "Subclonal loss of nuclear MMR protein expression – MLH1"
+      },
+      {
+       "id": "subclonal_loss_of_nuclear_mmr_2",
+       "label": "Subklonski gubitak nuklearne ekspresije MMR proteina – PMS2",
+       "label_en": "Subclonal loss of nuclear MMR protein expression – PMS2"
+      },
+      {
+       "id": "subclonal_loss_of_nuclear_mmr_3",
+       "label": "Subklonski gubitak nuklearne ekspresije MMR proteina – MSH2",
+       "label_en": "Subclonal loss of nuclear MMR protein expression – MSH2"
+      },
+      {
+       "id": "subclonal_loss_of_nuclear_mmr_4",
+       "label": "Subklonski gubitak nuklearne ekspresije MMR proteina – MSH6",
+       "label_en": "Subclonal loss of nuclear MMR protein expression – MSH6"
       },
       {
        "id": "mmr_immunohistochemistry_pendi",
@@ -860,8 +910,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -1011,8 +1065,12 @@
       {
        "id": "fallopian_tube",
        "label": "Jajovodna tuba (strana nije navedena)",
-       "label_en": "Fallopian tube (side not specified)",
-       "input": "text"
+       "label_en": "Fallopian tube (side not specified)"
+      },
+      {
+       "id": "vagina",
+       "label": "Vagina",
+       "label_en": "Vagina"
       },
       {
        "id": "right_parametrium",
@@ -1119,14 +1177,19 @@
      "note": "J",
      "options": [
       {
-       "id": "not_identified_less_than_or_eq",
-       "label": "Nije identifikovano – 4 ili manje žarišta",
-       "label_en": "Not identified – less than or equal to 4 foci"
+       "id": "not_identified",
+       "label": "Nije identifikovano",
+       "label_en": "Not identified"
       },
       {
-       "id": "not_identified_greater_than_or",
-       "label": "Nije identifikovano – 5 ili više žarišta",
-       "label_en": "Not identified – greater than or equal to 5 foci"
+       "id": "present_less_than_or_equal_to",
+       "label": "Prisutno – 4 ili manje žarišta",
+       "label_en": "Present – less than or equal to 4 foci"
+      },
+      {
+       "id": "present_greater_than_or_equal",
+       "label": "Prisutno – 5 ili više žarišta",
+       "label_en": "Present – greater than or equal to 5 foci"
       },
       {
        "id": "cannot_be_determined",
@@ -1145,7 +1208,7 @@
      "show_if": {
       "item": "lymphatic_and_or_vascular_invasion",
       "in": [
-       "not_identified_less_than_or_eq"
+       "present_less_than_or_equal_to"
       ]
      }
     },
@@ -2394,7 +2457,8 @@
        "label_en": "pM1: Distant metastasis (includes metastasis to inguinal lymph nodes, intraperitoneal disease, lung, liver, or bone). (It excludes metastasis to pelvic or para-aortic lymph nodes, vagina, uterine serosa, or adnexa)",
        "code": "pM1"
       }
-     ]
+     ],
+     "suggest": "generic_pm"
     }
    ]
   },

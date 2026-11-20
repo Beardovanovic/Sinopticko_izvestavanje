@@ -172,11 +172,9 @@
      "required": false,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "fresh",
+       "label": "Svež",
+       "label_en": "Fresh"
       },
       {
        "id": "formalin_fixed",
@@ -199,11 +197,14 @@
      "required": false,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "intact",
+       "label": "Očuvano (intact)",
+       "label_en": "Intact"
+      },
+      {
+       "id": "fragmented",
+       "label": "Fragmentisan",
+       "label_en": "Fragmented"
       },
       {
        "id": "other",
@@ -574,8 +575,12 @@
       {
        "id": "not_performed",
        "label": "Nije urađeno",
-       "label_en": "Not performed",
-       "input": "text"
+       "label_en": "Not performed"
+      },
+      {
+       "id": "disrupted",
+       "label": "Narušen",
+       "label_en": "Disrupted"
       },
       {
        "id": "expanded_acini",
@@ -601,8 +606,17 @@
       {
        "id": "not_performed",
        "label": "Nije urađeno",
-       "label_en": "Not performed",
-       "input": "text"
+       "label_en": "Not performed"
+      },
+      {
+       "id": "positive",
+       "label": "Pozitivan",
+       "label_en": "Positive"
+      },
+      {
+       "id": "negative",
+       "label": "Negativan",
+       "label_en": "Negative"
       },
       {
        "id": "other",
@@ -619,13 +633,37 @@
      "type": "header",
      "required": true,
      "note": "G"
-    }
-   ]
-  },
-  {
-   "id": "tpit",
-   "title": "TPIT",
-   "items": [
+    },
+    {
+     "id": "tpit",
+     "label": "TPIT",
+     "label_en": "TPIT",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "positive_diffuse",
+       "label": "Pozitivno, difuzno",
+       "label_en": "Positive, diffuse"
+      },
+      {
+       "id": "positive_focal",
+       "label": "Pozitivno, fokalno",
+       "label_en": "Positive, focal"
+      },
+      {
+       "id": "negative",
+       "label": "Negativan",
+       "label_en": "Negative"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
     {
      "id": "pit1",
      "label": "PIT1",
@@ -641,8 +679,12 @@
       {
        "id": "positive_focal",
        "label": "Pozitivno, fokalno",
-       "label_en": "Positive, focal",
-       "input": "text"
+       "label_en": "Positive, focal"
+      },
+      {
+       "id": "negative",
+       "label": "Negativan",
+       "label_en": "Negative"
       },
       {
        "id": "other",
@@ -667,8 +709,12 @@
       {
        "id": "positive_focal",
        "label": "Pozitivno, fokalno",
-       "label_en": "Positive, focal",
-       "input": "text"
+       "label_en": "Positive, focal"
+      },
+      {
+       "id": "negative",
+       "label": "Negativan",
+       "label_en": "Negative"
       },
       {
        "id": "other",
@@ -693,8 +739,12 @@
       {
        "id": "positive_focal",
        "label": "Pozitivno, fokalno",
-       "label_en": "Positive, focal",
-       "input": "text"
+       "label_en": "Positive, focal"
+      },
+      {
+       "id": "negative",
+       "label": "Negativan",
+       "label_en": "Negative"
       },
       {
        "id": "other",
@@ -719,8 +769,12 @@
       {
        "id": "positive_focal",
        "label": "Pozitivno, fokalno",
-       "label_en": "Positive, focal",
-       "input": "text"
+       "label_en": "Positive, focal"
+      },
+      {
+       "id": "negative",
+       "label": "Negativan",
+       "label_en": "Negative"
       },
       {
        "id": "other",
@@ -745,8 +799,12 @@
       {
        "id": "positive_focal",
        "label": "Pozitivno, fokalno",
-       "label_en": "Positive, focal",
-       "input": "text"
+       "label_en": "Positive, focal"
+      },
+      {
+       "id": "negative",
+       "label": "Negativan",
+       "label_en": "Negative"
       },
       {
        "id": "other",
@@ -755,13 +813,43 @@
        "input": "text"
       }
      ]
-    }
-   ]
-  },
-  {
-   "id": "acth",
-   "title": "ACTH (obavezno samo za tumore TPIT linije)",
-   "items": [
+    },
+    {
+     "id": "acth",
+     "label": "ACTH",
+     "label_en": "ACTH",
+     "type": "choice",
+     "required": true,
+     "hint": "obavezno samo za tumore TPIT linije",
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "positive_diffuse",
+       "label": "Pozitivno, difuzno",
+       "label_en": "Positive, diffuse"
+      },
+      {
+       "id": "positive_focal",
+       "label": "Pozitivno, fokalno",
+       "label_en": "Positive, focal"
+      },
+      {
+       "id": "negative",
+       "label": "Negativan",
+       "label_en": "Negative"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
     {
      "id": "gh",
      "label": "GH",
@@ -783,8 +871,12 @@
       {
        "id": "positive_focal",
        "label": "Pozitivno, fokalno",
-       "label_en": "Positive, focal",
-       "input": "text"
+       "label_en": "Positive, focal"
+      },
+      {
+       "id": "negative",
+       "label": "Negativan",
+       "label_en": "Negative"
       },
       {
        "id": "other",
@@ -815,8 +907,12 @@
       {
        "id": "positive_focal",
        "label": "Pozitivno, fokalno",
-       "label_en": "Positive, focal",
-       "input": "text"
+       "label_en": "Positive, focal"
+      },
+      {
+       "id": "negative",
+       "label": "Negativan",
+       "label_en": "Negative"
       },
       {
        "id": "other",
@@ -847,8 +943,12 @@
       {
        "id": "positive_focal",
        "label": "Pozitivno, fokalno",
-       "label_en": "Positive, focal",
-       "input": "text"
+       "label_en": "Positive, focal"
+      },
+      {
+       "id": "negative",
+       "label": "Negativan",
+       "label_en": "Negative"
       },
       {
        "id": "other",
@@ -873,8 +973,12 @@
       {
        "id": "positive_focal",
        "label": "Pozitivno, fokalno",
-       "label_en": "Positive, focal",
-       "input": "text"
+       "label_en": "Positive, focal"
+      },
+      {
+       "id": "negative",
+       "label": "Negativan",
+       "label_en": "Negative"
       },
       {
        "id": "other",
@@ -899,8 +1003,12 @@
       {
        "id": "positive_focal",
        "label": "Pozitivno, fokalno",
-       "label_en": "Positive, focal",
-       "input": "text"
+       "label_en": "Positive, focal"
+      },
+      {
+       "id": "negative",
+       "label": "Negativan",
+       "label_en": "Negative"
       },
       {
        "id": "other",
@@ -918,11 +1026,14 @@
      "required": false,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "intact",
+       "label": "Očuvano (intact)",
+       "label_en": "Intact"
+      },
+      {
+       "id": "lost",
+       "label": "Izgubljena",
+       "label_en": "Lost"
       },
       {
        "id": "other",
@@ -940,11 +1051,14 @@
      "required": false,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "intact",
+       "label": "Očuvano (intact)",
+       "label_en": "Intact"
+      },
+      {
+       "id": "lost",
+       "label": "Izgubljena",
+       "label_en": "Lost"
       },
       {
        "id": "other",
@@ -962,11 +1076,9 @@
      "required": false,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "abnormal",
+       "label": "Abnormalno",
+       "label_en": "Abnormal"
       },
       {
        "id": "wild_type",
@@ -1007,6 +1119,11 @@
        "input": "text"
       },
       {
+       "id": "negative",
+       "label": "Negativan",
+       "label_en": "Negative"
+      },
+      {
        "id": "other",
        "label": "Drugo (navesti)",
        "label_en": "Other (specify)",
@@ -1028,11 +1145,9 @@
      },
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "diffuse",
+       "label": "Difuzno",
+       "label_en": "Diffuse"
       },
       {
        "id": "focal",
@@ -1083,8 +1198,12 @@
       {
        "id": "ring_like_cytoplasmic",
        "label": "Prstenasto citoplazmatsko",
-       "label_en": "Ring-like cytoplasmic",
-       "input": "text"
+       "label_en": "Ring-like cytoplasmic"
+      },
+      {
+       "id": "membranous",
+       "label": "Membranski",
+       "label_en": "Membranous"
       },
       {
        "id": "other",
@@ -1134,6 +1253,16 @@
        "label": "Cerebrospinalno (navesti mesto(a))",
        "label_en": "Cerebrospinal (specify site(s))",
        "input": "text"
+      },
+      {
+       "id": "liver",
+       "label": "Jetra",
+       "label_en": "Liver"
+      },
+      {
+       "id": "bone",
+       "label": "Kost",
+       "label_en": "Bone"
       },
       {
        "id": "other",
@@ -1203,8 +1332,12 @@
       {
        "id": "not_applicable",
        "label": "Nije primenljivo",
-       "label_en": "Not applicable",
-       "input": "text"
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "not_identified",
@@ -1233,11 +1366,9 @@
      },
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "not_identified",

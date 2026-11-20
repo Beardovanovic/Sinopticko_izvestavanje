@@ -47,15 +47,28 @@
      "id": "immunohistochemistry_results_for_mismatc",
      "label": "Rezultati imunohistohemije (IHH) za mismatch repair (MMR) proteine",
      "label_en": "Immunohistochemistry (IHC) Results for Mismatch Repair (MMR) Proteins",
-     "type": "choice",
+     "type": "multi",
      "required": false,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "mlh1",
+       "label": "MLH1",
+       "label_en": "MLH1"
+      },
+      {
+       "id": "msh2",
+       "label": "MSH2",
+       "label_en": "MSH2"
+      },
+      {
+       "id": "msh6",
+       "label": "MSH6",
+       "label_en": "MSH6"
+      },
+      {
+       "id": "pms2",
+       "label": "PMS2",
+       "label_en": "PMS2"
       },
       {
        "id": "background_non_neoplastic_tiss",
@@ -70,6 +83,12 @@
      "label_en": "MLH1 Result",
      "type": "choice",
      "required": false,
+     "show_if": {
+      "item": "immunohistochemistry_results_for_mismatc",
+      "in": [
+       "mlh1"
+      ]
+     },
      "options": [
       {
        "id": "intact_nuclear_expression",
@@ -95,6 +114,12 @@
      "label_en": "MSH2 Result",
      "type": "choice",
      "required": false,
+     "show_if": {
+      "item": "immunohistochemistry_results_for_mismatc",
+      "in": [
+       "msh2"
+      ]
+     },
      "options": [
       {
        "id": "intact_nuclear_expression",
@@ -120,6 +145,12 @@
      "label_en": "MSH6 Result",
      "type": "choice",
      "required": false,
+     "show_if": {
+      "item": "immunohistochemistry_results_for_mismatc",
+      "in": [
+       "msh6"
+      ]
+     },
      "options": [
       {
        "id": "intact_nuclear_expression",
@@ -145,6 +176,12 @@
      "label_en": "PMS2 Result",
      "type": "choice",
      "required": false,
+     "show_if": {
+      "item": "immunohistochemistry_results_for_mismatc",
+      "in": [
+       "pms2"
+      ]
+     },
      "options": [
       {
        "id": "intact_nuclear_expression",

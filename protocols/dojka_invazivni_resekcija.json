@@ -503,7 +503,7 @@
           {"id": "sn", "label": "(sn) evaluirani samo sentinel limfni čvor(ovi)"},
           {"id": "f", "label": "(f) metastaza u čvoru potvrđena aspiracionom ili iglenom biopsijom"}
         ]},
-        {"id": "pm", "note": "N", "label": "pM kategorija", "type": "choice",
+        {"id": "pm", "note": "N", "label": "pM kategorija", "type": "choice", "suggest": "breast_pm",
          "hint": "Popunjava se samo ako je udaljena metastaza patološki potvrđena", "options": [
           {"id": "na", "label": "Nije primenljivo (pM se ne može odrediti iz dostavljenog materijala)"},
           {"id": "pM1", "label": "pM1: histološki dokazane metastaze veće od 0,2 mm", "code": "pM1"}

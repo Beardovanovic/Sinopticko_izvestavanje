@@ -30,6 +30,11 @@
        "label_en": "Bone marrow (non-targeted)"
       },
       {
+       "id": "blood",
+       "label": "Krv",
+       "label_en": "Blood"
+      },
+      {
        "id": "bone",
        "label": "Kost (ciljana biopsija, navesti lokalizaciju)",
        "label_en": "Bone (targeted biopsy, specify location)",
@@ -77,7 +82,7 @@
      "show_if": {
       "item": "site_of_tumor_involvement_in_sample",
       "in": [
-       "bone_marrow"
+       "blood"
       ]
      }
     },
@@ -232,6 +237,11 @@
        "label": "Urađeno (navesti rezultate)",
        "label_en": "Performed (specify results)",
        "input": "text"
+      },
+      {
+       "id": "pending",
+       "label": "U toku",
+       "label_en": "Pending"
       }
      ]
     },
@@ -257,6 +267,11 @@
        "label": "Pozitivno na abnormalnu populaciju (navesti imunofenotip, ako je moguće)",
        "label_en": "Positive for abnormal population (specify immunophenotype, if possible)",
        "input": "text"
+      },
+      {
+       "id": "pending",
+       "label": "U toku",
+       "label_en": "Pending"
       }
      ]
     },
@@ -287,6 +302,11 @@
        "label": "Abnormalan kariotip (navesti, ako je moguće)",
        "label_en": "Abnormal karyotype (specify, if possible)",
        "input": "text"
+      },
+      {
+       "id": "pending",
+       "label": "U toku",
+       "label_en": "Pending"
       }
      ]
     },
@@ -307,6 +327,11 @@
        "label": "Normalne probe (navesti testirane lokuse)",
        "label_en": "Normal probes (specify loci tested)",
        "input": "text"
+      },
+      {
+       "id": "hyperdiploidy",
+       "label": "Hiperdiploidija",
+       "label_en": "Hyperdiploidy"
       },
       {
        "id": "13q_deletion",

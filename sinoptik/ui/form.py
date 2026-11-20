@@ -120,6 +120,14 @@ class ItemWidget(QFrame):
         else:
             getattr(self, f"_build_{item.type}")(body)
 
+        if item.staging_note:
+            sn = QLabel("AJCC / UICC: " + item.staging_note)
+            sn.setObjectName("stagingNote")
+            sn.setWordWrap(True)
+            sn.setContentsMargins(14, 2, 0, 0)
+            sn.setToolTip("Razlika između izdanja TNM koje koristi CAP i najnovijeg AJCC / UICC TNM 9")
+            lay.addWidget(sn)
+
         # suggestion bar
         self.sugg = QWidget()
         sl = QHBoxLayout(self.sugg)

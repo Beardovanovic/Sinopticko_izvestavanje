@@ -179,11 +179,14 @@
      "required": true,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "right",
+       "label": "Desno",
+       "label_en": "Right"
+      },
+      {
+       "id": "left",
+       "label": "Levo",
+       "label_en": "Left"
       },
       {
        "id": "not_specified",
@@ -206,11 +209,14 @@
      "required": true,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "unifocal",
+       "label": "Unifokalno",
+       "label_en": "Unifocal"
+      },
+      {
+       "id": "multifocal",
+       "label": "Multifokalno",
+       "label_en": "Multifocal"
       },
       {
        "id": "cannot_be_determined",
@@ -321,6 +327,11 @@
        "label": "Drugi intratubularni tumor germinativnih ćelija (navesti)",
        "label_en": "Other intratubular germ cell tumor (specify)",
        "input": "text"
+      },
+      {
+       "id": "gonadoblastoma",
+       "label": "Gonadoblastom",
+       "label_en": "Gonadoblastoma"
       }
      ]
     },
@@ -332,11 +343,9 @@
      "required": true,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "seminoma",
+       "label": "Seminom",
+       "label_en": "Seminoma"
       },
       {
        "id": "seminoma_with_syncytiotrophobl",
@@ -360,8 +369,12 @@
       {
        "id": "yolk_sac_tumor_postpubertal_ty",
        "label": "Tumor žumančane kese, postpubertetski tip",
-       "label_en": "Yolk sac tumor, postpubertal-type",
-       "input": "text"
+       "label_en": "Yolk sac tumor, postpubertal-type"
+      },
+      {
+       "id": "choriocarcinoma",
+       "label": "Horiokarcinom",
+       "label_en": "Choriocarcinoma"
       },
       {
        "id": "non_choriocarcinomatous_tropho",
@@ -390,12 +403,21 @@
       },
       {
        "id": "teratoma_with_somatic_type_mal",
-       "label": "Teratom sa malignitetom somatskog tipa – neuroektodermalni tumor embrionalnog tipa",
-       "label_en": "Teratoma with somatic-type malignancy – embryonic-type neuroectodermal tumor",
-       "input": "text"
+       "label": "Teratom sa malignitetom somatskog tipa – adenokarcinom",
+       "label_en": "Teratoma with somatic-type malignancy – adenocarcinoma"
       },
       {
        "id": "teratoma_with_somatic_type_mal_2",
+       "label": "Teratom sa malignitetom somatskog tipa – neuroektodermalni tumor embrionalnog tipa",
+       "label_en": "Teratoma with somatic-type malignancy – embryonic-type neuroectodermal tumor"
+      },
+      {
+       "id": "teratoma_with_somatic_type_mal_3",
+       "label": "Teratom sa malignitetom somatskog tipa – rabdomiosarkom",
+       "label_en": "Teratoma with somatic-type malignancy – rhabdomyosarcoma"
+      },
+      {
+       "id": "teratoma_with_somatic_type_mal_4",
        "label": "Teratom sa malignitetom somatskog tipa – drugo (navesti)",
        "label_en": "Teratoma with somatic-type malignancy – other (specify)",
        "input": "text"
@@ -642,8 +664,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -1136,8 +1162,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -1239,12 +1269,21 @@
       },
       {
        "id": "teratoma_with_somatic_type_mal_2",
-       "label": "Teratom sa malignitetom somatskog tipa – neuroektodermalni tumor embrionalnog tipa",
-       "label_en": "Teratoma with somatic-type malignancy – embryonic-type neuroectodermal tumor",
-       "input": "text"
+       "label": "Teratom sa malignitetom somatskog tipa – adenokarcinom",
+       "label_en": "Teratoma with somatic-type malignancy – adenocarcinoma"
       },
       {
        "id": "teratoma_with_somatic_type_mal_3",
+       "label": "Teratom sa malignitetom somatskog tipa – neuroektodermalni tumor embrionalnog tipa",
+       "label_en": "Teratoma with somatic-type malignancy – embryonic-type neuroectodermal tumor"
+      },
+      {
+       "id": "teratoma_with_somatic_type_mal_4",
+       "label": "Teratom sa malignitetom somatskog tipa – rabdomiosarkom",
+       "label_en": "Teratoma with somatic-type malignancy – rhabdomyosarcoma"
+      },
+      {
+       "id": "teratoma_with_somatic_type_mal_5",
        "label": "Teratom sa malignitetom somatskog tipa – drugo (navesti)",
        "label_en": "Teratoma with somatic-type malignancy – other (specify)",
        "input": "text"
@@ -1585,7 +1624,8 @@
        "label_en": "pM1 (subcategory cannot be determined)",
        "code": "pM1"
       }
-     ]
+     ],
+     "suggest": "generic_pm"
     }
    ]
   },
@@ -1608,14 +1648,22 @@
       {
        "id": "germ_cell_neoplasia_in_situ",
        "label": "Neoplazija germinativnih ćelija in situ (GCNIS)",
-       "label_en": "Germ cell neoplasia in situ (GCNIS)",
-       "input": "text"
+       "label_en": "Germ cell neoplasia in situ (GCNIS)"
+      },
+      {
+       "id": "microlith",
+       "label": "Mikrolit",
+       "label_en": "Microlith"
       },
       {
        "id": "sertoli_cell_nodule",
        "label": "Nodul Sertolijevih ćelija (Pikov adenom)",
-       "label_en": "Sertoli cell nodule (Pick's adenoma)",
-       "input": "text"
+       "label_en": "Sertoli cell nodule (Pick's adenoma)"
+      },
+      {
+       "id": "atrophy",
+       "label": "Atrofija",
+       "label_en": "Atrophy"
       },
       {
        "id": "other",

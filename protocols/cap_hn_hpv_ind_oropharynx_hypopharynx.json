@@ -101,11 +101,9 @@
      "required": true,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "unifocal",
+       "label": "Unifokalno",
+       "label_en": "Unifocal"
       },
       {
        "id": "multifocal",
@@ -200,8 +198,12 @@
       {
        "id": "soft_palate",
        "label": "Meko nepce",
-       "label_en": "Soft palate",
-       "input": "text"
+       "label_en": "Soft palate"
+      },
+      {
+       "id": "uvula",
+       "label": "Uvula",
+       "label_en": "Uvula"
       },
       {
        "id": "lateral_wall_of_oropharynx",
@@ -211,8 +213,12 @@
       {
        "id": "posterior_wall_of_oropharynx",
        "label": "Zadnji zid orofarinksa",
-       "label_en": "Posterior wall of oropharynx",
-       "input": "text"
+       "label_en": "Posterior wall of oropharynx"
+      },
+      {
+       "id": "vallecula",
+       "label": "Valekula",
+       "label_en": "Vallecula"
       },
       {
        "id": "epiglottis_anterior_surface",
@@ -254,8 +260,12 @@
       {
        "id": "aryepiglottic_fold_hypopharyng",
        "label": "Ariepiglotični nabor, hipofaringealna strana",
-       "label_en": "Aryepiglottic fold, hypopharyngeal aspect",
-       "input": "text"
+       "label_en": "Aryepiglottic fold, hypopharyngeal aspect"
+      },
+      {
+       "id": "postcricoid",
+       "label": "Postkrikoidno",
+       "label_en": "Postcricoid"
       },
       {
        "id": "posterior_wall_of_hypopharynx",
@@ -280,15 +290,23 @@
      "id": "tumor_laterality",
      "label": "Lateralnost tumora",
      "label_en": "Tumor Laterality",
-     "type": "choice",
+     "type": "multi",
      "required": true,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "left",
+       "label": "Levo",
+       "label_en": "Left"
+      },
+      {
+       "id": "right",
+       "label": "Desno",
+       "label_en": "Right"
+      },
+      {
+       "id": "midline",
+       "label": "Srednja linija",
+       "label_en": "Midline"
       },
       {
        "id": "not_specified",
@@ -328,6 +346,21 @@
      "note": "B",
      "options": [
       {
+       "id": "oropharynx",
+       "label": "Orofarinks",
+       "label_en": "Oropharynx"
+      },
+      {
+       "id": "hypopharynx",
+       "label": "Hipofarinks",
+       "label_en": "Hypopharynx"
+      },
+      {
+       "id": "neuroendocrine",
+       "label": "Neuroendokrino",
+       "label_en": "Neuroendocrine"
+      },
+      {
        "id": "other_histologic_type_not_list",
        "label": "Drugi histološki tip koji nije naveden (navesti)",
        "label_en": "Other histologic type not listed (specify)",
@@ -346,7 +379,13 @@
      "label": "Histološki tip (orofarinks)",
      "label_en": "Histologic Type (oropharynx)",
      "type": "header",
-     "required": true
+     "required": true,
+     "show_if": {
+      "item": "histologic_type",
+      "in": [
+       "oropharynx"
+      ]
+     }
     },
     {
      "id": "squamous_cell_carcinoma_subtypes_of_the",
@@ -354,6 +393,12 @@
      "label_en": "Squamous Cell Carcinoma Subtypes of the Oropharynx",
      "type": "choice",
      "required": true,
+     "show_if": {
+      "item": "histologic_type",
+      "in": [
+       "oropharynx"
+      ]
+     },
      "options": [
       {
        "id": "squamous_cell_carcinoma_conven",
@@ -398,8 +443,7 @@
       {
        "id": "lymphoepithelial_carcinoma_hpv",
        "label": "Limfoepitelni karcinom (nenazofaringealni), nezavisan od HPV",
-       "label_en": "Lymphoepithelial carcinoma (non-nasopharyngeal), HPV-independent",
-       "input": "text"
+       "label_en": "Lymphoepithelial carcinoma (non-nasopharyngeal), HPV-independent"
       }
      ]
     },
@@ -408,7 +452,13 @@
      "label": "Histološki tip (hipofarinks)",
      "label_en": "Histologic Type (hypopharynx)",
      "type": "header",
-     "required": true
+     "required": true,
+     "show_if": {
+      "item": "histologic_type",
+      "in": [
+       "hypopharynx"
+      ]
+     }
     },
     {
      "id": "squamous_cell_carcinoma_subtypes_of_the_2",
@@ -416,6 +466,12 @@
      "label_en": "Squamous Cell Carcinoma Subtypes of the Hypopharynx",
      "type": "choice",
      "required": true,
+     "show_if": {
+      "item": "histologic_type",
+      "in": [
+       "hypopharynx"
+      ]
+     },
      "options": [
       {
        "id": "squamous_cell_carcinoma_conven",
@@ -460,8 +516,7 @@
       {
        "id": "lymphoepithelial_carcinoma",
        "label": "Limfoepitelni karcinom (nenazofaringealni)",
-       "label_en": "Lymphoepithelial carcinoma (non-nasopharyngeal)",
-       "input": "text"
+       "label_en": "Lymphoepithelial carcinoma (non-nasopharyngeal)"
       }
      ]
     },
@@ -471,6 +526,12 @@
      "label_en": "Histology Type (Neuroendocrine)",
      "type": "choice",
      "required": true,
+     "show_if": {
+      "item": "histologic_type",
+      "in": [
+       "neuroendocrine"
+      ]
+     },
      "options": [
       {
        "id": "neuroendocrine_tumor_grade_1",
@@ -642,8 +703,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -1602,8 +1667,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -1622,7 +1691,7 @@
      "show_if": {
       "item": "extranodal_extension",
       "in": [
-       "not_identified"
+       "present"
       ]
      }
     },
@@ -1635,7 +1704,7 @@
      "show_if": {
       "item": "extranodal_extension",
       "in": [
-       "not_identified"
+       "present"
       ]
      },
      "options": [
@@ -1823,6 +1892,11 @@
        "id": "hpv_independent_oropharynx",
        "label": "Orofarinks nezavisan od HPV",
        "label_en": "HPV-independent oropharynx"
+      },
+      {
+       "id": "hypopharynx",
+       "label": "Hipofarinks",
+       "label_en": "Hypopharynx"
       }
      ]
     },
@@ -1897,8 +1971,7 @@
       {
        "id": "pt4",
        "label": "pT4 (potkategorija se ne može odrediti)",
-       "label_en": "pT4 (subcategory cannot be determined)",
-       "input": "text"
+       "label_en": "pT4 (subcategory cannot be determined)"
       }
      ]
     },
@@ -1911,7 +1984,7 @@
      "show_if": {
       "item": "pt_category",
       "in": [
-       "hpv_independent_oropharynx"
+       "hypopharynx"
       ]
      },
      "options": [
@@ -2079,7 +2152,8 @@
        "label_en": "pM1: Distant metastasis",
        "code": "pM1"
       }
-     ]
+     ],
+     "suggest": "generic_pm"
     }
    ]
   },
@@ -2238,11 +2312,14 @@
      },
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "negative",
+       "label": "Negativan",
+       "label_en": "Negative"
+      },
+      {
+       "id": "positive",
+       "label": "Pozitivan",
+       "label_en": "Positive"
       },
       {
        "id": "cannot_be_determined",
@@ -2257,7 +2334,13 @@
      "label": "Navesti podtipove (ako su dostupni)",
      "label_en": "Specify Subtypes (if available)",
      "type": "text",
-     "required": true
+     "required": true,
+     "show_if": {
+      "item": "hpv_dna_pcr",
+      "in": [
+       "positive"
+      ]
+     }
     },
     {
      "id": "hpv_e6_e7_mrna_rt_pcr",
@@ -2273,11 +2356,14 @@
      },
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "negative",
+       "label": "Negativan",
+       "label_en": "Negative"
+      },
+      {
+       "id": "positive",
+       "label": "Pozitivan",
+       "label_en": "Positive"
       },
       {
        "id": "cannot_be_determined",
@@ -2292,7 +2378,13 @@
      "label": "Navesti podtipove (ako su dostupni)",
      "label_en": "Specify Subtypes (if available)",
      "type": "text",
-     "required": true
+     "required": true,
+     "show_if": {
+      "item": "hpv_e6_e7_mrna_rt_pcr",
+      "in": [
+       "positive"
+      ]
+     }
     }
    ]
   },

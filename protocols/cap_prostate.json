@@ -303,8 +303,12 @@
       {
        "id": "not_applicable_not_identified",
        "label": "Nije primenljivo / nije identifikovano",
-       "label_en": "Not applicable / not identified",
-       "input": "text"
+       "label_en": "Not applicable / not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       }
      ]
     },
@@ -370,8 +374,12 @@
       {
        "id": "not_applicable_not_identified",
        "label": "Nije primenljivo / nije identifikovano",
-       "label_en": "Not applicable / not identified",
-       "input": "text"
+       "label_en": "Not applicable / not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       }
      ]
     },
@@ -440,8 +448,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -454,14 +466,26 @@
      "id": "idc_incorporated_into_grade",
      "label": "IDC uključen u gradus",
      "label_en": "IDC Incorporated into Grade",
-     "type": "text",
+     "type": "choice",
      "required": true,
      "show_if": {
       "item": "intraductal_carcinoma",
       "in": [
-       "not_identified"
+       "present"
       ]
-     }
+     },
+     "options": [
+      {
+       "id": "yes",
+       "label": "Da",
+       "label_en": "Yes"
+      },
+      {
+       "id": "no",
+       "label": "Ne",
+       "label_en": "No"
+      }
+     ]
     },
     {
      "id": "cribriform_glands",
@@ -478,8 +502,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -810,8 +838,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -872,8 +904,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not Identified",
-       "input": "text"
+       "label_en": "Not Identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -978,14 +1014,26 @@
      "id": "focality_of_margin_involvement",
      "label": "Fokalnost zahvatanja margine",
      "label_en": "Focality of Margin Involvement",
-     "type": "text",
+     "type": "choice",
      "required": false,
      "show_if": {
       "item": "margin_status",
       "in": [
        "invasive_carcinoma_present_at"
       ]
-     }
+     },
+     "options": [
+      {
+       "id": "unifocal",
+       "label": "Unifokalno",
+       "label_en": "Unifocal"
+      },
+      {
+       "id": "multifocal",
+       "label": "Multifokalno",
+       "label_en": "Multifocal"
+      }
+     ]
     },
     {
      "id": "margin_involved_by_invasive_carcinoma",
@@ -1090,8 +1138,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       }
      ]
     },
@@ -1104,7 +1156,7 @@
      "show_if": {
       "item": "margin_involvement_by_invasive_carcinoma",
       "in": [
-       "not_identified"
+       "present"
       ]
      }
     },
@@ -1313,7 +1365,7 @@
      "id": "laterality",
      "label": "Lateralnost",
      "label_en": "Laterality",
-     "type": "choice",
+     "type": "multi",
      "required": false,
      "show_if": {
       "item": "nodal_site_with_tumor",
@@ -1323,11 +1375,14 @@
      },
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "right",
+       "label": "Desno",
+       "label_en": "Right"
+      },
+      {
+       "id": "left",
+       "label": "Levo",
+       "label_en": "Left"
       },
       {
        "id": "cannot_be_determined",
@@ -1341,7 +1396,7 @@
      "id": "laterality_2",
      "label": "Lateralnost",
      "label_en": "Laterality",
-     "type": "choice",
+     "type": "multi",
      "required": false,
      "show_if": {
       "item": "nodal_site_with_tumor",
@@ -1351,11 +1406,14 @@
      },
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "right",
+       "label": "Desno",
+       "label_en": "Right"
+      },
+      {
+       "id": "left",
+       "label": "Levo",
+       "label_en": "Left"
       },
       {
        "id": "cannot_be_determined",
@@ -1369,7 +1427,7 @@
      "id": "laterality_3",
      "label": "Lateralnost",
      "label_en": "Laterality",
-     "type": "choice",
+     "type": "multi",
      "required": false,
      "show_if": {
       "item": "nodal_site_with_tumor",
@@ -1379,11 +1437,14 @@
      },
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "right",
+       "label": "Desno",
+       "label_en": "Right"
+      },
+      {
+       "id": "left",
+       "label": "Levo",
+       "label_en": "Left"
       },
       {
        "id": "cannot_be_determined",
@@ -1397,7 +1458,7 @@
      "id": "laterality_4",
      "label": "Lateralnost",
      "label_en": "Laterality",
-     "type": "choice",
+     "type": "multi",
      "required": false,
      "show_if": {
       "item": "nodal_site_with_tumor",
@@ -1407,11 +1468,14 @@
      },
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "right",
+       "label": "Desno",
+       "label_en": "Right"
+      },
+      {
+       "id": "left",
+       "label": "Levo",
+       "label_en": "Left"
       },
       {
        "id": "cannot_be_determined",
@@ -1425,7 +1489,7 @@
      "id": "laterality_5",
      "label": "Lateralnost",
      "label_en": "Laterality",
-     "type": "choice",
+     "type": "multi",
      "required": false,
      "show_if": {
       "item": "nodal_site_with_tumor",
@@ -1435,11 +1499,14 @@
      },
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "right",
+       "label": "Desno",
+       "label_en": "Right"
+      },
+      {
+       "id": "left",
+       "label": "Levo",
+       "label_en": "Left"
       },
       {
        "id": "cannot_be_determined",
@@ -1453,7 +1520,7 @@
      "id": "laterality_6",
      "label": "Lateralnost",
      "label_en": "Laterality",
-     "type": "choice",
+     "type": "multi",
      "required": false,
      "show_if": {
       "item": "nodal_site_with_tumor",
@@ -1463,11 +1530,14 @@
      },
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "right",
+       "label": "Desno",
+       "label_en": "Right"
+      },
+      {
+       "id": "left",
+       "label": "Levo",
+       "label_en": "Left"
       },
       {
        "id": "cannot_be_determined",
@@ -1481,7 +1551,7 @@
      "id": "laterality_7",
      "label": "Lateralnost",
      "label_en": "Laterality",
-     "type": "choice",
+     "type": "multi",
      "required": false,
      "show_if": {
       "item": "nodal_site_with_tumor",
@@ -1491,11 +1561,14 @@
      },
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "right",
+       "label": "Desno",
+       "label_en": "Right"
+      },
+      {
+       "id": "left",
+       "label": "Levo",
+       "label_en": "Left"
       },
       {
        "id": "cannot_be_determined",
@@ -1509,7 +1582,7 @@
      "id": "laterality_8",
      "label": "Lateralnost",
      "label_en": "Laterality",
-     "type": "choice",
+     "type": "multi",
      "required": false,
      "show_if": {
       "item": "nodal_site_with_tumor",
@@ -1519,11 +1592,14 @@
      },
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "right",
+       "label": "Desno",
+       "label_en": "Right"
+      },
+      {
+       "id": "left",
+       "label": "Levo",
+       "label_en": "Left"
       },
       {
        "id": "cannot_be_determined",
@@ -1537,7 +1613,7 @@
      "id": "laterality_9",
      "label": "Lateralnost",
      "label_en": "Laterality",
-     "type": "choice",
+     "type": "multi",
      "required": false,
      "show_if": {
       "item": "nodal_site_with_tumor",
@@ -1547,11 +1623,14 @@
      },
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "right",
+       "label": "Desno",
+       "label_en": "Right"
+      },
+      {
+       "id": "left",
+       "label": "Levo",
+       "label_en": "Left"
       },
       {
        "id": "cannot_be_determined",
@@ -1565,7 +1644,7 @@
      "id": "laterality_10",
      "label": "Lateralnost",
      "label_en": "Laterality",
-     "type": "choice",
+     "type": "multi",
      "required": false,
      "show_if": {
       "item": "nodal_site_with_tumor",
@@ -1575,11 +1654,14 @@
      },
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "right",
+       "label": "Desno",
+       "label_en": "Right"
+      },
+      {
+       "id": "left",
+       "label": "Levo",
+       "label_en": "Left"
       },
       {
        "id": "cannot_be_determined",
@@ -1767,8 +1849,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -2030,7 +2116,8 @@
        "label_en": "pM1 (subcategory cannot be determined)",
        "code": "pM1"
       }
-     ]
+     ],
+     "suggest": "generic_pm"
     }
    ]
   },

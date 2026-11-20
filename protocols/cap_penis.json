@@ -45,8 +45,12 @@
       {
        "id": "excisional_biopsy",
        "label": "Ekscizijska biopsija",
-       "label_en": "Excisional biopsy",
-       "input": "text"
+       "label_en": "Excisional biopsy"
+      },
+      {
+       "id": "glansectomy",
+       "label": "Glansektomija",
+       "label_en": "Glansectomy"
       },
       {
        "id": "glans_resurfacing",
@@ -61,8 +65,12 @@
       {
        "id": "total_penectomy",
        "label": "Totalna penektomija",
-       "label_en": "Total penectomy",
-       "input": "text"
+       "label_en": "Total penectomy"
+      },
+      {
+       "id": "circumcision",
+       "label": "Cirkumcizija",
+       "label_en": "Circumcision"
       },
       {
        "id": "other",
@@ -91,10 +99,24 @@
        "label_en": "Not identified (circumcised)"
       },
       {
-       "id": "present",
-       "label": "Prisutan (neobrezan)",
-       "label_en": "Present (uncircumcised)",
-       "input": "text"
+       "id": "present_short",
+       "label": "Prisutan (neobrezan) – kratak",
+       "label_en": "Present (uncircumcised) – short"
+      },
+      {
+       "id": "present_medium",
+       "label": "Prisutan (neobrezan) – srednji",
+       "label_en": "Present (uncircumcised) – medium"
+      },
+      {
+       "id": "present_long",
+       "label": "Prisutan (neobrezan) – dugačak",
+       "label_en": "Present (uncircumcised) – long"
+      },
+      {
+       "id": "present_phimotic",
+       "label": "Prisutan (neobrezan) – fimotičan",
+       "label_en": "Present (uncircumcised) – phimotic"
       },
       {
        "id": "cannot_be_determined",
@@ -119,11 +141,9 @@
      "note": "D",
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "unifocal",
+       "label": "Unifokalno",
+       "label_en": "Unifocal"
       },
       {
        "id": "multifocal",
@@ -195,16 +215,39 @@
      "id": "tumor_macroscopic_features",
      "label": "Makroskopske karakteristike tumora",
      "label_en": "Tumor Macroscopic Features",
-     "type": "choice",
+     "type": "multi",
      "required": false,
      "note": "F",
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "flat",
+       "label": "Ravan",
+       "label_en": "Flat"
+      },
+      {
+       "id": "ulcerated",
+       "label": "Ulcerisan",
+       "label_en": "Ulcerated"
+      },
+      {
+       "id": "polypoid",
+       "label": "Polipoidni",
+       "label_en": "Polypoid"
+      },
+      {
+       "id": "verruciform",
+       "label": "Veruciformni",
+       "label_en": "Verruciform"
+      },
+      {
+       "id": "necrosis",
+       "label": "Nekroza",
+       "label_en": "Necrosis"
+      },
+      {
+       "id": "hemorrhage",
+       "label": "Krvarenje",
+       "label_en": "Hemorrhage"
       },
       {
        "id": "other",
@@ -501,72 +544,79 @@
      "id": "tumor_extent",
      "label": "Proširenost tumora",
      "label_en": "Tumor Extent",
-     "type": "choice",
+     "type": "multi",
      "required": true,
      "note": "N",
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "glans",
+       "label": "Glans",
+       "label_en": "Glans"
       },
       {
-       "id": "penile_intraepithelial_neoplas",
-       "label": "Penilna intraepitelna neoplazija (PeIN) ili karcinom in situ",
-       "label_en": "Penile Intraepithelial Neoplasia (PeIN) or carcinoma in situ"
+       "id": "glans_penile_intraepithelial_n",
+       "label": "Glans – penilna intraepitelna neoplazija (PeIN) ili karcinom in situ",
+       "label_en": "Glans – penile Intraepithelial Neoplasia (PeIN) or carcinoma in situ"
       },
       {
-       "id": "invades_lamina_propria",
-       "label": "Invadira laminu propriju",
-       "label_en": "Invades lamina propria"
+       "id": "glans_invades_lamina_propria",
+       "label": "Glans – invadira laminu propriju",
+       "label_en": "Glans – invades lamina propria"
       },
       {
-       "id": "invades_corpus_spongiosum",
-       "label": "Invadira corpus spongiosum",
-       "label_en": "Invades corpus spongiosum"
+       "id": "glans_invades_corpus_spongiosu",
+       "label": "Glans – invadira corpus spongiosum",
+       "label_en": "Glans – invades corpus spongiosum"
       },
       {
-       "id": "invades_tunica_albuginea",
-       "label": "Invadira tunicu albugineu",
-       "label_en": "Invades tunica albuginea"
+       "id": "glans_invades_tunica_albuginea",
+       "label": "Glans – invadira tunicu albugineu",
+       "label_en": "Glans – invades tunica albuginea"
       },
       {
-       "id": "invades_corpus_cavernosum",
-       "label": "Invadira corpus cavernosum",
-       "label_en": "Invades corpus cavernosum"
+       "id": "glans_invades_corpus_cavernosu",
+       "label": "Glans – invadira corpus cavernosum",
+       "label_en": "Glans – invades corpus cavernosum"
       },
       {
-       "id": "invades_penile_fascia",
-       "label": "Invadira penilnu (Bakovu) fasciju",
-       "label_en": "Invades penile (Buck's) fascia",
-       "input": "text"
+       "id": "glans_invades_penile_fascia",
+       "label": "Glans – invadira penilnu (Bakovu) fasciju",
+       "label_en": "Glans – invades penile (Buck's) fascia"
       },
       {
-       "id": "penile_intraepithelial_neoplas_2",
-       "label": "Penilna intraepitelna neoplazija (PeIN) ili karcinom in situ",
-       "label_en": "Penile Intraepithelial Neoplasia (PeIN) or carcinoma in situ"
+       "id": "foreskin",
+       "label": "Prepucijum",
+       "label_en": "Foreskin"
       },
       {
-       "id": "invades_lamina_propria_2",
-       "label": "Invadira laminu propriju",
-       "label_en": "Invades lamina propria"
+       "id": "foreskin_penile_intraepithelia",
+       "label": "Prepucijum – penilna intraepitelna neoplazija (PeIN) ili karcinom in situ",
+       "label_en": "Foreskin – penile Intraepithelial Neoplasia (PeIN) or carcinoma in situ"
       },
       {
-       "id": "invades_dartos",
-       "label": "Invadira dartos",
-       "label_en": "Invades dartos"
+       "id": "foreskin_invades_lamina_propri",
+       "label": "Prepucijum – invadira laminu propriju",
+       "label_en": "Foreskin – invades lamina propria"
       },
       {
-       "id": "invades_dermis",
-       "label": "Invadira dermis",
-       "label_en": "Invades dermis"
+       "id": "foreskin_invades_dartos",
+       "label": "Prepucijum – invadira dartos",
+       "label_en": "Foreskin – invades dartos"
       },
       {
-       "id": "invades_epidermis",
-       "label": "Invadira epidermis",
-       "label_en": "Invades epidermis"
+       "id": "foreskin_invades_dermis",
+       "label": "Prepucijum – invadira dermis",
+       "label_en": "Foreskin – invades dermis"
+      },
+      {
+       "id": "foreskin_invades_epidermis",
+       "label": "Prepucijum – invadira epidermis",
+       "label_en": "Foreskin – invades epidermis"
+      },
+      {
+       "id": "shaft_or_body",
+       "label": "Telo (korpus)",
+       "label_en": "Shaft or body"
       },
       {
        "id": "shaft_or_body_invades_dermis",
@@ -592,6 +642,11 @@
        "id": "shaft_or_body_invades_corpus_c",
        "label": "Telo (korpus) – invadira corpus cavernosum",
        "label_en": "Shaft or body – invades corpus cavernosum"
+      },
+      {
+       "id": "extension_beyond_penis",
+       "label": "Širenje van penisa",
+       "label_en": "Extension beyond penis"
       },
       {
        "id": "extension_beyond_penis_invades",
@@ -634,8 +689,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -656,8 +715,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -1197,11 +1260,14 @@
      },
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "unilateral",
+       "label": "Jednostrano",
+       "label_en": "Unilateral"
+      },
+      {
+       "id": "bilateral",
+       "label": "Obostrano",
+       "label_en": "Bilateral"
       },
       {
        "id": "cannot_be_determined",
@@ -1388,8 +1454,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -1702,7 +1772,8 @@
        "label_en": "pM1: Distant metastasis present",
        "code": "pM1"
       }
-     ]
+     ],
+     "suggest": "generic_pm"
     }
    ]
   },
@@ -1735,16 +1806,20 @@
       {
        "id": "hpv_associated_penile_intraepi_3",
        "label": "Penilna intraepitelna neoplazija povezana sa HPV (PeIN) – bradavičasti (kondilomatozni, bovenoidni)",
-       "label_en": "HPV-associated penile intraepithelial neoplasia (PeIN) – warty (condylomatous, bowenoid)",
-       "input": "text"
+       "label_en": "HPV-associated penile intraepithelial neoplasia (PeIN) – warty (condylomatous, bowenoid)"
       },
       {
        "id": "hpv_associated_penile_intraepi_4",
+       "label": "Penilna intraepitelna neoplazija povezana sa HPV (PeIN) – pagetoidno",
+       "label_en": "HPV-associated penile intraepithelial neoplasia (PeIN) – pagetoid"
+      },
+      {
+       "id": "hpv_associated_penile_intraepi_5",
        "label": "Penilna intraepitelna neoplazija povezana sa HPV (PeIN) – svetloćelijski",
        "label_en": "HPV-associated penile intraepithelial neoplasia (PeIN) – clear cell"
       },
       {
-       "id": "hpv_associated_penile_intraepi_5",
+       "id": "hpv_associated_penile_intraepi_6",
        "label": "Penilna intraepitelna neoplazija povezana sa HPV (PeIN) – mešovito (navesti)",
        "label_en": "HPV-associated penile intraepithelial neoplasia (PeIN) – mixed (specify)",
        "input": "text"
@@ -1793,8 +1868,20 @@
      "id": "p16_immunohistochemistry",
      "label": "p16 imunohistohemija",
      "label_en": "p16 Immunohistochemistry",
-     "type": "text",
-     "required": false
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "positive",
+       "label": "Pozitivan",
+       "label_en": "Positive"
+      },
+      {
+       "id": "negative",
+       "label": "Negativan",
+       "label_en": "Negative"
+      }
+     ]
     },
     {
      "id": "hpv_ish",
@@ -1811,8 +1898,12 @@
       {
        "id": "positive_low_risk_nos",
        "label": "Pozitivan, nizak rizik, NOS",
-       "label_en": "Positive, low risk, NOS",
-       "input": "text"
+       "label_en": "Positive, low risk, NOS"
+      },
+      {
+       "id": "negative",
+       "label": "Negativan",
+       "label_en": "Negative"
       }
      ]
     },

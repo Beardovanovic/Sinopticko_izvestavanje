@@ -31,11 +31,9 @@
      "required": true,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "trachelectomy",
+       "label": "Trahelektomija",
+       "label_en": "Trachelectomy"
       },
       {
        "id": "total_hysterectomy_and_bilater",
@@ -116,8 +114,12 @@
       {
        "id": "vaginal_cuff_resection",
        "label": "Resekcija vaginalnog batrljka",
-       "label_en": "Vaginal cuff resection",
-       "input": "text"
+       "label_en": "Vaginal cuff resection"
+      },
+      {
+       "id": "omentectomy",
+       "label": "Omentektomija",
+       "label_en": "Omentectomy"
       },
       {
        "id": "other",
@@ -135,17 +137,24 @@
      "required": false,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "abdominal",
+       "label": "Abdominalno",
+       "label_en": "Abdominal"
+      },
+      {
+       "id": "vaginal",
+       "label": "Vaginalna",
+       "label_en": "Vaginal"
       },
       {
        "id": "vaginal_laparoscopic_assisted",
        "label": "Vaginalna, uz laparoskopsku asistenciju",
-       "label_en": "Vaginal, laparoscopic-assisted",
-       "input": "text"
+       "label_en": "Vaginal, laparoscopic-assisted"
+      },
+      {
+       "id": "laparoscopic",
+       "label": "Laparoskopski",
+       "label_en": "Laparoscopic"
       },
       {
        "id": "laparoscopic_robotic_assisted",
@@ -318,8 +327,12 @@
       {
        "id": "endometrioid_adenocarcinoma_no",
        "label": "Endometrioidni adenokarcinom, NOS",
-       "label_en": "Endometrioid adenocarcinoma, NOS",
-       "input": "text"
+       "label_en": "Endometrioid adenocarcinoma, NOS"
+      },
+      {
+       "id": "carcinosarcoma",
+       "label": "Karcinosarkom",
+       "label_en": "Carcinosarcoma"
       },
       {
        "id": "adenosquamous_carcinoma",
@@ -615,8 +628,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "parametrium",
+       "label": "Parametrijum",
+       "label_en": "Parametrium"
       },
       {
        "id": "vagina_upper_two_thirds",
@@ -683,8 +700,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "equivocal",
@@ -2320,7 +2341,8 @@
        "label_en": "pM1: Distant metastasis (includes metastasis to inguinal lymph nodes, intraperitoneal disease, lung, liver, or bone) (excludes metastasis to pelvic or para-aortic lymph nodes, or vagina).",
        "code": "pM1"
       }
-     ]
+     ],
+     "suggest": "generic_pm"
     }
    ]
   },
@@ -2479,8 +2501,12 @@
       {
        "id": "endocervical_adenocarcinoma_in",
        "label": "Endocervikalni adenokarcinom in situ",
-       "label_en": "Endocervical adenocarcinoma in situ",
-       "input": "text"
+       "label_en": "Endocervical adenocarcinoma in situ"
+      },
+      {
+       "id": "inflammation",
+       "label": "Inflamacija",
+       "label_en": "Inflammation"
       },
       {
        "id": "other",
@@ -2508,8 +2534,20 @@
      "id": "p16_immunohistochemistry",
      "label": "p16 imunohistohemija",
      "label_en": "p16 Immunohistochemistry",
-     "type": "text",
-     "required": false
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "positive",
+       "label": "Pozitivan",
+       "label_en": "Positive"
+      },
+      {
+       "id": "negative",
+       "label": "Negativan",
+       "label_en": "Negative"
+      }
+     ]
     }
    ]
   },

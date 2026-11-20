@@ -33,8 +33,12 @@
       {
        "id": "biopsy_curettage",
        "label": "Biopsija / kiretaža",
-       "label_en": "Biopsy / curettage",
-       "input": "text"
+       "label_en": "Biopsy / curettage"
+      },
+      {
+       "id": "resection",
+       "label": "Resekcija",
+       "label_en": "Resection"
       },
       {
        "id": "other",
@@ -72,11 +76,14 @@
      "required": false,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "yes",
+       "label": "Da",
+       "label_en": "Yes"
+      },
+      {
+       "id": "no",
+       "label": "Ne",
+       "label_en": "No"
       },
       {
        "id": "other",
@@ -95,11 +102,9 @@
      "note": "B",
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "positive",
+       "label": "Pozitivan",
+       "label_en": "Positive"
       },
       {
        "id": "negative",
@@ -119,7 +124,13 @@
      "label": "Procenat ćelija sa nuklearnom pozitivnošću",
      "label_en": "Percentage of Cells with Nuclear Positivity",
      "type": "text",
-     "required": true
+     "required": true,
+     "show_if": {
+      "item": "estrogen_receptor_status",
+      "in": [
+       "positive"
+      ]
+     }
     },
     {
      "id": "average_intensity_of_staining",
@@ -127,13 +138,27 @@
      "label_en": "Average Intensity of Staining",
      "type": "choice",
      "required": true,
+     "show_if": {
+      "item": "estrogen_receptor_status",
+      "in": [
+       "positive"
+      ]
+     },
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "weak",
+       "label": "Slab",
+       "label_en": "Weak"
+      },
+      {
+       "id": "moderate",
+       "label": "Umeren",
+       "label_en": "Moderate"
+      },
+      {
+       "id": "strong",
+       "label": "Jak",
+       "label_en": "Strong"
       },
       {
        "id": "other",
@@ -208,11 +233,19 @@
      },
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "sp1",
+       "label": "SP1",
+       "label_en": "SP1"
+      },
+      {
+       "id": "6f11",
+       "label": "6F11",
+       "label_en": "6F11"
+      },
+      {
+       "id": "1d5",
+       "label": "1D5",
+       "label_en": "1D5"
       },
       {
        "id": "other",
@@ -238,11 +271,9 @@
      "note": "B",
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "positive",
+       "label": "Pozitivan",
+       "label_en": "Positive"
       },
       {
        "id": "negative",
@@ -262,7 +293,13 @@
      "label": "Procenat ćelija sa nuklearnom pozitivnošću",
      "label_en": "Percentage of Cells with Nuclear Positivity",
      "type": "text",
-     "required": true
+     "required": true,
+     "show_if": {
+      "item": "progesterone_receptor_status",
+      "in": [
+       "positive"
+      ]
+     }
     },
     {
      "id": "average_intensity_of_staining_2",
@@ -270,13 +307,27 @@
      "label_en": "Average Intensity of Staining",
      "type": "choice",
      "required": true,
+     "show_if": {
+      "item": "progesterone_receptor_status",
+      "in": [
+       "positive"
+      ]
+     },
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "weak",
+       "label": "Slab",
+       "label_en": "Weak"
+      },
+      {
+       "id": "moderate",
+       "label": "Umeren",
+       "label_en": "Moderate"
+      },
+      {
+       "id": "strong",
+       "label": "Jak",
+       "label_en": "Strong"
       },
       {
        "id": "other",
@@ -351,11 +402,39 @@
      },
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "1e2",
+       "label": "1E2",
+       "label_en": "1E2"
+      },
+      {
+       "id": "636",
+       "label": "636",
+       "label_en": "636"
+      },
+      {
+       "id": "16",
+       "label": "16",
+       "label_en": "16"
+      },
+      {
+       "id": "sp2",
+       "label": "SP2",
+       "label_en": "SP2"
+      },
+      {
+       "id": "1a6",
+       "label": "1A6",
+       "label_en": "1A6"
+      },
+      {
+       "id": "1294",
+       "label": "1294",
+       "label_en": "1294"
+      },
+      {
+       "id": "312",
+       "label": "312",
+       "label_en": "312"
       },
       {
        "id": "other",
@@ -479,8 +558,12 @@
       {
        "id": "her2_in_situ_hybridization_tes",
        "label": "Urađeno testiranje HER2 in situ hibridizacijom, videti izveštaj u nastavku",
-       "label_en": "HER2 in situ hybridization testing performed, see report below",
-       "input": "text"
+       "label_en": "HER2 in situ hybridization testing performed, see report below"
+      },
+      {
+       "id": "pending",
+       "label": "U toku",
+       "label_en": "Pending"
       },
       {
        "id": "not_requested",
@@ -639,11 +722,34 @@
      },
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "4b5",
+       "label": "4B5",
+       "label_en": "4B5"
+      },
+      {
+       "id": "herceptest",
+       "label": "HercepTest",
+       "label_en": "HercepTest"
+      },
+      {
+       "id": "a0485",
+       "label": "A0485",
+       "label_en": "A0485"
+      },
+      {
+       "id": "sp3",
+       "label": "SP3",
+       "label_en": "SP3"
+      },
+      {
+       "id": "ep3",
+       "label": "EP3",
+       "label_en": "EP3"
+      },
+      {
+       "id": "cb11",
+       "label": "CB11",
+       "label_en": "CB11"
       },
       {
        "id": "other",
@@ -664,16 +770,29 @@
      "id": "mismatch_repair_protein_status",
      "label": "Status mismatch repair (MMR) proteina",
      "label_en": "Mismatch Repair (MMR) Protein Status",
-     "type": "choice",
+     "type": "multi",
      "required": false,
      "note": "D",
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "mlh1",
+       "label": "MLH1",
+       "label_en": "MLH1"
+      },
+      {
+       "id": "pms2",
+       "label": "PMS2",
+       "label_en": "PMS2"
+      },
+      {
+       "id": "msh2",
+       "label": "MSH2",
+       "label_en": "MSH2"
+      },
+      {
+       "id": "msh6",
+       "label": "MSH6",
+       "label_en": "MSH6"
       },
       {
        "id": "background_non_neoplastic_tiss",
@@ -694,13 +813,22 @@
      "label_en": "Nuclear MLH1 Expression",
      "type": "choice",
      "required": true,
+     "show_if": {
+      "item": "mismatch_repair_protein_status",
+      "in": [
+       "mlh1"
+      ]
+     },
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "intact",
+       "label": "Očuvano (intact)",
+       "label_en": "Intact"
+      },
+      {
+       "id": "loss",
+       "label": "Gubitak",
+       "label_en": "Loss"
       },
       {
        "id": "subclonal_loss",
@@ -721,13 +849,22 @@
      "label_en": "Nuclear PMS2 Expression",
      "type": "choice",
      "required": true,
+     "show_if": {
+      "item": "mismatch_repair_protein_status",
+      "in": [
+       "pms2"
+      ]
+     },
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "intact",
+       "label": "Očuvano (intact)",
+       "label_en": "Intact"
+      },
+      {
+       "id": "loss",
+       "label": "Gubitak",
+       "label_en": "Loss"
       },
       {
        "id": "subclonal_loss",
@@ -748,13 +885,22 @@
      "label_en": "Nuclear MSH2 Expression",
      "type": "choice",
      "required": true,
+     "show_if": {
+      "item": "mismatch_repair_protein_status",
+      "in": [
+       "msh2"
+      ]
+     },
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "intact",
+       "label": "Očuvano (intact)",
+       "label_en": "Intact"
+      },
+      {
+       "id": "loss",
+       "label": "Gubitak",
+       "label_en": "Loss"
       },
       {
        "id": "subclonal_loss",
@@ -775,13 +921,22 @@
      "label_en": "Nuclear MSH6 Expression",
      "type": "choice",
      "required": true,
+     "show_if": {
+      "item": "mismatch_repair_protein_status",
+      "in": [
+       "msh6"
+      ]
+     },
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "intact",
+       "label": "Očuvano (intact)",
+       "label_en": "Intact"
+      },
+      {
+       "id": "loss",
+       "label": "Gubitak",
+       "label_en": "Loss"
       },
       {
        "id": "subclonal_loss",
@@ -878,8 +1033,12 @@
       {
        "id": "mlh1_promoter_methylation_anal",
        "label": "Urađena analiza metilacije promotora MLH1, videti izveštaj u nastavku",
-       "label_en": "MLH1 promoter methylation analysis performed, see report below",
-       "input": "text"
+       "label_en": "MLH1 promoter methylation analysis performed, see report below"
+      },
+      {
+       "id": "pending",
+       "label": "U toku",
+       "label_en": "Pending"
       },
       {
        "id": "not_requested",
@@ -1379,8 +1538,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       }
      ]
     },
@@ -1393,7 +1556,7 @@
      "show_if": {
       "item": "heterogeneous_signals",
       "in": [
-       "not_identified"
+       "present"
       ]
      },
      "options": [
@@ -1658,8 +1821,17 @@
       {
        "id": "her2_by_ihc",
        "label": "HER2 imunohistohemijom",
-       "label_en": "HER2 by IHC",
-       "input": "text"
+       "label_en": "HER2 by IHC"
+      },
+      {
+       "id": "pgr",
+       "label": "PgR",
+       "label_en": "PgR"
+      },
+      {
+       "id": "er",
+       "label": "ER",
+       "label_en": "ER"
       },
       {
        "id": "pd_l1",

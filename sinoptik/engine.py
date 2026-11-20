@@ -52,6 +52,7 @@ class Item:
     report_sep: str = ": "        # separator between label and value in the report
     check: str | None = None      # name of a consistency check in calculators.CHECKS
     label_en: str | None = None   # original CAP wording
+    staging_note: str | None = None  # AJCC vs UICC difference (shown in green, see staging_notes.py)
 
     def option(self, opt_id: str) -> Option | None:
         return next((o for o in self.options if o.id == opt_id), None)
@@ -100,6 +101,9 @@ class Protocol:
                 category=data.get("category", "Ostalo"), cap_file=data.get("cap_file"),
                 kind=data.get("kind", "Resekcija"),
                 auto_converted=bool(data.get("auto_converted", False)))
+        from .staging_notes import note_for
+        for it in p.items():
+            it.staging_note = it.staging_note or note_for(p.id, it.id)
         p._check()
         return p
 
@@ -161,7 +165,8 @@ class Protocol:
         out = {}
         for _, it in self.visible_items(answers):
             if it.suggest:
-                res = calculators.SUGGESTERS[it.suggest](answers)
+                fn = calculators.SUGGESTERS[it.suggest]
+                res = fn(answers, self) if getattr(fn, "wants_protocol", False) else fn(answers)
                 if res and it.option(res[0]):
                     out[it.id] = res
         return out

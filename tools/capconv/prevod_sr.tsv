@@ -6630,3 +6630,424 @@ yolk sac tumor, postpubertal-type (specify percentage)	tumor žumančane kese, p
 Yolk sac tumor, prepubertal-type	Tumor žumančane kese, prepubertetski tip
 Zollinger-Ellison syndrome	Zolinger-Elisonov sindrom
 ZRSR2 mutation (specify)	Mutacija ZRSR2 (navesti)
+0	0
+1	1
+12	12
+1294	1294
+13	13
+146	146
+16	16
+1A6	1A6
+1D5	1D5
+1E2	1E2
+2	2
+22C3	22C3
+3	3
+312	312
+4	4
+4B5	4B5
+61	61
+636	636
+6F11	6F11
+A0485	A0485
+ACTH	ACTH
+Abdominal	Abdominalno
+Abnormal	Abnormalno
+Absent	Odsutno
+Adenosarcoma	Adenosarkom
+Adequate	Adekvatno
+Administered	Primenjena
+Adrenal	Nadbubrežna žlezda
+Allred	Allred
+Alveolar	Alveolarni
+Ampullectomy	Ampulektomija
+Angle	Ugao
+Anus	Anus
+Apoptosis	Apoptoza
+Appendectomy	Apendektomija
+Appendicitis	Apendicitis
+Atrophy	Atrofija
+Bilobectomy	Bilobektomija
+Biopsy	Biopsija
+Blood	Krv
+Breast	Dojka
+C1	C1
+C2	C2
+C3	C3
+C4	C4
+C5	C5
+C6	C6
+C7	C7
+CB11	CB11
+COG	COG
+Calcifications	Kalcifikacije
+Calretinin	Kalretinin
+Carcinosarcoma	Karcinosarkom
+Carina	Karina
+Cartilage	Hrskavica
+Cavitary	Kavitarni
+Central	Centralno
+Cholelithiasis	Holelitijaza
+Chondrosarcoma	Hondrosarkom
+Chordoma	Hordom
+Choriocarcinoma	Horiokarcinom
+Choroid	Horoideja
+Chronic lymphocytic leukemia / small lymphocytic lymphoma	Hronična limfocitna leukemija / limfom malih limfocita
+Circumcision	Cirkumcizija
+Cirrhosis	Ciroza
+Coccygeal	Kokcigealno
+Coccyx	Trtična kost
+Colon	Kolon
+Comedo	Komedo
+Composite	Kompozitni
+Cornea	Rožnjača
+Cortex	Korteks
+Cribriform	Kribriformni
+Curettage	Kiretaža
+DG44	DG44
+Debulking	Citoredukcija (debulking)
+Decalcification	Dekalcifikacija
+Deciduoid	Deciduoidni
+Deficient	Deficijentan
+Dermis	Dermis
+Desmoplastic	Dezmoplastični
+Diaphysis	Dijafiza
+Differentiating	Diferentujući
+Diffuse	Difuzno
+Disrupted	Narušen
+Diverticulosis	Divertikuloza
+Dome	Kupola
+Down	Daun
+Drusen	Druze
+Dura	Dura
+Dysgerminoma	Disgerminom
+EBV-positive mucocutaneous ulcer	EBV-pozitivan mukokutani ulkus
+EP3	EP3
+ER	ER
+Ectomesenchymoma	Ektomezenhimom
+Embryonal	Embrionalni
+Emphysema	Emfizem
+Endometriosis	Endometrioza
+Endophytic	Endofitični
+Endosalpingiosis	Endosalpingioza
+Enucleation	Enukleacija
+Epstein-Barr virus (EBV) testing	Testiranje na Epstein-Barr virus (EBV)
+Equivocal	Granično (equivocal)
+Erythroid	Eritroidni
+Esophagectomy	Ezofagektomija
+Esophagogastrectomy	Ezofagogastrektomija
+Esophagus	Jednjak
+Exophytic	Egzofitični
+Extraosseous	Ekstraosealno
+Extratumoral	Ekstratumorski
+Extremity	Ekstremitet
+FISH	FISH
+Falx	Falks
+Feminization	Feminizacija
+Fibrosarcoma	Fibrosarkom
+Fibrosis	Fibroza
+Flat	Ravan
+Foreskin	Prepucijum
+Formalin	Formalin
+Fragmented	Fragmentisan
+Fresh	Svež
+Gangliocytoma	Gangliocitom
+Ganglioglioma	Gangliogliom
+Ganglioneuroma	Ganglioneurom
+Gastric	Želudačni
+Gastrinoma	Gastrinom
+Gastroblastoma	Gastroblastom
+Glansectomy	Glansektomija
+Global	Globalno
+Glottis	Glotis
+Glucagonoma	Glukagonom
+Gonadoblastoma	Gonadoblastom
+Granulocytic	Granulocitni
+HERACLES	HERACLES
+Hemangioblastoma	Hemangioblastom
+Hemangioma	Hemangiom
+Hemorrhage	Krvarenje
+Hemorrhagic	Hemoragični
+HercepTest	HercepTest
+High	Visok
+Hypercellular	Hipercelularan
+Hyperdiploidy	Hiperdiploidija
+Hypergastrinemia	Hipergastrinemija
+Hypothalamus	Hipotalamus
+Hysterectomy	Histerektomija
+I	I
+II	II
+III	III
+IV	IV
+IX	IX
+Identified	Identifikovano
+Included	Uključeno
+Indeterminate	Neodređeno
+Inferonasal	Inferonazalno
+Inferotemporal	Inferotemporalno
+Infiltrating	Infiltrativni
+Infiltrative	Infiltrativni
+Insulinoma	Insulinom
+Intact	Očuvano (intact)
+Intermediate	Intermedijarni
+Intestinal	Intestinalni
+Intralobar	Intralobarno
+Intraneural	Intraneuralno
+Intraoperative	Intraoperativno
+Intratumoral	Intratumorski
+Invasive	Invazivni
+Isthmus	Istmus
+Joint	Zglob
+Klinefelter	Klinefelter
+L1	L1
+L2	L2
+L3	L3
+L4	L4
+L5	L5
+Lamina	Lamina
+Laparoscopic	Laparoskopski
+Leiomyosarcoma	Lejomiosarkom
+Lens	Sočivo
+Lentiginous	Lentiginozni
+Leptomeninges	Leptomeninge
+Lobectomy	Lobektomija
+Localized	Lokalizovano
+Loss	Gubitak
+Lost	Izgubljena
+Low	Nizak
+Lymphohistiocytoid	Limfohistiocitoidni
+Lymphoid proliferations and lymphomas associated with immune deficiency and dysregulation	Limfoidne proliferacije i limfomi udruženi sa imunodeficijencijom i disregulacijom
+MIB1	MIB1
+MLH1	MLH1
+MM1	MM1
+MSH2	MSH2
+MSH6	MSH6
+Mastocytosis	Mastocitoza
+Mature T-cell and NK-cell neoplasms	Zrele neoplazme T-ćelija i NK-ćelija
+Medulloblastoma	Meduloblastom
+Megakaryocytic	Megakariocitni
+Membranous	Membranski
+Metaphysis	Metafiza
+Microarray	Mikročip (microarray)
+Microlith	Mikrolit
+Microscopic	Mikroskopski
+Middle	Srednji
+Midline	Srednja linija
+Mild	Blag
+Moderate	Umeren
+Morcellated	Morcelisan
+Myocardium	Miokard
+NTRK1	NTRK1
+NTRK2	NTRK2
+NTRK3	NTRK3
+Necrotic	Nekrotičan
+Negative	Negativan
+Neovascularization	Neovaskularizacija
+Nephroureterectomy	Nefroureterektomija
+Neuroblastoma	Neuroblastom
+Nevus	Nevus
+No	Ne
+Nodular	Nodularni
+None	Nema
+Omentectomy	Omentektomija
+Opened	Otvoren
+Oracle	Oracle
+Orbit	Orbita
+Oriented	Orijentisan
+Osseous	Koštani
+Osteosarcoma	Osteosarkom
+Overexpression	Prekomerna ekspresija
+PATHWAY	PATHWAY
+PAX3	PAX3
+PAX7	PAX7
+PMS2	PMS2
+Palatectomy	Palatektomija
+Pancreas	Pankreas
+Pancreatobiliary	Pankreatobilijarni
+Pancreatoblastoma	Pankreatoblastom
+Parametrium	Parametrijum
+Pelvis	Karlica
+Performed	Urađeno
+Perilobar	Perilobarno
+PgR	PgR
+Pineal	Pinealni
+Pleomorphic	Pleomorfni
+Pneumonectomy	Pulmektomija
+Polypectomy	Polipektomija
+Polypoid	Polipoidni
+Positive	Pozitivan
+Positive (punctate and / or diffuse nuclear staining)	Pozitivan (tačkasto i/ili difuzno nuklearno bojenje)
+Postcricoid	Postkrikoidno
+Precursor T-cell neoplasms	Prekursorske neoplazme T-ćelija
+Preoperative	Preoperativno
+Pushing	Potiskujući
+Pyrosequencing	Pirosekvenciranje
+Resection	Resekcija
+Retina	Retina
+Rhabdoid	Rabdoidni
+Rhabdomyosarcoma	Rabdomiosarkom
+SIOP	SIOP
+SP1	SP1
+SP142	SP142
+SP2	SP2
+SP263	SP263
+SP3	SP3
+SP6	SP6
+Sacral	Sakralno
+Sacrum	Sakrum
+Segmentectomy	Segmentektomija
+Seminoma	Seminom
+Sessile	Sesilni
+Severe	Težak
+Sialoblastoma	Sijaloblastom
+Sigmoidectomy	Sigmoidektomija
+Solitary	Solitarni
+Somatostatinoma	Somatostatinom
+Spinal	Spinalni
+Spine	Kičma
+Stable	Stabilan
+Steatohepatitis	Steatohepatitis
+Stomach	Želudac
+Strong	Jak
+Subcutis	Potkožno tkivo
+Subependymoma	Subependimom
+Subglottis	Subglotis
+Superonasal	Superonazalno
+Superotemporal	Superotemporalno
+Supraglottis	Supraglotis
+Surface	Površina
+Synaptophysin	Sinaptofizin
+T-lymphoblastic leukemia / lymphoma, NOS	T-limfoblastna leukemija / limfom, NOS
+T1	T1
+T10	T10
+T11	T11
+T12	T12
+T2	T2
+T3	T3
+T4	T4
+T5	T5
+T6	T6
+T7	T7
+T8	T8
+T9	T9
+Tentorium	Tentorijum
+Teratocarcinosarcoma	Teratokarcinosarkom
+Thalamus	Talamus
+Thymectomy	Timektomija
+Thymus	Timus
+Trachelectomy	Trahelektomija
+Transitional	Prelazni
+Trigone	Trigonum
+Ulcerated	Ulcerisan
+Undifferentiated	Nediferentovan
+Unifocal	Unifokalno
+Unilateral	Jednostrano
+Unoriented	Neorijentisan
+Unstable	Nestabilan
+Ureterectomy	Ureterektomija
+Urethra	Uretra
+Uvula	Uvula
+V	V
+V600E	V600E
+VI	VI
+VII	VII
+VIII	VIII
+VIPoma	VIPoma
+Vagina	Vagina
+Vallecula	Valekula
+Ventricle	Komora
+Verruciform	Veruciformni
+Virilization	Virilizacija
+Vitreous	Staklasto telo
+Weak	Slab
+X	X
+XI	XI
+XII	XII
+Yes	Da
+adenocarcinoma	adenokarcinom
+adnexa	adneksa
+ampulla	ampula
+angiosarcoma	angiosarkom
+bilateral	obostrano
+bone of limb, NOS (specify)	kost ekstremiteta, NOS (navesti)
+bone, NOS	kost, NOS
+bones of skull and face and associated joints (excluding mandible C41.1) (specify)	kosti lobanje i lica i pripadajući zglobovi (osim mandibule C41.1) (navesti)
+brain stem	moždano stablo
+cerebellum	mali mozak
+cerebral lobes	režnjevi velikog mozga
+chemotherapy	hemioterapija
+chondrosarcoma	hondrosarkom
+choriocarcinoma	horiokarcinom
+clitoris	klitoris
+colon	kolon
+corticosteroids	kortikosteroidi
+deep grey matter	duboka siva masa
+duodenum	duodenum
+early T-precursor lymphoblastic leukemia / lymphoma	limfoblastna leukemija / limfom ranog T-prekursora
+ectomesenchymoma	ektomezenhimom
+embolization	embolizacija
+extensive	opsežno
+fibrosis	fibroza
+gallbladder	žučna kesa
+germinoma	germinom
+heart / mediastinum	srce / medijastinum
+hemorrhage	krvarenje
+hyalinization	hijalinizacija
+hyperplasias arising in immune deficiency / dysregulation	hiperplazije nastale u imunodeficijenciji / disregulaciji
+inborn error of immunity-associated lymphoid proliferations and lymphomas	limfoidne proliferacije i limfomi udruženi sa urođenim greškama imuniteta
+inflammation	zapaljenje
+invades corpus spongiosum	invadira corpus spongiosum
+invades epidermis	invadira epidermis
+invades lamina propria	invadira laminu propriju
+kidney	bubreg
+left	levo
+leiomyosarcoma	lejomiosarkom
+lipofibromatosis	lipofibromatoza
+liver	jetra
+long	dugačak
+long bones of lower limb and associated joints (specify)	duge kosti donjeg ekstremiteta i pripadajući zglobovi (navesti)
+long bones of upper limb, scapula and associated joints (specify)	duge kosti gornjeg ekstremiteta, lopatica i pripadajući zglobovi (navesti)
+lymphomas arising in immune deficiency / dysregulation	limfomi nastali u imunodeficijenciji / disregulaciji
+mandible (specify)	mandibula (navesti)
+medium	srednji
+mesocolon	mezokolon
+myoepithelioma	mioepiteliom
+myxofibrosarcoma	miksofibrosarkom
+neurofibroma	neurofibrom
+omentum	omentum
+osteoblastoma	osteoblastom
+other soft tissue	drugo meko tkivo
+overlapping lesion of bones, joints and articular cartilage (specify)	lezija koja prelazi granice kostiju, zglobova i zglobne hrskavice (navesti)
+overlapping lesion of bones, joints and articular cartilage of limbs (specify)	lezija koja prelazi granice kostiju, zglobova i zglobne hrskavice ekstremiteta (navesti)
+pagetoid	pagetoidno
+pancreas	pankreas
+pelvic bones, sacrum, coccyx and associated joints (specify)	karlične kosti, sakrum, trtična kost i pripadajući zglobovi (navesti)
+pending	u toku
+penile Intraepithelial Neoplasia (PeIN) or carcinoma in situ	penilna intraepitelna neoplazija (PeIN) ili karcinom in situ
+perineurioma	perineuriom
+peritoneum and / or retroperitoneum	peritoneum i/ili retroperitoneum
+phimotic	fimotičan
+pineoblastoma	pineoblastom
+pineocytoma	pineocitom
+pituicytoma	pituicitom
+polymorphic lymphoproliferative disorders arising in immune deficiency / dysregulation	polimorfne limfoproliferativne bolesti nastale u imunodeficijenciji / disregulaciji
+precursor T-cell neoplasm, pending additional studies (specify)	prekursorska neoplazma T-ćelija, čekaju se dodatne analize (navesti)
+prepuce	prepucijum
+rectum	rektum
+required only for TPIT lineage tumors	obavezno samo za tumore TPIT linije
+rhabdomyosarcoma	rabdomiosarkom
+rib, sternum, clavicle and associated joints (specify)	rebro, sternum, ključna kost i pripadajući zglobovi (navesti)
+right	desno
+schwannoma	švanom
+scrotum	skrotum
+short	kratak
+short bones of lower limb and associated joints (specify)	kratke kosti donjeg ekstremiteta i pripadajući zglobovi (navesti)
+short bones of upper limb and associated joints (specify)	kratke kosti gornjeg ekstremiteta i pripadajući zglobovi (navesti)
+specify probe and findings	navesti probu i nalaz
+spleen	slezina
+stomach	želudac
+uterus	materica
+vagina	vagina
+ventricle	komora
+vertebral column (excluding sacrum and coccyx C41.4) (specify)	kičmeni stub (osim sakruma i trtične kosti C41.4) (navesti)
+viable	vijabilan

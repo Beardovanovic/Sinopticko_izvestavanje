@@ -24,11 +24,14 @@
      "required": true,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "nephroureterectomy",
+       "label": "Nefroureterektomija",
+       "label_en": "Nephroureterectomy"
+      },
+      {
+       "id": "ureterectomy",
+       "label": "Ureterektomija",
+       "label_en": "Ureterectomy"
       },
       {
        "id": "other",
@@ -51,11 +54,14 @@
      "required": true,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "right",
+       "label": "Desno",
+       "label_en": "Right"
+      },
+      {
+       "id": "left",
+       "label": "Levo",
+       "label_en": "Left"
       },
       {
        "id": "not_specified",
@@ -656,8 +662,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -671,21 +681,28 @@
      "id": "tumor_configuration",
      "label": "Konfiguracija tumora",
      "label_en": "Tumor Configuration",
-     "type": "choice",
+     "type": "multi",
      "required": false,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "papillary",
+       "label": "Papilarno",
+       "label_en": "Papillary"
       },
       {
        "id": "solid_nodule",
        "label": "Solidno / čvor",
-       "label_en": "Solid / nodule",
-       "input": "text"
+       "label_en": "Solid / nodule"
+      },
+      {
+       "id": "flat",
+       "label": "Ravan",
+       "label_en": "Flat"
+      },
+      {
+       "id": "ulcerated",
+       "label": "Ulcerisan",
+       "label_en": "Ulcerated"
       },
       {
        "id": "other",
@@ -1276,8 +1293,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -1534,7 +1555,8 @@
        "label_en": "pM1: Distant metastasis",
        "code": "pM1"
       }
-     ]
+     ],
+     "suggest": "generic_pm"
     }
    ]
   },

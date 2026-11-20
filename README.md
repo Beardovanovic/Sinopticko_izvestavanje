@@ -4,7 +4,7 @@ Desktop aplikacija za sinoptičko izveštavanje u patologiji tumora, zasnovana n
 protokolima College of American Pathologists (CAP). Interfejs i izveštaji su na
 srpskom jeziku (latinica).
 
-**Verzija 0.6** — pregled promena po verzijama: [CHANGELOG.md](CHANGELOG.md).
+**Verzija 0.7** — pregled promena po verzijama: [CHANGELOG.md](CHANGELOG.md).
 
 Aplikacija sadrži **102 protokola** – praktično ceo CAP katalog (resekcije, biopsije i biomarker šabloni).
 Dva protokola su ručno izrađena i stručno doterana; ostalih 100 je automatski preuzeto iz CAP Word šablona
@@ -71,7 +71,16 @@ Podaci se čuvaju lokalno u `%APPDATA%\IOV\Sinoptik\sinoptik.db` (SQLite).
   (oznaka `"in_report": false`). Meni **Prikaz u izveštaju ▾**: uključi sve; sačuvaj trenutni izbor kao
   podrazumevani za protokol (važi za nove slučajeve); vrati podrazumevano. Pri finalizaciji aplikacija upozorava
   ako je isključen obavezni (CAP core) element.
-- Zbirni red pTNM (npr. `ypT1c ypN1a(sn)`) – za sve protokole sa pT/pN kategorijama.
+- Zbirni red pTNM u kompaktnom zapisu (npr. `ypT1c(m)N1a(sn)M1`) – za sve protokole sa pT/pN kategorijama;
+  predlozi za pT, pN i **pM** (pM iz zahvaćenih udaljenih mesta).
+- **AJCC / UICC napomene** (zeleno, ispod pT/pN/pM): gde se izdanje TNM u CAP protokolu razlikuje od najnovijeg
+  AJCC (8. izdanje / verzija 9) ili UICC TNM 9 (od 1.1.2026). Izvori i tekstovi: `sinoptik/staging_notes.py`.
+- **Prošireni TNM** (opciono, *Prikaz u izveštaju ▾ → Prošireni TNM*): drugi red sa UICC deskriptorima
+  L (limfna), V (venska), Pn (perineuralna invazija), G (gradus), R (rezidualni tumor na resekcionim marginama)
+  i faktorima specifičnim za organ. Primer (kolorektum): `pT4bN2aM1c L1 V1 Pn1 G3 R0 | Bd3 TD2 pMMR`
+  ili kompaktno `pT4bN2aM1cL1V1Pn1G3R0Bd3TD2pMMR`. Kada CAP ne razdvaja limfnu i vensku invaziju, piše se `LV1`
+  (nije zvanični UICC simbol). R se odnosi na margine preparata – konačni R (npr. R2 zbog neresecirane metastaze)
+  određuje tim. Za ostale protokole L, V, Pn, G i R se izvode iz odgovarajućih CAP pitanja kada postoje.
 - Pregled izveštaja uživo; **Kopiraj izveštaj** stavlja tekst u clipboard za unos u LIS.
 - Baza slučajeva sa pretragom, statusima nacrt / finalizovan, ponovnim otvaranjem i evidencijom izmena (tabela `audit`).
 - Izvoz u **JSON** (struktuirani podaci za istraživanje/registar) i **HL7 v2.5.1 ORU^R01**.

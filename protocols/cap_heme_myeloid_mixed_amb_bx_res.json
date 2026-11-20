@@ -29,6 +29,11 @@
        "label_en": "Bone marrow"
       },
       {
+       "id": "blood",
+       "label": "Krv",
+       "label_en": "Blood"
+      },
+      {
        "id": "anterior_mediastinum",
        "label": "Prednji medijastinum",
        "label_en": "Anterior mediastinum"
@@ -36,8 +41,12 @@
       {
        "id": "lymph_node",
        "label": "Limfni čvor",
-       "label_en": "Lymph node",
-       "input": "text"
+       "label_en": "Lymph node"
+      },
+      {
+       "id": "cutaneous",
+       "label": "Kutano",
+       "label_en": "Cutaneous"
       },
       {
        "id": "extranodal_mucosal_site",
@@ -87,7 +96,7 @@
      "show_if": {
       "item": "site_of_tumor_involvement_in_sample",
       "in": [
-       "bone_marrow"
+       "blood"
       ]
      }
     },
@@ -172,44 +181,44 @@
        "input": "text"
       },
       {
-       "id": "myeloproliferative_neoplasms_b",
-       "label": "Mijeloproliferativne neoplazme – mastocitoza koštane srži",
-       "label_en": "Myeloproliferative neoplasms – bone marrow mastocytosis"
+       "id": "mastocytosis_bone_marrow_masto",
+       "label": "Mastocitoza – mastocitoza koštane srži",
+       "label_en": "Mastocytosis – bone marrow mastocytosis"
       },
       {
-       "id": "myeloproliferative_neoplasms_i",
-       "label": "Mijeloproliferativne neoplazme – indolentna sistemska mastocitoza",
-       "label_en": "Myeloproliferative neoplasms – indolent systemic mastocytosis"
+       "id": "mastocytosis_indolent_systemic",
+       "label": "Mastocitoza – indolentna sistemska mastocitoza",
+       "label_en": "Mastocytosis – indolent systemic mastocytosis"
       },
       {
-       "id": "myeloproliferative_neoplasms_s",
-       "label": "Mijeloproliferativne neoplazme – tinjajuća sistemska mastocitoza",
-       "label_en": "Myeloproliferative neoplasms – smoldering systemic mastocytosis"
+       "id": "mastocytosis_smoldering_system",
+       "label": "Mastocitoza – tinjajuća sistemska mastocitoza",
+       "label_en": "Mastocytosis – smoldering systemic mastocytosis"
       },
       {
-       "id": "myeloproliferative_neoplasms_a",
-       "label": "Mijeloproliferativne neoplazme – agresivna sistemska mastocitoza",
-       "label_en": "Myeloproliferative neoplasms – aggressive systemic mastocytosis"
+       "id": "mastocytosis_aggressive_system",
+       "label": "Mastocitoza – agresivna sistemska mastocitoza",
+       "label_en": "Mastocytosis – aggressive systemic mastocytosis"
       },
       {
-       "id": "myeloproliferative_neoplasms_s_2",
-       "label": "Mijeloproliferativne neoplazme – sistemska mastocitoza sa pridruženom hematološkom neoplazmom",
-       "label_en": "Myeloproliferative neoplasms – systemic mastocytosis with an associated hematologic neoplasm"
+       "id": "mastocytosis_systemic_mastocyt",
+       "label": "Mastocitoza – sistemska mastocitoza sa pridruženom hematološkom neoplazmom",
+       "label_en": "Mastocytosis – systemic mastocytosis with an associated hematologic neoplasm"
       },
       {
-       "id": "myeloproliferative_neoplasms_m_2",
-       "label": "Mijeloproliferativne neoplazme – mastocitna leukemija",
-       "label_en": "Myeloproliferative neoplasms – mast cell leukemia"
+       "id": "mastocytosis_mast_cell_leukemi",
+       "label": "Mastocitoza – mastocitna leukemija",
+       "label_en": "Mastocytosis – mast cell leukemia"
       },
       {
-       "id": "myeloproliferative_neoplasms_m_3",
-       "label": "Mijeloproliferativne neoplazme – mastocitni sarkom",
-       "label_en": "Myeloproliferative neoplasms – mast cell sarcoma"
+       "id": "mastocytosis_mast_cell_sarcoma",
+       "label": "Mastocitoza – mastocitni sarkom",
+       "label_en": "Mastocytosis – mast cell sarcoma"
       },
       {
-       "id": "myeloproliferative_neoplasms_o_2",
-       "label": "Mijeloproliferativne neoplazme – druga mastocitoza (navesti)",
-       "label_en": "Myeloproliferative neoplasms – other mastocytosis (specify)",
+       "id": "mastocytosis_other_mastocytosi",
+       "label": "Mastocitoza – druga mastocitoza (navesti)",
+       "label_en": "Mastocytosis – other mastocytosis (specify)",
        "input": "text"
       },
       {
@@ -706,8 +715,27 @@
       {
        "id": "not_applicable",
        "label": "Nije primenljivo",
-       "label_en": "Not applicable",
-       "input": "text"
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "absent",
+       "label": "Odsutno",
+       "label_en": "Absent"
+      },
+      {
+       "id": "erythroid",
+       "label": "Eritroidni",
+       "label_en": "Erythroid"
+      },
+      {
+       "id": "granulocytic",
+       "label": "Granulocitni",
+       "label_en": "Granulocytic"
+      },
+      {
+       "id": "megakaryocytic",
+       "label": "Megakariocitni",
+       "label_en": "Megakaryocytic"
       },
       {
        "id": "cannot_be_determined",
@@ -814,6 +842,11 @@
        "label": "Abnormalna populacija (navesti imunofenotip, ako je moguće)",
        "label_en": "Abnormal population (specify immunophenotype, if possible)",
        "input": "text"
+      },
+      {
+       "id": "pending",
+       "label": "U toku",
+       "label_en": "Pending"
       }
      ]
     },
@@ -839,6 +872,11 @@
        "label": "Abnormalan kariotip (navesti, ako je moguće)",
        "label_en": "Abnormal karyotype (specify, if possible)",
        "input": "text"
+      },
+      {
+       "id": "pending",
+       "label": "U toku",
+       "label_en": "Pending"
       }
      ]
     },
@@ -865,6 +903,11 @@
        "label": "Abnormalne probe (navesti testirane lokuse)",
        "label_en": "Abnormal probes (specify loci tested)",
        "input": "text"
+      },
+      {
+       "id": "pending",
+       "label": "U toku",
+       "label_en": "Pending"
       }
      ]
     },

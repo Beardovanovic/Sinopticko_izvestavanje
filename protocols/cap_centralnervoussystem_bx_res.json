@@ -30,20 +30,40 @@
        "label_en": "Not administered"
       },
       {
-       "id": "not_known_radiation_therapy",
-       "label": "Nije poznato – radioterapija",
-       "label_en": "Not known – radiation therapy",
+       "id": "not_known",
+       "label": "Nije poznato",
+       "label_en": "Not known",
        "input": "text"
       },
       {
-       "id": "not_known_therapy_performed_ty",
-       "label": "Nije poznato – primenjena terapija, tip nije naveden",
-       "label_en": "Not known – therapy performed, type not specified"
+       "id": "administered_chemotherapy",
+       "label": "Primenjena – hemioterapija",
+       "label_en": "Administered – chemotherapy"
       },
       {
-       "id": "not_known_other",
-       "label": "Nije poznato – drugo (navesti)",
-       "label_en": "Not known – other (specify)",
+       "id": "administered_radiation_therapy",
+       "label": "Primenjena – radioterapija",
+       "label_en": "Administered – radiation therapy"
+      },
+      {
+       "id": "administered_corticosteroids",
+       "label": "Primenjena – kortikosteroidi",
+       "label_en": "Administered – corticosteroids"
+      },
+      {
+       "id": "administered_embolization",
+       "label": "Primenjena – embolizacija",
+       "label_en": "Administered – embolization"
+      },
+      {
+       "id": "administered_therapy_performed",
+       "label": "Primenjena – primenjena terapija, tip nije naveden",
+       "label_en": "Administered – therapy performed, type not specified"
+      },
+      {
+       "id": "administered_other",
+       "label": "Primenjena – drugo (navesti)",
+       "label_en": "Administered – other (specify)",
        "input": "text"
       }
      ]
@@ -123,8 +143,12 @@
       {
        "id": "stereotactic_biopsy",
        "label": "Stereotaksijska biopsija",
-       "label_en": "Stereotactic biopsy",
-       "input": "text"
+       "label_en": "Stereotactic biopsy"
+      },
+      {
+       "id": "resection",
+       "label": "Resekcija",
+       "label_en": "Resection"
       },
       {
        "id": "other",
@@ -202,6 +226,52 @@
        "label_en": "Skull / Bone"
       },
       {
+       "id": "dura",
+       "label": "Dura",
+       "label_en": "Dura"
+      },
+      {
+       "id": "leptomeninges",
+       "label": "Leptomeninge",
+       "label_en": "Leptomeninges"
+      },
+      {
+       "id": "brain",
+       "label": "Mozak",
+       "label_en": "Brain"
+      },
+      {
+       "id": "brain_cerebral_lobes",
+       "label": "Mozak – režnjevi velikog mozga",
+       "label_en": "Brain – cerebral lobes"
+      },
+      {
+       "id": "brain_deep_grey_matter",
+       "label": "Mozak – duboka siva masa",
+       "label_en": "Brain – deep grey matter"
+      },
+      {
+       "id": "brain_ventricle",
+       "label": "Mozak – komora",
+       "label_en": "Brain – ventricle"
+      },
+      {
+       "id": "brain_cerebellum",
+       "label": "Mozak – mali mozak",
+       "label_en": "Brain – cerebellum"
+      },
+      {
+       "id": "brain_brain_stem",
+       "label": "Mozak – moždano stablo",
+       "label_en": "Brain – brain stem"
+      },
+      {
+       "id": "brain_other",
+       "label": "Mozak – drugo (navesti)",
+       "label_en": "Brain – other (specify)",
+       "input": "text"
+      },
+      {
        "id": "cerebellopontine_angle",
        "label": "Pontocerebelarni ugao",
        "label_en": "Cerebellopontine angle"
@@ -209,8 +279,12 @@
       {
        "id": "sellar_suprasellar_pituitary",
        "label": "Selarno / supraselarno / hipofiza",
-       "label_en": "Sellar / Suprasellar / Pituitary",
-       "input": "text"
+       "label_en": "Sellar / Suprasellar / Pituitary"
+      },
+      {
+       "id": "pineal",
+       "label": "Pinealni",
+       "label_en": "Pineal"
       },
       {
        "id": "cranial_nerve",
@@ -299,7 +373,7 @@
      "show_if": {
       "item": "tumor_site",
       "in": [
-       "skull_bone"
+       "dura"
       ]
      },
      "options": [
@@ -308,6 +382,16 @@
        "label": "Konveksitet / režanj (navesti)",
        "label_en": "Convexity / lobe (specify)",
        "input": "text"
+      },
+      {
+       "id": "falx",
+       "label": "Falks",
+       "label_en": "Falx"
+      },
+      {
+       "id": "tentorium",
+       "label": "Tentorijum",
+       "label_en": "Tentorium"
       },
       {
        "id": "posterior_fossa",
@@ -322,8 +406,12 @@
       {
        "id": "skull_base",
        "label": "Baza lobanje",
-       "label_en": "Skull base",
-       "input": "text"
+       "label_en": "Skull base"
+      },
+      {
+       "id": "spinal",
+       "label": "Spinalni",
+       "label_en": "Spinal"
       },
       {
        "id": "other",
@@ -342,7 +430,7 @@
      "show_if": {
       "item": "tumor_site",
       "in": [
-       "skull_bone"
+       "leptomeninges"
       ]
      },
      "options": [
@@ -355,32 +443,15 @@
       {
        "id": "posterior_fossa",
        "label": "Zadnja lobanjska jama",
-       "label_en": "Posterior fossa",
-       "input": "text"
+       "label_en": "Posterior fossa"
+      },
+      {
+       "id": "spinal",
+       "label": "Spinalni",
+       "label_en": "Spinal"
       },
       {
        "id": "other",
-       "label": "Drugo (navesti)",
-       "label_en": "Other (specify)",
-       "input": "text"
-      },
-      {
-       "id": "cerebral_lobes",
-       "label": "Režnjevi velikog mozga",
-       "label_en": "Cerebral lobes"
-      },
-      {
-       "id": "deep_grey_matter",
-       "label": "Duboka siva masa",
-       "label_en": "Deep grey matter"
-      },
-      {
-       "id": "brain_stem",
-       "label": "Moždano stablo",
-       "label_en": "Brain stem"
-      },
-      {
-       "id": "other_2",
        "label": "Drugo (navesti)",
        "label_en": "Other (specify)",
        "input": "text"
@@ -394,9 +465,9 @@
      "type": "multi",
      "required": false,
      "show_if": {
-      "item": "specify_precise_location_if_known_3",
+      "item": "tumor_site",
       "in": [
-       "cerebral_lobes"
+       "brain_cerebral_lobes"
       ]
      },
      "options": [
@@ -439,17 +510,26 @@
      "type": "multi",
      "required": false,
      "show_if": {
-      "item": "specify_precise_location_if_known_3",
+      "item": "tumor_site",
       "in": [
-       "deep_grey_matter"
+       "brain_deep_grey_matter"
       ]
      },
      "options": [
       {
        "id": "basal_ganglia",
        "label": "Bazalne ganglije",
-       "label_en": "Basal ganglia",
-       "input": "text"
+       "label_en": "Basal ganglia"
+      },
+      {
+       "id": "thalamus",
+       "label": "Talamus",
+       "label_en": "Thalamus"
+      },
+      {
+       "id": "hypothalamus",
+       "label": "Hipotalamus",
+       "label_en": "Hypothalamus"
       }
      ]
     },
@@ -460,9 +540,9 @@
      "type": "multi",
      "required": false,
      "show_if": {
-      "item": "specify_precise_location_if_known_3",
+      "item": "tumor_site",
       "in": [
-       "deep_grey_matter"
+       "brain_ventricle"
       ]
      },
      "options": [
@@ -505,9 +585,9 @@
      "type": "multi",
      "required": false,
      "show_if": {
-      "item": "specify_precise_location_if_known_3",
+      "item": "tumor_site",
       "in": [
-       "brain_stem"
+       "brain_brain_stem"
       ]
      },
      "options": [
@@ -541,20 +621,82 @@
      "id": "specify_i_xii_if_known",
      "label": "Navesti I–XII, ako je poznato",
      "label_en": "Specify I-XII, if known",
-     "type": "text",
+     "type": "multi",
      "required": false,
      "show_if": {
       "item": "tumor_site",
       "in": [
        "cranial_nerve"
       ]
-     }
+     },
+     "options": [
+      {
+       "id": "i",
+       "label": "I",
+       "label_en": "I"
+      },
+      {
+       "id": "ii",
+       "label": "II",
+       "label_en": "II"
+      },
+      {
+       "id": "iii",
+       "label": "III",
+       "label_en": "III"
+      },
+      {
+       "id": "iv",
+       "label": "IV",
+       "label_en": "IV"
+      },
+      {
+       "id": "v",
+       "label": "V",
+       "label_en": "V"
+      },
+      {
+       "id": "vi",
+       "label": "VI",
+       "label_en": "VI"
+      },
+      {
+       "id": "vii",
+       "label": "VII",
+       "label_en": "VII"
+      },
+      {
+       "id": "viii",
+       "label": "VIII",
+       "label_en": "VIII"
+      },
+      {
+       "id": "ix",
+       "label": "IX",
+       "label_en": "IX"
+      },
+      {
+       "id": "x",
+       "label": "X",
+       "label_en": "X"
+      },
+      {
+       "id": "xi",
+       "label": "XI",
+       "label_en": "XI"
+      },
+      {
+       "id": "xii",
+       "label": "XII",
+       "label_en": "XII"
+      }
+     ]
     },
     {
      "id": "specify_precise_location_if_known_8",
      "label": "Navesti tačnu lokalizaciju, ako je poznata",
      "label_en": "Specify Precise Location, if known",
-     "type": "choice",
+     "type": "multi",
      "required": false,
      "show_if": {
       "item": "tumor_site",
@@ -564,11 +706,134 @@
      },
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "c1",
+       "label": "C1",
+       "label_en": "C1"
+      },
+      {
+       "id": "c2",
+       "label": "C2",
+       "label_en": "C2"
+      },
+      {
+       "id": "c3",
+       "label": "C3",
+       "label_en": "C3"
+      },
+      {
+       "id": "c4",
+       "label": "C4",
+       "label_en": "C4"
+      },
+      {
+       "id": "c5",
+       "label": "C5",
+       "label_en": "C5"
+      },
+      {
+       "id": "c6",
+       "label": "C6",
+       "label_en": "C6"
+      },
+      {
+       "id": "c7",
+       "label": "C7",
+       "label_en": "C7"
+      },
+      {
+       "id": "t1",
+       "label": "T1",
+       "label_en": "T1"
+      },
+      {
+       "id": "t2",
+       "label": "T2",
+       "label_en": "T2"
+      },
+      {
+       "id": "t3",
+       "label": "T3",
+       "label_en": "T3"
+      },
+      {
+       "id": "t4",
+       "label": "T4",
+       "label_en": "T4"
+      },
+      {
+       "id": "t5",
+       "label": "T5",
+       "label_en": "T5"
+      },
+      {
+       "id": "t6",
+       "label": "T6",
+       "label_en": "T6"
+      },
+      {
+       "id": "t7",
+       "label": "T7",
+       "label_en": "T7"
+      },
+      {
+       "id": "t8",
+       "label": "T8",
+       "label_en": "T8"
+      },
+      {
+       "id": "t9",
+       "label": "T9",
+       "label_en": "T9"
+      },
+      {
+       "id": "t10",
+       "label": "T10",
+       "label_en": "T10"
+      },
+      {
+       "id": "t11",
+       "label": "T11",
+       "label_en": "T11"
+      },
+      {
+       "id": "t12",
+       "label": "T12",
+       "label_en": "T12"
+      },
+      {
+       "id": "l1",
+       "label": "L1",
+       "label_en": "L1"
+      },
+      {
+       "id": "l2",
+       "label": "L2",
+       "label_en": "L2"
+      },
+      {
+       "id": "l3",
+       "label": "L3",
+       "label_en": "L3"
+      },
+      {
+       "id": "l4",
+       "label": "L4",
+       "label_en": "L4"
+      },
+      {
+       "id": "l5",
+       "label": "L5",
+       "label_en": "L5"
+      },
+      {
+       "id": "sacrum",
+       "label": "Sakrum",
+       "label_en": "Sacrum"
+      },
+      {
+       "id": "coccyx",
+       "label": "Trtična kost",
+       "label_en": "Coccyx"
       },
       {
        "id": "other",
@@ -582,7 +847,7 @@
      "id": "specify_precise_location_if_known_9",
      "label": "Navesti tačnu lokalizaciju, ako je poznata",
      "label_en": "Specify Precise Location, if known",
-     "type": "choice",
+     "type": "multi",
      "required": false,
      "show_if": {
       "item": "tumor_site",
@@ -592,11 +857,134 @@
      },
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "c1",
+       "label": "C1",
+       "label_en": "C1"
+      },
+      {
+       "id": "c2",
+       "label": "C2",
+       "label_en": "C2"
+      },
+      {
+       "id": "c3",
+       "label": "C3",
+       "label_en": "C3"
+      },
+      {
+       "id": "c4",
+       "label": "C4",
+       "label_en": "C4"
+      },
+      {
+       "id": "c5",
+       "label": "C5",
+       "label_en": "C5"
+      },
+      {
+       "id": "c6",
+       "label": "C6",
+       "label_en": "C6"
+      },
+      {
+       "id": "c7",
+       "label": "C7",
+       "label_en": "C7"
+      },
+      {
+       "id": "t1",
+       "label": "T1",
+       "label_en": "T1"
+      },
+      {
+       "id": "t2",
+       "label": "T2",
+       "label_en": "T2"
+      },
+      {
+       "id": "t3",
+       "label": "T3",
+       "label_en": "T3"
+      },
+      {
+       "id": "t4",
+       "label": "T4",
+       "label_en": "T4"
+      },
+      {
+       "id": "t5",
+       "label": "T5",
+       "label_en": "T5"
+      },
+      {
+       "id": "t6",
+       "label": "T6",
+       "label_en": "T6"
+      },
+      {
+       "id": "t7",
+       "label": "T7",
+       "label_en": "T7"
+      },
+      {
+       "id": "t8",
+       "label": "T8",
+       "label_en": "T8"
+      },
+      {
+       "id": "t9",
+       "label": "T9",
+       "label_en": "T9"
+      },
+      {
+       "id": "t10",
+       "label": "T10",
+       "label_en": "T10"
+      },
+      {
+       "id": "t11",
+       "label": "T11",
+       "label_en": "T11"
+      },
+      {
+       "id": "t12",
+       "label": "T12",
+       "label_en": "T12"
+      },
+      {
+       "id": "l1",
+       "label": "L1",
+       "label_en": "L1"
+      },
+      {
+       "id": "l2",
+       "label": "L2",
+       "label_en": "L2"
+      },
+      {
+       "id": "l3",
+       "label": "L3",
+       "label_en": "L3"
+      },
+      {
+       "id": "l4",
+       "label": "L4",
+       "label_en": "L4"
+      },
+      {
+       "id": "l5",
+       "label": "L5",
+       "label_en": "L5"
+      },
+      {
+       "id": "sacral",
+       "label": "Sakralno",
+       "label_en": "Sacral"
+      },
+      {
+       "id": "coccygeal",
+       "label": "Kokcigealno",
+       "label_en": "Coccygeal"
       },
       {
        "id": "other",
@@ -610,7 +998,7 @@
      "id": "specify_precise_location_if_known_10",
      "label": "Navesti tačnu lokalizaciju, ako je poznata",
      "label_en": "Specify Precise Location, if known",
-     "type": "choice",
+     "type": "multi",
      "required": false,
      "show_if": {
       "item": "tumor_site",
@@ -620,11 +1008,134 @@
      },
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "c1",
+       "label": "C1",
+       "label_en": "C1"
+      },
+      {
+       "id": "c2",
+       "label": "C2",
+       "label_en": "C2"
+      },
+      {
+       "id": "c3",
+       "label": "C3",
+       "label_en": "C3"
+      },
+      {
+       "id": "c4",
+       "label": "C4",
+       "label_en": "C4"
+      },
+      {
+       "id": "c5",
+       "label": "C5",
+       "label_en": "C5"
+      },
+      {
+       "id": "c6",
+       "label": "C6",
+       "label_en": "C6"
+      },
+      {
+       "id": "c7",
+       "label": "C7",
+       "label_en": "C7"
+      },
+      {
+       "id": "t1",
+       "label": "T1",
+       "label_en": "T1"
+      },
+      {
+       "id": "t2",
+       "label": "T2",
+       "label_en": "T2"
+      },
+      {
+       "id": "t3",
+       "label": "T3",
+       "label_en": "T3"
+      },
+      {
+       "id": "t4",
+       "label": "T4",
+       "label_en": "T4"
+      },
+      {
+       "id": "t5",
+       "label": "T5",
+       "label_en": "T5"
+      },
+      {
+       "id": "t6",
+       "label": "T6",
+       "label_en": "T6"
+      },
+      {
+       "id": "t7",
+       "label": "T7",
+       "label_en": "T7"
+      },
+      {
+       "id": "t8",
+       "label": "T8",
+       "label_en": "T8"
+      },
+      {
+       "id": "t9",
+       "label": "T9",
+       "label_en": "T9"
+      },
+      {
+       "id": "t10",
+       "label": "T10",
+       "label_en": "T10"
+      },
+      {
+       "id": "t11",
+       "label": "T11",
+       "label_en": "T11"
+      },
+      {
+       "id": "t12",
+       "label": "T12",
+       "label_en": "T12"
+      },
+      {
+       "id": "l1",
+       "label": "L1",
+       "label_en": "L1"
+      },
+      {
+       "id": "l2",
+       "label": "L2",
+       "label_en": "L2"
+      },
+      {
+       "id": "l3",
+       "label": "L3",
+       "label_en": "L3"
+      },
+      {
+       "id": "l4",
+       "label": "L4",
+       "label_en": "L4"
+      },
+      {
+       "id": "l5",
+       "label": "L5",
+       "label_en": "L5"
+      },
+      {
+       "id": "sacral",
+       "label": "Sakralno",
+       "label_en": "Sacral"
+      },
+      {
+       "id": "coccygeal",
+       "label": "Kokcigealno",
+       "label_en": "Coccygeal"
       },
       {
        "id": "other",
@@ -643,11 +1154,24 @@
      "note": "E",
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "right",
+       "label": "Desno",
+       "label_en": "Right"
+      },
+      {
+       "id": "left",
+       "label": "Levo",
+       "label_en": "Left"
+      },
+      {
+       "id": "midline",
+       "label": "Srednja linija",
+       "label_en": "Midline"
+      },
+      {
+       "id": "bilateral",
+       "label": "Obostrano",
+       "label_en": "Bilateral"
       },
       {
        "id": "other",
@@ -671,11 +1195,9 @@
      "note": "E",
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "unifocal",
+       "label": "Unifokalno",
+       "label_en": "Unifocal"
       },
       {
        "id": "multifocal",
@@ -717,8 +1239,12 @@
       {
        "id": "choroid_plexus_tumors_choroid_2",
        "label": "Tumori horoidnog pleksusa – karcinom horoidnog pleksusa",
-       "label_en": "Choroid plexus tumors – choroid plexus carcinoma",
-       "input": "text"
+       "label_en": "Choroid plexus tumors – choroid plexus carcinoma"
+      },
+      {
+       "id": "medulloblastoma",
+       "label": "Meduloblastom",
+       "label_en": "Medulloblastoma"
       },
       {
        "id": "other_cns_embryonal_tumors_aty",
@@ -751,10 +1277,19 @@
        "label_en": "Other CNS embryonal tumors – CNS embryonal tumor, NEC / NOS"
       },
       {
+       "id": "pineal_tumors_pineocytoma",
+       "label": "Tumori pinealne regije – pineocitom",
+       "label_en": "Pineal tumors – pineocytoma"
+      },
+      {
        "id": "pineal_tumors_pineal_parenchym",
        "label": "Tumori pinealne regije – tumor pinealnog parenhima intermedijarne diferencijacije",
-       "label_en": "Pineal tumors – pineal parenchymal tumor of intermediate differentiation",
-       "input": "text"
+       "label_en": "Pineal tumors – pineal parenchymal tumor of intermediate differentiation"
+      },
+      {
+       "id": "pineal_tumors_pineoblastoma",
+       "label": "Tumori pinealne regije – pineoblastom",
+       "label_en": "Pineal tumors – pineoblastoma"
       },
       {
        "id": "pineal_tumors_papillary_tumor",
@@ -768,28 +1303,42 @@
       },
       {
        "id": "cranial_and_paraspinal_nerve_t",
-       "label": "Tumori kranijalnih i paraspinalnih nerava – pleksiformni neurofibrom",
-       "label_en": "Cranial and paraspinal nerve tumors – plexiform neurofibroma",
-       "input": "text"
+       "label": "Tumori kranijalnih i paraspinalnih nerava – švanom",
+       "label_en": "Cranial and paraspinal nerve tumors – schwannoma"
       },
       {
        "id": "cranial_and_paraspinal_nerve_t_2",
+       "label": "Tumori kranijalnih i paraspinalnih nerava – neurofibrom",
+       "label_en": "Cranial and paraspinal nerve tumors – neurofibroma"
+      },
+      {
+       "id": "cranial_and_paraspinal_nerve_t_3",
+       "label": "Tumori kranijalnih i paraspinalnih nerava – pleksiformni neurofibrom",
+       "label_en": "Cranial and paraspinal nerve tumors – plexiform neurofibroma"
+      },
+      {
+       "id": "cranial_and_paraspinal_nerve_t_4",
+       "label": "Tumori kranijalnih i paraspinalnih nerava – perineuriom",
+       "label_en": "Cranial and paraspinal nerve tumors – perineurioma"
+      },
+      {
+       "id": "cranial_and_paraspinal_nerve_t_5",
        "label": "Tumori kranijalnih i paraspinalnih nerava – hibridni tumor nervnog omotača (navesti podtip(ove), ako je poznat)",
        "label_en": "Cranial and paraspinal nerve tumors – hybrid nerve sheath tumor (specify subtype(s), if known)",
        "input": "text"
       },
       {
-       "id": "cranial_and_paraspinal_nerve_t_3",
+       "id": "cranial_and_paraspinal_nerve_t_6",
        "label": "Tumori kranijalnih i paraspinalnih nerava – maligni melanotični tumor nervnog omotača",
        "label_en": "Cranial and paraspinal nerve tumors – malignant melanotic nerve sheath tumor"
       },
       {
-       "id": "cranial_and_paraspinal_nerve_t_4",
+       "id": "cranial_and_paraspinal_nerve_t_7",
        "label": "Tumori kranijalnih i paraspinalnih nerava – maligni tumor omotača perifernih nerava",
        "label_en": "Cranial and paraspinal nerve tumors – malignant peripheral nerve sheath tumor"
       },
       {
-       "id": "cranial_and_paraspinal_nerve_t_5",
+       "id": "cranial_and_paraspinal_nerve_t_8",
        "label": "Tumori kranijalnih i paraspinalnih nerava – neuroendokrini tumor cauda equina (ranije paragangliom)",
        "label_en": "Cranial and paraspinal nerve tumors – cauda equina neuroendocrine tumor (previously paraganglioma)"
       },
@@ -827,8 +1376,12 @@
       {
        "id": "germ_cell_tumors_teratoma_with",
        "label": "Tumori germinativnih ćelija – teratom sa malignitetom somatskog tipa",
-       "label_en": "Germ cell tumors – teratoma with somatic-type malignancy",
-       "input": "text"
+       "label_en": "Germ cell tumors – teratoma with somatic-type malignancy"
+      },
+      {
+       "id": "germ_cell_tumors_germinoma",
+       "label": "Tumori germinativnih ćelija – germinom",
+       "label_en": "Germ cell tumors – germinoma"
       },
       {
        "id": "germ_cell_tumors_embryonal_car",
@@ -838,8 +1391,12 @@
       {
        "id": "germ_cell_tumors_yolk_sac_tumo",
        "label": "Tumori germinativnih ćelija – tumor žumančane kese",
-       "label_en": "Germ cell tumors – yolk sac tumor",
-       "input": "text"
+       "label_en": "Germ cell tumors – yolk sac tumor"
+      },
+      {
+       "id": "germ_cell_tumors_choriocarcino",
+       "label": "Tumori germinativnih ćelija – horiokarcinom",
+       "label_en": "Germ cell tumors – choriocarcinoma"
       },
       {
        "id": "germ_cell_tumors_mixed_germ_ce",
@@ -855,8 +1412,12 @@
       {
        "id": "tumors_of_the_sellar_region_pa",
        "label": "Tumori selarne regije – papilarni kraniofaringeom",
-       "label_en": "Tumors of the sellar region – papillary craniopharyngioma",
-       "input": "text"
+       "label_en": "Tumors of the sellar region – papillary craniopharyngioma"
+      },
+      {
+       "id": "tumors_of_the_sellar_region_pi",
+       "label": "Tumori selarne regije – pituicitom",
+       "label_en": "Tumors of the sellar region – pituicytoma"
       },
       {
        "id": "tumors_of_the_sellar_region_gr",
@@ -869,12 +1430,12 @@
        "label_en": "Tumors of the sellar region – spindle cell oncocytoma"
       },
       {
-       "id": "tumors_of_the_sellar_region_pi",
+       "id": "tumors_of_the_sellar_region_pi_2",
        "label": "Tumori selarne regije – adenom hipofize / neuroendokrini tumor hipofize (PitNET)",
        "label_en": "Tumors of the sellar region – pituitary adenoma / pituitary neuroendocrine tumor (PitNET)"
       },
       {
-       "id": "tumors_of_the_sellar_region_pi_2",
+       "id": "tumors_of_the_sellar_region_pi_3",
        "label": "Tumori selarne regije – pituitarni blastom",
        "label_en": "Tumors of the sellar region – pituitary blastoma"
       },
@@ -889,6 +1450,11 @@
        "label": "Ne može se odrediti",
        "label_en": "Cannot be determined",
        "input": "text"
+      },
+      {
+       "id": "pending",
+       "label": "U toku",
+       "label_en": "Pending"
       }
      ]
     },
@@ -1051,11 +1617,14 @@
      },
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "ganglioglioma",
+       "label": "Gangliogliom",
+       "label_en": "Ganglioglioma"
+      },
+      {
+       "id": "gangliocytoma",
+       "label": "Gangliocitom",
+       "label_en": "Gangliocytoma"
       },
       {
        "id": "desmoplastic_infantile_ganglio",
@@ -1180,8 +1749,12 @@
       {
        "id": "myxopapillary_ependymoma",
        "label": "Miksopapilarni ependimom",
-       "label_en": "Myxopapillary ependymoma",
-       "input": "text"
+       "label_en": "Myxopapillary ependymoma"
+      },
+      {
+       "id": "subependymoma",
+       "label": "Subependimom",
+       "label_en": "Subependymoma"
       }
      ]
     },
@@ -1194,9 +1767,7 @@
      "show_if": {
       "item": "integrated_diagnosis",
       "in": [
-       "choroid_plexus_tumors_choroid",
-       "choroid_plexus_tumors_atypical",
-       "choroid_plexus_tumors_choroid_2"
+       "medulloblastoma"
       ]
      }
     },
@@ -1209,9 +1780,7 @@
      "show_if": {
       "item": "integrated_diagnosis",
       "in": [
-       "choroid_plexus_tumors_choroid",
-       "choroid_plexus_tumors_atypical",
-       "choroid_plexus_tumors_choroid_2"
+       "medulloblastoma"
       ]
      },
      "options": [
@@ -1246,9 +1815,7 @@
      "show_if": {
       "item": "integrated_diagnosis",
       "in": [
-       "choroid_plexus_tumors_choroid",
-       "choroid_plexus_tumors_atypical",
-       "choroid_plexus_tumors_choroid_2"
+       "medulloblastoma"
       ]
      },
      "options": [
@@ -1308,11 +1875,9 @@
      },
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "hemangioma",
+       "label": "Hemangiom",
+       "label_en": "Hemangioma"
       },
       {
        "id": "cavernous_malformation",
@@ -1327,8 +1892,12 @@
       {
        "id": "capillary_telangiectasia",
        "label": "Kapilarna teleangiektazija",
-       "label_en": "Capillary telangiectasia",
-       "input": "text"
+       "label_en": "Capillary telangiectasia"
+      },
+      {
+       "id": "hemangioblastoma",
+       "label": "Hemangioblastom",
+       "label_en": "Hemangioblastoma"
       }
      ]
     },
@@ -1418,8 +1987,12 @@
       {
        "id": "mesenchymal_chondrosarcoma",
        "label": "Mezenhimni hondrosarkom",
-       "label_en": "Mesenchymal chondrosarcoma",
-       "input": "text"
+       "label_en": "Mesenchymal chondrosarcoma"
+      },
+      {
+       "id": "chondrosarcoma",
+       "label": "Hondrosarkom",
+       "label_en": "Chondrosarcoma"
       },
       {
        "id": "dedifferentiated_chondrosarcom",
@@ -1432,14 +2005,21 @@
      "id": "notochordal_tumors",
      "label": "Notohordalni tumori",
      "label_en": "Notochordal tumors",
-     "type": "text",
+     "type": "choice",
      "required": true,
      "show_if": {
       "item": "integrated_diagnosis",
       "in": [
        "mesenchymal_non_meningothelial"
       ]
-     }
+     },
+     "options": [
+      {
+       "id": "chordoma",
+       "label": "Hordom",
+       "label_en": "Chordoma"
+      }
+     ]
     },
     {
      "id": "diffuse_meningeal_melanocytic_neoplasms",
@@ -1616,7 +2196,7 @@
      "show_if": {
       "item": "integrated_diagnosis",
       "in": [
-       "cannot_be_determined"
+       "pending"
       ]
      }
     },
@@ -1653,8 +2233,12 @@
       {
        "id": "cns_who_grade_4",
        "label": "CNS SZO gradus 4",
-       "label_en": "CNS WHO grade 4",
-       "input": "text"
+       "label_en": "CNS WHO grade 4"
+      },
+      {
+       "id": "pending",
+       "label": "U toku",
+       "label_en": "Pending"
       },
       {
        "id": "other",

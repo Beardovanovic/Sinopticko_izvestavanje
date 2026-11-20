@@ -4,7 +4,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from PySide6.QtCore import QSettings, Qt, QTimer
-from PySide6.QtGui import QAction, QFont, QGuiApplication, QKeySequence
+from PySide6.QtGui import QAction, QActionGroup, QFont, QGuiApplication, QKeySequence
 from PySide6.QtWidgets import (QCompleter, QMenu, QToolButton,
     QComboBox, QFileDialog, QFormLayout, QHBoxLayout, QLabel, QLineEdit, QListWidget,
     QListWidgetItem, QMainWindow, QMessageBox, QPlainTextEdit, QPushButton, QSplitter,
@@ -13,6 +13,7 @@ from PySide6.QtWidgets import (QCompleter, QMenu, QToolButton,
 
 from .. import export
 from ..db import CaseDB
+from ..calculators import EXT_KEY
 from ..engine import CATEGORY_ORDER, EXCLUDED_KEY, Protocol
 from .form import ProtocolForm
 from .notes import NotePanel
@@ -65,6 +66,23 @@ class MainWindow(QMainWindow):
         menu.addSeparator()
         menu.addAction("Sačuvaj trenutni izbor kao podrazumevani za ovaj protokol", self.save_default_selection)
         menu.addAction("Vrati podrazumevani izbor (sve uključeno)", self.reset_default_selection)
+        menu.addSeparator()
+        ext = menu.addMenu("Prošireni TNM (L, V, Pn, G, R …)")
+        ext.setToolTipsVisible(True)
+        self.ext_group = QActionGroup(self)
+        self.ext_actions = {}
+        for key, label, tip in (
+                (None, "Isključen", "Samo standardni pTNM red"),
+                ("uicc", "UICC zapis:  pT4bN2aM1c L1 V1 Pn1 G3 R0 | Bd3 pMMR",
+                 "Deskriptori UICC TNM odvojeni razmakom, zatim faktori specifični za organ"),
+                ("compact", "Kompaktni zapis:  pT4bN2aM1cL1V1Pn1G3R0Bd3pMMR",
+                 "Sve spojeno, bez razmaka")):
+            a = ext.addAction(label, lambda k=key: self.set_ext_tnm(k))
+            a.setCheckable(True)
+            a.setToolTip(tip)
+            self.ext_group.addAction(a)
+            self.ext_actions[key] = a
+        self.ext_actions[None].setChecked(True)
         self.report_btn = QToolButton(text="Prikaz u izveštaju ▾")
         self.report_btn.setMenu(menu)
         self.report_btn.setPopupMode(QToolButton.InstantPopup)
@@ -199,6 +217,7 @@ class MainWindow(QMainWindow):
         self.note_panel.set_protocol(self.protocol, self.settings.value("cap_folder", ""))
         self.note_panel.hide()
         self.auto_banner.setVisible(self.protocol.auto_converted)
+        self._sync_ext_menu()
         self.form_holder.addWidget(self.form)
         self._apply_status()
         self.update_preview()
@@ -374,7 +393,25 @@ class MainWindow(QMainWindow):
 
     def _default_answers(self) -> dict:
         ex = self.settings.value(self._default_key(), [], type=list) or []
-        return {EXCLUDED_KEY: list(ex)} if ex else {}
+        out = {EXCLUDED_KEY: list(ex)} if ex else {}
+        style = self.settings.value("ext_tnm_style", "") or ""
+        if style in ("uicc", "compact"):
+            out[EXT_KEY] = style
+        return out
+
+    def set_ext_tnm(self, style):
+        """Turn the optional extended TNM line on/off for this case; remembered for new cases."""
+        if style:
+            self.answers[EXT_KEY] = style
+        else:
+            self.answers.pop(EXT_KEY, None)
+        self.settings.setValue("ext_tnm_style", style or "")
+        self.dirty = True
+        self.update_preview()
+
+    def _sync_ext_menu(self):
+        a = self.ext_actions.get(self.answers.get(EXT_KEY)) or self.ext_actions[None]
+        a.setChecked(True)
 
     def include_all(self):
         if self.answers.pop(EXCLUDED_KEY, None) is not None:

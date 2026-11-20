@@ -143,6 +143,16 @@
        "input": "text"
       },
       {
+       "id": "duodenum",
+       "label": "Duodenum",
+       "label_en": "Duodenum"
+      },
+      {
+       "id": "jejunum",
+       "label": "Jejunum",
+       "label_en": "Jejunum"
+      },
+      {
        "id": "ileum",
        "label": "Ileum (osim ileocekalne valvule)",
        "label_en": "Ileum (excluding ileocecal valve)"
@@ -168,6 +178,11 @@
        "label": "Ileocekalna valvula",
        "label_en": "Ileocecal valve",
        "input": "text"
+      },
+      {
+       "id": "cecum",
+       "label": "Cekum",
+       "label_en": "Cecum"
       },
       {
        "id": "ascending_colon",
@@ -381,8 +396,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -401,7 +420,7 @@
      "show_if": {
       "item": "necrosis",
       "in": [
-       "not_identified"
+       "present"
       ]
      },
      "options": [
@@ -446,8 +465,12 @@
       {
        "id": "not_specified",
        "label": "Nije navedeno",
-       "label_en": "Not specified",
-       "input": "text"
+       "label_en": "Not specified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -466,7 +489,7 @@
      "show_if": {
       "item": "treatment_effect",
       "in": [
-       "not_specified"
+       "present"
       ]
      },
      "options": [
@@ -499,7 +522,7 @@
      "show_if": {
       "item": "treatment_effect",
       "in": [
-       "not_specified"
+       "present"
       ]
      },
      "options": [
@@ -532,11 +555,9 @@
      "note": "D",
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "none",
+       "label": "Nema",
+       "label_en": "None"
       },
       {
        "id": "very_low_risk",
@@ -632,6 +653,21 @@
        "label_en": "DOG1 (ANO1)"
       },
       {
+       "id": "sdha",
+       "label": "SDHA",
+       "label_en": "SDHA"
+      },
+      {
+       "id": "sdhb",
+       "label": "SDHB",
+       "label_en": "SDHB"
+      },
+      {
+       "id": "braf",
+       "label": "BRAF",
+       "label_en": "BRAF"
+      },
+      {
        "id": "other",
        "label": "Drugo (navesti)",
        "label_en": "Other (specify)",
@@ -643,66 +679,151 @@
      "id": "kit",
      "label": "KIT (CD117)",
      "label_en": "KIT (CD117)",
-     "type": "text",
+     "type": "choice",
      "required": true,
      "show_if": {
       "item": "immunohistochemical_studies",
       "in": [
        "kit"
       ]
-     }
+     },
+     "options": [
+      {
+       "id": "positive",
+       "label": "Pozitivan",
+       "label_en": "Positive"
+      },
+      {
+       "id": "negative",
+       "label": "Negativan",
+       "label_en": "Negative"
+      },
+      {
+       "id": "pending",
+       "label": "U toku",
+       "label_en": "Pending"
+      }
+     ]
     },
     {
      "id": "dog1",
      "label": "DOG1 (ANO1)",
      "label_en": "DOG1 (ANO1)",
-     "type": "text",
+     "type": "choice",
      "required": true,
      "show_if": {
       "item": "immunohistochemical_studies",
       "in": [
        "dog1"
       ]
-     }
+     },
+     "options": [
+      {
+       "id": "positive",
+       "label": "Pozitivan",
+       "label_en": "Positive"
+      },
+      {
+       "id": "negative",
+       "label": "Negativan",
+       "label_en": "Negative"
+      },
+      {
+       "id": "pending",
+       "label": "U toku",
+       "label_en": "Pending"
+      }
+     ]
     },
     {
      "id": "sdha",
      "label": "SDHA",
      "label_en": "SDHA",
-     "type": "text",
+     "type": "choice",
      "required": true,
      "show_if": {
       "item": "immunohistochemical_studies",
       "in": [
-       "dog1"
+       "sdha"
       ]
-     }
+     },
+     "options": [
+      {
+       "id": "intact",
+       "label": "Očuvano (intact)",
+       "label_en": "Intact"
+      },
+      {
+       "id": "deficient",
+       "label": "Deficijentan",
+       "label_en": "Deficient"
+      },
+      {
+       "id": "pending",
+       "label": "U toku",
+       "label_en": "Pending"
+      }
+     ]
     },
     {
      "id": "sdhb",
      "label": "SDHB",
      "label_en": "SDHB",
-     "type": "text",
+     "type": "choice",
      "required": true,
      "show_if": {
       "item": "immunohistochemical_studies",
       "in": [
-       "dog1"
+       "sdhb"
       ]
-     }
+     },
+     "options": [
+      {
+       "id": "intact",
+       "label": "Očuvano (intact)",
+       "label_en": "Intact"
+      },
+      {
+       "id": "deficient",
+       "label": "Deficijentan",
+       "label_en": "Deficient"
+      },
+      {
+       "id": "pending",
+       "label": "U toku",
+       "label_en": "Pending"
+      }
+     ]
     },
     {
      "id": "braf",
      "label": "BRAF",
      "label_en": "BRAF",
-     "type": "text",
+     "type": "choice",
      "required": true,
      "show_if": {
       "item": "immunohistochemical_studies",
       "in": [
-       "dog1"
+       "braf"
       ]
-     }
+     },
+     "options": [
+      {
+       "id": "positive",
+       "label": "Pozitivan",
+       "label_en": "Positive"
+      },
+      {
+       "id": "negative",
+       "label": "Negativan",
+       "label_en": "Negative"
+      },
+      {
+       "id": "pending",
+       "label": "U toku",
+       "label_en": "Pending"
+      }
+     ]
     },
     {
      "id": "molecular_genetic_studies",
@@ -722,6 +843,11 @@
        "label": "Urađeno (navesti metode i rezultate)",
        "label_en": "Performed (specify method(s) and result(s))",
        "input": "text"
+      },
+      {
+       "id": "pending",
+       "label": "U toku",
+       "label_en": "Pending"
       },
       {
        "id": "not_performed",

@@ -73,15 +73,18 @@
      "id": "fixative",
      "label": "Fiksativ",
      "label_en": "Fixative",
-     "type": "choice",
+     "type": "multi",
      "required": false,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "formalin",
+       "label": "Formalin",
+       "label_en": "Formalin"
+      },
+      {
+       "id": "decalcification",
+       "label": "Dekalcifikacija",
+       "label_en": "Decalcification"
       },
       {
        "id": "other",
@@ -145,11 +148,14 @@
      "required": false,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "positive",
+       "label": "Pozitivan",
+       "label_en": "Positive"
+      },
+      {
+       "id": "negative",
+       "label": "Negativan",
+       "label_en": "Negative"
       },
       {
        "id": "cannot_be_determined",
@@ -222,11 +228,19 @@
      "required": false,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "22c3",
+       "label": "22C3",
+       "label_en": "22C3"
+      },
+      {
+       "id": "sp142",
+       "label": "SP142",
+       "label_en": "SP142"
+      },
+      {
+       "id": "sp263",
+       "label": "SP263",
+       "label_en": "SP263"
       },
       {
        "id": "28_8",
@@ -366,11 +380,14 @@
      "required": false,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "intact",
+       "label": "Očuvano (intact)",
+       "label_en": "Intact"
+      },
+      {
+       "id": "loss",
+       "label": "Gubitak",
+       "label_en": "Loss"
       },
       {
        "id": "other",
@@ -388,11 +405,14 @@
      "required": false,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "intact",
+       "label": "Očuvano (intact)",
+       "label_en": "Intact"
+      },
+      {
+       "id": "loss",
+       "label": "Gubitak",
+       "label_en": "Loss"
       },
       {
        "id": "other",
@@ -410,11 +430,14 @@
      "required": false,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "intact",
+       "label": "Očuvano (intact)",
+       "label_en": "Intact"
+      },
+      {
+       "id": "loss",
+       "label": "Gubitak",
+       "label_en": "Loss"
       },
       {
        "id": "other",
@@ -432,11 +455,14 @@
      "required": false,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "intact",
+       "label": "Očuvano (intact)",
+       "label_en": "Intact"
+      },
+      {
+       "id": "loss",
+       "label": "Gubitak",
+       "label_en": "Loss"
       },
       {
        "id": "other",
@@ -531,11 +557,19 @@
      "required": false,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "positive",
+       "label": "Pozitivan",
+       "label_en": "Positive"
+      },
+      {
+       "id": "negative",
+       "label": "Negativan",
+       "label_en": "Negative"
+      },
+      {
+       "id": "equivocal",
+       "label": "Granično (equivocal)",
+       "label_en": "Equivocal"
       },
       {
        "id": "cannot_be_determined",
@@ -552,11 +586,14 @@
      "required": false,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "breast",
+       "label": "Dojka",
+       "label_en": "Breast"
+      },
+      {
+       "id": "gastric",
+       "label": "Želudačni",
+       "label_en": "Gastric"
       },
       {
        "id": "other",
@@ -574,11 +611,9 @@
      "required": false,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "0",
+       "label": "0",
+       "label_en": "0"
       },
       {
        "id": "1",
@@ -618,11 +653,19 @@
      "required": false,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "strong",
+       "label": "Jak",
+       "label_en": "Strong"
+      },
+      {
+       "id": "moderate",
+       "label": "Umeren",
+       "label_en": "Moderate"
+      },
+      {
+       "id": "weak",
+       "label": "Slab",
+       "label_en": "Weak"
       },
       {
        "id": "other",
@@ -661,11 +704,19 @@
      "required": false,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "herceptest",
+       "label": "HercepTest",
+       "label_en": "HercepTest"
+      },
+      {
+       "id": "4b5",
+       "label": "4B5",
+       "label_en": "4B5"
+      },
+      {
+       "id": "sp3",
+       "label": "SP3",
+       "label_en": "SP3"
       },
       {
        "id": "other",
@@ -746,11 +797,14 @@
      "required": false,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "positive",
+       "label": "Pozitivan",
+       "label_en": "Positive"
+      },
+      {
+       "id": "negative",
+       "label": "Negativan",
+       "label_en": "Negative"
       },
       {
        "id": "cannot_be_determined",
@@ -774,11 +828,19 @@
      "required": false,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "strong",
+       "label": "Jak",
+       "label_en": "Strong"
+      },
+      {
+       "id": "moderate",
+       "label": "Umeren",
+       "label_en": "Moderate"
+      },
+      {
+       "id": "weak",
+       "label": "Slab",
+       "label_en": "Weak"
       },
       {
        "id": "other",
@@ -817,11 +879,19 @@
      "required": false,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "sp1",
+       "label": "SP1",
+       "label_en": "SP1"
+      },
+      {
+       "id": "6f11",
+       "label": "6F11",
+       "label_en": "6F11"
+      },
+      {
+       "id": "1d5",
+       "label": "1D5",
+       "label_en": "1D5"
       },
       {
        "id": "other",
@@ -902,11 +972,14 @@
      "required": false,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "positive",
+       "label": "Pozitivan",
+       "label_en": "Positive"
+      },
+      {
+       "id": "negative",
+       "label": "Negativan",
+       "label_en": "Negative"
       },
       {
        "id": "cannot_be_determined",
@@ -930,11 +1003,19 @@
      "required": false,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "strong",
+       "label": "Jak",
+       "label_en": "Strong"
+      },
+      {
+       "id": "moderate",
+       "label": "Umeren",
+       "label_en": "Moderate"
+      },
+      {
+       "id": "weak",
+       "label": "Slab",
+       "label_en": "Weak"
       },
       {
        "id": "other",
@@ -973,11 +1054,19 @@
      "required": false,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "1e2",
+       "label": "1E2",
+       "label_en": "1E2"
+      },
+      {
+       "id": "636",
+       "label": "636",
+       "label_en": "636"
+      },
+      {
+       "id": "sp2",
+       "label": "SP2",
+       "label_en": "SP2"
       },
       {
        "id": "other",
@@ -1079,11 +1168,9 @@
      "required": false,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "mib1",
+       "label": "MIB1",
+       "label_en": "MIB1"
       },
       {
        "id": "other",
@@ -1165,11 +1252,14 @@
      "required": false,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "positive",
+       "label": "Pozitivan",
+       "label_en": "Positive"
+      },
+      {
+       "id": "negative",
+       "label": "Negativan",
+       "label_en": "Negative"
       },
       {
        "id": "other",

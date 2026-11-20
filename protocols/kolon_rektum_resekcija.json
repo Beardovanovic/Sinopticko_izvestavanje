@@ -342,6 +342,7 @@
           {"id": "na", "label": "Nije primenljivo"},
           {"id": "nonregional_ln", "label": "Neregionalni limfni čvorovi (navesti)", "input": "text"},
           {"id": "liver", "label": "Jetra"},
+          {"id": "peritoneum", "label": "Peritoneum"},
           {"id": "other", "label": "Drugo (navesti)", "input": "text"},
           {"id": "cnd", "label": "Ne može se odrediti"}
         ]}
@@ -382,7 +383,7 @@
           {"id": "pN2b", "label": "pN2b: metastaze u 7 ili više regionalnih limfnih čvorova", "code": "pN2b"},
           {"id": "pN2", "label": "pN2 (potkategorija se ne može odrediti)", "code": "pN2"}
         ]},
-        {"id": "pm", "note": "E", "label": "pM kategorija", "type": "choice",
+        {"id": "pm", "note": "E", "label": "pM kategorija", "type": "choice", "suggest": "crc_pm",
          "hint": "Popunjava se samo ako je udaljena metastaza patološki potvrđena", "options": [
           {"id": "na", "label": "Nije primenljivo (pM se ne može odrediti iz dostavljenog materijala)"},
           {"id": "pM1a", "label": "pM1a: metastaza u jednom organu ili mestu, bez peritonealnih metastaza", "code": "pM1a"},

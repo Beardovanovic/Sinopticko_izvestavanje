@@ -24,11 +24,9 @@
      "required": true,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "appendectomy",
+       "label": "Apendektomija",
+       "label_en": "Appendectomy"
       },
       {
        "id": "right_colectomy",
@@ -107,8 +105,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -127,11 +129,9 @@
      "note": "C",
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "adenocarcinoma",
+       "label": "Adenokarcinom",
+       "label_en": "Adenocarcinoma"
       },
       {
        "id": "mucinous_adenocarcinoma",
@@ -308,8 +308,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -328,7 +332,7 @@
      "show_if": {
       "item": "tumor_deposits",
       "in": [
-       "not_identified"
+       "present"
       ]
      },
      "options": [
@@ -435,8 +439,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -457,8 +465,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -1227,7 +1239,8 @@
        "label_en": "pM1 (subcategory cannot be determined)",
        "code": "pM1"
       }
-     ]
+     ],
+     "suggest": "generic_pm"
     }
    ]
   },
@@ -1245,8 +1258,12 @@
       {
        "id": "none_identified",
        "label": "Nije identifikovano",
-       "label_en": "None identified",
-       "input": "text"
+       "label_en": "None identified"
+      },
+      {
+       "id": "appendicitis",
+       "label": "Apendicitis",
+       "label_en": "Appendicitis"
       },
       {
        "id": "perforation_not_at_tumor",
@@ -1261,8 +1278,12 @@
       {
        "id": "crohn_disease",
        "label": "Kronova bolest",
-       "label_en": "Crohn disease",
-       "input": "text"
+       "label_en": "Crohn disease"
+      },
+      {
+       "id": "diverticulosis",
+       "label": "Divertikuloza",
+       "label_en": "Diverticulosis"
       },
       {
        "id": "sessile_serrated_lesion_adenom",

@@ -94,6 +94,16 @@
        "input": "text"
       },
       {
+       "id": "palatectomy",
+       "label": "Palatektomija",
+       "label_en": "Palatectomy"
+      },
+      {
+       "id": "tonsillectomy",
+       "label": "Tonzilektomija",
+       "label_en": "Tonsillectomy"
+      },
+      {
        "id": "supraglottic_laryngectomy",
        "label": "Supraglotisna laringektomija",
        "label_en": "Supraglottic laryngectomy"
@@ -118,8 +128,12 @@
       {
        "id": "total_laryngectomy",
        "label": "Totalna laringektomija",
-       "label_en": "Total laryngectomy",
-       "input": "text"
+       "label_en": "Total laryngectomy"
+      },
+      {
+       "id": "laryngopharyngectomy",
+       "label": "Laringofaringektomija",
+       "label_en": "Laryngopharyngectomy"
       }
      ]
     },
@@ -197,11 +211,9 @@
      "required": true,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "unifocal",
+       "label": "Unifokalno",
+       "label_en": "Unifocal"
       },
       {
        "id": "multifocal",
@@ -284,8 +296,17 @@
       {
        "id": "mandible",
        "label": "Mandibula (intraosealno)",
-       "label_en": "Mandible (intraosseous)",
-       "input": "text"
+       "label_en": "Mandible (intraosseous)"
+      },
+      {
+       "id": "oropharynx",
+       "label": "Orofarinks",
+       "label_en": "Oropharynx"
+      },
+      {
+       "id": "hypopharynx",
+       "label": "Hipofarinks",
+       "label_en": "Hypopharynx"
       },
       {
        "id": "supraglottic_larynx",
@@ -300,14 +321,22 @@
       {
        "id": "subglottic_larynx",
        "label": "Subglotis",
-       "label_en": "Subglottic larynx",
-       "input": "text"
+       "label_en": "Subglottic larynx"
+      },
+      {
+       "id": "trachea",
+       "label": "Traheja",
+       "label_en": "Trachea"
       },
       {
        "id": "cervical_esophagus",
        "label": "Cervikalni jednjak",
-       "label_en": "Cervical esophagus",
-       "input": "text"
+       "label_en": "Cervical esophagus"
+      },
+      {
+       "id": "nasopharynx",
+       "label": "Nazofarinks",
+       "label_en": "Nasopharynx"
       },
       {
        "id": "nasal_and_paranasal_sinuses",
@@ -447,7 +476,7 @@
      "show_if": {
       "item": "minor_salivary_gland",
       "in": [
-       "mandible"
+       "oropharynx"
       ]
      },
      "options": [
@@ -484,8 +513,12 @@
       {
        "id": "soft_palate",
        "label": "Meko nepce",
-       "label_en": "Soft palate",
-       "input": "text"
+       "label_en": "Soft palate"
+      },
+      {
+       "id": "uvula",
+       "label": "Uvula",
+       "label_en": "Uvula"
       },
       {
        "id": "lateral_wall_of_oropharynx",
@@ -495,8 +528,12 @@
       {
        "id": "posterior_wall_of_oropharynx",
        "label": "Zadnji zid orofarinksa",
-       "label_en": "Posterior wall of oropharynx",
-       "input": "text"
+       "label_en": "Posterior wall of oropharynx"
+      },
+      {
+       "id": "vallecula",
+       "label": "Valekula",
+       "label_en": "Vallecula"
       },
       {
        "id": "epiglottis_anterior_surface",
@@ -520,7 +557,7 @@
      "show_if": {
       "item": "minor_salivary_gland",
       "in": [
-       "mandible"
+       "hypopharynx"
       ]
      },
      "options": [
@@ -532,8 +569,12 @@
       {
        "id": "aryepiglottic_fold_hypopharyng",
        "label": "Ariepiglotični nabor, hipofaringealna strana",
-       "label_en": "Aryepiglottic fold, hypopharyngeal aspect",
-       "input": "text"
+       "label_en": "Aryepiglottic fold, hypopharyngeal aspect"
+      },
+      {
+       "id": "postcricoid",
+       "label": "Postkrikoidno",
+       "label_en": "Postcricoid"
       },
       {
        "id": "posterior_wall_of_hypopharynx",
@@ -574,8 +615,12 @@
       {
        "id": "false_vocal_cord",
        "label": "Lažna glasna žica",
-       "label_en": "False vocal cord",
-       "input": "text"
+       "label_en": "False vocal cord"
+      },
+      {
+       "id": "ventricle",
+       "label": "Komora",
+       "label_en": "Ventricle"
       },
       {
        "id": "other",
@@ -630,7 +675,7 @@
      "show_if": {
       "item": "minor_salivary_gland",
       "in": [
-       "cervical_esophagus"
+       "nasopharynx"
       ]
      },
      "options": [
@@ -746,11 +791,19 @@
      "required": true,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "right",
+       "label": "Desno",
+       "label_en": "Right"
+      },
+      {
+       "id": "left",
+       "label": "Levo",
+       "label_en": "Left"
+      },
+      {
+       "id": "midline",
+       "label": "Srednja linija",
+       "label_en": "Midline"
       },
       {
        "id": "not_specified",
@@ -858,8 +911,12 @@
       {
        "id": "basal_cell_adenocarcinoma",
        "label": "Bazalnoćelijski adenokarcinom",
-       "label_en": "Basal cell adenocarcinoma",
-       "input": "text"
+       "label_en": "Basal cell adenocarcinoma"
+      },
+      {
+       "id": "carcinosarcoma",
+       "label": "Karcinosarkom",
+       "label_en": "Carcinosarcoma"
       },
       {
        "id": "mucinous_adenocarcinoma_nos",
@@ -894,8 +951,12 @@
       {
        "id": "sebaceous_adenocarcinoma",
        "label": "Sebacealni adenokarcinom",
-       "label_en": "Sebaceous adenocarcinoma",
-       "input": "text"
+       "label_en": "Sebaceous adenocarcinoma"
+      },
+      {
+       "id": "sialoblastoma",
+       "label": "Sijaloblastom",
+       "label_en": "Sialoblastoma"
       }
      ]
     },
@@ -928,8 +989,12 @@
       {
        "id": "minimally_invasive",
        "label": "Minimalno invazivan",
-       "label_en": "Minimally invasive",
-       "input": "text"
+       "label_en": "Minimally invasive"
+      },
+      {
+       "id": "invasive",
+       "label": "Invazivni",
+       "label_en": "Invasive"
       },
       {
        "id": "intracapsular",
@@ -1161,8 +1226,17 @@
       {
        "id": "not_applicable",
        "label": "Nije primenljivo",
-       "label_en": "Not applicable",
-       "input": "text"
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "low",
+       "label": "Nizak",
+       "label_en": "Low"
+      },
+      {
+       "id": "intermediate",
+       "label": "Intermedijarni",
+       "label_en": "Intermediate"
       },
       {
        "id": "high_high_grade_transformation",
@@ -1215,8 +1289,12 @@
       {
        "id": "facial_nerve",
        "label": "Facijalni nerv",
-       "label_en": "Facial nerve",
-       "input": "text"
+       "label_en": "Facial nerve"
+      },
+      {
+       "id": "skin",
+       "label": "Koža",
+       "label_en": "Skin"
       },
       {
        "id": "ear_canal",
@@ -1308,8 +1386,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -1323,14 +1405,31 @@
      "id": "extent_type_of_perineural_invasion",
      "label": "Proširenost / tip perineuralne invazije",
      "label_en": "Extent / Type of Perineural Invasion",
-     "type": "header",
+     "type": "choice",
      "required": false,
      "show_if": {
       "item": "perineural_invasion",
       "in": [
-       "not_identified"
+       "present"
       ]
-     }
+     },
+     "options": [
+      {
+       "id": "intratumoral",
+       "label": "Intratumorski",
+       "label_en": "Intratumoral"
+      },
+      {
+       "id": "extratumoral",
+       "label": "Ekstratumorski",
+       "label_en": "Extratumoral"
+      },
+      {
+       "id": "intraneural",
+       "label": "Intraneuralno",
+       "label_en": "Intraneural"
+      }
+     ]
     },
     {
      "id": "specify_diameter_of_involved_nerve_in_mi",
@@ -1341,7 +1440,7 @@
      "show_if": {
       "item": "perineural_invasion",
       "in": [
-       "not_identified"
+       "present"
       ]
      },
      "unit": "mm"
@@ -1971,8 +2070,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -1991,7 +2094,7 @@
      "show_if": {
       "item": "extranodal_extension",
       "in": [
-       "not_identified"
+       "present"
       ]
      }
     },
@@ -2004,7 +2107,7 @@
      "show_if": {
       "item": "extranodal_extension",
       "in": [
-       "not_identified"
+       "present"
       ]
      },
      "options": [
@@ -2322,7 +2425,8 @@
        "label_en": "pM1: Microscopic confirmation of distant metastasis",
        "code": "pM1"
       }
-     ]
+     ],
+     "suggest": "generic_pm"
     }
    ]
   },

@@ -64,17 +64,24 @@
      "required": false,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "abdominal",
+       "label": "Abdominalno",
+       "label_en": "Abdominal"
+      },
+      {
+       "id": "vaginal",
+       "label": "Vaginalna",
+       "label_en": "Vaginal"
       },
       {
        "id": "vaginal_laparoscopic_assisted",
        "label": "Vaginalna, uz laparoskopsku asistenciju",
-       "label_en": "Vaginal, laparoscopic-assisted",
-       "input": "text"
+       "label_en": "Vaginal, laparoscopic-assisted"
+      },
+      {
+       "id": "laparoscopic",
+       "label": "Laparoskopski",
+       "label_en": "Laparoscopic"
       },
       {
        "id": "laparoscopic_robotic_assisted",
@@ -102,11 +109,19 @@
      "required": false,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "intact",
+       "label": "Očuvano (intact)",
+       "label_en": "Intact"
+      },
+      {
+       "id": "opened",
+       "label": "Otvoren",
+       "label_en": "Opened"
+      },
+      {
+       "id": "morcellated",
+       "label": "Morcelisan",
+       "label_en": "Morcellated"
       },
       {
        "id": "other",
@@ -277,6 +292,11 @@
        "input": "text"
       },
       {
+       "id": "vagina",
+       "label": "Vagina",
+       "label_en": "Vagina"
+      },
+      {
        "id": "other_organs_tissue",
        "label": "Drugi organi / tkiva (navesti)",
        "label_en": "Other organs / tissue (specify)",
@@ -305,8 +325,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "equivocal",
@@ -700,7 +724,8 @@
        "label_en": "pM1 (subcategory cannot be determined)",
        "code": "pM1"
       }
-     ]
+     ],
+     "suggest": "generic_pm"
     }
    ]
   },

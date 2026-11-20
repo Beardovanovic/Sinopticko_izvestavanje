@@ -262,11 +262,14 @@
      "required": false,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "intact",
+       "label": "Očuvano (intact)",
+       "label_en": "Intact"
+      },
+      {
+       "id": "fragmented",
+       "label": "Fragmentisan",
+       "label_en": "Fragmented"
       },
       {
        "id": "other",
@@ -292,11 +295,14 @@
      "note": "C",
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "unifocal",
+       "label": "Unifokalno",
+       "label_en": "Unifocal"
+      },
+      {
+       "id": "multifocal",
+       "label": "Multifokalno",
+       "label_en": "Multifocal"
       },
       {
        "id": "other",
@@ -311,7 +317,13 @@
      "label": "Navesti broj tumora",
      "label_en": "Specify Number of Tumors",
      "type": "text",
-     "required": false
+     "required": false,
+     "show_if": {
+      "item": "tumor_number",
+      "in": [
+       "multifocal"
+      ]
+     }
     },
     {
      "id": "tumor_location",
@@ -417,11 +429,9 @@
      "note": "C",
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "paraganglioma",
+       "label": "Paragangliom",
+       "label_en": "Paraganglioma"
       },
       {
        "id": "pheochromocytoma",
@@ -573,8 +583,12 @@
       {
        "id": "not_applicable",
        "label": "Nije primenljivo (nema multiplih tumora)",
-       "label_en": "Not applicable (multiple tumors not present)",
-       "input": "text"
+       "label_en": "Not applicable (multiple tumors not present)"
+      },
+      {
+       "id": "paraganglioma",
+       "label": "Paragangliom",
+       "label_en": "Paraganglioma"
       },
       {
        "id": "pheochromocytoma",
@@ -714,8 +728,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "other",
@@ -742,8 +760,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -764,8 +786,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -1367,7 +1393,8 @@
        "label_en": "pM1 (subcategory cannot be determined)",
        "code": "pM1"
       }
-     ]
+     ],
+     "suggest": "generic_pm"
     }
    ]
   },
@@ -1386,8 +1413,17 @@
       {
        "id": "not_applicable",
        "label": "Nije primenljivo",
-       "label_en": "Not applicable",
-       "input": "text"
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
+      },
+      {
+       "id": "absent",
+       "label": "Odsutno",
+       "label_en": "Absent"
       },
       {
        "id": "other",
@@ -1448,6 +1484,11 @@
        "label": "Pozitivno (navesti)",
        "label_en": "Positive (specify)",
        "input": "text"
+      },
+      {
+       "id": "negative",
+       "label": "Negativan",
+       "label_en": "Negative"
       }
      ]
     },
@@ -1455,22 +1496,58 @@
      "id": "chromogranin_a",
      "label": "Hromogranin-A",
      "label_en": "Chromogranin-A",
-     "type": "text",
-     "required": false
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "positive",
+       "label": "Pozitivan",
+       "label_en": "Positive"
+      },
+      {
+       "id": "negative",
+       "label": "Negativan",
+       "label_en": "Negative"
+      }
+     ]
     },
     {
      "id": "tyrosine_hydroxylase",
      "label": "Tirozin-hidroksilaza",
      "label_en": "Tyrosine Hydroxylase",
-     "type": "text",
-     "required": false
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "positive",
+       "label": "Pozitivan",
+       "label_en": "Positive"
+      },
+      {
+       "id": "negative",
+       "label": "Negativan",
+       "label_en": "Negative"
+      }
+     ]
     },
     {
      "id": "gata3",
      "label": "GATA3",
      "label_en": "GATA3",
-     "type": "text",
-     "required": false
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "positive",
+       "label": "Pozitivan",
+       "label_en": "Positive"
+      },
+      {
+       "id": "negative",
+       "label": "Negativan",
+       "label_en": "Negative"
+      }
+     ]
     },
     {
      "id": "s100_and_or_sox10_positive_sustentacular",
@@ -1480,11 +1557,9 @@
      "required": false,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "not_identified",
@@ -1528,15 +1603,39 @@
      "id": "alpha_inhibin",
      "label": "Alfa-inhibin",
      "label_en": "Alpha-inhibin",
-     "type": "text",
-     "required": false
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "positive",
+       "label": "Pozitivan",
+       "label_en": "Positive"
+      },
+      {
+       "id": "negative",
+       "label": "Negativan",
+       "label_en": "Negative"
+      }
+     ]
     },
     {
      "id": "caix",
      "label": "CAIX",
      "label_en": "CAIX",
-     "type": "text",
-     "required": false
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "positive",
+       "label": "Pozitivan",
+       "label_en": "Positive"
+      },
+      {
+       "id": "negative",
+       "label": "Negativan",
+       "label_en": "Negative"
+      }
+     ]
     },
     {
      "id": "fh",
@@ -1567,8 +1666,20 @@
      "id": "2_sc",
      "label": "2-SC",
      "label_en": "2-SC",
-     "type": "text",
-     "required": false
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "positive",
+       "label": "Pozitivan",
+       "label_en": "Positive"
+      },
+      {
+       "id": "negative",
+       "label": "Negativan",
+       "label_en": "Negative"
+      }
+     ]
     },
     {
      "id": "atrx",

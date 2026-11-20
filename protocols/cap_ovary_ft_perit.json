@@ -136,8 +136,12 @@
       {
        "id": "salpingectomy_side_not_specifi",
        "label": "Salpingektomija, strana nije navedena",
-       "label_en": "Salpingectomy, side not specified",
-       "input": "text"
+       "label_en": "Salpingectomy, side not specified"
+      },
+      {
+       "id": "omentectomy",
+       "label": "Omentektomija",
+       "label_en": "Omentectomy"
       },
       {
        "id": "peritoneal_biopsies",
@@ -185,17 +189,24 @@
      "required": false,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "abdominal",
+       "label": "Abdominalno",
+       "label_en": "Abdominal"
+      },
+      {
+       "id": "vaginal",
+       "label": "Vaginalna",
+       "label_en": "Vaginal"
       },
       {
        "id": "vaginal_laparoscopic_assisted",
        "label": "Vaginalna, uz laparoskopsku asistenciju",
-       "label_en": "Vaginal, laparoscopic-assisted",
-       "input": "text"
+       "label_en": "Vaginal, laparoscopic-assisted"
+      },
+      {
+       "id": "laparoscopic",
+       "label": "Laparoskopski",
+       "label_en": "Laparoscopic"
       },
       {
        "id": "laparoscopic_robotic_assisted",
@@ -283,6 +294,11 @@
        "label_en": "Capsule ruptured"
       },
       {
+       "id": "fragmented",
+       "label": "Fragmentisan",
+       "label_en": "Fragmented"
+      },
+      {
        "id": "other",
        "label": "Drugo (navesti)",
        "label_en": "Other (specify)",
@@ -294,14 +310,31 @@
      "id": "time_of_rupture",
      "label": "Vreme rupture",
      "label_en": "Time of Rupture",
-     "type": "text",
+     "type": "choice",
      "required": false,
      "show_if": {
       "item": "right_ovary_integrity",
       "in": [
        "capsule_ruptured"
       ]
-     }
+     },
+     "options": [
+      {
+       "id": "preoperative",
+       "label": "Preoperativno",
+       "label_en": "Preoperative"
+      },
+      {
+       "id": "intraoperative",
+       "label": "Intraoperativno",
+       "label_en": "Intraoperative"
+      },
+      {
+       "id": "unknown",
+       "label": "Nepoznato",
+       "label_en": "Unknown"
+      }
+     ]
     },
     {
      "id": "left_ovary_integrity",
@@ -327,6 +360,11 @@
        "label_en": "Capsule ruptured"
       },
       {
+       "id": "fragmented",
+       "label": "Fragmentisan",
+       "label_en": "Fragmented"
+      },
+      {
        "id": "other",
        "label": "Drugo (navesti)",
        "label_en": "Other (specify)",
@@ -338,14 +376,31 @@
      "id": "time_of_rupture_2",
      "label": "Vreme rupture",
      "label_en": "Time of Rupture",
-     "type": "text",
+     "type": "choice",
      "required": false,
      "show_if": {
       "item": "left_ovary_integrity",
       "in": [
        "capsule_ruptured"
       ]
-     }
+     },
+     "options": [
+      {
+       "id": "preoperative",
+       "label": "Preoperativno",
+       "label_en": "Preoperative"
+      },
+      {
+       "id": "intraoperative",
+       "label": "Intraoperativno",
+       "label_en": "Intraoperative"
+      },
+      {
+       "id": "unknown",
+       "label": "Nepoznato",
+       "label_en": "Unknown"
+      }
+     ]
     },
     {
      "id": "ovary_integrity",
@@ -371,6 +426,11 @@
        "label_en": "Capsule ruptured"
       },
       {
+       "id": "fragmented",
+       "label": "Fragmentisan",
+       "label_en": "Fragmented"
+      },
+      {
        "id": "other",
        "label": "Drugo (navesti)",
        "label_en": "Other (specify)",
@@ -382,14 +442,31 @@
      "id": "time_of_rupture_3",
      "label": "Vreme rupture",
      "label_en": "Time of Rupture",
-     "type": "text",
+     "type": "choice",
      "required": false,
      "show_if": {
       "item": "ovary_integrity",
       "in": [
        "capsule_ruptured"
       ]
-     }
+     },
+     "options": [
+      {
+       "id": "preoperative",
+       "label": "Preoperativno",
+       "label_en": "Preoperative"
+      },
+      {
+       "id": "intraoperative",
+       "label": "Intraoperativno",
+       "label_en": "Intraoperative"
+      },
+      {
+       "id": "unknown",
+       "label": "Nepoznato",
+       "label_en": "Unknown"
+      }
+     ]
     },
     {
      "id": "right_fallopian_tube_integrity",
@@ -412,8 +489,12 @@
       {
        "id": "serosa_ruptured",
        "label": "Seroza rupturirana",
-       "label_en": "Serosa ruptured",
-       "input": "text"
+       "label_en": "Serosa ruptured"
+      },
+      {
+       "id": "fragmented",
+       "label": "Fragmentisan",
+       "label_en": "Fragmented"
       },
       {
        "id": "other",
@@ -444,8 +525,12 @@
       {
        "id": "serosa_ruptured",
        "label": "Seroza rupturirana",
-       "label_en": "Serosa ruptured",
-       "input": "text"
+       "label_en": "Serosa ruptured"
+      },
+      {
+       "id": "fragmented",
+       "label": "Fragmentisan",
+       "label_en": "Fragmented"
       },
       {
        "id": "other",
@@ -476,8 +561,12 @@
       {
        "id": "serosa_ruptured",
        "label": "Seroza rupturirana",
-       "label_en": "Serosa ruptured",
-       "input": "text"
+       "label_en": "Serosa ruptured"
+      },
+      {
+       "id": "fragmented",
+       "label": "Fragmentisan",
+       "label_en": "Fragmented"
       },
       {
        "id": "other",
@@ -501,11 +590,19 @@
      },
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "intact",
+       "label": "Očuvano (intact)",
+       "label_en": "Intact"
+      },
+      {
+       "id": "opened",
+       "label": "Otvoren",
+       "label_en": "Opened"
+      },
+      {
+       "id": "morcellated",
+       "label": "Morcelisan",
+       "label_en": "Morcellated"
       },
       {
        "id": "other",
@@ -772,8 +869,12 @@
       {
        "id": "undifferentiated_carcinoma_nos",
        "label": "Nediferentovani karcinom, NOS",
-       "label_en": "Undifferentiated carcinoma, NOS",
-       "input": "text"
+       "label_en": "Undifferentiated carcinoma, NOS"
+      },
+      {
+       "id": "carcinosarcoma",
+       "label": "Karcinosarkom",
+       "label_en": "Carcinosarcoma"
       },
       {
        "id": "carcinoma_subtype_cannot_be_de",
@@ -800,8 +901,22 @@
       {
        "id": "endometrioid_stromal_sarcoma_h",
        "label": "Endometrioidni stromalni sarkom, visokog gradusa",
-       "label_en": "Endometrioid stromal sarcoma, high-grade",
-       "input": "text"
+       "label_en": "Endometrioid stromal sarcoma, high-grade"
+      },
+      {
+       "id": "adenosarcoma",
+       "label": "Adenosarkom",
+       "label_en": "Adenosarcoma"
+      },
+      {
+       "id": "leiomyosarcoma",
+       "label": "Lejomiosarkom",
+       "label_en": "Leiomyosarcoma"
+      },
+      {
+       "id": "fibrosarcoma",
+       "label": "Fibrosarkom",
+       "label_en": "Fibrosarcoma"
       },
       {
        "id": "granulosa_cell_tumor_adult_typ",
@@ -852,6 +967,11 @@
        "input": "text"
       },
       {
+       "id": "dysgerminoma",
+       "label": "Disgerminom",
+       "label_en": "Dysgerminoma"
+      },
+      {
        "id": "yolk_sac_tumor",
        "label": "Tumor žumančane kese",
        "label_en": "Yolk sac tumor"
@@ -859,8 +979,12 @@
       {
        "id": "embryonal_carcinoma",
        "label": "Embrionalni karcinom",
-       "label_en": "Embryonal carcinoma",
-       "input": "text"
+       "label_en": "Embryonal carcinoma"
+      },
+      {
+       "id": "gonadoblastoma",
+       "label": "Gonadoblastom",
+       "label_en": "Gonadoblastoma"
       },
       {
        "id": "choriocarcinoma_non_gestationa",
@@ -1101,8 +1225,12 @@
       {
        "id": "present_right_and_left",
        "label": "Prisutno, desno i levo",
-       "label_en": "Present, right and left",
-       "input": "text"
+       "label_en": "Present, right and left"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -1143,8 +1271,12 @@
       {
        "id": "present_right_and_left",
        "label": "Prisutno, desno i levo",
-       "label_en": "Present, right and left",
-       "input": "text"
+       "label_en": "Present, right and left"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -1183,6 +1315,11 @@
        "label": "Prisutno (navesti mesta)",
        "label_en": "Present (specify sites)",
        "input": "text"
+      },
+      {
+       "id": "indeterminate",
+       "label": "Neodređeno",
+       "label_en": "Indeterminate"
       }
      ]
     },
@@ -1258,8 +1395,12 @@
       {
        "id": "abdominal_peritoneum",
        "label": "Abdominalni peritoneum",
-       "label_en": "Abdominal peritoneum",
-       "input": "text"
+       "label_en": "Abdominal peritoneum"
+      },
+      {
+       "id": "omentum",
+       "label": "Omentum",
+       "label_en": "Omentum"
       },
       {
        "id": "other_organs_tissue",
@@ -1286,8 +1427,12 @@
       {
        "id": "not_applicable",
        "label": "Nije primenljivo",
-       "label_en": "Not applicable",
-       "input": "text"
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "microscopic",
+       "label": "Mikroskopski",
+       "label_en": "Microscopic"
       },
       {
        "id": "macroscopic",
@@ -2232,7 +2377,8 @@
        "label_en": "pM1 (subcategory cannot be determined)",
        "code": "pM1"
       }
-     ]
+     ],
+     "suggest": "generic_pm"
     }
    ]
   },
@@ -2379,19 +2525,42 @@
       {
        "id": "serous_tubal_intraepithelial_c",
        "label": "Serozni tubarni intraepitelni karcinom (STIC)",
-       "label_en": "Serous tubal intraepithelial carcinoma (STIC)",
-       "input": "text"
+       "label_en": "Serous tubal intraepithelial carcinoma (STIC)"
       },
       {
        "id": "serous_tubal_intraepithelial_c_2",
-       "label": "Serozni tubarni intraepitelni karcinom (STIC) – u tumoru",
-       "label_en": "Serous tubal intraepithelial carcinoma (STIC) – within tumor"
+       "label": "Serozni tubarni intraepitelni karcinom (STIC) – levo",
+       "label_en": "Serous tubal intraepithelial carcinoma (STIC) – left"
       },
       {
        "id": "serous_tubal_intraepithelial_c_3",
-       "label": "Serozni tubarni intraepitelni karcinom (STIC) – van tumora",
-       "label_en": "Serous tubal intraepithelial carcinoma (STIC) – outside of tumor",
-       "input": "text"
+       "label": "Serozni tubarni intraepitelni karcinom (STIC) – desno",
+       "label_en": "Serous tubal intraepithelial carcinoma (STIC) – right"
+      },
+      {
+       "id": "serous_tubal_intraepithelial_c_4",
+       "label": "Serozni tubarni intraepitelni karcinom (STIC) – obostrano",
+       "label_en": "Serous tubal intraepithelial carcinoma (STIC) – bilateral"
+      },
+      {
+       "id": "endometriosis",
+       "label": "Endometrioza",
+       "label_en": "Endometriosis"
+      },
+      {
+       "id": "endometriosis_within_tumor",
+       "label": "Endometrioza – u tumoru",
+       "label_en": "Endometriosis – within tumor"
+      },
+      {
+       "id": "endometriosis_outside_of_tumor",
+       "label": "Endometrioza – van tumora",
+       "label_en": "Endometriosis – outside of tumor"
+      },
+      {
+       "id": "endosalpingiosis",
+       "label": "Endosalpingioza",
+       "label_en": "Endosalpingiosis"
       },
       {
        "id": "other",

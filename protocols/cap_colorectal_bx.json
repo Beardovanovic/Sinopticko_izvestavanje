@@ -73,8 +73,20 @@
      "id": "specimen_integrity",
      "label": "Integritet preparata",
      "label_en": "Specimen Integrity",
-     "type": "text",
-     "required": false
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "intact",
+       "label": "Očuvano (intact)",
+       "label_en": "Intact"
+      },
+      {
+       "id": "fragmented",
+       "label": "Fragmentisan",
+       "label_en": "Fragmented"
+      }
+     ]
     }
    ]
   },
@@ -172,11 +184,9 @@
      "note": "B",
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "adenocarcinoma",
+       "label": "Adenokarcinom",
+       "label_en": "Adenocarcinoma"
       },
       {
        "id": "mucinous_adenocarcinoma",
@@ -463,8 +473,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -640,6 +654,11 @@
        "label_en": "Pedunculated with stalk"
       },
       {
+       "id": "sessile",
+       "label": "Sesilni",
+       "label_en": "Sessile"
+      },
+      {
        "id": "not_applicable_2",
        "label": "Nije primenljivo",
        "label_en": "Not applicable"
@@ -717,8 +736,17 @@
       {
        "id": "not_applicable",
        "label": "Nije primenljivo",
-       "label_en": "Not applicable",
-       "input": "text"
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "oriented",
+       "label": "Orijentisan",
+       "label_en": "Oriented"
+      },
+      {
+       "id": "unoriented",
+       "label": "Neorijentisan",
+       "label_en": "Unoriented"
       }
      ]
     },

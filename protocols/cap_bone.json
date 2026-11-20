@@ -92,8 +92,12 @@
       {
        "id": "no_known_preresection_therapy",
        "label": "Bez poznate terapije pre resekcije",
-       "label_en": "No known preresection therapy",
-       "input": "text"
+       "label_en": "No known preresection therapy"
+      },
+      {
+       "id": "chemotherapy",
+       "label": "Hemioterapija",
+       "label_en": "Chemotherapy"
       },
       {
        "id": "radiation_therapy",
@@ -291,11 +295,19 @@
      "required": true,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "left",
+       "label": "Levo",
+       "label_en": "Left"
+      },
+      {
+       "id": "right",
+       "label": "Desno",
+       "label_en": "Right"
+      },
+      {
+       "id": "central",
+       "label": "Centralno",
+       "label_en": "Central"
       },
       {
        "id": "polyostotic_ipsilateral",
@@ -325,14 +337,32 @@
       {
        "id": "epiphysis_or_apophysis",
        "label": "Epifiza ili apofiza",
-       "label_en": "Epiphysis or apophysis",
-       "input": "text"
+       "label_en": "Epiphysis or apophysis"
+      },
+      {
+       "id": "metaphysis",
+       "label": "Metafiza",
+       "label_en": "Metaphysis"
+      },
+      {
+       "id": "diaphysis",
+       "label": "Dijafiza",
+       "label_en": "Diaphysis"
+      },
+      {
+       "id": "cortex",
+       "label": "Korteks",
+       "label_en": "Cortex"
       },
       {
        "id": "medullary_cavity",
        "label": "Medularni kanal",
-       "label_en": "Medullary cavity",
-       "input": "text"
+       "label_en": "Medullary cavity"
+      },
+      {
+       "id": "surface",
+       "label": "Površina",
+       "label_en": "Surface"
       },
       {
        "id": "involves_joint",
@@ -417,11 +447,15 @@
       {
        "id": "chondrogenic_tumors_atypical_c",
        "label": "Hondrogeni tumori – atipični hrskavičavi tumor",
-       "label_en": "Chondrogenic tumors – atypical cartilaginous tumor",
-       "input": "text"
+       "label_en": "Chondrogenic tumors – atypical cartilaginous tumor"
       },
       {
        "id": "chondrogenic_tumors_chondrosar",
+       "label": "Hondrogeni tumori – hondrosarkom",
+       "label_en": "Chondrogenic tumors – chondrosarcoma"
+      },
+      {
+       "id": "chondrogenic_tumors_chondrosar_2",
        "label": "Hondrogeni tumori – hondrosarkom, sekundarni (navesti)",
        "label_en": "Chondrogenic tumors – chondrosarcoma, secondary (specify)",
        "input": "text"
@@ -445,6 +479,11 @@
        "id": "chondrogenic_tumors_mesenchyma",
        "label": "Hondrogeni tumori – mezenhimni hondrosarkom",
        "label_en": "Chondrogenic tumors – mesenchymal chondrosarcoma"
+      },
+      {
+       "id": "osteogenic_tumors_osteoblastom",
+       "label": "Osteogeni tumori – osteoblastom",
+       "label_en": "Osteogenic tumors – osteoblastoma"
       },
       {
        "id": "osteogenic_tumors_low_grade_ce",
@@ -575,8 +614,12 @@
       {
        "id": "vascular_tumors_epithelioid_he_2",
        "label": "Vaskularni tumori – epiteloidni hemangioendoteliom",
-       "label_en": "Vascular tumors – epithelioid hemangioendothelioma",
-       "input": "text"
+       "label_en": "Vascular tumors – epithelioid hemangioendothelioma"
+      },
+      {
+       "id": "vascular_tumors_angiosarcoma",
+       "label": "Vaskularni tumori – angiosarkom",
+       "label_en": "Vascular tumors – angiosarcoma"
       },
       {
        "id": "epithelial_tumors_adamantinoma",
@@ -767,8 +810,22 @@
       {
        "id": "present_geographic_necrosis",
        "label": "Prisutan (navesti ukupni procenat efekta terapije) – geografska nekroza",
-       "label_en": "Present (specify overall percentage of treatment effect) – geographic necrosis",
-       "input": "text"
+       "label_en": "Present (specify overall percentage of treatment effect) – geographic necrosis"
+      },
+      {
+       "id": "present_fibrosis",
+       "label": "Prisutan (navesti ukupni procenat efekta terapije) – fibroza",
+       "label_en": "Present (specify overall percentage of treatment effect) – fibrosis"
+      },
+      {
+       "id": "present_hyalinization",
+       "label": "Prisutan (navesti ukupni procenat efekta terapije) – hijalinizacija",
+       "label_en": "Present (specify overall percentage of treatment effect) – hyalinization"
+      },
+      {
+       "id": "present_hemorrhage",
+       "label": "Prisutan (navesti ukupni procenat efekta terapije) – krvarenje",
+       "label_en": "Present (specify overall percentage of treatment effect) – hemorrhage"
       },
       {
        "id": "present_cystic_change",
@@ -778,8 +835,12 @@
       {
        "id": "present_histiocytic_response",
        "label": "Prisutan (navesti ukupni procenat efekta terapije) – histiocitni odgovor",
-       "label_en": "Present (specify overall percentage of treatment effect) – histiocytic response",
-       "input": "text"
+       "label_en": "Present (specify overall percentage of treatment effect) – histiocytic response"
+      },
+      {
+       "id": "present_inflammation",
+       "label": "Prisutan (navesti ukupni procenat efekta terapije) – zapaljenje",
+       "label_en": "Present (specify overall percentage of treatment effect) – inflammation"
       },
       {
        "id": "present_other",
@@ -810,8 +871,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -829,7 +894,7 @@
      "show_if": {
       "item": "necrosis_in_the_absence_of_neoadjuvant_t",
       "in": [
-       "not_identified"
+       "present"
       ]
      },
      "options": [
@@ -864,8 +929,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -1334,6 +1403,16 @@
        "id": "appendicular_skeleton_trunk_sk",
        "label": "Apendikularni skelet, trup, lobanja i kosti lica",
        "label_en": "Appendicular skeleton, trunk, skull, and facial bones"
+      },
+      {
+       "id": "spine",
+       "label": "Kičma",
+       "label_en": "Spine"
+      },
+      {
+       "id": "pelvis",
+       "label": "Karlica",
+       "label_en": "Pelvis"
       }
      ]
     },
@@ -1378,7 +1457,6 @@
        "id": "pt3_discontinuous_tumors_in_th",
        "label": "pT3: diskontinuirani tumori na mestu primarne kosti",
        "label_en": "pT3: Discontinuous tumors in the primary bone site",
-       "input": "text",
        "code": "pT3"
       }
      ]
@@ -1392,7 +1470,7 @@
      "show_if": {
       "item": "pt_category",
       "in": [
-       "appendicular_skeleton_trunk_sk"
+       "spine"
       ]
      },
      "options": [
@@ -1442,7 +1520,6 @@
        "id": "pt4",
        "label": "pT4 (potkategorija se ne može odrediti)",
        "label_en": "pT4 (subcategory cannot be determined)",
-       "input": "text",
        "code": "pT4"
       }
      ]
@@ -1456,7 +1533,7 @@
      "show_if": {
       "item": "pt_category",
       "in": [
-       "appendicular_skeleton_trunk_sk"
+       "pelvis"
       ]
      },
      "options": [
@@ -1649,7 +1726,8 @@
        "label_en": "pM1 (subcategory cannot be determined)",
        "code": "pM1"
       }
-     ]
+     ],
+     "suggest": "generic_pm"
     }
    ]
   },

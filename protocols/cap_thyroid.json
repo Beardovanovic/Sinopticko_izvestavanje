@@ -170,11 +170,14 @@
      "note": "C",
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "unifocal",
+       "label": "Unifokalno",
+       "label_en": "Unifocal"
+      },
+      {
+       "id": "multifocal",
+       "label": "Multifokalno",
+       "label_en": "Multifocal"
       },
       {
        "id": "cannot_be_determined",
@@ -215,8 +218,12 @@
       {
        "id": "left_lobe",
        "label": "Levi režanj",
-       "label_en": "Left lobe",
-       "input": "text"
+       "label_en": "Left lobe"
+      },
+      {
+       "id": "isthmus",
+       "label": "Istmus",
+       "label_en": "Isthmus"
       },
       {
        "id": "pyramidal_lobe",
@@ -816,8 +823,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "other",
@@ -882,8 +893,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -903,8 +918,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -1409,8 +1428,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -2002,7 +2025,8 @@
        "label_en": "pM1: Distant metastasis",
        "code": "pM1"
       }
-     ]
+     ],
+     "suggest": "generic_pm"
     }
    ]
   },
@@ -2086,11 +2110,24 @@
      },
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "1",
+       "label": "1",
+       "label_en": "1"
+      },
+      {
+       "id": "2",
+       "label": "2",
+       "label_en": "2"
+      },
+      {
+       "id": "3",
+       "label": "3",
+       "label_en": "3"
+      },
+      {
+       "id": "4",
+       "label": "4",
+       "label_en": "4"
       },
       {
        "id": "greater_than_4",
@@ -2157,8 +2194,12 @@
       {
        "id": "within_normal_limits",
        "label": "U granicama normale",
-       "label_en": "Within normal limits",
-       "input": "text"
+       "label_en": "Within normal limits"
+      },
+      {
+       "id": "hypercellular",
+       "label": "Hipercelularan",
+       "label_en": "Hypercellular"
       },
       {
        "id": "other",

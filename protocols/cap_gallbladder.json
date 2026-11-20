@@ -370,22 +370,46 @@
       },
       {
        "id": "directly_invades_other_adjacen",
-       "label": "Direktno invadira druge susedne organe ili strukture – ekstrahepatični žučni vodovi",
-       "label_en": "Directly invades other adjacent organ(s) or structure(s) – extrahepatic bile ducts",
-       "input": "text"
+       "label": "Direktno invadira druge susedne organe ili strukture – želudac",
+       "label_en": "Directly invades other adjacent organ(s) or structure(s) – stomach"
       },
       {
        "id": "directly_invades_other_adjacen_2",
+       "label": "Direktno invadira druge susedne organe ili strukture – duodenum",
+       "label_en": "Directly invades other adjacent organ(s) or structure(s) – duodenum"
+      },
+      {
+       "id": "directly_invades_other_adjacen_3",
+       "label": "Direktno invadira druge susedne organe ili strukture – kolon",
+       "label_en": "Directly invades other adjacent organ(s) or structure(s) – colon"
+      },
+      {
+       "id": "directly_invades_other_adjacen_4",
+       "label": "Direktno invadira druge susedne organe ili strukture – pankreas",
+       "label_en": "Directly invades other adjacent organ(s) or structure(s) – pancreas"
+      },
+      {
+       "id": "directly_invades_other_adjacen_5",
+       "label": "Direktno invadira druge susedne organe ili strukture – ekstrahepatični žučni vodovi",
+       "label_en": "Directly invades other adjacent organ(s) or structure(s) – extrahepatic bile ducts"
+      },
+      {
+       "id": "directly_invades_other_adjacen_6",
+       "label": "Direktno invadira druge susedne organe ili strukture – omentum",
+       "label_en": "Directly invades other adjacent organ(s) or structure(s) – omentum"
+      },
+      {
+       "id": "directly_invades_other_adjacen_7",
        "label": "Direktno invadira druge susedne organe ili strukture – glavna vena porte",
        "label_en": "Directly invades other adjacent organ(s) or structure(s) – main portal vein"
       },
       {
-       "id": "directly_invades_other_adjacen_3",
+       "id": "directly_invades_other_adjacen_8",
        "label": "Direktno invadira druge susedne organe ili strukture – hepatična arterija",
        "label_en": "Directly invades other adjacent organ(s) or structure(s) – hepatic artery"
       },
       {
-       "id": "directly_invades_other_adjacen_4",
+       "id": "directly_invades_other_adjacen_9",
        "label": "Direktno invadira druge susedne organe ili strukture – drugo (navesti)",
        "label_en": "Directly invades other adjacent organ(s) or structure(s) – other (specify)",
        "input": "text"
@@ -414,8 +438,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -436,8 +464,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -1172,7 +1204,8 @@
        "label_en": "pM1: Distant metastasis",
        "code": "pM1"
       }
-     ]
+     ],
+     "suggest": "generic_pm"
     }
    ]
   },
@@ -1195,8 +1228,12 @@
       {
        "id": "dysplasia_adenoma",
        "label": "Displazija / adenom",
-       "label_en": "Dysplasia / adenoma",
-       "input": "text"
+       "label_en": "Dysplasia / adenoma"
+      },
+      {
+       "id": "cholelithiasis",
+       "label": "Holelitijaza",
+       "label_en": "Cholelithiasis"
       },
       {
        "id": "chronic_cholecystitis",

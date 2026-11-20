@@ -95,11 +95,9 @@
      "required": true,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "unifocal",
+       "label": "Unifokalno",
+       "label_en": "Unifocal"
       },
       {
        "id": "multifocal",
@@ -156,8 +154,12 @@
       {
        "id": "soft_palate",
        "label": "Meko nepce",
-       "label_en": "Soft palate",
-       "input": "text"
+       "label_en": "Soft palate"
+      },
+      {
+       "id": "uvula",
+       "label": "Uvula",
+       "label_en": "Uvula"
       },
       {
        "id": "lateral_wall_of_oropharynx",
@@ -167,8 +169,12 @@
       {
        "id": "posterior_wall_of_oropharynx",
        "label": "Zadnji zid orofarinksa",
-       "label_en": "Posterior wall of oropharynx",
-       "input": "text"
+       "label_en": "Posterior wall of oropharynx"
+      },
+      {
+       "id": "vallecula",
+       "label": "Valekula",
+       "label_en": "Vallecula"
       },
       {
        "id": "epiglottis_anterior_surface",
@@ -193,15 +199,23 @@
      "id": "tumor_laterality",
      "label": "Lateralnost tumora",
      "label_en": "Tumor Laterality",
-     "type": "choice",
+     "type": "multi",
      "required": true,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "left",
+       "label": "Levo",
+       "label_en": "Left"
+      },
+      {
+       "id": "right",
+       "label": "Desno",
+       "label_en": "Right"
+      },
+      {
+       "id": "midline",
+       "label": "Srednja linija",
+       "label_en": "Midline"
       },
       {
        "id": "not_specified",
@@ -347,8 +361,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -1021,8 +1039,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -1041,7 +1063,7 @@
      "show_if": {
       "item": "extranodal_extension",
       "in": [
-       "not_identified"
+       "present"
       ]
      }
     },
@@ -1054,7 +1076,7 @@
      "show_if": {
       "item": "extranodal_extension",
       "in": [
-       "not_identified"
+       "present"
       ]
      },
      "options": [
@@ -1372,7 +1394,8 @@
        "label_en": "pM1: Microscopic confirmation of distant metastasis",
        "code": "pM1"
       }
-     ]
+     ],
+     "suggest": "generic_pm"
     }
    ]
   },
@@ -1531,11 +1554,14 @@
      },
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "negative",
+       "label": "Negativan",
+       "label_en": "Negative"
+      },
+      {
+       "id": "positive",
+       "label": "Pozitivan",
+       "label_en": "Positive"
       },
       {
        "id": "cannot_be_determined",
@@ -1550,7 +1576,13 @@
      "label": "Navesti podtipove (ako su dostupni)",
      "label_en": "Specify Subtypes (if available)",
      "type": "text",
-     "required": true
+     "required": true,
+     "show_if": {
+      "item": "hpv_dna_pcr",
+      "in": [
+       "positive"
+      ]
+     }
     },
     {
      "id": "hpv_e6_e7_mrna_rt_pcr",
@@ -1566,11 +1598,14 @@
      },
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "negative",
+       "label": "Negativan",
+       "label_en": "Negative"
+      },
+      {
+       "id": "positive",
+       "label": "Pozitivan",
+       "label_en": "Positive"
       },
       {
        "id": "cannot_be_determined",
@@ -1585,7 +1620,13 @@
      "label": "Navesti podtipove (ako su dostupni)",
      "label_en": "Specify Subtypes (if available)",
      "type": "text",
-     "required": true
+     "required": true,
+     "show_if": {
+      "item": "hpv_e6_e7_mrna_rt_pcr",
+      "in": [
+       "positive"
+      ]
+     }
     }
    ]
   },

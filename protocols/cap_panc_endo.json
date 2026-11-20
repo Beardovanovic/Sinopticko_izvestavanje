@@ -51,8 +51,12 @@
       {
        "id": "watery_diarrhea",
        "label": "Vodenasta dijareja",
-       "label_en": "Watery diarrhea",
-       "input": "text"
+       "label_en": "Watery diarrhea"
+      },
+      {
+       "id": "hypergastrinemia",
+       "label": "Hipergastrinemija",
+       "label_en": "Hypergastrinemia"
       },
       {
        "id": "zollinger_ellison_syndrome",
@@ -88,11 +92,29 @@
      "required": true,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "insulinoma",
+       "label": "Insulinom",
+       "label_en": "Insulinoma"
+      },
+      {
+       "id": "gastrinoma",
+       "label": "Gastrinom",
+       "label_en": "Gastrinoma"
+      },
+      {
+       "id": "vipoma",
+       "label": "VIPoma",
+       "label_en": "VIPoma"
+      },
+      {
+       "id": "glucagonoma",
+       "label": "Glukagonom",
+       "label_en": "Glucagonoma"
+      },
+      {
+       "id": "somatostatinoma",
+       "label": "Somatostatinom",
+       "label_en": "Somatostatinoma"
       },
       {
        "id": "acth_producing_neuroendocrine",
@@ -434,11 +456,14 @@
      "note": "H",
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "unifocal",
+       "label": "Unifokalno",
+       "label_en": "Unifocal"
+      },
+      {
+       "id": "multifocal",
+       "label": "Multifokalno",
+       "label_en": "Multifocal"
       },
       {
        "id": "cannot_be_determined",
@@ -454,6 +479,12 @@
      "label_en": "Number of Tumors",
      "type": "choice",
      "required": true,
+     "show_if": {
+      "item": "tumor_focality",
+      "in": [
+       "multifocal"
+      ]
+     },
      "options": [
       {
        "id": "specify_number",
@@ -495,8 +526,27 @@
       {
        "id": "ampulla_of_vater",
        "label": "Vaterova ampula",
-       "label_en": "Ampulla of Vater",
-       "input": "text"
+       "label_en": "Ampulla of Vater"
+      },
+      {
+       "id": "duodenum",
+       "label": "Duodenum",
+       "label_en": "Duodenum"
+      },
+      {
+       "id": "stomach",
+       "label": "Želudac",
+       "label_en": "Stomach"
+      },
+      {
+       "id": "spleen",
+       "label": "Slezina",
+       "label_en": "Spleen"
+      },
+      {
+       "id": "colon",
+       "label": "Kolon",
+       "label_en": "Colon"
       },
       {
        "id": "adrenal_gland",
@@ -573,8 +623,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -595,8 +649,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -617,8 +675,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -1293,7 +1355,8 @@
        "label_en": "pM1 (subcategory cannot be determined)",
        "code": "pM1"
       }
-     ]
+     ],
+     "suggest": "generic_pm"
     }
    ]
   },
@@ -1311,8 +1374,12 @@
       {
        "id": "none_identified",
        "label": "Nije identifikovano",
-       "label_en": "None identified",
-       "input": "text"
+       "label_en": "None identified"
+      },
+      {
+       "id": "atrophy",
+       "label": "Atrofija",
+       "label_en": "Atrophy"
       },
       {
        "id": "chronic_inflammation",

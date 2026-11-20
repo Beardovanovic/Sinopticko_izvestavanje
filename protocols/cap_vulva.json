@@ -76,11 +76,14 @@
      "required": true,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "unifocal",
+       "label": "Unifokalno",
+       "label_en": "Unifocal"
+      },
+      {
+       "id": "multifocal",
+       "label": "Multifokalno",
+       "label_en": "Multifocal"
       },
       {
        "id": "cannot_be_determined",
@@ -275,11 +278,15 @@
       {
        "id": "bartholin_gland_carcinoma_squa_2",
        "label": "Karcinom Bartolinijeve žlezde (navesti podtip) – skvamocelularni karcinom, HPV-pozitivan",
-       "label_en": "Bartholin gland carcinoma (specify subtype) – squamous cell carcinoma, HPV-positive",
-       "input": "text"
+       "label_en": "Bartholin gland carcinoma (specify subtype) – squamous cell carcinoma, HPV-positive"
       },
       {
        "id": "bartholin_gland_carcinoma_aden",
+       "label": "Karcinom Bartolinijeve žlezde (navesti podtip) – adenokarcinom",
+       "label_en": "Bartholin gland carcinoma (specify subtype) – adenocarcinoma"
+      },
+      {
+       "id": "bartholin_gland_carcinoma_aden_2",
        "label": "Karcinom Bartolinijeve žlezde (navesti podtip) – adenoskvamozni karcinom",
        "label_en": "Bartholin gland carcinoma (specify subtype) – adenosquamous carcinoma"
       },
@@ -289,7 +296,7 @@
        "label_en": "Bartholin gland carcinoma (specify subtype) – carcinoma, poorly differentiated, NOS"
       },
       {
-       "id": "bartholin_gland_carcinoma_aden_2",
+       "id": "bartholin_gland_carcinoma_aden_3",
        "label": "Karcinom Bartolinijeve žlezde (navesti podtip) – adenoidni cistični karcinom",
        "label_en": "Bartholin gland carcinoma (specify subtype) – adenoid cystic carcinoma"
       },
@@ -483,11 +490,14 @@
      "note": "G",
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "pushing",
+       "label": "Potiskujući",
+       "label_en": "Pushing"
+      },
+      {
+       "id": "infiltrating",
+       "label": "Infiltrativni",
+       "label_en": "Infiltrating"
       },
       {
        "id": "other",
@@ -532,8 +542,12 @@
       {
        "id": "urethra_upper_two_thirds",
        "label": "Uretra, gornje dve trećine",
-       "label_en": "Urethra, upper two-thirds",
-       "input": "text"
+       "label_en": "Urethra, upper two-thirds"
+      },
+      {
+       "id": "anus",
+       "label": "Anus",
+       "label_en": "Anus"
       },
       {
        "id": "bladder_mucosa",
@@ -575,8 +589,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "equivocal",
@@ -1957,7 +1975,8 @@
        "label_en": "pM1: Microscopic confirmation of distant metastasis",
        "code": "pM1"
       }
-     ]
+     ],
+     "suggest": "generic_pm"
     }
    ]
   },
@@ -2172,8 +2191,12 @@
       {
        "id": "positive_low_risk_not_otherwis",
        "label": "Pozitivan, nizak rizik, bez daljeg određenja",
-       "label_en": "Positive, low-risk, not otherwise specified",
-       "input": "text"
+       "label_en": "Positive, low-risk, not otherwise specified"
+      },
+      {
+       "id": "negative",
+       "label": "Negativan",
+       "label_en": "Negative"
       }
      ]
     }

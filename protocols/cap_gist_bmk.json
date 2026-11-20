@@ -35,15 +35,39 @@
      "id": "kit",
      "label": "KIT (CD117)",
      "label_en": "KIT (CD117)",
-     "type": "text",
-     "required": false
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "positive",
+       "label": "Pozitivan",
+       "label_en": "Positive"
+      },
+      {
+       "id": "negative",
+       "label": "Negativan",
+       "label_en": "Negative"
+      }
+     ]
     },
     {
      "id": "dog1",
      "label": "DOG1 (ANO1)",
      "label_en": "DOG1 (ANO1)",
-     "type": "text",
-     "required": false
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "positive",
+       "label": "Pozitivan",
+       "label_en": "Positive"
+      },
+      {
+       "id": "negative",
+       "label": "Negativan",
+       "label_en": "Negative"
+      }
+     ]
     },
     {
      "id": "molecular_subtype_screening",
@@ -60,11 +84,14 @@
      "required": false,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "intact",
+       "label": "Očuvano (intact)",
+       "label_en": "Intact"
+      },
+      {
+       "id": "deficient",
+       "label": "Deficijentan",
+       "label_en": "Deficient"
       },
       {
        "id": "cannot_be_interpreted_due_to_a",
@@ -81,11 +108,14 @@
      "required": false,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "intact",
+       "label": "Očuvano (intact)",
+       "label_en": "Intact"
+      },
+      {
+       "id": "deficient",
+       "label": "Deficijentan",
+       "label_en": "Deficient"
       },
       {
        "id": "cannot_be_interpreted_due_to_a",
@@ -114,6 +144,16 @@
        "label_en": "Specify",
        "input": "text",
        "render": "value"
+      },
+      {
+       "id": "positive",
+       "label": "Pozitivan",
+       "label_en": "Positive"
+      },
+      {
+       "id": "negative",
+       "label": "Negativan",
+       "label_en": "Negative"
       },
       {
        "id": "other",

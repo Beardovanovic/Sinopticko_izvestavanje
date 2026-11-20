@@ -179,11 +179,9 @@
      "note": "C",
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "adenocarcinoma",
+       "label": "Adenokarcinom",
+       "label_en": "Adenocarcinoma"
       },
       {
        "id": "hepatoid_adenocarcinoma",
@@ -218,8 +216,12 @@
       {
        "id": "undifferentiated_carcinoma",
        "label": "Nediferentovani (anaplastični) karcinom",
-       "label_en": "Undifferentiated (anaplastic) carcinoma",
-       "input": "text"
+       "label_en": "Undifferentiated (anaplastic) carcinoma"
+      },
+      {
+       "id": "gastroblastoma",
+       "label": "Gastroblastom",
+       "label_en": "Gastroblastoma"
       },
       {
        "id": "large_cell_neuroendocrine_carc",
@@ -249,6 +251,12 @@
      "label_en": "Adenocarcinoma Classification (based on WHO)",
      "type": "choice",
      "required": true,
+     "show_if": {
+      "item": "histologic_type",
+      "in": [
+       "adenocarcinoma"
+      ]
+     },
      "options": [
       {
        "id": "tubular_adenocarcinoma",
@@ -282,7 +290,13 @@
      "label": "kohezivnih ćelijskih histoloških komponenti)",
      "label_en": "cohesive cellular histological components)",
      "type": "text",
-     "required": true
+     "required": true,
+     "show_if": {
+      "item": "histologic_type",
+      "in": [
+       "adenocarcinoma"
+      ]
+     }
     },
     {
      "id": "lauren_classification_of_adenocarcinoma",
@@ -290,6 +304,12 @@
      "label_en": "Lauren Classification of Adenocarcinoma",
      "type": "choice",
      "required": false,
+     "show_if": {
+      "item": "histologic_type",
+      "in": [
+       "adenocarcinoma"
+      ]
+     },
      "options": [
       {
        "id": "intestinal_type",
@@ -468,35 +488,62 @@
       },
       {
        "id": "directly_invades_adjacent_stru",
-       "label": "Direktno invadira susedne strukture ili organe – transverzalni kolon",
-       "label_en": "Directly invades adjacent structure(s) or organ(s) – transverse colon",
-       "input": "text"
+       "label": "Direktno invadira susedne strukture ili organe – slezina",
+       "label_en": "Directly invades adjacent structure(s) or organ(s) – spleen"
       },
       {
        "id": "directly_invades_adjacent_stru_2",
+       "label": "Direktno invadira susedne strukture ili organe – transverzalni kolon",
+       "label_en": "Directly invades adjacent structure(s) or organ(s) – transverse colon"
+      },
+      {
+       "id": "directly_invades_adjacent_stru_3",
+       "label": "Direktno invadira susedne strukture ili organe – jetra",
+       "label_en": "Directly invades adjacent structure(s) or organ(s) – liver"
+      },
+      {
+       "id": "directly_invades_adjacent_stru_4",
+       "label": "Direktno invadira susedne strukture ili organe – dijafragma",
+       "label_en": "Directly invades adjacent structure(s) or organ(s) – diaphragm"
+      },
+      {
+       "id": "directly_invades_adjacent_stru_5",
+       "label": "Direktno invadira susedne strukture ili organe – pankreas",
+       "label_en": "Directly invades adjacent structure(s) or organ(s) – pancreas"
+      },
+      {
+       "id": "directly_invades_adjacent_stru_6",
        "label": "Direktno invadira susedne strukture ili organe – trbušni zid",
        "label_en": "Directly invades adjacent structure(s) or organ(s) – abdominal wall"
       },
       {
-       "id": "directly_invades_adjacent_stru_3",
+       "id": "directly_invades_adjacent_stru_7",
        "label": "Direktno invadira susedne strukture ili organe – nadbubrežna žlezda",
-       "label_en": "Directly invades adjacent structure(s) or organ(s) – adrenal gland",
-       "input": "text"
+       "label_en": "Directly invades adjacent structure(s) or organ(s) – adrenal gland"
       },
       {
-       "id": "directly_invades_adjacent_stru_4",
+       "id": "directly_invades_adjacent_stru_8",
+       "label": "Direktno invadira susedne strukture ili organe – bubreg",
+       "label_en": "Directly invades adjacent structure(s) or organ(s) – kidney"
+      },
+      {
+       "id": "directly_invades_adjacent_stru_9",
        "label": "Direktno invadira susedne strukture ili organe – tanko crevo",
-       "label_en": "Directly invades adjacent structure(s) or organ(s) – small Intestine",
-       "input": "text"
+       "label_en": "Directly invades adjacent structure(s) or organ(s) – small Intestine"
       },
       {
-       "id": "directly_invades_adjacent_stru_5",
+       "id": "directly_invades_adjacent_stru_10",
+       "label": "Direktno invadira susedne strukture ili organe – retroperitoneum",
+       "label_en": "Directly invades adjacent structure(s) or organ(s) – retroperitoneum"
+      },
+      {
+       "id": "directly_invades_adjacent_stru_11",
        "label": "Direktno invadira susedne strukture ili organe – drugo (navesti)",
        "label_en": "Directly invades adjacent structure(s) or organ(s) – other (specify)",
        "input": "text"
       },
       {
-       "id": "directly_invades_adjacent_stru_6",
+       "id": "directly_invades_adjacent_stru_12",
        "label": "Direktno invadira susedne strukture ili organe – ne može se odrediti",
        "label_en": "Directly invades adjacent structure(s) or organ(s) – cannot be determined",
        "input": "text"
@@ -570,8 +617,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -592,8 +643,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -1388,7 +1443,8 @@
        "label_en": "pM1: Distant metastasis",
        "code": "pM1"
       }
-     ]
+     ],
+     "suggest": "generic_pm"
     }
    ]
   },

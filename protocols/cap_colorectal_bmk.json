@@ -28,15 +28,28 @@
      "id": "immunohistochemistry_testing_for_mismatc",
      "label": "Imunohistohemijsko (IHH) testiranje mismatch repair (MMR) proteina",
      "label_en": "Immunohistochemistry (IHC) Testing for Mismatch Repair (MMR) Proteins",
-     "type": "choice",
+     "type": "multi",
      "required": false,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "mlh1",
+       "label": "MLH1",
+       "label_en": "MLH1"
+      },
+      {
+       "id": "msh2",
+       "label": "MSH2",
+       "label_en": "MSH2"
+      },
+      {
+       "id": "msh6",
+       "label": "MSH6",
+       "label_en": "MSH6"
+      },
+      {
+       "id": "pms2",
+       "label": "PMS2",
+       "label_en": "PMS2"
       },
       {
        "id": "background_nonneoplastic_tissu",
@@ -51,6 +64,12 @@
      "label_en": "MLH1 Result",
      "type": "choice",
      "required": false,
+     "show_if": {
+      "item": "immunohistochemistry_testing_for_mismatc",
+      "in": [
+       "mlh1"
+      ]
+     },
      "options": [
       {
        "id": "intact_nuclear_expression",
@@ -76,6 +95,12 @@
      "label_en": "MSH2 Result",
      "type": "choice",
      "required": false,
+     "show_if": {
+      "item": "immunohistochemistry_testing_for_mismatc",
+      "in": [
+       "msh2"
+      ]
+     },
      "options": [
       {
        "id": "intact_nuclear_expression",
@@ -101,6 +126,12 @@
      "label_en": "MSH6 Result",
      "type": "choice",
      "required": false,
+     "show_if": {
+      "item": "immunohistochemistry_testing_for_mismatc",
+      "in": [
+       "msh6"
+      ]
+     },
      "options": [
       {
        "id": "intact_nuclear_expression",
@@ -126,6 +157,12 @@
      "label_en": "PMS2 Result",
      "type": "choice",
      "required": false,
+     "show_if": {
+      "item": "immunohistochemistry_testing_for_mismatc",
+      "in": [
+       "pms2"
+      ]
+     },
      "options": [
       {
        "id": "intact_nuclear_expression",
@@ -253,6 +290,11 @@
        "id": "nci_panel",
        "label": "NCI panel",
        "label_en": "NCI Panel"
+      },
+      {
+       "id": "other",
+       "label": "Drugo",
+       "label_en": "Other"
       }
      ]
     },
@@ -270,11 +312,14 @@
      },
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "stable",
+       "label": "Stabilan",
+       "label_en": "Stable"
+      },
+      {
+       "id": "unstable",
+       "label": "Nestabilan",
+       "label_en": "Unstable"
       },
       {
        "id": "cannot_be_determined",
@@ -303,11 +348,14 @@
      },
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "stable",
+       "label": "Stabilan",
+       "label_en": "Stable"
+      },
+      {
+       "id": "unstable",
+       "label": "Nestabilan",
+       "label_en": "Unstable"
       },
       {
        "id": "cannot_be_determined",
@@ -336,11 +384,14 @@
      },
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "stable",
+       "label": "Stabilan",
+       "label_en": "Stable"
+      },
+      {
+       "id": "unstable",
+       "label": "Nestabilan",
+       "label_en": "Unstable"
       },
       {
        "id": "cannot_be_determined",
@@ -369,11 +420,14 @@
      },
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "stable",
+       "label": "Stabilan",
+       "label_en": "Stable"
+      },
+      {
+       "id": "unstable",
+       "label": "Nestabilan",
+       "label_en": "Unstable"
       },
       {
        "id": "cannot_be_determined",
@@ -402,11 +456,14 @@
      },
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "stable",
+       "label": "Stabilan",
+       "label_en": "Stable"
+      },
+      {
+       "id": "unstable",
+       "label": "Nestabilan",
+       "label_en": "Unstable"
       },
       {
        "id": "cannot_be_determined",
@@ -435,11 +492,14 @@
      },
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "stable",
+       "label": "Stabilan",
+       "label_en": "Stable"
+      },
+      {
+       "id": "unstable",
+       "label": "Nestabilan",
+       "label_en": "Unstable"
       },
       {
        "id": "cannot_be_determined",
@@ -468,11 +528,14 @@
      },
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "stable",
+       "label": "Stabilan",
+       "label_en": "Stable"
+      },
+      {
+       "id": "unstable",
+       "label": "Nestabilan",
+       "label_en": "Unstable"
       },
       {
        "id": "cannot_be_determined",
@@ -501,11 +564,14 @@
      },
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "stable",
+       "label": "Stabilan",
+       "label_en": "Stable"
+      },
+      {
+       "id": "unstable",
+       "label": "Nestabilan",
+       "label_en": "Unstable"
       },
       {
        "id": "cannot_be_determined",
@@ -534,11 +600,14 @@
      },
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "stable",
+       "label": "Stabilan",
+       "label_en": "Stable"
+      },
+      {
+       "id": "unstable",
+       "label": "Nestabilan",
+       "label_en": "Unstable"
       },
       {
        "id": "cannot_be_determined",
@@ -567,11 +636,14 @@
      },
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "stable",
+       "label": "Stabilan",
+       "label_en": "Stable"
+      },
+      {
+       "id": "unstable",
+       "label": "Nestabilan",
+       "label_en": "Unstable"
       },
       {
        "id": "cannot_be_determined",
@@ -582,8 +654,7 @@
       {
        "id": "not_performed",
        "label": "Nije urađeno",
-       "label_en": "Not performed",
-       "input": "text"
+       "label_en": "Not performed"
       }
      ]
     },
@@ -607,6 +678,16 @@
        "label_en": "Specify",
        "input": "text",
        "render": "value"
+      },
+      {
+       "id": "stable",
+       "label": "Stabilan",
+       "label_en": "Stable"
+      },
+      {
+       "id": "unstable",
+       "label": "Nestabilan",
+       "label_en": "Unstable"
       },
       {
        "id": "cannot_be_determined",
@@ -871,15 +952,28 @@
      "id": "codons_assessed",
      "label": "Analizirani kodoni",
      "label_en": "Codons Assessed",
-     "type": "choice",
+     "type": "multi",
      "required": false,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "12",
+       "label": "12",
+       "label_en": "12"
+      },
+      {
+       "id": "13",
+       "label": "13",
+       "label_en": "13"
+      },
+      {
+       "id": "61",
+       "label": "61",
+       "label_en": "61"
+      },
+      {
+       "id": "146",
+       "label": "146",
+       "label_en": "146"
       },
       {
        "id": "other",
@@ -1112,15 +1206,28 @@
      "id": "codons_assessed_2",
      "label": "Analizirani kodoni",
      "label_en": "Codons Assessed",
-     "type": "choice",
+     "type": "multi",
      "required": false,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "12",
+       "label": "12",
+       "label_en": "12"
+      },
+      {
+       "id": "13",
+       "label": "13",
+       "label_en": "13"
+      },
+      {
+       "id": "61",
+       "label": "61",
+       "label_en": "61"
+      },
+      {
+       "id": "146",
+       "label": "146",
+       "label_en": "146"
       },
       {
        "id": "other",
@@ -1146,11 +1253,14 @@
      "note": "B",
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "positive",
+       "label": "Pozitivan",
+       "label_en": "Positive"
+      },
+      {
+       "id": "negative",
+       "label": "Negativan",
+       "label_en": "Negative"
       },
       {
        "id": "cannot_be_determined",
@@ -1195,15 +1305,13 @@
      "id": "braf_mutations_assessed",
      "label": "Analizirane mutacije BRAF",
      "label_en": "BRAF Mutations Assessed",
-     "type": "choice",
+     "type": "multi",
      "required": false,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "v600e",
+       "label": "V600E",
+       "label_en": "V600E"
       },
       {
        "id": "other_braf_v600_mutation",
@@ -1456,8 +1564,12 @@
       {
        "id": "cap_ascp_asco_her2_gastroesoph",
        "label": "CAP / ASCP / ASCO HER2 gastroezofagealni adenokarcinom 2016 (tzv. Ventana)",
-       "label_en": "CAP / ASCP / ASCO HER2 Gastroesophageal Adenocarcinoma 2016 (aka Ventana)",
-       "input": "text"
+       "label_en": "CAP / ASCP / ASCO HER2 Gastroesophageal Adenocarcinoma 2016 (aka Ventana)"
+      },
+      {
+       "id": "heracles",
+       "label": "HERACLES",
+       "label_en": "HERACLES"
       },
       {
        "id": "other",
@@ -1585,8 +1697,12 @@
       {
        "id": "cap_ascp_asco_her2_gastroesoph",
        "label": "CAP / ASCP / ASCO HER2 gastroezofagealni adenokarcinom 2016 (tzv. Ventana)",
-       "label_en": "CAP/ASCP/ASCO HER2 Gastroesophageal Adenocarcinoma 2016 (aka Ventana)",
-       "input": "text"
+       "label_en": "CAP/ASCP/ASCO HER2 Gastroesophageal Adenocarcinoma 2016 (aka Ventana)"
+      },
+      {
+       "id": "heracles",
+       "label": "HERACLES",
+       "label_en": "HERACLES"
       },
       {
        "id": "other",
@@ -1721,11 +1837,9 @@
      "required": false,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "negative",
+       "label": "Negativan",
+       "label_en": "Negative"
       },
       {
        "id": "positive",
@@ -2004,8 +2118,12 @@
       {
        "id": "pcr_allele_specific_hybridizat",
        "label": "PCR, alel-specifična hibridizacija",
-       "label_en": "PCR, allele-specific hybridization",
-       "input": "text"
+       "label_en": "PCR, allele-specific hybridization"
+      },
+      {
+       "id": "pyrosequencing",
+       "label": "Pirosekvenciranje",
+       "label_en": "Pyrosequencing"
       },
       {
        "id": "real_time_pcr",
@@ -2132,11 +2250,44 @@
      "required": false,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "a0485",
+       "label": "A0485",
+       "label_en": "A0485"
+      },
+      {
+       "id": "cb11",
+       "label": "CB11",
+       "label_en": "CB11"
+      },
+      {
+       "id": "dg44",
+       "label": "DG44",
+       "label_en": "DG44"
+      },
+      {
+       "id": "ep3",
+       "label": "EP3",
+       "label_en": "EP3"
+      },
+      {
+       "id": "sp3",
+       "label": "SP3",
+       "label_en": "SP3"
+      },
+      {
+       "id": "herceptest",
+       "label": "HercepTest",
+       "label_en": "HercepTest"
+      },
+      {
+       "id": "oracle",
+       "label": "Oracle",
+       "label_en": "Oracle"
+      },
+      {
+       "id": "pathway",
+       "label": "PATHWAY",
+       "label_en": "PATHWAY"
       },
       {
        "id": "other",

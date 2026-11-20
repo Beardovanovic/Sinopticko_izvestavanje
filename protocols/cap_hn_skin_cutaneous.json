@@ -115,11 +115,9 @@
      "required": true,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "unifocal",
+       "label": "Unifokalno",
+       "label_en": "Unifocal"
       },
       {
        "id": "multifocal",
@@ -159,15 +157,23 @@
      "id": "tumor_laterality",
      "label": "Lateralnost tumora",
      "label_en": "Tumor Laterality",
-     "type": "choice",
+     "type": "multi",
      "required": true,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "right",
+       "label": "Desno",
+       "label_en": "Right"
+      },
+      {
+       "id": "left",
+       "label": "Levo",
+       "label_en": "Left"
+      },
+      {
+       "id": "midline",
+       "label": "Srednja linija",
+       "label_en": "Midline"
       },
       {
        "id": "not_specified",
@@ -453,19 +459,24 @@
      "note": "E",
      "options": [
       {
-       "id": "not_identified_less_than_0_1_m",
-       "label": "Nije identifikovano – kalibra manjeg od 0,1 mm",
-       "label_en": "Not identified – less than 0.1 mm in caliber"
+       "id": "not_identified",
+       "label": "Nije identifikovano",
+       "label_en": "Not identified"
       },
       {
-       "id": "not_identified_greater_than_or",
-       "label": "Nije identifikovano – kalibra 0,1 mm ili više",
-       "label_en": "Not identified – greater than or equal to 0.1 mm in caliber"
+       "id": "present_less_than_0_1_mm_in_ca",
+       "label": "Prisutno – kalibra manjeg od 0,1 mm",
+       "label_en": "Present – less than 0.1 mm in caliber"
       },
       {
-       "id": "not_identified_specify",
-       "label": "Nije identifikovano – navesti",
-       "label_en": "Not identified – specify",
+       "id": "present_greater_than_or_equal",
+       "label": "Prisutno – kalibra 0,1 mm ili više",
+       "label_en": "Present – greater than or equal to 0.1 mm in caliber"
+      },
+      {
+       "id": "present_specify",
+       "label": "Prisutno – navesti",
+       "label_en": "Present – specify",
        "input": "text"
       },
       {
@@ -1385,8 +1396,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -1724,7 +1739,8 @@
        "label_en": "pM1: Distant metastasis",
        "code": "pM1"
       }
-     ]
+     ],
+     "suggest": "generic_pm"
     },
     {
      "id": "brigham_and_women_s_tumor_classification",

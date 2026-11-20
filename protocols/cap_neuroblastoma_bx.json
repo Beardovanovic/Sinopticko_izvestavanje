@@ -166,8 +166,12 @@
       {
        "id": "thoracic_paraspinal",
        "label": "Torakalni paraspinalni",
-       "label_en": "Thoracic paraspinal",
-       "input": "text"
+       "label_en": "Thoracic paraspinal"
+      },
+      {
+       "id": "cervical",
+       "label": "Cervikalno",
+       "label_en": "Cervical"
       },
       {
        "id": "other",
@@ -191,11 +195,9 @@
      "note": "D",
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "neuroblastoma",
+       "label": "Neuroblastom",
+       "label_en": "Neuroblastoma"
       },
       {
        "id": "ganglioneuroblastoma_nodular_s",
@@ -205,8 +207,12 @@
       {
        "id": "ganglioneuroblastoma_intermixe",
        "label": "Ganglioneuroblastom, intermiksni podtip",
-       "label_en": "Ganglioneuroblastoma, intermixed subtype",
-       "input": "text"
+       "label_en": "Ganglioneuroblastoma, intermixed subtype"
+      },
+      {
+       "id": "ganglioneuroma",
+       "label": "Ganglioneurom",
+       "label_en": "Ganglioneuroma"
       },
       {
        "id": "neuroblastic_tumor_unclassifia",
@@ -293,14 +299,22 @@
       {
        "id": "not_applicable",
        "label": "Nije primenljivo",
-       "label_en": "Not applicable",
-       "input": "text"
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "undifferentiated",
+       "label": "Nediferentovan",
+       "label_en": "Undifferentiated"
       },
       {
        "id": "poorly_differentiated",
        "label": "Slabo diferentovan",
-       "label_en": "Poorly differentiated",
-       "input": "text"
+       "label_en": "Poorly differentiated"
+      },
+      {
+       "id": "differentiating",
+       "label": "Diferentujući",
+       "label_en": "Differentiating"
       },
       {
        "id": "cannot_be_determined",
@@ -521,8 +535,12 @@
       {
        "id": "not_applicable",
        "label": "Nije primenljivo",
-       "label_en": "Not applicable",
-       "input": "text"
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "pending",
+       "label": "U toku",
+       "label_en": "Pending"
       },
       {
        "id": "not_amplified",
@@ -560,8 +578,12 @@
       {
        "id": "not_performed",
        "label": "Nije urađeno",
-       "label_en": "Not performed",
-       "input": "text"
+       "label_en": "Not performed"
+      },
+      {
+       "id": "pending",
+       "label": "U toku",
+       "label_en": "Pending"
       },
       {
        "id": "segmental_chromosomal_aberrati",
@@ -600,6 +622,11 @@
        "label": "Sekvenciranje (navesti tip, ako je poznat)",
        "label_en": "Sequencing (specify type, if known)",
        "input": "text"
+      },
+      {
+       "id": "microarray",
+       "label": "Mikročip (microarray)",
+       "label_en": "Microarray"
       },
       {
        "id": "other",

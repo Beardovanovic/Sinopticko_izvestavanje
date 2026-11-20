@@ -20,8 +20,15 @@
      "id": "this_case_summary_is_recommended_for_rep",
      "label": "Ovaj sinoptički obrazac se preporučuje za izveštavanje o biopsijama, ali nije obavezan za potrebe akreditacije.",
      "label_en": "This case summary is recommended for reporting biopsy specimens but is not required for accreditation purposes.",
-     "type": "text",
-     "required": true
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "urethra",
+       "label": "Uretra",
+       "label_en": "Urethra"
+      }
+     ]
     }
    ]
   },
@@ -37,11 +44,9 @@
      "required": true,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "urethra",
+       "label": "Uretra",
+       "label_en": "Urethra"
       },
       {
        "id": "other",
@@ -650,17 +655,25 @@
       {
        "id": "carcinoma_of_penile_and_bulbom_7",
        "label": "Karcinom penilne i bulbomembranozne uretre – invadira susedne strukture – corpus cavernosum",
-       "label_en": "Carcinoma of penile and bulbomembranous urethra – invades adjacent structure(s) – corpus cavernosum",
-       "input": "text"
+       "label_en": "Carcinoma of penile and bulbomembranous urethra – invades adjacent structure(s) – corpus cavernosum"
       },
       {
        "id": "carcinoma_of_penile_and_bulbom_8",
-       "label": "Karcinom penilne i bulbomembranozne uretre – invadira susedne strukture – zid mokraćne bešike",
-       "label_en": "Carcinoma of penile and bulbomembranous urethra – invades adjacent structure(s) – urinary bladder wall",
-       "input": "text"
+       "label": "Karcinom penilne i bulbomembranozne uretre – invadira susedne strukture – skrotum",
+       "label_en": "Carcinoma of penile and bulbomembranous urethra – invades adjacent structure(s) – scrotum"
       },
       {
        "id": "carcinoma_of_penile_and_bulbom_9",
+       "label": "Karcinom penilne i bulbomembranozne uretre – invadira susedne strukture – zid mokraćne bešike",
+       "label_en": "Carcinoma of penile and bulbomembranous urethra – invades adjacent structure(s) – urinary bladder wall"
+      },
+      {
+       "id": "carcinoma_of_penile_and_bulbom_10",
+       "label": "Karcinom penilne i bulbomembranozne uretre – invadira susedne strukture – rektum",
+       "label_en": "Carcinoma of penile and bulbomembranous urethra – invades adjacent structure(s) – rectum"
+      },
+      {
+       "id": "carcinoma_of_penile_and_bulbom_11",
        "label": "Karcinom penilne i bulbomembranozne uretre – invadira susedne strukture – drugo (navesti)",
        "label_en": "Carcinoma of penile and bulbomembranous urethra – invades adjacent structure(s) – other (specify)",
        "input": "text"
@@ -743,8 +756,12 @@
       {
        "id": "invades_adjacent_structure_uri",
        "label": "Invadira susedne strukture – zid mokraćne bešike",
-       "label_en": "Invades adjacent structure(s) – urinary bladder wall",
-       "input": "text"
+       "label_en": "Invades adjacent structure(s) – urinary bladder wall"
+      },
+      {
+       "id": "invades_adjacent_structure_rec",
+       "label": "Invadira susedne strukture – rektum",
+       "label_en": "Invades adjacent structure(s) – rectum"
       },
       {
        "id": "invades_adjacent_structure_oth",
@@ -784,8 +801,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -799,21 +820,28 @@
      "id": "tumor_configuration",
      "label": "Konfiguracija tumora",
      "label_en": "Tumor Configuration",
-     "type": "choice",
+     "type": "multi",
      "required": false,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "papillary",
+       "label": "Papilarno",
+       "label_en": "Papillary"
       },
       {
        "id": "solid_nodule",
        "label": "Solidno / čvor",
-       "label_en": "Solid / nodule",
-       "input": "text"
+       "label_en": "Solid / nodule"
+      },
+      {
+       "id": "flat",
+       "label": "Ravan",
+       "label_en": "Flat"
+      },
+      {
+       "id": "ulcerated",
+       "label": "Ulcerisan",
+       "label_en": "Ulcerated"
       },
       {
        "id": "other",

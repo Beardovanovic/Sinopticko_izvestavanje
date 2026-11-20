@@ -55,11 +55,14 @@
      "required": true,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "right",
+       "label": "Desno",
+       "label_en": "Right"
+      },
+      {
+       "id": "left",
+       "label": "Levo",
+       "label_en": "Left"
       },
       {
        "id": "not_specified",
@@ -178,16 +181,34 @@
      "id": "architectural_pattern",
      "label": "Arhitektonski obrazac(i)",
      "label_en": "Architectural Pattern(s)",
-     "type": "choice",
+     "type": "multi",
      "required": false,
      "note": "E",
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "comedo",
+       "label": "Komedo",
+       "label_en": "Comedo"
+      },
+      {
+       "id": "cribriform",
+       "label": "Kribriformni",
+       "label_en": "Cribriform"
+      },
+      {
+       "id": "micropapillary",
+       "label": "Mikropapilarni",
+       "label_en": "Micropapillary"
+      },
+      {
+       "id": "papillary",
+       "label": "Papilarno",
+       "label_en": "Papillary"
+      },
+      {
+       "id": "solid",
+       "label": "Solidno",
+       "label_en": "Solid"
       },
       {
        "id": "solid_papillary_carcinoma_in_s",
@@ -832,8 +853,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "other",
@@ -858,7 +883,7 @@
      "show_if": {
       "item": "extranodal_extension",
       "in": [
-       "not_identified"
+       "present"
       ]
      }
     },
@@ -871,7 +896,7 @@
      "show_if": {
       "item": "extranodal_extension",
       "in": [
-       "not_identified"
+       "present"
       ]
      },
      "options": [
@@ -905,7 +930,7 @@
      "show_if": {
       "item": "extranodal_extension",
       "in": [
-       "not_identified"
+       "present"
       ]
      },
      "options": [
@@ -1244,7 +1269,8 @@
        "label_en": "pM1: Histologically proven metastases larger than 0.2 mm",
        "code": "pM1"
       }
-     ]
+     ],
+     "suggest": "generic_pm"
     },
     {
      "id": "specify_case_number",
@@ -1319,8 +1345,12 @@
       {
        "id": "low_positive",
        "label": "Nisko pozitivno (1–10% ćelija sa nuklearnom pozitivnošću)",
-       "label_en": "Low positive (1-10% of cells with nuclear positivity)",
-       "input": "text"
+       "label_en": "Low positive (1-10% of cells with nuclear positivity)"
+      },
+      {
+       "id": "negative",
+       "label": "Negativan",
+       "label_en": "Negative"
       },
       {
        "id": "cannot_be_determined",
@@ -1438,11 +1468,14 @@
      },
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "positive",
+       "label": "Pozitivan",
+       "label_en": "Positive"
+      },
+      {
+       "id": "negative",
+       "label": "Negativan",
+       "label_en": "Negative"
       },
       {
        "id": "cannot_be_determined",
@@ -1458,6 +1491,12 @@
      "label_en": "Percentage of Cells with Nuclear Positivity",
      "type": "choice",
      "required": false,
+     "show_if": {
+      "item": "progesterone_receptor_status",
+      "in": [
+       "positive"
+      ]
+     },
      "options": [
       {
        "id": "specify_percentage",
@@ -1472,7 +1511,13 @@
      "label": "ILI",
      "label_en": "OR",
      "type": "header",
-     "required": true
+     "required": true,
+     "show_if": {
+      "item": "progesterone_receptor_status",
+      "in": [
+       "positive"
+      ]
+     }
     },
     {
      "id": "select_range_below_2",
@@ -1480,6 +1525,12 @@
      "label_en": "Select range below",
      "type": "choice",
      "required": true,
+     "show_if": {
+      "item": "progesterone_receptor_status",
+      "in": [
+       "positive"
+      ]
+     },
      "options": [
       {
        "id": "1_10",
@@ -1529,8 +1580,7 @@
       {
        "id": "91_100",
        "label": "91–100%",
-       "label_en": "91-100%",
-       "input": "text"
+       "label_en": "91-100%"
       }
      ]
     }

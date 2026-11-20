@@ -24,11 +24,9 @@
      "required": true,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "ampullectomy",
+       "label": "Ampulektomija",
+       "label_en": "Ampullectomy"
       },
       {
        "id": "pancreaticoduodenectomy",
@@ -385,21 +383,36 @@
       },
       {
        "id": "invades_other_adjacent_organ_o_2",
+       "label": "Invadira druge susedne organe ili strukture osim pankreasa – želudac",
+       "label_en": "Invades other adjacent organ(s) or structure(s) other than pancreas – stomach"
+      },
+      {
+       "id": "invades_other_adjacent_organ_o_3",
+       "label": "Invadira druge susedne organe ili strukture osim pankreasa – žučna kesa",
+       "label_en": "Invades other adjacent organ(s) or structure(s) other than pancreas – gallbladder"
+      },
+      {
+       "id": "invades_other_adjacent_organ_o_4",
+       "label": "Invadira druge susedne organe ili strukture osim pankreasa – omentum",
+       "label_en": "Invades other adjacent organ(s) or structure(s) other than pancreas – omentum"
+      },
+      {
+       "id": "invades_other_adjacent_organ_o_5",
        "label": "Invadira druge susedne organe ili strukture osim pankreasa – celijačno stablo",
        "label_en": "Invades other adjacent organ(s) or structure(s) other than pancreas – celiac axis"
       },
       {
-       "id": "invades_other_adjacent_organ_o_3",
+       "id": "invades_other_adjacent_organ_o_6",
        "label": "Invadira druge susedne organe ili strukture osim pankreasa – gornja mezenterična arterija",
        "label_en": "Invades other adjacent organ(s) or structure(s) other than pancreas – superior mesenteric artery"
       },
       {
-       "id": "invades_other_adjacent_organ_o_4",
+       "id": "invades_other_adjacent_organ_o_7",
        "label": "Invadira druge susedne organe ili strukture osim pankreasa – zajednička hepatična arterija",
        "label_en": "Invades other adjacent organ(s) or structure(s) other than pancreas – common hepatic artery"
       },
       {
-       "id": "invades_other_adjacent_organ_o_5",
+       "id": "invades_other_adjacent_organ_o_8",
        "label": "Invadira druge susedne organe ili strukture osim pankreasa – drugo (navesti)",
        "label_en": "Invades other adjacent organ(s) or structure(s) other than pancreas – other (specify)",
        "input": "text"
@@ -428,8 +441,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -450,8 +467,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -1259,7 +1280,8 @@
        "label_en": "pM1: Distant metastasis",
        "code": "pM1"
       }
-     ]
+     ],
+     "suggest": "generic_pm"
     }
    ]
   },

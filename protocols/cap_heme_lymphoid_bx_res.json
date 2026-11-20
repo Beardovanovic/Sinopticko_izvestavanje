@@ -44,8 +44,12 @@
       {
        "id": "lymph_node",
        "label": "Limfni čvor",
-       "label_en": "Lymph node",
-       "input": "text"
+       "label_en": "Lymph node"
+      },
+      {
+       "id": "cutaneous",
+       "label": "Kutano",
+       "label_en": "Cutaneous"
       },
       {
        "id": "extranodal_mucosal_site",
@@ -77,6 +81,52 @@
        "id": "mature_b_cell_neoplasms",
        "label": "Zrele B-ćelijske neoplazme",
        "label_en": "Mature B-cell neoplasms"
+      },
+      {
+       "id": "precursor_t_cell_neoplasms_t_l",
+       "label": "Prekursorske neoplazme T-ćelija – T-limfoblastna leukemija / limfom, NOS",
+       "label_en": "Precursor T-cell neoplasms – T-lymphoblastic leukemia / lymphoma, NOS"
+      },
+      {
+       "id": "precursor_t_cell_neoplasms_ear",
+       "label": "Prekursorske neoplazme T-ćelija – limfoblastna leukemija / limfom ranog T-prekursora",
+       "label_en": "Precursor T-cell neoplasms – early T-precursor lymphoblastic leukemia / lymphoma"
+      },
+      {
+       "id": "precursor_t_cell_neoplasms_pre",
+       "label": "Prekursorske neoplazme T-ćelija – prekursorska neoplazma T-ćelija, čekaju se dodatne analize (navesti)",
+       "label_en": "Precursor T-cell neoplasms – precursor T-cell neoplasm, pending additional studies (specify)",
+       "input": "text"
+      },
+      {
+       "id": "mature_t_cell_and_nk_cell_neop",
+       "label": "Zrele neoplazme T-ćelija i NK-ćelija",
+       "label_en": "Mature T-cell and NK-cell neoplasms"
+      },
+      {
+       "id": "lymphoid_proliferations_and_ly",
+       "label": "Limfoidne proliferacije i limfomi udruženi sa imunodeficijencijom i disregulacijom – hiperplazije nastale u imunodeficijenciji / disregulaciji",
+       "label_en": "Lymphoid proliferations and lymphomas associated with immune deficiency and dysregulation – hyperplasias arising in immune deficiency / dysregulation"
+      },
+      {
+       "id": "lymphoid_proliferations_and_ly_2",
+       "label": "Limfoidne proliferacije i limfomi udruženi sa imunodeficijencijom i disregulacijom – polimorfne limfoproliferativne bolesti nastale u imunodeficijenciji / disregulaciji",
+       "label_en": "Lymphoid proliferations and lymphomas associated with immune deficiency and dysregulation – polymorphic lymphoproliferative disorders arising in immune deficiency / dysregulation"
+      },
+      {
+       "id": "lymphoid_proliferations_and_ly_3",
+       "label": "Limfoidne proliferacije i limfomi udruženi sa imunodeficijencijom i disregulacijom – EBV-pozitivan mukokutani ulkus",
+       "label_en": "Lymphoid proliferations and lymphomas associated with immune deficiency and dysregulation – EBV-positive mucocutaneous ulcer"
+      },
+      {
+       "id": "lymphoid_proliferations_and_ly_4",
+       "label": "Limfoidne proliferacije i limfomi udruženi sa imunodeficijencijom i disregulacijom – limfomi nastali u imunodeficijenciji / disregulaciji",
+       "label_en": "Lymphoid proliferations and lymphomas associated with immune deficiency and dysregulation – lymphomas arising in immune deficiency / dysregulation"
+      },
+      {
+       "id": "lymphoid_proliferations_and_ly_5",
+       "label": "Limfoidne proliferacije i limfomi udruženi sa imunodeficijencijom i disregulacijom – limfoidne proliferacije i limfomi udruženi sa urođenim greškama imuniteta",
+       "label_en": "Lymphoid proliferations and lymphomas associated with immune deficiency and dysregulation – inborn error of immunity-associated lymphoid proliferations and lymphomas"
       }
      ]
     },
@@ -267,19 +317,39 @@
        "mature_b_cell_neoplasms"
       ]
      }
-    }
-   ]
-  },
-  {
-   "id": "cll_sll",
-   "title": "CLL / SLL",
-   "items": [
+    },
+    {
+     "id": "cll_sll",
+     "label": "CLL / SLL",
+     "label_en": "CLL / SLL",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "final_integrated_diagnosis",
+      "in": [
+       "mature_b_cell_neoplasms"
+      ]
+     },
+     "options": [
+      {
+       "id": "chronic_lymphocytic_leukemia_s",
+       "label": "Hronična limfocitna leukemija / limfom malih limfocita",
+       "label_en": "Chronic lymphocytic leukemia / small lymphocytic lymphoma"
+      }
+     ]
+    },
     {
      "id": "follicular_neoplasms",
      "label": "Folikularne neoplazme",
      "label_en": "Follicular neoplasms",
      "type": "choice",
      "required": true,
+     "show_if": {
+      "item": "final_integrated_diagnosis",
+      "in": [
+       "mature_b_cell_neoplasms"
+      ]
+     },
      "options": [
       {
        "id": "in_situ_follicular_b_cell_neop",
@@ -329,6 +399,12 @@
      "label_en": "Mantle cell neoplasms",
      "type": "choice",
      "required": true,
+     "show_if": {
+      "item": "final_integrated_diagnosis",
+      "in": [
+       "mature_b_cell_neoplasms"
+      ]
+     },
      "options": [
       {
        "id": "in_situ_mantle_cell_neoplasm",
@@ -353,6 +429,12 @@
      "label_en": "Lymphoplasmacytic lymphoma",
      "type": "choice",
      "required": true,
+     "show_if": {
+      "item": "final_integrated_diagnosis",
+      "in": [
+       "mature_b_cell_neoplasms"
+      ]
+     },
      "options": [
       {
        "id": "lymphoplasmacytic_lymphoma",
@@ -367,6 +449,12 @@
      "label_en": "Marginal zone lymphomas",
      "type": "choice",
      "required": true,
+     "show_if": {
+      "item": "final_integrated_diagnosis",
+      "in": [
+       "mature_b_cell_neoplasms"
+      ]
+     },
      "options": [
       {
        "id": "extranodal_marginal_zone_lymph",
@@ -396,6 +484,12 @@
      "label_en": "Splenic B-cell lymphomas / leukemias",
      "type": "choice",
      "required": true,
+     "show_if": {
+      "item": "final_integrated_diagnosis",
+      "in": [
+       "mature_b_cell_neoplasms"
+      ]
+     },
      "options": [
       {
        "id": "hairy_cell_leukemia",
@@ -425,6 +519,12 @@
      "label_en": "Large B-cell lymphomas",
      "type": "choice",
      "required": true,
+     "show_if": {
+      "item": "final_integrated_diagnosis",
+      "in": [
+       "mature_b_cell_neoplasms"
+      ]
+     },
      "options": [
       {
        "id": "diffuse_large_b_cell_lymphoma",
@@ -529,6 +629,12 @@
      "label_en": "KSHV / HHV8-associated B-cell lymphoid proliferations and lymphomas",
      "type": "choice",
      "required": true,
+     "show_if": {
+      "item": "final_integrated_diagnosis",
+      "in": [
+       "mature_b_cell_neoplasms"
+      ]
+     },
      "options": [
       {
        "id": "primary_effusion_lymphoma",
@@ -553,6 +659,12 @@
      "label_en": "Hodgkin lymphomas",
      "type": "choice",
      "required": true,
+     "show_if": {
+      "item": "final_integrated_diagnosis",
+      "in": [
+       "mature_b_cell_neoplasms"
+      ]
+     },
      "options": [
       {
        "id": "classic_hodgkin_lymphoma",
@@ -572,6 +684,12 @@
      "label_en": "Other mature B-cell neoplasm",
      "type": "choice",
      "required": true,
+     "show_if": {
+      "item": "final_integrated_diagnosis",
+      "in": [
+       "mature_b_cell_neoplasms"
+      ]
+     },
      "options": [
       {
        "id": "mature_b_cell_neoplasm",
@@ -587,6 +705,12 @@
      "label_en": "Mature T-cell and NK-cell leukemias",
      "type": "choice",
      "required": true,
+     "show_if": {
+      "item": "final_integrated_diagnosis",
+      "in": [
+       "mature_t_cell_and_nk_cell_neop"
+      ]
+     },
      "options": [
       {
        "id": "t_prolymphocytic_leukemia",
@@ -626,6 +750,12 @@
      "label_en": "Primary cutaneous T-cell lymphoid proliferations and lymphomas",
      "type": "choice",
      "required": true,
+     "show_if": {
+      "item": "final_integrated_diagnosis",
+      "in": [
+       "mature_t_cell_and_nk_cell_neop"
+      ]
+     },
      "options": [
       {
        "id": "primary_cutaneous_cd4_positive",
@@ -680,6 +810,12 @@
      "label_en": "Intestinal T-cell and NK-cell lymphoid proliferations and lymphomas",
      "type": "choice",
      "required": true,
+     "show_if": {
+      "item": "final_integrated_diagnosis",
+      "in": [
+       "mature_t_cell_and_nk_cell_neop"
+      ]
+     },
      "options": [
       {
        "id": "indolent_t_cell_lymphoma_of_th",
@@ -714,6 +850,12 @@
      "label_en": "Hepatosplenic T-cell lymphoma",
      "type": "choice",
      "required": true,
+     "show_if": {
+      "item": "final_integrated_diagnosis",
+      "in": [
+       "mature_t_cell_and_nk_cell_neop"
+      ]
+     },
      "options": [
       {
        "id": "hepatosplenic_t_cell_lymphoma",
@@ -728,6 +870,12 @@
      "label_en": "Anaplastic large cell lymphomas",
      "type": "choice",
      "required": true,
+     "show_if": {
+      "item": "final_integrated_diagnosis",
+      "in": [
+       "mature_t_cell_and_nk_cell_neop"
+      ]
+     },
      "options": [
       {
        "id": "alk_positive_anaplastic_large",
@@ -752,6 +900,12 @@
      "label_en": "Nodal T-follicular helper (TFH) cell lymphomas",
      "type": "choice",
      "required": true,
+     "show_if": {
+      "item": "final_integrated_diagnosis",
+      "in": [
+       "mature_t_cell_and_nk_cell_neop"
+      ]
+     },
      "options": [
       {
        "id": "nodal_tfh_cell_lymphoma_angioi",
@@ -776,6 +930,12 @@
      "label_en": "Other peripheral T-cell lymphoma",
      "type": "choice",
      "required": true,
+     "show_if": {
+      "item": "final_integrated_diagnosis",
+      "in": [
+       "mature_t_cell_and_nk_cell_neop"
+      ]
+     },
      "options": [
       {
        "id": "peripheral_t_cell_lymphoma_nos",
@@ -790,6 +950,12 @@
      "label_en": "EBV-positive NK / T-cell lymphomas",
      "type": "choice",
      "required": true,
+     "show_if": {
+      "item": "final_integrated_diagnosis",
+      "in": [
+       "mature_t_cell_and_nk_cell_neop"
+      ]
+     },
      "options": [
       {
        "id": "ebv_positive_nk_cell_and_t_cel",
@@ -814,6 +980,12 @@
      "label_en": "EBV-positive T-cell and NK-cell lymphoid proliferations and lymphomas of childhood",
      "type": "choice",
      "required": true,
+     "show_if": {
+      "item": "final_integrated_diagnosis",
+      "in": [
+       "mature_t_cell_and_nk_cell_neop"
+      ]
+     },
      "options": [
       {
        "id": "severe_mosquito_bite_allergy",
@@ -843,6 +1015,12 @@
      "label_en": "Other mature T- or NK-cell neoplasm",
      "type": "choice",
      "required": true,
+     "show_if": {
+      "item": "final_integrated_diagnosis",
+      "in": [
+       "mature_t_cell_and_nk_cell_neop"
+      ]
+     },
      "options": [
       {
        "id": "mature_t_or_nk_cell_neoplasm",
@@ -857,21 +1035,51 @@
      "label": "Navesti naziv lezije",
      "label_en": "Specify Name of Lesion",
      "type": "text",
-     "required": false
+     "required": false,
+     "show_if": {
+      "item": "final_integrated_diagnosis",
+      "in": [
+       "lymphoid_proliferations_and_ly",
+       "lymphoid_proliferations_and_ly_2",
+       "lymphoid_proliferations_and_ly_3",
+       "lymphoid_proliferations_and_ly_4",
+       "lymphoid_proliferations_and_ly_5"
+      ]
+     }
     },
     {
      "id": "specify_virus_status",
      "label": "Navesti status virusa",
      "label_en": "Specify Virus Status",
      "type": "text",
-     "required": false
+     "required": false,
+     "show_if": {
+      "item": "final_integrated_diagnosis",
+      "in": [
+       "lymphoid_proliferations_and_ly",
+       "lymphoid_proliferations_and_ly_2",
+       "lymphoid_proliferations_and_ly_3",
+       "lymphoid_proliferations_and_ly_4",
+       "lymphoid_proliferations_and_ly_5"
+      ]
+     }
     },
     {
      "id": "specify_type_of_immunodeficiency",
      "label": "Navesti tip imunodeficijencije",
      "label_en": "Specify Type of Immunodeficiency",
      "type": "text",
-     "required": false
+     "required": false,
+     "show_if": {
+      "item": "final_integrated_diagnosis",
+      "in": [
+       "lymphoid_proliferations_and_ly",
+       "lymphoid_proliferations_and_ly_2",
+       "lymphoid_proliferations_and_ly_3",
+       "lymphoid_proliferations_and_ly_4",
+       "lymphoid_proliferations_and_ly_5"
+      ]
+     }
     },
     {
      "id": "possible_transformation_from_indolent_ly",
@@ -922,6 +1130,11 @@
        "label": "Urađeno (navesti rezultate)",
        "label_en": "Performed (specify results)",
        "input": "text"
+      },
+      {
+       "id": "pending",
+       "label": "U toku",
+       "label_en": "Pending"
       }
      ]
     },
@@ -947,6 +1160,11 @@
        "label": "Pozitivno na abnormalnu limfoidnu populaciju (navesti imunofenotip, ako je moguće)",
        "label_en": "Positive for abnormal lymphoid population (specify immunophenotype, if possible)",
        "input": "text"
+      },
+      {
+       "id": "pending",
+       "label": "U toku",
+       "label_en": "Pending"
       }
      ]
     },
@@ -972,6 +1190,11 @@
        "label": "Abnormalan kariotip (navesti, ako je moguće)",
        "label_en": "Abnormal karyotype (specify, if possible)",
        "input": "text"
+      },
+      {
+       "id": "pending",
+       "label": "U toku",
+       "label_en": "Pending"
       }
      ]
     },
@@ -998,6 +1221,11 @@
        "label": "Abnormalne probe (navesti testirane lokuse)",
        "label_en": "Abnormal probes (specify loci tested)",
        "input": "text"
+      },
+      {
+       "id": "pending",
+       "label": "U toku",
+       "label_en": "Pending"
       }
      ]
     },

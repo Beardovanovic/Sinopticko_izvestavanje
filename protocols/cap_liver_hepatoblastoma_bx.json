@@ -92,11 +92,14 @@
      "required": true,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "unifocal",
+       "label": "Unifokalno",
+       "label_en": "Unifocal"
+      },
+      {
+       "id": "multifocal",
+       "label": "Multifokalno",
+       "label_en": "Multifocal"
       },
       {
        "id": "cannot_be_determined",
@@ -319,8 +322,17 @@
       {
        "id": "not_performed",
        "label": "Nije urađeno",
-       "label_en": "Not performed",
-       "input": "text"
+       "label_en": "Not performed"
+      },
+      {
+       "id": "pending",
+       "label": "U toku",
+       "label_en": "Pending"
+      },
+      {
+       "id": "negative",
+       "label": "Negativan",
+       "label_en": "Negative"
       },
       {
        "id": "positive",
@@ -346,8 +358,22 @@
       {
        "id": "not_performed",
        "label": "Nije urađeno",
-       "label_en": "Not performed",
-       "input": "text"
+       "label_en": "Not performed"
+      },
+      {
+       "id": "pending",
+       "label": "U toku",
+       "label_en": "Pending"
+      },
+      {
+       "id": "negative",
+       "label": "Negativan",
+       "label_en": "Negative"
+      },
+      {
+       "id": "positive",
+       "label": "Pozitivan",
+       "label_en": "Positive"
       },
       {
        "id": "cannot_be_determined",
@@ -366,7 +392,7 @@
      "show_if": {
       "item": "glypican_3_ihc",
       "in": [
-       "not_performed"
+       "positive"
       ]
      }
     }

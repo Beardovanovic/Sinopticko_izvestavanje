@@ -20,16 +20,14 @@
      "id": "procedure",
      "label": "Procedura",
      "label_en": "Procedure",
-     "type": "choice",
+     "type": "multi",
      "required": true,
      "note": "A",
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "excision",
+       "label": "Ekscizija",
+       "label_en": "Excision"
       },
       {
        "id": "re_excision",
@@ -64,15 +62,23 @@
      "id": "specimen_laterality",
      "label": "Lateralnost preparata",
      "label_en": "Specimen Laterality",
-     "type": "choice",
+     "type": "multi",
      "required": true,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "right",
+       "label": "Desno",
+       "label_en": "Right"
+      },
+      {
+       "id": "left",
+       "label": "Levo",
+       "label_en": "Left"
+      },
+      {
+       "id": "midline",
+       "label": "Srednja linija",
+       "label_en": "Midline"
       },
       {
        "id": "not_specified",
@@ -403,8 +409,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -423,7 +433,7 @@
      "show_if": {
       "item": "lymphatic_and_or_vascular_invasion",
       "in": [
-       "not_identified"
+       "present"
       ]
      },
      "options": [
@@ -475,8 +485,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -490,9 +504,21 @@
      "id": "tumor_growth_pattern",
      "label": "Obrazac rasta tumora",
      "label_en": "Tumor Growth Pattern",
-     "type": "text",
+     "type": "choice",
      "required": false,
-     "note": "K"
+     "note": "K",
+     "options": [
+      {
+       "id": "nodular",
+       "label": "Nodularni",
+       "label_en": "Nodular"
+      },
+      {
+       "id": "infiltrative",
+       "label": "Infiltrativni",
+       "label_en": "Infiltrative"
+      }
+     ]
     },
     {
      "id": "second_malignancy",
@@ -510,24 +536,29 @@
      "required": true,
      "options": [
       {
-       "id": "not_identified_squamous_cell_c",
-       "label": "Nije identifikovano – skvamocelularni karcinom in situ",
-       "label_en": "Not identified – squamous cell carcinoma in situ"
+       "id": "not_identified",
+       "label": "Nije identifikovano",
+       "label_en": "Not identified"
       },
       {
-       "id": "not_identified_invasive_squamo",
-       "label": "Nije identifikovano – invazivni skvamocelularni karcinom",
-       "label_en": "Not identified – invasive squamous cell carcinoma"
+       "id": "present_squamous_cell_carcinom",
+       "label": "Prisutno – skvamocelularni karcinom in situ",
+       "label_en": "Present – squamous cell carcinoma in situ"
       },
       {
-       "id": "not_identified_chronic_lymphoc",
-       "label": "Nije identifikovano – hronična limfocitna leukemija / limfom malih limfocita",
-       "label_en": "Not identified – chronic lymphocytic leukemia / small cell lymphoma"
+       "id": "present_invasive_squamous_cell",
+       "label": "Prisutno – invazivni skvamocelularni karcinom",
+       "label_en": "Present – invasive squamous cell carcinoma"
       },
       {
-       "id": "not_identified_other",
-       "label": "Nije identifikovano – drugo (navesti)",
-       "label_en": "Not identified – other (specify)",
+       "id": "present_chronic_lymphocytic_le",
+       "label": "Prisutno – hronična limfocitna leukemija / limfom malih limfocita",
+       "label_en": "Present – chronic lymphocytic leukemia / small cell lymphoma"
+      },
+      {
+       "id": "present_other",
+       "label": "Prisutno – drugo (navesti)",
+       "label_en": "Present – other (specify)",
        "input": "text"
       }
      ]
@@ -1070,8 +1101,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -1097,8 +1132,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -1499,7 +1538,8 @@
        "label_en": "pM1 (subcategory cannot be determined)",
        "code": "pM1"
       }
-     ]
+     ],
+     "suggest": "generic_pm"
     }
    ]
   },
@@ -1538,8 +1578,12 @@
       {
        "id": "not_performed",
        "label": "Nije urađeno",
-       "label_en": "Not performed",
-       "input": "text"
+       "label_en": "Not performed"
+      },
+      {
+       "id": "performed",
+       "label": "Urađeno",
+       "label_en": "Performed"
       }
      ]
     },
@@ -1552,16 +1596,19 @@
      "show_if": {
       "item": "merkel_cell_polyoma_virus",
       "in": [
-       "not_performed"
+       "performed"
       ]
      },
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "positive",
+       "label": "Pozitivan",
+       "label_en": "Positive"
+      },
+      {
+       "id": "negative",
+       "label": "Negativan",
+       "label_en": "Negative"
       },
       {
        "id": "cannot_be_determined",

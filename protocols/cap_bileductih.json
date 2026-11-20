@@ -230,11 +230,19 @@
      },
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "gastric",
+       "label": "Želudačni",
+       "label_en": "Gastric"
+      },
+      {
+       "id": "pancreatobiliary",
+       "label": "Pankreatobilijarni",
+       "label_en": "Pancreatobiliary"
+      },
+      {
+       "id": "intestinal",
+       "label": "Intestinalni",
+       "label_en": "Intestinal"
       },
       {
        "id": "mixed",
@@ -484,8 +492,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -505,8 +517,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -1174,7 +1190,8 @@
        "label_en": "pM1: Distant metastasis",
        "code": "pM1"
       }
-     ]
+     ],
+     "suggest": "generic_pm"
     }
    ]
   },
@@ -1199,6 +1216,11 @@
        "label": "Fibroza jetre (navesti proširenost, uz naziv sistema i skale za procenu stadijuma fibroze)",
        "label_en": "Hepatic fibrosis (specify extent with name of scheme and scale used for assessing stage of fibrosis)",
        "input": "text"
+      },
+      {
+       "id": "cirrhosis",
+       "label": "Ciroza",
+       "label_en": "Cirrhosis"
       },
       {
        "id": "primary_sclerosing_cholangitis",

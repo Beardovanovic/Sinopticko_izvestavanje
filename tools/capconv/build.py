@@ -202,6 +202,8 @@ def build_one(d):
                             no[k] = o[k]
                     opts.append(no)
                 ni["options"] = opts
+                if it["id"].startswith("pm_category") and any(o.get("code") for o in it["options"]):
+                    ni["suggest"] = "generic_pm"
                 if it["id"].startswith("pt_category") and any(o.get("code") for o in it["options"]):
                     has_pt = True
             items.append(ni)

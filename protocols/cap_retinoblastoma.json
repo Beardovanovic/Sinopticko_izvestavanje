@@ -44,22 +44,20 @@
    ]
   },
   {
-   "id": "specimen",
+   "id": "specimen_2",
    "title": "Preparat",
    "items": [
     {
      "id": "procedure",
      "label": "Procedura",
      "label_en": "Procedure",
-     "type": "choice",
+     "type": "multi",
      "required": true,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "enucleation",
+       "label": "Enukleacija",
+       "label_en": "Enucleation"
       },
       {
        "id": "partial_exenteration",
@@ -146,11 +144,14 @@
      "required": true,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "yes",
+       "label": "Da",
+       "label_en": "Yes"
+      },
+      {
+       "id": "no",
+       "label": "Ne",
+       "label_en": "No"
       },
       {
        "id": "not_known",
@@ -168,11 +169,14 @@
      "note": "D",
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "right",
+       "label": "Desno",
+       "label_en": "Right"
+      },
+      {
+       "id": "left",
+       "label": "Levo",
+       "label_en": "Left"
       },
       {
        "id": "not_specified",
@@ -259,16 +263,29 @@
      "id": "tumor_site_after_sectioning",
      "label": "Lokalizacija tumora nakon sečenja",
      "label_en": "Tumor Site after Sectioning",
-     "type": "choice",
+     "type": "multi",
      "required": true,
      "note": "E",
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "superonasal",
+       "label": "Superonazalno",
+       "label_en": "Superonasal"
+      },
+      {
+       "id": "inferonasal",
+       "label": "Inferonazalno",
+       "label_en": "Inferonasal"
+      },
+      {
+       "id": "superotemporal",
+       "label": "Superotemporalno",
+       "label_en": "Superotemporal"
+      },
+      {
+       "id": "inferotemporal",
+       "label": "Inferotemporalno",
+       "label_en": "Inferotemporal"
       },
       {
        "id": "superior_quadrant_of_globe",
@@ -608,17 +625,24 @@
      "note": "H",
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "endophytic",
+       "label": "Endofitični",
+       "label_en": "Endophytic"
+      },
+      {
+       "id": "exophytic",
+       "label": "Egzofitični",
+       "label_en": "Exophytic"
       },
       {
        "id": "combined_endophytic_exophytic",
        "label": "Kombinovano endofitno / egzofitno",
-       "label_en": "Combined endophytic / exophytic",
-       "input": "text"
+       "label_en": "Combined endophytic / exophytic"
+      },
+      {
+       "id": "diffuse",
+       "label": "Difuzno",
+       "label_en": "Diffuse"
       },
       {
        "id": "anterior_diffuse",
@@ -695,11 +719,19 @@
      "required": true,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "mild",
+       "label": "Blag",
+       "label_en": "Mild"
+      },
+      {
+       "id": "moderate",
+       "label": "Umeren",
+       "label_en": "Moderate"
+      },
+      {
+       "id": "severe",
+       "label": "Težak",
+       "label_en": "Severe"
       },
       {
        "id": "cannot_be_determined",
@@ -720,8 +752,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       }
      ]
     },
@@ -729,28 +765,49 @@
      "id": "other_ocular_structures_involved_by_tumo",
      "label": "Druge strukture oka zahvaćene tumorom",
      "label_en": "Other Ocular Structures Involved by Tumor",
-     "type": "choice",
+     "type": "multi",
      "required": true,
      "note": "J",
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "cornea",
+       "label": "Rožnjača",
+       "label_en": "Cornea"
       },
       {
        "id": "anterior_chamber",
        "label": "Prednja očna komora",
-       "label_en": "Anterior chamber",
-       "input": "text"
+       "label_en": "Anterior chamber"
+      },
+      {
+       "id": "iris",
+       "label": "Dužica",
+       "label_en": "Iris"
+      },
+      {
+       "id": "angle",
+       "label": "Ugao",
+       "label_en": "Angle"
+      },
+      {
+       "id": "lens",
+       "label": "Sočivo",
+       "label_en": "Lens"
       },
       {
        "id": "ciliary_body",
        "label": "Cilijarno telo",
-       "label_en": "Ciliary body",
-       "input": "text"
+       "label_en": "Ciliary body"
+      },
+      {
+       "id": "vitreous",
+       "label": "Staklasto telo",
+       "label_en": "Vitreous"
+      },
+      {
+       "id": "retina",
+       "label": "Retina",
+       "label_en": "Retina"
       },
       {
        "id": "sub_retinal_space",
@@ -800,8 +857,12 @@
       {
        "id": "vortex_vein",
        "label": "Vrtložna vena",
-       "label_en": "Vortex vein",
-       "input": "text"
+       "label_en": "Vortex vein"
+      },
+      {
+       "id": "orbit",
+       "label": "Orbita",
+       "label_en": "Orbit"
       },
       {
        "id": "other",
@@ -1301,7 +1362,8 @@
        "label_en": "pM1 (subcategory cannot be determined)",
        "code": "pM1"
       }
-     ]
+     ],
+     "suggest": "generic_pm"
     },
     {
      "id": "heritable_trait_status",
@@ -1343,14 +1405,28 @@
       {
        "id": "none_identified",
        "label": "Nije identifikovano",
-       "label_en": "None identified",
-       "input": "text"
+       "label_en": "None identified"
+      },
+      {
+       "id": "calcifications",
+       "label": "Kalcifikacije",
+       "label_en": "Calcifications"
       },
       {
        "id": "mitotic_rate",
        "label": "Mitotska aktivnost (navesti broj mitoza na mm²)",
        "label_en": "Mitotic rate (specify number of mitoses per mm2)",
        "input": "number"
+      },
+      {
+       "id": "apoptosis",
+       "label": "Apoptoza",
+       "label_en": "Apoptosis"
+      },
+      {
+       "id": "necrosis",
+       "label": "Nekroza",
+       "label_en": "Necrosis"
       },
       {
        "id": "basophilic_deposits",

@@ -36,8 +36,12 @@
       {
        "id": "left_hemicolectomy",
        "label": "Leva hemikolektomija",
-       "label_en": "Left hemicolectomy",
-       "input": "text"
+       "label_en": "Left hemicolectomy"
+      },
+      {
+       "id": "sigmoidectomy",
+       "label": "Sigmoidektomija",
+       "label_en": "Sigmoidectomy"
       },
       {
        "id": "low_anterior_resection",
@@ -62,8 +66,12 @@
       {
        "id": "endoscopic_mucosal_dissection",
        "label": "Endoskopska mukozna disekcija (lokalna ekscizija)",
-       "label_en": "Endoscopic mucosal dissection (local excision)",
-       "input": "text"
+       "label_en": "Endoscopic mucosal dissection (local excision)"
+      },
+      {
+       "id": "polypectomy",
+       "label": "Polipektomija",
+       "label_en": "Polypectomy"
       },
       {
        "id": "other",
@@ -380,11 +388,14 @@
      "required": true,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "unifocal",
+       "label": "Unifokalno",
+       "label_en": "Unifocal"
+      },
+      {
+       "id": "multifocal",
+       "label": "Multifokalno",
+       "label_en": "Multifocal"
       },
       {
        "id": "cannot_be_determined",
@@ -400,6 +411,12 @@
      "label_en": "Number of Tumors",
      "type": "choice",
      "required": true,
+     "show_if": {
+      "item": "tumor_focality",
+      "in": [
+       "multifocal"
+      ]
+     },
      "options": [
       {
        "id": "specify_number",
@@ -503,8 +520,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -524,8 +545,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -1188,7 +1213,8 @@
        "label_en": "pM1 (subcategory cannot be determined)",
        "code": "pM1"
       }
-     ]
+     ],
+     "suggest": "generic_pm"
     }
    ]
   },

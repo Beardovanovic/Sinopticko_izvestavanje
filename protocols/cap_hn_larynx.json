@@ -20,15 +20,13 @@
      "id": "procedure",
      "label": "Procedura",
      "label_en": "Procedure",
-     "type": "choice",
+     "type": "multi",
      "required": true,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "excision",
+       "label": "Ekscizija",
+       "label_en": "Excision"
       },
       {
        "id": "endolaryngeal_excision",
@@ -65,8 +63,12 @@
       {
        "id": "total_laryngectomy",
        "label": "Totalna laringektomija",
-       "label_en": "Total laryngectomy",
-       "input": "text"
+       "label_en": "Total laryngectomy"
+      },
+      {
+       "id": "laryngopharyngectomy",
+       "label": "Laringofaringektomija",
+       "label_en": "Laryngopharyngectomy"
       },
       {
        "id": "neck_dissection",
@@ -122,11 +124,9 @@
      "required": true,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "unifocal",
+       "label": "Unifokalno",
+       "label_en": "Unifocal"
       },
       {
        "id": "multifocal",
@@ -201,8 +201,12 @@
       {
        "id": "false_vocal_cord",
        "label": "Lažna glasna žica",
-       "label_en": "False vocal cord",
-       "input": "text"
+       "label_en": "False vocal cord"
+      },
+      {
+       "id": "ventricle",
+       "label": "Komora",
+       "label_en": "Ventricle"
       }
      ]
     },
@@ -246,8 +250,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -267,8 +275,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       }
      ]
     },
@@ -276,15 +288,23 @@
      "id": "tumor_laterality",
      "label": "Lateralnost tumora",
      "label_en": "Tumor Laterality",
-     "type": "choice",
+     "type": "multi",
      "required": true,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "right",
+       "label": "Desno",
+       "label_en": "Right"
+      },
+      {
+       "id": "left",
+       "label": "Levo",
+       "label_en": "Left"
+      },
+      {
+       "id": "midline",
+       "label": "Srednja linija",
+       "label_en": "Midline"
       },
       {
        "id": "not_specified",
@@ -575,8 +595,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -1541,8 +1565,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -1561,7 +1589,7 @@
      "show_if": {
       "item": "extranodal_extension",
       "in": [
-       "not_identified"
+       "present"
       ]
      }
     },
@@ -1574,7 +1602,7 @@
      "show_if": {
       "item": "extranodal_extension",
       "in": [
-       "not_identified"
+       "present"
       ]
      },
      "options": [
@@ -1755,8 +1783,25 @@
      "id": "pt_category",
      "label": "pT kategorija",
      "label_en": "pT Category",
-     "type": "text",
-     "required": true
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "supraglottis",
+       "label": "Supraglotis",
+       "label_en": "Supraglottis"
+      },
+      {
+       "id": "glottis",
+       "label": "Glotis",
+       "label_en": "Glottis"
+      },
+      {
+       "id": "subglottis",
+       "label": "Subglotis",
+       "label_en": "Subglottis"
+      }
+     ]
     },
     {
      "id": "pt_category_2",
@@ -1764,6 +1809,12 @@
      "label_en": "pT Category (supraglottis)",
      "type": "choice",
      "required": true,
+     "show_if": {
+      "item": "pt_category",
+      "in": [
+       "supraglottis"
+      ]
+     },
      "options": [
       {
        "id": "pt_not_assigned",
@@ -1811,7 +1862,6 @@
        "id": "pt4",
        "label": "pT4 (podgrupa se ne može odrediti)",
        "label_en": "pT4 (subgroup cannot be determined)",
-       "input": "text",
        "code": "pT4"
       }
      ]
@@ -1822,6 +1872,12 @@
      "label_en": "pT Category (glottis)",
      "type": "choice",
      "required": true,
+     "show_if": {
+      "item": "pt_category",
+      "in": [
+       "glottis"
+      ]
+     },
      "options": [
       {
        "id": "pt_not_assigned",
@@ -1881,7 +1937,6 @@
        "id": "pt4",
        "label": "pT4 (podgrupa se ne može odrediti)",
        "label_en": "pT4 (subgroup cannot be determined)",
-       "input": "text",
        "code": "pT4"
       }
      ]
@@ -1892,6 +1947,12 @@
      "label_en": "pT Category (subglottis)",
      "type": "choice",
      "required": true,
+     "show_if": {
+      "item": "pt_category",
+      "in": [
+       "subglottis"
+      ]
+     },
      "options": [
       {
        "id": "pt_not_assigned",
@@ -2054,7 +2115,8 @@
        "label_en": "pM1: Distant metastasis",
        "code": "pM1"
       }
-     ]
+     ],
+     "suggest": "generic_pm"
     }
    ]
   },

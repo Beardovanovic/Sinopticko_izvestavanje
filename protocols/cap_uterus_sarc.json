@@ -103,8 +103,12 @@
       {
        "id": "salpingectomy_side_not_specifi",
        "label": "Salpingektomija, strana nije navedena",
-       "label_en": "Salpingectomy, side not specified",
-       "input": "text"
+       "label_en": "Salpingectomy, side not specified"
+      },
+      {
+       "id": "omentectomy",
+       "label": "Omentektomija",
+       "label_en": "Omentectomy"
       },
       {
        "id": "peritoneal_biopsy",
@@ -132,17 +136,24 @@
      "required": false,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "abdominal",
+       "label": "Abdominalno",
+       "label_en": "Abdominal"
+      },
+      {
+       "id": "vaginal",
+       "label": "Vaginalna",
+       "label_en": "Vaginal"
       },
       {
        "id": "vaginal_laparoscopic_assisted",
        "label": "Vaginalna, uz laparoskopsku asistenciju",
-       "label_en": "Vaginal, laparoscopic-assisted",
-       "input": "text"
+       "label_en": "Vaginal, laparoscopic-assisted"
+      },
+      {
+       "id": "laparoscopic",
+       "label": "Laparoskopski",
+       "label_en": "Laparoscopic"
       },
       {
        "id": "laparoscopic_robotic_assisted",
@@ -170,11 +181,19 @@
      "required": true,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "intact",
+       "label": "Očuvano (intact)",
+       "label_en": "Intact"
+      },
+      {
+       "id": "opened",
+       "label": "Otvoren",
+       "label_en": "Opened"
+      },
+      {
+       "id": "morcellated",
+       "label": "Morcelisan",
+       "label_en": "Morcellated"
       },
       {
        "id": "other",
@@ -291,15 +310,24 @@
        "label_en": "Endometrial stromal sarcoma, high-grade"
       },
       {
-       "id": "undifferentiated_sarcoma_adeno",
-       "label": "Nediferentovani sarkom – adenosarkom, NOS",
-       "label_en": "Undifferentiated sarcoma – adenosarcoma, NOS"
+       "id": "undifferentiated_sarcoma",
+       "label": "Nediferentovani sarkom",
+       "label_en": "Undifferentiated sarcoma"
       },
       {
-       "id": "undifferentiated_sarcoma_adeno_2",
-       "label": "Nediferentovani sarkom – adenosarkom sa sarkomatoznim prerastanjem",
-       "label_en": "Undifferentiated sarcoma – adenosarcoma with sarcomatous overgrowth",
-       "input": "text"
+       "id": "adenosarcoma_adenosarcoma_nos",
+       "label": "Adenosarkom – adenosarkom, NOS",
+       "label_en": "Adenosarcoma – adenosarcoma, NOS"
+      },
+      {
+       "id": "adenosarcoma_adenosarcoma_with",
+       "label": "Adenosarkom – adenosarkom sa sarkomatoznim prerastanjem",
+       "label_en": "Adenosarcoma – adenosarcoma with sarcomatous overgrowth"
+      },
+      {
+       "id": "rhabdomyosarcoma",
+       "label": "Rabdomiosarkom",
+       "label_en": "Rhabdomyosarcoma"
       },
       {
        "id": "malignant_perivascular_epithel",
@@ -375,8 +403,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -395,7 +427,7 @@
      "show_if": {
       "item": "required_only_for_adenosarcoma",
       "in": [
-       "not_identified"
+       "present"
       ]
      },
      "options": [
@@ -429,7 +461,7 @@
      "show_if": {
       "item": "required_only_for_adenosarcoma",
       "in": [
-       "not_identified"
+       "present"
       ]
      },
      "options": [
@@ -463,7 +495,7 @@
      "show_if": {
       "item": "required_only_for_adenosarcoma",
       "in": [
-       "not_identified"
+       "present"
       ]
      },
      "options": [
@@ -567,8 +599,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "equivocal",
@@ -1453,7 +1489,8 @@
        "label_en": "pM1: Distant metastasis (excluding adnexa, pelvic, abdominal tissues, and regional lymph nodes)",
        "code": "pM1"
       }
-     ]
+     ],
+     "suggest": "generic_pm"
     }
    ]
   },

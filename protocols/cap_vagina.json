@@ -36,8 +36,12 @@
       {
        "id": "radical_vaginectomy",
        "label": "Radikalna vaginektomija",
-       "label_en": "Radical vaginectomy",
-       "input": "text"
+       "label_en": "Radical vaginectomy"
+      },
+      {
+       "id": "trachelectomy",
+       "label": "Trahelektomija",
+       "label_en": "Trachelectomy"
       },
       {
        "id": "other",
@@ -238,8 +242,17 @@
       {
        "id": "mixed_tumor_nos",
        "label": "Mešoviti tumor, NOS",
-       "label_en": "Mixed tumor NOS",
-       "input": "text"
+       "label_en": "Mixed tumor NOS"
+      },
+      {
+       "id": "carcinosarcoma",
+       "label": "Karcinosarkom",
+       "label_en": "Carcinosarcoma"
+      },
+      {
+       "id": "adenosarcoma",
+       "label": "Adenosarkom",
+       "label_en": "Adenosarcoma"
       },
       {
        "id": "germ_cell_tumor",
@@ -394,8 +407,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -1655,7 +1672,8 @@
        "label_en": "pM1: Distant metastasis",
        "code": "pM1"
       }
-     ]
+     ],
+     "suggest": "generic_pm"
     }
    ]
   },
@@ -1786,11 +1804,14 @@
      "required": false,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "positive",
+       "label": "Pozitivan",
+       "label_en": "Positive"
+      },
+      {
+       "id": "negative",
+       "label": "Negativan",
+       "label_en": "Negative"
       },
       {
        "id": "other",

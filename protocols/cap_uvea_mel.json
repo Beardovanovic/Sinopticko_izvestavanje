@@ -57,8 +57,12 @@
       {
        "id": "local_resection",
        "label": "Lokalna resekcija",
-       "label_en": "Local resection",
-       "input": "text"
+       "label_en": "Local resection"
+      },
+      {
+       "id": "enucleation",
+       "label": "Enukleacija",
+       "label_en": "Enucleation"
       },
       {
        "id": "limited_exenteration",
@@ -91,11 +95,14 @@
      "required": true,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "yes",
+       "label": "Da",
+       "label_en": "Yes"
+      },
+      {
+       "id": "no",
+       "label": "Ne",
+       "label_en": "No"
       },
       {
        "id": "not_known",
@@ -112,11 +119,14 @@
      "required": true,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "right",
+       "label": "Desno",
+       "label_en": "Right"
+      },
+      {
+       "id": "left",
+       "label": "Levo",
+       "label_en": "Left"
       },
       {
        "id": "not_specified",
@@ -203,16 +213,29 @@
      "id": "tumor_site_after_sectioning",
      "label": "Lokalizacija tumora nakon sečenja",
      "label_en": "Tumor Site after Sectioning",
-     "type": "choice",
+     "type": "multi",
      "required": true,
      "note": "C",
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "superonasal",
+       "label": "Superonazalno",
+       "label_en": "Superonasal"
+      },
+      {
+       "id": "inferonasal",
+       "label": "Inferonazalno",
+       "label_en": "Inferonasal"
+      },
+      {
+       "id": "superotemporal",
+       "label": "Superotemporalno",
+       "label_en": "Superotemporal"
+      },
+      {
+       "id": "inferotemporal",
+       "label": "Inferotemporalno",
+       "label_en": "Inferotemporal"
       },
       {
        "id": "superior_quadrant_of_globe",
@@ -614,8 +637,12 @@
       {
        "id": "solid_mass",
        "label": "Solidna masa",
-       "label_en": "Solid mass",
-       "input": "text"
+       "label_en": "Solid mass"
+      },
+      {
+       "id": "cavitary",
+       "label": "Kavitarni",
+       "label_en": "Cavitary"
       },
       {
        "id": "dome_shape",
@@ -859,14 +886,32 @@
       {
        "id": "optic_nerve_head",
        "label": "Glava očnog nerva",
-       "label_en": "Optic nerve head",
-       "input": "text"
+       "label_en": "Optic nerve head"
+      },
+      {
+       "id": "vitreous",
+       "label": "Staklasto telo",
+       "label_en": "Vitreous"
+      },
+      {
+       "id": "choroid",
+       "label": "Horoideja",
+       "label_en": "Choroid"
       },
       {
        "id": "ciliary_body",
        "label": "Cilijarno telo",
-       "label_en": "Ciliary body",
-       "input": "text"
+       "label_en": "Ciliary body"
+      },
+      {
+       "id": "iris",
+       "label": "Dužica",
+       "label_en": "Iris"
+      },
+      {
+       "id": "lens",
+       "label": "Sočivo",
+       "label_en": "Lens"
       },
       {
        "id": "anterior_chamber",
@@ -891,8 +936,12 @@
       {
        "id": "optic_nerve",
        "label": "Očni nerv",
-       "label_en": "Optic nerve",
-       "input": "text"
+       "label_en": "Optic nerve"
+      },
+      {
+       "id": "retina",
+       "label": "Retina",
+       "label_en": "Retina"
       },
       {
        "id": "other",
@@ -1108,8 +1157,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -1619,7 +1672,8 @@
        "label_en": "pM1 (subcategory cannot be determined)",
        "code": "pM1"
       }
-     ]
+     ],
+     "suggest": "generic_pm"
     }
    ]
   },
@@ -1669,8 +1723,12 @@
       {
        "id": "tumor_infiltrating_macrophages",
        "label": "Tumor-infiltrišući makrofagi",
-       "label_en": "Tumor infiltrating macrophages",
-       "input": "text"
+       "label_en": "Tumor infiltrating macrophages"
+      },
+      {
+       "id": "drusen",
+       "label": "Druze",
+       "label_en": "Drusen"
       },
       {
        "id": "retinal_detachment",
@@ -1680,14 +1738,23 @@
       {
        "id": "rupture_of_bruch_s_membrane",
        "label": "Ruptura Bruhove membrane",
-       "label_en": "Rupture of Bruch's membrane",
-       "input": "text"
+       "label_en": "Rupture of Bruch's membrane"
+      },
+      {
+       "id": "nevus",
+       "label": "Nevus",
+       "label_en": "Nevus"
       },
       {
        "id": "hemorrhage",
        "label": "Krvarenje (navesti mesto)",
        "label_en": "Hemorrhage (specify site)",
        "input": "text"
+      },
+      {
+       "id": "neovascularization",
+       "label": "Neovaskularizacija",
+       "label_en": "Neovascularization"
       },
       {
        "id": "other",
@@ -1807,8 +1874,20 @@
      "id": "prame_expression_status",
      "label": "Status ekspresije PRAME",
      "label_en": "PRAME Expression Status",
-     "type": "text",
-     "required": false
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "positive",
+       "label": "Pozitivan",
+       "label_en": "Positive"
+      },
+      {
+       "id": "negative",
+       "label": "Negativan",
+       "label_en": "Negative"
+      }
+     ]
     },
     {
      "id": "other_special_studies",

@@ -67,15 +67,13 @@
      "id": "tumor_site",
      "label": "Lokalizacija tumora",
      "label_en": "Tumor Site",
-     "type": "choice",
+     "type": "multi",
      "required": true,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "trigone",
+       "label": "Trigonum",
+       "label_en": "Trigone"
       },
       {
        "id": "right_lateral_wall",
@@ -95,8 +93,12 @@
       {
        "id": "posterior_wall",
        "label": "Zadnji zid",
-       "label_en": "Posterior wall",
-       "input": "text"
+       "label_en": "Posterior wall"
+      },
+      {
+       "id": "dome",
+       "label": "Kupola",
+       "label_en": "Dome"
       },
       {
        "id": "other",
@@ -643,8 +645,22 @@
       {
        "id": "invades_adjacent_structure_sem",
        "label": "Invadira susedne strukture – semene kesice",
-       "label_en": "Invades adjacent structure(s) – seminal vesicles",
-       "input": "text"
+       "label_en": "Invades adjacent structure(s) – seminal vesicles"
+      },
+      {
+       "id": "invades_adjacent_structure_ute",
+       "label": "Invadira susedne strukture – materica",
+       "label_en": "Invades adjacent structure(s) – uterus"
+      },
+      {
+       "id": "invades_adjacent_structure_vag",
+       "label": "Invadira susedne strukture – vagina",
+       "label_en": "Invades adjacent structure(s) – vagina"
+      },
+      {
+       "id": "invades_adjacent_structure_adn",
+       "label": "Invadira susedne strukture – adneksa",
+       "label_en": "Invades adjacent structure(s) – adnexa"
       },
       {
        "id": "invades_adjacent_structure_pel",
@@ -654,8 +670,12 @@
       {
        "id": "invades_adjacent_structure_abd",
        "label": "Invadira susedne strukture – trbušni zid",
-       "label_en": "Invades adjacent structure(s) – abdominal wall",
-       "input": "text"
+       "label_en": "Invades adjacent structure(s) – abdominal wall"
+      },
+      {
+       "id": "invades_adjacent_structure_rec",
+       "label": "Invadira susedne strukture – rektum",
+       "label_en": "Invades adjacent structure(s) – rectum"
       },
       {
        "id": "invades_adjacent_structure_oth",
@@ -687,8 +707,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -702,21 +726,28 @@
      "id": "tumor_configuration",
      "label": "Konfiguracija tumora",
      "label_en": "Tumor Configuration",
-     "type": "choice",
+     "type": "multi",
      "required": false,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "papillary",
+       "label": "Papilarno",
+       "label_en": "Papillary"
       },
       {
        "id": "solid_nodule",
        "label": "Solidno / čvor",
-       "label_en": "Solid / nodule",
-       "input": "text"
+       "label_en": "Solid / nodule"
+      },
+      {
+       "id": "flat",
+       "label": "Ravan",
+       "label_en": "Flat"
+      },
+      {
+       "id": "ulcerated",
+       "label": "Ulcerisan",
+       "label_en": "Ulcerated"
       },
       {
        "id": "other",
@@ -1351,8 +1382,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -1682,7 +1717,8 @@
        "label_en": "pM1 (subcategory cannot be determined)",
        "code": "pM1"
       }
-     ]
+     ],
+     "suggest": "generic_pm"
     }
    ]
   },

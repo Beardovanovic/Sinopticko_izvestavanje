@@ -13,7 +13,7 @@
  "notes": {},
  "sections": [
   {
-   "id": "specimen",
+   "id": "specimen_2",
    "title": "Preparat",
    "items": [
     {
@@ -180,11 +180,9 @@
      "required": true,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "solitary",
+       "label": "Solitarni",
+       "label_en": "Solitary"
       },
       {
        "id": "multiple",
@@ -385,8 +383,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -1055,7 +1057,8 @@
        "label_en": "pM1: Distant metastasis",
        "code": "pM1"
       }
-     ]
+     ],
+     "suggest": "generic_pm"
     }
    ]
   },
@@ -1082,6 +1085,11 @@
        "input": "text"
       },
       {
+       "id": "cirrhosis",
+       "label": "Ciroza",
+       "label_en": "Cirrhosis"
+      },
+      {
        "id": "low_grade_dysplastic_nodule",
        "label": "Displastični čvor niskog gradusa",
        "label_en": "Low-grade dysplastic nodule"
@@ -1089,8 +1097,17 @@
       {
        "id": "high_grade_dysplastic_nodule",
        "label": "Displastični čvor visokog gradusa",
-       "label_en": "High-grade dysplastic nodule",
-       "input": "text"
+       "label_en": "High-grade dysplastic nodule"
+      },
+      {
+       "id": "steatosis",
+       "label": "Steatoza",
+       "label_en": "Steatosis"
+      },
+      {
+       "id": "steatohepatitis",
+       "label": "Steatohepatitis",
+       "label_en": "Steatohepatitis"
       },
       {
        "id": "iron_overload",

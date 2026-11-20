@@ -60,11 +60,19 @@
      "required": true,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "right",
+       "label": "Desno",
+       "label_en": "Right"
+      },
+      {
+       "id": "left",
+       "label": "Levo",
+       "label_en": "Left"
+      },
+      {
+       "id": "midline",
+       "label": "Srednja linija",
+       "label_en": "Midline"
       },
       {
        "id": "not_specified",
@@ -142,6 +150,11 @@
        "input": "text"
       },
       {
+       "id": "penis_prepuce",
+       "label": "Penis – prepucijum",
+       "label_en": "Penis – prepuce"
+      },
+      {
        "id": "penis_glans_penis",
        "label": "Penis – glans penisa",
        "label_en": "Penis – glans penis"
@@ -170,8 +183,12 @@
       {
        "id": "vulva_labium_minus",
        "label": "Vulva – mala usna (labium minus)",
-       "label_en": "Vulva – labium minus",
-       "input": "text"
+       "label_en": "Vulva – labium minus"
+      },
+      {
+       "id": "vulva_clitoris",
+       "label": "Vulva – klitoris",
+       "label_en": "Vulva – clitoris"
       },
       {
        "id": "vulva_vulva_nos",
@@ -349,8 +366,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -369,7 +390,7 @@
      "show_if": {
       "item": "ulceration",
       "in": [
-       "not_identified"
+       "present"
       ]
      },
      "unit": "mm"
@@ -473,8 +494,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -495,8 +520,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -523,8 +552,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -543,7 +576,7 @@
      "show_if": {
       "item": "lymphatic_and_or_vascular_invasion",
       "in": [
-       "not_identified"
+       "present"
       ]
      },
      "options": [
@@ -576,8 +609,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -629,8 +666,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -649,7 +690,7 @@
      "show_if": {
       "item": "tumor_regression",
       "in": [
-       "not_identified"
+       "present"
       ]
      },
      "options": [

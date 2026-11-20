@@ -91,11 +91,14 @@
      "required": true,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "right",
+       "label": "Desno",
+       "label_en": "Right"
+      },
+      {
+       "id": "left",
+       "label": "Levo",
+       "label_en": "Left"
       },
       {
        "id": "not_specified",
@@ -120,11 +123,14 @@
      "note": "B",
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "localized",
+       "label": "Lokalizovano",
+       "label_en": "Localized"
+      },
+      {
+       "id": "diffuse",
+       "label": "Difuzno",
+       "label_en": "Diffuse"
       },
       {
        "id": "cannot_be_determined",
@@ -299,7 +305,7 @@
      "id": "cytological_features",
      "label": "Citološke karakteristike",
      "label_en": "Cytological Features",
-     "type": "choice",
+     "type": "multi",
      "required": false,
      "show_if": {
       "item": "histologic_type",
@@ -309,11 +315,14 @@
      },
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "rhabdoid",
+       "label": "Rabdoidni",
+       "label_en": "Rhabdoid"
+      },
+      {
+       "id": "deciduoid",
+       "label": "Deciduoidni",
+       "label_en": "Deciduoid"
       },
       {
        "id": "small_cell",
@@ -328,8 +337,17 @@
       {
        "id": "signet_ring",
        "label": "Prsten pečatnjaka",
-       "label_en": "Signet ring",
-       "input": "text"
+       "label_en": "Signet ring"
+      },
+      {
+       "id": "lymphohistiocytoid",
+       "label": "Limfohistiocitoidni",
+       "label_en": "Lymphohistiocytoid"
+      },
+      {
+       "id": "pleomorphic",
+       "label": "Pleomorfni",
+       "label_en": "Pleomorphic"
       },
       {
        "id": "other",
@@ -369,7 +387,7 @@
      "id": "cytological_features_2",
      "label": "Citološke karakteristike",
      "label_en": "Cytological Features",
-     "type": "choice",
+     "type": "multi",
      "required": false,
      "show_if": {
       "item": "histologic_type",
@@ -379,11 +397,19 @@
      },
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "lymphohistiocytoid",
+       "label": "Limfohistiocitoidni",
+       "label_en": "Lymphohistiocytoid"
+      },
+      {
+       "id": "transitional",
+       "label": "Prelazni",
+       "label_en": "Transitional"
+      },
+      {
+       "id": "pleomorphic",
+       "label": "Pleomorfni",
+       "label_en": "Pleomorphic"
       },
       {
        "id": "other",
@@ -397,7 +423,7 @@
      "id": "stromal_features_2",
      "label": "Stromalne karakteristike",
      "label_en": "Stromal Features",
-     "type": "choice",
+     "type": "multi",
      "required": false,
      "show_if": {
       "item": "histologic_type",
@@ -407,11 +433,9 @@
      },
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "desmoplastic",
+       "label": "Dezmoplastični",
+       "label_en": "Desmoplastic"
       },
       {
        "id": "with_heterologous_differentiat",
@@ -565,8 +589,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -712,8 +740,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -732,7 +764,7 @@
      "show_if": {
       "item": "treatment_effect",
       "in": [
-       "not_identified"
+       "present"
       ]
      },
      "options": [
@@ -1255,7 +1287,8 @@
        "label_en": "pM1: Microscopic confirmation of distant metastasis",
        "code": "pM1"
       }
-     ]
+     ],
+     "suggest": "generic_pm"
     }
    ]
   },

@@ -44,11 +44,14 @@
      "required": false,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "right",
+       "label": "Desno",
+       "label_en": "Right"
+      },
+      {
+       "id": "left",
+       "label": "Levo",
+       "label_en": "Left"
       },
       {
        "id": "not_specified",
@@ -70,11 +73,9 @@
      "required": false,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "performed",
+       "label": "Urađeno",
+       "label_en": "Performed"
       },
       {
        "id": "not_performed",
@@ -93,7 +94,13 @@
      "label": "Uzorkovani limfni čvorovi",
      "label_en": "Lymph Nodes Sampled",
      "type": "text",
-     "required": false
+     "required": false,
+     "show_if": {
+      "item": "lymph_node_sampling",
+      "in": [
+       "performed"
+      ]
+     }
     }
    ]
   },
@@ -181,8 +188,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -201,7 +212,7 @@
      "show_if": {
       "item": "tumor_necrosis",
       "in": [
-       "not_identified"
+       "present"
       ]
      },
      "options": [
@@ -234,8 +245,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -260,8 +275,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -280,7 +299,7 @@
      "show_if": {
       "item": "treatment_effect",
       "in": [
-       "not_identified"
+       "present"
       ]
      }
     },
@@ -564,8 +583,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",

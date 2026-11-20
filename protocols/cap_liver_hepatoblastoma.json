@@ -142,11 +142,9 @@
      "required": true,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "unifocal",
+       "label": "Unifokalno",
+       "label_en": "Unifocal"
       },
       {
        "id": "multifocal",
@@ -406,6 +404,11 @@
        "input": "text"
       },
       {
+       "id": "diaphragm",
+       "label": "Dijafragma",
+       "label_en": "Diaphragm"
+      },
+      {
        "id": "abdominal_wall",
        "label": "Trbušni zid",
        "label_en": "Abdominal wall"
@@ -491,8 +494,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -520,8 +527,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -545,7 +556,7 @@
      "show_if": {
       "item": "to_include_necrosis_fibrosis_and_other_t",
       "in": [
-       "not_identified"
+       "present"
       ]
      },
      "options": [
@@ -1171,8 +1182,17 @@
       {
        "id": "not_performed",
        "label": "Nije urađeno",
-       "label_en": "Not performed",
-       "input": "text"
+       "label_en": "Not performed"
+      },
+      {
+       "id": "pending",
+       "label": "U toku",
+       "label_en": "Pending"
+      },
+      {
+       "id": "negative",
+       "label": "Negativan",
+       "label_en": "Negative"
       },
       {
        "id": "positive",
@@ -1198,8 +1218,22 @@
       {
        "id": "not_performed",
        "label": "Nije urađeno",
-       "label_en": "Not performed",
-       "input": "text"
+       "label_en": "Not performed"
+      },
+      {
+       "id": "pending",
+       "label": "U toku",
+       "label_en": "Pending"
+      },
+      {
+       "id": "negative",
+       "label": "Negativan",
+       "label_en": "Negative"
+      },
+      {
+       "id": "positive",
+       "label": "Pozitivan",
+       "label_en": "Positive"
       },
       {
        "id": "cannot_be_determined",
@@ -1218,7 +1252,7 @@
      "show_if": {
       "item": "glypican_3_ihc",
       "in": [
-       "not_performed"
+       "positive"
       ]
      }
     }

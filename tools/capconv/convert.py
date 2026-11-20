@@ -92,7 +92,7 @@ def merge_continuations(lines):
         prev_open = bool(out) and (re.search(r"[,/(–-]$|\b(of|and|or|the|with|without|to|in|a|an|for|by|from|on|than|as)$", out[-1][1]) is not None)
         starts_lower = ((t[:1].islower() and not code_like and prev_open)
                         or (t[:1] in ")]" ) or (t[:1] == "(" and re.match(r"\((select|specify|see|if|including|e\.g)", t, re.I)))
-        only_blank = re.fullmatch(r"_{3,}\s*(%|mm|cm|cm2|mm2)?\s*\w*", t) is not None
+        only_blank = re.fullmatch(r"_{3,}\s*(%|mm|cm|cm2|mm2|g|cells?|mitoses|hours?|days?)?\s*", t) is not None
         if (cont or starts_lower or only_blank) and out and not (t.startswith("___") and not only_blank):
             out[-1] = (out[-1][0], out[-1][1] + " " + t)
         else:
@@ -166,7 +166,7 @@ def convert(path: Path) -> dict | None:
         if t.startswith(SKIP_PREFIXES):
             stats["display_lines"] += 1
             continue
-        if is_section(t):
+        if lvl == 0 and is_section(t):
             new_section(t)
             m = NOTE_RE.search(t)
             if m:

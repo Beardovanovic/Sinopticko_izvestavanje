@@ -132,11 +132,14 @@
      "required": false,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "negative",
+       "label": "Negativan",
+       "label_en": "Negative"
+      },
+      {
+       "id": "positive",
+       "label": "Pozitivan",
+       "label_en": "Positive"
       },
       {
        "id": "cannot_be_determined",
@@ -151,7 +154,13 @@
      "label": "Navesti podtipove (ako su dostupni)",
      "label_en": "Specify Subtypes (if available)",
      "type": "text",
-     "required": true
+     "required": true,
+     "show_if": {
+      "item": "hpv_dna_pcr",
+      "in": [
+       "positive"
+      ]
+     }
     },
     {
      "id": "hpv_e6_e7_mrna_rt_pcr",
@@ -161,11 +170,14 @@
      "required": false,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "negative",
+       "label": "Negativan",
+       "label_en": "Negative"
+      },
+      {
+       "id": "positive",
+       "label": "Pozitivan",
+       "label_en": "Positive"
       },
       {
        "id": "cannot_be_determined",
@@ -180,7 +192,13 @@
      "label": "Navesti podtipove (ako su dostupni)",
      "label_en": "Specify Subtypes (if available)",
      "type": "text",
-     "required": true
+     "required": true,
+     "show_if": {
+      "item": "hpv_e6_e7_mrna_rt_pcr",
+      "in": [
+       "positive"
+      ]
+     }
     },
     {
      "id": "epstein_barr_virus_testing",
@@ -588,11 +606,29 @@
      "required": false,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "4b5",
+       "label": "4B5",
+       "label_en": "4B5"
+      },
+      {
+       "id": "herceptest",
+       "label": "HercepTest",
+       "label_en": "HercepTest"
+      },
+      {
+       "id": "a0485",
+       "label": "A0485",
+       "label_en": "A0485"
+      },
+      {
+       "id": "sp3",
+       "label": "SP3",
+       "label_en": "SP3"
+      },
+      {
+       "id": "cb11",
+       "label": "CB11",
+       "label_en": "CB11"
       },
       {
        "id": "other",
@@ -695,8 +731,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       }
      ]
     },
@@ -920,14 +960,31 @@
      "id": "ntrk_type",
      "label": "Tip NTRK",
      "label_en": "NTRK Type",
-     "type": "text",
+     "type": "choice",
      "required": false,
      "show_if": {
       "item": "ntrk_rearrangements",
       "in": [
        "ntrk_rearrangement_detected"
       ]
-     }
+     },
+     "options": [
+      {
+       "id": "ntrk1",
+       "label": "NTRK1",
+       "label_en": "NTRK1"
+      },
+      {
+       "id": "ntrk2",
+       "label": "NTRK2",
+       "label_en": "NTRK2"
+      },
+      {
+       "id": "ntrk3",
+       "label": "NTRK3",
+       "label_en": "NTRK3"
+      }
+     ]
     },
     {
      "id": "specify_fusion_partner_8",
@@ -1087,14 +1144,26 @@
      "id": "pax_type",
      "label": "Tip PAX",
      "label_en": "PAX Type",
-     "type": "text",
+     "type": "choice",
      "required": false,
      "show_if": {
       "item": "pax_rearrangements",
       "in": [
        "pax_rearrangement_detected"
       ]
-     }
+     },
+     "options": [
+      {
+       "id": "pax3",
+       "label": "PAX3",
+       "label_en": "PAX3"
+      },
+      {
+       "id": "pax7",
+       "label": "PAX7",
+       "label_en": "PAX7"
+      }
+     ]
     },
     {
      "id": "specify_fusion_partner_10",

@@ -804,14 +804,26 @@
      "id": "topographic_location_of_positive_sites_m",
      "label": "topografsku lokalizaciju pozitivnih mesta, morfologiju tumora i obim pozitivnih mesta.",
      "label_en": "topographic location of positive sites, morphology of the tumor, and the extent of positive sites.",
-     "type": "text",
+     "type": "choice",
      "required": true,
      "show_if": {
       "item": "overall_grade",
       "in": [
        "grade_group_5_3"
       ]
-     }
+     },
+     "options": [
+      {
+       "id": "global",
+       "label": "Globalno",
+       "label_en": "Global"
+      },
+      {
+       "id": "composite",
+       "label": "Kompozitni",
+       "label_en": "Composite"
+      }
+     ]
     },
     {
      "id": "targeted_biopsy_grade_may_be_repeated_ac",
@@ -1217,8 +1229,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -1232,14 +1248,26 @@
      "id": "idc_incorporated_into_grade",
      "label": "IDC uključen u gradus",
      "label_en": "IDC Incorporated into Grade",
-     "type": "text",
+     "type": "choice",
      "required": true,
      "show_if": {
       "item": "intraductal_carcinoma",
       "in": [
-       "not_identified"
+       "present"
       ]
-     }
+     },
+     "options": [
+      {
+       "id": "yes",
+       "label": "Da",
+       "label_en": "Yes"
+      },
+      {
+       "id": "no",
+       "label": "Ne",
+       "label_en": "No"
+      }
+     ]
     },
     {
      "id": "cribriform_glands",
@@ -1904,8 +1932,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "equivocal",
@@ -1932,8 +1964,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       }
      ]
     },

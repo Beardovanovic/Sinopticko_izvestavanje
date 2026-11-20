@@ -98,190 +98,183 @@
      "required": true,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
-      },
-      {
-       "id": "long_bones_of_upper_limb_scapu",
-       "label": "Duge kosti gornjeg ekstremiteta, lopatica i pripadajući zglobovi (navesti)",
-       "label_en": "Long bones of upper limb, scapula and associated joints (specify)",
+       "id": "osseous_long_bones_of_upper_li",
+       "label": "Koštani – duge kosti gornjeg ekstremiteta, lopatica i pripadajući zglobovi (navesti)",
+       "label_en": "Osseous – long bones of upper limb, scapula and associated joints (specify)",
        "input": "text"
       },
       {
-       "id": "short_bones_of_upper_limb_and",
-       "label": "Kratke kosti gornjeg ekstremiteta i pripadajući zglobovi (navesti)",
-       "label_en": "Short bones of upper limb and associated joints (specify)",
+       "id": "osseous_short_bones_of_upper_l",
+       "label": "Koštani – kratke kosti gornjeg ekstremiteta i pripadajući zglobovi (navesti)",
+       "label_en": "Osseous – short bones of upper limb and associated joints (specify)",
        "input": "text"
       },
       {
-       "id": "long_bones_of_lower_limb_and_a",
-       "label": "Duge kosti donjeg ekstremiteta i pripadajući zglobovi (navesti)",
-       "label_en": "Long bones of lower limb and associated joints (specify)",
+       "id": "osseous_long_bones_of_lower_li",
+       "label": "Koštani – duge kosti donjeg ekstremiteta i pripadajući zglobovi (navesti)",
+       "label_en": "Osseous – long bones of lower limb and associated joints (specify)",
        "input": "text"
       },
       {
-       "id": "short_bones_of_lower_limb_and",
-       "label": "Kratke kosti donjeg ekstremiteta i pripadajući zglobovi (navesti)",
-       "label_en": "Short bones of lower limb and associated joints (specify)",
+       "id": "osseous_short_bones_of_lower_l",
+       "label": "Koštani – kratke kosti donjeg ekstremiteta i pripadajući zglobovi (navesti)",
+       "label_en": "Osseous – short bones of lower limb and associated joints (specify)",
        "input": "text"
       },
       {
-       "id": "overlapping_lesion_of_bones_jo",
-       "label": "Preklapajuća lezija kostiju, zglobova i zglobne hrskavice ekstremiteta (navesti)",
-       "label_en": "Overlapping lesion of bones, joints and articular cartilage of limbs (specify)",
+       "id": "osseous_overlapping_lesion_of",
+       "label": "Koštani – lezija koja prelazi granice kostiju, zglobova i zglobne hrskavice ekstremiteta (navesti)",
+       "label_en": "Osseous – overlapping lesion of bones, joints and articular cartilage of limbs (specify)",
        "input": "text"
       },
       {
-       "id": "bone_of_limb_nos",
-       "label": "Kost ekstremiteta, NOS (navesti)",
-       "label_en": "Bone of limb, NOS (specify)",
+       "id": "osseous_bone_of_limb_nos",
+       "label": "Koštani – kost ekstremiteta, NOS (navesti)",
+       "label_en": "Osseous – bone of limb, NOS (specify)",
        "input": "text"
       },
       {
-       "id": "bones_of_skull_and_face_and_as",
-       "label": "Kosti lobanje i lica i pripadajući zglobovi (osim mandibule C41.1) (navesti)",
-       "label_en": "Bones of skull and face and associated joints (excluding mandible C41.1) (specify)",
+       "id": "osseous_bones_of_skull_and_fac",
+       "label": "Koštani – kosti lobanje i lica i pripadajući zglobovi (osim mandibule C41.1) (navesti)",
+       "label_en": "Osseous – bones of skull and face and associated joints (excluding mandible C41.1) (specify)",
        "input": "text"
       },
       {
-       "id": "mandible",
-       "label": "Mandibula (navesti)",
-       "label_en": "Mandible (specify)",
+       "id": "osseous_mandible",
+       "label": "Koštani – mandibula (navesti)",
+       "label_en": "Osseous – mandible (specify)",
        "input": "text"
       },
       {
-       "id": "vertebral_column",
-       "label": "Kičmeni stub (osim sakruma i trtice C41.4) (navesti)",
-       "label_en": "Vertebral column (excluding sacrum and coccyx C41.4) (specify)",
+       "id": "osseous_vertebral_column",
+       "label": "Koštani – kičmeni stub (osim sakruma i trtične kosti C41.4) (navesti)",
+       "label_en": "Osseous – vertebral column (excluding sacrum and coccyx C41.4) (specify)",
        "input": "text"
       },
       {
-       "id": "rib_sternum_clavicle_and_assoc",
-       "label": "Rebro, sternum, ključna kost i pripadajući zglobovi (navesti)",
-       "label_en": "Rib, sternum, clavicle and associated joints (specify)",
+       "id": "osseous_rib_sternum_clavicle_a",
+       "label": "Koštani – rebro, sternum, ključna kost i pripadajući zglobovi (navesti)",
+       "label_en": "Osseous – rib, sternum, clavicle and associated joints (specify)",
        "input": "text"
       },
       {
-       "id": "pelvic_bones_sacrum_coccyx_and",
-       "label": "Kosti karlice, sakrum, trtica i pripadajući zglobovi (navesti)",
-       "label_en": "Pelvic bones, sacrum, coccyx and associated joints (specify)",
+       "id": "osseous_pelvic_bones_sacrum_co",
+       "label": "Koštani – karlične kosti, sakrum, trtična kost i pripadajući zglobovi (navesti)",
+       "label_en": "Osseous – pelvic bones, sacrum, coccyx and associated joints (specify)",
        "input": "text"
       },
       {
-       "id": "overlapping_lesion_of_bones_jo_2",
-       "label": "Preklapajuća lezija kostiju, zglobova i zglobne hrskavice (navesti)",
-       "label_en": "Overlapping lesion of bones, joints and articular cartilage (specify)",
+       "id": "osseous_overlapping_lesion_of_2",
+       "label": "Koštani – lezija koja prelazi granice kostiju, zglobova i zglobne hrskavice (navesti)",
+       "label_en": "Osseous – overlapping lesion of bones, joints and articular cartilage (specify)",
        "input": "text"
       },
       {
-       "id": "bone_nos",
-       "label": "Kost, NOS",
-       "label_en": "Bone, NOS",
+       "id": "osseous_bone_nos",
+       "label": "Koštani – kost, NOS",
+       "label_en": "Osseous – bone, NOS",
        "input": "text"
       },
       {
-       "id": "heart_mediastinum_heart",
-       "label": "Srce / medijastinum – srce (navesti)",
-       "label_en": "Heart / mediastinum – heart (specify)",
+       "id": "extraosseous_heart_mediastinum",
+       "label": "Ekstraosealno – srce / medijastinum – srce (navesti)",
+       "label_en": "Extraosseous – heart / mediastinum – heart (specify)",
        "input": "text"
       },
       {
-       "id": "heart_mediastinum_anterior_med",
-       "label": "Srce / medijastinum – prednji medijastinum (navesti)",
-       "label_en": "Heart / mediastinum – anterior mediastinum (specify)",
+       "id": "extraosseous_heart_mediastinum_2",
+       "label": "Ekstraosealno – srce / medijastinum – prednji medijastinum (navesti)",
+       "label_en": "Extraosseous – heart / mediastinum – anterior mediastinum (specify)",
        "input": "text"
       },
       {
-       "id": "heart_mediastinum_posterior_me",
-       "label": "Srce / medijastinum – zadnji medijastinum (navesti)",
-       "label_en": "Heart / mediastinum – posterior mediastinum (specify)",
+       "id": "extraosseous_heart_mediastinum_3",
+       "label": "Ekstraosealno – srce / medijastinum – zadnji medijastinum (navesti)",
+       "label_en": "Extraosseous – heart / mediastinum – posterior mediastinum (specify)",
        "input": "text"
       },
       {
-       "id": "heart_mediastinum_mediastinum",
-       "label": "Srce / medijastinum – medijastinum, NOS",
-       "label_en": "Heart / mediastinum – mediastinum, NOS",
+       "id": "extraosseous_heart_mediastinum_4",
+       "label": "Ekstraosealno – srce / medijastinum – medijastinum, NOS",
+       "label_en": "Extraosseous – heart / mediastinum – mediastinum, NOS",
        "input": "text"
       },
       {
-       "id": "heart_mediastinum_overlapping",
-       "label": "Srce / medijastinum – preklapajuća lezija srca, medijastinuma i pleure (navesti)",
-       "label_en": "Heart / mediastinum – overlapping lesion of heart, mediastinum and pleura (specify)",
+       "id": "extraosseous_heart_mediastinum_5",
+       "label": "Ekstraosealno – srce / medijastinum – preklapajuća lezija srca, medijastinuma i pleure (navesti)",
+       "label_en": "Extraosseous – heart / mediastinum – overlapping lesion of heart, mediastinum and pleura (specify)",
        "input": "text"
       },
       {
-       "id": "peritoneum_and_or_retroperiton",
-       "label": "Peritoneum i/ili retroperitoneum – retroperitoneum",
-       "label_en": "Peritoneum and / or retroperitoneum – retroperitoneum",
+       "id": "extraosseous_peritoneum_and_or",
+       "label": "Ekstraosealno – peritoneum i/ili retroperitoneum – retroperitoneum",
+       "label_en": "Extraosseous – peritoneum and / or retroperitoneum – retroperitoneum",
        "input": "text"
       },
       {
-       "id": "peritoneum_and_or_retroperiton_2",
-       "label": "Peritoneum i/ili retroperitoneum – peritoneum, uključujući omentum i mezenterijum (navesti delove)",
-       "label_en": "Peritoneum and / or retroperitoneum – peritoneum, including omentum and mesentery (specify parts)",
+       "id": "extraosseous_peritoneum_and_or_2",
+       "label": "Ekstraosealno – peritoneum i/ili retroperitoneum – peritoneum, uključujući omentum i mezenterijum (navesti delove)",
+       "label_en": "Extraosseous – peritoneum and / or retroperitoneum – peritoneum, including omentum and mesentery (specify parts)",
        "input": "text"
       },
       {
-       "id": "peritoneum_and_or_retroperiton_3",
-       "label": "Peritoneum i/ili retroperitoneum – peritoneum, NOS",
-       "label_en": "Peritoneum and / or retroperitoneum – peritoneum, NOS",
+       "id": "extraosseous_peritoneum_and_or_3",
+       "label": "Ekstraosealno – peritoneum i/ili retroperitoneum – peritoneum, NOS",
+       "label_en": "Extraosseous – peritoneum and / or retroperitoneum – peritoneum, NOS",
        "input": "text"
       },
       {
-       "id": "other_soft_tissue_head_face_an",
-       "label": "Drugo meko tkivo – glava, lice i vrat (navesti)",
-       "label_en": "Other soft tissue – head, face, and neck (specify)",
+       "id": "extraosseous_other_soft_tissue",
+       "label": "Ekstraosealno – drugo meko tkivo – glava, lice i vrat (navesti)",
+       "label_en": "Extraosseous – other soft tissue – head, face, and neck (specify)",
        "input": "text"
       },
       {
-       "id": "other_soft_tissue_upper_limb_a",
-       "label": "Drugo meko tkivo – gornji ekstremitet i rame (navesti)",
-       "label_en": "Other soft tissue – upper limb and shoulder (specify)",
+       "id": "extraosseous_other_soft_tissue_2",
+       "label": "Ekstraosealno – drugo meko tkivo – gornji ekstremitet i rame (navesti)",
+       "label_en": "Extraosseous – other soft tissue – upper limb and shoulder (specify)",
        "input": "text"
       },
       {
-       "id": "other_soft_tissue_lower_limb_a",
-       "label": "Drugo meko tkivo – donji ekstremitet i kuk (navesti)",
-       "label_en": "Other soft tissue – lower limb and hip (specify)",
+       "id": "extraosseous_other_soft_tissue_3",
+       "label": "Ekstraosealno – drugo meko tkivo – donji ekstremitet i kuk (navesti)",
+       "label_en": "Extraosseous – other soft tissue – lower limb and hip (specify)",
        "input": "text"
       },
       {
-       "id": "other_soft_tissue_thorax",
-       "label": "Drugo meko tkivo – grudni koš (navesti)",
-       "label_en": "Other soft tissue – thorax (specify)",
+       "id": "extraosseous_other_soft_tissue_4",
+       "label": "Ekstraosealno – drugo meko tkivo – grudni koš (navesti)",
+       "label_en": "Extraosseous – other soft tissue – thorax (specify)",
        "input": "text"
       },
       {
-       "id": "other_soft_tissue_abdomen",
-       "label": "Drugo meko tkivo – abdomen (navesti)",
-       "label_en": "Other soft tissue – abdomen (specify)",
+       "id": "extraosseous_other_soft_tissue_5",
+       "label": "Ekstraosealno – drugo meko tkivo – abdomen (navesti)",
+       "label_en": "Extraosseous – other soft tissue – abdomen (specify)",
        "input": "text"
       },
       {
-       "id": "other_soft_tissue_pelvis",
-       "label": "Drugo meko tkivo – karlica (navesti)",
-       "label_en": "Other soft tissue – pelvis (specify)",
+       "id": "extraosseous_other_soft_tissue_6",
+       "label": "Ekstraosealno – drugo meko tkivo – karlica (navesti)",
+       "label_en": "Extraosseous – other soft tissue – pelvis (specify)",
        "input": "text"
       },
       {
-       "id": "other_soft_tissue_trunk",
-       "label": "Drugo meko tkivo – trup (navesti)",
-       "label_en": "Other soft tissue – trunk (specify)",
+       "id": "extraosseous_other_soft_tissue_7",
+       "label": "Ekstraosealno – drugo meko tkivo – trup (navesti)",
+       "label_en": "Extraosseous – other soft tissue – trunk (specify)",
        "input": "text"
       },
       {
-       "id": "other_soft_tissue_overlapping",
-       "label": "Drugo meko tkivo – preklapajuća lezija (navesti)",
-       "label_en": "Other soft tissue – overlapping lesion (specify)",
+       "id": "extraosseous_other_soft_tissue_8",
+       "label": "Ekstraosealno – drugo meko tkivo – preklapajuća lezija (navesti)",
+       "label_en": "Extraosseous – other soft tissue – overlapping lesion (specify)",
        "input": "text"
       },
       {
-       "id": "other_soft_tissue_other_nos",
-       "label": "Drugo meko tkivo – drugo, NOS",
-       "label_en": "Other soft tissue – other, NOS",
+       "id": "extraosseous_other_soft_tissue_9",
+       "label": "Ekstraosealno – drugo meko tkivo – drugo, NOS",
+       "label_en": "Extraosseous – other soft tissue – other, NOS",
        "input": "text"
       },
       {
@@ -342,8 +335,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -535,8 +532,12 @@
       {
        "id": "not_performed",
        "label": "Nije urađeno",
-       "label_en": "Not performed",
-       "input": "text"
+       "label_en": "Not performed"
+      },
+      {
+       "id": "pending",
+       "label": "U toku",
+       "label_en": "Pending"
       },
       {
        "id": "ewsr1_rearrangement_fusion_par",

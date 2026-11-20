@@ -8,6 +8,26 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.7 — 2026-11-20
+**pTNM zapis, pM predlog, AJCC/UICC napomene, prošireni TNM**
+- pTNM red u kompaktnom zapisu: `ypT1c(m)N1a(sn)M1` (umesto `ypT1c ypN1a(sn)`).
+- Predlog pM kategorije iz odgovora „Zahvaćena udaljena mesta”: dojka (pM1), kolorektum
+  (pM1a/b/c; dodata opcija „Peritoneum”), svi konvertovani protokoli sa samo pM1, NET GI trakta
+  (jetra / ekstrahepatično / oboje), prostata i melanom kože (po mestu metastaze).
+- Zelene napomene ispod pT/pN/pM gde se izdanje TNM u CAP protokolu razlikuje od najnovijeg AJCC
+  ili UICC TNM 9 (važi od 1.1.2026): kolorektum (TD, pM1c1/pM1c2), dojka i DCIS (LCIS),
+  anus (Tis), testis (pT1a/b, semeni konopac), mokraćna bešika (pravilo TURBT), meka tkiva
+  (stadijum N1), endometrijum (FIGO 2023), usna duplja i koža glave i vrata (vermilion),
+  larinks / hipofarinks / nosna duplja (iENE), paragangliom. Tabela: `sinoptik/staging_notes.py`.
+- **Prošireni TNM** (opciono, meni *Prikaz u izveštaju ▾ → Prošireni TNM*): drugi red sa UICC
+  deskriptorima L, V, Pn, G, R i faktorima specifičnim za organ – kolorektum: tumorsko pupljenje
+  (Bd1–3, ITBCC), broj tumorskih depozita (TD), pMMR/dMMR; dojka: ER, PR, HER2, Ki-67.
+  Dva zapisa: UICC (`pT4bN2aM1c L1 V1 Pn1 G3 R0 | Bd3 pMMR`) i kompaktni
+  (`pT4bN2aM1cL1V1Pn1G3R0Bd3pMMR`). Izbor se čuva uz slučaj i pamti za nove slučajeve.
+- Ispravka konvertera: opcije tipa „___ Prisutno” više se ne spajaju sa prethodnom opcijom
+  (vraćeno ~1.200 opcija u konvertovanim protokolima), a uvučeni naslovi markera (npr. KIT, DOG1)
+  više se ne tumače kao nove sekcije. Dodat prevod za ~420 novih izraza.
+
 ## v0.6 — 2026-11-20
 **Svi CAP protokoli**
 - Dodato 100 protokola iz CAP kataloga (ukupno 102): GI trakt, ginekologija, kosti i meka tkiva,

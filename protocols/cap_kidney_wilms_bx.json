@@ -95,15 +95,18 @@
      "id": "specimen_laterality",
      "label": "Lateralnost preparata",
      "label_en": "Specimen Laterality",
-     "type": "choice",
+     "type": "multi",
      "required": true,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "right",
+       "label": "Desno",
+       "label_en": "Right"
+      },
+      {
+       "id": "left",
+       "label": "Levo",
+       "label_en": "Left"
       },
       {
        "id": "not_specified",
@@ -190,6 +193,11 @@
        "label": "Navesti nalaze",
        "label_en": "Specify findings",
        "input": "text"
+      },
+      {
+       "id": "pending",
+       "label": "U toku",
+       "label_en": "Pending"
       }
      ]
     },
@@ -197,34 +205,57 @@
      "id": "ancillary_studies",
      "label": "Dodatne (ancilarne) studije",
      "label_en": "Ancillary Studies",
-     "type": "choice",
+     "type": "multi",
      "required": false,
      "note": "D",
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "microarray",
+       "label": "Mikročip (microarray)",
+       "label_en": "Microarray"
       },
       {
-       "id": "specify_findings",
-       "label": "Navesti nalaze",
-       "label_en": "Specify findings",
+       "id": "microarray_specify_findings",
+       "label": "Mikročip (microarray) – navesti nalaze",
+       "label_en": "Microarray – specify findings",
        "input": "text"
       },
       {
-       "id": "specify_probe_and_findings",
-       "label": "Navesti probu i nalaze",
-       "label_en": "Specify probe and findings",
+       "id": "microarray_pending",
+       "label": "Mikročip (microarray) – u toku",
+       "label_en": "Microarray – pending"
+      },
+      {
+       "id": "fish",
+       "label": "FISH",
+       "label_en": "FISH"
+      },
+      {
+       "id": "fish_specify_probe_and_finding",
+       "label": "FISH – navesti probu i nalaz",
+       "label_en": "FISH – specify probe and findings",
        "input": "text"
+      },
+      {
+       "id": "fish_pending",
+       "label": "FISH – u toku",
+       "label_en": "FISH – pending"
+      },
+      {
+       "id": "next_generation_sequencing",
+       "label": "Sekvenciranje nove generacije (NGS)",
+       "label_en": "Next generation sequencing (NGS)"
       },
       {
        "id": "next_generation_sequencing_spe",
        "label": "Sekvenciranje nove generacije (NGS) – navesti nalaze",
        "label_en": "Next generation sequencing (NGS) – specify findings",
        "input": "text"
+      },
+      {
+       "id": "next_generation_sequencing_pen",
+       "label": "Sekvenciranje nove generacije (NGS) – u toku",
+       "label_en": "Next generation sequencing (NGS) – pending"
       },
       {
        "id": "other",

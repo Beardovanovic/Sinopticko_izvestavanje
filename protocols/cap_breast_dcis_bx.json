@@ -67,11 +67,14 @@
      "required": true,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "right",
+       "label": "Desno",
+       "label_en": "Right"
+      },
+      {
+       "id": "left",
+       "label": "Levo",
+       "label_en": "Left"
       },
       {
        "id": "not_specified",
@@ -181,16 +184,34 @@
      "id": "architectural_pattern",
      "label": "Arhitektonski obrazac(i)",
      "label_en": "Architectural Pattern(s)",
-     "type": "choice",
+     "type": "multi",
      "required": false,
      "note": "B",
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "comedo",
+       "label": "Komedo",
+       "label_en": "Comedo"
+      },
+      {
+       "id": "cribriform",
+       "label": "Kribriformni",
+       "label_en": "Cribriform"
+      },
+      {
+       "id": "micropapillary",
+       "label": "Mikropapilarni",
+       "label_en": "Micropapillary"
+      },
+      {
+       "id": "papillary",
+       "label": "Papilarno",
+       "label_en": "Papillary"
+      },
+      {
+       "id": "solid",
+       "label": "Solidno",
+       "label_en": "Solid"
       },
       {
        "id": "solid_papillary_carcinoma_in_s",

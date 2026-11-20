@@ -102,8 +102,22 @@
       {
        "id": "not_applicable",
        "label": "Nije primenljivo",
-       "label_en": "Not applicable",
-       "input": "text"
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "adrenal",
+       "label": "Nadbubrežna žlezda",
+       "label_en": "Adrenal"
+      },
+      {
+       "id": "liver",
+       "label": "Jetra",
+       "label_en": "Liver"
+      },
+      {
+       "id": "lung",
+       "label": "Pluća",
+       "label_en": "Lung"
       },
       {
        "id": "other",
@@ -145,15 +159,18 @@
      "id": "specimen_laterality",
      "label": "Lateralnost preparata",
      "label_en": "Specimen Laterality",
-     "type": "choice",
+     "type": "multi",
      "required": true,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "right",
+       "label": "Desno",
+       "label_en": "Right"
+      },
+      {
+       "id": "left",
+       "label": "Levo",
+       "label_en": "Left"
       },
       {
        "id": "not_specified",
@@ -293,11 +310,14 @@
      "required": true,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "unifocal",
+       "label": "Unifokalno",
+       "label_en": "Unifocal"
+      },
+      {
+       "id": "multifocal",
+       "label": "Multifokalno",
+       "label_en": "Multifocal"
       },
       {
        "id": "cannot_be_determined",
@@ -313,6 +333,12 @@
      "label_en": "Number of Tumors in Specimen or Submitted from One Kidney",
      "type": "choice",
      "required": true,
+     "show_if": {
+      "item": "tumor_focality",
+      "in": [
+       "multifocal"
+      ]
+     },
      "options": [
       {
        "id": "specify_exact_number",
@@ -345,8 +371,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "intralobar",
+       "label": "Intralobarno",
+       "label_en": "Intralobar"
       },
       {
        "id": "perilobar_diffuse_and_hyperpla",
@@ -361,8 +391,12 @@
       {
        "id": "perilobar_focal",
        "label": "Perilobarni, fokalni",
-       "label_en": "Perilobar, focal",
-       "input": "text"
+       "label_en": "Perilobar, focal"
+      },
+      {
+       "id": "perilobar",
+       "label": "Perilobarno",
+       "label_en": "Perilobar"
       },
       {
        "id": "present_unclassified",
@@ -381,9 +415,21 @@
      "id": "tumor_extent",
      "label": "Proširenost tumora",
      "label_en": "Tumor Extent",
-     "type": "header",
+     "type": "choice",
      "required": true,
-     "note": "E"
+     "note": "E",
+     "options": [
+      {
+       "id": "cog",
+       "label": "COG",
+       "label_en": "COG"
+      },
+      {
+       "id": "siop",
+       "label": "SIOP",
+       "label_en": "SIOP"
+      }
+     ]
     },
     {
      "id": "gross_or_microscopic_evidence_of_tumor_d",
@@ -401,11 +447,9 @@
      "note": "E",
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "identified",
+       "label": "Identifikovano",
+       "label_en": "Identified"
       },
       {
        "id": "not_identified",
@@ -460,8 +504,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -481,8 +529,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "present_but_contained_within_p",
@@ -529,18 +581,17 @@
      ]
     },
     {
-     "id": "the_histologic_evidence_of_response_to_t",
-     "label": "Histološki dokaz odgovora na terapiju može se koristiti za usmeravanje dalje terapije Wilmsovog tumora; zato tumorima koji su prethodno lečeni treba dodeliti klasifikaciju nakon terapije.",
-     "label_en": "The histologic evidence of response to therapy may be used to guide further therapy for Wilms tumors. Therefore, tumors that have previously undergone therapy should be given a posttherapy classification.",
-     "type": "text",
-     "required": true
-    },
-    {
      "id": "children_s_oncology_group_classification",
      "label": "Klasifikacija Children's Oncology Group za Wilmsov tumor povoljne histologije",
      "label_en": "Children's Oncology Group Classification of Favorable Histology Wilms Tumor",
      "type": "choice",
      "required": true,
+     "show_if": {
+      "item": "tumor_extent",
+      "in": [
+       "cog"
+      ]
+     },
      "options": [
       {
        "id": "low_risk",
@@ -576,8 +627,7 @@
       {
        "id": "not_applicable",
        "label": "Nije primenljivo (bez poznate preoperativne terapije)",
-       "label_en": "Not applicable (no known preoperative therapy)",
-       "input": "text"
+       "label_en": "Not applicable (no known preoperative therapy)"
       }
      ]
     },
@@ -587,6 +637,12 @@
      "label_en": "International Society of Pediatric Oncology Classification of Wilms Tumor",
      "type": "choice",
      "required": true,
+     "show_if": {
+      "item": "tumor_extent",
+      "in": [
+       "siop"
+      ]
+     },
      "options": [
       {
        "id": "low_risk",
@@ -833,6 +889,11 @@
        "input": "text"
       },
       {
+       "id": "vascular_viable",
+       "label": "Vaskularna – vijabilan",
+       "label_en": "Vascular – viable"
+      },
+      {
        "id": "vascular_non_viable_only",
        "label": "Vaskularna – samo nevijabilno",
        "label_en": "Vascular – non-viable only"
@@ -842,6 +903,11 @@
        "label": "Ureteralna",
        "label_en": "Ureteral",
        "input": "text"
+      },
+      {
+       "id": "ureteral_viable",
+       "label": "Ureteralna – vijabilan",
+       "label_en": "Ureteral – viable"
       },
       {
        "id": "ureteral_non_viable_only",
@@ -855,6 +921,11 @@
        "input": "text"
       },
       {
+       "id": "perinephric_soft_tissue_viable",
+       "label": "Perirenalno meko tkivo – vijabilan",
+       "label_en": "Perinephric soft tissue – viable"
+      },
+      {
        "id": "perinephric_soft_tissue_non_vi",
        "label": "Perirenalno meko tkivo – samo nevijabilno",
        "label_en": "Perinephric soft tissue – non-viable only"
@@ -864,6 +935,11 @@
        "label": "Drugo (navesti)",
        "label_en": "Other (specify)",
        "input": "text"
+      },
+      {
+       "id": "other_viable",
+       "label": "Drugo (navesti) – vijabilan",
+       "label_en": "Other (specify) – viable"
       },
       {
        "id": "other_non_viable_only",
@@ -1108,8 +1184,20 @@
      "id": "staging_system",
      "label": "Sistem stadijumiranja",
      "label_en": "Staging System",
-     "type": "header",
-     "required": true
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "cog",
+       "label": "COG",
+       "label_en": "COG"
+      },
+      {
+       "id": "siop",
+       "label": "SIOP",
+       "label_en": "SIOP"
+      }
+     ]
     },
     {
      "id": "children_s_oncology_group_staging_system",
@@ -1117,6 +1205,12 @@
      "label_en": "Children's Oncology Group Staging System for Pediatric Renal Tumors other than Renal Cell Carcinoma",
      "type": "choice",
      "required": true,
+     "show_if": {
+      "item": "staging_system",
+      "in": [
+       "cog"
+      ]
+     },
      "options": [
       {
        "id": "not_applicable",
@@ -1205,35 +1299,97 @@
      "label": "Svaku stranu treba stadijumirati posebno, u posebnim sinoptičkim izveštajima, prema navedenim kriterijumima, kao stadijum I do IV.",
      "label_en": "Each side should be staged separately in separate case summaries, according to above criteria, as stage I through IV.",
      "type": "header",
-     "required": true
+     "required": true,
+     "show_if": {
+      "item": "staging_system",
+      "in": [
+       "cog"
+      ]
+     }
     },
     {
      "id": "specify",
      "label": "Navesti (oba)",
      "label_en": "Specify (both)",
      "type": "header",
-     "required": true
+     "required": true,
+     "show_if": {
+      "item": "staging_system",
+      "in": [
+       "cog"
+      ]
+     }
     },
     {
      "id": "right_kidney_stage",
      "label": "Stadijum desnog bubrega",
      "label_en": "Right Kidney Stage",
-     "type": "text",
-     "required": true
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "i",
+       "label": "I",
+       "label_en": "I"
+      },
+      {
+       "id": "ii",
+       "label": "II",
+       "label_en": "II"
+      },
+      {
+       "id": "iii",
+       "label": "III",
+       "label_en": "III"
+      },
+      {
+       "id": "iv",
+       "label": "IV",
+       "label_en": "IV"
+      }
+     ]
     },
     {
      "id": "left_kidney_stage",
      "label": "Stadijum levog bubrega",
      "label_en": "Left Kidney Stage",
-     "type": "text",
-     "required": true
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "i",
+       "label": "I",
+       "label_en": "I"
+      },
+      {
+       "id": "ii",
+       "label": "II",
+       "label_en": "II"
+      },
+      {
+       "id": "iii",
+       "label": "III",
+       "label_en": "III"
+      },
+      {
+       "id": "iv",
+       "label": "IV",
+       "label_en": "IV"
+      }
+     ]
     },
     {
      "id": "international_society_of_pediatric_oncol_2",
      "label": "Stadijumiranje Wilmsovog tumora lečenog preoperativnom terapijom prema Međunarodnom društvu za pedijatrijsku onkologiju (SIOP)",
      "label_en": "International Society of Pediatric Oncology Staging for Wilms Tumor Treated with Preoperative",
      "type": "header",
-     "required": true
+     "required": true,
+     "show_if": {
+      "item": "staging_system",
+      "in": [
+       "siop"
+      ]
+     }
     },
     {
      "id": "chemotherapy",
@@ -1241,6 +1397,12 @@
      "label_en": "Chemotherapy",
      "type": "choice",
      "required": true,
+     "show_if": {
+      "item": "staging_system",
+      "in": [
+       "siop"
+      ]
+     },
      "options": [
       {
        "id": "stage_i_tumor_is_limited_to_th",
@@ -1329,28 +1491,84 @@
      "label": "Svaku stranu treba stadijumirati posebno, u posebnim sinoptičkim izveštajima, prema navedenim kriterijumima, kao stadijum I do IV)",
      "label_en": "Each side should be staged separately in separate case summaries, according to above criteria, as stage I through IV)",
      "type": "header",
-     "required": true
+     "required": true,
+     "show_if": {
+      "item": "staging_system",
+      "in": [
+       "siop"
+      ]
+     }
     },
     {
      "id": "specify_2",
      "label": "Navesti (oba)",
      "label_en": "Specify (both)",
      "type": "header",
-     "required": true
+     "required": true,
+     "show_if": {
+      "item": "staging_system",
+      "in": [
+       "siop"
+      ]
+     }
     },
     {
      "id": "right_kidney_stage_2",
      "label": "Stadijum desnog bubrega",
      "label_en": "Right Kidney Stage",
-     "type": "text",
-     "required": true
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "i",
+       "label": "I",
+       "label_en": "I"
+      },
+      {
+       "id": "ii",
+       "label": "II",
+       "label_en": "II"
+      },
+      {
+       "id": "iii",
+       "label": "III",
+       "label_en": "III"
+      },
+      {
+       "id": "iv",
+       "label": "IV",
+       "label_en": "IV"
+      }
+     ]
     },
     {
      "id": "left_kidney_stage_2",
      "label": "Stadijum levog bubrega",
      "label_en": "Left Kidney Stage",
-     "type": "text",
-     "required": true
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "i",
+       "label": "I",
+       "label_en": "I"
+      },
+      {
+       "id": "ii",
+       "label": "II",
+       "label_en": "II"
+      },
+      {
+       "id": "iii",
+       "label": "III",
+       "label_en": "III"
+      },
+      {
+       "id": "iv",
+       "label": "IV",
+       "label_en": "IV"
+      }
+     ]
     }
    ],
    "note": "F"
@@ -1377,6 +1595,11 @@
        "label": "Navesti nalaze",
        "label_en": "Specify findings",
        "input": "text"
+      },
+      {
+       "id": "pending",
+       "label": "U toku",
+       "label_en": "Pending"
       }
      ]
     },
@@ -1384,34 +1607,57 @@
      "id": "ancillary_studies",
      "label": "Dodatne (ancilarne) studije",
      "label_en": "Ancillary Studies",
-     "type": "choice",
+     "type": "multi",
      "required": false,
      "note": "G",
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "microarray",
+       "label": "Mikročip (microarray)",
+       "label_en": "Microarray"
       },
       {
-       "id": "specify_findings",
-       "label": "Navesti nalaze",
-       "label_en": "Specify findings",
+       "id": "microarray_specify_findings",
+       "label": "Mikročip (microarray) – navesti nalaze",
+       "label_en": "Microarray – specify findings",
        "input": "text"
       },
       {
-       "id": "specify_probe_and_findings",
-       "label": "Navesti probu i nalaze",
-       "label_en": "Specify probe and findings",
+       "id": "microarray_pending",
+       "label": "Mikročip (microarray) – u toku",
+       "label_en": "Microarray – pending"
+      },
+      {
+       "id": "fish",
+       "label": "FISH",
+       "label_en": "FISH"
+      },
+      {
+       "id": "fish_specify_probe_and_finding",
+       "label": "FISH – navesti probu i nalaz",
+       "label_en": "FISH – specify probe and findings",
        "input": "text"
+      },
+      {
+       "id": "fish_pending",
+       "label": "FISH – u toku",
+       "label_en": "FISH – pending"
+      },
+      {
+       "id": "next_generation_sequencing",
+       "label": "Sekvenciranje nove generacije (NGS)",
+       "label_en": "Next generation sequencing (NGS)"
       },
       {
        "id": "next_generation_sequencing_spe",
        "label": "Sekvenciranje nove generacije (NGS) – navesti nalaze",
        "label_en": "Next generation sequencing (NGS) – specify findings",
        "input": "text"
+      },
+      {
+       "id": "next_generation_sequencing_pen",
+       "label": "Sekvenciranje nove generacije (NGS) – u toku",
+       "label_en": "Next generation sequencing (NGS) – pending"
       },
       {
        "id": "other",

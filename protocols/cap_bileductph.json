@@ -250,11 +250,19 @@
      },
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "gastric",
+       "label": "Želudačni",
+       "label_en": "Gastric"
+      },
+      {
+       "id": "pancreatobiliary",
+       "label": "Pankreatobilijarni",
+       "label_en": "Pancreatobiliary"
+      },
+      {
+       "id": "intestinal",
+       "label": "Intestinalni",
+       "label_en": "Intestinal"
       },
       {
        "id": "mixed",
@@ -475,8 +483,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -497,8 +509,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -1252,7 +1268,8 @@
        "label_en": "pM1: Distant metastasis",
        "code": "pM1"
       }
-     ]
+     ],
+     "suggest": "generic_pm"
     }
    ]
   },
@@ -1275,8 +1292,12 @@
       {
        "id": "choledochal_cyst",
        "label": "Holedohusna cista",
-       "label_en": "Choledochal cyst",
-       "input": "text"
+       "label_en": "Choledochal cyst"
+      },
+      {
+       "id": "dysplasia",
+       "label": "Displazija",
+       "label_en": "Dysplasia"
       },
       {
        "id": "primary_sclerosing_cholangitis",

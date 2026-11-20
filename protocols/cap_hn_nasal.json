@@ -26,8 +26,12 @@
       {
        "id": "endoscopic_endonasal_resection",
        "label": "Endoskopska endonazalna resekcija",
-       "label_en": "Endoscopic endonasal resection",
-       "input": "text"
+       "label_en": "Endoscopic endonasal resection"
+      },
+      {
+       "id": "excision",
+       "label": "Ekscizija",
+       "label_en": "Excision"
       },
       {
        "id": "partial_maxillectomy",
@@ -93,11 +97,9 @@
      "required": true,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "unifocal",
+       "label": "Unifokalno",
+       "label_en": "Unifocal"
       },
       {
        "id": "multifocal",
@@ -188,15 +190,23 @@
      "id": "tumor_laterality",
      "label": "Lateralnost tumora",
      "label_en": "Tumor Laterality",
-     "type": "choice",
+     "type": "multi",
      "required": true,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "right",
+       "label": "Desno",
+       "label_en": "Right"
+      },
+      {
+       "id": "left",
+       "label": "Levo",
+       "label_en": "Left"
+      },
+      {
+       "id": "midline",
+       "label": "Srednja linija",
+       "label_en": "Midline"
       },
       {
        "id": "not_specified",
@@ -316,8 +326,12 @@
       {
        "id": "sinonasal_undifferentiated_car",
        "label": "Sinonazalni nediferentovani karcinom (SNUC)",
-       "label_en": "Sinonasal undifferentiated carcinoma (SNUC)",
-       "input": "text"
+       "label_en": "Sinonasal undifferentiated carcinoma (SNUC)"
+      },
+      {
+       "id": "teratocarcinosarcoma",
+       "label": "Teratokarcinosarkom",
+       "label_en": "Teratocarcinosarcoma"
       },
       {
        "id": "hpv_associated_multiphenotypic",
@@ -533,8 +547,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -1481,8 +1499,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -1501,7 +1523,7 @@
      "show_if": {
       "item": "extranodal_extension",
       "in": [
-       "not_identified"
+       "present"
       ]
      }
     },
@@ -1514,7 +1536,7 @@
      "show_if": {
       "item": "extranodal_extension",
       "in": [
-       "not_identified"
+       "present"
       ]
      },
      "options": [
@@ -1951,7 +1973,8 @@
        "label_en": "pM1: Distant metastasis",
        "code": "pM1"
       }
-     ]
+     ],
+     "suggest": "generic_pm"
     }
    ]
   },

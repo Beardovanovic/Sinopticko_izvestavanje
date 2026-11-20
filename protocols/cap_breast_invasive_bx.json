@@ -67,11 +67,14 @@
      "required": true,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "right",
+       "label": "Desno",
+       "label_en": "Right"
+      },
+      {
+       "id": "left",
+       "label": "Levo",
+       "label_en": "Left"
       },
       {
        "id": "not_specified",
@@ -485,8 +488,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_excluded",
@@ -505,7 +512,7 @@
      "show_if": {
       "item": "ductal_carcinoma_in_situ",
       "in": [
-       "not_identified"
+       "present"
       ]
      },
      "options": [
@@ -536,21 +543,39 @@
      "id": "architectural_pattern",
      "label": "Arhitektonski obrazac(i)",
      "label_en": "Architectural Pattern(s)",
-     "type": "choice",
+     "type": "multi",
      "required": false,
      "show_if": {
       "item": "ductal_carcinoma_in_situ",
       "in": [
-       "not_identified"
+       "present"
       ]
      },
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "comedo",
+       "label": "Komedo",
+       "label_en": "Comedo"
+      },
+      {
+       "id": "cribriform",
+       "label": "Kribriformni",
+       "label_en": "Cribriform"
+      },
+      {
+       "id": "micropapillary",
+       "label": "Mikropapilarni",
+       "label_en": "Micropapillary"
+      },
+      {
+       "id": "papillary",
+       "label": "Papilarno",
+       "label_en": "Papillary"
+      },
+      {
+       "id": "solid",
+       "label": "Solidno",
+       "label_en": "Solid"
       },
       {
        "id": "solid_papillary_carcinoma_in_s",
@@ -584,7 +609,7 @@
      "show_if": {
       "item": "ductal_carcinoma_in_situ",
       "in": [
-       "not_identified"
+       "present"
       ]
      },
      "options": [
@@ -626,7 +651,7 @@
      "show_if": {
       "item": "ductal_carcinoma_in_situ",
       "in": [
-       "not_identified"
+       "present"
       ]
      },
      "options": [
@@ -676,8 +701,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",

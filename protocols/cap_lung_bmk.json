@@ -24,11 +24,9 @@
      "required": false,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "adequate",
+       "label": "Adekvatno",
+       "label_en": "Adequate"
       },
       {
        "id": "suboptimal",
@@ -43,7 +41,13 @@
      "label": "Navesti procenjeni procenat celularnosti tumora (područje korišćeno za testiranje)",
      "label_en": "Specify Estimated Percent of Tumor Cellularity (area used for testing)",
      "type": "text",
-     "required": false
+     "required": false,
+     "show_if": {
+      "item": "adequacy_of_sample_for_testing",
+      "in": [
+       "adequate"
+      ]
+     }
     },
     {
      "id": "please_refer_to_original_laboratory_repo",
@@ -149,11 +153,14 @@
      "required": false,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "negative",
+       "label": "Negativan",
+       "label_en": "Negative"
+      },
+      {
+       "id": "positive",
+       "label": "Pozitivan",
+       "label_en": "Positive"
       },
       {
        "id": "equivocal",
@@ -177,11 +184,14 @@
      "required": false,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "negative",
+       "label": "Negativan",
+       "label_en": "Negative"
+      },
+      {
+       "id": "positive",
+       "label": "Pozitivan",
+       "label_en": "Positive"
       },
       {
        "id": "equivocal",
@@ -288,11 +298,14 @@
      "required": false,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "negative",
+       "label": "Negativan",
+       "label_en": "Negative"
+      },
+      {
+       "id": "positive",
+       "label": "Pozitivan",
+       "label_en": "Positive"
       },
       {
        "id": "equivocal",
@@ -380,11 +393,14 @@
      "required": false,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "negative",
+       "label": "Negativan",
+       "label_en": "Negative"
+      },
+      {
+       "id": "positive",
+       "label": "Pozitivan",
+       "label_en": "Positive"
       },
       {
        "id": "equivocal",
@@ -1015,11 +1031,19 @@
      "required": false,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "negative",
+       "label": "Negativan",
+       "label_en": "Negative"
+      },
+      {
+       "id": "positive",
+       "label": "Pozitivan",
+       "label_en": "Positive"
+      },
+      {
+       "id": "equivocal",
+       "label": "Granično (equivocal)",
+       "label_en": "Equivocal"
       },
       {
        "id": "cannot_be_determined",
@@ -1145,11 +1169,24 @@
      "required": true,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "mlh1",
+       "label": "MLH1",
+       "label_en": "MLH1"
+      },
+      {
+       "id": "msh2",
+       "label": "MSH2",
+       "label_en": "MSH2"
+      },
+      {
+       "id": "msh6",
+       "label": "MSH6",
+       "label_en": "MSH6"
+      },
+      {
+       "id": "pms2",
+       "label": "PMS2",
+       "label_en": "PMS2"
       },
       {
        "id": "background_non_neoplastic_tiss",
@@ -1164,6 +1201,12 @@
      "label_en": "MLH1 Result",
      "type": "choice",
      "required": true,
+     "show_if": {
+      "item": "apply",
+      "in": [
+       "mlh1"
+      ]
+     },
      "options": [
       {
        "id": "intact_nuclear_expression",
@@ -1189,6 +1232,12 @@
      "label_en": "MSH2 Result",
      "type": "choice",
      "required": true,
+     "show_if": {
+      "item": "apply",
+      "in": [
+       "msh2"
+      ]
+     },
      "options": [
       {
        "id": "intact_nuclear_expression",
@@ -1214,6 +1263,12 @@
      "label_en": "MSH6 Result",
      "type": "choice",
      "required": true,
+     "show_if": {
+      "item": "apply",
+      "in": [
+       "msh6"
+      ]
+     },
      "options": [
       {
        "id": "intact_nuclear_expression",
@@ -1239,6 +1294,12 @@
      "label_en": "PMS2 Result",
      "type": "choice",
      "required": true,
+     "show_if": {
+      "item": "apply",
+      "in": [
+       "pms2"
+      ]
+     },
      "options": [
       {
        "id": "intact_nuclear_expression",
@@ -1329,11 +1390,19 @@
      "required": false,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "low",
+       "label": "Nizak",
+       "label_en": "Low"
+      },
+      {
+       "id": "high",
+       "label": "Visok",
+       "label_en": "High"
+      },
+      {
+       "id": "equivocal",
+       "label": "Granično (equivocal)",
+       "label_en": "Equivocal"
       },
       {
        "id": "cannot_be_determined",
@@ -1376,11 +1445,14 @@
      "required": false,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "positive",
+       "label": "Pozitivan",
+       "label_en": "Positive"
+      },
+      {
+       "id": "negative",
+       "label": "Negativan",
+       "label_en": "Negative"
       },
       {
        "id": "cannot_be_determined",
@@ -1538,11 +1610,14 @@
      "required": false,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "positive",
+       "label": "Pozitivan",
+       "label_en": "Positive"
+      },
+      {
+       "id": "negative",
+       "label": "Negativan",
+       "label_en": "Negative"
       },
       {
        "id": "cannot_be_determined",
@@ -1700,11 +1775,14 @@
      "required": false,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "positive",
+       "label": "Pozitivan",
+       "label_en": "Positive"
+      },
+      {
+       "id": "negative",
+       "label": "Negativan",
+       "label_en": "Negative"
       },
       {
        "id": "cannot_be_determined",
@@ -1862,11 +1940,14 @@
      "required": false,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "positive",
+       "label": "Pozitivan",
+       "label_en": "Positive"
+      },
+      {
+       "id": "negative",
+       "label": "Negativan",
+       "label_en": "Negative"
       },
       {
        "id": "cannot_be_determined",

@@ -77,8 +77,17 @@
       {
        "id": "wedge_resection",
        "label": "Klinasta resekcija",
-       "label_en": "Wedge resection",
-       "input": "text"
+       "label_en": "Wedge resection"
+      },
+      {
+       "id": "segmentectomy",
+       "label": "Segmentektomija",
+       "label_en": "Segmentectomy"
+      },
+      {
+       "id": "lobectomy",
+       "label": "Lobektomija",
+       "label_en": "Lobectomy"
       },
       {
        "id": "completion_lobectomy",
@@ -88,8 +97,17 @@
       {
        "id": "sleeve_lobectomy",
        "label": "Rukavna (sleeve) lobektomija",
-       "label_en": "Sleeve lobectomy",
-       "input": "text"
+       "label_en": "Sleeve lobectomy"
+      },
+      {
+       "id": "bilobectomy",
+       "label": "Bilobektomija",
+       "label_en": "Bilobectomy"
+      },
+      {
+       "id": "pneumonectomy",
+       "label": "Pulmektomija",
+       "label_en": "Pneumonectomy"
       },
       {
        "id": "major_airway_resection",
@@ -124,11 +142,14 @@
      "required": true,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "right",
+       "label": "Desno",
+       "label_en": "Right"
+      },
+      {
+       "id": "left",
+       "label": "Levo",
+       "label_en": "Left"
       },
       {
        "id": "not_specified",
@@ -590,6 +611,11 @@
        "label_en": "Pulmonary blastoma"
       },
       {
+       "id": "carcinosarcoma",
+       "label": "Karcinosarkom",
+       "label_en": "Carcinosarcoma"
+      },
+      {
        "id": "nut_carcinoma",
        "label": "NUT karcinom",
        "label_en": "NUT carcinoma"
@@ -773,7 +799,7 @@
      "show_if": {
       "item": "histologic_type",
       "in": [
-       "pulmonary_blastoma"
+       "carcinosarcoma"
       ]
      }
     },
@@ -793,7 +819,7 @@
      "show_if": {
       "item": "histologic_type",
       "in": [
-       "pulmonary_blastoma"
+       "carcinosarcoma"
       ]
      }
     },
@@ -926,8 +952,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -954,8 +984,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -987,8 +1021,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -1007,7 +1045,7 @@
      "show_if": {
       "item": "direct_invasion_of_other_structures",
       "in": [
-       "not_identified"
+       "present"
       ]
      },
      "options": [
@@ -1101,8 +1139,17 @@
       {
        "id": "stellate_ganglion",
        "label": "Zvezdasti ganglion",
-       "label_en": "Stellate ganglion",
-       "input": "text"
+       "label_en": "Stellate ganglion"
+      },
+      {
+       "id": "diaphragm",
+       "label": "Dijafragma",
+       "label_en": "Diaphragm"
+      },
+      {
+       "id": "heart",
+       "label": "Srce",
+       "label_en": "Heart"
       },
       {
        "id": "great_vessels",
@@ -1122,8 +1169,22 @@
       {
        "id": "subclavian_vessels",
        "label": "Subklavijalni krvni sudovi",
-       "label_en": "Subclavian vessels",
-       "input": "text"
+       "label_en": "Subclavian vessels"
+      },
+      {
+       "id": "thymus",
+       "label": "Timus",
+       "label_en": "Thymus"
+      },
+      {
+       "id": "trachea",
+       "label": "Traheja",
+       "label_en": "Trachea"
+      },
+      {
+       "id": "carina",
+       "label": "Karina",
+       "label_en": "Carina"
       },
       {
        "id": "recurrent_laryngeal_nerve",
@@ -1133,14 +1194,22 @@
       {
        "id": "vagus_nerve",
        "label": "Vagusni nerv",
-       "label_en": "Vagus nerve",
-       "input": "text"
+       "label_en": "Vagus nerve"
+      },
+      {
+       "id": "esophagus",
+       "label": "Jednjak",
+       "label_en": "Esophagus"
       },
       {
        "id": "vertebral_body",
        "label": "Telo pršljena",
-       "label_en": "Vertebral body",
-       "input": "text"
+       "label_en": "Vertebral body"
+      },
+      {
+       "id": "lamina",
+       "label": "Lamina",
+       "label_en": "Lamina"
       },
       {
        "id": "spinal_canal",
@@ -1171,8 +1240,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -1191,7 +1264,7 @@
      "show_if": {
       "item": "treatment_effect",
       "in": [
-       "not_identified"
+       "present"
       ]
      },
      "options": [
@@ -1224,7 +1297,7 @@
      "show_if": {
       "item": "treatment_effect",
       "in": [
-       "not_identified"
+       "present"
       ]
      },
      "options": [
@@ -1257,7 +1330,7 @@
      "show_if": {
       "item": "treatment_effect",
       "in": [
-       "not_identified"
+       "present"
       ]
      },
      "options": [
@@ -1285,14 +1358,31 @@
      "id": "inflammation",
      "label": "Inflamacija",
      "label_en": "Inflammation",
-     "type": "text",
+     "type": "choice",
      "required": false,
      "show_if": {
       "item": "treatment_effect",
       "in": [
-       "not_identified"
+       "present"
       ]
-     }
+     },
+     "options": [
+      {
+       "id": "mild",
+       "label": "Blag",
+       "label_en": "Mild"
+      },
+      {
+       "id": "moderate",
+       "label": "Umeren",
+       "label_en": "Moderate"
+      },
+      {
+       "id": "severe",
+       "label": "Težak",
+       "label_en": "Severe"
+      }
+     ]
     },
     {
      "id": "lymphatic_and_or_vascular_invasion",
@@ -1303,24 +1393,29 @@
      "note": "H",
      "options": [
       {
-       "id": "not_identified_lymphatic_invas",
-       "label": "Nije identifikovano – prisutna limfna invazija",
-       "label_en": "Not identified – lymphatic invasion present"
+       "id": "not_identified",
+       "label": "Nije identifikovano",
+       "label_en": "Not identified"
       },
       {
-       "id": "not_identified_arterial_invasi",
-       "label": "Nije identifikovano – prisutna arterijska invazija",
-       "label_en": "Not identified – arterial invasion present"
+       "id": "present_lymphatic_invasion_pre",
+       "label": "Prisutno – prisutna limfna invazija",
+       "label_en": "Present – lymphatic invasion present"
       },
       {
-       "id": "not_identified_venous_invasion",
-       "label": "Nije identifikovano – prisutna venska invazija",
-       "label_en": "Not identified – venous invasion present"
+       "id": "present_arterial_invasion_pres",
+       "label": "Prisutno – prisutna arterijska invazija",
+       "label_en": "Present – arterial invasion present"
       },
       {
-       "id": "not_identified_other",
-       "label": "Nije identifikovano – drugo (navesti)",
-       "label_en": "Not identified – other (specify)",
+       "id": "present_venous_invasion_presen",
+       "label": "Prisutno – prisutna venska invazija",
+       "label_en": "Present – venous invasion present"
+      },
+      {
+       "id": "present_other",
+       "label": "Prisutno – drugo (navesti)",
+       "label_en": "Present – other (specify)",
        "input": "text"
       },
       {
@@ -1645,8 +1740,12 @@
       {
        "id": "not_included",
        "label": "Nije uključeno",
-       "label_en": "Not included",
-       "input": "text"
+       "label_en": "Not included"
+      },
+      {
+       "id": "included",
+       "label": "Uključeno",
+       "label_en": "Included"
       }
      ]
     },
@@ -1659,7 +1758,7 @@
      "show_if": {
       "item": "lymph_node_from_prior_procedures",
       "in": [
-       "not_included"
+       "included"
       ]
      }
     },
@@ -1962,8 +2061,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -2592,7 +2695,8 @@
        "label_en": "pM1 (subgroup cannot be determined)",
        "code": "pM1"
       }
-     ]
+     ],
+     "suggest": "generic_pm"
     }
    ]
   },
@@ -2655,6 +2759,11 @@
        "label": "Fibroza (navesti obrazac, ako se može razaznati)",
        "label_en": "Fibrosis (specify pattern if discernable)",
        "input": "text"
+      },
+      {
+       "id": "emphysema",
+       "label": "Emfizem",
+       "label_en": "Emphysema"
       },
       {
        "id": "other",

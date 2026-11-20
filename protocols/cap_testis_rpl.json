@@ -199,12 +199,21 @@
       },
       {
        "id": "teratoma_with_somatic_type_mal_2",
-       "label": "Teratom sa malignitetom somatskog tipa – neuroektodermalni tumor embrionalnog tipa",
-       "label_en": "Teratoma with somatic-type malignancy – embryonic-type neuroectodermal tumor",
-       "input": "text"
+       "label": "Teratom sa malignitetom somatskog tipa – adenokarcinom",
+       "label_en": "Teratoma with somatic-type malignancy – adenocarcinoma"
       },
       {
        "id": "teratoma_with_somatic_type_mal_3",
+       "label": "Teratom sa malignitetom somatskog tipa – neuroektodermalni tumor embrionalnog tipa",
+       "label_en": "Teratoma with somatic-type malignancy – embryonic-type neuroectodermal tumor"
+      },
+      {
+       "id": "teratoma_with_somatic_type_mal_4",
+       "label": "Teratom sa malignitetom somatskog tipa – rabdomiosarkom",
+       "label_en": "Teratoma with somatic-type malignancy – rhabdomyosarcoma"
+      },
+      {
+       "id": "teratoma_with_somatic_type_mal_5",
        "label": "Teratom sa malignitetom somatskog tipa – drugo (navesti)",
        "label_en": "Teratoma with somatic-type malignancy – other (specify)",
        "input": "text"
@@ -617,8 +626,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -891,7 +904,8 @@
        "label_en": "pM1 (subcategory cannot be determined)",
        "code": "pM1"
       }
-     ]
+     ],
+     "suggest": "generic_pm"
     }
    ]
   },

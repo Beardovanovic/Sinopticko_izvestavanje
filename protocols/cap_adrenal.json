@@ -63,8 +63,17 @@
       {
        "id": "conn_syndrome",
        "label": "Konov sindrom",
-       "label_en": "Conn syndrome",
-       "input": "text"
+       "label_en": "Conn syndrome"
+      },
+      {
+       "id": "virilization",
+       "label": "Virilizacija",
+       "label_en": "Virilization"
+      },
+      {
+       "id": "feminization",
+       "label": "Feminizacija",
+       "label_en": "Feminization"
       },
       {
        "id": "weight_loss",
@@ -123,11 +132,19 @@
      "required": true,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "right",
+       "label": "Desno",
+       "label_en": "Right"
+      },
+      {
+       "id": "left",
+       "label": "Levo",
+       "label_en": "Left"
+      },
+      {
+       "id": "bilateral",
+       "label": "Obostrano",
+       "label_en": "Bilateral"
       },
       {
        "id": "other",
@@ -309,8 +326,37 @@
       {
        "id": "invades_into_or_through_the_ad",
        "label": "Invadira u kapsulu ili kroz kapsulu nadbubrežne žlezde, bez invazije periadrenalnog masnog tkiva",
-       "label_en": "Invades into or through the adrenal capsule, with no peri-adrenal adipose tissue invasion",
-       "input": "text"
+       "label_en": "Invades into or through the adrenal capsule, with no peri-adrenal adipose tissue invasion"
+      },
+      {
+       "id": "kidney",
+       "label": "Bubreg",
+       "label_en": "Kidney"
+      },
+      {
+       "id": "pancreas",
+       "label": "Pankreas",
+       "label_en": "Pancreas"
+      },
+      {
+       "id": "liver",
+       "label": "Jetra",
+       "label_en": "Liver"
+      },
+      {
+       "id": "spleen",
+       "label": "Slezina",
+       "label_en": "Spleen"
+      },
+      {
+       "id": "diaphragm",
+       "label": "Dijafragma",
+       "label_en": "Diaphragm"
+      },
+      {
+       "id": "stomach",
+       "label": "Želudac",
+       "label_en": "Stomach"
       },
       {
        "id": "peri_adrenal_adipose_tissue",
@@ -391,15 +437,18 @@
      "id": "tumor_description",
      "label": "Opis tumora",
      "label_en": "Tumor Description",
-     "type": "choice",
+     "type": "multi",
      "required": false,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "hemorrhagic",
+       "label": "Hemoragični",
+       "label_en": "Hemorrhagic"
+      },
+      {
+       "id": "necrotic",
+       "label": "Nekrotičan",
+       "label_en": "Necrotic"
       },
       {
        "id": "other",
@@ -670,8 +719,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -943,14 +996,22 @@
       {
        "id": "none_identified",
        "label": "Nije identifikovano",
-       "label_en": "None identified",
-       "input": "text"
+       "label_en": "None identified"
+      },
+      {
+       "id": "hemorrhage",
+       "label": "Krvarenje",
+       "label_en": "Hemorrhage"
       },
       {
        "id": "cystic_change",
        "label": "Cistična promena",
-       "label_en": "Cystic change",
-       "input": "text"
+       "label_en": "Cystic change"
+      },
+      {
+       "id": "calcifications",
+       "label": "Kalcifikacije",
+       "label_en": "Calcifications"
       },
       {
        "id": "other",
@@ -986,6 +1047,11 @@
        "input": "text"
       },
       {
+       "id": "pending",
+       "label": "U toku",
+       "label_en": "Pending"
+      },
+      {
        "id": "not_applicable",
        "label": "Nije primenljivo",
        "label_en": "Not applicable"
@@ -998,14 +1064,22 @@
       {
        "id": "melan_a",
        "label": "Melan-A",
-       "label_en": "Melan-A",
-       "input": "text"
+       "label_en": "Melan-A"
+      },
+      {
+       "id": "calretinin",
+       "label": "Kalretinin",
+       "label_en": "Calretinin"
       },
       {
        "id": "alpha_inhibin",
        "label": "Alfa-inhibin",
-       "label_en": "Alpha-inhibin",
-       "input": "text"
+       "label_en": "Alpha-inhibin"
+      },
+      {
+       "id": "synaptophysin",
+       "label": "Sinaptofizin",
+       "label_en": "Synaptophysin"
       },
       {
        "id": "other_2",
@@ -1023,11 +1097,9 @@
      "required": false,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "overexpression",
+       "label": "Prekomerna ekspresija",
+       "label_en": "Overexpression"
       },
       {
        "id": "global_loss",
@@ -1057,8 +1129,12 @@
       {
        "id": "nuclear_and_cytoplasmic_reacti",
        "label": "Nuklearna i citoplazmatska reaktivnost",
-       "label_en": "Nuclear and cytoplasmic reactivity",
-       "input": "text"
+       "label_en": "Nuclear and cytoplasmic reactivity"
+      },
+      {
+       "id": "membranous",
+       "label": "Membranski",
+       "label_en": "Membranous"
       },
       {
        "id": "other",

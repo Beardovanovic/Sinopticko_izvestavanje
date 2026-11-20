@@ -323,8 +323,12 @@
       {
        "id": "asco_cap_er_scoring_criteria",
        "label": "ASCO / CAP kriterijumi bodovanja za ER",
-       "label_en": "ASCO / CAP ER scoring criteria",
-       "input": "text"
+       "label_en": "ASCO / CAP ER scoring criteria"
+      },
+      {
+       "id": "allred",
+       "label": "Allred",
+       "label_en": "Allred"
       },
       {
        "id": "other_scoring_system",
@@ -342,7 +346,7 @@
      "show_if": {
       "item": "er_scoring_system",
       "in": [
-       "asco_cap_er_scoring_criteria"
+       "allred"
       ]
      }
     },
@@ -355,7 +359,7 @@
      "show_if": {
       "item": "er_scoring_system",
       "in": [
-       "asco_cap_er_scoring_criteria"
+       "allred"
       ]
      }
     },
@@ -368,7 +372,7 @@
      "show_if": {
       "item": "er_scoring_system",
       "in": [
-       "asco_cap_er_scoring_criteria"
+       "allred"
       ]
      }
     },
@@ -633,8 +637,12 @@
       {
        "id": "asco_cap_pgr_scoring_criteria",
        "label": "ASCO / CAP kriterijumi bodovanja za PgR",
-       "label_en": "ASCO / CAP PgR Scoring Criteria",
-       "input": "text"
+       "label_en": "ASCO / CAP PgR Scoring Criteria"
+      },
+      {
+       "id": "allred",
+       "label": "Allred",
+       "label_en": "Allred"
       },
       {
        "id": "other_scoring_system",
@@ -652,7 +660,7 @@
      "show_if": {
       "item": "pgr_scoring_system",
       "in": [
-       "asco_cap_pgr_scoring_criteria"
+       "allred"
       ]
      }
     },
@@ -665,7 +673,7 @@
      "show_if": {
       "item": "pgr_scoring_system",
       "in": [
-       "asco_cap_pgr_scoring_criteria"
+       "allred"
       ]
      }
     },
@@ -678,7 +686,7 @@
      "show_if": {
       "item": "pgr_scoring_system",
       "in": [
-       "asco_cap_pgr_scoring_criteria"
+       "allred"
       ]
      }
     },
@@ -861,11 +869,9 @@
      },
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "0",
+       "label": "0",
+       "label_en": "0"
       },
       {
        "id": "1",
@@ -1007,8 +1013,12 @@
       {
        "id": "not_performed",
        "label": "Nije urađeno",
-       "label_en": "Not performed",
-       "input": "text"
+       "label_en": "Not performed"
+      },
+      {
+       "id": "pending",
+       "label": "U toku",
+       "label_en": "Pending"
       },
       {
        "id": "negative",
@@ -1128,8 +1138,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "other",
@@ -1148,7 +1162,7 @@
      "show_if": {
       "item": "heterogeneity",
       "in": [
-       "not_identified"
+       "present"
       ]
      }
     },
@@ -1161,16 +1175,14 @@
      "show_if": {
       "item": "heterogeneity",
       "in": [
-       "not_identified"
+       "present"
       ]
      },
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "0",
+       "label": "0",
+       "label_en": "0"
       },
       {
        "id": "1",
@@ -1203,7 +1215,7 @@
      "show_if": {
       "item": "heterogeneity",
       "in": [
-       "not_identified"
+       "present"
       ]
      }
     },
@@ -1694,15 +1706,18 @@
      "id": "fixative",
      "label": "Fiksativ",
      "label_en": "Fixative",
-     "type": "choice",
+     "type": "multi",
      "required": false,
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "formalin",
+       "label": "Formalin",
+       "label_en": "Formalin"
+      },
+      {
+       "id": "decalcification",
+       "label": "Dekalcifikacija",
+       "label_en": "Decalcification"
       },
       {
        "id": "other",
@@ -1788,8 +1803,22 @@
       {
        "id": "not_applicable",
        "label": "Nije primenljivo",
-       "label_en": "Not applicable",
-       "input": "text"
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "sp1",
+       "label": "SP1",
+       "label_en": "SP1"
+      },
+      {
+       "id": "6f11",
+       "label": "6F11",
+       "label_en": "6F11"
+      },
+      {
+       "id": "1d5",
+       "label": "1D5",
+       "label_en": "1D5"
       },
       {
        "id": "other",
@@ -1897,8 +1926,37 @@
       {
        "id": "not_applicable",
        "label": "Nije primenljivo",
-       "label_en": "Not applicable",
-       "input": "text"
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "1e2",
+       "label": "1E2",
+       "label_en": "1E2"
+      },
+      {
+       "id": "636",
+       "label": "636",
+       "label_en": "636"
+      },
+      {
+       "id": "16",
+       "label": "16",
+       "label_en": "16"
+      },
+      {
+       "id": "1a6",
+       "label": "1A6",
+       "label_en": "1A6"
+      },
+      {
+       "id": "1294",
+       "label": "1294",
+       "label_en": "1294"
+      },
+      {
+       "id": "312",
+       "label": "312",
+       "label_en": "312"
       },
       {
        "id": "other",
@@ -1984,8 +2042,32 @@
       {
        "id": "not_applicable",
        "label": "Nije primenljivo",
-       "label_en": "Not applicable",
-       "input": "text"
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "4b5",
+       "label": "4B5",
+       "label_en": "4B5"
+      },
+      {
+       "id": "herceptest",
+       "label": "HercepTest",
+       "label_en": "HercepTest"
+      },
+      {
+       "id": "a0485",
+       "label": "A0485",
+       "label_en": "A0485"
+      },
+      {
+       "id": "sp3",
+       "label": "SP3",
+       "label_en": "SP3"
+      },
+      {
+       "id": "cb11",
+       "label": "CB11",
+       "label_en": "CB11"
       },
       {
        "id": "other",
@@ -2198,8 +2280,22 @@
       {
        "id": "not_applicable",
        "label": "Nije primenljivo (nije urađeno)",
-       "label_en": "Not applicable (not performed)",
-       "input": "text"
+       "label_en": "Not applicable (not performed)"
+      },
+      {
+       "id": "mib1",
+       "label": "MIB1",
+       "label_en": "MIB1"
+      },
+      {
+       "id": "sp6",
+       "label": "SP6",
+       "label_en": "SP6"
+      },
+      {
+       "id": "mm1",
+       "label": "MM1",
+       "label_en": "MM1"
       },
       {
        "id": "30_9",
@@ -2229,8 +2325,12 @@
       {
        "id": "not_performed",
        "label": "Nije urađeno",
-       "label_en": "Not performed",
-       "input": "text"
+       "label_en": "Not performed"
+      },
+      {
+       "id": "performed",
+       "label": "Urađeno",
+       "label_en": "Performed"
       }
      ]
     },
@@ -2243,7 +2343,7 @@
      "show_if": {
       "item": "image_analysis",
       "in": [
-       "not_performed"
+       "performed"
       ]
      }
     },
@@ -2251,21 +2351,24 @@
      "id": "biomarkers_scored_by_image_analysis",
      "label": "Biomarkeri ocenjeni analizom slike",
      "label_en": "Biomarkers Scored by Image Analysis",
-     "type": "choice",
+     "type": "multi",
      "required": false,
      "show_if": {
       "item": "image_analysis",
       "in": [
-       "not_performed"
+       "performed"
       ]
      },
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "er",
+       "label": "ER",
+       "label_en": "ER"
+      },
+      {
+       "id": "pgr",
+       "label": "PgR",
+       "label_en": "PgR"
       },
       {
        "id": "her2_by_ihc",

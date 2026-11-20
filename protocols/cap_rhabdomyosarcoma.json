@@ -156,8 +156,12 @@
       {
        "id": "cranial_parameningeal",
        "label": "Kranijalno / parameningealno",
-       "label_en": "Cranial / parameningeal",
-       "input": "text"
+       "label_en": "Cranial / parameningeal"
+      },
+      {
+       "id": "extremity",
+       "label": "Ekstremitet",
+       "label_en": "Extremity"
       },
       {
        "id": "genitourinary",
@@ -167,8 +171,12 @@
       {
        "id": "head_and_neck",
        "label": "Glava i vrat (osim parameningealno)",
-       "label_en": "Head and neck (excluding parameningeal)",
-       "input": "text"
+       "label_en": "Head and neck (excluding parameningeal)"
+      },
+      {
+       "id": "orbit",
+       "label": "Orbita",
+       "label_en": "Orbit"
       },
       {
        "id": "other",
@@ -240,17 +248,24 @@
      "note": "D",
      "options": [
       {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "embryonal",
+       "label": "Embrionalni",
+       "label_en": "Embryonal"
+      },
+      {
+       "id": "alveolar",
+       "label": "Alveolarni",
+       "label_en": "Alveolar"
       },
       {
        "id": "spindle_cell_sclerosing",
        "label": "Vretenastoćelijski / sklerozirajući",
-       "label_en": "Spindle cell / sclerosing",
-       "input": "text"
+       "label_en": "Spindle cell / sclerosing"
+      },
+      {
+       "id": "ectomesenchymoma",
+       "label": "Ektomezenhimom",
+       "label_en": "Ectomesenchymoma"
       },
       {
        "id": "rhabdomyosarcoma_not_otherwise",
@@ -315,8 +330,12 @@
       {
        "id": "not_identified",
        "label": "Nije identifikovano",
-       "label_en": "Not identified",
-       "input": "text"
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present"
       },
       {
        "id": "cannot_be_determined",
@@ -340,7 +359,7 @@
      "show_if": {
       "item": "treatment_effect",
       "in": [
-       "not_identified"
+       "present"
       ]
      },
      "options": [
@@ -373,7 +392,7 @@
      "show_if": {
       "item": "treatment_effect",
       "in": [
-       "not_identified"
+       "present"
       ]
      },
      "options": [
@@ -1044,8 +1063,12 @@
       {
        "id": "not_performed",
        "label": "Nije urađeno",
-       "label_en": "Not performed",
-       "input": "text"
+       "label_en": "Not performed"
+      },
+      {
+       "id": "pending",
+       "label": "U toku",
+       "label_en": "Pending"
       },
       {
        "id": "dicer1_mutation",
