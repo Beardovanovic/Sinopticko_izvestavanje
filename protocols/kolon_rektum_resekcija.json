@@ -1,0 +1,456 @@
+{
+  "id": "colorectal_res",
+  "title": "Kolon i rektum – karcinom (resekcija)",
+  "report_title": "Sinoptički izveštaj: primarni karcinom kolona i/ili rektuma – resekcija",
+  "source": "CAP ColoRectal 4.4.0.1 (septembar 2025)",
+  "version": "4.4.0.1-sr1",
+  "staging": "AJCC 8",
+  "summary": "tnm",
+  "notes": {
+    "A": {
+      "title": "Mezorektalni omotač",
+      "text": "- Odnosi se na karcinome rektuma, uglavnom kod niske prednje i abdominoperinealne resekcije.\n- Nepokriveni (neperitonealizovani) deo površine svežeg preparata pregledati cirkumferentno; ceo preparat ocenjuje se prema **najlošijem području**.\n- **Kompletan**: voluminozan, gladak mezorektum sa samo manjim neravninama, bez defekata površine dubljih od 5 mm, bez konusnog suženja ka distalnoj margini, glatka cirkumferentna margina na poprečnim presecima.\n- **Skoro kompletan**: umeren volumen, defekti površine > 5 mm koji ne dosežu muscularis propriju; muscularis propria vidljiva samo na mestu pripoja levatora ani.\n- **Nekompletan**: mali volumen mezorektuma, defekti do muscularis proprie, veoma nepravilna cirkumferentna margina na presecima.\n- Kompletnost mezorektuma je pokazatelj kvaliteta hirurgije i predviđa lokalni recidiv i udaljene metastaze."
+    },
+    "B": {
+      "title": "Anatomska lokalizacija",
+      "text": "- Protokol obuhvata karcinome kolona i rektuma; ne odnosi se na karcinome apendiksa i neuroendokrine neoplazme niskog gradusa.\n- Desni kolon: cekum i ascendentni kolon; levi kolon: descendentni i sigmoidni kolon.\n- Tumor koji zahvata dva segmenta pripisuje se pretežno zahvaćenom; pri jednakom zahvatanju – „preklapajuća” lezija.\n- Tumor je **rektalni** ako mu je donja ivica < 16 cm od analne ivice ili ako se bilo koji deo nalazi u području snabdevanja gornjom rektalnom arterijom. „Rektosigmoidni” koristiti kada se rektum i sigmoid ne mogu razgraničiti.\n- Prelaz sigmoida u rektum obeležava spajanje tenija; rektum se završava u nivou anorektalnog prstena.\n- Prednja peritonealna refleksija je na granici srednje i donje trećine rektuma (lateralna je više, zadnja još više).\n- Tumori **ispod prednje refleksije** imaju cirkumferentnu (360°) radijalnu marginu; tumori iznad nje mogu imati radijalnu marginu, serozu ili oboje. Uz položaj prema refleksiji poželjno je navesti da li je tumor prednji, bočni ili zadnji."
+    },
+    "C": {
+      "title": "Histološki tip",
+      "text": "- Koristiti **SZO (WHO) klasifikaciju**.\n- Karcinom sa ćelijama prstena pečatnjaka i slabo diferentovani neuroendokrini karcinomi (krupnoćelijski i sitnoćelijski) imaju lošiju prognozu nezavisno od stadijuma.\n- **Medularni karcinom** je snažno udružen sa MSI-H statusom (sporadično ili kod Linčovog sindroma), raste solidno, gnezdasto, organoidno ili trabekularno bez neuroendokrinih IHC karakteristika, ima izražene intratumorske limfocite i bolju prognozu.\n- **Mikropapilarni karcinom**: male zbijene grupe u prostorima nalik pukotinama, često uz konvencionalni adenokarcinom; udružen sa LVI i nodalnim metastazama.\n- **Nazubljeni (serrated) adenokarcinom**: izražena nazubljenost, bazalna jedra, eozinofilna citoplazma, minimalna luminalna nekroza; može biti agresivniji od konvencionalnog.\n- Dodatne opisne podatke uneti u komentar histološkog tipa."
+    },
+    "D": {
+      "title": "Histološki gradus",
+      "text": "- Koristi se četvorostepena šema (AJCC 8), uprkos poznatoj varijabilnosti među posmatračima.\n- **G1**: > 95% formiranja žlezda; **G2**: 50–95%; **G3**: < 50%; **G4**: bez formiranja žlezda ili mucina i bez skvamozne ili neuroendokrine diferencijacije.\n- Gradiranje se primenjuje na adenokarcinom NOS, ne na histološke varijante.\n- Medularni karcinom se ponaša kao tumor niskog gradusa i kada izgleda slabo diferentovano.\n- Šema se ne primenjuje na slabo diferentovane neuroendokrine karcinome."
+    },
+    "E": {
+      "title": "pTNM klasifikacija i invazija submukoze",
+      "text": "- „p” označava patološki stadijum: pT zahteva adekvatnu resekciju, pN adekvatno uzorkovanje čvorova, pM mikroskopsku potvrdu udaljene lezije.\n- **(m)** – multipli sinhroni tumori; **y** – posle neoadjuvantne terapije; **r** – recidiv.\n- **pTis** (intramukozni karcinom) zahvata laminu propriju ili muscularis mucosae bez prodora kroz nju.\n- Dubinu invazije submukoze poželjno je **direktno izmeriti** (umesto Haggitt/Kikuchi nivoa): < 1 mm nosi minimalan rizik nodalnih metastaza, ≥ 2 mm značajan. Ako je muscularis mucosae razorena, meriti od linije kroz očuvanu muskularis mukozu na ivicama tumora ili od površine tumora.\n- **pT4a** (seroza): tumor na površini seroze, slobodne tumorske ćelije uz eroziju/reakciju mezotela, ili perforacija sa tumorom kontinuirano kroz inflamaciju do seroze. Ako je tumor < 1 mm od seroze uz reakciju – dodatni nivoi; bez zahvatanja seroze – pT3.\n- **pT4b**: direktna invazija susednih organa/struktura (kod rektuma i spoljašnjeg sfinktera ili levatora ani). Intramuralno širenje u susedni segment ili analni kanal ne menja pT. Makroskopska adherencija bez tumora mikroskopski klasifikuje se prema dubini invazije zida.\n- Tumor u venama ili limfnim sudovima ne menja pT.\n- Tumorski depoziti bez zahvatanja čvorova – **N1c**; ITC (< 0,2 mm) – N0; depoziti 0,2–2,0 mm u čvoru – nodalno zahvatanje.\n- Kod karcinoma rektuma metastaze u spoljašnjim ili zajedničkim ilijačnim čvorovima su **M1**."
+    },
+    "F": {
+      "title": "Perforacija",
+      "text": "- Perforacija tumora je retka (oko 2,6–9%), ali nosi visok bolnički morbiditet i mortalitet; češća je kod starijih bolesnika.\n- Perforacija nezahvaćenog kolona proksimalno od opstruktivnog tumora takođe je udružena sa visokim mortalitetom (peritonitis, sepsa).\n- Makroskopska perforacija kroz tumor povezana je sa kriterijumom za pT4a (videti napomenu E)."
+    },
+    "G": {
+      "title": "Limfna i/ili vaskularna i perineuralna invazija",
+      "text": "- Invaziju **malih sudova** prijaviti odvojeno od invazije **velikih (venskih)** sudova.\n- Mali sudovi: limfni sudovi, kapilari i postkapilarne venule – prostori obloženi endotelom bez sloja glatkih mišića ili elastične lamine (D2-40 pomaže kod limfnih sudova).\n- Venska invazija: prostori sa slojem glatkih mišića ili elastičnom laminom, uključujući ograničene tumorske čvoriće okružene elastičnom laminom.\n- **Ekstramuralna** venska invazija (van muscularis proprie) je nepovoljan prognostički faktor; značaj intramuralne je manje jasan.\n- Na vensku invaziju ukazuju tumor uz arteriju bez prateće vene („siroče arterija”) i izduženi čvorići koji prodiru u perikolično masno tkivo („isturen jezik”); elastično bojenje povećava otkrivanje 2–3 puta.\n- **Perineuralna invazija** je nezavisan nepovoljan prognostički pokazatelj."
+    },
+    "H": {
+      "title": "Tumorsko pupljenje (tumor budding)",
+      "text": "- Tumorski pupoljak je pojedinačna ćelija ili grupa od **manje od 5 ćelija** na invazivnom frontu.\n- Broji se na **H&E**; keratinska IHC može pomoći kada inflamacija prikriva pupoljke, ali se skor određuje na H&E.\n- Pregledati sve preparate sa invazivnim tumorom i izabrati „hotspot”; brojati u polju površine **0,785 mm²** (na mnogim mikroskopima polje objektiva 20×); za druge mikroskope broj podeliti faktorom normalizacije iz ITBCC tabele.\n- Navesti i ukupan broj i trostepeni skor: **nizak (0–4)**, **intermedijarni (5–9)**, **visok (≥ 10)**.\n- Obavezno za konvencionalni adenokarcinom (dobro ili umereno diferentovan); ne procenjuje se kod mikropapilarnog, karcinoma sa ćelijama prstena pečatnjaka, mucinoznog i slabo diferentovanog karcinoma, osim ako postoji konvencionalna dobro/umereno diferentovana komponenta.\n- Visok skor je faktor rizika za nodalne metastaze (posebno kod karcinoma u polipu) i može uticati na odluku o hemioterapiji u stadijumu II."
+    },
+    "I": {
+      "title": "Polipi",
+      "text": "- Karcinom može nastati u adenomskim (tubularni, tubulovilozni, vilozni) ili nazubljenim polipima (sesilna nazubljena lezija, tradicionalni nazubljeni adenom).\n- Sesilne nazubljene lezije tokom progresije mogu razviti citološku displaziju nalik tubularnom adenomu i smatraju se prekursorima MSI-H adenokarcinoma desnog kolona."
+    },
+    "J": {
+      "title": "Efekat terapije",
+      "text": "- Značajno uglavnom kod karcinoma rektuma lečenih neoadjuvantnom hemioradioterapijom.\n- Potpuno iskorenjenje tumora ima bolju prognozu – preparat temeljno uzorkovati uz pažljiv pregled mesta tumora; minimalna rezidualna bolest ima bolju prognozu od makroskopske.\n- Modifikovana Ryan šema: **0** – bez vijabilnih ćelija; **1** – pojedinačne ćelije ili retke male grupe; **2** – rezidualni karcinom sa evidentnom regresijom; **3** – opsežan rezidualni karcinom bez evidentne regresije.\n- Regresija se ocenjuje **samo u primarnom tumoru**, ne u metastazama u čvorovima.\n- Acelularna jezera mucina posle terapije smatraju se iskorenjenim tumorom – ne koriste se za pT i ne računaju se kao pozitivni čvorovi."
+    },
+    "K": {
+      "title": "Margine",
+      "text": "- Pre obeležavanja tušem pregledati serozu (naboranost i drugi znaci zahvatanja); seroza **nije hirurška margina**. Obeležene margine navesti u makroskopskom opisu.\n- **Radijalnu marginu** procenjivati gde god segment nije potpuno pokriven peritoneumom – to je adventicijalna margina mekog tkiva najbliža najdubljem delu tumora; u donjem rektumu je cirkumferentna.\n- Radijalna margina je **pozitivna ako je tumor ≤ 1 mm** od obeležene neperitonealizovane površine, negativna ako je > 1 mm.\n- Za intranodalni ili intravaskularni tumor ≤ 1 mm od radijalne margine podaci su ograničeni; lokalni recidiv možda je sličan kao kod negativne margine.\n- Proksimalna i distalna margina uzorkuju se longitudinalnim (normalnim na marginu) ili „en face” presecima.\n- Distalna margina od **2 cm** smatra se adekvatnom kod niske prednje resekcije (kod T1 i T2 može biti dovoljan 1 cm).\n- Kod karcinoma u kolitisu margine procenjivati i na displaziju i aktivnu inflamaciju.\n- Proksimalna, distalna i radijalna/mezenterična margina moraju se navesti za sve resekcije."
+    },
+    "L": {
+      "title": "Tumorski depoziti",
+      "text": "- Tumorski depozit je tumorsko žarište u perikoličnom, perirektalnom ili susednom mezenteričnom masnom tkivu, u području limfne drenaže primarnog tumora, **bez prepoznatljivog limfnog tkiva ili vaskularne strukture**.\n- Ako se uoči zid ili ostatak krvnog suda – klasifikovati kao vensku invaziju; ako je oko većeg nerva – kao perineuralnu invaziju.\n- Veličina i oblik ne utiču na klasifikaciju.\n- Depoziti bez zahvaćenih čvorova – **N1c**, bez obzira na T kategoriju (po pravilu indikacija za adjuvantnu terapiju).\n- Ako postoje i pozitivni čvorovi, dodeliti N1a/N1b (ne N1c), ali **broj depozita ipak navesti**.\n- Posle neoadjuvantne terapije termin koristiti oprezno – žarišta mogu biti rezidualni primarni tumor sa nepotpunim odgovorom."
+    },
+    "M": {
+      "title": "Dodatne (ancilarne) studije",
+      "text": "- Preporučuje se **univerzalno testiranje** MSI i/ili imunohistohemija MMR proteina.\n- Sa MSI-H su udruženi: desna lokalizacija, intratumorski limfociti, reakcija nalik Kronovoj bolesti, potiskujuće ivice, mucinozna/medularna histologija ili ćelije prstena pečatnjaka, intratumorska heterogenost.\n- Rezultate biomarkera navesti prema CAP Colorectal Biomarker šablonu; studije u toku navesti u komentaru.\n- Ostala molekularna testiranja (KRAS, BRAF, HER2 i dr.) obuhvaćena su CAP protokolom za biomarkere kolona i rektuma."
+    }
+  },
+  "sections": [
+    {
+      "id": "specimen",
+      "title": "Preparat",
+      "items": [
+        {"id": "procedure", "label": "Procedura", "type": "choice", "required": true, "options": [
+          {"id": "right_hemi", "label": "Desna hemikolektomija"},
+          {"id": "transverse", "label": "Transverzalna kolektomija"},
+          {"id": "left_hemi", "label": "Leva hemikolektomija"},
+          {"id": "sigmoid", "label": "Sigmoidektomija"},
+          {"id": "lar", "label": "Niska prednja resekcija"},
+          {"id": "total", "label": "Totalna abdominalna kolektomija"},
+          {"id": "apr", "label": "Abdominoperinealna resekcija"},
+          {"id": "other", "label": "Drugo (navesti)", "input": "text"},
+          {"id": "ns", "label": "Nije navedeno"}
+        ]},
+        {"id": "tumor_site", "note": "B", "label": "Lokalizacija tumora", "type": "multi", "required": true, "options": [
+          {"id": "cecum", "label": "Cekum"},
+          {"id": "icv", "label": "Ileocekalna valvula"},
+          {"id": "ascending", "label": "Ascendentni kolon"},
+          {"id": "hepatic", "label": "Hepatična fleksura"},
+          {"id": "transverse", "label": "Transverzalni kolon"},
+          {"id": "splenic", "label": "Lijenalna fleksura"},
+          {"id": "descending", "label": "Descendentni kolon"},
+          {"id": "sigmoid", "label": "Sigmoidni kolon"},
+          {"id": "rectosigmoid", "label": "Rektosigmoidni prelaz"},
+          {"id": "rectum", "label": "Rektum"},
+          {"id": "other", "label": "Drugo (navesti)", "input": "text"}
+        ]},
+        {"id": "mesorectum", "note": "A", "label": "Makroskopska procena mezorektuma", "type": "choice", "required": true,
+         "show_if": {"item": "tumor_site", "in": ["rectum"]}, "options": [
+          {"id": "na", "label": "Nije primenljivo"},
+          {"id": "complete", "label": "Kompletan"},
+          {"id": "near", "label": "Skoro kompletan"},
+          {"id": "incomplete", "label": "Nekompletan"},
+          {"id": "cnd", "label": "Ne može se odrediti (navesti)", "input": "text"}
+        ]}
+      ]
+    },
+    {
+      "id": "tumor",
+      "title": "Tumor",
+      "items": [
+        {"id": "rectal_location", "note": "B", "label": "Lokalizacija tumora rektuma", "type": "choice", "required": true,
+         "show_if": {"item": "tumor_site", "in": ["rectum"]}, "options": [
+          {"id": "above", "label": "U celosti iznad prednje peritonealne refleksije"},
+          {"id": "below", "label": "U celosti ispod prednje peritonealne refleksije"},
+          {"id": "straddles", "label": "Prelazi preko prednje peritonealne refleksije"},
+          {"id": "ns", "label": "Nije navedeno"},
+          {"id": "cnd", "label": "Ne može se odrediti (objasniti)", "input": "text"}
+        ]},
+        {"id": "histologic_type", "note": "C", "label": "Histološki tip", "type": "choice", "required": true, "options": [
+          {"id": "adeno", "label": "Adenokarcinom"},
+          {"id": "mucinous", "label": "Mucinozni adenokarcinom"},
+          {"id": "poorly_cohesive", "label": "Slabo kohezivni karcinom"},
+          {"id": "signet", "label": "Karcinom sa ćelijama prstena pečatnjaka"},
+          {"id": "medullary", "label": "Medularni karcinom"},
+          {"id": "serrated", "label": "Nazubljeni (serrated) adenokarcinom"},
+          {"id": "micropapillary", "label": "Mikropapilarni adenokarcinom"},
+          {"id": "adenoma_like", "label": "Adenokarcinom nalik adenomu (adenoma-like)"},
+          {"id": "adenosquamous", "label": "Adenoskvamozni karcinom"},
+          {"id": "undifferentiated", "label": "Nediferentovani karcinom, NOS"},
+          {"id": "sarcomatoid", "label": "Karcinom sa sarkomatoidnom komponentom"},
+          {"id": "lcnec", "label": "Krupnoćelijski neuroendokrini karcinom"},
+          {"id": "scnec", "label": "Sitnoćelijski neuroendokrini karcinom"},
+          {"id": "minen", "label": "Mešovita neuroendokrina–neneuroendokrina neoplazma (MiNEN) (navesti komponente)", "input": "text"},
+          {"id": "other", "label": "Drugo (navesti)", "input": "text"},
+          {"id": "cnd", "label": "Karcinom, tip se ne može odrediti"}
+        ]},
+        {"id": "histologic_type_comment", "label": "Komentar histološkog tipa", "type": "text"},
+        {"id": "grade", "note": "D", "label": "Histološki gradus", "type": "choice", "required": true, "options": [
+          {"id": "g1", "label": "G1, dobro diferentovan"},
+          {"id": "g2", "label": "G2, umereno diferentovan"},
+          {"id": "g3", "label": "G3, slabo diferentovan"},
+          {"id": "g4", "label": "G4, nediferentovan"},
+          {"id": "other", "label": "Drugo (navesti)", "input": "text"},
+          {"id": "gx", "label": "GX, ne može se proceniti"},
+          {"id": "na", "label": "Nije primenljivo"}
+        ]},
+        {"id": "tumor_size", "label": "Veličina tumora", "type": "choice", "required": true, "options": [
+          {"id": "exact", "label": "Najveća dimenzija", "input": "number", "unit": "cm"},
+          {"id": "cnd", "label": "Ne može se odrediti (objasniti)", "input": "text"}
+        ]},
+        {"id": "tumor_size_additional", "label": "Dodatne dimenzije tumora", "type": "text",
+         "hint": "Npr. 3,2 x 2,5 cm", "show_if": {"item": "tumor_size", "in": ["exact"]}},
+        {"id": "multiple_primary", "label": "Multipla primarna mesta", "type": "choice", "options": [
+          {"id": "na", "label": "Nije primenljivo"},
+          {"id": "present", "label": "Prisutna (navesti; za svako primarno mesto popuniti poseban protokol)", "input": "text"}
+        ]},
+        {"id": "tumor_extent", "note": "E", "label": "Proširenost tumora", "type": "choice", "required": true, "options": [
+          {"id": "hgd", "label": "Bez invazije (displazija visokog gradusa)"},
+          {"id": "intramucosal", "label": "Invadira laminu propriju / muscularis mucosae (intramukozni karcinom)"},
+          {"id": "submucosa", "label": "Invadira submukozu"},
+          {"id": "mp", "label": "Invadira muscularis propriju"},
+          {"id": "pericolic", "label": "Probija muscularis propriju i invadira perikolično ili perirektalno tkivo"},
+          {"id": "peritoneum", "label": "Invadira visceralni peritoneum (uključujući kontinuirano širenje kroz područja inflamacije do površine visceralnog peritoneuma)"},
+          {"id": "adjacent", "label": "Direktno invadira ili je adherentan za susedne strukture (navesti)", "input": "text"},
+          {"id": "cnd", "label": "Ne može se odrediti"},
+          {"id": "no_evidence", "label": "Nema dokaza primarnog tumora"}
+        ]},
+        {"id": "sm_depth", "note": "E", "label": "Dubina invazije submukoze", "type": "choice",
+         "show_if": {"item": "tumor_extent", "in": ["submucosa"]}, "options": [
+          {"id": "lt1", "label": "Manje od 1 mm"},
+          {"id": "1to2", "label": "1 mm do manje od 2 mm"},
+          {"id": "gt2", "label": "Više od 2 mm"},
+          {"id": "exact", "label": "Tačna dubina", "input": "number", "unit": "mm", "render": "value"},
+          {"id": "cnd", "label": "Ne može se odrediti (objasniti)", "input": "text"}
+        ]},
+        {"id": "sm_extent", "note": "E", "label": "Proširenost invazije submukoze", "type": "choice",
+         "show_if": {"item": "tumor_extent", "in": ["submucosa"]}, "options": [
+          {"id": "upper", "label": "Gornja trećina (sm1)"},
+          {"id": "middle", "label": "Srednja trećina (sm2)"},
+          {"id": "lower", "label": "Donja trećina (sm3)"},
+          {"id": "cnd", "label": "Ne može se odrediti (objasniti)", "input": "text"}
+        ]},
+        {"id": "perforation", "note": "F", "label": "Makroskopska perforacija tumora", "type": "choice", "required": true, "options": [
+          {"id": "not_identified", "label": "Nije identifikovana"},
+          {"id": "present", "label": "Prisutna"},
+          {"id": "cnd", "label": "Ne može se odrediti"}
+        ]},
+        {"id": "lvi", "note": "G", "label": "Limfna i/ili vaskularna invazija", "type": "multi", "required": true, "options": [
+          {"id": "not_identified", "label": "Nije identifikovana"},
+          {"id": "small", "label": "Invazija malih krvnih/limfnih sudova"},
+          {"id": "large_intramural", "label": "Invazija velikih krvnih sudova (venska), intramuralna"},
+          {"id": "large_extramural", "label": "Invazija velikih krvnih sudova (venska), ekstramuralna"},
+          {"id": "nos", "label": "Prisutna, NOS"},
+          {"id": "cnd", "label": "Ne može se odrediti"}
+        ]},
+        {"id": "pni", "note": "G", "label": "Perineuralna invazija", "type": "choice", "required": true, "options": [
+          {"id": "not_identified", "label": "Nije identifikovana"},
+          {"id": "present", "label": "Prisutna"},
+          {"id": "cnd", "label": "Ne može se odrediti"}
+        ]},
+        {"id": "buds_number", "note": "H", "label": "Broj tumorskih pupoljaka u \"hotspot\" polju (0,785 mm²)", "type": "number"},
+        {"id": "budding", "note": "H", "label": "Skor tumorskog pupljenja (tumor budding)", "type": "choice", "required": true,
+         "suggest": "crc_budding",
+         "hint": "Broj pupoljaka u \"hotspot\" polju površine 0,785 mm²", "options": [
+          {"id": "na", "label": "Nije primenljivo"},
+          {"id": "low", "label": "Nizak (0–4)"},
+          {"id": "intermediate", "label": "Intermedijarni (5–9)"},
+          {"id": "high", "label": "Visok (10 i više)"},
+          {"id": "cnd", "label": "Ne može se odrediti"}
+        ]},
+        {"id": "polyp_type", "note": "I", "label": "Tip polipa iz kog je nastao invazivni karcinom", "type": "choice", "options": [
+          {"id": "none", "label": "Nije identifikovan"},
+          {"id": "tubular", "label": "Tubularni adenom"},
+          {"id": "villous", "label": "Vilozni adenom"},
+          {"id": "tubulovillous", "label": "Tubulovilozni adenom"},
+          {"id": "tsa", "label": "Tradicionalni nazubljeni adenom"},
+          {"id": "ssl", "label": "Sesilni nazubljeni adenom / sesilni nazubljeni polip"},
+          {"id": "hamartomatous", "label": "Hamartomski polip"},
+          {"id": "other", "label": "Drugo (navesti)", "input": "text"}
+        ]},
+        {"id": "treatment_effect", "note": "J", "label": "Efekat terapije", "type": "choice", "required": true, "options": [
+          {"id": "none", "label": "Bez poznate preoperativne terapije"},
+          {"id": "score0", "label": "Prisutan, bez vijabilnih tumorskih ćelija (potpuni odgovor, skor 0)"},
+          {"id": "score1", "label": "Prisutan, pojedinačne ćelije ili retke male grupe tumorskih ćelija (skoro potpuni odgovor, skor 1)"},
+          {"id": "score2", "label": "Prisutan, rezidualni karcinom sa evidentnom regresijom tumora (parcijalni odgovor, skor 2)"},
+          {"id": "nos", "label": "Prisutan, NOS"},
+          {"id": "score3", "label": "Odsutan, opsežan rezidualni karcinom bez evidentne regresije tumora (slab ili bez odgovora, skor 3)"},
+          {"id": "cnd", "label": "Ne može se odrediti"}
+        ]},
+        {"id": "tumor_comment", "label": "Komentar tumora", "type": "text"}
+      ]
+    },
+    {
+      "id": "margins",
+      "title": "Margine",
+      "items": [
+        {"id": "margin_invasive", "note": "K", "label": "Status margina za invazivni karcinom", "type": "choice", "required": true, "options": [
+          {"id": "negative", "label": "Sve margine negativne na invazivni karcinom"},
+          {"id": "involved", "label": "Invazivni karcinom prisutan na margini"},
+          {"id": "other", "label": "Drugo (navesti)", "input": "text"},
+          {"id": "cnd", "label": "Ne može se odrediti (objasniti)", "input": "text"},
+          {"id": "na", "label": "Nije primenljivo"}
+        ]},
+        {"id": "closest_margin", "note": "K", "label": "Najbliža margina invazivnom karcinomu", "type": "multi",
+         "show_if": {"item": "margin_invasive", "in": ["negative"]}, "options": [
+          {"id": "proximal", "label": "Proksimalna"},
+          {"id": "distal", "label": "Distalna"},
+          {"id": "radial", "label": "Radijalna (cirkumferencijalna)"},
+          {"id": "mesenteric", "label": "Mezenterična"},
+          {"id": "deep", "label": "Duboka"},
+          {"id": "mucosal", "label": "Mukozna (navesti lokalizaciju)", "input": "text"},
+          {"id": "other", "label": "Drugo (navesti)", "input": "text"},
+          {"id": "cnd", "label": "Ne može se odrediti"}
+        ]},
+        {"id": "closest_distance", "note": "K", "label": "Udaljenost invazivnog karcinoma od najbliže margine", "type": "choice",
+         "show_if": {"item": "margin_invasive", "in": ["negative"]}, "options": [
+          {"id": "exact", "label": "Tačna udaljenost", "input": "number", "unit": "mm", "render": "value"},
+          {"id": "gt10", "label": "Više od 10 mm"},
+          {"id": "other", "label": "Drugo (navesti)", "input": "text"},
+          {"id": "cnd", "label": "Ne može se odrediti"}
+        ]},
+        {"id": "radial_distance", "note": "K", "label": "Udaljenost od radijalne (cirkumferencijalne) margine", "type": "choice", "required": true,
+         "show_if": {"all": [{"item": "margin_invasive", "in": ["negative"]}, {"item": "tumor_site", "in": ["rectum"]}]}, "options": [
+          {"id": "na", "label": "Nije primenljivo"},
+          {"id": "reported", "label": "Već navedeno kao najbliža margina"},
+          {"id": "exact", "label": "Tačna udaljenost", "input": "number", "unit": "mm", "render": "value"},
+          {"id": "gt10", "label": "Više od 10 mm"},
+          {"id": "other", "label": "Drugo (navesti)", "input": "text"},
+          {"id": "cnd", "label": "Ne može se odrediti"}
+        ]},
+        {"id": "distal_distance", "note": "K", "label": "Udaljenost od distalne margine", "type": "choice", "required": true,
+         "show_if": {"all": [{"item": "margin_invasive", "in": ["negative"]}, {"item": "tumor_site", "in": ["rectum"]}]}, "options": [
+          {"id": "na", "label": "Nije primenljivo"},
+          {"id": "reported", "label": "Već navedeno kao najbliža margina"},
+          {"id": "exact", "label": "Tačna udaljenost", "input": "number", "unit": "mm", "render": "value"},
+          {"id": "gt10", "label": "Više od 10 mm"},
+          {"id": "other", "label": "Drugo (navesti)", "input": "text"},
+          {"id": "cnd", "label": "Ne može se odrediti"}
+        ]},
+        {"id": "involved_margins", "note": "K", "label": "Margine zahvaćene invazivnim karcinomom", "type": "multi", "required": true,
+         "show_if": {"item": "margin_invasive", "in": ["involved"]}, "options": [
+          {"id": "proximal", "label": "Proksimalna"},
+          {"id": "distal", "label": "Distalna"},
+          {"id": "radial", "label": "Radijalna (cirkumferencijalna)"},
+          {"id": "mesenteric", "label": "Mezenterična"},
+          {"id": "deep", "label": "Duboka"},
+          {"id": "mucosal", "label": "Mukozna (navesti lokalizaciju)", "input": "text"},
+          {"id": "other", "label": "Drugo (navesti)", "input": "text"},
+          {"id": "cnd", "label": "Ne može se odrediti"}
+        ]},
+        {"id": "margin_noninvasive", "note": "K", "label": "Status margina za neinvazivni tumor", "type": "multi", "required": true, "options": [
+          {"id": "negative", "label": "Sve margine negativne na displaziju visokog gradusa / intramukozni karcinom i displaziju niskog gradusa"},
+          {"id": "hgd", "label": "Displazija visokog gradusa / intramukozni karcinom prisutni na margini (navesti margine)", "input": "text"},
+          {"id": "lgd", "label": "Displazija niskog gradusa prisutna na margini (navesti margine)", "input": "text"},
+          {"id": "other", "label": "Drugo (navesti)", "input": "text"},
+          {"id": "cnd", "label": "Ne može se odrediti (objasniti)", "input": "text"},
+          {"id": "na", "label": "Nije primenljivo"}
+        ]},
+        {"id": "margin_comment", "label": "Komentar margina", "type": "text"}
+      ]
+    },
+    {
+      "id": "lymph_nodes",
+      "title": "Regionalni limfni čvorovi",
+      "items": [
+        {"id": "ln_status", "label": "Status regionalnih limfnih čvorova", "type": "choice", "required": true, "options": [
+          {"id": "na", "label": "Nije primenljivo (regionalni limfni čvorovi nisu dostavljeni ili nađeni)"},
+          {"id": "negative", "label": "Svi regionalni limfni čvorovi negativni na tumor"},
+          {"id": "positive", "label": "Tumor prisutan u regionalnim limfnim čvorovima"}
+        ]},
+        {"id": "ln_positive", "label": "Broj limfnih čvorova sa tumorom", "type": "choice", "required": true,
+         "show_if": {"item": "ln_status", "in": ["positive"]}, "options": [
+          {"id": "exact", "label": "Tačan broj", "input": "integer", "render": "value"},
+          {"id": "at_least", "label": "Najmanje", "input": "integer"},
+          {"id": "other", "label": "Drugo (navesti)", "input": "text"},
+          {"id": "cnd", "label": "Ne može se odrediti (objasniti)", "input": "text"}
+        ]},
+        {"id": "ln_examined", "label": "Broj pregledanih limfnih čvorova", "type": "choice", "required": true,
+         "show_if": {"item": "ln_status", "in": ["negative", "positive"]}, "options": [
+          {"id": "exact", "label": "Tačan broj", "input": "integer", "render": "value"},
+          {"id": "at_least", "label": "Najmanje", "input": "integer"},
+          {"id": "other", "label": "Drugo (navesti)", "input": "text"},
+          {"id": "cnd", "label": "Ne može se odrediti (objasniti)", "input": "text"}
+        ]},
+        {"id": "tumor_deposits", "note": "L", "label": "Tumorski depoziti", "type": "choice", "required": true, "options": [
+          {"id": "not_identified", "label": "Nisu identifikovani"},
+          {"id": "present", "label": "Prisutni"},
+          {"id": "cnd", "label": "Ne može se odrediti"}
+        ]},
+        {"id": "deposits_number", "note": "L", "label": "Broj tumorskih depozita", "type": "choice", "required": true,
+         "show_if": {"item": "tumor_deposits", "in": ["present"]}, "options": [
+          {"id": "exact", "label": "Tačan broj", "input": "integer", "render": "value"},
+          {"id": "other", "label": "Drugo (navesti)", "input": "text"},
+          {"id": "cnd", "label": "Ne može se odrediti (objasniti)", "input": "text"}
+        ]},
+        {"id": "ln_comment", "label": "Komentar regionalnih limfnih čvorova", "type": "text"}
+      ]
+    },
+    {
+      "id": "distant",
+      "title": "Udaljene metastaze",
+      "items": [
+        {"id": "distant_sites", "label": "Zahvaćena udaljena mesta", "type": "multi", "options": [
+          {"id": "na", "label": "Nije primenljivo"},
+          {"id": "nonregional_ln", "label": "Neregionalni limfni čvorovi (navesti)", "input": "text"},
+          {"id": "liver", "label": "Jetra"},
+          {"id": "other", "label": "Drugo (navesti)", "input": "text"},
+          {"id": "cnd", "label": "Ne može se odrediti"}
+        ]}
+      ]
+    },
+    {
+      "id": "ptnm",
+      "title": "pTNM klasifikacija (AJCC 8. izdanje)",
+      "items": [
+        {"id": "modifier", "note": "E", "label": "Modifikovana klasifikacija", "type": "multi", "options": [
+          {"id": "y", "label": "y (nakon neoadjuvantne terapije)"},
+          {"id": "r", "label": "r (recidiv)"}
+        ]},
+        {"id": "pt", "note": "E", "label": "pT kategorija", "type": "choice", "required": true, "suggest": "crc_pt", "options": [
+          {"id": "not_assigned", "label": "pT nije dodeljen (ne može se odrediti)", "code": "pTX"},
+          {"id": "pT0", "label": "pT0: nema dokaza primarnog tumora", "code": "pT0"},
+          {"id": "pTis", "label": "pTis: karcinom in situ, intramukozni karcinom (zahvata laminu propriju bez širenja kroz muscularis mucosae)", "code": "pTis"},
+          {"id": "pT1", "label": "pT1: tumor invadira submukozu", "code": "pT1"},
+          {"id": "pT2", "label": "pT2: tumor invadira muscularis propriju", "code": "pT2"},
+          {"id": "pT3", "label": "pT3: tumor probija muscularis propriju i invadira perikolorektalno tkivo", "code": "pT3"},
+          {"id": "pT4a", "label": "pT4a: tumor invadira visceralni peritoneum", "code": "pT4a"},
+          {"id": "pT4b", "label": "pT4b: tumor direktno invadira ili je adherentan za susedne organe ili strukture", "code": "pT4b"},
+          {"id": "pT4", "label": "pT4 (potkategorija se ne može odrediti)", "code": "pT4"}
+        ]},
+        {"id": "t_suffix", "note": "E", "label": "T sufiks", "type": "choice", "options": [
+          {"id": "na", "label": "Nije primenljivo"},
+          {"id": "m", "label": "(m) multipli sinhroni primarni tumori u istom organu"}
+        ]},
+        {"id": "pn", "note": "E", "label": "pN kategorija", "type": "choice", "required": true, "suggest": "crc_pn", "options": [
+          {"id": "na_none", "label": "pN nije dodeljen (limfni čvorovi nisu dostavljeni ili nađeni)", "code": "pNX"},
+          {"id": "na_cnd", "label": "pN nije dodeljen (ne može se odrediti)", "code": "pNX"},
+          {"id": "pN0", "label": "pN0: bez metastaza u regionalnim limfnim čvorovima", "code": "pN0"},
+          {"id": "pN1a", "label": "pN1a: metastaza u jednom regionalnom limfnom čvoru", "code": "pN1a"},
+          {"id": "pN1b", "label": "pN1b: metastaze u 2–3 regionalna limfna čvora", "code": "pN1b"},
+          {"id": "pN1c", "label": "pN1c: bez metastaza u limfnim čvorovima, ali prisutni tumorski depoziti", "code": "pN1c"},
+          {"id": "pN1", "label": "pN1 (potkategorija se ne može odrediti)", "code": "pN1"},
+          {"id": "pN2a", "label": "pN2a: metastaze u 4–6 regionalnih limfnih čvorova", "code": "pN2a"},
+          {"id": "pN2b", "label": "pN2b: metastaze u 7 ili više regionalnih limfnih čvorova", "code": "pN2b"},
+          {"id": "pN2", "label": "pN2 (potkategorija se ne može odrediti)", "code": "pN2"}
+        ]},
+        {"id": "pm", "note": "E", "label": "pM kategorija", "type": "choice",
+         "hint": "Popunjava se samo ako je udaljena metastaza patološki potvrđena", "options": [
+          {"id": "na", "label": "Nije primenljivo (pM se ne može odrediti iz dostavljenog materijala)"},
+          {"id": "pM1a", "label": "pM1a: metastaza u jednom organu ili mestu, bez peritonealnih metastaza", "code": "pM1a"},
+          {"id": "pM1b", "label": "pM1b: metastaze u dva ili više organa/mesta, bez peritonealnih metastaza", "code": "pM1b"},
+          {"id": "pM1c", "label": "pM1c: metastaze na peritonealnoj površini, samostalno ili uz druge metastaze", "code": "pM1c"},
+          {"id": "pM1", "label": "pM1 (potkategorija se ne može odrediti)", "code": "pM1"}
+        ]}
+      ]
+    },
+    {
+      "id": "additional",
+      "title": "Dodatni nalazi",
+      "items": [
+        {"id": "additional_findings", "label": "Dodatni nalazi", "type": "multi", "options": [
+          {"id": "none", "label": "Nisu identifikovani"},
+          {"id": "adenoma", "label": "Adenom(i)"},
+          {"id": "uc", "label": "Ulcerozni kolitis"},
+          {"id": "crohn", "label": "Kronova bolest"},
+          {"id": "diverticulosis", "label": "Divertikuloza"},
+          {"id": "ibd_dysplasia", "label": "Displazija nastala u inflamatornoj bolesti creva"},
+          {"id": "other", "label": "Drugo (navesti)", "input": "text"}
+        ]}
+      ]
+    },
+    {
+      "id": "biomarkers",
+      "title": "Posebne studije (biomarkeri)",
+      "items": [
+        {"id": "mmr_done", "note": "M", "label": "Imunohistohemija proteina mismatch repair (MMR)", "type": "choice", "options": [
+          {"id": "not_done", "label": "Nije rađena"},
+          {"id": "pending", "label": "U toku (rezultat biće naknadno izdat)"},
+          {"id": "done", "label": "Urađena"}
+        ]},
+        {"id": "mlh1", "label": "MLH1", "type": "choice", "required": true, "show_if": {"item": "mmr_done", "in": ["done"]}, "options": [
+          {"id": "intact", "label": "Očuvana nuklearna ekspresija"},
+          {"id": "loss", "label": "Gubitak nuklearne ekspresije"},
+          {"id": "cnd", "label": "Ne može se odrediti"}
+        ]},
+        {"id": "pms2", "label": "PMS2", "type": "choice", "required": true, "show_if": {"item": "mmr_done", "in": ["done"]}, "options": [
+          {"id": "intact", "label": "Očuvana nuklearna ekspresija"},
+          {"id": "loss", "label": "Gubitak nuklearne ekspresije"},
+          {"id": "cnd", "label": "Ne može se odrediti"}
+        ]},
+        {"id": "msh2", "label": "MSH2", "type": "choice", "required": true, "show_if": {"item": "mmr_done", "in": ["done"]}, "options": [
+          {"id": "intact", "label": "Očuvana nuklearna ekspresija"},
+          {"id": "loss", "label": "Gubitak nuklearne ekspresije"},
+          {"id": "cnd", "label": "Ne može se odrediti"}
+        ]},
+        {"id": "msh6", "label": "MSH6", "type": "choice", "required": true, "show_if": {"item": "mmr_done", "in": ["done"]}, "options": [
+          {"id": "intact", "label": "Očuvana nuklearna ekspresija"},
+          {"id": "loss", "label": "Gubitak nuklearne ekspresije"},
+          {"id": "cnd", "label": "Ne može se odrediti"}
+        ]},
+        {"id": "mmr_interpretation", "label": "Interpretacija MMR", "type": "choice", "show_if": {"item": "mmr_done", "in": ["done"]},
+         "suggest": "mmr_interpretation", "options": [
+          {"id": "proficient", "label": "Bez gubitka ekspresije MMR proteina – nizak rizik za MSI-H (pMMR)"},
+          {"id": "mlh1_pms2", "label": "Gubitak ekspresije MLH1 i PMS2 (dMMR) – preporučuje se testiranje metilacije promotora MLH1 i/ili BRAF V600E"},
+          {"id": "msh2_msh6", "label": "Gubitak ekspresije MSH2 i MSH6 (dMMR) – visoka verovatnoća Linčovog sindroma"},
+          {"id": "msh6_only", "label": "Izolovan gubitak ekspresije MSH6 (dMMR)"},
+          {"id": "pms2_only", "label": "Izolovan gubitak ekspresije PMS2 (dMMR)"},
+          {"id": "other", "label": "Drugo (navesti)", "input": "text"}
+        ]},
+        {"id": "other_biomarkers", "note": "M", "label": "Ostali biomarkeri (MSI, KRAS, NRAS, BRAF, HER2...)", "type": "text"}
+      ]
+    },
+    {
+      "id": "comments",
+      "title": "Komentar",
+      "items": [
+        {"id": "comment", "label": "Komentar", "type": "text"}
+      ]
+    }
+  ]
+}

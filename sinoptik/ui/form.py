@@ -1,0 +1,460 @@
+"""Dynamic form built from a Protocol definition."""
+from __future__ import annotations
+
+from html import escape
+
+from PySide6.QtCore import Qt, Signal, QRegularExpression
+from PySide6.QtGui import QRegularExpressionValidator
+from PySide6.QtWidgets import (
+    QButtonGroup, QCheckBox, QComboBox, QFrame, QGroupBox, QHBoxLayout, QLabel,
+    QLineEdit, QPlainTextEdit, QPushButton, QRadioButton, QScrollArea, QToolButton,
+    QVBoxLayout, QWidget,
+)
+
+from ..engine import CHOICE, EXCLUDED_KEY, MULTI, NUMBER, TEXT, Item, Protocol
+
+COMBO_THRESHOLD = 8           # choices with more options use a drop-down
+_NUM_RE = QRegularExpression(r"^\d{0,5}([.,]\d{0,2})?$")
+_INT_RE = QRegularExpression(r"^\d{0,5}$")
+
+
+class _ClickLabel(QLabel):
+    """Word-wrapping label that toggles its radio button / check box when clicked."""
+
+    def __init__(self, text, button):
+        super().__init__(text)
+        self.button = button
+        self.setWordWrap(True)
+        self.setCursor(Qt.PointingHandCursor)
+
+    def mousePressEvent(self, e):
+        if self.button.isEnabled():
+            if isinstance(self.button, QRadioButton):
+                self.button.setChecked(True)
+            else:
+                self.button.toggle()
+        super().mousePressEvent(e)
+
+
+def _option_row(button, text):
+    row = QHBoxLayout()
+    row.setSpacing(4)
+    row.addWidget(button, 0, Qt.AlignTop)
+    lab = _ClickLabel(text, button)
+    row.addWidget(lab, 1)
+    return row
+
+
+def _input_edit(kind: str, unit: str | None) -> QLineEdit:
+    e = QLineEdit()
+    if kind == "number":
+        e.setValidator(QRegularExpressionValidator(_NUM_RE, e))
+        e.setMaximumWidth(110)
+    elif kind == "integer":
+        e.setValidator(QRegularExpressionValidator(_INT_RE, e))
+        e.setMaximumWidth(80)
+    else:
+        e.setMinimumWidth(160)
+        e.setMaximumWidth(320)
+    e.setPlaceholderText(unit or ("broj" if kind in ("number", "integer") else "navesti…"))
+    return e
+
+
+class ItemWidget(QFrame):
+    changed = Signal()
+    noteRequested = Signal(str)
+
+    def __init__(self, item: Item, answers: dict, parent=None):
+        super().__init__(parent)
+        self.item = item
+        self.answers = answers
+        self._loading = False
+        self.inputs: dict[str, QLineEdit] = {}
+        self.setObjectName("item")
+
+        lay = QVBoxLayout(self)
+        lay.setContentsMargins(6, 6, 6, 6)
+        lay.setSpacing(3)
+
+        head = QHBoxLayout()
+        title = QLabel(item.label + ("  <span style='color:#c0392b'>*</span>" if item.required else ""))
+        title.setTextFormat(Qt.RichText)
+        title.setWordWrap(True)
+        title.setObjectName("itemTitle")
+        head.addWidget(title, 1)
+        self.in_report = QCheckBox("u izveštaju")
+        self.in_report.setObjectName("inReport")
+        self.in_report.setChecked(True)
+        self.in_report.setToolTip("Prikaži ovaj parametar u izveštaju (podaci se čuvaju u svakom slučaju)")
+        self.in_report.toggled.connect(self._on_report_toggle)
+        head.addWidget(self.in_report)
+        self._title = title
+        if item.note:
+            nb = QToolButton(text=f"ⓘ Napomena {item.note}")
+            nb.setObjectName("noteButton")
+            nb.setToolTip("Prikaži objašnjenje iz CAP protokola")
+            nb.setAutoRaise(True)
+            nb.setCursor(Qt.PointingHandCursor)
+            nb.clicked.connect(lambda: self.noteRequested.emit(item.note))
+            head.addWidget(nb)
+        if item.type == CHOICE:
+            clear = QToolButton(text="✕")
+            clear.setToolTip("Poništi odgovor")
+            clear.setAutoRaise(True)
+            clear.clicked.connect(self._clear)
+            head.addWidget(clear)
+        lay.addLayout(head)
+
+        if item.hint:
+            h = QLabel(item.hint)
+            h.setObjectName("hint")
+            h.setWordWrap(True)
+            lay.addWidget(h)
+
+        body = QVBoxLayout()
+        body.setContentsMargins(14, 0, 0, 0)
+        lay.addLayout(body)
+        getattr(self, f"_build_{item.type}")(body)
+
+        # suggestion bar
+        self.sugg = QWidget()
+        sl = QHBoxLayout(self.sugg)
+        sl.setContentsMargins(14, 2, 0, 0)
+        self.sugg_label = QLabel()
+        self.sugg_label.setObjectName("suggestion")
+        self.sugg_label.setWordWrap(True)
+        self.sugg_btn = QPushButton("Primeni")
+        self.sugg_btn.setMaximumWidth(90)
+        self.sugg_btn.clicked.connect(self._apply_suggestion)
+        sl.addWidget(self.sugg_label, 1)
+        sl.addWidget(self.sugg_btn)
+        self.sugg.hide()
+        lay.addWidget(self.sugg)
+        self.warn = QLabel()
+        self.warn.setObjectName("checkWarning")
+        self.warn.setWordWrap(True)
+        self.warn.setContentsMargins(14, 2, 0, 0)
+        self.warn.hide()
+        lay.addWidget(self.warn)
+        self._suggested = None
+
+    # ---------------------------------------------------------------- builders
+    def _build_choice(self, body):
+        it = self.item
+        if len(it.options) >= COMBO_THRESHOLD:
+            self.combo = QComboBox()
+            self.combo.addItem("— odaberite —", None)
+            for o in it.options:
+                self.combo.addItem(o.label, o.id)
+            self.combo.setSizeAdjustPolicy(QComboBox.AdjustToMinimumContentsLengthWithIcon)
+            self.combo.setMinimumContentsLength(30)
+            self.combo.currentIndexChanged.connect(self._on_change)
+            body.addWidget(self.combo)
+            for o in it.options:
+                if o.input:
+                    e = _input_edit(o.input, o.unit)
+                    e.textChanged.connect(self._on_change)
+                    self.inputs[o.id] = e
+                    row = QHBoxLayout()
+                    row.addWidget(QLabel(o.label + ":"))
+                    row.addWidget(e)
+                    row.addStretch()
+                    w = QWidget()
+                    w.setLayout(row)
+                    w.setObjectName(f"row_{o.id}")
+                    e._row = w
+                    body.addWidget(w)
+        else:
+            self.combo = None
+            self.group = QButtonGroup(self)
+            self.radios = {}
+            for o in it.options:
+                rb = QRadioButton()
+                self.group.addButton(rb)
+                self.radios[o.id] = rb
+                rb.toggled.connect(self._on_change)
+                row = _option_row(rb, o.label)
+                if o.input:
+                    e = _input_edit(o.input, o.unit)
+                    e.textChanged.connect(self._on_change)
+                    e.textEdited.connect(lambda _t, r=rb: r.setChecked(True))
+                    self.inputs[o.id] = e
+                    row.addWidget(e)
+                    if o.unit:
+                        row.addWidget(QLabel(o.unit))
+                body.addLayout(row)
+
+    def _build_multi(self, body):
+        self.checks = {}
+        for o in self.item.options:
+            cb = QCheckBox()
+            cb.toggled.connect(self._on_change)
+            self.checks[o.id] = cb
+            row = _option_row(cb, o.label)
+            if o.input:
+                e = _input_edit(o.input, o.unit)
+                e.textChanged.connect(self._on_change)
+                e.textEdited.connect(lambda _t, c=cb: c.setChecked(True))
+                self.inputs[o.id] = e
+                row.addWidget(e)
+            body.addLayout(row)
+
+    def _build_number(self, body):
+        row = QHBoxLayout()
+        self.edit = _input_edit("number", self.item.unit)
+        self.edit.textChanged.connect(self._on_change)
+        row.addWidget(self.edit)
+        if self.item.unit:
+            row.addWidget(QLabel(self.item.unit))
+        row.addStretch()
+        body.addLayout(row)
+
+    def _build_text(self, body):
+        long = any(k in self.item.id for k in ("comment", "findings", "additional", "other_biomarkers"))
+        if long:
+            self.edit = QPlainTextEdit()
+            self.edit.setFixedHeight(64)
+            self.edit.textChanged.connect(self._on_change)
+        else:
+            self.edit = QLineEdit()
+            self.edit.textChanged.connect(self._on_change)
+        body.addWidget(self.edit)
+
+    # ------------------------------------------------------------- read/write
+    def _text(self, w):
+        return w.toPlainText() if isinstance(w, QPlainTextEdit) else w.text()
+
+    def _on_change(self, *_):
+        if self._loading:
+            return
+        it, a = self.item, self.answers
+        for k in [k for k in a if k.startswith(it.id + ":")]:
+            del a[k]
+        if it.type == CHOICE:
+            if self.combo is not None:
+                val = self.combo.currentData()
+            else:
+                val = next((oid for oid, rb in self.radios.items() if rb.isChecked()), None)
+            if val:
+                a[it.id] = val
+            else:
+                a.pop(it.id, None)
+            for oid, e in self.inputs.items():
+                if hasattr(e, "_row"):
+                    e._row.setVisible(oid == val)
+                if oid == val and e.text().strip():
+                    a[f"{it.id}:{oid}"] = e.text().strip()
+        elif it.type == MULTI:
+            vals = [oid for oid, cb in self.checks.items() if cb.isChecked()]
+            if vals:
+                a[it.id] = vals
+            else:
+                a.pop(it.id, None)
+            for oid, e in self.inputs.items():
+                if oid in vals and e.text().strip():
+                    a[f"{it.id}:{oid}"] = e.text().strip()
+        else:
+            t = self._text(self.edit).strip()
+            if t:
+                a[it.id] = t.replace(",", ".") if it.type == NUMBER else t
+            else:
+                a.pop(it.id, None)
+        self.changed.emit()
+
+    def _on_report_toggle(self, on: bool):
+        ex = [i for i in (self.answers.get(EXCLUDED_KEY) or []) if i != self.item.id]
+        if not on:
+            ex.append(self.item.id)
+        if ex:
+            self.answers[EXCLUDED_KEY] = ex
+        else:
+            self.answers.pop(EXCLUDED_KEY, None)
+        self._style_excluded(not on)
+        if not self._loading:
+            self.changed.emit()
+
+    def _style_excluded(self, excluded: bool):
+        self._title.setProperty("excluded", excluded)
+        self._title.style().unpolish(self._title)
+        self._title.style().polish(self._title)
+
+    def load(self):
+        self._loading = True
+        it, a = self.item, self.answers
+        val = a.get(it.id)
+        excluded = it.id in (a.get(EXCLUDED_KEY) or [])
+        self.in_report.setChecked(not excluded)
+        self._style_excluded(excluded)
+        try:
+            if it.type == CHOICE:
+                if self.combo is not None:
+                    idx = self.combo.findData(val) if val else 0
+                    self.combo.setCurrentIndex(max(idx, 0))
+                else:
+                    self.group.setExclusive(False)
+                    for oid, rb in self.radios.items():
+                        rb.setChecked(oid == val)
+                    self.group.setExclusive(True)
+                for oid, e in self.inputs.items():
+                    e.setText(str(a.get(f"{it.id}:{oid}", "")))
+                    if hasattr(e, "_row"):
+                        e._row.setVisible(oid == val)
+            elif it.type == MULTI:
+                vals = val or []
+                for oid, cb in self.checks.items():
+                    cb.setChecked(oid in vals)
+                for oid, e in self.inputs.items():
+                    e.setText(str(a.get(f"{it.id}:{oid}", "")))
+            else:
+                t = "" if val is None else str(val)
+                if it.type == NUMBER:
+                    t = t.replace(".", ",")
+                if isinstance(self.edit, QPlainTextEdit):
+                    self.edit.setPlainText(t)
+                else:
+                    self.edit.setText(t)
+        finally:
+            self._loading = False
+
+    def _clear(self):
+        if self.combo is not None:
+            self.combo.setCurrentIndex(0)
+        else:
+            self.group.setExclusive(False)
+            for rb in self.radios.values():
+                rb.setChecked(False)
+            self.group.setExclusive(True)
+        self._on_change()
+
+    # ------------------------------------------------------------ suggestions
+    def set_suggestion(self, sugg):
+        self._suggested = sugg
+        if not sugg or self.answers.get(self.item.id) == sugg[0]:
+            self.sugg.hide()
+            return
+        opt = self.item.option(sugg[0])
+        conflict = self.item.id in self.answers
+        self.sugg_label.setProperty("conflict", conflict)
+        self.sugg_label.style().unpolish(self.sugg_label)
+        self.sugg_label.style().polish(self.sugg_label)
+        if conflict:
+            self.sugg_label.setText(f"⚠ Uneti odgovor odstupa od izračunatog: <b>{escape(opt.label)}</b> — {escape(sugg[1])}")
+        else:
+            self.sugg_label.setText(f"Predlog: <b>{escape(opt.label)}</b> — {escape(sugg[1])}")
+        self.sugg.show()
+        self.sugg_label.updateGeometry()
+        self.sugg.updateGeometry()
+
+    def set_warning(self, text: str | None):
+        if text:
+            self.warn.setText("⚠ " + text)
+            self.warn.show()
+        else:
+            self.warn.hide()
+
+    def _apply_suggestion(self):
+        if not self._suggested:
+            return
+        self.answers[self.item.id] = self._suggested[0]
+        self.load()
+        self._on_change()
+
+    def set_missing(self, missing: bool):
+        self.setProperty("missing", missing)
+        self.style().unpolish(self)
+        self.style().polish(self)
+
+
+class ProtocolForm(QScrollArea):
+    changed = Signal()
+    noteRequested = Signal(str)
+
+    def __init__(self, protocol: Protocol, answers: dict, parent=None):
+        super().__init__(parent)
+        self.protocol = protocol
+        self.answers = answers
+        self.setWidgetResizable(True)
+        self.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        inner = QWidget()
+        lay = QVBoxLayout(inner)
+        lay.setSpacing(10)
+        self.widgets: dict[str, ItemWidget] = {}
+        self.boxes = []
+        for sec in protocol.sections:
+            box = QGroupBox(sec.title.upper().replace("PTNM", "pTNM"))
+            bl = QVBoxLayout(box)
+            bl.setSpacing(2)
+            for it in sec.items:
+                w = ItemWidget(it, answers)
+                w.changed.connect(self._changed)
+                w.noteRequested.connect(self.noteRequested)
+                bl.addWidget(w)
+                self.widgets[it.id] = w
+            lay.addWidget(box)
+            self.boxes.append((sec, box))
+        lay.addStretch()
+        self.setWidget(inner)
+        for w in self.widgets.values():
+            w.load()
+        self.refresh()
+
+    def _changed(self):
+        self.refresh()
+        self.changed.emit()
+
+    def refresh(self):
+        p, a = self.protocol, self.answers
+        missing = {it.id for it in p.missing_required(a)}
+        sugg = p.suggestions(a)
+        warns = p.warnings(a)
+        for sec, box in self.boxes:
+            sec_visible = p.is_visible(sec, a)
+            any_visible = False
+            for it in sec.items:
+                vis = sec_visible and p.is_visible(it, a)
+                w = self.widgets[it.id]
+                w.setVisible(vis)
+                any_visible |= vis
+                if vis:
+                    w.set_missing(it.id in missing)
+                    w.set_suggestion(sugg.get(it.id))
+                    w.set_warning(warns.get(it.id))
+            box.setVisible(any_visible)
+
+    def apply_all_suggestions(self) -> tuple[int, int]:
+        """Fill every unanswered item that has a suggestion (repeats so chained
+        values, e.g. mitotic score -> Nottingham grade, resolve). Answers the
+        pathologist already entered are never overwritten.
+        Returns (number applied, number of remaining conflicts)."""
+        applied = 0
+        for _ in range(5):
+            new = {k: v for k, v in self.protocol.suggestions(self.answers).items()
+                   if k not in self.answers}
+            if not new:
+                break
+            for item_id, (opt_id, _why) in new.items():
+                self.answers[item_id] = opt_id
+                self.widgets[item_id].load()
+                applied += 1
+        conflicts = sum(1 for k, (v, _) in self.protocol.suggestions(self.answers).items()
+                        if self.answers.get(k) != v)
+        self.refresh()
+        if applied:
+            self.changed.emit()
+        return applied, conflicts
+
+    def reload(self):
+        for w in self.widgets.values():
+            w.load()
+        self.refresh()
+        self.changed.emit()
+
+    def scroll_to(self, item_id: str):
+        w = self.widgets.get(item_id)
+        if w and w.isVisible():
+            self.ensureWidgetVisible(w, 0, 120)
+            w.setFocus()
+
+    def set_read_only(self, ro: bool):
+        for w in self.widgets.values():
+            w.setEnabled(not ro)

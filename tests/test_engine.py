@@ -1,0 +1,230 @@
+from pathlib import Path
+
+import pytest
+
+from sinoptik import calculators, export
+from sinoptik.db import CaseDB
+from sinoptik.engine import evaluate, load_all
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+@pytest.fixture(scope="module")
+def protocols():
+    return load_all(ROOT / "protocols")
+
+
+BREAST = {
+    "procedure": "excision", "laterality": "left", "focality": "unifocal",
+    "histologic_type": "nst", "tubules": "s3", "pleomorphism": "s2", "mitoses": "s2",
+    "overall_grade": "g2", "tumor_size": "largest", "tumor_size:largest": "17",
+    "dcis": "present", "dcis_extent": ["admixed"], "dcis_grade": "g2",
+    "tumor_extent": "na", "lvi": "not_identified", "dermal_lvi": "na",
+    "treatment_breast": "none", "margin_invasive": "gt2", "margin_dcis": "gt2",
+    "ln_status": "positive", "ln_macro": "exact", "ln_macro:exact": "1",
+    "ln_micro": "exact", "ln_micro:exact": "0", "ln_itc": "na",
+    "ln_largest": "exact", "ln_largest:exact": "4", "ene": "not_identified",
+    "ln_total": "exact", "ln_total:exact": "3", "pt": "pT1c", "pn": "pN1a",
+    "n_suffix": ["sn"], "biomarkers_done": ["er", "her2_ihc"], "er": "positive",
+    "er_percent": "90", "her2_ihc": "1plus",
+}
+
+
+def test_protocols_load(protocols):
+    assert set(protocols) == {"breast_invasive_res", "colorectal_res"}
+
+
+def test_breast_complete_case(protocols):
+    p = protocols["breast_invasive_res"]
+    assert [i.id for i in p.missing_required(BREAST)] == []
+    text = p.render_text(BREAST, {"case_number": "H-1"})
+    assert "Najveći kontinuirani fokus invazivnog karcinoma: 17 mm" in text
+    assert "pTNM (AJCC 8): pT1c pN1a(sn)" in text
+    # hidden conditional items not shown (no DCIS percent given, tumour extent n/a)
+    assert "Status kože" not in text
+
+
+def test_breast_conditionals(protocols):
+    p = protocols["breast_invasive_res"]
+    a = dict(BREAST, ln_status="negative")
+    missing = {i.id for i in p.missing_required(a)}
+    assert "ln_macro" not in missing          # hidden when nodes negative
+    a = dict(BREAST)
+    del a["ln_total:exact"]
+    assert "ln_total" in {i.id for i in p.missing_required(a)}  # exact number required
+
+
+def test_nottingham():
+    assert calculators.nottingham({"tubules": "s3", "pleomorphism": "s3", "mitoses": "s2"})[0] == "g3"
+    assert calculators.nottingham({"tubules": "s1", "pleomorphism": "s2", "mitoses": "s1"})[0] == "g1"
+    assert calculators.nottingham({"tubules": "s2", "pleomorphism": "s2", "mitoses": "s3"})[0] == "g2"
+    assert calculators.nottingham({"tubules": "s2"}) is None
+
+
+@pytest.mark.parametrize("mm,code", [(1, "pT1mi"), (3, "pT1a"), (10, "pT1b"), (10.5, "pT1c"),
+                                     (20, "pT1c"), (21, "pT2"), (50, "pT2"), (51, "pT3")])
+def test_breast_pt_size(mm, code):
+    assert calculators.breast_pt({"tumor_size": "largest", "tumor_size:largest": str(mm)})[0] == code
+
+
+def test_breast_pt_t4():
+    a = {"tumor_size": "largest", "tumor_size:largest": "15", "tumor_extent": "applicable", "skin": "ulcer"}
+    assert calculators.breast_pt(a)[0] == "pT4b"
+    a["skeletal_muscle"] = "chest_wall"
+    assert calculators.breast_pt(a)[0] == "pT4c"
+
+
+@pytest.mark.parametrize("macro,micro,itc,code", [
+    (0, 0, 0, "pN0"), (0, 0, 2, "pN0i"), (0, 2, 0, "pN1mi"), (1, 0, 0, "pN1a"),
+    (2, 2, 0, "pN2a"), (10, 0, 0, "pN3a")])
+def test_breast_pn(macro, micro, itc, code):
+    a = {"ln_status": "positive", "ln_macro": "exact", "ln_macro:exact": str(macro),
+         "ln_micro": "exact", "ln_micro:exact": str(micro), "ln_itc": "exact", "ln_itc:exact": str(itc)}
+    assert calculators.breast_pn(a)[0] == code
+
+
+@pytest.mark.parametrize("n,dep,code", [(0, True, "pN1c"), (1, False, "pN1a"), (3, False, "pN1b"),
+                                        (4, False, "pN2a"), (7, False, "pN2b")])
+def test_crc_pn(n, dep, code):
+    a = {"ln_status": "positive", "ln_positive": "exact", "ln_positive:exact": str(n),
+         "tumor_deposits": "present" if dep else "not_identified"}
+    assert calculators.crc_pn(a)[0] == code
+    assert calculators.crc_pn({"ln_status": "negative", "tumor_deposits": "present"})[0] == "pN1c"
+
+
+def test_crc_rectal_conditionals(protocols):
+    p = protocols["colorectal_res"]
+    a = {"tumor_site": ["sigmoid"], "margin_invasive": "negative"}
+    vis = {it.id for _, it in p.visible_items(a)}
+    assert "mesorectum" not in vis and "radial_distance" not in vis
+    a["tumor_site"] = ["rectum"]
+    vis = {it.id for _, it in p.visible_items(a)}
+    assert {"mesorectum", "rectal_location", "radial_distance", "distal_distance"} <= vis
+
+
+def test_mmr():
+    a = {"mlh1": "loss", "pms2": "loss", "msh2": "intact", "msh6": "intact"}
+    assert calculators.mmr_interpretation(a)[0] == "mlh1_pms2"
+
+
+def test_chained_visibility(protocols):
+    p = protocols["breast_invasive_res"]
+    # dcis_percent depends on dcis_extent which depends on dcis
+    a = {"dcis": "not_identified", "dcis_extent": ["admixed"], "dcis_percent": "30"}
+    assert not evaluate(p.item("dcis_percent").show_if, a, p)
+
+
+def test_y_prefix(protocols):
+    p = protocols["breast_invasive_res"]
+    a = dict(BREAST, modifier=["y"], treatment_breast="response", treatment_ln="response")
+    assert "ypT1c ypN1a(sn)" in p.render_text(a)
+
+
+def test_exports_and_db(protocols, tmp_path):
+    p = protocols["breast_invasive_res"]
+    meta = {"case_number": "H-2026|1", "patient": "Petar Petrović", "patient_id": "123", "pathologist": "Dr X",
+            "status": "final"}
+    hl7 = export.to_hl7(p, BREAST, meta)
+    assert hl7.startswith("MSH|^~\\&|SINOPTIK")
+    assert "H-2026\\F\\1" in hl7  # escaped pipe
+    assert "OBX|" in hl7
+    js = export.to_json(p, BREAST, meta)
+    assert '"pt"' in js and "Petrović" in js
+
+    db = CaseDB(tmp_path / "t.db")
+    cid = db.save(None, meta, p, BREAST, p.render_text(BREAST, meta), "draft")
+    db.save(cid, meta, p, BREAST, "", "final")
+    assert db.get(cid)["status"] == "final"
+    assert db.search("Petrov")[0]["id"] == cid
+    db.reopen(cid)
+    assert db.get(cid)["status"] == "draft"
+
+
+@pytest.mark.parametrize("count,diam,score", [
+    (4, "0.40", "s1"), (5, "0.40", "s2"), (10, "0.40", "s3"),
+    (7, "0,50", "s1"), (14, "0.50", "s2"), (15, "0.50", "s3"),
+    (13, "0.69", "s1"), (27, "0.69", "s2"), (28, "0.69", "s3")])
+def test_mitotic_score(count, diam, score):
+    assert calculators.mitotic_score({"mitotic_count": str(count), "field_diameter": diam})[0] == score
+
+
+def test_mitotic_table_consistent():
+    assert len(calculators.MITOSIS_TABLE) == 30
+    prev = (0, 0)
+    for d in sorted(calculators.MITOSIS_TABLE):
+        s1, s3 = calculators.MITOSIS_TABLE[d]
+        assert s1 < s3 and s1 >= prev[0] and s3 >= prev[1]
+        prev = (s1, s3)
+    assert calculators.mitotic_score({"mitotic_count": "5", "field_diameter": "0.75"}) is None
+
+
+@pytest.mark.parametrize("pct,er,pr", [("0", "negative", "negative"), ("1", "low", "positive"),
+                                       ("10", "low", "positive"), ("11", "positive", "positive")])
+def test_receptor_status(pct, er, pr):
+    assert calculators.er_status({"er_percent": pct})[0] == er
+    assert calculators.pr_status({"pr_percent": pct})[0] == pr
+
+
+@pytest.mark.parametrize("s,c", [("0", "rcb0"), ("1.36", "rcb1"), ("1.37", "rcb2"), ("3.28", "rcb2"), ("3.5", "rcb3")])
+def test_rcb(s, c):
+    assert calculators.rcb_class({"rcb_score": s})[0] == c
+
+
+@pytest.mark.parametrize("n,c", [(0, "low"), (4, "low"), (5, "intermediate"), (9, "intermediate"), (10, "high")])
+def test_budding(n, c):
+    assert calculators.crc_budding({"buds_number": str(n)})[0] == c
+
+
+def test_notes_present(protocols):
+    for p in protocols.values():
+        assert p.notes
+        for it in p.items():
+            if it.note:
+                assert it.note in p.notes and p.notes[it.note]["text"].strip()
+    assert protocols["breast_invasive_res"].item("overall_grade").note == "E"
+    assert protocols["colorectal_res"].item("budding").note == "H"
+
+
+def test_exclude_from_report(protocols):
+    p = protocols["breast_invasive_res"]
+    a = dict(BREAST, mitotic_count="12", field_diameter="0.55", _excluded=["mitotic_count", "field_diameter", "pn"])
+    text = p.render_text(a)
+    assert "Broj mitoza" not in text and "Prečnik vidnog polja" not in text
+    assert "pN kategorija" not in text
+    assert "pTNM (AJCC 8): pT1c" in text and "pN1a" not in text   # summary respects exclusion
+    # data is kept and flagged in the structured export
+    full = {r["item_id"]: r for r in p.render_items(a, include_excluded=True)}
+    assert full["mitotic_count"]["in_report"] is False and full["pt"]["in_report"] is True
+    assert '"in_report": false' in export.to_json(p, a, {})
+    assert "Broj mitoza" not in export.to_hl7(p, a, {})
+    assert [i.id for i in p.excluded_required(a)] == ["pn"]
+    assert p.missing_required(a) == []                       # exclusion does not affect completeness
+
+
+@pytest.mark.parametrize("pct,inten,opt", [("85", "strong", "ps5_is3"), ("50", "moderate", "ps4_is2"),
+                                           ("20", "weak", "ps3_is1"), ("5", "strong", "ps2_is3"),
+                                           ("0.5", "weak", "ps1_is1"), ("0", None, "ps0")])
+def test_allred_suggestion(pct, inten, opt):
+    a = {"er_percent": pct}
+    if inten:
+        a["er_intensity"] = inten
+    assert calculators.SUGGESTERS["er_allred"](a)[0] == opt
+
+
+def test_allred_report_format(protocols):
+    p = protocols["breast_invasive_res"]
+    a = dict(BREAST, er_percent="85", er_intensity="strong", er_allred="ps5_is3")
+    assert "Allred skor 8 (5+3) - izrazito pozitivan" in p.render_text(a)
+    a["_excluded"] = ["er_allred"]
+    assert "Allred" not in p.render_text(a)
+
+
+def test_allred_asco_conflict(protocols):
+    p = protocols["breast_invasive_res"]
+    a = dict(BREAST, biomarkers_done=["er", "pr"], pr="negative", pr_percent="0.5",
+             pr_intensity="strong", pr_allred="ps1_is3")
+    assert "pr_allred" in p.warnings(a)
+    text = p.render_text(a)
+    assert "Allred skor 4 (1+3) - slabo pozitivan\n  Napomena: status određen prema ASCO/CAP" in text
+    a.update(pr_percent="50", pr_intensity="moderate", pr_allred="ps4_is2", pr="positive")
+    assert "pr_allred" not in p.warnings(a)

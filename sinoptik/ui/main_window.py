@@ -1,0 +1,440 @@
+"""Main application window."""
+from __future__ import annotations
+
+from pathlib import Path
+
+from PySide6.QtCore import QSettings, Qt, QTimer
+from PySide6.QtGui import QAction, QFont, QGuiApplication, QKeySequence
+from PySide6.QtWidgets import (QMenu, QToolButton,
+    QComboBox, QFileDialog, QFormLayout, QHBoxLayout, QLabel, QLineEdit, QListWidget,
+    QListWidgetItem, QMainWindow, QMessageBox, QPlainTextEdit, QPushButton, QSplitter,
+    QTabWidget, QToolBar, QVBoxLayout, QWidget,
+)
+
+from .. import export
+from ..db import CaseDB
+from ..engine import EXCLUDED_KEY, Protocol
+from .form import ProtocolForm
+from .notes import NotePanel
+
+STATUS_LABEL = {"draft": "nacrt", "final": "finalizovan"}
+
+
+class MainWindow(QMainWindow):
+    def __init__(self, protocols: dict[str, Protocol], db: CaseDB):
+        super().__init__()
+        self.protocols = protocols
+        self.db = db
+        self.settings = QSettings("IOV", "Sinoptik")
+        self.case_id: int | None = None
+        self.status = "draft"
+        self.answers: dict = {}
+        self.dirty = False
+        self.form: ProtocolForm | None = None
+
+        self.setWindowTitle("Sinoptik – sinoptičko izveštavanje u patologiji tumora")
+        self.resize(1500, 900)
+        self._build_toolbar()
+        self._build_ui()
+        self.refresh_case_list()
+        self.new_case(ask=False)
+
+    # ------------------------------------------------------------------ UI
+    def _build_toolbar(self):
+        tb = QToolBar("Glavna")
+        tb.setMovable(False)
+        tb.setToolButtonStyle(Qt.ToolButtonTextOnly)
+        self.addToolBar(tb)
+
+        def act(text, slot, shortcut=None):
+            a = QAction(text, self)
+            a.triggered.connect(slot)
+            if shortcut:
+                a.setShortcut(QKeySequence(shortcut))
+                a.setToolTip(f"{text} ({shortcut})")
+            tb.addAction(a)
+            return a
+
+        self.a_new = act("Novi slučaj", lambda: self.new_case(), "Ctrl+N")
+        self.a_save = act("Sačuvaj", lambda: self.save("draft"), "Ctrl+S")
+        self.a_final = act("Finalizuj", self.finalize, "Ctrl+Shift+F")
+        self.a_reopen = act("Ponovo otvori", self.reopen)
+        self.a_suggest = act("Primeni sve predloge", self.apply_suggestions, "Ctrl+Shift+P")
+        menu = QMenu(self)
+        self.a_incl_all = menu.addAction("Uključi sve parametre u izveštaj", self.include_all)
+        menu.addSeparator()
+        menu.addAction("Sačuvaj trenutni izbor kao podrazumevani za ovaj protokol", self.save_default_selection)
+        menu.addAction("Vrati podrazumevani izbor (sve uključeno)", self.reset_default_selection)
+        self.report_btn = QToolButton(text="Prikaz u izveštaju ▾")
+        self.report_btn.setMenu(menu)
+        self.report_btn.setPopupMode(QToolButton.InstantPopup)
+        tb.addWidget(self.report_btn)
+        tb.addSeparator()
+        self.a_copy =act("Kopiraj izveštaj", self.copy_report, "Ctrl+Shift+C")
+        act("Izvoz JSON", self.export_json)
+        act("Izvoz HL7", self.export_hl7)
+        tb.addSeparator()
+        self.a_delete = act("Obriši slučaj", self.delete_case)
+
+    def _build_ui(self):
+        split = QSplitter()
+        self.setCentralWidget(split)
+
+        # --- left: case list
+        left = QWidget()
+        ll = QVBoxLayout(left)
+        self.search = QLineEdit(placeholderText="Pretraga: broj slučaja, pacijent…")
+        self.search.textChanged.connect(self.refresh_case_list)
+        self.case_list = QListWidget()
+        self.case_list.itemActivated.connect(self._open_from_list)
+        self.case_list.itemClicked.connect(self._open_from_list)
+        ll.addWidget(QLabel("<b>Slučajevi</b>"))
+        ll.addWidget(self.search)
+        ll.addWidget(self.case_list, 1)
+        split.addWidget(left)
+
+        # --- center: meta + form
+        center = QWidget()
+        cl = QVBoxLayout(center)
+        meta = QFormLayout()
+        self.f_case = QLineEdit(placeholderText="npr. H-2026-12345")
+        self.f_patient = QLineEdit(placeholderText="Ime i prezime")
+        self.f_pid = QLineEdit(placeholderText="Broj istorije / ID pacijenta")
+        self.f_path = QLineEdit(self.settings.value("pathologist", ""))
+        self.f_protocol = QComboBox()
+        for p in self.protocols.values():
+            self.f_protocol.addItem(p.title, p.id)
+        self.f_protocol.activated.connect(self._protocol_changed)
+        for w in (self.f_case, self.f_patient, self.f_pid, self.f_path):
+            w.textChanged.connect(self._meta_changed)
+        row1 = QHBoxLayout()
+        row1.addWidget(self.f_case)
+        row1.addWidget(QLabel("Protokol:"))
+        row1.addWidget(self.f_protocol, 1)
+        meta.addRow("Broj slučaja:", row1)
+        row2 = QHBoxLayout()
+        row2.addWidget(self.f_patient, 2)
+        row2.addWidget(QLabel("ID:"))
+        row2.addWidget(self.f_pid, 1)
+        meta.addRow("Pacijent:", row2)
+        meta.addRow("Patolog:", self.f_path)
+        cl.addLayout(meta)
+        self.banner = QLabel()
+        self.banner.setObjectName("banner")
+        self.banner.hide()
+        cl.addWidget(self.banner)
+        # form (top) + explanatory notes (bottom half, opened on demand)
+        self.center_split = QSplitter(Qt.Vertical)
+        holder = QWidget()
+        self.form_holder = QVBoxLayout(holder)
+        self.form_holder.setContentsMargins(0, 0, 0, 0)
+        self.center_split.addWidget(holder)
+        self.note_panel = NotePanel()
+        self.note_panel.hide()
+        self.center_split.addWidget(self.note_panel)
+        self.center_split.setChildrenCollapsible(False)
+        cl.addWidget(self.center_split, 1)
+        split.addWidget(center)
+
+        # --- right: preview + missing
+        right = QTabWidget()
+        self.preview = QPlainTextEdit(readOnly=True)
+        f = QFont("Consolas")
+        f.setStyleHint(QFont.Monospace)
+        f.setPointSize(10)
+        self.preview.setFont(f)
+        right.addTab(self.preview, "Izveštaj")
+        self.missing_list = QListWidget()
+        self.missing_list.itemActivated.connect(self._goto_missing)
+        self.missing_list.itemClicked.connect(self._goto_missing)
+        right.addTab(self.missing_list, "Nedostaje")
+        self.right_tabs = right
+        split.addWidget(right)
+
+        split.setSizes([260, 700, 540])
+        self._preview_timer = QTimer(self, singleShot=True, interval=150)
+        self._preview_timer.timeout.connect(self.update_preview)
+
+    # -------------------------------------------------------------- helpers
+    @property
+    def protocol(self) -> Protocol:
+        return self.protocols[self.f_protocol.currentData()]
+
+    def meta(self) -> dict:
+        return {"case_number": self.f_case.text().strip(), "patient": self.f_patient.text().strip(),
+                "patient_id": self.f_pid.text().strip(), "pathologist": self.f_path.text().strip(),
+                "status": self.status}
+
+    def _set_form(self):
+        if self.form is not None:
+            self.form.setParent(None)
+            self.form.deleteLater()
+        self.form = ProtocolForm(self.protocol, self.answers)
+        self.form.changed.connect(self._form_changed)
+        self.form.noteRequested.connect(self.show_note)
+        self.note_panel.set_protocol(self.protocol)
+        self.note_panel.hide()
+        self.form_holder.addWidget(self.form)
+        self._apply_status()
+        self.update_preview()
+
+    def _apply_status(self):
+        final = self.status == "final"
+        if self.form:
+            self.form.set_read_only(final)
+        for w in (self.f_case, self.f_patient, self.f_pid, self.f_path):
+            w.setReadOnly(final)
+        self.f_protocol.setEnabled(not final)
+        self.a_save.setEnabled(not final)
+        self.a_final.setEnabled(not final)
+        self.a_suggest.setEnabled(not final)
+        self.report_btn.setEnabled(not final)
+        self.a_reopen.setEnabled(final)
+        self.a_delete.setEnabled(self.case_id is not None)
+        if final:
+            self.banner.setText("Slučaj je finalizovan – izmene nisu moguće. Za izmenu kliknite „Ponovo otvori”.")
+            self.banner.show()
+        else:
+            self.banner.hide()
+        self._update_title()
+
+    def _update_title(self):
+        name = self.f_case.text().strip() or "novi slučaj"
+        self.setWindowTitle(f"Sinoptik – {name}{' *' if self.dirty else ''}")
+
+    def _form_changed(self):
+        self.dirty = True
+        self._update_title()
+        self._preview_timer.start()
+
+    def _meta_changed(self):
+        self.dirty = True
+        self._update_title()
+        self._preview_timer.start()
+
+    def update_preview(self):
+        p = self.protocol
+        self.preview.setPlainText(p.render_text(self.answers, self.meta()))
+        missing = p.missing_required(self.answers)
+        self.missing_list.clear()
+        for it in missing:
+            li = QListWidgetItem(it.label)
+            li.setData(Qt.UserRole, it.id)
+            self.missing_list.addItem(li)
+        self.right_tabs.setTabText(1, f"Nedostaje ({len(missing)})")
+        msg = "Svi obavezni elementi su popunjeni." if not missing else \
+            f"Nedostaje obaveznih elemenata: {len(missing)}"
+        n_ex = len(self.answers.get(EXCLUDED_KEY) or [])
+        if n_ex:
+            msg += f"    Isključeno iz izveštaja: {n_ex}"
+        self.statusBar().showMessage(f"{msg}    Status: {STATUS_LABEL[self.status]}")
+
+    def show_note(self, key: str):
+        first_open = self.note_panel.isHidden()
+        self.note_panel.show_note(key)
+        self.note_panel.show()
+        if first_open:
+            total = sum(self.center_split.sizes()) or self.center_split.height()
+            self.center_split.setSizes([total // 2, total - total // 2])
+
+    def _goto_missing(self, li):
+        self.form.scroll_to(li.data(Qt.UserRole))
+
+    def _confirm_discard(self) -> bool:
+        if not self.dirty or self.status == "final":
+            return True
+        r = QMessageBox.question(self, "Nesačuvane izmene",
+                                 "Postoje nesačuvane izmene. Sačuvati ih pre nastavka?",
+                                 QMessageBox.Save | QMessageBox.Discard | QMessageBox.Cancel)
+        if r == QMessageBox.Save:
+            return self.save("draft")
+        return r == QMessageBox.Discard
+
+    # -------------------------------------------------------------- actions
+    def new_case(self, ask=True):
+        if ask and not self._confirm_discard():
+            return
+        self.case_id, self.status, self.answers = None, "draft", self._default_answers()
+        for w in (self.f_case, self.f_patient, self.f_pid):
+            w.blockSignals(True)
+            w.clear()
+            w.blockSignals(False)
+        self._set_form()
+        self.dirty = False
+        self._apply_status()
+        self.case_list.clearSelection()
+        self.f_case.setFocus()
+
+    def _protocol_changed(self, _idx):
+        if self.answers and QMessageBox.question(
+                self, "Promena protokola",
+                "Promena protokola briše unete odgovore. Nastaviti?") != QMessageBox.Yes:
+            idx = self.f_protocol.findData(self.form.protocol.id)
+            self.f_protocol.setCurrentIndex(idx)
+            return
+        self.answers = self._default_answers()
+        self._set_form()
+        self.dirty = True
+
+    def save(self, status="draft") -> bool:
+        meta = self.meta()
+        if not meta["case_number"]:
+            QMessageBox.warning(self, "Broj slučaja", "Unesite broj slučaja pre čuvanja.")
+            self.f_case.setFocus()
+            return False
+        self.settings.setValue("pathologist", meta["pathologist"])
+        self.status = status
+        meta["status"] = status
+        text = self.protocol.render_text(self.answers, meta)
+        self.case_id = self.db.save(self.case_id, meta, self.protocol, self.answers, text, status)
+        self.dirty = False
+        self._apply_status()
+        self.refresh_case_list()
+        self.update_preview()
+        self.statusBar().showMessage("Sačuvano.", 3000)
+        return True
+
+    # ---------------------------------------------------- report selection
+    def _default_key(self, protocol_id=None):
+        return f"excluded/{protocol_id or self.f_protocol.currentData()}"
+
+    def _default_answers(self) -> dict:
+        ex = self.settings.value(self._default_key(), [], type=list) or []
+        return {EXCLUDED_KEY: list(ex)} if ex else {}
+
+    def include_all(self):
+        if self.answers.pop(EXCLUDED_KEY, None) is not None:
+            self.form.reload()
+            self.update_preview()
+        self.statusBar().showMessage("Svi parametri su uključeni u izveštaj.", 3000)
+
+    def save_default_selection(self):
+        ex = list(self.answers.get(EXCLUDED_KEY) or [])
+        self.settings.setValue(self._default_key(), ex)
+        self.statusBar().showMessage(
+            f"Podrazumevani izbor sačuvan ({len(ex)} parametara isključeno) – važi za nove slučajeve ovog protokola.", 5000)
+
+    def reset_default_selection(self):
+        self.settings.remove(self._default_key())
+        self.statusBar().showMessage("Podrazumevano su svi parametri uključeni u izveštaj (za nove slučajeve).", 4000)
+
+    def finalize(self):
+        hidden_core = self.protocol.excluded_required(self.answers)
+        if hidden_core:
+            names = "\n• ".join(it.label for it in hidden_core[:12])
+            r = QMessageBox.warning(
+                self, "Obavezni elementi isključeni iz izveštaja",
+                f"Sledeći obavezni (CAP core) elementi neće biti prikazani u izveštaju:\n• {names}\n\n"
+                "Izveštaj tada ne ispunjava CAP zahteve za sinoptički format. Finalizovati ipak?",
+                QMessageBox.Yes | QMessageBox.No, QMessageBox.No)
+            if r != QMessageBox.Yes:
+                return
+        missing = self.protocol.missing_required(self.answers)
+        if missing:
+            names = "\n• ".join(it.label for it in missing[:12])
+            more = f"\n… i još {len(missing) - 12}" if len(missing) > 12 else ""
+            r = QMessageBox.warning(
+                self, "Nepotpun izveštaj",
+                f"Nisu popunjeni obavezni elementi:\n• {names}{more}\n\nFinalizovati ipak?",
+                QMessageBox.Yes | QMessageBox.No, QMessageBox.No)
+            if r != QMessageBox.Yes:
+                self.right_tabs.setCurrentIndex(1)
+                return
+        if self.save("final"):
+            self.copy_report(silent=True)
+            self.statusBar().showMessage("Finalizovano. Izveštaj je kopiran u clipboard.", 5000)
+
+    def apply_suggestions(self):
+        applied, conflicts = self.form.apply_all_suggestions()
+        self.update_preview()
+        msg = f"Primenjeno predloga: {applied}."
+        if conflicts:
+            msg += f" Odstupanja od izračunatih vrednosti: {conflicts} (označena sa ⚠ u obrascu)."
+        self.statusBar().showMessage(msg, 6000)
+
+    def reopen(self):
+        if self.case_id is None:
+            return
+        if QMessageBox.question(self, "Ponovo otvori",
+                                "Ponovo otvoriti finalizovan slučaj radi izmene (dopune)?") != QMessageBox.Yes:
+            return
+        self.db.reopen(self.case_id)
+        self.status = "draft"
+        self._apply_status()
+        self.refresh_case_list()
+        self.update_preview()
+
+    def delete_case(self):
+        if self.case_id is None:
+            return
+        if QMessageBox.question(self, "Brisanje",
+                                f"Trajno obrisati slučaj {self.f_case.text()}?") != QMessageBox.Yes:
+            return
+        self.db.delete(self.case_id)
+        self.dirty = False
+        self.refresh_case_list()
+        self.new_case(ask=False)
+
+    def copy_report(self, silent=False):
+        QGuiApplication.clipboard().setText(self.protocol.render_text(self.answers, self.meta()))
+        if not silent:
+            self.statusBar().showMessage("Izveštaj kopiran u clipboard.", 3000)
+
+    def _export(self, ext, content):
+        default = (self.f_case.text().strip() or "izvestaj").replace("/", "-") + ext
+        start = str(Path(self.settings.value("export_dir", str(Path.home()))) / default)
+        path, _ = QFileDialog.getSaveFileName(self, "Izvoz", start, f"*{ext}")
+        if not path:
+            return
+        Path(path).write_text(content, encoding="utf-8", newline="")
+        self.settings.setValue("export_dir", str(Path(path).parent))
+        self.statusBar().showMessage(f"Sačuvano: {path}", 4000)
+
+    def export_json(self):
+        self._export(".json", export.to_json(self.protocol, self.answers, self.meta()))
+
+    def export_hl7(self):
+        self._export(".hl7", export.to_hl7(self.protocol, self.answers, self.meta()))
+
+    # ------------------------------------------------------------ case list
+    def refresh_case_list(self):
+        self.case_list.clear()
+        for c in self.db.search(self.search.text()):
+            p = self.protocols.get(c["protocol_id"])
+            pname = p.title.split("–")[0].strip() if p else c["protocol_id"]
+            mark = "✔" if c["status"] == "final" else "✎"
+            li = QListWidgetItem(f"{mark} {c['case_number']}  ·  {c['patient'] or ''}\n    {pname}, {c['updated_at'][:10]}")
+            li.setData(Qt.UserRole, c["id"])
+            self.case_list.addItem(li)
+            if c["id"] == self.case_id:
+                li.setSelected(True)
+
+    def _open_from_list(self, li):
+        cid = li.data(Qt.UserRole)
+        if cid == self.case_id or not self._confirm_discard():
+            return
+        self.open_case(cid)
+
+    def open_case(self, cid: int):
+        c = self.db.get(cid)
+        if not c:
+            return
+        if c["protocol_id"] not in self.protocols:
+            QMessageBox.critical(self, "Greška", f"Protokol {c['protocol_id']} nije dostupan.")
+            return
+        self.case_id, self.status, self.answers = cid, c["status"], c["answers"]
+        for w, k in ((self.f_case, "case_number"), (self.f_patient, "patient"),
+                     (self.f_pid, "patient_id"), (self.f_path, "pathologist")):
+            w.blockSignals(True)
+            w.setText(c[k] or "")
+            w.blockSignals(False)
+        self.f_protocol.setCurrentIndex(self.f_protocol.findData(c["protocol_id"]))
+        self._set_form()
+        self.dirty = False
+        self._apply_status()
+
+    def closeEvent(self, e):
+        if self._confirm_discard():
+            e.accept()
+        else:
+            e.ignore()

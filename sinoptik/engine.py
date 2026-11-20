@@ -1,0 +1,348 @@
+"""Protocol engine: loads protocol definitions (JSON), evaluates conditional
+visibility, validates required elements and renders the synoptic report.
+
+Answer model (plain dict, JSON-serialisable):
+    answers[item_id]            -> option id (choice), list of option ids (multi),
+                                   str (text), number (number)
+    answers["item_id:opt_id"]   -> value typed into the input attached to an option
+                                   (e.g. "Drugo (navesti)" text, "Tačan broj" number)
+"""
+from __future__ import annotations
+
+import json
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+
+from . import calculators
+
+CHOICE, MULTI, TEXT, NUMBER = "choice", "multi", "text", "number"
+
+
+@dataclass
+class Option:
+    id: str
+    label: str
+    input: str | None = None      # None | "text" | "number" | "integer"
+    unit: str | None = None
+    render: str = "label_value"   # "label_value" -> "Label: 12 mm"; "value" -> "12 mm"
+    code: str | None = None       # short code used in summaries (e.g. pT1c)
+
+
+@dataclass
+class Item:
+    id: str
+    label: str
+    type: str
+    required: bool = False
+    options: list[Option] = field(default_factory=list)
+    show_if: dict | None = None
+    unit: str | None = None
+    hint: str | None = None
+    suggest: str | None = None    # name of a calculator in calculators.SUGGESTERS
+    note: str | None = None       # key into Protocol.notes (CAP explanatory note letter)
+    report_label: str | None = None
+    report_sep: str = ": "        # separator between label and value in the report
+    check: str | None = None      # name of a consistency check in calculators.CHECKS
+
+    def option(self, opt_id: str) -> Option | None:
+        return next((o for o in self.options if o.id == opt_id), None)
+
+
+@dataclass
+class Section:
+    id: str
+    title: str
+    items: list[Item]
+    show_if: dict | None = None
+
+
+@dataclass
+class Protocol:
+    id: str
+    title: str
+    report_title: str
+    source: str
+    version: str
+    staging: str
+    summary: str | None
+    sections: list[Section]
+    notes: dict = field(default_factory=dict)   # letter -> {"title", "text" (markdown)}
+
+    # ---------------------------------------------------------------- loading
+    @classmethod
+    def load(cls, path: str | Path) -> "Protocol":
+        data = json.loads(Path(path).read_text(encoding="utf-8"))
+        sections = []
+        for s in data["sections"]:
+            items = []
+            for it in s["items"]:
+                opts = [Option(**o) for o in it.get("options", [])]
+                items.append(Item(**{**it, "options": opts}))
+            sections.append(Section(id=s["id"], title=s["title"], items=items,
+                                    show_if=s.get("show_if")))
+        p = cls(id=data["id"], title=data["title"], report_title=data["report_title"],
+                source=data["source"], version=data["version"], staging=data["staging"],
+                summary=data.get("summary"), sections=sections, notes=data.get("notes", {}))
+        p._check()
+        return p
+
+    def _check(self) -> None:
+        seen = set()
+        for it in self.items():
+            if it.id in seen:
+                raise ValueError(f"{self.id}: duplicate item id {it.id}")
+            seen.add(it.id)
+            if it.type in (CHOICE, MULTI) and not it.options:
+                raise ValueError(f"{self.id}: item {it.id} has no options")
+            if it.note and it.note not in self.notes:
+                raise ValueError(f"{self.id}: item {it.id} references unknown note {it.note}")
+            if it.check and it.check not in calculators.CHECKS:
+                raise ValueError(f"{self.id}: unknown check {it.check}")
+            if it.suggest and it.suggest not in calculators.SUGGESTERS:
+                raise ValueError(f"{self.id}: unknown suggester {it.suggest}")
+        for it in self.items():
+            for ref in _refs(it.show_if):
+                if ref not in seen:
+                    raise ValueError(f"{self.id}: {it.id} show_if references unknown {ref}")
+
+    def items(self):
+        for s in self.sections:
+            yield from s.items
+
+    def item(self, item_id: str) -> Item:
+        for it in self.items():
+            if it.id == item_id:
+                return it
+        raise KeyError(item_id)
+
+    # ------------------------------------------------------------- visibility
+    def is_visible(self, item: Item | Section, answers: dict) -> bool:
+        return evaluate(item.show_if, answers, self)
+
+    def visible_items(self, answers: dict):
+        for s in self.sections:
+            if not self.is_visible(s, answers):
+                continue
+            for it in s.items:
+                if self.is_visible(it, answers):
+                    yield s, it
+
+    # ------------------------------------------------------------- validation
+    def missing_required(self, answers: dict) -> list[Item]:
+        """Required, visible items that are unanswered (or whose mandatory
+        attached input is empty)."""
+        missing = []
+        for _, it in self.visible_items(answers):
+            if not it.required:
+                continue
+            if not is_answered(it, answers):
+                missing.append(it)
+        return missing
+
+    def suggestions(self, answers: dict) -> dict[str, tuple[str, str]]:
+        """item_id -> (suggested option id, explanation)."""
+        out = {}
+        for _, it in self.visible_items(answers):
+            if it.suggest:
+                res = calculators.SUGGESTERS[it.suggest](answers)
+                if res and it.option(res[0]):
+                    out[it.id] = res
+        return out
+
+    # -------------------------------------------------------------- rendering
+    def render_items(self, answers: dict, include_excluded: bool = False) -> list[dict]:
+        """Structured list of reported elements (used by text, JSON and HL7).
+        Items the pathologist switched off ("u izveštaju") are skipped unless
+        include_excluded=True; their data is always kept in `answers`."""
+        excluded = excluded_items(answers)
+        rows = []
+        for sec, it in self.visible_items(answers):
+            if it.id in excluded and not include_excluded:
+                continue
+            value = format_value(it, answers)
+            if value is None:
+                continue
+            rows.append({"section": sec.title, "item_id": it.id,
+                         "label": it.report_label or it.label, "value": value,
+                         "raw": answers.get(it.id), "type": it.type, "sep": it.report_sep,
+                         "note": (self.check(it, answers) or (None, None))[1],
+                         "in_report": it.id not in excluded})
+        return rows
+
+    def check(self, it: Item, answers: dict):
+        """(warning for the form, note for the report) or None."""
+        if not it.check or not self.is_visible(it, answers):
+            return None
+        return calculators.CHECKS[it.check](answers)
+
+    def warnings(self, answers: dict) -> dict[str, str]:
+        out = {}
+        for _, it in self.visible_items(answers):
+            res = self.check(it, answers)
+            if res and res[0]:
+                out[it.id] = res[0]
+        return out
+
+    def excluded_required(self, answers: dict) -> list[Item]:
+        """Visible, answered CAP core elements that are switched off in the report."""
+        ex = excluded_items(answers)
+        return [it for _, it in self.visible_items(answers)
+                if it.required and it.id in ex and is_answered(it, answers)]
+
+    def render_text(self, answers: dict, meta: dict | None = None) -> str:
+        meta = meta or {}
+        lines = [self.report_title.upper(),
+                 f"Prema: {self.source}; {self.staging}"]
+        for key, label in (("case_number", "Broj slučaja"), ("patient", "Pacijent"),
+                           ("pathologist", "Patolog")):
+            if meta.get(key):
+                lines.append(f"{label}: {meta[key]}")
+        current = None
+        for row in self.render_items(answers):
+            if row["section"] != current:
+                current = row["section"]
+                lines += ["", current.upper().replace("PTNM", "pTNM")]
+            value = row["value"]
+            if "\n" in value:
+                value = "\n    " + value.replace("\n", "\n    ")
+            lines.append(f"{row['label']}{row.get('sep', ': ')}{value}")
+            if row.get("note"):
+                lines.append(f"  Napomena: {row['note']}")
+        if self.summary:
+            s = calculators.SUMMARIES[self.summary](self, answers)
+            if s:
+                lines += ["", s]
+        return "\n".join(lines).strip() + "\n"
+
+
+# ---------------------------------------------------------------- helpers
+
+EXCLUDED_KEY = "_excluded"   # answers[EXCLUDED_KEY] = list of item ids left out of the report
+
+
+def excluded_items(answers: dict) -> set[str]:
+    return set(answers.get(EXCLUDED_KEY) or [])
+
+
+def _refs(cond) -> list[str]:
+    if not cond:
+        return []
+    if "all" in cond or "any" in cond:
+        return [r for c in cond.get("all", cond.get("any", [])) for r in _refs(c)]
+    if "not" in cond:
+        return _refs(cond["not"])
+    return [cond["item"]]
+
+
+def evaluate(cond: dict | None, answers: dict, protocol: Protocol | None = None) -> bool:
+    """Conditions:
+        {"item": "x", "in": [..]}        answer (or any selected, for multi) is in list
+        {"item": "x", "not_in": [..]}    answered and not in list
+        {"item": "x", "answered": true}
+        {"all": [cond, ...]}, {"any": [cond, ...]}, {"not": cond}
+    A referenced item that is itself hidden counts as unanswered, so chains of
+    dependent questions collapse correctly."""
+    if not cond:
+        return True
+    if "all" in cond:
+        return all(evaluate(c, answers, protocol) for c in cond["all"])
+    if "any" in cond:
+        return any(evaluate(c, answers, protocol) for c in cond["any"])
+    if "not" in cond:
+        return not evaluate(cond["not"], answers, protocol)
+
+    ref = cond["item"]
+    if protocol is not None:
+        ref_item = protocol.item(ref)
+        if not protocol.is_visible(ref_item, answers):
+            val = None
+        else:
+            val = answers.get(ref)
+    else:
+        val = answers.get(ref)
+    selected = set(val) if isinstance(val, list) else ({val} if val not in (None, "") else set())
+
+    if "in" in cond:
+        return bool(selected & set(cond["in"]))
+    if "not_in" in cond:
+        return bool(selected) and not (selected & set(cond["not_in"]))
+    if "answered" in cond:
+        return bool(selected) == bool(cond["answered"])
+    raise ValueError(f"Bad condition: {cond}")
+
+
+def is_answered(it: Item, answers: dict) -> bool:
+    val = answers.get(it.id)
+    if it.type == CHOICE:
+        if not val:
+            return False
+        opt = it.option(val)
+        return opt is not None and (opt.input is None or _filled(answers.get(f"{it.id}:{val}")))
+    if it.type == MULTI:
+        if not val:
+            return False
+        for v in val:
+            opt = it.option(v)
+            if opt and opt.input and not _filled(answers.get(f"{it.id}:{v}")):
+                return False
+        return True
+    return _filled(val)
+
+
+def _filled(v) -> bool:
+    return v is not None and str(v).strip() != ""
+
+
+def fmt_number(v) -> str:
+    try:
+        f = float(v)
+    except (TypeError, ValueError):
+        return str(v)
+    s = f"{f:.2f}".rstrip("0").rstrip(".")
+    return s.replace(".", ",")   # Serbian decimal comma
+
+
+def _option_text(it: Item, opt: Option, answers: dict) -> str:
+    extra = answers.get(f"{it.id}:{opt.id}")
+    if opt.input and _filled(extra):
+        val = fmt_number(extra) if opt.input in ("number", "integer") else str(extra).strip()
+        if opt.unit:
+            val = f"{val} {opt.unit}"
+        return val if opt.render == "value" else f"{opt.label}: {val}"
+    return opt.label
+
+
+def format_value(it: Item, answers: dict) -> str | None:
+    val = answers.get(it.id)
+    if it.type == CHOICE:
+        opt = it.option(val) if val else None
+        return _option_text(it, opt, answers) if opt else None
+    if it.type == MULTI:
+        if not val:
+            return None
+        parts = [_option_text(it, o, answers) for o in it.options if o.id in val]
+        return "; ".join(parts) if parts else None
+    if it.type == NUMBER:
+        if not _filled(val):
+            return None
+        return f"{fmt_number(val)} {it.unit}".strip() if it.unit else fmt_number(val)
+    if it.type == TEXT:
+        return str(val).strip() if _filled(val) else None
+    raise ValueError(it.type)
+
+
+def get_number(answers: dict, key: str) -> float | None:
+    try:
+        v = answers.get(key)
+        return None if v in (None, "") else float(str(v).replace(",", "."))
+    except ValueError:
+        return None
+
+
+def load_all(folder: str | Path) -> dict[str, Protocol]:
+    out = {}
+    for f in sorted(Path(folder).glob("*.json")):
+        p = Protocol.load(f)
+        out[p.id] = p
+    return out
