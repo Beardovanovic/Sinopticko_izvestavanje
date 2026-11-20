@@ -1,7 +1,7 @@
 # Promene (patch notes)
 
-Svaka verzija ima svoju granu `release/vX.Y` (npr. `release/v0.5`) koja pokazuje tačno na tu verziju;
-razvoj se nastavlja na grani `main`. Novu granu od određene verzije:
+Sve verzije se objavljuju na grani `main`. Veće (major) verzije dobijaju i sopstvenu granu
+`release/vX.Y` (npr. `release/v0.5`) koja pokazuje tačno na tu verziju. Novu granu od određene verzije:
 
 ```
 git fetch origin
