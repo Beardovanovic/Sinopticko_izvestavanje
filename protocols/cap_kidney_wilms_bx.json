@@ -1,0 +1,267 @@
+{
+ "id": "kidney_wilms_bx",
+ "title": "Pedijatrijski tumori bubrega – biopsija",
+ "report_title": "Sinoptički izveštaj: pedijatrijski tumori bubrega – biopsija",
+ "source": "CAP Kidney.Wilms.Bx 5.0.0.1",
+ "version": "5.0.0.1-sr1-auto",
+ "staging": "",
+ "summary": null,
+ "category": "Pedijatrija",
+ "kind": "Biopsija",
+ "cap_file": "Kidney.Wilms.Bx_5.0.0.1.REL_CAPCP.docx",
+ "auto_converted": true,
+ "notes": {},
+ "sections": [
+  {
+   "id": "specimen",
+   "title": "Preparat",
+   "items": [
+    {
+     "id": "for_bilateral_tumors_complete_a_separate",
+     "label": "Kod obostranih tumora popuniti poseban protokol za svaki bubreg.",
+     "label_en": "For bilateral tumors, complete a separate checklist for each kidney.",
+     "type": "header",
+     "required": true
+    }
+   ]
+  },
+  {
+   "id": "expert_consultation",
+   "title": "Ekspertska konsultacija",
+   "items": [
+    {
+     "id": "expert_consultation",
+     "label": "Ekspertska konsultacija",
+     "label_en": "Expert Consultation",
+     "type": "choice",
+     "required": false,
+     "note": "A",
+     "options": [
+      {
+       "id": "pending_completion_of_this_cap",
+       "label": "U toku – završetak ovog CAP protokola čeka ekspertsku konsultaciju",
+       "label_en": "Pending - Completion of this CAP Cancer Protocol is awaiting expert consultation"
+      },
+      {
+       "id": "completed_this_cap_cancer_prot",
+       "label": "Završeno – ovaj CAP protokol ili neki njegovi elementi urađeni su nakon ekspertske konsultacije",
+       "label_en": "Completed - This CAP Cancer Protocol or some elements have been performed following expert consultation"
+      },
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "specimen_2",
+   "title": "Preparat",
+   "items": [
+    {
+     "id": "procedure",
+     "label": "Procedura",
+     "label_en": "Procedure",
+     "type": "choice",
+     "required": true,
+     "note": "B",
+     "options": [
+      {
+       "id": "core_biopsy",
+       "label": "Biopsija širokom iglom",
+       "label_en": "Core biopsy"
+      },
+      {
+       "id": "incisional_biopsy",
+       "label": "Incizijska biopsija",
+       "label_en": "Incisional biopsy"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "not_specified",
+       "label": "Nije navedeno",
+       "label_en": "Not specified"
+      }
+     ]
+    },
+    {
+     "id": "specimen_laterality",
+     "label": "Lateralnost preparata",
+     "label_en": "Specimen Laterality",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "not_specified",
+       "label": "Nije navedeno",
+       "label_en": "Not specified"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tumor",
+   "title": "Tumor",
+   "items": [
+    {
+     "id": "histologic_type",
+     "label": "Histološki tip",
+     "label_en": "Histologic Type",
+     "type": "choice",
+     "required": true,
+     "note": "C",
+     "options": [
+      {
+       "id": "wilms_tumor_favorable_histolog",
+       "label": "Wilmsov tumor, povoljna histologija",
+       "label_en": "Wilms tumor, favorable histology"
+      },
+      {
+       "id": "wilms_tumor_diffuse_anaplasia",
+       "label": "Wilmsov tumor, difuzna anaplazija",
+       "label_en": "Wilms tumor, diffuse anaplasia"
+      },
+      {
+       "id": "congenital_mesoblastic_nephrom",
+       "label": "Kongenitalni mezoblastni nefrom (celularni, klasični ili mešoviti)",
+       "label_en": "Congenital mesoblastic nephroma (cellular, classic, or mixed)"
+      },
+      {
+       "id": "clear_cell_sarcoma_of_kidney",
+       "label": "Svetloćelijski sarkom bubrega",
+       "label_en": "Clear cell sarcoma of kidney"
+      },
+      {
+       "id": "rhabdoid_tumor",
+       "label": "Rabdoidni tumor",
+       "label_en": "Rhabdoid tumor"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "malignant_neoplasm_type_cannot",
+       "label": "Maligna neoplazma, tip se ne može odrediti (objasniti)",
+       "label_en": "Malignant neoplasm, type cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "histologic_type_comment",
+     "label": "Komentar histološkog tipa",
+     "label_en": "Histologic Type Comment",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "relevant_immunohistochemistry",
+     "label": "Relevantna imunohistohemija",
+     "label_en": "Relevant Immunohistochemistry",
+     "type": "choice",
+     "required": false,
+     "note": "C",
+     "options": [
+      {
+       "id": "not_performed",
+       "label": "Nije urađeno",
+       "label_en": "Not performed"
+      },
+      {
+       "id": "specify_findings",
+       "label": "Navesti nalaze",
+       "label_en": "Specify findings",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "ancillary_studies",
+     "label": "Dodatne (ancilarne) studije",
+     "label_en": "Ancillary Studies",
+     "type": "choice",
+     "required": false,
+     "note": "D",
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "specify_findings",
+       "label": "Navesti nalaze",
+       "label_en": "Specify findings",
+       "input": "text"
+      },
+      {
+       "id": "specify_probe_and_findings",
+       "label": "Navesti probu i nalaze",
+       "label_en": "Specify probe and findings",
+       "input": "text"
+      },
+      {
+       "id": "next_generation_sequencing_spe",
+       "label": "Sekvenciranje nove generacije (NGS) – navesti nalaze",
+       "label_en": "Next generation sequencing (NGS) – specify findings",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "additional_findings",
+   "title": "Dodatni nalazi",
+   "items": [
+    {
+     "id": "additional_findings",
+     "label": "Dodatni nalazi (navesti)",
+     "label_en": "Additional Findings (specify)",
+     "type": "text",
+     "required": false,
+     "note": "D"
+    }
+   ]
+  },
+  {
+   "id": "comments",
+   "title": "Komentari",
+   "items": [
+    {
+     "id": "comment",
+     "label": "Komentar(i)",
+     "label_en": "Comment(s)",
+     "type": "text",
+     "required": true
+    }
+   ]
+  }
+ ]
+}

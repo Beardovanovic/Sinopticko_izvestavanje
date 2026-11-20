@@ -1,0 +1,1287 @@
+{
+ "id": "ihc_bmk",
+ "title": "Kvantitativni IHH biomarkeri",
+ "report_title": "Sinoptički izveštaj: kvantitativni IHH biomarkeri",
+ "source": "CAP IHC.Bmk 1.2.0.0",
+ "version": "1.2.0.0-sr1-auto",
+ "staging": "",
+ "summary": null,
+ "category": "Opšti",
+ "kind": "Biomarkeri",
+ "cap_file": "IHC.Bmk_1.2.0.0.REL_CAPCP.docx",
+ "auto_converted": true,
+ "notes": {},
+ "sections": [
+  {
+   "id": "specimen_information",
+   "title": "Podaci o uzorku",
+   "items": [
+    {
+     "id": "case_identifier",
+     "label": "Identifikator slučaja",
+     "label_en": "Case Identifier",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "block_designation",
+     "label": "Oznaka bloka",
+     "label_en": "Block Designation",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "anatomic_site",
+     "label": "Anatomsko mesto",
+     "label_en": "Anatomic Site",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "diagnosis",
+     "label": "Dijagnoza",
+     "label_en": "Diagnosis",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "cold_ischemia_time",
+     "label": "Vreme hladne ishemije (minuti)",
+     "label_en": "Cold Ischemia Time (Minutes)",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "less_than_60_minutes",
+       "label": "Manje od 60 minuta",
+       "label_en": "Less than 60 minutes"
+      },
+      {
+       "id": "specify_in_minutes",
+       "label": "Navesti u minutima",
+       "label_en": "Specify in minutes",
+       "input": "text"
+      },
+      {
+       "id": "not_known",
+       "label": "Nije poznato",
+       "label_en": "Not known"
+      }
+     ]
+    },
+    {
+     "id": "fixative",
+     "label": "Fiksativ",
+     "label_en": "Fixative",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "fixation_time",
+     "label": "Vreme fiksacije (sati)",
+     "label_en": "Fixation Time (Hours)",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "greater_than_6_hours",
+       "label": "Više od 6 sati",
+       "label_en": "Greater than 6 hours"
+      },
+      {
+       "id": "specify_in_hours",
+       "label": "Navesti u satima",
+       "label_en": "Specify in hours",
+       "input": "text"
+      },
+      {
+       "id": "not_known",
+       "label": "Nije poznato",
+       "label_en": "Not known"
+      }
+     ]
+    },
+    {
+     "id": "biomarker_assessed",
+     "label": "Analizirani biomarker(i)",
+     "label_en": "Biomarker(s) Assessed",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "pd_l1_ihc",
+       "label": "PD-L1 IHH",
+       "label_en": "PD-L1 IHC"
+      }
+     ]
+    },
+    {
+     "id": "pd_l1_ihc_results",
+     "label": "Rezultati PD-L1 IHH",
+     "label_en": "PD-L1 IHC Results",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "interpretation",
+     "label": "Interpretacija",
+     "label_en": "Interpretation",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined"
+      }
+     ]
+    },
+    {
+     "id": "specify_percentage_of_tumor_cells_with_s",
+     "label": "Navesti procenat tumorskih ćelija sa bojenjem (TPS)",
+     "label_en": "Specify Percentage of Tumor Cells with Staining (TPS)",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "specify_combined_number_of_tumor_and_imm",
+     "label": "Navesti kombinovani broj tumorskih i imunskih ćelija sa bojenjem na 100 tumorskih ćelija",
+     "label_en": "Specify Combined Number of Tumor and Immune Cells with Staining per 100 Tumor Cells",
+     "type": "header",
+     "required": false
+    },
+    {
+     "id": "item",
+     "label": "(CPS)",
+     "label_en": "(CPS)",
+     "type": "text",
+     "required": true
+    },
+    {
+     "id": "specify_percentage_of_tumor_associated_i",
+     "label": "Navesti procenat imunskih ćelija pridruženih tumoru sa bojenjem",
+     "label_en": "Specify Percentage of Tumor-associated Immune Cells with Staining",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "specify_percentage_of_tumor_area_occupie",
+     "label": "Navesti procenat površine tumora koju zauzimaju imunske ćelije pridružene tumoru",
+     "label_en": "Specify Percentage of Tumor Area Occupied by Tumor-associated Immune Cells",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "comments",
+     "label": "Komentari",
+     "label_en": "Comments",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "pd_l1_ihc_methods",
+     "label": "Metode PD-L1 IHH",
+     "label_en": "PD-L1 IHC Methods",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "mmr_ihc",
+       "label": "MMR IHH",
+       "label_en": "MMR IHC"
+      }
+     ]
+    },
+    {
+     "id": "antibody",
+     "label": "Antitelo",
+     "label_en": "Antibody",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "28_8",
+       "label": "28-8",
+       "label_en": "28-8"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "controls",
+     "label": "Kontrole",
+     "label_en": "Controls",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "internal_control_cells_present",
+       "label": "Prisutne unutrašnje kontrolne ćelije; očekivana imunoreaktivnost",
+       "label_en": "Internal control cells present; expected immunoreactivity"
+      },
+      {
+       "id": "internal_control_cells_present_2",
+       "label": "Prisutne unutrašnje kontrolne ćelije; bez imunoreaktivnosti tumorskih ćelija i unutrašnjih kontrola",
+       "label_en": "Internal control cells present; no immunoreactivity of either tumor cells or internal controls"
+      },
+      {
+       "id": "external_controls_available_ex",
+       "label": "Spoljašnje kontrole dostupne, očekivana imunoreaktivnost",
+       "label_en": "External controls available, expected immunoreactivity"
+      },
+      {
+       "id": "external_controls_available_no",
+       "label": "Spoljašnje kontrole dostupne; bez imunoreaktivnosti u očekivanim ćelijama",
+       "label_en": "External controls available; no immunoreactivity in expected cells"
+      }
+     ]
+    },
+    {
+     "id": "assay_information",
+     "label": "Podaci o testu",
+     "label_en": "Assay Information",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "food_and_drug_administration_c",
+       "label": "Test / proizvođač odobren od FDA (navesti)",
+       "label_en": "Food and Drug Administration (FDA) cleared test / vendor (specify)",
+       "input": "text"
+      },
+      {
+       "id": "laboratory_developed_test",
+       "label": "Laboratorijski razvijen test",
+       "label_en": "Laboratory-developed test"
+      }
+     ]
+    },
+    {
+     "id": "specify_quantitative_imaging_analytics_p",
+     "label": "Navesti urađene kvantitativne analize slike",
+     "label_en": "Specify Quantitative Imaging Analytics Performed",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "mmr_ihc_results",
+     "label": "Rezultati MMR IHH",
+     "label_en": "MMR IHC Results",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "interpretation_2",
+     "label": "Interpretacija",
+     "label_en": "Interpretation",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "no_loss_of_nuclear_expression",
+       "label": "Bez gubitka nuklearne ekspresije MMR proteina",
+       "label_en": "No loss of nuclear expression of MMR proteins"
+      },
+      {
+       "id": "loss_of_nuclear_expression_of",
+       "label": "Gubitak nuklearne ekspresije MLH1 i PMS2",
+       "label_en": "Loss of nuclear expression of MLH1 and PMS2"
+      },
+      {
+       "id": "loss_of_nuclear_expression_of_2",
+       "label": "Gubitak nuklearne ekspresije MSH2 i MSH6",
+       "label_en": "Loss of nuclear expression of MSH2 and MSH6"
+      },
+      {
+       "id": "loss_of_nuclear_expression_of_3",
+       "label": "Gubitak nuklearne ekspresije samo PMS2 ili MSH6",
+       "label_en": "Loss of nuclear expression of only PMS2 or MSH6"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined"
+      }
+     ]
+    },
+    {
+     "id": "comments_2",
+     "label": "Komentari",
+     "label_en": "Comments",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "mmr_staining",
+     "label": "Bojenje MMR",
+     "label_en": "MMR Staining",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "nuclear_mlh1_staining",
+     "label": "Nuklearno bojenje MLH1",
+     "label_en": "Nuclear MLH1 staining",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "nuclear_pms2_staining",
+     "label": "Nuklearno bojenje PMS2",
+     "label_en": "Nuclear PMS2 staining",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "nuclear_msh2_staining",
+     "label": "Nuklearno bojenje MSH2",
+     "label_en": "Nuclear MSH2 staining",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "nuclear_msh6_staining",
+     "label": "Nuklearno bojenje MSH6",
+     "label_en": "Nuclear MSH6 staining",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "mmr_ihc_methods",
+     "label": "Metode MMR IHH",
+     "label_en": "MMR IHC Methods",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "her2_ihc",
+       "label": "HER2 IHH",
+       "label_en": "HER2 IHC"
+      }
+     ]
+    },
+    {
+     "id": "controls_2",
+     "label": "Kontrole",
+     "label_en": "Controls",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "internal_control_cells_present",
+       "label": "Prisutne unutrašnje kontrolne ćelije; očekivana imunoreaktivnost",
+       "label_en": "Internal control cells present; expected immunoreactivity"
+      },
+      {
+       "id": "internal_control_cells_present_2",
+       "label": "Prisutne unutrašnje kontrolne ćelije; bez imunoreaktivnosti tumorskih ćelija i unutrašnjih kontrola",
+       "label_en": "Internal control cells present; no immunoreactivity of either tumor cells or internal controls"
+      },
+      {
+       "id": "external_controls_available_ex",
+       "label": "Spoljašnje kontrole dostupne, očekivana imunoreaktivnost",
+       "label_en": "External controls available, expected immunoreactivity"
+      },
+      {
+       "id": "external_controls_available_no",
+       "label": "Spoljašnje kontrole dostupne; bez imunoreaktivnosti u očekivanim ćelijama",
+       "label_en": "External controls available; no immunoreactivity in expected cells"
+      }
+     ]
+    },
+    {
+     "id": "assay_information_2",
+     "label": "Podaci o testu",
+     "label_en": "Assay Information",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "food_and_drug_administration_c",
+       "label": "Test / proizvođač odobren od FDA (navesti)",
+       "label_en": "Food and Drug Administration (FDA) cleared test / vendor (specify)",
+       "input": "text"
+      },
+      {
+       "id": "laboratory_developed_test",
+       "label": "Laboratorijski razvijen test",
+       "label_en": "Laboratory-developed test"
+      }
+     ]
+    },
+    {
+     "id": "specify_quantitative_imaging_analytics_p_2",
+     "label": "Navesti urađene kvantitativne analize slike",
+     "label_en": "Specify Quantitative Imaging Analytics Performed",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "her2_ihc_results",
+     "label": "Rezultati HER2 IHH",
+     "label_en": "HER2 IHC Results",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "interpretation_3",
+     "label": "Interpretacija",
+     "label_en": "Interpretation",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined"
+      }
+     ]
+    },
+    {
+     "id": "scoring_system",
+     "label": "Sistem bodovanja",
+     "label_en": "Scoring System",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "score",
+     "label": "Skor",
+     "label_en": "Score",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "1",
+       "label": "1+",
+       "label_en": "1+"
+      },
+      {
+       "id": "2",
+       "label": "2+",
+       "label_en": "2+"
+      },
+      {
+       "id": "3",
+       "label": "3+",
+       "label_en": "3+"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "specify_percentage_of_cells_with_complet",
+     "label": "Navesti procenat ćelija sa kompletnim membranskim bojenjem",
+     "label_en": "Specify Percentage of Cells with Complete Membrane Staining",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "membranous_staining_intensity",
+     "label": "Intenzitet membranskog bojenja",
+     "label_en": "Membranous Staining Intensity",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "comments_3",
+     "label": "Komentari",
+     "label_en": "Comments",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "her2_ihc_methods",
+     "label": "Metode HER2 IHH",
+     "label_en": "HER2 IHC Methods",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "estrogen_receptor_ihc",
+       "label": "Estrogenski receptor IHH",
+       "label_en": "Estrogen Receptor IHC"
+      }
+     ]
+    },
+    {
+     "id": "antibody_2",
+     "label": "Antitelo",
+     "label_en": "Antibody",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "controls_3",
+     "label": "Kontrole",
+     "label_en": "Controls",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "internal_control_cells_present",
+       "label": "Prisutne unutrašnje kontrolne ćelije; očekivana imunoreaktivnost",
+       "label_en": "Internal control cells present; expected immunoreactivity"
+      },
+      {
+       "id": "internal_control_cells_present_2",
+       "label": "Prisutne unutrašnje kontrolne ćelije; bez imunoreaktivnosti tumorskih ćelija i unutrašnjih kontrola",
+       "label_en": "Internal control cells present; no immunoreactivity of either tumor cells or internal controls"
+      },
+      {
+       "id": "external_controls_available_ex",
+       "label": "Spoljašnje kontrole dostupne, očekivana imunoreaktivnost",
+       "label_en": "External controls available, expected immunoreactivity"
+      },
+      {
+       "id": "external_controls_available_no",
+       "label": "Spoljašnje kontrole dostupne; bez imunoreaktivnosti u očekivanim ćelijama",
+       "label_en": "External controls available; no immunoreactivity in expected cells"
+      }
+     ]
+    },
+    {
+     "id": "assay_information_3",
+     "label": "Podaci o testu",
+     "label_en": "Assay Information",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "food_and_drug_administration_c",
+       "label": "Test / proizvođač odobren od FDA (navesti)",
+       "label_en": "Food and Drug Administration (FDA) cleared test / vendor (specify)",
+       "input": "text"
+      },
+      {
+       "id": "laboratory_developed_test",
+       "label": "Laboratorijski razvijen test",
+       "label_en": "Laboratory-developed test"
+      }
+     ]
+    },
+    {
+     "id": "specify_quantitative_imaging_analytics_p_3",
+     "label": "Navesti urađene kvantitativne analize slike",
+     "label_en": "Specify Quantitative Imaging Analytics Performed",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "estrogen_receptor_ihc_results",
+     "label": "Rezultati IHH za estrogenski receptor",
+     "label_en": "Estrogen Receptor IHC Results",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "interpretation_4",
+     "label": "Interpretacija",
+     "label_en": "Interpretation",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined"
+      }
+     ]
+    },
+    {
+     "id": "specify_tumor_cell_percent_positive",
+     "label": "Navesti procenat pozitivnih tumorskih ćelija",
+     "label_en": "Specify Tumor Cell Percent Positive",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "tumor_cell_staining_intensity",
+     "label": "Intenzitet bojenja tumorskih ćelija",
+     "label_en": "Tumor Cell Staining Intensity",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "comments_4",
+     "label": "Komentari",
+     "label_en": "Comments",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "estrogen_receptor_ihc_methods",
+     "label": "Metode IHH za estrogenski receptor",
+     "label_en": "Estrogen Receptor IHC Methods",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "progesterone_receptor_ihc",
+       "label": "Progesteronski receptor IHH",
+       "label_en": "Progesterone Receptor IHC"
+      }
+     ]
+    },
+    {
+     "id": "antibody_3",
+     "label": "Antitelo",
+     "label_en": "Antibody",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "controls_4",
+     "label": "Kontrole",
+     "label_en": "Controls",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "internal_control_cells_present",
+       "label": "Prisutne unutrašnje kontrolne ćelije; očekivana imunoreaktivnost",
+       "label_en": "Internal control cells present; expected immunoreactivity"
+      },
+      {
+       "id": "internal_control_cells_present_2",
+       "label": "Prisutne unutrašnje kontrolne ćelije; bez imunoreaktivnosti tumorskih ćelija i unutrašnjih kontrola",
+       "label_en": "Internal control cells present; no immunoreactivity of either tumor cells or internal controls"
+      },
+      {
+       "id": "external_controls_available_ex",
+       "label": "Spoljašnje kontrole dostupne, očekivana imunoreaktivnost",
+       "label_en": "External controls available, expected immunoreactivity"
+      },
+      {
+       "id": "external_controls_available_no",
+       "label": "Spoljašnje kontrole dostupne; bez imunoreaktivnosti u očekivanim ćelijama",
+       "label_en": "External controls available; no immunoreactivity in expected cells"
+      }
+     ]
+    },
+    {
+     "id": "assay_information_4",
+     "label": "Podaci o testu",
+     "label_en": "Assay Information",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "food_and_drug_administration_c",
+       "label": "Test / proizvođač odobren od FDA (navesti)",
+       "label_en": "Food and Drug Administration (FDA) cleared test / vendor (specify)",
+       "input": "text"
+      },
+      {
+       "id": "laboratory_developed_test",
+       "label": "Laboratorijski razvijen test",
+       "label_en": "Laboratory-developed test"
+      }
+     ]
+    },
+    {
+     "id": "specify_quantitative_imaging_analytics_p_4",
+     "label": "Navesti urađene kvantitativne analize slike",
+     "label_en": "Specify Quantitative Imaging Analytics Performed",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "progesterone_receptor_ihc_results",
+     "label": "Rezultati IHH za progesteronski receptor",
+     "label_en": "Progesterone Receptor IHC Results",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "interpretation_5",
+     "label": "Interpretacija",
+     "label_en": "Interpretation",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined"
+      }
+     ]
+    },
+    {
+     "id": "specify_tumor_cell_percent_positive_2",
+     "label": "Navesti procenat pozitivnih tumorskih ćelija",
+     "label_en": "Specify Tumor Cell Percent Positive",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "tumor_cell_staining_intensity_2",
+     "label": "Intenzitet bojenja tumorskih ćelija",
+     "label_en": "Tumor Cell Staining Intensity",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "comments_5",
+     "label": "Komentari",
+     "label_en": "Comments",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "progesterone_receptor_ihc_methods",
+     "label": "Metode IHH za progesteronski receptor",
+     "label_en": "Progesterone Receptor IHC Methods",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "ki_67_ihc",
+       "label": "Ki-67 IHH",
+       "label_en": "Ki-67 IHC"
+      }
+     ]
+    },
+    {
+     "id": "antibody_4",
+     "label": "Antitelo",
+     "label_en": "Antibody",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "controls_5",
+     "label": "Kontrole",
+     "label_en": "Controls",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "internal_control_cells_present",
+       "label": "Prisutne unutrašnje kontrolne ćelije; očekivana imunoreaktivnost",
+       "label_en": "Internal control cells present; expected immunoreactivity"
+      },
+      {
+       "id": "internal_control_cells_present_2",
+       "label": "Prisutne unutrašnje kontrolne ćelije; bez imunoreaktivnosti tumorskih ćelija i unutrašnjih kontrola",
+       "label_en": "Internal control cells present; no immunoreactivity of either tumor cells or internal controls"
+      },
+      {
+       "id": "external_controls_available_ex",
+       "label": "Spoljašnje kontrole dostupne, očekivana imunoreaktivnost",
+       "label_en": "External controls available, expected immunoreactivity"
+      },
+      {
+       "id": "external_controls_available_no",
+       "label": "Spoljašnje kontrole dostupne; bez imunoreaktivnosti u očekivanim ćelijama",
+       "label_en": "External controls available; no immunoreactivity in expected cells"
+      }
+     ]
+    },
+    {
+     "id": "assay_information_5",
+     "label": "Podaci o testu",
+     "label_en": "Assay Information",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "food_and_drug_administration_c",
+       "label": "Test / proizvođač odobren od FDA (navesti)",
+       "label_en": "Food and Drug Administration (FDA) cleared test / vendor (specify)",
+       "input": "text"
+      },
+      {
+       "id": "laboratory_developed_test",
+       "label": "Laboratorijski razvijen test",
+       "label_en": "Laboratory-developed test"
+      }
+     ]
+    },
+    {
+     "id": "specify_quantitative_imaging_analytics_p_5",
+     "label": "Navesti urađene kvantitativne analize slike",
+     "label_en": "Specify Quantitative Imaging Analytics Performed",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "ki_67_ihc_results",
+     "label": "Rezultati Ki-67 IHH",
+     "label_en": "Ki-67 IHC Results",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "specify_tumor_cell_percent_positive_3",
+     "label": "Navesti procenat pozitivnih tumorskih ćelija",
+     "label_en": "Specify Tumor Cell Percent Positive",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "comments_6",
+     "label": "Komentari",
+     "label_en": "Comments",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "ki_67_ihc_methods",
+     "label": "Metode Ki-67 IHH",
+     "label_en": "Ki-67 IHC Methods",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "antibody_5",
+     "label": "Antitelo",
+     "label_en": "Antibody",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "controls_6",
+     "label": "Kontrole",
+     "label_en": "Controls",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "internal_control_cells_present",
+       "label": "Prisutne unutrašnje kontrolne ćelije; očekivana imunoreaktivnost",
+       "label_en": "Internal control cells present; expected immunoreactivity"
+      },
+      {
+       "id": "internal_control_cells_present_2",
+       "label": "Prisutne unutrašnje kontrolne ćelije; bez imunoreaktivnosti tumorskih ćelija i unutrašnjih kontrola",
+       "label_en": "Internal control cells present; no immunoreactivity of either tumor cells or internal controls"
+      },
+      {
+       "id": "external_controls_available_ex",
+       "label": "Spoljašnje kontrole dostupne, očekivana imunoreaktivnost",
+       "label_en": "External controls available, expected immunoreactivity"
+      },
+      {
+       "id": "external_controls_available_no",
+       "label": "Spoljašnje kontrole dostupne; bez imunoreaktivnosti u očekivanim ćelijama",
+       "label_en": "External controls available; no immunoreactivity in expected cells"
+      }
+     ]
+    },
+    {
+     "id": "specify_assay_information",
+     "label": "Navesti podatke o testu (npr. laboratorijski razvijen test)",
+     "label_en": "Specify Assay Information (e.g., Laboratory-developed Test)",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "specify_quantitative_imaging_analytics_p_6",
+     "label": "Navesti urađene kvantitativne analize slike",
+     "label_en": "Specify Quantitative Imaging Analytics Performed",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "other_biomarker",
+     "label": "Drugi biomarker(i) (može se ponoviti za do 10 biomarkera)",
+     "label_en": "Other Biomarker(s) (may repeat for up to 10 biomarkers)",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "specify_biomarker",
+     "label": "Navesti biomarker",
+     "label_en": "Specify Biomarker",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "results",
+     "label": "Rezultati",
+     "label_en": "Results",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "interpretation_6",
+     "label": "Interpretacija",
+     "label_en": "Interpretation",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined"
+      }
+     ]
+    },
+    {
+     "id": "tumor_cell_staining_intensity_3",
+     "label": "Intenzitet bojenja tumorskih ćelija (navesti procenat)",
+     "label_en": "Tumor Cell Staining Intensity (specify percentage)",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "comments_7",
+     "label": "Komentari",
+     "label_en": "Comments",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "methods",
+     "label": "Metode",
+     "label_en": "Methods",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "specify_antibody",
+     "label": "Navesti antitelo",
+     "label_en": "Specify Antibody",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "controls_7",
+     "label": "Kontrole",
+     "label_en": "Controls",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "internal_control_cells_present",
+       "label": "Prisutne unutrašnje kontrolne ćelije; očekivana imunoreaktivnost",
+       "label_en": "Internal control cells present; expected immunoreactivity"
+      },
+      {
+       "id": "internal_control_cells_present_2",
+       "label": "Prisutne unutrašnje kontrolne ćelije; bez imunoreaktivnosti tumorskih ćelija i unutrašnjih kontrola",
+       "label_en": "Internal control cells present; no immunoreactivity of either tumor cells or internal controls"
+      },
+      {
+       "id": "external_controls_available_ex",
+       "label": "Spoljašnje kontrole dostupne, očekivana imunoreaktivnost",
+       "label_en": "External controls available, expected immunoreactivity"
+      },
+      {
+       "id": "external_controls_available_no",
+       "label": "Spoljašnje kontrole dostupne; bez imunoreaktivnosti u očekivanim ćelijama",
+       "label_en": "External controls available; no immunoreactivity in expected cells"
+      }
+     ]
+    },
+    {
+     "id": "assay_information_6",
+     "label": "Podaci o testu",
+     "label_en": "Assay Information",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "food_and_drug_administration_c",
+       "label": "Test / proizvođač odobren od FDA (navesti)",
+       "label_en": "Food and Drug Administration (FDA) cleared test / vendor (specify)",
+       "input": "text"
+      },
+      {
+       "id": "laboratory_developed_test",
+       "label": "Laboratorijski razvijen test",
+       "label_en": "Laboratory-developed test"
+      }
+     ]
+    },
+    {
+     "id": "specify_quantitative_imaging_analytics_p_7",
+     "label": "Navesti urađene kvantitativne analize slike",
+     "label_en": "Specify Quantitative Imaging Analytics Performed",
+     "type": "text",
+     "required": false
+    }
+   ]
+  },
+  {
+   "id": "comments",
+   "title": "Komentari",
+   "items": [
+    {
+     "id": "comment",
+     "label": "Komentar(i)",
+     "label_en": "Comment(s)",
+     "type": "text",
+     "required": true
+    }
+   ]
+  }
+ ]
+}

@@ -6,6 +6,9 @@
   "version": "4.11.0.0-sr1",
   "staging": "AJCC 8",
   "summary": "tnm",
+  "category": "Dojka",
+  "kind": "Resekcija",
+  "cap_file": "Breast.Invasive.Res_4.11.0.0.REL_CAPCP.docx",
   "notes": {
     "A": {
       "title": "Procedura",

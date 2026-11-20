@@ -1,0 +1,833 @@
+{
+ "id": "bladder_bx_turbt",
+ "title": "Mokraćna bešika – biopsija i TURBT",
+ "report_title": "Sinoptički izveštaj: mokraćna bešika – biopsija i TURBT",
+ "source": "CAP Bladder.Bx.TURBT 4.3.0.0",
+ "version": "4.3.0.0-sr1-auto",
+ "staging": "",
+ "summary": null,
+ "category": "Genitourinarni trakt",
+ "kind": "Biopsija",
+ "cap_file": "Bladder.Bx.TURBT_4.3.0.0.REL_CAPCP.docx",
+ "auto_converted": true,
+ "notes": {},
+ "sections": [
+  {
+   "id": "specimen",
+   "title": "Preparat",
+   "items": [
+    {
+     "id": "this_template_is_recommended_for_reporti",
+     "label": "Ovaj šablon se preporučuje za izveštavanje o biopsijama i preparatima TURBT, ali nije obavezan za potrebe akreditacije.",
+     "label_en": "This template is recommended for reporting biopsy and TURBT specimens, but is not required for accreditation purposes.",
+     "type": "header",
+     "required": true
+    }
+   ]
+  },
+  {
+   "id": "specimen_2",
+   "title": "Preparat",
+   "items": [
+    {
+     "id": "procedure",
+     "label": "Procedura",
+     "label_en": "Procedure",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "transurethral_resection_of_bla",
+       "label": "Transuretralna resekcija tumora mokraćne bešike (TURBT)",
+       "label_en": "Transurethral resection of bladder (TURBT)"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "not_specified",
+       "label": "Nije navedeno",
+       "label_en": "Not specified"
+      }
+     ]
+    }
+   ],
+   "note": "A"
+  },
+  {
+   "id": "tumor",
+   "title": "Tumor",
+   "items": [
+    {
+     "id": "tumor_site",
+     "label": "Lokalizacija tumora",
+     "label_en": "Tumor Site",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "right_lateral_wall",
+       "label": "Desni lateralni zid",
+       "label_en": "Right lateral wall"
+      },
+      {
+       "id": "left_lateral_wall",
+       "label": "Levi lateralni zid",
+       "label_en": "Left lateral wall"
+      },
+      {
+       "id": "anterior_wall",
+       "label": "Prednji zid",
+       "label_en": "Anterior wall"
+      },
+      {
+       "id": "posterior_wall",
+       "label": "Zadnji zid",
+       "label_en": "Posterior wall",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "not_specified",
+       "label": "Nije navedeno",
+       "label_en": "Not specified"
+      }
+     ]
+    },
+    {
+     "id": "histologic_type",
+     "label": "Histološki tip",
+     "label_en": "Histologic Type",
+     "type": "header",
+     "required": true,
+     "note": "B"
+    },
+    {
+     "id": "urothelial",
+     "label": "Urotelni",
+     "label_en": "Urothelial",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "papillary_urothelial_carcinoma",
+       "label": "Papilarni urotelni karcinom, neinvazivni",
+       "label_en": "Papillary urothelial carcinoma, noninvasive"
+      },
+      {
+       "id": "urothelial_carcinoma_in_situ",
+       "label": "Urotelni karcinom, in situ",
+       "label_en": "Urothelial carcinoma, in situ"
+      },
+      {
+       "id": "urothelial_carcinoma_invasive",
+       "label": "Urotelni karcinom, invazivni (konvencionalni)",
+       "label_en": "Urothelial carcinoma, invasive (conventional)"
+      },
+      {
+       "id": "urothelial_carcinoma_micropapi",
+       "label": "Urotelni karcinom, mikropapilarni",
+       "label_en": "Urothelial carcinoma, micropapillary"
+      },
+      {
+       "id": "urothelial_carcinoma_nested",
+       "label": "Urotelni karcinom, gnezdasti",
+       "label_en": "Urothelial carcinoma, nested"
+      },
+      {
+       "id": "urothelial_carcinoma_tubular_a",
+       "label": "Urotelni karcinom, tubularni i mikrocistični",
+       "label_en": "Urothelial carcinoma, tubular and microcystic"
+      },
+      {
+       "id": "urothelial_carcinoma_lymphoepi",
+       "label": "Urotelni karcinom, nalik limfoepiteliomu",
+       "label_en": "Urothelial carcinoma, lymphoepithelioma-like"
+      },
+      {
+       "id": "urothelial_carcinoma_plasmacyt",
+       "label": "Urotelni karcinom, plazmocitoidni",
+       "label_en": "Urothelial carcinoma, plasmacytoid"
+      },
+      {
+       "id": "urothelial_carcinoma_sarcomato",
+       "label": "Urotelni karcinom, sarkomatoidni",
+       "label_en": "Urothelial carcinoma, sarcomatoid"
+      },
+      {
+       "id": "urothelial_carcinoma_giant_cel",
+       "label": "Urotelni karcinom, džinovskoćelijski",
+       "label_en": "Urothelial carcinoma, giant cell"
+      },
+      {
+       "id": "urothelial_carcinoma_poorly_di",
+       "label": "Urotelni karcinom, slabo diferentovan",
+       "label_en": "Urothelial carcinoma, poorly differentiated"
+      },
+      {
+       "id": "urothelial_carcinoma_lipid_ric",
+       "label": "Urotelni karcinom, bogat lipidima",
+       "label_en": "Urothelial carcinoma, lipid-rich"
+      },
+      {
+       "id": "urothelial_carcinoma_clear_cel",
+       "label": "Urotelni karcinom, svetloćelijski (bogat glikogenom)",
+       "label_en": "Urothelial carcinoma, clear cell (glycogen-rich)"
+      },
+      {
+       "id": "urothelial_carcinoma_with_squa",
+       "label": "Urotelni karcinom sa skvamoznom diferencijacijom",
+       "label_en": "Urothelial carcinoma with squamous differentiation"
+      },
+      {
+       "id": "urothelial_carcinoma_with_glan",
+       "label": "Urotelni karcinom sa žlezdanom diferencijacijom",
+       "label_en": "Urothelial carcinoma with glandular differentiation"
+      },
+      {
+       "id": "urothelial_carcinoma_with_trop",
+       "label": "Urotelni karcinom sa trofoblastnom diferencijacijom",
+       "label_en": "Urothelial carcinoma with trophoblastic differentiation"
+      },
+      {
+       "id": "urothelial_carcinoma_with_m_ll",
+       "label": "Urotelni karcinom sa milerovskom diferencijacijom",
+       "label_en": "Urothelial carcinoma with Müllerian differentiation"
+      }
+     ]
+    },
+    {
+     "id": "squamous",
+     "label": "Skvamozna",
+     "label_en": "Squamous",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "squamous_cell_carcinoma",
+       "label": "Skvamocelularni karcinom",
+       "label_en": "Squamous cell carcinoma"
+      },
+      {
+       "id": "verrucous_carcinoma",
+       "label": "Verukozni karcinom",
+       "label_en": "Verrucous carcinoma"
+      },
+      {
+       "id": "squamous_cell_carcinoma_in_sit",
+       "label": "Skvamocelularni karcinom in situ (invazivni karcinom nije identifikovan)",
+       "label_en": "Squamous cell carcinoma in situ (no invasive carcinoma identified)"
+      }
+     ]
+    },
+    {
+     "id": "glandular",
+     "label": "Žlezdana",
+     "label_en": "Glandular",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "adenocarcinoma_nos",
+       "label": "Adenokarcinom, NOS",
+       "label_en": "Adenocarcinoma, NOS"
+      },
+      {
+       "id": "adenocarcinoma_enteric",
+       "label": "Adenokarcinom, enterični",
+       "label_en": "Adenocarcinoma, enteric"
+      },
+      {
+       "id": "adenocarcinoma_mucinous",
+       "label": "Adenokarcinom, mucinozni",
+       "label_en": "Adenocarcinoma, mucinous"
+      },
+      {
+       "id": "adenocarcinoma_mixed",
+       "label": "Adenokarcinom, mešoviti",
+       "label_en": "Adenocarcinoma, mixed"
+      },
+      {
+       "id": "adenocarcinoma_signet_ring_cel",
+       "label": "Adenokarcinom, sa ćelijama prstena pečatnjaka",
+       "label_en": "Adenocarcinoma, signet-ring cell"
+      },
+      {
+       "id": "adenocarcinoma_in_situ",
+       "label": "Adenokarcinom in situ (invazivni karcinom nije identifikovan)",
+       "label_en": "Adenocarcinoma in situ (no invasive carcinoma identified)"
+      }
+     ]
+    },
+    {
+     "id": "m_llerian",
+     "label": "Milerovski",
+     "label_en": "Müllerian",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "clear_cell_adenocarcinoma",
+       "label": "Svetloćelijski adenokarcinom",
+       "label_en": "Clear cell adenocarcinoma"
+      },
+      {
+       "id": "endometrioid_carcinoma",
+       "label": "Endometrioidni karcinom",
+       "label_en": "Endometrioid carcinoma"
+      }
+     ]
+    },
+    {
+     "id": "neuroendocrine",
+     "label": "Neuroendokrino",
+     "label_en": "Neuroendocrine",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "small_cell_neuroendocrine_carc",
+       "label": "Sitnoćelijski neuroendokrini karcinom",
+       "label_en": "Small cell neuroendocrine carcinoma"
+      },
+      {
+       "id": "large_cell_neuroendocrine_carc",
+       "label": "Krupnoćelijski neuroendokrini karcinom",
+       "label_en": "Large cell neuroendocrine carcinoma"
+      },
+      {
+       "id": "well_differentiated_neuroendoc",
+       "label": "Dobro diferentovan neuroendokrini tumor",
+       "label_en": "Well-differentiated neuroendocrine tumor"
+      },
+      {
+       "id": "other_histologic_type_not_list",
+       "label": "Drugi histološki tip koji nije naveden (navesti)",
+       "label_en": "Other histologic type not listed (specify)",
+       "input": "text"
+      },
+      {
+       "id": "carcinoma_type_cannot_be_deter",
+       "label": "Karcinom, tip se ne može odrediti",
+       "label_en": "Carcinoma, type cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "specify_percentages_of_histologic_subtyp",
+     "label": "Navesti procente histoloških podtipova i divergentnih diferencijacija (ukupno",
+     "label_en": "Specify Percentages of Histologic Subtypes and Divergent Differentiations Present (totaling",
+     "type": "header",
+     "required": false,
+     "show_if": {
+      "item": "neuroendocrine",
+      "in": [
+       "carcinoma_type_cannot_be_deter"
+      ]
+     }
+    },
+    {
+     "id": "100",
+     "label": "100%)",
+     "label_en": "100%)",
+     "type": "multi",
+     "required": true,
+     "show_if": {
+      "item": "neuroendocrine",
+      "in": [
+       "carcinoma_type_cannot_be_deter"
+      ]
+     },
+     "options": [
+      {
+       "id": "urothelial_carcinoma_invasive",
+       "label": "Urotelni karcinom, invazivni (konvencionalni)",
+       "label_en": "Urothelial carcinoma, invasive (conventional)",
+       "input": "text"
+      },
+      {
+       "id": "urothelial_carcinoma_micropapi",
+       "label": "Urotelni karcinom, mikropapilarni",
+       "label_en": "Urothelial carcinoma, micropapillary",
+       "input": "text"
+      },
+      {
+       "id": "urothelial_carcinoma_nested",
+       "label": "Urotelni karcinom, gnezdasti",
+       "label_en": "Urothelial carcinoma, nested",
+       "input": "text"
+      },
+      {
+       "id": "urothelial_carcinoma_large_nes",
+       "label": "Urotelni karcinom, krupnognezdasti",
+       "label_en": "Urothelial carcinoma, large nested",
+       "input": "text"
+      },
+      {
+       "id": "urothelial_carcinoma_tubular_a",
+       "label": "Urotelni karcinom, tubularni i mikrocistični",
+       "label_en": "Urothelial carcinoma, tubular and microcystic",
+       "input": "text"
+      },
+      {
+       "id": "urothelial_carcinoma_lymphoepi",
+       "label": "Urotelni karcinom, nalik limfoepiteliomu",
+       "label_en": "Urothelial carcinoma, lymphoepithelioma-like",
+       "input": "text"
+      },
+      {
+       "id": "urothelial_carcinoma_plasmacyt",
+       "label": "Urotelni karcinom, plazmocitoidni",
+       "label_en": "Urothelial carcinoma, plasmacytoid",
+       "input": "text"
+      },
+      {
+       "id": "urothelial_carcinoma_sarcomato",
+       "label": "Urotelni karcinom, sarkomatoidni",
+       "label_en": "Urothelial carcinoma, sarcomatoid",
+       "input": "text"
+      },
+      {
+       "id": "urothelial_carcinoma_giant_cel",
+       "label": "Urotelni karcinom, džinovskoćelijski",
+       "label_en": "Urothelial carcinoma, giant cell",
+       "input": "text"
+      },
+      {
+       "id": "urothelial_carcinoma_poorly_di",
+       "label": "Urotelni karcinom, slabo diferentovan",
+       "label_en": "Urothelial carcinoma, poorly differentiated",
+       "input": "text"
+      },
+      {
+       "id": "urothelial_carcinoma_lipid_ric",
+       "label": "Urotelni karcinom, bogat lipidima",
+       "label_en": "Urothelial carcinoma, lipid-rich",
+       "input": "text"
+      },
+      {
+       "id": "clear_cell",
+       "label": "Svetloćelijski (bogat glikogenom)",
+       "label_en": "Clear cell (glycogen-rich)",
+       "input": "text"
+      },
+      {
+       "id": "squamous_differentiation",
+       "label": "Skvamozna diferencijacija",
+       "label_en": "Squamous differentiation",
+       "input": "text"
+      },
+      {
+       "id": "glandular_differentiation",
+       "label": "Žlezdana (adenokarcinomska) diferencijacija",
+       "label_en": "Glandular (adenocarcinoma) differentiation",
+       "input": "text"
+      },
+      {
+       "id": "trophoblastic_differentiation",
+       "label": "Trofoblastna diferencijacija",
+       "label_en": "Trophoblastic differentiation",
+       "input": "text"
+      },
+      {
+       "id": "m_llerian_differentiation",
+       "label": "Milerovska diferencijacija",
+       "label_en": "Müllerian differentiation",
+       "input": "text"
+      },
+      {
+       "id": "small_cell_neuroendocrine_carc",
+       "label": "Sitnoćelijski neuroendokrini karcinom",
+       "label_en": "Small cell neuroendocrine carcinoma",
+       "input": "text"
+      },
+      {
+       "id": "large_cell_neuroendocrine_carc",
+       "label": "Krupnoćelijski neuroendokrini karcinom",
+       "label_en": "Large cell neuroendocrine carcinoma",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "histologic_type_comment",
+     "label": "Komentar histološkog tipa",
+     "label_en": "Histologic Type Comment",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "histologic_grade",
+     "label": "Histološki gradus",
+     "label_en": "Histologic Grade",
+     "type": "header",
+     "required": true,
+     "note": "C"
+    },
+    {
+     "id": "for_urothelial_carcinoma_other_subtypes",
+     "label": "Za urotelni karcinom, druge podtipove ili divergentnu diferencijaciju",
+     "label_en": "For urothelial carcinoma, other subtypes, or divergent differentiation",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "low_grade",
+       "label": "Nizak gradus",
+       "label_en": "Low-grade"
+      },
+      {
+       "id": "high_grade",
+       "label": "Visok gradus",
+       "label_en": "High-grade"
+      }
+     ]
+    },
+    {
+     "id": "for_squamous_cell_carcinoma_or_adenocarc",
+     "label": "Za skvamocelularni karcinom ili adenokarcinom",
+     "label_en": "For squamous cell carcinoma or adenocarcinoma",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "g1_well_differentiated",
+       "label": "G1, dobro diferentovan",
+       "label_en": "G1, well-differentiated"
+      },
+      {
+       "id": "g2_moderately_differentiated",
+       "label": "G2, umereno diferentovan",
+       "label_en": "G2, moderately differentiated"
+      },
+      {
+       "id": "g3_poorly_differentiated",
+       "label": "G3, slabo diferentovan",
+       "label_en": "G3, poorly differentiated"
+      },
+      {
+       "id": "gx_cannot_be_assessed",
+       "label": "GX, ne može se proceniti",
+       "label_en": "GX, cannot be assessed",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "other",
+     "label": "Drugo",
+     "label_en": "Other",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_assessed",
+       "label": "Ne može se proceniti",
+       "label_en": "Cannot be assessed",
+       "input": "text"
+      },
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "tumor_extent",
+     "label": "Proširenost tumora",
+     "label_en": "Tumor Extent",
+     "type": "multi",
+     "required": true,
+     "note": "D",
+     "options": [
+      {
+       "id": "noninvasive_papillary_carcinom",
+       "label": "Neinvazivni papilarni karcinom",
+       "label_en": "Noninvasive papillary carcinoma"
+      },
+      {
+       "id": "flat_carcinoma_in_situ",
+       "label": "Ravni karcinom in situ",
+       "label_en": "Flat carcinoma in situ"
+      },
+      {
+       "id": "invades_lamina_propria",
+       "label": "Invadira laminu propriju (subepitelno vezivno tkivo) (navesti proširenost, ako je moguće)",
+       "label_en": "Invades lamina propria (subepithelial connective tissue) (specify extent, if possible)",
+       "input": "text"
+      },
+      {
+       "id": "invades_muscularis_propria",
+       "label": "Invadira muscularis propriju",
+       "label_en": "Invades muscularis propria"
+      },
+      {
+       "id": "urothelial_carcinoma_involves",
+       "label": "Urotelni karcinom zahvata prostatičnu uretru, kanale ili acinuse bez invazije strome u čipsovima prostate uzorkovanim TURBT",
+       "label_en": "Urothelial carcinoma involves prostatic urethra, ducts, or acini without stromal invasion in prostatic chips sampled by TURBT"
+      },
+      {
+       "id": "urothelial_carcinoma_involves_2",
+       "label": "Urotelni karcinom zahvata subepitelno vezivno tkivo prostate u čipsovima prostate uzorkovanim TURBT",
+       "label_en": "Urothelial carcinoma involves prostatic subepithelial connective tissue in prostatic chips sampled by TURBT"
+      },
+      {
+       "id": "urothelial_carcinoma_invades_i",
+       "label": "Urotelni karcinom invadira stromu prostate u čipsovima prostate uzorkovanim TURBT",
+       "label_en": "Urothelial carcinoma invades into prostatic stroma in prostatic chips sampled by TURBT"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "lymphatic_and_or_vascular_invasion",
+     "label": "Limfna i/ili vaskularna invazija",
+     "label_en": "Lymphatic and / or Vascular Invasion",
+     "type": "choice",
+     "required": true,
+     "note": "E",
+     "options": [
+      {
+       "id": "not_identified",
+       "label": "Nije identifikovano",
+       "label_en": "Not identified",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "tumor_configuration",
+     "label": "Konfiguracija tumora",
+     "label_en": "Tumor Configuration",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "solid_nodule",
+       "label": "Solidno / čvor",
+       "label_en": "Solid / nodule",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "muscularis_propria",
+     "label": "Muscularis propria (detruzor)",
+     "label_en": "Muscularis Propria (detrusor muscle)",
+     "type": "choice",
+     "required": true,
+     "note": "D",
+     "options": [
+      {
+       "id": "not_identified",
+       "label": "Nije identifikovano",
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present_negative_for_tumor",
+       "label": "Prisutno, negativno na tumor",
+       "label_en": "Present, negative for tumor"
+      },
+      {
+       "id": "present_involved_by_tumor",
+       "label": "Prisutno, zahvaćeno tumorom",
+       "label_en": "Present, involved by tumor"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "tumor_comment",
+     "label": "Komentar tumora",
+     "label_en": "Tumor Comment",
+     "type": "text",
+     "required": false
+    }
+   ]
+  },
+  {
+   "id": "additional_findings",
+   "title": "Dodatni nalazi",
+   "items": [
+    {
+     "id": "associated_epithelial_lesions",
+     "label": "Pridružene epitelne lezije",
+     "label_en": "Associated Epithelial Lesions",
+     "type": "multi",
+     "required": false,
+     "note": "C",
+     "options": [
+      {
+       "id": "none_identified",
+       "label": "Nije identifikovano",
+       "label_en": "None identified"
+      },
+      {
+       "id": "urothelial_papilloma",
+       "label": "Urotelni papilom",
+       "label_en": "Urothelial papilloma"
+      },
+      {
+       "id": "urothelial_papilloma_inverted",
+       "label": "Urotelni papilom, invertni tip",
+       "label_en": "Urothelial papilloma, inverted type"
+      },
+      {
+       "id": "papillary_urothelial_neoplasm",
+       "label": "Papilarna urotelna neoplazma niskog malignog potencijala (PUNLMP)",
+       "label_en": "Papillary urothelial neoplasm, low malignant potential (PUNLMP)"
+      },
+      {
+       "id": "urothelial_dysplasia",
+       "label": "Urotelna displazija",
+       "label_en": "Urothelial dysplasia"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "additional_findings",
+     "label": "Dodatni nalazi",
+     "label_en": "Additional Findings",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "inflammation_regenerative_chan",
+       "label": "Inflamatorne / regenerativne promene",
+       "label_en": "Inflammation / regenerative changes"
+      },
+      {
+       "id": "therapy_related_changes",
+       "label": "Promene povezane sa terapijom (navesti)",
+       "label_en": "Therapy-related changes (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cautery_artifact",
+       "label": "Artefakt kauterizacije",
+       "label_en": "Cautery artifact"
+      },
+      {
+       "id": "cystitis_cystica_et_glandulari",
+       "label": "Cystitis cystica et glandularis",
+       "label_en": "Cystitis cystica et glandularis"
+      },
+      {
+       "id": "keratinizing_squamous_metaplas",
+       "label": "Keratinizujuća skvamozna metaplazija",
+       "label_en": "Keratinizing squamous metaplasia"
+      },
+      {
+       "id": "intestinal_metaplasia",
+       "label": "Intestinalna metaplazija",
+       "label_en": "Intestinal metaplasia"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "comments",
+   "title": "Komentari",
+   "items": [
+    {
+     "id": "comment",
+     "label": "Komentar(i)",
+     "label_en": "Comment(s)",
+     "type": "text",
+     "required": true
+    }
+   ]
+  }
+ ]
+}

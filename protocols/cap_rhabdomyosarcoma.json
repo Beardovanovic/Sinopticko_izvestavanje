@@ -1,0 +1,1133 @@
+{
+ "id": "rhabdomyosarcoma",
+ "title": "Rabdomiosarkom i srodne neoplazme – resekcija",
+ "report_title": "Sinoptički izveštaj: rabdomiosarkom i srodne neoplazme – resekcija",
+ "source": "CAP Rhabdomyosarcoma 5.0.0.1",
+ "version": "5.0.0.1-sr1-auto",
+ "staging": "",
+ "summary": null,
+ "category": "Pedijatrija",
+ "kind": "Resekcija",
+ "cap_file": "Rhabdomyosarcoma_5.0.0.1.REL_CAPCP.docx",
+ "auto_converted": true,
+ "notes": {},
+ "sections": [
+  {
+   "id": "expert_consultation",
+   "title": "Ekspertska konsultacija",
+   "items": [
+    {
+     "id": "expert_consultation",
+     "label": "Ekspertska konsultacija",
+     "label_en": "Expert Consultation",
+     "type": "choice",
+     "required": false,
+     "note": "A",
+     "options": [
+      {
+       "id": "pending_completion_of_this_cap",
+       "label": "U toku – završetak ovog CAP protokola čeka ekspertsku konsultaciju",
+       "label_en": "Pending - Completion of this CAP Cancer Protocol is awaiting expert consultation"
+      },
+      {
+       "id": "completed_this_cap_cancer_prot",
+       "label": "Završeno – ovaj CAP protokol ili neki njegovi elementi urađeni su nakon ekspertske konsultacije",
+       "label_en": "Completed - This CAP Cancer Protocol or some elements have been performed following expert consultation"
+      },
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "clinical",
+   "title": "Klinički podaci",
+   "items": [
+    {
+     "id": "preoperative_treatment",
+     "label": "Preoperativna terapija",
+     "label_en": "Preoperative Treatment",
+     "type": "multi",
+     "required": true,
+     "options": [
+      {
+       "id": "no_known_preoperative_therapy",
+       "label": "Bez poznate preoperativne terapije",
+       "label_en": "No known preoperative therapy"
+      },
+      {
+       "id": "chemotherapy_given",
+       "label": "Primenjena hemioterapija",
+       "label_en": "Chemotherapy given"
+      },
+      {
+       "id": "radiation_therapy_given",
+       "label": "Primenjena radioterapija",
+       "label_en": "Radiation therapy given"
+      },
+      {
+       "id": "preoperative_therapy_given_typ",
+       "label": "Primenjena preoperativna terapija, tip nije naveden",
+       "label_en": "Preoperative therapy given, type not specified"
+      },
+      {
+       "id": "not_specified",
+       "label": "Nije navedeno",
+       "label_en": "Not specified"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "specimen",
+   "title": "Preparat",
+   "items": [
+    {
+     "id": "procedure",
+     "label": "Procedura",
+     "label_en": "Procedure",
+     "type": "choice",
+     "required": true,
+     "note": "C",
+     "options": [
+      {
+       "id": "marginal_resection",
+       "label": "Marginalna resekcija",
+       "label_en": "Marginal resection"
+      },
+      {
+       "id": "wide_local_resection",
+       "label": "Široka lokalna resekcija",
+       "label_en": "Wide local resection"
+      },
+      {
+       "id": "radical_resection",
+       "label": "Radikalna resekcija",
+       "label_en": "Radical resection"
+      },
+      {
+       "id": "amputation",
+       "label": "Amputacija (navesti tip)",
+       "label_en": "Amputation (specify type)",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "not_specified",
+       "label": "Nije navedeno",
+       "label_en": "Not specified"
+      }
+     ]
+    }
+   ],
+   "note": "B"
+  },
+  {
+   "id": "tumor",
+   "title": "Tumor",
+   "items": [
+    {
+     "id": "tumor_site",
+     "label": "Lokalizacija tumora",
+     "label_en": "Tumor Site",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "bile_duct",
+       "label": "Žučni vod",
+       "label_en": "Bile duct"
+      },
+      {
+       "id": "bladder_prostate",
+       "label": "Mokraćna bešika / prostata",
+       "label_en": "Bladder / prostate"
+      },
+      {
+       "id": "cranial_parameningeal",
+       "label": "Kranijalno / parameningealno",
+       "label_en": "Cranial / parameningeal",
+       "input": "text"
+      },
+      {
+       "id": "genitourinary",
+       "label": "Genitourinarni (osim mokraćne bešike / prostate)",
+       "label_en": "Genitourinary (excluding bladder / prostate)"
+      },
+      {
+       "id": "head_and_neck",
+       "label": "Glava i vrat (osim parameningealno)",
+       "label_en": "Head and neck (excluding parameningeal)",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (uključuje trup, retroperitoneum itd.) (navesti)",
+       "label_en": "Other(s) (includes trunk, retroperitoneum, etc.) (specify)",
+       "input": "text"
+      },
+      {
+       "id": "not_specified",
+       "label": "Nije navedeno",
+       "label_en": "Not specified"
+      }
+     ]
+    },
+    {
+     "id": "tumor_size",
+     "label": "Veličina tumora",
+     "label_en": "Tumor Size",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "greatest_dimension_in_centimet",
+       "label": "Najveća dimenzija u centimetrima (cm)",
+       "label_en": "Greatest dimension in Centimeters (cm)",
+       "input": "number",
+       "unit": "cm"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "additional_dimension_in_centimeters",
+     "label": "Dodatna dimenzija u centimetrima (cm)",
+     "label_en": "Additional Dimension in Centimeters (cm)",
+     "type": "text",
+     "required": false,
+     "show_if": {
+      "item": "tumor_size",
+      "in": [
+       "greatest_dimension_in_centimet"
+      ]
+     }
+    },
+    {
+     "id": "additional_dimension_in_centimeters_2",
+     "label": "Dodatna dimenzija u centimetrima (cm)",
+     "label_en": "Additional Dimension in Centimeters (cm)",
+     "type": "text",
+     "required": false,
+     "show_if": {
+      "item": "tumor_size",
+      "in": [
+       "greatest_dimension_in_centimet"
+      ]
+     }
+    },
+    {
+     "id": "histologic_type",
+     "label": "Histološki tip",
+     "label_en": "Histologic Type",
+     "type": "choice",
+     "required": true,
+     "note": "D",
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "spindle_cell_sclerosing",
+       "label": "Vretenastoćelijski / sklerozirajući",
+       "label_en": "Spindle cell / sclerosing",
+       "input": "text"
+      },
+      {
+       "id": "rhabdomyosarcoma_not_otherwise",
+       "label": "Rabdomiosarkom, bez daljeg određenja (NOS)",
+       "label_en": "Rhabdomyosarcoma, not otherwise specified (NOS)",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "histologic_type_comment",
+     "label": "Komentar histološkog tipa",
+     "label_en": "Histologic Type Comment",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "anaplasia",
+     "label": "Anaplazija",
+     "label_en": "Anaplasia",
+     "type": "choice",
+     "required": true,
+     "note": "E",
+     "options": [
+      {
+       "id": "not_identified",
+       "label": "Nije identifikovano",
+       "label_en": "Not identified"
+      },
+      {
+       "id": "focal",
+       "label": "Fokalno (pojedinačne ili retke razbacane anaplastične ćelije)",
+       "label_en": "Focal (single or few scattered anaplastic cells)"
+      },
+      {
+       "id": "diffuse",
+       "label": "Difuzno (grupe ili polja anaplastičnih ćelija)",
+       "label_en": "Diffuse (clusters or sheets of anaplastic cells)"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "treatment_effect",
+     "label": "Efekat terapije",
+     "label_en": "Treatment Effect",
+     "type": "choice",
+     "required": false,
+     "note": "F",
+     "options": [
+      {
+       "id": "not_identified",
+       "label": "Nije identifikovano",
+       "label_en": "Not identified",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      },
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      }
+     ]
+    },
+    {
+     "id": "percentage_of_treatment_effect",
+     "label": "Procenat efekta terapije",
+     "label_en": "Percentage of Treatment Effect",
+     "type": "choice",
+     "required": false,
+     "show_if": {
+      "item": "treatment_effect",
+      "in": [
+       "not_identified"
+      ]
+     },
+     "options": [
+      {
+       "id": "specify_percentage",
+       "label": "Navesti procenat",
+       "label_en": "Specify percentage",
+       "input": "number"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "percentage_of_therapy_induced_cytodiffer",
+     "label": "Procenat citodiferencijacije indukovane terapijom",
+     "label_en": "Percentage of Therapy-Induced Cytodifferentiation",
+     "type": "choice",
+     "required": false,
+     "show_if": {
+      "item": "treatment_effect",
+      "in": [
+       "not_identified"
+      ]
+     },
+     "options": [
+      {
+       "id": "specify_percentage",
+       "label": "Navesti procenat",
+       "label_en": "Specify percentage",
+       "input": "number"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "tumor_comment",
+     "label": "Komentar tumora",
+     "label_en": "Tumor Comment",
+     "type": "text",
+     "required": false
+    }
+   ]
+  },
+  {
+   "id": "margins",
+   "title": "Margine",
+   "items": [
+    {
+     "id": "margin_status",
+     "label": "Status margina",
+     "label_en": "Margin Status",
+     "type": "choice",
+     "required": true,
+     "note": "G",
+     "options": [
+      {
+       "id": "all_margins_negative_for_tumor",
+       "label": "Sve margine negativne na tumor",
+       "label_en": "All margins negative for tumor"
+      },
+      {
+       "id": "tumor_present_at_margin",
+       "label": "Tumor prisutan na margini",
+       "label_en": "Tumor present at margin"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      },
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      }
+     ]
+    },
+    {
+     "id": "distance_from_tumor_to_closest_margin",
+     "label": "Udaljenost tumora od najbliže margine",
+     "label_en": "Distance from Tumor to Closest Margin",
+     "type": "header",
+     "required": true,
+     "show_if": {
+      "item": "margin_status",
+      "in": [
+       "all_margins_negative_for_tumor"
+      ]
+     }
+    },
+    {
+     "id": "specify_in_centimeters",
+     "label": "Navesti u centimetrima (cm)",
+     "label_en": "Specify in Centimeters (cm)",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "margin_status",
+      "in": [
+       "all_margins_negative_for_tumor"
+      ]
+     },
+     "options": [
+      {
+       "id": "exact_distance",
+       "label": "Tačna udaljenost",
+       "label_en": "Exact distance",
+       "input": "number",
+       "unit": "cm"
+      },
+      {
+       "id": "greater_than",
+       "label": "Veće od",
+       "label_en": "Greater than",
+       "input": "number",
+       "unit": "cm"
+      },
+      {
+       "id": "at_least",
+       "label": "Najmanje",
+       "label_en": "At least",
+       "input": "number",
+       "unit": "cm"
+      },
+      {
+       "id": "less_than",
+       "label": "Manje od",
+       "label_en": "Less than",
+       "input": "number",
+       "unit": "cm"
+      },
+      {
+       "id": "less_than_1_cm",
+       "label": "Manje od 1 cm",
+       "label_en": "Less than 1 cm"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "closest_margin_to_tumor",
+     "label": "Najbliža margina tumoru",
+     "label_en": "Closest Margin(s) to Tumor",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "margin_status",
+      "in": [
+       "all_margins_negative_for_tumor"
+      ]
+     },
+     "options": [
+      {
+       "id": "specify_closest_margin",
+       "label": "Navesti najbližu marginu",
+       "label_en": "Specify closest margin(s)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "margin_involved_by_tumor",
+     "label": "Margine zahvaćene tumorom",
+     "label_en": "Margin(s) Involved by Tumor",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "margin_status",
+      "in": [
+       "tumor_present_at_margin"
+      ]
+     },
+     "options": [
+      {
+       "id": "specify_involved_margin",
+       "label": "Navesti zahvaćene margine",
+       "label_en": "Specify involved margin(s)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "margin_comment",
+     "label": "Komentar margina",
+     "label_en": "Margin Comment",
+     "type": "text",
+     "required": false
+    }
+   ]
+  },
+  {
+   "id": "regional_lymph_nodes",
+   "title": "Regionalni limfni čvorovi",
+   "items": [
+    {
+     "id": "regional_lymph_node_status",
+     "label": "Status regionalnih limfnih čvorova",
+     "label_en": "Regional Lymph Node Status",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo (regionalni limfni čvorovi nisu dostavljeni ili nađeni)",
+       "label_en": "Not applicable (no regional lymph nodes submitted or found)"
+      },
+      {
+       "id": "regional_lymph_nodes_present_a",
+       "label": "Regionalni limfni čvorovi prisutni – svi regionalni limfni čvorovi negativni na tumor",
+       "label_en": "Regional lymph nodes present – all regional lymph nodes negative for tumor"
+      },
+      {
+       "id": "regional_lymph_nodes_present_t",
+       "label": "Regionalni limfni čvorovi prisutni – tumor prisutan u regionalnim limfnim čvorovima",
+       "label_en": "Regional lymph nodes present – tumor present in regional lymph node(s)"
+      },
+      {
+       "id": "regional_lymph_nodes_present_o",
+       "label": "Regionalni limfni čvorovi prisutni – drugo (navesti)",
+       "label_en": "Regional lymph nodes present – other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "regional_lymph_nodes_present_c",
+       "label": "Regionalni limfni čvorovi prisutni – ne može se odrediti (objasniti)",
+       "label_en": "Regional lymph nodes present – cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "number_of_lymph_nodes_with_tumor",
+     "label": "Broj limfnih čvorova sa tumorom",
+     "label_en": "Number of Lymph Nodes with Tumor",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "regional_lymph_node_status",
+      "in": [
+       "regional_lymph_nodes_present_t"
+      ]
+     },
+     "options": [
+      {
+       "id": "exact_number",
+       "label": "Tačan broj (navesti)",
+       "label_en": "Exact number (specify)",
+       "input": "number"
+      },
+      {
+       "id": "at_least",
+       "label": "Najmanje (navesti)",
+       "label_en": "At least (specify)",
+       "input": "number"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "number_of_lymph_nodes_examined",
+     "label": "Broj pregledanih limfnih čvorova",
+     "label_en": "Number of Lymph Nodes Examined",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "regional_lymph_node_status",
+      "in": [
+       "regional_lymph_nodes_present_a",
+       "regional_lymph_nodes_present_t",
+       "regional_lymph_nodes_present_o",
+       "regional_lymph_nodes_present_c"
+      ]
+     },
+     "options": [
+      {
+       "id": "exact_number",
+       "label": "Tačan broj (navesti)",
+       "label_en": "Exact number (specify)",
+       "input": "number"
+      },
+      {
+       "id": "at_least",
+       "label": "Najmanje (navesti)",
+       "label_en": "At least (specify)",
+       "input": "number"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "regional_lymph_node_comment",
+     "label": "Komentar regionalnih limfnih čvorova",
+     "label_en": "Regional Lymph Node Comment",
+     "type": "text",
+     "required": false
+    }
+   ]
+  },
+  {
+   "id": "distant_metastasis",
+   "title": "Udaljene metastaze",
+   "items": [
+    {
+     "id": "distant_site_involved_if_applicable",
+     "label": "Zahvaćena udaljena mesta, ako je primenljivo",
+     "label_en": "Distant Site(s) Involved, if applicable",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "specify_site",
+       "label": "Navesti mesto(a)",
+       "label_en": "Specify site(s)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pathologic_stage",
+   "title": "Patološki stadijum",
+   "items": [
+    {
+     "id": "the_intergroup_rhabdomyosarcoma_study_po",
+     "label": "Postoperativni klinički sistem grupisanja Intergroup Rhabdomyosarcoma Study",
+     "label_en": "The Intergroup Rhabdomyosarcoma Study Postsurgical Clinical Grouping System",
+     "type": "choice",
+     "required": true,
+     "note": "H",
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_assessed",
+       "label": "Ne može se proceniti (objasniti)",
+       "label_en": "Cannot be assessed (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "group_i",
+     "label": "Grupa I",
+     "label_en": "Group I",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "group_ia_localized_tumor_confi",
+       "label": "Grupa IA: lokalizovan tumor, ograničen na mesto nastanka, potpuno uklonjen",
+       "label_en": "Group IA Localized tumor, confined to site of origin, completely resected"
+      },
+      {
+       "id": "group_ib_localized_tumor_infil",
+       "label": "Grupa IB: lokalizovan tumor, infiltriše van mesta nastanka, potpuno uklonjen",
+       "label_en": "Group IB Localized tumor, infiltrating beyond site of origin, completely resected"
+      }
+     ]
+    },
+    {
+     "id": "group_ii",
+     "label": "Grupa II",
+     "label_en": "Group II",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "group_iia_localized_tumor_gros",
+       "label": "Grupa IIA: lokalizovan tumor, makroskopski kompletna resekcija, ali sa mikroskopskom rezidualnom bolešću",
+       "label_en": "Group IIA Localized tumor, gross total resection, but with microscopic residual disease"
+      },
+      {
+       "id": "group_iib_locally_extensive_tu",
+       "label": "Grupa IIB: lokalno proširen tumor (širenje u regionalne limfne čvorove), potpuno uklonjen",
+       "label_en": "Group IIB Locally extensive tumor (spread to regional lymph nodes), completely resected"
+      },
+      {
+       "id": "group_iic_locally_extensive_tu",
+       "label": "Grupa IIC: lokalno proširen tumor (širenje u regionalne limfne čvorove), makroskopski kompletna resekcija, ali mikroskopska rezidualna bolest",
+       "label_en": "Group IIC Locally extensive tumor (spread to regional lymph nodes), gross total resection, but microscopic residual disease"
+      }
+     ]
+    },
+    {
+     "id": "group_iii",
+     "label": "Grupa III",
+     "label_en": "Group III",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "group_iiia_localized_or_locall",
+       "label": "Grupa IIIA: lokalizovan ili lokalno proširen tumor, makroskopska rezidualna bolest nakon samo biopsije",
+       "label_en": "Group IIIA Localized or locally extensive tumor, gross residual disease after biopsy only"
+      },
+      {
+       "id": "group_iiib_localized_or_locall",
+       "label": "Grupa IIIB: lokalizovan ili lokalno proširen tumor, makroskopska rezidualna bolest nakon velike resekcije (citoredukcija više od 50%)",
+       "label_en": "Group IIIB Localized or locally extensive tumor, gross residual disease after major resection (greater than 50% debulking)"
+      }
+     ]
+    },
+    {
+     "id": "group_iv",
+     "label": "Grupa IV",
+     "label_en": "Group IV",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "group_iv_any_size_primary_tumo",
+       "label": "Grupa IV: primarni tumor bilo koje veličine, sa ili bez zahvatanja regionalnih limfnih čvorova, sa udaljenim metastazama, bez obzira na hirurški pristup primarnom tumoru.",
+       "label_en": "Group IV Any size primary tumor, with or without regional lymph node involvement, with distant metastases, without respect to surgical approach to primary tumor."
+      }
+     ]
+    },
+    {
+     "id": "modified_site_size_metastasis_staging_fo",
+     "label": "Modifikovano stadijumiranje prema mestu, veličini i metastazama za rabdomiosarkom (za relevantan stadijum)",
+     "label_en": "Modified Site, Size, Metastasis Staging for Rhabdomyosarcoma (for relevant stage)",
+     "type": "choice",
+     "required": true,
+     "note": "H",
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_assessed",
+       "label": "Ne može se proceniti (objasniti)",
+       "label_en": "Cannot be assessed (explain)",
+       "input": "text"
+      },
+      {
+       "id": "stage_i_and_tumor_metastatic_t",
+       "label": "Stadijum I (moraju biti ispunjeni svi uslovi: tumor zahvata povoljno mesto (bilijarni trakt / jetra, orbita, glava i vrat [osim parameningealno] ili genitourinarno mesto [osim mokraćne bešike / prostate]) i nisu identifikovane udaljene metastaze)",
+       "label_en": "Stage I (requires all of the following to be true: Tumor involves favorable site (i.e., biliary tract / liver, orbit, head and neck [excluding parameningeal] or genitourinary site [excluding bladder / prostate]), and; Tumor metastatic to distant site not identified)"
+      },
+      {
+       "id": "stage_ii_and_tumor_size_less_t",
+       "label": "Stadijum II (moraju biti ispunjeni svi uslovi: tumor zahvata nepovoljno mesto (mokraćna bešika / prostata, ekstremitet, parameningealno ili drugo mesto koje nije navedeno u stadijumu I), veličina tumora 5 cm ili manje, bez zahvatanja limfnih čvorova i bez udaljenih metastaza)",
+       "label_en": "Stage II (requires all of the following to be true: Tumor involves unfavorable site (i.e., bladder / prostate, extremity, parameningeal or other site not mentioned in stage I), and; Tumor size less than or equal to 5 cm, and; Tumor involvement of lymph nodes not identified, and; Tumor metastatic to distant site not identified)"
+      },
+      {
+       "id": "stage_iii",
+       "label": "Stadijum III (mora biti ispunjen jedan od uslova: tumor zahvata nepovoljno mesto, 5 cm ili manji je i zahvata regionalne limfne čvorove, bez udaljenih metastaza; ili tumor zahvata nepovoljno mesto i veći je od 5 cm, sa ili bez zahvatanja regionalnih limfnih čvorova, bez udaljenih metastaza)",
+       "label_en": "Stage III (requires that one of the following be true: Tumor involves unfavorable site, is less than or equal to 5 cm, and involves regional lymph nodes, but distant metastases are not identified, or; Tumor involves unfavorable site and is greater than 5 cm, with or without regional lymph node involvement, but distant metastases are not identified)"
+      },
+      {
+       "id": "stage_iv",
+       "label": "Stadijum IV (zahteva prisustvo udaljenih metastaza)",
+       "label_en": "Stage IV (requires that distant metastases be present)"
+      }
+     ]
+    },
+    {
+     "id": "stage_iii_findings",
+     "label": "Nalazi stadijuma III",
+     "label_en": "Stage III Findings",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "modified_site_size_metastasis_staging_fo",
+      "in": [
+       "stage_iii"
+      ]
+     },
+     "options": [
+      {
+       "id": "tumor_involves_unfavorable_sit",
+       "label": "Tumor zahvata nepovoljno mesto, 5 cm ili manji je i zahvata regionalne limfne čvorove, bez udaljenih metastaza",
+       "label_en": "Tumor involves unfavorable site, is less than or equal to 5 cm, and involves regional lymph nodes, but distant metastases are not identified"
+      },
+      {
+       "id": "tumor_involves_unfavorable_sit_2",
+       "label": "Tumor zahvata nepovoljno mesto i veći je od 5 cm, sa ili bez zahvatanja regionalnih limfnih čvorova, bez udaljenih metastaza",
+       "label_en": "Tumor involves unfavorable site and is greater than 5 cm, with or without regional lymph node involvement, but distant metastases are not identified"
+      }
+     ]
+    }
+   ],
+   "note": "H"
+  },
+  {
+   "id": "additional_findings",
+   "title": "Dodatni nalazi",
+   "items": [
+    {
+     "id": "additional_findings",
+     "label": "Dodatni nalazi (navesti)",
+     "label_en": "Additional Findings (specify)",
+     "type": "text",
+     "required": false,
+     "note": "I"
+    }
+   ]
+  },
+  {
+   "id": "special_studies",
+   "title": "Posebne studije",
+   "items": [
+    {
+     "id": "gene_fusion_studies",
+     "label": "Analize genskih fuzija",
+     "label_en": "Gene Fusion Studies",
+     "type": "choice",
+     "required": true,
+     "note": "J",
+     "options": [
+      {
+       "id": "not_performed",
+       "label": "Nije urađeno",
+       "label_en": "Not performed"
+      },
+      {
+       "id": "results_pending",
+       "label": "Rezultati u toku",
+       "label_en": "Results pending"
+      },
+      {
+       "id": "no_foxo1_rearrangement",
+       "label": "Bez rearanžiranja FOXO1",
+       "label_en": "No FOXO1 rearrangement"
+      },
+      {
+       "id": "foxo1_rearrangement_present_fu",
+       "label": "Prisutno rearanžiranje FOXO1 – fuzioni partner nije poznat",
+       "label_en": "FOXO1 rearrangement present – fusion partner not known"
+      },
+      {
+       "id": "foxo1_rearrangement_present_fo",
+       "label": "Prisutno rearanžiranje FOXO1 – Rearanžiranje gena FOXO1-PAX3",
+       "label_en": "FOXO1 rearrangement present – FOXO1-PAX3 gene rearrangement"
+      },
+      {
+       "id": "foxo1_rearrangement_present_fo_2",
+       "label": "Prisutno rearanžiranje FOXO1 – Rearanžiranje gena FOXO1-PAX7",
+       "label_en": "FOXO1 rearrangement present – FOXO1-PAX7 gene rearrangement"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (npr. PAX3-NCOA1 ili druga varijantna translokacija) (navesti)",
+       "label_en": "Other (e.g., PAX3-NCOA1 or other variant translocation) (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "method_for_gene_fusion_studies",
+     "label": "Metoda analiza genskih fuzija",
+     "label_en": "Method for Gene Fusion Studies",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "gene_fusion_studies",
+      "in": [
+       "other"
+      ]
+     },
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo (analize genskih fuzija nisu urađene)",
+       "label_en": "Not applicable (Gene Fusion Studies not performed)"
+      },
+      {
+       "id": "conventional_karyotyping",
+       "label": "Konvencionalna kariotipizacija",
+       "label_en": "Conventional karyotyping"
+      },
+      {
+       "id": "fluorescent_in_situ_hybridizat",
+       "label": "Fluorescentna in situ hibridizacija (FISH)",
+       "label_en": "Fluorescent in situ hybridization (FISH)"
+      },
+      {
+       "id": "reverse_transcriptase_polymera",
+       "label": "Reverzna transkripcija i lančana reakcija polimeraze (RT-PCR)",
+       "label_en": "Reverse transcriptase polymerase chain reaction (RT-PCR)"
+      },
+      {
+       "id": "sequencing",
+       "label": "Sekvenciranje (navesti tip, ako je poznat)",
+       "label_en": "Sequencing (specify type, if known)",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "not_known",
+       "label": "Nije poznato",
+       "label_en": "Not known"
+      }
+     ]
+    },
+    {
+     "id": "molecular_genetic_studies",
+     "label": "Molekularno-genetske analize",
+     "label_en": "Molecular Genetic Studies",
+     "type": "multi",
+     "required": false,
+     "note": "K",
+     "options": [
+      {
+       "id": "not_performed",
+       "label": "Nije urađeno",
+       "label_en": "Not performed",
+       "input": "text"
+      },
+      {
+       "id": "dicer1_mutation",
+       "label": "Mutacija DICER1",
+       "label_en": "DICER1 mutation"
+      },
+      {
+       "id": "myod1_l122r_point_mutation",
+       "label": "Tačkasta mutacija MyoD1 L122R",
+       "label_en": "MyoD1 L122R point mutation"
+      },
+      {
+       "id": "vgll2_ncoa2_gene_fusions",
+       "label": "Genske fuzije VGLL2 / NCOA2 (navesti)",
+       "label_en": "VGLL2 / NCOA2 gene fusions (specify)",
+       "input": "text"
+      },
+      {
+       "id": "ewsr1_fus_tfcp2_gene_fusion",
+       "label": "Fuzija gena EWSR1 / FUS-TFCP2 (navesti)",
+       "label_en": "EWSR1 / FUS-TFCP2 gene fusion (specify)",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "method_for_molecular_genetic_studies",
+     "label": "Metoda molekularno-genetskih analiza",
+     "label_en": "Method for Molecular Genetic Studies",
+     "type": "multi",
+     "required": false,
+     "show_if": {
+      "item": "molecular_genetic_studies",
+      "in": [
+       "other"
+      ]
+     },
+     "options": [
+      {
+       "id": "fluorescent_in_situ_hybridizat",
+       "label": "Fluorescentna in situ hibridizacija (FISH)",
+       "label_en": "Fluorescent in situ hybridization (FISH)"
+      },
+      {
+       "id": "reverse_transcriptase_polymera",
+       "label": "Reverzna transkripcija i lančana reakcija polimeraze (RT-PCR)",
+       "label_en": "Reverse transcriptase polymerase chain reaction (RT-PCR)"
+      },
+      {
+       "id": "sequencing",
+       "label": "Sekvenciranje (navesti tip, ako je poznat)",
+       "label_en": "Sequencing (specify type, if known)",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "comments",
+   "title": "Komentari",
+   "items": [
+    {
+     "id": "comment",
+     "label": "Komentar(i)",
+     "label_en": "Comment(s)",
+     "type": "text",
+     "required": true
+    }
+   ]
+  }
+ ]
+}

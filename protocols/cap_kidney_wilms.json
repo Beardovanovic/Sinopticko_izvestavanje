@@ -1,0 +1,1454 @@
+{
+ "id": "kidney_wilms",
+ "title": "Pedijatrijski tumori bubrega – resekcija",
+ "report_title": "Sinoptički izveštaj: pedijatrijski tumori bubrega – resekcija",
+ "source": "CAP Kidney.Wilms 4.4.1.0",
+ "version": "4.4.1.0-sr1-auto",
+ "staging": "",
+ "summary": null,
+ "category": "Pedijatrija",
+ "kind": "Resekcija",
+ "cap_file": "Kidney.Wilms_4.4.1.0.REL_CAPCP.docx",
+ "auto_converted": true,
+ "notes": {},
+ "sections": [
+  {
+   "id": "specimen",
+   "title": "Preparat",
+   "items": [
+    {
+     "id": "for_bilateral_tumors_complete_a_separate",
+     "label": "Kod obostranih tumora popuniti poseban protokol za svaki bubreg.",
+     "label_en": "For bilateral tumors, complete a separate checklist for each kidney.",
+     "type": "header",
+     "required": true
+    }
+   ]
+  },
+  {
+   "id": "expert_consultation",
+   "title": "Ekspertska konsultacija",
+   "items": [
+    {
+     "id": "expert_consultation",
+     "label": "Ekspertska konsultacija",
+     "label_en": "Expert Consultation",
+     "type": "choice",
+     "required": false,
+     "note": "A",
+     "options": [
+      {
+       "id": "pending_completion_of_this_cap",
+       "label": "U toku – završetak ovog CAP protokola čeka ekspertsku konsultaciju",
+       "label_en": "Pending - Completion of this CAP Cancer Protocol is awaiting expert consultation"
+      },
+      {
+       "id": "completed_this_cap_cancer_prot",
+       "label": "Završeno – ovaj CAP protokol ili neki njegovi elementi urađeni su nakon ekspertske konsultacije",
+       "label_en": "Completed - This CAP Cancer Protocol or some elements have been performed following expert consultation"
+      },
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "specimen_2",
+   "title": "Preparat",
+   "items": [
+    {
+     "id": "procedure",
+     "label": "Procedura",
+     "label_en": "Procedure",
+     "type": "choice",
+     "required": true,
+     "note": "B",
+     "options": [
+      {
+       "id": "partial_nephrectomy",
+       "label": "Parcijalna nefrektomija",
+       "label_en": "Partial nephrectomy"
+      },
+      {
+       "id": "radical_nephrectomy",
+       "label": "Radikalna nefrektomija",
+       "label_en": "Radical nephrectomy"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "not_specified",
+       "label": "Nije navedeno",
+       "label_en": "Not specified"
+      }
+     ]
+    },
+    {
+     "id": "other_tissue_received",
+     "label": "Drugo primljeno tkivo",
+     "label_en": "Other Tissue Received",
+     "type": "multi",
+     "required": true,
+     "hint": "obavezno samo ako je primenljivo",
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "not_specified",
+       "label": "Nije navedeno",
+       "label_en": "Not specified"
+      }
+     ]
+    },
+    {
+     "id": "nephrectomy_weight",
+     "label": "Masa preparata nefrektomije",
+     "label_en": "Nephrectomy Weight",
+     "type": "choice",
+     "required": true,
+     "note": "B",
+     "options": [
+      {
+       "id": "specify_in_grams",
+       "label": "Navesti u gramima (g)",
+       "label_en": "Specify in Grams (g)",
+       "input": "number",
+       "unit": "g"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "specimen_laterality",
+     "label": "Lateralnost preparata",
+     "label_en": "Specimen Laterality",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "not_specified",
+       "label": "Nije navedeno",
+       "label_en": "Not specified"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tumor",
+   "title": "Tumor",
+   "items": [
+    {
+     "id": "histologic_type",
+     "label": "Histološki tip",
+     "label_en": "Histologic Type",
+     "type": "choice",
+     "required": true,
+     "note": "C",
+     "options": [
+      {
+       "id": "wilms_tumor_favorable_non_anap",
+       "label": "Wilmsov tumor, povoljna / neanaplastična histologija",
+       "label_en": "Wilms tumor, favorable / non-anaplastic histology"
+      },
+      {
+       "id": "wilms_tumor_focal_anaplasia",
+       "label": "Wilmsov tumor, fokalna anaplazija",
+       "label_en": "Wilms tumor, focal anaplasia"
+      },
+      {
+       "id": "wilms_tumor_diffuse_anaplasia",
+       "label": "Wilmsov tumor, difuzna anaplazija",
+       "label_en": "Wilms tumor, diffuse anaplasia"
+      },
+      {
+       "id": "congenital_mesoblastic_nephrom",
+       "label": "Kongenitalni mezoblastni nefrom (celularni, klasični ili mešoviti)",
+       "label_en": "Congenital mesoblastic nephroma (cellular, classic, or mixed)"
+      },
+      {
+       "id": "clear_cell_sarcoma_of_kidney",
+       "label": "Svetloćelijski sarkom bubrega",
+       "label_en": "Clear cell sarcoma of kidney"
+      },
+      {
+       "id": "rhabdoid_tumor",
+       "label": "Rabdoidni tumor",
+       "label_en": "Rhabdoid tumor"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "malignant_neoplasm_type_cannot",
+       "label": "Maligna neoplazma, tip se ne može odrediti (objasniti)",
+       "label_en": "Malignant neoplasm, type cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "histologic_type_comment",
+     "label": "Komentar histološkog tipa",
+     "label_en": "Histologic Type Comment",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "tumor_size",
+     "label": "Veličina tumora",
+     "label_en": "Tumor Size",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "greatest_dimension_in_centimet",
+       "label": "Najveća dimenzija u centimetrima (cm)",
+       "label_en": "Greatest dimension in Centimeters (cm)",
+       "input": "number",
+       "unit": "cm"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "additional_dimension_in_centimeters",
+     "label": "Dodatna dimenzija u centimetrima (cm)",
+     "label_en": "Additional Dimension in Centimeters (cm)",
+     "type": "text",
+     "required": false,
+     "show_if": {
+      "item": "tumor_size",
+      "in": [
+       "greatest_dimension_in_centimet"
+      ]
+     }
+    },
+    {
+     "id": "tumor_identifier",
+     "label": "Identifikator tumora",
+     "label_en": "Tumor Identifier",
+     "type": "text",
+     "required": true,
+     "show_if": {
+      "item": "tumor_size",
+      "in": [
+       "cannot_be_determined"
+      ]
+     },
+     "hint": "obavezno samo ako je primenljivo"
+    },
+    {
+     "id": "greatest_dimension_of_additional_tumor_i",
+     "label": "Najveća dimenzija dodatnog tumora u centimetrima (cm)",
+     "label_en": "Greatest Dimension of Additional Tumor in Centimeters (cm)",
+     "type": "number",
+     "required": true,
+     "unit": "cm",
+     "hint": "obavezno samo ako je primenljivo"
+    },
+    {
+     "id": "tumor_focality",
+     "label": "Fokalnost tumora",
+     "label_en": "Tumor Focality",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "number_of_tumors_in_specimen_or_submitte",
+     "label": "Broj tumora u preparatu ili dostavljenih iz jednog bubrega",
+     "label_en": "Number of Tumors in Specimen or Submitted from One Kidney",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "specify_exact_number",
+       "label": "Navesti tačan broj",
+       "label_en": "Specify exact number",
+       "input": "number"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "nephrogenic_rests",
+     "label": "Nefrogeni ostaci",
+     "label_en": "Nephrogenic Rests",
+     "type": "choice",
+     "required": false,
+     "note": "D",
+     "options": [
+      {
+       "id": "not_identified",
+       "label": "Nije identifikovano",
+       "label_en": "Not identified",
+       "input": "text"
+      },
+      {
+       "id": "perilobar_diffuse_and_hyperpla",
+       "label": "Perilobarni, difuzni i hiperplastični",
+       "label_en": "Perilobar, diffuse and hyperplastic"
+      },
+      {
+       "id": "perilobar_multifocal",
+       "label": "Perilobarni, multifokalni",
+       "label_en": "Perilobar, multifocal"
+      },
+      {
+       "id": "perilobar_focal",
+       "label": "Perilobarni, fokalni",
+       "label_en": "Perilobar, focal",
+       "input": "text"
+      },
+      {
+       "id": "present_unclassified",
+       "label": "Prisutno, neklasifikovano",
+       "label_en": "Present, unclassified"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "tumor_extent",
+     "label": "Proširenost tumora",
+     "label_en": "Tumor Extent",
+     "type": "header",
+     "required": true,
+     "note": "E"
+    },
+    {
+     "id": "gross_or_microscopic_evidence_of_tumor_d",
+     "label": "Makroskopski ili mikroskopski dokaz narušavanja tumora (preoperativna ruptura ili intraoperativno",
+     "label_en": "Gross or Microscopic Evidence of Tumor Disruption (pre-operative rupture or intra-operative",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "spillage",
+     "label": "prosipanje)",
+     "label_en": "spillage)",
+     "type": "choice",
+     "required": true,
+     "note": "E",
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "not_identified",
+       "label": "Nije identifikovano",
+       "label_en": "Not identified"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "renal_sinus_involvement_by_viable_tumor",
+     "label": "Zahvatanje renalnog sinusa vijabilnim tumorom",
+     "label_en": "Renal Sinus Involvement by Viable Tumor",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "not_identified",
+       "label": "Nije identifikovano",
+       "label_en": "Not identified"
+      },
+      {
+       "id": "minimal_extension_into_renal_s",
+       "label": "Minimalno širenje u meko tkivo renalnog sinusa (jedno žarište manje od 5 mm u najvećoj dimenziji, udaljeno više od 5 mm od najbliže margine)",
+       "label_en": "Minimal extension into renal sinus soft tissue (a single focus less than 5 mm in greatest dimension located greater than 5 mm from the nearest margin)"
+      },
+      {
+       "id": "more_than_minimal_extension_in",
+       "label": "Više od minimalnog širenja u meko tkivo renalnog sinusa",
+       "label_en": "More than minimal extension into renal sinus soft tissue"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "extra_renal_vascular_involvement",
+     "label": "Ekstrarenalno vaskularno zahvatanje (renalna vena, renalni sinus, perirenalno meko tkivo, drugo)",
+     "label_en": "Extra-renal Vascular Involvement (renal vein, renal sinus, perinephric soft tissue, other)",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "not_identified",
+       "label": "Nije identifikovano",
+       "label_en": "Not identified",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "extension_beyond_renal_capsule_by_viable",
+     "label": "Širenje vijabilnog tumora van kapsule bubrega",
+     "label_en": "Extension Beyond Renal Capsule by Viable Tumor",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "not_identified",
+       "label": "Nije identifikovano",
+       "label_en": "Not identified",
+       "input": "text"
+      },
+      {
+       "id": "present_but_contained_within_p",
+       "label": "Prisutno, ali ograničeno pseudokapsulom (samo SIOP)",
+       "label_en": "Present but contained within pseudocapsule (SIOP only)"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "direct_extension_into_adjacent_organs_by",
+     "label": "Direktno širenje vijabilnog tumora u susedne organe",
+     "label_en": "Direct Extension into Adjacent Organs by Viable Tumor",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "not_identified",
+       "label": "Nije identifikovano",
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present_in_adrenal_gland_only",
+       "label": "Prisutno samo u nadbubrežnoj žlezdi I sa pseudokapsulom (samo SIOP)",
+       "label_en": "Present in adrenal gland only AND with pseudocapsule (SIOP only)"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno (navesti mesta)",
+       "label_en": "Present (specify sites)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "the_histologic_evidence_of_response_to_t",
+     "label": "Histološki dokaz odgovora na terapiju može se koristiti za usmeravanje dalje terapije Wilmsovog tumora; zato tumorima koji su prethodno lečeni treba dodeliti klasifikaciju nakon terapije.",
+     "label_en": "The histologic evidence of response to therapy may be used to guide further therapy for Wilms tumors. Therefore, tumors that have previously undergone therapy should be given a posttherapy classification.",
+     "type": "text",
+     "required": true
+    },
+    {
+     "id": "children_s_oncology_group_classification",
+     "label": "Klasifikacija Children's Oncology Group za Wilmsov tumor povoljne histologije",
+     "label_en": "Children's Oncology Group Classification of Favorable Histology Wilms Tumor",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "low_risk",
+       "label": "Nizak rizik (bez vijabilnog Wilmsovog tumora, osim razbacanih nefroblastnih tubula koji mogu predstavljati rezidualni nefrogeni ostatak)",
+       "label_en": "Low risk (no viable Wilms tumor present other than scattered nephroblastic tubules that may represent residual nephrogenic rest)"
+      },
+      {
+       "id": "intermediate_risk_with_viable",
+       "label": "Intermedijarni rizik, vijabilni tumor čini manje od 33% mase, bez obzira na histologiju",
+       "label_en": "Intermediate risk, with viable tumor present comprising less than 33% of mass, regardless of histology"
+      },
+      {
+       "id": "intermediate_risk_with_viable_2",
+       "label": "Intermedijarni rizik: vijabilni tumor čini više od 33% mase, a blastemalna histologija manje od 66% vijabilnog tumora",
+       "label_en": "Intermediate risk, with viable tumor present comprising greater than 33% of mass and blastemal histology present in less than 66% of viable tumor"
+      },
+      {
+       "id": "intermediate_risk_nos",
+       "label": "Intermedijarni rizik, NOS",
+       "label_en": "Intermediate risk, NOS"
+      },
+      {
+       "id": "high_risk",
+       "label": "Visok rizik (vijabilni tumor više od 33% mase, blastemalna histologija u više od 66% vijabilnog tumora)",
+       "label_en": "High risk (viable tumor greater than 33% of mass with blastemal histology present in greater than 66% of viable tumor)"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      },
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo (bez poznate preoperativne terapije)",
+       "label_en": "Not applicable (no known preoperative therapy)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "international_society_of_pediatric_oncol",
+     "label": "Klasifikacija Wilmsovog tumora Međunarodnog društva za pedijatrijsku onkologiju (SIOP)",
+     "label_en": "International Society of Pediatric Oncology Classification of Wilms Tumor",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "low_risk",
+       "label": "Nizak rizik (bez vijabilnog Wilmsovog tumora, osim razbacanih nefroblastnih tubula koji mogu predstavljati rezidualni nefrogeni ostatak)",
+       "label_en": "Low risk (no viable Wilms tumor present other than scattered nephroblastic tubules that may represent residual nephrogenic rest)"
+      },
+      {
+       "id": "intermediate_risk_with_viable",
+       "label": "Intermedijarni rizik, vijabilni tumor čini manje od 33% mase, bez obzira na histologiju",
+       "label_en": "Intermediate risk, with viable tumor present comprising less than 33% of mass, regardless of histology"
+      },
+      {
+       "id": "intermediate_risk_epithelial_w",
+       "label": "Intermedijarni rizik, epitelni: vijabilni tumor čini više od 33% mase, a epitelna histologija više od 66% vijabilnog tumora",
+       "label_en": "Intermediate risk epithelial, with viable tumor present comprising greater than 33% of mass and epithelial histology present in greater than 66% of viable tumor"
+      },
+      {
+       "id": "intermediate_risk_stromal_with",
+       "label": "Intermedijarni rizik, stromalni: vijabilni tumor čini više od 33% mase, a stromalna histologija više od 66% vijabilnog tumora",
+       "label_en": "Intermediate risk stromal, with viable tumor present comprising greater than 33% of mass and stromal histology present in greater than 66% of viable tumor"
+      },
+      {
+       "id": "intermediate_risk_mixed_with_v",
+       "label": "Intermedijarni rizik, mešoviti: vijabilni tumor čini više od 33% mase i nijedna komponenta ne čini više od 66% vijabilnog tumora, osim ako je epitelna ili stromalna histologija (više od 66% vijabilnog tumora) udružena sa više od 10% blastemalne histologije",
+       "label_en": "Intermediate risk mixed, with viable tumor present comprising greater than 33% of mass and no component greater than 66% of viable tumor unless epithelial histology or stromal histology, which is greater than 66% of viable tumor, is associated with greater than 10% blastemal histology"
+      },
+      {
+       "id": "intermediate_risk_nos",
+       "label": "Intermedijarni rizik, NOS",
+       "label_en": "Intermediate risk, NOS"
+      },
+      {
+       "id": "high_risk",
+       "label": "Visok rizik (vijabilni tumor više od 33% mase, blastemalna histologija u više od 66% vijabilnog tumora)",
+       "label_en": "High risk (viable tumor greater than 33% of mass with blastemal histology present in greater than 66% of viable tumor)"
+      },
+      {
+       "id": "intermediate_risk_with_focal_a",
+       "label": "Intermedijarni rizik sa fokalnom anaplazijom (bez predominacije blastema)",
+       "label_en": "Intermediate risk with focal anaplasia (not blastemal predominant)"
+      },
+      {
+       "id": "high_risk_with_diffuse_anaplas",
+       "label": "Visok rizik sa difuznom anaplazijom",
+       "label_en": "High risk with diffuse anaplasia"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      },
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo (bez poznate preoperativne terapije)",
+       "label_en": "Not applicable (no known preoperative therapy)"
+      }
+     ]
+    },
+    {
+     "id": "tumor_comment",
+     "label": "Komentar tumora",
+     "label_en": "Tumor Comment",
+     "type": "text",
+     "required": false
+    }
+   ]
+  },
+  {
+   "id": "margins",
+   "title": "Margine",
+   "items": [
+    {
+     "id": "margin_status",
+     "label": "Status margina",
+     "label_en": "Margin Status",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "all_margins_negative_for_viabl",
+       "label": "Sve margine negativne na vijabilni i nevijabilni tumor",
+       "label_en": "All margins negative for viable and non-viable tumor"
+      },
+      {
+       "id": "tumor_present_at_margin",
+       "label": "Tumor (vijabilni ili nevijabilni) prisutan na margini",
+       "label_en": "Tumor (viable or non-viable) present at margin"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      },
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      }
+     ]
+    },
+    {
+     "id": "closest_margin_to_tumor",
+     "label": "Najbliža margina tumoru",
+     "label_en": "Closest Margin(s) to Tumor",
+     "type": "multi",
+     "required": true,
+     "show_if": {
+      "item": "margin_status",
+      "in": [
+       "all_margins_negative_for_viabl"
+      ]
+     },
+     "options": [
+      {
+       "id": "vascular",
+       "label": "Vaskularna",
+       "label_en": "Vascular",
+       "input": "text"
+      },
+      {
+       "id": "ureteral",
+       "label": "Ureteralna",
+       "label_en": "Ureteral",
+       "input": "text"
+      },
+      {
+       "id": "perinephric_soft_tissue",
+       "label": "Perirenalno meko tkivo",
+       "label_en": "Perinephric soft tissue",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "distance_from_tumor_to_closest_margin",
+     "label": "Udaljenost tumora od najbliže margine",
+     "label_en": "Distance from Tumor to Closest Margin",
+     "type": "header",
+     "required": true,
+     "show_if": {
+      "item": "margin_status",
+      "in": [
+       "all_margins_negative_for_viabl"
+      ]
+     }
+    },
+    {
+     "id": "specify_in_centimeters",
+     "label": "Navesti u centimetrima (cm).",
+     "label_en": "Specify in Centimeters (cm).",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "margin_status",
+      "in": [
+       "all_margins_negative_for_viabl"
+      ]
+     },
+     "options": [
+      {
+       "id": "exact_distance",
+       "label": "Tačna udaljenost",
+       "label_en": "Exact distance",
+       "input": "number",
+       "unit": "cm"
+      },
+      {
+       "id": "greater_than",
+       "label": "Veće od",
+       "label_en": "Greater than",
+       "input": "number",
+       "unit": "cm"
+      },
+      {
+       "id": "at_least",
+       "label": "Najmanje",
+       "label_en": "At least",
+       "input": "number",
+       "unit": "cm"
+      },
+      {
+       "id": "less_than",
+       "label": "Manje od",
+       "label_en": "Less than",
+       "input": "number",
+       "unit": "cm"
+      },
+      {
+       "id": "less_than_0_1_cm",
+       "label": "Manje od 0,1 cm",
+       "label_en": "Less than 0.1 cm"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "margin_involved_by_viable_or_non_viable",
+     "label": "Margine zahvaćene vijabilnim ili nevijabilnim tumorom",
+     "label_en": "Margin(s) Involved by Viable or Non-Viable Tumor",
+     "type": "multi",
+     "required": true,
+     "show_if": {
+      "item": "margin_status",
+      "in": [
+       "tumor_present_at_margin"
+      ]
+     },
+     "options": [
+      {
+       "id": "vascular",
+       "label": "Vaskularna",
+       "label_en": "Vascular",
+       "input": "text"
+      },
+      {
+       "id": "vascular_non_viable_only",
+       "label": "Vaskularna – samo nevijabilno",
+       "label_en": "Vascular – non-viable only"
+      },
+      {
+       "id": "ureteral",
+       "label": "Ureteralna",
+       "label_en": "Ureteral",
+       "input": "text"
+      },
+      {
+       "id": "ureteral_non_viable_only",
+       "label": "Ureteralna – samo nevijabilno",
+       "label_en": "Ureteral – non-viable only"
+      },
+      {
+       "id": "perinephric_soft_tissue",
+       "label": "Perirenalno meko tkivo",
+       "label_en": "Perinephric soft tissue",
+       "input": "text"
+      },
+      {
+       "id": "perinephric_soft_tissue_non_vi",
+       "label": "Perirenalno meko tkivo – samo nevijabilno",
+       "label_en": "Perinephric soft tissue – non-viable only"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "other_non_viable_only",
+       "label": "Drugo (navesti) – samo nevijabilno",
+       "label_en": "Other (specify) – non-viable only"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "margin_comment",
+     "label": "Komentar margina",
+     "label_en": "Margin Comment",
+     "type": "text",
+     "required": false
+    }
+   ]
+  },
+  {
+   "id": "regional_lymph_nodes",
+   "title": "Regionalni limfni čvorovi",
+   "items": [
+    {
+     "id": "regional_lymph_node_status",
+     "label": "Status regionalnih (abdominopelvičnih) limfnih čvorova",
+     "label_en": "Regional (abdominopelvic) Lymph Node Status",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo (regionalni limfni čvorovi nisu dostavljeni ili nađeni)",
+       "label_en": "Not applicable (no regional lymph nodes submitted or found)"
+      },
+      {
+       "id": "regional_lymph_nodes_present_a",
+       "label": "Regionalni limfni čvorovi prisutni – svi regionalni limfni čvorovi negativni na vijabilni i nevijabilni tumor",
+       "label_en": "Regional lymph nodes present – all regional lymph nodes negative for viable and non-viable tumor"
+      },
+      {
+       "id": "regional_lymph_nodes_present_t",
+       "label": "Regionalni limfni čvorovi prisutni – tumor (vijabilni ili nevijabilni) prisutan u regionalnim limfnim čvorovima",
+       "label_en": "Regional lymph nodes present – tumor (viable or non-viable) present in regional lymph node(s)"
+      },
+      {
+       "id": "regional_lymph_nodes_present_o",
+       "label": "Regionalni limfni čvorovi prisutni – drugo (navesti)",
+       "label_en": "Regional lymph nodes present – other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "regional_lymph_nodes_present_c",
+       "label": "Regionalni limfni čvorovi prisutni – ne može se odrediti (objasniti)",
+       "label_en": "Regional lymph nodes present – cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "number_of_lymph_nodes_with_tumor",
+     "label": "Broj limfnih čvorova sa tumorom",
+     "label_en": "Number of Lymph Nodes with Tumor",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "regional_lymph_node_status",
+      "in": [
+       "regional_lymph_nodes_present_t"
+      ]
+     },
+     "options": [
+      {
+       "id": "exact_number",
+       "label": "Tačan broj (navesti)",
+       "label_en": "Exact number (specify)",
+       "input": "number"
+      },
+      {
+       "id": "at_least",
+       "label": "Najmanje (navesti)",
+       "label_en": "At least (specify)",
+       "input": "number"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "nodal_site_with_tumor_if_known",
+     "label": "Mesta limfnih čvorova sa tumorom, ako su poznata",
+     "label_en": "Nodal Site(s) with Tumor, if known",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "regional_lymph_node_status",
+      "in": [
+       "regional_lymph_nodes_present_t"
+      ]
+     },
+     "options": [
+      {
+       "id": "not_known",
+       "label": "Nije poznato",
+       "label_en": "Not known"
+      },
+      {
+       "id": "specify_nodal_site",
+       "label": "Navesti mesta limfnih čvorova",
+       "label_en": "Specify nodal site(s)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "number_of_lymph_nodes_examined",
+     "label": "Broj pregledanih limfnih čvorova",
+     "label_en": "Number of Lymph Nodes Examined",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "regional_lymph_node_status",
+      "in": [
+       "regional_lymph_nodes_present_a",
+       "regional_lymph_nodes_present_t",
+       "regional_lymph_nodes_present_o",
+       "regional_lymph_nodes_present_c"
+      ]
+     },
+     "options": [
+      {
+       "id": "exact_number",
+       "label": "Tačan broj (navesti)",
+       "label_en": "Exact number (specify)",
+       "input": "number"
+      },
+      {
+       "id": "at_least",
+       "label": "Najmanje (navesti)",
+       "label_en": "At least (specify)",
+       "input": "number"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "regional_lymph_node_comment",
+     "label": "Komentar regionalnih limfnih čvorova",
+     "label_en": "Regional Lymph Node Comment",
+     "type": "text",
+     "required": false
+    }
+   ],
+   "note": "F"
+  },
+  {
+   "id": "distant_metastasis",
+   "title": "Udaljene metastaze",
+   "items": [
+    {
+     "id": "distant_site_involved_by_viable_or_non_v",
+     "label": "Udaljena mesta zahvaćena vijabilnim ili nevijabilnim tumorom, ako je primenljivo",
+     "label_en": "Distant Site(s) Involved by Viable or Non-Viable Tumor, if applicable",
+     "type": "multi",
+     "required": true,
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "lymph_node_outside_of_the_abdo",
+       "label": "Limfni čvor(ovi) van abdominopelvične regije",
+       "label_en": "Lymph node(s) outside of the abdomino-pelvic region",
+       "input": "text"
+      },
+      {
+       "id": "lung",
+       "label": "Pluća",
+       "label_en": "Lung",
+       "input": "text"
+      },
+      {
+       "id": "liver",
+       "label": "Jetra",
+       "label_en": "Liver",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pathologic_stage",
+   "title": "Patološki stadijum",
+   "items": [
+    {
+     "id": "staging_system",
+     "label": "Sistem stadijumiranja",
+     "label_en": "Staging System",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "children_s_oncology_group_staging_system",
+     "label": "Sistem stadijumiranja Children's Oncology Group za pedijatrijske tumore bubrega osim karcinoma bubrežnih ćelija",
+     "label_en": "Children's Oncology Group Staging System for Pediatric Renal Tumors other than Renal Cell Carcinoma",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo (samo nefrogeni ostaci)",
+       "label_en": "Not applicable (nephrogenic rests only)"
+      },
+      {
+       "id": "local_stage_i_tumor_limited_to",
+       "label": "Lokalni stadijum I: tumor ograničen na bubreg i potpuno uklonjen",
+       "label_en": "Local Stage I: Tumor limited to kidney and completely resected"
+      },
+      {
+       "id": "local_stage_ii_tumor_extends_b",
+       "label": "Lokalni stadijum II: tumor se širi van bubrega, ali je potpuno uklonjen, sa negativnim hirurškim marginama i negativnim regionalnim limfnim čvorovima – tumor (vijabilni) se širi kroz kapsulu bubrega ili zahvata perirenalno masno tkivo ili nadbubrežnu žlezdu",
+       "label_en": "Local Stage II: Tumor extends beyond kidney but is completely resected, with negative surgical margins and negative regional lymph nodes – tumor (viable) extends through the renal capsule or involves the perirenal fat or adrenal gland"
+      },
+      {
+       "id": "local_stage_ii_tumor_extends_b_2",
+       "label": "Lokalni stadijum II: tumor se širi van bubrega, ali je potpuno uklonjen, sa negativnim hirurškim marginama i negativnim regionalnim limfnim čvorovima – prisutno zahvatanje ekstrarenalnih ili limfovaskularnih prostora renalnog sinusa vijabilnim tumorom",
+       "label_en": "Local Stage II: Tumor extends beyond kidney but is completely resected, with negative surgical margins and negative regional lymph nodes – tumor (viable) involvement of extrarenal or renal sinus lymph-vascular spaces present"
+      },
+      {
+       "id": "local_stage_ii_tumor_extends_b_3",
+       "label": "Lokalni stadijum II: tumor se širi van bubrega, ali je potpuno uklonjen, sa negativnim hirurškim marginama i negativnim regionalnim limfnim čvorovima – tumor (vijabilni) zahvata renalnu venu, ali nije presečen i nije pripojen za zid vene na resekcionoj margini",
+       "label_en": "Local Stage II: Tumor extends beyond kidney but is completely resected, with negative surgical margins and negative regional lymph nodes – tumor (viable) involves renal vein but has not been transected and is not attached to vein wall at resection margin"
+      },
+      {
+       "id": "local_stage_ii_tumor_extends_b_4",
+       "label": "Lokalni stadijum II: tumor se širi van bubrega, ali je potpuno uklonjen, sa negativnim hirurškim marginama i negativnim regionalnim limfnim čvorovima – tumor (vijabilni) infiltriše zid pijelona ili uretera",
+       "label_en": "Local Stage II: Tumor extends beyond kidney but is completely resected, with negative surgical margins and negative regional lymph nodes – tumor (viable) infiltrates the wall of the renal pelvis or the ureter"
+      },
+      {
+       "id": "local_stage_ii_tumor_extends_b_5",
+       "label": "Lokalni stadijum II: tumor se širi van bubrega, ali je potpuno uklonjen, sa negativnim hirurškim marginama i negativnim regionalnim limfnim čvorovima – tumor (vijabilni) više nego minimalno zahvata meko tkivo renalnog sinusa",
+       "label_en": "Local Stage II: Tumor extends beyond kidney but is completely resected, with negative surgical margins and negative regional lymph nodes – tumor (viable) more than minimally involves the renal sinus soft tissue"
+      },
+      {
+       "id": "local_stage_iii_residual_tumor",
+       "label": "Lokalni stadijum III: sumnja na rezidualni tumor – tumor (vijabilni ili nevijabilni) prisutan na resekcionoj(im) margini(ama)",
+       "label_en": "Local Stage III: Residual tumor is suspected – tumor (viable or non-viable) present at margin(s) of resection"
+      },
+      {
+       "id": "local_stage_iii_residual_tumor_2",
+       "label": "Lokalni stadijum III: sumnja na rezidualni tumor – identifikovana ruptura tumora (vijabilnog ili nevijabilnog)",
+       "label_en": "Local Stage III: Residual tumor is suspected – tumor (viable or non-viable) rupture identified"
+      },
+      {
+       "id": "local_stage_iii_residual_tumor_3",
+       "label": "Lokalni stadijum III: sumnja na rezidualni tumor – identifikovano prosipanje tumora (vijabilnog ili nevijabilnog) pre ili tokom operacije",
+       "label_en": "Local Stage III: Residual tumor is suspected – tumor spill (viable or non-viable) before or during surgery identified"
+      },
+      {
+       "id": "local_stage_iii_residual_tumor_4",
+       "label": "Lokalni stadijum III: sumnja na rezidualni tumor – ekscizija vijabilnog ili nevijabilnog tumora u delovima (uklanjanje tumora u više od 1 komada)",
+       "label_en": "Local Stage III: Residual tumor is suspected – piecemeal excision of viable or non-viable tumor (removal of tumor in more than 1 piece)"
+      },
+      {
+       "id": "local_stage_iii_residual_tumor_5",
+       "label": "Lokalni stadijum III: sumnja na rezidualni tumor – identifikovan metastatski tumor (vijabilni ili nevijabilni) u regionalnim (abdominopelvičnim) limfnim čvorovima",
+       "label_en": "Local Stage III: Residual tumor is suspected – metastatic tumor (viable or non-viable) in regional (abdominopelvic) lymph node(s) identified"
+      },
+      {
+       "id": "local_stage_iii_residual_tumor_6",
+       "label": "Lokalni stadijum III: sumnja na rezidualni tumor – anamneza biopsije tumora bubrega pre definitivne operacije (samo preparati pre terapije)",
+       "label_en": "Local Stage III: Residual tumor is suspected – history of renal tumor biopsy before definitive surgery (pretherapy specimens only)"
+      },
+      {
+       "id": "local_stage_iii_residual_tumor_7",
+       "label": "Lokalni stadijum III: sumnja na rezidualni tumor – peritonealni tumorski implanti (vijabilni ili nevijabilni) prisutni bilo gde u abdomenu ili karlici",
+       "label_en": "Local Stage III: Residual tumor is suspected – peritoneal tumor implants (viable or non-viable) present anywhere in the abdomen or pelvis"
+      },
+      {
+       "id": "stage_iv_metastatic_disease",
+       "label": "Stadijum IV: metastatska bolest",
+       "label_en": "Stage IV: Metastatic disease"
+      },
+      {
+       "id": "stage_v_bilateral_renal_involv",
+       "label": "Stadijum V: obostrano zahvatanje bubrega u vreme dijagnoze",
+       "label_en": "Stage V: Bilateral renal involvement at diagnosis"
+      }
+     ]
+    },
+    {
+     "id": "each_side_should_be_staged_separately_in",
+     "label": "Svaku stranu treba stadijumirati posebno, u posebnim sinoptičkim izveštajima, prema navedenim kriterijumima, kao stadijum I do IV.",
+     "label_en": "Each side should be staged separately in separate case summaries, according to above criteria, as stage I through IV.",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "specify",
+     "label": "Navesti (oba)",
+     "label_en": "Specify (both)",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "right_kidney_stage",
+     "label": "Stadijum desnog bubrega",
+     "label_en": "Right Kidney Stage",
+     "type": "text",
+     "required": true
+    },
+    {
+     "id": "left_kidney_stage",
+     "label": "Stadijum levog bubrega",
+     "label_en": "Left Kidney Stage",
+     "type": "text",
+     "required": true
+    },
+    {
+     "id": "international_society_of_pediatric_oncol_2",
+     "label": "Stadijumiranje Wilmsovog tumora lečenog preoperativnom terapijom prema Međunarodnom društvu za pedijatrijsku onkologiju (SIOP)",
+     "label_en": "International Society of Pediatric Oncology Staging for Wilms Tumor Treated with Preoperative",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "chemotherapy",
+     "label": "Hemioterapija",
+     "label_en": "Chemotherapy",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "stage_i_tumor_is_limited_to_th",
+       "label": "Stadijum I: tumor ograničen na bubreg i potpuno uklonjen",
+       "label_en": "Stage I: Tumor is limited to the kidney and is completely resected"
+      },
+      {
+       "id": "stage_ii_tumor_infiltrates_loc",
+       "label": "Stadijum II: tumor lokalno infiltriše, ali je potpuno ekscidiran sa negativnim hirurškim marginama i negativnim regionalnim limfnim čvorovima – vijabilni tumor infiltriše renalni sinus ili krvne i/ili limfne sudove van parenhima bubrega",
+       "label_en": "Stage II: Tumor infiltrates locally but is completely excised with negative surgical margins and negative regional lymph nodes – viable tumor infiltrates the renal sinus or blood and / or lymphatic vessels outside the renal parenchyma"
+      },
+      {
+       "id": "stage_ii_tumor_infiltrates_loc_2",
+       "label": "Stadijum II: tumor lokalno infiltriše, ali je potpuno ekscidiran sa negativnim hirurškim marginama i negativnim regionalnim limfnim čvorovima – vijabilni tumor infiltriše šuplju venu ili susedne organe (osim invazije inkapsulirane nadbubrežne žlezde, koja je stadijum I ako je tumor inkapsuliran)",
+       "label_en": "Stage II: Tumor infiltrates locally but is completely excised with negative surgical margins and negative regional lymph nodes – viable tumor infiltrates the vena cava or adjacent organs (except for encapsulated adrenal gland invasion, which is stage I if the tumor is encapsulated)"
+      },
+      {
+       "id": "stage_ii_tumor_infiltrates_loc_3",
+       "label": "Stadijum II: tumor lokalno infiltriše, ali je potpuno ekscidiran sa negativnim hirurškim marginama i negativnim regionalnim limfnim čvorovima – vijabilni tumor u perirenalnom masnom tkivu (nije okružen pseudokapsulom i potpuno je ekscidiran)",
+       "label_en": "Stage II: Tumor infiltrates locally but is completely excised with negative surgical margins and negative regional lymph nodes – viable tumor within perirenal fat (not surrounded by a pseudocapsule and is completely excised)"
+      },
+      {
+       "id": "stage_ii_tumor_infiltrates_loc_4",
+       "label": "Stadijum II: tumor lokalno infiltriše, ali je potpuno ekscidiran sa negativnim hirurškim marginama i negativnim regionalnim limfnim čvorovima – vijabilni tumor infiltriše zid pijelona ili uretera",
+       "label_en": "Stage II: Tumor infiltrates locally but is completely excised with negative surgical margins and negative regional lymph nodes – viable tumor infiltrates the wall of the renal pelvis or the ureter"
+      },
+      {
+       "id": "stage_iii_tumor_shows_residual",
+       "label": "Stadijum III: tumor pokazuje rezidualnu bolest intraabdominalno – vijabilni tumor prisutan na perinefričnoj resekcionoj margini (nevijabilni tumor ili promene izazvane hemioterapijom na perinefričnim marginama ne smatraju se stadijumom III)",
+       "label_en": "Stage III: Tumor shows residual disease intraabdominally – viable tumor is present at a perinephric resection margin (non-viable tumor or chemotherapy- induced change present at perinephric resection margins is not regarded as stage III)"
+      },
+      {
+       "id": "stage_iii_tumor_shows_residual_2",
+       "label": "Stadijum III: tumor pokazuje rezidualnu bolest intraabdominalno – abdominalni limfni čvorovi sadrže vijabilni ili nevijabilni tumor",
+       "label_en": "Stage III: Tumor shows residual disease intraabdominally – abdominal lymph nodes contain viable or non-viable tumor"
+      },
+      {
+       "id": "stage_iii_tumor_shows_residual_3",
+       "label": "Stadijum III: tumor pokazuje rezidualnu bolest intraabdominalno – preoperativna ili intraoperativna ruptura tumora, ako je potvrđena mikroskopski (vijabilni tumor na površini preparata u području rupture)",
+       "label_en": "Stage III: Tumor shows residual disease intraabdominally – preoperative or intraoperative tumor rupture, if confirmed by microscopic examination (viable tumor at the surface of the specimen in the area of the rupture)"
+      },
+      {
+       "id": "stage_iii_tumor_shows_residual_4",
+       "label": "Stadijum III: tumor pokazuje rezidualnu bolest intraabdominalno – vijabilni ili nevijabilni tumorski tromb prisutan na resekcionim marginama uretera, renalne vene ili donje šuplje vene",
+       "label_en": "Stage III: Tumor shows residual disease intraabdominally – viable or non-viable tumor thrombus is present at resection margins of the ureter, renal vein, or inferior vena cava"
+      },
+      {
+       "id": "stage_iii_tumor_shows_residual_5",
+       "label": "Stadijum III: tumor pokazuje rezidualnu bolest intraabdominalno – vijabilni ili nevijabilni tumorski tromb pripojen za zid donje šuplje vene hirurg uklanja u delovima",
+       "label_en": "Stage III: Tumor shows residual disease intraabdominally – viable or non-viable tumor thrombus that is attached to the inferior vena cava wall is removed piecemeal by the surgeon"
+      },
+      {
+       "id": "stage_iii_tumor_shows_residual_6",
+       "label": "Stadijum III: tumor pokazuje rezidualnu bolest intraabdominalno – klinasta / otvorena biopsija tumora pre preoperativne hemioterapije ili operacije (biopsija iglom ne podiže u SIOP stadijum III)",
+       "label_en": "Stage III: Tumor shows residual disease intraabdominally – wedge / open tumor biopsy prior to preoperative chemotherapy or surgery (needle core biopsy does not upstage to SIOP stage III)"
+      },
+      {
+       "id": "stage_iii_tumor_shows_residual_7",
+       "label": "Stadijum III: tumor pokazuje rezidualnu bolest intraabdominalno – tumorski implanti (vijabilni ili nevijabilni) pronađeni bilo gde u abdomenu",
+       "label_en": "Stage III: Tumor shows residual disease intraabdominally – tumor implants (viable or non-viable) are found anywhere in the abdomen"
+      },
+      {
+       "id": "stage_iii_tumor_shows_residual_8",
+       "label": "Stadijum III: tumor pokazuje rezidualnu bolest intraabdominalno – tumor (vijabilni ili nevijabilni) je prodro kroz peritonealnu površinu",
+       "label_en": "Stage III: Tumor shows residual disease intraabdominally – tumor (viable or non-viable) has penetrated through the peritoneal surface"
+      },
+      {
+       "id": "stage_iv_tumor_shows_distant_m",
+       "label": "Stadijum IV: tumor pokazuje udaljene metastaze – hematogene metastaze (pluća, jetra, kost, mozak ili drugo)",
+       "label_en": "Stage IV: Tumor shows distant metastases – hematogenous metastases (lung, liver, bone, brain, or other)"
+      },
+      {
+       "id": "stage_iv_tumor_shows_distant_m_2",
+       "label": "Stadijum IV: tumor pokazuje udaljene metastaze – metastaze u limfnim čvorovima van abdominopelvične regije",
+       "label_en": "Stage IV: Tumor shows distant metastases – lymph node metastases outside the abdominopelvic region"
+      },
+      {
+       "id": "stage_v_bilateral_renal_involv",
+       "label": "Stadijum V: obostrano zahvatanje bubrega u vreme dijagnoze",
+       "label_en": "Stage V: Bilateral renal involvement at diagnosis"
+      }
+     ]
+    },
+    {
+     "id": "each_side_should_be_staged_separately_in_2",
+     "label": "Svaku stranu treba stadijumirati posebno, u posebnim sinoptičkim izveštajima, prema navedenim kriterijumima, kao stadijum I do IV)",
+     "label_en": "Each side should be staged separately in separate case summaries, according to above criteria, as stage I through IV)",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "specify_2",
+     "label": "Navesti (oba)",
+     "label_en": "Specify (both)",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "right_kidney_stage_2",
+     "label": "Stadijum desnog bubrega",
+     "label_en": "Right Kidney Stage",
+     "type": "text",
+     "required": true
+    },
+    {
+     "id": "left_kidney_stage_2",
+     "label": "Stadijum levog bubrega",
+     "label_en": "Left Kidney Stage",
+     "type": "text",
+     "required": true
+    }
+   ],
+   "note": "F"
+  },
+  {
+   "id": "special_studies",
+   "title": "Posebne studije",
+   "items": [
+    {
+     "id": "relevant_immunohistochemistry",
+     "label": "Relevantna imunohistohemija",
+     "label_en": "Relevant Immunohistochemistry",
+     "type": "choice",
+     "required": false,
+     "note": "C",
+     "options": [
+      {
+       "id": "not_performed",
+       "label": "Nije urađeno",
+       "label_en": "Not performed"
+      },
+      {
+       "id": "specify_findings",
+       "label": "Navesti nalaze",
+       "label_en": "Specify findings",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "ancillary_studies",
+     "label": "Dodatne (ancilarne) studije",
+     "label_en": "Ancillary Studies",
+     "type": "choice",
+     "required": false,
+     "note": "G",
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "specify_findings",
+       "label": "Navesti nalaze",
+       "label_en": "Specify findings",
+       "input": "text"
+      },
+      {
+       "id": "specify_probe_and_findings",
+       "label": "Navesti probu i nalaze",
+       "label_en": "Specify probe and findings",
+       "input": "text"
+      },
+      {
+       "id": "next_generation_sequencing_spe",
+       "label": "Sekvenciranje nove generacije (NGS) – navesti nalaze",
+       "label_en": "Next generation sequencing (NGS) – specify findings",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "additional_findings",
+   "title": "Dodatni nalazi",
+   "items": [
+    {
+     "id": "additional_findings",
+     "label": "Dodatni nalazi (navesti)",
+     "label_en": "Additional Findings (specify)",
+     "type": "text",
+     "required": false,
+     "note": "G"
+    }
+   ]
+  },
+  {
+   "id": "comments",
+   "title": "Komentari",
+   "items": [
+    {
+     "id": "comment",
+     "label": "Komentar(i)",
+     "label_en": "Comment(s)",
+     "type": "text",
+     "required": true
+    }
+   ]
+  }
+ ]
+}

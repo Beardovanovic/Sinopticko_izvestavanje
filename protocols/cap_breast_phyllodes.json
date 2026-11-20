@@ -1,0 +1,1021 @@
+{
+ "id": "breast_phyllodes",
+ "title": "Dojka – filodes tumor (resekcija)",
+ "report_title": "Sinoptički izveštaj: dojka – filodes tumor (resekcija)",
+ "source": "CAP Breast.Phyllodes 1.2.0.0",
+ "version": "1.2.0.0-sr1-auto",
+ "staging": "AJCC 8",
+ "summary": "tnm",
+ "category": "Dojka",
+ "kind": "Resekcija",
+ "cap_file": "Breast.Phyllodes_1.2.0.0.REL_CAPCP.docx",
+ "auto_converted": true,
+ "notes": {},
+ "sections": [
+  {
+   "id": "specimen",
+   "title": "Preparat",
+   "items": [
+    {
+     "id": "procedure",
+     "label": "Procedura",
+     "label_en": "Procedure",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "excision",
+       "label": "Ekscizija (manje od totalne mastektomije, uključujući lumpektomiju i parcijalnu mastektomiju)",
+       "label_en": "Excision (less than total mastectomy, including lumpectomy and partial mastectomy)"
+      },
+      {
+       "id": "total_mastectomy",
+       "label": "Totalna mastektomija (uključujući mastektomiju sa poštedom bradavice i kože)",
+       "label_en": "Total mastectomy (including nipple-sparing and skin-sparing mastectomy)"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "not_specified",
+       "label": "Nije navedeno",
+       "label_en": "Not specified"
+      }
+     ]
+    },
+    {
+     "id": "specimen_laterality",
+     "label": "Lateralnost preparata",
+     "label_en": "Specimen Laterality",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "not_specified",
+       "label": "Nije navedeno",
+       "label_en": "Not specified"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tumor",
+   "title": "Tumor",
+   "items": [
+    {
+     "id": "tumor_site",
+     "label": "Lokalizacija tumora",
+     "label_en": "Tumor Site",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "specify_tumor_site_location",
+       "label": "Navesti lokalizaciju tumora",
+       "label_en": "Specify tumor site / location",
+       "input": "text"
+      },
+      {
+       "id": "not_specified",
+       "label": "Nije navedeno",
+       "label_en": "Not specified"
+      }
+     ]
+    },
+    {
+     "id": "tumor_size",
+     "label": "Veličina tumora",
+     "label_en": "Tumor Size",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "greatest_dimension_in_millimet",
+       "label": "Najveća dimenzija u milimetrima (mm)",
+       "label_en": "Greatest dimension in Millimeters (mm)",
+       "input": "number",
+       "unit": "mm"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "additional_dimension_in_millimeters",
+     "label": "Dodatna dimenzija u milimetrima (mm)",
+     "label_en": "Additional Dimension in Millimeters (mm)",
+     "type": "text",
+     "required": false,
+     "show_if": {
+      "item": "tumor_size",
+      "in": [
+       "greatest_dimension_in_millimet"
+      ]
+     }
+    },
+    {
+     "id": "histologic_type",
+     "label": "Histološki tip",
+     "label_en": "Histologic Type",
+     "type": "choice",
+     "required": true,
+     "note": "A",
+     "options": [
+      {
+       "id": "phyllodes_tumor_benign",
+       "label": "Filoidni tumor, benigni",
+       "label_en": "Phyllodes tumor, benign"
+      },
+      {
+       "id": "phyllodes_tumor_borderline",
+       "label": "Filoidni tumor, granični",
+       "label_en": "Phyllodes tumor, borderline"
+      },
+      {
+       "id": "phyllodes_tumor_malignant",
+       "label": "Filoidni tumor, maligni",
+       "label_en": "Phyllodes tumor, malignant"
+      }
+     ]
+    },
+    {
+     "id": "histologic_type_comment",
+     "label": "Komentar histološkog tipa",
+     "label_en": "Histologic Type Comment",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "stromal_cellularity",
+     "label": "Celularnost strome",
+     "label_en": "Stromal Cellularity",
+     "type": "choice",
+     "required": true,
+     "note": "B",
+     "options": [
+      {
+       "id": "mild",
+       "label": "Blago (stromalna jedra se ne preklapaju)",
+       "label_en": "Mild (stromal nuclei are non-overlapping)"
+      },
+      {
+       "id": "moderate",
+       "label": "Umereno (neka stromalna jedra se preklapaju)",
+       "label_en": "Moderate (some overlapping stromal nuclei)"
+      },
+      {
+       "id": "marked",
+       "label": "Izraženo (brojna preklapajuća stromalna jedra)",
+       "label_en": "Marked (many overlapping stromal nuclei)"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "stromal_atypia",
+     "label": "Atipija strome",
+     "label_en": "Stromal Atypia",
+     "type": "choice",
+     "required": true,
+     "note": "C",
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "mild",
+       "label": "Blago (minimalna varijacija veličine jedara, ravnomeran hromatin i glatke nuklearne konture)",
+       "label_en": "Mild (minimal variation in nuclear size, even chromatin, and smooth nuclear contours)"
+      },
+      {
+       "id": "moderate",
+       "label": "Umereno (veća varijacija veličine jedara i nepravilne nuklearne membrane)",
+       "label_en": "Moderate (more variation in nuclear size and irregular nuclear membranes)"
+      },
+      {
+       "id": "marked",
+       "label": "Izraženo (izražen nuklearni pleomorfizam, hiperhromazija i nepravilne nuklearne konture)",
+       "label_en": "Marked (marked nuclear pleomorphism, hyperchromasia, and irregular nuclear contours)"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "stromal_overgrowth",
+     "label": "Prerastanje strome",
+     "label_en": "Stromal Overgrowth",
+     "type": "header",
+     "required": true,
+     "note": "D"
+    },
+    {
+     "id": "stromal_overgrowth_is_present_when_there",
+     "label": "Prerastanje strome je prisutno kada postoji najmanje jedno polje malog uvećanja (objektiv 4× i okular 10× ili 22,9 mm²) koje sadrži samo stromu bez epitelnih elemenata. Proširenje strome usled edema, infarkta i miksoidne promene ne treba uzimati u obzir pri proceni prerastanja strome.",
+     "label_en": "Stromal overgrowth is present when there is at least one low-power microscopic field (4x objective and 10x eyepiece or 22.9 mm2) that contains stroma only without epithelial elements. Expansion of the stroma due to edema, infarction, and myxoid change should not be considered in assessing stromal overgrowth.",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "mitotic_rate",
+     "label": "Mitotska aktivnost",
+     "label_en": "Mitotic Rate",
+     "type": "choice",
+     "required": true,
+     "note": "E",
+     "options": [
+      {
+       "id": "none_identified",
+       "label": "Nije identifikovano",
+       "label_en": "None identified",
+       "input": "text"
+      },
+      {
+       "id": "specify_number_of_mitoses_per",
+       "label": "Navesti broj mitoza na 10 polja velikog uvećanja",
+       "label_en": "Specify number of mitoses per 10 high power fields",
+       "input": "number"
+      },
+      {
+       "id": "specify_number_of_mitoses_per_2",
+       "label": "Navesti broj mitoza na kvadratni milimetar (mm²)",
+       "label_en": "Specify number of mitoses per square Millimeter (mm)",
+       "input": "number"
+      }
+     ]
+    },
+    {
+     "id": "histologic_tumor_border",
+     "label": "Histološka granica tumora",
+     "label_en": "Histologic Tumor Border",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "circumscribed",
+       "label": "Ograničen (jasno definisan; potiskujući)",
+       "label_en": "Circumscribed (well-defined; pushing)"
+      },
+      {
+       "id": "infiltrative_focal_limited",
+       "label": "Infiltrativni (permeativni) – fokalno / ograničeno",
+       "label_en": "Infiltrative (permeative) – focal / limited",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "malignant_heterologous_elements",
+     "label": "Maligni heterologni elementi",
+     "label_en": "Malignant Heterologous Elements",
+     "type": "choice",
+     "required": true,
+     "note": "F",
+     "options": [
+      {
+       "id": "not_identified",
+       "label": "Nije identifikovano",
+       "label_en": "Not identified"
+      },
+      {
+       "id": "liposarcoma",
+       "label": "Liposarkom (osim dobro diferentovanog liposarkoma)",
+       "label_en": "Liposarcoma (excluding well-differentiated liposarcoma)",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "tumor_necrosis",
+     "label": "Nekroza tumora",
+     "label_en": "Tumor Necrosis",
+     "type": "choice",
+     "required": false,
+     "note": "G",
+     "options": [
+      {
+       "id": "not_identified",
+       "label": "Nije identifikovano",
+       "label_en": "Not identified",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "necrosis_comment",
+     "label": "Komentar nekroze",
+     "label_en": "Necrosis Comment",
+     "type": "text",
+     "required": false
+    }
+   ]
+  },
+  {
+   "id": "margins",
+   "title": "Margine",
+   "items": [
+    {
+     "id": "final_margin_status_for_phyllodes_tumor",
+     "label": "Finalni status margina za filoidni tumor",
+     "label_en": "Final Margin Status for Phyllodes Tumor",
+     "type": "choice",
+     "required": true,
+     "note": "H",
+     "options": [
+      {
+       "id": "all_final_margins_greater_than",
+       "label": "Sve finalne margine udaljene više od 10 mm od filoidnog tumora",
+       "label_en": "All final margins greater than 10 mm from Phyllodes tumor"
+      },
+      {
+       "id": "phyllodes_tumor_present_within",
+       "label": "Filoidni tumor prisutan na 0 do 10 mm od finalnih margina",
+       "label_en": "Phyllodes tumor present within 0 to 10 mm of final margins"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "margin_involved_by_phyllodes_tumor",
+     "label": "Margine zahvaćene filoidnim tumorom (na tušu)",
+     "label_en": "Margin(s) Involved by Phyllodes Tumor (at ink)",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "final_margin_status_for_phyllodes_tumor",
+      "in": [
+       "phyllodes_tumor_present_within"
+      ]
+     },
+     "options": [
+      {
+       "id": "none_identified",
+       "label": "Nije identifikovano",
+       "label_en": "None identified"
+      },
+      {
+       "id": "specify_involved_margin",
+       "label": "Navesti zahvaćene margine",
+       "label_en": "Specify involved margin(s)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "margin_less_than_1_mm_from_phyllodes_tum",
+     "label": "Margine manje od 1 mm od filoidnog tumora (ali ne na tušu)",
+     "label_en": "Margin(s) Less than 1 mm from Phyllodes Tumor (but not at ink)",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "final_margin_status_for_phyllodes_tumor",
+      "in": [
+       "phyllodes_tumor_present_within"
+      ]
+     },
+     "options": [
+      {
+       "id": "none_identified",
+       "label": "Nije identifikovano",
+       "label_en": "None identified"
+      },
+      {
+       "id": "specify_margin",
+       "label": "Navesti marginu(e)",
+       "label_en": "Specify margin(s)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "margin_1_to_2_mm_from_phyllodes_tumor",
+     "label": "Margine 1 do 2 mm od filoidnog tumora",
+     "label_en": "Margin(s) 1 to 2 mm from Phyllodes Tumor",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "final_margin_status_for_phyllodes_tumor",
+      "in": [
+       "phyllodes_tumor_present_within"
+      ]
+     },
+     "options": [
+      {
+       "id": "none_identified",
+       "label": "Nije identifikovano",
+       "label_en": "None identified"
+      },
+      {
+       "id": "specify_margin_and_distance",
+       "label": "Navesti margine i udaljenosti",
+       "label_en": "Specify margin(s) and distance(s)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "margin_greater_than_2_mm_but_less_than_o",
+     "label": "Margine više od 2 mm, ali 5 mm ili manje od filoidnog tumora",
+     "label_en": "Margin(s) Greater than 2 mm but Less than or Equal to 5 mm from Phyllodes Tumor",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "final_margin_status_for_phyllodes_tumor",
+      "in": [
+       "phyllodes_tumor_present_within"
+      ]
+     },
+     "options": [
+      {
+       "id": "none_identified",
+       "label": "Nije identifikovano",
+       "label_en": "None identified"
+      },
+      {
+       "id": "specify_margin_and_distance",
+       "label": "Navesti margine i udaljenosti",
+       "label_en": "Specify margin(s) and distance(s)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "margin_greater_than_5_mm_but_less_than_o",
+     "label": "Margine više od 5 mm, ali 10 mm ili manje od filoidnog tumora",
+     "label_en": "Margin(s) Greater than 5 mm but Less than or Equal to 10 mm from Phyllodes Tumor",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "final_margin_status_for_phyllodes_tumor",
+      "in": [
+       "phyllodes_tumor_present_within"
+      ]
+     },
+     "options": [
+      {
+       "id": "none_identified",
+       "label": "Nije identifikovano",
+       "label_en": "None identified"
+      },
+      {
+       "id": "specify_margin_and_distance",
+       "label": "Navesti margine i udaljenosti",
+       "label_en": "Specify margin(s) and distance(s)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "margin_greater_than_10_mm_from_phyllodes",
+     "label": "Margine više od 10 mm od filoidnog tumora",
+     "label_en": "Margin(s) Greater than 10 mm from Phyllodes Tumor",
+     "type": "choice",
+     "required": false,
+     "show_if": {
+      "item": "final_margin_status_for_phyllodes_tumor",
+      "in": [
+       "phyllodes_tumor_present_within"
+      ]
+     },
+     "options": [
+      {
+       "id": "none_identified",
+       "label": "Nije identifikovano",
+       "label_en": "None identified"
+      },
+      {
+       "id": "specify_margin_and_distance",
+       "label": "Navesti margine i udaljenosti",
+       "label_en": "Specify margin(s) and distance(s)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "margin_comment",
+     "label": "Komentar margina",
+     "label_en": "Margin Comment",
+     "type": "text",
+     "required": false
+    }
+   ]
+  },
+  {
+   "id": "regional_lymph_nodes",
+   "title": "Regionalni limfni čvorovi",
+   "items": [
+    {
+     "id": "regional_lymph_node_status",
+     "label": "Status regionalnih limfnih čvorova",
+     "label_en": "Regional Lymph Node Status",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo (regionalni limfni čvorovi nisu dostavljeni ili nađeni)",
+       "label_en": "Not applicable (no regional lymph nodes submitted or found)"
+      },
+      {
+       "id": "regional_lymph_nodes_present_a",
+       "label": "Regionalni limfni čvorovi prisutni – svi regionalni limfni čvorovi negativni na tumor",
+       "label_en": "Regional lymph nodes present – all regional lymph nodes negative for tumor"
+      },
+      {
+       "id": "regional_lymph_nodes_present_t",
+       "label": "Regionalni limfni čvorovi prisutni – tumor prisutan u regionalnim limfnim čvorovima",
+       "label_en": "Regional lymph nodes present – tumor present in regional lymph nodes"
+      },
+      {
+       "id": "regional_lymph_nodes_present_o",
+       "label": "Regionalni limfni čvorovi prisutni – drugo (navesti)",
+       "label_en": "Regional lymph nodes present – other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "regional_lymph_nodes_present_c",
+       "label": "Regionalni limfni čvorovi prisutni – ne može se odrediti (objasniti)",
+       "label_en": "Regional lymph nodes present – cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "number_of_lymph_nodes_with_tumor",
+     "label": "Broj limfnih čvorova sa tumorom",
+     "label_en": "Number of Lymph Nodes with Tumor",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "regional_lymph_node_status",
+      "in": [
+       "regional_lymph_nodes_present_t"
+      ]
+     },
+     "options": [
+      {
+       "id": "exact_number",
+       "label": "Tačan broj (navesti)",
+       "label_en": "Exact number (specify)",
+       "input": "number"
+      },
+      {
+       "id": "at_least",
+       "label": "Najmanje (navesti)",
+       "label_en": "At least (specify)",
+       "input": "number"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "number_of_lymph_nodes_examined",
+     "label": "Broj pregledanih limfnih čvorova",
+     "label_en": "Number of Lymph Nodes Examined",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "regional_lymph_node_status",
+      "in": [
+       "regional_lymph_nodes_present_a",
+       "regional_lymph_nodes_present_t",
+       "regional_lymph_nodes_present_o",
+       "regional_lymph_nodes_present_c"
+      ]
+     },
+     "options": [
+      {
+       "id": "exact_number",
+       "label": "Tačan broj (navesti)",
+       "label_en": "Exact number (specify)",
+       "input": "number"
+      },
+      {
+       "id": "at_least",
+       "label": "Najmanje (navesti)",
+       "label_en": "At least (specify)",
+       "input": "number"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "regional_lymph_node_comment",
+     "label": "Komentar regionalnih limfnih čvorova",
+     "label_en": "Regional Lymph Node Comment",
+     "type": "text",
+     "required": false
+    }
+   ]
+  },
+  {
+   "id": "distant_metastasis",
+   "title": "Udaljene metastaze",
+   "items": [
+    {
+     "id": "distant_site_involved_if_applicable",
+     "label": "Zahvaćena udaljena mesta, ako je primenljivo",
+     "label_en": "Distant Site(s) Involved, if applicable",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ptnm",
+   "title": "pTNM klasifikacija (AJCC 8. izdanje)",
+   "items": [
+    {
+     "id": "ptnm_classification_2",
+     "label": "pTNM klasifikacija (AJCC 8. izdanje)",
+     "label_en": "pTNM Classification (AJCC 8th Edition)",
+     "type": "choice",
+     "required": true,
+     "hint": "obavezno samo ako je tumor maligni",
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo (tumor nije gradiran kao maligni)",
+       "label_en": "Not applicable (tumor is not graded as malignant)"
+      },
+      {
+       "id": "tumor_is_malignant",
+       "label": "Tumor je maligni",
+       "label_en": "Tumor is malignant"
+      }
+     ]
+    },
+    {
+     "id": "modified_classification",
+     "label": "Modifikovana klasifikacija",
+     "label_en": "Modified Classification",
+     "type": "multi",
+     "required": true,
+     "show_if": {
+      "item": "ptnm_classification_2",
+      "in": [
+       "tumor_is_malignant"
+      ]
+     },
+     "hint": "obavezno samo ako je primenljivo",
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "y",
+       "label": "y (nakon neoadjuvantne terapije)",
+       "label_en": "y (post-neoadjuvant therapy)"
+      },
+      {
+       "id": "r",
+       "label": "r (recidiv)",
+       "label_en": "r (recurrence)"
+      }
+     ]
+    },
+    {
+     "id": "pt_category",
+     "label": "pT kategorija",
+     "label_en": "pT Category",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "ptnm_classification_2",
+      "in": [
+       "tumor_is_malignant"
+      ]
+     },
+     "options": [
+      {
+       "id": "pt_not_assigned",
+       "label": "pT nije dodeljen (ne može se odrediti na osnovu dostupnih patoloških podataka)",
+       "label_en": "pT not assigned (cannot be determined based on available pathological information)",
+       "code": "pTX"
+      },
+      {
+       "id": "pt0_no_evidence_of_primary_tum",
+       "label": "pT0: nema dokaza primarnog tumora",
+       "label_en": "pT0: No evidence of primary tumor",
+       "code": "pT0"
+      },
+      {
+       "id": "pt1_tumor_5_cm_or_less_in_grea",
+       "label": "pT1: tumor 5 cm ili manji u najvećoj dimenziji",
+       "label_en": "pT1: Tumor 5 cm or less in greatest dimension",
+       "code": "pT1"
+      },
+      {
+       "id": "pt2_tumor_more_than_5_cm_but_n",
+       "label": "pT2: tumor veći od 5 cm, ali ne veći od 10 cm",
+       "label_en": "pT2: Tumor more than 5 cm but not more than 10 cm",
+       "code": "pT2"
+      },
+      {
+       "id": "pt3_tumor_more_than_10_cm_but",
+       "label": "pT3: tumor veći od 10 cm, ali ne veći od 15 cm",
+       "label_en": "pT3: Tumor more than 10 cm but not more than 15 cm",
+       "code": "pT3"
+      },
+      {
+       "id": "pt4_tumor_more_than_15_cm_in_g",
+       "label": "pT4: tumor veći od 15 cm u najvećoj dimenziji",
+       "label_en": "pT4: Tumor more than 15 cm in greatest dimension",
+       "code": "pT4"
+      }
+     ]
+    },
+    {
+     "id": "t_suffix",
+     "label": "T sufiks",
+     "label_en": "T Suffix",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "ptnm_classification_2",
+      "in": [
+       "tumor_is_malignant"
+      ]
+     },
+     "hint": "obavezno samo ako je primenljivo",
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "multiple_primary_synchronous_t",
+       "label": "(m) multipli sinhroni primarni tumori u istom organu",
+       "label_en": "(m) multiple primary synchronous tumors in a single organ"
+      }
+     ]
+    },
+    {
+     "id": "pn_category",
+     "label": "pN kategorija",
+     "label_en": "pN Category",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "ptnm_classification_2",
+      "in": [
+       "tumor_is_malignant"
+      ]
+     },
+     "options": [
+      {
+       "id": "pn_not_assigned",
+       "label": "pN nije dodeljen (limfni čvorovi nisu dostavljeni ili nađeni)",
+       "label_en": "pN not assigned (no nodes submitted or found)",
+       "code": "pNX"
+      },
+      {
+       "id": "pn_not_assigned_2",
+       "label": "pN nije dodeljen (ne može se odrediti na osnovu dostupnih patoloških podataka)",
+       "label_en": "pN not assigned (cannot be determined based on available pathological information)",
+       "code": "pNX"
+      },
+      {
+       "id": "pn0_no_regional_lymph_node_met",
+       "label": "pN0: bez metastaza u regionalnim limfnim čvorovima",
+       "label_en": "pN0: No regional lymph node metastasis",
+       "code": "pN0"
+      },
+      {
+       "id": "pn1_regional_lymph_node_metast",
+       "label": "pN1: metastaze u regionalnim limfnim čvorovima",
+       "label_en": "pN1: Regional lymph node metastasis",
+       "code": "pN1"
+      }
+     ]
+    },
+    {
+     "id": "pm_category",
+     "label": "pM kategorija",
+     "label_en": "pM Category",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "ptnm_classification_2",
+      "in": [
+       "tumor_is_malignant"
+      ]
+     },
+     "hint": "obavezno samo ako je patološki potvrđeno",
+     "options": [
+      {
+       "id": "not_applicable_pm_cannot_be_de",
+       "label": "Nije primenljivo – pM se ne može odrediti iz dostavljenog materijala",
+       "label_en": "Not applicable - pM cannot be determined from the submitted specimen(s)"
+      },
+      {
+       "id": "pm1_distant_metastasis",
+       "label": "pM1: udaljene metastaze",
+       "label_en": "pM1: Distant metastasis",
+       "code": "pM1"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "additional_findings",
+   "title": "Dodatni nalazi",
+   "items": [
+    {
+     "id": "additional_lesion",
+     "label": "Dodatne lezije",
+     "label_en": "Additional Lesion(s)",
+     "type": "header",
+     "required": false
+    },
+    {
+     "id": "if_there_is_co_existing_invasive_carcino",
+     "label": "Ako postoji i invazivni karcinom ili DCIS, razmotriti upotrebu dodatnog odgovarajućeg CAP šablona.",
+     "label_en": "If there is co-existing invasive carcinoma or DCIS, consider using the additional corresponding CAP template.",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "not_identified",
+       "label": "Nije identifikovano",
+       "label_en": "Not identified"
+      },
+      {
+       "id": "fibroepithelial_proliferation",
+       "label": "Fibroepitelna proliferacija (koegzistentni fibroadenom ili fibroadenomatoidna promena u tkivu oko filoidnog tumora)",
+       "label_en": "Fibroepithelial proliferation (coexisting fibroadenoma or fibroadenomatoid change in the tissue surrounding the phyllodes tumor)"
+      },
+      {
+       "id": "lobular_carcinoma_in_situ_clas",
+       "label": "Lobularni karcinom in situ, klasični",
+       "label_en": "Lobular carcinoma in situ, classic"
+      },
+      {
+       "id": "lobular_carcinoma_in_situ_pleo",
+       "label": "Lobularni karcinom in situ, pleomorfni",
+       "label_en": "Lobular carcinoma in situ, pleomorphic"
+      },
+      {
+       "id": "lobular_carcinoma_in_situ",
+       "label": "Lobularni karcinom in situ (navesti)",
+       "label_en": "Lobular carcinoma in situ (specify)",
+       "input": "text"
+      },
+      {
+       "id": "atypical_lobular_hyperplasia",
+       "label": "Atipična lobularna hiperplazija",
+       "label_en": "Atypical lobular hyperplasia"
+      },
+      {
+       "id": "atypical_ductal_hyperplasia",
+       "label": "Atipična duktalna hiperplazija",
+       "label_en": "Atypical ductal hyperplasia"
+      },
+      {
+       "id": "flat_epithelial_atypia",
+       "label": "Ravna epitelna atipija",
+       "label_en": "Flat epithelial atypia"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "additional_lesion_comment",
+     "label": "Komentar dodatnih lezija",
+     "label_en": "Additional Lesion(s) Comment",
+     "type": "text",
+     "required": false
+    }
+   ]
+  },
+  {
+   "id": "comments",
+   "title": "Komentari",
+   "items": [
+    {
+     "id": "comment",
+     "label": "Komentar(i)",
+     "label_en": "Comment(s)",
+     "type": "text",
+     "required": true
+    }
+   ]
+  }
+ ]
+}

@@ -5,7 +5,7 @@ from pathlib import Path
 
 from PySide6.QtCore import QSettings, Qt, QTimer
 from PySide6.QtGui import QAction, QFont, QGuiApplication, QKeySequence
-from PySide6.QtWidgets import (QMenu, QToolButton,
+from PySide6.QtWidgets import (QCompleter, QMenu, QToolButton,
     QComboBox, QFileDialog, QFormLayout, QHBoxLayout, QLabel, QLineEdit, QListWidget,
     QListWidgetItem, QMainWindow, QMessageBox, QPlainTextEdit, QPushButton, QSplitter,
     QTabWidget, QToolBar, QVBoxLayout, QWidget,
@@ -13,7 +13,7 @@ from PySide6.QtWidgets import (QMenu, QToolButton,
 
 from .. import export
 from ..db import CaseDB
-from ..engine import EXCLUDED_KEY, Protocol
+from ..engine import CATEGORY_ORDER, EXCLUDED_KEY, Protocol
 from .form import ProtocolForm
 from .notes import NotePanel
 
@@ -75,6 +75,13 @@ class MainWindow(QMainWindow):
         act("Izvoz HL7", self.export_hl7)
         tb.addSeparator()
         self.a_delete = act("Obriši slučaj", self.delete_case)
+        tb.addSeparator()
+        smenu = QMenu(self)
+        smenu.addAction("Folder sa CAP protokolima (.docx)…", self.choose_cap_folder)
+        sbtn = QToolButton(text="Podešavanja ▾")
+        sbtn.setMenu(smenu)
+        sbtn.setPopupMode(QToolButton.InstantPopup)
+        tb.addWidget(sbtn)
 
     def _build_ui(self):
         split = QSplitter()
@@ -102,14 +109,24 @@ class MainWindow(QMainWindow):
         self.f_pid = QLineEdit(placeholderText="Broj istorije / ID pacijenta")
         self.f_path = QLineEdit(self.settings.value("pathologist", ""))
         self.f_protocol = QComboBox()
-        for p in self.protocols.values():
-            self.f_protocol.addItem(p.title, p.id)
+        self.f_protocol.setMaxVisibleItems(30)
+        self._fill_protocols()
         self.f_protocol.activated.connect(self._protocol_changed)
+        self.f_search = QLineEdit(placeholderText="Traži protokol…")
+        self.f_search.setMaximumWidth(170)
+        titles = [f"{p.title}  [{p.category}]" for p in self.protocols.values()]
+        self._title_to_id = {t: p.id for t, p in zip(titles, self.protocols.values())}
+        comp = QCompleter(titles, self)
+        comp.setCaseSensitivity(Qt.CaseInsensitive)
+        comp.setFilterMode(Qt.MatchContains)
+        comp.activated.connect(self._search_pick)
+        self.f_search.setCompleter(comp)
         for w in (self.f_case, self.f_patient, self.f_pid, self.f_path):
             w.textChanged.connect(self._meta_changed)
         row1 = QHBoxLayout()
         row1.addWidget(self.f_case)
         row1.addWidget(QLabel("Protokol:"))
+        row1.addWidget(self.f_search)
         row1.addWidget(self.f_protocol, 1)
         meta.addRow("Broj slučaja:", row1)
         row2 = QHBoxLayout()
@@ -123,6 +140,13 @@ class MainWindow(QMainWindow):
         self.banner.setObjectName("banner")
         self.banner.hide()
         cl.addWidget(self.banner)
+        self.auto_banner = QLabel(
+            "⚠ Protokol je automatski preuzet iz CAP šablona i mašinski preveden – "
+            "proverite stručnu terminologiju pre kliničke upotrebe.")
+        self.auto_banner.setObjectName("autoBanner")
+        self.auto_banner.setWordWrap(True)
+        self.auto_banner.hide()
+        cl.addWidget(self.auto_banner)
         # form (top) + explanatory notes (bottom half, opened on demand)
         self.center_split = QSplitter(Qt.Vertical)
         holder = QWidget()
@@ -158,7 +182,7 @@ class MainWindow(QMainWindow):
     # -------------------------------------------------------------- helpers
     @property
     def protocol(self) -> Protocol:
-        return self.protocols[self.f_protocol.currentData()]
+        return self.protocols[self.f_protocol.currentData(Qt.UserRole)]
 
     def meta(self) -> dict:
         return {"case_number": self.f_case.text().strip(), "patient": self.f_patient.text().strip(),
@@ -172,8 +196,9 @@ class MainWindow(QMainWindow):
         self.form = ProtocolForm(self.protocol, self.answers)
         self.form.changed.connect(self._form_changed)
         self.form.noteRequested.connect(self.show_note)
-        self.note_panel.set_protocol(self.protocol)
+        self.note_panel.set_protocol(self.protocol, self.settings.value("cap_folder", ""))
         self.note_panel.hide()
+        self.auto_banner.setVisible(self.protocol.auto_converted)
         self.form_holder.addWidget(self.form)
         self._apply_status()
         self.update_preview()
@@ -265,16 +290,19 @@ class MainWindow(QMainWindow):
         self.case_list.clearSelection()
         self.f_case.setFocus()
 
-    def _protocol_changed(self, _idx):
-        if self.answers and QMessageBox.question(
+    def _protocol_changed(self, _idx) -> bool:
+        has_data = any(not k.startswith("_") for k in self.answers)
+        if has_data and QMessageBox.question(
                 self, "Promena protokola",
                 "Promena protokola briše unete odgovore. Nastaviti?") != QMessageBox.Yes:
-            idx = self.f_protocol.findData(self.form.protocol.id)
+            idx = self.f_protocol.findData(self.form.protocol.id, Qt.UserRole)
             self.f_protocol.setCurrentIndex(idx)
-            return
+            return False
+        self.settings.setValue("last_protocol", self.f_protocol.currentData(Qt.UserRole))
         self.answers = self._default_answers()
         self._set_form()
-        self.dirty = True
+        self.dirty = has_data
+        return True
 
     def save(self, status="draft") -> bool:
         meta = self.meta()
@@ -294,9 +322,55 @@ class MainWindow(QMainWindow):
         self.statusBar().showMessage("Sačuvano.", 3000)
         return True
 
+    # ------------------------------------------------------ protocol picker
+    CATEGORY_ORDER = CATEGORY_ORDER
+
+    def _fill_protocols(self):
+        from PySide6.QtGui import QFont, QStandardItem, QStandardItemModel
+        model = QStandardItemModel(self)
+        cats = {}
+        for p in self.protocols.values():
+            cats.setdefault(p.category, []).append(p)
+        order = [c for c in self.CATEGORY_ORDER if c in cats] + sorted(c for c in cats if c not in self.CATEGORY_ORDER)
+        bold = QFont()
+        bold.setBold(True)
+        for c in order:
+            h = QStandardItem(c.upper())
+            h.setEnabled(False)
+            h.setFont(bold)
+            model.appendRow(h)
+            for p in sorted(cats[c], key=lambda x: (x.kind != "Resekcija", x.title)):
+                it = QStandardItem("    " + p.title)
+                it.setData(p.id, Qt.UserRole)
+                model.appendRow(it)
+        self.f_protocol.setModel(model)
+        last = self.settings.value("last_protocol", "breast_invasive_res")
+        idx = self.f_protocol.findData(last, Qt.UserRole)
+        if idx < 0:
+            idx = next(i for i in range(model.rowCount()) if model.item(i).isEnabled())
+        self.f_protocol.setCurrentIndex(idx)
+
+    def _search_pick(self, text):
+        pid = self._title_to_id.get(text)
+        self.f_search.clear()
+        if not pid or pid == self.f_protocol.currentData(Qt.UserRole):
+            return
+        prev = self.f_protocol.currentIndex()
+        self.f_protocol.setCurrentIndex(self.f_protocol.findData(pid, Qt.UserRole))
+        if not self._protocol_changed(0):
+            self.f_protocol.setCurrentIndex(prev)
+
+    def choose_cap_folder(self):
+        path = QFileDialog.getExistingDirectory(self, "Folder sa CAP protokolima (.docx)",
+                                                self.settings.value("cap_folder", str(Path.home())))
+        if path:
+            self.settings.setValue("cap_folder", path)
+            self.note_panel.set_protocol(self.protocol, path)
+            self.statusBar().showMessage(f"CAP folder: {path}", 4000)
+
     # ---------------------------------------------------- report selection
     def _default_key(self, protocol_id=None):
-        return f"excluded/{protocol_id or self.f_protocol.currentData()}"
+        return f"excluded/{protocol_id or self.f_protocol.currentData(Qt.UserRole)}"
 
     def _default_answers(self) -> dict:
         ex = self.settings.value(self._default_key(), [], type=list) or []
@@ -428,7 +502,7 @@ class MainWindow(QMainWindow):
             w.blockSignals(True)
             w.setText(c[k] or "")
             w.blockSignals(False)
-        self.f_protocol.setCurrentIndex(self.f_protocol.findData(c["protocol_id"]))
+        self.f_protocol.setCurrentIndex(self.f_protocol.findData(c["protocol_id"], Qt.UserRole))
         self._set_form()
         self.dirty = False
         self._apply_status()

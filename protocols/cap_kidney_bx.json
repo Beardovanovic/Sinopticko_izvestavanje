@@ -1,0 +1,523 @@
+{
+ "id": "kidney_bx",
+ "title": "Bubreg – biopsija",
+ "report_title": "Sinoptički izveštaj: bubreg – biopsija",
+ "source": "CAP Kidney.Bx 4.3.0.0",
+ "version": "4.3.0.0-sr1-auto",
+ "staging": "",
+ "summary": null,
+ "category": "Genitourinarni trakt",
+ "kind": "Biopsija",
+ "cap_file": "Kidney.Bx_4.3.0.0.REL_CAPCP.docx",
+ "auto_converted": true,
+ "notes": {},
+ "sections": [
+  {
+   "id": "specimen",
+   "title": "Preparat",
+   "items": [
+    {
+     "id": "this_case_summary_is_recommended_for_rep",
+     "label": "Ovaj sinoptički obrazac se preporučuje za izveštavanje o biopsijama, ali nije obavezan za potrebe akreditacije.",
+     "label_en": "This case summary is recommended for reporting biopsy specimens, but is not required for accreditation purposes.",
+     "type": "header",
+     "required": true
+    }
+   ]
+  },
+  {
+   "id": "specimen_2",
+   "title": "Preparat",
+   "items": [
+    {
+     "id": "procedure",
+     "label": "Procedura",
+     "label_en": "Procedure",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "needle_biopsy",
+       "label": "Iglena biopsija",
+       "label_en": "Needle biopsy"
+      },
+      {
+       "id": "incisional_biopsy",
+       "label": "Incizijska biopsija",
+       "label_en": "Incisional biopsy"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "not_specified",
+       "label": "Nije navedeno",
+       "label_en": "Not specified"
+      }
+     ]
+    },
+    {
+     "id": "specimen_laterality",
+     "label": "Lateralnost preparata",
+     "label_en": "Specimen Laterality",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "not_specified",
+       "label": "Nije navedeno",
+       "label_en": "Not specified"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tumor",
+   "title": "Tumor",
+   "items": [
+    {
+     "id": "tumor_site",
+     "label": "Lokalizacija tumora",
+     "label_en": "Tumor Site",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "upper_pole",
+       "label": "Gornji pol",
+       "label_en": "Upper pole",
+       "input": "text"
+      },
+      {
+       "id": "lower_pole",
+       "label": "Donji pol",
+       "label_en": "Lower pole"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "not_known",
+       "label": "Nije poznato",
+       "label_en": "Not known"
+      }
+     ]
+    },
+    {
+     "id": "histologic_type",
+     "label": "Histološki tip",
+     "label_en": "Histologic Type",
+     "type": "header",
+     "required": true,
+     "note": "A"
+    },
+    {
+     "id": "clear_cell_tumors",
+     "label": "Svetloćelijski tumori",
+     "label_en": "Clear cell tumors",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "clear_cell_renal_cell_carcinom",
+       "label": "Svetloćelijski karcinom bubrežnih ćelija",
+       "label_en": "Clear cell renal cell carcinoma"
+      },
+      {
+       "id": "multilocular_cystic_renal_neop",
+       "label": "Multilokularna cistična neoplazma bubrega niskog malignog potencijala",
+       "label_en": "Multilocular cystic renal neoplasm of low malignant potential"
+      }
+     ]
+    },
+    {
+     "id": "papillary_renal_tumors",
+     "label": "Papilarni tumori bubrega",
+     "label_en": "Papillary renal tumors",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "papillary_renal_cell_carcinoma",
+       "label": "Papilarni karcinom bubrežnih ćelija",
+       "label_en": "Papillary renal cell carcinoma"
+      }
+     ]
+    },
+    {
+     "id": "oncocytic_and_chromophobe_renal_tumors",
+     "label": "Onkocitni i hromofobni tumori bubrega",
+     "label_en": "Oncocytic and chromophobe renal tumors",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "chromophobe_renal_cell_carcino",
+       "label": "Hromofobni karcinom bubrežnih ćelija",
+       "label_en": "Chromophobe renal cell carcinoma"
+      },
+      {
+       "id": "other_oncocytic_tumors_of_the",
+       "label": "Drugi onkocitni tumori bubrega (navesti)",
+       "label_en": "Other oncocytic tumors of the kidney (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "collecting_duct_tumors",
+     "label": "Tumori sabirnih kanala",
+     "label_en": "Collecting duct tumors",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "collecting_duct_carcinoma",
+       "label": "Karcinom sabirnih kanala",
+       "label_en": "Collecting duct carcinoma"
+      }
+     ]
+    },
+    {
+     "id": "other_renal_tumors",
+     "label": "Drugi tumori bubrega",
+     "label_en": "Other renal tumors",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "clear_cell_papillary_renal_cel",
+       "label": "Svetloćelijski papilarni tumor bubrežnih ćelija",
+       "label_en": "Clear cell papillary renal cell tumor"
+      },
+      {
+       "id": "mucinous_tubular_and_spindle_r",
+       "label": "Mucinozni tubularni i vretenastoćelijski karcinom bubrežnih ćelija",
+       "label_en": "Mucinous tubular and spindle renal cell carcinoma"
+      },
+      {
+       "id": "tubulocystic_renal_cell_carcin",
+       "label": "Tubulocistični karcinom bubrežnih ćelija",
+       "label_en": "Tubulocystic renal cell carcinoma"
+      },
+      {
+       "id": "acquired_cystic_disease_associ",
+       "label": "Karcinom bubrežnih ćelija udružen sa stečenom cističnom bolešću",
+       "label_en": "Acquired cystic disease-associated renal cell carcinoma"
+      },
+      {
+       "id": "eosinophilic_solid_and_cystic",
+       "label": "Eozinofilni solidni i cistični karcinom bubrežnih ćelija",
+       "label_en": "Eosinophilic solid and cystic renal cell carcinoma"
+      },
+      {
+       "id": "renal_cell_carcinoma_nos",
+       "label": "Karcinom bubrežnih ćelija, NOS (neklasifikovan)",
+       "label_en": "Renal cell carcinoma, NOS (unclassified)"
+      }
+     ]
+    },
+    {
+     "id": "molecularly_defined_renal_carcinomas",
+     "label": "Molekularno definisani karcinomi bubrega",
+     "label_en": "Molecularly defined renal carcinomas",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "tfe3_rearranged_renal_cell_car",
+       "label": "Karcinom bubrežnih ćelija sa rearanžiranjem TFE3",
+       "label_en": "TFE3-rearranged renal cell carcinoma"
+      },
+      {
+       "id": "tfeb_altered_renal_cell_carcin",
+       "label": "Karcinom bubrežnih ćelija sa alteracijom TFEB",
+       "label_en": "TFEB-altered renal cell carcinoma"
+      },
+      {
+       "id": "eloc_mutated_renal_cell_carcin",
+       "label": "Karcinom bubrežnih ćelija sa mutacijom ELOC (ranije TCEB1)",
+       "label_en": "ELOC (formerly TCEB1)-mutated renal cell carcinoma"
+      },
+      {
+       "id": "fumarate_hydratase_deficient_r",
+       "label": "Karcinom bubrežnih ćelija sa deficijencijom fumarat-hidrataze",
+       "label_en": "Fumarate hydratase-deficient renal cell carcinoma"
+      },
+      {
+       "id": "succinate_dehydrogenase_defici",
+       "label": "Karcinom bubrežnih ćelija sa deficijencijom sukcinat-dehidrogenaze (SDH)",
+       "label_en": "Succinate dehydrogenase-deficient (SDH) renal cell carcinoma"
+      },
+      {
+       "id": "alk_rearranged_renal_cell_carc",
+       "label": "Karcinom bubrežnih ćelija sa rearanžiranjem ALK",
+       "label_en": "ALK-rearranged renal cell carcinoma"
+      },
+      {
+       "id": "smarcb1_deficient_renal_medull",
+       "label": "SMARCB1-deficijentni medularni karcinom bubrega",
+       "label_en": "SMARCB1-deficient renal medullary carcinoma"
+      }
+     ]
+    },
+    {
+     "id": "other",
+     "label": "Drugo",
+     "label_en": "Other",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "renal_cell_carcinoma_subtype_p",
+       "label": "Karcinom bubrežnih ćelija, podtip čeka dodatne analize",
+       "label_en": "Renal cell carcinoma, subtype pending additional studies"
+      },
+      {
+       "id": "other_histologic_type_not_list",
+       "label": "Drugi histološki tip koji nije naveden (navesti)",
+       "label_en": "Other histologic type not listed (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "histologic_type_comment",
+     "label": "Komentar histološkog tipa",
+     "label_en": "Histologic Type Comment",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "histologic_grade",
+     "label": "Histološki gradus (SZO / ISUP)",
+     "label_en": "Histologic Grade (WHO / ISUP)",
+     "type": "header",
+     "required": true,
+     "note": "B"
+    },
+    {
+     "id": "see_table_for_renal_carcinoma_subtype_gr",
+     "label": "Videti tabelu sa zahtevima za gradiranje podtipova karcinoma bubrega",
+     "label_en": "See table for renal carcinoma subtype grading requirements",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "g1_nucleoli_absent_or_inconspi",
+       "label": "G1, jedarca odsutna ili neupadljiva pri uvećanju 400×",
+       "label_en": "G1, nucleoli absent or inconspicuous at 400x magnification"
+      },
+      {
+       "id": "g2_nucleoli_conspicuous_and_vi",
+       "label": "G2, jedarca upadljiva i vidljiva pri uvećanju 400×, neupadljiva pri uvećanju 100×",
+       "label_en": "G2, nucleoli conspicuous and visible at 400x magnification, not prominent at 100x magnification"
+      },
+      {
+       "id": "g3_nucleoli_conspicuous_at_100",
+       "label": "G3, jedarca upadljiva pri uvećanju 100×",
+       "label_en": "G3, nucleoli conspicuous at 100x magnification"
+      },
+      {
+       "id": "g4_extreme_nuclear_pleomorphis",
+       "label": "G4, izražen nuklearni pleomorfizam i/ili multinuklearne džinovske ćelije i/ili rabdoidna i/ili sarkomatoidna diferencijacija",
+       "label_en": "G4, extreme nuclear pleomorphism and / or multinucleated giant cells and / or rhabdoid and / or sarcomatoid differentiation"
+      },
+      {
+       "id": "gx_cannot_be_assessed",
+       "label": "GX, ne može se proceniti",
+       "label_en": "GX, cannot be assessed",
+       "input": "text"
+      },
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "histologic_grade_comment",
+     "label": "Komentar histološkog gradusa",
+     "label_en": "Histologic Grade Comment",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "rhabdoid_features",
+     "label": "Rabdoidne karakteristike",
+     "label_en": "Rhabdoid Features",
+     "type": "choice",
+     "required": true,
+     "note": "C",
+     "options": [
+      {
+       "id": "not_identified",
+       "label": "Nije identifikovano",
+       "label_en": "Not identified",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "specify_percentage_of_rhabdoid_component",
+     "label": "Navesti procenat rabdoidne komponente",
+     "label_en": "Specify Percentage of Rhabdoid Component",
+     "type": "text",
+     "required": false,
+     "show_if": {
+      "item": "rhabdoid_features",
+      "in": [
+       "not_identified"
+      ]
+     }
+    },
+    {
+     "id": "sarcomatoid_features",
+     "label": "Sarkomatoidne karakteristike",
+     "label_en": "Sarcomatoid Features",
+     "type": "choice",
+     "required": true,
+     "note": "C",
+     "options": [
+      {
+       "id": "not_identified",
+       "label": "Nije identifikovano",
+       "label_en": "Not identified",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "specify_percentage_of_sarcomatoid_compon",
+     "label": "Navesti procenat sarkomatoidne komponente",
+     "label_en": "Specify Percentage of Sarcomatoid Component",
+     "type": "text",
+     "required": false,
+     "show_if": {
+      "item": "sarcomatoid_features",
+      "in": [
+       "not_identified"
+      ]
+     }
+    },
+    {
+     "id": "necrosis",
+     "label": "Nekroza",
+     "label_en": "Necrosis",
+     "type": "choice",
+     "required": false,
+     "note": "D",
+     "options": [
+      {
+       "id": "not_identified",
+       "label": "Nije identifikovano",
+       "label_en": "Not identified",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "lymphatic_and_or_vascular_invasion",
+     "label": "Limfna i/ili vaskularna invazija",
+     "label_en": "Lymphatic and / or Vascular Invasion",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "not_identified",
+       "label": "Nije identifikovano",
+       "label_en": "Not identified",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "tumor_comment",
+     "label": "Komentar tumora",
+     "label_en": "Tumor Comment",
+     "type": "text",
+     "required": false
+    }
+   ]
+  },
+  {
+   "id": "additional_findings",
+   "title": "Dodatni nalazi",
+   "items": [
+    {
+     "id": "additional_findings",
+     "label": "Dodatni nalazi",
+     "label_en": "Additional Findings",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "none_identified",
+       "label": "Nije identifikovano",
+       "label_en": "None identified"
+      },
+      {
+       "id": "other_pathology_present",
+       "label": "Prisutna druga patologija (navesti)",
+       "label_en": "Other pathology present (specify)",
+       "input": "text"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "comments",
+   "title": "Komentari",
+   "items": [
+    {
+     "id": "comment",
+     "label": "Komentar(i)",
+     "label_en": "Comment(s)",
+     "type": "text",
+     "required": true
+    }
+   ]
+  }
+ ]
+}

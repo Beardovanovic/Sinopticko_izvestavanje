@@ -1,0 +1,1353 @@
+{
+ "id": "bileductph",
+ "title": "Perihilarni žučni vodovi",
+ "report_title": "Sinoptički izveštaj: perihilarni žučni vodovi",
+ "source": "CAP BileDuctPH 4.4.0.0",
+ "version": "4.4.0.0-sr1-auto",
+ "staging": "AJCC 8",
+ "summary": "tnm",
+ "category": "Gastrointestinalni trakt",
+ "kind": "Resekcija",
+ "cap_file": "BileDuctPH_4.4.0.0.REL_CAPCP.docx",
+ "auto_converted": true,
+ "notes": {},
+ "sections": [
+  {
+   "id": "specimen",
+   "title": "Preparat",
+   "items": [
+    {
+     "id": "procedure",
+     "label": "Procedura",
+     "label_en": "Procedure",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "hilar_and_hepatic_resection",
+       "label": "Resekcija hilusa i jetre",
+       "label_en": "Hilar and hepatic resection"
+      },
+      {
+       "id": "segmental_resection_of_bile_du",
+       "label": "Segmentna resekcija žučnog voda(ova)",
+       "label_en": "Segmental resection of bile ducts(s)"
+      },
+      {
+       "id": "choledochal_cyst_resection",
+       "label": "Resekcija holedohusne ciste",
+       "label_en": "Choledochal cyst resection"
+      },
+      {
+       "id": "total_hepatectomy",
+       "label": "Totalna hepatektomija",
+       "label_en": "Total hepatectomy"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "not_specified",
+       "label": "Nije navedeno",
+       "label_en": "Not specified"
+      }
+     ]
+    }
+   ],
+   "note": "A"
+  },
+  {
+   "id": "tumor",
+   "title": "Tumor",
+   "items": [
+    {
+     "id": "tumor_site",
+     "label": "Lokalizacija tumora",
+     "label_en": "Tumor Site",
+     "type": "multi",
+     "required": true,
+     "options": [
+      {
+       "id": "right_hepatic_duct",
+       "label": "Desni hepatični vod",
+       "label_en": "Right hepatic duct",
+       "input": "text"
+      },
+      {
+       "id": "left_hepatic_duct",
+       "label": "Levi hepatični vod",
+       "label_en": "Left hepatic duct",
+       "input": "text"
+      },
+      {
+       "id": "junction_of_right_and_left_hep",
+       "label": "Spoj desnog i levog hepatičnog voda",
+       "label_en": "Junction of right and left hepatic ducts",
+       "input": "text"
+      },
+      {
+       "id": "cystic_duct",
+       "label": "Cistični vod",
+       "label_en": "Cystic duct",
+       "input": "text"
+      },
+      {
+       "id": "common_hepatic_duct",
+       "label": "Zajednički hepatični vod",
+       "label_en": "Common hepatic duct",
+       "input": "text"
+      },
+      {
+       "id": "common_bile_duct",
+       "label": "Zajednički žučni vod (holedohus)",
+       "label_en": "Common bile duct",
+       "input": "text"
+      },
+      {
+       "id": "not_specified",
+       "label": "Nije navedeno",
+       "label_en": "Not specified"
+      }
+     ]
+    },
+    {
+     "id": "histologic_type",
+     "label": "Histološki tip",
+     "label_en": "Histologic Type",
+     "type": "choice",
+     "required": true,
+     "note": "C",
+     "options": [
+      {
+       "id": "adenocarcinoma_biliary_type",
+       "label": "Adenokarcinom, bilijarni tip (ekstrahepatični holangiokarcinom)",
+       "label_en": "Adenocarcinoma, biliary type (extrahepatic cholangiocarcinoma)"
+      },
+      {
+       "id": "adenocarcinoma_intestinal_type",
+       "label": "Adenokarcinom, intestinalni tip",
+       "label_en": "Adenocarcinoma, intestinal type"
+      },
+      {
+       "id": "mucinous_adenocarcinoma",
+       "label": "Mucinozni adenokarcinom",
+       "label_en": "Mucinous adenocarcinoma"
+      },
+      {
+       "id": "clear_cell_adenocarcinoma",
+       "label": "Svetloćelijski adenokarcinom",
+       "label_en": "Clear cell adenocarcinoma"
+      },
+      {
+       "id": "poorly_cohesive_carcinoma",
+       "label": "Slabo kohezivni karcinom",
+       "label_en": "Poorly cohesive carcinoma"
+      },
+      {
+       "id": "signet_ring_cell_carcinoma",
+       "label": "Karcinom sa ćelijama prstena pečatnjaka",
+       "label_en": "Signet-ring cell carcinoma"
+      },
+      {
+       "id": "adenosquamous_carcinoma",
+       "label": "Adenoskvamozni karcinom",
+       "label_en": "Adenosquamous carcinoma"
+      },
+      {
+       "id": "squamous_cell_carcinoma",
+       "label": "Skvamocelularni karcinom",
+       "label_en": "Squamous cell carcinoma"
+      },
+      {
+       "id": "enteroblastic_carcinoma",
+       "label": "Enteroblastni karcinom",
+       "label_en": "Enteroblastic carcinoma"
+      },
+      {
+       "id": "hepatoid_carcinoma",
+       "label": "Hepatoidni karcinom",
+       "label_en": "Hepatoid carcinoma"
+      },
+      {
+       "id": "micropapillary_cholangiocarcin",
+       "label": "Mikropapilarni holangiokarcinom",
+       "label_en": "Micropapillary cholangiocarcinoma"
+      },
+      {
+       "id": "mucinous_cystic_neoplasm_with",
+       "label": "Mucinozna cistična neoplazma sa pridruženim invazivnim karcinomom",
+       "label_en": "Mucinous cystic neoplasm with associated invasive carcinoma"
+      },
+      {
+       "id": "undifferentiated_carcinoma_nos",
+       "label": "Nediferentovani karcinom, NOS",
+       "label_en": "Undifferentiated carcinoma, NOS"
+      },
+      {
+       "id": "intraductal_papillary_neoplasm",
+       "label": "Intraduktalna papilarna neoplazma (IPN) sa pridruženim invazivnim karcinomom",
+       "label_en": "Intraductal papillary neoplasm (IPN) with associated invasive carcinoma"
+      },
+      {
+       "id": "intraductal_tubulopapillary_ne",
+       "label": "Intraduktalna tubulopapilarna neoplazma sa pridruženim invazivnim karcinomom",
+       "label_en": "Intraductal tubulopapillary neoplasm with associated invasive carcinoma"
+      },
+      {
+       "id": "intraductal_oncocytic_papillar",
+       "label": "Intraduktalna onkocitna papilarna neoplazma sa pridruženim invazivnim karcinomom",
+       "label_en": "Intraductal oncocytic papillary neoplasm with associated invasive carcinoma"
+      },
+      {
+       "id": "large_cell_neuroendocrine_carc",
+       "label": "Krupnoćelijski neuroendokrini karcinom",
+       "label_en": "Large cell neuroendocrine carcinoma"
+      },
+      {
+       "id": "small_cell_neuroendocrine_carc",
+       "label": "Sitnoćelijski neuroendokrini karcinom",
+       "label_en": "Small cell neuroendocrine carcinoma"
+      },
+      {
+       "id": "high_grade_neuroendocrine_carc",
+       "label": "Neuroendokrini karcinom visokog gradusa",
+       "label_en": "High-grade neuroendocrine carcinoma"
+      },
+      {
+       "id": "mixed_neuroendocrine_non_neuro",
+       "label": "Mešovita neuroendokrina–neneuroendokrina neoplazma (MiNEN) (navesti komponente)",
+       "label_en": "Mixed neuroendocrine-non-neuroendocrine neoplasm (MiNEN) (specify components)",
+       "input": "text"
+      },
+      {
+       "id": "other_histologic_type_not_list",
+       "label": "Drugi histološki tip koji nije naveden (navesti)",
+       "label_en": "Other histologic type not listed (specify)",
+       "input": "text"
+      },
+      {
+       "id": "carcinoma_type_cannot_be_deter",
+       "label": "Karcinom, tip se ne može odrediti (objasniti)",
+       "label_en": "Carcinoma, type cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "ipn_subtype",
+     "label": "Podtip IPN",
+     "label_en": "IPN subtype",
+     "type": "choice",
+     "required": false,
+     "show_if": {
+      "item": "histologic_type",
+      "in": [
+       "intraductal_papillary_neoplasm"
+      ]
+     },
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "mixed",
+       "label": "Mešovito (navesti komponente)",
+       "label_en": "Mixed (specify components)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "histologic_type_comment",
+     "label": "Komentar histološkog tipa",
+     "label_en": "Histologic Type Comment",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "histologic_grade",
+     "label": "Histološki gradus",
+     "label_en": "Histologic Grade",
+     "type": "choice",
+     "required": true,
+     "note": "D",
+     "options": [
+      {
+       "id": "g1_well_differentiated",
+       "label": "G1, dobro diferentovan",
+       "label_en": "G1, well-differentiated"
+      },
+      {
+       "id": "g2_moderately_differentiated",
+       "label": "G2, umereno diferentovan",
+       "label_en": "G2, moderately differentiated"
+      },
+      {
+       "id": "g3_poorly_differentiated",
+       "label": "G3, slabo diferentovan",
+       "label_en": "G3, poorly differentiated"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "gx_cannot_be_assessed",
+       "label": "GX, ne može se proceniti (objasniti)",
+       "label_en": "GX, cannot be assessed (explain)",
+       "input": "text"
+      },
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "tumor_size",
+     "label": "Veličina tumora",
+     "label_en": "Tumor Size",
+     "type": "choice",
+     "required": true,
+     "note": "E",
+     "options": [
+      {
+       "id": "unifocal_invasive_carcinoma_gr",
+       "label": "Unifokalni invazivni karcinom – najveća dimenzija u centimetrima (cm)",
+       "label_en": "Unifocal invasive carcinoma – greatest dimension in Centimeters (cm)",
+       "input": "number",
+       "unit": "cm"
+      },
+      {
+       "id": "unifocal_invasive_carcinoma_ca",
+       "label": "Unifokalni invazivni karcinom – ne može se odrediti (objasniti)",
+       "label_en": "Unifocal invasive carcinoma – cannot be determined (explain)",
+       "input": "text"
+      },
+      {
+       "id": "multifocal_invasive_carcinoma",
+       "label": "Multifokalni invazivni karcinom (videti napomenu E) – veličina najvećeg žarišta invazivnog karcinoma u centimetrima (cm)",
+       "label_en": "Multifocal invasive carcinoma (see Note E) – size of the largest focus of invasive carcinoma in Centimeters (cm)",
+       "input": "number",
+       "unit": "cm"
+      },
+      {
+       "id": "multifocal_invasive_carcinoma_2",
+       "label": "Multifokalni invazivni karcinom (videti napomenu E) – ne može se odrediti (objasniti)",
+       "label_en": "Multifocal invasive carcinoma (see Note E) – cannot be determined (explain)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "aggregate_size_that_combines_sizes_of_al",
+     "label": "Zbirna veličina svih žarišta invazivnog karcinoma u centimetrima (cm) (navesti, ako je poznato)",
+     "label_en": "Aggregate Size that Combines Sizes of all Foci of Invasive Carcinoma in Centimeters (cm) (specify, if known)",
+     "type": "number",
+     "required": true,
+     "show_if": {
+      "item": "tumor_size",
+      "in": [
+       "multifocal_invasive_carcinoma"
+      ]
+     },
+     "unit": "cm"
+    },
+    {
+     "id": "invasive_component_as_a_percentage_of_en",
+     "label": "Invazivna komponenta kao procenat celog tumora (navesti, ako je poznato)",
+     "label_en": "Invasive Component as a Percentage of Entire Tumor (specify, if known)",
+     "type": "text",
+     "required": true,
+     "show_if": {
+      "item": "tumor_size",
+      "in": [
+       "multifocal_invasive_carcinoma"
+      ]
+     }
+    },
+    {
+     "id": "tumor_extent",
+     "label": "Proširenost tumora",
+     "label_en": "Tumor Extent",
+     "type": "multi",
+     "required": true,
+     "options": [
+      {
+       "id": "no_invasion",
+       "label": "Bez invazije (karcinom in situ / displazija visokog gradusa, uključujući intraduktalnu papilarnu neoplazmu sa displazijom visokog gradusa i intraduktalnu tubulopapilarnu neoplazmu sa displazijom visokog gradusa)",
+       "label_en": "No invasion (carcinoma in situ / high-grade dysplasia including intraductal papillary neoplasm with high-grade dysplasia, and intraductal tubulopapillary neoplasm with high-grade dysplasia)"
+      },
+      {
+       "id": "confined_to_bile_duct",
+       "label": "Ograničen na žučni vod",
+       "label_en": "Confined to bile duct"
+      },
+      {
+       "id": "invades_connective_tissue_surr",
+       "label": "Invadira vezivno tkivo oko zida žučnog voda",
+       "label_en": "Invades connective tissue surrounding wall of bile duct"
+      },
+      {
+       "id": "invades_adjacent_liver_parench",
+       "label": "Invadira susedni parenhim jetre",
+       "label_en": "Invades adjacent liver parenchyma"
+      },
+      {
+       "id": "invades_gallbladder",
+       "label": "Invadira žučnu kesu",
+       "label_en": "Invades gallbladder"
+      },
+      {
+       "id": "invades_unilateral_branches_of",
+       "label": "Invadira jednostrane grane vene porte (desne ili leve)",
+       "label_en": "Invades unilateral branches of portal vein (right or left)"
+      },
+      {
+       "id": "invades_unilateral_branches_of_2",
+       "label": "Invadira jednostrane grane hepatične arterije (desne ili leve)",
+       "label_en": "Invades unilateral branches of hepatic artery (right or left)"
+      },
+      {
+       "id": "invades_main_portal_vein_or_it",
+       "label": "Invadira glavnu venu porte ili njene grane obostrano",
+       "label_en": "Invades main portal vein or its branches bilaterally"
+      },
+      {
+       "id": "invades_common_hepatic_artery",
+       "label": "Invadira zajedničku hepatičnu arteriju",
+       "label_en": "Invades common hepatic artery"
+      },
+      {
+       "id": "invades_second_order_biliary_r",
+       "label": "Invadira biliarne grane drugog reda jednostrano",
+       "label_en": "Invades second-order biliary radicals unilaterally"
+      },
+      {
+       "id": "invades_second_order_biliary_r_2",
+       "label": "Invadira biliarne grane drugog reda obostrano",
+       "label_en": "Invades second-order biliary radicals bilaterally"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      },
+      {
+       "id": "no_evidence_of_primary_tumor",
+       "label": "Nema dokaza primarnog tumora",
+       "label_en": "No evidence of primary tumor"
+      }
+     ]
+    },
+    {
+     "id": "lymphatic_and_or_vascular_invasion",
+     "label": "Limfna i/ili vaskularna invazija",
+     "label_en": "Lymphatic and / or Vascular Invasion",
+     "type": "choice",
+     "required": true,
+     "note": "F",
+     "options": [
+      {
+       "id": "not_identified",
+       "label": "Nije identifikovano",
+       "label_en": "Not identified",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "perineural_invasion",
+     "label": "Perineuralna invazija",
+     "label_en": "Perineural Invasion",
+     "type": "choice",
+     "required": true,
+     "note": "F",
+     "options": [
+      {
+       "id": "not_identified",
+       "label": "Nije identifikovano",
+       "label_en": "Not identified",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "treatment_effect",
+     "label": "Efekat terapije",
+     "label_en": "Treatment Effect",
+     "type": "choice",
+     "required": true,
+     "note": "G",
+     "options": [
+      {
+       "id": "no_known_presurgical_therapy",
+       "label": "Bez poznate preoperativne terapije",
+       "label_en": "No known presurgical therapy"
+      },
+      {
+       "id": "present_with_no_viable_cancer",
+       "label": "Prisutan, bez vijabilnih tumorskih ćelija (potpuni odgovor, skor 0)",
+       "label_en": "Present, with no viable cancer cells (complete response, score 0)"
+      },
+      {
+       "id": "present_with_single_cells_or_r",
+       "label": "Prisutan, pojedinačne ćelije ili retke male grupe tumorskih ćelija (skoro potpuni odgovor, skor 1)",
+       "label_en": "Present, with single cells or rare small groups of cancer cells (near complete response, score 1)"
+      },
+      {
+       "id": "present_with_residual_cancer_s",
+       "label": "Prisutan, rezidualni karcinom sa evidentnom regresijom tumora, ali više od pojedinačnih ćelija ili retkih malih grupa (parcijalni odgovor, skor 2)",
+       "label_en": "Present, with residual cancer showing evident tumor regression, but more than single cells or rare small groups of cancer cells (partial response, score 2)"
+      },
+      {
+       "id": "present_nos",
+       "label": "Prisutan, NOS",
+       "label_en": "Present, NOS"
+      },
+      {
+       "id": "absent_with_extensive_residual",
+       "label": "Odsutan, opsežan rezidualni karcinom bez evidentne regresije tumora (slab ili bez odgovora, skor 3)",
+       "label_en": "Absent, with extensive residual cancer and no evident tumor regression (poor or no response, score 3)"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "tumor_comment",
+     "label": "Komentar tumora",
+     "label_en": "Tumor Comment",
+     "type": "text",
+     "required": false
+    }
+   ]
+  },
+  {
+   "id": "margins",
+   "title": "Margine",
+   "items": [
+    {
+     "id": "margin_status_for_invasive_carcinoma",
+     "label": "Status margina za invazivni karcinom",
+     "label_en": "Margin Status for Invasive Carcinoma",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "all_margins_negative_for_invas",
+       "label": "Sve margine negativne na invazivni karcinom",
+       "label_en": "All margins negative for invasive carcinoma"
+      },
+      {
+       "id": "invasive_carcinoma_present_at",
+       "label": "Invazivni karcinom prisutan na margini",
+       "label_en": "Invasive carcinoma present at margin"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      },
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      }
+     ]
+    },
+    {
+     "id": "closest_margin_to_invasive_carcinoma",
+     "label": "Najbliža margina invazivnom karcinomu",
+     "label_en": "Closest Margin(s) to Invasive Carcinoma",
+     "type": "multi",
+     "required": false,
+     "show_if": {
+      "item": "margin_status_for_invasive_carcinoma",
+      "in": [
+       "all_margins_negative_for_invas"
+      ]
+     },
+     "options": [
+      {
+       "id": "proximal",
+       "label": "Proksimalna",
+       "label_en": "Proximal",
+       "input": "text"
+      },
+      {
+       "id": "distal",
+       "label": "Distalna",
+       "label_en": "Distal",
+       "input": "text"
+      },
+      {
+       "id": "radial",
+       "label": "Radijalna",
+       "label_en": "Radial",
+       "input": "text"
+      },
+      {
+       "id": "hepatic_parenchymal",
+       "label": "Parenhim jetre",
+       "label_en": "Hepatic parenchymal",
+       "input": "text"
+      },
+      {
+       "id": "bile_duct",
+       "label": "Žučni vod",
+       "label_en": "Bile duct",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "distance_from_invasive_carcinoma_to_clos",
+     "label": "Udaljenost invazivnog karcinoma od najbliže margine",
+     "label_en": "Distance from Invasive Carcinoma to Closest Margin",
+     "type": "header",
+     "required": false,
+     "show_if": {
+      "item": "margin_status_for_invasive_carcinoma",
+      "in": [
+       "all_margins_negative_for_invas"
+      ]
+     }
+    },
+    {
+     "id": "specify_in_centimeters",
+     "label": "Navesti u centimetrima (cm)",
+     "label_en": "Specify in Centimeters (cm)",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "margin_status_for_invasive_carcinoma",
+      "in": [
+       "all_margins_negative_for_invas"
+      ]
+     },
+     "options": [
+      {
+       "id": "exact_distance_in_cm",
+       "label": "Tačna udaljenost u cm",
+       "label_en": "Exact distance in cm",
+       "input": "number",
+       "unit": "cm"
+      },
+      {
+       "id": "greater_than_1_cm",
+       "label": "Veće od 1 cm",
+       "label_en": "Greater than 1 cm"
+      }
+     ]
+    },
+    {
+     "id": "specify_in_millimeters",
+     "label": "Navesti u milimetrima (mm)",
+     "label_en": "Specify in Millimeters (mm)",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "margin_status_for_invasive_carcinoma",
+      "in": [
+       "all_margins_negative_for_invas"
+      ]
+     },
+     "options": [
+      {
+       "id": "exact_distance_in_mm",
+       "label": "Tačna udaljenost u mm",
+       "label_en": "Exact distance in mm",
+       "input": "number",
+       "unit": "mm"
+      },
+      {
+       "id": "greater_than_10_mm",
+       "label": "Veće od 10 mm",
+       "label_en": "Greater than 10 mm"
+      }
+     ]
+    },
+    {
+     "id": "other",
+     "label": "Drugo",
+     "label_en": "Other",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "margin_status_for_invasive_carcinoma",
+      "in": [
+       "all_margins_negative_for_invas"
+      ]
+     },
+     "options": [
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      },
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "margin_involved_by_invasive_carcinoma",
+     "label": "Margine zahvaćene invazivnim karcinomom",
+     "label_en": "Margin(s) Involved by Invasive Carcinoma",
+     "type": "multi",
+     "required": true,
+     "show_if": {
+      "item": "margin_status_for_invasive_carcinoma",
+      "in": [
+       "invasive_carcinoma_present_at"
+      ]
+     },
+     "options": [
+      {
+       "id": "proximal",
+       "label": "Proksimalna",
+       "label_en": "Proximal",
+       "input": "text"
+      },
+      {
+       "id": "distal",
+       "label": "Distalna",
+       "label_en": "Distal",
+       "input": "text"
+      },
+      {
+       "id": "radial",
+       "label": "Radijalna",
+       "label_en": "Radial",
+       "input": "text"
+      },
+      {
+       "id": "hepatic_parenchymal",
+       "label": "Parenhim jetre",
+       "label_en": "Hepatic parenchymal",
+       "input": "text"
+      },
+      {
+       "id": "bile_duct",
+       "label": "Žučni vod",
+       "label_en": "Bile duct",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "margin_status_for_high_grade_intraepithe",
+     "label": "Status margina za intraepitelnu neoplaziju visokog gradusa i/ili displaziju visokog gradusa",
+     "label_en": "Margin Status for High-Grade Intraepithelial Neoplasia and / or High-Grade Dysplasia",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "all_margins_negative_for_high",
+       "label": "Sve margine negativne na intraepitelnu neoplaziju visokog gradusa i/ili displaziju visokog gradusa",
+       "label_en": "All margins negative for high-grade intraepithelial neoplasia and / or high-grade dysplasia"
+      },
+      {
+       "id": "high_grade_intraepithelial_neo",
+       "label": "Intraepitelna neoplazija visokog gradusa i/ili displazija visokog gradusa prisutna na margini",
+       "label_en": "High-grade intraepithelial neoplasia and / or high-grade dysplasia present at margin"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      },
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      }
+     ]
+    },
+    {
+     "id": "margin_involved_by_high_grade_intraepith",
+     "label": "Margine zahvaćene intraepitelnom neoplazijom visokog gradusa i/ili displazijom visokog gradusa",
+     "label_en": "Margin(s) Involved by High-Grade Intraepithelial Neoplasia and / or High-Grade Dysplasia",
+     "type": "multi",
+     "required": true,
+     "show_if": {
+      "item": "margin_status_for_high_grade_intraepithe",
+      "in": [
+       "high_grade_intraepithelial_neo"
+      ]
+     },
+     "options": [
+      {
+       "id": "proximal",
+       "label": "Proksimalna",
+       "label_en": "Proximal",
+       "input": "text"
+      },
+      {
+       "id": "distal",
+       "label": "Distalna",
+       "label_en": "Distal",
+       "input": "text"
+      },
+      {
+       "id": "bile_duct",
+       "label": "Žučni vod",
+       "label_en": "Bile duct",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "margin_comment",
+     "label": "Komentar margina",
+     "label_en": "Margin Comment",
+     "type": "text",
+     "required": false
+    }
+   ],
+   "note": "H"
+  },
+  {
+   "id": "regional_lymph_nodes",
+   "title": "Regionalni limfni čvorovi",
+   "items": [
+    {
+     "id": "regional_lymph_node_status",
+     "label": "Status regionalnih limfnih čvorova",
+     "label_en": "Regional Lymph Node Status",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo (regionalni limfni čvorovi nisu dostavljeni ili nađeni)",
+       "label_en": "Not applicable (no regional lymph nodes submitted or found)"
+      },
+      {
+       "id": "regional_lymph_nodes_present_a",
+       "label": "Regionalni limfni čvorovi prisutni – svi regionalni limfni čvorovi negativni na tumor",
+       "label_en": "Regional lymph nodes present – all regional lymph nodes negative for tumor"
+      },
+      {
+       "id": "regional_lymph_nodes_present_t",
+       "label": "Regionalni limfni čvorovi prisutni – tumor prisutan u regionalnim limfnim čvorovima",
+       "label_en": "Regional lymph nodes present – tumor present in regional lymph node(s)"
+      },
+      {
+       "id": "regional_lymph_nodes_present_o",
+       "label": "Regionalni limfni čvorovi prisutni – drugo (navesti)",
+       "label_en": "Regional lymph nodes present – other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "regional_lymph_nodes_present_c",
+       "label": "Regionalni limfni čvorovi prisutni – ne može se odrediti (objasniti)",
+       "label_en": "Regional lymph nodes present – cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "number_of_lymph_nodes_with_tumor",
+     "label": "Broj limfnih čvorova sa tumorom",
+     "label_en": "Number of Lymph Nodes with Tumor",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "regional_lymph_node_status",
+      "in": [
+       "regional_lymph_nodes_present_t"
+      ]
+     },
+     "options": [
+      {
+       "id": "exact_number",
+       "label": "Tačan broj (navesti)",
+       "label_en": "Exact number (specify)",
+       "input": "number"
+      },
+      {
+       "id": "at_least",
+       "label": "Najmanje (navesti)",
+       "label_en": "At least (specify)",
+       "input": "number"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "number_of_lymph_nodes_examined",
+     "label": "Broj pregledanih limfnih čvorova",
+     "label_en": "Number of Lymph Nodes Examined",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "regional_lymph_node_status",
+      "in": [
+       "regional_lymph_nodes_present_a",
+       "regional_lymph_nodes_present_t",
+       "regional_lymph_nodes_present_o",
+       "regional_lymph_nodes_present_c"
+      ]
+     },
+     "options": [
+      {
+       "id": "exact_number",
+       "label": "Tačan broj (navesti)",
+       "label_en": "Exact number (specify)",
+       "input": "number"
+      },
+      {
+       "id": "at_least",
+       "label": "Najmanje (navesti)",
+       "label_en": "At least (specify)",
+       "input": "number"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "regional_lymph_node_comment",
+     "label": "Komentar regionalnih limfnih čvorova",
+     "label_en": "Regional Lymph Node Comment",
+     "type": "text",
+     "required": false
+    }
+   ]
+  },
+  {
+   "id": "distant_metastasis",
+   "title": "Udaljene metastaze",
+   "items": [
+    {
+     "id": "distant_site_involved_if_applicable",
+     "label": "Zahvaćena udaljena mesta, ako je primenljivo",
+     "label_en": "Distant Site(s) Involved, if applicable",
+     "type": "multi",
+     "required": true,
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "non_regional_lymph_node",
+       "label": "Neregionalni limfni čvorovi",
+       "label_en": "Non-regional lymph node(s)",
+       "input": "text"
+      },
+      {
+       "id": "liver",
+       "label": "Jetra (samo diskontinuirano ili udaljeno zahvatanje, ne direktno širenje u susedni parenhim jetre)",
+       "label_en": "Liver (discontinuous or distant involvement only, not direct extension into adjacent liver parenchyma)",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ptnm",
+   "title": "pTNM klasifikacija (AJCC 8. izdanje)",
+   "items": [
+    {
+     "id": "modified_classification",
+     "label": "Modifikovana klasifikacija",
+     "label_en": "Modified Classification",
+     "type": "multi",
+     "required": true,
+     "hint": "obavezno samo ako je primenljivo",
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "y",
+       "label": "y (nakon neoadjuvantne terapije)",
+       "label_en": "y (post-neoadjuvant therapy)"
+      },
+      {
+       "id": "r",
+       "label": "r (recidiv)",
+       "label_en": "r (recurrence)"
+      }
+     ]
+    },
+    {
+     "id": "pt_category",
+     "label": "pT kategorija",
+     "label_en": "pT Category",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "pt_not_assigned",
+       "label": "pT nije dodeljen (ne može se odrediti na osnovu dostupnih patoloških podataka)",
+       "label_en": "pT not assigned (cannot be determined based on available pathological information)",
+       "code": "pTX"
+      },
+      {
+       "id": "pt0_no_evidence_of_primary_tum",
+       "label": "pT0: nema dokaza primarnog tumora",
+       "label_en": "pT0: No evidence of primary tumor",
+       "code": "pT0"
+      },
+      {
+       "id": "ptis_carcinoma_in_situ_high_gr",
+       "label": "pTis: karcinom in situ / displazija visokog gradusa",
+       "label_en": "pTis: Carcinoma in situ / high-grade dysplasia",
+       "code": "pTis"
+      },
+      {
+       "id": "pt1_tumor_confined_to_the_bile",
+       "label": "pT1: tumor ograničen na žučni vod, sa širenjem do mišićnog sloja ili fibroznog tkiva",
+       "label_en": "pT1: Tumor confined to the bile duct, with extension up to the muscle layer or fibrous tissue",
+       "code": "pT1"
+      },
+      {
+       "id": "pt2a_tumor_invades_beyond_the",
+       "label": "pT2a: tumor invadira van zida žučnog voda u okolno masno tkivo",
+       "label_en": "pT2a: Tumor invades beyond the wall of the bile duct to surrounding adipose tissue",
+       "code": "pT2a"
+      },
+      {
+       "id": "pt2b_tumor_invades_adjacent_he",
+       "label": "pT2b: tumor invadira susedni parenhim jetre",
+       "label_en": "pT2b: Tumor invades adjacent hepatic parenchyma",
+       "code": "pT2b"
+      },
+      {
+       "id": "pt2",
+       "label": "pT2 (potkategorija se ne može odrediti)",
+       "label_en": "pT2 (subcategory cannot be determined)",
+       "code": "pT2"
+      },
+      {
+       "id": "pt3_tumor_invades_unilateral_b",
+       "label": "pT3: tumor invadira jednostrane grane vene porte ili hepatične arterije",
+       "label_en": "pT3: Tumor invades unilateral branches of the portal vein or hepatic artery",
+       "code": "pT3"
+      },
+      {
+       "id": "pt4_tumor_invades_the_main_por",
+       "label": "pT4: tumor invadira glavnu venu porte ili njene grane obostrano, ili zajedničku hepatičnu arteriju; ili jednostrane žučne radikule drugog reda uz kontralateralno zahvatanje vene porte ili hepatične arterije",
+       "label_en": "pT4: Tumor invades the main portal vein or its branches bilaterally, or the common hepatic artery; or unilateral second-order biliary radicals with contralateral portal vein or hepatic artery involvement",
+       "code": "pT4"
+      }
+     ]
+    },
+    {
+     "id": "t_suffix",
+     "label": "T sufiks",
+     "label_en": "T Suffix",
+     "type": "choice",
+     "required": true,
+     "hint": "obavezno samo ako je primenljivo",
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "multiple_primary_synchronous_t",
+       "label": "(m) multipli sinhroni primarni tumori u istom organu",
+       "label_en": "(m) multiple primary synchronous tumors in a single organ"
+      }
+     ]
+    },
+    {
+     "id": "pn_category",
+     "label": "pN kategorija",
+     "label_en": "pN Category",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "pn_not_assigned",
+       "label": "pN nije dodeljen (limfni čvorovi nisu dostavljeni ili nađeni)",
+       "label_en": "pN not assigned (no nodes submitted or found)",
+       "code": "pNX"
+      },
+      {
+       "id": "pn_not_assigned_2",
+       "label": "pN nije dodeljen (ne može se odrediti na osnovu dostupnih patoloških podataka)",
+       "label_en": "pN not assigned (cannot be determined based on available pathological information)",
+       "code": "pNX"
+      },
+      {
+       "id": "pn0_no_regional_lymph_node_met",
+       "label": "pN0: bez metastaza u regionalnim limfnim čvorovima",
+       "label_en": "pN0: No regional lymph node metastasis",
+       "code": "pN0"
+      },
+      {
+       "id": "pn1_one_to_three_positive_lymp",
+       "label": "pN1: jedan do tri pozitivna limfna čvora, obično hilusni, cističnog voda, holedohusa, hepatične arterije, zadnji pankreatikoduodenalni i čvorovi vene porte",
+       "label_en": "pN1: One to three positive lymph nodes typically involving the hilar, cystic duct, common bile duct, hepatic artery, posterior pancreatoduodenal, and portal vein lymph nodes",
+       "code": "pN1"
+      },
+      {
+       "id": "pn2_four_or_more_positive_lymp",
+       "label": "pN2: četiri ili više pozitivnih limfnih čvorova sa mesta navedenih za N1",
+       "label_en": "pN2: Four or more positive lymph nodes from the sites described for N1",
+       "code": "pN2"
+      }
+     ]
+    },
+    {
+     "id": "pm_category",
+     "label": "pM kategorija",
+     "label_en": "pM Category",
+     "type": "choice",
+     "required": true,
+     "hint": "obavezno samo ako je patološki potvrđeno",
+     "options": [
+      {
+       "id": "not_applicable_pm_cannot_be_de",
+       "label": "Nije primenljivo – pM se ne može odrediti iz dostavljenog materijala",
+       "label_en": "Not applicable - pM cannot be determined from the submitted specimen(s)"
+      },
+      {
+       "id": "pm1_distant_metastasis",
+       "label": "pM1: udaljene metastaze",
+       "label_en": "pM1: Distant metastasis",
+       "code": "pM1"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "additional_findings",
+   "title": "Dodatni nalazi",
+   "items": [
+    {
+     "id": "additional_findings",
+     "label": "Dodatni nalazi",
+     "label_en": "Additional Findings",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "none_identified",
+       "label": "Nije identifikovano",
+       "label_en": "None identified"
+      },
+      {
+       "id": "choledochal_cyst",
+       "label": "Holedohusna cista",
+       "label_en": "Choledochal cyst",
+       "input": "text"
+      },
+      {
+       "id": "primary_sclerosing_cholangitis",
+       "label": "Primarni sklerozirajući holangitis (PSC)",
+       "label_en": "Primary sclerosing cholangitis (PSC)"
+      },
+      {
+       "id": "biliary_stones",
+       "label": "Žučni kamenci",
+       "label_en": "Biliary stones"
+      },
+      {
+       "id": "pancreatobiliary_maljunction",
+       "label": "Pankreatobilijarni malspoj",
+       "label_en": "Pancreatobiliary maljunction"
+      },
+      {
+       "id": "low_union_of_common_hepatic_an",
+       "label": "Nisko spajanje zajedničkog hepatičnog i cističnog voda",
+       "label_en": "Low union of common hepatic and cystic duct"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    }
+   ],
+   "note": "J"
+  },
+  {
+   "id": "special_studies",
+   "title": "Posebne studije",
+   "items": [
+    {
+     "id": "ancillary_studies",
+     "label": "Dodatne (ancilarne) studije",
+     "label_en": "Ancillary Studies",
+     "type": "choice",
+     "required": false,
+     "note": "K",
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text"
+      },
+      {
+       "id": "not_performed",
+       "label": "Nije urađeno",
+       "label_en": "Not performed"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "comments",
+   "title": "Komentari",
+   "items": [
+    {
+     "id": "comment",
+     "label": "Komentar(i)",
+     "label_en": "Comment(s)",
+     "type": "text",
+     "required": true
+    }
+   ]
+  }
+ ]
+}

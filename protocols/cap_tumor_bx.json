@@ -1,0 +1,263 @@
+{
+ "id": "tumor_bx",
+ "title": "Opšti šablon – biopsija tumora",
+ "report_title": "Sinoptički izveštaj: opšti šablon – biopsija tumora",
+ "source": "CAP Tumor.Bx 1.0.1.0",
+ "version": "1.0.1.0-sr1-auto",
+ "staging": "",
+ "summary": null,
+ "category": "Opšti",
+ "kind": "Biopsija",
+ "cap_file": "Tumor.Bx_1.0.1.0.REL_CAPCP.docx",
+ "auto_converted": true,
+ "notes": {},
+ "sections": [
+  {
+   "id": "specimen",
+   "title": "Preparat",
+   "items": [
+    {
+     "id": "may_be_used_for_any_malignancy_for_which",
+     "label": "Može se koristiti za bilo koji malignitet za koji ne postoji odgovarajući protokol za biopsiju određenog organa.",
+     "label_en": "May be used for any malignancy for which an appropriate organ-specific biopsy protocol is not available.",
+     "type": "header",
+     "required": true
+    }
+   ]
+  },
+  {
+   "id": "clinical",
+   "title": "Klinički podaci",
+   "items": [
+    {
+     "id": "treatment_history",
+     "label": "Anamneza lečenja",
+     "label_en": "Treatment History",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "no_known_prior_treatment",
+       "label": "Bez poznatog prethodnog lečenja",
+       "label_en": "No known prior treatment"
+      },
+      {
+       "id": "prior_treatment_given",
+       "label": "Primenjeno prethodno lečenje (navesti)",
+       "label_en": "Prior treatment given (specify)",
+       "input": "text"
+      },
+      {
+       "id": "not_specified",
+       "label": "Nije navedeno",
+       "label_en": "Not specified"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "specimen_2",
+   "title": "Preparat",
+   "items": [
+    {
+     "id": "specimen_site",
+     "label": "Mesto uzorka (navesti)",
+     "label_en": "Specimen Site (specify)",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "specimen_laterality",
+     "label": "Lateralnost preparata",
+     "label_en": "Specimen Laterality",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "not_specified",
+       "label": "Nije navedeno",
+       "label_en": "Not specified"
+      },
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      }
+     ]
+    },
+    {
+     "id": "procedure",
+     "label": "Procedura",
+     "label_en": "Procedure",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "needle_biopsy",
+       "label": "Iglena biopsija",
+       "label_en": "Needle biopsy"
+      },
+      {
+       "id": "incisional_biopsy",
+       "label": "Incizijska biopsija",
+       "label_en": "Incisional biopsy"
+      },
+      {
+       "id": "excisional_biopsy",
+       "label": "Ekscizijska biopsija",
+       "label_en": "Excisional biopsy"
+      },
+      {
+       "id": "fine_needle_aspiration",
+       "label": "Aspiraciona biopsija tankom iglom",
+       "label_en": "Fine needle aspiration"
+      },
+      {
+       "id": "biopsy_not_otherwise_specified",
+       "label": "Biopsija, bez daljeg određenja",
+       "label_en": "Biopsy, not otherwise specified"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "specimen_adequacy",
+     "label": "Adekvatnost uzorka",
+     "label_en": "Specimen Adequacy",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "suboptimal",
+       "label": "Suboptimalno (objasniti)",
+       "label_en": "Suboptimal (explain)",
+       "input": "text"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tumor",
+   "title": "Tumor",
+   "items": [
+    {
+     "id": "histologic_type",
+     "label": "Histološki tip (navesti)",
+     "label_en": "Histologic Type (specify)",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "histologic_grade",
+     "label": "Histološki gradus (navesti)",
+     "label_en": "Histologic Grade (specify)",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "lymphovascular_invasion",
+     "label": "Limfovaskularna invazija",
+     "label_en": "Lymphovascular Invasion",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "not_identified",
+       "label": "Nije identifikovano",
+       "label_en": "Not identified",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "tumor_comment",
+     "label": "Komentar tumora",
+     "label_en": "Tumor Comment",
+     "type": "text",
+     "required": false
+    }
+   ]
+  },
+  {
+   "id": "special_studies",
+   "title": "Posebne studije",
+   "items": [
+    {
+     "id": "list_pending_biomarker_studies_in_the_co",
+     "label": "Analize biomarkera u toku navesti u odeljku Komentari ovog izveštaja.",
+     "label_en": "List pending biomarker studies in the Comments section of this report.",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "biomarkers_tested",
+     "label": "Testirani biomarkeri (ponoviti po potrebi)",
+     "label_en": "Biomarkers Tested (repeat as needed)",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "biomarker_tested",
+     "label": "Testirani biomarker",
+     "label_en": "Biomarker Tested",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "results",
+     "label": "Rezultati",
+     "label_en": "Results",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "testing_method",
+     "label": "Metoda testiranja",
+     "label_en": "Testing Method",
+     "type": "text",
+     "required": false
+    }
+   ]
+  },
+  {
+   "id": "comments",
+   "title": "Komentari",
+   "items": [
+    {
+     "id": "comment",
+     "label": "Komentar(i)",
+     "label_en": "Comment(s)",
+     "type": "text",
+     "required": true
+    }
+   ]
+  }
+ ]
+}

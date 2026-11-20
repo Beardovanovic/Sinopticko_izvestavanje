@@ -1,0 +1,696 @@
+{
+ "id": "exgonad_gct_bx",
+ "title": "Ekstragonadni tumor germinativnih ćelija – biopsija",
+ "report_title": "Sinoptički izveštaj: ekstragonadni tumor germinativnih ćelija – biopsija",
+ "source": "CAP ExGonad.GCT.Bx 5.0.0.1",
+ "version": "5.0.0.1-sr1-auto",
+ "staging": "",
+ "summary": null,
+ "category": "Genitourinarni trakt",
+ "kind": "Biopsija",
+ "cap_file": "ExGonad.GCT.Bx_5.0.0.1.REL_CAPCP.docx",
+ "auto_converted": true,
+ "notes": {},
+ "sections": [
+  {
+   "id": "expert_consultation",
+   "title": "Ekspertska konsultacija",
+   "items": [
+    {
+     "id": "expert_consultation",
+     "label": "Ekspertska konsultacija",
+     "label_en": "Expert Consultation",
+     "type": "choice",
+     "required": false,
+     "note": "A",
+     "options": [
+      {
+       "id": "pending_completion_of_this_cap",
+       "label": "U toku – završetak ovog CAP protokola čeka ekspertsku konsultaciju",
+       "label_en": "Pending - Completion of this CAP Cancer Protocol is awaiting expert consultation"
+      },
+      {
+       "id": "completed_this_cap_cancer_prot",
+       "label": "Završeno – ovaj CAP protokol ili neki njegovi elementi urađeni su nakon ekspertske konsultacije",
+       "label_en": "Completed - This CAP Cancer Protocol or some elements have been performed following expert consultation"
+      },
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo (ekspertska konsultacija nije potrebna)",
+       "label_en": "Not applicable (expert consultation not required)"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "clinical",
+   "title": "Klinički podaci",
+   "items": [
+    {
+     "id": "patient_age",
+     "label": "Starost pacijenta",
+     "label_en": "Patient Age",
+     "type": "choice",
+     "required": true,
+     "note": "B",
+     "options": [
+      {
+       "id": "congenital_neonatal",
+       "label": "Kongenitalno / neonatalno (rođenje – 6 meseci)",
+       "label_en": "Congenital / neonatal (birth - 6 months)"
+      },
+      {
+       "id": "childhood_pre_pubertal",
+       "label": "Detinjstvo / prepubertet (7 meseci – 10 godina)",
+       "label_en": "Childhood / pre-pubertal (7 months - 10 years)"
+      },
+      {
+       "id": "post_pubertal_adult",
+       "label": "Postpubertetski / odrasli (11 godina ili više)",
+       "label_en": "Post-pubertal / adult (greater than or equal to 11 years)"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "specimen",
+   "title": "Preparat",
+   "items": [
+    {
+     "id": "procedure",
+     "label": "Procedura",
+     "label_en": "Procedure",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "core_needle_biopsy",
+       "label": "Biopsija širokom iglom",
+       "label_en": "Core needle biopsy"
+      },
+      {
+       "id": "incisional_biopsy",
+       "label": "Incizijska biopsija",
+       "label_en": "Incisional biopsy"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "not_specified",
+       "label": "Nije navedeno",
+       "label_en": "Not specified"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tumor",
+   "title": "Tumor",
+   "items": [
+    {
+     "id": "tumor_site",
+     "label": "Lokalizacija tumora",
+     "label_en": "Tumor Site",
+     "type": "choice",
+     "required": true,
+     "note": "C",
+     "options": [
+      {
+       "id": "head_and_neck_region",
+       "label": "Regija glave i vrata (uključujući štitastu žlezdu; isključujući intrakranijalno)",
+       "label_en": "Head and neck region (including thyroid; excluding intracranial)",
+       "input": "text"
+      },
+      {
+       "id": "mediastinum",
+       "label": "Medijastinum (perikard, srce, timus i pluća)",
+       "label_en": "Mediastinum (pericardium, heart, thymus, and lung)",
+       "input": "text"
+      },
+      {
+       "id": "retroperitoneum_abdomen",
+       "label": "Retroperitoneum / abdomen (intraperitonealno)",
+       "label_en": "Retroperitoneum / abdomen (intraperitoneal)",
+       "input": "text"
+      },
+      {
+       "id": "sacrococcygeal",
+       "label": "Sakrokokcigealno",
+       "label_en": "Sacrococcygeal",
+       "input": "text"
+      },
+      {
+       "id": "vaginal",
+       "label": "Vaginalna",
+       "label_en": "Vaginal",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "not_specified",
+       "label": "Nije navedeno",
+       "label_en": "Not specified"
+      }
+     ]
+    },
+    {
+     "id": "histologic_type",
+     "label": "Histološki tip",
+     "label_en": "Histologic Type",
+     "type": "header",
+     "required": true,
+     "note": "D"
+    },
+    {
+     "id": "teratoma",
+     "label": "Teratom",
+     "label_en": "Teratoma",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "mature_teratoma",
+       "label": "Zreli teratom",
+       "label_en": "Mature teratoma"
+      },
+      {
+       "id": "immature_teratoma",
+       "label": "Nezreli teratom",
+       "label_en": "Immature teratoma"
+      },
+      {
+       "id": "mature_or_immature_teratoma_wi",
+       "label": "Zreli ili nezreli teratom sa pridruženim malignitetom somatskog tipa (navesti tip, npr. epitelni malignitet, sarkom)",
+       "label_en": "Mature or immature teratoma with associated somatic-type malignancy (specify type, e.g., epithelial malignancy, sarcoma)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "percentage_of_teratoma_composed_of_immat",
+     "label": "Procenat teratoma sastavljen od nezrelih elemenata",
+     "label_en": "Percentage of Teratoma Composed of Immature Elements",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "teratoma",
+      "in": [
+       "immature_teratoma"
+      ]
+     },
+     "options": [
+      {
+       "id": "specify_percentage",
+       "label": "Navesti procenat",
+       "label_en": "Specify percentage",
+       "input": "number"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined"
+      }
+     ]
+    },
+    {
+     "id": "malignant_germ_cell",
+     "label": "Maligne germinativne ćelije",
+     "label_en": "Malignant Germ Cell",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "yolk_sac_tumor",
+       "label": "Tumor žumančane kese",
+       "label_en": "Yolk sac tumor"
+      },
+      {
+       "id": "dysgerminoma_seminoma",
+       "label": "Disgerminom / seminom",
+       "label_en": "Dysgerminoma / Seminoma"
+      },
+      {
+       "id": "embryonal_carcinoma",
+       "label": "Embrionalni karcinom",
+       "label_en": "Embryonal carcinoma",
+       "input": "text"
+      },
+      {
+       "id": "mixed_germ_cell_tumor",
+       "label": "Mešoviti tumor germinativnih ćelija (bilo koja kombinacija navedenih, sa ili bez teratoma) (navesti komponente)",
+       "label_en": "Mixed germ cell tumor (any combination of the above, with or without teratoma) (specify components)",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "histologic_type_comment",
+     "label": "Komentar histološkog tipa",
+     "label_en": "Histologic Type Comment",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "histologic_grade",
+     "label": "Histološki gradus (primenljivo samo na nezrele teratome)",
+     "label_en": "Histologic Grade (applicable to immature teratomas only)",
+     "type": "choice",
+     "required": true,
+     "note": "E",
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "1",
+       "label": "1 (nizak gradus)",
+       "label_en": "1 (low grade)"
+      },
+      {
+       "id": "2",
+       "label": "2 (visok gradus)",
+       "label_en": "2 (high grade)"
+      },
+      {
+       "id": "3",
+       "label": "3 (visok gradus)",
+       "label_en": "3 (high grade)"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "lymphatic_and_or_vascular_invasion",
+     "label": "Limfna i/ili vaskularna invazija",
+     "label_en": "Lymphatic and / or Vascular Invasion",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "not_identified",
+       "label": "Nije identifikovano",
+       "label_en": "Not identified",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "perineural_invasion",
+     "label": "Perineuralna invazija",
+     "label_en": "Perineural Invasion",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "not_identified",
+       "label": "Nije identifikovano",
+       "label_en": "Not identified",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "tumor_comment",
+     "label": "Komentar tumora",
+     "label_en": "Tumor Comment",
+     "type": "text",
+     "required": false
+    }
+   ]
+  },
+  {
+   "id": "additional_findings",
+   "title": "Dodatni nalazi",
+   "items": [
+    {
+     "id": "associated_syndrome",
+     "label": "Pridruženi sindrom(i)",
+     "label_en": "Associated Syndrome(s)",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "not_known",
+       "label": "Nije poznato",
+       "label_en": "Not known",
+       "input": "text"
+      },
+      {
+       "id": "gonadal_dysgenesis",
+       "label": "Gonadna disgeneza (navesti tip, ako je poznat)",
+       "label_en": "Gonadal dysgenesis (specify type, if known)",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (npr. interseks, Li-Fraumeni) (navesti)",
+       "label_en": "Other (e.g., intersex, Li Fraumeni) (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "germ_cell_associated_hematologic_maligna",
+     "label": "Hematološki malignitet udružen sa tumorom germinativnih ćelija (nije deo ekstragonadnog tumora germinativnih ćelija)",
+     "label_en": "Germ Cell Associated Hematologic Malignancy (not part of the extragonadal germ cell tumor)",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "leukemia",
+       "label": "Leukemija (navesti)",
+       "label_en": "Leukemia (specify)",
+       "input": "text"
+      },
+      {
+       "id": "myelodysplastic_syndrome",
+       "label": "Mijelodisplastični sindrom (navesti)",
+       "label_en": "Myelodysplastic syndrome (specify)",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "other_clinical_findings",
+     "label": "Drugi klinički nalazi (navesti)",
+     "label_en": "Other Clinical Findings (specify)",
+     "type": "text",
+     "required": false
+    }
+   ],
+   "note": "F"
+  },
+  {
+   "id": "special_studies",
+   "title": "Posebne studije",
+   "items": [
+    {
+     "id": "immunohistochemistry",
+     "label": "Imunohistohemija",
+     "label_en": "Immunohistochemistry",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "sall4_ihc",
+     "label": "SALL4 IHH",
+     "label_en": "SALL4 IHC",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "not_performed",
+       "label": "Nije urađeno",
+       "label_en": "Not performed",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "oct3_4_ihc",
+     "label": "OCT3/4 IHH",
+     "label_en": "OCT3/4 IHC",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "not_performed",
+       "label": "Nije urađeno",
+       "label_en": "Not performed",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "cd30_ihc",
+     "label": "CD30 IHH",
+     "label_en": "CD30 IHC",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "not_performed",
+       "label": "Nije urađeno",
+       "label_en": "Not performed",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "afp_ihc",
+     "label": "AFP IHH",
+     "label_en": "AFP IHC",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "not_performed",
+       "label": "Nije urađeno",
+       "label_en": "Not performed",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "glypican_3_ihc",
+     "label": "Glipikan-3 IHH",
+     "label_en": "Glypican-3 IHC",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "not_performed",
+       "label": "Nije urađeno",
+       "label_en": "Not performed",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "beta_hcg_ihc",
+     "label": "Beta-HCG IHH",
+     "label_en": "Beta-HCG IHC",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "not_performed",
+       "label": "Nije urađeno",
+       "label_en": "Not performed",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "lin28_ihc",
+     "label": "LIN28 IHH",
+     "label_en": "LIN28 IHC",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "not_performed",
+       "label": "Nije urađeno",
+       "label_en": "Not performed",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "cd117_ihc",
+     "label": "CD117 IHH",
+     "label_en": "CD117 IHC",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "not_performed",
+       "label": "Nije urađeno",
+       "label_en": "Not performed",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "d2_40_ihc",
+     "label": "D2-40 IHH",
+     "label_en": "D2-40 IHC",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "not_performed",
+       "label": "Nije urađeno",
+       "label_en": "Not performed",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "other_immunohistochemistry_studies",
+     "label": "Druge imunohistohemijske (IHH) analize (navesti)",
+     "label_en": "Other Immunohistochemistry (IHC) Studies (specify)",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "cytogenetic_studies",
+     "label": "Citogenetske analize",
+     "label_en": "Cytogenetic Studies",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "results_of_cytogenetic_studies",
+     "label": "Rezultati citogenetskih analiza",
+     "label_en": "Results of Cytogenetic Studies",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "not_specified",
+       "label": "Nije navedeno",
+       "label_en": "Not specified"
+      },
+      {
+       "id": "not_performed",
+       "label": "Nije urađeno",
+       "label_en": "Not performed",
+       "input": "text"
+      },
+      {
+       "id": "normal_karyotype",
+       "label": "Normalan kariotip",
+       "label_en": "Normal karyotype"
+      },
+      {
+       "id": "isochromosome_12p_abnormality",
+       "label": "Abnormalnost izohromozom 12p [i(12p)]",
+       "label_en": "Isochromosome 12p abnormality [i(12p)]"
+      },
+      {
+       "id": "other_e_g_del_trisomy_8_11q23",
+       "label": "Drugo [npr. del(5q), trizomija 8, abnormalnost 11q23] (navesti)",
+       "label_en": "Other [e.g., del(5q), trisomy 8, 11q23 abnormality] (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "serologic_markers",
+     "label": "Serološki markeri",
+     "label_en": "Serologic Markers",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "serologic_marker_testing",
+     "label": "Testiranje seroloških markera",
+     "label_en": "Serologic Marker Testing",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "not_specified",
+       "label": "Nije navedeno",
+       "label_en": "Not specified"
+      },
+      {
+       "id": "not_performed",
+       "label": "Nije urađeno",
+       "label_en": "Not performed",
+       "input": "text"
+      },
+      {
+       "id": "serum_alpha_fetoprotein",
+       "label": "Serumski alfa-fetoprotein (AFP) (navesti nivo)",
+       "label_en": "Serum alpha-fetoprotein (AFP) (specify level)",
+       "input": "text"
+      },
+      {
+       "id": "serum_human_chorionic_gonadotr",
+       "label": "Serumski humani horionski gonadotropin (hCG) (navesti nivo)",
+       "label_en": "Serum human chorionic gonadotropin (hCG) (specify level)",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    }
+   ],
+   "note": "G"
+  },
+  {
+   "id": "comments",
+   "title": "Komentari",
+   "items": [
+    {
+     "id": "comment",
+     "label": "Komentar(i)",
+     "label_en": "Comment(s)",
+     "type": "text",
+     "required": true
+    }
+   ]
+  }
+ ]
+}

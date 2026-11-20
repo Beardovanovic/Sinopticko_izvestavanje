@@ -1,0 +1,1636 @@
+{
+ "id": "paragang_pheochrom",
+ "title": "Paragangliom i feohromocitom",
+ "report_title": "Sinoptički izveštaj: paragangliom i feohromocitom",
+ "source": "CAP Paragang_Pheochrom 1.0.0.0",
+ "version": "1.0.0.0-sr1-auto",
+ "staging": "AJCC 8",
+ "summary": "tnm",
+ "category": "Endokrini sistem",
+ "kind": "Resekcija",
+ "cap_file": "Paragang_Pheochrom_1.0.0.0.REL.CAPCP.docx",
+ "auto_converted": true,
+ "notes": {},
+ "sections": [
+  {
+   "id": "clinical",
+   "title": "Klinički podaci",
+   "items": [
+    {
+     "id": "clinical_history",
+     "label": "Klinička anamneza",
+     "label_en": "Clinical History",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "family_history_of_paragangliom",
+       "label": "Porodična anamneza paraganglioma / feohromocitoma ili genetskog sindroma (navesti)",
+       "label_en": "Family history of paraganglioma / pheochromocytoma or genetic syndrome (specify)",
+       "input": "text"
+      },
+      {
+       "id": "personal_history_of_paragangli",
+       "label": "Lična anamneza paraganglioma / feohromocitoma ili genetskog sindroma (navesti)",
+       "label_en": "Personal history of paraganglioma / pheochromocytoma or genetic syndrome (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "functional_status",
+     "label": "Funkcionalni status",
+     "label_en": "Functional Status",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "biochemically_functioning_meta",
+       "label": "Biohemijski funkcionalan – metanefrin i/ili adrenalin",
+       "label_en": "Biochemically functioning – metanephrine and / or adrenaline"
+      },
+      {
+       "id": "biochemically_functioning_norm",
+       "label": "Biohemijski funkcionalan – normetanefrin i/ili noradrenalin",
+       "label_en": "Biochemically functioning – normetanephrine and / or noradrenaline"
+      },
+      {
+       "id": "biochemically_functioning_3_me",
+       "label": "Biohemijski funkcionalan – 3-metoksitiramin i/ili dopamin",
+       "label_en": "Biochemically functioning – 3-Methoxytyramine and / or dopamine"
+      },
+      {
+       "id": "biochemically_functioning_othe",
+       "label": "Biohemijski funkcionalan – drugo (navesti)",
+       "label_en": "Biochemically functioning – other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "nonfunctional",
+       "label": "Nefunkcionalan (biohemijski nefunkcionalan)",
+       "label_en": "Nonfunctional (biochemically non-functioning)"
+      },
+      {
+       "id": "biochemical_analysis_not_perfo",
+       "label": "Biohemijska analiza nije urađena",
+       "label_en": "Biochemical analysis not performed"
+      },
+      {
+       "id": "not_known",
+       "label": "Nije poznato (podaci nisu dostavljeni)",
+       "label_en": "Not known (no information provided)"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "tumor_scintigraphy_or_pet_avidity",
+     "label": "Scintigrafska ili PET aviditet tumora",
+     "label_en": "Tumor Scintigraphy or PET Avidity",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "dotatate_or_dotatoc_pet",
+       "label": "DOTATATE ili DOTATOC PET",
+       "label_en": "DOTATATE or DOTATOC PET"
+      },
+      {
+       "id": "123i_metaiodobenzylguanidine_s",
+       "label": "Scintigrafija sa 123I-metajodobenzilgvanidinom (MIBG)",
+       "label_en": "123I-metaiodobenzylguanidine (MIBG) scintigraphy"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "anatomic_location_from_imaging",
+     "label": "Anatomska lokalizacija prema radiološkim nalazima (navesti)",
+     "label_en": "Anatomic Location from Imaging (specify)",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "tumor_size_from_imaging_studies",
+     "label": "Veličina tumora prema radiološkim nalazima",
+     "label_en": "Tumor Size from Imaging Studies",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "greatest_dimension_of_tumor_si",
+       "label": "Najveća dimenzija tumora prema radiološkim nalazima u centimetrima (cm)",
+       "label_en": "Greatest dimension of tumor size from imaging studies in Centimeters (cm)",
+       "input": "number",
+       "unit": "cm"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "not_specified",
+       "label": "Nije navedeno",
+       "label_en": "Not specified"
+      }
+     ]
+    },
+    {
+     "id": "additional_dimension_of_tumor_size_from",
+     "label": "Dodatna dimenzija tumora prema radiološkim nalazima u centimetrima (cm)",
+     "label_en": "Additional Dimension of Tumor Size from Imaging Studies in Centimeters (cm)",
+     "type": "text",
+     "required": false,
+     "show_if": {
+      "item": "tumor_size_from_imaging_studies",
+      "in": [
+       "greatest_dimension_of_tumor_si"
+      ]
+     }
+    },
+    {
+     "id": "cm",
+     "label": "cm",
+     "label_en": "cm",
+     "type": "header",
+     "required": true,
+     "show_if": {
+      "item": "tumor_size_from_imaging_studies",
+      "in": [
+       "greatest_dimension_of_tumor_si"
+      ]
+     }
+    },
+    {
+     "id": "greatest_dimension_of_second_dominant_tu",
+     "label": "Najveća dimenzija drugog dominantnog tumora prema radiološkim nalazima u centimetrima (cm)",
+     "label_en": "Greatest Dimension of Second Dominant Tumor from Imaging Studies in Centimeters (cm)",
+     "type": "header",
+     "required": true,
+     "show_if": {
+      "item": "tumor_size_from_imaging_studies",
+      "in": [
+       "greatest_dimension_of_tumor_si"
+      ]
+     }
+    },
+    {
+     "id": "item",
+     "label": "Najveća dimenzija drugog dominantnog tumora prema radiološkim nalazima u centimetrima (cm) (nastavak)",
+     "label_en": "",
+     "type": "number",
+     "required": true,
+     "show_if": {
+      "item": "tumor_size_from_imaging_studies",
+      "in": [
+       "greatest_dimension_of_tumor_si"
+      ]
+     },
+     "unit": "cm",
+     "hint": "obavezno samo ako je multifokalno"
+    }
+   ],
+   "note": "A"
+  },
+  {
+   "id": "specimen",
+   "title": "Preparat",
+   "items": [
+    {
+     "id": "procedure",
+     "label": "Procedura",
+     "label_en": "Procedure",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "right_adrenalectomy",
+       "label": "Desna adrenalektomija",
+       "label_en": "Right adrenalectomy"
+      },
+      {
+       "id": "left_adrenalectomy",
+       "label": "Leva adrenalektomija",
+       "label_en": "Left adrenalectomy"
+      },
+      {
+       "id": "bilateral_adrenalectomy",
+       "label": "Obostrana adrenalektomija",
+       "label_en": "Bilateral adrenalectomy"
+      },
+      {
+       "id": "adrenalectomy_nos",
+       "label": "Adrenalektomija, NOS",
+       "label_en": "Adrenalectomy, NOS"
+      },
+      {
+       "id": "extra_adrenal_excision",
+       "label": "Ekscizija van nadbubrežne žlezde (navesti)",
+       "label_en": "Extra-adrenal excision (specify)",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "not_specified",
+       "label": "Nije navedeno",
+       "label_en": "Not specified"
+      }
+     ]
+    },
+    {
+     "id": "specimen_integrity",
+     "label": "Integritet preparata",
+     "label_en": "Specimen Integrity",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    }
+   ],
+   "note": "B"
+  },
+  {
+   "id": "tumor",
+   "title": "Tumor",
+   "items": [
+    {
+     "id": "tumor_number",
+     "label": "Broj tumora",
+     "label_en": "Tumor Number",
+     "type": "choice",
+     "required": true,
+     "note": "C",
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "specify_number_of_tumors",
+     "label": "Navesti broj tumora",
+     "label_en": "Specify Number of Tumors",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "tumor_location",
+     "label": "Lokalizacija tumora",
+     "label_en": "Tumor Location",
+     "type": "choice",
+     "required": true,
+     "note": "C",
+     "options": [
+      {
+       "id": "intra_adrenal",
+       "label": "Intraadrenalno",
+       "label_en": "Intra-adrenal"
+      },
+      {
+       "id": "extra_adrenal",
+       "label": "Van nadbubrežne žlezde (navesti)",
+       "label_en": "Extra-adrenal (specify)",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "tumor_size",
+     "label": "Veličina tumora",
+     "label_en": "Tumor Size",
+     "type": "choice",
+     "required": false,
+     "note": "C",
+     "options": [
+      {
+       "id": "greatest_dimension_in_centimet",
+       "label": "Najveća dimenzija u centimetrima (cm)",
+       "label_en": "Greatest dimension in Centimeters (cm)",
+       "input": "number",
+       "unit": "cm"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "not_specified",
+       "label": "Nije navedeno",
+       "label_en": "Not specified"
+      }
+     ]
+    },
+    {
+     "id": "additional_dimension_in_centimeters",
+     "label": "Dodatna dimenzija u centimetrima (cm)",
+     "label_en": "Additional Dimension in Centimeters (cm)",
+     "type": "text",
+     "required": false,
+     "show_if": {
+      "item": "tumor_size",
+      "in": [
+       "greatest_dimension_in_centimet"
+      ]
+     }
+    },
+    {
+     "id": "greatest_dimension_of_second_dominant_tu_2",
+     "label": "Najveća dimenzija drugog dominantnog tumora u centimetrima (cm) (obavezno samo ako",
+     "label_en": "Greatest Dimension of Second Dominant Tumor in Centimeters (cm) (required only if",
+     "type": "header",
+     "required": true,
+     "show_if": {
+      "item": "tumor_size",
+      "in": [
+       "greatest_dimension_in_centimet"
+      ]
+     }
+    },
+    {
+     "id": "multifocal",
+     "label": "multifokalno)",
+     "label_en": "multifocal)",
+     "type": "number",
+     "required": true,
+     "show_if": {
+      "item": "tumor_size",
+      "in": [
+       "greatest_dimension_in_centimet"
+      ]
+     },
+     "unit": "cm"
+    },
+    {
+     "id": "histologic_type",
+     "label": "Histološki tip(ovi)",
+     "label_en": "Histologic Type(s)",
+     "type": "choice",
+     "required": true,
+     "note": "C",
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "pheochromocytoma",
+       "label": "Feohromocitom (nadbubrežni paragangliom)",
+       "label_en": "Pheochromocytoma (adrenal paraganglioma)"
+      },
+      {
+       "id": "micro_pheochromocytoma",
+       "label": "Mikrofeohromocitom (nadbubrežni paragangliom manji od 1 cm)",
+       "label_en": "Micro-pheochromocytoma (subcentimeter adrenal paraganglioma)"
+      },
+      {
+       "id": "composite_paraganglioma_paraga",
+       "label": "Kompozitni paragangliom – paragangliom i ganglioneurom, zreli",
+       "label_en": "Composite paraganglioma – paraganglioma and ganglioneuroma, mature"
+      },
+      {
+       "id": "composite_paraganglioma_paraga_2",
+       "label": "Kompozitni paragangliom – paragangliom i ganglioneurom, sazrevajući",
+       "label_en": "Composite paraganglioma – paraganglioma and ganglioneuroma, maturing"
+      },
+      {
+       "id": "composite_paraganglioma_paraga_3",
+       "label": "Kompozitni paragangliom – paragangliom i ganglioneuroblastom, intermiksni tip",
+       "label_en": "Composite paraganglioma – paraganglioma and ganglioneuroblastoma, intermixed type"
+      },
+      {
+       "id": "composite_paraganglioma_paraga_4",
+       "label": "Kompozitni paragangliom – paragangliom i ganglioneuroblastom, nodularni tip",
+       "label_en": "Composite paraganglioma – paraganglioma and ganglioneuroblastoma, nodular type"
+      },
+      {
+       "id": "composite_paraganglioma_paraga_5",
+       "label": "Kompozitni paragangliom – paragangliom i neuroblastom, nediferentovani tip",
+       "label_en": "Composite paraganglioma – paraganglioma and neuroblastoma, undifferentiated type"
+      },
+      {
+       "id": "composite_paraganglioma_paraga_6",
+       "label": "Kompozitni paragangliom – paragangliom i neuroblastom, slabo diferentovani tip",
+       "label_en": "Composite paraganglioma – paraganglioma and neuroblastoma, poorly differentiated type"
+      },
+      {
+       "id": "composite_paraganglioma_paraga_7",
+       "label": "Kompozitni paragangliom – paragangliom i neuroblastom, diferentujući tip",
+       "label_en": "Composite paraganglioma – paraganglioma and neuroblastoma, differentiating type"
+      },
+      {
+       "id": "composite_paraganglioma_paraga_8",
+       "label": "Kompozitni paragangliom – paragangliom i neuroblastni tumor, NOS",
+       "label_en": "Composite paraganglioma – paraganglioma and neuroblastic tumor, NOS"
+      },
+      {
+       "id": "composite_paraganglioma_paraga_9",
+       "label": "Kompozitni paragangliom – paragangliom i maligni tumor omotača perifernih nerava",
+       "label_en": "Composite paraganglioma – paraganglioma and malignant peripheral nerve sheath tumor"
+      },
+      {
+       "id": "composite_paraganglioma_other",
+       "label": "Kompozitni paragangliom – drugo (navesti)",
+       "label_en": "Composite paraganglioma – other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "composite_pheochromocytoma_phe",
+       "label": "Kompozitni feohromocitom – feohromocitom i ganglioneurom, zreli",
+       "label_en": "Composite pheochromocytoma – pheochromocytoma and ganglioneuroma, mature"
+      },
+      {
+       "id": "composite_pheochromocytoma_phe_2",
+       "label": "Kompozitni feohromocitom – feohromocitom i ganglioneurom, sazrevajući",
+       "label_en": "Composite pheochromocytoma – pheochromocytoma and ganglioneuroma, maturing"
+      },
+      {
+       "id": "composite_pheochromocytoma_phe_3",
+       "label": "Kompozitni feohromocitom – feohromocitom i ganglioneuroblastom, intermiksni tip",
+       "label_en": "Composite pheochromocytoma – pheochromocytoma and ganglioneuroblastoma, intermixed type"
+      },
+      {
+       "id": "composite_pheochromocytoma_phe_4",
+       "label": "Kompozitni feohromocitom – feohromocitom i ganglioneuroblastom, nodularni tip",
+       "label_en": "Composite pheochromocytoma – pheochromocytoma and ganglioneuroblastoma, nodular type"
+      },
+      {
+       "id": "composite_pheochromocytoma_phe_5",
+       "label": "Kompozitni feohromocitom – feohromocitom i neuroblastom, nediferentovani tip",
+       "label_en": "Composite pheochromocytoma – pheochromocytoma and neuroblastoma, undifferentiated type"
+      },
+      {
+       "id": "composite_pheochromocytoma_phe_6",
+       "label": "Kompozitni feohromocitom – feohromocitom i neuroblastom, slabo diferentovani tip",
+       "label_en": "Composite pheochromocytoma – pheochromocytoma and neuroblastoma, poorly differentiated type"
+      },
+      {
+       "id": "composite_pheochromocytoma_phe_7",
+       "label": "Kompozitni feohromocitom – feohromocitom i neuroblastom, diferentujući tip",
+       "label_en": "Composite pheochromocytoma – pheochromocytoma and neuroblastoma, differentiating type"
+      },
+      {
+       "id": "composite_pheochromocytoma_phe_8",
+       "label": "Kompozitni feohromocitom – feohromocitom i neuroblastni tumor, NOS",
+       "label_en": "Composite pheochromocytoma – pheochromocytoma and neuroblastic tumor, NOS"
+      },
+      {
+       "id": "composite_pheochromocytoma_phe_9",
+       "label": "Kompozitni feohromocitom – feohromocitom i maligni tumor omotača perifernih nerava",
+       "label_en": "Composite pheochromocytoma – pheochromocytoma and malignant peripheral nerve sheath tumor"
+      },
+      {
+       "id": "composite_pheochromocytoma_oth",
+       "label": "Kompozitni feohromocitom – drugo (navesti)",
+       "label_en": "Composite pheochromocytoma – other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "other_histologic_type_not_list",
+       "label": "Drugi histološki tip koji nije naveden (navesti)",
+       "label_en": "Other histologic type not listed (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "histologic_type_of_additional_tumors_sel",
+     "label": "Histološki tip(ovi) dodatnih tumora (označiti sve",
+     "label_en": "Histologic Type(s) of Additional Tumors (select all",
+     "type": "header",
+     "required": true,
+     "show_if": {
+      "item": "histologic_type",
+      "in": [
+       "other_histologic_type_not_list"
+      ]
+     },
+     "hint": "obavezno samo ako je prisutno više tumora"
+    },
+    {
+     "id": "that_apply",
+     "label": "koje važe)",
+     "label_en": "that apply)",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "histologic_type",
+      "in": [
+       "other_histologic_type_not_list"
+      ]
+     },
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo (nema multiplih tumora)",
+       "label_en": "Not applicable (multiple tumors not present)",
+       "input": "text"
+      },
+      {
+       "id": "pheochromocytoma",
+       "label": "Feohromocitom (nadbubrežni paragangliom)",
+       "label_en": "Pheochromocytoma (adrenal paraganglioma)"
+      },
+      {
+       "id": "micro_pheochromocytoma",
+       "label": "Mikrofeohromocitom (nadbubrežni paragangliom manji od 1 cm)",
+       "label_en": "Micro-pheochromocytoma (subcentimeter adrenal paraganglioma)"
+      },
+      {
+       "id": "composite_paraganglioma_paraga",
+       "label": "Kompozitni paragangliom – paragangliom i ganglioneurom, zreli",
+       "label_en": "Composite paraganglioma – paraganglioma and ganglioneuroma, mature"
+      },
+      {
+       "id": "composite_paraganglioma_paraga_2",
+       "label": "Kompozitni paragangliom – paragangliom i ganglioneurom, sazrevajući",
+       "label_en": "Composite paraganglioma – paraganglioma and ganglioneuroma, maturing"
+      },
+      {
+       "id": "composite_paraganglioma_paraga_3",
+       "label": "Kompozitni paragangliom – paragangliom i ganglioneuroblastom, intermiksni tip",
+       "label_en": "Composite paraganglioma – paraganglioma and ganglioneuroblastoma, intermixed type"
+      },
+      {
+       "id": "composite_paraganglioma_paraga_4",
+       "label": "Kompozitni paragangliom – paragangliom i ganglioneuroblastom, nodularni tip",
+       "label_en": "Composite paraganglioma – paraganglioma and ganglioneuroblastoma, nodular type"
+      },
+      {
+       "id": "composite_paraganglioma_paraga_5",
+       "label": "Kompozitni paragangliom – paragangliom i neuroblastom, nediferentovani tip",
+       "label_en": "Composite paraganglioma – paraganglioma and neuroblastoma, undifferentiated type"
+      },
+      {
+       "id": "composite_paraganglioma_paraga_6",
+       "label": "Kompozitni paragangliom – paragangliom i neuroblastom, slabo diferentovani tip",
+       "label_en": "Composite paraganglioma – paraganglioma and neuroblastoma, poorly differentiated type"
+      },
+      {
+       "id": "composite_paraganglioma_paraga_7",
+       "label": "Kompozitni paragangliom – paragangliom i neuroblastom, diferentujući tip",
+       "label_en": "Composite paraganglioma – paraganglioma and neuroblastoma, differentiating type"
+      },
+      {
+       "id": "composite_paraganglioma_paraga_8",
+       "label": "Kompozitni paragangliom – paragangliom i neuroblastni tumor, NOS",
+       "label_en": "Composite paraganglioma – paraganglioma and neuroblastic tumor, NOS"
+      },
+      {
+       "id": "composite_paraganglioma_paraga_9",
+       "label": "Kompozitni paragangliom – paragangliom i maligni tumor omotača perifernih nerava",
+       "label_en": "Composite paraganglioma – paraganglioma and malignant peripheral nerve sheath tumor"
+      },
+      {
+       "id": "composite_paraganglioma_other",
+       "label": "Kompozitni paragangliom – drugo (navesti)",
+       "label_en": "Composite paraganglioma – other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "composite_pheochromocytoma_phe",
+       "label": "Kompozitni feohromocitom – feohromocitom i ganglioneurom, zreli",
+       "label_en": "Composite pheochromocytoma – pheochromocytoma and ganglioneuroma, mature"
+      },
+      {
+       "id": "composite_pheochromocytoma_phe_2",
+       "label": "Kompozitni feohromocitom – feohromocitom i ganglioneurom, sazrevajući",
+       "label_en": "Composite pheochromocytoma – pheochromocytoma and ganglioneuroma, maturing"
+      },
+      {
+       "id": "composite_pheochromocytoma_phe_3",
+       "label": "Kompozitni feohromocitom – feohromocitom i ganglioneuroblastom, intermiksni tip",
+       "label_en": "Composite pheochromocytoma – pheochromocytoma and ganglioneuroblastoma, intermixed type"
+      },
+      {
+       "id": "composite_pheochromocytoma_phe_4",
+       "label": "Kompozitni feohromocitom – feohromocitom i ganglioneuroblastom, nodularni tip",
+       "label_en": "Composite pheochromocytoma – pheochromocytoma and ganglioneuroblastoma, nodular type"
+      },
+      {
+       "id": "composite_pheochromocytoma_phe_5",
+       "label": "Kompozitni feohromocitom – feohromocitom i neuroblastom, nediferentovani tip",
+       "label_en": "Composite pheochromocytoma – pheochromocytoma and neuroblastoma, undifferentiated type"
+      },
+      {
+       "id": "composite_pheochromocytoma_phe_6",
+       "label": "Kompozitni feohromocitom – feohromocitom i neuroblastom, slabo diferentovani tip",
+       "label_en": "Composite pheochromocytoma – pheochromocytoma and neuroblastoma, poorly differentiated type"
+      },
+      {
+       "id": "composite_pheochromocytoma_phe_7",
+       "label": "Kompozitni feohromocitom – feohromocitom i neuroblastom, diferentujući tip",
+       "label_en": "Composite pheochromocytoma – pheochromocytoma and neuroblastoma, differentiating type"
+      },
+      {
+       "id": "composite_pheochromocytoma_phe_8",
+       "label": "Kompozitni feohromocitom – feohromocitom i neuroblastni tumor, NOS",
+       "label_en": "Composite pheochromocytoma – pheochromocytoma and neuroblastic tumor, NOS"
+      },
+      {
+       "id": "composite_pheochromocytoma_phe_9",
+       "label": "Kompozitni feohromocitom – feohromocitom i maligni tumor omotača perifernih nerava",
+       "label_en": "Composite pheochromocytoma – pheochromocytoma and malignant peripheral nerve sheath tumor"
+      },
+      {
+       "id": "composite_pheochromocytoma_oth",
+       "label": "Kompozitni feohromocitom – drugo (navesti)",
+       "label_en": "Composite pheochromocytoma – other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "other_histologic_type_not_list",
+       "label": "Drugi histološki tip koji nije naveden (navesti)",
+       "label_en": "Other histologic type not listed (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "histologic_type_comment",
+     "label": "Komentar histološkog tipa",
+     "label_en": "Histologic Type Comment",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "tumor_necrosis",
+     "label": "Nekroza tumora",
+     "label_en": "Tumor Necrosis",
+     "type": "choice",
+     "required": true,
+     "note": "C",
+     "options": [
+      {
+       "id": "not_identified",
+       "label": "Nije identifikovano",
+       "label_en": "Not identified",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "angioinvasion",
+     "label": "Angioinvazija (vaskularna invazija)",
+     "label_en": "Angioinvasion (vascular invasion)",
+     "type": "choice",
+     "required": true,
+     "note": "C",
+     "options": [
+      {
+       "id": "not_identified",
+       "label": "Nije identifikovano",
+       "label_en": "Not identified",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "lymphatic_invasion",
+     "label": "Limfna invazija",
+     "label_en": "Lymphatic Invasion",
+     "type": "choice",
+     "required": true,
+     "note": "C",
+     "options": [
+      {
+       "id": "not_identified",
+       "label": "Nije identifikovano",
+       "label_en": "Not identified",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "tumor_extent",
+     "label": "Proširenost tumora",
+     "label_en": "Tumor Extent",
+     "type": "multi",
+     "required": true,
+     "note": "C",
+     "options": [
+      {
+       "id": "tumor_confined_to_adrenal_with",
+       "label": "Tumor ograničen na nadbubrežnu žlezdu, bez invazije kapsule ili peritumorskog mekog tkiva",
+       "label_en": "Tumor confined to adrenal with no adrenal capsule invasion or no peritumoral soft tissue invasion"
+      },
+      {
+       "id": "adrenal_capsule_invasion_witho",
+       "label": "Invazija kapsule nadbubrežne žlezde bez ekstraadrenalnog širenja tumora",
+       "label_en": "Adrenal capsule invasion without extra-adrenal tumor spread"
+      },
+      {
+       "id": "peri_adrenal_or_peri_tumoral_s",
+       "label": "Invazija periadrenalnog ili peritumorskog mekog tkiva",
+       "label_en": "Peri-adrenal or peri-tumoral soft tissue invasion"
+      },
+      {
+       "id": "adjacent_organ_tissue_invasion",
+       "label": "Invazija susednih organa / tkiva (npr. jetra, pankreas, slezina, bubreg) (navesti)",
+       "label_en": "Adjacent organ / tissue invasion (e.g., liver, pancreas, spleen, kidney) (specify)",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "tumor_proliferative_activity",
+     "label": "Proliferativna aktivnost tumora",
+     "label_en": "Tumor Proliferative Activity",
+     "type": "header",
+     "required": true,
+     "note": "D"
+    },
+    {
+     "id": "ki_67_labeling_index",
+     "label": "Ki-67 indeks obeležavanja",
+     "label_en": "Ki-67 Labeling Index",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "microscopic_examination_is_not_allowed",
+     "label": "mikroskopska procena „od oka” nije dozvoljena.",
+     "label_en": "microscopic examination (also known as eyeballing) is not allowed.",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "specify_ki_67_percentage",
+       "label": "Navesti procenat Ki-67",
+       "label_en": "Specify Ki-67 percentage",
+       "input": "number"
+      },
+      {
+       "id": "pending",
+       "label": "U toku (navesti)",
+       "label_en": "Pending (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "ki_67_methodology",
+     "label": "Metodologija Ki-67",
+     "label_en": "Ki-67 Methodology",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "microscopic_examination_is_not_allowed",
+      "in": [
+       "specify_ki_67_percentage"
+      ]
+     },
+     "options": [
+      {
+       "id": "manual_count",
+       "label": "Ručno brojanje",
+       "label_en": "Manual count"
+      },
+      {
+       "id": "automated_image_analysis",
+       "label": "Automatizovana analiza slike",
+       "label_en": "Automated image analysis"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "mitotic_count",
+     "label": "Broj mitoza",
+     "label_en": "Mitotic Count",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "specify_number_of_mitoses_per",
+       "label": "Navesti broj mitoza na 2 mm²",
+       "label_en": "Specify number of mitoses per 2 mm2",
+       "input": "number"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    }
+   ],
+   "note": "C"
+  },
+  {
+   "id": "margins",
+   "title": "Margine",
+   "items": [
+    {
+     "id": "margin_status",
+     "label": "Status margina",
+     "label_en": "Margin Status",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "all_margins_negative_for_tumor",
+       "label": "Sve margine negativne na tumor",
+       "label_en": "All margins negative for tumor"
+      },
+      {
+       "id": "tumor_present_at_margin",
+       "label": "Tumor prisutan na margini",
+       "label_en": "Tumor present at margin"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "distance_from_tumor_to_closest_margin",
+     "label": "Udaljenost tumora od najbliže margine",
+     "label_en": "Distance from Tumor to Closest Margin",
+     "type": "header",
+     "required": false,
+     "show_if": {
+      "item": "margin_status",
+      "in": [
+       "all_margins_negative_for_tumor"
+      ]
+     }
+    },
+    {
+     "id": "specify_in_millimeters",
+     "label": "Navesti u milimetrima (mm)",
+     "label_en": "Specify in Millimeters (mm)",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "margin_status",
+      "in": [
+       "all_margins_negative_for_tumor"
+      ]
+     },
+     "options": [
+      {
+       "id": "exact_distance",
+       "label": "Tačna udaljenost",
+       "label_en": "Exact distance",
+       "input": "number",
+       "unit": "mm"
+      },
+      {
+       "id": "at_least",
+       "label": "Najmanje",
+       "label_en": "At least",
+       "input": "number",
+       "unit": "mm"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "margin_involved_by_tumor",
+     "label": "Margine zahvaćene tumorom",
+     "label_en": "Margin(s) Involved by Tumor",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "margin_status",
+      "in": [
+       "tumor_present_at_margin"
+      ]
+     },
+     "options": [
+      {
+       "id": "specify_involved_margin",
+       "label": "Navesti zahvaćene margine",
+       "label_en": "Specify involved margin(s)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "margin_comment",
+     "label": "Komentar margina",
+     "label_en": "Margin Comment",
+     "type": "text",
+     "required": false
+    }
+   ]
+  },
+  {
+   "id": "regional_lymph_nodes",
+   "title": "Regionalni limfni čvorovi",
+   "items": [
+    {
+     "id": "regional_lymph_node_status",
+     "label": "Status regionalnih limfnih čvorova",
+     "label_en": "Regional Lymph Node Status",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo (regionalni limfni čvorovi nisu dostavljeni ili nađeni)",
+       "label_en": "Not applicable (no regional lymph nodes submitted or found)"
+      },
+      {
+       "id": "regional_lymph_nodes_present_a",
+       "label": "Regionalni limfni čvorovi prisutni – svi regionalni limfni čvorovi negativni na tumor",
+       "label_en": "Regional lymph nodes present – all regional lymph nodes negative for tumor"
+      },
+      {
+       "id": "regional_lymph_nodes_present_t",
+       "label": "Regionalni limfni čvorovi prisutni – tumor prisutan u regionalnim limfnim čvorovima",
+       "label_en": "Regional lymph nodes present – tumor present in regional lymph node(s)"
+      },
+      {
+       "id": "regional_lymph_nodes_present_o",
+       "label": "Regionalni limfni čvorovi prisutni – drugo (navesti)",
+       "label_en": "Regional lymph nodes present – other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "regional_lymph_nodes_present_c",
+       "label": "Regionalni limfni čvorovi prisutni – ne može se odrediti (objasniti)",
+       "label_en": "Regional lymph nodes present – cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "number_of_lymph_nodes_with_tumor",
+     "label": "Broj limfnih čvorova sa tumorom",
+     "label_en": "Number of Lymph Nodes with Tumor",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "regional_lymph_node_status",
+      "in": [
+       "regional_lymph_nodes_present_t"
+      ]
+     },
+     "options": [
+      {
+       "id": "exact_number",
+       "label": "Tačan broj (navesti)",
+       "label_en": "Exact number (specify)",
+       "input": "number"
+      },
+      {
+       "id": "at_least",
+       "label": "Najmanje (navesti)",
+       "label_en": "At least (specify)",
+       "input": "number"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "number_of_lymph_nodes_examined",
+     "label": "Broj pregledanih limfnih čvorova",
+     "label_en": "Number of Lymph Nodes Examined",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "regional_lymph_node_status",
+      "in": [
+       "regional_lymph_nodes_present_a",
+       "regional_lymph_nodes_present_t",
+       "regional_lymph_nodes_present_o",
+       "regional_lymph_nodes_present_c"
+      ]
+     },
+     "options": [
+      {
+       "id": "exact_number",
+       "label": "Tačan broj (navesti)",
+       "label_en": "Exact number (specify)",
+       "input": "number"
+      },
+      {
+       "id": "at_least",
+       "label": "Najmanje (navesti)",
+       "label_en": "At least (specify)",
+       "input": "number"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "regional_lymph_node_comment",
+     "label": "Komentar regionalnih limfnih čvorova",
+     "label_en": "Regional Lymph Node Comment",
+     "type": "text",
+     "required": false
+    }
+   ]
+  },
+  {
+   "id": "distant_metastasis",
+   "title": "Udaljene metastaze",
+   "items": [
+    {
+     "id": "distant_site_involved_if_applicable",
+     "label": "Zahvaćena udaljena mesta, ako je primenljivo",
+     "label_en": "Distant Site(s) Involved, if applicable",
+     "type": "multi",
+     "required": true,
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "bone",
+       "label": "Kost",
+       "label_en": "Bone",
+       "input": "text"
+      },
+      {
+       "id": "liver",
+       "label": "Jetra",
+       "label_en": "Liver",
+       "input": "text"
+      },
+      {
+       "id": "lung",
+       "label": "Pluća",
+       "label_en": "Lung",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    }
+   ],
+   "note": "E"
+  },
+  {
+   "id": "ptnm",
+   "title": "pTNM klasifikacija (AJCC 8. izdanje)",
+   "items": [
+    {
+     "id": "modified_classification",
+     "label": "Modifikovana klasifikacija",
+     "label_en": "Modified Classification",
+     "type": "multi",
+     "required": true,
+     "hint": "obavezno samo ako je primenljivo",
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "y",
+       "label": "y (nakon neoadjuvantne terapije)",
+       "label_en": "y (post-neoadjuvant therapy)"
+      },
+      {
+       "id": "r",
+       "label": "r (recidiv)",
+       "label_en": "r (recurrence)"
+      }
+     ]
+    },
+    {
+     "id": "pt_category",
+     "label": "pT kategorija",
+     "label_en": "pT Category",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "pt_not_assigned",
+       "label": "pT nije dodeljen (ne može se odrediti na osnovu dostupnih patoloških podataka)",
+       "label_en": "pT not assigned (cannot be determined based on available pathological information)",
+       "code": "pTX"
+      },
+      {
+       "id": "pt1_pheochromocytoma_less_than",
+       "label": "pT1: feohromocitom manji od 5 cm u najvećoj dimenziji, bez ekstraadrenalne invazije",
+       "label_en": "pT1: Pheochromocytoma less than 5 cm in greatest dimension, no extra-adrenal invasion",
+       "code": "pT1"
+      },
+      {
+       "id": "pt2_pheochromocytoma_greater_t",
+       "label": "pT2: feohromocitom 5 cm ili veći ili simpatički paragangliom bilo koje veličine, bez ekstraadrenalne invazije",
+       "label_en": "pT2: Pheochromocytoma greater than or equal to 5 cm or paraganglioma-sympathetic of any size, no extra-adrenal invasion",
+       "code": "pT2"
+      },
+      {
+       "id": "pt3_tumor_any_size_with_invasi",
+       "label": "pT3: tumor bilo koje veličine sa invazijom okolnih organa / tkiva (npr. jetra, pankreas, slezina, bubrezi)",
+       "label_en": "pT3: Tumor any size with invasion into surrounding organs / tissues (e.g., liver, pancreas, spleen, kidneys)",
+       "code": "pT3"
+      }
+     ]
+    },
+    {
+     "id": "t_suffix",
+     "label": "T sufiks",
+     "label_en": "T Suffix",
+     "type": "choice",
+     "required": true,
+     "hint": "obavezno samo ako je primenljivo",
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "multiple_primary_synchronous_t",
+       "label": "(m) multipli sinhroni primarni tumori u istom organu",
+       "label_en": "(m) multiple primary synchronous tumors in a single organ"
+      }
+     ]
+    },
+    {
+     "id": "pn_category",
+     "label": "pN kategorija",
+     "label_en": "pN Category",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "pn_not_assigned",
+       "label": "pN nije dodeljen (limfni čvorovi nisu dostavljeni ili nađeni)",
+       "label_en": "pN not assigned (no nodes submitted or found)",
+       "code": "pNX"
+      },
+      {
+       "id": "pn_not_assigned_2",
+       "label": "pN nije dodeljen (ne može se odrediti na osnovu dostupnih patoloških podataka)",
+       "label_en": "pN not assigned (cannot be determined based on available pathological information)",
+       "code": "pNX"
+      },
+      {
+       "id": "pn0_no_lymph_node_metastasis",
+       "label": "pN0: bez metastaza u limfnim čvorovima",
+       "label_en": "pN0: No lymph node metastasis",
+       "code": "pN0"
+      },
+      {
+       "id": "pn1_regional_lymph_node_metast",
+       "label": "pN1: metastaze u regionalnim limfnim čvorovima",
+       "label_en": "pN1: Regional lymph node metastasis",
+       "code": "pN1"
+      }
+     ]
+    },
+    {
+     "id": "pm_category",
+     "label": "pM kategorija",
+     "label_en": "pM Category",
+     "type": "choice",
+     "required": true,
+     "hint": "obavezno samo ako je patološki potvrđeno",
+     "options": [
+      {
+       "id": "not_applicable_pm_cannot_be_de",
+       "label": "Nije primenljivo – pM se ne može odrediti iz dostavljenog materijala",
+       "label_en": "Not applicable - pM cannot be determined from the submitted specimen(s)"
+      },
+      {
+       "id": "pm1a_distant_metastasis_to_onl",
+       "label": "pM1a: udaljene metastaze samo u kostima",
+       "label_en": "pM1a: Distant metastasis to only bone",
+       "code": "pM1a"
+      },
+      {
+       "id": "pm1b_distant_metastasis_to_onl",
+       "label": "pM1b: udaljene metastaze samo u udaljenim limfnim čvorovima / jetri ili plućima",
+       "label_en": "pM1b: Distant metastasis to only distant lymph nodes / liver or lung",
+       "code": "pM1b"
+      },
+      {
+       "id": "pm1c_distant_metastasis_to_bon",
+       "label": "pM1c: udaljene metastaze u kostima i na više drugih mesta",
+       "label_en": "pM1c: Distant metastasis to bone plus multiple other sites",
+       "code": "pM1c"
+      },
+      {
+       "id": "pm1",
+       "label": "pM1 (potkategorija se ne može odrediti)",
+       "label_en": "pM1 (subcategory cannot be determined)",
+       "code": "pM1"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "additional_findings",
+   "title": "Dodatni nalazi",
+   "items": [
+    {
+     "id": "adrenal_medullary_hyperplasia",
+     "label": "Hiperplazija srži nadbubrežne žlezde",
+     "label_en": "Adrenal Medullary Hyperplasia",
+     "type": "choice",
+     "required": true,
+     "hint": "obavezno za sve preparate adrenalektomije",
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "additional_findings",
+     "label": "Dodatni nalazi",
+     "label_en": "Additional Findings",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "none_identified",
+       "label": "Nije identifikovano",
+       "label_en": "None identified"
+      },
+      {
+       "id": "other_tumors",
+       "label": "Drugi tumori (navesti)",
+       "label_en": "Other tumors (specify)",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    }
+   ],
+   "note": "G"
+  },
+  {
+   "id": "special_studies",
+   "title": "Posebne studije",
+   "items": [
+    {
+     "id": "keratins",
+     "label": "Keratini (npr. keratin niske molekulske mase, AE1 / AE3)",
+     "label_en": "Keratins (e.g., low molecular weight keratin, AE1 / AE3)",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "positive",
+       "label": "Pozitivno (navesti)",
+       "label_en": "Positive (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "chromogranin_a",
+     "label": "Hromogranin-A",
+     "label_en": "Chromogranin-A",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "tyrosine_hydroxylase",
+     "label": "Tirozin-hidroksilaza",
+     "label_en": "Tyrosine Hydroxylase",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "gata3",
+     "label": "GATA3",
+     "label_en": "GATA3",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "s100_and_or_sox10_positive_sustentacular",
+     "label": "S100 i/ili SOX10-pozitivna mreža sustentakularnih ćelija",
+     "label_en": "S100 and / or SOX10-positive Sustentacular Cell Network",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "not_identified",
+       "label": "Nije identifikovano",
+       "label_en": "Not identified"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "sdhb",
+     "label": "SDHB",
+     "label_en": "SDHB",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "loss",
+       "label": "Gubitak (deficijentno)",
+       "label_en": "Loss (deficient)"
+      },
+      {
+       "id": "retained",
+       "label": "Očuvano (normalno bojenje)",
+       "label_en": "Retained (normal staining)"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "alpha_inhibin",
+     "label": "Alfa-inhibin",
+     "label_en": "Alpha-inhibin",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "caix",
+     "label": "CAIX",
+     "label_en": "CAIX",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "fh",
+     "label": "FH",
+     "label_en": "FH",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "loss",
+       "label": "Gubitak (deficijentno)",
+       "label_en": "Loss (deficient)"
+      },
+      {
+       "id": "retained",
+       "label": "Očuvano (normalno bojenje)",
+       "label_en": "Retained (normal staining)"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "2_sc",
+     "label": "2-SC",
+     "label_en": "2-SC",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "atrx",
+     "label": "ATRX",
+     "label_en": "ATRX",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "loss",
+       "label": "Gubitak (deficijentno)",
+       "label_en": "Loss (deficient)"
+      },
+      {
+       "id": "retained",
+       "label": "Očuvano (normalno bojenje)",
+       "label_en": "Retained (normal staining)"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "other_markers",
+     "label": "Drugi markeri (ponoviti ovaj odeljak za do 10 markera)",
+     "label_en": "Other Markers (repeat this section for up to 10 markers)",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "other_marker",
+     "label": "Drugi marker (navesti)",
+     "label_en": "Other Marker (specify)",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "specify_results",
+     "label": "Navesti rezultate",
+     "label_en": "Specify Results",
+     "type": "text",
+     "required": true
+    }
+   ],
+   "note": "H"
+  },
+  {
+   "id": "comments",
+   "title": "Komentari",
+   "items": [
+    {
+     "id": "comment",
+     "label": "Komentar(i)",
+     "label_en": "Comment(s)",
+     "type": "text",
+     "required": true
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,1359 @@
+{
+ "id": "pleurapericard",
+ "title": "Difuzni pleuralni mezoteliom",
+ "report_title": "Sinoptički izveštaj: difuzni pleuralni mezoteliom",
+ "source": "CAP PleuraPericard 5.0.1.0",
+ "version": "5.0.1.0-sr1-auto",
+ "staging": "AJCC 9",
+ "summary": "tnm",
+ "category": "Grudni koš",
+ "kind": "Resekcija",
+ "cap_file": "PleuraPericard_5.0.1.0.REL_CAPCP.docx",
+ "auto_converted": true,
+ "notes": {},
+ "sections": [
+  {
+   "id": "clinical",
+   "title": "Klinički podaci",
+   "items": [
+    {
+     "id": "clinical_history",
+     "label": "Klinička anamneza",
+     "label_en": "Clinical History",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "neoadjuvant_therapy_performed",
+       "label": "Sprovedena neoadjuvantna terapija (navesti tip, ako je poznat)",
+       "label_en": "Neoadjuvant therapy performed (specify type, if known)",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "specimen",
+   "title": "Preparat",
+   "items": [
+    {
+     "id": "procedure",
+     "label": "Procedura",
+     "label_en": "Procedure",
+     "type": "multi",
+     "required": true,
+     "options": [
+      {
+       "id": "extrapleural_pneumonectomy",
+       "label": "Ekstrapleuralna pneumonektomija",
+       "label_en": "Extrapleural pneumonectomy"
+      },
+      {
+       "id": "extended_pleurectomy_decortica",
+       "label": "Proširena pleurektomija / dekortikacija",
+       "label_en": "Extended pleurectomy / decortication"
+      },
+      {
+       "id": "pleurectomy_decortication",
+       "label": "Pleurektomija / dekortikacija",
+       "label_en": "Pleurectomy / decortication"
+      },
+      {
+       "id": "partial_pleurectomy",
+       "label": "Parcijalna pleurektomija",
+       "label_en": "Partial pleurectomy"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "not_specified",
+       "label": "Nije navedeno",
+       "label_en": "Not specified"
+      }
+     ]
+    },
+    {
+     "id": "specimen_laterality",
+     "label": "Lateralnost preparata",
+     "label_en": "Specimen Laterality",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "not_specified",
+       "label": "Nije navedeno",
+       "label_en": "Not specified"
+      }
+     ]
+    }
+   ],
+   "note": "A"
+  },
+  {
+   "id": "tumor",
+   "title": "Tumor",
+   "items": [
+    {
+     "id": "tumor_focality",
+     "label": "Fokalnost tumora",
+     "label_en": "Tumor Focality",
+     "type": "choice",
+     "required": true,
+     "note": "B",
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "tumor_site",
+     "label": "Lokalizacija tumora",
+     "label_en": "Tumor Site",
+     "type": "multi",
+     "required": true,
+     "options": [
+      {
+       "id": "parietal_pleura",
+       "label": "Parijetalna pleura",
+       "label_en": "Parietal pleura",
+       "input": "text"
+      },
+      {
+       "id": "visceral_pleura",
+       "label": "Visceralna pleura",
+       "label_en": "Visceral pleura",
+       "input": "text"
+      },
+      {
+       "id": "diaphragm",
+       "label": "Dijafragma",
+       "label_en": "Diaphragm",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "not_specified",
+       "label": "Nije navedeno",
+       "label_en": "Not specified"
+      }
+     ]
+    },
+    {
+     "id": "tumor_size",
+     "label": "Veličina tumora (samo za lokalizovane tumore)",
+     "label_en": "Tumor Size (for localized tumors only)",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "greatest_dimension_in_centimet",
+       "label": "Najveća dimenzija u centimetrima (cm)",
+       "label_en": "Greatest dimension in Centimeters (cm)",
+       "input": "number",
+       "unit": "cm"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "additional_dimension_in_centimeters",
+     "label": "Dodatna dimenzija u centimetrima (cm)",
+     "label_en": "Additional Dimension in Centimeters (cm)",
+     "type": "text",
+     "required": false,
+     "show_if": {
+      "item": "tumor_size",
+      "in": [
+       "greatest_dimension_in_centimet"
+      ]
+     }
+    },
+    {
+     "id": "histologic_type",
+     "label": "Histološki tip",
+     "label_en": "Histologic Type",
+     "type": "choice",
+     "required": true,
+     "note": "C",
+     "options": [
+      {
+       "id": "epithelioid_mesothelioma",
+       "label": "Epiteloidni mezoteliom",
+       "label_en": "Epithelioid mesothelioma"
+      },
+      {
+       "id": "sarcomatoid_mesothelioma",
+       "label": "Sarkomatoidni mezoteliom",
+       "label_en": "Sarcomatoid mesothelioma"
+      },
+      {
+       "id": "biphasic_mesothelioma",
+       "label": "Bifazni mezoteliom",
+       "label_en": "Biphasic mesothelioma"
+      },
+      {
+       "id": "other_histologic_type_not_list",
+       "label": "Drugi histološki tip koji nije naveden (navesti)",
+       "label_en": "Other histologic type not listed (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "architectural_pattern",
+     "label": "Arhitektonski obrazac (procenti moraju ukupno iznositi 100%)",
+     "label_en": "Architectural Pattern (percentages must total 100%)",
+     "type": "multi",
+     "required": false,
+     "show_if": {
+      "item": "histologic_type",
+      "in": [
+       "epithelioid_mesothelioma"
+      ]
+     },
+     "options": [
+      {
+       "id": "tubulopapillary",
+       "label": "Tubulopapilarni",
+       "label_en": "Tubulopapillary",
+       "input": "text"
+      },
+      {
+       "id": "trabecular",
+       "label": "Trabekularni",
+       "label_en": "Trabecular",
+       "input": "text"
+      },
+      {
+       "id": "adenomatoid",
+       "label": "Adenomatoidni",
+       "label_en": "Adenomatoid",
+       "input": "text"
+      },
+      {
+       "id": "solid",
+       "label": "Solidno",
+       "label_en": "Solid",
+       "input": "text"
+      },
+      {
+       "id": "micropapillary",
+       "label": "Mikropapilarni",
+       "label_en": "Micropapillary",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "cytological_features",
+     "label": "Citološke karakteristike",
+     "label_en": "Cytological Features",
+     "type": "choice",
+     "required": false,
+     "show_if": {
+      "item": "histologic_type",
+      "in": [
+       "epithelioid_mesothelioma"
+      ]
+     },
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "small_cell",
+       "label": "Sitnoćelijski",
+       "label_en": "Small cell"
+      },
+      {
+       "id": "clear_cell",
+       "label": "Svetloćelijski",
+       "label_en": "Clear cell"
+      },
+      {
+       "id": "signet_ring",
+       "label": "Prsten pečatnjaka",
+       "label_en": "Signet ring",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "stromal_features",
+     "label": "Stromalne karakteristike",
+     "label_en": "Stromal Features",
+     "type": "multi",
+     "required": false,
+     "show_if": {
+      "item": "histologic_type",
+      "in": [
+       "epithelioid_mesothelioma"
+      ]
+     },
+     "options": [
+      {
+       "id": "myxoid_predominant",
+       "label": "Pretežno miksoidni",
+       "label_en": "Myxoid predominant"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "cytological_features_2",
+     "label": "Citološke karakteristike",
+     "label_en": "Cytological Features",
+     "type": "choice",
+     "required": false,
+     "show_if": {
+      "item": "histologic_type",
+      "in": [
+       "sarcomatoid_mesothelioma"
+      ]
+     },
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "stromal_features_2",
+     "label": "Stromalne karakteristike",
+     "label_en": "Stromal Features",
+     "type": "choice",
+     "required": false,
+     "show_if": {
+      "item": "histologic_type",
+      "in": [
+       "sarcomatoid_mesothelioma"
+      ]
+     },
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "with_heterologous_differentiat",
+       "label": "Sa heterologom diferencijacijom",
+       "label_en": "With heterologous differentiation"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "percentage_of_sarcomatoid_pattern",
+     "label": "Procenat sarkomatoidnog obrasca",
+     "label_en": "Percentage of Sarcomatoid Pattern",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "histologic_type",
+      "in": [
+       "biphasic_mesothelioma"
+      ]
+     },
+     "options": [
+      {
+       "id": "specify_percentage",
+       "label": "Navesti procenat",
+       "label_en": "Specify percentage",
+       "input": "number"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined"
+      }
+     ]
+    },
+    {
+     "id": "histologic_type_comment",
+     "label": "Komentar histološkog tipa",
+     "label_en": "Histologic Type Comment",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "nuclear_atypia_score",
+     "label": "Skor nuklearne atipije",
+     "label_en": "Nuclear Atypia Score",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "1",
+       "label": "1 (blago)",
+       "label_en": "1 (mild)"
+      },
+      {
+       "id": "2",
+       "label": "2 (umereno)",
+       "label_en": "2 (moderate)"
+      },
+      {
+       "id": "3",
+       "label": "3 (teško)",
+       "label_en": "3 (severe)"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "mitotic_count_score",
+     "label": "Skor broja mitoza",
+     "label_en": "Mitotic Count Score",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "1",
+       "label": "1 (nizak, do 1 mitoze na 2 mm²)",
+       "label_en": "1 (low, up to 1 mitosis per 2 mm2)"
+      },
+      {
+       "id": "2",
+       "label": "2 (intermedijarni, 2 do 4 mitoze na 2 mm²)",
+       "label_en": "2 (intermediate, 2 to 4 mitoses per 2 mm2)"
+      },
+      {
+       "id": "3",
+       "label": "3 (visok, 5 ili više mitoza na 2 mm²)",
+       "label_en": "3 (high, 5 or more mitoses per 2 mm2)"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "nuclear_grade",
+     "label": "Nuklearni gradus (zbir skorova nuklearne atipije i broja mitoza)",
+     "label_en": "Nuclear Grade# (sum of nuclear atypia and mitotic count scores)",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "1",
+       "label": "1 (zbir skorova 2 ili 3)",
+       "label_en": "1 (sum score of 2 or 3)"
+      },
+      {
+       "id": "2",
+       "label": "2 (zbir skorova 4 ili 5)",
+       "label_en": "2 (sum score of 4 or 5)"
+      },
+      {
+       "id": "3",
+       "label": "3 (zbir skorova 6)",
+       "label_en": "3 (sum score of 6)"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "necrosis",
+     "label": "Nekroza",
+     "label_en": "Necrosis",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "not_identified",
+       "label": "Nije identifikovano",
+       "label_en": "Not identified",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "histologic_grade",
+     "label": "Histološki gradus",
+     "label_en": "Histologic Grade",
+     "type": "choice",
+     "required": true,
+     "note": "D",
+     "hint": "obavezno samo za epiteloidni mezoteliom",
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "low_grade",
+       "label": "Nizak gradus (nuklearni gradus 1 i 2 bez nekroze)",
+       "label_en": "Low grade (nuclear grades 1 and 2 without necrosis)"
+      },
+      {
+       "id": "high_grade",
+       "label": "Visok gradus (nuklearni gradus 2 sa nekrozom ili nuklearni gradus 3 sa ili bez nekroze)",
+       "label_en": "High grade (nuclear grade 2 with necrosis, or nuclear grade 3 with or without necrosis)"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "tumor_extent",
+     "label": "Proširenost tumora",
+     "label_en": "Tumor Extent",
+     "type": "multi",
+     "required": true,
+     "note": "E",
+     "options": [
+      {
+       "id": "limited_to_parietal_pleura_wit",
+       "label": "Ograničen na parijetalnu pleuru bez zahvatanja ipsilateralne visceralne, medijastinalne ili dijafragmalne pleure",
+       "label_en": "Limited to parietal pleura without involvement of ipsilateral visceral, mediastinal, or diaphragmatic pleura"
+      },
+      {
+       "id": "limited_to_parietal_pleura_wit_2",
+       "label": "Ograničen na parijetalnu pleuru sa fokalnim zahvatanjem ipsilateralne visceralne, medijastinalne ili dijafragmalne pleure",
+       "label_en": "Limited to parietal pleura with focal involvement of ipsilateral visceral, mediastinal, or diaphragmatic pleura"
+      },
+      {
+       "id": "all_ipsilateral_pleural_surfac",
+       "label": "Sve ipsilateralne pleuralne površine (uključujući fisuru)",
+       "label_en": "All ipsilateral pleural surfaces (including fissure)"
+      },
+      {
+       "id": "diaphragmatic_muscle",
+       "label": "Mišić dijafragme",
+       "label_en": "Diaphragmatic muscle"
+      },
+      {
+       "id": "lung_parenchyma",
+       "label": "Plućni parenhim",
+       "label_en": "Lung parenchyma"
+      },
+      {
+       "id": "endothoracic_fascia",
+       "label": "Endotorakalna fascija",
+       "label_en": "Endothoracic fascia"
+      },
+      {
+       "id": "mediastinal_fat",
+       "label": "Medijastinalno masno tkivo",
+       "label_en": "Mediastinal fat"
+      },
+      {
+       "id": "soft_tissues_of_chest_wall_in",
+       "label": "Meka tkiva zida grudnog koša, u jednom žarištu",
+       "label_en": "Soft tissues of chest wall in a solitary focus"
+      },
+      {
+       "id": "soft_tissues_of_chest_wall_dif",
+       "label": "Meka tkiva zida grudnog koša, difuzno ili u više žarišta",
+       "label_en": "Soft tissues of chest wall diffusely or in multiple foci"
+      },
+      {
+       "id": "into_but_not_through_the_peric",
+       "label": "U perikard, ali ne kroz perikard",
+       "label_en": "Into but not through the pericardium"
+      },
+      {
+       "id": "rib",
+       "label": "Rebro(a)",
+       "label_en": "Rib(s)"
+      },
+      {
+       "id": "mediastinal_organ",
+       "label": "Medijastinalni organ(i) (navesti)",
+       "label_en": "Mediastinal organ(s) (specify)",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      },
+      {
+       "id": "no_evidence_of_primary_tumor",
+       "label": "Nema dokaza primarnog tumora",
+       "label_en": "No evidence of primary tumor"
+      }
+     ]
+    },
+    {
+     "id": "treatment_effect",
+     "label": "Efekat terapije",
+     "label_en": "Treatment Effect",
+     "type": "choice",
+     "required": true,
+     "note": "F",
+     "options": [
+      {
+       "id": "no_known_presurgical_therapy",
+       "label": "Bez poznate preoperativne terapije",
+       "label_en": "No known presurgical therapy"
+      },
+      {
+       "id": "not_identified",
+       "label": "Nije identifikovano",
+       "label_en": "Not identified",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "percentage_of_residual_viable_tumor",
+     "label": "Procenat rezidualnog vijabilnog tumora",
+     "label_en": "Percentage of Residual Viable Tumor",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "treatment_effect",
+      "in": [
+       "not_identified"
+      ]
+     },
+     "options": [
+      {
+       "id": "specify_percentage",
+       "label": "Navesti procenat",
+       "label_en": "Specify percentage",
+       "input": "number"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined"
+      }
+     ]
+    },
+    {
+     "id": "tumor_comment",
+     "label": "Komentar tumora",
+     "label_en": "Tumor Comment",
+     "type": "text",
+     "required": false
+    }
+   ]
+  },
+  {
+   "id": "margins",
+   "title": "Margine",
+   "items": [
+    {
+     "id": "margin_status",
+     "label": "Status margina",
+     "label_en": "Margin Status",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "all_margins_negative_for_mesot",
+       "label": "Sve margine negativne na mezoteliom",
+       "label_en": "All margins negative for mesothelioma"
+      },
+      {
+       "id": "mesothelioma_present_at_margin",
+       "label": "Mezoteliom prisutan na margini",
+       "label_en": "Mesothelioma present at margin"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      },
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      }
+     ]
+    },
+    {
+     "id": "margin_involved_by_mesothelioma",
+     "label": "Margine zahvaćene mezoteliomom",
+     "label_en": "Margin(s) Involved by Mesothelioma",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "margin_status",
+      "in": [
+       "mesothelioma_present_at_margin"
+      ]
+     },
+     "options": [
+      {
+       "id": "specify_involved_margin",
+       "label": "Navesti zahvaćene margine",
+       "label_en": "Specify involved margin(s)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "margin_comment",
+     "label": "Komentar margina",
+     "label_en": "Margin Comment",
+     "type": "text",
+     "required": false
+    }
+   ],
+   "note": "G"
+  },
+  {
+   "id": "regional_lymph_nodes",
+   "title": "Regionalni limfni čvorovi",
+   "items": [
+    {
+     "id": "regional_lymph_node_status",
+     "label": "Status regionalnih limfnih čvorova",
+     "label_en": "Regional Lymph Node Status",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo (regionalni limfni čvorovi nisu dostavljeni ili nađeni)",
+       "label_en": "Not applicable (no regional lymph nodes submitted or found)"
+      },
+      {
+       "id": "regional_lymph_nodes_present_a",
+       "label": "Regionalni limfni čvorovi prisutni – svi regionalni limfni čvorovi negativni na tumor",
+       "label_en": "Regional lymph nodes present – all regional lymph nodes negative for tumor"
+      },
+      {
+       "id": "regional_lymph_nodes_present_t",
+       "label": "Regionalni limfni čvorovi prisutni – tumor prisutan u regionalnim limfnim čvorovima",
+       "label_en": "Regional lymph nodes present – tumor present in regional lymph node(s)"
+      },
+      {
+       "id": "regional_lymph_nodes_present_o",
+       "label": "Regionalni limfni čvorovi prisutni – drugo (navesti)",
+       "label_en": "Regional lymph nodes present – other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "regional_lymph_nodes_present_c",
+       "label": "Regionalni limfni čvorovi prisutni – ne može se odrediti (objasniti)",
+       "label_en": "Regional lymph nodes present – cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "nodal_site_with_tumor",
+     "label": "Mesta limfnih čvorova sa tumorom",
+     "label_en": "Nodal Site(s) with Tumor",
+     "type": "multi",
+     "required": true,
+     "show_if": {
+      "item": "regional_lymph_node_status",
+      "in": [
+       "regional_lymph_nodes_present_t"
+      ]
+     },
+     "options": [
+      {
+       "id": "bronchopulmonary",
+       "label": "Bronhopulmonalni",
+       "label_en": "Bronchopulmonary",
+       "input": "text"
+      },
+      {
+       "id": "hilar",
+       "label": "Hilusna",
+       "label_en": "Hilar",
+       "input": "text"
+      },
+      {
+       "id": "ipsilateral_mediastinal",
+       "label": "Ipsilateralni medijastinalni (uključujući unutrašnje mamarne, perifrenične, perikardne i interkostalne čvorove)",
+       "label_en": "Ipsilateral mediastinal (including internal mammary, peridiaphragmatic, pericardial fat pad, or intercostal nodes)",
+       "input": "text"
+      },
+      {
+       "id": "contralateral_mediastinal",
+       "label": "Kontralateralni medijastinalni (uključujući unutrašnje mamarne, perifrenične, perikardne i interkostalne čvorove)",
+       "label_en": "Contralateral mediastinal (including internal mammary, peridiaphragmatic, pericardial fat pad, or intercostal nodes)",
+       "input": "text"
+      },
+      {
+       "id": "supraclavicular",
+       "label": "Supraklavikularni",
+       "label_en": "Supraclavicular",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "number_of_lymph_nodes_with_tumor",
+     "label": "Broj limfnih čvorova sa tumorom",
+     "label_en": "Number of Lymph Nodes with Tumor",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "regional_lymph_node_status",
+      "in": [
+       "regional_lymph_nodes_present_t"
+      ]
+     },
+     "options": [
+      {
+       "id": "exact_number",
+       "label": "Tačan broj (navesti)",
+       "label_en": "Exact number (specify)",
+       "input": "number"
+      },
+      {
+       "id": "at_least",
+       "label": "Najmanje (navesti)",
+       "label_en": "At least (specify)",
+       "input": "number"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "number_of_lymph_nodes_examined",
+     "label": "Broj pregledanih limfnih čvorova",
+     "label_en": "Number of Lymph Nodes Examined",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "regional_lymph_node_status",
+      "in": [
+       "regional_lymph_nodes_present_a",
+       "regional_lymph_nodes_present_t",
+       "regional_lymph_nodes_present_o",
+       "regional_lymph_nodes_present_c"
+      ]
+     },
+     "options": [
+      {
+       "id": "exact_number",
+       "label": "Tačan broj (navesti)",
+       "label_en": "Exact number (specify)",
+       "input": "number"
+      },
+      {
+       "id": "at_least",
+       "label": "Najmanje (navesti)",
+       "label_en": "At least (specify)",
+       "input": "number"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "regional_lymph_node_comment",
+     "label": "Komentar regionalnih limfnih čvorova",
+     "label_en": "Regional Lymph Node Comment",
+     "type": "text",
+     "required": false
+    }
+   ]
+  },
+  {
+   "id": "distant_metastasis",
+   "title": "Udaljene metastaze",
+   "items": [
+    {
+     "id": "distant_site_involved_if_applicable",
+     "label": "Zahvaćena udaljena mesta, ako je primenljivo",
+     "label_en": "Distant Site(s) Involved, if applicable",
+     "type": "multi",
+     "required": true,
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "non_regional_lymph_node",
+       "label": "Neregionalni limfni čvorovi",
+       "label_en": "Non-regional lymph node(s)",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ptnm",
+   "title": "pTNM klasifikacija (AJCC verzija 9)",
+   "items": [
+    {
+     "id": "modified_classification",
+     "label": "Modifikovana klasifikacija",
+     "label_en": "Modified Classification",
+     "type": "multi",
+     "required": true,
+     "hint": "obavezno samo ako je primenljivo",
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "y",
+       "label": "y (nakon neoadjuvantne terapije)",
+       "label_en": "y (post-neoadjuvant therapy)"
+      },
+      {
+       "id": "r",
+       "label": "r (recidiv)",
+       "label_en": "r (recurrence)"
+      }
+     ]
+    },
+    {
+     "id": "pt_category",
+     "label": "pT kategorija",
+     "label_en": "pT Category",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "pt_not_assigned",
+       "label": "pT nije dodeljen (lokalizovani pleuralni mezoteliom)",
+       "label_en": "pT not assigned (localized pleural mesothelioma)",
+       "code": "pTX"
+      },
+      {
+       "id": "pt_not_assigned_2",
+       "label": "pT nije dodeljen (ne može se odrediti na osnovu dostupnih patoloških podataka)",
+       "label_en": "pT not assigned (cannot be determined based on available pathological information)",
+       "code": "pTX"
+      },
+      {
+       "id": "pt0_no_evidence_of_primary_tum",
+       "label": "pT0: nema dokaza primarnog tumora",
+       "label_en": "pT0: No evidence of primary tumor",
+       "code": "pT0"
+      },
+      {
+       "id": "pt1_tumor_limited_to_the_ipsil",
+       "label": "pT1: tumor ograničen na ipsilateralnu pleuru bez zahvatanja fisure",
+       "label_en": "pT1: Tumor limited to the ipsilateral pleura with no involvement of the fissure",
+       "code": "pT1"
+      },
+      {
+       "id": "pt2_tumor_involving_the_ipsila",
+       "label": "pT2: tumor zahvata ipsilateralnu pleuru i bilo šta od sledećeg: zahvatanje fisure; ili invazija ipsilateralnog plućnog parenhima; ili (netransmuralna) invazija dijafragme",
+       "label_en": "pT2: Tumor involving the ipsilateral pleura and with any of the following: Involvement of the fissure; or Ipsilateral lung parenchyma invasion; or Diaphragm (non-transmural) invasion",
+       "code": "pT2"
+      },
+      {
+       "id": "pt3_tumor_limited_to_the_ipsil",
+       "label": "pT3: tumor ograničen na ipsilateralnu pleuru (sa ili bez zahvatanja fisure) sa invazijom bilo čega od sledećeg: medijastinalno masno tkivo; ili površina perikarda; ili endotorakalna fascija; ili jedno područje mekog tkiva zida grudnog koša",
+       "label_en": "pT3: Tumor limited to the ipsilateral pleura (with or without fissure involvement) and with invasion of any of the following: Mediastinal fat; or Surface of pericardium; or Endothoracic fascia; or Solitary area of chest wall soft tissue",
+       "code": "pT3"
+      },
+      {
+       "id": "pt4_tumor_with_invasion_of_any",
+       "label": "pT4: tumor sa invazijom bilo čega od sledećeg: koštana invazija zida grudnog koša (rebro); ili medijastinalni organi (srce, kičma, jednjak, traheja, veliki krvni sudovi); ili difuzna invazija zida grudnog koša; ili transmuralna invazija dijafragme ili perikarda; ili direktno širenje na kontralateralnu pleuru; ili prisustvo malignog perikardnog izliva",
+       "label_en": "pT4: Tumor with invasion of any of the following: Chest wall bony invasion (rib); or Mediastinal organs (heart, spine, esophagus, trachea, great vessels); or Diffuse chest wall invasion; or Transmural invasion of the diaphragm or pericardium; or Direct extension to the contralateral pleura; or Presence of malignant pericardial effusion",
+       "code": "pT4"
+      }
+     ]
+    },
+    {
+     "id": "t_suffix",
+     "label": "T sufiks",
+     "label_en": "T Suffix",
+     "type": "choice",
+     "required": true,
+     "hint": "obavezno samo ako je primenljivo",
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "multiple_primary_synchronous_t",
+       "label": "(m) multipli sinhroni primarni tumori u istom organu",
+       "label_en": "(m) multiple primary synchronous tumors in a single organ"
+      }
+     ]
+    },
+    {
+     "id": "pn_category",
+     "label": "pN kategorija",
+     "label_en": "pN Category",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "pn_not_assigned",
+       "label": "pN nije dodeljen (lokalizovani pleuralni mezoteliom)",
+       "label_en": "pN not assigned (localized pleural mesothelioma)",
+       "code": "pNX"
+      },
+      {
+       "id": "pn_not_assigned_2",
+       "label": "pN nije dodeljen (limfni čvorovi nisu dostavljeni ili nađeni)",
+       "label_en": "pN not assigned (no nodes submitted or found)",
+       "code": "pNX"
+      },
+      {
+       "id": "pn_not_assigned_3",
+       "label": "pN nije dodeljen (ne može se odrediti na osnovu dostupnih patoloških podataka)",
+       "label_en": "pN not assigned (cannot be determined based on available pathological information)",
+       "code": "pNX"
+      },
+      {
+       "id": "pn0_no_tumor_involvement_of_re",
+       "label": "pN0: bez zahvatanja regionalnih limfnih čvorova tumorom",
+       "label_en": "pN0: No tumor involvement of regional lymph node(s)",
+       "code": "pN0"
+      },
+      {
+       "id": "pn1_tumor_involvement_of_ipsil",
+       "label": "pN1: zahvatanje ipsilateralnih bronhopulmonalnih, hilusnih ili medijastinalnih (uključujući unutrašnje mamarne, perifrenične, perikardne i interkostalne) regionalnih limfnih čvorova tumorom",
+       "label_en": "pN1: Tumor involvement of ipsilateral bronchopulmonary, hilar, or mediastinal (including the internal mammary, peridiaphragmatic, pericardial fat pad, or intercostal lymph nodes) regional lymph nodes",
+       "code": "pN1"
+      },
+      {
+       "id": "pn2_tumor_involvement_of_contr",
+       "label": "pN2: zahvatanje kontralateralnih medijastinalnih, ipsilateralnih ili kontralateralnih supraklavikularnih limfnih čvorova tumorom",
+       "label_en": "pN2: Tumor involvement of contralateral mediastinal, ipsilateral or contralateral supraclavicular lymph nodes",
+       "code": "pN2"
+      }
+     ]
+    },
+    {
+     "id": "n_suffix",
+     "label": "N sufiks",
+     "label_en": "N Suffix",
+     "type": "multi",
+     "required": true,
+     "hint": "obavezno samo ako je primenljivo",
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "sentinel_node_procedure",
+       "label": "(sn): procedura sentinel čvora",
+       "label_en": "(sn): Sentinel node procedure"
+      },
+      {
+       "id": "fna_or_core_needle_biopsy",
+       "label": "(f): aspiraciona ili iglena biopsija",
+       "label_en": "(f): FNA or core needle biopsy"
+      }
+     ]
+    },
+    {
+     "id": "pm_category",
+     "label": "pM kategorija",
+     "label_en": "pM Category",
+     "type": "choice",
+     "required": true,
+     "hint": "obavezno samo ako je patološki potvrđeno",
+     "options": [
+      {
+       "id": "not_applicable_pm_cannot_be_de",
+       "label": "Nije primenljivo – pM se ne može odrediti iz dostavljenog materijala ili je u pitanju lokalizovani pleuralni mezoteliom",
+       "label_en": "Not applicable - pM cannot be determined from the submitted specimen(s) or localized pleural mesothelioma"
+      },
+      {
+       "id": "pm1_microscopic_confirmation_o",
+       "label": "pM1: mikroskopski potvrđene udaljene metastaze",
+       "label_en": "pM1: Microscopic confirmation of distant metastasis",
+       "code": "pM1"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "additional_findings",
+   "title": "Dodatni nalazi",
+   "items": [
+    {
+     "id": "additional_findings",
+     "label": "Dodatni nalazi",
+     "label_en": "Additional Findings",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "none_identified",
+       "label": "Nije identifikovano",
+       "label_en": "None identified"
+      },
+      {
+       "id": "asbestos_bodies",
+       "label": "Azbestna telašca",
+       "label_en": "Asbestos bodies"
+      },
+      {
+       "id": "pleural_plaque",
+       "label": "Pleuralni plak",
+       "label_en": "Pleural plaque"
+      },
+      {
+       "id": "pulmonary_interstitial_fibrosi",
+       "label": "Plućna intersticijska fibroza (navesti obrazac, ako se može razaznati)",
+       "label_en": "Pulmonary interstitial fibrosis (specify pattern if discernable)",
+       "input": "text"
+      },
+      {
+       "id": "inflammation",
+       "label": "Inflamacija (navesti tip)",
+       "label_en": "Inflammation (specify type)",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "special_studies",
+   "title": "Posebne studije",
+   "items": [
+    {
+     "id": "immunohistochemistry",
+     "label": "Imunohistohemija (navesti bojenja i rezultate)",
+     "label_en": "Immunohistochemistry (specify stains and results)",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "histochemistry",
+     "label": "Histohemija (navesti bojenja i rezultate)",
+     "label_en": "Histochemistry (specify stains and results)",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "electron_microscopy",
+     "label": "Elektronska mikroskopija (navesti rezultate)",
+     "label_en": "Electron Microscopy (specify results)",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "other_ancillary_studies",
+     "label": "Druge dodatne studije (navesti tipove i rezultate)",
+     "label_en": "Other Ancillary Studies (specify types and results)",
+     "type": "text",
+     "required": false
+    }
+   ],
+   "note": "I"
+  },
+  {
+   "id": "comments",
+   "title": "Komentari",
+   "items": [
+    {
+     "id": "comment",
+     "label": "Komentar(i)",
+     "label_en": "Comment(s)",
+     "type": "text",
+     "required": true
+    }
+   ]
+  }
+ ]
+}

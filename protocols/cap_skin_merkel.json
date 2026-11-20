@@ -1,0 +1,1633 @@
+{
+ "id": "skin_merkel",
+ "title": "Karcinom Merkelovih ćelija kože",
+ "report_title": "Sinoptički izveštaj: karcinom Merkelovih ćelija kože",
+ "source": "CAP Skin.Merkel 4.2.0.0",
+ "version": "4.2.0.0-sr1-auto",
+ "staging": "AJCC 8",
+ "summary": "tnm",
+ "category": "Koža",
+ "kind": "Resekcija",
+ "cap_file": "Skin.Merkel_4.2.0.0.REL_CAPCP.docx",
+ "auto_converted": true,
+ "notes": {},
+ "sections": [
+  {
+   "id": "specimen",
+   "title": "Preparat",
+   "items": [
+    {
+     "id": "procedure",
+     "label": "Procedura",
+     "label_en": "Procedure",
+     "type": "choice",
+     "required": true,
+     "note": "A",
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "re_excision",
+       "label": "Reekscizija",
+       "label_en": "Re-excision"
+      },
+      {
+       "id": "lymphadenectomy_sentinel_node",
+       "label": "Limfadenektomija, sentinel čvorovi",
+       "label_en": "Lymphadenectomy, sentinel node(s)"
+      },
+      {
+       "id": "lymphadenectomy_regional_nodes",
+       "label": "Limfadenektomija, regionalni čvorovi (navesti)",
+       "label_en": "Lymphadenectomy, regional nodes (specify)",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "not_specified",
+       "label": "Nije navedeno",
+       "label_en": "Not specified"
+      }
+     ]
+    },
+    {
+     "id": "specimen_laterality",
+     "label": "Lateralnost preparata",
+     "label_en": "Specimen Laterality",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "not_specified",
+       "label": "Nije navedeno",
+       "label_en": "Not specified"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tumor",
+   "title": "Tumor",
+   "items": [
+    {
+     "id": "tumor_site",
+     "label": "Lokalizacija tumora",
+     "label_en": "Tumor Site",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "face",
+       "label": "Lice",
+       "label_en": "Face",
+       "input": "text"
+      },
+      {
+       "id": "scalp_and_or_neck",
+       "label": "Poglavina i/ili vrat",
+       "label_en": "Scalp and / or neck",
+       "input": "text"
+      },
+      {
+       "id": "lip",
+       "label": "Usna",
+       "label_en": "Lip",
+       "input": "text"
+      },
+      {
+       "id": "external_ear",
+       "label": "Spoljašnje uvo",
+       "label_en": "External ear",
+       "input": "text"
+      },
+      {
+       "id": "trunk",
+       "label": "Trup",
+       "label_en": "Trunk",
+       "input": "text"
+      },
+      {
+       "id": "upper_limb_and_or_shoulder",
+       "label": "Gornji ekstremitet i/ili rame",
+       "label_en": "Upper limb and / or shoulder",
+       "input": "text"
+      },
+      {
+       "id": "lower_limb_and_or_hip",
+       "label": "Donji ekstremitet i/ili kuk",
+       "label_en": "Lower limb and / or hip",
+       "input": "text"
+      },
+      {
+       "id": "penis",
+       "label": "Penis",
+       "label_en": "Penis",
+       "input": "text"
+      },
+      {
+       "id": "scrotum",
+       "label": "Skrotum",
+       "label_en": "Scrotum",
+       "input": "text"
+      },
+      {
+       "id": "vulva",
+       "label": "Vulva",
+       "label_en": "Vulva",
+       "input": "text"
+      },
+      {
+       "id": "skin_nos",
+       "label": "Koža, NOS",
+       "label_en": "Skin, NOS",
+       "input": "text"
+      },
+      {
+       "id": "overlapping_lesion_of_skin",
+       "label": "Preklapajuća lezija(e) kože (navesti mesto(a))",
+       "label_en": "Overlapping lesion(s) of skin (specify site(s))",
+       "input": "text"
+      },
+      {
+       "id": "not_specified",
+       "label": "Nije navedeno",
+       "label_en": "Not specified"
+      }
+     ]
+    },
+    {
+     "id": "maximum_tumor_dimension_in_centimeters",
+     "label": "Maksimalna dimenzija tumora u centimetrima (cm)",
+     "label_en": "Maximum Tumor Dimension in Centimeters (cm)",
+     "type": "choice",
+     "required": true,
+     "note": "C",
+     "options": [
+      {
+       "id": "exact_dimension",
+       "label": "Tačna dimenzija",
+       "label_en": "Exact dimension",
+       "input": "number",
+       "unit": "cm"
+      },
+      {
+       "id": "at_least",
+       "label": "Najmanje (navesti)",
+       "label_en": "At least (specify)",
+       "input": "number",
+       "unit": "cm"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "method_of_measurement",
+     "label": "Metoda merenja",
+     "label_en": "Method of Measurement",
+     "type": "choice",
+     "required": false,
+     "show_if": {
+      "item": "maximum_tumor_dimension_in_centimeters",
+      "in": [
+       "cannot_be_determined"
+      ]
+     },
+     "options": [
+      {
+       "id": "clinical_measurement",
+       "label": "Kliničko merenje",
+       "label_en": "Clinical measurement"
+      },
+      {
+       "id": "macroscopic_measurement",
+       "label": "Makroskopsko merenje",
+       "label_en": "Macroscopic measurement"
+      },
+      {
+       "id": "microscopic_measurement",
+       "label": "Mikroskopsko merenje",
+       "label_en": "Microscopic measurement"
+      }
+     ]
+    },
+    {
+     "id": "histologic_subtype",
+     "label": "Histološki podtip",
+     "label_en": "Histologic Subtype",
+     "type": "choice",
+     "required": false,
+     "note": "D",
+     "options": [
+      {
+       "id": "pure_merkel_cell_carcinoma",
+       "label": "Čist karcinom Merkelovih ćelija",
+       "label_en": "Pure Merkel cell carcinoma"
+      },
+      {
+       "id": "combined_merkel_cell_carcinoma",
+       "label": "Kombinovani karcinom Merkelovih ćelija (MCC sa morfološkom raznovrsnošću ili heterologom diferencijacijom)",
+       "label_en": "Combined Merkel cell carcinoma (MCC with morphological diversity or heterologous differentiation)"
+      }
+     ]
+    },
+    {
+     "id": "type_of_morphological_diverse_component",
+     "label": "Tip morfološki raznovrsne komponente",
+     "label_en": "Type of Morphological Diverse Component",
+     "type": "text",
+     "required": false,
+     "show_if": {
+      "item": "histologic_subtype",
+      "in": [
+       "combined_merkel_cell_carcinoma"
+      ]
+     }
+    },
+    {
+     "id": "mitotic_rate",
+     "label": "Mitotska aktivnost",
+     "label_en": "Mitotic Rate",
+     "type": "choice",
+     "required": false,
+     "note": "E",
+     "options": [
+      {
+       "id": "none_identified",
+       "label": "Nije identifikovano",
+       "label_en": "None identified"
+      },
+      {
+       "id": "greater_than_or_equal_to_1_per",
+       "label": "1 ili više na kvadratni milimetar (mm²)",
+       "label_en": "Greater than or equal to 1 per square Millimeter (mm)"
+      }
+     ]
+    },
+    {
+     "id": "specify_mitotic_rate",
+     "label": "Navesti mitotsku aktivnost",
+     "label_en": "Specify Mitotic Rate",
+     "type": "text",
+     "required": false,
+     "show_if": {
+      "item": "mitotic_rate",
+      "in": [
+       "greater_than_or_equal_to_1_per"
+      ]
+     }
+    },
+    {
+     "id": "tumor_extent",
+     "label": "Proširenost tumora",
+     "label_en": "Tumor Extent",
+     "type": "multi",
+     "required": true,
+     "note": "F",
+     "options": [
+      {
+       "id": "no_evidence_of_primary_tumor",
+       "label": "Nema dokaza primarnog tumora",
+       "label_en": "No evidence of primary tumor"
+      },
+      {
+       "id": "invasion_not_identified",
+       "label": "Invazija nije identifikovana (samo intraepitelna / in situ komponenta)",
+       "label_en": "Invasion not identified (only intra-epithelial / in situ component)"
+      },
+      {
+       "id": "invades_dermis",
+       "label": "Invadira dermis",
+       "label_en": "Invades dermis"
+      },
+      {
+       "id": "invades_subcutis",
+       "label": "Invadira potkožno tkivo (uključuje zahvatanje površinskih mišića lica)",
+       "label_en": "Invades subcutis (includes superficial facial muscle involvement)"
+      },
+      {
+       "id": "invades_fascia",
+       "label": "Invadira fasciju",
+       "label_en": "Invades fascia"
+      },
+      {
+       "id": "invades_skeletal_muscle",
+       "label": "Invadira skeletni mišić (osim zahvatanja površinskih mišića lica)",
+       "label_en": "Invades skeletal muscle (except for superficial facial muscle involvement)"
+      },
+      {
+       "id": "invades_cartilage",
+       "label": "Invadira hrskavicu",
+       "label_en": "Invades cartilage"
+      },
+      {
+       "id": "invades_bone",
+       "label": "Invadira kost",
+       "label_en": "Invades bone"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "tumor_thickness_in_millimeters",
+     "label": "Debljina tumora u milimetrima (mm)",
+     "label_en": "Tumor Thickness in Millimeters (mm)",
+     "type": "choice",
+     "required": false,
+     "note": "G",
+     "options": [
+      {
+       "id": "specify_in_millimeters",
+       "label": "Navesti u milimetrima (mm)",
+       "label_en": "Specify in Millimeters (mm)",
+       "input": "number",
+       "unit": "mm"
+      },
+      {
+       "id": "at_least_in_millimeters",
+       "label": "Najmanje, u milimetrima (mm)",
+       "label_en": "At least in Millimeters (mm)",
+       "input": "number",
+       "unit": "mm"
+      }
+     ]
+    },
+    {
+     "id": "tumor_thickness_comment",
+     "label": "Komentar debljine tumora",
+     "label_en": "Tumor Thickness Comment",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "lymphatic_and_or_vascular_invasion",
+     "label": "Limfna i/ili vaskularna invazija",
+     "label_en": "Lymphatic and / or Vascular Invasion",
+     "type": "choice",
+     "required": true,
+     "note": "H",
+     "options": [
+      {
+       "id": "not_identified",
+       "label": "Nije identifikovano",
+       "label_en": "Not identified",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "method_of_detection",
+     "label": "Metoda detekcije",
+     "label_en": "Method of Detection",
+     "type": "multi",
+     "required": false,
+     "show_if": {
+      "item": "lymphatic_and_or_vascular_invasion",
+      "in": [
+       "not_identified"
+      ]
+     },
+     "options": [
+      {
+       "id": "immunohistochemical_study",
+       "label": "Imunohistohemijska analiza",
+       "label_en": "Immunohistochemical study"
+      },
+      {
+       "id": "h_e_stain",
+       "label": "H&E bojenje",
+       "label_en": "H&E stain"
+      }
+     ]
+    },
+    {
+     "id": "tumor_infiltrating_lymphocytes",
+     "label": "Tumor-infiltrišući limfociti",
+     "label_en": "Tumor-infiltrating Lymphocytes",
+     "type": "choice",
+     "required": false,
+     "note": "I",
+     "options": [
+      {
+       "id": "not_identified",
+       "label": "Nije identifikovano",
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present_non_brisk",
+       "label": "Prisutni, malobrojni (non-brisk)",
+       "label_en": "Present, non-brisk"
+      },
+      {
+       "id": "present_brisk",
+       "label": "Prisutni, brojni (brisk)",
+       "label_en": "Present, brisk"
+      }
+     ]
+    },
+    {
+     "id": "locoregional_cutaneous_metastases",
+     "label": "Lokoregionalne kožne metastaze",
+     "label_en": "Locoregional Cutaneous Metastases",
+     "type": "choice",
+     "required": true,
+     "note": "J",
+     "options": [
+      {
+       "id": "not_identified",
+       "label": "Nije identifikovano",
+       "label_en": "Not identified",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "tumor_growth_pattern",
+     "label": "Obrazac rasta tumora",
+     "label_en": "Tumor Growth Pattern",
+     "type": "text",
+     "required": false,
+     "note": "K"
+    },
+    {
+     "id": "second_malignancy",
+     "label": "Drugi malignitet",
+     "label_en": "Second Malignancy",
+     "type": "header",
+     "required": false,
+     "note": "L"
+    },
+    {
+     "id": "combined_merkel_cell_carcinoma_does_not",
+     "label": "Kombinovani karcinom Merkelovih ćelija (MCC sa morfološkom raznovrsnošću) ne smatra se drugim malignitetom.",
+     "label_en": "Combined Merkel cell carcinoma (MCC with morphological diversity) does not qualify as a second malignancy.",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "not_identified_squamous_cell_c",
+       "label": "Nije identifikovano – skvamocelularni karcinom in situ",
+       "label_en": "Not identified – squamous cell carcinoma in situ"
+      },
+      {
+       "id": "not_identified_invasive_squamo",
+       "label": "Nije identifikovano – invazivni skvamocelularni karcinom",
+       "label_en": "Not identified – invasive squamous cell carcinoma"
+      },
+      {
+       "id": "not_identified_chronic_lymphoc",
+       "label": "Nije identifikovano – hronična limfocitna leukemija / limfom malih limfocita",
+       "label_en": "Not identified – chronic lymphocytic leukemia / small cell lymphoma"
+      },
+      {
+       "id": "not_identified_other",
+       "label": "Nije identifikovano – drugo (navesti)",
+       "label_en": "Not identified – other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "tumor_comment",
+     "label": "Komentar tumora",
+     "label_en": "Tumor Comment",
+     "type": "text",
+     "required": false
+    }
+   ],
+   "note": "B"
+  },
+  {
+   "id": "margins",
+   "title": "Margine",
+   "items": [
+    {
+     "id": "margin_status",
+     "label": "Status margina",
+     "label_en": "Margin Status",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "margin_involvement_by_merkel_cell_carcin",
+     "label": "Zahvatanje margine karcinomom Merkelovih ćelija in situ treba navesti ako je in situ bolest prisutna u preparatu.",
+     "label_en": "Margin involvement by Merkel cell carcinoma in situ should be recorded if in situ disease is present in the specimen.",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "all_margins_negative_for_merke",
+       "label": "Sve margine negativne na karcinom Merkelovih ćelija (intraepitelni / in situ, invazivni ili metastatski)",
+       "label_en": "All margins negative for Merkel cell carcinoma (intra-epithelial / in situ, invasive, or metastatic)"
+      }
+     ]
+    },
+    {
+     "id": "recommend_measuring_margin_distance_to_c",
+     "label": "Preporučuje se merenje udaljenosti margine od karcinoma ako je 1,0 mm ili manje.",
+     "label_en": "Recommend measuring margin distance to carcinoma if less than or equal to 1.0 mm.",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "merkel_cell_carcinoma_present",
+       "label": "Karcinom Merkelovih ćelija prisutan na margini",
+       "label_en": "Merkel cell carcinoma present at margin"
+      },
+      {
+       "id": "in_situ_intra_epithelial_merke",
+       "label": "In situ / intraepitelni karcinom Merkelovih ćelija prisutan na margini",
+       "label_en": "In situ / intra-epithelial Merkel cell carcinoma present at margin"
+      },
+      {
+       "id": "metastatic_merkel_cell_carcino",
+       "label": "Metastatski karcinom Merkelovih ćelija prisutan na margini",
+       "label_en": "Metastatic Merkel cell carcinoma present at margin"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "specify_distance_from_merkel_cell_carcin",
+     "label": "Navesti udaljenost karcinoma Merkelovih ćelija od periferne margine u milimetrima (mm)",
+     "label_en": "Specify Distance from Merkel Cell Carcinoma to Peripheral Margin in Millimeters (mm)",
+     "type": "number",
+     "required": false,
+     "unit": "mm"
+    },
+    {
+     "id": "closest_peripheral_margin_location_to_me",
+     "label": "Lokalizacija najbliže periferne margine karcinomu Merkelovih ćelija",
+     "label_en": "Closest Peripheral Margin Location(s) to Merkel Cell Carcinoma",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "specify_distance_from_merkel_cell_carcin_2",
+     "label": "Navesti udaljenost karcinoma Merkelovih ćelija od duboke margine u milimetrima (mm)",
+     "label_en": "Specify Distance from Merkel Cell Carcinoma to Deep Margin in Millimeters (mm)",
+     "type": "number",
+     "required": false,
+     "unit": "mm"
+    },
+    {
+     "id": "closest_deep_margin_location_to_merkel_c",
+     "label": "Lokalizacija najbliže duboke margine karcinomu Merkelovih ćelija",
+     "label_en": "Closest Deep Margin Location(s) to Merkel Cell Carcinoma",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "margin_involved_by_merkel_cell_carcinoma",
+     "label": "Margine zahvaćene karcinomom Merkelovih ćelija",
+     "label_en": "Margin(s) Involved by Merkel Cell Carcinoma",
+     "type": "multi",
+     "required": true,
+     "show_if": {
+      "item": "recommend_measuring_margin_distance_to_c",
+      "in": [
+       "merkel_cell_carcinoma_present"
+      ]
+     },
+     "options": [
+      {
+       "id": "peripheral",
+       "label": "Periferna",
+       "label_en": "Peripheral",
+       "input": "text"
+      },
+      {
+       "id": "deep",
+       "label": "Duboka",
+       "label_en": "Deep",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "margin_involved_by_in_situ_intra_epithel",
+     "label": "Margine zahvaćene in situ / intraepitelnim karcinomom Merkelovih ćelija",
+     "label_en": "Margin(s) Involved by In Situ / Intra-epithelial Merkel Cell Carcinoma",
+     "type": "multi",
+     "required": true,
+     "show_if": {
+      "item": "recommend_measuring_margin_distance_to_c",
+      "in": [
+       "in_situ_intra_epithelial_merke"
+      ]
+     },
+     "options": [
+      {
+       "id": "peripheral",
+       "label": "Periferna",
+       "label_en": "Peripheral",
+       "input": "text"
+      },
+      {
+       "id": "deep",
+       "label": "Duboka",
+       "label_en": "Deep",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "margin_involvement_by_metastases",
+     "label": "Zahvatanje margine metastazama",
+     "label_en": "Margin Involvement by Metastases",
+     "type": "multi",
+     "required": true,
+     "show_if": {
+      "item": "recommend_measuring_margin_distance_to_c",
+      "in": [
+       "metastatic_merkel_cell_carcino"
+      ]
+     },
+     "options": [
+      {
+       "id": "peripheral",
+       "label": "Periferna",
+       "label_en": "Peripheral",
+       "input": "text"
+      },
+      {
+       "id": "deep",
+       "label": "Duboka",
+       "label_en": "Deep",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "margin_comment",
+     "label": "Komentar margina (može se koristiti za dokumentovanje limfne ili vaskularne invazije na margini)",
+     "label_en": "Margin Comment (margin comment may be used to document the presence of lymphatic or vascular invasion at the margin)",
+     "type": "text",
+     "required": false
+    }
+   ],
+   "note": "M"
+  },
+  {
+   "id": "regional_lymph_nodes",
+   "title": "Regionalni limfni čvorovi",
+   "items": [
+    {
+     "id": "regional_lymph_node_status",
+     "label": "Status regionalnih limfnih čvorova",
+     "label_en": "Regional Lymph Node Status",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo (regionalni limfni čvorovi nisu dostavljeni ili nađeni)",
+       "label_en": "Not applicable (no regional lymph nodes submitted or found)"
+      },
+      {
+       "id": "regional_lymph_nodes_present_a",
+       "label": "Regionalni limfni čvorovi prisutni – svi regionalni limfni čvorovi negativni na tumor",
+       "label_en": "Regional lymph nodes present – all regional lymph nodes negative for tumor"
+      },
+      {
+       "id": "regional_lymph_nodes_present_t",
+       "label": "Regionalni limfni čvorovi prisutni – tumor prisutan u regionalnim limfnim čvorovima",
+       "label_en": "Regional lymph nodes present – tumor present in regional lymph node(s)"
+      },
+      {
+       "id": "regional_lymph_nodes_present_o",
+       "label": "Regionalni limfni čvorovi prisutni – drugo (navesti)",
+       "label_en": "Regional lymph nodes present – other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "regional_lymph_nodes_present_c",
+       "label": "Regionalni limfni čvorovi prisutni – ne može se odrediti (objasniti)",
+       "label_en": "Regional lymph nodes present – cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "method_of_detection_2",
+     "label": "Metoda detekcije",
+     "label_en": "Method of Detection",
+     "type": "multi",
+     "required": false,
+     "show_if": {
+      "item": "regional_lymph_node_status",
+      "in": [
+       "regional_lymph_nodes_present_t"
+      ]
+     },
+     "options": [
+      {
+       "id": "immunohistochemical_study",
+       "label": "Imunohistohemijska analiza",
+       "label_en": "Immunohistochemical study"
+      },
+      {
+       "id": "h_e_stain",
+       "label": "H&E bojenje",
+       "label_en": "H&E stain"
+      }
+     ]
+    },
+    {
+     "id": "total_number_of_lymph_nodes_with_tumor",
+     "label": "Ukupan broj limfnih čvorova sa tumorom",
+     "label_en": "Total Number of Lymph Nodes with Tumor",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "regional_lymph_node_status",
+      "in": [
+       "regional_lymph_nodes_present_t"
+      ]
+     },
+     "options": [
+      {
+       "id": "exact_number",
+       "label": "Tačan broj (navesti)",
+       "label_en": "Exact number (specify)",
+       "input": "number"
+      },
+      {
+       "id": "at_least",
+       "label": "Najmanje (navesti)",
+       "label_en": "At least (specify)",
+       "input": "number"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "number_of_sentinel_lymph_nodes_with_tumo",
+     "label": "Broj sentinel limfnih čvorova sa tumorom",
+     "label_en": "Number of Sentinel Lymph Nodes with Tumor",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "regional_lymph_node_status",
+      "in": [
+       "regional_lymph_nodes_present_t"
+      ]
+     },
+     "hint": "obavezno samo ako je primenljivo",
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo (sentinel limfni čvorovi nisu pregledani)",
+       "label_en": "Not applicable (no sentinel lymph nodes examined)"
+      },
+      {
+       "id": "exact_number",
+       "label": "Tačan broj (navesti)",
+       "label_en": "Exact number (specify)",
+       "input": "number"
+      },
+      {
+       "id": "at_least",
+       "label": "Najmanje (navesti)",
+       "label_en": "At least (specify)",
+       "input": "number"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "nodal_site_with_tumor",
+     "label": "Mesta limfnih čvorova sa tumorom",
+     "label_en": "Nodal Site(s) with Tumor",
+     "type": "multi",
+     "required": false,
+     "show_if": {
+      "item": "regional_lymph_node_status",
+      "in": [
+       "regional_lymph_nodes_present_t"
+      ]
+     },
+     "options": [
+      {
+       "id": "subcapsular",
+       "label": "Subkapsularno",
+       "label_en": "Subcapsular",
+       "input": "text"
+      },
+      {
+       "id": "intraparenchymal",
+       "label": "Intraparenhimski",
+       "label_en": "Intraparenchymal",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "size_of_largest_sentinel_node_metastatic",
+     "label": "Veličina najvećeg metastatskog depozita u sentinel čvoru",
+     "label_en": "Size of Largest Sentinel Node Metastatic Deposit",
+     "type": "header",
+     "required": true,
+     "show_if": {
+      "item": "regional_lymph_node_status",
+      "in": [
+       "regional_lymph_nodes_present_t"
+      ]
+     },
+     "hint": "obavezno samo ako je primenljivo"
+    },
+    {
+     "id": "specify_in_millimeters",
+     "label": "Navesti u milimetrima (mm)",
+     "label_en": "Specify in Millimeters (mm)",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "regional_lymph_node_status",
+      "in": [
+       "regional_lymph_nodes_present_t"
+      ]
+     },
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "exact_size",
+       "label": "Tačna veličina (navesti)",
+       "label_en": "Exact size (specify)",
+       "input": "number",
+       "unit": "mm"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "size_of_largest_non_sentinel_node_metast",
+     "label": "Veličina najvećeg metastatskog depozita u nesentinel čvoru",
+     "label_en": "Size of Largest Non-sentinel Node Metastatic Deposit",
+     "type": "header",
+     "required": true,
+     "show_if": {
+      "item": "regional_lymph_node_status",
+      "in": [
+       "regional_lymph_nodes_present_t"
+      ]
+     },
+     "hint": "obavezno samo ako je primenljivo"
+    },
+    {
+     "id": "specify_in_millimeters_2",
+     "label": "Navesti u milimetrima (mm)",
+     "label_en": "Specify in Millimeters (mm)",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "regional_lymph_node_status",
+      "in": [
+       "regional_lymph_nodes_present_t"
+      ]
+     },
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "exact_size",
+       "label": "Tačna veličina (navesti)",
+       "label_en": "Exact size (specify)",
+       "input": "number",
+       "unit": "mm"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "extranodal_extension",
+     "label": "Ekstranodalno širenje (ENE)",
+     "label_en": "Extranodal Extension (ENE)",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "regional_lymph_node_status",
+      "in": [
+       "regional_lymph_nodes_present_t"
+      ]
+     },
+     "options": [
+      {
+       "id": "not_identified",
+       "label": "Nije identifikovano",
+       "label_en": "Not identified",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "matted_nodes",
+     "label": "Srasli čvorovi",
+     "label_en": "Matted Nodes",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "regional_lymph_node_status",
+      "in": [
+       "regional_lymph_nodes_present_t"
+      ]
+     },
+     "options": [
+      {
+       "id": "not_identified",
+       "label": "Nije identifikovano",
+       "label_en": "Not identified",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "total_number_of_lymph_nodes_examined",
+     "label": "Ukupan broj pregledanih limfnih čvorova (sentinel i nesentinel)",
+     "label_en": "Total Number of Lymph Nodes Examined (sentinel and non-sentinel)",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "regional_lymph_node_status",
+      "in": [
+       "regional_lymph_nodes_present_a",
+       "regional_lymph_nodes_present_t",
+       "regional_lymph_nodes_present_o",
+       "regional_lymph_nodes_present_c"
+      ]
+     },
+     "options": [
+      {
+       "id": "exact_number",
+       "label": "Tačan broj (navesti)",
+       "label_en": "Exact number (specify)",
+       "input": "number"
+      },
+      {
+       "id": "at_least",
+       "label": "Najmanje (navesti)",
+       "label_en": "At least (specify)",
+       "input": "number"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "total_number_of_sentinel_lymph_node_exam",
+     "label": "Ukupan broj pregledanih sentinel limfnih čvorova",
+     "label_en": "Total Number of Sentinel Lymph Node(s) Examined",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "regional_lymph_node_status",
+      "in": [
+       "regional_lymph_nodes_present_a",
+       "regional_lymph_nodes_present_t",
+       "regional_lymph_nodes_present_o",
+       "regional_lymph_nodes_present_c"
+      ]
+     },
+     "hint": "obavezno samo ako je primenljivo",
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo (sentinel limfni čvorovi nisu pregledani)",
+       "label_en": "Not applicable (no sentinel lymph nodes examined)"
+      },
+      {
+       "id": "exact_number",
+       "label": "Tačan broj (navesti)",
+       "label_en": "Exact number (specify)",
+       "input": "number"
+      },
+      {
+       "id": "at_least",
+       "label": "Najmanje (navesti)",
+       "label_en": "At least (specify)",
+       "input": "number"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "regional_lymph_node_comment",
+     "label": "Komentar regionalnih limfnih čvorova",
+     "label_en": "Regional Lymph Node Comment",
+     "type": "text",
+     "required": false
+    }
+   ],
+   "note": "N"
+  },
+  {
+   "id": "distant_metastasis",
+   "title": "Udaljene metastaze",
+   "items": [
+    {
+     "id": "distant_site_involved",
+     "label": "Zahvaćena udaljena mesta",
+     "label_en": "Distant Site(s) Involved",
+     "type": "multi",
+     "required": true,
+     "hint": "obavezno samo ako je primenljivo",
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "distant_skin_distant_subcutane",
+       "label": "Udaljena koža, udaljeno potkožno tkivo ili udaljeni limfni čvor(ovi)",
+       "label_en": "Distant skin, distant subcutaneous tissue, or distant lymph node(s)",
+       "input": "text"
+      },
+      {
+       "id": "lung",
+       "label": "Pluća",
+       "label_en": "Lung",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    }
+   ],
+   "note": "O"
+  },
+  {
+   "id": "ptnm",
+   "title": "pTNM klasifikacija (AJCC 8. izdanje)",
+   "items": [
+    {
+     "id": "prior_procedure_classification",
+     "label": "Klasifikacija prethodne procedure",
+     "label_en": "Prior Procedure Classification",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "no_information_from_a_prior_pr",
+       "label": "Klasifikacija u ovom izveštaju ne uključuje podatke iz prethodne procedure",
+       "label_en": "No information from a prior procedure is included in the classification assigned in this report"
+      },
+      {
+       "id": "classification_assigned_in_thi",
+       "label": "Klasifikacija u ovom izveštaju uključuje podatke iz prethodne procedure (objasniti)",
+       "label_en": "Classification assigned in this report includes information from a prior procedure (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "modified_classification",
+     "label": "Modifikovana klasifikacija",
+     "label_en": "Modified Classification",
+     "type": "multi",
+     "required": true,
+     "hint": "obavezno samo ako je primenljivo",
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "y",
+       "label": "y (nakon neoadjuvantne terapije)",
+       "label_en": "y (post-neoadjuvant therapy)"
+      },
+      {
+       "id": "r",
+       "label": "r (recidiv)",
+       "label_en": "r (recurrence)"
+      }
+     ]
+    },
+    {
+     "id": "pt_category",
+     "label": "pT kategorija",
+     "label_en": "pT Category",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "pt_not_assigned",
+       "label": "pT nije dodeljen (ne može se odrediti na osnovu dostupnih patoloških podataka)",
+       "label_en": "pT not assigned (cannot be determined based on available pathological information)",
+       "code": "pTX"
+      },
+      {
+       "id": "pt0_no_evidence_of_primary_tum",
+       "label": "pT0: nema dokaza primarnog tumora",
+       "label_en": "pT0: No evidence of primary tumor",
+       "code": "pT0"
+      },
+      {
+       "id": "ptis_in_situ_primary_tumor",
+       "label": "pTis: primarni tumor in situ",
+       "label_en": "pTis: In situ primary tumor",
+       "code": "pTis"
+      },
+      {
+       "id": "pt1_maximum_clinical_tumor_dia",
+       "label": "pT1: maksimalni klinički prečnik tumora 2 cm ili manje",
+       "label_en": "pT1: Maximum clinical tumor diameter less than or equal to 2 cm",
+       "code": "pT1"
+      },
+      {
+       "id": "pt2_maximum_clinical_tumor_dia",
+       "label": "pT2: maksimalni klinički prečnik tumora veći od 2 cm, ali 5 cm ili manje",
+       "label_en": "pT2: Maximum clinical tumor diameter greater than 2 cm but less than or equal to 5 cm",
+       "code": "pT2"
+      },
+      {
+       "id": "pt3_maximum_clinical_tumor_dia",
+       "label": "pT3: maksimalni klinički prečnik tumora veći od 5 cm",
+       "label_en": "pT3: Maximum clinical tumor diameter greater than 5 cm",
+       "code": "pT3"
+      },
+      {
+       "id": "pt4_primary_tumor_invades_fasc",
+       "label": "pT4: primarni tumor invadira fasciju, mišić, hrskavicu ili kost",
+       "label_en": "pT4: Primary tumor invades fascia, muscle, cartilage, or bone",
+       "code": "pT4"
+      }
+     ]
+    },
+    {
+     "id": "t_suffix",
+     "label": "T sufiks",
+     "label_en": "T Suffix",
+     "type": "choice",
+     "required": true,
+     "hint": "obavezno samo ako je primenljivo",
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "multiple_primary_synchronous_t",
+       "label": "(m) multipli sinhroni primarni tumori u istom organu",
+       "label_en": "(m) multiple primary synchronous tumors in a single organ"
+      }
+     ]
+    },
+    {
+     "id": "pn_category",
+     "label": "pN kategorija",
+     "label_en": "pN Category",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "pn_not_assigned",
+       "label": "pN nije dodeljen (limfni čvorovi nisu dostavljeni ili nađeni)",
+       "label_en": "pN not assigned (no nodes submitted or found)",
+       "code": "pNX"
+      },
+      {
+       "id": "pn_not_assigned_2",
+       "label": "pN nije dodeljen (ne može se odrediti na osnovu dostupnih patoloških podataka)",
+       "label_en": "pN not assigned (cannot be determined based on available pathological information)",
+       "code": "pNX"
+      },
+      {
+       "id": "pn0_no_regional_lymph_node_met",
+       "label": "pN0: patološkom evaluacijom nisu identifikovane metastaze u regionalnim limfnim čvorovima",
+       "label_en": "pN0: No regional lymph node metastasis detected on pathological evaluation",
+       "code": "pN0"
+      },
+      {
+       "id": "pn1a_clinically_occult_regiona",
+       "label": "pN1a(sn): klinički okultna metastaza u regionalnom limfnom čvoru identifikovana samo biopsijom sentinel limfnog čvora",
+       "label_en": "pN1a(sn): Clinically occult regional lymph node metastasis identified only by sentinel lymph node biopsy",
+       "code": "pN1a(sn)"
+      },
+      {
+       "id": "pn1a_clinically_occult_regiona_2",
+       "label": "pN1a: klinički okultna metastaza u regionalnom limfnom čvoru nakon disekcije limfnih čvorova",
+       "label_en": "pN1a: Clinically occult regional lymph node metastasis following lymph node dissection",
+       "code": "pN1a"
+      },
+      {
+       "id": "pn1b_clinically_and_or_radiolo",
+       "label": "pN1b: klinički i/ili radiološki detektovane metastaze u regionalnim limfnim čvorovima, mikroskopski potvrđene",
+       "label_en": "pN1b: Clinically and / or radiologically detected regional lymph node metastasis, microscopically confirmed",
+       "code": "pN1b"
+      },
+      {
+       "id": "pn1",
+       "label": "pN1 (potkategorija se ne može odrediti)",
+       "label_en": "pN1 (subcategory cannot be determined)",
+       "code": "pN1"
+      },
+      {
+       "id": "pn2_in_transit_metastasis_with",
+       "label": "pN2: in-transit metastaza (diskontinuirana od primarnog tumora; između primarnog tumora i regionalnog drenažnog basena ili distalno od primarnog tumora) bez metastaza u limfnim čvorovima",
+       "label_en": "pN2: In-transit metastasis (discontinuous from primary tumor; located between primary tumor and draining regional nodal basin, or distal to the primary tumor) without lymph node metastasis",
+       "code": "pN2"
+      },
+      {
+       "id": "pn3_in_transit_metastasis_with",
+       "label": "pN3: in-transit metastaza (diskontinuirana od primarnog tumora; između primarnog tumora i regionalnog drenažnog basena ili distalno od primarnog tumora) sa metastazama u limfnim čvorovima",
+       "label_en": "pN3: In-transit metastasis (discontinuous from primary tumor; located between primary tumor and draining regional nodal basin, or distal to the primary tumor) with lymph node metastasis",
+       "code": "pN3"
+      }
+     ]
+    },
+    {
+     "id": "n_suffix",
+     "label": "N sufiks",
+     "label_en": "N Suffix",
+     "type": "multi",
+     "required": true,
+     "hint": "obavezno samo ako je primenljivo",
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "sentinel_node_procedure",
+       "label": "(sn) procedura sentinel čvora",
+       "label_en": "(sn) Sentinel node procedure"
+      },
+      {
+       "id": "fna_or_core_needle_biopsy",
+       "label": "(f) aspiraciona ili iglena biopsija",
+       "label_en": "(f) FNA or core needle biopsy"
+      }
+     ]
+    },
+    {
+     "id": "pm_category",
+     "label": "pM kategorija",
+     "label_en": "pM Category",
+     "type": "choice",
+     "required": true,
+     "hint": "obavezno samo ako je patološki potvrđeno",
+     "options": [
+      {
+       "id": "not_applicable_pm_cannot_be_de",
+       "label": "Nije primenljivo – pM se ne može odrediti iz dostavljenog materijala",
+       "label_en": "Not applicable - pM cannot be determined from the submitted specimen(s)"
+      },
+      {
+       "id": "pm1a_metastasis_to_distant_ski",
+       "label": "pM1a: mikroskopski potvrđene metastaze u udaljenoj koži, udaljenom potkožnom tkivu ili udaljenim limfnim čvorovima",
+       "label_en": "pM1a: Metastasis to distant skin, distant subcutaneous tissue, or distant lymph node(s), microscopically confirmed",
+       "code": "pM1a"
+      },
+      {
+       "id": "pm1b_metastasis_to_lung_micros",
+       "label": "pM1b: mikroskopski potvrđene metastaze u plućima",
+       "label_en": "pM1b: Metastasis to lung, microscopically confirmed",
+       "code": "pM1b"
+      },
+      {
+       "id": "pm1c_metastasis_to_all_other_d",
+       "label": "pM1c: mikroskopski potvrđene metastaze na svim drugim udaljenim mestima",
+       "label_en": "pM1c: Metastasis to all other distant sites, microscopically confirmed",
+       "code": "pM1c"
+      },
+      {
+       "id": "pm1",
+       "label": "pM1 (potkategorija se ne može odrediti)",
+       "label_en": "pM1 (subcategory cannot be determined)",
+       "code": "pM1"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "additional_findings",
+   "title": "Dodatni nalazi",
+   "items": [
+    {
+     "id": "additional_findings",
+     "label": "Dodatni nalazi (navesti)",
+     "label_en": "Additional Findings (specify)",
+     "type": "text",
+     "required": false
+    }
+   ]
+  },
+  {
+   "id": "special_studies",
+   "title": "Posebne studije",
+   "items": [
+    {
+     "id": "pending_biomarker_studies_should_be_list",
+     "label": "Analize biomarkera u toku treba navesti u odeljku Komentari ovog izveštaja.",
+     "label_en": "Pending biomarker studies should be listed in the Comments section of this report.",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "merkel_cell_polyoma_virus",
+     "label": "Polioma virus Merkelovih ćelija (MCPyV)",
+     "label_en": "Merkel Cell Polyoma Virus (MCPyV)",
+     "type": "choice",
+     "required": true,
+     "note": "Q",
+     "options": [
+      {
+       "id": "not_performed",
+       "label": "Nije urađeno",
+       "label_en": "Not performed",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "merkel_cell_polyoma_virus_status",
+     "label": "Status polioma virusa Merkelovih ćelija (MCPyV)",
+     "label_en": "Merkel Cell Polyoma Virus (MCPyV) Status",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "merkel_cell_polyoma_virus",
+      "in": [
+       "not_performed"
+      ]
+     },
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "method_of_detection_3",
+     "label": "Metoda detekcije",
+     "label_en": "Method of Detection",
+     "type": "multi",
+     "required": true,
+     "show_if": {
+      "item": "merkel_cell_polyoma_virus_status",
+      "in": [
+       "cannot_be_determined"
+      ]
+     },
+     "options": [
+      {
+       "id": "immunohistochemical_study",
+       "label": "Imunohistohemijska analiza",
+       "label_en": "Immunohistochemical study"
+      },
+      {
+       "id": "dna_sequencing",
+       "label": "Sekvenciranje DNK",
+       "label_en": "DNA sequencing"
+      },
+      {
+       "id": "rna_in_situ_hybridization",
+       "label": "RNK in situ hibridizacija",
+       "label_en": "RNA in situ hybridization"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "other_special_studies",
+     "label": "Druge posebne analize (navesti)",
+     "label_en": "Other Special Studies (specify)",
+     "type": "text",
+     "required": true
+    }
+   ]
+  },
+  {
+   "id": "comments",
+   "title": "Komentari",
+   "items": [
+    {
+     "id": "comment",
+     "label": "Komentar(i)",
+     "label_en": "Comment(s)",
+     "type": "text",
+     "required": true
+    }
+   ]
+  }
+ ]
+}

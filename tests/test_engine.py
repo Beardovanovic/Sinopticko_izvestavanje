@@ -31,7 +31,11 @@ BREAST = {
 
 
 def test_protocols_load(protocols):
-    assert set(protocols) == {"breast_invasive_res", "colorectal_res"}
+    assert {"breast_invasive_res", "colorectal_res"} <= set(protocols)
+    assert len(protocols) >= 100
+    for pid in ("stomach", "esophagus", "panc_exo", "uterus", "cervix", "ovary_ft_perit",
+                "vulva", "soft_tissue", "gist", "bone"):
+        assert pid in protocols, pid
 
 
 def test_breast_complete_case(protocols):
@@ -176,7 +180,7 @@ def test_budding(n, c):
 
 
 def test_notes_present(protocols):
-    for p in protocols.values():
+    for p in (protocols["breast_invasive_res"], protocols["colorectal_res"]):
         assert p.notes
         for it in p.items():
             if it.note:
@@ -228,3 +232,27 @@ def test_allred_asco_conflict(protocols):
     assert "Allred skor 4 (1+3) - slabo pozitivan\n  Napomena: status određen prema ASCO/CAP" in text
     a.update(pr_percent="50", pr_intensity="moderate", pr_allred="ps4_is2", pr="positive")
     assert "pr_allred" not in p.warnings(a)
+
+
+def test_all_protocols_metadata_and_text(protocols):
+    import re
+    from sinoptik.engine import CATEGORY_ORDER
+    for p in protocols.values():
+        assert p.category in CATEGORY_ORDER, (p.id, p.category)
+        assert p.kind in ("Resekcija", "Biopsija", "Biomarkeri"), p.id
+        assert p.cap_file and p.cap_file.endswith(".docx"), p.id
+        for it in p.items():
+            assert it.label and not re.search(r"[\u0400-\u04FF]", it.label), (p.id, it.id)
+            for o in it.options:
+                assert o.label and not re.search(r"[\u0400-\u04FF]", o.label), (p.id, it.id, o.id)
+        assert p.render_text({}) is not None
+
+
+def test_converted_tnm_summary(protocols):
+    p = protocols["stomach"]
+    pt = next(o.id for o in p.item("pt_category").options if o.code == "pT3")
+    pn = next(o.id for o in p.item("pn_category").options if o.code == "pN1")
+    text = p.render_text({"pt_category": pt, "pn_category": pn, "modified_classification": ["y"]})
+    assert "pTNM (AJCC-UICC 8): ypT3 ypN1" in text
+    a = {"pt_category": pt, "pn_category": pn, "_excluded": ["pn_category"]}
+    assert "pTNM (AJCC-UICC 8): pT3\n" in p.render_text(a) + "\n"

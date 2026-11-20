@@ -1,0 +1,1553 @@
+{
+ "id": "breast_dcis",
+ "title": "Dojka – DCIS (resekcija)",
+ "report_title": "Sinoptički izveštaj: dojka – DCIS (resekcija)",
+ "source": "CAP Breast.DCIS 4.5.0.1",
+ "version": "4.5.0.1-sr1-auto",
+ "staging": "AJCC 8",
+ "summary": "tnm",
+ "category": "Dojka",
+ "kind": "Resekcija",
+ "cap_file": "Breast.DCIS_4.5.0.1.REL_CAPCP.docx",
+ "auto_converted": true,
+ "notes": {},
+ "sections": [
+  {
+   "id": "specimen",
+   "title": "Preparat",
+   "items": [
+    {
+     "id": "procedure",
+     "label": "Procedura",
+     "label_en": "Procedure",
+     "type": "choice",
+     "required": true,
+     "note": "A",
+     "options": [
+      {
+       "id": "excision",
+       "label": "Ekscizija (manje od totalne mastektomije, uključujući lumpektomiju i parcijalnu mastektomiju)",
+       "label_en": "Excision (less than total mastectomy, including lumpectomy and partial mastectomy)"
+      },
+      {
+       "id": "total_mastectomy",
+       "label": "Totalna mastektomija (uključujući mastektomiju sa poštedom bradavice i kože)",
+       "label_en": "Total mastectomy (including nipple-sparing and skin-sparing mastectomy)"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "not_specified",
+       "label": "Nije navedeno",
+       "label_en": "Not specified"
+      }
+     ]
+    },
+    {
+     "id": "specimen_laterality",
+     "label": "Lateralnost preparata",
+     "label_en": "Specimen Laterality",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "not_specified",
+       "label": "Nije navedeno",
+       "label_en": "Not specified"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tumor",
+   "title": "Tumor",
+   "items": [
+    {
+     "id": "tumor_site",
+     "label": "Lokalizacija tumora",
+     "label_en": "Tumor Site",
+     "type": "choice",
+     "required": false,
+     "note": "B",
+     "options": [
+      {
+       "id": "specify_tumor_site_location",
+       "label": "Navesti lokalizaciju tumora",
+       "label_en": "Specify tumor site / location",
+       "input": "text"
+      },
+      {
+       "id": "not_specified",
+       "label": "Nije navedeno",
+       "label_en": "Not specified"
+      }
+     ]
+    },
+    {
+     "id": "histologic_type",
+     "label": "Histološki tip",
+     "label_en": "Histologic Type",
+     "type": "multi",
+     "required": true,
+     "note": "C",
+     "options": [
+      {
+       "id": "ductal_carcinoma_in_situ",
+       "label": "Duktalni karcinom in situ (DCIS)",
+       "label_en": "Ductal carcinoma in situ (DCIS)"
+      },
+      {
+       "id": "paget_disease",
+       "label": "Pagetova bolest",
+       "label_en": "Paget disease"
+      },
+      {
+       "id": "encapsulated_papillary_carcino",
+       "label": "Inkapsulirani papilarni karcinom in situ",
+       "label_en": "Encapsulated papillary carcinoma in situ"
+      },
+      {
+       "id": "solid_papillary_carcinoma_in_s",
+       "label": "Solidni papilarni karcinom in situ",
+       "label_en": "Solid papillary carcinoma in situ"
+      },
+      {
+       "id": "other_histologic_type_not_list",
+       "label": "Drugi histološki tip koji nije naveden (navesti)",
+       "label_en": "Other histologic type not listed (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "size_of_dcis",
+     "label": "Veličina (proširenost) DCIS",
+     "label_en": "Size (Extent) of DCIS",
+     "type": "choice",
+     "required": true,
+     "note": "D",
+     "options": [
+      {
+       "id": "estimated_size_of_dcis_is_at_l",
+       "label": "Procenjena veličina (proširenost) DCIS je najmanje, u milimetrima (mm)",
+       "label_en": "Estimated size (extent) of DCIS is at least in Millimeters (mm)",
+       "input": "number",
+       "unit": "mm"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "size_of_dcis_comment_e_g_clarify_aspects",
+     "label": "Komentar veličine DCIS (npr. pojasniti aspekte proširenosti / veličine, kao što su veličine in situ papilarnih",
+     "label_en": "Size of DCIS Comment (e.g., clarify aspects of extent / size, such as sizes of in situ papillary",
+     "type": "header",
+     "required": false
+    },
+    {
+     "id": "components_if_relevant",
+     "label": "komponente, ako je relevantno)",
+     "label_en": "components if relevant)",
+     "type": "text",
+     "required": true,
+     "show_if": {
+      "item": "size_of_dcis",
+      "in": [
+       "cannot_be_determined"
+      ]
+     }
+    },
+    {
+     "id": "architectural_pattern",
+     "label": "Arhitektonski obrazac(i)",
+     "label_en": "Architectural Pattern(s)",
+     "type": "choice",
+     "required": false,
+     "note": "E",
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "solid_papillary_carcinoma_in_s",
+       "label": "Solidni papilarni karcinom in situ",
+       "label_en": "Solid papillary carcinoma in situ"
+      },
+      {
+       "id": "encapsulated_papillary_carcino",
+       "label": "Inkapsulirani papilarni karcinom in situ",
+       "label_en": "Encapsulated papillary carcinoma in situ"
+      },
+      {
+       "id": "paget_disease",
+       "label": "Pagetova bolest (DCIS zahvata kožu bradavice)",
+       "label_en": "Paget disease (DCIS involving nipple skin)"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "nuclear_grade",
+     "label": "Nuklearni gradus",
+     "label_en": "Nuclear Grade",
+     "type": "multi",
+     "required": true,
+     "note": "F",
+     "options": [
+      {
+       "id": "grade_i",
+       "label": "Gradus I (nizak)",
+       "label_en": "Grade I (low)"
+      },
+      {
+       "id": "grade_ii",
+       "label": "Gradus II (intermedijarni)",
+       "label_en": "Grade II (intermediate)"
+      },
+      {
+       "id": "grade_iii",
+       "label": "Gradus III (visok)",
+       "label_en": "Grade III (high)"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "nuclear_grade_comment",
+     "label": "Komentar nuklearnog gradusa",
+     "label_en": "Nuclear Grade Comment",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "necrosis",
+     "label": "Nekroza",
+     "label_en": "Necrosis",
+     "type": "choice",
+     "required": true,
+     "note": "G",
+     "options": [
+      {
+       "id": "not_identified",
+       "label": "Nije identifikovano",
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present_focal",
+       "label": "Prisutna, fokalna (mala žarišta ili nekroza pojedinačnih ćelija)",
+       "label_en": "Present, focal (small foci or single cell necrosis)"
+      },
+      {
+       "id": "present_central",
+       "label": "Prisutna, centralna (ekspanzivna „komedo” nekroza)",
+       "label_en": "Present, central (expansive \"comedo\" necrosis)"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "additional_lesion",
+     "label": "Dodatne lezije",
+     "label_en": "Additional Lesion(s)",
+     "type": "multi",
+     "required": false,
+     "note": "H",
+     "options": [
+      {
+       "id": "not_identified",
+       "label": "Nije identifikovano",
+       "label_en": "Not identified"
+      },
+      {
+       "id": "lobular_carcinoma_in_situ_clas",
+       "label": "Lobularni karcinom in situ, klasični",
+       "label_en": "Lobular carcinoma in situ, classic"
+      },
+      {
+       "id": "lobular_carcinoma_in_situ_pleo",
+       "label": "Lobularni karcinom in situ, pleomorfni",
+       "label_en": "Lobular carcinoma in situ, pleomorphic"
+      },
+      {
+       "id": "lobular_carcinoma_in_situ",
+       "label": "Lobularni karcinom in situ (navesti)",
+       "label_en": "Lobular carcinoma in situ (specify)",
+       "input": "text"
+      },
+      {
+       "id": "atypical_lobular_hyperplasia",
+       "label": "Atipična lobularna hiperplazija",
+       "label_en": "Atypical lobular hyperplasia"
+      },
+      {
+       "id": "atypical_ductal_hyperplasia",
+       "label": "Atipična duktalna hiperplazija",
+       "label_en": "Atypical ductal hyperplasia"
+      },
+      {
+       "id": "flat_epithelial_atypia",
+       "label": "Ravna epitelna atipija",
+       "label_en": "Flat epithelial atypia"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "extent_of_lcis",
+     "label": "Proširenost LCIS",
+     "label_en": "Extent of LCIS",
+     "type": "text",
+     "required": false,
+     "show_if": {
+      "item": "additional_lesion",
+      "in": [
+       "other"
+      ]
+     }
+    },
+    {
+     "id": "additional_lesion_comment",
+     "label": "Komentar dodatnih lezija",
+     "label_en": "Additional Lesion(s) Comment",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "microcalcifications",
+     "label": "Mikrokalcifikati",
+     "label_en": "Microcalcifications",
+     "type": "multi",
+     "required": false,
+     "note": "I",
+     "options": [
+      {
+       "id": "not_identified",
+       "label": "Nije identifikovano",
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present_in_dcis",
+       "label": "Prisutni u DCIS",
+       "label_en": "Present in DCIS"
+      },
+      {
+       "id": "present_in_non_neoplastic_tiss",
+       "label": "Prisutni u neneoplastičnom tkivu",
+       "label_en": "Present in non-neoplastic tissue"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "margins",
+   "title": "Margine",
+   "items": [
+    {
+     "id": "margin_status",
+     "label": "Status margina",
+     "label_en": "Margin Status",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo (nema rezidualnog DCIS u preparatu)",
+       "label_en": "Not applicable (no residual DCIS in specimen)"
+      },
+      {
+       "id": "all_final_margins_greater_than",
+       "label": "Sve finalne margine udaljene više od 2 mm od DCIS",
+       "label_en": "All final margins greater than 2 mm from DCIS"
+      },
+      {
+       "id": "dcis_present_within_0_2_mm_of",
+       "label": "DCIS prisutan na 0–2 mm od finalnih margina (navesti margine u nastavku)",
+       "label_en": "DCIS present within 0-2 mm of final margins (specify specific margins below)"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "margin_involved_by_dcis",
+     "label": "Margine zahvaćene DCIS (na tušu)",
+     "label_en": "Margin(s) Involved by DCIS (at ink)",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "margin_status",
+      "in": [
+       "dcis_present_within_0_2_mm_of"
+      ]
+     },
+     "options": [
+      {
+       "id": "none_identified",
+       "label": "Nije identifikovano",
+       "label_en": "None identified"
+      },
+      {
+       "id": "specify_involved_margins",
+       "label": "Navesti zahvaćene margine",
+       "label_en": "Specify involved margins",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "margin_less_than_1_mm_from_dcis",
+     "label": "Margine manje od 1 mm od DCIS (ali ne na tušu)",
+     "label_en": "Margin(s) Less than 1 mm from DCIS (but not at ink)",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "margin_status",
+      "in": [
+       "dcis_present_within_0_2_mm_of"
+      ]
+     },
+     "options": [
+      {
+       "id": "none_identified",
+       "label": "Nije identifikovano",
+       "label_en": "None identified"
+      },
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "margin_1_to_2_mm_from_dcis",
+     "label": "Margine 1 do 2 mm od DCIS",
+     "label_en": "Margin(s) 1 to 2 mm from DCIS",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "margin_status",
+      "in": [
+       "dcis_present_within_0_2_mm_of"
+      ]
+     },
+     "options": [
+      {
+       "id": "none_identified",
+       "label": "Nije identifikovano",
+       "label_en": "None identified"
+      },
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "margin_greater_than_2_mm_from_dcis",
+     "label": "Margine više od 2 mm od DCIS",
+     "label_en": "Margin(s) Greater than 2 mm from DCIS",
+     "type": "choice",
+     "required": false,
+     "show_if": {
+      "item": "margin_status",
+      "in": [
+       "dcis_present_within_0_2_mm_of"
+      ]
+     },
+     "options": [
+      {
+       "id": "none_identified",
+       "label": "Nije identifikovano",
+       "label_en": "None identified"
+      },
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "margin_comment_for_dcis",
+     "label": "Komentar margina za DCIS (razmotriti za pleomorfni ili floridni LCIS)",
+     "label_en": "Margin Comment for DCIS (consider using for pleiomorphic or florid LCIS)",
+     "type": "text",
+     "required": false
+    }
+   ],
+   "note": "J"
+  },
+  {
+   "id": "regional_lymph_nodes",
+   "title": "Regionalni limfni čvorovi",
+   "items": [
+    {
+     "id": "regional_lymph_node_status",
+     "label": "Status regionalnih limfnih čvorova",
+     "label_en": "Regional Lymph Node Status",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo (regionalni limfni čvorovi nisu dostavljeni ili nađeni)",
+       "label_en": "Not applicable (no regional lymph nodes submitted or found)"
+      },
+      {
+       "id": "regional_lymph_nodes_present_a",
+       "label": "Regionalni limfni čvorovi prisutni – svi regionalni limfni čvorovi negativni na tumor",
+       "label_en": "Regional lymph nodes present – all regional lymph nodes negative for tumor"
+      },
+      {
+       "id": "regional_lymph_nodes_present_t",
+       "label": "Regionalni limfni čvorovi prisutni – tumor prisutan u regionalnim limfnim čvorovima",
+       "label_en": "Regional lymph nodes present – tumor present in regional lymph node(s)"
+      },
+      {
+       "id": "regional_lymph_nodes_present_o",
+       "label": "Regionalni limfni čvorovi prisutni – drugo (navesti)",
+       "label_en": "Regional lymph nodes present – other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "regional_lymph_nodes_present_c",
+       "label": "Regionalni limfni čvorovi prisutni – ne može se odrediti (objasniti)",
+       "label_en": "Regional lymph nodes present – cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "number_of_lymph_nodes_with_macrometastas",
+     "label": "Broj limfnih čvorova sa makrometastazama (više od 2 mm)",
+     "label_en": "Number of Lymph Nodes with Macrometastases (greater than 2 mm)",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "regional_lymph_node_status",
+      "in": [
+       "regional_lymph_nodes_present_t"
+      ]
+     },
+     "options": [
+      {
+       "id": "exact_number",
+       "label": "Tačan broj (navesti)",
+       "label_en": "Exact number (specify)",
+       "input": "number"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "number_of_lymph_nodes_with_micrometastas",
+     "label": "Broj limfnih čvorova sa mikrometastazama (više od 0,2 mm do 2 mm i/ili više",
+     "label_en": "Number of Lymph Nodes with Micrometastases (greater than 0.2 mm to 2 mm and / or greater",
+     "type": "header",
+     "required": true,
+     "show_if": {
+      "item": "regional_lymph_node_status",
+      "in": [
+       "regional_lymph_nodes_present_t"
+      ]
+     }
+    },
+    {
+     "id": "than_200_cells",
+     "label": "od 200 ćelija)",
+     "label_en": "than 200 cells)",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "regional_lymph_node_status",
+      "in": [
+       "regional_lymph_nodes_present_t"
+      ]
+     },
+     "options": [
+      {
+       "id": "exact_number",
+       "label": "Tačan broj (navesti)",
+       "label_en": "Exact number (specify)",
+       "input": "number"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "number_of_lymph_nodes_with_isolated_tumo",
+     "label": "Broj limfnih čvorova sa izolovanim tumorskim ćelijama (0,2 mm ili manje ILI 200 ćelija ili manje)",
+     "label_en": "Number of Lymph Nodes with Isolated Tumor Cells (0.2 mm or less OR 200 cells or less)",
+     "type": "header",
+     "required": true,
+     "show_if": {
+      "item": "regional_lymph_node_status",
+      "in": [
+       "regional_lymph_nodes_present_t"
+      ]
+     }
+    },
+    {
+     "id": "item",
+     "label": "Broj limfnih čvorova sa izolovanim tumorskim ćelijama (0,2 mm ili manje ILI 200 ćelija ili manje) (nastavak)",
+     "label_en": "",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "regional_lymph_node_status",
+      "in": [
+       "regional_lymph_nodes_present_t"
+      ]
+     },
+     "hint": "obavezno samo ako je primenljivo",
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "exact_number",
+       "label": "Tačan broj (navesti)",
+       "label_en": "Exact number (specify)",
+       "input": "number"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "total_number_of_positive_macroscopic_and",
+     "label": "Ukupan broj pozitivnih makroskopskih i mikroskopskih limfnih čvorova koji se računaju za pN",
+     "label_en": "Total Number of Positive Macroscopic and Microscopic Lymph Nodes Counted Towards pN",
+     "type": "header",
+     "required": false,
+     "show_if": {
+      "item": "regional_lymph_node_status",
+      "in": [
+       "regional_lymph_nodes_present_t"
+      ]
+     }
+    },
+    {
+     "id": "category",
+     "label": "Kategorija",
+     "label_en": "Category",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "regional_lymph_node_status",
+      "in": [
+       "regional_lymph_nodes_present_t"
+      ]
+     },
+     "options": [
+      {
+       "id": "exact_number",
+       "label": "Tačan broj (navesti)",
+       "label_en": "Exact number (specify)",
+       "input": "number"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "size_of_largest_nodal_metastatic_deposit",
+     "label": "Veličina najvećeg metastatskog depozita u limfnom čvoru",
+     "label_en": "Size of Largest Nodal Metastatic Deposit",
+     "type": "header",
+     "required": true,
+     "show_if": {
+      "item": "regional_lymph_node_status",
+      "in": [
+       "regional_lymph_nodes_present_t"
+      ]
+     }
+    },
+    {
+     "id": "specify_in_millimeters",
+     "label": "Navesti u milimetrima (mm)",
+     "label_en": "Specify in Millimeters (mm)",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "regional_lymph_node_status",
+      "in": [
+       "regional_lymph_nodes_present_t"
+      ]
+     },
+     "options": [
+      {
+       "id": "exact_size",
+       "label": "Tačna veličina",
+       "label_en": "Exact size",
+       "input": "number",
+       "unit": "mm"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "extranodal_extension",
+     "label": "Ekstranodalno širenje (ENE)",
+     "label_en": "Extranodal Extension (ENE)",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "regional_lymph_node_status",
+      "in": [
+       "regional_lymph_nodes_present_t"
+      ]
+     },
+     "options": [
+      {
+       "id": "not_identified",
+       "label": "Nije identifikovano",
+       "label_en": "Not identified",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "largest_measurement_of_extranodal_extens",
+     "label": "Najveća mera ekstranodalnog širenja",
+     "label_en": "Largest Measurement of Extranodal Extension",
+     "type": "header",
+     "required": false,
+     "show_if": {
+      "item": "extranodal_extension",
+      "in": [
+       "not_identified"
+      ]
+     }
+    },
+    {
+     "id": "specify_in_millimeters_2",
+     "label": "Navesti u milimetrima (mm)",
+     "label_en": "Specify in Millimeters (mm)",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "extranodal_extension",
+      "in": [
+       "not_identified"
+      ]
+     },
+     "options": [
+      {
+       "id": "exact_measurement",
+       "label": "Tačna mera",
+       "label_en": "Exact measurement",
+       "input": "number",
+       "unit": "mm"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "number_of_lymph_nodes_with_extranodal_ex",
+     "label": "Broj limfnih čvorova sa ekstranodalnim širenjem",
+     "label_en": "Number of Lymph Nodes with Extranodal Extension",
+     "type": "choice",
+     "required": false,
+     "show_if": {
+      "item": "extranodal_extension",
+      "in": [
+       "not_identified"
+      ]
+     },
+     "options": [
+      {
+       "id": "exact_number",
+       "label": "Tačan broj (navesti)",
+       "label_en": "Exact number (specify)",
+       "input": "number"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "total_number_of_lymph_nodes_examined",
+     "label": "Ukupan broj pregledanih limfnih čvorova (sentinel i nesentinel)",
+     "label_en": "Total Number of Lymph Nodes Examined (sentinel and non-sentinel)",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "regional_lymph_node_status",
+      "in": [
+       "regional_lymph_nodes_present_a",
+       "regional_lymph_nodes_present_t",
+       "regional_lymph_nodes_present_o",
+       "regional_lymph_nodes_present_c"
+      ]
+     },
+     "options": [
+      {
+       "id": "exact_number",
+       "label": "Tačan broj (navesti)",
+       "label_en": "Exact number (specify)",
+       "input": "number"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "regional_lymph_node_comment",
+     "label": "Komentar regionalnih limfnih čvorova",
+     "label_en": "Regional Lymph Node Comment",
+     "type": "text",
+     "required": false
+    }
+   ],
+   "note": "K"
+  },
+  {
+   "id": "distant_metastasis",
+   "title": "Udaljene metastaze",
+   "items": [
+    {
+     "id": "distant_site_involved_if_applicable",
+     "label": "Zahvaćena udaljena mesta, ako je primenljivo",
+     "label_en": "Distant Site(s) Involved, if applicable",
+     "type": "multi",
+     "required": true,
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "non_regional_lymph_node",
+       "label": "Neregionalni limfni čvor(ovi) (navesti, ako je moguće)",
+       "label_en": "Non-regional lymph node(s) (specify, if possible)",
+       "input": "text"
+      },
+      {
+       "id": "lung",
+       "label": "Pluća",
+       "label_en": "Lung",
+       "input": "text"
+      },
+      {
+       "id": "liver",
+       "label": "Jetra",
+       "label_en": "Liver",
+       "input": "text"
+      },
+      {
+       "id": "bone",
+       "label": "Kost",
+       "label_en": "Bone",
+       "input": "text"
+      },
+      {
+       "id": "brain",
+       "label": "Mozak",
+       "label_en": "Brain",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ptnm",
+   "title": "pTNM klasifikacija (AJCC 8. izdanje)",
+   "items": [
+    {
+     "id": "modified_classification",
+     "label": "Modifikovana klasifikacija",
+     "label_en": "Modified Classification",
+     "type": "multi",
+     "required": true,
+     "hint": "obavezno samo ako je primenljivo",
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "y",
+       "label": "y (nakon neoadjuvantne terapije)",
+       "label_en": "y (post-neoadjuvant therapy)"
+      },
+      {
+       "id": "r",
+       "label": "r (recidiv)",
+       "label_en": "r (recurrence)"
+      }
+     ]
+    },
+    {
+     "id": "pt_category",
+     "label": "pT kategorija",
+     "label_en": "pT Category",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "ptis_ductal_carcinoma_in_situ",
+       "label": "pTis (DCIS): duktalni karcinom in situ",
+       "label_en": "pTis (DCIS): Ductal carcinoma in situ",
+       "code": "pTis(DCIS)"
+      },
+      {
+       "id": "ptis_paget_disease_of_the_nipp",
+       "label": "pTis (Paget): Pagetova bolest bradavice koja NIJE udružena sa invazivnim karcinomom i/ili DCIS u parenhimu dojke ispod",
+       "label_en": "pTis (Paget): Paget disease of the nipple NOT associated with invasive carcinoma and / or DCIS in the underlying breast parenchyma",
+       "code": "pTis(Paget)"
+      }
+     ]
+    },
+    {
+     "id": "t_suffix",
+     "label": "T sufiks",
+     "label_en": "T Suffix",
+     "type": "choice",
+     "required": true,
+     "hint": "obavezno samo ako je primenljivo",
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "multiple_primary_synchronous_t",
+       "label": "(m) multipli sinhroni primarni tumori u istom organu",
+       "label_en": "(m) multiple primary synchronous tumors in a single organ"
+      }
+     ]
+    },
+    {
+     "id": "pn_category",
+     "label": "pN kategorija",
+     "label_en": "pN Category",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "pn_not_assigned",
+       "label": "pN nije dodeljen (limfni čvorovi nisu dostavljeni ili nađeni)",
+       "label_en": "pN not assigned (no nodes submitted or found)",
+       "code": "pNX"
+      },
+      {
+       "id": "pn_not_assigned_2",
+       "label": "pN nije dodeljen (ne može se odrediti na osnovu dostupnih patoloških podataka)",
+       "label_en": "pN not assigned (cannot be determined based on available pathological information)",
+       "code": "pNX"
+      },
+      {
+       "id": "pn0_no_regional_lymph_node_met",
+       "label": "pN0: bez metastaza u regionalnim limfnim čvorovima ili samo ITC",
+       "label_en": "pN0: No regional lymph node metastasis identified or ITCs only",
+       "code": "pN0"
+      },
+      {
+       "id": "pn0_itcs_only_in_regional_lymp",
+       "label": "pN0 (i+): samo ITC (grupe malignih ćelija ne veće od 0,2 mm) u regionalnim limfnim čvorovima",
+       "label_en": "pN0 (i+): ITCs only (malignant cell clusters no larger than 0.2 mm) in regional lymph node(s)",
+       "code": "pN0(i+)"
+      },
+      {
+       "id": "pn0_positive_molecular_finding",
+       "label": "pN0 (mol+): pozitivan molekularni nalaz metodom RT-PCR; ITC nisu detektovane",
+       "label_en": "pN0 (mol+): Positive molecular findings by reverse transcriptase polymerase chain reaction (RT- PCR); no ITCs detected",
+       "code": "pN0(mol+)"
+      },
+      {
+       "id": "pn1mi_micrometastases",
+       "label": "pN1mi: mikrometastaze (približno 200 ćelija, veće od 0,2 mm, nijedna veća od 2,0 mm)",
+       "label_en": "pN1mi: Micrometastases (approximately 200 cells, larger than 0.2 mm, but none larger than 2.0 mm)",
+       "code": "pN1mi"
+      },
+      {
+       "id": "pn1a_metastases_in_1_3_axillar",
+       "label": "pN1a: metastaze u 1–3 aksilarna limfna čvora, bar jedna metastaza veća od 2,0 mm",
+       "label_en": "pN1a: Metastases in 1-3 axillary lymph nodes, at least one metastasis larger than 2.0 mm",
+       "code": "pN1a"
+      },
+      {
+       "id": "pn1b_metastases_in_ipsilateral",
+       "label": "pN1b: metastaze u ipsilateralnim unutrašnjim mamarnim sentinel čvorovima, isključujući ITC",
+       "label_en": "pN1b: Metastases in ipsilateral internal mammary sentinel nodes, excluding ITCs",
+       "code": "pN1b"
+      },
+      {
+       "id": "pn1c_pn1a_and_pn1b_combined",
+       "label": "pN1c: pN1a i pN1b zajedno",
+       "label_en": "pN1c: pN1a and pN1b combined",
+       "code": "pN1c"
+      },
+      {
+       "id": "pn2a_metastases_in_4_9_axillar",
+       "label": "pN2a: metastaze u 4–9 aksilarnih limfnih čvorova, bar jedan tumorski depozit veći od 2,0 mm",
+       "label_en": "pN2a: Metastases in 4-9 axillary lymph nodes, at least one tumor deposit larger than 2.0 mm",
+       "code": "pN2a"
+      },
+      {
+       "id": "pn2b_metastases_in_clinically",
+       "label": "pN2b: metastaze u klinički detektovanim unutrašnjim mamarnim limfnim čvorovima, sa ili bez mikroskopske potvrde; sa patološki negativnim aksilarnim čvorovima",
+       "label_en": "pN2b: Metastases in clinically detected internal mammary lymph nodes with or without microscopic confirmation; with pathologically negative axillary nodes",
+       "code": "pN2b"
+      },
+      {
+       "id": "pn3a_metastases_in_10_or_more",
+       "label": "pN3a: metastaze u 10 ili više aksilarnih limfnih čvorova (bar jedan tumorski depozit veći od 2,0 mm); ili metastaze u infraklavikularnim (nivo III aksilarnim) čvorovima",
+       "label_en": "pN3a: Metastases in 10 or more axillary lymph nodes (at least one tumor deposit larger than 2.0 mm)##; or metastases to the infraclavicular (Level III axillary lymph) nodes",
+       "code": "pN3a"
+      },
+      {
+       "id": "pn3b_pn1a_or_pn2a_in_the_prese",
+       "label": "pN3b: pN1a ili pN2a uz cN2b (pozitivni unutrašnji mamarni čvorovi na snimanju); ili pN2a uz pN1b",
+       "label_en": "pN3b: pN1a or pN2a in the presence of cN2b (positive internal mammary nodes by imaging); or pN2a in the presence of pN1b",
+       "code": "pN3b"
+      },
+      {
+       "id": "pn3c_metastases_in_ipsilateral",
+       "label": "pN3c: metastaze u ipsilateralnim supraklavikularnim limfnim čvorovima",
+       "label_en": "pN3c: Metastases in ipsilateral supraclavicular lymph nodes",
+       "code": "pN3c"
+      }
+     ]
+    },
+    {
+     "id": "n_suffix",
+     "label": "N sufiks",
+     "label_en": "N Suffix",
+     "type": "multi",
+     "required": true,
+     "hint": "obavezno samo ako je primenljivo",
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "sentinel_node_evaluated_if_6_o",
+       "label": "(sn): evaluirani sentinel čvorovi. Ako je uklonjeno 6 ili više čvorova (sentinel ili nesentinel), ovaj modifikator ne treba koristiti.",
+       "label_en": "(sn): Sentinel node(s) evaluated. If 6 or more nodes (sentinel or nonsentinel) are removed, this modifier should not be used."
+      },
+      {
+       "id": "nodal_metastasis_confirmed_by",
+       "label": "(f): metastaza u čvoru potvrđena aspiracionom ili iglenom biopsijom.",
+       "label_en": "(f): Nodal metastasis confirmed by fine needle aspiration or core needle biopsy."
+      }
+     ]
+    },
+    {
+     "id": "pm_category",
+     "label": "pM kategorija",
+     "label_en": "pM Category",
+     "type": "choice",
+     "required": true,
+     "hint": "obavezno samo ako je patološki potvrđeno",
+     "options": [
+      {
+       "id": "not_applicable_pm_cannot_be_de",
+       "label": "Nije primenljivo – pM se ne može odrediti iz dostavljenog materijala",
+       "label_en": "Not applicable - pM cannot be determined from the submitted specimen(s)"
+      },
+      {
+       "id": "pm1_histologically_proven_meta",
+       "label": "pM1: histološki dokazane metastaze veće od 0,2 mm",
+       "label_en": "pM1: Histologically proven metastases larger than 0.2 mm",
+       "code": "pM1"
+      }
+     ]
+    },
+    {
+     "id": "specify_case_number",
+     "label": "Navesti broj slučaja (ako je iz prethodne procedure)",
+     "label_en": "Specify Case Number (if from a previous procedure)",
+     "type": "text",
+     "required": false,
+     "show_if": {
+      "item": "pm_category",
+      "in": [
+       "pm1_histologically_proven_meta"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "special_studies",
+   "title": "Posebne studije",
+   "items": [
+    {
+     "id": "biomarker_testing_performed_on_prior_cas",
+     "label": "Testiranje biomarkera urađeno na prethodnom slučaju (navesti)",
+     "label_en": "Biomarker Testing Performed on Prior Case (specify)",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "specify_tumor_identifier",
+     "label": "Navesti identifikator tumora (ako postoji više tumora)",
+     "label_en": "Specify Tumor Identifier (if multiple tumors are present)",
+     "type": "text",
+     "required": true
+    },
+    {
+     "id": "breast_biomarker_testing_performed_on_pr",
+     "label": "Testiranje biomarkera dojke urađeno na prethodnoj biopsiji",
+     "label_en": "Breast Biomarker Testing Performed on Previous Biopsy",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "estrogen_receptor",
+       "label": "Estrogenski receptor (ER)",
+       "label_en": "Estrogen Receptor (ER)"
+      },
+      {
+       "id": "progesterone_receptor",
+       "label": "Progesteronski receptor (PgR)",
+       "label_en": "Progesterone Receptor (PgR)"
+      }
+     ]
+    },
+    {
+     "id": "estrogen_receptor_status",
+     "label": "Status estrogenskog receptora (ER)",
+     "label_en": "Estrogen Receptor (ER) Status",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "breast_biomarker_testing_performed_on_pr",
+      "in": [
+       "estrogen_receptor"
+      ]
+     },
+     "options": [
+      {
+       "id": "positive",
+       "label": "Pozitivno (više od 10% ćelija pokazuje nuklearnu pozitivnost)",
+       "label_en": "Positive (greater than 10% of cells demonstrate nuclear positivity)"
+      },
+      {
+       "id": "low_positive",
+       "label": "Nisko pozitivno (1–10% ćelija sa nuklearnom pozitivnošću)",
+       "label_en": "Low positive (1-10% of cells with nuclear positivity)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "percentage_of_cells_with_nuclear_positiv",
+     "label": "Procenat ćelija sa nuklearnom pozitivnošću",
+     "label_en": "Percentage of Cells with Nuclear Positivity",
+     "type": "choice",
+     "required": false,
+     "show_if": {
+      "item": "estrogen_receptor_status",
+      "in": [
+       "positive"
+      ]
+     },
+     "options": [
+      {
+       "id": "specify_percentage",
+       "label": "Navesti procenat",
+       "label_en": "Specify percentage",
+       "input": "number"
+      }
+     ]
+    },
+    {
+     "id": "or",
+     "label": "ILI",
+     "label_en": "OR",
+     "type": "header",
+     "required": true,
+     "show_if": {
+      "item": "estrogen_receptor_status",
+      "in": [
+       "positive"
+      ]
+     }
+    },
+    {
+     "id": "select_range_below",
+     "label": "Izabrati raspon u nastavku",
+     "label_en": "Select range below",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "estrogen_receptor_status",
+      "in": [
+       "positive"
+      ]
+     },
+     "options": [
+      {
+       "id": "11_20",
+       "label": "11–20%",
+       "label_en": "11-20%"
+      },
+      {
+       "id": "21_30",
+       "label": "21–30%",
+       "label_en": "21-30%"
+      },
+      {
+       "id": "31_40",
+       "label": "31–40%",
+       "label_en": "31-40%"
+      },
+      {
+       "id": "41_50",
+       "label": "41–50%",
+       "label_en": "41-50%"
+      },
+      {
+       "id": "51_60",
+       "label": "51–60%",
+       "label_en": "51-60%"
+      },
+      {
+       "id": "61_70",
+       "label": "61–70%",
+       "label_en": "61-70%"
+      },
+      {
+       "id": "71_80",
+       "label": "71–80%",
+       "label_en": "71-80%"
+      },
+      {
+       "id": "81_90",
+       "label": "81–90%",
+       "label_en": "81-90%"
+      },
+      {
+       "id": "91_100",
+       "label": "91–100%",
+       "label_en": "91-100%"
+      }
+     ]
+    },
+    {
+     "id": "progesterone_receptor_status",
+     "label": "Status progesteronskog receptora (PgR)",
+     "label_en": "Progesterone Receptor (PgR) Status",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "breast_biomarker_testing_performed_on_pr",
+      "in": [
+       "progesterone_receptor"
+      ]
+     },
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "percentage_of_cells_with_nuclear_positiv_2",
+     "label": "Procenat ćelija sa nuklearnom pozitivnošću",
+     "label_en": "Percentage of Cells with Nuclear Positivity",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "specify_percentage",
+       "label": "Navesti procenat",
+       "label_en": "Specify percentage",
+       "input": "number"
+      }
+     ]
+    },
+    {
+     "id": "or_2",
+     "label": "ILI",
+     "label_en": "OR",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "select_range_below_2",
+     "label": "Izabrati raspon u nastavku",
+     "label_en": "Select range below",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "1_10",
+       "label": "1–10%",
+       "label_en": "1-10%"
+      },
+      {
+       "id": "11_20",
+       "label": "11–20%",
+       "label_en": "11-20%"
+      },
+      {
+       "id": "21_30",
+       "label": "21–30%",
+       "label_en": "21-30%"
+      },
+      {
+       "id": "31_40",
+       "label": "31–40%",
+       "label_en": "31-40%"
+      },
+      {
+       "id": "41_50",
+       "label": "41–50%",
+       "label_en": "41-50%"
+      },
+      {
+       "id": "51_60",
+       "label": "51–60%",
+       "label_en": "51-60%"
+      },
+      {
+       "id": "61_70",
+       "label": "61–70%",
+       "label_en": "61-70%"
+      },
+      {
+       "id": "71_80",
+       "label": "71–80%",
+       "label_en": "71-80%"
+      },
+      {
+       "id": "81_90",
+       "label": "81–90%",
+       "label_en": "81-90%"
+      },
+      {
+       "id": "91_100",
+       "label": "91–100%",
+       "label_en": "91-100%",
+       "input": "text"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "comments",
+   "title": "Komentari",
+   "items": [
+    {
+     "id": "comment",
+     "label": "Komentar(i)",
+     "label_en": "Comment(s)",
+     "type": "text",
+     "required": true
+    }
+   ]
+  }
+ ]
+}

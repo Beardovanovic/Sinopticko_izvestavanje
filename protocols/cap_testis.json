@@ -1,0 +1,1645 @@
+{
+ "id": "testis",
+ "title": "Testis – orhiektomija",
+ "report_title": "Sinoptički izveštaj: testis – orhiektomija",
+ "source": "CAP Testis 4.3.0.0",
+ "version": "4.3.0.0-sr1-auto",
+ "staging": "AJCC 8",
+ "summary": "tnm",
+ "category": "Genitourinarni trakt",
+ "kind": "Resekcija",
+ "cap_file": "Testis_4.3.0.0.REL.CAPCP.docx",
+ "auto_converted": true,
+ "notes": {},
+ "sections": [
+  {
+   "id": "clinical",
+   "title": "Klinički podaci",
+   "items": [
+    {
+     "id": "pre_orchiectomy_serum_tumor_marker",
+     "label": "Serumski tumorski marker(i) pre orhiektomije",
+     "label_en": "Pre-Orchiectomy Serum Tumor Marker(s)",
+     "type": "multi",
+     "required": false,
+     "note": "A",
+     "options": [
+      {
+       "id": "unknown",
+       "label": "Nepoznato",
+       "label_en": "Unknown",
+       "input": "text"
+      },
+      {
+       "id": "serum_marker_studies_within_no",
+       "label": "Serumski markeri u granicama normale",
+       "label_en": "Serum marker studies within normal limits"
+      },
+      {
+       "id": "alpha_fetoprotein_elevation",
+       "label": "Povišen alfa-fetoprotein (AFP)",
+       "label_en": "Alpha-fetoprotein (AFP) elevation"
+      },
+      {
+       "id": "beta_subunit_of_human_chorioni",
+       "label": "Povišena beta subjedinica humanog horionskog gonadotropina (b-hCG)",
+       "label_en": "Beta-subunit of human chorionic gonadotropin (b-hCG) elevation"
+      },
+      {
+       "id": "lactate_dehydrogenase_elevatio",
+       "label": "Povišena laktat-dehidrogenaza (LDH)",
+       "label_en": "Lactate dehydrogenase (LDH) elevation"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "post_orchiectomy_serum_tumor_marker",
+     "label": "Serumski tumorski marker(i) nakon orhiektomije",
+     "label_en": "Post-Orchiectomy Serum Tumor Marker(s)",
+     "type": "multi",
+     "required": false,
+     "note": "A",
+     "options": [
+      {
+       "id": "unknown",
+       "label": "Nepoznato",
+       "label_en": "Unknown",
+       "input": "text"
+      },
+      {
+       "id": "serum_marker_studies_within_no",
+       "label": "Serumski markeri u granicama normale",
+       "label_en": "Serum marker studies within normal limits"
+      },
+      {
+       "id": "alpha_fetoprotein_elevation",
+       "label": "Povišen alfa-fetoprotein (AFP)",
+       "label_en": "Alpha-fetoprotein (AFP) elevation"
+      },
+      {
+       "id": "beta_subunit_of_human_chorioni",
+       "label": "Povišena beta subjedinica humanog horionskog gonadotropina (b-hCG)",
+       "label_en": "Beta-subunit of human chorionic gonadotropin (b-hCG) elevation"
+      },
+      {
+       "id": "lactate_dehydrogenase_elevatio",
+       "label": "Povišena laktat-dehidrogenaza (LDH)",
+       "label_en": "Lactate dehydrogenase (LDH) elevation"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "serum_tumor_markers",
+     "label": "Serumski tumorski markeri (S) (odnosi se na vrednosti nakon orhiektomije)",
+     "label_en": "Serum Tumor Markers (S) (applies to post-orchiectomy values)",
+     "type": "choice",
+     "required": false,
+     "note": "A",
+     "options": [
+      {
+       "id": "sx",
+       "label": "SX (analize seroloških markera nisu dostupne ili nisu urađene)",
+       "label_en": "SX (serum marker studies not available or performed)"
+      },
+      {
+       "id": "s0",
+       "label": "S0 (nivoi seroloških markera u granicama normale)",
+       "label_en": "S0 (serum marker study levels within normal limits)"
+      },
+      {
+       "id": "s1",
+       "label": "S1 (LDH manje od 1,5 × gornje granice normale, i HCG manje od 5000 mIU/mL, i AFP manje od 1000 ng/mL)",
+       "label_en": "S1 (less than 1.5 x the upper limit of normal for the LDH assay, and HCG less than 5,000 mIU / mL, and AFP less than 1,000 ng / mL)"
+      },
+      {
+       "id": "s2",
+       "label": "S2 (LDH 1,5–10 × gornje granice normale, ili HCG 5000–50 000 mIU/mL, ili AFP 1000–10 000 ng/mL)",
+       "label_en": "S2 (1.5-10 x the upper limit of normal for the LDH assay, or HCG 5,000-50,000 mIU / mL, or AFP 1,000-10,000 ng / mL)"
+      },
+      {
+       "id": "s3",
+       "label": "S3 (LDH više od 10 × gornje granice normale, ili HCG više od 50 000 mIU/mL, ili AFP više od 10 000 ng/mL)",
+       "label_en": "S3 (greater than 10 x the upper limit of normal for the LDH assay, or HCG greater than 50,000 mIU / mL, or AFP greater than 10,000 ng / mL)"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "specimen",
+   "title": "Preparat",
+   "items": [
+    {
+     "id": "procedure",
+     "label": "Procedura",
+     "label_en": "Procedure",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "radical_orchiectomy",
+       "label": "Radikalna orhiektomija",
+       "label_en": "Radical orchiectomy"
+      },
+      {
+       "id": "partial_orchiectomy",
+       "label": "Parcijalna orhiektomija",
+       "label_en": "Partial orchiectomy"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "not_specified",
+       "label": "Nije navedeno",
+       "label_en": "Not specified"
+      }
+     ]
+    },
+    {
+     "id": "specimen_laterality",
+     "label": "Lateralnost preparata",
+     "label_en": "Specimen Laterality",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "not_specified",
+       "label": "Nije navedeno",
+       "label_en": "Not specified"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tumor",
+   "title": "Tumor",
+   "items": [
+    {
+     "id": "tumor_focality",
+     "label": "Fokalnost tumora",
+     "label_en": "Tumor Focality",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "tumor_size",
+     "label": "Veličina tumora",
+     "label_en": "Tumor Size",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "greatest_dimension_of_main_tum",
+       "label": "Najveća dimenzija glavne tumorske mase u centimetrima (cm)",
+       "label_en": "Greatest dimension of main tumor mass in Centimeters (cm)",
+       "input": "number",
+       "unit": "cm"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "additional_dimension_of_main_tumor_mass",
+     "label": "Dodatna dimenzija glavne tumorske mase u centimetrima (cm)",
+     "label_en": "Additional Dimension of Main Tumor Mass in Centimeters (cm)",
+     "type": "text",
+     "required": false,
+     "show_if": {
+      "item": "tumor_size",
+      "in": [
+       "greatest_dimension_of_main_tum"
+      ]
+     }
+    },
+    {
+     "id": "additional_tumor_nodule",
+     "label": "Dodatni tumorski čvor(ovi) (može se ponoviti za svaki čvor)",
+     "label_en": "Additional Tumor Nodule(s) (may repeat for each nodule)",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "greatest_dimension_of_additional_tumor_n",
+     "label": "Najveća dimenzija dodatnog tumorskog čvora u centimetrima (cm)",
+     "label_en": "Greatest Dimension of Additional Tumor Nodule in Centimeters (cm)",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "specify_in_centimeters",
+       "label": "Navesti u centimetrima (cm)",
+       "label_en": "Specify in Centimeters (cm)",
+       "input": "number",
+       "unit": "cm"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "histologic_type",
+     "label": "Histološki tip",
+     "label_en": "Histologic Type",
+     "type": "header",
+     "required": true,
+     "note": "B"
+    },
+    {
+     "id": "germ_cell_tumors_derived_from_germ_cell",
+     "label": "Tumori germinativnih ćelija nastali iz neoplazije germinativnih ćelija in situ",
+     "label_en": "Germ cell tumors derived from germ cell neoplasia in situ",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "non_invasive_germ_cell_neoplasia",
+     "label": "Neinvazivna neoplazija germinativnih ćelija",
+     "label_en": "Non-invasive germ cell neoplasia",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "germ_cell_neoplasia_in_situ",
+       "label": "Neoplazija germinativnih ćelija in situ (GCNIS)",
+       "label_en": "Germ cell neoplasia in situ (GCNIS)"
+      },
+      {
+       "id": "other_intratubular_germ_cell_t",
+       "label": "Drugi intratubularni tumor germinativnih ćelija (navesti)",
+       "label_en": "Other intratubular germ cell tumor (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "the_germinoma_family_of_tumors",
+     "label": "Familija tumora germinoma",
+     "label_en": "The germinoma family of tumors",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "seminoma_with_syncytiotrophobl",
+       "label": "Seminom sa sincicijotrofoblastnim ćelijama",
+       "label_en": "Seminoma with syncytiotrophoblastic cells"
+      }
+     ]
+    },
+    {
+     "id": "non_seminomatous_germ_cell_tumors",
+     "label": "Neseminomski tumori germinativnih ćelija",
+     "label_en": "Non-seminomatous germ cell tumors",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "embryonal_carcinoma",
+       "label": "Embrionalni karcinom",
+       "label_en": "Embryonal carcinoma"
+      },
+      {
+       "id": "yolk_sac_tumor_postpubertal_ty",
+       "label": "Tumor žumančane kese, postpubertetski tip",
+       "label_en": "Yolk sac tumor, postpubertal-type",
+       "input": "text"
+      },
+      {
+       "id": "non_choriocarcinomatous_tropho",
+       "label": "Nehoriokarcinomski trofoblastni tumor, NOS",
+       "label_en": "Non-choriocarcinomatous trophoblastic tumor, NOS"
+      },
+      {
+       "id": "placental_site_trophoblastic_t",
+       "label": "Trofoblastni tumor placentnog mesta",
+       "label_en": "Placental site trophoblastic tumor"
+      },
+      {
+       "id": "epithelioid_trophoblastic_tumo",
+       "label": "Epiteloidni trofoblastni tumor",
+       "label_en": "Epithelioid trophoblastic tumor"
+      },
+      {
+       "id": "cystic_trophoblastic_tumor",
+       "label": "Cistični trofoblastni tumor",
+       "label_en": "Cystic trophoblastic tumor"
+      },
+      {
+       "id": "teratoma_postpubertal_type",
+       "label": "Teratom, postpubertetski tip",
+       "label_en": "Teratoma, postpubertal-type"
+      },
+      {
+       "id": "teratoma_with_somatic_type_mal",
+       "label": "Teratom sa malignitetom somatskog tipa – neuroektodermalni tumor embrionalnog tipa",
+       "label_en": "Teratoma with somatic-type malignancy – embryonic-type neuroectodermal tumor",
+       "input": "text"
+      },
+      {
+       "id": "teratoma_with_somatic_type_mal_2",
+       "label": "Teratom sa malignitetom somatskog tipa – drugo (navesti)",
+       "label_en": "Teratoma with somatic-type malignancy – other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "mixed_germ_cell_tumors",
+     "label": "Mešoviti tumori germinativnih ćelija",
+     "label_en": "Mixed germ cell tumors",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "mixed_germ_cell_tumor_seminoma",
+       "label": "Mešoviti tumor germinativnih ćelija – seminom (navesti procenat)",
+       "label_en": "Mixed germ cell tumor – seminoma (specify percentage)",
+       "input": "number"
+      },
+      {
+       "id": "mixed_germ_cell_tumor_embryona",
+       "label": "Mešoviti tumor germinativnih ćelija – embrionalni karcinom (navesti procenat)",
+       "label_en": "Mixed germ cell tumor – embryonal carcinoma (specify percentage)",
+       "input": "number"
+      },
+      {
+       "id": "mixed_germ_cell_tumor_yolk_sac",
+       "label": "Mešoviti tumor germinativnih ćelija – tumor žumančane kese, postpubertetski tip (navesti procenat)",
+       "label_en": "Mixed germ cell tumor – yolk sac tumor, postpubertal-type (specify percentage)",
+       "input": "number"
+      },
+      {
+       "id": "mixed_germ_cell_tumor_chorioca",
+       "label": "Mešoviti tumor germinativnih ćelija – horiokarcinom (navesti procenat)",
+       "label_en": "Mixed germ cell tumor – choriocarcinoma (specify percentage)",
+       "input": "number"
+      },
+      {
+       "id": "mixed_germ_cell_tumor_teratoma",
+       "label": "Mešoviti tumor germinativnih ćelija – teratom (navesti procenat)",
+       "label_en": "Mixed germ cell tumor – teratoma (specify percentage)",
+       "input": "number"
+      },
+      {
+       "id": "mixed_germ_cell_tumor_other",
+       "label": "Mešoviti tumor germinativnih ćelija – drugo (navesti tip i procenat)",
+       "label_en": "Mixed germ cell tumor – other (specify type and percentage)",
+       "input": "number"
+      }
+     ]
+    },
+    {
+     "id": "germ_cell_tumors_of_unknown_type",
+     "label": "Tumori germinativnih ćelija nepoznatog tipa",
+     "label_en": "Germ cell tumors of unknown type",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "scar_diagnostic_of_regressed_g",
+       "label": "Ožiljak dijagnostički za regresiran tumor germinativnih ćelija",
+       "label_en": "Scar diagnostic of regressed germ cell tumor"
+      },
+      {
+       "id": "scar_suspicious_for_regressed",
+       "label": "Ožiljak suspektan na regresiran tumor germinativnih ćelija",
+       "label_en": "Scar suspicious for regressed germ cell tumor"
+      }
+     ]
+    },
+    {
+     "id": "germ_cell_tumors_unrelated_to_germ_cell",
+     "label": "Tumori germinativnih ćelija nepovezani sa neoplazijom germinativnih ćelija in situ",
+     "label_en": "Germ cell tumors unrelated to germ cell neoplasia in situ",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "spermatocytic_tumor",
+       "label": "Spermatocitni tumor",
+       "label_en": "Spermatocytic tumor"
+      },
+      {
+       "id": "spermatocytic_tumor_with_a_sar",
+       "label": "Spermatocitni tumor sa sarkomatoznom komponentom",
+       "label_en": "Spermatocytic tumor with a sarcomatous component"
+      },
+      {
+       "id": "testicular_neuroendocrine_tumo",
+       "label": "Neuroendokrini tumor testisa, prepubertetski tip",
+       "label_en": "Testicular neuroendocrine tumor, prepubertal-type"
+      },
+      {
+       "id": "mixed_teratoma_and_yolk_sac_tu",
+       "label": "Mešoviti teratom i tumor žumančane kese, prepubertetski tip",
+       "label_en": "Mixed teratoma and yolk sac tumor, prepubertal-type"
+      },
+      {
+       "id": "yolk_sac_tumor_prepubertal_typ",
+       "label": "Tumor žumančane kese, prepubertetski tip",
+       "label_en": "Yolk sac tumor, prepubertal-type"
+      }
+     ]
+    },
+    {
+     "id": "malignant_sex_cord_stromal_tumors",
+     "label": "Maligni tumori polnih traka i strome",
+     "label_en": "Malignant sex cord-stromal tumors",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "leydig_cell_tumor",
+       "label": "Tumor Lejdigovih ćelija",
+       "label_en": "Leydig cell tumor"
+      },
+      {
+       "id": "sertoli_cell_tumor_nos",
+       "label": "Tumor Sertolijevih ćelija, NOS",
+       "label_en": "Sertoli cell tumor, NOS"
+      },
+      {
+       "id": "sertoli_cell_tumor_large_cell",
+       "label": "Tumor Sertolijevih ćelija, krupnoćelijski kalcifikujući",
+       "label_en": "Sertoli cell tumor, large cell calcifying"
+      },
+      {
+       "id": "sertoli_cell_tumor_intratubula",
+       "label": "Tumor Sertolijevih ćelija, intratubularni krupnoćelijski hijalinizujući",
+       "label_en": "Sertoli cell tumor, intratubular large cell hyalinizing"
+      },
+      {
+       "id": "granulosa_cell_tumor_adult_typ",
+       "label": "Tumor granuloza ćelija, adultni tip",
+       "label_en": "Granulosa cell tumor, adult type"
+      },
+      {
+       "id": "sex_cord_stromal_tumor_mixed_t",
+       "label": "Tumor polnih traka i strome, mešoviti tip (navesti komponente i približne procente)",
+       "label_en": "Sex cord-stromal tumor, mixed type (specify components and approximate percentages)",
+       "input": "number"
+      },
+      {
+       "id": "sex_cord_stromal_tumor_type_un",
+       "label": "Tumor polnih traka i strome, neklasifikovan",
+       "label_en": "Sex cord-stromal tumor type, unclassified"
+      },
+      {
+       "id": "other_histologic_type_not_list",
+       "label": "Drugi histološki tip koji nije naveden (navesti)",
+       "label_en": "Other histologic type not listed (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "histologic_type_comment",
+     "label": "Komentar histološkog tipa",
+     "label_en": "Histologic Type Comment",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "tumor_extent",
+     "label": "Proširenost tumora",
+     "label_en": "Tumor Extent",
+     "type": "multi",
+     "required": true,
+     "note": "E",
+     "options": [
+      {
+       "id": "germ_cell_neoplasia_in_situ_on",
+       "label": "Samo neoplazija germinativnih ćelija in situ",
+       "label_en": "Germ cell neoplasia in situ only"
+      },
+      {
+       "id": "limited_to_testis",
+       "label": "Ograničen na testis",
+       "label_en": "Limited to testis"
+      },
+      {
+       "id": "invades_rete_testis",
+       "label": "Invadira rete testis",
+       "label_en": "Invades rete testis"
+      },
+      {
+       "id": "invades_hilar_soft_tissue",
+       "label": "Invadira hilusno meko tkivo",
+       "label_en": "Invades hilar soft tissue"
+      },
+      {
+       "id": "invades_epididymis",
+       "label": "Invadira epididimis",
+       "label_en": "Invades epididymis"
+      },
+      {
+       "id": "invades_through_tunica_albugin",
+       "label": "Invadira kroz tunicu albugineu i probija tunicu vaginalis (mezotelni sloj)",
+       "label_en": "Invades through tunica albuginea and perforates tunica vaginalis (mesothelial layer)"
+      },
+      {
+       "id": "invades_spermatic_cord",
+       "label": "Invadira semeni konopac",
+       "label_en": "Invades spermatic cord"
+      },
+      {
+       "id": "invades_scrotum",
+       "label": "Invadira skrotum",
+       "label_en": "Invades scrotum"
+      },
+      {
+       "id": "invades_other_structures",
+       "label": "Invadira druge strukture (navesti)",
+       "label_en": "Invades other structures (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      },
+      {
+       "id": "no_evidence_of_primary_tumor",
+       "label": "Nema dokaza primarnog tumora",
+       "label_en": "No evidence of primary tumor"
+      }
+     ]
+    },
+    {
+     "id": "lymphatic_and_or_vascular_invasion",
+     "label": "Limfna i/ili vaskularna invazija",
+     "label_en": "Lymphatic and / or Vascular Invasion",
+     "type": "choice",
+     "required": true,
+     "note": "F",
+     "options": [
+      {
+       "id": "not_identified",
+       "label": "Nije identifikovano",
+       "label_en": "Not identified",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "tumor_comment",
+     "label": "Komentar tumora",
+     "label_en": "Tumor Comment",
+     "type": "text",
+     "required": false
+    }
+   ]
+  },
+  {
+   "id": "margins",
+   "title": "Margine",
+   "items": [
+    {
+     "id": "margin_status",
+     "label": "Status margina",
+     "label_en": "Margin Status",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "all_margins_negative_for_tumor",
+       "label": "Sve margine negativne na tumor",
+       "label_en": "All margins negative for tumor"
+      },
+      {
+       "id": "tumor_present_at_margin",
+       "label": "Tumor prisutan na margini",
+       "label_en": "Tumor present at margin"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      },
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      }
+     ]
+    },
+    {
+     "id": "margin_involved_by_tumor",
+     "label": "Margine zahvaćene tumorom",
+     "label_en": "Margin(s) Involved by Tumor",
+     "type": "multi",
+     "required": true,
+     "show_if": {
+      "item": "margin_status",
+      "in": [
+       "tumor_present_at_margin"
+      ]
+     },
+     "options": [
+      {
+       "id": "spermatic_cord",
+       "label": "Semeni konopac",
+       "label_en": "Spermatic cord"
+      },
+      {
+       "id": "testicular_parenchymal",
+       "label": "Parenhimska (testis)",
+       "label_en": "Testicular parenchymal"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "margin_comment",
+     "label": "Komentar margina",
+     "label_en": "Margin Comment",
+     "type": "text",
+     "required": false
+    }
+   ]
+  },
+  {
+   "id": "regional_lymph_nodes",
+   "title": "Regionalni limfni čvorovi",
+   "items": [
+    {
+     "id": "regional_lymph_node_status",
+     "label": "Status regionalnih limfnih čvorova",
+     "label_en": "Regional Lymph Node Status",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo (regionalni limfni čvorovi nisu dostavljeni ili nađeni)",
+       "label_en": "Not applicable (no regional lymph nodes submitted or found)"
+      },
+      {
+       "id": "regional_lymph_nodes_present_a",
+       "label": "Regionalni limfni čvorovi prisutni – svi regionalni limfni čvorovi negativni na tumor",
+       "label_en": "Regional lymph nodes present – all regional lymph nodes negative for tumor"
+      },
+      {
+       "id": "regional_lymph_nodes_present_t",
+       "label": "Regionalni limfni čvorovi prisutni – tumor prisutan u regionalnim limfnim čvorovima",
+       "label_en": "Regional lymph nodes present – tumor present in regional lymph node(s)"
+      },
+      {
+       "id": "regional_lymph_nodes_present_o",
+       "label": "Regionalni limfni čvorovi prisutni – drugo (navesti)",
+       "label_en": "Regional lymph nodes present – other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "regional_lymph_nodes_present_c",
+       "label": "Regionalni limfni čvorovi prisutni – ne može se odrediti (objasniti)",
+       "label_en": "Regional lymph nodes present – cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "number_of_lymph_nodes_with_tumor",
+     "label": "Broj limfnih čvorova sa tumorom",
+     "label_en": "Number of Lymph Nodes with Tumor",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "regional_lymph_node_status",
+      "in": [
+       "regional_lymph_nodes_present_t"
+      ]
+     },
+     "options": [
+      {
+       "id": "exact_number",
+       "label": "Tačan broj (navesti)",
+       "label_en": "Exact number (specify)",
+       "input": "number"
+      },
+      {
+       "id": "at_least",
+       "label": "Najmanje (navesti)",
+       "label_en": "At least (specify)",
+       "input": "number"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "nodal_site_with_tumor",
+     "label": "Mesta limfnih čvorova sa tumorom",
+     "label_en": "Nodal Site(s) with Tumor",
+     "type": "multi",
+     "required": true,
+     "show_if": {
+      "item": "regional_lymph_node_status",
+      "in": [
+       "regional_lymph_nodes_present_t"
+      ]
+     },
+     "hint": "obavezno samo ako je primenljivo",
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "interaortocaval",
+       "label": "Interaortokavalni",
+       "label_en": "Interaortocaval",
+       "input": "text"
+      },
+      {
+       "id": "paraaortic",
+       "label": "Paraaortni",
+       "label_en": "Paraaortic",
+       "input": "text"
+      },
+      {
+       "id": "paracaval",
+       "label": "Parakavalni",
+       "label_en": "Paracaval",
+       "input": "text"
+      },
+      {
+       "id": "preaortic",
+       "label": "Preaortni",
+       "label_en": "Preaortic",
+       "input": "text"
+      },
+      {
+       "id": "precaval",
+       "label": "Prekavalni",
+       "label_en": "Precaval",
+       "input": "text"
+      },
+      {
+       "id": "retroaortic",
+       "label": "Retroaortni",
+       "label_en": "Retroaortic",
+       "input": "text"
+      },
+      {
+       "id": "retrocaval",
+       "label": "Retrokavalni",
+       "label_en": "Retrocaval",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "size_of_largest_nodal_metastatic_deposit",
+     "label": "Veličina najvećeg metastatskog depozita u limfnom čvoru",
+     "label_en": "Size of Largest Nodal Metastatic Deposit",
+     "type": "header",
+     "required": false,
+     "show_if": {
+      "item": "regional_lymph_node_status",
+      "in": [
+       "regional_lymph_nodes_present_t"
+      ]
+     }
+    },
+    {
+     "id": "specify_in_centimeters",
+     "label": "Navesti u centimetrima (cm)",
+     "label_en": "Specify in Centimeters (cm)",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "regional_lymph_node_status",
+      "in": [
+       "regional_lymph_nodes_present_t"
+      ]
+     },
+     "options": [
+      {
+       "id": "exact_size",
+       "label": "Tačna veličina",
+       "label_en": "Exact size",
+       "input": "number",
+       "unit": "cm"
+      },
+      {
+       "id": "at_least",
+       "label": "Najmanje (navesti)",
+       "label_en": "At least (specify)",
+       "input": "number",
+       "unit": "cm"
+      },
+      {
+       "id": "greater_than",
+       "label": "Veće od",
+       "label_en": "Greater than",
+       "input": "number",
+       "unit": "cm"
+      },
+      {
+       "id": "less_than",
+       "label": "Manje od",
+       "label_en": "Less than",
+       "input": "number",
+       "unit": "cm"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "nodal_site_with_largest_metastatic_depos",
+     "label": "Mesto limfnog čvora sa najvećim metastatskim depozitom",
+     "label_en": "Nodal Site with Largest Metastatic Deposit",
+     "type": "multi",
+     "required": false,
+     "show_if": {
+      "item": "regional_lymph_node_status",
+      "in": [
+       "regional_lymph_nodes_present_t"
+      ]
+     },
+     "options": [
+      {
+       "id": "interaortocaval",
+       "label": "Interaortokavalni",
+       "label_en": "Interaortocaval",
+       "input": "text"
+      },
+      {
+       "id": "paraaortic",
+       "label": "Paraaortni",
+       "label_en": "Paraaortic",
+       "input": "text"
+      },
+      {
+       "id": "paracaval",
+       "label": "Parakavalni",
+       "label_en": "Paracaval",
+       "input": "text"
+      },
+      {
+       "id": "preaortic",
+       "label": "Preaortni",
+       "label_en": "Preaortic",
+       "input": "text"
+      },
+      {
+       "id": "precaval",
+       "label": "Prekavalni",
+       "label_en": "Precaval",
+       "input": "text"
+      },
+      {
+       "id": "retroaortic",
+       "label": "Retroaortni",
+       "label_en": "Retroaortic",
+       "input": "text"
+      },
+      {
+       "id": "retrocaval",
+       "label": "Retrokavalni",
+       "label_en": "Retrocaval",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "size_of_largest_lymph_node_or_nodal_mass",
+     "label": "Veličina najvećeg limfnog čvora ili nodalne mase sa tumorom",
+     "label_en": "Size of Largest Lymph Node or Nodal Mass with Tumor",
+     "type": "header",
+     "required": true,
+     "show_if": {
+      "item": "regional_lymph_node_status",
+      "in": [
+       "regional_lymph_nodes_present_t"
+      ]
+     }
+    },
+    {
+     "id": "specify_in_centimeters_2",
+     "label": "Navesti u centimetrima (cm)",
+     "label_en": "Specify in Centimeters (cm)",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "regional_lymph_node_status",
+      "in": [
+       "regional_lymph_nodes_present_t"
+      ]
+     },
+     "options": [
+      {
+       "id": "exact_size",
+       "label": "Tačna veličina",
+       "label_en": "Exact size",
+       "input": "number",
+       "unit": "cm"
+      },
+      {
+       "id": "at_least",
+       "label": "Najmanje (navesti)",
+       "label_en": "At least (specify)",
+       "input": "number",
+       "unit": "cm"
+      },
+      {
+       "id": "greater_than",
+       "label": "Veće od",
+       "label_en": "Greater than",
+       "input": "number",
+       "unit": "cm"
+      },
+      {
+       "id": "less_than",
+       "label": "Manje od",
+       "label_en": "Less than",
+       "input": "number",
+       "unit": "cm"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "largest_lymph_node_with_tumor",
+     "label": "Najveći limfni čvor sa tumorom (navesti mesto)",
+     "label_en": "Largest Lymph Node with Tumor (specify site)",
+     "type": "text",
+     "required": false,
+     "show_if": {
+      "item": "regional_lymph_node_status",
+      "in": [
+       "regional_lymph_nodes_present_t"
+      ]
+     }
+    },
+    {
+     "id": "extranodal_extension",
+     "label": "Ekstranodalno širenje",
+     "label_en": "Extranodal Extension",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "regional_lymph_node_status",
+      "in": [
+       "regional_lymph_nodes_present_t"
+      ]
+     },
+     "options": [
+      {
+       "id": "not_identified",
+       "label": "Nije identifikovano",
+       "label_en": "Not identified",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "histologic_subtype_of_germ_cell_tumor_in",
+     "label": "Histološki podtip tumora germinativnih ćelija u zahvaćenim limfnim čvorovima (obavezno samo ako",
+     "label_en": "Histologic Subtype of Germ Cell Tumor in Involved Lymph Node(s) (required only if",
+     "type": "header",
+     "required": true,
+     "show_if": {
+      "item": "regional_lymph_node_status",
+      "in": [
+       "regional_lymph_nodes_present_t"
+      ]
+     }
+    },
+    {
+     "id": "applicable",
+     "label": "primenljivo)",
+     "label_en": "applicable)",
+     "type": "multi",
+     "required": true,
+     "show_if": {
+      "item": "regional_lymph_node_status",
+      "in": [
+       "regional_lymph_nodes_present_t"
+      ]
+     },
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "seminoma",
+       "label": "Seminom (navesti procenat)",
+       "label_en": "Seminoma (specify percent)",
+       "input": "number"
+      },
+      {
+       "id": "seminoma_with_syncytiotrophobl",
+       "label": "Seminom sa sincicijotrofoblastnim ćelijama (navesti procenat)",
+       "label_en": "Seminoma with syncytiotrophoblastic cells (specify percent)",
+       "input": "number"
+      },
+      {
+       "id": "embryonal_carcinoma",
+       "label": "Embrionalni karcinom (navesti procenat)",
+       "label_en": "Embryonal carcinoma (specify percent)",
+       "input": "number"
+      },
+      {
+       "id": "yolk_sac_tumor_postpubertal_ty",
+       "label": "Tumor žumančane kese, postpubertetski tip (navesti procenat)",
+       "label_en": "Yolk sac tumor, postpubertal-type (specify percent)",
+       "input": "number"
+      },
+      {
+       "id": "choriocarcinoma",
+       "label": "Horiokarcinom (navesti procenat)",
+       "label_en": "Choriocarcinoma (specify percent)",
+       "input": "number"
+      },
+      {
+       "id": "placental_site_trophoblastic_t",
+       "label": "Trofoblastni tumor placentnog mesta (navesti procenat)",
+       "label_en": "Placental site trophoblastic tumor (specify percent)",
+       "input": "number"
+      },
+      {
+       "id": "epithelioid_trophoblastic_tumo",
+       "label": "Epiteloidni trofoblastni tumor (navesti procenat)",
+       "label_en": "Epithelioid trophoblastic tumor (specify percent)",
+       "input": "number"
+      },
+      {
+       "id": "cystic_trophoblastic_tumor",
+       "label": "Cistični trofoblastni tumor (navesti procenat)",
+       "label_en": "Cystic trophoblastic tumor (specify percent)",
+       "input": "number"
+      },
+      {
+       "id": "teratoma_postpubertal_type",
+       "label": "Teratom, postpubertetski tip (navesti procenat)",
+       "label_en": "Teratoma, postpubertal-type (specify percent)",
+       "input": "number"
+      },
+      {
+       "id": "teratoma_with_somatic_type_mal",
+       "label": "Teratom sa malignitetom somatskog tipa",
+       "label_en": "Teratoma with somatic-type malignancy"
+      },
+      {
+       "id": "teratoma_with_somatic_type_mal_2",
+       "label": "Teratom sa malignitetom somatskog tipa – neuroektodermalni tumor embrionalnog tipa",
+       "label_en": "Teratoma with somatic-type malignancy – embryonic-type neuroectodermal tumor",
+       "input": "text"
+      },
+      {
+       "id": "teratoma_with_somatic_type_mal_3",
+       "label": "Teratom sa malignitetom somatskog tipa – drugo (navesti)",
+       "label_en": "Teratoma with somatic-type malignancy – other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "spermatocytic_tumor",
+       "label": "Spermatocitni tumor",
+       "label_en": "Spermatocytic tumor"
+      },
+      {
+       "id": "spermatocytic_tumor_with_a_sar",
+       "label": "Spermatocitni tumor sa sarkomatoznom komponentom",
+       "label_en": "Spermatocytic tumor with a sarcomatous component"
+      },
+      {
+       "id": "yolk_sac_tumor_prepubertal_typ",
+       "label": "Tumor žumančane kese, prepubertetski tip",
+       "label_en": "Yolk sac tumor, prepubertal-type"
+      },
+      {
+       "id": "leydig_cell_tumor",
+       "label": "Tumor Lejdigovih ćelija",
+       "label_en": "Leydig cell tumor"
+      },
+      {
+       "id": "sertoli_cell_tumor",
+       "label": "Tumor Sertolijevih ćelija",
+       "label_en": "Sertoli cell tumor"
+      },
+      {
+       "id": "sertoli_cell_tumor_large_cell",
+       "label": "Tumor Sertolijevih ćelija, krupnoćelijski kalcifikujući",
+       "label_en": "Sertoli cell tumor, large cell calcifying"
+      },
+      {
+       "id": "granulosa_cell_tumor_adult_typ",
+       "label": "Tumor granuloza ćelija, adultni tip",
+       "label_en": "Granulosa cell tumor, adult type"
+      },
+      {
+       "id": "sex_cord_stromal_tumor_type_mi",
+       "label": "Tumor polnih traka i strome, mešoviti",
+       "label_en": "Sex cord-stromal tumor type, mixed"
+      },
+      {
+       "id": "sex_cord_stromal_tumor_type_un",
+       "label": "Tumor polnih traka i strome, neklasifikovan",
+       "label_en": "Sex cord-stromal tumor type, unclassified"
+      },
+      {
+       "id": "other_histologic_type_not_list",
+       "label": "Drugi histološki tip koji nije naveden (navesti)",
+       "label_en": "Other histologic type not listed (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "number_of_lymph_nodes_examined",
+     "label": "Broj pregledanih limfnih čvorova",
+     "label_en": "Number of Lymph Nodes Examined",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "regional_lymph_node_status",
+      "in": [
+       "regional_lymph_nodes_present_a",
+       "regional_lymph_nodes_present_t",
+       "regional_lymph_nodes_present_o",
+       "regional_lymph_nodes_present_c"
+      ]
+     },
+     "options": [
+      {
+       "id": "exact_number",
+       "label": "Tačan broj (navesti)",
+       "label_en": "Exact number (specify)",
+       "input": "number"
+      },
+      {
+       "id": "at_least",
+       "label": "Najmanje (navesti)",
+       "label_en": "At least (specify)",
+       "input": "number"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "regional_lymph_node_comment",
+     "label": "Komentar regionalnih limfnih čvorova",
+     "label_en": "Regional Lymph Node Comment",
+     "type": "text",
+     "required": false
+    }
+   ]
+  },
+  {
+   "id": "distant_metastasis",
+   "title": "Udaljene metastaze",
+   "items": [
+    {
+     "id": "distant_site_involved_if_applicable",
+     "label": "Zahvaćena udaljena mesta, ako je primenljivo",
+     "label_en": "Distant Site(s) Involved, if applicable",
+     "type": "multi",
+     "required": true,
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "non_retroperitoneal_lymph_node",
+       "label": "Neretroperitonealni limfni čvor(ovi)",
+       "label_en": "Non-retroperitoneal lymph node(s)",
+       "input": "text"
+      },
+      {
+       "id": "lung",
+       "label": "Pluća",
+       "label_en": "Lung",
+       "input": "text"
+      },
+      {
+       "id": "other_organ_or_site",
+       "label": "Drugi organi ili mesta (navesti)",
+       "label_en": "Other organ(s) or site(s) (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ptnm",
+   "title": "pTNM klasifikacija (AJCC 8. izdanje)",
+   "items": [
+    {
+     "id": "modified_classification",
+     "label": "Modifikovana klasifikacija",
+     "label_en": "Modified Classification",
+     "type": "multi",
+     "required": true,
+     "hint": "obavezno samo ako je primenljivo",
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "y",
+       "label": "y (nakon neoadjuvantne terapije)",
+       "label_en": "y (post-neoadjuvant therapy)"
+      },
+      {
+       "id": "r",
+       "label": "r (recidiv)",
+       "label_en": "r (recurrence)"
+      }
+     ]
+    },
+    {
+     "id": "pt_category",
+     "label": "pT kategorija",
+     "label_en": "pT Category",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "pt_not_assigned",
+       "label": "pT nije dodeljen (ne može se odrediti na osnovu dostupnih patoloških podataka)",
+       "label_en": "pT not assigned (cannot be determined based on available pathological information)",
+       "code": "pTX"
+      },
+      {
+       "id": "pt0_no_evidence_of_primary_tum",
+       "label": "pT0: nema dokaza primarnog tumora",
+       "label_en": "pT0: No evidence of primary tumor",
+       "code": "pT0"
+      },
+      {
+       "id": "ptis_germ_cell_neoplasia_in_si",
+       "label": "pTis: germinativna neoplazija in situ",
+       "label_en": "pTis: Germ cell neoplasia in situ",
+       "code": "pTis"
+      },
+      {
+       "id": "pt1a_tumor_smaller_than_3_cm_i",
+       "label": "pT1a: tumor manji od 3 cm",
+       "label_en": "pT1a: Tumor smaller than 3 cm in size",
+       "code": "pT1a"
+      },
+      {
+       "id": "pt1b_tumor_3_cm_or_larger_in_s",
+       "label": "pT1b: tumor 3 cm ili veći",
+       "label_en": "pT1b: Tumor 3 cm or larger in size",
+       "code": "pT1b"
+      },
+      {
+       "id": "pt1",
+       "label": "pT1 (potkategorija se ne može odrediti)",
+       "label_en": "pT1 (subcategory cannot be determined)",
+       "code": "pT1"
+      },
+      {
+       "id": "pt2_tumor_limited_to_testis_wi",
+       "label": "pT2: tumor ograničen na testis (uključujući invaziju rete testis) sa limfovaskularnom invazijom, ili tumor invadira hilusno meko tkivo ili epididimis ili probija visceralni mezotelni sloj koji pokriva spoljašnju površinu tunice albuginee, sa ili bez limfovaskularne invazije",
+       "label_en": "pT2: Tumor limited to testis (including rete testis invasion) with lymphovascular invasion, or tumor invading hilar soft tissue or epididymis or penetrating visceral mesothelial layer covering the external surface of tunica albuginea with or without lymphovascular invasion",
+       "code": "pT2"
+      },
+      {
+       "id": "pt3_tumor_directly_invades_spe",
+       "label": "pT3: tumor direktno invadira meko tkivo semenog konopca, sa ili bez limfovaskularne invazije",
+       "label_en": "pT3: Tumor directly invades spermatic cord soft tissue with or without lymphovascular invasion",
+       "code": "pT3"
+      },
+      {
+       "id": "pt4_tumor_invades_scrotum_with",
+       "label": "pT4: tumor invadira skrotum, sa ili bez limfovaskularne invazije",
+       "label_en": "pT4: Tumor invades scrotum with or without lymphovascular invasion",
+       "code": "pT4"
+      }
+     ]
+    },
+    {
+     "id": "t_suffix",
+     "label": "T sufiks",
+     "label_en": "T Suffix",
+     "type": "choice",
+     "required": true,
+     "hint": "obavezno samo ako je primenljivo",
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "multiple_primary_synchronous_t",
+       "label": "(m) multipli sinhroni primarni tumori u istom organu",
+       "label_en": "(m) multiple primary synchronous tumors in a single organ"
+      }
+     ]
+    },
+    {
+     "id": "pn_category",
+     "label": "pN kategorija",
+     "label_en": "pN Category",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "pn_not_assigned",
+       "label": "pN nije dodeljen (limfni čvorovi nisu dostavljeni ili nađeni)",
+       "label_en": "pN not assigned (no nodes submitted or found)",
+       "code": "pNX"
+      },
+      {
+       "id": "pn_not_assigned_2",
+       "label": "pN nije dodeljen (ne može se odrediti na osnovu dostupnih patoloških podataka)",
+       "label_en": "pN not assigned (cannot be determined based on available pathological information)",
+       "code": "pNX"
+      },
+      {
+       "id": "pn0_no_regional_lymph_node_met",
+       "label": "pN0: bez metastaza u regionalnim limfnim čvorovima",
+       "label_en": "pN0: No regional lymph node metastasis",
+       "code": "pN0"
+      },
+      {
+       "id": "pn1_metastasis_with_a_lymph_no",
+       "label": "pN1: metastaza sa masom limfnog čvora 2 cm ili manjom u najvećoj dimenziji i najviše pet pozitivnih čvorova, nijedan veći od 2 cm u najvećoj dimenziji",
+       "label_en": "pN1: Metastasis with a lymph node mass 2 cm or smaller in greatest dimension and less than or equal to five nodes positive, none larger than 2 cm in greatest dimension",
+       "code": "pN1"
+      },
+      {
+       "id": "pn2_metastasis_with_a_lymph_no",
+       "label": "pN2: metastaza sa masom limfnog čvora većom od 2 cm, ali ne većom od 5 cm u najvećoj dimenziji; ili više od pet pozitivnih čvorova, nijedan veći od 5 cm; ili dokaz ekstranodalnog širenja tumora",
+       "label_en": "pN2: Metastasis with a lymph node mass larger than 2 cm but not larger than 5 cm in greatest dimension; or more than five nodes positive, none larger than 5 cm; or evidence of extranodal extension of tumor",
+       "code": "pN2"
+      },
+      {
+       "id": "pn3_metastasis_with_a_lymph_no",
+       "label": "pN3: metastaza sa masom limfnog čvora većom od 5 cm u najvećoj dimenziji",
+       "label_en": "pN3: Metastasis with a lymph node mass larger than 5 cm in greatest dimension",
+       "code": "pN3"
+      }
+     ]
+    },
+    {
+     "id": "pm_category",
+     "label": "pM kategorija",
+     "label_en": "pM Category",
+     "type": "choice",
+     "required": true,
+     "hint": "obavezno samo ako je patološki potvrđeno",
+     "options": [
+      {
+       "id": "not_applicable_pm_cannot_be_de",
+       "label": "Nije primenljivo – pM se ne može odrediti iz dostavljenog materijala",
+       "label_en": "Not applicable - pM cannot be determined from the submitted specimen(s)"
+      },
+      {
+       "id": "pm1a_non_retroperitoneal_nodal",
+       "label": "pM1a: neretroperitonealne nodalne ili plućne metastaze",
+       "label_en": "pM1a: Non-retroperitoneal nodal or pulmonary metastases",
+       "code": "pM1a"
+      },
+      {
+       "id": "pm1b_non_pulmonary_visceral_me",
+       "label": "pM1b: neplućne visceralne metastaze",
+       "label_en": "pM1b: Non-pulmonary visceral metastases",
+       "code": "pM1b"
+      },
+      {
+       "id": "pm1",
+       "label": "pM1 (potkategorija se ne može odrediti)",
+       "label_en": "pM1 (subcategory cannot be determined)",
+       "code": "pM1"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "additional_findings",
+   "title": "Dodatni nalazi",
+   "items": [
+    {
+     "id": "additional_findings",
+     "label": "Dodatni nalazi",
+     "label_en": "Additional Findings",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "none_identified",
+       "label": "Nije identifikovano",
+       "label_en": "None identified"
+      },
+      {
+       "id": "germ_cell_neoplasia_in_situ",
+       "label": "Neoplazija germinativnih ćelija in situ (GCNIS)",
+       "label_en": "Germ cell neoplasia in situ (GCNIS)",
+       "input": "text"
+      },
+      {
+       "id": "sertoli_cell_nodule",
+       "label": "Nodul Sertolijevih ćelija (Pikov adenom)",
+       "label_en": "Sertoli cell nodule (Pick's adenoma)",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    }
+   ],
+   "note": "H"
+  },
+  {
+   "id": "comments",
+   "title": "Komentari",
+   "items": [
+    {
+     "id": "comment",
+     "label": "Komentar(i)",
+     "label_en": "Comment(s)",
+     "type": "text",
+     "required": true
+    }
+   ]
+  }
+ ]
+}

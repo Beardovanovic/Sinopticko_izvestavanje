@@ -1,0 +1,637 @@
+{
+ "id": "neuroblastoma_bx",
+ "title": "Neuroblastom – biopsija",
+ "report_title": "Sinoptički izveštaj: neuroblastom – biopsija",
+ "source": "CAP Neuroblastoma.Bx 5.0.0.1",
+ "version": "5.0.0.1-sr1-auto",
+ "staging": "",
+ "summary": null,
+ "category": "Pedijatrija",
+ "kind": "Biopsija",
+ "cap_file": "Neuroblastoma.Bx_5.0.0.1.REL_CAPCP.docx",
+ "auto_converted": true,
+ "notes": {},
+ "sections": [
+  {
+   "id": "expert_consultation",
+   "title": "Ekspertska konsultacija",
+   "items": [
+    {
+     "id": "expert_consultation",
+     "label": "Ekspertska konsultacija",
+     "label_en": "Expert Consultation",
+     "type": "choice",
+     "required": false,
+     "note": "A",
+     "options": [
+      {
+       "id": "pending_completion_of_this_cap",
+       "label": "U toku – završetak ovog CAP protokola čeka ekspertsku konsultaciju",
+       "label_en": "Pending - Completion of this CAP Cancer Protocol is awaiting expert consultation"
+      },
+      {
+       "id": "completed_this_cap_cancer_prot",
+       "label": "Završeno – ovaj CAP protokol ili neki njegovi elementi urađeni su nakon ekspertske konsultacije",
+       "label_en": "Completed - This CAP Cancer Protocol or some elements have been performed following expert consultation"
+      },
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "clinical",
+   "title": "Klinički podaci",
+   "items": [
+    {
+     "id": "patient_age",
+     "label": "Starost pacijenta",
+     "label_en": "Patient Age",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "less_than_18_months",
+       "label": "Manje od 18 meseci",
+       "label_en": "Less than 18 months"
+      },
+      {
+       "id": "greater_than_or_equal_to_18_mo",
+       "label": "18 meseci ili više i manje od 5 godina",
+       "label_en": "Greater than or equal to 18 months and less than 5 years"
+      },
+      {
+       "id": "greater_than_or_equal_to_5_yea",
+       "label": "5 godina ili više",
+       "label_en": "Greater than or equal to 5 years"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "specimen",
+   "title": "Preparat",
+   "items": [
+    {
+     "id": "procedure",
+     "label": "Procedura",
+     "label_en": "Procedure",
+     "type": "choice",
+     "required": true,
+     "note": "B",
+     "options": [
+      {
+       "id": "needle_core_biopsy",
+       "label": "Biopsija širokom iglom",
+       "label_en": "Needle core biopsy"
+      },
+      {
+       "id": "incisional_biopsy",
+       "label": "Incizijska biopsija",
+       "label_en": "Incisional biopsy"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "not_specified",
+       "label": "Nije navedeno",
+       "label_en": "Not specified"
+      }
+     ]
+    },
+    {
+     "id": "tissue_allocation",
+     "label": "Raspodela tkiva",
+     "label_en": "Tissue Allocation",
+     "type": "multi",
+     "required": false,
+     "note": "B",
+     "options": [
+      {
+       "id": "formalin_fixed_paraffin_embedd",
+       "label": "Fiksirano u formalinu, ukalupljeno u parafin (FFPE)",
+       "label_en": "Formalin fixed paraffin embedded (FFPE)"
+      },
+      {
+       "id": "snap_frozen",
+       "label": "Brzo zamrznuto (snap frozen)",
+       "label_en": "Snap frozen"
+      },
+      {
+       "id": "tissue_culture_media",
+       "label": "Medijum za kulturu tkiva",
+       "label_en": "Tissue culture media"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tumor",
+   "title": "Tumor",
+   "items": [
+    {
+     "id": "tumor_site",
+     "label": "Lokalizacija tumora",
+     "label_en": "Tumor Site",
+     "type": "choice",
+     "required": true,
+     "note": "C",
+     "options": [
+      {
+       "id": "adrenal_periadrenal",
+       "label": "Nadbubrežna žlezda / perinadbubrežno",
+       "label_en": "Adrenal / periadrenal"
+      },
+      {
+       "id": "retroperitoneal_nonadrenal",
+       "label": "Retroperitonealni, van nadbubrežne žlezde",
+       "label_en": "Retroperitoneal, nonadrenal"
+      },
+      {
+       "id": "thoracic_paraspinal",
+       "label": "Torakalni paraspinalni",
+       "label_en": "Thoracic paraspinal",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "not_specified",
+       "label": "Nije navedeno",
+       "label_en": "Not specified"
+      }
+     ]
+    },
+    {
+     "id": "histologic_type",
+     "label": "Histološki tip",
+     "label_en": "Histologic Type",
+     "type": "choice",
+     "required": true,
+     "note": "D",
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "ganglioneuroblastoma_nodular_s",
+       "label": "Ganglioneuroblastom, nodularni podtip",
+       "label_en": "Ganglioneuroblastoma, nodular subtype"
+      },
+      {
+       "id": "ganglioneuroblastoma_intermixe",
+       "label": "Ganglioneuroblastom, intermiksni podtip",
+       "label_en": "Ganglioneuroblastoma, intermixed subtype",
+       "input": "text"
+      },
+      {
+       "id": "neuroblastic_tumor_unclassifia",
+       "label": "Neuroblastni tumor, neklasifikovan",
+       "label_en": "Neuroblastic tumor, unclassifiable",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "number_of_nodules",
+     "label": "Broj čvorova",
+     "label_en": "Number of Nodules",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "histologic_type",
+      "in": [
+       "ganglioneuroblastoma_nodular_s"
+      ]
+     },
+     "options": [
+      {
+       "id": "specify_number",
+       "label": "Navesti broj",
+       "label_en": "Specify number",
+       "input": "number"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "nodular_subtype",
+     "label": "Nodularni podtip(ovi) (ponoviti za svaki čvor)",
+     "label_en": "Nodular Subtype(s) (repeat for each nodule)",
+     "type": "text",
+     "required": true,
+     "show_if": {
+      "item": "histologic_type",
+      "in": [
+       "ganglioneuroblastoma_nodular_s"
+      ]
+     }
+    },
+    {
+     "id": "histologic_type_comment",
+     "label": "Komentar histološkog tipa",
+     "label_en": "Histologic Type Comment",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "degree_of_differentiation",
+     "label": "Stepen diferencijacije (neuroblastna komponenta)",
+     "label_en": "Degree of Differentiation (neuroblastic component)",
+     "type": "header",
+     "required": true,
+     "note": "E"
+    },
+    {
+     "id": "report_neuroblastic_component_if_not_pre",
+     "label": "Navesti neuroblastnu komponentu ako tumor nije prethodno lečen",
+     "label_en": "Report neuroblastic component if not previously treated",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable",
+       "input": "text"
+      },
+      {
+       "id": "poorly_differentiated",
+       "label": "Slabo diferentovan",
+       "label_en": "Poorly differentiated",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "mitotic_karyorrhectic_index",
+     "label": "Mitotsko-karioreksični indeks (MKI)",
+     "label_en": "Mitotic-Karyorrhectic Index (MKI)",
+     "type": "header",
+     "required": true,
+     "note": "F"
+    },
+    {
+     "id": "report_neuroblastic_component_if_not_pre_2",
+     "label": "Navesti neuroblastnu komponentu ako tumor nije prethodno lečen.",
+     "label_en": "Report neuroblastic component if not previously treated.",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "low",
+       "label": "Nizak (manje od 100 na 5000 ćelija; manje od 2%)",
+       "label_en": "Low (less than 100 per 5000 cells; less than 2%)"
+      },
+      {
+       "id": "intermediate",
+       "label": "Intermedijarni (100–200 na 5000 ćelija; 2%–4%)",
+       "label_en": "Intermediate (100-200 per 5000 cells; 2%-4%)"
+      },
+      {
+       "id": "high",
+       "label": "Visok (više od 200 na 5000 ćelija; više od 4%)",
+       "label_en": "High (greater than 200 per 5000 cells; greater than 4%)"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      },
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "tumor_comment",
+     "label": "Komentar tumora",
+     "label_en": "Tumor Comment",
+     "type": "text",
+     "required": false
+    }
+   ]
+  },
+  {
+   "id": "pathology_classification",
+   "title": "Patološka klasifikacija",
+   "items": [
+    {
+     "id": "international_neuroblastoma_pathology_cl",
+     "label": "Međunarodna patološka klasifikacija neuroblastoma (INPC)",
+     "label_en": "International Neuroblastoma Pathology Classification (INPC)",
+     "type": "choice",
+     "required": true,
+     "note": "G",
+     "options": [
+      {
+       "id": "favorable_histopathology_as_sa",
+       "label": "Povoljna histopatologija, u uzorkovanom materijalu – neuroblastom, slabo diferentovani podtip, nizak ili intermedijarni MKI, mlađi od 18 meseci",
+       "label_en": "Favorable histopathology, as sampled – neuroblastoma, poorly differentiated subtype, low or intermediate MKI, less than 18 months old"
+      },
+      {
+       "id": "favorable_histopathology_as_sa_2",
+       "label": "Povoljna histopatologija, u uzorkovanom materijalu – neuroblastom, diferentujući podtip, intermedijarni MKI, mlađi od 18 meseci",
+       "label_en": "Favorable histopathology, as sampled – neuroblastoma, differentiating subtype, intermediate MKI, less than 18 months old"
+      },
+      {
+       "id": "favorable_histopathology_as_sa_3",
+       "label": "Povoljna histopatologija, u uzorkovanom materijalu – neuroblastom, diferentujući podtip, nizak MKI, mlađi od 5 godina",
+       "label_en": "Favorable histopathology, as sampled – neuroblastoma, differentiating subtype, low MKI, less than 5 years old"
+      },
+      {
+       "id": "favorable_histopathology_as_sa_4",
+       "label": "Povoljna histopatologija, u uzorkovanom materijalu – ganglioneuroblastom, nodularni, slabo diferentovani podtip, nizak ili intermedijarni MKI, mlađi od 18 meseci",
+       "label_en": "Favorable histopathology, as sampled – ganglioneuroblastoma, nodular, poorly differentiated subtype, low or intermediate MKI, less than 18 months old"
+      },
+      {
+       "id": "favorable_histopathology_as_sa_5",
+       "label": "Povoljna histopatologija, u uzorkovanom materijalu – ganglioneuroblastom, nodularni, diferentujući podtip, intermedijarni MKI, mlađi od 18 meseci",
+       "label_en": "Favorable histopathology, as sampled – ganglioneuroblastoma, nodular, differentiating subtype, intermediate MKI, less than 18 months old"
+      },
+      {
+       "id": "favorable_histopathology_as_sa_6",
+       "label": "Povoljna histopatologija, u uzorkovanom materijalu – ganglioneuroblastom, nodularni, diferentujući podtip, nizak MKI, mlađi od 5 godina",
+       "label_en": "Favorable histopathology, as sampled – ganglioneuroblastoma, nodular, differentiating subtype, low MKI, less than 5 years old"
+      },
+      {
+       "id": "favorable_histopathology_as_sa_7",
+       "label": "Povoljna histopatologija, u uzorkovanom materijalu – ganglioneuroblastom, intermiksni, bilo koji uzrast",
+       "label_en": "Favorable histopathology, as sampled – ganglioneuroblastoma, intermixed, any age"
+      },
+      {
+       "id": "favorable_histopathology_as_sa_8",
+       "label": "Povoljna histopatologija, u uzorkovanom materijalu – ganglioneurom, bilo koji uzrast",
+       "label_en": "Favorable histopathology, as sampled – ganglioneuroma, any age"
+      },
+      {
+       "id": "unfavorable_histopathology_as",
+       "label": "Nepovoljna histopatologija, u uzorkovanom materijalu – neuroblastom, nediferentovani podtip, bilo koji MKI, bilo koji uzrast",
+       "label_en": "Unfavorable histopathology, as sampled – neuroblastoma, undifferentiated subtype, any MKI, any age"
+      },
+      {
+       "id": "unfavorable_histopathology_as_2",
+       "label": "Nepovoljna histopatologija, u uzorkovanom materijalu – neuroblastom, slabo diferentovani podtip, visok MKI, bilo koji uzrast",
+       "label_en": "Unfavorable histopathology, as sampled – neuroblastoma, poorly differentiated subtype, high MKI, any age"
+      },
+      {
+       "id": "unfavorable_histopathology_as_3",
+       "label": "Nepovoljna histopatologija, u uzorkovanom materijalu – neuroblastom, slabo diferentovani podtip, nizak ili intermedijarni MKI, 18 meseci ili stariji",
+       "label_en": "Unfavorable histopathology, as sampled – neuroblastoma, poorly differentiated subtype, low or intermediate MKI, greater than or equal to 18 months old"
+      },
+      {
+       "id": "unfavorable_histopathology_as_4",
+       "label": "Nepovoljna histopatologija, u uzorkovanom materijalu – neuroblastom, diferentujući podtip, visok MKI, bilo koji uzrast",
+       "label_en": "Unfavorable histopathology, as sampled – neuroblastoma, differentiating subtype, high MKI, any age"
+      },
+      {
+       "id": "unfavorable_histopathology_as_5",
+       "label": "Nepovoljna histopatologija, u uzorkovanom materijalu – neuroblastom, diferentujući podtip, intermedijarni MKI, 18 meseci ili stariji",
+       "label_en": "Unfavorable histopathology, as sampled – neuroblastoma, differentiating subtype, intermediate MKI, greater than or equal to 18 months"
+      },
+      {
+       "id": "unfavorable_histopathology_as_6",
+       "label": "Nepovoljna histopatologija, u uzorkovanom materijalu – neuroblastom, diferentujući podtip, nizak MKI, 5 godina ili stariji",
+       "label_en": "Unfavorable histopathology, as sampled – neuroblastoma, differentiating subtype, low MKI, greater than or equal to 5 years old"
+      },
+      {
+       "id": "unfavorable_histopathology_as_7",
+       "label": "Nepovoljna histopatologija, u uzorkovanom materijalu – ganglioneuroblastom, nodularni, nediferentovani podtip, bilo koji MKI, bilo koji uzrast",
+       "label_en": "Unfavorable histopathology, as sampled – ganglioneuroblastoma, nodular, undifferentiated subtype, any MKI, any age"
+      },
+      {
+       "id": "unfavorable_histopathology_as_8",
+       "label": "Nepovoljna histopatologija, u uzorkovanom materijalu – ganglioneuroblastom, nodularni, slabo diferentovani podtip, visok MKI, bilo koji uzrast",
+       "label_en": "Unfavorable histopathology, as sampled – ganglioneuroblastoma, nodular, poorly differentiated subtype, high MKI, any age"
+      },
+      {
+       "id": "unfavorable_histopathology_as_9",
+       "label": "Nepovoljna histopatologija, u uzorkovanom materijalu – ganglioneuroblastom, nodularni, slabo diferentovani podtip, nizak ili intermedijarni MKI, stariji od 18 meseci",
+       "label_en": "Unfavorable histopathology, as sampled – ganglioneuroblastoma, nodular, poorly differentiated subtype, low or intermediate MKI, greater than 18 months old"
+      },
+      {
+       "id": "unfavorable_histopathology_as_10",
+       "label": "Nepovoljna histopatologija, u uzorkovanom materijalu – ganglioneuroblastom, nodularni, diferentujući podtip, intermedijarni MKI, 18 meseci ili stariji",
+       "label_en": "Unfavorable histopathology, as sampled – ganglioneuroblastoma, nodular, differentiating subtype, intermediate MKI, greater than or equal to 18 months old"
+      },
+      {
+       "id": "unfavorable_histopathology_as_11",
+       "label": "Nepovoljna histopatologija, u uzorkovanom materijalu – ganglioneuroblastom, nodularni, diferentujući podtip, visok MKI, bilo koji uzrast",
+       "label_en": "Unfavorable histopathology, as sampled – ganglioneuroblastoma, nodular, differentiating subtype, high MKI, any age"
+      },
+      {
+       "id": "unfavorable_histopathology_as_12",
+       "label": "Nepovoljna histopatologija, u uzorkovanom materijalu – ganglioneuroblastom, nodularni, diferentujući podtip, nizak MKI, 5 godina ili stariji",
+       "label_en": "Unfavorable histopathology, as sampled – ganglioneuroblastoma, nodular, differentiating subtype, low MKI, greater than or equal to 5 years old"
+      },
+      {
+       "id": "cannot_be_determined_secondary",
+       "label": "Ne može se odrediti zbog nedovoljnog materijala",
+       "label_en": "Cannot be determined secondary to insufficient material"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "additional_findings",
+   "title": "Dodatni nalazi",
+   "items": [
+    {
+     "id": "additional_findings",
+     "label": "Dodatni nalazi (navesti)",
+     "label_en": "Additional Findings (specify)",
+     "type": "text",
+     "required": false,
+     "note": "H"
+    }
+   ]
+  },
+  {
+   "id": "special_studies",
+   "title": "Posebne studije",
+   "items": [
+    {
+     "id": "mycn_amplification_status",
+     "label": "Status amplifikacije MYCN",
+     "label_en": "MYCN Amplification Status",
+     "type": "header",
+     "required": true,
+     "note": "K",
+     "hint": "obavezno za sve tumore osim ganglioneuroma"
+    },
+    {
+     "id": "results_of_mycn_amplification_informatio",
+     "label": "Rezultati amplifikacije MYCN možda nisu dostupni patologu u vreme izveštaja.",
+     "label_en": "Results of MYCN amplification information may not be available to the pathologist at the time of the report.",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable",
+       "input": "text"
+      },
+      {
+       "id": "not_amplified",
+       "label": "Nije amplifikovano",
+       "label_en": "Not amplified"
+      },
+      {
+       "id": "amplified",
+       "label": "Amplifikovano",
+       "label_en": "Amplified",
+       "input": "text"
+      },
+      {
+       "id": "gain",
+       "label": "Dobitak (gain)",
+       "label_en": "Gain",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "molecular_genetic_studies",
+     "label": "Molekularno-genetske analize",
+     "label_en": "Molecular Genetic Studies",
+     "type": "multi",
+     "required": false,
+     "note": "K",
+     "options": [
+      {
+       "id": "not_performed",
+       "label": "Nije urađeno",
+       "label_en": "Not performed",
+       "input": "text"
+      },
+      {
+       "id": "segmental_chromosomal_aberrati",
+       "label": "Analiza segmentnih hromozomskih aberacija (npr. delecija 1p, delecija 11q i/ili dobitak 17q) (navesti rezultate)",
+       "label_en": "Segmental chromosomal aberration analysis (e.g., 1p deletion, 11q deletion, and / or 17g gain) (specify results)",
+       "input": "text"
+      },
+      {
+       "id": "alk_mutation_amplification",
+       "label": "Mutacija / amplifikacija ALK (navesti rezultate)",
+       "label_en": "ALK mutation / amplification (specify results)",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "method_for_molecular_genetic_studies",
+     "label": "Metoda molekularno-genetskih analiza",
+     "label_en": "Method for Molecular Genetic Studies",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "fluorescence_in_situ_hybridiza",
+       "label": "Fluorescentna in situ hibridizacija (FISH)",
+       "label_en": "Fluorescence in situ hybridization (FISH)"
+      },
+      {
+       "id": "sequencing",
+       "label": "Sekvenciranje (navesti tip, ako je poznat)",
+       "label_en": "Sequencing (specify type, if known)",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "other_ancillary_studies",
+     "label": "Druge dodatne studije (navesti)",
+     "label_en": "Other Ancillary Studies (specify)",
+     "type": "text",
+     "required": false,
+     "note": "K"
+    }
+   ],
+   "note": "J"
+  },
+  {
+   "id": "comments",
+   "title": "Komentari",
+   "items": [
+    {
+     "id": "comment",
+     "label": "Komentar(i)",
+     "label_en": "Comment(s)",
+     "type": "text",
+     "required": true
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,654 @@
+{
+ "id": "rhabdomyosarcoma_bx",
+ "title": "Rabdomiosarkom i srodne neoplazme – biopsija",
+ "report_title": "Sinoptički izveštaj: rabdomiosarkom i srodne neoplazme – biopsija",
+ "source": "CAP Rhabdomyosarcoma.Bx 5.0.0.1",
+ "version": "5.0.0.1-sr1-auto",
+ "staging": "",
+ "summary": null,
+ "category": "Pedijatrija",
+ "kind": "Biopsija",
+ "cap_file": "Rhabdomyosarcoma.Bx_5.0.0.1.REL_CAPCP.docx",
+ "auto_converted": true,
+ "notes": {},
+ "sections": [
+  {
+   "id": "expert_consultation",
+   "title": "Ekspertska konsultacija",
+   "items": [
+    {
+     "id": "expert_consultation",
+     "label": "Ekspertska konsultacija",
+     "label_en": "Expert Consultation",
+     "type": "choice",
+     "required": false,
+     "note": "A",
+     "options": [
+      {
+       "id": "pending_completion_of_this_cap",
+       "label": "U toku – završetak ovog CAP protokola čeka ekspertsku konsultaciju",
+       "label_en": "Pending - Completion of this CAP Cancer Protocol is awaiting expert consultation"
+      },
+      {
+       "id": "completed_this_cap_cancer_prot",
+       "label": "Završeno – ovaj CAP protokol ili neki njegovi elementi urađeni su nakon ekspertske konsultacije",
+       "label_en": "Completed - This CAP Cancer Protocol or some elements have been performed following expert consultation"
+      },
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "specimen",
+   "title": "Preparat",
+   "items": [
+    {
+     "id": "procedure",
+     "label": "Procedura",
+     "label_en": "Procedure",
+     "type": "choice",
+     "required": true,
+     "note": "C",
+     "options": [
+      {
+       "id": "core_needle_biopsy",
+       "label": "Biopsija širokom iglom",
+       "label_en": "Core needle biopsy"
+      },
+      {
+       "id": "incisional_biopsy",
+       "label": "Incizijska biopsija",
+       "label_en": "Incisional biopsy"
+      },
+      {
+       "id": "excisional_biopsy",
+       "label": "Ekscizijska biopsija",
+       "label_en": "Excisional biopsy"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "not_specified",
+       "label": "Nije navedeno",
+       "label_en": "Not specified"
+      }
+     ]
+    }
+   ],
+   "note": "B"
+  },
+  {
+   "id": "tumor",
+   "title": "Tumor",
+   "items": [
+    {
+     "id": "tumor_site",
+     "label": "Lokalizacija tumora",
+     "label_en": "Tumor Site",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "bile_duct",
+       "label": "Žučni vod",
+       "label_en": "Bile duct"
+      },
+      {
+       "id": "bladder_prostate",
+       "label": "Mokraćna bešika / prostata",
+       "label_en": "Bladder / prostate"
+      },
+      {
+       "id": "cranial_parameningeal",
+       "label": "Kranijalno / parameningealno",
+       "label_en": "Cranial / parameningeal",
+       "input": "text"
+      },
+      {
+       "id": "genitourinary",
+       "label": "Genitourinarni (osim mokraćne bešike / prostate)",
+       "label_en": "Genitourinary (excluding bladder / prostate)"
+      },
+      {
+       "id": "head_and_neck",
+       "label": "Glava i vrat (osim parameningealno)",
+       "label_en": "Head and neck (excluding parameningeal)",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (uključuje trup, retroperitoneum itd.) (navesti)",
+       "label_en": "Other(s) (includes trunk, retroperitoneum, etc.) (specify)",
+       "input": "text"
+      },
+      {
+       "id": "not_specified",
+       "label": "Nije navedeno",
+       "label_en": "Not specified"
+      }
+     ]
+    },
+    {
+     "id": "tumor_size",
+     "label": "Veličina tumora",
+     "label_en": "Tumor Size",
+     "type": "choice",
+     "required": true,
+     "hint": "obavezno samo za ekscizijsku biopsiju",
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "greatest_dimension_in_centimet",
+       "label": "Najveća dimenzija u centimetrima (cm)",
+       "label_en": "Greatest dimension in Centimeters (cm)",
+       "input": "number",
+       "unit": "cm"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "additional_dimension_in_centimeters",
+     "label": "Dodatna dimenzija u centimetrima (cm)",
+     "label_en": "Additional Dimension in Centimeters (cm)",
+     "type": "text",
+     "required": false,
+     "show_if": {
+      "item": "tumor_size",
+      "in": [
+       "greatest_dimension_in_centimet"
+      ]
+     }
+    },
+    {
+     "id": "histologic_type",
+     "label": "Histološki tip",
+     "label_en": "Histologic Type",
+     "type": "choice",
+     "required": true,
+     "note": "D",
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "spindle_cell_sclerosing",
+       "label": "Vretenastoćelijski / sklerozirajući",
+       "label_en": "Spindle cell / sclerosing",
+       "input": "text"
+      },
+      {
+       "id": "rhabdomyosarcoma_not_otherwise",
+       "label": "Rabdomiosarkom, bez daljeg određenja (NOS)",
+       "label_en": "Rhabdomyosarcoma, not otherwise specified (NOS)",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "histologic_type_comment",
+     "label": "Komentar histološkog tipa",
+     "label_en": "Histologic Type Comment",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "anaplasia",
+     "label": "Anaplazija",
+     "label_en": "Anaplasia",
+     "type": "choice",
+     "required": true,
+     "note": "E",
+     "options": [
+      {
+       "id": "not_identified",
+       "label": "Nije identifikovano",
+       "label_en": "Not identified"
+      },
+      {
+       "id": "focal",
+       "label": "Fokalno (pojedinačne ili retke razbacane anaplastične ćelije)",
+       "label_en": "Focal (single or few scattered anaplastic cells)"
+      },
+      {
+       "id": "diffuse",
+       "label": "Difuzno (grupe ili polja anaplastičnih ćelija)",
+       "label_en": "Diffuse (clusters or sheets of anaplastic cells)"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "tumor_comment",
+     "label": "Komentar tumora",
+     "label_en": "Tumor Comment",
+     "type": "text",
+     "required": false
+    }
+   ]
+  },
+  {
+   "id": "margins",
+   "title": "Margine",
+   "items": [
+    {
+     "id": "margin_status",
+     "label": "Status margina",
+     "label_en": "Margin Status",
+     "type": "choice",
+     "required": true,
+     "hint": "obavezno samo za ekscizijsku biopsiju",
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "all_margins_negative_for_tumor",
+       "label": "Sve margine negativne na tumor",
+       "label_en": "All margins negative for tumor"
+      },
+      {
+       "id": "tumor_present_at_margin",
+       "label": "Tumor prisutan na margini",
+       "label_en": "Tumor present at margin"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "distance_from_tumor_to_closest_margin",
+     "label": "Udaljenost tumora od najbliže margine",
+     "label_en": "Distance from Tumor to Closest Margin",
+     "type": "header",
+     "required": true,
+     "show_if": {
+      "item": "margin_status",
+      "in": [
+       "all_margins_negative_for_tumor"
+      ]
+     }
+    },
+    {
+     "id": "specify_in_centimeters",
+     "label": "Navesti u centimetrima (cm)",
+     "label_en": "Specify in Centimeters (cm)",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "margin_status",
+      "in": [
+       "all_margins_negative_for_tumor"
+      ]
+     },
+     "options": [
+      {
+       "id": "exact_distance",
+       "label": "Tačna udaljenost",
+       "label_en": "Exact distance",
+       "input": "number",
+       "unit": "cm"
+      },
+      {
+       "id": "greater_than",
+       "label": "Veće od",
+       "label_en": "Greater than",
+       "input": "number",
+       "unit": "cm"
+      },
+      {
+       "id": "at_least",
+       "label": "Najmanje",
+       "label_en": "At least",
+       "input": "number",
+       "unit": "cm"
+      },
+      {
+       "id": "less_than",
+       "label": "Manje od",
+       "label_en": "Less than",
+       "input": "number",
+       "unit": "cm"
+      },
+      {
+       "id": "less_than_1_cm",
+       "label": "Manje od 1 cm",
+       "label_en": "Less than 1 cm"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "closest_margin_to_tumor",
+     "label": "Najbliža margina tumoru",
+     "label_en": "Closest Margin to Tumor",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "margin_status",
+      "in": [
+       "all_margins_negative_for_tumor"
+      ]
+     },
+     "options": [
+      {
+       "id": "specify_closest_margin",
+       "label": "Navesti najbližu marginu",
+       "label_en": "Specify closest margin(s)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "margin_involved_by_tumor",
+     "label": "Margine zahvaćene tumorom",
+     "label_en": "Margin(s) Involved by Tumor",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "margin_status",
+      "in": [
+       "tumor_present_at_margin"
+      ]
+     },
+     "options": [
+      {
+       "id": "specify_involved_margin",
+       "label": "Navesti zahvaćene margine",
+       "label_en": "Specify involved margin(s)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "margin_comment",
+     "label": "Komentar margina",
+     "label_en": "Margin Comment",
+     "type": "text",
+     "required": false
+    }
+   ],
+   "note": "F"
+  },
+  {
+   "id": "additional_findings",
+   "title": "Dodatni nalazi",
+   "items": [
+    {
+     "id": "additional_findings",
+     "label": "Dodatni nalazi (navesti)",
+     "label_en": "Additional Findings (specify)",
+     "type": "text",
+     "required": false,
+     "note": "G"
+    }
+   ]
+  },
+  {
+   "id": "special_studies",
+   "title": "Posebne studije",
+   "items": [
+    {
+     "id": "gene_fusion_studies",
+     "label": "Analize genskih fuzija",
+     "label_en": "Gene Fusion Studies",
+     "type": "choice",
+     "required": true,
+     "note": "H",
+     "options": [
+      {
+       "id": "not_performed",
+       "label": "Nije urađeno",
+       "label_en": "Not performed"
+      },
+      {
+       "id": "results_pending",
+       "label": "Rezultati u toku",
+       "label_en": "Results pending"
+      },
+      {
+       "id": "no_foxo1_rearrangement",
+       "label": "Bez rearanžiranja FOXO1",
+       "label_en": "No FOXO1 rearrangement"
+      },
+      {
+       "id": "foxo1_rearrangement_present_fu",
+       "label": "Prisutno rearanžiranje FOXO1 – fuzioni partner nije poznat",
+       "label_en": "FOXO1 rearrangement present – fusion partner not known"
+      },
+      {
+       "id": "foxo1_rearrangement_present_fo",
+       "label": "Prisutno rearanžiranje FOXO1 – Rearanžiranje gena FOXO1-PAX3",
+       "label_en": "FOXO1 rearrangement present – FOXO1-PAX3 gene rearrangement"
+      },
+      {
+       "id": "foxo1_rearrangement_present_fo_2",
+       "label": "Prisutno rearanžiranje FOXO1 – Rearanžiranje gena FOXO1-PAX7",
+       "label_en": "FOXO1 rearrangement present – FOXO1-PAX7 gene rearrangement"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (npr. PAX3-NCOA1 ili druga varijantna translokacija) (navesti)",
+       "label_en": "Other (e.g., PAX3-NCOA1 or other variant translocation) (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "method_for_gene_fusion_studies",
+     "label": "Metoda analiza genskih fuzija",
+     "label_en": "Method for Gene Fusion Studies",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "gene_fusion_studies",
+      "in": [
+       "other"
+      ]
+     },
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo (analize genskih fuzija nisu urađene)",
+       "label_en": "Not applicable (Gene Fusion Studies not performed)"
+      },
+      {
+       "id": "conventional_karyotyping",
+       "label": "Konvencionalna kariotipizacija",
+       "label_en": "Conventional karyotyping"
+      },
+      {
+       "id": "fluorescent_in_situ_hybridizat",
+       "label": "Fluorescentna in situ hibridizacija (FISH)",
+       "label_en": "Fluorescent in situ hybridization (FISH)"
+      },
+      {
+       "id": "reverse_transcriptase_polymera",
+       "label": "Reverzna transkripcija i lančana reakcija polimeraze (RT-PCR)",
+       "label_en": "Reverse transcriptase polymerase chain reaction (RT-PCR)"
+      },
+      {
+       "id": "sequencing",
+       "label": "Sekvenciranje (navesti tip, ako je poznat)",
+       "label_en": "Sequencing (specify type, if known)",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "not_known",
+       "label": "Nije poznato",
+       "label_en": "Not known"
+      }
+     ]
+    },
+    {
+     "id": "molecular_genetic_studies",
+     "label": "Molekularno-genetske analize",
+     "label_en": "Molecular Genetic Studies",
+     "type": "multi",
+     "required": false,
+     "note": "I",
+     "options": [
+      {
+       "id": "not_performed",
+       "label": "Nije urađeno",
+       "label_en": "Not performed",
+       "input": "text"
+      },
+      {
+       "id": "dicer1_mutation",
+       "label": "Mutacija DICER1",
+       "label_en": "DICER1 mutation"
+      },
+      {
+       "id": "myod1_l122r_point_mutation",
+       "label": "Tačkasta mutacija MyoD1 L122R",
+       "label_en": "MyoD1 L122R point mutation"
+      },
+      {
+       "id": "vgll2_ncoa2_gene_fusions",
+       "label": "Genske fuzije VGLL2 / NCOA2 (navesti)",
+       "label_en": "VGLL2 / NCOA2 gene fusions (specify)",
+       "input": "text"
+      },
+      {
+       "id": "ewsr1_fus_tfcp2_gene_fusion",
+       "label": "Fuzija gena EWSR1 / FUS-TFCP2 (navesti)",
+       "label_en": "EWSR1 / FUS-TFCP2 gene fusion (specify)",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "method_for_molecular_genetic_studies",
+     "label": "Metoda molekularno-genetskih analiza",
+     "label_en": "Method for Molecular Genetic Studies",
+     "type": "multi",
+     "required": false,
+     "show_if": {
+      "item": "molecular_genetic_studies",
+      "in": [
+       "other"
+      ]
+     },
+     "options": [
+      {
+       "id": "fluorescent_in_situ_hybridizat",
+       "label": "Fluorescentna in situ hibridizacija (FISH)",
+       "label_en": "Fluorescent in situ hybridization (FISH)"
+      },
+      {
+       "id": "reverse_transcriptase_polymera",
+       "label": "Reverzna transkripcija i lančana reakcija polimeraze (RT-PCR)",
+       "label_en": "Reverse transcriptase polymerase chain reaction (RT-PCR)"
+      },
+      {
+       "id": "sequencing",
+       "label": "Sekvenciranje (navesti tip, ako je poznat)",
+       "label_en": "Sequencing (specify type, if known)",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "comments",
+   "title": "Komentari",
+   "items": [
+    {
+     "id": "comment",
+     "label": "Komentar(i)",
+     "label_en": "Comment(s)",
+     "type": "text",
+     "required": true
+    }
+   ]
+  }
+ ]
+}

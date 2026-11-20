@@ -1,0 +1,891 @@
+{
+ "id": "cervix_bx",
+ "title": "Grlić materice – ekscizija",
+ "report_title": "Sinoptički izveštaj: grlić materice – ekscizija",
+ "source": "CAP Cervix.Bx 4.4.2.0",
+ "version": "4.4.2.0-sr1-auto",
+ "staging": "",
+ "summary": null,
+ "category": "Ginekologija",
+ "kind": "Biopsija",
+ "cap_file": "Cervix.Bx_4.4.2.0.REL_CAPCP.docx",
+ "auto_converted": true,
+ "notes": {},
+ "sections": [
+  {
+   "id": "specimen",
+   "title": "Preparat",
+   "items": [
+    {
+     "id": "this_case_summary_is_recommended_for_rep",
+     "label": "Ovaj sinoptički obrazac se preporučuje za izveštavanje o ekscizijama, ali nije obavezan za potrebe akreditacije.",
+     "label_en": "This case summary is recommended for reporting excision specimens, but is not required for accreditation purposes.",
+     "type": "header",
+     "required": true
+    }
+   ]
+  },
+  {
+   "id": "specimen_2",
+   "title": "Preparat",
+   "items": [
+    {
+     "id": "procedure",
+     "label": "Procedura",
+     "label_en": "Procedure",
+     "type": "choice",
+     "required": true,
+     "note": "A",
+     "options": [
+      {
+       "id": "cold_knife_cone_excision",
+       "label": "Konizacija hladnim nožem",
+       "label_en": "Cold knife cone excision"
+      },
+      {
+       "id": "loop_electrical_excision_proce",
+       "label": "Elektroekscizija petljom (LEEP) / ekscizija transformacione zone velikom petljom (LLETZ)",
+       "label_en": "Loop electrical excision procedure (LEEP) / large loop excision of the transformation zone (LLETZ)"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "not_specified",
+       "label": "Nije navedeno",
+       "label_en": "Not specified"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tumor",
+   "title": "Tumor",
+   "items": [
+    {
+     "id": "tumor_site",
+     "label": "Lokalizacija tumora",
+     "label_en": "Tumor Site",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "left_superior_quadrant",
+       "label": "Levi gornji (prednji) kvadrant (12 do 3 h)",
+       "label_en": "Left superior (anterior) quadrant (12 to 3 o'clock)"
+      },
+      {
+       "id": "left_inferior_quadrant",
+       "label": "Levi donji (zadnji) kvadrant (3 do 6 h)",
+       "label_en": "Left inferior (posterior) quadrant (3 to 6 o'clock)"
+      },
+      {
+       "id": "right_inferior_quadrant",
+       "label": "Desni donji (zadnji) kvadrant (6 do 9 h)",
+       "label_en": "Right inferior (posterior) quadrant (6 to 9 o'clock)"
+      },
+      {
+       "id": "right_superior_quadrant",
+       "label": "Desni gornji (prednji) kvadrant (9 do 12 h)",
+       "label_en": "Right superior (anterior) quadrant (9 to 12 o'clock)"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "tumor_size",
+     "label": "Veličina tumora",
+     "label_en": "Tumor Size",
+     "type": "choice",
+     "required": true,
+     "note": "B",
+     "options": [
+      {
+       "id": "greatest_dimension_in_centimet",
+       "label": "Najveća dimenzija u centimetrima (cm)",
+       "label_en": "Greatest dimension in Centimeters (cm)",
+       "input": "number",
+       "unit": "cm"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "additional_dimension_in_centimeters",
+     "label": "Dodatna dimenzija u centimetrima (cm)",
+     "label_en": "Additional Dimension in Centimeters (cm)",
+     "type": "text",
+     "required": false,
+     "show_if": {
+      "item": "tumor_size",
+      "in": [
+       "greatest_dimension_in_centimet"
+      ]
+     }
+    },
+    {
+     "id": "per_ajcc_staging_manual_tumor_size_is_re",
+     "label": "Prema AJCC priručniku za stadijumiranje, veličina tumora se navodi u centimetrima.",
+     "label_en": "Per AJCC Staging Manual, Tumor Size is reported in Centimeters.",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "histologic_type",
+     "label": "Histološki tip",
+     "label_en": "Histologic Type",
+     "type": "choice",
+     "required": true,
+     "note": "C",
+     "options": [
+      {
+       "id": "squamous_cell_carcinoma_hpv_as",
+       "label": "Skvamocelularni karcinom, povezan sa HPV",
+       "label_en": "Squamous cell carcinoma, HPV-associated"
+      },
+      {
+       "id": "squamous_cell_carcinoma_hpv_in",
+       "label": "Skvamocelularni karcinom, nezavisan od HPV",
+       "label_en": "Squamous cell carcinoma, HPV-independent"
+      },
+      {
+       "id": "squamous_cell_carcinoma_nos",
+       "label": "Skvamocelularni karcinom, NOS (prihvatljivo kada testiranje p16 ili HPV nije dostupno)",
+       "label_en": "Squamous cell carcinoma, NOS (acceptable when p16 or HPV testing is not available)"
+      },
+      {
+       "id": "adenocarcinoma_nos",
+       "label": "Adenokarcinom, NOS",
+       "label_en": "Adenocarcinoma, NOS"
+      },
+      {
+       "id": "adenocarcinoma_hpv_associated",
+       "label": "Adenokarcinom, povezan sa HPV",
+       "label_en": "Adenocarcinoma, HPV-associated"
+      },
+      {
+       "id": "adenocarcinoma_hpv_independent",
+       "label": "Adenokarcinom, nezavisan od HPV, NOS",
+       "label_en": "Adenocarcinoma, HPV-independent, NOS"
+      },
+      {
+       "id": "adenocarcinoma_hpv_independent_2",
+       "label": "Adenokarcinom, nezavisan od HPV, gastrični tip",
+       "label_en": "Adenocarcinoma, HPV-independent, gastric type"
+      },
+      {
+       "id": "adenocarcinoma_hpv_independent_3",
+       "label": "Adenokarcinom, nezavisan od HPV, svetloćelijski tip",
+       "label_en": "Adenocarcinoma, HPV-independent, clear cell type"
+      },
+      {
+       "id": "adenocarcinoma_hpv_independent_4",
+       "label": "Adenokarcinom, nezavisan od HPV, mezonefrični tip",
+       "label_en": "Adenocarcinoma, HPV-independent, mesonephric type"
+      },
+      {
+       "id": "endometrioid_adenocarcinoma_no",
+       "label": "Endometrioidni adenokarcinom, NOS",
+       "label_en": "Endometrioid adenocarcinoma, NOS",
+       "input": "text"
+      },
+      {
+       "id": "adenosquamous_carcinoma",
+       "label": "Adenoskvamozni karcinom",
+       "label_en": "Adenosquamous carcinoma"
+      },
+      {
+       "id": "adenoid_basal_carcinoma",
+       "label": "Adenoidni bazalni karcinom",
+       "label_en": "Adenoid basal carcinoma"
+      },
+      {
+       "id": "mucoepidermoid_carcinoma",
+       "label": "Mukoepidermoidni karcinom",
+       "label_en": "Mucoepidermoid carcinoma"
+      },
+      {
+       "id": "carcinoma_unclassifiable",
+       "label": "Karcinom, neklasifikovan (nediferentovani karcinom)",
+       "label_en": "Carcinoma, unclassifiable (undifferentiated carcinoma)"
+      },
+      {
+       "id": "neuroendocrine_tumor_nos",
+       "label": "Neuroendokrini tumor, NOS",
+       "label_en": "Neuroendocrine tumor, NOS"
+      },
+      {
+       "id": "neuroendocrine_tumor_grade_1",
+       "label": "Neuroendokrini tumor, gradus 1",
+       "label_en": "Neuroendocrine tumor, grade 1"
+      },
+      {
+       "id": "neuroendocrine_tumor_grade_2",
+       "label": "Neuroendokrini tumor, gradus 2",
+       "label_en": "Neuroendocrine tumor, grade 2"
+      },
+      {
+       "id": "small_cell_neuroendocrine_carc",
+       "label": "Sitnoćelijski neuroendokrini karcinom, visokog gradusa",
+       "label_en": "Small cell neuroendocrine carcinoma, high grade"
+      },
+      {
+       "id": "large_cell_neuroendocrine_carc",
+       "label": "Krupnoćelijski neuroendokrini karcinom, visokog gradusa",
+       "label_en": "Large cell neuroendocrine carcinoma, high grade"
+      },
+      {
+       "id": "neuroendocrine_carcinoma_nos",
+       "label": "Neuroendokrini karcinom, NOS",
+       "label_en": "Neuroendocrine carcinoma, NOS"
+      },
+      {
+       "id": "mixed_neuroendocrine_non_neuro",
+       "label": "Mešoviti neuroendokrini–neneuroendokrini karcinom",
+       "label_en": "Mixed neuroendocrine non-neuroendocrine carcinoma"
+      },
+      {
+       "id": "other_histologic_type_not_list",
+       "label": "Drugi histološki tip koji nije naveden (navesti)",
+       "label_en": "Other histologic type not listed (specify)",
+       "input": "text"
+      },
+      {
+       "id": "carcinoma_type_cannot_be_deter",
+       "label": "Karcinom, tip se ne može odrediti",
+       "label_en": "Carcinoma, type cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "histologic_type_comment",
+     "label": "Komentar histološkog tipa",
+     "label_en": "Histologic Type Comment",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "histologic_grade",
+     "label": "Histološki gradus",
+     "label_en": "Histologic Grade",
+     "type": "choice",
+     "required": true,
+     "note": "D",
+     "options": [
+      {
+       "id": "g1_well_differentiated",
+       "label": "G1, dobro diferentovan",
+       "label_en": "G1, well differentiated"
+      },
+      {
+       "id": "g2_moderately_differentiated",
+       "label": "G2, umereno diferentovan",
+       "label_en": "G2, moderately differentiated"
+      },
+      {
+       "id": "g3_poorly_differentiated",
+       "label": "G3, slabo diferentovan",
+       "label_en": "G3, poorly differentiated"
+      },
+      {
+       "id": "gx_cannot_be_assessed",
+       "label": "GX, ne može se proceniti",
+       "label_en": "GX, cannot be assessed",
+       "input": "text"
+      },
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "stromal_invasion",
+     "label": "Stromalna invazija",
+     "label_en": "Stromal Invasion",
+     "type": "header",
+     "required": true,
+     "note": "B"
+    },
+    {
+     "id": "depth_of_stromal_invasion",
+     "label": "Dubina stromalne invazije",
+     "label_en": "Depth of Stromal Invasion",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "specify_in_millimeters",
+       "label": "Navesti u milimetrima (mm)",
+       "label_en": "Specify in Millimeters (mm)",
+       "input": "number",
+       "unit": "mm"
+      },
+      {
+       "id": "not_more_than_3_mm",
+       "label": "Ne više od 3 mm",
+       "label_en": "Not more than 3 mm"
+      },
+      {
+       "id": "greater_than_3_mm_but_not_more",
+       "label": "Više od 3 mm, ali ne više od 5 mm",
+       "label_en": "Greater than 3 mm but not more than 5 mm"
+      },
+      {
+       "id": "greater_than_5_mm",
+       "label": "Više od 5 mm",
+       "label_en": "Greater than 5 mm"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "horizontal_extent_of_stromal_invasion",
+     "label": "Horizontalna proširenost stromalne invazije",
+     "label_en": "Horizontal Extent of Stromal Invasion",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo (kod većih tumora koji se mogu izmeriti makroskopski)",
+       "label_en": "Not applicable (in larger tumors that can be measured grossly)"
+      },
+      {
+       "id": "specify_in_millimeters",
+       "label": "Navesti u milimetrima (mm)",
+       "label_en": "Specify in Millimeters (mm)",
+       "input": "number",
+       "unit": "mm"
+      },
+      {
+       "id": "estimated_to_be_less_than_or_e",
+       "label": "Procenjeno manje od ili jednako 7 milimetara (mm)",
+       "label_en": "Estimated to be less than or equal to 7 Millimeters (mm)"
+      },
+      {
+       "id": "estimated_to_be_greater_than_7",
+       "label": "Procenjeno više od 7 milimetara (mm)",
+       "label_en": "Estimated to be greater than 7 Millimeters (mm)"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined"
+      }
+     ]
+    },
+    {
+     "id": "number_of_blocks_involved",
+     "label": "Broj zahvaćenih blokova",
+     "label_en": "Number of Blocks Involved",
+     "type": "text",
+     "required": true,
+     "show_if": {
+      "item": "horizontal_extent_of_stromal_invasion",
+      "in": [
+       "estimated_to_be_less_than_or_e"
+      ]
+     }
+    },
+    {
+     "id": "number_of_blocks_involved_2",
+     "label": "Broj zahvaćenih blokova",
+     "label_en": "Number of Blocks Involved",
+     "type": "text",
+     "required": true,
+     "show_if": {
+      "item": "horizontal_extent_of_stromal_invasion",
+      "in": [
+       "estimated_to_be_greater_than_7"
+      ]
+     }
+    },
+    {
+     "id": "silva_system_for_invasion",
+     "label": "Silva sistem za invaziju",
+     "label_en": "Silva System for Invasion",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "pattern_a",
+       "label": "Obrazac A",
+       "label_en": "Pattern A"
+      },
+      {
+       "id": "pattern_b",
+       "label": "Obrazac B",
+       "label_en": "Pattern B"
+      },
+      {
+       "id": "pattern_c",
+       "label": "Obrazac C",
+       "label_en": "Pattern C"
+      }
+     ]
+    },
+    {
+     "id": "lymphatic_and_or_vascular_invasion",
+     "label": "Limfna i/ili vaskularna invazija",
+     "label_en": "Lymphatic and / or Vascular Invasion",
+     "type": "choice",
+     "required": true,
+     "note": "E",
+     "options": [
+      {
+       "id": "not_identified",
+       "label": "Nije identifikovano",
+       "label_en": "Not identified",
+       "input": "text"
+      },
+      {
+       "id": "equivocal",
+       "label": "Granično (objasniti)",
+       "label_en": "Equivocal (explain)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "tumor_comment",
+     "label": "Komentar tumora",
+     "label_en": "Tumor Comment",
+     "type": "text",
+     "required": false
+    }
+   ]
+  },
+  {
+   "id": "margins",
+   "title": "Margine",
+   "items": [
+    {
+     "id": "margin_status_for_invasive_carcinoma",
+     "label": "Status margina za invazivni karcinom",
+     "label_en": "Margin Status for Invasive Carcinoma",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "all_margins_negative_for_invas",
+       "label": "Sve margine negativne na invazivni karcinom",
+       "label_en": "All margins negative for invasive carcinoma"
+      },
+      {
+       "id": "invasive_carcinoma_present_at",
+       "label": "Invazivni karcinom prisutan na margini",
+       "label_en": "Invasive carcinoma present at margin"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      },
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      }
+     ]
+    },
+    {
+     "id": "closest_margin_to_invasive_carcinoma",
+     "label": "Najbliža margina invazivnom karcinomu",
+     "label_en": "Closest Margin(s) to Invasive Carcinoma",
+     "type": "multi",
+     "required": false,
+     "show_if": {
+      "item": "margin_status_for_invasive_carcinoma",
+      "in": [
+       "all_margins_negative_for_invas"
+      ]
+     },
+     "options": [
+      {
+       "id": "ectocervical",
+       "label": "Ektocervikalna (navesti lokalizaciju, ako je moguće)",
+       "label_en": "Ectocervical (specify location, if possible)",
+       "input": "text"
+      },
+      {
+       "id": "endocervical",
+       "label": "Endocervikalna (navesti lokalizaciju, ako je moguće)",
+       "label_en": "Endocervical (specify location, if possible)",
+       "input": "text"
+      },
+      {
+       "id": "deep_margin",
+       "label": "Duboka margina",
+       "label_en": "Deep margin"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "distance_from_invasive_carcinoma_to_clos",
+     "label": "Udaljenost invazivnog karcinoma od najbliže margine",
+     "label_en": "Distance from Invasive Carcinoma to Closest Margin",
+     "type": "header",
+     "required": false,
+     "show_if": {
+      "item": "margin_status_for_invasive_carcinoma",
+      "in": [
+       "all_margins_negative_for_invas"
+      ]
+     }
+    },
+    {
+     "id": "specify_in_millimeters",
+     "label": "Navesti u milimetrima (mm)",
+     "label_en": "Specify in Millimeters (mm)",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "margin_status_for_invasive_carcinoma",
+      "in": [
+       "all_margins_negative_for_invas"
+      ]
+     },
+     "options": [
+      {
+       "id": "exact_distance",
+       "label": "Tačna udaljenost",
+       "label_en": "Exact distance",
+       "input": "number",
+       "unit": "mm"
+      },
+      {
+       "id": "greater_than",
+       "label": "Veće od",
+       "label_en": "Greater than",
+       "input": "number",
+       "unit": "mm"
+      },
+      {
+       "id": "at_least",
+       "label": "Najmanje",
+       "label_en": "At least",
+       "input": "number",
+       "unit": "mm"
+      },
+      {
+       "id": "less_than",
+       "label": "Manje od",
+       "label_en": "Less than",
+       "input": "number",
+       "unit": "mm"
+      },
+      {
+       "id": "less_than_1_mm",
+       "label": "Manje od 1 mm",
+       "label_en": "Less than 1 mm"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "margin_involved_by_invasive_carcinoma",
+     "label": "Margine zahvaćene invazivnim karcinomom",
+     "label_en": "Margin(s) Involved by Invasive Carcinoma",
+     "type": "multi",
+     "required": true,
+     "show_if": {
+      "item": "margin_status_for_invasive_carcinoma",
+      "in": [
+       "invasive_carcinoma_present_at"
+      ]
+     },
+     "options": [
+      {
+       "id": "ectocervical",
+       "label": "Ektocervikalna (navesti lokalizaciju, ako je moguće)",
+       "label_en": "Ectocervical (specify location, if possible)",
+       "input": "text"
+      },
+      {
+       "id": "endocervical",
+       "label": "Endocervikalna (navesti lokalizaciju, ako je moguće)",
+       "label_en": "Endocervical (specify location, if possible)",
+       "input": "text"
+      },
+      {
+       "id": "deep_margin",
+       "label": "Duboka margina",
+       "label_en": "Deep margin"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "margin_status_for_hsil_or_ais",
+     "label": "Status margina za HSIL ili AIS",
+     "label_en": "Margin Status for HSIL or AIS",
+     "type": "multi",
+     "required": true,
+     "options": [
+      {
+       "id": "all_margins_negative_for_high",
+       "label": "Sve margine negativne na skvamoznu intraepitelnu leziju visokog gradusa (HSIL) i/ili adenokarcinom in situ (AIS)",
+       "label_en": "All margins negative for high-grade squamous intraepithelial lesion (HSIL) and / or adenocarcinoma in situ (AIS)"
+      },
+      {
+       "id": "high_grade_squamous_intraepith",
+       "label": "Skvamozna intraepitelna lezija visokog gradusa (HSIL) prisutna na margini",
+       "label_en": "High-grade squamous intraepithelial lesion (HSIL) present at margin"
+      },
+      {
+       "id": "adenocarcinoma_in_situ_present",
+       "label": "Adenokarcinom in situ (AIS) prisutan na margini",
+       "label_en": "Adenocarcinoma in situ (AIS) present at margin"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti, ako je moguće)",
+       "label_en": "Cannot be determined (explain, if possible)",
+       "input": "text"
+      },
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      }
+     ]
+    },
+    {
+     "id": "margin_involved_by_hsil",
+     "label": "Margine zahvaćene HSIL",
+     "label_en": "Margin(s) Involved by HSIL",
+     "type": "multi",
+     "required": true,
+     "show_if": {
+      "item": "margin_status_for_hsil_or_ais",
+      "in": [
+       "high_grade_squamous_intraepith"
+      ]
+     },
+     "options": [
+      {
+       "id": "ectocervical",
+       "label": "Ektocervikalna (navesti lokalizaciju, ako je moguće)",
+       "label_en": "Ectocervical (specify location, if possible)",
+       "input": "text"
+      },
+      {
+       "id": "endocervical",
+       "label": "Endocervikalna (navesti lokalizaciju, ako je moguće)",
+       "label_en": "Endocervical (specify location, if possible)",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "margin_involved_by_ais",
+     "label": "Margine zahvaćene AIS",
+     "label_en": "Margin(s) Involved by AIS",
+     "type": "multi",
+     "required": true,
+     "show_if": {
+      "item": "margin_status_for_hsil_or_ais",
+      "in": [
+       "adenocarcinoma_in_situ_present"
+      ]
+     },
+     "options": [
+      {
+       "id": "ectocervical",
+       "label": "Ektocervikalna (navesti lokalizaciju, ako je moguće)",
+       "label_en": "Ectocervical (specify location, if possible)",
+       "input": "text"
+      },
+      {
+       "id": "endocervical",
+       "label": "Endocervikalna (navesti lokalizaciju, ako je moguće)",
+       "label_en": "Endocervical (specify location, if possible)",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "margin_comment",
+     "label": "Komentar margina",
+     "label_en": "Margin Comment",
+     "type": "text",
+     "required": false
+    }
+   ],
+   "note": "F"
+  },
+  {
+   "id": "additional_findings",
+   "title": "Dodatni nalazi",
+   "items": [
+    {
+     "id": "additional_findings",
+     "label": "Dodatni nalazi",
+     "label_en": "Additional Findings",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "none_identified",
+       "label": "Nije identifikovano",
+       "label_en": "None identified"
+      },
+      {
+       "id": "low_grade_squamous_intraepithe",
+       "label": "Skvamozna intraepitelna lezija niskog gradusa (CIN 1)",
+       "label_en": "Low-grade squamous intraepithelial lesion (CIN 1)"
+      },
+      {
+       "id": "high_grade_squamous_intraepith",
+       "label": "Skvamozna intraepitelna lezija visokog gradusa (CIN 2 ili 3)",
+       "label_en": "High-grade squamous intraepithelial lesion (CIN 2 or 3)"
+      },
+      {
+       "id": "endocervical_adenocarcinoma_in",
+       "label": "Endocervikalni adenokarcinom in situ",
+       "label_en": "Endocervical adenocarcinoma in situ",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "p16_immunohistochemistry",
+     "label": "p16 imunohistohemija",
+     "label_en": "p16 Immunohistochemistry",
+     "type": "text",
+     "required": false
+    }
+   ]
+  },
+  {
+   "id": "comments",
+   "title": "Komentari",
+   "items": [
+    {
+     "id": "comment",
+     "label": "Komentar(i)",
+     "label_en": "Comment(s)",
+     "type": "text",
+     "required": true
+    }
+   ]
+  }
+ ]
+}

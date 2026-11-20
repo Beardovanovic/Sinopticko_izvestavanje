@@ -1,0 +1,1795 @@
+{
+ "id": "centralnervoussystem_bx_res",
+ "title": "Centralni nervni sistem – tumori",
+ "report_title": "Sinoptički izveštaj: centralni nervni sistem – tumori",
+ "source": "CAP CentralNervousSystem.Bx_.Res 1.0.0.1",
+ "version": "1.0.0.1-sr1-auto",
+ "staging": "",
+ "summary": null,
+ "category": "Centralni nervni sistem",
+ "kind": "Resekcija",
+ "cap_file": "CentralNervousSystem.Bx_.Res_1.0.0.1.REL_CAPCP.docx",
+ "auto_converted": true,
+ "notes": {},
+ "sections": [
+  {
+   "id": "clinical",
+   "title": "Klinički podaci",
+   "items": [
+    {
+     "id": "history_of_prior_therapy_for_this_neopla",
+     "label": "Anamneza prethodne terapije ove neoplazme",
+     "label_en": "History of Prior Therapy for this Neoplasm",
+     "type": "choice",
+     "required": false,
+     "note": "A",
+     "options": [
+      {
+       "id": "not_administered",
+       "label": "Nije primenjeno",
+       "label_en": "Not administered"
+      },
+      {
+       "id": "not_known_radiation_therapy",
+       "label": "Nije poznato – radioterapija",
+       "label_en": "Not known – radiation therapy",
+       "input": "text"
+      },
+      {
+       "id": "not_known_therapy_performed_ty",
+       "label": "Nije poznato – primenjena terapija, tip nije naveden",
+       "label_en": "Not known – therapy performed, type not specified"
+      },
+      {
+       "id": "not_known_other",
+       "label": "Nije poznato – drugo (navesti)",
+       "label_en": "Not known – other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "history_of_previous_tumor_and_or_familia",
+     "label": "Anamneza prethodnog tumora i/ili familijarnog sindroma (ne aktuelne neoplazme)",
+     "label_en": "History of Previous Tumor and / or Familial Syndrome (not the current neoplasm)",
+     "type": "choice",
+     "required": false,
+     "note": "A",
+     "options": [
+      {
+       "id": "not_known",
+       "label": "Nije poznato",
+       "label_en": "Not known",
+       "input": "text"
+      },
+      {
+       "id": "known",
+       "label": "Poznato (navesti)",
+       "label_en": "Known (specify)",
+       "input": "text"
+      },
+      {
+       "id": "not_specified",
+       "label": "Nije navedeno",
+       "label_en": "Not specified"
+      }
+     ]
+    },
+    {
+     "id": "neuroimaging_findings",
+     "label": "Neuroradiološki nalazi",
+     "label_en": "Neuroimaging Findings",
+     "type": "choice",
+     "required": false,
+     "note": "B",
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text"
+      },
+      {
+       "id": "not_available",
+       "label": "Nije dostupno",
+       "label_en": "Not available"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "specimen",
+   "title": "Preparat",
+   "items": [
+    {
+     "id": "procedure",
+     "label": "Procedura",
+     "label_en": "Procedure",
+     "type": "multi",
+     "required": true,
+     "note": "C",
+     "options": [
+      {
+       "id": "open_biopsy",
+       "label": "Otvorena biopsija",
+       "label_en": "Open biopsy"
+      },
+      {
+       "id": "biopsy_with_intraoperative_con",
+       "label": "Biopsija sa intraoperativnom konsultacijom",
+       "label_en": "Biopsy with intraoperative consultation"
+      },
+      {
+       "id": "stereotactic_biopsy",
+       "label": "Stereotaksijska biopsija",
+       "label_en": "Stereotactic biopsy",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "not_specified",
+       "label": "Nije navedeno",
+       "label_en": "Not specified"
+      }
+     ]
+    },
+    {
+     "id": "specimen_size_gross_description",
+     "label": "Veličina preparata, makroskopski opis",
+     "label_en": "Specimen Size, Gross Description",
+     "type": "header",
+     "required": true,
+     "note": "D"
+    },
+    {
+     "id": "for_fragmented_tissue_an_aggregate_size",
+     "label": "Za fragmentisano tkivo može se navesti zbirna veličina",
+     "label_en": "For fragmented tissue, an aggregate size may be given",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "greatest_dimension_in_centimet",
+       "label": "Najveća dimenzija u centimetrima (cm)",
+       "label_en": "Greatest dimension in Centimeters (cm)",
+       "input": "number",
+       "unit": "cm"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "additional_dimension_in_centimeters",
+     "label": "Dodatna dimenzija u centimetrima (cm)",
+     "label_en": "Additional Dimension in Centimeters (cm)",
+     "type": "text",
+     "required": false,
+     "show_if": {
+      "item": "for_fragmented_tissue_an_aggregate_size",
+      "in": [
+       "greatest_dimension_in_centimet"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "tumor",
+   "title": "Tumor",
+   "items": [
+    {
+     "id": "tumor_site",
+     "label": "Lokalizacija tumora",
+     "label_en": "Tumor Site",
+     "type": "multi",
+     "required": true,
+     "note": "E",
+     "options": [
+      {
+       "id": "skull_bone",
+       "label": "Lobanja / kost",
+       "label_en": "Skull / Bone"
+      },
+      {
+       "id": "cerebellopontine_angle",
+       "label": "Pontocerebelarni ugao",
+       "label_en": "Cerebellopontine angle"
+      },
+      {
+       "id": "sellar_suprasellar_pituitary",
+       "label": "Selarno / supraselarno / hipofiza",
+       "label_en": "Sellar / Suprasellar / Pituitary",
+       "input": "text"
+      },
+      {
+       "id": "cranial_nerve",
+       "label": "Kranijalni nerv",
+       "label_en": "Cranial nerve"
+      },
+      {
+       "id": "spine_bone",
+       "label": "Kičma / kost (kičmeni stub)",
+       "label_en": "Spine / Bone (vertebral column)"
+      },
+      {
+       "id": "spinal_cord",
+       "label": "Kičmena moždina",
+       "label_en": "Spinal cord"
+      },
+      {
+       "id": "spinal_nerve_root",
+       "label": "Spinalni nervni koren(ovi)",
+       "label_en": "Spinal nerve root(s)"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "not_specified",
+       "label": "Nije navedeno",
+       "label_en": "Not specified"
+      }
+     ]
+    },
+    {
+     "id": "specify_precise_location_if_known",
+     "label": "Navesti tačnu lokalizaciju, ako je poznata",
+     "label_en": "Specify Precise Location, if known",
+     "type": "multi",
+     "required": false,
+     "show_if": {
+      "item": "tumor_site",
+      "in": [
+       "skull_bone"
+      ]
+     },
+     "options": [
+      {
+       "id": "frontal",
+       "label": "Frontalno",
+       "label_en": "Frontal",
+       "input": "text"
+      },
+      {
+       "id": "parietal",
+       "label": "Parijetalno",
+       "label_en": "Parietal",
+       "input": "text"
+      },
+      {
+       "id": "temporal",
+       "label": "Temporalno",
+       "label_en": "Temporal",
+       "input": "text"
+      },
+      {
+       "id": "occipital",
+       "label": "Okcipitalno",
+       "label_en": "Occipital",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "specify_precise_location_if_known_2",
+     "label": "Navesti tačnu lokalizaciju, ako je poznata",
+     "label_en": "Specify Precise Location, if known",
+     "type": "multi",
+     "required": false,
+     "show_if": {
+      "item": "tumor_site",
+      "in": [
+       "skull_bone"
+      ]
+     },
+     "options": [
+      {
+       "id": "convexity_lobe",
+       "label": "Konveksitet / režanj (navesti)",
+       "label_en": "Convexity / lobe (specify)",
+       "input": "text"
+      },
+      {
+       "id": "posterior_fossa",
+       "label": "Zadnja lobanjska jama",
+       "label_en": "Posterior fossa"
+      },
+      {
+       "id": "sphenoid_wing",
+       "label": "Krilo sfenoidne kosti",
+       "label_en": "Sphenoid wing"
+      },
+      {
+       "id": "skull_base",
+       "label": "Baza lobanje",
+       "label_en": "Skull base",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "specify_precise_location_if_known_3",
+     "label": "Navesti tačnu lokalizaciju, ako je poznata",
+     "label_en": "Specify Precise Location, if known",
+     "type": "multi",
+     "required": false,
+     "show_if": {
+      "item": "tumor_site",
+      "in": [
+       "skull_bone"
+      ]
+     },
+     "options": [
+      {
+       "id": "cerebral_convexity_lobe",
+       "label": "Konveksitet / režanj velikog mozga (navesti)",
+       "label_en": "Cerebral convexity / lobe (specify)",
+       "input": "text"
+      },
+      {
+       "id": "posterior_fossa",
+       "label": "Zadnja lobanjska jama",
+       "label_en": "Posterior fossa",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cerebral_lobes",
+       "label": "Režnjevi velikog mozga",
+       "label_en": "Cerebral lobes"
+      },
+      {
+       "id": "deep_grey_matter",
+       "label": "Duboka siva masa",
+       "label_en": "Deep grey matter"
+      },
+      {
+       "id": "brain_stem",
+       "label": "Moždano stablo",
+       "label_en": "Brain stem"
+      },
+      {
+       "id": "other_2",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "specify_precise_location_if_known_4",
+     "label": "Navesti tačnu lokalizaciju, ako je poznata",
+     "label_en": "Specify Precise Location, if known",
+     "type": "multi",
+     "required": false,
+     "show_if": {
+      "item": "specify_precise_location_if_known_3",
+      "in": [
+       "cerebral_lobes"
+      ]
+     },
+     "options": [
+      {
+       "id": "frontal",
+       "label": "Frontalno",
+       "label_en": "Frontal",
+       "input": "text"
+      },
+      {
+       "id": "temporal",
+       "label": "Temporalno",
+       "label_en": "Temporal",
+       "input": "text"
+      },
+      {
+       "id": "parietal",
+       "label": "Parijetalno",
+       "label_en": "Parietal",
+       "input": "text"
+      },
+      {
+       "id": "occipital",
+       "label": "Okcipitalno",
+       "label_en": "Occipital",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "specify_precise_location_if_known_5",
+     "label": "Navesti tačnu lokalizaciju, ako je poznata",
+     "label_en": "Specify Precise Location, if known",
+     "type": "multi",
+     "required": false,
+     "show_if": {
+      "item": "specify_precise_location_if_known_3",
+      "in": [
+       "deep_grey_matter"
+      ]
+     },
+     "options": [
+      {
+       "id": "basal_ganglia",
+       "label": "Bazalne ganglije",
+       "label_en": "Basal ganglia",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "specify_precise_location_if_known_6",
+     "label": "Navesti tačnu lokalizaciju, ako je poznata",
+     "label_en": "Specify Precise Location, if known",
+     "type": "multi",
+     "required": false,
+     "show_if": {
+      "item": "specify_precise_location_if_known_3",
+      "in": [
+       "deep_grey_matter"
+      ]
+     },
+     "options": [
+      {
+       "id": "lateral",
+       "label": "Lateralna",
+       "label_en": "Lateral",
+       "input": "text"
+      },
+      {
+       "id": "third",
+       "label": "Treća",
+       "label_en": "Third",
+       "input": "text"
+      },
+      {
+       "id": "fourth",
+       "label": "Četvrta",
+       "label_en": "Fourth",
+       "input": "text"
+      },
+      {
+       "id": "cerebral_aqueduct",
+       "label": "Silvijev akvedukt",
+       "label_en": "Cerebral Aqueduct",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "specify_precise_location_if_known_7",
+     "label": "Navesti tačnu lokalizaciju, ako je poznata",
+     "label_en": "Specify Precise Location, if known",
+     "type": "multi",
+     "required": false,
+     "show_if": {
+      "item": "specify_precise_location_if_known_3",
+      "in": [
+       "brain_stem"
+      ]
+     },
+     "options": [
+      {
+       "id": "midbrain",
+       "label": "Srednji mozak",
+       "label_en": "Midbrain",
+       "input": "text"
+      },
+      {
+       "id": "pons",
+       "label": "Pons",
+       "label_en": "Pons",
+       "input": "text"
+      },
+      {
+       "id": "medulla",
+       "label": "Medula",
+       "label_en": "Medulla",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "specify_i_xii_if_known",
+     "label": "Navesti I–XII, ako je poznato",
+     "label_en": "Specify I-XII, if known",
+     "type": "text",
+     "required": false,
+     "show_if": {
+      "item": "tumor_site",
+      "in": [
+       "cranial_nerve"
+      ]
+     }
+    },
+    {
+     "id": "specify_precise_location_if_known_8",
+     "label": "Navesti tačnu lokalizaciju, ako je poznata",
+     "label_en": "Specify Precise Location, if known",
+     "type": "choice",
+     "required": false,
+     "show_if": {
+      "item": "tumor_site",
+      "in": [
+       "spine_bone"
+      ]
+     },
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "specify_precise_location_if_known_9",
+     "label": "Navesti tačnu lokalizaciju, ako je poznata",
+     "label_en": "Specify Precise Location, if known",
+     "type": "choice",
+     "required": false,
+     "show_if": {
+      "item": "tumor_site",
+      "in": [
+       "spinal_cord"
+      ]
+     },
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "specify_precise_location_if_known_10",
+     "label": "Navesti tačnu lokalizaciju, ako je poznata",
+     "label_en": "Specify Precise Location, if known",
+     "type": "choice",
+     "required": false,
+     "show_if": {
+      "item": "tumor_site",
+      "in": [
+       "spinal_nerve_root"
+      ]
+     },
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "tumor_laterality",
+     "label": "Lateralnost tumora",
+     "label_en": "Tumor Laterality",
+     "type": "choice",
+     "required": true,
+     "note": "E",
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "not_specified",
+       "label": "Nije navedeno",
+       "label_en": "Not specified"
+      }
+     ]
+    },
+    {
+     "id": "tumor_focality",
+     "label": "Fokalnost tumora",
+     "label_en": "Tumor Focality",
+     "type": "choice",
+     "required": false,
+     "note": "E",
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "multifocal",
+       "label": "Multifokalno (navesti broj lezija)",
+       "label_en": "Multifocal (specify number of lesions)",
+       "input": "number"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "integrated_diagnosis",
+     "label": "Integrisana dijagnoza (CNS SZO 2021)",
+     "label_en": "Integrated Diagnosis (CNS WHO 2021)",
+     "type": "choice",
+     "required": true,
+     "note": "F",
+     "options": [
+      {
+       "id": "gliomas_glioneuronal_tumors_an",
+       "label": "Gliomi, glioneuronski i neuronski tumori",
+       "label_en": "Gliomas, glioneuronal tumors, and neuronal tumors"
+      },
+      {
+       "id": "choroid_plexus_tumors_choroid",
+       "label": "Tumori horoidnog pleksusa – papilom horoidnog pleksusa",
+       "label_en": "Choroid plexus tumors – choroid plexus papilloma"
+      },
+      {
+       "id": "choroid_plexus_tumors_atypical",
+       "label": "Tumori horoidnog pleksusa – atipični papilom horoidnog pleksusa",
+       "label_en": "Choroid plexus tumors – atypical choroid plexus papilloma"
+      },
+      {
+       "id": "choroid_plexus_tumors_choroid_2",
+       "label": "Tumori horoidnog pleksusa – karcinom horoidnog pleksusa",
+       "label_en": "Choroid plexus tumors – choroid plexus carcinoma",
+       "input": "text"
+      },
+      {
+       "id": "other_cns_embryonal_tumors_aty",
+       "label": "Drugi embrionalni tumori CNS – atipični teratoidni / rabdoidni tumor",
+       "label_en": "Other CNS embryonal tumors – atypical teratoid / rhabdoid tumor"
+      },
+      {
+       "id": "other_cns_embryonal_tumors_cri",
+       "label": "Drugi embrionalni tumori CNS – kribriformni neuroepitelni tumor",
+       "label_en": "Other CNS embryonal tumors – cribriform neuroepithelial tumor"
+      },
+      {
+       "id": "other_cns_embryonal_tumors_emb",
+       "label": "Drugi embrionalni tumori CNS – embrionalni tumor sa višeslojnim rozetama",
+       "label_en": "Other CNS embryonal tumors – embryonal tumor with multilayered rosettes"
+      },
+      {
+       "id": "other_cns_embryonal_tumors_cns",
+       "label": "Drugi embrionalni tumori CNS – Neuroblastom CNS, sa aktivacijom FOXR2",
+       "label_en": "Other CNS embryonal tumors – CNS neuroblastoma, FOXR2-activated"
+      },
+      {
+       "id": "other_cns_embryonal_tumors_cns_2",
+       "label": "Drugi embrionalni tumori CNS – Tumor CNS sa internom tandem duplikacijom BCOR",
+       "label_en": "Other CNS embryonal tumors – CNS tumor with BCOR internal tandem duplication"
+      },
+      {
+       "id": "other_cns_embryonal_tumors_cns_3",
+       "label": "Drugi embrionalni tumori CNS – Embrionalni tumor CNS, NEC / NOS",
+       "label_en": "Other CNS embryonal tumors – CNS embryonal tumor, NEC / NOS"
+      },
+      {
+       "id": "pineal_tumors_pineal_parenchym",
+       "label": "Tumori pinealne regije – tumor pinealnog parenhima intermedijarne diferencijacije",
+       "label_en": "Pineal tumors – pineal parenchymal tumor of intermediate differentiation",
+       "input": "text"
+      },
+      {
+       "id": "pineal_tumors_papillary_tumor",
+       "label": "Tumori pinealne regije – papilarni tumor pinealne regije",
+       "label_en": "Pineal tumors – papillary tumor of the pineal region"
+      },
+      {
+       "id": "pineal_tumors_desmoplastic_myx",
+       "label": "Tumori pinealne regije – dezmoplastični miksoidni tumor pinealne regije, SMARCB1-mutiran",
+       "label_en": "Pineal tumors – desmoplastic myxoid tumor of the pineal region, SMARCB1-mutant"
+      },
+      {
+       "id": "cranial_and_paraspinal_nerve_t",
+       "label": "Tumori kranijalnih i paraspinalnih nerava – pleksiformni neurofibrom",
+       "label_en": "Cranial and paraspinal nerve tumors – plexiform neurofibroma",
+       "input": "text"
+      },
+      {
+       "id": "cranial_and_paraspinal_nerve_t_2",
+       "label": "Tumori kranijalnih i paraspinalnih nerava – hibridni tumor nervnog omotača (navesti podtip(ove), ako je poznat)",
+       "label_en": "Cranial and paraspinal nerve tumors – hybrid nerve sheath tumor (specify subtype(s), if known)",
+       "input": "text"
+      },
+      {
+       "id": "cranial_and_paraspinal_nerve_t_3",
+       "label": "Tumori kranijalnih i paraspinalnih nerava – maligni melanotični tumor nervnog omotača",
+       "label_en": "Cranial and paraspinal nerve tumors – malignant melanotic nerve sheath tumor"
+      },
+      {
+       "id": "cranial_and_paraspinal_nerve_t_4",
+       "label": "Tumori kranijalnih i paraspinalnih nerava – maligni tumor omotača perifernih nerava",
+       "label_en": "Cranial and paraspinal nerve tumors – malignant peripheral nerve sheath tumor"
+      },
+      {
+       "id": "cranial_and_paraspinal_nerve_t_5",
+       "label": "Tumori kranijalnih i paraspinalnih nerava – neuroendokrini tumor cauda equina (ranije paragangliom)",
+       "label_en": "Cranial and paraspinal nerve tumors – cauda equina neuroendocrine tumor (previously paraganglioma)"
+      },
+      {
+       "id": "meningioma_if_known",
+       "label": "Meningeom (navesti podtip(ove), ako je poznat)",
+       "label_en": "Meningioma (specify subtype(s), if known)",
+       "input": "text"
+      },
+      {
+       "id": "mesenchymal_non_meningothelial",
+       "label": "Mezenhimni, nemeningotelni tumori koji zahvataju CNS",
+       "label_en": "Mesenchymal, non-meningothelial tumors involving the CNS"
+      },
+      {
+       "id": "melanocytic_tumors",
+       "label": "Melanocitni tumori",
+       "label_en": "Melanocytic tumors"
+      },
+      {
+       "id": "hematolymphoid_tumors_involvin",
+       "label": "Hematolimfoidni tumori koji zahvataju CNS",
+       "label_en": "Hematolymphoid tumors involving the CNS"
+      },
+      {
+       "id": "germ_cell_tumors_mature_terato",
+       "label": "Tumori germinativnih ćelija – zreli teratom",
+       "label_en": "Germ cell tumors – mature teratoma"
+      },
+      {
+       "id": "germ_cell_tumors_immature_tera",
+       "label": "Tumori germinativnih ćelija – nezreli teratom",
+       "label_en": "Germ cell tumors – immature teratoma"
+      },
+      {
+       "id": "germ_cell_tumors_teratoma_with",
+       "label": "Tumori germinativnih ćelija – teratom sa malignitetom somatskog tipa",
+       "label_en": "Germ cell tumors – teratoma with somatic-type malignancy",
+       "input": "text"
+      },
+      {
+       "id": "germ_cell_tumors_embryonal_car",
+       "label": "Tumori germinativnih ćelija – embrionalni karcinom",
+       "label_en": "Germ cell tumors – embryonal carcinoma"
+      },
+      {
+       "id": "germ_cell_tumors_yolk_sac_tumo",
+       "label": "Tumori germinativnih ćelija – tumor žumančane kese",
+       "label_en": "Germ cell tumors – yolk sac tumor",
+       "input": "text"
+      },
+      {
+       "id": "germ_cell_tumors_mixed_germ_ce",
+       "label": "Tumori germinativnih ćelija – mešoviti tumor germinativnih ćelija (navesti podtip(ove), ako je poznat)",
+       "label_en": "Germ cell tumors – mixed germ cell tumor (specify subtype(s), if known)",
+       "input": "text"
+      },
+      {
+       "id": "tumors_of_the_sellar_region_ad",
+       "label": "Tumori selarne regije – adamantinomatozni kraniofaringeom",
+       "label_en": "Tumors of the sellar region – adamantinomatous craniopharyngioma"
+      },
+      {
+       "id": "tumors_of_the_sellar_region_pa",
+       "label": "Tumori selarne regije – papilarni kraniofaringeom",
+       "label_en": "Tumors of the sellar region – papillary craniopharyngioma",
+       "input": "text"
+      },
+      {
+       "id": "tumors_of_the_sellar_region_gr",
+       "label": "Tumori selarne regije – tumor granularnih ćelija selarne regije",
+       "label_en": "Tumors of the sellar region – granular cell tumor of the sellar region"
+      },
+      {
+       "id": "tumors_of_the_sellar_region_sp",
+       "label": "Tumori selarne regije – vretenastoćelijski onkocitom",
+       "label_en": "Tumors of the sellar region – spindle cell oncocytoma"
+      },
+      {
+       "id": "tumors_of_the_sellar_region_pi",
+       "label": "Tumori selarne regije – adenom hipofize / neuroendokrini tumor hipofize (PitNET)",
+       "label_en": "Tumors of the sellar region – pituitary adenoma / pituitary neuroendocrine tumor (PitNET)"
+      },
+      {
+       "id": "tumors_of_the_sellar_region_pi_2",
+       "label": "Tumori selarne regije – pituitarni blastom",
+       "label_en": "Tumors of the sellar region – pituitary blastoma"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (npr. NEC, NOS) (navesti)",
+       "label_en": "Other (e.g., NEC, NOS) (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "adult_type_diffuse_gliomas",
+     "label": "Difuzni gliomi adultnog tipa",
+     "label_en": "Adult-type diffuse gliomas",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "integrated_diagnosis",
+      "in": [
+       "gliomas_glioneuronal_tumors_an"
+      ]
+     },
+     "options": [
+      {
+       "id": "astrocytoma_idh_mutant",
+       "label": "Astrocitom, IDH-mutiran",
+       "label_en": "Astrocytoma, IDH-mutant"
+      },
+      {
+       "id": "oligodendroglioma_idh_mutant_a",
+       "label": "Oligodendrogliom, IDH-mutiran i sa kodelecijom 1p/19q",
+       "label_en": "Oligodendroglioma, IDH-mutant and 1p/19q-codeleted"
+      },
+      {
+       "id": "glioblastoma_idh_wildtype",
+       "label": "Glioblastom, IDH-divlji tip",
+       "label_en": "Glioblastoma, IDH-wildtype"
+      }
+     ]
+    },
+    {
+     "id": "pediatric_type_diffuse_low_grade_gliomas",
+     "label": "Difuzni gliomi niskog gradusa pedijatrijskog tipa",
+     "label_en": "Pediatric-type diffuse low-grade gliomas",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "integrated_diagnosis",
+      "in": [
+       "gliomas_glioneuronal_tumors_an"
+      ]
+     },
+     "options": [
+      {
+       "id": "diffuse_astrocytoma_myb_or_myb",
+       "label": "Difuzni astrocitom, sa alteracijom MYB ili MYBL1",
+       "label_en": "Diffuse astrocytoma, MYB- or MYBL1-altered"
+      },
+      {
+       "id": "angiocentric_glioma",
+       "label": "Angiocentrični gliom",
+       "label_en": "Angiocentric glioma"
+      },
+      {
+       "id": "polymorphous_low_grade_neuroep",
+       "label": "Polimorfni neuroepitelni tumor niskog gradusa mladih",
+       "label_en": "Polymorphous low-grade neuroepithelial tumor of the young"
+      },
+      {
+       "id": "diffuse_low_grade_glioma_mapk",
+       "label": "Difuzni gliom niskog gradusa, sa alteracijom MAPK puta",
+       "label_en": "Diffuse low-grade glioma, MAPK pathway-altered"
+      }
+     ]
+    },
+    {
+     "id": "pediatric_type_diffuse_high_grade_glioma",
+     "label": "Difuzni gliomi visokog gradusa pedijatrijskog tipa",
+     "label_en": "Pediatric-type diffuse high-grade gliomas",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "integrated_diagnosis",
+      "in": [
+       "gliomas_glioneuronal_tumors_an"
+      ]
+     },
+     "options": [
+      {
+       "id": "diffuse_midline_glioma_h3_k27",
+       "label": "Difuzni gliom srednje linije, H3 K27-alterisan",
+       "label_en": "Diffuse midline glioma, H3 K27-altered"
+      },
+      {
+       "id": "diffuse_hemispheric_glioma_h3",
+       "label": "Difuzni hemisferični gliom, H3 G34-mutiran",
+       "label_en": "Diffuse hemispheric glioma, H3 G34-mutant"
+      },
+      {
+       "id": "diffuse_pediatric_type_high_gr",
+       "label": "Difuzni gliom visokog gradusa pedijatrijskog tipa, H3-divlji tip i IDH-divlji tip",
+       "label_en": "Diffuse pediatric-type high-grade glioma, H3-wildtype and IDH-wildtype"
+      },
+      {
+       "id": "infant_type_hemispheric_glioma",
+       "label": "Hemisferični gliom infantilnog tipa",
+       "label_en": "Infant-type hemispheric glioma"
+      }
+     ]
+    },
+    {
+     "id": "circumscribed_astrocytic_gliomas",
+     "label": "Ograničeni astrocitni gliomi",
+     "label_en": "Circumscribed astrocytic gliomas",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "integrated_diagnosis",
+      "in": [
+       "gliomas_glioneuronal_tumors_an"
+      ]
+     },
+     "options": [
+      {
+       "id": "pilocytic_astrocytoma",
+       "label": "Pilocitni astrocitom",
+       "label_en": "Pilocytic astrocytoma"
+      },
+      {
+       "id": "high_grade_astrocytoma_with_pi",
+       "label": "Astrocitom visokog gradusa sa piloidnim karakteristikama",
+       "label_en": "High-grade astrocytoma with piloid features"
+      },
+      {
+       "id": "pleomorphic_xanthoastrocytoma",
+       "label": "Pleomorfni ksantoastrocitom",
+       "label_en": "Pleomorphic xanthoastrocytoma"
+      },
+      {
+       "id": "subependymal_giant_cell_astroc",
+       "label": "Subependimalni džinovskoćelijski astrocitom",
+       "label_en": "Subependymal giant cell astrocytoma"
+      },
+      {
+       "id": "chordoid_glioma",
+       "label": "Hordoidni gliom",
+       "label_en": "Chordoid glioma"
+      },
+      {
+       "id": "astroblastoma_mn1_altered",
+       "label": "Astroblastom, sa alteracijom MN1",
+       "label_en": "Astroblastoma, MN1-altered"
+      }
+     ]
+    },
+    {
+     "id": "glioneuronal_and_neuronal_tumors",
+     "label": "Glioneuronski i neuronski tumori",
+     "label_en": "Glioneuronal and neuronal tumors",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "integrated_diagnosis",
+      "in": [
+       "gliomas_glioneuronal_tumors_an"
+      ]
+     },
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "desmoplastic_infantile_ganglio",
+       "label": "Dezmoplastični infantilni gangliogliom",
+       "label_en": "Desmoplastic infantile ganglioglioma"
+      },
+      {
+       "id": "desmoplastic_infantile_astrocy",
+       "label": "Dezmoplastični infantilni astrocitom",
+       "label_en": "Desmoplastic infantile astrocytoma"
+      },
+      {
+       "id": "dysembryoplastic_neuroepitheli",
+       "label": "Disembrioplastični neuroepitelni tumor",
+       "label_en": "Dysembryoplastic neuroepithelial tumor"
+      },
+      {
+       "id": "diffuse_glioneuronal_tumor_wit",
+       "label": "Difuzni glioneuronski tumor sa karakteristikama nalik oligodendrogliomu i nuklearnim nakupinama",
+       "label_en": "Diffuse glioneuronal tumor with oligodendroglioma-like features and nuclear clusters"
+      },
+      {
+       "id": "papillary_glioneuronal_tumor",
+       "label": "Papilarni glioneuronski tumor",
+       "label_en": "Papillary glioneuronal tumor"
+      },
+      {
+       "id": "rosette_forming_glioneuronal_t",
+       "label": "Glioneuronski tumor koji formira rozete",
+       "label_en": "Rosette-forming glioneuronal tumor"
+      },
+      {
+       "id": "myxoid_glioneuronal_tumor",
+       "label": "Miksoidni glioneuronski tumor",
+       "label_en": "Myxoid glioneuronal tumor"
+      },
+      {
+       "id": "diffuse_leptomeningeal_glioneu",
+       "label": "Difuzni leptomeningealni glioneuronski tumor",
+       "label_en": "Diffuse leptomeningeal glioneuronal tumor"
+      },
+      {
+       "id": "multinodular_and_vacuolating_n",
+       "label": "Multinodularni i vakuolizirajući neuronski tumor",
+       "label_en": "Multinodular and vacuolating neuronal tumor"
+      },
+      {
+       "id": "dysplastic_cerebellar_ganglioc",
+       "label": "Displastični cerebelarni gangliocitom (Lhermitte-Duclos bolest)",
+       "label_en": "Dysplastic cerebellar gangliocytoma (Lhermitte-Duclos disease)"
+      },
+      {
+       "id": "central_neurocytoma",
+       "label": "Centralni neurocitom",
+       "label_en": "Central neurocytoma"
+      },
+      {
+       "id": "extraventricular_neurocytoma",
+       "label": "Ekstraventrikularni neurocitom",
+       "label_en": "Extraventricular neurocytoma"
+      },
+      {
+       "id": "cerebellar_liponeurocytoma",
+       "label": "Cerebelarni liponeurocitom",
+       "label_en": "Cerebellar liponeurocytoma"
+      }
+     ]
+    },
+    {
+     "id": "ependymal_tumors",
+     "label": "Ependimski tumori",
+     "label_en": "Ependymal tumors",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "integrated_diagnosis",
+      "in": [
+       "gliomas_glioneuronal_tumors_an"
+      ]
+     },
+     "options": [
+      {
+       "id": "supratentorial_ependymoma",
+       "label": "Supratentorijalni ependimom",
+       "label_en": "Supratentorial ependymoma"
+      },
+      {
+       "id": "supratentorial_ependymoma_zfta",
+       "label": "Supratentorijalni ependimom, ZFTA fuzija-pozitivan",
+       "label_en": "Supratentorial ependymoma, ZFTA fusion-positive"
+      },
+      {
+       "id": "supratentorial_ependymoma_yap1",
+       "label": "Supratentorijalni ependimom, YAP1 fuzija-pozitivan",
+       "label_en": "Supratentorial ependymoma, YAP1 fusion-positive"
+      },
+      {
+       "id": "posterior_fossa_ependymoma",
+       "label": "Ependimom zadnje lobanjske jame",
+       "label_en": "Posterior fossa ependymoma"
+      },
+      {
+       "id": "posterior_fossa_group_a_ependy",
+       "label": "Ependimom zadnje lobanjske jame grupe A (PFA)",
+       "label_en": "Posterior fossa group A (PFA) ependymoma"
+      },
+      {
+       "id": "posterior_fossa_group_b_ependy",
+       "label": "Ependimom zadnje lobanjske jame grupe B (PFB)",
+       "label_en": "Posterior fossa group B (PFB) ependymoma"
+      },
+      {
+       "id": "spinal_ependymoma",
+       "label": "Spinalni ependimom",
+       "label_en": "Spinal ependymoma"
+      },
+      {
+       "id": "spinal_ependymoma_mycn_amplifi",
+       "label": "Spinalni ependimom, sa amplifikacijom MYCN",
+       "label_en": "Spinal ependymoma, MYCN-amplified"
+      },
+      {
+       "id": "myxopapillary_ependymoma",
+       "label": "Miksopapilarni ependimom",
+       "label_en": "Myxopapillary ependymoma",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "must_select_both_molecularly_defined_and",
+     "label": "Moraju se izabrati i molekularno i histološki definisani podtipovi",
+     "label_en": "Must select both molecularly defined and histologically defined subtypes",
+     "type": "header",
+     "required": true,
+     "show_if": {
+      "item": "integrated_diagnosis",
+      "in": [
+       "choroid_plexus_tumors_choroid",
+       "choroid_plexus_tumors_atypical",
+       "choroid_plexus_tumors_choroid_2"
+      ]
+     }
+    },
+    {
+     "id": "molecularly_defined_medulloblastomas",
+     "label": "Molekularno definisani meduloblastomi",
+     "label_en": "Molecularly Defined Medulloblastomas",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "integrated_diagnosis",
+      "in": [
+       "choroid_plexus_tumors_choroid",
+       "choroid_plexus_tumors_atypical",
+       "choroid_plexus_tumors_choroid_2"
+      ]
+     },
+     "options": [
+      {
+       "id": "medulloblastoma_wnt_activated",
+       "label": "Meduloblastom, WNT-aktiviran",
+       "label_en": "Medulloblastoma, WNT-activated"
+      },
+      {
+       "id": "medulloblastoma_shh_activated",
+       "label": "Meduloblastom, SHH-aktiviran i TP53-divlji tip",
+       "label_en": "Medulloblastoma, SHH-activated and TP53-wildtype"
+      },
+      {
+       "id": "medulloblastoma_shh_activated_2",
+       "label": "Meduloblastom, SHH-aktiviran i TP53-mutiran",
+       "label_en": "Medulloblastoma, SHH-activated and TP53-mutant"
+      },
+      {
+       "id": "medulloblastoma_non_wnt_non_sh",
+       "label": "Meduloblastom, ne-WNT / ne-SHH",
+       "label_en": "Medulloblastoma, non-WNT / non-SHH"
+      }
+     ]
+    },
+    {
+     "id": "histologically_defined_medulloblastomas",
+     "label": "Histološki definisani meduloblastomi",
+     "label_en": "Histologically Defined Medulloblastomas",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "integrated_diagnosis",
+      "in": [
+       "choroid_plexus_tumors_choroid",
+       "choroid_plexus_tumors_atypical",
+       "choroid_plexus_tumors_choroid_2"
+      ]
+     },
+     "options": [
+      {
+       "id": "classic_medulloblastoma",
+       "label": "Klasični meduloblastom",
+       "label_en": "Classic medulloblastoma"
+      },
+      {
+       "id": "desmoplastic_nodular_medullobl",
+       "label": "Dezmoplastični / nodularni meduloblastom",
+       "label_en": "Desmoplastic / nodular medulloblastoma"
+      },
+      {
+       "id": "medulloblastoma_with_extensive",
+       "label": "Meduloblastom sa izraženom nodularnošću",
+       "label_en": "Medulloblastoma with extensive nodularity"
+      },
+      {
+       "id": "large_cell_anaplastic_medullob",
+       "label": "Krupnoćelijski / anaplastični meduloblastom",
+       "label_en": "Large cell / anaplastic medulloblastoma"
+      }
+     ]
+    },
+    {
+     "id": "fibroblastic_and_myofibroblastic_tumors",
+     "label": "Fibroblastni i miofibroblastni tumori",
+     "label_en": "Fibroblastic and myofibroblastic tumors",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "integrated_diagnosis",
+      "in": [
+       "mesenchymal_non_meningothelial"
+      ]
+     },
+     "options": [
+      {
+       "id": "solitary_fibrous_tumor",
+       "label": "Solitarni fibrozni tumor",
+       "label_en": "Solitary fibrous tumor"
+      }
+     ]
+    },
+    {
+     "id": "vascular_tumors",
+     "label": "Vaskularni tumori",
+     "label_en": "Vascular tumors",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "integrated_diagnosis",
+      "in": [
+       "mesenchymal_non_meningothelial"
+      ]
+     },
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "cavernous_malformation",
+       "label": "Kavernozna malformacija",
+       "label_en": "Cavernous malformation"
+      },
+      {
+       "id": "arteriovenous_malformation",
+       "label": "Arteriovenska malformacija",
+       "label_en": "Arteriovenous malformation"
+      },
+      {
+       "id": "capillary_telangiectasia",
+       "label": "Kapilarna teleangiektazija",
+       "label_en": "Capillary telangiectasia",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "skeletal_muscle_tumors",
+     "label": "Tumori skeletnih mišića",
+     "label_en": "Skeletal muscle tumors",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "integrated_diagnosis",
+      "in": [
+       "mesenchymal_non_meningothelial"
+      ]
+     },
+     "options": [
+      {
+       "id": "embryonal_rhabdomyosarcoma",
+       "label": "Embrionalni rabdomiosarkom",
+       "label_en": "Embryonal rhabdomyosarcoma"
+      },
+      {
+       "id": "alveolar_rhabdomyosarcoma",
+       "label": "Alveolarni rabdomiosarkom",
+       "label_en": "Alveolar rhabdomyosarcoma"
+      },
+      {
+       "id": "rhabdomyosarcoma_pleomorphic_t",
+       "label": "Rabdomiosarkom, pleomorfni tip",
+       "label_en": "Rhabdomyosarcoma, pleomorphic type"
+      },
+      {
+       "id": "spindle_cell_rhabdomyosarcoma",
+       "label": "Vretenastoćelijski rabdomiosarkom",
+       "label_en": "Spindle cell rhabdomyosarcoma"
+      }
+     ]
+    },
+    {
+     "id": "tumors_of_uncertain_differentiation",
+     "label": "Tumori nesigurne diferencijacije",
+     "label_en": "Tumors of uncertain differentiation",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "integrated_diagnosis",
+      "in": [
+       "mesenchymal_non_meningothelial"
+      ]
+     },
+     "options": [
+      {
+       "id": "intracranial_mesenchymal_tumor",
+       "label": "Intrakranijalni mezenhimni tumor, FET::CREB fuzija-pozitivan",
+       "label_en": "Intracranial mesenchymal tumor, FET::CREB fusion-positive"
+      },
+      {
+       "id": "cic_rearranged_sarcoma",
+       "label": "Sarkom sa rearanžiranjem CIC",
+       "label_en": "CIC-rearranged sarcoma"
+      },
+      {
+       "id": "primary_intracranial_sarcoma_d",
+       "label": "Primarni intrakranijalni sarkom, DICER1-mutiran",
+       "label_en": "Primary intracranial sarcoma, DICER1-mutant"
+      },
+      {
+       "id": "ewing_sarcoma",
+       "label": "Ewingov sarkom",
+       "label_en": "Ewing sarcoma"
+      }
+     ]
+    },
+    {
+     "id": "chondrogenic_tumors",
+     "label": "Hondrogeni tumori",
+     "label_en": "Chondrogenic tumors",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "integrated_diagnosis",
+      "in": [
+       "mesenchymal_non_meningothelial"
+      ]
+     },
+     "options": [
+      {
+       "id": "mesenchymal_chondrosarcoma",
+       "label": "Mezenhimni hondrosarkom",
+       "label_en": "Mesenchymal chondrosarcoma",
+       "input": "text"
+      },
+      {
+       "id": "dedifferentiated_chondrosarcom",
+       "label": "Dediferentovani hondrosarkom",
+       "label_en": "Dedifferentiated chondrosarcoma"
+      }
+     ]
+    },
+    {
+     "id": "notochordal_tumors",
+     "label": "Notohordalni tumori",
+     "label_en": "Notochordal tumors",
+     "type": "text",
+     "required": true,
+     "show_if": {
+      "item": "integrated_diagnosis",
+      "in": [
+       "mesenchymal_non_meningothelial"
+      ]
+     }
+    },
+    {
+     "id": "diffuse_meningeal_melanocytic_neoplasms",
+     "label": "Difuzne meningealne melanocitne neoplazme",
+     "label_en": "Diffuse meningeal melanocytic neoplasms",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "integrated_diagnosis",
+      "in": [
+       "melanocytic_tumors"
+      ]
+     },
+     "options": [
+      {
+       "id": "meningeal_melanocytosis",
+       "label": "Meningealna melanocitoza",
+       "label_en": "Meningeal melanocytosis"
+      },
+      {
+       "id": "meningeal_melanomatosis",
+       "label": "Meningealna melanomatoza",
+       "label_en": "Meningeal melanomatosis"
+      }
+     ]
+    },
+    {
+     "id": "circumscribed_meningeal_melanocytic_neop",
+     "label": "Ograničene meningealne melanocitne neoplazme",
+     "label_en": "Circumscribed meningeal melanocytic neoplasms",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "integrated_diagnosis",
+      "in": [
+       "melanocytic_tumors"
+      ]
+     },
+     "options": [
+      {
+       "id": "meningeal_melanocytoma",
+       "label": "Meningealni melanocitom",
+       "label_en": "Meningeal melanocytoma"
+      },
+      {
+       "id": "meningeal_melanoma",
+       "label": "Meningealni melanom",
+       "label_en": "Meningeal melanoma"
+      }
+     ]
+    },
+    {
+     "id": "cns_lymphomas",
+     "label": "Limfomi CNS",
+     "label_en": "CNS Lymphomas",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "integrated_diagnosis",
+      "in": [
+       "hematolymphoid_tumors_involvin"
+      ]
+     },
+     "options": [
+      {
+       "id": "primary_diffuse_large_b_cell_l",
+       "label": "Primarni difuzni krupnoćelijski B-limfom CNS",
+       "label_en": "Primary diffuse large B-cell lymphoma of the CNS"
+      },
+      {
+       "id": "immunodeficiency_associated_cn",
+       "label": "Limfom CNS udružen sa imunodeficijencijom",
+       "label_en": "Immunodeficiency-associated CNS lymphoma"
+      },
+      {
+       "id": "lymphomatoid_granulomatosis",
+       "label": "Limfomatoidna granulomatoza",
+       "label_en": "Lymphomatoid granulomatosis"
+      },
+      {
+       "id": "intravascular_large_b_cell_lym",
+       "label": "Intravaskularni krupnoćelijski B-limfom",
+       "label_en": "Intravascular large B-cell lymphoma"
+      }
+     ]
+    },
+    {
+     "id": "miscellaneous_rare_lymphomas_in_the_cns",
+     "label": "Ostali retki limfomi CNS",
+     "label_en": "Miscellaneous rare lymphomas in the CNS",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "integrated_diagnosis",
+      "in": [
+       "hematolymphoid_tumors_involvin"
+      ]
+     },
+     "options": [
+      {
+       "id": "malt_lymphoma_of_the_dura",
+       "label": "MALT limfom dure",
+       "label_en": "MALT lymphoma of the dura"
+      },
+      {
+       "id": "other_low_grade_b_cell_lymphom",
+       "label": "Drugi B-limfomi CNS niskog gradusa (navesti podtip(ove), ako je poznat)",
+       "label_en": "Other low-grade B-cell lymphomas of the CNS (specify subtype(s), if known)",
+       "input": "text"
+      },
+      {
+       "id": "anaplastic_large_cell_lymphoma",
+       "label": "Anaplastični krupnoćelijski limfom (ALK+ / ALK−)",
+       "label_en": "Anaplastic large cell lymphoma (ALK+ / ALK-)"
+      },
+      {
+       "id": "t_cell_lymphoma",
+       "label": "T-ćelijski limfom",
+       "label_en": "T-cell lymphoma"
+      },
+      {
+       "id": "nk_t_cell_lymphoma",
+       "label": "NK / T-ćelijski limfom",
+       "label_en": "NK / T-cell lymphoma"
+      }
+     ]
+    },
+    {
+     "id": "histiocytic_tumors",
+     "label": "Histiocitni tumori",
+     "label_en": "Histiocytic tumors",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "integrated_diagnosis",
+      "in": [
+       "hematolymphoid_tumors_involvin"
+      ]
+     },
+     "options": [
+      {
+       "id": "erdheim_chester_disease",
+       "label": "Erdhajm-Česterova bolest",
+       "label_en": "Erdheim-Chester disease"
+      },
+      {
+       "id": "rosai_dorfman_disease",
+       "label": "Rosai-Dorfmanova bolest",
+       "label_en": "Rosai-Dorfman disease"
+      },
+      {
+       "id": "juvenile_xanthogranuloma",
+       "label": "Juvenilni ksantogranulom",
+       "label_en": "Juvenile xanthogranuloma"
+      },
+      {
+       "id": "langerhans_cell_histiocytosis",
+       "label": "Histiocitoza Langerhansovih ćelija",
+       "label_en": "Langerhans cell histiocytosis"
+      },
+      {
+       "id": "histiocytic_sarcoma",
+       "label": "Histiocitni sarkom",
+       "label_en": "Histiocytic sarcoma"
+      }
+     ]
+    },
+    {
+     "id": "specify_histologic_type",
+     "label": "Navesti histološki tip",
+     "label_en": "Specify Histologic Type",
+     "type": "text",
+     "required": true,
+     "show_if": {
+      "item": "integrated_diagnosis",
+      "in": [
+       "cannot_be_determined"
+      ]
+     }
+    },
+    {
+     "id": "histologic_type_comments",
+     "label": "Komentari histološkog tipa",
+     "label_en": "Histologic Type Comments",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "integrated_histologic_molecular_grade",
+     "label": "Integrisani histološko-molekularni gradus (CNS SZO 2021)",
+     "label_en": "Integrated Histologic Molecular Grade (CNS WHO 2021)",
+     "type": "choice",
+     "required": true,
+     "note": "H",
+     "options": [
+      {
+       "id": "cns_who_grade_1",
+       "label": "CNS SZO gradus 1",
+       "label_en": "CNS WHO grade 1"
+      },
+      {
+       "id": "cns_who_grade_2",
+       "label": "CNS SZO gradus 2",
+       "label_en": "CNS WHO grade 2"
+      },
+      {
+       "id": "cns_who_grade_3",
+       "label": "CNS SZO gradus 3",
+       "label_en": "CNS WHO grade 3"
+      },
+      {
+       "id": "cns_who_grade_4",
+       "label": "CNS SZO gradus 4",
+       "label_en": "CNS WHO grade 4",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_assessed",
+       "label": "Ne može se proceniti",
+       "label_en": "Cannot be assessed",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "treatment_effect",
+     "label": "Efekat terapije (histološki dokaz prethodne terapije)",
+     "label_en": "Treatment Effect (histological evidence of prior therapy)",
+     "type": "choice",
+     "required": false,
+     "note": "I",
+     "options": [
+      {
+       "id": "not_identified",
+       "label": "Nije identifikovano",
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "specify_percentage_of_tumor_that_is_necr",
+     "label": "Navesti procenat tumora koji je nekrotičan",
+     "label_en": "Specify Percentage of Tumor that is Necrotic",
+     "type": "text",
+     "required": false,
+     "show_if": {
+      "item": "treatment_effect",
+      "in": [
+       "present"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "additional_findings",
+   "title": "Dodatni nalazi",
+   "items": [
+    {
+     "id": "additional_pathologic_findings",
+     "label": "Dodatni patološki nalazi (navesti)",
+     "label_en": "Additional Pathologic Findings (specify)",
+     "type": "text",
+     "required": false
+    }
+   ]
+  },
+  {
+   "id": "special_studies",
+   "title": "Posebne studije",
+   "items": [
+    {
+     "id": "molecular_information",
+     "label": "Molekularni podaci",
+     "label_en": "Molecular Information",
+     "type": "multi",
+     "required": false,
+     "note": "J",
+     "options": [
+      {
+       "id": "specify_test_and_results",
+       "label": "Navesti test(ove) i rezultate",
+       "label_en": "Specify test(s) and results",
+       "input": "text"
+      },
+      {
+       "id": "pending",
+       "label": "U toku (navesti test(ove))",
+       "label_en": "Pending (specify test(s))",
+       "input": "text"
+      },
+      {
+       "id": "not_performed",
+       "label": "Nije urađeno",
+       "label_en": "Not performed",
+       "input": "text"
+      },
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "designate_block_for_future_studies",
+     "label": "Označiti blok(ove) za buduće analize",
+     "label_en": "Designate Block(s) for Future Studies",
+     "type": "text",
+     "required": false
+    }
+   ]
+  },
+  {
+   "id": "comments",
+   "title": "Komentari",
+   "items": [
+    {
+     "id": "comment",
+     "label": "Komentar(i)",
+     "label_en": "Comment(s)",
+     "type": "text",
+     "required": true
+    }
+   ]
+  }
+ ]
+}

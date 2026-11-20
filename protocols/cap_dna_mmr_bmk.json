@@ -1,0 +1,254 @@
+{
+ "id": "dna_mmr_bmk",
+ "title": "DNK mismatch repair (MMR) – testiranje",
+ "report_title": "Sinoptički izveštaj: DNK mismatch repair (MMR) – testiranje",
+ "source": "CAP DNA.MMR.Bmk 1.0.0.2",
+ "version": "1.0.0.2-sr1-auto",
+ "staging": "",
+ "summary": null,
+ "category": "Opšti",
+ "kind": "Biomarkeri",
+ "cap_file": "DNA.MMR.Bmk_1.0.0.2.REL_CAPCP.docx",
+ "auto_converted": true,
+ "notes": {},
+ "sections": [
+  {
+   "id": "specimen",
+   "title": "Preparat",
+   "items": [
+    {
+     "id": "this_template_is_not_required_for_accred",
+     "label": "Ovaj šablon nije obavezan za potrebe akreditacije.",
+     "label_en": "This template is not required for accreditation purposes.",
+     "type": "header",
+     "required": true
+    }
+   ]
+  },
+  {
+   "id": "dna_mismatch_repair_testing",
+   "title": "Testiranje DNK mismatch repair",
+   "items": [
+    {
+     "id": "specimen_site",
+     "label": "Mesto uzorka",
+     "label_en": "Specimen Site",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "testing_performed_on_block_number",
+     "label": "Testiranje urađeno na bloku(ovima) broj (navesti)",
+     "label_en": "Testing Performed on Block Number(s) (specify)",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "immunohistochemistry_results_for_mismatc",
+     "label": "Rezultati imunohistohemije (IHH) za mismatch repair (MMR) proteine",
+     "label_en": "Immunohistochemistry (IHC) Results for Mismatch Repair (MMR) Proteins",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "background_non_neoplastic_tiss",
+       "label": "Okolno neneoplastično tkivo / unutrašnja kontrola pokazuje očuvanu nuklearnu ekspresiju",
+       "label_en": "Background non-neoplastic tissue / internal control shows intact nuclear expression"
+      }
+     ]
+    },
+    {
+     "id": "mlh1_result",
+     "label": "Rezultat MLH1",
+     "label_en": "MLH1 Result",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "intact_nuclear_expression",
+       "label": "Očuvana nuklearna ekspresija",
+       "label_en": "Intact nuclear expression"
+      },
+      {
+       "id": "loss_of_nuclear_expression",
+       "label": "Gubitak nuklearne ekspresije",
+       "label_en": "Loss of nuclear expression"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "msh2_result",
+     "label": "Rezultat MSH2",
+     "label_en": "MSH2 Result",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "intact_nuclear_expression",
+       "label": "Očuvana nuklearna ekspresija",
+       "label_en": "Intact nuclear expression"
+      },
+      {
+       "id": "loss_of_nuclear_expression",
+       "label": "Gubitak nuklearne ekspresije",
+       "label_en": "Loss of nuclear expression"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "msh6_result",
+     "label": "Rezultat MSH6",
+     "label_en": "MSH6 Result",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "intact_nuclear_expression",
+       "label": "Očuvana nuklearna ekspresija",
+       "label_en": "Intact nuclear expression"
+      },
+      {
+       "id": "loss_of_nuclear_expression",
+       "label": "Gubitak nuklearne ekspresije",
+       "label_en": "Loss of nuclear expression"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "pms2_result",
+     "label": "Rezultat PMS2",
+     "label_en": "PMS2 Result",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "intact_nuclear_expression",
+       "label": "Očuvana nuklearna ekspresija",
+       "label_en": "Intact nuclear expression"
+      },
+      {
+       "id": "loss_of_nuclear_expression",
+       "label": "Gubitak nuklearne ekspresije",
+       "label_en": "Loss of nuclear expression"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "mismatch_repair_interpretation",
+     "label": "Interpretacija mismatch repair (MMR)",
+     "label_en": "Mismatch Repair (MMR) Interpretation",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "no_loss_of_nuclear_expression",
+       "label": "Bez gubitka nuklearne ekspresije MMR proteina: bez dokaza deficijentnog mismatch repair (niska verovatnoća MSI-H)",
+       "label_en": "No loss of nuclear expression of MMR proteins: No evidence of deficient mismatch repair (low probability of MSI-H)"
+      },
+      {
+       "id": "loss_of_nuclear_expression_of",
+       "label": "Gubitak nuklearne ekspresije jednog ili više MMR proteina: deficijentan mismatch repair",
+       "label_en": "Loss of nuclear expression of one or more MMR proteins: deficient mismatch repair"
+      }
+     ]
+    },
+    {
+     "id": "microsatellite_instability_interpretatio",
+     "label": "Interpretacija mikrosatelitske nestabilnosti (MSI)",
+     "label_en": "Microsatellite Instability (MSI) Interpretation",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "msi_stable",
+       "label": "MSI-stabilan (MSS)",
+       "label_en": "MSI-Stable (MSS)"
+      },
+      {
+       "id": "msi_low_1_29_of_the_markers_ex",
+       "label": "MSI-nizak (MSI-L) – 1–29% markera pokazuje nestabilnost",
+       "label_en": "MSI-Low (MSI-L) – 1-29% of the markers exhibit instability"
+      },
+      {
+       "id": "msi_low_1_of_the_5_nci_or_mono",
+       "label": "MSI-nizak (MSI-L) – 1 od 5 NCI ili mononukleotidnih markera pokazuje nestabilnost",
+       "label_en": "MSI-Low (MSI-L) – 1 of the 5 NCI or mononucleotide markers exhibits instability"
+      },
+      {
+       "id": "msi_low_other",
+       "label": "MSI-nizak (MSI-L) – drugo (navesti)",
+       "label_en": "MSI-Low (MSI-L) – other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "msi_high_greater_than_or_equal",
+       "label": "MSI-visok (MSI-H) – 30% ili više markera pokazuje nestabilnost",
+       "label_en": "MSI-High (MSI-H) – greater than or equal to 30% of the markers exhibit instability"
+      },
+      {
+       "id": "msi_high_2_or_more_of_the_5_nc",
+       "label": "MSI-visok (MSI-H) – 2 ili više od 5 NCI ili mononukleotidnih markera pokazuje nestabilnost",
+       "label_en": "MSI-High (MSI-H) – 2 or more of the 5 NCI or mononucleotide markers exhibit instability"
+      },
+      {
+       "id": "msi_high_other",
+       "label": "MSI-visok (MSI-H) – drugo (navesti)",
+       "label_en": "MSI-High (MSI-H) – other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "msi_cannot_be_determined",
+       "label": "MSI – ne može se odrediti (objasniti)",
+       "label_en": "MSI-Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "comments",
+   "title": "Komentari",
+   "items": [
+    {
+     "id": "comment",
+     "label": "Komentar(i)",
+     "label_en": "Comment(s)",
+     "type": "text",
+     "required": true
+    }
+   ]
+  }
+ ]
+}

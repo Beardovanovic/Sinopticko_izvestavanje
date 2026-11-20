@@ -1,0 +1,1444 @@
+{
+ "id": "heme_lymphoid_bx_res",
+ "title": "Limfoidne neoplazme (prekursorske i zrele)",
+ "report_title": "Sinoptički izveštaj: limfoidne neoplazme (prekursorske i zrele)",
+ "source": "CAP Heme.Lymphoid.Bx_.Res 1.0.0.2",
+ "version": "1.0.0.2-sr1-auto",
+ "staging": "",
+ "summary": null,
+ "category": "Hematologija",
+ "kind": "Resekcija",
+ "cap_file": "Heme.Lymphoid.Bx_.Res_1.0.0.2.REL_CAPCP.docx",
+ "auto_converted": true,
+ "notes": {},
+ "sections": [
+  {
+   "id": "tumor",
+   "title": "Tumor",
+   "items": [
+    {
+     "id": "site_of_tumor_involvement_in_sample",
+     "label": "Mesta zahvatanja tumorom u uzorku",
+     "label_en": "Site(s) of Tumor Involvement in Sample",
+     "type": "multi",
+     "required": true,
+     "note": "A",
+     "options": [
+      {
+       "id": "bone_marrow",
+       "label": "Koštana srž (navesti procenat zahvatanja neoplastičnim ćelijama)",
+       "label_en": "Bone marrow (specify percent involvement of neoplastic cells)",
+       "input": "number"
+      },
+      {
+       "id": "blood",
+       "label": "Krv (navesti procenat zahvatanja neoplastičnim ćelijama)",
+       "label_en": "Blood (specify percent involvement of neoplastic cells)",
+       "input": "number"
+      },
+      {
+       "id": "anterior_mediastinum",
+       "label": "Prednji medijastinum",
+       "label_en": "Anterior mediastinum"
+      },
+      {
+       "id": "lymph_node",
+       "label": "Limfni čvor",
+       "label_en": "Lymph node",
+       "input": "text"
+      },
+      {
+       "id": "extranodal_mucosal_site",
+       "label": "Ekstranodalno / mukozno mesto",
+       "label_en": "Extranodal / mucosal site"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "final_integrated_diagnosis",
+     "label": "Konačna integrisana dijagnoza",
+     "label_en": "Final Integrated Diagnosis",
+     "type": "choice",
+     "required": true,
+     "note": "B",
+     "options": [
+      {
+       "id": "precursor_b_cell_neoplasms",
+       "label": "Prekursorske B-ćelijske neoplazme",
+       "label_en": "Precursor B-cell neoplasms"
+      },
+      {
+       "id": "mature_b_cell_neoplasms",
+       "label": "Zrele B-ćelijske neoplazme",
+       "label_en": "Mature B-cell neoplasms"
+      }
+     ]
+    },
+    {
+     "id": "b_lymphoblastic_leukemia_lymphomas",
+     "label": "B-limfoblastne leukemije / limfomi",
+     "label_en": "B-lymphoblastic leukemia / lymphomas",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "final_integrated_diagnosis",
+      "in": [
+       "precursor_b_cell_neoplasms"
+      ]
+     },
+     "options": [
+      {
+       "id": "b_lymphoblastic_leukemia_lymph",
+       "label": "B-limfoblastna leukemija / limfom, NOS",
+       "label_en": "B-lymphoblastic leukemia / lymphoma, NOS"
+      },
+      {
+       "id": "b_lymphoblastic_leukemia_lymph_2",
+       "label": "B-limfoblastna leukemija / limfom sa visokom hiperdiploidijom",
+       "label_en": "B-lymphoblastic leukemia / lymphoma with high hyperdiploidy"
+      },
+      {
+       "id": "b_lymphoblastic_leukemia_lymph_3",
+       "label": "B-limfoblastna leukemija / limfom sa hipodiploidijom",
+       "label_en": "B-lymphoblastic leukemia / lymphoma with hypodiploidy"
+      },
+      {
+       "id": "b_lymphoblastic_leukemia_lymph_4",
+       "label": "B-limfoblastna leukemija / limfom sa iAMP21",
+       "label_en": "B-lymphoblastic leukemia / lymphoma with iAMP21"
+      },
+      {
+       "id": "b_lymphoblastic_leukemia_lymph_5",
+       "label": "B-limfoblastna leukemija / limfom sa fuzijom BCR::ABL1",
+       "label_en": "B-lymphoblastic leukemia / lymphoma with BCR::ABL1 fusion"
+      },
+      {
+       "id": "b_lymphoblastic_leukemia_lymph_6",
+       "label": "B-limfoblastna leukemija / limfom sa karakteristikama nalik BCR::ABL1",
+       "label_en": "B-lymphoblastic leukemia / lymphoma with BCR::ABL1-like features"
+      },
+      {
+       "id": "b_lymphoblastic_leukemia_lymph_7",
+       "label": "B-limfoblastna leukemija / limfom sa rearanžiranjem KMT2A",
+       "label_en": "B-lymphoblastic leukemia / lymphoma with KMT2A rearrangement"
+      },
+      {
+       "id": "b_lymphoblastic_leukemia_lymph_8",
+       "label": "B-limfoblastna leukemija / limfom sa fuzijom ETV6::RUNX1",
+       "label_en": "B-lymphoblastic leukemia / lymphoma with ETV6::RUNX1 fusion"
+      },
+      {
+       "id": "b_lymphoblastic_leukemia_lymph_9",
+       "label": "B-limfoblastna leukemija / limfom sa karakteristikama nalik ETV6::RUNX1",
+       "label_en": "B-lymphoblastic leukemia / lymphoma with ETV6::RUNX1-like features"
+      },
+      {
+       "id": "b_lymphoblastic_leukemia_lymph_10",
+       "label": "B-limfoblastna leukemija / limfom sa fuzijom TCF3::PBX1",
+       "label_en": "B-lymphoblastic leukemia / lymphoma with TCF3::PBX1 fusion"
+      },
+      {
+       "id": "b_lymphoblastic_leukemia_lymph_11",
+       "label": "B-limfoblastna leukemija / limfom sa fuzijom IGH::IL3",
+       "label_en": "B-lymphoblastic leukemia / lymphoma with IGH::IL3 fusion"
+      },
+      {
+       "id": "b_lymphoblastic_leukemia_lymph_12",
+       "label": "B-limfoblastna leukemija / limfom sa fuzijom TCF3::HLF",
+       "label_en": "B-lymphoblastic leukemia / lymphoma with TCF3::HLF fusion"
+      },
+      {
+       "id": "b_lymphoblastic_leukemia_lymph_13",
+       "label": "B-limfoblastna leukemija / limfom sa drugim definisanim genetskim alteracijama",
+       "label_en": "B-lymphoblastic leukemia / lymphoma with other defined genetic alterations"
+      }
+     ]
+    },
+    {
+     "id": "other_precursor_b_cell_neoplasm",
+     "label": "Druga prekursorska B-ćelijska neoplazma",
+     "label_en": "Other precursor B-cell neoplasm",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "final_integrated_diagnosis",
+      "in": [
+       "precursor_b_cell_neoplasms"
+      ]
+     },
+     "options": [
+      {
+       "id": "b_lymphoblastic_leukemia_lymph",
+       "label": "B-limfoblastna leukemija / limfom, čeka dodatne analize (navesti)",
+       "label_en": "B-lymphoblastic leukemia / lymphoma, pending additional studies (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "pre_neoplastic_lymphoid_proliferations",
+     "label": "Preneoplastične limfoidne proliferacije (opciono se navode)",
+     "label_en": "Pre-neoplastic lymphoid proliferations (optionally reported)",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "final_integrated_diagnosis",
+      "in": [
+       "mature_b_cell_neoplasms"
+      ]
+     },
+     "options": [
+      {
+       "id": "monoclonal_b_cell_lymphocytosi",
+       "label": "Monoklonska B-ćelijska limfocitoza, CLL tipa, niskog broja (navesti apsolutni broj klonskih ćelija, ako je",
+       "label_en": "Monoclonal B-cell lymphocytosis, CLL-type, low-count (specify absolute count of clonal cells, if"
+      }
+     ]
+    },
+    {
+     "id": "possible",
+     "label": "moguće) (× 10⁹/L)",
+     "label_en": "possible) (x 10*9/L)",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "final_integrated_diagnosis",
+      "in": [
+       "mature_b_cell_neoplasms"
+      ]
+     },
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "monoclonal_b_cell_lymphocytosi",
+       "label": "Monoklonska B-ćelijska limfocitoza, CLL tipa (navesti apsolutni broj klonskih ćelija, ako je moguće) (×",
+       "label_en": "Monoclonal B-cell lymphocytosis, CLL-type (specify absolute count of clonal cells, if possible) (x"
+      }
+     ]
+    },
+    {
+     "id": "10_9_l",
+     "label": "10⁹/L)",
+     "label_en": "10*9/L)",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "final_integrated_diagnosis",
+      "in": [
+       "mature_b_cell_neoplasms"
+      ]
+     },
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "monoclonal_b_cell_lymphocytosi",
+       "label": "Monoklonska B-ćelijska limfocitoza, ne-CLL tipa (navesti apsolutni broj klonskih ćelija, ako je",
+       "label_en": "Monoclonal B-cell lymphocytosis, non-CLL type (specify absolute count of clonal cells, if"
+      }
+     ]
+    },
+    {
+     "id": "possible_2",
+     "label": "moguće) (× 10⁹/L)",
+     "label_en": "possible) (x 10*9/L)",
+     "type": "text",
+     "required": true,
+     "show_if": {
+      "item": "final_integrated_diagnosis",
+      "in": [
+       "mature_b_cell_neoplasms"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "cll_sll",
+   "title": "CLL / SLL",
+   "items": [
+    {
+     "id": "follicular_neoplasms",
+     "label": "Folikularne neoplazme",
+     "label_en": "Follicular neoplasms",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "in_situ_follicular_b_cell_neop",
+       "label": "Folikularna B-ćelijska neoplazma in situ",
+       "label_en": "In situ follicular B-cell neoplasm"
+      },
+      {
+       "id": "follicular_lymphoma_classic_ty",
+       "label": "Folikularni limfom, klasični tip (cFL)",
+       "label_en": "Follicular lymphoma, classic type (cFL)"
+      },
+      {
+       "id": "follicular_lymphoma_with_unusu",
+       "label": "Folikularni limfom sa neuobičajenim citološkim karakteristikama (uFL)",
+       "label_en": "Follicular lymphoma with unusual cytologic features (uFL)"
+      },
+      {
+       "id": "follicular_lymphoma_with_predo",
+       "label": "Folikularni limfom sa pretežno difuznim obrascem rasta (dFL)",
+       "label_en": "Follicular lymphoma with predominantly diffuse growth pattern (dFL)"
+      },
+      {
+       "id": "follicular_large_b_cell_lympho",
+       "label": "Folikularni krupnoćelijski B-limfom",
+       "label_en": "Follicular large B-cell lymphoma"
+      },
+      {
+       "id": "pediatric_type_follicular_lymp",
+       "label": "Folikularni limfom pedijatrijskog tipa",
+       "label_en": "Pediatric-type follicular lymphoma"
+      },
+      {
+       "id": "duodenal_type_follicular_lymph",
+       "label": "Folikularni limfom duodenalnog tipa",
+       "label_en": "Duodenal-type follicular lymphoma"
+      },
+      {
+       "id": "primary_cutaneous_follicle_cen",
+       "label": "Primarni kutani limfom folikularnog centra",
+       "label_en": "Primary cutaneous follicle center lymphoma"
+      }
+     ]
+    },
+    {
+     "id": "mantle_cell_neoplasms",
+     "label": "Neoplazme mantle ćelija",
+     "label_en": "Mantle cell neoplasms",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "in_situ_mantle_cell_neoplasm",
+       "label": "Neoplazma mantle ćelija in situ",
+       "label_en": "In situ mantle cell neoplasm"
+      },
+      {
+       "id": "mantle_cell_lymphoma",
+       "label": "Limfom mantle ćelija",
+       "label_en": "Mantle cell lymphoma"
+      },
+      {
+       "id": "leukemic_non_nodal_mantle_cell",
+       "label": "Leukemijski nenodalni limfom mantle ćelija",
+       "label_en": "Leukemic non-nodal mantle cell lymphoma"
+      }
+     ]
+    },
+    {
+     "id": "lymphoplasmacytic_lymphoma",
+     "label": "Limfoplazmocitni limfom",
+     "label_en": "Lymphoplasmacytic lymphoma",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "lymphoplasmacytic_lymphoma",
+       "label": "Limfoplazmocitni limfom",
+       "label_en": "Lymphoplasmacytic lymphoma"
+      }
+     ]
+    },
+    {
+     "id": "marginal_zone_lymphomas",
+     "label": "Limfomi marginalne zone",
+     "label_en": "Marginal zone lymphomas",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "extranodal_marginal_zone_lymph",
+       "label": "Ekstranodalni limfom marginalne zone limfoidnog tkiva sluznica (MALT)",
+       "label_en": "Extranodal marginal zone lymphoma of mucosa-associated lymphoid tissue"
+      },
+      {
+       "id": "primary_cutaneous_marginal_zon",
+       "label": "Primarni kutani limfom marginalne zone",
+       "label_en": "Primary cutaneous marginal zone lymphoma"
+      },
+      {
+       "id": "nodal_marginal_zone_lymphoma",
+       "label": "Nodalni limfom marginalne zone",
+       "label_en": "Nodal marginal zone lymphoma"
+      },
+      {
+       "id": "pediatric_nodal_marginal_zone",
+       "label": "Pedijatrijski nodalni limfom marginalne zone",
+       "label_en": "Pediatric nodal marginal zone lymphoma"
+      }
+     ]
+    },
+    {
+     "id": "splenic_b_cell_lymphomas_leukemias",
+     "label": "Splenični B-ćelijski limfomi / leukemije",
+     "label_en": "Splenic B-cell lymphomas / leukemias",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "hairy_cell_leukemia",
+       "label": "Leukemija vlasastih ćelija",
+       "label_en": "Hairy cell leukemia"
+      },
+      {
+       "id": "splenic_marginal_zone_lymphoma",
+       "label": "Splenični limfom marginalne zone",
+       "label_en": "Splenic marginal zone lymphoma"
+      },
+      {
+       "id": "splenic_diffuse_red_pulp_small",
+       "label": "Splenični difuzni B-limfom malih ćelija crvene pulpe",
+       "label_en": "Splenic diffuse red pulp small B-cell lymphoma"
+      },
+      {
+       "id": "splenic_b_cell_lymphoma_leukem",
+       "label": "Splenični B-ćelijski limfom / leukemija sa upadljivim jedarcima",
+       "label_en": "Splenic B-cell lymphoma / leukemia with prominent nucleoli"
+      }
+     ]
+    },
+    {
+     "id": "large_b_cell_lymphomas",
+     "label": "Krupnoćelijski B-limfomi",
+     "label_en": "Large B-cell lymphomas",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "diffuse_large_b_cell_lymphoma",
+       "label": "Difuzni krupnoćelijski B-limfom, NOS",
+       "label_en": "Diffuse large B-cell lymphoma, NOS"
+      },
+      {
+       "id": "t_cell_histiocyte_rich_large_b",
+       "label": "Krupnoćelijski B-limfom bogat T-ćelijama / histiocitima",
+       "label_en": "T-cell / histiocyte-rich large B-cell lymphoma"
+      },
+      {
+       "id": "diffuse_large_b_cell_lymphoma_2",
+       "label": "Difuzni krupnoćelijski B-limfom / B-limfom visokog gradusa sa rearanžiranjem MYC i BCL2",
+       "label_en": "Diffuse large B-cell lymphoma / high grade B-cell lymphoma with MYC and BCL2 rearrangements"
+      },
+      {
+       "id": "alk_positive_large_b_cell_lymp",
+       "label": "ALK-pozitivni krupnoćelijski B-limfom",
+       "label_en": "ALK-positive large B-cell lymphoma"
+      },
+      {
+       "id": "large_b_cell_lymphoma_with_irf",
+       "label": "Krupnoćelijski B-limfom sa rearanžiranjem IRF4",
+       "label_en": "Large B-cell lymphoma with IRF4 rearrangement"
+      },
+      {
+       "id": "high_grade_b_cell_lymphoma_wit",
+       "label": "B-limfom visokog gradusa sa aberacijama 11q",
+       "label_en": "High grade B-cell lymphoma with 11q aberrations"
+      },
+      {
+       "id": "lymphomatoid_granulomatosis",
+       "label": "Limfomatoidna granulomatoza",
+       "label_en": "Lymphomatoid granulomatosis"
+      },
+      {
+       "id": "ebv_positive_diffuse_large_b_c",
+       "label": "EBV-pozitivni difuzni krupnoćelijski B-limfom",
+       "label_en": "EBV-positive diffuse large B-cell lymphoma"
+      },
+      {
+       "id": "diffuse_large_b_cell_lymphoma_3",
+       "label": "Difuzni krupnoćelijski B-limfom udružen sa hroničnom inflamacijom",
+       "label_en": "Diffuse large B-cell lymphoma associated with chronic inflammation"
+      },
+      {
+       "id": "fibrin_associated_large_b_cell",
+       "label": "Krupnoćelijski B-limfom udružen sa fibrinom",
+       "label_en": "Fibrin-associated large B-cell lymphoma"
+      },
+      {
+       "id": "fluid_overload_associated_larg",
+       "label": "Krupnoćelijski B-limfom udružen sa preopterećenjem tečnošću",
+       "label_en": "Fluid overload-associated large B-cell lymphoma"
+      },
+      {
+       "id": "plasmablastic_lymphoma",
+       "label": "Plazmablastni limfom",
+       "label_en": "Plasmablastic lymphoma"
+      },
+      {
+       "id": "primary_large_b_cell_lymphoma",
+       "label": "Primarni krupnoćelijski B-limfom imunoprivilegovanih mesta",
+       "label_en": "Primary large B-cell lymphoma of immune-privileged sites"
+      },
+      {
+       "id": "primary_cutaneous_diffuse_larg",
+       "label": "Primarni kutani difuzni krupnoćelijski B-limfom, tip noge",
+       "label_en": "Primary cutaneous diffuse large B-cell lymphoma, leg type"
+      },
+      {
+       "id": "intravascular_large_b_cell_lym",
+       "label": "Intravaskularni krupnoćelijski B-limfom",
+       "label_en": "Intravascular large B-cell lymphoma"
+      },
+      {
+       "id": "primary_mediastinal_large_b_ce",
+       "label": "Primarni medijastinalni krupnoćelijski B-limfom",
+       "label_en": "Primary mediastinal large B-cell lymphoma"
+      },
+      {
+       "id": "mediastinal_grey_zone_lymphoma",
+       "label": "Medijastinalni limfom sive zone",
+       "label_en": "Mediastinal grey zone lymphoma"
+      },
+      {
+       "id": "high_grade_b_cell_lymphoma_nos",
+       "label": "B-limfom visokog gradusa, NOS",
+       "label_en": "High-grade B-cell lymphoma, NOS"
+      },
+      {
+       "id": "burkitt_lymphoma",
+       "label": "Burkitov limfom",
+       "label_en": "Burkitt lymphoma"
+      }
+     ]
+    },
+    {
+     "id": "kshv_hhv8_associated_b_cell_lymphoid_pro",
+     "label": "B-ćelijske limfoidne proliferacije i limfomi udruženi sa KSHV / HHV8",
+     "label_en": "KSHV / HHV8-associated B-cell lymphoid proliferations and lymphomas",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "primary_effusion_lymphoma",
+       "label": "Primarni efuzioni limfom",
+       "label_en": "Primary effusion lymphoma"
+      },
+      {
+       "id": "kshv_hhv8_positive_diffuse_lar",
+       "label": "KSHV / HHV8-pozitivni difuzni krupnoćelijski B-limfom",
+       "label_en": "KSHV / HHV8-positive diffuse large B-cell lymphoma"
+      },
+      {
+       "id": "kshv_hhv8_positive_germinotrop",
+       "label": "KSHV / HHV8-pozitivni germinotropni limfoproliferativni poremećaj",
+       "label_en": "KSHV / HHV8-positive germinotropic lymphoproliferative disorder"
+      }
+     ]
+    },
+    {
+     "id": "hodgkin_lymphomas",
+     "label": "Hočkinovi limfomi",
+     "label_en": "Hodgkin lymphomas",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "classic_hodgkin_lymphoma",
+       "label": "Klasični Hočkinov limfom",
+       "label_en": "Classic Hodgkin lymphoma"
+      },
+      {
+       "id": "nodular_lymphocyte_predominant",
+       "label": "Nodularni Hočkinov limfom sa predominacijom limfocita",
+       "label_en": "Nodular lymphocyte predominant Hodgkin lymphoma"
+      }
+     ]
+    },
+    {
+     "id": "other_mature_b_cell_neoplasm",
+     "label": "Druga zrela B-ćelijska neoplazma",
+     "label_en": "Other mature B-cell neoplasm",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "mature_b_cell_neoplasm",
+       "label": "Zrela B-ćelijska neoplazma (navesti)",
+       "label_en": "Mature B-cell neoplasm (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "mature_t_cell_and_nk_cell_leukemias",
+     "label": "Zrele T-ćelijske i NK-ćelijske leukemije",
+     "label_en": "Mature T-cell and NK-cell leukemias",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "t_prolymphocytic_leukemia",
+       "label": "T-prolimfocitna leukemija",
+       "label_en": "T-prolymphocytic leukemia"
+      },
+      {
+       "id": "t_large_granular_lymphocytic_l",
+       "label": "T-ćelijska leukemija velikih granularnih limfocita",
+       "label_en": "T-large granular lymphocytic leukemia"
+      },
+      {
+       "id": "nk_large_granular_lymphocytic",
+       "label": "Leukemija velikih granularnih limfocita NK tipa",
+       "label_en": "NK-large granular lymphocytic leukemia"
+      },
+      {
+       "id": "adult_t_cell_leukemia_lymphoma",
+       "label": "T-ćelijska leukemija / limfom odraslih",
+       "label_en": "Adult T-cell leukemia / lymphoma"
+      },
+      {
+       "id": "sezary_syndrome",
+       "label": "Sezarijev sindrom",
+       "label_en": "Sezary syndrome"
+      },
+      {
+       "id": "aggressive_nk_cell_leukemia",
+       "label": "Agresivna NK-ćelijska leukemija",
+       "label_en": "Aggressive NK-cell leukemia"
+      }
+     ]
+    },
+    {
+     "id": "primary_cutaneous_t_cell_lymphoid_prolif",
+     "label": "Primarne kutane T-ćelijske limfoidne proliferacije i limfomi",
+     "label_en": "Primary cutaneous T-cell lymphoid proliferations and lymphomas",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "primary_cutaneous_cd4_positive",
+       "label": "Primarni kutani CD4-pozitivni T-ćelijski limfoproliferativni poremećaj malih ili srednjih ćelija",
+       "label_en": "Primary cutaneous CD4-positive small or medium T-cell lymphoproliferative disorder"
+      },
+      {
+       "id": "primary_cutaneous_acral_cd8_po",
+       "label": "Primarni kutani akralni CD8-pozitivni T-ćelijski limfoproliferativni poremećaj",
+       "label_en": "Primary cutaneous acral CD8-positive T-cell lymphoproliferative disorder"
+      },
+      {
+       "id": "mycosis_fungoides",
+       "label": "Mycosis fungoides",
+       "label_en": "Mycosis fungoides"
+      },
+      {
+       "id": "primary_cutaneous_cd30_positiv",
+       "label": "Primarni kutani CD30-pozitivni T-ćelijski limfoproliferativni poremećaj: limfomatoidna papuloza",
+       "label_en": "Primary cutaneous CD30-positive T-cell lymphoproliferative disorder: Lymphomatoid papulosis"
+      },
+      {
+       "id": "primary_cutaneous_cd30_positiv_2",
+       "label": "Primarni kutani CD30-pozitivni T-ćelijski limfoproliferativni poremećaj: primarni kutani anaplastični krupnoćelijski limfom",
+       "label_en": "Primary cutaneous CD30-positive T-cell lymphoproliferative disorder: Primary cutaneous anaplastic large cell lymphoma"
+      },
+      {
+       "id": "subcutaneous_panniculitis_like",
+       "label": "Supkutani T-ćelijski limfom nalik panikulitisu",
+       "label_en": "Subcutaneous panniculitis-like T-cell lymphoma"
+      },
+      {
+       "id": "primary_cutaneous_gamma_delta",
+       "label": "Primarni kutani gama / delta T-ćelijski limfom",
+       "label_en": "Primary cutaneous gamma / delta T-cell lymphoma"
+      },
+      {
+       "id": "primary_cutaneous_cd8_positive",
+       "label": "Primarni kutani CD8-pozitivni agresivni epidermotropni citotoksični T-ćelijski limfom",
+       "label_en": "Primary cutaneous CD8-positive aggressive epidermotropic cytotoxic T-cell lymphoma"
+      },
+      {
+       "id": "primary_cutaneous_peripheral_t",
+       "label": "Primarni kutani periferni T-ćelijski limfom, NOS",
+       "label_en": "Primary cutaneous peripheral T-cell lymphoma, NOS"
+      }
+     ]
+    },
+    {
+     "id": "intestinal_t_cell_and_nk_cell_lymphoid_p",
+     "label": "Intestinalne T-ćelijske i NK-ćelijske limfoidne proliferacije i limfomi",
+     "label_en": "Intestinal T-cell and NK-cell lymphoid proliferations and lymphomas",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "indolent_t_cell_lymphoma_of_th",
+       "label": "Indolentni T-ćelijski limfom gastrointestinalnog trakta",
+       "label_en": "Indolent T-cell lymphoma of the gastrointestinal tract"
+      },
+      {
+       "id": "indolent_nk_cell_lymphoprolife",
+       "label": "Indolentni NK-ćelijski limfoproliferativni poremećaj gastrointestinalnog trakta",
+       "label_en": "Indolent NK-cell lymphoproliferative disorder of the gastrointestinal tract"
+      },
+      {
+       "id": "enteropathy_associated_t_cell",
+       "label": "T-ćelijski limfom udružen sa enteropatijom",
+       "label_en": "Enteropathy-associated T-cell lymphoma"
+      },
+      {
+       "id": "monomorphic_epitheliotropic_in",
+       "label": "Monomorfni epiteliotropni intestinalni T-ćelijski limfom",
+       "label_en": "Monomorphic epitheliotropic intestinal T-cell lymphoma"
+      },
+      {
+       "id": "intestinal_t_cell_lymphoma_nos",
+       "label": "Intestinalni T-ćelijski limfom, NOS",
+       "label_en": "Intestinal T-cell lymphoma, NOS"
+      }
+     ]
+    },
+    {
+     "id": "hepatosplenic_t_cell_lymphoma",
+     "label": "Hepatosplenični T-ćelijski limfom",
+     "label_en": "Hepatosplenic T-cell lymphoma",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "hepatosplenic_t_cell_lymphoma",
+       "label": "Hepatosplenični T-ćelijski limfom",
+       "label_en": "Hepatosplenic T-cell lymphoma"
+      }
+     ]
+    },
+    {
+     "id": "anaplastic_large_cell_lymphomas",
+     "label": "Anaplastični krupnoćelijski limfomi",
+     "label_en": "Anaplastic large cell lymphomas",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "alk_positive_anaplastic_large",
+       "label": "ALK-pozitivni anaplastični krupnoćelijski limfom",
+       "label_en": "ALK-positive anaplastic large cell lymphoma"
+      },
+      {
+       "id": "alk_negative_anaplastic_large",
+       "label": "ALK-negativni anaplastični krupnoćelijski limfom",
+       "label_en": "ALK-negative anaplastic large cell lymphoma"
+      },
+      {
+       "id": "breast_implant_associated_anap",
+       "label": "Anaplastični krupnoćelijski limfom udružen sa implantatom dojke",
+       "label_en": "Breast implant-associated anaplastic large cell lymphoma"
+      }
+     ]
+    },
+    {
+     "id": "nodal_t_follicular_helper_cell_lymphomas",
+     "label": "Nodalni limfomi T-folikularnih pomoćničkih (TFH) ćelija",
+     "label_en": "Nodal T-follicular helper (TFH) cell lymphomas",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "nodal_tfh_cell_lymphoma_angioi",
+       "label": "Nodalni limfom TFH ćelija, angioimunoblastni tip",
+       "label_en": "Nodal TFH cell lymphoma, angioimmunoblastic-type"
+      },
+      {
+       "id": "nodal_tfh_cell_lymphoma_follic",
+       "label": "Nodalni limfom TFH ćelija, folikularni tip",
+       "label_en": "Nodal TFH cell lymphoma, follicular-type"
+      },
+      {
+       "id": "nodal_tfh_cell_lymphoma_nos",
+       "label": "Nodalni limfom TFH ćelija, NOS",
+       "label_en": "Nodal TFH cell lymphoma, NOS"
+      }
+     ]
+    },
+    {
+     "id": "other_peripheral_t_cell_lymphoma",
+     "label": "Drugi periferni T-ćelijski limfom",
+     "label_en": "Other peripheral T-cell lymphoma",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "peripheral_t_cell_lymphoma_nos",
+       "label": "Periferni T-ćelijski limfom, NOS",
+       "label_en": "Peripheral T-cell lymphoma, NOS"
+      }
+     ]
+    },
+    {
+     "id": "ebv_positive_nk_t_cell_lymphomas",
+     "label": "EBV-pozitivni NK / T-ćelijski limfomi",
+     "label_en": "EBV-positive NK / T-cell lymphomas",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "ebv_positive_nk_cell_and_t_cel",
+       "label": "EBV-pozitivni NK-ćelijski i T-ćelijski limfom",
+       "label_en": "EBV-positive NK-cell and T-cell lymphoma"
+      },
+      {
+       "id": "ebv_positive_nodal_t_and_nk_ce",
+       "label": "EBV-pozitivni nodalni T- i NK-ćelijski limfom",
+       "label_en": "EBV-positive nodal T- and NK-cell lymphoma"
+      },
+      {
+       "id": "extranodal_nk_t_cell_lymphoma",
+       "label": "Ekstranodalni NK / T-ćelijski limfom",
+       "label_en": "Extranodal NK / T-cell lymphoma"
+      }
+     ]
+    },
+    {
+     "id": "ebv_positive_t_cell_and_nk_cell_lymphoid",
+     "label": "EBV-pozitivne T-ćelijske i NK-ćelijske limfoidne proliferacije i limfomi dečjeg doba",
+     "label_en": "EBV-positive T-cell and NK-cell lymphoid proliferations and lymphomas of childhood",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "severe_mosquito_bite_allergy",
+       "label": "Teška alergija na ubod komarca",
+       "label_en": "Severe mosquito bite allergy"
+      },
+      {
+       "id": "hydroa_vacciniforme_lymphoprol",
+       "label": "Limfoproliferativni poremećaj tipa hydroa vacciniforme",
+       "label_en": "Hydroa vacciniforme lymphoproliferative disorder"
+      },
+      {
+       "id": "systemic_chronic_active_ebv_di",
+       "label": "Sistemska hronična aktivna EBV bolest",
+       "label_en": "Systemic chronic active EBV disease"
+      },
+      {
+       "id": "systemic_ebv_positive_t_cell_l",
+       "label": "Sistemski EBV-pozitivni T-ćelijski limfom dečjeg doba",
+       "label_en": "Systemic EBV-positive T-cell lymphoma of childhood"
+      }
+     ]
+    },
+    {
+     "id": "other_mature_t_or_nk_cell_neoplasm",
+     "label": "Druga zrela T- ili NK-ćelijska neoplazma",
+     "label_en": "Other mature T- or NK-cell neoplasm",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "mature_t_or_nk_cell_neoplasm",
+       "label": "Zrela T- ili NK-ćelijska neoplazma (navesti)",
+       "label_en": "Mature T- or NK-cell neoplasm (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "specify_name_of_lesion",
+     "label": "Navesti naziv lezije",
+     "label_en": "Specify Name of Lesion",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "specify_virus_status",
+     "label": "Navesti status virusa",
+     "label_en": "Specify Virus Status",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "specify_type_of_immunodeficiency",
+     "label": "Navesti tip imunodeficijencije",
+     "label_en": "Specify Type of Immunodeficiency",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "possible_transformation_from_indolent_ly",
+     "label": "Moguća transformacija iz indolentnog limfoma",
+     "label_en": "Possible Transformation from Indolent Lymphoma",
+     "type": "choice",
+     "required": false,
+     "note": "C",
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "no_overt_evidence_of_transform",
+       "label": "Bez očiglednih dokaza transformacije iz indolentnijeg limfoma / drugog tipa limfoma",
+       "label_en": "No overt evidence of transformation from more indolent lymphoma / other lymphoma type"
+      },
+      {
+       "id": "lymphoma_favored_to_represent",
+       "label": "Limfom koji verovatno predstavlja transformaciju indolentnog limfoma (objasniti)",
+       "label_en": "Lymphoma favored to represent transformation event from indolent lymphoma (explain)",
+       "input": "text"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "special_studies",
+   "title": "Posebne studije",
+   "items": [
+    {
+     "id": "immunohistochemistry",
+     "label": "Imunohistohemija",
+     "label_en": "Immunohistochemistry",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "not_performed",
+       "label": "Nije urađeno",
+       "label_en": "Not performed"
+      },
+      {
+       "id": "performed",
+       "label": "Urađeno (navesti rezultate)",
+       "label_en": "Performed (specify results)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "flow_cytometry",
+     "label": "Protočna citometrija",
+     "label_en": "Flow Cytometry",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "not_performed",
+       "label": "Nije urađeno",
+       "label_en": "Not performed"
+      },
+      {
+       "id": "no_aberrancy_detected_at_level",
+       "label": "Bez aberacija na nivou osetljivosti testa",
+       "label_en": "No aberrancy detected at level of sensitivity of assay"
+      },
+      {
+       "id": "positive_for_abnormal_lymphoid",
+       "label": "Pozitivno na abnormalnu limfoidnu populaciju (navesti imunofenotip, ako je moguće)",
+       "label_en": "Positive for abnormal lymphoid population (specify immunophenotype, if possible)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "conventional_cytogenetics",
+     "label": "Konvencionalna citogenetika",
+     "label_en": "Conventional Cytogenetics",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "not_performed",
+       "label": "Nije urađeno",
+       "label_en": "Not performed"
+      },
+      {
+       "id": "normal_diploid_karyotype",
+       "label": "Normalan diploidan kariotip",
+       "label_en": "Normal diploid karyotype"
+      },
+      {
+       "id": "abnormal_karyotype",
+       "label": "Abnormalan kariotip (navesti, ako je moguće)",
+       "label_en": "Abnormal karyotype (specify, if possible)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "fluorescence_in_situ_hybridization",
+     "label": "Fluorescentna in situ hibridizacija",
+     "label_en": "Fluorescence in situ Hybridization",
+     "type": "multi",
+     "required": true,
+     "options": [
+      {
+       "id": "not_performed",
+       "label": "Nije urađeno",
+       "label_en": "Not performed"
+      },
+      {
+       "id": "normal_probes",
+       "label": "Normalne probe (navesti testirane lokuse)",
+       "label_en": "Normal probes (specify loci tested)",
+       "input": "text"
+      },
+      {
+       "id": "abnormal_probes",
+       "label": "Abnormalne probe (navesti testirane lokuse)",
+       "label_en": "Abnormal probes (specify loci tested)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "molecular_alterations_detected",
+     "label": "Detektovane molekularne alteracije",
+     "label_en": "Molecular Alterations Detected",
+     "type": "multi",
+     "required": true,
+     "options": [
+      {
+       "id": "not_performed",
+       "label": "Nije urađeno",
+       "label_en": "Not performed"
+      },
+      {
+       "id": "alk_translocation",
+       "label": "Translokacija ALK (navesti)",
+       "label_en": "ALK translocation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "malt1_translocation",
+       "label": "Translokacija MALT1 (navesti)",
+       "label_en": "MALT1 translocation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "atm_mutation",
+       "label": "Mutacija ATM (navesti)",
+       "label_en": "ATM mutation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "b2m_mutation",
+       "label": "Mutacija B2M (navesti)",
+       "label_en": "B2M mutation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "bcl10_translocation",
+       "label": "Translokacija BCL10 (navesti)",
+       "label_en": "BCL10 translocation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "birc3_mutation",
+       "label": "Mutacija BIRC3 (navesti)",
+       "label_en": "BIRC3 mutation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "btk_mutation",
+       "label": "Mutacija BTK (navesti)",
+       "label_en": "BTK mutation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "card11_mutation",
+       "label": "Mutacija CARD11 (navesti)",
+       "label_en": "CARD11 mutation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cd79a_b_mutation",
+       "label": "Mutacija CD79A / B (navesti)",
+       "label_en": "CD79A / B mutation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "bcr_abl1_p190_fusion_transcrip",
+       "label": "Fuzioni transkript BCR::ABL1 p190 (navesti)",
+       "label_en": "BCR::ABL1 p190 fusion transcript (specify)",
+       "input": "text"
+      },
+      {
+       "id": "bcr_abl1_p210_fusion_transcrip",
+       "label": "Fuzioni transkript BCR::ABL1 p210 (navesti)",
+       "label_en": "BCR::ABL1 p210 fusion transcript (specify)",
+       "input": "text"
+      },
+      {
+       "id": "bcr_abl1_unspecified_transcrip",
+       "label": "BCR::ABL1, nespecifikovan transkript (navesti)",
+       "label_en": "BCR::ABL1, unspecified transcript (specify)",
+       "input": "text"
+      },
+      {
+       "id": "bcl2_mutation",
+       "label": "Mutacija BCL2 (navesti)",
+       "label_en": "BCL2 mutation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "bcl2_translocation",
+       "label": "Translokacija BCL2 (navesti)",
+       "label_en": "BCL2 translocation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "bcl6_mutation",
+       "label": "Mutacija BCL6 (navesti)",
+       "label_en": "BCL6 mutation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "bcl6_translocation",
+       "label": "Translokacija BCL6 (navesti)",
+       "label_en": "BCL6 translocation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "braf_mutation",
+       "label": "Mutacija BRAF (navesti)",
+       "label_en": "BRAF mutation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cdkn2a_2b_mutation",
+       "label": "Mutacija CDKN2A / 2B (navesti)",
+       "label_en": "CDKN2A / 2B mutation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "ccnd1_translocation",
+       "label": "Translokacija CCND1 (ciklin D1) (navesti)",
+       "label_en": "CCND1 (Cyclin D1) translocation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "ccnd2_translocation",
+       "label": "Translokacija CCND2 (ciklin D2) (navesti)",
+       "label_en": "CCND2 (Cyclin D2) translocation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "ccnd3_translocation",
+       "label": "Translokacija CCND3 (ciklin D3) (navesti)",
+       "label_en": "CCND3 (Cyclin D3) translocation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cxcr4_mutation",
+       "label": "Mutacija CXCR4 (navesti)",
+       "label_en": "CXCR4 mutation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "dusp22_translocation",
+       "label": "Translokacija DUSP22 (navesti)",
+       "label_en": "DUSP22 translocation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "dnmt3a_mutation",
+       "label": "Mutacija DNMT3A (navesti)",
+       "label_en": "DNMT3A mutation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "etv6_mutation",
+       "label": "Mutacija ETV6 (navesti)",
+       "label_en": "ETV6 mutation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "etv6_runx1_fusion",
+       "label": "Fuzija ETV6::RUNX1 (navesti)",
+       "label_en": "ETV6::RUNX1 fusion (specify)",
+       "input": "text"
+      },
+      {
+       "id": "ezh2_mutation",
+       "label": "Mutacija EZH2 (navesti)",
+       "label_en": "EZH2 mutation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "fbxw7_mutation",
+       "label": "Mutacija FBXW7 (navesti)",
+       "label_en": "FBXW7 mutation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "gata3_mutation",
+       "label": "Mutacija GATA3 (navesti)",
+       "label_en": "GATA3 mutation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "iamp21",
+       "label": "iAMP21 (navesti)",
+       "label_en": "iAMP21 (specify)",
+       "input": "text"
+      },
+      {
+       "id": "idh1_2_mutation",
+       "label": "Mutacija IDH1 / 2 (navesti)",
+       "label_en": "IDH1 / 2 mutation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "igh_il3_rearrangement",
+       "label": "Rearanžiranje IGH::IL3 (navesti)",
+       "label_en": "IGH::IL3 rearrangement (specify)",
+       "input": "text"
+      },
+      {
+       "id": "ighv_mutated",
+       "label": "IGHV mutiran (navesti)",
+       "label_en": "IGHV mutated (specify)",
+       "input": "text"
+      },
+      {
+       "id": "ighv_unmutated",
+       "label": "IGHV nemutiran (navesti)",
+       "label_en": "IGHV unmutated (specify)",
+       "input": "text"
+      },
+      {
+       "id": "irf4_mutation",
+       "label": "Mutacija IRF4 (navesti)",
+       "label_en": "IRF4 mutation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "jak1_mutation",
+       "label": "Mutacija JAK1 (navesti)",
+       "label_en": "JAK1 mutation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "jak2_mutation",
+       "label": "Mutacija JAK2 (navesti)",
+       "label_en": "JAK2 mutation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "jak3_mutation",
+       "label": "Mutacija JAK3 (navesti)",
+       "label_en": "JAK3 mutation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "klkf2_mutation",
+       "label": "Mutacija KLKF2 (navesti)",
+       "label_en": "KLKF2 mutation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "kras_mutation",
+       "label": "Mutacija KRAS (navesti)",
+       "label_en": "KRAS mutation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "kmt2a_rearrangement",
+       "label": "Rearanžiranje KMT2A (navesti)",
+       "label_en": "KMT2A rearrangement (specify)",
+       "input": "text"
+      },
+      {
+       "id": "myc_rearrangement",
+       "label": "Rearanžiranje MYC (navesti)",
+       "label_en": "MYC rearrangement (specify)",
+       "input": "text"
+      },
+      {
+       "id": "myd88_mutation",
+       "label": "Mutacija MYD88 (navesti)",
+       "label_en": "MYD88 mutation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "notch1_mutation",
+       "label": "Mutacija NOTCH1 (navesti)",
+       "label_en": "NOTCH1 mutation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "notch2_mutation",
+       "label": "Mutacija NOTCH2 (navesti)",
+       "label_en": "NOTCH2 mutation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "nras_mutation",
+       "label": "Mutacija NRAS (navesti)",
+       "label_en": "NRAS mutation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "pdgfra_translocation",
+       "label": "Translokacija PDGFRA (navesti)",
+       "label_en": "PDGFRA translocation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "plcg1_2_mutation",
+       "label": "Mutacija PLCG1 / 2 (navesti)",
+       "label_en": "PLCG1 / 2 mutation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "pten_mutation",
+       "label": "Mutacija PTEN (navesti)",
+       "label_en": "PTEN mutation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "rb1_mutation",
+       "label": "Mutacija RB1 (navesti)",
+       "label_en": "RB1 mutation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "rhoa_mutation",
+       "label": "Mutacija RHOA (navesti)",
+       "label_en": "RHOA mutation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "rps15_mutation",
+       "label": "Mutacija RPS15 (navesti)",
+       "label_en": "RPS15 mutation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "sf3b1_mutation",
+       "label": "Mutacija SF3B1 (navesti)",
+       "label_en": "SF3B1 mutation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "stat3_mutation",
+       "label": "Mutacija STAT3 (navesti)",
+       "label_en": "STAT3 mutation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "stat5b_mutation",
+       "label": "Mutacija STAT5B (navesti)",
+       "label_en": "STAT5B mutation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "stat6_mutation",
+       "label": "Mutacija STAT6 (navesti)",
+       "label_en": "STAT6 mutation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "tet2_mutation",
+       "label": "Mutacija TET2 (navesti)",
+       "label_en": "TET2 mutation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "tcf3_pbx1_rearrangement",
+       "label": "Rearanžiranje TCF3::PBX1 (navesti)",
+       "label_en": "TCF3::PBX1 rearrangement (specify)",
+       "input": "text"
+      },
+      {
+       "id": "tcf3_hlf_fusion_rearrangement",
+       "label": "Fuziono rearanžiranje TCF3::HLF (navesti)",
+       "label_en": "TCF3::HLF fusion rearrangement (specify)",
+       "input": "text"
+      },
+      {
+       "id": "tnfaip3_mutation",
+       "label": "Mutacija TNFAIP3 (navesti)",
+       "label_en": "TNFAIP3 mutation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "tnfrsf14_mutation",
+       "label": "Mutacija TNFRSF14 (navesti)",
+       "label_en": "TNFRSF14 mutation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "tp53_mutation",
+       "label": "Mutacija TP53 (navesti)",
+       "label_en": "TP53 mutation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "tp63_translocation",
+       "label": "Translokacija TP63 (navesti)",
+       "label_en": "TP63 translocation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "traf3_mutation",
+       "label": "Mutacija TRAF3 (navesti)",
+       "label_en": "TRAF3 mutation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "xpo1_mutation",
+       "label": "Mutacija XPO1 (navesti)",
+       "label_en": "XPO1 mutation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "other_alterations_detected",
+       "label": "Detektovane druge alteracije (navesti)",
+       "label_en": "Other alterations detected (specify)",
+       "input": "text"
+      },
+      {
+       "id": "pending",
+       "label": "U toku",
+       "label_en": "Pending",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "specify_molecular_alterations_assayed",
+     "label": "Navesti testirane molekularne alteracije",
+     "label_en": "Specify Molecular Alterations Assayed",
+     "type": "text",
+     "required": false
+    }
+   ],
+   "note": "D"
+  },
+  {
+   "id": "comments",
+   "title": "Komentari",
+   "items": [
+    {
+     "id": "comment",
+     "label": "Komentar(i)",
+     "label_en": "Comment(s)",
+     "type": "text",
+     "required": true
+    }
+   ]
+  }
+ ]
+}

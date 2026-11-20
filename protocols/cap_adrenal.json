@@ -1,0 +1,1102 @@
+{
+ "id": "adrenal",
+ "title": "Nadbubrežna žlezda – karcinom",
+ "report_title": "Sinoptički izveštaj: nadbubrežna žlezda – karcinom",
+ "source": "CAP Adrenal 4.3.1.0",
+ "version": "4.3.1.0-sr1-auto",
+ "staging": "AJCC-UICC 8",
+ "summary": null,
+ "category": "Endokrini sistem",
+ "kind": "Resekcija",
+ "cap_file": "Adrenal_4.3.1.0.REL_CAPCP.docx",
+ "auto_converted": true,
+ "notes": {},
+ "sections": [
+  {
+   "id": "clinical",
+   "title": "Klinički podaci",
+   "items": [
+    {
+     "id": "patient_age_group",
+     "label": "Uzrasna grupa pacijenta",
+     "label_en": "Patient Age Group",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "adult",
+       "label": "Odrasli (stariji od 18 godina)",
+       "label_en": "Adult (older than 18 years)"
+      },
+      {
+       "id": "pediatric",
+       "label": "Pedijatrijski (18 godina ili mlađi)",
+       "label_en": "Pediatric (18 years old or younger)"
+      }
+     ]
+    },
+    {
+     "id": "clinical_history",
+     "label": "Klinička anamneza (navesti)",
+     "label_en": "Clinical History (specify)",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "functional_status",
+     "label": "Funkcionalni status",
+     "label_en": "Functional Status",
+     "type": "multi",
+     "required": false,
+     "note": "A",
+     "options": [
+      {
+       "id": "urinary_17_ketosteroids_increa",
+       "label": "Povećani 17-ketosteroidi u urinu (10 mg/g kreatinina/24 h)",
+       "label_en": "Urinary 17-ketosteroids increased (10 mg / g creatinine / 24 hours)"
+      },
+      {
+       "id": "cushing_syndrome",
+       "label": "Kušingov sindrom",
+       "label_en": "Cushing syndrome"
+      },
+      {
+       "id": "conn_syndrome",
+       "label": "Konov sindrom",
+       "label_en": "Conn syndrome",
+       "input": "text"
+      },
+      {
+       "id": "weight_loss",
+       "label": "Gubitak telesne mase",
+       "label_en": "Weight loss"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "specimen",
+   "title": "Preparat",
+   "items": [
+    {
+     "id": "procedure",
+     "label": "Procedura",
+     "label_en": "Procedure",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "adrenalectomy_total",
+       "label": "Adrenalektomija, totalna",
+       "label_en": "Adrenalectomy, total"
+      },
+      {
+       "id": "adrenalectomy_partial",
+       "label": "Adrenalektomija, parcijalna",
+       "label_en": "Adrenalectomy, partial"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "not_specified",
+       "label": "Nije navedeno",
+       "label_en": "Not specified"
+      }
+     ]
+    },
+    {
+     "id": "specimen_laterality",
+     "label": "Lateralnost preparata",
+     "label_en": "Specimen Laterality",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "not_specified",
+       "label": "Nije navedeno",
+       "label_en": "Not specified"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tumor",
+   "title": "Tumor",
+   "items": [
+    {
+     "id": "histologic_subtype",
+     "label": "Histološki podtip",
+     "label_en": "Histologic Subtype",
+     "type": "choice",
+     "required": true,
+     "note": "C",
+     "options": [
+      {
+       "id": "conventional_adrenal_cortical",
+       "label": "Konvencionalni adrenokortikalni karcinom",
+       "label_en": "Conventional adrenal cortical carcinoma"
+      },
+      {
+       "id": "oncocytic_adrenal_cortical_car",
+       "label": "Onkocitni adrenokortikalni karcinom",
+       "label_en": "Oncocytic adrenal cortical carcinoma"
+      },
+      {
+       "id": "myxoid_adrenal_cortical_carcin",
+       "label": "Miksoidni adrenokortikalni karcinom",
+       "label_en": "Myxoid adrenal cortical carcinoma"
+      },
+      {
+       "id": "sarcomatoid_adrenal_cortical_c",
+       "label": "Sarkomatoidni adrenokortikalni karcinom",
+       "label_en": "Sarcomatoid adrenal cortical carcinoma"
+      },
+      {
+       "id": "other_histologic_subtype_not_l",
+       "label": "Drugi histološki podtip koji nije naveden (navesti)",
+       "label_en": "Other histologic subtype not listed (specify)",
+       "input": "text"
+      },
+      {
+       "id": "carcinoma_subtype_cannot_be_de",
+       "label": "Karcinom, podtip se ne može odrediti",
+       "label_en": "Carcinoma, subtype cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "histologic_subtype_comment",
+     "label": "Komentar histološkog podtipa",
+     "label_en": "Histologic Subtype Comment",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "mitotic_tumor_grade",
+     "label": "Mitotski gradus tumora",
+     "label_en": "Mitotic Tumor Grade",
+     "type": "choice",
+     "required": true,
+     "note": "C",
+     "hint": "obavezno samo za odrasle pacijente",
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "low_grade",
+       "label": "Nizak gradus (20 ili manje mitoza na 10 mm²)",
+       "label_en": "Low grade (less than or equal to 20 mitoses per 10 mm2)"
+      },
+      {
+       "id": "high_grade",
+       "label": "Visok gradus (više od 20 mitoza na 10 mm²)",
+       "label_en": "High grade (greater than 20 mitoses per 10 mm2)"
+      },
+      {
+       "id": "cannot_be_assessed",
+       "label": "Ne može se proceniti (objasniti)",
+       "label_en": "Cannot be assessed (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "tumor_size",
+     "label": "Veličina tumora",
+     "label_en": "Tumor Size",
+     "type": "choice",
+     "required": true,
+     "note": "E",
+     "options": [
+      {
+       "id": "greatest_dimension_in_centimet",
+       "label": "Najveća dimenzija u centimetrima (cm)",
+       "label_en": "Greatest dimension in Centimeters (cm)",
+       "input": "number",
+       "unit": "cm"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "additional_dimension_in_centimeters",
+     "label": "Dodatna dimenzija u centimetrima (cm)",
+     "label_en": "Additional Dimension in Centimeters (cm)",
+     "type": "text",
+     "required": false,
+     "show_if": {
+      "item": "tumor_size",
+      "in": [
+       "greatest_dimension_in_centimet"
+      ]
+     }
+    },
+    {
+     "id": "adrenal_gland_weight",
+     "label": "Masa nadbubrežne žlezde",
+     "label_en": "Adrenal Gland Weight",
+     "type": "choice",
+     "required": true,
+     "note": "G",
+     "options": [
+      {
+       "id": "specify_weight",
+       "label": "Navesti masu (g)",
+       "label_en": "Specify weight (g)",
+       "input": "number",
+       "unit": "g"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "site_involved_by_direct_tumor_extension",
+     "label": "Mesta zahvaćena direktnim širenjem tumora",
+     "label_en": "Site(s) Involved by Direct Tumor Extension",
+     "type": "multi",
+     "required": true,
+     "options": [
+      {
+       "id": "confined_to_adrenal_cortex_wit",
+       "label": "Ograničen na koru nadbubrežne žlezde bez invazije u kapsulu ili kroz kapsulu nadbubrežne žlezde (ako je prisutna)",
+       "label_en": "Confined to adrenal cortex without invasion into or through the adrenal capsule (if present)"
+      },
+      {
+       "id": "invades_into_or_through_the_ad",
+       "label": "Invadira u kapsulu ili kroz kapsulu nadbubrežne žlezde, bez invazije periadrenalnog masnog tkiva",
+       "label_en": "Invades into or through the adrenal capsule, with no peri-adrenal adipose tissue invasion",
+       "input": "text"
+      },
+      {
+       "id": "peri_adrenal_adipose_tissue",
+       "label": "Periadrenalno masno tkivo",
+       "label_en": "Peri-adrenal adipose tissue"
+      },
+      {
+       "id": "large_blood_vessels",
+       "label": "Veliki krvni sudovi",
+       "label_en": "Large blood vessels"
+      },
+      {
+       "id": "other_adjacent_organs_and_stru",
+       "label": "Drugi susedni organi i strukture (navesti)",
+       "label_en": "Other adjacent organs and structures (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      },
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo (nema dokaza primarnog tumora)",
+       "label_en": "Not applicable (no evidence of primary tumor)"
+      }
+     ]
+    },
+    {
+     "id": "lymphatic_and_or_vascular_invasion",
+     "label": "Limfna i/ili vaskularna invazija",
+     "label_en": "Lymphatic and / or Vascular Invasion",
+     "type": "multi",
+     "required": true,
+     "note": "H",
+     "options": [
+      {
+       "id": "not_identified",
+       "label": "Nije identifikovano",
+       "label_en": "Not identified"
+      },
+      {
+       "id": "large_vessel_invasion_renal_ve",
+       "label": "Invazija velikih krvnih sudova, renalna vena (uključujući kada je identifikovana klinički ili makroskopski)",
+       "label_en": "Large vessel invasion, renal vein (including when identified clinically or grossly)"
+      },
+      {
+       "id": "large_vessel_invasion_vena_cav",
+       "label": "Invazija velikih krvnih sudova, šuplja vena (uključujući kada je identifikovana klinički ili makroskopski)",
+       "label_en": "Large vessel invasion, vena cava (including when identified clinically or grossly)"
+      },
+      {
+       "id": "large_vessel_invasion_not_othe",
+       "label": "Invazija velikih krvnih sudova, bez daljeg određenja",
+       "label_en": "Large vessel invasion, not otherwise specified"
+      },
+      {
+       "id": "microscopic_angioinvasion",
+       "label": "Mikroskopska angioinvazija",
+       "label_en": "Microscopic angioinvasion"
+      },
+      {
+       "id": "lymphatic_invasion",
+       "label": "Limfna invazija",
+       "label_en": "Lymphatic invasion"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "tumor_description",
+     "label": "Opis tumora",
+     "label_en": "Tumor Description",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "tumor_comment",
+     "label": "Komentar tumora",
+     "label_en": "Tumor Comment",
+     "type": "text",
+     "required": false
+    }
+   ]
+  },
+  {
+   "id": "margins",
+   "title": "Margine",
+   "items": [
+    {
+     "id": "margin_status",
+     "label": "Status margina",
+     "label_en": "Margin Status",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "all_margins_negative_for_carci",
+       "label": "Sve margine negativne na karcinom",
+       "label_en": "All margins negative for carcinoma"
+      },
+      {
+       "id": "carcinoma_present_at_margin",
+       "label": "Karcinom prisutan na margini",
+       "label_en": "Carcinoma present at margin"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "closest_margin_to_carcinoma",
+     "label": "Najbliža margina karcinomu",
+     "label_en": "Closest Margin(s) to Carcinoma",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "margin_status",
+      "in": [
+       "all_margins_negative_for_carci"
+      ]
+     },
+     "options": [
+      {
+       "id": "specify_closest_margin",
+       "label": "Navesti najbližu marginu",
+       "label_en": "Specify closest margin(s)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "distance_from_carcinoma_to_closest_margi",
+     "label": "Udaljenost karcinoma od najbliže margine",
+     "label_en": "Distance from Carcinoma to Closest Margin",
+     "type": "header",
+     "required": false,
+     "show_if": {
+      "item": "margin_status",
+      "in": [
+       "all_margins_negative_for_carci"
+      ]
+     }
+    },
+    {
+     "id": "specify_in_millimeters",
+     "label": "Navesti u milimetrima (mm)",
+     "label_en": "Specify in Millimeters (mm)",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "margin_status",
+      "in": [
+       "all_margins_negative_for_carci"
+      ]
+     },
+     "options": [
+      {
+       "id": "exact_distance",
+       "label": "Tačna udaljenost",
+       "label_en": "Exact distance",
+       "input": "number",
+       "unit": "mm"
+      },
+      {
+       "id": "at_least",
+       "label": "Najmanje",
+       "label_en": "At least",
+       "input": "number",
+       "unit": "mm"
+      },
+      {
+       "id": "less_than_1_mm",
+       "label": "Manje od 1 mm",
+       "label_en": "Less than 1 mm"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "margin_involved_by_carcinoma",
+     "label": "Margine zahvaćene karcinomom",
+     "label_en": "Margin(s) Involved by Carcinoma",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "margin_status",
+      "in": [
+       "carcinoma_present_at_margin"
+      ]
+     },
+     "options": [
+      {
+       "id": "specify_involved_margin",
+       "label": "Navesti zahvaćene margine",
+       "label_en": "Specify involved margin(s)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "margin_comment",
+     "label": "Komentar margina",
+     "label_en": "Margin Comment",
+     "type": "text",
+     "required": false
+    }
+   ]
+  },
+  {
+   "id": "regional_lymph_nodes",
+   "title": "Regionalni limfni čvorovi",
+   "items": [
+    {
+     "id": "regional_lymph_node_status",
+     "label": "Status regionalnih limfnih čvorova",
+     "label_en": "Regional Lymph Node Status",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo (regionalni limfni čvorovi nisu dostavljeni ili nađeni)",
+       "label_en": "Not applicable (no regional lymph nodes submitted or found)"
+      },
+      {
+       "id": "regional_lymph_nodes_present_a",
+       "label": "Regionalni limfni čvorovi prisutni – svi regionalni limfni čvorovi negativni na tumor",
+       "label_en": "Regional lymph nodes present – all regional lymph nodes negative for tumor"
+      },
+      {
+       "id": "regional_lymph_nodes_present_t",
+       "label": "Regionalni limfni čvorovi prisutni – tumor prisutan u regionalnim limfnim čvorovima",
+       "label_en": "Regional lymph nodes present – tumor present in regional lymph node(s)"
+      },
+      {
+       "id": "regional_lymph_nodes_present_o",
+       "label": "Regionalni limfni čvorovi prisutni – drugo (navesti)",
+       "label_en": "Regional lymph nodes present – other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "regional_lymph_nodes_present_c",
+       "label": "Regionalni limfni čvorovi prisutni – ne može se odrediti (objasniti)",
+       "label_en": "Regional lymph nodes present – cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "number_of_lymph_nodes_with_tumor",
+     "label": "Broj limfnih čvorova sa tumorom",
+     "label_en": "Number of Lymph Nodes with Tumor",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "regional_lymph_node_status",
+      "in": [
+       "regional_lymph_nodes_present_t"
+      ]
+     },
+     "options": [
+      {
+       "id": "exact_number",
+       "label": "Tačan broj (navesti)",
+       "label_en": "Exact number (specify)",
+       "input": "number"
+      },
+      {
+       "id": "at_least",
+       "label": "Najmanje (navesti)",
+       "label_en": "At least (specify)",
+       "input": "number"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "extranodal_extension",
+     "label": "Ekstranodalno širenje",
+     "label_en": "Extranodal Extension",
+     "type": "choice",
+     "required": false,
+     "show_if": {
+      "item": "regional_lymph_node_status",
+      "in": [
+       "regional_lymph_nodes_present_t"
+      ]
+     },
+     "options": [
+      {
+       "id": "not_identified",
+       "label": "Nije identifikovano",
+       "label_en": "Not identified",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "number_of_lymph_nodes_examined",
+     "label": "Broj pregledanih limfnih čvorova",
+     "label_en": "Number of Lymph Nodes Examined",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "regional_lymph_node_status",
+      "in": [
+       "regional_lymph_nodes_present_a",
+       "regional_lymph_nodes_present_t",
+       "regional_lymph_nodes_present_o",
+       "regional_lymph_nodes_present_c"
+      ]
+     },
+     "options": [
+      {
+       "id": "exact_number",
+       "label": "Tačan broj (navesti)",
+       "label_en": "Exact number (specify)",
+       "input": "number"
+      },
+      {
+       "id": "at_least",
+       "label": "Najmanje (navesti)",
+       "label_en": "At least (specify)",
+       "input": "number"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "regional_lymph_node_comment",
+     "label": "Komentar regionalnih limfnih čvorova",
+     "label_en": "Regional Lymph Node Comment",
+     "type": "text",
+     "required": false
+    }
+   ],
+   "note": "I"
+  },
+  {
+   "id": "distant_metastasis",
+   "title": "Udaljene metastaze",
+   "items": [
+    {
+     "id": "distant_site_involved_if_applicable",
+     "label": "Zahvaćena udaljena mesta, ako je primenljivo",
+     "label_en": "Distant Site(s) Involved, if applicable",
+     "type": "multi",
+     "required": true,
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "liver",
+       "label": "Jetra",
+       "label_en": "Liver",
+       "input": "text"
+      },
+      {
+       "id": "lung",
+       "label": "Pluća",
+       "label_en": "Lung",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ptnm",
+   "title": "pTNM klasifikacija (AJCC 8. izdanje)",
+   "items": [
+    {
+     "id": "modified_classification",
+     "label": "Modifikovana klasifikacija",
+     "label_en": "Modified Classification",
+     "type": "multi",
+     "required": true,
+     "hint": "obavezno samo ako je primenljivo",
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "y",
+       "label": "y (nakon neoadjuvantne terapije)",
+       "label_en": "y (post-neoadjuvant therapy)"
+      },
+      {
+       "id": "r",
+       "label": "r (recidiv)",
+       "label_en": "r (recurrence)"
+      }
+     ]
+    },
+    {
+     "id": "pt_category",
+     "label": "pT kategorija",
+     "label_en": "pT Category",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "there_is_no_category_of_carcinoma_in_sit",
+     "label": "Kod karcinoma nadbubrežne žlezde ne postoji kategorija karcinoma in situ (pTis).",
+     "label_en": "There is no category of carcinoma in situ (pTis) relative to carcinomas of the adrenal gland.",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "pt_not_assigned",
+       "label": "pT nije dodeljen (ne može se odrediti na osnovu dostupnih patoloških podataka)",
+       "label_en": "pT not assigned (cannot be determined based on available pathological information)"
+      },
+      {
+       "id": "pt0_no_evidence_of_primary_tum",
+       "label": "pT0: nema dokaza primarnog tumora",
+       "label_en": "pT0: No evidence of primary tumor"
+      },
+      {
+       "id": "pt1_tumor_less_than_or_equal_t",
+       "label": "pT1: tumor 5 cm ili manji u najvećoj dimenziji, bez ekstraadrenalne invazije",
+       "label_en": "pT1: Tumor less than or equal to 5 cm in greatest dimension, no extra-adrenal invasion"
+      },
+      {
+       "id": "pt2_tumor_greater_than_5_cm_no",
+       "label": "pT2: tumor veći od 5 cm, bez ekstraadrenalne invazije",
+       "label_en": "pT2: Tumor greater than 5 cm, no extra-adrenal invasion"
+      },
+      {
+       "id": "pt3_tumor_of_any_size_with_loc",
+       "label": "pT3: tumor bilo koje veličine sa lokalnom invazijom, ali bez invazije susednih organa",
+       "label_en": "pT3: Tumor of any size with local invasion, but not invading adjacent organs"
+      },
+      {
+       "id": "pt4_tumor_of_any_size_with_inv",
+       "label": "pT4: tumor bilo koje veličine sa invazijom susednih organa (bubreg, dijafragma, pankreas, slezina ili jetra) ili velikih krvnih sudova (renalna vena ili šuplja vena)",
+       "label_en": "pT4: Tumor of any size with invasion of adjacent organs (kidney, diaphragm, pancreas, spleen, or liver) or large blood vessels (renal vein or vena cava)"
+      }
+     ]
+    },
+    {
+     "id": "t_suffix",
+     "label": "T sufiks",
+     "label_en": "T Suffix",
+     "type": "choice",
+     "required": true,
+     "hint": "obavezno samo ako je primenljivo",
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "multiple_primary_synchronous_t",
+       "label": "(m) multipli sinhroni primarni tumori u istom organu",
+       "label_en": "(m) multiple primary synchronous tumors in a single organ"
+      }
+     ]
+    },
+    {
+     "id": "pn_category",
+     "label": "pN kategorija",
+     "label_en": "pN Category",
+     "type": "choice",
+     "required": true,
+     "note": "I",
+     "options": [
+      {
+       "id": "pn_not_assigned",
+       "label": "pN nije dodeljen (limfni čvorovi nisu dostavljeni ili nađeni)",
+       "label_en": "pN not assigned (no nodes submitted or found)",
+       "code": "pNX"
+      },
+      {
+       "id": "pn_not_assigned_2",
+       "label": "pN nije dodeljen (ne može se odrediti na osnovu dostupnih patoloških podataka)",
+       "label_en": "pN not assigned (cannot be determined based on available pathological information)",
+       "code": "pNX"
+      },
+      {
+       "id": "pn0_no_regional_lymph_node_met",
+       "label": "pN0: bez metastaza u regionalnim limfnim čvorovima",
+       "label_en": "pN0: No regional lymph node metastasis",
+       "code": "pN0"
+      },
+      {
+       "id": "pn1_metastasis_in_regional_lym",
+       "label": "pN1: metastaze u regionalnim limfnim čvorovima",
+       "label_en": "pN1: Metastasis in regional lymph node(s)",
+       "code": "pN1"
+      }
+     ]
+    },
+    {
+     "id": "category",
+     "label": "Kategorija",
+     "label_en": "Category",
+     "type": "choice",
+     "required": true,
+     "note": "K",
+     "hint": "obavezno samo ako je patološki potvrđeno",
+     "options": [
+      {
+       "id": "not_applicable_pm_cannot_be_de",
+       "label": "Nije primenljivo – pM se ne može odrediti iz dostavljenog materijala",
+       "label_en": "Not applicable - pM cannot be determined from the submitted specimen(s)"
+      },
+      {
+       "id": "pm1_distant_metastasis",
+       "label": "pM1: udaljene metastaze",
+       "label_en": "pM1: Distant metastasis"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "additional_findings",
+   "title": "Dodatni nalazi",
+   "items": [
+    {
+     "id": "additional_findings",
+     "label": "Dodatni nalazi",
+     "label_en": "Additional Findings",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "none_identified",
+       "label": "Nije identifikovano",
+       "label_en": "None identified",
+       "input": "text"
+      },
+      {
+       "id": "cystic_change",
+       "label": "Cistična promena",
+       "label_en": "Cystic change",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "special_studies",
+   "title": "Posebne studije",
+   "items": [
+    {
+     "id": "ki_67_labeling_index",
+     "label": "Ki-67 indeks obeležavanja",
+     "label_en": "Ki-67 Labeling Index",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "specify_percentage",
+       "label": "Navesti procenat",
+       "label_en": "Specify percentage",
+       "input": "number"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "sf1",
+       "label": "SF1 (steroidogeni faktor-1)",
+       "label_en": "SF1 (steroidogenic factor-1)"
+      },
+      {
+       "id": "melan_a",
+       "label": "Melan-A",
+       "label_en": "Melan-A",
+       "input": "text"
+      },
+      {
+       "id": "alpha_inhibin",
+       "label": "Alfa-inhibin",
+       "label_en": "Alpha-inhibin",
+       "input": "text"
+      },
+      {
+       "id": "other_2",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "p53",
+     "label": "p53",
+     "label_en": "p53",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "global_loss",
+       "label": "Globalni gubitak",
+       "label_en": "Global loss"
+      },
+      {
+       "id": "wild_type_staining",
+       "label": "Bojenje divljeg tipa (varijabilno)",
+       "label_en": "Wild-type staining (variable)"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "beta_catenin",
+     "label": "Beta-katenin",
+     "label_en": "Beta-catenin",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "nuclear_and_cytoplasmic_reacti",
+       "label": "Nuklearna i citoplazmatska reaktivnost",
+       "label_en": "Nuclear and cytoplasmic reactivity",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "reticulin_stain_results_and_result",
+     "label": "Rezultati bojenja na retikulin (navesti tip(ove) i rezultat(e))",
+     "label_en": "Reticulin Stain Results (specify type(s) and result(s))",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "other_ancillary_study_findings_and_resul",
+     "label": "Nalazi drugih dodatnih studija (navesti tip(ove) i rezultat(e))",
+     "label_en": "Other Ancillary Study Findings (specify type(s) and result(s))",
+     "type": "text",
+     "required": false
+    }
+   ],
+   "note": "L"
+  },
+  {
+   "id": "comments",
+   "title": "Komentari",
+   "items": [
+    {
+     "id": "comment",
+     "label": "Komentar(i)",
+     "label_en": "Comment(s)",
+     "type": "text",
+     "required": true
+    }
+   ]
+  }
+ ]
+}

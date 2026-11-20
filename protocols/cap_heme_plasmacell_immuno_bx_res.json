@@ -1,0 +1,423 @@
+{
+ "id": "heme_plasmacell_immuno_bx_res",
+ "title": "Neoplazme plazma ćelija i bolesti depozicije imunoglobulina",
+ "report_title": "Sinoptički izveštaj: neoplazme plazma ćelija i bolesti depozicije imunoglobulina",
+ "source": "CAP Heme.PlasmaCell_Immuno.Bx.Res 1.0.0.1",
+ "version": "1.0.0.1-sr1-auto",
+ "staging": "",
+ "summary": null,
+ "category": "Hematologija",
+ "kind": "Resekcija",
+ "cap_file": "Heme.PlasmaCell_Immuno.Bx.Res_1.0.0.1.REL_CAPCP.docx",
+ "auto_converted": true,
+ "notes": {},
+ "sections": [
+  {
+   "id": "tumor",
+   "title": "Tumor",
+   "items": [
+    {
+     "id": "site_of_tumor_involvement_in_sample",
+     "label": "Mesta zahvatanja tumorom u uzorku",
+     "label_en": "Site(s) of Tumor Involvement in Sample",
+     "type": "multi",
+     "required": true,
+     "note": "A",
+     "options": [
+      {
+       "id": "bone_marrow",
+       "label": "Koštana srž (neciljana)",
+       "label_en": "Bone marrow (non-targeted)"
+      },
+      {
+       "id": "bone",
+       "label": "Kost (ciljana biopsija, navesti lokalizaciju)",
+       "label_en": "Bone (targeted biopsy, specify location)",
+       "input": "text"
+      },
+      {
+       "id": "lymph_node",
+       "label": "Limfni čvor (ciljana biopsija, navesti lokalizaciju)",
+       "label_en": "Lymph node (targeted biopsy, specify location)",
+       "input": "text"
+      },
+      {
+       "id": "extranodal_mucosal_site",
+       "label": "Ekstranodalno / mukozno mesto (ciljana biopsija, navesti lokalizaciju)",
+       "label_en": "Extranodal / mucosal site (targeted biopsy, specify location)",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "specify_percent_involvement_of_clonal_ce",
+     "label": "Navesti procenat zahvatanja klonskim ćelijama, ako je moguće",
+     "label_en": "Specify Percent Involvement of Clonal Cells, if possible",
+     "type": "text",
+     "required": true,
+     "show_if": {
+      "item": "site_of_tumor_involvement_in_sample",
+      "in": [
+       "bone_marrow"
+      ]
+     }
+    },
+    {
+     "id": "specify_percent_involvement_of_clonal_ce_2",
+     "label": "Navesti procenat zahvatanja klonskim ćelijama, ako je moguće",
+     "label_en": "Specify Percent Involvement of Clonal Cells, if possible",
+     "type": "text",
+     "required": true,
+     "show_if": {
+      "item": "site_of_tumor_involvement_in_sample",
+      "in": [
+       "bone_marrow"
+      ]
+     }
+    },
+    {
+     "id": "final_integrated_diagnosis",
+     "label": "Konačna integrisana dijagnoza",
+     "label_en": "Final Integrated Diagnosis",
+     "type": "header",
+     "required": true,
+     "note": "B"
+    },
+    {
+     "id": "plasma_cell_neoplasms_and_other_diseases",
+     "label": "Neoplazme plazma ćelija i druge bolesti sa paraproteinima",
+     "label_en": "Plasma cell neoplasms and other diseases with paraproteins",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "plasma_cell_neoplasms_solitary",
+       "label": "Neoplazme plazma ćelija – solitarni plazmocitom kosti",
+       "label_en": "Plasma cell neoplasms – solitary plasmacytoma of bone"
+      },
+      {
+       "id": "plasma_cell_neoplasms_extramed",
+       "label": "Neoplazme plazma ćelija – ekstramedularni plazmocitom",
+       "label_en": "Plasma cell neoplasms – extramedullary plasmacytoma"
+      },
+      {
+       "id": "plasma_cell_neoplasms_plasma_c",
+       "label": "Neoplazme plazma ćelija – neoplazma plazma ćelija koja zahvata koštanu srž (potrebni klinički podaci)",
+       "label_en": "Plasma cell neoplasms – plasma cell neoplasm involving bone marrow (clinical information required)"
+      },
+      {
+       "id": "plasma_cell_neoplasms_plasma_c_2",
+       "label": "Neoplazme plazma ćelija – plazmocitni mijelom / multipli mijelom",
+       "label_en": "Plasma cell neoplasms – plasma cell myeloma / multiple myeloma"
+      },
+      {
+       "id": "plasma_cell_neoplasms_smolderi",
+       "label": "Neoplazme plazma ćelija – tinjajući (asimptomatski) mijelom",
+       "label_en": "Plasma cell neoplasms – smoldering (asymptomatic) myeloma"
+      },
+      {
+       "id": "plasma_cell_neoplasms_plasma_c_3",
+       "label": "Neoplazme plazma ćelija – plazmocitna leukemija",
+       "label_en": "Plasma cell neoplasms – plasma cell leukemia"
+      },
+      {
+       "id": "plasma_cell_neoplasms_other_pl",
+       "label": "Neoplazme plazma ćelija – druga neoplazma plazma ćelija (navesti)",
+       "label_en": "Plasma cell neoplasms – other plasma cell neoplasm (specify)",
+       "input": "text"
+      },
+      {
+       "id": "immunoglobulin_related_amyloid",
+       "label": "Amiloidoza povezana sa imunoglobulinom (AL) – sistemska AL amiloidoza",
+       "label_en": "Immunoglobulin-related (AL) amyloidosis – systemic AL amyloidosis"
+      },
+      {
+       "id": "immunoglobulin_related_amyloid_2",
+       "label": "Amiloidoza povezana sa imunoglobulinom (AL) – lokalizovana AL amiloidoza",
+       "label_en": "Immunoglobulin-related (AL) amyloidosis – localized AL amyloidosis"
+      },
+      {
+       "id": "immunoglobulin_related_amyloid_3",
+       "label": "Amiloidoza povezana sa imunoglobulinom (AL) – amiloidoza teških lanaca",
+       "label_en": "Immunoglobulin-related (AL) amyloidosis – heavy chain amyloidosis"
+      },
+      {
+       "id": "monoclonal_immunoglobulin_depo",
+       "label": "Bolesti depozicije monoklonskih imunoglobulina – bolest depozicije lakih lanaca",
+       "label_en": "Monoclonal immunoglobulin deposition diseases – light chain deposition disease"
+      },
+      {
+       "id": "monoclonal_immunoglobulin_depo_2",
+       "label": "Bolesti depozicije monoklonskih imunoglobulina – bolest depozicije lakih i teških lanaca",
+       "label_en": "Monoclonal immunoglobulin deposition diseases – light and heavy chain deposition disease"
+      },
+      {
+       "id": "monoclonal_immunoglobulin_depo_3",
+       "label": "Bolesti depozicije monoklonskih imunoglobulina – bolest depozicije teških lanaca",
+       "label_en": "Monoclonal immunoglobulin deposition diseases – heavy chain deposition disease"
+      },
+      {
+       "id": "heavy_chain_diseases_mu_heavy",
+       "label": "Bolesti teških lanaca – bolest mi teških lanaca",
+       "label_en": "Heavy chain diseases – mu heavy chain disease"
+      },
+      {
+       "id": "heavy_chain_diseases_gamma_hea",
+       "label": "Bolesti teških lanaca – bolest gama teških lanaca",
+       "label_en": "Heavy chain diseases – gamma heavy chain disease"
+      },
+      {
+       "id": "heavy_chain_diseases_alpha_hea",
+       "label": "Bolesti teških lanaca – bolest alfa teških lanaca",
+       "label_en": "Heavy chain diseases – alpha heavy chain disease"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "special_studies",
+   "title": "Posebne studije",
+   "items": [
+    {
+     "id": "immunoglobulin_depositions",
+     "label": "Depoziti imunoglobulina",
+     "label_en": "Immunoglobulin Depositions",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "not_detected_on_routine_stain",
+       "label": "Nije detektovano rutinskim (H&E) bojenjem",
+       "label_en": "Not detected on routine (H&E) stain"
+      },
+      {
+       "id": "not_detected_on_congo_red_stai",
+       "label": "Nije detektovano bojenjem Kongo crvenim",
+       "label_en": "Not detected on Congo Red stain"
+      },
+      {
+       "id": "positive_for_amyloid_on_congo",
+       "label": "Pozitivno na amiloid bojenjem Kongo crvenim",
+       "label_en": "Positive for amyloid on Congo Red"
+      },
+      {
+       "id": "positive_for_non_amyloid_depos",
+       "label": "Pozitivno na neamiloidnu depoziciju (navesti)",
+       "label_en": "Positive for non-amyloid deposition (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "immunohistochemistry",
+     "label": "Imunohistohemija",
+     "label_en": "Immunohistochemistry",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "not_performed",
+       "label": "Nije urađeno",
+       "label_en": "Not performed"
+      },
+      {
+       "id": "performed",
+       "label": "Urađeno (navesti rezultate)",
+       "label_en": "Performed (specify results)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "flow_cytometry",
+     "label": "Protočna citometrija",
+     "label_en": "Flow Cytometry",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "not_performed",
+       "label": "Nije urađeno",
+       "label_en": "Not performed"
+      },
+      {
+       "id": "no_aberrancy_detected_at_level",
+       "label": "Bez aberacija na nivou osetljivosti testa",
+       "label_en": "No aberrancy detected at level of sensitivity of assay"
+      },
+      {
+       "id": "positive_for_abnormal_populati",
+       "label": "Pozitivno na abnormalnu populaciju (navesti imunofenotip, ako je moguće)",
+       "label_en": "Positive for abnormal population (specify immunophenotype, if possible)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "conventional_cytogenetics",
+     "label": "Konvencionalna citogenetika",
+     "label_en": "Conventional Cytogenetics",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "not_performed",
+       "label": "Nije urađeno",
+       "label_en": "Not performed"
+      },
+      {
+       "id": "no_valid_result_no_growth",
+       "label": "Bez validnih rezultata / bez rasta",
+       "label_en": "No valid result(s) / no growth"
+      },
+      {
+       "id": "normal_diploid_karyotype",
+       "label": "Normalan diploidan kariotip",
+       "label_en": "Normal diploid karyotype"
+      },
+      {
+       "id": "abnormal_karyotype",
+       "label": "Abnormalan kariotip (navesti, ako je moguće)",
+       "label_en": "Abnormal karyotype (specify, if possible)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "fluorescence_in_situ_hybridization",
+     "label": "Fluorescentna in situ hibridizacija",
+     "label_en": "Fluorescence in situ Hybridization",
+     "type": "multi",
+     "required": true,
+     "options": [
+      {
+       "id": "not_performed",
+       "label": "Nije urađeno",
+       "label_en": "Not performed"
+      },
+      {
+       "id": "normal_probes",
+       "label": "Normalne probe (navesti testirane lokuse)",
+       "label_en": "Normal probes (specify loci tested)",
+       "input": "text"
+      },
+      {
+       "id": "13q_deletion",
+       "label": "Delecija 13q (RB1)",
+       "label_en": "13q (RB1) deletion"
+      },
+      {
+       "id": "1q21_gain_amplification",
+       "label": "Dobitak / amplifikacija 1q21 (CKS1B, ADAR1)",
+       "label_en": "1q21 gain / amplification (CKS1B, ADAR1)"
+      },
+      {
+       "id": "1p32_deletion",
+       "label": "Delecija 1p32 (CDKN2C)",
+       "label_en": "1p32 deletion (CDKN2C)"
+      },
+      {
+       "id": "t_translocation",
+       "label": "translokacija t(11;14)(q13;q32) (CCND1::IGH)",
+       "label_en": "t(11;14) (q13;q32) (CCND1::IGH) translocation"
+      },
+      {
+       "id": "t_translocation_2",
+       "label": "translokacija t(4;14)(p16;q32) (FGFR3::IGH)",
+       "label_en": "t(4;14) (p16;q32) (FGFR3::IGH) translocation"
+      },
+      {
+       "id": "t_translocation_3",
+       "label": "translokacija t(14;16)(q32;q23) (IGH::MAF)",
+       "label_en": "t(14;16) (q32;q23) (IGH::MAF) translocation"
+      },
+      {
+       "id": "t_translocation_4",
+       "label": "translokacija t(6;14)(p25;q32) (CCND3::IGH)",
+       "label_en": "t(6;14) (p25;q32) (CCND3::IGH) translocation"
+      },
+      {
+       "id": "t_translocation_5",
+       "label": "translokacija t(12;14)(p13;q32) (CCND2::IGH)",
+       "label_en": "t(12;14) (p13;q32) (CCND2::IGH) translocation"
+      },
+      {
+       "id": "t_translocation_6",
+       "label": "translokacija t(14;20)(q32;q11) (IGH::MAFB)",
+       "label_en": "t(14;20) (q32;q11) (IGH::MAFB) translocation"
+      },
+      {
+       "id": "t_translocation_7",
+       "label": "translokacija t(8;14)(q24;q32) (MYC::IGH)",
+       "label_en": "t(8;14) (q24;q32) (MYC::IGH) translocation"
+      },
+      {
+       "id": "17p13_deletion",
+       "label": "Delecija 17p13 (TP53)",
+       "label_en": "17p13 (TP53) deletion"
+      },
+      {
+       "id": "abnormal_probes",
+       "label": "Abnormalne probe (navesti testirane lokuse)",
+       "label_en": "Abnormal probes (specify loci tested)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "molecular_alterations_detected",
+     "label": "Detektovane molekularne alteracije",
+     "label_en": "Molecular Alterations Detected",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "not_performed",
+       "label": "Nije urađeno",
+       "label_en": "Not performed"
+      },
+      {
+       "id": "no_alterations_detected",
+       "label": "Alteracije nisu detektovane",
+       "label_en": "No alterations detected"
+      },
+      {
+       "id": "abnormality_detected",
+       "label": "Detektovana abnormalnost (navesti)",
+       "label_en": "Abnormality detected (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "specify_molecular_alterations_assayed",
+     "label": "Navesti testirane molekularne alteracije",
+     "label_en": "Specify Molecular Alterations Assayed",
+     "type": "text",
+     "required": false
+    }
+   ],
+   "note": "C"
+  },
+  {
+   "id": "comments",
+   "title": "Komentari",
+   "items": [
+    {
+     "id": "comment",
+     "label": "Komentar(i)",
+     "label_en": "Comment(s)",
+     "type": "text",
+     "required": true
+    }
+   ]
+  }
+ ]
+}

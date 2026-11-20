@@ -1,0 +1,539 @@
+{
+ "id": "gist_bmk",
+ "title": "GIST – biomarkeri",
+ "report_title": "Sinoptički izveštaj: GIST – biomarkeri",
+ "source": "CAP GIST.Bmk 1.2.0.0",
+ "version": "1.2.0.0-sr1-auto",
+ "staging": "",
+ "summary": null,
+ "category": "Gastrointestinalni trakt",
+ "kind": "Biomarkeri",
+ "cap_file": "GIST.Bmk_1.2.0.0.REL_CAPCP.docx",
+ "auto_converted": true,
+ "notes": {},
+ "sections": [
+  {
+   "id": "gist_biomarker_tests",
+   "title": "Testovi biomarkera za GIST",
+   "items": [
+    {
+     "id": "immunohistochemical_studies",
+     "label": "Imunohistohemijske analize",
+     "label_en": "Immunohistochemical Studies",
+     "type": "header",
+     "required": true,
+     "note": "B"
+    },
+    {
+     "id": "diagnostic_immunohistochemistry",
+     "label": "Dijagnostička imunohistohemija",
+     "label_en": "Diagnostic Immunohistochemistry",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "kit",
+     "label": "KIT (CD117)",
+     "label_en": "KIT (CD117)",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "dog1",
+     "label": "DOG1 (ANO1)",
+     "label_en": "DOG1 (ANO1)",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "molecular_subtype_screening",
+     "label": "Skrining molekularnog podtipa",
+     "label_en": "Molecular Subtype Screening",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "sdha",
+     "label": "SDHA",
+     "label_en": "SDHA",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "cannot_be_interpreted_due_to_a",
+       "label": "Ne može se interpretirati zbog odsustva unutrašnje kontrole",
+       "label_en": "Cannot be interpreted due to absent internal control"
+      }
+     ]
+    },
+    {
+     "id": "sdhb",
+     "label": "SDHB",
+     "label_en": "SDHB",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "cannot_be_interpreted_due_to_a",
+       "label": "Ne može se interpretirati zbog odsustva unutrašnje kontrole",
+       "label_en": "Cannot be interpreted due to absent internal control"
+      }
+     ]
+    },
+    {
+     "id": "other_ihc_studies",
+     "label": "Druge IHH analize",
+     "label_en": "Other IHC Studies",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "test_name",
+     "label": "Naziv testa (ponoviti ovo pitanje po potrebi do 10 puta)",
+     "label_en": "Test Name (repeat this question as needed up to 10 times)",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "molecular_genetic_studies",
+     "label": "Molekularno-genetske analize",
+     "label_en": "Molecular Genetic Studies",
+     "type": "header",
+     "required": true,
+     "note": "C"
+    },
+    {
+     "id": "kit_mutational_analysis",
+     "label": "Mutaciona analiza KIT",
+     "label_en": "KIT Mutational Analysis",
+     "type": "choice",
+     "required": false,
+     "note": "D",
+     "options": [
+      {
+       "id": "no_mutation_detected",
+       "label": "Mutacija nije detektovana",
+       "label_en": "No mutation detected"
+      },
+      {
+       "id": "mutation_identified",
+       "label": "Identifikovana mutacija (navesti)",
+       "label_en": "Mutation identified (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "kit_exons_assessed",
+     "label": "Analizirani egzoni KIT",
+     "label_en": "KIT Exons Assessed",
+     "type": "multi",
+     "required": false,
+     "note": "D",
+     "options": [
+      {
+       "id": "exon_8",
+       "label": "Egzon 8",
+       "label_en": "Exon 8"
+      },
+      {
+       "id": "exon_9",
+       "label": "Egzon 9",
+       "label_en": "Exon 9"
+      },
+      {
+       "id": "exon_11",
+       "label": "Egzon 11",
+       "label_en": "Exon 11"
+      },
+      {
+       "id": "exon_13",
+       "label": "Egzon 13",
+       "label_en": "Exon 13"
+      },
+      {
+       "id": "exon_14",
+       "label": "Egzon 14",
+       "label_en": "Exon 14"
+      },
+      {
+       "id": "exon_17",
+       "label": "Egzon 17",
+       "label_en": "Exon 17"
+      },
+      {
+       "id": "exon_18",
+       "label": "Egzon 18",
+       "label_en": "Exon 18"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "pdgfra_mutational_analysis",
+     "label": "Mutaciona analiza PDGFRA",
+     "label_en": "PDGFRA Mutational Analysis",
+     "type": "multi",
+     "required": false,
+     "note": "E",
+     "options": [
+      {
+       "id": "no_mutation_detected",
+       "label": "Mutacija nije detektovana",
+       "label_en": "No mutation detected"
+      },
+      {
+       "id": "pdgfra_p_asp842val_mutation_id",
+       "label": "Identifikovana mutacija PDGFRA p.Asp842Val (D842V)",
+       "label_en": "PDGFRA p.Asp842Val (D842V) mutation identified"
+      },
+      {
+       "id": "other_pdgfra_mutation_identifi",
+       "label": "Identifikovana druga mutacija PDGFRA (navesti)",
+       "label_en": "Other PDGFRA mutation identified (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "pdgfra_exons_assessed",
+     "label": "Analizirani egzoni PDGFRA",
+     "label_en": "PDGFRA Exons Assessed",
+     "type": "multi",
+     "required": false,
+     "note": "E",
+     "options": [
+      {
+       "id": "exon_12",
+       "label": "Egzon 12",
+       "label_en": "Exon 12"
+      },
+      {
+       "id": "exon_14",
+       "label": "Egzon 14",
+       "label_en": "Exon 14"
+      },
+      {
+       "id": "exon_18",
+       "label": "Egzon 18",
+       "label_en": "Exon 18"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "sdh_mutational_analysis",
+     "label": "Mutaciona analiza SDH",
+     "label_en": "SDH Mutational Analysis",
+     "type": "choice",
+     "required": false,
+     "note": "G",
+     "options": [
+      {
+       "id": "no_mutation_detected",
+       "label": "Mutacija nije detektovana",
+       "label_en": "No mutation detected"
+      },
+      {
+       "id": "mutation_identified",
+       "label": "Identifikovana mutacija (navesti)",
+       "label_en": "Mutation identified (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "nf1_mutational_analysis",
+     "label": "Mutaciona analiza NF1",
+     "label_en": "NF1 Mutational Analysis",
+     "type": "choice",
+     "required": false,
+     "note": "H",
+     "options": [
+      {
+       "id": "no_mutation_detected",
+       "label": "Mutacija nije detektovana",
+       "label_en": "No mutation detected"
+      },
+      {
+       "id": "mutation_identified",
+       "label": "Identifikovana mutacija (navesti)",
+       "label_en": "Mutation identified (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "braf_mutational_analysis",
+     "label": "Mutaciona analiza BRAF",
+     "label_en": "BRAF Mutational Analysis",
+     "type": "multi",
+     "required": false,
+     "note": "I",
+     "options": [
+      {
+       "id": "no_braf_mutation_detected",
+       "label": "Mutacija BRAF nije detektovana",
+       "label_en": "No BRAF mutation detected"
+      },
+      {
+       "id": "braf_v600e_mutation_identified",
+       "label": "Identifikovana mutacija BRAF V600E (c.1799T>A, egzon 15)",
+       "label_en": "BRAF V600E (c.1799T>A, exon 15) mutation identified"
+      },
+      {
+       "id": "other_braf_mutation_identified",
+       "label": "Identifikovana druga mutacija BRAF (navesti)",
+       "label_en": "Other BRAF mutation identified (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "braf_fusion_gene_analysis",
+     "label": "Analiza fuzionog gena BRAF",
+     "label_en": "BRAF Fusion Gene Analysis",
+     "type": "choice",
+     "required": false,
+     "note": "I",
+     "options": [
+      {
+       "id": "no_fusion_detected",
+       "label": "Fuzija nije detektovana",
+       "label_en": "No fusion detected"
+      },
+      {
+       "id": "fusion_identified",
+       "label": "Identifikovana fuzija (navesti)",
+       "label_en": "Fusion identified (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "fgfr1_fusion_gene_analysis",
+     "label": "Analiza fuzionog gena FGFR1",
+     "label_en": "FGFR1 Fusion Gene Analysis",
+     "type": "choice",
+     "required": false,
+     "note": "I",
+     "options": [
+      {
+       "id": "no_fusion_detected",
+       "label": "Fuzija nije detektovana",
+       "label_en": "No fusion detected"
+      },
+      {
+       "id": "fusion_identified",
+       "label": "Identifikovana fuzija (navesti)",
+       "label_en": "Fusion identified (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "ntrk_fusion_gene_analysis",
+     "label": "Analiza fuzionog gena NTRK",
+     "label_en": "NTRK Fusion Gene Analysis",
+     "type": "choice",
+     "required": false,
+     "note": "J",
+     "options": [
+      {
+       "id": "no_fusion_detected",
+       "label": "Fuzija nije detektovana",
+       "label_en": "No fusion detected"
+      },
+      {
+       "id": "fusion_identified",
+       "label": "Identifikovana fuzija (navesti)",
+       "label_en": "Fusion identified (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "other_gene_mutational_analysis",
+     "label": "Druga mutaciona analiza gena",
+     "label_en": "Other Gene Mutational Analysis",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "mutation_name",
+     "label": "Naziv mutacije (ponoviti ovo pitanje po potrebi do 10 puta)",
+     "label_en": "Mutation Name (repeat this question as needed up to 10 times)",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "no_mutation_detected",
+       "label": "Mutacija nije detektovana",
+       "label_en": "No mutation detected"
+      },
+      {
+       "id": "mutation_identified",
+       "label": "Identifikovana mutacija (navesti)",
+       "label_en": "Mutation identified (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "other_fusion_gene_analysis",
+     "label": "Druga analiza fuzionih gena",
+     "label_en": "Other Fusion Gene Analysis",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "fusion_name",
+     "label": "Naziv fuzije (ponoviti ovo pitanje po potrebi do 10 puta)",
+     "label_en": "Fusion Name (repeat this question as needed up to 10 times)",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "no_fusion_detected",
+       "label": "Fuzija nije detektovana",
+       "label_en": "No fusion detected"
+      },
+      {
+       "id": "fusion_identified",
+       "label": "Identifikovana fuzija (navesti)",
+       "label_en": "Fusion identified (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    }
+   ],
+   "note": "A"
+  },
+  {
+   "id": "comments",
+   "title": "Komentari",
+   "items": [
+    {
+     "id": "comment",
+     "label": "Komentar(i)",
+     "label_en": "Comment(s)",
+     "type": "text",
+     "required": true
+    }
+   ]
+  }
+ ]
+}

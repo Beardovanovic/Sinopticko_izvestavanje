@@ -1,0 +1,1028 @@
+{
+ "id": "pnet_ewing",
+ "title": "Ewingov sarkom – resekcija",
+ "report_title": "Sinoptički izveštaj: ewingov sarkom – resekcija",
+ "source": "CAP PNET_Ewing 5.0.0.1",
+ "version": "5.0.0.1-sr1-auto",
+ "staging": "",
+ "summary": null,
+ "category": "Kosti i meka tkiva",
+ "kind": "Resekcija",
+ "cap_file": "PNET_Ewing_5.0.0.1.REL_CAPCP.docx",
+ "auto_converted": true,
+ "notes": {},
+ "sections": [
+  {
+   "id": "expert_consultation",
+   "title": "Ekspertska konsultacija",
+   "items": [
+    {
+     "id": "expert_consultation",
+     "label": "Ekspertska konsultacija",
+     "label_en": "Expert Consultation",
+     "type": "choice",
+     "required": false,
+     "note": "A",
+     "options": [
+      {
+       "id": "pending_completion_of_this_cap",
+       "label": "U toku – završetak ovog CAP protokola čeka ekspertsku konsultaciju",
+       "label_en": "Pending - Completion of this CAP Cancer Protocol is awaiting expert consultation"
+      },
+      {
+       "id": "completed_this_cap_cancer_prot",
+       "label": "Završeno – ovaj CAP protokol ili neki njegovi elementi urađeni su nakon ekspertske konsultacije",
+       "label_en": "Completed - This CAP Cancer Protocol or some elements have been performed following expert consultation"
+      },
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "clinical",
+   "title": "Klinički podaci",
+   "items": [
+    {
+     "id": "preresection_treatment",
+     "label": "Terapija pre resekcije",
+     "label_en": "Preresection Treatment",
+     "type": "multi",
+     "required": true,
+     "options": [
+      {
+       "id": "no_known_preresection_therapy",
+       "label": "Bez poznate terapije pre resekcije",
+       "label_en": "No known preresection therapy"
+      },
+      {
+       "id": "chemotherapy_performed",
+       "label": "Primenjena hemioterapija",
+       "label_en": "Chemotherapy performed"
+      },
+      {
+       "id": "radiation_therapy_performed",
+       "label": "Primenjena radioterapija",
+       "label_en": "Radiation therapy performed"
+      },
+      {
+       "id": "therapy_performed_type_not_spe",
+       "label": "Sprovedena terapija, tip nije naveden",
+       "label_en": "Therapy performed, type not specified"
+      },
+      {
+       "id": "not_specified",
+       "label": "Nije navedeno",
+       "label_en": "Not specified"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "specimen",
+   "title": "Preparat",
+   "items": [
+    {
+     "id": "procedure",
+     "label": "Procedura",
+     "label_en": "Procedure",
+     "type": "choice",
+     "required": true,
+     "note": "C",
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "amputation",
+       "label": "Amputacija (navesti tip)",
+       "label_en": "Amputation (specify type)",
+       "input": "text"
+      },
+      {
+       "id": "limb_salvage_procedure",
+       "label": "Procedura spasavanja ekstremiteta (navesti tip)",
+       "label_en": "Limb salvage procedure (specify type)",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "not_specified",
+       "label": "Nije navedeno",
+       "label_en": "Not specified"
+      }
+     ]
+    }
+   ],
+   "note": "B"
+  },
+  {
+   "id": "tumor",
+   "title": "Tumor",
+   "items": [
+    {
+     "id": "multiple_primary_sites",
+     "label": "Multipla primarna mesta",
+     "label_en": "Multiple Primary Sites",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "tumor_site",
+     "label": "Lokalizacija tumora",
+     "label_en": "Tumor Site",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "long_bones_of_upper_limb_scapu",
+       "label": "Duge kosti gornjeg ekstremiteta, lopatica i pripadajući zglobovi (navesti)",
+       "label_en": "Long bones of upper limb, scapula and associated joints (specify)",
+       "input": "text"
+      },
+      {
+       "id": "short_bones_of_upper_limb_and",
+       "label": "Kratke kosti gornjeg ekstremiteta i pripadajući zglobovi (navesti)",
+       "label_en": "Short bones of upper limb and associated joints (specify)",
+       "input": "text"
+      },
+      {
+       "id": "long_bones_of_lower_limb_and_a",
+       "label": "Duge kosti donjeg ekstremiteta i pripadajući zglobovi (navesti)",
+       "label_en": "Long bones of lower limb and associated joints (specify)",
+       "input": "text"
+      },
+      {
+       "id": "short_bones_of_lower_limb_and",
+       "label": "Kratke kosti donjeg ekstremiteta i pripadajući zglobovi (navesti)",
+       "label_en": "Short bones of lower limb and associated joints (specify)",
+       "input": "text"
+      },
+      {
+       "id": "overlapping_lesion_of_bones_jo",
+       "label": "Preklapajuća lezija kostiju, zglobova i zglobne hrskavice ekstremiteta (navesti)",
+       "label_en": "Overlapping lesion of bones, joints and articular cartilage of limbs (specify)",
+       "input": "text"
+      },
+      {
+       "id": "bone_of_limb_nos",
+       "label": "Kost ekstremiteta, NOS (navesti)",
+       "label_en": "Bone of limb, NOS (specify)",
+       "input": "text"
+      },
+      {
+       "id": "bones_of_skull_and_face_and_as",
+       "label": "Kosti lobanje i lica i pripadajući zglobovi (osim mandibule C41.1) (navesti)",
+       "label_en": "Bones of skull and face and associated joints (excluding mandible C41.1) (specify)",
+       "input": "text"
+      },
+      {
+       "id": "mandible",
+       "label": "Mandibula (navesti)",
+       "label_en": "Mandible (specify)",
+       "input": "text"
+      },
+      {
+       "id": "vertebral_column",
+       "label": "Kičmeni stub (osim sakruma i trtice C41.4) (navesti)",
+       "label_en": "Vertebral column (excluding sacrum and coccyx C41.4) (specify)",
+       "input": "text"
+      },
+      {
+       "id": "rib_sternum_clavicle_and_assoc",
+       "label": "Rebro, sternum, ključna kost i pripadajući zglobovi (navesti)",
+       "label_en": "Rib, sternum, clavicle and associated joints (specify)",
+       "input": "text"
+      },
+      {
+       "id": "pelvic_bones_sacrum_coccyx_and",
+       "label": "Kosti karlice, sakrum, trtica i pripadajući zglobovi (navesti)",
+       "label_en": "Pelvic bones, sacrum, coccyx and associated joints (specify)",
+       "input": "text"
+      },
+      {
+       "id": "overlapping_lesion_of_bones_jo_2",
+       "label": "Preklapajuća lezija kostiju, zglobova i zglobne hrskavice (navesti)",
+       "label_en": "Overlapping lesion of bones, joints and articular cartilage (specify)",
+       "input": "text"
+      },
+      {
+       "id": "bone_nos",
+       "label": "Kost, NOS",
+       "label_en": "Bone, NOS",
+       "input": "text"
+      },
+      {
+       "id": "heart_mediastinum_heart",
+       "label": "Srce / medijastinum – srce (navesti)",
+       "label_en": "Heart / mediastinum – heart (specify)",
+       "input": "text"
+      },
+      {
+       "id": "heart_mediastinum_anterior_med",
+       "label": "Srce / medijastinum – prednji medijastinum (navesti)",
+       "label_en": "Heart / mediastinum – anterior mediastinum (specify)",
+       "input": "text"
+      },
+      {
+       "id": "heart_mediastinum_posterior_me",
+       "label": "Srce / medijastinum – zadnji medijastinum (navesti)",
+       "label_en": "Heart / mediastinum – posterior mediastinum (specify)",
+       "input": "text"
+      },
+      {
+       "id": "heart_mediastinum_mediastinum",
+       "label": "Srce / medijastinum – medijastinum, NOS",
+       "label_en": "Heart / mediastinum – mediastinum, NOS",
+       "input": "text"
+      },
+      {
+       "id": "heart_mediastinum_overlapping",
+       "label": "Srce / medijastinum – preklapajuća lezija srca, medijastinuma i pleure (navesti)",
+       "label_en": "Heart / mediastinum – overlapping lesion of heart, mediastinum and pleura (specify)",
+       "input": "text"
+      },
+      {
+       "id": "peritoneum_and_or_retroperiton",
+       "label": "Peritoneum i/ili retroperitoneum – retroperitoneum",
+       "label_en": "Peritoneum and / or retroperitoneum – retroperitoneum",
+       "input": "text"
+      },
+      {
+       "id": "peritoneum_and_or_retroperiton_2",
+       "label": "Peritoneum i/ili retroperitoneum – peritoneum, uključujući omentum i mezenterijum (navesti delove)",
+       "label_en": "Peritoneum and / or retroperitoneum – peritoneum, including omentum and mesentery (specify parts)",
+       "input": "text"
+      },
+      {
+       "id": "peritoneum_and_or_retroperiton_3",
+       "label": "Peritoneum i/ili retroperitoneum – peritoneum, NOS",
+       "label_en": "Peritoneum and / or retroperitoneum – peritoneum, NOS",
+       "input": "text"
+      },
+      {
+       "id": "other_soft_tissue_head_face_an",
+       "label": "Drugo meko tkivo – glava, lice i vrat (navesti)",
+       "label_en": "Other soft tissue – head, face, and neck (specify)",
+       "input": "text"
+      },
+      {
+       "id": "other_soft_tissue_upper_limb_a",
+       "label": "Drugo meko tkivo – gornji ekstremitet i rame (navesti)",
+       "label_en": "Other soft tissue – upper limb and shoulder (specify)",
+       "input": "text"
+      },
+      {
+       "id": "other_soft_tissue_lower_limb_a",
+       "label": "Drugo meko tkivo – donji ekstremitet i kuk (navesti)",
+       "label_en": "Other soft tissue – lower limb and hip (specify)",
+       "input": "text"
+      },
+      {
+       "id": "other_soft_tissue_thorax",
+       "label": "Drugo meko tkivo – grudni koš (navesti)",
+       "label_en": "Other soft tissue – thorax (specify)",
+       "input": "text"
+      },
+      {
+       "id": "other_soft_tissue_abdomen",
+       "label": "Drugo meko tkivo – abdomen (navesti)",
+       "label_en": "Other soft tissue – abdomen (specify)",
+       "input": "text"
+      },
+      {
+       "id": "other_soft_tissue_pelvis",
+       "label": "Drugo meko tkivo – karlica (navesti)",
+       "label_en": "Other soft tissue – pelvis (specify)",
+       "input": "text"
+      },
+      {
+       "id": "other_soft_tissue_trunk",
+       "label": "Drugo meko tkivo – trup (navesti)",
+       "label_en": "Other soft tissue – trunk (specify)",
+       "input": "text"
+      },
+      {
+       "id": "other_soft_tissue_overlapping",
+       "label": "Drugo meko tkivo – preklapajuća lezija (navesti)",
+       "label_en": "Other soft tissue – overlapping lesion (specify)",
+       "input": "text"
+      },
+      {
+       "id": "other_soft_tissue_other_nos",
+       "label": "Drugo meko tkivo – drugo, NOS",
+       "label_en": "Other soft tissue – other, NOS",
+       "input": "text"
+      },
+      {
+       "id": "not_specified",
+       "label": "Nije navedeno",
+       "label_en": "Not specified"
+      }
+     ]
+    },
+    {
+     "id": "tumor_size",
+     "label": "Veličina tumora",
+     "label_en": "Tumor Size",
+     "type": "choice",
+     "required": true,
+     "note": "C",
+     "options": [
+      {
+       "id": "greatest_dimension_in_centimet",
+       "label": "Najveća dimenzija u centimetrima (cm)",
+       "label_en": "Greatest dimension in Centimeters (cm)",
+       "input": "number",
+       "unit": "cm"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "additional_dimension_in_centimeters",
+     "label": "Dodatna dimenzija u centimetrima (cm)",
+     "label_en": "Additional Dimension in Centimeters (cm)",
+     "type": "text",
+     "required": false,
+     "show_if": {
+      "item": "tumor_size",
+      "in": [
+       "greatest_dimension_in_centimet"
+      ]
+     }
+    },
+    {
+     "id": "site_involved_by_direct_tumor_extension",
+     "label": "Mesta zahvaćena direktnim širenjem tumora",
+     "label_en": "Site(s) Involved by Direct Tumor Extension",
+     "type": "multi",
+     "required": true,
+     "options": [
+      {
+       "id": "epiphysis_or_apophysis",
+       "label": "Epifiza ili apofiza",
+       "label_en": "Epiphysis or apophysis",
+       "input": "text"
+      },
+      {
+       "id": "medullary_cavity",
+       "label": "Medularni kanal",
+       "label_en": "Medullary cavity",
+       "input": "text"
+      },
+      {
+       "id": "adjacent_soft_tissue",
+       "label": "Susedno meko tkivo",
+       "label_en": "Adjacent soft tissue",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "lymphatic_and_or_vascular_invasion",
+     "label": "Limfna i/ili vaskularna invazija",
+     "label_en": "Lymphatic and / or Vascular Invasion",
+     "type": "choice",
+     "required": true,
+     "note": "D",
+     "options": [
+      {
+       "id": "not_identified",
+       "label": "Nije identifikovano",
+       "label_en": "Not identified",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "treatment_effect",
+     "label": "Efekat terapije",
+     "label_en": "Treatment Effect",
+     "type": "header",
+     "required": true,
+     "note": "E"
+    },
+    {
+     "id": "treatment_effect_includes_necrosis_fibro",
+     "label": "Efekat terapije uključuje nekrozu, fibrozu i druge promene povezane sa terapijom.",
+     "label_en": "Treatment effect includes necrosis, fibrosis and other treatment related changes.",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo (bez terapije pre resekcije)",
+       "label_en": "Not applicable (no preresection therapy)"
+      },
+      {
+       "id": "not_identified",
+       "label": "Nije identifikovano",
+       "label_en": "Not identified",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "percentage_of_treatment_effect",
+     "label": "Procenat efekta terapije",
+     "label_en": "Percentage of Treatment Effect",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "treatment_effect_includes_necrosis_fibro",
+      "in": [
+       "not_identified"
+      ]
+     },
+     "options": [
+      {
+       "id": "specify_percentage",
+       "label": "Navesti procenat",
+       "label_en": "Specify percentage",
+       "input": "number"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined"
+      }
+     ]
+    },
+    {
+     "id": "tumor_comment",
+     "label": "Komentar tumora",
+     "label_en": "Tumor Comment",
+     "type": "text",
+     "required": false
+    }
+   ]
+  },
+  {
+   "id": "margins",
+   "title": "Margine",
+   "items": [
+    {
+     "id": "margin_status",
+     "label": "Status margina",
+     "label_en": "Margin Status",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "all_margins_negative_for_tumor",
+       "label": "Sve margine negativne na tumor",
+       "label_en": "All margins negative for tumor"
+      },
+      {
+       "id": "tumor_present_at_margin",
+       "label": "Tumor prisutan na margini",
+       "label_en": "Tumor present at margin"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "closest_margin_to_tumor",
+     "label": "Najbliža margina tumoru",
+     "label_en": "Closest Margin(s) to Tumor",
+     "type": "multi",
+     "required": true,
+     "show_if": {
+      "item": "margin_status",
+      "in": [
+       "all_margins_negative_for_tumor"
+      ]
+     },
+     "options": [
+      {
+       "id": "bone",
+       "label": "Kost (navesti)",
+       "label_en": "Bone (specify)",
+       "input": "text"
+      },
+      {
+       "id": "soft_tissue",
+       "label": "Meko tkivo (navesti)",
+       "label_en": "Soft tissue (specify)",
+       "input": "text"
+      },
+      {
+       "id": "parenchymal",
+       "label": "Parenhimska (navesti)",
+       "label_en": "Parenchymal (specify)",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "distance_from_tumor_to_closest_margin",
+     "label": "Udaljenost tumora od najbliže margine",
+     "label_en": "Distance from Tumor to Closest Margin",
+     "type": "header",
+     "required": true,
+     "show_if": {
+      "item": "margin_status",
+      "in": [
+       "all_margins_negative_for_tumor"
+      ]
+     }
+    },
+    {
+     "id": "specify_in_centimeters",
+     "label": "Navesti u centimetrima (cm)",
+     "label_en": "Specify in Centimeters (cm)",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "margin_status",
+      "in": [
+       "all_margins_negative_for_tumor"
+      ]
+     },
+     "options": [
+      {
+       "id": "exact_distance",
+       "label": "Tačna udaljenost",
+       "label_en": "Exact distance",
+       "input": "number",
+       "unit": "cm"
+      },
+      {
+       "id": "greater_than",
+       "label": "Veće od",
+       "label_en": "Greater than",
+       "input": "number",
+       "unit": "cm"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "margin_involved_by_tumor",
+     "label": "Margine zahvaćene tumorom",
+     "label_en": "Margin(s) Involved by Tumor",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "margin_status",
+      "in": [
+       "tumor_present_at_margin"
+      ]
+     },
+     "options": [
+      {
+       "id": "specify_involved_margin",
+       "label": "Navesti zahvaćene margine",
+       "label_en": "Specify involved margin(s)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "margin_comment",
+     "label": "Komentar margina",
+     "label_en": "Margin Comment",
+     "type": "text",
+     "required": false
+    }
+   ],
+   "note": "F"
+  },
+  {
+   "id": "regional_lymph_nodes",
+   "title": "Regionalni limfni čvorovi",
+   "items": [
+    {
+     "id": "regional_lymph_node_status",
+     "label": "Status regionalnih limfnih čvorova",
+     "label_en": "Regional Lymph Node Status",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo (regionalni limfni čvorovi nisu dostavljeni ili nađeni)",
+       "label_en": "Not applicable (no regional lymph nodes submitted or found)"
+      },
+      {
+       "id": "regional_lymph_nodes_present_a",
+       "label": "Regionalni limfni čvorovi prisutni – svi regionalni limfni čvorovi negativni na tumor",
+       "label_en": "Regional lymph nodes present – all regional lymph nodes negative for tumor"
+      },
+      {
+       "id": "regional_lymph_nodes_present_t",
+       "label": "Regionalni limfni čvorovi prisutni – tumor prisutan u regionalnim limfnim čvorovima",
+       "label_en": "Regional lymph nodes present – tumor present in regional lymph node(s)"
+      },
+      {
+       "id": "regional_lymph_nodes_present_o",
+       "label": "Regionalni limfni čvorovi prisutni – drugo (navesti)",
+       "label_en": "Regional lymph nodes present – other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "regional_lymph_nodes_present_c",
+       "label": "Regionalni limfni čvorovi prisutni – ne može se odrediti (objasniti)",
+       "label_en": "Regional lymph nodes present – cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "number_of_lymph_nodes_with_tumor",
+     "label": "Broj limfnih čvorova sa tumorom",
+     "label_en": "Number of Lymph Nodes with Tumor",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "regional_lymph_node_status",
+      "in": [
+       "regional_lymph_nodes_present_t"
+      ]
+     },
+     "options": [
+      {
+       "id": "exact_number",
+       "label": "Tačan broj (navesti)",
+       "label_en": "Exact number (specify)",
+       "input": "number"
+      },
+      {
+       "id": "at_least",
+       "label": "Najmanje (navesti)",
+       "label_en": "At least (specify)",
+       "input": "number"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "number_of_lymph_nodes_examined",
+     "label": "Broj pregledanih limfnih čvorova",
+     "label_en": "Number of Lymph Nodes Examined",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "regional_lymph_node_status",
+      "in": [
+       "regional_lymph_nodes_present_a",
+       "regional_lymph_nodes_present_t",
+       "regional_lymph_nodes_present_o",
+       "regional_lymph_nodes_present_c"
+      ]
+     },
+     "options": [
+      {
+       "id": "exact_number",
+       "label": "Tačan broj",
+       "label_en": "Exact number",
+       "input": "number"
+      },
+      {
+       "id": "at_least",
+       "label": "Najmanje (navesti)",
+       "label_en": "At least (specify)",
+       "input": "number"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "number_cannot_be_determined",
+       "label": "Broj se ne može odrediti (objasniti)",
+       "label_en": "Number cannot be determined (explain)",
+       "input": "number"
+      }
+     ]
+    },
+    {
+     "id": "regional_lymph_node_comment",
+     "label": "Komentar regionalnih limfnih čvorova",
+     "label_en": "Regional Lymph Node Comment",
+     "type": "text",
+     "required": false
+    }
+   ]
+  },
+  {
+   "id": "distant_metastasis",
+   "title": "Udaljene metastaze",
+   "items": [
+    {
+     "id": "distant_site_involved_if_applicable",
+     "label": "Zahvaćena udaljena mesta, ako je primenljivo",
+     "label_en": "Distant Site(s) Involved, if applicable",
+     "type": "multi",
+     "required": true,
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "lung",
+       "label": "Pluća",
+       "label_en": "Lung",
+       "input": "text"
+      },
+      {
+       "id": "bone",
+       "label": "Kost",
+       "label_en": "Bone",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ptnm",
+   "title": "pTNM klasifikacija (AJCC 8. izdanje)",
+   "items": [
+    {
+     "id": "the_ajcc_staging_systems_for_bone_and_so",
+     "label": "Za patološko stadijumiranje mogu se, po želji, koristiti AJCC sistemi stadijumiranja tumora kostiju i mekih tkiva.",
+     "label_en": "The AJCC staging systems for bone and soft tissue based tumors may be used for pathologic staging if desired.",
+     "type": "header",
+     "required": true
+    }
+   ]
+  },
+  {
+   "id": "special_studies",
+   "title": "Posebne studije",
+   "items": [
+    {
+     "id": "results_of_these_studies_may_not_be_avai",
+     "label": "Rezultati ovih analiza možda neće biti dostupni u vreme konačnog izveštaja",
+     "label_en": "Results of these studies may not be available at the time of the final report",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "immunohistochemistry",
+     "label": "Imunohistohemija (navesti)",
+     "label_en": "Immunohistochemistry (specify)",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "cytogenetic_findings",
+     "label": "Citogenetski nalazi",
+     "label_en": "Cytogenetic Findings",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "not_performed",
+       "label": "Nije urađeno",
+       "label_en": "Not performed",
+       "input": "text"
+      },
+      {
+       "id": "ewsr1_rearrangement_fusion_par",
+       "label": "Rearanžiranje EWSR1, fuzioni partner nepoznat",
+       "label_en": "EWSR1 rearrangement, fusion partner not known"
+      },
+      {
+       "id": "ewsr1_fli1_gene_rearrangement",
+       "label": "Rearanžiranje gena EWSR1-FLI1",
+       "label_en": "EWSR1-FLI1 gene rearrangement"
+      },
+      {
+       "id": "ewsr1_erg_gene_rearrangement",
+       "label": "Rearanžiranje gena EWSR1-ERG",
+       "label_en": "EWSR1-ERG gene rearrangement"
+      },
+      {
+       "id": "other_ewsr1_gene_rearrangement",
+       "label": "Drugo rearanžiranje gena EWSR1 (navesti)",
+       "label_en": "Other EWSR1 gene rearrangement (specify)",
+       "input": "text"
+      },
+      {
+       "id": "non_ewsr1_variant_translocatio",
+       "label": "Varijantna translokacija bez EWSR1 (navesti)",
+       "label_en": "Non-EWSR1 variant translocation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "no_rearrangement_identified",
+       "label": "Rearanžiranje nije identifikovano",
+       "label_en": "No rearrangement identified"
+      },
+      {
+       "id": "not_known",
+       "label": "Nije poznato",
+       "label_en": "Not known"
+      }
+     ]
+    },
+    {
+     "id": "method_for_cytogenetic_studies",
+     "label": "Metoda citogenetskih analiza",
+     "label_en": "Method for Cytogenetic Studies",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo (citogenetske analize nisu urađene)",
+       "label_en": "Not applicable (Cytogenetic Studies not performed)"
+      },
+      {
+       "id": "conventional_karyotyping",
+       "label": "Konvencionalna kariotipizacija",
+       "label_en": "Conventional karyotyping"
+      },
+      {
+       "id": "fluorescent_in_situ_hybridizat",
+       "label": "Fluorescentna in situ hibridizacija (FISH)",
+       "label_en": "Fluorescent in situ hybridization (FISH)"
+      },
+      {
+       "id": "reverse_transcriptase_polymera",
+       "label": "Reverzna transkripcija i lančana reakcija polimeraze (RT-PCR)",
+       "label_en": "Reverse transcriptase polymerase chain reaction (RT-PCR)"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "not_known",
+       "label": "Nije poznato",
+       "label_en": "Not known"
+      }
+     ]
+    }
+   ],
+   "note": "H"
+  },
+  {
+   "id": "additional_findings",
+   "title": "Dodatni nalazi",
+   "items": [
+    {
+     "id": "additional_findings",
+     "label": "Dodatni nalazi (navesti)",
+     "label_en": "Additional Findings (specify)",
+     "type": "text",
+     "required": false
+    }
+   ]
+  },
+  {
+   "id": "comments",
+   "title": "Komentari",
+   "items": [
+    {
+     "id": "comment",
+     "label": "Komentar(i)",
+     "label_en": "Comment(s)",
+     "type": "text",
+     "required": true
+    }
+   ]
+  }
+ ]
+}

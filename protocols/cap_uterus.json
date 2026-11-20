@@ -1,0 +1,2693 @@
+{
+ "id": "uterus",
+ "title": "Endometrijum – karcinom",
+ "report_title": "Sinoptički izveštaj: endometrijum – karcinom",
+ "source": "CAP Uterus 5.1.0.0",
+ "version": "5.1.0.0-sr1-auto",
+ "staging": "AJCC 8, FIGO 2009 Staging (2018 Annual Report), FIGO 2023 Staging",
+ "summary": "tnm",
+ "category": "Ginekologija",
+ "kind": "Resekcija",
+ "cap_file": "Uterus_5.1.0.0.REL.CAPCP.docx",
+ "auto_converted": true,
+ "notes": {},
+ "sections": [
+  {
+   "id": "clinical",
+   "title": "Klinički podaci",
+   "items": [
+    {
+     "id": "clinical_history",
+     "label": "Klinička anamneza",
+     "label_en": "Clinical History",
+     "type": "multi",
+     "required": false,
+     "note": "A",
+     "options": [
+      {
+       "id": "lynch_syndrome",
+       "label": "Linčov sindrom",
+       "label_en": "Lynch syndrome"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "specimen",
+   "title": "Preparat",
+   "items": [
+    {
+     "id": "procedure",
+     "label": "Procedura",
+     "label_en": "Procedure",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "for_information_about_lymph_node_samplin",
+     "label": "Za podatke o uzorkovanju limfnih čvorova videti odeljak o regionalnim limfnim čvorovima.",
+     "label_en": "For information about lymph node sampling, please refer to the Regional Lymph Node section.",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "total_hysterectomy",
+       "label": "Totalna histerektomija",
+       "label_en": "Total hysterectomy"
+      },
+      {
+       "id": "supracervical_hysterectomy",
+       "label": "Supracervikalna histerektomija",
+       "label_en": "Supracervical hysterectomy"
+      },
+      {
+       "id": "radical_hysterectomy",
+       "label": "Radikalna histerektomija",
+       "label_en": "Radical hysterectomy",
+       "input": "text"
+      },
+      {
+       "id": "bilateral_salpingo_oophorectom",
+       "label": "Obostrana salpingo-ooforektomija",
+       "label_en": "Bilateral salpingo-oophorectomy"
+      },
+      {
+       "id": "right_salpingo_oophorectomy",
+       "label": "Desna salpingo-ooforektomija",
+       "label_en": "Right salpingo-oophorectomy"
+      },
+      {
+       "id": "left_salpingo_oophorectomy",
+       "label": "Leva salpingo-ooforektomija",
+       "label_en": "Left salpingo-oophorectomy"
+      },
+      {
+       "id": "salpingo_oophorectomy_side_not",
+       "label": "Salpingo-ooforektomija, strana nije navedena",
+       "label_en": "Salpingo-oophorectomy, side not specified"
+      },
+      {
+       "id": "right_oophorectomy",
+       "label": "Desna ooforektomija",
+       "label_en": "Right oophorectomy"
+      },
+      {
+       "id": "left_oophorectomy",
+       "label": "Leva ooforektomija",
+       "label_en": "Left oophorectomy"
+      },
+      {
+       "id": "oophorectomy_side_not_specifie",
+       "label": "Ooforektomija, strana nije navedena",
+       "label_en": "Oophorectomy, side not specified"
+      },
+      {
+       "id": "bilateral_salpingectomy",
+       "label": "Obostrana salpingektomija",
+       "label_en": "Bilateral salpingectomy"
+      },
+      {
+       "id": "right_salpingectomy",
+       "label": "Desna salpingektomija",
+       "label_en": "Right salpingectomy"
+      },
+      {
+       "id": "left_salpingectomy",
+       "label": "Leva salpingektomija",
+       "label_en": "Left salpingectomy"
+      },
+      {
+       "id": "salpingectomy_side_not_specifi",
+       "label": "Salpingektomija, strana nije navedena",
+       "label_en": "Salpingectomy, side not specified"
+      },
+      {
+       "id": "vaginal_cuff_resection",
+       "label": "Resekcija vaginalnog batrljka",
+       "label_en": "Vaginal cuff resection",
+       "input": "text"
+      },
+      {
+       "id": "peritoneal_biopsy",
+       "label": "Biopsija(e) peritoneuma",
+       "label_en": "Peritoneal biopsy(ies)"
+      },
+      {
+       "id": "peritoneal_pelvic_washing",
+       "label": "Peritonealni / karlični ispirak",
+       "label_en": "Peritoneal / pelvic washing"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "specimen_integrity",
+     "label": "Integritet preparata",
+     "label_en": "Specimen Integrity",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    }
+   ],
+   "note": "B"
+  },
+  {
+   "id": "tumor",
+   "title": "Tumor",
+   "items": [
+    {
+     "id": "tumor_size",
+     "label": "Veličina tumora",
+     "label_en": "Tumor Size",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "greatest_gross_dimension_in_ce",
+       "label": "Najveća makroskopska dimenzija (ako postoji masa) u centimetrima (cm)",
+       "label_en": "Greatest gross dimension (if mass) in Centimeters (cm)",
+       "input": "number",
+       "unit": "cm"
+      },
+      {
+       "id": "greatest_microscopic_dimension",
+       "label": "Najveća mikroskopska dimenzija (ako nema mase) u centimetrima (cm)",
+       "label_en": "Greatest microscopic dimension (if no mass) in Centimeters (cm)",
+       "input": "number",
+       "unit": "cm"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "additional_dimension_in_centimeters",
+     "label": "Dodatna dimenzija u centimetrima (cm)",
+     "label_en": "Additional Dimension in Centimeters (cm)",
+     "type": "text",
+     "required": false,
+     "show_if": {
+      "item": "tumor_size",
+      "in": [
+       "greatest_gross_dimension_in_ce"
+      ]
+     }
+    },
+    {
+     "id": "additional_dimension_in_centimeters_2",
+     "label": "Dodatna dimenzija u centimetrima (cm)",
+     "label_en": "Additional Dimension in Centimeters (cm)",
+     "type": "text",
+     "required": false,
+     "show_if": {
+      "item": "tumor_size",
+      "in": [
+       "greatest_microscopic_dimension"
+      ]
+     }
+    },
+    {
+     "id": "histologic_type",
+     "label": "Histološki tip",
+     "label_en": "Histologic Type",
+     "type": "choice",
+     "required": true,
+     "note": "C",
+     "options": [
+      {
+       "id": "endometrioid_carcinoma",
+       "label": "Endometrioidni karcinom",
+       "label_en": "Endometrioid carcinoma"
+      },
+      {
+       "id": "serous_carcinoma",
+       "label": "Serozni karcinom",
+       "label_en": "Serous carcinoma"
+      },
+      {
+       "id": "clear_cell_carcinoma",
+       "label": "Svetloćelijski karcinom",
+       "label_en": "Clear cell carcinoma"
+      },
+      {
+       "id": "dedifferentiated_carcinoma",
+       "label": "Dediferentovani karcinom",
+       "label_en": "Dedifferentiated carcinoma"
+      },
+      {
+       "id": "undifferentiated_carcinoma",
+       "label": "Nediferentovani karcinom",
+       "label_en": "Undifferentiated carcinoma",
+       "input": "text"
+      },
+      {
+       "id": "mesonephric_like_adenocarcinom",
+       "label": "Adenokarcinom nalik mezonefričnom",
+       "label_en": "Mesonephric-like adenocarcinoma"
+      },
+      {
+       "id": "squamous_cell_carcinoma",
+       "label": "Skvamocelularni karcinom",
+       "label_en": "Squamous cell carcinoma"
+      },
+      {
+       "id": "gastric_type_carcinoma",
+       "label": "Karcinom gastričnog (gastrointestinalnog) tipa",
+       "label_en": "Gastric (gastrointestinal)-type carcinoma"
+      },
+      {
+       "id": "mixed_carcinoma",
+       "label": "Mešoviti karcinom (navesti tipove i procente)",
+       "label_en": "Mixed carcinoma (specify types and percentages)",
+       "input": "number"
+      },
+      {
+       "id": "small_cell_neuroendocrine_carc",
+       "label": "Sitnoćelijski neuroendokrini karcinom",
+       "label_en": "Small cell neuroendocrine carcinoma"
+      },
+      {
+       "id": "large_cell_neuroendocrine_carc",
+       "label": "Krupnoćelijski neuroendokrini karcinom",
+       "label_en": "Large cell neuroendocrine carcinoma"
+      },
+      {
+       "id": "other_histologic_type_not_list",
+       "label": "Drugi histološki tip koji nije naveden (navesti)",
+       "label_en": "Other histologic type not listed (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "histologic_type_comment",
+     "label": "Komentar histološkog tipa",
+     "label_en": "Histologic Type Comment",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "histologic_grade",
+     "label": "Histološki gradus",
+     "label_en": "Histologic Grade",
+     "type": "choice",
+     "required": true,
+     "note": "D",
+     "options": [
+      {
+       "id": "figo_grade_1",
+       "label": "FIGO gradus 1 (endometrioidni karcinom)",
+       "label_en": "FIGO grade 1 (endometrioid carcinoma)"
+      },
+      {
+       "id": "figo_grade_2",
+       "label": "FIGO gradus 2 (endometrioidni karcinom)",
+       "label_en": "FIGO grade 2 (endometrioid carcinoma)"
+      },
+      {
+       "id": "figo_grade_3",
+       "label": "FIGO gradus 3 (endometrioidni karcinom)",
+       "label_en": "FIGO grade 3 (endometrioid carcinoma)"
+      },
+      {
+       "id": "high_grade",
+       "label": "Visok gradus (neendometrioidni karcinom)",
+       "label_en": "High-grade (non-endometrioid carcinoma)"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_assessed",
+       "label": "Ne može se proceniti (objasniti)",
+       "label_en": "Cannot be assessed (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "molecular_type",
+     "label": "Molekularni tip",
+     "label_en": "Molecular Type",
+     "type": "multi",
+     "required": false,
+     "note": "E",
+     "options": [
+      {
+       "id": "mismatch_repair_microsatellite",
+       "label": "Status mismatch repair (MMR) / mikrosatelitske nestabilnosti (MSI)",
+       "label_en": "Mismatch Repair (MMR) / Microsatellite Instability (MSI) Status"
+      },
+      {
+       "id": "p53_status",
+       "label": "Status p53",
+       "label_en": "p53 Status"
+      },
+      {
+       "id": "pole_status",
+       "label": "Status POLE",
+       "label_en": "POLE Status"
+      }
+     ]
+    },
+    {
+     "id": "mmr_immunohistochemistry",
+     "label": "MMR imunohistohemija",
+     "label_en": "MMR Immunohistochemistry",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "molecular_type",
+      "in": [
+       "mismatch_repair_microsatellite"
+      ]
+     },
+     "options": [
+      {
+       "id": "not_performed",
+       "label": "Nije urađeno",
+       "label_en": "Not performed"
+      },
+      {
+       "id": "intact_nuclear_expression_of_m",
+       "label": "Očuvana nuklearna ekspresija MLH1, PMS2, MSH2 i MSH6",
+       "label_en": "Intact nuclear expression of MLH1, PMS2, MSH2 and MSH6"
+      },
+      {
+       "id": "loss_of_nuclear_mmr_protein_ex",
+       "label": "Gubitak nuklearne ekspresije MMR proteina",
+       "label_en": "Loss of nuclear MMR protein expression"
+      },
+      {
+       "id": "subclonal_loss_of_nuclear_mmr",
+       "label": "Subklonski gubitak nuklearne ekspresije MMR proteina",
+       "label_en": "Subclonal loss of nuclear MMR protein expression"
+      },
+      {
+       "id": "mmr_immunohistochemistry_pendi",
+       "label": "MMR imunohistohemija u toku",
+       "label_en": "MMR immunohistochemistry pending"
+      }
+     ]
+    },
+    {
+     "id": "microsatellite_instability_testing",
+     "label": "Testiranje mikrosatelitske nestabilnosti (MSI)",
+     "label_en": "Microsatellite Instability (MSI) Testing",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "molecular_type",
+      "in": [
+       "mismatch_repair_microsatellite"
+      ]
+     },
+     "options": [
+      {
+       "id": "not_performed",
+       "label": "Nije urađeno",
+       "label_en": "Not performed"
+      },
+      {
+       "id": "msi_stable",
+       "label": "MSI-stabilan (MSS)",
+       "label_en": "MSI-Stable (MSS)"
+      },
+      {
+       "id": "msi_low",
+       "label": "MSI-nizak (MSI-L)",
+       "label_en": "MSI-Low (MSI-L)"
+      },
+      {
+       "id": "msi_high",
+       "label": "MSI-visok (MSI-H)",
+       "label_en": "MSI-High (MSI-H)"
+      },
+      {
+       "id": "msi_testing_pending",
+       "label": "Testiranje MSI u toku",
+       "label_en": "MSI testing pending"
+      }
+     ]
+    },
+    {
+     "id": "msi_testing_method",
+     "label": "Metoda testiranja MSI",
+     "label_en": "MSI Testing Method",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "molecular_type",
+      "in": [
+       "mismatch_repair_microsatellite"
+      ]
+     },
+     "hint": "obavezno samo ako je primenljivo",
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo (nije urađeno)",
+       "label_en": "Not applicable (not performed)"
+      },
+      {
+       "id": "polymerase_chain_reaction",
+       "label": "Lančana reakcija polimeraze",
+       "label_en": "Polymerase chain reaction"
+      },
+      {
+       "id": "next_generation_sequencing",
+       "label": "Sekvenciranje nove generacije",
+       "label_en": "Next generation sequencing"
+      },
+      {
+       "id": "msi_testing_pending",
+       "label": "Testiranje MSI u toku",
+       "label_en": "MSI testing pending"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "p53_immunohistochemistry",
+     "label": "p53 imunohistohemija",
+     "label_en": "p53 Immunohistochemistry",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "molecular_type",
+      "in": [
+       "p53_status"
+      ]
+     },
+     "options": [
+      {
+       "id": "not_performed",
+       "label": "Nije urađeno",
+       "label_en": "Not performed"
+      },
+      {
+       "id": "normal_expression",
+       "label": "Normalna (divlji tip) ekspresija",
+       "label_en": "Normal (wild-type) expression"
+      },
+      {
+       "id": "abnormal_expression_overexpres",
+       "label": "Abnormalna (mutirana) ekspresija – prekomerna ekspresija (jaka, difuzna nuklearna ekspresija)",
+       "label_en": "Abnormal (mutated) expression – overexpression (strong, diffuse nuclear expression)"
+      },
+      {
+       "id": "abnormal_expression_null",
+       "label": "Abnormalna (mutirana) ekspresija – null (potpuno odsustvo nuklearne i citoplazmatske ekspresije; prisutna unutrašnja pozitivna kontrola)",
+       "label_en": "Abnormal (mutated) expression – null (complete lack of nuclear and cytoplasmic expression; internal positive control present)"
+      },
+      {
+       "id": "abnormal_expression_cytoplasmi",
+       "label": "Abnormalna (mutirana) ekspresija – citoplazmatsko bojenje (sa ili bez nuklearne ekspresije)",
+       "label_en": "Abnormal (mutated) expression – cytoplasmic staining (with or without nuclear expression)"
+      },
+      {
+       "id": "subclonal_abnormal_expression",
+       "label": "Subklonska abnormalna (mutirana) ekspresija – prekomerna ekspresija (jaka, difuzna nuklearna ekspresija)",
+       "label_en": "Subclonal abnormal (mutated) expression – overexpression (strong, diffuse nuclear expression)"
+      },
+      {
+       "id": "subclonal_abnormal_expression_2",
+       "label": "Subklonska abnormalna (mutirana) ekspresija – null (potpuno odsustvo nuklearne i citoplazmatske ekspresije; prisutna unutrašnja pozitivna kontrola)",
+       "label_en": "Subclonal abnormal (mutated) expression – null (complete lack of nuclear and cytoplasmic expression; internal positive control present)"
+      },
+      {
+       "id": "subclonal_abnormal_expression_3",
+       "label": "Subklonska abnormalna (mutirana) ekspresija – citoplazmatsko bojenje (sa ili bez nuklearne ekspresije)",
+       "label_en": "Subclonal abnormal (mutated) expression – cytoplasmic staining (with or without nuclear expression)"
+      },
+      {
+       "id": "p53_immunohistochemistry_pendi",
+       "label": "p53 imunohistohemija u toku",
+       "label_en": "p53 immunohistochemistry pending"
+      }
+     ]
+    },
+    {
+     "id": "tp53_mutation_testing",
+     "label": "Testiranje mutacije TP53",
+     "label_en": "TP53 Mutation Testing",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "molecular_type",
+      "in": [
+       "p53_status"
+      ]
+     },
+     "options": [
+      {
+       "id": "not_performed",
+       "label": "Nije urađeno",
+       "label_en": "Not performed"
+      },
+      {
+       "id": "wild_type",
+       "label": "Divlji tip",
+       "label_en": "Wild-type"
+      },
+      {
+       "id": "mutated",
+       "label": "Mutirano (navesti)",
+       "label_en": "Mutated (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      },
+      {
+       "id": "tp53_mutation_testing_pending",
+       "label": "Testiranje mutacije TP53 u toku",
+       "label_en": "TP53 mutation testing pending"
+      }
+     ]
+    },
+    {
+     "id": "pole_status",
+     "label": "Status POLE",
+     "label_en": "POLE Status",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "molecular_type",
+      "in": [
+       "pole_status"
+      ]
+     },
+     "options": [
+      {
+       "id": "wild_type",
+       "label": "Divlji tip",
+       "label_en": "Wild-type"
+      },
+      {
+       "id": "mutated",
+       "label": "Mutirano (navesti)",
+       "label_en": "Mutated (specify)",
+       "input": "text"
+      },
+      {
+       "id": "pole_testing_pending",
+       "label": "Testiranje POLE u toku",
+       "label_en": "POLE testing pending"
+      },
+      {
+       "id": "pole_testing_cannot_be_perform",
+       "label": "Testiranje POLE se ne može uraditi / nije dostupno",
+       "label_en": "POLE testing cannot be performed / not available"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "promise_classification",
+     "label": "ProMisE klasifikacija",
+     "label_en": "ProMisE Classification",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "pole_mutated_carcinoma",
+       "label": "Karcinom sa mutacijom POLE",
+       "label_en": "POLE-mutated carcinoma"
+      },
+      {
+       "id": "mismatch_repair_deficient_carc",
+       "label": "Karcinom sa deficijencijom mismatch repair",
+       "label_en": "Mismatch repair-deficient carcinoma"
+      },
+      {
+       "id": "p53_abnormal_carcinoma",
+       "label": "karcinom sa abnormalnim p53",
+       "label_en": "p53-abnormal carcinoma"
+      },
+      {
+       "id": "no_specific_molecular_profile",
+       "label": "Bez specifičnog molekularnog profila (NSMP)",
+       "label_en": "No specific molecular profile (NSMP)"
+      },
+      {
+       "id": "double_classifier",
+       "label": "Dvostruki klasifikator (objasniti)",
+       "label_en": "Double classifier (explain)",
+       "input": "text"
+      },
+      {
+       "id": "testing_pending",
+       "label": "Testiranje u toku (objasniti)",
+       "label_en": "Testing pending (explain)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "tcga_classification",
+     "label": "TCGA klasifikacija",
+     "label_en": "TCGA Classification",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "pole_mutated_carcinoma",
+       "label": "Karcinom sa mutacijom POLE (ultramutirani)",
+       "label_en": "POLE-mutated (ultramutated) carcinoma"
+      },
+      {
+       "id": "microsatellite_instability_hig",
+       "label": "Karcinom sa visokom mikrosatelitskom nestabilnošću (hipermutirani)",
+       "label_en": "Microsatellite instability high (hypermutated) carcinoma"
+      },
+      {
+       "id": "copy_number_low_carcinoma",
+       "label": "Karcinom sa niskim brojem kopija (copy number low)",
+       "label_en": "Copy number low carcinoma"
+      },
+      {
+       "id": "copy_number_high_carcinoma",
+       "label": "Karcinom sa visokim brojem kopija (copy number high)",
+       "label_en": "Copy number high carcinoma"
+      },
+      {
+       "id": "double_classifier",
+       "label": "Dvostruki klasifikator (objasniti)",
+       "label_en": "Double classifier (explain)",
+       "input": "text"
+      },
+      {
+       "id": "testing_pending",
+       "label": "Testiranje u toku",
+       "label_en": "Testing pending"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "myometrial_invasion",
+     "label": "Invazija miometrijuma",
+     "label_en": "Myometrial Invasion",
+     "type": "choice",
+     "required": true,
+     "note": "F",
+     "hint": "obavezno samo ako je primenljivo",
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "not_identified",
+       "label": "Nije identifikovano",
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present_inner_half",
+       "label": "Prisutno, unutrašnja polovina (manje od 50%)",
+       "label_en": "Present, inner half (less than 50%)"
+      },
+      {
+       "id": "present_outer_half",
+       "label": "Prisutno, spoljašnja polovina (50% ili više)",
+       "label_en": "Present, outer half (greater than or equal to 50%)"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "specify_percentage",
+     "label": "Navesti procenat",
+     "label_en": "Specify Percentage",
+     "type": "text",
+     "required": false,
+     "show_if": {
+      "item": "myometrial_invasion",
+      "in": [
+       "present_inner_half"
+      ]
+     }
+    },
+    {
+     "id": "myometrial_invasion_comment",
+     "label": "Komentar invazije miometrijuma",
+     "label_en": "Myometrial Invasion Comment",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "specify_percentage_2",
+     "label": "Navesti procenat",
+     "label_en": "Specify Percentage",
+     "type": "text",
+     "required": false,
+     "show_if": {
+      "item": "myometrial_invasion",
+      "in": [
+       "present_outer_half"
+      ]
+     }
+    },
+    {
+     "id": "myometrial_invasion_comment_2",
+     "label": "Komentar invazije miometrijuma",
+     "label_en": "Myometrial Invasion Comment",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "adenomyosis",
+     "label": "Adenomioza",
+     "label_en": "Adenomyosis",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "not_identified",
+       "label": "Nije identifikovano",
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present_uninvolved_by_carcinom",
+       "label": "Prisutno, nije zahvaćeno karcinomom",
+       "label_en": "Present, uninvolved by carcinoma"
+      },
+      {
+       "id": "present_involved_by_carcinoma",
+       "label": "Prisutno, zahvaćeno karcinomom",
+       "label_en": "Present, involved by carcinoma"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "uterine_serosal_involvement",
+     "label": "Zahvatanje seroze materice",
+     "label_en": "Uterine Serosal Involvement",
+     "type": "choice",
+     "required": true,
+     "note": "G",
+     "options": [
+      {
+       "id": "not_identified",
+       "label": "Nije identifikovano",
+       "label_en": "Not identified",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "lower_uterine_segment_involvement",
+     "label": "Zahvatanje donjeg uterusnog segmenta",
+     "label_en": "Lower Uterine Segment Involvement",
+     "type": "choice",
+     "required": false,
+     "note": "G",
+     "options": [
+      {
+       "id": "not_identified",
+       "label": "Nije identifikovano",
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present_non_myoinvasive",
+       "label": "Prisutno, bez invazije miometrijuma",
+       "label_en": "Present, non-myoinvasive"
+      },
+      {
+       "id": "present_myoinvasive",
+       "label": "Prisutno, sa invazijom miometrijuma",
+       "label_en": "Present, myoinvasive"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "cervical_involvement",
+     "label": "Zahvatanje grlića materice",
+     "label_en": "Cervical Involvement",
+     "type": "choice",
+     "required": true,
+     "note": "H",
+     "options": [
+      {
+       "id": "cannot_be_assessed",
+       "label": "Ne može se proceniti (supracervikalna histerektomija)",
+       "label_en": "Cannot be assessed (supracervical hysterectomy)"
+      },
+      {
+       "id": "not_identified",
+       "label": "Nije identifikovano",
+       "label_en": "Not identified"
+      },
+      {
+       "id": "cervical_stromal_invasion",
+       "label": "Invazija strome grlića materice",
+       "label_en": "Cervical stromal invasion"
+      },
+      {
+       "id": "endocervical_glandular_involve",
+       "label": "Samo zahvatanje endocervikalnih žlezda",
+       "label_en": "Endocervical glandular involvement only"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "percentage_of_cervical_wall_involved",
+     "label": "Procenat zahvaćenog zida grlića materice",
+     "label_en": "Percentage of Cervical Wall Involved",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "cervical_involvement",
+      "in": [
+       "cervical_stromal_invasion"
+      ]
+     },
+     "options": [
+      {
+       "id": "specify_percentage",
+       "label": "Navesti procenat",
+       "label_en": "Specify percentage",
+       "input": "number"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "other_tissue_organ_involvement",
+     "label": "Zahvatanje drugih tkiva / organa",
+     "label_en": "Other Tissue / Organ Involvement",
+     "type": "multi",
+     "required": true,
+     "note": "H",
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo (druga tkiva / organi nisu dostavljeni)",
+       "label_en": "Not applicable (no other tissues / organs submitted)"
+      },
+      {
+       "id": "not_identified",
+       "label": "Nije identifikovano (druga tkiva / organi dostavljeni i nisu zahvaćeni)",
+       "label_en": "Not identified (other tissues / organs submitted and not involved)"
+      },
+      {
+       "id": "right_ovary",
+       "label": "Desni jajnik",
+       "label_en": "Right ovary"
+      },
+      {
+       "id": "left_ovary",
+       "label": "Levi jajnik",
+       "label_en": "Left ovary"
+      },
+      {
+       "id": "ovary",
+       "label": "Jajnik (strana nije navedena)",
+       "label_en": "Ovary (side not specified)"
+      },
+      {
+       "id": "right_fallopian_tube",
+       "label": "Desna jajovodna tuba",
+       "label_en": "Right fallopian tube"
+      },
+      {
+       "id": "left_fallopian_tube",
+       "label": "Leva jajovodna tuba",
+       "label_en": "Left fallopian tube"
+      },
+      {
+       "id": "fallopian_tube",
+       "label": "Jajovodna tuba (strana nije navedena)",
+       "label_en": "Fallopian tube (side not specified)",
+       "input": "text"
+      },
+      {
+       "id": "right_parametrium",
+       "label": "Desni parametrijum",
+       "label_en": "Right parametrium"
+      },
+      {
+       "id": "left_parametrium",
+       "label": "Levi parametrijum",
+       "label_en": "Left parametrium"
+      },
+      {
+       "id": "parametrium",
+       "label": "Parametrijum (strana nije navedena)",
+       "label_en": "Parametrium (side not specified)"
+      },
+      {
+       "id": "pelvic_wall",
+       "label": "Zid karlice",
+       "label_en": "Pelvic wall"
+      },
+      {
+       "id": "bladder_wall_without_mucosal_i",
+       "label": "Zid mokraćne bešike bez zahvatanja sluznice",
+       "label_en": "Bladder wall without mucosal involvement"
+      },
+      {
+       "id": "bladder_wall_with_mucosal_invo",
+       "label": "Zid mokraćne bešike sa zahvatanjem sluznice",
+       "label_en": "Bladder wall with mucosal involvement"
+      },
+      {
+       "id": "bowel_wall_without_mucosal_inv",
+       "label": "Zid creva bez zahvatanja sluznice",
+       "label_en": "Bowel wall without mucosal involvement"
+      },
+      {
+       "id": "bowel_wall_with_mucosal_involv",
+       "label": "Zid creva sa zahvatanjem sluznice",
+       "label_en": "Bowel wall with mucosal involvement"
+      },
+      {
+       "id": "other_organs_tissue",
+       "label": "Drugi organi / tkiva (navesti)",
+       "label_en": "Other organs / tissue (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "peritoneal_pelvic_washings_ascitic_fluid",
+     "label": "Peritonealni / karlični ispirak / ascitna tečnost",
+     "label_en": "Peritoneal / Pelvic Washings / Ascitic Fluid",
+     "type": "choice",
+     "required": false,
+     "note": "I",
+     "options": [
+      {
+       "id": "not_submitted",
+       "label": "Nije dostavljeno",
+       "label_en": "Not submitted"
+      },
+      {
+       "id": "negative_for_malignant_cells",
+       "label": "Negativno na maligne ćelije",
+       "label_en": "Negative for malignant cells"
+      },
+      {
+       "id": "malignant_cells_present",
+       "label": "Prisutne maligne ćelije",
+       "label_en": "Malignant cells present"
+      },
+      {
+       "id": "atypical",
+       "label": "Atipično (objasniti)",
+       "label_en": "Atypical (explain)",
+       "input": "text"
+      },
+      {
+       "id": "suspicious_for_malignancy",
+       "label": "Suspektno na malignitet (objasniti)",
+       "label_en": "Suspicious for malignancy (explain)",
+       "input": "text"
+      },
+      {
+       "id": "results_pending",
+       "label": "Rezultati u toku",
+       "label_en": "Results pending"
+      }
+     ]
+    },
+    {
+     "id": "lymphatic_and_or_vascular_invasion",
+     "label": "Limfna i/ili vaskularna invazija",
+     "label_en": "Lymphatic and / or Vascular Invasion",
+     "type": "choice",
+     "required": true,
+     "note": "J",
+     "options": [
+      {
+       "id": "not_identified_less_than_or_eq",
+       "label": "Nije identifikovano – 4 ili manje žarišta",
+       "label_en": "Not identified – less than or equal to 4 foci"
+      },
+      {
+       "id": "not_identified_greater_than_or",
+       "label": "Nije identifikovano – 5 ili više žarišta",
+       "label_en": "Not identified – greater than or equal to 5 foci"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "specify_number_of_foci",
+     "label": "Navesti broj žarišta",
+     "label_en": "Specify Number of Foci",
+     "type": "text",
+     "required": true,
+     "show_if": {
+      "item": "lymphatic_and_or_vascular_invasion",
+      "in": [
+       "not_identified_less_than_or_eq"
+      ]
+     }
+    },
+    {
+     "id": "tumor_comment",
+     "label": "Komentar tumora",
+     "label_en": "Tumor Comment",
+     "type": "text",
+     "required": false
+    }
+   ]
+  },
+  {
+   "id": "margins",
+   "title": "Margine",
+   "items": [
+    {
+     "id": "margin_status",
+     "label": "Status margina",
+     "label_en": "Margin Status",
+     "type": "choice",
+     "required": true,
+     "hint": "obavezno samo ako su grlić i/ili parametrijum / paracerviks zahvaćeni karcinomom",
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "all_margins_negative_for_carci",
+       "label": "Sve margine negativne na karcinom",
+       "label_en": "All margins negative for carcinoma"
+      },
+      {
+       "id": "carcinoma_present_at_margin",
+       "label": "Karcinom prisutan na margini",
+       "label_en": "Carcinoma present at margin"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "closest_margin_to_carcinoma",
+     "label": "Najbliža margina karcinomu",
+     "label_en": "Closest Margin(s) to Carcinoma",
+     "type": "multi",
+     "required": false,
+     "show_if": {
+      "item": "margin_status",
+      "in": [
+       "all_margins_negative_for_carci"
+      ]
+     },
+     "options": [
+      {
+       "id": "ectocervical",
+       "label": "Ektocervikalna (navesti lokalizaciju, ako je moguće)",
+       "label_en": "Ectocervical (specify location, if possible)",
+       "input": "text"
+      },
+      {
+       "id": "vaginal_cuff",
+       "label": "Vaginalni batrljak (navesti lokalizaciju, ako je moguće)",
+       "label_en": "Vaginal cuff (specify location, if possible)",
+       "input": "text"
+      },
+      {
+       "id": "parametrial",
+       "label": "Parametrijalna (navesti lokalizaciju, ako je moguće)",
+       "label_en": "Parametrial (specify location, if possible)",
+       "input": "text"
+      },
+      {
+       "id": "paracervical",
+       "label": "Paracervikalna (navesti lokalizaciju, ako je moguće)",
+       "label_en": "Paracervical (specify location, if possible)",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "distance_from_carcinoma_to_closest_margi",
+     "label": "Udaljenost karcinoma od najbliže margine",
+     "label_en": "Distance from Carcinoma to Closest Margin",
+     "type": "header",
+     "required": false,
+     "show_if": {
+      "item": "margin_status",
+      "in": [
+       "all_margins_negative_for_carci"
+      ]
+     }
+    },
+    {
+     "id": "specify_in_millimeters",
+     "label": "Navesti u milimetrima (mm)",
+     "label_en": "Specify in Millimeters (mm)",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "margin_status",
+      "in": [
+       "all_margins_negative_for_carci"
+      ]
+     },
+     "options": [
+      {
+       "id": "exact_distance",
+       "label": "Tačna udaljenost",
+       "label_en": "Exact distance",
+       "input": "number",
+       "unit": "mm"
+      },
+      {
+       "id": "at_least",
+       "label": "Najmanje",
+       "label_en": "At least",
+       "input": "number",
+       "unit": "mm"
+      },
+      {
+       "id": "less_than",
+       "label": "Manje od",
+       "label_en": "Less than",
+       "input": "number",
+       "unit": "mm"
+      },
+      {
+       "id": "less_than_1_mm",
+       "label": "Manje od 1 mm",
+       "label_en": "Less than 1 mm"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "margin_involved_by_carcinoma",
+     "label": "Margine zahvaćene karcinomom",
+     "label_en": "Margin(s) Involved by Carcinoma",
+     "type": "multi",
+     "required": true,
+     "show_if": {
+      "item": "margin_status",
+      "in": [
+       "carcinoma_present_at_margin"
+      ]
+     },
+     "options": [
+      {
+       "id": "ectocervical",
+       "label": "Ektocervikalna (navesti lokalizaciju, ako je moguće)",
+       "label_en": "Ectocervical (specify location, if possible)",
+       "input": "text"
+      },
+      {
+       "id": "vaginal_cuff",
+       "label": "Vaginalni batrljak (navesti lokalizaciju, ako je moguće)",
+       "label_en": "Vaginal cuff (specify location, if possible)",
+       "input": "text"
+      },
+      {
+       "id": "parametrial",
+       "label": "Parametrijalna (navesti lokalizaciju, ako je moguće)",
+       "label_en": "Parametrial (specify location, if possible)",
+       "input": "text"
+      },
+      {
+       "id": "paracervical",
+       "label": "Paracervikalna (navesti lokalizaciju, ako je moguće)",
+       "label_en": "Paracervical (specify location, if possible)",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "margin_comment",
+     "label": "Komentar margina",
+     "label_en": "Margin Comment",
+     "type": "text",
+     "required": false
+    }
+   ],
+   "note": "K"
+  },
+  {
+   "id": "regional_lymph_nodes",
+   "title": "Regionalni limfni čvorovi",
+   "items": [
+    {
+     "id": "regional_lymph_node_status",
+     "label": "Status regionalnih limfnih čvorova",
+     "label_en": "Regional Lymph Node Status",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo (regionalni limfni čvorovi nisu dostavljeni ili nađeni)",
+       "label_en": "Not applicable (no regional lymph nodes submitted or found)"
+      },
+      {
+       "id": "regional_lymph_nodes_present_a",
+       "label": "Regionalni limfni čvorovi prisutni – svi regionalni limfni čvorovi negativni na tumorske ćelije",
+       "label_en": "Regional lymph nodes present – all regional lymph nodes negative for tumor cells"
+      },
+      {
+       "id": "regional_lymph_nodes_present_t",
+       "label": "Regionalni limfni čvorovi prisutni – tumor prisutan u karličnim limfnim čvorovima",
+       "label_en": "Regional lymph nodes present – tumor present in pelvic lymph node(s)"
+      }
+     ]
+    },
+    {
+     "id": "pelvic_lymph_nodes",
+     "label": "Karlični limfni čvorovi",
+     "label_en": "Pelvic Lymph Nodes",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "tumor_present_in_para_aortic_l",
+       "label": "Tumor prisutan u paraaortnim limfnim čvorovima",
+       "label_en": "Tumor present in para-aortic lymph node(s)"
+      }
+     ]
+    },
+    {
+     "id": "total_number_of_pelvic_nodes_with_macrom",
+     "label": "Ukupan broj karličnih čvorova sa makrometastazom (više od 2 mm) (sentinel i nesentinel)",
+     "label_en": "Total Number of Pelvic Nodes with Macrometastasis (greater than 2 mm) (sentinel and non- sentinel)",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "exact_number",
+       "label": "Tačan broj",
+       "label_en": "Exact number",
+       "input": "number"
+      },
+      {
+       "id": "at_least",
+       "label": "Najmanje",
+       "label_en": "At least",
+       "input": "number"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      },
+      {
+       "id": "exact_number_2",
+       "label": "Tačan broj",
+       "label_en": "Exact number",
+       "input": "number"
+      },
+      {
+       "id": "at_least_2",
+       "label": "Najmanje",
+       "label_en": "At least",
+       "input": "number"
+      },
+      {
+       "id": "cannot_be_determined_2",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "number_of_pelvic_sentinel_nodes_with_mac",
+     "label": "Broj karličnih sentinel čvorova sa makrometastazom",
+     "label_en": "Number of Pelvic Sentinel Nodes with Macrometastasis",
+     "type": "choice",
+     "required": false,
+     "show_if": {
+      "item": "total_number_of_pelvic_nodes_with_macrom",
+      "in": [
+       "cannot_be_determined"
+      ]
+     },
+     "options": [
+      {
+       "id": "exact_number",
+       "label": "Tačan broj",
+       "label_en": "Exact number",
+       "input": "number"
+      },
+      {
+       "id": "at_least",
+       "label": "Najmanje",
+       "label_en": "At least",
+       "input": "number"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "number_of_pelvic_sentinel_nodes_with_mic",
+     "label": "Broj karličnih sentinel čvorova sa mikrometastazom",
+     "label_en": "Number of Pelvic Sentinel Nodes with Micrometastasis",
+     "type": "choice",
+     "required": false,
+     "show_if": {
+      "item": "total_number_of_pelvic_nodes_with_macrom",
+      "in": [
+       "cannot_be_determined_2"
+      ]
+     },
+     "options": [
+      {
+       "id": "exact_number",
+       "label": "Tačan broj",
+       "label_en": "Exact number",
+       "input": "number"
+      },
+      {
+       "id": "at_least",
+       "label": "Najmanje",
+       "label_en": "At least",
+       "input": "number"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "total_number_of_pelvic_nodes_with_isolat",
+     "label": "Ukupan broj karličnih čvorova sa izolovanim tumorskim ćelijama (0,2 mm ili manje, ili",
+     "label_en": "Total Number of Pelvic Nodes with Isolated Tumor Cells (less than or equal to 0.2 mm, or",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "clusters_of_cells_less_than_or_equal_to",
+     "label": "grupe od 200 ili manje ćelija) (navodi se samo ako je primenljivo)",
+     "label_en": "clusters of cells less than or equal to 200 cells) (reported only if applicable)",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "exact_number",
+       "label": "Tačan broj",
+       "label_en": "Exact number",
+       "input": "number"
+      },
+      {
+       "id": "at_least",
+       "label": "Najmanje",
+       "label_en": "At least",
+       "input": "number"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "number_of_pelvic_sentinel_nodes_with_iso",
+     "label": "Broj karličnih sentinel čvorova sa izolovanim tumorskim ćelijama",
+     "label_en": "Number of Pelvic Sentinel Nodes with Isolated Tumor Cells",
+     "type": "choice",
+     "required": false,
+     "show_if": {
+      "item": "clusters_of_cells_less_than_or_equal_to",
+      "in": [
+       "cannot_be_determined"
+      ]
+     },
+     "options": [
+      {
+       "id": "exact_number",
+       "label": "Tačan broj",
+       "label_en": "Exact number",
+       "input": "number"
+      },
+      {
+       "id": "at_least",
+       "label": "Najmanje",
+       "label_en": "At least",
+       "input": "number"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "laterality_of_pelvic_node_with_tumor",
+     "label": "Lateralnost karličnih čvorova sa tumorom",
+     "label_en": "Laterality of Pelvic Node(s) with Tumor",
+     "type": "multi",
+     "required": true,
+     "options": [
+      {
+       "id": "right_sentinel",
+       "label": "Desni sentinel",
+       "label_en": "Right sentinel",
+       "input": "text"
+      },
+      {
+       "id": "right_non_sentinel",
+       "label": "Desni nesentinel",
+       "label_en": "Right non-sentinel",
+       "input": "text"
+      },
+      {
+       "id": "left_sentinel",
+       "label": "Levi sentinel",
+       "label_en": "Left sentinel",
+       "input": "text"
+      },
+      {
+       "id": "left_non_sentinel",
+       "label": "Levi nesentinel",
+       "label_en": "Left non-sentinel",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "size_of_largest_pelvic_nodal_metastatic",
+     "label": "Veličina najvećeg metastatskog depozita u karličnom čvoru",
+     "label_en": "Size of Largest Pelvic Nodal Metastatic Deposit",
+     "type": "header",
+     "required": false
+    },
+    {
+     "id": "specify_in_millimeters_2",
+     "label": "Navesti u milimetrima (mm)",
+     "label_en": "Specify in Millimeters (mm)",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "specify_exact_size",
+       "label": "Navesti tačnu veličinu",
+       "label_en": "Specify exact size",
+       "input": "number",
+       "unit": "mm"
+      },
+      {
+       "id": "less_than",
+       "label": "Manje od",
+       "label_en": "Less than",
+       "input": "number",
+       "unit": "mm"
+      },
+      {
+       "id": "greater_than",
+       "label": "Veće od",
+       "label_en": "Greater than",
+       "input": "number",
+       "unit": "mm"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "para_aortic_nodes",
+     "label": "Paraaortni čvorovi",
+     "label_en": "Para-aortic Nodes",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "total_number_of_para_aortic_nodes_with_m",
+     "label": "Ukupan broj paraaortnih čvorova sa makrometastazom (više od 2 mm) (sentinel i nesentinel)",
+     "label_en": "Total Number of Para-aortic Nodes with Macrometastasis (greater than 2 mm) (sentinel and non-sentinel)",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "exact_number",
+       "label": "Tačan broj",
+       "label_en": "Exact number",
+       "input": "number"
+      },
+      {
+       "id": "at_least",
+       "label": "Najmanje",
+       "label_en": "At least",
+       "input": "number"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "number_of_para_aortic_sentinel_nodes_wit",
+     "label": "Broj paraaortnih sentinel čvorova sa makrometastazom",
+     "label_en": "Number of Para-aortic Sentinel Nodes with Macrometastasis",
+     "type": "choice",
+     "required": false,
+     "show_if": {
+      "item": "total_number_of_para_aortic_nodes_with_m",
+      "in": [
+       "cannot_be_determined"
+      ]
+     },
+     "options": [
+      {
+       "id": "exact_number",
+       "label": "Tačan broj",
+       "label_en": "Exact number",
+       "input": "number"
+      },
+      {
+       "id": "at_least",
+       "label": "Najmanje",
+       "label_en": "At least",
+       "input": "number"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "total_number_of_para_aortic_nodes_with_m_2",
+     "label": "Ukupan broj paraaortnih čvorova sa mikrometastazom (više od 0,2 mm do 2 mm",
+     "label_en": "Total Number of Para-aortic Nodes with Micrometastasis (greater than 0.2 mm up to 2 mm",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "and_or_greater_than_200_cells",
+     "label": "i/ili više od 200 ćelija) (sentinel i nesentinel)",
+     "label_en": "and / or greater than 200 cells) (sentinel and non-sentinel)",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "exact_number",
+       "label": "Tačan broj",
+       "label_en": "Exact number",
+       "input": "number"
+      },
+      {
+       "id": "at_least",
+       "label": "Najmanje",
+       "label_en": "At least",
+       "input": "number"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      },
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "exact_number_2",
+       "label": "Tačan broj",
+       "label_en": "Exact number",
+       "input": "number"
+      },
+      {
+       "id": "at_least_2",
+       "label": "Najmanje",
+       "label_en": "At least",
+       "input": "number"
+      },
+      {
+       "id": "cannot_be_determined_2",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "number_of_para_aortic_sentinel_nodes_wit_2",
+     "label": "Broj paraaortnih sentinel čvorova sa mikrometastazom",
+     "label_en": "Number of Para-aortic Sentinel Nodes with Micrometastasis",
+     "type": "choice",
+     "required": false,
+     "show_if": {
+      "item": "and_or_greater_than_200_cells",
+      "in": [
+       "cannot_be_determined"
+      ]
+     },
+     "options": [
+      {
+       "id": "exact_number",
+       "label": "Tačan broj",
+       "label_en": "Exact number",
+       "input": "number"
+      },
+      {
+       "id": "at_least",
+       "label": "Najmanje",
+       "label_en": "At least",
+       "input": "number"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "number_of_para_aortic_sentinel_nodes_wit_3",
+     "label": "Broj paraaortnih sentinel čvorova sa izolovanim tumorskim ćelijama",
+     "label_en": "Number of Para-aortic Sentinel Nodes with Isolated Tumor Cells",
+     "type": "choice",
+     "required": false,
+     "show_if": {
+      "item": "and_or_greater_than_200_cells",
+      "in": [
+       "cannot_be_determined_2"
+      ]
+     },
+     "options": [
+      {
+       "id": "exact_number",
+       "label": "Tačan broj",
+       "label_en": "Exact number",
+       "input": "number"
+      },
+      {
+       "id": "at_least",
+       "label": "Najmanje",
+       "label_en": "At least",
+       "input": "number"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "laterality_of_para_aortic_node_with_tumo",
+     "label": "Lateralnost paraaortnih čvorova sa tumorom",
+     "label_en": "Laterality of Para-aortic Node(s) with Tumor",
+     "type": "multi",
+     "required": true,
+     "options": [
+      {
+       "id": "right_sentinel",
+       "label": "Desni sentinel",
+       "label_en": "Right sentinel",
+       "input": "text"
+      },
+      {
+       "id": "right_non_sentinel",
+       "label": "Desni nesentinel",
+       "label_en": "Right non-sentinel",
+       "input": "text"
+      },
+      {
+       "id": "left_sentinel",
+       "label": "Levi sentinel",
+       "label_en": "Left sentinel",
+       "input": "text"
+      },
+      {
+       "id": "left_non_sentinel",
+       "label": "Levi nesentinel",
+       "label_en": "Left non-sentinel",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "size_of_largest_para_aortic_nodal_metast",
+     "label": "Veličina najvećeg metastatskog depozita u paraaortnom čvoru",
+     "label_en": "Size of Largest Para-aortic Nodal Metastatic Deposit",
+     "type": "header",
+     "required": false
+    },
+    {
+     "id": "specify_in_millimeters_3",
+     "label": "Navesti u milimetrima (mm)",
+     "label_en": "Specify in Millimeters (mm)",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "specify_exact_size",
+       "label": "Navesti tačnu veličinu",
+       "label_en": "Specify exact size",
+       "input": "number",
+       "unit": "mm"
+      },
+      {
+       "id": "less_than",
+       "label": "Manje od",
+       "label_en": "Less than",
+       "input": "number",
+       "unit": "mm"
+      },
+      {
+       "id": "greater_than",
+       "label": "Veće od",
+       "label_en": "Greater than",
+       "input": "number",
+       "unit": "mm"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "lymph_nodes_examined",
+     "label": "Pregledani limfni čvorovi",
+     "label_en": "Lymph Nodes Examined",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "total_number_of_pelvic_nodes_examined",
+     "label": "Ukupan broj pregledanih karličnih čvorova (sentinel i nesentinel)",
+     "label_en": "Total Number of Pelvic Nodes Examined (sentinel and non-sentinel)",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "exact_number",
+       "label": "Tačan broj",
+       "label_en": "Exact number",
+       "input": "number"
+      },
+      {
+       "id": "at_least",
+       "label": "Najmanje",
+       "label_en": "At least",
+       "input": "number"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "number_of_pelvic_sentinel_nodes_examined",
+     "label": "Broj pregledanih karličnih sentinel čvorova",
+     "label_en": "Number of Pelvic Sentinel Nodes Examined",
+     "type": "choice",
+     "required": true,
+     "hint": "obavezno samo ako je primenljivo",
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "exact_number",
+       "label": "Tačan broj",
+       "label_en": "Exact number",
+       "input": "number"
+      },
+      {
+       "id": "at_least",
+       "label": "Najmanje",
+       "label_en": "At least",
+       "input": "number"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "total_number_of_para_aortic_nodes_examin",
+     "label": "Ukupan broj pregledanih paraaortnih čvorova (sentinel i nesentinel)",
+     "label_en": "Total Number of Para-aortic Nodes Examined (sentinel and non-sentinel)",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "exact_number",
+       "label": "Tačan broj",
+       "label_en": "Exact number",
+       "input": "number"
+      },
+      {
+       "id": "at_least",
+       "label": "Najmanje",
+       "label_en": "At least",
+       "input": "number"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "number_of_para_aortic_sentinel_nodes_exa",
+     "label": "Broj pregledanih paraaortnih sentinel čvorova",
+     "label_en": "Number of Para-aortic Sentinel Nodes Examined",
+     "type": "choice",
+     "required": true,
+     "hint": "obavezno samo ako je primenljivo",
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "exact_number",
+       "label": "Tačan broj",
+       "label_en": "Exact number",
+       "input": "number"
+      },
+      {
+       "id": "at_least",
+       "label": "Najmanje",
+       "label_en": "At least",
+       "input": "number"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "regional_lymph_node_comment",
+     "label": "Komentar regionalnih limfnih čvorova",
+     "label_en": "Regional Lymph Node Comment",
+     "type": "text",
+     "required": false
+    }
+   ],
+   "note": "L"
+  },
+  {
+   "id": "distant_metastasis",
+   "title": "Udaljene metastaze",
+   "items": [
+    {
+     "id": "distant_site_involved_if_applicable",
+     "label": "Zahvaćena udaljena mesta, ako je primenljivo",
+     "label_en": "Distant Site(s) Involved, if applicable",
+     "type": "multi",
+     "required": true,
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "omentum",
+       "label": "Omentum",
+       "label_en": "Omentum",
+       "input": "text"
+      },
+      {
+       "id": "extrapelvic_peritoneum",
+       "label": "Ekstrapelvični peritoneum",
+       "label_en": "Extrapelvic peritoneum",
+       "input": "text"
+      },
+      {
+       "id": "inguinal_lymph_node",
+       "label": "Ingvinalni limfni čvorovi",
+       "label_en": "Inguinal lymph node(s)",
+       "input": "text"
+      },
+      {
+       "id": "lung",
+       "label": "Pluća",
+       "label_en": "Lung",
+       "input": "text"
+      },
+      {
+       "id": "liver",
+       "label": "Jetra",
+       "label_en": "Liver",
+       "input": "text"
+      },
+      {
+       "id": "bone",
+       "label": "Kost",
+       "label_en": "Bone",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ptnm",
+   "title": "pTNM klasifikacija (AJCC 8. izdanje)",
+   "items": [
+    {
+     "id": "modified_classification",
+     "label": "Modifikovana klasifikacija",
+     "label_en": "Modified Classification",
+     "type": "multi",
+     "required": true,
+     "hint": "obavezno samo ako je primenljivo",
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "y",
+       "label": "y (nakon neoadjuvantne terapije)",
+       "label_en": "y (post-neoadjuvant therapy)"
+      },
+      {
+       "id": "r",
+       "label": "r (recidiv)",
+       "label_en": "r (recurrence)"
+      }
+     ]
+    },
+    {
+     "id": "pt_category",
+     "label": "pT kategorija",
+     "label_en": "pT Category",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "pt_not_assigned",
+       "label": "pT nije dodeljen (ne može se odrediti na osnovu dostupnih patoloških podataka)",
+       "label_en": "pT not assigned (cannot be determined based on available pathological information)",
+       "code": "pTX"
+      },
+      {
+       "id": "pt0_no_evidence_of_primary_tum",
+       "label": "pT0: nema dokaza primarnog tumora",
+       "label_en": "pT0: No evidence of primary tumor",
+       "code": "pT0"
+      },
+      {
+       "id": "pt1a_tumor_limited_to_the_endo",
+       "label": "pT1a: tumor ograničen na endometrijum ili invadira manje od polovine miometrijuma",
+       "label_en": "pT1a: Tumor limited to the endometrium or invading less than half the myometrium",
+       "code": "pT1a"
+      },
+      {
+       "id": "pt1b_tumor_invading_one_half_o",
+       "label": "pT1b: tumor invadira polovinu ili više miometrijuma",
+       "label_en": "pT1b: Tumor invading one half or more of the myometrium",
+       "code": "pT1b"
+      },
+      {
+       "id": "pt1",
+       "label": "pT1 (potkategorija se ne može odrediti)",
+       "label_en": "pT1 (subcategory cannot be determined)",
+       "code": "pT1"
+      },
+      {
+       "id": "pt2_tumor_invading_the_stromal",
+       "label": "pT2: tumor invadira stromalno vezivno tkivo grlića, ali se ne širi van materice. NE uključuje zahvatanje endocervikalnih žlezda.",
+       "label_en": "pT2: Tumor invading the stromal connective tissue of the cervix but not extending beyond the uterus. Does NOT include endocervical glandular involvement.",
+       "code": "pT2"
+      },
+      {
+       "id": "pt3a_tumor_involving_the_seros",
+       "label": "pT3a: tumor zahvata serozu i/ili adneksa (direktno širenje ili metastaza)",
+       "label_en": "pT3a: Tumor involving the serosa and / or adnexa (direct extension or metastasis)",
+       "code": "pT3a"
+      },
+      {
+       "id": "pt3b_vaginal_involvement_or_pa",
+       "label": "pT3b: zahvatanje vagine (direktno širenje ili metastaza) ili zahvatanje parametrijuma",
+       "label_en": "pT3b: Vaginal involvement (direct extension or metastasis) or parametrial involvement",
+       "code": "pT3b"
+      },
+      {
+       "id": "pt3",
+       "label": "pT3 (potkategorija se ne može odrediti)",
+       "label_en": "pT3 (subcategory cannot be determined)",
+       "code": "pT3"
+      },
+      {
+       "id": "pt4_tumor_invading_bladder_muc",
+       "label": "pT4: tumor invadira sluznicu mokraćne bešike i/ili creva (bulozni edem nije dovoljan za klasifikaciju T4)",
+       "label_en": "pT4: Tumor invading bladder mucosa and / or bowel mucosa (bullous edema is not sufficient to classify a tumor as T4)",
+       "code": "pT4"
+      }
+     ]
+    },
+    {
+     "id": "t_suffix",
+     "label": "T sufiks",
+     "label_en": "T Suffix",
+     "type": "choice",
+     "required": true,
+     "hint": "obavezno samo ako je primenljivo",
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "multiple_primary_synchronous_t",
+       "label": "(m) multipli sinhroni primarni tumori u istom organu",
+       "label_en": "(m) multiple primary synchronous tumors in a single organ"
+      }
+     ]
+    },
+    {
+     "id": "pn_category",
+     "label": "pN kategorija",
+     "label_en": "pN Category",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "pn_not_assigned",
+       "label": "pN nije dodeljen (limfni čvorovi nisu dostavljeni ili nađeni)",
+       "label_en": "pN not assigned (no nodes submitted or found)",
+       "code": "pNX"
+      },
+      {
+       "id": "pn_not_assigned_2",
+       "label": "pN nije dodeljen (ne može se odrediti na osnovu dostupnih patoloških podataka)",
+       "label_en": "pN not assigned (cannot be determined based on available pathological information)",
+       "code": "pNX"
+      },
+      {
+       "id": "pn0_no_regional_lymph_node_met",
+       "label": "pN0: bez metastaza u regionalnim limfnim čvorovima",
+       "label_en": "pN0: No regional lymph node metastasis",
+       "code": "pN0"
+      },
+      {
+       "id": "pn0_isolated_tumor_cells_in_re",
+       "label": "pN0(i+): izolovane tumorske ćelije u regionalnim limfnim čvorovima, ne veće od 0,2 mm",
+       "label_en": "pN0(i+): Isolated tumor cells in regional lymph node(s) no greater than 0.2 mm",
+       "code": "pN0(i+)"
+      },
+      {
+       "id": "pn1mi_regional_lymph_node_meta",
+       "label": "pN1mi: metastaze u regionalnim karličnim limfnim čvorovima (veće od 0,2 mm, ali ne veće od 2,0 mm u prečniku)",
+       "label_en": "pN1mi: Regional lymph node metastasis (greater than 0.2 mm but not greater than 2.0 mm in diameter) to pelvic lymph nodes",
+       "code": "pN1mi"
+      },
+      {
+       "id": "pn1a_regional_lymph_node_metas",
+       "label": "pN1a: metastaze u regionalnim karličnim limfnim čvorovima (prečnika većeg od 2,0 mm)",
+       "label_en": "pN1a: Regional lymph node metastasis (greater than 2.0 mm in diameter) to pelvic lymph nodes",
+       "code": "pN1a"
+      },
+      {
+       "id": "pn1",
+       "label": "pN1 (potkategorija se ne može odrediti)",
+       "label_en": "pN1 (subcategory cannot be determined)",
+       "code": "pN1"
+      },
+      {
+       "id": "pn2mi_regional_lymph_node_meta",
+       "label": "pN2mi: metastaze u regionalnim paraaortnim limfnim čvorovima (veće od 0,2 mm, ali ne veće od 2,0 mm u prečniku), sa ili bez pozitivnih karličnih limfnih čvorova",
+       "label_en": "pN2mi: Regional lymph node metastasis (greater than 0.2 mm but not greater than 2.0 mm in diameter) to para-aortic lymph nodes, with or without positive pelvic lymph nodes",
+       "code": "pN2mi"
+      },
+      {
+       "id": "pn2a_regional_lymph_node_metas",
+       "label": "pN2a: metastaze u regionalnim paraaortnim limfnim čvorovima (prečnika većeg od 2,0 mm), sa ili bez pozitivnih karličnih limfnih čvorova",
+       "label_en": "pN2a: Regional lymph node metastasis (greater than 2.0 mm in diameter) to para-aortic lymph nodes, with or without positive pelvic lymph nodes",
+       "code": "pN2a"
+      },
+      {
+       "id": "pn2",
+       "label": "pN2 (potkategorija se ne može odrediti)",
+       "label_en": "pN2 (subcategory cannot be determined)",
+       "code": "pN2"
+      }
+     ]
+    },
+    {
+     "id": "n_suffix",
+     "label": "N sufiks",
+     "label_en": "N Suffix",
+     "type": "choice",
+     "required": true,
+     "hint": "obavezno samo ako je primenljivo",
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "sentinel_node_procedure",
+       "label": "(sn) procedura sentinel čvora",
+       "label_en": "(sn) Sentinel node procedure"
+      },
+      {
+       "id": "fna_or_core_biopsy",
+       "label": "(f) aspiraciona ili iglena biopsija",
+       "label_en": "(f) FNA or core biopsy"
+      }
+     ]
+    },
+    {
+     "id": "pm_category",
+     "label": "pM kategorija",
+     "label_en": "pM Category",
+     "type": "choice",
+     "required": true,
+     "hint": "obavezno samo ako je patološki potvrđeno",
+     "options": [
+      {
+       "id": "not_applicable_pm_cannot_be_de",
+       "label": "Nije primenljivo – pM se ne može odrediti iz dostavljenog materijala",
+       "label_en": "Not applicable - pM cannot be determined from the submitted specimen(s)"
+      },
+      {
+       "id": "pm1_distant_metastasis",
+       "label": "pM1: udaljene metastaze (uključujući metastaze u ingvinalnim limfnim čvorovima, intraperitonealnu bolest, pluća, jetru ili kosti) (isključuje metastaze u karličnim ili paraaortnim limfnim čvorovima, vagini, serozi materice ili adneksama)",
+       "label_en": "pM1: Distant metastasis (includes metastasis to inguinal lymph nodes, intraperitoneal disease, lung, liver, or bone). (It excludes metastasis to pelvic or para-aortic lymph nodes, vagina, uterine serosa, or adnexa)",
+       "code": "pM1"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "figo_stage",
+   "title": "FIGO stadijum",
+   "items": [
+    {
+     "id": "figo_stage",
+     "label": "FIGO stadijum (FIGO 2009 stadijumiranje / FIGO izveštaj o karcinomima 2018)",
+     "label_en": "FIGO Stage (FIGO 2009 Staging / 2018 FIGO Cancer Report)",
+     "type": "choice",
+     "required": false,
+     "note": "N",
+     "options": [
+      {
+       "id": "i_tumor_confined_to_the_corpus",
+       "label": "I: tumor ograničen na telo materice",
+       "label_en": "I: Tumor confined to the corpus uteri"
+      },
+      {
+       "id": "ia_no_or_less_than_half_myomet",
+       "label": "IA: bez invazije miometrijuma ili sa invazijom manje od polovine",
+       "label_en": "IA: No or less than half myometrial invasion"
+      },
+      {
+       "id": "ib_invasion_equal_to_or_more_t",
+       "label": "IB: invazija polovine ili više miometrijuma",
+       "label_en": "IB: Invasion equal to or more than half of the myometrium"
+      },
+      {
+       "id": "ii_tumor_invades_cervical_stro",
+       "label": "II: tumor invadira stromu grlića materice, ali se ne širi van materice",
+       "label_en": "II: Tumor invades cervical stroma, but does not extend beyond the uterus"
+      },
+      {
+       "id": "iii_local_and_or_regional_spre",
+       "label": "III: lokalno i/ili regionalno širenje tumora",
+       "label_en": "III: Local and / or regional spread of the tumor"
+      },
+      {
+       "id": "iiia_tumor_invades_the_serosa",
+       "label": "IIIA: tumor invadira serozu tela materice i/ili adneksa",
+       "label_en": "IIIA: Tumor invades the serosa of the corpus uteri and / or adnexae"
+      },
+      {
+       "id": "iiib_vaginal_and_or_parametria",
+       "label": "IIIB: zahvatanje vagine i/ili parametrijuma",
+       "label_en": "IIIB: Vaginal and / or parametrial involvement"
+      },
+      {
+       "id": "iiic_metastases_to_pelvic_and",
+       "label": "IIIC: metastaze u karličnim i/ili paraaortnim limfnim čvorovima",
+       "label_en": "IIIC: Metastases to pelvic and / or para-aortic lymph nodes"
+      },
+      {
+       "id": "iiic1_positive_pelvic_nodes",
+       "label": "IIIC1: pozitivni karlični čvorovi",
+       "label_en": "IIIC1: Positive pelvic nodes"
+      },
+      {
+       "id": "iiic2_positive_para_aortic_nod",
+       "label": "IIIC2: pozitivni paraaortni čvorovi, sa ili bez pozitivnih karličnih limfnih čvorova",
+       "label_en": "IIIC2: Positive para-aortic nodes with or without positive pelvic lymph nodes"
+      },
+      {
+       "id": "iv_tumor_invades_bladder_and_o",
+       "label": "IV: tumor invadira sluznicu mokraćne bešike i/ili creva i/ili udaljene metastaze",
+       "label_en": "IV: Tumor invades bladder and / or bowel mucosa, and / or distant metastases"
+      },
+      {
+       "id": "iva_tumor_invasion_of_bladder",
+       "label": "IVA: tumorska invazija sluznice mokraćne bešike i/ili creva",
+       "label_en": "IVA: Tumor invasion of bladder and / or bowel mucosa"
+      },
+      {
+       "id": "ivb_distant_metastasis_includi",
+       "label": "IVB: udaljene metastaze, uključujući intraabdominalne metastaze i/ili ingvinalne čvorove",
+       "label_en": "IVB: Distant metastasis, including intra-abdominal metastases and / or inguinal nodes"
+      }
+     ]
+    },
+    {
+     "id": "figo_stage_2",
+     "label": "FIGO stadijum (stadijumiranje karcinoma endometrijuma 2023)",
+     "label_en": "FIGO Stage (2023 Staging for Cancer of the Endometrium)",
+     "type": "choice",
+     "required": false,
+     "note": "N",
+     "options": [
+      {
+       "id": "i_confined_to_the_uterine_corp",
+       "label": "I: ograničen na telo materice i jajnik",
+       "label_en": "I: Confined to the uterine corpus and ovary"
+      },
+      {
+       "id": "ia_disease_limited_to_the_endo",
+       "label": "IA: bolest ograničena na endometrijum ILI neagresivni histološki tip (endometrioidni niskog gradusa) sa invazijom manje od polovine miometrijuma, bez ili sa fokalnim zahvatanjem limfovaskularnih prostora (LVSI) ILI bolest dobre prognoze",
+       "label_en": "IA: Disease limited to the endometrium OR non-aggressive histological type, i.e., low-grade endometrioid, with invasion of less than half of the myometrium with no or focal lymphovascular space involvement (LVSI) OR good prognosis disease"
+      },
+      {
+       "id": "ia1_non_aggressive_histologica",
+       "label": "IA1: neagresivni histološki tip ograničen na endometrijalni polip ILI ograničen na endometrijum",
+       "label_en": "IA1: Non-aggressive histological type limited to an endometrial polyp OR confined to the endometrium"
+      },
+      {
+       "id": "ia2_non_aggressive_histologica",
+       "label": "IA2: neagresivni histološki tipovi koji zahvataju manje od polovine miometrijuma, bez LVSI ili sa fokalnom LVSI",
+       "label_en": "IA2: Non-aggressive histological types involving less than half of the myometrium with no or focal LVSI"
+      },
+      {
+       "id": "ia3_low_grade_endometrioid_car",
+       "label": "IA3: endometrioidni karcinomi niskog gradusa ograničeni na matericu i jajnik",
+       "label_en": "IA3: Low-grade endometrioid carcinomas limited to the uterus and ovary"
+      },
+      {
+       "id": "iam_pole_mutated_endometrial_c",
+       "label": "IAm (POLEmut): karcinom endometrijuma sa mutacijom POLE, ograničen na telo materice ili sa širenjem na grlić, bez obzira na stepen LVSI ili histološki tip",
+       "label_en": "IAm (POLEmut): POLE mutated endometrial carcinoma, confined to the uterine corpus or with cervical extension, regardless of the degree of LVSI or histological type"
+      },
+      {
+       "id": "ib_non_aggressive_histological",
+       "label": "IB: neagresivni histološki tipovi sa invazijom polovine ili više miometrijuma, bez LVSI ili sa fokalnom LVSI",
+       "label_en": "IB: Non-aggressive histological types with invasion of half or more of the myometrium, and with no or focal LVSI"
+      },
+      {
+       "id": "ic_aggressive_histological_typ",
+       "label": "IC: agresivni histološki tipovi ograničeni na polip ili na endometrijum",
+       "label_en": "IC: Aggressive histological types limited to a polyp or confined to the endometrium"
+      },
+      {
+       "id": "ii_invasion_of_cervical_stroma",
+       "label": "II: invazija strome grlića bez ekstrauterinog širenja ILI sa značajnom LVSI ILI agresivni histološki tipovi sa invazijom miometrijuma",
+       "label_en": "II: Invasion of cervical stroma without extrauterine extension OR with substantial LVSI OR aggressive histological types with myometrial invasion"
+      },
+      {
+       "id": "iia_invasion_of_the_cervical_s",
+       "label": "IIA: invazija strome grlića materice kod neagresivnih histoloških tipova",
+       "label_en": "IIA: Invasion of the cervical stroma of non-aggressive histological types"
+      },
+      {
+       "id": "iib_substantial_lvsi_of_non_ag",
+       "label": "IIB: značajna LVSI kod neagresivnih histoloških tipova",
+       "label_en": "IIB: Substantial LVSI of non-aggressive histological types"
+      },
+      {
+       "id": "iic_aggressive_histological_ty",
+       "label": "IIC: agresivni histološki tipovi sa bilo kakvim zahvatanjem miometrijuma",
+       "label_en": "IIC: Aggressive histological types with any myometrial involvement"
+      },
+      {
+       "id": "iicm_p53_abnormal_endometrial",
+       "label": "IICm (p53abn): karcinom endometrijuma sa abnormalnim p53, ograničen na telo materice sa bilo kakvom invazijom miometrijuma, sa ili bez invazije grlića, bez obzira na stepen LVSI ili histološki tip",
+       "label_en": "IICm (p53abn): p53 abnormal endometrial carcinoma confined to the uterine corpus with any myometrial invasion, with or without cervical invasion, and regardless of the degree of LVSI or histological type"
+      },
+      {
+       "id": "iii_local_and_or_regional_spre",
+       "label": "III: lokalno i/ili regionalno širenje tumora bilo kog histološkog podtipa",
+       "label_en": "III: Local and / or regional spread of the tumor of any histological subtype"
+      },
+      {
+       "id": "iiia_invasion_of_uterine_seros",
+       "label": "IIIA: invazija seroze materice, adneksa ili oboje direktnim širenjem ili metastazom",
+       "label_en": "IIIA: Invasion of uterine serosa, adnexa, or both by direct extension or metastasis"
+      },
+      {
+       "id": "iiia1_spread_to_ovary_or_fallo",
+       "label": "IIIA1: širenje na jajnik ili jajovodnu tubu (osim kada su ispunjeni kriterijumi za stadijum IA3)",
+       "label_en": "IIIA1: Spread to ovary or fallopian tube (except when meeting stage IA3 criteria)"
+      },
+      {
+       "id": "iiia2_involvement_of_uterine_s",
+       "label": "IIIA2: zahvatanje subseroze materice ili širenje kroz serozu materice",
+       "label_en": "IIIA2: Involvement of uterine subserosa or spread through the uterine serosa"
+      },
+      {
+       "id": "iiib_metastasis_or_direct_spre",
+       "label": "IIIB: metastaza ili direktno širenje na vaginu i/ili parametrijum ili karlični peritoneum",
+       "label_en": "IIIB: Metastasis or direct spread to the vagina and / or to the parametria or pelvic peritoneum"
+      },
+      {
+       "id": "iiib1_metastasis_or_direct_spr",
+       "label": "IIIB1: metastaza ili direktno širenje na vaginu i/ili parametrijum",
+       "label_en": "IIIB1: Metastasis or direct spread to the vagina and / or the parametria"
+      },
+      {
+       "id": "iiib2_metastasis_to_the_pelvic",
+       "label": "IIIB2: metastaze na karličnom peritoneumu",
+       "label_en": "IIIB2: Metastasis to the pelvic peritoneum"
+      },
+      {
+       "id": "iiic_metastasis_to_pelvic_or_p",
+       "label": "IIIC: metastaze u karličnim ili paraaortnim limfnim čvorovima ili oboje",
+       "label_en": "IIIC: Metastasis to pelvic or para-aortic lymph nodes or both"
+      },
+      {
+       "id": "iiic1_metastasis_to_the_pelvic",
+       "label": "IIIC1: metastaze u karličnim limfnim čvorovima",
+       "label_en": "IIIC1: Metastasis to the pelvic lymph nodes"
+      },
+      {
+       "id": "iiic1i_micrometastasis",
+       "label": "IIIC1i: mikrometastaze (u karličnim čvorovima)",
+       "label_en": "IIIC1i: Micrometastasis (to pelvic nodes)"
+      },
+      {
+       "id": "iiic1ii_macrometastasis",
+       "label": "IIIC1ii: makrometastaze (u karličnim čvorovima)",
+       "label_en": "IIIC1ii: Macrometastasis (to pelvic nodes)"
+      },
+      {
+       "id": "iiic2_metastasis_to_para_aorti",
+       "label": "IIIC2: metastaze u paraaortnim limfnim čvorovima do nivoa renalnih krvnih sudova, sa ili bez metastaza u karličnim limfnim čvorovima",
+       "label_en": "IIIC2: Metastasis to para-aortic lymph nodes up to the renal vessels, with or without metastasis to the pelvic lymph nodes"
+      },
+      {
+       "id": "iiic2i_micrometastasis",
+       "label": "IIIC2i: mikrometastaze (u paraaortnim limfnim čvorovima do renalnih krvnih sudova, sa ili bez metastaza u karličnim čvorovima)",
+       "label_en": "IIIC2i: Micrometastasis (to para-aortic lymph nodes up to the renal vessels, with or without metastasis to the pelvic nodes)"
+      },
+      {
+       "id": "iiic2ii_macrometastasis",
+       "label": "IIIC2ii: makrometastaze (u paraaortnim limfnim čvorovima do renalnih krvnih sudova, sa ili bez metastaza u karličnim čvorovima)",
+       "label_en": "IIIC2ii: Macrometastasis (to para-aortic lymph nodes up to the renal vessels, with or without metastasis to the pelvic nodes)"
+      },
+      {
+       "id": "iv_spread_to_the_bladder_mucos",
+       "label": "IV: širenje na sluznicu mokraćne bešike i/ili sluznicu creva i/ili udaljene metastaze",
+       "label_en": "IV: Spread to the bladder mucosa and / or intestinal mucosa and / or distant metastasis"
+      },
+      {
+       "id": "iva_invasion_of_the_bladder_mu",
+       "label": "IVA: invazija sluznice mokraćne bešike i/ili creva",
+       "label_en": "IVA: Invasion of the bladder mucosa and / or intestine / bowel mucosa"
+      },
+      {
+       "id": "ivb_abdominal_peritoneal_metas",
+       "label": "IVB: abdominalne peritonealne metastaze van karlice",
+       "label_en": "IVB: Abdominal peritoneal metastasis beyond the pelvis"
+      },
+      {
+       "id": "ivc_distant_metastasis_includi",
+       "label": "IVC: udaljene metastaze, uključujući metastaze u bilo kojim ekstra- ili intraabdominalnim limfnim čvorovima iznad renalnih krvnih sudova, plućima, jetri, mozgu ili kostima",
+       "label_en": "IVC: Distant metastasis, including metastasis to any extra- or intra-abdominal lymph nodes above the renal vessels, lungs, liver, brain or bone"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "additional_findings",
+   "title": "Dodatni nalazi",
+   "items": [
+    {
+     "id": "additional_findings",
+     "label": "Dodatni nalazi",
+     "label_en": "Additional Findings",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "none_identified",
+       "label": "Nije identifikovano",
+       "label_en": "None identified"
+      },
+      {
+       "id": "atypical_hyperplasia_endometri",
+       "label": "Atipična hiperplazija / endometrioidna intraepitelna neoplazija (EIN)",
+       "label_en": "Atypical hyperplasia / endometrioid intraepithelial neoplasia (EIN)"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    }
+   ],
+   "note": "O"
+  },
+  {
+   "id": "comments",
+   "title": "Komentari",
+   "items": [
+    {
+     "id": "comment",
+     "label": "Komentar(i)",
+     "label_en": "Comment(s)",
+     "type": "text",
+     "required": true
+    }
+   ]
+  }
+ ]
+}

@@ -287,21 +287,33 @@ def mmr_interpretation(a):
 # ----------------------------------------------------------------- summaries
 
 def tnm_summary(protocol, a):
-    """Composite pTNM line, e.g. 'pTNM (AJCC 8): ypT1c(m) pN1a(sn)'."""
-    def code(item_id):
-        try:
-            it = protocol.item(item_id)
-        except KeyError:
-            return ""
-        if not protocol.is_visible(it, a) or item_id in set(a.get("_excluded") or []):
-            return ""
-        opt = it.option(a.get(item_id) or "")
-        return (opt.code or "") if opt else ""
+    """Composite pTNM line, e.g. 'pTNM (AJCC 8): ypT1c(m) pN1a(sn)'.
 
-    pt, pn = code("pt"), code("pn")
+    Works for the hand-made protocols (items pt / pn / pm, modifier, t_suffix,
+    n_suffix) and for the CAP-converted ones (pt_category[_N], pn_category,
+    pm_category, modified_classification)."""
+    excluded = set(a.get("_excluded") or [])
+
+    def code(*prefixes):
+        for sec in protocol.sections:
+            for it in sec.items:
+                if not any(it.id == p or it.id.startswith(p + "_") for p in prefixes):
+                    continue
+                if it.id in excluded or not protocol.is_visible(it, a):
+                    continue
+                opt = it.option(a.get(it.id) or "") if isinstance(a.get(it.id), str) else None
+                if opt and opt.code:
+                    return opt.code
+        return ""
+
+    pt, pn = code("pt", "pt_category"), code("pn", "pn_category")
     if not pt and not pn:
         return None
-    prefix = "".join(m for m in ("r", "y") if m in (a.get("modifier") or []))
+    mods = []
+    for key in ("modifier", "modified_classification"):
+        v = a.get(key) or []
+        mods += [v] if isinstance(v, str) else list(v)
+    prefix = "".join(m for m in ("r", "y") if m in mods)
     t_suffix = "(m)" if a.get("t_suffix") == "m" else ""
     n_suffix = "".join(f"({s})" for s in ("sn", "f") if s in (a.get("n_suffix") or []))
     parts = []
@@ -309,10 +321,11 @@ def tnm_summary(protocol, a):
         parts.append(prefix + pt + t_suffix)
     if pn:
         parts.append(prefix + pn + n_suffix)
-    pm = code("pm")
+    pm = code("pm", "pm_category")
     if pm:
         parts.append(pm)
-    return f"pTNM ({protocol.staging}): " + " ".join(parts)
+    staging = protocol.staging.split(",")[0].strip() or "AJCC"
+    return f"pTNM ({staging}): " + " ".join(parts)
 
 
 def _fmt(x):

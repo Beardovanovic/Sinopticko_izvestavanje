@@ -1,0 +1,1100 @@
+{
+ "id": "soft_tissue_bx",
+ "title": "Meka tkiva – biopsija",
+ "report_title": "Sinoptički izveštaj: meka tkiva – biopsija",
+ "source": "CAP Soft.Tissue.Bx 4.2.0.0",
+ "version": "4.2.0.0-sr1-auto",
+ "staging": "AJCC-UICC 8",
+ "summary": null,
+ "category": "Kosti i meka tkiva",
+ "kind": "Biopsija",
+ "cap_file": "Soft.Tissue.Bx_4.2.0.0.REL_CAPCP.docx",
+ "auto_converted": true,
+ "notes": {},
+ "sections": [
+  {
+   "id": "specimen",
+   "title": "Preparat",
+   "items": [
+    {
+     "id": "the_use_of_this_template_is_recommended",
+     "label": "Upotreba ovog šablona se preporučuje za izveštavanje o biopsijama, ali nije obavezna za potrebe akreditacije.",
+     "label_en": "The use of this template is recommended for reporting biopsy specimens, but is not required for accreditation purposes.",
+     "type": "header",
+     "required": true
+    }
+   ]
+  },
+  {
+   "id": "clinical",
+   "title": "Klinički podaci",
+   "items": [
+    {
+     "id": "associated_syndrome",
+     "label": "Pridruženi sindrom",
+     "label_en": "Associated Syndrome",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "li_fraumeni_syndrome",
+       "label": "Li-Fraumeni sindrom",
+       "label_en": "Li-Fraumeni syndrome"
+      },
+      {
+       "id": "neurofibromatosis_type_1",
+       "label": "Neurofibromatoza tip 1",
+       "label_en": "Neurofibromatosis type 1"
+      },
+      {
+       "id": "familial_adenomatous_polyposis",
+       "label": "Familijarna adenomatozna polipoza",
+       "label_en": "Familial adenomatous polyposis"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "not_specified",
+       "label": "Nije navedeno",
+       "label_en": "Not specified"
+      }
+     ]
+    },
+    {
+     "id": "radiologic_findings",
+     "label": "Radiološki nalazi",
+     "label_en": "Radiologic Findings",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text"
+      },
+      {
+       "id": "not_available",
+       "label": "Nije dostupno",
+       "label_en": "Not available"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "specimen_2",
+   "title": "Preparat",
+   "items": [
+    {
+     "id": "procedure",
+     "label": "Procedura",
+     "label_en": "Procedure",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "core_needle_biopsy",
+       "label": "Biopsija širokom iglom",
+       "label_en": "Core needle biopsy"
+      },
+      {
+       "id": "incisional_biopsy",
+       "label": "Incizijska biopsija",
+       "label_en": "Incisional biopsy"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "not_specified",
+       "label": "Nije navedeno",
+       "label_en": "Not specified"
+      }
+     ]
+    }
+   ],
+   "note": "A"
+  },
+  {
+   "id": "tumor",
+   "title": "Tumor",
+   "items": [
+    {
+     "id": "tumor_site",
+     "label": "Lokalizacija tumora",
+     "label_en": "Tumor Site",
+     "type": "choice",
+     "required": true,
+     "note": "B",
+     "options": [
+      {
+       "id": "head_and_neck",
+       "label": "Glava i vrat (navesti mesto, ako je poznato)",
+       "label_en": "Head and neck (specify site, if known)",
+       "input": "text"
+      },
+      {
+       "id": "trunk_extremities_joint_intra",
+       "label": "Trup, ekstremiteti, zglob / intraartikularno (navesti mesto, ako je poznato)",
+       "label_en": "Trunk, extremities, joint / intra-articular (specify site, if known)",
+       "input": "text"
+      },
+      {
+       "id": "abdominal_visceral_organs",
+       "label": "Abdominalni visceralni organi (navesti mesto, ako je poznato)",
+       "label_en": "Abdominal visceral organs (specify site, if known)",
+       "input": "text"
+      },
+      {
+       "id": "thoracic_visceral_organs",
+       "label": "Torakalni visceralni organi (navesti mesto, ako je poznato)",
+       "label_en": "Thoracic visceral organs (specify site, if known)",
+       "input": "text"
+      },
+      {
+       "id": "retroperitoneum",
+       "label": "Retroperitoneum (navesti mesto, ako je poznato)",
+       "label_en": "Retroperitoneum (specify site, if known)",
+       "input": "text"
+      },
+      {
+       "id": "orbit",
+       "label": "Orbita (navesti mesto, ako je poznato)",
+       "label_en": "Orbit (specify site, if known)",
+       "input": "text"
+      },
+      {
+       "id": "not_specified",
+       "label": "Nije navedeno",
+       "label_en": "Not specified"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "tumor_laterality",
+     "label": "Lateralnost tumora",
+     "label_en": "Tumor Laterality",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "not_specified",
+       "label": "Nije navedeno",
+       "label_en": "Not specified"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined"
+      }
+     ]
+    },
+    {
+     "id": "tumor_size",
+     "label": "Veličina tumora (na osnovu kliničko-radioloških parametara)",
+     "label_en": "Tumor Size (based on clinicoradiologic parameters)",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "greatest_dimension_in_centimet",
+       "label": "Najveća dimenzija u centimetrima (cm)",
+       "label_en": "Greatest dimension in Centimeters (cm)",
+       "input": "number",
+       "unit": "cm"
+      },
+      {
+       "id": "not_specified",
+       "label": "Nije navedeno",
+       "label_en": "Not specified"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "histologic_type",
+     "label": "Histološki tip",
+     "label_en": "Histologic Type",
+     "type": "choice",
+     "required": true,
+     "note": "C",
+     "options": [
+      {
+       "id": "adipocytic_tumors_atypical_spi",
+       "label": "Adipocitni tumori – atipični vretenastoćelijski / pleomorfni lipomatozni tumor",
+       "label_en": "Adipocytic tumors – atypical spindle cell / pleomorphic lipomatous tumor"
+      },
+      {
+       "id": "adipocytic_tumors_atypical_lip",
+       "label": "Adipocitni tumori – atipični lipomatozni tumor",
+       "label_en": "Adipocytic tumors – atypical lipomatous tumor"
+      },
+      {
+       "id": "adipocytic_tumors_well_differe",
+       "label": "Adipocitni tumori – dobro diferentovani liposarkom",
+       "label_en": "Adipocytic tumors – well-differentiated liposarcoma"
+      },
+      {
+       "id": "adipocytic_tumors_dedifferenti",
+       "label": "Adipocitni tumori – dediferentovani liposarkom",
+       "label_en": "Adipocytic tumors – dedifferentiated liposarcoma"
+      },
+      {
+       "id": "adipocytic_tumors_myxoid_lipos",
+       "label": "Adipocitni tumori – miksoidni liposarkom",
+       "label_en": "Adipocytic tumors – myxoid liposarcoma"
+      },
+      {
+       "id": "adipocytic_tumors_pleomorphic",
+       "label": "Adipocitni tumori – pleomorfni liposarkom, NOS",
+       "label_en": "Adipocytic tumors – pleomorphic liposarcoma, NOS"
+      },
+      {
+       "id": "adipocytic_tumors_epithelioid",
+       "label": "Adipocitni tumori – epiteloidni pleomorfni liposarkom",
+       "label_en": "Adipocytic tumors – epithelioid pleomorphic liposarcoma"
+      },
+      {
+       "id": "adipocytic_tumors_myxoid_pleom",
+       "label": "Adipocitni tumori – miksoidni pleomorfni liposarkom",
+       "label_en": "Adipocytic tumors – myxoid pleomorphic liposarcoma"
+      },
+      {
+       "id": "fibroblastic_myofibroblastic_f",
+       "label": "Fibroblastni / miofibroblastni / fibrohistiocitni tumori – solitarni fibrozni tumor",
+       "label_en": "Fibroblastic / myofibroblastic / fibrohistiocytic tumors – solitary fibrous tumor"
+      },
+      {
+       "id": "fibroblastic_myofibroblastic_f_2",
+       "label": "Fibroblastni / miofibroblastni / fibrohistiocitni tumori – fibromatoza dezmoidnog tipa",
+       "label_en": "Fibroblastic / myofibroblastic / fibrohistiocytic tumors – desmoid-type fibromatosis",
+       "input": "text"
+      },
+      {
+       "id": "fibroblastic_myofibroblastic_f_3",
+       "label": "Fibroblastni / miofibroblastni / fibrohistiocitni tumori – pleksiformni fibrohistiocitni tumor",
+       "label_en": "Fibroblastic / myofibroblastic / fibrohistiocytic tumors – plexiform fibrohistiocytic tumor"
+      },
+      {
+       "id": "fibroblastic_myofibroblastic_f_4",
+       "label": "Fibroblastni / miofibroblastni / fibrohistiocitni tumori – džinovskoćelijski fibroblastom",
+       "label_en": "Fibroblastic / myofibroblastic / fibrohistiocytic tumors – giant cell fibroblastoma"
+      },
+      {
+       "id": "fibroblastic_myofibroblastic_f_5",
+       "label": "Fibroblastni / miofibroblastni / fibrohistiocitni tumori – dermatofibrosarcoma protuberans",
+       "label_en": "Fibroblastic / myofibroblastic / fibrohistiocytic tumors – dermatofibrosarcoma protuberans"
+      },
+      {
+       "id": "fibroblastic_myofibroblastic_f_6",
+       "label": "Fibroblastni / miofibroblastni / fibrohistiocitni tumori – fibrosarkomatozni dermatofibrosarcoma protuberans",
+       "label_en": "Fibroblastic / myofibroblastic / fibrohistiocytic tumors – fibrosarcomatous dermatofibrosarcoma protuberans",
+       "input": "text"
+      },
+      {
+       "id": "fibroblastic_myofibroblastic_f_7",
+       "label": "Fibroblastni / miofibroblastni / fibrohistiocitni tumori – fibromiksoidni sarkom niskog gradusa",
+       "label_en": "Fibroblastic / myofibroblastic / fibrohistiocytic tumors – low-grade fibromyxoid sarcoma"
+      },
+      {
+       "id": "fibroblastic_myofibroblastic_f_8",
+       "label": "Fibroblastni / miofibroblastni / fibrohistiocitni tumori – sklerozirajući epiteloidni fibrosarkom",
+       "label_en": "Fibroblastic / myofibroblastic / fibrohistiocytic tumors – sclerosing epithelioid fibrosarcoma"
+      },
+      {
+       "id": "fibroblastic_myofibroblastic_f_9",
+       "label": "Fibroblastni / miofibroblastni / fibrohistiocitni tumori – miofibroblastni sarkom",
+       "label_en": "Fibroblastic / myofibroblastic / fibrohistiocytic tumors – myofibroblastic sarcoma"
+      },
+      {
+       "id": "fibroblastic_myofibroblastic_f_10",
+       "label": "Fibroblastni / miofibroblastni / fibrohistiocitni tumori – površinski CD34-pozitivan fibroblastni tumor",
+       "label_en": "Fibroblastic / myofibroblastic / fibrohistiocytic tumors – superficial CD34-positive fibroblastic tumor"
+      },
+      {
+       "id": "fibroblastic_myofibroblastic_f_11",
+       "label": "Fibroblastni / miofibroblastni / fibrohistiocitni tumori – miksoinflamatorni fibroblastni sarkom",
+       "label_en": "Fibroblastic / myofibroblastic / fibrohistiocytic tumors – myxoinflammatory fibroblastic sarcoma"
+      },
+      {
+       "id": "histiocytic_giant_cell_rich_tu",
+       "label": "Histiocitni tumori / tumori bogati džinovskim ćelijama – džinovskoćelijski tumor mekih tkiva",
+       "label_en": "Histiocytic / giant cell rich tumors – giant cell tumor of soft tissue"
+      },
+      {
+       "id": "histiocytic_giant_cell_rich_tu_2",
+       "label": "Histiocitni tumori / tumori bogati džinovskim ćelijama – sarkom Langerhansovih ćelija",
+       "label_en": "Histiocytic / giant cell rich tumors – langerhans cell sarcoma"
+      },
+      {
+       "id": "histiocytic_giant_cell_rich_tu_3",
+       "label": "Histiocitni tumori / tumori bogati džinovskim ćelijama – pravi histiocitni sarkom",
+       "label_en": "Histiocytic / giant cell rich tumors – true histiocytic sarcoma"
+      },
+      {
+       "id": "histiocytic_giant_cell_rich_tu_4",
+       "label": "Histiocitni tumori / tumori bogati džinovskim ćelijama – maligni tenosinovijalni džinovskoćelijski tumor",
+       "label_en": "Histiocytic / giant cell rich tumors – malignant tenosynovial giant cell tumor"
+      },
+      {
+       "id": "histiocytic_giant_cell_rich_tu_5",
+       "label": "Histiocitni tumori / tumori bogati džinovskim ćelijama – sarkom dendritskih retikulumskih ćelija",
+       "label_en": "Histiocytic / giant cell rich tumors – dendritic reticulum cell sarcoma"
+      },
+      {
+       "id": "histiocytic_giant_cell_rich_tu_6",
+       "label": "Histiocitni tumori / tumori bogati džinovskim ćelijama – sarkom interdigitirajućih retikulumskih ćelija",
+       "label_en": "Histiocytic / giant cell rich tumors – interdigitating reticulum cell sarcoma"
+      },
+      {
+       "id": "histiocytic_giant_cell_rich_tu_7",
+       "label": "Histiocitni tumori / tumori bogati džinovskim ćelijama – sarkom fibroblastnih retikulumskih ćelija",
+       "label_en": "Histiocytic / giant cell rich tumors – fibroblastic reticulum cell sarcoma"
+      },
+      {
+       "id": "tyrosine_kinase_fusion_tumors",
+       "label": "Tumori sa fuzijom tirozin-kinaze, RAS-MAP put (napomena D) – Tumor sa fuzijom NTRK 1/2/3",
+       "label_en": "Tyrosine kinase fusion tumors, RAS-MAP pathway (Note D) – NTRK 1/2/3 fusion tumor"
+      },
+      {
+       "id": "tyrosine_kinase_fusion_tumors_2",
+       "label": "Tumori sa fuzijom tirozin-kinaze, RAS-MAP put (napomena D) – Tumor sa fuzijom BRAF",
+       "label_en": "Tyrosine kinase fusion tumors, RAS-MAP pathway (Note D) – BRAF fusion tumor"
+      },
+      {
+       "id": "tyrosine_kinase_fusion_tumors_3",
+       "label": "Tumori sa fuzijom tirozin-kinaze, RAS-MAP put (napomena D) – Tumor sa fuzijom RET",
+       "label_en": "Tyrosine kinase fusion tumors, RAS-MAP pathway (Note D) – RET fusion tumor"
+      },
+      {
+       "id": "tyrosine_kinase_fusion_tumors_4",
+       "label": "Tumori sa fuzijom tirozin-kinaze, RAS-MAP put (napomena D) – Tumor sa fuzijom RAF",
+       "label_en": "Tyrosine kinase fusion tumors, RAS-MAP pathway (Note D) – RAF fusion tumor"
+      },
+      {
+       "id": "tyrosine_kinase_fusion_tumors_5",
+       "label": "Tumori sa fuzijom tirozin-kinaze, RAS-MAP put (napomena D) – Tumor sa fuzijom ALK, NOS",
+       "label_en": "Tyrosine kinase fusion tumors, RAS-MAP pathway (Note D) – ALK fusion tumor, NOS"
+      },
+      {
+       "id": "tyrosine_kinase_fusion_tumors_6",
+       "label": "Tumori sa fuzijom tirozin-kinaze, RAS-MAP put (napomena D) – inflamatorni miofibroblastni tumor",
+       "label_en": "Tyrosine kinase fusion tumors, RAS-MAP pathway (Note D) – inflammatory myofibroblastic tumor"
+      },
+      {
+       "id": "tyrosine_kinase_fusion_tumors_7",
+       "label": "Tumori sa fuzijom tirozin-kinaze, RAS-MAP put (napomena D) – epiteloidni inflamatorni miofibroblastni sarkom",
+       "label_en": "Tyrosine kinase fusion tumors, RAS-MAP pathway (Note D) – epithelioid inflammatory myofibroblastic sarcoma"
+      },
+      {
+       "id": "tyrosine_kinase_fusion_tumors_8",
+       "label": "Tumori sa fuzijom tirozin-kinaze, RAS-MAP put (napomena D) – infantilni fibrosarkom",
+       "label_en": "Tyrosine kinase fusion tumors, RAS-MAP pathway (Note D) – infantile fibrosarcoma"
+      },
+      {
+       "id": "pericytic_myopericytic_tumors",
+       "label": "Pericitni / miopericitni tumori – glomus tumor, atipični / nesigurnog biološkog potencijala",
+       "label_en": "Pericytic / myopericytic tumors – glomus tumor, atypical / uncertain biologic potential"
+      },
+      {
+       "id": "pericytic_myopericytic_tumors_2",
+       "label": "Pericitni / miopericitni tumori – glomus tumor, maligni",
+       "label_en": "Pericytic / myopericytic tumors – glomus tumor, malignant"
+      },
+      {
+       "id": "vascular_tumors_kaposiform_hem",
+       "label": "Vaskularni tumori – kaposiformni hemangioendoteliom",
+       "label_en": "Vascular tumors – kaposiform hemangioendothelioma"
+      },
+      {
+       "id": "vascular_tumors_papillary_intr",
+       "label": "Vaskularni tumori – papilarni intralimfatični angioendoteliom",
+       "label_en": "Vascular tumors – papillary intralymphatic angioendothelioma"
+      },
+      {
+       "id": "vascular_tumors_retiform_heman",
+       "label": "Vaskularni tumori – retiformni hemangioendoteliom",
+       "label_en": "Vascular tumors – retiform hemangioendothelioma"
+      },
+      {
+       "id": "vascular_tumors_composite_hema",
+       "label": "Vaskularni tumori – kompozitni hemangioendoteliom",
+       "label_en": "Vascular tumors – composite hemangioendothelioma"
+      },
+      {
+       "id": "vascular_tumors_pseudomyogenic",
+       "label": "Vaskularni tumori – pseudomiogeni hemangioendoteliom",
+       "label_en": "Vascular tumors – pseudomyogenic hemangioendothelioma"
+      },
+      {
+       "id": "vascular_tumors_kaposi_sarcoma",
+       "label": "Vaskularni tumori – Kaposijev sarkom",
+       "label_en": "Vascular tumors – kaposi sarcoma"
+      },
+      {
+       "id": "vascular_tumors_epithelioid_he",
+       "label": "Vaskularni tumori – epiteloidni hemangioendoteliom sa fuzijom WWTR1::CAMTA1",
+       "label_en": "Vascular tumors – epithelioid hemangioendothelioma with WWTR1::CAMTA1 fusion"
+      },
+      {
+       "id": "vascular_tumors_epithelioid_he_2",
+       "label": "Vaskularni tumori – epiteloidni hemangioendoteliom sa fuzijom YAP1::TFE3",
+       "label_en": "Vascular tumors – epithelioid hemangioendothelioma with YAP1::TFE3 fusion"
+      },
+      {
+       "id": "vascular_tumors_epithelioid_he_3",
+       "label": "Vaskularni tumori – epiteloidni hemangioendoteliom, NOS",
+       "label_en": "Vascular tumors – epithelioid hemangioendothelioma, NOS"
+      },
+      {
+       "id": "vascular_tumors_epithelioid_an",
+       "label": "Vaskularni tumori – epiteloidni angiosarkom",
+       "label_en": "Vascular tumors – epithelioid angiosarcoma"
+      },
+      {
+       "id": "vascular_tumors_radiation_asso",
+       "label": "Vaskularni tumori – angiosarkom povezan sa zračenjem",
+       "label_en": "Vascular tumors – radiation-associated angiosarcoma"
+      },
+      {
+       "id": "vascular_tumors_lymphedema_ass",
+       "label": "Vaskularni tumori – angiosarkom udružen sa limfedemom",
+       "label_en": "Vascular tumors – lymphedema-associated angiosarcoma"
+      },
+      {
+       "id": "vascular_tumors_angiosarcoma_n",
+       "label": "Vaskularni tumori – angiosarkom, NOS",
+       "label_en": "Vascular tumors – angiosarcoma, NOS"
+      },
+      {
+       "id": "smooth_muscle_tumors_ebv_assoc",
+       "label": "Tumori glatkih mišića – Tumor glatkih mišića povezan sa EBV",
+       "label_en": "Smooth muscle tumors – EBV-associated smooth muscle tumor",
+       "input": "text"
+      },
+      {
+       "id": "skeletal_muscle_tumors_embryon",
+       "label": "Tumori skeletnih mišića – embrionalni rabdomiosarkom",
+       "label_en": "Skeletal muscle tumors – embryonal rhabdomyosarcoma"
+      },
+      {
+       "id": "skeletal_muscle_tumors_alveola",
+       "label": "Tumori skeletnih mišića – alveolarni rabdomiosarkom",
+       "label_en": "Skeletal muscle tumors – alveolar rhabdomyosarcoma"
+      },
+      {
+       "id": "skeletal_muscle_tumors_pleomor",
+       "label": "Tumori skeletnih mišića – pleomorfni rabdomiosarkom",
+       "label_en": "Skeletal muscle tumors – pleomorphic rhabdomyosarcoma"
+      },
+      {
+       "id": "skeletal_muscle_tumors_spindle",
+       "label": "Tumori skeletnih mišića – vretenastoćelijski / sklerozirajući rabdomiosarkom, NOS",
+       "label_en": "Skeletal muscle tumors – spindle cell / sclerosing rhabdomyosarcoma, NOS"
+      },
+      {
+       "id": "skeletal_muscle_tumors_congeni",
+       "label": "Tumori skeletnih mišića – kongenitalni vretenastoćelijski rabdomiosarkom sa fuzijama VGLL2/NCOA2/CITED2",
+       "label_en": "Skeletal muscle tumors – congenital spindle cell rhabdomyosarcoma with VGLL2/NCOA2/CITED2 fusions"
+      },
+      {
+       "id": "skeletal_muscle_tumors_spindle_2",
+       "label": "Tumori skeletnih mišića – vretenastoćelijski / sklerozirajući rabdomiosarkom sa mutacijom MYOD1",
+       "label_en": "Skeletal muscle tumors – spindle cell / sclerosing rhabdomyosarcoma with MYOD1 mutation"
+      },
+      {
+       "id": "skeletal_muscle_tumors_spindle_3",
+       "label": "Tumori skeletnih mišića – vretenastoćelijski rabdomiosarkom sa rearanžiranjem FUS/EWSR1::TFCP2 ili MEIS1::NCOA2",
+       "label_en": "Skeletal muscle tumors – spindle cell rhabdomyosarcoma with FUS/EWSR1::TFCP2 or MEIS1::NCOA2 rearrangements",
+       "input": "text"
+      },
+      {
+       "id": "peripheral_nerve_sheath_tumors",
+       "label": "Tumori omotača perifernih nerava – maligni tumor omotača perifernih nerava, NOS",
+       "label_en": "Peripheral nerve sheath tumors – malignant peripheral nerve sheath tumor, NOS"
+      },
+      {
+       "id": "peripheral_nerve_sheath_tumors_2",
+       "label": "Tumori omotača perifernih nerava – epiteloidni maligni tumor omotača perifernih nerava",
+       "label_en": "Peripheral nerve sheath tumors – epithelioid malignant peripheral nerve sheath tumor"
+      },
+      {
+       "id": "peripheral_nerve_sheath_tumors_3",
+       "label": "Tumori omotača perifernih nerava – maligni triton tumor",
+       "label_en": "Peripheral nerve sheath tumors – malignant triton tumor"
+      },
+      {
+       "id": "peripheral_nerve_sheath_tumors_4",
+       "label": "Tumori omotača perifernih nerava – melanotični maligni tumor omotača perifernih nerava",
+       "label_en": "Peripheral nerve sheath tumors – melanotic malignant peripheral nerve sheath tumor"
+      },
+      {
+       "id": "peripheral_nerve_sheath_tumors_5",
+       "label": "Tumori omotača perifernih nerava – maligni tumor granularnih ćelija",
+       "label_en": "Peripheral nerve sheath tumors – malignant granular cell tumor"
+      },
+      {
+       "id": "peripheral_nerve_sheath_tumors_6",
+       "label": "Tumori omotača perifernih nerava – maligni perineuriom",
+       "label_en": "Peripheral nerve sheath tumors – malignant perineurioma"
+      },
+      {
+       "id": "chondro_osseous_tumors_extrask",
+       "label": "Hondro-osealni tumori – ekstraskeletni osteosarkom",
+       "label_en": "Chondro-osseous tumors – extraskeletal osteosarcoma"
+      },
+      {
+       "id": "chondro_osseous_tumors_mesench",
+       "label": "Hondro-osealni tumori – mezenhimni hondrosarkom",
+       "label_en": "Chondro-osseous tumors – mesenchymal chondrosarcoma"
+      },
+      {
+       "id": "chondro_osseous_tumors_chondro",
+       "label": "Hondro-osealni tumori – hondrosarkom nastao u sinovijalnoj hondromatozi",
+       "label_en": "Chondro-osseous tumors – chondrosarcoma arising in synovial chondromatosis"
+      },
+      {
+       "id": "tumors_of_uncertain_differenti",
+       "label": "Tumori nesigurne diferencijacije / dodatni tumori okruglih i vretenastih ćelija – hemosiderotični fibrolipomatozni tumor",
+       "label_en": "Tumors of uncertain differentiation / additional round and spindle cell tumors – hemosiderotic fibrolipomatous tumor"
+      },
+      {
+       "id": "tumors_of_uncertain_differenti_2",
+       "label": "Tumori nesigurne diferencijacije / dodatni tumori okruglih i vretenastih ćelija – pleomorfni hijalinizujući angiektatični tumor",
+       "label_en": "Tumors of uncertain differentiation / additional round and spindle cell tumors – pleomorphic hyalinizing angiectatic tumor"
+      },
+      {
+       "id": "tumors_of_uncertain_differenti_3",
+       "label": "Tumori nesigurne diferencijacije / dodatni tumori okruglih i vretenastih ćelija – atipični fibroksantom",
+       "label_en": "Tumors of uncertain differentiation / additional round and spindle cell tumors – atypical fibroxanthoma"
+      },
+      {
+       "id": "tumors_of_uncertain_differenti_4",
+       "label": "Tumori nesigurne diferencijacije / dodatni tumori okruglih i vretenastih ćelija – pleomorfni dermalni sarkom",
+       "label_en": "Tumors of uncertain differentiation / additional round and spindle cell tumors – pleomorphic dermal sarcoma"
+      },
+      {
+       "id": "tumors_of_uncertain_differenti_5",
+       "label": "Tumori nesigurne diferencijacije / dodatni tumori okruglih i vretenastih ćelija – angiomatoidni fibrozni histiocitom",
+       "label_en": "Tumors of uncertain differentiation / additional round and spindle cell tumors – angiomatoid fibrous histiocytoma",
+       "input": "text"
+      },
+      {
+       "id": "tumors_of_uncertain_differenti_6",
+       "label": "Tumori nesigurne diferencijacije / dodatni tumori okruglih i vretenastih ćelija – mešoviti tumor, maligni",
+       "label_en": "Tumors of uncertain differentiation / additional round and spindle cell tumors – mixed tumor, malignant"
+      },
+      {
+       "id": "tumors_of_uncertain_differenti_7",
+       "label": "Tumori nesigurne diferencijacije / dodatni tumori okruglih i vretenastih ćelija – mioepitelni karcinom",
+       "label_en": "Tumors of uncertain differentiation / additional round and spindle cell tumors – myoepithelial carcinoma"
+      },
+      {
+       "id": "tumors_of_uncertain_differenti_8",
+       "label": "Tumori nesigurne diferencijacije / dodatni tumori okruglih i vretenastih ćelija – osificirajući fibromiksoidni tumor (napomena E)",
+       "label_en": "Tumors of uncertain differentiation / additional round and spindle cell tumors – ossifying fibromyxoid tumor (Note E)"
+      },
+      {
+       "id": "tumors_of_uncertain_differenti_9",
+       "label": "Tumori nesigurne diferencijacije / dodatni tumori okruglih i vretenastih ćelija – fosfaturični mezenhimni tumor, maligni",
+       "label_en": "Tumors of uncertain differentiation / additional round and spindle cell tumors – phosphaturic mesenchymal tumor, malignant"
+      },
+      {
+       "id": "tumors_of_uncertain_differenti_10",
+       "label": "Tumori nesigurne diferencijacije / dodatni tumori okruglih i vretenastih ćelija – sinovijalni sarkom",
+       "label_en": "Tumors of uncertain differentiation / additional round and spindle cell tumors – synovial sarcoma"
+      },
+      {
+       "id": "tumors_of_uncertain_differenti_11",
+       "label": "Tumori nesigurne diferencijacije / dodatni tumori okruglih i vretenastih ćelija – epiteloidni sarkom, distalni klasični tip",
+       "label_en": "Tumors of uncertain differentiation / additional round and spindle cell tumors – epithelioid sarcoma, distal classic type"
+      },
+      {
+       "id": "tumors_of_uncertain_differenti_12",
+       "label": "Tumori nesigurne diferencijacije / dodatni tumori okruglih i vretenastih ćelija – epiteloidni sarkom, proksimalni krupnoćelijski tip",
+       "label_en": "Tumors of uncertain differentiation / additional round and spindle cell tumors – epithelioid sarcoma, proximal large cell type"
+      },
+      {
+       "id": "tumors_of_uncertain_differenti_13",
+       "label": "Tumori nesigurne diferencijacije / dodatni tumori okruglih i vretenastih ćelija – alveolarni sarkom mekih delova",
+       "label_en": "Tumors of uncertain differentiation / additional round and spindle cell tumors – alveolar soft part sarcoma"
+      },
+      {
+       "id": "tumors_of_uncertain_differenti_14",
+       "label": "Tumori nesigurne diferencijacije / dodatni tumori okruglih i vretenastih ćelija – svetloćelijski sarkom mekih tkiva",
+       "label_en": "Tumors of uncertain differentiation / additional round and spindle cell tumors – clear cell sarcoma of soft tissue"
+      },
+      {
+       "id": "tumors_of_uncertain_differenti_15",
+       "label": "Tumori nesigurne diferencijacije / dodatni tumori okruglih i vretenastih ćelija – ekstraskeletni miksoidni hondrosarkom",
+       "label_en": "Tumors of uncertain differentiation / additional round and spindle cell tumors – extraskeletal myxoid chondrosarcoma"
+      },
+      {
+       "id": "tumors_of_uncertain_differenti_16",
+       "label": "Tumori nesigurne diferencijacije / dodatni tumori okruglih i vretenastih ćelija – ekstraskeletni Ewingov sarkom",
+       "label_en": "Tumors of uncertain differentiation / additional round and spindle cell tumors – extraskeletal Ewing sarcoma"
+      },
+      {
+       "id": "tumors_of_uncertain_differenti_17",
+       "label": "Tumori nesigurne diferencijacije / dodatni tumori okruglih i vretenastih ćelija – dezmoplastični tumor malih okruglih ćelija (DSRCT)",
+       "label_en": "Tumors of uncertain differentiation / additional round and spindle cell tumors – desmoplastic small round cell tumor (DSRCT)"
+      },
+      {
+       "id": "tumors_of_uncertain_differenti_18",
+       "label": "Tumori nesigurne diferencijacije / dodatni tumori okruglih i vretenastih ćelija – sarkom okruglih ćelija sa fuzijama EWSR1::ne-ETS",
+       "label_en": "Tumors of uncertain differentiation / additional round and spindle cell tumors – round cell sarcoma with EWSR1::non-ETS fusions"
+      },
+      {
+       "id": "tumors_of_uncertain_differenti_19",
+       "label": "Tumori nesigurne diferencijacije / dodatni tumori okruglih i vretenastih ćelija – Sarkom sa rearanžiranjem CIC",
+       "label_en": "Tumors of uncertain differentiation / additional round and spindle cell tumors – CIC-rearranged sarcoma"
+      },
+      {
+       "id": "tumors_of_uncertain_differenti_20",
+       "label": "Tumori nesigurne diferencijacije / dodatni tumori okruglih i vretenastih ćelija – sarkom sa genetskim alteracijama BCOR",
+       "label_en": "Tumors of uncertain differentiation / additional round and spindle cell tumors – sarcoma with BCOR genetic alterations"
+      },
+      {
+       "id": "tumors_of_uncertain_differenti_21",
+       "label": "Tumori nesigurne diferencijacije / dodatni tumori okruglih i vretenastih ćelija – PEComa, NOS",
+       "label_en": "Tumors of uncertain differentiation / additional round and spindle cell tumors – PEComa, NOS"
+      },
+      {
+       "id": "tumors_of_uncertain_differenti_22",
+       "label": "Tumori nesigurne diferencijacije / dodatni tumori okruglih i vretenastih ćelija – PEComa, sa mutacijom TSC2",
+       "label_en": "Tumors of uncertain differentiation / additional round and spindle cell tumors – PEComa, TSC2 mutated"
+      },
+      {
+       "id": "tumors_of_uncertain_differenti_23",
+       "label": "Tumori nesigurne diferencijacije / dodatni tumori okruglih i vretenastih ćelija – PEComa, sa rearanžiranjem TFE3",
+       "label_en": "Tumors of uncertain differentiation / additional round and spindle cell tumors – PEComa, TFE3 rearranged"
+      },
+      {
+       "id": "tumors_of_uncertain_differenti_24",
+       "label": "Tumori nesigurne diferencijacije / dodatni tumori okruglih i vretenastih ćelija – intimalni sarkom",
+       "label_en": "Tumors of uncertain differentiation / additional round and spindle cell tumors – intimal sarcoma"
+      },
+      {
+       "id": "extrarenal_rhabdoid_tumor",
+       "label": "Ekstrarenalni rabdoidni tumor",
+       "label_en": "Extrarenal rhabdoid tumor"
+      },
+      {
+       "id": "undifferentiated_sarcomas_undi",
+       "label": "Nediferentovani sarkomi – nediferentovani pleomorfni sarkom",
+       "label_en": "Undifferentiated sarcomas – undifferentiated pleomorphic sarcoma"
+      },
+      {
+       "id": "undifferentiated_sarcomas_undi_2",
+       "label": "Nediferentovani sarkomi – nediferentovani sarkom, NOS",
+       "label_en": "Undifferentiated sarcomas – undifferentiated sarcoma, NOS"
+      },
+      {
+       "id": "other_histologic_type_not_list",
+       "label": "Drugi histološki tip koji nije naveden (navesti)",
+       "label_en": "Other histologic type not listed (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "percentage_of_hypercellular_areas",
+     "label": "Procenat hipercelularnih područja (ranije okrugle ćelije)",
+     "label_en": "Percentage of Hypercellular Areas (formerly known as round cells)",
+     "type": "choice",
+     "required": false,
+     "show_if": {
+      "item": "histologic_type",
+      "in": [
+       "adipocytic_tumors_myxoid_lipos"
+      ]
+     },
+     "options": [
+      {
+       "id": "specify_percentage",
+       "label": "Navesti procenat",
+       "label_en": "Specify percentage",
+       "input": "number"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined"
+      }
+     ]
+    },
+    {
+     "id": "histologic_type_comment",
+     "label": "Komentar histološkog tipa",
+     "label_en": "Histologic Type Comment",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "histologic_grade",
+     "label": "Histološki gradus (Francuska federacija centara za borbu protiv raka, grupa za sarkome [FNCLCC])",
+     "label_en": "Histologic Grade (French Federation of Cancer Centers Sarcoma Group [FNCLCC])",
+     "type": "choice",
+     "required": true,
+     "note": "E",
+     "options": [
+      {
+       "id": "g1_total_differentiation_mitot",
+       "label": "G1, zbir skorova diferencijacije, broja mitoza i nekroze 2 ili 3",
+       "label_en": "G1, total differentiation, mitotic count and necrosis score 2 or 3"
+      },
+      {
+       "id": "g2_total_differentiation_mitot",
+       "label": "G2, zbir skorova diferencijacije, broja mitoza i nekroze 4 ili 5",
+       "label_en": "G2, total differentiation, mitotic count and necrosis score 4 or 5"
+      },
+      {
+       "id": "g3_total_differentiation_mitot",
+       "label": "G3, zbir skorova diferencijacije, broja mitoza i nekroze 6, 7 ili 8",
+       "label_en": "G3, total differentiation, mitotic count and necrosis score of 6, 7, or 8"
+      },
+      {
+       "id": "gx_cannot_be_assessed",
+       "label": "GX, ne može se proceniti",
+       "label_en": "GX, cannot be assessed",
+       "input": "text"
+      },
+      {
+       "id": "ungraded_sarcoma_not_applicabl",
+       "label": "Negradirani sarkom / nije primenljivo za ovaj tip tumora",
+       "label_en": "Ungraded sarcoma / not applicable for this tumor type"
+      }
+     ]
+    },
+    {
+     "id": "mitotic_rate",
+     "label": "Mitotska aktivnost",
+     "label_en": "Mitotic Rate",
+     "type": "choice",
+     "required": true,
+     "note": "E",
+     "options": [
+      {
+       "id": "specify_mitotic_rate_per_mm2",
+       "label": "Navesti broj mitoza na mm²",
+       "label_en": "Specify mitotic rate per mm2",
+       "input": "text"
+      },
+      {
+       "id": "specify_mitotic_rate_per_10_hi",
+       "label": "Navesti broj mitoza na 10 polja velikog uvećanja (HPF)",
+       "label_en": "Specify mitotic rate per 10 high-power fields (HPF)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "necrosis",
+     "label": "Nekroza",
+     "label_en": "Necrosis",
+     "type": "choice",
+     "required": true,
+     "note": "E",
+     "options": [
+      {
+       "id": "not_identified",
+       "label": "Nije identifikovano",
+       "label_en": "Not identified",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined"
+      }
+     ]
+    },
+    {
+     "id": "extent_of_necrosis",
+     "label": "Proširenost nekroze",
+     "label_en": "Extent of Necrosis",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "necrosis",
+      "in": [
+       "not_identified"
+      ]
+     },
+     "options": [
+      {
+       "id": "specify_percentage",
+       "label": "Navesti procenat",
+       "label_en": "Specify percentage",
+       "input": "number"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "tumor_extent_and_depth_of_invasion",
+     "label": "Proširenost i dubina invazije tumora",
+     "label_en": "Tumor Extent and Depth of Invasion",
+     "type": "choice",
+     "required": false,
+     "note": "F",
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "deep_fascia",
+       "label": "Duboka fascija",
+       "label_en": "Deep fascia"
+      },
+      {
+       "id": "skeletal_muscle_intramuscular",
+       "label": "Skeletni mišić, intramuskularno",
+       "label_en": "Skeletal muscle, intramuscular"
+      },
+      {
+       "id": "skeletal_muscle_intermuscular",
+       "label": "Skeletni mišić, intermuskularno",
+       "label_en": "Skeletal muscle, intermuscular",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "lymphatic_and_or_vascular_invasion",
+     "label": "Limfna i/ili vaskularna invazija",
+     "label_en": "Lymphatic and / or Vascular Invasion",
+     "type": "choice",
+     "required": true,
+     "note": "G",
+     "options": [
+      {
+       "id": "not_identified",
+       "label": "Nije identifikovano",
+       "label_en": "Not identified",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "tumor_comment",
+     "label": "Komentar tumora",
+     "label_en": "Tumor Comment",
+     "type": "text",
+     "required": false
+    }
+   ]
+  },
+  {
+   "id": "additional_findings",
+   "title": "Dodatni nalazi",
+   "items": [
+    {
+     "id": "additional_findings",
+     "label": "Dodatni nalazi (navesti)",
+     "label_en": "Additional Findings (specify)",
+     "type": "text",
+     "required": false
+    }
+   ]
+  },
+  {
+   "id": "special_studies",
+   "title": "Posebne studije",
+   "items": [
+    {
+     "id": "immunohistochemistry",
+     "label": "Imunohistohemija",
+     "label_en": "Immunohistochemistry",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "specify_results",
+       "label": "Navesti rezultate",
+       "label_en": "Specify results",
+       "input": "text"
+      },
+      {
+       "id": "pending",
+       "label": "U toku (navesti)",
+       "label_en": "Pending (specify)",
+       "input": "text"
+      },
+      {
+       "id": "not_performed",
+       "label": "Nije urađeno",
+       "label_en": "Not performed",
+       "input": "text"
+      },
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "cytogenetics",
+     "label": "Citogenetika",
+     "label_en": "Cytogenetics",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "specify_results",
+       "label": "Navesti rezultate",
+       "label_en": "Specify results",
+       "input": "text"
+      },
+      {
+       "id": "pending",
+       "label": "U toku (navesti)",
+       "label_en": "Pending (specify)",
+       "input": "text"
+      },
+      {
+       "id": "not_performed",
+       "label": "Nije urađeno",
+       "label_en": "Not performed",
+       "input": "text"
+      },
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "molecular_studies",
+     "label": "Molekularne analize",
+     "label_en": "Molecular Studies",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "specify_results",
+       "label": "Navesti rezultate",
+       "label_en": "Specify results",
+       "input": "text"
+      },
+      {
+       "id": "pending",
+       "label": "U toku (navesti)",
+       "label_en": "Pending (specify)",
+       "input": "text"
+      },
+      {
+       "id": "not_performed",
+       "label": "Nije urađeno",
+       "label_en": "Not performed",
+       "input": "text"
+      },
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "comments",
+   "title": "Komentari",
+   "items": [
+    {
+     "id": "comment",
+     "label": "Komentar(i)",
+     "label_en": "Comment(s)",
+     "type": "text",
+     "required": true
+    }
+   ]
+  }
+ ]
+}

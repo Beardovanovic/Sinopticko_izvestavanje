@@ -1,0 +1,403 @@
+{
+ "id": "liver_hepatoblastoma_bx",
+ "title": "Hepatoblastom – biopsija",
+ "report_title": "Sinoptički izveštaj: hepatoblastom – biopsija",
+ "source": "CAP Liver.Hepatoblastoma.Bx 5.0.0.1",
+ "version": "5.0.0.1-sr1-auto",
+ "staging": "",
+ "summary": null,
+ "category": "Pedijatrija",
+ "kind": "Biopsija",
+ "cap_file": "Liver.Hepatoblastoma.Bx_5.0.0.1.REL_CAPCP.docx",
+ "auto_converted": true,
+ "notes": {},
+ "sections": [
+  {
+   "id": "expert_consultation",
+   "title": "Ekspertska konsultacija",
+   "items": [
+    {
+     "id": "expert_consultation",
+     "label": "Ekspertska konsultacija",
+     "label_en": "Expert Consultation",
+     "type": "choice",
+     "required": false,
+     "note": "A",
+     "options": [
+      {
+       "id": "pending_completion_of_this_cap",
+       "label": "U toku – završetak ovog CAP protokola čeka ekspertsku konsultaciju",
+       "label_en": "Pending - Completion of this CAP Cancer Protocol is awaiting expert consultation"
+      },
+      {
+       "id": "completed_this_cap_cancer_prot",
+       "label": "Završeno – ovaj CAP protokol ili neki njegovi elementi urađeni su nakon ekspertske konsultacije",
+       "label_en": "Completed - This CAP Cancer Protocol or some elements have been performed following expert consultation"
+      },
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "specimen",
+   "title": "Preparat",
+   "items": [
+    {
+     "id": "procedure",
+     "label": "Procedura",
+     "label_en": "Procedure",
+     "type": "choice",
+     "required": true,
+     "note": "B",
+     "options": [
+      {
+       "id": "core_biopsy",
+       "label": "Biopsija širokom iglom",
+       "label_en": "Core biopsy"
+      },
+      {
+       "id": "incisional_biopsy",
+       "label": "Incizijska biopsija",
+       "label_en": "Incisional biopsy"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "not_specified",
+       "label": "Nije navedeno",
+       "label_en": "Not specified"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tumor",
+   "title": "Tumor",
+   "items": [
+    {
+     "id": "tumor_focality",
+     "label": "Fokalnost tumora (u jetri)",
+     "label_en": "Tumor Focality (within liver)",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "tumor_site",
+     "label": "Lokalizacija tumora",
+     "label_en": "Tumor Site",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "right_lobe",
+       "label": "Desni režanj",
+       "label_en": "Right lobe"
+      },
+      {
+       "id": "left_lobe",
+       "label": "Levi režanj",
+       "label_en": "Left lobe"
+      },
+      {
+       "id": "right_and_left_lobes",
+       "label": "Desni i levi režanj",
+       "label_en": "Right and left lobes"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "not_specified",
+       "label": "Nije navedeno",
+       "label_en": "Not specified"
+      }
+     ]
+    },
+    {
+     "id": "histologic_type",
+     "label": "Histološki tip",
+     "label_en": "Histologic Type",
+     "type": "header",
+     "required": true,
+     "note": "C"
+    },
+    {
+     "id": "ancillary_studies_may_be_performed_to_cl",
+     "label": "Za razjašnjenje histološkog tipa mogu se uraditi dodatne analize (imunohistohemija, molekularne).",
+     "label_en": "Ancillary studies (immunohistochemistry, molecular) may be performed to clarify histologic type.",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "hepatoblastoma_epithelial_type",
+       "label": "Hepatoblastom, epitelni tip, fetalni obrazac (mitotski neaktivan / dobro diferentovan)",
+       "label_en": "Hepatoblastoma, epithelial type, fetal pattern (mitotically inactive / well differentiated)"
+      },
+      {
+       "id": "hepatoblastoma_epithelial_type_2",
+       "label": "Hepatoblastom, epitelni tip, fetalni obrazac (mitotski aktivan / zbijen)",
+       "label_en": "Hepatoblastoma, epithelial type, fetal pattern (mitotically active / crowded)"
+      },
+      {
+       "id": "hepatoblastoma_epithelial_type_3",
+       "label": "Hepatoblastom, epitelni tip, embrionalni obrazac",
+       "label_en": "Hepatoblastoma, epithelial type, embryonal pattern"
+      },
+      {
+       "id": "hepatoblastoma_epithelial_type_4",
+       "label": "Hepatoblastom, epitelni tip, pleomorfni obrazac (slabo diferentovan)",
+       "label_en": "Hepatoblastoma, epithelial type, pleomorphic pattern (poorly differentiated)"
+      },
+      {
+       "id": "hepatoblastoma_epithelial_type_5",
+       "label": "Hepatoblastom, epitelni tip, makrotrabekularni obrazac",
+       "label_en": "Hepatoblastoma, epithelial type, macrotrabecular pattern"
+      },
+      {
+       "id": "hepatoblastoma_epithelial_type_6",
+       "label": "Hepatoblastom, epitelni tip, sitnoćelijski nediferentovani obrazac",
+       "label_en": "Hepatoblastoma, epithelial type, small cell undifferentiated pattern"
+      },
+      {
+       "id": "hepatoblastoma_epithelial_and",
+       "label": "Hepatoblastom, epitelni i mezenhimni tip, bez teratoidnih karakteristika",
+       "label_en": "Hepatoblastoma, epithelial and mesenchymal type, without teratoid features"
+      },
+      {
+       "id": "hepatoblastoma_epithelial_and_2",
+       "label": "Hepatoblastom, epitelni i mezenhimni tip, sa teratoidnim karakteristikama",
+       "label_en": "Hepatoblastoma, epithelial and mesenchymal type, with teratoid features"
+      },
+      {
+       "id": "hepatoblastoma_other",
+       "label": "Hepatoblastom, drugo (navesti, npr. blastemalni, holangioblastni, skvamoidni ili žlezdani obrazac)",
+       "label_en": "Hepatoblastoma, other (specify, i.e., blastemal, cholangioblastic, squamoid or glandular patterns)",
+       "input": "text"
+      },
+      {
+       "id": "hepatocellular_neoplasm_nos",
+       "label": "Hepatocelularna neoplazma, NOS",
+       "label_en": "Hepatocellular neoplasm, NOS"
+      }
+     ]
+    },
+    {
+     "id": "histologic_type_comment",
+     "label": "Komentar histološkog tipa",
+     "label_en": "Histologic Type Comment",
+     "type": "text",
+     "required": false
+    }
+   ]
+  },
+  {
+   "id": "additional_findings",
+   "title": "Dodatni nalazi",
+   "items": [
+    {
+     "id": "additional_findings",
+     "label": "Dodatni nalazi",
+     "label_en": "Additional Findings",
+     "type": "multi",
+     "required": false,
+     "note": "D",
+     "options": [
+      {
+       "id": "no_background_liver_available",
+       "label": "Okolna jetra nije dostupna za procenu (objasniti)",
+       "label_en": "No background liver available for evaluation (explain)",
+       "input": "text"
+      },
+      {
+       "id": "cirrhosis_fibrosis",
+       "label": "Ciroza / fibroza (navesti stadijum fibroze)",
+       "label_en": "Cirrhosis / fibrosis (specify stage of fibrosis)",
+       "input": "text"
+      },
+      {
+       "id": "iron_overload",
+       "label": "Preopterećenje gvožđem",
+       "label_en": "Iron overload"
+      },
+      {
+       "id": "hepatitis",
+       "label": "Hepatitis (navesti tip)",
+       "label_en": "Hepatitis (specify type)",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "none_identified",
+       "label": "Nije identifikovano",
+       "label_en": "None identified"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "special_studies",
+   "title": "Posebne studije",
+   "items": [
+    {
+     "id": "serum_alpha_fetoprotein_level_at_diagnos",
+     "label": "Nivo serumskog alfa-fetoproteina (AFP) u vreme dijagnoze",
+     "label_en": "Serum Alpha-Fetoprotein (AFP) Level at Diagnosis",
+     "type": "header",
+     "required": true,
+     "note": "E"
+    },
+    {
+     "id": "level_at_time_of_diagnosis_may_be_progno",
+     "label": "Nivo u vreme dijagnoze može biti prognostički značajan.",
+     "label_en": "Level at time of diagnosis may be prognostically important.",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "less_than_100_ng_ml",
+       "label": "Manje od 100 ng/mL",
+       "label_en": "Less than 100 ng / mL"
+      },
+      {
+       "id": "100_ng_ml_1_2_million_ng_ml",
+       "label": "100 ng/mL – 1,2 miliona ng/mL",
+       "label_en": "100 ng / mL - 1.2 million ng / mL"
+      },
+      {
+       "id": "greater_than_1_2_million_ng_ml",
+       "label": "Više od 1,2 miliona ng/mL",
+       "label_en": "Greater than 1.2 million ng / mL"
+      },
+      {
+       "id": "not_known",
+       "label": "Nije poznato",
+       "label_en": "Not known"
+      }
+     ]
+    },
+    {
+     "id": "beta_catenin_ihc",
+     "label": "Beta-katenin IHH",
+     "label_en": "Beta-catenin IHC",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "not_performed",
+       "label": "Nije urađeno",
+       "label_en": "Not performed",
+       "input": "text"
+      },
+      {
+       "id": "positive",
+       "label": "Pozitivno (navesti obrazac)",
+       "label_en": "Positive (specify pattern)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "glypican_3_ihc",
+     "label": "Glipikan-3 IHH",
+     "label_en": "Glypican-3 IHC",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "not_performed",
+       "label": "Nije urađeno",
+       "label_en": "Not performed",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "pattern_of_glypican_3_ihc_staining",
+     "label": "Obrazac imunohistohemijskog bojenja na glipikan-3",
+     "label_en": "Pattern of Glypican-3 IHC Staining",
+     "type": "text",
+     "required": false,
+     "show_if": {
+      "item": "glypican_3_ihc",
+      "in": [
+       "not_performed"
+      ]
+     }
+    }
+   ],
+   "note": "E"
+  },
+  {
+   "id": "ini_1_ihc",
+   "title": "INI-1 IHH",
+   "items": [
+    {
+     "id": "other_ancillary_studies",
+     "label": "Druge dodatne studije (navesti)",
+     "label_en": "Other Ancillary Studies (specify)",
+     "type": "text",
+     "required": false
+    }
+   ]
+  },
+  {
+   "id": "comments",
+   "title": "Komentari",
+   "items": [
+    {
+     "id": "comment",
+     "label": "Komentar(i)",
+     "label_en": "Comment(s)",
+     "type": "text",
+     "required": true
+    }
+   ]
+  }
+ ]
+}

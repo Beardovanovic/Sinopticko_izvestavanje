@@ -1,0 +1,1174 @@
+{
+ "id": "hn_bmk",
+ "title": "Glava i vrat – biomarkeri",
+ "report_title": "Sinoptički izveštaj: glava i vrat – biomarkeri",
+ "source": "CAP HN.Bmk 2.3.0.0",
+ "version": "2.3.0.0-sr1-auto",
+ "staging": "",
+ "summary": null,
+ "category": "Glava i vrat",
+ "kind": "Biomarkeri",
+ "cap_file": "HN.Bmk_2.3.0.0.REL_CAPCP.docx",
+ "auto_converted": true,
+ "notes": {},
+ "sections": [
+  {
+   "id": "morphologic_diagnosis",
+   "title": "Morfološka dijagnoza",
+   "items": [
+    {
+     "id": "diagnosis",
+     "label": "Dijagnoza",
+     "label_en": "Diagnosis",
+     "type": "text",
+     "required": false
+    }
+   ]
+  },
+  {
+   "id": "results",
+   "title": "Rezultati",
+   "items": [
+    {
+     "id": "head_and_neck_squamous_cell_carcinoma",
+     "label": "Skvamocelularni karcinom glave i vrata (HNSCC)",
+     "label_en": "Head and Neck Squamous Cell Carcinoma (HNSCC)",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "for_pd_l1_testing_please_refer_to_the_ge",
+     "label": "Za testiranje PD-L1 videti protokol General IHC Quantitative Biomarkers.",
+     "label_en": "For PD-L1 testing, please refer to the General IHC Quantitative Biomarkers protocol.",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "human_papillomavirus_testing",
+     "label": "Testiranje humanog papiloma virusa (HPV)",
+     "label_en": "Human Papillomavirus (HPV) Testing",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "p16_ihc_as_a_surrogate_for_transcription",
+     "label": "p16 IHH kao surogat za transkripciono aktivan HPV visokog rizika",
+     "label_en": "p16 IHC as a Surrogate for Transcriptionally Active High-Risk HPV",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "negative",
+       "label": "Negativno (manje od 50% umerenog do jakog nuklearnog i citoplazmatskog bojenja)",
+       "label_en": "Negative (less than 50% moderate-to-strong nuclear and cytoplasmic staining)"
+      },
+      {
+       "id": "equivocal",
+       "label": "Granično (manje od 70%, ali 50% ili više umerenog do jakog nuklearnog i citoplazmatskog bojenja)",
+       "label_en": "Equivocal (less than 70% but greater than or equal to 50% moderate-to-strong nuclear and cytoplasmic staining)"
+      },
+      {
+       "id": "positive",
+       "label": "Pozitivno (70% ili više umerenog do jakog nuklearnog i citoplazmatskog bojenja)",
+       "label_en": "Positive (greater than or equal to 70% moderate-to-strong nuclear and cytoplasmic staining)"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "hpv_e6_e7_mrna_ish",
+     "label": "HPV E6 / E7 mRNA ISH",
+     "label_en": "HPV E6 / E7 mRNA ISH",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "negative",
+       "label": "Negativno (bez signala)",
+       "label_en": "Negative (no signal)"
+      },
+      {
+       "id": "positive",
+       "label": "Pozitivno (citoplazmatski i/ili nuklearni signali)",
+       "label_en": "Positive (cytoplasmic and / or nuclear signals)"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "specify_subtypes",
+     "label": "Navesti podtipove (ako su dostupni)",
+     "label_en": "Specify Subtypes (if available)",
+     "type": "text",
+     "required": true,
+     "show_if": {
+      "item": "hpv_e6_e7_mrna_ish",
+      "in": [
+       "positive"
+      ]
+     }
+    },
+    {
+     "id": "hpv_dna_pcr",
+     "label": "HPV-DNA PCR",
+     "label_en": "HPV-DNA PCR",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "specify_subtypes_2",
+     "label": "Navesti podtipove (ako su dostupni)",
+     "label_en": "Specify Subtypes (if available)",
+     "type": "text",
+     "required": true
+    },
+    {
+     "id": "hpv_e6_e7_mrna_rt_pcr",
+     "label": "HPV E6 / E7 mRNA RT-PCR",
+     "label_en": "HPV E6 / E7 mRNA RT-PCR",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "specify_subtypes_3",
+     "label": "Navesti podtipove (ako su dostupni)",
+     "label_en": "Specify Subtypes (if available)",
+     "type": "text",
+     "required": true
+    },
+    {
+     "id": "epstein_barr_virus_testing",
+     "label": "Testiranje Epštajn-Barovog virusa (EBV)",
+     "label_en": "Epstein-Barr Virus (EBV) Testing",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "ebv_early_mrna_ish",
+     "label": "EBV rana mRNA (EBER) ISH",
+     "label_en": "EBV Early mRNA (EBER) ISH",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "negative",
+       "label": "Negativno (bez signala)",
+       "label_en": "Negative (no signal)"
+      },
+      {
+       "id": "positive",
+       "label": "Pozitivno (nuklearni signal)",
+       "label_en": "Positive (nuclear signal)"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "nut_carcinoma",
+     "label": "NUT karcinom",
+     "label_en": "NUT Carcinoma",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "nut_ihc",
+     "label": "NUT IHH",
+     "label_en": "NUT IHC",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "negative",
+       "label": "Negativno (bez nuklearnog bojenja)",
+       "label_en": "Negative (no nuclear staining)"
+      },
+      {
+       "id": "positive",
+       "label": "Pozitivno (nuklearno bojenje)",
+       "label_en": "Positive (nuclear staining)"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "nut_rearrangements",
+     "label": "Rearanžiranja NUT (molekularnim metodama)",
+     "label_en": "NUT Rearrangements (by molecular methods)",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "no_nut_rearrangement_detected",
+       "label": "Rearanžiranje NUT nije detektovano",
+       "label_en": "No NUT rearrangement detected"
+      },
+      {
+       "id": "nut_rearrangement_detected",
+       "label": "Detektovano rearanžiranje NUT",
+       "label_en": "NUT rearrangement detected"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "specify_fusion_partner",
+     "label": "Navesti fuzionog partnera (ako je dostupno)",
+     "label_en": "Specify Fusion Partner (if available)",
+     "type": "text",
+     "required": true,
+     "show_if": {
+      "item": "nut_rearrangements",
+      "in": [
+       "nut_rearrangement_detected"
+      ]
+     }
+    },
+    {
+     "id": "salivary_gland_carcinoma",
+     "label": "Karcinom pljuvačne žlezde",
+     "label_en": "Salivary Gland Carcinoma",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "mucoepidermoid_carcinoma",
+     "label": "Mukoepidermoidni karcinom",
+     "label_en": "Mucoepidermoid Carcinoma",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "maml2_rearrangements",
+     "label": "Rearanžiranja MAML2 (molekularnim metodama)",
+     "label_en": "MAML2 Rearrangements (by molecular methods)",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "no_maml2_rearrangement_detecte",
+       "label": "Rearanžiranje MAML2 nije detektovano",
+       "label_en": "No MAML2 rearrangement detected"
+      },
+      {
+       "id": "maml2_rearrangement_detected",
+       "label": "Detektovano rearanžiranje MAML2",
+       "label_en": "MAML2 rearrangement detected"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "specify_fusion_partner_2",
+     "label": "Navesti fuzionog partnera (ako je dostupno)",
+     "label_en": "Specify Fusion Partner (if available)",
+     "type": "text",
+     "required": true,
+     "show_if": {
+      "item": "maml2_rearrangements",
+      "in": [
+       "maml2_rearrangement_detected"
+      ]
+     }
+    },
+    {
+     "id": "adenoid_cystic_carcinoma",
+     "label": "Adenoidni cistični karcinom",
+     "label_en": "Adenoid Cystic Carcinoma",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "myb_ihc",
+     "label": "MYB IHH",
+     "label_en": "MYB IHC",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "negative",
+       "label": "Negativno (bez nuklearnog bojenja)",
+       "label_en": "Negative (no nuclear staining)"
+      },
+      {
+       "id": "positive",
+       "label": "Pozitivno (nuklearno bojenje)",
+       "label_en": "Positive (nuclear staining)"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "myb_rearrangements",
+     "label": "Rearanžiranja MYB (molekularnim metodama)",
+     "label_en": "MYB Rearrangements (by molecular methods)",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "no_myb_rearrangement_detected",
+       "label": "Rearanžiranje MYB nije detektovano",
+       "label_en": "No MYB rearrangement detected"
+      },
+      {
+       "id": "myb_rearrangement_detected",
+       "label": "Detektovano rearanžiranje MYB",
+       "label_en": "MYB rearrangement detected"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "specify_fusion_partner_3",
+     "label": "Navesti fuzionog partnera (ako je dostupno)",
+     "label_en": "Specify Fusion Partner (if available)",
+     "type": "text",
+     "required": true,
+     "show_if": {
+      "item": "myb_rearrangements",
+      "in": [
+       "myb_rearrangement_detected"
+      ]
+     }
+    },
+    {
+     "id": "myb_l1_ihc",
+     "label": "MYB-L1 IHH",
+     "label_en": "MYB-L1 IHC",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "negative",
+       "label": "Negativno (bez nuklearnog bojenja)",
+       "label_en": "Negative (no nuclear staining)"
+      },
+      {
+       "id": "positive",
+       "label": "Pozitivno (nuklearno bojenje)",
+       "label_en": "Positive (nuclear staining)"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "myb_l1_rearrangements",
+     "label": "Rearanžiranja MYB-L1 (molekularnim metodama)",
+     "label_en": "MYB-L1 Rearrangements (by molecular methods)",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "no_myb_l1_rearrangement_detect",
+       "label": "Rearanžiranje MYB-L1 nije detektovano",
+       "label_en": "No MYB-L1 rearrangement detected"
+      },
+      {
+       "id": "myb_l1_rearrangement_detected",
+       "label": "Detektovano rearanžiranje MYB-L1",
+       "label_en": "MYB-L1 rearrangement detected"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "specify_fusion_partner_4",
+     "label": "Navesti fuzionog partnera (ako je dostupno)",
+     "label_en": "Specify Fusion Partner (if available)",
+     "type": "text",
+     "required": true,
+     "show_if": {
+      "item": "myb_l1_rearrangements",
+      "in": [
+       "myb_l1_rearrangement_detected"
+      ]
+     }
+    },
+    {
+     "id": "salivary_duct_carcinoma",
+     "label": "Karcinom pljuvačnog voda",
+     "label_en": "Salivary Duct Carcinoma",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "ar_ihc",
+     "label": "AR IHH",
+     "label_en": "AR IHC",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "negative",
+       "label": "Negativno (bez nuklearnog bojenja)",
+       "label_en": "Negative (no nuclear staining)"
+      },
+      {
+       "id": "positive",
+       "label": "Pozitivno (nuklearno bojenje)",
+       "label_en": "Positive (nuclear staining)"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "her2_immunohistochemistry_scoring_system",
+     "label": "Sistem bodovanja HER2 imunohistohemije",
+     "label_en": "HER2 Immunohistochemistry Scoring System",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "breast_scoring_system",
+       "label": "Sistem bodovanja za dojku",
+       "label_en": "Breast scoring system"
+      },
+      {
+       "id": "gastric_gastroesophageal_junct",
+       "label": "Sistem bodovanja za želudac / gastroezofagealni prelaz (Rüschoff / Hofmann metoda)",
+       "label_en": "Gastric / gastroesophageal junction scoring system (Rüschoff / Hofmann method)"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "her2",
+     "label": "HER2 (imunohistohemijom)",
+     "label_en": "HER2 (by immunohistochemistry)",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "negative",
+       "label": "Negativan (skor 0)",
+       "label_en": "Negative (score 0)"
+      },
+      {
+       "id": "negative_2",
+       "label": "Negativan (skor 1+)",
+       "label_en": "Negative (score 1+)"
+      },
+      {
+       "id": "equivocal",
+       "label": "Granično (skor 2+)",
+       "label_en": "Equivocal (score 2+)"
+      },
+      {
+       "id": "positive",
+       "label": "Pozitivan (skor 3+)",
+       "label_en": "Positive (score 3+)"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "specify_percentage_of_cells_with_uniform",
+     "label": "Navesti procenat ćelija sa uniformnim, intenzivnim, kompletnim membranskim bojenjem",
+     "label_en": "Specify Percentage of Cells with Uniform Intense Complete Membrane Staining",
+     "type": "text",
+     "required": false,
+     "show_if": {
+      "item": "her2",
+      "in": [
+       "cannot_be_determined"
+      ]
+     }
+    },
+    {
+     "id": "her2_immunohistochemistry_antibody",
+     "label": "Antitelo za HER2 imunohistohemiju",
+     "label_en": "HER2 Immunohistochemistry Antibody",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "her2_immunohistochemistry_assay_informat",
+     "label": "Podaci o testu HER2 imunohistohemije",
+     "label_en": "HER2 Immunohistochemistry Assay Information",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "food_and_drug_administration_c",
+       "label": "Test / proizvođač odobren od FDA (navesti)",
+       "label_en": "Food and Drug Administration (FDA) cleared test / vendor (specify)",
+       "input": "text"
+      },
+      {
+       "id": "laboratory_developed_test",
+       "label": "Laboratorijski razvijen test",
+       "label_en": "Laboratory-developed test"
+      }
+     ]
+    },
+    {
+     "id": "her2_by_in_situ_hybridization",
+     "label": "HER2 in situ hibridizacijom",
+     "label_en": "HER2 by In Situ Hybridization",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "negative",
+       "label": "Negativan (bez amplifikacije)",
+       "label_en": "Negative (not amplified)"
+      },
+      {
+       "id": "positive",
+       "label": "Pozitivan (amplifikovan)",
+       "label_en": "Positive (amplified)"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "aneusomy",
+     "label": "Aneuzomija (prema definiciji korišćenog komercijalnog kita)",
+     "label_en": "Aneusomy (as defined by vendor kit used)",
+     "type": "choice",
+     "required": false,
+     "show_if": {
+      "item": "her2_by_in_situ_hybridization",
+      "in": [
+       "cannot_be_determined"
+      ]
+     },
+     "options": [
+      {
+       "id": "not_identified",
+       "label": "Nije identifikovano",
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno (objasniti)",
+       "label_en": "Present (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "heterogeneous_signals",
+     "label": "Heterogeni signali",
+     "label_en": "Heterogeneous Signals",
+     "type": "choice",
+     "required": false,
+     "show_if": {
+      "item": "her2_by_in_situ_hybridization",
+      "in": [
+       "cannot_be_determined"
+      ]
+     },
+     "options": [
+      {
+       "id": "not_identified",
+       "label": "Nije identifikovano",
+       "label_en": "Not identified",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "specify_percentage_of_cells_with_amplifi",
+     "label": "Navesti procenat ćelija sa amplifikovanim HER2 signalima",
+     "label_en": "Specify Percentage of Cells with Amplified HER2 Signals",
+     "type": "text",
+     "required": false,
+     "show_if": {
+      "item": "her2_by_in_situ_hybridization",
+      "in": [
+       "cannot_be_determined"
+      ]
+     }
+    },
+    {
+     "id": "carcinoma_ex_pleomorphic_adenoma_pleomor",
+     "label": "Karcinom iz pleomorfnog adenoma / pleomorfni adenom",
+     "label_en": "Carcinoma Ex Pleomorphic Adenoma / Pleomorphic Adenoma",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "plag1_ihc",
+     "label": "PLAG1 IHH",
+     "label_en": "PLAG1 IHC",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "negative",
+       "label": "Negativno (bez nuklearnog bojenja)",
+       "label_en": "Negative (no nuclear staining)"
+      },
+      {
+       "id": "positive",
+       "label": "Pozitivno (nuklearno bojenje)",
+       "label_en": "Positive (nuclear staining)"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "plag1_rearrangements",
+     "label": "Rearanžiranja PLAG1 (molekularnim metodama)",
+     "label_en": "PLAG1 Rearrangements (by molecular methods)",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "no_plag1_rearrangement_detecte",
+       "label": "Rearanžiranje PLAG1 nije detektovano",
+       "label_en": "No PLAG1 rearrangement detected"
+      },
+      {
+       "id": "plag1_rearrangement_detected",
+       "label": "Detektovano rearanžiranje PLAG1",
+       "label_en": "PLAG1 rearrangement detected"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "specify_fusion_partner_5",
+     "label": "Navesti fuzionog partnera (ako je dostupno)",
+     "label_en": "Specify Fusion Partner (if available)",
+     "type": "text",
+     "required": true,
+     "show_if": {
+      "item": "plag1_rearrangements",
+      "in": [
+       "plag1_rearrangement_detected"
+      ]
+     }
+    },
+    {
+     "id": "hmga2_ihc",
+     "label": "HMGA2 IHH",
+     "label_en": "HMGA2 IHC",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "negative",
+       "label": "Negativno (bez nuklearnog bojenja)",
+       "label_en": "Negative (no nuclear staining)"
+      },
+      {
+       "id": "positive",
+       "label": "Pozitivno (nuklearno bojenje)",
+       "label_en": "Positive (nuclear staining)"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "hmga2_rearrangements",
+     "label": "Rearanžiranja HMGA2 (molekularnim metodama)",
+     "label_en": "HMGA2 Rearrangements (by molecular methods)",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "no_hmga2_rearrangement_detecte",
+       "label": "Rearanžiranje HMGA2 nije detektovano",
+       "label_en": "No HMGA2 rearrangement detected"
+      },
+      {
+       "id": "hmga2_rearrangement_detected",
+       "label": "Detektovano rearanžiranje HMGA2",
+       "label_en": "HMGA2 rearrangement detected"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "specify_fusion_partner_6",
+     "label": "Navesti fuzionog partnera (ako je dostupno)",
+     "label_en": "Specify Fusion Partner (if available)",
+     "type": "text",
+     "required": true,
+     "show_if": {
+      "item": "hmga2_rearrangements",
+      "in": [
+       "hmga2_rearrangement_detected"
+      ]
+     }
+    },
+    {
+     "id": "secretory_carcinoma",
+     "label": "Sekretorni karcinom",
+     "label_en": "Secretory Carcinoma",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "etv6_rearrangements",
+     "label": "Rearanžiranja ETV6 (molekularnim metodama)",
+     "label_en": "ETV6 Rearrangements (by molecular methods)",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "no_etv6_rearrangement_detected",
+       "label": "Rearanžiranje ETV6 nije detektovano",
+       "label_en": "No ETV6 rearrangement detected"
+      },
+      {
+       "id": "etv6_rearrangement_detected",
+       "label": "Detektovano rearanžiranje ETV6",
+       "label_en": "ETV6 rearrangement detected"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "specify_fusion_partner_7",
+     "label": "Navesti fuzionog partnera (ako je dostupno)",
+     "label_en": "Specify Fusion Partner (if available)",
+     "type": "text",
+     "required": true,
+     "show_if": {
+      "item": "etv6_rearrangements",
+      "in": [
+       "etv6_rearrangement_detected"
+      ]
+     }
+    },
+    {
+     "id": "ntrk_rearrangements",
+     "label": "Rearanžiranja NTRK (molekularnim metodama)",
+     "label_en": "NTRK Rearrangements (by molecular methods)",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "ntrk_rearrangement_detected",
+       "label": "Detektovano rearanžiranje NTRK",
+       "label_en": "NTRK rearrangement detected"
+      },
+      {
+       "id": "no_ntrk_rearrangement_detected",
+       "label": "Rearanžiranje NTRK nije detektovano",
+       "label_en": "No NTRK rearrangement detected"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "ntrk_type",
+     "label": "Tip NTRK",
+     "label_en": "NTRK Type",
+     "type": "text",
+     "required": false,
+     "show_if": {
+      "item": "ntrk_rearrangements",
+      "in": [
+       "ntrk_rearrangement_detected"
+      ]
+     }
+    },
+    {
+     "id": "specify_fusion_partner_8",
+     "label": "Navesti fuzionog partnera (ako je dostupno)",
+     "label_en": "Specify Fusion Partner (if available)",
+     "type": "text",
+     "required": true,
+     "show_if": {
+      "item": "ntrk_rearrangements",
+      "in": [
+       "ntrk_rearrangement_detected"
+      ]
+     }
+    },
+    {
+     "id": "hyalinizing_clear_cell_carcinoma",
+     "label": "Hijalinizujući svetloćelijski karcinom",
+     "label_en": "Hyalinizing Clear Cell Carcinoma",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "ewsr1_rearrangements",
+     "label": "Rearanžiranja EWSR1 (molekularnim metodama)",
+     "label_en": "EWSR1 Rearrangements (by molecular methods)",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "no_ewsr1_rearrangement_detecte",
+       "label": "Rearanžiranje EWSR1 nije detektovano",
+       "label_en": "No EWSR1 rearrangement detected"
+      },
+      {
+       "id": "ewsr1_rearrangement_detected",
+       "label": "Detektovano rearanžiranje EWSR1",
+       "label_en": "EWSR1 rearrangement detected"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "specify_fusion_partner_9",
+     "label": "Navesti fuzionog partnera (ako je dostupno)",
+     "label_en": "Specify Fusion Partner (if available)",
+     "type": "text",
+     "required": true,
+     "show_if": {
+      "item": "ewsr1_rearrangements",
+      "in": [
+       "ewsr1_rearrangement_detected"
+      ]
+     }
+    },
+    {
+     "id": "sinonasal_malignancies",
+     "label": "Sinonazalni maligniteti",
+     "label_en": "Sinonasal Malignancies",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "swi_snf_complex_deficient_sinonasal_carc",
+     "label": "Sinonazalni karcinom sa deficijencijom SWI / SNF kompleksa / teratokarcinosarkom",
+     "label_en": "SWI / SNF Complex Deficient Sinonasal Carcinoma / Teratocarcinosarcoma",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "ini1_ihc",
+     "label": "INI1 IHH",
+     "label_en": "INI1 IHC",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "retained_nuclear_staining",
+       "label": "Očuvano nuklearno bojenje (negativno na deleciju / alteraciju)",
+       "label_en": "Retained nuclear staining (negative for deletion / alteration)"
+      },
+      {
+       "id": "loss_of_nuclear_staining",
+       "label": "Gubitak nuklearnog bojenja (pozitivno na deleciju / alteraciju)",
+       "label_en": "Loss of nuclear staining (positive for deletion / alteration)"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "brg1_ihc",
+     "label": "BRG1 IHH",
+     "label_en": "BRG1 IHC",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "retained_nuclear_staining",
+       "label": "Očuvano nuklearno bojenje (negativno na deleciju / alteraciju)",
+       "label_en": "Retained nuclear staining (negative for deletion / alteration)"
+      },
+      {
+       "id": "loss_of_nuclear_staining",
+       "label": "Gubitak nuklearnog bojenja (pozitivno na deleciju / alteraciju)",
+       "label_en": "Loss of nuclear staining (positive for deletion / alteration)"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "biphenotypic_sinonasal_sarcoma",
+     "label": "Bifenotipski sinonazalni sarkom",
+     "label_en": "Biphenotypic Sinonasal Sarcoma",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "pax_rearrangements",
+     "label": "Rearanžiranja PAX (molekularnim metodama)",
+     "label_en": "PAX Rearrangements (by molecular methods)",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "pax_rearrangement_detected",
+       "label": "Detektovano rearanžiranje PAX",
+       "label_en": "PAX rearrangement detected"
+      },
+      {
+       "id": "no_pax_rearrangement_detected",
+       "label": "Rearanžiranje PAX nije detektovano",
+       "label_en": "No PAX rearrangement detected"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "pax_type",
+     "label": "Tip PAX",
+     "label_en": "PAX Type",
+     "type": "text",
+     "required": false,
+     "show_if": {
+      "item": "pax_rearrangements",
+      "in": [
+       "pax_rearrangement_detected"
+      ]
+     }
+    },
+    {
+     "id": "specify_fusion_partner_10",
+     "label": "Navesti fuzionog partnera (ako je dostupno)",
+     "label_en": "Specify Fusion Partner (if available)",
+     "type": "text",
+     "required": true,
+     "show_if": {
+      "item": "pax_rearrangements",
+      "in": [
+       "pax_rearrangement_detected"
+      ]
+     }
+    },
+    {
+     "id": "paraganglioma",
+     "label": "Paragangliom",
+     "label_en": "Paraganglioma",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "sdhb_ihc",
+     "label": "SDHB IHH",
+     "label_en": "SDHB IHC",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "retained_cytoplasmic_staining",
+       "label": "Očuvano citoplazmatsko bojenje (negativno na deleciju / alteraciju)",
+       "label_en": "Retained cytoplasmic staining (negative for deletion / alteration)"
+      },
+      {
+       "id": "loss_of_cytoplasmic_staining",
+       "label": "Gubitak citoplazmatskog bojenja (pozitivno na deleciju / alteraciju)",
+       "label_en": "Loss of cytoplasmic staining (positive for deletion / alteration)"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "other_markers",
+     "label": "Drugi markeri",
+     "label_en": "Other Markers",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "specify_other_marker_and_result",
+     "label": "Navesti druge markere i rezultate (ponoviti do 10 puta, po potrebi)",
+     "label_en": "Specify Other Marker(s) and Result(s) (repeat up to 10x, as needed)",
+     "type": "text",
+     "required": false
+    }
+   ]
+  },
+  {
+   "id": "comments",
+   "title": "Komentari",
+   "items": [
+    {
+     "id": "comment",
+     "label": "Komentar(i)",
+     "label_en": "Comment(s)",
+     "type": "text",
+     "required": true
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,1414 @@
+{
+ "id": "gist",
+ "title": "GIST – resekcija",
+ "report_title": "Sinoptički izveštaj: GIST – resekcija",
+ "source": "CAP GIST 4.4.0.0",
+ "version": "4.4.0.0-sr1-auto",
+ "staging": "AJCC 8",
+ "summary": "tnm",
+ "category": "Gastrointestinalni trakt",
+ "kind": "Resekcija",
+ "cap_file": "GIST_4.4.0.0.REL_CAPCP.docx",
+ "auto_converted": true,
+ "notes": {},
+ "sections": [
+  {
+   "id": "clinical",
+   "title": "Klinički podaci",
+   "items": [
+    {
+     "id": "associated_syndrome",
+     "label": "Pridruženi sindrom",
+     "label_en": "Associated Syndrome",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "carney_triad",
+       "label": "Karnijeva trijada",
+       "label_en": "Carney triad"
+      },
+      {
+       "id": "carney_stratakis_syndrome",
+       "label": "Karni-Stratakisov sindrom",
+       "label_en": "Carney-Stratakis syndrome"
+      },
+      {
+       "id": "neurofibromatosis_type_1",
+       "label": "Neurofibromatoza tip 1",
+       "label_en": "Neurofibromatosis type 1"
+      },
+      {
+       "id": "familial_gist_syndrome",
+       "label": "Familijarni GIST sindrom",
+       "label_en": "Familial GIST syndrome"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "not_specified",
+       "label": "Nije navedeno",
+       "label_en": "Not specified"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "specimen",
+   "title": "Preparat",
+   "items": [
+    {
+     "id": "procedure",
+     "label": "Procedura",
+     "label_en": "Procedure",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "local_excision",
+       "label": "Lokalna ekscizija",
+       "label_en": "Local excision"
+      },
+      {
+       "id": "resection",
+       "label": "Resekcija (navesti tip, npr. parcijalna gastrektomija)",
+       "label_en": "Resection (specify type, e.g., partial gastrectomy)",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "not_specified",
+       "label": "Nije navedeno",
+       "label_en": "Not specified"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tumor",
+   "title": "Tumor",
+   "items": [
+    {
+     "id": "tumor_focality",
+     "label": "Fokalnost tumora",
+     "label_en": "Tumor Focality",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "number_of_tumors",
+     "label": "Broj tumora",
+     "label_en": "Number of Tumors",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "specify_number",
+       "label": "Navesti broj",
+       "label_en": "Specify number",
+       "input": "number"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "sizes_of_tumors",
+     "label": "Veličine tumora",
+     "label_en": "Sizes of Tumors",
+     "type": "text",
+     "required": true
+    },
+    {
+     "id": "multiple_primary_sites",
+     "label": "Multipla primarna mesta (npr. želudac i tanko crevo)",
+     "label_en": "Multiple Primary Sites (e.g., stomach and small intestine)",
+     "type": "choice",
+     "required": true,
+     "hint": "obavezno samo ako je primenljivo",
+     "options": [
+      {
+       "id": "not_applicable_present",
+       "label": "Nije primenljivo (nema dodatnih primarnih mesta)",
+       "label_en": "Not applicable (no additional primary site(s) present)"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno",
+       "label_en": "Present",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "tumor_site",
+     "label": "Lokalizacija tumora",
+     "label_en": "Tumor Site",
+     "type": "choice",
+     "required": true,
+     "note": "A",
+     "options": [
+      {
+       "id": "esophagus",
+       "label": "Jednjak (navesti lokalizaciju)",
+       "label_en": "Esophagus (specify location)",
+       "input": "text"
+      },
+      {
+       "id": "gastroesophageal_junction",
+       "label": "Gastroezofagealni prelaz",
+       "label_en": "Gastroesophageal junction",
+       "input": "text"
+      },
+      {
+       "id": "stomach",
+       "label": "Želudac (navesti lokalizaciju)",
+       "label_en": "Stomach (specify location)",
+       "input": "text"
+      },
+      {
+       "id": "ileum",
+       "label": "Ileum (osim ileocekalne valvule)",
+       "label_en": "Ileum (excluding ileocecal valve)"
+      },
+      {
+       "id": "meckel_diverticulum",
+       "label": "Mekelov divertikulum (mesto neoplazme)",
+       "label_en": "Meckel diverticulum (site of neoplasm)"
+      },
+      {
+       "id": "small_intestine_nos",
+       "label": "Tanko crevo, NOS",
+       "label_en": "Small intestine, NOS"
+      },
+      {
+       "id": "appendix",
+       "label": "Apendiks",
+       "label_en": "Appendix",
+       "input": "text"
+      },
+      {
+       "id": "ileocecal_valve",
+       "label": "Ileocekalna valvula",
+       "label_en": "Ileocecal valve",
+       "input": "text"
+      },
+      {
+       "id": "ascending_colon",
+       "label": "Ascendentni kolon",
+       "label_en": "Ascending colon"
+      },
+      {
+       "id": "hepatic_flexure_of_colon",
+       "label": "Hepatična fleksura kolona",
+       "label_en": "Hepatic flexure of colon"
+      },
+      {
+       "id": "transverse_colon",
+       "label": "Transverzalni kolon",
+       "label_en": "Transverse colon"
+      },
+      {
+       "id": "splenic_flexure_of_colon",
+       "label": "Lijenalna fleksura kolona",
+       "label_en": "Splenic flexure of colon"
+      },
+      {
+       "id": "descending_colon",
+       "label": "Descendentni kolon",
+       "label_en": "Descending colon"
+      },
+      {
+       "id": "sigmoid_colon",
+       "label": "Sigmoidni kolon",
+       "label_en": "Sigmoid colon"
+      },
+      {
+       "id": "rectosigmoid_junction",
+       "label": "Rektosigmoidni prelaz",
+       "label_en": "Rectosigmoid junction",
+       "input": "text"
+      },
+      {
+       "id": "rectum",
+       "label": "Rektum",
+       "label_en": "Rectum",
+       "input": "text"
+      },
+      {
+       "id": "large_intestine_nos",
+       "label": "Debelo crevo, NOS",
+       "label_en": "Large intestine, NOS"
+      },
+      {
+       "id": "retroperitoneum",
+       "label": "Retroperitoneum",
+       "label_en": "Retroperitoneum",
+       "input": "text"
+      },
+      {
+       "id": "peritoneum_abdomen",
+       "label": "Peritoneum / abdomen (navesti mesto)",
+       "label_en": "Peritoneum / abdomen (specify site)",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      },
+      {
+       "id": "not_specified",
+       "label": "Nije navedeno",
+       "label_en": "Not specified"
+      }
+     ]
+    },
+    {
+     "id": "histologic_type",
+     "label": "Histološki tip",
+     "label_en": "Histologic Type",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "gastrointestinal_stromal_tumor",
+       "label": "Gastrointestinalni stromalni tumor, vretenastoćelijski tip",
+       "label_en": "Gastrointestinal stromal tumor, spindle cell type"
+      },
+      {
+       "id": "gastrointestinal_stromal_tumor_2",
+       "label": "Gastrointestinalni stromalni tumor, epiteloidni tip",
+       "label_en": "Gastrointestinal stromal tumor, epithelioid type"
+      },
+      {
+       "id": "gastrointestinal_stromal_tumor_3",
+       "label": "Gastrointestinalni stromalni tumor, mešoviti",
+       "label_en": "Gastrointestinal stromal tumor, mixed"
+      },
+      {
+       "id": "gastrointestinal_stromal_tumor_4",
+       "label": "Gastrointestinalni stromalni tumor, SDH-deficijentan",
+       "label_en": "Gastrointestinal stromal tumor, SDH-deficient"
+      },
+      {
+       "id": "gastrointestinal_stromal_tumor_5",
+       "label": "Gastrointestinalni stromalni tumor, drugo (navesti)",
+       "label_en": "Gastrointestinal stromal tumor, other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "histologic_type_comment",
+     "label": "Komentar histološkog tipa",
+     "label_en": "Histologic Type Comment",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "tumor_size",
+     "label": "Veličina tumora",
+     "label_en": "Tumor Size",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "greatest_dimension_in_centimet",
+       "label": "Najveća dimenzija u centimetrima (cm)",
+       "label_en": "Greatest dimension in Centimeters (cm)",
+       "input": "number",
+       "unit": "cm"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "mitotic_rate",
+     "label": "Mitotska aktivnost",
+     "label_en": "Mitotic Rate",
+     "type": "choice",
+     "required": true,
+     "note": "B",
+     "options": [
+      {
+       "id": "specify_mitotic_rate_per_5_mm2",
+       "label": "Navesti broj mitoza na 5 mm²",
+       "label_en": "Specify mitotic rate per 5 mm2",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "histologic_grade",
+     "label": "Histološki gradus",
+     "label_en": "Histologic Grade",
+     "type": "choice",
+     "required": true,
+     "note": "B",
+     "options": [
+      {
+       "id": "g1_low_grade",
+       "label": "G1, nizak gradus (mitotska aktivnost 5 ili manje na 5 mm²)",
+       "label_en": "G1, low-grade (mitotic rate less than or equal to 5 per 5 mm2)"
+      },
+      {
+       "id": "g2_high_grade",
+       "label": "G2, visok gradus (mitotska aktivnost više od 5 na 5 mm²)",
+       "label_en": "G2, high-grade (mitotic rate greater than 5 per 5 mm2)"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "gx_cannot_be_assessed",
+       "label": "GX, ne može se proceniti (objasniti)",
+       "label_en": "GX, cannot be assessed (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "necrosis",
+     "label": "Nekroza",
+     "label_en": "Necrosis",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "not_identified",
+       "label": "Nije identifikovano",
+       "label_en": "Not identified",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "extent_of_necrosis",
+     "label": "Proširenost nekroze",
+     "label_en": "Extent of Necrosis",
+     "type": "choice",
+     "required": false,
+     "show_if": {
+      "item": "necrosis",
+      "in": [
+       "not_identified"
+      ]
+     },
+     "options": [
+      {
+       "id": "specify_percentage",
+       "label": "Navesti procenat",
+       "label_en": "Specify percentage",
+       "input": "number"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "treatment_effect",
+     "label": "Efekat terapije",
+     "label_en": "Treatment Effect",
+     "type": "choice",
+     "required": true,
+     "note": "C",
+     "options": [
+      {
+       "id": "no_known_presurgical_therapy",
+       "label": "Bez poznate preoperativne terapije",
+       "label_en": "No known presurgical therapy"
+      },
+      {
+       "id": "not_identified",
+       "label": "Nije identifikovano",
+       "label_en": "Not identified"
+      },
+      {
+       "id": "not_specified",
+       "label": "Nije navedeno",
+       "label_en": "Not specified",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "percentage_of_viable_tumor",
+     "label": "Procenat vijabilnog tumora",
+     "label_en": "Percentage of Viable Tumor",
+     "type": "choice",
+     "required": false,
+     "show_if": {
+      "item": "treatment_effect",
+      "in": [
+       "not_specified"
+      ]
+     },
+     "options": [
+      {
+       "id": "specify_percentage",
+       "label": "Navesti procenat",
+       "label_en": "Specify percentage",
+       "input": "number"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "percentage_of_necrosis",
+     "label": "Procenat nekroze",
+     "label_en": "Percentage of Necrosis",
+     "type": "choice",
+     "required": false,
+     "show_if": {
+      "item": "treatment_effect",
+      "in": [
+       "not_specified"
+      ]
+     },
+     "options": [
+      {
+       "id": "specify_percentage",
+       "label": "Navesti procenat",
+       "label_en": "Specify percentage",
+       "input": "number"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "risk_assessment",
+     "label": "Procena rizika",
+     "label_en": "Risk Assessment",
+     "type": "choice",
+     "required": true,
+     "note": "D",
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "very_low_risk",
+       "label": "Veoma nizak rizik",
+       "label_en": "Very low risk"
+      },
+      {
+       "id": "low_risk",
+       "label": "Nizak rizik",
+       "label_en": "Low risk"
+      },
+      {
+       "id": "moderate_risk",
+       "label": "Umeren rizik",
+       "label_en": "Moderate risk"
+      },
+      {
+       "id": "high_risk",
+       "label": "Visok rizik",
+       "label_en": "High risk"
+      },
+      {
+       "id": "overtly_malignant_metastatic",
+       "label": "Očigledno maligno / metastatsko",
+       "label_en": "Overtly malignant / metastatic"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      },
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      }
+     ]
+    },
+    {
+     "id": "tumor_comment",
+     "label": "Komentar tumora",
+     "label_en": "Tumor Comment",
+     "type": "text",
+     "required": false
+    }
+   ]
+  },
+  {
+   "id": "margins",
+   "title": "Margine",
+   "items": [
+    {
+     "id": "margin_status",
+     "label": "Status margina",
+     "label_en": "Margin Status",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "all_margins_negative_for_gist",
+       "label": "Sve margine negativne na GIST",
+       "label_en": "All margins negative for GIST"
+      },
+      {
+       "id": "gist_present_at_margin",
+       "label": "GIST prisutan na margini",
+       "label_en": "GIST present at margin"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      },
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      }
+     ]
+    },
+    {
+     "id": "closest_margin_to_gist",
+     "label": "Najbliža margina GIST-u",
+     "label_en": "Closest Margin(s) to GIST",
+     "type": "multi",
+     "required": true,
+     "show_if": {
+      "item": "margin_status",
+      "in": [
+       "all_margins_negative_for_gist"
+      ]
+     },
+     "options": [
+      {
+       "id": "proximal",
+       "label": "Proksimalna",
+       "label_en": "Proximal",
+       "input": "text"
+      },
+      {
+       "id": "distal",
+       "label": "Distalna",
+       "label_en": "Distal",
+       "input": "text"
+      },
+      {
+       "id": "omental",
+       "label": "Omentalna (radijalna)",
+       "label_en": "Omental (radial)",
+       "input": "text"
+      },
+      {
+       "id": "mucosal",
+       "label": "Mukozna",
+       "label_en": "Mucosal",
+       "input": "text"
+      },
+      {
+       "id": "deep",
+       "label": "Duboka",
+       "label_en": "Deep",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "distance_from_gist_to_closest_margin",
+     "label": "Udaljenost GIST-a od najbliže margine",
+     "label_en": "Distance from GIST to Closest Margin",
+     "type": "header",
+     "required": true,
+     "show_if": {
+      "item": "margin_status",
+      "in": [
+       "all_margins_negative_for_gist"
+      ]
+     }
+    },
+    {
+     "id": "specify_in_centimeters",
+     "label": "Navesti u centimetrima (cm)",
+     "label_en": "Specify in Centimeters (cm)",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "margin_status",
+      "in": [
+       "all_margins_negative_for_gist"
+      ]
+     },
+     "options": [
+      {
+       "id": "exact_distance_in_cm",
+       "label": "Tačna udaljenost u cm",
+       "label_en": "Exact distance in cm",
+       "input": "number",
+       "unit": "cm"
+      },
+      {
+       "id": "greater_than_1_cm",
+       "label": "Veće od 1 cm",
+       "label_en": "Greater than 1 cm"
+      }
+     ]
+    },
+    {
+     "id": "specify_in_millimeters",
+     "label": "Navesti u milimetrima (mm)",
+     "label_en": "Specify in Millimeters (mm)",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "margin_status",
+      "in": [
+       "all_margins_negative_for_gist"
+      ]
+     },
+     "options": [
+      {
+       "id": "exact_distance_in_mm",
+       "label": "Tačna udaljenost u mm",
+       "label_en": "Exact distance in mm",
+       "input": "number",
+       "unit": "mm"
+      },
+      {
+       "id": "greater_than_10_mm",
+       "label": "Veće od 10 mm",
+       "label_en": "Greater than 10 mm"
+      }
+     ]
+    },
+    {
+     "id": "other",
+     "label": "Drugo",
+     "label_en": "Other",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "margin_status",
+      "in": [
+       "all_margins_negative_for_gist"
+      ]
+     },
+     "options": [
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "margin_involved_by_gist",
+     "label": "Margine zahvaćene GIST-om",
+     "label_en": "Margin(s) Involved by GIST",
+     "type": "multi",
+     "required": true,
+     "show_if": {
+      "item": "margin_status",
+      "in": [
+       "gist_present_at_margin"
+      ]
+     },
+     "options": [
+      {
+       "id": "proximal",
+       "label": "Proksimalna",
+       "label_en": "Proximal",
+       "input": "text"
+      },
+      {
+       "id": "distal",
+       "label": "Distalna",
+       "label_en": "Distal",
+       "input": "text"
+      },
+      {
+       "id": "omental",
+       "label": "Omentalna (radijalna)",
+       "label_en": "Omental (radial)",
+       "input": "text"
+      },
+      {
+       "id": "mucosal",
+       "label": "Mukozna",
+       "label_en": "Mucosal",
+       "input": "text"
+      },
+      {
+       "id": "deep",
+       "label": "Duboka",
+       "label_en": "Deep",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "margin_comment",
+     "label": "Komentar margina",
+     "label_en": "Margin Comment",
+     "type": "text",
+     "required": false
+    }
+   ]
+  },
+  {
+   "id": "regional_lymph_nodes",
+   "title": "Regionalni limfni čvorovi",
+   "items": [
+    {
+     "id": "regional_lymph_node_status",
+     "label": "Status regionalnih limfnih čvorova",
+     "label_en": "Regional Lymph Node Status",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo (regionalni limfni čvorovi nisu dostavljeni ili nađeni)",
+       "label_en": "Not applicable (no regional lymph nodes submitted or found)"
+      },
+      {
+       "id": "regional_lymph_nodes_present_a",
+       "label": "Regionalni limfni čvorovi prisutni – svi regionalni limfni čvorovi negativni na tumor",
+       "label_en": "Regional lymph nodes present – all regional lymph nodes negative for tumor"
+      },
+      {
+       "id": "regional_lymph_nodes_present_t",
+       "label": "Regionalni limfni čvorovi prisutni – tumor prisutan u regionalnim limfnim čvorovima",
+       "label_en": "Regional lymph nodes present – tumor present in regional lymph node(s)"
+      },
+      {
+       "id": "regional_lymph_nodes_present_o",
+       "label": "Regionalni limfni čvorovi prisutni – drugo (navesti)",
+       "label_en": "Regional lymph nodes present – other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "regional_lymph_nodes_present_c",
+       "label": "Regionalni limfni čvorovi prisutni – ne može se odrediti (objasniti)",
+       "label_en": "Regional lymph nodes present – cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "number_of_lymph_nodes_with_tumor",
+     "label": "Broj limfnih čvorova sa tumorom",
+     "label_en": "Number of Lymph Nodes with Tumor",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "regional_lymph_node_status",
+      "in": [
+       "regional_lymph_nodes_present_t"
+      ]
+     },
+     "options": [
+      {
+       "id": "exact_number",
+       "label": "Tačan broj (navesti)",
+       "label_en": "Exact number (specify)",
+       "input": "number"
+      },
+      {
+       "id": "at_least",
+       "label": "Najmanje (navesti)",
+       "label_en": "At least (specify)",
+       "input": "number"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "number_of_lymph_nodes_examined",
+     "label": "Broj pregledanih limfnih čvorova",
+     "label_en": "Number of Lymph Nodes Examined",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "regional_lymph_node_status",
+      "in": [
+       "regional_lymph_nodes_present_a",
+       "regional_lymph_nodes_present_t",
+       "regional_lymph_nodes_present_o",
+       "regional_lymph_nodes_present_c"
+      ]
+     },
+     "options": [
+      {
+       "id": "exact_number",
+       "label": "Tačan broj (navesti)",
+       "label_en": "Exact number (specify)",
+       "input": "number"
+      },
+      {
+       "id": "at_least",
+       "label": "Najmanje (navesti)",
+       "label_en": "At least (specify)",
+       "input": "number"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "regional_lymph_node_comment",
+     "label": "Komentar regionalnih limfnih čvorova",
+     "label_en": "Regional Lymph Node Comment",
+     "type": "text",
+     "required": false
+    }
+   ],
+   "note": "E"
+  },
+  {
+   "id": "distant_metastasis",
+   "title": "Udaljene metastaze",
+   "items": [
+    {
+     "id": "distant_site_involved_if_applicable",
+     "label": "Zahvaćena udaljena mesta, ako je primenljivo",
+     "label_en": "Distant Site(s) Involved, if applicable",
+     "type": "multi",
+     "required": true,
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "liver",
+       "label": "Jetra",
+       "label_en": "Liver",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ptnm",
+   "title": "pTNM klasifikacija (AJCC 8. izdanje)",
+   "items": [
+    {
+     "id": "modified_classification",
+     "label": "Modifikovana klasifikacija",
+     "label_en": "Modified Classification",
+     "type": "multi",
+     "required": true,
+     "hint": "obavezno samo ako je primenljivo",
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "y",
+       "label": "y (nakon neoadjuvantne terapije)",
+       "label_en": "y (post-neoadjuvant therapy)"
+      },
+      {
+       "id": "r",
+       "label": "r (recidiv)",
+       "label_en": "r (recurrence)"
+      }
+     ]
+    },
+    {
+     "id": "pt_category",
+     "label": "pT kategorija",
+     "label_en": "pT Category",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "pt_not_assigned",
+       "label": "pT nije dodeljen (ne može se odrediti na osnovu dostupnih patoloških podataka)",
+       "label_en": "pT not assigned (cannot be determined based on available pathological information)",
+       "code": "pTX"
+      },
+      {
+       "id": "pt0_no_evidence_of_primary_tum",
+       "label": "pT0: nema dokaza primarnog tumora",
+       "label_en": "pT0: No evidence of primary tumor",
+       "code": "pT0"
+      },
+      {
+       "id": "pt1_tumor_2_cm_or_less",
+       "label": "pT1: tumor 2 cm ili manji",
+       "label_en": "pT1: Tumor 2 cm or less",
+       "code": "pT1"
+      },
+      {
+       "id": "pt2_tumor_more_than_2_cm_but_n",
+       "label": "pT2: tumor veći od 2 cm, ali ne veći od 5 cm",
+       "label_en": "pT2: Tumor more than 2 cm but not more than 5 cm",
+       "code": "pT2"
+      },
+      {
+       "id": "pt3_tumor_more_than_5_cm_but_n",
+       "label": "pT3: tumor veći od 5 cm, ali ne veći od 10 cm",
+       "label_en": "pT3: Tumor more than 5 cm but not more than 10 cm",
+       "code": "pT3"
+      },
+      {
+       "id": "pt4_tumor_more_than_10_cm_in_g",
+       "label": "pT4: tumor veći od 10 cm u najvećoj dimenziji",
+       "label_en": "pT4: Tumor more than 10 cm in greatest dimension",
+       "code": "pT4"
+      }
+     ]
+    },
+    {
+     "id": "t_suffix",
+     "label": "T sufiks",
+     "label_en": "T Suffix",
+     "type": "choice",
+     "required": true,
+     "hint": "obavezno samo ako je primenljivo",
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "multiple_primary_synchronous_t",
+       "label": "(m) multipli sinhroni primarni tumori u istom organu",
+       "label_en": "(m) Multiple primary synchronous tumors in a single organ"
+      }
+     ]
+    },
+    {
+     "id": "pn_category",
+     "label": "pN kategorija",
+     "label_en": "pN Category",
+     "type": "choice",
+     "required": true,
+     "note": "E",
+     "options": [
+      {
+       "id": "pn_not_assigned",
+       "label": "pN nije dodeljen (limfni čvorovi nisu dostavljeni ili nađeni)",
+       "label_en": "pN not assigned (no nodes submitted or found)",
+       "code": "pNX"
+      },
+      {
+       "id": "pn_not_assigned_2",
+       "label": "pN nije dodeljen (ne može se odrediti na osnovu dostupnih patoloških podataka)",
+       "label_en": "pN not assigned (cannot be determined based on available pathological information)",
+       "code": "pNX"
+      },
+      {
+       "id": "pn0_no_regional_lymph_node_met",
+       "label": "pN0: bez metastaza u regionalnim limfnim čvorovima",
+       "label_en": "pN0: No regional lymph node metastasis",
+       "code": "pN0"
+      },
+      {
+       "id": "pn1_regional_lymph_node_metast",
+       "label": "pN1: metastaze u regionalnim limfnim čvorovima",
+       "label_en": "pN1: Regional lymph node metastasis",
+       "code": "pN1"
+      }
+     ]
+    },
+    {
+     "id": "n_suffix",
+     "label": "N sufiks",
+     "label_en": "N Suffix",
+     "type": "multi",
+     "required": true,
+     "hint": "obavezno samo ako je primenljivo",
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "sentinel_node_procedure",
+       "label": "(sn) procedura sentinel čvora",
+       "label_en": "(sn) Sentinel node procedure"
+      },
+      {
+       "id": "fna_or_core_needle_biopsy",
+       "label": "(f) aspiraciona ili iglena biopsija",
+       "label_en": "(f) FNA or core needle biopsy"
+      }
+     ]
+    },
+    {
+     "id": "pm_category",
+     "label": "pM kategorija",
+     "label_en": "pM Category",
+     "type": "choice",
+     "required": true,
+     "note": "E",
+     "hint": "obavezno samo ako je patološki potvrđeno",
+     "options": [
+      {
+       "id": "not_applicable_pm_cannot_be_de",
+       "label": "Nije primenljivo – pM se ne može odrediti iz dostavljenog materijala",
+       "label_en": "Not applicable - pM cannot be determined from the submitted specimen(s)"
+      },
+      {
+       "id": "pm1_distant_metastasis",
+       "label": "pM1: udaljene metastaze",
+       "label_en": "pM1: Distant metastasis",
+       "code": "pM1"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "additional_findings",
+   "title": "Dodatni nalazi",
+   "items": [
+    {
+     "id": "additional_findings",
+     "label": "Dodatni nalazi",
+     "label_en": "Additional Findings",
+     "type": "text",
+     "required": false
+    }
+   ]
+  },
+  {
+   "id": "special_studies",
+   "title": "Posebne studije",
+   "items": [
+    {
+     "id": "the_cap_gist_biomarker_template_can_be_u",
+     "label": "Za izveštavanje o traženim biomarkerima može se koristiti CAP GIST Biomarker šablon.",
+     "label_en": "The CAP GIST Biomarker Template can be used for reporting biomarkers requested.",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "immunohistochemical_studies",
+     "label": "Imunohistohemijske analize",
+     "label_en": "Immunohistochemical Studies",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "not_performed",
+       "label": "Nije urađeno",
+       "label_en": "Not performed",
+       "input": "text"
+      },
+      {
+       "id": "kit",
+       "label": "KIT (CD117)",
+       "label_en": "KIT (CD117)"
+      },
+      {
+       "id": "dog1",
+       "label": "DOG1 (ANO1)",
+       "label_en": "DOG1 (ANO1)"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "kit",
+     "label": "KIT (CD117)",
+     "label_en": "KIT (CD117)",
+     "type": "text",
+     "required": true,
+     "show_if": {
+      "item": "immunohistochemical_studies",
+      "in": [
+       "kit"
+      ]
+     }
+    },
+    {
+     "id": "dog1",
+     "label": "DOG1 (ANO1)",
+     "label_en": "DOG1 (ANO1)",
+     "type": "text",
+     "required": true,
+     "show_if": {
+      "item": "immunohistochemical_studies",
+      "in": [
+       "dog1"
+      ]
+     }
+    },
+    {
+     "id": "sdha",
+     "label": "SDHA",
+     "label_en": "SDHA",
+     "type": "text",
+     "required": true,
+     "show_if": {
+      "item": "immunohistochemical_studies",
+      "in": [
+       "dog1"
+      ]
+     }
+    },
+    {
+     "id": "sdhb",
+     "label": "SDHB",
+     "label_en": "SDHB",
+     "type": "text",
+     "required": true,
+     "show_if": {
+      "item": "immunohistochemical_studies",
+      "in": [
+       "dog1"
+      ]
+     }
+    },
+    {
+     "id": "braf",
+     "label": "BRAF",
+     "label_en": "BRAF",
+     "type": "text",
+     "required": true,
+     "show_if": {
+      "item": "immunohistochemical_studies",
+      "in": [
+       "dog1"
+      ]
+     }
+    },
+    {
+     "id": "molecular_genetic_studies",
+     "label": "Molekularno-genetske analize (npr. mutaciona analiza KIT, PDGFRA, SDHA/B/C/D, NF1, RAS ili BRAF, ili analiza fuzionih gena NTRK, BRAF, FGFR1 ili drugih)",
+     "label_en": "Molecular Genetic Studies (e.g., KIT, PDGFRA, SDHA / B / C / D, NF1, RAS, or BRAF mutational analysis, or NTRK, BRAF, FGFR1 or other fusion gene analysis)",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "performed_see_biomarker_report",
+       "label": "Urađeno, videti izveštaj o biomarkerima",
+       "label_en": "Performed, see biomarker report",
+       "input": "text"
+      },
+      {
+       "id": "performed_and_result",
+       "label": "Urađeno (navesti metode i rezultate)",
+       "label_en": "Performed (specify method(s) and result(s))",
+       "input": "text"
+      },
+      {
+       "id": "not_performed",
+       "label": "Nije urađeno",
+       "label_en": "Not performed"
+      }
+     ]
+    }
+   ],
+   "note": "G"
+  },
+  {
+   "id": "comments",
+   "title": "Komentari",
+   "items": [
+    {
+     "id": "comment",
+     "label": "Komentar(i)",
+     "label_en": "Comment(s)",
+     "type": "text",
+     "required": true
+    }
+   ]
+  }
+ ]
+}

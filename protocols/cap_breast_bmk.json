@@ -1,0 +1,2309 @@
+{
+ "id": "breast_bmk",
+ "title": "Dojka – biomarkeri",
+ "report_title": "Sinoptički izveštaj: dojka – biomarkeri",
+ "source": "CAP Breast.Bmk 1.6.2.0",
+ "version": "1.6.2.0-sr1-auto",
+ "staging": "",
+ "summary": null,
+ "category": "Dojka",
+ "kind": "Biomarkeri",
+ "cap_file": "Breast.Bmk_1.6.2.0.REL_CAPCP.docx",
+ "auto_converted": true,
+ "notes": {},
+ "sections": [
+  {
+   "id": "specimen",
+   "title": "Preparat",
+   "items": [
+    {
+     "id": "includes_interpretative_content_from_the",
+     "label": "Uključuje interpretativni sadržaj iz ASCO / CAP HER2 smernica (2023)",
+     "label_en": "Includes interpretative content from the ASCO / CAP HER2 Guidelines (2023)",
+     "type": "header",
+     "required": true
+    }
+   ]
+  },
+  {
+   "id": "test_performed",
+   "title": "Urađeni testovi",
+   "items": [
+    {
+     "id": "testing_performed_on_specimen_block_numb",
+     "label": "Testiranje urađeno na uzorku / bloku(ovima) broj (navesti, dodati leziju / mesto ako je primenljivo)",
+     "label_en": "Testing Performed on Specimen / Block Number(s) (specify, add lesion / site if applicable)",
+     "type": "text",
+     "required": true
+    },
+    {
+     "id": "test_performed",
+     "label": "Urađeni testovi",
+     "label_en": "Test(s) Performed",
+     "type": "multi",
+     "required": true,
+     "note": "A",
+     "options": [
+      {
+       "id": "estrogen_receptor_status",
+       "label": "Status estrogenskog receptora (ER)",
+       "label_en": "Estrogen Receptor (ER) Status"
+      },
+      {
+       "id": "progesterone_receptor_status",
+       "label": "Status progesteronskog receptora (PgR)",
+       "label_en": "Progesterone Receptor (PgR) Status"
+      },
+      {
+       "id": "her2_by_immunohistochemistry_s",
+       "label": "Status HER2 imunohistohemijom (IHH)",
+       "label_en": "HER2 by Immunohistochemistry (IHC) Status"
+      },
+      {
+       "id": "her2_by_in_situ_hybridization",
+       "label": "Status HER2 in situ hibridizacijom (ISH)",
+       "label_en": "HER2 by In Situ Hybridization (ISH) Status"
+      }
+     ]
+    },
+    {
+     "id": "estrogen_receptor_status",
+     "label": "Status estrogenskog receptora (ER)",
+     "label_en": "Estrogen Receptor (ER) Status",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "test_performed",
+      "in": [
+       "estrogen_receptor_status"
+      ]
+     },
+     "note": "B",
+     "options": [
+      {
+       "id": "positive",
+       "label": "Pozitivno (više od 10% ćelija pokazuje nuklearnu pozitivnost)",
+       "label_en": "Positive (greater than 10% of cells demonstrate nuclear positivity)"
+      },
+      {
+       "id": "low_positive",
+       "label": "Nisko pozitivno (1–10% ćelija sa nuklearnom pozitivnošću)",
+       "label_en": "Low Positive (1-10% of cells with nuclear positivity)"
+      },
+      {
+       "id": "negative",
+       "label": "Negativno (manje od 1%)",
+       "label_en": "Negative (less than 1%)"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "percentage_of_cells_with_nuclear_positiv",
+     "label": "Procenat ćelija sa nuklearnom pozitivnošću",
+     "label_en": "Percentage of Cells with Nuclear Positivity",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "estrogen_receptor_status",
+      "in": [
+       "positive"
+      ]
+     },
+     "options": [
+      {
+       "id": "specify_percentage",
+       "label": "Navesti procenat",
+       "label_en": "Specify percentage",
+       "input": "number"
+      }
+     ]
+    },
+    {
+     "id": "or",
+     "label": "--ILI--",
+     "label_en": "--OR--",
+     "type": "header",
+     "required": true,
+     "show_if": {
+      "item": "estrogen_receptor_status",
+      "in": [
+       "positive"
+      ]
+     }
+    },
+    {
+     "id": "select_range_below",
+     "label": "Izabrati raspon u nastavku",
+     "label_en": "Select range below",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "estrogen_receptor_status",
+      "in": [
+       "positive"
+      ]
+     },
+     "options": [
+      {
+       "id": "11_20",
+       "label": "11–20%",
+       "label_en": "11-20%"
+      },
+      {
+       "id": "21_30",
+       "label": "21–30%",
+       "label_en": "21-30%"
+      },
+      {
+       "id": "31_40",
+       "label": "31–40%",
+       "label_en": "31-40%"
+      },
+      {
+       "id": "41_50",
+       "label": "41–50%",
+       "label_en": "41-50%"
+      },
+      {
+       "id": "51_60",
+       "label": "51–60%",
+       "label_en": "51-60%"
+      },
+      {
+       "id": "61_70",
+       "label": "61–70%",
+       "label_en": "61-70%"
+      },
+      {
+       "id": "71_80",
+       "label": "71–80%",
+       "label_en": "71-80%"
+      },
+      {
+       "id": "81_90",
+       "label": "81–90%",
+       "label_en": "81-90%"
+      },
+      {
+       "id": "91_100",
+       "label": "91–100%",
+       "label_en": "91-100%"
+      }
+     ]
+    },
+    {
+     "id": "average_intensity_of_staining",
+     "label": "Prosečni intenzitet bojenja",
+     "label_en": "Average Intensity of Staining",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "estrogen_receptor_status",
+      "in": [
+       "positive"
+      ]
+     },
+     "options": [
+      {
+       "id": "weak",
+       "label": "Slabo (1+)",
+       "label_en": "Weak (1+)"
+      },
+      {
+       "id": "moderate",
+       "label": "Umereno (2+)",
+       "label_en": "Moderate (2+)"
+      },
+      {
+       "id": "strong",
+       "label": "Jako (3+)",
+       "label_en": "Strong (3+)"
+      }
+     ]
+    },
+    {
+     "id": "specify_percentage_of_cells_with_nuclear",
+     "label": "Navesti procenat ćelija sa nuklearnom pozitivnošću",
+     "label_en": "Specify Percentage of Cells with Nuclear Positivity",
+     "type": "text",
+     "required": false,
+     "show_if": {
+      "item": "estrogen_receptor_status",
+      "in": [
+       "low_positive"
+      ]
+     }
+    },
+    {
+     "id": "average_intensity_of_staining_2",
+     "label": "Prosečni intenzitet bojenja",
+     "label_en": "Average Intensity of Staining",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "estrogen_receptor_status",
+      "in": [
+       "low_positive"
+      ]
+     },
+     "options": [
+      {
+       "id": "weak",
+       "label": "Slabo (1+)",
+       "label_en": "Weak (1+)"
+      },
+      {
+       "id": "moderate",
+       "label": "Umereno (2+)",
+       "label_en": "Moderate (2+)"
+      },
+      {
+       "id": "strong",
+       "label": "Jako (3+)",
+       "label_en": "Strong (3+)"
+      }
+     ]
+    },
+    {
+     "id": "status_of_internal_controls",
+     "label": "Status unutrašnjih kontrola",
+     "label_en": "Status of Internal Controls",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "test_performed",
+      "in": [
+       "estrogen_receptor_status"
+      ]
+     },
+     "hint": "obavezno samo ako je nisko pozitivno ili negativno",
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "internal_control_present_and_s",
+       "label": "Unutrašnja kontrola prisutna i boji se očekivano",
+       "label_en": "Internal control present and stains as expected"
+      },
+      {
+       "id": "internal_control_absent_extern",
+       "label": "Unutrašnja kontrola odsutna; spoljašnje kontrole se boje očekivano",
+       "label_en": "Internal control absent; external controls stain as expected"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "er_scoring_system",
+     "label": "Sistem bodovanja ER",
+     "label_en": "ER Scoring System",
+     "type": "multi",
+     "required": true,
+     "show_if": {
+      "item": "test_performed",
+      "in": [
+       "estrogen_receptor_status"
+      ]
+     },
+     "options": [
+      {
+       "id": "asco_cap_er_scoring_criteria",
+       "label": "ASCO / CAP kriterijumi bodovanja za ER",
+       "label_en": "ASCO / CAP ER scoring criteria",
+       "input": "text"
+      },
+      {
+       "id": "other_scoring_system",
+       "label": "Drugi sistem bodovanja",
+       "label_en": "Other scoring system"
+      }
+     ]
+    },
+    {
+     "id": "proportion_score",
+     "label": "Proporcionalni skor",
+     "label_en": "Proportion Score",
+     "type": "text",
+     "required": false,
+     "show_if": {
+      "item": "er_scoring_system",
+      "in": [
+       "asco_cap_er_scoring_criteria"
+      ]
+     }
+    },
+    {
+     "id": "intensity_score",
+     "label": "Skor intenziteta",
+     "label_en": "Intensity Score",
+     "type": "text",
+     "required": false,
+     "show_if": {
+      "item": "er_scoring_system",
+      "in": [
+       "asco_cap_er_scoring_criteria"
+      ]
+     }
+    },
+    {
+     "id": "total_allred_score",
+     "label": "Ukupni Allred skor",
+     "label_en": "Total Allred Score",
+     "type": "text",
+     "required": false,
+     "show_if": {
+      "item": "er_scoring_system",
+      "in": [
+       "asco_cap_er_scoring_criteria"
+      ]
+     }
+    },
+    {
+     "id": "specify_system",
+     "label": "Navesti sistem",
+     "label_en": "Specify System",
+     "type": "text",
+     "required": false,
+     "show_if": {
+      "item": "er_scoring_system",
+      "in": [
+       "other_scoring_system"
+      ]
+     }
+    },
+    {
+     "id": "specify_score_result",
+     "label": "Navesti rezultat skora",
+     "label_en": "Specify Score Result",
+     "type": "text",
+     "required": false,
+     "show_if": {
+      "item": "er_scoring_system",
+      "in": [
+       "other_scoring_system"
+      ]
+     }
+    },
+    {
+     "id": "comment_on_er_result",
+     "label": "Komentar rezultata ER",
+     "label_en": "Comment(s) on ER Result",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "see_standardized_er_comment_be",
+       "label": "Videti standardizovane komentare za ER u nastavku",
+       "label_en": "See standardized ER comment(s) below"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "progesterone_receptor_status",
+     "label": "Status progesteronskog receptora (PgR)",
+     "label_en": "Progesterone Receptor (PgR) Status",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "test_performed",
+      "in": [
+       "progesterone_receptor_status"
+      ]
+     },
+     "note": "B",
+     "options": [
+      {
+       "id": "positive",
+       "label": "Pozitivno (1% ili više ćelija pokazuje nuklearnu pozitivnost)",
+       "label_en": "Positive (greater than or equal to 1% of cells demonstrate nuclear positivity)"
+      },
+      {
+       "id": "negative",
+       "label": "Negativno (manje od 1%)",
+       "label_en": "Negative (less than 1%)"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "percentage_of_cells_with_nuclear_positiv_2",
+     "label": "Procenat ćelija sa nuklearnom pozitivnošću",
+     "label_en": "Percentage of Cells with Nuclear Positivity",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "progesterone_receptor_status",
+      "in": [
+       "positive"
+      ]
+     },
+     "options": [
+      {
+       "id": "specify_percentage",
+       "label": "Navesti procenat",
+       "label_en": "Specify percentage",
+       "input": "number"
+      }
+     ]
+    },
+    {
+     "id": "or_2",
+     "label": "--ILI--",
+     "label_en": "--OR--",
+     "type": "header",
+     "required": true,
+     "show_if": {
+      "item": "progesterone_receptor_status",
+      "in": [
+       "positive"
+      ]
+     }
+    },
+    {
+     "id": "select_range_below_2",
+     "label": "Izabrati raspon u nastavku",
+     "label_en": "Select range below",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "progesterone_receptor_status",
+      "in": [
+       "positive"
+      ]
+     },
+     "options": [
+      {
+       "id": "1_10",
+       "label": "1–10% (navesti)",
+       "label_en": "1-10% (specify)",
+       "input": "text"
+      },
+      {
+       "id": "11_20",
+       "label": "11–20%",
+       "label_en": "11-20%"
+      },
+      {
+       "id": "21_30",
+       "label": "21–30%",
+       "label_en": "21-30%"
+      },
+      {
+       "id": "31_40",
+       "label": "31–40%",
+       "label_en": "31-40%"
+      },
+      {
+       "id": "41_50",
+       "label": "41–50%",
+       "label_en": "41-50%"
+      },
+      {
+       "id": "51_60",
+       "label": "51–60%",
+       "label_en": "51-60%"
+      },
+      {
+       "id": "61_70",
+       "label": "61–70%",
+       "label_en": "61-70%"
+      },
+      {
+       "id": "71_80",
+       "label": "71–80%",
+       "label_en": "71-80%"
+      },
+      {
+       "id": "81_90",
+       "label": "81–90%",
+       "label_en": "81-90%"
+      },
+      {
+       "id": "91_100",
+       "label": "91–100%",
+       "label_en": "91-100%"
+      }
+     ]
+    },
+    {
+     "id": "average_intensity_of_staining_3",
+     "label": "Prosečni intenzitet bojenja",
+     "label_en": "Average Intensity of Staining",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "progesterone_receptor_status",
+      "in": [
+       "positive"
+      ]
+     },
+     "options": [
+      {
+       "id": "weak",
+       "label": "Slabo (1+)",
+       "label_en": "Weak (1+)"
+      },
+      {
+       "id": "moderate",
+       "label": "Umereno (2+)",
+       "label_en": "Moderate (2+)"
+      },
+      {
+       "id": "strong",
+       "label": "Jako (3+)",
+       "label_en": "Strong (3+)"
+      }
+     ]
+    },
+    {
+     "id": "status_of_internal_controls_2",
+     "label": "Status unutrašnjih kontrola",
+     "label_en": "Status of Internal Controls",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "test_performed",
+      "in": [
+       "progesterone_receptor_status"
+      ]
+     },
+     "hint": "obavezno samo ako je negativno",
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "internal_control_present_and_s",
+       "label": "Unutrašnja kontrola prisutna i boji se očekivano",
+       "label_en": "Internal control present and stains as expected"
+      },
+      {
+       "id": "internal_control_absent_extern",
+       "label": "Unutrašnja kontrola odsutna; spoljašnje kontrole se boje očekivano",
+       "label_en": "Internal control absent; external controls stain as expected"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "pgr_scoring_system",
+     "label": "Sistem bodovanja PgR",
+     "label_en": "PgR Scoring System",
+     "type": "multi",
+     "required": true,
+     "show_if": {
+      "item": "test_performed",
+      "in": [
+       "progesterone_receptor_status"
+      ]
+     },
+     "options": [
+      {
+       "id": "asco_cap_pgr_scoring_criteria",
+       "label": "ASCO / CAP kriterijumi bodovanja za PgR",
+       "label_en": "ASCO / CAP PgR Scoring Criteria",
+       "input": "text"
+      },
+      {
+       "id": "other_scoring_system",
+       "label": "Drugi sistem bodovanja",
+       "label_en": "Other scoring system"
+      }
+     ]
+    },
+    {
+     "id": "proportion_score_2",
+     "label": "Proporcionalni skor",
+     "label_en": "Proportion Score",
+     "type": "text",
+     "required": false,
+     "show_if": {
+      "item": "pgr_scoring_system",
+      "in": [
+       "asco_cap_pgr_scoring_criteria"
+      ]
+     }
+    },
+    {
+     "id": "intensity_score_2",
+     "label": "Skor intenziteta",
+     "label_en": "Intensity Score",
+     "type": "text",
+     "required": false,
+     "show_if": {
+      "item": "pgr_scoring_system",
+      "in": [
+       "asco_cap_pgr_scoring_criteria"
+      ]
+     }
+    },
+    {
+     "id": "total_allred_score_2",
+     "label": "Ukupni Allred skor",
+     "label_en": "Total Allred Score",
+     "type": "text",
+     "required": false,
+     "show_if": {
+      "item": "pgr_scoring_system",
+      "in": [
+       "asco_cap_pgr_scoring_criteria"
+      ]
+     }
+    },
+    {
+     "id": "specify_system_2",
+     "label": "Navesti sistem",
+     "label_en": "Specify System",
+     "type": "text",
+     "required": false,
+     "show_if": {
+      "item": "pgr_scoring_system",
+      "in": [
+       "other_scoring_system"
+      ]
+     }
+    },
+    {
+     "id": "specify_score_result_2",
+     "label": "Navesti rezultat skora",
+     "label_en": "Specify Score Result",
+     "type": "text",
+     "required": false,
+     "show_if": {
+      "item": "pgr_scoring_system",
+      "in": [
+       "other_scoring_system"
+      ]
+     }
+    },
+    {
+     "id": "comment_on_pgr_results",
+     "label": "Komentar rezultata PgR",
+     "label_en": "Comment(s) on PgR Results",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "her2_by_immunohistochemistry_status",
+     "label": "Status HER2 imunohistohemijom (IHH)",
+     "label_en": "HER2 by Immunohistochemistry (IHC) Status",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "test_performed",
+      "in": [
+       "her2_by_immunohistochemistry_s"
+      ]
+     },
+     "note": "C",
+     "options": [
+      {
+       "id": "negative_no_membrane_staining",
+       "label": "Negativan (skor 0) – membransko bojenje nije detektovano (0 / odsustvo membranskog bojenja)",
+       "label_en": "Negative (Score 0) – no membrane staining detected (0 / absent membrane staining)"
+      },
+      {
+       "id": "negative_other",
+       "label": "Negativan (skor 0) – drugo (navesti)",
+       "label_en": "Negative (Score 0) – other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "negative_membrane_staining_tha",
+       "label": "Negativan (skor 0+) – nekompletno membransko bojenje koje je slabo / jedva vidljivo i u 10% ili manje tumorskih ćelija (0+ / sa membranskim bojenjem)",
+       "label_en": "Negative (Score 0+) – membrane staining that is incomplete and is faint / barely perceptible and in less than or equal to 10% of tumor cells (0+ / with membrane staining)"
+      },
+      {
+       "id": "negative_other_2",
+       "label": "Negativan (skor 0+) – drugo (navesti)",
+       "label_en": "Negative (Score 0+) – other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "negative_incomplete_membrane_s",
+       "label": "Negativan (skor 1+) – nekompletno membransko bojenje koje je slabo / jedva vidljivo i u više od 10% tumorskih ćelija",
+       "label_en": "Negative (Score 1+) – incomplete membrane staining that is faint / barely perceptible and in greater than 10% of tumor cells"
+      },
+      {
+       "id": "negative_other_3",
+       "label": "Negativan (skor 1+) – drugo (navesti)",
+       "label_en": "Negative (Score 1+) – other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "equivocal_weak_to_moderate_com",
+       "label": "Granično (skor 2+) – slabo do umereno kompletno membransko bojenje u više od 10% tumorskih ćelija",
+       "label_en": "Equivocal (Score 2+)#, – weak to moderate complete membrane staining observed in greater than 10% of tumor cells"
+      },
+      {
+       "id": "equivocal_moderate_to_intense",
+       "label": "Granično (skor 2+) – umereno do intenzivno, ali nekompletno (bazolateralno ili lateralno) membransko bojenje",
+       "label_en": "Equivocal (Score 2+)#, – moderate to intense but incomplete (basolateral or lateral) membrane staining"
+      },
+      {
+       "id": "equivocal_less_than_or_equal_t",
+       "label": "Granično (skor 2+) – 10% ili manje karcinoma ima cirkumferentno kompletno i intenzivno bojenje (3+) (heterogeno, ali veoma ograničenog obima; razmotriti rezultate dodatnih uzoraka)",
+       "label_en": "Equivocal (Score 2+)#, – less than or equal to 10% of the cancer has circumferential staining that is complete and intense (3+) (heterogeneous, but very limited in extent; consider results of additional samples)"
+      },
+      {
+       "id": "equivocal_abundant_cytoplasmic",
+       "label": "Granično (skor 2+) – prisutno obilno citoplazmatsko bojenje koje otežava procenu intenziteta membranskog bojenja",
+       "label_en": "Equivocal (Score 2+)#, – abundant cytoplasmic staining present, obscuring evaluation of membrane stain intensity"
+      },
+      {
+       "id": "equivocal_other",
+       "label": "Granično (skor 2+) – drugo (navesti)",
+       "label_en": "Equivocal (Score 2+)#, – other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "positive_circumferential_membr",
+       "label": "Pozitivan (skor 3+) – cirkumferentno membransko bojenje koje je kompletno, intenzivno i u više od 10% tumorskih ćelija",
+       "label_en": "Positive (Score 3+) – circumferential membrane staining that is complete, intense, and in greater than 10% of tumor cells"
+      },
+      {
+       "id": "positive_other",
+       "label": "Pozitivan (skor 3+) – drugo (navesti)",
+       "label_en": "Positive (Score 3+) – other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "positive_not_applicable",
+       "label": "Pozitivan (skor 3+) – nije primenljivo",
+       "label_en": "Positive (Score 3+) – not applicable"
+      },
+      {
+       "id": "positive_not_identified",
+       "label": "Pozitivan (skor 3+) – nije identifikovano (bojenje 3+ je homogeno u celom uzorku)",
+       "label_en": "Positive (Score 3+) – not identified (3+ staining is homogeneous throughout sample)"
+      },
+      {
+       "id": "positive_present",
+       "label": "Pozitivan (skor 3+) – prisutno (jasne populacije sa bojenjem 3+ i sa bojenjem koje nije 3+)",
+       "label_en": "Positive (Score 3+) – present (distinct 3+ as well as non-3+ staining populations)"
+      },
+      {
+       "id": "positive_other_2",
+       "label": "Pozitivan (skor 3+) – drugo (navesti)",
+       "label_en": "Positive (Score 3+) – other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "specify_percentage_of_cancer_with_3_stai",
+     "label": "Navesti procenat karcinoma sa bojenjem 3+ (mora biti više od 10%)",
+     "label_en": "Specify Percentage of Cancer with 3+ Staining (must be greater than 10%)",
+     "type": "text",
+     "required": true,
+     "show_if": {
+      "item": "her2_by_immunohistochemistry_status",
+      "in": [
+       "positive_present"
+      ]
+     }
+    },
+    {
+     "id": "staining_score_in_non_3_areas",
+     "label": "Skor bojenja u područjima koja nisu 3+",
+     "label_en": "Staining Score in Non-3+ Areas",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "her2_by_immunohistochemistry_status",
+      "in": [
+       "positive_present"
+      ]
+     },
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "1",
+       "label": "1+",
+       "label_en": "1+"
+      },
+      {
+       "id": "2",
+       "label": "2+",
+       "label_en": "2+"
+      }
+     ]
+    },
+    {
+     "id": "her2_ihc_scoring_system",
+     "label": "Sistem bodovanja HER2 IHH",
+     "label_en": "HER2 IHC Scoring System",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "test_performed",
+      "in": [
+       "her2_by_immunohistochemistry_s"
+      ]
+     },
+     "options": [
+      {
+       "id": "asco_cap_her2_ihc_scoring_crit",
+       "label": "ASCO / CAP kriterijumi bodovanja HER2 IHH",
+       "label_en": "ASCO / CAP HER2 IHC Scoring Criteria"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "comment_on_her2_ihc",
+     "label": "Komentar HER2 IHH",
+     "label_en": "Comment(s) on HER2 IHC",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "see_standardized_her2_ihc_comm",
+       "label": "Videti standardizovane komentare za HER2 IHH u nastavku",
+       "label_en": "See standardized HER2 IHC comment(s) below"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "her2_by_in_situ_hybridization_status",
+     "label": "Status HER2 in situ hibridizacijom (ISH)",
+     "label_en": "HER2 by In Situ Hybridization (ISH) Status",
+     "type": "header",
+     "required": true,
+     "show_if": {
+      "item": "test_performed",
+      "in": [
+       "her2_by_in_situ_hybridization"
+      ]
+     },
+     "note": "C"
+    },
+    {
+     "id": "ratio_greater_than_or_equal_to_2_0_and_g",
+     "label": "Odnos 2,0 ili više i 4,0 ili više HER2 signala po ćeliji = grupa 1 (amplifikovano)",
+     "label_en": "Ratio greater than or equal to 2.0 and greater than or equal to 4.0 HER2 signals / cell = Group 1 (amplified)",
+     "type": "header",
+     "required": true,
+     "show_if": {
+      "item": "test_performed",
+      "in": [
+       "her2_by_in_situ_hybridization"
+      ]
+     }
+    },
+    {
+     "id": "ratio_greater_than_or_equal_to_2_0_and_l",
+     "label": "Odnos 2,0 ili više i manje od 4,0 HER2 signala po ćeliji = grupa 2",
+     "label_en": "Ratio greater than or equal to 2.0 and less than 4.0 HER2 signals / cell = Group 2",
+     "type": "header",
+     "required": true,
+     "show_if": {
+      "item": "test_performed",
+      "in": [
+       "her2_by_in_situ_hybridization"
+      ]
+     }
+    },
+    {
+     "id": "ratio_less_than_2_0_and_greater_than_or",
+     "label": "Odnos manji od 2,0 i 6,0 ili više HER2 signala po ćeliji = grupa 3",
+     "label_en": "Ratio less than 2.0 and greater than or equal to 6.0 HER2 signals / cell = Group 3",
+     "type": "header",
+     "required": true,
+     "show_if": {
+      "item": "test_performed",
+      "in": [
+       "her2_by_in_situ_hybridization"
+      ]
+     }
+    },
+    {
+     "id": "ratio_less_than_2_0_and_greater_than_or_2",
+     "label": "Odnos manji od 2,0 i 4,0 ili više, a manje od 6,0 HER2 signala po ćeliji = grupa 4",
+     "label_en": "Ratio less than 2.0 and greater than or equal to 4.0 and less than 6.0 HER2 signals / cell = Group 4",
+     "type": "header",
+     "required": true,
+     "show_if": {
+      "item": "test_performed",
+      "in": [
+       "her2_by_in_situ_hybridization"
+      ]
+     }
+    },
+    {
+     "id": "ratio_less_than_2_0_and_less_than_4_0_he",
+     "label": "Odnos manji od 2,0 i manje od 4,0 HER2 signala po ćeliji = grupa 5 (nije amplifikovano)",
+     "label_en": "Ratio less than 2.0 and less than 4.0 HER2 signals / cell = Group 5 (not amplified)",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "test_performed",
+      "in": [
+       "her2_by_in_situ_hybridization"
+      ]
+     },
+     "options": [
+      {
+       "id": "not_performed",
+       "label": "Nije urađeno",
+       "label_en": "Not performed",
+       "input": "text"
+      },
+      {
+       "id": "negative",
+       "label": "Negativno (nije amplifikovano, rezultat grupe 5)",
+       "label_en": "Negative (not amplified, Group 5 result)"
+      },
+      {
+       "id": "negative_based_on_ihc_and_ish",
+       "label": "Negativan, na osnovu rezultata IHH i ISH – rezultat ISH grupe 2 (sa IHH 0–2+)",
+       "label_en": "Negative, based on IHC and ISH results – group 2 ISH result (with IHC 0-2+)"
+      },
+      {
+       "id": "negative_based_on_ihc_and_ish_2",
+       "label": "Negativan, na osnovu rezultata IHH i ISH – rezultat ISH grupe 3 (sa IHH 0–1+)",
+       "label_en": "Negative, based on IHC and ISH results – group 3 ISH result (with IHC 0-1+)"
+      },
+      {
+       "id": "negative_based_on_ihc_and_ish_3",
+       "label": "Negativan, na osnovu rezultata IHH i ISH – rezultat ISH grupe 4 (sa IHH 0–2+)",
+       "label_en": "Negative, based on IHC and ISH results – group 4 ISH result (with IHC 0-2+)"
+      },
+      {
+       "id": "positive",
+       "label": "Pozitivan (amplifikovan, rezultat grupe 1 u više od 10% ćelijske populacije)",
+       "label_en": "Positive (amplified, Group 1 result in greater than 10% of cell population)"
+      },
+      {
+       "id": "positive_based_on_ihc_and_ish",
+       "label": "Pozitivan, na osnovu rezultata IHH i ISH – rezultat ISH grupe 2 (sa IHH 3+)",
+       "label_en": "Positive based on IHC and ISH results – group 2 ISH result (with IHC 3+)"
+      },
+      {
+       "id": "positive_based_on_ihc_and_ish_2",
+       "label": "Pozitivan, na osnovu rezultata IHH i ISH – rezultat ISH grupe 3 (sa IHH 2–3+)",
+       "label_en": "Positive based on IHC and ISH results – group 3 ISH result (with IHC 2-3+)"
+      },
+      {
+       "id": "positive_based_on_ihc_and_ish_3",
+       "label": "Pozitivan, na osnovu rezultata IHH i ISH – rezultat ISH grupe 4 (sa IHH 3+)",
+       "label_en": "Positive based on IHC and ISH results – group 4 ISH result (with IHC 3+)"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "her2_ish_testing_signal_counts_and_ratio",
+     "label": "Broj signala i odnos u testiranju HER2 ISH",
+     "label_en": "HER2 ISH Testing Signal Counts and Ratio",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "ki_67_proliferative_index",
+       "label": "Ki-67 proliferativni indeks",
+       "label_en": "Ki-67 Proliferative Index"
+      }
+     ]
+    },
+    {
+     "id": "average_number_of_her2_signals_per_cell",
+     "label": "Prosečan broj HER2 signala po ćeliji",
+     "label_en": "Average Number of HER2 Signals per Cell",
+     "type": "text",
+     "required": true,
+     "hint": "obavezno samo ako je primenljivo"
+    },
+    {
+     "id": "average_number_of_cep17_signals_per_cell",
+     "label": "Prosečan broj CEP17 signala po ćeliji",
+     "label_en": "Average Number of CEP17 Signals per Cell",
+     "type": "text",
+     "required": true,
+     "hint": "obavezno samo ako je primenljivo"
+    },
+    {
+     "id": "her2_cep17_ratio",
+     "label": "Odnos HER2 / CEP17",
+     "label_en": "HER2 / CEP17 Ratio",
+     "type": "text",
+     "required": true,
+     "hint": "obavezno samo ako je primenljivo"
+    },
+    {
+     "id": "number_of_observers",
+     "label": "Broj posmatrača",
+     "label_en": "Number of Observers",
+     "type": "text",
+     "required": true,
+     "hint": "obavezno samo ako je primenljivo"
+    },
+    {
+     "id": "number_of_invasive_tumor_cells_counted",
+     "label": "Broj prebrojanih invazivnih tumorskih ćelija",
+     "label_en": "Number of Invasive Tumor Cells Counted",
+     "type": "text",
+     "required": true,
+     "hint": "obavezno samo ako je primenljivo"
+    },
+    {
+     "id": "heterogeneity",
+     "label": "Heterogenost (zasebne grupisane populacije sa različitim skorovima)",
+     "label_en": "Heterogeneity (distinct clustered populations with different scores)",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "not_identified",
+       "label": "Nije identifikovano",
+       "label_en": "Not identified",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "specify_percentage_of_cell_population_he",
+     "label": "Navesti procenat ćelijske populacije sa amplifikacijom HER2 metodom ISH",
+     "label_en": "Specify Percentage of Cell Population HER2 Amplified by ISH",
+     "type": "text",
+     "required": false,
+     "show_if": {
+      "item": "heterogeneity",
+      "in": [
+       "not_identified"
+      ]
+     }
+    },
+    {
+     "id": "ihc_score_in_this_amplified_population",
+     "label": "IHH skor u ovoj amplifikovanoj populaciji",
+     "label_en": "IHC Score in this Amplified Population",
+     "type": "choice",
+     "required": false,
+     "show_if": {
+      "item": "heterogeneity",
+      "in": [
+       "not_identified"
+      ]
+     },
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "1",
+       "label": "1+",
+       "label_en": "1+"
+      },
+      {
+       "id": "2",
+       "label": "2+",
+       "label_en": "2+"
+      },
+      {
+       "id": "3",
+       "label": "3+",
+       "label_en": "3+"
+      },
+      {
+       "id": "not_known",
+       "label": "Nije poznato",
+       "label_en": "Not known"
+      }
+     ]
+    },
+    {
+     "id": "description_of_heterogeneity_present",
+     "label": "Opis prisutne heterogenosti",
+     "label_en": "Description of Heterogeneity Present",
+     "type": "text",
+     "required": false,
+     "show_if": {
+      "item": "heterogeneity",
+      "in": [
+       "not_identified"
+      ]
+     }
+    },
+    {
+     "id": "her2_ish_scoring_system",
+     "label": "Sistem bodovanja HER2 ISH",
+     "label_en": "HER2 ISH Scoring System",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "asco_cap_her2_ish_scoring_crit",
+       "label": "ASCO / CAP kriterijumi bodovanja HER2 ISH",
+       "label_en": "ASCO / CAP HER2 ISH Scoring Criteria"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "comment_on_her2_ish_result",
+     "label": "Komentar rezultata HER2 ISH",
+     "label_en": "Comment(s) on HER2 ISH Result",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "see_standardized_her2_ish_comm",
+       "label": "Videti standardizovane komentare za HER2 ISH u nastavku",
+       "label_en": "See standardized HER2 ISH comment(s) below"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "ki_67_proliferative_index",
+     "label": "Ki-67 proliferativni indeks",
+     "label_en": "Ki-67 Proliferative Index",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "her2_ish_testing_signal_counts_and_ratio",
+      "in": [
+       "ki_67_proliferative_index"
+      ]
+     },
+     "note": "D",
+     "options": [
+      {
+       "id": "specify_percentage_of_positive",
+       "label": "Navesti procenat pozitivnih jedara",
+       "label_en": "Specify percentage of positive nuclei",
+       "input": "number"
+      }
+     ]
+    },
+    {
+     "id": "or_3",
+     "label": "--ILI--",
+     "label_en": "--OR--",
+     "type": "header",
+     "required": true,
+     "show_if": {
+      "item": "her2_ish_testing_signal_counts_and_ratio",
+      "in": [
+       "ki_67_proliferative_index"
+      ]
+     }
+    },
+    {
+     "id": "select_range_below_3",
+     "label": "Izabrati raspon u nastavku",
+     "label_en": "Select range below",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "her2_ish_testing_signal_counts_and_ratio",
+      "in": [
+       "ki_67_proliferative_index"
+      ]
+     },
+     "options": [
+      {
+       "id": "0_5",
+       "label": "0–5%",
+       "label_en": "0-5%"
+      },
+      {
+       "id": "6_10",
+       "label": "6–10%",
+       "label_en": "6-10%"
+      },
+      {
+       "id": "11_15",
+       "label": "11–15%",
+       "label_en": "11-15%"
+      },
+      {
+       "id": "16_20",
+       "label": "16–20%",
+       "label_en": "16-20%"
+      },
+      {
+       "id": "21_30",
+       "label": "21–30%",
+       "label_en": "21-30%"
+      },
+      {
+       "id": "31_40",
+       "label": "31–40%",
+       "label_en": "31-40%"
+      },
+      {
+       "id": "41_50",
+       "label": "41–50%",
+       "label_en": "41-50%"
+      },
+      {
+       "id": "51_60",
+       "label": "51–60%",
+       "label_en": "51-60%"
+      },
+      {
+       "id": "61_70",
+       "label": "61–70%",
+       "label_en": "61-70%"
+      },
+      {
+       "id": "71_80",
+       "label": "71–80%",
+       "label_en": "71-80%"
+      },
+      {
+       "id": "81_90",
+       "label": "81–90%",
+       "label_en": "81-90%"
+      },
+      {
+       "id": "91_100",
+       "label": "91–100%",
+       "label_en": "91-100%"
+      }
+     ]
+    },
+    {
+     "id": "comment_on_ki_67_results",
+     "label": "Komentar rezultata Ki-67",
+     "label_en": "Comment(s) on Ki-67 Results",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "test_performed_standardized_comments",
+     "label": "Standardizovani komentari za urađene testove",
+     "label_en": "Test(s) Performed Standardized Comments",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "comment_on_er_results",
+     "label": "Komentar rezultata ER",
+     "label_en": "Comment(s) on ER Results",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "the_cancer_in_this_sample_has",
+       "label": "Karcinom u ovom uzorku pokazuje nisku (1–10%) ekspresiju ER imunohistohemijom. Postoje ograničeni podaci",
+       "label_en": "The cancer in this sample has a low level (1-10%) of ER expression by IHC. There are limited data"
+      }
+     ]
+    },
+    {
+     "id": "on_the_overall_benefit_of_endocrine_ther",
+     "label": "o ukupnoj koristi endokrinih terapija za pacijente sa niskom (1–10%) ekspresijom ER, ali one",
+     "label_en": "on the overall benefit of endocrine therapies for patients with low level (1-10%) ER expression, but they",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "currently_suggest_possible_benefit_so_pa",
+     "label": "trenutno ukazuju na moguću korist, pa se pacijenti smatraju podobnim za endokrinu terapiju. Postoje",
+     "label_en": "currently suggest possible benefit, so patients are considered eligible for endocrine treatment. There",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "no_internal_controls_are_prese",
+       "label": "Unutrašnje kontrole nisu prisutne, ali su spoljašnje kontrole odgovarajuće pozitivne. Ako je potrebno, testiranje",
+       "label_en": "No internal controls are present, but external controls are appropriately positive. If needed, testing"
+      }
+     ]
+    },
+    {
+     "id": "another_specimen_that_contains_internal",
+     "label": "za potvrdu ER statusa može biti opravdan drugi uzorak koji sadrži unutrašnje kontrole.",
+     "label_en": "another specimen that contains internal controls may be warranted for confirmation of ER status.",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "comment_on_her2_ihc_results",
+     "label": "Komentar rezultata HER2 IHH",
+     "label_en": "Comment(s) on HER2 IHC Results",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "in_the_destiny_breast_04_and_0",
+       "label": "U studijama DESTINY-Breast 04 i 06 „HER2 low” je bio IHH skor 1+ ili 2+ / ISH negativan, i",
+       "label_en": "In the DESTINY-Breast 04 and 06 trials, \"HER2 low\" was IHC Score 1+ or 2+ / ISH negative, and"
+      }
+     ]
+    },
+    {
+     "id": "patterns_may_be_eligible_for_treatment_w",
+     "label": "obrasci mogu biti podobni za lečenje trastuzumab-derukstekanom u metastatskom stadijumu (ali oni",
+     "label_en": "patterns may be eligible for treatment with trastuzumab-deruxtecan in the metastatic setting (but those",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "with_no_staining_ihc_null_pattern_0_are",
+     "label": "bez bojenja, IHH „null” obrazac 0, trenutno su isključeni).",
+     "label_en": "with no staining, IHC \"null\" pattern 0, are currently excluded).",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "comment_on_her2_ish_results",
+     "label": "Komentar rezultata HER2 ISH",
+     "label_en": "Comment(s) on HER2 ISH Results",
+     "type": "multi",
+     "required": false,
+     "note": "C",
+     "options": [
+      {
+       "id": "this_sample_has_a_group_2_her2",
+       "label": "Ovaj uzorak ima HER2 ISH rezultat grupe 2 (odnos 2,0 ili više; manje od 4,0",
+       "label_en": "This sample has a Group 2 HER2 ISH result (ratio greater than or equal to 2.0; less than 4.0"
+      }
+     ]
+    },
+    {
+     "id": "her2_signals_cell_evidence_is_limited_on",
+     "label": "HER2 signala po ćeliji). Dokazi o efikasnosti HER2 ciljane terapije u maloj podgrupi su ograničeni",
+     "label_en": "HER2 signals / cell). Evidence is limited on the efficacy of HER2-targeted therapy in the small subset",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "of_cases_with_her2_cep17_ratio_greater_t",
+     "label": "slučajeva sa odnosom HER2/CEP17 2,0 ili više i prosečnim brojem kopija HER2 manjim",
+     "label_en": "of cases with HER2 / CEP17 ratio greater than or equal to 2.0 and an average HER2 copy number less",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "than_4_0_cell_in_the_first_generation_of",
+     "label": "od 4,0 po ćeliji. U prvoj generaciji studija adjuvantnog trastuzumaba, pacijenti iz ove podgrupe koji su bili",
+     "label_en": "than 4.0 / cell. In the first generation of adjuvant trastuzumab trials, patients in this subgroup who were",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "randomized_to_the_trastuzumab_arm_did_no",
+     "label": "randomizovani u grupu sa trastuzumabom nisu imali poboljšanje preživljavanja bez bolesti ili ukupnog",
+     "label_en": "randomized to the trastuzumab arm did not appear to derive an improvement in disease free or overall",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "survival_but_there_were_too_few_such_cas",
+     "label": "preživljavanja, ali je takvih slučajeva bilo premalo za definitivne zaključke. IHH ekspresija HER2",
+     "label_en": "survival, but there were too few such cases to draw definitive conclusions. IHC expression for HER2",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "should_be_used_to_complement_ish_and_def",
+     "label": "treba koristiti kao dopunu ISH i za definisanje HER2 statusa. Ako IHH rezultat nije 3+ pozitivan,",
+     "label_en": "should be used to complement ISH and define HER2 status. If IHC result is not 3+ positive, it is",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "recommended_that_the_specimen_be_conside",
+     "label": "preporučuje se da se uzorak smatra HER2 negativnim zbog niskog broja kopija HER2",
+     "label_en": "recommended that the specimen be considered HER2 negative because of the low HER2 copy",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "number_by_ish_and_lack_of_protein_overex",
+     "label": "broja metodom ISH i odsustva prekomerne ekspresije proteina.",
+     "label_en": "number by ISH and lack of protein overexpression.",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "this_sample_has_a_group_3_her2",
+       "label": "Ovaj uzorak ima HER2 ISH rezultat grupe 3 (odnos manji od 2,0; 6,0 ili više",
+       "label_en": "This sample has a Group 3 HER2 ISH result (ratio less than 2.0; greater than or equal to 6.0"
+      }
+     ]
+    },
+    {
+     "id": "her2_signals_cell_there_are_insufficient",
+     "label": "HER2 signala po ćeliji). Nema dovoljno podataka o efikasnosti HER2 ciljane terapije u slučajevima sa",
+     "label_en": "HER2 signals / cell). There are insufficient data on the efficacy of HER2-targeted therapy in cases with",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "her2_ratio_less_than_2_0_in_the_absence",
+     "label": "odnos HER2 manji od 2,0 u odsustvu prekomerne ekspresije proteina, jer takvi pacijenti nisu bili",
+     "label_en": "HER2 ratio less than 2.0 in the absence of protein overexpression because such patients were not",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "eligible_for_the_first_generation_of_adj",
+     "label": "bili uključeni u prvu generaciju kliničkih studija adjuvantnog trastuzumaba. Kada su istovremeni IHH rezultati",
+     "label_en": "eligible for the first generation of adjuvant trastuzumab clinical trials. When concurrent IHC results are",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "negative_it_is_recommended_that_the_spec",
+     "label": "negativni (0 ili 1+), preporučuje se da se uzorak smatra HER2 negativnim.",
+     "label_en": "negative (0 or 1+), it is recommended that the specimen be considered HER2 negative.",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "this_sample_has_a_group_4_resu",
+       "label": "Ovaj uzorak ima rezultat grupe 4 (odnos manji od 2,0; 4,0 ili više i manje od",
+       "label_en": "This sample has a Group 4 result (ratio less than 2.0; greater than or equal to 4.0 and less than"
+      }
+     ]
+    },
+    {
+     "id": "6_0_her2_signals_cell_it_is_uncertain_wh",
+     "label": "6,0 HER2 signala po ćeliji). Nije sigurno da li pacijenti sa 4,0 ili više i manje od",
+     "label_en": "6.0 HER2 signals / cell). It is uncertain whether patients with greater than or equal to 4.0 and less than",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "6_0_average_her2_signals_cell_and_her2_c",
+     "label": "6,0 prosečnih HER2 signala po ćeliji i odnosom HER2/CEP17 manjim od 2,0 imaju koristi od HER2 ciljane",
+     "label_en": "6.0 average HER2 signals / cell and HER2 / CEP17 ratio less than 2.0 benefit from HER2 targeted",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "therapy_in_the_absence_of_protein_overex",
+     "label": "terapiju u odsustvu prekomerne ekspresije proteina (IHH 3+). Ako je rezultat testa blizu",
+     "label_en": "therapy in the absence of protein overexpression (IHC 3+). If the specimen test result is close to the",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "ish_ratio_threshold_for_positive_there_i",
+     "label": "praga odnosa ISH za pozitivnost, velika je verovatnoća da će ponovljeno testiranje dati drugačiji rezultat",
+     "label_en": "ISH ratio threshold for positive, there is a high likelihood that repeat testing will result in different results",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "by_chance_alone_therefore_when_ihc_resul",
+     "label": "samo slučajno. Zato se, kada IHH rezultati nisu 3+ pozitivni, preporučuje da se uzorak",
+     "label_en": "by chance alone. Therefore, when IHC results are not 3+ positive, it is recommended that the sample",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "be_considered_her2_negative_without_addi",
+     "label": "smatrati HER2 negativnim bez dodatnog testiranja istog uzorka.",
+     "label_en": "be considered HER2 negative without additional testing on the same specimen.",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "methods",
+   "title": "Metode",
+   "items": [
+    {
+     "id": "cold_ischemia_and_fixation_times",
+     "label": "Vreme hladne ishemije i fiksacije",
+     "label_en": "Cold Ischemia and Fixation Times",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "meet_requirements_specified_in",
+       "label": "Ispunjava zahteve najnovije verzije ASCO / CAP smernica",
+       "label_en": "Meet requirements specified in latest version of the ASCO / CAP Guidelines"
+      },
+      {
+       "id": "do_not_meet_requirements_speci",
+       "label": "Ne ispunjava zahteve najnovije verzije ASCO / CAP smernica (objasniti)",
+       "label_en": "Do not meet requirements specified in latest version of the ASCO / CAP Guidelines (explain)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "cold_ischemia_time",
+     "label": "Vreme hladne ishemije (minuti)",
+     "label_en": "Cold Ischemia Time (Minutes)",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "less_than_60_minutes",
+       "label": "Manje od 60 minuta",
+       "label_en": "Less than 60 minutes"
+      },
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "not_known",
+       "label": "Nije poznato",
+       "label_en": "Not known"
+      }
+     ]
+    },
+    {
+     "id": "fixation_time",
+     "label": "Vreme fiksacije (sati)",
+     "label_en": "Fixation Time (Hours)",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "fixative",
+     "label": "Fiksativ",
+     "label_en": "Fixative",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "comment_on_fixation",
+     "label": "Komentar fiksacije",
+     "label_en": "Comment(s) on Fixation",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "this_assay_has_not_been_valida",
+       "label": "Ovaj test nije validiran na dekalcifikovanim tkivima. Rezultate treba tumačiti oprezno zbog mogućnosti lažno negativnih rezultata na dekalcifikovanim uzorcima.",
+       "label_en": "This assay has not been validated on decalcified tissues. Results should be interpreted with caution given the possibility of false negative results on decalcified specimens."
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "er_testing_methodology",
+     "label": "Metodologija testiranja ER",
+     "label_en": "ER Testing Methodology",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "er_test_type",
+     "label": "Vrsta testa za ER",
+     "label_en": "ER Test Type",
+     "type": "choice",
+     "required": true,
+     "hint": "obavezno samo ako je primenljivo",
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "food_and_drug_administration_c",
+       "label": "Odobreno od FDA (navesti test / proizvođača)",
+       "label_en": "Food and Drug Administration (FDA) cleared (specify test / vendor)",
+       "input": "text"
+      },
+      {
+       "id": "laboratory_developed_test",
+       "label": "Laboratorijski razvijen test",
+       "label_en": "Laboratory-developed test"
+      },
+      {
+       "id": "non_u_s_based_health_systems_h",
+       "label": "Zdravstveni sistemi van SAD – odobreno od Health Canada (navesti test / proizvođača)",
+       "label_en": "Non-U.S.-based health systems – health Canada Approved (specify test / vendor)",
+       "input": "text"
+      },
+      {
+       "id": "non_u_s_based_health_systems_o",
+       "label": "Zdravstveni sistemi van SAD – drugo (navesti)",
+       "label_en": "Non-U.S.-based health systems – other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "er_primary_antibody",
+     "label": "Primarno antitelo za ER",
+     "label_en": "ER Primary Antibody",
+     "type": "choice",
+     "required": true,
+     "hint": "obavezno samo ako je primenljivo",
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "er_scoring_methodology",
+     "label": "Metodologija bodovanja ER",
+     "label_en": "ER Scoring Methodology",
+     "type": "multi",
+     "required": true,
+     "hint": "obavezno samo ako je primenljivo",
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "asco_cap_scoring_criteria_posi",
+       "label": "ASCO / CAP kriterijumi bodovanja: pozitivno kada je imunoreaktivno više od 10% jedara tumorskih ćelija;",
+       "label_en": "ASCO / CAP scoring criteria: positive when greater than 10% of tumor cell nuclei immunoreactive;"
+      }
+     ]
+    },
+    {
+     "id": "low_positive_1_10_negative_less_than_1_a",
+     "label": "nisko pozitivno 1–10%; negativno manje od 1%. (Allison KH i sar., Arch Pathol Lab Med. 2020",
+     "label_en": "low positive 1-10%; negative less than 1%. (Allison KH, et al., Arch Pathol Lab Med. 2020",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "may_144_545_563",
+     "label": "2020;144(5):545-563.)",
+     "label_en": "May;144(5):545-563.)",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "other_scoring_criteria",
+       "label": "Drugi kriterijumi bodovanja (navesti)",
+       "label_en": "Other scoring criteria (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "pgr_testing_methodology",
+     "label": "Metodologija testiranja PgR",
+     "label_en": "PgR Testing Methodology",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "pgr_test_type",
+     "label": "Vrsta testa za PgR",
+     "label_en": "PgR Test Type",
+     "type": "choice",
+     "required": true,
+     "hint": "obavezno samo ako je primenljivo",
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "food_and_drug_administration_c",
+       "label": "Odobreno od FDA (navesti test / proizvođača)",
+       "label_en": "Food and Drug Administration (FDA) cleared (specify test / vendor)",
+       "input": "text"
+      },
+      {
+       "id": "laboratory_developed_test",
+       "label": "Laboratorijski razvijen test",
+       "label_en": "Laboratory-developed test"
+      },
+      {
+       "id": "non_u_s_based_health_systems_h",
+       "label": "Zdravstveni sistemi van SAD – odobreno od Health Canada (navesti test / proizvođača)",
+       "label_en": "Non-U.S.-based health systems – health Canada Approved (specify test / vendor)",
+       "input": "text"
+      },
+      {
+       "id": "non_u_s_based_health_systems_o",
+       "label": "Zdravstveni sistemi van SAD – drugo (navesti)",
+       "label_en": "Non-U.S.-based health systems – other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "pgr_primary_antibody",
+     "label": "Primarno antitelo za PgR",
+     "label_en": "PgR Primary Antibody",
+     "type": "choice",
+     "required": true,
+     "hint": "obavezno samo ako je primenljivo",
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "pgr_scoring_methodology",
+     "label": "Metodologija bodovanja PgR",
+     "label_en": "PgR Scoring Methodology",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "asco_cap_scoring_criteria_posi",
+       "label": "ASCO / CAP kriterijumi bodovanja: pozitivno kada je imunoreaktivno više od 1% jedara tumorskih ćelija; negativno manje od 1%. (Allison KH i sar., Arch Pathol Lab Med. 2020;144(5):545-563.)",
+       "label_en": "ASCO / CAP scoring criteria: positive when greater than 1% of tumor cell nuclei immunoreactive; negative less than 1%. (Allison KH, et al., Arch Pathol Lab Med. 2020 May;144(5):545-563.)"
+      },
+      {
+       "id": "other_scoring_criteria",
+       "label": "Drugi kriterijumi bodovanja (navesti)",
+       "label_en": "Other scoring criteria (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "her2_ihc_testing_methodology",
+     "label": "Metodologija testiranja HER2 IHH",
+     "label_en": "HER2 IHC Testing Methodology",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "her2_ihc_test_type",
+     "label": "Vrsta testa HER2 IHH",
+     "label_en": "HER2 IHC Test Type",
+     "type": "choice",
+     "required": true,
+     "hint": "obavezno samo ako je primenljivo",
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "food_and_drug_administration_c",
+       "label": "Odobreno od FDA (navesti test / proizvođača)",
+       "label_en": "Food and Drug Administration (FDA) cleared (specify test / vendor)",
+       "input": "text"
+      },
+      {
+       "id": "laboratory_developed_test",
+       "label": "Laboratorijski razvijen test",
+       "label_en": "Laboratory-developed test"
+      },
+      {
+       "id": "non_u_s_based_health_systems_h",
+       "label": "Zdravstveni sistemi van SAD – odobreno od Health Canada (navesti test / proizvođača)",
+       "label_en": "Non-U.S.-based health systems – health Canada Approved (specify test / vendor)",
+       "input": "text"
+      },
+      {
+       "id": "non_u_s_based_health_systems_o",
+       "label": "Zdravstveni sistemi van SAD – drugo (navesti)",
+       "label_en": "Non-U.S.-based health systems – other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "her2_ihc_primary_antibody",
+     "label": "Primarno antitelo za HER2 IHH",
+     "label_en": "HER2 IHC Primary Antibody",
+     "type": "choice",
+     "required": true,
+     "hint": "obavezno samo ako je primenljivo",
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "her2_ihc_scoring_methodology",
+     "label": "Metodologija bodovanja HER2 IHH",
+     "label_en": "HER2 IHC Scoring Methodology",
+     "type": "multi",
+     "required": true,
+     "hint": "obavezno samo ako je primenljivo",
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "asco_cap_scoring_criteria_posi",
+       "label": "ASCO / CAP kriterijumi bodovanja: pozitivno (skor 3+) = kompletno membransko bojenje koje je intenzivno i u više od 10% tumorskih ćelija; granično (skor 2+) = slabo do umereno kompletno membransko",
+       "label_en": "ASCO / CAP scoring criteria: positive (score 3+) = complete membrane staining that is intense and greater than 10% of tumor cells; equivocal (score 2+) = weak to moderate complete membrane"
+      }
+     ]
+    },
+    {
+     "id": "staining_in_greater_than_10_of_tumor_cel",
+     "label": "bojenje u više od 10% tumorskih ćelija, ili kompletno membransko bojenje koje je intenzivno, ali u",
+     "label_en": "staining in greater than 10% of tumor cells, or complete membrane staining that is intense but within",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "less_than_or_equal_to_10_of_tumor_cells",
+     "label": "10% ili manje tumorskih ćelija; negativno (skor 1+) = nekompletno membransko bojenje koje je",
+     "label_en": "less than or equal to 10% of tumor cells; negative (score 1+) = incomplete membrane staining that is",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "faint_barely_perceptible_and_within_grea",
+     "label": "slabo / jedva vidljivo i u više od 10% tumorskih ćelija; negativno (skor 0+) = membransko",
+     "label_en": "faint / barely perceptible and within greater than 10% of tumor cells; negative (score 0+) = membrane",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "stating_that_is_incomplete_and_is_faint",
+     "label": "bojenje koje je nekompletno i slabo / jedva vidljivo i u 10% ili manje tumorskih",
+     "label_en": "stating that is incomplete and is faint / barely perceptible and within less than or equal to 10% of tumor",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "cells_negative_no_staining_observed_0_ab",
+     "label": "ćelija (0+ / sa membranskim bojenjem); negativno (skor 0) = bez bojenja (0 / odsustvo membranskog",
+     "label_en": "cells (0+ / with membrane staining); negative (score 0) = no staining observed (0 / absent membrane",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "staining_993_1000",
+     "label": "bojenje). (Wolff AC i sar., Arch Pathol Lab Med. 2023;147(9):993-1000.)",
+     "label_en": "staining). (Wolff AC, et al., Arch Pathol Lab Med. 2023 Sep 1;147(9):993-1000.)",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "other_scoring_criteria",
+       "label": "Drugi kriterijumi bodovanja (navesti)",
+       "label_en": "Other scoring criteria (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "her2_ish_testing_methodology",
+     "label": "Metodologija testiranja HER2 ISH",
+     "label_en": "HER2 ISH Testing Methodology",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "her2_ish_test_type",
+     "label": "Vrsta testa HER2 ISH",
+     "label_en": "HER2 ISH Test Type",
+     "type": "choice",
+     "required": true,
+     "hint": "obavezno samo ako je primenljivo",
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "food_and_drug_administration_c",
+       "label": "Odobreno od FDA (navesti test / proizvođača)",
+       "label_en": "Food and Drug Administration (FDA) cleared (specify test / vendor)",
+       "input": "text"
+      },
+      {
+       "id": "laboratory_developed_test",
+       "label": "Laboratorijski razvijen test",
+       "label_en": "Laboratory-developed test"
+      },
+      {
+       "id": "non_u_s_based_health_systems_h",
+       "label": "Zdravstveni sistemi van SAD – odobreno od Health Canada (navesti test / proizvođača)",
+       "label_en": "Non-U.S.-based health systems – health Canada Approved (specify test / vendor)",
+       "input": "text"
+      },
+      {
+       "id": "non_u_s_based_health_systems_o",
+       "label": "Zdravstveni sistemi van SAD – drugo (navesti)",
+       "label_en": "Non-U.S.-based health systems – other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "her2_ish_scoring_methodology",
+     "label": "Metodologija bodovanja HER2 ISH",
+     "label_en": "HER2 ISH Scoring Methodology",
+     "type": "multi",
+     "required": true,
+     "hint": "obavezno samo ako je primenljivo",
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "asco_cap_scoring_criteria_posi",
+       "label": "ASCO / CAP kriterijumi bodovanja: pozitivno: odnos HER2/CEP17 2,0 ili više i više",
+       "label_en": "ASCO / CAP scoring criteria: positive: HER2 / CEP17 ratio greater than or equal to 2.0 and greater"
+      }
+     ]
+    },
+    {
+     "id": "ratio_greater_than_2_0_and_less_than_4_0",
+     "label": "odnos veći od 2,0 i manje od 4,0 HER2 signala po ćeliji (grupa 2) I istovremeno IHH 0–1+ ili 2+",
+     "label_en": "ratio greater than 2.0 and less than 4.0 HER2 signals / cell (group 2) AND concurrent IHC 0-1+ or 2+",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "or_her2_cep17_ratio_less_than_2_0_and_gr",
+     "label": "; ILI odnos HER2/CEP17 manji od 2,0 i 6,0 ili više HER2 signala po ćeliji, grupa 3)",
+     "label_en": "; OR HER2 / CEP17 ratio less than 2.0 and greater than or equal to 6.0 HER2 signals / cell group 3)",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "concurrent_ihc_and_ish_results_her2_cep1",
+     "label": "istovremeni rezultati IHH i ISH: odnos HER2/CEP17 2,0 ili više i manje od 4,0",
+     "label_en": "concurrent IHC and ISH results: HER2 / CEP17 ratio greater than or equal to 2.0 and less than 4.0",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "her2_signals_cell_and_concurrent_ihc_3_h",
+     "label": "HER2 signala po ćeliji (grupa 2) I istovremeno IHH 3+; odnos HER2/CEP17 manji od 2,0 i veći",
+     "label_en": "HER2 signals / cell (group 2) AND concurrent IHC 3+; HER2 / CEP17 ratio less than 2.0 and greater",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "than_or_equal_to_6_0_her2_signals_cell_a",
+     "label": "od 6,0 HER2 signala po ćeliji ili više (grupa 3) I istovremeno IHH 2+ ili 3+; odnos HER2/CEP17",
+     "label_en": "than or equal to 6.0 HER2 signals / cell (group 3) AND concurrent IHC 2+ or 3+; HER2 / CEP17 ratio",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "less_than_2_0_and_greater_than_or_equal",
+     "label": "manji od 2,0 i 4,0 ili više, a manje od 6,0 HER2 signala po ćeliji (grupa 4) I",
+     "label_en": "less than 2.0 and greater than or equal to 4.0 and less than 6.0 HER2 signals / cell (group 4) AND",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "concurrent_ihc_3_993_1000",
+     "label": "istovremeno IHH 3+. (Wolff AC i sar., Arch Pathol Lab Med. 2023;147(9):993-1000.)",
+     "label_en": "concurrent IHC 3+. (Wolff AC, et al., Arch Pathol Lab Med. 2023 Sep 1;147(9):993-1000.)",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "other_scoring_criteria",
+       "label": "Drugi kriterijumi bodovanja (navesti)",
+       "label_en": "Other scoring criteria (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "ki_67_primary_antibody",
+     "label": "Primarno antitelo za Ki-67",
+     "label_en": "Ki-67 Primary Antibody",
+     "type": "choice",
+     "required": true,
+     "hint": "obavezno samo ako je primenljivo",
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo (nije urađeno)",
+       "label_en": "Not applicable (not performed)",
+       "input": "text"
+      },
+      {
+       "id": "30_9",
+       "label": "30-9",
+       "label_en": "30-9"
+      },
+      {
+       "id": "ir_is626",
+       "label": "IR / IS626",
+       "label_en": "IR / IS626"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "image_analysis",
+     "label": "Analiza slike",
+     "label_en": "Image Analysis",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "not_performed",
+       "label": "Nije urađeno",
+       "label_en": "Not performed",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "specify_method",
+     "label": "Navesti metodu",
+     "label_en": "Specify Method",
+     "type": "text",
+     "required": false,
+     "show_if": {
+      "item": "image_analysis",
+      "in": [
+       "not_performed"
+      ]
+     }
+    },
+    {
+     "id": "biomarkers_scored_by_image_analysis",
+     "label": "Biomarkeri ocenjeni analizom slike",
+     "label_en": "Biomarkers Scored by Image Analysis",
+     "type": "choice",
+     "required": false,
+     "show_if": {
+      "item": "image_analysis",
+      "in": [
+       "not_performed"
+      ]
+     },
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "her2_by_ihc",
+       "label": "HER2 imunohistohemijom",
+       "label_en": "HER2 by IHC"
+      },
+      {
+       "id": "her2_by_ish",
+       "label": "HER2 metodom ISH",
+       "label_en": "HER2 by ISH"
+      },
+      {
+       "id": "ki_67",
+       "label": "Ki-67",
+       "label_en": "Ki-67"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "comments",
+   "title": "Komentari",
+   "items": [
+    {
+     "id": "comment",
+     "label": "Komentar(i)",
+     "label_en": "Comment(s)",
+     "type": "text",
+     "required": true
+    }
+   ]
+  }
+ ]
+}

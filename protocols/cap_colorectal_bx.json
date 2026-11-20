@@ -1,0 +1,1121 @@
+{
+ "id": "colorectal_bx",
+ "title": "Kolon i rektum – polipektomija (ekscizijska biopsija)",
+ "report_title": "Sinoptički izveštaj: kolon i rektum – polipektomija (ekscizijska biopsija)",
+ "source": "CAP ColoRectal.Bx 4.3.0.0",
+ "version": "4.3.0.0-sr1-auto",
+ "staging": "AJCC-UICC 8",
+ "summary": null,
+ "category": "Gastrointestinalni trakt",
+ "kind": "Biopsija",
+ "cap_file": "ColoRectal.Bx_4.3.0.0.REL_CAPCP.docx",
+ "auto_converted": true,
+ "notes": {},
+ "sections": [
+  {
+   "id": "specimen",
+   "title": "Preparat",
+   "items": [
+    {
+     "id": "this_case_summary_is_recommended_for_rep",
+     "label": "Ovaj sinoptički obrazac se preporučuje za izveštavanje o biopsijama, ali nije obavezan za potrebe akreditacije.",
+     "label_en": "This case summary is recommended for reporting biopsy specimens, but is not required for accreditation purposes.",
+     "type": "header",
+     "required": true
+    }
+   ]
+  },
+  {
+   "id": "specimen_2",
+   "title": "Preparat",
+   "items": [
+    {
+     "id": "procedure",
+     "label": "Procedura",
+     "label_en": "Procedure",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "excisional_biopsy",
+       "label": "Ekscizijska biopsija (polipektomija)",
+       "label_en": "Excisional biopsy (polypectomy)"
+      },
+      {
+       "id": "endoscopic_mucosal_resection",
+       "label": "Endoskopska mukozna resekcija (EMR)",
+       "label_en": "Endoscopic mucosal resection (EMR)"
+      },
+      {
+       "id": "endoscopic_submucosal_dissecti",
+       "label": "Endoskopska submukozna disekcija (ESD)",
+       "label_en": "Endoscopic submucosal dissection (ESD)"
+      },
+      {
+       "id": "transanal_disk_excision",
+       "label": "Transanalna diskoidna ekscizija",
+       "label_en": "Transanal disk excision"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "not_specified",
+       "label": "Nije navedeno",
+       "label_en": "Not specified"
+      }
+     ]
+    },
+    {
+     "id": "specimen_integrity",
+     "label": "Integritet preparata",
+     "label_en": "Specimen Integrity",
+     "type": "text",
+     "required": false
+    }
+   ]
+  },
+  {
+   "id": "tumor",
+   "title": "Tumor",
+   "items": [
+    {
+     "id": "tumor_site",
+     "label": "Lokalizacija tumora",
+     "label_en": "Tumor Site",
+     "type": "choice",
+     "required": true,
+     "note": "A",
+     "options": [
+      {
+       "id": "cecum",
+       "label": "Cekum",
+       "label_en": "Cecum",
+       "input": "text"
+      },
+      {
+       "id": "ileocecal_valve",
+       "label": "Ileocekalna valvula",
+       "label_en": "Ileocecal valve",
+       "input": "text"
+      },
+      {
+       "id": "ascending_colon",
+       "label": "Ascendentni kolon",
+       "label_en": "Ascending colon",
+       "input": "text"
+      },
+      {
+       "id": "hepatic_flexure",
+       "label": "Hepatična fleksura",
+       "label_en": "Hepatic flexure",
+       "input": "text"
+      },
+      {
+       "id": "transverse_colon",
+       "label": "Transverzalni kolon",
+       "label_en": "Transverse colon",
+       "input": "text"
+      },
+      {
+       "id": "splenic_flexure",
+       "label": "Lijenalna fleksura",
+       "label_en": "Splenic flexure",
+       "input": "text"
+      },
+      {
+       "id": "descending_colon",
+       "label": "Descendentni kolon",
+       "label_en": "Descending colon",
+       "input": "text"
+      },
+      {
+       "id": "sigmoid_colon",
+       "label": "Sigmoidni kolon",
+       "label_en": "Sigmoid colon",
+       "input": "text"
+      },
+      {
+       "id": "rectosigmoid_region",
+       "label": "Rektosigmoidna regija",
+       "label_en": "Rectosigmoid region",
+       "input": "text"
+      },
+      {
+       "id": "rectum",
+       "label": "Rektum",
+       "label_en": "Rectum",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "not_specified",
+       "label": "Nije navedeno",
+       "label_en": "Not specified"
+      }
+     ]
+    },
+    {
+     "id": "histologic_type",
+     "label": "Histološki tip",
+     "label_en": "Histologic Type",
+     "type": "choice",
+     "required": true,
+     "note": "B",
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "mucinous_adenocarcinoma",
+       "label": "Mucinozni adenokarcinom",
+       "label_en": "Mucinous adenocarcinoma"
+      },
+      {
+       "id": "signet_ring_cell_carcinoma",
+       "label": "Karcinom sa ćelijama prstena pečatnjaka (slabo kohezivni karcinom)",
+       "label_en": "Signet-ring cell carcinoma (poorly cohesive carcinoma)"
+      },
+      {
+       "id": "medullary_adenocarcinoma",
+       "label": "Medularni adenokarcinom",
+       "label_en": "Medullary adenocarcinoma"
+      },
+      {
+       "id": "serrated_adenocarcinoma",
+       "label": "Nazubljeni (serrated) adenokarcinom",
+       "label_en": "Serrated adenocarcinoma"
+      },
+      {
+       "id": "micropapillary_carcinoma",
+       "label": "Mikropapilarni karcinom",
+       "label_en": "Micropapillary carcinoma"
+      },
+      {
+       "id": "adenoma_like_adenocarcinoma",
+       "label": "Adenokarcinom nalik adenomu",
+       "label_en": "Adenoma-like adenocarcinoma"
+      },
+      {
+       "id": "adenosquamous_carcinoma",
+       "label": "Adenoskvamozni karcinom",
+       "label_en": "Adenosquamous carcinoma"
+      },
+      {
+       "id": "undifferentiated_carcinoma",
+       "label": "Nediferentovani karcinom",
+       "label_en": "Undifferentiated carcinoma"
+      },
+      {
+       "id": "carcinoma_with_sarcomatoid_com",
+       "label": "Karcinom sa sarkomatoidnom komponentom",
+       "label_en": "Carcinoma with sarcomatoid component"
+      },
+      {
+       "id": "large_cell_neuroendocrine_carc",
+       "label": "Krupnoćelijski neuroendokrini karcinom",
+       "label_en": "Large cell neuroendocrine carcinoma"
+      },
+      {
+       "id": "small_cell_neuroendocrine_carc",
+       "label": "Sitnoćelijski neuroendokrini karcinom",
+       "label_en": "Small cell neuroendocrine carcinoma"
+      },
+      {
+       "id": "mixed_neuroendocrine_non_neuro",
+       "label": "Mešovita neuroendokrina–neneuroendokrina neoplazma",
+       "label_en": "Mixed neuroendocrine-non-neuroendocrine neoplasm"
+      },
+      {
+       "id": "other_histologic_type_not_list",
+       "label": "Drugi histološki tip koji nije naveden (navesti)",
+       "label_en": "Other histologic type not listed (specify)",
+       "input": "text"
+      },
+      {
+       "id": "carcinoma_type_cannot_be_deter",
+       "label": "Karcinom, tip se ne može odrediti",
+       "label_en": "Carcinoma, type cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "histologic_type_comment",
+     "label": "Komentar histološkog tipa",
+     "label_en": "Histologic Type Comment",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "histologic_grade",
+     "label": "Histološki gradus",
+     "label_en": "Histologic Grade",
+     "type": "choice",
+     "required": true,
+     "note": "C",
+     "options": [
+      {
+       "id": "g1_well_differentiated",
+       "label": "G1, dobro diferentovan",
+       "label_en": "G1, well differentiated"
+      },
+      {
+       "id": "g2_moderately_differentiated",
+       "label": "G2, umereno diferentovan",
+       "label_en": "G2, moderately differentiated"
+      },
+      {
+       "id": "g3_poorly_differentiated",
+       "label": "G3, slabo diferentovan",
+       "label_en": "G3, poorly differentiated"
+      },
+      {
+       "id": "g4_undifferentiated",
+       "label": "G4, nediferentovan",
+       "label_en": "G4, undifferentiated"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "gx_cannot_be_assessed",
+       "label": "GX, ne može se proceniti",
+       "label_en": "GX, cannot be assessed",
+       "input": "text"
+      },
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "size_of_invasive_carcinoma",
+     "label": "Veličina invazivnog karcinoma",
+     "label_en": "Size of Invasive Carcinoma",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "greatest_dimension_in_centimet",
+       "label": "Najveća dimenzija u centimetrima (cm)",
+       "label_en": "Greatest dimension in Centimeters (cm)",
+       "input": "number",
+       "unit": "cm"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "additional_dimension_in_centimeters",
+     "label": "Dodatna dimenzija u centimetrima (cm)",
+     "label_en": "Additional Dimension in Centimeters (cm)",
+     "type": "text",
+     "required": false,
+     "show_if": {
+      "item": "size_of_invasive_carcinoma",
+      "in": [
+       "greatest_dimension_in_centimet"
+      ]
+     }
+    },
+    {
+     "id": "tumor_extent",
+     "label": "Proširenost tumora",
+     "label_en": "Tumor Extent",
+     "type": "choice",
+     "required": true,
+     "note": "D",
+     "options": [
+      {
+       "id": "invades_lamina_propria",
+       "label": "Invadira laminu propriju",
+       "label_en": "Invades lamina propria"
+      },
+      {
+       "id": "invades_muscularis_mucosae",
+       "label": "Invadira muscularis mucosae",
+       "label_en": "Invades muscularis mucosae"
+      },
+      {
+       "id": "invades_submucosa",
+       "label": "Invadira submukozu",
+       "label_en": "Invades submucosa"
+      },
+      {
+       "id": "invades_muscularis_propria",
+       "label": "Invadira muscularis propriju",
+       "label_en": "Invades muscularis propria"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "depth_of_sub_mucosal_invasion",
+     "label": "Dubina invazije submukoze",
+     "label_en": "Depth of Sub-mucosal Invasion",
+     "type": "choice",
+     "required": false,
+     "note": "D",
+     "options": [
+      {
+       "id": "less_than_1_mm",
+       "label": "Manje od 1 mm",
+       "label_en": "Less than 1 mm"
+      },
+      {
+       "id": "greater_than_or_equal_to_1_mm",
+       "label": "1 mm ili više i manje od 2 mm",
+       "label_en": "Greater than or equal to 1 mm and less than 2 mm"
+      },
+      {
+       "id": "greater_than_2_mm",
+       "label": "Više od 2 mm",
+       "label_en": "Greater than 2 mm"
+      },
+      {
+       "id": "exact_depth_in_millimeters",
+       "label": "Tačna dubina u milimetrima (mm)",
+       "label_en": "Exact depth in Millimeters (mm)",
+       "input": "number",
+       "unit": "mm"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "lymphatic_and_or_vascular_invasion",
+     "label": "Limfna i/ili vaskularna invazija",
+     "label_en": "Lymphatic and / or Vascular Invasion",
+     "type": "multi",
+     "required": true,
+     "note": "E",
+     "options": [
+      {
+       "id": "not_identified",
+       "label": "Nije identifikovano",
+       "label_en": "Not identified"
+      },
+      {
+       "id": "small_vessel",
+       "label": "Mali krvni sud",
+       "label_en": "Small vessel"
+      },
+      {
+       "id": "large_vessel",
+       "label": "Veliki krvni sud (venski)",
+       "label_en": "Large vessel (venous)"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno (bez daljeg određenja)",
+       "label_en": "Present (not otherwise specified)"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "perineural_invasion",
+     "label": "Perineuralna invazija",
+     "label_en": "Perineural Invasion",
+     "type": "choice",
+     "required": true,
+     "note": "E",
+     "options": [
+      {
+       "id": "not_identified",
+       "label": "Nije identifikovano",
+       "label_en": "Not identified",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "tumor_budding_score",
+     "label": "Skor tumorskog pupljenja",
+     "label_en": "Tumor Budding Score",
+     "type": "choice",
+     "required": true,
+     "note": "F",
+     "options": [
+      {
+       "id": "low",
+       "label": "Nizak (0–4)",
+       "label_en": "Low (0-4)"
+      },
+      {
+       "id": "intermediate",
+       "label": "Intermedijarni (5–9)",
+       "label_en": "Intermediate (5-9)"
+      },
+      {
+       "id": "high",
+       "label": "Visok (10 ili više)",
+       "label_en": "High (10 or more)"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "number_of_tumor_buds",
+     "label": "Broj tumorskih pupoljaka",
+     "label_en": "Number of Tumor Buds",
+     "type": "choice",
+     "required": false,
+     "note": "F",
+     "options": [
+      {
+       "id": "specify_number_in_one_hotspot",
+       "label": "Navesti broj u jednom „hotspot” polju (površine 0,785 mm²)",
+       "label_en": "Specify number in one 'hotspot' field (in an area = 0.785 mm2)",
+       "input": "number"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "type_of_polyp_in_which_invasive_carcinom",
+     "label": "Tip polipa iz kog je nastao invazivni karcinom",
+     "label_en": "Type of Polyp in which Invasive Carcinoma Arose",
+     "type": "choice",
+     "required": false,
+     "note": "G",
+     "options": [
+      {
+       "id": "tubular_adenoma",
+       "label": "Tubularni adenom",
+       "label_en": "Tubular adenoma"
+      },
+      {
+       "id": "villous_adenoma",
+       "label": "Vilozni adenom",
+       "label_en": "Villous adenoma"
+      },
+      {
+       "id": "tubulovillous_adenoma",
+       "label": "Tubulovilozni adenom",
+       "label_en": "Tubulovillous adenoma"
+      },
+      {
+       "id": "traditional_serrated_adenoma",
+       "label": "Tradicionalni nazubljeni adenom",
+       "label_en": "Traditional serrated adenoma"
+      },
+      {
+       "id": "sessile_serrated_adenoma_sessi",
+       "label": "Sesilni nazubljeni adenom / sesilni nazubljeni polip / sesilna nazubljena lezija",
+       "label_en": "Sessile serrated adenoma / sessile serrated polyp / sessile serrated lesion"
+      },
+      {
+       "id": "hamartomatous_polyp",
+       "label": "Hamartomski polip",
+       "label_en": "Hamartomatous polyp"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "polyp_size",
+     "label": "Veličina polipa",
+     "label_en": "Polyp Size",
+     "type": "choice",
+     "required": true,
+     "hint": "obavezno samo za preparate polipektomije",
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "greatest_polyp_dimension_in_ce",
+       "label": "Najveća dimenzija polipa u centimetrima (cm)",
+       "label_en": "Greatest polyp dimension in Centimeters (cm)",
+       "input": "number",
+       "unit": "cm"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "additional_polyp_dimension_in_centimeter",
+     "label": "Dodatna dimenzija polipa u centimetrima (cm)",
+     "label_en": "Additional Polyp Dimension in Centimeters (cm)",
+     "type": "number",
+     "required": false,
+     "show_if": {
+      "item": "polyp_size",
+      "in": [
+       "greatest_polyp_dimension_in_ce"
+      ]
+     },
+     "unit": "cm"
+    },
+    {
+     "id": "polyp_configuration",
+     "label": "Konfiguracija polipa",
+     "label_en": "Polyp Configuration",
+     "type": "choice",
+     "required": true,
+     "hint": "obavezno samo za preparate polipektomije",
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "pedunculated_with_stalk",
+       "label": "Peteljkast, sa drškom",
+       "label_en": "Pedunculated with stalk"
+      },
+      {
+       "id": "not_applicable_2",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "greatest_dimension_in_centimet",
+       "label": "Najveća dimenzija u centimetrima (cm)",
+       "label_en": "Greatest dimension in Centimeters (cm)",
+       "input": "number",
+       "unit": "cm"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "stalk_length",
+     "label": "Dužina drške",
+     "label_en": "Stalk Length",
+     "type": "choice",
+     "required": false,
+     "show_if": {
+      "item": "polyp_configuration",
+      "in": [
+       "pedunculated_with_stalk"
+      ]
+     },
+     "options": [
+      {
+       "id": "specify_length_in_centimeters",
+       "label": "Navesti dužinu u centimetrima (cm)",
+       "label_en": "Specify length in Centimeters (cm)",
+       "input": "number",
+       "unit": "cm"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "additional_dimension_in_centimeters_2",
+     "label": "Dodatna dimenzija u centimetrima (cm)",
+     "label_en": "Additional Dimension in Centimeters (cm)",
+     "type": "text",
+     "required": false,
+     "show_if": {
+      "item": "polyp_configuration",
+      "in": [
+       "greatest_dimension_in_centimet"
+      ]
+     }
+    },
+    {
+     "id": "margin_orientation_status",
+     "label": "Status orijentacije margine",
+     "label_en": "Margin Orientation Status",
+     "type": "choice",
+     "required": true,
+     "hint": "obavezno samo ako je primenljivo",
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "number_of_specimen_fragments",
+     "label": "Broj fragmenata preparata",
+     "label_en": "Number of Specimen Fragments",
+     "type": "choice",
+     "required": true,
+     "hint": "obavezno samo ako je preparat fragmentisan",
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo (preparat je intaktan)",
+       "label_en": "Not applicable (specimen is intact)"
+      },
+      {
+       "id": "exact_number",
+       "label": "Tačan broj (navesti)",
+       "label_en": "Exact number (specify)",
+       "input": "number"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined"
+      }
+     ]
+    },
+    {
+     "id": "dimension_of_largest_fragment",
+     "label": "Dimenzija najvećeg fragmenta",
+     "label_en": "Dimension of Largest Fragment",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "greatest_dimension_of_the_larg",
+       "label": "Najveća dimenzija najvećeg fragmenta u centimetrima (cm)",
+       "label_en": "Greatest dimension of the largest fragment in Centimeters (cm)",
+       "input": "number",
+       "unit": "cm"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "additional_dimension_of_the_largest_frag",
+     "label": "Dodatna dimenzija najvećeg fragmenta u centimetrima (cm)",
+     "label_en": "Additional Dimension of the Largest Fragment in Centimeters (cm)",
+     "type": "text",
+     "required": false,
+     "show_if": {
+      "item": "dimension_of_largest_fragment",
+      "in": [
+       "greatest_dimension_of_the_larg"
+      ]
+     }
+    },
+    {
+     "id": "tumor_comment",
+     "label": "Komentar tumora",
+     "label_en": "Tumor Comment",
+     "type": "text",
+     "required": false
+    }
+   ]
+  },
+  {
+   "id": "margins",
+   "title": "Margine",
+   "items": [
+    {
+     "id": "margin_status_for_invasive_carcinoma",
+     "label": "Status margina za invazivni karcinom",
+     "label_en": "Margin Status for Invasive Carcinoma",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "all_margins_negative_for_invas",
+       "label": "Sve margine negativne na invazivni karcinom",
+       "label_en": "All margins negative for invasive carcinoma"
+      },
+      {
+       "id": "invasive_carcinoma_present_at",
+       "label": "Invazivni karcinom prisutan na margini",
+       "label_en": "Invasive carcinoma present at margin"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      },
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      }
+     ]
+    },
+    {
+     "id": "distance_from_invasive_carcinoma_to_deep",
+     "label": "Udaljenost invazivnog karcinoma od duboke margine / margine drške",
+     "label_en": "Distance from Invasive Carcinoma to Deep / Stalk Margin",
+     "type": "header",
+     "required": true,
+     "show_if": {
+      "item": "margin_status_for_invasive_carcinoma",
+      "in": [
+       "all_margins_negative_for_invas"
+      ]
+     }
+    },
+    {
+     "id": "specify_in_centimeters",
+     "label": "Navesti u centimetrima (cm)",
+     "label_en": "Specify in Centimeters (cm)",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "margin_status_for_invasive_carcinoma",
+      "in": [
+       "all_margins_negative_for_invas"
+      ]
+     },
+     "options": [
+      {
+       "id": "exact_distance_in_cm",
+       "label": "Tačna udaljenost u cm",
+       "label_en": "Exact distance in cm",
+       "input": "number",
+       "unit": "cm"
+      },
+      {
+       "id": "greater_than_1_cm",
+       "label": "Veće od 1 cm",
+       "label_en": "Greater than 1 cm"
+      }
+     ]
+    },
+    {
+     "id": "other",
+     "label": "Drugo",
+     "label_en": "Other",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "margin_status_for_invasive_carcinoma",
+      "in": [
+       "all_margins_negative_for_invas"
+      ]
+     },
+     "options": [
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      },
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "distance_from_invasive_carcinoma_to_peri",
+     "label": "Udaljenost invazivnog karcinoma od periferne / lateralne mukozne margine",
+     "label_en": "Distance from Invasive Carcinoma to Peripheral / Lateral Mucosal Margin",
+     "type": "header",
+     "required": false,
+     "show_if": {
+      "item": "margin_status_for_invasive_carcinoma",
+      "in": [
+       "all_margins_negative_for_invas"
+      ]
+     }
+    },
+    {
+     "id": "specify_in_centimeters_2",
+     "label": "Navesti u centimetrima (cm)",
+     "label_en": "Specify in Centimeters (cm)",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "margin_status_for_invasive_carcinoma",
+      "in": [
+       "all_margins_negative_for_invas"
+      ]
+     },
+     "options": [
+      {
+       "id": "exact_distance_in_cm",
+       "label": "Tačna udaljenost u cm",
+       "label_en": "Exact distance in cm",
+       "input": "number",
+       "unit": "cm"
+      },
+      {
+       "id": "greater_than_1_cm",
+       "label": "Veće od 1 cm",
+       "label_en": "Greater than 1 cm"
+      }
+     ]
+    },
+    {
+     "id": "other_2",
+     "label": "Drugo",
+     "label_en": "Other",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "margin_status_for_invasive_carcinoma",
+      "in": [
+       "all_margins_negative_for_invas"
+      ]
+     },
+     "options": [
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      },
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "margin_involved_by_invasive_carcinoma",
+     "label": "Margine zahvaćene invazivnim karcinomom",
+     "label_en": "Margin(s) Involved by Invasive Carcinoma",
+     "type": "multi",
+     "required": true,
+     "show_if": {
+      "item": "margin_status_for_invasive_carcinoma",
+      "in": [
+       "invasive_carcinoma_present_at"
+      ]
+     },
+     "options": [
+      {
+       "id": "deep",
+       "label": "Duboka (drška)",
+       "label_en": "Deep (stalk)",
+       "input": "text"
+      },
+      {
+       "id": "peripheral_lateral_mucosal",
+       "label": "Periferna / lateralna mukozna",
+       "label_en": "Peripheral / lateral mucosal"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "margin_status_for_non_invasive_tumor",
+     "label": "Status margina za neinvazivni tumor",
+     "label_en": "Margin Status for Non-Invasive Tumor",
+     "type": "multi",
+     "required": true,
+     "options": [
+      {
+       "id": "all_margins_negative_for_adeno",
+       "label": "Sve margine negativne na adenom",
+       "label_en": "All margins negative for adenoma"
+      },
+      {
+       "id": "adenoma_present_at_mucosal_mar",
+       "label": "Adenom prisutan na mukoznoj margini",
+       "label_en": "Adenoma present at mucosal margin",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      },
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      }
+     ]
+    },
+    {
+     "id": "margin_comment",
+     "label": "Komentar margina",
+     "label_en": "Margin Comment",
+     "type": "text",
+     "required": false
+    }
+   ]
+  },
+  {
+   "id": "additional_findings",
+   "title": "Dodatni nalazi",
+   "items": [
+    {
+     "id": "additional_findings",
+     "label": "Dodatni nalazi",
+     "label_en": "Additional Findings",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "none_identified",
+       "label": "Nije identifikovano",
+       "label_en": "None identified"
+      },
+      {
+       "id": "ulcerative_colitis",
+       "label": "Ulcerozni kolitis",
+       "label_en": "Ulcerative colitis"
+      },
+      {
+       "id": "crohn_disease",
+       "label": "Kronova bolest",
+       "label_en": "Crohn disease"
+      },
+      {
+       "id": "other_polyp",
+       "label": "Drugi polip(i) (navesti tip[ove])",
+       "label_en": "Other polyp(s) (specify type[s])",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "comments",
+   "title": "Komentari",
+   "items": [
+    {
+     "id": "comment",
+     "label": "Komentar(i)",
+     "label_en": "Comment(s)",
+     "type": "text",
+     "required": true
+    }
+   ]
+  }
+ ]
+}

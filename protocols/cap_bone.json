@@ -1,0 +1,1804 @@
+{
+ "id": "bone",
+ "title": "Kost – resekcija",
+ "report_title": "Sinoptički izveštaj: kost – resekcija",
+ "source": "CAP Bone 4.2.0.0",
+ "version": "4.2.0.0-sr1-auto",
+ "staging": "AJCC-UICC 8",
+ "summary": "tnm",
+ "category": "Kosti i meka tkiva",
+ "kind": "Resekcija",
+ "cap_file": "Bone_4.2.0.0.REL_CAPCP.docx",
+ "auto_converted": true,
+ "notes": {},
+ "sections": [
+  {
+   "id": "clinical",
+   "title": "Klinički podaci",
+   "items": [
+    {
+     "id": "associated_syndrome",
+     "label": "Pridruženi sindrom",
+     "label_en": "Associated Syndrome",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "li_fraumeni_syndrome",
+       "label": "Li-Fraumeni sindrom",
+       "label_en": "Li-Fraumeni syndrome"
+      },
+      {
+       "id": "mazabraud_syndrome",
+       "label": "Mazabraudov sindrom",
+       "label_en": "Mazabraud syndrome"
+      },
+      {
+       "id": "ollier_disease",
+       "label": "Olijerova bolest",
+       "label_en": "Ollier disease"
+      },
+      {
+       "id": "maffucci_syndrome",
+       "label": "Mafucijev sindrom",
+       "label_en": "Maffucci syndrome"
+      },
+      {
+       "id": "hereditary_multiple_exostoses",
+       "label": "Hereditarne multiple egzostoze",
+       "label_en": "Hereditary multiple exostoses"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "not_specified",
+       "label": "Nije navedeno",
+       "label_en": "Not specified"
+      }
+     ]
+    },
+    {
+     "id": "radiologic_findings",
+     "label": "Radiološki nalazi",
+     "label_en": "Radiologic Findings",
+     "type": "choice",
+     "required": false,
+     "note": "A",
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text"
+      },
+      {
+       "id": "not_available",
+       "label": "Nije dostupno",
+       "label_en": "Not available"
+      }
+     ]
+    },
+    {
+     "id": "preresection_treatment",
+     "label": "Terapija pre resekcije",
+     "label_en": "Preresection Treatment",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "no_known_preresection_therapy",
+       "label": "Bez poznate terapije pre resekcije",
+       "label_en": "No known preresection therapy",
+       "input": "text"
+      },
+      {
+       "id": "radiation_therapy",
+       "label": "Radioterapija",
+       "label_en": "Radiation therapy"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "therapy_administered_type_not",
+       "label": "Primenjena terapija, tip nije naveden",
+       "label_en": "Therapy administered, type not specified"
+      },
+      {
+       "id": "not_specified",
+       "label": "Nije navedeno",
+       "label_en": "Not specified"
+      }
+     ]
+    },
+    {
+     "id": "other_clinical_findings",
+     "label": "Drugi klinički nalazi",
+     "label_en": "Other Clinical Findings",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text"
+      },
+      {
+       "id": "not_available",
+       "label": "Nije dostupno",
+       "label_en": "Not available"
+      }
+     ]
+    }
+   ],
+   "note": "A"
+  },
+  {
+   "id": "specimen",
+   "title": "Preparat",
+   "items": [
+    {
+     "id": "procedure",
+     "label": "Procedura",
+     "label_en": "Procedure",
+     "type": "choice",
+     "required": true,
+     "note": "C",
+     "options": [
+      {
+       "id": "intralesional_resection",
+       "label": "Intralezijska resekcija",
+       "label_en": "Intralesional resection"
+      },
+      {
+       "id": "marginal_resection",
+       "label": "Marginalna resekcija",
+       "label_en": "Marginal resection"
+      },
+      {
+       "id": "segmental_wide_resection",
+       "label": "Segmentna / široka resekcija",
+       "label_en": "Segmental / wide resection"
+      },
+      {
+       "id": "limb_salvage",
+       "label": "Spasavanje ekstremiteta (navesti)",
+       "label_en": "Limb salvage (specify)",
+       "input": "text"
+      },
+      {
+       "id": "radical_resection_of_bone_and",
+       "label": "Radikalna resekcija kosti i mekog tkiva",
+       "label_en": "Radical resection of bone and soft tissue"
+      },
+      {
+       "id": "amputation",
+       "label": "Amputacija (navesti)",
+       "label_en": "Amputation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "not_specified",
+       "label": "Nije navedeno",
+       "label_en": "Not specified"
+      }
+     ]
+    },
+    {
+     "id": "decalcification_procedure",
+     "label": "Postupak dekalcifikacije",
+     "label_en": "Decalcification Procedure",
+     "type": "choice",
+     "required": false,
+     "note": "C",
+     "options": [
+      {
+       "id": "edta_decal_or_equivalent",
+       "label": "Dekalcifikacija EDTA ili ekvivalent",
+       "label_en": "EDTA-decal or equivalent"
+      },
+      {
+       "id": "harsh_acid_decalcification",
+       "label": "Gruba kiselinska dekalcifikacija",
+       "label_en": "Harsh acid decalcification"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tumor",
+   "title": "Tumor",
+   "items": [
+    {
+     "id": "multiple_sites",
+     "label": "Više mesta",
+     "label_en": "Multiple Sites",
+     "type": "choice",
+     "required": true,
+     "hint": "obavezno samo ako je primenljivo",
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "multifocal_tumor_discontinuous",
+       "label": "Multifokalni tumor / diskontinuirani tumor na primarnom mestu u kosti",
+       "label_en": "Multifocal tumor / discontinuous tumor at primary bone site"
+      },
+      {
+       "id": "additional_primary_bone_site_p",
+       "label": "Prisutno dodatno primarno mesto u kosti (navesti za sinhrone maligne tumore ili poliostotske agresivne tumore)",
+       "label_en": "Additional primary bone site(s) present (specify for synchronous malignant tumors or polyostotic aggressive tumors)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "tumor_site",
+     "label": "Lokalizacija tumora",
+     "label_en": "Tumor Site",
+     "type": "choice",
+     "required": true,
+     "note": "D",
+     "options": [
+      {
+       "id": "appendicular_skeleton_trunk_sk",
+       "label": "Apendikularni skelet, trup, lobanja, kosti lica (navesti)",
+       "label_en": "Appendicular skeleton, trunk, skull, facial bones (specify)",
+       "input": "text"
+      },
+      {
+       "id": "spine",
+       "label": "Kičma (navesti kost, ako je poznata)",
+       "label_en": "Spine (specify bone, if known)",
+       "input": "text"
+      },
+      {
+       "id": "pelvis",
+       "label": "Karlica (navesti kost, ako je poznata)",
+       "label_en": "Pelvis (specify bone, if known)",
+       "input": "text"
+      },
+      {
+       "id": "not_specified",
+       "label": "Nije navedeno",
+       "label_en": "Not specified"
+      }
+     ]
+    },
+    {
+     "id": "tumor_laterality",
+     "label": "Lateralnost tumora",
+     "label_en": "Tumor Laterality",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "polyostotic_ipsilateral",
+       "label": "Poliostotski ipsilateralno",
+       "label_en": "Polyostotic ipsilateral"
+      },
+      {
+       "id": "polyostotic_bilateral",
+       "label": "Poliostotski obostrano",
+       "label_en": "Polyostotic bilateral"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined"
+      }
+     ]
+    },
+    {
+     "id": "tumor_location_and_extent",
+     "label": "Lokalizacija i proširenost tumora",
+     "label_en": "Tumor Location and Extent",
+     "type": "multi",
+     "required": true,
+     "note": "B",
+     "options": [
+      {
+       "id": "epiphysis_or_apophysis",
+       "label": "Epifiza ili apofiza",
+       "label_en": "Epiphysis or apophysis",
+       "input": "text"
+      },
+      {
+       "id": "medullary_cavity",
+       "label": "Medularni kanal",
+       "label_en": "Medullary cavity",
+       "input": "text"
+      },
+      {
+       "id": "involves_joint",
+       "label": "Zahvata zglob",
+       "label_en": "Involves joint"
+      },
+      {
+       "id": "extends_into_soft_tissue",
+       "label": "Širi se u meko tkivo",
+       "label_en": "Extends into soft tissue"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "tumor_size",
+     "label": "Veličina tumora",
+     "label_en": "Tumor Size",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "greatest_dimension_in_centimet",
+       "label": "Najveća dimenzija u centimetrima (cm)",
+       "label_en": "Greatest dimension in Centimeters (cm)",
+       "input": "number",
+       "unit": "cm"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "additional_dimension_in_centimeters",
+     "label": "Dodatna dimenzija u centimetrima (cm)",
+     "label_en": "Additional Dimension in Centimeters (cm)",
+     "type": "text",
+     "required": false,
+     "show_if": {
+      "item": "tumor_size",
+      "in": [
+       "greatest_dimension_in_centimet"
+      ]
+     }
+    },
+    {
+     "id": "radiologic_greatest_dimension_in_centime",
+     "label": "Najveća dimenzija prema radiološkim nalazima u centimetrima (cm)",
+     "label_en": "Radiologic Greatest Dimension in Centimeters (cm)",
+     "type": "number",
+     "required": false,
+     "show_if": {
+      "item": "tumor_size",
+      "in": [
+       "greatest_dimension_in_centimet"
+      ]
+     },
+     "unit": "cm"
+    },
+    {
+     "id": "histologic_type",
+     "label": "Histološki tip",
+     "label_en": "Histologic Type",
+     "type": "choice",
+     "required": true,
+     "note": "E",
+     "options": [
+      {
+       "id": "chondrogenic_tumors_synovial_c",
+       "label": "Hondrogeni tumori – sinovijalna hondromatoza",
+       "label_en": "Chondrogenic tumors – synovial chondromatosis"
+      },
+      {
+       "id": "chondrogenic_tumors_atypical_c",
+       "label": "Hondrogeni tumori – atipični hrskavičavi tumor",
+       "label_en": "Chondrogenic tumors – atypical cartilaginous tumor",
+       "input": "text"
+      },
+      {
+       "id": "chondrogenic_tumors_chondrosar",
+       "label": "Hondrogeni tumori – hondrosarkom, sekundarni (navesti)",
+       "label_en": "Chondrogenic tumors – chondrosarcoma, secondary (specify)",
+       "input": "text"
+      },
+      {
+       "id": "chondrogenic_tumors_dedifferen",
+       "label": "Hondrogeni tumori – dediferentovani hondrosarkom",
+       "label_en": "Chondrogenic tumors – dedifferentiated chondrosarcoma"
+      },
+      {
+       "id": "chondrogenic_tumors_periosteal",
+       "label": "Hondrogeni tumori – periostealni hondrosarkom",
+       "label_en": "Chondrogenic tumors – periosteal chondrosarcoma"
+      },
+      {
+       "id": "chondrogenic_tumors_clear_cell",
+       "label": "Hondrogeni tumori – svetloćelijski hondrosarkom",
+       "label_en": "Chondrogenic tumors – clear cell chondrosarcoma"
+      },
+      {
+       "id": "chondrogenic_tumors_mesenchyma",
+       "label": "Hondrogeni tumori – mezenhimni hondrosarkom",
+       "label_en": "Chondrogenic tumors – mesenchymal chondrosarcoma"
+      },
+      {
+       "id": "osteogenic_tumors_low_grade_ce",
+       "label": "Osteogeni tumori – centralni osteosarkom niskog gradusa",
+       "label_en": "Osteogenic tumors – low-grade central osteosarcoma"
+      },
+      {
+       "id": "osteogenic_tumors_low_grade_ce_2",
+       "label": "Osteogeni tumori – centralni osteosarkom niskog gradusa sa transformacijom u visok gradus",
+       "label_en": "Osteogenic tumors – low-grade central osteosarcoma with high-grade transformation"
+      },
+      {
+       "id": "osteogenic_tumors_parosteal_os",
+       "label": "Osteogeni tumori – parostealni osteosarkom",
+       "label_en": "Osteogenic tumors – parosteal osteosarcoma"
+      },
+      {
+       "id": "osteogenic_tumors_parosteal_os_2",
+       "label": "Osteogeni tumori – parostealni osteosarkom sa transformacijom u visok gradus",
+       "label_en": "Osteogenic tumors – parosteal osteosarcoma with high-grade transformation"
+      },
+      {
+       "id": "osteogenic_tumors_conventional",
+       "label": "Osteogeni tumori – konvencionalni osteosarkom",
+       "label_en": "Osteogenic tumors – conventional osteosarcoma"
+      },
+      {
+       "id": "osteogenic_tumors_telangiectat",
+       "label": "Osteogeni tumori – teleangiektatični osteosarkom",
+       "label_en": "Osteogenic tumors – telangiectatic osteosarcoma"
+      },
+      {
+       "id": "osteogenic_tumors_small_cell_o",
+       "label": "Osteogeni tumori – sitnoćelijski osteosarkom",
+       "label_en": "Osteogenic tumors – small cell osteosarcoma"
+      },
+      {
+       "id": "osteogenic_tumors_periosteal_o",
+       "label": "Osteogeni tumori – periostealni osteosarkom",
+       "label_en": "Osteogenic tumors – periosteal osteosarcoma"
+      },
+      {
+       "id": "osteogenic_tumors_high_grade_s",
+       "label": "Osteogeni tumori – površinski osteosarkom visokog gradusa",
+       "label_en": "Osteogenic tumors – high-grade surface osteosarcoma"
+      },
+      {
+       "id": "osteogenic_tumors_secondary_os",
+       "label": "Osteogeni tumori – sekundarni osteosarkom",
+       "label_en": "Osteogenic tumors – secondary osteosarcoma"
+      },
+      {
+       "id": "undifferentiated_small_round_c",
+       "label": "Nediferentovani sarkomi malih okruglih ćelija – Ewingov sarkom",
+       "label_en": "Undifferentiated small round cell sarcomas – ewing sarcoma"
+      },
+      {
+       "id": "undifferentiated_small_round_c_2",
+       "label": "Nediferentovani sarkomi malih okruglih ćelija – sarkom okruglih ćelija sa fuzijama EWSR1::ne-ETS (navesti, ako je poznato)",
+       "label_en": "Undifferentiated small round cell sarcomas – round cell sarcoma with EWSR1::non-ETS fusions (specify, if known)",
+       "input": "text"
+      },
+      {
+       "id": "undifferentiated_small_round_c_3",
+       "label": "Nediferentovani sarkomi malih okruglih ćelija – Sarkom sa rearanžiranjem CIC",
+       "label_en": "Undifferentiated small round cell sarcomas – CIC-rearranged sarcoma"
+      },
+      {
+       "id": "undifferentiated_small_round_c_4",
+       "label": "Nediferentovani sarkomi malih okruglih ćelija – sarkom sa genetskim alteracijama BCOR",
+       "label_en": "Undifferentiated small round cell sarcomas – sarcoma with BCOR genetic alterations"
+      },
+      {
+       "id": "fibrogenic_fibrohistiocytic_hi",
+       "label": "Fibrogeni / fibrohistiocitni / histiocitni tumori – sklerozirajući epiteloidni fibrosarkom",
+       "label_en": "Fibrogenic / fibrohistiocytic / histiocytic tumors – sclerosing epithelioid fibrosarcoma"
+      },
+      {
+       "id": "fibrogenic_fibrohistiocytic_hi_2",
+       "label": "Fibrogeni / fibrohistiocitni / histiocitni tumori – primarni maligni džinovskoćelijski tumor kosti",
+       "label_en": "Fibrogenic / fibrohistiocytic / histiocytic tumors – primary malignant giant cell tumor of bone"
+      },
+      {
+       "id": "fibrogenic_fibrohistiocytic_hi_3",
+       "label": "Fibrogeni / fibrohistiocitni / histiocitni tumori – sekundarni maligni džinovskoćelijski tumor kosti",
+       "label_en": "Fibrogenic / fibrohistiocytic / histiocytic tumors – secondary malignant giant cell tumor of bone"
+      },
+      {
+       "id": "fibrogenic_fibrohistiocytic_hi_4",
+       "label": "Fibrogeni / fibrohistiocitni / histiocitni tumori – džinovskoćelijski tumor kosti",
+       "label_en": "Fibrogenic / fibrohistiocytic / histiocytic tumors – giant cell tumor of bone"
+      },
+      {
+       "id": "fibrogenic_fibrohistiocytic_hi_5",
+       "label": "Fibrogeni / fibrohistiocitni / histiocitni tumori – histiocitoza Langerhansovih ćelija",
+       "label_en": "Fibrogenic / fibrohistiocytic / histiocytic tumors – langerhans cell histiocytosis"
+      },
+      {
+       "id": "fibrogenic_fibrohistiocytic_hi_6",
+       "label": "Fibrogeni / fibrohistiocitni / histiocitni tumori – dezmoplastični fibrom",
+       "label_en": "Fibrogenic / fibrohistiocytic / histiocytic tumors – desmoplastic fibroma"
+      },
+      {
+       "id": "notochordal_tumors_conventiona",
+       "label": "Notohordalni tumori – konvencionalni hordom",
+       "label_en": "Notochordal tumors – conventional chordoma"
+      },
+      {
+       "id": "notochordal_tumors_poorly_diff",
+       "label": "Notohordalni tumori – slabo diferentovani hordom",
+       "label_en": "Notochordal tumors – poorly differentiated chordoma"
+      },
+      {
+       "id": "notochordal_tumors_dedifferent",
+       "label": "Notohordalni tumori – dediferentovani hordom",
+       "label_en": "Notochordal tumors – dedifferentiated chordoma"
+      },
+      {
+       "id": "vascular_tumors_epithelioid_he",
+       "label": "Vaskularni tumori – epiteloidni hemangiom",
+       "label_en": "Vascular tumors – epithelioid hemangioma"
+      },
+      {
+       "id": "vascular_tumors_pseudomyogenic",
+       "label": "Vaskularni tumori – pseudomiogeni hemangioendoteliom",
+       "label_en": "Vascular tumors – pseudomyogenic hemangioendothelioma"
+      },
+      {
+       "id": "vascular_tumors_epithelioid_he_2",
+       "label": "Vaskularni tumori – epiteloidni hemangioendoteliom",
+       "label_en": "Vascular tumors – epithelioid hemangioendothelioma",
+       "input": "text"
+      },
+      {
+       "id": "epithelial_tumors_adamantinoma",
+       "label": "Epitelni tumori – adamantinom dugih kostiju",
+       "label_en": "Epithelial tumors – adamantinoma of long bones"
+      },
+      {
+       "id": "epithelial_tumors_osteofibrous",
+       "label": "Epitelni tumori – adamantinom nalik osteofibroznoj displaziji",
+       "label_en": "Epithelial tumors – osteofibrous dysplasia-like adamantinoma"
+      },
+      {
+       "id": "epithelial_tumors_dedifferenti",
+       "label": "Epitelni tumori – dediferentovani adamantinom",
+       "label_en": "Epithelial tumors – dedifferentiated adamantinoma"
+      },
+      {
+       "id": "other_mesenchymal_tumors_or_tu",
+       "label": "Drugi mezenhimni tumori ili tumori nesigurne diferencijacije – leiomiosarkom kosti",
+       "label_en": "Other mesenchymal tumors or tumors of uncertain differentiation – leiomyosarcoma of bone"
+      },
+      {
+       "id": "other_mesenchymal_tumors_or_tu_2",
+       "label": "Drugi mezenhimni tumori ili tumori nesigurne diferencijacije – rabdomiosarkom kosti (navesti fuziju, ako je poznata)",
+       "label_en": "Other mesenchymal tumors or tumors of uncertain differentiation – rhabdomyosarcoma of bone (specify fusion, if known)",
+       "input": "text"
+      },
+      {
+       "id": "other_mesenchymal_tumors_or_tu_3",
+       "label": "Drugi mezenhimni tumori ili tumori nesigurne diferencijacije – Tumor sa TK-fuzijom (NTRK, ALK, BRAF), primarno intraosealni (navesti fuziju, ako je poznata)",
+       "label_en": "Other mesenchymal tumors or tumors of uncertain differentiation – TK-fusion (NTRK, ALK, BRAF) tumor, primary intraosseous (specify fusion, if known)",
+       "input": "text"
+      },
+      {
+       "id": "other_mesenchymal_tumors_or_tu_4",
+       "label": "Drugi mezenhimni tumori ili tumori nesigurne diferencijacije – nediferentovani pleomorfni sarkom",
+       "label_en": "Other mesenchymal tumors or tumors of uncertain differentiation – undifferentiated pleomorphic sarcoma"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      },
+      {
+       "id": "other_histologic_type_not_list",
+       "label": "Drugi histološki tip koji nije naveden (navesti)",
+       "label_en": "Other histologic type not listed (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "precipitating_factor_for_secondary_osteo",
+     "label": "Precipitirajući faktor za sekundarni osteosarkom",
+     "label_en": "Precipitating Factor for Secondary Osteosarcoma",
+     "type": "text",
+     "required": false,
+     "show_if": {
+      "item": "histologic_type",
+      "in": [
+       "osteogenic_tumors_secondary_os"
+      ]
+     }
+    },
+    {
+     "id": "system_involvement",
+     "label": "Zahvatanje sistema",
+     "label_en": "System Involvement",
+     "type": "choice",
+     "required": false,
+     "show_if": {
+      "item": "histologic_type",
+      "in": [
+       "fibrogenic_fibrohistiocytic_hi_5"
+      ]
+     },
+     "options": [
+      {
+       "id": "single_system",
+       "label": "Jedan sistem (navesti)",
+       "label_en": "Single system (specify)",
+       "input": "text"
+      },
+      {
+       "id": "multisystem",
+       "label": "Multisistemsko (navesti)",
+       "label_en": "Multisystem (specify)",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (leukemijsko, atipično ili drugo, navesti)",
+       "label_en": "Other (leukemic, atypical, or other, specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "histologic_type_comment",
+     "label": "Komentar histološkog tipa",
+     "label_en": "Histologic Type Comment",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "histologic_grade",
+     "label": "Histološki gradus",
+     "label_en": "Histologic Grade",
+     "type": "choice",
+     "required": true,
+     "note": "F",
+     "options": [
+      {
+       "id": "g1_well_differentiated_low_gra",
+       "label": "G1, dobro diferentovan, nizak gradus",
+       "label_en": "G1, well-differentiated, low-grade"
+      },
+      {
+       "id": "g2_moderately_differentiated_h",
+       "label": "G2, umereno diferentovan, visok gradus",
+       "label_en": "G2, moderately differentiated, high-grade"
+      },
+      {
+       "id": "g3_poorly_differentiated_high",
+       "label": "G3, slabo diferentovan, visok gradus",
+       "label_en": "G3, poorly differentiated, high-grade"
+      },
+      {
+       "id": "gx_cannot_be_assessed",
+       "label": "GX, ne može se proceniti",
+       "label_en": "GX, cannot be assessed",
+       "input": "text"
+      },
+      {
+       "id": "ungraded_tumor_not_applicable",
+       "label": "Negradirani tumor / nije primenljivo za ovaj tip tumora",
+       "label_en": "Ungraded tumor / not applicable for this tumor type"
+      }
+     ]
+    },
+    {
+     "id": "mitotic_rate",
+     "label": "Mitotska aktivnost",
+     "label_en": "Mitotic Rate",
+     "type": "choice",
+     "required": false,
+     "note": "G",
+     "options": [
+      {
+       "id": "specify_mitotic_rate_per_mm2",
+       "label": "Navesti broj mitoza na mm²",
+       "label_en": "Specify mitotic rate per mm2",
+       "input": "text"
+      },
+      {
+       "id": "specify_mitotic_rate_per_10_hi",
+       "label": "Navesti broj mitoza na 10 polja velikog uvećanja (HPF)",
+       "label_en": "Specify mitotic rate per 10 high-power fields (HPF)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "treatment_effect",
+     "label": "Efekat terapije (nakon neoadjuvantne terapije)",
+     "label_en": "Treatment Effect (for post-neoadjuvant treatment)",
+     "type": "choice",
+     "required": true,
+     "note": "H",
+     "options": [
+      {
+       "id": "no_known_presurgical_therapy",
+       "label": "Bez poznate preoperativne terapije",
+       "label_en": "No known presurgical therapy"
+      },
+      {
+       "id": "not_identified",
+       "label": "Nije identifikovano",
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present_geographic_necrosis",
+       "label": "Prisutan (navesti ukupni procenat efekta terapije) – geografska nekroza",
+       "label_en": "Present (specify overall percentage of treatment effect) – geographic necrosis",
+       "input": "text"
+      },
+      {
+       "id": "present_cystic_change",
+       "label": "Prisutan (navesti ukupni procenat efekta terapije) – cistična promena",
+       "label_en": "Present (specify overall percentage of treatment effect) – cystic change"
+      },
+      {
+       "id": "present_histiocytic_response",
+       "label": "Prisutan (navesti ukupni procenat efekta terapije) – histiocitni odgovor",
+       "label_en": "Present (specify overall percentage of treatment effect) – histiocytic response",
+       "input": "text"
+      },
+      {
+       "id": "present_other",
+       "label": "Prisutan (navesti ukupni procenat efekta terapije) – drugo (navesti)",
+       "label_en": "Present (specify overall percentage of treatment effect) – other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined"
+      }
+     ]
+    },
+    {
+     "id": "necrosis_in_the_absence_of_neoadjuvant_t",
+     "label": "Nekroza u odsustvu neoadjuvantne terapije",
+     "label_en": "Necrosis in the Absence of Neoadjuvant Therapy",
+     "type": "choice",
+     "required": true,
+     "hint": "obavezno samo ako nije primenjena neoadjuvantna terapija",
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo (primenjena je neoadjuvantna terapija)",
+       "label_en": "Not applicable (neoadjuvant therapy was administered)"
+      },
+      {
+       "id": "not_identified",
+       "label": "Nije identifikovano",
+       "label_en": "Not identified",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined"
+      }
+     ]
+    },
+    {
+     "id": "extent_of_necrosis",
+     "label": "Proširenost nekroze",
+     "label_en": "Extent of Necrosis",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "necrosis_in_the_absence_of_neoadjuvant_t",
+      "in": [
+       "not_identified"
+      ]
+     },
+     "options": [
+      {
+       "id": "specify_percentage",
+       "label": "Navesti procenat",
+       "label_en": "Specify percentage",
+       "input": "number"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "lymphatic_and_or_vascular_invasion",
+     "label": "Limfna i/ili vaskularna invazija",
+     "label_en": "Lymphatic and / or Vascular Invasion",
+     "type": "choice",
+     "required": true,
+     "note": "I",
+     "options": [
+      {
+       "id": "not_identified",
+       "label": "Nije identifikovano",
+       "label_en": "Not identified",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined"
+      }
+     ]
+    },
+    {
+     "id": "tumor_comment",
+     "label": "Komentar tumora",
+     "label_en": "Tumor Comment",
+     "type": "text",
+     "required": false
+    }
+   ]
+  },
+  {
+   "id": "margins",
+   "title": "Margine",
+   "items": [
+    {
+     "id": "margin_status",
+     "label": "Status margina",
+     "label_en": "Margin Status",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "all_margins_negative_for_tumor",
+       "label": "Sve margine negativne na tumor",
+       "label_en": "All margins negative for tumor"
+      },
+      {
+       "id": "tumor_present_at_margin",
+       "label": "Tumor prisutan na margini",
+       "label_en": "Tumor present at margin"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      },
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      }
+     ]
+    },
+    {
+     "id": "closest_margin_to_tumor",
+     "label": "Najbliža margina tumoru",
+     "label_en": "Closest Margin(s) to Tumor",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "margin_status",
+      "in": [
+       "all_margins_negative_for_tumor"
+      ]
+     },
+     "options": [
+      {
+       "id": "specify_closest_margin",
+       "label": "Navesti najbližu marginu",
+       "label_en": "Specify closest margin(s)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "distance_from_tumor_to_closest_margin",
+     "label": "Udaljenost tumora od najbliže margine",
+     "label_en": "Distance from Tumor to Closest Margin",
+     "type": "header",
+     "required": true,
+     "show_if": {
+      "item": "margin_status",
+      "in": [
+       "all_margins_negative_for_tumor"
+      ]
+     }
+    },
+    {
+     "id": "specify_in_centimeters",
+     "label": "Navesti u centimetrima (cm)",
+     "label_en": "Specify in Centimeters (cm)",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "margin_status",
+      "in": [
+       "all_margins_negative_for_tumor"
+      ]
+     },
+     "options": [
+      {
+       "id": "exact_distance",
+       "label": "Tačna udaljenost",
+       "label_en": "Exact distance",
+       "input": "number",
+       "unit": "cm"
+      },
+      {
+       "id": "greater_than",
+       "label": "Veće od",
+       "label_en": "Greater than",
+       "input": "number",
+       "unit": "cm"
+      },
+      {
+       "id": "at_least",
+       "label": "Najmanje",
+       "label_en": "At least",
+       "input": "number",
+       "unit": "cm"
+      },
+      {
+       "id": "less_than",
+       "label": "Manje od",
+       "label_en": "Less than",
+       "input": "number",
+       "unit": "cm"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "other_close_margin_to_tumor",
+     "label": "Druge bliske margine tumoru (manje od 0,2 cm)",
+     "label_en": "Other Close Margin(s) to Tumor (less than 0.2 cm)",
+     "type": "choice",
+     "required": false,
+     "show_if": {
+      "item": "margin_status",
+      "in": [
+       "all_margins_negative_for_tumor"
+      ]
+     },
+     "options": [
+      {
+       "id": "specify_other_close_margin",
+       "label": "Navesti druge bliske margine",
+       "label_en": "Specify other close margin(s)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      },
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      }
+     ]
+    },
+    {
+     "id": "margin_involved_by_tumor",
+     "label": "Margine zahvaćene tumorom",
+     "label_en": "Margin(s) Involved by Tumor",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "margin_status",
+      "in": [
+       "tumor_present_at_margin"
+      ]
+     },
+     "options": [
+      {
+       "id": "specify_involved_margin",
+       "label": "Navesti zahvaćene margine",
+       "label_en": "Specify involved margin(s)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "margin_comment",
+     "label": "Komentar margina",
+     "label_en": "Margin Comment",
+     "type": "text",
+     "required": false
+    }
+   ],
+   "note": "J"
+  },
+  {
+   "id": "regional_lymph_nodes",
+   "title": "Regionalni limfni čvorovi",
+   "items": [
+    {
+     "id": "regional_lymph_node_status",
+     "label": "Status regionalnih limfnih čvorova",
+     "label_en": "Regional Lymph Node Status",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo (regionalni limfni čvorovi nisu dostavljeni ili nađeni)",
+       "label_en": "Not applicable (no regional lymph nodes submitted or found)"
+      },
+      {
+       "id": "regional_lymph_nodes_present_a",
+       "label": "Regionalni limfni čvorovi prisutni – svi regionalni limfni čvorovi negativni na tumor",
+       "label_en": "Regional lymph nodes present – all regional lymph nodes negative for tumor"
+      },
+      {
+       "id": "regional_lymph_nodes_present_t",
+       "label": "Regionalni limfni čvorovi prisutni – tumor prisutan u regionalnim limfnim čvorovima",
+       "label_en": "Regional lymph nodes present – tumor present in regional lymph node(s)"
+      },
+      {
+       "id": "regional_lymph_nodes_present_o",
+       "label": "Regionalni limfni čvorovi prisutni – drugo (navesti)",
+       "label_en": "Regional lymph nodes present – other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "regional_lymph_nodes_present_c",
+       "label": "Regionalni limfni čvorovi prisutni – ne može se odrediti (objasniti)",
+       "label_en": "Regional lymph nodes present – cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "number_of_lymph_nodes_with_tumor",
+     "label": "Broj limfnih čvorova sa tumorom",
+     "label_en": "Number of Lymph Nodes with Tumor",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "regional_lymph_node_status",
+      "in": [
+       "regional_lymph_nodes_present_t"
+      ]
+     },
+     "options": [
+      {
+       "id": "exact_number",
+       "label": "Tačan broj (navesti)",
+       "label_en": "Exact number (specify)",
+       "input": "number"
+      },
+      {
+       "id": "at_least",
+       "label": "Najmanje (navesti)",
+       "label_en": "At least (specify)",
+       "input": "number"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "number_of_lymph_nodes_examined",
+     "label": "Broj pregledanih limfnih čvorova",
+     "label_en": "Number of Lymph Nodes Examined",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "regional_lymph_node_status",
+      "in": [
+       "regional_lymph_nodes_present_a",
+       "regional_lymph_nodes_present_t",
+       "regional_lymph_nodes_present_o",
+       "regional_lymph_nodes_present_c"
+      ]
+     },
+     "options": [
+      {
+       "id": "exact_number",
+       "label": "Tačan broj (navesti)",
+       "label_en": "Exact number (specify)",
+       "input": "number"
+      },
+      {
+       "id": "at_least",
+       "label": "Najmanje (navesti)",
+       "label_en": "At least (specify)",
+       "input": "number"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "regional_lymph_node_comment",
+     "label": "Komentar regionalnih limfnih čvorova",
+     "label_en": "Regional Lymph Node Comment",
+     "type": "text",
+     "required": false
+    }
+   ],
+   "note": "K"
+  },
+  {
+   "id": "distant_metastasis",
+   "title": "Udaljene metastaze",
+   "items": [
+    {
+     "id": "distant_site_involved_if_applicable",
+     "label": "Zahvaćena udaljena mesta, ako je primenljivo",
+     "label_en": "Distant Site(s) Involved, if applicable",
+     "type": "multi",
+     "required": true,
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "lung",
+       "label": "Pluća",
+       "label_en": "Lung",
+       "input": "text"
+      },
+      {
+       "id": "bone",
+       "label": "Kost",
+       "label_en": "Bone",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ptnm",
+   "title": "pTNM klasifikacija (AJCC 8. izdanje)",
+   "items": [
+    {
+     "id": "ptnm_classification_2",
+     "label": "pTNM klasifikacija",
+     "label_en": "pTNM Classification",
+     "type": "choice",
+     "required": true,
+     "hint": "obavezno samo ako je primenljivo",
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo (histološki tip nije odgovarajući za stadijumiranje)",
+       "label_en": "Not applicable (histologic type not appropriate for staging)"
+      },
+      {
+       "id": "histologic_type_appropriate_fo",
+       "label": "Histološki tip odgovarajući za stadijumiranje",
+       "label_en": "Histologic type appropriate for staging"
+      }
+     ]
+    },
+    {
+     "id": "modified_classification",
+     "label": "Modifikovana klasifikacija",
+     "label_en": "Modified Classification",
+     "type": "multi",
+     "required": true,
+     "show_if": {
+      "item": "ptnm_classification_2",
+      "in": [
+       "histologic_type_appropriate_fo"
+      ]
+     },
+     "hint": "obavezno samo ako je primenljivo",
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "y",
+       "label": "y (nakon neoadjuvantne terapije)",
+       "label_en": "y (post-neoadjuvant therapy)"
+      },
+      {
+       "id": "r",
+       "label": "r (recidiv)",
+       "label_en": "r (recurrence)"
+      }
+     ]
+    },
+    {
+     "id": "pt_category",
+     "label": "pT kategorija",
+     "label_en": "pT Category",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "ptnm_classification_2",
+      "in": [
+       "histologic_type_appropriate_fo"
+      ]
+     },
+     "options": [
+      {
+       "id": "appendicular_skeleton_trunk_sk",
+       "label": "Apendikularni skelet, trup, lobanja i kosti lica",
+       "label_en": "Appendicular skeleton, trunk, skull, and facial bones"
+      }
+     ]
+    },
+    {
+     "id": "pt_category_2",
+     "label": "pT kategorija",
+     "label_en": "pT Category",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "pt_category",
+      "in": [
+       "appendicular_skeleton_trunk_sk"
+      ]
+     },
+     "options": [
+      {
+       "id": "pt_not_assigned",
+       "label": "pT nije dodeljen (ne može se odrediti na osnovu dostupnih patoloških podataka)",
+       "label_en": "pT not assigned (cannot be determined based on available pathological information)",
+       "code": "pTX"
+      },
+      {
+       "id": "pt0_no_evidence_of_primary_tum",
+       "label": "pT0: nema dokaza primarnog tumora",
+       "label_en": "pT0: No evidence of primary tumor",
+       "code": "pT0"
+      },
+      {
+       "id": "pt1_tumor_less_than_or_equal_t",
+       "label": "pT1: tumor 8 cm ili manji u najvećoj dimenziji",
+       "label_en": "pT1: Tumor less than or equal to 8 cm in greatest dimension",
+       "code": "pT1"
+      },
+      {
+       "id": "pt2_tumor_greater_than_8_cm_in",
+       "label": "pT2: tumor veći od 8 cm u najvećoj dimenziji",
+       "label_en": "pT2: Tumor greater than 8 cm in greatest dimension",
+       "code": "pT2"
+      },
+      {
+       "id": "pt3_discontinuous_tumors_in_th",
+       "label": "pT3: diskontinuirani tumori na mestu primarne kosti",
+       "label_en": "pT3: Discontinuous tumors in the primary bone site",
+       "input": "text",
+       "code": "pT3"
+      }
+     ]
+    },
+    {
+     "id": "pt_category_3",
+     "label": "pT kategorija",
+     "label_en": "pT Category",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "pt_category",
+      "in": [
+       "appendicular_skeleton_trunk_sk"
+      ]
+     },
+     "options": [
+      {
+       "id": "pt_not_assigned",
+       "label": "pT nije dodeljen (ne može se odrediti na osnovu dostupnih patoloških podataka)",
+       "label_en": "pT not assigned (cannot be determined based on available pathological information)",
+       "code": "pTX"
+      },
+      {
+       "id": "pt0_no_evidence_of_primary_tum",
+       "label": "pT0: nema dokaza primarnog tumora",
+       "label_en": "pT0: No evidence of primary tumor",
+       "code": "pT0"
+      },
+      {
+       "id": "pt1_tumor_confined_to_one_vert",
+       "label": "pT1: tumor ograničen na jedan kičmeni segment ili dva susedna kičmena segmenta",
+       "label_en": "pT1: Tumor confined to one vertebral segment or two adjacent vertebral segments",
+       "code": "pT1"
+      },
+      {
+       "id": "pt2_tumor_confined_to_three_ad",
+       "label": "pT2: tumor ograničen na tri susedna kičmena segmenta",
+       "label_en": "pT2: Tumor confined to three adjacent vertebral segments",
+       "code": "pT2"
+      },
+      {
+       "id": "pt3_tumor_confined_to_four_or",
+       "label": "pT3: tumor ograničen na četiri ili više susednih kičmenih segmenata ili na bilo koje nesusedne kičmene segmente",
+       "label_en": "pT3: Tumor confined to four or more adjacent vertebral segments, or any nonadjacent vertebral segments",
+       "code": "pT3"
+      },
+      {
+       "id": "pt4a_extension_into_the_spinal",
+       "label": "pT4a: širenje u kičmeni kanal",
+       "label_en": "pT4a: Extension into the spinal canal",
+       "code": "pT4a"
+      },
+      {
+       "id": "pt4b_evidence_of_gross_vascula",
+       "label": "pT4b: dokaz makroskopske vaskularne invazije ili tumorskog tromba u velikim krvnim sudovima",
+       "label_en": "pT4b: Evidence of gross vascular invasion or tumor thrombus in the great vessels",
+       "code": "pT4b"
+      },
+      {
+       "id": "pt4",
+       "label": "pT4 (potkategorija se ne može odrediti)",
+       "label_en": "pT4 (subcategory cannot be determined)",
+       "input": "text",
+       "code": "pT4"
+      }
+     ]
+    },
+    {
+     "id": "pt_category_4",
+     "label": "pT kategorija",
+     "label_en": "pT Category",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "pt_category",
+      "in": [
+       "appendicular_skeleton_trunk_sk"
+      ]
+     },
+     "options": [
+      {
+       "id": "pt_not_assigned",
+       "label": "pT nije dodeljen (ne može se odrediti na osnovu dostupnih patoloških podataka)",
+       "label_en": "pT not assigned (cannot be determined based on available pathological information)",
+       "code": "pTX"
+      },
+      {
+       "id": "pt0_no_evidence_of_primary_tum",
+       "label": "pT0: nema dokaza primarnog tumora",
+       "label_en": "pT0: No evidence of primary tumor",
+       "code": "pT0"
+      },
+      {
+       "id": "pt1a_tumor_less_than_or_equal",
+       "label": "pT1a: tumor 8 cm ili manji u najvećoj dimenziji",
+       "label_en": "pT1a: Tumor less than or equal to 8 cm in greatest dimension",
+       "code": "pT1a"
+      },
+      {
+       "id": "pt1b_tumor_greater_than_8_cm_i",
+       "label": "pT1b: tumor veći od 8 cm u najvećoj dimenziji",
+       "label_en": "pT1b: Tumor greater than 8 cm in greatest dimension",
+       "code": "pT1b"
+      },
+      {
+       "id": "pt1",
+       "label": "pT1 (potkategorija se ne može odrediti)",
+       "label_en": "pT1 (subcategory cannot be determined)",
+       "code": "pT1"
+      },
+      {
+       "id": "pt2a_tumor_less_than_or_equal",
+       "label": "pT2a: tumor 8 cm ili manji u najvećoj dimenziji",
+       "label_en": "pT2a: Tumor less than or equal to 8 cm in greatest dimension",
+       "code": "pT2a"
+      },
+      {
+       "id": "pt2b_tumor_greater_than_8_cm_i",
+       "label": "pT2b: tumor veći od 8 cm u najvećoj dimenziji",
+       "label_en": "pT2b: Tumor greater than 8 cm in greatest dimension",
+       "code": "pT2b"
+      },
+      {
+       "id": "pt2",
+       "label": "pT2 (potkategorija se ne može odrediti)",
+       "label_en": "pT2 (subcategory cannot be determined)",
+       "code": "pT2"
+      },
+      {
+       "id": "pt3a_tumor_less_than_or_equal",
+       "label": "pT3a: tumor 8 cm ili manji u najvećoj dimenziji",
+       "label_en": "pT3a: Tumor less than or equal to 8 cm in greatest dimension",
+       "code": "pT3a"
+      },
+      {
+       "id": "pt3b_tumor_greater_than_8_cm_i",
+       "label": "pT3b: tumor veći od 8 cm u najvećoj dimenziji",
+       "label_en": "pT3b: Tumor greater than 8 cm in greatest dimension",
+       "code": "pT3b"
+      },
+      {
+       "id": "pt3",
+       "label": "pT3 (potkategorija se ne može odrediti)",
+       "label_en": "pT3 (subcategory cannot be determined)",
+       "code": "pT3"
+      },
+      {
+       "id": "pt4a_tumor_involves_sacroiliac",
+       "label": "pT4a: tumor zahvata sakroilijačni zglob i širi se medijalno od sakralnog neuroforamena",
+       "label_en": "pT4a: Tumor involves sacroiliac joint and extends medial to the sacral neuroforamen",
+       "code": "pT4a"
+      },
+      {
+       "id": "pt4b_tumor_encasement_of_exter",
+       "label": "pT4b: tumor obuhvata spoljašnje ilijačne krvne sudove ili postoji makroskopski tumorski tromb u velikim karličnim krvnim sudovima",
+       "label_en": "pT4b: Tumor encasement of external iliac vessels or presence of gross tumor thrombus in major pelvic vessels",
+       "code": "pT4b"
+      },
+      {
+       "id": "pt4",
+       "label": "pT4 (potkategorija se ne može odrediti)",
+       "label_en": "pT4 (subcategory cannot be determined)",
+       "code": "pT4"
+      }
+     ]
+    },
+    {
+     "id": "t_suffix",
+     "label": "T sufiks",
+     "label_en": "T Suffix",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "ptnm_classification_2",
+      "in": [
+       "histologic_type_appropriate_fo"
+      ]
+     },
+     "hint": "obavezno samo ako je primenljivo",
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "multiple_primary_synchronous_t",
+       "label": "(m) multipli sinhroni primarni tumori na istom anatomskom mestu",
+       "label_en": "(m) multiple primary synchronous tumors in single anatomic site"
+      }
+     ]
+    },
+    {
+     "id": "pn_category",
+     "label": "pN kategorija",
+     "label_en": "pN Category",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "ptnm_classification_2",
+      "in": [
+       "histologic_type_appropriate_fo"
+      ]
+     },
+     "note": "K",
+     "options": [
+      {
+       "id": "pn_not_assigned",
+       "label": "pN nije dodeljen (limfni čvorovi nisu dostavljeni ili nađeni)",
+       "label_en": "pN not assigned (no nodes submitted or found)",
+       "code": "pNX"
+      },
+      {
+       "id": "pn_not_assigned_2",
+       "label": "pN nije dodeljen (ne može se odrediti na osnovu dostupnih patoloških podataka)",
+       "label_en": "pN not assigned (cannot be determined based on available pathological information)",
+       "code": "pNX"
+      },
+      {
+       "id": "pn0_no_regional_lymph_node_met",
+       "label": "pN0: bez metastaza u regionalnim limfnim čvorovima",
+       "label_en": "pN0: No regional lymph node metastasis",
+       "code": "pN0"
+      },
+      {
+       "id": "pn1_regional_lymph_node_metast",
+       "label": "pN1: metastaze u regionalnim limfnim čvorovima",
+       "label_en": "pN1: Regional lymph node metastasis",
+       "code": "pN1"
+      }
+     ]
+    },
+    {
+     "id": "pm_category",
+     "label": "pM kategorija",
+     "label_en": "pM Category",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "ptnm_classification_2",
+      "in": [
+       "histologic_type_appropriate_fo"
+      ]
+     },
+     "hint": "obavezno samo ako je patološki potvrđeno",
+     "options": [
+      {
+       "id": "not_applicable_pm_cannot_be_de",
+       "label": "Nije primenljivo – pM se ne može odrediti iz dostavljenog materijala",
+       "label_en": "Not applicable - pM cannot be determined from the submitted specimen(s)"
+      },
+      {
+       "id": "pm1a_lung",
+       "label": "pM1a: pluća",
+       "label_en": "pM1a: Lung",
+       "code": "pM1a"
+      },
+      {
+       "id": "pm1b_bone_or_other_distant_sit",
+       "label": "pM1b: kost ili druga udaljena mesta",
+       "label_en": "pM1b: Bone or other distant sites",
+       "code": "pM1b"
+      },
+      {
+       "id": "pm1",
+       "label": "pM1 (potkategorija se ne može odrediti)",
+       "label_en": "pM1 (subcategory cannot be determined)",
+       "code": "pM1"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "additional_findings",
+   "title": "Dodatni nalazi",
+   "items": [
+    {
+     "id": "additional_findings",
+     "label": "Dodatni nalazi (navesti)",
+     "label_en": "Additional Findings (specify)",
+     "type": "text",
+     "required": false
+    }
+   ]
+  },
+  {
+   "id": "special_studies",
+   "title": "Posebne studije",
+   "items": [
+    {
+     "id": "immunohistochemistry",
+     "label": "Imunohistohemija",
+     "label_en": "Immunohistochemistry",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "specify_results",
+       "label": "Navesti rezultate",
+       "label_en": "Specify results",
+       "input": "text"
+      },
+      {
+       "id": "pending",
+       "label": "U toku (navesti)",
+       "label_en": "Pending (specify)",
+       "input": "text"
+      },
+      {
+       "id": "not_performed",
+       "label": "Nije urađeno",
+       "label_en": "Not performed",
+       "input": "text"
+      },
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "cytogenetics",
+     "label": "Citogenetika",
+     "label_en": "Cytogenetics",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "specify_results",
+       "label": "Navesti rezultate",
+       "label_en": "Specify results",
+       "input": "text"
+      },
+      {
+       "id": "pending",
+       "label": "U toku (navesti)",
+       "label_en": "Pending (specify)",
+       "input": "text"
+      },
+      {
+       "id": "not_performed",
+       "label": "Nije urađeno",
+       "label_en": "Not performed",
+       "input": "text"
+      },
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "molecular_studies",
+     "label": "Molekularne analize",
+     "label_en": "Molecular Studies",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "specify_results",
+       "label": "Navesti rezultate",
+       "label_en": "Specify results",
+       "input": "text"
+      },
+      {
+       "id": "pending",
+       "label": "U toku (navesti)",
+       "label_en": "Pending (specify)",
+       "input": "text"
+      },
+      {
+       "id": "not_performed",
+       "label": "Nije urađeno",
+       "label_en": "Not performed",
+       "input": "text"
+      },
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    }
+   ],
+   "note": "E"
+  },
+  {
+   "id": "comments",
+   "title": "Komentari",
+   "items": [
+    {
+     "id": "comment",
+     "label": "Komentar(i)",
+     "label_en": "Comment(s)",
+     "type": "text",
+     "required": true
+    }
+   ]
+  }
+ ]
+}

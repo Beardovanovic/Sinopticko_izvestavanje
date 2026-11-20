@@ -1,0 +1,2187 @@
+{
+ "id": "thyroid",
+ "title": "Štitasta žlezda – karcinom",
+ "report_title": "Sinoptički izveštaj: štitasta žlezda – karcinom",
+ "source": "CAP Thyroid 4.4.0.0",
+ "version": "4.4.0.0-sr1-auto",
+ "staging": "AJCC-UICC 8",
+ "summary": "tnm",
+ "category": "Endokrini sistem",
+ "kind": "Resekcija",
+ "cap_file": "Thyroid_4.4.0.0.REL_CAPCP.docx",
+ "auto_converted": true,
+ "notes": {},
+ "sections": [
+  {
+   "id": "clinical",
+   "title": "Klinički podaci",
+   "items": [
+    {
+     "id": "predisposing_condition",
+     "label": "Predisponirajuće stanje(a)",
+     "label_en": "Predisposing Condition(s)",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "radiation_exposure",
+       "label": "Izloženost zračenju (navesti tip)",
+       "label_en": "Radiation exposure (specify type)",
+       "input": "text"
+      },
+      {
+       "id": "family_history_of_thyroid_canc",
+       "label": "Porodična anamneza karcinoma štitaste žlezde",
+       "label_en": "Family history of thyroid cancer",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "preoperative_biopsy_diagnosis",
+     "label": "Preoperativna bioptička dijagnoza (navesti tip[ove] i rezultat[e])",
+     "label_en": "Preoperative Biopsy Diagnosis (specify type[s] and result[s])",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "preoperative_serum_marker_findings",
+     "label": "Preoperativni nalazi seroloških markera (navesti tip[ove] i rezultat[e])",
+     "label_en": "Preoperative Serum Marker Findings (specify type[s] and result[s])",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "postoperative_serum_marker_findings",
+     "label": "Postoperativni nalazi seroloških markera (navesti tip[ove] i rezultat[e])",
+     "label_en": "Postoperative Serum Marker Findings (specify type[s] and result[s])",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "clinical_history",
+     "label": "Klinička anamneza (navesti)",
+     "label_en": "Clinical History (specify)",
+     "type": "text",
+     "required": false
+    }
+   ],
+   "note": "A"
+  },
+  {
+   "id": "specimen",
+   "title": "Preparat",
+   "items": [
+    {
+     "id": "procedure",
+     "label": "Procedura",
+     "label_en": "Procedure",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "right_partial_excision",
+       "label": "Desna parcijalna ekscizija",
+       "label_en": "Right partial excision"
+      },
+      {
+       "id": "left_partial_excision",
+       "label": "Leva parcijalna ekscizija",
+       "label_en": "Left partial excision"
+      },
+      {
+       "id": "partial_excision",
+       "label": "Parcijalna ekscizija (navesti tip, ako je moguće)",
+       "label_en": "Partial excision (specify type, if possible)",
+       "input": "text"
+      },
+      {
+       "id": "right_lobectomy",
+       "label": "Desna lobektomija",
+       "label_en": "Right lobectomy"
+      },
+      {
+       "id": "left_lobectomy",
+       "label": "Leva lobektomija",
+       "label_en": "Left lobectomy"
+      },
+      {
+       "id": "right_lobectomy_with_isthmusec",
+       "label": "Desna lobektomija sa istmusektomijom (hemitireoidektomija)",
+       "label_en": "Right lobectomy with isthmusectomy (hemithyroidectomy)"
+      },
+      {
+       "id": "left_lobectomy_with_isthmusect",
+       "label": "Leva lobektomija sa istmusektomijom (hemitireoidektomija)",
+       "label_en": "Left lobectomy with isthmusectomy (hemithyroidectomy)"
+      },
+      {
+       "id": "right_hemithyroidectomy_with_p",
+       "label": "Desna hemitireoidektomija sa parcijalnom levom lobektomijom (subtotalna ili skoro totalna tireoidektomija)",
+       "label_en": "Right hemithyroidectomy with partial left lobectomy (subtotal or near total thyroidectomy)"
+      },
+      {
+       "id": "left_hemithyroidectomy_with_pa",
+       "label": "Leva hemitireoidektomija sa parcijalnom desnom lobektomijom (subtotalna ili skoro totalna tireoidektomija)",
+       "label_en": "Left hemithyroidectomy with partial right lobectomy (subtotal or near total thyroidectomy)"
+      },
+      {
+       "id": "total_thyroidectomy",
+       "label": "Totalna tireoidektomija",
+       "label_en": "Total thyroidectomy"
+      },
+      {
+       "id": "completion_thyroidectomy",
+       "label": "Komplementarna tireoidektomija (reoperacija)",
+       "label_en": "Completion thyroidectomy (reoperative)"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "not_specified",
+       "label": "Nije navedeno",
+       "label_en": "Not specified"
+      }
+     ]
+    }
+   ],
+   "note": "B"
+  },
+  {
+   "id": "tumor",
+   "title": "Tumor",
+   "items": [
+    {
+     "id": "tumor_focality",
+     "label": "Fokalnost tumora",
+     "label_en": "Tumor Focality",
+     "type": "choice",
+     "required": true,
+     "note": "C",
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "tumor_characteristics",
+     "label": "Karakteristike tumora",
+     "label_en": "Tumor Characteristics",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "tumor_identifier",
+     "label": "Identifikator tumora",
+     "label_en": "Tumor Identifier",
+     "type": "text",
+     "required": true,
+     "hint": "obavezno samo za slučajeve sa više tumora"
+    },
+    {
+     "id": "tumor_site",
+     "label": "Lokalizacija tumora",
+     "label_en": "Tumor Site",
+     "type": "multi",
+     "required": true,
+     "note": "C",
+     "options": [
+      {
+       "id": "right_lobe",
+       "label": "Desni režanj",
+       "label_en": "Right lobe"
+      },
+      {
+       "id": "left_lobe",
+       "label": "Levi režanj",
+       "label_en": "Left lobe",
+       "input": "text"
+      },
+      {
+       "id": "pyramidal_lobe",
+       "label": "Piramidalni režanj",
+       "label_en": "Pyramidal lobe"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "tumor_size",
+     "label": "Veličina tumora",
+     "label_en": "Tumor Size",
+     "type": "choice",
+     "required": true,
+     "note": "I",
+     "options": [
+      {
+       "id": "greatest_dimension_in_centimet",
+       "label": "Najveća dimenzija u centimetrima (cm)",
+       "label_en": "Greatest dimension in Centimeters (cm)",
+       "input": "number",
+       "unit": "cm"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "additional_dimension_in_centimeters",
+     "label": "Dodatna dimenzija u centimetrima (cm)",
+     "label_en": "Additional Dimension in Centimeters (cm)",
+     "type": "text",
+     "required": false,
+     "show_if": {
+      "item": "tumor_size",
+      "in": [
+       "greatest_dimension_in_centimet"
+      ]
+     }
+    },
+    {
+     "id": "histologic_tumor_types_and_subtypes",
+     "label": "Histološki tipovi i podtipovi tumora",
+     "label_en": "Histologic Tumor Types and Subtypes",
+     "type": "choice",
+     "required": true,
+     "note": "D",
+     "options": [
+      {
+       "id": "low_risk_follicular_cell_deriv",
+       "label": "Neoplazme štitaste žlezde niskog rizika poreklom od folikulskih ćelija – folikularni tumor štitaste žlezde nesigurnog malignog potencijala",
+       "label_en": "Low-risk follicular cell-derived thyroid neoplasms – thyroid follicular tumor of uncertain malignant potential"
+      },
+      {
+       "id": "low_risk_follicular_cell_deriv_2",
+       "label": "Neoplazme štitaste žlezde niskog rizika poreklom od folikulskih ćelija – dobro diferentovani tumor štitaste žlezde nesigurnog malignog potencijala",
+       "label_en": "Low-risk follicular cell-derived thyroid neoplasms – thyroid well-differentiated tumor of uncertain malignant potential"
+      },
+      {
+       "id": "low_risk_follicular_cell_deriv_3",
+       "label": "Neoplazme štitaste žlezde niskog rizika poreklom od folikulskih ćelija – hijalinizujući trabekularni tumor",
+       "label_en": "Low-risk follicular cell-derived thyroid neoplasms – hyalinizing trabecular tumor"
+      },
+      {
+       "id": "low_risk_follicular_cell_deriv_4",
+       "label": "Neoplazme štitaste žlezde niskog rizika poreklom od folikulskih ćelija – neinvazivna folikularna neoplazma štitaste žlezde sa nuklearnim karakteristikama nalik papilarnom karcinomu (NIFTP)",
+       "label_en": "Low-risk follicular cell-derived thyroid neoplasms – non-invasive follicular thyroid neoplasm with papillary like nuclear features (NIFTP)"
+      },
+      {
+       "id": "low_risk_follicular_cell_deriv_5",
+       "label": "Neoplazme štitaste žlezde niskog rizika poreklom od folikulskih ćelija – druga neoplazma štitaste žlezde niskog rizika poreklom od folikulskih ćelija (navesti)",
+       "label_en": "Low-risk follicular cell-derived thyroid neoplasms – other low-risk follicular cell-derived thyroid neoplasm (specify)",
+       "input": "text"
+      },
+      {
+       "id": "malignant_follicular_cell_deri",
+       "label": "Maligne neoplazme štitaste žlezde poreklom od folikulskih ćelija – folikularni karcinom štitaste žlezde – minimalno invazivni folikularni karcinom",
+       "label_en": "Malignant follicular cell-derived thyroid neoplasms – follicular thyroid carcinoma – minimally invasive follicular carcinoma"
+      },
+      {
+       "id": "malignant_follicular_cell_deri_2",
+       "label": "Maligne neoplazme štitaste žlezde poreklom od folikulskih ćelija – folikularni karcinom štitaste žlezde – inkapsulirani angioinvazivni folikularni karcinom",
+       "label_en": "Malignant follicular cell-derived thyroid neoplasms – follicular thyroid carcinoma – encapsulated angioinvasive follicular carcinoma"
+      },
+      {
+       "id": "malignant_follicular_cell_deri_3",
+       "label": "Maligne neoplazme štitaste žlezde poreklom od folikulskih ćelija – folikularni karcinom štitaste žlezde – široko invazivni folikularni karcinom",
+       "label_en": "Malignant follicular cell-derived thyroid neoplasms – follicular thyroid carcinoma – widely invasive follicular carcinoma"
+      },
+      {
+       "id": "malignant_follicular_cell_deri_4",
+       "label": "Maligne neoplazme štitaste žlezde poreklom od folikulskih ćelija – folikularni karcinom štitaste žlezde – drugi folikularni karcinom štitaste žlezde (navesti)",
+       "label_en": "Malignant follicular cell-derived thyroid neoplasms – follicular thyroid carcinoma – other follicular thyroid carcinoma (specify)",
+       "input": "text"
+      },
+      {
+       "id": "malignant_follicular_cell_deri_5",
+       "label": "Maligne neoplazme štitaste žlezde poreklom od folikulskih ćelija – invazivni inkapsulirani folikularni varijant papilarnog karcinoma štitaste žlezde – minimalno invazivni folikularni varijant papilarnog karcinoma",
+       "label_en": "Malignant follicular cell-derived thyroid neoplasms – invasive encapsulated follicular variant papillary thyroid carcinoma – minimally invasive follicular variant papillary carcinoma"
+      },
+      {
+       "id": "malignant_follicular_cell_deri_6",
+       "label": "Maligne neoplazme štitaste žlezde poreklom od folikulskih ćelija – invazivni inkapsulirani folikularni varijant papilarnog karcinoma štitaste žlezde – minimalno invazivni onkocitni folikularni varijant papilarnog karcinoma",
+       "label_en": "Malignant follicular cell-derived thyroid neoplasms – invasive encapsulated follicular variant papillary thyroid carcinoma – minimally invasive oncocytic follicular variant papillary carcinoma"
+      },
+      {
+       "id": "malignant_follicular_cell_deri_7",
+       "label": "Maligne neoplazme štitaste žlezde poreklom od folikulskih ćelija – invazivni inkapsulirani folikularni varijant papilarnog karcinoma štitaste žlezde – inkapsulirani angioinvazivni folikularni varijant papilarnog karcinoma",
+       "label_en": "Malignant follicular cell-derived thyroid neoplasms – invasive encapsulated follicular variant papillary thyroid carcinoma – encapsulated angioinvasive follicular variant papillary carcinoma"
+      },
+      {
+       "id": "malignant_follicular_cell_deri_8",
+       "label": "Maligne neoplazme štitaste žlezde poreklom od folikulskih ćelija – invazivni inkapsulirani folikularni varijant papilarnog karcinoma štitaste žlezde – inkapsulirani angioinvazivni onkocitni folikularni varijant papilarnog karcinoma",
+       "label_en": "Malignant follicular cell-derived thyroid neoplasms – invasive encapsulated follicular variant papillary thyroid carcinoma – encapsulated angioinvasive oncocytic follicular variant papillary carcinoma"
+      },
+      {
+       "id": "malignant_follicular_cell_deri_9",
+       "label": "Maligne neoplazme štitaste žlezde poreklom od folikulskih ćelija – invazivni inkapsulirani folikularni varijant papilarnog karcinoma štitaste žlezde – široko invazivni folikularni varijant papilarnog karcinoma",
+       "label_en": "Malignant follicular cell-derived thyroid neoplasms – invasive encapsulated follicular variant papillary thyroid carcinoma – widely invasive follicular variant papillary carcinoma"
+      },
+      {
+       "id": "malignant_follicular_cell_deri_10",
+       "label": "Maligne neoplazme štitaste žlezde poreklom od folikulskih ćelija – invazivni inkapsulirani folikularni varijant papilarnog karcinoma štitaste žlezde – široko invazivni onkocitni folikularni varijant papilarnog karcinoma",
+       "label_en": "Malignant follicular cell-derived thyroid neoplasms – invasive encapsulated follicular variant papillary thyroid carcinoma – widely invasive oncocytic follicular variant papillary carcinoma"
+      },
+      {
+       "id": "malignant_follicular_cell_deri_11",
+       "label": "Maligne neoplazme štitaste žlezde poreklom od folikulskih ćelija – invazivni inkapsulirani folikularni varijant papilarnog karcinoma štitaste žlezde – drugi invazivni inkapsulirani folikularni varijant papilarnog karcinoma štitaste žlezde (navesti)",
+       "label_en": "Malignant follicular cell-derived thyroid neoplasms – invasive encapsulated follicular variant papillary thyroid carcinoma – other invasive encapsulated follicular variant papillary thyroid carcinoma (specify)",
+       "input": "text"
+      },
+      {
+       "id": "malignant_follicular_cell_deri_12",
+       "label": "Maligne neoplazme štitaste žlezde poreklom od folikulskih ćelija – papilarni karcinomi štitaste žlezde – papilarni karcinom, klasični podtip",
+       "label_en": "Malignant follicular cell-derived thyroid neoplasms – papillary thyroid carcinomas – papillary carcinoma, classic subtype"
+      },
+      {
+       "id": "malignant_follicular_cell_deri_13",
+       "label": "Maligne neoplazme štitaste žlezde poreklom od folikulskih ćelija – papilarni karcinomi štitaste žlezde – papilarni karcinom, inkapsulirani klasični podtip",
+       "label_en": "Malignant follicular cell-derived thyroid neoplasms – papillary thyroid carcinomas – papillary carcinoma, encapsulated classic subtype"
+      },
+      {
+       "id": "malignant_follicular_cell_deri_14",
+       "label": "Maligne neoplazme štitaste žlezde poreklom od folikulskih ćelija – papilarni karcinomi štitaste žlezde – papilarni karcinom, onkocitni klasični podtip",
+       "label_en": "Malignant follicular cell-derived thyroid neoplasms – papillary thyroid carcinomas – papillary carcinoma, oncocytic classic subtype"
+      },
+      {
+       "id": "malignant_follicular_cell_deri_15",
+       "label": "Maligne neoplazme štitaste žlezde poreklom od folikulskih ćelija – papilarni karcinomi štitaste žlezde – papilarni karcinom, infiltrativni folikularni podtip",
+       "label_en": "Malignant follicular cell-derived thyroid neoplasms – papillary thyroid carcinomas – papillary carcinoma, infiltrative follicular subtype"
+      },
+      {
+       "id": "malignant_follicular_cell_deri_16",
+       "label": "Maligne neoplazme štitaste žlezde poreklom od folikulskih ćelija – papilarni karcinomi štitaste žlezde – papilarni karcinom, podtip visokih ćelija",
+       "label_en": "Malignant follicular cell-derived thyroid neoplasms – papillary thyroid carcinomas – papillary carcinoma, tall cell subtype"
+      },
+      {
+       "id": "malignant_follicular_cell_deri_17",
+       "label": "Maligne neoplazme štitaste žlezde poreklom od folikulskih ćelija – papilarni karcinomi štitaste žlezde – papilarni karcinom, hobnail podtip",
+       "label_en": "Malignant follicular cell-derived thyroid neoplasms – papillary thyroid carcinomas – papillary carcinoma, hobnail subtype"
+      },
+      {
+       "id": "malignant_follicular_cell_deri_18",
+       "label": "Maligne neoplazme štitaste žlezde poreklom od folikulskih ćelija – papilarni karcinomi štitaste žlezde – papilarni karcinom, podtip cilindričnih ćelija",
+       "label_en": "Malignant follicular cell-derived thyroid neoplasms – papillary thyroid carcinomas – papillary carcinoma, columnar cell subtype"
+      },
+      {
+       "id": "malignant_follicular_cell_deri_19",
+       "label": "Maligne neoplazme štitaste žlezde poreklom od folikulskih ćelija – papilarni karcinomi štitaste žlezde – papilarni karcinom, svetloćelijski podtip",
+       "label_en": "Malignant follicular cell-derived thyroid neoplasms – papillary thyroid carcinomas – papillary carcinoma, clear cell subtype"
+      },
+      {
+       "id": "malignant_follicular_cell_deri_20",
+       "label": "Maligne neoplazme štitaste žlezde poreklom od folikulskih ćelija – papilarni karcinomi štitaste žlezde – papilarni karcinom, vretenastoćelijski podtip",
+       "label_en": "Malignant follicular cell-derived thyroid neoplasms – papillary thyroid carcinomas – papillary carcinoma, spindle cell subtype"
+      },
+      {
+       "id": "malignant_follicular_cell_deri_21",
+       "label": "Maligne neoplazme štitaste žlezde poreklom od folikulskih ćelija – papilarni karcinomi štitaste žlezde – papilarni karcinom, solidni podtip",
+       "label_en": "Malignant follicular cell-derived thyroid neoplasms – papillary thyroid carcinomas – papillary carcinoma, solid subtype"
+      },
+      {
+       "id": "malignant_follicular_cell_deri_22",
+       "label": "Maligne neoplazme štitaste žlezde poreklom od folikulskih ćelija – papilarni karcinomi štitaste žlezde – papilarni karcinom, difuzno sklerozirajući podtip",
+       "label_en": "Malignant follicular cell-derived thyroid neoplasms – papillary thyroid carcinomas – papillary carcinoma, diffuse sclerosing subtype"
+      },
+      {
+       "id": "malignant_follicular_cell_deri_23",
+       "label": "Maligne neoplazme štitaste žlezde poreklom od folikulskih ćelija – papilarni karcinomi štitaste žlezde – papilarni karcinom sa stromom nalik fibromatozi / fasciitisu / dezmoidnom tipu",
+       "label_en": "Malignant follicular cell-derived thyroid neoplasms – papillary thyroid carcinomas – papillary carcinoma with fibromatosis / fasciitis-like / desmoid type stroma"
+      },
+      {
+       "id": "malignant_follicular_cell_deri_24",
+       "label": "Maligne neoplazme štitaste žlezde poreklom od folikulskih ćelija – papilarni karcinomi štitaste žlezde – papilarni karcinom, podtip nalik Vartinovom tumoru",
+       "label_en": "Malignant follicular cell-derived thyroid neoplasms – papillary thyroid carcinomas – papillary carcinoma, Warthin-like subtype"
+      },
+      {
+       "id": "malignant_follicular_cell_deri_25",
+       "label": "Maligne neoplazme štitaste žlezde poreklom od folikulskih ćelija – papilarni karcinomi štitaste žlezde – papilarni karcinom, drugi podtip (navesti)",
+       "label_en": "Malignant follicular cell-derived thyroid neoplasms – papillary thyroid carcinomas – papillary carcinoma, other subtype (specify)",
+       "input": "text"
+      },
+      {
+       "id": "malignant_follicular_cell_deri_26",
+       "label": "Maligne neoplazme štitaste žlezde poreklom od folikulskih ćelija – onkocitni karcinom štitaste žlezde – minimalno invazivni onkocitni karcinom",
+       "label_en": "Malignant follicular cell-derived thyroid neoplasms – oncocytic carcinoma of the thyroid – minimally invasive oncocytic carcinoma"
+      },
+      {
+       "id": "malignant_follicular_cell_deri_27",
+       "label": "Maligne neoplazme štitaste žlezde poreklom od folikulskih ćelija – onkocitni karcinom štitaste žlezde – inkapsulirani angioinvazivni onkocitni karcinom",
+       "label_en": "Malignant follicular cell-derived thyroid neoplasms – oncocytic carcinoma of the thyroid – encapsulated angioinvasive oncocytic carcinoma"
+      },
+      {
+       "id": "malignant_follicular_cell_deri_28",
+       "label": "Maligne neoplazme štitaste žlezde poreklom od folikulskih ćelija – onkocitni karcinom štitaste žlezde – široko invazivni onkocitni karcinom",
+       "label_en": "Malignant follicular cell-derived thyroid neoplasms – oncocytic carcinoma of the thyroid – widely invasive oncocytic carcinoma"
+      },
+      {
+       "id": "malignant_follicular_cell_deri_29",
+       "label": "Maligne neoplazme štitaste žlezde poreklom od folikulskih ćelija – onkocitni karcinom štitaste žlezde – onkocitni karcinom, drugo (navesti)",
+       "label_en": "Malignant follicular cell-derived thyroid neoplasms – oncocytic carcinoma of the thyroid – oncocytic carcinoma, other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "malignant_follicular_cell_deri_30",
+       "label": "Maligne neoplazme štitaste žlezde poreklom od folikulskih ćelija – diferentovani karcinom štitaste žlezde visokog gradusa poreklom od folikulskih ćelija – folikularni karcinom štitaste žlezde visokog gradusa (navesti podtip)",
+       "label_en": "Malignant follicular cell-derived thyroid neoplasms – high-grade follicular cell-derived differentiated thyroid carcinoma – high-grade follicular thyroid carcinoma (specify subtype)",
+       "input": "text"
+      },
+      {
+       "id": "malignant_follicular_cell_deri_31",
+       "label": "Maligne neoplazme štitaste žlezde poreklom od folikulskih ćelija – diferentovani karcinom štitaste žlezde visokog gradusa poreklom od folikulskih ćelija – invazivni inkapsulirani folikularni varijant papilarnog karcinoma štitaste žlezde visokog gradusa (navesti",
+       "label_en": "Malignant follicular cell-derived thyroid neoplasms – high-grade follicular cell-derived differentiated thyroid carcinoma – high-grade invasive encapsulated follicular variant papillary thyroid carcinoma (specify"
+      },
+      {
+       "id": "malignant_follicular_cell_deri_32",
+       "label": "Maligne neoplazme štitaste žlezde poreklom od folikulskih ćelija – slabo diferentovani karcinom štitaste žlezde – slabo diferentovani karcinom štitaste žlezde, NOS",
+       "label_en": "Malignant follicular cell-derived thyroid neoplasms – poorly differentiated thyroid carcinoma – poorly differentiated thyroid carcinoma, NOS"
+      },
+      {
+       "id": "malignant_follicular_cell_deri_33",
+       "label": "Maligne neoplazme štitaste žlezde poreklom od folikulskih ćelija – slabo diferentovani karcinom štitaste žlezde – onkocitni slabo diferentovani karcinom štitaste žlezde",
+       "label_en": "Malignant follicular cell-derived thyroid neoplasms – poorly differentiated thyroid carcinoma – oncocytic poorly differentiated thyroid carcinoma"
+      },
+      {
+       "id": "malignant_follicular_cell_deri_34",
+       "label": "Maligne neoplazme štitaste žlezde poreklom od folikulskih ćelija – slabo diferentovani karcinom štitaste žlezde – slabo diferentovani karcinom štitaste žlezde, drugo (navesti)",
+       "label_en": "Malignant follicular cell-derived thyroid neoplasms – poorly differentiated thyroid carcinoma – poorly differentiated thyroid carcinoma, other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "malignant_follicular_cell_deri_35",
+       "label": "Maligne neoplazme štitaste žlezde poreklom od folikulskih ćelija – anaplastični karcinom štitaste žlezde poreklom od folikulskih ćelija – anaplastični karcinom štitaste žlezde, NOS",
+       "label_en": "Malignant follicular cell-derived thyroid neoplasms – anaplastic follicular cell-derived thyroid carcinoma – anaplastic thyroid carcinoma, NOS"
+      },
+      {
+       "id": "malignant_follicular_cell_deri_36",
+       "label": "Maligne neoplazme štitaste žlezde poreklom od folikulskih ćelija – anaplastični karcinom štitaste žlezde poreklom od folikulskih ćelija – anaplastični karcinom štitaste žlezde, fokalna ili manja komponenta bez ekstratiroidnog širenja",
+       "label_en": "Malignant follicular cell-derived thyroid neoplasms – anaplastic follicular cell-derived thyroid carcinoma – anaplastic thyroid carcinoma, focal or minor component without extrathyroidal extension"
+      },
+      {
+       "id": "malignant_follicular_cell_deri_37",
+       "label": "Maligne neoplazme štitaste žlezde poreklom od folikulskih ćelija – anaplastični karcinom štitaste žlezde poreklom od folikulskih ćelija – anaplastični karcinom štitaste žlezde, dominantna komponenta",
+       "label_en": "Malignant follicular cell-derived thyroid neoplasms – anaplastic follicular cell-derived thyroid carcinoma – anaplastic thyroid carcinoma, major component"
+      },
+      {
+       "id": "malignant_follicular_cell_deri_38",
+       "label": "Maligne neoplazme štitaste žlezde poreklom od folikulskih ćelija – anaplastični karcinom štitaste žlezde poreklom od folikulskih ćelija – drugi anaplastični karcinom štitaste žlezde poreklom od folikulskih ćelija (navesti)",
+       "label_en": "Malignant follicular cell-derived thyroid neoplasms – anaplastic follicular cell-derived thyroid carcinoma – other anaplastic follicular cell-derived thyroid carcinoma (specify)",
+       "input": "text"
+      },
+      {
+       "id": "malignant_follicular_cell_deri_39",
+       "label": "Maligne neoplazme štitaste žlezde poreklom od folikulskih ćelija – druga maligna neoplazma štitaste žlezde poreklom od folikulskih ćelija (navesti)",
+       "label_en": "Malignant follicular cell-derived thyroid neoplasms – other malignant follicular cell-derived thyroid neoplasm (specify)",
+       "input": "text"
+      },
+      {
+       "id": "c_cell_derived_thyroid_carcino",
+       "label": "Karcinom štitaste žlezde poreklom od C ćelija – medularni karcinom štitaste žlezde",
+       "label_en": "C cell-derived thyroid carcinoma – medullary thyroid carcinoma"
+      },
+      {
+       "id": "c_cell_derived_thyroid_carcino_2",
+       "label": "Karcinom štitaste žlezde poreklom od C ćelija – drugi medularni karcinom štitaste žlezde (navesti)",
+       "label_en": "C cell-derived thyroid carcinoma – other medullary thyroid carcinoma (specify)",
+       "input": "text"
+      },
+      {
+       "id": "mixed_medullary_and_follicular",
+       "label": "Mešoviti medularni i folikulski karcinomi štitaste žlezde – mešoviti medularni i folikularni karcinom štitaste žlezde (navesti)",
+       "label_en": "Mixed medullary and follicular cell-derived thyroid carcinomas – mixed medullary carcinoma and follicular thyroid carcinoma (specify)",
+       "input": "text"
+      },
+      {
+       "id": "mixed_medullary_and_follicular_2",
+       "label": "Mešoviti medularni i folikulski karcinomi štitaste žlezde – mešoviti medularni karcinom i folikularni varijant papilarnog karcinoma (navesti)",
+       "label_en": "Mixed medullary and follicular cell-derived thyroid carcinomas – mixed medullary carcinoma and follicular variant papillary carcinoma (specify)",
+       "input": "text"
+      },
+      {
+       "id": "mixed_medullary_and_follicular_3",
+       "label": "Mešoviti medularni i folikulski karcinomi štitaste žlezde – mešoviti medularni i papilarni karcinom štitaste žlezde (navesti)",
+       "label_en": "Mixed medullary and follicular cell-derived thyroid carcinomas – mixed medullary carcinoma and papillary thyroid carcinoma (specify)",
+       "input": "text"
+      },
+      {
+       "id": "mixed_medullary_and_follicular_4",
+       "label": "Mešoviti medularni i folikulski karcinomi štitaste žlezde – drugi mešoviti medularni i folikulski karcinom štitaste žlezde (navesti)",
+       "label_en": "Mixed medullary and follicular cell-derived thyroid carcinomas – other mixed medullary and follicular cell-derived thyroid carcinoma (specify)",
+       "input": "text"
+      },
+      {
+       "id": "salivary_gland_type_carcinomas",
+       "label": "Karcinomi štitaste žlezde tipa pljuvačnih žlezda – mukoepidermoidni karcinom štitaste žlezde",
+       "label_en": "Salivary gland-type carcinomas of the thyroid – mucoepidermoid carcinoma of the thyroid gland"
+      },
+      {
+       "id": "salivary_gland_type_carcinomas_2",
+       "label": "Karcinomi štitaste žlezde tipa pljuvačnih žlezda – sekretorni karcinom tipa pljuvačnih žlezda",
+       "label_en": "Salivary gland-type carcinomas of the thyroid – secretory carcinoma of salivary gland type"
+      },
+      {
+       "id": "salivary_gland_type_carcinomas_3",
+       "label": "Karcinomi štitaste žlezde tipa pljuvačnih žlezda – drugi karcinom štitaste žlezde tipa pljuvačnih žlezda (navesti)",
+       "label_en": "Salivary gland-type carcinomas of the thyroid – other salivary gland-type carcinoma of the thyroid (specify)",
+       "input": "text"
+      },
+      {
+       "id": "thymic_neoplasms_within_the_th",
+       "label": "Timusne neoplazme u štitastoj žlezdi – familija timoma (navesti, ako je moguće)",
+       "label_en": "Thymic neoplasms within the thyroid – thymoma family (specify, if possible)",
+       "input": "text"
+      },
+      {
+       "id": "thymic_neoplasms_within_the_th_2",
+       "label": "Timusne neoplazme u štitastoj žlezdi – familija karcinoma timusa (navesti, ako je moguće)",
+       "label_en": "Thymic neoplasms within the thyroid – thymic carcinoma family (specify, if possible)",
+       "input": "text"
+      },
+      {
+       "id": "thymic_neoplasms_within_the_th_3",
+       "label": "Timusne neoplazme u štitastoj žlezdi – vretenasti epitelni tumor sa elementima nalik timusu (SETTLE)",
+       "label_en": "Thymic neoplasms within the thyroid – spindle epithelial tumor with thymus-like elements (SETTLE)"
+      },
+      {
+       "id": "thymic_neoplasms_within_the_th_4",
+       "label": "Timusne neoplazme u štitastoj žlezdi – druga timusna neoplazma u štitastoj žlezdi (navesti)",
+       "label_en": "Thymic neoplasms within the thyroid – other thymic neoplasm within the thyroid (specify)",
+       "input": "text"
+      },
+      {
+       "id": "thyroid_neoplasms_of_uncertain",
+       "label": "Neoplazme štitaste žlezde nesigurne citogeneze – kribriformno-morularni karcinom štitaste žlezde",
+       "label_en": "Thyroid neoplasms of uncertain cytogenesis – cribriform-morular thyroid carcinoma"
+      },
+      {
+       "id": "thyroid_neoplasms_of_uncertain_2",
+       "label": "Neoplazme štitaste žlezde nesigurne citogeneze – sklerozirajući mukoepidermoidni karcinom sa eozinofilijom (SMECE)",
+       "label_en": "Thyroid neoplasms of uncertain cytogenesis – sclerosing mucoepidermoid carcinoma with eosinophilia (SMECE)"
+      },
+      {
+       "id": "thyroid_neoplasms_of_uncertain_3",
+       "label": "Neoplazme štitaste žlezde nesigurne citogeneze – druga neoplazma štitaste žlezde nesigurne citogeneze (navesti)",
+       "label_en": "Thyroid neoplasms of uncertain cytogenesis – other thyroid neoplasm of uncertain cytogenesis (specify)",
+       "input": "text"
+      },
+      {
+       "id": "embryonal_thyroid_neoplasm_thy",
+       "label": "Embrionalna neoplazma štitaste žlezde, tiroblastom",
+       "label_en": "Embryonal thyroid neoplasm, thyroblastoma"
+      },
+      {
+       "id": "other_histologic_type_not_list",
+       "label": "Drugi histološki tip koji nije naveden (navesti)",
+       "label_en": "Other histologic type not listed (specify)",
+       "input": "text"
+      },
+      {
+       "id": "malignant_thyroid_neoplasm_typ",
+       "label": "Maligna neoplazma štitaste žlezde, tip se ne može odrediti",
+       "label_en": "Malignant thyroid neoplasm, type cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "subtype",
+     "label": "podtip)",
+     "label_en": "subtype)",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "histologic_tumor_types_and_subtypes",
+      "in": [
+       "malignant_follicular_cell_deri_30",
+       "malignant_follicular_cell_deri_31"
+      ]
+     },
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "high_grade_papillary_thyroid_c",
+       "label": "Papilarni karcinom štitaste žlezde visokog gradusa (navesti podtip)",
+       "label_en": "High-grade papillary thyroid carcinoma (specify subtype)",
+       "input": "text"
+      },
+      {
+       "id": "high_grade_oncocytic_carcinoma",
+       "label": "Onkocitni karcinom štitaste žlezde visokog gradusa (navesti podtip)",
+       "label_en": "High-grade oncocytic carcinoma of the thyroid (specify subtype)",
+       "input": "text"
+      },
+      {
+       "id": "high_grade_differentiated_thyr",
+       "label": "Diferentovani karcinom štitaste žlezde visokog gradusa, NOS",
+       "label_en": "High-grade differentiated thyroid carcinoma, NOS"
+      }
+     ]
+    },
+    {
+     "id": "histology_comment",
+     "label": "Komentar histologije",
+     "label_en": "Histology Comment",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "tumor_proliferative_activity",
+     "label": "Proliferativna aktivnost tumora",
+     "label_en": "Tumor Proliferative Activity",
+     "type": "header",
+     "required": true,
+     "note": "E"
+    },
+    {
+     "id": "mitotic_rate",
+     "label": "Mitotska aktivnost",
+     "label_en": "Mitotic Rate",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "less_than_3_mitoses_per_2mm2",
+       "label": "Manje od 3 mitoze na 2 mm²",
+       "label_en": "Less than 3 mitoses per 2mm2"
+      },
+      {
+       "id": "greater_than_or_equal_to_3_but",
+       "label": "3 ili više, ali manje od 5 mitoza na 2 mm²",
+       "label_en": "Greater than or equal to 3 but less than 5 mitoses per 2 mm2"
+      },
+      {
+       "id": "greater_than_or_equal_to_5_mit",
+       "label": "5 ili više mitoza na 2 mm²",
+       "label_en": "Greater than or equal to 5 mitoses per 2 mm2"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined"
+      }
+     ]
+    },
+    {
+     "id": "specify_mitoses_per_2_mm2",
+     "label": "Navesti broj mitoza na 2 mm²",
+     "label_en": "Specify Mitoses per 2 mm2",
+     "type": "text",
+     "required": false,
+     "show_if": {
+      "item": "mitotic_rate",
+      "in": [
+       "less_than_3_mitoses_per_2mm2"
+      ]
+     }
+    },
+    {
+     "id": "specify_mitoses_per_2_mm2_2",
+     "label": "Navesti broj mitoza na 2 mm²",
+     "label_en": "Specify Mitoses per 2 mm2",
+     "type": "text",
+     "required": false,
+     "show_if": {
+      "item": "mitotic_rate",
+      "in": [
+       "greater_than_or_equal_to_3_but"
+      ]
+     }
+    },
+    {
+     "id": "specify_mitoses_per_2_mm2_3",
+     "label": "Navesti broj mitoza na 2 mm²",
+     "label_en": "Specify Mitoses per 2 mm2",
+     "type": "text",
+     "required": false,
+     "show_if": {
+      "item": "mitotic_rate",
+      "in": [
+       "greater_than_or_equal_to_5_mit"
+      ]
+     }
+    },
+    {
+     "id": "ki_67_labeling_index",
+     "label": "Ki-67 indeks obeležavanja",
+     "label_en": "Ki-67 Labeling Index",
+     "type": "choice",
+     "required": true,
+     "hint": "obavezno samo ako je primenljivo",
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "specify_percent",
+       "label": "Navesti procenat (%)",
+       "label_en": "Specify percent (%)",
+       "input": "number"
+      },
+      {
+       "id": "pending",
+       "label": "U toku (navesti)",
+       "label_en": "Pending (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "methodology",
+     "label": "Metodologija",
+     "label_en": "Methodology",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "ki_67_labeling_index",
+      "in": [
+       "specify_percent"
+      ]
+     },
+     "options": [
+      {
+       "id": "manual_count",
+       "label": "Ručno brojanje",
+       "label_en": "Manual count"
+      },
+      {
+       "id": "automated_image_analysis",
+       "label": "Automatizovana analiza slike",
+       "label_en": "Automated image analysis"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "tumor_necrosis",
+     "label": "Nekroza tumora",
+     "label_en": "Tumor Necrosis",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "not_identified",
+       "label": "Nije identifikovano",
+       "label_en": "Not identified",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "angioinvasion",
+     "label": "Angioinvazija (vaskularna invazija)",
+     "label_en": "Angioinvasion (vascular invasion)",
+     "type": "choice",
+     "required": true,
+     "note": "K",
+     "options": [
+      {
+       "id": "not_identified",
+       "label": "Nije identifikovano",
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno (navesti proširenost)",
+       "label_en": "Present (specify extent)",
+       "input": "text"
+      },
+      {
+       "id": "present_extent_not_specified",
+       "label": "Prisutno, proširenost nije navedena",
+       "label_en": "Present, extent not specified"
+      },
+      {
+       "id": "present_extent_cannot_be_speci",
+       "label": "Prisutno, proširenost se ne može navesti (objasniti)",
+       "label_en": "Present, extent cannot be specified (explain)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "lymphatic_invasion",
+     "label": "Limfna invazija",
+     "label_en": "Lymphatic Invasion",
+     "type": "choice",
+     "required": true,
+     "note": "K",
+     "options": [
+      {
+       "id": "not_identified",
+       "label": "Nije identifikovano",
+       "label_en": "Not identified",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "perineural_invasion",
+     "label": "Perineuralna invazija",
+     "label_en": "Perineural Invasion",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "not_identified",
+       "label": "Nije identifikovano",
+       "label_en": "Not identified",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "extrathyroidal_extension",
+     "label": "Ekstratiroidno širenje",
+     "label_en": "Extrathyroidal Extension",
+     "type": "choice",
+     "required": true,
+     "note": "J",
+     "options": [
+      {
+       "id": "not_identified",
+       "label": "Nije identifikovano",
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present_microscopic_strap_musc",
+       "label": "Prisutno, samo mikroskopska invazija pretiroidnih mišića, bez kliničkih / makroskopskih dokaza invazije",
+       "label_en": "Present, microscopic strap muscle invasion only, with no clinical / macroscopic evidence of invasion"
+      },
+      {
+       "id": "present_clinical_macroscopic_a",
+       "label": "Prisutno, klinički / makroskopski I histološki potvrđeno – invadira samo pretiroidne mišiće (tj. pT3b)",
+       "label_en": "Present, clinical / macroscopic AND histologically confirmed – invading only strap muscles (i.e., pT3b)"
+      },
+      {
+       "id": "present_clinical_macroscopic_a_2",
+       "label": "Prisutno, klinički / makroskopski I histološki potvrđeno – invadira potkožna meka tkiva, larinks, traheju, jednjak ili povratni laringealni nerv",
+       "label_en": "Present, clinical / macroscopic AND histologically confirmed – invading subcutaneous soft tissues, larynx, trachea, esophagus or recurrent laryngeal nerve"
+      },
+      {
+       "id": "margins_involved_by_the_tumor",
+       "label": "Margine zahvaćene tumorom, bez mikroskopskog ekstratiroidnog širenja (invazije pretiroidnih mišića)",
+       "label_en": "Margins involved by the tumor, no microscopic extrathyroidal extension (strap muscle invasion) is"
+      }
+     ]
+    },
+    {
+     "id": "item",
+     "label": "(tj. pT4a)",
+     "label_en": "(i.e., pT4a)",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "extrathyroidal_extension",
+      "in": [
+       "present_clinical_macroscopic_a",
+       "present_clinical_macroscopic_a_2"
+      ]
+     },
+     "options": [
+      {
+       "id": "invading_prevertebral_fascia_o",
+       "label": "Invadira prevertebralnu fasciju ili obuhvata karotidnu arteriju ili medijastinalne krvne sudove (tj. pT4b)",
+       "label_en": "Invading prevertebral fascia or encasing the carotid artery or mediastinal vessels (i.e., pT4b)"
+      }
+     ]
+    },
+    {
+     "id": "noted_in_the_sections_examined_and_no_cl",
+     "label": "uočeno na pregledanim presecima, bez kliničkih (intraoperativnih i/ili radioloških) ili makroskopskih",
+     "label_en": "noted in the sections examined, and no clinical (intraoperative and / or radiologic) or macroscopic",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "evidence_of_extrathyroidal_extension",
+     "label": "dokaz ekstratiroidnog širenja",
+     "label_en": "evidence of extrathyroidal extension",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "margins_involved_by_the_tumor",
+       "label": "Margine zahvaćene tumorom, bez makroskopskog / mikroskopskog ekstratiroidnog širenja (pretiroidni",
+       "label_en": "Margins involved by the tumor, no macroscopic / microscopic extrathyroidal extension (strap"
+      }
+     ]
+    },
+    {
+     "id": "muscle_is_noted_in_the_sections_examined",
+     "label": "mišića) je uočeno na pregledanim presecima, uz kliničke (intraoperativne i/ili radiološke) dokaze ekstratiroidnog širenja (navesti)",
+     "label_en": "muscle) is noted in the sections examined, and clinical (intraoperative and / or radiologic) evidence of extrathyroidal extension (specify)",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "margins_involved_by_the_tumor",
+       "label": "Margine zahvaćene tumorom, bez makroskopskog / mikroskopskog ekstratiroidnog širenja (pretiroidni",
+       "label_en": "Margins involved by the tumor, no macroscopic / microscopic extrathyroidal extension (strap"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "tumor_comment",
+     "label": "Komentar tumora",
+     "label_en": "Tumor Comment",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "margin_status",
+     "label": "Status margina",
+     "label_en": "Margin Status",
+     "type": "choice",
+     "required": true,
+     "note": "L",
+     "options": [
+      {
+       "id": "all_margins_negative_for_carci",
+       "label": "Sve margine negativne na karcinom",
+       "label_en": "All margins negative for carcinoma"
+      },
+      {
+       "id": "carcinoma_present_at_margin",
+       "label": "Karcinom prisutan na margini",
+       "label_en": "Carcinoma present at margin"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "distance_from_invasive_carcinoma_to_clos",
+     "label": "Udaljenost invazivnog karcinoma od najbliže margine",
+     "label_en": "Distance from Invasive Carcinoma to Closest Margin",
+     "type": "header",
+     "required": false,
+     "show_if": {
+      "item": "margin_status",
+      "in": [
+       "all_margins_negative_for_carci"
+      ]
+     }
+    },
+    {
+     "id": "specify_in_millimeters",
+     "label": "Navesti u milimetrima (mm)",
+     "label_en": "Specify in Millimeters (mm)",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "margin_status",
+      "in": [
+       "all_margins_negative_for_carci"
+      ]
+     },
+     "options": [
+      {
+       "id": "exact_distance",
+       "label": "Tačna udaljenost",
+       "label_en": "Exact distance",
+       "input": "number",
+       "unit": "mm"
+      },
+      {
+       "id": "at_least",
+       "label": "Najmanje",
+       "label_en": "At least",
+       "input": "number",
+       "unit": "mm"
+      },
+      {
+       "id": "less_than_1_mm",
+       "label": "Manje od 1 mm",
+       "label_en": "Less than 1 mm"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "margin_involved_by_carcinoma",
+     "label": "Margine zahvaćene karcinomom",
+     "label_en": "Margin(s) Involved by Carcinoma",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "margin_status",
+      "in": [
+       "carcinoma_present_at_margin"
+      ]
+     },
+     "options": [
+      {
+       "id": "specify_involved_margin",
+       "label": "Navesti zahvaćene margine",
+       "label_en": "Specify involved margin(s)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "margin_comment",
+     "label": "Komentar margina",
+     "label_en": "Margin Comment",
+     "type": "text",
+     "required": false
+    }
+   ]
+  },
+  {
+   "id": "regional_lymph_nodes",
+   "title": "Regionalni limfni čvorovi",
+   "items": [
+    {
+     "id": "regional_lymph_node_status",
+     "label": "Status regionalnih limfnih čvorova",
+     "label_en": "Regional Lymph Node Status",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo (regionalni limfni čvorovi nisu dostavljeni ili nađeni)",
+       "label_en": "Not applicable (no regional lymph nodes submitted or found)"
+      },
+      {
+       "id": "regional_lymph_nodes_present_a",
+       "label": "Regionalni limfni čvorovi prisutni – svi regionalni limfni čvorovi negativni na tumor",
+       "label_en": "Regional lymph nodes present – all regional lymph nodes negative for tumor"
+      },
+      {
+       "id": "regional_lymph_nodes_present_t",
+       "label": "Regionalni limfni čvorovi prisutni – tumor prisutan u regionalnim limfnim čvorovima",
+       "label_en": "Regional lymph nodes present – tumor present in regional lymph node(s)"
+      },
+      {
+       "id": "regional_lymph_nodes_present_o",
+       "label": "Regionalni limfni čvorovi prisutni – drugo (navesti)",
+       "label_en": "Regional lymph nodes present – other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "regional_lymph_nodes_present_c",
+       "label": "Regionalni limfni čvorovi prisutni – ne može se odrediti (objasniti)",
+       "label_en": "Regional lymph nodes present – cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "number_of_lymph_nodes_with_tumor",
+     "label": "Broj limfnih čvorova sa tumorom",
+     "label_en": "Number of Lymph Nodes with Tumor",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "regional_lymph_node_status",
+      "in": [
+       "regional_lymph_nodes_present_t"
+      ]
+     },
+     "options": [
+      {
+       "id": "exact_number",
+       "label": "Tačan broj (navesti)",
+       "label_en": "Exact number (specify)",
+       "input": "number"
+      },
+      {
+       "id": "at_least",
+       "label": "Najmanje (navesti)",
+       "label_en": "At least (specify)",
+       "input": "number"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "nodal_level_involved",
+     "label": "Zahvaćeni nodalni nivoi",
+     "label_en": "Nodal Level(s) Involved",
+     "type": "multi",
+     "required": true,
+     "show_if": {
+      "item": "regional_lymph_node_status",
+      "in": [
+       "regional_lymph_nodes_present_t"
+      ]
+     },
+     "options": [
+      {
+       "id": "level_vi_pretracheal_paratrach",
+       "label": "Nivo VI – pretrahealni, paratrahealni i prelaringealni / Delfijski, peritireoidni (centralni",
+       "label_en": "Level VI - pretracheal, paratracheal and prelaryngeal / Delphian, perithyroidal (central"
+      }
+     ]
+    },
+    {
+     "id": "compartment_dissection",
+     "label": "disekcija kompartmana)",
+     "label_en": "compartment dissection)",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "regional_lymph_node_status",
+      "in": [
+       "regional_lymph_nodes_present_t"
+      ]
+     },
+     "options": [
+      {
+       "id": "level_vii",
+       "label": "Nivo VII (gornji medijastinalni limfni čvorovi)",
+       "label_en": "Level VII (superior mediastinal lymph nodes)"
+      },
+      {
+       "id": "right_lateral_level_i",
+       "label": "Desni lateralni nivo I",
+       "label_en": "Right Lateral Level I"
+      },
+      {
+       "id": "right_lateral_level_ii",
+       "label": "Desni lateralni nivo II",
+       "label_en": "Right Lateral Level II"
+      },
+      {
+       "id": "right_lateral_level_iii",
+       "label": "Desni lateralni nivo III",
+       "label_en": "Right Lateral Level III"
+      },
+      {
+       "id": "right_lateral_level_iv",
+       "label": "Desni lateralni nivo IV",
+       "label_en": "Right Lateral Level IV"
+      },
+      {
+       "id": "right_lateral_level_v",
+       "label": "Desni lateralni nivo V",
+       "label_en": "Right Lateral Level V"
+      },
+      {
+       "id": "left_lateral_level_i",
+       "label": "Levi lateralni nivo I",
+       "label_en": "Left Lateral Level I"
+      },
+      {
+       "id": "left_lateral_level_ii",
+       "label": "Levi lateralni nivo II",
+       "label_en": "Left Lateral Level II"
+      },
+      {
+       "id": "left_lateral_level_iii",
+       "label": "Levi lateralni nivo III",
+       "label_en": "Left Lateral Level III"
+      },
+      {
+       "id": "left_lateral_level_iv",
+       "label": "Levi lateralni nivo IV",
+       "label_en": "Left Lateral Level IV"
+      },
+      {
+       "id": "left_lateral_level_v",
+       "label": "Levi lateralni nivo V",
+       "label_en": "Left Lateral Level V"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "size_of_largest_metastatic_deposit",
+     "label": "Veličina najvećeg metastatskog depozita",
+     "label_en": "Size of Largest Metastatic Deposit",
+     "type": "header",
+     "required": true,
+     "show_if": {
+      "item": "regional_lymph_node_status",
+      "in": [
+       "regional_lymph_nodes_present_t"
+      ]
+     }
+    },
+    {
+     "id": "specify_in_centimeters",
+     "label": "Navesti u centimetrima (cm)",
+     "label_en": "Specify in Centimeters (cm)",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "regional_lymph_node_status",
+      "in": [
+       "regional_lymph_nodes_present_t"
+      ]
+     },
+     "options": [
+      {
+       "id": "exact_size",
+       "label": "Tačna veličina",
+       "label_en": "Exact size",
+       "input": "number",
+       "unit": "cm"
+      },
+      {
+       "id": "at_least",
+       "label": "Najmanje",
+       "label_en": "At least",
+       "input": "number",
+       "unit": "cm"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "extranodal_extension",
+     "label": "Ekstranodalno širenje (ENE)",
+     "label_en": "Extranodal Extension (ENE)",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "regional_lymph_node_status",
+      "in": [
+       "regional_lymph_nodes_present_t"
+      ]
+     },
+     "options": [
+      {
+       "id": "not_identified",
+       "label": "Nije identifikovano",
+       "label_en": "Not identified",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "number_of_lymph_nodes_examined",
+     "label": "Broj pregledanih limfnih čvorova",
+     "label_en": "Number of Lymph Nodes Examined",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "regional_lymph_node_status",
+      "in": [
+       "regional_lymph_nodes_present_a",
+       "regional_lymph_nodes_present_t",
+       "regional_lymph_nodes_present_o",
+       "regional_lymph_nodes_present_c"
+      ]
+     },
+     "options": [
+      {
+       "id": "exact_number",
+       "label": "Tačan broj (navesti)",
+       "label_en": "Exact number (specify)",
+       "input": "number"
+      },
+      {
+       "id": "at_least",
+       "label": "Najmanje (navesti)",
+       "label_en": "At least (specify)",
+       "input": "number"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "nodal_level_examined",
+     "label": "Pregledani nodalni nivoi",
+     "label_en": "Nodal Level(s) Examined",
+     "type": "multi",
+     "required": true,
+     "show_if": {
+      "item": "number_of_lymph_nodes_examined",
+      "in": [
+       "cannot_be_determined"
+      ]
+     },
+     "options": [
+      {
+       "id": "level_vi_pretracheal_paratrach",
+       "label": "Nivo VI – pretrahealni, paratrahealni i prelaringealni / Delfijski, peritireoidni (centralni",
+       "label_en": "Level VI - pretracheal, paratracheal and prelaryngeal / Delphian, perithyroidal (central"
+      }
+     ]
+    },
+    {
+     "id": "compartment_dissection_2",
+     "label": "disekcija kompartmana)",
+     "label_en": "compartment dissection)",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "number_of_lymph_nodes_examined",
+      "in": [
+       "cannot_be_determined"
+      ]
+     },
+     "options": [
+      {
+       "id": "level_vii",
+       "label": "Nivo VII (gornji medijastinalni limfni čvorovi)",
+       "label_en": "Level VII (superior mediastinal lymph nodes)"
+      },
+      {
+       "id": "right_lateral_level_i",
+       "label": "Desni lateralni nivo I",
+       "label_en": "Right Lateral Level I"
+      },
+      {
+       "id": "right_lateral_level_ii",
+       "label": "Desni lateralni nivo II",
+       "label_en": "Right Lateral Level II"
+      },
+      {
+       "id": "right_lateral_level_iii",
+       "label": "Desni lateralni nivo III",
+       "label_en": "Right Lateral Level III"
+      },
+      {
+       "id": "right_lateral_level_iv",
+       "label": "Desni lateralni nivo IV",
+       "label_en": "Right Lateral Level IV"
+      },
+      {
+       "id": "right_lateral_level_v",
+       "label": "Desni lateralni nivo V",
+       "label_en": "Right Lateral Level V"
+      },
+      {
+       "id": "left_lateral_level_i",
+       "label": "Levi lateralni nivo I",
+       "label_en": "Left Lateral Level I"
+      },
+      {
+       "id": "left_lateral_level_ii",
+       "label": "Levi lateralni nivo II",
+       "label_en": "Left Lateral Level II"
+      },
+      {
+       "id": "left_lateral_level_iii",
+       "label": "Levi lateralni nivo III",
+       "label_en": "Left Lateral Level III"
+      },
+      {
+       "id": "left_lateral_level_iv",
+       "label": "Levi lateralni nivo IV",
+       "label_en": "Left Lateral Level IV"
+      },
+      {
+       "id": "left_lateral_level_v",
+       "label": "Levi lateralni nivo V",
+       "label_en": "Left Lateral Level V"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "regional_lymph_node_comment",
+     "label": "Komentar regionalnih limfnih čvorova",
+     "label_en": "Regional Lymph Node Comment",
+     "type": "text",
+     "required": false
+    }
+   ],
+   "note": "M"
+  },
+  {
+   "id": "distant_metastasis",
+   "title": "Udaljene metastaze",
+   "items": [
+    {
+     "id": "distant_site_involved_if_applicable",
+     "label": "Zahvaćena udaljena mesta, ako je primenljivo",
+     "label_en": "Distant Site(s) Involved, if applicable",
+     "type": "multi",
+     "required": true,
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "lung",
+       "label": "Pluća",
+       "label_en": "Lung",
+       "input": "text"
+      },
+      {
+       "id": "bone",
+       "label": "Kost",
+       "label_en": "Bone",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ptnm",
+   "title": "pTNM klasifikacija (AJCC 8. izdanje)",
+   "items": [
+    {
+     "id": "modified_classification",
+     "label": "Modifikovana klasifikacija",
+     "label_en": "Modified Classification",
+     "type": "multi",
+     "required": true,
+     "hint": "obavezno samo ako je primenljivo",
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "y",
+       "label": "y (nakon neoadjuvantne terapije)",
+       "label_en": "y (post-neoadjuvant therapy)"
+      },
+      {
+       "id": "r",
+       "label": "r (recidiv)",
+       "label_en": "r (recurrence)"
+      }
+     ]
+    },
+    {
+     "id": "pt_category",
+     "label": "pT kategorija",
+     "label_en": "pT Category",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "for_malignant_follicular_cell",
+       "label": "Za maligne neoplazme štitaste žlezde poreklom od folikulskih ćelija, uključujući folikularni karcinom, invazivni folikularni varijant papilarnog karcinoma, papilarni karcinom, onkocitni karcinom, diferentovane karcinome visokog gradusa, slabo diferentovani karcinom i anaplastični karcinom štitaste žlezde poreklom od folikulskih ćelija",
+       "label_en": "For malignant follicular cell-derived thyroid neoplasms including follicular thyroid carcinoma, invasive follicular variant papillary thyroid carcinoma, papillary thyroid carcinoma, oncocytic carcinoma of the thyroid, high-grade differentiated thyroid carcinomas, poorly differentiated thyroid carcinoma and anaplastic follicular cell-derived thyroid carcinoma"
+      },
+      {
+       "id": "for_medullary_thyroid_carcinom",
+       "label": "Za medularni karcinom štitaste žlezde",
+       "label_en": "For medullary thyroid carcinoma"
+      }
+     ]
+    },
+    {
+     "id": "pt_category_2",
+     "label": "pT kategorija",
+     "label_en": "pT Category",
+     "type": "header",
+     "required": true,
+     "show_if": {
+      "item": "pt_category",
+      "in": [
+       "for_malignant_follicular_cell"
+      ]
+     }
+    },
+    {
+     "id": "there_is_no_category_of_carcinoma_in_sit",
+     "label": "Kod karcinoma štitaste žlezde ne postoji kategorija karcinoma in situ (pTis).",
+     "label_en": "There is no category of carcinoma in situ (pTis) relative to carcinomas of thyroid gland.",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "pt_category",
+      "in": [
+       "for_malignant_follicular_cell"
+      ]
+     },
+     "options": [
+      {
+       "id": "pt_not_assigned",
+       "label": "pT nije dodeljen (ne može se odrediti na osnovu dostupnih patoloških podataka)",
+       "label_en": "pT not assigned (cannot be determined based on available pathological information)"
+      },
+      {
+       "id": "pt0_no_evidence_of_primary_tum",
+       "label": "pT0: nema dokaza primarnog tumora",
+       "label_en": "pT0: No evidence of primary tumor"
+      },
+      {
+       "id": "pt1a_tumor_less_than_or_equal",
+       "label": "pT1a: tumor manji od ili jednak 1 cm u najvećoj dimenziji, ograničen na štitastu žlezdu",
+       "label_en": "pT1a: Tumor less than or equal to 1 cm in greatest dimension, limited to the thyroid."
+      },
+      {
+       "id": "pt1b_tumor_greater_than_1_cm_b",
+       "label": "pT1b: tumor veći od 1 cm, ali manji od ili jednak 2 cm u najvećoj dimenziji, ograničen na štitastu žlezdu",
+       "label_en": "pT1b: Tumor greater than 1 cm but less than or equal to 2 cm in greatest dimension, limited to the thyroid"
+      },
+      {
+       "id": "pt1",
+       "label": "pT1 (potkategorija se ne može odrediti)",
+       "label_en": "pT1 (subcategory cannot be determined)"
+      },
+      {
+       "id": "pt2_tumor_greater_than_2_cm_bu",
+       "label": "pT2: tumor veći od 2 cm, ali manji od ili jednak 4 cm u najvećoj dimenziji, ograničen na štitastu žlezdu",
+       "label_en": "pT2: Tumor greater than 2 cm but less than or equal to 4 cm in greatest dimension, limited to thyroid"
+      },
+      {
+       "id": "pt3a_tumor_greater_than_4_cm_l",
+       "label": "pT3a: tumor veći od 4 cm, ograničen na štitastu žlezdu",
+       "label_en": "pT3a: Tumor greater than 4 cm limited to the thyroid"
+      },
+      {
+       "id": "pt3b_gross_extrathyroidal_exte",
+       "label": "pT3b: makroskopsko ekstratiroidno širenje koje invadira samo pretiroidne mišiće (sternohioidni, sternotiroidni, tirohioidni ili omohioidni) kod tumora bilo koje veličine",
+       "label_en": "pT3b: Gross extrathyroidal extension invading only strap muscles (sternohyoid, sternothyroid, thyrohyoid, or omohyoid muscles) from a tumor of any size"
+      },
+      {
+       "id": "pt3",
+       "label": "pT3 (potkategorija se ne može odrediti)",
+       "label_en": "pT3 (subcategory cannot be determined)"
+      },
+      {
+       "id": "pt4a_gross_extrathyroidal_exte",
+       "label": "pT4a: makroskopsko ekstratiroidno širenje koje invadira potkožna meka tkiva, larinks, traheju, jednjak ili povratni laringealni nerv, kod tumora bilo koje veličine",
+       "label_en": "pT4a: Gross extrathyroidal extension invading subcutaneous soft tissues, larynx, trachea, esophagus, or recurrent laryngeal nerve from a tumor of any size"
+      },
+      {
+       "id": "pt4b_gross_extrathyroidal_exte",
+       "label": "pT4b: makroskopsko ekstratiroidno širenje koje invadira prevertebralnu fasciju ili obuhvata karotidnu arteriju ili medijastinalne krvne sudove, kod tumora bilo koje veličine",
+       "label_en": "pT4b: Gross extrathyroidal extension invading prevertebral fascia or encasing the carotid artery or mediastinal vessels from a tumor of any size"
+      },
+      {
+       "id": "pt4",
+       "label": "pT4 (potkategorija se ne može odrediti)",
+       "label_en": "pT4 (subcategory cannot be determined)"
+      }
+     ]
+    },
+    {
+     "id": "t_suffix",
+     "label": "T sufiks",
+     "label_en": "T Suffix",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "pt_category",
+      "in": [
+       "for_malignant_follicular_cell"
+      ]
+     },
+     "hint": "obavezno samo ako je primenljivo",
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "multiple_primary_synchronous_t",
+       "label": "(m) multipli sinhroni primarni tumori u istom organu",
+       "label_en": "(m) multiple primary synchronous tumors in a single organ"
+      }
+     ]
+    },
+    {
+     "id": "pt_category_3",
+     "label": "pT kategorija",
+     "label_en": "pT Category",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "pt_category",
+      "in": [
+       "for_medullary_thyroid_carcinom"
+      ]
+     },
+     "options": [
+      {
+       "id": "pt_not_assigned",
+       "label": "pT nije dodeljen (ne može se odrediti na osnovu dostupnih patoloških podataka)",
+       "label_en": "pT not assigned (cannot be determined based on available pathological information)",
+       "code": "pTX"
+      },
+      {
+       "id": "pt0_no_evidence_of_primary_tum",
+       "label": "pT0: nema dokaza primarnog tumora",
+       "label_en": "pT0: No evidence of primary tumor",
+       "code": "pT0"
+      },
+      {
+       "id": "pt1a_tumor_less_than_or_equal",
+       "label": "pT1a: tumor manji od ili jednak 1 cm u najvećoj dimenziji, ograničen na štitastu žlezdu",
+       "label_en": "pT1a: Tumor less than or equal to 1 cm in greatest dimension, limited to the thyroid.",
+       "code": "pT1a"
+      },
+      {
+       "id": "pt1b_tumor_greater_than_1_cm_b",
+       "label": "pT1b: tumor veći od 1 cm, ali manji od ili jednak 2 cm u najvećoj dimenziji, ograničen na štitastu žlezdu",
+       "label_en": "pT1b: Tumor greater than 1 cm but less than or equal to 2 cm in greatest dimension, limited to the thyroid",
+       "code": "pT1b"
+      },
+      {
+       "id": "pt1",
+       "label": "pT1 (potkategorija se ne može odrediti)",
+       "label_en": "pT1 (subcategory cannot be determined)",
+       "code": "pT1"
+      },
+      {
+       "id": "pt2_tumor_greater_than_2_cm_bu",
+       "label": "pT2: tumor veći od 2 cm, ali manji od ili jednak 4 cm u najvećoj dimenziji, ograničen na štitastu žlezdu",
+       "label_en": "pT2: Tumor greater than 2 cm but less than or equal to 4 cm in greatest dimension, limited to thyroid",
+       "code": "pT2"
+      },
+      {
+       "id": "pt3a_tumor_greater_than_4_cm_i",
+       "label": "pT3a: tumor veći od 4 cm u najvećoj dimenziji, ograničen na štitastu žlezdu",
+       "label_en": "pT3a: Tumor greater than 4 cm in greatest dimension limited to the thyroid",
+       "code": "pT3a"
+      },
+      {
+       "id": "pt3b_tumor_of_any_size_with_gr",
+       "label": "pT3b: tumor bilo koje veličine sa makroskopskim ekstratiroidnim širenjem koje invadira samo pretiroidne mišiće",
+       "label_en": "pT3b: Tumor of any size with gross extrathyroidal extension invading only strap muscles",
+       "code": "pT3b"
+      }
+     ]
+    },
+    {
+     "id": "item_2",
+     "label": "(sternohioidni, sternotiroidni, tirohioidni ili omohioidni mišić)",
+     "label_en": "(sternohyoid, sternothyroid, thyrohyoid or omohyoid muscles)",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "pt_category",
+      "in": [
+       "for_medullary_thyroid_carcinom"
+      ]
+     },
+     "options": [
+      {
+       "id": "pt3",
+       "label": "pT3 (potkategorija se ne može odrediti)",
+       "label_en": "pT3 (subcategory cannot be determined)"
+      },
+      {
+       "id": "pt4a_moderately_advanced_disea",
+       "label": "pT4a: umereno uznapredovala bolest; tumor bilo koje veličine sa makroskopskim ekstratiroidnim širenjem u okolna tkiva vrata, uključujući potkožno meko tkivo, larinks, traheju, jednjak ili povratni laringealni nerv",
+       "label_en": "pT4a: Moderately advanced disease; tumor of any size with gross extrathyroidal extension into the nearby tissues of the neck, including subcutaneous soft tissue, larynx, trachea, esophagus, or recurrent laryngeal nerve"
+      },
+      {
+       "id": "pt4b_very_advanced_disease_tum",
+       "label": "pT4b: veoma uznapredovala bolest; tumor bilo koje veličine sa širenjem prema kičmi ili u okolne",
+       "label_en": "pT4b: Very advanced disease; tumor of any size with extension toward the spine or into nearby"
+      }
+     ]
+    },
+    {
+     "id": "large_blood_vessels_gross_extrathyroidal",
+     "label": "veliki krvni sudovi, makroskopsko ekstratiroidno širenje koje invadira prevertebralnu fasciju ili obuhvata",
+     "label_en": "large blood vessels, gross extrathyroidal extension invading the prevertebral fascia, or encasing the",
+     "type": "header",
+     "required": true,
+     "show_if": {
+      "item": "pt_category",
+      "in": [
+       "for_medullary_thyroid_carcinom"
+      ]
+     }
+    },
+    {
+     "id": "carotid_artery_or_mediastinal_vessels",
+     "label": "karotidna arterija ili medijastinalni krvni sudovi",
+     "label_en": "carotid artery or mediastinal vessels",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "pt_category",
+      "in": [
+       "for_medullary_thyroid_carcinom"
+      ]
+     },
+     "options": [
+      {
+       "id": "pt4",
+       "label": "pT4 (potkategorija se ne može odrediti)",
+       "label_en": "pT4 (subcategory cannot be determined)"
+      }
+     ]
+    },
+    {
+     "id": "t_suffix_2",
+     "label": "T sufiks",
+     "label_en": "T Suffix",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "pt_category",
+      "in": [
+       "for_medullary_thyroid_carcinom"
+      ]
+     },
+     "hint": "obavezno samo ako je primenljivo",
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "multiple_primary_synchronous_t",
+       "label": "(m) multipli sinhroni primarni tumori u istom organu",
+       "label_en": "(m) multiple primary synchronous tumors in a single organ"
+      }
+     ]
+    },
+    {
+     "id": "pn_category",
+     "label": "pN kategorija",
+     "label_en": "pN Category",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "pn_not_assigned",
+       "label": "pN nije dodeljen (limfni čvorovi nisu dostavljeni ili nađeni)",
+       "label_en": "pN not assigned (no nodes submitted or found)",
+       "code": "pNX"
+      },
+      {
+       "id": "pn_not_assigned_2",
+       "label": "pN nije dodeljen (ne može se odrediti na osnovu dostupnih patoloških podataka)",
+       "label_en": "pN not assigned (cannot be determined based on available pathological information)",
+       "code": "pNX"
+      },
+      {
+       "id": "pn0a_one_or_more_cytologically",
+       "label": "pN0a: jedan ili više citološki ili histološki potvrđenih benignih limfnih čvorova",
+       "label_en": "pN0a: One or more cytologically or histologically confirmed benign lymph nodes",
+       "code": "pN0a"
+      },
+      {
+       "id": "pn0",
+       "label": "pN0 (potkategorija se ne može odrediti)",
+       "label_en": "pN0 (subcategory cannot be determined)",
+       "code": "pN0"
+      },
+      {
+       "id": "pn1a_metastasis_to_level_vi_or",
+       "label": "pN1a: metastaze u limfnim čvorovima nivoa VI ili VII (pretrahealni, paratrahealni, prelaringealni / Delfijski ili gornji medijastinalni); može biti jednostrano ili obostrano.",
+       "label_en": "pN1a: Metastasis to level VI or VII (pretracheal, paratracheal, or prelaryngeal / Delphian, or upper mediastinal) lymph nodes. This can be unilateral or bilateral disease.",
+       "code": "pN1a"
+      },
+      {
+       "id": "pn1b_metastasis_to_unilateral",
+       "label": "pN1b: metastaze u jednostranim, obostranim ili kontralateralnim lateralnim limfnim čvorovima vrata (nivoi I, II, III, IV ili V) ili retrofaringealnim limfnim čvorovima",
+       "label_en": "pN1b: Metastasis to unilateral, bilateral, or contralateral lateral neck lymph nodes (levels I, II, III, IV, or V) or retropharyngeal lymph nodes",
+       "code": "pN1b"
+      },
+      {
+       "id": "pn1",
+       "label": "pN1 (potkategorija se ne može odrediti)",
+       "label_en": "pN1 (subcategory cannot be determined)",
+       "code": "pN1"
+      }
+     ]
+    },
+    {
+     "id": "pm_category",
+     "label": "pM kategorija",
+     "label_en": "pM Category",
+     "type": "choice",
+     "required": true,
+     "hint": "obavezno samo ako je patološki potvrđeno",
+     "options": [
+      {
+       "id": "not_applicable_pm_cannot_be_de",
+       "label": "Nije primenljivo – pM se ne može odrediti iz dostavljenog materijala",
+       "label_en": "Not applicable - pM cannot be determined from the submitted specimen(s)"
+      },
+      {
+       "id": "pm1_distant_metastasis",
+       "label": "pM1: udaljene metastaze",
+       "label_en": "pM1: Distant metastasis",
+       "code": "pM1"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "additional_findings",
+   "title": "Dodatni nalazi",
+   "items": [
+    {
+     "id": "additional_findings",
+     "label": "Dodatni nalazi",
+     "label_en": "Additional Findings",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "none_identified",
+       "label": "Nije identifikovano",
+       "label_en": "None identified"
+      },
+      {
+       "id": "follicular_adenoma",
+       "label": "Folikularni adenom",
+       "label_en": "Follicular adenoma"
+      },
+      {
+       "id": "follicular_adenoma_with_papill",
+       "label": "Folikularni adenom sa papilarnom arhitekturom",
+       "label_en": "Follicular adenoma with papillary architecture"
+      },
+      {
+       "id": "oncocytic_adenoma",
+       "label": "Onkocitni adenom",
+       "label_en": "Oncocytic adenoma"
+      },
+      {
+       "id": "follicular_nodular_disease",
+       "label": "Folikularna nodularna bolest (folikularna nodularna bolest štitaste žlezde)",
+       "label_en": "Follicular nodular disease (Thyroid follicular nodular disease)"
+      },
+      {
+       "id": "diffuse_hyperplasia",
+       "label": "Difuzna hiperplazija (Grejvsova bolest)",
+       "label_en": "Diffuse hyperplasia (Graves' disease)"
+      },
+      {
+       "id": "thyroiditis",
+       "label": "Tireoiditis (navesti tip)",
+       "label_en": "Thyroiditis (specify type)",
+       "input": "text"
+      },
+      {
+       "id": "parathyroid_gland_present",
+       "label": "Prisutne paratiroidne žlezde",
+       "label_en": "Parathyroid gland(s) present"
+      },
+      {
+       "id": "c_cell_hyperplasia",
+       "label": "Hiperplazija C ćelija (navesti tip i fokalnost)",
+       "label_en": "C-cell hyperplasia (specify type and focality)",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "number_of_parathyroid_glands",
+     "label": "Broj paratiroidnih žlezda",
+     "label_en": "Number of Parathyroid Glands",
+     "type": "choice",
+     "required": false,
+     "show_if": {
+      "item": "additional_findings",
+      "in": [
+       "parathyroid_gland_present"
+      ]
+     },
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "greater_than_4",
+       "label": "Više od 4 (navesti)",
+       "label_en": "Greater than 4 (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "location_of_parathyroid_gland",
+     "label": "Lokalizacija paratiroidne žlezde(a)",
+     "label_en": "Location of Parathyroid Gland(s)",
+     "type": "multi",
+     "required": false,
+     "show_if": {
+      "item": "additional_findings",
+      "in": [
+       "parathyroid_gland_present"
+      ]
+     },
+     "options": [
+      {
+       "id": "left_superior",
+       "label": "Levo gornje",
+       "label_en": "Left superior"
+      },
+      {
+       "id": "left_inferior",
+       "label": "Levo donje",
+       "label_en": "Left inferior"
+      },
+      {
+       "id": "right_superior",
+       "label": "Desno gornje",
+       "label_en": "Right superior"
+      },
+      {
+       "id": "right_inferior",
+       "label": "Desno donje",
+       "label_en": "Right inferior"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "parathyroid_gland_findings",
+     "label": "Nalazi u paratiroidnim žlezdama",
+     "label_en": "Parathyroid Gland Findings",
+     "type": "multi",
+     "required": false,
+     "show_if": {
+      "item": "additional_findings",
+      "in": [
+       "parathyroid_gland_present"
+      ]
+     },
+     "options": [
+      {
+       "id": "within_normal_limits",
+       "label": "U granicama normale",
+       "label_en": "Within normal limits",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "comments",
+   "title": "Komentari",
+   "items": [
+    {
+     "id": "comment",
+     "label": "Komentar(i)",
+     "label_en": "Comment(s)",
+     "type": "text",
+     "required": true
+    }
+   ]
+  }
+ ]
+}

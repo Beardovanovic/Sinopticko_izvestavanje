@@ -114,7 +114,11 @@ class ItemWidget(QFrame):
         body = QVBoxLayout()
         body.setContentsMargins(14, 0, 0, 0)
         lay.addLayout(body)
-        getattr(self, f"_build_{item.type}")(body)
+        if item.type == "header":
+            title.setObjectName("subHeader")
+            self.in_report.hide()
+        else:
+            getattr(self, f"_build_{item.type}")(body)
 
         # suggestion bar
         self.sugg = QWidget()
@@ -225,7 +229,7 @@ class ItemWidget(QFrame):
         return w.toPlainText() if isinstance(w, QPlainTextEdit) else w.text()
 
     def _on_change(self, *_):
-        if self._loading:
+        if self._loading or self.item.type == "header":
             return
         it, a = self.item, self.answers
         for k in [k for k in a if k.startswith(it.id + ":")]:
@@ -285,6 +289,9 @@ class ItemWidget(QFrame):
         excluded = it.id in (a.get(EXCLUDED_KEY) or [])
         self.in_report.setChecked(not excluded)
         self._style_excluded(excluded)
+        if it.type == "header":
+            self._loading = False
+            return
         try:
             if it.type == CHOICE:
                 if self.combo is not None:

@@ -1,0 +1,841 @@
+{
+ "id": "breast_invasive_bx",
+ "title": "Dojka – invazivni karcinom (biopsija)",
+ "report_title": "Sinoptički izveštaj: dojka – invazivni karcinom (biopsija)",
+ "source": "CAP Breast.Invasive.Bx 1.3.0.0",
+ "version": "1.3.0.0-sr1-auto",
+ "staging": "",
+ "summary": null,
+ "category": "Dojka",
+ "kind": "Biopsija",
+ "cap_file": "Breast.Invasive.Bx_1.3.0.0.REL_CAPCP.docx",
+ "auto_converted": true,
+ "notes": {},
+ "sections": [
+  {
+   "id": "specimen",
+   "title": "Preparat",
+   "items": [
+    {
+     "id": "this_template_is_recommended_for_reporti",
+     "label": "Ovaj šablon se preporučuje za izveštavanje o biopsijama, ali nije obavezan za potrebe akreditacije.",
+     "label_en": "This template is recommended for reporting biopsy specimens, but is not required for accreditation purposes.",
+     "type": "header",
+     "required": true
+    }
+   ]
+  },
+  {
+   "id": "specimen_2",
+   "title": "Preparat",
+   "items": [
+    {
+     "id": "procedure",
+     "label": "Procedura",
+     "label_en": "Procedure",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "needle_biopsy",
+       "label": "Iglena biopsija",
+       "label_en": "Needle biopsy"
+      },
+      {
+       "id": "fine_needle_aspiration",
+       "label": "Aspiraciona biopsija tankom iglom",
+       "label_en": "Fine needle aspiration"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "not_specified",
+       "label": "Nije navedeno",
+       "label_en": "Not specified"
+      }
+     ]
+    },
+    {
+     "id": "specimen_laterality",
+     "label": "Lateralnost preparata",
+     "label_en": "Specimen Laterality",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "not_specified",
+       "label": "Nije navedeno",
+       "label_en": "Not specified"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tumor",
+   "title": "Tumor",
+   "items": [
+    {
+     "id": "tumor_site",
+     "label": "Lokalizacija tumora",
+     "label_en": "Tumor Site",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "specify_tumor_site_location",
+       "label": "Navesti lokalizaciju tumora",
+       "label_en": "Specify tumor site / location",
+       "input": "text"
+      },
+      {
+       "id": "not_specified",
+       "label": "Nije navedeno",
+       "label_en": "Not specified"
+      }
+     ]
+    },
+    {
+     "id": "histologic_type",
+     "label": "Histološki tip",
+     "label_en": "Histologic Type",
+     "type": "choice",
+     "required": true,
+     "note": "A",
+     "options": [
+      {
+       "id": "invasive_carcinoma_of_no_speci",
+       "label": "Invazivni karcinom bez specijalnog tipa (duktalni)",
+       "label_en": "Invasive carcinoma of no special type (ductal)"
+      },
+      {
+       "id": "invasive_carcinoma_of_no_speci_2",
+       "label": "Invazivni karcinom bez specijalnog tipa (duktalni) sa specifičnim morfološkim obrascem (navesti, npr. sa neuroendokrinom diferencijacijom, sa medularnim obrascem itd.)",
+       "label_en": "Invasive carcinoma of no special type (ductal) with specific morphologic pattern (specify, e.g., with neuroendocrine differentiation, with medullary pattern, etc.)",
+       "input": "text"
+      },
+      {
+       "id": "invasive_lobular_carcinoma_cla",
+       "label": "Invazivni lobularni karcinom, klasični",
+       "label_en": "Invasive lobular carcinoma, classic"
+      },
+      {
+       "id": "invasive_lobular_carcinoma_var",
+       "label": "Invazivni lobularni karcinom, varijantni obrazac (navesti, npr. pleomorfni, histiocitoidni itd.)",
+       "label_en": "Invasive lobular carcinoma, variant pattern (specify, e.g., pleomorphic, histiocytoid, etc.)",
+       "input": "text"
+      },
+      {
+       "id": "mixed_histologic_types",
+       "label": "Mešoviti histološki tipovi (navesti tipove i procente)",
+       "label_en": "Mixed histologic types (specify types and percentages)",
+       "input": "number"
+      },
+      {
+       "id": "tubular_carcinoma_features_of",
+       "label": "Tubularni karcinom, karakteristike čistog tipa",
+       "label_en": "Tubular carcinoma, features of pure type"
+      },
+      {
+       "id": "invasive_cribriform_carcinoma",
+       "label": "Invazivni kribriformni karcinom, karakteristike čistog tipa",
+       "label_en": "Invasive cribriform carcinoma, features of pure type"
+      },
+      {
+       "id": "mucinous_carcinoma_features_of",
+       "label": "Mucinozni karcinom, karakteristike čistog tipa",
+       "label_en": "Mucinous carcinoma, features of pure type"
+      },
+      {
+       "id": "invasive_micropapillary_carcin",
+       "label": "Invazivni mikropapilarni karcinom",
+       "label_en": "Invasive micropapillary carcinoma"
+      },
+      {
+       "id": "invasive_apocrine_carcinoma",
+       "label": "Invazivni apokrini karcinom",
+       "label_en": "Invasive apocrine carcinoma"
+      },
+      {
+       "id": "metaplastic_carcinoma_spindle",
+       "label": "Metaplastični karcinom, vretenastoćelijski",
+       "label_en": "Metaplastic carcinoma, spindle cell"
+      },
+      {
+       "id": "metaplastic_carcinoma_with_het",
+       "label": "Metaplastični karcinom, sa heterologom diferencijacijom / produkcijom matriksa",
+       "label_en": "Metaplastic carcinoma, with heterologous differentiation / matrix production"
+      },
+      {
+       "id": "metaplastic_carcinoma_squamous",
+       "label": "Metaplastični karcinom, skvamocelularni",
+       "label_en": "Metaplastic carcinoma, squamous cell"
+      },
+      {
+       "id": "metaplastic_carcinoma_mixed",
+       "label": "Metaplastični karcinom, mešoviti (navesti tipove i procente)",
+       "label_en": "Metaplastic carcinoma, mixed (specify types and percentages)",
+       "input": "number"
+      },
+      {
+       "id": "metaplastic_carcinoma_favorabl",
+       "label": "Metaplastični karcinom, povoljni tip, adenoskvamozni niskog gradusa",
+       "label_en": "Metaplastic carcinoma, favorable type, low-grade adenosquamous"
+      },
+      {
+       "id": "metaplastic_carcinoma_favorabl_2",
+       "label": "Metaplastični karcinom, povoljni tip, nalik fibromatozi niskog gradusa",
+       "label_en": "Metaplastic carcinoma, favorable type, low-grade fibromatosis-like"
+      },
+      {
+       "id": "metaplastic_carcinoma_other_ty",
+       "label": "Metaplastični karcinom, drugi tip (navesti)",
+       "label_en": "Metaplastic carcinoma, other type (specify)",
+       "input": "text"
+      },
+      {
+       "id": "invasive_solid_papillary_carci",
+       "label": "Invazivni solidni papilarni karcinom",
+       "label_en": "Invasive solid papillary carcinoma"
+      },
+      {
+       "id": "adenoid_cystic_carcinoma_class",
+       "label": "Adenoidni cistični karcinom, klasični",
+       "label_en": "Adenoid cystic carcinoma, classic"
+      },
+      {
+       "id": "secretory_carcinoma",
+       "label": "Sekretorni karcinom",
+       "label_en": "Secretory carcinoma"
+      },
+      {
+       "id": "other_histologic_type_not_list",
+       "label": "Drugi histološki tip koji nije naveden (navesti)",
+       "label_en": "Other histologic type not listed (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "histologic_type_comment",
+     "label": "Komentar histološkog tipa",
+     "label_en": "Histologic Type Comment",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "histologic_grade",
+     "label": "Histološki gradus (Nottingham histološki skor)",
+     "label_en": "Histologic Grade (Nottingham Histologic Score)",
+     "type": "choice",
+     "required": true,
+     "note": "B",
+     "hint": "obavezno samo ako je primenljivo",
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo (nema rezidualnog karcinoma ili samo mikroinvazija)",
+       "label_en": "Not applicable (no residual carcinoma or microinvasion only)"
+      },
+      {
+       "id": "nottingham_score",
+       "label": "Nottingham skor",
+       "label_en": "Nottingham Score"
+      }
+     ]
+    },
+    {
+     "id": "tubule_formation",
+     "label": "Formiranje tubula",
+     "label_en": "Tubule Formation",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "histologic_grade",
+      "in": [
+       "nottingham_score"
+      ]
+     },
+     "options": [
+      {
+       "id": "score_1",
+       "label": "Skor 1 (više od 75% površine tumora formira žlezdane / tubularne strukture)",
+       "label_en": "Score 1 (greater than 75% of tumor area forming glandular / tubular structures)"
+      },
+      {
+       "id": "score_2",
+       "label": "Skor 2 (10% do 75% površine tumora formira žlezdane / tubularne strukture)",
+       "label_en": "Score 2 (10% to 75% of tumor area forming glandular / tubular structures)"
+      },
+      {
+       "id": "score_3",
+       "label": "Skor 3 (manje od 10% površine tumora formira žlezdane / tubularne strukture)",
+       "label_en": "Score 3 (less than 10% of tumor area forming glandular / tubular structures)"
+      },
+      {
+       "id": "only_microinvasion_present",
+       "label": "Prisutna samo mikroinvazija (ne gradira se)",
+       "label_en": "Only microinvasion present (not graded)"
+      },
+      {
+       "id": "score_cannot_be_determined",
+       "label": "Skor se ne može odrediti (objasniti)",
+       "label_en": "Score cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "nuclear_pleomorphism",
+     "label": "Nuklearni pleomorfizam",
+     "label_en": "Nuclear Pleomorphism",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "histologic_grade",
+      "in": [
+       "nottingham_score"
+      ]
+     },
+     "options": [
+      {
+       "id": "score_1",
+       "label": "Skor 1 (slična veličina / manje od 1,5 puta od jedara benignih epitelnih ćelija, minimalni pleomorfizam, ravnomeran hromatin, jedarca nevidljiva ili veoma neupadljiva)",
+       "label_en": "Score 1 (similar / less than 1.5 times the size of benign epithelial cell nuclei, minimal pleomorphism, even chromatin pattern, nucleoli either not visible or very inconspicuous)"
+      },
+      {
+       "id": "score_2",
+       "label": "Skor 2 (veća / 1,5–2 puta od jedara benignih epitelnih ćelija, blag do umeren pleomorfizam i vidljiva, ali mala i neupadljiva jedarca)",
+       "label_en": "Score 2 (larger / 1.5–2 times the size of benign epithelial cell nuclei, mild to moderate pleomorphism and visible but small and inconspicuous nucleoli)"
+      },
+      {
+       "id": "score_3",
+       "label": "Skor 3 (veća / više od 2 puta od jedara benignih epitelnih ćelija, vezikularni hromatin, izražena varijacija veličine i oblika jedara, često upadljiva jedarca)",
+       "label_en": "Score 3 (larger / greater than 2 times the size of benign epithelial cell nuclei, vesicular chromatin, marked variation in size and shape of nuclei, often prominent nucleoli)"
+      },
+      {
+       "id": "only_microinvasion_present",
+       "label": "Prisutna samo mikroinvazija (ne gradira se)",
+       "label_en": "Only microinvasion present (not graded)"
+      },
+      {
+       "id": "score_cannot_be_determined",
+       "label": "Skor se ne može odrediti (objasniti)",
+       "label_en": "Score cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "mitotic_rate",
+     "label": "Mitotska aktivnost",
+     "label_en": "Mitotic Rate",
+     "type": "header",
+     "required": true,
+     "show_if": {
+      "item": "histologic_grade",
+      "in": [
+       "nottingham_score"
+      ]
+     }
+    },
+    {
+     "id": "see_table_1_in_note_b",
+     "label": "Videti tabelu 1 u napomeni B",
+     "label_en": "See Table 1 in Note B",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "histologic_grade",
+      "in": [
+       "nottingham_score"
+      ]
+     },
+     "options": [
+      {
+       "id": "score_1",
+       "label": "Skor 1",
+       "label_en": "Score 1"
+      },
+      {
+       "id": "score_2",
+       "label": "Skor 2",
+       "label_en": "Score 2"
+      },
+      {
+       "id": "score_3",
+       "label": "Skor 3",
+       "label_en": "Score 3"
+      },
+      {
+       "id": "only_microinvasion_present",
+       "label": "Prisutna samo mikroinvazija (ne gradira se)",
+       "label_en": "Only microinvasion present (not graded)"
+      },
+      {
+       "id": "score_cannot_be_determined",
+       "label": "Skor se ne može odrediti (objasniti)",
+       "label_en": "Score cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "overall_grade",
+     "label": "Ukupni gradus",
+     "label_en": "Overall Grade",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "histologic_grade",
+      "in": [
+       "nottingham_score"
+      ]
+     },
+     "options": [
+      {
+       "id": "grade_1",
+       "label": "Gradus 1 (zbir skorova 3, 4 ili 5)",
+       "label_en": "Grade 1 (scores of 3, 4 or 5)"
+      },
+      {
+       "id": "grade_2",
+       "label": "Gradus 2 (zbir skorova 6 ili 7)",
+       "label_en": "Grade 2 (scores of 6 or 7)"
+      },
+      {
+       "id": "grade_3",
+       "label": "Gradus 3 (zbir skorova 8 ili 9)",
+       "label_en": "Grade 3 (scores of 8 or 9)"
+      },
+      {
+       "id": "only_microinvasion_present",
+       "label": "Prisutna samo mikroinvazija (ne gradira se)",
+       "label_en": "Only microinvasion present (not graded)"
+      },
+      {
+       "id": "score_cannot_be_determined",
+       "label": "Skor se ne može odrediti (objasniti)",
+       "label_en": "Score cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "histologic_grade_comment",
+     "label": "Komentar histološkog gradusa",
+     "label_en": "Histologic Grade Comment",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "largest_invasive_focus_in_this_limited_b",
+     "label": "Najveće invazivno žarište u ovom ograničenom bioptičkom uzorku u milimetrima (mm)",
+     "label_en": "Largest Invasive Focus in this Limited Biopsy Sample in Millimeters (mm)",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "exact_measurement",
+       "label": "Tačna mera",
+       "label_en": "Exact measurement",
+       "input": "number",
+       "unit": "mm"
+      },
+      {
+       "id": "at_least",
+       "label": "Najmanje",
+       "label_en": "At least",
+       "input": "number",
+       "unit": "mm"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "ductal_carcinoma_in_situ",
+     "label": "Duktalni karcinom in situ (DCIS)",
+     "label_en": "Ductal Carcinoma In Situ (DCIS)",
+     "type": "choice",
+     "required": true,
+     "note": "C",
+     "options": [
+      {
+       "id": "not_identified",
+       "label": "Nije identifikovano",
+       "label_en": "Not identified",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_excluded",
+       "label": "Ne može se isključiti (objasniti)",
+       "label_en": "Cannot be excluded (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "extent_of_dcis",
+     "label": "Proširenost DCIS (u odnosu na invaziju)",
+     "label_en": "Extent of DCIS (relative to invasion)",
+     "type": "choice",
+     "required": false,
+     "show_if": {
+      "item": "ductal_carcinoma_in_situ",
+      "in": [
+       "not_identified"
+      ]
+     },
+     "options": [
+      {
+       "id": "dcis_is_more_extensive_than_in",
+       "label": "DCIS je opsežniji od invazivnog karcinoma",
+       "label_en": "DCIS is more extensive than invasive carcinoma"
+      },
+      {
+       "id": "dcis_is_similar_in_extent_to_i",
+       "label": "DCIS je sličnog obima kao invazivni karcinom",
+       "label_en": "DCIS is similar in extent to invasive carcinoma"
+      },
+      {
+       "id": "dcis_is_focal_or_a_minor_compo",
+       "label": "DCIS je fokalan ili manja komponenta u odnosu na invazivni karcinom",
+       "label_en": "DCIS is focal or a minor component relative to invasive carcinoma"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "architectural_pattern",
+     "label": "Arhitektonski obrazac(i)",
+     "label_en": "Architectural Pattern(s)",
+     "type": "choice",
+     "required": false,
+     "show_if": {
+      "item": "ductal_carcinoma_in_situ",
+      "in": [
+       "not_identified"
+      ]
+     },
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "solid_papillary_carcinoma_in_s",
+       "label": "Solidni papilarni karcinom in situ",
+       "label_en": "Solid papillary carcinoma in situ"
+      },
+      {
+       "id": "encapsulated_papillary_carcino",
+       "label": "Inkapsulirani papilarni karcinom in situ",
+       "label_en": "Encapsulated papillary carcinoma in situ"
+      },
+      {
+       "id": "paget_disease",
+       "label": "Pagetova bolest (DCIS zahvata kožu bradavice)",
+       "label_en": "Paget disease (DCIS involving nipple skin)"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "nuclear_grade",
+     "label": "Nuklearni gradus",
+     "label_en": "Nuclear Grade",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "ductal_carcinoma_in_situ",
+      "in": [
+       "not_identified"
+      ]
+     },
+     "options": [
+      {
+       "id": "grade_i",
+       "label": "Gradus I (nizak)",
+       "label_en": "Grade I (low)"
+      },
+      {
+       "id": "grade_ii",
+       "label": "Gradus II (intermedijarni)",
+       "label_en": "Grade II (intermediate)"
+      },
+      {
+       "id": "grade_iii",
+       "label": "Gradus III (visok)",
+       "label_en": "Grade III (high)"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "necrosis",
+     "label": "Nekroza",
+     "label_en": "Necrosis",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "ductal_carcinoma_in_situ",
+      "in": [
+       "not_identified"
+      ]
+     },
+     "options": [
+      {
+       "id": "not_identified",
+       "label": "Nije identifikovano",
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present_focal",
+       "label": "Prisutna, fokalna (mala žarišta ili nekroza pojedinačnih ćelija)",
+       "label_en": "Present, focal (small foci or single cell necrosis)"
+      },
+      {
+       "id": "present_central",
+       "label": "Prisutna, centralna (ekspanzivna „komedo” nekroza)",
+       "label_en": "Present, central (expansive \"comedo\" necrosis)"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "dcis_comment",
+     "label": "Komentar DCIS",
+     "label_en": "DCIS Comment",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "lymphatic_and_or_vascular_invasion",
+     "label": "Limfna i/ili vaskularna invazija",
+     "label_en": "Lymphatic and / or Vascular Invasion",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "not_identified",
+       "label": "Nije identifikovano",
+       "label_en": "Not identified",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "lymphatic_and_or_vascular_invasion_comme",
+     "label": "Komentar limfne i/ili vaskularne invazije",
+     "label_en": "Lymphatic and / or Vascular Invasion Comment",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "microcalcifications",
+     "label": "Mikrokalcifikati",
+     "label_en": "Microcalcifications",
+     "type": "multi",
+     "required": false,
+     "note": "D",
+     "options": [
+      {
+       "id": "not_identified",
+       "label": "Nije identifikovano",
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present_in_dcis",
+       "label": "Prisutni u DCIS",
+       "label_en": "Present in DCIS"
+      },
+      {
+       "id": "present_in_invasive_carcinoma",
+       "label": "Prisutni u invazivnom karcinomu",
+       "label_en": "Present in invasive carcinoma"
+      },
+      {
+       "id": "present_in_non_neoplastic_tiss",
+       "label": "Prisutni u neneoplastičnom tkivu",
+       "label_en": "Present in non-neoplastic tissue"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "additional_lesion",
+     "label": "Dodatne lezije",
+     "label_en": "Additional Lesion(s)",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "none_identified",
+       "label": "Nije identifikovano",
+       "label_en": "None identified"
+      },
+      {
+       "id": "lobular_carcinoma_in_situ_clas",
+       "label": "Lobularni karcinom in situ, klasični",
+       "label_en": "Lobular carcinoma in situ, classic"
+      },
+      {
+       "id": "lobular_carcinoma_in_situ_pleo",
+       "label": "Lobularni karcinom in situ, pleomorfni",
+       "label_en": "Lobular carcinoma in situ, pleomorphic"
+      },
+      {
+       "id": "lobular_carcinoma_in_situ",
+       "label": "Lobularni karcinom in situ (navesti)",
+       "label_en": "Lobular carcinoma in situ (specify)",
+       "input": "text"
+      },
+      {
+       "id": "atypical_lobular_hyperplasia",
+       "label": "Atipična lobularna hiperplazija",
+       "label_en": "Atypical lobular hyperplasia"
+      },
+      {
+       "id": "atypical_ductal_hyperplasia",
+       "label": "Atipična duktalna hiperplazija",
+       "label_en": "Atypical ductal hyperplasia"
+      },
+      {
+       "id": "flat_epithelial_atypia",
+       "label": "Ravna epitelna atipija",
+       "label_en": "Flat epithelial atypia"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "additional_lesion_comment",
+     "label": "Komentar dodatnih lezija",
+     "label_en": "Additional Lesion(s) Comment",
+     "type": "text",
+     "required": false
+    }
+   ]
+  },
+  {
+   "id": "additional_findings",
+   "title": "Dodatni nalazi",
+   "items": [
+    {
+     "id": "additional_findings",
+     "label": "Dodatni nalazi (navesti)",
+     "label_en": "Additional Findings (specify)",
+     "type": "text",
+     "required": false
+    }
+   ],
+   "note": "E"
+  },
+  {
+   "id": "special_studies",
+   "title": "Posebne studije",
+   "items": [
+    {
+     "id": "for_hormone_receptor_and_her2_reporting",
+     "label": "Za izveštavanje o hormonskim receptorima i HER2 treba koristiti CAP Breast Biomarker šablon. www.cap.org/cancerprotocols",
+     "label_en": "For hormone receptor and HER2 reporting, the CAP Breast Biomarker Template should be used. www.cap.org/cancerprotocols",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "breast_biomarker_studies",
+     "label": "Analize biomarkera dojke (navesti analize u toku)",
+     "label_en": "Breast Biomarker Studies (specify pending studies)",
+     "type": "text",
+     "required": false
+    }
+   ]
+  },
+  {
+   "id": "comments",
+   "title": "Komentari",
+   "items": [
+    {
+     "id": "comment",
+     "label": "Komentar(i)",
+     "label_en": "Comment(s)",
+     "type": "text",
+     "required": true
+    }
+   ]
+  }
+ ]
+}

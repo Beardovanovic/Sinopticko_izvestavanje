@@ -1,0 +1,425 @@
+{
+ "id": "breast_dcis_bx",
+ "title": "Dojka – DCIS (biopsija)",
+ "report_title": "Sinoptički izveštaj: dojka – DCIS (biopsija)",
+ "source": "CAP Breast.DCIS_.Bx 1.1.0.0",
+ "version": "1.1.0.0-sr1-auto",
+ "staging": "",
+ "summary": null,
+ "category": "Dojka",
+ "kind": "Biopsija",
+ "cap_file": "Breast.DCIS_.Bx_1.1.0.0.REL_CAPCP.docx",
+ "auto_converted": true,
+ "notes": {},
+ "sections": [
+  {
+   "id": "specimen",
+   "title": "Preparat",
+   "items": [
+    {
+     "id": "this_template_is_recommended_for_reporti",
+     "label": "Ovaj šablon se preporučuje za izveštavanje o biopsijama, ali nije obavezan za potrebe akreditacije.",
+     "label_en": "This template is recommended for reporting biopsy specimens, but is not required for accreditation purposes.",
+     "type": "header",
+     "required": true
+    }
+   ]
+  },
+  {
+   "id": "specimen_2",
+   "title": "Preparat",
+   "items": [
+    {
+     "id": "procedure",
+     "label": "Procedura",
+     "label_en": "Procedure",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "needle_biopsy",
+       "label": "Iglena biopsija",
+       "label_en": "Needle biopsy"
+      },
+      {
+       "id": "fine_needle_aspiration",
+       "label": "Aspiraciona biopsija tankom iglom",
+       "label_en": "Fine needle aspiration"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "not_specified",
+       "label": "Nije navedeno",
+       "label_en": "Not specified"
+      }
+     ]
+    },
+    {
+     "id": "specimen_laterality",
+     "label": "Lateralnost preparata",
+     "label_en": "Specimen Laterality",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "not_specified",
+       "label": "Nije navedeno",
+       "label_en": "Not specified"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tumor",
+   "title": "Tumor",
+   "items": [
+    {
+     "id": "tumor_site",
+     "label": "Lokalizacija tumora",
+     "label_en": "Tumor Site",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "specify_tumor_site_location",
+       "label": "Navesti lokalizaciju tumora",
+       "label_en": "Specify tumor site / location",
+       "input": "text"
+      },
+      {
+       "id": "not_specified",
+       "label": "Nije navedeno",
+       "label_en": "Not specified"
+      }
+     ]
+    },
+    {
+     "id": "histologic_type",
+     "label": "Histološki tip",
+     "label_en": "Histologic Type",
+     "type": "multi",
+     "required": true,
+     "note": "A",
+     "options": [
+      {
+       "id": "ductal_carcinoma_in_situ",
+       "label": "Duktalni karcinom in situ (DCIS)",
+       "label_en": "Ductal carcinoma in situ (DCIS)"
+      },
+      {
+       "id": "paget_disease",
+       "label": "Pagetova bolest",
+       "label_en": "Paget disease"
+      },
+      {
+       "id": "encapsulated_papillary_carcino",
+       "label": "Inkapsulirani papilarni karcinom in situ (karakteristike)",
+       "label_en": "Encapsulated papillary carcinoma in situ (features)"
+      },
+      {
+       "id": "solid_papillary_carcinoma_in_s",
+       "label": "Solidni papilarni karcinom in situ (karakteristike)",
+       "label_en": "Solid papillary carcinoma in situ (features)"
+      },
+      {
+       "id": "other_histologic_type_not_list",
+       "label": "Drugi histološki tip koji nije naveden (navesti)",
+       "label_en": "Other histologic type not listed (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "extent_of_dcis_in_this_limited_biopsy_sa",
+     "label": "Proširenost DCIS u ovom ograničenom bioptičkom uzorku u milimetrima (mm)",
+     "label_en": "Extent of DCIS in this Limited Biopsy Sample in Millimeters (mm)",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "exact_measurement",
+       "label": "Tačna mera",
+       "label_en": "Exact measurement",
+       "input": "number",
+       "unit": "mm"
+      },
+      {
+       "id": "at_least",
+       "label": "Najmanje",
+       "label_en": "At least",
+       "input": "number",
+       "unit": "mm"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "architectural_pattern",
+     "label": "Arhitektonski obrazac(i)",
+     "label_en": "Architectural Pattern(s)",
+     "type": "choice",
+     "required": false,
+     "note": "B",
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "solid_papillary_carcinoma_in_s",
+       "label": "Solidni papilarni karcinom in situ",
+       "label_en": "Solid papillary carcinoma in situ"
+      },
+      {
+       "id": "encapsulated_papillary_carcino",
+       "label": "Inkapsulirani papilarni karcinom in situ",
+       "label_en": "Encapsulated papillary carcinoma in situ"
+      },
+      {
+       "id": "paget_disease",
+       "label": "Pagetova bolest (DCIS zahvata kožu bradavice)",
+       "label_en": "Paget disease (DCIS involving nipple skin)"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "nuclear_grade",
+     "label": "Nuklearni gradus",
+     "label_en": "Nuclear Grade",
+     "type": "multi",
+     "required": true,
+     "note": "C",
+     "options": [
+      {
+       "id": "grade_i",
+       "label": "Gradus I (nizak)",
+       "label_en": "Grade I (low)"
+      },
+      {
+       "id": "grade_ii",
+       "label": "Gradus II (intermedijarni)",
+       "label_en": "Grade II (intermediate)"
+      },
+      {
+       "id": "grade_iii",
+       "label": "Gradus III (visok)",
+       "label_en": "Grade III (high)"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "nuclear_grade_comment",
+     "label": "Komentar nuklearnog gradusa",
+     "label_en": "Nuclear Grade Comment",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "necrosis",
+     "label": "Nekroza",
+     "label_en": "Necrosis",
+     "type": "choice",
+     "required": true,
+     "note": "D",
+     "options": [
+      {
+       "id": "not_identified",
+       "label": "Nije identifikovano",
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present_focal",
+       "label": "Prisutna, fokalna (mala žarišta ili nekroza pojedinačnih ćelija)",
+       "label_en": "Present, focal (small foci or single cell necrosis)"
+      },
+      {
+       "id": "present_central",
+       "label": "Prisutna, centralna (ekspanzivna „komedo” nekroza)",
+       "label_en": "Present, central (expansive \"comedo\" necrosis)"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "microcalcifications",
+     "label": "Mikrokalcifikati",
+     "label_en": "Microcalcifications",
+     "type": "multi",
+     "required": false,
+     "note": "E",
+     "options": [
+      {
+       "id": "not_identified",
+       "label": "Nije identifikovano",
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present_in_dcis",
+       "label": "Prisutni u DCIS",
+       "label_en": "Present in DCIS"
+      },
+      {
+       "id": "present_in_non_neoplastic_tiss",
+       "label": "Prisutni u neneoplastičnom tkivu",
+       "label_en": "Present in non-neoplastic tissue"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "additional_lesion",
+     "label": "Dodatne lezije",
+     "label_en": "Additional Lesion(s)",
+     "type": "multi",
+     "required": false,
+     "note": "F",
+     "options": [
+      {
+       "id": "not_identified",
+       "label": "Nije identifikovano",
+       "label_en": "Not identified"
+      },
+      {
+       "id": "lobular_carcinoma_in_situ_clas",
+       "label": "Lobularni karcinom in situ, klasični",
+       "label_en": "Lobular carcinoma in situ, classic"
+      },
+      {
+       "id": "lobular_carcinoma_in_situ_pleo",
+       "label": "Lobularni karcinom in situ, pleomorfni",
+       "label_en": "Lobular carcinoma in situ, pleomorphic"
+      },
+      {
+       "id": "lobular_carcinoma_in_situ",
+       "label": "Lobularni karcinom in situ (navesti)",
+       "label_en": "Lobular carcinoma in situ (specify)",
+       "input": "text"
+      },
+      {
+       "id": "atypical_lobular_hyperplasia",
+       "label": "Atipična lobularna hiperplazija",
+       "label_en": "Atypical lobular hyperplasia"
+      },
+      {
+       "id": "atypical_ductal_hyperplasia",
+       "label": "Atipična duktalna hiperplazija",
+       "label_en": "Atypical ductal hyperplasia"
+      },
+      {
+       "id": "flat_epithelial_atypia",
+       "label": "Ravna epitelna atipija",
+       "label_en": "Flat epithelial atypia"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "additional_lesion_comment",
+     "label": "Komentar dodatnih lezija",
+     "label_en": "Additional Lesion(s) Comment",
+     "type": "text",
+     "required": false
+    }
+   ]
+  },
+  {
+   "id": "special_studies",
+   "title": "Posebne studije",
+   "items": [
+    {
+     "id": "for_hormone_receptor_and_her2_reporting",
+     "label": "Za izveštavanje o hormonskim receptorima i HER2 treba koristiti CAP Breast Biomarker šablon. www.cap.org/cancerprotocols",
+     "label_en": "For hormone receptor and HER2 reporting, the CAP Breast Biomarker Template should be used. www.cap.org/cancerprotocols",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "breast_biomarker_studies",
+     "label": "Analize biomarkera dojke (navesti analize u toku)",
+     "label_en": "Breast Biomarker Studies (specify pending studies)",
+     "type": "text",
+     "required": false
+    }
+   ]
+  },
+  {
+   "id": "comments",
+   "title": "Komentari",
+   "items": [
+    {
+     "id": "comment",
+     "label": "Komentar(i)",
+     "label_en": "Comment(s)",
+     "type": "text",
+     "required": true
+    }
+   ]
+  }
+ ]
+}

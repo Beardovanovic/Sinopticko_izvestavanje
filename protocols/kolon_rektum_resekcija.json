@@ -6,6 +6,9 @@
   "version": "4.4.0.1-sr1",
   "staging": "AJCC 8",
   "summary": "tnm",
+  "category": "Gastrointestinalni trakt",
+  "kind": "Resekcija",
+  "cap_file": "ColoRectal_4.4.0.1.REL_CAPCP.docx",
   "notes": {
     "A": {
       "title": "Mezorektalni omotač",

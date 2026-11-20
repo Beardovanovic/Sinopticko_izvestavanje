@@ -16,7 +16,13 @@ from typing import Any
 
 from . import calculators
 
-CHOICE, MULTI, TEXT, NUMBER = "choice", "multi", "text", "number"
+CHOICE, MULTI, TEXT, NUMBER, HEADER = "choice", "multi", "text", "number", "header"
+
+
+# organ-system groups of the protocol picker, in display order
+CATEGORY_ORDER = ["Dojka", "Gastrointestinalni trakt", "Ginekologija", "Kosti i meka tkiva",
+                  "Genitourinarni trakt", "Grudni koš", "Glava i vrat", "Koža", "Endokrini sistem",
+                  "Centralni nervni sistem", "Hematologija", "Oko", "Pedijatrija", "Opšti"]
 
 
 @dataclass
@@ -27,6 +33,7 @@ class Option:
     unit: str | None = None
     render: str = "label_value"   # "label_value" -> "Label: 12 mm"; "value" -> "12 mm"
     code: str | None = None       # short code used in summaries (e.g. pT1c)
+    label_en: str | None = None   # original CAP wording (for review / export)
 
 
 @dataclass
@@ -44,6 +51,7 @@ class Item:
     report_label: str | None = None
     report_sep: str = ": "        # separator between label and value in the report
     check: str | None = None      # name of a consistency check in calculators.CHECKS
+    label_en: str | None = None   # original CAP wording
 
     def option(self, opt_id: str) -> Option | None:
         return next((o for o in self.options if o.id == opt_id), None)
@@ -55,6 +63,7 @@ class Section:
     title: str
     items: list[Item]
     show_if: dict | None = None
+    note: str | None = None
 
 
 @dataclass
@@ -68,6 +77,10 @@ class Protocol:
     summary: str | None
     sections: list[Section]
     notes: dict = field(default_factory=dict)   # letter -> {"title", "text" (markdown)}
+    category: str = "Ostalo"                     # organ system, for the protocol picker
+    cap_file: str | None = None                  # CAP .docx file name (explanatory notes source)
+    kind: str = "Resekcija"                      # Resekcija / Biopsija / Biomarkeri
+    auto_converted: bool = False                 # machine-converted from CAP docx, needs expert review
 
     # ---------------------------------------------------------------- loading
     @classmethod
@@ -77,13 +90,16 @@ class Protocol:
         for s in data["sections"]:
             items = []
             for it in s["items"]:
-                opts = [Option(**o) for o in it.get("options", [])]
-                items.append(Item(**{**it, "options": opts}))
+                opts = [Option(**_known(Option, o)) for o in it.get("options", [])]
+                items.append(Item(**{**_known(Item, it), "options": opts}))
             sections.append(Section(id=s["id"], title=s["title"], items=items,
-                                    show_if=s.get("show_if")))
+                                    show_if=s.get("show_if"), note=s.get("note")))
         p = cls(id=data["id"], title=data["title"], report_title=data["report_title"],
                 source=data["source"], version=data["version"], staging=data["staging"],
-                summary=data.get("summary"), sections=sections, notes=data.get("notes", {}))
+                summary=data.get("summary"), sections=sections, notes=data.get("notes", {}),
+                category=data.get("category", "Ostalo"), cap_file=data.get("cap_file"),
+                kind=data.get("kind", "Resekcija"),
+                auto_converted=bool(data.get("auto_converted", False)))
         p._check()
         return p
 
@@ -95,7 +111,7 @@ class Protocol:
             seen.add(it.id)
             if it.type in (CHOICE, MULTI) and not it.options:
                 raise ValueError(f"{self.id}: item {it.id} has no options")
-            if it.note and it.note not in self.notes:
+            if it.note and self.notes and it.note not in self.notes:
                 raise ValueError(f"{self.id}: item {it.id} references unknown note {it.note}")
             if it.check and it.check not in calculators.CHECKS:
                 raise ValueError(f"{self.id}: unknown check {it.check}")
@@ -272,7 +288,15 @@ def evaluate(cond: dict | None, answers: dict, protocol: Protocol | None = None)
     raise ValueError(f"Bad condition: {cond}")
 
 
+def _known(cls, d: dict) -> dict:
+    """Keep only keys the dataclass knows (protocol files may carry extra metadata)."""
+    names = cls.__dataclass_fields__.keys()
+    return {k: v for k, v in d.items() if k in names}
+
+
 def is_answered(it: Item, answers: dict) -> bool:
+    if it.type == HEADER:
+        return True
     val = answers.get(it.id)
     if it.type == CHOICE:
         if not val:
@@ -314,6 +338,8 @@ def _option_text(it: Item, opt: Option, answers: dict) -> str:
 
 
 def format_value(it: Item, answers: dict) -> str | None:
+    if it.type == HEADER:
+        return None
     val = answers.get(it.id)
     if it.type == CHOICE:
         opt = it.option(val) if val else None

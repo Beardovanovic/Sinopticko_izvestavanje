@@ -1,0 +1,2224 @@
+{
+ "id": "colorectal_bmk",
+ "title": "Kolon i rektum – biomarkeri",
+ "report_title": "Sinoptički izveštaj: kolon i rektum – biomarkeri",
+ "source": "CAP ColoRectal.Bmk 1.3.0.0",
+ "version": "1.3.0.0-sr1-auto",
+ "staging": "",
+ "summary": null,
+ "category": "Gastrointestinalni trakt",
+ "kind": "Biomarkeri",
+ "cap_file": "ColoRectal.Bmk_1.3.0.0.REL_CAPCP.docx",
+ "auto_converted": true,
+ "notes": {},
+ "sections": [
+  {
+   "id": "results",
+   "title": "Rezultati",
+   "items": [
+    {
+     "id": "mismatch_repair",
+     "label": "Mismatch repair",
+     "label_en": "Mismatch Repair",
+     "type": "header",
+     "required": true,
+     "note": "A"
+    },
+    {
+     "id": "immunohistochemistry_testing_for_mismatc",
+     "label": "Imunohistohemijsko (IHH) testiranje mismatch repair (MMR) proteina",
+     "label_en": "Immunohistochemistry (IHC) Testing for Mismatch Repair (MMR) Proteins",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "background_nonneoplastic_tissu",
+       "label": "Okolno neneoplastično tkivo / unutrašnja kontrola sa očuvanom nuklearnom ekspresijom",
+       "label_en": "Background nonneoplastic tissue / internal control with intact nuclear expression"
+      }
+     ]
+    },
+    {
+     "id": "mlh1_result",
+     "label": "Rezultat MLH1",
+     "label_en": "MLH1 Result",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "intact_nuclear_expression",
+       "label": "Očuvana nuklearna ekspresija",
+       "label_en": "Intact nuclear expression"
+      },
+      {
+       "id": "loss_of_nuclear_expression",
+       "label": "Gubitak nuklearne ekspresije",
+       "label_en": "Loss of nuclear expression"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "msh2_result",
+     "label": "Rezultat MSH2",
+     "label_en": "MSH2 Result",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "intact_nuclear_expression",
+       "label": "Očuvana nuklearna ekspresija",
+       "label_en": "Intact nuclear expression"
+      },
+      {
+       "id": "loss_of_nuclear_expression",
+       "label": "Gubitak nuklearne ekspresije",
+       "label_en": "Loss of nuclear expression"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "msh6_result",
+     "label": "Rezultat MSH6",
+     "label_en": "MSH6 Result",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "intact_nuclear_expression",
+       "label": "Očuvana nuklearna ekspresija",
+       "label_en": "Intact nuclear expression"
+      },
+      {
+       "id": "loss_of_nuclear_expression",
+       "label": "Gubitak nuklearne ekspresije",
+       "label_en": "Loss of nuclear expression"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "pms2_result",
+     "label": "Rezultat PMS2",
+     "label_en": "PMS2 Result",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "intact_nuclear_expression",
+       "label": "Očuvana nuklearna ekspresija",
+       "label_en": "Intact nuclear expression"
+      },
+      {
+       "id": "loss_of_nuclear_expression",
+       "label": "Gubitak nuklearne ekspresije",
+       "label_en": "Loss of nuclear expression"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "ihc_interpretation",
+     "label": "Interpretacija IHH",
+     "label_en": "IHC Interpretation",
+     "type": "choice",
+     "required": false,
+     "show_if": {
+      "item": "immunohistochemistry_testing_for_mismatc",
+      "in": [
+       "background_nonneoplastic_tissu"
+      ]
+     },
+     "options": [
+      {
+       "id": "no_loss_of_nuclear_expression",
+       "label": "Bez gubitka nuklearne ekspresije MMR proteina: niska verovatnoća MSI-H",
+       "label_en": "No loss of nuclear expression of MMR proteins: low probability of MSI-H"
+      },
+      {
+       "id": "loss_of_nuclear_expression_of",
+       "label": "Gubitak nuklearne ekspresije MLH1 i PMS2: indikovano je testiranje metilacije promotora MLH1 i/ili mutacije BRAF (prisustvo mutacije BRAF V600E i/ili metilacije MLH1 ukazuje da je tumor sporadičan i da germinativna evaluacija verovatno nije indikovana; odsustvo i metilacije MLH1 i mutacije BRAF V600E ukazuje na mogućnost Linčovog sindroma, pa može biti indikovano sekvenciranje i/ili testiranje velikih delecija / duplikacija germinativnog MLH1)",
+       "label_en": "Loss of nuclear expression of MLH1 and PMS2: testing for methylation of the MLH1 promoter and / or mutation of BRAF is indicated (the presence of a BRAF V600E mutation and / or MLH1 methylation suggests that the tumor is sporadic and germline evaluation is probably not indicated; absence of both MLH1 methylation and of BRAF V600E mutation suggests the possibility of Lynch syndrome and sequencing and / or large deletion / duplication testing of germline MLH1 may be indicated)"
+      },
+      {
+       "id": "loss_of_nuclear_expression_of_2",
+       "label": "Gubitak nuklearne ekspresije MSH2 i MSH6: visoka verovatnoća Linčovog sindroma (može biti indikovano sekvenciranje i/ili testiranje velikih delecija / duplikacija germinativnog MSH2, a ako je negativno, i germinativnog MSH6)",
+       "label_en": "Loss of nuclear expression of MSH2 and MSH6: high probability of Lynch syndrome (sequencing and / or large deletion / duplication testing of germline MSH2 may be indicated and, if negative, sequencing and / or large deletion / duplication testing of germline MSH6 may be indicated)"
+      },
+      {
+       "id": "loss_of_nuclear_expression_of_3",
+       "label": "Gubitak nuklearne ekspresije samo MSH6: visoka verovatnoća Linčovog sindroma (može biti indikovano sekvenciranje i/ili testiranje velikih delecija / duplikacija germinativnog MSH6)",
+       "label_en": "Loss of nuclear expression of MSH6 only: high probability of Lynch syndrome (sequencing and / or large deletion / duplication testing of germline MSH6 may be indicated)"
+      },
+      {
+       "id": "loss_of_nuclear_expression_of_4",
+       "label": "Gubitak nuklearne ekspresije samo PMS2: visoka verovatnoća Linčovog sindroma (može biti indikovano sekvenciranje i/ili testiranje velikih delecija / duplikacija germinativnog PMS2)",
+       "label_en": "Loss of nuclear expression of PMS2 only: high probability of Lynch syndrome (sequencing and / or large deletion / duplication testing of germline PMS2 may be indicated)"
+      }
+     ]
+    },
+    {
+     "id": "microsatellite_instability",
+     "label": "Mikrosatelitska nestabilnost (MSI)",
+     "label_en": "Microsatellite Instability (MSI)",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "msi_stable",
+       "label": "MSI-stabilan (MSS)",
+       "label_en": "MSI-Stable (MSS)"
+      },
+      {
+       "id": "msi_low_1_29_of_the_national_c",
+       "label": "MSI-nizak (MSI-L) – 1–29% markera Nacionalnog instituta za rak (NCI) ili mononukleotidnih markera pokazuje nestabilnost",
+       "label_en": "MSI-Low (MSI-L) – 1-29% of the National Cancer Institute (NCI) or mononucleotide markers exhibit instability"
+      },
+      {
+       "id": "msi_low_1_of_the_nci_or_mononu",
+       "label": "MSI-nizak (MSI-L) – 1 od NCI ili mononukleotidnih markera pokazuje nestabilnost",
+       "label_en": "MSI-Low (MSI-L) – 1 of the NCI or mononucleotide markers exhibits instability"
+      },
+      {
+       "id": "msi_low_other",
+       "label": "MSI-nizak (MSI-L) – drugo (navesti)",
+       "label_en": "MSI-Low (MSI-L) – other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "msi_high_greater_than_equal_to",
+       "label": "MSI-visok (MSI-H) – 30% ili više NCI ili mononukleotidnih markera pokazuje nestabilnost",
+       "label_en": "MSI-High (MSI-H) – greater than equal to 30% of the NCI or mononucleotide markers exhibit instability"
+      },
+      {
+       "id": "msi_high_2_or_more_of_the_nci",
+       "label": "MSI-visok (MSI-H) – 2 ili više NCI ili mononukleotidnih markera pokazuje nestabilnost",
+       "label_en": "MSI-High (MSI-H) – 2 or more of the NCI or mononucleotide markers exhibit instability"
+      },
+      {
+       "id": "msi_high_other",
+       "label": "MSI-visok (MSI-H) – drugo (navesti)",
+       "label_en": "MSI-High (MSI-H) – other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "msi_cannot_be_determined",
+       "label": "MSI – ne može se odrediti",
+       "label_en": "MSI-Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "loci_testing",
+     "label": "Testiranje lokusa",
+     "label_en": "Loci Testing",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "mononucleotide_panel",
+       "label": "Mononukleotidni panel",
+       "label_en": "Mononucleotide Panel"
+      },
+      {
+       "id": "nci_panel",
+       "label": "NCI panel",
+       "label_en": "NCI Panel"
+      }
+     ]
+    },
+    {
+     "id": "bat_25",
+     "label": "BAT-25",
+     "label_en": "BAT-25",
+     "type": "choice",
+     "required": false,
+     "show_if": {
+      "item": "loci_testing",
+      "in": [
+       "mononucleotide_panel"
+      ]
+     },
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      },
+      {
+       "id": "not_performed",
+       "label": "Nije urađeno",
+       "label_en": "Not performed"
+      }
+     ]
+    },
+    {
+     "id": "bat_26",
+     "label": "BAT-26",
+     "label_en": "BAT-26",
+     "type": "choice",
+     "required": false,
+     "show_if": {
+      "item": "loci_testing",
+      "in": [
+       "mononucleotide_panel"
+      ]
+     },
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      },
+      {
+       "id": "not_performed",
+       "label": "Nije urađeno",
+       "label_en": "Not performed"
+      }
+     ]
+    },
+    {
+     "id": "nr_21",
+     "label": "NR-21",
+     "label_en": "NR-21",
+     "type": "choice",
+     "required": false,
+     "show_if": {
+      "item": "loci_testing",
+      "in": [
+       "mononucleotide_panel"
+      ]
+     },
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      },
+      {
+       "id": "not_performed",
+       "label": "Nije urađeno",
+       "label_en": "Not performed"
+      }
+     ]
+    },
+    {
+     "id": "nr_24",
+     "label": "NR-24",
+     "label_en": "NR-24",
+     "type": "choice",
+     "required": false,
+     "show_if": {
+      "item": "loci_testing",
+      "in": [
+       "mononucleotide_panel"
+      ]
+     },
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      },
+      {
+       "id": "not_performed",
+       "label": "Nije urađeno",
+       "label_en": "Not performed"
+      }
+     ]
+    },
+    {
+     "id": "mono_27",
+     "label": "Mono-27",
+     "label_en": "Mono-27",
+     "type": "choice",
+     "required": false,
+     "show_if": {
+      "item": "loci_testing",
+      "in": [
+       "mononucleotide_panel"
+      ]
+     },
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      },
+      {
+       "id": "not_performed",
+       "label": "Nije urađeno",
+       "label_en": "Not performed"
+      }
+     ]
+    },
+    {
+     "id": "bat_25_2",
+     "label": "BAT-25",
+     "label_en": "BAT-25",
+     "type": "choice",
+     "required": false,
+     "show_if": {
+      "item": "loci_testing",
+      "in": [
+       "nci_panel"
+      ]
+     },
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      },
+      {
+       "id": "not_performed",
+       "label": "Nije urađeno",
+       "label_en": "Not performed"
+      }
+     ]
+    },
+    {
+     "id": "bat_26_2",
+     "label": "BAT-26",
+     "label_en": "BAT-26",
+     "type": "choice",
+     "required": false,
+     "show_if": {
+      "item": "loci_testing",
+      "in": [
+       "nci_panel"
+      ]
+     },
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      },
+      {
+       "id": "not_performed",
+       "label": "Nije urađeno",
+       "label_en": "Not performed"
+      }
+     ]
+    },
+    {
+     "id": "d2s123",
+     "label": "D2S123",
+     "label_en": "D2S123",
+     "type": "choice",
+     "required": false,
+     "show_if": {
+      "item": "loci_testing",
+      "in": [
+       "nci_panel"
+      ]
+     },
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      },
+      {
+       "id": "not_performed",
+       "label": "Nije urađeno",
+       "label_en": "Not performed"
+      }
+     ]
+    },
+    {
+     "id": "d5s346",
+     "label": "D5S346",
+     "label_en": "D5S346",
+     "type": "choice",
+     "required": false,
+     "show_if": {
+      "item": "loci_testing",
+      "in": [
+       "nci_panel"
+      ]
+     },
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      },
+      {
+       "id": "not_performed",
+       "label": "Nije urađeno",
+       "label_en": "Not performed"
+      }
+     ]
+    },
+    {
+     "id": "d17s250",
+     "label": "D17S250",
+     "label_en": "D17S250",
+     "type": "choice",
+     "required": false,
+     "show_if": {
+      "item": "loci_testing",
+      "in": [
+       "nci_panel"
+      ]
+     },
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      },
+      {
+       "id": "not_performed",
+       "label": "Nije urađeno",
+       "label_en": "Not performed",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "other_markers_tested",
+     "label": "Drugi testirani markeri (ponoviti po potrebi)",
+     "label_en": "Other Markers Tested (repeat as needed)",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "specify_marker",
+     "label": "Navesti marker",
+     "label_en": "Specify Marker",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "mlh1_promoter_methylation",
+     "label": "Metilacija promotora MLH1",
+     "label_en": "MLH1 Promoter Methylation",
+     "type": "header",
+     "required": true,
+     "note": "B"
+    },
+    {
+     "id": "mlh1_promoter_methylation_analysis",
+     "label": "Analiza metilacije promotora MLH1",
+     "label_en": "MLH1 Promoter Methylation Analysis",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "mlh1_promoter_hypermethylation",
+       "label": "Hipermetilacija promotora MLH1 prisutna",
+       "label_en": "MLH1 promoter hypermethylation present"
+      },
+      {
+       "id": "mlh1_promoter_hypermethylation_2",
+       "label": "Hipermetilacija promotora MLH1 odsutna",
+       "label_en": "MLH1 promoter hypermethylation absent"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "kras",
+   "title": "KRAS",
+   "items": [
+    {
+     "id": "kras_mutational_analysis",
+     "label": "Mutaciona analiza KRAS",
+     "label_en": "KRAS Mutational Analysis",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "no_mutation_detected",
+       "label": "Mutacija nije detektovana",
+       "label_en": "No mutation detected"
+      },
+      {
+       "id": "mutation_identified",
+       "label": "Identifikovana mutacija(e)",
+       "label_en": "Mutation(s) identified"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "codon_12",
+     "label": "Kodon 12",
+     "label_en": "Codon 12",
+     "type": "choice",
+     "required": false,
+     "show_if": {
+      "item": "kras_mutational_analysis",
+      "in": [
+       "mutation_identified"
+      ]
+     },
+     "options": [
+      {
+       "id": "gly12asp",
+       "label": "Gly12Asp (GGT>GAT)",
+       "label_en": "Gly12Asp (GGT>GAT)"
+      },
+      {
+       "id": "gly12val",
+       "label": "Gly12Val (GGT>GTT)",
+       "label_en": "Gly12Val (GGT>GTT)"
+      },
+      {
+       "id": "gly12cys",
+       "label": "Gly12Cys (GGT>TGT)",
+       "label_en": "Gly12Cys (GGT>TGT)"
+      },
+      {
+       "id": "gly12ser",
+       "label": "Gly12Ser (GGT>AGT)",
+       "label_en": "Gly12Ser (GGT>AGT)"
+      },
+      {
+       "id": "gly12ala",
+       "label": "Gly12Ala (GGT>GCT)",
+       "label_en": "Gly12Ala (GGT>GCT)"
+      },
+      {
+       "id": "gly12arg",
+       "label": "Gly12Arg (GGT>CGT)",
+       "label_en": "Gly12Arg (GGT>CGT)"
+      },
+      {
+       "id": "codon_12_mutation_not_otherwis",
+       "label": "Mutacija kodona 12, bez daljeg određenja",
+       "label_en": "Codon 12 mutation, not otherwise specified"
+      },
+      {
+       "id": "other_codon_12_mutation",
+       "label": "Druga mutacija kodona 12 (navesti)",
+       "label_en": "Other codon 12 mutation (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "codon_13",
+     "label": "Kodon 13",
+     "label_en": "Codon 13",
+     "type": "choice",
+     "required": false,
+     "show_if": {
+      "item": "kras_mutational_analysis",
+      "in": [
+       "mutation_identified"
+      ]
+     },
+     "options": [
+      {
+       "id": "gly13asp",
+       "label": "Gly13Asp (GGC>GAC)",
+       "label_en": "Gly13Asp (GGC>GAC)"
+      },
+      {
+       "id": "gly13arg",
+       "label": "Gly13Arg (GGC>CGC)",
+       "label_en": "Gly13Arg (GGC>CGC)"
+      },
+      {
+       "id": "gly13cys",
+       "label": "Gly13Cys (GGC>TGC)",
+       "label_en": "Gly13Cys (GGC>TGC)"
+      },
+      {
+       "id": "gly13ala",
+       "label": "Gly13Ala (GGC>GCC)",
+       "label_en": "Gly13Ala (GGC>GCC)"
+      },
+      {
+       "id": "gly13val",
+       "label": "Gly13Val (GGC>GTC)",
+       "label_en": "Gly13Val (GGC>GTC)"
+      },
+      {
+       "id": "codon_13_mutation_not_otherwis",
+       "label": "Mutacija kodona 13, bez daljeg određenja",
+       "label_en": "Codon 13 mutation, not otherwise specified"
+      },
+      {
+       "id": "other_codon_13_mutation",
+       "label": "Druga mutacija kodona 13 (navesti)",
+       "label_en": "Other codon 13 mutation (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "codon_61",
+     "label": "Kodon 61",
+     "label_en": "Codon 61",
+     "type": "choice",
+     "required": false,
+     "show_if": {
+      "item": "kras_mutational_analysis",
+      "in": [
+       "mutation_identified"
+      ]
+     },
+     "options": [
+      {
+       "id": "gln61leu",
+       "label": "Gln61Leu (CAA>CTA)",
+       "label_en": "Gln61Leu (CAA>CTA)"
+      },
+      {
+       "id": "gln61his",
+       "label": "Gln61His (CAA>CAC)",
+       "label_en": "Gln61His (CAA>CAC)"
+      },
+      {
+       "id": "codon_61_mutation_not_otherwis",
+       "label": "Mutacija kodona 61, bez daljeg određenja",
+       "label_en": "Codon 61 mutation, not otherwise specified"
+      },
+      {
+       "id": "other_codon_61_mutation",
+       "label": "Druga mutacija kodona 61 (navesti)",
+       "label_en": "Other codon 61 mutation (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "codon_146",
+     "label": "Kodon 146",
+     "label_en": "Codon 146",
+     "type": "choice",
+     "required": false,
+     "show_if": {
+      "item": "kras_mutational_analysis",
+      "in": [
+       "mutation_identified"
+      ]
+     },
+     "options": [
+      {
+       "id": "ala146thr",
+       "label": "Ala146Thr (G436A) (GCA>ACA)",
+       "label_en": "Ala146Thr (G436A) (GCA>ACA)"
+      },
+      {
+       "id": "codon_146_mutation_not_otherwi",
+       "label": "Mutacija kodona 146, bez daljeg određenja",
+       "label_en": "Codon 146 mutation, not otherwise specified"
+      },
+      {
+       "id": "other_codon_146_mutation",
+       "label": "Druga mutacija kodona 146 (navesti)",
+       "label_en": "Other codon 146 mutation (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "other_codon",
+     "label": "Drugi kodon (navesti)",
+     "label_en": "Other Codon (specify)",
+     "type": "text",
+     "required": false,
+     "show_if": {
+      "item": "kras_mutational_analysis",
+      "in": [
+       "mutation_identified"
+      ]
+     }
+    },
+    {
+     "id": "codons_assessed",
+     "label": "Analizirani kodoni",
+     "label_en": "Codons Assessed",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    }
+   ],
+   "note": "C"
+  },
+  {
+   "id": "nras",
+   "title": "NRAS",
+   "items": [
+    {
+     "id": "nras_mutational_analysis",
+     "label": "Mutaciona analiza NRAS",
+     "label_en": "NRAS Mutational Analysis",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "no_mutation_detected",
+       "label": "Mutacija nije detektovana",
+       "label_en": "No mutation detected"
+      },
+      {
+       "id": "mutation_identified",
+       "label": "Identifikovana mutacija(e)",
+       "label_en": "Mutation(s) identified"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "codon_12_2",
+     "label": "Kodon 12",
+     "label_en": "Codon 12",
+     "type": "choice",
+     "required": false,
+     "show_if": {
+      "item": "nras_mutational_analysis",
+      "in": [
+       "mutation_identified"
+      ]
+     },
+     "options": [
+      {
+       "id": "gly12asp",
+       "label": "Gly12Asp (GGT>GAT)",
+       "label_en": "Gly12Asp (GGT>GAT)"
+      },
+      {
+       "id": "gly12val",
+       "label": "Gly12Val (GGT>GTT)",
+       "label_en": "Gly12Val (GGT>GTT)"
+      },
+      {
+       "id": "gly12cys",
+       "label": "Gly12Cys (GGT>TGT)",
+       "label_en": "Gly12Cys (GGT>TGT)"
+      },
+      {
+       "id": "gly12ser",
+       "label": "Gly12Ser (GGT>AGT)",
+       "label_en": "Gly12Ser (GGT>AGT)"
+      },
+      {
+       "id": "gly12ala",
+       "label": "Gly12Ala (GGT>GCT)",
+       "label_en": "Gly12Ala (GGT>GCT)"
+      },
+      {
+       "id": "gly12arg",
+       "label": "Gly12Arg (GGT>CGT)",
+       "label_en": "Gly12Arg (GGT>CGT)"
+      },
+      {
+       "id": "codon_12_mutation_not_otherwis",
+       "label": "Mutacija kodona 12, bez daljeg određenja",
+       "label_en": "Codon 12 mutation, not otherwise specified"
+      },
+      {
+       "id": "other_codon_12_mutation",
+       "label": "Druga mutacija kodona 12 (navesti)",
+       "label_en": "Other codon 12 mutation (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "codon_13_2",
+     "label": "Kodon 13",
+     "label_en": "Codon 13",
+     "type": "choice",
+     "required": false,
+     "show_if": {
+      "item": "nras_mutational_analysis",
+      "in": [
+       "mutation_identified"
+      ]
+     },
+     "options": [
+      {
+       "id": "gly13asp",
+       "label": "Gly13Asp (GGC>GAC)",
+       "label_en": "Gly13Asp (GGC>GAC)"
+      },
+      {
+       "id": "gly13arg",
+       "label": "Gly13Arg (GGC>CGC)",
+       "label_en": "Gly13Arg (GGC>CGC)"
+      },
+      {
+       "id": "gly13cys",
+       "label": "Gly13Cys (GGC>TGC)",
+       "label_en": "Gly13Cys (GGC>TGC)"
+      },
+      {
+       "id": "gly13ala",
+       "label": "Gly13Ala (GGC>GCC)",
+       "label_en": "Gly13Ala (GGC>GCC)"
+      },
+      {
+       "id": "gly13val",
+       "label": "Gly13Val (GGC>GTC)",
+       "label_en": "Gly13Val (GGC>GTC)"
+      },
+      {
+       "id": "codon_13_mutation_not_otherwis",
+       "label": "Mutacija kodona 13, bez daljeg određenja",
+       "label_en": "Codon 13 mutation, not otherwise specified"
+      },
+      {
+       "id": "other_codon_13_mutation",
+       "label": "Druga mutacija kodona 13 (navesti)",
+       "label_en": "Other codon 13 mutation (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "codon_61_2",
+     "label": "Kodon 61",
+     "label_en": "Codon 61",
+     "type": "choice",
+     "required": false,
+     "show_if": {
+      "item": "nras_mutational_analysis",
+      "in": [
+       "mutation_identified"
+      ]
+     },
+     "options": [
+      {
+       "id": "gln61lys",
+       "label": "Gln61Lys (CAA>AAA)",
+       "label_en": "Gln61Lys (CAA>AAA)"
+      },
+      {
+       "id": "gln61arg",
+       "label": "Gln61Arg (CAA>CGA)",
+       "label_en": "Gln61Arg (CAA>CGA)"
+      },
+      {
+       "id": "codon_61_mutation_not_otherwis",
+       "label": "Mutacija kodona 61, bez daljeg određenja",
+       "label_en": "Codon 61 mutation, not otherwise specified"
+      },
+      {
+       "id": "other_codon_61_mutation",
+       "label": "Druga mutacija kodona 61 (navesti)",
+       "label_en": "Other codon 61 mutation (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "codon_146_2",
+     "label": "Kodon 146",
+     "label_en": "Codon 146",
+     "type": "choice",
+     "required": false,
+     "show_if": {
+      "item": "nras_mutational_analysis",
+      "in": [
+       "mutation_identified"
+      ]
+     },
+     "options": [
+      {
+       "id": "ala146thr",
+       "label": "Ala146Thr (G436A) (GCA>ACA)",
+       "label_en": "Ala146Thr (G436A) (GCA>ACA)"
+      },
+      {
+       "id": "codon_146_mutation_not_otherwi",
+       "label": "Mutacija kodona 146, bez daljeg određenja",
+       "label_en": "Codon 146 mutation, not otherwise specified"
+      },
+      {
+       "id": "other_codon_146_mutation",
+       "label": "Druga mutacija kodona 146 (navesti)",
+       "label_en": "Other codon 146 mutation (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "other_codon_2",
+     "label": "Drugi kodon (navesti)",
+     "label_en": "Other Codon (specify)",
+     "type": "text",
+     "required": false,
+     "show_if": {
+      "item": "nras_mutational_analysis",
+      "in": [
+       "mutation_identified"
+      ]
+     }
+    },
+    {
+     "id": "codons_assessed_2",
+     "label": "Analizirani kodoni",
+     "label_en": "Codons Assessed",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    }
+   ],
+   "note": "C"
+  },
+  {
+   "id": "braf",
+   "title": "BRAF",
+   "items": [
+    {
+     "id": "braf_cytoplasmic_expression",
+     "label": "Citoplazmatska ekspresija BRAF (imunohistohemijom)",
+     "label_en": "BRAF Cytoplasmic Expression (by immunohistochemistry)",
+     "type": "choice",
+     "required": false,
+     "note": "B",
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "braf_mutational_analysis",
+     "label": "Mutaciona analiza BRAF",
+     "label_en": "BRAF Mutational Analysis",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "no_mutations_detected",
+       "label": "Mutacije nisu detektovane",
+       "label_en": "No mutations detected"
+      },
+      {
+       "id": "braf_v600e_mutation",
+       "label": "Mutacija BRAF V600E (c.1799 T>A)",
+       "label_en": "BRAF V600E (c.1799 T>A) mutation"
+      },
+      {
+       "id": "other_braf_mutation_identified",
+       "label": "Identifikovana druga mutacija BRAF (navesti)",
+       "label_en": "Other BRAF mutation identified (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "braf_mutations_assessed",
+     "label": "Analizirane mutacije BRAF",
+     "label_en": "BRAF Mutations Assessed",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "other_braf_v600_mutation",
+       "label": "Druga mutacija BRAF V600 (navesti)",
+       "label_en": "Other BRAF V600 mutation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    }
+   ],
+   "note": "B"
+  },
+  {
+   "id": "pik3ca",
+   "title": "PIK3CA",
+   "items": [
+    {
+     "id": "pik3ca_mutational_analysis",
+     "label": "Mutaciona analiza PIK3CA",
+     "label_en": "PIK3CA Mutational Analysis",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "no_mutations_detected",
+       "label": "Mutacije nisu detektovane",
+       "label_en": "No mutations detected"
+      },
+      {
+       "id": "exon_9_mutation_present",
+       "label": "Prisutna mutacija egzona 9 (navesti)",
+       "label_en": "Exon 9 mutation present (specify)",
+       "input": "text"
+      },
+      {
+       "id": "exon_20_mutation_present",
+       "label": "Prisutna mutacija egzona 20 (navesti)",
+       "label_en": "Exon 20 mutation present (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    }
+   ],
+   "note": "D"
+  },
+  {
+   "id": "pten",
+   "title": "PTEN",
+   "items": [
+    {
+     "id": "pten_expression",
+     "label": "Ekspresija PTEN (imunohistohemijom)",
+     "label_en": "PTEN Expression (by immunohistochemistry)",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "positive_cytoplasmic_and_or_nu",
+       "label": "Pozitivna citoplazmatska i/ili nuklearna ekspresija",
+       "label_en": "Positive cytoplasmic and / or nuclear expression"
+      },
+      {
+       "id": "negative_for_cytoplasmic_and_n",
+       "label": "Negativno na citoplazmatsku i nuklearnu ekspresiju",
+       "label_en": "Negative for cytoplasmic and nuclear expression"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "pten_mutational_analysis",
+     "label": "Mutaciona analiza PTEN",
+     "label_en": "PTEN Mutational Analysis",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "no_mutations_detected",
+       "label": "Mutacije nisu detektovane",
+       "label_en": "No mutations detected"
+      },
+      {
+       "id": "exon_1_9_mutation_present",
+       "label": "Prisutna mutacija egzona 1–9 (navesti)",
+       "label_en": "Exon 1-9 mutation present (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "multiparameter_gene_expression_protein_e",
+     "label": "Multiparametarski test genske / proteinske ekspresije",
+     "label_en": "Multiparameter Gene Expression / Protein Expression Assay",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "specify_type",
+     "label": "Navesti tip",
+     "label_en": "Specify Type",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "results",
+     "label": "Rezultati",
+     "label_en": "Results",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "low_risk",
+       "label": "Nizak rizik",
+       "label_en": "Low risk"
+      },
+      {
+       "id": "moderate_risk",
+       "label": "Umeren rizik",
+       "label_en": "Moderate risk"
+      },
+      {
+       "id": "high_risk",
+       "label": "Visok rizik",
+       "label_en": "High risk"
+      }
+     ]
+    },
+    {
+     "id": "recurrence_score",
+     "label": "Recurrence skor",
+     "label_en": "Recurrence Score",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "her2",
+     "label": "HER2",
+     "label_en": "HER2",
+     "type": "header",
+     "required": true,
+     "note": "F"
+    },
+    {
+     "id": "test_performed",
+     "label": "Urađeni testovi",
+     "label_en": "Test(s) Performed",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "her2",
+       "label": "HER2 (imunohistohemijom)",
+       "label_en": "HER2 (by immunohistochemistry)"
+      },
+      {
+       "id": "her2_2",
+       "label": "HER2 (ERBB2) (in situ hibridizacijom)",
+       "label_en": "HER2 (ERBB2) (by in situ hybridization)"
+      },
+      {
+       "id": "her2_3",
+       "label": "HER2 (ERBB2) (genomskim testom na amplifikaciju ili mutaciju)",
+       "label_en": "HER2 (ERBB2) (by genomic test for amplification or mutation)"
+      }
+     ]
+    },
+    {
+     "id": "her2_by_ihc",
+     "label": "HER2 imunohistohemijom",
+     "label_en": "HER2 by IHC",
+     "type": "header",
+     "required": true,
+     "show_if": {
+      "item": "test_performed",
+      "in": [
+       "her2"
+      ]
+     }
+    },
+    {
+     "id": "results_2",
+     "label": "Rezultati",
+     "label_en": "Results",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "negative",
+       "label": "Negativan (skor 0)",
+       "label_en": "Negative (Score 0)"
+      },
+      {
+       "id": "negative_2",
+       "label": "Negativan (skor 1+)",
+       "label_en": "Negative (Score 1+)"
+      },
+      {
+       "id": "equivocal",
+       "label": "Granično (skor 2+)",
+       "label_en": "Equivocal (Score 2+)"
+      },
+      {
+       "id": "positive",
+       "label": "Pozitivan (skor 3+)",
+       "label_en": "Positive (Score 3+)"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "scoring_system",
+     "label": "Sistem bodovanja",
+     "label_en": "Scoring System",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "asco_cap_her2_breast_cancer_20",
+       "label": "ASCO / CAP HER2 karcinom dojke 2018",
+       "label_en": "ASCO / CAP HER2 Breast Cancer 2018"
+      },
+      {
+       "id": "cap_ascp_asco_her2_gastroesoph",
+       "label": "CAP / ASCP / ASCO HER2 gastroezofagealni adenokarcinom 2016 (tzv. Ventana)",
+       "label_en": "CAP / ASCP / ASCO HER2 Gastroesophageal Adenocarcinoma 2016 (aka Ventana)",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "staining_intensity",
+     "label": "Intenzitet bojenja",
+     "label_en": "Staining Intensity",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "0",
+       "label": "0 (bez)",
+       "label_en": "0 (none)"
+      },
+      {
+       "id": "1",
+       "label": "1+ (slabo ili jedva vidljivo)",
+       "label_en": "1+ (faint or barely perceptible)"
+      },
+      {
+       "id": "2",
+       "label": "2+ (slabo do umereno)",
+       "label_en": "2+ (weak to moderate)"
+      },
+      {
+       "id": "3",
+       "label": "3+ (jako)",
+       "label_en": "3+ (strong)"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "percentage_of_tumor_cells_with_specific",
+     "label": "Procenat tumorskih ćelija sa specifičnim membranskim bojenjem (kompletnim, bazolateralnim ili lateralnim)",
+     "label_en": "Percentage of Tumor Cells with Specific Membrane Staining (i.e., complete, basolateral, or lateral membrane)",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "less_than_10",
+       "label": "Manje od 10%",
+       "label_en": "Less than 10%"
+      },
+      {
+       "id": "10_49",
+       "label": "10–49%",
+       "label_en": "10-49%"
+      },
+      {
+       "id": "greater_than_or_equal_to_50",
+       "label": "50% ili više",
+       "label_en": "Greater than or equal to 50%"
+      },
+      {
+       "id": "specify_percentage",
+       "label": "Navesti procenat",
+       "label_en": "Specify percentage",
+       "input": "number"
+      }
+     ]
+    },
+    {
+     "id": "her2_by_ish",
+     "label": "HER2 (ERBB2) metodom ISH",
+     "label_en": "HER2 (ERBB2) by ISH",
+     "type": "header",
+     "required": true,
+     "show_if": {
+      "item": "test_performed",
+      "in": [
+       "her2_2"
+      ]
+     }
+    },
+    {
+     "id": "results_3",
+     "label": "Rezultati",
+     "label_en": "Results",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "negative",
+       "label": "Negativan (bez amplifikacije)",
+       "label_en": "Negative (not amplified)"
+      },
+      {
+       "id": "positive",
+       "label": "Pozitivan (amplifikovan)",
+       "label_en": "Positive (amplified)"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "scoring_system_2",
+     "label": "Sistem bodovanja",
+     "label_en": "Scoring System",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "asco_cap_her2_breast_cancer_20",
+       "label": "ASCO / CAP HER2 karcinom dojke 2018",
+       "label_en": "ASCO /CAP HER2 Breast Cancer 2018"
+      },
+      {
+       "id": "cap_ascp_asco_her2_gastroesoph",
+       "label": "CAP / ASCP / ASCO HER2 gastroezofagealni adenokarcinom 2016 (tzv. Ventana)",
+       "label_en": "CAP/ASCP/ASCO HER2 Gastroesophageal Adenocarcinoma 2016 (aka Ventana)",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "number_of_invasive_cancer_cells_counted",
+     "label": "Broj prebrojanih invazivnih tumorskih ćelija",
+     "label_en": "Number of Invasive Cancer Cells Counted",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "method",
+     "label": "Metoda",
+     "label_en": "Method",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "using_dual_probe_assay",
+       "label": "Testom sa dve probe",
+       "label_en": "Using dual-probe assay"
+      },
+      {
+       "id": "using_single_probe_assay",
+       "label": "Testom sa jednom probom",
+       "label_en": "Using single-probe assay"
+      }
+     ]
+    },
+    {
+     "id": "her2_cep17_ratio",
+     "label": "Odnos HER2 (ERBB2):CEP17",
+     "label_en": "HER2 (ERBB2):CEP17 Ratio",
+     "type": "text",
+     "required": false,
+     "show_if": {
+      "item": "method",
+      "in": [
+       "using_dual_probe_assay"
+      ]
+     }
+    },
+    {
+     "id": "average_number_of_her2_signals_per_cance",
+     "label": "Prosečan broj HER2 (ERBB2) signala po tumorskoj ćeliji",
+     "label_en": "Average Number of HER2 (ERBB2) Signals per Cancer Cell",
+     "type": "text",
+     "required": false,
+     "show_if": {
+      "item": "method",
+      "in": [
+       "using_dual_probe_assay"
+      ]
+     }
+    },
+    {
+     "id": "average_number_of_cep17_signals_per_canc",
+     "label": "Prosečan broj CEP17 signala po tumorskoj ćeliji",
+     "label_en": "Average Number of CEP17 Signals per Cancer Cell",
+     "type": "text",
+     "required": false,
+     "show_if": {
+      "item": "method",
+      "in": [
+       "using_dual_probe_assay"
+      ]
+     }
+    },
+    {
+     "id": "range_of_number_of_her2_signals_per_canc",
+     "label": "Raspon broja HER2 (ERBB2) signala po tumorskoj ćeliji",
+     "label_en": "Range of Number of HER2 (ERBB2) Signals per Cancer Cell",
+     "type": "text",
+     "required": false,
+     "show_if": {
+      "item": "method",
+      "in": [
+       "using_dual_probe_assay"
+      ]
+     }
+    },
+    {
+     "id": "average_number_of_her2_signals_per_cance_2",
+     "label": "Prosečan broj HER2 (ERBB2) signala po tumorskoj ćeliji",
+     "label_en": "Average Number of HER2 (ERBB2) Signals per Cancer Cell",
+     "type": "text",
+     "required": false,
+     "show_if": {
+      "item": "method",
+      "in": [
+       "using_single_probe_assay"
+      ]
+     }
+    },
+    {
+     "id": "range_of_number_of_her2_signals_per_canc_2",
+     "label": "Raspon broja HER2 (ERBB2) signala po tumorskoj ćeliji",
+     "label_en": "Range of Number of HER2 (ERBB2) Signals per Cancer Cell",
+     "type": "text",
+     "required": false,
+     "show_if": {
+      "item": "method",
+      "in": [
+       "using_single_probe_assay"
+      ]
+     }
+    },
+    {
+     "id": "her2_by_genomic_test",
+     "label": "HER2 (ERBB2) genomskim testom",
+     "label_en": "HER2 (ERBB2) by Genomic Test",
+     "type": "header",
+     "required": true,
+     "show_if": {
+      "item": "test_performed",
+      "in": [
+       "her2_3"
+      ]
+     }
+    },
+    {
+     "id": "results_4",
+     "label": "Rezultati",
+     "label_en": "Results",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "positive",
+       "label": "Pozitivno (navesti)",
+       "label_en": "Positive (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    }
+   ],
+   "note": "E"
+  },
+  {
+   "id": "methods",
+   "title": "Metode",
+   "items": [
+    {
+     "id": "specimen_processing",
+     "label": "Obrada uzorka",
+     "label_en": "Specimen Processing",
+     "type": "header",
+     "required": true,
+     "note": "G"
+    },
+    {
+     "id": "dissection_method",
+     "label": "Metoda(e) disekcije",
+     "label_en": "Dissection Method(s)",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "laser_capture_microdissection",
+       "label": "Laserska mikrodisekcija (navesti naziv testa)",
+       "label_en": "Laser capture microdissection (specify test name)",
+       "input": "text"
+      },
+      {
+       "id": "manual_under_microscopic_obser",
+       "label": "Ručno pod mikroskopskom kontrolom (navesti naziv testa)",
+       "label_en": "Manual under microscopic observation (specify test name)",
+       "input": "text"
+      },
+      {
+       "id": "manual_without_microscopic_obs",
+       "label": "Ručno bez mikroskopske kontrole (navesti naziv testa)",
+       "label_en": "Manual without microscopic observation (specify test name)",
+       "input": "text"
+      },
+      {
+       "id": "cored_from_block",
+       "label": "Uzorak izbušen iz bloka (navesti naziv testa)",
+       "label_en": "Cored from block (specify test name)",
+       "input": "text"
+      },
+      {
+       "id": "whole_tissue_section_no_tumor",
+       "label": "Ceo presek tkiva – bez postupka obogaćivanja tumorom (navesti naziv testa)",
+       "label_en": "Whole tissue section - no tumor enrichment procedure employed (specify test name)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "cellularity",
+     "label": "Celularnost",
+     "label_en": "Cellularity",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "percent_tumor_cells_present_in_specimen",
+     "label": "Procenat tumorskih ćelija u uzorku",
+     "label_en": "Percent Tumor Cells Present in Specimen",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "sequencing",
+     "label": "Sekvenciranje",
+     "label_en": "Sequencing",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "whole_genome_or_exome_sequencing",
+     "label": "Sekvenciranje celog genoma ili egzoma",
+     "label_en": "Whole Genome or Exome Sequencing",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "whole_genome_sequencing",
+       "label": "Sekvenciranje celog genoma (navesti)",
+       "label_en": "Whole genome sequencing (specify)",
+       "input": "text"
+      },
+      {
+       "id": "whole_exome_sequencing",
+       "label": "Sekvenciranje celog egzoma (navesti)",
+       "label_en": "Whole exome sequencing (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "microsatellite_instability_2",
+     "label": "Mikrosatelitska nestabilnost (MSI)",
+     "label_en": "Microsatellite Instability (MSI)",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "number_of_msi_markers_tested",
+     "label": "Broj testiranih MSI markera (navesti broj)",
+     "label_en": "Number of MSI Markers Tested (specify number)",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "mlh1_promoter_methylation_2",
+     "label": "Metilacija promotora MLH1",
+     "label_en": "MLH1 Promoter Methylation",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "mlh1_promoter_methylation_testing_method",
+     "label": "Metoda testiranja metilacije promotora MLH1",
+     "label_en": "MLH1 Promoter Methylation Testing Method",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "methylation_specific_real_time",
+       "label": "Metilaciono-specifična real-time lančana reakcija polimeraze (PCR)",
+       "label_en": "Methylation-specific real time polymerase chain reaction (PCR)"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "kras_mutational_analysis_2",
+     "label": "Mutaciona analiza KRAS",
+     "label_en": "KRAS Mutational Analysis",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "kras_testing_method",
+     "label": "Metoda(e) testiranja KRAS",
+     "label_en": "KRAS Testing Method(s)",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "direct_sanger_sequencing",
+       "label": "Direktno Sanger sekvenciranje (navesti analizirane kodone)",
+       "label_en": "Direct Sanger sequencing (specify applicable codons)",
+       "input": "text"
+      },
+      {
+       "id": "pyrosequencing",
+       "label": "Pirosekvenciranje (navesti analizirane kodone)",
+       "label_en": "Pyrosequencing (specify applicable codons)",
+       "input": "text"
+      },
+      {
+       "id": "high_resolution_melting_analys",
+       "label": "Analiza topljenja visoke rezolucije (navesti analizirane kodone)",
+       "label_en": "High resolution melting analysis (specify applicable codons)",
+       "input": "text"
+      },
+      {
+       "id": "pcr_allele_specific_hybridizat",
+       "label": "PCR, alel-specifična hibridizacija (navesti analizirane kodone)",
+       "label_en": "PCR, allele specific hybridization (specify applicable codons)",
+       "input": "text"
+      },
+      {
+       "id": "real_time_pcr",
+       "label": "Real-time PCR (navesti analizirane kodone)",
+       "label_en": "Real-time PCR (specify applicable codons)",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti test i analizirane kodone)",
+       "label_en": "Other (specify test and applicable codons)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "nras_mutational_analysis_2",
+     "label": "Mutaciona analiza NRAS",
+     "label_en": "NRAS Mutational Analysis",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "nras_testing_method",
+     "label": "Metoda(e) testiranja NRAS",
+     "label_en": "NRAS Testing Method(s)",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "direct_sanger_sequencing",
+       "label": "Direktno Sanger sekvenciranje (navesti analizirane kodone)",
+       "label_en": "Direct Sanger sequencing (specify applicable codons)",
+       "input": "text"
+      },
+      {
+       "id": "pyrosequencing",
+       "label": "Pirosekvenciranje (navesti analizirane kodone)",
+       "label_en": "Pyrosequencing (specify applicable codons)",
+       "input": "text"
+      },
+      {
+       "id": "high_resolution_melting_analys",
+       "label": "Analiza topljenja visoke rezolucije (navesti analizirane kodone)",
+       "label_en": "High resolution melting analysis (specify applicable codons)",
+       "input": "text"
+      },
+      {
+       "id": "pcr_allele_specific_hybridizat",
+       "label": "PCR, alel-specifična hibridizacija (navesti analizirane kodone)",
+       "label_en": "PCR, allele specific hybridization (specify applicable codons)",
+       "input": "text"
+      },
+      {
+       "id": "real_time_pcr",
+       "label": "Real-time PCR (navesti analizirane kodone)",
+       "label_en": "Real-time PCR (specify applicable codons)",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti test i analizirane kodone)",
+       "label_en": "Other (specify test and applicable codons)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "braf_mutational_analysis_2",
+     "label": "Mutaciona analiza BRAF",
+     "label_en": "BRAF Mutational Analysis",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "braf_testing_method",
+     "label": "Metoda(e) testiranja BRAF",
+     "label_en": "BRAF Testing Method(s)",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "direct_sanger_sequencing",
+       "label": "Direktno Sanger sekvenciranje",
+       "label_en": "Direct Sanger sequencing"
+      },
+      {
+       "id": "pcr_allele_specific_hybridizat",
+       "label": "PCR, alel-specifična hibridizacija",
+       "label_en": "PCR, allele-specific hybridization",
+       "input": "text"
+      },
+      {
+       "id": "real_time_pcr",
+       "label": "Real-time PCR",
+       "label_en": "Real-time PCR"
+      },
+      {
+       "id": "immunohistochemistry_for_v600e",
+       "label": "Imunohistohemija za genski produkt V600E",
+       "label_en": "Immunohistochemistry for V600E gene product",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "pik3ca_mutational_analysis_2",
+     "label": "Mutaciona analiza PIK3CA",
+     "label_en": "PIK3CA Mutational Analysis",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "pik3ca_testing_method",
+     "label": "Metoda testiranja PIK3CA",
+     "label_en": "PIK3CA Testing Method",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "direct_sanger_sequencing",
+       "label": "Direktno Sanger sekvenciranje",
+       "label_en": "Direct Sanger sequencing"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "pten_expression_and_mutational_analysis",
+     "label": "Ekspresija PTEN i mutaciona analiza",
+     "label_en": "PTEN Expression and Mutational Analysis",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "pten_testing_method",
+     "label": "Metoda testiranja PTEN",
+     "label_en": "PTEN Testing Method",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "immunohistochemistry",
+       "label": "Imunohistohemija (navesti antitelo)",
+       "label_en": "Immunohistochemistry (specify antibody)",
+       "input": "text"
+      },
+      {
+       "id": "in_situ_hybridization",
+       "label": "In situ hibridizacija (navesti probu)",
+       "label_en": "In situ hybridization (specify probe)",
+       "input": "text"
+      },
+      {
+       "id": "direct_sanger_sequencing",
+       "label": "Direktno Sanger sekvenciranje",
+       "label_en": "Direct Sanger sequencing"
+      },
+      {
+       "id": "duplication_deletion_testing",
+       "label": "Testiranje duplikacija / delecija (MLPA)",
+       "label_en": "Duplication / deletion testing (MLPA)"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "her2_expression_and_genetic_analysis",
+     "label": "Ekspresija HER2 i genetska analiza",
+     "label_en": "HER2 Expression and Genetic Analysis",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "her2_protein_expression_by_immunohistoch",
+     "label": "Ekspresija proteina HER2 imunohistohemijom",
+     "label_en": "HER2 protein expression by immunohistochemistry",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "food_and_drug_administration_c",
+       "label": "Odobreno od FDA (navesti test / proizvođača)",
+       "label_en": "Food and Drug Administration (FDA) cleared (specify test / vendor)",
+       "input": "text"
+      },
+      {
+       "id": "laboratory_developed_test",
+       "label": "Laboratorijski razvijen test",
+       "label_en": "Laboratory-developed test"
+      }
+     ]
+    },
+    {
+     "id": "primary_antibody",
+     "label": "Primarno antitelo",
+     "label_en": "Primary Antibody",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "her2_by_in_situ_hybridization",
+     "label": "HER2 (ERBB2) in situ hibridizacijom",
+     "label_en": "HER2 (ERBB2) by in situ hybridization",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "food_and_drug_administration_c",
+       "label": "Odobreno od FDA (navesti test / proizvođača)",
+       "label_en": "Food and Drug Administration (FDA) cleared (specify test / vendor)",
+       "input": "text"
+      },
+      {
+       "id": "laboratory_developed_test",
+       "label": "Laboratorijski razvijen test",
+       "label_en": "Laboratory-developed test"
+      }
+     ]
+    },
+    {
+     "id": "method_2",
+     "label": "Metoda",
+     "label_en": "Method",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "dual_probe_assay",
+       "label": "Test sa dve probe",
+       "label_en": "Dual-probe assay"
+      },
+      {
+       "id": "single_probe_assay",
+       "label": "Test sa jednom probom",
+       "label_en": "Single-probe assay"
+      }
+     ]
+    },
+    {
+     "id": "her2_by_genomic_test_for_amplification_o",
+     "label": "HER2 (ERBB2) genomskim testom na amplifikaciju ili mutaciju",
+     "label_en": "HER2 (ERBB2) by genomic test for amplification or mutation",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "food_and_drug_administration_c",
+       "label": "Odobreno od FDA (navesti test / proizvođača)",
+       "label_en": "Food and Drug Administration (FDA) cleared (specify test / vendor)",
+       "input": "text"
+      },
+      {
+       "id": "laboratory_developed_test",
+       "label": "Laboratorijski razvijen test",
+       "label_en": "Laboratory-developed test"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "comments",
+   "title": "Komentari",
+   "items": [
+    {
+     "id": "comment",
+     "label": "Komentar(i)",
+     "label_en": "Comment(s)",
+     "type": "text",
+     "required": true
+    }
+   ]
+  }
+ ]
+}

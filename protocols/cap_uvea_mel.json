@@ -1,0 +1,1836 @@
+{
+ "id": "uvea_mel",
+ "title": "Melanom uvee",
+ "report_title": "Sinoptički izveštaj: melanom uvee",
+ "source": "CAP Uvea.Mel 4.2.0.0",
+ "version": "4.2.0.0-sr1-auto",
+ "staging": "AJCC 8",
+ "summary": "tnm",
+ "category": "Oko",
+ "kind": "Resekcija",
+ "cap_file": "Uvea.Mel_4.2.0.0.REL_CAPCP.docx",
+ "auto_converted": true,
+ "notes": {},
+ "sections": [
+  {
+   "id": "clinical",
+   "title": "Klinički podaci",
+   "items": [
+    {
+     "id": "treatment_history",
+     "label": "Anamneza lečenja",
+     "label_en": "Treatment History",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "no_known_preoperative_therapy",
+       "label": "Bez poznate preoperativne terapije",
+       "label_en": "No known preoperative therapy"
+      },
+      {
+       "id": "preoperative_therapy_given",
+       "label": "Primenjena preoperativna terapija (navesti, ako je poznato)",
+       "label_en": "Preoperative therapy given (specify, if known)",
+       "input": "text"
+      },
+      {
+       "id": "not_specified",
+       "label": "Nije navedeno",
+       "label_en": "Not specified"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "specimen",
+   "title": "Preparat",
+   "items": [
+    {
+     "id": "procedure",
+     "label": "Procedura",
+     "label_en": "Procedure",
+     "type": "multi",
+     "required": true,
+     "options": [
+      {
+       "id": "local_resection",
+       "label": "Lokalna resekcija",
+       "label_en": "Local resection",
+       "input": "text"
+      },
+      {
+       "id": "limited_exenteration",
+       "label": "Ograničena egzenteracija",
+       "label_en": "Limited exenteration"
+      },
+      {
+       "id": "complete_exenteration",
+       "label": "Kompletna egzenteracija",
+       "label_en": "Complete exenteration"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "not_specified",
+       "label": "Nije navedeno",
+       "label_en": "Not specified"
+      }
+     ]
+    },
+    {
+     "id": "tumor_sampling_for_molecular_studies",
+     "label": "Uzorkovanje tumora za molekularne analize",
+     "label_en": "Tumor Sampling for Molecular Studies",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "not_known",
+       "label": "Nije poznato",
+       "label_en": "Not known"
+      }
+     ]
+    },
+    {
+     "id": "specimen_laterality",
+     "label": "Lateralnost preparata",
+     "label_en": "Specimen Laterality",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "not_specified",
+       "label": "Nije navedeno",
+       "label_en": "Not specified"
+      }
+     ]
+    }
+   ],
+   "note": "A"
+  },
+  {
+   "id": "tumor",
+   "title": "Tumor",
+   "items": [
+    {
+     "id": "tumor_site",
+     "label": "Lokalizacija tumora (makroskopski pregled / transiluminacija)",
+     "label_en": "Tumor Site (macroscopic examination / transillumination)",
+     "type": "multi",
+     "required": true,
+     "note": "B",
+     "options": [
+      {
+       "id": "superotemporal_quadrant_of_glo",
+       "label": "Superotemporalni kvadrant očne jabučice",
+       "label_en": "Superotemporal quadrant of globe"
+      },
+      {
+       "id": "superonasal_quadrant_of_globe",
+       "label": "Superonazalni kvadrant očne jabučice",
+       "label_en": "Superonasal quadrant of globe"
+      },
+      {
+       "id": "inferotemporal_quadrant_of_glo",
+       "label": "Inferotemporalni kvadrant očne jabučice",
+       "label_en": "Inferotemporal quadrant of globe"
+      },
+      {
+       "id": "inferonasal_quadrant_of_globe",
+       "label": "Inferonazalni kvadrant očne jabučice",
+       "label_en": "Inferonasal quadrant of globe"
+      },
+      {
+       "id": "superior_quadrant_of_globe",
+       "label": "Gornji kvadrant očne jabučice",
+       "label_en": "Superior quadrant of globe"
+      },
+      {
+       "id": "inferior_quadrant_of_globe",
+       "label": "Donji kvadrant očne jabučice",
+       "label_en": "Inferior quadrant of globe"
+      },
+      {
+       "id": "nasal_quadrant_of_globe",
+       "label": "Nazalni kvadrant očne jabučice",
+       "label_en": "Nasal quadrant of globe"
+      },
+      {
+       "id": "temporal_quadrant_of_globe",
+       "label": "Temporalni kvadrant očne jabučice",
+       "label_en": "Temporal quadrant of globe"
+      },
+      {
+       "id": "anterior_chamber",
+       "label": "Prednja očna komora",
+       "label_en": "Anterior chamber"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "tumor_site_after_sectioning",
+     "label": "Lokalizacija tumora nakon sečenja",
+     "label_en": "Tumor Site after Sectioning",
+     "type": "choice",
+     "required": true,
+     "note": "C",
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "superior_quadrant_of_globe",
+       "label": "Gornji kvadrant očne jabučice",
+       "label_en": "Superior quadrant of globe"
+      },
+      {
+       "id": "inferior_quadrant_of_globe",
+       "label": "Donji kvadrant očne jabučice",
+       "label_en": "Inferior quadrant of globe"
+      },
+      {
+       "id": "nasal_quadrant_of_globe",
+       "label": "Nazalni kvadrant očne jabučice",
+       "label_en": "Nasal quadrant of globe"
+      },
+      {
+       "id": "temporal_quadrant_of_globe",
+       "label": "Temporalni kvadrant očne jabučice",
+       "label_en": "Temporal quadrant of globe"
+      },
+      {
+       "id": "anterior_chamber",
+       "label": "Prednja očna komora",
+       "label_en": "Anterior chamber"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "distance_from_anterior_edge_of_tumor_to",
+     "label": "Udaljenost prednje ivice tumora od limbusa na ivici preseka",
+     "label_en": "Distance from Anterior Edge of Tumor to Limbus at Cut Edge",
+     "type": "header",
+     "required": false
+    },
+    {
+     "id": "specify_in_millimeters",
+     "label": "Navesti u milimetrima (mm)",
+     "label_en": "Specify in Millimeters (mm)",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "exact_distance",
+       "label": "Tačna udaljenost",
+       "label_en": "Exact distance",
+       "input": "number",
+       "unit": "mm"
+      },
+      {
+       "id": "at_least",
+       "label": "Najmanje",
+       "label_en": "At least",
+       "input": "number",
+       "unit": "mm"
+      },
+      {
+       "id": "less_than_1_mm",
+       "label": "Manje od 1 mm",
+       "label_en": "Less than 1 mm"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "distance_from_posterior_margin_of_tumor",
+     "label": "Udaljenost zadnje margine baze tumora od ivice papile očnog nerva",
+     "label_en": "Distance from Posterior Margin of Tumor Base to Edge of Optic Disc",
+     "type": "header",
+     "required": false
+    },
+    {
+     "id": "specify_in_millimeters_2",
+     "label": "Navesti u milimetrima (mm)",
+     "label_en": "Specify in Millimeters (mm)",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "exact_distance",
+       "label": "Tačna udaljenost",
+       "label_en": "Exact distance",
+       "input": "number",
+       "unit": "mm"
+      },
+      {
+       "id": "at_least",
+       "label": "Najmanje",
+       "label_en": "At least",
+       "input": "number",
+       "unit": "mm"
+      },
+      {
+       "id": "less_than_1_mm",
+       "label": "Manje od 1 mm",
+       "label_en": "Less than 1 mm"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "tumor_size_after_sectioning",
+     "label": "Veličina tumora nakon sečenja",
+     "label_en": "Tumor Size after Sectioning",
+     "type": "choice",
+     "required": true,
+     "note": "D",
+     "options": [
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      },
+      {
+       "id": "size_can_be_determined",
+       "label": "Veličina se može odrediti",
+       "label_en": "Size can be determined"
+      }
+     ]
+    },
+    {
+     "id": "greatest_basal_diameter_of_tumor",
+     "label": "Najveći bazalni prečnik tumora",
+     "label_en": "Greatest Basal Diameter of Tumor",
+     "type": "header",
+     "required": true,
+     "show_if": {
+      "item": "tumor_size_after_sectioning",
+      "in": [
+       "size_can_be_determined"
+      ]
+     }
+    },
+    {
+     "id": "specify_in_millimeters_3",
+     "label": "Navesti u milimetrima (mm)",
+     "label_en": "Specify in Millimeters (mm)",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "tumor_size_after_sectioning",
+      "in": [
+       "size_can_be_determined"
+      ]
+     },
+     "options": [
+      {
+       "id": "exact_measurement",
+       "label": "Tačna mera",
+       "label_en": "Exact measurement",
+       "input": "number",
+       "unit": "mm"
+      },
+      {
+       "id": "at_least",
+       "label": "Najmanje",
+       "label_en": "At least",
+       "input": "number",
+       "unit": "mm"
+      },
+      {
+       "id": "less_than_1_mm",
+       "label": "Manje od 1 mm",
+       "label_en": "Less than 1 mm"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "basal_diameter_at_cut_edge_of_tumor",
+     "label": "Bazalni prečnik na ivici preseka tumora",
+     "label_en": "Basal Diameter at Cut Edge of Tumor",
+     "type": "header",
+     "required": false,
+     "show_if": {
+      "item": "tumor_size_after_sectioning",
+      "in": [
+       "size_can_be_determined"
+      ]
+     }
+    },
+    {
+     "id": "specify_in_millimeters_4",
+     "label": "Navesti u milimetrima (mm)",
+     "label_en": "Specify in Millimeters (mm)",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "tumor_size_after_sectioning",
+      "in": [
+       "size_can_be_determined"
+      ]
+     },
+     "options": [
+      {
+       "id": "exact_measurement",
+       "label": "Tačna mera",
+       "label_en": "Exact measurement",
+       "input": "number",
+       "unit": "mm"
+      },
+      {
+       "id": "at_least",
+       "label": "Najmanje",
+       "label_en": "At least",
+       "input": "number",
+       "unit": "mm"
+      },
+      {
+       "id": "less_than_1_mm",
+       "label": "Manje od 1 mm",
+       "label_en": "Less than 1 mm"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "greatest_thickness_of_tumor",
+     "label": "Najveća debljina tumora",
+     "label_en": "Greatest Thickness of Tumor",
+     "type": "header",
+     "required": true,
+     "show_if": {
+      "item": "tumor_size_after_sectioning",
+      "in": [
+       "size_can_be_determined"
+      ]
+     }
+    },
+    {
+     "id": "specify_in_millimeters_5",
+     "label": "Navesti u milimetrima (mm)",
+     "label_en": "Specify in Millimeters (mm)",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "tumor_size_after_sectioning",
+      "in": [
+       "size_can_be_determined"
+      ]
+     },
+     "options": [
+      {
+       "id": "exact_measurement",
+       "label": "Tačna mera",
+       "label_en": "Exact measurement",
+       "input": "number",
+       "unit": "mm"
+      },
+      {
+       "id": "at_least",
+       "label": "Najmanje",
+       "label_en": "At least",
+       "input": "number",
+       "unit": "mm"
+      },
+      {
+       "id": "less_than_1_mm",
+       "label": "Manje od 1 mm",
+       "label_en": "Less than 1 mm"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "thickness_at_cut_edge_of_tumor",
+     "label": "Debljina na ivici preseka tumora",
+     "label_en": "Thickness at Cut Edge of Tumor",
+     "type": "header",
+     "required": false,
+     "show_if": {
+      "item": "tumor_size_after_sectioning",
+      "in": [
+       "size_can_be_determined"
+      ]
+     }
+    },
+    {
+     "id": "specify_in_millimeters_6",
+     "label": "Navesti u milimetrima (mm)",
+     "label_en": "Specify in Millimeters (mm)",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "tumor_size_after_sectioning",
+      "in": [
+       "size_can_be_determined"
+      ]
+     },
+     "options": [
+      {
+       "id": "exact_measurement",
+       "label": "Tačna mera",
+       "label_en": "Exact measurement",
+       "input": "number",
+       "unit": "mm"
+      },
+      {
+       "id": "at_least",
+       "label": "Najmanje",
+       "label_en": "At least",
+       "input": "number",
+       "unit": "mm"
+      },
+      {
+       "id": "less_than_1_mm",
+       "label": "Manje od 1 mm",
+       "label_en": "Less than 1 mm"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "tumor_growth_pattern",
+     "label": "Obrazac rasta tumora",
+     "label_en": "Tumor Growth Pattern",
+     "type": "multi",
+     "required": true,
+     "options": [
+      {
+       "id": "solid_mass",
+       "label": "Solidna masa",
+       "label_en": "Solid mass",
+       "input": "text"
+      },
+      {
+       "id": "dome_shape",
+       "label": "Oblik kupole",
+       "label_en": "Dome shape"
+      },
+      {
+       "id": "mushroom_shape",
+       "label": "Oblik pečurke",
+       "label_en": "Mushroom shape"
+      },
+      {
+       "id": "diffuse",
+       "label": "Difuzno (prsten cilijarnog tela)",
+       "label_en": "Diffuse (ciliary body ring)"
+      },
+      {
+       "id": "diffuse_2",
+       "label": "Difuzno (ravno)",
+       "label_en": "Diffuse (flat)"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "tumor_size_in_microscopic_sections",
+     "label": "Veličina tumora na mikroskopskim presecima",
+     "label_en": "Tumor Size in Microscopic Sections",
+     "type": "choice",
+     "required": true,
+     "note": "D",
+     "options": [
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      },
+      {
+       "id": "size_can_be_determined",
+       "label": "Veličina se može odrediti",
+       "label_en": "Size can be determined"
+      }
+     ]
+    },
+    {
+     "id": "greatest_basal_diameter_of_tumor_2",
+     "label": "Najveći bazalni prečnik tumora (mikroskopski)",
+     "label_en": "Greatest Basal Diameter of Tumor (microscopic)",
+     "type": "header",
+     "required": true,
+     "show_if": {
+      "item": "tumor_size_in_microscopic_sections",
+      "in": [
+       "size_can_be_determined"
+      ]
+     }
+    },
+    {
+     "id": "specify_in_millimeters_7",
+     "label": "Navesti u milimetrima (mm)",
+     "label_en": "Specify in Millimeters (mm)",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "tumor_size_in_microscopic_sections",
+      "in": [
+       "size_can_be_determined"
+      ]
+     },
+     "options": [
+      {
+       "id": "exact_measurement",
+       "label": "Tačna mera",
+       "label_en": "Exact measurement",
+       "input": "number",
+       "unit": "mm"
+      },
+      {
+       "id": "at_least",
+       "label": "Najmanje",
+       "label_en": "At least",
+       "input": "number",
+       "unit": "mm"
+      },
+      {
+       "id": "less_than_1_mm",
+       "label": "Manje od 1 mm",
+       "label_en": "Less than 1 mm"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "greatest_thickness_of_tumor_2",
+     "label": "Najveća debljina tumora (mikroskopski)",
+     "label_en": "Greatest Thickness of Tumor (microscopic)",
+     "type": "header",
+     "required": true,
+     "show_if": {
+      "item": "tumor_size_in_microscopic_sections",
+      "in": [
+       "size_can_be_determined"
+      ]
+     }
+    },
+    {
+     "id": "specify_in_millimeters_8",
+     "label": "Navesti u milimetrima (mm)",
+     "label_en": "Specify in Millimeters (mm)",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "tumor_size_in_microscopic_sections",
+      "in": [
+       "size_can_be_determined"
+      ]
+     },
+     "options": [
+      {
+       "id": "exact_measurement",
+       "label": "Tačna mera",
+       "label_en": "Exact measurement",
+       "input": "number",
+       "unit": "mm"
+      },
+      {
+       "id": "at_least",
+       "label": "Najmanje",
+       "label_en": "At least",
+       "input": "number",
+       "unit": "mm"
+      },
+      {
+       "id": "less_than_1_mm",
+       "label": "Manje od 1 mm",
+       "label_en": "Less than 1 mm"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "histologic_type",
+     "label": "Histološki tip",
+     "label_en": "Histologic Type",
+     "type": "choice",
+     "required": true,
+     "note": "E",
+     "options": [
+      {
+       "id": "spindle_cell_melanoma",
+       "label": "Vretenastoćelijski melanom (više od 90% vretenastih ćelija)",
+       "label_en": "Spindle cell melanoma (greater than 90% spindle cells)"
+      },
+      {
+       "id": "mixed_cell_melanoma",
+       "label": "Melanom mešovitih ćelija (više od 10% epiteloidnih ćelija i manje od 90% vretenastih ćelija)",
+       "label_en": "Mixed cell melanoma (greater than 10% epithelioid cells and less than 90% spindle cells)"
+      },
+      {
+       "id": "epithelioid_cell_melanoma",
+       "label": "Melanom epiteloidnih ćelija (više od 90% epiteloidnih ćelija)",
+       "label_en": "Epithelioid cell melanoma (greater than 90% epithelioid cells)"
+      },
+      {
+       "id": "other_histologic_type_not_list",
+       "label": "Drugi histološki tip koji nije naveden (navesti)",
+       "label_en": "Other histologic type not listed (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "histologic_type_comment",
+     "label": "Komentar histološkog tipa",
+     "label_en": "Histologic Type Comment",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "other_ocular_structures_involved_by_tumo",
+     "label": "Druge strukture oka zahvaćene tumorom",
+     "label_en": "Other Ocular Structures Involved by Tumor",
+     "type": "multi",
+     "required": true,
+     "options": [
+      {
+       "id": "sclera",
+       "label": "Sklera (direktna invazija)",
+       "label_en": "Sclera (direct invasion)"
+      },
+      {
+       "id": "sclera_2",
+       "label": "Sklera (u intraskleralnim emisarijalnim kanalima)",
+       "label_en": "Sclera (within intrascleral emissarial canals)"
+      },
+      {
+       "id": "vortex_vein",
+       "label": "Vrtložna vena(e)",
+       "label_en": "Vortex vein(s)"
+      },
+      {
+       "id": "optic_nerve_head",
+       "label": "Glava očnog nerva",
+       "label_en": "Optic nerve head",
+       "input": "text"
+      },
+      {
+       "id": "ciliary_body",
+       "label": "Cilijarno telo",
+       "label_en": "Ciliary body",
+       "input": "text"
+      },
+      {
+       "id": "anterior_chamber",
+       "label": "Prednja očna komora",
+       "label_en": "Anterior chamber"
+      },
+      {
+       "id": "extrascleral_extension",
+       "label": "Ekstraskleralno širenje (prednje)",
+       "label_en": "Extrascleral extension (anterior)"
+      },
+      {
+       "id": "extrascleral_extension_2",
+       "label": "Ekstraskleralno širenje (zadnje)",
+       "label_en": "Extrascleral extension (posterior)"
+      },
+      {
+       "id": "angle_schlemm_s_canal",
+       "label": "Ugao / Šlemov kanal",
+       "label_en": "Angle / Schlemm's canal"
+      },
+      {
+       "id": "optic_nerve",
+       "label": "Očni nerv",
+       "label_en": "Optic nerve",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "tumor_location",
+     "label": "Lokalizacija tumora",
+     "label_en": "Tumor Location",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "anterior_margin_between_ciliar",
+       "label": "Prednja margina između cilijarnog tela i dužice (sulkus)",
+       "label_en": "Anterior margin between ciliary body and iris (sulcus)"
+      },
+      {
+       "id": "anterior_margin_between_equato",
+       "label": "Prednja margina između ekvatora i cilijarnog tela",
+       "label_en": "Anterior margin between equator and ciliary body"
+      },
+      {
+       "id": "anterior_margin_between_disc_a",
+       "label": "Prednja margina između papile očnog nerva i ekvatora",
+       "label_en": "Anterior margin between disc and equator"
+      },
+      {
+       "id": "posterior_margin_between_cilia",
+       "label": "Zadnja margina između cilijarnog tela i dužice (sulkus)",
+       "label_en": "Posterior margin between ciliary body and iris (sulcus)"
+      },
+      {
+       "id": "posterior_margin_between_equat",
+       "label": "Zadnja margina između ekvatora i cilijarnog tela",
+       "label_en": "Posterior margin between equator and ciliary body"
+      },
+      {
+       "id": "posterior_margin_between_disc",
+       "label": "Zadnja margina između papile očnog nerva i ekvatora",
+       "label_en": "Posterior margin between disc and equator"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "scleral_involvement",
+     "label": "Zahvatanje sklere",
+     "label_en": "Scleral Involvement",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "not_identified",
+       "label": "Nije identifikovano",
+       "label_en": "Not identified"
+      },
+      {
+       "id": "intrascleral_within_intrascler",
+       "label": "Intraskleralno, u intraskleralnim emisarijalnim kanalima",
+       "label_en": "Intrascleral, within intrascleral emissarial canals"
+      },
+      {
+       "id": "intrascleral_direct_invasion",
+       "label": "Intraskleralno, direktna invazija",
+       "label_en": "Intrascleral, direct invasion"
+      },
+      {
+       "id": "extrascleral_less_than_or_equa",
+       "label": "Ekstraskleralno, 5 mm ili manje u najvećem prečniku",
+       "label_en": "Extrascleral, less than or equal to 5mm in largest diameter"
+      },
+      {
+       "id": "extrascleral_greater_than_5mm",
+       "label": "Ekstraskleralno, više od 5 mm u najvećem prečniku",
+       "label_en": "Extrascleral, greater than 5mm in largest diameter"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "tumor_comment",
+     "label": "Komentar tumora",
+     "label_en": "Tumor Comment",
+     "type": "text",
+     "required": false
+    }
+   ]
+  },
+  {
+   "id": "margins",
+   "title": "Margine",
+   "items": [
+    {
+     "id": "margin_status",
+     "label": "Status margina",
+     "label_en": "Margin Status",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "all_margins_negative_for_melan",
+       "label": "Sve margine negativne na melanom",
+       "label_en": "All margins negative for melanoma"
+      },
+      {
+       "id": "extrascleral_extension_of_mela",
+       "label": "Prisutno ekstraskleralno širenje melanoma (za preparate enukleacije)",
+       "label_en": "Extrascleral extension of melanoma present (for enucleation specimens)"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "margin_comment",
+     "label": "Komentar margina",
+     "label_en": "Margin Comment",
+     "type": "text",
+     "required": false
+    }
+   ]
+  },
+  {
+   "id": "regional_lymph_nodes",
+   "title": "Regionalni limfni čvorovi",
+   "items": [
+    {
+     "id": "regional_lymph_node_status",
+     "label": "Status regionalnih limfnih čvorova",
+     "label_en": "Regional Lymph Node Status",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo (regionalni limfni čvorovi nisu dostavljeni ili nađeni)",
+       "label_en": "Not applicable (no regional lymph nodes submitted or found)"
+      },
+      {
+       "id": "regional_lymph_nodes_present_a",
+       "label": "Regionalni limfni čvorovi prisutni – svi regionalni limfni čvorovi negativni na tumor",
+       "label_en": "Regional lymph nodes present – all regional lymph nodes negative for tumor"
+      },
+      {
+       "id": "regional_lymph_nodes_present_t",
+       "label": "Regionalni limfni čvorovi prisutni – tumor prisutan u regionalnim limfnim čvorovima",
+       "label_en": "Regional lymph nodes present – tumor present in regional lymph node(s)"
+      },
+      {
+       "id": "regional_lymph_nodes_present_o",
+       "label": "Regionalni limfni čvorovi prisutni – drugo (navesti)",
+       "label_en": "Regional lymph nodes present – other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "regional_lymph_nodes_present_c",
+       "label": "Regionalni limfni čvorovi prisutni – ne može se odrediti (objasniti)",
+       "label_en": "Regional lymph nodes present – cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "discrete_tumor_deposits_in_orbit",
+     "label": "Diskretni tumorski depoziti u orbiti",
+     "label_en": "Discrete Tumor Deposits in Orbit",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "regional_lymph_node_status",
+      "in": [
+       "regional_lymph_nodes_present_a"
+      ]
+     },
+     "options": [
+      {
+       "id": "not_identified",
+       "label": "Nije identifikovano",
+       "label_en": "Not identified",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "number_of_lymph_nodes_with_tumor",
+     "label": "Broj limfnih čvorova sa tumorom",
+     "label_en": "Number of Lymph Nodes with Tumor",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "regional_lymph_node_status",
+      "in": [
+       "regional_lymph_nodes_present_t"
+      ]
+     },
+     "options": [
+      {
+       "id": "exact_number",
+       "label": "Tačan broj (navesti)",
+       "label_en": "Exact number (specify)",
+       "input": "number"
+      },
+      {
+       "id": "at_least",
+       "label": "Najmanje (navesti)",
+       "label_en": "At least (specify)",
+       "input": "number"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "number_of_lymph_nodes_examined",
+     "label": "Broj pregledanih limfnih čvorova",
+     "label_en": "Number of Lymph Nodes Examined",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "regional_lymph_node_status",
+      "in": [
+       "regional_lymph_nodes_present_a",
+       "regional_lymph_nodes_present_t",
+       "regional_lymph_nodes_present_o",
+       "regional_lymph_nodes_present_c"
+      ]
+     },
+     "options": [
+      {
+       "id": "exact_number",
+       "label": "Tačan broj (navesti)",
+       "label_en": "Exact number (specify)",
+       "input": "number"
+      },
+      {
+       "id": "at_least",
+       "label": "Najmanje (navesti)",
+       "label_en": "At least (specify)",
+       "input": "number"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "regional_lymph_node_comment",
+     "label": "Komentar regionalnih limfnih čvorova",
+     "label_en": "Regional Lymph Node Comment",
+     "type": "text",
+     "required": false
+    }
+   ]
+  },
+  {
+   "id": "distant_metastasis",
+   "title": "Udaljene metastaze",
+   "items": [
+    {
+     "id": "distant_site_involved_if_applicable",
+     "label": "Zahvaćena udaljena mesta, ako je primenljivo",
+     "label_en": "Distant Site(s) Involved, if applicable",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "specify_site",
+       "label": "Navesti mesto(a)",
+       "label_en": "Specify site(s)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "largest_diameter_of_largest_distant_meta",
+     "label": "Najveći prečnik najveće udaljene metastaze u centimetrima (cm)",
+     "label_en": "Largest Diameter of Largest Distant Metastasis in Centimeters (cm)",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "distant_site_involved_if_applicable",
+      "in": [
+       "specify_site"
+      ]
+     },
+     "options": [
+      {
+       "id": "specify_in_centimeters",
+       "label": "Navesti u centimetrima (cm)",
+       "label_en": "Specify in Centimeters (cm)",
+       "input": "number",
+       "unit": "cm"
+      },
+      {
+       "id": "less_than_or_equal_to_3_cm",
+       "label": "3 cm ili manje",
+       "label_en": "Less than or equal to 3 cm"
+      },
+      {
+       "id": "3_1_to_8_0_cm",
+       "label": "3,1 do 8,0 cm",
+       "label_en": "3.1 to 8.0 cm"
+      },
+      {
+       "id": "greater_than_or_equal_to_8_1_c",
+       "label": "8,1 cm ili više",
+       "label_en": "Greater than or equal to 8.1 cm"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ptnm",
+   "title": "pTNM klasifikacija (AJCC 8. izdanje)",
+   "items": [
+    {
+     "id": "modified_classification",
+     "label": "Modifikovana klasifikacija",
+     "label_en": "Modified Classification",
+     "type": "multi",
+     "required": true,
+     "hint": "obavezno samo ako je primenljivo",
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "y",
+       "label": "y (nakon neoadjuvantne terapije)",
+       "label_en": "y (post-neoadjuvant therapy)"
+      },
+      {
+       "id": "r",
+       "label": "r (recidiv)",
+       "label_en": "r (recurrence)"
+      }
+     ]
+    },
+    {
+     "id": "pt_category",
+     "label": "pT kategorija",
+     "label_en": "pT Category",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "pt_not_assigned",
+       "label": "pT nije dodeljen (ne može se odrediti na osnovu dostupnih patoloških podataka)",
+       "label_en": "pT not assigned (cannot be determined based on available pathological information)",
+       "code": "pTX"
+      },
+      {
+       "id": "pt0_no_evidence_of_primary_tum",
+       "label": "pT0: nema dokaza primarnog tumora",
+       "label_en": "pT0: No evidence of primary tumor",
+       "code": "pT0"
+      }
+     ]
+    },
+    {
+     "id": "iris",
+     "label": "Dužica",
+     "label_en": "Iris",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "pt1a_tumor_limited_to_the_iris",
+       "label": "pT1a: tumor ograničen na iris, ne veći od 3 sata (clock hours)",
+       "label_en": "pT1a: Tumor limited to the iris, not more than 3 clock hours in size"
+      },
+      {
+       "id": "pt1b_tumor_limited_to_the_iris",
+       "label": "pT1b: tumor ograničen na iris, veći od 3 sata (clock hours)",
+       "label_en": "pT1b: Tumor limited to the iris, more than 3 clock hours in size"
+      },
+      {
+       "id": "pt1c_tumor_limited_to_the_iris",
+       "label": "pT1c: tumor ograničen na iris sa sekundarnim glaukomom",
+       "label_en": "pT1c: Tumor limited to the iris with secondary glaucoma"
+      },
+      {
+       "id": "pt1",
+       "label": "pT1 (potkategorija se ne može odrediti)",
+       "label_en": "pT1 (subcategory cannot be determined)"
+      },
+      {
+       "id": "pt2a_tumor_confluent_with_or_e",
+       "label": "pT2a: tumor konfluentan sa cilijarnim telom ili se širi u njega, bez sekundarnog glaukoma",
+       "label_en": "pT2a: Tumor confluent with or extending into the ciliary body, without secondary glaucoma"
+      },
+      {
+       "id": "pt2b_tumor_confluent_with_or_e",
+       "label": "pT2b: tumor konfluentan sa cilijarnim telom i horoidejom ili se širi u njih, bez sekundarnog glaukoma",
+       "label_en": "pT2b: Tumor confluent with or extending into the ciliary body and choroid, without secondary glaucoma"
+      },
+      {
+       "id": "pt2c_tumor_confluent_with_or_e",
+       "label": "pT2c: tumor konfluentan sa cilijarnim telom, horoidejom ili oboje ili se širi u njih, sa sekundarnim glaukomom",
+       "label_en": "pT2c: Tumor confluent with or extending into the ciliary body, choroid, or both, with secondary glaucoma"
+      },
+      {
+       "id": "pt2",
+       "label": "pT2 (potkategorija se ne može odrediti)",
+       "label_en": "pT2 (subcategory cannot be determined)"
+      },
+      {
+       "id": "pt3_tumor_confluent_with_or_ex",
+       "label": "pT3: tumor konfluentan sa cilijarnim telom, horoidejom ili oboje ili se širi u njih, sa širenjem na skleru",
+       "label_en": "pT3: Tumor confluent with or extending into the ciliary body, choroid, or both, with scleral extension"
+      },
+      {
+       "id": "pt4a_tumor_with_extrascleral_e",
+       "label": "pT4a: tumor sa ekstraskleralnim širenjem 5 mm ili manje u najvećem prečniku",
+       "label_en": "pT4a: Tumor with extrascleral extension less than or equal to 5 mm in largest diameter"
+      },
+      {
+       "id": "pt4b_tumor_with_extrascleral_e",
+       "label": "pT4b: tumor sa ekstraskleralnim širenjem većim od 5 mm u najvećem prečniku",
+       "label_en": "pT4b: Tumor with extrascleral extension greater than 5 mm in largest diameter"
+      },
+      {
+       "id": "pt4",
+       "label": "pT4 (potkategorija se ne može odrediti)",
+       "label_en": "pT4 (subcategory cannot be determined)"
+      }
+     ]
+    },
+    {
+     "id": "ciliary_body_and_choroid",
+     "label": "Cilijarno telo i horoideja",
+     "label_en": "Ciliary Body and Choroid",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "pt1a_tumor_size_category_1_wit",
+       "label": "pT1a: tumor kategorije veličine 1 bez zahvatanja cilijarnog tela i bez ekstraokularnog širenja",
+       "label_en": "pT1a: Tumor size category 1 without ciliary body involvement and extraocular extension"
+      },
+      {
+       "id": "pt1b_tumor_size_category_1_wit",
+       "label": "pT1b: tumor kategorije veličine 1 sa zahvatanjem cilijarnog tela",
+       "label_en": "pT1b: Tumor size category 1 with ciliary body involvement"
+      },
+      {
+       "id": "pt1c_tumor_size_category_1_wit",
+       "label": "pT1c: tumor kategorije veličine 1 bez zahvatanja cilijarnog tela, ali sa ekstraokularnim širenjem 5 mm ili manje u najvećem prečniku",
+       "label_en": "pT1c: Tumor size category 1 without ciliary body involvement but with extraocular extension less than or equal to 5 mm in largest diameter"
+      },
+      {
+       "id": "pt1d_tumor_size_category_1_wit",
+       "label": "pT1d: tumor kategorije veličine 1 sa zahvatanjem cilijarnog tela i ekstraokularnim širenjem 5 mm ili manje u najvećem prečniku",
+       "label_en": "pT1d: Tumor size category 1 with ciliary body involvement and extraocular extension less than or equal to 5 mm in largest diameter"
+      },
+      {
+       "id": "pt1",
+       "label": "pT1 (potkategorija se ne može odrediti)",
+       "label_en": "pT1 (subcategory cannot be determined)"
+      },
+      {
+       "id": "pt2a_tumor_size_category_2_wit",
+       "label": "pT2a: tumor kategorije veličine 2 bez zahvatanja cilijarnog tela i bez ekstraokularnog širenja",
+       "label_en": "pT2a: Tumor size category 2 without ciliary body involvement and extraocular extension"
+      },
+      {
+       "id": "pt2b_tumor_size_category_2_wit",
+       "label": "pT2b: tumor kategorije veličine 2 sa zahvatanjem cilijarnog tela",
+       "label_en": "pT2b: Tumor size category 2 with ciliary body involvement"
+      },
+      {
+       "id": "pt2c_tumor_size_category_2_wit",
+       "label": "pT2c: tumor kategorije veličine 2 bez zahvatanja cilijarnog tela, ali sa ekstraokularnim širenjem 5 mm ili manje u najvećem prečniku",
+       "label_en": "pT2c: Tumor size category 2 without ciliary body involvement but with extraocular extension less than or equal to 5 mm in largest diameter"
+      },
+      {
+       "id": "pt2d_tumor_size_category_2_wit",
+       "label": "pT2d: tumor kategorije veličine 2 sa zahvatanjem cilijarnog tela i ekstraokularnim širenjem 5 mm ili manje u najvećem prečniku",
+       "label_en": "pT2d: Tumor size category 2 with ciliary body involvement and extraocular extension less than or equal to 5 mm in largest diameter"
+      },
+      {
+       "id": "pt2",
+       "label": "pT2 (potkategorija se ne može odrediti)",
+       "label_en": "pT2 (subcategory cannot be determined)"
+      },
+      {
+       "id": "pt3a_tumor_size_category_3_wit",
+       "label": "pT3a: tumor kategorije veličine 3 bez zahvatanja cilijarnog tela i bez ekstraokularnog širenja",
+       "label_en": "pT3a: Tumor size category 3 without ciliary body involvement and extraocular extension"
+      },
+      {
+       "id": "pt3b_tumor_size_category_3_wit",
+       "label": "pT3b: tumor kategorije veličine 3 sa zahvatanjem cilijarnog tela",
+       "label_en": "pT3b: Tumor size category 3 with ciliary body involvement"
+      },
+      {
+       "id": "pt3c_tumor_size_category_3_wit",
+       "label": "pT3c: tumor kategorije veličine 3 bez zahvatanja cilijarnog tela, ali sa ekstraokularnim širenjem 5 mm ili manje u najvećem prečniku",
+       "label_en": "pT3c: Tumor size category 3 without ciliary body involvement but with extraocular extension less than or equal to 5 mm in largest diameter"
+      },
+      {
+       "id": "pt3d_tumor_size_category_3_wit",
+       "label": "pT3d: tumor kategorije veličine 3 sa zahvatanjem cilijarnog tela i ekstraokularnim širenjem 5 mm ili manje u najvećem prečniku",
+       "label_en": "pT3d: Tumor size category 3 with ciliary body involvement and extraocular extension less than or equal to 5 mm in largest diameter"
+      },
+      {
+       "id": "pt3",
+       "label": "pT3 (potkategorija se ne može odrediti)",
+       "label_en": "pT3 (subcategory cannot be determined)"
+      },
+      {
+       "id": "pt4a_tumor_size_category_4_wit",
+       "label": "pT4a: tumor kategorije veličine 4 bez zahvatanja cilijarnog tela i bez ekstraokularnog širenja",
+       "label_en": "pT4a: Tumor size category 4 without ciliary body involvement and extraocular extension"
+      },
+      {
+       "id": "pt4b_tumor_size_category_4_wit",
+       "label": "pT4b: tumor kategorije veličine 4 sa zahvatanjem cilijarnog tela",
+       "label_en": "pT4b: Tumor size category 4 with ciliary body involvement"
+      },
+      {
+       "id": "pt4c_tumor_size_category_4_wit",
+       "label": "pT4c: tumor kategorije veličine 4 bez zahvatanja cilijarnog tela, ali sa ekstraokularnim širenjem 5 mm ili manje u najvećem prečniku",
+       "label_en": "pT4c: Tumor size category 4 without ciliary body involvement but with extraocular extension less than or equal to 5 mm in largest diameter"
+      },
+      {
+       "id": "pt4d_tumor_size_category_4_wit",
+       "label": "pT4d: tumor kategorije veličine 4 sa zahvatanjem cilijarnog tela i ekstraokularnim širenjem 5 mm ili manje u najvećem prečniku",
+       "label_en": "pT4d: Tumor size category 4 with ciliary body involvement and extraocular extension less than or equal to 5 mm in largest diameter"
+      },
+      {
+       "id": "pt4e_any_tumor_size_category_w",
+       "label": "pT4e: bilo koja kategorija veličine tumora sa ekstraokularnim širenjem većim od 5 mm u najvećem prečniku",
+       "label_en": "pT4e: Any tumor size category with extraocular extension greater than 5 mm in largest diameter"
+      },
+      {
+       "id": "pt4",
+       "label": "pT4 (potkategorija se ne može odrediti)",
+       "label_en": "pT4 (subcategory cannot be determined)"
+      }
+     ]
+    },
+    {
+     "id": "t_suffix",
+     "label": "T sufiks",
+     "label_en": "T Suffix",
+     "type": "choice",
+     "required": true,
+     "hint": "obavezno samo ako je primenljivo",
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "multiple_primary_synchronous_t",
+       "label": "(m) multipli sinhroni primarni tumori u istom organu",
+       "label_en": "(m) multiple primary synchronous tumors in a single organ"
+      }
+     ]
+    },
+    {
+     "id": "pn_category",
+     "label": "pN kategorija",
+     "label_en": "pN Category",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "pn_not_assigned",
+       "label": "pN nije dodeljen (limfni čvorovi nisu dostavljeni ili nađeni)",
+       "label_en": "pN not assigned (no nodes submitted or found)",
+       "code": "pNX"
+      },
+      {
+       "id": "pn_not_assigned_2",
+       "label": "pN nije dodeljen (ne može se odrediti na osnovu dostupnih patoloških podataka)",
+       "label_en": "pN not assigned (cannot be determined based on available pathological information)",
+       "code": "pNX"
+      },
+      {
+       "id": "pn0_no_regional_lymph_node_met",
+       "label": "pN0: bez metastaza u regionalnim limfnim čvorovima",
+       "label_en": "pN0: No regional lymph node metastasis",
+       "code": "pN0"
+      },
+      {
+       "id": "pn1a_metastasis_in_one_or_more",
+       "label": "pN1a: metastaze u jednom ili više regionalnih limfnih čvorova",
+       "label_en": "pN1a: Metastasis in one or more regional lymph node(s)",
+       "code": "pN1a"
+      },
+      {
+       "id": "pn1b_no_regional_lymph_nodes_a",
+       "label": "pN1b: regionalni limfni čvorovi negativni, ali postoje diskretni tumorski depoziti u orbiti koji nisu u kontinuitetu sa okom (horoideja i cilijarno telo)",
+       "label_en": "pN1b: No regional lymph nodes are positive, but there are discrete tumor deposits in the orbit that are not contiguous to the eye (choroidal and ciliary body)",
+       "code": "pN1b"
+      },
+      {
+       "id": "pn1",
+       "label": "pN1 (potkategorija se ne može odrediti)",
+       "label_en": "pN1 (subcategory cannot be determined)",
+       "code": "pN1"
+      }
+     ]
+    },
+    {
+     "id": "pm_category",
+     "label": "pM kategorija",
+     "label_en": "pM Category",
+     "type": "choice",
+     "required": true,
+     "hint": "obavezno samo ako je patološki potvrđeno",
+     "options": [
+      {
+       "id": "not_applicable_pm_cannot_be_de",
+       "label": "Nije primenljivo – pM se ne može odrediti iz dostavljenog materijala",
+       "label_en": "Not applicable - pM cannot be determined from the submitted specimen(s)"
+      },
+      {
+       "id": "pm1a_largest_diameter_of_the_l",
+       "label": "pM1a: najveći prečnik najveće metastaze 3 cm ili manje",
+       "label_en": "pM1a: Largest diameter of the largest metastasis less than or equal to 3 cm",
+       "code": "pM1a"
+      },
+      {
+       "id": "pm1b_largest_diameter_of_the_l",
+       "label": "pM1b: najveći prečnik najveće metastaze 3,1–8,0 cm",
+       "label_en": "pM1b: Largest diameter of the largest metastasis 3.1-8.0 cm",
+       "code": "pM1b"
+      },
+      {
+       "id": "pm1c_largest_diameter_of_the_l",
+       "label": "pM1c: najveći prečnik najveće metastaze 8,1 cm ili više",
+       "label_en": "pM1c: Largest diameter of the largest metastasis greater than or equal to 8.1 cm",
+       "code": "pM1c"
+      },
+      {
+       "id": "pm1",
+       "label": "pM1 (potkategorija se ne može odrediti)",
+       "label_en": "pM1 (subcategory cannot be determined)",
+       "code": "pM1"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "additional_findings",
+   "title": "Dodatni nalazi",
+   "items": [
+    {
+     "id": "additional_findings",
+     "label": "Dodatni nalazi",
+     "label_en": "Additional Findings",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "none_identified",
+       "label": "Nije identifikovano",
+       "label_en": "None identified"
+      },
+      {
+       "id": "mitotic_rate",
+       "label": "Mitotska aktivnost (broj mitoza na 40 polja uz objektiv 40× i površinu polja 0,152 mm²) (navesti)",
+       "label_en": "Mitotic rate (number of mitoses per 40 fields determined by using a 40X objective with a field area of 0.152 mm2) (specify)",
+       "input": "number"
+      },
+      {
+       "id": "vasculogenic_mimicry_patterns",
+       "label": "Obrasci vaskulogene mimikrije (ekstracelularne zatvorene petlje i mreže, pri čemu su mreže definisane kao najmanje 3 susedne zatvorene petlje; udruženi sa smrću od metastatske bolesti)",
+       "label_en": "Vasculogenic mimicry patterns (extracellular closed loops and networks, the latter defined as at least 3 back-to-back closed loops, is associated with death from metastatic disease)"
+      },
+      {
+       "id": "vascular_invasion",
+       "label": "Vaskularna invazija (tumorski ili drugi krvni sudovi)",
+       "label_en": "Vascular invasion (tumor vessels or other vessels)"
+      },
+      {
+       "id": "degree_of_pigmentation",
+       "label": "Stepen pigmentacije (navesti)",
+       "label_en": "Degree of pigmentation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "tumor_infiltrating_lymphocytes",
+       "label": "Tumor-infiltrišući limfociti",
+       "label_en": "Tumor infiltrating lymphocytes"
+      },
+      {
+       "id": "tumor_infiltrating_macrophages",
+       "label": "Tumor-infiltrišući makrofagi",
+       "label_en": "Tumor infiltrating macrophages",
+       "input": "text"
+      },
+      {
+       "id": "retinal_detachment",
+       "label": "Ablacija retine",
+       "label_en": "Retinal detachment"
+      },
+      {
+       "id": "rupture_of_bruch_s_membrane",
+       "label": "Ruptura Bruhove membrane",
+       "label_en": "Rupture of Bruch's membrane",
+       "input": "text"
+      },
+      {
+       "id": "hemorrhage",
+       "label": "Krvarenje (navesti mesto)",
+       "label_en": "Hemorrhage (specify site)",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    }
+   ],
+   "note": "G"
+  },
+  {
+   "id": "special_studies",
+   "title": "Posebne studije",
+   "items": [
+    {
+     "id": "gene_expression_profile",
+     "label": "Profil genske ekspresije (GEP)",
+     "label_en": "Gene Expression Profile (GEP)",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "class_1",
+       "label": "Klasa 1",
+       "label_en": "Class 1"
+      },
+      {
+       "id": "class_2",
+       "label": "Klasa 2",
+       "label_en": "Class 2"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "tcga_classification",
+     "label": "TCGA klasifikacija",
+     "label_en": "TCGA Classification",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "group_a",
+       "label": "Grupa A",
+       "label_en": "Group A"
+      },
+      {
+       "id": "group_b",
+       "label": "Grupa B",
+       "label_en": "Group B"
+      },
+      {
+       "id": "group_c",
+       "label": "Grupa C",
+       "label_en": "Group C"
+      },
+      {
+       "id": "group_d",
+       "label": "Grupa D",
+       "label_en": "Group D"
+      }
+     ]
+    },
+    {
+     "id": "bap1_result_by_immunohistochemistry",
+     "label": "Rezultat BAP1 imunohistohemijom",
+     "label_en": "BAP1 Result by Immunohistochemistry",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "intact_nuclear_expression",
+       "label": "Očuvana nuklearna ekspresija",
+       "label_en": "Intact nuclear expression"
+      },
+      {
+       "id": "loss_of_nuclear_expression",
+       "label": "Gubitak nuklearne ekspresije",
+       "label_en": "Loss of nuclear expression"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "bap1_mutational_analysis",
+     "label": "Mutaciona analiza BAP1",
+     "label_en": "BAP1 Mutational Analysis",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "no_mutation_detected",
+       "label": "Mutacija nije detektovana",
+       "label_en": "No mutation detected"
+      },
+      {
+       "id": "mutation_identified",
+       "label": "Identifikovana mutacija(e)",
+       "label_en": "Mutation(s) identified",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "prame_expression_status",
+     "label": "Status ekspresije PRAME",
+     "label_en": "PRAME Expression Status",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "other_special_studies",
+     "label": "Druge posebne analize (navesti)",
+     "label_en": "Other Special Studies (specify)",
+     "type": "text",
+     "required": false
+    }
+   ]
+  },
+  {
+   "id": "comments",
+   "title": "Komentari",
+   "items": [
+    {
+     "id": "comment",
+     "label": "Komentar(i)",
+     "label_en": "Comment(s)",
+     "type": "text",
+     "required": true
+    }
+   ]
+  }
+ ]
+}

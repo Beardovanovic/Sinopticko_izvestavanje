@@ -17,6 +17,7 @@ QGroupBox::title { subcontrol-origin: margin; left: 10px; padding: 0 4px; }
 QFrame#item { border-left: 3px solid transparent; border-radius: 3px; }
 QFrame#item[missing="true"] { border-left: 3px solid #e67e22; background: #fff8f0; }
 QLabel#itemTitle { font-weight: 600; color: #222; }
+QLabel#subHeader { font-weight: 600; color: #1f3a5f; border-bottom: 1px solid #c8d3e0; }
 QLabel#itemTitle[excluded="true"] { color: #9aa3ad; text-decoration: line-through; }
 QCheckBox#inReport { color: #6b7785; font-size: 9pt; }
 QLabel#hint { color: #6b7785; font-size: 9pt; font-style: italic; }
@@ -27,6 +28,7 @@ QWidget#notePanel QTextBrowser { background: #f7f9fc; border: 1px solid #c8d3e0;
 QLabel#suggestion[conflict="true"] { color: #b9530b; }
 QLabel#checkWarning { color: #b9530b; }
 QLabel#banner { background: #e8f4ea; color: #1e6b3a; padding: 6px; border-radius: 4px; }
+QLabel#autoBanner { background: #fff4e0; color: #8a5300; padding: 5px; border-radius: 4px; }
 QListWidget::item { padding: 4px; }
 """
 

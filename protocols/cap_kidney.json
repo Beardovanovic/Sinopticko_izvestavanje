@@ -1,0 +1,1363 @@
+{
+ "id": "kidney",
+ "title": "Bubreg – nefrektomija",
+ "report_title": "Sinoptički izveštaj: bubreg – nefrektomija",
+ "source": "CAP Kidney 4.3.0.0",
+ "version": "4.3.0.0-sr1-auto",
+ "staging": "AJCC 8",
+ "summary": "tnm",
+ "category": "Genitourinarni trakt",
+ "kind": "Resekcija",
+ "cap_file": "Kidney_4.3.0.0.REL_CAPCP.docx",
+ "auto_converted": true,
+ "notes": {},
+ "sections": [
+  {
+   "id": "specimen",
+   "title": "Preparat",
+   "items": [
+    {
+     "id": "procedure",
+     "label": "Procedura",
+     "label_en": "Procedure",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "partial_nephrectomy",
+       "label": "Parcijalna nefrektomija",
+       "label_en": "Partial nephrectomy"
+      },
+      {
+       "id": "total_nephrectomy",
+       "label": "Totalna (prosta) nefrektomija",
+       "label_en": "Total (simple) nephrectomy"
+      },
+      {
+       "id": "radical_nephrectomy",
+       "label": "Radikalna nefrektomija",
+       "label_en": "Radical nephrectomy"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "not_specified",
+       "label": "Nije navedeno",
+       "label_en": "Not specified"
+      }
+     ]
+    },
+    {
+     "id": "specimen_laterality",
+     "label": "Lateralnost preparata",
+     "label_en": "Specimen Laterality",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "not_specified",
+       "label": "Nije navedeno",
+       "label_en": "Not specified"
+      }
+     ]
+    }
+   ],
+   "note": "A"
+  },
+  {
+   "id": "tumor",
+   "title": "Tumor",
+   "items": [
+    {
+     "id": "tumor_focality",
+     "label": "Fokalnost tumora",
+     "label_en": "Tumor Focality",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "multifocal",
+       "label": "Multifokalno (navesti broj tumora)",
+       "label_en": "Multifocal (specify numbers of tumors)",
+       "input": "number"
+      }
+     ]
+    },
+    {
+     "id": "tumor_site",
+     "label": "Lokalizacija tumora",
+     "label_en": "Tumor Site",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "upper_pole",
+       "label": "Gornji pol",
+       "label_en": "Upper pole",
+       "input": "text"
+      },
+      {
+       "id": "lower_pole",
+       "label": "Donji pol",
+       "label_en": "Lower pole"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "not_specified",
+       "label": "Nije navedeno",
+       "label_en": "Not specified"
+      }
+     ]
+    },
+    {
+     "id": "tumor_size",
+     "label": "Veličina tumora",
+     "label_en": "Tumor Size",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "if_multiple_tumors_are_present_document",
+     "label": "Kod više tumora dokumentovati veličinu najvećeg.",
+     "label_en": "If multiple tumors are present, document the size of the largest tumor.",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "greatest_dimension_in_centimet",
+       "label": "Najveća dimenzija u centimetrima (cm)",
+       "label_en": "Greatest dimension in Centimeters (cm)",
+       "input": "number",
+       "unit": "cm"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "greatest_dimension_of_other_tumor_in_cen",
+     "label": "Najveća dimenzija drugih tumora u centimetrima (cm) (ponoviti po potrebi)",
+     "label_en": "Greatest Dimension of Other Tumor(s) in Centimeters (cm) (repeat as needed)",
+     "type": "number",
+     "required": false,
+     "show_if": {
+      "item": "if_multiple_tumors_are_present_document",
+      "in": [
+       "greatest_dimension_in_centimet"
+      ]
+     },
+     "unit": "cm"
+    },
+    {
+     "id": "histologic_type",
+     "label": "Histološki tip",
+     "label_en": "Histologic Type",
+     "type": "header",
+     "required": true,
+     "note": "B"
+    },
+    {
+     "id": "clear_cell_tumors",
+     "label": "Svetloćelijski tumori",
+     "label_en": "Clear cell tumors",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "clear_cell_renal_cell_carcinom",
+       "label": "Svetloćelijski karcinom bubrežnih ćelija",
+       "label_en": "Clear cell renal cell carcinoma"
+      },
+      {
+       "id": "multilocular_cystic_renal_neop",
+       "label": "Multilokularna cistična neoplazma bubrega niskog malignog potencijala",
+       "label_en": "Multilocular cystic renal neoplasm of low malignant potential"
+      }
+     ]
+    },
+    {
+     "id": "papillary_renal_tumors",
+     "label": "Papilarni tumori bubrega",
+     "label_en": "Papillary renal tumors",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "papillary_renal_cell_carcinoma",
+       "label": "Papilarni karcinom bubrežnih ćelija",
+       "label_en": "Papillary renal cell carcinoma"
+      }
+     ]
+    },
+    {
+     "id": "oncocytic_and_chromophobe_renal_tumors",
+     "label": "Onkocitni i hromofobni tumori bubrega",
+     "label_en": "Oncocytic and chromophobe renal tumors",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "chromophobe_renal_cell_carcino",
+       "label": "Hromofobni karcinom bubrežnih ćelija",
+       "label_en": "Chromophobe renal cell carcinoma"
+      },
+      {
+       "id": "other_oncocytic_tumors_of_the",
+       "label": "Drugi onkocitni tumori bubrega (navesti)",
+       "label_en": "Other oncocytic tumors of the kidney (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "collecting_duct_tumors",
+     "label": "Tumori sabirnih kanala",
+     "label_en": "Collecting duct tumors",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "collecting_duct_carcinoma",
+       "label": "Karcinom sabirnih kanala",
+       "label_en": "Collecting duct carcinoma"
+      }
+     ]
+    },
+    {
+     "id": "other_renal_tumors",
+     "label": "Drugi tumori bubrega",
+     "label_en": "Other renal tumors",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "clear_cell_papillary_renal_cel",
+       "label": "Svetloćelijski papilarni tumor bubrežnih ćelija",
+       "label_en": "Clear cell papillary renal cell tumor"
+      },
+      {
+       "id": "mucinous_tubular_and_spindle_r",
+       "label": "Mucinozni tubularni i vretenastoćelijski karcinom bubrežnih ćelija",
+       "label_en": "Mucinous tubular and spindle renal cell carcinoma"
+      },
+      {
+       "id": "tubulocystic_renal_cell_carcin",
+       "label": "Tubulocistični karcinom bubrežnih ćelija",
+       "label_en": "Tubulocystic renal cell carcinoma"
+      },
+      {
+       "id": "acquired_cystic_disease_associ",
+       "label": "Karcinom bubrežnih ćelija udružen sa stečenom cističnom bolešću",
+       "label_en": "Acquired cystic disease-associated renal cell carcinoma"
+      },
+      {
+       "id": "eosinophilic_solid_and_cystic",
+       "label": "Eozinofilni solidni i cistični karcinom bubrežnih ćelija",
+       "label_en": "Eosinophilic solid and cystic renal cell carcinoma"
+      },
+      {
+       "id": "renal_cell_carcinoma_nos",
+       "label": "Karcinom bubrežnih ćelija, NOS (neklasifikovan)",
+       "label_en": "Renal cell carcinoma, NOS (unclassified)"
+      }
+     ]
+    },
+    {
+     "id": "molecularly_defined_renal_carcinomas",
+     "label": "Molekularno definisani karcinomi bubrega",
+     "label_en": "Molecularly defined renal carcinomas",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "tfe3_rearranged_renal_cell_car",
+       "label": "Karcinom bubrežnih ćelija sa rearanžiranjem TFE3",
+       "label_en": "TFE3-rearranged renal cell carcinoma"
+      },
+      {
+       "id": "tfeb_altered_renal_cell_carcin",
+       "label": "Karcinom bubrežnih ćelija sa alteracijom TFEB",
+       "label_en": "TFEB-altered renal cell carcinoma"
+      },
+      {
+       "id": "eloc_mutated_renal_cell_carcin",
+       "label": "Karcinom bubrežnih ćelija sa mutacijom ELOC (ranije TCEB1)",
+       "label_en": "ELOC (formerly TCEB1)-mutated renal cell carcinoma"
+      },
+      {
+       "id": "fumarate_hydratase_deficient_r",
+       "label": "Karcinom bubrežnih ćelija sa deficijencijom fumarat-hidrataze",
+       "label_en": "Fumarate hydratase-deficient renal cell carcinoma"
+      },
+      {
+       "id": "succinate_dehydrogenase_defici",
+       "label": "Karcinom bubrežnih ćelija sa deficijencijom sukcinat-dehidrogenaze (SDH)",
+       "label_en": "Succinate dehydrogenase-deficient (SDH) renal cell carcinoma"
+      },
+      {
+       "id": "alk_rearranged_renal_cell_carc",
+       "label": "Karcinom bubrežnih ćelija sa rearanžiranjem ALK",
+       "label_en": "ALK-rearranged renal cell carcinoma"
+      },
+      {
+       "id": "smarcb1_deficient_renal_medull",
+       "label": "SMARCB1-deficijentni medularni karcinom bubrega",
+       "label_en": "SMARCB1-deficient renal medullary carcinoma"
+      }
+     ]
+    },
+    {
+     "id": "other",
+     "label": "Drugo",
+     "label_en": "Other",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "renal_cell_carcinoma_subtype_p",
+       "label": "Karcinom bubrežnih ćelija, podtip čeka dodatne analize",
+       "label_en": "Renal cell carcinoma, subtype pending additional studies"
+      },
+      {
+       "id": "other_histologic_type_not_list",
+       "label": "Drugi histološki tip koji nije naveden (navesti)",
+       "label_en": "Other histologic type not listed (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "histologic_type_comment",
+     "label": "Komentar histološkog tipa",
+     "label_en": "Histologic Type Comment",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "histologic_grade",
+     "label": "Histološki gradus (SZO / ISUP)",
+     "label_en": "Histologic Grade (WHO / ISUP)",
+     "type": "header",
+     "required": true,
+     "note": "C"
+    },
+    {
+     "id": "see_table_for_renal_carcinoma_subtype_gr",
+     "label": "Videti tabelu sa zahtevima za gradiranje podtipova karcinoma bubrega",
+     "label_en": "See table for renal carcinoma subtype grading requirements",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "g1_nucleoli_absent_or_inconspi",
+       "label": "G1, jedarca odsutna ili neupadljiva pri uvećanju 400×",
+       "label_en": "G1, nucleoli absent or inconspicuous at 400x magnification"
+      },
+      {
+       "id": "g2_nucleoli_conspicuous_and_vi",
+       "label": "G2, jedarca upadljiva i vidljiva pri uvećanju 400×, neupadljiva pri uvećanju 100×",
+       "label_en": "G2, nucleoli conspicuous and visible at 400x magnification, not prominent at 100x magnification"
+      },
+      {
+       "id": "g3_nucleoli_conspicuous_at_100",
+       "label": "G3, jedarca upadljiva pri uvećanju 100×",
+       "label_en": "G3, nucleoli conspicuous at 100x magnification"
+      },
+      {
+       "id": "g4_extreme_nuclear_pleomorphis",
+       "label": "G4, izražen nuklearni pleomorfizam i/ili multinuklearne džinovske ćelije i/ili rabdoidna i/ili sarkomatoidna diferencijacija",
+       "label_en": "G4, extreme nuclear pleomorphism and / or multinucleated giant cells and / or rhabdoid and / or sarcomatoid differentiation"
+      },
+      {
+       "id": "gx_cannot_be_assessed",
+       "label": "GX, ne može se proceniti",
+       "label_en": "GX, cannot be assessed",
+       "input": "text"
+      },
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "histologic_grade_comment",
+     "label": "Komentar histološkog gradusa",
+     "label_en": "Histologic Grade Comment",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "tumor_extent",
+     "label": "Proširenost tumora",
+     "label_en": "Tumor Extent",
+     "type": "multi",
+     "required": true,
+     "note": "D",
+     "options": [
+      {
+       "id": "limited_to_kidney",
+       "label": "Ograničen na bubreg",
+       "label_en": "Limited to kidney"
+      },
+      {
+       "id": "extends_into_perinephric_tissu",
+       "label": "Širi se u perirenalno tkivo (van kapsule bubrega)",
+       "label_en": "Extends into perinephric tissue (beyond renal capsule)"
+      },
+      {
+       "id": "extends_into_renal_sinus",
+       "label": "Širi se u renalni sinus",
+       "label_en": "Extends into renal sinus"
+      },
+      {
+       "id": "extends_into_pelvicalyceal_sys",
+       "label": "Širi se u pijelokalicealni sistem",
+       "label_en": "Extends into pelvicalyceal system"
+      },
+      {
+       "id": "extends_into_renal_vein_or_its",
+       "label": "Širi se u renalnu venu ili njene segmentne grane",
+       "label_en": "Extends into renal vein or its segmental branches"
+      },
+      {
+       "id": "extends_into_inferior_vena_cav",
+       "label": "Širi se u donju šuplju venu",
+       "label_en": "Extends into inferior vena cava"
+      },
+      {
+       "id": "extends_beyond_renal_gerota_s",
+       "label": "Širi se van renalne Gerotine fascije (renalne fascije)",
+       "label_en": "Extends beyond renal Gerota's fascia (renal fascia)"
+      },
+      {
+       "id": "directly_invades_adrenal_gland",
+       "label": "Direktno invadira nadbubrežnu žlezdu (T4)",
+       "label_en": "Directly invades adrenal gland (T4)"
+      },
+      {
+       "id": "involves_adrenal_gland_non_con",
+       "label": "Nekontinuirano zahvata nadbubrežnu žlezdu (M1)",
+       "label_en": "Involves adrenal gland non-contiguously (M1)"
+      },
+      {
+       "id": "extends_into_other_organ_struc",
+       "label": "Širi se u druge organe / strukture (navesti)",
+       "label_en": "Extends into other organ(s) / structure(s) (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "rhabdoid_features",
+     "label": "Rabdoidne karakteristike",
+     "label_en": "Rhabdoid Features",
+     "type": "choice",
+     "required": true,
+     "note": "E",
+     "options": [
+      {
+       "id": "not_identified",
+       "label": "Nije identifikovano",
+       "label_en": "Not identified",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "specify_percentage_of_rhabdoid_component",
+     "label": "Navesti procenat rabdoidne komponente",
+     "label_en": "Specify Percentage of Rhabdoid Component",
+     "type": "text",
+     "required": false,
+     "show_if": {
+      "item": "rhabdoid_features",
+      "in": [
+       "not_identified"
+      ]
+     }
+    },
+    {
+     "id": "sarcomatoid_features",
+     "label": "Sarkomatoidne karakteristike",
+     "label_en": "Sarcomatoid Features",
+     "type": "choice",
+     "required": true,
+     "note": "E",
+     "options": [
+      {
+       "id": "not_identified",
+       "label": "Nije identifikovano",
+       "label_en": "Not identified",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "specify_percentage_of_sarcomatoid_compon",
+     "label": "Navesti procenat sarkomatoidne komponente",
+     "label_en": "Specify Percentage of Sarcomatoid Component",
+     "type": "text",
+     "required": false,
+     "show_if": {
+      "item": "sarcomatoid_features",
+      "in": [
+       "not_identified"
+      ]
+     }
+    },
+    {
+     "id": "tumor_necrosis",
+     "label": "Nekroza tumora",
+     "label_en": "Tumor Necrosis",
+     "type": "choice",
+     "required": true,
+     "note": "F",
+     "options": [
+      {
+       "id": "not_identified",
+       "label": "Nije identifikovano",
+       "label_en": "Not identified",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      },
+      {
+       "id": "not_identified_2",
+       "label": "Nije identifikovano",
+       "label_en": "Not identified",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined_2",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "specify_percentage_of_tumor_necrosis",
+     "label": "Navesti procenat nekroze tumora",
+     "label_en": "Specify Percentage of Tumor Necrosis",
+     "type": "text",
+     "required": false,
+     "show_if": {
+      "item": "tumor_necrosis",
+      "in": [
+       "not_identified"
+      ]
+     }
+    },
+    {
+     "id": "tumor_comment",
+     "label": "Komentar tumora",
+     "label_en": "Tumor Comment",
+     "type": "text",
+     "required": false
+    }
+   ]
+  },
+  {
+   "id": "margins",
+   "title": "Margine",
+   "items": [
+    {
+     "id": "margin_status",
+     "label": "Status margina",
+     "label_en": "Margin Status",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "all_margins_negative_for_invas",
+       "label": "Sve margine negativne na invazivni karcinom",
+       "label_en": "All margins negative for invasive carcinoma"
+      },
+      {
+       "id": "invasive_carcinoma_present_at",
+       "label": "Invazivni karcinom prisutan na margini",
+       "label_en": "Invasive carcinoma present at margin"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      },
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      }
+     ]
+    },
+    {
+     "id": "margin_involved_by_invasive_carcinoma",
+     "label": "Margine zahvaćene invazivnim karcinomom",
+     "label_en": "Margin(s) Involved by Invasive Carcinoma",
+     "type": "multi",
+     "required": true,
+     "show_if": {
+      "item": "margin_status",
+      "in": [
+       "invasive_carcinoma_present_at"
+      ]
+     },
+     "options": [
+      {
+       "id": "renal_parenchymal",
+       "label": "Parenhimska (bubreg)",
+       "label_en": "Renal parenchymal",
+       "input": "text"
+      },
+      {
+       "id": "renal_capsular",
+       "label": "Kapsularna (bubreg)",
+       "label_en": "Renal capsular",
+       "input": "text"
+      },
+      {
+       "id": "renal_sinus_soft_tissue",
+       "label": "Meko tkivo renalnog sinusa",
+       "label_en": "Renal sinus soft tissue",
+       "input": "text"
+      },
+      {
+       "id": "renal_hilar_soft_tissue",
+       "label": "Hilusno meko tkivo bubrega",
+       "label_en": "Renal hilar soft tissue",
+       "input": "text"
+      },
+      {
+       "id": "renal_vein",
+       "label": "Renalna vena (tumor invadira ili je adherentan za zid vene na margini)",
+       "label_en": "Renal vein (tumor invades or is adherent to vein wall at margin)",
+       "input": "text"
+      },
+      {
+       "id": "ureteral",
+       "label": "Ureteralna",
+       "label_en": "Ureteral",
+       "input": "text"
+      },
+      {
+       "id": "perinephric_fat",
+       "label": "Perirenalno masno tkivo",
+       "label_en": "Perinephric fat",
+       "input": "text"
+      },
+      {
+       "id": "gerota_s_fascia",
+       "label": "Gerotina fascija",
+       "label_en": "Gerota's fascia",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "margin_comment",
+     "label": "Komentar margina",
+     "label_en": "Margin Comment",
+     "type": "text",
+     "required": false
+    }
+   ],
+   "note": "G"
+  },
+  {
+   "id": "regional_lymph_nodes",
+   "title": "Regionalni limfni čvorovi",
+   "items": [
+    {
+     "id": "regional_lymph_node_status",
+     "label": "Status regionalnih limfnih čvorova",
+     "label_en": "Regional Lymph Node Status",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo (regionalni limfni čvorovi nisu dostavljeni ili nađeni)",
+       "label_en": "Not applicable (no regional lymph nodes submitted or found)"
+      },
+      {
+       "id": "regional_lymph_nodes_present_a",
+       "label": "Regionalni limfni čvorovi prisutni – svi regionalni limfni čvorovi negativni na tumor",
+       "label_en": "Regional lymph nodes present – all regional lymph nodes negative for tumor"
+      },
+      {
+       "id": "regional_lymph_nodes_present_t",
+       "label": "Regionalni limfni čvorovi prisutni – tumor prisutan u regionalnim limfnim čvorovima",
+       "label_en": "Regional lymph nodes present – tumor present in regional lymph node(s)"
+      },
+      {
+       "id": "regional_lymph_nodes_present_o",
+       "label": "Regionalni limfni čvorovi prisutni – drugo (navesti)",
+       "label_en": "Regional lymph nodes present – other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "regional_lymph_nodes_present_c",
+       "label": "Regionalni limfni čvorovi prisutni – ne može se odrediti (objasniti)",
+       "label_en": "Regional lymph nodes present – cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "number_of_lymph_nodes_with_tumor",
+     "label": "Broj limfnih čvorova sa tumorom",
+     "label_en": "Number of Lymph Nodes with Tumor",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "regional_lymph_node_status",
+      "in": [
+       "regional_lymph_nodes_present_t"
+      ]
+     },
+     "options": [
+      {
+       "id": "exact_number",
+       "label": "Tačan broj (navesti)",
+       "label_en": "Exact number (specify)",
+       "input": "number"
+      },
+      {
+       "id": "at_least",
+       "label": "Najmanje (navesti)",
+       "label_en": "At least (specify)",
+       "input": "number"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "nodal_site_with_tumor",
+     "label": "Mesta limfnih čvorova sa tumorom",
+     "label_en": "Nodal Site(s) with Tumor",
+     "type": "multi",
+     "required": false,
+     "show_if": {
+      "item": "regional_lymph_node_status",
+      "in": [
+       "regional_lymph_nodes_present_t"
+      ]
+     },
+     "options": [
+      {
+       "id": "hilar",
+       "label": "Hilusna",
+       "label_en": "Hilar",
+       "input": "text"
+      },
+      {
+       "id": "precaval",
+       "label": "Prekavalni",
+       "label_en": "Precaval",
+       "input": "text"
+      },
+      {
+       "id": "interaortocaval",
+       "label": "Interaortokavalni",
+       "label_en": "Interaortocaval",
+       "input": "text"
+      },
+      {
+       "id": "paracaval",
+       "label": "Parakavalni",
+       "label_en": "Paracaval",
+       "input": "text"
+      },
+      {
+       "id": "retrocaval",
+       "label": "Retrokavalni",
+       "label_en": "Retrocaval",
+       "input": "text"
+      },
+      {
+       "id": "preaortic",
+       "label": "Preaortni",
+       "label_en": "Preaortic",
+       "input": "text"
+      },
+      {
+       "id": "paraaortic",
+       "label": "Paraaortni",
+       "label_en": "Paraaortic",
+       "input": "text"
+      },
+      {
+       "id": "retroaortic",
+       "label": "Retroaortni",
+       "label_en": "Retroaortic",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "size_of_largest_nodal_metastatic_deposit",
+     "label": "Veličina najvećeg metastatskog depozita u limfnom čvoru",
+     "label_en": "Size of Largest Nodal Metastatic Deposit",
+     "type": "header",
+     "required": false,
+     "show_if": {
+      "item": "regional_lymph_node_status",
+      "in": [
+       "regional_lymph_nodes_present_t"
+      ]
+     }
+    },
+    {
+     "id": "specify_in_centimeters",
+     "label": "Navesti u centimetrima (cm)",
+     "label_en": "Specify in Centimeters (cm)",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "regional_lymph_node_status",
+      "in": [
+       "regional_lymph_nodes_present_t"
+      ]
+     },
+     "options": [
+      {
+       "id": "exact_size",
+       "label": "Tačna veličina",
+       "label_en": "Exact size",
+       "input": "number",
+       "unit": "cm"
+      },
+      {
+       "id": "at_least",
+       "label": "Najmanje",
+       "label_en": "At least",
+       "input": "number",
+       "unit": "cm"
+      },
+      {
+       "id": "greater_than",
+       "label": "Veće od",
+       "label_en": "Greater than",
+       "input": "number",
+       "unit": "cm"
+      },
+      {
+       "id": "less_than",
+       "label": "Manje od",
+       "label_en": "Less than",
+       "input": "number",
+       "unit": "cm"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "specify_nodal_site_with_largest_metastat",
+     "label": "Navesti mesto limfnog čvora sa najvećim metastatskim depozitom",
+     "label_en": "Specify Nodal Site with Largest Metastatic Deposit",
+     "type": "text",
+     "required": false,
+     "show_if": {
+      "item": "regional_lymph_node_status",
+      "in": [
+       "regional_lymph_nodes_present_t"
+      ]
+     }
+    },
+    {
+     "id": "extranodal_extension",
+     "label": "Ekstranodalno širenje (ENE)",
+     "label_en": "Extranodal Extension (ENE)",
+     "type": "choice",
+     "required": false,
+     "show_if": {
+      "item": "regional_lymph_node_status",
+      "in": [
+       "regional_lymph_nodes_present_t"
+      ]
+     },
+     "options": [
+      {
+       "id": "not_identified",
+       "label": "Nije identifikovano",
+       "label_en": "Not identified",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "specify_location_of_involved_lymph_node",
+     "label": "Navesti lokalizaciju zahvaćenih limfnih čvorova",
+     "label_en": "Specify Location of Involved Lymph Node(s)",
+     "type": "text",
+     "required": false,
+     "show_if": {
+      "item": "extranodal_extension",
+      "in": [
+       "not_identified"
+      ]
+     }
+    },
+    {
+     "id": "number_of_lymph_nodes_examined",
+     "label": "Broj pregledanih limfnih čvorova",
+     "label_en": "Number of Lymph Nodes Examined",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "regional_lymph_node_status",
+      "in": [
+       "regional_lymph_nodes_present_a",
+       "regional_lymph_nodes_present_t",
+       "regional_lymph_nodes_present_o",
+       "regional_lymph_nodes_present_c"
+      ]
+     },
+     "options": [
+      {
+       "id": "exact_number",
+       "label": "Tačan broj (navesti)",
+       "label_en": "Exact number (specify)",
+       "input": "number"
+      },
+      {
+       "id": "at_least",
+       "label": "Najmanje (navesti)",
+       "label_en": "At least (specify)",
+       "input": "number"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "regional_lymph_node_comment",
+     "label": "Komentar regionalnih limfnih čvorova",
+     "label_en": "Regional Lymph Node Comment",
+     "type": "text",
+     "required": false
+    }
+   ]
+  },
+  {
+   "id": "distant_metastasis",
+   "title": "Udaljene metastaze",
+   "items": [
+    {
+     "id": "distant_site_involved_if_applicable",
+     "label": "Zahvaćena udaljena mesta, ako je primenljivo",
+     "label_en": "Distant Site(s) Involved, if applicable",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "specify_site",
+       "label": "Navesti mesto(a)",
+       "label_en": "Specify site(s)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ptnm",
+   "title": "pTNM klasifikacija (AJCC 8. izdanje)",
+   "items": [
+    {
+     "id": "modified_classification",
+     "label": "Modifikovana klasifikacija",
+     "label_en": "Modified Classification",
+     "type": "multi",
+     "required": true,
+     "hint": "obavezno samo ako je primenljivo",
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "y",
+       "label": "y (nakon neoadjuvantne terapije)",
+       "label_en": "y (post-neoadjuvant therapy)"
+      },
+      {
+       "id": "r",
+       "label": "r (recidiv)",
+       "label_en": "r (recurrence)"
+      }
+     ]
+    },
+    {
+     "id": "pt_category",
+     "label": "pT kategorija",
+     "label_en": "pT Category",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "pt_not_assigned",
+       "label": "pT nije dodeljen (ne može se odrediti na osnovu dostupnih patoloških podataka)",
+       "label_en": "pT not assigned (cannot be determined based on available pathological information)",
+       "code": "pTX"
+      },
+      {
+       "id": "pt0_no_evidence_of_primary_tum",
+       "label": "pT0: nema dokaza primarnog tumora",
+       "label_en": "pT0: No evidence of primary tumor",
+       "code": "pT0"
+      },
+      {
+       "id": "pt1a_tumor_less_than_or_equal",
+       "label": "pT1a: tumor 4 cm ili manji u najvećoj dimenziji, ograničen na bubreg",
+       "label_en": "pT1a: Tumor less than or equal to 4 cm in greatest dimension, limited to the kidney",
+       "code": "pT1a"
+      },
+      {
+       "id": "pt1b_tumor_greater_than_4_cm_b",
+       "label": "pT1b: tumor veći od 4 cm, ali 7 cm ili manji u najvećoj dimenziji, ograničen na bubreg",
+       "label_en": "pT1b: Tumor greater than 4 cm but less than or equal to 7 cm in greatest dimension limited to the kidney",
+       "code": "pT1b"
+      },
+      {
+       "id": "pt1",
+       "label": "pT1 (potkategorija se ne može odrediti)",
+       "label_en": "pT1 (subcategory cannot be determined)",
+       "code": "pT1"
+      },
+      {
+       "id": "pt2a_tumor_greater_than_7_cm_b",
+       "label": "pT2a: tumor veći od 7 cm, ali 10 cm ili manji u najvećoj dimenziji, ograničen na bubreg",
+       "label_en": "pT2a: Tumor greater than 7 cm but less than or equal to 10 cm in greatest dimension, limited to the kidney",
+       "code": "pT2a"
+      },
+      {
+       "id": "pt2b_tumor_greater_than_10_cm",
+       "label": "pT2b: tumor veći od 10 cm, ograničen na bubreg",
+       "label_en": "pT2b: Tumor greater than 10 cm, limited to the kidney",
+       "code": "pT2b"
+      },
+      {
+       "id": "pt2",
+       "label": "pT2 (potkategorija se ne može odrediti)",
+       "label_en": "pT2 (subcategory cannot be determined)",
+       "code": "pT2"
+      },
+      {
+       "id": "pt3a_tumor_extends_into_the_re",
+       "label": "pT3a: tumor se širi u renalnu venu ili njene segmentne grane, ili invadira pijelokaliksni sistem, ili invadira perirenalno masno tkivo i/ili masno tkivo renalnog sinusa, ali ne van Gerotine fascije",
+       "label_en": "pT3a: Tumor extends into the renal vein or its segmental branches, or invades the pelvicalyceal system, or invades perirenal and / or renal sinus fat but not beyond Gerota's fascia",
+       "code": "pT3a"
+      },
+      {
+       "id": "pt3b_tumor_extends_into_the_ve",
+       "label": "pT3b: tumor se širi u šuplju venu ispod dijafragme",
+       "label_en": "pT3b: Tumor extends into the vena cava below the diaphragm",
+       "code": "pT3b"
+      },
+      {
+       "id": "pt3c_tumor_extends_into_the_ve",
+       "label": "pT3c: tumor se širi u šuplju venu iznad dijafragme ili invadira zid šuplje vene",
+       "label_en": "pT3c: Tumor extends into the vena cava above the diaphragm or invades the wall of the vena cava",
+       "code": "pT3c"
+      },
+      {
+       "id": "pt3",
+       "label": "pT3 (potkategorija se ne može odrediti)",
+       "label_en": "pT3 (subcategory cannot be determined)",
+       "code": "pT3"
+      },
+      {
+       "id": "pt4_tumor_invades_beyond_gerot",
+       "label": "pT4: tumor invadira van Gerotine fascije (uključujući kontinuirano širenje u ipsilateralnu nadbubrežnu žlezdu)",
+       "label_en": "pT4: Tumor invades beyond Gerota's fascia (including contiguous extension into the ipsilateral adrenal gland)",
+       "code": "pT4"
+      }
+     ]
+    },
+    {
+     "id": "t_suffix",
+     "label": "T sufiks",
+     "label_en": "T Suffix",
+     "type": "choice",
+     "required": true,
+     "hint": "obavezno samo ako je primenljivo",
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "multiple_primary_synchronous_t",
+       "label": "(m) multipli sinhroni primarni tumori u istom organu",
+       "label_en": "(m) multiple primary synchronous tumors in a single organ"
+      }
+     ]
+    },
+    {
+     "id": "pn_category",
+     "label": "pN kategorija",
+     "label_en": "pN Category",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "pn_not_assigned",
+       "label": "pN nije dodeljen (limfni čvorovi nisu dostavljeni ili nađeni)",
+       "label_en": "pN not assigned (no nodes submitted or found)",
+       "code": "pNX"
+      },
+      {
+       "id": "pn_not_assigned_2",
+       "label": "pN nije dodeljen (ne može se odrediti na osnovu dostupnih patoloških podataka)",
+       "label_en": "pN not assigned (cannot be determined based on available pathological information)",
+       "code": "pNX"
+      },
+      {
+       "id": "pn0_no_regional_lymph_node_met",
+       "label": "pN0: bez metastaza u regionalnim limfnim čvorovima",
+       "label_en": "pN0: No regional lymph node metastasis",
+       "code": "pN0"
+      },
+      {
+       "id": "pn1_metastasis_in_regional_lym",
+       "label": "pN1: metastaze u regionalnim limfnim čvorovima",
+       "label_en": "pN1: Metastasis in regional lymph node(s)",
+       "code": "pN1"
+      }
+     ]
+    },
+    {
+     "id": "pm_category",
+     "label": "pM kategorija",
+     "label_en": "pM Category",
+     "type": "choice",
+     "required": true,
+     "hint": "obavezno samo ako je patološki potvrđeno",
+     "options": [
+      {
+       "id": "not_applicable_pm_cannot_be_de",
+       "label": "Nije primenljivo – pM se ne može odrediti iz dostavljenog materijala",
+       "label_en": "Not applicable - pM cannot be determined from the submitted specimen(s)"
+      },
+      {
+       "id": "pm1_distant_metastasis",
+       "label": "pM1: udaljene metastaze (uključujući nekontinuirano zahvatanje nadbubrežne žlezde)",
+       "label_en": "pM1: Distant metastasis (including non-contiguous adrenal gland involvement)",
+       "code": "pM1"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "additional_findings",
+   "title": "Dodatni nalazi",
+   "items": [
+    {
+     "id": "additional_findings_in_kidney",
+     "label": "Dodatni nalazi u bubregu",
+     "label_en": "Additional Findings in Kidney",
+     "type": "multi",
+     "required": true,
+     "options": [
+      {
+       "id": "insufficient_tissue",
+       "label": "Nedovoljno tkiva",
+       "label_en": "Insufficient tissue"
+      },
+      {
+       "id": "no_significant_pathologic_chan",
+       "label": "Bez značajnih patoloških promena",
+       "label_en": "No significant pathologic change identified"
+      },
+      {
+       "id": "glomerular_disease",
+       "label": "Glomerulska bolest (navesti tip)",
+       "label_en": "Glomerular disease (specify type)",
+       "input": "text"
+      },
+      {
+       "id": "tubulointerstitial_disease",
+       "label": "Tubulointersticijumska bolest (navesti tip)",
+       "label_en": "Tubulointerstitial disease (specify type)",
+       "input": "text"
+      },
+      {
+       "id": "vascular_disease",
+       "label": "Vaskularna bolest (navesti tip)",
+       "label_en": "Vascular disease (specify type)",
+       "input": "text"
+      },
+      {
+       "id": "cyst",
+       "label": "Cista(e) (navesti tip)",
+       "label_en": "Cyst(s) (specify type)",
+       "input": "text"
+      },
+      {
+       "id": "papillary_adenoma",
+       "label": "Papilarni adenom(i)",
+       "label_en": "Papillary adenoma(s)",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    }
+   ],
+   "note": "I"
+  },
+  {
+   "id": "comments",
+   "title": "Komentari",
+   "items": [
+    {
+     "id": "comment",
+     "label": "Komentar(i)",
+     "label_en": "Comment(s)",
+     "type": "text",
+     "required": true
+    }
+   ]
+  }
+ ]
+}

@@ -4,12 +4,35 @@ Desktop aplikacija za sinoptičko izveštavanje u patologiji tumora, zasnovana n
 protokolima College of American Pathologists (CAP). Interfejs i izveštaji su na
 srpskom jeziku (latinica).
 
-**Verzija 0.5** — pregled promena po verzijama: [CHANGELOG.md](CHANGELOG.md). Protokoli:
+**Verzija 0.6** — pregled promena po verzijama: [CHANGELOG.md](CHANGELOG.md).
+
+Aplikacija sadrži **102 protokola** – praktično ceo CAP katalog (resekcije, biopsije i biomarker šabloni).
+Dva protokola su ručno izrađena i stručno doterana; ostalih 100 je automatski preuzeto iz CAP Word šablona
+i mašinski prevedeno (u aplikaciji su označeni narandžastom trakom i **zahtevaju stručnu proveru** pre kliničke upotrebe).
 
 | Protokol | Izvor | Staging |
 |---|---|---|
-| Dojka – invazivni karcinom (resekcija) | CAP Breast.Invasive.Res 4.11.0.0 (jun 2026) | AJCC 8 |
-| Kolon i rektum – karcinom (resekcija) | CAP ColoRectal 4.4.0.1 (septembar 2025) | AJCC 8 |
+| Dojka – invazivni karcinom (resekcija) – *ručno izrađen* | CAP Breast.Invasive.Res 4.11.0.0 (jun 2026) | AJCC 8 |
+| Kolon i rektum – karcinom (resekcija) – *ručno izrađen* | CAP ColoRectal 4.4.0.1 (septembar 2025) | AJCC 8 |
+
+Svi protokoli po organskim sistemima:
+
+| Oblast | Broj | Protokoli |
+|---|---|---|
+| Dojka | 6 | Dojka – DCIS (biopsija); Dojka – DCIS (resekcija); Dojka – biomarkeri; Dojka – filodes tumor (resekcija); Dojka – invazivni karcinom (biopsija); Dojka – invazivni karcinom (resekcija) |
+| Gastrointestinalni trakt | 25 | Anus – abdominoperinealna resekcija; Anus – lokalna ekscizija; Apendiks – karcinom (resekcija); Apendiks – neuroendokrini tumor; Distalni ekstrahepatični žučni vodovi; Duodenum i ampula – neuroendokrini tumor; GIST – biomarkeri; GIST – biopsija; GIST – resekcija; Intrahepatični žučni vodovi; Jednjak – karcinom; Jejunum i ileum – neuroendokrini tumor; Jetra – hepatocelularni karcinom; Kolon i rektum – biomarkeri; Kolon i rektum – karcinom (resekcija); Kolon i rektum – neuroendokrini tumor; Kolon i rektum – polipektomija (ekscizijska biopsija); Pankreas – egzokrini karcinom; Pankreas – neuroendokrini tumor; Perihilarni žučni vodovi; Tanko crevo – karcinom; Vaterova ampula – karcinom; Želudac – karcinom; Želudac – neuroendokrini tumor; Žučna kesa – karcinom |
+| Ginekologija | 9 | Endometrijum – karcinom; Gestacijske trofoblastne neoplazme; Ginekološki tumori – biomarkeri; Grlić materice – ekscizija; Grlić materice – resekcija; Jajnik, jajovod i primarni peritoneum; Materica – sarkom; Vagina – resekcija; Vulva – karcinom |
+| Kosti i meka tkiva | 6 | Ewingov sarkom – biopsija; Ewingov sarkom – resekcija; Kost – biopsija; Kost – resekcija; Meka tkiva – biopsija; Meka tkiva – resekcija |
+| Genitourinarni trakt | 17 | Bubreg – biopsija; Bubreg – nefrektomija; Ekstragonadni tumor germinativnih ćelija – biopsija; Ekstragonadni tumor germinativnih ćelija – resekcija; Mokraćna bešika – biopsija i TURBT; Mokraćna bešika – cistektomija; Penis – karcinom; Prostata – TURP / enukleacija; Prostata – iglena biopsija (nivo slučaja); Prostata – iglena biopsija (nivo uzorka); Prostata – radikalna prostatektomija; Testis – orhiektomija; Testis – retroperitonealna limfadenektomija; Ureter i pijelon – biopsija; Ureter i pijelon – resekcija; Uretra – biopsija; Uretra – resekcija |
+| Grudni koš | 4 | Difuzni pleuralni mezoteliom; Pluća – biomarkeri; Pluća – karcinom (resekcija); Timus – timom i karcinom timusa |
+| Glava i vrat | 10 | Glava i vrat – biomarkeri; Kožni karcinom glave i vrata; Larinks (supraglotis, glotis, subglotis); Mukozni melanom glave i vrata; Nazofarinks; Nosna duplja i paranazalni sinusi; Orofarinks (nezavisan od HPV) i hipofarinks; Orofarinks – karcinom povezan sa HPV; Pljuvačne žlezde; Usna duplja |
+| Koža | 3 | Invazivni melanom kože – biopsija; Invazivni melanom kože – ekscizija / reekscizija; Karcinom Merkelovih ćelija kože |
+| Endokrini sistem | 4 | Hipofiza – neuroendokrini tumor; Nadbubrežna žlezda – karcinom; Paragangliom i feohromocitom; Štitasta žlezda – karcinom |
+| Centralni nervni sistem | 1 | Centralni nervni sistem – tumori |
+| Hematologija | 3 | Limfoidne neoplazme (prekursorske i zrele); Mijeloidne neoplazme i neoplazme mešovite / dvosmislene linije; Neoplazme plazma ćelija i bolesti depozicije imunoglobulina |
+| Oko | 2 | Melanom uvee; Retinoblastom |
+| Pedijatrija | 8 | Hepatoblastom – biopsija; Hepatoblastom – resekcija; Neuroblastom – biopsija; Neuroblastom – resekcija; Pedijatrijski tumori bubrega – biopsija; Pedijatrijski tumori bubrega – resekcija; Rabdomiosarkom i srodne neoplazme – biopsija; Rabdomiosarkom i srodne neoplazme – resekcija |
+| Opšti | 4 | DNK mismatch repair (MMR) – testiranje; Kvantitativni IHH biomarkeri; Opšti šablon – biopsija tumora; Opšti šablon – resekcija tumora |
 
 ## Pokretanje (Windows)
 
@@ -38,15 +61,17 @@ Podaci se čuvaju lokalno u `%APPDATA%\IOV\Sinoptik\sinoptik.db` (SQLite).
     (mitoze → skor → gradus); već uneti odgovori se ne menjaju.
   - Ako se uneti odgovor razlikuje od izračunatog, ispod polja se prikazuje upozorenje ⚠.
 - **Objašnjenja (CAP explanatory notes)**: uz parametre koji imaju napomenu stoji dugme „ⓘ Napomena X”;
-  klik otvara panel u donjoj polovini obrasca sa sažetkom napomene na srpskom (izbor svih napomena u padajućem meniju).
-  Tekst napomena je parafraza, ne doslovni prevod – nalazi se u ključu `"notes"` u JSON protokolu i može se dopuniti
-  sopstvenim prevodom (Markdown); parametar se vezuje ključem `"note": "E"`.
+  klik otvara panel u donjoj polovini obrasca (izbor svih napomena u padajućem meniju).
+  - Dojka i kolorektum: sažeci napomena na srpskom (parafraza, ne doslovni prevod) u ključu `"notes"` JSON protokola.
+  - Ostali protokoli: napomene se prikazuju u originalu (engleski) **iz vaših CAP .docx datoteka** –
+    jednom podesiti folder: *Podešavanja ▾ → Folder sa CAP protokolima (.docx)…*. Tekst napomena nije ugrađen u aplikaciju.
+- **Izbor protokola**: padajući meni grupisan po organskim sistemima + polje za pretragu (kucati deo naziva, npr. „želud”).
 - **Izbor parametara za izveštaj**: uz svaki parametar je polje „u izveštaju”. Isključeni parametar se precrta i
   ne pojavljuje se u tekstu izveštaja, clipboard-u ni HL7 poruci, ali se **podaci čuvaju** u bazi i u JSON izvozu
   (oznaka `"in_report": false`). Meni **Prikaz u izveštaju ▾**: uključi sve; sačuvaj trenutni izbor kao
   podrazumevani za protokol (važi za nove slučajeve); vrati podrazumevano. Pri finalizaciji aplikacija upozorava
   ako je isključen obavezni (CAP core) element.
-- Zbirni red pTNM (npr. `ypT1c ypN1a(sn)`).
+- Zbirni red pTNM (npr. `ypT1c ypN1a(sn)`) – za sve protokole sa pT/pN kategorijama.
 - Pregled izveštaja uživo; **Kopiraj izveštaj** stavlja tekst u clipboard za unos u LIS.
 - Baza slučajeva sa pretragom, statusima nacrt / finalizovan, ponovnim otvaranjem i evidencijom izmena (tabela `audit`).
 - Izvoz u **JSON** (struktuirani podaci za istraživanje/registar) i **HL7 v2.5.1 ORU^R01**.
@@ -60,7 +85,8 @@ sinoptik/calculators.py      predlozi (gradus, pT, pN, MMR) i pTNM zbir
 sinoptik/db.py               SQLite baza
 sinoptik/export.py           JSON i HL7
 sinoptik/ui/                 PySide6 (Qt) interfejs
-protocols/*.json             definicije protokola
+protocols/*.json             definicije protokola (cap_*.json = automatski konvertovani)
+tools/capconv/               konverzija CAP .docx → JSON i srpski prevod (prevod_sr.tsv)
 tests/                       automatski testovi (pytest)
 ```
 
@@ -82,12 +108,29 @@ Element protokola:
 - `show_if`: `{"item","in"}`, `{"item","not_in"}`, `{"item","answered"}`, `{"all":[...]}`, `{"any":[...]}`, `{"not":...}`
 - `suggest`: ime funkcije iz `calculators.py`; `code` na opciji koristi se u pTNM zbiru
 
-## Ograničenja verzije 0.1
+### Konvertovani CAP protokoli
+
+Protokoli `protocols/cap_*.json` generišu se alatom u `tools/capconv/`:
+
+```
+python tools/capconv/convert.py <folder sa CAP .docx> tools/capconv/en
+python tools/capconv/build.py protocols
+```
+
+Prevod je u `tools/capconv/prevod_sr.tsv` (engleski izraz ⇥ srpski prevod, jedan po redu). Ispravka
+termina: izmeniti desnu kolonu i ponovo pokrenuti `build.py` – ispravka važi u svim protokolima gde se izraz javlja.
+Naziv, oblast i tip (resekcija/biopsija/biomarkeri) protokola podešavaju se u tabeli `META` u `build.py`.
+
+## Ograničenja
 
 - Jedan „Tumor Characteristics” blok po slučaju (CAP dozvoljava ponavljanje za multifokalne tumore različitih karakteristika – za sada u komentar).
 - RCB skor se računa van aplikacije (MD Anderson kalkulator) i unosi ručno; klasa se predlaže.
 - HL7 poruka je generička (OBX po elementu); mapiranje na kodove vašeg LIS-a i CAP eCC/SDC identifikatore treba dogovoriti sa IT službom.
-- Prevod protokola na srpski je radna verzija i treba ga stručno pregledati.
+- Prevod protokola na srpski je radna verzija i treba ga stručno pregledati; to posebno važi za 100 automatski
+  konvertovanih protokola (mašinski raščlanjena struktura – uslovna pitanja, ugnježdene opcije – i mašinski prevod).
+  Najviše provere traže biomarker i hematološki šabloni (najsloženija struktura).
+- Kalkulatori predloga (gradus, pT, pN…) postoje samo za dojku i kolorektum; u ostalim protokolima pT/pN se biraju ručno,
+  a pTNM red se sastavlja automatski.
 
 ## Licenca CAP sadržaja
 

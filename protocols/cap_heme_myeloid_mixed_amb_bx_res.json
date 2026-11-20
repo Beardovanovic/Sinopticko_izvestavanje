@@ -1,0 +1,1311 @@
+{
+ "id": "heme_myeloid_mixed_amb_bx_res",
+ "title": "Mijeloidne neoplazme i neoplazme mešovite / dvosmislene linije",
+ "report_title": "Sinoptički izveštaj: mijeloidne neoplazme i neoplazme mešovite / dvosmislene linije",
+ "source": "CAP Heme.Myeloid_Mixed_Amb.Bx_.Res 1.1.0.2",
+ "version": "1.1.0.2-sr1-auto",
+ "staging": "",
+ "summary": null,
+ "category": "Hematologija",
+ "kind": "Resekcija",
+ "cap_file": "Heme.Myeloid_Mixed_Amb.Bx_.Res_1.1.0.2.REL_CAPCP.docx",
+ "auto_converted": true,
+ "notes": {},
+ "sections": [
+  {
+   "id": "tumor",
+   "title": "Tumor",
+   "items": [
+    {
+     "id": "site_of_tumor_involvement_in_sample",
+     "label": "Mesto zahvatanja tumorom u uzorku (izabrati najzahvaćenije mesto)",
+     "label_en": "Site of Tumor Involvement in Sample (select most involved site)",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "bone_marrow",
+       "label": "Koštana srž",
+       "label_en": "Bone marrow"
+      },
+      {
+       "id": "anterior_mediastinum",
+       "label": "Prednji medijastinum",
+       "label_en": "Anterior mediastinum"
+      },
+      {
+       "id": "lymph_node",
+       "label": "Limfni čvor",
+       "label_en": "Lymph node",
+       "input": "text"
+      },
+      {
+       "id": "extranodal_mucosal_site",
+       "label": "Ekstranodalno / mukozno mesto",
+       "label_en": "Extranodal / mucosal site"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "specify_percent_blasts_blast_equivalents",
+     "label": "Navesti procenat blasta / ekvivalenata blasta",
+     "label_en": "Specify Percent Blasts / Blast Equivalents",
+     "type": "text",
+     "required": true,
+     "show_if": {
+      "item": "site_of_tumor_involvement_in_sample",
+      "in": [
+       "bone_marrow"
+      ]
+     }
+    },
+    {
+     "id": "specify_percent_marrow_cellularity",
+     "label": "Navesti procenat celularnosti koštane srži",
+     "label_en": "Specify Percent Marrow Cellularity",
+     "type": "text",
+     "required": true,
+     "show_if": {
+      "item": "site_of_tumor_involvement_in_sample",
+      "in": [
+       "bone_marrow"
+      ]
+     }
+    },
+    {
+     "id": "specify_percent_blasts_blast_equivalents_2",
+     "label": "Navesti procenat blasta / ekvivalenata blasta",
+     "label_en": "Specify Percent Blasts / Blast Equivalents",
+     "type": "text",
+     "required": true,
+     "show_if": {
+      "item": "site_of_tumor_involvement_in_sample",
+      "in": [
+       "bone_marrow"
+      ]
+     }
+    },
+    {
+     "id": "final_integrated_diagnosis",
+     "label": "Konačna integrisana dijagnoza",
+     "label_en": "Final Integrated Diagnosis",
+     "type": "choice",
+     "required": true,
+     "note": "B",
+     "options": [
+      {
+       "id": "myeloid_precursor_lesions_clon",
+       "label": "Mijeloidne prekursorske lezije – klonska hematopoeza neodređenog potencijala (CHIP)",
+       "label_en": "Myeloid precursor lesions – clonal hematopoiesis of indeterminate potential (CHIP)"
+      },
+      {
+       "id": "myeloid_precursor_lesions_clon_2",
+       "label": "Mijeloidne prekursorske lezije – klonske citopenije neodređenog značaja (CCUS)",
+       "label_en": "Myeloid precursor lesions – clonal cytopenias of undetermined significance (CCUS)"
+      },
+      {
+       "id": "myeloid_precursor_lesions_othe",
+       "label": "Mijeloidne prekursorske lezije – druga mijeloidna prekursorska lezija (navesti)",
+       "label_en": "Myeloid precursor lesions – other myeloid precursor lesion (specify)",
+       "input": "text"
+      },
+      {
+       "id": "myeloproliferative_neoplasms_c",
+       "label": "Mijeloproliferativne neoplazme – hronična mijeloidna leukemija, hronična faza",
+       "label_en": "Myeloproliferative neoplasms – chronic myeloid leukemia, chronic phase"
+      },
+      {
+       "id": "myeloproliferative_neoplasms_c_2",
+       "label": "Mijeloproliferativne neoplazme – hronična mijeloidna leukemija, blastna faza",
+       "label_en": "Myeloproliferative neoplasms – chronic myeloid leukemia, blast phase"
+      },
+      {
+       "id": "myeloproliferative_neoplasms_c_3",
+       "label": "Mijeloproliferativne neoplazme – hronična neutrofilna leukemija",
+       "label_en": "Myeloproliferative neoplasms – chronic neutrophilic leukemia"
+      },
+      {
+       "id": "myeloproliferative_neoplasms_c_4",
+       "label": "Mijeloproliferativne neoplazme – hronična eozinofilna leukemija",
+       "label_en": "Myeloproliferative neoplasms – chronic eosinophilic leukemia"
+      },
+      {
+       "id": "myeloproliferative_neoplasms_p",
+       "label": "Mijeloproliferativne neoplazme – policitemija vera",
+       "label_en": "Myeloproliferative neoplasms – polycythemia vera"
+      },
+      {
+       "id": "myeloproliferative_neoplasms_e",
+       "label": "Mijeloproliferativne neoplazme – esencijalna trombocitemija",
+       "label_en": "Myeloproliferative neoplasms – essential thrombocythemia"
+      },
+      {
+       "id": "myeloproliferative_neoplasms_p_2",
+       "label": "Mijeloproliferativne neoplazme – primarna mijelofibroza, prefibrotična",
+       "label_en": "Myeloproliferative neoplasms – primary myelofibrosis, pre-fibrotic"
+      },
+      {
+       "id": "myeloproliferative_neoplasms_p_3",
+       "label": "Mijeloproliferativne neoplazme – primarna mijelofibroza, fibrotična",
+       "label_en": "Myeloproliferative neoplasms – primary myelofibrosis, fibrotic"
+      },
+      {
+       "id": "myeloproliferative_neoplasms_j",
+       "label": "Mijeloproliferativne neoplazme – juvenilna mijelomonocitna leukemija",
+       "label_en": "Myeloproliferative neoplasms – juvenile myelomonocytic leukemia"
+      },
+      {
+       "id": "myeloproliferative_neoplasms_m",
+       "label": "Mijeloproliferativne neoplazme – mijeloproliferativna neoplazma, NOS",
+       "label_en": "Myeloproliferative neoplasms – myeloproliferative neoplasm, NOS"
+      },
+      {
+       "id": "myeloproliferative_neoplasms_o",
+       "label": "Mijeloproliferativne neoplazme – druga mijeloproliferativna neoplazma (navesti)",
+       "label_en": "Myeloproliferative neoplasms – other myeloproliferative neoplasm (specify)",
+       "input": "text"
+      },
+      {
+       "id": "myeloproliferative_neoplasms_b",
+       "label": "Mijeloproliferativne neoplazme – mastocitoza koštane srži",
+       "label_en": "Myeloproliferative neoplasms – bone marrow mastocytosis"
+      },
+      {
+       "id": "myeloproliferative_neoplasms_i",
+       "label": "Mijeloproliferativne neoplazme – indolentna sistemska mastocitoza",
+       "label_en": "Myeloproliferative neoplasms – indolent systemic mastocytosis"
+      },
+      {
+       "id": "myeloproliferative_neoplasms_s",
+       "label": "Mijeloproliferativne neoplazme – tinjajuća sistemska mastocitoza",
+       "label_en": "Myeloproliferative neoplasms – smoldering systemic mastocytosis"
+      },
+      {
+       "id": "myeloproliferative_neoplasms_a",
+       "label": "Mijeloproliferativne neoplazme – agresivna sistemska mastocitoza",
+       "label_en": "Myeloproliferative neoplasms – aggressive systemic mastocytosis"
+      },
+      {
+       "id": "myeloproliferative_neoplasms_s_2",
+       "label": "Mijeloproliferativne neoplazme – sistemska mastocitoza sa pridruženom hematološkom neoplazmom",
+       "label_en": "Myeloproliferative neoplasms – systemic mastocytosis with an associated hematologic neoplasm"
+      },
+      {
+       "id": "myeloproliferative_neoplasms_m_2",
+       "label": "Mijeloproliferativne neoplazme – mastocitna leukemija",
+       "label_en": "Myeloproliferative neoplasms – mast cell leukemia"
+      },
+      {
+       "id": "myeloproliferative_neoplasms_m_3",
+       "label": "Mijeloproliferativne neoplazme – mastocitni sarkom",
+       "label_en": "Myeloproliferative neoplasms – mast cell sarcoma"
+      },
+      {
+       "id": "myeloproliferative_neoplasms_o_2",
+       "label": "Mijeloproliferativne neoplazme – druga mastocitoza (navesti)",
+       "label_en": "Myeloproliferative neoplasms – other mastocytosis (specify)",
+       "input": "text"
+      },
+      {
+       "id": "myelodysplastic_neoplasms",
+       "label": "Mijelodisplastične neoplazme",
+       "label_en": "Myelodysplastic neoplasms"
+      },
+      {
+       "id": "acute_myeloid_leukemias",
+       "label": "Akutne mijeloidne leukemije",
+       "label_en": "Acute myeloid leukemias"
+      },
+      {
+       "id": "myeloid_neoplasms_and_prolifer",
+       "label": "Mijeloidne neoplazme i proliferacije udružene sa prethodnim ili predisponirajućim stanjima – mijeloidna neoplazma nakon citotoksične terapije (navesti neoplazmu i citotoksičnu terapiju, ako je moguće)",
+       "label_en": "Myeloid neoplasms and proliferations associated with antecedent or predisposing conditions – myeloid neoplasm post cytotoxic therapy (specify neoplasm and cytotoxic therapy, if possible)",
+       "input": "text"
+      },
+      {
+       "id": "myeloid_neoplasms_and_prolifer_2",
+       "label": "Mijeloidne neoplazme i proliferacije udružene sa prethodnim ili predisponirajućim stanjima – mijeloidna neoplazma udružena sa germinativnom predispozicijom (navesti neoplazmu i germinativnu predispoziciju, ako je moguće)",
+       "label_en": "Myeloid neoplasms and proliferations associated with antecedent or predisposing conditions – myeloid neoplasm associated with germline predisposition (specify neoplasm and germline predisposition, if possible)",
+       "input": "text"
+      },
+      {
+       "id": "myeloid_neoplasms_and_prolifer_3",
+       "label": "Mijeloidne neoplazme i proliferacije udružene sa prethodnim ili predisponirajućim stanjima – prolazna abnormalna mijelopoeza udružena sa Daunovim sindromom",
+       "label_en": "Myeloid neoplasms and proliferations associated with antecedent or predisposing conditions – transient abnormal myelopoiesis associated with Down syndrome"
+      },
+      {
+       "id": "myeloid_neoplasms_and_prolifer_4",
+       "label": "Mijeloidne neoplazme i proliferacije udružene sa prethodnim ili predisponirajućim stanjima – mijeloidna leukemija udružena sa Daunovim sindromom",
+       "label_en": "Myeloid neoplasms and proliferations associated with antecedent or predisposing conditions – myeloid leukemia associated with Down syndrome"
+      },
+      {
+       "id": "myeloid_neoplasms_and_prolifer_5",
+       "label": "Mijeloidne neoplazme i proliferacije udružene sa prethodnim ili predisponirajućim stanjima – druga mijeloidna neoplazma i/ili proliferacija udružena sa prethodnim ili predisponirajućim stanjem (navesti)",
+       "label_en": "Myeloid neoplasms and proliferations associated with antecedent or predisposing conditions – other myeloid neoplasm and / or proliferation associated with antecedent or predisposing condition (specify)",
+       "input": "text"
+      },
+      {
+       "id": "myeloid_lymphoid_neoplasms",
+       "label": "Mijeloidne / limfoidne neoplazme",
+       "label_en": "Myeloid / lymphoid neoplasms"
+      },
+      {
+       "id": "acute_leukemias_of_mixed_or_am",
+       "label": "Akutne leukemije mešovite ili dvosmislene linije – akutna leukemija mešovitog fenotipa sa fuzijom BCR::ABL1",
+       "label_en": "Acute leukemias of mixed or ambiguous lineage – mixed-phenotype acute leukemia with BCR::ABL1 fusion"
+      },
+      {
+       "id": "acute_leukemias_of_mixed_or_am_2",
+       "label": "Akutne leukemije mešovite ili dvosmislene linije – akutna leukemija mešovitog fenotipa sa rearanžiranjem KMT2A",
+       "label_en": "Acute leukemias of mixed or ambiguous lineage – mixed-phenotype acute leukemia with KMT2A rearrangement"
+      },
+      {
+       "id": "acute_leukemias_of_mixed_or_am_3",
+       "label": "Akutne leukemije mešovite ili dvosmislene linije – akutna leukemija dvosmislene linije sa drugim definisanim genetskim alteracijama",
+       "label_en": "Acute leukemias of mixed or ambiguous lineage – acute leukemia of ambiguous lineage with other defined genetic alterations"
+      },
+      {
+       "id": "acute_leukemias_of_mixed_or_am_4",
+       "label": "Akutne leukemije mešovite ili dvosmislene linije – akutna leukemija mešovitog fenotipa, B / mijeloidna",
+       "label_en": "Acute leukemias of mixed or ambiguous lineage – mixed-phenotype acute leukemia, B / myeloid"
+      },
+      {
+       "id": "acute_leukemias_of_mixed_or_am_5",
+       "label": "Akutne leukemije mešovite ili dvosmislene linije – akutna leukemija mešovitog fenotipa, T / mijeloidna",
+       "label_en": "Acute leukemias of mixed or ambiguous lineage – mixed-phenotype acute leukemia, T / myeloid"
+      },
+      {
+       "id": "acute_leukemias_of_mixed_or_am_6",
+       "label": "Akutne leukemije mešovite ili dvosmislene linije – akutna leukemija mešovitog fenotipa, retki tipovi",
+       "label_en": "Acute leukemias of mixed or ambiguous lineage – mixed-phenotype acute leukemia, rare types"
+      },
+      {
+       "id": "acute_leukemias_of_mixed_or_am_7",
+       "label": "Akutne leukemije mešovite ili dvosmislene linije – akutna leukemija dvosmislene linije, NOS",
+       "label_en": "Acute leukemias of mixed or ambiguous lineage – acute leukemia of ambiguous lineage, NOS"
+      },
+      {
+       "id": "acute_leukemias_of_mixed_or_am_8",
+       "label": "Akutne leukemije mešovite ili dvosmislene linije – akutna nediferentovana leukemija",
+       "label_en": "Acute leukemias of mixed or ambiguous lineage – acute undifferentiated leukemia"
+      },
+      {
+       "id": "acute_leukemias_of_mixed_or_am_9",
+       "label": "Akutne leukemije mešovite ili dvosmislene linije – druga akutna leukemija mešovite ili dvosmislene linije (navesti)",
+       "label_en": "Acute leukemias of mixed or ambiguous lineage – other acute leukemia of mixed or ambiguous lineage (specify)",
+       "input": "text"
+      },
+      {
+       "id": "plasmacytoid_dendritic_cell_ne",
+       "label": "Neoplazme plazmacitoidnih dendritskih ćelija – blastna neoplazma plazmacitoidnih dendritskih ćelija (BPDCN)",
+       "label_en": "Plasmacytoid dendritic cell neoplasms – blastic plasmacytoid dendritic cell neoplasm (BPDCN)"
+      },
+      {
+       "id": "plasmacytoid_dendritic_cell_ne_2",
+       "label": "Neoplazme plazmacitoidnih dendritskih ćelija – druga neoplazma plazmacitoidnih dendritskih ćelija (navesti)",
+       "label_en": "Plasmacytoid dendritic cell neoplasms – other plasmacytoid dendritic cell neoplasm (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "myelodysplastic_neoplasms_with_defining",
+     "label": "Mijelodisplastične neoplazme sa definišućim genetskim abnormalnostima",
+     "label_en": "Myelodysplastic neoplasms with defining genetic abnormalities",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "final_integrated_diagnosis",
+      "in": [
+       "myelodysplastic_neoplasms"
+      ]
+     },
+     "options": [
+      {
+       "id": "myelodysplastic_neoplasm_with",
+       "label": "Mijelodisplastična neoplazma sa niskim brojem blasta i delecijom 5q",
+       "label_en": "Myelodysplastic neoplasm with low blasts and 5q deletion"
+      },
+      {
+       "id": "myelodysplastic_neoplasm_with_2",
+       "label": "Mijelodisplastična neoplazma sa niskim brojem blasta i mutacijom SF3B1",
+       "label_en": "Myelodysplastic neoplasm with low blasts and SF3B1 mutation"
+      },
+      {
+       "id": "myelodysplastic_neoplasm_with_3",
+       "label": "Mijelodisplastična neoplazma sa bialelskom inaktivacijom TP53",
+       "label_en": "Myelodysplastic neoplasm with biallelic TP53 inactivation"
+      }
+     ]
+    },
+    {
+     "id": "myelodysplastic_neoplasms_morphologicall",
+     "label": "Mijelodisplastične neoplazme, morfološki definisane",
+     "label_en": "Myelodysplastic neoplasms, morphologically defined",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "final_integrated_diagnosis",
+      "in": [
+       "myelodysplastic_neoplasms"
+      ]
+     },
+     "options": [
+      {
+       "id": "myelodysplastic_neoplasm_with",
+       "label": "Mijelodisplastična neoplazma sa niskim brojem blasta",
+       "label_en": "Myelodysplastic neoplasm with low blasts"
+      },
+      {
+       "id": "myelodysplastic_neoplasm_hypop",
+       "label": "Mijelodisplastična neoplazma, hipoplastična",
+       "label_en": "Myelodysplastic neoplasm, hypoplastic"
+      },
+      {
+       "id": "myelodysplastic_neoplasm_with_2",
+       "label": "Mijelodisplastična neoplazma sa povećanim brojem blasta-1 (MDS-IB1)",
+       "label_en": "Myelodysplastic neoplasm with increased blasts-1 (MDS-IB1)"
+      },
+      {
+       "id": "myelodysplastic_neoplasm_with_3",
+       "label": "Mijelodisplastična neoplazma sa povećanim brojem blasta-2 (MDS-IB2)",
+       "label_en": "Myelodysplastic neoplasm with increased blasts-2 (MDS-IB2)"
+      },
+      {
+       "id": "myelodysplastic_neoplasm_with_4",
+       "label": "Mijelodisplastična neoplazma sa povećanim brojem blasta i fibrozom (MDS-F)",
+       "label_en": "Myelodysplastic neoplasm with increased blasts and fibrosis (MDS-F)"
+      },
+      {
+       "id": "other_myelodysplastic_neoplasm",
+       "label": "Druga mijelodisplastična neoplazma (navesti)",
+       "label_en": "Other myelodysplastic neoplasm (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "myelodysplastic_neoplasms_of_childhood",
+     "label": "Mijelodisplastične neoplazme dečjeg doba",
+     "label_en": "Myelodysplastic neoplasms of childhood",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "final_integrated_diagnosis",
+      "in": [
+       "myelodysplastic_neoplasms"
+      ]
+     },
+     "options": [
+      {
+       "id": "childhood_myelodysplastic_neop",
+       "label": "Mijelodisplastična neoplazma dečjeg doba sa niskim brojem blasta",
+       "label_en": "Childhood myelodysplastic neoplasm with low blasts"
+      },
+      {
+       "id": "childhood_myelodysplastic_neop_2",
+       "label": "Mijelodisplastična neoplazma dečjeg doba sa povećanim brojem blasta",
+       "label_en": "Childhood myelodysplastic neoplasm with increased blasts"
+      },
+      {
+       "id": "other_myelodysplastic_neoplasm",
+       "label": "Druga mijelodisplastična neoplazma dečjeg doba (navesti)",
+       "label_en": "Other myelodysplastic neoplasm of childhood (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "myelodysplastic_myeloproliferative_neopl",
+     "label": "Mijelodisplastične / mijeloproliferativne neoplazme",
+     "label_en": "Myelodysplastic / myeloproliferative neoplasms",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "final_integrated_diagnosis",
+      "in": [
+       "myelodysplastic_neoplasms"
+      ]
+     },
+     "options": [
+      {
+       "id": "myelodysplastic_chronic_myelom",
+       "label": "Mijelodisplastična hronična mijelomonocitna leukemija (MD-CMML), CMML-1",
+       "label_en": "Myelodysplastic chronic myelomonocytic leukemia (MD-CMML), CMML-1"
+      },
+      {
+       "id": "myelodysplastic_chronic_myelom_2",
+       "label": "Mijelodisplastična hronična mijelomonocitna leukemija (MD-CMML), CMML-2",
+       "label_en": "Myelodysplastic chronic myelomonocytic leukemia (MD-CMML), CMML-2"
+      },
+      {
+       "id": "myeloproliferative_chronic_mye",
+       "label": "Mijeloproliferativna hronična mijelomonocitna leukemija (MP-CMML), CMML-1",
+       "label_en": "Myeloproliferative chronic myelomonocytic leukemia (MP-CMML), CMML-1"
+      },
+      {
+       "id": "myeloproliferative_chronic_mye_2",
+       "label": "Mijeloproliferativna hronična mijelomonocitna leukemija (MP-CMML), CMML-2",
+       "label_en": "Myeloproliferative chronic myelomonocytic leukemia (MP-CMML), CMML-2"
+      },
+      {
+       "id": "myelodysplastic_neoplasm_with",
+       "label": "Mijelodisplastična neoplazma sa neutrofilijom",
+       "label_en": "Myelodysplastic neoplasm with neutrophilia"
+      },
+      {
+       "id": "myelodysplastic_neoplasm_with_2",
+       "label": "Mijelodisplastična neoplazma sa mutacijom SF3B1 i trombocitozom",
+       "label_en": "Myelodysplastic neoplasm with SF3B1 mutation and thrombocytosis"
+      },
+      {
+       "id": "myelodysplastic_neoplasm_nos",
+       "label": "Mijelodisplastična neoplazma, NOS",
+       "label_en": "Myelodysplastic neoplasm, NOS"
+      },
+      {
+       "id": "other_myelodysplastic_myelopro",
+       "label": "Druga mijelodisplastična / mijeloproliferativna neoplazma (navesti)",
+       "label_en": "Other myelodysplastic / myeloproliferative neoplasm (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "acute_myeloid_leukemias_with_defining_ge",
+     "label": "Akutne mijeloidne leukemije sa definišućim genetskim abnormalnostima",
+     "label_en": "Acute myeloid leukemias with defining genetic abnormalities",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "final_integrated_diagnosis",
+      "in": [
+       "acute_myeloid_leukemias"
+      ]
+     },
+     "options": [
+      {
+       "id": "acute_promyelocytic_leukemia_w",
+       "label": "Akutna promijelocitna leukemija sa fuzijom PML::RARA",
+       "label_en": "Acute promyelocytic leukemia with PML::RARA fusion"
+      },
+      {
+       "id": "acute_myeloid_leukemia_with_ru",
+       "label": "Akutna mijeloidna leukemija sa fuzijom RUNX1::RUNX1T1",
+       "label_en": "Acute myeloid leukemia with RUNX1::RUNX1T1 fusion"
+      },
+      {
+       "id": "acute_myeloid_leukemia_with_cb",
+       "label": "Akutna mijeloidna leukemija sa fuzijom CBFB::MYH11",
+       "label_en": "Acute myeloid leukemia with CBFB::MYH11 fusion"
+      },
+      {
+       "id": "acute_myeloid_leukemia_with_de",
+       "label": "Akutna mijeloidna leukemija sa fuzijom DEK::NUP214",
+       "label_en": "Acute myeloid leukemia with DEK::NUP214 fusion"
+      },
+      {
+       "id": "acute_myeloid_leukemia_with_rb",
+       "label": "Akutna mijeloidna leukemija sa fuzijom RBM15::MRTFA",
+       "label_en": "Acute myeloid leukemia with RBM15::MRTFA fusion"
+      },
+      {
+       "id": "acute_myeloid_leukemia_with_bc",
+       "label": "Akutna mijeloidna leukemija sa fuzijom BCR::ABL1",
+       "label_en": "Acute myeloid leukemia with BCR::ABL1 fusion"
+      },
+      {
+       "id": "acute_myeloid_leukemia_with_km",
+       "label": "Akutna mijeloidna leukemija sa rearanžiranjem KMT2A",
+       "label_en": "Acute myeloid leukemia with KMT2A rearrangement"
+      },
+      {
+       "id": "acute_myeloid_leukemia_with_me",
+       "label": "Akutna mijeloidna leukemija sa rearanžiranjem MECOM",
+       "label_en": "Acute myeloid leukemia with MECOM rearrangement"
+      },
+      {
+       "id": "acute_myeloid_leukemia_with_nu",
+       "label": "Akutna mijeloidna leukemija sa rearanžiranjem NUP98",
+       "label_en": "Acute myeloid leukemia with NUP98 rearrangement"
+      },
+      {
+       "id": "acute_myeloid_leukemia_with_np",
+       "label": "Akutna mijeloidna leukemija sa mutacijom NPM1",
+       "label_en": "Acute myeloid leukemia with NPM1 mutation"
+      },
+      {
+       "id": "acute_myeloid_leukemia_with_ce",
+       "label": "Akutna mijeloidna leukemija sa mutacijom CEBPA",
+       "label_en": "Acute myeloid leukemia with CEBPA mutation"
+      },
+      {
+       "id": "acute_myeloid_leukemia_myelody",
+       "label": "Akutna mijeloidna leukemija, povezana sa mijelodisplazijom",
+       "label_en": "Acute myeloid leukemia, myelodysplasia-related"
+      },
+      {
+       "id": "acute_myeloid_leukemia_with_ot",
+       "label": "Akutna mijeloidna leukemija sa drugim definisanim genetskim alteracijama (navesti, ako je moguće)",
+       "label_en": "Acute myeloid leukemia with other defined genetic alterations (specify, if possible)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "acute_myeloid_leukemias_defined_by_diffe",
+     "label": "Akutne mijeloidne leukemije, definisane diferencijacijom",
+     "label_en": "Acute myeloid leukemias, defined by differentiation",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "final_integrated_diagnosis",
+      "in": [
+       "acute_myeloid_leukemias"
+      ]
+     },
+     "options": [
+      {
+       "id": "acute_myeloid_leukemia_with_mi",
+       "label": "Akutna mijeloidna leukemija sa minimalnom diferencijacijom",
+       "label_en": "Acute myeloid leukemia with minimal differentiation"
+      },
+      {
+       "id": "acute_myeloid_leukemia_without",
+       "label": "Akutna mijeloidna leukemija bez sazrevanja",
+       "label_en": "Acute myeloid leukemia without maturation"
+      },
+      {
+       "id": "acute_myeloid_leukemia_with_ma",
+       "label": "Akutna mijeloidna leukemija sa sazrevanjem",
+       "label_en": "Acute myeloid leukemia with maturation"
+      },
+      {
+       "id": "acute_basophilic_leukemia",
+       "label": "Akutna bazofilna leukemija",
+       "label_en": "Acute basophilic leukemia"
+      },
+      {
+       "id": "acute_myelomonocytic_leukemia",
+       "label": "Akutna mijelomonocitna leukemija",
+       "label_en": "Acute myelomonocytic leukemia"
+      },
+      {
+       "id": "acute_monocytic_leukemia",
+       "label": "Akutna monocitna leukemija",
+       "label_en": "Acute monocytic leukemia"
+      },
+      {
+       "id": "pure_erythroid_leukemia",
+       "label": "Čista eritroidna leukemija",
+       "label_en": "Pure erythroid leukemia"
+      },
+      {
+       "id": "acute_megakaryoblastic_leukemi",
+       "label": "Akutna megakarioblastna leukemija",
+       "label_en": "Acute megakaryoblastic leukemia"
+      },
+      {
+       "id": "other_acute_myeloid_leukemia",
+       "label": "Druga akutna mijeloidna leukemija (navesti)",
+       "label_en": "Other acute myeloid leukemia (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "myeloid_sarcoma",
+     "label": "Mijeloidni sarkom",
+     "label_en": "Myeloid sarcoma",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "final_integrated_diagnosis",
+      "in": [
+       "acute_myeloid_leukemias"
+      ]
+     },
+     "options": [
+      {
+       "id": "myeloid_sarcoma",
+       "label": "Mijeloidni sarkom (navesti mijeloidnu neoplazmu)",
+       "label_en": "Myeloid sarcoma (specify myeloid neoplasm)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "myeloid_lymphoid_neoplasms_with_eosinoph",
+     "label": "Mijeloidne / limfoidne neoplazme sa eozinofilijom i definišućim rearanžiranjem gena",
+     "label_en": "Myeloid / lymphoid neoplasms with eosinophilia and defining gene rearrangement",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "final_integrated_diagnosis",
+      "in": [
+       "myeloid_lymphoid_neoplasms"
+      ]
+     },
+     "options": [
+      {
+       "id": "myeloid_lymphoid_neoplasm_with",
+       "label": "Mijeloidna / limfoidna neoplazma sa rearanžiranjem PDGFRA",
+       "label_en": "Myeloid / lymphoid neoplasm with PDGFRA rearrangement"
+      },
+      {
+       "id": "myeloid_lymphoid_neoplasm_with_2",
+       "label": "Mijeloidna / limfoidna neoplazma sa rearanžiranjem PDGFRB",
+       "label_en": "Myeloid / lymphoid neoplasm with PDGFRB rearrangement"
+      },
+      {
+       "id": "myeloid_lymphoid_neoplasm_with_3",
+       "label": "Mijeloidna / limfoidna neoplazma sa rearanžiranjem FGFR1",
+       "label_en": "Myeloid / lymphoid neoplasm with FGFR1 rearrangement"
+      },
+      {
+       "id": "myeloid_lymphoid_neoplasm_with_4",
+       "label": "Mijeloidna / limfoidna neoplazma sa rearanžiranjem JAK2",
+       "label_en": "Myeloid / lymphoid neoplasm with JAK2 rearrangement"
+      },
+      {
+       "id": "myeloid_lymphoid_neoplasm_with_5",
+       "label": "Mijeloidna / limfoidna neoplazma sa rearanžiranjem FLT3",
+       "label_en": "Myeloid / lymphoid neoplasm with FLT3 rearrangement"
+      },
+      {
+       "id": "myeloid_lymphoid_neoplasm_with_6",
+       "label": "Mijeloidna / limfoidna neoplazma sa fuzijom ETV6::ABL1",
+       "label_en": "Myeloid / lymphoid neoplasm with ETV6::ABL1 fusion"
+      },
+      {
+       "id": "myeloid_lymphoid_neoplasms_wit",
+       "label": "Mijeloidne / limfoidne neoplazme sa drugim fuzionim genima tirozin-kinaza",
+       "label_en": "Myeloid / lymphoid neoplasms with other tyrosine kinase fusion genes"
+      },
+      {
+       "id": "other_myeloid_lymphoid_neoplas",
+       "label": "Druga mijeloidna / limfoidna neoplazma (navesti)",
+       "label_en": "Other myeloid / lymphoid neoplasm (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "dysplasia",
+     "label": "Displazija",
+     "label_en": "Dysplasia",
+     "type": "multi",
+     "required": true,
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    }
+   ],
+   "note": "A"
+  },
+  {
+   "id": "special_studies",
+   "title": "Posebne studije",
+   "items": [
+    {
+     "id": "ring_sideroblasts_iron_stain",
+     "label": "Prstenasti sideroblasti / bojenje na gvožđe",
+     "label_en": "Ring Sideroblasts / Iron Stain",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "not_applicable_not_performed",
+       "label": "Nije primenljivo / nije urađeno",
+       "label_en": "Not applicable / not performed"
+      },
+      {
+       "id": "not_evaluable",
+       "label": "Ne može se evaluirati",
+       "label_en": "Not evaluable"
+      },
+      {
+       "id": "no_ring_sideroblasts_seen_on_i",
+       "label": "Bojenjem na gvožđe nisu uočeni prstenasti sideroblasti",
+       "label_en": "No ring sideroblasts seen on iron stain"
+      },
+      {
+       "id": "positive_for_ring_sideroblasts",
+       "label": "Pozitivno na prstenaste sideroblaste bojenjem na gvožđe (manje od 15%)",
+       "label_en": "Positive for ring sideroblasts on iron stain (less than 15%)"
+      },
+      {
+       "id": "positive_for_ring_sideroblasts_2",
+       "label": "Pozitivno na prstenaste sideroblaste bojenjem na gvožđe (15% ili više)",
+       "label_en": "Positive for ring sideroblasts on iron stain (greater than or equal to 15%)"
+      }
+     ]
+    },
+    {
+     "id": "bone_marrow_fibrosis_grade",
+     "label": "Gradus fibroze koštane srži",
+     "label_en": "Bone Marrow Fibrosis Grade",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "not_applicable_not_performed",
+       "label": "Nije primenljivo / nije urađeno",
+       "label_en": "Not applicable / not performed"
+      },
+      {
+       "id": "mf_0",
+       "label": "MF-0",
+       "label_en": "MF-0"
+      },
+      {
+       "id": "mf_1",
+       "label": "MF-1",
+       "label_en": "MF-1"
+      },
+      {
+       "id": "mf_2",
+       "label": "MF-2",
+       "label_en": "MF-2"
+      },
+      {
+       "id": "mf_3",
+       "label": "MF-3",
+       "label_en": "MF-3"
+      }
+     ]
+    },
+    {
+     "id": "flow_cytometry",
+     "label": "Protočna citometrija",
+     "label_en": "Flow Cytometry",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "not_performed",
+       "label": "Nije urađeno",
+       "label_en": "Not performed"
+      },
+      {
+       "id": "no_aberrancy_detected_at_level",
+       "label": "Bez aberacija na nivou osetljivosti testa",
+       "label_en": "No aberrancy detected at level of sensitivity of assay"
+      },
+      {
+       "id": "abnormal_population",
+       "label": "Abnormalna populacija (navesti imunofenotip, ako je moguće)",
+       "label_en": "Abnormal population (specify immunophenotype, if possible)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "conventional_cytogenetics",
+     "label": "Konvencionalna citogenetika",
+     "label_en": "Conventional Cytogenetics",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "not_performed",
+       "label": "Nije urađeno",
+       "label_en": "Not performed"
+      },
+      {
+       "id": "normal_diploid_karyotype",
+       "label": "Normalan diploidan kariotip",
+       "label_en": "Normal diploid karyotype"
+      },
+      {
+       "id": "abnormal_karyotype",
+       "label": "Abnormalan kariotip (navesti, ako je moguće)",
+       "label_en": "Abnormal karyotype (specify, if possible)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "fluorescence_in_situ_hybridization",
+     "label": "Fluorescentna in situ hibridizacija",
+     "label_en": "Fluorescence in situ Hybridization",
+     "type": "multi",
+     "required": true,
+     "options": [
+      {
+       "id": "not_performed",
+       "label": "Nije urađeno",
+       "label_en": "Not performed"
+      },
+      {
+       "id": "normal_probes",
+       "label": "Normalne probe (navesti testirane lokuse)",
+       "label_en": "Normal probes (specify loci tested)",
+       "input": "text"
+      },
+      {
+       "id": "abnormal_probes",
+       "label": "Abnormalne probe (navesti testirane lokuse)",
+       "label_en": "Abnormal probes (specify loci tested)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "molecular_alterations_detected",
+     "label": "Detektovane molekularne alteracije",
+     "label_en": "Molecular Alterations Detected",
+     "type": "multi",
+     "required": true,
+     "options": [
+      {
+       "id": "not_performed",
+       "label": "Nije urađeno",
+       "label_en": "Not performed"
+      },
+      {
+       "id": "asxl1_mutation",
+       "label": "Mutacija ASXL1 (navesti)",
+       "label_en": "ASXL1 mutation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "bcor_mutation",
+       "label": "Mutacija BCOR (navesti)",
+       "label_en": "BCOR mutation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "bcorl1_mutation",
+       "label": "Mutacija BCORL1 (navesti)",
+       "label_en": "BCORL1 mutation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "bcr_abl1_p190_fusion_transcrip",
+       "label": "Fuzioni transkript BCR::ABL1 p190 (navesti)",
+       "label_en": "BCR::ABL1 p190 fusion transcript (specify)",
+       "input": "text"
+      },
+      {
+       "id": "bcr_abl1_p210_fusion_transcrip",
+       "label": "Fuzioni transkript BCR::ABL1 p210 (navesti)",
+       "label_en": "BCR::ABL1 p210 fusion transcript (specify)",
+       "input": "text"
+      },
+      {
+       "id": "bcr_abl1_unspecified_transcrip",
+       "label": "BCR::ABL1, nespecifikovan transkript (navesti)",
+       "label_en": "BCR::ABL1, unspecified transcript (specify)",
+       "input": "text"
+      },
+      {
+       "id": "braf_mutation",
+       "label": "Mutacija BRAF (navesti)",
+       "label_en": "BRAF mutation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "calr_mutation",
+       "label": "Mutacija CALR (navesti)",
+       "label_en": "CALR mutation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cbfb_myh11_fusion",
+       "label": "Fuzija CBFB::MYH11 (navesti)",
+       "label_en": "CBFB::MYH11 fusion (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cebpa_mutation",
+       "label": "Mutacija CEBPA (monoalelska) (navesti)",
+       "label_en": "CEBPA (mono-allelic) mutation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cbl_mutation",
+       "label": "Mutacija CBL (navesti)",
+       "label_en": "CBL mutation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "ctcf_mutation",
+       "label": "Mutacija CTCF (navesti)",
+       "label_en": "CTCF mutation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "csf3r_mutation",
+       "label": "Mutacija CSF3R (navesti)",
+       "label_en": "CSF3R mutation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "dek_nup214_fusion",
+       "label": "Fuzija DEK::NUP214 (navesti)",
+       "label_en": "DEK::NUP214 fusion (specify)",
+       "input": "text"
+      },
+      {
+       "id": "dnmt3a_mutation",
+       "label": "Mutacija DNMT3A (navesti)",
+       "label_en": "DNMT3A mutation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "etv6_mutation",
+       "label": "Mutacija ETV6 (navesti)",
+       "label_en": "ETV6 mutation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "etv6_runx1_fusion",
+       "label": "Fuzija ETV6::RUNX1 (navesti)",
+       "label_en": "ETV6::RUNX1 fusion (specify)",
+       "input": "text"
+      },
+      {
+       "id": "ezh2_mutation",
+       "label": "Mutacija EZH2 (navesti)",
+       "label_en": "EZH2 mutation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "fgfr1_rearrangement",
+       "label": "Rearanžiranje FGFR1 (navesti)",
+       "label_en": "FGFR1 rearrangement (specify)",
+       "input": "text"
+      },
+      {
+       "id": "flt3_internal_tandem_duplicati",
+       "label": "Interna tandem duplikacija FLT3 (ITD) (navesti)",
+       "label_en": "FLT3 internal tandem duplication (ITD) (specify)",
+       "input": "text"
+      },
+      {
+       "id": "flt3_tyrosine_kinase_domain",
+       "label": "Tirozin-kinazni domen FLT3 (TKD) (navesti)",
+       "label_en": "FLT3 tyrosine kinase domain (TKD) (specify)",
+       "input": "text"
+      },
+      {
+       "id": "gata2_mutation",
+       "label": "Mutacija GATA2 (navesti)",
+       "label_en": "GATA2 mutation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "gnas_mutation",
+       "label": "Mutacija GNAS (navesti)",
+       "label_en": "GNAS mutation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "hras_mutation",
+       "label": "Mutacija HRAS (navesti)",
+       "label_en": "HRAS mutation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "idh1_mutation",
+       "label": "Mutacija IDH1 (navesti)",
+       "label_en": "IDH1 mutation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "idh2_mutation",
+       "label": "Mutacija IDH2 (navesti)",
+       "label_en": "IDH2 mutation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "igh_il3_rearrangement",
+       "label": "Rearanžiranje IGH::IL3 (navesti)",
+       "label_en": "IGH::IL3 rearrangement (specify)",
+       "input": "text"
+      },
+      {
+       "id": "ikzf1_mutation",
+       "label": "Mutacija IKZF1 (navesti)",
+       "label_en": "IKZF1 mutation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "jak2_mutation",
+       "label": "Mutacija JAK2 (navesti)",
+       "label_en": "JAK2 mutation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "jak3_mutation",
+       "label": "Mutacija JAK3 (navesti)",
+       "label_en": "JAK3 mutation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "kit_mutation",
+       "label": "Mutacija KIT (navesti)",
+       "label_en": "KIT mutation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "kmt2a_rearrangement",
+       "label": "Rearanžiranje KMT2A (navesti)",
+       "label_en": "KMT2A rearrangement (specify)",
+       "input": "text"
+      },
+      {
+       "id": "kras_mutation",
+       "label": "Mutacija KRAS (navesti)",
+       "label_en": "KRAS mutation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "mecom_rearrangement",
+       "label": "Rearanžiranje MECOM (navesti)",
+       "label_en": "MECOM rearrangement (specify)",
+       "input": "text"
+      },
+      {
+       "id": "mpl_mutation",
+       "label": "Mutacija MPL (navesti)",
+       "label_en": "MPL mutation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "myd88_mutation",
+       "label": "Mutacija MYD88 (navesti)",
+       "label_en": "MYD88 mutation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "nf1_mutation",
+       "label": "Mutacija NF1 (navesti)",
+       "label_en": "NF1 mutation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "notch1_mutation",
+       "label": "Mutacija NOTCH1 (navesti)",
+       "label_en": "NOTCH1 mutation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "npm1_mutation",
+       "label": "Mutacija NPM1 (navesti)",
+       "label_en": "NPM1 mutation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "nras_mutation",
+       "label": "Mutacija NRAS (navesti)",
+       "label_en": "NRAS mutation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "nup98_rearrangement",
+       "label": "Rearanžiranje NUP98 (navesti)",
+       "label_en": "NUP98 rearrangement (specify)",
+       "input": "text"
+      },
+      {
+       "id": "pdgfra_rearrangement",
+       "label": "Rearanžiranje PDGFRA (navesti)",
+       "label_en": "PDGFRA rearrangement (specify)",
+       "input": "text"
+      },
+      {
+       "id": "pdgfrb_rearrangement",
+       "label": "Rearanžiranje PDGFRB (navesti)",
+       "label_en": "PDGFRB rearrangement (specify)",
+       "input": "text"
+      },
+      {
+       "id": "pcm1_jak2_fusion",
+       "label": "Fuzija PCM1::JAK2 (navesti)",
+       "label_en": "PCM1::JAK2 fusion (specify)",
+       "input": "text"
+      },
+      {
+       "id": "phf6_mutation",
+       "label": "Mutacija PHF6 (navesti)",
+       "label_en": "PHF6 mutation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "pml_rara_fusion",
+       "label": "Fuzija PML::RARA (navesti)",
+       "label_en": "PML::RARA fusion (specify)",
+       "input": "text"
+      },
+      {
+       "id": "pten_mutation",
+       "label": "Mutacija PTEN (navesti)",
+       "label_en": "PTEN mutation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "ptpn11_mutation",
+       "label": "Mutacija PTPN11 (navesti)",
+       "label_en": "PTPN11 mutation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "prpf8_mutation",
+       "label": "Mutacija PRPF8 (navesti)",
+       "label_en": "PRPF8 mutation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "rb1_mutation",
+       "label": "Mutacija RB1 (navesti)",
+       "label_en": "RB1 mutation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "rbm15_mkl1_fusion",
+       "label": "Fuzija RBM15::MKL1 (navesti)",
+       "label_en": "RBM15::MKL1 fusion (specify)",
+       "input": "text"
+      },
+      {
+       "id": "runx1_mutation",
+       "label": "Mutacija RUNX1 (navesti)",
+       "label_en": "RUNX1 mutation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "runx1_runx1t1_fusion",
+       "label": "Fuzija RUNX1::RUNX1T1 (navesti)",
+       "label_en": "RUNX1::RUNX1T1 fusion (specify)",
+       "input": "text"
+      },
+      {
+       "id": "setbp1_mutation",
+       "label": "Mutacija SETBP1 (navesti)",
+       "label_en": "SETBP1 mutation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "sh2b3_mutation",
+       "label": "Mutacija SH2B3 (navesti)",
+       "label_en": "SH2B3 mutation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "sf3b1_mutation",
+       "label": "Mutacija SF3B1 (navesti)",
+       "label_en": "SF3B1 mutation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "srsf2_mutation",
+       "label": "Mutacija SRSF2 (navesti)",
+       "label_en": "SRSF2 mutation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "stag2_mutation",
+       "label": "Mutacija STAG2 (navesti)",
+       "label_en": "STAG2 mutation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "tet2_mutation",
+       "label": "Mutacija TET2 (navesti)",
+       "label_en": "TET2 mutation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "tcf3_pbx1_rearrangement",
+       "label": "Rearanžiranje TCF3::PBX1 (navesti)",
+       "label_en": "TCF3::PBX1 rearrangement (specify)",
+       "input": "text"
+      },
+      {
+       "id": "tcf3_hlf_fusion_rearrangement",
+       "label": "Fuziono rearanžiranje TCF3::HLF (navesti)",
+       "label_en": "TCF3::HLF fusion rearrangement (specify)",
+       "input": "text"
+      },
+      {
+       "id": "tp53_mutation",
+       "label": "Mutacija TP53 (navesti)",
+       "label_en": "TP53 mutation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "u2af1_mutation",
+       "label": "Mutacija U2AF1 (navesti)",
+       "label_en": "U2AF1 mutation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "wt1_mutation",
+       "label": "Mutacija WT1 (navesti)",
+       "label_en": "WT1 mutation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "zrsr2_mutation",
+       "label": "Mutacija ZRSR2 (navesti)",
+       "label_en": "ZRSR2 mutation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "other_alterations_detected",
+       "label": "Detektovane druge alteracije (navesti)",
+       "label_en": "Other alterations detected (specify)",
+       "input": "text"
+      },
+      {
+       "id": "pending",
+       "label": "U toku",
+       "label_en": "Pending",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "specify_molecular_alterations_assayed",
+     "label": "Navesti testirane molekularne alteracije",
+     "label_en": "Specify Molecular Alterations Assayed",
+     "type": "text",
+     "required": false
+    }
+   ],
+   "note": "C"
+  },
+  {
+   "id": "comments",
+   "title": "Komentari",
+   "items": [
+    {
+     "id": "comment",
+     "label": "Komentar(i)",
+     "label_en": "Comment(s)",
+     "type": "text",
+     "required": true
+    }
+   ]
+  }
+ ]
+}

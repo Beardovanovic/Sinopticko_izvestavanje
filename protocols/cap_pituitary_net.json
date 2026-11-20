@@ -1,0 +1,1314 @@
+{
+ "id": "pituitary_net",
+ "title": "Hipofiza – neuroendokrini tumor",
+ "report_title": "Sinoptički izveštaj: hipofiza – neuroendokrini tumor",
+ "source": "CAP Pituitary.NET 1.0.0.0",
+ "version": "1.0.0.0-sr1-auto",
+ "staging": "",
+ "summary": null,
+ "category": "Endokrini sistem",
+ "kind": "Resekcija",
+ "cap_file": "Pituitary.NET_1.0.0.0.REL_.CAPCP_.docx",
+ "auto_converted": true,
+ "notes": {},
+ "sections": [
+  {
+   "id": "clinical",
+   "title": "Klinički podaci",
+   "items": [
+    {
+     "id": "clinical_history",
+     "label": "Klinička anamneza (navesti)",
+     "label_en": "Clinical History (specify)",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "functional_status",
+     "label": "Funkcionalni status",
+     "label_en": "Functional Status",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "functional",
+       "label": "Funkcionalan (navesti višak hormona i/ili endokrini sindrom)",
+       "label_en": "Functional (specify hormone excess and / or endocrine syndrome)",
+       "input": "text"
+      },
+      {
+       "id": "non_functional",
+       "label": "Nefunkcionalan",
+       "label_en": "Non-functional"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "not_specified",
+       "label": "Nije navedeno",
+       "label_en": "Not specified"
+      }
+     ]
+    },
+    {
+     "id": "tumor_size_from_imaging_studies",
+     "label": "Veličina tumora prema radiološkim nalazima",
+     "label_en": "Tumor Size from Imaging Studies",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "greatest_dimension_of_tumor_si",
+       "label": "Najveća dimenzija tumora prema radiološkim nalazima u centimetrima (cm)",
+       "label_en": "Greatest dimension of tumor size from imaging studies in Centimeters (cm)",
+       "input": "number",
+       "unit": "cm"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "not_specified",
+       "label": "Nije navedeno",
+       "label_en": "Not specified"
+      }
+     ]
+    },
+    {
+     "id": "additional_dimension_of_tumor_size_from",
+     "label": "Dodatna dimenzija tumora prema radiološkim nalazima u centimetrima (cm)",
+     "label_en": "Additional Dimension of Tumor Size from Imaging Studies in Centimeters (cm)",
+     "type": "text",
+     "required": false,
+     "show_if": {
+      "item": "tumor_size_from_imaging_studies",
+      "in": [
+       "greatest_dimension_of_tumor_si"
+      ]
+     }
+    },
+    {
+     "id": "cm",
+     "label": "cm",
+     "label_en": "cm",
+     "type": "header",
+     "required": true,
+     "show_if": {
+      "item": "tumor_size_from_imaging_studies",
+      "in": [
+       "greatest_dimension_of_tumor_si"
+      ]
+     }
+    },
+    {
+     "id": "tumor_extent_or_invasive_growth_from_ima",
+     "label": "Proširenost tumora ili invazivni rast prema radiološkim nalazima",
+     "label_en": "Tumor Extent or Invasive Growth from Imaging Studies",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "specify_extent_or_invasive_gro",
+       "label": "Navesti proširenost ili invazivni rast",
+       "label_en": "Specify extent or invasive growth",
+       "input": "text"
+      },
+      {
+       "id": "not_specified",
+       "label": "Nije navedeno",
+       "label_en": "Not specified"
+      }
+     ]
+    }
+   ],
+   "note": "A"
+  },
+  {
+   "id": "specimen",
+   "title": "Preparat",
+   "items": [
+    {
+     "id": "procedure",
+     "label": "Procedura",
+     "label_en": "Procedure",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "transsphenoidal_pituitary_tumo",
+       "label": "Preparat transsfenoidalne resekcije tumora hipofize",
+       "label_en": "Transsphenoidal pituitary tumor resection specimen"
+      },
+      {
+       "id": "transcranial_pituitary_tumor_r",
+       "label": "Preparat transkranijalne resekcije tumora hipofize",
+       "label_en": "Transcranial pituitary tumor resection specimen"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "not_specified",
+       "label": "Nije navedeno",
+       "label_en": "Not specified"
+      }
+     ]
+    },
+    {
+     "id": "specimen_received",
+     "label": "Primljeni uzorak",
+     "label_en": "Specimen Received",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "formalin_fixed",
+       "label": "Fiksirano u formalinu",
+       "label_en": "Formalin fixed"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "specimen_integrity",
+     "label": "Integritet preparata",
+     "label_en": "Specimen Integrity",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "specimen_size",
+     "label": "Veličina preparata",
+     "label_en": "Specimen Size",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "greatest_dimension_in_centimet",
+       "label": "Najveća dimenzija u centimetrima (cm)",
+       "label_en": "Greatest dimension in Centimeters (cm)",
+       "input": "number",
+       "unit": "cm"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "not_specified",
+       "label": "Nije navedeno",
+       "label_en": "Not specified"
+      }
+     ]
+    },
+    {
+     "id": "additional_dimension_in_centimeters",
+     "label": "Dodatna dimenzija u centimetrima (cm)",
+     "label_en": "Additional Dimension in Centimeters (cm)",
+     "type": "text",
+     "required": false,
+     "show_if": {
+      "item": "specimen_size",
+      "in": [
+       "greatest_dimension_in_centimet"
+      ]
+     }
+    }
+   ],
+   "note": "B"
+  },
+  {
+   "id": "tumor",
+   "title": "Tumor",
+   "items": [
+    {
+     "id": "tumor_number",
+     "label": "Broj tumora",
+     "label_en": "Tumor Number",
+     "type": "choice",
+     "required": true,
+     "note": "C",
+     "options": [
+      {
+       "id": "single_pituitary_neuroendocrin",
+       "label": "Jedan neuroendokrini tumor hipofize",
+       "label_en": "Single pituitary neuroendocrine tumor"
+      },
+      {
+       "id": "multiple_pituitary_neuroendocr",
+       "label": "Multipli neuroendokrini tumori hipofize",
+       "label_en": "Multiple pituitary neuroendocrine tumors"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "tumor_characteristics",
+     "label": "Karakteristike tumora",
+     "label_en": "Tumor Characteristics",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "for_multiple_pituitary_neuroendocrine_tu",
+     "label": "Kod multiplih neuroendokrinih tumora hipofize ponoviti sledećih 5 elemenata za svaki zasebni tumor",
+     "label_en": "For multiple pituitary neuroendocrine tumors, repeat the following 5 elements for each distinct pituitary",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "neuroendocrine_tumor_tumor_types_and_sub",
+     "label": "neuroendokrini tumor (tipovi i podtipovi tumora, proliferativna aktivnost tumora, histološki potvrđena",
+     "label_en": "neuroendocrine tumor (Tumor Types and Subtypes, Tumor Proliferative Activity, Histologically Confirmed",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "invasion_histochemical_features_and_immu",
+     "label": "Invazija, histohemijske i imunohistohemijske karakteristike). Ovaj odeljak se može ponoviti do 10",
+     "label_en": "Invasion, Histochemical Features, and Immunohistochemical Features). This section can be repeated up to 10",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "times",
+     "label": "puta.",
+     "label_en": "times.",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "histologic_tumor_type_and_subtype",
+     "label": "Histološki tip(ovi) i podtip(ovi) tumora",
+     "label_en": "Histologic Tumor Type(s) and Subtype(s)",
+     "type": "choice",
+     "required": true,
+     "note": "D",
+     "options": [
+      {
+       "id": "tpit_lineage_pituitary_neuroen",
+       "label": "Neuroendokrini tumor hipofize TPIT linije (kortikotropni tumor) – gusto granulisani kortikotropni tumor",
+       "label_en": "TPIT-lineage pituitary neuroendocrine tumor (corticotroph tumor) – densely granulated corticotroph tumor"
+      },
+      {
+       "id": "tpit_lineage_pituitary_neuroen_2",
+       "label": "Neuroendokrini tumor hipofize TPIT linije (kortikotropni tumor) – retko granulisani kortikotropni tumor",
+       "label_en": "TPIT-lineage pituitary neuroendocrine tumor (corticotroph tumor) – sparsely granulated corticotroph tumor"
+      },
+      {
+       "id": "tpit_lineage_pituitary_neuroen_3",
+       "label": "Neuroendokrini tumor hipofize TPIT linije (kortikotropni tumor) – tumor Krukovih ćelija",
+       "label_en": "TPIT-lineage pituitary neuroendocrine tumor (corticotroph tumor) – crooke cell tumor"
+      },
+      {
+       "id": "tpit_lineage_pituitary_neuroen_4",
+       "label": "Neuroendokrini tumor hipofize TPIT linije (kortikotropni tumor) – drugo (navesti)",
+       "label_en": "TPIT-lineage pituitary neuroendocrine tumor (corticotroph tumor) – other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "pit1_lineage_pituitary_neuroen",
+       "label": "Neuroendokrini tumor hipofize PIT1 linije – somatotropni tumor, gusto granulisani",
+       "label_en": "PIT1-lineage pituitary neuroendocrine tumor – somatotroph tumor, densely granulated"
+      },
+      {
+       "id": "pit1_lineage_pituitary_neuroen_2",
+       "label": "Neuroendokrini tumor hipofize PIT1 linije – somatotropni tumor, retko granulisani",
+       "label_en": "PIT1-lineage pituitary neuroendocrine tumor – somatotroph tumor, sparsely granulated"
+      },
+      {
+       "id": "pit1_lineage_pituitary_neuroen_3",
+       "label": "Neuroendokrini tumor hipofize PIT1 linije – laktotropni tumor, gusto granulisani",
+       "label_en": "PIT1-lineage pituitary neuroendocrine tumor – lactotroph tumor, densely granulated"
+      },
+      {
+       "id": "pit1_lineage_pituitary_neuroen_4",
+       "label": "Neuroendokrini tumor hipofize PIT1 linije – laktotropni tumor, retko granulisani",
+       "label_en": "PIT1-lineage pituitary neuroendocrine tumor – lactotroph tumor, sparsely granulated"
+      },
+      {
+       "id": "pit1_lineage_pituitary_neuroen_5",
+       "label": "Neuroendokrini tumor hipofize PIT1 linije – tirotropni tumor",
+       "label_en": "PIT1-lineage pituitary neuroendocrine tumor – thyrotroph tumor"
+      },
+      {
+       "id": "pit1_lineage_pituitary_neuroen_6",
+       "label": "Neuroendokrini tumor hipofize PIT1 linije – mamosomatotropni tumor",
+       "label_en": "PIT1-lineage pituitary neuroendocrine tumor – mammosomatotroph tumor"
+      },
+      {
+       "id": "pit1_lineage_pituitary_neuroen_7",
+       "label": "Neuroendokrini tumor hipofize PIT1 linije – zreli plurihormonski tumor PIT1 linije",
+       "label_en": "PIT1-lineage pituitary neuroendocrine tumor – mature PIT1-lineage plurihormonal tumor"
+      },
+      {
+       "id": "pit1_lineage_pituitary_neuroen_8",
+       "label": "Neuroendokrini tumor hipofize PIT1 linije – nezreli tumor PIT1 linije",
+       "label_en": "PIT1-lineage pituitary neuroendocrine tumor – immature PIT1-lineage tumor"
+      },
+      {
+       "id": "pit1_lineage_pituitary_neuroen_9",
+       "label": "Neuroendokrini tumor hipofize PIT1 linije – acidofilni tumor matičnih ćelija",
+       "label_en": "PIT1-lineage pituitary neuroendocrine tumor – acidophil stem cell tumor"
+      },
+      {
+       "id": "pit1_lineage_pituitary_neuroen_10",
+       "label": "Neuroendokrini tumor hipofize PIT1 linije – mešoviti somatotropni i laktotropni tumor (navesti podtip)",
+       "label_en": "PIT1-lineage pituitary neuroendocrine tumor – mixed somatotroph and lactotroph tumor# (specify subtype)",
+       "input": "text"
+      },
+      {
+       "id": "pit1_lineage_pituitary_neuroen_11",
+       "label": "Neuroendokrini tumor hipofize PIT1 linije – drugo (navesti)",
+       "label_en": "PIT1-lineage pituitary neuroendocrine tumor – other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "sf1_lineage_pituitary_neuroend",
+       "label": "Neuroendokrini tumor hipofize SF1 linije – gonadotropni tumor",
+       "label_en": "SF1-lineage pituitary neuroendocrine tumor – gonadotroph tumor"
+      },
+      {
+       "id": "sf1_lineage_pituitary_neuroend_2",
+       "label": "Neuroendokrini tumor hipofize SF1 linije – drugo (navesti)",
+       "label_en": "SF1-lineage pituitary neuroendocrine tumor – other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "pituitary_neuroendocrine_tumor",
+       "label": "Neuroendokrini tumor hipofize bez određene ćelijske linije – tumor nultih ćelija",
+       "label_en": "Pituitary neuroendocrine tumor of no distinct cell lineage – null cell tumor"
+      },
+      {
+       "id": "pituitary_neuroendocrine_tumor_2",
+       "label": "Neuroendokrini tumor hipofize bez određene ćelijske linije – neuobičajeni plurihormonski (multilinijski) neuroendokrini tumori hipofize (navesti)",
+       "label_en": "Pituitary neuroendocrine tumor of no distinct cell lineage – unusual plurihormonal (multilineage) pituitary neuroendocrine tumors (specify)",
+       "input": "text"
+      },
+      {
+       "id": "pituitary_neuroendocrine_tumor_3",
+       "label": "Neuroendokrini tumor hipofize, NOS",
+       "label_en": "Pituitary neuroendocrine tumor, NOS"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "histologic_type_comment",
+     "label": "Komentar histološkog tipa",
+     "label_en": "Histologic Type Comment",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "tumor_proliferative_activity",
+     "label": "Proliferativna aktivnost tumora",
+     "label_en": "Tumor Proliferative Activity",
+     "type": "header",
+     "required": true,
+     "note": "E"
+    },
+    {
+     "id": "ki_67_labeling_index",
+     "label": "Ki-67 indeks obeležavanja",
+     "label_en": "Ki-67 Labeling Index",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "specify_ki_67_percentage",
+       "label": "Navesti procenat Ki-67",
+       "label_en": "Specify Ki-67 percentage",
+       "input": "number"
+      },
+      {
+       "id": "pending",
+       "label": "U toku (navesti)",
+       "label_en": "Pending (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "ki_67_methodology",
+     "label": "Metodologija Ki-67",
+     "label_en": "Ki-67 Methodology",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "ki_67_labeling_index",
+      "in": [
+       "specify_ki_67_percentage"
+      ]
+     },
+     "options": [
+      {
+       "id": "manual_count",
+       "label": "Ručno brojanje",
+       "label_en": "Manual count"
+      },
+      {
+       "id": "automated_image_analysis",
+       "label": "Automatizovana analiza slike",
+       "label_en": "Automated image analysis"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "mitotic_count",
+     "label": "Broj mitoza",
+     "label_en": "Mitotic Count",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "specify_number_of_mitoses_per",
+       "label": "Navesti broj mitoza na 2 mm²",
+       "label_en": "Specify number of mitoses per 2 mm2",
+       "input": "number"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "histologically_confirmed_invasion",
+     "label": "Histološki potvrđena invazija",
+     "label_en": "Histologically Confirmed Invasion",
+     "type": "choice",
+     "required": true,
+     "note": "F",
+     "options": [
+      {
+       "id": "not_identified",
+       "label": "Nije identifikovano",
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno (navesti)",
+       "label_en": "Present (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "reticulin_histochemistry",
+     "label": "Retikulinska histohemija",
+     "label_en": "Reticulin Histochemistry",
+     "type": "choice",
+     "required": false,
+     "note": "G",
+     "options": [
+      {
+       "id": "not_performed",
+       "label": "Nije urađeno",
+       "label_en": "Not performed",
+       "input": "text"
+      },
+      {
+       "id": "expanded_acini",
+       "label": "Proširene acinuse",
+       "label_en": "Expanded acini"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "pas_histochemistry",
+     "label": "PAS histohemija",
+     "label_en": "PAS Histochemistry",
+     "type": "choice",
+     "required": false,
+     "note": "G",
+     "options": [
+      {
+       "id": "not_performed",
+       "label": "Nije urađeno",
+       "label_en": "Not performed",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "immunohistochemical_features",
+     "label": "Imunohistohemijske karakteristike",
+     "label_en": "Immunohistochemical Features",
+     "type": "header",
+     "required": true,
+     "note": "G"
+    }
+   ]
+  },
+  {
+   "id": "tpit",
+   "title": "TPIT",
+   "items": [
+    {
+     "id": "pit1",
+     "label": "PIT1",
+     "label_en": "PIT1",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "positive_diffuse",
+       "label": "Pozitivno, difuzno",
+       "label_en": "Positive, diffuse"
+      },
+      {
+       "id": "positive_focal",
+       "label": "Pozitivno, fokalno",
+       "label_en": "Positive, focal",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "sf1",
+     "label": "SF1",
+     "label_en": "SF1",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "positive_diffuse",
+       "label": "Pozitivno, difuzno",
+       "label_en": "Positive, diffuse"
+      },
+      {
+       "id": "positive_focal",
+       "label": "Pozitivno, fokalno",
+       "label_en": "Positive, focal",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "gata3",
+     "label": "GATA3",
+     "label_en": "GATA3",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "positive_diffuse",
+       "label": "Pozitivno, difuzno",
+       "label_en": "Positive, diffuse"
+      },
+      {
+       "id": "positive_focal",
+       "label": "Pozitivno, fokalno",
+       "label_en": "Positive, focal",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "er_alpha",
+     "label": "ER-alfa",
+     "label_en": "ER-alpha",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "positive_diffuse",
+       "label": "Pozitivno, difuzno",
+       "label_en": "Positive, diffuse"
+      },
+      {
+       "id": "positive_focal",
+       "label": "Pozitivno, fokalno",
+       "label_en": "Positive, focal",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "alpha_subunit",
+     "label": "Alfa subjedinica",
+     "label_en": "Alpha-subunit",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "positive_diffuse",
+       "label": "Pozitivno, difuzno",
+       "label_en": "Positive, diffuse"
+      },
+      {
+       "id": "positive_focal",
+       "label": "Pozitivno, fokalno",
+       "label_en": "Positive, focal",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "acth",
+   "title": "ACTH (obavezno samo za tumore TPIT linije)",
+   "items": [
+    {
+     "id": "gh",
+     "label": "GH",
+     "label_en": "GH",
+     "type": "choice",
+     "required": true,
+     "hint": "obavezno samo za tumore PIT1 linije",
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "positive_diffuse",
+       "label": "Pozitivno, difuzno",
+       "label_en": "Positive, diffuse"
+      },
+      {
+       "id": "positive_focal",
+       "label": "Pozitivno, fokalno",
+       "label_en": "Positive, focal",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "prl",
+     "label": "PRL",
+     "label_en": "PRL",
+     "type": "choice",
+     "required": true,
+     "hint": "obavezno samo za tumore PIT1 linije",
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "positive_diffuse",
+       "label": "Pozitivno, difuzno",
+       "label_en": "Positive, diffuse"
+      },
+      {
+       "id": "positive_focal",
+       "label": "Pozitivno, fokalno",
+       "label_en": "Positive, focal",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "beta_tsh",
+     "label": "Beta-TSH",
+     "label_en": "Beta-TSH",
+     "type": "choice",
+     "required": true,
+     "hint": "obavezno samo za tumore PIT1 linije",
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "positive_diffuse",
+       "label": "Pozitivno, difuzno",
+       "label_en": "Positive, diffuse"
+      },
+      {
+       "id": "positive_focal",
+       "label": "Pozitivno, fokalno",
+       "label_en": "Positive, focal",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "beta_fsh",
+     "label": "Beta-FSH",
+     "label_en": "Beta-FSH",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "positive_diffuse",
+       "label": "Pozitivno, difuzno",
+       "label_en": "Positive, diffuse"
+      },
+      {
+       "id": "positive_focal",
+       "label": "Pozitivno, fokalno",
+       "label_en": "Positive, focal",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "beta_lh",
+     "label": "Beta-LH",
+     "label_en": "Beta-LH",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "positive_diffuse",
+       "label": "Pozitivno, difuzno",
+       "label_en": "Positive, diffuse"
+      },
+      {
+       "id": "positive_focal",
+       "label": "Pozitivno, fokalno",
+       "label_en": "Positive, focal",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "p27",
+     "label": "p27",
+     "label_en": "p27",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "atrx",
+     "label": "ATRX",
+     "label_en": "ATRX",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "p53",
+     "label": "p53",
+     "label_en": "p53",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "wild_type",
+       "label": "Divlji tip",
+       "label_en": "Wild-type"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "low_molecular_weight_keratins_required_f",
+     "label": "Keratini niske molekulske mase (obavezno za tumore PIT1 i TPIT linije i one bez",
+     "label_en": "Low Molecular Weight Keratins (required for PIT1 and TPIT lineage tumors, and those with no",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "distinct_cell_lineages",
+     "label": "određene ćelijske linije (npr. tumor nultih ćelija))",
+     "label_en": "distinct cell lineages (e.g., null cell tumor))",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "positive",
+       "label": "Pozitivno (navesti, npr. CAM5.2, CK8/18)",
+       "label_en": "Positive (specify, e.g., CAM5.2, CK8/18)",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "extent_of_reactivity",
+     "label": "Proširenost reaktivnosti",
+     "label_en": "Extent of Reactivity",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "distinct_cell_lineages",
+      "in": [
+       "positive"
+      ]
+     },
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "focal",
+       "label": "Fokalno (nedifuzno)",
+       "label_en": "Focal (non-diffuse)"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "pattern_of_reactivity",
+     "label": "Obrazac reaktivnosti",
+     "label_en": "Pattern of Reactivity",
+     "type": "multi",
+     "required": true,
+     "show_if": {
+      "item": "distinct_cell_lineages",
+      "in": [
+       "positive"
+      ]
+     },
+     "options": [
+      {
+       "id": "fibrous_bodies",
+       "label": "Fibrozna telašca (čine više od 70% tumora)",
+       "label_en": "Fibrous bodies (accounting for greater than 70% of the tumor)"
+      },
+      {
+       "id": "fibrous_bodies_2",
+       "label": "Fibrozna telašca (varijabilna / razbacana, čine manje od 70% tumora)",
+       "label_en": "Fibrous bodies (variable / scattered, accounting for less than 70% of the tumor)"
+      },
+      {
+       "id": "perinuclear_cytoplasmic",
+       "label": "Perinuklearno citoplazmatsko",
+       "label_en": "Perinuclear cytoplasmic"
+      },
+      {
+       "id": "diffuse_dense_cytoplasmic",
+       "label": "Difuzno gusto citoplazmatsko",
+       "label_en": "Diffuse dense cytoplasmic"
+      },
+      {
+       "id": "ring_like_cytoplasmic",
+       "label": "Prstenasto citoplazmatsko",
+       "label_en": "Ring-like cytoplasmic",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "other_markers",
+     "label": "Drugi markeri (ponoviti ovaj odeljak za do 10 markera)",
+     "label_en": "Other Markers (repeat this section for up to 10 markers)",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "other_marker",
+     "label": "Drugi marker (navesti)",
+     "label_en": "Other Marker (specify)",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "specify_results",
+     "label": "Navesti rezultate",
+     "label_en": "Specify Results",
+     "type": "text",
+     "required": true
+    },
+    {
+     "id": "metastatic_site",
+     "label": "Metastatsko(a) mesto(a)",
+     "label_en": "Metastatic Site(s)",
+     "type": "multi",
+     "required": true,
+     "note": "H",
+     "hint": "obavezno samo ako je primenljivo",
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "cerebrospinal",
+       "label": "Cerebrospinalno (navesti mesto(a))",
+       "label_en": "Cerebrospinal (specify site(s))",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "non_tumorous_pituitary_site",
+     "label": "Netumorska mesta u hipofizi",
+     "label_en": "Non-tumorous Pituitary Site(s)",
+     "type": "multi",
+     "required": true,
+     "note": "I",
+     "options": [
+      {
+       "id": "none_identified",
+       "label": "Nije identifikovano",
+       "label_en": "None identified"
+      },
+      {
+       "id": "adenohypophysis_identified",
+       "label": "Identifikovana adenohipofiza",
+       "label_en": "Adenohypophysis identified"
+      },
+      {
+       "id": "neurohypophysis_identified",
+       "label": "Identifikovana neurohipofiza",
+       "label_en": "Neurohypophysis identified"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "crooke_s_hyaline_change_of_the_non_tumor",
+     "label": "Krukova hijalina promena netumorskih kortikotropa (obavezno za sve kortikotropne",
+     "label_en": "Crooke's Hyaline Change of the Non-tumorous Corticotrophs (required for all corticotroph",
+     "type": "header",
+     "required": true,
+     "show_if": {
+      "item": "non_tumorous_pituitary_site",
+      "in": [
+       "adenohypophysis_identified"
+      ]
+     }
+    },
+    {
+     "id": "tumors",
+     "label": "tumori)",
+     "label_en": "tumors)",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "non_tumorous_pituitary_site",
+      "in": [
+       "adenohypophysis_identified"
+      ]
+     },
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable",
+       "input": "text"
+      },
+      {
+       "id": "not_identified",
+       "label": "Nije identifikovano",
+       "label_en": "Not identified"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "pituitary_hyperplasia",
+     "label": "Hiperplazija hipofize",
+     "label_en": "Pituitary Hyperplasia",
+     "type": "choice",
+     "required": false,
+     "show_if": {
+      "item": "non_tumorous_pituitary_site",
+      "in": [
+       "adenohypophysis_identified"
+      ]
+     },
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "not_identified",
+       "label": "Nije identifikovano",
+       "label_en": "Not identified"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "additional_findings",
+   "title": "Dodatni nalazi",
+   "items": [
+    {
+     "id": "additional_findings",
+     "label": "Dodatni nalazi",
+     "label_en": "Additional Findings",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "none_identified",
+       "label": "Nije identifikovano",
+       "label_en": "None identified"
+      },
+      {
+       "id": "hypophysitis",
+       "label": "Hipofizitis (navesti)",
+       "label_en": "Hypophysitis (specify)",
+       "input": "text"
+      },
+      {
+       "id": "craniopharyngioma",
+       "label": "Kraniofaringeom (navesti tip)",
+       "label_en": "Craniopharyngioma (specify type)",
+       "input": "text"
+      },
+      {
+       "id": "rathke_s_cleft_cyst",
+       "label": "Ratkeova cista (navesti)",
+       "label_en": "Rathke's cleft cyst (specify)",
+       "input": "text"
+      },
+      {
+       "id": "acute_hemorrhagic_necrosis",
+       "label": "Akutna hemoragijska nekroza (apopleksija)",
+       "label_en": "Acute hemorrhagic necrosis (apoplexy)"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "comments",
+   "title": "Komentari",
+   "items": [
+    {
+     "id": "comment",
+     "label": "Komentar(i)",
+     "label_en": "Comment(s)",
+     "type": "text",
+     "required": true
+    }
+   ]
+  }
+ ]
+}

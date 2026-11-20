@@ -1,0 +1,1744 @@
+{
+ "id": "gynecologic_bmk",
+ "title": "Ginekološki tumori – biomarkeri",
+ "report_title": "Sinoptički izveštaj: ginekološki tumori – biomarkeri",
+ "source": "CAP Gynecologic.Bmk 1.3.0.0",
+ "version": "1.3.0.0-sr1-auto",
+ "staging": "",
+ "summary": null,
+ "category": "Ginekologija",
+ "kind": "Biomarkeri",
+ "cap_file": "Gynecologic.Bmk_1.3.0.0.REL_CAPCP.docx",
+ "auto_converted": true,
+ "notes": {},
+ "sections": [
+  {
+   "id": "immunohistochemical_test_performed",
+   "title": "Urađeni imunohistohemijski testovi",
+   "items": [
+    {
+     "id": "testing_performed_on_block_number",
+     "label": "Testiranje urađeno na bloku(ovima) broj (navesti)",
+     "label_en": "Testing Performed on Block Number(s) (specify)",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "specimen_type",
+     "label": "Tip preparata",
+     "label_en": "Specimen Type",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "biopsy_curettage",
+       "label": "Biopsija / kiretaža",
+       "label_en": "Biopsy / curettage",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "block_fixation_and_processing",
+     "label": "Fiksacija i obrada bloka",
+     "label_en": "Block Fixation and Processing",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "formalin_fixed_paraffin_embedd",
+       "label": "Fiksirano u formalinu, ukalupljeno u parafin",
+       "label_en": "Formalin-fixed, paraffin-embedded"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "appropriate_controls_verified",
+     "label": "Potvrđene odgovarajuće kontrole",
+     "label_en": "Appropriate Controls Verified",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "estrogen_receptor_status",
+     "label": "Status estrogenskog receptora (ER)",
+     "label_en": "Estrogen Receptor (ER) Status",
+     "type": "choice",
+     "required": false,
+     "note": "B",
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "negative",
+       "label": "Negativno (manje od 1%)",
+       "label_en": "Negative (less than 1%)"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "percentage_of_cells_with_nuclear_positiv",
+     "label": "Procenat ćelija sa nuklearnom pozitivnošću",
+     "label_en": "Percentage of Cells with Nuclear Positivity",
+     "type": "text",
+     "required": true
+    },
+    {
+     "id": "average_intensity_of_staining",
+     "label": "Prosečni intenzitet bojenja",
+     "label_en": "Average Intensity of Staining",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "alternate_scoring_system",
+     "label": "Alternativni sistem bodovanja (navesti sistem i rezultat)",
+     "label_en": "Alternate Scoring System (specify system and result)",
+     "type": "text",
+     "required": false,
+     "show_if": {
+      "item": "estrogen_receptor_status",
+      "in": [
+       "cannot_be_determined"
+      ]
+     }
+    },
+    {
+     "id": "test_type",
+     "label": "Vrsta testa",
+     "label_en": "Test Type",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "estrogen_receptor_status",
+      "in": [
+       "cannot_be_determined"
+      ]
+     },
+     "options": [
+      {
+       "id": "food_and_drug_administration_c",
+       "label": "Odobreno od FDA (navesti test / proizvođača)",
+       "label_en": "Food and Drug Administration (FDA) cleared (specify test / vendor)",
+       "input": "text"
+      },
+      {
+       "id": "laboratory_developed_test",
+       "label": "Laboratorijski razvijen test",
+       "label_en": "Laboratory-developed test"
+      },
+      {
+       "id": "non_u_s_based_health_systems_h",
+       "label": "Zdravstveni sistemi van SAD – odobreno od Health Canada (navesti test / proizvođača)",
+       "label_en": "Non-U.S.-based health systems – health Canada Approved (specify test / vendor)",
+       "input": "text"
+      },
+      {
+       "id": "non_u_s_based_health_systems_o",
+       "label": "Zdravstveni sistemi van SAD – drugo (navesti)",
+       "label_en": "Non-U.S.-based health systems – other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "primary_antibody",
+     "label": "Primarno antitelo",
+     "label_en": "Primary Antibody",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "estrogen_receptor_status",
+      "in": [
+       "cannot_be_determined"
+      ]
+     },
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "estrogen_receptor_comment",
+     "label": "Komentar estrogenskog receptora (ER)",
+     "label_en": "Estrogen Receptor (ER) Comment",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "progesterone_receptor_status",
+     "label": "Status progesteronskog receptora (PgR)",
+     "label_en": "Progesterone Receptor (PgR) Status",
+     "type": "choice",
+     "required": false,
+     "note": "B",
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "negative",
+       "label": "Negativno (manje od 1%)",
+       "label_en": "Negative (less than 1%)"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "percentage_of_cells_with_nuclear_positiv_2",
+     "label": "Procenat ćelija sa nuklearnom pozitivnošću",
+     "label_en": "Percentage of Cells with Nuclear Positivity",
+     "type": "text",
+     "required": true
+    },
+    {
+     "id": "average_intensity_of_staining_2",
+     "label": "Prosečni intenzitet bojenja",
+     "label_en": "Average Intensity of Staining",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "alternate_scoring_system_2",
+     "label": "Alternativni sistem bodovanja (navesti sistem i rezultat)",
+     "label_en": "Alternate Scoring System (specify system and result)",
+     "type": "text",
+     "required": false,
+     "show_if": {
+      "item": "progesterone_receptor_status",
+      "in": [
+       "cannot_be_determined"
+      ]
+     }
+    },
+    {
+     "id": "test_type_2",
+     "label": "Vrsta testa",
+     "label_en": "Test Type",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "progesterone_receptor_status",
+      "in": [
+       "cannot_be_determined"
+      ]
+     },
+     "options": [
+      {
+       "id": "food_and_drug_administration_c",
+       "label": "Odobreno od FDA (navesti test / proizvođača)",
+       "label_en": "Food and Drug Administration (FDA) cleared (specify test / vendor)",
+       "input": "text"
+      },
+      {
+       "id": "laboratory_developed_test",
+       "label": "Laboratorijski razvijen test",
+       "label_en": "Laboratory-developed test"
+      },
+      {
+       "id": "non_u_s_based_health_systems_h",
+       "label": "Zdravstveni sistemi van SAD – odobreno od Health Canada (navesti test / proizvođača)",
+       "label_en": "Non-U.S.-based health systems – health Canada Approved (specify test / vendor)",
+       "input": "text"
+      },
+      {
+       "id": "non_u_s_based_health_systems_o",
+       "label": "Zdravstveni sistemi van SAD – drugo (navesti)",
+       "label_en": "Non-U.S.-based health systems – other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "primary_antibody_2",
+     "label": "Primarno antitelo",
+     "label_en": "Primary Antibody",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "progesterone_receptor_status",
+      "in": [
+       "cannot_be_determined"
+      ]
+     },
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "progesterone_receptor_comment",
+     "label": "Komentar progesteronskog receptora (PgR)",
+     "label_en": "Progesterone Receptor (PgR) Comment",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "her2_scoring_system",
+     "label": "Sistem bodovanja HER2",
+     "label_en": "HER2 Scoring System",
+     "type": "multi",
+     "required": false,
+     "note": "C",
+     "options": [
+      {
+       "id": "based_on_the_enrollment_criter",
+       "label": "Na osnovu kriterijuma za uključivanje za trastuzumab u randomizovanoj kliničkoj studiji faze II NCT01367002 za karcinom endometrijuma",
+       "label_en": "Based on the enrollment criteria for Trastuzumab in the randomized phase II clinical trial NCT01367002 for endometrial carcinoma"
+      },
+      {
+       "id": "based_on_the_enrollment_criter_2",
+       "label": "Na osnovu kriterijuma za uključivanje za trastuzumab-derukstekan u kliničkoj studiji faze II DESTINY-PanTumor02 (NCT04482309) za karcinom endometrijuma, grlića materice ili jajnika",
+       "label_en": "Based on the enrollment criteria for Trastuzumab-deruxtecan in the DESTINY-PanTumor02 phase II clinical trial (NCT04482309) for endometrial, cervical or ovarian carcinoma"
+      }
+     ]
+    },
+    {
+     "id": "her2_status_for_trastuzumab_use",
+     "label": "Status HER2 za primenu trastuzumaba",
+     "label_en": "HER2 Status for Trastuzumab Use",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "her2_scoring_system",
+      "in": [
+       "based_on_the_enrollment_criter"
+      ]
+     },
+     "options": [
+      {
+       "id": "negative_for_protein_overexpre",
+       "label": "Negativan (skor 0) za prekomernu ekspresiju proteina",
+       "label_en": "Negative (score 0) for protein overexpression"
+      }
+     ]
+    },
+    {
+     "id": "than_10_of_tumor_cells",
+     "label": "od 10% tumorskih ćelija",
+     "label_en": "than 10% of tumor cells",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "her2_scoring_system",
+      "in": [
+       "based_on_the_enrollment_criter"
+      ]
+     },
+     "options": [
+      {
+       "id": "negative_for_protein_overexpre",
+       "label": "Negativan (skor 1+) za prekomernu ekspresiju proteina",
+       "label_en": "Negative (score 1+) for protein overexpression"
+      }
+     ]
+    },
+    {
+     "id": "staining_in_greater_than_or_equal_to_10",
+     "label": "bojenje u 10% ili više tumorskih ćelija",
+     "label_en": "staining in greater than or equal to 10% of tumor cells",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "her2_scoring_system",
+      "in": [
+       "based_on_the_enrollment_criter"
+      ]
+     },
+     "options": [
+      {
+       "id": "equivocal_for_protein_overexpr",
+       "label": "Granično (skor 2+) za prekomernu ekspresiju proteina",
+       "label_en": "Equivocal (score 2+) for protein overexpression"
+      },
+      {
+       "id": "positive_for_protein_overexpre",
+       "label": "Pozitivan (3+) za prekomernu ekspresiju proteina",
+       "label_en": "Positive (3+) for protein overexpression"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "her2_in_situ_hybridization_testing_statu",
+     "label": "Status testiranja HER2 in situ hibridizacijom",
+     "label_en": "HER2 In Situ Hybridization Testing Status",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "staining_in_greater_than_or_equal_to_10",
+      "in": [
+       "equivocal_for_protein_overexpr"
+      ]
+     },
+     "options": [
+      {
+       "id": "her2_in_situ_hybridization_tes",
+       "label": "Urađeno testiranje HER2 in situ hibridizacijom, videti izveštaj u nastavku",
+       "label_en": "HER2 in situ hybridization testing performed, see report below",
+       "input": "text"
+      },
+      {
+       "id": "not_requested",
+       "label": "Nije traženo (objasniti)",
+       "label_en": "Not requested (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "her2_status_for_trastuzumab_deruxtecan_u",
+     "label": "Status HER2 za primenu trastuzumab-derukstekana",
+     "label_en": "HER2 Status for Trastuzumab-deruxtecan Use",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "her2_scoring_system",
+      "in": [
+       "based_on_the_enrollment_criter_2"
+      ]
+     },
+     "options": [
+      {
+       "id": "negative_for_protein_overexpre",
+       "label": "Negativan (skor 0) za prekomernu ekspresiju proteina",
+       "label_en": "Negative (score 0) for protein overexpression"
+      }
+     ]
+    },
+    {
+     "id": "irrespective_of_percentage_of_positive_t",
+     "label": "bez obzira na procenat pozitivnih tumorskih ćelija; hirurški uzorak: slabo / jedva vidljivo nekompletno",
+     "label_en": "irrespective of percentage of positive tumor cells; Surgical specimen: Faint / barely perceptible incomplete",
+     "type": "header",
+     "required": true,
+     "show_if": {
+      "item": "her2_scoring_system",
+      "in": [
+       "based_on_the_enrollment_criter_2"
+      ]
+     }
+    },
+    {
+     "id": "membrane_staining_in_greater_than_or_equ",
+     "label": "membransko bojenje u 10% ili više tumorskih ćelija",
+     "label_en": "membrane staining in greater than or equal to 10% tumor cells",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "her2_scoring_system",
+      "in": [
+       "based_on_the_enrollment_criter_2"
+      ]
+     },
+     "options": [
+      {
+       "id": "negative_for_protein_overexpre",
+       "label": "Negativan (skor 1+) za prekomernu ekspresiju proteina",
+       "label_en": "Negative (score 1+) for protein overexpression"
+      }
+     ]
+    },
+    {
+     "id": "membrane_staining_irrespective_of_percen",
+     "label": "membransko bojenje bez obzira na procenat pozitivnih tumorskih ćelija; hirurški uzorak: slabo do umereno,",
+     "label_en": "membrane staining irrespective of percentage of positive tumor cells; Surgical specimen: Weak to moderate,",
+     "type": "header",
+     "required": true,
+     "show_if": {
+      "item": "her2_scoring_system",
+      "in": [
+       "based_on_the_enrollment_criter_2"
+      ]
+     }
+    },
+    {
+     "id": "complete_basolateral_or_lateral_membrane",
+     "label": "kompletno, bazolateralno ili lateralno membransko bojenje u 10% ili više tumorskih ćelija",
+     "label_en": "complete, basolateral or lateral membrane staining in greater than or equal to 10% of tumor cells",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "her2_scoring_system",
+      "in": [
+       "based_on_the_enrollment_criter_2"
+      ]
+     },
+     "options": [
+      {
+       "id": "equivocal_for_protein_overexpr",
+       "label": "Granično (skor 2+) za prekomernu ekspresiju proteina",
+       "label_en": "Equivocal (score 2+) for protein overexpression"
+      },
+      {
+       "id": "positive_for_protein_overexpre",
+       "label": "Pozitivan (3+) za prekomernu ekspresiju proteina",
+       "label_en": "Positive (3+) for protein overexpression"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "test_type_3",
+     "label": "Vrsta testa",
+     "label_en": "Test Type",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "her2_scoring_system",
+      "in": [
+       "based_on_the_enrollment_criter_2"
+      ]
+     },
+     "options": [
+      {
+       "id": "food_and_drug_administration_c",
+       "label": "Odobreno od FDA (navesti test / proizvođača)",
+       "label_en": "Food and Drug Administration (FDA) cleared (specify test / vendor)",
+       "input": "text"
+      },
+      {
+       "id": "laboratory_developed_test",
+       "label": "Laboratorijski razvijen test",
+       "label_en": "Laboratory-developed test"
+      },
+      {
+       "id": "non_u_s_based_health_systems_h",
+       "label": "Zdravstveni sistemi van SAD – odobreno od Health Canada (navesti test / proizvođača)",
+       "label_en": "Non-U.S.-based health systems – health Canada Approved (specify test / vendor)",
+       "input": "text"
+      },
+      {
+       "id": "non_u_s_based_health_systems_o",
+       "label": "Zdravstveni sistemi van SAD – drugo (navesti)",
+       "label_en": "Non-U.S.-based health systems – other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "primary_antibody_3",
+     "label": "Primarno antitelo",
+     "label_en": "Primary Antibody",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "her2_scoring_system",
+      "in": [
+       "based_on_the_enrollment_criter_2"
+      ]
+     },
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "her2_comment",
+     "label": "Komentar HER2",
+     "label_en": "HER2 Comment",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "mismatch_repair_protein_status",
+     "label": "Status mismatch repair (MMR) proteina",
+     "label_en": "Mismatch Repair (MMR) Protein Status",
+     "type": "choice",
+     "required": false,
+     "note": "D",
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "background_non_neoplastic_tiss",
+       "label": "Okolno neneoplastično tkivo / unutrašnja kontrola pokazuje očuvanu nuklearnu ekspresiju",
+       "label_en": "Background non-neoplastic tissue / internal control shows intact nuclear expression"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "nuclear_mlh1_expression",
+     "label": "Nuklearna ekspresija MLH1",
+     "label_en": "Nuclear MLH1 Expression",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "subclonal_loss",
+       "label": "Subklonski gubitak",
+       "label_en": "Subclonal loss"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "nuclear_pms2_expression",
+     "label": "Nuklearna ekspresija PMS2",
+     "label_en": "Nuclear PMS2 Expression",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "subclonal_loss",
+       "label": "Subklonski gubitak",
+       "label_en": "Subclonal loss"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "nuclear_msh2_expression",
+     "label": "Nuklearna ekspresija MSH2",
+     "label_en": "Nuclear MSH2 Expression",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "subclonal_loss",
+       "label": "Subklonski gubitak",
+       "label_en": "Subclonal loss"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "nuclear_msh6_expression",
+     "label": "Nuklearna ekspresija MSH6",
+     "label_en": "Nuclear MSH6 Expression",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "subclonal_loss",
+       "label": "Subklonski gubitak",
+       "label_en": "Subclonal loss"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "immunohistochemistry_interpretation_for",
+     "label": "Interpretacija imunohistohemije (IHH) za mismatch repair (MMR) proteine",
+     "label_en": "Immunohistochemistry (IHC) Interpretation for Mismatch Repair (MMR) Proteins",
+     "type": "header",
+     "required": false,
+     "show_if": {
+      "item": "mismatch_repair_protein_status",
+      "in": [
+       "cannot_be_determined"
+      ]
+     },
+     "note": "D"
+    },
+    {
+     "id": "clinical_correlation_with_genetic_counse",
+     "label": "preporučuje se klinička korelacija sa genetskim savetovanjem radi procene potrebe za germinativnim testiranjem.",
+     "label_en": "clinical correlation with genetic counseling is recommended to assess the need for germline testing.",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "mismatch_repair_protein_status",
+      "in": [
+       "cannot_be_determined"
+      ]
+     },
+     "options": [
+      {
+       "id": "no_loss_of_nuclear_expression",
+       "label": "Bez gubitka nuklearne ekspresije MMR proteina: niska verovatnoća fenotipa visoke mikrosatelitske nestabilnosti (MSI-H)",
+       "label_en": "No loss of nuclear expression of MMR proteins: low probability of microsatellite instability-high (MSI-H) phenotype"
+      },
+      {
+       "id": "loss_of_nuclear_expression_of",
+       "label": "Gubitak nuklearne ekspresije MLH1 i PMS2: indikovano je testiranje metilacije promotora MLH1 (prisustvo metilacije MLH1 ukazuje da je tumor sporadičan i da germinativna evaluacija verovatno nije indikovana; odsustvo metilacije promotora MLH1 ukazuje na mogućnost Linčovog sindroma, pa je indikovano sekvenciranje i/ili testiranje velikih delecija / duplikacija germinativnog MLH1)",
+       "label_en": "Loss of nuclear expression of MLH1 and PMS2: testing for methylation of the MLH1 promoter is indicated (the presence of MLH1 methylation suggests that the tumor is sporadic and germline evaluation is probably not indicated; absence of MLH1 promoter methylation suggests the possibility of Lynch syndrome, and sequencing and / or large deletion / duplication testing of germline MLH1 is indicated)"
+      },
+      {
+       "id": "loss_of_nuclear_expression_of_2",
+       "label": "Gubitak nuklearne ekspresije MSH2 i MSH6: visoka verovatnoća Linčovog sindroma, preporučuje se genetsko savetovanje",
+       "label_en": "Loss of nuclear expression of MSH2 and MSH6: high probability of Lynch syndrome, genetic counseling is recommended"
+      },
+      {
+       "id": "loss_of_nuclear_expression_of_3",
+       "label": "Gubitak nuklearne ekspresije samo MSH6: visoka verovatnoća Linčovog sindroma, preporučuje se genetsko savetovanje",
+       "label_en": "Loss of nuclear expression of MSH6 only: high probability of Lynch syndrome, genetic counseling is recommended"
+      },
+      {
+       "id": "loss_of_nuclear_expression_of_4",
+       "label": "Gubitak nuklearne ekspresije samo PMS2: visoka verovatnoća Linčovog sindroma, preporučuje se genetsko savetovanje",
+       "label_en": "Loss of nuclear expression of PMS2 only: high probability of Lynch syndrome, genetic counseling is recommended"
+      },
+      {
+       "id": "subclonal_loss_of_nuclear_expr",
+       "label": "Subklonski gubitak nuklearne ekspresije MMR proteina (navesti)",
+       "label_en": "Subclonal loss of nuclear expression of MMR protein(s) (specify)",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "mlh1_promoter_methylation_analysis_statu",
+     "label": "Status analize metilacije promotora MLH1",
+     "label_en": "MLH1 Promoter Methylation Analysis Status",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "clinical_correlation_with_genetic_counse",
+      "in": [
+       "loss_of_nuclear_expression_of"
+      ]
+     },
+     "options": [
+      {
+       "id": "mlh1_promoter_methylation_anal",
+       "label": "Urađena analiza metilacije promotora MLH1, videti izveštaj u nastavku",
+       "label_en": "MLH1 promoter methylation analysis performed, see report below",
+       "input": "text"
+      },
+      {
+       "id": "not_requested",
+       "label": "Nije traženo (objasniti)",
+       "label_en": "Not requested (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "mismatch_repair_comment",
+     "label": "Komentar mismatch repair (MMR)",
+     "label_en": "Mismatch Repair (MMR) Comment",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "p53_status",
+     "label": "Status p53",
+     "label_en": "p53 Status",
+     "type": "choice",
+     "required": false,
+     "note": "E",
+     "options": [
+      {
+       "id": "normal_expression",
+       "label": "Normalna (divlji tip) ekspresija",
+       "label_en": "Normal (wild-type) expression"
+      },
+      {
+       "id": "abnormal_expression_overexpres",
+       "label": "Abnormalna (mutirana) ekspresija – prekomerna ekspresija (jaka, difuzna nuklearna ekspresija)",
+       "label_en": "Abnormal (mutated) expression – overexpression (strong, diffuse nuclear expression)"
+      },
+      {
+       "id": "abnormal_expression_null",
+       "label": "Abnormalna (mutirana) ekspresija – null (potpuno odsustvo nuklearne i citoplazmatske ekspresije; prisutna unutrašnja pozitivna kontrola)",
+       "label_en": "Abnormal (mutated) expression – null (complete lack of nuclear and cytoplasmic expression; internal positive control present)"
+      },
+      {
+       "id": "abnormal_expression_cytoplasmi",
+       "label": "Abnormalna (mutirana) ekspresija – citoplazmatsko bojenje (sa ili bez nuklearne ekspresije)",
+       "label_en": "Abnormal (mutated) expression – cytoplasmic staining (with or without nuclear expression)"
+      },
+      {
+       "id": "subclonal_abnormal_expression",
+       "label": "Subklonska abnormalna (mutirana) ekspresija – prekomerna ekspresija (jaka, difuzna nuklearna ekspresija)",
+       "label_en": "Subclonal abnormal (mutated) expression – overexpression (strong, diffuse nuclear expression)"
+      },
+      {
+       "id": "subclonal_abnormal_expression_2",
+       "label": "Subklonska abnormalna (mutirana) ekspresija – null (potpuno odsustvo nuklearne i citoplazmatske ekspresije; prisutna unutrašnja pozitivna kontrola)",
+       "label_en": "Subclonal abnormal (mutated) expression – null (complete lack of nuclear and cytoplasmic expression; internal positive control present)"
+      },
+      {
+       "id": "subclonal_abnormal_expression_3",
+       "label": "Subklonska abnormalna (mutirana) ekspresija – citoplazmatsko bojenje (sa ili bez nuklearne ekspresije)",
+       "label_en": "Subclonal abnormal (mutated) expression – cytoplasmic staining (with or without nuclear expression)"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "p53_comment",
+     "label": "Komentar p53",
+     "label_en": "p53 Comment",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "pd_l1_status",
+     "label": "Status PD-L1",
+     "label_en": "PD-L1 Status",
+     "type": "choice",
+     "required": false,
+     "note": "F",
+     "options": [
+      {
+       "id": "combined_positive_score_pd_l1",
+       "label": "Kombinovani pozitivni skor (CPS): ekspresija PD-L1 (1 ili više)",
+       "label_en": "Combined Positive Score (CPS): PD-L1 expression (greater than or equal to 1)"
+      },
+      {
+       "id": "combined_positive_score_no_pd",
+       "label": "Kombinovani pozitivni skor (CPS): bez ekspresije PD-L1 (manje od 1)",
+       "label_en": "Combined Positive Score (CPS): No PD-L1 expression (less than 1)"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "alternate_scoring_system_3",
+     "label": "Alternativni sistem bodovanja (navesti sistem i rezultat)",
+     "label_en": "Alternate Scoring System (specify system and result)",
+     "type": "text",
+     "required": false,
+     "show_if": {
+      "item": "pd_l1_status",
+      "in": [
+       "cannot_be_determined"
+      ]
+     }
+    },
+    {
+     "id": "test_type_4",
+     "label": "Vrsta testa",
+     "label_en": "Test Type",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "pd_l1_status",
+      "in": [
+       "cannot_be_determined"
+      ]
+     },
+     "options": [
+      {
+       "id": "food_and_drug_administration_c",
+       "label": "Odobreno od FDA (navesti test / proizvođača)",
+       "label_en": "Food and Drug Administration (FDA) cleared (specify test / vendor)",
+       "input": "text"
+      },
+      {
+       "id": "laboratory_developed_test",
+       "label": "Laboratorijski razvijen test",
+       "label_en": "Laboratory-developed test"
+      },
+      {
+       "id": "non_u_s_based_health_systems_h",
+       "label": "Zdravstveni sistemi van SAD – odobreno od Health Canada (navesti test / proizvođača)",
+       "label_en": "Non-U.S.-based health systems – health Canada Approved (specify test / vendor)",
+       "input": "text"
+      },
+      {
+       "id": "non_u_s_based_health_systems_o",
+       "label": "Zdravstveni sistemi van SAD – drugo (navesti)",
+       "label_en": "Non-U.S.-based health systems – other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "primary_antibody_4",
+     "label": "Primarno antitelo",
+     "label_en": "Primary Antibody",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "pd_l1_status",
+      "in": [
+       "cannot_be_determined"
+      ]
+     },
+     "options": [
+      {
+       "id": "22c3_pharmdx",
+       "label": "22C3 pharmDx",
+       "label_en": "22C3 pharmDx"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "pd_l1_comment",
+     "label": "Komentar PD-L1",
+     "label_en": "PD-L1 Comment",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "folate_receptor_alpha_status",
+     "label": "Status folatnog receptora alfa",
+     "label_en": "Folate Receptor Alpha Status",
+     "type": "choice",
+     "required": false,
+     "note": "G",
+     "options": [
+      {
+       "id": "positive",
+       "label": "Pozitivno (75% ili više vijabilnih tumorskih ćelija sa umerenim do jakim membranskim bojenjem)",
+       "label_en": "Positive (greater than or equal to 75% viable tumor cells with moderate to strong membrane staining)"
+      },
+      {
+       "id": "negative",
+       "label": "Negativno (manje od 75% vijabilnih tumorskih ćelija sa umerenim do jakim membranskim bojenjem, slabo bojenje u bilo kom udelu tumorskih ćelija ili bez bojenja)",
+       "label_en": "Negative (less than 75% of viable tumor cells with moderate to strong membrane staining, weak staining in any proportion of tumor cells or no staining)"
+      },
+      {
+       "id": "cannot_be_evaluated",
+       "label": "Ne može se proceniti (artefakti onemogućavaju interpretaciju)",
+       "label_en": "Cannot be evaluated (artifacts precluding interpretation)",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "alternate_scoring_system_4",
+     "label": "Alternativni sistem bodovanja (navesti sistem i rezultat)",
+     "label_en": "Alternate Scoring System (specify system and result)",
+     "type": "text",
+     "required": false,
+     "show_if": {
+      "item": "folate_receptor_alpha_status",
+      "in": [
+       "other"
+      ]
+     }
+    },
+    {
+     "id": "test_type_5",
+     "label": "Vrsta testa",
+     "label_en": "Test Type",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "folate_receptor_alpha_status",
+      "in": [
+       "other"
+      ]
+     },
+     "options": [
+      {
+       "id": "food_and_drug_administration_c",
+       "label": "Odobreno od FDA (navesti test / proizvođača)",
+       "label_en": "Food and Drug Administration (FDA) cleared (specify test / vendor)",
+       "input": "text"
+      },
+      {
+       "id": "laboratory_developed_test",
+       "label": "Laboratorijski razvijen test",
+       "label_en": "Laboratory-developed test"
+      },
+      {
+       "id": "non_u_s_based_health_systems_h",
+       "label": "Zdravstveni sistemi van SAD – odobreno od Health Canada (navesti test / proizvođača)",
+       "label_en": "Non-U.S.-based health systems – health Canada Approved (specify test / vendor)",
+       "input": "text"
+      },
+      {
+       "id": "non_u_s_based_health_systems_o",
+       "label": "Zdravstveni sistemi van SAD – drugo (navesti)",
+       "label_en": "Non-U.S.-based health systems – other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "primary_antibody_5",
+     "label": "Primarno antitelo",
+     "label_en": "Primary Antibody",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "folate_receptor_alpha_status",
+      "in": [
+       "other"
+      ]
+     },
+     "options": [
+      {
+       "id": "folr1_rxdx_assay",
+       "label": "FOLR1 RxDx test",
+       "label_en": "FOLR1 RxDx Assay"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "folate_receptor_alpha_comment",
+     "label": "Komentar folatnog receptora alfa",
+     "label_en": "Folate Receptor Alpha Comment",
+     "type": "text",
+     "required": false
+    }
+   ],
+   "note": "A"
+  },
+  {
+   "id": "additional_tests_performed",
+   "title": "Dodatno urađeni testovi",
+   "items": [
+    {
+     "id": "her2_by_in_situ_hybridization",
+     "label": "HER2 in situ hibridizacijom",
+     "label_en": "HER2 by In Situ Hybridization",
+     "type": "header",
+     "required": false,
+     "note": "C"
+    },
+    {
+     "id": "number_of_observers_and_number_of_tumor",
+     "label": "„Broj posmatrača” i „Broj prebrojanih tumorskih ćelija” obavezni su samo kada je izabrano Negativno ili Pozitivno.",
+     "label_en": "\"Number of Observers\" and \"Number of Tumor Cells Counted\" are required only when Negative or Positive is selected.",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "negative",
+       "label": "Negativan (bez amplifikacije)",
+       "label_en": "Negative (not amplified)"
+      },
+      {
+       "id": "positive",
+       "label": "Pozitivan (amplifikovan)",
+       "label_en": "Positive (amplified)"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "number_of_observers",
+     "label": "Broj posmatrača",
+     "label_en": "Number of Observers",
+     "type": "text",
+     "required": true,
+     "show_if": {
+      "item": "number_of_observers_and_number_of_tumor",
+      "in": [
+       "cannot_be_determined"
+      ]
+     },
+     "hint": "obavezno samo ako je primenljivo"
+    },
+    {
+     "id": "number_of_tumor_cells_counted",
+     "label": "Broj prebrojanih tumorskih ćelija",
+     "label_en": "Number of Tumor Cells Counted",
+     "type": "text",
+     "required": true,
+     "show_if": {
+      "item": "number_of_observers_and_number_of_tumor",
+      "in": [
+       "cannot_be_determined"
+      ]
+     },
+     "hint": "obavezno samo ako je primenljivo"
+    },
+    {
+     "id": "method",
+     "label": "Metoda",
+     "label_en": "Method",
+     "type": "multi",
+     "required": true,
+     "show_if": {
+      "item": "number_of_observers_and_number_of_tumor",
+      "in": [
+       "cannot_be_determined"
+      ]
+     },
+     "options": [
+      {
+       "id": "dual_probe_assay",
+       "label": "Test sa dve probe",
+       "label_en": "Dual probe assay"
+      },
+      {
+       "id": "single_probe_assay",
+       "label": "Test sa jednom probom",
+       "label_en": "Single probe assay"
+      }
+     ]
+    },
+    {
+     "id": "average_number_of_her2_signals_per_cell",
+     "label": "Prosečan broj HER2 signala po ćeliji",
+     "label_en": "Average Number of HER2 Signals per Cell",
+     "type": "text",
+     "required": false,
+     "show_if": {
+      "item": "method",
+      "in": [
+       "dual_probe_assay"
+      ]
+     }
+    },
+    {
+     "id": "average_number_of_cep17_signals_per_cell",
+     "label": "Prosečan broj CEP17 signala po ćeliji",
+     "label_en": "Average Number of CEP17 Signals per Cell",
+     "type": "text",
+     "required": false,
+     "show_if": {
+      "item": "method",
+      "in": [
+       "dual_probe_assay"
+      ]
+     }
+    },
+    {
+     "id": "her2_cep17_ratio",
+     "label": "Odnos HER2 / CEP17",
+     "label_en": "HER2 / CEP17 Ratio",
+     "type": "text",
+     "required": false,
+     "show_if": {
+      "item": "method",
+      "in": [
+       "dual_probe_assay"
+      ]
+     }
+    },
+    {
+     "id": "average_number_of_her2_signals_per_cell_2",
+     "label": "Prosečan broj HER2 signala po ćeliji",
+     "label_en": "Average Number of HER2 Signals per Cell",
+     "type": "text",
+     "required": false,
+     "show_if": {
+      "item": "method",
+      "in": [
+       "single_probe_assay"
+      ]
+     }
+    },
+    {
+     "id": "aneusomy",
+     "label": "Aneuzomija (prema definiciji korišćenog komercijalnog kita)",
+     "label_en": "Aneusomy (as defined by vendor kit used)",
+     "type": "choice",
+     "required": false,
+     "show_if": {
+      "item": "number_of_observers_and_number_of_tumor",
+      "in": [
+       "cannot_be_determined"
+      ]
+     },
+     "options": [
+      {
+       "id": "not_identified",
+       "label": "Nije identifikovano",
+       "label_en": "Not identified"
+      },
+      {
+       "id": "present",
+       "label": "Prisutno (objasniti)",
+       "label_en": "Present (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "heterogeneous_signals",
+     "label": "Heterogeni signali",
+     "label_en": "Heterogeneous Signals",
+     "type": "choice",
+     "required": false,
+     "show_if": {
+      "item": "number_of_observers_and_number_of_tumor",
+      "in": [
+       "cannot_be_determined"
+      ]
+     },
+     "options": [
+      {
+       "id": "not_identified",
+       "label": "Nije identifikovano",
+       "label_en": "Not identified",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "percentage_of_cells_with_amplified_her2",
+     "label": "Procenat ćelija sa amplifikovanim HER2 signalima",
+     "label_en": "Percentage of Cells with Amplified HER2 Signals",
+     "type": "choice",
+     "required": false,
+     "show_if": {
+      "item": "heterogeneous_signals",
+      "in": [
+       "not_identified"
+      ]
+     },
+     "options": [
+      {
+       "id": "specify_percentage",
+       "label": "Navesti procenat",
+       "label_en": "Specify percentage",
+       "input": "number"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined"
+      }
+     ]
+    },
+    {
+     "id": "test_type_6",
+     "label": "Vrsta testa",
+     "label_en": "Test Type",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "number_of_observers_and_number_of_tumor",
+      "in": [
+       "cannot_be_determined"
+      ]
+     },
+     "options": [
+      {
+       "id": "food_and_drug_administration_c",
+       "label": "Odobreno od FDA (navesti test / proizvođača)",
+       "label_en": "Food and Drug Administration (FDA) cleared (specify test / vendor)",
+       "input": "text"
+      },
+      {
+       "id": "laboratory_developed_test",
+       "label": "Laboratorijski razvijen test",
+       "label_en": "Laboratory-developed test"
+      },
+      {
+       "id": "non_u_s_based_health_systems_h",
+       "label": "Zdravstveni sistemi van SAD – odobreno od Health Canada (navesti test / proizvođača)",
+       "label_en": "Non-U.S.-based health systems – health Canada Approved (specify test / vendor)",
+       "input": "text"
+      },
+      {
+       "id": "non_u_s_based_health_systems_o",
+       "label": "Zdravstveni sistemi van SAD – drugo (navesti)",
+       "label_en": "Non-U.S.-based health systems – other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "her2_by_in_situ_hybridization_comment",
+     "label": "Komentar HER2 in situ hibridizacije",
+     "label_en": "HER2 by In Situ Hybridization Comment",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "microsatellite_instability_interpretatio",
+     "label": "Interpretacija mikrosatelitske nestabilnosti (MSI)",
+     "label_en": "Microsatellite Instability (MSI) Interpretation",
+     "type": "choice",
+     "required": false,
+     "note": "H",
+     "options": [
+      {
+       "id": "msi_stable",
+       "label": "MSI-stabilan (MSS)",
+       "label_en": "MSI-Stable (MSS)"
+      },
+      {
+       "id": "msi_low_1_29_of_the_markers_ex",
+       "label": "MSI-nizak (MSI-L) – 1–29% markera pokazuje nestabilnost",
+       "label_en": "MSI-Low (MSI-L) – 1-29% of the markers exhibit instability"
+      },
+      {
+       "id": "msi_low_1_of_the_5_national_ca",
+       "label": "MSI-nizak (MSI-L) – 1 od 5 markera Nacionalnog instituta za rak (NCI) ili mononukleotidnih markera pokazuje nestabilnost",
+       "label_en": "MSI-Low (MSI-L) – 1 of the 5 National Cancer Institute (NCI) or mononucleotide markers exhibits instability"
+      },
+      {
+       "id": "msi_low_other",
+       "label": "MSI-nizak (MSI-L) – drugo (navesti)",
+       "label_en": "MSI-Low (MSI-L) – other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "msi_high_greater_than_or_equal",
+       "label": "MSI-visok (MSI-H) – 30% ili više markera pokazuje nestabilnost",
+       "label_en": "MSI-High (MSI-H) – greater than or equal to 30% of the markers exhibit instability"
+      },
+      {
+       "id": "msi_high_2_or_more_of_the_5_na",
+       "label": "MSI-visok (MSI-H) – 2 ili više od 5 markera Nacionalnog instituta za rak (NCI) ili mononukleotidnih markera pokazuje nestabilnost",
+       "label_en": "MSI-High (MSI-H) – 2 or more of the 5 National Cancer Institute (NCI) or mononucleotide markers exhibit instability"
+      },
+      {
+       "id": "msi_high_other",
+       "label": "MSI-visok (MSI-H) – drugo (navesti)",
+       "label_en": "MSI-High (MSI-H) – other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "test_type_7",
+     "label": "Vrsta testa",
+     "label_en": "Test Type",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "microsatellite_instability_interpretatio",
+      "in": [
+       "cannot_be_determined"
+      ]
+     },
+     "options": [
+      {
+       "id": "food_and_drug_administration_c",
+       "label": "Odobreno od FDA (navesti test / proizvođača)",
+       "label_en": "Food and Drug Administration (FDA) cleared (specify test / vendor)",
+       "input": "text"
+      },
+      {
+       "id": "laboratory_developed_test",
+       "label": "Laboratorijski razvijen test",
+       "label_en": "Laboratory-developed test"
+      },
+      {
+       "id": "non_u_s_based_health_systems_h",
+       "label": "Zdravstveni sistemi van SAD – odobreno od Health Canada (navesti test / proizvođača)",
+       "label_en": "Non-U.S.-based health systems – health Canada Approved (specify test / vendor)",
+       "input": "text"
+      },
+      {
+       "id": "non_u_s_based_health_systems_o",
+       "label": "Zdravstveni sistemi van SAD – drugo (navesti)",
+       "label_en": "Non-U.S.-based health systems – other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "microsatellite_instability_comment",
+     "label": "Komentar mikrosatelitske nestabilnosti (MSI)",
+     "label_en": "Microsatellite Instability (MSI) Comment",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "mlh1_promoter_methylation_analysis",
+     "label": "Analiza metilacije promotora MLH1",
+     "label_en": "MLH1 Promoter Methylation Analysis",
+     "type": "choice",
+     "required": false,
+     "note": "I",
+     "options": [
+      {
+       "id": "mlh1_promoter_methylation_pres",
+       "label": "Metilacija promotora MLH1 prisutna",
+       "label_en": "MLH1 promoter methylation present"
+      },
+      {
+       "id": "mlh1_promoter_methylation_abse",
+       "label": "Metilacija promotora MLH1 odsutna",
+       "label_en": "MLH1 promoter methylation absent"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "specify_percentage_of_methylation",
+     "label": "Navesti procenat metilacije",
+     "label_en": "Specify Percentage of Methylation",
+     "type": "text",
+     "required": false,
+     "show_if": {
+      "item": "mlh1_promoter_methylation_analysis",
+      "in": [
+       "mlh1_promoter_methylation_pres"
+      ]
+     }
+    },
+    {
+     "id": "test_type_8",
+     "label": "Vrsta testa",
+     "label_en": "Test Type",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "mlh1_promoter_methylation_analysis",
+      "in": [
+       "cannot_be_determined"
+      ]
+     },
+     "options": [
+      {
+       "id": "food_and_drug_administration_c",
+       "label": "Odobreno od FDA (navesti test / proizvođača)",
+       "label_en": "Food and Drug Administration (FDA) cleared (specify test / vendor)",
+       "input": "text"
+      },
+      {
+       "id": "laboratory_developed_test",
+       "label": "Laboratorijski razvijen test",
+       "label_en": "Laboratory-developed test"
+      },
+      {
+       "id": "non_u_s_based_health_systems_h",
+       "label": "Zdravstveni sistemi van SAD – odobreno od Health Canada (navesti test / proizvođača)",
+       "label_en": "Non-U.S.-based health systems – health Canada Approved (specify test / vendor)",
+       "input": "text"
+      },
+      {
+       "id": "non_u_s_based_health_systems_o",
+       "label": "Zdravstveni sistemi van SAD – drugo (navesti)",
+       "label_en": "Non-U.S.-based health systems – other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "mlh1_promoter_methylation_comment",
+     "label": "Komentar metilacije promotora MLH1",
+     "label_en": "MLH1 Promoter Methylation Comment",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "biomarkers_scored_by_image_analysis",
+     "label": "Biomarkeri ocenjeni analizom slike",
+     "label_en": "Biomarkers Scored by Image Analysis",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "her2_by_ish",
+       "label": "HER2 metodom ISH",
+       "label_en": "HER2 by ISH"
+      },
+      {
+       "id": "her2_by_ihc",
+       "label": "HER2 imunohistohemijom",
+       "label_en": "HER2 by IHC",
+       "input": "text"
+      },
+      {
+       "id": "pd_l1",
+       "label": "PD-L1",
+       "label_en": "PD-L1"
+      },
+      {
+       "id": "folate_receptor_alpha",
+       "label": "Folatni receptor alfa",
+       "label_en": "Folate receptor alpha"
+      }
+     ]
+    },
+    {
+     "id": "test_type_9",
+     "label": "Vrsta testa",
+     "label_en": "Test Type",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "biomarkers_scored_by_image_analysis",
+      "in": [
+       "folate_receptor_alpha"
+      ]
+     },
+     "options": [
+      {
+       "id": "food_and_drug_administration_c",
+       "label": "Odobreno od FDA (navesti test / proizvođača)",
+       "label_en": "Food and Drug Administration (FDA) cleared (specify test / vendor)",
+       "input": "text"
+      },
+      {
+       "id": "laboratory_developed_test",
+       "label": "Laboratorijski razvijen test",
+       "label_en": "Laboratory-developed test"
+      },
+      {
+       "id": "non_u_s_based_health_systems_h",
+       "label": "Zdravstveni sistemi van SAD – odobreno od Health Canada (navesti test / proizvođača)",
+       "label_en": "Non-U.S.-based health systems – health Canada Approved (specify test / vendor)",
+       "input": "text"
+      },
+      {
+       "id": "non_u_s_based_health_systems_o",
+       "label": "Zdravstveni sistemi van SAD – drugo (navesti)",
+       "label_en": "Non-U.S.-based health systems – other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "biomarkers_scored_by_image_analysis_comm",
+     "label": "Komentar biomarkera ocenjenih analizom slike",
+     "label_en": "Biomarkers Scored by Image Analysis Comment",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "tests_pending",
+     "label": "Testovi u toku (navesti)",
+     "label_en": "Tests Pending (specify)",
+     "type": "text",
+     "required": false
+    }
+   ]
+  },
+  {
+   "id": "comments",
+   "title": "Komentari",
+   "items": [
+    {
+     "id": "comment",
+     "label": "Komentar(i)",
+     "label_en": "Comment(s)",
+     "type": "text",
+     "required": true
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,2050 @@
+{
+ "id": "lung_bmk",
+ "title": "Pluća – biomarkeri",
+ "report_title": "Sinoptički izveštaj: pluća – biomarkeri",
+ "source": "CAP Lung.Bmk 2.2.0.0",
+ "version": "2.2.0.0-sr1-auto",
+ "staging": "",
+ "summary": null,
+ "category": "Grudni koš",
+ "kind": "Biomarkeri",
+ "cap_file": "Lung.Bmk_2.2.0.0.REL_CAPCP.docx",
+ "auto_converted": true,
+ "notes": {},
+ "sections": [
+  {
+   "id": "specimen_2",
+   "title": "Preparat",
+   "items": [
+    {
+     "id": "adequacy_of_sample_for_testing",
+     "label": "Adekvatnost uzorka za testiranje",
+     "label_en": "Adequacy of Sample for Testing",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "suboptimal",
+       "label": "Suboptimalno (objasniti)",
+       "label_en": "Suboptimal (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "specify_estimated_percent_of_tumor_cellu",
+     "label": "Navesti procenjeni procenat celularnosti tumora (područje korišćeno za testiranje)",
+     "label_en": "Specify Estimated Percent of Tumor Cellularity (area used for testing)",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "please_refer_to_original_laboratory_repo",
+     "label": "Za objašnjenje videti originalni laboratorijski izveštaj.",
+     "label_en": "Please refer to original laboratory report for explanation.",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "specimen_type",
+     "label": "Tip preparata",
+     "label_en": "Specimen Type",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "untreated_diagnostic_specimen",
+       "label": "Nelečen dijagnostički uzorak",
+       "label_en": "Untreated diagnostic specimen"
+      },
+      {
+       "id": "relapse_specimen",
+       "label": "Preparat recidiva (nakon terapije; navesti)",
+       "label_en": "Relapse specimen (after treatment; specify)",
+       "input": "text"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "egfr",
+   "title": "EGFR",
+   "items": [
+    {
+     "id": "mutational_analysis",
+     "label": "Mutaciona analiza",
+     "label_en": "Mutational Analysis",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "no_egfr_mutation_detected",
+       "label": "Mutacija EGFR nije detektovana",
+       "label_en": "No EGFR mutation detected"
+      },
+      {
+       "id": "mutation_identified_egfr_p_g71",
+       "label": "Identifikovana mutacija(e) – EGFR:p.G719X",
+       "label_en": "Mutation(s) identified – EGFR:p.G719X"
+      },
+      {
+       "id": "mutation_identified_egfr_exon",
+       "label": "Identifikovana mutacija(e) – Delecija egzona 19 EGFR (navesti, ako je poznato)",
+       "label_en": "Mutation(s) identified – EGFR Exon 19 deletion (specify, if known)",
+       "input": "text"
+      },
+      {
+       "id": "mutation_identified_egfr_exon_2",
+       "label": "Identifikovana mutacija(e) – Insercija egzona 20 EGFR (navesti, ako je poznato)",
+       "label_en": "Mutation(s) identified – EGFR Exon 20 insertion (specify, if known)",
+       "input": "text"
+      },
+      {
+       "id": "mutation_identified_egfr_p_s76",
+       "label": "Identifikovana mutacija(e) – EGFR:p.S768I",
+       "label_en": "Mutation(s) identified – EGFR:p.S768I"
+      },
+      {
+       "id": "mutation_identified_egfr_p_t79",
+       "label": "Identifikovana mutacija(e) – EGFR:p.T790M",
+       "label_en": "Mutation(s) identified – EGFR:p.T790M"
+      },
+      {
+       "id": "mutation_identified_egfr_p_l85",
+       "label": "Identifikovana mutacija(e) – EGFR:p.L858R",
+       "label_en": "Mutation(s) identified – EGFR:p.L858R"
+      },
+      {
+       "id": "mutation_identified_egfr_p_l86",
+       "label": "Identifikovana mutacija(e) – EGFR:p.L861Q",
+       "label_en": "Mutation(s) identified – EGFR:p.L861Q"
+      },
+      {
+       "id": "mutation_identified_other",
+       "label": "Identifikovana mutacija(e) – drugo (navesti)",
+       "label_en": "Mutation(s) identified – other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "egfr_l858r_by_immunohistochemistry",
+     "label": "EGFR L858R imunohistohemijom (klon 43B2)",
+     "label_en": "EGFR L858R by Immunohistochemistry (clone 43B2)",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "equivocal",
+       "label": "Granično (objasniti)",
+       "label_en": "Equivocal (explain)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "egfr_exon_19_deletion",
+     "label": "Delecija egzona 19 EGFR (E746_A750del) (klon 6B6)",
+     "label_en": "EGFR Exon 19 Deletion (E746_A750del) (clone 6B6)",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "equivocal",
+       "label": "Granično (objasniti)",
+       "label_en": "Equivocal (explain)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "interpretation",
+     "label": "Interpretacija",
+     "label_en": "Interpretation",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "an_egfr_mutation_is_present_th",
+       "label": "Prisutna mutacija EGFR koja je povezana sa odgovorom na EGFR inhibitore tirozin-kinaze",
+       "label_en": "An EGFR mutation is present that is associated with response to EGFR tyrosine kinase inhibitors"
+      },
+      {
+       "id": "an_egfr_mutation_is_present_th_2",
+       "label": "Prisutna mutacija EGFR koja je povezana sa rezistencijom na EGFR inhibitore tirozin-kinaze",
+       "label_en": "An EGFR mutation is present that is associated with resistance to EGFR tyrosine kinase inhibitors"
+      },
+      {
+       "id": "two_egfr_mutations_are_present",
+       "label": "Prisutne su dve mutacije EGFR, od kojih je jedna povezana sa rezistencijom na EGFR inhibitore tirozin-kinaze",
+       "label_en": "Two EGFR mutations are present, one of which is associated with resistance to EGFR tyrosine kinase inhibitors"
+      },
+      {
+       "id": "egfr_l858r_immunohistochemical",
+       "label": "Imunohistohemijsko bojenje na EGFR L858R je pozitivno, što je povezano sa odgovorom na EGFR inhibitore tirozin-kinaze",
+       "label_en": "EGFR L858R immunohistochemical staining is positive, which is associated with response to EGFR tyrosine kinase inhibitors"
+      },
+      {
+       "id": "egfr_e746_a750del_immunohistoc",
+       "label": "Imunohistohemijsko bojenje na EGFR E746_A750del je pozitivno, što je povezano sa odgovorom na EGFR inhibitore tirozin-kinaze",
+       "label_en": "EGFR E746_A750del immunohistochemical staining is positive, which is associated with response to EGFR tyrosine kinase inhibitors"
+      }
+     ]
+    },
+    {
+     "id": "alk",
+     "label": "ALK",
+     "label_en": "ALK",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "rearrangement_by_molecular_methods",
+     "label": "Rearanžiranje molekularnim metodama",
+     "label_en": "Rearrangement by Molecular Methods",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "no_alk_rearrangement_detected",
+       "label": "Rearanžiranje ALK nije detektovano",
+       "label_en": "No ALK rearrangement detected"
+      },
+      {
+       "id": "rearrangement_identified_eml4",
+       "label": "Identifikovano rearanžiranje – EML4::ALK (navesti tip varijante, ako je poznat)",
+       "label_en": "Rearrangement identified – EML4::ALK (specify variant type, if known)",
+       "input": "text"
+      },
+      {
+       "id": "rearrangement_identified_kif5b",
+       "label": "Identifikovano rearanžiranje – KIF5B::ALK",
+       "label_en": "Rearrangement identified – KIF5B::ALK"
+      },
+      {
+       "id": "rearrangement_identified_klc1",
+       "label": "Identifikovano rearanžiranje – KLC1::ALK",
+       "label_en": "Rearrangement identified – KLC1::ALK"
+      },
+      {
+       "id": "rearrangement_identified_other",
+       "label": "Identifikovano rearanžiranje – drugo rearanžiranje ALK (navesti, ako je poznato)",
+       "label_en": "Rearrangement identified – other ALK rearrangement (specify, if known)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "alk_immunohistochemistry",
+     "label": "ALK imunohistohemija",
+     "label_en": "ALK Immunohistochemistry",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "equivocal",
+       "label": "Granično (objasniti)",
+       "label_en": "Equivocal (explain)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "interpretation_2",
+     "label": "Interpretacija",
+     "label_en": "Interpretation",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "an_alk_fusion_is_identified_th",
+       "label": "Identifikovana fuzija ALK koja je povezana sa odgovorom na ALK inhibitore tirozin-kinaze",
+       "label_en": "An ALK fusion is identified that is associated with response to ALK tyrosine kinase inhibitors"
+      },
+      {
+       "id": "alk_immunohistochemical_staini",
+       "label": "Imunohistohemijsko bojenje na ALK je pozitivno, što je povezano sa odgovorom na ALK inhibitore tirozin-kinaze",
+       "label_en": "ALK immunohistochemical staining is positive which is associated with response to ALK tyrosine kinase inhibitors"
+      }
+     ]
+    },
+    {
+     "id": "ros1",
+     "label": "ROS1",
+     "label_en": "ROS1",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "rearrangement_by_molecular_methods_2",
+     "label": "Rearanžiranje molekularnim metodama",
+     "label_en": "Rearrangement by Molecular Methods",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "no_ros1_rearrangement_detected",
+       "label": "Rearanžiranje ROS1 nije detektovano",
+       "label_en": "No ROS1 rearrangement detected"
+      },
+      {
+       "id": "ros1_rearrangement_identified",
+       "label": "Identifikovano rearanžiranje ROS1",
+       "label_en": "ROS1 rearrangement identified"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "specify_fusion_partner",
+     "label": "Navesti fuzionog partnera",
+     "label_en": "Specify Fusion Partner",
+     "type": "text",
+     "required": false,
+     "show_if": {
+      "item": "rearrangement_by_molecular_methods_2",
+      "in": [
+       "ros1_rearrangement_identified"
+      ]
+     }
+    },
+    {
+     "id": "ros1_by_immunohistochemistry",
+     "label": "ROS1 imunohistohemijom",
+     "label_en": "ROS1 by Immunohistochemistry",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "equivocal",
+       "label": "Granično (objasniti)",
+       "label_en": "Equivocal (explain)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "interpretation_3",
+     "label": "Interpretacija",
+     "label_en": "Interpretation",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "a_ros1_fusion_is_present_which",
+       "label": "Prisutna fuzija ROS1 koja je povezana sa odgovorom na ROS inhibitore tirozin-kinaze",
+       "label_en": "A ROS1 fusion is present, which is associated with response to ROS tyrosine kinase inhibitors"
+      },
+      {
+       "id": "ros1_immunohistochemical_stain",
+       "label": "Imunohistohemijsko bojenje na ROS1 je pozitivno, što je povezano sa odgovorom na ROS1 inhibitore tirozin-kinaze",
+       "label_en": "ROS1 immunohistochemical staining is positive, which is associated with response to ROS1 tyrosine kinase inhibitors"
+      }
+     ]
+    },
+    {
+     "id": "ret",
+     "label": "RET",
+     "label_en": "RET",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "rearrangement_by_molecular_methods_3",
+     "label": "Rearanžiranje molekularnim metodama",
+     "label_en": "Rearrangement by Molecular Methods",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "no_ret_rearrangement_detected",
+       "label": "Rearanžiranje RET nije detektovano",
+       "label_en": "No RET rearrangement detected"
+      },
+      {
+       "id": "ret_rearrangement_identified",
+       "label": "Identifikovano rearanžiranje RET",
+       "label_en": "RET rearrangement identified"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "specify_fusion_partner_2",
+     "label": "Navesti fuzionog partnera",
+     "label_en": "Specify Fusion Partner",
+     "type": "text",
+     "required": false,
+     "show_if": {
+      "item": "rearrangement_by_molecular_methods_3",
+      "in": [
+       "ret_rearrangement_identified"
+      ]
+     }
+    },
+    {
+     "id": "interpretation_4",
+     "label": "Interpretacija",
+     "label_en": "Interpretation",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "a_ret_fusion_is_present_which",
+       "label": "Prisutna fuzija RET koja je povezana sa odgovorom na RET inhibitore tirozin-kinaze",
+       "label_en": "A RET fusion is present which is associated with response to RET tyrosine kinase inhibitors"
+      },
+      {
+       "id": "no_ret_fusions_are_detected",
+       "label": "Fuzije RET nisu detektovane",
+       "label_en": "No RET fusions are detected"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "kras",
+   "title": "KRAS",
+   "items": [
+    {
+     "id": "mutational_analysis_2",
+     "label": "Mutaciona analiza",
+     "label_en": "Mutational Analysis",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "no_kras_mutation_detected",
+       "label": "Mutacija KRAS nije detektovana",
+       "label_en": "No KRAS mutation detected"
+      },
+      {
+       "id": "mutation_identified_kras_p_g12",
+       "label": "Identifikovana mutacija(e) – KRAS:p.G12C",
+       "label_en": "Mutation(s) identified – KRAS:p.G12C"
+      },
+      {
+       "id": "mutation_identified_kras_p_g12_2",
+       "label": "Identifikovana mutacija(e) – KRAS:p.G12D",
+       "label_en": "Mutation(s) identified – KRAS:p.G12D"
+      },
+      {
+       "id": "mutation_identified_kras_p_g12_3",
+       "label": "Identifikovana mutacija(e) – KRAS:p.G12V",
+       "label_en": "Mutation(s) identified – KRAS:p.G12V"
+      },
+      {
+       "id": "mutation_identified_kras_p_g12_4",
+       "label": "Identifikovana mutacija(e) – KRAS:p.G12S",
+       "label_en": "Mutation(s) identified – KRAS:p.G12S"
+      },
+      {
+       "id": "mutation_identified_kras_p_g12_5",
+       "label": "Identifikovana mutacija(e) – KRAS:p.G12A",
+       "label_en": "Mutation(s) identified – KRAS:p.G12A"
+      },
+      {
+       "id": "mutation_identified_kras_p_g12_6",
+       "label": "Identifikovana mutacija(e) – KRAS:p.G12R",
+       "label_en": "Mutation(s) identified – KRAS:p.G12R"
+      },
+      {
+       "id": "mutation_identified_kras_p_g13",
+       "label": "Identifikovana mutacija(e) – KRAS:p.G13D",
+       "label_en": "Mutation(s) identified – KRAS:p.G13D"
+      },
+      {
+       "id": "mutation_identified_kras_p_g13_2",
+       "label": "Identifikovana mutacija(e) – KRAS:p.G13C",
+       "label_en": "Mutation(s) identified – KRAS:p.G13C"
+      },
+      {
+       "id": "mutation_identified_kras_p_q61",
+       "label": "Identifikovana mutacija(e) – KRAS:p.Q61L",
+       "label_en": "Mutation(s) identified – KRAS:p.Q61L"
+      },
+      {
+       "id": "mutation_identified_other",
+       "label": "Identifikovana mutacija(e) – drugo (navesti)",
+       "label_en": "Mutation(s) identified – other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "interpretation_5",
+     "label": "Interpretacija",
+     "label_en": "Interpretation",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "a_kras_mutation_is_identified",
+       "label": "Identifikovana mutacija KRAS koja je povezana sa rezistencijom na terapiju inhibitorima tirozin-kinaze",
+       "label_en": "A KRAS mutation is identified which is associated with resistance to tyrosine kinase inhibitor therapy"
+      },
+      {
+       "id": "a_kras_mutation_is_identified_2",
+       "label": "Identifikovana mutacija KRAS koja je povezana sa odgovorom na specifične inhibitore",
+       "label_en": "A KRAS mutation is identified which is associated with response to specific inhibitors"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "braf",
+   "title": "BRAF",
+   "items": [
+    {
+     "id": "mutational_analysis_3",
+     "label": "Mutaciona analiza",
+     "label_en": "Mutational Analysis",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "no_braf_mutations_detected",
+       "label": "Mutacije BRAF nisu detektovane",
+       "label_en": "No BRAF mutations detected"
+      },
+      {
+       "id": "mutation_identified_braf_p_v60",
+       "label": "Identifikovana mutacija(e) – BRAF:p.V600E",
+       "label_en": "Mutation(s) identified – BRAF:p.V600E"
+      },
+      {
+       "id": "mutation_identified_braf_p_v60_2",
+       "label": "Identifikovana mutacija(e) – BRAF:p.V600K",
+       "label_en": "Mutation(s) identified – BRAF:p.V600K"
+      },
+      {
+       "id": "mutation_identified_braf_p_v60_3",
+       "label": "Identifikovana mutacija(e) – BRAF:p.V600R",
+       "label_en": "Mutation(s) identified – BRAF:p.V600R"
+      },
+      {
+       "id": "mutation_identified_braf_p_v60_4",
+       "label": "Identifikovana mutacija(e) – BRAF:p.V600D",
+       "label_en": "Mutation(s) identified – BRAF:p.V600D"
+      },
+      {
+       "id": "mutation_identified_other",
+       "label": "Identifikovana mutacija(e) – drugo (navesti)",
+       "label_en": "Mutation(s) identified – other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "interpretation_6",
+     "label": "Interpretacija",
+     "label_en": "Interpretation",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "a_braf_mutation_is_present_whi",
+       "label": "Prisutna mutacija BRAF koja je povezana sa odgovorom na BRAF inhibitore",
+       "label_en": "A BRAF mutation is present which is associated with response to BRAF inhibitors"
+      },
+      {
+       "id": "no_braf_mutations_are_detected",
+       "label": "Mutacije BRAF nisu detektovane",
+       "label_en": "No BRAF mutations are detected"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "erbb2",
+   "title": "ERBB2",
+   "items": [
+    {
+     "id": "mutational_analysis_4",
+     "label": "Mutaciona analiza",
+     "label_en": "Mutational Analysis",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "no_erbb2_mutations_detected",
+       "label": "Mutacije ERBB2 nisu detektovane",
+       "label_en": "No ERBB2 mutations detected"
+      },
+      {
+       "id": "mutation_identified_erbb2_p_s3",
+       "label": "Identifikovana mutacija(e) – ERBB2:p.S310F",
+       "label_en": "Mutation(s) identified – ERBB2:p.S310F"
+      },
+      {
+       "id": "mutation_identified_erbb2_p_l7",
+       "label": "Identifikovana mutacija(e) – ERBB2:p.L755S",
+       "label_en": "Mutation(s) identified – ERBB2:p.L755S"
+      },
+      {
+       "id": "mutation_identified_erbb2_p_y7",
+       "label": "Identifikovana mutacija(e) – Insercija ERBB2:p.Y772_A775dup",
+       "label_en": "Mutation(s) identified – ERBB2:p.Y772_A775dup insertion"
+      },
+      {
+       "id": "mutation_identified_other",
+       "label": "Identifikovana mutacija(e) – drugo (navesti)",
+       "label_en": "Mutation(s) identified – other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "copy_number_analysis",
+     "label": "Analiza broja kopija",
+     "label_en": "Copy Number Analysis",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "no_erbb2_amplification_detecte",
+       "label": "Amplifikacija ERBB2 (HER2) nije detektovana",
+       "label_en": "No ERBB2 (HER2) amplification detected"
+      },
+      {
+       "id": "erbb2_amplification_identified",
+       "label": "Identifikovana amplifikacija ERBB2 (HER2) – navesti broj kopija",
+       "label_en": "ERBB2 (HER2) amplification identified – specify Copy Number",
+       "input": "number"
+      },
+      {
+       "id": "erbb2_amplification_identified_2",
+       "label": "Identifikovana amplifikacija ERBB2 (HER2) – navesti odnos prema centromeri 17",
+       "label_en": "ERBB2 (HER2) amplification identified – specify Ratio to Centromere 17",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "her2_immunohistochemistry",
+     "label": "HER2 imunohistohemija",
+     "label_en": "HER2 Immunohistochemistry",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "negative",
+       "label": "Negativno (0–1)",
+       "label_en": "Negative (0-1)"
+      },
+      {
+       "id": "equivocal",
+       "label": "Granično (2+)",
+       "label_en": "Equivocal (2+)"
+      },
+      {
+       "id": "positive",
+       "label": "Pozitivan (3+)",
+       "label_en": "Positive (3+)"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "interpretation_7",
+     "label": "Interpretacija",
+     "label_en": "Interpretation",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "an_erbb2_mutation_is_present_w",
+       "label": "Prisutna mutacija ERBB2 (HER2) koja je povezana sa odgovorom na anti-HER2 terapiju",
+       "label_en": "An ERBB2 (HER2) mutation is present which is associated with response to anti-HER2 therapy"
+      },
+      {
+       "id": "erbb2_amplification_is_present",
+       "label": "Prisutna amplifikacija ERBB2 (HER2) koja je povezana sa odgovorom na anti-HER2 terapiju",
+       "label_en": "ERBB2 (HER2) amplification is present which is associated with response to anti-HER2 therapy"
+      },
+      {
+       "id": "her2_is_positive_by_immunohist",
+       "label": "HER2 je pozitivan imunohistohemijom (3+), što je povezano sa odgovorom na anti-HER2 terapiju",
+       "label_en": "HER2 is positive by immunohistochemistry (3+) which is associated with response to anti-HER2 therapy"
+      }
+     ]
+    },
+    {
+     "id": "met",
+     "label": "MET",
+     "label_en": "MET",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "mutational_analysis_5",
+     "label": "Mutaciona analiza",
+     "label_en": "Mutational Analysis",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "no_met_mutation_detected",
+       "label": "Mutacija MET nije detektovana",
+       "label_en": "No MET mutation detected"
+      },
+      {
+       "id": "mutation_identified_met_p_d963",
+       "label": "Identifikovana mutacija(e) – Mutacija mesta splajsovanja MET:p.D963",
+       "label_en": "Mutation(s) identified – MET:p.D963_splice mutation"
+      },
+      {
+       "id": "mutation_identified_met_p_d101",
+       "label": "Identifikovana mutacija(e) – MET:p.D1010N",
+       "label_en": "Mutation(s) identified – MET:p.D1010N"
+      },
+      {
+       "id": "mutation_identified_met_p_d101_2",
+       "label": "Identifikovana mutacija(e) – Mutacija mesta splajsovanja MET:p.D1010",
+       "label_en": "Mutation(s) identified – MET:p.D1010_splice mutation"
+      },
+      {
+       "id": "mutation_identified_met_exon_1",
+       "label": "Identifikovana mutacija(e) – Delecija egzona 14 MET",
+       "label_en": "Mutation(s) identified – MET exon 14 deletion"
+      },
+      {
+       "id": "mutation_identified_other",
+       "label": "Identifikovana mutacija(e) – drugo (navesti)",
+       "label_en": "Mutation(s) identified – other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "copy_number_analysis_2",
+     "label": "Analiza broja kopija",
+     "label_en": "Copy Number Analysis",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "no_met_amplification_detected",
+       "label": "Amplifikacija MET nije detektovana",
+       "label_en": "No MET amplification detected"
+      },
+      {
+       "id": "met_amplification_identified_s",
+       "label": "Identifikovana amplifikacija MET – navesti broj kopija",
+       "label_en": "MET amplification identified – specify Copy Number",
+       "input": "number"
+      },
+      {
+       "id": "met_amplification_identified_s_2",
+       "label": "Identifikovana amplifikacija MET – navesti odnos prema centromeri 7",
+       "label_en": "MET amplification identified – specify Ratio to Centromere 7",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "interpretation_8",
+     "label": "Interpretacija",
+     "label_en": "Interpretation",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "a_met_alteration_is_present_wh",
+       "label": "Prisutna alteracija MET koja je povezana sa odgovorom na MET inhibitore tirozin-kinaze",
+       "label_en": "A MET alteration is present which is associated with response to MET tyrosine kinase inhibitors"
+      },
+      {
+       "id": "met_amplification_is_present_w",
+       "label": "Prisutna amplifikacija MET koja je povezana sa odgovorom na MET inhibitore tirozin-kinaze",
+       "label_en": "MET amplification is present which is associated with response to MET tyrosine kinase inhibitors"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ntrk",
+   "title": "NTRK",
+   "items": [
+    {
+     "id": "ntrk1_by_molecular_methods",
+     "label": "NTRK1 molekularnim metodama",
+     "label_en": "NTRK1 by Molecular Methods",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "no_ntrk1_rearrangement_detecte",
+       "label": "Rearanžiranje NTRK1 nije detektovano",
+       "label_en": "No NTRK1 rearrangement detected"
+      },
+      {
+       "id": "ntrk1_rearrangement_identified",
+       "label": "Identifikovano rearanžiranje NTRK1",
+       "label_en": "NTRK1 rearrangement identified"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "specify_fusion_partner_3",
+     "label": "Navesti fuzionog partnera",
+     "label_en": "Specify Fusion Partner",
+     "type": "text",
+     "required": false,
+     "show_if": {
+      "item": "ntrk1_by_molecular_methods",
+      "in": [
+       "ntrk1_rearrangement_identified"
+      ]
+     }
+    },
+    {
+     "id": "ntrk2_by_molecular_methods",
+     "label": "NTRK2 molekularnim metodama",
+     "label_en": "NTRK2 by Molecular Methods",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "no_ntrk2_rearrangement_detecte",
+       "label": "Rearanžiranje NTRK2 nije detektovano",
+       "label_en": "No NTRK2 rearrangement detected"
+      },
+      {
+       "id": "ntrk2_rearrangement_identified",
+       "label": "Identifikovano rearanžiranje NTRK2",
+       "label_en": "NTRK2 rearrangement identified"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "specify_fusion_partner_4",
+     "label": "Navesti fuzionog partnera",
+     "label_en": "Specify Fusion Partner",
+     "type": "text",
+     "required": false,
+     "show_if": {
+      "item": "ntrk2_by_molecular_methods",
+      "in": [
+       "ntrk2_rearrangement_identified"
+      ]
+     }
+    },
+    {
+     "id": "ntrk3_by_molecular_methods",
+     "label": "NTRK3 molekularnim metodama",
+     "label_en": "NTRK3 by Molecular Methods",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "no_ntrk3_rearrangement_detecte",
+       "label": "Rearanžiranje NTRK3 nije detektovano",
+       "label_en": "No NTRK3 rearrangement detected"
+      },
+      {
+       "id": "ntrk3_rearrangement_identified",
+       "label": "Identifikovano rearanžiranje NTRK3",
+       "label_en": "NTRK3 rearrangement identified"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "specify_fusion_partner_5",
+     "label": "Navesti fuzionog partnera",
+     "label_en": "Specify Fusion Partner",
+     "type": "text",
+     "required": false,
+     "show_if": {
+      "item": "ntrk3_by_molecular_methods",
+      "in": [
+       "ntrk3_rearrangement_identified"
+      ]
+     }
+    },
+    {
+     "id": "ntrk_by_immunohistochemistry",
+     "label": "NTRK imunohistohemijom",
+     "label_en": "NTRK by immunohistochemistry",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "interpretation_9",
+     "label": "Interpretacija",
+     "label_en": "Interpretation",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "an_ntrk_fusion_is_present_whic",
+       "label": "Prisutna fuzija NTRK koja je povezana sa odgovorom na NTRK inhibitore",
+       "label_en": "An NTRK fusion is present which is associated with response to NTRK inhibitors"
+      },
+      {
+       "id": "ntrk_immunohistochemical_stain",
+       "label": "Prisutno imunohistohemijsko bojenje na NTRK; biće urađeno testiranje fuzije metodom NGS ili FISH",
+       "label_en": "NTRK immunohistochemical staining is present. Fusion testing by NGS or FISH will be performed"
+      },
+      {
+       "id": "ntrk_immunohistochemical_stain_2",
+       "label": "Prisutno imunohistohemijsko bojenje na NTRK, ali je testiranje fuzije negativno; ovo nije povezano sa odgovorom na NTRK inhibitore",
+       "label_en": "NTRK immunohistochemical staining is present but fusion testing is negative. This is not associated with response to NTRK inhibitors"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "nrg1",
+     "label": "NRG1",
+     "label_en": "NRG1",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "rearrangement_by_molecular_methods_4",
+     "label": "Rearanžiranje molekularnim metodama",
+     "label_en": "Rearrangement by Molecular Methods",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "no_nrg1_rearrangement_detected",
+       "label": "Rearanžiranje NRG1 nije detektovano",
+       "label_en": "No NRG1 rearrangement detected"
+      },
+      {
+       "id": "nrg1_rearrangement_identified",
+       "label": "Identifikovano rearanžiranje NRG1",
+       "label_en": "NRG1 rearrangement identified"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "specify_fusion_partner_6",
+     "label": "Navesti fuzionog partnera",
+     "label_en": "Specify Fusion Partner",
+     "type": "text",
+     "required": false,
+     "show_if": {
+      "item": "rearrangement_by_molecular_methods_4",
+      "in": [
+       "nrg1_rearrangement_identified"
+      ]
+     }
+    },
+    {
+     "id": "interpretation_10",
+     "label": "Interpretacija",
+     "label_en": "Interpretation",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "an_nrg1_fusion_is_present_whic",
+       "label": "Prisutna fuzija NRG1 koja je povezana sa odgovorom na NRG1 inhibitore",
+       "label_en": "An NRG1 fusion is present which is associated with response to NRG1 inhibitors"
+      },
+      {
+       "id": "no_nrg1_fusions_are_detected",
+       "label": "Fuzije NRG1 nisu detektovane",
+       "label_en": "No NRG1 fusions are detected"
+      }
+     ]
+    },
+    {
+     "id": "mismatch_repair",
+     "label": "Mismatch repair",
+     "label_en": "Mismatch Repair",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "immunohistochemistry_testing_for_mismatc",
+     "label": "Imunohistohemijsko (IHH) testiranje mismatch repair (MMR) proteina (označiti sve koje",
+     "label_en": "Immunohistochemistry (IHC) Testing for Mismatch Repair (MMR) Proteins (select all that",
+     "type": "header",
+     "required": false
+    },
+    {
+     "id": "apply",
+     "label": "važi)",
+     "label_en": "apply)",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "background_non_neoplastic_tiss",
+       "label": "Okolno neneoplastično tkivo / unutrašnja kontrola sa očuvanom nuklearnom ekspresijom",
+       "label_en": "Background non-neoplastic tissue / internal control with intact nuclear expression"
+      }
+     ]
+    },
+    {
+     "id": "mlh1_result",
+     "label": "Rezultat MLH1",
+     "label_en": "MLH1 Result",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "intact_nuclear_expression",
+       "label": "Očuvana nuklearna ekspresija",
+       "label_en": "Intact nuclear expression"
+      },
+      {
+       "id": "loss_of_nuclear_expression",
+       "label": "Gubitak nuklearne ekspresije",
+       "label_en": "Loss of nuclear expression"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "msh2_result",
+     "label": "Rezultat MSH2",
+     "label_en": "MSH2 Result",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "intact_nuclear_expression",
+       "label": "Očuvana nuklearna ekspresija",
+       "label_en": "Intact nuclear expression"
+      },
+      {
+       "id": "loss_of_nuclear_expression",
+       "label": "Gubitak nuklearne ekspresije",
+       "label_en": "Loss of nuclear expression"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "msh6_result",
+     "label": "Rezultat MSH6",
+     "label_en": "MSH6 Result",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "intact_nuclear_expression",
+       "label": "Očuvana nuklearna ekspresija",
+       "label_en": "Intact nuclear expression"
+      },
+      {
+       "id": "loss_of_nuclear_expression",
+       "label": "Gubitak nuklearne ekspresije",
+       "label_en": "Loss of nuclear expression"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "pms2_result",
+     "label": "Rezultat PMS2",
+     "label_en": "PMS2 Result",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "intact_nuclear_expression",
+       "label": "Očuvana nuklearna ekspresija",
+       "label_en": "Intact nuclear expression"
+      },
+      {
+       "id": "loss_of_nuclear_expression",
+       "label": "Gubitak nuklearne ekspresije",
+       "label_en": "Loss of nuclear expression"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "microsatellite_instability",
+     "label": "Mikrosatelitska nestabilnost (MSI)",
+     "label_en": "Microsatellite Instability (MSI)",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "msi_stable",
+       "label": "MSI-stabilan (MSS)",
+       "label_en": "MSI-Stable (MSS)"
+      },
+      {
+       "id": "msi_low",
+       "label": "MSI-nizak (MSI-L)",
+       "label_en": "MSI-Low (MSI-L)"
+      },
+      {
+       "id": "msi_high",
+       "label": "MSI-visok (MSI-H)",
+       "label_en": "MSI-High (MSI-H)"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "interpretation_11",
+     "label": "Interpretacija",
+     "label_en": "Interpretation",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "the_case_is_msi_h_which_is_ass",
+       "label": "Slučaj je MSI-H, što je povezano sa odgovorom na inhibitore imunskih kontrolnih tačaka",
+       "label_en": "The case is MSI-H which is associated with response to immune checkpoint inhibitors"
+      },
+      {
+       "id": "the_case_is_mismatch_repair_de",
+       "label": "Slučaj je deficijentan za mismatch repair, što je povezano sa odgovorom na inhibitore imunskih kontrolnih tačaka",
+       "label_en": "The case is mismatch repair deficient which is associated with response to immune checkpoint inhibitors"
+      }
+     ]
+    },
+    {
+     "id": "tumor_mutational_burden",
+     "label": "Tumorsko mutaciono opterećenje",
+     "label_en": "Tumor Mutational Burden",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "specify_tumor_mutational_burden",
+     "label": "Navesti tumorsko mutaciono opterećenje",
+     "label_en": "Specify Tumor Mutational Burden",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "tumor_mutational_burden_level",
+     "label": "Nivo tumorskog mutacionog opterećenja",
+     "label_en": "Tumor Mutational Burden Level",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "interpretation_12",
+     "label": "Interpretacija",
+     "label_en": "Interpretation",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "the_case_is_tmb_high_which_is",
+       "label": "Slučaj ima visok TMB, što je povezano sa odgovorom na inhibitore imunskih kontrolnih tačaka",
+       "label_en": "The case is TMB-high which is associated with response to immune checkpoint inhibitors"
+      },
+      {
+       "id": "the_case_is_tmb_low_which_is_n",
+       "label": "Slučaj ima nizak TMB, što nije povezano sa odgovorom na inhibitore imunskih kontrolnih tačaka",
+       "label_en": "The case is TMB-low which is not associated with response to immune checkpoint inhibitors"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pd_l1_ihc",
+   "title": "PD-L1 IHH",
+   "items": [
+    {
+     "id": "pd_l1_22c3_ihc_interpretation",
+     "label": "Interpretacija PD-L1 22c3 IHH",
+     "label_en": "PD-L1 22c3 IHC Interpretation",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined"
+      }
+     ]
+    },
+    {
+     "id": "specify_percentage_of_tumor_cells_with_s",
+     "label": "Navesti procenat tumorskih ćelija sa bojenjem (TPS)",
+     "label_en": "Specify Percentage of Tumor Cells with Staining (TPS)",
+     "type": "text",
+     "required": false,
+     "show_if": {
+      "item": "pd_l1_22c3_ihc_interpretation",
+      "in": [
+       "cannot_be_determined"
+      ]
+     }
+    },
+    {
+     "id": "specify_combined_number_of_tumor_and_imm",
+     "label": "Navesti kombinovani broj tumorskih i imunskih ćelija sa bojenjem na 100 tumorskih ćelija",
+     "label_en": "Specify Combined Number of Tumor and Immune Cells with Staining per 100 Tumor Cells",
+     "type": "header",
+     "required": false,
+     "show_if": {
+      "item": "pd_l1_22c3_ihc_interpretation",
+      "in": [
+       "cannot_be_determined"
+      ]
+     }
+    },
+    {
+     "id": "item",
+     "label": "(CPS)",
+     "label_en": "(CPS)",
+     "type": "text",
+     "required": true,
+     "show_if": {
+      "item": "pd_l1_22c3_ihc_interpretation",
+      "in": [
+       "cannot_be_determined"
+      ]
+     }
+    },
+    {
+     "id": "specify_percentage_of_tumor_associated_i",
+     "label": "Navesti procenat imunskih ćelija pridruženih tumoru sa bojenjem",
+     "label_en": "Specify Percentage of Tumor-associated Immune Cells with Staining",
+     "type": "text",
+     "required": false,
+     "show_if": {
+      "item": "pd_l1_22c3_ihc_interpretation",
+      "in": [
+       "cannot_be_determined"
+      ]
+     }
+    },
+    {
+     "id": "item_2",
+     "label": "%",
+     "label_en": "%",
+     "type": "header",
+     "required": true,
+     "show_if": {
+      "item": "pd_l1_22c3_ihc_interpretation",
+      "in": [
+       "cannot_be_determined"
+      ]
+     }
+    },
+    {
+     "id": "specify_percentage_of_tumor_area_occupie",
+     "label": "Navesti procenat površine tumora koju zauzimaju imunske ćelije pridružene tumoru",
+     "label_en": "Specify Percentage of Tumor Area Occupied by Tumor-associated Immune Cells",
+     "type": "text",
+     "required": false,
+     "show_if": {
+      "item": "pd_l1_22c3_ihc_interpretation",
+      "in": [
+       "cannot_be_determined"
+      ]
+     }
+    },
+    {
+     "id": "pd_l1_22c3_ihc_methods",
+     "label": "Metode PD-L1 22c3 IHH",
+     "label_en": "PD-L1 22c3 IHC Methods",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "controls",
+     "label": "Kontrole",
+     "label_en": "Controls",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "internal_control_cells_present",
+       "label": "Prisutne unutrašnje kontrolne ćelije; očekivana imunoreaktivnost",
+       "label_en": "Internal control cells present; expected immunoreactivity"
+      },
+      {
+       "id": "internal_control_cells_present_2",
+       "label": "Prisutne unutrašnje kontrolne ćelije; bez imunoreaktivnosti tumorskih ćelija i unutrašnjih kontrola",
+       "label_en": "Internal control cells present; no immunoreactivity of either tumor cells or internal controls"
+      },
+      {
+       "id": "external_controls_available_ex",
+       "label": "Spoljašnje kontrole dostupne; očekivana imunoreaktivnost",
+       "label_en": "External controls available; expected immunoreactivity"
+      },
+      {
+       "id": "external_controls_available_no",
+       "label": "Spoljašnje kontrole dostupne; bez imunoreaktivnosti u očekivanim ćelijama",
+       "label_en": "External controls available; no immunoreactivity in expected cells"
+      }
+     ]
+    },
+    {
+     "id": "assay_information",
+     "label": "Podaci o testu",
+     "label_en": "Assay Information",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "food_and_drug_administration_c",
+       "label": "Test / proizvođač odobren od FDA (navesti)",
+       "label_en": "Food and Drug Administration (FDA) cleared test / vendor (specify)",
+       "input": "text"
+      },
+      {
+       "id": "laboratory_developed_test",
+       "label": "Laboratorijski razvijen test",
+       "label_en": "Laboratory-developed test"
+      }
+     ]
+    },
+    {
+     "id": "specify_quantitative_imaging_analytics_p",
+     "label": "Navesti urađene kvantitativne analize slike",
+     "label_en": "Specify Quantitative Imaging Analytics Performed",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "pd_l1_28_8_ihc_interpretation",
+     "label": "Interpretacija PD-L1 28-8 IHH",
+     "label_en": "PD-L1 28-8 IHC Interpretation",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined"
+      }
+     ]
+    },
+    {
+     "id": "specify_percentage_of_tumor_cells_with_s_2",
+     "label": "Navesti procenat tumorskih ćelija sa bojenjem (TPS)",
+     "label_en": "Specify Percentage of Tumor Cells with Staining (TPS)",
+     "type": "text",
+     "required": false,
+     "show_if": {
+      "item": "pd_l1_28_8_ihc_interpretation",
+      "in": [
+       "cannot_be_determined"
+      ]
+     }
+    },
+    {
+     "id": "specify_combined_number_of_tumor_and_imm_2",
+     "label": "Navesti kombinovani broj tumorskih i imunskih ćelija sa bojenjem na 100 tumorskih ćelija",
+     "label_en": "Specify Combined Number of Tumor and Immune Cells with Staining per 100 Tumor Cells",
+     "type": "header",
+     "required": false,
+     "show_if": {
+      "item": "pd_l1_28_8_ihc_interpretation",
+      "in": [
+       "cannot_be_determined"
+      ]
+     }
+    },
+    {
+     "id": "item_3",
+     "label": "(CPS)",
+     "label_en": "(CPS)",
+     "type": "text",
+     "required": true,
+     "show_if": {
+      "item": "pd_l1_28_8_ihc_interpretation",
+      "in": [
+       "cannot_be_determined"
+      ]
+     }
+    },
+    {
+     "id": "specify_percentage_of_tumor_associated_i_2",
+     "label": "Navesti procenat imunskih ćelija pridruženih tumoru sa bojenjem",
+     "label_en": "Specify Percentage of Tumor-associated Immune Cells with Staining",
+     "type": "text",
+     "required": false,
+     "show_if": {
+      "item": "pd_l1_28_8_ihc_interpretation",
+      "in": [
+       "cannot_be_determined"
+      ]
+     }
+    },
+    {
+     "id": "item_4",
+     "label": "%",
+     "label_en": "%",
+     "type": "header",
+     "required": true,
+     "show_if": {
+      "item": "pd_l1_28_8_ihc_interpretation",
+      "in": [
+       "cannot_be_determined"
+      ]
+     }
+    },
+    {
+     "id": "specify_percentage_of_tumor_area_occupie_2",
+     "label": "Navesti procenat površine tumora koju zauzimaju imunske ćelije pridružene tumoru",
+     "label_en": "Specify Percentage of Tumor Area Occupied by Tumor-associated Immune Cells",
+     "type": "text",
+     "required": false,
+     "show_if": {
+      "item": "pd_l1_28_8_ihc_interpretation",
+      "in": [
+       "cannot_be_determined"
+      ]
+     }
+    },
+    {
+     "id": "pd_l1_28_8_ihc_methods",
+     "label": "Metode PD-L1 28-8 IHH",
+     "label_en": "PD-L1 28-8 IHC Methods",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "controls_2",
+     "label": "Kontrole",
+     "label_en": "Controls",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "internal_control_cells_present",
+       "label": "Prisutne unutrašnje kontrolne ćelije; očekivana imunoreaktivnost",
+       "label_en": "Internal control cells present; expected immunoreactivity"
+      },
+      {
+       "id": "internal_control_cells_present_2",
+       "label": "Prisutne unutrašnje kontrolne ćelije; bez imunoreaktivnosti tumorskih ćelija i unutrašnjih kontrola",
+       "label_en": "Internal control cells present; no immunoreactivity of either tumor cells or internal controls"
+      },
+      {
+       "id": "external_controls_available_ex",
+       "label": "Spoljašnje kontrole dostupne; očekivana imunoreaktivnost",
+       "label_en": "External controls available; expected immunoreactivity"
+      },
+      {
+       "id": "external_controls_available_no",
+       "label": "Spoljašnje kontrole dostupne; bez imunoreaktivnosti u očekivanim ćelijama",
+       "label_en": "External controls available; no immunoreactivity in expected cells"
+      }
+     ]
+    },
+    {
+     "id": "assay_information_2",
+     "label": "Podaci o testu",
+     "label_en": "Assay Information",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "food_and_drug_administration_c",
+       "label": "Test / proizvođač odobren od FDA (navesti)",
+       "label_en": "Food and Drug Administration (FDA) cleared test / vendor (specify)",
+       "input": "text"
+      },
+      {
+       "id": "laboratory_developed_test",
+       "label": "Laboratorijski razvijen test",
+       "label_en": "Laboratory-developed test"
+      }
+     ]
+    },
+    {
+     "id": "specify_quantitative_imaging_analytics_p_2",
+     "label": "Navesti urađene kvantitativne analize slike",
+     "label_en": "Specify Quantitative Imaging Analytics Performed",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "pd_l1_sp142_ihc_interpretation",
+     "label": "Interpretacija PD-L1 SP142 IHH",
+     "label_en": "PD-L1 SP142 IHC Interpretation",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined"
+      }
+     ]
+    },
+    {
+     "id": "specify_percentage_of_tumor_cells_with_s_3",
+     "label": "Navesti procenat tumorskih ćelija sa bojenjem (TPS)",
+     "label_en": "Specify Percentage of Tumor Cells with Staining (TPS)",
+     "type": "text",
+     "required": false,
+     "show_if": {
+      "item": "pd_l1_sp142_ihc_interpretation",
+      "in": [
+       "cannot_be_determined"
+      ]
+     }
+    },
+    {
+     "id": "specify_combined_number_of_tumor_and_imm_3",
+     "label": "Navesti kombinovani broj tumorskih i imunskih ćelija sa bojenjem na 100 tumorskih ćelija",
+     "label_en": "Specify Combined Number of Tumor and Immune Cells with Staining per 100 Tumor Cells",
+     "type": "header",
+     "required": false,
+     "show_if": {
+      "item": "pd_l1_sp142_ihc_interpretation",
+      "in": [
+       "cannot_be_determined"
+      ]
+     }
+    },
+    {
+     "id": "item_5",
+     "label": "(CPS)",
+     "label_en": "(CPS)",
+     "type": "text",
+     "required": true,
+     "show_if": {
+      "item": "pd_l1_sp142_ihc_interpretation",
+      "in": [
+       "cannot_be_determined"
+      ]
+     }
+    },
+    {
+     "id": "specify_percentage_of_tumor_associated_i_3",
+     "label": "Navesti procenat imunskih ćelija pridruženih tumoru sa bojenjem",
+     "label_en": "Specify Percentage of Tumor-associated Immune Cells with Staining",
+     "type": "text",
+     "required": false,
+     "show_if": {
+      "item": "pd_l1_sp142_ihc_interpretation",
+      "in": [
+       "cannot_be_determined"
+      ]
+     }
+    },
+    {
+     "id": "item_6",
+     "label": "%",
+     "label_en": "%",
+     "type": "header",
+     "required": true,
+     "show_if": {
+      "item": "pd_l1_sp142_ihc_interpretation",
+      "in": [
+       "cannot_be_determined"
+      ]
+     }
+    },
+    {
+     "id": "specify_percentage_of_tumor_area_occupie_3",
+     "label": "Navesti procenat površine tumora koju zauzimaju imunske ćelije pridružene tumoru",
+     "label_en": "Specify Percentage of Tumor Area Occupied by Tumor-associated Immune Cells",
+     "type": "text",
+     "required": false,
+     "show_if": {
+      "item": "pd_l1_sp142_ihc_interpretation",
+      "in": [
+       "cannot_be_determined"
+      ]
+     }
+    },
+    {
+     "id": "pd_l1_sp142_ihc_methods",
+     "label": "Metode PD-L1 SP142 IHH",
+     "label_en": "PD-L1 SP142 IHC Methods",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "controls_3",
+     "label": "Kontrole",
+     "label_en": "Controls",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "internal_control_cells_present",
+       "label": "Prisutne unutrašnje kontrolne ćelije; očekivana imunoreaktivnost",
+       "label_en": "Internal control cells present; expected immunoreactivity"
+      },
+      {
+       "id": "internal_control_cells_present_2",
+       "label": "Prisutne unutrašnje kontrolne ćelije; bez imunoreaktivnosti tumorskih ćelija i unutrašnjih kontrola",
+       "label_en": "Internal control cells present; no immunoreactivity of either tumor cells or internal controls"
+      },
+      {
+       "id": "external_controls_available_ex",
+       "label": "Spoljašnje kontrole dostupne; očekivana imunoreaktivnost",
+       "label_en": "External controls available; expected immunoreactivity"
+      },
+      {
+       "id": "external_controls_available_no",
+       "label": "Spoljašnje kontrole dostupne; bez imunoreaktivnosti u očekivanim ćelijama",
+       "label_en": "External controls available; no immunoreactivity in expected cells"
+      }
+     ]
+    },
+    {
+     "id": "assay_information_3",
+     "label": "Podaci o testu",
+     "label_en": "Assay Information",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "food_and_drug_administration_c",
+       "label": "Test / proizvođač odobren od FDA (navesti)",
+       "label_en": "Food and Drug Administration (FDA) cleared test / vendor (specify)",
+       "input": "text"
+      },
+      {
+       "id": "laboratory_developed_test",
+       "label": "Laboratorijski razvijen test",
+       "label_en": "Laboratory-developed test"
+      }
+     ]
+    },
+    {
+     "id": "specify_quantitative_imaging_analytics_p_3",
+     "label": "Navesti urađene kvantitativne analize slike",
+     "label_en": "Specify Quantitative Imaging Analytics Performed",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "pd_l1_sp263_ihc_interpretation",
+     "label": "Interpretacija PD-L1 SP263 IHH",
+     "label_en": "PD-L1 SP263 IHC Interpretation",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti",
+       "label_en": "Cannot be determined"
+      }
+     ]
+    },
+    {
+     "id": "specify_percentage_of_tumor_cells_with_s_4",
+     "label": "Navesti procenat tumorskih ćelija sa bojenjem (TPS)",
+     "label_en": "Specify Percentage of Tumor Cells with Staining (TPS)",
+     "type": "text",
+     "required": false,
+     "show_if": {
+      "item": "pd_l1_sp263_ihc_interpretation",
+      "in": [
+       "cannot_be_determined"
+      ]
+     }
+    },
+    {
+     "id": "specify_combined_number_of_tumor_and_imm_4",
+     "label": "Navesti kombinovani broj tumorskih i imunskih ćelija sa bojenjem na 100 tumorskih ćelija",
+     "label_en": "Specify Combined Number of Tumor and Immune Cells with Staining per 100 Tumor Cells",
+     "type": "header",
+     "required": false,
+     "show_if": {
+      "item": "pd_l1_sp263_ihc_interpretation",
+      "in": [
+       "cannot_be_determined"
+      ]
+     }
+    },
+    {
+     "id": "item_7",
+     "label": "(CPS)",
+     "label_en": "(CPS)",
+     "type": "text",
+     "required": true,
+     "show_if": {
+      "item": "pd_l1_sp263_ihc_interpretation",
+      "in": [
+       "cannot_be_determined"
+      ]
+     }
+    },
+    {
+     "id": "specify_percentage_of_tumor_associated_i_4",
+     "label": "Navesti procenat imunskih ćelija pridruženih tumoru sa bojenjem",
+     "label_en": "Specify Percentage of Tumor-associated Immune Cells with Staining",
+     "type": "text",
+     "required": false,
+     "show_if": {
+      "item": "pd_l1_sp263_ihc_interpretation",
+      "in": [
+       "cannot_be_determined"
+      ]
+     }
+    },
+    {
+     "id": "specify_percentage_of_tumor_area_occupie_4",
+     "label": "Navesti procenat površine tumora koju zauzimaju imunske ćelije pridružene tumoru",
+     "label_en": "Specify Percentage of Tumor Area Occupied by Tumor-associated Immune Cells",
+     "type": "text",
+     "required": false,
+     "show_if": {
+      "item": "pd_l1_sp263_ihc_interpretation",
+      "in": [
+       "cannot_be_determined"
+      ]
+     }
+    },
+    {
+     "id": "pd_l1_sp263_ihc_methods",
+     "label": "Metode PD-L1 SP263 IHH",
+     "label_en": "PD-L1 SP263 IHC Methods",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "controls_4",
+     "label": "Kontrole",
+     "label_en": "Controls",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "internal_control_cells_present",
+       "label": "Prisutne unutrašnje kontrolne ćelije; očekivana imunoreaktivnost",
+       "label_en": "Internal control cells present; expected immunoreactivity"
+      },
+      {
+       "id": "internal_control_cells_present_2",
+       "label": "Prisutne unutrašnje kontrolne ćelije; bez imunoreaktivnosti tumorskih ćelija i unutrašnjih kontrola",
+       "label_en": "Internal control cells present; no immunoreactivity of either tumor cells or internal controls"
+      },
+      {
+       "id": "external_controls_available_ex",
+       "label": "Spoljašnje kontrole dostupne; očekivana imunoreaktivnost",
+       "label_en": "External controls available; expected immunoreactivity"
+      },
+      {
+       "id": "external_controls_available_no",
+       "label": "Spoljašnje kontrole dostupne; bez imunoreaktivnosti u očekivanim ćelijama",
+       "label_en": "External controls available; no immunoreactivity in expected cells"
+      }
+     ]
+    },
+    {
+     "id": "assay_information_4",
+     "label": "Podaci o testu",
+     "label_en": "Assay Information",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "food_and_drug_administration_c",
+       "label": "Test / proizvođač odobren od FDA (navesti)",
+       "label_en": "Food and Drug Administration (FDA) cleared test / vendor (specify)",
+       "input": "text"
+      },
+      {
+       "id": "laboratory_developed_test",
+       "label": "Laboratorijski razvijen test",
+       "label_en": "Laboratory-developed test"
+      }
+     ]
+    },
+    {
+     "id": "specify_quantitative_imaging_analytics_p_4",
+     "label": "Navesti urađene kvantitativne analize slike",
+     "label_en": "Specify Quantitative Imaging Analytics Performed",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "variants_with_potential_pathologic_relev",
+     "label": "Varijante potencijalnog patološkog značaja",
+     "label_en": "Variants with Potential Pathologic Relevance",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "specify_marker_and_results",
+     "label": "Navesti marker i rezultate (ponoviti do 20 puta)",
+     "label_en": "Specify Marker and Results (repeat up to 20 times)",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "other_variants_of_unknown_significance",
+     "label": "Druge varijante nepoznatog značaja (VUS)",
+     "label_en": "Other Variants of Unknown Significance (VUS)",
+     "type": "header",
+     "required": true
+    },
+    {
+     "id": "specify_marker_and_results_2",
+     "label": "Navesti marker i rezultate (ponoviti do 20 puta)",
+     "label_en": "Specify Marker and Results (repeat up to 20 times)",
+     "type": "text",
+     "required": false
+    }
+   ]
+  },
+  {
+   "id": "comments",
+   "title": "Komentari",
+   "items": [
+    {
+     "id": "comment",
+     "label": "Komentar(i)",
+     "label_en": "Comment(s)",
+     "type": "text",
+     "required": true
+    }
+   ]
+  }
+ ]
+}
