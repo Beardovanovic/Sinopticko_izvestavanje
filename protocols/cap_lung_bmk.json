@@ -50,13 +50,6 @@
      }
     },
     {
-     "id": "please_refer_to_original_laboratory_repo",
-     "label": "Za objašnjenje videti originalni laboratorijski izveštaj.",
-     "label_en": "Please refer to original laboratory report for explanation.",
-     "type": "header",
-     "required": true
-    },
-    {
      "id": "specimen_type",
      "label": "Tip preparata",
      "label_en": "Specimen Type",

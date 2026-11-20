@@ -13,19 +13,6 @@
  "notes": {},
  "sections": [
   {
-   "id": "specimen",
-   "title": "Preparat",
-   "items": [
-    {
-     "id": "may_be_used_for_any_malignancy_for_which",
-     "label": "Može se koristiti za bilo koji malignitet za koji ne postoji odgovarajući protokol za resekciju određenog organa.",
-     "label_en": "May be used for any malignancy for which an appropriate organ-specific resection protocol is not available.",
-     "type": "header",
-     "required": true
-    }
-   ]
-  },
-  {
    "id": "specimen_2",
    "title": "Preparat",
    "items": [
@@ -679,13 +666,6 @@
    "id": "special_studies",
    "title": "Posebne studije",
    "items": [
-    {
-     "id": "list_pending_biomarker_studies_in_the_co",
-     "label": "Analize biomarkera u toku navesti u odeljku Komentari ovog izveštaja.",
-     "label_en": "List pending biomarker studies in the Comments section of this report.",
-     "type": "header",
-     "required": true
-    },
     {
      "id": "biomarkers_tested",
      "label": "Testirani biomarkeri (ponoviti po potrebi)",

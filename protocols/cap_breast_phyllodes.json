@@ -951,15 +951,8 @@
      "id": "additional_lesion",
      "label": "Dodatne lezije",
      "label_en": "Additional Lesion(s)",
-     "type": "header",
-     "required": false
-    },
-    {
-     "id": "if_there_is_co_existing_invasive_carcino",
-     "label": "Ako postoji i invazivni karcinom ili DCIS, razmotriti upotrebu dodatnog odgovarajućeg CAP šablona.",
-     "label_en": "If there is co-existing invasive carcinoma or DCIS, consider using the additional corresponding CAP template.",
-     "type": "choice",
-     "required": true,
+     "type": "multi",
+     "required": false,
      "options": [
       {
        "id": "not_identified",

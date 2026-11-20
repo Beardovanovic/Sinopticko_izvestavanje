@@ -8,6 +8,30 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.8 — 2026-11-21
+**FIGO predlozi, kalkulatori u svim protokolima, spojeni prošireni TNM**
+- Prošireni TNM je podrazumevano uključen, u spojenom zapisu (`pT4bN2aM1cL1V1Pn1G3R0Bd3pMMR`);
+  UICC zapis sa razmacima i isključivanje ostaju u meniju.
+- **FIGO stadijum – predlog** iz pTNM i drugih odgovora: grlić (FIGO 2018), endometrijum FIGO 2009 i
+  **FIGO 2023** (histološki tip i gradus, LVSI, invazija miometrijuma, grlić, adneksa, seroza, POLE / p53,
+  čvorovi mikro/makro, udaljena mesta), jajnik/jajovod/peritoneum (FIGO 2014), vulva (FIGO 2021), vagina,
+  sarkomi materice i adenosarkom, gestacijske trofoblastne neoplazme.
+- **Novi kalkulatori** (samo predlog, potvrđuje patolog):
+  - prostata: ISUP gradusna grupa iz Gleason primarnog i sekundarnog obrasca (nova pomoćna polja);
+  - meka tkiva: FNCLCC gradus (diferencijacija + mitoze na 10 HPF ili po mm² + procenat nekroze);
+  - GIST: pT, gradus (mitoze / 5 mm²) i procena rizika (AFIP/Miettinen, želudac / tanko crevo / duodenum / rektum);
+  - NET (želudac, duodenum/ampula, jejunum/ileum, apendiks, kolorektum, pankreas): WHO gradus iz Ki-67 i mitoza, pT;
+  - dojka (biopsija): Nottingham gradus iz tri skora;
+  - pT iz dubine / veličine / proširenosti: želudac, jednjak, tanko crevo, žučna kesa, distalni žučni vod,
+    pankreas, jetra (HCC), bubreg, pluća (samo veličina), štitasta žlezda, melanom kože (debljina + ulceracija),
+    Merkel, usna duplja (veličina + DOI), pljuvačne žlezde, grlić, vulva, endometrijum, sarkomi materice,
+    meka tkiva (glava i vrat, trup/ekstremiteti, retroperitoneum), paragangliom;
+  - pN iz broja pozitivnih čvorova: želudac, jednjak, tanko crevo, žučna kesa, žučni vodovi, ampula,
+    pankreas, apendiks, jetra, bubreg, GIST, meka tkiva, NET (jejunum/ileum: manje od 12 / 12 ili više).
+- pTNM red sada nalazi pT/pN/pM pitanja po kodovima, pa radi i za usnu duplju i štitastu žlezdu.
+- Konverter: ispravljeno prelamanje teksta opcija, FIGO podnaslovi (npr. „IC:”) i rečenice-napomene
+  koje su bile pretvarane u pitanja; ispravljene FIGO liste (jajnik) i pT liste (štitasta žlezda).
+
 ## v0.7 — 2026-11-20
 **pTNM zapis, pM predlog, AJCC/UICC napomene, prošireni TNM**
 - pTNM red u kompaktnom zapisu: `ypT1c(m)N1a(sn)M1` (umesto `ypT1c ypN1a(sn)`).

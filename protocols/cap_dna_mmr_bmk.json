@@ -13,19 +13,6 @@
  "notes": {},
  "sections": [
   {
-   "id": "specimen",
-   "title": "Preparat",
-   "items": [
-    {
-     "id": "this_template_is_not_required_for_accred",
-     "label": "Ovaj šablon nije obavezan za potrebe akreditacije.",
-     "label_en": "This template is not required for accreditation purposes.",
-     "type": "header",
-     "required": true
-    }
-   ]
-  },
-  {
    "id": "dna_mismatch_repair_testing",
    "title": "Testiranje DNK mismatch repair",
    "items": [

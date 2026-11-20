@@ -37,13 +37,6 @@
      "required": true
     },
     {
-     "id": "for_pd_l1_testing_please_refer_to_the_ge",
-     "label": "Za testiranje PD-L1 videti protokol General IHC Quantitative Biomarkers.",
-     "label_en": "For PD-L1 testing, please refer to the General IHC Quantitative Biomarkers protocol.",
-     "type": "header",
-     "required": true
-    },
-    {
      "id": "human_papillomavirus_testing",
      "label": "Testiranje humanog papiloma virusa (HPV)",
      "label_en": "Human Papillomavirus (HPV) Testing",

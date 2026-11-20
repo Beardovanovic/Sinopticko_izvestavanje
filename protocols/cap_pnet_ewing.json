@@ -891,15 +891,7 @@
   {
    "id": "ptnm",
    "title": "pTNM klasifikacija (AJCC 8. izdanje)",
-   "items": [
-    {
-     "id": "the_ajcc_staging_systems_for_bone_and_so",
-     "label": "Za patološko stadijumiranje mogu se, po želji, koristiti AJCC sistemi stadijumiranja tumora kostiju i mekih tkiva.",
-     "label_en": "The AJCC staging systems for bone and soft tissue based tumors may be used for pathologic staging if desired.",
-     "type": "header",
-     "required": true
-    }
-   ]
+   "items": []
   },
   {
    "id": "special_studies",

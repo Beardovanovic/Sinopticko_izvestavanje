@@ -1397,17 +1397,20 @@
       {
        "id": "pt1a_tumor_limited_to_the_iris",
        "label": "pT1a: tumor ograničen na iris, ne veći od 3 sata (clock hours)",
-       "label_en": "pT1a: Tumor limited to the iris, not more than 3 clock hours in size"
+       "label_en": "pT1a: Tumor limited to the iris, not more than 3 clock hours in size",
+       "code": "pT1a"
       },
       {
        "id": "pt1b_tumor_limited_to_the_iris",
        "label": "pT1b: tumor ograničen na iris, veći od 3 sata (clock hours)",
-       "label_en": "pT1b: Tumor limited to the iris, more than 3 clock hours in size"
+       "label_en": "pT1b: Tumor limited to the iris, more than 3 clock hours in size",
+       "code": "pT1b"
       },
       {
        "id": "pt1c_tumor_limited_to_the_iris",
        "label": "pT1c: tumor ograničen na iris sa sekundarnim glaukomom",
-       "label_en": "pT1c: Tumor limited to the iris with secondary glaucoma"
+       "label_en": "pT1c: Tumor limited to the iris with secondary glaucoma",
+       "code": "pT1c"
       },
       {
        "id": "pt1",
@@ -1417,17 +1420,20 @@
       {
        "id": "pt2a_tumor_confluent_with_or_e",
        "label": "pT2a: tumor konfluentan sa cilijarnim telom ili se širi u njega, bez sekundarnog glaukoma",
-       "label_en": "pT2a: Tumor confluent with or extending into the ciliary body, without secondary glaucoma"
+       "label_en": "pT2a: Tumor confluent with or extending into the ciliary body, without secondary glaucoma",
+       "code": "pT2a"
       },
       {
        "id": "pt2b_tumor_confluent_with_or_e",
        "label": "pT2b: tumor konfluentan sa cilijarnim telom i horoidejom ili se širi u njih, bez sekundarnog glaukoma",
-       "label_en": "pT2b: Tumor confluent with or extending into the ciliary body and choroid, without secondary glaucoma"
+       "label_en": "pT2b: Tumor confluent with or extending into the ciliary body and choroid, without secondary glaucoma",
+       "code": "pT2b"
       },
       {
        "id": "pt2c_tumor_confluent_with_or_e",
        "label": "pT2c: tumor konfluentan sa cilijarnim telom, horoidejom ili oboje ili se širi u njih, sa sekundarnim glaukomom",
-       "label_en": "pT2c: Tumor confluent with or extending into the ciliary body, choroid, or both, with secondary glaucoma"
+       "label_en": "pT2c: Tumor confluent with or extending into the ciliary body, choroid, or both, with secondary glaucoma",
+       "code": "pT2c"
       },
       {
        "id": "pt2",
@@ -1437,17 +1443,20 @@
       {
        "id": "pt3_tumor_confluent_with_or_ex",
        "label": "pT3: tumor konfluentan sa cilijarnim telom, horoidejom ili oboje ili se širi u njih, sa širenjem na skleru",
-       "label_en": "pT3: Tumor confluent with or extending into the ciliary body, choroid, or both, with scleral extension"
+       "label_en": "pT3: Tumor confluent with or extending into the ciliary body, choroid, or both, with scleral extension",
+       "code": "pT3"
       },
       {
        "id": "pt4a_tumor_with_extrascleral_e",
        "label": "pT4a: tumor sa ekstraskleralnim širenjem 5 mm ili manje u najvećem prečniku",
-       "label_en": "pT4a: Tumor with extrascleral extension less than or equal to 5 mm in largest diameter"
+       "label_en": "pT4a: Tumor with extrascleral extension less than or equal to 5 mm in largest diameter",
+       "code": "pT4a"
       },
       {
        "id": "pt4b_tumor_with_extrascleral_e",
        "label": "pT4b: tumor sa ekstraskleralnim širenjem većim od 5 mm u najvećem prečniku",
-       "label_en": "pT4b: Tumor with extrascleral extension greater than 5 mm in largest diameter"
+       "label_en": "pT4b: Tumor with extrascleral extension greater than 5 mm in largest diameter",
+       "code": "pT4b"
       },
       {
        "id": "pt4",
@@ -1466,22 +1475,26 @@
       {
        "id": "pt1a_tumor_size_category_1_wit",
        "label": "pT1a: tumor kategorije veličine 1 bez zahvatanja cilijarnog tela i bez ekstraokularnog širenja",
-       "label_en": "pT1a: Tumor size category 1 without ciliary body involvement and extraocular extension"
+       "label_en": "pT1a: Tumor size category 1 without ciliary body involvement and extraocular extension",
+       "code": "pT1a"
       },
       {
        "id": "pt1b_tumor_size_category_1_wit",
        "label": "pT1b: tumor kategorije veličine 1 sa zahvatanjem cilijarnog tela",
-       "label_en": "pT1b: Tumor size category 1 with ciliary body involvement"
+       "label_en": "pT1b: Tumor size category 1 with ciliary body involvement",
+       "code": "pT1b"
       },
       {
        "id": "pt1c_tumor_size_category_1_wit",
        "label": "pT1c: tumor kategorije veličine 1 bez zahvatanja cilijarnog tela, ali sa ekstraokularnim širenjem 5 mm ili manje u najvećem prečniku",
-       "label_en": "pT1c: Tumor size category 1 without ciliary body involvement but with extraocular extension less than or equal to 5 mm in largest diameter"
+       "label_en": "pT1c: Tumor size category 1 without ciliary body involvement but with extraocular extension less than or equal to 5 mm in largest diameter",
+       "code": "pT1c"
       },
       {
        "id": "pt1d_tumor_size_category_1_wit",
        "label": "pT1d: tumor kategorije veličine 1 sa zahvatanjem cilijarnog tela i ekstraokularnim širenjem 5 mm ili manje u najvećem prečniku",
-       "label_en": "pT1d: Tumor size category 1 with ciliary body involvement and extraocular extension less than or equal to 5 mm in largest diameter"
+       "label_en": "pT1d: Tumor size category 1 with ciliary body involvement and extraocular extension less than or equal to 5 mm in largest diameter",
+       "code": "pT1d"
       },
       {
        "id": "pt1",
@@ -1491,22 +1504,26 @@
       {
        "id": "pt2a_tumor_size_category_2_wit",
        "label": "pT2a: tumor kategorije veličine 2 bez zahvatanja cilijarnog tela i bez ekstraokularnog širenja",
-       "label_en": "pT2a: Tumor size category 2 without ciliary body involvement and extraocular extension"
+       "label_en": "pT2a: Tumor size category 2 without ciliary body involvement and extraocular extension",
+       "code": "pT2a"
       },
       {
        "id": "pt2b_tumor_size_category_2_wit",
        "label": "pT2b: tumor kategorije veličine 2 sa zahvatanjem cilijarnog tela",
-       "label_en": "pT2b: Tumor size category 2 with ciliary body involvement"
+       "label_en": "pT2b: Tumor size category 2 with ciliary body involvement",
+       "code": "pT2b"
       },
       {
        "id": "pt2c_tumor_size_category_2_wit",
        "label": "pT2c: tumor kategorije veličine 2 bez zahvatanja cilijarnog tela, ali sa ekstraokularnim širenjem 5 mm ili manje u najvećem prečniku",
-       "label_en": "pT2c: Tumor size category 2 without ciliary body involvement but with extraocular extension less than or equal to 5 mm in largest diameter"
+       "label_en": "pT2c: Tumor size category 2 without ciliary body involvement but with extraocular extension less than or equal to 5 mm in largest diameter",
+       "code": "pT2c"
       },
       {
        "id": "pt2d_tumor_size_category_2_wit",
        "label": "pT2d: tumor kategorije veličine 2 sa zahvatanjem cilijarnog tela i ekstraokularnim širenjem 5 mm ili manje u najvećem prečniku",
-       "label_en": "pT2d: Tumor size category 2 with ciliary body involvement and extraocular extension less than or equal to 5 mm in largest diameter"
+       "label_en": "pT2d: Tumor size category 2 with ciliary body involvement and extraocular extension less than or equal to 5 mm in largest diameter",
+       "code": "pT2d"
       },
       {
        "id": "pt2",
@@ -1516,22 +1533,26 @@
       {
        "id": "pt3a_tumor_size_category_3_wit",
        "label": "pT3a: tumor kategorije veličine 3 bez zahvatanja cilijarnog tela i bez ekstraokularnog širenja",
-       "label_en": "pT3a: Tumor size category 3 without ciliary body involvement and extraocular extension"
+       "label_en": "pT3a: Tumor size category 3 without ciliary body involvement and extraocular extension",
+       "code": "pT3a"
       },
       {
        "id": "pt3b_tumor_size_category_3_wit",
        "label": "pT3b: tumor kategorije veličine 3 sa zahvatanjem cilijarnog tela",
-       "label_en": "pT3b: Tumor size category 3 with ciliary body involvement"
+       "label_en": "pT3b: Tumor size category 3 with ciliary body involvement",
+       "code": "pT3b"
       },
       {
        "id": "pt3c_tumor_size_category_3_wit",
        "label": "pT3c: tumor kategorije veličine 3 bez zahvatanja cilijarnog tela, ali sa ekstraokularnim širenjem 5 mm ili manje u najvećem prečniku",
-       "label_en": "pT3c: Tumor size category 3 without ciliary body involvement but with extraocular extension less than or equal to 5 mm in largest diameter"
+       "label_en": "pT3c: Tumor size category 3 without ciliary body involvement but with extraocular extension less than or equal to 5 mm in largest diameter",
+       "code": "pT3c"
       },
       {
        "id": "pt3d_tumor_size_category_3_wit",
        "label": "pT3d: tumor kategorije veličine 3 sa zahvatanjem cilijarnog tela i ekstraokularnim širenjem 5 mm ili manje u najvećem prečniku",
-       "label_en": "pT3d: Tumor size category 3 with ciliary body involvement and extraocular extension less than or equal to 5 mm in largest diameter"
+       "label_en": "pT3d: Tumor size category 3 with ciliary body involvement and extraocular extension less than or equal to 5 mm in largest diameter",
+       "code": "pT3d"
       },
       {
        "id": "pt3",
@@ -1541,22 +1562,26 @@
       {
        "id": "pt4a_tumor_size_category_4_wit",
        "label": "pT4a: tumor kategorije veličine 4 bez zahvatanja cilijarnog tela i bez ekstraokularnog širenja",
-       "label_en": "pT4a: Tumor size category 4 without ciliary body involvement and extraocular extension"
+       "label_en": "pT4a: Tumor size category 4 without ciliary body involvement and extraocular extension",
+       "code": "pT4a"
       },
       {
        "id": "pt4b_tumor_size_category_4_wit",
        "label": "pT4b: tumor kategorije veličine 4 sa zahvatanjem cilijarnog tela",
-       "label_en": "pT4b: Tumor size category 4 with ciliary body involvement"
+       "label_en": "pT4b: Tumor size category 4 with ciliary body involvement",
+       "code": "pT4b"
       },
       {
        "id": "pt4c_tumor_size_category_4_wit",
        "label": "pT4c: tumor kategorije veličine 4 bez zahvatanja cilijarnog tela, ali sa ekstraokularnim širenjem 5 mm ili manje u najvećem prečniku",
-       "label_en": "pT4c: Tumor size category 4 without ciliary body involvement but with extraocular extension less than or equal to 5 mm in largest diameter"
+       "label_en": "pT4c: Tumor size category 4 without ciliary body involvement but with extraocular extension less than or equal to 5 mm in largest diameter",
+       "code": "pT4c"
       },
       {
        "id": "pt4d_tumor_size_category_4_wit",
        "label": "pT4d: tumor kategorije veličine 4 sa zahvatanjem cilijarnog tela i ekstraokularnim širenjem 5 mm ili manje u najvećem prečniku",
-       "label_en": "pT4d: Tumor size category 4 with ciliary body involvement and extraocular extension less than or equal to 5 mm in largest diameter"
+       "label_en": "pT4d: Tumor size category 4 with ciliary body involvement and extraocular extension less than or equal to 5 mm in largest diameter",
+       "code": "pT4d"
       },
       {
        "id": "pt4e_any_tumor_size_category_w",

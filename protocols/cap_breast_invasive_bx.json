@@ -13,19 +13,6 @@
  "notes": {},
  "sections": [
   {
-   "id": "specimen",
-   "title": "Preparat",
-   "items": [
-    {
-     "id": "this_template_is_recommended_for_reporti",
-     "label": "Ovaj šablon se preporučuje za izveštavanje o biopsijama, ali nije obavezan za potrebe akreditacije.",
-     "label_en": "This template is recommended for reporting biopsy specimens, but is not required for accreditation purposes.",
-     "type": "header",
-     "required": true
-    }
-   ]
-  },
-  {
    "id": "specimen_2",
    "title": "Preparat",
    "items": [

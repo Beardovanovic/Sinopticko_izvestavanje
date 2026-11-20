@@ -1961,12 +1961,14 @@
       {
        "id": "pt4a_moderately_advanced_local",
        "label": "pT4a: umereno uznapredovala lokalna bolest. Tumor invadira larinks, ekstrinzični mišić jezika, medijalni pterigoidni mišić, tvrdo nepce ili mandibulu.",
-       "label_en": "pT4a: Moderately advanced local disease. Tumor invades larynx, extrinsic muscle of tongue, medial pterygoid, hard palate, or mandible."
+       "label_en": "pT4a: Moderately advanced local disease. Tumor invades larynx, extrinsic muscle of tongue, medial pterygoid, hard palate, or mandible.",
+       "code": "pT4a"
       },
       {
        "id": "pt4b_very_advanced_local_disea",
        "label": "pT4b: veoma uznapredovala lokalna bolest. Tumor invadira lateralni pterigoidni mišić, pterigoidne ploče, lateralni nazofarinks ili bazu lobanje, ili obuhvata karotidnu arteriju.",
-       "label_en": "pT4b: Very advanced local disease. Tumor invades lateral pterygoid muscle, pterygoid plates, lateral nasopharynx, or skull base, or encases carotid artery."
+       "label_en": "pT4b: Very advanced local disease. Tumor invades lateral pterygoid muscle, pterygoid plates, lateral nasopharynx, or skull base, or encases carotid artery.",
+       "code": "pT4b"
       },
       {
        "id": "pt4",

@@ -361,13 +361,6 @@
      "required": true
     },
     {
-     "id": "this_applies_in_cases_where_there_are_2",
-     "label": "Odnosi se na slučajeve sa 2 ili više mesta (posuda) koja sadrže karcinom sa različitim Gleason skorovima.",
-     "label_en": "This applies in cases where there are 2 or more sites (containers) that contain cancer with different Gleason Scores.",
-     "type": "header",
-     "required": true
-    },
-    {
      "id": "highest_grade",
      "label": "Najviši gradus",
      "label_en": "Highest Grade",

@@ -5,7 +5,7 @@
  "source": "CAP Adrenal 4.3.1.0",
  "version": "4.3.1.0-sr1-auto",
  "staging": "AJCC-UICC 8",
- "summary": null,
+ "summary": "tnm",
  "category": "Endokrini sistem",
  "kind": "Resekcija",
  "cap_file": "Adrenal_4.3.1.0.REL_CAPCP.docx",
@@ -860,48 +860,48 @@
      ]
     },
     {
-     "id": "pt_category",
+     "id": "there_is_no_category_of_carcinoma_in_sit",
      "label": "pT kategorija",
      "label_en": "pT Category",
-     "type": "header",
-     "required": true
-    },
-    {
-     "id": "there_is_no_category_of_carcinoma_in_sit",
-     "label": "Kod karcinoma nadbubrežne žlezde ne postoji kategorija karcinoma in situ (pTis).",
-     "label_en": "There is no category of carcinoma in situ (pTis) relative to carcinomas of the adrenal gland.",
      "type": "choice",
      "required": true,
+     "hint": "Kod karcinoma nadbubrežne žlezde ne postoji kategorija karcinoma in situ (pTis).",
      "options": [
       {
        "id": "pt_not_assigned",
        "label": "pT nije dodeljen (ne može se odrediti na osnovu dostupnih patoloških podataka)",
-       "label_en": "pT not assigned (cannot be determined based on available pathological information)"
+       "label_en": "pT not assigned (cannot be determined based on available pathological information)",
+       "code": "pTX"
       },
       {
        "id": "pt0_no_evidence_of_primary_tum",
        "label": "pT0: nema dokaza primarnog tumora",
-       "label_en": "pT0: No evidence of primary tumor"
+       "label_en": "pT0: No evidence of primary tumor",
+       "code": "pT0"
       },
       {
        "id": "pt1_tumor_less_than_or_equal_t",
        "label": "pT1: tumor 5 cm ili manji u najvećoj dimenziji, bez ekstraadrenalne invazije",
-       "label_en": "pT1: Tumor less than or equal to 5 cm in greatest dimension, no extra-adrenal invasion"
+       "label_en": "pT1: Tumor less than or equal to 5 cm in greatest dimension, no extra-adrenal invasion",
+       "code": "pT1"
       },
       {
        "id": "pt2_tumor_greater_than_5_cm_no",
        "label": "pT2: tumor veći od 5 cm, bez ekstraadrenalne invazije",
-       "label_en": "pT2: Tumor greater than 5 cm, no extra-adrenal invasion"
+       "label_en": "pT2: Tumor greater than 5 cm, no extra-adrenal invasion",
+       "code": "pT2"
       },
       {
        "id": "pt3_tumor_of_any_size_with_loc",
        "label": "pT3: tumor bilo koje veličine sa lokalnom invazijom, ali bez invazije susednih organa",
-       "label_en": "pT3: Tumor of any size with local invasion, but not invading adjacent organs"
+       "label_en": "pT3: Tumor of any size with local invasion, but not invading adjacent organs",
+       "code": "pT3"
       },
       {
        "id": "pt4_tumor_of_any_size_with_inv",
        "label": "pT4: tumor bilo koje veličine sa invazijom susednih organa (bubreg, dijafragma, pankreas, slezina ili jetra) ili velikih krvnih sudova (renalna vena ili šuplja vena)",
-       "label_en": "pT4: Tumor of any size with invasion of adjacent organs (kidney, diaphragm, pancreas, spleen, or liver) or large blood vessels (renal vein or vena cava)"
+       "label_en": "pT4: Tumor of any size with invasion of adjacent organs (kidney, diaphragm, pancreas, spleen, or liver) or large blood vessels (renal vein or vena cava)",
+       "code": "pT4"
       }
      ]
     },
@@ -976,9 +976,11 @@
       {
        "id": "pm1_distant_metastasis",
        "label": "pM1: udaljene metastaze",
-       "label_en": "pM1: Distant metastasis"
+       "label_en": "pM1: Distant metastasis",
+       "code": "pM1"
       }
-     ]
+     ],
+     "suggest": "generic_pm"
     }
    ]
   },

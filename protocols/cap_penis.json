@@ -13,19 +13,6 @@
  "notes": {},
  "sections": [
   {
-   "id": "specimen",
-   "title": "Preparat",
-   "items": [
-    {
-     "id": "this_case_summary_is_recommended_for_rep",
-     "label": "Ovaj sinoptički obrazac se preporučuje za izveštavanje o biopsijama, ali nije obavezan za potrebe akreditacije.",
-     "label_en": "This case summary is recommended for reporting biopsy specimens, but is not required for accreditation purposes.",
-     "type": "header",
-     "required": true
-    }
-   ]
-  },
-  {
    "id": "specimen_2",
    "title": "Preparat",
    "items": [
@@ -799,31 +786,10 @@
        "input": "text"
       },
       {
-       "id": "periurethral_tissues_subepithe",
-       "label": "Periuretralna tkiva (subepitelno vezivno tkivo [lamina propria], corpus spongiosum, Bakova",
-       "label_en": "Periurethral tissues (subepithelial connective tissue [lamina propria], corpus spongiosum, Buck's"
-      }
-     ]
-    },
-    {
-     "id": "fascia",
-     "label": "fascija)",
-     "label_en": "fascia)",
-     "type": "choice",
-     "required": true,
-     "show_if": {
-      "item": "margin_status_for_invasive_carcinoma",
-      "in": [
-       "all_margins_negative_for_invas"
-      ]
-     },
-     "options": [
-      {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "periurethral_tissues",
+       "label": "Periuretralna tkiva (subepitelno vezivno tkivo [lamina propria], corpus spongiosum, Bakova fascija)",
+       "label_en": "Periurethral tissues (subepithelial connective tissue [lamina propria], corpus spongiosum, Buck's fascia)",
+       "input": "text"
       },
       {
        "id": "corpus_cavernosum",

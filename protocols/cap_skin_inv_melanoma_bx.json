@@ -736,16 +736,7 @@
        "id": "all_margins_negative_for_melan",
        "label": "Sve margine negativne na melanom (npr. in situ, invazivni ili satelitski)",
        "label_en": "All margins negative for melanoma (e.g., in situ, invasive, or satellite)"
-      }
-     ]
-    },
-    {
-     "id": "recommend_measuring_margin_distance_to_m",
-     "label": "Preporučuje se merenje udaljenosti margine od melanoma ako je 1,0 mm ili manje.",
-     "label_en": "Recommend measuring margin distance to melanoma if less than or equal to 1.0 mm.",
-     "type": "choice",
-     "required": true,
-     "options": [
+      },
       {
        "id": "invasive_melanoma_present_at_m",
        "label": "Invazivni melanom prisutan na margini",
@@ -776,6 +767,12 @@
      "label_en": "Specify Distance from Invasive Melanoma to Peripheral Margin in Millimeters (mm)",
      "type": "number",
      "required": false,
+     "show_if": {
+      "item": "margin_status_for_melanoma",
+      "in": [
+       "all_margins_negative_for_melan"
+      ]
+     },
      "unit": "mm"
     },
     {
@@ -784,6 +781,12 @@
      "label_en": "Specify Distance of Invasive Melanoma to Deep Margin in Millimeters (mm)",
      "type": "number",
      "required": false,
+     "show_if": {
+      "item": "margin_status_for_melanoma",
+      "in": [
+       "all_margins_negative_for_melan"
+      ]
+     },
      "unit": "mm"
     },
     {
@@ -792,6 +795,12 @@
      "label_en": "Specify Distance from Melanoma In Situ to Peripheral Margin in Millimeters (mm)",
      "type": "number",
      "required": false,
+     "show_if": {
+      "item": "margin_status_for_melanoma",
+      "in": [
+       "all_margins_negative_for_melan"
+      ]
+     },
      "unit": "mm"
     },
     {
@@ -801,7 +810,7 @@
      "type": "multi",
      "required": true,
      "show_if": {
-      "item": "recommend_measuring_margin_distance_to_m",
+      "item": "margin_status_for_melanoma",
       "in": [
        "invasive_melanoma_present_at_m"
       ]
@@ -840,7 +849,7 @@
      "type": "multi",
      "required": true,
      "show_if": {
-      "item": "recommend_measuring_margin_distance_to_m",
+      "item": "margin_status_for_melanoma",
       "in": [
        "melanoma_in_situ_present_at_ma"
       ]

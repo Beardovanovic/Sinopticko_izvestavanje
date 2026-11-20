@@ -1392,17 +1392,10 @@
      "options": [
       {
        "id": "the_cancer_in_this_sample_has",
-       "label": "Karcinom u ovom uzorku pokazuje nisku (1–10%) ekspresiju ER imunohistohemijom. Postoje ograničeni podaci",
-       "label_en": "The cancer in this sample has a low level (1-10%) of ER expression by IHC. There are limited data"
+       "label": "Karcinom u ovom uzorku pokazuje nisku (1–10%) ekspresiju ER imunohistohemijom. Podaci o koristi endokrine terapije kod niske (1–10%) ekspresije ER su ograničeni, ali",
+       "label_en": "The cancer in this sample has a low level (1-10%) of ER expression by IHC. There are limited data on the overall benefit of endocrine therapies for patients with low level (1-10%) ER expression, but they"
       }
      ]
-    },
-    {
-     "id": "on_the_overall_benefit_of_endocrine_ther",
-     "label": "o ukupnoj koristi endokrinih terapija za pacijente sa niskom (1–10%) ekspresijom ER, ali one",
-     "label_en": "on the overall benefit of endocrine therapies for patients with low level (1-10%) ER expression, but they",
-     "type": "header",
-     "required": true
     },
     {
      "id": "currently_suggest_possible_benefit_so_pa",
@@ -1413,18 +1406,9 @@
      "options": [
       {
        "id": "no_internal_controls_are_prese",
-       "label": "Unutrašnje kontrole nisu prisutne, ali su spoljašnje kontrole odgovarajuće pozitivne. Ako je potrebno, testiranje",
-       "label_en": "No internal controls are present, but external controls are appropriately positive. If needed, testing"
-      }
-     ]
-    },
-    {
-     "id": "another_specimen_that_contains_internal",
-     "label": "za potvrdu ER statusa može biti opravdan drugi uzorak koji sadrži unutrašnje kontrole.",
-     "label_en": "another specimen that contains internal controls may be warranted for confirmation of ER status.",
-     "type": "choice",
-     "required": true,
-     "options": [
+       "label": "Unutrašnje kontrole nisu prisutne, ali su spoljašnje kontrole odgovarajuće pozitivne. Po potrebi, za potvrdu ER statusa može biti opravdano testiranje drugog uzorka koji sadrži unutrašnje kontrole.",
+       "label_en": "No internal controls are present, but external controls are appropriately positive. If needed, testing another specimen that contains internal controls may be warranted for confirmation of ER status."
+      },
       {
        "id": "other",
        "label": "Drugo (navesti)",
@@ -1843,17 +1827,10 @@
       },
       {
        "id": "asco_cap_scoring_criteria_posi",
-       "label": "ASCO / CAP kriterijumi bodovanja: pozitivno kada je imunoreaktivno više od 10% jedara tumorskih ćelija;",
-       "label_en": "ASCO / CAP scoring criteria: positive when greater than 10% of tumor cell nuclei immunoreactive;"
+       "label": "Kriterijumi ASCO/CAP: pozitivno – više od 10% imunoreaktivnih jedara tumorskih ćelija; nisko pozitivno 1–10%; negativno manje od 1% (Allison KH i sar., Arch Pathol Lab Med. 2020)",
+       "label_en": "ASCO / CAP scoring criteria: positive when greater than 10% of tumor cell nuclei immunoreactive; low positive 1-10%; negative less than 1%. (Allison KH, et al., Arch Pathol Lab Med. 2020"
       }
      ]
-    },
-    {
-     "id": "low_positive_1_10_negative_less_than_1_a",
-     "label": "nisko pozitivno 1–10%; negativno manje od 1%. (Allison KH i sar., Arch Pathol Lab Med. 2020",
-     "label_en": "low positive 1-10%; negative less than 1%. (Allison KH, et al., Arch Pathol Lab Med. 2020",
-     "type": "header",
-     "required": true
     },
     {
      "id": "may_144_545_563",
@@ -2092,38 +2069,10 @@
       },
       {
        "id": "asco_cap_scoring_criteria_posi",
-       "label": "ASCO / CAP kriterijumi bodovanja: pozitivno (skor 3+) = kompletno membransko bojenje koje je intenzivno i u više od 10% tumorskih ćelija; granično (skor 2+) = slabo do umereno kompletno membransko",
-       "label_en": "ASCO / CAP scoring criteria: positive (score 3+) = complete membrane staining that is intense and greater than 10% of tumor cells; equivocal (score 2+) = weak to moderate complete membrane"
+       "label": "Kriterijumi ASCO/CAP: pozitivno (3+) = kompletno intenzivno membransko bojenje u više od 10% tumorskih ćelija; granično (2+) = slabo do umereno kompletno bojenje u više od 10% ćelija ili intenzivno kompletno bojenje u 10% ili manje ćelija; negativno (1+) = nekompletno slabo / jedva vidljivo bojenje u više od 10% ćelija; negativno (0+) = nekompletno slabo / jedva vidljivo bojenje u 10% ili manje tumorskih ćelija",
+       "label_en": "ASCO / CAP scoring criteria: positive (score 3+) = complete membrane staining that is intense and greater than 10% of tumor cells; equivocal (score 2+) = weak to moderate complete membrane staining in greater than 10% of tumor cells, or complete membrane staining that is intense but within less than or equal to 10% of tumor cells; negative (score 1+) = incomplete membrane staining that is faint / barely perceptible and within greater than 10% of tumor cells; negative (score 0+) = membrane stating that is incomplete and is faint / barely perceptible and within less than or equal to 10% of tumor"
       }
      ]
-    },
-    {
-     "id": "staining_in_greater_than_10_of_tumor_cel",
-     "label": "bojenje u više od 10% tumorskih ćelija, ili kompletno membransko bojenje koje je intenzivno, ali u",
-     "label_en": "staining in greater than 10% of tumor cells, or complete membrane staining that is intense but within",
-     "type": "header",
-     "required": true
-    },
-    {
-     "id": "less_than_or_equal_to_10_of_tumor_cells",
-     "label": "10% ili manje tumorskih ćelija; negativno (skor 1+) = nekompletno membransko bojenje koje je",
-     "label_en": "less than or equal to 10% of tumor cells; negative (score 1+) = incomplete membrane staining that is",
-     "type": "header",
-     "required": true
-    },
-    {
-     "id": "faint_barely_perceptible_and_within_grea",
-     "label": "slabo / jedva vidljivo i u više od 10% tumorskih ćelija; negativno (skor 0+) = membransko",
-     "label_en": "faint / barely perceptible and within greater than 10% of tumor cells; negative (score 0+) = membrane",
-     "type": "header",
-     "required": true
-    },
-    {
-     "id": "stating_that_is_incomplete_and_is_faint",
-     "label": "bojenje koje je nekompletno i slabo / jedva vidljivo i u 10% ili manje tumorskih",
-     "label_en": "stating that is incomplete and is faint / barely perceptible and within less than or equal to 10% of tumor",
-     "type": "header",
-     "required": true
     },
     {
      "id": "cells_negative_no_staining_observed_0_ab",
@@ -2207,17 +2156,10 @@
       },
       {
        "id": "asco_cap_scoring_criteria_posi",
-       "label": "ASCO / CAP kriterijumi bodovanja: pozitivno: odnos HER2/CEP17 2,0 ili više i više",
-       "label_en": "ASCO / CAP scoring criteria: positive: HER2 / CEP17 ratio greater than or equal to 2.0 and greater"
+       "label": "Kriterijumi ASCO/CAP: pozitivno – odnos HER2/CEP17 2,0 ili više i 4,0 ili više HER2 signala po ćeliji (grupa 1); negativno – odnos manji od 2,0 i manje od 4,0 signala po ćeliji (grupa 5); negativno na osnovu IHH i ISH – odnos veći od 2,0 i manje od 4,0 signala po ćeliji (grupa 2) I istovremeno IHH 0–1+ ili 2+",
+       "label_en": "ASCO / CAP scoring criteria: positive: HER2 / CEP17 ratio greater than or equal to 2.0 and greater than or equal to 4.0 HER2 signals / cell (group 1); negative: HER2 / CEP17 ratio less than 2.0 and less than 4.0 HER2 signals / cell (group 5); negative based on IHC and ISH results: HER2 / CEP17 ratio greater than 2.0 and less than 4.0 HER2 signals / cell (group 2) AND concurrent IHC 0-1+ or 2+"
       }
      ]
-    },
-    {
-     "id": "ratio_greater_than_2_0_and_less_than_4_0",
-     "label": "odnos veći od 2,0 i manje od 4,0 HER2 signala po ćeliji (grupa 2) I istovremeno IHH 0–1+ ili 2+",
-     "label_en": "ratio greater than 2.0 and less than 4.0 HER2 signals / cell (group 2) AND concurrent IHC 0-1+ or 2+",
-     "type": "header",
-     "required": true
     },
     {
      "id": "or_her2_cep17_ratio_less_than_2_0_and_gr",

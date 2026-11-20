@@ -2407,16 +2407,7 @@
        "id": "ib_tumor_limited_to_both_ovari",
        "label": "IB: tumor ograničen na oba jajnika (kapsule intaktne) ili jajovodne tube; bez tumora na površini jajnika ili tube; bez malignih ćelija u ascitu ili peritonealnom ispirku",
        "label_en": "IB: Tumor limited to both ovaries (capsules intact) or fallopian tubes; no tumor on ovarian or fallopian tube surface; no malignant cells in the ascites or peritoneal washings"
-      }
-     ]
-    },
-    {
-     "id": "ic_tumor_limited_to_one_or_both_ovaries",
-     "label": "IC: tumor ograničen na jedan ili oba jajnika ili jajovodne tube, uz bilo šta od sledećeg",
-     "label_en": "IC: Tumor limited to one or both ovaries or fallopian tubes, with any of the following",
-     "type": "choice",
-     "required": true,
-     "options": [
+      },
       {
        "id": "ic1_surgical_spill",
        "label": "IC1: hirurško prosipanje",

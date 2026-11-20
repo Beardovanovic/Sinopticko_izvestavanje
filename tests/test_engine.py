@@ -317,3 +317,87 @@ def test_converter_keeps_present_option(protocols):
     opts = [o.id for o in protocols["ampulla"].item("perineural_invasion").options]
     assert "present" in opts
     assert "dog1" in [o.id for o in protocols["gist"].item("immunohistochemical_studies").options]
+
+
+# ---------------------------------------------------------------- v0.8 calculators and FIGO
+def _code(p, iid, c):
+    return next(o.id for o in p.item(iid).options if o.code == c)
+
+
+def _sug(p, a, iid):
+    s = p.suggestions(a).get(iid)
+    if not s:
+        return None
+    o = p.item(iid).option(s[0])
+    return o.code or (o.label_en or o.label).split(":")[0].split(" (")[0].split(",")[0]
+
+
+def _num(item, opt, v):
+    return {item: opt, f"{item}:{opt}": v}
+
+
+def test_figo_suggestions(protocols):
+    c, u = protocols["cervix"], protocols["uterus"]
+    assert _sug(c, {"pt_category": _code(c, "pt_category", "pT1b2")}, "figo_stage") == "IB2"
+    assert _sug(c, {"pt_category": _code(c, "pt_category", "pT1b2"),
+                    "pn_category": _code(c, "pn_category", "pN1a")}, "figo_stage") == "IIIC1"
+    assert _sug(u, {"pt_category": _code(u, "pt_category", "pT1b")}, "figo_stage") == "IB"
+    base = {"histologic_type": "endometrioid_carcinoma", "histologic_grade": "figo_grade_1",
+            "myometrial_invasion": "present_inner_half", "lymphatic_and_or_vascular_invasion": "not_identified"}
+    assert _sug(u, base, "figo_stage_2") == "IA2"
+    assert _sug(u, {**base, "histologic_type": "serous_carcinoma"}, "figo_stage_2") == "IIC"
+    assert _sug(u, {**base, "pole_status": "mutated"}, "figo_stage_2") == "IAm"
+    assert _sug(u, {**base, "p53_immunohistochemistry": "abnormal_expression_null"}, "figo_stage_2") == "IICm"
+    assert _sug(u, {**base, "lymphatic_and_or_vascular_invasion": "present_greater_than_or_equal"},
+                "figo_stage_2") == "IIB"
+    o = protocols["ovary_ft_perit"]
+    assert _sug(o, {"pt_category": _code(o, "pt_category", "pT1a"),
+                    "pn_category": _code(o, "pn_category", "pN1b")}, "figo_stage") == "IIIA1(ii)"
+    v = protocols["vulva"]
+    assert _sug(v, {"pt_category": _code(v, "pt_category", "pT1b"),
+                    "pn_category": _code(v, "pn_category", "pN1b")}, "figo_stage") == "IIIB"
+    t = protocols["trophoblast"]
+    assert _sug(t, {"pm_category": _code(t, "pm_category", "pM1a")}, "figo_stage") == "III"
+
+
+def test_protocol_calculators(protocols):
+    P = protocols
+    assert _sug(P["stomach"], {"tumor_extent": "invades_submucosa"}, "pt_category") == "pT1b"
+    assert _sug(P["stomach"], _num("number_of_lymph_nodes_with_tumor", "exact_number", "9"), "pn_category") == "pN3a"
+    assert _sug(P["esophagus"], {"tumor_extent": "invades_adjacent_structure_or_6"}, "pt_category") == "pT4b"
+    assert _sug(P["panc_exo"], _num("tumor_size", "unifocal_invasive_carcinoma_gr", "1,8"), "pt_category") == "pT1c"
+    assert _sug(P["lung"], _num("invasive_tumor_size", "greatest_dimension_in_centimet", "2.5"), "pt_category") == "pT1c"
+    assert _sug(P["thyroid"], {"pt_category": "for_malignant_follicular_cell",
+                               **_num("tumor_size", "greatest_dimension_in_centimet", "1.5")},
+                "there_is_no_category_of_carcinoma_in_sit") == "pT1b"
+    assert _sug(P["skin_inv_melanoma_res"], {**_num("maximum_tumor_thickness_in_millimeters",
+                                                    "specify_in_millimeters", "1.4"), "ulceration": "present"},
+                "pt_category") == "pT2b"
+    gist = {**_num("tumor_size", "greatest_dimension_in_centimet", "7"),
+            **_num("mitotic_rate", "specify_mitotic_rate_per_5_mm2", "3"), "tumor_site": "stomach"}
+    assert P["gist"].suggestions(gist)["risk_assessment"][0] == "low_risk"
+    assert _sug(P["gist"], gist, "pt_category") == "pT3"
+    st = {"fnclcc_differentiation": "2", **_num("mitotic_rate", "specify_mitotic_rate_per_10_hi", "12"),
+          "necrosis": "present", **_num("extent_of_necrosis", "specify_percentage", "30")}
+    assert P["soft_tissue"].suggestions(st)["histologic_grade"][0].startswith("g2")
+    net = {**_num("ki_67_labeling_index", "specify_ki_67_percentage", "25"),
+           "mm2_needed_to_assign_tumor_grade": "less_than_2_mitoses_per_2_mm2"}
+    assert P["stomach_net"].suggestions(net)["histologic_type_and_grade"][0].startswith("g3")
+    pr = P["prostate"].suggestions({"gleason_primary": "4", "gleason_secondary": "3"})["grade"]
+    assert pr[0] == "grade_group_3" and "ISUP" in pr[1]
+    assert P["prostate_needle_case_bx"].suggestions(
+        {"gleason_primary": "5", "gleason_secondary": "4"})["highest_grade"][0] == "grade_group_5_2"
+    assert P["breast_invasive_bx"].suggestions(
+        {"histologic_grade": "nottingham_score", "tubule_formation": "score_3", "nuclear_pleomorphism": "score_2",
+         "see_table_1_in_note_b": "score_2"})["overall_grade"][0] == "grade_2"
+    assert _sug(P["hn_oral"], {**_num("tumor_size", "greatest_dimension_in_centimet", "3"),
+                               **_num("tumor_depth_of_invasion", "specify_depth_in_millimeters", "12")},
+                "doi_is_depth_of_invasion_and_not_tumor_t") == "pT3"
+    assert _sug(P["cervix"], {**_num("depth_of_stromal_invasion", "specify_in_millimeters", "7"),
+                              **_num("tumor_size", "greatest_dimension_in_centimet", "3")}, "pt_category") == "pT1b2"
+
+
+def test_oral_and_thyroid_tnm_in_summary(protocols):
+    o = protocols["hn_oral"]
+    pt = _code(o, "doi_is_depth_of_invasion_and_not_tumor_t", "pT2")
+    assert "pTNM" in o.render_text({"doi_is_depth_of_invasion_and_not_tumor_t": pt})

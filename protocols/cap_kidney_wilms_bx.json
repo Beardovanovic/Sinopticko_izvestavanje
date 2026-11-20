@@ -13,19 +13,6 @@
  "notes": {},
  "sections": [
   {
-   "id": "specimen",
-   "title": "Preparat",
-   "items": [
-    {
-     "id": "for_bilateral_tumors_complete_a_separate",
-     "label": "Kod obostranih tumora popuniti poseban protokol za svaki bubreg.",
-     "label_en": "For bilateral tumors, complete a separate checklist for each kidney.",
-     "type": "header",
-     "required": true
-    }
-   ]
-  },
-  {
    "id": "expert_consultation",
    "title": "Ekspertska konsultacija",
    "items": [

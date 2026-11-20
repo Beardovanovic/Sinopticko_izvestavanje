@@ -316,13 +316,6 @@
      "required": true
     },
     {
-     "id": "times",
-     "label": "puta.",
-     "label_en": "times.",
-     "type": "header",
-     "required": true
-    },
-    {
      "id": "histologic_tumor_type_and_subtype",
      "label": "Histološki tip(ovi) i podtip(ovi) tumora",
      "label_en": "Histologic Tumor Type(s) and Subtype(s)",

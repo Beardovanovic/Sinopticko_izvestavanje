@@ -577,6 +577,11 @@
        "id": "via_percentage",
        "label": "Preko procenta",
        "label_en": "Via percentage"
+      },
+      {
+       "id": "via_dimension",
+       "label": "Preko dimenzije",
+       "label_en": "Via dimension"
       }
      ]
     },
@@ -662,27 +667,13 @@
      ]
     },
     {
-     "id": "and_or",
-     "label": "i/ili",
-     "label_en": "and / or",
-     "type": "choice",
-     "required": true,
-     "options": [
-      {
-       "id": "via_dimension",
-       "label": "Preko dimenzije",
-       "label_en": "Via dimension"
-      }
-     ]
-    },
-    {
      "id": "greatest_dimension_of_dominant_nodule_in",
      "label": "Najveća dimenzija dominantnog čvora u milimetrima (mm)",
      "label_en": "Greatest Dimension of Dominant Nodule in Millimeters (mm)",
      "type": "number",
      "required": true,
      "show_if": {
-      "item": "and_or",
+      "item": "tumor_quantitation",
       "in": [
        "via_dimension"
       ]
@@ -696,7 +687,7 @@
      "type": "text",
      "required": false,
      "show_if": {
-      "item": "and_or",
+      "item": "tumor_quantitation",
       "in": [
        "via_dimension"
       ]

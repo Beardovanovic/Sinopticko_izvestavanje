@@ -1056,13 +1056,6 @@
    "title": "pTNM klasifikacija (AJCC verzija 9)",
    "items": [
     {
-     "id": "involvement_must_be_microscopically_conf",
-     "label": "Zahvatanje treba, ako je moguće, mikroskopski potvrditi u patološkom stadijumiranju.",
-     "label_en": "Involvement must be microscopically confirmed in pathological staging, if possible.",
-     "type": "header",
-     "required": true
-    },
-    {
      "id": "modified_classification",
      "label": "Modifikovana klasifikacija",
      "label_en": "Modified Classification",

@@ -258,13 +258,6 @@
      }
     },
     {
-     "id": "per_ajcc_staging_manual_tumor_size_is_re",
-     "label": "Prema AJCC priručniku za stadijumiranje, veličina tumora se navodi u centimetrima.",
-     "label_en": "Per AJCC Staging Manual, Tumor Size is reported in Centimeters.",
-     "type": "header",
-     "required": true
-    },
-    {
      "id": "all_dimensions_are_important_see_definit",
      "label": "Sve dimenzije su važne; videti definiciju „površinski invazivnog skvamocelularnog karcinoma” pod T1a1 / IA1",
      "label_en": "All dimensions are important; see definition for “superficially invasive squamous cell carcinoma” under T1a1 / IA1",

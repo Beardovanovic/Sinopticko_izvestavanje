@@ -4,7 +4,7 @@ Desktop aplikacija za sinoptičko izveštavanje u patologiji tumora, zasnovana n
 protokolima College of American Pathologists (CAP). Interfejs i izveštaji su na
 srpskom jeziku (latinica).
 
-**Verzija 0.7** — pregled promena po verzijama: [CHANGELOG.md](CHANGELOG.md).
+**Verzija 0.8** — pregled promena po verzijama: [CHANGELOG.md](CHANGELOG.md).
 
 Aplikacija sadrži **102 protokola** – praktično ceo CAP katalog (resekcije, biopsije i biomarker šabloni).
 Dva protokola su ručno izrađena i stručno doterana; ostalih 100 je automatski preuzeto iz CAP Word šablona
@@ -75,7 +75,12 @@ Podaci se čuvaju lokalno u `%APPDATA%\IOV\Sinoptik\sinoptik.db` (SQLite).
   predlozi za pT, pN i **pM** (pM iz zahvaćenih udaljenih mesta).
 - **AJCC / UICC napomene** (zeleno, ispod pT/pN/pM): gde se izdanje TNM u CAP protokolu razlikuje od najnovijeg
   AJCC (8. izdanje / verzija 9) ili UICC TNM 9 (od 1.1.2026). Izvori i tekstovi: `sinoptik/staging_notes.py`.
-- **Prošireni TNM** (opciono, *Prikaz u izveštaju ▾ → Prošireni TNM*): drugi red sa UICC deskriptorima
+- **FIGO stadijum – predlog** u ginekološkim protokolima (grlić, endometrijum FIGO 2009 i 2023, jajnik, vulva,
+  vagina, sarkomi materice, trofoblastne neoplazme) iz pTNM i ostalih unetih parametara.
+- **Kalkulatori u konvertovanim protokolima** (`sinoptik/autocalc.py`): ISUP gradusna grupa iz Gleason obrazaca,
+  FNCLCC gradus, GIST rizik i gradus, WHO gradus NET-a, Nottingham (biopsija dojke), pT iz veličine / dubine /
+  proširenosti i pN iz broja čvorova za većinu organa. Svaki predlog navodi na osnovu čega je izračunat.
+- **Prošireni TNM** (podrazumevano uključen, spojeni zapis; *Prikaz u izveštaju ▾ → Prošireni TNM*): drugi red sa UICC deskriptorima
   L (limfna), V (venska), Pn (perineuralna invazija), G (gradus), R (rezidualni tumor na resekcionim marginama)
   i faktorima specifičnim za organ. Primer (kolorektum): `pT4bN2aM1c L1 V1 Pn1 G3 R0 | Bd3 TD2 pMMR`
   ili kompaktno `pT4bN2aM1cL1V1Pn1G3R0Bd3TD2pMMR`. Kada CAP ne razdvaja limfnu i vensku invaziju, piše se `LV1`
@@ -138,8 +143,8 @@ Naziv, oblast i tip (resekcija/biopsija/biomarkeri) protokola podešavaju se u t
 - Prevod protokola na srpski je radna verzija i treba ga stručno pregledati; to posebno važi za 100 automatski
   konvertovanih protokola (mašinski raščlanjena struktura – uslovna pitanja, ugnježdene opcije – i mašinski prevod).
   Najviše provere traže biomarker i hematološki šabloni (najsloženija struktura).
-- Kalkulatori predloga (gradus, pT, pN…) postoje samo za dojku i kolorektum; u ostalim protokolima pT/pN se biraju ručno,
-  a pTNM red se sastavlja automatski.
+- Kalkulatori pokrivaju najčešće kriterijume; gde CAP/AJCC definicija zavisi od podataka kojih nema u obrascu
+  (npr. pluća – pleura i bronh, pankreas – krvni sudovi), predlog to navodi i treba ga proveriti.
 
 ## Licenca CAP sadržaja
 

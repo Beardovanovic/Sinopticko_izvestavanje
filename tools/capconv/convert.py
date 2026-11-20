@@ -90,8 +90,9 @@ def merge_continuations(lines):
             t = t[1:]
         code_like = re.match(r"(y?p[A-Z0-9]|ki-?67|c[A-Z]|r?y?c?p?[TNM]\d|n=|e\.g\.)", t, re.I) is not None and not t[:1] in "(["
         prev_open = bool(out) and (re.search(r"[,/(–-]$|\b(of|and|or|the|with|without|to|in|a|an|for|by|from|on|than|as)$", out[-1][1]) is not None)
-        starts_lower = ((t[:1].islower() and not code_like and prev_open)
-                        or (t[:1] in ")]" ) or (t[:1] == "(" and re.match(r"\((select|specify|see|if|including|e\.g)", t, re.I)))
+        prev_is_opt = bool(out) and out[-1][1].startswith("___")
+        starts_lower = ((t[:1].islower() and not code_like and (prev_open or prev_is_opt))
+                        or (t[:1] in ")]" ) or (t[:1] == "(" and (prev_is_opt or re.match(r"\((select|specify|see|if|including|e\.g)", t, re.I))))
         only_blank = re.fullmatch(r"_{3,}\s*(%|mm|cm|cm2|mm2|g|cells?|mitoses|hours?|days?)?\s*", t) is not None
         if (cont or starts_lower or only_blank) and out and not (t.startswith("___") and not only_blank):
             out[-1] = (out[-1][0], out[-1][1] + " " + t)
@@ -107,7 +108,7 @@ def is_section(t: str) -> bool:
     return len(letters) >= 4 and t.upper() == t and not t.startswith(("___", "+", "#")) and len(t) < 70
 
 
-TNM_GROUP = re.compile(r"^y?p?[TNM][0-9]?[a-z]?\d?\s*:")
+TNM_GROUP = re.compile(r"^(y?p?[TNM][0-9]?[a-z]?\d?|[IV]{1,3}[A-C]?\d?)\s*:")
 
 
 def parse_option(t: str):
@@ -162,7 +163,7 @@ def convert(path: Path) -> dict | None:
         cur_sec = {"title_en": name, "items": [], "_note": None}
         sections.append(cur_sec)
 
-    for lvl, t in lines:
+    for li, (lvl, t) in enumerate(lines):
         if t.startswith(SKIP_PREFIXES):
             stats["display_lines"] += 1
             continue
@@ -200,7 +201,10 @@ def convert(path: Path) -> dict | None:
         # group label inside pTNM option lists (e.g. "pT1: Tumor invades ...")
         if qstack and TNM_GROUP.match(t) and not t.startswith("+"):
             continue
-        is_q_like = t.startswith("+") or NOTE_RE.search(t) or BLANK.search(t) or len(t) < 120
+        sentence = t.endswith(".") and not BLANK.search(t) and not NOTE_RE.search(t) and not t.startswith("+")
+        nxt = lines[li + 1][1] if li + 1 < len(lines) else ""
+        is_q_like = (t.startswith("+") or NOTE_RE.search(t) or BLANK.search(t) or len(t) < 120) \
+            and not (sentence and not nxt.startswith("___"))
         if not is_q_like:
             stats["display_lines"] += 1
             continue

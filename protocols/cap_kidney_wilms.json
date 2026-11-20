@@ -13,19 +13,6 @@
  "notes": {},
  "sections": [
   {
-   "id": "specimen",
-   "title": "Preparat",
-   "items": [
-    {
-     "id": "for_bilateral_tumors_complete_a_separate",
-     "label": "Kod obostranih tumora popuniti poseban protokol za svaki bubreg.",
-     "label_en": "For bilateral tumors, complete a separate checklist for each kidney.",
-     "type": "header",
-     "required": true
-    }
-   ]
-  },
-  {
    "id": "expert_consultation",
    "title": "Ekspertska konsultacija",
    "items": [
@@ -1295,19 +1282,6 @@
      ]
     },
     {
-     "id": "each_side_should_be_staged_separately_in",
-     "label": "Svaku stranu treba stadijumirati posebno, u posebnim sinoptičkim izveštajima, prema navedenim kriterijumima, kao stadijum I do IV.",
-     "label_en": "Each side should be staged separately in separate case summaries, according to above criteria, as stage I through IV.",
-     "type": "header",
-     "required": true,
-     "show_if": {
-      "item": "staging_system",
-      "in": [
-       "cog"
-      ]
-     }
-    },
-    {
      "id": "specify",
      "label": "Navesti (oba)",
      "label_en": "Specify (both)",
@@ -1487,7 +1461,7 @@
      ]
     },
     {
-     "id": "each_side_should_be_staged_separately_in_2",
+     "id": "each_side_should_be_staged_separately_in",
      "label": "Svaku stranu treba stadijumirati posebno, u posebnim sinoptičkim izveštajima, prema navedenim kriterijumima, kao stadijum I do IV)",
      "label_en": "Each side should be staged separately in separate case summaries, according to above criteria, as stage I through IV)",
      "type": "header",

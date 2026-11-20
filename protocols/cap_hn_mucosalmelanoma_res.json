@@ -2404,13 +2404,6 @@
    "title": "Posebne studije",
    "items": [
     {
-     "id": "pending_biomarker_studies_should_be_list",
-     "label": "Analize biomarkera u toku treba navesti u odeljku Komentari ovog izveštaja.",
-     "label_en": "Pending biomarker studies should be listed in the Comments section of this report.",
-     "type": "header",
-     "required": true
-    },
-    {
      "id": "specify_test_and_results",
      "label": "Navesti test i rezultate (ponoviti po potrebi)",
      "label_en": "Specify Test and Results (repeat as needed)",

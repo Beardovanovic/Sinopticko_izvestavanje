@@ -296,19 +296,22 @@ def tnm_core(protocol, a) -> str | None:
     pm_category, modified_classification); the first visible answered pT item wins."""
     excluded = set(a.get("_excluded") or [])
 
-    def code(*prefixes):
+    def code(letter):
+        # any visible, answered item whose option codes are pT… / pN… / pM…
         for sec in protocol.sections:
             for it in sec.items:
-                if not any(it.id == p or it.id.startswith(p + "_") for p in prefixes):
+                if it.id in excluded or not isinstance(a.get(it.id), str):
                     continue
-                if it.id in excluded or not protocol.is_visible(it, a):
+                if not any((o.code or "").startswith("p" + letter) for o in it.options):
                     continue
-                opt = it.option(a.get(it.id) or "") if isinstance(a.get(it.id), str) else None
+                if not protocol.is_visible(it, a):
+                    continue
+                opt = it.option(a[it.id])
                 if opt and opt.code:
                     return opt.code
         return ""
 
-    pt, pn = code("pt", "pt_category"), code("pn", "pn_category")
+    pt, pn = code("T"), code("N")
     if not pt and not pn:
         return None
     mods = []
@@ -318,7 +321,7 @@ def tnm_core(protocol, a) -> str | None:
     prefix = "".join(m for m in ("r", "y") if m in mods)
     t_suffix = "(m)" if a.get("t_suffix") == "m" else ""
     n_suffix = "".join(f"({s})" for s in ("sn", "f") if s in (a.get("n_suffix") or []))
-    pm = code("pm", "pm_category")
+    pm = code("M")
     return compact_tnm(prefix, pt + t_suffix if pt else "", pn + n_suffix if pn else "", pm)
 
 
@@ -404,7 +407,7 @@ def _pn(sel):
 
 def _grade(sel):
     for s in sel:
-        m = re.match(r"^g([1-4x])", s)
+        m = re.match(r"^(?:figo_)?(?:g|grade_)([1-4x])(?:_|$)", s)
         if m:
             return ["G" + m.group(1).upper()]
     return []

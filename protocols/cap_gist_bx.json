@@ -13,19 +13,6 @@
  "notes": {},
  "sections": [
   {
-   "id": "specimen",
-   "title": "Preparat",
-   "items": [
-    {
-     "id": "this_case_summary_is_recommended_for_rep",
-     "label": "Ovaj sinoptički obrazac se preporučuje za izveštavanje o biopsijama, ali nije obavezan za potrebe akreditacije.",
-     "label_en": "This case summary is recommended for reporting biopsy specimens, but is not required for accreditation purposes.",
-     "type": "header",
-     "required": true
-    }
-   ]
-  },
-  {
    "id": "clinical",
    "title": "Klinički podaci",
    "items": [
@@ -623,13 +610,6 @@
    "id": "special_studies",
    "title": "Posebne studije",
    "items": [
-    {
-     "id": "the_cap_gist_biomarker_template_can_be_u",
-     "label": "Za izveštavanje o biomarkerima može se koristiti CAP GIST Biomarker šablon.",
-     "label_en": "The CAP GIST Biomarker Template can be used for reporting biomarkers.",
-     "type": "header",
-     "required": true
-    },
     {
      "id": "immunohistochemical_studies",
      "label": "Imunohistohemijske analize",

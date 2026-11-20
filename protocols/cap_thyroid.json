@@ -471,48 +471,66 @@
       },
       {
        "id": "malignant_follicular_cell_deri_31",
-       "label": "Maligne neoplazme štitaste žlezde poreklom od folikulskih ćelija – diferentovani karcinom štitaste žlezde visokog gradusa poreklom od folikulskih ćelija – invazivni inkapsulirani folikularni varijant papilarnog karcinoma štitaste žlezde visokog gradusa (navesti",
-       "label_en": "Malignant follicular cell-derived thyroid neoplasms – high-grade follicular cell-derived differentiated thyroid carcinoma – high-grade invasive encapsulated follicular variant papillary thyroid carcinoma (specify"
+       "label": "Maligne neoplazme štitaste žlezde poreklom od folikulskih ćelija – diferentovani karcinom štitaste žlezde visokog gradusa poreklom od folikulskih ćelija – invazivni inkapsulirani folikularni varijant papilarnog karcinoma štitaste žlezde visokog gradusa (navesti podtip)",
+       "label_en": "Malignant follicular cell-derived thyroid neoplasms – high-grade follicular cell-derived differentiated thyroid carcinoma – high-grade invasive encapsulated follicular variant papillary thyroid carcinoma (specify subtype)",
+       "input": "text"
       },
       {
        "id": "malignant_follicular_cell_deri_32",
+       "label": "Maligne neoplazme štitaste žlezde poreklom od folikulskih ćelija – diferentovani karcinom štitaste žlezde visokog gradusa poreklom od folikulskih ćelija – papilarni karcinom štitaste žlezde visokog gradusa (navesti podtip)",
+       "label_en": "Malignant follicular cell-derived thyroid neoplasms – high-grade follicular cell-derived differentiated thyroid carcinoma – high-grade papillary thyroid carcinoma (specify subtype)",
+       "input": "text"
+      },
+      {
+       "id": "malignant_follicular_cell_deri_33",
+       "label": "Maligne neoplazme štitaste žlezde poreklom od folikulskih ćelija – diferentovani karcinom štitaste žlezde visokog gradusa poreklom od folikulskih ćelija – onkocitni karcinom štitaste žlezde visokog gradusa (navesti podtip)",
+       "label_en": "Malignant follicular cell-derived thyroid neoplasms – high-grade follicular cell-derived differentiated thyroid carcinoma – high-grade oncocytic carcinoma of the thyroid (specify subtype)",
+       "input": "text"
+      },
+      {
+       "id": "malignant_follicular_cell_deri_34",
+       "label": "Maligne neoplazme štitaste žlezde poreklom od folikulskih ćelija – diferentovani karcinom štitaste žlezde visokog gradusa poreklom od folikulskih ćelija – diferentovani karcinom štitaste žlezde visokog gradusa, NOS",
+       "label_en": "Malignant follicular cell-derived thyroid neoplasms – high-grade follicular cell-derived differentiated thyroid carcinoma – high-grade differentiated thyroid carcinoma, NOS"
+      },
+      {
+       "id": "malignant_follicular_cell_deri_35",
        "label": "Maligne neoplazme štitaste žlezde poreklom od folikulskih ćelija – slabo diferentovani karcinom štitaste žlezde – slabo diferentovani karcinom štitaste žlezde, NOS",
        "label_en": "Malignant follicular cell-derived thyroid neoplasms – poorly differentiated thyroid carcinoma – poorly differentiated thyroid carcinoma, NOS"
       },
       {
-       "id": "malignant_follicular_cell_deri_33",
+       "id": "malignant_follicular_cell_deri_36",
        "label": "Maligne neoplazme štitaste žlezde poreklom od folikulskih ćelija – slabo diferentovani karcinom štitaste žlezde – onkocitni slabo diferentovani karcinom štitaste žlezde",
        "label_en": "Malignant follicular cell-derived thyroid neoplasms – poorly differentiated thyroid carcinoma – oncocytic poorly differentiated thyroid carcinoma"
       },
       {
-       "id": "malignant_follicular_cell_deri_34",
+       "id": "malignant_follicular_cell_deri_37",
        "label": "Maligne neoplazme štitaste žlezde poreklom od folikulskih ćelija – slabo diferentovani karcinom štitaste žlezde – slabo diferentovani karcinom štitaste žlezde, drugo (navesti)",
        "label_en": "Malignant follicular cell-derived thyroid neoplasms – poorly differentiated thyroid carcinoma – poorly differentiated thyroid carcinoma, other (specify)",
        "input": "text"
       },
       {
-       "id": "malignant_follicular_cell_deri_35",
+       "id": "malignant_follicular_cell_deri_38",
        "label": "Maligne neoplazme štitaste žlezde poreklom od folikulskih ćelija – anaplastični karcinom štitaste žlezde poreklom od folikulskih ćelija – anaplastični karcinom štitaste žlezde, NOS",
        "label_en": "Malignant follicular cell-derived thyroid neoplasms – anaplastic follicular cell-derived thyroid carcinoma – anaplastic thyroid carcinoma, NOS"
       },
       {
-       "id": "malignant_follicular_cell_deri_36",
+       "id": "malignant_follicular_cell_deri_39",
        "label": "Maligne neoplazme štitaste žlezde poreklom od folikulskih ćelija – anaplastični karcinom štitaste žlezde poreklom od folikulskih ćelija – anaplastični karcinom štitaste žlezde, fokalna ili manja komponenta bez ekstratiroidnog širenja",
        "label_en": "Malignant follicular cell-derived thyroid neoplasms – anaplastic follicular cell-derived thyroid carcinoma – anaplastic thyroid carcinoma, focal or minor component without extrathyroidal extension"
       },
       {
-       "id": "malignant_follicular_cell_deri_37",
+       "id": "malignant_follicular_cell_deri_40",
        "label": "Maligne neoplazme štitaste žlezde poreklom od folikulskih ćelija – anaplastični karcinom štitaste žlezde poreklom od folikulskih ćelija – anaplastični karcinom štitaste žlezde, dominantna komponenta",
        "label_en": "Malignant follicular cell-derived thyroid neoplasms – anaplastic follicular cell-derived thyroid carcinoma – anaplastic thyroid carcinoma, major component"
       },
       {
-       "id": "malignant_follicular_cell_deri_38",
+       "id": "malignant_follicular_cell_deri_41",
        "label": "Maligne neoplazme štitaste žlezde poreklom od folikulskih ćelija – anaplastični karcinom štitaste žlezde poreklom od folikulskih ćelija – drugi anaplastični karcinom štitaste žlezde poreklom od folikulskih ćelija (navesti)",
        "label_en": "Malignant follicular cell-derived thyroid neoplasms – anaplastic follicular cell-derived thyroid carcinoma – other anaplastic follicular cell-derived thyroid carcinoma (specify)",
        "input": "text"
       },
       {
-       "id": "malignant_follicular_cell_deri_39",
+       "id": "malignant_follicular_cell_deri_42",
        "label": "Maligne neoplazme štitaste žlezde poreklom od folikulskih ćelija – druga maligna neoplazma štitaste žlezde poreklom od folikulskih ćelija (navesti)",
        "label_en": "Malignant follicular cell-derived thyroid neoplasms – other malignant follicular cell-derived thyroid neoplasm (specify)",
        "input": "text"
@@ -623,46 +641,6 @@
        "label": "Maligna neoplazma štitaste žlezde, tip se ne može odrediti",
        "label_en": "Malignant thyroid neoplasm, type cannot be determined",
        "input": "text"
-      }
-     ]
-    },
-    {
-     "id": "subtype",
-     "label": "podtip)",
-     "label_en": "subtype)",
-     "type": "choice",
-     "required": true,
-     "show_if": {
-      "item": "histologic_tumor_types_and_subtypes",
-      "in": [
-       "malignant_follicular_cell_deri_30",
-       "malignant_follicular_cell_deri_31"
-      ]
-     },
-     "options": [
-      {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
-      },
-      {
-       "id": "high_grade_papillary_thyroid_c",
-       "label": "Papilarni karcinom štitaste žlezde visokog gradusa (navesti podtip)",
-       "label_en": "High-grade papillary thyroid carcinoma (specify subtype)",
-       "input": "text"
-      },
-      {
-       "id": "high_grade_oncocytic_carcinoma",
-       "label": "Onkocitni karcinom štitaste žlezde visokog gradusa (navesti podtip)",
-       "label_en": "High-grade oncocytic carcinoma of the thyroid (specify subtype)",
-       "input": "text"
-      },
-      {
-       "id": "high_grade_differentiated_thyr",
-       "label": "Diferentovani karcinom štitaste žlezde visokog gradusa, NOS",
-       "label_en": "High-grade differentiated thyroid carcinoma, NOS"
       }
      ]
     },
@@ -958,76 +936,29 @@
       },
       {
        "id": "present_clinical_macroscopic_a_2",
-       "label": "Prisutno, klinički / makroskopski I histološki potvrđeno – invadira potkožna meka tkiva, larinks, traheju, jednjak ili povratni laringealni nerv",
-       "label_en": "Present, clinical / macroscopic AND histologically confirmed – invading subcutaneous soft tissues, larynx, trachea, esophagus or recurrent laryngeal nerve"
+       "label": "Prisutno, klinički / makroskopski I histološki potvrđeno – invadira potkožna meka tkiva, larinks, traheju, jednjak ili povratni laringealni nerv (tj. pT4a)",
+       "label_en": "Present, clinical / macroscopic AND histologically confirmed – invading subcutaneous soft tissues, larynx, trachea, esophagus or recurrent laryngeal nerve (i.e., pT4a)"
+      },
+      {
+       "id": "present_clinical_macroscopic_a_3",
+       "label": "Prisutno, klinički / makroskopski I histološki potvrđeno – invadira prevertebralnu fasciju ili obuhvata karotidnu arteriju ili medijastinalne krvne sudove (tj. pT4b)",
+       "label_en": "Present, clinical / macroscopic AND histologically confirmed – invading prevertebral fascia or encasing the carotid artery or mediastinal vessels (i.e., pT4b)"
       },
       {
        "id": "margins_involved_by_the_tumor",
-       "label": "Margine zahvaćene tumorom, bez mikroskopskog ekstratiroidnog širenja (invazije pretiroidnih mišića)",
-       "label_en": "Margins involved by the tumor, no microscopic extrathyroidal extension (strap muscle invasion) is"
-      }
-     ]
-    },
-    {
-     "id": "item",
-     "label": "(tj. pT4a)",
-     "label_en": "(i.e., pT4a)",
-     "type": "choice",
-     "required": true,
-     "show_if": {
-      "item": "extrathyroidal_extension",
-      "in": [
-       "present_clinical_macroscopic_a",
-       "present_clinical_macroscopic_a_2"
-      ]
-     },
-     "options": [
-      {
-       "id": "invading_prevertebral_fascia_o",
-       "label": "Invadira prevertebralnu fasciju ili obuhvata karotidnu arteriju ili medijastinalne krvne sudove (tj. pT4b)",
-       "label_en": "Invading prevertebral fascia or encasing the carotid artery or mediastinal vessels (i.e., pT4b)"
-      }
-     ]
-    },
-    {
-     "id": "noted_in_the_sections_examined_and_no_cl",
-     "label": "uočeno na pregledanim presecima, bez kliničkih (intraoperativnih i/ili radioloških) ili makroskopskih",
-     "label_en": "noted in the sections examined, and no clinical (intraoperative and / or radiologic) or macroscopic",
-     "type": "header",
-     "required": true
-    },
-    {
-     "id": "evidence_of_extrathyroidal_extension",
-     "label": "dokaz ekstratiroidnog širenja",
-     "label_en": "evidence of extrathyroidal extension",
-     "type": "choice",
-     "required": true,
-     "options": [
-      {
-       "id": "margins_involved_by_the_tumor",
-       "label": "Margine zahvaćene tumorom, bez makroskopskog / mikroskopskog ekstratiroidnog širenja (pretiroidni",
-       "label_en": "Margins involved by the tumor, no macroscopic / microscopic extrathyroidal extension (strap"
-      }
-     ]
-    },
-    {
-     "id": "muscle_is_noted_in_the_sections_examined",
-     "label": "mišića) je uočeno na pregledanim presecima, uz kliničke (intraoperativne i/ili radiološke) dokaze ekstratiroidnog širenja (navesti)",
-     "label_en": "muscle) is noted in the sections examined, and clinical (intraoperative and / or radiologic) evidence of extrathyroidal extension (specify)",
-     "type": "choice",
-     "required": true,
-     "options": [
-      {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "label": "Margine zahvaćene tumorom, bez mikroskopskog ekstratiroidnog širenja (invazije pretiroidnih mišića) na pregledanim presecima, bez kliničkih (intraoperativnih i/ili radioloških) ili makroskopskih dokaza ekstratiroidnog širenja",
+       "label_en": "Margins involved by the tumor, no microscopic extrathyroidal extension (strap muscle invasion) is noted in the sections examined, and no clinical (intraoperative and / or radiologic) or macroscopic evidence of extrathyroidal extension"
       },
       {
-       "id": "margins_involved_by_the_tumor",
-       "label": "Margine zahvaćene tumorom, bez makroskopskog / mikroskopskog ekstratiroidnog širenja (pretiroidni",
-       "label_en": "Margins involved by the tumor, no macroscopic / microscopic extrathyroidal extension (strap"
+       "id": "margins_involved_by_the_tumor_2",
+       "label": "Margine zahvaćene tumorom, bez makroskopskog / mikroskopskog ekstratiroidnog širenja (pretiroidni mišići) na pregledanim presecima, uz kliničke (intraoperativne i/ili radiološke) dokaze ekstratiroidnog širenja (navesti)",
+       "label_en": "Margins involved by the tumor, no macroscopic / microscopic extrathyroidal extension (strap muscle) is noted in the sections examined, and clinical (intraoperative and / or radiologic) evidence of extrathyroidal extension (specify)",
+       "input": "text"
+      },
+      {
+       "id": "margins_involved_by_the_tumor_3",
+       "label": "Margine zahvaćene tumorom, bez makroskopskog / mikroskopskog ekstratiroidnog širenja (invazije pretiroidnih mišića) na pregledanim presecima, bez dokumentovanih intraoperativnih i/ili radioloških podataka o ekstratiroidnom širenju",
+       "label_en": "Margins involved by the tumor, no macroscopic / microscopic extrathyroidal extension (strap muscle invasion) is noted in the sections examined, and no documented data available for intraoperative and / or radiologic evidence of extrathyroidal extension"
       },
       {
        "id": "other",
@@ -1690,22 +1621,9 @@
      ]
     },
     {
-     "id": "pt_category_2",
+     "id": "there_is_no_category_of_carcinoma_in_sit",
      "label": "pT kategorija",
      "label_en": "pT Category",
-     "type": "header",
-     "required": true,
-     "show_if": {
-      "item": "pt_category",
-      "in": [
-       "for_malignant_follicular_cell"
-      ]
-     }
-    },
-    {
-     "id": "there_is_no_category_of_carcinoma_in_sit",
-     "label": "Kod karcinoma štitaste žlezde ne postoji kategorija karcinoma in situ (pTis).",
-     "label_en": "There is no category of carcinoma in situ (pTis) relative to carcinomas of thyroid gland.",
      "type": "choice",
      "required": true,
      "show_if": {
@@ -1714,26 +1632,31 @@
        "for_malignant_follicular_cell"
       ]
      },
+     "hint": "Kod karcinoma štitaste žlezde ne postoji kategorija karcinoma in situ (pTis).",
      "options": [
       {
        "id": "pt_not_assigned",
        "label": "pT nije dodeljen (ne može se odrediti na osnovu dostupnih patoloških podataka)",
-       "label_en": "pT not assigned (cannot be determined based on available pathological information)"
+       "label_en": "pT not assigned (cannot be determined based on available pathological information)",
+       "code": "pTX"
       },
       {
        "id": "pt0_no_evidence_of_primary_tum",
        "label": "pT0: nema dokaza primarnog tumora",
-       "label_en": "pT0: No evidence of primary tumor"
+       "label_en": "pT0: No evidence of primary tumor",
+       "code": "pT0"
       },
       {
        "id": "pt1a_tumor_less_than_or_equal",
        "label": "pT1a: tumor manji od ili jednak 1 cm u najvećoj dimenziji, ograničen na štitastu žlezdu",
-       "label_en": "pT1a: Tumor less than or equal to 1 cm in greatest dimension, limited to the thyroid."
+       "label_en": "pT1a: Tumor less than or equal to 1 cm in greatest dimension, limited to the thyroid.",
+       "code": "pT1a"
       },
       {
        "id": "pt1b_tumor_greater_than_1_cm_b",
        "label": "pT1b: tumor veći od 1 cm, ali manji od ili jednak 2 cm u najvećoj dimenziji, ograničen na štitastu žlezdu",
-       "label_en": "pT1b: Tumor greater than 1 cm but less than or equal to 2 cm in greatest dimension, limited to the thyroid"
+       "label_en": "pT1b: Tumor greater than 1 cm but less than or equal to 2 cm in greatest dimension, limited to the thyroid",
+       "code": "pT1b"
       },
       {
        "id": "pt1",
@@ -1743,17 +1666,20 @@
       {
        "id": "pt2_tumor_greater_than_2_cm_bu",
        "label": "pT2: tumor veći od 2 cm, ali manji od ili jednak 4 cm u najvećoj dimenziji, ograničen na štitastu žlezdu",
-       "label_en": "pT2: Tumor greater than 2 cm but less than or equal to 4 cm in greatest dimension, limited to thyroid"
+       "label_en": "pT2: Tumor greater than 2 cm but less than or equal to 4 cm in greatest dimension, limited to thyroid",
+       "code": "pT2"
       },
       {
        "id": "pt3a_tumor_greater_than_4_cm_l",
        "label": "pT3a: tumor veći od 4 cm, ograničen na štitastu žlezdu",
-       "label_en": "pT3a: Tumor greater than 4 cm limited to the thyroid"
+       "label_en": "pT3a: Tumor greater than 4 cm limited to the thyroid",
+       "code": "pT3a"
       },
       {
        "id": "pt3b_gross_extrathyroidal_exte",
        "label": "pT3b: makroskopsko ekstratiroidno širenje koje invadira samo pretiroidne mišiće (sternohioidni, sternotiroidni, tirohioidni ili omohioidni) kod tumora bilo koje veličine",
-       "label_en": "pT3b: Gross extrathyroidal extension invading only strap muscles (sternohyoid, sternothyroid, thyrohyoid, or omohyoid muscles) from a tumor of any size"
+       "label_en": "pT3b: Gross extrathyroidal extension invading only strap muscles (sternohyoid, sternothyroid, thyrohyoid, or omohyoid muscles) from a tumor of any size",
+       "code": "pT3b"
       },
       {
        "id": "pt3",
@@ -1763,12 +1689,14 @@
       {
        "id": "pt4a_gross_extrathyroidal_exte",
        "label": "pT4a: makroskopsko ekstratiroidno širenje koje invadira potkožna meka tkiva, larinks, traheju, jednjak ili povratni laringealni nerv, kod tumora bilo koje veličine",
-       "label_en": "pT4a: Gross extrathyroidal extension invading subcutaneous soft tissues, larynx, trachea, esophagus, or recurrent laryngeal nerve from a tumor of any size"
+       "label_en": "pT4a: Gross extrathyroidal extension invading subcutaneous soft tissues, larynx, trachea, esophagus, or recurrent laryngeal nerve from a tumor of any size",
+       "code": "pT4a"
       },
       {
        "id": "pt4b_gross_extrathyroidal_exte",
        "label": "pT4b: makroskopsko ekstratiroidno širenje koje invadira prevertebralnu fasciju ili obuhvata karotidnu arteriju ili medijastinalne krvne sudove, kod tumora bilo koje veličine",
-       "label_en": "pT4b: Gross extrathyroidal extension invading prevertebral fascia or encasing the carotid artery or mediastinal vessels from a tumor of any size"
+       "label_en": "pT4b: Gross extrathyroidal extension invading prevertebral fascia or encasing the carotid artery or mediastinal vessels from a tumor of any size",
+       "code": "pT4b"
       },
       {
        "id": "pt4",
@@ -1860,54 +1788,29 @@
       },
       {
        "id": "pt3b_tumor_of_any_size_with_gr",
-       "label": "pT3b: tumor bilo koje veličine sa makroskopskim ekstratiroidnim širenjem koje invadira samo pretiroidne mišiće",
-       "label_en": "pT3b: Tumor of any size with gross extrathyroidal extension invading only strap muscles",
+       "label": "pT3b: tumor bilo koje veličine sa makroskopskim ekstratiroidnim širenjem koje invadira samo pretiroidne mišiće (sternohioidni, sternotiroidni, tirohioidni ili omohioidni)",
+       "label_en": "pT3b: Tumor of any size with gross extrathyroidal extension invading only strap muscles (sternohyoid, sternothyroid, thyrohyoid or omohyoid muscles)",
        "code": "pT3b"
-      }
-     ]
-    },
-    {
-     "id": "item_2",
-     "label": "(sternohioidni, sternotiroidni, tirohioidni ili omohioidni mišić)",
-     "label_en": "(sternohyoid, sternothyroid, thyrohyoid or omohyoid muscles)",
-     "type": "choice",
-     "required": true,
-     "show_if": {
-      "item": "pt_category",
-      "in": [
-       "for_medullary_thyroid_carcinom"
-      ]
-     },
-     "options": [
+      },
       {
        "id": "pt3",
        "label": "pT3 (potkategorija se ne može odrediti)",
-       "label_en": "pT3 (subcategory cannot be determined)"
+       "label_en": "pT3 (subcategory cannot be determined)",
+       "code": "pT3"
       },
       {
        "id": "pt4a_moderately_advanced_disea",
        "label": "pT4a: umereno uznapredovala bolest; tumor bilo koje veličine sa makroskopskim ekstratiroidnim širenjem u okolna tkiva vrata, uključujući potkožno meko tkivo, larinks, traheju, jednjak ili povratni laringealni nerv",
-       "label_en": "pT4a: Moderately advanced disease; tumor of any size with gross extrathyroidal extension into the nearby tissues of the neck, including subcutaneous soft tissue, larynx, trachea, esophagus, or recurrent laryngeal nerve"
+       "label_en": "pT4a: Moderately advanced disease; tumor of any size with gross extrathyroidal extension into the nearby tissues of the neck, including subcutaneous soft tissue, larynx, trachea, esophagus, or recurrent laryngeal nerve",
+       "code": "pT4a"
       },
       {
        "id": "pt4b_very_advanced_disease_tum",
-       "label": "pT4b: veoma uznapredovala bolest; tumor bilo koje veličine sa širenjem prema kičmi ili u okolne",
-       "label_en": "pT4b: Very advanced disease; tumor of any size with extension toward the spine or into nearby"
+       "label": "pT4b: veoma uznapredovala bolest; tumor bilo koje veličine sa širenjem prema kičmi ili u okolne velike krvne sudove, makroskopsko ekstratiroidno širenje koje invadira prevertebralnu fasciju ili obuhvata karotidnu arteriju ili medijastinalne krvne sudove",
+       "label_en": "pT4b: Very advanced disease; tumor of any size with extension toward the spine or into nearby large blood vessels, gross extrathyroidal extension invading the prevertebral fascia, or encasing the",
+       "code": "pT4b"
       }
      ]
-    },
-    {
-     "id": "large_blood_vessels_gross_extrathyroidal",
-     "label": "veliki krvni sudovi, makroskopsko ekstratiroidno širenje koje invadira prevertebralnu fasciju ili obuhvata",
-     "label_en": "large blood vessels, gross extrathyroidal extension invading the prevertebral fascia, or encasing the",
-     "type": "header",
-     "required": true,
-     "show_if": {
-      "item": "pt_category",
-      "in": [
-       "for_medullary_thyroid_carcinom"
-      ]
-     }
     },
     {
      "id": "carotid_artery_or_mediastinal_vessels",

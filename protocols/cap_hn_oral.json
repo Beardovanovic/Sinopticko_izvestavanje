@@ -5,7 +5,7 @@
  "source": "CAP HN.Oral 4.3.0.0",
  "version": "4.3.0.0-sr1-auto",
  "staging": "AJCC 8",
- "summary": null,
+ "summary": "tnm",
  "category": "Glava i vrat",
  "kind": "Resekcija",
  "cap_file": "HN.Oral_4.3.0.0.REL_CAPCP.docx",
@@ -1868,53 +1868,54 @@
      ]
     },
     {
-     "id": "pt_category",
+     "id": "doi_is_depth_of_invasion_and_not_tumor_t",
      "label": "pT kategorija",
      "label_en": "pT Category",
-     "type": "header",
-     "required": true
-    },
-    {
-     "id": "doi_is_depth_of_invasion_and_not_tumor_t",
-     "label": "DOI je dubina invazije, a ne debljina tumora",
-     "label_en": "DOI is depth of invasion and not tumor thickness",
      "type": "choice",
      "required": true,
+     "hint": "DOI je dubina invazije, a ne debljina tumora",
      "options": [
       {
        "id": "pt_not_assigned",
        "label": "pT nije dodeljen (ne može se odrediti na osnovu dostupnih patoloških podataka)",
-       "label_en": "pT not assigned (cannot be determined based on available pathological information)"
+       "label_en": "pT not assigned (cannot be determined based on available pathological information)",
+       "code": "pTX"
       },
       {
        "id": "ptis_carcinoma_in_situ",
        "label": "pTis: karcinom in situ",
-       "label_en": "pTis: Carcinoma in situ"
+       "label_en": "pTis: Carcinoma in situ",
+       "code": "pTis"
       },
       {
        "id": "pt1_tumor_less_than_or_equal_t",
        "label": "pT1: tumor 2 cm ili manji sa dubinom invazije (DOI) 5 mm ili manje",
-       "label_en": "pT1: Tumor less than or equal to 2 cm with depth of invasion (DOI) less than or equal to 5 mm"
+       "label_en": "pT1: Tumor less than or equal to 2 cm with depth of invasion (DOI) less than or equal to 5 mm",
+       "code": "pT1"
       },
       {
        "id": "pt2_tumor_less_than_or_equal_t",
        "label": "pT2: tumor 2 cm ili manji sa DOI većom od 5 mm ili tumor veći od 2 cm i 4 cm ili manji sa DOI 10 mm ili manje",
-       "label_en": "pT2: Tumor less than or equal to 2 cm with DOI greater than 5 mm or tumor greater than 2 cm and less than or equal to 4 cm with DOI less than or equal to 10 mm"
+       "label_en": "pT2: Tumor less than or equal to 2 cm with DOI greater than 5 mm or tumor greater than 2 cm and less than or equal to 4 cm with DOI less than or equal to 10 mm",
+       "code": "pT2"
       },
       {
        "id": "pt3_tumor_greater_than_2_cm_an",
        "label": "pT3: tumor veći od 2 cm i 4 cm ili manji sa DOI većom od 10 mm ili tumor veći od 4 cm sa DOI 10 mm ili manje",
-       "label_en": "pT3: Tumor greater than 2 cm and less than or equal to 4 cm with DOI greater than 10 mm or tumor greater than 4 cm with DOI less than or equal to 10 mm"
+       "label_en": "pT3: Tumor greater than 2 cm and less than or equal to 4 cm with DOI greater than 10 mm or tumor greater than 4 cm with DOI less than or equal to 10 mm",
+       "code": "pT3"
       },
       {
        "id": "pt4a_moderately_advanced_local",
        "label": "pT4a: umereno uznapredovala lokalna bolest. Tumor veći od 4 cm sa DOI većom od 10 mm ili tumor invadira samo susedne strukture (npr. kroz kortikalnu kost mandibule ili maksile ili zahvata maksilarni sinus ili kožu lica)",
-       "label_en": "pT4a: Moderately advanced local disease. Tumor greater than 4 cm with DOI greater than 10 mm or tumor invades adjacent structures only (e.g., through cortical bone of the mandible or maxilla or involves the maxillary sinus or skin of the face)"
+       "label_en": "pT4a: Moderately advanced local disease. Tumor greater than 4 cm with DOI greater than 10 mm or tumor invades adjacent structures only (e.g., through cortical bone of the mandible or maxilla or involves the maxillary sinus or skin of the face)",
+       "code": "pT4a"
       },
       {
        "id": "pt4b_very_advanced_local_disea",
        "label": "pT4b: veoma uznapredovala lokalna bolest. Tumor invadira mastikatorni prostor, pterigoidne ploče ili bazu lobanje i/ili obuhvata unutrašnju karotidnu arteriju",
-       "label_en": "pT4b: Very advanced local disease. Tumor invades masticator space, pterygoid plates, or skull base, and / or encases internal carotid artery"
+       "label_en": "pT4b: Very advanced local disease. Tumor invades masticator space, pterygoid plates, or skull base, and / or encases internal carotid artery",
+       "code": "pT4b"
       },
       {
        "id": "pt4",
@@ -1944,54 +1945,54 @@
      ]
     },
     {
-     "id": "pn_category",
+     "id": "pathological_ene_should_be_recorded_as_e",
      "label": "pN kategorija",
      "label_en": "pN Category",
-     "type": "header",
-     "required": true,
-     "note": "H"
-    },
-    {
-     "id": "pathological_ene_should_be_recorded_as_e",
-     "label": "Patološko ENE treba navesti kao ENE(−) ili ENE(+)",
-     "label_en": "Pathological ENE should be recorded as ENE(−) or ENE(+)",
      "type": "choice",
      "required": true,
+     "hint": "Patološko ENE treba navesti kao ENE(−) ili ENE(+)",
      "options": [
       {
        "id": "pn_not_assigned",
        "label": "pN nije dodeljen (limfni čvorovi nisu dostavljeni ili nađeni)",
-       "label_en": "pN not assigned (no nodes submitted or found)"
+       "label_en": "pN not assigned (no nodes submitted or found)",
+       "code": "pNX"
       },
       {
        "id": "pn_not_assigned_2",
        "label": "pN nije dodeljen (ne može se odrediti na osnovu dostupnih patoloških podataka)",
-       "label_en": "pN not assigned (cannot be determined based on available pathological information)"
+       "label_en": "pN not assigned (cannot be determined based on available pathological information)",
+       "code": "pNX"
       },
       {
        "id": "pn0_no_regional_lymph_node_met",
        "label": "pN0: bez metastaza u regionalnim limfnim čvorovima",
-       "label_en": "pN0: No regional lymph node metastasis"
+       "label_en": "pN0: No regional lymph node metastasis",
+       "code": "pN0"
       },
       {
        "id": "pn1_metastasis_in_a_single_ips",
        "label": "pN1: metastaza u jednom ipsilateralnom limfnom čvoru, 3 cm ili manje u najvećoj dimenziji i ENE(−)",
-       "label_en": "pN1: Metastasis in a single ipsilateral lymph node, 3 cm or smaller in greatest dimension and ENE(-)"
+       "label_en": "pN1: Metastasis in a single ipsilateral lymph node, 3 cm or smaller in greatest dimension and ENE(-)",
+       "code": "pN1"
       },
       {
        "id": "pn2a_metastasis_in_single_ipsi",
        "label": "pN2a: metastaza u jednom ipsilateralnom čvoru 3 cm ili manjem u najvećoj dimenziji i ENE(+); ILI u jednom ipsilateralnom čvoru većem od 3 cm, ali ne većem od 6 cm u najvećoj dimenziji i ENE(−)",
-       "label_en": "pN2a: Metastasis in single ipsilateral node 3 cm or smaller in greatest dimension and ENE(+); OR a single ipsilateral node larger than 3 cm but not larger than 6 cm in greatest dimension and ENE(-)"
+       "label_en": "pN2a: Metastasis in single ipsilateral node 3 cm or smaller in greatest dimension and ENE(+); OR a single ipsilateral node larger than 3 cm but not larger than 6 cm in greatest dimension and ENE(-)",
+       "code": "pN2a"
       },
       {
        "id": "pn2b_metastases_in_multiple_ip",
        "label": "pN2b: metastaze u više ipsilateralnih čvorova, nijedna veća od 6 cm u najvećoj dimenziji i ENE(−)",
-       "label_en": "pN2b: Metastases in multiple ipsilateral nodes, none larger than 6 cm in greatest dimension and ENE(-)"
+       "label_en": "pN2b: Metastases in multiple ipsilateral nodes, none larger than 6 cm in greatest dimension and ENE(-)",
+       "code": "pN2b"
       },
       {
        "id": "pn2c_metastases_in_bilateral_o",
        "label": "pN2c: metastaze u obostranim ili kontralateralnim limfnim čvorovima, nijedna veća od 6 cm u najvećoj dimenziji i ENE(−)",
-       "label_en": "pN2c: Metastases in bilateral or contralateral lymph node(s), none larger than 6 cm in greatest dimension and ENE(-)"
+       "label_en": "pN2c: Metastases in bilateral or contralateral lymph node(s), none larger than 6 cm in greatest dimension and ENE(-)",
+       "code": "pN2c"
       },
       {
        "id": "pn2",
@@ -2001,12 +2002,14 @@
       {
        "id": "pn3a_metastasis_in_a_lymph_nod",
        "label": "pN3a: metastaza u limfnom čvoru većem od 6 cm u najvećoj dimenziji i ENE(−)",
-       "label_en": "pN3a: Metastasis in a lymph node larger than 6 cm in greatest dimension and ENE(-)"
+       "label_en": "pN3a: Metastasis in a lymph node larger than 6 cm in greatest dimension and ENE(-)",
+       "code": "pN3a"
       },
       {
        "id": "pn3b_metastasis_in_a_single_ip",
        "label": "pN3b: metastaza u jednom ipsilateralnom čvoru većem od 3 cm u najvećoj dimenziji i ENE(+); ILI u više ipsilateralnih, kontralateralnih ili obostranih čvorova, bilo koji sa ENE(+); ILI u jednom kontralateralnom čvoru bilo koje veličine i ENE(+)",
-       "label_en": "pN3b: Metastasis in a single ipsilateral node larger than 3 cm in greatest dimension and ENE(+); OR multiple ipsilateral, contralateral or bilateral nodes any with ENE(+); OR a single contralateral node of any size and ENE(+)"
+       "label_en": "pN3b: Metastasis in a single ipsilateral node larger than 3 cm in greatest dimension and ENE(+); OR multiple ipsilateral, contralateral or bilateral nodes any with ENE(+); OR a single contralateral node of any size and ENE(+)",
+       "code": "pN3b"
       },
       {
        "id": "pn3",

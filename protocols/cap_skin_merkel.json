@@ -595,16 +595,7 @@
        "id": "all_margins_negative_for_merke",
        "label": "Sve margine negativne na karcinom Merkelovih ćelija (intraepitelni / in situ, invazivni ili metastatski)",
        "label_en": "All margins negative for Merkel cell carcinoma (intra-epithelial / in situ, invasive, or metastatic)"
-      }
-     ]
-    },
-    {
-     "id": "recommend_measuring_margin_distance_to_c",
-     "label": "Preporučuje se merenje udaljenosti margine od karcinoma ako je 1,0 mm ili manje.",
-     "label_en": "Recommend measuring margin distance to carcinoma if less than or equal to 1.0 mm.",
-     "type": "choice",
-     "required": true,
-     "options": [
+      },
       {
        "id": "merkel_cell_carcinoma_present",
        "label": "Karcinom Merkelovih ćelija prisutan na margini",
@@ -640,6 +631,12 @@
      "label_en": "Specify Distance from Merkel Cell Carcinoma to Peripheral Margin in Millimeters (mm)",
      "type": "number",
      "required": false,
+     "show_if": {
+      "item": "margin_involvement_by_merkel_cell_carcin",
+      "in": [
+       "all_margins_negative_for_merke"
+      ]
+     },
      "unit": "mm"
     },
     {
@@ -647,7 +644,13 @@
      "label": "Lokalizacija najbliže periferne margine karcinomu Merkelovih ćelija",
      "label_en": "Closest Peripheral Margin Location(s) to Merkel Cell Carcinoma",
      "type": "text",
-     "required": false
+     "required": false,
+     "show_if": {
+      "item": "margin_involvement_by_merkel_cell_carcin",
+      "in": [
+       "all_margins_negative_for_merke"
+      ]
+     }
     },
     {
      "id": "specify_distance_from_merkel_cell_carcin_2",
@@ -655,6 +658,12 @@
      "label_en": "Specify Distance from Merkel Cell Carcinoma to Deep Margin in Millimeters (mm)",
      "type": "number",
      "required": false,
+     "show_if": {
+      "item": "margin_involvement_by_merkel_cell_carcin",
+      "in": [
+       "all_margins_negative_for_merke"
+      ]
+     },
      "unit": "mm"
     },
     {
@@ -662,7 +671,13 @@
      "label": "Lokalizacija najbliže duboke margine karcinomu Merkelovih ćelija",
      "label_en": "Closest Deep Margin Location(s) to Merkel Cell Carcinoma",
      "type": "text",
-     "required": false
+     "required": false,
+     "show_if": {
+      "item": "margin_involvement_by_merkel_cell_carcin",
+      "in": [
+       "all_margins_negative_for_merke"
+      ]
+     }
     },
     {
      "id": "margin_involved_by_merkel_cell_carcinoma",
@@ -671,7 +686,7 @@
      "type": "multi",
      "required": true,
      "show_if": {
-      "item": "recommend_measuring_margin_distance_to_c",
+      "item": "margin_involvement_by_merkel_cell_carcin",
       "in": [
        "merkel_cell_carcinoma_present"
       ]
@@ -710,7 +725,7 @@
      "type": "multi",
      "required": true,
      "show_if": {
-      "item": "recommend_measuring_margin_distance_to_c",
+      "item": "margin_involvement_by_merkel_cell_carcin",
       "in": [
        "in_situ_intra_epithelial_merke"
       ]
@@ -749,7 +764,7 @@
      "type": "multi",
      "required": true,
      "show_if": {
-      "item": "recommend_measuring_margin_distance_to_c",
+      "item": "margin_involvement_by_merkel_cell_carcin",
       "in": [
        "metastatic_merkel_cell_carcino"
       ]
@@ -1560,13 +1575,6 @@
    "id": "special_studies",
    "title": "Posebne studije",
    "items": [
-    {
-     "id": "pending_biomarker_studies_should_be_list",
-     "label": "Analize biomarkera u toku treba navesti u odeljku Komentari ovog izveštaja.",
-     "label_en": "Pending biomarker studies should be listed in the Comments section of this report.",
-     "type": "header",
-     "required": true
-    },
     {
      "id": "merkel_cell_polyoma_virus",
      "label": "Polioma virus Merkelovih ćelija (MCPyV)",

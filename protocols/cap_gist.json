@@ -1303,13 +1303,6 @@
    "title": "Posebne studije",
    "items": [
     {
-     "id": "the_cap_gist_biomarker_template_can_be_u",
-     "label": "Za izveštavanje o traženim biomarkerima može se koristiti CAP GIST Biomarker šablon.",
-     "label_en": "The CAP GIST Biomarker Template can be used for reporting biomarkers requested.",
-     "type": "header",
-     "required": true
-    },
-    {
      "id": "immunohistochemical_studies",
      "label": "Imunohistohemijske analize",
      "label_en": "Immunohistochemical Studies",

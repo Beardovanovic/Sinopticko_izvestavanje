@@ -13,19 +13,6 @@
  "notes": {},
  "sections": [
   {
-   "id": "specimen",
-   "title": "Preparat",
-   "items": [
-    {
-     "id": "this_case_summary_is_recommended_for_rep",
-     "label": "Ovaj sinoptički obrazac se preporučuje za izveštavanje o ekscizijama, ali nije obavezan za potrebe akreditacije.",
-     "label_en": "This case summary is recommended for reporting excision specimens, but is not required for accreditation purposes.",
-     "type": "header",
-     "required": true
-    }
-   ]
-  },
-  {
    "id": "specimen_2",
    "title": "Preparat",
    "items": [
@@ -142,13 +129,6 @@
        "greatest_dimension_in_centimet"
       ]
      }
-    },
-    {
-     "id": "per_ajcc_staging_manual_tumor_size_is_re",
-     "label": "Prema AJCC priručniku za stadijumiranje, veličina tumora se navodi u centimetrima.",
-     "label_en": "Per AJCC Staging Manual, Tumor Size is reported in Centimeters.",
-     "type": "header",
-     "required": true
     },
     {
      "id": "histologic_type",

@@ -167,12 +167,34 @@ def sentence(en, sr):
     return out if re.match(r"^p[A-Z]", out) else out[:1].upper() + out[1:]
 
 
+_TNM_RE = re.compile(r"^(y?p[TNM](?:is|X|0|1mi|[1-4])[a-d]?\d?(?:\s?\((?:i\+|mol\+|sn|DCIS|Paget|LAMN)\))?)\s*:")
+
+
+def tnm_code(label_en: str):
+    """pT/pN/pM code from an option label such as 'pT1b: Tumor ...' (for items the converter missed)."""
+    if re.match(r"^p([TNM]) not assigned", label_en):
+        return "p" + label_en[1] + "X"
+    m = _TNM_RE.match(label_en)
+    return m.group(1).replace(" ", "") if m else None
+
+
 def build_one(d):
     pid = d["id"]
     title, cat, kind = META[pid]
     secs = []
     has_pt = False
     for se in d["sections"]:
+        # a "pT Category" header followed by a note-like question holding the pT options -> one item
+        merged = []
+        for it in se["items"]:
+            prev = merged[-1] if merged else None
+            if (prev and prev["type"] == "header" and re.match(r"^p[TNM] Category", prev["label_en"])
+                    and it.get("options") and any(tnm_code(o["label_en"]) for o in it["options"])):
+                it = {**it, "label_en": prev["label_en"], "hint_en": it["label_en"]}
+                merged[-1] = it
+                continue
+            merged.append(it)
+        se = {**se, "items": merged}
         items = []
         cur = None
         for it in se["items"]:
@@ -200,11 +222,15 @@ def build_one(d):
                     for k in ("input", "unit", "render", "code"):
                         if o.get(k):
                             no[k] = o[k]
+                    if "code" not in no:
+                        c = tnm_code(o["label_en"])
+                        if c:
+                            no["code"] = c
                     opts.append(no)
                 ni["options"] = opts
-                if it["id"].startswith("pm_category") and any(o.get("code") for o in it["options"]):
+                if any((o.get("code") or "").startswith("pM") for o in opts):
                     ni["suggest"] = "generic_pm"
-                if it["id"].startswith("pt_category") and any(o.get("code") for o in it["options"]):
+                if any((o.get("code") or "").startswith("pT") for o in opts):
                     has_pt = True
             items.append(ni)
         if cur is not None:

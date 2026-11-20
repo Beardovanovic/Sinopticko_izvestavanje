@@ -72,17 +72,17 @@ class MainWindow(QMainWindow):
         self.ext_group = QActionGroup(self)
         self.ext_actions = {}
         for key, label, tip in (
-                (None, "Isključen", "Samo standardni pTNM red"),
-                ("uicc", "UICC zapis:  pT4bN2aM1c L1 V1 Pn1 G3 R0 | Bd3 pMMR",
+                ("compact", "Spojeni zapis (podrazumevano):  pT4bN2aM1cL1V1Pn1G3R0Bd3pMMR",
+                 "Sve spojeno, bez razmaka"),
+                ("uicc", "UICC zapis sa razmacima:  pT4bN2aM1c L1 V1 Pn1 G3 R0 | Bd3 pMMR",
                  "Deskriptori UICC TNM odvojeni razmakom, zatim faktori specifični za organ"),
-                ("compact", "Kompaktni zapis:  pT4bN2aM1cL1V1Pn1G3R0Bd3pMMR",
-                 "Sve spojeno, bez razmaka")):
+                (None, "Isključen", "Samo standardni pTNM red")):
             a = ext.addAction(label, lambda k=key: self.set_ext_tnm(k))
             a.setCheckable(True)
             a.setToolTip(tip)
             self.ext_group.addAction(a)
             self.ext_actions[key] = a
-        self.ext_actions[None].setChecked(True)
+        self.ext_actions["compact"].setChecked(True)
         self.report_btn = QToolButton(text="Prikaz u izveštaju ▾")
         self.report_btn.setMenu(menu)
         self.report_btn.setPopupMode(QToolButton.InstantPopup)
@@ -394,7 +394,7 @@ class MainWindow(QMainWindow):
     def _default_answers(self) -> dict:
         ex = self.settings.value(self._default_key(), [], type=list) or []
         out = {EXCLUDED_KEY: list(ex)} if ex else {}
-        style = self.settings.value("ext_tnm_style", "") or ""
+        style = self.settings.value("ext_tnm_style", "compact") or "compact"   # "off" = turned off
         if style in ("uicc", "compact"):
             out[EXT_KEY] = style
         return out
@@ -405,7 +405,7 @@ class MainWindow(QMainWindow):
             self.answers[EXT_KEY] = style
         else:
             self.answers.pop(EXT_KEY, None)
-        self.settings.setValue("ext_tnm_style", style or "")
+        self.settings.setValue("ext_tnm_style", style or "off")
         self.dirty = True
         self.update_preview()
 
