@@ -4,7 +4,7 @@ Desktop aplikacija za sinoptičko izveštavanje u patologiji tumora, zasnovana n
 protokolima College of American Pathologists (CAP). Interfejs i izveštaji su na
 srpskom jeziku (latinica).
 
-**Verzija 0.1** — protokoli:
+**Verzija 0.5** — pregled promena po verzijama: [CHANGELOG.md](CHANGELOG.md). Protokoli:
 
 | Protokol | Izvor | Staging |
 |---|---|---|
