@@ -651,3 +651,11 @@ def test_v14_who_notes_and_grades(protocols):
     assert _oid(cns, {"integrated_diagnosis": "other_cns_embryonal_tumors_cns_2"}, g) is None   # BCOR ITD: no grade
     assert _oid(cns, {"integrated_diagnosis": "germ_cell_tumors_germinoma"}, g) is None
     assert _oid(P["colorectal_res"], {"histologic_type": "medullary"}, "grade") == "na"
+
+
+def test_v15_who_reporting_notes(protocols):
+    from sinoptik.who_notes import WHO_REPORTING
+    for pid, d in WHO_REPORTING.items():
+        for iid in d:
+            assert protocols[pid].item(iid).who_note, (pid, iid)
+    assert "okvir 7.03" in protocols["colorectal_res"].item("lvi").who_note

@@ -8,6 +8,22 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.15 — 2026-11-21
+**SZO: elementi izveštaja (bitni / poželjni) i preostale knjige za gradus**
+- CAP parametri ostaju nepromenjeni; ispod njih plava napomena „SZO:” navodi SZO verziju gde se razlikuje:
+  - **kolorektum** (SZO Digestive 6. izd., okvir 7.03): kvalitet preparata i za kolon, intramuralna / ekstramuralna
+    vaskularna i limfna invazija posebno, rastojanje do proksimalne, distalne i cirkumferencijalne margine u mm,
+    odgovor na terapiju (potpun / delimičan), poželjno MSI/MMR, mutacije i imunski odgovor;
+  - **apendiks** (okvir 6.01): lokalizacija, perineuralna invazija i MMR su bitni (u CAP opcioni), tumorski depoziti
+    za nemucinozni tip, peritonealne / neperitonealne metastaze, poželjno GNAS / RAS / TP53;
+  - **dojka** (SZO Breast 6. izd.): brojanje mitoza (2 mm² digitalno), pojedinačni Nottingham skorovi, RCB posle
+    neoadjuvantne terapije, „ER low positive” 1–10 %, HER2 0 naspram 0+.
+  - Ostala poglavlja SZO Digestive 6. izd. (jednjak, želudac, tanko crevo, ampula, anus, jetra, žučni putevi,
+    pankreas) i Breast 6. izd. (beta) nemaju okvir sa elementima izveštaja, pa nema napomena.
+- Gradus iz preostalih knjiga (sve od 2020): retinoblastom (anaplazija, bez G1–G4), folikularni limfom (gradus više
+  nije obavezan; FL3B = folikularni krupnoćelijski B-limfom), medularni karcinom štitaste žlezde (dvostepeni gradus),
+  feohromocitom / paragangliom (PASS, GAPP, COPPS). Pedijatrijski protokoli se poklapaju sa SZO.
+
 ## v0.14 — 2026-11-21
 **SZO klasifikacija tumora (Blue Books): plave napomene, CNS gradusi, gradus pljuvačnih žlezda, TNM provera**
 - **Plave napomene „SZO:”** ispod izbora kod 32 pitanja gde se definicija u protokolu razlikuje od najnovijeg izdanja

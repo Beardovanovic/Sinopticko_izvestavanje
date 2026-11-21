@@ -102,8 +102,58 @@ WHO_NOTES: dict[str, dict[str, str]] = {
 }
 
 
+# Reporting elements: WHO "essential" (bitan) / "desirable" (poželjan) reporting criteria compared with the CAP item.
+# Shown in the same blue note, after any grading note above. Sources: WHO Digestive 6th ed. Box 7.03 (colorectal
+# carcinoma) and Box 6.01 (appendiceal adenocarcinoma); WHO Breast 6th ed. (beta), Prognosis and prediction.
+_B703 = "SZO Digestive 6. izd., okvir 7.03"
+_B601 = "SZO Digestive 6. izd., okvir 6.01"
+WHO_REPORTING: dict[str, dict[str, str]] = {
+    "colorectal_res": {
+        "mesorectum": f"{_B703}: kvalitet resekcionog preparata je bitan element izveštaja (CAP ga traži samo za rektum).",
+        "lvi": (f"{_B703}: bitan element – navesti posebno intramuralnu vaskularnu, ekstramuralnu vaskularnu i "
+                "limfnu invaziju."),
+        "closest_distance": (f"{_B703}: bitan element – status i rastojanje u mm za proksimalnu, distalnu i "
+                             "cirkumferencijalnu marginu (CAP je opcioni za najbližu marginu)."),
+        "treatment_effect": (f"{_B703}: bitan element – odgovor na terapiju da / ne, i ako da, delimičan ili potpun "
+                             "(CAP skor 0 = potpun odgovor; skor 1–2 = delimičan; skor 3 = slab ili bez odgovora)."),
+        "mmr_done": (f"{_B703}: poželjan element – mikrosatelitni status / MMR proteini (MLH1, MSH2, MSH6, PMS2): "
+                     "stabilan ili nestabilan, ekspresija prisutna ili odsutna."),
+        "other_biomarkers": f"{_B703}: poželjan element – prisustvo ili odsustvo relevantnih mutacija.",
+        "tumor_comment": (f"{_B703}: poželjan element koji CAP nema – imunski odgovor tumora (SZO ne propisuje "
+                          "način procene); upisati u komentar."),
+    },
+    "appendix": {
+        "tumor_site": f"{_B601}: lokalizacija tumora u apendiksu je bitan element (u CAP opciono).",
+        "perineural_invasion": f"{_B601}: perineuralna invazija je bitan element (u CAP opciono).",
+        "tumor_deposits": f"{_B601}: tumorski depoziti su bitan element za nemucinozni adenokarcinom.",
+        "distant_site_involved_if_applicable": (
+            f"{_B601}: bitni elementi – peritonealne metastaze (uključujući samo acelularni mucin): prisutne / "
+            "odsutne / nepoznato; neperitonealne metastaze: prisutne / odsutne / nepoznato."),
+        "ancillary_studies": (f"{_B601}: imunohistohemija MMR proteina / mikrosatelitni status je bitan element "
+                              "(u CAP opciono); poželjno: analiza GNAS, RAS i TP53 kod metastatskih tumora."),
+    },
+    "breast_invasive_res": {
+        "mitotic_count": ("SZO Breast 6. izd.: mitoze brojati u hotspot polju pa nasumičnim pomeranjem kroz to područje, "
+                          "samo u poljima reprezentativne celularnosti; na digitalnom sistemu preporučena površina 2 mm². "
+                          "Preporučuje se prijavljivanje pojedinačnih skorova uz ukupni gradus."),
+        "rcb_score": ("SZO Breast 6. izd.: RCB se preporučuje kao element izveštaja (ili opcioni element) posle "
+                      "neoadjuvantne terapije; gradus posle terapije prijavljivati po Nottinghamu."),
+        "er_percent": ("SZO Breast 6. izd.: ER 1–10 % prijaviti kao „ER low positive” uz standardizovani komentar "
+                       "o ograničenim dokazima o koristi endokrine terapije."),
+        "her2_ihc": ("SZO Breast 6. izd.: zbog ADC terapije za „HER2 low” (IHC 1+ ili 2+/ISH negativan) i „HER2 "
+                     "ultralow” (0 sa nepotpunim, slabim bojenjem membrane u < 10 % ćelija) preporučuje se razlikovanje "
+                     "0 / bez bojenja i 0+ / sa bojenjem membrane."),
+    },
+}
+
+
 def who_note_for(protocol_id: str, item_id: str) -> str | None:
-    notes = WHO_NOTES.get(protocol_id)
+    parts = [n for n in (_lookup(WHO_NOTES, protocol_id, item_id), _lookup(WHO_REPORTING, protocol_id, item_id)) if n]
+    return "\n".join(parts) if parts else None
+
+
+def _lookup(table: dict, protocol_id: str, item_id: str) -> str | None:
+    notes = table.get(protocol_id)
     if not notes:
         return None
     if item_id in notes:
