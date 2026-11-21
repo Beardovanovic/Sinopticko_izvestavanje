@@ -80,6 +80,25 @@ WHO_NOTES: dict[str, dict[str, str]] = {
                                                "umereno ili slabo diferentovan (većina dobro do umereno); kategorija "
                                                "„nediferentovan” (G4) se ne navodi. Keratoakantom je zaseban tip epidermalne "
                                                "neoplazme.")},
+    # ---- Eye and Orbit Tumours, 5th edition
+    "retinoblastoma": {"grade_based_on_the_highest_level_of_anap": (
+        "SZO Eye and Orbit 5. izd.: anaplazija je dodatni faktor rizika za metastaze i smrt i kada drugih visokorizičnih "
+        "osobina nema (velika, izrazito pleomorfna, hiperhromna, uglasta / romboidna / vretenasta jedra, „cell wrapping”, "
+        "brojne mitoze). SZO ne koristi diferencijacijski gradus G1–G4.")},
+    # ---- Haematolymphoid Tumours, 5th edition
+    "heme_lymphoid_bx_res": {"follicular_neoplasms": (
+        "SZO Haematolymphoid 5. izd.: gradiranje folikularnog limfoma (FL1, FL2, FL3A) više nije obavezno – nema dokaza o "
+        "razlici u ishodu, a brojanje centroblasta je slabo ponovljivo; FL1–2 i FL3A čine klasični FL, a raniji FL3B je "
+        "folikularni krupnoćelijski B-limfom.")},
+    # ---- Endocrine and Neuroendocrine Tumours, 5th edition
+    "thyroid": {"histologic_tumor_types_and_subtypes": (
+        "SZO Endocrine 5. izd.: medularni karcinom štitaste žlezde se gradira dvostepeno – visok gradus ako postoji bar "
+        "jedno: ≥ 5 mitoza / 2 mm², Ki-67 ≥ 5 % ili nekroza tumora; inače nizak. Protokol nema posebno pitanje za gradus "
+        "MTC – navesti u komentaru.")},
+    "paragang_pheochrom": {"histologic_type": (
+        "SZO Endocrine 5. izd.: nijedan pojedinačni nalaz ne predviđa metastaze pouzdano; sistemi PASS, GAPP, modifikovani "
+        "GAPP i COPPS imaju određenu prediktivnu vrednost, pre svega za isključivanje rizika. Nepovoljni nalazi: visok "
+        "proliferativni indeks, komedonekroza, difuzan rast, visoka celularnost.")},
 }
 
 
