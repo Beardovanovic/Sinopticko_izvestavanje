@@ -1794,6 +1794,300 @@ for _pid, _items in RULES_V09.items():
     RULES.setdefault(_pid, {}).update(_items)
 
 
+# ================================================================== v0.12: criteria checklists (AJCC 8)
+# CAP leaves the anatomic extent of these sites as free text; a short checklist of the AJCC
+# criteria is inserted above the pT question and the highest category reached is suggested.
+_RANK = ["pTis", "pT1", "pT1a", "pT1b", "pT1c", "pT2", "pT2a", "pT2b", "pT2c", "pT3", "pT3a", "pT3b",
+         "pT4", "pT4a", "pT4b", "pT4c"]
+
+
+def _hi(*codes):
+    codes = [c for c in codes if c]
+    return max(codes, key=_RANK.index) if codes else None
+
+
+def _crit(spec_id, codes):
+    """codes: option id -> pT code; returns the highest code among the ticked criteria."""
+    def fn(a, p):
+        hit = [codes[o] for o in _sel(a, spec_id) if o in codes]
+        if not hit:
+            return None
+        return _hi(*hit), "Najviša kategorija prema označenim AJCC kriterijumima"
+    return fn
+
+
+def _opts(pairs):
+    return [{"id": i, "label": l} for i, l in pairs]
+
+
+_T4B_HN = "Prevertebralni prostor, obuhvata karotidnu arteriju ili medijastinalne strukture"
+_TIS = ("tis", "Samo karcinom in situ")
+CRIT = {   # helper id -> (label, [(option id, label, code)])
+    "crit_supraglottis": ("AJCC kriterijumi – supraglotis", [
+        ("tis", _TIS[1], "pTis"),
+        ("t1", "Ograničen na jedan podregion supraglotisa, normalna pokretljivost glasnice", "pT1"),
+        ("t2", "Sluznica više od jednog susednog podregiona supraglotisa ili glotisa, ili regije van supraglotisa "
+               "(baza jezika, valekula, medijalni zid piriformnog sinusa), bez fiksacije larinksa", "pT2"),
+        ("t3", "Fiksacija glasnice, postkrikoidna regija, preepiglotisni ili paraglotisni prostor, "
+               "ili unutrašnji korteks tiroidne hrskavice", "pT3"),
+        ("t4a", "Kroz spoljašnji korteks tiroidne hrskavice ili tkiva van larinksa (traheja, meka tkiva vrata "
+                "uključujući duboke spoljašnje mišiće jezika, prelaringealni mišići, štitasta žlezda, jednjak)", "pT4a"),
+        ("t4b", _T4B_HN, "pT4b")]),
+    "crit_glottis": ("AJCC kriterijumi – glotis", [
+        ("tis", _TIS[1], "pTis"),
+        ("t1a", "Ograničen na jednu glasnicu (može zahvatiti prednju ili zadnju komisuru), normalna pokretljivost", "pT1a"),
+        ("t1b", "Zahvata obe glasnice, normalna pokretljivost", "pT1b"),
+        ("t2", "Širenje na supraglotis i/ili subglotis, i/ili smanjena pokretljivost glasnice", "pT2"),
+        ("t3", "Fiksacija glasnice, paraglotisni prostor i/ili unutrašnji korteks tiroidne hrskavice", "pT3"),
+        ("t4a", "Kroz spoljašnji korteks tiroidne hrskavice ili tkiva van larinksa (traheja, krikoidna hrskavica, "
+                "meka tkiva vrata, prelaringealni mišići, štitasta žlezda, jednjak)", "pT4a"),
+        ("t4b", _T4B_HN, "pT4b")]),
+    "crit_subglottis": ("AJCC kriterijumi – subglotis", [
+        ("tis", _TIS[1], "pTis"),
+        ("t1", "Ograničen na subglotis", "pT1"),
+        ("t2", "Širenje na glasnicu(e), normalna ili smanjena pokretljivost", "pT2"),
+        ("t3", "Fiksacija glasnice, paraglotisni prostor i/ili unutrašnji korteks tiroidne hrskavice", "pT3"),
+        ("t4a", "Kroz krikoidnu ili tiroidnu hrskavicu i/ili tkiva van larinksa (traheja, meka tkiva vrata, "
+                "prelaringealni mišići, štitasta žlezda, jednjak)", "pT4a"),
+        ("t4b", _T4B_HN, "pT4b")]),
+    "crit_maxillary": ("AJCC kriterijumi – maksilarni sinus", [
+        ("tis", _TIS[1], "pTis"),
+        ("t1", "Ograničen na sluznicu maksilarnog sinusa, bez erozije ili destrukcije kosti", "pT1"),
+        ("t2", "Erozija ili destrukcija kosti, uključujući tvrdo nepce i/ili srednji nosni hodnik "
+               "(osim zadnjeg zida sinusa i pterigoidnih nastavaka)", "pT2"),
+        ("t3", "Kost zadnjeg zida maksilarnog sinusa, potkožno tkivo, pod ili medijalni zid orbite, "
+               "pterigoidna jama ili etmoidni sinusi", "pT3"),
+        ("t4a", "Prednji sadržaj orbite, koža obraza, pterigoidni nastavci, infratemporalna jama, "
+                "lamina cribrosa, sfenoidni ili frontalni sinus", "pT4a"),
+        ("t4b", "Apeks orbite, dura, mozak, srednja lobanjska jama, kranijalni nervi osim V2, nazofarinks ili klivus",
+         "pT4b")]),
+    "crit_nasal_ethmoid": ("AJCC kriterijumi – nosna duplja i etmoidni sinus", [
+        ("tis", _TIS[1], "pTis"),
+        ("t1", "Ograničen na jedan podregion, sa ili bez invazije kosti", "pT1"),
+        ("t2", "Dva podregiona jedne regije ili širenje na susednu regiju unutar nazoetmoidnog kompleksa, "
+               "sa ili bez invazije kosti", "pT2"),
+        ("t3", "Medijalni zid ili pod orbite, maksilarni sinus, nepce ili lamina cribrosa", "pT3"),
+        ("t4a", "Prednji sadržaj orbite, koža nosa ili obraza, minimalno širenje u prednju lobanjsku jamu, "
+                "pterigoidni nastavci, sfenoidni ili frontalni sinus", "pT4a"),
+        ("t4b", "Apeks orbite, dura, mozak, srednja lobanjska jama, kranijalni nervi osim V2, nazofarinks ili klivus",
+         "pT4b")]),
+    "crit_nasopharynx": ("AJCC kriterijumi – nazofarinks", [
+        ("tis", _TIS[1], "pTis"),
+        ("t1", "Ograničen na nazofarinks, ili širenje na orofarinks i/ili nosnu duplju bez zahvatanja "
+               "parafaringealnog prostora", "pT1"),
+        ("t2", "Parafaringealni prostor i/ili susedna meka tkiva (medijalni ili lateralni pterigoidni mišić, "
+               "prevertebralni mišići)", "pT2"),
+        ("t3", "Koštane strukture baze lobanje, vratni pršljen, pterigoidne strukture i/ili paranazalni sinusi", "pT3"),
+        ("t4", "Intrakranijalno širenje, kranijalni nervi, hipofarinks, orbita, parotidna žlezda i/ili opsežna "
+               "infiltracija mekih tkiva lateralno od lateralnog pterigoidnog mišića", "pT4")]),
+    "crit_hypopharynx": ("AJCC kriterijumi – hipofarinks (veličina se uzima iz polja „Veličina tumora”)", [
+        ("tis", _TIS[1], "pTis"),
+        ("t1", "Ograničen na jedan podregion hipofarinksa", "pT1"),
+        ("t2", "Više od jednog podregiona hipofarinksa ili susedna regija, bez fiksacije hemilarinksa", "pT2"),
+        ("t3", "Fiksacija hemilarinksa ili širenje na sluznicu jednjaka", "pT3"),
+        ("t4a", "Tiroidna ili krikoidna hrskavica, hioidna kost, štitasta žlezda, mišićni sloj jednjaka ili meko "
+                "tkivo centralnog kompartmana (prelaringealni mišići, potkožno masno tkivo)", "pT4a"),
+        ("t4b", "Prevertebralna fascija, obuhvata karotidnu arteriju ili medijastinalne strukture", "pT4b")]),
+    "crit_mucosal_melanoma": ("AJCC kriterijumi – mukozni melanom", [
+        ("t3", "Ograničen na sluznicu i neposredno ispod nje meko tkivo", "pT3"),
+        ("t4a", "Duboko meko tkivo, hrskavica, kost ili koža iznad tumora", "pT4a"),
+        ("t4b", "Mozak, dura, baza lobanje, donji kranijalni nervi (IX–XII), mastikatorni prostor, karotidna "
+                "arterija, prevertebralni prostor ili medijastinalne strukture", "pT4b")]),
+}
+_CRIT_PLACE = {   # protocol -> [(helper id, insert before / target item)]
+    "hn_larynx": [("crit_supraglottis", "pt_category_2"), ("crit_glottis", "pt_category_3"),
+                  ("crit_subglottis", "pt_category_4")],
+    "hn_nasal": [("crit_maxillary", "pt_category_2"), ("crit_nasal_ethmoid", "pt_category_3")],
+    "hn_nasopharynx_res": [("crit_nasopharynx", "pt_category")],
+    "hn_hpv_ind_oropharynx_hypopharynx": [("crit_hypopharynx", "pt_category_3")],
+    "hn_mucosalmelanoma_res": [("crit_mucosal_melanoma", "pt_category")],
+}
+
+
+def _crit_item(cid):
+    label, rows = CRIT[cid]
+    return {"id": cid, "label": label, "type": "multi", "options": _opts((i, l) for i, l, _ in rows),
+            "hint": "Pomoćno polje Sinoptika: označiti sve što važi; predlaže se najviša pT kategorija"}
+
+
+def hypopharynx_pt(a, p):
+    c = _crit("crit_hypopharynx", {i: k for i, _, k in CRIT["crit_hypopharynx"][1]})(a, p)
+    s = size_cm(a, p)
+    sc = None if s is None else ("pT1" if s <= 2 else "pT2" if s <= 4 else "pT3")
+    code = _hi(c and c[0], sc)
+    if not code:
+        return None
+    why = ", ".join(x for x in ((c and "AJCC kriterijumi"), (s is not None and f"veličina {_fmt(s)} cm")) if x)
+    return code, f"Najviša kategorija: {why}"
+
+
+# ------------------------------------------------------------------ iris melanoma
+def iris_pt(a, p):
+    ext = _one(a, "iris_extent")
+    if not ext:
+        return None
+    scl = _one(a, "scleral_involvement") or ""
+    if scl == "extrascleral_greater_than_5mm":
+        return "pT4b", "Ekstraskleralno širenje veće od 5 mm"
+    if scl == "extrascleral_less_than_or_equa":
+        return "pT4a", "Ekstraskleralno širenje do 5 mm"
+    if scl.startswith("intrascleral"):
+        return "pT3", "Širenje u skleru"
+    glaucoma = _one(a, "iris_glaucoma") == "yes"
+    if ext == "iris":
+        if glaucoma:
+            return "pT1c", "Ograničen na iris, sekundarni glaukom"
+        h = num(a, p, "iris_clock_hours")
+        if h is None:
+            return None
+        return ("pT1a" if h <= 3 else "pT1b"), f"Ograničen na iris, {_fmt(h)} sata kazaljke"
+    if glaucoma:
+        return "pT2c", "Širenje na cilijarno telo i/ili horioideju, sekundarni glaukom"
+    return ("pT2a", "Širenje na cilijarno telo, bez glaukoma") if ext == "ciliary_body" else \
+        ("pT2b", "Širenje na cilijarno telo i horioideju, bez glaukoma")
+
+
+# ------------------------------------------------------------------ bone: spine, pelvis, grade
+def spine_pt(a, p):
+    f = _sel(a, "spine_flags")
+    if "vessels" in f:
+        return "pT4b", "Makroskopska vaskularna invazija ili tumorski tromb u velikim krvnim sudovima"
+    if "canal" in f:
+        return "pT4a", "Širenje u kičmeni kanal"
+    n = num(a, p, "spine_segments")
+    if "noncontiguous" in f:
+        return "pT3", "Zahvaćeni nesusedni vertebralni segmenti"
+    if n is None:
+        return None
+    return ("pT1" if n <= 2 else "pT2" if n == 3 else "pT3"), f"{_fmt(n)} susedna vertebralna segmenta"
+
+
+def pelvis_pt(a, p):
+    f = _sel(a, "pelvis_flags")
+    if "vessels" in f:
+        return "pT4b", "Obuhvata spoljašnje ilijačne krvne sudove ili tumorski tromb u velikim karličnim sudovima"
+    seg = _one(a, "pelvis_segments")
+    if seg == "3" or "si_joint" in f:
+        return "pT4a", "Tri karlična segmenta ili prelazi sakroilijačni zglob"
+    if seg not in ("1", "2"):
+        return None
+    extra = "extraosseous" in f
+    base = "pT1" if seg == "1" and not extra else "pT3" if seg == "2" and extra else "pT2"
+    s = size_cm(a, p)
+    why = f"{seg} segment(a), {'sa' if extra else 'bez'} ekstraosealnog širenja"
+    if s is None:
+        return base, why
+    return base + ("a" if s <= 8 else "b"), why + f", {_fmt(s)} cm"
+
+
+_BONE_HIGH = ("osteogenic_tumors_low_grade_ce_2", "osteogenic_tumors_parosteal_os_2", "osteogenic_tumors_conventional",
+              "osteogenic_tumors_telangiectat", "osteogenic_tumors_small_cell_o", "osteogenic_tumors_high_grade_s",
+              "osteogenic_tumors_secondary_os", "chondrogenic_tumors_dedifferen", "chondrogenic_tumors_mesenchyma",
+              "undifferentiated_small_round_c", "undifferentiated_small_round_c_2", "undifferentiated_small_round_c_3",
+              "undifferentiated_small_round_c_4", "vascular_tumors_angiosarcoma", "notochordal_tumors_poorly_diff",
+              "notochordal_tumors_dedifferent", "epithelial_tumors_dedifferenti", "other_mesenchymal_tumors_or_tu_4",
+              "fibrogenic_fibrohistiocytic_hi_2", "fibrogenic_fibrohistiocytic_hi_3")
+_BONE_LOW = ("osteogenic_tumors_low_grade_ce", "osteogenic_tumors_parosteal_os", "chondrogenic_tumors_atypical_c",
+             "chondrogenic_tumors_clear_cell", "chondrogenic_tumors_periosteal")
+_BONE_INTERMEDIATE = ("osteogenic_tumors_periosteal_o",)
+_BONE_UNGRADED = ("chondrogenic_tumors_synovial_c", "osteogenic_tumors_osteoblastom", "fibrogenic_fibrohistiocytic_hi_4",
+                  "fibrogenic_fibrohistiocytic_hi_5", "fibrogenic_fibrohistiocytic_hi_6", "vascular_tumors_epithelioid_he",
+                  "epithelial_tumors_osteofibrous", "notochordal_tumors_conventiona")
+
+
+def bone_grade(a, p):
+    t = _one(a, "histologic_type") or ""
+    if t in ("chondrogenic_tumors_chondrosar", "chondrogenic_tumors_chondrosar_2"):
+        g = _one(a, "chondrosarcoma_grade")
+        m = {"1": "g1_well_differentiated_low_gra", "2": "g2_moderately_differentiated_h",
+             "3": "g3_poorly_differentiated_high"}
+        return (m[g], f"Hondrosarkom, histološki gradus {g}") if g in m else None
+    if t in _BONE_HIGH:
+        return "g3_poorly_differentiated_high", "Gradus određen histološkim tipom: visok gradus (SZO)"
+    if t in _BONE_INTERMEDIATE:
+        return "g2_moderately_differentiated_h", "Periostalni osteosarkom: srednji gradus (SZO)"
+    if t in _BONE_LOW:
+        return "g1_well_differentiated_low_gra", "Gradus određen histološkim tipom: nizak gradus (SZO)"
+    if t in _BONE_UNGRADED:
+        return "ungraded_tumor_not_applicable", "Ovaj tip tumora se ne graduira"
+    return None
+
+
+# ------------------------------------------------------------------ soft tissue: visceral organs, orbit
+def st_visceral_pt(a, p):
+    n = num(a, p, "visceral_sites")
+    if n is not None and n >= 2:
+        return ("pT4a" if n == 2 else "pT4b" if n <= 5 else "pT4c"), f"Multifokalni tumor, {_fmt(n)} žarišta"
+    m = {"confined": ("pT1", "Ograničen na organ"), "serosa": ("pT2a", "Invazija seroze ili visceralnog peritoneuma"),
+         "beyond": ("pT2b", "Širenje van seroze (mezenterijum)"), "organ": ("pT3", "Invazija drugog organa")}
+    return m.get(_one(a, "visceral_extent"))
+
+
+def st_orbit_pt(a, p):
+    e = _one(a, "orbit_extent")
+    if e == "globe":
+        return "pT4", "Invazija bulbusa ili periorbitalnih struktura"
+    if e == "bone":
+        return "pT3", "Invazija koštanih zidova orbite"
+    if e != "none":
+        return None
+    s = size_cm(a, p)
+    return None if s is None else (("pT1" if s <= 2 else "pT2"), f"{_fmt(s)} cm, bez invazije kostiju i bulbusa")
+
+
+_YESNO = _opts([("no", "Ne"), ("yes", "Da")])
+EXTRA_V12 = {
+    "uvea_mel": [("iris", [
+        {"id": "iris_extent", "label": "Melanom irisa – proširenost", "type": "choice",
+         "hint": "Pomoćno polje Sinoptika, samo za melanom irisa (pT iz AJCC 8)",
+         "options": _opts([("iris", "Ograničen na iris"), ("ciliary_body", "Širi se na cilijarno telo"),
+                           ("ciliary_body_choroid", "Širi se na cilijarno telo i horioideju")])},
+        {"id": "iris_clock_hours", "label": "Melanom irisa – veličina u satima kazaljke", "type": "number",
+         "unit": "h", "show_if": {"item": "iris_extent", "in": ["iris"]}},
+        {"id": "iris_glaucoma", "label": "Melanom irisa – sekundarni glaukom", "type": "choice", "options": _YESNO,
+         "show_if": {"item": "iris_extent", "in": ["iris", "ciliary_body", "ciliary_body_choroid"]}}])],
+    "bone": [
+        ("pt_category_3", [
+            {"id": "spine_segments", "label": "Kičma – broj zahvaćenih susednih vertebralnih segmenata", "type": "number",
+             "hint": "Segmenti po AJCC: desni pedikl, desna polovina tela, leva polovina tela, levi pedikl, zadnji elementi"},
+            {"id": "spine_flags", "label": "Kičma – dodatni nalazi", "type": "multi", "options": _opts([
+                ("noncontiguous", "Zahvaćeni nesusedni segmenti"), ("canal", "Širenje u kičmeni kanal"),
+                ("vessels", "Makroskopska vaskularna invazija ili tumorski tromb u velikim krvnim sudovima")])}]),
+        ("pt_category_4", [
+            {"id": "pelvis_segments", "label": "Karlica – broj zahvaćenih karličnih segmenata", "type": "choice",
+             "hint": "Segmenti po AJCC: ilijačno krilo, acetabulum, pubis/ishijum, sakrum",
+             "options": _opts([("1", "1"), ("2", "2"), ("3", "3 ili više")])},
+            {"id": "pelvis_flags", "label": "Karlica – dodatni nalazi", "type": "multi", "options": _opts([
+                ("extraosseous", "Ekstraosealno širenje"), ("si_joint", "Prelazi sakroilijačni zglob"),
+                ("vessels", "Obuhvata spoljašnje ilijačne krvne sudove ili tumorski tromb u velikim karličnim sudovima")])}]),
+        ("histologic_grade", [
+            {"id": "chondrosarcoma_grade", "label": "Hondrosarkom – histološki gradus (1–3)", "type": "choice",
+             "options": _opts([("1", "Gradus 1"), ("2", "Gradus 2"), ("3", "Gradus 3")]),
+             "show_if": {"item": "histologic_type",
+                         "in": ["chondrogenic_tumors_chondrosar", "chondrogenic_tumors_chondrosar_2"]}}])],
+    "soft_tissue": [
+        ("pt_category_4", [
+            {"id": "visceral_extent", "label": "Visceralni organi – proširenost", "type": "choice", "options": _opts([
+                ("confined", "Ograničen na organ"), ("serosa", "Invazija seroze ili visceralnog peritoneuma"),
+                ("beyond", "Širenje van seroze (mezenterijum)"), ("organ", "Invazija drugog organa")])},
+            {"id": "visceral_sites", "label": "Visceralni organi – broj žarišta (multifokalni tumor)", "type": "number"}]),
+        ("pt_category_6", [
+            {"id": "orbit_extent", "label": "Orbita – proširenost", "type": "choice", "options": _opts([
+                ("none", "Bez invazije koštanih zidova i bulbusa"), ("bone", "Invazija koštanih zidova orbite"),
+                ("globe", "Invazija bulbusa ili periorbitalnih struktura (kapak, konjunktiva, temporalna jama, "
+                          "nosna duplja, paranazalni sinusi, CNS)")])}])],
+}
+for _pid, _places in _CRIT_PLACE.items():
+    for _cid, _target in _places:
+        EXTRA_V12.setdefault(_pid, []).append((_target, [_crit_item(_cid)]))
+        RULES.setdefault(_pid, {})[_target] = _crit(_cid, {i: k for i, _, k in CRIT[_cid][1]})
+RULES["hn_hpv_ind_oropharynx_hypopharynx"]["pt_category_3"] = hypopharynx_pt
+RULES.setdefault("uvea_mel", {})["iris"] = iris_pt
+RULES.setdefault("bone", {}).update({"pt_category_3": spine_pt, "pt_category_4": pelvis_pt,
+                                     "histologic_grade": bone_grade})
+RULES.setdefault("soft_tissue", {}).update({"pt_category_4": st_visceral_pt, "pt_category_6": st_orbit_pt})
+
+
 # ------------------------------------------------------------------ extra input items
 _GLEASON_OPTS = [{"id": "3", "label": "3"}, {"id": "4", "label": "4"}, {"id": "5", "label": "5"}]
 
@@ -1820,6 +2114,8 @@ EXTRA_ITEMS = {
                     {"id": "3", "label": "3 – embrionalni / nediferentovani sarkom, sarkom nesigurnog tipa"}]}])],
 }
 EXTRA_ITEMS["soft_tissue_bx"] = EXTRA_ITEMS["soft_tissue"]
+for _pid, _extra in EXTRA_V12.items():
+    EXTRA_ITEMS[_pid] = EXTRA_ITEMS.get(_pid, []) + _extra
 
 
 def apply(protocol, Item, Option):
@@ -1835,7 +2131,8 @@ def apply(protocol, Item, Option):
                     continue
                 opts = [Option(id=o["id"], label=o["label"]) for o in spec.get("options", [])]
                 new.append(Item(id=spec["id"], label=spec["label"], type=spec["type"], options=opts,
-                                hint=spec.get("hint"), show_if=protocol_item_show_if(sec.items[idx])))
+                                hint=spec.get("hint"), unit=spec.get("unit"),
+                                show_if=spec.get("show_if") or protocol_item_show_if(sec.items[idx])))
             sec.items[idx:idx] = new
             break
     for item_id, fn in RULES.get(protocol.id, {}).items():

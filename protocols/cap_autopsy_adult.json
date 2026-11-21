@@ -115,13 +115,6 @@
      ]
     },
     {
-     "id": "name_of_consenter",
-     "label": "Ime i prezime osobe koja je dala saglasnost",
-     "label_en": "Name of Consenter",
-     "type": "text",
-     "required": true
-    },
-    {
      "id": "relationship_to_the_deceased",
      "label": "Srodstvo sa preminulim",
      "label_en": "Relationship to the Deceased",

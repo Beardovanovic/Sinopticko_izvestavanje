@@ -8,6 +8,22 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.12 — 2026-11-21
+**Kalkulatori za preostale pT kategorije, gradus kosti, provera RCB na 161 slučaju**
+- **Novi pT predlozi** – CAP ove kriterijume ostavlja kao slobodan tekst, pa je iznad pT pitanja dodata kratka
+  lista AJCC 8 kriterijuma (označiti sve što važi; predlaže se najviša kategorija):
+  larinks (supraglotis, glotis, subglotis), nosna duplja i etmoid, maksilarni sinus, nazofarinks, hipofarinks
+  (kriterijumi + veličina tumora), mukozni melanom glave i vrata.
+- **Melanom irisa**: pT1a–pT4b iz proširenosti (iris / cilijarno telo / horioideja), veličine u satima kazaljke,
+  sekundarnog glaukoma i zahvaćenosti sklere.
+- **Kost**: pT za kičmu (broj susednih vertebralnih segmenata, nesusedni segmenti, kičmeni kanal, veliki krvni sudovi)
+  i karlicu (broj segmenata, ekstraosealno širenje, sakroilijačni zglob, krvni sudovi, veličina ≤ / > 8 cm);
+  **histološki gradus** iz histološkog tipa (SZO), a za hondrosarkom iz gradusa 1–3.
+- **Meka tkiva**: pT za visceralne organe (proširenost i broj žarišta) i orbitu (proširenost i veličina).
+- **RCB kalkulator proveren na 161 slučaju** (kohorta TransNEO, Sammut i sar., Nature 2022, dopunska tabela 1):
+  RCB klasa se poklapa u 161/161, indeks u 159/161 na ±0,005 (najveća razlika 0,01). Slučajevi su trajni test.
+- Obdukcija: uklonjeno polje „Ime osobe koja je dala saglasnost” (ostaje srodstvo sa preminulim).
+
 ## v0.11 — 2026-11-21
 **Anonimni slučajevi: bez imena pacijenta**
 - Ime i prezime pacijenta uklonjeno iz celog programa: obrazac, izveštaj, pretraga, lista slučajeva,

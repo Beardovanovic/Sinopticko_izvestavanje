@@ -531,3 +531,58 @@ def test_old_database_patient_names_removed(protocols, tmp_path):
     assert "patient" not in cols or row["patient"] is None
     db.conn.close()
     assert "Petrovi".encode() not in path.read_bytes()
+
+
+def test_rcb_matches_published_scores():
+    """161 cases from the TransNEO cohort (Sammut et al., Nature 2022; Supplementary Table 1):
+    the six calculator inputs and the published RCB index / class."""
+    import csv
+    from pathlib import Path
+    from sinoptik.calculators import rcb_index, rcb_class
+    rows = list(csv.DictReader(open(Path(__file__).parent / "data" / "rcb_transneo.csv")))
+    assert len(rows) == 161
+    names = {"rcb0": "pCR", "rcb1": "RCB-I", "rcb2": "RCB-II", "rcb3": "RCB-III"}
+    for r in rows:
+        v = rcb_index(*(float(r[k]) for k in ("d1", "d2", "cellularity_pct", "cis_pct", "pos_LN", "max_met")))
+        assert abs(v - float(r["RCB_published"])) <= 0.0101, r["case"]
+        assert names[rcb_class({"rcb_score": f"{v:.3f}"})[0]] == r["class_published"], r["case"]
+
+
+def test_v012_criteria_calculators(protocols):
+    P = protocols
+    lx = P["hn_larynx"]
+    assert _sug(lx, {"pt_category": "glottis", "crit_glottis": ["t1a", "t1b"]}, "pt_category_3") == "pT1b"
+    assert _sug(lx, {"pt_category": "supraglottis", "crit_supraglottis": ["t2", "t3"]}, "pt_category_2") == "pT3"
+    assert _sug(lx, {"pt_category": "subglottis", "crit_subglottis": ["t4b"]}, "pt_category_4") == "pT4b"
+    assert _sug(P["hn_nasal"], {"pt_category": "maxillary_sinus", "crit_maxillary": ["t2"]}, "pt_category_2") == "pT2"
+    assert _sug(P["hn_nasal"], {"pt_category": "nasal_cavity_and_ethmoid_sinus", "crit_nasal_ethmoid": ["t3"]},
+                "pt_category_3") == "pT3"
+    assert _sug(P["hn_nasopharynx_res"], {"crit_nasopharynx": ["t2"]}, "pt_category") == "pT2"
+    hp = {"pt_category": "hypopharynx", "crit_hypopharynx": ["t1"],
+          **_num("tumor_size", "greatest_dimension_in_centimet", "3")}
+    assert _sug(P["hn_hpv_ind_oropharynx_hypopharynx"], hp, "pt_category_3") == "pT2"    # size wins
+    assert _sug(P["hn_mucosalmelanoma_res"], {"crit_mucosal_melanoma": ["t3", "t4a"]}, "pt_category") == "pT4a"
+    uv = P["uvea_mel"]
+    assert _sug(uv, {"iris_extent": "iris", "iris_clock_hours": "4", "iris_glaucoma": "no"}, "iris") == "pT1b"
+    assert _sug(uv, {"iris_extent": "ciliary_body_choroid", "iris_glaucoma": "no"}, "iris") == "pT2b"
+    assert _sug(uv, {"iris_extent": "iris", "scleral_involvement": "extrascleral_less_than_or_equa"}, "iris") == "pT4a"
+    bone = P["bone"]
+    sp = {"ptnm_classification_2": "histologic_type_appropriate_fo", "pt_category": "spine"}
+    assert _sug(bone, {**sp, "spine_segments": "3"}, "pt_category_3") == "pT2"
+    assert _sug(bone, {**sp, "spine_segments": "2", "spine_flags": ["canal"]}, "pt_category_3") == "pT4a"
+    pv = {"ptnm_classification_2": "histologic_type_appropriate_fo", "pt_category": "pelvis",
+          "pelvis_segments": "2", "pelvis_flags": ["extraosseous"],
+          **_num("tumor_size", "greatest_dimension_in_centimet", "9")}
+    assert _sug(bone, pv, "pt_category_4") == "pT3b"
+    assert bone.suggestions({"histologic_type": "osteogenic_tumors_conventional"})["histologic_grade"][0] \
+        == "g3_poorly_differentiated_high"
+    assert bone.suggestions({"histologic_type": "chondrogenic_tumors_chondrosar", "chondrosarcoma_grade": "2"}) \
+        ["histologic_grade"][0] == "g2_moderately_differentiated_h"
+    st = P["soft_tissue"]
+    base = {"ptnm_classification_2": "histologic_type_appropriate_fo"}
+    assert _sug(st, {**base, "pt_category": "abdomen_and_thoracic_visceral", "visceral_extent": "serosa"},
+                "pt_category_4") == "pT2a"
+    assert _sug(st, {**base, "pt_category": "abdomen_and_thoracic_visceral", "visceral_sites": "4"},
+                "pt_category_4") == "pT4b"
+    assert _sug(st, {**base, "pt_category": "orbit", "orbit_extent": "none",
+                     **_num("tumor_size", "greatest_dimension_in_centimet", "1.5")}, "pt_category_6") == "pT1"
