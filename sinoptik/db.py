@@ -316,7 +316,7 @@ class CaseDB:
 
     def search_values(self, conditions: list[dict], match: str = "all", protocol_id: str | None = None,
                       status: str | None = None, date_from: str | None = None, date_to: str | None = None,
-                      limit: int = 5000) -> list[int]:
+                      limit: int = 5000, text: str = "", pathologist: str | None = None) -> list[int]:
         """Cases by variables. Each condition: {"variable": name, "op": one of = != > >= < <= contains
         answered, "value": ...}. Numbers compare on the normalized number (mm), "=" / "!=" on the option
         code or printed text. match = "all" (AND) or "any" (OR)."""
@@ -343,10 +343,13 @@ class CaseDB:
             ids = set.intersection(*sets) if match == "all" else set.union(*sets)
         else:
             ids = {r[0] for r in self.conn.execute("SELECT id FROM cases")}
+        if text.strip():
+            ids &= {r["id"] for r in self.search(text, limit=100000)}
         if not ids:
             return []
         where, args = [f"id IN ({','.join('?' * len(ids))})"], list(ids)
         for col, val, op in (("protocol_id", protocol_id, "="), ("status", status, "="),
+                             ("COALESCE(finalized_by, updated_by, created_by)", pathologist, "="),
                              ("COALESCE(finalized_at, updated_at)", date_from, ">="),
                              ("COALESCE(finalized_at, updated_at)", date_to, "<=")):
             if val:
@@ -356,18 +359,35 @@ class CaseDB:
                                  (*args, limit))
         return [r[0] for r in rows]
 
+    def distinct_values(self, variable: str, limit: int = 300) -> list[tuple[str, str, int]]:
+        """(code, text, number of cases) seen for a variable – for the value picker of the search screen."""
+        rows = self.conn.execute(
+            "SELECT COALESCE(code, text), MIN(text), COUNT(DISTINCT case_id) FROM case_values WHERE variable=?"
+            " AND num IS NULL GROUP BY COALESCE(code, text) ORDER BY 3 DESC LIMIT ?", (variable, limit))
+        return [tuple(r) for r in rows]
+
+    def case_rows(self, case_ids: list[int]) -> list[dict]:
+        if not case_ids:
+            return []
+        rows = self.conn.execute(
+            "SELECT id, case_number, patient_id, protocol_id, status, created_at, finalized_at, finalized_by,"
+            f" pathologist FROM cases WHERE id IN ({','.join('?' * len(case_ids))})", case_ids)
+        by_id = {r["id"]: dict(r) for r in rows}
+        return [by_id[i] for i in case_ids if i in by_id]
+
     def values(self, case_ids: list[int], variables: list[str]) -> dict[int, dict[str, str]]:
-        """Result table: {case_id: {variable: value as printed}} for the given variables."""
+        """Result table: {case_id: {variable: value}} – the normalized number (decimal comma) for numeric
+        answers, otherwise the text as printed; several answers (multi-select) joined with "; "."""
         if not case_ids or not variables:
             return {}
         out: dict[int, dict[str, str]] = {cid: {} for cid in case_ids}
-        q = (f"SELECT case_id, variable, text FROM case_values WHERE case_id IN ({','.join('?' * len(case_ids))})"
+        q = (f"SELECT case_id, variable, text, num FROM case_values WHERE case_id IN ({','.join('?' * len(case_ids))})"
              f" AND variable IN ({','.join('?' * len(variables))}) ORDER BY case_id, variable, rep")
-        for cid, var, text in self.conn.execute(q, (*case_ids, *variables)):
+        for cid, var, text, num in self.conn.execute(q, (*case_ids, *variables)):
+            val = f"{num:g}".replace(".", ",") if num is not None else text
             prev = out[cid].get(var)
-            out[cid][var] = f"{prev}; {text}" if prev else text
+            out[cid][var] = f"{prev}; {val}" if prev else val
         return out
-
 
 def _as_float(v):
     try:

@@ -691,7 +691,7 @@ def test_v16_database_values_fts_and_migration(protocols, tmp_path):
     # save re-indexes in the same transaction
     cid = db.save(None, {"case_number": "13/26"}, p, {**ans, "tumor_size:greatest_dimension_in_centimet": "4"},
                   "Novi izveštaj", "final")
-    assert db.values([cid], ["tumor_size"])[cid]["tumor_size"].endswith("4")
+    assert db.values([cid], ["tumor_size"])[cid]["tumor_size"] == "40"
     assert db.conn.execute("SELECT COUNT(*) FROM case_wide").fetchone()[0] == 2
     db.delete(cid)
     assert db.conn.execute("SELECT COUNT(*) FROM case_values WHERE case_id=?", (cid,)).fetchone()[0] == 0
@@ -774,3 +774,38 @@ def test_v17_backups(protocols, tmp_path):
     assert bm.restore(good) == 1 and db.count() == 1
     out = bm.export_reports(force=True)
     assert out and list(out.glob("*.txt")) and (out / "svi_finalizovani.json").exists()
+
+
+def test_v18_search_and_export(tmp_path):
+    import openpyxl
+    from sinoptik.db import CaseDB
+    from sinoptik import search_export as SE
+    P = load_all(ROOT / "protocols")
+    db = CaseDB(tmp_path / "s.db", P, tmp_path)
+    pat = db.users.create("pat", "Petar Patolog", "pathologist", "lozinka-9999", must_change=False)
+    p = P["anus"]
+    ids = []
+    for i, (lvi, size) in enumerate([("present", "4.5"), ("not_identified", "1.2"), ("present", "2"), ("present", "3")]):
+        a = {"lymphovascular_invasion": lvi, "tumor_size": "greatest_dimension_in_centimet",
+             "tumor_size:greatest_dimension_in_centimet": size,
+             "histologic_type": p.item("histologic_type").options[1].id}
+        ids.append(db.save(None, {"case_number": f"{i + 1}/26", "patient_id": "MB9" if i < 2 else f"MB{i}"},
+                           p, a, p.render_text(a, {}), "final" if i else "draft", user=pat))
+    conds = [{"variable": "lvi", "op": "=", "value": "present"}, {"variable": "tumor_size", "op": ">=", "value": "25"}]
+    hit = db.search_values(conds)
+    assert set(hit) == {ids[0], ids[3]}
+    assert set(db.search_values(conds, match="any")) == {ids[0], ids[2], ids[3]}
+    assert db.search_values(conds, text="1/26") == [ids[0]]
+    assert db.search_values(conds, status="final") == [ids[3]]
+    assert db.search_values([], pathologist="pat") and db.search_values([], pathologist="nobody") == []
+    assert db.search_values([], text="skvamo")                       # prefix, diacritic-insensitive
+    assert ("present", "Prisutno", 3) in [(c, t, n) for c, t, n in db.distinct_values("lvi")]
+    header, rows = SE.build_table(db, ids, ["tumor_size", "lvi"], P, pseudonymize=True)
+    assert header[-2] == "Veličina tumora (mm)" and rows[0][-2] == "45"
+    assert [r[1] for r in rows] == ["P0001", "P0001", "P0002", "P0003"]   # same patient → same code
+    assert rows[1][5] == "Petar Patolog" and rows[1][4].count(".") == 3
+    SE.to_xlsx(tmp_path / "r.xlsx", header, rows)
+    ws = openpyxl.load_workbook(tmp_path / "r.xlsx").active
+    assert ws["A1"].value == "Broj slučaja" and ws.cell(2, len(header) - 1).value == 45
+    SE.to_csv(tmp_path / "r.csv", header, rows)
+    assert "MB9" not in (tmp_path / "r.csv").read_text(encoding="utf-8-sig")

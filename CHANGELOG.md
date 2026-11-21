@@ -8,6 +8,18 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.18 — Pretraga slučajeva (2026-11-21)
+
+- Novi prozor **Pretraga** (Ctrl+F): tekst iz izveštaja, broj slučaja ili ID pacijenta, uz uslove po
+  varijablama (=, ≠, >, ≥, <, ≤, sadrži, odgovoreno) spojene sa I / ILI.
+- Filteri: protokol, status, patolog koji je potpisao, period od–do.
+- Vrednosti kategorijskih varijabli nude se iz baze, sa brojem slučajeva.
+- Tabela rezultata sa traženim i dodatnim kolonama, sortiranje po koloni, dvoklik otvara slučaj.
+- Izvoz u Excel (.xlsx, brojevi kao brojevi) i CSV (UTF-8, `;`). ID pacijenta se može zameniti šifrom
+  (P0001 …) za istraživačke izvoze.
+- Numerički odgovori se u rezultatima prikazuju kao normalizovan broj (dužine u mm) sa jedinicom u zaglavlju.
+- Nova zavisnost: `openpyxl` (requirements.txt).
+
 ## v0.17 — 2026-11-21
 **Korisnici, uloge, elektronski potpis i dnevne proverene rezervne kopije**
 - **Prijava**: sopstvene Sinoptik lozinke (scrypt, min. 10 znakova, zaključavanje posle 5 pogrešnih pokušaja,

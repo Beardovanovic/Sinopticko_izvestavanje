@@ -91,6 +91,7 @@ class MainWindow(QMainWindow):
         self.a_save = act("Sačuvaj", lambda: self.save("draft"), "Ctrl+S")
         self.a_final = act("Finalizuj", self.finalize, "Ctrl+Shift+F")
         self.a_reopen = act("Ponovo otvori", self.reopen)
+        self.a_search = act("Pretraga", self.show_search, "Ctrl+F")
         self.a_suggest = act("Primeni sve predloge", self.apply_suggestions, "Ctrl+Shift+P")
         menu = QMenu(self)
         self.a_incl_all = menu.addAction("Uključi sve parametre u izveštaj", self.include_all)
@@ -653,6 +654,22 @@ class MainWindow(QMainWindow):
             e.accept()
         else:
             e.ignore()
+
+    # ------------------------------------------------------------ search screen
+    def show_search(self):
+        from .search import SearchWindow
+        if getattr(self, "_search_win", None) is None:
+            self._search_win = SearchWindow(self.db, self.protocols, self)
+            self._search_win.openCase.connect(self._open_from_search)
+        self._search_win.show()
+        self._search_win.raise_()
+        self._search_win.activateWindow()
+
+    def _open_from_search(self, cid: int):
+        if cid != self.case_id and self._confirm_discard():
+            self.open_case(cid)
+            self.raise_()
+            self.activateWindow()
 
     # ------------------------------------------------------------ users
     def change_password(self):

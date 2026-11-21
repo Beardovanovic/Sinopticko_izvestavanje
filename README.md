@@ -4,7 +4,7 @@ Desktop aplikacija za sinoptičko izveštavanje u patologiji tumora, zasnovana n
 protokolima College of American Pathologists (CAP). Interfejs i izveštaji su na
 srpskom jeziku (latinica).
 
-**Verzija 0.17** — pregled promena po verzijama: [CHANGELOG.md](CHANGELOG.md).
+**Verzija 0.18** — pregled promena po verzijama: [CHANGELOG.md](CHANGELOG.md).
 
 Aplikacija sadrži **107 protokola** – ceo aktuelni CAP katalog (resekcije, biopsije, biomarker šabloni i obdukcija).
 
@@ -141,6 +141,21 @@ Zakazani zadatak na računaru sa bazom (radi i kad niko ne otvori program):
 ```
 schtasks /Create /TN "Sinoptik rezervna kopija" /SC DAILY /ST 02:00 /TR "\"C:\Program Files\Sinoptik\Sinoptik.exe\" --backup"
 ```
+
+## Pretraga slučajeva
+
+**Pretraga** na traci alata (Ctrl+F) otvara poseban prozor koji može ostati otvoren uz glavni.
+
+- **Tekst**: broj slučaja (`1234/26` ili samo `1234`), ID pacijenta ili bilo koja reč iz izveštaja.
+  Dijakritici nisu bitni, a početak reči je dovoljan („adeno” nalazi „adenokarcinom”).
+- **Uslovi po varijablama**: varijabla · operator · vrednost, spojeni sa I ili ILI. Varijabla je ista
+  u svim protokolima (npr. „Limfna i/ili vaskularna invazija” u 67 protokola), pa jedan uslov pretražuje
+  sve vrste tumora. Za kategorijske varijable ponuđene su vrednosti koje postoje u bazi, sa brojem slučajeva.
+  Dužine se porede u mm.
+- **Filteri**: protokol, status, patolog koji je potpisao, period.
+- **Rezultati**: tabela sa kolonama za tražene varijable (može se dodati još kolona). Dvoklik otvara slučaj.
+- **Izvoz** u Excel ili CSV. Opcija „Zameni ID pacijenta šifrom” (podrazumevano uključena) upisuje
+  P0001, P0002 … umesto ID-ja; isti pacijent dobija istu šifru u okviru jednog izvoza, a veza se ne čuva.
 
 ## Baza slučajeva i rečnik varijabli
 
