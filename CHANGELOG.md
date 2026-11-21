@@ -8,6 +8,40 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.13 — 2026-11-21
+**Pravila iz CAP napomena: gradus određen histološkim tipom i druge definicije koje imaju prednost**
+Svaki predlog navodi napomenu iz koje potiče; patolog uvek može da ga promeni.
+- **Gradus po tipu tumora**
+  - Endometrijum: FIGO gradus samo za endometrioidni; serozni, svetloćelijski, de-/nediferentovani, karcinosarkom,
+    mezonefroidni, skvamozni, gastrični tip, mešoviti i NEC → visokog gradusa.
+  - Jajnik/jajovod/peritoneum: serozni (LGSC i HGSC), svetloćelijski, maligni Brennerov, de-/nediferentovani,
+    mezonefroidni i karcinosarkom → „nije primenljivo”; nezreli teratom: dvostepeni gradus iz trostepenog.
+  - Bubreg: rabdoidna ili sarkomatoidna morfologija → WHO/ISUP G4; hromofobni, karcinom sabirnih kanalića i
+    SMARCB1-deficijentni medularni → „nije primenljivo”.
+  - Urotelni karcinom (mokraćna bešika, TURBT, ureter/pijelon, uretra): podtipovi (mikropapilarni, ugnežđeni,
+    plazmacitoidni, sarkomatoidni, …) → visokog gradusa.
+  - Prstenaste ćelije → G3 (ampula, žučni putevi, žučna kesa, pankreas, kolorektum); mikropapilarni kolorektalni → G3.
+  - Slabo diferentovani neuroendokrini karcinom → „nije primenljivo” (GI trakt, pankreas, anus, apendiks);
+    adenokarcinom peharastih ćelija apendiksa → „nije primenljivo”.
+  - Jednjak: adenoidno-cistični, mukoepidermoidni, NET i NEC → „nije primenljivo”; nediferentovani → G3.
+  - Grlić materice: NEC → G3. Vagina: nediferentovani → „nije primenljivo”. Koža glave i vrata: verukozni SCC → „nije primenljivo”.
+  - Sarkom materice: ESS niskog / visokog gradusa i nediferentovani sarkom.
+  - Mezoteliom (epiteloidni): niskog / visokog gradusa iz nuklearnog gradusa i nekroze; ostali tipovi se ne gradiraju.
+  - Meka tkiva: FNCLCC skor diferencijacije iz tipa (CAP tabela 4, miksoidni liposarkom ≥ 5 % hipercelularnosti = 3);
+    DSRCT, alveolarni rabdomiosarkom, intimalni sarkom → G3; ASPS, sarkom svetlih ćelija, epiteloidni sarkom,
+    ekstraskeletni miksoidni hondrosarkom, LGFMS, SEF, angiosarkom, SFT → ne gradira se.
+  - CNS: SZO CNS5 gradus za tipove sa fiksnim gradusom (glioblastom, H3-izmenjeni gliomi, medulobastom,
+    embrionalni tumori, pilocitni astrocitom, gangliogliom, DNET, tumori horoidnog pleksusa, …);
+    germinativni tumori i PitNET → „nije primenljivo”.
+  - Biopsija kosti: gradus iz tipa kao kod resekcije.
+- **Druge definicije iz napomena**
+  - **Ispravka – timus pT po AJCC verziji 9** (koju koristi CAP protokol): pT1a ≤ 5 cm / pT1b > 5 cm bez obzira na
+    medijastinalnu pleuru; perikard, pluća i frenični nerv = pT2; brahiocefalična vena, VCS, zid grudnog koša,
+    ekstraperikardni plućni sudovi = pT3. Ranije je primenjivano AJCC 8 pravilo.
+  - Apendiks i kolorektum: tumorski depoziti bez zahvaćenih limfnih čvorova → pN1c; resekcija kolorektuma dobila
+    pN predlog iz broja zahvaćenih čvorova (1 → pN1a, 2–3 → pN1b, 4–6 → pN2a, ≥ 7 → pN2b).
+  - Pluća: invazija visceralne pleure → najmanje pT2a.
+
 ## v0.12 — 2026-11-21
 **Kalkulatori za preostale pT kategorije, gradus kosti, provera RCB na 161 slučaju**
 - **Novi pT predlozi** – CAP ove kriterijume ostavlja kao slobodan tekst, pa je iznad pT pitanja dodata kratka

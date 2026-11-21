@@ -982,12 +982,15 @@ def pn_counts(cuts, why="Broj limfnih čvorova sa tumorom"):
 def with_status(fn, item):
     """Regional lymph node status first (no nodes → pNX, all negative → pN0), then the rule."""
     neg = "pN0a" if any(o.code == "pN0a" for o in item.options) else "pN0"
+    has_n1c = any(o.code == "pN1c" for o in item.options)
 
     def g(a, p):
         st = _one(a, "regional_lymph_node_status")
         if st == "not_applicable":
             return "pNX", "Regionalni limfni čvorovi nisu dostavljeni niti nađeni"
         if st and st.startswith("regional_lymph_nodes_present_a"):
+            if has_n1c and _one(a, "tumor_deposits") == "present" and any(i.id == "tumor_deposits" for i in p.items()):
+                return "pN1c", "Tumorski depoziti bez zahvaćenih limfnih čvorova = pN1c (AJCC/CAP)"
             return neg, "Svi pregledani limfni čvorovi bez tumora"
         return fn(a, p) if fn else None
     return g
@@ -2086,6 +2089,316 @@ RULES.setdefault("uvea_mel", {})["iris"] = iris_pt
 RULES.setdefault("bone", {}).update({"pt_category_3": spine_pt, "pt_category_4": pelvis_pt,
                                      "histologic_grade": bone_grade})
 RULES.setdefault("soft_tissue", {}).update({"pt_category_4": st_visceral_pt, "pt_category_6": st_orbit_pt})
+
+
+# ================================================================== v0.13: rules that the CAP notes define
+# Grade (or "not applicable") fixed by histologic type, and other note-level definitions that
+# override the general rule. Every explanation names the source note.
+_NEC = ("large_cell_neuroendocrine_carc", "small_cell_neuroendocrine_carc", "neuroendocrine_carcinoma",
+        "high_grade_neuroendocrine_carc", "neuroendocrine_carcinoma_nos")
+_W_NEC = "Ova shema gradiranja se ne primenjuje na slabo diferentovane neuroendokrine karcinome (CAP, napomena o gradusu)"
+_W_SRC = "Karcinom prstenastih ćelija: gradus 3 po konvenciji (CAP, napomena o gradusu)"
+
+
+def by_type(grade_item, rules):
+    """rules: [(type item, type option ids, grade option id, explanation)] – first match wins."""
+    def fn(a, p):
+        for t_item, ids, target, why in rules:
+            if _sel(a, t_item) & set(ids):
+                return target, why
+        return None
+    fn.grade_item = grade_item
+    return fn
+
+
+def _gi_rules(signet_ids=(), nec_target="not_applicable", extra=()):
+    r = list(extra)
+    if signet_ids:
+        r.append(("histologic_type", signet_ids, "g3_poorly_differentiated", _W_SRC))
+    r.append(("histologic_type", _NEC, nec_target, _W_NEC))
+    return r
+
+
+_UC_SUBTYPES = ("urothelial_carcinoma_micropapi", "urothelial_carcinoma_nested", "urothelial_carcinoma_large_nes",
+                "urothelial_carcinoma_tubular_a", "urothelial_carcinoma_lymphoepi", "urothelial_carcinoma_plasmacyt",
+                "urothelial_carcinoma_sarcomato", "urothelial_carcinoma_giant_cel", "urothelial_carcinoma_poorly_di",
+                "urothelial_carcinoma_lipid_ric", "urothelial_carcinoma_clear_cel")
+_W_UC = "Podtipovi invazivnog urotelnog karcinoma se gradiraju kao visokog gradusa (CAP, napomena o gradusu)"
+_UTERUS_NON_ENDOMETRIOID = ("serous_carcinoma", "clear_cell_carcinoma", "dedifferentiated_carcinoma",
+                            "undifferentiated_carcinoma", "carcinosarcoma", "mesonephric_like_adenocarcinom",
+                            "squamous_cell_carcinoma", "gastric_type_carcinoma", "mixed_carcinoma",
+                            "small_cell_neuroendocrine_carc", "large_cell_neuroendocrine_carc")
+_OVARY_NOT_GRADED = ("low_grade_serous_carcinoma", "microinvasive_low_grade_serous", "high_grade_serous_carcinoma",
+                     "clear_cell_carcinoma", "malignant_brenner_tumor", "dedifferentiated_carcinoma",
+                     "undifferentiated_carcinoma_nos", "mesonephric_like_adenocarcinom", "carcinosarcoma")
+
+GRADE_BY_TYPE = {
+    "ampulla": by_type("histologic_grade", _gi_rules(("signet_ring_cell_carcinoma",))),
+    "bileductde": by_type("histologic_grade", _gi_rules(("signet_ring_cell_carcinoma",))),
+    "bileductph": by_type("histologic_grade", _gi_rules(("signet_ring_cell_carcinoma",))),
+    "gallbladder": by_type("histologic_grade", _gi_rules(("signet_ring_cell_carcinoma",))),
+    "panc_exo": by_type("histologic_grade", _gi_rules(("signet_ring_carcinoma",))),
+    "bileductih": by_type("histologic_grade", [("other", _NEC, "not_applicable", _W_NEC)]),
+    "anus": by_type("histologic_grade", _gi_rules()),
+    "anus_bx_tde": by_type("histologic_grade", _gi_rules()),
+    "appendix": by_type("histologic_grade", [
+        ("histologic_type", _NEC + ("goblet_cell_adenocarcinoma",), "not_applicable",
+         "Gradiranje se ne primenjuje na neuroendokrini karcinom i adenokarcinom peharastih ćelija (CAP)")]),
+    "colorectal_bx": by_type("histologic_grade", [
+        ("histologic_type", ("signet_ring_cell_carcinoma", "micropapillary_carcinoma"), "g3_poorly_differentiated",
+         "Mikropapilarni i prstenasto-ćelijski tip su po definiciji visokog gradusa (CAP)"),
+        ("histologic_type", _NEC, "not_applicable", _W_NEC)]),
+    "colorectal_res": by_type("grade", [
+        ("histologic_type", ("signet", "micropapillary"), "g3",
+         "Mikropapilarni i prstenasto-ćelijski tip su po definiciji visokog gradusa (CAP)"),
+        ("histologic_type", ("lcnec", "scnec"), "na", _W_NEC)]),
+    "esophagus": by_type("histologic_grade", [
+        ("histologic_type", ("adenoid_cystic_carcinoma", "mucoepidermoid_carcinoma", "g1_well_differentiated_neuroen",
+                             "g2_well_differentiated_neuroen", "g3_well_differentiated_neuroen") + _NEC,
+         "not_applicable", "Gradus se ne primenjuje na adenoidno-cistični, mukoepidermoidni karcinom, NET i NEC (CAP)"),
+        ("histologic_type", ("undifferentiated_carcinoma",), "g3_poorly_differentiated_undif",
+         "Nediferentovani karcinom se stadira kao G3 skvamocelularni karcinom (CAP)")]),
+    "cervix": by_type("histologic_grade", [
+        ("histologic_type", ("small_cell_neuroendocrine_carc", "large_cell_neuroendocrine_carc",
+                             "neuroendocrine_carcinoma_nos"), "g3_poorly_differentiated",
+         "Neuroendokrini karcinomi visokog gradusa su po definiciji gradus 3 (CAP)")]),
+    "vagina": by_type("histologic_grade", [
+        ("histologic_type", ("undifferentiated_carcinoma",), "not_applicable",
+         "Nediferentovani karcinom se ne gradira (CAP)")]),
+    "uterus": by_type("histologic_grade", [
+        ("histologic_type", _UTERUS_NON_ENDOMETRIOID, "high_grade",
+         "FIGO gradus važi samo za endometrioidni karcinom; svi ostali tipovi (i mešoviti sa seroznom ili svetloćelijskom "
+         "komponentom) su visokog gradusa (CAP)")]),
+    "uterus_sarc": by_type("histologic_grade", [
+        ("histologic_type", ("endometrial_stromal_sarcoma_lo",), "low_grade", "Endometrijalni stromalni sarkom niskog gradusa"),
+        ("histologic_type", ("endometrial_stromal_sarcoma_hi", "undifferentiated_sarcoma"), "high_grade",
+         "Endometrijalni stromalni sarkom visokog gradusa / nediferentovani sarkom")]),
+    "ovary_ft_perit": by_type("histologic_grade", [
+        ("histologic_type", _OVARY_NOT_GRADED, "not_applicable",
+         "Serozni karcinomi (niskog i visokog gradusa su posebni tipovi), svetloćelijski, maligni Brennerov, "
+         "ne-/dediferentovani, mezonefroidni karcinom i karcinosarkom se ne gradiraju (CAP)")]),
+    "hn_skin_cutaneous": by_type("histologic_grade", [
+        ("squamous_cell_carcinomas", ("verrucous_squamous_cell_carcin",), "not_applicable",
+         "Verukozni skvamocelularni karcinom: preporučeno „nije primenljivo” kada podtip čini veći deo tumora (CAP)")]),
+}
+GRADE_BY_TYPE["cervix_bx"] = GRADE_BY_TYPE["cervix"]
+
+
+def urothelial_grade(a, p):
+    for it in p.items():
+        if it.id.startswith("specify_percentages"):
+            continue
+        if any(o.id in _UC_SUBTYPES for o in it.options) and _sel(a, it.id) & set(_UC_SUBTYPES):
+            return "high_grade", _W_UC
+    return None
+
+
+def immature_teratoma_two_tier(a, p):
+    g = _one(a, "3_tier_grading_system")
+    m = {"grade_1": ("low_grade", "Gradus 1 = niskog gradusa"), "grade_2": ("high_grade", "Gradus 2 i 3 = visokog gradusa"),
+         "grade_3": ("high_grade", "Gradus 2 i 3 = visokog gradusa")}
+    return (m[g][0], m[g][1] + " (CAP, dvostepeni sistem za nezreli teratom)") if g in m else None
+
+
+def mesothelioma_grade(a, p):
+    t = _one(a, "histologic_type")
+    if t in ("sarcomatoid_mesothelioma", "biphasic_mesothelioma"):
+        return "not_applicable", "Gradiranje se preporučuje samo za epiteloidni mezoteliom (SZO 2021, CAP)"
+    if t != "epithelioid_mesothelioma":
+        return None
+    ng, nec = _one(a, "nuclear_grade"), _one(a, "necrosis")
+    if ng == "1" or (ng == "2" and nec == "not_identified"):
+        return "low_grade", f"Nuklearni gradus {ng}{' bez nekroze' if ng == '2' else ''}: niskog gradusa (CAP)"
+    if ng == "3" or (ng == "2" and nec == "present"):
+        return "high_grade", f"Nuklearni gradus {ng}{' sa nekrozom' if ng == '2' else ''}: visokog gradusa (CAP)"
+    return None
+
+
+def kidney_grade(a, p):
+    if _one(a, "oncocytic_and_chromophobe_renal_tumors") == "chromophobe_renal_cell_carcino":
+        return "not_applicable", "WHO/ISUP gradus se ne primenjuje na hromofobni karcinom (CAP, tabela gradiranja)"
+    if _one(a, "collecting_duct_tumors") == "collecting_duct_carcinoma" or \
+            _one(a, "molecularly_defined_renal_carcinomas") == "smarcb1_deficient_renal_medull":
+        return "not_applicable", "Karcinom sabirnih kanalića / SMARCB1-deficijentni medularni karcinom: inherentno visok " \
+                                 "nuklearni gradus, nuklearno gradiranje se ne koristi (CAP)"
+    if _one(a, "rhabdoid_features") == "present" or _one(a, "sarcomatoid_features") == "present":
+        return "g4_extreme_nuclear_pleomorphis", "Rabdoidna ili sarkomatoidna morfologija = WHO/ISUP gradus 4 po definiciji (CAP)"
+    return None
+
+
+_CNS_GRADE = {   # WHO CNS5 grade fixed by tumour type (types with a range are left to the pathologist)
+    ("adult_type_diffuse_gliomas", "glioblastoma_idh_wildtype"): 4,
+    ("pediatric_type_diffuse_high_grade_glioma", "diffuse_midline_glioma_h3_k27"): 4,
+    ("pediatric_type_diffuse_high_grade_glioma", "diffuse_hemispheric_glioma_h3"): 4,
+    ("pediatric_type_diffuse_high_grade_glioma", "diffuse_pediatric_type_high_gr"): 4,
+    ("circumscribed_astrocytic_gliomas", "pilocytic_astrocytoma"): 1,
+    ("circumscribed_astrocytic_gliomas", "subependymal_giant_cell_astroc"): 1,
+    ("circumscribed_astrocytic_gliomas", "chordoid_glioma"): 2,
+    ("glioneuronal_and_neuronal_tumors", "ganglioglioma"): 1,
+    ("glioneuronal_and_neuronal_tumors", "gangliocytoma"): 1,
+    ("glioneuronal_and_neuronal_tumors", "desmoplastic_infantile_ganglio"): 1,
+    ("glioneuronal_and_neuronal_tumors", "desmoplastic_infantile_astrocy"): 1,
+    ("glioneuronal_and_neuronal_tumors", "dysembryoplastic_neuroepitheli"): 1,
+    ("glioneuronal_and_neuronal_tumors", "papillary_glioneuronal_tumor"): 1,
+    ("glioneuronal_and_neuronal_tumors", "rosette_forming_glioneuronal_t"): 1,
+    ("glioneuronal_and_neuronal_tumors", "myxoid_glioneuronal_tumor"): 1,
+    ("glioneuronal_and_neuronal_tumors", "multinodular_and_vacuolating_n"): 1,
+    ("glioneuronal_and_neuronal_tumors", "dysplastic_cerebellar_ganglioc"): 1,
+    ("glioneuronal_and_neuronal_tumors", "central_neurocytoma"): 2,
+    ("glioneuronal_and_neuronal_tumors", "extraventricular_neurocytoma"): 2,
+    ("glioneuronal_and_neuronal_tumors", "cerebellar_liponeurocytoma"): 2,
+    ("integrated_diagnosis", "choroid_plexus_tumors_choroid"): 1,
+    ("integrated_diagnosis", "choroid_plexus_tumors_atypical"): 2,
+    ("integrated_diagnosis", "choroid_plexus_tumors_choroid_2"): 3,
+    ("integrated_diagnosis", "medulloblastoma"): 4,
+    ("integrated_diagnosis", "other_cns_embryonal_tumors_aty"): 4,
+    ("integrated_diagnosis", "other_cns_embryonal_tumors_emb"): 4,
+    ("integrated_diagnosis", "other_cns_embryonal_tumors_cns"): 4,
+    ("integrated_diagnosis", "other_cns_embryonal_tumors_cns_2"): 4,
+    ("integrated_diagnosis", "other_cns_embryonal_tumors_cns_3"): 4,
+    ("integrated_diagnosis", "pineal_tumors_pineocytoma"): 1,
+    ("integrated_diagnosis", "pineal_tumors_pineoblastoma"): 4,
+    ("integrated_diagnosis", "cranial_and_paraspinal_nerve_t"): 1,
+    ("integrated_diagnosis", "cranial_and_paraspinal_nerve_t_2"): 1,
+    ("integrated_diagnosis", "cranial_and_paraspinal_nerve_t_3"): 1,
+    ("integrated_diagnosis", "cranial_and_paraspinal_nerve_t_4"): 1,
+    ("integrated_diagnosis", "tumors_of_the_sellar_region_ad"): 1,
+    ("integrated_diagnosis", "tumors_of_the_sellar_region_pa"): 1,
+    ("integrated_diagnosis", "tumors_of_the_sellar_region_pi"): 1,
+    ("integrated_diagnosis", "tumors_of_the_sellar_region_gr"): 1,
+    ("integrated_diagnosis", "tumors_of_the_sellar_region_sp"): 1,
+}
+_CNS_NOT_GRADED = ("germ_cell_tumors_mature_terato", "germ_cell_tumors_immature_tera", "germ_cell_tumors_teratoma_with",
+                   "germ_cell_tumors_germinoma", "germ_cell_tumors_embryonal_car", "germ_cell_tumors_yolk_sac_tumo",
+                   "germ_cell_tumors_choriocarcino", "germ_cell_tumors_mixed_germ_ce", "tumors_of_the_sellar_region_pi_2")
+
+
+def cns_grade(a, p):
+    if _one(a, "integrated_diagnosis") in _CNS_NOT_GRADED:
+        return "not_applicable", "Tumori germinativnih ćelija i PitNET se ne gradiraju po SZO CNS gradusu"
+    hits = [g for (iid, oid), g in _CNS_GRADE.items() if oid in _sel(a, iid)]
+    if not hits:
+        return None
+    g = max(hits)
+    return f"cns_who_grade_{g}", f"SZO CNS gradus {g} određen tipom tumora (SZO CNS5)"
+
+
+# ------------------------------------------------------------------ soft tissue: FNCLCC by histologic type (CAP Table 4)
+_ST_DIFF = {"adipocytic_tumors_atypical_lip": 1, "adipocytic_tumors_well_differe": 1,
+            "adipocytic_tumors_myxoid_lipos": 2, "smooth_muscle_tumors_leiomyosa": 2, "fibroblastic_myofibroblastic_f_8": 2,
+            "adipocytic_tumors_pleomorphic": 3, "adipocytic_tumors_dedifferenti": 3, "skeletal_muscle_tumors_pleomor": 3,
+            "tumors_of_uncertain_differenti_11": 3, "chondro_osseous_tumors_mesench": 3, "chondro_osseous_tumors_extrask": 3,
+            "tumors_of_uncertain_differenti_17": 3, "extrarenal_rhabdoid_tumor": 3, "undifferentiated_sarcomas_undi": 3,
+            "undifferentiated_sarcomas_undi_2": 3}
+_ST_HIGH = ("skeletal_muscle_tumors_alveola", "tumors_of_uncertain_differenti_18", "tumors_of_uncertain_differenti_25")
+_ST_UNGRADED = ("tumors_of_uncertain_differenti_14", "tumors_of_uncertain_differenti_15", "tumors_of_uncertain_differenti_12",
+                "tumors_of_uncertain_differenti_13", "tumors_of_uncertain_differenti_16", "fibroblastic_myofibroblastic_f_9",
+                "fibroblastic_myofibroblastic_f_10")
+_ST_ANGIO = ("vascular_tumors_epithelioid_an", "vascular_tumors_radiation_asso", "vascular_tumors_lymphedema_ass",
+             "vascular_tumors_angiosarcoma_n")
+
+
+def st_differentiation(a, p):
+    t = _one(a, "histologic_type")
+    if t not in _ST_DIFF:
+        return None
+    score = _ST_DIFF[t]
+    if t == "adipocytic_tumors_myxoid_lipos":
+        pct = num(a, p, "percentage_of_hypercellular_areas")
+        if pct is not None and pct >= 5:
+            return "3", f"Miksoidni liposarkom visokog gradusa (hipercelularna područja {_fmt(pct)}%) – skor 3 (CAP tabela 4)"
+    return str(score), f"Skor diferencijacije prema histološkom tipu: {score} (CAP, tabela 4 FNCLCC)"
+
+
+def st_grade_by_type(a, p):
+    t = _one(a, "histologic_type")
+    if t in _ST_HIGH:
+        return "g3_total_differentiation_mitot", "Po definiciji visokog gradusa (CAP: DSRCT, alveolarni rabdomiosarkom, " \
+                                                 "intimalni sarkom)"
+    if t in _ST_UNGRADED:
+        return "ungraded_sarcoma_not_applicabl", "FNCLCC gradus se ne dodeljuje ovom tipu (CAP, napomena o gradusu)"
+    if t in _ST_ANGIO:
+        return "ungraded_sarcoma_not_applicabl", "Angiosarkom se ne gradira; svi se klinički smatraju visokog gradusa (CAP)"
+    if t == "fibroblastic_myofibroblastic_f":
+        return "ungraded_sarcoma_not_applicabl", "Solitarni fibrozni tumor: procena rizika umesto gradusa (CAP, napomena F)"
+    return None
+
+
+# ------------------------------------------------------------------ non-grade note rules
+THYMUS_V9 = [("pericardium", "pT2"), ("lung_involved", "pT2"), ("phrenic_nerve", "pT2"),
+             ("brachiocephalic_vein", "pT3"), ("superior_vena_cava", "pT3"), ("chest_wall", "pT3"),
+             ("extrapericardial_pulmonary", "pT3"), ("ascending_aorta", "pT4"), ("aortic_arch", "pT4"),
+             ("descending_aorta", "pT4"), ("arch_vessels", "pT4"), ("intrapericardial_pulmonary", "pT4"),
+             ("myocardium", "pT4"), ("trachea", "pT4"), ("esophagus", "pT4")]
+
+
+def thymus_pt_v9(a, p):
+    """AJCC Version 9 (used by CAP Thymus 5.0): T1a ≤ 5 cm / T1b > 5 cm irrespective of mediastinal pleura;
+    pericardium, lung or phrenic nerve = T2."""
+    r = pt_ranked("site_involved_by_direct_tumor_invasion", THYMUS_V9)(a, p)
+    if r:
+        return r[0], "Direktna invazija (AJCC verzija 9)"
+    sites = _sel(a, "site_involved_by_direct_tumor_invasion")
+    if not sites or not sites <= {"tumor_limited_to_the_thymus", "mediastinal_fat", "mediastinal_pleura"}:
+        return None
+    s = size_cm(a, p)
+    if s is None:
+        return "pT1", "Ograničen na timus / medijastinalnu mast ili pleuru (AJCC verzija 9)"
+    return ("pT1a" if s <= 5 else "pT1b"), f"{_fmt(s)} cm, bez invazije perikarda, pluća, freničnog nerva " \
+                                           "(AJCC verzija 9: veličina, bez obzira na medijastinalnu pleuru)"
+
+
+def appendix_pn(a, p):
+    n = node_count(a, p)
+    if n == 0 and _one(a, "tumor_deposits") == "present":
+        return "pN1c", "Tumorski depoziti bez zahvaćenih limfnih čvorova = N1c, bez obzira na T kategoriju (CAP)"
+    return pn_by_count([(1, "pN1a"), (3, "pN1b"), (None, "pN2")])(a, p)
+
+
+def lung_pt_vpi(a, p):
+    r = lung_pt(a, p)
+    if _one(a, "visceral_pleura_invasion") == "present" and (r is None or r[0].startswith("pT1")):
+        return "pT2a", "Invazija visceralne pleure = najmanje pT2a"
+    return r
+
+
+for _pid, _fn in GRADE_BY_TYPE.items():
+    RULES.setdefault(_pid, {})[_fn.grade_item] = _fn
+for _pid in ("bladder", "bladder_bx_turbt", "ureterrenalpelvis_bx", "ureterrenalpelvis_res", "urethra", "urethra_bx"):
+    for _gid in ("for_urothelial_carcinoma_other_variants", "for_urothelial_carcinoma_other_subtypes"):
+        RULES.setdefault(_pid, {})[_gid] = urothelial_grade
+RULES["ovary_ft_perit"]["2_tier_grading_system"] = immature_teratoma_two_tier
+RULES.setdefault("pleurapericard", {})["histologic_grade"] = mesothelioma_grade
+for _pid in ("kidney", "kidney_bx"):
+    RULES.setdefault(_pid, {})["see_table_for_renal_carcinoma_subtype_gr"] = kidney_grade
+RULES.setdefault("centralnervoussystem_bx_res", {})["integrated_histologic_molecular_grade"] = cns_grade
+for _pid in ("soft_tissue", "soft_tissue_bx"):
+    RULES[_pid]["fnclcc_differentiation"] = st_differentiation
+    RULES[_pid]["histologic_grade"] = first(st_grade_by_type, RULES[_pid]["histologic_grade"])
+RULES.setdefault("bone_bx", {})["histologic_grade"] = bone_grade
+RULES["thymus"]["pt_category"] = thymus_pt_v9
+RULES["appendix"]["pn_category"] = appendix_pn
+RULES["lung"]["pt_category"] = lung_pt_vpi
+
+
+def colorectal_res_pn(a, p):
+    st = _one(a, "ln_status")
+    if st == "na":
+        return "na_none", "Regionalni limfni čvorovi nisu dostavljeni niti nađeni"
+    if st == "negative":
+        if _one(a, "tumor_deposits") == "present":
+            return "pN1c", "Tumorski depoziti bez zahvaćenih limfnih čvorova = pN1c (AJCC/CAP)"
+        return "pN0", "Svi pregledani limfni čvorovi bez tumora"
+    n = num(a, p, "ln_positive", "exact")
+    if n is None:
+        return None
+    for cut, code in ((1, "pN1a"), (3, "pN1b"), (6, "pN2a")):
+        if n <= cut:
+            return code, f"{_fmt(n)} limfni čvor(ova) sa metastazom"
+    return "pN2b", f"{_fmt(n)} limfnih čvorova sa metastazom (7 ili više)"
+
+
+RULES.setdefault("colorectal_res", {})["pn"] = colorectal_res_pn
 
 
 # ------------------------------------------------------------------ extra input items

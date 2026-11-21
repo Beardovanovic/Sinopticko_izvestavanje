@@ -436,8 +436,9 @@ def test_v09_remaining_protocol_calculators(protocols):
                              "present"}, "pt_category") == "pT1b"
     assert _sug(P["urethra"], {"male": "carcinoma_of_prostatic_urethra_6"}, "pt_category") is not None
     # thorax, H&N, skin
+    # AJCC version 9: mediastinal pleura no longer upstages; size decides T1a / T1b
     assert _sug(P["thymus"], {"site_involved_by_direct_tumor_invasion": ["mediastinal_pleura"]},
-                "pt_category") == "pT1b"
+                "pt_category") == "pT1"
     lung = {**n(3), "specimen_laterality": "right", "right_nodal_stations_involved": "4r_lower_paratracheal",
             "central_nodal_stations_involved": "7_subcarinal"}
     assert _sug(P["lung"], lung, "pn_category") == "pN2b"
@@ -586,3 +587,42 @@ def test_v012_criteria_calculators(protocols):
                 "pt_category_4") == "pT4b"
     assert _sug(st, {**base, "pt_category": "orbit", "orbit_extent": "none",
                      **_num("tumor_size", "greatest_dimension_in_centimet", "1.5")}, "pt_category_6") == "pT1"
+
+
+def _oid(p, a, iid):
+    s = p.suggestions(a).get(iid)
+    return s[0] if s else None
+
+
+def test_v13_note_defined_rules(protocols):
+    P = protocols
+    g = lambda pid, a, iid: _oid(P[pid], a, iid)
+    # grade fixed by histologic type
+    assert g("uterus", {"histologic_type": "serous_carcinoma"}, "histologic_grade") == "high_grade"
+    assert g("ovary_ft_perit", {"histologic_type": "high_grade_serous_carcinoma"}, "histologic_grade") == "not_applicable"
+    assert g("ovary_ft_perit", {"3_tier_grading_system": "grade_2"}, "2_tier_grading_system") == "high_grade"
+    K = "see_table_for_renal_carcinoma_subtype_gr"
+    assert g("kidney", {"sarcomatoid_features": "present"}, K) == "g4_extreme_nuclear_pleomorphis"
+    assert g("kidney", {"oncocytic_and_chromophobe_renal_tumors": "chromophobe_renal_cell_carcino"}, K) == "not_applicable"
+    assert g("gallbladder", {"histologic_type": "signet_ring_cell_carcinoma"}, "histologic_grade") \
+        == "g3_poorly_differentiated"
+    assert g("bladder", {"urothelial": "urothelial_carcinoma_micropapi"},
+             "for_urothelial_carcinoma_other_variants") == "high_grade"
+    meso = {"histologic_type": "epithelioid_mesothelioma", "nuclear_grade": "2"}
+    assert g("pleurapericard", {**meso, "necrosis": "present"}, "histologic_grade") == "high_grade"
+    assert g("pleurapericard", {**meso, "necrosis": "not_identified"}, "histologic_grade") == "low_grade"
+    assert g("centralnervoussystem_bx_res", {"adult_type_diffuse_gliomas": "glioblastoma_idh_wildtype"},
+             "integrated_histologic_molecular_grade") == "cns_who_grade_4"
+    assert g("soft_tissue", {"histologic_type": "tumors_of_uncertain_differenti_11"}, "fnclcc_differentiation") == "3"
+    assert g("soft_tissue", {"histologic_type": "tumors_of_uncertain_differenti_14"}, "histologic_grade") \
+        == "ungraded_sarcoma_not_applicabl"
+    # other note definitions
+    assert _sug(P["thymus"], {"site_involved_by_direct_tumor_invasion": ["lung_involved"]}, "pt_category") == "pT2"
+    assert _sug(P["thymus"], {"site_involved_by_direct_tumor_invasion": ["mediastinal_fat"],
+                              **_num("tumor_size", "greatest_dimension_in_centimet", "6")}, "pt_category") == "pT1b"
+    assert _sug(P["appendix"], {"regional_lymph_node_status": "regional_lymph_nodes_present_a", "tumor_deposits": "present"},
+                "pn_category") == "pN1c"
+    assert _sug(P["lung"], {"visceral_pleura_invasion": "present"}, "pt_category") == "pT2a"
+    cr = P["colorectal_res"]
+    assert _oid(cr, {"ln_status": "negative", "tumor_deposits": "present"}, "pn") == "pN1c"
+    assert _oid(cr, {"ln_status": "positive", "ln_positive": "exact", "ln_positive:exact": "5"}, "pn") == "pN2a"
