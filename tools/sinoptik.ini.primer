@@ -1,0 +1,19 @@
+; Sinoptik – primer podešavanja baze (v0.19)
+; Preimenujte u sinoptik.ini i stavite u %PROGRAMDATA%\Sinoptik\ (važi za sve korisnike računara)
+; ili pored Sinoptik.exe. Najlakše je podesiti iz programa: prvo pokretanje -> "Zajednička baza",
+; ili Podešavanja -> Baza podataka (administrator).
+
+[baza]
+; Radna stanica:
+putanja = \\SERVER\Sinoptik\sinoptik.db
+sifrovana = da
+server = ne
+
+; Računar sa bazom (server) – baza na lokalnom disku koji je podeljen kao \\SERVER\Sinoptik:
+; putanja = D:\Sinoptik\sinoptik.db
+; sifrovana = da
+; server = da
+
+; Ključ: podrazumevano %PROGRAMDATA%\Sinoptik\kljuc.bin (zaštićen za ovaj računar). Ne kopira se
+; na druge računare – na svakom računaru se jednom upiše kod za oporavak ključa.
+kljuc =

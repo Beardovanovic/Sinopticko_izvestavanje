@@ -10,17 +10,21 @@
 - Kept: newest copy of each day for 14 days, of each week for 8 weeks, of each month for 12 months,
   and of each year indefinitely.
 - Readable safety net: once a week every finalized report is exported as plain text and JSON.
+- Encrypted database (v0.19): copies are encrypted with the same key; restoring needs that key.
+- Shared database (v0.19): only the PC marked as server (`active=True`) makes backups; the others only
+  show the status, which they read from the shared `backups` table.
 """
 from __future__ import annotations
 
 import json
 import os
 import re
-import sqlite3
 import tempfile
 import zipfile
 from datetime import datetime, timedelta
 from pathlib import Path
+
+from . import storage
 
 KEEP_DAYS, KEEP_WEEKS, KEEP_MONTHS = 14, 8, 12
 WARN_HOURS, ALARM_DAYS = 48, 7
@@ -37,9 +41,10 @@ def _now() -> datetime:
 
 
 class BackupManager:
-    def __init__(self, db, backup_dir: str | Path | None = None):
+    def __init__(self, db, backup_dir: str | Path | None = None, active: bool = True):
         self.db = db
         self._dir = Path(backup_dir) if backup_dir else None
+        self.active = active          # False on workstations of a shared database
 
     # ------------------------------------------------------------ settings
     @property
@@ -123,11 +128,11 @@ class BackupManager:
         ok, msg, size = False, "", 0
         with tempfile.TemporaryDirectory() as tmp:
             raw = Path(tmp) / f"{name}.db"
-            dst = sqlite3.connect(str(raw))
-            with dst:
-                self.db.conn.backup(dst)
-            dst.close()
-            ok, msg, copied = verify_file(raw, live_cases)
+            try:
+                storage.copy_database(self.db.conn, raw, self.db.key)
+            except (storage.StorageError, *storage.Errors) as e:
+                raise BackupError(f"Kopiranje baze nije uspelo: {e}") from e
+            ok, msg, copied = verify_file(raw, live_cases, self.db.key)
             if ok:
                 with zipfile.ZipFile(zpath, "w", zipfile.ZIP_DEFLATED) as z:
                     z.write(raw, "sinoptik.db")
@@ -194,11 +199,17 @@ class BackupManager:
             with zipfile.ZipFile(zpath) as z:
                 z.extract("sinoptik.db", tmp)
             src_path = Path(tmp) / "sinoptik.db"
-            ok, msg, n = verify_file(src_path, None)
+            src_key = None if storage.is_plain_sqlite(src_path) else self.db.key
+            ok, msg, n = verify_file(src_path, None, src_key)
             if not ok:
                 raise BackupError(f"Izabrana kopija nije ispravna: {msg}")
             self.run(kind="pre-restore")
-            src = sqlite3.connect(str(src_path))
+            src = storage.connect(src_path, src_key)
+            if (src_key is None) != (self.db.key is None):      # plain copy into encrypted DB or vice versa
+                conv = Path(tmp) / "konvertovana.db"
+                storage.copy_database(src, conv, self.db.key)
+                src.close()
+                src = storage.connect(conv, self.db.key)
             with src:
                 src.backup(self.db.conn)
             src.close()
@@ -228,15 +239,15 @@ class BackupManager:
         return out
 
 
-def verify_file(path: Path, expected_cases: int | None) -> tuple[bool, str, int]:
+def verify_file(path: Path, expected_cases: int | None, key: bytes | None = None) -> tuple[bool, str, int]:
     try:
-        c = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
+        c = storage.connect(path, key, readonly=True)
         try:
             res = c.execute("PRAGMA integrity_check").fetchone()[0]
             n = c.execute("SELECT COUNT(*) FROM cases").fetchone()[0]
         finally:
             c.close()
-    except sqlite3.Error as e:
+    except (storage.StorageError, *storage.Errors) as e:
         return False, f"ne može da se otvori ({e})", 0
     if res != "ok":
         return False, f"integrity_check: {res}", n

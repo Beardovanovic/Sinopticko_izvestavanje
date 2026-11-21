@@ -14,10 +14,10 @@ from PySide6.QtWidgets import (QApplication, QCompleter, QInputDialog, QMenu, QT
 
 from datetime import datetime
 
-from .. import export
+from .. import export, storage
 from ..auth import AUTO_LOCK_MINUTES, User, prepared_line, signature_line
 from ..backup import BackupError, BackupManager
-from ..db import CaseDB
+from ..db import CaseDB, ConflictError
 from ..calculators import EXT_KEY
 from ..engine import CATEGORY_ORDER, EXCLUDED_KEY, Protocol
 from .form import ProtocolForm
@@ -25,6 +25,47 @@ from .notes import NotePanel
 from .auth_dialogs import BackupDialog, ChangePasswordDialog, LoginDialog, UsersDialog, confirm_password
 
 STATUS_LABEL = {"draft": "nacrt", "final": "finalizovan"}
+
+
+def _local_hm(utc_iso: str | None) -> str:
+    if not utc_iso:
+        return "?"
+    from datetime import timezone
+    try:
+        return datetime.fromisoformat(utc_iso).replace(tzinfo=timezone.utc).astimezone().strftime("%H:%M")
+    except ValueError:
+        return utc_iso[11:16]
+
+
+class _BannerProxy:
+    """The banner label plus its takeover button live in one row; show/hide affects the whole row."""
+
+    def __init__(self, label, box):
+        self._label, self._box = label, box
+
+    def setText(self, text):
+        self._label.setText(text)
+
+    def set_warning(self, on: bool):
+        if bool(self._label.property("warn")) != on:
+            self._label.setProperty("warn", on)
+            self._label.style().unpolish(self._label)
+            self._label.style().polish(self._label)
+
+    def text(self):
+        return self._label.text()
+
+    def show(self):
+        self._box.show()
+
+    def hide(self):
+        self._box.hide()
+
+    def isVisible(self):
+        return self._box.isVisible()
+
+    def isHidden(self):
+        return self._box.isHidden()
 
 
 class _ActivityFilter(QObject):
@@ -41,8 +82,11 @@ class _ActivityFilter(QObject):
 
 class MainWindow(QMainWindow):
     def __init__(self, protocols: dict[str, Protocol], db: CaseDB, user: User | None = None,
-                 backups: BackupManager | None = None):
+                 backups: BackupManager | None = None, config=None):
         super().__init__()
+        self.config = config              # storage.Config (None in tests)
+        self.lock_holder: dict | None = None   # another user's lock on the open case → read-only
+        self.has_lock = False
         self.protocols = protocols
         self.db = db
         self.user = user
@@ -70,6 +114,10 @@ class MainWindow(QMainWindow):
             self._lock_timer.timeout.connect(self._check_idle)
             self._lock_timer.start()
             QTimer.singleShot(1500, self.auto_backup)
+        # shared database: keep the edit lock alive and show other people's new cases
+        self._heartbeat_timer = QTimer(self, interval=60_000)
+        self._heartbeat_timer.timeout.connect(self._heartbeat)
+        self._heartbeat_timer.start()
 
     # ------------------------------------------------------------------ UI
     def _build_toolbar(self):
@@ -129,6 +177,7 @@ class MainWindow(QMainWindow):
         smenu = QMenu(self)
         smenu.addAction("Folder sa CAP protokolima (.docx)…", self.choose_cap_folder)
         smenu.addAction("Rezervne kopije…", self.show_backups)
+        self.a_database = smenu.addAction("Baza podataka…", self.show_database)
         self.a_users = smenu.addAction("Korisnici…", self.show_users)
         sbtn = QToolButton(text="Podešavanja ▾")
         sbtn.setMenu(smenu)
@@ -136,6 +185,7 @@ class MainWindow(QMainWindow):
         tb.addWidget(sbtn)
         if self.user is not None:
             self.a_users.setVisible(self.user.can("manage"))
+            self.a_database.setVisible(self.user.can("manage"))
             umenu = QMenu(self)
             umenu.addAction("Promeni lozinku…", self.change_password)
             umenu.addAction("Zaključaj (Ctrl+L)", self.lock, QKeySequence("Ctrl+L"))
@@ -146,6 +196,7 @@ class MainWindow(QMainWindow):
             tb.addWidget(ubtn)
         else:
             self.a_users.setVisible(False)
+            self.a_database.setVisible(False)
 
     def _build_ui(self):
         split = QSplitter()
@@ -200,8 +251,21 @@ class MainWindow(QMainWindow):
         cl.addLayout(meta)
         self.banner = QLabel()
         self.banner.setObjectName("banner")
+        self.banner.setWordWrap(True)
+        self.takeover_btn = QPushButton("Preuzmi uređivanje")
+        self.takeover_btn.setToolTip("Administrator: preuzmi zaključan slučaj (npr. kada je računar kolege ostao "
+                                     "uključen). Kolega neće moći da sačuva svoje izmene.")
+        self.takeover_btn.clicked.connect(self.take_over)
+        self.takeover_btn.hide()
+        brow = QHBoxLayout()
+        brow.setContentsMargins(0, 0, 0, 0)
+        brow.addWidget(self.banner, 1)
+        brow.addWidget(self.takeover_btn)
+        self.banner_box = QWidget()
+        self.banner_box.setLayout(brow)
+        self.banner = _BannerProxy(self.banner, self.banner_box)
         self.banner.hide()
-        cl.addWidget(self.banner)
+        cl.addWidget(self.banner_box)
         # form (top) + explanatory notes (bottom half, opened on demand)
         self.center_split = QSplitter(Qt.Vertical)
         holder = QWidget()
@@ -276,7 +340,8 @@ class MainWindow(QMainWindow):
 
     def _apply_status(self):
         final = self.status == "final"
-        editable = not final and self.can("edit")
+        locked = self.lock_holder is not None and not final
+        editable = not final and not locked and self.can("edit")
         if self.form:
             self.form.set_read_only(not editable)
         for w in (self.f_case, self.f_pid):
@@ -290,9 +355,18 @@ class MainWindow(QMainWindow):
         self.a_suggest.setEnabled(editable)
         self.report_btn.setEnabled(editable)
         self.a_reopen.setEnabled(final and self.can("reopen"))
+        self.takeover_btn.setVisible(locked and self.user is not None and self.user.can("manage"))
         self.a_new.setEnabled(self.can("edit"))
-        self.a_delete.setEnabled(self.case_id is not None and self.can("delete"))
-        if final:
+        self.a_delete.setEnabled(self.case_id is not None and self.can("delete") and not locked)
+        self.banner.set_warning(locked)
+        if locked:
+            h = self.lock_holder
+            since = _local_hm(h.get("since"))
+            self.banner.setText(f"🔒 Slučaj trenutno uređuje {h.get('display') or h.get('username')} "
+                                f"(računar {h.get('host')}, od {since}). Prikaz je samo za čitanje; "
+                                "osvežava se kada kolega završi.")
+            self.banner.show()
+        elif final:
             who = self.case_row.get("finalized_by")
             self.banner.setText("Slučaj je finalizovan – izmene nisu moguće."
                                 + (" Za izmenu kliknite „Ponovo otvori”." if self.can("reopen") else "")
@@ -361,6 +435,7 @@ class MainWindow(QMainWindow):
     def new_case(self, ask=True):
         if ask and not self._confirm_discard():
             return
+        self._drop_lock()
         self.case_id, self.status, self.answers = None, "draft", self._default_answers()
         self.case_row = {}
         if self.user is not None:
@@ -405,10 +480,43 @@ class MainWindow(QMainWindow):
         if self.user is not None and self.user.role == "resident" and status == "draft":
             meta["prepared"] = prepared_line(self.user)
             self.case_row["prepared_by"] = self.user.username
+        if self.case_id is None:
+            same = self.db.same_case_number(meta["case_number"])
+            if same and QMessageBox.question(
+                    self, "Broj slučaja već postoji",
+                    f"Broj slučaja {meta['case_number']} već postoji ({len(same)}× – "
+                    + ", ".join(self.protocols[r["protocol_id"]].title.split("–")[0].strip()
+                                if r["protocol_id"] in self.protocols else r["protocol_id"] for r in same[:3])
+                    + ").\nSačuvati ipak kao poseban izveštaj (npr. drugi tumor istog pacijenta)?") != QMessageBox.Yes:
+                self.status = self.case_row.get("status", "draft")
+                return False
         text = self.protocol.render_text(self.answers, meta)
-        self.case_id = self.db.save(self.case_id, meta, self.protocol, self.answers, text, status, user=self.user)
+        new = self.case_id is None
+        try:
+            self.case_id = self.db.save(self.case_id, meta, self.protocol, self.answers, text, status,
+                                        user=self.user, expected_rev=self.case_row.get("rev"))
+        except ConflictError as e:
+            self.status = "draft"
+            self.case_row.pop("signature", None)
+            self._save_conflict(str(e), text)
+            return False
+        except (storage.StorageError, *storage.Errors) as e:
+            self.status = self.case_row.get("status", "draft")
+            self.case_row.pop("signature", None) if status == "final" else None
+            try:
+                self.db.reconnect()
+            except storage.StorageError:
+                pass
+            QMessageBox.critical(self, "Čuvanje nije uspelo",
+                                 f"Baza trenutno nije dostupna ({e}).\n\nIzmene su i dalje na ekranu – proverite "
+                                 "mrežu i pokušajte ponovo (Ctrl+S). Za svaki slučaj možete kopirati izveštaj.")
+            return False
         self.case_row.update({k: v for k, v in (self.db.get(self.case_id) or {}).items()
-                              if k in ("created_by", "prepared_by", "finalized_by")})
+                              if k in ("created_by", "prepared_by", "finalized_by", "rev")})
+        if new and status != "final":
+            self._take_lock()
+        elif status == "final":
+            self._drop_lock()
         self.dirty = False
         self._apply_status()
         self.refresh_case_list()
@@ -561,7 +669,15 @@ class MainWindow(QMainWindow):
         if not reason.strip():
             QMessageBox.warning(self, "Ponovo otvori", "Razlog je obavezan.")
             return
+        holder = self.db.acquire_lock(self.case_id, self.user)
+        if holder:
+            self.lock_holder = holder
+            self._apply_status()
+            QMessageBox.warning(self, "Ponovo otvori", "Slučaj je zaključao drugi korisnik.")
+            return
+        self.has_lock = True
         self.db.reopen(self.case_id, self.user, reason.strip())
+        self.case_row["rev"] = self.db.rev(self.case_id)
         self.case_row.pop("signature", None)
         self.status = "draft"
         self._apply_status()
@@ -576,7 +692,12 @@ class MainWindow(QMainWindow):
             return
         if not self.can("delete"):
             return
-        self.db.delete(self.case_id, self.user)
+        try:
+            self.db.delete(self.case_id, self.user)
+        except ConflictError as e:
+            QMessageBox.warning(self, "Brisanje", str(e))
+            return
+        self.has_lock = False
         self.dirty = False
         self.refresh_case_list()
         self.new_case(ask=False)
@@ -605,10 +726,15 @@ class MainWindow(QMainWindow):
     # ------------------------------------------------------------ case list
     def refresh_case_list(self):
         self.case_list.clear()
+        locks = self.db.locks()
         for c in self.db.search(self.search.text()):
             p = self.protocols.get(c["protocol_id"])
             pname = p.title.split("–")[0].strip() if p else c["protocol_id"]
             mark = "✔" if c["status"] == "final" else "✎"
+            lk = locks.get(c["id"])
+            if lk and c["status"] != "final" and not (self.user and lk["username"] == self.user.username
+                                                      and lk["host"] == self.db.host):
+                mark = "🔒"
             li = QListWidgetItem(f"{mark} {c['case_number']}  ·  {c['patient_id'] or ''}\n    {pname}, {c['updated_at'][:10]}")
             li.setData(Qt.UserRole, c["id"])
             self.case_list.addItem(li)
@@ -628,8 +754,11 @@ class MainWindow(QMainWindow):
         if c["protocol_id"] not in self.protocols:
             QMessageBox.critical(self, "Greška", f"Protokol {c['protocol_id']} nije dostupan.")
             return
+        self._drop_lock()
         self.case_id, self.status, self.answers = cid, c["status"], c["answers"]
-        self.case_row = {k: c.get(k) for k in ("created_by", "prepared_by", "finalized_by")}
+        self.case_row = {k: c.get(k) for k in ("created_by", "prepared_by", "finalized_by", "rev", "status")}
+        if c["status"] != "final" and self.can("edit"):
+            self._take_lock()
         if c["status"] == "final":
             m = re.search(r"^Elektronski potpisao: .*$", c.get("report_text") or "", re.M)
             if m:
@@ -646,7 +775,11 @@ class MainWindow(QMainWindow):
 
     def closeEvent(self, e):
         if self._locked or self._confirm_discard():
-            if self.user is not None and self.backups.folder and self.backups.needed():
+            try:
+                self._drop_lock()
+            except Exception:  # noqa: BLE001 - network gone: the lock expires by itself
+                pass
+            if self.user is not None and self.backups.active and self.backups.folder and self.backups.needed():
                 try:
                     self.backups.run("auto")
                 except BackupError:
@@ -654,6 +787,67 @@ class MainWindow(QMainWindow):
             e.accept()
         else:
             e.ignore()
+
+    # ------------------------------------------------------------ edit locks (shared database)
+    def _take_lock(self):
+        holder = self.db.acquire_lock(self.case_id, self.user) if self.case_id is not None else None
+        self.has_lock = holder is None and self.case_id is not None
+        self.lock_holder = holder
+
+    def _drop_lock(self):
+        if self.has_lock:
+            self.db.release_lock(self.case_id, self.user)
+        self.has_lock = False
+        self.lock_holder = None
+
+    def _heartbeat(self):
+        try:
+            if self.has_lock and not self.db.heartbeat(self.case_id, self.user):
+                self.has_lock = False
+                self.lock_holder = self.db.lock_holder(self.case_id, self.user) or {
+                    "username": "?", "host": "?", "since": None}
+                self._apply_status()
+                QMessageBox.warning(self, "Slučaj je preuzet",
+                                    "Drugi korisnik je preuzeo uređivanje ovog slučaja. Vaše nesačuvane izmene "
+                                    "nisu upisane – kopirajte ih ako su vam potrebne (Kopiraj izveštaj).")
+            elif self.lock_holder is not None and self.case_id is not None:
+                if self.db.lock_holder(self.case_id, self.user) is None:     # colleague finished
+                    if not self.dirty:
+                        self.open_case(self.case_id)
+            if not self.search.hasFocus():
+                self.refresh_case_list()
+        except Exception as e:  # noqa: BLE001 - network hiccup: try again next minute
+            self.statusBar().showMessage(f"Baza trenutno nije dostupna: {e}", 30_000)
+            try:
+                self.db.reconnect()
+            except Exception:  # noqa: BLE001
+                pass
+
+    def take_over(self):
+        if self.case_id is None or self.user is None or not self.user.can("manage"):
+            return
+        h = self.lock_holder or {}
+        if QMessageBox.question(self, "Preuzmi uređivanje",
+                                f"Preuzeti slučaj od korisnika {h.get('display') or h.get('username')}"
+                                f" (računar {h.get('host')})?\nNjegove nesačuvane izmene neće moći da se sačuvaju."
+                                ) != QMessageBox.Yes:
+            return
+        self.db.acquire_lock(self.case_id, self.user, force=True)
+        self.open_case(self.case_id)
+
+    def _save_conflict(self, reason: str, text: str):
+        box = QMessageBox(QMessageBox.Warning, "Izmene nisu sačuvane", reason, parent=self)
+        box.setInformativeText("Vaš tekst izveštaja možete kopirati u clipboard i ponovo otvoriti slučaj.")
+        copy = box.addButton("Kopiraj moj izveštaj", QMessageBox.AcceptRole)
+        reload_ = box.addButton("Otvori aktuelnu verziju", QMessageBox.DestructiveRole)
+        box.addButton("Zatvori", QMessageBox.RejectRole)
+        box.exec()
+        if box.clickedButton() is copy:
+            QGuiApplication.clipboard().setText(text)
+            self.statusBar().showMessage("Vaš izveštaj je kopiran u clipboard.", 5000)
+        elif box.clickedButton() is reload_ and self.case_id is not None:
+            self.dirty = False
+            self.open_case(self.case_id)
 
     # ------------------------------------------------------------ search screen
     def show_search(self):
@@ -699,6 +893,22 @@ class MainWindow(QMainWindow):
             self._locked = True
             self.close()
 
+    def show_database(self):
+        if self.user is None or not self.user.can("manage"):
+            return
+        from .. import storage
+        from .storage_dialogs import DatabaseDialog
+        if not self._confirm_discard():
+            return
+        self._drop_lock()
+        cfg = self.config or storage.Config(self.db.path, encrypted=self.db.key is not None)
+        d = DatabaseDialog(self.db, cfg, self.user, self)
+        d.exec()
+        if d.restart_needed:
+            self._locked = True          # skip the discard question and backup on close
+            self.close()
+            QApplication.instance().quit()
+
     # ------------------------------------------------------------ backups
     def _build_status_widgets(self):
         self.backup_label = QLabel()
@@ -713,7 +923,7 @@ class MainWindow(QMainWindow):
         self.backup_label.setStyleSheet(f"color: {color};" + (" font-weight: bold;" if level != "ok" else ""))
 
     def auto_backup(self):
-        if self.backups.folder and self.backups.needed():
+        if self.backups.active and self.backups.folder and self.backups.needed():
             try:
                 self.backups.run("auto")
                 self.backups.export_reports()

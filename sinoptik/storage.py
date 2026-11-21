@@ -1,0 +1,315 @@
+"""Where the case database lives and how it is opened (v0.19).
+
+Configuration (``sinoptik.ini``), looked up in this order – the first file found wins:
+  1. ``--config <file>`` on the command line
+  2. ``sinoptik.ini`` next to Sinoptik.exe
+  3. ``%PROGRAMDATA%\\Sinoptik\\sinoptik.ini``  (machine-wide; also used by the scheduled backup task)
+  4. ``sinoptik.ini`` in the user's data folder
+Without a file: local single-user database in the user's data folder.
+
+    [baza]
+    putanja = \\\\SERVER\\Sinoptik\\sinoptik.db
+    sifrovana = da          ; SQLCipher (AES-256); the key is in the key file below
+    server = ne             ; da = this PC holds the database and makes the nightly backups
+    kljuc =                 ; optional key-file path (default: %PROGRAMDATA%\\Sinoptik\\kljuc.bin)
+
+Encryption key: 32 random bytes. On Windows the key file is protected with DPAPI (machine scope: readable only
+on this computer). For safekeeping the key is shown once as a recovery code ``XXXX-XXXX-…`` that the
+administrator prints and keeps locked away – without it, backups cannot be opened on another computer.
+
+Network folder: SQLite in rollback-journal mode (never WAL on a share), busy timeout 15 s, short transactions.
+"""
+from __future__ import annotations
+
+import base64
+import configparser
+import hashlib
+import os
+import secrets
+import shutil
+import socket
+import sqlite3
+import sys
+from dataclasses import dataclass
+from datetime import datetime
+from pathlib import Path
+
+try:
+    import sqlcipher3.dbapi2 as _cipher        # pip: sqlcipher3-wheels
+except ImportError:                            # pragma: no cover - plain mode still works
+    _cipher = None
+
+BUSY_MS = 15_000
+INI = "sinoptik.ini"
+KEY_FILE = "kljuc.bin"
+_HEADER = b"SQLite format 3\x00"
+
+Errors: tuple = (sqlite3.Error,) + ((_cipher.Error,) if _cipher else ())
+OperationalErrors: tuple = (sqlite3.OperationalError,) + ((_cipher.OperationalError,) if _cipher else ())
+IntegrityErrors: tuple = (sqlite3.IntegrityError,) + ((_cipher.IntegrityError,) if _cipher else ())
+
+
+class StorageError(Exception):
+    pass
+
+
+def cipher_available() -> bool:
+    return _cipher is not None
+
+
+def hostname() -> str:
+    return os.environ.get("COMPUTERNAME") or socket.gethostname()
+
+
+# ---------------------------------------------------------------- configuration
+@dataclass
+class Config:
+    db_path: Path
+    encrypted: bool = False
+    server: bool = True            # local database: this PC makes its own backups
+    key_path: Path | None = None
+    source: Path | None = None     # ini file the settings came from (None = defaults)
+
+    @property
+    def shared(self) -> bool:
+        p = str(self.db_path)
+        return p.startswith("\\\\") or p.startswith("//") or not self.server
+
+
+def machine_dir() -> Path:
+    base = os.environ.get("PROGRAMDATA")
+    return Path(base) / "Sinoptik" if base else Path.home() / ".sinoptik"
+
+
+def app_dir() -> Path:
+    return Path(sys.executable).parent if getattr(sys, "frozen", False) else Path(__file__).resolve().parent.parent
+
+
+def config_candidates(data_dir: Path, argv: list[str] | None = None) -> list[Path]:
+    argv = sys.argv if argv is None else argv
+    out = []
+    if "--config" in argv and argv.index("--config") + 1 < len(argv):
+        out.append(Path(argv[argv.index("--config") + 1]))
+    return out + [app_dir() / INI, machine_dir() / INI, Path(data_dir) / INI]
+
+
+def load_config(data_dir: Path, argv: list[str] | None = None) -> Config:
+    for f in config_candidates(data_dir, argv):
+        if f.is_file():
+            cp = configparser.ConfigParser(inline_comment_prefixes=(";", "#"))
+            cp.read(f, encoding="utf-8")
+            s = cp["baza"] if cp.has_section("baza") else {}
+            yes = lambda k, d: str(s.get(k, d)).strip().lower() in ("da", "yes", "1", "true")  # noqa: E731
+            path = Path(os.path.expandvars(s.get("putanja", "").strip() or str(Path(data_dir) / "sinoptik.db")))
+            key = s.get("kljuc", "").strip()
+            return Config(path, yes("sifrovana", "ne"), yes("server", "ne"), Path(key) if key else None, f)
+    return Config(Path(data_dir) / "sinoptik.db", source=None)
+
+
+def save_config(cfg: Config, target: Path | None = None) -> Path:
+    """Writes the ini; by default machine-wide, falling back to the user's data folder if not allowed."""
+    cp = configparser.ConfigParser()
+    cp["baza"] = {"putanja": str(cfg.db_path), "sifrovana": "da" if cfg.encrypted else "ne",
+                  "server": "da" if cfg.server else "ne", "kljuc": str(cfg.key_path or "")}
+    targets = [target] if target else [cfg.source or machine_dir() / INI]
+    for t in targets:
+        try:
+            t.parent.mkdir(parents=True, exist_ok=True)
+            with open(t, "w", encoding="utf-8") as fh:
+                fh.write("; Sinoptik – podešavanje baze (v0.19)\n")
+                cp.write(fh)
+            cfg.source = t
+            return t
+        except OSError as e:
+            err = e
+    raise StorageError(f"Podešavanje nije moguće sačuvati: {err}")
+
+
+# ---------------------------------------------------------------- key
+def new_key() -> bytes:
+    return secrets.token_bytes(32)
+
+
+def recovery_code(key: bytes) -> str:
+    body = base64.b32encode(key).decode().rstrip("=")                      # 52 characters
+    check = base64.b32encode(hashlib.sha256(key).digest()).decode()[:4]
+    s = body + check
+    return "-".join(s[i:i + 4] for i in range(0, len(s), 4))
+
+
+def parse_recovery_code(code: str) -> bytes:
+    s = "".join(ch for ch in code.upper() if ch.isalnum()).replace("0", "O").replace("1", "I").replace("8", "B")
+    if len(s) != 56:
+        raise StorageError("Kod za oporavak ključa ima 56 znakova (14 grupa po 4).")
+    try:
+        key = base64.b32decode(s[:52] + "====")
+    except ValueError:
+        raise StorageError("Kod za oporavak sadrži nedozvoljene znakove.") from None
+    if base64.b32encode(hashlib.sha256(key).digest()).decode()[:4] != s[52:]:
+        raise StorageError("Kod za oporavak nije ispravan – proverite da li je neka grupa pogrešno prepisana.")
+    return key
+
+
+def default_key_path(cfg: Config) -> Path:
+    return cfg.key_path or machine_dir() / KEY_FILE
+
+
+def _dpapi(data: bytes, protect: bool) -> bytes:   # pragma: no cover - Windows only
+    import ctypes
+    from ctypes import wintypes
+
+    class BLOB(ctypes.Structure):
+        _fields_ = [("cbData", wintypes.DWORD), ("pbData", ctypes.POINTER(ctypes.c_char))]
+
+    buf = ctypes.create_string_buffer(data, len(data))
+    src, dst = BLOB(len(data), ctypes.cast(buf, ctypes.POINTER(ctypes.c_char))), BLOB()
+    crypt = ctypes.windll.crypt32
+    flags = 0x1 | 0x4                     # CRYPTPROTECT_UI_FORBIDDEN | CRYPTPROTECT_LOCAL_MACHINE
+    ok = (crypt.CryptProtectData(ctypes.byref(src), "Sinoptik", None, None, None, flags, ctypes.byref(dst))
+          if protect else
+          crypt.CryptUnprotectData(ctypes.byref(src), None, None, None, None, flags, ctypes.byref(dst)))
+    if not ok:
+        raise StorageError("Windows nije mogao da " + ("zaštiti" if protect else "otvori") + " ključ (DPAPI).")
+    try:
+        return ctypes.string_at(dst.pbData, dst.cbData)
+    finally:
+        ctypes.windll.kernel32.LocalFree(dst.pbData)
+
+
+def write_key(path: Path, key: bytes) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    blob = b"DPAPI1" + _dpapi(key, True) if os.name == "nt" else b"PLAIN1" + key
+    tmp = path.with_suffix(".tmp")
+    tmp.write_bytes(blob)
+    os.replace(tmp, path)
+
+
+def read_key(path: Path) -> bytes | None:
+    if not path.is_file():
+        return None
+    blob = path.read_bytes()
+    if blob.startswith(b"DPAPI1"):
+        return _dpapi(blob[6:], False)
+    if blob.startswith(b"PLAIN1"):
+        return blob[6:]
+    raise StorageError(f"Datoteka ključa {path} nije ispravna.")
+
+
+# ---------------------------------------------------------------- connection
+def is_plain_sqlite(path: Path) -> bool:
+    try:
+        with open(path, "rb") as fh:
+            return fh.read(16) == _HEADER
+    except OSError:
+        return False
+
+
+def connect(path: str | Path, key: bytes | None = None, readonly: bool = False):
+    """Opens a database (encrypted when a key is given) with settings that are safe on a network folder."""
+    path = Path(path)
+    if key is not None and _cipher is None:
+        raise StorageError("Šifrovana baza zahteva paket sqlcipher3 (sqlcipher3-wheels).")
+    drv = _cipher if key is not None else sqlite3
+    target = f"file:{path.as_posix()}?mode=ro" if readonly else str(path)
+    try:
+        conn = drv.connect(target, timeout=BUSY_MS / 1000, uri=readonly)
+    except Errors as e:
+        raise StorageError(f"Baza {path} nije dostupna: {e}") from e
+    conn.row_factory = drv.Row
+    try:
+        if key is not None:
+            conn.execute(f"PRAGMA key = \"x'{key.hex()}'\"")
+        conn.execute(f"PRAGMA busy_timeout = {BUSY_MS}")
+        conn.execute("SELECT count(*) FROM sqlite_master").fetchone()
+        if not readonly and conn.execute("PRAGMA journal_mode").fetchone()[0].lower() == "wal":
+            conn.execute("PRAGMA journal_mode = DELETE")      # WAL does not work on network shares
+    except Errors as e:
+        conn.close()
+        if key is not None and is_plain_sqlite(path):
+            raise StorageError("Baza nije šifrovana, a podešavanje traži šifrovanu bazu.") from e
+        if key is None and path.exists() and path.stat().st_size and not is_plain_sqlite(path):
+            raise StorageError("Baza je šifrovana – na ovom računaru nedostaje ključ.") from e
+        if key is not None:
+            raise StorageError("Ključ ne odgovara bazi (pogrešan ključ ili oštećena datoteka).") from e
+        raise StorageError(f"Baza {path} nije dostupna: {e}") from e
+    return conn
+
+
+def copy_database(src_conn, dst: Path, key: bytes | None = None) -> None:
+    """Consistent copy of an open database to dst, encrypted with key (or plain when key is None).
+    Works across plain/encrypted (sqlcipher_export) – the online backup API needs the same page format."""
+    dst = Path(dst)
+    if dst.exists():
+        dst.unlink()
+    plain_src = isinstance(src_conn, sqlite3.Connection)
+    if (key is None) == plain_src:                     # same format: online backup API
+        out = connect(dst, key)
+        with out:
+            src_conn.backup(out)
+        out.close()
+        return
+    if _cipher is None:
+        raise StorageError("Šifrovanje zahteva paket sqlcipher3 (sqlcipher3-wheels).")
+    if plain_src:                                      # plain -> encrypted: plain snapshot, then export
+        tmp = dst.with_name(dst.name + ".plain.tmp")
+        snap = sqlite3.connect(str(tmp))
+        with snap:
+            src_conn.backup(snap)
+        snap.close()
+        c = _cipher.connect(str(tmp))
+        ver = c.execute("PRAGMA user_version").fetchone()[0]
+        c.execute(f"ATTACH DATABASE ? AS enc KEY \"x'{key.hex()}'\"", (str(dst),))
+        c.execute("SELECT sqlcipher_export('enc')")
+        c.execute(f"PRAGMA enc.user_version = {ver}")
+        c.execute("DETACH DATABASE enc")
+        c.close()
+        tmp.unlink()
+    else:                                              # encrypted -> plain
+        ver = src_conn.execute("PRAGMA user_version").fetchone()[0]
+        src_conn.execute("ATTACH DATABASE ? AS plaintext KEY ''", (str(dst),))
+        src_conn.execute("SELECT sqlcipher_export('plaintext')")
+        src_conn.execute(f"PRAGMA plaintext.user_version = {ver}")
+        src_conn.execute("DETACH DATABASE plaintext")
+
+
+def verify(path: Path, key: bytes | None) -> int:
+    """integrity_check + case count; returns the number of cases or raises StorageError."""
+    c = connect(path, key, readonly=True)
+    try:
+        res = c.execute("PRAGMA integrity_check").fetchone()[0]
+        if res != "ok":
+            raise StorageError(f"Provera integriteta nije prošla: {res}")
+        return c.execute("SELECT count(*) FROM cases").fetchone()[0]
+    except Errors as e:
+        raise StorageError(f"Kopija nije ispravna: {e}") from e
+    finally:
+        c.close()
+
+
+def move_database(src: Path, src_key: bytes | None, dst: Path, dst_key: bytes | None) -> int:
+    """Copies the database to its new place (e.g. the shared folder), encrypting it if dst_key is given,
+    verifies the copy and renames the original to *_premestena_<date>.db. Returns the number of cases."""
+    dst = Path(dst)
+    if dst.exists():
+        raise StorageError(f"Na odredištu već postoji baza: {dst}")
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    s = connect(src, src_key)
+    try:
+        tmp = dst.with_name(dst.name + ".tmp")
+        copy_database(s, tmp, dst_key)
+        n = verify(tmp, dst_key)
+        if n != s.execute("SELECT count(*) FROM cases").fetchone()[0]:
+            raise StorageError("Broj slučajeva u kopiji ne odgovara originalu.")
+    finally:
+        s.close()
+    os.replace(tmp, dst)
+    old = Path(src)
+    old.rename(old.with_name(f"{old.stem}_premestena_{datetime.now():%Y-%m-%d_%H%M}.db"))
+    return n
+
+
+def disk_free_mb(path: Path) -> int:
+    try:
+        return shutil.disk_usage(Path(path).parent).free // 2**20
+    except OSError:
+        return -1

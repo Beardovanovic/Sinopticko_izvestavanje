@@ -10,13 +10,18 @@ from __future__ import annotations
 import json
 import re
 import shutil
-import sqlite3
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 
+from . import storage
 from . import variables as V
 
-SCHEMA_VERSION = 3
+SCHEMA_VERSION = 4
+LOCK_STALE_SECONDS = 180       # a lock without heartbeat for 3 minutes is abandoned (crash, network loss)
+
+
+class ConflictError(Exception):
+    """Someone else changed or locked the case since it was opened."""
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS cases (
@@ -96,6 +101,17 @@ CREATE TABLE IF NOT EXISTS backups (
     message   TEXT
 );
 """
+SCHEMA_V4 = """
+CREATE TABLE IF NOT EXISTS case_locks (
+    case_id   INTEGER PRIMARY KEY,
+    username  TEXT NOT NULL,
+    display   TEXT,
+    host      TEXT,
+    since     TEXT NOT NULL,
+    heartbeat TEXT NOT NULL
+);
+"""
+_V4_COLUMNS = (("cases", "rev", "INTEGER NOT NULL DEFAULT 0"),)
 _V3_COLUMNS = (("cases", "created_by", "TEXT"), ("cases", "updated_by", "TEXT"), ("cases", "finalized_by", "TEXT"),
                ("cases", "prepared_by", "TEXT"), ("audit", "user", "TEXT"), ("audit", "reason", "TEXT"))
 
@@ -108,13 +124,22 @@ def _now() -> str:
 
 
 class CaseDB:
-    def __init__(self, path: str | Path, protocols: dict | None = None, data_dir: str | Path | None = None):
+    def __init__(self, path: str | Path, protocols: dict | None = None, data_dir: str | Path | None = None,
+                 key: bytes | None = None):
+        """key: SQLCipher key (32 bytes) for an encrypted database, None for a plain one."""
         self.path = Path(path)
+        self.key = key
+        self.host = storage.hostname()
         self.path.parent.mkdir(parents=True, exist_ok=True)
         existed = self.path.exists() and self.path.stat().st_size > 0
-        self.conn = sqlite3.connect(str(self.path))
-        self.conn.row_factory = sqlite3.Row
+        self.conn = storage.connect(self.path, key)
         self.conn.execute("PRAGMA foreign_keys = ON")
+        found = self.conn.execute("PRAGMA user_version").fetchone()[0]
+        if found > SCHEMA_VERSION:
+            self.conn.close()
+            raise storage.StorageError(
+                f"Baza je napravljena novijom verzijom programa (šema {found}, ovaj program zna do {SCHEMA_VERSION})."
+                " Instalirajte najnoviji Sinoptik na ovom računaru.")
         self.conn.executescript(SCHEMA)
         self._drop_patient_names()
         self.protocols = protocols or {}
@@ -130,6 +155,11 @@ class CaseDB:
             for table, col, typ in _V3_COLUMNS:
                 if col not in {r[1] for r in self.conn.execute(f"PRAGMA table_info({table})")}:
                     self.conn.execute(f"ALTER TABLE {table} ADD COLUMN {col} {typ}")
+        if version < 4:
+            self.conn.executescript(SCHEMA_V4)
+            for table, col, typ in _V4_COLUMNS:
+                if col not in {r[1] for r in self.conn.execute(f"PRAGMA table_info({table})")}:
+                    self.conn.execute(f"ALTER TABLE {table} ADD COLUMN {col} {typ}")
         from .auth import Users
         self.users = Users(self.conn)
         if version < SCHEMA_VERSION:
@@ -138,6 +168,16 @@ class CaseDB:
         self._sync_dictionary()
         if version < 2:
             self.reindex_all()
+
+    def reconnect(self) -> None:
+        """After a network interruption the old file handle can stay broken: open the database again."""
+        try:
+            self.conn.close()
+        except storage.Errors:
+            pass
+        self.conn = storage.connect(self.path, self.key)
+        self.conn.execute("PRAGMA foreign_keys = ON")
+        self.users.conn = self.conn
 
     # ---------------------------------------------------------------- maintenance
     def _drop_patient_names(self) -> None:
@@ -150,21 +190,27 @@ class CaseDB:
         try:
             self.conn.execute("ALTER TABLE cases DROP COLUMN patient")
             self.conn.commit()
-        except sqlite3.OperationalError:     # SQLite older than 3.35: the emptied column stays
+        except storage.OperationalErrors:     # SQLite older than 3.35: the emptied column stays
             pass
         self.conn.execute("VACUUM")           # also wipes the old names from free pages of the file
 
     def backup(self, tag: str) -> Path:
         """Consistent copy via the SQLite online backup API (never a plain file copy of an open database)."""
         target = self.path.with_name(f"{self.path.stem}_{tag}_{datetime.now():%Y-%m-%d_%H%M%S}.db")
-        dst = sqlite3.connect(str(target))
-        with dst:
-            self.conn.backup(dst)
-        dst.close()
+        storage.copy_database(self.conn, target, self.key)
         return target
 
     def _sync_dictionary(self) -> None:
+        """Writes the variable dictionary – only when it differs from what is stored, so that PCs starting
+        against a shared database do not all rewrite it."""
         if not self.variables:
+            return
+        import hashlib
+        sig = hashlib.sha256(json.dumps(
+            [[v.name, v.label, v.vtype, v.unit, sorted(v.sources)] for v in self.variables.values()]
+            + sorted([list(k) + [m] for k, m in self.mapping.items()]), ensure_ascii=False).encode()).hexdigest()
+        if self.setting("dictionary_sig") == sig and self.conn.execute(
+                "SELECT 1 FROM sqlite_master WHERE name='case_wide'").fetchone():
             return
         with self.conn:
             self.conn.execute("DELETE FROM variables")
@@ -177,6 +223,7 @@ class CaseDB:
                 " VALUES (?,?,?,?)",
                 [(pid, self.protocols[pid].version, iid, var) for (pid, iid), var in self.mapping.items()])
         self._create_wide_view()
+        self.set_setting("dictionary_sig", sig)
 
     def _create_wide_view(self) -> None:
         top = [r[0] for r in self.conn.execute(
@@ -232,9 +279,11 @@ class CaseDB:
 
     # ---------------------------------------------------------------- cases
     def save(self, case_id: int | None, meta: dict, protocol, answers: dict,
-             report_text: str, status: str = "draft", user=None) -> int:
+             report_text: str, status: str = "draft", user=None, expected_rev: int | None = None) -> int:
         """user: auth.User of whoever saves; a resident's save marks the case as prepared by them,
-        a final save records who signed it."""
+        a final save records who signed it.
+        expected_rev: revision the editor loaded – if someone else saved the case in the meantime, or holds
+        its lock, nothing is written and ConflictError is raised (shared database)."""
         now = _now()
         uname = user.username if user else None
         data = {k: meta.get(k, "") for k in FIELDS}
@@ -244,17 +293,21 @@ class CaseDB:
                 cur = self.conn.execute(
                     "INSERT INTO cases (case_number, patient_id, pathologist, protocol_id,"
                     " protocol_version, answers, status, report_text, created_at, updated_at, finalized_at,"
-                    " created_by, updated_by) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                    " created_by, updated_by, rev) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,1)",
                     (*data.values(), protocol.id, protocol.version, blob,
                      status, report_text, now, now, now if status == "final" else None, uname, uname))
                 case_id = cur.lastrowid
             else:
-                self.conn.execute(
+                cur = self.conn.execute(
                     "UPDATE cases SET case_number=?, patient_id=?, pathologist=?, protocol_id=?,"
                     " protocol_version=?, answers=?, status=?, report_text=?, updated_at=?, updated_by=?,"
-                    " finalized_at=CASE WHEN ?='final' THEN ? ELSE finalized_at END WHERE id=?",
-                    (*data.values(), protocol.id, protocol.version, blob,
-                     status, report_text, now, uname, status, now, case_id))
+                    " finalized_at=CASE WHEN ?='final' THEN ? ELSE finalized_at END, rev=rev+1"
+                    " WHERE id=? AND (? IS NULL OR rev=?) AND NOT EXISTS (SELECT 1 FROM case_locks l"
+                    "   WHERE l.case_id=cases.id AND NOT (l.username IS ? AND l.host=?) AND l.heartbeat > ?)",
+                    (*data.values(), protocol.id, protocol.version, blob, status, report_text, now, uname,
+                     status, now, case_id, expected_rev, expected_rev, uname, self.host, self._stale_before()))
+                if cur.rowcount == 0:
+                    raise ConflictError(self._conflict_reason(case_id, user))
             if user is not None and user.role == "resident":
                 self.conn.execute("UPDATE cases SET prepared_by=? WHERE id=?", (uname, case_id))
             if status == "final":
@@ -266,11 +319,90 @@ class CaseDB:
                               (case_id, now, "finalize" if status == "final" else "save", blob, uname))
         return case_id
 
+    def _conflict_reason(self, case_id: int, user=None) -> str:
+        holder = self.lock_holder(case_id, user)
+        if holder:
+            return (f"Slučaj trenutno uređuje {holder['display'] or holder['username']} "
+                    f"(računar {holder['host']}).")
+        row = self.conn.execute("SELECT updated_by, updated_at FROM cases WHERE id=?", (case_id,)).fetchone()
+        if row is None:
+            return "Slučaj je u međuvremenu obrisan."
+        return (f"Slučaj je u međuvremenu izmenio {row['updated_by'] or 'drugi korisnik'} "
+                f"({row['updated_at'][11:16]}). Vaše izmene nisu sačuvane preko tuđih.")
+
+    def rev(self, case_id: int) -> int | None:
+        r = self.conn.execute("SELECT rev FROM cases WHERE id=?", (case_id,)).fetchone()
+        return r[0] if r else None
+
     def reopen(self, case_id: int, user=None, reason: str = "") -> None:
         with self.conn:
-            self.conn.execute("UPDATE cases SET status='draft', updated_at=? WHERE id=?", (_now(), case_id))
+            self.conn.execute("UPDATE cases SET status='draft', updated_at=?, rev=rev+1 WHERE id=?", (_now(), case_id))
             self.conn.execute("INSERT INTO audit (case_id, at, action, user, reason) VALUES (?,?,?,?,?)",
                               (case_id, _now(), "reopen", user.username if user else None, reason))
+
+    def same_case_number(self, case_number: str, exclude: int | None = None) -> list[dict]:
+        rows = self.conn.execute("SELECT id, protocol_id, status, created_by FROM cases WHERE case_number=?"
+                                 " AND id IS NOT ?", (case_number.strip(), exclude))
+        return [dict(r) for r in rows]
+
+    # ---------------------------------------------------------------- case locks (shared database)
+    @staticmethod
+    def _utc() -> str:
+        return datetime.now(timezone.utc).replace(tzinfo=None).isoformat(timespec="seconds")
+
+    @staticmethod
+    def _stale_before() -> str:
+        from datetime import timedelta
+        return (datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(seconds=LOCK_STALE_SECONDS)).isoformat(timespec="seconds")
+
+    def acquire_lock(self, case_id: int, user, force: bool = False) -> dict | None:
+        """Takes the edit lock. Returns None when this PC/user holds it now, otherwise the holder
+        (username, display, host, since). force=True takes it over (administrator)."""
+        now = self._utc()
+        uname = user.username if user else ""
+        with self.conn:
+            self.conn.execute(
+                "INSERT INTO case_locks (case_id, username, display, host, since, heartbeat) VALUES (?,?,?,?,?,?)"
+                " ON CONFLICT(case_id) DO UPDATE SET username=excluded.username, display=excluded.display,"
+                " host=excluded.host, heartbeat=excluded.heartbeat, since=CASE WHEN case_locks.username="
+                "excluded.username AND case_locks.host=excluded.host THEN case_locks.since ELSE excluded.since END"
+                " WHERE case_locks.heartbeat <= ? OR (case_locks.username=excluded.username AND"
+                " case_locks.host=excluded.host) OR ?",
+                (case_id, uname, user.display if user else "", self.host, now, now, self._stale_before(),
+                 1 if force else 0))
+            if force:
+                self.conn.execute("INSERT INTO audit (case_id, at, action, user) VALUES (?,?,?,?)",
+                                  (case_id, _now(), "lock-takeover", uname))
+        r = self.conn.execute("SELECT * FROM case_locks WHERE case_id=?", (case_id,)).fetchone()
+        if r and r["username"] == uname and r["host"] == self.host:
+            return None
+        return dict(r) if r else None
+
+    def heartbeat(self, case_id: int, user) -> bool:
+        """Keeps the lock alive; False when it was taken over by someone else."""
+        with self.conn:
+            cur = self.conn.execute("UPDATE case_locks SET heartbeat=? WHERE case_id=? AND username=? AND host=?",
+                                    (self._utc(), case_id, user.username if user else "", self.host))
+        return cur.rowcount == 1
+
+    def release_lock(self, case_id: int | None, user) -> None:
+        if case_id is None:
+            return
+        with self.conn:
+            self.conn.execute("DELETE FROM case_locks WHERE case_id=? AND username=? AND host=?",
+                              (case_id, user.username if user else "", self.host))
+
+    def lock_holder(self, case_id: int, user=None) -> dict | None:
+        """Fresh lock held by another user or PC (not `user` on this PC), else None."""
+        r = self.conn.execute("SELECT * FROM case_locks WHERE case_id=? AND heartbeat > ?",
+                              (case_id, self._stale_before())).fetchone()
+        if r is None or (user is not None and r["username"] == user.username and r["host"] == self.host):
+            return None
+        return dict(r)
+
+    def locks(self) -> dict[int, dict]:
+        return {r["case_id"]: dict(r) for r in self.conn.execute(
+            "SELECT * FROM case_locks WHERE heartbeat > ?", (self._stale_before(),))}
 
     def get(self, case_id: int) -> dict | None:
         row = self.conn.execute("SELECT * FROM cases WHERE id=?", (case_id,)).fetchone()
@@ -281,7 +413,10 @@ class CaseDB:
         return d
 
     def delete(self, case_id: int, user=None) -> None:
+        if self.lock_holder(case_id, user):
+            raise ConflictError(self._conflict_reason(case_id, user))
         with self.conn:
+            self.conn.execute("DELETE FROM case_locks WHERE case_id=?", (case_id,))
             self.conn.execute("DELETE FROM case_values WHERE case_id=?", (case_id,))
             self.conn.execute("DELETE FROM report_fts WHERE rowid=?", (case_id,))
             self.conn.execute("DELETE FROM cases WHERE id=?", (case_id,))
@@ -305,7 +440,7 @@ class CaseDB:
             try:
                 ids |= {r[0] for r in self.conn.execute(
                     "SELECT rowid FROM report_fts WHERE report_fts MATCH ?", (query,))}
-            except sqlite3.OperationalError:
+            except storage.OperationalErrors:
                 pass
         if not ids:
             return []

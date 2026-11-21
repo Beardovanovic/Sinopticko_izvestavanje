@@ -1,0 +1,118 @@
+# Sinoptik – zajednička baza i pilot (v0.19)
+
+Uputstvo za IT službu bolnice i administratora programa. Baza slučajeva je jedna datoteka (`sinoptik.db`)
+na posebnom računaru odeljenja („server”), u deljenom folderu. Svi računari za izveštavanje rade sa njom
+preko mreže. Baza je šifrovana (SQLCipher, AES-256), a pristup folderu imaju samo članovi jedne Windows grupe.
+
+---
+
+## 1. Šta je potrebno
+
+| | |
+|---|---|
+| **Računar sa bazom** | Windows 10/11, uvek uključen (bez spavanja i hibernacije), ne koristi se za izveštavanje |
+| **Drugi disk** | Za rezervne kopije (unutrašnji ili USB); ne isti disk na kome je baza |
+| **Mreža** | Radne stanice u istom domenu ili mreži; sat sinhronizovan sa domenom (zaključavanje slučajeva koristi vreme) |
+| **Windows grupa** | npr. `Sinoptik korisnici` – patolozi i specijalizanti odeljenja |
+| **Prostor** | Baza raste oko 5–10 MB na 1.000 slučajeva |
+
+## 2. IT: deljeni folder
+
+1. Na računaru sa bazom napraviti folder, npr. `D:\Sinoptik`.
+2. **NTFS dozvole** na folderu: grupa `Sinoptik korisnici` – *Modify*; `Administrators` i `SYSTEM` – *Full control*.
+   Ukloniti `Users` i `Everyone`. Program mora moći da pravi i briše privremenu datoteku `sinoptik.db-journal`
+   u istom folderu – zato je potrebno *Modify* na folderu, ne samo na datoteci.
+3. **Deljenje** (Share) kao `\\SERVER\Sinoptik`: dozvola deljenja *Change* za grupu `Sinoptik korisnici`.
+4. **Isključiti keširanje van mreže** (Offline Files / Client-side caching) za ovaj share:
+   Properties → Sharing → Advanced Sharing → Caching → „No files or programs from the shared folder are
+   available offline”. Keširanje može da ošteti SQLite bazu.
+5. Folder za rezervne kopije na drugom disku, npr. `E:\SinoptikKopije`: dozvole samo `Administrators` i `SYSTEM`
+   (ne deliti ga na mreži).
+6. Antivirus: po potrebi izuzeti `D:\Sinoptik\sinoptik.db` i `sinoptik.db-journal` od skeniranja u realnom
+   vremenu (brži rad); odluka po bezbednosnoj politici bolnice.
+7. Ne stavljati bazu u OneDrive, Dropbox ili drugi folder koji se sinhronizuje.
+
+## 3. Administrator: računar sa bazom
+
+1. Raspakovati Sinoptik (npr. `C:\Sinoptik`) i pokrenuti `Sinoptik.exe`.
+2. Prvo pokretanje → „Nova baza samo na ovom računaru” → napraviti nalog administratora.
+   *(Ako već postoji baza iz probnog rada na nekom računaru, kopirati je i nastaviti sa njom – slučajevi se prenose.)*
+3. **Podešavanja → Baza podataka… → Premesti bazu u deljeni folder…**
+   - folder: `D:\Sinoptik` (lokalna putanja na ovom računaru)
+   - Šifrovati: **Da**
+   - Ovo je računar koji pravi rezervne kopije (server): **Da**
+4. Program prikazuje **kod za oporavak ključa** (14 grupa po 4 znaka).
+   **Odštampati ili prepisati i čuvati zaključano**, odvojeno od računara i diska sa kopijama.
+   Kod je potreban za svaki novi računar i za vraćanje kopije na drugom računaru.
+   **Bez koda šifrovana baza i kopije ne mogu da se otvore – niko ne može da ih povrati.**
+5. Program se zatvara; pokrenuti ga ponovo i prijaviti se.
+6. **Podešavanja → Rezervne kopije… →** folder `E:\SinoptikKopije` (podešava se na ovom računaru).
+7. Desni klik na `server_task.bat` (pored `Sinoptik.exe`) → *Run as administrator*. Pravi Windows zadatak
+   „Sinoptik\Rezervna kopija” (svaki dan u 02:00, i kada niko nije prijavljen) i odmah probnu kopiju.
+   Rezultat svake kopije: `C:\ProgramData\Sinoptik\sinoptik.log`.
+8. **Podešavanja → Korisnici…**: dodati korisnike i uloge (patolog, specijalizant, samo čitanje).
+9. Stara nešifrovana datoteka je preimenovana u `sinoptik_premestena_<datum>.db` – kada je sve provereno,
+   obrisati je trajno.
+
+## 4. Radne stanice
+
+1. Raspakovati Sinoptik i pokrenuti `Sinoptik.exe`.
+2. Prvo pokretanje → **„Zajednička baza odeljenja”** → `\\SERVER\Sinoptik\sinoptik.db`.
+3. Upisati **kod za oporavak ključa** (jednom po računaru; ključ se čuva zaštićen samo za taj računar).
+4. Prijava korisničkim imenom i lozinkom (ili Windows nalogom, ako je uključeno).
+
+Podešavanje se upisuje u `C:\ProgramData\Sinoptik\sinoptik.ini` i važi za sve korisnike tog računara.
+Za veći broj računara IT može unapred postaviti tu datoteku (primer: `sinoptik.ini.primer`) – kod ključa
+se i tada upisuje jednom na svakom računaru.
+
+## 5. Kako radi zajednički rad
+
+- **Zaključavanje slučaja**: ko otvori nacrt, taj ga uređuje. Drugi vide 🔒 u listi i slučaj samo za čitanje,
+  sa imenom kolege i računarom. Kada kolega pređe na drugi slučaj ili zatvori program, slučaj se oslobađa
+  (prikaz se osveži sam u roku od minuta).
+- **Pad računara ili mreže**: zaključavanje ističe samo posle 3 minuta.
+  Administrator može odmah da ga preuzme („Preuzmi uređivanje”).
+- **Zaštita od prepisivanja**: ako je slučaj u međuvremenu izmenio neko drugi, čuvanje se odbija
+  (ništa se ne prepisuje); program nudi da se vaš tekst kopira u clipboard.
+- **Isti broj slučaja** dva puta: program pita (dozvoljeno za drugi tumor istog pacijenta).
+- **Nova verzija programa**: sve radne stanice treba ažurirati zajedno. Starija verzija odbija da otvori bazu
+  koju je nadogradila novija.
+- Lista slučajeva se osvežava svakog minuta.
+
+## 6. Plan pilota (predlog: 2 nedelje)
+
+**Učesnici:** 2–3 patologa i 1 specijalizant, na 3–4 računara; administrator programa; kontakt u IT službi.
+
+**Prva nedelja – svakodnevni rad i ciljani testovi**
+
+| # | Provera | Očekivano |
+|---|---|---|
+| 1 | Dva korisnika otvore isti nacrt | Drugi vidi 🔒 i ime prvog, ne može da menja |
+| 2 | Prvi pređe na drugi slučaj | Drugi za ≤ 1 min može da uređuje |
+| 3 | Izvući mrežni kabl dok je slučaj otvoren | Poruka „Baza trenutno nije dostupna”; posle povratka mreže rad se nastavlja; nesačuvano se ne gubi bez upozorenja |
+| 4 | Ugasiti računar dok je slučaj otvoren | Slučaj se oslobađa posle 3 min (ili ga administrator preuzme) |
+| 5 | Specijalizant pripremi, patolog potpiše | Potpis sa imenom i vremenom, potvrda lozinkom |
+| 6 | Pretraga i izvoz u Excel sa šiframa pacijenata | Ispravni rezultati, bez ID-ja pacijenata u datoteci |
+| 7 | Noćna kopija | Novi .zip u `E:\SinoptikKopije` svako jutro; zapis „OK” u logu; zeleni status u programu |
+
+**Druga nedelja – oporavak**
+
+| # | Provera | Očekivano |
+|---|---|---|
+| 8 | Na posebnom računaru: vratiti jučerašnju kopiju pomoću koda za oporavak | Svi slučajevi do kopije su tu |
+| 9 | Isključiti disk za kopije na 2 dana | Narandžasto upozorenje u programu posle 48 h |
+| 10 | Brzina na mreži | Otvaranje i čuvanje slučaja ≤ 1–2 s |
+
+**Beleženje:** za svaki problem – datum, vreme, računar, korisnik, broj slučaja, šta se desilo
+(snimak ekrana ako je moguće). Ne beležiti imena pacijenata.
+
+**Uslov za prelazak na redovan rad:** nijedan izgubljen ili prepisan izveštaj; testovi 1–9 prošli;
+noćna kopija uspešna svih radnih dana; korisnici nemaju blokirajućih primedbi.
+
+## 7. Ograničenja
+
+- SQLite u deljenom folderu je predviđen za malo odeljenje (do ~10 istovremenih korisnika). Za više korisnika
+  ili više odeljenja potreban je pravi server baze (kasnija faza).
+- Bazu ne otvarati drugim programima dok Sinoptik radi.
+- Nedeljni izvoz čitljivih izveštaja (`izvestaji\` u folderu kopija) **nije šifrovan** – namerno, da bi
+  izveštaji bili čitljivi i bez programa. Zato folder kopija mora imati stroge dozvole (tačka 2.5).

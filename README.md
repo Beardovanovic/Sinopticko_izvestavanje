@@ -4,7 +4,7 @@ Desktop aplikacija za sinoptičko izveštavanje u patologiji tumora, zasnovana n
 protokolima College of American Pathologists (CAP). Interfejs i izveštaji su na
 srpskom jeziku (latinica).
 
-**Verzija 0.18** — pregled promena po verzijama: [CHANGELOG.md](CHANGELOG.md).
+**Verzija 0.19** — pregled promena po verzijama: [CHANGELOG.md](CHANGELOG.md).
 
 Aplikacija sadrži **107 protokola** – ceo aktuelni CAP katalog (resekcije, biopsije, biomarker šabloni i obdukcija).
 
@@ -100,7 +100,9 @@ Podaci se čuvaju lokalno u `%APPDATA%\IOV\Sinoptik\sinoptik.db` (SQLite). Imena
 main.py                      pokretanje, stil
 sinoptik/engine.py           učitavanje protokola, uslovi, validacija, tekst izveštaja
 sinoptik/calculators.py      predlozi (gradus, pT, pN, MMR) i pTNM zbir
-sinoptik/db.py               SQLite baza
+sinoptik/db.py               SQLite baza (zaključavanje slučajeva, provera revizije)
+sinoptik/storage.py          gde je baza (sinoptik.ini), šifrovanje (SQLCipher), ključ
+sinoptik/backup.py           rezervne kopije
 sinoptik/export.py           JSON i HL7
 sinoptik/ui/                 PySide6 (Qt) interfejs
 protocols/*.json             definicije protokola (cap_*.json = automatski konvertovani)
@@ -136,11 +138,27 @@ Kopija se pravi pri prvom pokretanju u danu i pri zatvaranju ako je poslednja us
 izveštaji izvoze i kao tekst + JSON (`izvestaji\GGGG-Wnn`). Status u donjem desnom uglu postaje narandžast posle
 48 h i crven posle 7 dana bez uspešne kopije. Vraćanje kopije (administrator) prvo čuva trenutnu bazu.
 
-Zakazani zadatak na računaru sa bazom (radi i kad niko ne otvori program):
+Zakazani zadatak na računaru sa bazom (radi i kad niko ne otvori program): `server_task.bat` pored
+`Sinoptik.exe`, pokrenut kao administrator (svaki dan u 02:00, kao SYSTEM). Ishod svake kopije se upisuje u
+`C:\ProgramData\Sinoptik\sinoptik.log`. Kod zajedničke baze kopije pravi samo računar sa bazom (`server = da`).
 
-```
-schtasks /Create /TN "Sinoptik rezervna kopija" /SC DAILY /ST 02:00 /TR "\"C:\Program Files\Sinoptik\Sinoptik.exe\" --backup"
-```
+## Zajednička baza odeljenja
+
+Detaljno uputstvo za IT i plan pilota: [docs/PILOT.md](docs/PILOT.md).
+
+- Baza (`sinoptik.db`) je na posebnom računaru u deljenom folderu (`\\SERVER\Sinoptik`), sa dozvolama za jednu
+  Windows grupu. Mesto baze se čuva u `C:\ProgramData\Sinoptik\sinoptik.ini` (primer: `sinoptik.ini.primer`).
+- **Šifrovanje** (SQLCipher, AES-256): baza i rezervne kopije su nečitljive bez ključa. Ključ se na svakom računaru
+  čuva zaštićen za taj računar (Windows DPAPI); upisuje se jednom, kao **kod za oporavak** od 14 grupa po 4 znaka,
+  koji administrator dobija pri šifrovanju i čuva zaključan. Bez koda šifrovana baza ne može da se otvori.
+- Podešavanje: prvo pokretanje na novom računaru („Zajednička baza odeljenja”) ili Podešavanja → Baza podataka
+  (administrator: premeštanje u deljeni folder, šifrovanje, prikaz koda).
+- **Zaključavanje**: nacrt uređuje jedan korisnik; ostali vide 🔒, ime i računar, i slučaj samo za čitanje.
+  Zaključavanje ističe 3 minuta posle pada računara ili mreže; administrator ga može preuzeti odmah.
+- **Bez prepisivanja**: čuvanje se odbija ako je slučaj u međuvremenu izmenio neko drugi.
+- Režim dnevnika (journal) prilagođen mrežnom folderu, čekanje do 15 s kada drugi upisuje, ponovno povezivanje
+  posle prekida mreže, osvežavanje liste slučajeva svakog minuta.
+- Starija verzija programa odbija bazu koju je nadogradila novija – ažurirati sve računare zajedno.
 
 ## Pretraga slučajeva
 

@@ -5,6 +5,7 @@ from pathlib import Path
 from PySide6.QtCore import QCoreApplication, QStandardPaths
 from PySide6.QtWidgets import QApplication, QMessageBox
 
+from sinoptik import storage
 from sinoptik.backup import BackupError, BackupManager
 from sinoptik.db import CaseDB
 from sinoptik.engine import load_all
@@ -31,6 +32,7 @@ QLabel#checkWarning { color: #b9530b; }
 QLabel#stagingNote { color: #1e7b34; font-size: 9pt; }
 QLabel#whoNote { color: #1f5fbf; font-size: 9pt; }
 QLabel#banner { background: #e8f4ea; color: #1e6b3a; padding: 6px; border-radius: 4px; }
+QLabel#banner[warn="true"] { background: #fff4e0; color: #8a4b00; }
 QListWidget::item { padding: 4px; }
 """
 
@@ -44,6 +46,19 @@ def data_dir() -> Path:
     return Path(QStandardPaths.writableLocation(QStandardPaths.AppDataLocation))
 
 
+def _log(line: str) -> None:
+    """The scheduled task has no window: every run is appended to %PROGRAMDATA%\\Sinoptik\\sinoptik.log."""
+    from datetime import datetime
+    try:
+        p = storage.machine_dir() / "sinoptik.log"
+        p.parent.mkdir(parents=True, exist_ok=True)
+        with open(p, "a", encoding="utf-8") as fh:
+            fh.write(f"{datetime.now():%Y-%m-%d %H:%M:%S}  {line}\n")
+    except OSError:
+        pass
+    print(line, file=sys.stderr if line.startswith("GREŠKA") else sys.stdout)
+
+
 def scheduled_backup() -> int:
     """Sinoptik.exe --backup  (Windows scheduled task, e.g. daily at 02:00 on the PC that holds the database):
     makes a verified backup and the weekly readable export, without opening a window."""
@@ -51,16 +66,66 @@ def scheduled_backup() -> int:
     app.setApplicationName("Sinoptik")
     app.setOrganizationName("IOV")
     d = data_dir()
-    db = CaseDB(d / "sinoptik.db", load_all(resource_dir() / "protocols"), d)
+    cfg = storage.load_config(d)
+    if not cfg.server:
+        _log("GREŠKA: ovaj računar nije označen kao server baze (server = da u sinoptik.ini) – kopija se ne pravi.")
+        return 3
+    try:
+        key = storage.read_key(storage.default_key_path(cfg)) if cfg.encrypted else None
+        db = CaseDB(cfg.db_path, load_all(resource_dir() / "protocols"), d, key=key)
+    except storage.StorageError as e:
+        _log(f"GREŠKA: {e}")
+        return 2
     bm = BackupManager(db)
     try:
         rec = bm.run("scheduled")
         bm.export_reports()
-        print(f"OK {rec['file']} ({rec['cases']} slučajeva)")
+        _log(f"OK {rec['file']} ({rec['cases']} slučajeva)")
         return 0
     except BackupError as e:
-        print(f"GREŠKA: {e}", file=sys.stderr)
+        _log(f"GREŠKA: {e}")
         return 2
+
+
+def open_database(ddir: Path, protocols: dict):
+    """Configuration → key → database, with dialogs for a first start and a missing key."""
+    from sinoptik.ui.storage_dialogs import FirstRunDialog, obtain_key
+    cfg = storage.load_config(ddir)
+    key = None
+    if cfg.source is None and not (ddir / "sinoptik.db").exists():
+        d = FirstRunDialog(ddir)
+        if not d.exec():
+            return None
+        cfg, key = d.config, d.key
+    message = ""
+    while True:  # noqa: PLR1702
+        try:
+            if cfg.encrypted and key is None:
+                key = storage.read_key(storage.default_key_path(cfg))
+                if key is None:
+                    key = obtain_key(cfg, None, message)
+                    if key is None:
+                        return None
+            db = CaseDB(cfg.db_path, protocols, ddir, key=key)
+            db.config = cfg
+            return db
+        except storage.StorageError as e:
+            text = str(e)
+            if "ključ" in text.lower() and storage.cipher_available():
+                cfg.encrypted = True                # wrong or missing key: ask for the code again
+                key = obtain_key(cfg, None, text)
+                if key is None:
+                    return None
+                continue
+            r = QMessageBox.critical(
+                None, "Baza slučajeva",
+                f"{text}\n\nAko je baza u deljenom folderu, proverite mrežu i da li je računar sa bazom uključen.",
+                QMessageBox.Retry | QMessageBox.Close)
+            if r != QMessageBox.Retry:
+                return None
+        except Exception as e:  # noqa: BLE001
+            QMessageBox.critical(None, "Greška u bazi slučajeva", str(e))
+            return None
 
 
 def main():
@@ -71,6 +136,16 @@ def main():
     app.setOrganizationName("IOV")
     app.setStyle("Fusion")
     app.setStyleSheet(STYLE)
+    from sinoptik.ui import sr_buttons
+    sr_buttons.install(app)
+
+    def excepthook(etype, value, tb):          # unexpected error: tell the user instead of failing silently
+        import traceback
+        _log("GREŠKA (program): " + "".join(traceback.format_exception(etype, value, tb))[-1500:])
+        QMessageBox.critical(None, "Neočekivana greška",
+                             f"{value}\n\nAko ste menjali slučaj, proverite da li je sačuvan. "
+                             "Detalji su u C:\\ProgramData\\Sinoptik\\sinoptik.log.")
+    sys.excepthook = excepthook
 
     ddir = data_dir()
     try:
@@ -82,16 +157,15 @@ def main():
         QMessageBox.critical(None, "Greška u protokolu", str(e))
         return 1
 
-    try:
-        db = CaseDB(ddir / "sinoptik.db", protocols, ddir)
-    except Exception as e:  # noqa: BLE001
-        QMessageBox.critical(None, "Greška u bazi slučajeva", str(e))
+    db = open_database(ddir, protocols)
+    if db is None:
         return 1
+    cfg = db.config
     from sinoptik.ui.auth_dialogs import sign_in
     user = sign_in(db.users, db)
     if user is None:
         return 0
-    win = MainWindow(protocols, db, user, BackupManager(db))
+    win = MainWindow(protocols, db, user, BackupManager(db, active=cfg.server), config=cfg)
     win.show()
     return app.exec()
 

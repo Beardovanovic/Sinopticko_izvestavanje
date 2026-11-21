@@ -680,8 +680,9 @@ def test_v16_database_values_fts_and_migration(protocols, tmp_path):
               (p.version, json.dumps(ans)))
     c.commit(); c.close()
     db = CaseDB(old, protocols, tmp_path)
-    assert db.conn.execute("PRAGMA user_version").fetchone()[0] == 3
-    assert list(tmp_path.glob("old_pre-v3_*.db")), "backup before migration"
+    from sinoptik.db import SCHEMA_VERSION
+    assert db.conn.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION
+    assert list(tmp_path.glob(f"old_pre-v{SCHEMA_VERSION}_*.db")), "backup before migration"
     size = db.conn.execute("SELECT num, unit FROM case_values WHERE variable='tumor_size'").fetchone()
     assert tuple(size) == (25.0, "mm")
     assert db.search("zeludac") and db.search("adeno") and db.search("12/26")
@@ -809,3 +810,110 @@ def test_v18_search_and_export(tmp_path):
     assert ws["A1"].value == "Broj slučaja" and ws.cell(2, len(header) - 1).value == 45
     SE.to_csv(tmp_path / "r.csv", header, rows)
     assert "MB9" not in (tmp_path / "r.csv").read_text(encoding="utf-8-sig")
+
+
+def _user(db, name, role="pathologist"):
+    return db.users.create(name, name.title(), role, "lozinka-9999", must_change=False)
+
+
+def test_v19_encryption_key_and_move(tmp_path):
+    from sinoptik import storage
+    from sinoptik.backup import BackupManager
+    P = load_all(ROOT / "protocols")
+    key = storage.new_key()
+    code = storage.recovery_code(key)
+    assert len(code.split("-")) == 14 and storage.parse_recovery_code(code.lower()) == key
+    with pytest.raises(storage.StorageError):
+        storage.parse_recovery_code(code[:-1] + ("A" if code[-1] != "A" else "B"))
+    storage.write_key(tmp_path / "k.bin", key)
+    assert storage.read_key(tmp_path / "k.bin") == key
+    # local plain database with one case, moved to a "shared folder" and encrypted
+    local = CaseDB(tmp_path / "local" / "sinoptik.db", P, tmp_path)
+    u = _user(local, "pat")
+    p = P["anus"]
+    a = {"lymphovascular_invasion": "present"}
+    local.save(None, {"case_number": "1/26", "patient_id": "MB1"}, p, a, p.render_text(a, {}), user=u)
+    local.conn.close()
+    shared = tmp_path / "share" / "sinoptik.db"
+    assert storage.move_database(tmp_path / "local" / "sinoptik.db", None, shared, key) == 1
+    assert not (tmp_path / "local" / "sinoptik.db").exists() and list((tmp_path / "local").glob("*_premestena_*"))
+    assert not storage.is_plain_sqlite(shared) and b"MB1" not in shared.read_bytes()
+    with pytest.raises(storage.StorageError, match="ključ"):
+        CaseDB(shared, P, tmp_path)                       # no key
+    with pytest.raises(storage.StorageError, match="Ključ ne odgovara"):
+        CaseDB(shared, P, tmp_path, key=storage.new_key())
+    db = CaseDB(shared, P, tmp_path, key=key)
+    assert db.search("MB1") and db.search_values([{"variable": "lvi", "op": "=", "value": "present"}])
+    assert db.conn.execute("PRAGMA journal_mode").fetchone()[0] == "delete"
+    # backups stay encrypted and restore
+    bm = BackupManager(db, tmp_path / "bak")
+    rec = bm.run("manual")
+    import zipfile
+    raw = zipfile.ZipFile(rec["file"]).read("sinoptik.db")
+    assert not raw.startswith(b"SQLite format 3") and b"MB1" not in raw
+    db.delete(db.search("MB1")[0]["id"], u)
+    assert bm.restore(rec["file"]) == 1 and db.search("MB1")
+    # a database from a newer program version is refused
+    db.conn.execute("PRAGMA user_version = 99"); db.conn.commit(); db.conn.close()
+    with pytest.raises(storage.StorageError, match="novijom verzijom"):
+        CaseDB(shared, P, tmp_path, key=key)
+
+
+def test_v19_locks_and_conflicts(tmp_path):
+    from sinoptik import db as D
+    from sinoptik import storage
+    P = load_all(ROOT / "protocols")
+    a_db = CaseDB(tmp_path / "s.db", P, tmp_path)          # PC "A"
+    b_db = CaseDB(tmp_path / "s.db", P, tmp_path)          # PC "B" – same file
+    b_db.host = "PC-B"
+    ana, boris = _user(a_db, "ana"), _user(b_db, "boris")
+    p = P["anus"]
+    ans = {"lymphovascular_invasion": "present"}
+    cid = a_db.save(None, {"case_number": "5/26"}, p, ans, "t", user=ana)
+    rev = a_db.rev(cid)
+    assert a_db.acquire_lock(cid, ana) is None              # A edits
+    held = b_db.acquire_lock(cid, boris)
+    assert held and held["username"] == "ana" and held["host"] == a_db.host
+    with pytest.raises(D.ConflictError, match="uređuje Ana"):
+        b_db.save(cid, {"case_number": "5/26"}, p, ans, "b", user=boris, expected_rev=rev)
+    with pytest.raises(D.ConflictError):
+        b_db.delete(cid, boris)
+    rev = a_db.rev(cid)
+    a_db.save(cid, {"case_number": "5/26"}, p, ans, "a2", user=ana, expected_rev=rev)
+    assert a_db.heartbeat(cid, ana)
+    a_db.release_lock(cid, ana)
+    # B opened the case earlier (old revision) → its save must not overwrite A's
+    assert b_db.acquire_lock(cid, boris) is None
+    with pytest.raises(D.ConflictError, match="izmenio ana"):
+        b_db.save(cid, {"case_number": "5/26"}, p, ans, "b", user=boris, expected_rev=rev)
+    assert a_db.get(cid)["report_text"] == "a2"
+    # stale lock (crashed PC) is taken over automatically; admin can force a fresh one
+    b_db.conn.execute("UPDATE case_locks SET heartbeat='2000-01-01T00:00:00'"); b_db.conn.commit()
+    assert a_db.lock_holder(cid, ana) is None and a_db.acquire_lock(cid, ana) is None
+    assert not b_db.heartbeat(cid, boris)                   # B learns it lost the lock
+    assert b_db.acquire_lock(cid, boris, force=True) is None
+    assert a_db.lock_holder(cid, ana)["host"] == "PC-B"
+    assert [r["id"] for r in a_db.same_case_number("5/26")] == [cid] and not a_db.same_case_number("5/26", cid)
+    # dictionary is not rewritten by every PC that starts
+    sig = a_db.setting("dictionary_sig")
+    c = CaseDB(tmp_path / "s.db", P, tmp_path)
+    assert c.setting("dictionary_sig") == sig
+    assert storage.BUSY_MS >= 10_000
+
+
+def test_v19_config_file(tmp_path, monkeypatch):
+    from sinoptik import storage
+    monkeypatch.setenv("PROGRAMDATA", str(tmp_path / "pd"))
+    data = tmp_path / "data"
+    cfg = storage.load_config(data, argv=["Sinoptik.exe"])
+    assert cfg.source is None and cfg.db_path == data / "sinoptik.db" and cfg.server and not cfg.shared
+    shared = storage.Config(storage.Path(r"\\SERVER\Sinoptik\sinoptik.db"), encrypted=True, server=False)
+    written = storage.save_config(shared)
+    assert written == tmp_path / "pd" / "Sinoptik" / "sinoptik.ini"
+    back = storage.load_config(data, argv=["Sinoptik.exe"])
+    assert back.encrypted and not back.server and back.shared and str(back.db_path).startswith("\\\\SERVER")
+    other = tmp_path / "x.ini"
+    other.write_text("[baza]\nputanja = D:\\Sinoptik\\sinoptik.db ; lokalno\nserver = da\n", encoding="utf-8")
+    c = storage.load_config(data, argv=["Sinoptik.exe", "--backup", "--config", str(other)])
+    assert c.source == other and c.server and not c.encrypted and str(c.db_path).endswith("sinoptik.db")
+    assert storage.default_key_path(back) == tmp_path / "pd" / "Sinoptik" / "kljuc.bin"

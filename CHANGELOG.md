@@ -8,6 +8,28 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.19 — Zajednička baza i pilot (2026-11-21)
+
+- **Zajednička baza u deljenom folderu**: mesto baze u `sinoptik.ini` (`C:\ProgramData\Sinoptik\`, pored
+  programa ili `--config`). Prvo pokretanje na novom računaru nudi lokalnu ili zajedničku bazu.
+- **Šifrovanje baze** (SQLCipher, AES-256) i rezervnih kopija. Ključ zaštićen za svaki računar (Windows DPAPI);
+  kod za oporavak (14×4 znaka, sa kontrolnom grupom) prikazuje se jednom i potvrđuje.
+- Podešavanja → **Baza podataka** (administrator): premeštanje baze u deljeni folder sa proverom kopije,
+  šifrovanje na istom mestu, prikaz koda za oporavak, povezivanje sa drugom bazom.
+- **Zaključavanje slučaja** sa „otkucajem” svakog minuta: 🔒 u listi, prikaz samo za čitanje sa imenom i
+  računarom kolege, automatsko oslobađanje posle 3 min bez otkucaja, preuzimanje (administrator, upisuje se u istoriju).
+- **Provera revizije pri čuvanju**: tuđe izmene se nikad ne prepisuju; ponuda da se vaš tekst kopira.
+- Upozorenje kada broj slučaja već postoji.
+- Mreža: rollback journal (nikad WAL), čekanje 15 s, ponovno povezivanje posle prekida, poruka umesto tihe greške;
+  lista slučajeva se osvežava svakog minuta.
+- Šema baze v4 (`case_locks`, `cases.rev`); stariji program odbija noviju bazu. Rečnik varijabli se upisuje samo kada
+  se promeni.
+- Rezervne kopije u zajedničkoj bazi pravi samo računar sa bazom (`server = da`); `server_task.bat` pravi noćni
+  Windows zadatak; dnevnik `C:\ProgramData\Sinoptik\sinoptik.log`.
+- Standardna dugmad na srpskom (U redu, Otkaži, Zatvori, Da, Ne, Sačuvaj…).
+- Uputstvo za IT i plan pilota: `docs/PILOT.md`.
+- Nova zavisnost: `sqlcipher3-wheels`.
+
 ## v0.18 — Pretraga slučajeva (2026-11-21)
 
 - Novi prozor **Pretraga** (Ctrl+F): tekst iz izveštaja, broj slučaja ili ID pacijenta, uz uslove po
