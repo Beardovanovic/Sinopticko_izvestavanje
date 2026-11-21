@@ -4,7 +4,7 @@ Desktop aplikacija za sinoptičko izveštavanje u patologiji tumora, zasnovana n
 protokolima College of American Pathologists (CAP). Interfejs i izveštaji su na
 srpskom jeziku (latinica).
 
-**Verzija 0.15** — pregled promena po verzijama: [CHANGELOG.md](CHANGELOG.md).
+**Verzija 0.16** — pregled promena po verzijama: [CHANGELOG.md](CHANGELOG.md).
 
 Aplikacija sadrži **107 protokola** – ceo aktuelni CAP katalog (resekcije, biopsije, biomarker šabloni i obdukcija).
 
@@ -107,6 +107,24 @@ protocols/*.json             definicije protokola (cap_*.json = automatski konve
 tools/capconv/               konverzija CAP .docx → JSON i srpski prevod (prevod_sr.tsv)
 tests/                       automatski testovi (pytest)
 ```
+
+## Baza slučajeva i rečnik varijabli
+
+Baza je SQLite fajl `%APPDATA%\IOV\Sinoptik\sinoptik.db` (šema verzije 2 od v0.16):
+- `cases` – slučaj sa kompletnim odgovorima (JSON, tačan zapis) i tekstom izveštaja; `audit` – istorija.
+- `case_values` – svaki odgovor kao poseban, indeksiran red: varijabla, originalno pitanje, kod opcije, tekst kako je
+  odštampan i broj u jednoj jedinici (dužine uvek u mm). Gradi se iz JSON-a u istoj transakciji kao svako čuvanje.
+- `variables` i `variable_map` – rečnik: isto ili vrlo slično pitanje je ista varijabla u svakom protokolu
+  (npr. `lvi`, `pt`, `tumor_size`, `ln_positive`), bez obzira gde se nalazi u protokolu.
+- `report_fts` – pretraga celog teksta izveštaja bez obzira na dijakritike („zeludac” nalazi „želudac”,
+  „adeno” nalazi „adenokarcinom”).
+- `case_wide` – pogled sa 50 najčešćih varijabli kao kolonama (jedan red po slučaju) za Excel, SPSS ili R.
+
+Pre nadogradnje šeme pravi se automatska kopija baze (`sinoptik_pre-v2_<datum>.db`) u istoj fascikli.
+
+Rečnik za pregled: `python tools/export_dictionary.py recnik.csv` (otvara se u Excelu). Ispravke se upisuju u
+`variable_overrides.json` u istoj fascikli kao baza, npr. `{"breast_dcis:tumor_size": "dcis_size"}`; posle
+izmene: `python tools/export_dictionary.py --reindex <putanja do sinoptik.db>`.
 
 ## Dodavanje ili izmena protokola
 

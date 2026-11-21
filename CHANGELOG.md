@@ -8,6 +8,19 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.16 — 2026-11-21
+**Nova struktura baze (lokalno): pretraživi odgovori, rečnik varijabli, pretraga celog teksta**
+- Šema baze verzije 2: tabele `case_values`, `variables`, `variable_map`, indeks celog teksta `report_fts` (FTS5) i
+  pogled `case_wide`. Postojeći slučajevi se automatski konvertuju pri prvom pokretanju, uz prethodnu kopiju baze.
+- **Rečnik varijabli** (`sinoptik/variables.py`): 4.494 pitanja → 1.583 varijable; 410 varijabli se javlja u 2 ili
+  više protokola (pT/pN/pM, LVI, PNI, gradus, veličina tumora, broj pregledanih / pozitivnih čvorova, MMR, HER2 …).
+  Generička pitanja („navesti u mm”, „drugo”) se imenuju po pitanju uz koje stoje, da se ne bi mešala.
+- Brojevi se čuvaju u jednoj jedinici (dužine u mm), uz kod opcije i tekst kako je odštampan.
+- Pretraga u listi slučajeva sada pretražuje i ceo tekst izveštaja, bez obzira na dijakritike i po početku reči.
+- Programski interfejs za pretragu po varijablama (I / ILI, >, ≥, <, ≤, =, ≠, sadrži) – osnova za ekran pretrage.
+- `tools/export_dictionary.py`: rečnik kao CSV za pregled; ispravke kroz `variable_overrides.json`, bez nove verzije
+  programa.
+
 ## v0.15 — 2026-11-21
 **SZO: elementi izveštaja (bitni / poželjni) i preostale knjige za gradus**
 - CAP parametri ostaju nepromenjeni; ispod njih plava napomena „SZO:” navodi SZO verziju gde se razlikuje:

@@ -659,3 +659,42 @@ def test_v15_who_reporting_notes(protocols):
         for iid in d:
             assert protocols[pid].item(iid).who_note, (pid, iid)
     assert "okvir 7.03" in protocols["colorectal_res"].item("lvi").who_note
+
+
+def test_v16_database_values_fts_and_migration(protocols, tmp_path):
+    import json
+    import sqlite3
+    from sinoptik.db import CaseDB
+    # an old v1 database with one case
+    old = tmp_path / "old.db"
+    c = sqlite3.connect(old)
+    c.executescript("""CREATE TABLE cases (id INTEGER PRIMARY KEY AUTOINCREMENT, case_number TEXT NOT NULL,
+        patient_id TEXT, pathologist TEXT, protocol_id TEXT NOT NULL, protocol_version TEXT NOT NULL,
+        answers TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'draft', report_text TEXT, created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL, finalized_at TEXT);""")
+    ans = {"tumor_size": "greatest_dimension_in_centimet", "tumor_size:greatest_dimension_in_centimet": "2,5",
+           "lymphovascular_invasion": "present"}
+    p = protocols["anus"]
+    c.execute("INSERT INTO cases (case_number, protocol_id, protocol_version, answers, report_text, created_at,"
+              " updated_at) VALUES ('12/26','anus',?,?,'Duktalni adenokarcinom pankreasa, želudac','x','x')",
+              (p.version, json.dumps(ans)))
+    c.commit(); c.close()
+    db = CaseDB(old, protocols, tmp_path)
+    assert db.conn.execute("PRAGMA user_version").fetchone()[0] == 2
+    assert list(tmp_path.glob("old_pre-v2_*.db")), "backup before migration"
+    size = db.conn.execute("SELECT num, unit FROM case_values WHERE variable='tumor_size'").fetchone()
+    assert tuple(size) == (25.0, "mm")
+    assert db.search("zeludac") and db.search("adeno") and db.search("12/26")
+    assert db.search_values([{"variable": "tumor_size", "op": ">=", "value": 20},
+                             {"variable": "lvi", "op": "=", "value": "present"}]) == [1]
+    assert db.search_values([{"variable": "tumor_size", "op": ">", "value": 30}]) == []
+    # save re-indexes in the same transaction
+    cid = db.save(None, {"case_number": "13/26"}, p, {**ans, "tumor_size:greatest_dimension_in_centimet": "4"},
+                  "Novi izveštaj", "final")
+    assert db.values([cid], ["tumor_size"])[cid]["tumor_size"].endswith("4")
+    assert db.conn.execute("SELECT COUNT(*) FROM case_wide").fetchone()[0] == 2
+    db.delete(cid)
+    assert db.conn.execute("SELECT COUNT(*) FROM case_values WHERE case_id=?", (cid,)).fetchone()[0] == 0
+    # one variable for the same concept across protocols
+    for pid, iid in (("colorectal_res", "lvi"), ("anus", "lymphovascular_invasion"), ("lung", "pt_category")):
+        assert db.mapping[(pid, iid)] in ("lvi", "pt")

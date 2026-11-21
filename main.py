@@ -56,7 +56,11 @@ def main():
         QMessageBox.critical(None, "Greška u protokolu", str(e))
         return 1
 
-    db = CaseDB(data_dir / "sinoptik.db")
+    try:
+        db = CaseDB(data_dir / "sinoptik.db", protocols, data_dir)
+    except Exception as e:  # noqa: BLE001
+        QMessageBox.critical(None, "Greška u bazi slučajeva", str(e))
+        return 1
     win = MainWindow(protocols, db)
     win.show()
     return app.exec()
