@@ -197,6 +197,8 @@ def fix_autopsy(d):
         items, out, last_pct = se["items"], [], None
         byid = {it["id"]: it for it in items}
         for it in items:
+            if it["id"] == "patient_name":       # no patient names: cases stay anonymous (ID + case number)
+                continue
             it["label_en"] = it["label_en"].rstrip("# ").strip()
             # organ weights / contents / urine volume are nested under "Other" in the layout, but belong
             # to the organ itself (always shown)

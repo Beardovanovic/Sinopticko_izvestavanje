@@ -4,7 +4,7 @@ Desktop aplikacija za sinoptičko izveštavanje u patologiji tumora, zasnovana n
 protokolima College of American Pathologists (CAP). Interfejs i izveštaji su na
 srpskom jeziku (latinica).
 
-**Verzija 0.10** — pregled promena po verzijama: [CHANGELOG.md](CHANGELOG.md).
+**Verzija 0.11** — pregled promena po verzijama: [CHANGELOG.md](CHANGELOG.md).
 
 Aplikacija sadrži **107 protokola** – ceo aktuelni CAP katalog (resekcije, biopsije, biomarker šabloni i obdukcija).
 
@@ -40,7 +40,7 @@ Svi protokoli po organskim sistemima:
 3. `build_windows.bat` – pravi samostalnu aplikaciju `dist\Sinoptik\Sinoptik.exe`
    (folder `dist\Sinoptik` može se kopirati na druge računare; Python tamo nije potreban).
 
-Podaci se čuvaju lokalno u `%APPDATA%\IOV\Sinoptik\sinoptik.db` (SQLite).
+Podaci se čuvaju lokalno u `%APPDATA%\IOV\Sinoptik\sinoptik.db` (SQLite). Imena pacijenata se ne čuvaju – samo broj slučaja i ID pacijenta.
 
 ## Funkcije
 

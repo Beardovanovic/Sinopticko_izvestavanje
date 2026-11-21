@@ -238,7 +238,7 @@ class Protocol:
         meta = meta or {}
         lines = [self.report_title.upper(),
                  f"Prema: {self.source}" + (f"; {self.staging}" if self.staging else "")]
-        for key, label in (("case_number", "Broj slučaja"), ("patient", "Pacijent"),
+        for key, label in (("case_number", "Broj slučaja"), ("patient_id", "ID pacijenta"),
                            ("pathologist", "Patolog")):
             if meta.get(key):
                 lines.append(f"{label}: {meta[key]}")

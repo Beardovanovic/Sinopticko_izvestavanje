@@ -133,13 +133,15 @@ def test_exports_and_db(protocols, tmp_path):
     assert "H-2026\\F\\1" in hl7  # escaped pipe
     assert "OBX|" in hl7
     js = export.to_json(p, BREAST, meta)
-    assert '"pt"' in js and "Petrović" in js
+    assert '"pt"' in js and "Petrović" not in js and '"patient_id": "123"' in js
+    assert "Petrović" not in hl7 and "Petrović" not in p.render_text(BREAST, meta)
 
     db = CaseDB(tmp_path / "t.db")
     cid = db.save(None, meta, p, BREAST, p.render_text(BREAST, meta), "draft")
     db.save(cid, meta, p, BREAST, "", "final")
     assert db.get(cid)["status"] == "final"
-    assert db.search("Petrov")[0]["id"] == cid
+    assert db.search("123")[0]["id"] == cid and db.search("Petrov") == []
+    assert "Petrov" not in str(dict(db.conn.execute("SELECT * FROM cases").fetchone()))
     db.reopen(cid)
     assert db.get(cid)["status"] == "draft"
 
@@ -507,3 +509,25 @@ def test_autopsy_protocols(protocols):
     defined = [o for it in p.items() for o in it.options if o.define]
     assert len(defined) == 82
     assert any(o.define for it in cns.items() for o in it.options)
+
+
+def test_old_database_patient_names_removed(protocols, tmp_path):
+    import sqlite3
+    path = tmp_path / "old.db"
+    con = sqlite3.connect(path)
+    con.executescript(
+        "CREATE TABLE cases (id INTEGER PRIMARY KEY AUTOINCREMENT, case_number TEXT NOT NULL, patient TEXT,"
+        " patient_id TEXT, pathologist TEXT, protocol_id TEXT NOT NULL, protocol_version TEXT NOT NULL,"
+        " answers TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'draft', report_text TEXT, created_at TEXT NOT NULL,"
+        " updated_at TEXT NOT NULL, finalized_at TEXT);"
+        "INSERT INTO cases (case_number, patient, patient_id, protocol_id, protocol_version, answers, created_at,"
+        " updated_at) VALUES ('1/26', 'Petar Petrović', '123', 'breast_invasive_res', '1', '{}', 'x', 'x');")
+    con.commit()
+    con.close()
+    db = CaseDB(path)
+    cols = {r[1] for r in db.conn.execute("PRAGMA table_info(cases)")}
+    row = dict(db.conn.execute("SELECT * FROM cases").fetchone())
+    assert row["patient_id"] == "123" and not row.get("patient")
+    assert "patient" not in cols or row["patient"] is None
+    db.conn.close()
+    assert "Petrovi".encode() not in path.read_bytes()

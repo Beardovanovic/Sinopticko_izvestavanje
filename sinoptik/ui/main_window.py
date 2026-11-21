@@ -108,7 +108,7 @@ class MainWindow(QMainWindow):
         # --- left: case list
         left = QWidget()
         ll = QVBoxLayout(left)
-        self.search = QLineEdit(placeholderText="Pretraga: broj slučaja, pacijent…")
+        self.search = QLineEdit(placeholderText="Pretraga: broj slučaja, ID pacijenta…")
         self.search.textChanged.connect(self.refresh_case_list)
         self.case_list = QListWidget()
         self.case_list.itemActivated.connect(self._open_from_list)
@@ -122,8 +122,7 @@ class MainWindow(QMainWindow):
         center = QWidget()
         cl = QVBoxLayout(center)
         meta = QFormLayout()
-        self.f_case = QLineEdit(placeholderText="npr. H-2026-12345")
-        self.f_patient = QLineEdit(placeholderText="Ime i prezime")
+        self.f_case = QLineEdit(placeholderText="npr. 1234/26")
         self.f_pid = QLineEdit(placeholderText="Broj istorije / ID pacijenta")
         self.f_path = QLineEdit(self.settings.value("pathologist", ""))
         self.f_protocol = QComboBox()
@@ -139,7 +138,7 @@ class MainWindow(QMainWindow):
         comp.setFilterMode(Qt.MatchContains)
         comp.activated.connect(self._search_pick)
         self.f_search.setCompleter(comp)
-        for w in (self.f_case, self.f_patient, self.f_pid, self.f_path):
+        for w in (self.f_case, self.f_pid, self.f_path):
             w.textChanged.connect(self._meta_changed)
         row1 = QHBoxLayout()
         row1.addWidget(self.f_case)
@@ -147,11 +146,7 @@ class MainWindow(QMainWindow):
         row1.addWidget(self.f_search)
         row1.addWidget(self.f_protocol, 1)
         meta.addRow("Broj slučaja:", row1)
-        row2 = QHBoxLayout()
-        row2.addWidget(self.f_patient, 2)
-        row2.addWidget(QLabel("ID:"))
-        row2.addWidget(self.f_pid, 1)
-        meta.addRow("Pacijent:", row2)
+        meta.addRow("ID pacijenta:", self.f_pid)
         meta.addRow("Patolog:", self.f_path)
         cl.addLayout(meta)
         self.banner = QLabel()
@@ -196,7 +191,7 @@ class MainWindow(QMainWindow):
         return self.protocols[self.f_protocol.currentData(Qt.UserRole)]
 
     def meta(self) -> dict:
-        return {"case_number": self.f_case.text().strip(), "patient": self.f_patient.text().strip(),
+        return {"case_number": self.f_case.text().strip(),
                 "patient_id": self.f_pid.text().strip(), "pathologist": self.f_path.text().strip(),
                 "status": self.status}
 
@@ -218,7 +213,7 @@ class MainWindow(QMainWindow):
         final = self.status == "final"
         if self.form:
             self.form.set_read_only(final)
-        for w in (self.f_case, self.f_patient, self.f_pid, self.f_path):
+        for w in (self.f_case, self.f_pid, self.f_path):
             w.setReadOnly(final)
         self.f_protocol.setEnabled(not final)
         self.a_save.setEnabled(not final)
@@ -291,7 +286,7 @@ class MainWindow(QMainWindow):
         if ask and not self._confirm_discard():
             return
         self.case_id, self.status, self.answers = None, "draft", self._default_answers()
-        for w in (self.f_case, self.f_patient, self.f_pid):
+        for w in (self.f_case, self.f_pid):
             w.blockSignals(True)
             w.clear()
             w.blockSignals(False)
@@ -506,7 +501,7 @@ class MainWindow(QMainWindow):
             p = self.protocols.get(c["protocol_id"])
             pname = p.title.split("–")[0].strip() if p else c["protocol_id"]
             mark = "✔" if c["status"] == "final" else "✎"
-            li = QListWidgetItem(f"{mark} {c['case_number']}  ·  {c['patient'] or ''}\n    {pname}, {c['updated_at'][:10]}")
+            li = QListWidgetItem(f"{mark} {c['case_number']}  ·  {c['patient_id'] or ''}\n    {pname}, {c['updated_at'][:10]}")
             li.setData(Qt.UserRole, c["id"])
             self.case_list.addItem(li)
             if c["id"] == self.case_id:
@@ -526,7 +521,7 @@ class MainWindow(QMainWindow):
             QMessageBox.critical(self, "Greška", f"Protokol {c['protocol_id']} nije dostupan.")
             return
         self.case_id, self.status, self.answers = cid, c["status"], c["answers"]
-        for w, k in ((self.f_case, "case_number"), (self.f_patient, "patient"),
+        for w, k in ((self.f_case, "case_number"),
                      (self.f_pid, "patient_id"), (self.f_path, "pathologist")):
             w.blockSignals(True)
             w.setText(c[k] or "")

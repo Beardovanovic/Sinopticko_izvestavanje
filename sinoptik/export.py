@@ -11,7 +11,7 @@ def to_json(protocol, answers: dict, meta: dict) -> str:
     doc = {
         "format": "sinoptik-report/1",
         "generated_at": datetime.now().isoformat(timespec="seconds"),
-        "case": {k: meta.get(k, "") for k in ("case_number", "patient", "patient_id", "pathologist", "status")},
+        "case": {k: meta.get(k, "") for k in ("case_number", "patient_id", "pathologist", "status")},
         "protocol": {"id": protocol.id, "title": protocol.title, "source": protocol.source,
                      "version": protocol.version, "staging": protocol.staging},
         "elements": protocol.render_items(answers, include_excluded=True),  # all data, flagged in_report
@@ -34,7 +34,7 @@ def to_hl7(protocol, answers: dict, meta: dict, facility: str = "IOV-PATOLOGIJA"
     case_no = _esc(meta.get("case_number", ""))
     segs = [
         f"MSH|^~\\&|{APP_NAME}|{facility}|||{ts}||ORU^R01^ORU_R01|{case_no}-{ts}|P|2.5.1|||||UNICODE UTF-8",
-        f"PID|1||{_esc(meta.get('patient_id', ''))}||{_esc(meta.get('patient', ''))}",
+        f"PID|1||{_esc(meta.get('patient_id', ''))}||",   # no patient name (anonymous)
         f"OBR|1||{case_no}|{_esc(protocol.id)}^{_esc(protocol.title)}^L|||{ts}|||||||||"
         f"{_esc(meta.get('pathologist', ''))}||||||{ts}||SP|{status}",
     ]

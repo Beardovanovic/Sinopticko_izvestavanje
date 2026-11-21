@@ -17,13 +17,6 @@
    "title": "Identifikacija pacijenta i saglasnost za obdukciju",
    "items": [
     {
-     "id": "patient_name",
-     "label": "Ime i prezime pacijenta",
-     "label_en": "Patient Name",
-     "type": "text",
-     "required": true
-    },
-    {
      "id": "consent_and_patient_id_reviewed_by",
      "label": "Saglasnost i identitet pacijenta proverio",
      "label_en": "Consent and Patient ID Reviewed by",

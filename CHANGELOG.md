@@ -8,6 +8,15 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.11 — 2026-11-21
+**Anonimni slučajevi: bez imena pacijenta**
+- Ime i prezime pacijenta uklonjeno iz celog programa: obrazac, izveštaj, pretraga, lista slučajeva,
+  JSON i HL7 izvoz, kao i polje „Ime i prezime pacijenta” u obdukcionom protokolu.
+  Slučaj se identifikuje samo brojem slučaja i ID-jem pacijenta; izveštaj sada navodi „ID pacijenta”.
+- Postojeće baze: pri prvom pokretanju imena se brišu, kolona se uklanja, a datoteka se kompaktuje
+  (VACUUM), tako da imena ne ostaju ni u slobodnim delovima datoteke.
+- Primer broja slučaja usklađen sa formatom odeljenja: `1234/26` (broj / poslednje dve cifre godine).
+
 ## v0.10 — 2026-11-21
 **Obdukcioni protokoli, RCB kalkulator u aplikaciji, uklonjena upozorenja o konverziji**
 - **Novi protokoli (107 ukupno), nova grupa „Obdukcija”**: CAP *Autopsy – Adult* i *Autopsy – Adult CNS*,
