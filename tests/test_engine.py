@@ -239,7 +239,7 @@ def test_all_protocols_metadata_and_text(protocols):
     from sinoptik.engine import CATEGORY_ORDER
     for p in protocols.values():
         assert p.category in CATEGORY_ORDER, (p.id, p.category)
-        assert p.kind in ("Resekcija", "Biopsija", "Biomarkeri"), p.id
+        assert p.kind in ("Resekcija", "Biopsija", "Biomarkeri", "Obdukcija"), p.id
         assert p.cap_file and p.cap_file.endswith(".docx"), p.id
         for it in p.items():
             assert it.label and not re.search(r"[\u0400-\u04FF]", it.label), (p.id, it.id)
@@ -488,3 +488,22 @@ def test_rcb_calculator(protocols):
     s = p.suggestions(pcr)
     pcr.update(rcb_ln=s["rcb_ln"][0], rcb_dmet=s["rcb_dmet"][0])
     assert p.suggestions(pcr)["rcb_class"][0] == "rcb0"
+
+
+def test_autopsy_protocols(protocols):
+    p, cns = protocols["autopsy_adult"], protocols["autopsy_adult_cns"]
+    assert p.category == cns.category == "Obdukcija"
+    assert p.source == "CAP Autopsy.Adult 1.0.0.0"
+    a = {"pericardium": ["unremarkable"], "body_weight_in_kilograms": "80", "body_length_in_centimeters": "180",
+         "left_main_coronary_artery": "coronary_atherosclerosis_prese", "percent_stenosis": "70",
+         "heart_weight_in_grams": "350"}
+    assert p.suggestions(a)["body_mass_index"][0] == "24.7"
+    vis = {it.id for _, it in p.visible_items(a)}
+    assert "pattern_of_stenosis" in vis and "pattern_of_stenosis_2" not in vis
+    assert "prostate_weight_in_grams" in vis            # organ weights are always shown
+    txt = p.render_text(a)
+    assert "Perikard: Bez osobenosti (smeđkast, gladak i intaktan perikard)" in txt
+    assert "Masa srca: 350 g" in txt and "Prema: CAP Autopsy.Adult 1.0.0.0\n" in txt
+    defined = [o for it in p.items() for o in it.options if o.define]
+    assert len(defined) == 82
+    assert any(o.define for it in cns.items() for o in it.options)

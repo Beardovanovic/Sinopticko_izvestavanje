@@ -9,7 +9,18 @@ git switch -c moja-grana origin/release/v0.5
 ```
 
 ## v0.10 — 2026-11-21
-**RCB kalkulator u aplikaciji, uklonjena upozorenja o konverziji**
+**Obdukcioni protokoli, RCB kalkulator u aplikaciji, uklonjena upozorenja o konverziji**
+- **Novi protokoli (107 ukupno), nova grupa „Obdukcija”**: CAP *Autopsy – Adult* i *Autopsy – Adult CNS*,
+  verzija 1.0.0.0 (decembar 2023, najnovija), prevedeni na srpski: identifikacija i saglasnost, spoljašnji
+  pregled, postupak obdukcije, telesne duplje, svi organski sistemi (uključujući koronarne arterije po granama,
+  zaliske, mere komora, mase organa), CNS, dodatna ispitivanja i čuvanje tkiva.
+  - Opcija **„Bez osobenosti”** nosi CAP definiciju normalnog nalaza (npr. „smeđkast, gladak i intaktan
+    perikard”), koja se prikazuje u obrascu i štampa u izveštaju.
+  - **ITM** se izračunava iz telesne mase i dužine tela.
+  - Pitanja o stenozi (obrazac, akutne promene plaka, tip lezije, tromb) prikazuju se samo kada je
+    ateroskleroza prisutna; mase organa uvek su vidljive.
+- U izveštaju se jedinica ne ponavlja u nazivu polja („Masa srca: 350 g” umesto „Masa srca u gramima (g): 350 g”).
+- Konverter: čita i PDF tekst (`pdftotext -layout`) i CAP definicije „Unremarkable includes …”.
 - **Residual Cancer Burden (MD Anderson) kalkulator** u protokolu Dojka – invazivni karcinom (resekcija),
   nema potrebe za spoljnim sajtom. Nova polja: d1 i d2 ležišta tumora (mm), ukupna celularnost karcinoma (%),
   procenat in situ karcinoma, broj pozitivnih čvorova i prečnik najveće metastaze (mm).

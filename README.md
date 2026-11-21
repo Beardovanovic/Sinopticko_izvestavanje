@@ -6,7 +6,7 @@ srpskom jeziku (latinica).
 
 **Verzija 0.10** — pregled promena po verzijama: [CHANGELOG.md](CHANGELOG.md).
 
-Aplikacija sadrži **105 protokola** – praktično ceo CAP katalog (resekcije, biopsije i biomarker šabloni).
+Aplikacija sadrži **107 protokola** – ceo aktuelni CAP katalog (resekcije, biopsije, biomarker šabloni i obdukcija).
 
 | Protokol | Izvor | Staging |
 |---|---|---|
@@ -31,6 +31,7 @@ Svi protokoli po organskim sistemima:
 | Oko | 2 | Melanom uvee; Retinoblastom |
 | Pedijatrija | 8 | Hepatoblastom – biopsija; Hepatoblastom – resekcija; Neuroblastom – biopsija; Neuroblastom – resekcija; Pedijatrijski tumori bubrega – biopsija; Pedijatrijski tumori bubrega – resekcija; Rabdomiosarkom i srodne neoplazme – biopsija; Rabdomiosarkom i srodne neoplazme – resekcija |
 | Opšti | 4 | DNK mismatch repair (MMR) – testiranje; Kvantitativni IHH biomarkeri; Opšti šablon – biopsija tumora; Opšti šablon – resekcija tumora |
+| Obdukcija | 2 | Obdukcija – odrasli; Obdukcija – centralni nervni sistem (odrasli) (CAP 1.0.0.0, decembar 2023) |
 
 ## Pokretanje (Windows)
 

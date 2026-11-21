@@ -17,6 +17,7 @@ R, B, M = "Resekcija", "Biopsija", "Biomarkeri"
 GI, GYN, ST, GU = "Gastrointestinalni trakt", "Ginekologija", "Kosti i meka tkiva", "Genitourinarni trakt"
 TH, HN, SK, EN = "Grudni koš", "Glava i vrat", "Koža", "Endokrini sistem"
 CNS, HEM, EYE, PED, GEN, BR = "Centralni nervni sistem", "Hematologija", "Oko", "Pedijatrija", "Opšti", "Dojka"
+AUT = "Obdukcija"
 
 META = {
     "adrenal": ("Nadbubrežna žlezda – karcinom", EN, R),
@@ -123,6 +124,9 @@ META = {
     "cp_biomarker_thyroid_2016_v1001": ("Štitasta žlezda – biomarkeri", EN, M),
     "cp_gastric_her2biomarker17_1001": ("Želudac / EGJ – HER2 biomarker", GI, M),
     "cp_skin_melanoma_15biomarker_1002": ("Melanom – biomarkeri", SK, M),
+    # autopsy (CAP Autopsy.Adult / Autopsy.Adult_CNS 1.0.0.0, December 2023)
+    "autopsy_adult": ("Obdukcija – odrasli", AUT, AUT),
+    "autopsy_adult_cns": ("Obdukcija – centralni nervni sistem (odrasli)", AUT, AUT),
 }
 LEGACY = {  # id -> (CAP name, version) for templates whose file name has no version field
     "cp_biomarker_thyroid_2016_v1001": ("Thyroid Biomarker", "1.0.0.1"),
@@ -187,8 +191,49 @@ def tnm_code(label_en: str):
     return m.group(1).replace(" ", "") if m else None
 
 
+def fix_autopsy(d):
+    """Structure corrections for the autopsy templates (layout differs from the cancer protocols)."""
+    for se in d["sections"]:
+        items, out, last_pct = se["items"], [], None
+        byid = {it["id"]: it for it in items}
+        for it in items:
+            it["label_en"] = it["label_en"].rstrip("# ").strip()
+            # organ weights / contents / urine volume are nested under "Other" in the layout, but belong
+            # to the organ itself (always shown)
+            si = it.get("show_if")
+            if si and all(x.startswith("other") for x in si.get("in", [])) \
+                    and byid.get(si["item"], {}).get("type") == "multi":
+                it.pop("show_if")
+            # coronary arteries: pattern / plaque / lesion / thrombus follow "Percent Stenosis"
+            if it["id"].startswith("percent_stenosis"):
+                last_pct = it
+                it["type"], it["unit"] = "number", "%"
+            elif last_pct and re.match(r"(pattern_of_stenosis|acute_plaque_changes|lesion_type|thrombus)", it["id"]):
+                it["show_if"] = dict(last_pct["show_if"])
+            elif not re.match(r"(pattern_of|acute_plaque|lesion_type|thrombus)", it["id"]):
+                last_pct = None
+            # "Unique Patient Identifiers Reviewed" + "Select at least two identifiers" -> one multi-select
+            if it["id"] == "select_at_least_two_identifiers" and out and out[-1]["type"] == "header":
+                hdr = out.pop()
+                it = {**it, "id": hdr["id"], "label_en": hdr["label_en"], "type": "multi",
+                      "hint_en": "Select at least two identifiers"}
+            if it["id"] in ("body_weight_in_kilograms", "body_mass_index"):
+                it["type"] = "number"
+                if it["id"] == "body_weight_in_kilograms":
+                    it["unit"] = "kg"
+                else:
+                    it["suggest"] = "bmi"
+            if it["id"] == "body_length_in_centimeters":
+                it["unit"] = "cm"
+            out.append(it)
+        se["items"] = out
+    return d
+
+
 def build_one(d):
     pid = d["id"]
+    if pid.startswith("autopsy"):
+        d = fix_autopsy(d)
     title, cat, kind = META[pid]
     secs = []
     has_pt = False
@@ -219,7 +264,7 @@ def build_one(d):
             label = t(it["label_en"]) or ((items[-1]["label"] + " (nastavak)") if items else "Napomena")
             ni = {"id": it["id"], "label": label, "label_en": it["label_en"], "type": it["type"],
                   "required": it.get("required", False)}
-            for k in ("show_if", "unit", "note"):
+            for k in ("show_if", "unit", "note", "suggest"):
                 if it.get(k):
                     ni[k] = it[k]
             if it.get("hint_en"):
@@ -231,6 +276,9 @@ def build_one(d):
                     for k in ("input", "unit", "render", "code"):
                         if o.get(k):
                             no[k] = o[k]
+                    if o.get("define_en"):
+                        no["define"] = t(o["define_en"])
+                        no["define_en"] = o["define_en"]
                     if "code" not in no:
                         c = tnm_code(o["label_en"])
                         if c:
@@ -256,7 +304,8 @@ def build_one(d):
     return {
         "id": pid,
         "title": title,
-        "report_title": "Sinoptički izveštaj: " + title[0].lower() + title[1:] if not title[:2].isupper() else "Sinoptički izveštaj: " + title,
+        "report_title": ("Obdukcioni nalaz" + title[len("Obdukcija"):]) if pid.startswith("autopsy") else
+                        "Sinoptički izveštaj: " + title[0].lower() + title[1:] if not title[:2].isupper() else "Sinoptički izveštaj: " + title,
         "source": f"CAP {d['cap_name']} {ver}".strip(),
         "version": f"{ver}-sr1-auto",
         "staging": d.get("staging") or "",

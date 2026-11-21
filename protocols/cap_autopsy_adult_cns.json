@@ -1,0 +1,560 @@
+{
+ "id": "autopsy_adult_cns",
+ "title": "Obdukcija – centralni nervni sistem (odrasli)",
+ "report_title": "Obdukcioni nalaz – centralni nervni sistem (odrasli)",
+ "source": "CAP Autopsy.Adult_CNS 1.0.0.0",
+ "version": "1.0.0.0-sr1-auto",
+ "staging": "",
+ "summary": null,
+ "category": "Obdukcija",
+ "kind": "Obdukcija",
+ "cap_file": "Autopsy.Adult_CNS_1.0.0.0.REL_CAPCP.docx",
+ "auto_converted": true,
+ "notes": {},
+ "sections": [
+  {
+   "id": "central_nervous_system",
+   "title": "Centralni nervni sistem",
+   "items": [
+    {
+     "id": "brain",
+     "label": "Mozak",
+     "label_en": "Brain",
+     "type": "choice",
+     "required": true,
+     "hint": "obavezno samo ako je primenljivo",
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo (nije pregledano)",
+       "label_en": "Not applicable (not examined)"
+      },
+      {
+       "id": "examined_fresh",
+       "label": "Pregledan – svež",
+       "label_en": "Examined – fresh"
+      },
+      {
+       "id": "examined_post_formalin_fixatio",
+       "label": "Pregledan – posle fiksacije u formalinu",
+       "label_en": "Examined – post-formalin fixation"
+      }
+     ]
+    },
+    {
+     "id": "brain_weight_in_grams",
+     "label": "Masa mozga u gramima (g)",
+     "label_en": "Brain Weight in Grams (g)",
+     "type": "number",
+     "required": true,
+     "show_if": {
+      "item": "brain",
+      "in": [
+       "examined_fresh",
+       "examined_post_formalin_fixatio"
+      ]
+     },
+     "unit": "g"
+    },
+    {
+     "id": "cerebral_hemispheres",
+     "label": "Moždane hemisfere",
+     "label_en": "Cerebral Hemispheres",
+     "type": "multi",
+     "required": true,
+     "show_if": {
+      "item": "brain",
+      "in": [
+       "examined_fresh",
+       "examined_post_formalin_fixatio"
+      ]
+     },
+     "options": [
+      {
+       "id": "unremarkable",
+       "label": "Bez osobenosti",
+       "label_en": "Unremarkable",
+       "define": "simetrične desna i leva hemisfera, bez makroskopskih promena",
+       "define_en": "symmetric right and left hemispheres with no gross abnormalities"
+      },
+      {
+       "id": "asymmetric",
+       "label": "Asimetrične (navesti, ako je moguće)",
+       "label_en": "Asymmetric (specify, if possible)",
+       "input": "text"
+      },
+      {
+       "id": "atrophic",
+       "label": "Atrofične",
+       "label_en": "Atrophic"
+      },
+      {
+       "id": "edematous",
+       "label": "Edematozne",
+       "label_en": "Edematous"
+      },
+      {
+       "id": "defect",
+       "label": "Defekt(i) (navesti, ako je moguće)",
+       "label_en": "Defect(s) (specify, if possible)",
+       "input": "text"
+      },
+      {
+       "id": "lesion",
+       "label": "Lezija(e) (navesti, ako je moguće)",
+       "label_en": "Lesion(s) (specify, if possible)",
+       "input": "text"
+      },
+      {
+       "id": "infarct",
+       "label": "Infarkt(i) (navesti, ako je moguće)",
+       "label_en": "Infarct(s) (specify, if possible)",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "cerebellum",
+     "label": "Mali mozak",
+     "label_en": "Cerebellum",
+     "type": "multi",
+     "required": true,
+     "show_if": {
+      "item": "brain",
+      "in": [
+       "examined_fresh",
+       "examined_post_formalin_fixatio"
+      ]
+     },
+     "options": [
+      {
+       "id": "unremarkable",
+       "label": "Bez osobenosti",
+       "label_en": "Unremarkable",
+       "define": "simetričan, bez makroskopskih promena prednjeg, zadnjeg i flokulonodularnog režnja",
+       "define_en": "symmetry and no gross abnormalities of the anterior, posterior, and flocculonodular lobes"
+      },
+      {
+       "id": "asymmetric",
+       "label": "Asimetrične (navesti, ako je moguće)",
+       "label_en": "Asymmetric (specify, if possible)",
+       "input": "text"
+      },
+      {
+       "id": "atrophic",
+       "label": "Atrofične",
+       "label_en": "Atrophic"
+      },
+      {
+       "id": "edematous",
+       "label": "Edematozne",
+       "label_en": "Edematous"
+      },
+      {
+       "id": "defect",
+       "label": "Defekt(i) (navesti, ako je moguće)",
+       "label_en": "Defect(s) (specify, if possible)",
+       "input": "text"
+      },
+      {
+       "id": "lesion",
+       "label": "Lezija(e) (navesti, ako je moguće)",
+       "label_en": "Lesion(s) (specify, if possible)",
+       "input": "text"
+      },
+      {
+       "id": "infarct",
+       "label": "Infarkt(i) (navesti, ako je moguće)",
+       "label_en": "Infarct(s) (specify, if possible)",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "brainstem",
+     "label": "Moždano stablo",
+     "label_en": "Brainstem",
+     "type": "multi",
+     "required": true,
+     "show_if": {
+      "item": "brain",
+      "in": [
+       "examined_fresh",
+       "examined_post_formalin_fixatio"
+      ]
+     },
+     "options": [
+      {
+       "id": "unremarkable",
+       "label": "Bez osobenosti",
+       "label_en": "Unremarkable",
+       "define": "simetrično moždano stablo, bez makroskopskih promena srednjeg mozga, ponsa i produžene moždine",
+       "define_en": "symmetry of the brainstem with no gross abnormality of the midbrain, pons, or medulla"
+      },
+      {
+       "id": "defect",
+       "label": "Defekt(i) (navesti, ako je moguće)",
+       "label_en": "Defect(s) (specify, if possible)",
+       "input": "text"
+      },
+      {
+       "id": "lesion",
+       "label": "Lezija(e) (navesti, ako je moguće)",
+       "label_en": "Lesion(s) (specify, if possible)",
+       "input": "text"
+      },
+      {
+       "id": "infarct",
+       "label": "Infarkt(i) (navesti, ako je moguće)",
+       "label_en": "Infarct(s) (specify, if possible)",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "pituitary_gland",
+     "label": "Hipofiza",
+     "label_en": "Pituitary Gland",
+     "type": "choice",
+     "required": false,
+     "show_if": {
+      "item": "brain",
+      "in": [
+       "examined_fresh",
+       "examined_post_formalin_fixatio"
+      ]
+     },
+     "options": [
+      {
+       "id": "not_examined",
+       "label": "Nije pregledano",
+       "label_en": "Not examined"
+      },
+      {
+       "id": "unremarkable",
+       "label": "Bez osobenosti",
+       "label_en": "Unremarkable",
+       "define": "normalna veličina i izgled u skladu sa starošću i polom",
+       "define_en": "normal size and appearance consistent with age and sex"
+      },
+      {
+       "id": "enlarged",
+       "label": "Uvećana (navesti, ako je moguće)",
+       "label_en": "Enlarged (specify, if possible)",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "ventricles",
+     "label": "Komore",
+     "label_en": "Ventricles",
+     "type": "multi",
+     "required": true,
+     "show_if": {
+      "item": "brain",
+      "in": [
+       "examined_fresh",
+       "examined_post_formalin_fixatio"
+      ]
+     },
+     "options": [
+      {
+       "id": "unremarkable",
+       "label": "Bez osobenosti",
+       "label_en": "Unremarkable",
+       "define": "normalna anatomska kontura lateralnih, treće i četvrte komore, bez promena",
+       "define_en": "normal anatomic contour of lateral, third, and fourth ventricles with no abnormalities"
+      },
+      {
+       "id": "dilated",
+       "label": "Dilatiran (navesti, ako je moguće)",
+       "label_en": "Dilated (specify, if possible)",
+       "input": "text"
+      },
+      {
+       "id": "obstructed",
+       "label": "Opstruisane (navesti, ako je moguće)",
+       "label_en": "Obstructed (specify, if possible)",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "hemorrhage",
+     "label": "Krvarenje",
+     "label_en": "Hemorrhage",
+     "type": "multi",
+     "required": true,
+     "show_if": {
+      "item": "brain",
+      "in": [
+       "examined_fresh",
+       "examined_post_formalin_fixatio"
+      ]
+     },
+     "options": [
+      {
+       "id": "not_identified",
+       "label": "Nije identifikovano",
+       "label_en": "Not identified"
+      },
+      {
+       "id": "epidural",
+       "label": "Epiduralno (navesti, ako je moguće)",
+       "label_en": "Epidural (specify, if possible)",
+       "input": "text"
+      },
+      {
+       "id": "subdural",
+       "label": "Subduralno (navesti, ako je moguće)",
+       "label_en": "Subdural (specify, if possible)",
+       "input": "text"
+      },
+      {
+       "id": "subarachnoid",
+       "label": "Subarahnoidalno (navesti, ako je moguće)",
+       "label_en": "Subarachnoid (specify, if possible)",
+       "input": "text"
+      },
+      {
+       "id": "intraparenchymal",
+       "label": "Intraparenhimsko (navesti, ako je moguće)",
+       "label_en": "Intraparenchymal (specify, if possible)",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "circle_of_willis",
+     "label": "Vilisov krug",
+     "label_en": "Circle of Willis",
+     "type": "multi",
+     "required": true,
+     "show_if": {
+      "item": "brain",
+      "in": [
+       "examined_fresh",
+       "examined_post_formalin_fixatio"
+      ]
+     },
+     "options": [
+      {
+       "id": "unremarkable",
+       "label": "Bez osobenosti",
+       "label_en": "Unremarkable",
+       "define": "normalna konfiguracija velikih moždanih i komunikantnih arterija, bez makroskopskih promena",
+       "define_en": "normal configuration of major cerebral and communicating arteries with no gross abnormality"
+      },
+      {
+       "id": "atherosclerosis",
+       "label": "Ateroskleroza (navesti stepen i arterije, ako je moguće)",
+       "label_en": "Atherosclerosis (specify degree and arteries, if possible)",
+       "input": "text"
+      },
+      {
+       "id": "malformation_variant_pattern",
+       "label": "Malformacija / varijanta (navesti, ako je moguće)",
+       "label_en": "Malformation / variant pattern (specify, if possible)",
+       "input": "text"
+      },
+      {
+       "id": "aneurysm",
+       "label": "Aneurizma (navesti, ako je moguće)",
+       "label_en": "Aneurysm (specify, if possible)",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "herniation",
+     "label": "Hernijacija",
+     "label_en": "Herniation",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "brain",
+      "in": [
+       "examined_fresh",
+       "examined_post_formalin_fixatio"
+      ]
+     },
+     "options": [
+      {
+       "id": "not_identified",
+       "label": "Nije identifikovano",
+       "label_en": "Not identified"
+      },
+      {
+       "id": "subfalcine",
+       "label": "Subfalksna (pomeranje središnje linije)",
+       "label_en": "Subfalcine (midline shift)",
+       "input": "text"
+      },
+      {
+       "id": "transtentorial",
+       "label": "Transtentorijalna (unkusna)",
+       "label_en": "Transtentorial (uncal)",
+       "input": "text"
+      },
+      {
+       "id": "tonsillar",
+       "label": "Tonzilarna (konusna)",
+       "label_en": "Tonsillar (coning)",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "meninges",
+     "label": "Moždanice",
+     "label_en": "Meninges",
+     "type": "multi",
+     "required": true,
+     "show_if": {
+      "item": "brain",
+      "in": [
+       "examined_fresh",
+       "examined_post_formalin_fixatio"
+      ]
+     },
+     "options": [
+      {
+       "id": "unremarkable",
+       "label": "Bez osobenosti",
+       "label_en": "Unremarkable",
+       "define": "smeđkaste, glatke moždanice bez makroskopskih promena; po odizanju tvrde moždanice bez promena na kostima",
+       "define_en": "tan, smooth meninges with no gross abnormalities. Reflection of the dura mater should reveal no body abnormalities"
+      },
+      {
+       "id": "defect",
+       "label": "Defekt(i) (navesti, ako je moguće)",
+       "label_en": "Defect(s) (specify, if possible)",
+       "input": "text"
+      },
+      {
+       "id": "lesion",
+       "label": "Lezija(e) (navesti, ako je moguće)",
+       "label_en": "Lesion(s) (specify, if possible)",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "spinal_cord",
+     "label": "Kičmena moždina",
+     "label_en": "Spinal Cord",
+     "type": "multi",
+     "required": true,
+     "hint": "obavezno samo ako je primenljivo",
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo (nije pregledano)",
+       "label_en": "Not applicable (not examined)"
+      },
+      {
+       "id": "unremarkable",
+       "label": "Bez osobenosti",
+       "label_en": "Unremarkable",
+       "define": "bez makroskopskih promena cervikalnog, torakalnog i lumbalnog segmenta",
+       "define_en": "no gross abnormalities of the cervical, thoracic, and lumbar cord"
+      },
+      {
+       "id": "defect",
+       "label": "Defekt(i) (navesti, ako je moguće)",
+       "label_en": "Defect(s) (specify, if possible)",
+       "input": "text"
+      },
+      {
+       "id": "lesion",
+       "label": "Lezija(e) (navesti, ako je moguće)",
+       "label_en": "Lesion(s) (specify, if possible)",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "central_nervous_system_comment",
+     "label": "Komentar centralnog nervnog sistema",
+     "label_en": "Central Nervous System Comment",
+     "type": "text",
+     "required": false
+    }
+   ]
+  },
+  {
+   "id": "comments",
+   "title": "Komentari",
+   "items": [
+    {
+     "id": "comment",
+     "label": "Komentar(i)",
+     "label_en": "Comment(s)",
+     "type": "text",
+     "required": true
+    }
+   ]
+  }
+ ]
+}

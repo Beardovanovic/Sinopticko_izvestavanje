@@ -196,6 +196,15 @@ def rcb_dmet(a):
     return None
 
 
+def bmi(a):
+    """Body mass index = weight (kg) / height (m)² (autopsy)."""
+    w, h = _num(a, "body_weight_in_kilograms"), _num(a, "body_length_in_centimeters")
+    if not w or not h:
+        return None
+    v = w / (h / 100) ** 2
+    return f"{v:.1f}", f"Telesna masa {_fmt(w)} kg / (dužina {_fmt(h / 100)} m)²"
+
+
 def rcb_class(a):
     s = _num(a, "rcb_score")
     if s is None:
@@ -677,6 +686,7 @@ SUGGESTERS = {
     "pr_status": pr_status,
     "rcb_class": rcb_class,
     "rcb_score": rcb_score,
+    "bmi": bmi,
     "rcb_ln": rcb_ln,
     "rcb_dmet": rcb_dmet,
     "crc_budding": crc_budding,

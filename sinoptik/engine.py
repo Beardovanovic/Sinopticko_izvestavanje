@@ -10,6 +10,7 @@ Answer model (plain dict, JSON-serialisable):
 from __future__ import annotations
 
 import json
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -22,7 +23,7 @@ CHOICE, MULTI, TEXT, NUMBER, HEADER = "choice", "multi", "text", "number", "head
 # organ-system groups of the protocol picker, in display order
 CATEGORY_ORDER = ["Dojka", "Gastrointestinalni trakt", "Ginekologija", "Kosti i meka tkiva",
                   "Genitourinarni trakt", "Grudni koš", "Glava i vrat", "Koža", "Endokrini sistem",
-                  "Centralni nervni sistem", "Hematologija", "Oko", "Pedijatrija", "Opšti"]
+                  "Centralni nervni sistem", "Hematologija", "Oko", "Pedijatrija", "Opšti", "Obdukcija"]
 
 
 @dataclass
@@ -34,6 +35,8 @@ class Option:
     render: str = "label_value"   # "label_value" -> "Label: 12 mm"; "value" -> "12 mm"
     code: str | None = None       # short code used in summaries (e.g. pT1c)
     label_en: str | None = None   # original CAP wording (for review / export)
+    define: str | None = None     # what the option stands for (autopsy "Unremarkable" = …), printed in the report
+    define_en: str | None = None
 
 
 @dataclass
@@ -205,7 +208,7 @@ class Protocol:
             if value is None:
                 continue
             rows.append({"section": sec.title, "item_id": it.id,
-                         "label": it.report_label or it.label, "value": value,
+                         "label": it.report_label or _report_label(it), "value": value,
                          "raw": answers.get(it.id), "type": it.type, "sep": it.report_sep,
                          "note": (self.check(it, answers) or (None, None))[1],
                          "in_report": it.id not in excluded})
@@ -234,7 +237,7 @@ class Protocol:
     def render_text(self, answers: dict, meta: dict | None = None) -> str:
         meta = meta or {}
         lines = [self.report_title.upper(),
-                 f"Prema: {self.source}; {self.staging}"]
+                 f"Prema: {self.source}" + (f"; {self.staging}" if self.staging else "")]
         for key, label in (("case_number", "Broj slučaja"), ("patient", "Pacijent"),
                            ("pathologist", "Patolog")):
             if meta.get(key):
@@ -359,7 +362,7 @@ def _option_text(it: Item, opt: Option, answers: dict) -> str:
         if opt.unit:
             val = f"{val} {opt.unit}"
         return val if opt.render == "value" else f"{opt.label}: {val}"
-    return opt.label
+    return f"{opt.label} ({opt.define})" if opt.define else opt.label
 
 
 def format_value(it: Item, answers: dict) -> str | None:
@@ -406,3 +409,15 @@ def _is_number(v) -> bool:
         return True
     except (TypeError, ValueError):
         return False
+
+
+_UNIT_WORDS = r"(?:u\s+)?(?:gramima|kilogramima|centimetrima|milimetrima|mililitrima|procentima)?"
+
+
+def _report_label(it: Item) -> str:
+    """Report label without a unit the value already carries:
+    'Masa srca u gramima (g)' + '350 g' -> 'Masa srca: 350 g'."""
+    if it.type != NUMBER or not it.unit:
+        return it.label
+    lab = re.sub(rf"\s+{_UNIT_WORDS}\s*\({re.escape(it.unit)}\)(?=\s*(\(|$))", "", it.label, flags=re.I)
+    return lab.strip() or it.label

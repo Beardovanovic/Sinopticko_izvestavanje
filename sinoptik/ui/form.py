@@ -36,6 +36,13 @@ class _ClickLabel(QLabel):
         super().mousePressEvent(e)
 
 
+def _opt_text(o):
+    """Option label; an autopsy 'Unremarkable' option also shows what it stands for (in grey)."""
+    if not o.define:
+        return o.label
+    return f"{escape(o.label)} <span style='color:#777'>({escape(o.define)})</span>"
+
+
 def _option_row(button, text):
     row = QHBoxLayout()
     row.setSpacing(4)
@@ -158,6 +165,8 @@ class ItemWidget(QFrame):
             self.combo.addItem("— odaberite —", None)
             for o in it.options:
                 self.combo.addItem(o.label, o.id)
+                if o.define:
+                    self.combo.setItemData(self.combo.count() - 1, o.define, Qt.ToolTipRole)
             self.combo.setSizeAdjustPolicy(QComboBox.AdjustToMinimumContentsLengthWithIcon)
             self.combo.setMinimumContentsLength(30)
             self.combo.currentIndexChanged.connect(self._on_change)
@@ -185,7 +194,7 @@ class ItemWidget(QFrame):
                 self.group.addButton(rb)
                 self.radios[o.id] = rb
                 rb.toggled.connect(self._on_change)
-                row = _option_row(rb, o.label)
+                row = _option_row(rb, _opt_text(o))
                 if o.input:
                     e = _input_edit(o.input, o.unit)
                     e.textChanged.connect(self._on_change)
@@ -202,7 +211,7 @@ class ItemWidget(QFrame):
             cb = QCheckBox()
             cb.toggled.connect(self._on_change)
             self.checks[o.id] = cb
-            row = _option_row(cb, o.label)
+            row = _option_row(cb, _opt_text(o))
             if o.input:
                 e = _input_edit(o.input, o.unit)
                 e.textChanged.connect(self._on_change)

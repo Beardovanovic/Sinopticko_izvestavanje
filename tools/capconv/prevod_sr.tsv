@@ -7229,3 +7229,570 @@ p.Q61K, c.181C>A	p.Q61K, c.181C>A
 p.Q61R, c.182A>G	p.Q61R, c.182A>G
 p.S33A, c.97T>G	p.S33A, c.97T>G
 p.V600E, c.1799T>A	p.V600E, c.1799T>A
+# --- CAP Autopsy.Adult / Autopsy.Adult_CNS 1.0.0.0 (December 2023)
+PATIENT IDENTIFICATION AND AUTOPSY CONSENT	IDENTIFIKACIJA PACIJENTA I SAGLASNOST ZA OBDUKCIJU
+Patient Name	Ime i prezime pacijenta
+Consent and Patient ID Reviewed by	Saglasnost i identitet pacijenta proverio
+Physician	Lekar
+Unique Patient Identifiers Reviewed	Provereni jedinstveni identifikatori pacijenta
+Select at least two identifiers	Odabrati najmanje dva identifikatora
+Patient name	Ime i prezime pacijenta
+Date of birth (DOB)	Datum rođenja
+Medical Record Number (MRN)	Broj medicinske dokumentacije (matični broj / broj istorije bolesti)
+Autopsy Type	Vrsta obdukcije
+Complete with brain	Kompletna, sa mozgom
+Complete without brain (limited autopsy)	Kompletna, bez mozga (ograničena obdukcija)
+Brain only	Samo mozak
+Chest only	Samo grudni koš
+Abdomen only	Samo trbuh
+Restricted autopsy (specify, if possible)	Ograničena obdukcija (navesti, ako je moguće)
+Name of Consenter	Ime i prezime osobe koja je dala saglasnost
+Relationship to the Deceased	Srodstvo sa preminulim
+Patient Identification and Autopsy Consent Comment	Komentar – identifikacija pacijenta i saglasnost
+PRIOR POSTMORTEM PROCEDURES	PRETHODNI POSTMORTALNI POSTUPCI
+Organ or Tissue Donation	Donacija organa ili tkiva
+Corneas	Rožnjače
+Bone and soft tissue (specify, if possible)	Kost i meko tkivo (navesti, ako je moguće)
+Organ(s) (specify)	Organ(i) (navesti)
+Funerary Preparation	Pogrebna priprema
+Eye caps	Kapice za oči
+Jaws wired or sewn closed	Vilice žičane ili ušivene
+Evidence of embalming (specify, if possible)	Znaci balsamovanja (navesti, ako je moguće)
+EXTERNAL EXAMINATION	SPOLJAŠNJI PREGLED
+General Appearance	Opšti izgled
+Obese	Gojazan
+Well-developed	Dobro razvijen
+Cachectic	Kahektičan
+Edema	Edem
+Peripheral (specify, if possible)	Periferni (navesti, ako je moguće)
+Generalized (specify, if possible)	Generalizovani (navesti, ako je moguće)
+Anasarca (entire body)	Anasarka (celo telo)
+Age	Starost
+Appearance consistent with staged age of (specify)	Izgled odgovara navedenoj starosti od (navesti)
+Skin Tone	Ton kože
+Light	Svetao
+Dark	Taman
+Vitiligo (specify, if possible)	Vitiligo (navesti, ako je moguće)
+Race	Rasa
+Caucasian	Bela (europoidna)
+African American	Afroamerička
+Hispanic	Hispanoamerička
+Asian	Azijska
+Sex	Pol
+Body Weight in Kilograms (kg)	Telesna masa u kilogramima (kg)
+Body Length in Centimeters (cm)	Dužina tela u centimetrima (cm)
+Body Mass Index (BMI)	Indeks telesne mase (ITM)
+Scar(s)	Ožiljak(ci)
+Present (specify, if possible)	Prisutno (navesti, ako je moguće)
+Incision(s)	Rez(ovi)
+Skin Abnormalities	Promene na koži
+Skin graft(s) (specify, if possible)	Kožni transplantat(i) (navesti, ako je moguće)
+Petechial hemorrhage(s) (specify, if possible)	Petehijalno krvarenje (navesti, ako je moguće)
+Icterus (yellow jaundice) (specify, if possible)	Ikterus (žutica) (navesti, ako je moguće)
+Decubitus ulcer(s) (specify, if possible)	Dekubitalni ulkus(i) (navesti, ako je moguće)
+Tattoo(s)	Tetovaža(e)
+Lymphadenopathy	Limfadenopatija
+Hair	Kosa
+Balding (specify pattern, if possible)	Ćelavost (navesti obrazac, ako je moguće)
+Short length	Kratka
+Medium length	Srednje duga
+Long length	Duga
+Hair Color	Boja kose
+Black	Crna
+Brown	Smeđa
+Blond	Plava
+Grey	Seda
+Eyelids	Očni kapci
+Unremarkable	Bez osobenosti
+Eye Color / Abnormalities	Boja očiju / promene
+Evidence of corneal donation	Znaci donacije rožnjače
+Blue	Plava
+Hazel	Smeđezelena (lešnik)
+Green	Zelena
+Intraocular lens (IOL implant)	Intraokularno sočivo (IOL implant)
+Excessive corneal clouding / opacification	Izraženo zamućenje rožnjače
+Arcus senilis	Arcus senilis
+Pupils	Zenice
+Symmetric	Simetrične
+Asymmetric (specify, if possible)	Asimetrične (navesti, ako je moguće)
+Sclerae	Beonjače
+Anicteric (clear without significant discoloration)	Bez ikterusa (bistre, bez značajne prebojenosti)
+Icteric (yellow jaundice)	Ikterične (žutica)
+Ears	Uši
+Nose	Nos
+Oral Cavity	Usna duplja
+Good dentition	Dobro zubalo
+Poor dentition	Loše zubalo
+Dentures	Proteza
+Partial denture or bridge	Parcijalna proteza ili most
+Edentulous	Bezuba
+External Genitalia	Spoljašnje genitalije
+Phenotypically male	Fenotipski muške
+Phenotypically female	Fenotipski ženske
+Extremities	Ekstremiteti
+Well-developed and symmetric	Dobro razvijeni i simetrični
+Amputation(s) (specify, if possible)	Amputacija(e) (navesti, ako je moguće)
+Mid-Calf Circumference (greatest calf circumference)	Obim sredine potkolenice (najveći obim potkolenice)
+Not examined	Nije pregledano
+Right (Centimeters)	Desno (centimetri)
+Left (Centimeters)	Levo (centimetri)
+Toenails / Fingernails	Nokti na nogama / rukama
+Nail clubbing	Batičasti prsti
+Hyperkeratosis (thickened)	Hiperkeratoza (zadebljanje)
+Onychomycosis (fungus)	Onihomikoza (gljivična infekcija)
+Koilonychia (indented)	Koilonihija (udubljeni nokti)
+Splinter hemorrhage(s)	Iverasta krvarenja
+Back	Leđa
+Evidence of Medical Intervention	Znaci medicinskih intervencija
+Recent surgery (specify, if possible)	Nedavna operacija (navesti, ako je moguće)
+Nasogastric tube	Nazogastrična sonda
+Percutaneous endoscopic gastrostomy (PEG) tube	Perkutana endoskopska gastrostoma (PEG)
+Endotracheal tube	Endotrahealni tubus
+Foley catheter	Folijev kateter
+Urine collection bag (specify volume and color of urine, if possible)	Kesa za urin (navesti zapreminu i boju urina, ako je moguće)
+Fecal collection bag (specify volume, color, and consistency of stool, if possible)	Kesa za stolicu (navesti zapreminu, boju i konzistenciju stolice, ako je moguće)
+Electrocardiogram pad(s) (specify number, if possible)	EKG elektrode (navesti broj, ako je moguće)
+Defibrillator pad(s) (specify number, if possible)	Elektrode defibrilatora (navesti broj, ako je moguće)
+Single lumen intravascular catheter (specify number and location(s), if possible)	Jednolumenski intravaskularni kateter (navesti broj i lokalizaciju, ako je moguće)
+Triple lumen intravascular catheter (specify number and location(s), if possible)	Trolumenski intravaskularni kateter (navesti broj i lokalizaciju, ako je moguće)
+Peripherally inserted central catheter (PICC) line (specify location, if possible)	Periferno uveden centralni venski kateter (PICC) (navesti lokalizaciju, ako je moguće)
+Pulse oximeter sensor (specify location, if possible)	Senzor pulsnog oksimetra (navesti lokalizaciju, ako je moguće)
+Implantable cardiac device (specify type, serial number, model number, and location, if possible)	Implantabilni srčani uređaj (navesti tip, serijski broj, model i lokalizaciju, ako je moguće)
+Chemotherapy port (specify location, if possible)	Port za hemioterapiju (navesti lokalizaciju, ako je moguće)
+Personal Effects	Lične stvari
+Not present	Nisu prisutne
+Glasses	Naočare
+Hearing aids	Slušni aparati
+Jewelry (specify, if possible)	Nakit (navesti, ako je moguće)
+External Exam Comment	Komentar spoljašnjeg pregleda
+AUTOPSY PROCEDURE	POSTUPAK OBDUKCIJE
+Approach to Autopsy Dissection Method	Metod disekcije
+Rokitansky (removal of organs as one block)	Rokitanski (vađenje organa u jednom bloku)
+Virchow (removal of organs one by one)	Virhov (vađenje organa pojedinačno)
+Modified (en block approach to specific organ(s))	Modifikovani (en bloc pristup pojedinim organima)
+Special Dissection	Posebna disekcija
+Autopsy Incision	Obdukcioni rez
+Standard Y-shape	Standardni Y-rez
+Modified Y-shape	Modifikovani Y-rez
+I-shape	I-rez
+T-shape	T-rez
+BODY CAVITIES	TELESNE DUPLJE
+Organs in Normal Anatomic Positions	Organi u normalnom anatomskom položaju
+Not examined (autopsy limited)	Nije pregledano (ograničena obdukcija)
+Greatest Abdominal Panniculus Thickness (specify in Centimeters)	Najveća debljina potkožnog masnog tkiva trbuha (u centimetrima)
+Peritoneal Fluid	Peritonealna tečnost
+Volume (Milliliters)	Zapremina (mililitri)
+Appearance	Izgled
+Serous (clear)	Serozna (bistra)
+Cloudy	Mutna
+Serosanguineous (blood-tinged)	Serosangvinolentna (primesa krvi)
+Sanguineous (bloody)	Sangvinolentna (krvava)
+Peritoneal Surfaces	Peritonealne površine
+Smooth	Glatke
+Adhesions (specify, if possible)	Priraslice (navesti, ako je moguće)
+Nodule(s) (specify quantity, size, and distribution, if possible)	Čvor(ovi) (navesti broj, veličinu i raspored, ako je moguće)
+Plaque(s) (specify, if possible)	Plak(ovi) (navesti, ako je moguće)
+Exudate (specify, if possible)	Eksudat (navesti, ako je moguće)
+Right Pleural Fluid	Desna pleuralna tečnost
+Right Pleural Cavity	Desna pleuralna duplja
+Left Pleural Fluid	Leva pleuralna tečnost
+Left Pleural Cavity	Leva pleuralna duplja
+Body Cavity Comment	Komentar telesnih duplji
+CARDIOVASCULAR SYSTEM	KARDIOVASKULARNI SISTEM
+Heart Weight in Grams (g) (specify)	Masa srca u gramima (g)
+Pericardium	Perikard
+a tan, smooth, intact pericardium	smeđkast, gladak i intaktan perikard
+Disrupted (specify, if possible)	Narušen (navesti, ako je moguće)
+Pericardial Fluid	Perikardna tečnost
+Volume in Milliliters (ml)	Zapremina u mililitrima (ml)
+Epicardial Fat	Epikardno masno tkivo
+a normal amount of yellow adipose tissue	normalna količina žutog masnog tkiva
+Increased	Povećano
+Decreased	Smanjeno
+Epicardial Surface	Epikardna površina
+a smooth, glistening, intact epicardial surface	glatka, sjajna i intaktna epikardna površina
+Roughened (specify, if possible)	Hrapava (navesti, ako je moguće)
+Hemorrhagic (specify, if possible)	Hemoragična (navesti, ako je moguće)
+Coronary Ostia	Ušća koronarnih arterija
+normally positioned, patent right and left ostia	normalno postavljena, prohodna desno i levo ušće
+Occluded (specify, if possible)	Okludirano (navesti, ako je moguće)
+Foramen Ovale	Foramen ovale
+Closed	Zatvoren
+Probe patent	Prohodan za sondu
+Coronary Arteries Anatomic Course	Anatomski tok koronarnih arterija
+the two primary arteries; the right coronary artery (RCA) and the left main coronary artery (LMCA) both originate from the root of the aorta	dve glavne arterije – desna koronarna arterija (RCA) i glavno stablo leve koronarne arterije (LMCA) – polaze iz korena aorte
+Anomalous (abnormality or malformation) (specify, if possible)	Anomalan (abnormalnost ili malformacija) (navesti, ako je moguće)
+Coronary Circulation	Koronarna cirkulacija
+Right dominant	Desna dominacija
+Left dominant	Leva dominacija
+Co-dominant	Kodominacija
+Left Main Coronary Artery (LMCA)	Glavno stablo leve koronarne arterije (LMCA)
+patent, non-calcified vessel	prohodan, nekalcifikovan krvni sud
+Coronary atherosclerosis present	Prisutna koronarna ateroskleroza
+Percent Stenosis	Procenat stenoze
+Pattern of Stenosis	Obrazac stenoze
+Focal (specify, if possible)	Fokalna (navesti, ako je moguće)
+Multifocal (specify, if possible)	Multifokalna (navesti, ako je moguće)
+Acute Plaque Changes	Akutne promene plaka
+Lesion Type	Tip lezije
+Eccentric	Ekscentrična
+Concentric	Koncentrična
+Thrombus	Tromb
+Left Circumflex Artery (LCX)	Leva cirkumfleksna arterija (LCX)
+Left Anterior Descending Artery (LAD)	Leva prednja descendentna arterija (LAD)
+Right Coronary Artery (RCA)	Desna koronarna arterija (RCA)
+Right Posterior Descending Artery (RPDA)	Desna zadnja descendentna arterija (RPDA)
+Coronary Artery Procedures	Procedure na koronarnim arterijama
+Coronary artery bypass graft(s) (specify type(s), number, and location(s), if possible)	Koronarni bajpas graft(ovi) (navesti tip, broj i lokalizaciju, ako je moguće)
+Coronary stent(s) (specify, if possible)	Koronarni stent(ovi) (navesti, ako je moguće)
+Chamber Dilation	Dilatacija šupljina
+Specify Chamber Location(s)	Navesti šupljinu(e)
+Right atrium	Desna pretkomora
+Left atrium	Leva pretkomora
+Right ventricle	Desna komora
+Left ventricle	Leva komora
+Tricuspid Valve	Trikuspidni zalistak
+Leaflets	Listići
+thin, delicate, intact leaflets with no gross abnormality	tanki, nežni i intaktni listići, bez makroskopskih promena
+Vegetations	Vegetacije
+Valve replacement / repair (specify, if possible)	Zamena / rekonstrukcija zaliska (navesti, ako je moguće)
+Specify Location	Navesti lokalizaciju
+Size in Centimeters (cm)	Veličina u centimetrima (cm)
+Chordae Tendinae	Chordae tendineae
+thin, pliable, intact chordae with no gross abnormality	tanke, elastične i intaktne horde, bez makroskopskih promena
+Thickened	Zadebljale
+Fused	Srasle
+Annulus	Anulus
+Tricuspid valve circumference in Centimeters (cm)	Obim trikuspidnog zaliska u centimetrima (cm)
+Pulmonic Valve	Pulmonalni zalistak
+Leaflets (cusps)	Listići (kuspisi)
+thin, delicate, intact leaflets (cusps) with no gross abnormality	tanki, nežni i intaktni listići (kuspisi), bez makroskopskih promena
+Cusp abnormality (specify, if possible)	Abnormalnost kuspisa (navesti, ako je moguće)
+Pulmonic valve circumference in Centimeters (cm)	Obim pulmonalnog zaliska u centimetrima (cm)
+Mitral Valve	Mitralni zalistak
+Mitral valve circumference in Centimeters (cm)	Obim mitralnog zaliska u centimetrima (cm)
+Aortic Valve	Aortni zalistak
+Aortic valve circumference in Centimeters (cm)	Obim aortnog zaliska u centimetrima (cm)
+firm, red-brown appearance with no gross area of softening, fibrosis, hemorrhage, or discoloration	čvrst, crvenosmeđ, bez makroskopskih žarišta razmekšanja, fibroze, krvarenja ili prebojenosti
+Discoloration	Prebojenost
+gross appearance (specify)	makroskopski izgled (navesti)
+location (specify)	lokalizacija (navesti)
+size in Centimeters (cm)	veličina u centimetrima (cm)
+size (Centimeters)	veličina (centimetri)
+Endocardium	Endokard
+a smooth, glistening, thin appearance	gladak, sjajan i tanak
+Ventricular Measurements	Mere komora
+Left Ventricular Free Wall in Centimeters (cm)	Slobodni zid leve komore u centimetrima (cm)
+Right Ventricular Ventricular Free Wall in Centimeters (cm)	Slobodni zid desne komore u centimetrima (cm)
+Intraventricular Septum in Centimeters (cm)	Interventrikularni septum u centimetrima (cm)
+Pulmonary Artery	Plućna arterija
+normal caliber and configuration with no atherosclerosis or lesion	normalnog kalibra i konfiguracije, bez ateroskleroze i lezija
+Embolus present (specify, if possible)	Prisutan embolus (navesti, ako je moguće)
+Atherosclerosis present (specify mild, moderate, or severe, if possible)	Prisutna ateroskleroza (navesti blaga, umerena ili teška, ako je moguće)
+Ascending Aorta	Ascendentna aorta
+Ascending thoracic aneurysm (specify size and type, if possible)	Aneurizma ascendentne torakalne aorte (navesti veličinu i tip, ako je moguće)
+Repair (specify, if possible)	Rekonstrukcija (navesti, ako je moguće)
+Major Arteries Arising from Aortic Arch	Velike arterije luka aorte
+Atherosclerosis present (specify mild, moderate, or severe and involved vessel(s), if possible)	Prisutna ateroskleroza (navesti blaga, umerena ili teška i zahvaćene krvne sudove, ako je moguće)
+Thoracic Aorta	Torakalna aorta
+Descending thoracic aneurysm (specify type and size, if possible)	Aneurizma descendentne torakalne aorte (navesti tip i veličinu, ako je moguće)
+Abdominal Aorta	Abdominalna aorta
+Abdominal aortic aneurysm (specify type and size, if possible)	Aneurizma abdominalne aorte (navesti tip i veličinu, ako je moguće)
+Venae Cavae	Šuplje vene
+normal caliber and configuration, and patent	normalnog kalibra i konfiguracije, prohodne
+Obstructed (specify, if possible)	Opstruisane (navesti, ako je moguće)
+Stenotic (specify, if possible)	Stenotične (navesti, ako je moguće)
+Thin-walled	Tankog zida
+Thrombus present (specify, if possible)	Prisutan tromb (navesti, ako je moguće)
+Inferior vena cava filter (specify, if possible)	Filter u donjoj šupljoj veni (navesti, ako je moguće)
+Cardiovascular System Comment	Komentar kardiovaskularnog sistema
+RESPIRATORY SYSTEM	RESPIRATORNI SISTEM
+Epiglottis, Larynx, Trachea	Epiglotis, larinks, traheja
+normal anatomic configuration and no gross abnormality	normalna anatomska konfiguracija, bez makroskopskih promena
+Right Lung Weight in Grams (g)	Masa desnog plućnog krila u gramima (g)
+Left Lung Weight in Grams (g)	Masa levog plućnog krila u gramima (g)
+Lung Fixation	Fiksacija pluća
+Airway formalin perfusion technique	Perfuzija formalinom kroz disajne puteve
+Vascular formalin perfusion technique	Perfuzija formalinom kroz krvne sudove
+Cut fresh	Sečena sveža
+Right Pleural Surface	Desna pleuralna površina
+tan-pink, smooth pleural surfaces with minimal anthracosis	smeđkastoružičaste, glatke pleuralne površine sa minimalnom antrakozom
+Anthracosis (specify, if possible)	Antrakoza (navesti, ako je moguće)
+Area of retraction (specify, if possible)	Područje retrakcije (navesti, ako je moguće)
+Bleb(s) (specify, if possible)	Bula(e) (navesti, ako je moguće)
+Right Lung Parenchyma	Parenhim desnog plućnog krila
+tan-pink and crepitant parenchyma with no gross abnormalities	smeđkastoružičast, krepitantan parenhim, bez makroskopskih promena
+Congested (specify, if possible)	Kongestivan (navesti, ako je moguće)
+Edematous (specify, if possible)	Edematozan (navesti, ako je moguće)
+Consolidated (specify, if possible)	Konsolidovan (navesti, ako je moguće)
+Cavitation (specify, if possible)	Kavitacija (navesti, ako je moguće)
+Mass or masses (specify, if possible)	Masa ili mase (navesti, ako je moguće)
+Emphysematous change (specify, if possible)	Emfizematozne promene (navesti, ako je moguće)
+Infarct(s) (specify, if possible)	Infarkt(i) (navesti, ako je moguće)
+Left Pleural Surface	Leva pleuralna površina
+Left Lung Parenchyma	Parenhim levog plućnog krila
+Bronchi	Bronhi
+tan, smooth, and patent with no branching anomalies	smeđkasti, glatki i prohodni, bez anomalija grananja
+Congested (specify lung(s), if possible)	Kongestivni (navesti plućno krilo, ako je moguće)
+Edematous (specify lung(s), if possible)	Edematozni (navesti plućno krilo, ako je moguće)
+Hemorrhagic (specify lung(s), if possible)	Hemoragični (navesti plućno krilo, ako je moguće)
+Obstructed (specify lung(s), if possible)	Opstruisani (navesti plućno krilo, ako je moguće)
+Pulmonary Arteries	Plućne arterije
+Atherosclerosis	Ateroskleroza
+Present (specify extent, if possible)	Prisutna (navesti proširenost, ako je moguće)
+Pulmonary Emboli	Plućne embolije
+Respiratory System Comment	Komentar respiratornog sistema
+DIGESTIVE SYSTEM	DIGESTIVNI SISTEM
+Tongue	Jezik
+papillated, smooth appearance with no gross abnormality	papilarna, glatka površina, bez makroskopskih promena
+normal anatomic configuration, tan-white, intact mucosa with the usual longitudinal folds and a well-demarcated squamocolumnar junction	normalna anatomska konfiguracija, belosmeđkasta intaktna sluznica sa uobičajenim uzdužnim naborima i jasno ograničenim skvamokolumnarnim spojem
+Congested mucosa (specify, if possible)	Kongestivna sluznica (navesti, ako je moguće)
+Edematous mucosa (specify, if possible)	Edematozna sluznica (navesti, ako je moguće)
+Hemorrhagic mucosa (specify, if possible)	Hemoragična sluznica (navesti, ako je moguće)
+Mucosal flattening (specify, if possible)	Zaravnjena sluznica (navesti, ako je moguće)
+Mucosal autolysis (specify, if possible)	Autoliza sluznice (navesti, ako je moguće)
+Lesion(s) (specify, if possible)	Lezija(e) (navesti, ako je moguće)
+Stricture (specify, if possible)	Striktura (navesti, ako je moguće)
+Dilated (specify, if possible)	Dilatiran (navesti, ako je moguće)
+Esophageal varices (specify, if possible)	Varikoziteti jednjaka (navesti, ako je moguće)
+Anastomosis (specify, if possible)	Anastomoza (navesti, ako je moguće)
+Adventitial exudate (specify, if possible)	Eksudat na adventiciji (navesti, ako je moguće)
+normal anatomic configuration, tan mucosa with normal rugal folds, and a tan, smooth serosa	normalna anatomska konfiguracija, smeđkasta sluznica sa normalnim naborima i smeđkasta, glatka seroza
+Obstruction (specify, if possible)	Opstrukcija (navesti, ako je moguće)
+Hiatal hernia (specify, if possible)	Hijatalna hernija (navesti, ako je moguće)
+Bypass (specify, if possible)	Bajpas (navesti, ako je moguće)
+Serosal adhesions (specify, if possible)	Serozne priraslice (navesti, ako je moguće)
+Serosal exudate (specify, if possible)	Serozni eksudat (navesti, ako je moguće)
+Gastric Contents	Sadržaj želuca
+Surgically absent	Hirurški odstranjen
+a vermiform appendix with a tan, smooth unremarkable mucosa and serosa, and the absence of luminal mucin	crvoliki nastavak sa smeđkastom, glatkom sluznicom i serozom bez osobenosti, bez mucina u lumenu
+Small Bowel	Tanko crevo
+normal anatomic configuration, tan to tan-green mucosa with normal folds, and a tan, smooth serosa	normalna anatomska konfiguracija, smeđkasta do smeđkastozelena sluznica sa normalnim naborima i smeđkasta, glatka seroza
+Meckel's diverticulum (specify, if possible)	Mekelov divertikulum (navesti, ako je moguće)
+Ischemic change(s) (specify, if possible)	Ishemijske promene (navesti, ako je moguće)
+Small Bowel Contents	Sadržaj tankog creva
+Large Bowel	Debelo crevo
+normal anatomic configuration, tan mucosa with normal folds, and tan, smooth serosa	normalna anatomska konfiguracija, smeđkasta sluznica sa normalnim naborima i smeđkasta, glatka seroza
+Diverticula (specify, if possible)	Divertikulumi (navesti, ako je moguće)
+Large Bowel Contents	Sadržaj debelog creva
+Liver Weight in Grams (g)	Masa jetre u gramima (g)
+a brown, smooth, glistening, and intact capsule with brown, homogeneous, solid parenchyma	smeđa, glatka, sjajna i intaktna kapsula, smeđ, homogen, solidan parenhim
+Congested parenchyma (nutmeg liver)	Kongestivan parenhim (muskatna jetra)
+Fatty parenchyma (pale tan-yellow)	Masni parenhim (bledo smeđkastožut)
+Nodular parenchyma (specify quantity, size, and distribution, if possible)	Nodularan parenhim (navesti broj, veličinu i raspored, ako je moguće)
+Indurated parenchyma (specify, if possible)	Induriran parenhim (navesti, ako je moguće)
+Capsular defect (specify, if possible)	Defekt kapsule (navesti, ako je moguće)
+Capsular nodularity (specify, if possible)	Nodularnost kapsule (navesti, ako je moguće)
+Gallbladder	Žučna kesa
+an intact wall without evidence of thickening, and tan-green velvety mucosa, viscous bile, with a patent cystic duct	intaktan zid bez zadebljanja, smeđkastozelena baršunasta sluznica, viskozna žuč i prohodan cistični kanal
+Indurated (specify, if possible)	Indurirana (navesti, ako je moguće)
+Wall thickened (specify, if possible)	Zadebljao zid (navesti, ako je moguće)
+Gallbladder Contents	Sadržaj žučne kese
+Extrahepatic Biliary System	Ekstrahepatični žučni vodovi
+patency of the common hepatic duct, common bile duct, and cystic duct	prohodni zajednički hepatični, zajednički žučni i cistični kanal
+Hepatic Vasculature	Krvni sudovi jetre
+patency of the portal vein, hepatic arteries, and hepatic veins	prohodne vena porte, hepatične arterije i hepatične vene
+tan, lobular parenchyma and probe patent duct(s)	smeđkast, režnjevit parenhim i kanal(i) prohodni za sondu
+Fat necrosis present (specify, if possible)	Prisutna masna nekroza (navesti, ako je moguće)
+Autolysis present (specify, if possible)	Prisutna autoliza (navesti, ako je moguće)
+Occluded duct(s) (specify, if possible)	Okludiran kanal(i) (navesti, ako je moguće)
+Digestive System Comment	Komentar digestivnog sistema
+URINARY SYSTEM	URINARNI SISTEM
+Right Kidney Weight in Grams (g)	Masa desnog bubrega u gramima (g)
+Right Kidney Cortical Surface	Površina korteksa desnog bubrega
+a red-brown, smooth appearance. Fetal lobulations may be present	crvenosmeđa, glatka površina; mogu biti prisutne fetalne lobulacije
+Granular / pitted (specify degree, if possible)	Granulirana / naborana (navesti stepen, ako je moguće)
+Scar(s) (specify, if possible)	Ožiljak(ci) (navesti, ako je moguće)
+Cyst(s) (specify, if possible)	Cista(e) (navesti, ako je moguće)
+Right Kidney Cortex Thickness in Centimeters (cm)	Debljina korteksa desnog bubrega u centimetrima (cm)
+Right Kidney Parenchyma	Parenhim desnog bubrega
+red-brown appearance and well-demarcated to ill-defined corticomedullary junctions	crvenosmeđ, sa jasno do nejasno ograničenom kortikomedularnom granicom
+Right Kidney Calyces	Čašice desnog bubrega
+no dilation, lesion or calculi	bez dilatacije, lezija i kalkulusa
+Calculus or calculi (specify, if possible)	Kalkulus ili kalkulusi (navesti, ako je moguće)
+Right Ureter	Desni ureter
+a patent lumen of normal caliber and a tan, smooth urothelium	prohodan lumen normalnog kalibra i smeđkast, gladak urotel
+Right Renal Vasculature	Krvni sudovi desnog bubrega
+patent renal vein and artery, with no gross evidence of arterial atherosclerosis	prohodne bubrežna vena i arterija, bez makroskopskih znakova arterijske ateroskleroze
+Atherosclerosis (specify degree, if possible)	Ateroskleroza (navesti stepen, ako je moguće)
+Thrombus (specify, if possible)	Tromb (navesti, ako je moguće)
+Embolus (specify, if possible)	Embolus (navesti, ako je moguće)
+Left Kidney Weight in Grams (g)	Masa levog bubrega u gramima (g)
+Left Kidney Cortical Surface	Površina korteksa levog bubrega
+Left Kidney Cortex Thickness in Centimeters (cm)	Debljina korteksa levog bubrega u centimetrima (cm)
+Left Kidney Parenchyma	Parenhim levog bubrega
+Left Kidney Calyces	Čašice levog bubrega
+no dilation, lesion, or calculi	bez dilatacije, lezija i kalkulusa
+Left Ureter	Levi ureter
+patent lumen of normal caliber and a tan, smooth urothelium	prohodan lumen normalnog kalibra i smeđkast, gladak urotel
+Left Renal Vasculature	Krvni sudovi levog bubrega
+a patent renal vein and artery, with no gross evidence of arterial atherosclerosis	prohodne bubrežna vena i arterija, bez makroskopskih znakova arterijske ateroskleroze
+Bladder	Mokraćna bešika
+normal anatomic contour and size with a tan, smooth mucosa	normalna anatomska kontura i veličina, smeđkasta, glatka sluznica
+Contracted (specify, if possible)	Kontrahovana (navesti, ako je moguće)
+Specify Volume of Urine in Milliliters (ml)	Navesti zapreminu urina u mililitrima (ml)
+Urinary System Comment	Komentar urinarnog sistema
+MALE REPRODUCTIVE SYSTEM	MUŠKI REPRODUKTIVNI SISTEM
+Male Reproductive Organs	Muški reproduktivni organi
+required if applicable	obavezno ako je primenljivo
+Prostate	Prostata
+a prostate gland of normal size and contour with tan, smooth, fibromuscular stroma, and normal appearing vasa differentia and seminal vesicles	prostata normalne veličine i konture, sa smeđkastom, glatkom fibromuskularnom stromom i semenovodima i semenim kesicama normalnog izgleda
+Nodular stroma (specify nodule quantity, size, and distribution, if possible)	Nodularna stroma (navesti broj, veličinu i raspored nodusa, ako je moguće)
+Brachytherapy seeds (specify, if possible)	Semena za brahiterapiju (navesti, ako je moguće)
+Enlarged (specify, if possible)	Uvećana (navesti, ako je moguće)
+Right Testis	Desni testis
+normal anatomic contour and size, tan seminiferous tubules that string with ease, and normal appearing epididymis, tunica, and spermatic cord	normalna anatomska kontura i veličina, smeđkasti semeni kanalići koji se lako izvlače u niti i epididimis, tunika i semenična vrpca normalnog izgleda
+Seminiferous tubules string with difficulty (specify, if possible)	Semeni kanalići se teško izvlače u niti (navesti, ako je moguće)
+Atrophic (specify, if possible)	Atrofičan (navesti, ako je moguće)
+Hydrocele present (specify, if possible)	Prisutna hidrokela (navesti, ako je moguće)
+Right Testis Weight in Grams (g)	Masa desnog testisa u gramima (g)
+Left Testis	Levi testis
+Left Testis Weight in Grams (g)	Masa levog testisa u gramima (g)
+Male Reproductive System Comment	Komentar muškog reproduktivnog sistema
+FEMALE REPRODUCTIVE SYSTEM	ŽENSKI REPRODUKTIVNI SISTEM
+Female Reproductive Organs	Ženski reproduktivni organi
+Uterus	Materica
+normal anatomic contour and size with a tan, smooth to granular endometrium, and tan, smooth serosa. Uterine size varies with age and menopausal status but a uterus extending beyond pelvic brim may be considered enlarged	normalna anatomska kontura i veličina, smeđkast, gladak do granuliran endometrijum i smeđkasta, glatka seroza; veličina materice zavisi od starosti i menopauzalnog statusa, ali se materica koja prelazi ivicu male karlice može smatrati uvećanom
+Thickened endometrium (specify, if possible)	Zadebljao endometrijum (navesti, ako je moguće)
+Thickened myometrium (specify, if possible)	Zadebljao miometrijum (navesti, ako je moguće)
+Leiomyoma or leiomyomata present (specify, if possible)	Prisutan lejomiom ili lejomiomi (navesti, ako je moguće)
+Adenomyosis (specify, if possible)	Adenomioza (navesti, ako je moguće)
+Intrauterine device (IUD) (specify, if possible)	Intrauterini uložak (IUD) (navesti, ako je moguće)
+Uterus Weight in Grams (g)	Masa materice u gramima (g)
+Cervix	Grlić materice
+a tan, smooth ectocervix with a patent os, and a tan, corrugated endocervical canal with a well-demarcated squamocolumnar junction	smeđkast, gladak egzocerviks sa prohodnim ušćem i smeđkast, naboran endocervikalni kanal sa jasno ograničenim skvamokolumnarnim spojem
+Stenotic os (specify, if possible)	Stenotično ušće (navesti, ako je moguće)
+Patulous os (specify, if possible)	Zjapeće ušće (navesti, ako je moguće)
+Ectocervical erythema (specify, if possible)	Eritem egzocerviksa (navesti, ako je moguće)
+Nabothian cyst(s) (specify, if possible)	Nabotove ciste (navesti, ako je moguće)
+Right Ovary	Desni jajnik
+a tan, lobular, serosa, and a tan stroma with variable follicular cysts (corpora lutea and albicantia), with decreasing size and increasing number of corpora albicans with age and in the postmenopausal setting)	smeđkasta, režnjevita seroza i smeđkasta stroma sa različitim folikularnim cistama (corpora lutea i albicantia); sa starošću i u postmenopauzi veličina se smanjuje, a broj corpora albicantia povećava
+Right Ovary Weight in Grams (g)	Masa desnog jajnika u gramima (g)
+Right Fallopian Tube	Desni jajovod
+normal fimbriae, a smooth tan-pink serosa, and a stellate lumen	normalne fimbrije, glatka smeđkastoružičasta seroza i zvezdast lumen
+Paratubal cyst(s) (specify, if possible)	Paratubarna cista(e) (navesti, ako je moguće)
+Evidence of tubal ligation (specify, if possible)	Znaci podvezivanja jajovoda (navesti, ako je moguće)
+Left Ovary	Levi jajnik
+Left Ovary Weight in Grams (g)	Masa levog jajnika u gramima (g)
+Left Fallopian Tube	Levi jajovod
+Female Reproductive System Comment	Komentar ženskog reproduktivnog sistema
+ENDOCRINE SYSTEM	ENDOKRINI SISTEM
+Right Adrenal Gland	Desna nadbubrežna žlezda
+a uniform yellow cortex and well-demarcated brown medulla	ujednačen žut korteks i jasno ograničena smeđa srž
+Autolyzed	Autolizirana
+Right Adrenal Gland Weight in Grams (g)	Masa desne nadbubrežne žlezde u gramima (g)
+Left Adrenal Gland	Leva nadbubrežna žlezda
+Left Adrenal Gland Weight in Grams (g)	Masa leve nadbubrežne žlezde u gramima (g)
+Thyroid	Štitasta žlezda
+Surgically absent or partial surgical absence (specify, if possible)	Hirurški odstranjena ili delimično odstranjena (navesti, ako je moguće)
+a symmetrical, normally sized gland consisting of a right and left lobe with red-brown reticulated cut surfaces	simetrična žlezda normalne veličine, sa desnim i levim režnjem i crvenosmeđom, mrežastom površinom preseka
+Asymmetrical (specify, if possible)	Asimetrična (navesti, ako je moguće)
+Thyroid Gland Weight in Grams (g)	Masa štitaste žlezde u gramima (g)
+Parathyroid Glands	Paratireoidne žlezde
+Number identified (specify)	Broj identifikovanih (navesti)
+Size(s) (specify)	Veličina (navesti)
+Uniform small glands	Ujednačene male žlezde
+Diffusely enlarged glands	Difuzno uvećane žlezde
+Color (specify)	Boja (navesti)
+Right Breast Parenchyma	Parenhim desne dojke
+minimal white fibrous tissue intermixed with yellow glistening adipose tissue, with no gross abnormality	oskudno belo fibrozno tkivo pomešano sa žutim sjajnim masnim tkivom, bez makroskopskih promena
+Increased fibrous tissue (specify, if possible)	Povećana količina fibroznog tkiva (navesti, ako je moguće)
+Inverted nipple	Uvučena bradavica
+Breast implant present (specify, if possible)	Prisutan implant dojke (navesti, ako je moguće)
+Left Breast Parenchyma	Parenhim leve dojke
+minimal white fibrous tissue intermixed with yellow glistening adipose tissue with no gross abnormality	oskudno belo fibrozno tkivo pomešano sa žutim sjajnim masnim tkivom, bez makroskopskih promena
+Endocrine System Comment	Komentar endokrinog sistema
+LYMPHORETICULAR SYSTEM	LIMFORETIKULARNI SISTEM
+a dark red, intact, smooth capsule, dark red pulp with inconspicuous white pulp, and a normal size	tamnocrvena, intaktna, glatka kapsula, tamnocrvena pulpa sa neupadljivom belom pulpom i normalna veličina
+Diffluent (extremely soft and friable)	Difluentna (izrazito meka i rastresita)
+Congested pulp	Kongestivna pulpa
+Hemorrhagic pulp	Hemoragična pulpa
+Pronounced Malpighian corpuscles	Izražena Malpigijeva telašca
+Spleen Weight in Grams (g)	Masa slezine u gramima (g)
+Bone Marrow	Koštana srž
+dark red-yellow soft marrow	tamnocrvenožuta, meka srž
+Gelatinous transformation	Želatinozna transformacija
+Hardened	Otvrdnuta
+Lymph Nodes	Limfni čvorovi
+the absence of lymphadenopathy and no gross evidence of metastasis or primary tumor in lymph nodes	bez limfadenopatije i bez makroskopskih znakova metastaza ili primarnog tumora u limfnim čvorovima
+Gross evidence of tumor (specify, if possible)	Makroskopski znaci tumora (navesti, ako je moguće)
+Matted (specify, if possible)	Srasli (navesti, ako je moguće)
+Lymphoreticular System Comment	Komentar limforetikularnog sistema
+MUSCULOSKELETAL SYSTEM	MIŠIĆNO-KOŠTANI SISTEM
+a red-brown, smooth, domed contour with no defects or lesions	crvenosmeđa, glatka, kupolasta kontura bez defekata i lezija
+Skeletal Muscle	Skeletni mišići
+a red-brown, firm appearance appropriate for age and gender	crvenosmeđi, čvrsti, izgleda primerenog starosti i polu
+Atrophy (specify, if possible)	Atrofija (navesti, ako je moguće)
+Calvarium	Kalvarija
+a tan, hard, smooth, intact surface and normal thickness	smeđkasta, tvrda, glatka i intaktna površina, normalne debljine
+Thickening (specify, if possible)	Zadebljanje (navesti, ako je moguće)
+Thinning (specify, if possible)	Stanjenje (navesti, ako je moguće)
+Defect(s) (specify, if possible)	Defekt(i) (navesti, ako je moguće)
+Vertebral Column	Kičmeni stub
+a normal curvature and hard bone with no gross abnormality	normalna zakrivljenost i tvrda kost, bez makroskopskih promena
+Kyphosis (rounded upper back)	Kifoza (zaobljen gornji deo leđa)
+Scoliosis (right or left curvature)	Skolioza (zakrivljenje udesno ili ulevo)
+Lordosis (sway back with a significant inward curve of the lower back)	Lordoza (izraženo udubljenje donjeg dela leđa)
+Fracture(s) (specify, if possible)	Prelom(i) (navesti, ako je moguće)
+Ribs and Sternum	Rebra i grudna kost
+normal anatomic curvature and hardness of twelve pairs of ribs and stertum with no gross abnormalities	normalna anatomska zakrivljenost i čvrstina dvanaest pari rebara i grudne kosti, bez makroskopskih promena
+Pectus excavatum (sternal bone depression)	Pectus excavatum (udubljenje grudne kosti)
+Pectus carinatum (sternal bone protrusion)	Pectus carinatum (izbočenje grudne kosti)
+Sternotomy wire / sutures	Žice / šavovi posle sternotomije
+Musculoskeletal System Comment	Komentar mišićno-koštanog sistema
+Not applicable (not examined)	Nije primenljivo (nije pregledano)
+Examined	Pregledan
+fresh	svež
+post-formalin fixation	posle fiksacije u formalinu
+Brain Weight in Grams (g)	Masa mozga u gramima (g)
+Cerebral Hemispheres	Moždane hemisfere
+symmetric right and left hemispheres with no gross abnormalities	simetrične desna i leva hemisfera, bez makroskopskih promena
+Atrophic	Atrofične
+Edematous	Edematozne
+Cerebellum	Mali mozak
+symmetry and no gross abnormalities of the anterior, posterior, and flocculonodular lobes	simetričan, bez makroskopskih promena prednjeg, zadnjeg i flokulonodularnog režnja
+Brainstem	Moždano stablo
+symmetry of the brainstem with no gross abnormality of the midbrain, pons, or medulla	simetrično moždano stablo, bez makroskopskih promena srednjeg mozga, ponsa i produžene moždine
+Pituitary Gland	Hipofiza
+normal size and appearance consistent with age and sex	normalna veličina i izgled u skladu sa starošću i polom
+Ventricles	Komore
+normal anatomic contour of lateral, third, and fourth ventricles with no abnormalities	normalna anatomska kontura lateralnih, treće i četvrte komore, bez promena
+Epidural (specify, if possible)	Epiduralno (navesti, ako je moguće)
+Subdural (specify, if possible)	Subduralno (navesti, ako je moguće)
+Subarachnoid (specify, if possible)	Subarahnoidalno (navesti, ako je moguće)
+Intraparenchymal (specify, if possible)	Intraparenhimsko (navesti, ako je moguće)
+Circle of Willis	Vilisov krug
+normal configuration of major cerebral and communicating arteries with no gross abnormality	normalna konfiguracija velikih moždanih i komunikantnih arterija, bez makroskopskih promena
+Atherosclerosis (specify degree and arteries, if possible)	Ateroskleroza (navesti stepen i arterije, ako je moguće)
+Malformation / variant pattern (specify, if possible)	Malformacija / varijanta (navesti, ako je moguće)
+Aneurysm (specify, if possible)	Aneurizma (navesti, ako je moguće)
+Herniation	Hernijacija
+Subfalcine (midline shift)	Subfalksna (pomeranje središnje linije)
+Transtentorial (uncal)	Transtentorijalna (unkusna)
+Tonsillar (coning)	Tonzilarna (konusna)
+Meninges	Moždanice
+tan, smooth meninges with no gross abnormalities. Reflection of the dura mater should reveal no body abnormalities	smeđkaste, glatke moždanice bez makroskopskih promena; po odizanju tvrde moždanice bez promena na kostima
+Spinal Cord	Kičmena moždina
+no gross abnormalities of the cervical, thoracic, and lumbar cord	bez makroskopskih promena cervikalnog, torakalnog i lumbalnog segmenta
+Central Nervous System Comment	Komentar centralnog nervnog sistema
+ANCILLARY TESTING	DODATNA ISPITIVANJA
+Samples Taken	Uzeti uzorci
+Blood (specify, if possible)	Krv (navesti, ako je moguće)
+Vitreous humor	Staklasto telo
+Tissue (specify, if possible)	Tkivo (navesti, ako je moguće)
+Urine	Urin
+Ancillary Testing	Dodatna ispitivanja
+Radiology (specify, if possible)	Radiologija (navesti, ako je moguće)
+Blood cultures (specify, if possible)	Hemokulture (navesti, ako je moguće)
+Tissue cultures (specify, if possible)	Kulture tkiva (navesti, ako je moguće)
+Flow cytometry (specify, if possible)	Protočna citometrija (navesti, ako je moguće)
+Toxicology (specify, if possible)	Toksikologija (navesti, ako je moguće)
+Ancillary Testing Comment	Komentar dodatnih ispitivanja
+TISSUE RETENTION	ČUVANJE TKIVA
+Tissue Retention	Čuvanje tkiva
+Stock jar (retain for one year)	Arhivska posuda (čuvanje godinu dana)
+All organs retained entirely (disposal of tissue following pathologist sign-out)	Svi organi zadržani u celini (uklanjanje tkiva posle potpisivanja nalaza patologa)
+Part of all organs retained (disposal of tissue following pathologist sign-out)	Delovi svih organa zadržani (uklanjanje tkiva posle potpisivanja nalaza patologa)
+Organs returned in body cavity following autopsy completion	Organi vraćeni u telesnu duplju po završetku obdukcije
+Brain (disposal of tissue following neuropathology sign-out)	Mozak (uklanjanje tkiva posle potpisivanja neuropatološkog nalaza)
+Tissue Retention Comment	Komentar čuvanja tkiva

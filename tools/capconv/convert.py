@@ -24,7 +24,8 @@ W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
 BLANK = re.compile(r"_{3,}")
 NOTE_RE = re.compile(r"\(Notes?\s+([A-Z])(?:[^)]*)\)")
 SKIP_PREFIXES = ("Select all that apply", "Please complete", "Note:", "Presence of multiple", "#", "*", "Standard(s)", "Protocol Posting Date",
-                 "Select a single response", "CASE SUMMARY")
+                 "Select a single response", "CASE SUMMARY",
+                 "This case summary may be useful")
 UNIT_RE = re.compile(r"_{3,}\s*(mm|cm|%|g|mL|ml|hours?|days?|mm2|cm3|mitoses.*|cells.*)?\s*$", re.I)
 
 
@@ -101,6 +102,35 @@ def case_summary_lines(path: Path):
     return title, std, lines
 
 
+def case_summary_lines_pdftext(path: Path):
+    """Same output as case_summary_lines, read from `pdftotext -layout` output (*.pdf.txt).
+    Indentation level = leading spaces // 3 (rounded), page headers / footers dropped,
+    lines wrapped at the right margin joined to the previous line."""
+    raw = path.read_text(encoding="utf-8").splitlines()
+    start = next((i for i, t in enumerate(raw) if t.strip().upper().startswith("CASE SUMMARY")), None)
+    if start is None:
+        return None, None, []
+    title = clean(raw[start])
+    end = next((j for j in range(start + 1, len(raw)) if raw[j].strip().upper().startswith("EXPLANATORY NOTE")),
+               len(raw))
+    lines, prev_len = [], 0
+    for t in raw[start + 1:end]:
+        st = t.strip()
+        if (not st or re.fullmatch(r"\d+", st) or st.startswith(("CAP Approved", "©"))
+                or re.search(r"REL_CAPCP\s*$", st)):
+            continue
+        spaces = len(t) - len(t.lstrip(" "))
+        wrapped = (prev_len >= 90 and lines and (st[:1].islower() or st[:1] == "(")
+                   and not re.search(r"_{3,}\s*\S{0,6}$", lines[-1][1]))
+        prev_len = len(t)
+        if wrapped:
+            lvl, txt, cont = lines[-1]
+            lines[-1] = (lvl, txt + " " + clean(st), cont)
+            continue
+        lines.append(((spaces + 2) // 3, clean(st), False))
+    return title, "", lines
+
+
 def merge_continuations(lines):
     out = []
     for lvl, t, cont in lines:
@@ -168,7 +198,8 @@ def parse_question_header(t: str):
 
 
 def convert(path: Path) -> dict | None:
-    title, std, raw = case_summary_lines(path)
+    title, std, raw = (case_summary_lines_pdftext(path) if path.name.endswith(".pdf.txt")
+                       else case_summary_lines(path))
     if not raw:
         return None
     lines = merge_continuations(raw)
@@ -182,7 +213,11 @@ def convert(path: Path) -> dict | None:
         cur_sec = {"title_en": name, "items": [], "_note": None}
         sections.append(cur_sec)
 
+    pending_def = None    # "# Unremarkable includes …" -> definition of the next "Unremarkable#" option (autopsy)
     for li, (lvl, t) in enumerate(lines):
+        mdef = re.match(r"#\s*(\w[\w /()-]*?) includes (.+)$", t)
+        if mdef:
+            pending_def = clean(mdef.group(2)).rstrip(".")
         if t.startswith(SKIP_PREFIXES):
             stats["display_lines"] += 1
             continue
@@ -204,6 +239,9 @@ def convert(path: Path) -> dict | None:
             q = qstack[-1]
             o = parse_option(t)
             o["_lvl"] = lvl
+            if pending_def and t.rstrip().endswith("#"):
+                o["define_en"] = pending_def
+                pending_def = None
             if q["type"] in ("text", "number"):
                 inp, unit = q["type"], q.pop("unit", None)
                 q["type"] = "choice"
@@ -337,7 +375,7 @@ def _flatten(o, parent_label, flat, multi):
     if parent_label and not re.match(r"y?p[TNM]", label):
         full = f"{parent_label} – {label[:1].lower() + label[1:] if not label[:2].isupper() else label}"
     rec = {"label_en": full, "obj": o}
-    for k in ("input", "unit", "render"):
+    for k in ("input", "unit", "render", "define_en"):
         if k in o:
             rec[k] = o[k]
     if not o["children"] or multi:
@@ -350,7 +388,7 @@ if __name__ == "__main__":
     src, out = Path(sys.argv[1]), Path(sys.argv[2])
     out.mkdir(parents=True, exist_ok=True)
     total_items = total_opts = 0
-    for f in sorted(src.glob("*.docx")):
+    for f in sorted(list(src.glob("*.docx")) + list(src.glob("*.pdf.txt"))):
         try:
             p = convert(f)
         except Exception as e:  # noqa: BLE001
