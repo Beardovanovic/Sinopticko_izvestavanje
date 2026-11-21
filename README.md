@@ -4,7 +4,7 @@ Desktop aplikacija za sinoptičko izveštavanje u patologiji tumora, zasnovana n
 protokolima College of American Pathologists (CAP). Interfejs i izveštaji su na
 srpskom jeziku (latinica).
 
-**Verzija 0.13** — pregled promena po verzijama: [CHANGELOG.md](CHANGELOG.md).
+**Verzija 0.14** — pregled promena po verzijama: [CHANGELOG.md](CHANGELOG.md).
 
 Aplikacija sadrži **107 protokola** – ceo aktuelni CAP katalog (resekcije, biopsije, biomarker šabloni i obdukcija).
 
@@ -146,9 +146,3 @@ Naziv, oblast i tip (resekcija/biopsija/biomarkeri) protokola podešavaju se u t
   Najviše provere traže biomarker i hematološki šabloni (najsloženija struktura).
 - Kalkulatori pokrivaju najčešće kriterijume; gde CAP/AJCC definicija zavisi od podataka kojih nema u obrascu
   (npr. pluća – pleura i bronh, pankreas – krvni sudovi), predlog to navodi i treba ga proveriti.
-
-## Licenca CAP sadržaja
-
-Protokoli CAP su zaštićeni autorskim pravom. Pre upotrebe van internog testiranja proveriti
-CAP Cancer Protocol Terms of Use (www.cap.org/cancerprotocols), posebno odredbe o ugradnji
-sadržaja u softver.

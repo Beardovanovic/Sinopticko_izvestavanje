@@ -722,7 +722,7 @@ def net_pt_luminal(colorectal=False, appendix=False):
             return "pT2", "Invazija muscularis proprije"
         if _starts(ext, "invades_lamina_propria", "invades_submucosa") and s is not None:
             if colorectal:
-                return ("pT1a", "Lamina propria / submukoza, manji od 1 cm") if s < 1 else \
+                return ("pT1a", "Lamina propria / submukoza, 1 cm ili manji") if s <= 1 else \
                     ("pT1b", "Lamina propria / submukoza, 1–2 cm") if s <= 2 else \
                     ("pT2", "Veći od 2 cm")
             return ("pT1", "Lamina propria / submukoza, 1 cm ili manji") if s <= 1 else \
@@ -735,7 +735,7 @@ def panc_net_pt(a, p):
     s = num(a, p, "tumor_size", "greatest")
     if s is None:
         return None
-    code = "pT1" if s < 2 else "pT2" if s <= 4 else "pT3"
+    code = "pT1" if s <= 2 else "pT2" if s <= 4 else "pT3"
     return code, f"{_fmt(s)} cm – samo prema veličini (proveriti invaziju duodenuma, holedohusa i susednih organa)"
 
 
@@ -1438,9 +1438,9 @@ def skin_hn_pt(a, p):
         return "pT3", f"Dubina invazije {_fmt(d)} mm (> 6 mm)"
     if s is None:
         return None
-    if s >= 4:
-        return "pT3", f"Najveća dimenzija {_fmt(s)} cm (≥ 4 cm)"
-    return ("pT1" if s < 2 else "pT2"), \
+    if s > 4:
+        return "pT3", f"Najveća dimenzija {_fmt(s)} cm (> 4 cm)"
+    return ("pT1" if s <= 2 else "pT2"), \
         f"Najveća dimenzija {_fmt(s)} cm (pT3 i kod PNI, minorne erozije kosti ili dubine > 6 mm)"
 
 
@@ -2145,12 +2145,16 @@ GRADE_BY_TYPE = {
         ("histologic_type", _NEC + ("goblet_cell_adenocarcinoma",), "not_applicable",
          "Gradiranje se ne primenjuje na neuroendokrini karcinom i adenokarcinom peharastih ćelija (CAP)")]),
     "colorectal_bx": by_type("histologic_grade", [
-        ("histologic_type", ("signet_ring_cell_carcinoma", "micropapillary_carcinoma"), "g3_poorly_differentiated",
-         "Mikropapilarni i prstenasto-ćelijski tip su po definiciji visokog gradusa (CAP)"),
+        ("histologic_type", ("signet_ring_cell_carcinoma", "micropapillary_carcinoma", "adenosquamous_carcinoma"),
+         "g3_poorly_differentiated",
+         "Prstenasto-ćelijski, mikropapilarni i adenoskvamozni tip su visokog gradusa (CAP; SZO Digestive 6. izd.)"),
+        ("histologic_type", ("medullary_adenocarcinoma",), "not_applicable",
+         "Medularni karcinom: gradus nije primenljiv (SZO Digestive 6. izd.)"),
         ("histologic_type", _NEC, "not_applicable", _W_NEC)]),
     "colorectal_res": by_type("grade", [
-        ("histologic_type", ("signet", "micropapillary"), "g3",
-         "Mikropapilarni i prstenasto-ćelijski tip su po definiciji visokog gradusa (CAP)"),
+        ("histologic_type", ("signet", "micropapillary", "adenosquamous"), "g3",
+         "Prstenasto-ćelijski, mikropapilarni i adenoskvamozni tip su visokog gradusa (CAP; SZO Digestive 6. izd.)"),
+        ("histologic_type", ("medullary",), "na", "Medularni karcinom: gradus nije primenljiv (SZO Digestive 6. izd.)"),
         ("histologic_type", ("lcnec", "scnec"), "na", _W_NEC)]),
     "esophagus": by_type("histologic_grade", [
         ("histologic_type", ("adenoid_cystic_carcinoma", "mucoepidermoid_carcinoma", "g1_well_differentiated_neuroen",
@@ -2226,8 +2230,16 @@ def kidney_grade(a, p):
     return None
 
 
-_CNS_GRADE = {   # WHO CNS5 grade fixed by tumour type (types with a range are left to the pathologist)
+_CNS_GRADE = {   # CNS WHO grade fixed by type – WHO Classification of CNS Tumours, 5th ed. (Blue Books Online,
+    # definition / grading of each type). Types with a grade range or no assigned grade are left to the pathologist:
+    # astrocytoma IDH-mutant, oligodendroglioma, PXA, ependymomas (except myxopapillary, subependymoma), meningioma,
+    # PPTID, PTPR, SFT, MPNST; no grade assigned: MAPK-altered diffuse LGG, infant-type hemispheric glioma, HGAP,
+    # astroblastoma MN1, DGONC, DLGNT, cribriform neuroepithelial tumour, CNS tumour with BCOR ITD,
+    # CNS embryonal tumour NEC/NOS, desmoplastic myxoid tumour, pituicytoma / granular cell tumour / SCO.
     ("adult_type_diffuse_gliomas", "glioblastoma_idh_wildtype"): 4,
+    ("pediatric_type_diffuse_low_grade_gliomas", "diffuse_astrocytoma_myb_or_myb"): 1,
+    ("pediatric_type_diffuse_low_grade_gliomas", "angiocentric_glioma"): 1,
+    ("pediatric_type_diffuse_low_grade_gliomas", "polymorphous_low_grade_neuroep"): 1,
     ("pediatric_type_diffuse_high_grade_glioma", "diffuse_midline_glioma_h3_k27"): 4,
     ("pediatric_type_diffuse_high_grade_glioma", "diffuse_hemispheric_glioma_h3"): 4,
     ("pediatric_type_diffuse_high_grade_glioma", "diffuse_pediatric_type_high_gr"): 4,
@@ -2247,15 +2259,19 @@ _CNS_GRADE = {   # WHO CNS5 grade fixed by tumour type (types with a range are l
     ("glioneuronal_and_neuronal_tumors", "central_neurocytoma"): 2,
     ("glioneuronal_and_neuronal_tumors", "extraventricular_neurocytoma"): 2,
     ("glioneuronal_and_neuronal_tumors", "cerebellar_liponeurocytoma"): 2,
+    ("ependymal_tumors", "myxopapillary_ependymoma"): 2,
+    ("ependymal_tumors", "subependymoma"): 1,
     ("integrated_diagnosis", "choroid_plexus_tumors_choroid"): 1,
     ("integrated_diagnosis", "choroid_plexus_tumors_atypical"): 2,
     ("integrated_diagnosis", "choroid_plexus_tumors_choroid_2"): 3,
     ("integrated_diagnosis", "medulloblastoma"): 4,
+    ("molecularly_defined_medulloblastomas", "medulloblastoma_wnt_activated"): 4,
+    ("molecularly_defined_medulloblastomas", "medulloblastoma_shh_activated"): 4,
+    ("molecularly_defined_medulloblastomas", "medulloblastoma_shh_activated_2"): 4,
+    ("molecularly_defined_medulloblastomas", "medulloblastoma_non_wnt_non_sh"): 4,
     ("integrated_diagnosis", "other_cns_embryonal_tumors_aty"): 4,
     ("integrated_diagnosis", "other_cns_embryonal_tumors_emb"): 4,
     ("integrated_diagnosis", "other_cns_embryonal_tumors_cns"): 4,
-    ("integrated_diagnosis", "other_cns_embryonal_tumors_cns_2"): 4,
-    ("integrated_diagnosis", "other_cns_embryonal_tumors_cns_3"): 4,
     ("integrated_diagnosis", "pineal_tumors_pineocytoma"): 1,
     ("integrated_diagnosis", "pineal_tumors_pineoblastoma"): 4,
     ("integrated_diagnosis", "cranial_and_paraspinal_nerve_t"): 1,
@@ -2264,23 +2280,18 @@ _CNS_GRADE = {   # WHO CNS5 grade fixed by tumour type (types with a range are l
     ("integrated_diagnosis", "cranial_and_paraspinal_nerve_t_4"): 1,
     ("integrated_diagnosis", "tumors_of_the_sellar_region_ad"): 1,
     ("integrated_diagnosis", "tumors_of_the_sellar_region_pa"): 1,
-    ("integrated_diagnosis", "tumors_of_the_sellar_region_pi"): 1,
-    ("integrated_diagnosis", "tumors_of_the_sellar_region_gr"): 1,
-    ("integrated_diagnosis", "tumors_of_the_sellar_region_sp"): 1,
 }
-_CNS_NOT_GRADED = ("germ_cell_tumors_mature_terato", "germ_cell_tumors_immature_tera", "germ_cell_tumors_teratoma_with",
-                   "germ_cell_tumors_germinoma", "germ_cell_tumors_embryonal_car", "germ_cell_tumors_yolk_sac_tumo",
-                   "germ_cell_tumors_choriocarcino", "germ_cell_tumors_mixed_germ_ce", "tumors_of_the_sellar_region_pi_2")
+_CNS_NOT_GRADED = ("tumors_of_the_sellar_region_pi_2",)   # PitNET: "There is no formal grading system" (WHO CNS5)
 
 
 def cns_grade(a, p):
     if _one(a, "integrated_diagnosis") in _CNS_NOT_GRADED:
-        return "not_applicable", "Tumori germinativnih ćelija i PitNET se ne gradiraju po SZO CNS gradusu"
+        return "not_applicable", "PitNET / adenom hipofize: ne postoji formalni sistem gradiranja (SZO CNS 5. izdanje)"
     hits = [g for (iid, oid), g in _CNS_GRADE.items() if oid in _sel(a, iid)]
     if not hits:
         return None
     g = max(hits)
-    return f"cns_who_grade_{g}", f"SZO CNS gradus {g} određen tipom tumora (SZO CNS5)"
+    return f"cns_who_grade_{g}", f"CNS WHO gradus {g} određen tipom tumora (SZO klasifikacija CNS tumora, 5. izdanje)"
 
 
 # ------------------------------------------------------------------ soft tissue: FNCLCC by histologic type (CAP Table 4)
@@ -2379,6 +2390,22 @@ RULES.setdefault("bone_bx", {})["histologic_grade"] = bone_grade
 RULES["thymus"]["pt_category"] = thymus_pt_v9
 RULES["appendix"]["pn_category"] = appendix_pn
 RULES["lung"]["pt_category"] = lung_pt_vpi
+
+
+# Salivary gland carcinoma: intrinsic grade fixed by type – ASCO guideline (Geiger et al., J Clin Oncol 2021;39:1909,
+# Table 1, based on WHO 2017); microsecretory and sclerosing microcystic adenocarcinoma are low grade per WHO 5th ed.
+_SAL_LOW = ("acinic_cell_carcinoma", "secretory_carcinoma", "polymorphous_adenocarcinoma_co",
+            "polymorphous_adenocarcinoma_cr", "epithelial_myoepithelial_carci", "hyalinizing_clear_cell_carcino",
+            "basal_cell_adenocarcinoma", "sebaceous_adenocarcinoma", "intraductal_carcinoma", "myoepithelial_carcinoma",
+            "microsecretory_adenocarcinoma", "sclerosing_microcystic_adenoca")
+_SAL_HIGH = ("adenoid_cystic_carcinoma_solid", "salivary_duct_carcinoma", "carcinosarcoma", "lymphoepithelial_carcinoma")
+RULES.setdefault("hn_salivary_res", {})["grade_intrinsic_biologic_potential"] = by_type(
+    "grade_intrinsic_biologic_potential", [
+        ("histologic_type", _SAL_HIGH, "high_high_grade_transformation",
+         "Tip visokog gradusa / agresivnosti (ASCO smernica 2021, tabela 1, prema SZO); proveriti visokogradusnu transformaciju"),
+        ("histologic_type", _SAL_LOW, "low",
+         "Tip niskog gradusa / agresivnosti (ASCO smernica 2021, tabela 1; SZO 5. izdanje); "
+         "ako postoji visokogradusna transformacija izabrati „visok”")])
 
 
 def colorectal_res_pn(a, p):

@@ -135,6 +135,14 @@ class ItemWidget(QFrame):
             sn.setToolTip("Razlika između izdanja TNM koje koristi CAP i najnovijeg AJCC / UICC TNM 9")
             lay.addWidget(sn)
 
+        if item.who_note:
+            wn = QLabel("SZO: " + item.who_note)
+            wn.setObjectName("whoNote")
+            wn.setWordWrap(True)
+            wn.setContentsMargins(14, 2, 0, 0)
+            wn.setToolTip("Razlika između vrednosti u protokolu i najnovijeg izdanja SZO klasifikacije tumora (Blue Books)")
+            lay.addWidget(wn)
+
         # suggestion bar
         self.sugg = QWidget()
         sl = QHBoxLayout(self.sugg)

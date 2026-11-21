@@ -8,6 +8,29 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.14 — 2026-11-21
+**SZO klasifikacija tumora (Blue Books): plave napomene, CNS gradusi, gradus pljuvačnih žlezda, TNM provera**
+- **Plave napomene „SZO:”** ispod izbora kod 32 pitanja gde se definicija u protokolu razlikuje od najnovijeg izdanja
+  SZO knjige (čitano samo najnovije izdanje: 6. izdanje Digestive, Breast, Female Genital, Soft Tissue and Bone;
+  5. izdanje ostale). Novi modul `sinoptik/who_notes.py`. Najvažnije:
+  - kolorektum, tanko crevo, apendiks: dvostepeni gradus (nizak / visok) umesto G1–G4, pravila za podtipove;
+  - jednjak, želudac: gradiraju se samo tubularni i papilarni adenokarcinom, dvostepeno;
+  - endometrijum: preporučen binarni FIGO gradus; grlić: modifikovani FIGO za HPV-asocirani adenokarcinom (10 %);
+  - skvamocelularni karcinom vulve, vagine, grlića i anusa: SZO ne preporučuje gradiranje;
+  - mucinozni karcinom jajnika: gradus prema infiltrativnom obrascu (granica 10 %);
+  - meka tkiva i kost: mitoze na mm², u biopsiji je konačan samo visok gradus, kost nema validiran sistem;
+  - pluća (SCC bez gradusa), usna duplja, urotelni karcinom, koža.
+- **CNS gradus prema SZO CNS 5. izdanju** (pročitana definicija i gradiranje svakog tipa): dodati angiocentrični gliom,
+  PLNTY, difuzni astrocitom MYB/MYBL1, miksopapilarni ependimom, subependimom, svi medulobastomi; **uklonjeni**
+  predlozi gde SZO ne dodeljuje gradus (CNS tumor sa BCOR ITD, CNS embrionalni tumor NEC/NOS, pituicitom / tumor
+  granularnih ćelija / vretenastoćelijski onkocitom, tumori germinativnih ćelija).
+- **Pljuvačne žlezde**: gradus / biološki potencijal iz histološkog tipa (ASCO smernica 2021, tabela 1; SZO 5. izd.).
+- **Kolorektum**: adenoskvamozni → visok gradus, medularni → nije primenljivo (SZO Digestive 6. izd.).
+- **TNM**: svi protokoli sa TNM koriste najmanje AJCC 8; svih 17 poglavlja AJCC verzije 9 je već u odgovarajućim
+  CAP protokolima. Ispravljene granice veličine (≤ umesto <): pankreasni NET pT1 (2 cm), kolorektalni NET pT1a (1 cm),
+  koža glave i vrata pT1/pT2 (2 i 4 cm).
+- Uklonjen odeljak o uslovima korišćenja CAP iz README.
+
 ## v0.13 — 2026-11-21
 **Pravila iz CAP napomena: gradus određen histološkim tipom i druge definicije koje imaju prednost**
 Svaki predlog navodi napomenu iz koje potiče; patolog uvek može da ga promeni.

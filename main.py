@@ -28,6 +28,7 @@ QWidget#notePanel QTextBrowser { background: #f7f9fc; border: 1px solid #c8d3e0;
 QLabel#suggestion[conflict="true"] { color: #b9530b; }
 QLabel#checkWarning { color: #b9530b; }
 QLabel#stagingNote { color: #1e7b34; font-size: 9pt; }
+QLabel#whoNote { color: #1f5fbf; font-size: 9pt; }
 QLabel#banner { background: #e8f4ea; color: #1e6b3a; padding: 6px; border-radius: 4px; }
 QListWidget::item { padding: 4px; }
 """

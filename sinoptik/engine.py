@@ -56,6 +56,7 @@ class Item:
     check: str | None = None      # name of a consistency check in calculators.CHECKS
     label_en: str | None = None   # original CAP wording
     staging_note: str | None = None  # AJCC vs UICC difference (shown in green, see staging_notes.py)
+    who_note: str | None = None      # difference from the newest WHO Blue Book (shown in blue, see who_notes.py)
     auto: object = field(default=None, repr=False, compare=False)  # protocol-specific calculator (autocalc.py)
 
     def option(self, opt_id: str) -> Option | None:
@@ -107,9 +108,11 @@ class Protocol:
                 auto_converted=bool(data.get("auto_converted", False)))
         from . import autocalc
         from .staging_notes import note_for
+        from .who_notes import who_note_for
         autocalc.apply(p, Item, Option)
         for it in p.items():
             it.staging_note = it.staging_note or note_for(p.id, it.id)
+            it.who_note = it.who_note or who_note_for(p.id, it.id)
         p._check()
         return p
 

@@ -626,3 +626,28 @@ def test_v13_note_defined_rules(protocols):
     cr = P["colorectal_res"]
     assert _oid(cr, {"ln_status": "negative", "tumor_deposits": "present"}, "pn") == "pN1c"
     assert _oid(cr, {"ln_status": "positive", "ln_positive": "exact", "ln_positive:exact": "5"}, "pn") == "pN2a"
+    sg = P["hn_salivary_res"]
+    assert _oid(sg, {"histologic_type": "salivary_duct_carcinoma"}, "grade_intrinsic_biologic_potential") \
+        == "high_high_grade_transformation"
+    assert _oid(sg, {"histologic_type": "acinic_cell_carcinoma"}, "grade_intrinsic_biologic_potential") == "low"
+    assert _oid(sg, {"histologic_type": "mucoepidermoid_carcinoma"}, "grade_intrinsic_biologic_potential") is None
+    # size boundaries are inclusive (≤) as in the AJCC definitions
+    sz = lambda v: _num("tumor_size", "greatest_dimension_in_centimet", v)
+    assert _sug(P["panc_endo"], sz("2"), "pt_category") == "pT1"
+    assert _sug(P["hn_skin_cutaneous"], sz("2"), "pt_category") == "pT1"
+    assert _sug(P["hn_skin_cutaneous"], sz("4"), "pt_category") == "pT2"
+
+
+def test_v14_who_notes_and_grades(protocols):
+    P = protocols
+    from sinoptik.who_notes import WHO_NOTES
+    for pid, d in WHO_NOTES.items():
+        for iid in d:
+            assert P[pid].item(iid).who_note, (pid, iid)
+    assert "dvostepeni" in P["colorectal_res"].item("grade").who_note
+    cns = P["centralnervoussystem_bx_res"]
+    g = "integrated_histologic_molecular_grade"
+    assert _oid(cns, {"ependymal_tumors": "subependymoma"}, g) == "cns_who_grade_1"
+    assert _oid(cns, {"integrated_diagnosis": "other_cns_embryonal_tumors_cns_2"}, g) is None   # BCOR ITD: no grade
+    assert _oid(cns, {"integrated_diagnosis": "germ_cell_tumors_germinoma"}, g) is None
+    assert _oid(P["colorectal_res"], {"histologic_type": "medullary"}, "grade") == "na"
