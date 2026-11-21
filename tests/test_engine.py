@@ -464,3 +464,27 @@ def test_v09_remaining_protocol_calculators(protocols):
     assert _sug(P["breast_phyllodes"], {"ptnm_classification_2": "tumor_is_malignant",
                                         **_num("tumor_size", "greatest_dimension_in_millimet", "62")},
                 "pt_category") == "pT2"
+
+
+def test_rcb_calculator(protocols):
+    from sinoptik.calculators import rcb_index
+    # hand-checked example: d_prim = √(20·15), f_inv = 0.9·0.3, LN 2, d_met 5 mm
+    assert abs(rcb_index(20, 15, 30, 10, 2, 5) - 3.2657) < 1e-3
+    assert rcb_index(0, 0, 0, 0, 0, 0) == 0
+    p = protocols["breast_invasive_res"]
+    a = {"treatment_breast": "response", "rcb_d1": "20", "rcb_d2": "15", "rcb_cellularity": "30",
+         "rcb_insitu": "10", "ln_status": "positive", "ln_macro": "exact", "ln_macro:exact": "1",
+         "ln_micro": "exact", "ln_micro:exact": "1", "ln_largest": "exact", "ln_largest:exact": "5"}
+    s = p.suggestions(a)
+    assert s["rcb_ln"][0] == "2" and s["rcb_dmet"][0] == "5"
+    a.update(rcb_ln="2", rcb_dmet="5")
+    s = p.suggestions(a)
+    assert s["rcb_score"][0] == "3.266"
+    assert s["rcb_class"][0] == "rcb2"
+    a["rcb_score"] = "3,266"
+    assert p.same_answer(p.item("rcb_score"), a["rcb_score"], s["rcb_score"][0])
+    pcr = {"treatment_breast": "pcr", "rcb_d1": "0", "rcb_d2": "0", "rcb_cellularity": "0", "rcb_insitu": "0",
+           "ln_status": "negative"}
+    s = p.suggestions(pcr)
+    pcr.update(rcb_ln=s["rcb_ln"][0], rcb_dmet=s["rcb_dmet"][0])
+    assert p.suggestions(pcr)["rcb_class"][0] == "rcb0"

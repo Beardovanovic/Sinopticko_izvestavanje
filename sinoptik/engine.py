@@ -180,9 +180,16 @@ class Protocol:
                     from .autocalc import resolve
                     oid = resolve(it, res[0])
                     res = (oid, res[1]) if oid else None
-            if res and it.option(res[0]):
+            if res and (it.option(res[0]) or (it.type == NUMBER and _is_number(res[0]))):
                 out[it.id] = res
         return out
+
+    @staticmethod
+    def same_answer(it, answer, suggested) -> bool:
+        """True when the entered answer equals the suggestion (numbers compared by value)."""
+        if it.type == NUMBER and _is_number(answer) and _is_number(suggested):
+            return abs(float(str(answer).replace(",", ".")) - float(str(suggested).replace(",", "."))) < 0.0005
+        return answer == suggested
 
     # -------------------------------------------------------------- rendering
     def render_items(self, answers: dict, include_excluded: bool = False) -> list[dict]:
@@ -336,12 +343,12 @@ def _filled(v) -> bool:
     return v is not None and str(v).strip() != ""
 
 
-def fmt_number(v) -> str:
+def fmt_number(v, decimals: int = 2) -> str:
     try:
-        f = float(v)
+        f = float(str(v).replace(",", "."))
     except (TypeError, ValueError):
         return str(v)
-    s = f"{f:.2f}".rstrip("0").rstrip(".")
+    s = f"{f:.{decimals}f}".rstrip("0").rstrip(".")
     return s.replace(".", ",")   # Serbian decimal comma
 
 
@@ -370,7 +377,8 @@ def format_value(it: Item, answers: dict) -> str | None:
     if it.type == NUMBER:
         if not _filled(val):
             return None
-        return f"{fmt_number(val)} {it.unit}".strip() if it.unit else fmt_number(val)
+        n = fmt_number(val, 3 if it.id == "rcb_score" else 2)    # RCB: 3 decimals, as MD Anderson reports it
+        return f"{n} {it.unit}".strip() if it.unit else n
     if it.type == TEXT:
         return str(val).strip() if _filled(val) else None
     raise ValueError(it.type)
@@ -390,3 +398,11 @@ def load_all(folder: str | Path) -> dict[str, Protocol]:
         p = Protocol.load(f)
         out[p.id] = p
     return out
+
+
+def _is_number(v) -> bool:
+    try:
+        float(str(v).replace(",", "."))
+        return True
+    except (TypeError, ValueError):
+        return False

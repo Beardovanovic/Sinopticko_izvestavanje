@@ -8,6 +8,18 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.10 — 2026-11-21
+**RCB kalkulator u aplikaciji, uklonjena upozorenja o konverziji**
+- **Residual Cancer Burden (MD Anderson) kalkulator** u protokolu Dojka – invazivni karcinom (resekcija),
+  nema potrebe za spoljnim sajtom. Nova polja: d1 i d2 ležišta tumora (mm), ukupna celularnost karcinoma (%),
+  procenat in situ karcinoma, broj pozitivnih čvorova i prečnik najveće metastaze (mm).
+  RCB indeks = 1,4 (f_inv · d_prim)^0,17 + [4 (1 − 0,75^LN) · d_met]^0,17 (Symmans i sar., JCO 2007),
+  prikazuje se sa 3 decimale; RCB klasa (0 / I / II / III) sledi iz indeksa.
+  Broj pozitivnih čvorova (makro + mikrometastaze, bez ITC) i najveća metastaza predlažu se iz odeljka
+  „Limfni čvorovi”.
+- Predlozi su sada mogući i za numerička polja (prikaz vrednosti, poređenje po vrednosti: 3,266 = 3.266).
+- Uklonjena narandžasta traka „automatski preuzet iz CAP šablona i mašinski preveden” iz obrasca.
+
 ## v0.9 — 2026-11-21
 **Kalkulatori za sve preostale TNM stavke, nedostajući CAP šabloni**
 - **Novi protokoli (105 ukupno)**: tri CAP biomarker šablona u starijem formatu koje konverter ranije nije

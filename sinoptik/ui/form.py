@@ -344,18 +344,21 @@ class ItemWidget(QFrame):
     # ------------------------------------------------------------ suggestions
     def set_suggestion(self, sugg):
         self._suggested = sugg
-        if not sugg or self.answers.get(self.item.id) == sugg[0]:
+        if not sugg or Protocol.same_answer(self.item, self.answers.get(self.item.id), sugg[0]):
             self.sugg.hide()
             return
-        opt = self.item.option(sugg[0])
+        if self.item.type == NUMBER:
+            shown = str(sugg[0]).replace(".", ",") + (f" {self.item.unit}" if self.item.unit else "")
+        else:
+            shown = self.item.option(sugg[0]).label
         conflict = self.item.id in self.answers
         self.sugg_label.setProperty("conflict", conflict)
         self.sugg_label.style().unpolish(self.sugg_label)
         self.sugg_label.style().polish(self.sugg_label)
         if conflict:
-            self.sugg_label.setText(f"⚠ Uneti odgovor odstupa od izračunatog: <b>{escape(opt.label)}</b> — {escape(sugg[1])}")
+            self.sugg_label.setText(f"⚠ Uneti odgovor odstupa od izračunatog: <b>{escape(shown)}</b> — {escape(sugg[1])}")
         else:
-            self.sugg_label.setText(f"Predlog: <b>{escape(opt.label)}</b> — {escape(sugg[1])}")
+            self.sugg_label.setText(f"Predlog: <b>{escape(shown)}</b> — {escape(sugg[1])}")
         self.sugg.show()
         self.sugg_label.updateGeometry()
         self.sugg.updateGeometry()
@@ -452,7 +455,7 @@ class ProtocolForm(QScrollArea):
                 self.widgets[item_id].load()
                 applied += 1
         conflicts = sum(1 for k, (v, _) in self.protocol.suggestions(self.answers).items()
-                        if self.answers.get(k) != v)
+                        if not Protocol.same_answer(self.protocol.item(k), self.answers.get(k), v))
         self.refresh()
         if applied:
             self.changed.emit()

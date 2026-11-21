@@ -4,11 +4,9 @@ Desktop aplikacija za sinoptičko izveštavanje u patologiji tumora, zasnovana n
 protokolima College of American Pathologists (CAP). Interfejs i izveštaji su na
 srpskom jeziku (latinica).
 
-**Verzija 0.8** — pregled promena po verzijama: [CHANGELOG.md](CHANGELOG.md).
+**Verzija 0.10** — pregled promena po verzijama: [CHANGELOG.md](CHANGELOG.md).
 
 Aplikacija sadrži **105 protokola** – praktično ceo CAP katalog (resekcije, biopsije i biomarker šabloni).
-Dva protokola su ručno izrađena i stručno doterana; ostalih 103 je automatski preuzeto iz CAP Word šablona
-i mašinski prevedeno (u aplikaciji su označeni narandžastom trakom i **zahtevaju stručnu proveru** pre kliničke upotrebe).
 
 | Protokol | Izvor | Staging |
 |---|---|---|
@@ -51,6 +49,8 @@ Podaci se čuvaju lokalno u `%APPDATA%\IOV\Sinoptik\sinoptik.db` (SQLite).
 - Automatski **predlozi** za sve vrednosti koje se izvode iz drugih parametara (nikad se ne primenjuju bez potvrde patologa):
   - dojka: skor mitoza iz broja mitoza na 10 HPF i prečnika vidnog polja (CAP tabela 1); Nottingham gradus iz
     tri skora; ER i PR status iz procenta pozitivnih ćelija; RCB klasa iz RCB skora; pT iz veličine i T4 kriterijuma;
+    **RCB indeks i klasa (MD Anderson kalkulator ugrađen u aplikaciju)** iz dimenzija ležišta, celularnosti,
+    procenta in situ karcinoma i nalaza u limfnim čvorovima;
     pN iz broja makro/mikrometastaza (pretpostavka: aksilarni čvorovi);
     **Allred skor** za ER i PR iz procenta i intenziteta (format u izveštaju: `Allred skor 8 (5+3) - izrazito pozitivan`;
     0–2 negativan, 3–4 slabo, 5–6 umereno, 7–8 izrazito pozitivan). Status ER/PR i dalje se određuje prema ASCO/CAP
@@ -141,10 +141,7 @@ Naziv, oblast i tip (resekcija/biopsija/biomarkeri) protokola podešavaju se u t
 ## Ograničenja
 
 - Jedan „Tumor Characteristics” blok po slučaju (CAP dozvoljava ponavljanje za multifokalne tumore različitih karakteristika – za sada u komentar).
-- RCB skor se računa van aplikacije (MD Anderson kalkulator) i unosi ručno; klasa se predlaže.
 - HL7 poruka je generička (OBX po elementu); mapiranje na kodove vašeg LIS-a i CAP eCC/SDC identifikatore treba dogovoriti sa IT službom.
-- Prevod protokola na srpski je radna verzija i treba ga stručno pregledati; to posebno važi za 100 automatski
-  konvertovanih protokola (mašinski raščlanjena struktura – uslovna pitanja, ugnježdene opcije – i mašinski prevod).
   Najviše provere traže biomarker i hematološki šabloni (najsloženija struktura).
 - Kalkulatori pokrivaju najčešće kriterijume; gde CAP/AJCC definicija zavisi od podataka kojih nema u obrascu
   (npr. pluća – pleura i bronh, pankreas – krvni sudovi), predlog to navodi i treba ga proveriti.

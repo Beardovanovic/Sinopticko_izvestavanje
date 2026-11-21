@@ -139,8 +139,67 @@ def _allred_check(r):
     return f
 
 
+# MD Anderson Residual Cancer Burden (Symmans WF et al., J Clin Oncol 2007;25:4414-22):
+#   RCB = 1.4 (f_inv · d_prim)^0.17 + [4 (1 − 0.75^LN) · d_met]^0.17
+#   d_prim = √(d1 · d2) [mm];  f_inv = (1 − %CIS/100) · (%CA/100)
+RCB_INPUTS = ("rcb_d1", "rcb_d2", "rcb_cellularity", "rcb_insitu", "rcb_ln", "rcb_dmet")
+
+
+def rcb_index(d1, d2, ca, cis, ln, dmet):
+    if min(d1, d2, ca, cis, ln, dmet) < 0 or ca > 100 or cis > 100:
+        raise ValueError("RCB input out of range")
+    d_prim = (d1 * d2) ** 0.5
+    f_inv = (1 - cis / 100) * (ca / 100)
+    primary = 1.4 * (f_inv * d_prim) ** 0.17
+    nodes = (4 * (1 - 0.75 ** ln) * dmet) ** 0.17
+    return primary + nodes
+
+
+def _rcb_from_inputs(a):
+    vals = [_num(a, k) for k in RCB_INPUTS]
+    if any(v is None for v in vals):
+        return None
+    try:
+        return rcb_index(*vals)
+    except ValueError:
+        return None
+
+
+def rcb_score(a):
+    r = _rcb_from_inputs(a)
+    if r is None:
+        return None
+    d1, d2, ca, cis, ln, dmet = (_num(a, k) for k in RCB_INPUTS)
+    return f"{r:.3f}", (f"MD Anderson formula: d1 × d2 = {_fmt(d1)} × {_fmt(d2)} mm, celularnost {_fmt(ca)}%, "
+                        f"in situ {_fmt(cis)}%, pozitivnih čvorova {_fmt(ln)}, najveća metastaza {_fmt(dmet)} mm")
+
+
+def rcb_ln(a):
+    if a.get("ln_status") in ("negative", "na"):
+        return "0", "Nema pozitivnih limfnih čvorova"
+    if a.get("ln_status") != "positive":
+        return None
+    macro = _num(a, "ln_macro:exact") if a.get("ln_macro") == "exact" else None
+    micro = _num(a, "ln_micro:exact") if a.get("ln_micro") == "exact" else None
+    if macro is None or micro is None:
+        return None
+    return f"{int(macro + micro)}", f"Makrometastaze {int(macro)} + mikrometastaze {int(micro)} (bez ITC)"
+
+
+def rcb_dmet(a):
+    if a.get("ln_status") in ("negative", "na"):
+        return "0", "Nema metastaza u limfnim čvorovima"
+    if a.get("ln_largest") == "exact":
+        v = _num(a, "ln_largest:exact")
+        if v is not None:
+            return _fmt(v).replace(",", "."), "Veličina najvećeg metastatskog depozita (odeljak Limfni čvorovi)"
+    return None
+
+
 def rcb_class(a):
     s = _num(a, "rcb_score")
+    if s is None:
+        s = _rcb_from_inputs(a)
     if s is None:
         return None
     if s == 0:
@@ -617,6 +676,9 @@ SUGGESTERS = {
     "er_status": er_status,
     "pr_status": pr_status,
     "rcb_class": rcb_class,
+    "rcb_score": rcb_score,
+    "rcb_ln": rcb_ln,
+    "rcb_dmet": rcb_dmet,
     "crc_budding": crc_budding,
     "er_allred": _allred_suggest("er"),
     "pr_allred": _allred_suggest("pr"),

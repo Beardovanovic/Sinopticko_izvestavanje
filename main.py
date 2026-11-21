@@ -29,7 +29,6 @@ QLabel#suggestion[conflict="true"] { color: #b9530b; }
 QLabel#checkWarning { color: #b9530b; }
 QLabel#stagingNote { color: #1e7b34; font-size: 9pt; }
 QLabel#banner { background: #e8f4ea; color: #1e6b3a; padding: 6px; border-radius: 4px; }
-QLabel#autoBanner { background: #fff4e0; color: #8a5300; padding: 5px; border-radius: 4px; }
 QListWidget::item { padding: 4px; }
 """
 

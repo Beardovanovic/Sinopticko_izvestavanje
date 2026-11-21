@@ -158,13 +158,6 @@ class MainWindow(QMainWindow):
         self.banner.setObjectName("banner")
         self.banner.hide()
         cl.addWidget(self.banner)
-        self.auto_banner = QLabel(
-            "⚠ Protokol je automatski preuzet iz CAP šablona i mašinski preveden – "
-            "proverite stručnu terminologiju pre kliničke upotrebe.")
-        self.auto_banner.setObjectName("autoBanner")
-        self.auto_banner.setWordWrap(True)
-        self.auto_banner.hide()
-        cl.addWidget(self.auto_banner)
         # form (top) + explanatory notes (bottom half, opened on demand)
         self.center_split = QSplitter(Qt.Vertical)
         holder = QWidget()
@@ -216,7 +209,6 @@ class MainWindow(QMainWindow):
         self.form.noteRequested.connect(self.show_note)
         self.note_panel.set_protocol(self.protocol, self.settings.value("cap_folder", ""))
         self.note_panel.hide()
-        self.auto_banner.setVisible(self.protocol.auto_converted)
         self._sync_ext_menu()
         self.form_holder.addWidget(self.form)
         self._apply_status()
