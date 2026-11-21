@@ -680,8 +680,8 @@ def test_v16_database_values_fts_and_migration(protocols, tmp_path):
               (p.version, json.dumps(ans)))
     c.commit(); c.close()
     db = CaseDB(old, protocols, tmp_path)
-    assert db.conn.execute("PRAGMA user_version").fetchone()[0] == 2
-    assert list(tmp_path.glob("old_pre-v2_*.db")), "backup before migration"
+    assert db.conn.execute("PRAGMA user_version").fetchone()[0] == 3
+    assert list(tmp_path.glob("old_pre-v3_*.db")), "backup before migration"
     size = db.conn.execute("SELECT num, unit FROM case_values WHERE variable='tumor_size'").fetchone()
     assert tuple(size) == (25.0, "mm")
     assert db.search("zeludac") and db.search("adeno") and db.search("12/26")
@@ -698,3 +698,79 @@ def test_v16_database_values_fts_and_migration(protocols, tmp_path):
     # one variable for the same concept across protocols
     for pid, iid in (("colorectal_res", "lvi"), ("anus", "lymphovascular_invasion"), ("lung", "pt_category")):
         assert db.mapping[(pid, iid)] in ("lvi", "pt")
+
+
+def test_v17_users_roles_signature(protocols, tmp_path):
+    import pytest as _pt
+    from sinoptik.auth import AuthError, signature_line, prepared_line
+    from sinoptik.db import CaseDB
+    db = CaseDB(tmp_path / "u.db", protocols, tmp_path)
+    U = db.users
+    admin = U.create("admin", "Ana Admin", "admin", "lozinka-1234", title="dr", must_change=False)
+    res = U.create("rez", "Rade Rezident", "resident", "lozinka-5678", title="dr", windows_account="RRez")
+    pat = U.create("pat", "Petar Patolog", "pathologist", "lozinka-9999", title="prof. dr", windows_account="PPat",
+                   must_change=False)
+    with _pt.raises(AuthError):
+        U.create("x", "X", "pathologist", "kratka")              # < 10 characters
+    assert U.authenticate("PAT", "lozinka-9999").id == pat.id   # username case-insensitive
+    for _ in range(5):
+        with _pt.raises(AuthError):
+            U.authenticate("pat", "pogresna-lozinka")
+    with _pt.raises(AuthError, match="zaključan"):
+        U.authenticate("pat", "lozinka-9999")
+    assert U.windows_signin("ppat").id == pat.id                # Windows account, case-insensitive
+    assert U.windows_signin("rrez") is None                     # must change the first password first
+    with _pt.raises(AuthError):
+        U.update(admin.id, role="pathologist")                  # last active administrator stays
+    assert res.can("edit") and not res.can("finalize") and pat.can("finalize") and not pat.can("delete")
+    p = protocols["anus"]
+    cid = db.save(None, {"case_number": "5/26"}, p, {}, "nacrt", "draft", user=res)
+    meta = {"case_number": "5/26", "prepared": prepared_line(res), "signature": signature_line(pat)}
+    text = p.render_text({}, meta)
+    assert "Pripremio: dr Rade Rezident (specijalizant)" in text and "Elektronski potpisao: prof. dr Petar" in text
+    db.save(cid, meta, p, {}, text, "final", user=pat)
+    row = db.get(cid)
+    assert (row["created_by"], row["prepared_by"], row["finalized_by"]) == ("rez", "rez", "pat")
+    db.reopen(cid, pat, "dopuna imunohistohemije")
+    a = db.conn.execute("SELECT user, reason FROM audit WHERE action='reopen'").fetchone()
+    assert tuple(a) == ("pat", "dopuna imunohistohemije")
+
+
+def test_v17_backups(protocols, tmp_path):
+    from datetime import datetime, timedelta
+    from sinoptik.backup import BackupError, BackupManager
+    from sinoptik.db import CaseDB
+    import pytest as _pt
+    db = CaseDB(tmp_path / "db" / "sinoptik.db", protocols, tmp_path)
+    bm = BackupManager(db)
+    assert bm.status()[0] == "alarm"
+    with _pt.raises(BackupError):
+        bm.set_folder(tmp_path / "db")                          # never the database folder
+    bm.set_folder(tmp_path / "bk")
+    p = protocols["anus"]
+    db.save(None, {"case_number": "1/26"}, p, {}, "Izveštaj jedan", "final")
+    rec = bm.run("manual")
+    assert rec["ok"] == 1 and rec["cases"] == 1 and bm.status()[0] == "ok" and not bm.needed()
+    # retention: fake 60 daily copies, keep newest per day (14), week (8), month (12), year
+    folder = tmp_path / "bk"
+    today = datetime(2026, 11, 21, 12, 0)
+    for d in range(60):
+        at = today - timedelta(days=d)
+        (folder / f"sinoptik_{at:%Y-%m-%d_%H%M}.zip").write_bytes(b"x")
+    bm.prune(today)
+    left = {f.name[9:19] for f in folder.glob("sinoptik_*.zip")}
+    assert len(left) < 30 and (today - timedelta(days=13)).strftime("%Y-%m-%d") in left
+    # older than 14 days: each copy left is the newest of its ISO week or of its month
+    made = [(today - timedelta(days=d)).date() for d in range(60)]
+    for d in (x for x in left if x < (today - timedelta(days=14)).strftime("%Y-%m-%d")):
+        day = datetime.strptime(d, "%Y-%m-%d").date()
+        newest_week = max(x for x in made if x.isocalendar()[:2] == day.isocalendar()[:2])
+        newest_month = max(x for x in made if (x.year, x.month) == (day.year, day.month))
+        assert day in (newest_week, newest_month), d
+    # restore brings back the deleted case, after a pre-restore copy
+    good = rec["file"]
+    cid = db.save(None, {"case_number": "2/26"}, p, {}, "Izveštaj dva", "final")
+    assert db.count() == 2
+    assert bm.restore(good) == 1 and db.count() == 1
+    out = bm.export_reports(force=True)
+    assert out and list(out.glob("*.txt")) and (out / "svi_finalizovani.json").exists()

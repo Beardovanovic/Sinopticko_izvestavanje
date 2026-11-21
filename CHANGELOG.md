@@ -8,6 +8,22 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.17 — 2026-11-21
+**Korisnici, uloge, elektronski potpis i dnevne proverene rezervne kopije**
+- **Prijava**: sopstvene Sinoptik lozinke (scrypt, min. 10 znakova, zaključavanje posle 5 pogrešnih pokušaja,
+  obavezna promena početne lozinke) i prijava Windows nalogom; prvo pokretanje pravi administratora.
+- **Uloge**: administrator, patolog, specijalizant (nacrti; potpisuje patolog), samo čitanje.
+- **Finalizacija = potpis**: traži se lozinka; red „Elektronski potpisao: …” na kraju izveštaja; „Pripremio: …” za
+  nacrt specijalizanta. Polje „Patolog” se popunjava iz prijavljenog korisnika.
+- **Ponovno otvaranje** traži razlog (istorija beleži korisnika i razlog); brisanje samo administrator.
+- **Automatsko zaključavanje** posle 15 min neaktivnosti (i Ctrl+L); slučaj ostaje otvoren.
+- **Rezervne kopije**: SQLite backup API + provera + zip, pri prvom pokretanju u danu i pri zatvaranju; zaštita od
+  istovremenog pravljenja na dva računara; čuvanje 14 dnevnih / 8 nedeljnih / 12 mesečnih / godišnje; nedeljni izvoz
+  finalizovanih izveštaja (tekst + JSON); status u statusnoj liniji (narandžasto > 48 h, crveno > 7 dana);
+  vraćanje kopije (administrator) uz prethodnu kopiju trenutne baze; `Sinoptik.exe --backup` za zakazani zadatak.
+- Šema baze verzije 3 (korisnici, podešavanja, istorija kopija, ko je napravio / pripremio / potpisao slučaj),
+  automatska nadogradnja uz prethodnu kopiju.
+
 ## v0.16 — 2026-11-21
 **Nova struktura baze (lokalno): pretraživi odgovori, rečnik varijabli, pretraga celog teksta**
 - Šema baze verzije 2: tabele `case_values`, `variables`, `variable_map`, indeks celog teksta `report_fts` (FTS5) i

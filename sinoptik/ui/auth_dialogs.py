@@ -1,0 +1,385 @@
+"""Sign-in, password, lock, user management and backup dialogs."""
+from __future__ import annotations
+
+from PySide6.QtCore import Qt
+from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFileDialog,
+                               QFormLayout, QHBoxLayout, QHeaderView, QInputDialog, QLabel, QLineEdit, QMessageBox,
+                               QPushButton, QTableWidget, QTableWidgetItem, QVBoxLayout)
+
+from ..auth import MIN_PASSWORD, ROLES, AuthError, User, Users, windows_account
+
+
+def _pw() -> QLineEdit:
+    e = QLineEdit()
+    e.setEchoMode(QLineEdit.Password)
+    return e
+
+
+def _error(label: QLabel, text: str) -> None:
+    label.setText(text)
+    label.setStyleSheet("color: #b3261e;")
+    label.show()
+
+
+class FirstAdminDialog(QDialog):
+    """First start: there are no users yet, so the first account is an administrator."""
+    def __init__(self, users: Users, parent=None):
+        super().__init__(parent)
+        self.users, self.user = users, None
+        self.setWindowTitle("Sinoptik – prvi administrator")
+        lay = QVBoxLayout(self)
+        lay.addWidget(QLabel("Nema korisnika. Napravite nalog administratora (može da dodaje korisnike, "
+                             "vraća rezervne kopije i briše slučajeve)."))
+        f = QFormLayout()
+        self.username, self.full, self.title = QLineEdit(), QLineEdit(), QLineEdit("dr")
+        self.win = QLineEdit(windows_account())
+        self.p1, self.p2 = _pw(), _pw()
+        f.addRow("Korisničko ime:", self.username)
+        f.addRow("Ime i prezime:", self.full)
+        f.addRow("Titula:", self.title)
+        f.addRow("Windows nalog:", self.win)
+        f.addRow(f"Lozinka (min. {MIN_PASSWORD}):", self.p1)
+        f.addRow("Ponovite lozinku:", self.p2)
+        lay.addLayout(f)
+        self.err = QLabel()
+        self.err.hide()
+        lay.addWidget(self.err)
+        bb = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
+        bb.accepted.connect(self._ok)
+        bb.rejected.connect(self.reject)
+        lay.addWidget(bb)
+
+    def _ok(self):
+        if self.p1.text() != self.p2.text():
+            return _error(self.err, "Lozinke se ne poklapaju.")
+        try:
+            self.user = self.users.create(self.username.text(), self.full.text(), "admin", self.p1.text(),
+                                          title=self.title.text(), windows_account=self.win.text(), must_change=False)
+        except AuthError as e:
+            return _error(self.err, str(e))
+        self.accept()
+
+
+class LoginDialog(QDialog):
+    def __init__(self, users: Users, parent=None, title="Prijava", locked_user: User | None = None):
+        super().__init__(parent)
+        self.users, self.user = users, None
+        self.setWindowTitle(f"Sinoptik – {title}")
+        lay = QVBoxLayout(self)
+        if locked_user:
+            lay.addWidget(QLabel(f"Program je zaključan posle neaktivnosti.\nKorisnik: <b>{locked_user.display}</b>"))
+        f = QFormLayout()
+        self.username = QLineEdit(locked_user.username if locked_user else "")
+        self.username.setReadOnly(locked_user is not None)
+        self.password = _pw()
+        f.addRow("Korisničko ime:", self.username)
+        f.addRow("Lozinka:", self.password)
+        lay.addLayout(f)
+        self.err = QLabel()
+        self.err.hide()
+        lay.addWidget(self.err)
+        bb = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
+        bb.button(QDialogButtonBox.Ok).setText("Prijavi se" if not locked_user else "Otključaj")
+        bb.button(QDialogButtonBox.Cancel).setText("Zatvori program" if locked_user else "Odustani")
+        bb.accepted.connect(self._ok)
+        bb.rejected.connect(self.reject)
+        lay.addWidget(bb)
+        (self.password if locked_user else self.username).setFocus()
+
+    def _ok(self):
+        try:
+            self.user = self.users.authenticate(self.username.text(), self.password.text())
+        except AuthError as e:
+            self.password.clear()
+            return _error(self.err, str(e))
+        self.accept()
+
+
+class ChangePasswordDialog(QDialog):
+    def __init__(self, users: Users, user: User, parent=None, forced=False):
+        super().__init__(parent)
+        self.users, self.user = users, user
+        self.setWindowTitle("Promena lozinke")
+        lay = QVBoxLayout(self)
+        if forced:
+            lay.addWidget(QLabel("Pri prvoj prijavi (ili posle resetovanja) potrebno je da postavite svoju lozinku."))
+        f = QFormLayout()
+        self.old, self.p1, self.p2 = _pw(), _pw(), _pw()
+        f.addRow("Trenutna lozinka:", self.old)
+        f.addRow(f"Nova lozinka (min. {MIN_PASSWORD}):", self.p1)
+        f.addRow("Ponovite novu lozinku:", self.p2)
+        lay.addLayout(f)
+        self.err = QLabel()
+        self.err.hide()
+        lay.addWidget(self.err)
+        bb = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
+        bb.accepted.connect(self._ok)
+        bb.rejected.connect(self.reject)
+        lay.addWidget(bb)
+
+    def _ok(self):
+        try:
+            self.users.authenticate(self.user.username, self.old.text())
+        except AuthError as e:
+            return _error(self.err, str(e))
+        if self.p1.text() != self.p2.text():
+            return _error(self.err, "Nove lozinke se ne poklapaju.")
+        if self.p1.text() == self.old.text():
+            return _error(self.err, "Nova lozinka mora biti različita od trenutne.")
+        try:
+            self.users.set_password(self.user.id, self.p1.text())
+        except AuthError as e:
+            return _error(self.err, str(e))
+        self.accept()
+
+
+def confirm_password(parent, users: Users, user: User, purpose: str) -> bool:
+    """Signing: the Sinoptik password is always asked, also after Windows sign-in."""
+    while True:
+        pw, ok = QInputDialog.getText(parent, "Elektronski potpis",
+                                      f"{purpose}\n\nKorisnik: {user.display}\nUnesite svoju Sinoptik lozinku:",
+                                      QLineEdit.Password)
+        if not ok:
+            return False
+        try:
+            users.authenticate(user.username, pw)
+            return True
+        except AuthError as e:
+            QMessageBox.warning(parent, "Elektronski potpis", str(e))
+
+
+def sign_in(users: Users, db, parent=None) -> User | None:
+    """Start-up: first administrator, then Windows sign-in (if allowed), else the sign-in dialog;
+    a password that must be changed is changed before the program opens."""
+    if users.count() == 0:
+        d = FirstAdminDialog(users, parent)
+        return d.user if d.exec() else None
+    if db.setting("windows_signin", "1") == "1":
+        u = users.windows_signin()
+        if u:
+            return u
+    d = LoginDialog(users, parent)
+    if not d.exec():
+        return None
+    user = d.user
+    if user.must_change:
+        c = ChangePasswordDialog(users, user, parent, forced=True)
+        if not c.exec():
+            return None
+        user = users.by_id(user.id)
+    return user
+
+
+class UserEditDialog(QDialog):
+    def __init__(self, users: Users, user: User | None = None, parent=None):
+        super().__init__(parent)
+        self.users, self.user = users, user
+        self.setWindowTitle("Novi korisnik" if user is None else f"Korisnik: {user.username}")
+        lay = QVBoxLayout(self)
+        f = QFormLayout()
+        self.username = QLineEdit(user.username if user else "")
+        self.username.setReadOnly(user is not None)
+        self.full = QLineEdit(user.full_name if user else "")
+        self.title = QLineEdit(user.title if user else "dr")
+        self.role = QComboBox()
+        for k, v in ROLES.items():
+            self.role.addItem(v, k)
+        self.role.setCurrentIndex(self.role.findData(user.role if user else "pathologist"))
+        self.win = QLineEdit(user.windows_account if user else "")
+        self.active = QCheckBox("Aktivan")
+        self.active.setChecked(user.active if user else True)
+        f.addRow("Korisničko ime:", self.username)
+        f.addRow("Ime i prezime:", self.full)
+        f.addRow("Titula:", self.title)
+        f.addRow("Uloga:", self.role)
+        f.addRow("Windows nalog:", self.win)
+        f.addRow("", self.active)
+        if user is None:
+            self.p1 = _pw()
+            f.addRow(f"Početna lozinka (min. {MIN_PASSWORD}):", self.p1)
+        lay.addLayout(f)
+        if user is None:
+            lay.addWidget(QLabel("Korisnik mora da promeni početnu lozinku pri prvoj prijavi."))
+        self.err = QLabel()
+        self.err.hide()
+        lay.addWidget(self.err)
+        bb = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
+        bb.accepted.connect(self._ok)
+        bb.rejected.connect(self.reject)
+        lay.addWidget(bb)
+
+    def _ok(self):
+        try:
+            if self.user is None:
+                self.users.create(self.username.text(), self.full.text(), self.role.currentData(), self.p1.text(),
+                                  title=self.title.text(), windows_account=self.win.text(), must_change=True)
+            else:
+                self.users.update(self.user.id, full_name=self.full.text().strip(), title=self.title.text().strip(),
+                                  role=self.role.currentData(), windows_account=self.win.text().strip() or None,
+                                  active=int(self.active.isChecked()))
+        except AuthError as e:
+            return _error(self.err, str(e))
+        self.accept()
+
+
+class UsersDialog(QDialog):
+    def __init__(self, users: Users, db, parent=None):
+        super().__init__(parent)
+        self.users, self.db = users, db
+        self.setWindowTitle("Korisnici")
+        self.resize(820, 420)
+        lay = QVBoxLayout(self)
+        self.table = QTableWidget(0, 6)
+        self.table.setHorizontalHeaderLabels(["Korisničko ime", "Ime i prezime", "Uloga", "Windows nalog", "Aktivan",
+                                              "Mora da promeni lozinku"])
+        self.table.setSelectionBehavior(QAbstractItemView.SelectRows)
+        self.table.setEditTriggers(QAbstractItemView.NoEditTriggers)
+        self.table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
+        self.table.doubleClicked.connect(self.edit)
+        lay.addWidget(self.table)
+        self.win_signin = QCheckBox("Dozvoli prijavu Windows nalogom (lozinka se i dalje traži za potpis)")
+        self.win_signin.setChecked(db.setting("windows_signin", "1") == "1")
+        self.win_signin.toggled.connect(lambda v: db.set_setting("windows_signin", "1" if v else "0"))
+        lay.addWidget(self.win_signin)
+        row = QHBoxLayout()
+        for text, slot in (("Novi korisnik", self.add), ("Izmeni", self.edit), ("Resetuj lozinku", self.reset)):
+            b = QPushButton(text)
+            b.clicked.connect(slot)
+            row.addWidget(b)
+        row.addStretch()
+        close = QPushButton("Zatvori")
+        close.clicked.connect(self.accept)
+        row.addWidget(close)
+        lay.addLayout(row)
+        self.refresh()
+
+    def refresh(self):
+        self._rows = self.users.all()
+        self.table.setRowCount(len(self._rows))
+        for i, u in enumerate(self._rows):
+            for j, v in enumerate((u.username, u.display, u.role_label, u.windows_account,
+                                   "da" if u.active else "ne", "da" if u.must_change else "ne")):
+                self.table.setItem(i, j, QTableWidgetItem(v))
+
+    def _selected(self) -> User | None:
+        r = self.table.currentRow()
+        return self._rows[r] if 0 <= r < len(self._rows) else None
+
+    def add(self):
+        if UserEditDialog(self.users, None, self).exec():
+            self.refresh()
+
+    def edit(self, *_):
+        u = self._selected()
+        if u and UserEditDialog(self.users, u, self).exec():
+            self.refresh()
+
+    def reset(self):
+        u = self._selected()
+        if not u:
+            return
+        pw, ok = QInputDialog.getText(self, "Resetovanje lozinke",
+                                      f"Nova privremena lozinka za {u.display} (min. {MIN_PASSWORD} znakova).\n"
+                                      "Korisnik će morati da je promeni pri sledećoj prijavi:", QLineEdit.Password)
+        if not ok:
+            return
+        try:
+            self.users.set_password(u.id, pw, must_change=True)
+        except AuthError as e:
+            QMessageBox.warning(self, "Resetovanje lozinke", str(e))
+            return
+        self.refresh()
+
+
+class BackupDialog(QDialog):
+    def __init__(self, manager, user: User, parent=None):
+        super().__init__(parent)
+        self.bm, self.user = manager, user
+        self.restored = False
+        self.setWindowTitle("Rezervne kopije")
+        self.resize(720, 420)
+        lay = QVBoxLayout(self)
+        row = QHBoxLayout()
+        self.folder = QLabel()
+        row.addWidget(self.folder, 1)
+        if user.can("manage"):
+            b = QPushButton("Promeni folder…")
+            b.clicked.connect(self.choose)
+            row.addWidget(b)
+        lay.addLayout(row)
+        self.state = QLabel()
+        lay.addWidget(self.state)
+        self.table = QTableWidget(0, 3)
+        self.table.setHorizontalHeaderLabels(["Datum i vreme", "Broj slučajeva", "Veličina"])
+        self.table.setSelectionBehavior(QAbstractItemView.SelectRows)
+        self.table.setEditTriggers(QAbstractItemView.NoEditTriggers)
+        self.table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
+        lay.addWidget(self.table, 1)
+        row = QHBoxLayout()
+        now = QPushButton("Napravi kopiju sada")
+        now.clicked.connect(self.backup_now)
+        row.addWidget(now)
+        if user.can("manage"):
+            r = QPushButton("Vrati izabranu kopiju…")
+            r.clicked.connect(self.restore)
+            row.addWidget(r)
+        row.addStretch()
+        close = QPushButton("Zatvori")
+        close.clicked.connect(self.accept)
+        row.addWidget(close)
+        lay.addLayout(row)
+        self.refresh()
+
+    def refresh(self):
+        f = self.bm.folder
+        self.folder.setText(f"Folder: {f}" if f else "Folder: <i>nije podešen</i>")
+        level, text = self.bm.status()
+        self.state.setText(text)
+        self.state.setStyleSheet({"ok": "color:#1e7b34", "warn": "color:#b9530b", "alarm": "color:#b3261e"}[level])
+        self._items = self.bm.list()
+        self.table.setRowCount(len(self._items))
+        for i, b in enumerate(self._items):
+            for j, v in enumerate((f"{b['at']:%d.%m.%Y. %H:%M}", "" if b["cases"] is None else str(b["cases"]),
+                                   f"{b['size'] / 1024:.0f} KB")):
+                self.table.setItem(i, j, QTableWidgetItem(v))
+
+    def choose(self):
+        from ..backup import BackupError
+        path = QFileDialog.getExistingDirectory(self, "Folder za rezervne kopije (drugi disk)",
+                                                str(self.bm.folder or ""))
+        if not path:
+            return
+        try:
+            self.bm.set_folder(path)
+        except BackupError as e:
+            QMessageBox.warning(self, "Rezervne kopije", str(e))
+        self.refresh()
+
+    def backup_now(self):
+        from ..backup import BackupError
+        try:
+            rec = self.bm.run("manual")
+            QMessageBox.information(self, "Rezervne kopije", f"Kopija je napravljena i proverena ({rec['cases']} slučajeva).")
+        except BackupError as e:
+            QMessageBox.warning(self, "Rezervne kopije", str(e))
+        self.refresh()
+
+    def restore(self):
+        from ..backup import BackupError
+        r = self.table.currentRow()
+        if not (0 <= r < len(self._items)):
+            return
+        b = self._items[r]
+        if QMessageBox.warning(self, "Vraćanje rezervne kopije",
+                               f"Zameniti trenutnu bazu kopijom od {b['at']:%d.%m.%Y. %H:%M}?\n"
+                               "Trenutna baza se prvo čuva kao posebna kopija.",
+                               QMessageBox.Yes | QMessageBox.No, QMessageBox.No) != QMessageBox.Yes:
+            return
+        try:
+            n = self.bm.restore(b["file"])
+        except BackupError as e:
+            QMessageBox.warning(self, "Vraćanje rezervne kopije", str(e))
+            return
+        self.restored = True
+        QMessageBox.information(self, "Vraćanje rezervne kopije", f"Vraćeno {n} slučajeva.")
+        self.refresh()

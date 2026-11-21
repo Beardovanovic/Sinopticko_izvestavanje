@@ -1,31 +1,55 @@
 """Main application window."""
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
-from PySide6.QtCore import QSettings, Qt, QTimer
+from PySide6.QtCore import QEvent, QObject, QSettings, Qt, QTimer
 from PySide6.QtGui import QAction, QActionGroup, QFont, QGuiApplication, QKeySequence
-from PySide6.QtWidgets import (QCompleter, QMenu, QToolButton,
+from PySide6.QtWidgets import (QApplication, QCompleter, QInputDialog, QMenu, QToolButton,
     QComboBox, QFileDialog, QFormLayout, QHBoxLayout, QLabel, QLineEdit, QListWidget,
     QListWidgetItem, QMainWindow, QMessageBox, QPlainTextEdit, QPushButton, QSplitter,
     QTabWidget, QToolBar, QVBoxLayout, QWidget,
 )
 
+from datetime import datetime
+
 from .. import export
+from ..auth import AUTO_LOCK_MINUTES, User, prepared_line, signature_line
+from ..backup import BackupError, BackupManager
 from ..db import CaseDB
 from ..calculators import EXT_KEY
 from ..engine import CATEGORY_ORDER, EXCLUDED_KEY, Protocol
 from .form import ProtocolForm
 from .notes import NotePanel
+from .auth_dialogs import BackupDialog, ChangePasswordDialog, LoginDialog, UsersDialog, confirm_password
 
 STATUS_LABEL = {"draft": "nacrt", "final": "finalizovan"}
 
 
+class _ActivityFilter(QObject):
+    """Records the time of the last keyboard / mouse activity anywhere in the program (for auto-lock)."""
+    def __init__(self, window):
+        super().__init__(window)
+        self.window = window
+
+    def eventFilter(self, obj, ev):
+        if ev.type() in (QEvent.KeyPress, QEvent.MouseButtonPress, QEvent.Wheel):
+            self.window.last_activity = datetime.now()
+        return False
+
+
 class MainWindow(QMainWindow):
-    def __init__(self, protocols: dict[str, Protocol], db: CaseDB):
+    def __init__(self, protocols: dict[str, Protocol], db: CaseDB, user: User | None = None,
+                 backups: BackupManager | None = None):
         super().__init__()
         self.protocols = protocols
         self.db = db
+        self.user = user
+        self.backups = backups or BackupManager(db)
+        self.case_row: dict = {}
+        self.last_activity = datetime.now()
+        self._locked = False
         self.settings = QSettings("IOV", "Sinoptik")
         self.case_id: int | None = None
         self.status = "draft"
@@ -39,6 +63,13 @@ class MainWindow(QMainWindow):
         self._build_ui()
         self.refresh_case_list()
         self.new_case(ask=False)
+        self._build_status_widgets()
+        if self.user is not None:
+            QApplication.instance().installEventFilter(_ActivityFilter(self))
+            self._lock_timer = QTimer(self, interval=30_000)
+            self._lock_timer.timeout.connect(self._check_idle)
+            self._lock_timer.start()
+            QTimer.singleShot(1500, self.auto_backup)
 
     # ------------------------------------------------------------------ UI
     def _build_toolbar(self):
@@ -96,10 +127,24 @@ class MainWindow(QMainWindow):
         tb.addSeparator()
         smenu = QMenu(self)
         smenu.addAction("Folder sa CAP protokolima (.docx)…", self.choose_cap_folder)
+        smenu.addAction("Rezervne kopije…", self.show_backups)
+        self.a_users = smenu.addAction("Korisnici…", self.show_users)
         sbtn = QToolButton(text="Podešavanja ▾")
         sbtn.setMenu(smenu)
         sbtn.setPopupMode(QToolButton.InstantPopup)
         tb.addWidget(sbtn)
+        if self.user is not None:
+            self.a_users.setVisible(self.user.can("manage"))
+            umenu = QMenu(self)
+            umenu.addAction("Promeni lozinku…", self.change_password)
+            umenu.addAction("Zaključaj (Ctrl+L)", self.lock, QKeySequence("Ctrl+L"))
+            ubtn = QToolButton(text=f"{self.user.display} · {self.user.role_label} ▾")
+            ubtn.setMenu(umenu)
+            ubtn.setPopupMode(QToolButton.InstantPopup)
+            tb.addSeparator()
+            tb.addWidget(ubtn)
+        else:
+            self.a_users.setVisible(False)
 
     def _build_ui(self):
         split = QSplitter()
@@ -124,7 +169,10 @@ class MainWindow(QMainWindow):
         meta = QFormLayout()
         self.f_case = QLineEdit(placeholderText="npr. 1234/26")
         self.f_pid = QLineEdit(placeholderText="Broj istorije / ID pacijenta")
-        self.f_path = QLineEdit(self.settings.value("pathologist", ""))
+        self.f_path = QLineEdit(self.user.display if self.user else self.settings.value("pathologist", ""))
+        if self.user is not None:
+            self.f_path.setReadOnly(True)
+            self.f_path.setToolTip("Popunjava se iz prijavljenog korisnika; pri finalizaciji – patolog koji potpisuje.")
         self.f_protocol = QComboBox()
         self.f_protocol.setMaxVisibleItems(30)
         self._fill_protocols()
@@ -191,9 +239,17 @@ class MainWindow(QMainWindow):
         return self.protocols[self.f_protocol.currentData(Qt.UserRole)]
 
     def meta(self) -> dict:
-        return {"case_number": self.f_case.text().strip(),
-                "patient_id": self.f_pid.text().strip(), "pathologist": self.f_path.text().strip(),
-                "status": self.status}
+        m = {"case_number": self.f_case.text().strip(),
+             "patient_id": self.f_pid.text().strip(), "pathologist": self.f_path.text().strip(),
+             "status": self.status}
+        prep = self.case_row.get("prepared_by")
+        if prep:
+            u = self.db.users.get(prep)
+            if u:
+                m["prepared"] = prepared_line(u)
+        if self.case_row.get("signature"):              # set at signing, cleared on reopen
+            m["signature"] = self.case_row["signature"]
+        return m
 
     def _set_form(self):
         if self.form is not None:
@@ -209,21 +265,40 @@ class MainWindow(QMainWindow):
         self._apply_status()
         self.update_preview()
 
+    def can(self, action: str) -> bool:
+        if self.user is None:          # tests / no users: everything allowed, as before v0.17
+            return True
+        if action == "reopen":
+            return self.user.can("reopen") or (
+                self.user.can("reopen_own") and self.case_row.get("finalized_by") == self.user.username)
+        return self.user.can(action)
+
     def _apply_status(self):
         final = self.status == "final"
+        editable = not final and self.can("edit")
         if self.form:
-            self.form.set_read_only(final)
-        for w in (self.f_case, self.f_pid, self.f_path):
-            w.setReadOnly(final)
-        self.f_protocol.setEnabled(not final)
-        self.a_save.setEnabled(not final)
-        self.a_final.setEnabled(not final)
-        self.a_suggest.setEnabled(not final)
-        self.report_btn.setEnabled(not final)
-        self.a_reopen.setEnabled(final)
-        self.a_delete.setEnabled(self.case_id is not None)
+            self.form.set_read_only(not editable)
+        for w in (self.f_case, self.f_pid):
+            w.setReadOnly(not editable)
+        if self.user is None:
+            self.f_path.setReadOnly(final)
+        self.f_protocol.setEnabled(editable)
+        self.a_save.setEnabled(editable)
+        self.a_final.setEnabled(not final and self.can("finalize"))
+        self.a_final.setToolTip("" if self.can("finalize") else "Finalizuje (potpisuje) patolog")
+        self.a_suggest.setEnabled(editable)
+        self.report_btn.setEnabled(editable)
+        self.a_reopen.setEnabled(final and self.can("reopen"))
+        self.a_new.setEnabled(self.can("edit"))
+        self.a_delete.setEnabled(self.case_id is not None and self.can("delete"))
         if final:
-            self.banner.setText("Slučaj je finalizovan – izmene nisu moguće. Za izmenu kliknite „Ponovo otvori”.")
+            who = self.case_row.get("finalized_by")
+            self.banner.setText("Slučaj je finalizovan – izmene nisu moguće."
+                                + (" Za izmenu kliknite „Ponovo otvori”." if self.can("reopen") else "")
+                                + (f"  Potpisao: {who}" if who else ""))
+            self.banner.show()
+        elif self.user is not None and not self.can("edit"):
+            self.banner.setText("Samo čitanje – nemate pravo izmene.")
             self.banner.show()
         else:
             self.banner.hide()
@@ -286,6 +361,11 @@ class MainWindow(QMainWindow):
         if ask and not self._confirm_discard():
             return
         self.case_id, self.status, self.answers = None, "draft", self._default_answers()
+        self.case_row = {}
+        if self.user is not None:
+            self.f_path.blockSignals(True)
+            self.f_path.setText("" if self.user.role == "resident" else self.user.display)
+            self.f_path.blockSignals(False)
         for w in (self.f_case, self.f_pid):
             w.blockSignals(True)
             w.clear()
@@ -316,11 +396,18 @@ class MainWindow(QMainWindow):
             QMessageBox.warning(self, "Broj slučaja", "Unesite broj slučaja pre čuvanja.")
             self.f_case.setFocus()
             return False
+        if not self.can("edit"):
+            return False
         self.settings.setValue("pathologist", meta["pathologist"])
         self.status = status
         meta["status"] = status
+        if self.user is not None and self.user.role == "resident" and status == "draft":
+            meta["prepared"] = prepared_line(self.user)
+            self.case_row["prepared_by"] = self.user.username
         text = self.protocol.render_text(self.answers, meta)
-        self.case_id = self.db.save(self.case_id, meta, self.protocol, self.answers, text, status)
+        self.case_id = self.db.save(self.case_id, meta, self.protocol, self.answers, text, status, user=self.user)
+        self.case_row.update({k: v for k, v in (self.db.get(self.case_id) or {}).items()
+                              if k in ("created_by", "prepared_by", "finalized_by")})
         self.dirty = False
         self._apply_status()
         self.refresh_case_list()
@@ -438,9 +525,20 @@ class MainWindow(QMainWindow):
             if r != QMessageBox.Yes:
                 self.right_tabs.setCurrentIndex(1)
                 return
+        if self.user is not None:
+            if not self.can("finalize"):
+                QMessageBox.information(self, "Finalizacija", "Izveštaj finalizuje (potpisuje) patolog.")
+                return
+            if not confirm_password(self, self.db.users, self.user,
+                                    "Finalizacija je elektronski potpis izveštaja."):
+                return
+            self.f_path.blockSignals(True)
+            self.f_path.setText(self.user.display)
+            self.f_path.blockSignals(False)
+            self.case_row["signature"] = signature_line(self.user)
         if self.save("final"):
             self.copy_report(silent=True)
-            self.statusBar().showMessage("Finalizovano. Izveštaj je kopiran u clipboard.", 5000)
+            self.statusBar().showMessage("Finalizovano i potpisano. Izveštaj je kopiran u clipboard.", 5000)
 
     def apply_suggestions(self):
         applied, conflicts = self.form.apply_all_suggestions()
@@ -453,10 +551,17 @@ class MainWindow(QMainWindow):
     def reopen(self):
         if self.case_id is None:
             return
-        if QMessageBox.question(self, "Ponovo otvori",
-                                "Ponovo otvoriti finalizovan slučaj radi izmene (dopune)?") != QMessageBox.Yes:
+        if not self.can("reopen"):
             return
-        self.db.reopen(self.case_id)
+        reason, ok = QInputDialog.getText(self, "Ponovo otvori",
+                                          "Razlog ponovnog otvaranja finalizovanog slučaja (upisuje se u istoriju):")
+        if not ok:
+            return
+        if not reason.strip():
+            QMessageBox.warning(self, "Ponovo otvori", "Razlog je obavezan.")
+            return
+        self.db.reopen(self.case_id, self.user, reason.strip())
+        self.case_row.pop("signature", None)
         self.status = "draft"
         self._apply_status()
         self.refresh_case_list()
@@ -468,7 +573,9 @@ class MainWindow(QMainWindow):
         if QMessageBox.question(self, "Brisanje",
                                 f"Trajno obrisati slučaj {self.f_case.text()}?") != QMessageBox.Yes:
             return
-        self.db.delete(self.case_id)
+        if not self.can("delete"):
+            return
+        self.db.delete(self.case_id, self.user)
         self.dirty = False
         self.refresh_case_list()
         self.new_case(ask=False)
@@ -521,6 +628,11 @@ class MainWindow(QMainWindow):
             QMessageBox.critical(self, "Greška", f"Protokol {c['protocol_id']} nije dostupan.")
             return
         self.case_id, self.status, self.answers = cid, c["status"], c["answers"]
+        self.case_row = {k: c.get(k) for k in ("created_by", "prepared_by", "finalized_by")}
+        if c["status"] == "final":
+            m = re.search(r"^Elektronski potpisao: .*$", c.get("report_text") or "", re.M)
+            if m:
+                self.case_row["signature"] = m.group(0)
         for w, k in ((self.f_case, "case_number"),
                      (self.f_pid, "patient_id"), (self.f_path, "pathologist")):
             w.blockSignals(True)
@@ -532,7 +644,72 @@ class MainWindow(QMainWindow):
         self._apply_status()
 
     def closeEvent(self, e):
-        if self._confirm_discard():
+        if self._locked or self._confirm_discard():
+            if self.user is not None and self.backups.folder and self.backups.needed():
+                try:
+                    self.backups.run("auto")
+                except BackupError:
+                    pass
             e.accept()
         else:
             e.ignore()
+
+    # ------------------------------------------------------------ users
+    def change_password(self):
+        if ChangePasswordDialog(self.db.users, self.user, self).exec():
+            self.statusBar().showMessage("Lozinka je promenjena.", 4000)
+
+    def show_users(self):
+        if self.user is not None and self.user.can("manage"):
+            UsersDialog(self.db.users, self.db, self).exec()
+
+    def _check_idle(self):
+        if not self._locked and (datetime.now() - self.last_activity).total_seconds() > AUTO_LOCK_MINUTES * 60:
+            self.lock()
+
+    def lock(self):
+        """Auto-lock / Ctrl+L: the open case stays as it was and unlocks with the password."""
+        if self._locked or self.user is None:
+            return
+        self._locked = True
+        d = LoginDialog(self.db.users, self, "Zaključano", locked_user=self.user)
+        ok = d.exec()
+        self._locked = False
+        self.last_activity = datetime.now()
+        if not ok:
+            if self.dirty and self.status != "final" and self.f_case.text().strip() and self.can("edit"):
+                self.save("draft")          # do not lose work when the program is closed from the lock screen
+            self._locked = True
+            self.close()
+
+    # ------------------------------------------------------------ backups
+    def _build_status_widgets(self):
+        self.backup_label = QLabel()
+        self.backup_label.setContentsMargins(8, 0, 8, 0)
+        self.statusBar().addPermanentWidget(self.backup_label)
+        self._update_backup_label()
+
+    def _update_backup_label(self):
+        level, text = self.backups.status()
+        color = {"ok": "#1e7b34", "warn": "#b9530b", "alarm": "#b3261e"}[level]
+        self.backup_label.setText(text)
+        self.backup_label.setStyleSheet(f"color: {color};" + (" font-weight: bold;" if level != "ok" else ""))
+
+    def auto_backup(self):
+        if self.backups.folder and self.backups.needed():
+            try:
+                self.backups.run("auto")
+                self.backups.export_reports()
+            except BackupError as e:
+                self.statusBar().showMessage(str(e), 8000)
+        self._update_backup_label()
+
+    def show_backups(self):
+        if self.user is None:
+            return
+        d = BackupDialog(self.backups, self.user, self)
+        d.exec()
+        self._update_backup_label()
+        if d.restored:
+            self.refresh_case_list()
+            self.new_case(ask=False)

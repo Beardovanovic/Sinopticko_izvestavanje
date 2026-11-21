@@ -4,7 +4,7 @@ Desktop aplikacija za sinoptičko izveštavanje u patologiji tumora, zasnovana n
 protokolima College of American Pathologists (CAP). Interfejs i izveštaji su na
 srpskom jeziku (latinica).
 
-**Verzija 0.16** — pregled promena po verzijama: [CHANGELOG.md](CHANGELOG.md).
+**Verzija 0.17** — pregled promena po verzijama: [CHANGELOG.md](CHANGELOG.md).
 
 Aplikacija sadrži **107 protokola** – ceo aktuelni CAP katalog (resekcije, biopsije, biomarker šabloni i obdukcija).
 
@@ -108,9 +108,43 @@ tools/capconv/               konverzija CAP .docx → JSON i srpski prevod (prev
 tests/                       automatski testovi (pytest)
 ```
 
+## Korisnici i rezervne kopije
+
+**Prijava.** Pri prvom pokretanju pravi se nalog administratora. Svaki korisnik ima svoju Sinoptik lozinku
+(najmanje 10 znakova; 5 pogrešnih pokušaja zaključava nalog na 5 minuta; nova i resetovana lozinka mora se promeniti
+pri prvoj prijavi). Korisnik povezan sa Windows nalogom prijavljuje se automatski (može se isključiti u
+Podešavanja → Korisnici), ali se za potpis uvek traži Sinoptik lozinka. Posle 15 minuta neaktivnosti program se
+zaključava (ili Ctrl+L); otvoreni slučaj ostaje kakav je.
+
+| Pravo | Administrator | Patolog | Specijalizant | Samo čitanje |
+|---|---|---|---|---|
+| Pretraga i čitanje | da | da | da | da |
+| Nacrti | da | da | da | ne |
+| Finalizacija (potpis) | da | da | ne | ne |
+| Ponovno otvaranje | da | svoje slučajeve | ne | ne |
+| Brisanje slučaja | da | ne | ne | ne |
+| Korisnici, vraćanje kopija | da | ne | ne | ne |
+
+Finalizacija je elektronski potpis: traži se lozinka, a izveštaj se završava redom
+„Elektronski potpisao: dr …, 21.11.2026. 14:30”. Nacrt specijalizanta nosi red „Pripremio: …”, a finalizuje ga
+patolog. Ponovno otvaranje traži razlog, koji se upisuje u istoriju (`audit`, sa korisnikom).
+
+**Rezervne kopije.** Podešavanja → Rezervne kopije: folder na drugom disku (nikad isti folder kao baza).
+Kopija se pravi pri prvom pokretanju u danu i pri zatvaranju ako je poslednja uspešna starija od 24 h, proverava se
+(`integrity_check` i broj slučajeva) i čuva kao `sinoptik_GGGG-MM-DD_SSMM.zip`. Čuva se najnovija kopija svakog dana
+14 dana, svake nedelje 8 nedelja, svakog meseca 12 meseci i svake godine trajno. Jednom nedeljno se svi finalizovani
+izveštaji izvoze i kao tekst + JSON (`izvestaji\GGGG-Wnn`). Status u donjem desnom uglu postaje narandžast posle
+48 h i crven posle 7 dana bez uspešne kopije. Vraćanje kopije (administrator) prvo čuva trenutnu bazu.
+
+Zakazani zadatak na računaru sa bazom (radi i kad niko ne otvori program):
+
+```
+schtasks /Create /TN "Sinoptik rezervna kopija" /SC DAILY /ST 02:00 /TR "\"C:\Program Files\Sinoptik\Sinoptik.exe\" --backup"
+```
+
 ## Baza slučajeva i rečnik varijabli
 
-Baza je SQLite fajl `%APPDATA%\IOV\Sinoptik\sinoptik.db` (šema verzije 2 od v0.16):
+Baza je SQLite fajl `%APPDATA%\IOV\Sinoptik\sinoptik.db` (šema verzije 3 od v0.17):
 - `cases` – slučaj sa kompletnim odgovorima (JSON, tačan zapis) i tekstom izveštaja; `audit` – istorija.
 - `case_values` – svaki odgovor kao poseban, indeksiran red: varijabla, originalno pitanje, kod opcije, tekst kako je
   odštampan i broj u jednoj jedinici (dužine uvek u mm). Gradi se iz JSON-a u istoj transakciji kao svako čuvanje.

@@ -260,6 +260,9 @@ class Protocol:
             s = calculators.SUMMARIES[self.summary](self, answers)
             if s:
                 lines += ["", s]
+        sign = [meta[k] for k in ("prepared", "signature") if meta.get(k)]
+        if sign:
+            lines += [""] + sign
         return "\n".join(lines).strip() + "\n"
 
 

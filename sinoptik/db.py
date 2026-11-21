@@ -16,7 +16,7 @@ from pathlib import Path
 
 from . import variables as V
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS cases (
@@ -80,6 +80,25 @@ CREATE VIRTUAL TABLE IF NOT EXISTS report_fts USING fts5(
 );
 """
 
+SCHEMA_V3 = """
+CREATE TABLE IF NOT EXISTS settings (
+    key   TEXT PRIMARY KEY,
+    value TEXT
+);
+CREATE TABLE IF NOT EXISTS backups (
+    id        INTEGER PRIMARY KEY AUTOINCREMENT,
+    at        TEXT NOT NULL,
+    file      TEXT NOT NULL,
+    size      INTEGER,
+    cases     INTEGER,
+    ok        INTEGER NOT NULL,
+    kind      TEXT,                     -- auto | manual | scheduled | pre-restore | pre-upgrade
+    message   TEXT
+);
+"""
+_V3_COLUMNS = (("cases", "created_by", "TEXT"), ("cases", "updated_by", "TEXT"), ("cases", "finalized_by", "TEXT"),
+               ("cases", "prepared_by", "TEXT"), ("audit", "user", "TEXT"), ("audit", "reason", "TEXT"))
+
 FIELDS = ("case_number", "patient_id", "pathologist")   # no patient names: cases stay anonymous
 WIDE_COLUMNS = 50                                        # variables shown as columns in the case_wide view
 
@@ -102,16 +121,23 @@ class CaseDB:
         self.variables, self.mapping = V.build(self.protocols, V.load_overrides(data_dir)) if self.protocols \
             else ({}, {})
         version = self.conn.execute("PRAGMA user_version").fetchone()[0]
-        if version < SCHEMA_VERSION:
-            if existed and self.count() and version < 2:
-                self.backup(f"pre-v{SCHEMA_VERSION}")
+        if version < SCHEMA_VERSION and existed and self.count():
+            self.backup(f"pre-v{SCHEMA_VERSION}")
+        if version < 2:
             self.conn.executescript(SCHEMA_V2)
+        if version < 3:
+            self.conn.executescript(SCHEMA_V3)
+            for table, col, typ in _V3_COLUMNS:
+                if col not in {r[1] for r in self.conn.execute(f"PRAGMA table_info({table})")}:
+                    self.conn.execute(f"ALTER TABLE {table} ADD COLUMN {col} {typ}")
+        from .auth import Users
+        self.users = Users(self.conn)
+        if version < SCHEMA_VERSION:
             self.conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
             self.conn.commit()
-            self._sync_dictionary()
+        self._sync_dictionary()
+        if version < 2:
             self.reindex_all()
-        else:
-            self._sync_dictionary()
 
     # ---------------------------------------------------------------- maintenance
     def _drop_patient_names(self) -> None:
@@ -196,40 +222,55 @@ class CaseDB:
     def count(self) -> int:
         return self.conn.execute("SELECT COUNT(*) FROM cases").fetchone()[0]
 
+    def setting(self, key: str, default: str | None = None) -> str | None:
+        r = self.conn.execute("SELECT value FROM settings WHERE key=?", (key,)).fetchone()
+        return r[0] if r and r[0] is not None else default
+
+    def set_setting(self, key: str, value: str | None) -> None:
+        with self.conn:
+            self.conn.execute("INSERT OR REPLACE INTO settings (key, value) VALUES (?,?)", (key, value))
+
     # ---------------------------------------------------------------- cases
     def save(self, case_id: int | None, meta: dict, protocol, answers: dict,
-             report_text: str, status: str = "draft") -> int:
+             report_text: str, status: str = "draft", user=None) -> int:
+        """user: auth.User of whoever saves; a resident's save marks the case as prepared by them,
+        a final save records who signed it."""
         now = _now()
+        uname = user.username if user else None
         data = {k: meta.get(k, "") for k in FIELDS}
         blob = json.dumps(answers, ensure_ascii=False)
         with self.conn:
             if case_id is None:
                 cur = self.conn.execute(
                     "INSERT INTO cases (case_number, patient_id, pathologist, protocol_id,"
-                    " protocol_version, answers, status, report_text, created_at, updated_at, finalized_at)"
-                    " VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+                    " protocol_version, answers, status, report_text, created_at, updated_at, finalized_at,"
+                    " created_by, updated_by) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
                     (*data.values(), protocol.id, protocol.version, blob,
-                     status, report_text, now, now, now if status == "final" else None))
+                     status, report_text, now, now, now if status == "final" else None, uname, uname))
                 case_id = cur.lastrowid
             else:
                 self.conn.execute(
                     "UPDATE cases SET case_number=?, patient_id=?, pathologist=?, protocol_id=?,"
-                    " protocol_version=?, answers=?, status=?, report_text=?, updated_at=?,"
-                    " finalized_at=COALESCE(finalized_at, ?) WHERE id=?",
+                    " protocol_version=?, answers=?, status=?, report_text=?, updated_at=?, updated_by=?,"
+                    " finalized_at=CASE WHEN ?='final' THEN ? ELSE finalized_at END WHERE id=?",
                     (*data.values(), protocol.id, protocol.version, blob,
-                     status, report_text, now, now if status == "final" else None, case_id))
+                     status, report_text, now, uname, status, now, case_id))
+            if user is not None and user.role == "resident":
+                self.conn.execute("UPDATE cases SET prepared_by=? WHERE id=?", (uname, case_id))
+            if status == "final":
+                self.conn.execute("UPDATE cases SET finalized_by=? WHERE id=?", (uname, case_id))
             if protocol.id not in self.protocols:
                 self.protocols[protocol.id] = protocol
             self._index_case(case_id, protocol.id, answers, {**data, "report_text": report_text})
-            self.conn.execute("INSERT INTO audit (case_id, at, action, snapshot) VALUES (?,?,?,?)",
-                              (case_id, now, "finalize" if status == "final" else "save", blob))
+            self.conn.execute("INSERT INTO audit (case_id, at, action, snapshot, user) VALUES (?,?,?,?,?)",
+                              (case_id, now, "finalize" if status == "final" else "save", blob, uname))
         return case_id
 
-    def reopen(self, case_id: int) -> None:
-        self.conn.execute("UPDATE cases SET status='draft', updated_at=? WHERE id=?", (_now(), case_id))
-        self.conn.execute("INSERT INTO audit (case_id, at, action) VALUES (?,?,?)",
-                          (case_id, _now(), "reopen"))
-        self.conn.commit()
+    def reopen(self, case_id: int, user=None, reason: str = "") -> None:
+        with self.conn:
+            self.conn.execute("UPDATE cases SET status='draft', updated_at=? WHERE id=?", (_now(), case_id))
+            self.conn.execute("INSERT INTO audit (case_id, at, action, user, reason) VALUES (?,?,?,?,?)",
+                              (case_id, _now(), "reopen", user.username if user else None, reason))
 
     def get(self, case_id: int) -> dict | None:
         row = self.conn.execute("SELECT * FROM cases WHERE id=?", (case_id,)).fetchone()
@@ -239,20 +280,20 @@ class CaseDB:
         d["answers"] = json.loads(d["answers"])
         return d
 
-    def delete(self, case_id: int) -> None:
+    def delete(self, case_id: int, user=None) -> None:
         with self.conn:
             self.conn.execute("DELETE FROM case_values WHERE case_id=?", (case_id,))
             self.conn.execute("DELETE FROM report_fts WHERE rowid=?", (case_id,))
             self.conn.execute("DELETE FROM cases WHERE id=?", (case_id,))
-            self.conn.execute("INSERT INTO audit (case_id, at, action) VALUES (?,?,?)",
-                              (case_id, _now(), "delete"))
+            self.conn.execute("INSERT INTO audit (case_id, at, action, user) VALUES (?,?,?,?)",
+                              (case_id, _now(), "delete", user.username if user else None))
 
     # ---------------------------------------------------------------- search
     def search(self, text: str = "", limit: int = 500) -> list[dict]:
         """Case number / patient ID (substring) or any word in the report (full text, diacritics ignored,
         word beginnings match: "zeludac" finds "želudac", "adeno" finds "adenokarcinom")."""
         text = text.strip()
-        cols = "id, case_number, patient_id, protocol_id, status, updated_at"
+        cols = "id, case_number, patient_id, protocol_id, status, updated_at, finalized_by"
         if not text:
             rows = self.conn.execute(f"SELECT {cols} FROM cases ORDER BY updated_at DESC LIMIT ?", (limit,))
             return [dict(r) for r in rows]
