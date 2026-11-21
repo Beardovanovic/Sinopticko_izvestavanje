@@ -1,0 +1,414 @@
+{
+ "id": "cp_skin_melanoma_15biomarker_1002",
+ "title": "Melanom – biomarkeri",
+ "report_title": "Sinoptički izveštaj: melanom – biomarkeri",
+ "source": "CAP Melanoma Biomarker 1.0.0.2",
+ "version": "1.0.0.2-sr1-auto",
+ "staging": "",
+ "summary": null,
+ "category": "Koža",
+ "kind": "Biomarkeri",
+ "cap_file": "cp-skin-melanoma-15biomarker-1002.docx",
+ "auto_converted": true,
+ "notes": {},
+ "sections": [
+  {
+   "id": "results",
+   "title": "Rezultati",
+   "items": [
+    {
+     "id": "braf_mutational_analysis",
+     "label": "Mutaciona analiza BRAF",
+     "label_en": "BRAF Mutational Analysis",
+     "type": "choice",
+     "required": false,
+     "note": "A",
+     "options": [
+      {
+       "id": "no_mutations_detected",
+       "label": "Mutacije nisu detektovane",
+       "label_en": "No mutations detected"
+      },
+      {
+       "id": "braf_v600e_mutation",
+       "label": "mutacija BRAF V600E (c.1799T>A)",
+       "label_en": "BRAF V600E (c.1799T>A) mutation"
+      },
+      {
+       "id": "braf_v600k_mutation",
+       "label": "mutacija BRAF V600K (c.1798_1799GT>AA)",
+       "label_en": "BRAF V600K (c.1798_1799GT>AA) mutation"
+      },
+      {
+       "id": "braf_v600r_mutation",
+       "label": "mutacija BRAF V600R (c.1798_1799GT>AG)",
+       "label_en": "BRAF V600R (c.1798_1799GT>AG) mutation"
+      },
+      {
+       "id": "braf_v600d_mutation",
+       "label": "mutacija BRAF V600D (c.1799_1800TG>AT)",
+       "label_en": "BRAF V600D (c.1799_1800TG>AT) mutation"
+      },
+      {
+       "id": "other_braf_mutation",
+       "label": "Druga mutacija BRAF (navesti)",
+       "label_en": "Other BRAF mutation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "nras_mutational_analysis",
+     "label": "Mutaciona analiza NRAS",
+     "label_en": "NRAS Mutational Analysis",
+     "type": "choice",
+     "required": false,
+     "note": "B",
+     "options": [
+      {
+       "id": "no_mutations_detected",
+       "label": "Mutacije nisu detektovane",
+       "label_en": "No mutations detected"
+      },
+      {
+       "id": "nras_q61r_mutation",
+       "label": "mutacija NRAS Q61R (c.182A>G)",
+       "label_en": "NRAS Q61R (c.182A>G) mutation"
+      },
+      {
+       "id": "nras_q61k_mutation",
+       "label": "mutacija NRAS Q61K (c.181C>A)",
+       "label_en": "NRAS Q61K (c.181C>A) mutation"
+      },
+      {
+       "id": "nras_q61l_mutation",
+       "label": "mutacija NRAS Q61L (c.182A>T)",
+       "label_en": "NRAS Q61L (c.182A>T) mutation"
+      },
+      {
+       "id": "nras_q61h_mutation",
+       "label": "mutacija NRAS Q61H (c.183A>T)",
+       "label_en": "NRAS Q61H (c.183A>T) mutation"
+      },
+      {
+       "id": "nras_g12r_mutation",
+       "label": "mutacija NRAS G12R (c.34G>C)",
+       "label_en": "NRAS G12R (c.34G>C) mutation"
+      },
+      {
+       "id": "nras_g12s_mutation",
+       "label": "mutacija NRAS G12S (c.34G>A)",
+       "label_en": "NRAS G12S (c.34G>A) mutation"
+      },
+      {
+       "id": "nras_g12d_mutation",
+       "label": "mutacija NRAS G12D (c.35G>A)",
+       "label_en": "NRAS G12D (c.35G>A) mutation"
+      },
+      {
+       "id": "nras_g12v_mutation",
+       "label": "mutacija NRAS G12V (c.35G>T)",
+       "label_en": "NRAS G12V (c.35G>T) mutation"
+      },
+      {
+       "id": "nras_g13r_mutation",
+       "label": "mutacija NRAS G13R (c.37G>C)",
+       "label_en": "NRAS G13R (c.37G>C) mutation"
+      },
+      {
+       "id": "nras_g13s_mutation",
+       "label": "mutacija NRAS G13S (c.37G>A)",
+       "label_en": "NRAS G13S (c.37G>A) mutation"
+      },
+      {
+       "id": "other_nras_mutation",
+       "label": "Druga mutacija NRAS (navesti)",
+       "label_en": "Other NRAS mutation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "kit_mutational_analysis",
+     "label": "Mutaciona analiza KIT",
+     "label_en": "KIT Mutational Analysis",
+     "type": "choice",
+     "required": false,
+     "note": "C",
+     "options": [
+      {
+       "id": "no_mutations_detected",
+       "label": "Mutacije nisu detektovane",
+       "label_en": "No mutations detected"
+      },
+      {
+       "id": "kit_l576p_mutation",
+       "label": "mutacija KIT L576P (c.1727T>C)",
+       "label_en": "KIT L576P (c.1727T>C) mutation"
+      },
+      {
+       "id": "kit_k642e_mutation",
+       "label": "mutacija KIT K642E (c.1924A>G)",
+       "label_en": "KIT K642E (c.1924A>G) mutation"
+      },
+      {
+       "id": "kit_v559a_mutation",
+       "label": "mutacija KIT V559A (c.1676T>C)",
+       "label_en": "KIT V559A (c.1676T>C) mutation"
+      },
+      {
+       "id": "kit_w557r_mutation",
+       "label": "mutacija KIT W557R (c.1669T>A)",
+       "label_en": "KIT W557R (c.1669T>A) mutation"
+      },
+      {
+       "id": "other_kit_mutation",
+       "label": "Druga mutacija KIT (navesti)",
+       "label_en": "Other KIT mutation (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "other_markers_tested",
+     "label": "Drugi testirani markeri",
+     "label_en": "Other Markers Tested",
+     "type": "header",
+     "required": false
+    },
+    {
+     "id": "specify_marker",
+     "label": "Navesti marker",
+     "label_en": "Specify marker",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "specify_results",
+     "label": "Navesti rezultate",
+     "label_en": "Specify results",
+     "type": "text",
+     "required": false
+    }
+   ]
+  },
+  {
+   "id": "methods",
+   "title": "Metode",
+   "items": [
+    {
+     "id": "braf_mutational_analysis_testing_method",
+     "label": "Metoda mutacione analize BRAF",
+     "label_en": "BRAF Mutational Analysis Testing Method",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "cobas_4800_braf_v600_mutation",
+       "label": "Cobas 4800 BRAF V600 test mutacije",
+       "label_en": "Cobas 4800 BRAF V600 mutation test"
+      },
+      {
+       "id": "thxid_braf_assay",
+       "label": "THxID BRAF test",
+       "label_en": "THxID BRAF assay"
+      },
+      {
+       "id": "allele_specific_real_time_poly",
+       "label": "Alel-specifični PCR / PCR u realnom vremenu",
+       "label_en": "Allele-specific/real time polymerase chain reaction"
+      },
+      {
+       "id": "direct_sanger_sequencing",
+       "label": "Direktno Sanger sekvenciranje",
+       "label_en": "Direct Sanger sequencing"
+      },
+      {
+       "id": "pyrosequencing",
+       "label": "Pirosekvenciranje",
+       "label_en": "Pyrosequencing"
+      },
+      {
+       "id": "snapshot",
+       "label": "SNaPshot",
+       "label_en": "SnapShot"
+      },
+      {
+       "id": "mass_spectrophotometry_genotyp",
+       "label": "Genotipizacija masenom spektrometrijom (Sequenom)",
+       "label_en": "Mass spectrophotometry genotyping (Sequenom)"
+      },
+      {
+       "id": "next_generation_sequencing_amp",
+       "label": "Sekvenciranje nove generacije (NGS) – amplikonski",
+       "label_en": "Next-generation sequencing – amplicon"
+      },
+      {
+       "id": "next_generation_sequencing_hyb",
+       "label": "Sekvenciranje nove generacije (NGS) – hibridno hvatanje (hybrid capture)",
+       "label_en": "Next-generation sequencing – hybrid capture"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "braf_assay_sensitivity",
+     "label": "Osetljivost testa za BRAF (navesti)",
+     "label_en": "BRAF assay sensitivity (specify)",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "nras_mutational_analysis_testing_method",
+     "label": "Metoda mutacione analize NRAS",
+     "label_en": "NRAS Mutational Analysis Testing Method",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "direct_sanger_sequencing",
+       "label": "Direktno Sanger sekvenciranje",
+       "label_en": "Direct Sanger sequencing"
+      },
+      {
+       "id": "pyrosequencing",
+       "label": "Pirosekvenciranje",
+       "label_en": "Pyrosequencing"
+      },
+      {
+       "id": "snapshot",
+       "label": "SNaPshot",
+       "label_en": "SnapShot"
+      },
+      {
+       "id": "mass_spectrophotometry_genotyp",
+       "label": "Genotipizacija masenom spektrometrijom (Sequenom)",
+       "label_en": "Mass spectrophotometry genotyping (Sequenom)"
+      },
+      {
+       "id": "next_generation_sequencing_amp",
+       "label": "Sekvenciranje nove generacije (NGS) – amplikonski",
+       "label_en": "Next-generation sequencing – amplicon"
+      },
+      {
+       "id": "next_generation_sequencing_hyb",
+       "label": "Sekvenciranje nove generacije (NGS) – hibridno hvatanje (hybrid capture)",
+       "label_en": "Next-generation sequencing – hybrid capture"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "nras_assay_sensitivity",
+     "label": "Osetljivost testa za NRAS (navesti)",
+     "label_en": "NRAS assay sensitivity (specify)",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "kit_mutational_analysis_testing_method",
+     "label": "Metoda mutacione analize KIT",
+     "label_en": "KIT Mutational Analysis Testing Method",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "direct_sanger_sequencing",
+       "label": "Direktno Sanger sekvenciranje",
+       "label_en": "Direct Sanger sequencing"
+      },
+      {
+       "id": "snapshot",
+       "label": "SNaPshot",
+       "label_en": "SnapShot"
+      },
+      {
+       "id": "mass_spectrophotometry_genotyp",
+       "label": "Genotipizacija masenom spektrometrijom (Sequenom)",
+       "label_en": "Mass spectrophotometry genotyping (Sequenom)"
+      },
+      {
+       "id": "next_generation_sequencing_amp",
+       "label": "Sekvenciranje nove generacije (NGS) – amplikonski",
+       "label_en": "Next-generation sequencing – amplicon"
+      },
+      {
+       "id": "next_generation_sequencing_hyb",
+       "label": "Sekvenciranje nove generacije (NGS) – hibridno hvatanje (hybrid capture)",
+       "label_en": "Next-generation sequencing – hybrid capture"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "kit_assay_sensitivity",
+     "label": "Osetljivost testa za KIT (navesti)",
+     "label_en": "KIT assay sensitivity (specify)",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "testing_method_for_other_markers",
+     "label": "Metoda testiranja drugih markera",
+     "label_en": "Testing Method for Other Markers",
+     "type": "header",
+     "required": false
+    },
+    {
+     "id": "specify_marker_2",
+     "label": "Navesti marker",
+     "label_en": "Specify marker",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "specify_method",
+     "label": "Navesti metodu",
+     "label_en": "Specify method",
+     "type": "text",
+     "required": false
+    },
+    {
+     "id": "comment",
+     "label": "KOMENTARI",
+     "label_en": "COMMENT(S)",
+     "type": "text",
+     "required": true
+    }
+   ]
+  }
+ ]
+}

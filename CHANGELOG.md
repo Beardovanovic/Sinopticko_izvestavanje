@@ -8,6 +8,33 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.9 — 2026-11-21
+**Kalkulatori za sve preostale TNM stavke, nedostajući CAP šabloni**
+- **Novi protokoli (105 ukupno)**: tri CAP biomarker šablona u starijem formatu koje konverter ranije nije
+  prepoznavao – Štitasta žlezda – biomarkeri, Želudac / EGJ – HER2 biomarker, Melanom – biomarkeri.
+  Time su u aplikaciji svi aktuelni CAP šabloni (povučeni šabloni bez važećeg .docx nisu dodati: ždrelo,
+  velike pljuvačne žlezde stare verzije, biopsija vagine).
+- **pN – status čvorova za sve protokole**: „nisu dostavljeni” → pNX, „svi negativni” → pN0 (štitasta: pN0a);
+  protokoli koji imaju samo pN0/pN1 dobijaju pN1 iz broja pozitivnih čvorova.
+- **Novi pT predlozi**: Vaterova ampula, perihilarni i intrahepatični žučni vodovi, apendiks (uklj. LAMN i
+  acelularni mucin), anus (veličina / susedni organi), NET duodenuma i ampule, mokraćna bešika, ureter i pijelon,
+  uretra (izbor regije + pT za penilnu/žensku i prostatnu uretru), penis (pT1a/b iz LVI, PNI i gradusa),
+  prostata (EPE, semene kesice, vrat bešike), testis (pTis–pT4, pT1a/b za čist seminom), nadbubrežna žlezda,
+  mezoteliom pleure, timus, orofarinks (HPV+ i HPV−, veličina), kožni karcinom glave i vrata (veličina, dubina),
+  jajnik / jajovod / peritoneum (pT1a–pT3c), vagina, trofoblastne neoplazme, melanom uvee (cilijarno telo i
+  horioideja: AJCC tabela kategorija veličine × zahvaćenost cilijarnog tela × ekstraokularno širenje),
+  retinoblastom, kost (regija + apendikularni skelet), filodes tumor, DCIS, medularni karcinom štitaste žlezde.
+- **Novi pN predlozi**: anus (N1a/b/c po lokalizaciji), mokraćna bešika, ureter (veličina čvora), uretra,
+  penis (ingvinalni broj, bilateralnost, karlični čvorovi, ENE), testis i RPLND (veličina mase, broj, ENE),
+  pleura i timus (po lokalizaciji), pluća (N1/N2a/N2b/N3 po stanicama i strani tumora), glava i vrat
+  (AJCC 8 sa ENE, veličinom i stranom; HPV+ orofarinks i pljuvačne žlezde po novim CAP kategorijama;
+  nazofarinks), melanom kože (sateliti, srasli čvorovi, sentinel), Merkel (pN1a(sn)), grlić i endometrijum
+  (karlični / paraaortni, makro / mikro / ITC), vulva, jajnik (≤ / > 10 mm), vagina, melanom uvee (pN1a/pN1b),
+  štitasta žlezda (centralni / lateralni nivoi), DCIS (makro/mikrometastaze).
+- Kada protokol ne nudi podkategoriju (npr. pN3b), predlog se svodi na glavnu kategoriju (pN3).
+- Konverter: podrška za stariji format CAP šablona („Reporting Template” + „RESULTS”), spajanje
+  prelomljenih zagrada u opcijama.
+
 ## v0.8 — 2026-11-21
 **FIGO predlozi, kalkulatori u svim protokolima, spojeni prošireni TNM**
 - Prošireni TNM je podrazumevano uključen, u spojenom zapisu (`pT4bN2aM1cL1V1Pn1G3R0Bd3pMMR`);

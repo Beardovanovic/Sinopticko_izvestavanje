@@ -1149,17 +1149,10 @@
     },
     {
      "id": "immunohistochemistry_testing_for_mismatc",
-     "label": "Imunohistohemijsko (IHH) testiranje mismatch repair (MMR) proteina (označiti sve koje",
-     "label_en": "Immunohistochemistry (IHC) Testing for Mismatch Repair (MMR) Proteins (select all that",
-     "type": "header",
-     "required": false
-    },
-    {
-     "id": "apply",
-     "label": "važi)",
-     "label_en": "apply)",
-     "type": "choice",
-     "required": true,
+     "label": "Imunohistohemijsko (IHH) testiranje mismatch repair (MMR) proteina",
+     "label_en": "Immunohistochemistry (IHC) Testing for Mismatch Repair (MMR) Proteins",
+     "type": "multi",
+     "required": false,
      "options": [
       {
        "id": "mlh1",
@@ -1195,7 +1188,7 @@
      "type": "choice",
      "required": true,
      "show_if": {
-      "item": "apply",
+      "item": "immunohistochemistry_testing_for_mismatc",
       "in": [
        "mlh1"
       ]
@@ -1226,7 +1219,7 @@
      "type": "choice",
      "required": true,
      "show_if": {
-      "item": "apply",
+      "item": "immunohistochemistry_testing_for_mismatc",
       "in": [
        "msh2"
       ]
@@ -1257,7 +1250,7 @@
      "type": "choice",
      "required": true,
      "show_if": {
-      "item": "apply",
+      "item": "immunohistochemistry_testing_for_mismatc",
       "in": [
        "msh6"
       ]
@@ -1288,7 +1281,7 @@
      "type": "choice",
      "required": true,
      "show_if": {
-      "item": "apply",
+      "item": "immunohistochemistry_testing_for_mismatc",
       "in": [
        "pms2"
       ]

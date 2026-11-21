@@ -1678,8 +1678,8 @@
     },
     {
      "id": "number_of_nodes_with_isolated_tumor_cell",
-     "label": "Broj čvorova sa izolovanim tumorskim ćelijama (ITC) (0,2 mm ili manje) (obavezno samo ako",
-     "label_en": "Number of Nodes with Isolated Tumor Cells (ITCs) (0.2 mm or less) (required only if",
+     "label": "Broj čvorova sa izolovanim tumorskim ćelijama (ITC) (0,2 mm ili manje)",
+     "label_en": "Number of Nodes with Isolated Tumor Cells (ITCs) (0.2 mm or less)",
      "type": "header",
      "required": true,
      "show_if": {
@@ -1687,20 +1687,8 @@
       "in": [
        "regional_lymph_nodes_present_t"
       ]
-     }
-    },
-    {
-     "id": "applicable",
-     "label": "primenljivo)",
-     "label_en": "applicable)",
-     "type": "header",
-     "required": true,
-     "show_if": {
-      "item": "regional_lymph_node_status",
-      "in": [
-       "regional_lymph_nodes_present_t"
-      ]
-     }
+     },
+     "hint": "obavezno samo ako je primenljivo"
     },
     {
      "id": "greater_than_0_2_mm_in_other_lymph_nodes",

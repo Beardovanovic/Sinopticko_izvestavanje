@@ -1222,21 +1222,8 @@
     },
     {
      "id": "number_of_nodes_with_micrometastasis_2_m",
-     "label": "Broj čvorova sa mikrometastazom 2 mm ili manje, ali više od 0,2 mm (isključuje",
-     "label_en": "Number of Nodes with Micrometastasis 2 mm or Less but Greater than 0.2 mm (excludes",
-     "type": "header",
-     "required": true,
-     "show_if": {
-      "item": "regional_lymph_node_status",
-      "in": [
-       "regional_lymph_nodes_present_t"
-      ]
-     }
-    },
-    {
-     "id": "isolated_tumor_cells",
-     "label": "izolovane tumorske ćelije)",
-     "label_en": "isolated tumor cells)",
+     "label": "Broj čvorova sa mikrometastazom 2 mm ili manje, ali većom od 0,2 mm (bez izolovanih tumorskih ćelija)",
+     "label_en": "Number of Nodes with Micrometastasis 2 mm or Less but Greater than 0.2 mm (excludes isolated tumor cells)",
      "type": "choice",
      "required": true,
      "show_if": {
@@ -1271,33 +1258,6 @@
        "input": "text"
       }
      ]
-    },
-    {
-     "id": "number_of_nodes_with_isolated_tumor_cell",
-     "label": "Broj čvorova sa izolovanim tumorskim ćelijama (0,2 mm ili manje, ili pojedinačne ćelije, ili grupe ćelija",
-     "label_en": "Number of Nodes with Isolated Tumor Cells (0.2 mm or Less, or Single Cells, or Cell Clusters",
-     "type": "header",
-     "required": true,
-     "show_if": {
-      "item": "regional_lymph_node_status",
-      "in": [
-       "regional_lymph_nodes_present_t"
-      ]
-     }
-    },
-    {
-     "id": "not_more_than_200_cells_in_a_single_node",
-     "label": "ne više od 200 ćelija na jednom preseku čvora)",
-     "label_en": "not more than 200 Cells in a Single Node Cross-section)",
-     "type": "header",
-     "required": true,
-     "show_if": {
-      "item": "regional_lymph_node_status",
-      "in": [
-       "regional_lymph_nodes_present_t"
-      ]
-     },
-     "hint": "obavezno samo ako je primenljivo"
     },
     {
      "id": "greater_than_0_2_mm_in_other_lymph_nodes",

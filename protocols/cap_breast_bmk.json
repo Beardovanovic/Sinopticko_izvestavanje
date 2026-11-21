@@ -1428,23 +1428,7 @@
        "id": "in_the_destiny_breast_04_and_0",
        "label": "U studijama DESTINY-Breast 04 i 06 „HER2 low” je bio IHH skor 1+ ili 2+ / ISH negativan, i",
        "label_en": "In the DESTINY-Breast 04 and 06 trials, \"HER2 low\" was IHC Score 1+ or 2+ / ISH negative, and"
-      }
-     ]
-    },
-    {
-     "id": "patterns_may_be_eligible_for_treatment_w",
-     "label": "obrasci mogu biti podobni za lečenje trastuzumab-derukstekanom u metastatskom stadijumu (ali oni",
-     "label_en": "patterns may be eligible for treatment with trastuzumab-deruxtecan in the metastatic setting (but those",
-     "type": "header",
-     "required": true
-    },
-    {
-     "id": "with_no_staining_ihc_null_pattern_0_are",
-     "label": "bez bojenja, IHH „null” obrazac 0, trenutno su isključeni).",
-     "label_en": "with no staining, IHC \"null\" pattern 0, are currently excluded).",
-     "type": "choice",
-     "required": true,
-     "options": [
+      },
       {
        "id": "other",
        "label": "Drugo (navesti)",
@@ -2071,23 +2055,7 @@
        "id": "asco_cap_scoring_criteria_posi",
        "label": "Kriterijumi ASCO/CAP: pozitivno (3+) = kompletno intenzivno membransko bojenje u više od 10% tumorskih ćelija; granično (2+) = slabo do umereno kompletno bojenje u više od 10% ćelija ili intenzivno kompletno bojenje u 10% ili manje ćelija; negativno (1+) = nekompletno slabo / jedva vidljivo bojenje u više od 10% ćelija; negativno (0+) = nekompletno slabo / jedva vidljivo bojenje u 10% ili manje tumorskih ćelija",
        "label_en": "ASCO / CAP scoring criteria: positive (score 3+) = complete membrane staining that is intense and greater than 10% of tumor cells; equivocal (score 2+) = weak to moderate complete membrane staining in greater than 10% of tumor cells, or complete membrane staining that is intense but within less than or equal to 10% of tumor cells; negative (score 1+) = incomplete membrane staining that is faint / barely perceptible and within greater than 10% of tumor cells; negative (score 0+) = membrane stating that is incomplete and is faint / barely perceptible and within less than or equal to 10% of tumor"
-      }
-     ]
-    },
-    {
-     "id": "cells_negative_no_staining_observed_0_ab",
-     "label": "ćelija (0+ / sa membranskim bojenjem); negativno (skor 0) = bez bojenja (0 / odsustvo membranskog",
-     "label_en": "cells (0+ / with membrane staining); negative (score 0) = no staining observed (0 / absent membrane",
-     "type": "header",
-     "required": true
-    },
-    {
-     "id": "staining_993_1000",
-     "label": "bojenje). (Wolff AC i sar., Arch Pathol Lab Med. 2023;147(9):993-1000.)",
-     "label_en": "staining). (Wolff AC, et al., Arch Pathol Lab Med. 2023 Sep 1;147(9):993-1000.)",
-     "type": "choice",
-     "required": true,
-     "options": [
+      },
       {
        "id": "other_scoring_criteria",
        "label": "Drugi kriterijumi bodovanja (navesti)",

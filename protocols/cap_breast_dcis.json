@@ -648,21 +648,8 @@
     },
     {
      "id": "number_of_lymph_nodes_with_micrometastas",
-     "label": "Broj limfnih čvorova sa mikrometastazama (više od 0,2 mm do 2 mm i/ili više",
-     "label_en": "Number of Lymph Nodes with Micrometastases (greater than 0.2 mm to 2 mm and / or greater",
-     "type": "header",
-     "required": true,
-     "show_if": {
-      "item": "regional_lymph_node_status",
-      "in": [
-       "regional_lymph_nodes_present_t"
-      ]
-     }
-    },
-    {
-     "id": "than_200_cells",
-     "label": "od 200 ćelija)",
-     "label_en": "than 200 cells)",
+     "label": "Broj limfnih čvorova sa mikrometastazama (veće od 0,2 mm do 2 mm i/ili više od 200 ćelija)",
+     "label_en": "Number of Lymph Nodes with Micrometastases (greater than 0.2 mm to 2 mm and / or greater than 200 cells)",
      "type": "choice",
      "required": true,
      "show_if": {

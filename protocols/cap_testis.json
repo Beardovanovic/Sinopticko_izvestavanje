@@ -1179,21 +1179,8 @@
     },
     {
      "id": "histologic_subtype_of_germ_cell_tumor_in",
-     "label": "Histološki podtip tumora germinativnih ćelija u zahvaćenim limfnim čvorovima (obavezno samo ako",
-     "label_en": "Histologic Subtype of Germ Cell Tumor in Involved Lymph Node(s) (required only if",
-     "type": "header",
-     "required": true,
-     "show_if": {
-      "item": "regional_lymph_node_status",
-      "in": [
-       "regional_lymph_nodes_present_t"
-      ]
-     }
-    },
-    {
-     "id": "applicable",
-     "label": "primenljivo)",
-     "label_en": "applicable)",
+     "label": "Histološki podtip tumora germinativnih ćelija u zahvaćenim limfnim čvorovima",
+     "label_en": "Histologic Subtype of Germ Cell Tumor in Involved Lymph Node(s)",
      "type": "multi",
      "required": true,
      "show_if": {
@@ -1202,6 +1189,7 @@
        "regional_lymph_nodes_present_t"
       ]
      },
+     "hint": "obavezno samo ako je primenljivo",
      "options": [
       {
        "id": "not_applicable",

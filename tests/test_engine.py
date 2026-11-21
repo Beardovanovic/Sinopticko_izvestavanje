@@ -401,3 +401,66 @@ def test_oral_and_thyroid_tnm_in_summary(protocols):
     o = protocols["hn_oral"]
     pt = _code(o, "doi_is_depth_of_invasion_and_not_tumor_t", "pT2")
     assert "pTNM" in o.render_text({"doi_is_depth_of_invasion_and_not_tumor_t": pt})
+
+
+def test_v09_remaining_protocol_calculators(protocols):
+    P = protocols
+    T = "regional_lymph_node_status"
+    pos = {T: "regional_lymph_nodes_present_t"}
+    n = lambda k, iid="number_of_lymph_nodes_with_tumor": {**pos, **_num(iid, "exact_number", str(k))}
+    # node status → pNX / pN0 for any protocol, generic pN1
+    assert _sug(P["adrenal"], {T: "not_applicable"}, "pn_category") == "pNX"
+    assert _sug(P["adrenal"], {T: "regional_lymph_nodes_present_a"}, "pn_category") == "pN0"
+    assert _sug(P["adrenal"], n(2), "pn_category") == "pN1"
+    assert _sug(P["thyroid"], {T: "regional_lymph_nodes_present_a"}, "pn_category") == "pN0a"
+    # GI / hepatobiliary
+    assert _sug(P["ampulla"], {"tumor_extent": ["invades_into_muscularis_propri", "extends_more_than_0_5_cm_into"]},
+                "pt_category") == "pT3b"
+    assert _sug(P["bileductph"], {"tumor_extent": "invades_adjacent_liver_parench"}, "pt_category") == "pT2b"
+    assert P["appendix"].suggestions({"tumor_extent": "acellular_mucin_invades_muscul"})["pt_category"][0] \
+        == "ptis_low_grade_appendiceal_muc"
+    assert _sug(P["anus"], _num("tumor_size", "greatest_dimension_in_centimet", "3"), "pt_category") == "pT2"
+    assert _sug(P["anus"], {**pos, **_num("number_of_external_iliac_nodes_with_tumo", "exact_number", "1"),
+                            "other_regional_nodal_site_with_tumor": ["right_inguinal"]}, "pn_category") == "pN1c"
+    # urinary / male genital
+    assert _sug(P["bladder"], {"tumor_extent": ["invades_deep_muscularis_propri", "invades_adjacent_structure_pro"]},
+                "pt_category") == "pT4a"
+    assert _sug(P["bladder"], n(3), "pn_category") == "pN2"
+    assert _sug(P["prostate"], {"extraprostatic_extension": "present_focal",
+                                "seminal_vesicle_invasion": "not_identified"}, "pt_category") == "pT3a"
+    assert _sug(P["testis"], {"tumor_extent": ["limited_to_testis"], "the_germinoma_family_of_tumors": "seminoma",
+                              **_num("tumor_size", "greatest_dimension_of_main_tum", "3.5")}, "pt_category") == "pT1b"
+    assert _sug(P["penis"], {"tumor_extent": ["glans_invades_lamina_propria"], "lymphatic_and_or_vascular_invasion":
+                             "present"}, "pt_category") == "pT1b"
+    assert _sug(P["urethra"], {"male": "carcinoma_of_prostatic_urethra_6"}, "pt_category") is not None
+    # thorax, H&N, skin
+    assert _sug(P["thymus"], {"site_involved_by_direct_tumor_invasion": ["mediastinal_pleura"]},
+                "pt_category") == "pT1b"
+    lung = {**n(3), "specimen_laterality": "right", "right_nodal_stations_involved": "4r_lower_paratracheal",
+            "central_nodal_stations_involved": "7_subcarinal"}
+    assert _sug(P["lung"], lung, "pn_category") == "pN2b"
+    hn = {**n(1), "laterality_of_lymph_node_with_tumor": "ipsilateral", "extranodal_extension": "not_identified",
+          **_num("specify_in_centimeters", "exact_size", "4")}
+    assert _sug(P["hn_larynx"], hn, "pn_category") == "pN2a"
+    assert _sug(P["hn_salivary_res"], {**hn, "extranodal_extension": "present"}, "pn_category") == "pN2"
+    assert _sug(P["hn_hpv_assoc_oropharynx_res"], {**n(3), "extranodal_extension": "not_identified"},
+                "pn_category") == "pN1b"
+    mel = {**n(2, "total_number_of_lymph_nodes_with_tumor"),
+           **_num("number_of_sentinel_lymph_nodes_with_tumo", "exact_number", "2")}
+    assert _sug(P["skin_inv_melanoma_res"], mel, "pn_category") == "pN2a"
+    # gynaecology, eye, bone, breast
+    assert _sug(P["vulva"], {**pos, **_num("number_of_nodes_with_metastasis_greater", "exact_number", "1")},
+                "pn_category") == "pN1b"
+    assert _sug(P["ovary_ft_perit"], {"largest_extrapelvic_peritoneal_focus": "macroscopic_2"},
+                "pt_category") == "pT3c"
+    assert _sug(P["vagina"], {"any_organ_not_selected_is_either_not_inv": "paravaginal_tissues",
+                              **_num("tumor_size", "greatest_dimension_in_centimet", "3")}, "pt_category") == "pT2b"
+    uv = {**_num("specify_in_millimeters_3", "exact_measurement", "14"),
+          **_num("specify_in_millimeters_5", "exact_measurement", "7"),
+          "other_ocular_structures_involved_by_tumo": ["ciliary_body"], "scleral_involvement": "not_identified"}
+    assert P["uvea_mel"].suggestions(uv).get("ciliary_body_and_choroid", ("",))[0].startswith("pt3b")
+    assert _sug(P["retinoblastoma"], {"other_ocular_structures_involved_by_tumo": ["choroid_massive"],
+                                      "extent_of_optic_nerve_invasion": "none_identified"}, "pt_category") == "pT3a"
+    assert _sug(P["breast_phyllodes"], {"ptnm_classification_2": "tumor_is_malignant",
+                                        **_num("tumor_size", "greatest_dimension_in_millimet", "62")},
+                "pt_category") == "pT2"

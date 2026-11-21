@@ -1050,23 +1050,10 @@
     },
     {
      "id": "distance_from_invasive_tumor_to_true_mar",
-     "label": "Udaljenost invazivnog tumora od prave površine margine (odnosi se na orijentisane preparate",
-     "label_en": "Distance from Invasive Tumor to True Margin Surface (pertinent to oriented specimens",
+     "label": "Udaljenost invazivnog tumora od prave površine margine (za orijentisane preparate sečene upravno)",
+     "label_en": "Distance from Invasive Tumor to True Margin Surface (pertinent to oriented specimens which are sectioned perpendicularly)",
      "type": "header",
      "required": false,
-     "show_if": {
-      "item": "tumor_bed_margin_status_for_invasive_tum",
-      "in": [
-       "all_tumor_bed_margins_negative"
-      ]
-     }
-    },
-    {
-     "id": "which_are_sectioned_perpendicularly",
-     "label": "koji su sečeni normalno na marginu)",
-     "label_en": "which are sectioned perpendicularly)",
-     "type": "header",
-     "required": true,
      "show_if": {
       "item": "tumor_bed_margin_status_for_invasive_tum",
       "in": [
@@ -1186,23 +1173,10 @@
     },
     {
      "id": "distance_from_non_invasive_tumor_to_true",
-     "label": "Udaljenost neinvazivnog tumora od prave površine margine (odnosi se na orijentisane preparate",
-     "label_en": "Distance from Non-invasive Tumor to True Margin Surface (pertinent to oriented specimens",
+     "label": "Udaljenost neinvazivnog tumora od prave površine margine (za orijentisane preparate sečene upravno)",
+     "label_en": "Distance from Non-invasive Tumor to True Margin Surface (pertinent to oriented specimens which are sectioned perpendicularly)",
      "type": "header",
      "required": false,
-     "show_if": {
-      "item": "tumor_bed_margin_status_for_non_invasive",
-      "in": [
-       "all_tumor_bed_margins_negative"
-      ]
-     }
-    },
-    {
-     "id": "which_are_sectioned_perpendicularly_2",
-     "label": "koji su sečeni normalno na marginu)",
-     "label_en": "which are sectioned perpendicularly)",
-     "type": "header",
-     "required": true,
      "show_if": {
       "item": "tumor_bed_margin_status_for_non_invasive",
       "in": [

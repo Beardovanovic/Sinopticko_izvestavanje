@@ -1780,6 +1780,47 @@
        "label": "Ne može se odrediti (objasniti)",
        "label_en": "Cannot be determined (explain)",
        "input": "text"
+      },
+      {
+       "id": "exact_number_2",
+       "label": "Tačan broj",
+       "label_en": "Exact number",
+       "input": "number"
+      },
+      {
+       "id": "at_least_2",
+       "label": "Najmanje",
+       "label_en": "At least",
+       "input": "number"
+      },
+      {
+       "id": "cannot_be_determined_2",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      },
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "exact_number_3",
+       "label": "Tačan broj",
+       "label_en": "Exact number",
+       "input": "number"
+      },
+      {
+       "id": "at_least_3",
+       "label": "Najmanje",
+       "label_en": "At least",
+       "input": "number"
+      },
+      {
+       "id": "cannot_be_determined_3",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
       }
      ]
     },
@@ -1817,72 +1858,15 @@
      ]
     },
     {
-     "id": "total_number_of_para_aortic_nodes_with_m_2",
-     "label": "Ukupan broj paraaortnih čvorova sa mikrometastazom (više od 0,2 mm do 2 mm",
-     "label_en": "Total Number of Para-aortic Nodes with Micrometastasis (greater than 0.2 mm up to 2 mm",
-     "type": "header",
-     "required": true
-    },
-    {
-     "id": "and_or_greater_than_200_cells",
-     "label": "i/ili više od 200 ćelija) (sentinel i nesentinel)",
-     "label_en": "and / or greater than 200 cells) (sentinel and non-sentinel)",
-     "type": "choice",
-     "required": true,
-     "options": [
-      {
-       "id": "exact_number",
-       "label": "Tačan broj",
-       "label_en": "Exact number",
-       "input": "number"
-      },
-      {
-       "id": "at_least",
-       "label": "Najmanje",
-       "label_en": "At least",
-       "input": "number"
-      },
-      {
-       "id": "cannot_be_determined",
-       "label": "Ne može se odrediti (objasniti)",
-       "label_en": "Cannot be determined (explain)",
-       "input": "text"
-      },
-      {
-       "id": "not_applicable",
-       "label": "Nije primenljivo",
-       "label_en": "Not applicable"
-      },
-      {
-       "id": "exact_number_2",
-       "label": "Tačan broj",
-       "label_en": "Exact number",
-       "input": "number"
-      },
-      {
-       "id": "at_least_2",
-       "label": "Najmanje",
-       "label_en": "At least",
-       "input": "number"
-      },
-      {
-       "id": "cannot_be_determined_2",
-       "label": "Ne može se odrediti (objasniti)",
-       "label_en": "Cannot be determined (explain)",
-       "input": "text"
-      }
-     ]
-    },
-    {
      "id": "number_of_para_aortic_sentinel_nodes_wit_2",
      "label": "Broj paraaortnih sentinel čvorova sa mikrometastazom",
      "label_en": "Number of Para-aortic Sentinel Nodes with Micrometastasis",
      "type": "choice",
      "required": false,
      "show_if": {
-      "item": "and_or_greater_than_200_cells",
+      "item": "total_number_of_para_aortic_nodes_with_m",
       "in": [
-       "cannot_be_determined"
+       "cannot_be_determined_2"
       ]
      },
      "options": [
@@ -1913,9 +1897,9 @@
      "type": "choice",
      "required": false,
      "show_if": {
-      "item": "and_or_greater_than_200_cells",
+      "item": "total_number_of_para_aortic_nodes_with_m",
       "in": [
-       "cannot_be_determined_2"
+       "cannot_be_determined_3"
       ]
      },
      "options": [

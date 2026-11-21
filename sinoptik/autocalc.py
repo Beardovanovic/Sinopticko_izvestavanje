@@ -1,4 +1,4 @@
-"""Protocol-specific calculators for the CAP-converted protocols (v0.8).
+"""Protocol-specific calculators for the CAP-converted protocols (v0.8, extended in v0.9).
 
 Every rule only SUGGESTS an answer (the pathologist confirms it with "Primeni"),
 exactly like the hand-made breast / colon calculators.
@@ -78,6 +78,9 @@ def resolve(item, value):
         lab = (o.label_en or o.label or "")
         if lab.split(":")[0].strip() == value:
             return o.id
+    m = re.match(r"^(y?r?p[TNM]\d)[a-z]+(\(.*\))?$", value)
+    if m:                       # subcategory not offered by this protocol → its main category
+        return resolve(item, m.group(1))
     return None
 
 
@@ -891,6 +894,906 @@ for _pid, _target in (("prostate", "grade"), ("prostate_turp", "grade"),
     RULES.setdefault(_pid, {})[_target] = isup_from_gleason(_target)
 
 
+# ================================================================== v0.9: remaining protocols
+def has(p, iid):
+    try:
+        p.item(iid)
+        return True
+    except KeyError:
+        return False
+
+
+def _present(a, iid):
+    return any(x.startswith("present") for x in _sel(a, iid))
+
+
+def count_of(a, p, iid):
+    """Number entered for an exact / at-least count item (None if not given)."""
+    if not has(p, iid):
+        return None
+    v = _one(a, iid)
+    if v is None or not v.startswith(("exact_number", "at_least")):
+        return None
+    return num(a, p, iid, v)
+
+
+_COUNT_IDS = ("number_of_lymph_nodes_with_tumor", "total_number_of_lymph_nodes_with_tumor",
+              "number_of_nodes_with_tumor", "number_of_regional_lymph_nodes_with_tumo")
+
+
+def node_count(a, p):
+    for iid in _COUNT_IDS:
+        n = count_of(a, p, iid)
+        if n is not None:
+            return n
+    return None
+
+
+def size_cm(a, p, iid="tumor_size"):
+    """Greatest dimension in cm (converts the millimetre options)."""
+    if not has(p, iid):
+        return None
+    v = _one(a, iid)
+    s = num(a, p, iid)
+    if s is None:
+        return None
+    return s / 10 if v and "millimet" in v else s
+
+
+def node_size_cm(a, p):
+    """Largest nodal deposit / node in cm (the 'Specify in Centimeters' items)."""
+    vals = [num(a, p, iid) for iid in ("specify_in_centimeters", "specify_in_centimeters_2") if has(p, iid)]
+    vals = [v for v in vals if v is not None]
+    return max(vals) if vals else None
+
+
+def pt_ranked(item_id, mapping, why="Na osnovu proširenosti tumora"):
+    """Like pt_from_extent; a prefix ending in '$' must match the option id exactly."""
+    def fn(a, p):
+        chosen = _sel(a, item_id)
+        best = None
+        for prefix, code in mapping:
+            hit = (prefix[:-1] in chosen) if prefix.endswith("$") else any(c.startswith(prefix) for c in chosen)
+            if hit:
+                best = code
+        return (best, why) if best else None
+    return fn
+
+
+def _cuts(s, cuts):
+    for mx, code in cuts:
+        if mx is None or s <= mx:
+            return code
+    return None
+
+
+def pn_counts(cuts, why="Broj limfnih čvorova sa tumorom"):
+    def fn(a, p):
+        n = node_count(a, p)
+        if n is None:
+            return None
+        if n == 0:
+            return "pN0", f"{why}: 0"
+        return _cuts(n, cuts), f"{why}: {int(n)}"
+    return fn
+
+
+# ------------------------------------------------------------------ status / generic pN
+def with_status(fn, item):
+    """Regional lymph node status first (no nodes → pNX, all negative → pN0), then the rule."""
+    neg = "pN0a" if any(o.code == "pN0a" for o in item.options) else "pN0"
+
+    def g(a, p):
+        st = _one(a, "regional_lymph_node_status")
+        if st == "not_applicable":
+            return "pNX", "Regionalni limfni čvorovi nisu dostavljeni niti nađeni"
+        if st and st.startswith("regional_lymph_nodes_present_a"):
+            return neg, "Svi pregledani limfni čvorovi bez tumora"
+        return fn(a, p) if fn else None
+    return g
+
+
+def generic_pn(item):
+    codes = {(o.code or "") for o in item.options}
+    simple = {c for c in codes if c} <= {"pNX", "pN0", "pN1", "pN0(i+)"}
+
+    def fn(a, p):
+        n = node_count(a, p)
+        if n is None:
+            return None
+        if n == 0:
+            return "pN0", "Broj limfnih čvorova sa tumorom: 0"
+        if simple:
+            return "pN1", f"Broj limfnih čvorova sa tumorom: {int(n)} (svaka regionalna metastaza = pN1)"
+        return None
+    return fn
+
+
+# ------------------------------------------------------------------ GI / hepatobiliary
+AMPULLA_EXT = [("carcinoma_in_situ", "pTis"), ("limited_to_ampulla", "pT1a"), ("invades_beyond_sphincter", "pT1b"),
+               ("invades_into_duodenal_submucos", "pT1b"), ("invades_into_muscularis_propri", "pT2"),
+               ("directly_invades_pancreas", "pT3a"), ("extends_more_than_0_5", "pT3b"),
+               ("extends_into_peripancreatic", "pT3b"), ("extends_into_periduodenal", "pT3b"),
+               ("extends_into_duodenal_serosa", "pT3b"), ("invades_other_adjacent_organ_o_5$", "pT4"),
+               ("invades_other_adjacent_organ_o_6$", "pT4"), ("invades_other_adjacent_organ_o_7$", "pT4")]
+
+BILEPH_EXT = [("no_invasion", "pTis"), ("confined_to_bile_duct", "pT1"), ("invades_connective_tissue", "pT2a"),
+              ("invades_adjacent_liver", "pT2b"), ("invades_unilateral_branches", "pT3"),
+              ("invades_main_portal_vein", "pT4"), ("invades_common_hepatic_artery", "pT4"),
+              ("invades_second_order_biliary_r_2$", "pT4")]
+
+APPENDIX_EXT = [("tumor_invades_lamina_propria", "ptis_carcinoma_in_situ"),
+                ("acellular_mucin_invades_submuc", "ptis_low_grade_appendiceal_muc"),
+                ("acellular_mucin_invades_muscul", "ptis_low_grade_appendiceal_muc"),
+                ("tumor_invades_submucosa", "pT1"), ("tumor_invades_muscularis_propr", "pT2"),
+                ("acellular_mucin_invades_subser", "pT3"), ("tumor_invades_through_muscular", "pT3"),
+                ("acellular_mucin_invades_viscer", "pT4a"), ("tumor_invades_visceral_periton", "pT4a"),
+                ("tumor_directly_invades_adjacen", "pT4b")]
+
+
+def bileductih_pt(a, p):
+    ext = _sel(a, "tumor_extent")
+    if any(x.startswith("directly_invades_adjacent") for x in ext):
+        return "pT4", "Direktna invazija lokalnih ekstrahepatičnih struktura"
+    if "involves_visceral_peritoneal_s" in ext:
+        return "pT3", "Probijanje visceralnog peritoneuma"
+    if "confined_to_intrahepatic_bile" in ext and len(ext) == 1:
+        return "pTis", "Karcinom in situ / displazija visokog stepena"
+    lvi = _one(a, "lymphatic_and_or_vascular_invasion")
+    multi = _one(a, "tumor_focality") == "multiple_tumors"
+    if lvi == "present" or multi:
+        return "pT2", "Intrahepatična vaskularna invazija ili multipli tumori"
+    if "confined_to_hepatic_parenchyma" in ext:
+        s = size_cm(a, p)
+        if s is None or lvi != "not_identified":
+            return "pT1", "Ograničen na jetru, bez vaskularne invazije"
+        return ("pT1a" if s <= 5 else "pT1b"), f"Solitaran tumor {_fmt(s)} cm, bez vaskularne invazije"
+    return None
+
+
+def anus_pt(a, p):
+    if any(x.startswith("directly_invades_adjacent") for x in _sel(a, "tumor_extent")):
+        return "pT4", "Invazija susednih organa (vagina, uretra, bešika)"
+    s = size_cm(a, p)
+    if s is None:
+        return None
+    return _cuts(s, [(2, "pT1"), (5, "pT2"), (None, "pT3")]), f"Najveća dimenzija {_fmt(s)} cm"
+
+
+def anus_pn(a, p):
+    ext = count_of(a, p, "number_of_external_iliac_nodes_with_tumo") or 0
+    other = {x for x in _sel(a, "other_regional_nodal_site_with_tumor")
+             if x not in ("not_applicable", "cannot_be_determined", "other")}
+    if ext and other:
+        return "pN1c", "Spoljašnji ilijačni + drugi N1a čvorovi"
+    if ext:
+        return "pN1b", "Metastaze u spoljašnjim ilijačnim čvorovima"
+    if other:
+        return "pN1a", "Ingvinalni, mezorektalni, gornji rektalni, unutrašnji ilijačni ili obturatorni čvorovi"
+    n = node_count(a, p)
+    if n == 0:
+        return "pN0", "Broj limfnih čvorova sa tumorom: 0"
+    return None
+
+
+def duodamp_net_pt(a, p):
+    ext = _sel(a, "tumor_extent")
+    s = size_cm(a, p)
+    for side in ("duodenal_tumor", "ampullary_tumor"):
+        sel = {x for x in ext if x.startswith(side + "_")}
+        if not sel:
+            continue
+        if any(x.endswith(("viscer", "other_o", "other")) for x in sel):
+            return "pT4", "Invazija visceralnog peritoneuma ili drugih organa"
+        if any("pancre" in x or "peripa" in x for x in sel):
+            return "pT3", "Invazija pankreasa ili peripankreasnog masnog tkiva"
+        if side == "duodenal_tumor":
+            if "duodenal_tumor_invades_muscula" in sel or (s and s > 1):
+                return "pT2", "Invazija muscularis propria ili tumor > 1 cm"
+            if s is not None:
+                return "pT1", f"Mukoza/submukoza, {_fmt(s)} cm"
+        else:
+            if sel & {"ampullary_tumor_invades_throug", "ampullary_tumor_invades_throug_2"} or (s and s > 1):
+                return "pT2", "Prodor kroz sfinkter u submukozu/muscularis propria duodenuma ili tumor > 1 cm"
+            if "ampullary_tumor_confined_withi" in sel and s is not None:
+                return "pT1", f"Ograničen na Odijev sfinkter, {_fmt(s)} cm"
+    return None
+
+
+# ------------------------------------------------------------------ urinary / male genital
+BLADDER_EXT = [("noninvasive_papillary", "pTa"), ("urothelial_carcinoma_in_situ", "pTis"),
+               ("invades_lamina_propria", "pT1"), ("invades_superficial_muscularis", "pT2a"),
+               ("invades_deep_muscularis", "pT2b"), ("invades_perivesical_soft_tissu$", "pT3a"),
+               ("invades_perivesical_soft_tissu_2$", "pT3b"), ("invades_adjacent_structure$", "pT4"),
+               ("invades_adjacent_structure_rec", "pT4"), ("invades_adjacent_structure_adn", "pT4"),
+               ("invades_adjacent_structure_oth", "pT4"), ("invades_adjacent_structure_pro", "pT4a"),
+               ("invades_adjacent_structure_sem", "pT4a"), ("invades_adjacent_structure_ute", "pT4a"),
+               ("invades_adjacent_structure_vag", "pT4a"), ("invades_adjacent_structure_pel", "pT4b"),
+               ("invades_adjacent_structure_abd", "pT4b")]
+
+URETER_EXT = [("non_invasive_papillary", "pTa"), ("carcinoma_in_situ", "pTis"), ("invades_subepithelial", "pT1"),
+              ("invades_muscularis$", "pT2"), ("invades_beyond_muscularis", "pT3"), ("invades_adjacent_organs", "pT4")]
+
+
+def bladder_pn(a, p):
+    n = node_count(a, p)
+    if n is None:
+        return None
+    if n == 0:
+        return "pN0", "Broj limfnih čvorova sa tumorom: 0"
+    if n == 1:
+        return "pN1", "Jedan čvor u maloj karlici (ako je zajednički ilijačni → pN3)"
+    return "pN2", f"{int(n)} čvorova u maloj karlici (ako je zahvaćen zajednički ilijačni → pN3)"
+
+
+def ureter_pn(a, p):
+    n = node_count(a, p)
+    if n is None:
+        return None
+    if n == 0:
+        return "pN0", "Broj limfnih čvorova sa tumorom: 0"
+    if n > 1:
+        return "pN2", f"Multipli čvorovi sa tumorom ({int(n)})"
+    s = node_size_cm(a, p)
+    if s is None:
+        return None
+    return ("pN1" if s <= 2 else "pN2"), f"Jedan čvor, {_fmt(s)} cm"
+
+
+_URETHRA_PENILE = {"": "pTa", "_2": "pTis", "_3": "pT1", "_4": "pT2", "_5": "pT2", "_7": "pT3",
+                   "_8": "pT4", "_9": "pT4", "_10": "pT4"}
+_URETHRA_PROST = {"": "pTa", "_2": "pTis", "_3": "pTis", "_4": "pT1", "_5": "pT2", "_6": "pT3",
+                  "_7": "pT4", "_8": "pT4", "_9": "pT4"}
+_URETHRA_FEMALE = {"noninvasive_urothelial_papilla": "pTa", "carcinoma_in_situ": "pTis",
+                   "invades_subepithelial_connecti": "pT1", "invades_adjacent_structure_per": "pT2",
+                   "invades_adjacent_structure_ant": "pT3", "invades_adjacent_structure_uri": "pT4",
+                   "invades_adjacent_structure_rec": "pT4"}
+
+
+def _urethra_code(a, prostatic):
+    m = _one(a, "male") or ""
+    base = "carcinoma_of_prostatic_urethra" if prostatic else "carcinoma_of_penile_and_bulbom"
+    if m.startswith(base):
+        return (_URETHRA_PROST if prostatic else _URETHRA_PENILE).get(m[len(base):])
+    if not prostatic:
+        return _URETHRA_FEMALE.get(_one(a, "female") or "")
+    return None
+
+
+def urethra_region(a, p):
+    m = _one(a, "male") or ""
+    if m.startswith("carcinoma_of_prostatic_urethra"):
+        return "for_the_prostatic_urethra", "Karcinom prostatne uretre"
+    if m.startswith("carcinoma_of_penile") or _one(a, "female"):
+        return "for_the_male_penile_urethra_an", "Penilna / bulbomembranozna ili ženska uretra"
+    return None
+
+
+def urethra_pt(prostatic):
+    def fn(a, p):
+        c = _urethra_code(a, prostatic)
+        return (c, "Na osnovu proširenosti tumora") if c else None
+    return fn
+
+
+PENIS_EXT = [("glans_penile_intraepithelial", "pTis"), ("foreskin_penile_intraepithelia", "pTis"),
+             ("glans_invades_lamina", "pT1"), ("foreskin_invades_lamina", "pT1"), ("foreskin_invades_dartos", "pT1"),
+             ("foreskin_invades_dermis", "pT1"), ("shaft_or_body_invades_dermis", "pT1"),
+             ("shaft_or_body_invades_dartos", "pT1"), ("glans_invades_corpus_spongiosu", "pT2"),
+             ("glans_invades_tunica_albuginea", "pT3"), ("glans_invades_corpus_cavernosu", "pT3"),
+             ("shaft_or_body_invades_tunica_a", "pT3"), ("shaft_or_body_invades_corpus_c", "pT3"),
+             ("extension_beyond_penis_invades_2$", "pT4")]
+
+
+def penis_pt(a, p):
+    r = pt_ranked("tumor_extent", PENIS_EXT)(a, p)
+    if not r or r[0] != "pT1":
+        return r
+    lvi, pni = _one(a, "lymphatic_and_or_vascular_invasion"), _one(a, "perineural_invasion")
+    g3 = (_one(a, "histologic_grade") or "").startswith("g3")
+    if "present" in (lvi, pni) or g3:
+        return "pT1b", "Subepitelna invazija uz LVI, PNI ili G3"
+    if lvi == "not_identified" and pni == "not_identified" and _one(a, "histologic_grade"):
+        return "pT1a", "Subepitelna invazija bez LVI/PNI, nije G3"
+    return r
+
+
+def penis_pn(a, p):
+    sites = _sel(a, "nodal_site_with_tumor")
+    if _present(a, "extranodal_extension") or "pelvic" in sites:
+        return "pN3", "Ekstranodalno širenje ili metastaze u karličnim čvorovima"
+    n = count_of(a, p, "number_of_inguinal_lymph_nodes_with_tumo")
+    if n is None:
+        n = node_count(a, p)
+    if n is None:
+        return None
+    if n == 0:
+        return "pN0", "Broj limfnih čvorova sa tumorom: 0"
+    if n >= 3 or _one(a, "laterality_of_inguinal_lymph_node_with_t") == "bilateral":
+        return "pN2", f"{int(n)} ingvinalna čvora ili bilateralno, bez ENE"
+    return "pN1", f"{int(n)} unilateralni ingvinalni čvor(a), bez ENE"
+
+
+def prostate_pt(a, p):
+    sv = _one(a, "seminal_vesicle_invasion") or ""
+    if sv.startswith("present"):
+        return "pT3b", "Invazija semenih kesica"
+    epe = _one(a, "extraprostatic_extension") or ""
+    if epe.startswith("present") or _one(a, "urinary_bladder_neck_invasion") == "present":
+        return "pT3a", "Ekstraprostatsko širenje ili mikroskopska invazija vrata bešike"
+    if epe == "not_identified" and sv in ("not_identified", "no_seminal_vesicle_present"):
+        return "pT2", "Tumor ograničen na prostatu"
+    return None
+
+
+def testis_pt(a, p):
+    ext = _sel(a, "tumor_extent")
+    if not ext:
+        return None
+    if "invades_scrotum" in ext:
+        return "pT4", "Invazija skrotuma"
+    if "invades_spermatic_cord" in ext:
+        return "pT3", "Direktna invazija semenične vrpce"
+    if ext & {"invades_hilar_soft_tissue", "invades_epididymis", "invades_through_tunica_albugin"} \
+            or _one(a, "lymphatic_and_or_vascular_invasion") == "present":
+        return "pT2", "LVI ili invazija hilusa, epididimisa ili kroz tunicu albugineu"
+    if ext <= {"germ_cell_neoplasia_in_situ_on"}:
+        return "ptis_germ_cell_neoplasia_in_si", "Samo germinativna neoplazija in situ"
+    if ext <= {"limited_to_testis", "invades_rete_testis"}:
+        sem = (_one(a, "the_germinoma_family_of_tumors") or "").startswith("seminoma")
+        others = any(_one(a, i) for i in ("non_seminomatous_germ_cell_tumors", "mixed_germ_cell_tumors"))
+        s = num(a, p, "tumor_size")
+        if sem and not others and s is not None:
+            return ("pT1a" if s < 3 else "pT1b"), f"Čist seminom, {_fmt(s)} cm, bez LVI"
+        return "pT1", "Ograničen na testis (uklj. rete testis), bez LVI"
+    return None
+
+
+def testis_pn(count_ids):
+    def fn(a, p):
+        n = None
+        for iid in count_ids:
+            n = count_of(a, p, iid)
+            if n is not None:
+                break
+        if n is None:
+            return None
+        if n == 0:
+            return "pN0", "Broj limfnih čvorova sa tumorom: 0"
+        s = node_size_cm(a, p)
+        if s is not None and s > 5:
+            return "pN3", f"Čvorna masa {_fmt(s)} cm"
+        if (s is not None and s > 2) or n > 5 or _present(a, "extranodal_extension"):
+            return "pN2", "Masa 2–5 cm, više od 5 pozitivnih čvorova ili ENE"
+        if s is not None:
+            return "pN1", f"Masa ≤ 2 cm, {int(n)} čvor(a)"
+        return None
+    return fn
+
+
+def adrenal_pt(a, p):
+    ext = _sel(a, "site_involved_by_direct_tumor_extension")
+    if ext & {"kidney", "pancreas", "liver", "spleen", "diaphragm", "stomach", "large_blood_vessels",
+              "other_adjacent_organs_and_stru"}:
+        return "pT4", "Invazija susednih organa ili velikih krvnih sudova"
+    if "peri_adrenal_adipose_tissue" in ext:
+        return "pT3", "Invazija periadrenalnog masnog tkiva"
+    s = size_cm(a, p)
+    if s is None:
+        return None
+    return ("pT1" if s <= 5 else "pT2"), f"{_fmt(s)} cm, bez ekstraadrenalne invazije"
+
+
+# ------------------------------------------------------------------ thorax
+PLEURA_EXT = [("limited_to_parietal_pleura", "pT1"), ("all_ipsilateral_pleural", "pT1"),
+              ("diaphragmatic_muscle", "pT2"), ("lung_parenchyma", "pT2"), ("endothoracic_fascia", "pT3"),
+              ("mediastinal_fat", "pT3"), ("soft_tissues_of_chest_wall_in", "pT3"),
+              ("into_but_not_through_the_peric", "pT3"), ("soft_tissues_of_chest_wall_dif", "pT4"),
+              ("rib", "pT4"), ("mediastinal_organ", "pT4")]
+
+THYMUS_EXT = [("tumor_limited_to_the_thymus", "pT1a"), ("mediastinal_fat", "pT1a"), ("mediastinal_pleura", "pT1b"),
+              ("pericardium", "pT2"), ("phrenic_nerve", "pT3"), ("lung_involved", "pT3"),
+              ("brachiocephalic_vein", "pT3"), ("superior_vena_cava", "pT3"), ("chest_wall", "pT3"),
+              ("extrapericardial_pulmonary", "pT3"), ("ascending_aorta", "pT4"), ("aortic_arch", "pT4"),
+              ("descending_aorta", "pT4"), ("arch_vessels", "pT4"), ("intrapericardial_pulmonary", "pT4"),
+              ("myocardium", "pT4"), ("trachea", "pT4"), ("esophagus", "pT4")]
+
+
+def pleura_pn(a, p):
+    s = _sel(a, "nodal_site_with_tumor")
+    if s & {"contralateral_mediastinal", "supraclavicular"}:
+        return "pN2", "Kontralateralni medijastinalni ili supraklavikularni čvorovi"
+    if s & {"bronchopulmonary", "hilar", "ipsilateral_mediastinal"}:
+        return "pN1", "Ipsilateralni bronhopulmonalni, hilusni ili medijastinalni čvorovi"
+    return ("pN0", "Broj limfnih čvorova sa tumorom: 0") if node_count(a, p) == 0 else None
+
+
+def thymus_pn(a, p):
+    s = _sel(a, "nodal_site_with_tumor")
+    if s & {"deep_intrathoracic", "cervical"}:
+        return "pN2", "Duboki intratorakalni ili cervikalni čvorovi"
+    if "anterior" in s:
+        return "pN1", "Prednji (peritimusni) čvorovi"
+    return ("pN0", "Broj limfnih čvorova sa tumorom: 0") if node_count(a, p) == 0 else None
+
+
+def lung_pn(a, p):
+    side = _one(a, "specimen_laterality")
+    stations = [x for iid in ("right_nodal_stations_involved", "central_nodal_stations_involved",
+                              "left_nodal_stations_involved") for x in _sel(a, iid)]
+    if not stations:
+        return ("pN0", "Broj limfnih čvorova sa tumorom: 0") if node_count(a, p) == 0 else None
+    if side not in ("right", "left"):
+        return None
+    me = side[0]
+    n2, n1 = set(), False
+    for st in stations:
+        m = re.match(r"(\d+)([a-z]?)", st)
+        if not m:
+            continue
+        no, lat = int(m.group(1)), m.group(2)
+        if no == 1 or (lat in ("r", "l") and lat != me):
+            return "pN3", f"Stanica {st.split('_')[0].upper()} – kontralateralna ili skalenska/supraklavikularna"
+        if no >= 10:
+            n1 = True
+        else:
+            n2.add(st.split("_")[0])
+    if len(n2) > 1:
+        return "pN2b", f"Više N2 stanica ({', '.join(sorted(x.upper() for x in n2))})"
+    if n2:
+        return "pN2a", f"Jedna N2 stanica ({next(iter(n2)).upper()})"
+    if n1:
+        return "pN1", "Samo ipsilateralni hilusni / intrapulmonalni čvorovi"
+    return None
+
+
+# ------------------------------------------------------------------ head & neck
+def hn_pn(a, p):
+    """AJCC 8 pathological N for HPV-unrelated head & neck carcinoma."""
+    n = node_count(a, p)
+    if n is None:
+        return None
+    if n == 0:
+        return "pN0", "Broj limfnih čvorova sa tumorom: 0"
+    lat = _one(a, "laterality_of_lymph_node_with_tumor")
+    ene = _present(a, "extranodal_extension")
+    s = node_size_cm(a, p)
+    if lat is None or (s is None and not ene):
+        return None
+    sz = f", {_fmt(s)} cm" if s is not None else ""
+    if ene:
+        if n == 1 and lat == "ipsilateral" and s is not None and s <= 3:
+            return "pN2a", f"Jedan ipsilateralni čvor ≤ 3 cm sa ENE{sz}"
+        return "pN3b", "ENE (osim jednog ipsilateralnog čvora ≤ 3 cm)"
+    if s is not None and s > 6:
+        return "pN3a", f"Metastaza > 6 cm bez ENE{sz}"
+    if lat in ("contralateral", "bilateral"):
+        return "pN2c", f"Kontralateralni / bilateralni čvorovi ≤ 6 cm bez ENE{sz}"
+    if n > 1:
+        return "pN2b", f"Multipli ipsilateralni čvorovi ≤ 6 cm bez ENE{sz}"
+    if s is None:
+        return None
+    return ("pN1" if s <= 3 else "pN2a"), f"Jedan ipsilateralni čvor bez ENE{sz}"
+
+
+def hpv_oro_pn(a, p):
+    n = node_count(a, p)
+    if n is None:
+        return None
+    if n == 0:
+        return "pN0", "Broj limfnih čvorova sa tumorom: 0"
+    if _present(a, "extranodal_extension"):
+        return ("pN2" if n <= 4 else "pN3"), f"{int(n)} čvor(a) sa definitivnim ENE"
+    if _one(a, "extranodal_extension") != "not_identified":
+        return None
+    return ("pN1a" if n == 1 else "pN1b" if n <= 4 else "pN2"), f"{int(n)} čvor(a) bez ENE"
+
+
+def salivary_pn(a, p):
+    """AJCC 9 salivary gland: 1–3 nodes without ENE = pN1; > 3 nodes or any ENE = pN2."""
+    n = node_count(a, p)
+    if n is None:
+        return None
+    if n == 0:
+        return "pN0", "Broj limfnih čvorova sa tumorom: 0"
+    if n > 3 or _present(a, "extranodal_extension"):
+        return "pN2", f"{int(n)} čvor(a){' sa definitivnim ENE' if _present(a, 'extranodal_extension') else ''}"
+    if _one(a, "extranodal_extension") == "not_identified":
+        return "pN1", f"{int(n)} čvor(a) bez ENE"
+    return None
+
+
+def nasopharynx_pn(a, p):
+    n = node_count(a, p)
+    if n is None:
+        return None
+    if n == 0:
+        return "pN0", "Broj limfnih čvorova sa tumorom: 0"
+    s = node_size_cm(a, p)
+    if (s is not None and s > 6) or "level_iv" in _sel(a, "nodal_site_with_tumor"):
+        return "pN3", "Metastaza > 6 cm ili ispod donje ivice krikoidne hrskavice (nivo IV)"
+    lat = _one(a, "laterality_of_lymph_node_with_tumor")
+    if lat == "bilateral":
+        return "pN2", "Bilateralni cervikalni čvorovi ≤ 6 cm"
+    if lat in ("ipsilateral", "contralateral") and s is not None:
+        return "pN1", "Unilateralni cervikalni čvorovi ≤ 6 cm"
+    return None
+
+
+def oropharynx_pt(a, p):
+    s = size_cm(a, p)
+    if s is None:
+        return None
+    return _cuts(s, [(2, "pT1"), (4, "pT2"), (None, "pT3")]), \
+        f"Najveća dimenzija {_fmt(s)} cm (pT3 i kod širenja na lingvalnu površinu epiglotisa; pT4 posebno)"
+
+
+def skin_hn_pt(a, p):
+    s = size_cm(a, p)
+    d = num(a, p, "tumor_depth_of_invasion")
+    if d is not None and d > 6:
+        return "pT3", f"Dubina invazije {_fmt(d)} mm (> 6 mm)"
+    if s is None:
+        return None
+    if s >= 4:
+        return "pT3", f"Najveća dimenzija {_fmt(s)} cm (≥ 4 cm)"
+    return ("pT1" if s < 2 else "pT2"), \
+        f"Najveća dimenzija {_fmt(s)} cm (pT3 i kod PNI, minorne erozije kosti ili dubine > 6 mm)"
+
+
+# ------------------------------------------------------------------ skin
+def _its(a):
+    return _one(a, "macroscopic_satellite_lesion") == "present" or _one(a, "microsatellite") == "present"
+
+
+def melanoma_pn(a, p):
+    n = count_of(a, p, "total_number_of_lymph_nodes_with_tumor")
+    st = _one(a, "regional_lymph_node_status") or ""
+    if n is None and st.startswith("regional_lymph_nodes_present_a"):
+        n = 0
+    if n is None:
+        return None
+    its, matted = _its(a), _one(a, "matted_nodes") == "present"
+    sn = count_of(a, p, "number_of_sentinel_lymph_nodes_with_tumo")
+    occult = sn is not None and sn == n
+    if n == 0:
+        return ("pN1c", "Bez pozitivnih čvorova, ali sa satelitima / mikrosatelitima") if its else \
+            ("pN0", "Broj limfnih čvorova sa tumorom: 0")
+    if its:
+        return ("pN2c" if n == 1 else "pN3c"), f"{int(n)} čvor(a) uz satelite / mikrosatelite"
+    if n >= 4 or matted:
+        return ("pN3a" if occult and not matted else "pN3b" if matted else "pN3"), \
+            f"{int(n)} čvorova{' (srasli čvorovi)' if matted else ''}"
+    sub = "a" if occult else ""
+    return (f"pN1{sub}" if n == 1 else f"pN2{sub}"), \
+        f"{int(n)} čvor(a){', otkriveni samo sentinel biopsijom' if occult else ''}"
+
+
+def merkel_pn(a, p):
+    n = count_of(a, p, "total_number_of_lymph_nodes_with_tumor")
+    if n is None:
+        return None
+    if n == 0:
+        return "pN0", "Broj limfnih čvorova sa tumorom: 0"
+    sn = count_of(a, p, "number_of_sentinel_lymph_nodes_with_tumo")
+    if sn is not None and sn == n:
+        return "pN1a(sn)", "Klinički okultne metastaze otkrivene samo sentinel biopsijom"
+    return "pN1", f"{int(n)} čvor(a) – podkategoriju (a/b) odrediti prema kliničkom nalazu"
+
+
+# ------------------------------------------------------------------ gynaecology
+def _pick(a, p, iid, suffix):
+    """Count in a merged CAP item where options exact_number{suffix} / at_least{suffix} mean one quantity."""
+    v = _one(a, iid)
+    if v in (f"exact_number{suffix}", f"at_least{suffix}"):
+        return num(a, p, iid, v)
+    return None
+
+
+def _gyn_pn(pelvic_item, pa_item, itc_item):
+    def fn(a, p):
+        pa_macro, pa_micro = _pick(a, p, pa_item, ""), _pick(a, p, pa_item, "_2")
+        pa_itc = _pick(a, p, pa_item, "_3")
+        pel_macro, pel_micro = _pick(a, p, pelvic_item, ""), _pick(a, p, pelvic_item, "_2")
+        itc = count_of(a, p, itc_item) if itc_item else None
+        if pa_macro:
+            return "pN2a", "Paraaortne makrometastaze (> 2 mm)"
+        if pa_micro:
+            return "pN2mi", "Paraaortne mikrometastaze (0,2–2 mm)"
+        if pel_macro:
+            return "pN1a", "Karlične makrometastaze (> 2 mm)"
+        if pel_micro:
+            return "pN1mi", "Karlične mikrometastaze (0,2–2 mm)"
+        if itc or pa_itc:
+            return "pN0(i+)", "Samo izolovane tumorske ćelije (≤ 0,2 mm)"
+        if pel_macro == 0 and (pa_macro in (0, None)):
+            return "pN0", "Bez metastaza u karličnim / paraaortnim čvorovima"
+        return None
+    return fn
+
+
+def vulva_pn(a, p):
+    fx = _sel(a, "additional_lymph_node_findings")
+    if "fixed_and_or_ulcerated_nodes" in fx:
+        return "pN2", "Fiksirani ili ulcerisani regionalni čvorovi"
+    if "extranodal_extension_extracaps" in fx:
+        return "pN1c", "Regionalne metastaze sa ekstranodalnim širenjem"
+    big = count_of(a, p, "number_of_nodes_with_metastasis_greater")
+    mid = count_of(a, p, "number_of_nodes_with_metastasis_5_mm_or")
+    mi = count_of(a, p, "number_of_nodes_with_micrometastasis_2_m")
+    itc = count_of(a, p, "greater_than_0_2_mm_in_other_lymph_nodes")
+    if big:
+        return "pN1b", "Metastaza veća od 5 mm"
+    if mid:
+        return "pN1a", "Metastaza 2–5 mm"
+    if mi:
+        return "pN1mi", "Mikrometastaza 0,2–2 mm"
+    if itc:
+        return "pN0(i+)", "Samo izolovane tumorske ćelije"
+    if big == 0 and mid == 0 and mi == 0:
+        return "pN0", "Bez regionalnih metastaza"
+    return None
+
+
+def ovary_pn(a, p):
+    big = count_of(a, p, "number_of_nodes_with_metastasis_greater")
+    small = count_of(a, p, "number_of_nodes_with_metastasis_10_mm_or")
+    itc = count_of(a, p, "greater_than_0_2_mm_in_other_lymph_nodes")
+    if big:
+        return "pN1b", "Metastaza veća od 10 mm"
+    if small:
+        return "pN1a", "Metastaze do 10 mm"
+    if itc:
+        return "pN0(i+)", "Samo izolovane tumorske ćelije"
+    if big == 0 and small == 0:
+        return "pN0", "Bez regionalnih metastaza"
+    return None
+
+
+def ovary_pt(a, p):
+    foc = _one(a, "largest_extrapelvic_peritoneal_focus")
+    if foc == "macroscopic_2":
+        return "pT3c", "Makroskopske ekstrapelvične peritonealne metastaze > 2 cm"
+    if foc == "macroscopic":
+        return "pT3b", "Makroskopske ekstrapelvične peritonealne metastaze ≤ 2 cm"
+    if foc == "microscopic":
+        return "pT3a", "Mikroskopsko ekstrapelvično peritonealno zahvatanje"
+    org = _sel(a, "any_organ_not_selected_is_either_not_inv")
+    if org & {"abdominal_peritoneum", "omentum"}:
+        return "pT3", "Zahvaćen abdominalni peritoneum / omentum (odrediti veličinu žarišta)"
+    if org & {"pelvic_peritoneum", "other_organs_tissue"}:
+        return "pT2b", "Širenje na druga karlična tkiva"
+    if org & {"uterine_corpus", "uterine_cervix", "right_ovary", "left_ovary", "ovary", "right_fallopian_tube",
+              "left_fallopian_tube", "fallopian_tube"}:
+        return "pT2a", "Širenje / implantati na matericu, jajovode ili jajnike"
+    site = _one(a, "tumor_site") or ""
+    if site == "primary_peritoneum" or not site:
+        return None
+    if _one(a, "peritoneal_ascitic_fluid_involvement") == "malignant_cells_present":
+        return "pT1c3", "Maligne ćelije u ascitesu ili peritonealnom ispirku"
+    rupt = [(_one(a, f"{x}_integrity"), _one(a, f"time_of_rupture{s}"))
+            for x, s in (("right_ovary", ""), ("left_ovary", "_2"), ("ovary", "_3"))]
+    surf = (_one(a, "ovarian_surface_involvement") or "").startswith("present") or \
+        (_one(a, "fallopian_tube_surface_involvement") or "").startswith("present")
+    if surf or any(i == "capsule_ruptured" and t == "preoperative" for i, t in rupt):
+        return "pT1c2", "Tumor na površini ili ruptura kapsule pre operacije"
+    if any(i == "capsule_ruptured" and t == "intraoperative" for i, t in rupt):
+        return "pT1c1", "Intraoperativna ruptura (surgical spill)"
+    if site.startswith("bilateral"):
+        return "pT1b", "Tumor ograničen na oba jajnika / jajovoda"
+    if site.startswith(("right", "left")) and (_one(a, "ovarian_surface_involvement") or "") == "not_identified":
+        return "pT1a", "Tumor ograničen na jedan jajnik / jajovod, površina intaktna"
+    return None
+
+
+def vagina_pt(a, p):
+    ext = _sel(a, "any_organ_not_selected_is_either_not_inv")
+    if ext & {"bladder_mucosa", "rectal_mucosa", "site_beyond_true_pelvis"}:
+        return "pT4", "Invazija sluznice bešike / rektuma ili širenje van male karlice"
+    if ext & {"pelvic_sidewall", "vagina_lower_third"}:
+        return "pT3", "Širenje do zida karlice i/ili donje trećine vagine"
+    s = size_cm(a, p)
+    if "paravaginal_tissues" in ext:
+        return (("pT2a" if s <= 2 else "pT2b"), f"Paravaginalna tkiva, {_fmt(s)} cm") if s is not None else \
+            ("pT2", "Invazija paravaginalnih tkiva")
+    if ext & {"confined_to_vaginal_wall_invol", "confined_to_vaginal_wall_invol_2"}:
+        return (("pT1a" if s <= 2 else "pT1b"), f"Ograničen na vaginu, {_fmt(s)} cm") if s is not None else \
+            ("pT1", "Tumor ograničen na vaginu")
+    return None
+
+
+def trophoblast_pt(a, p):
+    ext = _sel(a, "any_organ_not_selected_is_either_not_inv")
+    if ext & {"ovary", "fallopian_tube", "broad_ligament", "vagina", "other_organs_tissue"}:
+        return "pT2", "Širenje na druge genitalne strukture"
+    if ext == {"not_identified"}:
+        return "pT1", "Tumor ograničen na matericu"
+    return None
+
+
+def vagina_pn(a, p):
+    n = count_of(a, p, "number_of_nodes_with_tumor")
+    if n:
+        return "pN1", f"Metastaze u {int(n)} regionalnom(ih) čvoru(ova)"
+    if count_of(a, p, "number_of_nodes_with_isolated_tumor_cell"):
+        return "pN0(i+)", "Samo izolovane tumorske ćelije"
+    return ("pN0", "Broj limfnih čvorova sa tumorom: 0") if n == 0 else None
+
+
+# ------------------------------------------------------------------ eye
+def _uvea_cat(lbd, th):
+    if lbd > 18:
+        return 4
+    if th <= 3:
+        return 1 if lbd <= 12 else 2
+    if th <= 6:
+        return 1 if lbd <= 9 else 2 if lbd <= 15 else 3
+    if th <= 9:
+        return 2 if lbd <= 12 else 3
+    if th <= 12:
+        return 3
+    if th <= 15:
+        return 3 if lbd <= 15 else 4
+    return 4
+
+
+def uvea_cb_pt(a, p):
+    """AJCC 8 ciliary body / choroid melanoma: size category × CBI × extraocular extension."""
+    lbds = [num(a, p, i) for i in ("specify_in_millimeters_3", "specify_in_millimeters_7")]
+    ths = [num(a, p, i) for i in ("specify_in_millimeters_5", "specify_in_millimeters_8")]
+    lbds, ths = [x for x in lbds if x is not None], [x for x in ths if x is not None]
+    scl = _one(a, "scleral_involvement")
+    if scl == "extrascleral_greater_than_5mm":
+        return "pt4e_any_tumor_size_category_w", "Ekstraokularno širenje > 5 mm"
+    if not lbds or not ths:
+        return None
+    lbd, th = max(lbds), max(ths)
+    cat = _uvea_cat(lbd, th)
+    cbi = "ciliary_body" in _sel(a, "other_ocular_structures_involved_by_tumo")
+    exe = scl == "extrascleral_less_than_or_equa" or \
+        bool(_sel(a, "other_ocular_structures_involved_by_tumo") & {"extrascleral_extension", "extrascleral_extension_2"})
+    sub = "d" if cbi and exe else "c" if exe else "b" if cbi else "a"
+    return f"pT{cat}{sub}", (f"Kategorija veličine {cat} (bazalni dijametar {_fmt(lbd)} mm, debljina {_fmt(th)} mm)"
+                             f"{', zahvaćeno cilijarno telo' if cbi else ''}{', ekstraokularno ≤ 5 mm' if exe else ''}")
+
+
+def uvea_pn(a, p):
+    n = node_count(a, p)
+    if n:
+        return "pN1a", "Metastaze u regionalnim limfnim čvorovima"
+    if _one(a, "discrete_tumor_deposits_in_orbit") == "present":
+        return "pN1b", "Diskretni tumorski depoziti u orbiti bez pozitivnih čvorova"
+    return ("pN0", "Broj limfnih čvorova sa tumorom: 0") if n == 0 else None
+
+
+def retinoblastoma_pt(a, p):
+    s = _sel(a, "other_ocular_structures_involved_by_tumo")
+    on = _one(a, "extent_of_optic_nerve_invasion")
+    if on == "to_cut_end_of_optic_nerve" or s & {"sclera_3", "orbit"}:
+        return "pT4", "Ekstraokularno širenje (rez n. optikusa, episklera, orbita)"
+    if "sclera_4" in s:
+        return "pT3d", "Invazija u / oko intraskleralnih emisarnih kanala"
+    if "sclera" in s:
+        return "pT3c", "Parcijalna invazija sklere (unutrašnji deo)"
+    if on == "posterior_to_lamina_cribrosa_b":
+        return "pT3b", "Retrolaminarna invazija n. optikusa, rez slobodan"
+    if "choroid_massive" in s:
+        return "pT3a", "Masivna invazija horioideje (≥ 3 mm)"
+    if s & {"iris", "angle"}:
+        return "pT2b", "Invazija strome irisa i/ili trabekularne mreže / Šlemovog kanala"
+    pre = on in ("anterior_to_lamina_cribrosa", "within_lamina_cribrosa")
+    if "choroid_minimal" in s and pre:
+        return "pT2a", "Fokalna invazija horioideje uz prelaminarno / intralaminarno zahvatanje n. optikusa"
+    if on is not None and "sclera_2" not in s:
+        return "pT1", "Intraokularni tumor bez značajne lokalne invazije"
+    return None
+
+
+# ------------------------------------------------------------------ bone / breast phyllodes
+def bone_appendicular_pt(a, p):
+    if _one(a, "multiple_sites") == "multifocal_tumor_discontinuous":
+        return "pT3", "Diskontinuirani tumori na primarnom mestu kosti"
+    s = size_cm(a, p)
+    if s is None:
+        return None
+    return ("pT1" if s <= 8 else "pT2"), f"Najveća dimenzija {_fmt(s)} cm"
+
+
+def bone_region(a, p):
+    m = {"appendicular_skeleton_trunk_sk": "appendicular_skeleton_trunk_sk", "spine": "spine", "pelvis": "pelvis"}
+    v = _one(a, "tumor_site")
+    return (m[v], "Na osnovu lokalizacije tumora") if v in m else None
+
+
+def phyllodes_pt(a, p):
+    s = size_cm(a, p)
+    if s is None:
+        return None
+    return _cuts(s, [(5, "pT1"), (10, "pT2"), (15, "pT3"), (None, "pT4")]), f"Najveća dimenzija {_fmt(s * 10)} mm"
+
+
+def thyroid_pn(a, p):
+    lv = _sel(a, "nodal_level_involved")
+    if not lv:
+        return ("pN0a", "Pregledani čvorovi bez metastaza") if node_count(a, p) == 0 else None
+    if any(x.startswith("level_vi") or x.startswith("level_vii") for x in lv) and \
+            all(x.startswith(("level_vi", "level_vii")) for x in lv):
+        return "pN1a", "Samo centralni čvorovi (nivo VI / VII)"
+    return "pN1b", "Lateralni vratni (nivoi I–V) ili retrofaringealni čvorovi"
+
+
+def breast_dcis_pt(a, p):
+    return "ptis_ductal_carcinoma_in_situ", "Duktalni karcinom in situ (Paget bez DCIS → pTis(Paget))"
+
+
+def breast_dcis_pn(a, p):
+    macro = count_of(a, p, "number_of_lymph_nodes_with_macrometastas")
+    micro = count_of(a, p, "number_of_lymph_nodes_with_micrometastas")
+    if macro is None and micro is None:
+        return None
+    macro, micro = macro or 0, micro or 0
+    tot = macro + micro
+    if macro == 0 and micro:
+        return "pN1mi", "Samo mikrometastaze (0,2–2 mm)"
+    if tot == 0:
+        return "pN0", "Bez makro- i mikrometastaza"
+    if tot <= 3:
+        return "pN1a", f"{int(tot)} aksilarna čvora sa metastazom"
+    if tot <= 9:
+        return "pN2a", f"{int(tot)} aksilarnih čvorova sa metastazom"
+    return "pN3a", f"{int(tot)} aksilarnih čvorova sa metastazom"
+
+
+RULES_V09 = {
+    "ampulla": {"pt_category": pt_ranked("tumor_extent", AMPULLA_EXT)},
+    "bileductph": {"pt_category": pt_ranked("tumor_extent", BILEPH_EXT)},
+    "bileductih": {"pt_category": bileductih_pt},
+    "appendix": {"pt_category": pt_ranked("tumor_extent", APPENDIX_EXT)},
+    "anus": {"pt_category": anus_pt, "pn_category": anus_pn},
+    "anus_bx_tde": {"pt_category": anus_pt},
+    "duodamp_net": {"pt_category": duodamp_net_pt},
+    "bladder": {"pt_category": pt_ranked("tumor_extent", BLADDER_EXT), "pn_category": bladder_pn},
+    "ureterrenalpelvis_res": {"pt_category": pt_ranked("tumor_extent", URETER_EXT), "pn_category": ureter_pn},
+    "urethra": {"pt_category": urethra_region, "pt_category_2": urethra_pt(False), "pt_category_3": urethra_pt(True),
+                "pn_category": pn_counts([(1, "pN1"), (None, "pN2")])},
+    "penis": {"pt_category": penis_pt, "pn_category": penis_pn},
+    "prostate": {"pt_category": prostate_pt},
+    "testis": {"pt_category": testis_pt, "pn_category": testis_pn(["number_of_lymph_nodes_with_tumor"])},
+    "testis_rpl": {"pn_category": testis_pn(["number_of_regional_lymph_nodes_with_tumo"])},
+    "adrenal": {"there_is_no_category_of_carcinoma_in_sit": adrenal_pt},
+    "pleurapericard": {"pt_category": pt_ranked("tumor_extent", PLEURA_EXT), "pn_category": pleura_pn},
+    "thymus": {"pt_category": pt_ranked("site_involved_by_direct_tumor_invasion", THYMUS_EXT),
+               "pn_category": thymus_pn},
+    "lung": {"pn_category": lung_pn},
+    "hn_larynx": {"pn_category": hn_pn},
+    "hn_oral": {"pathological_ene_should_be_recorded_as_e": hn_pn},
+    "hn_nasal": {"pn_category": hn_pn},
+    "hn_salivary_res": {"pn_category": salivary_pn},
+    "hn_skin_cutaneous": {"pt_category": skin_hn_pt, "pn_category": hn_pn},
+    "hn_hpv_ind_oropharynx_hypopharynx": {"pt_category_2": oropharynx_pt, "pn_category": hn_pn},
+    "hn_hpv_assoc_oropharynx_res": {"pt_category": oropharynx_pt, "pn_category": hpv_oro_pn},
+    "hn_nasopharynx_res": {"pn_category": nasopharynx_pn},
+    "skin_inv_melanoma_res": {"pn_category": melanoma_pn},
+    "skin_merkel": {"pn_category": merkel_pn},
+    "cervix": {"pn_category": _gyn_pn("total_number_of_pelvic_nodes_with_macrom", "para_aortic_nodes", "200_cells")},
+    "uterus": {"pn_category": _gyn_pn("total_number_of_pelvic_nodes_with_macrom",
+                                      "total_number_of_para_aortic_nodes_with_m",
+                                      "clusters_of_cells_less_than_or_equal_to")},
+    "vulva": {"pn_category": vulva_pn},
+    "ovary_ft_perit": {"pt_category": ovary_pt, "pn_category": ovary_pn},
+    "vagina": {"pt_category": vagina_pt, "pn_category": vagina_pn},
+    "trophoblast": {"pt_category": trophoblast_pt},
+    "uvea_mel": {"ciliary_body_and_choroid": uvea_cb_pt, "pn_category": uvea_pn},
+    "retinoblastoma": {"pt_category": retinoblastoma_pt},
+    "bone": {"pt_category": bone_region, "pt_category_2": bone_appendicular_pt},
+    "breast_phyllodes": {"pt_category": phyllodes_pt},
+    "breast_dcis": {"pt_category": breast_dcis_pt, "pn_category": breast_dcis_pn},
+    "thyroid": {"pt_category_3": thyroid_pt, "pn_category": thyroid_pn},
+}
+for _pid, _items in RULES_V09.items():
+    RULES.setdefault(_pid, {}).update(_items)
+
+
 # ------------------------------------------------------------------ extra input items
 _GLEASON_OPTS = [{"id": "3", "label": "3"}, {"id": "4", "label": "4"}, {"id": "5", "label": "5"}]
 
@@ -942,6 +1845,10 @@ def apply(protocol, Item, Option):
             continue
         if not it.suggest:
             it.auto = fn
+    for it in protocol.items():             # every pN item: node status first, then the rule / generic count
+        if it.suggest or not any((o.code or "").startswith("pN") for o in it.options):
+            continue
+        it.auto = with_status(it.auto or generic_pn(it), it)
 
 
 def protocol_item_show_if(target):

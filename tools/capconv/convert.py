@@ -63,9 +63,16 @@ def case_summary_lines(path: Path):
     paras = list(d.paragraphs)
     # also pull paragraphs inside tables (some templates put the summary in tables)
     start = next((i for i, p in enumerate(paras) if p.text.strip().upper().startswith("CASE SUMMARY")), None)
+    legacy = False
     if start is None:
-        return None, None, []
-    title = clean(paras[start].text)
+        # older biomarker templates (2016–2019): "… Biomarker(s) Reporting Template" heading, every line "+ …"
+        res = next((i for i, p in enumerate(paras) if p.text.strip() == "+ RESULTS"
+                    and any("Reporting Template" in q.text for q in paras[max(0, i - 40):i])), None)
+        if res is None:
+            return None, None, []
+        start = max(i for i in range(res) if "Reporting Template" in paras[i].text)
+        legacy = True
+    title = clean(paras[start].text) if not legacy else clean(next(q.text for q in paras if q.text.strip()))
     end = len(paras)
     for j in range(start + 1, len(paras)):
         tx = paras[j].text.strip().upper()
@@ -77,6 +84,17 @@ def case_summary_lines(path: Path):
         raw = p.text
         if not raw.strip():
             continue
+        if legacy:
+            st = raw.strip()
+            if st.startswith(("Gene names should", "All reported gene", "Note:", "Template web posting",
+                              "Template posting", "Completion of the template")):
+                continue
+            st = re.sub(r"^\+\s*(?=___)", "", st)              # "+ ___ option" -> "___ option"
+            if re.fullmatch(r"\+\s*[A-Z][A-Z /&()-]+", st):     # "+ RESULTS" -> section
+                st = st.lstrip("+ ").strip()
+            elif st.startswith("+ "):
+                st = "+" + st[2:]
+            raw = st
         cont = raw.startswith("   ") and not raw.strip().startswith(("___", "+"))
         lines.append((indent_level(p), clean(raw), cont))
     std = next((clean(p.text) for p in paras[start:start + 4] if "Standard" in p.text), "")
@@ -91,7 +109,8 @@ def merge_continuations(lines):
         code_like = re.match(r"(y?p[A-Z0-9]|ki-?67|c[A-Z]|r?y?c?p?[TNM]\d|n=|e\.g\.)", t, re.I) is not None and not t[:1] in "(["
         prev_open = bool(out) and (re.search(r"[,/(–-]$|\b(of|and|or|the|with|without|to|in|a|an|for|by|from|on|than|as)$", out[-1][1]) is not None)
         prev_is_opt = bool(out) and out[-1][1].startswith("___")
-        starts_lower = ((t[:1].islower() and not code_like and (prev_open or prev_is_opt))
+        prev_paren = bool(out) and out[-1][1].count("(") > out[-1][1].count(")")
+        starts_lower = ((t[:1].islower() and not code_like and (prev_open or prev_is_opt or prev_paren))
                         or (t[:1] in ")]" ) or (t[:1] == "(" and (prev_is_opt or re.match(r"\((select|specify|see|if|including|e\.g)", t, re.I))))
         only_blank = re.fullmatch(r"_{3,}\s*(%|mm|cm|cm2|mm2|g|cells?|mitoses|hours?|days?)?\s*", t) is not None
         if (cont or starts_lower or only_blank) and out and not (t.startswith("___") and not only_blank):

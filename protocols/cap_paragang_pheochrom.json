@@ -395,21 +395,8 @@
     },
     {
      "id": "greatest_dimension_of_second_dominant_tu_2",
-     "label": "Najveća dimenzija drugog dominantnog tumora u centimetrima (cm) (obavezno samo ako",
-     "label_en": "Greatest Dimension of Second Dominant Tumor in Centimeters (cm) (required only if",
-     "type": "header",
-     "required": true,
-     "show_if": {
-      "item": "tumor_size",
-      "in": [
-       "greatest_dimension_in_centimet"
-      ]
-     }
-    },
-    {
-     "id": "multifocal",
-     "label": "multifokalno)",
-     "label_en": "multifocal)",
+     "label": "Najveća dimenzija drugog dominantnog tumora u centimetrima (cm)",
+     "label_en": "Greatest Dimension of Second Dominant Tumor in Centimeters (cm)",
      "type": "number",
      "required": true,
      "show_if": {
@@ -418,7 +405,8 @@
        "greatest_dimension_in_centimet"
       ]
      },
-     "unit": "cm"
+     "unit": "cm",
+     "hint": "obavezno samo ako je multifokalno"
     },
     {
      "id": "histologic_type",
@@ -554,10 +542,10 @@
      ]
     },
     {
-     "id": "histologic_type_of_additional_tumors_sel",
-     "label": "Histološki tip(ovi) dodatnih tumora (označiti sve",
-     "label_en": "Histologic Type(s) of Additional Tumors (select all",
-     "type": "header",
+     "id": "histologic_type_of_additional_tumors",
+     "label": "Histološki tip(ovi) dodatnih tumora",
+     "label_en": "Histologic Type(s) of Additional Tumors",
+     "type": "multi",
      "required": true,
      "show_if": {
       "item": "histologic_type",
@@ -565,20 +553,7 @@
        "other_histologic_type_not_list"
       ]
      },
-     "hint": "obavezno samo ako je prisutno više tumora"
-    },
-    {
-     "id": "that_apply",
-     "label": "koje važe)",
-     "label_en": "that apply)",
-     "type": "choice",
-     "required": true,
-     "show_if": {
-      "item": "histologic_type",
-      "in": [
-       "other_histologic_type_not_list"
-      ]
-     },
+     "hint": "obavezno samo ako je prisutno više tumora",
      "options": [
       {
        "id": "not_applicable",
@@ -599,6 +574,11 @@
        "id": "micro_pheochromocytoma",
        "label": "Mikrofeohromocitom (nadbubrežni paragangliom manji od 1 cm)",
        "label_en": "Micro-pheochromocytoma (subcentimeter adrenal paraganglioma)"
+      },
+      {
+       "id": "composite_paraganglioma",
+       "label": "Kompozitni paragangliom",
+       "label_en": "Composite paraganglioma"
       },
       {
        "id": "composite_paraganglioma_paraga",
@@ -650,6 +630,11 @@
        "label": "Kompozitni paragangliom – drugo (navesti)",
        "label_en": "Composite paraganglioma – other (specify)",
        "input": "text"
+      },
+      {
+       "id": "composite_pheochromocytoma",
+       "label": "Kompozitni feohromocitom",
+       "label_en": "Composite pheochromocytoma"
       },
       {
        "id": "composite_pheochromocytoma_phe",

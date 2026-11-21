@@ -119,6 +119,15 @@ META = {
     "uvea_mel": ("Melanom uvee", EYE, R),
     "vagina": ("Vagina – resekcija", GYN, R),
     "vulva": ("Vulva – karcinom", GYN, R),
+    # older biomarker templates (2016–2019 layout)
+    "cp_biomarker_thyroid_2016_v1001": ("Štitasta žlezda – biomarkeri", EN, M),
+    "cp_gastric_her2biomarker17_1001": ("Želudac / EGJ – HER2 biomarker", GI, M),
+    "cp_skin_melanoma_15biomarker_1002": ("Melanom – biomarkeri", SK, M),
+}
+LEGACY = {  # id -> (CAP name, version) for templates whose file name has no version field
+    "cp_biomarker_thyroid_2016_v1001": ("Thyroid Biomarker", "1.0.0.1"),
+    "cp_gastric_her2biomarker17_1001": ("Gastric HER2 Biomarker", "1.0.0.1"),
+    "cp_skin_melanoma_15biomarker_1002": ("Melanoma Biomarker", "1.0.0.2"),
 }
 SKIP = {"breast_invasive_res", "colorectal"}   # hand-made versions are kept
 KEEP_UPPER = {"AJCC", "UICC", "FIGO", "SZO", "WHO", "HPV", "IHH", "ISH", "MMR", "MSI", "HER2", "ER", "PR",
@@ -241,6 +250,9 @@ def build_one(d):
             ns["note"] = se["note"]
         secs.append(ns)
     ver = d.get("version_cap") or ""
+    if pid in LEGACY:
+        d = {**d, "cap_name": LEGACY[pid][0]}
+        ver = LEGACY[pid][1]
     return {
         "id": pid,
         "title": title,
@@ -266,7 +278,7 @@ def main():
         if d["id"] in SKIP:
             continue
         p = build_one(d)
-        (OUT / f"cap_{d['id']}.json").write_text(json.dumps(p, ensure_ascii=False, indent=1), encoding="utf-8")
+        (OUT / f"cap_{d['id'].replace('cp_', '', 1) if d['id'] in LEGACY else d['id']}.json").write_text(json.dumps(p, ensure_ascii=False, indent=1), encoding="utf-8")
         n += 1
     print("built", n)
 

@@ -819,16 +819,9 @@
      ]
     },
     {
-     "id": "targeted_biopsy_grade_may_be_repeated_ac",
-     "label": "Gradus ciljane biopsije (može se ponoviti prema broju ciljanih biopsija",
-     "label_en": "Targeted Biopsy Grade (may be repeated according to the number of targeted biopsy",
-     "type": "header",
-     "required": true
-    },
-    {
-     "id": "sites",
-     "label": "mesta)",
-     "label_en": "sites)",
+     "id": "targeted_biopsy_grade",
+     "label": "Gradus ciljane biopsije (može se ponoviti prema broju ciljanih mesta)",
+     "label_en": "Targeted Biopsy Grade (may be repeated according to the number of targeted biopsy sites)",
      "type": "choice",
      "required": true,
      "options": [
@@ -897,7 +890,7 @@
      "type": "choice",
      "required": true,
      "show_if": {
-      "item": "sites",
+      "item": "targeted_biopsy_grade",
       "in": [
        "grade_group_2"
       ]
@@ -942,7 +935,7 @@
      "type": "choice",
      "required": true,
      "show_if": {
-      "item": "sites",
+      "item": "targeted_biopsy_grade",
       "in": [
        "grade_group_3"
       ]
@@ -982,7 +975,7 @@
      "type": "text",
      "required": false,
      "show_if": {
-      "item": "sites",
+      "item": "targeted_biopsy_grade",
       "in": [
        "grade_group_5_3"
       ]
@@ -995,7 +988,7 @@
      "type": "text",
      "required": false,
      "show_if": {
-      "item": "sites",
+      "item": "targeted_biopsy_grade",
       "in": [
        "grade_group_5_3"
       ]
@@ -1008,7 +1001,7 @@
      "type": "text",
      "required": false,
      "show_if": {
-      "item": "sites",
+      "item": "targeted_biopsy_grade",
       "in": [
        "grade_group_5_3"
       ]

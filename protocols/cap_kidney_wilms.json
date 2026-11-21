@@ -420,15 +420,8 @@
     },
     {
      "id": "gross_or_microscopic_evidence_of_tumor_d",
-     "label": "Makroskopski ili mikroskopski dokaz narušavanja tumora (preoperativna ruptura ili intraoperativno",
-     "label_en": "Gross or Microscopic Evidence of Tumor Disruption (pre-operative rupture or intra-operative",
-     "type": "header",
-     "required": true
-    },
-    {
-     "id": "spillage",
-     "label": "prosipanje)",
-     "label_en": "spillage)",
+     "label": "Makroskopski ili mikroskopski dokaz narušenja tumora (preoperativna ruptura ili intraoperativno prosipanje)",
+     "label_en": "Gross or Microscopic Evidence of Tumor Disruption (pre-operative rupture or intra-operative spillage)",
      "type": "choice",
      "required": true,
      "note": "E",

@@ -6,8 +6,8 @@ srpskom jeziku (latinica).
 
 **Verzija 0.8** — pregled promena po verzijama: [CHANGELOG.md](CHANGELOG.md).
 
-Aplikacija sadrži **102 protokola** – praktično ceo CAP katalog (resekcije, biopsije i biomarker šabloni).
-Dva protokola su ručno izrađena i stručno doterana; ostalih 100 je automatski preuzeto iz CAP Word šablona
+Aplikacija sadrži **105 protokola** – praktično ceo CAP katalog (resekcije, biopsije i biomarker šabloni).
+Dva protokola su ručno izrađena i stručno doterana; ostalih 103 je automatski preuzeto iz CAP Word šablona
 i mašinski prevedeno (u aplikaciji su označeni narandžastom trakom i **zahtevaju stručnu proveru** pre kliničke upotrebe).
 
 | Protokol | Izvor | Staging |
@@ -20,14 +20,14 @@ Svi protokoli po organskim sistemima:
 | Oblast | Broj | Protokoli |
 |---|---|---|
 | Dojka | 6 | Dojka – DCIS (biopsija); Dojka – DCIS (resekcija); Dojka – biomarkeri; Dojka – filodes tumor (resekcija); Dojka – invazivni karcinom (biopsija); Dojka – invazivni karcinom (resekcija) |
-| Gastrointestinalni trakt | 25 | Anus – abdominoperinealna resekcija; Anus – lokalna ekscizija; Apendiks – karcinom (resekcija); Apendiks – neuroendokrini tumor; Distalni ekstrahepatični žučni vodovi; Duodenum i ampula – neuroendokrini tumor; GIST – biomarkeri; GIST – biopsija; GIST – resekcija; Intrahepatični žučni vodovi; Jednjak – karcinom; Jejunum i ileum – neuroendokrini tumor; Jetra – hepatocelularni karcinom; Kolon i rektum – biomarkeri; Kolon i rektum – karcinom (resekcija); Kolon i rektum – neuroendokrini tumor; Kolon i rektum – polipektomija (ekscizijska biopsija); Pankreas – egzokrini karcinom; Pankreas – neuroendokrini tumor; Perihilarni žučni vodovi; Tanko crevo – karcinom; Vaterova ampula – karcinom; Želudac – karcinom; Želudac – neuroendokrini tumor; Žučna kesa – karcinom |
+| Gastrointestinalni trakt | 26 | Anus – abdominoperinealna resekcija; Anus – lokalna ekscizija; Apendiks – karcinom (resekcija); Apendiks – neuroendokrini tumor; Distalni ekstrahepatični žučni vodovi; Duodenum i ampula – neuroendokrini tumor; GIST – biomarkeri; GIST – biopsija; GIST – resekcija; Intrahepatični žučni vodovi; Jednjak – karcinom; Jejunum i ileum – neuroendokrini tumor; Jetra – hepatocelularni karcinom; Kolon i rektum – biomarkeri; Kolon i rektum – karcinom (resekcija); Kolon i rektum – neuroendokrini tumor; Kolon i rektum – polipektomija (ekscizijska biopsija); Pankreas – egzokrini karcinom; Pankreas – neuroendokrini tumor; Perihilarni žučni vodovi; Tanko crevo – karcinom; Vaterova ampula – karcinom; Želudac – karcinom; Želudac / EGJ – HER2 biomarker; Želudac – neuroendokrini tumor; Žučna kesa – karcinom |
 | Ginekologija | 9 | Endometrijum – karcinom; Gestacijske trofoblastne neoplazme; Ginekološki tumori – biomarkeri; Grlić materice – ekscizija; Grlić materice – resekcija; Jajnik, jajovod i primarni peritoneum; Materica – sarkom; Vagina – resekcija; Vulva – karcinom |
 | Kosti i meka tkiva | 6 | Ewingov sarkom – biopsija; Ewingov sarkom – resekcija; Kost – biopsija; Kost – resekcija; Meka tkiva – biopsija; Meka tkiva – resekcija |
 | Genitourinarni trakt | 17 | Bubreg – biopsija; Bubreg – nefrektomija; Ekstragonadni tumor germinativnih ćelija – biopsija; Ekstragonadni tumor germinativnih ćelija – resekcija; Mokraćna bešika – biopsija i TURBT; Mokraćna bešika – cistektomija; Penis – karcinom; Prostata – TURP / enukleacija; Prostata – iglena biopsija (nivo slučaja); Prostata – iglena biopsija (nivo uzorka); Prostata – radikalna prostatektomija; Testis – orhiektomija; Testis – retroperitonealna limfadenektomija; Ureter i pijelon – biopsija; Ureter i pijelon – resekcija; Uretra – biopsija; Uretra – resekcija |
 | Grudni koš | 4 | Difuzni pleuralni mezoteliom; Pluća – biomarkeri; Pluća – karcinom (resekcija); Timus – timom i karcinom timusa |
 | Glava i vrat | 10 | Glava i vrat – biomarkeri; Kožni karcinom glave i vrata; Larinks (supraglotis, glotis, subglotis); Mukozni melanom glave i vrata; Nazofarinks; Nosna duplja i paranazalni sinusi; Orofarinks (nezavisan od HPV) i hipofarinks; Orofarinks – karcinom povezan sa HPV; Pljuvačne žlezde; Usna duplja |
-| Koža | 3 | Invazivni melanom kože – biopsija; Invazivni melanom kože – ekscizija / reekscizija; Karcinom Merkelovih ćelija kože |
-| Endokrini sistem | 4 | Hipofiza – neuroendokrini tumor; Nadbubrežna žlezda – karcinom; Paragangliom i feohromocitom; Štitasta žlezda – karcinom |
+| Koža | 4 | Invazivni melanom kože – biopsija; Invazivni melanom kože – ekscizija / reekscizija; Karcinom Merkelovih ćelija kože; Melanom – biomarkeri |
+| Endokrini sistem | 5 | Hipofiza – neuroendokrini tumor; Nadbubrežna žlezda – karcinom; Paragangliom i feohromocitom; Štitasta žlezda – biomarkeri; Štitasta žlezda – karcinom |
 | Centralni nervni sistem | 1 | Centralni nervni sistem – tumori |
 | Hematologija | 3 | Limfoidne neoplazme (prekursorske i zrele); Mijeloidne neoplazme i neoplazme mešovite / dvosmislene linije; Neoplazme plazma ćelija i bolesti depozicije imunoglobulina |
 | Oko | 2 | Melanom uvee; Retinoblastom |
@@ -79,7 +79,10 @@ Podaci se čuvaju lokalno u `%APPDATA%\IOV\Sinoptik\sinoptik.db` (SQLite).
   vagina, sarkomi materice, trofoblastne neoplazme) iz pTNM i ostalih unetih parametara.
 - **Kalkulatori u konvertovanim protokolima** (`sinoptik/autocalc.py`): ISUP gradusna grupa iz Gleason obrazaca,
   FNCLCC gradus, GIST rizik i gradus, WHO gradus NET-a, Nottingham (biopsija dojke), pT iz veličine / dubine /
-  proširenosti i pN iz broja čvorova za većinu organa. Svaki predlog navodi na osnovu čega je izračunat.
+  proširenosti i pN iz broja, lokalizacije, veličine i ENE čvorova za sve organe sa TNM klasifikacijom
+  (uključujući glavu i vrat, pluća po stanicama, oko, mokraćne puteve, ginekologiju po FIGO kategorijama čvorova).
+  Za svaki pN: „Status regionalnih čvorova” daje pNX (nisu dostavljeni) ili pN0 (svi negativni).
+  Svaki predlog navodi na osnovu čega je izračunat.
 - **Prošireni TNM** (podrazumevano uključen, spojeni zapis; *Prikaz u izveštaju ▾ → Prošireni TNM*): drugi red sa UICC deskriptorima
   L (limfna), V (venska), Pn (perineuralna invazija), G (gradus), R (rezidualni tumor na resekcionim marginama)
   i faktorima specifičnim za organ. Primer (kolorektum): `pT4bN2aM1c L1 V1 Pn1 G3 R0 | Bd3 TD2 pMMR`

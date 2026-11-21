@@ -1185,23 +1185,10 @@
     },
     {
      "id": "closest_margin_to_carcinoma_in_situ_noni",
-     "label": "Najbliža margina karcinomu in situ / neinvazivnom urotelnom karcinomu (označiti sve koje",
-     "label_en": "Closest Margin(s) to Carcinoma in Situ / Noninvasive Urothelial Carcinoma (select all that",
-     "type": "header",
+     "label": "Najbliža margina(e) karcinomu in situ / neinvazivnom urotelnom karcinomu",
+     "label_en": "Closest Margin(s) to Carcinoma in Situ / Noninvasive Urothelial Carcinoma",
+     "type": "multi",
      "required": false,
-     "show_if": {
-      "item": "margin_status_for_carcinoma_in_situ_noni",
-      "in": [
-       "all_margins_negative_for_carci"
-      ]
-     }
-    },
-    {
-     "id": "apply",
-     "label": "važi)",
-     "label_en": "apply)",
-     "type": "choice",
-     "required": true,
      "show_if": {
       "item": "margin_status_for_carcinoma_in_situ_noni",
       "in": [
@@ -1325,22 +1312,9 @@
     },
     {
      "id": "margin_involved_by_carcinoma_in_situ_non",
-     "label": "Margine zahvaćene karcinomom in situ / neinvazivnim urotelnim karcinomom (označiti sve koje",
-     "label_en": "Margin(s) Involved by Carcinoma in Situ / Noninvasive Urothelial Carcinoma (select all that",
-     "type": "header",
-     "required": true,
-     "show_if": {
-      "item": "margin_status_for_carcinoma_in_situ_noni",
-      "in": [
-       "carcinoma_in_situ_noninvasive"
-      ]
-     }
-    },
-    {
-     "id": "apply_2",
-     "label": "važi)",
-     "label_en": "apply)",
-     "type": "choice",
+     "label": "Margina(e) zahvaćena(e) karcinomom in situ / neinvazivnim urotelnim karcinomom",
+     "label_en": "Margin(s) Involved by Carcinoma in Situ / Noninvasive Urothelial Carcinoma",
+     "type": "multi",
      "required": true,
      "show_if": {
       "item": "margin_status_for_carcinoma_in_situ_noni",

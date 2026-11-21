@@ -1083,23 +1083,7 @@
        "label": "Drugo (navesti)",
        "label_en": "Other (specify)",
        "input": "text"
-      }
-     ]
-    },
-    {
-     "id": "low_molecular_weight_keratins_required_f",
-     "label": "Keratini niske molekulske mase (obavezno za tumore PIT1 i TPIT linije i one bez",
-     "label_en": "Low Molecular Weight Keratins (required for PIT1 and TPIT lineage tumors, and those with no",
-     "type": "header",
-     "required": true
-    },
-    {
-     "id": "distinct_cell_lineages",
-     "label": "određene ćelijske linije (npr. tumor nultih ćelija))",
-     "label_en": "distinct cell lineages (e.g., null cell tumor))",
-     "type": "choice",
-     "required": true,
-     "options": [
+      },
       {
        "id": "not_applicable",
        "label": "Nije primenljivo",
@@ -1117,7 +1101,7 @@
        "label_en": "Negative"
       },
       {
-       "id": "other",
+       "id": "other_2",
        "label": "Drugo (navesti)",
        "label_en": "Other (specify)",
        "input": "text"
@@ -1131,7 +1115,7 @@
      "type": "choice",
      "required": true,
      "show_if": {
-      "item": "distinct_cell_lineages",
+      "item": "p53",
       "in": [
        "positive"
       ]
@@ -1162,7 +1146,7 @@
      "type": "multi",
      "required": true,
      "show_if": {
-      "item": "distinct_cell_lineages",
+      "item": "p53",
       "in": [
        "positive"
       ]
@@ -1298,21 +1282,8 @@
     },
     {
      "id": "crooke_s_hyaline_change_of_the_non_tumor",
-     "label": "Krukova hijalina promena netumorskih kortikotropa (obavezno za sve kortikotropne",
-     "label_en": "Crooke's Hyaline Change of the Non-tumorous Corticotrophs (required for all corticotroph",
-     "type": "header",
-     "required": true,
-     "show_if": {
-      "item": "non_tumorous_pituitary_site",
-      "in": [
-       "adenohypophysis_identified"
-      ]
-     }
-    },
-    {
-     "id": "tumors",
-     "label": "tumori)",
-     "label_en": "tumors)",
+     "label": "Krukova hijalina promena netumorskih kortikotropa",
+     "label_en": "Crooke's Hyaline Change of the Non-tumorous Corticotrophs",
      "type": "choice",
      "required": true,
      "show_if": {
@@ -1321,6 +1292,7 @@
        "adenohypophysis_identified"
       ]
      },
+     "hint": "obavezno za sve kortikotropne tumore",
      "options": [
       {
        "id": "not_applicable",

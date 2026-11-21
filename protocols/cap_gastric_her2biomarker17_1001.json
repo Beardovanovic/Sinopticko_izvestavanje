@@ -1,0 +1,313 @@
+{
+ "id": "cp_gastric_her2biomarker17_1001",
+ "title": "Želudac / EGJ – HER2 biomarker",
+ "report_title": "Sinoptički izveštaj: želudac / EGJ – HER2 biomarker",
+ "source": "CAP Gastric HER2 Biomarker 1.0.0.1",
+ "version": "1.0.0.1-sr1-auto",
+ "staging": "",
+ "summary": null,
+ "category": "Gastrointestinalni trakt",
+ "kind": "Biomarkeri",
+ "cap_file": "cp-gastric-HER2biomarker17-1001.docx",
+ "auto_converted": true,
+ "notes": {},
+ "sections": [
+  {
+   "id": "results",
+   "title": "Rezultati",
+   "items": [
+    {
+     "id": "her2",
+     "label": "HER2 (imunohistohemijom)",
+     "label_en": "HER2 (by immunohistochemistry)",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "negative",
+       "label": "Negativan (skor 0)",
+       "label_en": "Negative (score 0)"
+      },
+      {
+       "id": "negative_2",
+       "label": "Negativan (skor 1+)",
+       "label_en": "Negative (score 1+)"
+      },
+      {
+       "id": "equivocal",
+       "label": "Granično (skor 2+)",
+       "label_en": "Equivocal (score 2+)"
+      },
+      {
+       "id": "positive",
+       "label": "Pozitivan (skor 3+)",
+       "label_en": "Positive (score 3+)"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "her2_2",
+     "label": "HER2 (ERBB2) (in situ hibridizacijom)",
+     "label_en": "HER2 (ERBB2) (by in situ hybridization)",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "negative",
+       "label": "Negativan (bez amplifikacije)",
+       "label_en": "Negative (not amplified)"
+      },
+      {
+       "id": "positive",
+       "label": "Pozitivan (amplifikovan)",
+       "label_en": "Positive (amplified)"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "number_of_invasive_cancer_cells_counted",
+     "label": "Broj izbrojanih ćelija invazivnog karcinoma",
+     "label_en": "Number of invasive cancer cells counted",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      },
+      {
+       "id": "using_dual_probe_assay",
+       "label": "Testom sa dve probe",
+       "label_en": "Using dual-probe assay"
+      },
+      {
+       "id": "using_single_probe_assay",
+       "label": "Testom sa jednom probom",
+       "label_en": "Using single-probe assay"
+      }
+     ]
+    },
+    {
+     "id": "her2_cep17_ratio",
+     "label": "Odnos HER2 (ERBB2):CEP17",
+     "label_en": "HER2 (ERBB2):CEP17 ratio",
+     "type": "text",
+     "required": false,
+     "show_if": {
+      "item": "number_of_invasive_cancer_cells_counted",
+      "in": [
+       "using_dual_probe_assay"
+      ]
+     }
+    },
+    {
+     "id": "average_number_of_her2_signals_per_cance",
+     "label": "Prosečan broj HER2 (ERBB2) signala po ćeliji karcinoma",
+     "label_en": "Average number of HER2 (ERBB2) signals per cancer cell",
+     "type": "text",
+     "required": false,
+     "show_if": {
+      "item": "number_of_invasive_cancer_cells_counted",
+      "in": [
+       "using_dual_probe_assay"
+      ]
+     }
+    },
+    {
+     "id": "average_number_of_cep17_signals_per_canc",
+     "label": "Prosečan broj CEP17 signala po ćeliji karcinoma",
+     "label_en": "Average number of CEP17 signals per cancer cell",
+     "type": "text",
+     "required": false,
+     "show_if": {
+      "item": "number_of_invasive_cancer_cells_counted",
+      "in": [
+       "using_dual_probe_assay"
+      ]
+     }
+    },
+    {
+     "id": "range_of_number_of_her2_signals_per_canc",
+     "label": "Raspon broja HER2 (ERBB2) signala po ćeliji karcinoma",
+     "label_en": "Range of number of HER2 (ERBB2) signals per cancer cell",
+     "type": "text",
+     "required": false,
+     "show_if": {
+      "item": "number_of_invasive_cancer_cells_counted",
+      "in": [
+       "using_dual_probe_assay"
+      ]
+     }
+    },
+    {
+     "id": "average_number_of_her2_signals_per_cance_2",
+     "label": "Prosečan broj HER2 (ERBB2) signala po ćeliji karcinoma",
+     "label_en": "Average number of HER2 (ERBB2) signals per cancer cell",
+     "type": "text",
+     "required": false,
+     "show_if": {
+      "item": "number_of_invasive_cancer_cells_counted",
+      "in": [
+       "using_single_probe_assay"
+      ]
+     }
+    },
+    {
+     "id": "range_of_number_of_her2_signals_per_canc_2",
+     "label": "Raspon broja HER2 (ERBB2) signala po ćeliji karcinoma",
+     "label_en": "Range of number of HER2 (ERBB2) signals per cancer cell",
+     "type": "text",
+     "required": false,
+     "show_if": {
+      "item": "number_of_invasive_cancer_cells_counted",
+      "in": [
+       "using_single_probe_assay"
+      ]
+     }
+    },
+    {
+     "id": "her2_3",
+     "label": "HER2 (ERBB2) (genomski test: navesti nalaz, npr. amplifikacija gena, nukleotidna sekvenca mutacije)",
+     "label_en": "HER2 (ERBB2) (genomic test: specify findings, eg, gene amplification, nucleotide sequence of specific mutation[s])",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "negative",
+       "label": "Negativan",
+       "label_en": "Negative"
+      },
+      {
+       "id": "positive",
+       "label": "Pozitivno (navesti):",
+       "label_en": "Positive (specify):"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "methods",
+   "title": "Metode",
+   "items": [
+    {
+     "id": "her2_4",
+     "label": "HER2 (ekspresija proteina imunohistohemijom)",
+     "label_en": "HER2 (protein expression by immunohistochemistry)",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "us_food_and_drug_administratio",
+       "label": "Odobren od US FDA (navesti test / proizvođača)",
+       "label_en": "US Food and Drug Administration (FDA) cleared (specify test/vendor)",
+       "input": "text"
+      },
+      {
+       "id": "laboratory_developed_test",
+       "label": "Laboratorijski razvijen test",
+       "label_en": "Laboratory-developed test"
+      }
+     ]
+    },
+    {
+     "id": "primary_antibody",
+     "label": "Primarno antitelo",
+     "label_en": "Primary Antibody",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "4b5",
+       "label": "4B5",
+       "label_en": "4B5"
+      },
+      {
+       "id": "herceptesttm",
+       "label": "HercepTest™",
+       "label_en": "HercepTestTM"
+      },
+      {
+       "id": "a0485",
+       "label": "A0485",
+       "label_en": "A0485"
+      },
+      {
+       "id": "sp3",
+       "label": "SP3",
+       "label_en": "SP3"
+      },
+      {
+       "id": "cb11",
+       "label": "CB11",
+       "label_en": "CB11"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "her2_5",
+     "label": "HER2 (ERBB2) (amplifikacija gena in situ hibridizacijom)",
+     "label_en": "HER2 (ERBB2) (gene amplification by in situ hybridization)",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "fda_cleared",
+       "label": "Odobren od FDA (navesti test / proizvođača)",
+       "label_en": "FDA cleared (specify test/vendor)",
+       "input": "text"
+      },
+      {
+       "id": "laboratory_developed_test",
+       "label": "Laboratorijski razvijen test (navesti FISH ili ISH i probe)",
+       "label_en": "Laboratory-developed test (specify FISH or ISH and probes)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "her2_6",
+     "label": "HER2 (ERBB2) (genomski test amplifikacije ili mutacije)",
+     "label_en": "HER2 (ERBB2) (genomic test for amplification or mutation)",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "laboratory_developed_test",
+       "label": "Laboratorijski razvijen test (navesti metodu)",
+       "label_en": "Laboratory-developed test (specify method)",
+       "input": "text"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

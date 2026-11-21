@@ -1059,23 +1059,10 @@
     },
     {
      "id": "margin_involved_by_carcinoma_in_situ_non",
-     "label": "Margine zahvaćene karcinomom in situ / neinvazivnim papilarnim urotelnim karcinomom (označiti",
-     "label_en": "Margin(s) Involved by Carcinoma in Situ / Noninvasive Papillary Urothelial Carcinoma (select",
-     "type": "header",
+     "label": "Margina(e) zahvaćena(e) karcinomom in situ / neinvazivnim papilarnim urotelnim karcinomom",
+     "label_en": "Margin(s) Involved by Carcinoma in Situ / Noninvasive Papillary Urothelial Carcinoma",
+     "type": "multi",
      "required": false,
-     "show_if": {
-      "item": "non_invasive_tumors_include_flat_urothel",
-      "in": [
-       "carcinoma_in_situ_noninvasive"
-      ]
-     }
-    },
-    {
-     "id": "all_that_apply",
-     "label": "koje važe)",
-     "label_en": "all that apply)",
-     "type": "choice",
-     "required": true,
      "show_if": {
       "item": "non_invasive_tumors_include_flat_urothel",
       "in": [

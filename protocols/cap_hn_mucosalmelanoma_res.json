@@ -1451,23 +1451,10 @@
     },
     {
      "id": "distance_from_melanoma_to_true_margin_su",
-     "label": "Udaljenost melanoma od prave površine margine (odnosi se na orijentisane preparate koji su",
-     "label_en": "Distance from Melanoma to True Margin Surface (pertinent to oriented specimens which are",
+     "label": "Udaljenost melanoma od prave površine margine (za orijentisane preparate sečene upravno)",
+     "label_en": "Distance from Melanoma to True Margin Surface (pertinent to oriented specimens which are sectioned perpendicularly)",
      "type": "header",
      "required": false,
-     "show_if": {
-      "item": "tumor_bed_margin_status_for_melanoma",
-      "in": [
-       "all_tumor_bed_margins_negative"
-      ]
-     }
-    },
-    {
-     "id": "sectioned_perpendicularly",
-     "label": "presečeno upravno)",
-     "label_en": "sectioned perpendicularly)",
-     "type": "header",
-     "required": true,
      "show_if": {
       "item": "tumor_bed_margin_status_for_melanoma",
       "in": [
@@ -1587,23 +1574,10 @@
     },
     {
      "id": "distance_from_melanoma_in_situ_to_true_m",
-     "label": "Udaljenost melanoma in situ od prave površine margine (odnosi se na orijentisane preparate",
-     "label_en": "Distance from Melanoma In Situ to True Margin Surface (pertinent to oriented specimens",
+     "label": "Udaljenost melanoma in situ od prave površine margine (za orijentisane preparate sečene upravno)",
+     "label_en": "Distance from Melanoma In Situ to True Margin Surface (pertinent to oriented specimens which are sectioned perpendicularly)",
      "type": "header",
      "required": false,
-     "show_if": {
-      "item": "tumor_bed_margin_status_for_melanoma_in",
-      "in": [
-       "all_tumor_bed_margins_negative"
-      ]
-     }
-    },
-    {
-     "id": "which_are_sectioned_perpendicularly",
-     "label": "koji su sečeni normalno na marginu)",
-     "label_en": "which are sectioned perpendicularly)",
-     "type": "header",
-     "required": true,
      "show_if": {
       "item": "tumor_bed_margin_status_for_melanoma_in",
       "in": [
