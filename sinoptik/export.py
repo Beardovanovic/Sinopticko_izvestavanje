@@ -16,9 +16,17 @@ def to_json(protocol, answers: dict, meta: dict) -> str:
                      "version": protocol.version, "staging": protocol.staging},
         "elements": protocol.render_items(answers, include_excluded=True),  # all data, flagged in_report
         "answers": answers,
-        "report_text": protocol.render_text(answers, meta),
+        "report_text": _full_text(protocol, answers, meta),
+        "version": meta.get("version", 1),
+        "addenda": [{k: a.get(k) for k in ("n", "kind", "protocol_id", "answers", "text", "created_at", "signed_by",
+                                           "signature")} for a in meta.get("addenda") or []],
     }
     return json.dumps(doc, ensure_ascii=False, indent=2)
+
+
+def _full_text(protocol, answers: dict, meta: dict) -> str:
+    from .db import compose_report
+    return compose_report(protocol.render_text(answers, meta), meta.get("addenda") or [])
 
 
 def _esc(s: str) -> str:
@@ -47,5 +55,8 @@ def to_hl7(protocol, answers: dict, meta: dict, facility: str = "IOV-PATOLOGIJA"
             value = str(row["raw"]).replace(",", ".")
         segs.append(f"OBX|{n}|{vt}|{obs_id}|{_esc(row['section'])}|{_esc(value)}||||||{status}")
         n += 1
-    segs.append(f"OBX|{n}|TX|REPORT^Sinoptički izveštaj^L||{_esc(protocol.render_text(answers, meta))}||||||{status}")
+    segs.append(f"OBX|{n}|TX|REPORT^Sinoptički izveštaj^L||{_esc(_full_text(protocol, answers, meta))}||||||{status}")
+    for a in meta.get("addenda") or []:          # each signed addendum also as its own observation
+        n += 1
+        segs.append(f"OBX|{n}|TX|ADDENDUM^Dodatak^L|{a['n']}|{_esc(a['text'] + chr(10) + a['signature'])}||||||F")
     return "\r".join(segs) + "\r"

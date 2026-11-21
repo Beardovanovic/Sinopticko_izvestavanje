@@ -16,7 +16,7 @@ from pathlib import Path
 from . import storage
 from . import variables as V
 
-SCHEMA_VERSION = 4
+SCHEMA_VERSION = 5
 LOCK_STALE_SECONDS = 180       # a lock without heartbeat for 3 minutes is abandoned (crash, network loss)
 
 
@@ -112,6 +112,37 @@ CREATE TABLE IF NOT EXISTS case_locks (
 );
 """
 _V4_COLUMNS = (("cases", "rev", "INTEGER NOT NULL DEFAULT 0"),)
+SCHEMA_V5 = """
+CREATE TABLE IF NOT EXISTS addenda (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    case_id    INTEGER NOT NULL,
+    n          INTEGER NOT NULL,             -- 1, 2, … per case
+    kind       TEXT NOT NULL DEFAULT 'addendum',   -- addendum | biomarker
+    protocol_id TEXT,                        -- biomarker template (v0.21)
+    answers    TEXT,
+    text       TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    signed_by  TEXT NOT NULL,
+    signature  TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_addenda_case ON addenda(case_id);
+CREATE TABLE IF NOT EXISTS report_versions (     -- signed versions replaced by an amended report
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    case_id     INTEGER NOT NULL,
+    version     INTEGER NOT NULL,
+    report_text TEXT NOT NULL,
+    answers     TEXT NOT NULL,
+    protocol_id TEXT,
+    signed_by   TEXT,
+    signed_at   TEXT,
+    replaced_at TEXT NOT NULL,
+    replaced_by TEXT,
+    reason      TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_versions_case ON report_versions(case_id);
+CREATE INDEX IF NOT EXISTS idx_cases_patient ON cases(patient_id);
+"""
+_V5_COLUMNS = (("cases", "version", "INTEGER NOT NULL DEFAULT 1"), ("cases", "amend_reason", "TEXT"))
 _V3_COLUMNS = (("cases", "created_by", "TEXT"), ("cases", "updated_by", "TEXT"), ("cases", "finalized_by", "TEXT"),
                ("cases", "prepared_by", "TEXT"), ("audit", "user", "TEXT"), ("audit", "reason", "TEXT"))
 
@@ -158,6 +189,11 @@ class CaseDB:
         if version < 4:
             self.conn.executescript(SCHEMA_V4)
             for table, col, typ in _V4_COLUMNS:
+                if col not in {r[1] for r in self.conn.execute(f"PRAGMA table_info({table})")}:
+                    self.conn.execute(f"ALTER TABLE {table} ADD COLUMN {col} {typ}")
+        if version < 5:
+            self.conn.executescript(SCHEMA_V5)
+            for table, col, typ in _V5_COLUMNS:
                 if col not in {r[1] for r in self.conn.execute(f"PRAGMA table_info({table})")}:
                     self.conn.execute(f"ALTER TABLE {table} ADD COLUMN {col} {typ}")
         from .auth import Users
@@ -248,10 +284,11 @@ class CaseDB:
                 " VALUES (?,?,?,?,?,?,?,?,?)",
                 [(case_id, r["variable"], protocol_id, r["item_id"], r["rep"], r["code"], r["text"], r["num"],
                   r["unit"]) for r in V.extract(p, answers, self.mapping)])
+        extra = "\n".join(r[0] for r in self.conn.execute("SELECT text FROM addenda WHERE case_id=?", (case_id,)))
         self.conn.execute(
             "INSERT INTO report_fts (rowid, case_number, patient_id, protocol, report_text) VALUES (?,?,?,?,?)",
             (case_id, row.get("case_number") or "", row.get("patient_id") or "",
-             p.title if p else protocol_id, row.get("report_text") or ""))
+             p.title if p else protocol_id, (row.get("report_text") or "") + ("\n" + extra if extra else "")))
 
     def reindex_all(self) -> int:
         """Rebuild case_values and the text index for every case (after a dictionary change)."""
@@ -345,6 +382,81 @@ class CaseDB:
                                  " AND id IS NOT ?", (case_number.strip(), exclude))
         return [dict(r) for r in rows]
 
+    # ---------------------------------------------------------------- addenda and amended reports (v0.20)
+    def add_addendum(self, case_id: int, text: str, user, signature: str, kind: str = "addendum",
+                     protocol_id: str | None = None, answers: dict | None = None) -> int:
+        """A signed addendum to a finalized report; the signed report itself is never changed."""
+        text = text.strip()
+        if not text:
+            raise ValueError("Dodatak je prazan.")
+        with self.conn:
+            row = self.conn.execute("SELECT status FROM cases WHERE id=?", (case_id,)).fetchone()
+            if row is None or row[0] != "final":
+                raise ConflictError("Dodatak se dodaje samo finalizovanom izveštaju.")
+            n = self.conn.execute("SELECT COALESCE(MAX(n), 0) + 1 FROM addenda WHERE case_id=?", (case_id,)).fetchone()[0]
+            cur = self.conn.execute(
+                "INSERT INTO addenda (case_id, n, kind, protocol_id, answers, text, created_at, signed_by, signature)"
+                " VALUES (?,?,?,?,?,?,?,?,?)",
+                (case_id, n, kind, protocol_id, json.dumps(answers, ensure_ascii=False) if answers else None, text,
+                 _now(), user.username if user else "", signature))
+            self.conn.execute("UPDATE cases SET rev=rev+1 WHERE id=?", (case_id,))
+            self.conn.execute("INSERT INTO audit (case_id, at, action, snapshot, user) VALUES (?,?,?,?,?)",
+                              (case_id, _now(), f"addendum {n}", text, user.username if user else None))
+            c = self.conn.execute("SELECT * FROM cases WHERE id=?", (case_id,)).fetchone()
+            self._index_case(case_id, c["protocol_id"], json.loads(c["answers"]), dict(c))
+        return cur.lastrowid
+
+    def addenda(self, case_id: int) -> list[dict]:
+        rows = self.conn.execute("SELECT * FROM addenda WHERE case_id=? ORDER BY n", (case_id,))
+        out = []
+        for r in rows:
+            d = dict(r)
+            d["answers"] = json.loads(d["answers"]) if d["answers"] else None
+            out.append(d)
+        return out
+
+    def amend(self, case_id: int, user, reason: str) -> int:
+        """Starts an amended report: the signed version is archived unchanged, the case becomes an editable
+        draft of the next version. Returns the new version number."""
+        reason = reason.strip()
+        if not reason:
+            raise ValueError("Razlog izmene je obavezan.")
+        uname = user.username if user else None
+        with self.conn:
+            c = self.conn.execute("SELECT * FROM cases WHERE id=?", (case_id,)).fetchone()
+            if c is None or c["status"] != "final":
+                raise ConflictError("Menja se samo finalizovan izveštaj.")
+            self.conn.execute(
+                "INSERT INTO report_versions (case_id, version, report_text, answers, protocol_id, signed_by, signed_at,"
+                " replaced_at, replaced_by, reason) VALUES (?,?,?,?,?,?,?,?,?,?)",
+                (case_id, c["version"], c["report_text"], c["answers"], c["protocol_id"], c["finalized_by"],
+                 c["finalized_at"], _now(), uname, reason))
+            self.conn.execute("UPDATE cases SET status='draft', version=version+1, amend_reason=?, updated_at=?,"
+                              " rev=rev+1 WHERE id=?", (reason, _now(), case_id))
+            self.conn.execute("INSERT INTO audit (case_id, at, action, user, reason) VALUES (?,?,?,?,?)",
+                              (case_id, _now(), "amend", uname, reason))
+        return c["version"] + 1
+
+    def versions(self, case_id: int) -> list[dict]:
+        return [dict(r) for r in self.conn.execute(
+            "SELECT * FROM report_versions WHERE case_id=? ORDER BY version", (case_id,))]
+
+    def full_report(self, case_id: int) -> str:
+        """Report as released: the signed report text followed by its signed addenda."""
+        c = self.conn.execute("SELECT report_text FROM cases WHERE id=?", (case_id,)).fetchone()
+        return compose_report(c[0] if c else "", self.addenda(case_id))
+
+    def patient_cases(self, patient_id: str, exclude: int | None = None) -> list[dict]:
+        """Other cases of the same patient, newest first (biopsy before resection, earlier tumours)."""
+        if not (patient_id or "").strip():
+            return []
+        rows = self.conn.execute(
+            "SELECT id, case_number, protocol_id, status, created_at, finalized_at, finalized_by, report_text,"
+            " (SELECT COUNT(*) FROM addenda a WHERE a.case_id = cases.id) AS n_addenda"
+            " FROM cases WHERE patient_id=? AND id IS NOT ? ORDER BY COALESCE(finalized_at, created_at) DESC",
+            (patient_id.strip(), exclude))
+        return [dict(r) for r in rows]
+
     # ---------------------------------------------------------------- case locks (shared database)
     @staticmethod
     def _utc() -> str:
@@ -417,6 +529,8 @@ class CaseDB:
             raise ConflictError(self._conflict_reason(case_id, user))
         with self.conn:
             self.conn.execute("DELETE FROM case_locks WHERE case_id=?", (case_id,))
+            self.conn.execute("DELETE FROM addenda WHERE case_id=?", (case_id,))
+            self.conn.execute("DELETE FROM report_versions WHERE case_id=?", (case_id,))
             self.conn.execute("DELETE FROM case_values WHERE case_id=?", (case_id,))
             self.conn.execute("DELETE FROM report_fts WHERE rowid=?", (case_id,))
             self.conn.execute("DELETE FROM cases WHERE id=?", (case_id,))
@@ -523,6 +637,17 @@ class CaseDB:
             prev = out[cid].get(var)
             out[cid][var] = f"{prev}; {val}" if prev else val
         return out
+
+def compose_report(report_text: str, addenda: list[dict]) -> str:
+    """Signed report + signed addenda, each with its own header and signature."""
+    parts = [(report_text or "").rstrip()]
+    for a in addenda:
+        at = a.get("created_at") or ""
+        when = f"{at[8:10]}.{at[5:7]}.{at[:4]}. {at[11:16]}" if len(at) >= 16 else at
+        title = "DODATAK – BIOMARKERI" if a.get("kind") == "biomarker" else "DODATAK"
+        parts.append(f"{title} {a['n']} ({when})\n{a['text'].rstrip()}\n{a['signature']}")
+    return "\n\n".join(p for p in parts if p) + "\n"
+
 
 def _as_float(v):
     try:

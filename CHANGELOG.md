@@ -8,6 +8,18 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.20 — Dodaci, izmenjeni izveštaji, raniji nalazi pacijenta (2026-11-21)
+
+- **Dodatak** potpisanom izveštaju: naknadni nalaz sa datumom i posebnim elektronskim potpisom (potvrda lozinkom);
+  potpisani izveštaj ostaje nepromenjen. Dodaci su u prikazu, kopiji, pretrazi, JSON-u (`addenda`), HL7 poruci
+  (OBX `ADDENDUM`) i nedeljnom izvozu.
+- **Izmeni izveštaj** (zamenjuje „Ponovo otvori”): obavezan razlog; potpisana verzija se arhivira nepromenjena
+  (`report_versions`), nova verzija počinje redom „IZMENJENI IZVEŠTAJ – verzija N…” i ponovo se potpisuje.
+- **Istorija**: sve verzije (i zamenjene), dodaci i dnevnik promena slučaja.
+- Kartica **Pacijent**: raniji nalazi istog pacijenta sa celim tekstom; dvoklik otvara slučaj.
+- Izvoz JSON / HL7 premešten u meni „Izvoz ▾” (traka alata staje na ekran).
+- Šema baze v5 (`addenda`, `report_versions`, `cases.version`, `cases.amend_reason`, indeks po ID-ju pacijenta).
+
 ## v0.19 — Zajednička baza i pilot (2026-11-21)
 
 - **Zajednička baza u deljenom folderu**: mesto baze u `sinoptik.ini` (`C:\ProgramData\Sinoptik\`, pored

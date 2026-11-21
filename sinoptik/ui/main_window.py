@@ -17,7 +17,7 @@ from datetime import datetime
 from .. import export, storage
 from ..auth import AUTO_LOCK_MINUTES, User, prepared_line, signature_line
 from ..backup import BackupError, BackupManager
-from ..db import CaseDB, ConflictError
+from ..db import CaseDB, ConflictError, compose_report
 from ..calculators import EXT_KEY
 from ..engine import CATEGORY_ORDER, EXCLUDED_KEY, Protocol
 from .form import ProtocolForm
@@ -138,7 +138,12 @@ class MainWindow(QMainWindow):
         self.a_new = act("Novi slučaj", lambda: self.new_case(), "Ctrl+N")
         self.a_save = act("Sačuvaj", lambda: self.save("draft"), "Ctrl+S")
         self.a_final = act("Finalizuj", self.finalize, "Ctrl+Shift+F")
-        self.a_reopen = act("Ponovo otvori", self.reopen)
+        self.a_reopen = act("Izmeni izveštaj", self.reopen)
+        self.a_reopen.setToolTip("Izmenjeni izveštaj: potpisana verzija se čuva, nova verzija se ponovo potpisuje "
+                                 "uz navedeni razlog")
+        self.a_addendum = act("Dodatak", self.add_addendum)
+        self.a_addendum.setToolTip("Dodatak potpisanom izveštaju (naknadni nalazi); izveštaj ostaje nepromenjen")
+        self.a_history = act("Istorija", self.show_history)
         self.a_search = act("Pretraga", self.show_search, "Ctrl+F")
         self.a_suggest = act("Primeni sve predloge", self.apply_suggestions, "Ctrl+Shift+P")
         menu = QMenu(self)
@@ -169,8 +174,13 @@ class MainWindow(QMainWindow):
         tb.addWidget(self.report_btn)
         tb.addSeparator()
         self.a_copy =act("Kopiraj izveštaj", self.copy_report, "Ctrl+Shift+C")
-        act("Izvoz JSON", self.export_json)
-        act("Izvoz HL7", self.export_hl7)
+        xmenu = QMenu(self)
+        xmenu.addAction("JSON…", self.export_json)
+        xmenu.addAction("HL7 (ORU^R01)…", self.export_hl7)
+        xbtn = QToolButton(text="Izvoz ▾")
+        xbtn.setMenu(xmenu)
+        xbtn.setPopupMode(QToolButton.InstantPopup)
+        tb.addWidget(xbtn)
         tb.addSeparator()
         self.a_delete = act("Obriši slučaj", self.delete_case)
         tb.addSeparator()
@@ -291,7 +301,20 @@ class MainWindow(QMainWindow):
         self.missing_list.itemActivated.connect(self._goto_missing)
         self.missing_list.itemClicked.connect(self._goto_missing)
         right.addTab(self.missing_list, "Nedostaje")
+        psplit = QSplitter(Qt.Vertical)
+        self.patient_list = QListWidget()
+        self.patient_list.currentItemChanged.connect(self._patient_pick)
+        self.patient_list.itemDoubleClicked.connect(self._patient_open)
+        self.patient_view = QPlainTextEdit(readOnly=True)
+        self.patient_view.setFont(f)
+        self.patient_view.setPlaceholderText("Izaberite raniji nalaz; dvoklik otvara slučaj.")
+        psplit.addWidget(self.patient_list)
+        psplit.addWidget(self.patient_view)
+        psplit.setSizes([160, 500])
+        right.addTab(psplit, "Pacijent")
         self.right_tabs = right
+        self._patient_timer = QTimer(self, singleShot=True, interval=500)
+        self._patient_timer.timeout.connect(self.refresh_patient_cases)
         split.addWidget(right)
 
         split.setSizes([260, 700, 540])
@@ -314,7 +337,24 @@ class MainWindow(QMainWindow):
                 m["prepared"] = prepared_line(u)
         if self.case_row.get("signature"):              # set at signing, cleared on reopen
             m["signature"] = self.case_row["signature"]
+        version = self.case_row.get("version") or 1
+        m["version"] = version
+        if version > 1 and self.case_id is not None:
+            prev = (self.db.versions(self.case_id) or [{}])[-1]
+            who = self.db.users.get(prev.get("signed_by") or "")
+            at = prev.get("signed_at") or ""
+            m["amended"] = (f"IZMENJENI IZVEŠTAJ – verzija {version}. Razlog izmene: "
+                            f"{self.case_row.get('amend_reason') or prev.get('reason', '')}. Zamenjuje verziju "
+                            f"{version - 1}" + (f" (potpisao {who.display if who else prev.get('signed_by')}, "
+                                                f"{at[8:10]}.{at[5:7]}.{at[:4]}.)" if at else "") + ".")
+        if self.case_id is not None:
+            m["addenda"] = self.db.addenda(self.case_id)
         return m
+
+    def report_text(self, meta: dict | None = None) -> str:
+        """The report as released: protocol text plus signed addenda."""
+        meta = meta or self.meta()
+        return compose_report(self.protocol.render_text(self.answers, meta), meta.get("addenda") or [])
 
     def _set_form(self):
         if self.form is not None:
@@ -355,6 +395,8 @@ class MainWindow(QMainWindow):
         self.a_suggest.setEnabled(editable)
         self.report_btn.setEnabled(editable)
         self.a_reopen.setEnabled(final and self.can("reopen"))
+        self.a_addendum.setEnabled(final and self.case_id is not None and self.can("finalize"))
+        self.a_history.setEnabled(self.case_id is not None)
         self.takeover_btn.setVisible(locked and self.user is not None and self.user.can("manage"))
         self.a_new.setEnabled(self.can("edit"))
         self.a_delete.setEnabled(self.case_id is not None and self.can("delete") and not locked)
@@ -366,10 +408,18 @@ class MainWindow(QMainWindow):
                                 f"(računar {h.get('host')}, od {since}). Prikaz je samo za čitanje; "
                                 "osvežava se kada kolega završi.")
             self.banner.show()
+        elif not final and (self.case_row.get("version") or 1) > 1:
+            self.banner.setText(f"Izmena izveštaja u toku – verzija {self.case_row.get('version')}. Razlog: "
+                                f"{self.case_row.get('amend_reason') or ''}. Prethodna potpisana verzija je sačuvana "
+                                "(Istorija). Novu verziju treba ponovo finalizovati.")
+            self.banner.show()
         elif final:
             who = self.case_row.get("finalized_by")
+            u = self.db.users.get(who) if who else None
+            who = u.display if u else who
             self.banner.setText("Slučaj je finalizovan – izmene nisu moguće."
-                                + (" Za izmenu kliknite „Ponovo otvori”." if self.can("reopen") else "")
+                                + (" Naknadni nalaz: „Dodatak”; ispravka: „Izmeni izveštaj”." if self.can("reopen")
+                                   else " Naknadni nalaz: „Dodatak”." if self.can("finalize") else "")
                                 + (f"  Potpisao: {who}" if who else ""))
             self.banner.show()
         elif self.user is not None and not self.can("edit"):
@@ -392,10 +442,11 @@ class MainWindow(QMainWindow):
         self.dirty = True
         self._update_title()
         self._preview_timer.start()
+        self._patient_timer.start()
 
     def update_preview(self):
         p = self.protocol
-        self.preview.setPlainText(p.render_text(self.answers, self.meta()))
+        self.preview.setPlainText(self.report_text())
         missing = p.missing_required(self.answers)
         self.missing_list.clear()
         for it in missing:
@@ -450,6 +501,7 @@ class MainWindow(QMainWindow):
         self.dirty = False
         self._apply_status()
         self.case_list.clearSelection()
+        self.refresh_patient_cases()
         self.f_case.setFocus()
 
     def _protocol_changed(self, _idx) -> bool:
@@ -512,7 +564,7 @@ class MainWindow(QMainWindow):
                                  "mrežu i pokušajte ponovo (Ctrl+S). Za svaki slučaj možete kopirati izveštaj.")
             return False
         self.case_row.update({k: v for k, v in (self.db.get(self.case_id) or {}).items()
-                              if k in ("created_by", "prepared_by", "finalized_by", "rev")})
+                              if k in ("created_by", "prepared_by", "finalized_by", "rev", "version", "amend_reason")})
         if new and status != "final":
             self._take_lock()
         elif status == "final":
@@ -658,31 +710,92 @@ class MainWindow(QMainWindow):
         self.statusBar().showMessage(msg, 6000)
 
     def reopen(self):
-        if self.case_id is None:
+        """Amended report: the signed version is archived; the new version needs a reason and a new signature."""
+        if self.case_id is None or not self.can("reopen"):
             return
-        if not self.can("reopen"):
-            return
-        reason, ok = QInputDialog.getText(self, "Ponovo otvori",
-                                          "Razlog ponovnog otvaranja finalizovanog slučaja (upisuje se u istoriju):")
+        reason, ok = QInputDialog.getMultiLineText(
+            self, "Izmeni izveštaj",
+            "Razlog izmene potpisanog izveštaja (štampa se u izmenjenom izveštaju i upisuje u istoriju).\n"
+            "Za naknadne nalaze koji ne menjaju izveštaj koristite „Dodatak”.")
         if not ok:
             return
         if not reason.strip():
-            QMessageBox.warning(self, "Ponovo otvori", "Razlog je obavezan.")
+            QMessageBox.warning(self, "Izmeni izveštaj", "Razlog je obavezan.")
             return
         holder = self.db.acquire_lock(self.case_id, self.user)
         if holder:
             self.lock_holder = holder
             self._apply_status()
-            QMessageBox.warning(self, "Ponovo otvori", "Slučaj je zaključao drugi korisnik.")
+            QMessageBox.warning(self, "Izmeni izveštaj", "Slučaj je zaključao drugi korisnik.")
             return
         self.has_lock = True
-        self.db.reopen(self.case_id, self.user, reason.strip())
-        self.case_row["rev"] = self.db.rev(self.case_id)
+        try:
+            version = self.db.amend(self.case_id, self.user, " ".join(reason.split()))
+        except (ConflictError, ValueError) as e:
+            QMessageBox.warning(self, "Izmeni izveštaj", str(e))
+            return
+        self.case_row.update(version=version, amend_reason=" ".join(reason.split()), rev=self.db.rev(self.case_id),
+                             status="draft")
         self.case_row.pop("signature", None)
         self.status = "draft"
         self._apply_status()
         self.refresh_case_list()
         self.update_preview()
+
+    def add_addendum(self):
+        if self.case_id is None or self.status != "final" or not self.can("finalize"):
+            return
+        from .addenda import AddendumDialog
+        d = AddendumDialog(self.case_row.get("addenda_count", 0) + 1, self)
+        if not d.exec():
+            return
+        if self.user is not None and not confirm_password(self, self.db.users, self.user,
+                                                          "Dodatak je elektronski potpisan."):
+            return
+        sig = signature_line(self.user) if self.user is not None else ""
+        try:
+            self.db.add_addendum(self.case_id, d.text(), self.user, sig)
+        except (ConflictError, ValueError) as e:
+            QMessageBox.warning(self, "Dodatak", str(e))
+            return
+        self.case_row["rev"] = self.db.rev(self.case_id)
+        self.case_row["addenda_count"] = self.case_row.get("addenda_count", 0) + 1
+        self.update_preview()
+        self.refresh_case_list()
+        self.copy_report(silent=True)
+        self.statusBar().showMessage("Dodatak je potpisan. Ceo izveštaj sa dodatkom je kopiran u clipboard.", 6000)
+
+    def show_history(self):
+        if self.case_id is None:
+            return
+        from .addenda import HistoryDialog
+        HistoryDialog(self.db, self.case_id, self.report_text(), self).exec()
+
+    # ------------------------------------------------------------ patient's earlier cases
+    def refresh_patient_cases(self):
+        pid = self.f_pid.text().strip()
+        self.patient_list.clear()
+        self.patient_view.clear()
+        rows = self.db.patient_cases(pid, self.case_id) if pid else []
+        for r in rows:
+            p = self.protocols.get(r["protocol_id"])
+            at = r["finalized_at"] or r["created_at"] or ""
+            extra = f" (+{r['n_addenda']} dod.)" if r["n_addenda"] else ""
+            li = QListWidgetItem(f"{r['case_number']}  ·  {at[8:10]}.{at[5:7]}.{at[:4]}.  ·  "
+                                 f"{STATUS_LABEL.get(r['status'], r['status'])}{extra}\n    "
+                                 f"{p.title if p else r['protocol_id']}")
+            li.setData(Qt.UserRole, r["id"])
+            self.patient_list.addItem(li)
+        self.right_tabs.setTabText(2, f"Pacijent ({len(rows)})" if rows else "Pacijent")
+
+    def _patient_pick(self, li, _prev=None):
+        if li is not None:
+            self.patient_view.setPlainText(self.db.full_report(li.data(Qt.UserRole)))
+
+    def _patient_open(self, li):
+        cid = li.data(Qt.UserRole)
+        if cid != self.case_id and self._confirm_discard():
+            self.open_case(cid)
 
     def delete_case(self):
         if self.case_id is None:
@@ -703,7 +816,7 @@ class MainWindow(QMainWindow):
         self.new_case(ask=False)
 
     def copy_report(self, silent=False):
-        QGuiApplication.clipboard().setText(self.protocol.render_text(self.answers, self.meta()))
+        QGuiApplication.clipboard().setText(self.report_text())
         if not silent:
             self.statusBar().showMessage("Izveštaj kopiran u clipboard.", 3000)
 
@@ -756,7 +869,9 @@ class MainWindow(QMainWindow):
             return
         self._drop_lock()
         self.case_id, self.status, self.answers = cid, c["status"], c["answers"]
-        self.case_row = {k: c.get(k) for k in ("created_by", "prepared_by", "finalized_by", "rev", "status")}
+        self.case_row = {k: c.get(k) for k in ("created_by", "prepared_by", "finalized_by", "rev", "status",
+                                               "version", "amend_reason")}
+        self.case_row["addenda_count"] = len(self.db.addenda(cid))
         if c["status"] != "final" and self.can("edit"):
             self._take_lock()
         if c["status"] == "final":
@@ -772,6 +887,7 @@ class MainWindow(QMainWindow):
         self._set_form()
         self.dirty = False
         self._apply_status()
+        self.refresh_patient_cases()
 
     def closeEvent(self, e):
         if self._locked or self._confirm_discard():

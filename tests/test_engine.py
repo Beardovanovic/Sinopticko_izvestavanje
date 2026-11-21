@@ -917,3 +917,45 @@ def test_v19_config_file(tmp_path, monkeypatch):
     c = storage.load_config(data, argv=["Sinoptik.exe", "--backup", "--config", str(other)])
     assert c.source == other and c.server and not c.encrypted and str(c.db_path).endswith("sinoptik.db")
     assert storage.default_key_path(back) == tmp_path / "pd" / "Sinoptik" / "kljuc.bin"
+
+
+def test_v20_addenda_amendment_patient_history(tmp_path):
+    from sinoptik import db as D
+    from sinoptik import export as X
+    P = load_all(ROOT / "protocols")
+    db = CaseDB(tmp_path / "s.db", P, tmp_path)
+    pat = _user(db, "pat")
+    p = P["anus"]
+    a = {"lymphovascular_invasion": "present"}
+    biopsy = db.save(None, {"case_number": "1/26", "patient_id": "MB7"}, p, a, "BIOPSIJA\n", "final", user=pat)
+    cid = db.save(None, {"case_number": "9/26", "patient_id": "MB7"}, p, a, "IZVESTAJ v1\n", "final", user=pat)
+    with pytest.raises(D.ConflictError):           # drafts get no addenda
+        db.add_addendum(db.save(None, {"case_number": "2/26"}, p, a, "x", user=pat), "t", pat, "sig")
+    db.add_addendum(cid, "IHH: MLH1 i PMS2 očuvani.", pat, "Elektronski potpisao: Pat, 01.12.2026. 10:00")
+    db.add_addendum(cid, "KRAS divlji tip.", pat, "Elektronski potpisao: Pat, 05.12.2026. 09:00")
+    full = db.full_report(cid)
+    assert full.startswith("IZVESTAJ v1") and "DODATAK 1 (" in full and "DODATAK 2 (" in full
+    assert full.index("MLH1") < full.index("KRAS") and full.count("Elektronski potpisao") == 2
+    assert db.get(cid)["report_text"] == "IZVESTAJ v1\n"          # signed report untouched
+    assert db.search("pms2") and db.search("kras")                 # addenda are searchable
+    # amended report: signed version archived, new version needs a reason
+    with pytest.raises(ValueError):
+        db.amend(cid, pat, "  ")
+    assert db.amend(cid, pat, "Ispravljen pT nakon revizije preseka") == 2
+    with pytest.raises(D.ConflictError):
+        db.amend(cid, pat, "ponovo")                               # already a draft
+    v = db.versions(cid)
+    assert len(v) == 1 and v[0]["version"] == 1 and v[0]["report_text"] == "IZVESTAJ v1\n" and v[0]["signed_by"] == "pat"
+    c = db.get(cid)
+    assert c["status"] == "draft" and c["version"] == 2 and c["amend_reason"].startswith("Ispravljen")
+    meta = {"case_number": "9/26", "amended": "IZMENJENI IZVEŠTAJ – verzija 2. Razlog izmene: x.",
+            "addenda": db.addenda(cid), "version": 2, "status": "final"}
+    text = p.render_text(a, meta)
+    assert text.splitlines()[2].startswith("IZMENJENI IZVEŠTAJ")
+    j = __import__("json").loads(X.to_json(p, a, meta))
+    assert j["version"] == 2 and len(j["addenda"]) == 2 and "DODATAK 2" in j["report_text"]
+    assert X.to_hl7(p, a, meta).count("ADDENDUM^Dodatak") == 2
+    # patient's other cases
+    others = db.patient_cases("MB7", exclude=cid)
+    assert [o["id"] for o in others] == [biopsy] and db.patient_cases("") == []
+    assert db.patient_cases("MB7", exclude=biopsy)[0]["n_addenda"] == 2

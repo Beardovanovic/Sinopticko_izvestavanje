@@ -241,6 +241,8 @@ class Protocol:
         meta = meta or {}
         lines = [self.report_title.upper(),
                  f"Prema: {self.source}" + (f"; {self.staging}" if self.staging else "")]
+        if meta.get("amended"):                      # amended report (v0.20): reason + replaced version
+            lines.append(meta["amended"])
         for key, label in (("case_number", "Broj slučaja"), ("patient_id", "ID pacijenta"),
                            ("pathologist", "Patolog")):
             if meta.get(key):

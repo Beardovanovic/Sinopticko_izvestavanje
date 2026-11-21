@@ -4,7 +4,7 @@ Desktop aplikacija za sinoptičko izveštavanje u patologiji tumora, zasnovana n
 protokolima College of American Pathologists (CAP). Interfejs i izveštaji su na
 srpskom jeziku (latinica).
 
-**Verzija 0.19** — pregled promena po verzijama: [CHANGELOG.md](CHANGELOG.md).
+**Verzija 0.20** — pregled promena po verzijama: [CHANGELOG.md](CHANGELOG.md).
 
 Aplikacija sadrži **107 protokola** – ceo aktuelni CAP katalog (resekcije, biopsije, biomarker šabloni i obdukcija).
 
@@ -123,13 +123,22 @@ zaključava (ili Ctrl+L); otvoreni slučaj ostaje kakav je.
 | Pretraga i čitanje | da | da | da | da |
 | Nacrti | da | da | da | ne |
 | Finalizacija (potpis) | da | da | ne | ne |
-| Ponovno otvaranje | da | svoje slučajeve | ne | ne |
+| Dodatak (potpisan) | da | da | ne | ne |
+| Izmenjeni izveštaj | da | svoje slučajeve | ne | ne |
 | Brisanje slučaja | da | ne | ne | ne |
 | Korisnici, vraćanje kopija | da | ne | ne | ne |
 
 Finalizacija je elektronski potpis: traži se lozinka, a izveštaj se završava redom
 „Elektronski potpisao: dr …, 21.11.2026. 14:30”. Nacrt specijalizanta nosi red „Pripremio: …”, a finalizuje ga
-patolog. Ponovno otvaranje traži razlog, koji se upisuje u istoriju (`audit`, sa korisnikom).
+patolog.
+
+**Potpisan izveštaj se ne menja.** Naknadni nalazi (IHH, molekularne analize, dodatni preseci) dodaju se kao
+**Dodatak**: poseban tekst sa datumom i sopstvenim elektronskim potpisom, prikazan ispod izveštaja (i u kopiji,
+JSON-u, HL7 poruci i nedeljnom izvozu). Kada se menja sam izveštaj (dijagnoza, stadijum, margine…), koristi se
+**Izmeni izveštaj**: obavezan razlog, potpisana verzija se čuva nepromenjena, a nova verzija se ponovo finalizuje i
+počinje redom „IZMENJENI IZVEŠTAJ – verzija N. Razlog izmene: … Zamenjuje verziju N-1 (potpisao …, datum).”
+**Istorija** prikazuje sve verzije, dodatke i dnevnik promena. Kartica **Pacijent** prikazuje ranije nalaze istog
+pacijenta (po ID-ju), npr. biopsiju pre resekcije; dvoklik otvara slučaj.
 
 **Rezervne kopije.** Podešavanja → Rezervne kopije: folder na drugom disku (nikad isti folder kao baza).
 Kopija se pravi pri prvom pokretanju u danu i pri zatvaranju ako je poslednja uspešna starija od 24 h, proverava se

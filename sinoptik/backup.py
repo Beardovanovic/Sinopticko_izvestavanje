@@ -232,6 +232,7 @@ class BackupManager:
             " finalized_by, report_text, answers FROM cases WHERE status='final' ORDER BY id")]
         for r in rows:
             safe = re.sub(r"[^\w.-]+", "-", r["case_number"] or str(r["id"]))
+            r["report_text"] = self.db.full_report(r["id"])          # with signed addenda (v0.20)
             (out / f"{safe}_{r['id']}.txt").write_text(r["report_text"] or "", encoding="utf-8")
             r["answers"] = json.loads(r["answers"])
         (out / "svi_finalizovani.json").write_text(json.dumps(rows, ensure_ascii=False, indent=1), encoding="utf-8")
