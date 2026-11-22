@@ -1085,3 +1085,58 @@ def test_v24_icdo_grouped_types_and_site_codes():
     uc = next(o.id for o in b.item("urothelial").options if o.label_en == "Urothelial carcinoma, invasive (conventional)")
     assert b.suggestions({"urothelial": uc})["icdo_morphology"][0] == "8120/3"
     assert len(d["morphology"]) > 1100
+
+
+def test_v25_naaccr_vol_v(tmp_path):
+    from sinoptik import naaccr
+    P = load_all(ROOT / "protocols")
+    db = CaseDB(tmp_path / "s.db", P, tmp_path)
+    u = _user(db, "pat")
+    p = P["colorectal_res"]
+    a = {"tumor_site": ["sigmoid"], "histologic_type": "adeno"}
+    meta = {"case_number": "1234/26", "patient_id": "MB-778"}
+    draft = db.save(None, {"case_number": "9/26", "patient_id": "X"}, p, a, "", "draft", user=u)
+    with pytest.raises(naaccr.ExportError):
+        naaccr.build_message(db, draft, P)
+    cid = db.save(None, meta, p, a, p.render_text(a, {}), "final", user=u)
+    m = naaccr.build_message(db, cid, P).split("\r")
+    msh = m[0].split("|")
+    assert msh[8] == "ORU^R01^ORU_R01" and msh[11] == "2.5.1" and msh[20] == "VOL_V_51_ORU_R01^NAACCR_CP"
+    pid = next(s for s in m if s.startswith("PID")).split("|")
+    assert pid[3].startswith("MB-778^^^") and pid[3].endswith("^MR") and pid[5] == "^^^^^^U"   # no name
+    obr = [s.split("|") for s in m if s.startswith("OBR")]
+    assert len(obr) == 1 and obr[0][4] == "60568-3^Synoptic report^LN" and obr[0][3].startswith("1234/26^")
+    assert obr[0][25] == "F"
+    obx = [s.split("|") for s in m if s.startswith("OBX")]
+    assert obx[0][3].startswith("60573-3") and obx[0][5] == "CAP Synoptic Segmented"
+    assert obx[1][3].startswith("60572-5") and obx[2][3].startswith("60574-1") and obx[2][5]
+    assert any(o[3] == "^Header" for o in obx) and any(o[3] == "^Lokalizacija tumora" and o[5] == "Sigmoidni kolon"
+                                                      for o in obx)
+    # amended + addenda → panel, C status, narrative and synoptic addendum OBRs
+    db.add_addendum(cid, "IHH: MMR očuvan.", u, "potpis")
+    bp = P["breast_bmk"]
+    it = next(i for _, i in bp.visible_items({}) if i.type == "choice" and i.options)
+    db.add_addendum(cid, "Biomarkeri", u, "potpis", "biomarker", bp.id, {it.id: it.options[0].id})
+    db.amend(cid, u, "Ispravka")
+    db.save(cid, meta, p, a, p.render_text(a, {}), "final", user=u, expected_rev=db.get(cid)["rev"])
+    m = naaccr.build_message(db, cid, P).split("\r")
+    codes = [s.split("|")[4].split("^")[0] for s in m if s.startswith("OBR")]
+    assert codes == ["60567-5", "60568-3", "35265-8", "60569-1"]
+    assert next(s for s in m if "60568-3" in s).split("|")[25] == "C"
+    # batch + "only new" bookkeeping
+    today = db.get(cid)["finalized_at"][:10]
+    ids = naaccr.finalized_cases(db, today, today)
+    assert ids == [cid]
+    batch, done, skipped = naaccr.build_batch(db, ids + [draft], P)
+    assert batch.startswith("BHS|") and batch.endswith("BTS|1\r") and done == [cid] and len(skipped) == 1
+    naaccr.record_export(db, done, u, "x.hl7")
+    assert naaccr.finalized_cases(db, today, today) == [] and naaccr.finalized_cases(db, today, today, False) == [cid]
+    assert naaccr.last_export(db, cid)
+    # English CAP wording + settings persistence
+    lung = P["lung"]
+    rows = naaccr._rows(lung, {"specimen_laterality": "right"} if lung.item("specimen_laterality") else {}, "en")
+    assert all(isinstance(r, tuple) for r in rows)
+    s = naaccr.Settings(facility_id="IOV", processing="P", language="en")
+    s.save(db)
+    assert naaccr.Settings.load(db).facility_id == "IOV" and naaccr.Settings.load(db).processing == "P"
+    assert all(naaccr._template(P[k])[1] for k in P)

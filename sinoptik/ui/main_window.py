@@ -177,6 +177,9 @@ class MainWindow(QMainWindow):
         xmenu = QMenu(self)
         xmenu.addAction("JSON…", self.export_json)
         xmenu.addAction("HL7 (ORU^R01)…", self.export_hl7)
+        xmenu.addSeparator()
+        self.a_naaccr = xmenu.addAction("Registar za rak – ovaj slučaj (NAACCR)…", self.export_naaccr)
+        xmenu.addAction("Registar za rak – period (NAACCR)…", self.show_registry)
         xbtn = QToolButton(text="Izvoz ▾")
         xbtn.setMenu(xmenu)
         xbtn.setPopupMode(QToolButton.InstantPopup)
@@ -920,6 +923,35 @@ class MainWindow(QMainWindow):
 
     def export_hl7(self):
         self._export(".hl7", export.to_hl7(self.protocol, self.answers, self.meta()))
+
+    def export_naaccr(self):
+        from .. import naaccr
+        if self.case_id is None:
+            QMessageBox.information(self, "Registar za rak", "Prvo sačuvajte i finalizujte slučaj.")
+            return
+        try:
+            msg = naaccr.build_message(self.db, self.case_id, self.protocols)
+        except naaccr.ExportError as e:
+            QMessageBox.warning(self, "Registar za rak", str(e))
+            return
+        prev = naaccr.last_export(self.db, self.case_id)
+        if prev and QMessageBox.question(self, "Registar za rak",
+                                         f"Ovaj slučaj je već izvezen za registar ({prev[:16].replace('T', ' ')}). "
+                                         "Izvesti ponovo?") != QMessageBox.Yes:
+            return
+        default = (self.f_case.text().strip() or "slucaj").replace("/", "-") + "_registar.hl7"
+        start = str(Path(self.settings.value("export_dir", str(Path.home()))) / default)
+        path, _ = QFileDialog.getSaveFileName(self, "Registar za rak", start, "*.hl7")
+        if not path:
+            return
+        Path(path).write_text(msg, encoding="utf-8", newline="")
+        self.settings.setValue("export_dir", str(Path(path).parent))
+        naaccr.record_export(self.db, [self.case_id], self.user, Path(path).name)
+        self.statusBar().showMessage(f"Sačuvano za registar: {path}", 4000)
+
+    def show_registry(self):
+        from .registry import RegistryDialog
+        RegistryDialog(self.db, self.protocols, self.user, self).exec()
 
     # ------------------------------------------------------------ case list
     def refresh_case_list(self):

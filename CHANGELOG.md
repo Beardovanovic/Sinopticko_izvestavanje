@@ -8,6 +8,21 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.25 — Izvoz za registar za rak, NAACCR Volume V (2026-11-22)
+
+- **Izvoz ▾ → Registar za rak**: poruka HL7 2.5.1 ORU^R01 prema standardu NAACCR *Standards for Cancer Registries
+  Volume V* v5.1 (MSH-21 `VOL_V_51_ORU_R01^NAACCR_CP`, UTF-8). Za jedan slučaj ili za period (paket BHS…BTS).
+- Format **CAP Synoptic Segmented** (Vol. V 3.4.2): OBR 60568-3; OBX sa izvorom, nazivom i verzijom CAP šablona
+  (60573-3 / 60572-5 / 60574-1); zatim zaglavlja sekcija i po jedan OBX za svako pitanje i odgovor (OBX-4 grupiše
+  po sekciji). Pitanja i odgovori na srpskom ili sa originalnim CAP nazivima na engleskom (podešavanje).
+- Dodaci: tekstualni kao OBR 35265-8, biomarkerski kao sinoptički OBR 60569-1; slučaj sa dodacima ide kao
+  kolekcija 60567-5. Izmenjeni izveštaj se šalje kao ispravka (OBR-25 / OBX-11 = C). Nacrti se nikad ne šalju.
+- **Anonimnost:** bez imena pacijenta – PID-3 je matični broj iz bolničkog sistema, PID-5 prazno (tip U); identitet
+  povezuje registar. Broj slučaja je OBR-3 (filler order number).
+- Dijalog za period: ustanova, šifra ustanove, prijemni registar, režim T/P, jezik; „samo neposlati" bira i
+  slučajeve izmenjene ili dopunjene posle poslednjeg slanja. Svako slanje se beleži u istoriji slučaja.
+- Opis polja: `docs/REGISTAR.md`.
+
 ## v0.24 — ICCR setovi podataka (2026-11-22)
 
 - Nova kartica **ICCR**: odgovarajući ICCR set podataka (najnovije izdanje, veza na iccr-cancer.org) i status svakog

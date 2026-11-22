@@ -12,6 +12,7 @@ pyinstaller --noconfirm --windowed --name Sinoptik --add-data "protocols;protoco
 copy /y tools\server_task.bat dist\Sinoptik\ >nul
 copy /y tools\sinoptik.ini.primer dist\Sinoptik\ >nul
 copy /y docs\PILOT.md dist\Sinoptik\ >nul
+copy /y docs\REGISTAR.md dist\Sinoptik\ >nul
 echo.
 echo Gotovo: dist\Sinoptik\Sinoptik.exe
 pause
