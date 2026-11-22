@@ -110,8 +110,9 @@ class Protocol:
         from .staging_notes import note_for
         from .who_notes import who_note_for
         autocalc.apply(p, Item, Option)
-        from . import icdo
+        from . import gross, icdo
         icdo.apply(p, Item, Section)
+        gross.apply(p, Item, Section, Option)
         for it in p.items():
             it.staging_note = it.staging_note or note_for(p.id, it.id)
             it.who_note = it.who_note or who_note_for(p.id, it.id)

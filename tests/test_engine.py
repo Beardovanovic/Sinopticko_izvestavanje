@@ -1015,3 +1015,24 @@ def test_v22_icdo_codes(tmp_path):
          "icdo_morphology": "8140/3", "icd10": "C18.7"}
     cid = db.save(None, {"case_number": "40/26"}, p, a, p.render_text(a, {}), "final")
     assert db.search_values([{"variable": "icdo_morphology", "op": "contains", "value": "8140"}]) == [cid]
+
+
+def test_v23_gross_template():
+    from sinoptik import gross
+    P = load_all(ROOT / "protocols")
+    assert sum(gross.applies(p) for p in P.values()) == 94
+    assert not any(s.id == gross.SECTION_ID for s in P["breast_bmk"].sections)
+    p = P["colorectal_res"]
+    assert p.sections[0].id == "gross" and p.item("gross_length") and p.item("gross_weight")
+    b = P["colorectal_bx"]
+    ids_b = {it.id for it in b.sections[0].items}
+    assert "gross_weight" not in ids_b and "gross_length" not in ids_b and "gross_cassettes" in ids_b
+    ids = gross.gross_ids(p)
+    assert {"procedure", "tumor_site", "mesorectum", "tumor_size", "tumor_size_additional", "gross_cassettes"} <= ids
+    assert not ids & {"histologic_type", "margin_invasive", "lymphovascular_invasion", "icdo_morphology"}
+    a = {"gross_fixative": "formalin", "gross_length": "24", "gross_cassettes": "A1–A4 tumor; B1 proksimalna margina",
+         "gross_by": "dr Ana", "tumor_site": ["sigmoid"]}
+    text = p.render_text(a, {})
+    assert text.index("MAKROSKOPSKI OPIS") < text.index("Sigmoidni kolon")
+    assert "Dužina segmenta creva / organa: 24 cm" in text and "Ključ kaseta: A1–A4 tumor" in text
+    assert "prostate_weight_in_grams" in gross.gross_ids(P["prostate"])

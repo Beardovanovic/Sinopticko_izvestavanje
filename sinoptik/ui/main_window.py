@@ -257,7 +257,18 @@ class MainWindow(QMainWindow):
         row1.addWidget(self.f_protocol, 1)
         meta.addRow("Broj slučaja:", row1)
         meta.addRow("ID pacijenta:", self.f_pid)
-        meta.addRow("Patolog:", self.f_path)
+        self.f_view = QComboBox()
+        self.f_view.addItem("Ceo protokol", "all")
+        self.f_view.addItem("Makroskopija", "gross")
+        self.f_view.setToolTip("Makroskopija: opis preparata i elementi protokola koji se beleže pri makroskopiji "
+                               "(isti odgovori kao u celom protokolu)")
+        self.f_view.setCurrentIndex(max(0, self.f_view.findData(self.settings.value("form_view", "all"))))
+        self.f_view.currentIndexChanged.connect(self._view_changed)
+        prow = QHBoxLayout()
+        prow.addWidget(self.f_path, 1)
+        prow.addWidget(QLabel("Prikaz:"))
+        prow.addWidget(self.f_view)
+        meta.addRow("Patolog:", prow)
         cl.addLayout(meta)
         self.banner = QLabel()
         self.banner.setObjectName("banner")
@@ -367,6 +378,7 @@ class MainWindow(QMainWindow):
         self.note_panel.hide()
         self._sync_ext_menu()
         self.form_holder.addWidget(self.form)
+        self._apply_view()
         self._apply_status()
         self.update_preview()
 
@@ -434,9 +446,25 @@ class MainWindow(QMainWindow):
         self.setWindowTitle(f"Sinoptik – {name}{' *' if self.dirty else ''}")
 
     def _form_changed(self):
+        if (self.user is not None and not self.answers.get("gross_by") and self.form is not None
+                and any(k.startswith("gross_") and k != "gross_by" for k in self.answers)
+                and "gross_by" in self.form.widgets):
+            self.answers["gross_by"] = self.user.display          # who grossed: first person filling the section
+            self.form.widgets["gross_by"].load()
         self.dirty = True
         self._update_title()
         self._preview_timer.start()
+
+    def _view_changed(self, _i=None):
+        self.settings.setValue("form_view", self.f_view.currentData())
+        self._apply_view()
+
+    def _apply_view(self):
+        from .. import gross
+        if self.form is None:
+            return
+        gross_view = self.f_view.currentData() == "gross" and gross.applies(self.protocol)
+        self.form.set_filter(gross.gross_ids(self.protocol) if gross_view else None)
 
     def _meta_changed(self):
         self.dirty = True

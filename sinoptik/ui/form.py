@@ -239,7 +239,8 @@ class ItemWidget(QFrame):
         body.addLayout(row)
 
     def _build_text(self, body):
-        long = any(k in self.item.id for k in ("comment", "findings", "additional", "other_biomarkers"))
+        long = any(k in self.item.id for k in ("comment", "findings", "additional", "other_biomarkers",
+                                               "gross_description", "gross_cassettes"))
         if long:
             self.edit = QPlainTextEdit()
             self.edit.setFixedHeight(64)
@@ -417,6 +418,7 @@ class ProtocolForm(QScrollArea):
         lay.setSpacing(10)
         self.widgets: dict[str, ItemWidget] = {}
         self.boxes = []
+        self.filter: set[str] | None = None        # v0.23: only these items (e.g. the gross view)
         for sec in protocol.sections:
             box = QGroupBox(sec.title.upper().replace("PTNM", "pTNM"))
             bl = QVBoxLayout(box)
@@ -448,7 +450,7 @@ class ProtocolForm(QScrollArea):
             sec_visible = p.is_visible(sec, a)
             any_visible = False
             for it in sec.items:
-                vis = sec_visible and p.is_visible(it, a)
+                vis = sec_visible and p.is_visible(it, a) and (self.filter is None or it.id in self.filter)
                 w = self.widgets[it.id]
                 w.setVisible(vis)
                 any_visible |= vis
@@ -457,6 +459,10 @@ class ProtocolForm(QScrollArea):
                     w.set_suggestion(sugg.get(it.id))
                     w.set_warning(warns.get(it.id))
             box.setVisible(any_visible)
+
+    def set_filter(self, ids: set[str] | None):
+        self.filter = ids
+        self.refresh()
 
     def apply_all_suggestions(self) -> tuple[int, int]:
         """Fill every unanswered item that has a suggestion (repeats so chained

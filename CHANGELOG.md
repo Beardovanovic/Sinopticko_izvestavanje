@@ -8,6 +8,16 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.23 — Makroskopija (2026-11-22)
+
+- Sekcija **Makroskopski opis** na početku 94 protokola resekcije i biopsije: fiksacija, oznaka na posudi, broj
+  delova, dimenzije, (resekcije) masa, orijentacija, tuš po marginama, (digestivne resekcije) dužina segmenta,
+  opis, ključ kaseta, ko je uradio makroskopiju (automatski).
+- **Prikaz: Makroskopija**: samo makroskopski opis i elementi CAP protokola koji se beleže pri makroskopiji
+  (sekcija Preparat, lokalizacija / fokalnost / veličina / broj tumora, makroskopski nalazi, mezorektum, masa
+  prostate…) sa pratećim pitanjima iz iste sekcije. Isti odgovori kao u celom protokolu – idu direktno u izveštaj.
+- Izbor prikaza se pamti po korisniku računara.
+
 ## v0.22 — Šifre ICD-O-3 i MKB-10 (2026-11-22)
 
 - Nova sekcija **Šifre (ICD-O-3 / MKB-10)** na kraju 84 protokola, sa predlozima koje patolog potvrđuje:

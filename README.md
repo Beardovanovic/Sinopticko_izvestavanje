@@ -4,7 +4,7 @@ Desktop aplikacija za sinoptičko izveštavanje u patologiji tumora, zasnovana n
 protokolima College of American Pathologists (CAP). Interfejs i izveštaji su na
 srpskom jeziku (latinica).
 
-**Verzija 0.22** — pregled promena po verzijama: [CHANGELOG.md](CHANGELOG.md).
+**Verzija 0.23** — pregled promena po verzijama: [CHANGELOG.md](CHANGELOG.md).
 
 Aplikacija sadrži **107 protokola** – ceo aktuelni CAP katalog (resekcije, biopsije, biomarker šabloni i obdukcija).
 
@@ -171,6 +171,17 @@ Detaljno uputstvo za IT i plan pilota: [docs/PILOT.md](docs/PILOT.md).
 - Režim dnevnika (journal) prilagođen mrežnom folderu, čekanje do 15 s kada drugi upisuje, ponovno povezivanje
   posle prekida mreže, osvežavanje liste slučajeva svakog minuta.
 - Starija verzija programa odbija bazu koju je nadogradila novija – ažurirati sve računare zajedno.
+
+## Makroskopija
+
+Svaki protokol resekcije i biopsije (94) počinje sekcijom **Makroskopski opis**: fiksacija, oznaka na posudi, broj
+delova, dimenzije, za resekcije masa, orijentacija i tuš po marginama, za resekcije creva/organa digestivnog trakta
+dužina segmenta, zatim opis, ključ kaseta i ko je uradio makroskopiju (popunjava se automatski imenom prvog
+korisnika koji unosi podatke). **Prikaz: Makroskopija** (desno od polja Patolog) prikazuje samo tu sekciju i
+elemente CAP protokola koji se beleže pri makroskopiji (sekcija Preparat, lokalizacija, fokalnost i veličina
+tumora, broj tumora, makroskopski nalazi, mezorektum, masa prostate…) sa pratećim pitanjima. To su isti odgovori kao
+u celom protokolu, pa sve uneto pri makroskopiji odmah ide u sinoptički izveštaj; makroskopski opis je prvi blok
+izveštaja.
 
 ## Šifre ICD-O-3 i MKB-10
 
