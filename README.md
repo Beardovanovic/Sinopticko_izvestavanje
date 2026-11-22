@@ -172,12 +172,12 @@ Detaljno uputstvo za IT i plan pilota: [docs/PILOT.md](docs/PILOT.md).
   posle prekida mreže, osvežavanje liste slučajeva svakog minuta.
 - Starija verzija programa odbija bazu koju je nadogradila novija – ažurirati sve računare zajedno.
 
-## Makroskopija
+## Makroskopski opis
 
 Svaki protokol resekcije i biopsije (94) počinje sekcijom **Makroskopski opis**: fiksacija, oznaka na posudi, broj
 delova, dimenzije, za resekcije masa, orijentacija i tuš po marginama, za resekcije creva/organa digestivnog trakta
-dužina segmenta, zatim opis, ključ kaseta i ko je uradio makroskopiju (popunjava se automatski imenom prvog
-korisnika koji unosi podatke). **Prikaz: Makroskopija** (desno od polja Patolog) prikazuje samo tu sekciju i
+dužina segmenta, zatim opis, ključ kaseta i ko je uradio makroskopski opis (popunjava se automatski imenom prvog
+korisnika koji unosi podatke). **Prikaz: Makroskopski opis** (desno od polja Patolog) prikazuje samo tu sekciju i
 elemente CAP protokola koji se beleže pri makroskopiji (sekcija Preparat, lokalizacija, fokalnost i veličina
 tumora, broj tumora, makroskopski nalazi, mezorektum, masa prostate…) sa pratećim pitanjima. To su isti odgovori kao
 u celom protokolu, pa sve uneto pri makroskopiji odmah ide u sinoptički izveštaj; makroskopski opis je prvi blok

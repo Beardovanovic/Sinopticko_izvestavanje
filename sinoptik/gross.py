@@ -1,7 +1,7 @@
 """Gross (macroscopic) template built from the CAP protocol (v0.23).
 
 Every resection and biopsy protocol gets a first section "Makroskopski opis" (fixation, container label,
-pieces, dimensions, weight, orientation, ink, description, cassette key, who grossed). The "Makroskopija" view
+pieces, dimensions, weight, orientation, ink, description, cassette key, who grossed). The "Makroskopski opis" view
 of the form shows that section plus the protocol's own elements recorded at the grossing bench – the
 "Preparat" section and tumour site / focality / size / number of tumours / macroscopic findings / mesorectum /
 prostate weight – with their follow-up questions. They are the same answers as in the full protocol, so what
@@ -46,7 +46,7 @@ def _items(protocol, Item, Option) -> list:
     out += [
         Item(id="gross_description", label="Opis (presek, tumor, okolno tkivo)", type="text"),
         Item(id="gross_cassettes", label="Ključ kaseta", type="text", hint="A1 – tumor sa najbližom marginom; …"),
-        Item(id="gross_by", label="Makroskopiju uradio/la", type="text"),
+        Item(id="gross_by", label="Makroskopski opis uradio/la", type="text"),
     ]
     return out
 
@@ -58,7 +58,7 @@ def apply(protocol, Item, Section, Option) -> None:
 
 
 def gross_ids(protocol) -> set[str]:
-    """Items shown in the "Makroskopija" view (with every follow-up question that depends on them)."""
+    """Items shown in the "Makroskopski opis" view (with every follow-up question that depends on them)."""
     ids: set[str] = set()
     for sec in protocol.sections:
         for it in sec.items:

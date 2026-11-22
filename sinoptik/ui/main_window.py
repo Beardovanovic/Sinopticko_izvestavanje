@@ -259,8 +259,8 @@ class MainWindow(QMainWindow):
         meta.addRow("ID pacijenta:", self.f_pid)
         self.f_view = QComboBox()
         self.f_view.addItem("Ceo protokol", "all")
-        self.f_view.addItem("Makroskopija", "gross")
-        self.f_view.setToolTip("Makroskopija: opis preparata i elementi protokola koji se beleže pri makroskopiji "
+        self.f_view.addItem("Makroskopski opis", "gross")
+        self.f_view.setToolTip("Makroskopski opis: opis preparata i elementi protokola koji se beleže pri makroskopiji "
                                "(isti odgovori kao u celom protokolu)")
         self.f_view.setCurrentIndex(max(0, self.f_view.findData(self.settings.value("form_view", "all"))))
         self.f_view.currentIndexChanged.connect(self._view_changed)
