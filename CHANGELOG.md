@@ -8,6 +8,18 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.22 — Šifre ICD-O-3 i MKB-10 (2026-11-22)
+
+- Nova sekcija **Šifre (ICD-O-3 / MKB-10)** na kraju 84 protokola, sa predlozima koje patolog potvrđuje:
+  topografija iz lokalizacije tumora (211 odgovora) ili organa protokola (80 protokola), morfologija iz
+  histološkog tipa (836 tipova), MKB-10 izvedena iz topografije i morfologije (/3 i /2; C43, C45, C46, D00–D09).
+- Izvor: ICD-O-3.2 (IACR/SZO, konačna dopuna 2020) uz šifre koje su NAACCR/SEER dodali kasnije (8480/2, 8483/3,
+  8484/3, 9111/3); topografija ICD-O-3. Tipovi bez sigurne šifre ostaju prazni (`tools/icdo/nekodirano.txt`).
+- Provera ručno upisanih šifara (format i postojanje u tabeli).
+- Predlozi sada rade i za tekstualna polja.
+- Šifre su zajedničke varijable svih protokola – pretraga i izvoz po šiframa.
+- Skripta `tools/icdo/build_icdo.py` sa ručno pregledanim tabelama (`curated_morphology.py`, `topography_rules.py`).
+
 ## v0.21 — Biomarkeri kao strukturisani dodatak (2026-11-22)
 
 - „Dodatak” nudi slobodan tekst ili jedan od 11 CAP šablona za biomarkere; šabloni za tumor slučaja su prvi i

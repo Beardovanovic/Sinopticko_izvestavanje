@@ -984,3 +984,34 @@ def test_v21_biomarker_addenda(tmp_path):
     assert db.search_values([{"variable": "er_status", "op": "=", "value": "positive"}]) == [cid]
     db.reindex_all()                                                  # values survive a rebuild of the index
     assert db.search_values([{"variable": "er_status", "op": "=", "value": "positive"}]) == [cid]
+
+
+def test_v22_icdo_codes(tmp_path):
+    from sinoptik import icdo
+    P = load_all(ROOT / "protocols")
+    with_codes = [p for p in P.values() if any(s.id == icdo.SECTION_ID for s in p.sections)]
+    assert len(with_codes) >= 80 and not any(icdo.applies(P[i]) for i in ("breast_bmk", "autopsy_adult"))
+    d = icdo.data()
+    assert all(icdo.TOPO_RE.match(c) and c in d["topography_terms"] for c in d["topography_site"].values())
+    assert all(c in d["morphology_terms"] for c in d["morphology"].values())
+    p = P["colorectal_res"]
+    s = p.suggestions({"tumor_site": ["sigmoid"], "histologic_type": "adeno"})
+    assert s["icdo_topography"][0] == "C18.7" and s["icdo_morphology"][0] == "8140/3" and s["icd10"][0] == "C18.7"
+    assert p.suggestions({"tumor_site": ["cecum", "sigmoid"]})["icdo_topography"][0] == "C18.9"
+    assert p.suggestions({"tumor_site": ["rectum"], "histologic_type": "mucinous"})["icd10"][0] == "C20.9"
+    # entered codes win over suggestions when ICD-10 is derived
+    s = p.suggestions({"tumor_site": ["sigmoid"], "icdo_topography": "C19.9", "icdo_morphology": "8480/3"})
+    assert s["icd10"][0] == "C19.9"
+    assert icdo.icd10("C50.4", "8520/2")[0] == "D05.0" and icdo.icd10("C50.1", "8500/2")[0] == "D05.1"
+    assert icdo.icd10("C44.6", "8720/3")[0] == "C43.6" and icdo.icd10("C44.6", "8720/2")[0] == "D03.6"
+    assert icdo.icd10("C38.4", "9052/3")[0] == "C45.0" and icdo.icd10("C53.9", "8070/2")[0] == "D06.9"
+    assert icdo.icd10("C34.1", "8140/1") is None and icdo.icd10("C77.0", "9680/3") is None
+    assert P["breast_invasive_res"].suggestions({"histologic_type": "ilc_classic"})["icdo_morphology"][0] == "8520/3"
+    assert icdo.check_code("icdo_morphology", "8140-3") and icdo.check_code("icdo_topography", "C99.9")
+    assert icdo.check_code("icdo_morphology", "M8140/3") is None and icdo.check_code("icd10", "C18.7") is None
+    # codes become shared variables: searchable across protocols
+    db = CaseDB(tmp_path / "s.db", P, tmp_path)
+    a = {"tumor_site": ["sigmoid"], "histologic_type": "adeno", "icdo_topography": "C18.7",
+         "icdo_morphology": "8140/3", "icd10": "C18.7"}
+    cid = db.save(None, {"case_number": "40/26"}, p, a, p.render_text(a, {}), "final")
+    assert db.search_values([{"variable": "icdo_morphology", "op": "contains", "value": "8140"}]) == [cid]

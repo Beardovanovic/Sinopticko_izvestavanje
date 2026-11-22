@@ -708,3 +708,8 @@ CHECKS = {
     "er_allred_vs_asco": _allred_check("er"),
     "pr_allred_vs_asco": _allred_check("pr"),
 }
+
+
+from . import icdo as _icdo  # noqa: E402  (v0.22 – ICD-O-3 / ICD-10 codes)
+SUGGESTERS.update(_icdo.SUGGESTERS)
+CHECKS.update(_icdo.CHECKS)

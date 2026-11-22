@@ -110,6 +110,8 @@ class Protocol:
         from .staging_notes import note_for
         from .who_notes import who_note_for
         autocalc.apply(p, Item, Option)
+        from . import icdo
+        icdo.apply(p, Item, Section)
         for it in p.items():
             it.staging_note = it.staging_note or note_for(p.id, it.id)
             it.who_note = it.who_note or who_note_for(p.id, it.id)
@@ -186,7 +188,8 @@ class Protocol:
                     from .autocalc import resolve
                     oid = resolve(it, res[0])
                     res = (oid, res[1]) if oid else None
-            if res and (it.option(res[0]) or (it.type == NUMBER and _is_number(res[0]))):
+            if res and (it.option(res[0]) or (it.type == NUMBER and _is_number(res[0]))
+                        or (it.type == TEXT and isinstance(res[0], str) and res[0])):
                 out[it.id] = res
         return out
 

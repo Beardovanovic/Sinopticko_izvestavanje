@@ -1,0 +1,57 @@
+# Histološki tipovi bez automatske ICD-O šifre (patolog upisuje šifru)
+ampulla: Adenocarcinoma with mixed features (pancreaticobiliary- and intestinal-type)
+bileductde: Enteroblastic carcinoma
+bileductde: Intraductal oncocytic papillary neoplasm with associated invasive carcinoma
+bileductde: Micropapillary cholangiocarcinoma
+bileductph: Enteroblastic carcinoma
+bileductph: Intraductal oncocytic papillary neoplasm with associated invasive carcinoma
+bileductph: Micropapillary cholangiocarcinoma
+bone: Epithelial tumors – osteofibrous dysplasia-like adamantinoma
+bone: Undifferentiated small round cell sarcomas – CIC-rearranged sarcoma
+bone: Undifferentiated small round cell sarcomas – sarcoma with BCOR genetic alterations
+bone_bx: Epithelial tumors – osteofibrous dysplasia-like adamantinoma
+bone_bx: Undifferentiated small round cell sarcomas – CIC-rearranged sarcoma
+bone_bx: Undifferentiated small round cell sarcomas – sarcoma with BCOR genetic alterations
+hn_hpv_ind_oropharynx_hypopharynx: Hypopharynx
+hn_hpv_ind_oropharynx_hypopharynx: Neuroendocrine
+hn_hpv_ind_oropharynx_hypopharynx: Oropharynx
+hn_salivary_res: Microsecretory adenocarcinoma
+lung: Thoracic SMARCA4-deficient undifferentiated tumor
+neuroblastoma: Neuroblastic tumor, unclassifiable
+neuroblastoma_bx: Neuroblastic tumor, unclassifiable
+ovary_ft_perit: Endometrioid carcinoma, seromucinous type
+ovary_ft_perit: Microinvasive low-grade serous carcinoma
+ovary_ft_perit: Microinvasive mucinous adenocarcinoma
+ovary_ft_perit: Mucinous borderline tumor with intraepithelial carcinoma
+panc_exo: Intraductal oncocytic papillary neoplasm with associated invasive carcinoma
+skin_inv_melanoma_bx: Mixed desmoplastic / non-desmoplastic melanoma (less than 90% desmoplastic melanoma)
+skin_inv_melanoma_res: Mixed desmoplastic / non-desmoplastic melanoma (less than 90% desmoplastic melanoma)
+soft_tissue: Adipocytic tumors – myxoid pleomorphic liposarcoma
+soft_tissue: Histiocytic / giant cell rich tumors – fibroblastic reticulum cell sarcoma
+soft_tissue: Tumors of uncertain differentiation / additional round and spindle cell tumors – CIC-rearranged sarcoma
+soft_tissue: Tumors of uncertain differentiation / additional round and spindle cell tumors – PEComa, NOS
+soft_tissue: Tumors of uncertain differentiation / additional round and spindle cell tumors – PEComa, TFE3 rearranged
+soft_tissue: Tumors of uncertain differentiation / additional round and spindle cell tumors – PEComa, TSC2 mutated
+soft_tissue: Tumors of uncertain differentiation / additional round and spindle cell tumors – round cell sarcoma with EWSR1::non-ETS fusions
+soft_tissue: Tumors of uncertain differentiation / additional round and spindle cell tumors – sarcoma with BCOR genetic alterations
+soft_tissue: Tyrosine kinase fusion tumors, RAS-MAP pathway (Note E) – ALK fusion tumor, NOS
+soft_tissue: Tyrosine kinase fusion tumors, RAS-MAP pathway (Note E) – BRAF fusion tumor
+soft_tissue: Tyrosine kinase fusion tumors, RAS-MAP pathway (Note E) – NTRK 1/2/3 fusion tumor
+soft_tissue: Tyrosine kinase fusion tumors, RAS-MAP pathway (Note E) – RAF fusion tumor
+soft_tissue: Tyrosine kinase fusion tumors, RAS-MAP pathway (Note E) – RET fusion tumor
+soft_tissue_bx: Adipocytic tumors – myxoid pleomorphic liposarcoma
+soft_tissue_bx: Histiocytic / giant cell rich tumors – fibroblastic reticulum cell sarcoma
+soft_tissue_bx: Tumors of uncertain differentiation / additional round and spindle cell tumors – CIC-rearranged sarcoma
+soft_tissue_bx: Tumors of uncertain differentiation / additional round and spindle cell tumors – PEComa, NOS
+soft_tissue_bx: Tumors of uncertain differentiation / additional round and spindle cell tumors – PEComa, TFE3 rearranged
+soft_tissue_bx: Tumors of uncertain differentiation / additional round and spindle cell tumors – PEComa, TSC2 mutated
+soft_tissue_bx: Tumors of uncertain differentiation / additional round and spindle cell tumors – round cell sarcoma with EWSR1::non-ETS fusions
+soft_tissue_bx: Tumors of uncertain differentiation / additional round and spindle cell tumors – sarcoma with BCOR genetic alterations
+soft_tissue_bx: Tyrosine kinase fusion tumors, RAS-MAP pathway (Note D) – ALK fusion tumor, NOS
+soft_tissue_bx: Tyrosine kinase fusion tumors, RAS-MAP pathway (Note D) – BRAF fusion tumor
+soft_tissue_bx: Tyrosine kinase fusion tumors, RAS-MAP pathway (Note D) – NTRK 1/2/3 fusion tumor
+soft_tissue_bx: Tyrosine kinase fusion tumors, RAS-MAP pathway (Note D) – RAF fusion tumor
+soft_tissue_bx: Tyrosine kinase fusion tumors, RAS-MAP pathway (Note D) – RET fusion tumor
+stomach: Adenocarcinoma of fundic-gland type
+stomach: Gastroblastoma
+uvea_mel: Spindle cell melanoma (greater than 90% spindle cells)

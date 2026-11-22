@@ -4,7 +4,7 @@ Desktop aplikacija za sinoptičko izveštavanje u patologiji tumora, zasnovana n
 protokolima College of American Pathologists (CAP). Interfejs i izveštaji su na
 srpskom jeziku (latinica).
 
-**Verzija 0.21** — pregled promena po verzijama: [CHANGELOG.md](CHANGELOG.md).
+**Verzija 0.22** — pregled promena po verzijama: [CHANGELOG.md](CHANGELOG.md).
 
 Aplikacija sadrži **107 protokola** – ceo aktuelni CAP katalog (resekcije, biopsije, biomarker šabloni i obdukcija).
 
@@ -171,6 +171,23 @@ Detaljno uputstvo za IT i plan pilota: [docs/PILOT.md](docs/PILOT.md).
 - Režim dnevnika (journal) prilagođen mrežnom folderu, čekanje do 15 s kada drugi upisuje, ponovno povezivanje
   posle prekida mreže, osvežavanje liste slučajeva svakog minuta.
 - Starija verzija programa odbija bazu koju je nadogradila novija – ažurirati sve računare zajedno.
+
+## Šifre ICD-O-3 i MKB-10
+
+Na kraju obrasca (84 protokola) je sekcija **Šifre (ICD-O-3 / MKB-10)** sa predlozima, koje patolog potvrđuje kao
+i ostale izračunate vrednosti („Primeni sve predloge”):
+
+- **Topografija** iz lokalizacije tumora (npr. sigmoidni kolon → C18.7), inače organ protokola (C18.9). Više
+  lokalizacija istog organa → .9 (za jedan tumor koji prelazi granicu upisuje se .8).
+- **Morfologija** iz histološkog tipa (836 tipova; ICD-O-3.2 sa dopunama NAACCR/SEER). 56 tipova nema sigurnu šifru
+  (npr. novi entiteti SZO 5. izdanja) – spisak je u `tools/icdo/nekodirano.txt`; tada se šifra upisuje ručno.
+- **MKB-10** iz topografije i morfologije: maligni tumori (/3) – šifra lokalizacije, uz izuzetke melanom kože (C43),
+  mezoteliom (C45) i Kapošijev sarkom (C46); in situ (/2) – D00–D09. Benigni, nesigurnog ponašanja i
+  hematolimfoidni tumori se šifriraju ručno.
+- Ručno upisana šifra se proverava (format i postojanje u tabeli). Šifre su varijable kao i ostali podaci, pa se
+  mogu pretraživati i izvoziti (osnova za izvoz u registar za rak).
+
+Tabela se pravi skriptom `tools/icdo/build_icdo.py` (izvori i pravila su opisani u skripti).
 
 ## Pretraga slučajeva
 

@@ -366,6 +366,8 @@ class ItemWidget(QFrame):
             return
         if self.item.type == NUMBER:
             shown = str(sugg[0]).replace(".", ",") + (f" {self.item.unit}" if self.item.unit else "")
+        elif self.item.type == TEXT:
+            shown = str(sugg[0])
         else:
             shown = self.item.option(sugg[0]).label
         conflict = self.item.id in self.answers
