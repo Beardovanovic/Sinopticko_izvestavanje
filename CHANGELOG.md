@@ -8,6 +8,23 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.26 — Priprema pilota (2026-11-22)
+
+- **Provera deljenog foldera** pre pilota, bez diranja baze slučajeva: `provera_mreze.bat [folder]`
+  (`Sinoptik.exe --provera`). Proverava putanju (mrežni folder, nije OneDrive/Dropbox), pisanje i brisanje
+  datoteka, sat računara prema serveru (zaključavanje slučajeva zavisi od vremena), slobodan prostor, i probnu
+  SQLite bazu u folderu sa istim podešavanjima kao prava baza: brzina upisa i čitanja, izgubljeni upisi,
+  integritet, zaostala privremena datoteka.
+- **Istovremeni rad:** `provera_mreze.bat \\SERVER\Sinoptik /istovremeno` na 2–3 računara u isto vreme (2 min);
+  svaki računar javlja koliko je upisa drugih video i da li je neki njegov izgubljen.
+- **Podešavanja → Provera i dijagnostika…** (svi korisnici): ista provera za folder podešene baze, plus verzija,
+  baza, broj slučajeva, zaključavanja, status kopija i kraj dnevnika. Izveštaj bez podataka o pacijentima –
+  kopira se ili čuva i prilaže uz prijavu problema.
+- `docs/PILOT.md`: nova tačka 2a (provera foldera i tabela šta znači koja greška), prenos postojeće baze iz
+  starije verzije (proveren prenos baze iz v0.15: kopija pre nadogradnje, nalog administratora, premeštanje u
+  šifrovani deljeni folder), postupak ažuriranja svih računara, pilot testovi za dodatke, izmene, šifre, ICCR i
+  izvoz za registar.
+
 ## v0.25 — Izvoz za registar za rak, NAACCR Volume V (2026-11-22)
 
 - **Izvoz ▾ → Registar za rak**: poruka HL7 2.5.1 ORU^R01 prema standardu NAACCR *Standards for Cancer Registries

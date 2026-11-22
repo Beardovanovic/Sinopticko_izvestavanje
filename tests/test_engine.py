@@ -1140,3 +1140,32 @@ def test_v25_naaccr_vol_v(tmp_path):
     s.save(db)
     assert naaccr.Settings.load(db).facility_id == "IOV" and naaccr.Settings.load(db).processing == "P"
     assert all(naaccr._template(P[k])[1] for k in P)
+
+
+def test_v26_network_check(tmp_path):
+    import threading
+    from sinoptik import netcheck
+    r = netcheck.run(tmp_path / "share", rounds=10)
+    assert r.state == netcheck.OK, r.text()
+    names = {c.name for c in r.checks}
+    assert {"Putanja", "Pisanje u folder", "Sat računara", "Brzina upisa", "Izgubljeni upisi",
+            "Integritet probne baze"} <= names
+    assert not (tmp_path / "share" / netcheck.PROBE_DB).exists()          # test file removed
+    assert "pacijent" not in r.text().lower().replace("podacima o pacijentima", "")
+    bad = netcheck.Report(tmp_path / "OneDrive - IOV" / "Sinoptik", "PC")
+    netcheck._path_checks(bad)
+    assert bad.state == netcheck.FAIL
+    reps = []
+
+    def go(h):
+        rep = netcheck.Report(tmp_path / "share", h)
+        netcheck._sqlite_checks(rep, 0, 1.5, None)
+        reps.append(rep)
+    ts = [threading.Thread(target=go, args=(h,)) for h in ("PC1", "PC2")]
+    [t.start() for t in ts]
+    [t.join() for t in ts]
+    for rep in reps:
+        assert rep.state == netcheck.OK
+        assert any(c.name == "Istovremeni rad" and "još 1" in c.detail for c in rep.checks)
+    p = netcheck.save(r, tmp_path)
+    assert p.read_text(encoding="utf-8").startswith("Sinoptik ")

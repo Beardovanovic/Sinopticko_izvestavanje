@@ -87,6 +87,29 @@ def scheduled_backup() -> int:
         return 2
 
 
+def network_check() -> int:
+    """Sinoptik.exe --provera [folder] [--trajanje S]  – check of the shared folder before the pilot (no window);
+    the report goes to %PROGRAMDATA%\\Sinoptik\\provera_<računar>_<vreme>.txt and the log."""
+    from sinoptik import netcheck
+    app = QCoreApplication(sys.argv)
+    app.setApplicationName("Sinoptik")
+    app.setOrganizationName("IOV")
+    args = sys.argv[sys.argv.index("--provera") + 1:]
+    duration = 0.0
+    if "--trajanje" in args:
+        i = args.index("--trajanje")
+        duration = float(args[i + 1]) if i + 1 < len(args) else 120.0
+        del args[i:i + 2]
+    cfg = storage.load_config(data_dir())
+    folder = Path(args[0]) if args and not args[0].startswith("--") else cfg.db_path.parent
+    rep = netcheck.run(folder, duration=duration)
+    rep.info.insert(0, ("Podešena baza", f"{cfg.db_path} ({cfg.source or 'podrazumevano'})"))
+    path = netcheck.save(rep)
+    _log(f"{'OK' if rep.state == netcheck.OK else 'GREŠKA' if rep.state == netcheck.FAIL else 'UPOZORENJE'} "
+         f"provera foldera {folder}: {path}")
+    return {netcheck.OK: 0, netcheck.WARN: 1, netcheck.FAIL: 2}[rep.state]
+
+
 def open_database(ddir: Path, protocols: dict):
     """Configuration → key → database, with dialogs for a first start and a missing key."""
     from sinoptik.ui.storage_dialogs import FirstRunDialog, obtain_key
@@ -131,6 +154,8 @@ def open_database(ddir: Path, protocols: dict):
 def main():
     if "--backup" in sys.argv:
         return scheduled_backup()
+    if "--provera" in sys.argv:
+        return network_check()
     app = QApplication(sys.argv)
     app.setApplicationName("Sinoptik")
     app.setOrganizationName("IOV")

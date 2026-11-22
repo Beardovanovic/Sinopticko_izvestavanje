@@ -192,6 +192,8 @@ class MainWindow(QMainWindow):
         smenu.addAction("Rezervne kopije…", self.show_backups)
         self.a_database = smenu.addAction("Baza podataka…", self.show_database)
         self.a_users = smenu.addAction("Korisnici…", self.show_users)
+        smenu.addSeparator()
+        smenu.addAction("Provera i dijagnostika…", self.show_diagnostics)
         sbtn = QToolButton(text="Podešavanja ▾")
         sbtn.setMenu(smenu)
         sbtn.setPopupMode(QToolButton.InstantPopup)
@@ -1141,6 +1143,10 @@ class MainWindow(QMainWindow):
             self._locked = True          # skip the discard question and backup on close
             self.close()
             QApplication.instance().quit()
+
+    def show_diagnostics(self):
+        from .diagnostics import DiagnosticsDialog, run_check
+        DiagnosticsDialog(run_check(self.db, self.backups, self), self).exec()
 
     # ------------------------------------------------------------ backups
     def _build_status_widgets(self):

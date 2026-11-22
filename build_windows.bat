@@ -10,6 +10,7 @@ python -m pip install -r requirements.txt
 python -m pytest -q || (echo Testovi nisu prosli & pause & exit /b 1)
 pyinstaller --noconfirm --windowed --name Sinoptik --add-data "protocols;protocols" --collect-all sqlcipher3 main.py
 copy /y tools\server_task.bat dist\Sinoptik\ >nul
+copy /y tools\provera_mreze.bat dist\Sinoptik\ >nul
 copy /y tools\sinoptik.ini.primer dist\Sinoptik\ >nul
 copy /y docs\PILOT.md dist\Sinoptik\ >nul
 copy /y docs\REGISTAR.md dist\Sinoptik\ >nul

@@ -1,4 +1,4 @@
-# Sinoptik – zajednička baza i pilot (v0.19)
+# Sinoptik – zajednička baza i pilot (v0.26)
 
 Uputstvo za IT službu bolnice i administratora programa. Baza slučajeva je jedna datoteka (`sinoptik.db`)
 na posebnom računaru odeljenja („server”), u deljenom folderu. Svi računari za izveštavanje rade sa njom
@@ -32,11 +32,47 @@ preko mreže. Baza je šifrovana (SQLCipher, AES-256), a pristup folderu imaju s
    vremenu (brži rad); odluka po bezbednosnoj politici bolnice.
 7. Ne stavljati bazu u OneDrive, Dropbox ili drugi folder koji se sinhronizuje.
 
+## 2a. Provera foldera pre pilota (IT ili administrator)
+
+Pre nego što se baza premesti u deljeni folder, proveriti da folder radi ispravno sa SQLite bazom.
+Provera ne dira bazu slučajeva: piše u probnu datoteku `sinoptik_proba.db`, koju na kraju briše.
+
+1. **Na računaru sa bazom:** u komandnoj liniji iz foldera programa: `provera_mreze.bat D:\Sinoptik`
+   (dvoklik bez parametra proverava folder trenutno podešene baze).
+2. **Na svakoj radnoj stanici:** `provera_mreze.bat \\SERVER\Sinoptik` (prečica sa tim parametrom ili iz komandne linije).
+3. **Istovremeni rad:** na 2–3 radne stanice **u isto vreme** pokrenuti
+   `provera_mreze.bat \\SERVER\Sinoptik /istovremeno` (traje 2 minuta). Svaki računar u izveštaju navodi koliko
+   je upisa drugih računara video i da li je neki njegov upis izgubljen.
+
+Šta se proverava i šta je potrebno:
+
+| Provera | Prolazi kada | Ako ne prolazi |
+|---|---|---|
+| Putanja | pun mrežni naziv `\\SERVER\…` ili lokalni disk servera; nije OneDrive/Dropbox | izabrati drugi folder; mapirano slovo diska je upozorenje |
+| Pisanje u folder | datoteke se prave i brišu | dozvola *Modify* na folderu (tačka 2.2) |
+| Sat računara | razlika prema serveru ≤ 10 s (greška > 60 s) | sinhronizacija vremena sa domenom |
+| Brzina upisa | medijana ≤ 200 ms, najsporiji ≤ 2 s | mreža, antivirus (tačka 2.6), keširanje (2.4) |
+| Izgubljeni upisi | nijedan | **ne koristiti folder** – javiti IT (keširanje van mreže, filter drajveri) |
+| Integritet probne baze | `ok` | isto kao iznad |
+| Privremena datoteka | `-journal` ne ostaje | dozvola brisanja, antivirus |
+
+Izveštaj se upisuje u `C:\ProgramData\Sinoptik\provera_<računar>_<vreme>.txt` i prikazuje u prozoru.
+Isti izveštaj, zajedno sa dijagnostikom (verzija, baza, broj slučajeva, zaključavanja, status kopija, poslednje
+linije dnevnika), daje i program: **Podešavanja → Provera i dijagnostika…** (svi korisnici). Izveštaj ne sadrži
+podatke o pacijentima i prilaže se uz svaku prijavu problema.
+
+**Pilot počinje tek kada nema nijedne greške (✖) ni na jednom računaru.**
+
 ## 3. Administrator: računar sa bazom
 
 1. Raspakovati Sinoptik (npr. `C:\Sinoptik`) i pokrenuti `Sinoptik.exe`.
 2. Prvo pokretanje → „Nova baza samo na ovom računaru” → napraviti nalog administratora.
-   *(Ako već postoji baza iz probnog rada na nekom računaru, kopirati je i nastaviti sa njom – slučajevi se prenose.)*
+   *Ako već postoji baza iz probnog rada* (npr. starija verzija programa na računaru patologa): zatvoriti stari
+   program, kopirati njegovu `sinoptik.db` (`%APPDATA%\IOV\Sinoptik\`) na računar sa bazom, u
+   `%APPDATA%\IOV\Sinoptik\` korisnika koji je administrator, **pre** prvog pokretanja nove verzije, pa je pokrenuti. Program pre nadogradnje sam pravi kopiju
+   `sinoptik_pre-v5_<datum>.db`, nadogradi bazu i – ako baza još nema korisnike – traži da se napravi nalog
+   administratora. Proveriti da su svi slučajevi tu, pa nastaviti sa korakom 3. Stari program posle toga
+   više ne koristiti.
 3. **Podešavanja → Baza podataka… → Premesti bazu u deljeni folder…**
    - folder: `D:\Sinoptik` (lokalna putanja na ovom računaru)
    - Šifrovati: **Da**
@@ -76,7 +112,10 @@ se i tada upisuje jednom na svakom računaru.
   (ništa se ne prepisuje); program nudi da se vaš tekst kopira u clipboard.
 - **Isti broj slučaja** dva puta: program pita (dozvoljeno za drugi tumor istog pacijenta).
 - **Nova verzija programa**: sve radne stanice treba ažurirati zajedno. Starija verzija odbija da otvori bazu
-  koju je nadogradila novija.
+  koju je nadogradila novija. Postupak: (1) svi zatvore program; (2) na računaru sa bazom zameniti folder
+  programa novim (folder `C:\ProgramData\Sinoptik` sa podešavanjem i ključem ostaje); (3) pokrenuti novu
+  verziju prvo na računaru sa bazom – ona nadogradi bazu i napravi kopiju pre nadogradnje; (4) zameniti program
+  na radnim stanicama. Verzija se vidi u **Podešavanja → Provera i dijagnostika…**
 - Lista slučajeva se osvežava svakog minuta.
 
 ## 6. Plan pilota (predlog: 2 nedelje)
@@ -94,6 +133,10 @@ se i tada upisuje jednom na svakom računaru.
 | 5 | Specijalizant pripremi, patolog potpiše | Potpis sa imenom i vremenom, potvrda lozinkom |
 | 6 | Pretraga i izvoz u Excel sa šiframa pacijenata | Ispravni rezultati, bez ID-ja pacijenata u datoteci |
 | 7 | Noćna kopija | Novi .zip u `E:\SinoptikKopije` svako jutro; zapis „OK” u logu; zeleni status u programu |
+| 8a | Dodatak potpisanom izveštaju (tekst i biomarkeri) | Potpisani izveštaj nepromenjen; dodatak sa potpisom; vidi se u istoriji |
+| 8b | „Izmeni izveštaj” sa razlogom, ponovno potpisivanje | Nova verzija; stara ostaje u istoriji |
+| 8c | Šifre ICD-O-3 / MKB-10 i kartica ICCR | Predlozi odgovaraju histološkom tipu i lokalizaciji; prijaviti svaku pogrešnu šifru |
+| 8d | Izvoz za registar za rak (režim T) za nedelju pilota | Datoteka se prihvata u registru; izmenjeni slučajevi idu kao ispravka |
 
 **Druga nedelja – oporavak**
 
@@ -106,7 +149,8 @@ se i tada upisuje jednom na svakom računaru.
 **Beleženje:** za svaki problem – datum, vreme, računar, korisnik, broj slučaja, šta se desilo
 (snimak ekrana ako je moguće). Ne beležiti imena pacijenata.
 
-**Uslov za prelazak na redovan rad:** nijedan izgubljen ili prepisan izveštaj; testovi 1–9 prošli;
+**Uslov za prelazak na redovan rad:** provera foldera (2a) bez grešaka na svim računarima; nijedan izgubljen ili
+prepisan izveštaj; testovi 1–9 i 8a–8d prošli;
 noćna kopija uspešna svih radnih dana; korisnici nemaju blokirajućih primedbi.
 
 ## 7. Ograničenja

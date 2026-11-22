@@ -1,0 +1,58 @@
+"""Podešavanja → Provera i dijagnostika: shared-folder check + diagnostics report (v0.26)."""
+from __future__ import annotations
+
+from PySide6.QtGui import QFont, QGuiApplication
+from PySide6.QtWidgets import (QApplication, QDialog, QDialogButtonBox, QLabel, QPlainTextEdit, QProgressDialog,
+                               QVBoxLayout)
+
+from .. import netcheck
+
+
+def run_check(db, backups, parent=None) -> netcheck.Report:
+    pd = QProgressDialog("Provera foldera baze…", None, 0, 50, parent)
+    pd.setWindowTitle("Provera i dijagnostika")
+    pd.setMinimumDuration(0)
+
+    def progress(n, total):
+        pd.setValue(min(n, 50))
+        QApplication.processEvents()
+
+    try:
+        return netcheck.run(db.path.parent, rounds=50, progress=progress, db=db, backups=backups)
+    finally:
+        pd.close()
+
+
+class DiagnosticsDialog(QDialog):
+    def __init__(self, report: netcheck.Report, parent=None):
+        super().__init__(parent)
+        self.report = report
+        self.setWindowTitle("Provera i dijagnostika")
+        self.resize(760, 560)
+        lay = QVBoxLayout(self)
+        color = {netcheck.OK: "#1e7b34", netcheck.WARN: "#b9530b", netcheck.FAIL: "#b3261e"}[report.state]
+        head = QLabel({netcheck.OK: "Sve provere su prošle.",
+                       netcheck.WARN: "Rad je moguć, ali pogledajte upozorenja.",
+                       netcheck.FAIL: "Folder baze nije bezbedan za zajednički rad – pogledajte greške."}[report.state])
+        head.setStyleSheet(f"color:{color}; font-weight:bold")
+        lay.addWidget(head)
+        txt = QPlainTextEdit(report.text())
+        txt.setReadOnly(True)
+        txt.setFont(QFont("Consolas", 9))
+        lay.addWidget(txt)
+        note = QLabel("Izveštaj ne sadrži podatke o pacijentima – može se priložiti uz prijavu problema.")
+        note.setStyleSheet("color:#555")
+        lay.addWidget(note)
+        bb = QDialogButtonBox(QDialogButtonBox.Close)
+        bb.addButton("Kopiraj", QDialogButtonBox.ActionRole).clicked.connect(
+            lambda: QGuiApplication.clipboard().setText(report.text()))
+        self.b_save = bb.addButton("Sačuvaj", QDialogButtonBox.ActionRole)
+        self.b_save.clicked.connect(self._save)
+        bb.rejected.connect(self.reject)
+        lay.addWidget(bb)
+
+    def _save(self):
+        p = netcheck.save(self.report)
+        self.b_save.setText("Sačuvano")
+        self.b_save.setToolTip(str(p))
+        self.b_save.setEnabled(False)
