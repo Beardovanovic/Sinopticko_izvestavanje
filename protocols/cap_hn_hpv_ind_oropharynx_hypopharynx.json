@@ -347,17 +347,17 @@
      "options": [
       {
        "id": "oropharynx",
-       "label": "Orofarinks",
+       "label": "Orofarinks – skvamocelularni karcinom i podtipovi",
        "label_en": "Oropharynx"
       },
       {
        "id": "hypopharynx",
-       "label": "Hipofarinks",
+       "label": "Hipofarinks – skvamocelularni karcinom i podtipovi",
        "label_en": "Hypopharynx"
       },
       {
        "id": "neuroendocrine",
-       "label": "Neuroendokrino",
+       "label": "Neuroendokrine neoplazme",
        "label_en": "Neuroendocrine"
       },
       {

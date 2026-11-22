@@ -232,6 +232,25 @@ def fix_autopsy(d):
     return d
 
 
+# Serbian labels that differ from the general translation table for one option (v0.27): group choices of
+# "Histologic Type" that open a list of subtypes, so the report does not read "Histološki tip: Orofarinks".
+OPTION_LABEL_SR = {
+    ("hn_hpv_ind_oropharynx_hypopharynx", "histologic_type", "oropharynx"): "Orofarinks – skvamocelularni karcinom i podtipovi",
+    ("hn_hpv_ind_oropharynx_hypopharynx", "histologic_type", "hypopharynx"): "Hipofarinks – skvamocelularni karcinom i podtipovi",
+    ("hn_hpv_ind_oropharynx_hypopharynx", "histologic_type", "neuroendocrine"): "Neuroendokrine neoplazme",
+}
+
+
+def _apply_option_labels(out):
+    for se in out["sections"]:
+        for it in se["items"]:
+            for o in it.get("options") or []:
+                lab = OPTION_LABEL_SR.get((out["id"], it["id"], o["id"]))
+                if lab:
+                    o["label"] = lab
+    return out
+
+
 def build_one(d):
     pid = d["id"]
     if pid.startswith("autopsy"):
@@ -303,7 +322,7 @@ def build_one(d):
     if pid in LEGACY:
         d = {**d, "cap_name": LEGACY[pid][0]}
         ver = LEGACY[pid][1]
-    return {
+    return _apply_option_labels({
         "id": pid,
         "title": title,
         "report_title": ("Obdukcioni nalaz" + title[len("Obdukcija"):]) if pid.startswith("autopsy") else
@@ -318,7 +337,7 @@ def build_one(d):
         "auto_converted": True,
         "notes": {},
         "sections": secs,
-    }
+    })
 
 
 def main():

@@ -4,7 +4,7 @@ Sources (download into a working folder, they are not kept in the repository):
   ICD-O-3.2 morphology, IACR/WHO table, final update 2020 (CSV export, e.g. from the IDC repository
     ImagingDataCommons/idc-wsi-conversion: ICD-O-3.2_final_update09102020.csv)
   ICD-O-3 topography, NCI EVS: ICD-O-3.1-NCIt_Topography_Mapping.txt (topography unchanged since ICD-O-3)
-Plus codes added after ICD-O-3.2 that NAACCR / SEER published (8480/2, 8483/3, 8484/3, 9111/3).
+Plus codes added after ICD-O-3.2 that NAACCR / SEER published (EXTRA; NAACCR Histology3 v27, 2026).
 
     python tools/icdo/build_icdo.py <folder with idc.csv and topo.txt>
 
@@ -25,7 +25,14 @@ from sinoptik.engine import load_all  # noqa: E402
 import topography_rules as T  # noqa: E402
 
 EXTRA = {"8480/2": "High grade appendiceal mucinous neoplasm", "8483/3": "Adenocarcinoma, HPV-associated",
-         "8484/3": "Adenocarcinoma, HPV-independent, NOS", "9111/3": "Mesonephric-like adenocarcinoma"}
+         "8484/3": "Adenocarcinoma, HPV-independent, NOS", "9111/3": "Mesonephric-like adenocarcinoma",
+         # v0.27, NAACCR Histology3 v27 (2026): WHO 5th edition entities coded after ICD-O-3.2
+         "8455/3": "Intraductal oncocytic papillary neoplasm with associated invasive carcinoma",
+         "8859/3": "Myxoid pleomorphic liposarcoma",
+         "8976/3": "Gastroblastoma (SZO 5. izdanje: 8976/1)",
+         "9366/3": "Round cell sarcoma with EWSR1-non-ETS fusions",
+         "9367/3": "CIC-rearranged sarcoma",
+         "9368/3": "Sarcoma with BCOR genetic alterations"}
 TYPE_ITEMS = {"histologic_type", "histologic_type_and_grade", "histologic_type_of_metastatic_tumor"}
 SITE_ITEMS = {"tumor_site", "tumor_location"}
 NOT_TYPE = re.compile(r"pattern|percentage|combined|comment|grade|ancillary|subtype_of_tumor|viability")
@@ -57,6 +64,26 @@ def type_items(p) -> list[str]:
                         out.append(x.id)
                     else:
                         break
+    # "Histologic Type" as a choice of groups, each opening its own list of subtypes (v0.27; e.g. HPV-independent
+    # oropharynx / hypopharynx: Oropharynx → squamous cell carcinoma subtypes, Neuroendocrine → NET / NEC types)
+    parents = {i for i in out if not _is_type_question(p.item(i))}      # options are groups, not tumour types
+    for sec in p.sections:
+        for x in sec.items:
+            si = x.show_if or {}
+            if si.get("item") in parents and x.type in ("choice", "multi") and x.options and x.id not in out \
+                    and not NOT_TYPE.search(x.id) and _is_type_question(x):
+                out.append(x.id)
+    return out
+
+
+def group_options(p, tids) -> set[str]:
+    """Options of a type question that only open another type question (a group, not a tumour type)."""
+    out = set()
+    for sec in p.sections:
+        for x in sec.items:
+            si = x.show_if or {}
+            if si.get("item") in tids and x.id in tids and not _is_type_question(p.item(si["item"])):
+                out |= {f"{si['item']}:{o}" for o in si.get("in", [])}
     return out
 
 
@@ -103,9 +130,12 @@ def main(src: Path):
         tids = type_items(p)
         if tids:
             types[p.id] = tids
+        groups = group_options(p, tids)
         for it in p.items():
             if it.id in tids:
                 for o in it.options:
+                    if f"{it.id}:{o.id}" in groups:
+                        continue                       # a group heading, not a tumour type
                     en = o.label_en or o.id.replace("_", " ")
                     code = next((c for (pre, lab), c in C.BY_SITE.items() if p.id.startswith(pre) and lab == en), None) \
                         or C.BY_OPTION.get((p.id, o.id)) or C.LABEL.get(en)

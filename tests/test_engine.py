@@ -1169,3 +1169,39 @@ def test_v26_network_check(tmp_path):
         assert any(c.name == "Istovremeni rad" and "još 1" in c.detail for c in rep.checks)
     p = netcheck.save(r, tmp_path)
     assert p.read_text(encoding="utf-8").startswith("Sinoptik ")
+
+
+def test_v27_reviewed_icdo_codes_and_oropharynx_groups():
+    from sinoptik import icdo
+    P = load_all(ROOT / "protocols")
+    d = icdo.data()
+
+    def code(pid, label, item=None):
+        p = P[pid]
+        for _, it in p.visible_items({}):
+            if item and it.id != item:
+                continue
+            for o in it.options:
+                if o.label_en == label:
+                    s = p.suggestions({it.id: o.id}).get("icdo_morphology")
+                    return s[0] if s else None
+        raise AssertionError((pid, label))
+    assert code("kidney", "Fumarate hydratase-deficient renal cell carcinoma") == "8311/3"
+    assert code("soft_tissue_bx", "Tyrosine kinase fusion tumors, RAS-MAP pathway (Note D) – NTRK 1/2/3 fusion tumor") == "8990/3"
+    assert code("stomach", "Gastroblastoma") == "8976/3" and "8976/1" in d["morphology_terms"]["8976/3"]
+    assert code("prostate", "Ductal adenocarcinoma") == "8500/3"
+    # deliberately left uncoded (no published code, or /1)
+    assert code("kidney", "Clear cell papillary renal cell tumor") is None
+    assert code("hn_salivary_res", "Microsecretory adenocarcinoma") is None
+    assert code("stomach", "Adenocarcinoma of fundic-gland type") is None
+    # HPV-independent oropharynx / hypopharynx: group choice opens the subtype list, which now gives the code
+    p = P["hn_hpv_ind_oropharynx_hypopharynx"]
+    assert "squamous_cell_carcinoma_subtypes_of_the" in d["type_items"][p.id]
+    a = {"tumor_site": "oropharynx", "histologic_type": "oropharynx",
+         "squamous_cell_carcinoma_subtypes_of_the": "carcinoma_cuniculatum"}
+    assert p.suggestions(a)["icdo_morphology"][0] == "8051/3"
+    assert p.item("histologic_type").option("oropharynx").label.startswith("Orofarinks – skvamocelularni")
+    assert not any(k.endswith(":histologic_type:oropharynx") for k in d["morphology"])
+    uncoded = [l for l in (ROOT / "tools" / "icdo" / "nekodirano.txt").read_text(encoding="utf-8").splitlines()
+               if l and not l.startswith("#")]
+    assert len(uncoded) == 18

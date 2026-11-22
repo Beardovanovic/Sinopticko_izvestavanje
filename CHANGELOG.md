@@ -8,6 +8,25 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.27 — Pregledane ICD-O-3 šifre i ispravka protokola za orofarinks (2026-11-22)
+
+- **Šifre za ranije nešifrovane histološke tipove**, pregledane i odobrene od patologa: 121 opcija u 36 protokola
+  sada ima predlog morfologije; od ranijih 142 nešifrovane ostaje 18 (3 su bile naslovi grupa, vidi niže). Izvor: ICD-O-3.2 i NAACCR Histology3 v27
+  (avgust 2026, dopune do 2027) – npr. RCC sa nedostatkom fumarat-hidrataze, TFE3/TFEB/ALK/ELOC 8311/3,
+  CIC-rearanžirani sarkom 9367/3, sarkom sa promenama BCOR 9368/3, okrugloćelijski sarkom sa EWSR1::non-ETS fuzijom
+  9366/3, plazmocitoidni urotelni karcinom 8122/3, duktalni adenokarcinom prostate 8500/3.
+- **Gastroblastom 8976/3** (šifra koju koriste registri, NAACCR); uz šifru stoji napomena da SZO 5. izdanje navodi
+  8976/1.
+- **Namerno bez šifre** (patolog upisuje): entiteti bez objavljene šifre – mikrosekretorni adenokarcinom,
+  enteroblastni karcinom, adenokarcinom želuca fundusnog tipa, neintestinalni sinonazalni adenokarcinom,
+  ALK/BRAF/RAF/RET fuzioni tumori mekih tkiva – i tumori ponašanja /1 (svetloćelijski papilarni tumor bubrega,
+  adamantinom sličan osteofibroznoj displaziji).
+- **Orofarinks (nezavisan od HPV) i hipofarinks:** izbori „Orofarinks”, „Hipofarinks” i „Neuroendokrino” u
+  histološkom tipu su grupe koje otvaraju spisak podtipova; sada glase „Orofarinks – skvamocelularni karcinom i
+  podtipovi”, „Hipofarinks – skvamocelularni karcinom i podtipovi” i „Neuroendokrine neoplazme”, a šifre ICD-O
+  se predlažu iz podtipova (ranije ovaj protokol nije imao nijedan predlog). Ispravka je upisana i u konvertor
+  (`tools/capconv/build.py`), da ostane pri ponovnoj konverziji.
+
 ## v0.26 — Priprema pilota (2026-11-22)
 
 - **Provera deljenog foldera** pre pilota, bez diranja baze slučajeva: `provera_mreze.bat [folder]`
