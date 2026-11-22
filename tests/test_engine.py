@@ -832,27 +832,27 @@ def test_v19_encryption_key_and_move(tmp_path):
     u = _user(local, "pat")
     p = P["anus"]
     a = {"lymphovascular_invasion": "present"}
-    local.save(None, {"case_number": "1/26", "patient_id": "MB1"}, p, a, p.render_text(a, {}), user=u)
+    local.save(None, {"case_number": "1/26", "patient_id": "PID-SIFROVANJE-7781"}, p, a, p.render_text(a, {}), user=u)
     local.conn.close()
     shared = tmp_path / "share" / "sinoptik.db"
     assert storage.move_database(tmp_path / "local" / "sinoptik.db", None, shared, key) == 1
     assert not (tmp_path / "local" / "sinoptik.db").exists() and list((tmp_path / "local").glob("*_premestena_*"))
-    assert not storage.is_plain_sqlite(shared) and b"MB1" not in shared.read_bytes()
+    assert not storage.is_plain_sqlite(shared) and b"PID-SIFROVANJE-7781" not in shared.read_bytes()
     with pytest.raises(storage.StorageError, match="ključ"):
         CaseDB(shared, P, tmp_path)                       # no key
     with pytest.raises(storage.StorageError, match="Ključ ne odgovara"):
         CaseDB(shared, P, tmp_path, key=storage.new_key())
     db = CaseDB(shared, P, tmp_path, key=key)
-    assert db.search("MB1") and db.search_values([{"variable": "lvi", "op": "=", "value": "present"}])
+    assert db.search("PID-SIFROVANJE-7781") and db.search_values([{"variable": "lvi", "op": "=", "value": "present"}])
     assert db.conn.execute("PRAGMA journal_mode").fetchone()[0] == "delete"
     # backups stay encrypted and restore
     bm = BackupManager(db, tmp_path / "bak")
     rec = bm.run("manual")
     import zipfile
     raw = zipfile.ZipFile(rec["file"]).read("sinoptik.db")
-    assert not raw.startswith(b"SQLite format 3") and b"MB1" not in raw
-    db.delete(db.search("MB1")[0]["id"], u)
-    assert bm.restore(rec["file"]) == 1 and db.search("MB1")
+    assert not raw.startswith(b"SQLite format 3") and b"PID-SIFROVANJE-7781" not in raw
+    db.delete(db.search("PID-SIFROVANJE-7781")[0]["id"], u)
+    assert bm.restore(rec["file"]) == 1 and db.search("PID-SIFROVANJE-7781")
     # a database from a newer program version is refused
     db.conn.execute("PRAGMA user_version = 99"); db.conn.commit(); db.conn.close()
     with pytest.raises(storage.StorageError, match="novijom verzijom"):
@@ -959,3 +959,28 @@ def test_v20_addenda_amendment_patient_history(tmp_path):
     others = db.patient_cases("MB7", exclude=cid)
     assert [o["id"] for o in others] == [biopsy] and db.patient_cases("") == []
     assert db.patient_cases("MB7", exclude=biopsy)[0]["n_addenda"] == 2
+
+
+def test_v21_biomarker_addenda(tmp_path):
+    from sinoptik import biomarkers as B
+    P = load_all(ROOT / "protocols")
+    assert B.suggested("breast_invasive_res", P)[0] == "breast_bmk"
+    assert B.suggested("colorectal_res", P)[:2] == ["colorectal_bmk", "dna_mmr_bmk"]
+    assert B.suggested("stomach", P)[0] == "cp_gastric_her2biomarker17_1001"
+    assert B.suggested("kidney", P) == ["dna_mmr_bmk", "ihc_bmk"]               # general ones always offered
+    assert len(B.biomarker_protocols(P)) == 11 and all(B.is_biomarker(p.id) for p in B.biomarker_protocols(P))
+    db = CaseDB(tmp_path / "s.db", P, tmp_path)
+    pat = _user(db, "pat")
+    p, bp = P["breast_invasive_res"], P["breast_bmk"]
+    cid = db.save(None, {"case_number": "30/26", "patient_id": "MB3"}, p, {}, "DOJKA\n", "final", user=pat)
+    ans = {"test_performed": ["estrogen_receptor_status"], "estrogen_receptor_status": "positive"}
+    text = B.addendum_text(bp, ans)
+    assert text.startswith("DOJKA – BIOMARKERI") and "SINOPTIČKI" not in text
+    assert "Status estrogenskog receptora (ER)" in text
+    db.add_addendum(cid, text, pat, "Elektronski potpisao: Pat", kind="biomarker", protocol_id=bp.id, answers=ans)
+    a = db.addenda(cid)[0]
+    assert a["kind"] == "biomarker" and a["answers"] == ans and a["protocol_id"] == "breast_bmk"
+    assert "DODATAK – BIOMARKERI 1" in db.full_report(cid)
+    assert db.search_values([{"variable": "er_status", "op": "=", "value": "positive"}]) == [cid]
+    db.reindex_all()                                                  # values survive a rebuild of the index
+    assert db.search_values([{"variable": "er_status", "op": "=", "value": "positive"}]) == [cid]

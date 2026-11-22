@@ -4,7 +4,7 @@ Desktop aplikacija za sinoptičko izveštavanje u patologiji tumora, zasnovana n
 protokolima College of American Pathologists (CAP). Interfejs i izveštaji su na
 srpskom jeziku (latinica).
 
-**Verzija 0.20** — pregled promena po verzijama: [CHANGELOG.md](CHANGELOG.md).
+**Verzija 0.21** — pregled promena po verzijama: [CHANGELOG.md](CHANGELOG.md).
 
 Aplikacija sadrži **107 protokola** – ceo aktuelni CAP katalog (resekcije, biopsije, biomarker šabloni i obdukcija).
 
@@ -137,6 +137,9 @@ patolog.
 JSON-u, HL7 poruci i nedeljnom izvozu). Kada se menja sam izveštaj (dijagnoza, stadijum, margine…), koristi se
 **Izmeni izveštaj**: obavezan razlog, potpisana verzija se čuva nepromenjena, a nova verzija se ponovo finalizuje i
 počinje redom „IZMENJENI IZVEŠTAJ – verzija N. Razlog izmene: … Zamenjuje verziju N-1 (potpisao …, datum).”
+**Biomarkeri** se dodaju kao strukturisani dodatak po CAP šablonu (dojka, kolorektum, MMR, želudac HER2, GIST,
+ginekološki tumori, glava i vrat, pluća, štitasta žlezda, melanom, kvantitativna IHH); šabloni za tumor slučaja su
+označeni ★. Vrednosti se čuvaju kao podaci, pa se mogu pretraživati (npr. ER status) i izvoziti.
 **Istorija** prikazuje sve verzije, dodatke i dnevnik promena. Kartica **Pacijent** prikazuje ranije nalaze istog
 pacijenta (po ID-ju), npr. biopsiju pre resekcije; dvoklik otvara slučaj.
 

@@ -746,7 +746,7 @@ class MainWindow(QMainWindow):
         if self.case_id is None or self.status != "final" or not self.can("finalize"):
             return
         from .addenda import AddendumDialog
-        d = AddendumDialog(self.case_row.get("addenda_count", 0) + 1, self)
+        d = AddendumDialog(self.case_row.get("addenda_count", 0) + 1, self, self.protocols, self.protocol.id)
         if not d.exec():
             return
         if self.user is not None and not confirm_password(self, self.db.users, self.user,
@@ -754,7 +754,11 @@ class MainWindow(QMainWindow):
             return
         sig = signature_line(self.user) if self.user is not None else ""
         try:
-            self.db.add_addendum(self.case_id, d.text(), self.user, sig)
+            if d.protocol_id:
+                self.db.add_addendum(self.case_id, d.text(), self.user, sig, kind="biomarker",
+                                     protocol_id=d.protocol_id, answers=d.answers)
+            else:
+                self.db.add_addendum(self.case_id, d.text(), self.user, sig)
         except (ConflictError, ValueError) as e:
             QMessageBox.warning(self, "Dodatak", str(e))
             return

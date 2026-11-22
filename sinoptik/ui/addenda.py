@@ -19,32 +19,112 @@ def _mono() -> QFont:
 
 
 class AddendumDialog(QDialog):
-    def __init__(self, n: int, parent=None):
+    """Free-text addendum or a structured CAP biomarker template (v0.21)."""
+
+    def __init__(self, n: int, parent=None, protocols: dict | None = None, case_protocol: str = ""):
         super().__init__(parent)
+        from PySide6.QtWidgets import QComboBox, QHBoxLayout, QScrollArea, QStackedWidget
+        from .. import biomarkers as B
+        self.B = B
+        self.protocols = protocols or {}
+        self.answers: dict = {}
+        self.form = None
         self.setWindowTitle(f"Dodatak {n}")
         lay = QVBoxLayout(self)
-        lay.addWidget(QLabel(
-            "Naknadni nalaz (npr. rezultat imunohistohemije, molekularne analize, revizija dodatnih preseka).<br>"
-            "Potpisani izveštaj ostaje nepromenjen; dodatak se prikazuje ispod njega sa datumom i potpisom.<br>"
-            "<i>Ako se menja dijagnoza, stadijum ili drugi element izveštaja, koristite „Izmeni izveštaj”.</i>"))
+        row = QHBoxLayout()
+        row.addWidget(QLabel("Vrsta dodatka:"))
+        self.kind = QComboBox()
+        self.kind.addItem("Tekst (slobodan unos)", None)
+        sugg = B.suggested(case_protocol, self.protocols)
+        for pid in sugg:
+            self.kind.addItem(f"Biomarkeri: {self.protocols[pid].title}  ★", pid)
+        for p in B.biomarker_protocols(self.protocols):
+            if p.id not in sugg:
+                self.kind.addItem(f"Biomarkeri: {p.title}", p.id)
+        self.kind.setToolTip("★ = preporučeno za ovaj tumor")
+        row.addWidget(self.kind, 1)
+        lay.addLayout(row)
+        self.hint = QLabel()
+        self.hint.setWordWrap(True)
+        lay.addWidget(self.hint)
+        self.stack = QStackedWidget()
         self.edit = QPlainTextEdit()
         self.edit.setFont(_mono())
         self.edit.setPlaceholderText("Tekst dodatka…")
-        lay.addWidget(self.edit, 1)
+        self.stack.addWidget(self.edit)
+        bm = QSplitter(Qt.Horizontal)
+        self.scroll = QScrollArea()
+        self.scroll.setWidgetResizable(True)
+        self.preview = QPlainTextEdit(readOnly=True)
+        self.preview.setFont(_mono())
+        bm.addWidget(self.scroll)
+        bm.addWidget(self.preview)
+        bm.setSizes([620, 420])
+        self.stack.addWidget(bm)
+        lay.addWidget(self.stack, 1)
+        self.missing = QLabel()
+        lay.addWidget(self.missing)
         bb = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
         bb.button(QDialogButtonBox.Ok).setText("Potpiši dodatak")
         bb.accepted.connect(self._ok)
         bb.rejected.connect(self.reject)
         lay.addWidget(bb)
-        self.resize(680, 420)
+        self.kind.currentIndexChanged.connect(self._kind_changed)
+        self._kind_changed()
+        self.resize(1100, 720)
+
+    @property
+    def protocol_id(self) -> str | None:
+        return self.kind.currentData()
+
+    def _kind_changed(self):
+        pid = self.protocol_id
+        if pid is None:
+            self.stack.setCurrentIndex(0)
+            self.missing.clear()
+            self.hint.setText(
+                "Naknadni nalaz (npr. revizija dodatnih preseka, konsultacija). Potpisani izveštaj ostaje nepromenjen; "
+                "dodatak se prikazuje ispod njega sa datumom i potpisom. <i>Ako se menja dijagnoza, stadijum ili drugi "
+                "element izveštaja, koristite „Izmeni izveštaj”.</i>")
+            return
+        from .form import ProtocolForm
+        p = self.protocols[pid]
+        self.answers = {}
+        self.form = ProtocolForm(p, self.answers)
+        self.form.changed.connect(self._update)
+        self.scroll.setWidget(self.form)
+        self.stack.setCurrentIndex(1)
+        self.hint.setText(f"Strukturisani dodatak po šablonu <b>{p.source}</b>. Vrednosti se čuvaju kao podaci "
+                          "(pretraga po varijablama, izvoz), a tekst ide ispod izveštaja.")
+        self._update()
+
+    def _update(self):
+        p = self.protocols[self.protocol_id]
+        self.preview.setPlainText(self.B.addendum_text(p, self.answers))
+        miss = p.missing_required(self.answers)
+        self.missing.setText(f"Nedostaje obaveznih elemenata šablona: {len(miss)}" if miss else
+                             "Svi obavezni elementi šablona su popunjeni.")
 
     def text(self) -> str:
-        return self.edit.toPlainText().strip()
+        if self.protocol_id is None:
+            return self.edit.toPlainText().strip()
+        return self.B.addendum_text(self.protocols[self.protocol_id], self.answers).strip()
 
     def _ok(self):
-        if not self.text():
-            QMessageBox.warning(self, "Dodatak", "Upišite tekst dodatka.")
-            return
+        if self.protocol_id is None:
+            if not self.text():
+                QMessageBox.warning(self, "Dodatak", "Upišite tekst dodatka.")
+                return
+        else:
+            p = self.protocols[self.protocol_id]
+            if not any(not k.startswith("_") for k in self.answers):
+                QMessageBox.warning(self, "Dodatak", "Šablon je prazan.")
+                return
+            miss = p.missing_required(self.answers)
+            if miss and QMessageBox.question(
+                    self, "Dodatak", f"Nije popunjeno {len(miss)} obaveznih elemenata šablona. Potpisati ipak?"
+            ) != QMessageBox.Yes:
+                return
         self.accept()
 
 

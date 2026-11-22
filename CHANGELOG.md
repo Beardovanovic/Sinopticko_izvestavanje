@@ -8,6 +8,16 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.21 — Biomarkeri kao strukturisani dodatak (2026-11-22)
+
+- „Dodatak” nudi slobodan tekst ili jedan od 11 CAP šablona za biomarkere; šabloni za tumor slučaja su prvi i
+  označeni ★ (npr. dojka → Breast.Bmk; kolorektum → ColoRectal.Bmk i MMR; želudac/jednjak → HER2), MMR i
+  kvantitativna IHH se nude uvek.
+- Obrazac šablona sa prikazom teksta dodatka i brojem nepopunjenih obaveznih elemenata; potpis lozinkom.
+- Odgovori iz šablona se čuvaju (`addenda.answers`) i indeksiraju kao varijable slučaja – pretraga i izvoz po
+  biomarkerima (npr. `er_status = positive`), i posle ponovne izgradnje indeksa.
+- Test enkripcije više ne zavisi od slučajnog sadržaja šifrovane datoteke.
+
 ## v0.20 — Dodaci, izmenjeni izveštaji, raniji nalazi pacijenta (2026-11-21)
 
 - **Dodatak** potpisanom izveštaju: naknadni nalaz sa datumom i posebnim elektronskim potpisom (potvrda lozinkom);

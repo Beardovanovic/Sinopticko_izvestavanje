@@ -284,6 +284,15 @@ class CaseDB:
                 " VALUES (?,?,?,?,?,?,?,?,?)",
                 [(case_id, r["variable"], protocol_id, r["item_id"], r["rep"], r["code"], r["text"], r["num"],
                   r["unit"]) for r in V.extract(p, answers, self.mapping)])
+        for ad in self.conn.execute("SELECT protocol_id, answers FROM addenda WHERE case_id=? AND answers IS NOT NULL",
+                                    (case_id,)).fetchall():          # biomarker addenda (v0.21) are searchable too
+            bp = self.protocols.get(ad[0])
+            if bp is not None:
+                self.conn.executemany(
+                    "INSERT INTO case_values (case_id, variable, protocol_id, item_id, rep, code, text, num, unit)"
+                    " VALUES (?,?,?,?,?,?,?,?,?)",
+                    [(case_id, r["variable"], bp.id, r["item_id"], r["rep"], r["code"], r["text"], r["num"], r["unit"])
+                     for r in V.extract(bp, json.loads(ad[1]), self.mapping)])
         extra = "\n".join(r[0] for r in self.conn.execute("SELECT text FROM addenda WHERE case_id=?", (case_id,)))
         self.conn.execute(
             "INSERT INTO report_fts (rowid, case_number, patient_id, protocol, report_text) VALUES (?,?,?,?,?)",
