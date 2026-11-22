@@ -1036,3 +1036,52 @@ def test_v23_gross_template():
     assert text.index("MAKROSKOPSKI OPIS") < text.index("Sigmoidni kolon")
     assert "Dužina segmenta creva / organa: 24 cm" in text and "Ključ kaseta: A1–A4 tumor" in text
     assert "prostate_weight_in_grams" in gross.gross_ids(P["prostate"])
+
+
+def test_v24_iccr_mapping():
+    from sinoptik import iccr
+    P = load_all(ROOT / "protocols")
+    d = iccr.data()
+    assert len(d["protocols"]) >= 65 and all(v["dataset"] in d["datasets"] for v in d["protocols"].values())
+    for pid, v in d["protocols"].items():                    # every mapped item exists in its protocol
+        ids = {it.id for it in P[pid].items()}
+        assert all(i in ids for e in v["elements"] for i in e["items"]), pid
+    ds = iccr.dataset_for("colorectal_res")
+    assert ds["slug"] == "colorectal" and ds["url"].startswith("https://www.iccr-cancer.org/")
+    p = P["colorectal_res"]
+    st = {s.name: s for s in iccr.status(p, {})}
+    assert st["TUMOUR SITE"].state == "open" and "tumor_site" in st["TUMOUR SITE"].items
+    assert st["PERINEURAL INVASION"].items == ["pni"] and st["TUMOUR DEPOSITS"].core
+    assert "mesorectum" not in st["PLANE OF MESOCOLIC EXCISION"].items
+    st = {s.name: s for s in iccr.status(p, {"tumor_site": ["sigmoid"], "pni": "not_identified"})}
+    assert st["TUMOUR SITE"].state == "done" and st["PERINEURAL INVASION"].state in ("done", "open")
+    lung = {s.name: s for s in iccr.status(P["lung"], {})}
+    assert not any("metasta" in P["lung"].item(i).id for i in lung["SPREAD THROUGH AIR SPACES (STAS)"].items)
+    assert lung["ANCILLARY STUDIES"].state == "absent"
+    assert {s.name: s for s in iccr.status(P["lung"], {}, [{"kind": "biomarker"}])}["ANCILLARY STUDIES"].state == "addendum"
+    done, total = iccr.summary(iccr.status(p, {"tumor_site": ["sigmoid"]}))
+    assert 0 < done < total
+    assert iccr.pretty("LYMPHOVASCULAR INVASION") == "Limfovaskularna invazija"
+    assert iccr.pretty("IDH1/IDH2 ALTERATIONS") == "IDH1/IDH2 – alteracije"
+    assert iccr.pretty("TUMOUR SITEA,B") == "Lokalizacija tumora"
+    assert iccr.dataset_for("hn_skin_cutaneous") is None
+
+
+def test_v24_icdo_grouped_types_and_site_codes():
+    from sinoptik import icdo
+    P = load_all(ROOT / "protocols")
+    d = icdo.data()
+    assert {"urothelial", "squamous"} <= set(d["type_items"]["bladder"])
+    assert not {"lymphatic_and_or_vascular_invasion", "tumor_size"} & set(d["type_items"]["thymus"])
+    pr = P["prostate"]
+    acinar = next(o.id for o in pr.item("glandular").options if (o.label_en or "").startswith("Acinar adenocarcinoma"))
+    s = pr.suggestions({"glandular": acinar})
+    assert s["icdo_morphology"][0] == "8140/3" and s["icdo_topography"][0] == "C61.9" and s["icd10"][0] == "C61.9"
+    lung = P["lung"]
+    it = next(i for i in icdo.data()["type_items"]["lung"])
+    ac = next(o.id for o in lung.item(it).options if o.label_en == "Invasive acinar adenocarcinoma")
+    assert lung.suggestions({it: ac})["icdo_morphology"][0] == "8551/3"
+    b = P["bladder"]
+    uc = next(o.id for o in b.item("urothelial").options if o.label_en == "Urothelial carcinoma, invasive (conventional)")
+    assert b.suggestions({"urothelial": uc})["icdo_morphology"][0] == "8120/3"
+    assert len(d["morphology"]) > 1100

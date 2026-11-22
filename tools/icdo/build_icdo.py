@@ -28,6 +28,36 @@ EXTRA = {"8480/2": "High grade appendiceal mucinous neoplasm", "8483/3": "Adenoc
          "8484/3": "Adenocarcinoma, HPV-independent, NOS", "9111/3": "Mesonephric-like adenocarcinoma"}
 TYPE_ITEMS = {"histologic_type", "histologic_type_and_grade", "histologic_type_of_metastatic_tumor"}
 SITE_ITEMS = {"tumor_site", "tumor_location"}
+NOT_TYPE = re.compile(r"pattern|percentage|combined|comment|grade|ancillary|subtype_of_tumor|viability")
+
+
+TUMOURISH = re.compile(r"(?i)carcinoma|oma\b|tumou?r|neoplasm|sarcoma|blastoma|adenoma|nos\b|cancer")
+
+
+def _is_type_question(x) -> bool:
+    labels = [o.label_en or o.id for o in x.options]
+    return sum(bool(TUMOURISH.search(l)) for l in labels) >= max(1, len(labels) // 2)
+
+
+def type_items(p) -> list[str]:
+    """Histologic-type questions: histologic_type… items, or the consecutive choice questions with tumour-type
+    options grouped under a "Histologic Type" heading (bladder, kidney, prostate, larynx, thymus …)."""
+    out = []
+    for sec in p.sections:
+        for i, it in enumerate(sec.items):
+            if it.id in TYPE_ITEMS and it.options:
+                out.append(it.id)
+            if it.id == "histologic_type" and it.type == "header":
+                for x in sec.items[i + 1:]:
+                    if x.type == "header":
+                        break
+                    if NOT_TYPE.search(x.id) or not x.options:
+                        continue
+                    if x.type in ("choice", "multi") and (_is_type_question(x) or x.id == "other"):
+                        out.append(x.id)
+                    else:
+                        break
+    return out
 
 
 def norm(s):
@@ -68,13 +98,17 @@ def main(src: Path):
         if len(r) > 4 and re.match(r"^C\d\d\.\d$", r[0]) and r[2] == "PT":
             topo.setdefault(r[0], r[4])
     P = load_all(ROOT / "protocols")
-    morph, site, missing = {}, {}, []
+    morph, site, missing, types = {}, {}, [], {}
     for p in P.values():
+        tids = type_items(p)
+        if tids:
+            types[p.id] = tids
         for it in p.items():
-            if it.id in TYPE_ITEMS and it.options:
+            if it.id in tids:
                 for o in it.options:
                     en = o.label_en or o.id.replace("_", " ")
-                    code = C.BY_OPTION.get((p.id, o.id)) or C.LABEL.get(en)
+                    code = next((c for (pre, lab), c in C.BY_SITE.items() if p.id.startswith(pre) and lab == en), None) \
+                        or C.BY_OPTION.get((p.id, o.id)) or C.LABEL.get(en)
                     if not code:
                         for v in variants(en):
                             c = morph_terms.get(norm(v))
@@ -107,7 +141,7 @@ def main(src: Path):
     out = {"source": "ICD-O-3.2 (IACR/WHO 2019, final update 2020) + NAACCR/SEER additions; topography ICD-O-3",
            "morphology_terms": dict(sorted(pref.items())), "topography_terms": dict(sorted(topo.items())),
            "topography_default": {k: v for k, v in T.DEFAULT.items() if v}, "topography_site": site,
-           "morphology": morph}
+           "morphology": morph, "type_items": types}
     (ROOT / "sinoptik" / "data").mkdir(exist_ok=True)
     (ROOT / "sinoptik" / "data" / "icdo.json").write_text(json.dumps(out, ensure_ascii=False, indent=0), encoding="utf-8")
     (ROOT / "tools" / "icdo" / "nekodirano.txt").write_text(

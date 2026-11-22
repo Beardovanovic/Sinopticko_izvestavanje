@@ -323,6 +323,18 @@ class MainWindow(QMainWindow):
         psplit.addWidget(self.patient_view)
         psplit.setSizes([160, 500])
         right.addTab(psplit, "Pacijent")
+        iccr_box = QWidget()
+        il = QVBoxLayout(iccr_box)
+        il.setContentsMargins(4, 4, 4, 4)
+        self.iccr_head = QLabel()
+        self.iccr_head.setWordWrap(True)
+        self.iccr_head.setOpenExternalLinks(True)
+        self.iccr_list = QListWidget()
+        self.iccr_list.itemActivated.connect(self._goto_iccr)
+        self.iccr_list.itemClicked.connect(self._goto_iccr)
+        il.addWidget(self.iccr_head)
+        il.addWidget(self.iccr_list, 1)
+        right.addTab(iccr_box, "ICCR")
         self.right_tabs = right
         self._patient_timer = QTimer(self, singleShot=True, interval=500)
         self._patient_timer.timeout.connect(self.refresh_patient_cases)
@@ -482,6 +494,7 @@ class MainWindow(QMainWindow):
             li.setData(Qt.UserRole, it.id)
             self.missing_list.addItem(li)
         self.right_tabs.setTabText(1, f"Nedostaje ({len(missing)})")
+        self.update_iccr()
         msg = "Svi obavezni elementi su popunjeni." if not missing else \
             f"Nedostaje obaveznih elemenata: {len(missing)}"
         n_ex = len(self.answers.get(EXCLUDED_KEY) or [])
@@ -802,6 +815,46 @@ class MainWindow(QMainWindow):
             return
         from .addenda import HistoryDialog
         HistoryDialog(self.db, self.case_id, self.report_text(), self).exec()
+
+    # ------------------------------------------------------------ ICCR dataset (v0.24)
+    def update_iccr(self):
+        from .. import iccr
+        ds = iccr.dataset_for(self.protocol.id)
+        self.iccr_list.clear()
+        idx = self.right_tabs.indexOf(self.iccr_list.parentWidget())
+        if not ds:
+            self.iccr_head.setText("Za ovaj protokol ne postoji ICCR set podataka.")
+            self.right_tabs.setTabText(idx, "ICCR")
+            return
+        states = iccr.status(self.protocol, self.answers, self.case_row.get("addenda_list") or
+                             (self.db.addenda(self.case_id) if self.case_id is not None else []))
+        done, total = iccr.summary(states)
+        self.iccr_head.setText(
+            f"<b>{ds['title']}</b> (ICCR, {ds['edition']}. izdanje) – <a href=\"{ds['url']}\">iccr-cancer.org</a><br>"
+            f"Osnovni (core) elementi: {done} od {total} popunjeno. ✓ popunjeno · ○ nije popunjeno · "
+            "＋ u dodatku (biomarkeri) · – nema u CAP protokolu (po potrebi u komentaru). Klik vodi na pitanje.")
+        mark = {"done": "✓", "open": "○", "addendum": "＋", "absent": "–"}
+        order = {"open": 0, "absent": 1, "addendum": 2, "done": 3}
+        for st in sorted(states, key=lambda s: (not s.core, order[s.state])):
+            labels = [self.protocol.item(i).label for i in st.items[:2]]
+            li = QListWidgetItem(f"{mark[st.state]} {iccr.pretty(st.name)}  [{iccr.LEVEL_LABEL[st.level]}]"
+                                 + (f"\n     → {', '.join(labels)}" if labels else ""))
+            li.setData(Qt.UserRole, st.first_open or (st.items[0] if st.items else None))
+            if st.state == "open" and st.core:
+                li.setForeground(Qt.darkRed)
+            elif st.state == "absent":
+                li.setForeground(Qt.gray)
+            self.iccr_list.addItem(li)
+        self.right_tabs.setTabText(idx, f"ICCR ({done}/{total})")
+
+    def _goto_iccr(self, li):
+        item_id = li.data(Qt.UserRole)
+        if not item_id or self.form is None:
+            return
+        w = self.form.widgets.get(item_id)
+        if w is not None and w.isHidden() and self.f_view.currentData() != "all":
+            self.f_view.setCurrentIndex(self.f_view.findData("all"))
+        self.form.scroll_to(item_id)
 
     # ------------------------------------------------------------ patient's earlier cases
     def refresh_patient_cases(self):

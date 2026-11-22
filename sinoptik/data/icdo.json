@@ -1842,6 +1842,19 @@
 "bileductde:histologic_type:small_cell_neuroendocrine_carc": "8041/3",
 "bileductde:histologic_type:high_grade_neuroendocrine_carc": "8246/3",
 "bileductde:histologic_type:mixed_neuroendocrine_non_neuro": "8154/3",
+"bileductih:large_duct:intrahepatic_cholangiocarcinom": "8160/3",
+"bileductih:small_duct:intrahepatic_cholangiocarcinom": "8160/3",
+"bileductih:other:cholangiocarcinoma_nos": "8160/3",
+"bileductih:other:squamous_carcinoma": "8070/3",
+"bileductih:other:combined_hepatocellular_cholan": "8180/3",
+"bileductih:other:mucinous_cystic_neoplasm_with": "8470/3",
+"bileductih:other:undifferentiated_carcinoma_nos": "8020/3",
+"bileductih:other:intraductal_papillary_neoplasm": "8503/3",
+"bileductih:other:intraductal_tubulopapillary_ne": "8503/3",
+"bileductih:other:large_cell_neuroendocrine_carc": "8013/3",
+"bileductih:other:small_cell_neuroendocrine_carc": "8041/3",
+"bileductih:other:high_grade_neuroendocrine_carc": "8246/3",
+"bileductih:other:mixed_neuroendocrine_non_neuro": "8154/3",
 "bileductph:histologic_type:adenocarcinoma_biliary_type": "8160/3",
 "bileductph:histologic_type:adenocarcinoma_intestinal_type": "8144/3",
 "bileductph:histologic_type:mucinous_adenocarcinoma": "8480/3",
@@ -1859,6 +1872,64 @@
 "bileductph:histologic_type:small_cell_neuroendocrine_carc": "8041/3",
 "bileductph:histologic_type:high_grade_neuroendocrine_carc": "8246/3",
 "bileductph:histologic_type:mixed_neuroendocrine_non_neuro": "8154/3",
+"bladder:urothelial:papillary_urothelial_carcinoma": "8130/2",
+"bladder:urothelial:urothelial_carcinoma_in_situ": "8120/2",
+"bladder:urothelial:urothelial_carcinoma_invasive": "8120/3",
+"bladder:urothelial:urothelial_carcinoma_micropapi": "8131/3",
+"bladder:urothelial:urothelial_carcinoma_nested": "8120/3",
+"bladder:urothelial:urothelial_carcinoma_tubular_a": "8120/3",
+"bladder:urothelial:urothelial_carcinoma_lymphoepi": "8082/3",
+"bladder:urothelial:urothelial_carcinoma_sarcomato": "8122/3",
+"bladder:urothelial:urothelial_carcinoma_giant_cel": "8031/3",
+"bladder:urothelial:urothelial_carcinoma_poorly_di": "8020/3",
+"bladder:urothelial:urothelial_carcinoma_lipid_ric": "8120/3",
+"bladder:urothelial:urothelial_carcinoma_clear_cel": "8120/3",
+"bladder:urothelial:urothelial_carcinoma_with_squa": "8120/3",
+"bladder:urothelial:urothelial_carcinoma_with_glan": "8120/3",
+"bladder:urothelial:urothelial_carcinoma_with_trop": "8120/3",
+"bladder:urothelial:urothelial_carcinoma_with_m_ll": "8120/3",
+"bladder:squamous:squamous_cell_carcinoma": "8070/3",
+"bladder:squamous:verrucous_carcinoma": "8051/3",
+"bladder:squamous:squamous_cell_carcinoma_in_sit": "8070/2",
+"bladder:glandular:adenocarcinoma_nos": "8140/3",
+"bladder:glandular:adenocarcinoma_enteric": "8144/3",
+"bladder:glandular:adenocarcinoma_mucinous": "8480/3",
+"bladder:glandular:adenocarcinoma_signet_ring_cel": "8490/3",
+"bladder:glandular:adenocarcinoma_in_situ": "8140/2",
+"bladder:m_llerian:clear_cell_adenocarcinoma": "8310/3",
+"bladder:m_llerian:endometrioid_carcinoma": "8380/3",
+"bladder:neuroendocrine:small_cell_neuroendocrine_carc": "8041/3",
+"bladder:neuroendocrine:large_cell_neuroendocrine_carc": "8013/3",
+"bladder:neuroendocrine:well_differentiated_neuroendoc": "8240/3",
+"bladder_bx_turbt:urothelial:papillary_urothelial_carcinoma": "8130/2",
+"bladder_bx_turbt:urothelial:urothelial_carcinoma_in_situ": "8120/2",
+"bladder_bx_turbt:urothelial:urothelial_carcinoma_invasive": "8120/3",
+"bladder_bx_turbt:urothelial:urothelial_carcinoma_micropapi": "8131/3",
+"bladder_bx_turbt:urothelial:urothelial_carcinoma_nested": "8120/3",
+"bladder_bx_turbt:urothelial:urothelial_carcinoma_tubular_a": "8120/3",
+"bladder_bx_turbt:urothelial:urothelial_carcinoma_lymphoepi": "8082/3",
+"bladder_bx_turbt:urothelial:urothelial_carcinoma_sarcomato": "8122/3",
+"bladder_bx_turbt:urothelial:urothelial_carcinoma_giant_cel": "8031/3",
+"bladder_bx_turbt:urothelial:urothelial_carcinoma_poorly_di": "8020/3",
+"bladder_bx_turbt:urothelial:urothelial_carcinoma_lipid_ric": "8120/3",
+"bladder_bx_turbt:urothelial:urothelial_carcinoma_clear_cel": "8120/3",
+"bladder_bx_turbt:urothelial:urothelial_carcinoma_with_squa": "8120/3",
+"bladder_bx_turbt:urothelial:urothelial_carcinoma_with_glan": "8120/3",
+"bladder_bx_turbt:urothelial:urothelial_carcinoma_with_trop": "8120/3",
+"bladder_bx_turbt:urothelial:urothelial_carcinoma_with_m_ll": "8120/3",
+"bladder_bx_turbt:squamous:squamous_cell_carcinoma": "8070/3",
+"bladder_bx_turbt:squamous:verrucous_carcinoma": "8051/3",
+"bladder_bx_turbt:squamous:squamous_cell_carcinoma_in_sit": "8070/2",
+"bladder_bx_turbt:glandular:adenocarcinoma_nos": "8140/3",
+"bladder_bx_turbt:glandular:adenocarcinoma_enteric": "8144/3",
+"bladder_bx_turbt:glandular:adenocarcinoma_mucinous": "8480/3",
+"bladder_bx_turbt:glandular:adenocarcinoma_signet_ring_cel": "8490/3",
+"bladder_bx_turbt:glandular:adenocarcinoma_in_situ": "8140/2",
+"bladder_bx_turbt:m_llerian:clear_cell_adenocarcinoma": "8310/3",
+"bladder_bx_turbt:m_llerian:endometrioid_carcinoma": "8380/3",
+"bladder_bx_turbt:neuroendocrine:small_cell_neuroendocrine_carc": "8041/3",
+"bladder_bx_turbt:neuroendocrine:large_cell_neuroendocrine_carc": "8013/3",
+"bladder_bx_turbt:neuroendocrine:well_differentiated_neuroendoc": "8240/3",
 "bone:histologic_type:chondrogenic_tumors_synovial_c": "9220/1",
 "bone:histologic_type:chondrogenic_tumors_atypical_c": "9222/1",
 "bone:histologic_type:chondrogenic_tumors_chondrosar": "9220/3",
@@ -2035,6 +2106,18 @@
 "esophagus:histologic_type:g1_well_differentiated_neuroen": "8240/3",
 "esophagus:histologic_type:g2_well_differentiated_neuroen": "8249/3",
 "esophagus:histologic_type:g3_well_differentiated_neuroen": "8249/3",
+"exgonad_gct:teratoma:mature_teratoma": "9080/0",
+"exgonad_gct:teratoma:immature_teratoma": "9080/3",
+"exgonad_gct:malignant_germ_cell:yolk_sac_tumor": "9071/3",
+"exgonad_gct:malignant_germ_cell:embryonal_carcinoma": "9070/3",
+"exgonad_gct:malignant_germ_cell:choriocarcinoma": "9100/3",
+"exgonad_gct:malignant_germ_cell:mixed_germ_cell_tumor": "9085/3",
+"exgonad_gct_bx:teratoma:mature_teratoma": "9080/0",
+"exgonad_gct_bx:teratoma:immature_teratoma": "9080/3",
+"exgonad_gct_bx:malignant_germ_cell:yolk_sac_tumor": "9071/3",
+"exgonad_gct_bx:malignant_germ_cell:embryonal_carcinoma": "9070/3",
+"exgonad_gct_bx:malignant_germ_cell:choriocarcinoma": "9100/3",
+"exgonad_gct_bx:malignant_germ_cell:mixed_germ_cell_tumor": "9085/3",
 "gallbladder:histologic_type:adenocarcinoma_biliary_type": "8160/3",
 "gallbladder:histologic_type:adenocarcinoma_intestinal_type": "8144/3",
 "gallbladder:histologic_type:mucinous_adenocarcinoma": "8480/3",
@@ -2067,6 +2150,63 @@
 "hn_hpv_assoc_oropharynx_res:histologic_type:papillary_squamous_cell_carcin": "8052/3",
 "hn_hpv_assoc_oropharynx_res:histologic_type:spindle_cell_sarcomatoid_squam": "8074/3",
 "hn_hpv_assoc_oropharynx_res:histologic_type:lymphoepithelial_carcinoma_hpv": "8082/3",
+"hn_larynx:squamous_cell_carcinoma_and_subtypes:squamous_cell_carcinoma_and_su": "8071/3",
+"hn_larynx:squamous_cell_carcinoma_and_subtypes:squamous_cell_carcinoma_and_su_2": "8072/3",
+"hn_larynx:squamous_cell_carcinoma_and_subtypes:squamous_cell_carcinoma_and_su_3": "8560/3",
+"hn_larynx:squamous_cell_carcinoma_and_subtypes:squamous_cell_carcinoma_and_su_4": "8083/3",
+"hn_larynx:squamous_cell_carcinoma_and_subtypes:squamous_cell_carcinoma_and_su_5": "8052/3",
+"hn_larynx:squamous_cell_carcinoma_and_subtypes:squamous_cell_carcinoma_and_su_6": "8074/3",
+"hn_larynx:squamous_cell_carcinoma_and_subtypes:squamous_cell_carcinoma_and_su_7": "8051/3",
+"hn_larynx:squamous_cell_carcinoma_and_subtypes:squamous_cell_carcinoma_and_su_8": "8051/3",
+"hn_larynx:squamous_cell_carcinoma_and_subtypes:squamous_cell_carcinoma_and_su_9": "8082/3",
+"hn_larynx:neuroendocrine:neuroendocrine_tumor_grade_1": "8240/3",
+"hn_larynx:neuroendocrine:neuroendocrine_tumor_grade_2": "8249/3",
+"hn_larynx:neuroendocrine:neuroendocrine_tumor_grade_3": "8249/3",
+"hn_larynx:neuroendocrine:neuroendocrine_carcinoma_small": "8041/3",
+"hn_larynx:neuroendocrine:neuroendocrine_carcinoma_large": "8013/3",
+"hn_larynx:neuroendocrine:combined_neuroendocrine_carcin": "8045/3",
+"hn_nasal:carcinomas:squamous_cell_carcinoma_and_su": "8071/3",
+"hn_nasal:carcinomas:squamous_cell_carcinoma_and_su_2": "8086/3",
+"hn_nasal:carcinomas:squamous_cell_carcinoma_and_su_3": "8085/3",
+"hn_nasal:carcinomas:squamous_cell_carcinoma_and_su_5": "8082/3",
+"hn_nasal:carcinomas:squamous_cell_carcinoma_and_su_6": "8560/3",
+"hn_nasal:carcinomas:squamous_cell_carcinoma_and_su_7": "8083/3",
+"hn_nasal:carcinomas:squamous_cell_carcinoma_and_su_8": "8052/3",
+"hn_nasal:carcinomas:squamous_cell_carcinoma_and_su_9": "8074/3",
+"hn_nasal:carcinomas:squamous_cell_carcinoma_and_su_10": "8051/3",
+"hn_nasal:carcinomas:squamous_cell_carcinoma_and_su_11": "8051/3",
+"hn_nasal:carcinomas:nut_carcinoma": "8023/3",
+"hn_nasal:carcinomas:sinonasal_undifferentiated_car": "8020/3",
+"hn_nasal:carcinomas:teratocarcinosarcoma": "9081/3",
+"hn_nasal:carcinomas:intestinal_type_sinonasal_aden": "8144/3",
+"hn_nasal:neuroendocrine:neuroendocrine_tumor_grade_1": "8240/3",
+"hn_nasal:neuroendocrine:neuroendocrine_tumor_grade_2": "8249/3",
+"hn_nasal:neuroendocrine:neuroendocrine_tumor_grade_3": "8249/3",
+"hn_nasal:neuroendocrine:neuroendocrine_carcinoma_small": "8041/3",
+"hn_nasal:neuroendocrine:neuroendocrine_carcinoma_large": "8013/3",
+"hn_nasal:neuroendocrine:combined_small_cell_carcinoma": "8045/3",
+"hn_nasopharynx_res:carcinomas_of_the_nasopharynx:squamous_cell_carcinoma_kerati": "8071/3",
+"hn_nasopharynx_res:carcinomas_of_the_nasopharynx:basaloid_squamous_cell_carcino": "8083/3",
+"hn_nasopharynx_res:neuroendocrine:neuroendocrine_tumor_grade_1": "8240/3",
+"hn_nasopharynx_res:neuroendocrine:neuroendocrine_tumor_grade_2": "8249/3",
+"hn_nasopharynx_res:neuroendocrine:neuroendocrine_tumor_grade_3": "8249/3",
+"hn_nasopharynx_res:neuroendocrine:neuroendocrine_carcinoma_small": "8041/3",
+"hn_nasopharynx_res:neuroendocrine:neuroendocrine_carcinoma_large": "8013/3",
+"hn_nasopharynx_res:neuroendocrine:combined_neuroendocrine_carcin": "8045/3",
+"hn_oral:squamous_cell_carcinoma_and_subtypes:squamous_cell_carcinoma_and_su": "8071/3",
+"hn_oral:squamous_cell_carcinoma_and_subtypes:squamous_cell_carcinoma_and_su_3": "8560/3",
+"hn_oral:squamous_cell_carcinoma_and_subtypes:squamous_cell_carcinoma_and_su_4": "8083/3",
+"hn_oral:squamous_cell_carcinoma_and_subtypes:squamous_cell_carcinoma_and_su_5": "8075/3",
+"hn_oral:squamous_cell_carcinoma_and_subtypes:squamous_cell_carcinoma_and_su_6": "8052/3",
+"hn_oral:squamous_cell_carcinoma_and_subtypes:squamous_cell_carcinoma_and_su_7": "8074/3",
+"hn_oral:squamous_cell_carcinoma_and_subtypes:squamous_cell_carcinoma_and_su_8": "8051/3",
+"hn_oral:squamous_cell_carcinoma_and_subtypes:squamous_cell_carcinoma_and_su_9": "8051/3",
+"hn_oral:neuroendocrine:neuroendocrine_tumor_grade_1": "8240/3",
+"hn_oral:neuroendocrine:neuroendocrine_tumor_grade_2": "8249/3",
+"hn_oral:neuroendocrine:neuroendocrine_tumor_grade_3": "8249/3",
+"hn_oral:neuroendocrine:neuroendocrine_carcinoma_small": "8041/3",
+"hn_oral:neuroendocrine:neuroendocrine_carcinoma_large": "8013/3",
+"hn_oral:neuroendocrine:combined_neuroendocrine_carcin": "8045/3",
 "hn_salivary_res:histologic_type:carcinoma_ex_pleomorphic_adeno": "8941/3",
 "hn_salivary_res:histologic_type:mucoepidermoid_carcinoma": "8430/3",
 "hn_salivary_res:histologic_type:adenoid_cystic_carcinoma_tubul": "8200/3",
@@ -2089,9 +2229,34 @@
 "hn_salivary_res:histologic_type:myoepithelial_carcinoma": "8982/3",
 "hn_salivary_res:histologic_type:sebaceous_adenocarcinoma": "8410/3",
 "hn_salivary_res:histologic_type:sialoblastoma": "8974/1",
+"hn_skin_cutaneous:squamous_cell_carcinomas:squamous_cell_carcinoma_nos": "8070/3",
+"hn_skin_cutaneous:squamous_cell_carcinomas:verrucous_squamous_cell_carcin": "8051/3",
+"hn_skin_cutaneous:squamous_cell_carcinomas:acantholytic_squamous_cell_car": "8075/3",
+"hn_skin_cutaneous:squamous_cell_carcinomas:lymphoepithelial_carcinoma": "8082/3",
+"hn_skin_cutaneous:squamous_cell_carcinomas:clear_cell_squamous_cell_carci": "8084/3",
+"hn_skin_cutaneous:squamous_cell_carcinomas:spindle_cell_squamous_cell_car": "8074/3",
+"hn_skin_cutaneous:other:basal_cell_carcinoma": "8090/3",
 "jejunum_ileum_net:histologic_type_and_grade:g1_well_differentiated_neuroen": "8240/3",
 "jejunum_ileum_net:histologic_type_and_grade:g2_well_differentiated_neuroen": "8249/3",
 "jejunum_ileum_net:histologic_type_and_grade:g3_well_differentiated_neuroen": "8249/3",
+"kidney:clear_cell_tumors:clear_cell_renal_cell_carcinom": "8310/3",
+"kidney:clear_cell_tumors:multilocular_cystic_renal_neop": "8316/1",
+"kidney:papillary_renal_tumors:papillary_renal_cell_carcinoma": "8260/3",
+"kidney:oncocytic_and_chromophobe_renal_tumors:chromophobe_renal_cell_carcino": "8317/3",
+"kidney:collecting_duct_tumors:collecting_duct_carcinoma": "8319/3",
+"kidney:other_renal_tumors:tubulocystic_renal_cell_carcin": "8316/3",
+"kidney:other_renal_tumors:acquired_cystic_disease_associ": "8316/3",
+"kidney:other_renal_tumors:renal_cell_carcinoma_nos": "8312/3",
+"kidney:molecularly_defined_renal_carcinomas:succinate_dehydrogenase_defici": "8311/3",
+"kidney_bx:clear_cell_tumors:clear_cell_renal_cell_carcinom": "8310/3",
+"kidney_bx:clear_cell_tumors:multilocular_cystic_renal_neop": "8316/1",
+"kidney_bx:papillary_renal_tumors:papillary_renal_cell_carcinoma": "8260/3",
+"kidney_bx:oncocytic_and_chromophobe_renal_tumors:chromophobe_renal_cell_carcino": "8317/3",
+"kidney_bx:collecting_duct_tumors:collecting_duct_carcinoma": "8319/3",
+"kidney_bx:other_renal_tumors:tubulocystic_renal_cell_carcin": "8316/3",
+"kidney_bx:other_renal_tumors:acquired_cystic_disease_associ": "8316/3",
+"kidney_bx:other_renal_tumors:renal_cell_carcinoma_nos": "8312/3",
+"kidney_bx:molecularly_defined_renal_carcinomas:succinate_dehydrogenase_defici": "8311/3",
 "kidney_wilms:histologic_type:wilms_tumor_favorable_non_anap": "8960/3",
 "kidney_wilms:histologic_type:wilms_tumor_focal_anaplasia": "8960/3",
 "kidney_wilms:histologic_type:wilms_tumor_diffuse_anaplasia": "8960/3",
@@ -2112,11 +2277,11 @@
 "lung:histologic_type:minimally_invasive_adenocarcin": "8256/3",
 "lung:histologic_type:minimally_invasive_adenocarcin_2": "8257/3",
 "lung:histologic_type:invasive_lepidic_adenocarcinom": "8250/3",
-"lung:histologic_type:invasive_acinar_adenocarcinoma": "8550/3",
+"lung:histologic_type:invasive_acinar_adenocarcinoma": "8551/3",
 "lung:histologic_type:invasive_papillary_adenocarcin": "8260/3",
 "lung:histologic_type:invasive_micropapillary_adenoc": "8265/3",
 "lung:histologic_type:invasive_solid_adenocarcinoma": "8230/3",
-"lung:histologic_type:invasive_mucinous_adenocarcino": "8480/3",
+"lung:histologic_type:invasive_mucinous_adenocarcino": "8253/3",
 "lung:histologic_type:mixed_invasive_mucinous_and_no": "8254/3",
 "lung:histologic_type:colloid_adenocarcinoma": "8480/3",
 "lung:histologic_type:fetal_adenocarcinoma": "8333/3",
@@ -2251,6 +2416,39 @@
 "pleurapericard:histologic_type:epithelioid_mesothelioma": "9052/3",
 "pleurapericard:histologic_type:sarcomatoid_mesothelioma": "9051/3",
 "pleurapericard:histologic_type:biphasic_mesothelioma": "9053/3",
+"prostate:glandular:acinar_adenocarcinoma_conventi": "8140/3",
+"prostate:glandular:intraductal_carcinoma": "8500/2",
+"prostate:squamous:adenosquamous_carcinoma": "8560/3",
+"prostate:squamous:squamous_cell_carcinoma": "8070/3",
+"prostate:squamous:basal_cell_carcinoma": "8147/3",
+"prostate:neuroendocrine:adenocarcinoma_with_neuroendoc": "8574/3",
+"prostate:neuroendocrine:well_differentiated_neuroendoc": "8240/3",
+"prostate:neuroendocrine:small_cell_neuroendocrine_carc": "8041/3",
+"prostate:neuroendocrine:large_cell_neuroendocrine_carc": "8013/3",
+"prostate_needle_case_bx:glandular:acinar_adenocarcinoma_conventi": "8140/3",
+"prostate_needle_case_bx:squamous:adenosquamous_carcinoma": "8560/3",
+"prostate_needle_case_bx:squamous:squamous_cell_carcinoma": "8070/3",
+"prostate_needle_case_bx:squamous:basal_cell_carcinoma": "8147/3",
+"prostate_needle_case_bx:neuroendocrine:adenocarcinoma_with_neuroendoc": "8574/3",
+"prostate_needle_case_bx:neuroendocrine:well_differentiated_neuroendoc": "8240/3",
+"prostate_needle_case_bx:neuroendocrine:small_cell_neuroendocrine_carc": "8041/3",
+"prostate_needle_case_bx:neuroendocrine:large_cell_neuroendocrine_carc": "8013/3",
+"prostate_needle_specimen_bx:glandular:acinar_adenocarcinoma_conventi": "8140/3",
+"prostate_needle_specimen_bx:squamous:adenosquamous_carcinoma": "8560/3",
+"prostate_needle_specimen_bx:squamous:squamous_cell_carcinoma": "8070/3",
+"prostate_needle_specimen_bx:squamous:basal_cell_carcinoma": "8147/3",
+"prostate_needle_specimen_bx:neuroendocrine:adenocarcinoma_with_neuroendoc": "8574/3",
+"prostate_needle_specimen_bx:neuroendocrine:well_differentiated_neuroendoc": "8240/3",
+"prostate_needle_specimen_bx:neuroendocrine:small_cell_neuroendocrine_carc": "8041/3",
+"prostate_needle_specimen_bx:neuroendocrine:large_cell_neuroendocrine_carc": "8013/3",
+"prostate_turp:glandular:acinar_adenocarcinoma_conventi": "8140/3",
+"prostate_turp:squamous:adenosquamous_carcinoma": "8560/3",
+"prostate_turp:squamous:squamous_cell_carcinoma": "8070/3",
+"prostate_turp:squamous:basal_cell_carcinoma": "8147/3",
+"prostate_turp:neuroendocrine:adenocarcinoma_with_neuroendoc": "8574/3",
+"prostate_turp:neuroendocrine:well_differentiated_neuroendoc": "8240/3",
+"prostate_turp:neuroendocrine:small_cell_neuroendocrine_carc": "8041/3",
+"prostate_turp:neuroendocrine:large_cell_neuroendocrine_carc": "8013/3",
 "rhabdomyosarcoma:histologic_type:embryonal": "8910/3",
 "rhabdomyosarcoma:histologic_type:alveolar": "8920/3",
 "rhabdomyosarcoma:histologic_type:spindle_cell_sclerosing": "8912/3",
@@ -2497,10 +2695,152 @@
 "testis_rpl:histologic_type_of_metastatic_tumor:granulosa_cell_tumor_adult_typ": "8620/3",
 "testis_rpl:histologic_type_of_metastatic_tumor:sex_cord_stromal_tumor_type_mi": "8592/1",
 "testis_rpl:histologic_type_of_metastatic_tumor:sex_cord_stromal_tumor_type_un": "8591/1",
+"thymus:thymoma:type_ab_thymoma": "8582/3",
+"thymus:thymoma:type_b1_thymoma": "8583/3",
+"thymus:thymoma:type_b2_thymoma": "8584/3",
+"thymus:thymoma:type_b3_thymoma": "8585/3",
+"thymus:thymoma:micronodular_thymoma_with_lymp": "8580/1",
+"thymus:thymoma:metaplastic_thymoma": "8580/3",
+"thymus:squamous_carcinomas:squamous_cell_carcinoma_nos": "8070/3",
+"thymus:squamous_carcinomas:basaloid_carcinoma": "8123/3",
+"thymus:squamous_carcinomas:lymphoepithelial_carcinoma": "8082/3",
+"thymus:adenocarcinomas:adenocarcinoma_nos": "8140/3",
+"thymus:adenocarcinomas:thymic_carcinoma_with_adenoid": "8200/3",
+"thymus:adenocarcinomas:enteric_type_adenocarcinoma": "8144/3",
+"thymus:adenosquamous_carcinomas:adenosquamous_carcinoma": "8560/3",
+"thymus:nut_carcinomas:nut_carcinoma": "8023/3",
+"thymus:salivary_gland_like_carcinomas:mucoepidermoid_carcinoma": "8430/3",
+"thymus:salivary_gland_like_carcinomas:clear_cell_carcinoma": "8310/3",
+"thymus:salivary_gland_like_carcinomas:sarcomatoid_carcinoma": "8033/3",
+"thymus:undifferentiated_carcinomas:undifferentiated_carcinoma": "8020/3",
+"thymus:thymic_carcinomas:thymic_carcinoma_nos": "8586/3",
+"thymus:neuroendocrine_tumors:carcinoid_tumor_nos_neuroendoc": "8240/3",
+"thymus:neuroendocrine_tumors:typical_carcinoid_neuroendocri": "8240/3",
+"thymus:neuroendocrine_tumors:atypical_carcinoid_neuroendocr": "8249/3",
+"thymus:neuroendocrine_carcinomas:small_cell_carcinoma": "8041/3",
+"thymus:neuroendocrine_carcinomas:large_cell_neuroendocrine_carc": "8013/3",
 "trophoblast:histologic_type:hydatidiform_mole_invasive": "9100/1",
 "trophoblast:histologic_type:gestational_choriocarcinoma_no": "9100/3",
 "trophoblast:histologic_type:placental_site_trophoblastic_t": "9104/1",
 "trophoblast:histologic_type:epithelioid_trophoblastic_tumo": "9105/3",
+"ureterrenalpelvis_bx:urothelial:papillary_urothelial_carcinoma": "8130/2",
+"ureterrenalpelvis_bx:urothelial:urothelial_carcinoma_in_situ": "8120/2",
+"ureterrenalpelvis_bx:urothelial:urothelial_carcinoma_invasive": "8120/3",
+"ureterrenalpelvis_bx:urothelial:urothelial_carcinoma_micropapi": "8131/3",
+"ureterrenalpelvis_bx:urothelial:urothelial_carcinoma_nested": "8120/3",
+"ureterrenalpelvis_bx:urothelial:urothelial_carcinoma_tubular_a": "8120/3",
+"ureterrenalpelvis_bx:urothelial:urothelial_carcinoma_lymphoepi": "8082/3",
+"ureterrenalpelvis_bx:urothelial:urothelial_carcinoma_sarcomato": "8122/3",
+"ureterrenalpelvis_bx:urothelial:urothelial_carcinoma_giant_cel": "8031/3",
+"ureterrenalpelvis_bx:urothelial:urothelial_carcinoma_poorly_di": "8020/3",
+"ureterrenalpelvis_bx:urothelial:urothelial_carcinoma_lipid_ric": "8120/3",
+"ureterrenalpelvis_bx:urothelial:urothelial_carcinoma_clear_cel": "8120/3",
+"ureterrenalpelvis_bx:urothelial:urothelial_carcinoma_with_squa": "8120/3",
+"ureterrenalpelvis_bx:urothelial:urothelial_carcinoma_with_glan": "8120/3",
+"ureterrenalpelvis_bx:urothelial:urothelial_carcinoma_with_trop": "8120/3",
+"ureterrenalpelvis_bx:urothelial:urothelial_carcinoma_with_m_ll": "8120/3",
+"ureterrenalpelvis_bx:squamous:squamous_cell_carcinoma": "8070/3",
+"ureterrenalpelvis_bx:squamous:verrucous_carcinoma": "8051/3",
+"ureterrenalpelvis_bx:squamous:squamous_cell_carcinoma_in_sit": "8070/2",
+"ureterrenalpelvis_bx:glandular:adenocarcinoma_nos": "8140/3",
+"ureterrenalpelvis_bx:glandular:adenocarcinoma_enteric": "8144/3",
+"ureterrenalpelvis_bx:glandular:adenocarcinoma_mucinous": "8480/3",
+"ureterrenalpelvis_bx:glandular:adenocarcinoma_signet_ring_cel": "8490/3",
+"ureterrenalpelvis_bx:glandular:adenocarcinoma_in_situ": "8140/2",
+"ureterrenalpelvis_bx:m_llerian:clear_cell_adenocarcinoma": "8310/3",
+"ureterrenalpelvis_bx:m_llerian:endometrioid_carcinoma": "8380/3",
+"ureterrenalpelvis_bx:neuroendocrine:small_cell_neuroendocrine_carc": "8041/3",
+"ureterrenalpelvis_bx:neuroendocrine:large_cell_neuroendocrine_carc": "8013/3",
+"ureterrenalpelvis_bx:neuroendocrine:well_differentiated_neuroendoc": "8240/3",
+"ureterrenalpelvis_res:urothelial:papillary_urothelial_carcinoma": "8130/2",
+"ureterrenalpelvis_res:urothelial:urothelial_carcinoma_in_situ": "8120/2",
+"ureterrenalpelvis_res:urothelial:urothelial_carcinoma_invasive": "8120/3",
+"ureterrenalpelvis_res:urothelial:urothelial_carcinoma_micropapi": "8131/3",
+"ureterrenalpelvis_res:urothelial:urothelial_carcinoma_nested": "8120/3",
+"ureterrenalpelvis_res:urothelial:urothelial_carcinoma_tubular_a": "8120/3",
+"ureterrenalpelvis_res:urothelial:urothelial_carcinoma_lymphoepi": "8082/3",
+"ureterrenalpelvis_res:urothelial:urothelial_carcinoma_sarcomato": "8122/3",
+"ureterrenalpelvis_res:urothelial:urothelial_carcinoma_giant_cel": "8031/3",
+"ureterrenalpelvis_res:urothelial:urothelial_carcinoma_poorly_di": "8020/3",
+"ureterrenalpelvis_res:urothelial:urothelial_carcinoma_lipid_ric": "8120/3",
+"ureterrenalpelvis_res:urothelial:urothelial_carcinoma_clear_cel": "8120/3",
+"ureterrenalpelvis_res:urothelial:urothelial_carcinoma_with_squa": "8120/3",
+"ureterrenalpelvis_res:urothelial:urothelial_carcinoma_with_glan": "8120/3",
+"ureterrenalpelvis_res:urothelial:urothelial_carcinoma_with_trop": "8120/3",
+"ureterrenalpelvis_res:urothelial:urothelial_carcinoma_with_m_ll": "8120/3",
+"ureterrenalpelvis_res:squamous:squamous_cell_carcinoma": "8070/3",
+"ureterrenalpelvis_res:squamous:verrucous_carcinoma": "8051/3",
+"ureterrenalpelvis_res:squamous:squamous_cell_carcinoma_in_sit": "8070/2",
+"ureterrenalpelvis_res:glandular:adenocarcinoma_nos": "8140/3",
+"ureterrenalpelvis_res:glandular:adenocarcinoma_enteric": "8144/3",
+"ureterrenalpelvis_res:glandular:adenocarcinoma_mucinous": "8480/3",
+"ureterrenalpelvis_res:glandular:adenocarcinoma_signet_ring_cel": "8490/3",
+"ureterrenalpelvis_res:glandular:adenocarcinoma_in_situ": "8140/2",
+"ureterrenalpelvis_res:m_llerian:clear_cell_adenocarcinoma": "8310/3",
+"ureterrenalpelvis_res:m_llerian:endometrioid_carcinoma": "8380/3",
+"ureterrenalpelvis_res:neuroendocrine:small_cell_neuroendocrine_carc": "8041/3",
+"ureterrenalpelvis_res:neuroendocrine:large_cell_neuroendocrine_carc": "8013/3",
+"ureterrenalpelvis_res:neuroendocrine:well_differentiated_neuroendoc": "8240/3",
+"urethra:urothelial:papillary_urothelial_carcinoma": "8130/2",
+"urethra:urothelial:urothelial_carcinoma_in_situ": "8120/2",
+"urethra:urothelial:urothelial_carcinoma_invasive": "8120/3",
+"urethra:urothelial:urothelial_carcinoma_micropapi": "8131/3",
+"urethra:urothelial:urothelial_carcinoma_nested": "8120/3",
+"urethra:urothelial:urothelial_carcinoma_tubular_a": "8120/3",
+"urethra:urothelial:urothelial_carcinoma_lymphoepi": "8082/3",
+"urethra:urothelial:urothelial_carcinoma_sarcomato": "8122/3",
+"urethra:urothelial:urothelial_carcinoma_giant_cel": "8031/3",
+"urethra:urothelial:urothelial_carcinoma_poorly_di": "8020/3",
+"urethra:urothelial:urothelial_carcinoma_lipid_ric": "8120/3",
+"urethra:urothelial:urothelial_carcinoma_clear_cel": "8120/3",
+"urethra:urothelial:urothelial_carcinoma_with_squa": "8120/3",
+"urethra:urothelial:urothelial_carcinoma_with_glan": "8120/3",
+"urethra:urothelial:urothelial_carcinoma_with_trop": "8120/3",
+"urethra:urothelial:urothelial_carcinoma_with_m_ll": "8120/3",
+"urethra:squamous:squamous_cell_carcinoma": "8070/3",
+"urethra:squamous:verrucous_carcinoma": "8051/3",
+"urethra:squamous:squamous_cell_carcinoma_in_sit": "8070/2",
+"urethra:squamous:hpv_associated_squamous_cell_c": "8085/3",
+"urethra:glandular:adenocarcinoma_nos": "8140/3",
+"urethra:glandular:adenocarcinoma_enteric": "8144/3",
+"urethra:glandular:adenocarcinoma_mucinous": "8480/3",
+"urethra:glandular:adenocarcinoma_signet_ring_cel": "8490/3",
+"urethra:glandular:adenocarcinoma_in_situ": "8140/2",
+"urethra:m_llerian:clear_cell_adenocarcinoma": "8310/3",
+"urethra:m_llerian:endometrioid_carcinoma": "8380/3",
+"urethra:neuroendocrine:small_cell_neuroendocrine_carc": "8041/3",
+"urethra:neuroendocrine:large_cell_neuroendocrine_carc": "8013/3",
+"urethra:neuroendocrine:well_differentiated_neuroendoc": "8240/3",
+"urethra_bx:urothelial:papillary_urothelial_carcinoma": "8130/2",
+"urethra_bx:urothelial:urothelial_carcinoma_in_situ": "8120/2",
+"urethra_bx:urothelial:urothelial_carcinoma_invasive": "8120/3",
+"urethra_bx:urothelial:urothelial_carcinoma_micropapi": "8131/3",
+"urethra_bx:urothelial:urothelial_carcinoma_nested": "8120/3",
+"urethra_bx:urothelial:urothelial_carcinoma_tubular_a": "8120/3",
+"urethra_bx:urothelial:urothelial_carcinoma_lymphoepi": "8082/3",
+"urethra_bx:urothelial:urothelial_carcinoma_sarcomato": "8122/3",
+"urethra_bx:urothelial:urothelial_carcinoma_giant_cel": "8031/3",
+"urethra_bx:urothelial:urothelial_carcinoma_poorly_di": "8020/3",
+"urethra_bx:urothelial:urothelial_carcinoma_lipid_ric": "8120/3",
+"urethra_bx:urothelial:urothelial_carcinoma_clear_cel": "8120/3",
+"urethra_bx:urothelial:urothelial_carcinoma_with_squa": "8120/3",
+"urethra_bx:urothelial:urothelial_carcinoma_with_glan": "8120/3",
+"urethra_bx:urothelial:urothelial_carcinoma_with_trop": "8120/3",
+"urethra_bx:urothelial:urothelial_carcinoma_with_m_ll": "8120/3",
+"urethra_bx:squamous:squamous_cell_carcinoma": "8070/3",
+"urethra_bx:squamous:verrucous_carcinoma": "8051/3",
+"urethra_bx:squamous:squamous_cell_carcinoma_in_sit": "8070/2",
+"urethra_bx:squamous:hpv_associated_squamous_cell_c": "8085/3",
+"urethra_bx:glandular:adenocarcinoma_nos": "8140/3",
+"urethra_bx:glandular:adenocarcinoma_enteric": "8144/3",
+"urethra_bx:glandular:adenocarcinoma_mucinous": "8480/3",
+"urethra_bx:glandular:adenocarcinoma_signet_ring_cel": "8490/3",
+"urethra_bx:glandular:adenocarcinoma_in_situ": "8140/2",
+"urethra_bx:m_llerian:clear_cell_adenocarcinoma": "8310/3",
+"urethra_bx:m_llerian:endometrioid_carcinoma": "8380/3",
+"urethra_bx:neuroendocrine:small_cell_neuroendocrine_carc": "8041/3",
+"urethra_bx:neuroendocrine:large_cell_neuroendocrine_carc": "8013/3",
+"urethra_bx:neuroendocrine:well_differentiated_neuroendoc": "8240/3",
 "uterus:histologic_type:endometrioid_carcinoma": "8380/3",
 "uterus:histologic_type:serous_carcinoma": "8441/3",
 "uterus:histologic_type:clear_cell_carcinoma": "8310/3",
@@ -2613,5 +2953,309 @@
 "colorectal_res:histologic_type:lcnec": "8013/3",
 "colorectal_res:histologic_type:scnec": "8041/3",
 "colorectal_res:histologic_type:minen": "8154/3"
+},
+"type_items": {
+"ampulla": [
+"histologic_type"
+],
+"anus": [
+"histologic_type"
+],
+"anus_bx_tde": [
+"histologic_type"
+],
+"appendix": [
+"histologic_type"
+],
+"appendix_net": [
+"histologic_type_and_grade"
+],
+"bileductde": [
+"histologic_type"
+],
+"bileductih": [
+"large_duct",
+"small_duct",
+"other"
+],
+"bileductph": [
+"histologic_type"
+],
+"bladder": [
+"urothelial",
+"squamous",
+"glandular",
+"m_llerian",
+"neuroendocrine"
+],
+"bladder_bx_turbt": [
+"urothelial",
+"squamous",
+"glandular",
+"m_llerian",
+"neuroendocrine"
+],
+"bone": [
+"histologic_type"
+],
+"bone_bx": [
+"histologic_type"
+],
+"breast_dcis": [
+"histologic_type"
+],
+"breast_dcis_bx": [
+"histologic_type"
+],
+"breast_invasive_bx": [
+"histologic_type"
+],
+"breast_phyllodes": [
+"histologic_type"
+],
+"cervix": [
+"histologic_type"
+],
+"cervix_bx": [
+"histologic_type"
+],
+"colorectal_bx": [
+"histologic_type"
+],
+"colorectal_net": [
+"histologic_type_and_grade"
+],
+"duodamp_net": [
+"histologic_type_and_grade"
+],
+"esophagus": [
+"histologic_type"
+],
+"exgonad_gct": [
+"teratoma",
+"malignant_germ_cell"
+],
+"exgonad_gct_bx": [
+"teratoma",
+"malignant_germ_cell"
+],
+"gallbladder": [
+"histologic_type"
+],
+"gist": [
+"histologic_type"
+],
+"gist_bx": [
+"histologic_type"
+],
+"hn_hpv_assoc_oropharynx_res": [
+"histologic_type"
+],
+"hn_hpv_ind_oropharynx_hypopharynx": [
+"histologic_type"
+],
+"hn_larynx": [
+"squamous_cell_carcinoma_and_subtypes",
+"neuroendocrine",
+"other"
+],
+"hn_nasal": [
+"carcinomas",
+"neuroendocrine",
+"other"
+],
+"hn_nasopharynx_res": [
+"carcinomas_of_the_nasopharynx",
+"neuroendocrine",
+"other"
+],
+"hn_oral": [
+"squamous_cell_carcinoma_and_subtypes",
+"neuroendocrine",
+"other"
+],
+"hn_salivary_res": [
+"histologic_type"
+],
+"hn_skin_cutaneous": [
+"squamous_cell_carcinomas",
+"other"
+],
+"jejunum_ileum_net": [
+"histologic_type_and_grade"
+],
+"kidney": [
+"clear_cell_tumors",
+"papillary_renal_tumors",
+"oncocytic_and_chromophobe_renal_tumors",
+"collecting_duct_tumors",
+"other_renal_tumors",
+"molecularly_defined_renal_carcinomas",
+"other"
+],
+"kidney_bx": [
+"clear_cell_tumors",
+"papillary_renal_tumors",
+"oncocytic_and_chromophobe_renal_tumors",
+"collecting_duct_tumors",
+"other_renal_tumors",
+"molecularly_defined_renal_carcinomas",
+"other"
+],
+"kidney_wilms": [
+"histologic_type"
+],
+"kidney_wilms_bx": [
+"histologic_type"
+],
+"liver_hcc": [
+"histologic_type"
+],
+"lung": [
+"histologic_type"
+],
+"neuroblastoma": [
+"histologic_type"
+],
+"neuroblastoma_bx": [
+"histologic_type"
+],
+"ovary_ft_perit": [
+"histologic_type"
+],
+"panc_endo": [
+"histologic_type_and_grade"
+],
+"panc_exo": [
+"histologic_type"
+],
+"paragang_pheochrom": [
+"histologic_type"
+],
+"penis": [
+"histologic_type"
+],
+"pleurapericard": [
+"histologic_type"
+],
+"prostate": [
+"glandular",
+"squamous",
+"neuroendocrine"
+],
+"prostate_needle_case_bx": [
+"glandular",
+"squamous",
+"neuroendocrine"
+],
+"prostate_needle_specimen_bx": [
+"glandular",
+"squamous",
+"neuroendocrine"
+],
+"prostate_turp": [
+"glandular",
+"squamous",
+"neuroendocrine"
+],
+"rhabdomyosarcoma": [
+"histologic_type"
+],
+"rhabdomyosarcoma_bx": [
+"histologic_type"
+],
+"skin_inv_melanoma_bx": [
+"histologic_type"
+],
+"skin_inv_melanoma_res": [
+"histologic_type"
+],
+"small_int": [
+"histologic_type"
+],
+"soft_tissue": [
+"histologic_type"
+],
+"soft_tissue_bx": [
+"histologic_type"
+],
+"stomach": [
+"histologic_type"
+],
+"stomach_net": [
+"histologic_type_and_grade"
+],
+"testis_rpl": [
+"histologic_type_of_metastatic_tumor"
+],
+"thymus": [
+"thymoma",
+"squamous_carcinomas",
+"adenocarcinomas",
+"adenosquamous_carcinomas",
+"nut_carcinomas",
+"salivary_gland_like_carcinomas",
+"undifferentiated_carcinomas",
+"thymic_carcinomas",
+"neuroendocrine_tumors",
+"neuroendocrine_carcinomas",
+"other"
+],
+"trophoblast": [
+"histologic_type"
+],
+"ureterrenalpelvis_bx": [
+"urothelial",
+"squamous",
+"glandular",
+"m_llerian",
+"neuroendocrine",
+"other"
+],
+"ureterrenalpelvis_res": [
+"urothelial",
+"squamous",
+"glandular",
+"m_llerian",
+"neuroendocrine",
+"other"
+],
+"urethra": [
+"urothelial",
+"squamous",
+"glandular",
+"m_llerian",
+"neuroendocrine",
+"other_2"
+],
+"urethra_bx": [
+"urothelial",
+"squamous",
+"glandular",
+"m_llerian",
+"neuroendocrine",
+"other_2"
+],
+"uterus": [
+"histologic_type"
+],
+"uterus_sarc": [
+"histologic_type"
+],
+"uvea_mel": [
+"histologic_type"
+],
+"vagina": [
+"histologic_type"
+],
+"vulva": [
+"histologic_type"
+],
+"breast_invasive_res": [
+"histologic_type"
+],
+"colorectal_res": [
+"histologic_type"
+]
 }
 }

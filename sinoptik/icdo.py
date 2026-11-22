@@ -67,11 +67,9 @@ def topography(protocol, answers: dict) -> tuple[str, str] | None:
 def morphology(protocol, answers: dict) -> tuple[str, str] | None:
     d = data()
     found = []
-    for it in protocol.items():
-        if not it.id.startswith("histologic_type"):
-            continue
-        for opt in _selected(answers, it.id):
-            c = d["morphology"].get(f"{protocol.id}:{it.id}:{opt}")
+    for item_id in d.get("type_items", {}).get(protocol.id, []):
+        for opt in _selected(answers, item_id):
+            c = d["morphology"].get(f"{protocol.id}:{item_id}:{opt}")
             if c and c not in found:
                 found.append(c)
     if len(found) == 1:

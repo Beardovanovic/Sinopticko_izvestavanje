@@ -8,6 +8,19 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.24 — ICCR setovi podataka (2026-11-22)
+
+- Nova kartica **ICCR**: odgovarajući ICCR set podataka (najnovije izdanje, veza na iccr-cancer.org) i status svakog
+  osnovnog / dodatnog elementa (✓ popunjeno, ○ nije, ＋ u dodatku – biomarkeri, – nema u CAP protokolu); klik vodi na
+  pitanje; u naslovu broj popunjenih osnovnih elemenata.
+- 69 protokola povezano sa 67 ICCR setova; 86% osnovnih ICCR elemenata ima odgovarajuće pitanje. Nazivi elemenata
+  na srpskom. Pregled i spisak razlika: `docs/ICCR_mapiranje.md`; skripte `tools/iccr/`.
+- **Ispravka šifara ICD-O-3 (v0.22):** 24 protokola sa histološkim tipovima grupisanim pod naslovom (mokraćna bešika,
+  bubreg, prostata, larinks, usna duplja, nos i sinusi, timus, mokraćovod, uretra, intrahepatični holangiokarcinom…)
+  sada dobijaju predlog morfologije (ukupno 1.176 tipova umesto 836). Šifre zavisne od lokalizacije prema ICD-O-3.2:
+  acinarni adenokarcinom pluća 8551/3, prostate 8140/3; bazocelularni karcinom prostate 8147/3; invazivni mucinozni
+  adenokarcinom pluća 8253/3. Dodate šifre urotelnih podtipova (SZO 2022).
+
 ## v0.23 — Makroskopski opis (2026-11-22)
 
 - Sekcija **Makroskopski opis** na početku 94 protokola resekcije i biopsije: fiksacija, oznaka na posudi, broj

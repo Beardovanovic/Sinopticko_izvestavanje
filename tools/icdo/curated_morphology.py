@@ -126,6 +126,25 @@ LABEL = {
  "Wilms tumor, favorable histology": "8960/3", "Wilms tumor, focal anaplasia": "8960/3",
  "Yolk sac tumor, prepubertal-type": "9071/3",
 }
+LABEL.update({   # urinary tract (CAP bladder / renal pelvis / urethra), WHO 2022
+ "Urothelial carcinoma, invasive (conventional)": "8120/3", "Urothelial carcinoma, nested": "8120/3",
+ "Urothelial carcinoma, tubular and microcystic": "8120/3", "Urothelial carcinoma, lipid-rich": "8120/3",
+ "Urothelial carcinoma, clear cell (glycogen-rich)": "8120/3", "Urothelial carcinoma with squamous differentiation": "8120/3",
+ "Urothelial carcinoma with glandular differentiation": "8120/3", "Urothelial carcinoma with trophoblastic differentiation": "8120/3",
+ "Urothelial carcinoma with Müllerian differentiation": "8120/3", "Urothelial carcinoma, giant cell": "8031/3",
+ "Urothelial carcinoma, poorly differentiated": "8020/3", "Urothelial carcinoma, lymphoepithelioma-like": "8082/3",
+ "Papillary urothelial carcinoma, noninvasive": "8130/2", "Well-differentiated neuroendocrine tumor": "8240/3",
+ "Combined (or composite) neuroendocrine carcinoma": "8045/3",
+ "Combined (or composite) small cell carcinoma, neuroendocrine type": "8045/3",
+ "Sinonasal undifferentiated carcinoma (SNUC)": "8020/3", "Intestinal-type sinonasal adenocarcinoma": "8144/3",
+ "Squamous cell carcinoma and subtypes – carcinoma cuniculatum": "8051/3",
+ "Squamous cell carcinoma and subtypes – spindle cell [sarcomatoid] squamous carcinoma": "8074/3",
+ "Squamous cell carcinoma and subtypes – spindle cell [sarcomatoid] squamous cell carcinoma": "8074/3",
+ "Squamous cell carcinoma and subtypes – squamous cell carcinoma, non-keratinizing, HPV-associated": "8085/3",
+ "Squamous cell carcinoma and subtypes – squamous cell carcinoma, non-keratinizing, HPV-independent": "8086/3",
+ "Combined hepatocellular-cholangiocarcinoma": "8180/3",
+ "Intrahepatic cholangiocarcinoma, large duct, NOS": "8160/3", "Intrahepatic cholangiocarcinoma, small duct, NOS": "8160/3",
+})
 LABEL.update({f"Composite pheochromocytoma – pheochromocytoma and {x}": "8700/3" for x in (
     "ganglioneuroblastoma, intermixed type", "ganglioneuroblastoma, nodular type", "ganglioneuroma, mature",
     "ganglioneuroma, maturing", "malignant peripheral nerve sheath tumor", "neuroblastic tumor, NOS",
@@ -154,4 +173,12 @@ BY_OPTION = {   # hand-made protocols (option ids without English labels)
  ("colorectal_res", "adenosquamous"): "8560/3", ("colorectal_res", "undifferentiated"): "8020/3",
  ("colorectal_res", "sarcomatoid"): "8033/3", ("colorectal_res", "lcnec"): "8013/3",
  ("colorectal_res", "scnec"): "8041/3", ("colorectal_res", "minen"): "8154/3",
+}
+
+# Site-dependent codes stated in ICD-O-3.2 itself ("except of lung M-8551/3 or prostate …")
+BY_SITE = {   # (protocol id prefix, English label) -> code
+    ("lung", "Invasive acinar adenocarcinoma"): "8551/3",
+    ("prostate", "Acinar adenocarcinoma, conventional (usual)"): "8140/3",
+    ("prostate", "Basal cell (adenoid cystic) carcinoma"): "8147/3",
+    ("lung", "Invasive mucinous adenocarcinoma"): "8253/3",
 }

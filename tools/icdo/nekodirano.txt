@@ -3,19 +3,63 @@ ampulla: Adenocarcinoma with mixed features (pancreaticobiliary- and intestinal-
 bileductde: Enteroblastic carcinoma
 bileductde: Intraductal oncocytic papillary neoplasm with associated invasive carcinoma
 bileductde: Micropapillary cholangiocarcinoma
+bileductih: Intraductal oncocytic papillary neoplasm with associated invasive carcinoma
+bileductih: Intrahepatic cholangiocarcinoma, large duct, adenosquamous
+bileductih: Intrahepatic cholangiocarcinoma, large duct, enteroblastic
+bileductih: Intrahepatic cholangiocarcinoma, large duct, mucinous / colloid
+bileductih: Intrahepatic cholangiocarcinoma, large duct, mucoepidermoid
+bileductih: Intrahepatic cholangiocarcinoma, small duct, cholangiolocellular
+bileductih: Intrahepatic cholangiocarcinoma, small duct, ductal plate malformation-type
+bileductih: Intrahepatic cholangiocarcinoma, small duct, lymphoepithelioma-like
+bileductih: Intrahepatic cholangiocarcinoma, small duct, solid-tubulocystic-type
 bileductph: Enteroblastic carcinoma
 bileductph: Intraductal oncocytic papillary neoplasm with associated invasive carcinoma
 bileductph: Micropapillary cholangiocarcinoma
+bladder: Adenocarcinoma, mixed
+bladder: Urothelial carcinoma, plasmacytoid
+bladder_bx_turbt: Adenocarcinoma, mixed
+bladder_bx_turbt: Urothelial carcinoma, plasmacytoid
 bone: Epithelial tumors – osteofibrous dysplasia-like adamantinoma
 bone: Undifferentiated small round cell sarcomas – CIC-rearranged sarcoma
 bone: Undifferentiated small round cell sarcomas – sarcoma with BCOR genetic alterations
 bone_bx: Epithelial tumors – osteofibrous dysplasia-like adamantinoma
 bone_bx: Undifferentiated small round cell sarcomas – CIC-rearranged sarcoma
 bone_bx: Undifferentiated small round cell sarcomas – sarcoma with BCOR genetic alterations
+exgonad_gct: Dysgerminoma / Seminoma
+exgonad_gct_bx: Dysgerminoma / Seminoma
 hn_hpv_ind_oropharynx_hypopharynx: Hypopharynx
 hn_hpv_ind_oropharynx_hypopharynx: Neuroendocrine
 hn_hpv_ind_oropharynx_hypopharynx: Oropharynx
+hn_nasal: HPV-associated multiphenotypic sinonasal carcinoma
+hn_nasal: Non-intestinal-type sinonasal adenocarcinoma
+hn_nasal: SWI / SNF complex-deficient sinonasal carcinoma
+hn_nasal: Squamous cell carcinoma and subtypes – squamous cell carcinoma, non-keratinizing, DEK::AFF2 translocated
+hn_nasopharynx_res: Low-grade nasopharyngeal papillary adenocarcinoma
+hn_nasopharynx_res: Squamous cell carcinoma, non-keratinizing, NOS
+hn_oral: Squamous cell carcinoma and subtypes – lymphoepithelial carcinoma [non-nasopharyngeal]
+hn_oral: Squamous cell carcinoma and subtypes – squamous cell carcinoma, non-keratinizing
 hn_salivary_res: Microsecretory adenocarcinoma
+hn_skin_cutaneous: Squamous cell carcinoma with sarcomatoid differentiation
+kidney: ALK-rearranged renal cell carcinoma
+kidney: Clear cell papillary renal cell tumor
+kidney: ELOC (formerly TCEB1)-mutated renal cell carcinoma
+kidney: Eosinophilic solid and cystic renal cell carcinoma
+kidney: Fumarate hydratase-deficient renal cell carcinoma
+kidney: Mucinous tubular and spindle renal cell carcinoma
+kidney: Renal cell carcinoma, subtype pending additional studies
+kidney: SMARCB1-deficient renal medullary carcinoma
+kidney: TFE3-rearranged renal cell carcinoma
+kidney: TFEB-altered renal cell carcinoma
+kidney_bx: ALK-rearranged renal cell carcinoma
+kidney_bx: Clear cell papillary renal cell tumor
+kidney_bx: ELOC (formerly TCEB1)-mutated renal cell carcinoma
+kidney_bx: Eosinophilic solid and cystic renal cell carcinoma
+kidney_bx: Fumarate hydratase-deficient renal cell carcinoma
+kidney_bx: Mucinous tubular and spindle renal cell carcinoma
+kidney_bx: Renal cell carcinoma, subtype pending additional studies
+kidney_bx: SMARCB1-deficient renal medullary carcinoma
+kidney_bx: TFE3-rearranged renal cell carcinoma
+kidney_bx: TFEB-altered renal cell carcinoma
 lung: Thoracic SMARCA4-deficient undifferentiated tumor
 neuroblastoma: Neuroblastic tumor, unclassifiable
 neuroblastoma_bx: Neuroblastic tumor, unclassifiable
@@ -24,6 +68,29 @@ ovary_ft_perit: Microinvasive low-grade serous carcinoma
 ovary_ft_perit: Microinvasive mucinous adenocarcinoma
 ovary_ft_perit: Mucinous borderline tumor with intraepithelial carcinoma
 panc_exo: Intraductal oncocytic papillary neoplasm with associated invasive carcinoma
+prostate: Acinar adenocarcinoma, pleomorphic giant cell
+prostate: Acinar adenocarcinoma, prostatic intraepithelial neoplasia-like
+prostate: Acinar adenocarcinoma, sarcomatoid
+prostate: Acinar adenocarcinoma, signet-ring-like cell
+prostate: Ductal adenocarcinoma
+prostate_needle_case_bx: Acinar adenocarcinoma, pleomorphic giant cell
+prostate_needle_case_bx: Acinar adenocarcinoma, prostatic intraepithelial neoplasia-like
+prostate_needle_case_bx: Acinar adenocarcinoma, sarcomatoid
+prostate_needle_case_bx: Acinar adenocarcinoma, signet-ring-like cell
+prostate_needle_case_bx: Ductal adenocarcinoma
+prostate_needle_case_bx: Isolated intraductal carcinoma
+prostate_needle_specimen_bx: Acinar adenocarcinoma, pleomorphic giant cell
+prostate_needle_specimen_bx: Acinar adenocarcinoma, prostatic intraepithelial neoplasia-like
+prostate_needle_specimen_bx: Acinar adenocarcinoma, sarcomatoid
+prostate_needle_specimen_bx: Acinar adenocarcinoma, signet-ring-like cell
+prostate_needle_specimen_bx: Ductal adenocarcinoma
+prostate_needle_specimen_bx: Isolated intraductal carcinoma
+prostate_turp: Acinar adenocarcinoma, pleomorphic giant cell
+prostate_turp: Acinar adenocarcinoma, prostatic intraepithelial neoplasia-like
+prostate_turp: Acinar adenocarcinoma, sarcomatoid
+prostate_turp: Acinar adenocarcinoma, signet-ring-like cell
+prostate_turp: Ductal adenocarcinoma
+prostate_turp: Isolated intraductal carcinoma
 skin_inv_melanoma_bx: Mixed desmoplastic / non-desmoplastic melanoma (less than 90% desmoplastic melanoma)
 skin_inv_melanoma_res: Mixed desmoplastic / non-desmoplastic melanoma (less than 90% desmoplastic melanoma)
 soft_tissue: Adipocytic tumors – myxoid pleomorphic liposarcoma
@@ -54,4 +121,23 @@ soft_tissue_bx: Tyrosine kinase fusion tumors, RAS-MAP pathway (Note D) – RAF 
 soft_tissue_bx: Tyrosine kinase fusion tumors, RAS-MAP pathway (Note D) – RET fusion tumor
 stomach: Adenocarcinoma of fundic-gland type
 stomach: Gastroblastoma
+thymus: Low-grade papillary adenocarcinoma
+thymus: Thymoma with more than one histological pattern
+thymus: Type A thymoma (including atypical subtype)
+ureterrenalpelvis_bx: Adenocarcinoma, mixed
+ureterrenalpelvis_bx: Urothelial carcinoma, plasmacytoid
+ureterrenalpelvis_res: Adenocarcinoma, mixed
+ureterrenalpelvis_res: Urothelial carcinoma, plasmacytoid
+urethra: Adenocarcinoma, mixed
+urethra: Cowper gland adenocarcinoma
+urethra: Littre gland adenocarcinoma
+urethra: Papillary urothelial carcinoma, invasive
+urethra: Skene gland adenocarcinoma
+urethra: Urothelial carcinoma, plasmacytoid
+urethra_bx: Adenocarcinoma, mixed
+urethra_bx: Cowper gland adenocarcinoma
+urethra_bx: Littre gland adenocarcinoma
+urethra_bx: Papillary urothelial carcinoma, invasive
+urethra_bx: Skene gland adenocarcinoma
+urethra_bx: Urothelial carcinoma, plasmacytoid
 uvea_mel: Spindle cell melanoma (greater than 90% spindle cells)

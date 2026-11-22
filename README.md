@@ -4,7 +4,7 @@ Desktop aplikacija za sinoptičko izveštavanje u patologiji tumora, zasnovana n
 protokolima College of American Pathologists (CAP). Interfejs i izveštaji su na
 srpskom jeziku (latinica).
 
-**Verzija 0.23** — pregled promena po verzijama: [CHANGELOG.md](CHANGELOG.md).
+**Verzija 0.24** — pregled promena po verzijama: [CHANGELOG.md](CHANGELOG.md).
 
 Aplikacija sadrži **107 protokola** – ceo aktuelni CAP katalog (resekcije, biopsije, biomarker šabloni i obdukcija).
 
@@ -190,7 +190,9 @@ i ostale izračunate vrednosti („Primeni sve predloge”):
 
 - **Topografija** iz lokalizacije tumora (npr. sigmoidni kolon → C18.7), inače organ protokola (C18.9). Više
   lokalizacija istog organa → .9 (za jedan tumor koji prelazi granicu upisuje se .8).
-- **Morfologija** iz histološkog tipa (836 tipova; ICD-O-3.2 sa dopunama NAACCR/SEER). 56 tipova nema sigurnu šifru
+- **Morfologija** iz histološkog tipa (1.176 tipova, i kod protokola gde su tipovi grupisani pod naslovom – mokraćna
+  bešika, bubreg, prostata, larinks, timus…; ICD-O-3.2 sa dopunama NAACCR/SEER; šifre zavisne od lokalizacije, npr.
+  acinarni adenokarcinom pluća 8551/3, prostate 8140/3). Deo tipova nema sigurnu šifru
   (npr. novi entiteti SZO 5. izdanja) – spisak je u `tools/icdo/nekodirano.txt`; tada se šifra upisuje ručno.
 - **MKB-10** iz topografije i morfologije: maligni tumori (/3) – šifra lokalizacije, uz izuzetke melanom kože (C43),
   mezoteliom (C45) i Kapošijev sarkom (C46); in situ (/2) – D00–D09. Benigni, nesigurnog ponašanja i
@@ -199,6 +201,18 @@ i ostale izračunate vrednosti („Primeni sve predloge”):
   mogu pretraživati i izvoziti (osnova za izvoz u registar za rak).
 
 Tabela se pravi skriptom `tools/icdo/build_icdo.py` (izvori i pravila su opisani u skripti).
+
+## ICCR setovi podataka
+
+Kartica **ICCR** (desno) prikazuje odgovarajući set podataka Međunarodne saradnje za izveštavanje o raku (ICCR,
+najnovije izdanje, sa vezom na iccr-cancer.org) i za svaki njegov osnovni (core) i dodatni element: ✓ popunjeno,
+○ nije popunjeno, ＋ zabeleženo u dodatku (biomarkeri), – CAP protokol nema pitanje za taj element (po potrebi ga
+navesti u komentaru). Osnovni elementi koji nisu popunjeni su na vrhu; klik vodi na pitanje. Naslov kartice
+pokazuje koliko je osnovnih elemenata popunjeno (npr. ICCR 15/19). CAP ostaje standard izveštaja – ICCR je pregled.
+
+- 69 protokola je povezano sa 67 objavljenih ICCR setova; 86% osnovnih ICCR elemenata ima odgovarajuće pitanje.
+- Pregled po protokolima i spisak osnovnih ICCR elemenata koje CAP protokoli ne beleže: `docs/ICCR_mapiranje.md`.
+- Mapiranje se pravi skriptama u `tools/iccr/` (preuzimanje i čitanje setova, pravila poklapanja, izveštaj).
 
 ## Pretraga slučajeva
 
