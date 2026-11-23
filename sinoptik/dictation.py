@@ -1,0 +1,349 @@
+"""Diktiranje (govor u tekst) za "Makroskopski opis" – lokalno, bez interneta (v0.28).
+
+Whisper preko paketa faster-whisper. Dva velika modela iz foldera ``modeli/`` pored programa:
+
+  modeli/whisper-large-v3-turbo   brzi prikaz teksta dok patolog govori (uživo)
+  modeli/whisper-large-v3         konačni, tačniji prolaz kada se mikrofon pusti
+
+Ako postoji samo jedan od njih, koristi se za oba prolaza. Folder se može zadati i promenljivom okruženja
+SINOPTIK_MODELI. Zvuk se snima paketom sounddevice (PortAudio). Ništa se ne šalje van računara.
+
+Modul se uvozi i bez faster-whisper / sounddevice / numpy (testovi, računari bez diktiranja);
+``status()`` kaže šta nedostaje, a dugme mikrofona je tada isključeno sa objašnjenjem.
+"""
+from __future__ import annotations
+
+import os
+import re
+import threading
+import time
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Callable
+
+SAMPLE_RATE = 16000                    # Whisper radi sa 16 kHz mono
+FINAL_MODEL = "whisper-large-v3"
+LIVE_MODEL = "whisper-large-v3-turbo"
+MODEL_REPOS = {FINAL_MODEL: "Systran/faster-whisper-large-v3",
+               LIVE_MODEL: "mobiuslabsgmbh/faster-whisper-large-v3-turbo"}
+LANGUAGE = "sr"
+LIVE_INTERVAL = 1.0                    # s između dva prikaza uživo (ako je prethodni gotov)
+LIVE_MIN_AUDIO = 0.8                   # s novog zvuka pre sledećeg prikaza uživo
+LIVE_WINDOW = 25.0                     # s; duži snimak se uživo prepisuje u delovima
+WORDLIST_FILE = "diktiranje_recnik.txt"
+PROMPT_MAX_CHARS = 600                 # Whisper uzima ~224 tokena prompta; srpska reč je 2–4 tokena
+
+# Početni prompt: rečenice u stilu makroskopskog opisa, latinicom. Whisper nastavlja stil prompta, pa piše
+# latinicom, sa interpunkcijom, brojevima i jedinicama, i bolje prepoznaje stručne reči.
+BASE_PROMPT = (
+    "Makroskopski opis. Preparat fiksiran u 10% puferisanom formalinu, dimenzija 25 × 6 × 4 cm, mase 320 g. "
+    "Na preseku se nalazi tumor sivobele boje, čvrste konzistencije, nejasno ograničen, veličine 3,5 × 2 × 1,8 cm, "
+    "udaljen 1,2 cm od proksimalne resekcione margine. Serozna površina glatka i sjajna. Margine obeležene tušem. "
+    "Izolovano 14 limfnih čvorova. Kasete A1 do A6."
+)
+TERMS = (
+    "mezorektum", "seroza", "mukoza", "submukoza", "muskularis propria", "subseroza", "parenhim", "kapsula",
+    "nekroza", "hemoragija", "ulceracija", "polipoidan", "egzofitičan", "infiltrativan", "cistično", "multinodularno",
+    "lobulirano", "kolon", "sigmoidni kolon", "rektum", "cekum", "apendiks", "želudac", "jednjak",
+    "duodenum", "pankreas", "holecista", "jetra", "slezina", "bubreg", "pijelon", "ureter", "mokraćna bešika",
+    "prostata", "semene kesice", "testis", "dojka", "areola", "bradavica", "aksila", "materica", "endometrijum",
+    "miometrijum", "grlić", "jajnik", "jajovod", "omentum", "štitasta žlezda", "paraštitasta", "nadbubreg",
+    "pluće", "bronh", "pleura", "koža", "potkožno masno tkivo", "fascija", "kost", "hrskavica",
+    "klinasta ekscizija", "lumpektomija", "mastektomija", "kolektomija", "gastrektomija", "lobektomija",
+    "histerektomija", "adneksektomija", "nefrektomija", "prostatektomija", "tiroidektomija",
+)
+
+_CYR = dict(zip("абвгдђежзијклљмнњопрстћуфхцчџшАБВГДЂЕЖЗИЈКЛЉМНЊОПРСТЋУФХЦЧЏШ",
+                ["a", "b", "v", "g", "d", "đ", "e", "ž", "z", "i", "j", "k", "l", "lj", "m", "n", "nj", "o", "p",
+                 "r", "s", "t", "ć", "u", "f", "h", "c", "č", "dž", "š",
+                 "A", "B", "V", "G", "D", "Đ", "E", "Ž", "Z", "I", "J", "K", "L", "Lj", "M", "N", "Nj", "O", "P",
+                 "R", "S", "T", "Ć", "U", "F", "H", "C", "Č", "Dž", "Š"]))
+_CYR_TABLE = str.maketrans(_CYR)
+_UPPER_DIGRAPH = re.compile(r"(Lj|Nj|Dž)(?=[A-ZČĆŽŠĐ])")
+
+# Glasovne komande koje se pretvaraju u znakove (reč sama, između znakova interpunkcije ili razmaka).
+COMMANDS = [
+    (re.compile(r"\s*\b(novi red|nov red|novi pasus)\b[,.]?\s*", re.I), "\n"),
+]
+
+
+def transliterate(text: str) -> str:
+    """Srpska ćirilica -> latinica (Whisper za srpski ponekad piše ćirilicom)."""
+    out = text.translate(_CYR_TABLE)
+    return _UPPER_DIGRAPH.sub(lambda m: m.group(1).upper(), out)       # "LJUBLJANA", ne "LjUBLJANA"
+
+
+def clean(text: str) -> str:
+    """Latinica, glasovne komande, višak razmaka."""
+    t = transliterate(text).strip()
+    for rx, rep in COMMANDS:
+        t = rx.sub(rep, t)
+    t = re.sub(r"[ \t]+", " ", t)
+    t = re.sub(r" *\n *", "\n", t)
+    return t.strip(" ")
+
+
+def join_text(before: str, new: str) -> str:
+    """Razmak između postojećeg teksta i diktiranog, ako treba."""
+    if not new:
+        return ""
+    if before and not before[-1].isspace() and new[0] not in ",.;:!?\n":
+        return " " + new
+    return new
+
+
+def model_root() -> Path:
+    env = os.environ.get("SINOPTIK_MODELI")
+    if env:
+        return Path(env)
+    from .storage import app_dir
+    return app_dir() / "modeli"
+
+
+def model_path(name: str, root: Path | None = None) -> Path | None:
+    p = (root or model_root()) / name
+    return p if (p / "model.bin").is_file() and (p / "config.json").is_file() else None
+
+
+def models(root: Path | None = None) -> tuple[Path | None, Path | None]:
+    """(model uživo, konačni model); ako postoji samo jedan, koristi se za oba."""
+    final, live = model_path(FINAL_MODEL, root), model_path(LIVE_MODEL, root)
+    return (live or final, final or live)
+
+
+def load_prompt(extra_file: Path | None = None) -> str:
+    """Osnovni prompt + stručne reči + reči iz diktiranje_recnik.txt (jedna ili više po redu, # komentar)."""
+    words = list(TERMS)
+    f = extra_file
+    if f is None:
+        try:
+            from .storage import app_dir
+            f = app_dir() / WORDLIST_FILE
+        except Exception:                                    # noqa: BLE001
+            f = None
+    if f and f.is_file():
+        for line in f.read_text(encoding="utf-8", errors="replace").splitlines():
+            line = line.split("#", 1)[0].strip()
+            words += [w.strip() for w in re.split(r"[,;]", line) if w.strip()]
+    seen, user = set(), []
+    for w in reversed(words):            # reči korisnika (na kraju liste) imaju prednost kad se skraćuje
+        k = w.lower()
+        if k not in seen:
+            seen.add(k)
+            user.append(w)
+    tail = ""
+    for w in user:
+        cand = (w + ", " + tail) if tail else w
+        if len(BASE_PROMPT) + 11 + len(cand) > PROMPT_MAX_CHARS:
+            break
+        tail = cand
+    return f"{BASE_PROMPT} Pojmovi: {tail}." if tail else BASE_PROMPT
+
+
+@dataclass
+class Status:
+    ok: bool
+    message: str
+
+
+def status(root: Path | None = None) -> Status:
+    missing = []
+    for mod in ("numpy", "faster_whisper", "sounddevice"):
+        try:
+            __import__(mod)
+        except Exception as e:                               # noqa: BLE001 (npr. OSError: nema PortAudio)
+            missing.append(f"{mod} ({type(e).__name__})")
+    if missing:
+        return Status(False, "Diktiranje nije instalirano: nedostaje " + ", ".join(missing) + ".")
+    live, final = models(root)
+    if not final:
+        r = root or model_root()
+        return Status(False, f"Nema Whisper modela u folderu {r}. Pokrenite „Preuzmi model za diktiranje.bat” "
+                             "(jednom, potreban je internet) ili kopirajte folder modeli sa drugog računara.")
+    try:
+        import sounddevice as sd
+        sd.query_devices(kind="input")
+    except Exception:                                        # noqa: BLE001
+        return Status(False, "Nije pronađen mikrofon (ulazni zvučni uređaj).")
+    note = "" if live != final else " (jedan model za uživo i konačni prolaz)"
+    return Status(True, f"Diktiranje: {final.name}{note}.")
+
+
+# ---------------------------------------------------------------- models
+class Models:
+    """Učitani modeli (jednom po programu, u pozadini). Na grafičkoj kartici (CUDA) float16, inače int8."""
+
+    def __init__(self, root: Path | None = None):
+        self.root = root
+        self.live = self.final = None
+        self.error: str | None = None
+        self.ready = threading.Event()
+        self._lock = threading.Lock()                        # jedan prepis u isto vreme (CPU)
+        self._started = False
+
+    def start(self) -> None:
+        if not self._started:
+            self._started = True
+            threading.Thread(target=self._load, name="whisper-load", daemon=True).start()
+
+    def _load(self) -> None:
+        try:
+            from faster_whisper import WhisperModel
+            try:
+                import ctranslate2
+                cuda = ctranslate2.get_cuda_device_count() > 0
+            except Exception:                                # noqa: BLE001
+                cuda = False
+            device, compute = ("cuda", "float16") if cuda else ("cpu", "int8")
+            threads = max(1, (os.cpu_count() or 4) - 1)
+            live_p, final_p = models(self.root)
+            if not final_p:
+                raise RuntimeError("nema modela")
+            self.final = WhisperModel(str(final_p), device=device, compute_type=compute, cpu_threads=threads)
+            self.live = self.final if live_p == final_p else \
+                WhisperModel(str(live_p), device=device, compute_type=compute, cpu_threads=threads)
+        except Exception as e:                               # noqa: BLE001
+            self.error = f"Model za diktiranje nije učitan: {e}"
+        finally:
+            self.ready.set()
+
+    def transcribe(self, audio, final: bool, prompt: str) -> str:
+        model = self.final if final else self.live
+        with self._lock:
+            segs, _info = model.transcribe(
+                audio, language=LANGUAGE, initial_prompt=prompt, task="transcribe",
+                beam_size=5 if final else 1, best_of=5 if final else 1, temperature=(0.0, 0.2, 0.4) if final else 0.0,
+                vad_filter=final, condition_on_previous_text=final, without_timestamps=True)
+            return clean(" ".join(s.text.strip() for s in segs))
+
+
+_MODELS: Models | None = None
+
+
+def shared_models() -> Models:
+    global _MODELS
+    if _MODELS is None:
+        _MODELS = Models()
+    return _MODELS
+
+
+# ---------------------------------------------------------------- session
+def resample(chunk, rate: int):
+    import numpy as np
+    if rate == SAMPLE_RATE or len(chunk) == 0:
+        return chunk.astype("float32")
+    n = int(round(len(chunk) * SAMPLE_RATE / rate))
+    x = np.linspace(0, len(chunk) - 1, n)
+    return np.interp(x, np.arange(len(chunk)), chunk).astype("float32")
+
+
+class Session:
+    """Jedno diktiranje: snimanje, prikaz uživo i konačni prolaz.
+
+    on_live(text)   – tekst do sada (zove se iz pozadinske niti)
+    on_final(text)  – konačni tekst posle stop()
+    on_error(msg)
+    """
+
+    def __init__(self, models: Models, on_live: Callable[[str], None], on_final: Callable[[str], None],
+                 on_error: Callable[[str], None], prompt: str | None = None, stream_factory=None):
+        self.models, self.on_live, self.on_final, self.on_error = models, on_live, on_final, on_error
+        self.prompt = prompt if prompt is not None else load_prompt()
+        self._chunks: list = []
+        self._lock = threading.Lock()
+        self._recording = threading.Event()
+        self._stream = None
+        self._stream_factory = stream_factory
+        self._rate = SAMPLE_RATE
+        self._committed = ""                 # tekst uživo iz prethodnih prozora
+        self._window_start = 0               # broj uzoraka na početku trenutnog prozora uživo
+
+    # audio
+    def _callback(self, indata, frames, t, st):            # nit PortAudio-a
+        if self._recording.is_set():
+            ch = resample(indata[:, 0].copy(), self._rate)
+            with self._lock:
+                self._chunks.append(ch)
+
+    def audio(self):
+        import numpy as np
+        with self._lock:
+            return np.concatenate(self._chunks) if self._chunks else np.zeros(0, dtype="float32")
+
+    def start(self) -> None:
+        if self._stream_factory:
+            self._stream = self._stream_factory(self._callback)
+        else:
+            import sounddevice as sd
+            dev = sd.query_devices(kind="input")
+            self._rate = int(dev.get("default_samplerate") or SAMPLE_RATE)
+            try:
+                sd.check_input_settings(samplerate=SAMPLE_RATE, channels=1, dtype="float32")
+                self._rate = SAMPLE_RATE
+            except Exception:                                # noqa: BLE001 (uređaj ne podržava 16 kHz)
+                pass
+            self._stream = sd.InputStream(samplerate=self._rate, channels=1, dtype="float32",
+                                          callback=self._callback)
+        self._recording.set()
+        self._stream.start()
+        threading.Thread(target=self._live_loop, name="whisper-live", daemon=True).start()
+
+    def stop(self) -> None:
+        """Kraj snimanja; konačni prolaz u pozadini, rezultat preko on_final."""
+        self._recording.clear()
+        try:
+            if self._stream is not None:
+                self._stream.stop()
+                self._stream.close()
+        except Exception:                                    # noqa: BLE001
+            pass
+        threading.Thread(target=self._final, name="whisper-final", daemon=True).start()
+
+    def cancel(self) -> None:
+        """Prekid bez konačnog prolaza (greška)."""
+        self._recording.clear()
+        try:
+            if self._stream is not None:
+                self._stream.stop()
+                self._stream.close()
+        except Exception:                                    # noqa: BLE001
+            pass
+
+    # transcription
+    def _live_loop(self) -> None:
+        self.models.ready.wait()
+        done = 0
+        while self._recording.is_set():
+            time.sleep(LIVE_INTERVAL)
+            audio = self.audio()
+            if not self._recording.is_set() or self.models.error:
+                break
+            if (len(audio) - done) < LIVE_MIN_AUDIO * SAMPLE_RATE:
+                continue
+            done = len(audio)
+            window = audio[self._window_start:]
+            try:
+                text = self.models.transcribe(window, final=False, prompt=self.prompt)
+            except Exception as e:                           # noqa: BLE001
+                self.on_error(f"Greška pri prepisu: {e}")
+                return
+            if not self._recording.is_set():
+                break
+            full = (self._committed + join_text(self._committed, text)) if text else self._committed
+            self.on_live(full)
+            if len(window) > LIVE_WINDOW * SAMPLE_RATE:      # zaključaj prozor, sledeći kreće od kraja
+                self._committed, self._window_start = full, len(audio)
+
+    def _final(self) -> None:
+        self.models.ready.wait()
+        if self.models.error:
+            self.on_error(self.models.error)
+            return
+        audio = self.audio()
+        if len(audio) < 0.3 * SAMPLE_RATE:
+            self.on_final("")
+            return
+        try:
+            self.on_final(self.models.transcribe(audio, final=True, prompt=self.prompt))
+        except Exception as e:                               # noqa: BLE001
+            self.on_error(f"Greška pri prepisu: {e}")

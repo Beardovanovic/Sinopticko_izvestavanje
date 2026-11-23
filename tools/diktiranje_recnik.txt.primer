@@ -1,0 +1,7 @@
+# Sinoptik – dodatne reči za diktiranje (v0.28)
+# Preimenujte u diktiranje_recnik.txt i stavite pored programa (pored Sinoptik.bat).
+# Reči i izrazi koje Whisper treba bolje da prepoznaje: jedan ili više po redu, odvojeni zarezom.
+# Reči ustanove imaju prednost; ukupno stane oko 600 znakova prompta (višak se izostavlja).
+# Primeri:
+Krukenbergov tumor, Paget, Bowenova bolest
+TME, mezorektalna fascija, cirkumferentna margina

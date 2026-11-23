@@ -6,3 +6,5 @@ build/
 dist/
 *.spec
 *.db
+modeli/
+diktiranje_recnik.txt

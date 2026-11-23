@@ -25,6 +25,14 @@ PILOT I ZAJEDNIČKA BAZA (detaljno u PILOT.md)
 
 REGISTAR.md – izvoz za registar za rak (NAACCR).
 
+DIKTIRANJE (Makroskopski opis)
+  Iznad polja "Opis" je dugme "Diktiraj": držite ga dok govorite (ili kliknite za početak i ponovo za kraj).
+  Tekst se pojavljuje dok govorite, a posle puštanja tačniji model prepiše ceo snimak. Proverite i ispravite tekst.
+  Radi bez interneta, ali su potrebni Whisper modeli u folderu "modeli" (~4,6 GB):
+    Preuzmi model za diktiranje.bat   – jednom preuzima modele (potreban je internet)
+  ili kopirajte folder "modeli" sa računara na kome su već preuzeti.
+  diktiranje_recnik.txt.primer       – dodatne stručne reči; kopirati kao diktiranje_recnik.txt u ovaj folder
+
 PODACI
   Baza slučajeva i podešavanja NISU u ovom folderu: %APPDATA%\IOV\Sinoptik\ (ili deljeni folder iz
   sinoptik.ini). Novu verziju zato možete raspakovati u novi folder; stari folder obrisati tek kada nova

@@ -8,6 +8,23 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## Nije objavljeno — v0.28.0: diktiranje makroskopskog opisa
+
+- **Mikrofon iznad polja „Opis (presek, tumor, okolno tkivo)”** u Makroskopskom opisu (dugme „🎤 Diktiraj”).
+  Držite dugme dok govorite i pustite za kraj, ili kliknite jednom za početak i ponovo za kraj.
+- **Whisper preko faster-whisper, potpuno lokalno** (ništa se ne šalje van računara). Dok se govori, tekst se
+  pojavljuje u polju (sivo, brzi model `whisper-large-v3-turbo`); kada se mikrofon pusti, tačniji
+  `whisper-large-v3` prepiše ceo snimak i zameni taj tekst. Patolog zatim ispravlja tekst pre čuvanja.
+- Srpski jezik, uvek **latinica** (ćirilica iz Whisper-a se preslovljava); glasovna komanda „novi red”.
+- **Početni prompt sa stručnim rečima** (organi, procedure, opis preseka); ustanova može dodati svoje reči u
+  `diktiranje_recnik.txt` pored programa (primer: `diktiranje_recnik.txt.primer`).
+- Modeli su u folderu `modeli\` pored programa (~4,6 GB). Prenosiva verzija pravljena lokalno
+  (`build_portable.bat`) ih preuzima i uključuje; CI artefakt je bez modela (prevelik za skladište artefakata),
+  pa se tada jednom pokrene **„Preuzmi model za diktiranje.bat”** ili kopira folder `modeli` sa drugog računara.
+  Na grafičkoj kartici (CUDA) radi brže; na procesoru koristi int8.
+- Bez modela, paketa ili mikrofona dugme je isključeno i piše zašto.
+- CI: modeli se keširaju i prenosiva verzija se proverava pravim prepisom sa oba modela.
+
 ## Nije objavljeno — Windows CI i prenosiva verzija
 
 - **GitHub Actions (Windows, Python 3.14)** posle svakog push-a: instalira pakete sa `sqlcipher3-wheels`, proverava da
