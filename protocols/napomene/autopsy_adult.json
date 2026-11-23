@@ -1,0 +1,43 @@
+{
+ "protocol": "autopsy_adult",
+ "cap_file": "Autopsy.Adult_1.0.0.0.REL_CAPCP.docx",
+ "status": "pregledano",
+ "notes": {
+  "A": {
+   "title": "Uvod",
+   "text": "- Cilj protokola: potpuniji, jasniji i prenosiviji obdukcioni nalaz u različitim uslovima rada. Tradicionalni nalaz u prozi otežava diktiranje u realnom vremenu i pretraživanje podataka (naročito između ustanova).\n- Šablon dozvoljava umetanje rečenica – spaja prednosti šablona i klasičnog opisa. Preporučuje se korišćenje direktno u obdukcionoj sali (papir ili elektronski), uz prilagođavanje ustanovi; delovi se mogu koristiti i kod ograničenih obdukcija. Stavke sa znakom „+” su u praksi opcione.\n- Služi i kao vodič za specijalizante i patologe sa malo obdukcija – prvi korak ka standardizovanoj kvalitetnoj obdukciji.\n- Redosled je **po organskim sistemima** (a ne po redu disekcije blokova), radi razumljivosti nalaza; preporuka je da se u makroskopski opis uključe **svi elementi**. Za potpunu obdukciju preporučuje se širok histološki pregled.\n- Napomene nisu atlas ni udžbenik – za tehniku disekcije i patologiju koristiti postojeće udžbenike, atlase i internet izvore.\n- Podržava se rutinsko **merenje organa** na standardan način i korišćenje normativnih tabela (CAP tabele težine organa: documents.cap.org/documents/cap-organ-weight-tables.pdf); organe pripremiti pre merenja kako preporučuje referenca."
+  },
+  "B": {
+   "title": "Spoljašnji pregled",
+   "text": "- Za izračunavanje **BMI** i preračunavanje jedinica (funte → kilogrami) koristiti alate za konverziju."
+  },
+  "C": {
+   "title": "Kardiovaskularni sistem",
+   "text": "**Aorta**\n- Ateroskleroza aorte je gotovo uvek prisutna; najteža obično u **infrarenalnoj** trbušnoj aorti. Nema validiranog skora; zahvatanje i opstrukcija većih grana i ulceracija plaka (sa ili bez tromba) – smatrati **teškom** bolešću (rizik embolije i drugih komplikacija).\n\n**Srce – česti makroskopski nalazi**\n- **Infarkt miokarda**: ako je pacijent preživeo akutni događaj < 24 h, makroskopski znaci mogu izostati; kod sumnje na akutnu ishemiju bez vidljivih promena uzeti nasumične uzorke leve komore (prednji, lateralni, zadnji zid, septum).\n  - **Akutni**: žućkastosmeđ do tamnocrven, hemoragičan miokard, mekši od okoline, obično u području stenotične/okludirane koronarne arterije.\n  - **Stari (zarastao)**: sivobeo, čvrst ožiljak (posle 6–8 nedelja).\n- **Hipertrofija leve komore** – uz težinu srca i debljinu zida, geometrija komore pomaže (slučajevi ne uklapaju se uvek u kategorije):\n  - **Ekscentrična**: teško srce sa dilatacijom komore (obično ≥ 5 cm), kod volumnog opterećenja (srčana insuficijencija, valvularna disfunkcija); često teška, vlažna pluća.\n  - **Koncentrična**: teško srce sa zadebljanim zidom leve komore (obično > 1,5 cm) koji sužava šupljinu; kod povećanog naknadnog opterećenja (hipertenzija, aortna stenoza)."
+  },
+  "D": {
+   "title": "Respiratorni sistem",
+   "text": "**Pluća – česti makroskopski nalazi**\n- **Edem pluća**: teška pluća, sa preseka curi bistra tečnost; najčešće kod levostrane srčane insuficijencije, često uz serozni pleuralni izliv.\n- **Tromboembolija**: plućnu arteriju i bifurkaciju pregledati **pre odvajanja srca od pluća** (isključiti jahajući embolus – uzrok iznenadne smrti). Razlikovati postmortalni ugrušak od tromboembolusa (tabela 1). Izvor velikih embolusa su najčešće duboke vene nogu – disekcija dubokih vena korisna ako dozvola za obdukciju to dopušta.\n  - **Tabela 1**: postmortalni ugrušak – žut („pileća mast”) i tamnocrven („žele od ribizle”), želatinozan, prati oblik krvnog suda u kom se nalazi, nije pričvršćen za zid; tromboembolus – tamnocrven sa sivobelim prugama na preseku, čvrst, zadržava oblik suda porekla, često pričvršćen za zid.\n- **Infarkt pluća**: tamnocrven, čvršći od okoline, klinast, sa bazom prema pleuri; vrh može da pokazuje na opstruktivni tromb/embolus.\n- **Pneumonija**: makroskopski teško uočljiva; konsolidacija se bolje oseća palpacijom nego vidi, a vidljivija je posle fiksacije u formalinu. Bronhopneumonija – žarišta oko disajnih puteva, nekoliko cm. Makroskopska procena patologa je često netačna – **histologija je neophodna provera**. Navesti lokalizaciju i pridružene promene (apsces, nekroza) i izgled hilusnih i medijastinalnih čvorova.\n- **Emfizem**: razaranje alveolarnih septa i proširenje vazdušnih prostora; prostori > 1 cm su **bule** (često u vrhovima). Presek: čipkast parenhim, bronhi blago štrče iznad površine („kao stubovi šatora”).\n- **Metastaze u plućima**: pluća su jedno od najčešćih mesta hematogenih metastaza; karakteristično **brojni, rasuti čvorovi različite veličine** (moguća i pojedinačna metastaza)."
+  },
+  "E": {
+   "title": "Digestivni sistem",
+   "text": "**Jednjak, želudac, pankreas**\n- **Varikoziteti jednjaka** (ciroza, portna hipertenzija) mogu biti izvor masivnog krvarenja, ali posle smrti često kolabiraju i postaju neprimetni; **izvrtanje jednjaka** može ih učiniti vidljivijim.\n- **Peptički ulkus**: okrugao do ovalan, glatkih pravilnih ivica, u želucu ili duodenumu; za razliku od ulcerisanog malignog tumora – bez uzdignutih, nabranih ivica.\n- **Pankreatitis**: normalan pankreas je svetlosmeđe-ružičast i režnjevit; upaljen je čvrst, sa žutim čvorićima masne nekroze, moguće kalcifikacije.\n\n**Jetra – česti makroskopski nalazi**\n- **Centralna pasivna kongestija („muskatna jetra”)**: fino išarana površina preseka zbog kongestije centralnih vena; najčešće desnostrana srčana insuficijencija.\n- **Steatoza**: difuzno narandžasta ili žuta umesto tamnocrvene, presek mastan; najčešći uzrok (u SAD) – nealkoholna masna bolest jetre uz gojaznost, insulinsku rezistenciju i hiperlipidemiju (metabolički sindrom).\n- **Ciroza**: difuzno nodularna, vrlo čvrsta, otporna na presecanje (prst u rukavici teško prolazi kroz tkivo). Zajednički krajnji ishod brojnih oštećenja (alkohol, metabolički, autoimuni, lekovi, infekcije) – etiologija često nije vidljiva anatomski; neophodna korelacija sa kliničkim i laboratorijskim podacima. Posledice ciroze i portne hipertenzije: spolja (žutica, ikterus sklera, caput medusae), unutra (varikoziteti jednjaka, portna gastropatija, splenomegalija).\n- **Tumori jetre**: benigni – **hemangiom** (najčešći), **fokalna nodularna hiperplazija** (drugi po učestalosti), hamartomi žučnih vodova; maligni – **hepatocelularni karcinom** (obično jedna masa, ponekad sa satelitskim čvorovima, često u cirozi), holangiokarcinom. **Metastaze** su češće od primarnih tumora; pojedinačne mogu makroskopski ličiti na HCC, a difuzno rasuti čvorovi različite veličine pre govore za metastaze."
+  },
+  "F": {
+   "title": "Urinarni sistem",
+   "text": "- Do **25 %** obdukcija odraslih sa terminalnom bubrežnom bolešću pokazuje urođene anomalije: srasli bubrezi (uključujući potkovičasti), dvostruki kanalni sistem, jednostrana cistična displazija. Proste ciste bubrega su čest nalaz.\n- **Zaostala fetalna lobulacija** – česta anatomska varijanta, slučajan nalaz. Male žute čvoriće (verovatno benigni adenom) uzorkovati, uz normalan parenhim.\n- Granularnost i sitni kortikalni ožiljci sa malim bubregom – **nefroskleroza** (obično hipertenzija).\n- Mokraćna bešika: kongestija i hematom posle Foley katetera; **trabekulacija** (hipertrofija detruzora) – opstrukcija uretre, najčešće hiperplazija prostate.\n- Čvorovi prostate su česti i uglavnom benigni (hiperplazija), ali **žute, meke ili čvršće čvorove uzorkovati** (može biti adenokarcinom niskog gradusa)."
+  },
+  "G": {
+   "title": "Limforetikularni sistem",
+   "text": "- **Limfadenopatija**: iako postoje kriterijumi po lokalizaciji, uopšteno su čvorovi **> 1 cm u kratkoj osi** patološki. Diseminovana limfadenopatija i srasli (konglomerati) čvorovi zahtevaju evaluaciju (npr. limfom)."
+  },
+  "H": {
+   "title": "Metastaze",
+   "text": "- **Metastaze u pršljenove**: tela pršljenova (naročito torakolumbalna) su često mesto metastaza karcinoma – najčešće dojka, pluća, prostata, bubreg, štitasta žlezda. Na preseku svetlosmeđe-bele do žute mase zamenjuju normalno tamnocrvenu koštanu srž."
+  }
+ },
+ "provera": {
+  "A": "Slike iz CAP datoteke nisu prenete; ostaju u izvornom dokumentu.",
+  "D": "„chicken fat” / „currant jelly” prevedeno doslovno – proveriti uobičajeni srpski izraz."
+ }
+}

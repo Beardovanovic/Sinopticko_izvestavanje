@@ -1,0 +1,42 @@
+{
+ "protocol": "jejunum_ileum_net",
+ "cap_file": "Jejunum_Ileum.NET_2.0.0.0.REL_CAPCP.docx",
+ "status": "pregledano",
+ "notes": {
+  "A": {
+   "title": "Primena protokola i lokalizacija tumora",
+   "text": "- Protokol važi za **dobro diferentovane NET (karcinoide) jejunuma i ileuma**; može se koristiti i kod tumora na preklapajućim mestima tankog creva ili kada mesto nije jasno. Za duodenum i ampulu postoji poseban protokol.\n- Slabo diferentovani neuroendokrini karcinomi (sitnoćelijski i krupnoćelijski) i mešoviti glandularno-neuroendokrini tumori se ne prijavljuju ovim protokolom.\n- NET digestivnog trakta tradicionalno se dele prema embrionalnom poreklu, jer mesto nastanka dobro predviđa kliničko ponašanje:\n  - **prednje crevo** (želudac, proksimalni duodenum): hromogranin A pozitivan u većini, sinaptofizin oko polovine, serotonin oko trećine; retko drugi hormoni (PP, histamin, gastrin, VIP, ACTH); karcinoidni sindrom redak;\n  - **srednje crevo** (jejunum, ileum, apendiks, proksimalni kolon): hromogranin A i sinaptofizin pozitivni u velikoj većini, serotonin u većini; prostatična kisela fosfataza u 20–40 %; karcinoidni sindrom u oko 5–39 %;\n  - **zadnje crevo** (distalni kolon, rektum): hromogranin A često negativan (oko 40–58 % pozitivnih), sinaptofizin skoro uvek pozitivan; prostatična kisela fosfataza u 20–82 %; karcinoidni sindrom redak."
+  },
+  "B": {
+   "title": "Osobenosti lokalizacije",
+   "text": "- Tanko crevo je **najčešće primarno mesto** NET; većina nastaje u **distalnom ileumu**.\n- **Multipli tumori** se nalaze u 25–40 % slučajeva i mogu biti povezani sa lošijim ishodom.\n- Primarni tumori su često mali i bez simptoma, ali pri invaziji dubokog mekog tkiva (mezenterijum) izazivaju izraženu **fibrozu**, opstrukciju i ishemiju creva zbog obuhvatanja gornjih mezenteričnih krvnih sudova.\n- Oko **50 %** bolesnika se prezentuje **metastazama u jetri**, uz moguć karcinoidni sindrom (crvenilo, proliv, zviždanje).\n- Rizik metastaza raste sa veličinom **> 2 cm**, zahvatanjem muscularis proprie i mitotskom aktivnošću."
+  },
+  "C": {
+   "title": "Histološki tip",
+   "text": "- SZO deli neuroendokrine neoplazme na **dobro diferentovane neuroendokrine tumore** (primarni tumor ili metastaza) i **slabo diferentovane neuroendokrine karcinome**. Termin **„karcinoid” se ne preporučuje**, jer klinički označava tumor koji luči serotonin i daje karcinoidni sindrom.\n- Klasifikacija se zasniva na veličini, funkcionalnosti, lokalizaciji i invaziji. **Funkcionalni** su tumori sa kliničkim znacima lučenja hormona ili merljivim nivoom aktivnog hormona; imunohistohemijski dokaz hormona **nije isto** što i klinička funkcionalnost.\n- Imunohistohemija obično nije potrebna za dijagnozu. Markeri neuroendokrine diferencijacije su hromogranin A, sinaptofizin, INSM1 i CD56; preporučuju se **hromogranin A i sinaptofizin**, a INSM1 se pokazuje kao dobar marker."
+  },
+  "D": {
+   "title": "Histološki gradus",
+   "text": "- Citološka atipija kod dobro diferentovanih NET ne utiče na ponašanje; gradus se određuje prema **mitotskoj aktivnosti i/ili Ki-67 indeksu**.\n- **Mitoze**: prijavljuju se na **2 mm²**, uz pregled **najmanje 10 mm²** u mitotski najaktivnijem delu tumora; broje se samo jasne mitotske figure (bez hiperhromatskih, kariorektičnih i apoptotskih jedara). Broj polja velikog uvećanja (40×) za 10 mm² zavisi od mikroskopa – npr. prečnik polja **0,55 mm → 42 polja**, a broj mitoza podeliti sa 5. Primeri iz CAP tabele: 0,40 mm – 80 polja; 0,50 mm – 50; 0,60 mm – 35; 0,65 mm – 30.\n- **Ki-67**: procenat pozitivnih tumorskih ćelija u području najvećeg obeležavanja („hot spot”); metoda nije standardizovana. Procena „od oka” je prihvatljiva za većinu tumora, ali za vrednosti blizu granice preporučuje se ručno brojanje na odštampanoj slici hot spota; brojati **najmanje 500 ćelija** (navesti ako ih je manje).\n- Gradus prema Ki-67 je obično viši nego prema mitozama; ako su urađena oba, važi **viši**.\n- Mala grupa dobro diferentovanih NET ima **Ki-67 > 20 %** (mitoze obično < 20/10 HPF): po SZO 2010 bili su „G3 karcinomi”, ali imaju morfologiju dobro diferentovanih tumora, lošiju prognozu od G2, ali bolju od slabo diferentovanih karcinoma, nemaju njihove genetske promene i slabije odgovaraju na hemioterapiju platinom. Po SZO 2019/2022 i AJCC verziji 9 to su **dobro diferentovani NET, G3**.\n- **Gradiranje GEP-NET**: **G1** – mitoze < 2 / 2 mm², Ki-67 < 3 %; **G2** – 2–20 / 2 mm², 3–20 %; **G3** – > 20 / 2 mm², > 20 %.\n- G3 dobro diferentovani NET se sve češće prepoznaju i u tankom crevu."
+  },
+  "E": {
+   "title": "Veličina tumora",
+   "text": "- U celom digestivnom traktu veličina **> 2,0 cm** nosi veći rizik nodalnih metastaza.\n- Kod jejunoilealnih NET nodalne metastaze ima oko **12 %** tumora < 1,0 cm i **većina** tumora > 1,0 cm – zato lečenje podrazumeva potpunu resekciju sa **regionalnom limfadenektomijom**."
+  },
+  "F": {
+   "title": "Cirkumferentna (radijalna ili mezenterična) margina",
+   "text": "- Pored proksimalne i distalne margine, kod segmenata creva **nepotpuno ili nimalo pokrivenih peritoneumom** procenjuje se **cirkumferentna (radijalna) margina** – adventicijalna mekotkivna površina najbliža najdubljem prodoru tumora, nastala tupom ili oštrom disekcijom. Navesti rastojanje tumora do nje.\n- Margina je **pozitivna** ako je tumor na obojenoj neperitonealizovanoj površini – i direktnim širenjem i u limfnom čvoru (ako je pozitivnost samo zbog tumora u čvoru, to posebno navesti).\n- Kod segmenata **potpuno pokrivenih peritoneumom** jedina relevantna cirkumferentna margina je **mezenterična**; njenu zahvaćenost navesti i kada tumor ne probija serozu.\n- Jejunum i ileum su potpuno pokriveni peritoneumom, pa je kod njih relevantna **mezenterična** margina."
+  },
+  "G": {
+   "title": "pTNM klasifikacija",
+   "text": "- Preporučuje se AJCC/UICC TNM sistem za NET jejunuma i ileuma.\n- pT zahteva resekciju primarnog tumora (ili biopsiju dovoljnu za najvišu pT kategoriju), pN uklanjanje čvorova dovoljno za potvrdu metastaze, a pM mikroskopski pregled udaljene lezije. Patološki stadijum se može dodeliti i bez potpunog uklanjanja tumora ako se mikroskopski potvrde najviše T i N kategorije ili M1.\n- **Deskriptori**: sufiks **(m)** – više primarnih tumora u istom organu (ili broj tumora, npr. pT3(4)); prefiks **y** – posle neoadjuvantne terapije (opisuje tumor u tom trenutku, ne pre terapije); **r** – recidiv posle perioda bez bolesti; **a** – stadijum na obdukciji. Ne menjaju stadijumsku grupu.\n- Kod više tumora T kategorija se dodeljuje prema **najvećem**.\n- **N**: regionalni čvorovi su **cekalni** (za tumore terminalnog ileuma), **gornji mezenterični** i **mezenterični**; celijačni čvorovi su udaljene metastaze.\n- **Mezenterične mase**: zasebni, nepravilni tumorski čvorovi u mezenterijumu, često uz neurovaskularne snopove i odvojeni od primarnog tumora; nastaju ekstranodalnim širenjem ili vaskularnim/perineuralnim širenjem, često sa gustom fibrozom i obuhvatanjem velikih mezenteričnih sudova. Mezenterične mase i zahvaćenost **12 ili više** čvorova povezane su sa čestim metastazama u jetri i lošom prognozom (**pN2** – mase > 2 cm i/ili ≥ 12 čvorova). Mase ≤ 2 cm navesti, ali ne menjaju stadijum.\n- **M**: najčešće mesto metastaza je **jetra**; vanjetrene metastaze (pluća, jajnik, peritoneum, kost) su retke. Zahvaćenost celijačnih, paraaortnih i drugih neregionalnih čvorova je **M1**. Po AJCC verziji 9: **M1a** – samo jetra, **M1b** – samo van jetre, **M1c** – i jetra i van jetre."
+  },
+  "H": {
+   "title": "Dodatni nalazi",
+   "text": "- **Mezenterična fibroza** postoji kod oko polovine NET tankog creva i dovodi do opstrukcije, ishemije, malapsorpcije i pothranjenosti.\n- **Elastična vaskularna skleroza** mezenteričnih sudova (koncentrično nakupljanje elastičnog tkiva u adventiciji) sužava lumen arterija i može dovesti do ishemije i nekroze creva.\n- Sama fibroza kod stadijuma IV ne menja bitno preživljavanje, ali fibroza **uz vaskularne promene** ukazuje na agresivnu biologiju, a kada dovede do ishemije – na lošu prognozu."
+  }
+ },
+ "provera": {
+  "H": "„elastična vaskularna skleroza” (mesenteric vascular elastosis)."
+ }
+}

@@ -1,0 +1,44 @@
+{
+ "protocol": "anus_bx_tde",
+ "cap_file": "Anus.Bx.TDE_5.0.0.0.REL_CAPCP.docx",
+ "status": "pregledano",
+ "notes": {
+  "A": {
+   "title": "Celovitost i obrada uzorka",
+   "text": "- Kod lokalnih ekscizija obojiti tušem sve relevantne margine, uključujući **duboku**. Procenu margina i invazije olakšava pričvršćivanje uzorka iglama pre fiksacije u formalinu."
+  },
+  "B": {
+   "title": "Lokalizacija",
+   "text": "- Lokalizacija tumora je važna za stadijum: regionalni čvorovi se razlikuju za karcinome **analnog kanala, rektuma i perianalne kože**.\n- Većina karcinoma analnog kanala se danas leči **hemioradioterapijom** bez operacije; resekcije se viđaju retko (male lezije analne ivice ili neuspeh drugih terapija). Dijagnoza se postavlja na maloj biopsiji, iz koje je lokalizaciju teško ili nemoguće odrediti – često je potrebna **klinička korelacija**.\n- **Analni kanal** počinje gde rektum ulazi u omču m. puborectalis (vrh sfinkternog kompleksa, palpabilan anorektalni prsten, 1–2 cm iznad zupčaste linije) i završava se gde se skvamozna sluznica stapa sa perianalnom kožom (otprilike intersfinkterični žleb, spoljna granica unutrašnjeg sfinktera).\n- Tri tipa sluznice (proksimalno ka distalno): **žlezdana, prelazna, skvamozna**. Proksimalno je kolorektalna sluznica sa mogućom skvamoznom metaplazijom (**transformaciona zona**); neposredno iznad zupčaste linije uska zona prelaznog epitela; u predelu zupčaste linije **analne žlezde** (često kroz unutrašnji sfinkter do intersfinkteričnog prostora); distalno nekeratinizovani skvamozni epitel bez adneksa.\n- **Analni karcinom**: nastaje u kanalu i **ne može** se ceo videti pri blagom razmicanju gluteusa. **Perianalni**: nastaje u koži na ili distalno od mukokutanog spoja, ceo se vidi pri razmicanju i nalazi se **unutar 5 cm** od anusa. Tumor perinealne regije koji očigledno ne potiče od anusa ili vulve – „verovatno perianalni” ili „verovatno vulvarni” prema kliničkoj proceni. Protokol ne važi za tumore > 5 cm od anusa."
+  },
+  "C": {
+   "title": "Histološki tip",
+   "text": "- Preporučuje se klasifikacija **SZO**; protokol ne isključuje druge sisteme.\n- Velika većina su **planocelularni karcinomi (SCC)**. Ranije podele (krupnoćelijski keratinizujući, nekeratinizujući, bazaloidni) slabo su ponovljive i bez dosledne prognostičke razlike (bazaloidni je možda sklon udaljenim metastazama) – SZO preporučuje opšti naziv **„planocelularni karcinom”**, uz opisni komentar (veličina ćelija, bazaloidne osobine, keratinizacija, susedna intraepitelna neoplazija). Bazaloidne osobine i male ćelije povezane su sa **HPV visokog rizika**. Naziv „kloakogeni karcinom” je zastareo.\n- **Verukozni karcinom** (u ovoj verziji protokola izjednačen sa **gigantskim kondilomom / Buschke-Löwensteinovim tumorom**): makroskopski liči na kondilom, ali je veći i ne reaguje na konzervativnu terapiju; endofitičan rast bez pravog invazivnog obrasca. Smatra se biološkim prelazom između kondiloma i SCC, sa boljom prognozom od SCC; uglavnom povezan sa **HPV 6 i 11** (SCC većinom sa HPV16).\n- **SCC sa mucinoznim mikrocistama** (cistični prostori sa mucinom pozitivnim na alcijan plavo/PAS) ima **lošiju** prognozu.\n- **Anaplastični** i **sitnoćelijski** karcinom (NEC visokog stepena) su agresivni. Tumori distalnog kanala i perianalne regije su obično čisto skvamozni, sa manje bazaloidnih ili žlezdanih osobina.\n- Po projektu **LAST** za neinvazivne skvamozne proliferacije koristi se dvostepena nomenklatura: **LSIL** (displazija niskog stepena, AIN I) i **HSIL** (umerena i teška displazija, AIN II i III, karcinom in situ)."
+  },
+  "D": {
+   "title": "Histološki gradus",
+   "text": "- **SCC**: GX, G1 dobro, G2 umereno, G3 slabo diferentovan. Kod nejednake diferencijacije beleži se **najviši (najnepovoljniji)** gradus.\n- Predlaže se gradiranje adenokarcinoma prema udelu žlezda: **G1** – dobro diferentovan (> 95 % žlezda); **G2** – umereno (50–95 %); **G3** – slabo (< 50 %); **GX** – ne može se proceniti.\n- Tumori bez skvamozne, žlezdane ili neuroendokrine diferencijacije (nediferentovani po SZO) su **G4**. Sheme se ne primenjuju na slabo diferentovani NEC."
+  },
+  "E": {
+   "title": "Efekat terapije",
+   "text": "- Odgovor tumora na prethodnu hemio- ili radioterapiju treba navesti. Nema ustaljenih sistema, ali trostepeni sistemi su dobro ponovljivi. Predlaže se modifikovana Ryanova skala:\n  - **0** – nema vijabilnih ćelija karcinoma (kompletan odgovor);\n  - **1** – pojedinačne ćelije ili retke male grupe (skoro kompletan);\n  - **2** – rezidualni karcinom sa jasnom regresijom, ali više od pojedinačnih ćelija/retkih grupa (delimičan);\n  - **3** – opsežan rezidualni karcinom bez jasne regresije (slab ili nikakav odgovor)."
+  },
+  "F": {
+   "title": "TNM i stadijum",
+   "text": "- Preporučuje se AJCC/UICC sistem. Primarni tumor se stadira prema **veličini** i lokalnom širenju. Važi za sve karcinome analnog kanala, uključujući one iz anorektalnih fistula i analnih žlezda; **ne** za melanome, NET niskog gradusa i sarkome.\n- pT zahteva resekciju primarnog tumora (ili biopsiju dovoljnu za najvišu pT kategoriju), pN uklanjanje čvorova dovoljno za potvrdu metastaze, a pM mikroskopski pregled udaljene lezije. Patološki stadijum se može dodeliti i bez potpunog uklanjanja tumora ako se mikroskopski potvrde najviše T i N kategorije ili M1.\n- **Deskriptori**: sufiks **(m)** – više primarnih tumora u istom organu; prefiks **y** – posle neoadjuvantne terapije (opisuje tumor u tom trenutku, ne pre terapije); **r** – recidiv posle perioda bez bolesti; **a** – stadijum na obdukciji.\n- **T**: T1 ≤ 2 cm; T2 > 2 do ≤ 5 cm; T3 > 5 cm; T4 – bilo koje veličine, invadira susedne organe (vagina, uretra, mokraćna bešika).\n- **LVI** (limfna, vaskularna ili limfovaskularna invazija) po AJCC/UICC ne menja T kategoriju, osim ako nije deo njene definicije."
+  },
+  "G": {
+   "title": "Dodatni nalazi",
+   "text": "- Predisponirajuća stanja: **condyloma acuminatum** (HPV). **Skvamozna intraepitelna neoplazija** je prekursor SCC i njeno prisustvo treba navesti.\n- I adenokarcinomi i SCC opisani su u hroničnim anorektalnim **fistulama** kod dugotrajne **Crohnove bolesti**; veza benignih zapaljenskih lezija i analnog karcinoma je sporna."
+  },
+  "H": {
+   "title": "Dopunske analize",
+   "text": "- IHH pomaže kod slabo diferentovanih karcinoma: SCC analnog kanala je pozitivan na **CK7, CK5/6, p53, p63**, a negativan na **CK20**. Karcinom **analnih žlezda** je pozitivan na mucin i **CK20 i CK7**, a negativan na **CK5/6 i p63**.\n- IHH razlikuje **primarnu** od **sekundarne Pagetove bolesti** perianalne regije. CK7 je osetljiv marker za obe. **CK20** ukazuje na Paget povezan sa (sinhronim ili metahronim) **rektalnim adenokarcinomom**; Pagetove ćelije **CK20−** i **GCDFP+** (apokrina diferencijacija) verovatno su **primarna** kutana intraepitelna neoplazma."
+  }
+ },
+ "provera": {
+  "B": "„razmicanje gluteusa” (gentle traction on the buttocks); „analna ivica” (anal margin)",
+  "C": "verukozni karcinom: ova verzija ga izjednačava sa gigantskim kondilomom, za razliku od protokola za resekciju – proveriti",
+  "H": "fenotip karcinoma analnih žlezda se razlikuje od protokola za resekciju (CDX2) – prema izvoru"
+ }
+}

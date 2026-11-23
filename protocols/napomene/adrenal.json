@@ -1,0 +1,59 @@
+{
+ "protocol": "adrenal",
+ "cap_file": "Adrenal_4.3.1.0.REL_CAPCP.docx",
+ "status": "pregledano",
+ "notes": {
+  "A": {
+   "title": "Relevantna anamneza",
+   "text": "- Važne su endokrine manifestacije (hipertenzija, promena konstitucije, feminizacija, virilizacija) i poznata bolest ili sindrom nadbubrega (npr. Cushing, Conn).\n- Takođe: porodična anamneza, prethodne operacije tumora nadbubrega ili drugih endokrinih organa, drugi tumori koji mogu metastazirati u nadbubreg, endokrina i druga terapija.\n- Većina adrenokortikalnih karcinoma je sporadična, ali se javljaju i uz nasledne sindrome: **Li-Fraumeni / SBLA**, **Beckwith-Wiedemann**, **Lynch**."
+  },
+  "B": {
+   "title": "Endokrini status",
+   "text": "- Funkcionalni tumori (luče kortizol, aldosteron ili polne hormone) otkrivaju se ranije od nefunkcionalnih, koji se otkrivaju zbog mase i obično su veći. Kod odraslih su virilizujući tumori češće karcinomi nego adenomi.\n- **Atrofija netumorskog korteksa** (bez egzogenog kortizola) ukazuje na tumor koji luči glukokortikoide – klinički važno kod subkliničkog Cushingovog sindroma (rizik adisonske krize bez postoperativne nadoknade kortizola). Zato **u svakom preparatu proveriti debljinu netumorskog korteksa**; pažljiv pregled može otkriti i drugu bolest (npr. **PPNAD** – primarna pigmentna nodularna bolest kore nadbubrega).\n- Funkcionalni adrenokortikalni karcinomi su biološki agresivniji od nefunkcionalnih."
+  },
+  "C": {
+   "title": "Histološki podtipovi",
+   "text": "- Prema **5. izdanju SZO** klasifikacije tumora nadbubrega.\n- Protokol važi samo za **adrenokortikalni karcinom** i njegove podtipove: **konvencionalni, onkocitni, miksoidni i sarkomatoidni**; ne primenjuje se na druge tumore nadbubrega."
+  },
+  "D": {
+   "title": "Mitotski gradus tumora",
+   "text": "- Adrenokortikalni karcinomi se obično ne gradiraju histološki. Izražena atipija, visok broj mitoza, vaskularna invazija, nekroza i druge osobine zajedno podržavaju dijagnozu karcinoma u **multiparametarskim sistemima**; kombinacija više osobina (npr. nekroza, vaskularna invazija, mitoze, atipične mitoze) povećava rizik metastaza.\n- **Mitotski gradus** (nezavisan prognostički faktor kod odraslih): **nizak ≤ 20**, **visok > 20 mitoza / 10 mm² (50 HPF)**. Kod dece granica nije validirana, ali se preporučuje navesti.\n- Ki-67 bolje procenjuje proliferaciju od broja mitoza na H&E i bolji je prognostički pokazatelj.\n- **Dijagnostički algoritmi (SZO 5)**:\n  - **Konvencionalni karcinom odraslih**: Weiss ≥ 3, modifikovani Weiss ≥ 3, Helsinki > 8,5 ili retikulinski algoritam.\n  - **Onkocitni**: Lin-Weiss-Bisceglia (bilo koji glavni kriterijum), Helsinki > 8,5 ili retikulinski algoritam.\n  - **Miksoidni** (redak): Weiss, modifikovani Weiss, Helsinki i retikulinski algoritam.\n  - **Pedijatrijski**: Wieneke skor ≥ 4.\n- **Weiss** (po 1 bod; ≥ 3 = karcinom): visok Fuhrman nuklearni gradus (III–IV); mitoze > 5 / 10 mm² (50 HPF); atipične mitoze; nekroza; difuzna arhitektura > 30 % volumena; svetle ćelije ≤ 25 %; invazija kapsule; venska invazija; sinusoidna (limfna) invazija.\n- **Modifikovani Weiss** (≥ 3 = karcinom): mitoze > 5 / 10 mm² – 2; svetle ćelije ≤ 25 % – 2; atipične mitoze – 1; nekroza – 1; invazija kapsule – 1.\n- **Retikulinski algoritam**: izmenjena retikulinska mreža uz bar jedno – mitoze > 5 / 10 mm², nekroza tumora ili vaskularna invazija (angioinvazija) = maligno.\n- **Lin-Weiss-Bisceglia (onkocitni)**: glavni – mitoze > 5 / 10 mm², atipične mitoze, venska invazija; sporedni – veličina > 10 cm i/ili > 200 g, nekroza, invazija kapsule, sinusoidna invazija. Bar jedan glavni = **karcinom**; samo sporedni = **tumor nesigurnog malignog potencijala**; nijedan = adenom.\n- **Helsinki**: 3 × (mitoze > 5 / 10 mm²) + 5 × (nekroza) + vrednost Ki-67 (%) u najproliferativnijem području (originalno analizom slike); 0–8,5 = adenom, **> 8,5 = karcinom**, > 17 = nepovoljna prognoza.\n- **Wieneke (deca)**, po 1 bod: masa > 400 g; veličina > 10,5 cm; širenje u periadrenalno tkivo ili susedne organe; invazija donje šuplje vene; venska invazija; invazija kapsule; nekroza; mitoze > 15 / 4 mm² (20 HPF); atipične mitoze. **≤ 2 benigno, 3 nesiguran potencijal, ≥ 4 maligno / loš ishod.**\n- Kriterijumi za odrasle nisu u potpunosti primenljivi kod dece – osobine zabrinjavajuće kod odraslih ne moraju predviđati ponašanje dečjih tumora."
+  },
+  "E": {
+   "title": "Incidentalomi nadbubrega",
+   "text": "- Zbog dostupnosti snimanja sve se više otkrivaju mali asimptomatski tumori – „**incidentalomi**”. Odluke o praćenju i lečenju zasnivaju se na kliničkim, laboratorijskim i radiološkim podacima i veličini (< 4 cm, 4–6 cm, > 6 cm).\n- SZO 5 uvodi termin **sporadična nodularna adrenokortikalna bolest** za nefunkcionalne subcentimetarske benigne slučajno nađene nodularne proliferacije."
+  },
+  "F": {
+   "title": "Primarna lokalizacija i laparoskopska operacija",
+   "text": "- Nadbubrezi su suprarenalno (retroperitonealno), unutar renalne (Gerotine) fascije. Spoljašnji korteks je bogat lipidima (jarko žut), unutrašnja srž (sivobela) sadrži hromafine ćelije.\n- Bogato krvno snabdevanje (aorta, donje frenične i renalne arterije); po jedna vena iz hilusa – desna centralna u donju šuplju venu, leva u renalnu venu. Regionalni čvorovi: aortni (paraaortni, periaortni) i retroperitonealni.\n- Kod laparoskopskog uklanjanja žlezda se može fragmentisati – hirurg treba da navede anatomske podatke, uključujući najveći prečnik tumora.\n- Kod odraslih je tumor > 6,5 cm verovatno maligan; Wieneke sistem kod dece uzima > 10,5 cm kao faktor rizika."
+  },
+  "G": {
+   "title": "Masa (težina)",
+   "text": "- Tačna masa nadbubrega sa tumorom je važna; ne može biti jedini kriterijum malignosti.\n- Kod odraslih: tumori < 50 g su često benigni, maligni obično > 100 g. Kod dece je prosečna masa karcinoma 631 g (24–2260 g); Wieneke sistem koristi > 400 g kao faktor rizika.\n- Meri se masa nadbubrega, a ne samog tumora (tumor se ne odvaja od žlezde pre merenja)."
+  },
+  "H": {
+   "title": "Limfna i vaskularna invazija",
+   "text": "- SZO 5 zahteva **razlikovanje limfne i vaskularne invazije**; termin „limfovaskularna invazija” se ne preporučuje ni kod jednog endokrinog tumora.\n- Po Weiss-u, invazija velikih (venskih) sudova ima lošiju prognozu od invazije malih (kapilarnih / limfnih).\n- **Angioinvazija** definisana kao **prodor tumorskih ćelija kroz zid suda i intravaskularne tumorske ćelije izmešane sa trombom** pokazala se kao najbolji prognostički parametar – i kod karcinoma niskog gradusa; SZO 5 je usvojila ovaj kriterijum."
+  },
+  "I": {
+   "title": "Regionalni limfni čvorovi",
+   "text": "- Regionalni čvorovi su **aortni** (paraaortni i periaortni) i **retroperitonealni** (perinefrični i periadrenalni)."
+  },
+  "J": {
+   "title": "Stadijumiranje",
+   "text": "- Postoji više sistema (MacFarlane, modifikovan po Sullivanu i Henleyju; ENSAT); AJCC i UICC su prihvatili **ENSAT** kao osnovu TNM za adrenokortikalni karcinom.\n- **T1**: ≤ 5 cm, bez ekstraadrenalne invazije; **T2**: > 5 cm, bez ekstraadrenalne invazije; **T3**: bilo koje veličine sa lokalnom invazijom, bez invazije susednih organa; **T4**: bilo koje veličine sa invazijom susednih organa."
+  },
+  "K": {
+   "title": "Mesta metastaza",
+   "text": "- Najčešće: jetra, pluća, retroperitoneum.\n- Mozak i koža su retki; zahvatanje kože poglavine može oponašati angiosarkom."
+  },
+  "L": {
+   "title": "Dodatne (ancilarne) studije",
+   "text": "- Mogu se koristiti ex tempore, otisci, imunohistohemija, histohemija, elektronska mikroskopija, protočna citometrija, molekularne i citogenetske analize.\n- Kod **nefunkcionalnih** tumora SZO 5 zahteva potvrdu adrenokortikalnog porekla – najpouzdaniji marker je **SF1**. Nespecifični markeri (Melan-A, kalretinin, sinaptofizin, alfa-inhibin) se ne preporučuju samostalno, ali mogu u panelu; alfa-inhibin (kao i sinaptofizin) može biti pozitivan u feohromocitomu.\n- **Ki-67** je klinički značajan u svim uzrastima; određuje se ručno ili analizom slike (navesti metodu i softver).\n- **MMR proteini** se mogu testirati (karcinom se javlja kod ≈ 3 % pacijenata sa Lynch sindromom).\n- Abnormalan **p53** (gubitak ili prekomerna ekspresija) i/ili difuzni jedarni **beta-katenin** ukazuju na agresivnije oblike – poželjno ih uraditi kod svih karcinoma.\n- Paranuklearna tačkasta ekspresija **IGF2** je pomoćni marker u odgovarajućem morfološkom kontekstu; gubitak retikulina se prikazuje Gordon-Sweet impregnacijom srebrom."
+  }
+ },
+ "provera": {
+  "D": "„sinusoidna invazija”, „retikulinski algoritam”.",
+  "E": "„sporadična nodularna adrenokortikalna bolest”."
+ }
+}

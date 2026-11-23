@@ -1,0 +1,46 @@
+{
+ "protocol": "duodamp_net",
+ "cap_file": "DuodAmp.NET_2.0.0.1.REL_CAPCP.docx",
+ "status": "pregledano",
+ "notes": {
+  "A": {
+   "title": "Primena protokola i lokalizacija tumora",
+   "text": "- Protokol važi za **dobro diferentovane NET (karcinoide) duodenuma i Faterove ampule**. Slabo diferentovani neuroendokrini karcinomi (sitnoćelijski i krupnoćelijski) i mešoviti glandularno-neuroendokrini tumori se ne prijavljuju ovim protokolom; za NET jejunuma i ileuma postoji poseban CAP protokol.\n- NET digestivnog trakta tradicionalno se dele prema embrionalnom poreklu, jer mesto nastanka dobro predviđa kliničko ponašanje:\n  - **prednje crevo** (želudac, proksimalni duodenum): hromogranin A pozitivan u većini, sinaptofizin oko polovine, serotonin oko trećine; retko drugi hormoni (PP, histamin, gastrin, VIP, ACTH); karcinoidni sindrom redak;\n  - **srednje crevo** (jejunum, ileum, apendiks, proksimalni kolon): hromogranin A i sinaptofizin pozitivni u velikoj većini, serotonin u većini; prostatična kisela fosfataza u 20–40 %; karcinoidni sindrom u oko 5–39 %;\n  - **zadnje crevo** (distalni kolon, rektum): hromogranin A često negativan (oko 40–58 % pozitivnih), sinaptofizin skoro uvek pozitivan; prostatična kisela fosfataza u 20–82 %; karcinoidni sindrom redak."
+  },
+  "B": {
+   "title": "Vrsta zahvata",
+   "text": "- Zavisno od veličine, stadijuma, lokalizacije i funkcionalnosti, zahvat ide od **endoskopske resekcije do pankreatoduodenektomije**.\n- Duodenalni NET **< 1 cm** obično se uklanjaju endoskopski ili lokalno; kod **> 2 cm** dodaje se limfadenektomija; za tumore **1–2 cm** pristup je sporan.\n- Mali gastrinomi se ponekad lokalno ekscidiraju kroz duodenotomiju. Tumori u 1., 3. i 4. delu duodenuma bez zahvatanja ampule mogu se ukloniti segmentnom resekcijom."
+  },
+  "C": {
+   "title": "Osobenosti lokalizacije",
+   "text": "- NET duodenuma čine oko **4 %** NET digestivnog trakta; većina NET duodenuma i ampule je **nefunkcionalna**.\n- Najčešći funkcionalni tumor je **gastrinom** (u trećini slučajeva sa Zollinger-Ellisonovim sindromom), često u sklopu **MEN1**, ali i sporadičan.\n- **Somatostatinomi** duodenuma (oko 1 % NET digestivnog trakta) retko daju funkcionalni sindrom; često imaju čisto glandularni rast sa **psamomskim telima** (zamena sa adenokarcinomom), nastaju gotovo isključivo u ampuli ili periampularno i često su povezani sa **neurofibromatozom tip 1**.\n- Više od **95 %** nastaje u 1. i 2. delu duodenuma (u 2. delu pretežno u ampularnoj regiji); tumori 3. i 4. dela mogu se ponašati kao jejunoilealni.\n- Obično su unifokalni, ali mogu biti multifokalni, naročito kod gastrinoma u MEN1.\n- Rizik metastaza raste sa veličinom **> 2 cm**, zahvatanjem **muscularis proprie** i mitotskom aktivnošću."
+  },
+  "D": {
+   "title": "Histološki tip",
+   "text": "- SZO deli neuroendokrine neoplazme na **dobro diferentovane neuroendokrine tumore** (primarni tumor ili metastaza) i **slabo diferentovane neuroendokrine karcinome**. Termin **„karcinoid” se ne preporučuje**, jer klinički označava tumor koji luči serotonin i daje karcinoidni sindrom.\n- Klasifikacija se zasniva na veličini, funkcionalnosti, lokalizaciji i invaziji. **Funkcionalni** su tumori sa kliničkim znacima lučenja hormona ili merljivim nivoom aktivnog hormona; imunohistohemijski dokaz hormona **nije isto** što i klinička funkcionalnost.\n- Imunohistohemija obično nije potrebna za dijagnozu. Markeri neuroendokrine diferencijacije su hromogranin A, sinaptofizin, INSM1 i CD56; preporučuju se **hromogranin A i sinaptofizin**, a INSM1 se pokazuje kao dobar marker.\n- Većina funkcionalnih tumora duodenuma i ampule su **gastrinomi**. Somatostatinomi duodenuma i ampule su, za razliku od pankreasnih, **uvek nefunkcionalni**.\n- **Kompozitni gangliocitom/neurom i NET (CoGNET)**, ranije gangliocitni paragangliom: redak tumor ampule ili periampularnog duodenuma sa tri komponente – S100-pozitivne vretenaste ćelije, ganglijske ćelije i paragangliomska komponenta. Obično benigan (retko nodalne metastaze); endokrina komponenta se procenjuje kao kod NET i stadijumira ovim protokolom, iako posebni podaci nedostaju.\n- Imunohistohemija za gastrin i somatostatin može biti korisna u pojedinim slučajevima, ali ne znači kliničku funkcionalnost."
+  },
+  "E": {
+   "title": "Histološki gradus",
+   "text": "- Citološka atipija kod dobro diferentovanih NET ne utiče na ponašanje; gradus se određuje prema **mitotskoj aktivnosti i/ili Ki-67 indeksu**.\n- **Mitoze**: prijavljuju se na **2 mm²**, uz pregled **najmanje 10 mm²** u mitotski najaktivnijem delu tumora; broje se samo jasne mitotske figure (bez hiperhromatskih, kariorektičnih i apoptotskih jedara). Broj polja velikog uvećanja (40×) za 10 mm² zavisi od mikroskopa – npr. prečnik polja **0,55 mm → 42 polja**, a broj mitoza podeliti sa 5. Primeri iz CAP tabele: 0,40 mm – 80 polja; 0,50 mm – 50; 0,60 mm – 35; 0,65 mm – 30.\n- **Ki-67**: procenat pozitivnih tumorskih ćelija u području najvećeg obeležavanja („hot spot”); metoda nije standardizovana. Procena „od oka” je prihvatljiva za većinu tumora, ali za vrednosti blizu granice preporučuje se ručno brojanje na odštampanoj slici hot spota; brojati **najmanje 500 ćelija** (navesti ako ih je manje).\n- Gradus prema Ki-67 je obično viši nego prema mitozama; ako su urađena oba, važi **viši**.\n- Mala grupa dobro diferentovanih NET ima **Ki-67 > 20 %** (mitoze obično < 20/10 HPF): po SZO 2010 bili su „G3 karcinomi”, ali imaju morfologiju dobro diferentovanih tumora, lošiju prognozu od G2, ali bolju od slabo diferentovanih karcinoma, nemaju njihove genetske promene i slabije odgovaraju na hemioterapiju platinom. Po SZO 2019/2022 i AJCC verziji 9 to su **dobro diferentovani NET, G3**.\n- **Gradiranje GEP-NET**: **G1** – mitoze < 2 / 2 mm², Ki-67 < 3 %; **G2** – 2–20 / 2 mm², 3–20 %; **G3** – > 20 / 2 mm², > 20 %."
+  },
+  "F": {
+   "title": "Veličina tumora",
+   "text": "- U celom digestivnom traktu veličina **> 2,0 cm** nosi veći rizik nodalnih metastaza.\n- Kod duodenalnih NET nodalne metastaze se javljaju u oko **3 %** tumora < 1 cm, **13 %** tumora 1–2 cm i **40 %** tumora > 2 cm.\n- **Gastrinomi** duodenuma često metastaziraju u čvorove i kada su < 1 cm; i **ampularni** NET mogu metastazirati pri manjoj veličini."
+  },
+  "G": {
+   "title": "Margine",
+   "text": "- Pored proksimalne i distalne margine, kod duodenuma **nepotpuno ili nimalo pokrivenih peritoneumom** procenjuje se **cirkumferentna (radijalna) margina** – adventicijalna mekotkivna površina najbliža najdubljem prodoru tumora, nastala tupom ili oštrom disekcijom. Navesti rastojanje tumora do nje.\n- Margina je **pozitivna** ako je tumor na obojenoj neperitonealizovanoj površini – i direktnim širenjem i u limfnom čvoru (ako je pozitivnost samo zbog tumora u čvoru, to posebno navesti).\n- Kod segmenata **potpuno pokrivenih peritoneumom** jedina relevantna cirkumferentna margina je **mezenterična**; njenu zahvaćenost navesti i kada tumor ne probija serozu.\n- **Pankreatoduodenektomija**: neperitonealizovana površina **uncinatnog nastavka** (uncinatna, retroperitonealna ili margina gornje mezenterične arterije) je donje-zadnja margina – uzeti presek upravan na mesto najbližeg pristupa tumora. Margine **pankreasa** i **zajedničkog žučnog voda** uzeti kao potpune en face preseke."
+  },
+  "H": {
+   "title": "pTNM klasifikacija",
+   "text": "- Preporučuje se AJCC/UICC TNM sistem za NET duodenuma i ampule.\n- pT zahteva resekciju primarnog tumora (ili biopsiju dovoljnu za najvišu pT kategoriju), pN uklanjanje čvorova dovoljno za potvrdu metastaze, a pM mikroskopski pregled udaljene lezije. Patološki stadijum se može dodeliti i bez potpunog uklanjanja tumora ako se mikroskopski potvrde najviše T i N kategorije ili M1.\n- **Deskriptori**: sufiks **(m)** – više primarnih tumora u istom organu (ili broj tumora, npr. pT3(4)); prefiks **y** – posle neoadjuvantne terapije (opisuje tumor u tom trenutku, ne pre terapije); **r** – recidiv posle perioda bez bolesti; **a** – stadijum na obdukciji. Ne menjaju stadijumsku grupu.\n- Kod više tumora T kategorija se dodeljuje prema **najvećem**.\n- **N – duodenum**: duodenalni, hepatični, pankreatikoduodenalni, infrapilorični, gastroduodenalni, pilorični, gornji mezenterični i perikoledohalni čvorovi.\n- **N – ampula**: gornji (iznad glave i tela pankreasa), donji (ispod glave i tela), prednji (prednji pankreatikoduodenalni, pilorični, proksimalni mezenterični) i zadnji (zadnji pankreatikoduodenalni, perikoledohalni, proksimalni mezenterični).\n- **M**: najčešće mesto metastaza je **jetra**; vanjetrene metastaze (pluća, jajnik, peritoneum, kost) su retke. Zahvaćenost celijačnih, paraaortnih i drugih neregionalnih čvorova je **M1**. Po AJCC verziji 9: **M1a** – samo jetra, **M1b** – samo van jetre, **M1c** – i jetra i van jetre."
+  },
+  "I": {
+   "title": "Dodatni nalazi",
+   "text": "- **Psamomska tela** su česta u duodenalnim NET, naročito periampularnim koji eksprimiraju somatostatin i povezani su sa neurofibromatozom tip 1."
+  }
+ },
+ "provera": {
+  "D": "„kompozitni gangliocitom/neurom i NET (CoGNET)” – proveriti uobičajen srpski naziv."
+ }
+}

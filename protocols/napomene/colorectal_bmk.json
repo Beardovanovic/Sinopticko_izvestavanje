@@ -1,0 +1,38 @@
+{
+ "protocol": "colorectal_bmk",
+ "cap_file": "ColoRectal.Bmk_1.3.0.0.REL_CAPCP.docx",
+ "status": "pregledano",
+ "notes": {
+  "A": {
+   "title": "Testiranje MMR: MSI i imunohistohemija",
+   "text": "- Otkrivanje defektnog **MMR** važno je za **Lynchov sindrom** (HNPCC; oko 2–3 % kolorektalnih karcinoma), sa posledicama za lečenje bolesnika i porodice. **MSI** testiranje je isplativ skrining. Tumor **MSI-H** može ukazivati na germinativnu mutaciju *MLH1, MSH2, MSH6, PMS2* ili promenu *EPCAM*; posle genetskog savetovanja može se tražiti nasledni uzrok.\n- MSI-H je češći kod **sporadičnih** karcinoma (oko 15 %), obično zbog **hipermetilacije promotora *MLH1***. Ograničavanje testiranja na rizične grupe (< 50 godina, porodična anamneza) povećava specifičnost, ali smanjuje osetljivost.\n- MSI se radi sa najmanje **5 markera**; ranije NIH panel (3 dinukleotidna + 2 mononukleotidna), danas se prednost daje **mononukleotidnim** (često komercijalni panel od 5 mononukleotidnih markera). MSI-L: 1 marker (1–29 %); MSI-H: ≥ 2 markera (≥ 30 %).\n- Ako IHH nije rađena, preporučiti je kod MSI-H (ukazuje na verovatan gen). Kod **neslaganja** MSI i IHH proveriti da li je korišćen isti uzorak; MSI-H može izostati kod germinativne mutacije ***MSH6***. Očuvana ekspresija sva 4 proteina ne isključuje potpuno Lynch (oko 5 % porodica ima missense mutaciju, naročito *MLH1*, sa očuvanom antigenošću).\n- **Tumačenje IHH**: svaka nuklearna reakcija u tumoru = **očuvana** ekspresija (često mrljasta). Gubitak se tumači samo ako je pozitivna **unutrašnja kontrola** (stroma, zapaljenske ćelije, neneoplastični epitel).\n  - gubitak **MLH1 i PMS2** – Lynch ili metilacija promotora; indikovano testiranje metilacije *MLH1* i/ili ***BRAF* V600E** (prisustvo govori za sporadičan tumor; odsustvo oba – moguć Lynch, germinativno testiranje *MLH1*);\n  - gubitak **MSH2 i MSH6** – velika verovatnoća Lyncha (*MSH2*, zatim *MSH6*);\n  - samo **MSH6** ili samo **PMS2** – velika verovatnoća Lyncha (odgovarajući gen). PMS2 je samostalno značajan samo uz očuvan MLH1, MSH6 slično uz MSH2.\n- Postoje izuzeci – rezultate ne tumačiti izolovano; preporučuje se klinička korelacija i genetsko savetovanje.\n- **Zamke**: nukleolarno bojenje ili potpun gubitak MSH6 opisani posle **radio- ili hemioterapije**; značajno smanjenje MSH6 kod sekundarnih somatskih mutacija u MLH1/PMS2-deficijentnim tumorima."
+  },
+  "B": {
+   "title": "Hipermetilacija promotora *MLH1* i mutacija *BRAF*",
+   "text": "- Defektni MMR kod sporadičnog karcinoma najčešće nastaje **hipermetilacijom promotora *MLH1*** (epigenetsko utišavanje). Mutacija ***BRAF* V600E** nalazi se u do 70 % takvih tumora i povezana je sa slabim odgovorom na anti-EGFR terapiju (cetuksimab, panitumumab).\n- *BRAF* V600E se nalazi u sporadičnim MSI-H tumorima, ali ne i u karcinomima Lynchovog sindroma sa mutacijom *MLH1/MSH2* (opisan je kod nosilaca monoalelske mutacije *PMS2*).\n- Testiranje metilacije *MLH1* i/ili *BRAF* V600E pre germinativnog testiranja (kod MSI-H i gubitka MLH1) je isplativ način da se izdvoje sporadični tumori."
+  },
+  "C": {
+   "title": "Analiza mutacija *RAS*",
+   "text": "- Mutacija ***KRAS*** je povezana sa izostankom odgovora na anti-EGFR terapiju (cetuksimab, panitumumab). Svi bolesnici sa **stadijumom IV** koji su kandidati za anti-EGFR terapiju treba da budu testirani.\n- Anti-EGFR terapija se ne preporučuje kod mutacija *KRAS* kodona **12, 13 ili 61** (za kodon 146 podaci su nedovoljni). Mutacija ***NRAS*** ima sličan uticaj – zato široki paneli obuhvataju kodone 12, 13, 61 i 146 oba gena."
+  },
+  "D": {
+   "title": "Analiza mutacija *PIK3CA*",
+   "text": "- Mutacije *PIK3CA* aktiviraju put PI3K-PTEN-AKT (nizvodno od EGFR i RAS-RAF-MAPK); povezane su sa mutacijom *KRAS* i MSI, a kod resektabilnog stadijuma I–III i sa lošijim preživljavanjem (možda samo kod *KRAS* divljeg tipa).\n- Povezanost sa rezistencijom na anti-EGFR terapiju je nedosledna. Više od 95 % mutacija je u egzonima **1, 9 i 20**; po jednom konzorcijumu samo mutacije **egzona 20** predviđaju izostanak efekta cetuksimaba kod *KRAS* divljeg tipa, a egzona 9 nemaju nezavisan efekat. Potrebno je više studija."
+  },
+  "E": {
+   "title": "Analiza *PTEN*",
+   "text": "- Uloga gubitka **PTEN** u prognozi i terapiji nije jasna; gubitak ekspresije (IHH) možda je povezan sa izostankom koristi od cetuksimaba. Javlja se zajedno sa mutacijama *KRAS, BRAF, PIK3CA*; učestalost 19–36 %.\n- Podaci se ne poklapaju između primarnog tumora i metastaza, a **standardizovana IHH metoda ne postoji**."
+  },
+  "F": {
+   "title": "HER2",
+   "text": "- Prekomerna ekspresija **HER2** postoji u oko **2 %** kolorektalnih karcinoma, uglavnom isključivo u odnosu na mutacije *RAS/RAF* (do 5 % tumora *KRAS* divljeg tipa). NCCN (2021) preporučuje testiranje svih **metastatskih** karcinoma kolona (osim poznatih *RAS/RAF* mutiranih).\n- Studije faze II dvojne anti-HER2 terapije (trastuzumab + lapatinib ili pertuzumab, ili trastuzumab-derukstekan) pokazale su odgovor u 15–45 %; NCCN ih navodi kao mogućnost prve linije (kod bolesnika koji nisu za intenzivnu terapiju) ili druge i dalje linije.\n- Kriterijumi pozitivnosti se razlikuju među studijama: **HERACLES** – IHH **3+ u ≥ 50 %** ćelija ili amplifikacija ISH u ≥ 50 % ćelija kod IHH 2+; **MyPathway** i **DESTINY** – blaži kriterijumi prema smernici CAP/ASCP/ASCO 2016 za gastroezofagealni adenokarcinom, sa sličnom efikasnošću. MyPathway je uključivao i povećan broj kopija ili aktivirajuće mutacije (NGS dobro korelira sa IHH). **Navesti korišćeni sistem bodovanja.**"
+  },
+  "G": {
+   "title": "Način disekcije tkiva",
+   "text": "- Navesti način disekcije (i test, ako se metode razlikuju): **laserska mikrodisekcija**; **ručna pod mikroskopom** (patolog označi tumor na H&E preparatu); **ručna bez mikroskopa**; **izbušeni cilindar iz bloka**; **ceo presek** bez obogaćivanja tumorom.\n- Navesti i procenat tumorskih ćelija u uzorku."
+  }
+ },
+ "provera": {
+  "A": "„unutrašnja kontrola” (internal control); „mrljasto” (patchy) bojenje."
+ }
+}

@@ -1,0 +1,55 @@
+{
+ "protocol": "bileductph",
+ "cap_file": "BileDuctPH_4.4.0.0.REL_CAPCP.docx",
+ "status": "pregledano",
+ "notes": {
+  "A": {
+   "title": "Primena protokola",
+   "text": "- Tumori žučnih puteva dele se na **intrahepatične, perihilarne i distalne**. **Perihilarni** zahvataju bifurkaciju hepatičnog voda ili ekstrahepatični deo proksimalno od ušća cističnog voda; tumori između spoja cističnog i zajedničkog hepatičnog voda i Faterove ampule su **distalni**.\n- Protokol važi samo za perihilarne karcinome – ne za intrahepatične, distalne, ampularne ni dobro diferentovane NET. Karcinomi **cističnog voda** stadijumiraju se zajedno sa karcinomima **žučne kese**.\n- **Bismuth-Corlette** klasifikacija (tip IV ima najlošiji ishod):\n  - **I** – samo zajednički hepatični vod, ispod spoja desnog i levog;\n  - **II** – zahvata spoj desnog i levog hepatičnog voda;\n  - **IIIa / IIIb** – tip II uz širenje u desne / leve vodove drugog reda;\n  - **IV** – širenje u desne i leve vodove drugog reda."
+  },
+  "B": {
+   "title": "Holedohusna cista",
+   "text": "- Karcinom može nastati u **holedohusnoj cisti** (urođena cistična dilatacija ili duplikacija voda), često uz pankreatobilijarnu malfunkciju; u cisti mogu biti kamenci. Histološki se klasifikuje kao karcinomi kese/vodova.\n- Ako se na prvim presecima nađe displazija ili karcinom in situ, pregledati **više dodatnih preseka** da bi se isključila invazija na drugim mestima ciste."
+  },
+  "C": {
+   "title": "Histološki tip",
+   "text": "- Preporučuje se klasifikacija **SZO** (5./6. izdanje), uz mogućnost drugih sistema. Po SZO, naziv **holangiokarcinom** rezerviše se za karcinome **intrahepatičnih** vodova.\n- **Intraduktalne neoplazme** sa invazijom imaju relativno povoljnu prognozu; karcinom **prstenastih ćelija**, slabo diferentovani **NEC** i **nediferentovani** karcinom – lošiju."
+  },
+  "D": {
+   "title": "Histološki gradus",
+   "text": "- Predlaže se gradiranje adenokarcinoma prema udelu žlezda: **G1** – dobro diferentovan (> 95 % žlezda); **G2** – umereno (50–95 %); **G3** – slabo (< 50 %); **GX** – ne može se proceniti.\n  - G1 – samo žlezde ili < 5 % solidnog/trabekularnog rasta; G2 – 5–50 % solidnog rasta; G3 – 50–100 % solidnog rasta.\n- Retki **skvamozni** karcinom gradira se kao dobro, umereno ili slabo diferentovan; pri neujednačenoj diferencijaciji beleži se **najviši** gradus.\n- Karcinom **prstenastih ćelija** je po dogovoru G3. **Nediferentovani** karcinom (bez žlezdane, skvamozne ili neuroendokrine diferencijacije) nije obuhvaćen AJCC gradusom; gradiranje se ne primenjuje na slabo diferentovane **NEC**."
+  },
+  "E": {
+   "title": "Veličina invazivnog karcinoma uz intraduktalnu i mucinoznu cističnu neoplazmu",
+   "text": "- Invazivna komponenta u **intraduktalnim neoplazmama** (intraduktalna papilarna, intraduktalna onkocitna papilarna, intraduktalna tubulopapilarna) i u **mucinoznoj cističnoj neoplazmi** može biti jednožarišna ili višežarišna.\n- Kod višežarišne invazije navesti: veličinu **najvećeg žarišta**, **zbirnu** veličinu svih invazivnih žarišta i/ili **procenat** invazivnog tumora u odnosu na makroskopsku veličinu tumora. Za pT se koristi **najdublje** invazivno žarište."
+  },
+  "F": {
+   "title": "Limfovaskularna i perineuralna invazija",
+   "text": "- Perineuralna i limfna invazija su česte kod karcinoma ekstrahepatičnih žučnih puteva (ređe kod ranih – oko 11 %) i u univarijantnim analizama nepovoljne – treba ih posebno proceniti.\n- Perineuralna invazija pomaže u razlikovanju karcinoma od neneoplastičnih žlezda, ali **oprez kod PSC**: opisane su benigne hiperplastične intramuralne žlezde uz nerve."
+  },
+  "G": {
+   "title": "Efekat terapije",
+   "text": "- Odgovor tumora na prethodnu hemio- ili radioterapiju treba navesti. Predlaže se (modifikovana Ryanova) skala regresije:\n  - **0** – nema vijabilnih ćelija karcinoma (kompletan odgovor);\n  - **1** – pojedinačne ćelije ili retke male grupe ćelija (skoro kompletan odgovor);\n  - **2** – rezidualni karcinom sa jasnom regresijom, ali više od pojedinačnih ćelija/retkih grupa (delimičan odgovor);\n  - **3** – opsežan rezidualni karcinom bez jasne regresije (slab ili nikakav odgovor).\n- Velika jezera **acelularnog mucina** posle hemioradioterapije **ne smatrati** rezidualnim tumorom.\n- Protokol ne isključuje druge sisteme procene odgovora.\n- Za **ypT** se koristi samo veličina/obim **vijabilnog** tumora (zbir vijabilnih žarišta), uz kombinovanu makroskopsku i mikroskopsku procenu.\n- Trostepena modifikacija bolje korelira sa ishodom: 0 – bez rezidualnog karcinoma; 1 – minimalni rezidualni karcinom (< 5 %); 2 – ≥ 5 % rezidualnog karcinoma."
+  },
+  "H": {
+   "title": "Margine",
+   "text": "- Lokoregionalni recidiv je obično prvo mesto povratka bolesti (do **59 %** bolesnika sa perihilarnim karcinomom); povezan je sa tumorom na **proksimalnoj/distalnoj** margini voda ili duž **mekotkivne** margine u portnoj regiji, zbog uzdužnog širenja duž zida, perineuralne i limfovaskularne invazije.\n- Potpuna resekcija sa mikroskopski negativnim marginama je važan nezavisni prediktor: petogodišnje preživljavanje raste sa oko 10 % (svi bolesnici) na oko 30 % (negativne margine).\n- Tumori su često **multifokalni** – na margini mogu biti mikroskopska žarišta karcinoma ili intraepitelne neoplazije iako je glavna masa uklonjena. Na smrznutim presecima procena može biti otežana zapaljenjem i reaktivnim promenama površinskog epitela ili intramuralnih mukoznih žlezda.\n- Ako su margine slobodne, izmeriti udaljenost tumora od **najbliže** margine.\n- Pregledati i **žučnu kesu** – moguć je sinhroni karcinom kese."
+  },
+  "I": {
+   "title": "pTNM klasifikacija",
+   "text": "- Hirurška resekcija je najefikasnija terapija; prognoza najbolje zavisi od stadijuma, a nodalne metastaze ukazuju na lošiji ishod. Preporučuje se AJCC/UICC TNM sistem; važi i za tumore u holedohusnim cistama.\n- pT zahteva resekciju primarnog tumora (ili biopsiju dovoljnu za najvišu pT kategoriju), pN uklanjanje čvorova dovoljno za potvrdu metastaze, a pM mikroskopski pregled udaljene lezije. Patološki stadijum se može dodeliti i bez potpunog uklanjanja tumora ako se mikroskopski potvrde najviše T i N kategorije ili M1.\n- **Deskriptori**: sufiks **(m)** – više primarnih tumora u istom organu; prefiks **y** – posle neoadjuvantne terapije (opisuje tumor u tom trenutku, ne pre terapije); **r** – recidiv posle perioda bez bolesti; **a** – stadijum na obdukciji.\n\n**T kategorija**\n- **Tis** obuhvata bilijarnu intraepitelnu neoplaziju visokog stepena (**BilIN-3**), intraduktalne neoplazme (papilarnu, tubulopapilarnu, onkocitnu papilarnu) sa displazijom visokog stepena i mucinoznu cističnu neoplazmu sa displazijom visokog stepena. Izraz „karcinom in situ” zadržava se za registar. Za neinvazivne intraduktalne i mucinozne cistične neoplazme sinoptički izveštaj nije obavezan.\n- Kod višežarišne invazije pT se određuje prema **najdubljem** žarištu (videti napomenu E).\n- Zid proksimalnih vodova ima malo glatkog mišića, pa je dubinu invazije teško proceniti (nema jasnih granica, zapaljenje i dezmoplazija remete strukturu). Predloženo je merenje dubine invazije od bazalne lamine normalnog epitela, ali to za perihilarnu lokalizaciju **još nije usvojeno** za stadijumiranje.\n- **pT1** – ograničen na vod (do mišićnog sloja ili fibroznog tkiva); **pT2a** – kroz zid u okolno masno tkivo; **pT2b** – direktno u susedni **parenhim jetre** (diskontinuirano ili udaljeno zahvatanje jetre je **metastaza**); **pT3** – jednostrane grane portne vene ili hepatične arterije; **pT4** – glavna portna vena ili njene obe grane, zajednička hepatična arterija, ili jednostrani bilijarni radikali drugog reda uz kontralateralnu portnu venu/hepatičnu arteriju. Zahvatanje krvnih sudova i radikala drugog reda obično se određuje **radiološki**, osim kada je deo vene resekovan i označen. Invazija limfnih ili malih venskih kanala ne menja T.\n\n**N kategorija**\n- **Regionalni čvorovi**: hilusni, duž cističnog voda, zajedničkog žučnog voda, hepatične arterije i portne vene, i zadnji pankreatikoduodenalni. **N1** – 1–3 pozitivna čvora; **N2** – ≥ 4 (određuje se **brojem**, ne lokalizacijom).\n- Čvorovi distalno od hepatoduodenalnog ligamenta su **udaljene metastaze**. Anatomska podela nije potrebna, ali posebno poslate čvorove prijaviti zasebno.\n- Rutinski se koriste samo makroskopski pregled i histologija; višestruki nivoi i IHH za mikrometastaze/izolovane ćelije **ne preporučuju se** rutinski."
+  },
+  "J": {
+   "title": "Dodatni nalazi",
+   "text": "- Hronična zapaljenja žučnih puteva povećavaju rizik od karcinoma. Na Zapadu je najčešći faktor rizika **primarni sklerozirajući holangitis (PSC)** – multifokalne strikture i zapaljenje; bolesnici sa PSC imaju rizik od **multifokalnih** karcinoma.\n- **Pankreatobilijarna malfunkcija** (dugačak zajednički kanal ili spajanje proksimalno od Oddijevog sfinktera) dovodi do refluksa pankreasnog soka i povećava rizik od karcinoma žučnih puteva i žučne kese. Rizik nosi i **nisko spajanje (nisko ušće) cističnog voda**.\n- U Japanu i jugoistočnoj Aziji češći faktor je **hepatolitijaza** zbog rekurentnog piogenog holangitisa; povezani su i paraziti ***Clonorchis sinensis*** i ***Opisthorchis viverrini***."
+  },
+  "K": {
+   "title": "Dopunske analize",
+   "text": "- **MMR imunohistohemija** i/ili **MSI** testiranje su sada ključni ne samo za otkrivanje Lynchovog sindroma, već i za otkrivanje **dMMR** tumora, jer su inhibitori kontrolnih tačaka odobreni za sve maligne tumore bez obzira na tip i lokalizaciju. NCCN predlaže testiranje adenokarcinoma tankog creva, želuca, pankreasa i bilijarnog trakta.\n- Terapija usmerena na **HER2** proširila se i na druge GI karcinome; HER2 testiranje kod uznapredovalih GI karcinoma je sve češće, ali standardizovani kriterijumi za negastrične karcinome nedostaju (postoje za kolorektalni; u studijama su korišćeni ASCO/CAP kriterijumi za želudac). **Navesti koji su kriterijumi korišćeni.**\n- Detalji su u CAP protokolu za biomarkere."
+  }
+ },
+ "provera": {
+  "I": "„bilijarni radikali drugog reda” (second-order biliary radicals).",
+  "J": "„pankreatobilijarna malfunkcija” (pancreatobiliary maljunction) – proveriti uobičajen srpski termin."
+ }
+}

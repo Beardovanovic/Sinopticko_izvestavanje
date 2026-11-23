@@ -1,0 +1,50 @@
+{
+ "protocol": "gist_bmk",
+ "cap_file": "GIST.Bmk_1.2.0.0.REL_CAPCP.docx",
+ "status": "pregledano",
+ "notes": {
+  "A": {
+   "title": "Nomenklatura u izveštaju",
+   "text": "- Dosledna nomenklatura mutacija je neophodna; koristiti preporuke **HGVS**, a uz genomske koordinate navesti i promenu na nivou **proteina**.\n- **DNK**: A, G, C, T (npr. c.957A>T); **RNK**: a, g, c, u (npr. r.957a>u); **protein**: troslovni kod aminokiselina, X = stop kodon (npr. p.Glu78Gln).\n- Primeri tipova varijanti: supstitucija c.123A>G; delecija c.123delA ili c.586_591del6; duplikacija c.123dupA; insercija c.123_124insC; pomeranje okvira p.Arg83fs ili p.Arg83SerfsTer15; delecija/insercija („indel”) c.112_117delAGGTCAinsTG."
+  },
+  "B": {
+   "title": "Imunohistohemija",
+   "text": "- Zbog efikasne terapije inhibitorima kinaza važno je razlikovati GIST od imitatora (**lejomiom, lejomiosarkom, švanom, dezmoidna fibromatoza**). Početni panel: **CD117 (KIT), DOG1 (ANO1), dezmin i S100**.\n- GIST je pozitivan na **KIT (95 %)** i/ili **DOG1 (> 99 %)**. KIT je obično jak i difuzan, ali može biti fokalan; čest je **tačkasti perinuklearni**, ređe membranski obrazac – obrasci ne koreliraju sa mutacijom ni odgovorom na terapiju. KIT-negativni/DOG1-pozitivni GIST su uglavnom želudačni ili vanvisceralni i gotovo uvek imaju mutaciju ***PDGFRA***.\n- Ostalo: CD34 oko 70 %, SMA 30–40 %, S100 oko 5 % (fokalno), dezmin oko 5 % (fokalno), keratin 1–2 % (slabo). **PanTrk** može biti pozitivan bez fuzije *NTRK* – **ne preporučuje se** kod GIST.\n- **SDH** (podjedinice SDHA, SDHB, SDHC, SDHD) – promena bilo koje dovodi do **gubitka SDHB** imunohistohemijski. **SDH-deficijentni GIST**: mlađi bolesnici, želudac, češće žene, multifokalnost, pleksiformni/multinodularni rast, česte nodalne metastaze, epiteloidna morfologija; *KIT/PDGFRA* divlji tip. Polovina do dve trećine ima germinativnu mutaciju *SDHx* (najčešće *SDHA*); značajan deo ostalih ima **hipermetilaciju promotora *SDHC*** (naročito Carneyjeva trijada).\n- Preporučuje se da se **svi želudačni GIST** testiraju na gubitak SDH – najbolje **SDHB** (gubi se u svim SDH-deficijentnim). Gubitak **SDHA** specifično ukazuje na mutaciju *SDHA* (oko 30 % SDH-deficijentnih). Bolesnike sa SDH-deficijentnim GIST uputiti na **genetsko savetovanje**.\n- **DOG1** ne zavisi od mutacionog statusa i koristan je za otkrivanje KIT-negativnih GIST."
+  },
+  "C": {
+   "title": "Molekularna analiza",
+   "text": "- Oko **75 %** GIST ima aktivirajuće mutacije ***KIT***, a oko **10 %** ***PDGFRA***; mutacije su u „vrućim tačkama” – *KIT* egzoni **9, 11, 13, 17**, *PDGFRA* egzoni **12, 14, 18**. Oko 10–15 % nema ni jednu.\n- NCCN preporučuje analizu *KIT/PDGFRA* kod neresektabilnih i metastatskih GIST kada se razmatraju inhibitori tirozin-kinaze (TKI); razmotriti i kod primarne bolesti, naročito visokog rizika. Moguća je na parafinskom tkivu. Pri dugotrajnom imatinibu nastaju **sekundarne mutacije rezistencije** (najčešće *KIT* egzoni 13, 14, 17, 18).\n- Molekularno se razlikuju **SDH-kompetentni (92–95 %)** – mutacije *KIT*, *PDGFRA*, *NF1* (2–6 %), *BRAF* (≤ 1 %), retko fuzije *FGFR1* ili *BRAF* – i **SDH-deficijentni (5–8 %)** GIST; oba mogu biti sporadični ili porodični. Retko: *PIK3CA*, fuzije *NTRK* (neki su možda „ne-GIST”), *RAS*.\n- Većina **pedijatrijskih** GIST nastaje u **Carneyjevoj trijadi** (SDH-deficijentni GIST, plućni hondrom, vannadbubrežni paragangliom; obično metilacija *SDHC*) ili **Carney-Stratakisovom sindromu** (GIST i paragangliom, germinativna *SDHx*). Germinativne *SDHx* mutacije daju i SDH-deficijentni karcinom bubrega i tumore hipofize.\n- **TKI odobreni za GIST**: imatinib, sunitinib, **avapritinib** (posebno *PDGFRA* D842V), regorafenib, ripretinib. SDH-deficijentni GIST su obično rezistentni na imatinib, ali mogu odgovoriti na sunitinib. Mutacioni status utiče na izbor leka.\n- Fuzije *NTRK* su vrlo retke; 10–15 % tumora može biti pan-TRK pozitivno bez fuzije – za otkrivanje fuzija bolji su **NGS ili FISH**."
+  },
+  "D": {
+   "title": "Analiza mutacija *KIT*",
+   "text": "- Najčešće su mutacije jukstamembranskog domena – **egzon 11** (dve trećine GIST): delecije u okviru čitanja, supstitucije, insercije. **Delecije** (naročito kodoni 557 i/ili 558) povezane su sa kraćim preživljavanjem bez progresije i ukupnim preživljavanjem. Većina GIST sa mutacijom egzona 11 je u želucu.\n- **Egzon 9** (ekstracelularni domen; 7–10 %, najčešće insAY502-503): pretežno tanko crevo, smanjena osetljivost na imatinib – prevazilazi se **većom dozom**.\n- Primarne mutacije egzona **17** (aktivaciona petlja) i **13** (vezivanje ATP) su retke (oko 1 %), uglavnom supstitucije; egzon **8** izuzetno retko (0,15 %).\n- **Sekundarne mutacije rezistencije** nastaju najčešće kod tumora sa primarnom mutacijom egzona 11, u egzonima kinaznog domena (**13, 14, 17, 18**)."
+  },
+  "E": {
+   "title": "Analiza mutacija *PDGFRA*",
+   "text": "- Više od 80 % KIT-negativnih GIST ima mutaciju *PDGFRA*. Većina nastaje u **želucu**, sa **epiteloidnom** ili mešanom morfologijom, često sa miksoidnom stromom; rizik od recidiva je manji.\n- Mutacije su u egzonima **12** (jukstamembranski), **14** (vezivanje ATP) i **18** (aktivaciona petlja) – supstitucije i delecije.\n- Mutacija ***PDGFRA* D842V** (egzon 18, najčešća) daje **primarnu rezistenciju na imatinib** (indikacija za avapritinib)."
+  },
+  "F": {
+   "title": "Analiza mutacija *BRAF*",
+   "text": "- Aktivirajuća mutacija ***BRAF* V600E** nađena je u malom delu (oko 7 %) GIST divljeg tipa za *KIT/PDGFRA*: češće u tankom crevu, kod žena srednjih godina, sa visokim mitotskim indeksom i ranim metastazama.\n- Primarno su rezistentni na imatinib, ali mogu odgovoriti na **inhibitore BRAF**."
+  },
+  "G": {
+   "title": "Analiza mutacija *SDHA/B/C/D*",
+   "text": "- SDH kompleks (mitohondrijski kompleks II) učestvuje u Krebsovom ciklusu i respiratornom lancu. Oko 5 % GIST (bez mutacija *KIT/PDGFRA*) nastaje zbog disfunkcije SDH; oko polovina bolesnika ima **germinativnu** mutaciju jedne podjedinice.\n- Najčešće su inaktivirajuće mutacije ***SDHA*** (oko 30 % SDH-deficijentnih). Zahvaćeni egzoni: *SDHA* 2, 3, 5–11, 13, 14; *SDHB* 1–4, 6, 7; *SDHC* 1, 4, 5; *SDHD* 4 i 6. Većinom supstitucije, ali i delecije, mutacije mesta iskrajanja, pomeranja okvira i duplikacije."
+  },
+  "H": {
+   "title": "Analiza mutacija *NF1*",
+   "text": "- **Neurofibromatoza tip 1** – autozomno dominantna: café-au-lait mrlje, Lischovi čvorići, pegavost, multipli neurofibromi. GIST se javlja kod 3–7 % bolesnika, na podlozi **hiperplazije Cajalovih ćelija**, obično u **duodenumu** i često multipli.\n- Iako gotovo nikad nemaju mutacije *KIT/PDGFRA*, njihovo testiranje se preporučuje kada se razmatra sistemska terapija."
+  },
+  "I": {
+   "title": "Analiza fuzija *FGFR1* i *BRAF*",
+   "text": "- Retki GIST bez uobičajenih pokretača (divlji tip *KIT, PDGFRA, SDHx, NF1*) mogu imati fuzije ***FGFR1*** ili ***BRAF***; njihovo otkrivanje može uticati na terapiju."
+  },
+  "J": {
+   "title": "Analiza fuzija *NTRK*",
+   "text": "- Fuzije *NTRK* u GIST su izuzetno retke. Za njihovo otkrivanje prednost imaju **NGS ili FISH** u odnosu na pan-TRK imunohistohemiju."
+  }
+ },
+ "provera": {
+  "D": "„u okviru čitanja” (in-frame); „mesto iskrajanja” (splice site) u napomeni G."
+ }
+}

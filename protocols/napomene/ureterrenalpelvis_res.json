@@ -1,0 +1,47 @@
+{
+ "protocol": "ureterrenalpelvis_res",
+ "cap_file": "UreterRenalPelvis.Res_2.4.0.0.REL.CAPCP.docx",
+ "status": "pregledano",
+ "notes": {
+  "A": {
+   "title": "Procedura i uzorkovanje",
+   "text": "- Relevantna anamneza je važna za tumačenje svih uzoraka gornjeg urinarnog trakta (pijelon i ureter). Kamenci, nedavne procedure, infekcije ili opstrukcija mogu uticati na tumačenje nasumičnih biopsija kod hematurije.\n- Navesti ranije dijagnostikovane neoplazme (tip, primarna lokalizacija, gradus). Primarni tumori mogu biti povezani sa **Lynchovim sindromom (HNPCC)**. Tumori pijelona su češći kod osoba koje zloupotrebljavaju **analgetike** (analgetska nefropatija, papilarna nekroza).\n- Opisati prethodnu terapiju (sistemska ili intravezikalna hemioterapija, imunoterapija, zračenje). Kod citologije urina navesti način i datum uzimanja; citologija uretera ili pijelona može se preceniti ako mesto uzorkovanja nije navedeno.\n- **Ureterektomija**: izmeriti dužinu i prečnik, palpacijom i pregledom tražiti masu; uzeti proksimalnu i distalnu poprečnu marginu, obojiti spoljnu površinu, otvoriti uzdužno i pregledati sluznicu. Posle fiksacije u 10 % formalinu uzeti preseke koji pokazuju **najdublju invaziju**; najmanje jedan presek nezahvaćenog uretera.\n- **Radikalna nefroureterektomija sa manžetnom bešike**: obojiti spoljnu površinu, otvoriti ureter uzdužno; dokumentovati odnos tumora prema parenhimu bubrega, peripelvičnom masnom tkivu, najbližoj margini mekog tkiva i ureteru; uzeti makroskopski neupadljiv bubreg, pijelon i ureter. Važna urotelna margina je **manžetna bešike** – najbolje posle fiksacije, upravnim presecima sa susednim ureterom."
+  },
+  "B": {
+   "title": "Histološki tip",
+   "text": "- Kao u mokraćnoj bešici, velika većina (> 95 %) karcinoma pijelona i uretera je **urotelnog** porekla. Benigni tumori su uključeni u klasifikaciju jer se kod istog bolesnika može videti spektar od benignih do malignih tumora.\n- U gornjem traktu se javlja ceo spektar invazivnog urotelnog karcinoma i njegovih podtipova. Kod mešovitih podtipova i/ili divergentne diferencijacije navesti **svaku komponentu**, uključujući primešani NEC.\n- Važno je razlikovati urotelni karcinom sa divergentnom skvamoznom, žlezdanom ili milerovskom diferencijacijom od **čistog** planocelularnog karcinoma, adenokarcinoma ili milerovskog karcinoma: po SZO 2022 za ove nazive potrebna je **čista histologija**; tumori sa prepoznatljivom papilarnom, invazivnom ili ravnom (CIS) urotelnom komponentom su urotelni karcinom sa divergentnom diferencijacijom.\n- **Lynchov sindrom** predisponira za urološke karcinome, naročito urotelni karcinom gornjeg trakta (razvija se kod do **28 %** nosilaca). Patolog treba da misli na Lynch i razmotri odgovarajuće testove tkiva (postoje novije smernice za skrining).\n- **SZO 2022 – epitelni tumori urotrakta**:\n  - *Invazivni urotelni karcinom*: konvencionalni; sa skvamoznom, žlezdanom ili trofoblastnom diferencijacijom; ugnežđeni (nested); tubularni i mikrocistični; mikropapilarni; nalik limfoepiteliomu; plazmocitoidni; džinovskoćelijski; bogat lipidima; svetloćelijski (bogat glikogenom); slabo diferentovan.\n  - *Neinvazivne urotelne lezije*: karcinom in situ; neinvazivni papilarni urotelni karcinom visokog i niskog gradusa; papilarna urotelna neoplazma niskog malignog potencijala (PUNLMP); urotelni papilom; invertni urotelni papilom.\n  - *Skvamozne*: planocelularni karcinom, verukozni karcinom, skvamozni papilom. *Žlezdane*: adenokarcinom NOS, intestinalni (enteric), mucinozni, mešoviti, prstenastih ćelija; adenokarcinom in situ; vilozni adenom. *Urahalni i divertikularni* karcinom. *Milerovog tipa*: svetloćelijski adenokarcinom, endometrioidni karcinom. *Neuroendokrine*: sitnoćelijski i krupnoćelijski NEC, mešovita neuroendokrina neoplazma, dobro diferentovani NET, paragangliom."
+  },
+  "C": {
+   "title": "Histološki gradus",
+   "text": "- Ravne intraepitelne, papilarne i invazivne lezije gradiraju se **odvojeno**. SZO 1973 je delila papilarne lezije na papilome i karcinome prelaznog epitela gradusa 1–3; konsenzus **SZO/ISUP 1998** (usvojen u SZO 2004, uz manje izmene u SZO 2016 i 2022) prognostički je validiran. Mogu se koristiti i drugi sistemi po izboru ustanove, a gradusi po SZO 2004 i 1973 mogu se navoditi istovremeno.\n- Velika većina invazivnih urotelnih karcinoma je **visokog gradusa** (invazivni niskog gradusa su retki). Podtipovi invazivnog urotelnog karcinoma se gradiraju kao visok gradus, iako se ne ponašaju kao homogena grupa. Čisti planocelularni karcinom i adenokarcinom gradiraju se prema diferencijaciji (dobro, umereno, slabo)."
+  },
+  "D": {
+   "title": "Obim invazije",
+   "text": "- Dubina invazije i patološki stadijum su najvažniji prognostički pokazatelji. Ključno je odrediti invaziju u subepitelno vezivo/laminu propriju (**T1**), mišićni sloj (**T2**) ili dalje (T3, T4).\n- Obrasci invazije su kao u bešici, osim što kod karcinoma pijelona tip zahvatanja bubrega utiče na stadijum. Važno: (1) **lamina propria ne postoji** ispod urotela renalnih papila, a tanka je duž malih čašica; (2) **muscularis mucosae praktično ne postoji** u ureteru i pijelonu – svaka invazija mišića je **pT2**.\n- Kod papilarnih tumora invazija je najčešće na **bazi**, retko u peteljci. Infiltracija lamine proprije = T1; nema prihvaćenog načina merenja dubine invazije lamine proprije. Važno je naznačiti da li je tumor mišićno-invazivan.\n- Papilarni urotelni karcinom gornjeg trakta može imati **invertni neinvazivni** rast koji potiskuje subepitelne strukture (**Ta**) – razlikovati od prave invazije.\n- Kod tumora pijelona **in situ širenje** u sabirne kanale i tubule ne menja stadijum, a invazija **parenhima bubrega** je **T3**.\n- Karcinom pijelona koji kroz bubreg invadira **perirenalno masno tkivo** = **pT4**. Bolesnici sa karcinomom gornjeg trakta se češće javljaju u višem stadijumu nego oni sa karcinomom bešike."
+  },
+  "E": {
+   "title": "Limfna i/ili vaskularna invazija",
+   "text": "- Urotelni karcinom može invadirati krvne ili limfne sudove – važan prognostički faktor. U sumnjivim slučajevima sudovi se mogu istaći IHH (**faktor VIII, CD31, CD34**); to pomaže da se razlikuje pravi limfni prostor od **artefaktnog retrakcionog** prostora oko tumorskih ćelija (čest kod invazije lamine proprije, izražen kod **mikropapilarnog** karcinoma)."
+  },
+  "F": {
+   "title": "Margine",
+   "text": "- Pažljivo navesti margine resekcije; za radijalne margine mekog tkiva navesti da li je **peritonealna površina** zahvaćena.\n- Zavisno od uzorka: radijalna hilarna margina mekog tkiva, **manžetna bešike**, ureteralne margine, margina parenhima bubrega i **Gerotine fascije**."
+  },
+  "G": {
+   "title": "Limfni čvorovi",
+   "text": "- Regionalni čvorovi se ne dobijaju uvek, ali je njihova procena važna. Iz svakog makroskopski pozitivnog čvora uzeti jedan presek; sve ostale čvorove **uzeti u celosti** (nodalna bolest može biti indikacija za adjuvantnu terapiju). Ograničeni podaci ukazuju da je ekstranodalno širenje možda klinički značajno.\n- Regionalni čvorovi **pijelona**: hilarni, parakavalni, aortni, retroperitonealni. **Uretera**: hilarni, ilijačni (zajednički, unutrašnji, spoljašnji), parakavalni, periureteralni, karlični. Zahvatanje drugih čvorova = **M1**."
+  },
+  "H": {
+   "title": "pTNM klasifikacija",
+   "text": "- Preporučuje se AJCC/UICC sistem.\n- pT zahteva resekciju primarnog tumora (ili biopsiju dovoljnu za najvišu pT kategoriju), pN uklanjanje čvorova dovoljno za potvrdu metastaze, a pM mikroskopski pregled udaljene lezije. Patološki stadijum se može dodeliti i bez potpunog uklanjanja tumora ako se mikroskopski potvrde najviše T i N kategorije ili M1.\n- **Deskriptori**: sufiks **(m)** – više primarnih tumora u istom organu; prefiks **y** – posle neoadjuvantne terapije (opisuje tumor u tom trenutku, ne pre terapije); **r** – recidiv posle perioda bez bolesti.\n- Sufiks **„is”** se može dodati bilo kojoj T kategoriji da označi pridruženi karcinom in situ.\n- **T3**: pijelon – invazija peripelvičnog masnog tkiva ili parenhima bubrega; ureter – periureteralno masno tkivo."
+  },
+  "I": {
+   "title": "Patološki nalaz u neneoplastičnom bubregu",
+   "text": "- U neneoplastičnom tkivu bubrega u nefrektomijama i nefroureterektomijama često postoje **internističke bolesti bubrega**: arterionefroskleroza (hipertenzivna nefropatija) u oko **30 %** i dijabetesna nefropatija u oko **20 %**; i trombotička mikroangiopatija, FSGS, IgA nefropatija. **> 20 % globalne glomeruloskleroze** ili uznapredovala difuzna dijabetesna glomeruloskleroza predviđaju značajan pad funkcije bubrega 6 meseci posle radikalne nefrektomije.\n- Procenu treba uraditi u svakom slučaju; po potrebi **PAS** i/ili **Jonesovo srebro**, i konsultacija nefropatologa.\n- Peritumorske promene nisu reprezentativne: neki tumori ih nemaju (npr. onkocitom), a veliki tumori često imaju široku zonu – pseudokapsula sa sklerotičnim glomerulima, tubularnom atrofijom i fibrointimalnim zadebljanjem arterija, pa zona akutnog tubularnog oštećenja od nekoliko mm. Dovoljnost tkiva procenjivati pojedinačno; razuman minimum je **5 mm** neneoplastičnog parenhima (studije su koristile 1–5 mm)."
+  }
+ },
+ "provera": {
+  "A": "„manžetna bešike” (bladder cuff)",
+  "B": "nazivi podtipova (ugnežđeni/nested, nalik limfoepiteliomu, plazmocitoidni)"
+ }
+}
