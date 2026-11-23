@@ -26,6 +26,8 @@ git switch -c moja-grana origin/release/v0.5
   mokraćna bešika (cistektomija i biopsija/TURBT), bubreg (biopsija i resekcija).
 - Peta serija (ginekološki): vagina, vulva, materica (endometrijum), ginekološki biomarkeri, jajnik/jajovod/peritoneum,
   gestacijske trofoblastne neoplazme, grlić materice (biopsija/konizacija i resekcija), sarkom materice.
+- Šesta serija (glava i vrat): koža glave i vrata, orofarinks (HPV-povezani i HPV-nezavisni sa hipofarinksom), larinks,
+  melanom sluznice, nosna duplja i sinusi, nazofarinks, usna duplja, pljuvačne žlezde (biomarkeri glave i vrata nemaju napomene).
 
 ## Nije objavljeno — Windows CI i prenosiva verzija
 

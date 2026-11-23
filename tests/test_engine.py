@@ -1219,6 +1219,8 @@ SERBIAN_NOTES = [
     "testis", "testis_rpl", "ureterrenalpelvis_bx", "ureterrenalpelvis_res", "urethra_bx", "urethra",
     "bladder", "bladder_bx_turbt", "kidney_bx", "kidney",
     "vagina", "vulva", "uterus", "gynecologic_bmk", "ovary_ft_perit", "trophoblast", "cervix_bx", "cervix", "uterus_sarc",
+    "hn_skin_cutaneous", "hn_hpv_assoc_oropharynx_res", "hn_hpv_ind_oropharynx_hypopharynx", "hn_larynx",
+    "hn_mucosalmelanoma_res", "hn_nasal", "hn_nasopharynx_res", "hn_oral", "hn_salivary_res",
 ]
 
 
