@@ -1,0 +1,58 @@
+{
+ "protocol": "bileductih",
+ "cap_file": "BileDuctIH_4.4.0.0.REL_CAPCP.docx",
+ "status": "pregledano",
+ "notes": {
+  "A": {
+   "title": "Primena protokola",
+   "text": "- Protokol važi za resekcije jetre sa **intrahepatičnim holangiokarcinomom (iCCA)**, **kombinovanim hepatocelularnim-holangiokarcinomom** i primarnim **NEC visokog gradusa**. Hepatocelularni karcinom i perihilarni karcinomi imaju zasebne TNM sisteme.\n- **Intrahepatični** vodovi se protežu od periferije jetre do vodova **drugog reda**; **perihilarni** od bifurkacije hepatičnog voda do ušća cističnog voda; **distalni** od spoja cističnog i zajedničkog hepatičnog voda do Faterove ampule."
+  },
+  "B": {
+   "title": "Histološki tip",
+   "text": "- Preporučuje se modifikovana klasifikacija **SZO**. U SAD oko 30 % primarnih malignih tumora jetre su bilijarni karcinomi.\n- iCCA se deli na tip **velikih vodova** i tip **malih vodova**:\n  - **veliki vodovi** – hilarne mase, opstruktivna holestaza, faktori rizika kao kod ekstrahepatičnih karcinoma; varijante: adenoskvamozna, mucinozna/koloidna, mukoepidermoidna, enteroblastna;\n  - **mali vodovi** – periferne, veće mase, faktori rizika kao kod HCC; varijante: holangiolocelularna, nalik malformaciji duktalne ploče, nalik limfoepiteliomu, solidno-tubulocistična.\n- **Kombinovani HCC-holangiokarcinom** mora imati i hepatocelularnu i bilijarnu diferencijaciju morfološki, potvrđenu IHH. U panel uključiti osetljive i specifične hepatocelularne markere (**arginaza-1**, uz Hep Par 1). Holangiokarcinomsku komponentu **ne** dijagnostikovati samo na osnovu CK7, CK19 i/ili MOC31 – mogu biti pozitivni u delu HCC (naročito skirozni HCC). Najpouzdanije: jasne žlezde (sa ili bez mucina), pozitivne na CK7/CK19/MOC31 i negativne na hepatocelularne markere. Može se navesti udeo komponenti; za stadijum se koristi veličina **celog** tumora.\n- Kombinovani tumor klinički liči na HCC (uzrast, pol, virusni hepatitis, ciroza), a molekularno delimično na holangiokarcinom; agresivniji je od klasičnog HCC, sa češćim recidivom posle transplantacije. AJCC 8 navodi i karcinosarkom."
+  },
+  "C": {
+   "title": "Histološki gradus",
+   "text": "- Definitivni kriterijumi nisu utvrđeni; predlaže se gradiranje po udelu žlezda: **G1** > 95 %; **G2** 50–95 %; **G3** < 49 %; **GX** – ne može se proceniti.\n- **Nediferentovani** karcinom (bez žlezdane, skvamozne ili neuroendokrine diferencijacije morfološki i/ili IHH) bolje je tako i nazvati nego holangiokarcinom; nije u AJCC shemi.\n- Za kombinovani HCC-holangiokarcinom nema posebnog gradusa – obe komponente se mogu gradirati zasebno. Shema se ne primenjuje na slabo diferentovani NEC."
+  },
+  "D": {
+   "title": "Žarišnost tumora",
+   "text": "- Uzeti preseke iz svakog većeg čvora i reprezentativne iz manjih.\n- Za stadijumiranje se **satelitski čvorovi, multifokalni primarni tumori i intrahepatične metastaze** smatraju **višestrukim tumorima**. Višestruki depoziti povezani su sa lošijim preživljavanjem."
+  },
+  "E": {
+   "title": "Veličina invazivnog karcinoma uz intraduktalnu i mucinoznu cističnu neoplazmu",
+   "text": "- Invazivna komponenta u **intraduktalnim neoplazmama** (intraduktalna papilarna, intraduktalna onkocitna papilarna, intraduktalna tubulopapilarna) i u **mucinoznoj cističnoj neoplazmi** može biti jednožarišna ili višežarišna.\n- Kod višežarišne invazije navesti: veličinu **najvećeg žarišta**, **zbirnu** veličinu svih invazivnih žarišta i/ili **procenat** invazivnog tumora u odnosu na makroskopsku veličinu tumora."
+  },
+  "F": {
+   "title": "Obrazac rasta",
+   "text": "- Tri obrasca rasta iCCA:\n  - **formira masu** (oko 60 %) – jasno ograničen čvor koji raste radijalno i infiltriše okolni parenhim;\n  - **periduktalno infiltrativni** (oko 20 %) – difuzno uzdužno širenje duž voda;\n  - **mešani** (oko 20 %).\n- Starije studije su ukazivale na lošiji ishod periduktalnog tipa, a novije na relativno povoljnu prognozu."
+  },
+  "G": {
+   "title": "Efekat terapije",
+   "text": "- Odgovor tumora na prethodnu hemio- ili radioterapiju treba navesti. Predlaže se (modifikovana Ryanova) skala regresije:\n  - **0** – nema vijabilnih ćelija karcinoma (kompletan odgovor);\n  - **1** – pojedinačne ćelije ili retke male grupe ćelija (skoro kompletan odgovor);\n  - **2** – rezidualni karcinom sa jasnom regresijom, ali više od pojedinačnih ćelija/retkih grupa (delimičan odgovor);\n  - **3** – opsežan rezidualni karcinom bez jasne regresije (slab ili nikakav odgovor).\n- Velika jezera **acelularnog mucina** posle hemioradioterapije **ne smatrati** rezidualnim tumorom.\n- Protokol ne isključuje druge sisteme procene odgovora.\n- Za **ypT** se koristi samo veličina/obim **vijabilnog** tumora (zbir vijabilnih žarišta), uz kombinovanu makroskopsku i mikroskopsku procenu.\n- Trostepena modifikacija bolje korelira sa ishodom: 0 – bez rezidualnog karcinoma; 1 – minimalni rezidualni karcinom (< 5 %); 2 – ≥ 5 % rezidualnog karcinoma."
+  },
+  "H": {
+   "title": "Margine",
+   "text": "- Procena margina zavisi od načina i obima resekcije; preporučuje se konsultacija sa hirurgom o kritičnim mestima.\n- Površina transekcije može biti velika i nepraktična za potpun pregled: makroskopski pozitivne margine potvrditi mikroskopski; ako su makroskopski slobodne, ciljano uzorkovati površinu najbližu tumorskom čvoru (u odabranim slučajevima dovoljno je adekvatno nasumično uzorkovanje).\n- Pregledati **žučne vodove na margini** (in situ karcinom ili displazija). Navesti udaljenost tumora od margine; kod više tumora – udaljenost **najbližeg**."
+  },
+  "I": {
+   "title": "pTNM klasifikacija",
+   "text": "- pT zahteva resekciju primarnog tumora (ili biopsiju dovoljnu za najvišu pT kategoriju), pN uklanjanje čvorova dovoljno za potvrdu metastaze, a pM mikroskopski pregled udaljene lezije. Patološki stadijum se može dodeliti i bez potpunog uklanjanja tumora ako se mikroskopski potvrde najviše T i N kategorije ili M1.\n- **Deskriptori**: sufiks **(m)** – više primarnih tumora u istom organu; prefiks **y** – posle neoadjuvantne terapije (opisuje tumor u tom trenutku, ne pre terapije); **r** – recidiv posle perioda bez bolesti; **a** – stadijum na obdukciji.\n- Formalni sistem regresije za ovaj tumor nije razvijen; posle neoadjuvantne terapije navesti bar polukvantitativnu procenu rezidualnog vijabilnog tumora (napomena G).\n\n**T kategorija**\n- **Tis**: BilIN-3, intraduktalna papilarna i tubulopapilarna neoplazma i mucinozna cistična neoplazma sa displazijom visokog stepena; predložena je dvostepena podela BilIN. Za neinvazivne intraduktalne i mucinozne cistične neoplazme sinoptički izveštaj nije obavezan.\n- T se određuje prema **veličini, vaskularnoj invaziji i širenju van jetre**. Kod invazivnog karcinoma uz intraduktalne/mucinozne cistične neoplazme koristi se samo invazivna komponenta; dok ne bude više podataka, T odrediti prema **najvećem invazivnom žarištu** ili najdubljoj invaziji (uz zbirnu veličinu i/ili procenat, napomena E).\n- **pT1a** – solitaran ≤ 5 cm bez vaskularne invazije; **pT1b** – solitaran > 5 cm bez vaskularne invazije; **pT2** – solitaran sa intrahepatičnom vaskularnom invazijom ili višestruki tumori; **pT3** – probijanje visceralnog peritoneuma; **pT4** – direktna invazija lokalnih ekstrahepatičnih struktura (kolon, duodenum, želudac, zajednički žučni vod, portni limfni čvorovi, trbušni zid, dijafragma).\n- Vaskularna invazija je makroskopska ili mikroskopska. **Velika vaskularna invazija**: grane glavne portne vene ili hepatične arterije (prvog i drugog reda) ili jedna ili više od tri hepatične vene.\n- Periduktalni obrazac rasta **više nije deo T** (nedosledni kriterijumi, nejasna veza sa ishodom).\n- **LVI** (limfna, vaskularna ili limfovaskularna invazija) po AJCC/UICC ne menja T kategoriju, osim ako nije deo njene definicije."
+  },
+  "J": {
+   "title": "Limfni čvorovi",
+   "text": "- Nodalne metastaze su dosledno važan prediktor ishoda. Značaj izolovanih tumorskih ćelija i mikrometastaza nije formalno ispitan – takve čvorove smatrati **pozitivnim** i to opisati u komentaru.\n- **Regionalni čvorovi zavise od lokalizacije**: desni režanj (segmenti 5–8) – hilusni (zajednički žučni vod, hepatična arterija, portna vena, cistični vod), periduodenalni i peripankreasni; levi režanj – hilusni, donji frenični i gastrohepatični.\n- Celijačni, periaortni i perikavalni čvorovi su udaljena metastaza (**pM1**)."
+  },
+  "K": {
+   "title": "Dodatni nalazi",
+   "text": "- Obim **fibroze**, naročito ciroza ili uznapredovala fibroza, nepovoljno utiče na ishod. AJCC 8 preporučuje **Ishakov** sistem, ali se mogu koristiti i drugi (Batts-Ludwig, Metavir) – navesti naziv sheme i skalu.\n- Navesti osnovnu bolest, npr. **primarni sklerozirajući holangitis**. U Aziji uz holangiokarcinom mogu biti bilijarni paraziti i rekurentni piogeni holangitis. Faktori rizika su i **hepatitis C**, nealkoholna masna bolest jetre, gojaznost i pušenje."
+  },
+  "L": {
+   "title": "Dopunske analize",
+   "text": "- **MMR imunohistohemija** i/ili **MSI** testiranje su sada ključni ne samo za otkrivanje Lynchovog sindroma, već i za otkrivanje **dMMR** tumora, jer su inhibitori kontrolnih tačaka odobreni za sve maligne tumore bez obzira na tip i lokalizaciju. NCCN predlaže testiranje adenokarcinoma tankog creva, želuca, pankreasa i bilijarnog trakta.\n- Terapija usmerena na **HER2** proširila se i na druge GI karcinome; HER2 testiranje kod uznapredovalih GI karcinoma je sve češće, ali standardizovani kriterijumi za negastrične karcinome nedostaju (postoje za kolorektalni; u studijama su korišćeni ASCO/CAP kriterijumi za želudac). **Navesti koji su kriterijumi korišćeni.**\n- Detalji su u CAP protokolu za biomarkere."
+  }
+ },
+ "provera": {
+  "B": "„tip velikih / malih vodova” (large / small duct type); „nalik malformaciji duktalne ploče”."
+ }
+}

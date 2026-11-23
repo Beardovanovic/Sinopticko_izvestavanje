@@ -1,0 +1,63 @@
+{
+ "protocol": "panc_endo",
+ "cap_file": "Panc.Endo_5.0.1.0.REL_CAPCP.docx",
+ "status": "pregledano",
+ "notes": {
+  "A": {
+   "title": "Klinička anamneza",
+   "text": "- Etiologija većine sporadičnih NET pankreasa nije poznata. Povezani sindromi: **MEN1**, **von Hippel-Lindauova bolest**, ređe **tuberozna skleroza** i **neurofibromatoza tip 1**. Podatak o sindromu je važan jer su takvi tumori češće **multifokalni**.\n- Anamneza je važna i za procenu **funkcionalnog sindroma**, značajnog prediktora toka: **insulinomi** se ponašaju indolentno (verovatno jer se rano otkriju zbog hipoglikemije), a ostali funkcionalni tumori su uglavnom agresivni."
+  },
+  "B": {
+   "title": "Funkcionalni tip",
+   "text": "- **Funkcionalni** NET luče velike količine hormona u cirkulaciju i obično se nazivaju prema kliničkom sindromu. **Nefunkcionalni** ne daju hormonski sindrom; neki luče hormone bez kliničkih posledica (npr. pankreasni polipeptid). Većina nefunkcionalnih tumora sadrži hormone (imunohistohemijski), ali ih ne izlučuje – zato je imunohistohemija hormona za klasifikaciju **ograničeno korisna**.\n- **Podela (SZO)**:\n  - neuroendokrini mikroadenom pankreasa (< 0,5 cm, nefunkcionalan);\n  - NET pankreasa, nefunkcionalan;\n  - NET pankreasa, funkcionalan: **serotoninski (EC) NET** (karcinoidni sindrom; retko primaran u pankreasu), **gastrinom** (bol, ulkusna bolest, proliv, krvarenje), **glukagonom** (dijabetes, nekrolitički migratorni eritem, stomatitis), **insulinom** (hipoglikemija, neuropsihijatrijske smetnje), **somatostatinom** (dijabetes, steatoreja, ahlorhidrija; redak), **VIPom** – Verner-Morrisonov tumor (vodeni proliv, hipokalijemija, ahlorhidrija), **ACTH-produkujući NET** (Cushingov sindrom);\n  - neuroendokrini karcinom (krupnoćelijski, sitnoćelijski);\n  - mešoviti duktalno-neuroendokrini i acinarno-neuroendokrini karcinom (> 30 % duktalne ili acinarne komponente; za njih koristiti protokol za karcinom pankreasa)."
+  },
+  "C": {
+   "title": "Primena protokola",
+   "text": "- Protokol važi za **dobro diferentovane NET pankreasa**. Karcinom egzokrinog pankreasa, slabo diferentovani neuroendokrini karcinom i mešovite neoplazme prijavljuju se protokolom za karcinom pankreasa.\n- Nije potreban za slučajno nađene NET **≤ 5 mm** (neuroendokrini mikroadenom) u uzorcima uklonjenim iz drugih razloga.\n- Termin **„tumor ostrvaca”** je zastareo i zavaravajući – smatra se da tumori potiču od pluripotentnih ćelija duktusa, a ne od ostrvaca.\n- NET čine manje od 5–10 % malignih tumora pankreasa; hirurška resekcija je jedini potencijalno kurativan pristup. Prognoza zavisi od funkcionalnog podtipa, potpunosti resekcije, anatomskog obima bolesti i gradusa. Po AJCC verziji 9 NET i egzokrini karcinomi pankreasa imaju **različite** TNM sisteme."
+  },
+  "D": {
+   "title": "Lokalizacija tumora",
+   "text": "- **Glava** pankreasa: desno od spoja gornje mezenterične i portne vene; **uncinatni nastavak** je deo glave.\n- **Telo**: između levog ruba gornje mezenterične vene i levog ruba aorte.\n- **Rep**: između levog ruba aorte i hilusa slezine."
+  },
+  "E": {
+   "title": "Histološki tip",
+   "text": "- NET pankreasa se dele na **dobro diferentovane NET** i **slabo diferentovane (visokog gradusa) neuroendokrine karcinome**; klasifikacija SZO zasniva se na mitotskom indeksu i Ki-67. Protokol ne isključuje druge sisteme.\n- Obrasci rasta: **girusni** (tanke trake koje liče na ostrvca), **solidni/medularni** (ploče sa malo strome), **glandularni** (acinusi, pseudorozete); moguć je i sarkomatoidni ili anaplastični rast. Ćelije su obično monomorfne, sa svetlom do eozinofilnom citoplazmom. Često postoji više obrazaca.\n- Obrazac rasta **ne korelira** ni sa biološkim ponašanjem ni sa funkcionalnim tipom. Većina je jako pozitivna na **sinaptofizin i hromogranin A**."
+  },
+  "F": {
+   "title": "Histološki gradus",
+   "text": "- Visok mitotski indeks, visok Ki-67 i nekroza tumora snažno koreliraju sa agresivnim ponašanjem.\n- Citološka atipija kod dobro diferentovanih NET ne utiče na ponašanje; gradus se određuje prema **mitotskoj aktivnosti i/ili Ki-67 indeksu**.\n- **Mitoze**: prijavljuju se na **2 mm²**, uz pregled **najmanje 10 mm²** u mitotski najaktivnijem delu tumora; broje se samo jasne mitotske figure (bez hiperhromatskih, kariorektičnih i apoptotskih jedara). Broj polja velikog uvećanja (40×) za 10 mm² zavisi od mikroskopa – npr. prečnik polja **0,55 mm → 42 polja**, a broj mitoza podeliti sa 5. Primeri iz CAP tabele: 0,40 mm – 80 polja; 0,50 mm – 50; 0,60 mm – 35; 0,65 mm – 30.\n- **Ki-67**: procenat pozitivnih tumorskih ćelija u području najvećeg obeležavanja („hot spot”); metoda nije standardizovana. Procena „od oka” je prihvatljiva za većinu tumora, ali za vrednosti blizu granice preporučuje se ručno brojanje na odštampanoj slici hot spota; brojati **najmanje 500 ćelija** (navesti ako ih je manje).\n- Gradus prema Ki-67 je obično viši nego prema mitozama; ako su urađena oba, važi **viši**.\n- Mala grupa dobro diferentovanih NET ima **Ki-67 > 20 %** (mitoze obično < 20/10 HPF): po SZO 2010 bili su „G3 karcinomi”, ali imaju morfologiju dobro diferentovanih tumora, lošiju prognozu od G2, ali bolju od slabo diferentovanih karcinoma, nemaju njihove genetske promene i slabije odgovaraju na hemioterapiju platinom. Po SZO 2019/2022 i AJCC verziji 9 to su **dobro diferentovani NET, G3**.\n- **Gradiranje GEP-NET**: **G1** – mitoze < 2 / 2 mm², Ki-67 < 3 %; **G2** – 2–20 / 2 mm², 3–20 %; **G3** – > 20 / 2 mm², > 20 %."
+  },
+  "G": {
+   "title": "Dimenzije tumora",
+   "text": "- Tumori **< 0,5 cm** su neuroendokrini mikroadenomi; za slučajno nađene ne popunjava se sinoptički izveštaj.\n- Veličina **≥ 3,0 cm** korelira sa agresivnim ponašanjem (lokalna i vaskularna invazija, metastaze), kao i sa cističnim izgledom i kalcifikacijama na snimcima. Opsezi veličine lokalizovanih i metastatskih tumora se ipak dosta preklapaju; tumori **> 10 cm** su vrlo verovatno metastatski."
+  },
+  "H": {
+   "title": "Fokalnost tumora",
+   "text": "- NET pankreasa su multifokalni u većini slučajeva **MEN1**, u do 30 % gastrinoma i 13 % insulinoma.\n- Za otkrivanje malih lezija potrebno je pažljivo makroskopsko sečenje na **3–5 mm**."
+  },
+  "I": {
+   "title": "Limfna i/ili vaskularna invazija",
+   "text": "- LVI obuhvata limfnu, vaskularnu ili limfovaskularnu invaziju; po AJCC/UICC ne menja T kategoriju ako nije deo njene definicije.\n- Vaskularna invazija se smatra kriterijumom agresivnosti; invazija krvnih sudova (naročito vena u kapsuli) nađena je u **90 %** slučajeva sa udaljenim metastazama u nekim studijama."
+  },
+  "J": {
+   "title": "Perineuralna invazija",
+   "text": "- Perineuralna invazija je u nekim serijama povezana sa agresivnim ponašanjem i kraćim preživljavanjem."
+  },
+  "K": {
+   "title": "Nekroza tumora",
+   "text": "- Nekroza je retka u dobro diferentovanim NET pankreasa, ali se smatra **nepovoljnom** osobinom.\n- Kada je moguće, razlikovati **neishemijsku** nekrozu (punktiformnu ili geografsku; povezana sa višim gradusom) od **ishemijske**."
+  },
+  "L": {
+   "title": "Margine",
+   "text": "- **Enukleacija**: obojiti periferiju uzorka i uzeti radijalne preseke na mestu najbližeg pristupa tumora.\n- **Parcijalna pankreatektomija i pankreatoduodenektomija**: preseci kroz najbliži pristup tumora **parenhimskoj margini pankreasa** i **retroperitonealnoj (uncinatnoj / gornje mezenterične arterije)** margini; uzorkovati i **duboku radijalnu** (zadnju retroperitonealnu) površinu. Kod MEN1 tumori su često multipli, pa se na margini mogu naći i makroskopski nevidljivi mikroskopski tumori.\n- Potpuna resekcija snažno određuje dugoročno preživljavanje, ali je dugo preživljavanje moguće i bez nje; hirurško smanjenje tumorske mase (debulking) pomaže u kontroli endokrinopatija i može produžiti život."
+  },
+  "M": {
+   "title": "pTNM klasifikacija",
+   "text": "- Za dobro diferentovane NET pankreasa koristi se **poseban** AJCC sistem (različit od egzokrinog karcinoma). Prognoza posle resekcije zavisi pre svega od **veličine tumora** i anatomskog obima bolesti (nodalne i metastaze u jetri).\n- pT zahteva resekciju primarnog tumora (ili biopsiju dovoljnu za najvišu pT kategoriju), pN uklanjanje čvorova dovoljno za potvrdu metastaze, a pM mikroskopski pregled udaljene lezije. Patološki stadijum se može dodeliti i bez potpunog uklanjanja tumora ako se mikroskopski potvrde najviše T i N kategorije ili M1.\n- **Deskriptori**: sufiks **(m)** – više primarnih tumora u istom organu (ili broj tumora, npr. pT3(4)); prefiks **y** – posle neoadjuvantne terapije (opisuje tumor u tom trenutku, ne pre terapije); **r** – recidiv posle perioda bez bolesti; **a** – stadijum na obdukciji. Ne menjaju stadijumsku grupu.\n- Kod više tumora T kategorija se dodeljuje prema **najvećem**.\n- **(m)** se odnosi samo na makroskopski prepoznatljive sinhrone primarne tumore, ne na jedan tumor sa više mikroskopskih žarišta. Kod više tumora klasifikuje se onaj sa **najvišom** T kategorijom, uz (m) ili broj tumora (npr. pT3(2)).\n- **„Ograničen na pankreas”** znači bez invazije susednih organa i zida velikih krvnih sudova; **širenje u peripankreasno masno tkivo nije osnova za stadijumiranje** NET.\n- **N – glava i vrat**: čvorovi uz zajednički žučni vod, zajedničku hepatičnu arteriju, portnu venu, zadnje i prednje pankreatikoduodenalne arkade, gornju mezenteričnu venu i desni zid gornje mezenterične arterije. **Telo i rep**: uz zajedničku hepatičnu arteriju, celijačno stablo, lijenalnu arteriju i hilus slezine. Peripankreasni čvorovi su regionalni (**N1**). Nodalne metastaze su nezavisan nepovoljan faktor; minimalan broj čvorova za NET nije utvrđen (za adenokarcinom se predlaže ≥ 12).\n- **M**: najčešće mesto je **jetra**, često bez nodalnih metastaza."
+  }
+ },
+ "provera": {
+  "E": "„girusni” obrazac rasta (gyriform).",
+  "L": "„hirurško smanjenje tumorske mase (debulking)”."
+ }
+}

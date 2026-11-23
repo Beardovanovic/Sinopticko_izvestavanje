@@ -1,0 +1,47 @@
+{
+ "protocol": "pituitary_net",
+ "cap_file": "Pituitary.NET_1.0.0.0.REL_.CAPCP_.docx",
+ "status": "pregledano",
+ "notes": {
+  "A": {
+   "title": "Obim smernica",
+   "text": "- Strukturisani izveštaj objedinjuje kliničke, biohemijske, radiološke, morfološke i imunohistohemijske podatke, radi kliničko-patološke korelacije, tačne dijagnoze i plana lečenja, prema **5. izdanju SZO klasifikacije endokrinih i neuroendokrinih tumora**.\n- Sindrome **viška hormona** treba navesti.\n- Za tumore sele **još nema odobrenog TNM sistema**; verovatno će se zasnivati na veličini (imidžing) i obimu invazije, što su sistemi koji su pogrešno nazivani „gradusom”.\n- Protokol je pomoćno sredstvo za standardizovano izveštavanje – ne zamenjuje tehniku obrade i ne daje dijagnostičke kriterijume."
+  },
+  "B": {
+   "title": "Uzorak",
+   "text": "- Većina tumora nastaje u **turskom sedlu**; zahvat je **transsfenoidalni** ili **transkranijalni**. Pristup ukazuje na klinički obim bolesti; transsfenoidalni uzorci su obično **sitni fragmenti**.\n- Retko tumor nastaje **ektopično**, dijagnostikuje se iz invazivnog fronta (npr. sinonazalna sluznica) ili u **teratomu** – to navesti.\n- Poželjno navesti **veličinu uzorka**, jer uzorak može biti pretežno netumorsko tkivo ili sadržati vrlo malo tumora (korelacija sa veličinom na snimku).\n- Zbog važnosti imunohistohemije, navesti da li je tkivo primljeno **sveže ili u formalinu** (i za eventualnu ultrastrukturu)."
+  },
+  "C": {
+   "title": "Broj tumora",
+   "text": "- Većina tumora je solitarna, ali u oko **1 %** postoje **multipli sinhroni tumori**, obično u istom uzorku.\n- Na to misliti kod **neobičnog imunohistohemijskog profila** – mogu biti dve odvojene lezije različite reaktivnosti."
+  },
+  "D": {
+   "title": "Histološki tip i podtip",
+   "text": "- Klasifikacija PitNET zasniva se gotovo isključivo na **transkripcionim faktorima i hormonima** – SZO prihvata podelu prema ćelijskoj liniji. **PIT1, TPIT i SF1** su obavezni za određivanje linije; **GATA3 i ERα** povećavaju tačnost.\n- Za TPIT i SF1 linije nisu potrebni svi hormoni; za **PIT1 liniju** bojenje na **GH, PRL i TSH** omogućava tačan podtip i otkrivanje retkih tumora. Važna je i **raspodela** pozitivnosti – npr. nezreli PIT1 tumor i tumor acidofilnih matičnih ćelija prepoznaju se po **fokalnoj** pozitivnosti.\n- Komponente **mešovitog somatotropnog i laktotropnog** tumora podtipizovati po SZO (npr. retko granulisani somatotropni i retko granulisani laktotropni); isto važi za multiple PitNET različitih linija.\n- **Keratin** (najčešće CAM5.2 / CK18, neke laboratorije AE1/AE3) se preporučuje kod svih, a **obavezan je kod PIT1 i TPIT** tumora i tumora bez jasne linije. Neki tipovi se definišu obrascem keratina (retko granulisani somatotropni – **fibrozna tela**).\n- **Tumor nultih ćelija** je dijagnoza isključenja (npr. selarni paragangliom – keratin negativan; metastatske NEN) i zahteva negativnost transkripcionih faktora i hormona.\n- **Klasifikacija (sažetak CAP tabele)**:\n  - **TPIT**: gusto granulisani kortikotropni (PAS i ACTH difuzno jako, keratin difuzno citoplazmatski); retko granulisani kortikotropni (PAS i ACTH slabo/fokalno); **tumor Crookeovih ćelija** (PAS/ACTH periferno i perinuklearno, keratin prstenasto). Biohemijski nefunkcionalni gusto i retko granulisani su „tihi kortikotropni tumori tip I i II”, ali to nisu histološki podtipovi.\n  - **PIT1**: gusto granulisani somatotropni (GH difuzno, alfa-subjedinica, keratin perinuklearno); retko granulisani somatotropni (GH slabo, fibrozna tela > 70 %); gusto i retko granulisani laktotropni (ER, PRL); mamosomatotropni (ER, GH difuzno, PRL manje rasprostranjen); tirotropni (GATA3, TSH, alfa-subjedinica); zreli plurihormonski PIT1 (ER, GATA3, GH, promenljivo PRL/TSH); **nezreli PIT1** (PIT1 difuzno, ostalo promenljivo/fokalno); **tumor acidofilnih matičnih ćelija** (ER, PRL, GH slabo, retka fibrozna tela).\n  - **SF1**: gonadotropni (GATA3, ER, FSH, LH, alfa-subjedinica; GATA3 sam nije dijagnostički).\n  - **Bez linije**: tumor nultih ćelija. **Više linija**: multilinijski (plurihormonski) PitNET; multipli sinhroni PitNET (različite populacije ćelija)."
+  },
+  "E": {
+   "title": "Proliferativna aktivnost",
+   "text": "- Kao kod drugih NEN, ponašanje delimično zavisi od brzine rasta (mitoze, Ki-67). Većina podataka se odnosi na **Ki-67**, ali je poželjno navesti i mitoze.\n- **Mitoze**: na **2 mm²**, uz pregled **≥ 10 mm²** u najaktivnijem delu (susedna polja ili randomizovano brojanje).\n- **Ki-67**: po SZO, na **odštampanoj fotografiji ili digitalnom analizom**; procena „od oka” **nije tačna ni prihvatljiva**. Preporučuje se više malih hot spotova (ukupno **≥ 500 ćelija**).\n- Za razliku od drugih NET, **PitNET se ne gradiraju** prema Ki-67 i mitozama – tip ćelije daje korisnije informacije."
+  },
+  "F": {
+   "title": "Histološki potvrđena invazija",
+   "text": "- TNM za PitNET ne postoji, ali je **lokalna invazija** dobro dokumentovan prognostički faktor – navesti je kada je dostupna.\n- Najčešća mesta invazije u uzorcima: **dura** (klinički manje značajna), **kost**, **respiratorna (sinusna) sluznica** i **moždano tkivo**."
+  },
+  "G": {
+   "title": "Histohemijske i imunohistohemijske osobine",
+   "text": "- Klasifikacija se zasniva na imunoprofilu (vidi napomenu D).\n- **Retikulin** razlikuje neoplaziju (potpuni raspad acinusne arhitekture) od **hiperplazije** (proširene, ali očuvane acinuse).\n- **PAS** uz ACTH se preporučuje – često je čistiji i lakši za tumačenje.\n- **p27**: gubitak odražava kliničku funkciju kortikotropnih tumora (višak glukokortikoida suprimira p27), dok tihi kortikotropni tumori obično imaju očuvan nuklearni p27.\n- **Gubitak ATRX** i promene **p53** opisani su kod agresivnih PitNET."
+  },
+  "H": {
+   "title": "Mesto metastaza",
+   "text": "- Agresivni PitNET retko metastaziraju; najčešće u **jetru, kost i mozak**.\n- Širenje kroz CNS je **diskontinuirano** i treba ga razlikovati od lokalne infiltracije **hipotalamusa**, koja se **ne smatra metastazom**."
+  },
+  "I": {
+   "title": "Netumorska hipofiza",
+   "text": "- Netumorska hipofiza je važna jer: potvrđuje lokalizaciju tumora i može ukazati na invaziju; služi kao **unutrašnja pozitivna kontrola** za imunohistohemiju; daje podatke o funkcionalnom statusu.\n- **Crookeova hijalina promena** u netumorskim kortikotropima je ključan nalaz kod **Cushingove bolesti** (obavezno za kortikotropne tumore).\n- Uz PitNET se mogu naći **hipofizitis**, **kraniofaringeom**, **cista Rathkeovog džepa** ili **akutna hemoragijska nekroza (apopleksija)**."
+  }
+ },
+ "provera": {
+  "D": "„tumor acidofilnih matičnih ćelija” (acidophil stem cell tumor); „fibrozna tela” (fibrous bodies); „tihi kortikotropni tumori”.",
+  "I": "„Crookeova hijalina promena”."
+ }
+}

@@ -1,0 +1,60 @@
+{
+ "protocol": "prostate",
+ "cap_file": "Prostate_4.3.0.0.REL_CAPCP.docx",
+ "status": "pregledano",
+ "notes": {
+  "A": {
+   "title": "Uzorkovanje radikalne prostatektomije",
+   "text": "- Uzorak se može uzeti u celosti ili delimično, sistematski. Prostatu izmeriti u tri dimenzije, odvojeno od semenih kesica i ejakulatornih kanala. Osim ako se uzima sveže tkivo za istraživanje, fiksirati **18–24 h** u puferisanom formalinu. Celu spoljnu površinu obojiti sa **najmanje dve boje** (strana i spoljna granica/margina); regije se histološki mogu orijentisati prema orijentirima, osim strane.\n- **Delimično uzorkovanje kod vidljivog tumora**: tumor sa periprostatičnim tkivom i marginama, cela apeksna margina i margina vrata bešike i spoj svake semene kesice sa prostatom. Pomaže korelacija sa biopsijama i lokalizacijom MR-ciljanih karcinoma.\n- **Bez vidljivog tumora**: sistematsko uzorkovanje – npr. zadnji deo svakog poprečnog preseka uz po jedan srednji prednji blok sa svake strane (prednji uzorci otkrivaju T1c karcinome iz tranzicione zone koji se šire napred).\n- Apeksnu marginu, marginu vrata bešike i spojeve semenih kesica uvek uzeti standardno; apeks i vrat bešike – radijalno (konusno) ili paralelno (parasagitalno; ujednačeniji preseci)."
+  },
+  "B": {
+   "title": "Histološki tip",
+   "text": "- Protokol važi za invazivne adenokarcinome i druge karcinome prostate (ne za **urotelni** karcinom). Karcinomi osim adenokarcinoma su izuzetno retki (< 1 %); neuroendokrini i planocelularni mogu biti čisti ili pomešani sa adenokarcinomom."
+  },
+  "C": {
+   "title": "Histološki gradus",
+   "text": "- **Gleasonov sistem** se preporučuje za sve uzorke sa adenokarcinomom, osim onih sa efektom terapije; videti preporuke ISUP i GUPS.\n- Skor = **primarni** (najveća površina) + **sekundarni** (drugi po zastupljenosti) gradus; bez sekundarnog – primarni se udvostručuje. Navoditi i komponente, npr. 7(3+4) ili 7(4+3).\n- **Tercijarni obrasci** su česti: obrazac 5 kao manji tercijarni (< 5 %) navesti, npr. „7(3+4) sa manjim tercijarnim obrascem 5”. Ako je obrazac 5 ≥ 5 % i treći po zastupljenosti, uključuje se kao **sekundarni**.\n- Tumor sa > 95 % obrasca 3 i < 5 % obrasca 4: dva pristupa – **7(3+4)** uz navođenje malog procenta obrasca 4, ili **6(3+3)** uz komentar o < 5 % obrasca 4.\n- Skor dodeliti **dominantnom čvoru**; bez dominantnog čvora – na osnovu svih žarišta. Kod jasno odvojenih tumora skorove navesti posebno ili bar skor dominantnog/najznačajnijeg (najviši skor ili pT, ako nije najveći). Skorove **ne usrednjavati** (npr. 8(4+4) desno i 6(3+3) levo – navesti oba ili bar 8, a ne „7”).\n- Zbog preciznijeg gradiranja i aktivnog praćenja Gleason 6 raste udeo Gleason 7 u prostatektomijama; Gleason 7 je prognostički heterogen i dalje se deli prema **procentu i arhitekturi obrasca 4**.\n- Obrazac 4 ima četiri arhitekture: **kribriformne, spojene, loše formirane i glomeruloidne** žlezde; **kribriformni** je nezavisan prediktor lošijeg ishoda, naročito kod Gleason 7 – prisustvo treba navesti. Definicija ISUP: konfluentna ploča malignih epitelnih ćelija sa više lumena lako vidljivih pri malom uvećanju (objektiv 10×), bez strome ili mucina između.\n- Procenat obrasca 4 kod Gleason 7 na prostatektomiji se **preporučuje, ali nije obavezan**.\n- **Efekat terapije** (hormonske ili zračne) navesti, naročito ako se gradus ne primenjuje; karcinomi bez efekta terapije (naročito novonastali) i posle terapije mogu se gradirati.\n- **Gradusne grupe (ISUP/SZO gradus)** – navoditi uz Gleasonov skor:\n  - **1** – ≤ 6: samo pojedinačne, dobro formirane žlezde;\n  - **2** – 3+4=7: pretežno dobro formirane žlezde, manja komponenta loše formiranih/spojenih/kribriformnih;\n  - **3** – 4+3=7: pretežno loše formirane/spojene/kribriformne, manja komponenta dobro formiranih (ako je > 95 % loše formiranih/spojenih/kribriformnih, < 5 % dobro formiranih se ne računa – grupa 4);\n  - **4** – 4+4=8 (samo loše formirane/spojene/kribriformne), 3+5=8 ili 5+3=8;\n  - **5** – 9–10: bez formiranja žlezda (ili sa nekrozom), sa ili bez loše formiranih/spojenih/kribriformnih."
+  },
+  "D": {
+   "title": "Intraduktalni karcinom (IDC)",
+   "text": "- IDC na prostatektomiji je povezan sa višim skorom i stadijumom i kraćim preživljavanjem bez progresije/specifičnim preživljavanjem. Razlikovati ga od **PIN visokog stepena** i **AIP**. Čist IDC je u prostatektomijama izuzetno redak.\n- ISUP i GUPS: **čistom IDC se ne dodeljuje** Gleasonov skor ni gradusna grupa. Kod invazivnog karcinoma sa IDC: **ISUP – uključiti** IDC u gradus; **GUPS – ne uključivati**. **Navesti koji je pristup primenjen.**\n- IDC razlikovati od invazivnog kribriformnog obrasca ili komedonekroze morfološki; ako se IDC ne uključuje u gradus, IHH za bazalne ćelije može se koristiti kada bi rezultat promenio gradus."
+  },
+  "E": {
+   "title": "Kvantifikacija tumora",
+   "text": "- Volumen karcinoma predviđa biohemijski recidiv i metastaze, ali je nezavisni značaj sporan. Procenat zahvaćenog tkiva može se proceniti **vizuelno**; može se izmeriti i dominantni čvor u bar 2 dimenzije i/ili navesti broj zahvaćenih od ukupnog broja blokova prostate."
+  },
+  "F": {
+   "title": "Ekstraprostatično širenje (EPE)",
+   "text": "- **EPE** je preporučeni naziv za tumor van granica prostate; poznat nepovoljan faktor. Tumor pomešan sa masnim tkivom ili u rastresitom vezivu u ravni masnog tkiva ili dalje – i bez direktnog dodira sa adipocitima – znači EPE. EPE je redak kod savremenog Gleason 6, naročito malog volumena.\n- EPE i kada tumor zahvata rastresito vezivo ili perineuralne prostore u **neurovaskularnim snopovima**, bez masnog tkiva. Na mestima sa malo masnog tkiva (prednji deo, apeks, vrat bešike) EPE je širenje van granica normalne žlezdane prostate. Tumor pomešan sa skeletnim mišićem na apeksu ili u prednjoj fibromišićnoj stromi **nije EPE**. U distalnom apeksnom upravnom preseku EPE se teško prepoznaje (ponekad izbočen čvor sa dezmoplazijom).\n- Navesti lokalizacije i broj mesta (blokova) EPE. Pošto > 50 % bolesnika sa EPE ne progredira, koristi se **fokalni** (nekoliko žlezda van prostate ili < 1 polja velikog uvećanja na 1–2 preseka) i **nefokalni** (opsežniji) EPE; petogodišnje preživljavanje bez progresije 73 % naspram 42 %."
+  },
+  "G": {
+   "title": "Invazija vrata mokraćne bešike",
+   "text": "- Neoplastične žlezde u debelim, ukrštenim snopovima glatkog mišića vrata bešike, **bez benignog žlezdanog tkiva prostate**; važi i za posebno poslatu „marginu vrata bešike”.\n- Mikroskopsko zahvatanje vrata bešike predviđa PSA recidiv slično EPE i po AJCC 8 je kriterijum za **pT3a**."
+  },
+  "H": {
+   "title": "Invazija semenih kesica",
+   "text": "- Značajan nepovoljan faktor (rizik PSA recidiva), lošiji od EPE. Mehanizmi: (1) direktno iz baze prostate; (2) EPE pa invazija zida kesice; (3) duž ejakulatornog kanala; (4) diskontinuirano (verovatno vaskularno).\n- Definicija: invazija **mišićnog zida** semene kesice. U **pT3b** se računa samo zahvatanje **ekstraprostatičnog** dela; intraprostatični deo kesice i ejakulatorni kanal se teško razlikuju i njihovo zahvatanje **nije pT3b**."
+  },
+  "I": {
+   "title": "Limfna i/ili vaskularna invazija",
+   "text": "- LVI je nezavisan prediktor biohemijskog recidiva i progresije, povezan sa metastazama i kraćim preživljavanjem. Tumorske ćelije u prostoru obloženom endotelom, obično bez mišićnog zida; nalazi se u do 21,5 % prostatektomija. Endotelni markeri mogu potvrditi, ali obično nisu potrebni."
+  },
+  "J": {
+   "title": "Perineuralna invazija",
+   "text": "- Česta u prostatektomijama; većina studija pokazuje da **nije nezavisan** prediktor ishoda – navođenje je neobavezno."
+  },
+  "K": {
+   "title": "Margine",
+   "text": "- Pozitivna margina je poznat nepovoljan faktor. Celu površinu prostate obojiti tušem. **Apeks** je često mesto pozitivne margine – pažljivo pregledati; apeksnu marginu i marginu vrata bešike uzeti u celosti, po mogućstvu upravnim presecima.\n- **Negativna**: tumor nije na obojenoj ivici; **pozitivna**: tumorske ćelije dodiruju tuš. Tumor vrlo blizu, ali bez dodira sa tušem – negativna.\n- Pozitivna margina **nije EPE**. Intraprostatične margine su pozitivne kod intraprostatičnog ili kapsularnog reza („pT2+”). Pozitivnu marginu jasno navesti (ne koristi se za stadijum) i naznačiti da li je **na mestu reza** ili **u području EPE** (nepovoljnije).\n- Obim pozitivne margine korelira sa ishodom; ukupna dužina **3 mm** je koristan prag. Najčešće lokalizacije: apeks, zadnja i zadnjebočna strana; zadnjebočna možda nosi veći rizik, ali lokalizacija nije nezavisan prediktor; multifokalne pozitivne margine su možda nepovoljnije.\n- **Gleasonov gradus na margini** nezavisno korelira sa PSA recidivom: bilo koji obrazac 4 ili 5 na margini udvostručuje rizik u odnosu na samo obrazac 3. Gradus na margini može biti isti ili niži od glavnog tumora – preporučuje se navesti."
+  },
+  "L": {
+   "title": "TNM i stadijumi",
+   "text": "- Preporučuje se AJCC sistem.\n- pT zahteva resekciju primarnog tumora (ili biopsiju dovoljnu za najvišu pT kategoriju), pN uklanjanje čvorova dovoljno za potvrdu metastaze, a pM mikroskopski pregled udaljene lezije. Patološki stadijum se može dodeliti i bez potpunog uklanjanja tumora ako se mikroskopski potvrde najviše T i N kategorije ili M1.\n- **Deskriptori**: sufiks **(m)** – više primarnih tumora u istom organu; prefiks **y** – posle neoadjuvantne terapije (opisuje tumor u tom trenutku, ne pre terapije); **r** – recidiv posle perioda bez bolesti; **a** – stadijum na obdukciji.\n- Tumor ograničen na prostatu, bez obzira na obim i raspored, je **pT2**. **pT3a** – jednostrani ili obostrani EPE ili mikroskopska invazija vrata bešike; **pT3b** – invazija semene kesice.\n- **Regionalni čvorovi** (prava karlica, ispod bifurkacije zajedničkih ilijačnih arterija): karlični NOS, hipogastrični, obturatorni, ilijačni (unutrašnji, spoljašnji, NOS), sakralni (lateralni, presakralni, promontorijumski – Gerota, NOS). Strana ne utiče na N.\n- **Udaljeni čvorovi** (van prave karlice) = **M1a**: aortni (paraaortni lumbalni), zajednički ilijačni, duboki i površni ingvinalni (femoralni), supraklavikularni, vratni, skalenski, retroperitonealni NOS. Kod bolesnika nižeg rizika imidžing nije od koristi; umesto toga koriste se tabele rizika.\n- **LVI** (limfna, vaskularna ili limfovaskularna invazija) po AJCC/UICC ne menja T kategoriju, osim ako nije deo njene definicije."
+  }
+ },
+ "provera": {
+  "F": "„fokalni/nefokalni” EPE",
+  "K": "„pT2+” (intraprostatični/kapsularni rez)",
+  "C": "„tercijarni obrazac”"
+ }
+}

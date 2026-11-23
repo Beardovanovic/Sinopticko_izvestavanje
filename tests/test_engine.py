@@ -1205,3 +1205,50 @@ def test_v27_reviewed_icdo_codes_and_oropharynx_groups():
     uncoded = [l for l in (ROOT / "tools" / "icdo" / "nekodirano.txt").read_text(encoding="utf-8").splitlines()
                if l and not l.startswith("#")]
     assert len(uncoded) == 18
+
+
+SERBIAN_NOTES = [
+    "breast_dcis", "breast_dcis_bx", "breast_phyllodes", "breast_invasive_bx", "breast_bmk",
+    "centralnervoussystem_bx_res", "thyroid", "appendix_net", "adrenal", "colorectal_net",
+    "duodamp_net", "jejunum_ileum_net", "panc_endo", "paragang_pheochrom", "pituitary_net",
+    "stomach_net", "cp_biomarker_thyroid_2016_v1001",
+    "stomach", "small_int", "gist_bx", "cp_gastric_her2biomarker17_1001", "bileductph", "panc_exo",
+    "bileductih", "liver_hcc", "gist_bmk", "gallbladder", "gist", "esophagus", "bileductde",
+    "colorectal_bmk", "colorectal_bx", "appendix", "anus", "ampulla", "anus_bx_tde",
+    "penis", "prostate_needle_case_bx", "prostate_needle_specimen_bx", "prostate", "prostate_turp",
+    "testis", "testis_rpl", "ureterrenalpelvis_bx", "ureterrenalpelvis_res", "urethra_bx", "urethra",
+    "bladder", "bladder_bx_turbt", "kidney_bx", "kidney",
+    "vagina", "vulva", "uterus", "gynecologic_bmk", "ovary_ft_perit", "trophoblast", "cervix_bx", "cervix", "uterus_sarc",
+    "hn_skin_cutaneous", "hn_hpv_assoc_oropharynx_res", "hn_hpv_ind_oropharynx_hypopharynx", "hn_larynx",
+    "hn_mucosalmelanoma_res", "hn_nasal", "hn_nasopharynx_res", "hn_oral", "hn_salivary_res",
+    "heme_lymphoid_bx_res", "heme_myeloid_mixed_amb_bx_res", "heme_plasmacell_immuno_bx_res",
+    "retinoblastoma", "uvea_mel",
+    "pnet_ewing", "pnet_ewing_bx", "exgonad_gct", "exgonad_gct_bx", "liver_hepatoblastoma", "liver_hepatoblastoma_bx",
+    "neuroblastoma", "neuroblastoma_bx", "rhabdomyosarcoma", "rhabdomyosarcoma_bx", "kidney_wilms", "kidney_wilms_bx",
+    "skin_inv_melanoma_bx", "skin_inv_melanoma_res", "cp_skin_melanoma_15biomarker_1002", "skin_merkel",
+    "lung", "pleurapericard", "thymus",
+    "bone_bx", "bone", "soft_tissue_bx", "soft_tissue",
+    "autopsy_adult",
+]
+
+
+@pytest.mark.parametrize("pid", SERBIAN_NOTES)
+def test_serbian_cap_notes(protocols, pid):
+    # Serbian summaries in protocols/napomene/<id>.json cover every note the form links to
+    p = protocols[pid]
+    assert p.notes, pid
+    for it in p.items():
+        if it.note:
+            assert it.note in p.notes and p.notes[it.note]["text"].strip(), (pid, it.id)
+    for n in p.notes.values():
+        assert n["title"].strip() and n["text"].strip()
+
+
+def test_serbian_notes_files_match_protocols():
+    import json
+    from pathlib import Path
+    root = Path(__file__).resolve().parent.parent / "protocols"
+    ids = {json.loads(f.read_text(encoding="utf-8"))["id"] for f in root.glob("*.json")}
+    for f in (root / "napomene").glob("*.json"):
+        data = json.loads(f.read_text(encoding="utf-8"))
+        assert f.stem in ids and data["protocol"] == f.stem

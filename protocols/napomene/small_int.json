@@ -1,0 +1,42 @@
+{
+ "protocol": "small_int",
+ "cap_file": "Small_Int_4.3.0.0.REL_CAPCP.docx",
+ "status": "pregledano",
+ "notes": {
+  "A": {
+   "title": "Lokalizacija tumora",
+   "text": "- Većina karcinoma tankog creva nastaje u **duodenumu (oko 64 %)**, najčešće oko Faterove ampule; oko 20 % u jejunumu i 15 % u ileumu.\n- Duodenalna lokalizacija se povezuje sa lošijim ishodom."
+  },
+  "B": {
+   "title": "Histološki tip",
+   "text": "- Najčešći tumori tankog creva: adenokarcinomi (24–44 %), dobro diferentovani NET (20–42 %), limfomi (12–27 %) i GIST (7–9 %). Za NET, GIST i limfome postoje posebni CAP protokoli.\n- Za karcinome se preporučuje klasifikacija **SZO**."
+  },
+  "C": {
+   "title": "Histološki gradus",
+   "text": "- Predlaže se gradiranje adenokarcinoma prema udelu žlezda: **G1** – dobro diferentovan (> 95 % žlezda); **G2** – umereno (50–95 %); **G3** – slabo (< 50 %); **GX** – ne može se proceniti.\n- **G4** se rezerviše za **sitnoćelijski neuroendokrini** i **nediferentovani karcinom** (SZO).\n- Većina je umereno, zatim slabo diferentovana; gradus nije snažan prediktor ishoda."
+  },
+  "D": {
+   "title": "Efekat terapije",
+   "text": "- Odgovor tumora na prethodnu hemio- ili radioterapiju treba navesti. Predlaže se (modifikovana Ryanova) skala regresije:\n  - **0** – nema vijabilnih ćelija karcinoma (kompletan odgovor);\n  - **1** – pojedinačne ćelije ili retke male grupe ćelija (skoro kompletan odgovor);\n  - **2** – rezidualni karcinom sa jasnom regresijom, ali više od pojedinačnih ćelija/retkih grupa (delimičan odgovor);\n  - **3** – opsežan rezidualni karcinom bez jasne regresije (slab ili nikakav odgovor).\n- Velika jezera **acelularnog mucina** posle hemioradioterapije **ne smatrati** rezidualnim tumorom.\n- Protokol ne isključuje druge sisteme procene odgovora.\n- Za **ypT** se koristi samo veličina/obim **vijabilnog** tumora (zbir vijabilnih žarišta), uz kombinovanu makroskopsku i mikroskopsku procenu.\n- Trostepena modifikacija bolje korelira sa ishodom: 0 – bez rezidualnog karcinoma; 1 – minimalni rezidualni karcinom (< 5 %); 2 – ≥ 5 % rezidualnog karcinoma."
+  },
+  "E": {
+   "title": "Margine",
+   "text": "- Kod **segmentne resekcije i ileokolične resekcije**: proksimalna, distalna i **mezenterična** margina. Za sve segmente osim duodenuma mezenterična margina je jedina relevantna radijalna margina; kod duodenuma (nepotpuno ili nimalo pokrivenog peritoneumom) procenjuje se **cirkumferentna** margina.\n- Kod **pankreatoduodenektomije** zbog karcinoma duodenuma, proksimalna (želudac ili duodenum kod očuvanja pilorusa) i distalna margina duodenuma su biološki važnije nego kod karcinoma pankreasa i uvek se uzorkuju.\n- **Uncinatna** (retroperitonealna, margina gornje mezenterične arterije) margina: upravni presek na mestu najbližeg pristupa tumora. Margine **pankreasa** i **zajedničkog žučnog voda**: potpuni en face preseci."
+  },
+  "F": {
+   "title": "pTNM klasifikacija",
+   "text": "- Hirurška resekcija je najefikasnija terapija, a prognoza najbolje zavisi od stadijuma. Preporučuje se AJCC/UICC TNM sistem.\n- pT zahteva resekciju primarnog tumora (ili biopsiju dovoljnu za najvišu pT kategoriju), pN uklanjanje čvorova dovoljno za potvrdu metastaze, a pM mikroskopski pregled udaljene lezije. Patološki stadijum se može dodeliti i bez potpunog uklanjanja tumora ako se mikroskopski potvrde najviše T i N kategorije ili M1.\n- **Deskriptori**: sufiks **(m)** – više primarnih tumora u istom organu; prefiks **y** – posle neoadjuvantne terapije (opisuje tumor u tom trenutku, ne pre terapije); **r** – recidiv posle perioda bez bolesti; **a** – stadijum na obdukciji.\n- Formalni sistem regresije za ovaj tumor nije razvijen; posle neoadjuvantne terapije navesti bar polukvantitativnu procenu rezidualnog vijabilnog tumora.\n- **pTis**: ćelije karcinoma unutar bazalne membrane žlezde (displazija visokog stepena). **pT1a**: invazija lamine proprie do muscularis mucosae (intramukozni karcinom) – za razliku od kolona, gde je to in situ, zbog bogate limfne mreže mukoze tankog creva. **pT1b**: submukoza; **pT2**: muscularis propria; **pT3**: subseroza ili neperitonealizovano perimuskularno tkivo (mezenterijum kod jejunuma/ileuma; kod duodenuma bez seroze – spoj sa pankreasom).\n- **pT4**: probijanje visceralnog peritoneuma ili direktna invazija drugih organa (druge vijuge, mezenterijum susednih vijuga, trbušni zid preko seroze; kod duodenuma **pankreas ili žučni vod**). Intramuralno širenje iz terminalnog ileuma u cekum ne menja pT. Makroskopsko srastanje je cT4, ali ako u srastanju nema tumora i nema probijanja peritoneuma – pT3. Po AJCC 8 **nema podkategorija T4a/T4b**. Tumor u venama/limfnim sudovima ne menja pT.\n- **N – regionalni čvorovi**: duodenum – retropankreasni, uz hepatičnu arteriju, donji pankreatikoduodenalni, gornji mezenterični; jejunum i ileum – cekalni i ileokolični (samo terminalni ileum), gornji mezenterični, mezenterični.\n- Sve makroskopski negativne ili sumnjive čvorove **u celosti** uzorkovati; pozitivne se mogu delimično. Minimalan broj čvorova nije utvrđen; navesti ukupan broj pregledanih i zahvaćenih. Celijačni i paraaortni čvorovi su neregionalni (**M1**).\n- **LVI** (limfna, vaskularna ili limfovaskularna invazija) po AJCC/UICC ne menja T kategoriju, osim ako nije deo njene definicije."
+  },
+  "G": {
+   "title": "Dodatni nalazi",
+   "text": "- Predisponirajuća stanja: **Crohnova bolest**, **celijakija**, nasledne polipoze (**FAP**, **Peutz-Jeghers**) i **Lynchov sindrom**.\n- Kod Crohnove bolesti karcinom nastaje uz dugotrajnu ilealnu inflamaciju; rizik raste posle 10 godina, ali je apsolutno mali (2,2 % za 25 godina). Karcinom prstenastih ćelija je češći nego kod karcinoma de novo.\n- Kod **FAP** oko 2,3 % bolesnika dobije adenokarcinom duodenuma, najčešće periampularno (duodenum može biti „prekriven” adenomima).\n- **Lynchov sindrom**: životni rizik oko 4 % (100 puta veći od opšte populacije), najčešće duodenum i jejunum; kod četvrtine je tanko crevo prvo mesto karcinoma. Morfologija kao kod kolorektalnih karcinoma u Lynchu – češći mucinozni, mnogo intratumorskih limfocita, Crohnu slična limfoidna reakcija."
+  },
+  "H": {
+   "title": "Dopunske analize",
+   "text": "- **MMR imunohistohemija** i/ili **MSI** testiranje su sada ključni ne samo za otkrivanje Lynchovog sindroma, već i za otkrivanje **dMMR** tumora, jer su inhibitori kontrolnih tačaka odobreni za sve maligne tumore bez obzira na tip i lokalizaciju. NCCN predlaže testiranje adenokarcinoma tankog creva, želuca, pankreasa i bilijarnog trakta.\n- Terapija usmerena na **HER2** proširila se i na druge GI karcinome; HER2 testiranje kod uznapredovalih GI karcinoma je sve češće, ali standardizovani kriterijumi za negastrične karcinome nedostaju (postoje za kolorektalni; u studijama su korišćeni ASCO/CAP kriterijumi za želudac). **Navesti koji su kriterijumi korišćeni.**\n- Detalji su u CAP protokolu za biomarkere."
+  }
+ },
+ "provera": {
+  "G": "„Crohnu slična limfoidna reakcija” (Crohn-like lymphoid reaction)."
+ }
+}

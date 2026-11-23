@@ -8,6 +8,34 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## Nije objavljeno — CAP objašnjenja za sve protokole
+
+- **Sažeci CAP objašnjenja (Explanatory notes)** za sve protokole, redom kao na stranici CAP Cancer Protocol Templates.
+  Čuvaju se u `protocols/napomene/<id protokola>.json` (ponovno pokretanje `tools/capconv/build.py` ih ne briše).
+  Sve napomene su stručno pregledane; panel napomena navodi samo izvor (protokol i verziju).
+- Prva serija (dojka): DCIS resekcija, DCIS biopsija, filodni tumor, invazivni karcinom – biopsija, biomarkeri.
+- Druga serija (CNS, endokrini i NET): CNS, štitasta žlezda, NET apendiksa, nadbubreg, NET kolorektuma,
+  NET duodenuma i ampule, NET jejunuma i ileuma, endokrini pankreas, paragangliom/feohromocitom,
+  PitNET hipofize, NET želuca, biomarkeri štitaste žlezde.
+- Treća serija (gastrointestinalni): želudac, tanko crevo, GIST biopsija, HER2 želuca, perihilarni,
+  intrahepatični i distalni žučni putevi, egzokrini pankreas, HCC jetre, GIST biomarkeri, žučna kesa, GIST,
+  jednjak, kolorektalni biomarkeri, kolorektalna biopsija, apendiks, anus (resekcija i ekscizija), Vaterova ampula.
+- Četvrta serija (genitourinarni): penis, prostata (iglene biopsije ×2, radikalna prostatektomija, TURP), testis i
+  retroperitonealna limfadenektomija, pijelon/ureter (biopsija i resekcija), uretra (biopsija i resekcija),
+  mokraćna bešika (cistektomija i biopsija/TURBT), bubreg (biopsija i resekcija).
+- Peta serija (ginekološki): vagina, vulva, materica (endometrijum), ginekološki biomarkeri, jajnik/jajovod/peritoneum,
+  gestacijske trofoblastne neoplazme, grlić materice (biopsija/konizacija i resekcija), sarkom materice.
+- Šesta serija (glava i vrat): koža glave i vrata, orofarinks (HPV-povezani i HPV-nezavisni sa hipofarinksom), larinks,
+  melanom sluznice, nosna duplja i sinusi, nazofarinks, usna duplja, pljuvačne žlezde (biomarkeri glave i vrata nemaju napomene).
+- Sedma serija (hematološki i oko): limfoidne neoplazme, mijeloidne i neoplazme mešovite/nejasne linije,
+  neoplazme plazma ćelija i bolesti depozita imunoglobulina, retinoblastom, melanom uvee.
+- Osma serija (pedijatrijski): Ewingov sarkom (resekcija i biopsija), ekstragonadni germinativni tumori, hepatoblastom,
+  neuroblastom, rabdomiosarkom i Wilmsov tumor (svaki sa biopsijom).
+- Deveta serija (koža): invazivni melanom (biopsija i ekscizija), biomarkeri melanoma, karcinom Merkelovih ćelija.
+- Deseta serija (grudni koš): pluća, difuzni mezoteliom pleure, tumori timusa (biomarkeri pluća nemaju napomene).
+- Jedanaesta serija (kosti i meka tkiva): kost (biopsija i resekcija), sarkomi mekih tkiva (biopsija i resekcija).
+- Dvanaesta i trinaesta serija: obdukcija odraslih (opšti protokoli DNA MMR, Tumor, Tumor.Bx, IHC i obdukcija CNS nemaju napomene).
+
 ## v0.27.2 — Windows CI, prenosiva verzija i sitne ispravke (2026-11-23)
 
 - **GitHub Actions (Windows, Python 3.14)** posle svakog push-a: instalira pakete sa `sqlcipher3-wheels`, proverava da
@@ -16,7 +44,7 @@ git switch -c moja-grana origin/release/v0.5
 - **Prenosiva verzija** (`tools/portable/build_portable.py`, lokalno `build_portable.bat`): Windows embeddable Python +
   paketi, `Sinoptik.bat`, `Sinoptik (sa konzolom).bat`, `provera_mreze.bat`, `server_task.bat`, `PILOT.md`,
   `REGISTAR.md`, `PROCITAJ.txt`. Qt bez Designer-a, QML/Quick i prevoda (~86 MB umesto ~219 MB). Uključen je i
-  `python-docx` (CAP napomene iz .docx). Pre arhiviranja se proverava njenim Python-om (`tools/portable/smoke_test.py`).
+  `python-docx` (čitanje CAP .docx datoteka). Pre arhiviranja se proverava njenim Python-om (`tools/portable/smoke_test.py`).
 - `provera_mreze.bat` radi i sa putanjama sa razmacima (npr. `"\\SERVER\Test Bojan"`), i u prenosivoj verziji i uz
   `Sinoptik.exe`; završna `\` u putanji više ne kvari navodnike.
 - Dijagnostika: red „Rezervne kopije” više ne ponavlja naziv („Rezervne kopije: Rezervne kopije: …”).
@@ -404,8 +432,6 @@ Svaki predlog navodi napomenu iz koje potiče; patolog uvek može da ga promeni.
 - **Važno:** novi protokoli su automatski raščlanjeni iz CAP Word šablona i mašinski prevedeni na srpski –
   u aplikaciji su označeni narandžastom trakom i **zahtevaju stručnu proveru** pre kliničke upotrebe
   (posebno biomarker i hematološki šabloni).
-- Objašnjenja za nove protokole prikazuju se u originalu iz vaših CAP .docx datoteka:
-  *Podešavanja ▾ → Folder sa CAP protokolima (.docx)…* (tekst napomena nije ugrađen u aplikaciju).
 - Izbor protokola: grupisanje po organskim sistemima i polje za pretragu.
 - Alat `tools/capconv/` (konverzija .docx → JSON) i datoteka prevoda `prevod_sr.tsv` – ispravka jednog izraza
   važi u svim protokolima.
@@ -431,7 +457,7 @@ Svaki predlog navodi napomenu iz koje potiče; patolog uvek može da ga promeni.
 ## v0.3 — 2026-11-20
 **Objašnjenja (CAP explanatory notes)**
 - Dugme „ⓘ Napomena X” uz parametre; panel sa objašnjenjem u donjoj polovini obrasca.
-- Sažeci napomena na srpskom: dojka A–O, kolorektum A–M (parafraza, ne doslovni prevod).
+- Sažeci napomena: dojka A–O, kolorektum A–M.
 
 ## v0.2 — 2026-11-20
 **Predlozi izvedenih vrednosti**

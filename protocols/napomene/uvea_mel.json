@@ -1,0 +1,39 @@
+{
+ "protocol": "uvea_mel",
+ "cap_file": "Uvea.Mel_4.2.0.0.REL_CAPCP.docx",
+ "status": "pregledano",
+ "notes": {
+  "A": {
+   "title": "Fiksativ",
+   "text": "- Minimalno preporučeno vreme fiksacije celog bulbusa sa intraokularnim tumorom je **24–48 sati**, u dovoljnoj zapremini fiksativa (odnos **10 : 1** prema uzorku).\n- Rezovi ili „prozori” na bulbusu nisu potrebni za prodiranje fiksativa i **ne preporučuju se**; ne preporučuje se ni ubrizgavanje fiksativa u bulbus."
+  },
+  "B": {
+   "title": "Orijentacija",
+   "text": "- Orijentacija se određuje prema pripojima spoljašnjih mišića oka, optičkom nervu i drugim orijentirima (slika 1 u originalu). U očnoj anatomiji se umesto lateralno/medijalno koristi **temporalno/nazalno**.\n- Najkorisniji je položaj **donjeg kosog mišića**: pripoj je na skleri temporalno od optičkog nerva, a vlakna idu inferonazalno.\n- **Duga zadnja cilijarna arterija** se često vidi kao plavosiva linija u skleri sa obe strane nerva i označava horizontalni meridijan."
+  },
+  "C": {
+   "title": "Sečenje bulbusa",
+   "text": "- Bulbus se obično seče u meridijanu koji obuhvata najveći (ili najinformativniji) deo tumora, tako da presek za mikroskopski pregled sadrži **zenicu i optički nerv** (slika 2 u originalu). Opisani su i drugi načini sečenja.\n- Posle **transiluminacije** obeležiti bazu tumora (ako je moguće) i uključiti je u P-O presek (zenica–optički nerv). Ako je tumor i u kalotama, i one se mogu poslati. Meridijan sečenja navesti u makroskopskom opisu.\n- Pri sečenju se lako stvara artefaktna ablacija retine – smanjiti nežnim rukovanjem i izbegavanjem „testerastog” pokreta sečiva.\n- Ako je napravljen **skleralni prozor** za uzimanje svežeg tumora, uključiti ga u jednu od kalota, da P-O presek ostane intaktan."
+  },
+  "D": {
+   "title": "Veličina tumora",
+   "text": "- **Najveći bazalni prečnik** – najveći luk kontakta baze tumora sa sklerom. **Visina (debljina)** – okomito na skleru, od baze do vrha tumora (slika 3 u originalu). Isto se može meriti i na mikroskopskom preparatu; za T kategoriju se obično koriste **najveće** dimenzije (makroskopske ili mikroskopske).\n- Veličina ima prognostički značaj. Ranije su mali tumori definisani kao **< 10 mm** najvećeg prečnika. Studija **COMS** (od 1986) uvela je kliničku podelu: **srednji** – visina 2,5–10 mm i bazalni prečnik ≤ 16 mm; **veliki** – visina > 10 mm, ili visina > 2 mm uz prečnik > 16 mm, ili visina > 8 mm uz zahvatanje optičkog nerva; **mali** – manji od srednjih (povoljnija prognoza).\n- AJCC TNM empirijski definiše **4 kategorije veličine** – mala (T1), srednja (T2), velika (T3), vrlo velika (T4) – sa značajno različitim preživljavanjem; spoljašnje validirano i sada preporučeno."
+  },
+  "E": {
+   "title": "Histološki tip",
+   "text": "- Za tip ćelija koristi se **modifikovana Callenderova klasifikacija**; prognostički je značajna samo za tumore **horioideje i cilijarnog tela**, ne i dužice (melanomi dužice su obično benignog toka, osim ako ne zahvate ugao komore).\n- AJCC tipovi i gradus: **vretenastoćelijski** (> 90 % vretenastih ćelija) – **G1**; **mešoviti** (> 10 % epiteloidnih i < 90 % vretenastih) – **G2**; **epiteloidnoćelijski** (> 90 % epiteloidnih) – **G3**; GX – ne može se proceniti. Vretenastoćelijski imaju najpovoljniju, epiteloidni najnepovoljniju prognozu.\n- Zbog nedostatka saglasnosti o udelu epiteloidnih ćelija koji određuje mešoviti ili epiteloidni tip, neki oftalmopatolozi **spajaju G2 i G3** (prisutne epiteloidne ćelije) nasuprot G1 (bez epiteloidnih ćelija), ili čak porede tumore bez ijedne epiteloidne ćelije sa onima sa bilo kojom."
+  },
+  "F": {
+   "title": "pTNM klasifikacija",
+   "text": "- Primenjuje se AJCC/UICC TNM sistem (8. izdanje) za melanom dužice, cilijarnog tela i horioideje. Oznaka „p” – patološka klasifikacija na osnovu makroskopskog i mikroskopskog pregleda; cTNM se obično radi pre lečenja ili kada patološka nije moguća.\n- pT zahteva resekciju primarnog tumora (ili biopsiju dovoljnu za najvišu pT kategoriju), pN uklanjanje čvorova dovoljno za potvrdu metastaze, a pM mikroskopski pregled udaljene lezije. Patološki stadijum se može dodeliti i bez potpunog uklanjanja tumora ako se mikroskopski potvrde najviše T i N kategorije ili M1.\n- **Deskriptori**: sufiks **(m)** – više primarnih tumora u istom organu; prefiks **y** – posle neoadjuvantne terapije (opisuje tumor u tom trenutku, ne pre terapije); **r** – recidiv posle perioda bez bolesti; **a** – stadijum na obdukciji.\n- **Rezidualni tumor (R)**: RX – ne može se proceniti; R0 – nema; R1 – mikroskopski; R2 – makroskopski. Za patologa se odnosi na status margina resekcije.\n- **Dužica**: melanomi dužice potiču iz nje i pretežno su u njoj. Ako je **manje od polovine** zapremine tumora u dužici, tumor je možda nastao u cilijarnom telu – razmotriti klasifikaciju kao melanom cilijarnog tela.\n- **Cilijarno telo i horioideja**: klasifikuju se prema **4 kategorije veličine** (slika 3 u originalu – tabela bazalnog prečnika i debljine). Klinički se bazalni prečnik može proceniti u prečnicima papile (**1 dd ≈ 1,5 mm**), a debljina u dioptrijama (**2,5 D ≈ 1 mm**); tačnije su ultrazvuk i fotografija fundusa. Zahvatanje cilijarnog tela – biomikroskop, oftalmoskopija, gonioskopija, transiluminacija, a tačnije ultrazvučna biomikroskopija. Ekstraskleralno širenje – vizuelno pre i tokom operacije, ultrazvuk, CT ili MR.\n- Posle fiksacije prečnik i debljina mogu biti **potcenjeni** zbog skupljanja tkiva.\n- **LVI** po AJCC/UICC ne menja T kategoriju, osim ako je deo njene definicije. Zahvatanje regionalnih čvorova je **retko**; češće su metastaze u **jetru** i direktno širenje u **orbitu**.\n- **Stadijumi**: I – T1a; IIA – T1b–d, T2a; IIB – T2b, T3a; IIIA – T2c–d, T3b–c, T4a; IIIB – T3d, T4b–c; IIIC – T4d–e (svi N0 M0); IV – bilo koji T sa N1, ili bilo koji M1a–c."
+  },
+  "G": {
+   "title": "Druga patološka obeležja prognostičkog značaja",
+   "text": "- Kod melanoma horioideje i cilijarnog tela prognostički su značajni i: **broj mitoza na 40 polja velikog uveličanja**, pigmentacija, tumor-infiltrišući **limfociti** i **makrofagi**, obrazac rasta (**difuzni** melanom horioideje i **prstenasti** melanom cilijarnog tela imaju znatno lošiju prognozu), položaj prednje ivice tumora, stepen i obrasci vaskularizacije (vaskulogena mimikrija – zatvorene petlje i mreže), invazija krvnih sudova (tumorskih i normalnih), nekroza tumora, ekstraokularno širenje, zahvatanje optičkog nerva i **gubitak nuklearne ekspresije BAP1** na IHH."
+  }
+ },
+ "provera": {
+  "F": "Tabela 4 kategorije veličine (slika 3) nije preneta – u originalu je slika.",
+  "G": "„Vaskulogena mimikrija” – termin iz obrasca protokola (vasculogenic mimicry), dodat radi jasnoće."
+ }
+}

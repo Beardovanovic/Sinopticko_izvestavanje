@@ -1,0 +1,48 @@
+{
+ "protocol": "prostate_needle_specimen_bx",
+ "cap_file": "Prostate.Needle.Specimen.Bx_1.1.0.0.REL_CAPCP.docx",
+ "status": "pregledano",
+ "notes": {
+  "A": {
+   "title": "Nivo izveštavanja biopsije (uzorak ili slučaj)",
+   "text": "- Obično se dobija **12–14 cilindara** (ponekad 15 i više): sistematske mapirajuće biopsije (transrektalne ili transperinealne), sa ili bez **MR-ciljanih** biopsija. Kod jake kliničke sumnje na bolest visokog gradusa ili stadijuma (nepogodnu za aktivno praćenje) uzima se manje cilindara (< 12).\n- Idealno: **jedan cilindar po posudi**, sa oznakom mesta; prihvatljivo i 2 po posudi. Ponekad stižu 2 cilindra u 6 posuda (sekstante) ili po 6 u 2 posude (levo/desno), ili više cilindara sa istog mesta. Više od 2 cilindra u posudi povećava fragmentaciju.\n- Gleasonov gradus se preporučuje **za svako mesto biopsije posebno**. Kada je više cilindara u posudi, preporučuje se izveštavanje po cilindru ako su posebno označeni bojama.\n- Dva neobavezna sažetka: **na nivou uzorka** (za svaki pozitivan uzorak – npr. 6 od 12 pozitivnih = 6 sažetaka) i **na nivou slučaja** (uz sažetke po uzorku ili samostalno – tada za svaki pozitivan uzorak kratka dijagnoza sa Gleasonom, skorom, obimom i drugim nalazima).\n- **Minimum je izveštavanje na nivou uzorka**; detaljnije je neobavezno (opterećenje – u CPT sistemima jedinica rada je uzorak, a ne fragment)."
+  },
+  "B": {
+   "title": "Histološki tip",
+   "text": "- Protokol važi za invazivne adenokarcinome i druge karcinome prostate (ne za **urotelni** karcinom). Karcinomi osim adenokarcinoma su izuzetno retki (< 1 %); neuroendokrini i planocelularni mogu biti čisti ili pomešani sa adenokarcinomom.\n- Neki podtipovi i neobični obrasci imaju procentualne pragove; pošto se na biopsiji ne vidi ceo tumor, razmotriti **opisni** pristup (npr. „adenokarcinom sa mucinoznim osobinama”, „sa osobinama ćelija nalik prstenastim”)."
+  },
+  "C": {
+   "title": "Histološki gradus",
+   "text": "- **Gleasonov sistem** se preporučuje za sve uzorke sa adenokarcinomom, osim onih sa **efektom terapije** (hormonska ablacija, zračenje). Videti preporuke ISUP konsenzusa i GUPS. Gleasonov skor na biopsiji je važan za kriterijume aktivnog praćenja i nomograme (Kattan, Partinove tabele).\n- Na biopsiji: skor = **primarni (preovlađujući) + najgori (od nepreovlađujućih)** gradus; ako nema sekundarnog, primarni se udvostručuje. Navoditi i komponente, npr. 7(3+4) ili 7(4+3).\n- Skor dodeliti **za svako posebno označeno mesto**, uključujući svaku MR-ciljanu leziju; ako cilindri u posudi nisu posebno označeni – skor za uzorak.\n- Sporedna komponenta < 5 % **višeg** gradusa se uključuje (> 95 % obrazac 3 i < 5 % obrazac 4 = 7(3+4)); **nižeg** gradusa se zanemaruje (> 95 % obrazac 4 i < 5 % obrazac 3 = 8(4+4)). Kod više od 2 obrasca, kada najgori nije ni primarni ni sekundarni – primarni + najviši (npr. 75 % obrazac 3, 20–25 % obrazac 4, < 5 % obrazac 5 = 3+5=8). Pravila važe za oba nivoa izveštavanja.\n- **Procenat obrasca 4** navesti kod svih Gleason 7 (3+4, 4+3) – izdvaja ograničen (npr. < 10 %) ili opsežan (> 80 %) obrazac 4; bolesnici sa 3+4 i ≤ 10 % obrasca 4 mogu biti kandidati za aktivno praćenje. Preporučeno: ≤ 5 % ili ≤ 10 %, zatim u koracima od 10 %. Na nivou uzorka je neobavezno ako drugo mesto ima skor ≥ 8. Kod malog žarišta (< 10 % cilindra) oprezno i uz komentar da je žarište premalo za tačan procenat.\n- **Mikrofokus tumora**: nekoliko žlezda, premalo za pouzdan gradus – bolje **ne davati gradus** nego netačan. Gradus se ne primenjuje ni kada je karcinom prisutan samo kao perineuralna invazija.\n- Obrazac 4 ima četiri arhitekture: **kribriformne, spojene, loše formirane i glomeruloidne** žlezde. **Kribriformni** obrazac je nezavisan prediktor lošijeg ishoda, naročito kod Gleason 7 – prisustvo kribriformnih žlezda treba navesti. Definicija ISUP: konfluentna ploča malignih epitelnih ćelija sa više lumena lako vidljivih pri malom uvećanju (objektiv 10×), bez strome ili mucina između.\n- **Efekat terapije** navesti, naročito ako se gradus ne primenjuje; karcinomi bez efekta terapije (naročito novonastali) i posle terapije mogu se gradirati.\n- **Gradusne grupe (ISUP/SZO gradus)** – navoditi uz Gleasonov skor:\n  - **1** – ≤ 6: samo pojedinačne, dobro formirane žlezde;\n  - **2** – 3+4=7: pretežno dobro formirane žlezde, manja komponenta loše formiranih/spojenih/kribriformnih;\n  - **3** – 4+3=7: pretežno loše formirane/spojene/kribriformne, manja komponenta dobro formiranih (ako je > 95 % loše formiranih/spojenih/kribriformnih, < 5 % dobro formiranih se ne računa – grupa 4);\n  - **4** – 4+4=8 (samo loše formirane/spojene/kribriformne), 3+5=8 ili 5+3=8;\n  - **5** – 9–10: bez formiranja žlezda (ili sa nekrozom), sa ili bez loše formiranih/spojenih/kribriformnih."
+  },
+  "D": {
+   "title": "Intraduktalni karcinom (IDC)",
+   "text": "- IDC treba navesti jer ima **nezavisan prognostički značaj**. Na biopsiji je redak, obično uz invazivni tumor; čist IDC je redak. Razlikovati ga od **PIN visokog stepena** i **AIP**. Snažno je povezan sa visokim Gleasonovim skorom, velikim volumenom tumora i metastatskom bolešću.\n- ISUP i GUPS: **čistom IDC se ne dodeljuje** Gleasonov skor ni gradusna grupa. Kod invazivnog karcinoma sa IDC: **ISUP – uključiti** IDC u gradus; **GUPS – ne uključivati**. **Navesti koji je pristup primenjen.**\n- IDC razlikovati od invazivnog kribriformnog obrasca ili komedonekroze morfološki; ako se IDC ne uključuje u gradus, IHH za bazalne ćelije može se koristiti kada bi rezultat promenio gradus."
+  },
+  "E": {
+   "title": "Kvantifikacija tumora",
+   "text": "- Volumen karcinoma je prognostički faktor (nezavisnost sporna). Uvek navesti **broj pozitivnih od ukupnog broja cilindara** (osim kada fragmentacija onemogućava brojanje), kao i **procenat** zahvaćenog tkiva i/ili **dužinu u mm**. Može se navesti cilindar sa najvećim procentom – u nekim protokolima aktivnog praćenja zahvatanje > 50 % bilo kog cilindra isključuje bolesnika.\n- **Diskontinuirano** zahvatanje: npr. cilindar 20 mm sa po 5 % na oba kraja – 10 % ili 100 % diskontinuirano (stvarno 2 mm tumora); način izveštavanja može isključiti bolesnika iz aktivnog praćenja. Korisno je navesti oba načina – **uključujući** (žarišta kao diskontinuiran tumor) i **oduzimajući** (žarišta kao kontinuiran tumor) tkivo između, npr. „žarišta adenokarcinoma na rastojanju od 20 mm (100 %), ukupno 1+1=2 mm (10 %)”.\n- Merenje od jednog do drugog kraja bolje korelira sa nalazom radikalne prostatektomije i ishodom; 75–80 % diskontinuiranih žarišta u cilindru verovatno je isti tumor."
+  },
+  "F": {
+   "title": "Lokalna invazija na biopsiji",
+   "text": "- Ponekad se na biopsiji vidi **periprostatično masno tkivo** zahvaćeno tumorom. Masno tkivo je u parenhimu prostate retko, pa se smatra uzorkom ekstraprostatičnog tkiva – navesti, jer znači najmanje **pT3a**. EPE na biopsiji dobro korelira sa EPE na prostatektomiji i obično uz visok gradus i stadijum.\n- **Semene kesice**: za stadijum – tumor u **mišićnom zidu ekstraprostatičnog dela** semene kesice. Biopsija usmerena na ekstraprostatični deo sa karcinomom znači najmanje **pT3b**. Ako je tkivo tipa semene kesice nenamerno uzorkovano u setu biopsija: teško ga je razlikovati od **ejakulatornog kanala**, verovatno potiče iz **intraprostatičnog** dela i zahvatanje **nije pT3b** – to razjasniti u komentaru da se karcinom ne bi prestadirao."
+  },
+  "G": {
+   "title": "Perineuralna invazija",
+   "text": "- PNI na biopsiji je u nekim studijama povezana sa EPE na prostatektomiji, ali je njen značaj kao prediktora stadijuma i ishoda u multivarijantnim analizama upitan. U jednoj studiji ciljanih biopsija nezavisno je predviđala EPE; u kohortama aktivnog praćenja rezultati su oprečni."
+  },
+  "H": {
+   "title": "Atipična intraduktalna proliferacija (AIP)",
+   "text": "- **AIP**: rastresit kribriformni intraduktalni rast neoplastičnih ćelija bez značajne jedarne atipije ili intraluminalne nekroze potrebne za dijagnozu IDC. **Kribriformna PIN visokog stepena** se sada smatra AIP. Retko ima druge arhitekture, ali je jedarna atipija veća nego kod PIN visokog stepena.\n- AIP na biopsiji može predstavljati **neuzorkovani IDC** i povezana je sa nepovoljnim nalazima na prostatektomiji."
+  },
+  "I": {
+   "title": "Prostatična intraepitelna neoplazija (PIN)",
+   "text": "- „PIN” bez dodatka znači **PIN visokog stepena**; PIN niskog stepena se ne navodi.\n- **Izolovanu PIN** (bez karcinoma) navesti u biopsiji, naročito ako je zahvaćeno više od jednog mesta; uz karcinom je navođenje neobavezno.\n- PIN visokog stepena bez karcinoma ranije je bila faktor rizika za karcinom u ponovljenim biopsijama, ali je rizik manji (u nekim studijama nije faktor rizika); ako je na **2 ili više mesta**, rizik otkrivanja karcinoma je možda veći."
+  }
+ },
+ "provera": {
+  "C": "„gradusna grupa” (Grade Group); „mikrofokus tumora”",
+  "E": "„uključujući/oduzimajući” tkivo između žarišta",
+  "H": "AIP – „atipična intraduktalna proliferacija”"
+ }
+}

@@ -67,9 +67,7 @@ Podaci se čuvaju lokalno u `%APPDATA%\IOV\Sinoptik\sinoptik.db` (SQLite). Imena
   - Ako se uneti odgovor razlikuje od izračunatog, ispod polja se prikazuje upozorenje ⚠.
 - **Objašnjenja (CAP explanatory notes)**: uz parametre koji imaju napomenu stoji dugme „ⓘ Napomena X”;
   klik otvara panel u donjoj polovini obrasca (izbor svih napomena u padajućem meniju).
-  - Dojka i kolorektum: sažeci napomena na srpskom (parafraza, ne doslovni prevod) u ključu `"notes"` JSON protokola.
-  - Ostali protokoli: napomene se prikazuju u originalu (engleski) **iz vaših CAP .docx datoteka** –
-    jednom podesiti folder: *Podešavanja ▾ → Folder sa CAP protokolima (.docx)…*. Tekst napomena nije ugrađen u aplikaciju.
+  - Napomene su sažeci CAP objašnjenja za sve protokole (`protocols/napomene/<id protokola>.json`; za dojku i kolorektum u ključu `"notes"` JSON protokola).
 - **Izbor protokola**: padajući meni grupisan po organskim sistemima + polje za pretragu (kucati deo naziva, npr. „želud”).
 - **Izbor parametara za izveštaj**: uz svaki parametar je polje „u izveštaju”. Isključeni parametar se precrta i
   ne pojavljuje se u tekstu izveštaja, clipboard-u ni HL7 poruci, ali se **podaci čuvaju** u bazi i u JSON izvozu

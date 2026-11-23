@@ -1,0 +1,35 @@
+{
+ "protocol": "prostate_turp",
+ "cap_file": "Prostate.TURP_4.2.0.0.REL_CAPCP.docx",
+ "status": "pregledano",
+ "notes": {
+  "A": {
+   "title": "Uzorkovanje transuretralne resekcije",
+   "text": "- TUR uzorci **≤ 12 g** uzimaju se **u celosti**. Kod > 12 g uzima se prvih 12 g i po 1 kaseta na svakih dodatnih 5 g.\n- Uglavnom se uzimaju nasumični čipovi, ali **čvršće** ili **žute/narandžastožute** čipove uzeti prioritetno.\n- Ako se nađe neočekivani karcinom u ≤ 5 % pregledanog tkiva, ostatak tkiva se može pregledati, naročito kod mlađih bolesnika. Zahvatanje **≤ 5 %** tkiva = **T1a**, **> 5 %** = **T1b**."
+  },
+  "B": {
+   "title": "Histološki tip",
+   "text": "- Protokol važi za invazivne adenokarcinome i druge karcinome prostate (ne za **urotelni** karcinom). Karcinomi osim adenokarcinoma su izuzetno retki (< 1 %); neuroendokrini i planocelularni mogu biti čisti ili pomešani sa adenokarcinomom.\n- Neki podtipovi i neobični obrasci imaju procentualne pragove; pošto se u TURP ne mora videti ceo tumor, razmotriti **opisni** pristup (npr. „adenokarcinom sa mucinoznim osobinama”, „sa osobinama ćelija nalik prstenastim”)."
+  },
+  "C": {
+   "title": "Histološki gradus",
+   "text": "- **Gleasonov sistem** se preporučuje za sve uzorke sa adenokarcinomom, osim onih sa efektom terapije (androgena deprivacija, zračenje); videti preporuke ISUP i GUPS.\n- Skor = primarni (najveća površina) + sekundarni gradus; bez sekundarnog – primarni se udvostručuje; navoditi i komponente. U **TURP i enukleaciji** skor je zbir **primarnog i najvišeg** gradusa.\n- Sporedna komponenta < 5 % **višeg** gradusa se uključuje (> 95 % obrazac 3 i < 5 % obrazac 4 = 7(3+4)); **nižeg** se zanemaruje (> 95 % obrazac 4 i < 5 % obrazac 3 = 8(4+4)). Kod više od 2 obrasca, kada najgori nije ni primarni ni sekundarni – primarni + najviši (npr. 75 % obrazac 3, 20–25 % obrazac 4, < 5 % obrazac 5 = 3+5=8).\n- **Procenat obrasca 4** navesti kod svih Gleason 7 (izdvaja ograničen, npr. < 10 %, ili opsežan, > 80 %, obrazac 4).\n- Obrazac 4 ima četiri arhitekture: **kribriformne, spojene, loše formirane i glomeruloidne** žlezde; **kribriformni** je nezavisan prediktor lošijeg ishoda, naročito kod Gleason 7 – prisustvo treba navesti. Definicija ISUP: konfluentna ploča malignih epitelnih ćelija sa više lumena lako vidljivih pri malom uvećanju (objektiv 10×), bez strome ili mucina između.\n- **Efekat terapije** (hormonske ili zračne) navesti, naročito ako se gradus ne primenjuje; karcinomi bez efekta terapije (naročito novonastali) i posle terapije mogu se gradirati.\n- **Gradusne grupe (ISUP/SZO gradus)** – navoditi uz Gleasonov skor:\n  - **1** – ≤ 6: samo pojedinačne, dobro formirane žlezde;\n  - **2** – 3+4=7: pretežno dobro formirane žlezde, manja komponenta loše formiranih/spojenih/kribriformnih;\n  - **3** – 4+3=7: pretežno loše formirane/spojene/kribriformne, manja komponenta dobro formiranih (ako je > 95 % loše formiranih/spojenih/kribriformnih, < 5 % dobro formiranih se ne računa – grupa 4);\n  - **4** – 4+4=8 (samo loše formirane/spojene/kribriformne), 3+5=8 ili 5+3=8;\n  - **5** – 9–10: bez formiranja žlezda (ili sa nekrozom), sa ili bez loše formiranih/spojenih/kribriformnih."
+  },
+  "D": {
+   "title": "Intraduktalni karcinom (IDC)",
+   "text": "- IDC ima nezavisan prognostički značaj i preporučuje se navesti. U TURP je redak, obično uz invazivni tumor. Razlikovati ga od **PIN visokog stepena** i **AIP**.\n- ISUP i GUPS: **čistom IDC se ne dodeljuje** Gleasonov skor ni gradusna grupa. Kod invazivnog karcinoma sa IDC: **ISUP – uključiti** IDC u gradus; **GUPS – ne uključivati**. **Navesti koji je pristup primenjen.**\n- IDC razlikovati od invazivnog kribriformnog obrasca ili komedonekroze morfološki; ako se IDC ne uključuje u gradus, IHH za bazalne ćelije može se koristiti kada bi rezultat promenio gradus."
+  },
+  "E": {
+   "title": "Kvantifikacija tumora",
+   "text": "- Volumen karcinoma je prognostički faktor (nezavisnost sporna). Procenat karcinoma u TUR uzorku je važan: kod **slučajno otkrivenog** karcinoma (u tkivu poslatom zbog benigne bolesti, obično BPH) određuje klinički podstadijum – **≤ 5 % = T1a**, **> 5 % = T1b**.\n- U TURP i enukleaciji procenat zahvaćenog tkiva može se proceniti jednostavnim vizuelnim pregledom."
+  },
+  "F": {
+   "title": "Perineuralna invazija",
+   "text": "- PNI na biopsiji je u nekim studijama povezana sa EPE na prostatektomiji, ali je u multivarijantnim analizama značaj upitan. Može se navesti i u TURP."
+  }
+ },
+ "provera": {
+  "A": "„čipovi” (chips) – fragmenti TUR",
+  "C": "skor u TURP = primarni + najviši gradus"
+ }
+}

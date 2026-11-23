@@ -1,0 +1,55 @@
+{
+ "protocol": "appendix",
+ "cap_file": "Appendix_5.1.0.0.REL_CAPCP.docx",
+ "status": "pregledano",
+ "notes": {
+  "A": {
+   "title": "Anatomska lokalizacija",
+   "text": "- Tumor **baze apendiksa** treba razlikovati od karcinoma **cekuma** koji se širi u apendiks – uglavnom pažljivim makroskopskim pregledom i određivanjem gde je glavnina tumora.\n- Mikroskopski se može naći prekursorska lezija; njen položaj može ukazati na mesto nastanka."
+  },
+  "B": {
+   "title": "Položaj tumora",
+   "text": "- Tumori u **bazi** apendiksa rano mogu da zatvore lumen i izazovu akutni apendicitis, pa se otkrivaju ranije i imaju bolju prognozu od tumora kolona ili distalnog apendiksa."
+  },
+  "C": {
+   "title": "Histološki tip",
+   "text": "- Preporučuje se klasifikacija **SZO**; protokol ne isključuje druge sisteme.\n- Protokol važi za **mucinozne neoplazme niskog (i visokog) stepena** i za invazivne karcinome. Adenomatozna proliferacija sa **očuvanom muscularis mucosae** je **adenom** apendiksa.\n- **LAMN**: obliterisana muscularis mucosae, neoplastični epitel na fibroznom tkivu, ili **nedestruktivno** zahvatanje zida ili peritoneuma. LAMN se smatra karcinomom niskog stepena i stadira se po ovom protokolu. Ako primarni tumor ispunjava kriterijume za LAMN, histološki tip je **LAMN čak i kada je zahvaćen peritoneum**.\n- **Destruktivna invazija sa dezmoplazijom** = invazivni adenokarcinom.\n- **HAMN**: retki tumori kao LAMN (bez destruktivne invazije), ali sa citološkim atipijama visokog stepena; uvršćeni u SZO 2019 i AJCC 9. Podaci o prognozi kada su ograničeni na apendiks su oskudni; **stadiraju se kao mucinozni adenokarcinom**, a proširen na peritoneum verovatno se ponaša kao drugi mucinozni tumori peritoneuma.\n- **Adenokarcinom peharastih ćelija** zamenio je nazive „karcinoid peharastih ćelija” i „mešoviti karcinoid peharastih ćelija/adenokarcinom”.\n- Podtipovi adenokarcinoma su u AJCC 9, ali ne kao zasebne dijagnoze u SZO 5. Mucinozni karcinomi apendiksa u nekim studijama imaju bolju prognozu od nemucinoznih i ređe daju limfno ili hematogeno širenje."
+  },
+  "D": {
+   "title": "Histološki gradus",
+   "text": "- Gradus je prognostički faktor u više serija, iako nema strogih kriterijuma.\n- **Nemucinozni tumori**: G1 (> 95 % žlezda), G2 (50–95 %), G3 (< 50 %).\n- **Mucinozni tumori**: SZO 2019 – nizak/visok stepen prema citologiji. Za mucinozne tumore na peritoneumu AJCC preporučuje **trostepeni** sistem (modifikovan po Davisonu), zasnovan na citologiji, celularnosti i prisustvu prstenastih ćelija:\n  - **G1** – citološka atipija niskog stepena, bez prstenastih ćelija; na peritoneumu acelularni mucin ili niska celularnost (obično < 20 %), bez infiltrativne invazije;\n  - **G2** – mešavina atipije niskog i visokog stepena ili difuzna atipija visokog stepena, bez prstenastih ćelija;\n  - **G3** – atipija visokog stepena, obično sa komponentom prstenastih ćelija.\n- LAMN odgovara G1, HAMN G2. Tip i gradus primarnog tumora i peritonealne metastaze beležiti **odvojeno**. G2 u apendiksu: HAMN ili mucinozni adenokarcinom sa destruktivnom invazijom i dezmoplazijom (često kribriformne i složene papilarne strukture). G3: invazivni tumori obično sa > 10 % prstenastih ćelija.\n- Van apendiksa G2 može pokazati invaziju sa dezmoplazijom u peritoneumu ili male mucinozne bazene sa brojnim tračicama, pupoljcima ili grupama ćelija; moguće PNI i LVI.\n- Karcinom prstenastih ćelija je po konvenciji G3 (čist ili adenokarcinom peharastih ćelija visokog stepena – razlikovanje može biti teško). Peritonealni tumor je G3 kada ima prstenaste ćelije; **„pseudoprstenaste” ćelije** (degenerisane ćelije koje plutaju u mucinu) se **ne računaju**.\n- Pri **neslaganju** gradusa apendiksa i peritoneuma oba se beleže, a **konačni gradus za stadijum određuje peritonealna metastaza**.\n- Sheme se ne primenjuju na slabo diferentovani NEC i adenokarcinom peharastih ćelija. Nediferentovani karcinom je G4 po SZO 2010, ali G4 nije u AJCC 9."
+  },
+  "E": {
+   "title": "Tumorski depoziti",
+   "text": "- **Tumorski depozit**: žarište tumora u periapendiksnom masnom tkivu ili mezoapendiksu **bez** prepoznatljivog limfnog čvora ili krvnog suda.\n- Ako se vidi zid suda ili njegov ostatak (H&E, elastično ili drugo bojenje) – to je **venska invazija**; žarište u ili oko većeg nerva – **perineuralna invazija**. Veličina i oblik žarišta nisu bitni.\n- Depoziti bez zahvaćenih regionalnih čvorova = **N1c**, bez obzira na T. Za **LAMN i HAMN** depoziti nisu relevantni.\n- Značaj u apendiksu nije posebno ispitan; preuzet je iz kolorektalnog karcinoma."
+  },
+  "F": {
+   "title": "Limfovaskularna invazija",
+   "text": "- Obuhvata invaziju **malih** (limfnih ili vaskularnih) i **velikih** (venskih) sudova.\n- Prognostički značaj u karcinomu apendiksa nije dobro proučen, ali zbog značaja u kolorektalnom karcinomu treba je navesti u svim slučajevima."
+  },
+  "G": {
+   "title": "Perineuralna invazija",
+   "text": "- Značaj nije dobro proučen; na osnovu ograničenih studija i značaja u kolorektalnom karcinomu prisustvo ili odsustvo treba navesti."
+  },
+  "H": {
+   "title": "Margine",
+   "text": "- Kod jednostavne apendektomije margine su **proksimalna** i ponekad **radijalna**. Preporučuje se da se proksimalna margina uzme **en face** radi procene cele cirkumferencije sluznice i mišićnog sloja.\n- Apendiks je skoro uvek potpuno pokriven peritoneumom, pa je **mezenterična** margina resekcije radijalna margina – izmeriti najmanje rastojanje invazivnog karcinoma do nje. I retrocekalni apendiks je obično pokriven peritoneumom (prirastao zbog zapaljenja ili tumora); izuzetno je retroperitonealan, pa je nepokrivena površina radijalna margina.\n- Za stadiranje treba navesti prisustvo **mucina sa ćelijama** i **LAMN/HAMN** na margini. **Acelularni mucin** na margini se za sada **ne smatra pozitivnom marginom** (AJCC 9), ali ga treba navesti u komentaru. Celularni mucin ili LAMN na margini ne predviđa recidiv – preporučuje se konzervativan pristup.\n- Kod **desne hemikolektomije** ilealna i kolonska margina su proksimalna i distalna; izmeriti rastojanje; makroskopski su negativne ako su > 5 cm od tumora."
+  },
+  "I": {
+   "title": "Patološki stadijum (pTNM)",
+   "text": "- pT zahteva resekciju primarnog tumora (ili biopsiju dovoljnu za najvišu pT kategoriju), pN uklanjanje čvorova dovoljno za potvrdu metastaze, a pM mikroskopski pregled udaljene lezije. Patološki stadijum se može dodeliti i bez potpunog uklanjanja tumora ako se mikroskopski potvrde najviše T i N kategorije ili M1.\n- **Deskriptori**: sufiks **(m)** – više primarnih tumora u istom organu; prefiks **y** – posle neoadjuvantne terapije (opisuje tumor u tom trenutku, ne pre terapije); **r** – recidiv posle perioda bez bolesti; **a** – stadijum na obdukciji.\n- AJCC 9 uključuje i **gradus** u podelu stadijuma IV.\n- **T**: LAMN ograničen na submukozu ili muscularis propria ostaje **Tis (LAMN)** (nema značajnog rizika pseudomiksoma peritonei); **T3** ili **T4a** tek kada epitel ili acelularni mucin pređu muscularis propria. **HAMN se stadira kao mucinozni adenokarcinom.** Invazija kod LAMN/HAMN je **potiskujuća** (epitel hernira ili disecira kroz zid, sa ili bez ekstruzije mucina).\n- **Acelularni mucin na serozi**: bez stromalne reakcije verovatno je kontaminacija pri rukovanju/sečenju; sa **mezotelnom reakcijom, stromalnom fibrozom i/ili neovaskularizacijom** predstavlja zahvatanje seroze i važan je za stadijum.\n- **T4a**: lokalizovano zahvatanje seroze (visceralnog peritoneuma) u području tumora acelularnim mucinom ili ćelijskim tumorom (mali rizik recidiva, odličan ishod uz lokalnu resekciju); i perforacija gde su tumorske ćelije ili mucin kroz zapaljenje u kontinuitetu sa serozom.\n- **T4b**: direktna invazija drugih organa ili struktura. Luminalno ili intramuralno širenje u susedni deo creva (npr. u cekum) **nije T4b** – kategoriju određuje najdublja invazija; direktna invazija drugog segmenta preko seroze (npr. priraslog ileuma) jeste T4b. Makroskopska priraslica bez tumora mikroskopski: T po dubini invazije (obično pT1–3).\n- **N**: regionalni čvorovi – prednji i zadnji cekalni, ileokolični i desni količni. Metastaze su retke, ali nepovoljne. **Acelularni mucin u čvoru nije metastaza (N0).** Kod peritonealne diseminacije status čvorova manje utiče na preživljavanje.\n- **M**: zasejavanje peritoneuma ili trbušnih organa je udaljena metastaza. Ključno je da li ekstraapendiksni mucin sadrži **epitelne ćelije** – to jasno navesti. Pre **M1a** (samo acelularni mucin) potrebno je **opsežno uzorkovanje**. Mucinozni depoziti sa ćelijama = **M1b**: stadijum **IVA** (mucinozni G1) ili **IVB** (nemucinozni G1 i svi G2/G3/G4). Implanti na serozi creva, površini jajnika, slezine ili jetre su M1b, čak i uz infiltraciju (česta kod jajnika). **M1c** – metastaze van peritoneuma (npr. pluća, parenhim jetre)."
+  },
+  "J": {
+   "title": "Dodatni nalazi",
+   "text": "- **Perforacija** apendiksa je možda nepovoljna, ali nezavisni značaj nije dokazan.\n- **Divertikulumi** su česti i mogu biti put izlaska mucina kod LAMN; **rupturirani divertikulum** može pokazati ekstraapendiksni mucin sa ili bez epitela i ne sme se zameniti za LAMN.\n- Adenokarcinomi su opisani uz **IBD**, ali uzročnost nije dokazana.\n- Dobro diferentovane NET (tipični karcinoid) bilo koje veličine prijavljuju se po CAP protokolu za NET apendiksa."
+  },
+  "K": {
+   "title": "Dopunske analize",
+   "text": "- Manji deo karcinoma apendiksa je **MSI-H**. Podaci o ciljanoj terapiji su oskudni, ali zbog Lynchovog sindroma i moguće imunoterapije testiranje **MSI i/ili MMR** je opravdano za **sve invazivne karcinome** (mucinozne i nemucinozne)."
+  }
+ },
+ "provera": {
+  "C": "skraćenice LAMN/HAMN ostavljene na engleskom; „adenokarcinom peharastih ćelija” (goblet cell adenocarcinoma)",
+  "D": "„pseudoprstenaste ćelije”"
+ }
+}

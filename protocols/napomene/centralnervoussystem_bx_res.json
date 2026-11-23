@@ -1,0 +1,51 @@
+{
+ "protocol": "centralnervoussystem_bx_res",
+ "cap_file": "CentralNervousSystem.Bx_.Res_1.0.0.1.REL_CAPCP.docx",
+ "status": "pregledano",
+ "notes": {
+  "A": {
+   "title": "Relevantna anamneza",
+   "text": "- **Prethodna terapija**: hirurgija, zračenje i hemioterapija su standardno lečenje, ali nose rizik neurotoksičnosti (radijaciona nekroza, leukoencefalopatija posle hemioterapije, sekundarni tumori). Promene posle terapije (citološka atipija, zapaljenje, vaskulopatija, nekroza tumora) otežavaju tumačenje, pa je detaljna anamneza terapije neophodna; tkivna dijagnoza ostaje zlatni standard za procenu odgovora.\n- **Prethodne dijagnoze i biopsije**: važno je znati za prethodnu intrakranijalnu ili ekstrakranijalnu bolest (npr. imunosupresija, prethodni tumor CNS ili drugi primarni tumor). Ako je prethodni tumor u diferencijalnoj dijagnozi, korisno je imati njegove pločice za poređenje.\n- **Porodična anamneza**: genetski sindromi sa sklonošću ka tumorima CNS – neurofibromatoza tip 1 i 2, konstitucionalni sindrom deficijencije MMR, Lynch, tuberozna skleroza, von Hippel-Lindau, Cowden, Li-Fraumeni, Gorlin."
+  },
+  "B": {
+   "title": "Neuroradiološki nalaz",
+   "text": "- Neuroradiološke osobine su veoma korisne za tumačenje: diferencijalna dijagnoza se postavlja na osnovu uzrasta, lokalizacije i izgleda na snimcima.\n- Snimci pomažu i u korelaciji ili otkrivanju neslaganja sa patološkom dijagnozom (npr. imbibicija kontrastom uz hipocelularan uzorak).\n- Neophodna je bliska saradnja sa neuroradiologom i neurohirurgom."
+  },
+  "C": {
+   "title": "Procedura",
+   "text": "- Korisno je znati da li je uzorak dobijen otvorenom kraniotomijom ili stereotaksičnom biopsijom.\n- Tumori mogu biti heterogeni, pa je adekvatnost uzorkovanja važna; pouzdanost prognostičkih podataka zavisi od načina dobijanja uzorka."
+  },
+  "D": {
+   "title": "Veličina uzorka",
+   "text": "- Kod većine tumora CNS veličina uzorka se ne koristi za gradiranje.\n- Kod heterogenih lezija odnos veličine biopsije i ukupne veličine lezije govori da li je uzorak reprezentativan.\n- Ukupna veličina uzorka ne mora odgovarati veličini tumora u njemu – takvo neslaganje navesti. Kod vrlo ograničenog uzorka protokol možda nije primenljiv."
+  },
+  "E": {
+   "title": "Lokalizacija, strana i fokalnost tumora",
+   "text": "- Lokalizacija može korelirati sa tipom tumora i prognozom, pa je treba navesti kada je poznata:\n  - **lobanja** – zahvaćena kost (frontalna, parijetalna, temporalna, okcipitalna…); za primarne tumore kosti koristiti CAP protokol za kost;\n  - **dura** – konveksitet / režanj, falks, tentorijum, zadnja lobanjska jama, krilo sfenoidne kosti, baza lobanje, spinalno;\n  - **leptomeninge** – konveksitet / režanj, zadnja jama, spinalno;\n  - **režnjevi mozga** – frontalni, temporalni, parijetalni, okcipitalni; **duboka siva masa** – bazalne ganglije, talamus, hipotalamus;\n  - **komore** – lateralne, treća, četvrta, akvedukt; **moždano stablo** – mezencefalon, ponsa, produžena moždina;\n  - **kičma, kičmena moždina, koren ili ganglion** – nivo (npr. C5, T2, L3).\n- **Strana**: leva ili desna; tumori pinealne regije, hipofize, treće komore i sl. su u srednjoj liniji; **obostrano** – npr. glioblastom koji preko korpus kalozuma zahvata obe hemisfere.\n- **Fokalnost**: multifokalno znači više nesusednih lezija na snimcima (npr. primarni limfom CNS); solitarna lezija je unifokalna.\n- **Margine resekcije** ne daju prognostički podatak i kod većine tumora CNS nisu potrebne."
+  },
+  "F": {
+   "title": "Integrisana dijagnoza",
+   "text": "- Ranije se dijagnoza zasnivala samo na histologiji; u 5. izdanju SZO klasifikacije tumora CNS molekularni podaci su deo definicije mnogih entiteta (npr. difuzni gliomi, embrionalni tumori) – konačna dijagnoza treba da **objedini histološke i molekularne nalaze**.\n- Opcioni **slojeviti (layered) format** nalaza, uz lokalizaciju: sloj 1 – integrisana dijagnoza; sloj 2 – histopatološka klasifikacija; sloj 3 – CNS SZO gradus; sloj 4 – molekularni podaci.\n- **NOS** (not otherwise specified): kada molekularno testiranje nije dostupno ili nema dovoljno podataka za precizniju integrisanu dijagnozu.\n- **NEC** (not elsewhere classified): testiranje je uspešno urađeno, ali rezultati ne omogućavaju SZO dijagnozu.\n- NOS i NEC mogu se koristiti za sve tipove tumora."
+  },
+  "G": {
+   "title": "Histološki tip",
+   "text": "- Klasifikovati prema SZO klasifikaciji tumora nervnog sistema i, gde je primenljivo, SZO klasifikaciji endokrinih i neuroendokrinih tumora.\n- Tabela u napomeni H sadrži entitete SZO 2021 za koje se preporučuje ovaj protokol."
+  },
+  "H": {
+   "title": "Histološki gradus",
+   "text": "- Mogući gradusi: **CNS SZO gradus 1, 2, 3, 4** ili gradus nije dodeljen. Za tumore CNS ne postoji formalni TNM sistem.\n- **Gradusi najčešćih tumora** (CNS SZO 2021):\n  - **Difuzni gliomi odraslih**: astrocitom, IDH-mutiran – 2, 3 ili 4; oligodendrogliom, IDH-mutiran i 1p/19q-kodeletiran – 2 ili 3; glioblastom, IDH-divlji tip – 4.\n  - **Pedijatrijski difuzni gliomi niskog gradusa**: difuzni astrocitom MYB/MYBL1, angiocentrični gliom, PLNTY – 1; difuzni gliom niskog gradusa sa izmenom MAPK puta – ne gradira se.\n  - **Pedijatrijski difuzni gliomi visokog gradusa**: difuzni gliom srednje linije H3 K27, difuzni hemisferni gliom H3 G34, difuzni pedijatrijski gliom visokog gradusa H3/IDH-divlji tip – 4; infantilni hemisferni gliom – ne gradira se.\n  - **Ograničeni astrocitni gliomi**: pilocitni astrocitom i SEGA – 1; pleomorfni ksantoastrocitom – 2 ili 3; hordoidni gliom – 2; astrocitom visokog gradusa sa piloidnim osobinama i astroblastom MN1 – ne gradiraju se.\n  - **Glioneuronski i neuronski**: gangliogliom, gangliocitom, dezmoplastični infantilni gangliogliom / astrocitom, DNET, papilarni i rozetirajući glioneuronski, miksoidni glioneuronski, multinodularni vakuolizirajući tumor, Lhermitte-Duclos – 1; difuzni leptomeningealni glioneuronski – 2 ili 3; centralni i ekstraventrikularni neurocitom, cerebelarni liponeurocitom – 2.\n  - **Ependimski**: supratentorijalni, zadnje jame (PFA, PFB) i spinalni ependimom – 2 ili 3; miksopapilarni – 2; subependimom – 1; spinalni MYCN-amplifikovan – ne gradira se.\n  - **Horoidni pleksus**: papilom – 1; atipični papilom – 2; karcinom – 3.\n  - **Embrionalni**: svi meduloblastomi, AT/RT, ETMR, CNS neuroblastom FOXR2 – 4; embrionalni tumor CNS NEC/NOS – 3 ili 4; tumor sa BCOR ITD – ne gradira se.\n  - **Pinealni**: pineocitom – 1; tumor intermedijarne diferencijacije i papilarni tumor pinealne regije – 2 ili 3; pineoblastom – 4.\n  - **Nervi**: švanom, neurofibrom, perineuriom, hibridni tumor ovojnice – 1; MPNST i maligni melanotični tumor ovojnice – ne gradiraju se.\n  - **Meningeomi**: meningeom 1, 2 ili 3; atipični, svetloćelijski i hordoidni – 2; anaplastični – 3; papilarni i rabdoidni – 1, 2 ili 3 (prema opštim kriterijumima).\n  - **Mezenhimni**: solitarni fibrozni tumor – 1, 2 ili 3; hemangioblastom – 1; CIC-rearanžirani sarkom i Ewingov sarkom – 4; hondrosarkom – 1, 2 ili 3.\n  - **Selarna regija**: adamantinomatozni i papilarni kraniofaringiom – 1; ostali (pituicitom, tumor granularnih ćelija, vretenastoćelijski onkocitom, PitNET, pituitarni blastom) – ne gradiraju se.\n- Ostali entiteti (npr. hemangiom, rabdomiosarkom, hordom, melanocitni tumori) SZO trenutno ne gradira."
+  },
+  "I": {
+   "title": "Preoperativno lečenje i efekat terapije",
+   "text": "- Podaci o zračenju, hemioterapiji, kortikosteroidima, embolizaciji i drugoj terapiji pomažu tumačenju.\n- Prethodno zračenje ili radiohirurgija mogu izmeniti nalaz: pojačana atipija, smanjena proliferacija, opsežne radijacione promene (koagulaciona **nepalisadna** nekroza, hijalinizacija sudova, glioza); hemioterapija uz zračenje dodatno menja morfologiju.\n- Kod malignih glioma prisustvo i stepen radijacione nekroze imaju prognostički značaj (povezani sa dužim preživljavanjem).\n- Kortikosteroidi mogu izmeniti nalaz, naročito kod primarnog limfoma CNS (gubitak tumorskih ćelija, infiltracija makrofagima) – tumačenje može biti ograničeno ili pogrešno.\n- Embolizacija (posebno meningeoma) može izazvati histološke promene u tumoru."
+  },
+  "J": {
+   "title": "Biomarkeri",
+   "text": "- Imunohistohemijske i molekularno-genetičke analize koriste se za dijagnozu, prognozu ili predviđanje odgovora na terapiju.\n- SZO klasifikacija tumora CNS (2021) i endokrinih i neuroendokrinih tumora (2022) uključuje molekularne analize u definicije mnogih entiteta, dok su neke dijagnoze i dalje uglavnom morfološke; spisak entiteta koji zahtevaju molekularne analize će rasti.\n- Nove metode testiranja moraju biti pažljivo validirane."
+  }
+ },
+ "provera": {
+  "H": "nazivi entiteta CNS SZO 2021 na srpskom (npr. „rozetirajući glioneuronski tumor”, „multinodularni vakuolizirajući tumor”).",
+  "I": "„nepalisadna nekroza” (nonpalisading necrosis)."
+ }
+}

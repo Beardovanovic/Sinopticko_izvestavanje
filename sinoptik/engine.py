@@ -72,6 +72,18 @@ class Section:
     note: str | None = None
 
 
+NOTES_DIR = "napomene"
+
+
+def _serbian_notes(protocol_path: Path, protocol_id: str) -> dict:
+    """Serbian summaries of the CAP explanatory notes kept next to the protocols in
+    napomene/<protocol id>.json, so that re-running tools/capconv/build.py keeps them."""
+    f = protocol_path.parent / NOTES_DIR / f"{protocol_id}.json"
+    if not f.is_file():
+        return {}
+    return json.loads(f.read_text(encoding="utf-8")).get("notes", {})
+
+
 @dataclass
 class Protocol:
     id: str
@@ -102,7 +114,8 @@ class Protocol:
                                     show_if=s.get("show_if"), note=s.get("note")))
         p = cls(id=data["id"], title=data["title"], report_title=data["report_title"],
                 source=data["source"], version=data["version"], staging=data["staging"],
-                summary=data.get("summary"), sections=sections, notes=data.get("notes", {}),
+                summary=data.get("summary"), sections=sections,
+                notes=data.get("notes") or _serbian_notes(Path(path), data["id"]),
                 category=data.get("category", "Ostalo"), cap_file=data.get("cap_file"),
                 kind=data.get("kind", "Resekcija"),
                 auto_converted=bool(data.get("auto_converted", False)))

@@ -1,0 +1,59 @@
+{
+ "protocol": "panc_exo",
+ "cap_file": "Panc.Exo_4.3.0.0.REL_CAPCP.docx",
+ "status": "pregledano",
+ "notes": {
+  "A": {
+   "title": "Tumori",
+   "text": "- Protokol važi za epitelne tumore **egzokrinog pankreasa**; ne obuhvata endokrine tumore ni tumore Faterove ampule. Više od 90–95 % malignih tumora pankreasa su egzokrini karcinomi.\n- Hirurška resekcija je jedini potencijalno kurativni pristup; prognoza zavisi pre svega od anatomske proširenosti i opšteg stanja bolesnika."
+  },
+  "B": {
+   "title": "Lokalizacija",
+   "text": "- **Glava** – desno od leve ivice gornje mezenterične vene (**uncinatni nastavak** pripada glavi);\n- **telo** – između leve ivice gornje mezenterične vene i leve ivice aorte;\n- **rep** – između leve ivice aorte i hilusa slezine."
+  },
+  "C": {
+   "title": "Histološki tip",
+   "text": "- Preporučuje se klasifikacija malignih epitelnih tumora egzokrinog pankreasa po **SZO**, uz mogućnost drugih sistema."
+  },
+  "D": {
+   "title": "Histološki gradus",
+   "text": "- Predlaže se gradiranje adenokarcinoma prema udelu žlezda: **G1** – dobro diferentovan (> 95 % žlezda); **G2** – umereno (50–95 %); **G3** – slabo (≤ 49 %); **GX** – ne može se proceniti.\n- **Ne gradiraju se**: acinarni karcinom, acinarni cistadenokarcinom, serozni cistadenokarcinom i solidno-pseudopapilarna neoplazma. Karcinom **prstenastih ćelija** je po dogovoru G3; **nediferentovani** karcinom nema žlezdanu, skvamoznu ni neuroendokrinu diferencijaciju; shema se ne primenjuje na slabo diferentovane **NEC**.\n- Kod duktalnog adenokarcinoma visok gradus (G3) je nepovoljan prognostički faktor. **Klöppelova** shema (žlezdana diferencijacija, produkcija mucina, mitoze, pleomorfizam jedara) nije se pokazala boljom od gradiranja samo po žlezdama; sistemi zasnovani na obrascima infiltracije nisu široko prihvaćeni."
+  },
+  "E": {
+   "title": "Veličina invazivnog karcinoma uz intraduktalnu i mucinoznu cističnu neoplazmu",
+   "text": "- Invazivna komponenta u **intraduktalnim neoplazmama** (intraduktalna papilarna mucinozna (IPMN), intraduktalna onkocitna papilarna, intraduktalna tubulopapilarna) i u **mucinoznoj cističnoj neoplazmi** može biti jednožarišna ili višežarišna.\n- Kod višežarišne invazije navesti: veličinu **najvećeg žarišta**, **zbirnu** veličinu svih invazivnih žarišta i/ili **procenat** invazivnog tumora u odnosu na makroskopsku veličinu tumora. Za stadijumiranje se koristi najveća dimenzija **najvećeg invazivnog žarišta** (napomena J)."
+  },
+  "F": {
+   "title": "Limfovaskularna invazija",
+   "text": "- I **venska** i **limfna** (invazija malih sudova) su nepovoljni prognostički faktori."
+  },
+  "G": {
+   "title": "Perineuralna invazija",
+   "text": "- Perineuralna invazija je nepovoljan prognostički faktor."
+  },
+  "H": {
+   "title": "Efekat terapije",
+   "text": "- Odgovor tumora na prethodnu hemio- ili radioterapiju treba navesti. Predlaže se (modifikovana Ryanova) skala regresije:\n  - **0** – nema vijabilnih ćelija karcinoma (kompletan odgovor);\n  - **1** – pojedinačne ćelije ili retke male grupe ćelija (skoro kompletan odgovor);\n  - **2** – rezidualni karcinom sa jasnom regresijom, ali više od pojedinačnih ćelija/retkih grupa (delimičan odgovor);\n  - **3** – opsežan rezidualni karcinom bez jasne regresije (slab ili nikakav odgovor).\n- Velika jezera **acelularnog mucina** posle hemioradioterapije **ne smatrati** rezidualnim tumorom.\n- Protokol ne isključuje druge sisteme procene odgovora.\n- Za **ypT** se koristi samo veličina/obim **vijabilnog** tumora (zbir vijabilnih žarišta), uz kombinovanu makroskopsku i mikroskopsku procenu.\n- Trostepena modifikacija bolje korelira sa ishodom: 0 – bez rezidualnog karcinoma; 1 – minimalni rezidualni karcinom (< 5 %); 2 – ≥ 5 % rezidualnog karcinoma."
+  },
+  "I": {
+   "title": "Margine",
+   "text": "- Neperitonealizovana površina uncinatnog nastavka (**uncinatna margina**, zove se i retroperitonealna ili margina gornje mezenterične arterije) je donja-zadnja retroperitonealna margina pankreatoduodenektomije – obojiti je i uzeti preseke kroz tumor na mestu najbližeg pristupa.\n- Lokalni recidivi nastaju u ležištu pankreasa koje odgovara uncinatnoj margini i **vaskularnom žlebu** – preporučuje se obojiti i žleb uz portnu/gornju mezenteričnu venu i uzorkovati tumor na najbližem mestu. Da li su vaskularni žleb i prednja i zadnja površina „površine” ili prave margine – i dalje je sporno, ali njihovu zahvaćenost **treba dokumentovati**.\n- Kod **intraduktalnog** tumora najvažnije su margina **pankreasa** (vrat/parenhim) i **zajedničkog žučnog voda** (Whipple) – uzeti potpune en face preseke.\n- Tumor **na margini ili ≤ 1 mm** od nje smatra se **pozitivnom** marginom. Status: **R0** (negativna), **R1** (mikroskopski rezidualni tumor), **R2** (makroskopski rezidualni tumor)."
+  },
+  "J": {
+   "title": "pTNM klasifikacija",
+   "text": "- Preporučuje se AJCC/UICC TNM sistem; prognoza posle resekcije zavisi pre svega od stadijuma.\n- pT zahteva resekciju primarnog tumora (ili biopsiju dovoljnu za najvišu pT kategoriju), pN uklanjanje čvorova dovoljno za potvrdu metastaze, a pM mikroskopski pregled udaljene lezije. Patološki stadijum se može dodeliti i bez potpunog uklanjanja tumora ako se mikroskopski potvrde najviše T i N kategorije ili M1.\n- **Deskriptori**: sufiks **(m)** – više primarnih tumora u istom organu; prefiks **y** – posle neoadjuvantne terapije (opisuje tumor u tom trenutku, ne pre terapije); **r** – recidiv posle perioda bez bolesti; **a** – stadijum na obdukciji.\n- **LVI** (limfna, vaskularna ili limfovaskularna invazija) po AJCC/UICC ne menja T kategoriju, osim ako nije deo njene definicije.\n\n**T kategorija**\n- Kod više makroskopski prepoznatljivih sinhronih karcinoma klasifikuje se onaj sa najvišim T, uz „(m)” ili broj tumora (npr. pT3(m) ili pT3(2)); ne važi za jedan tumor sa više mikroskopskih žarišta.\n- **Tis**: PanIN visokog stepena (PanIN-3), IPMN, intraduktalna onkocitna papilarna i intraduktalna tubulopapilarna neoplazma i mucinozna cistična neoplazma – sa displazijom visokog stepena.\n- **T1–T3 se određuju prema veličini** (bolja prognostička podela od širenja u peripankreasno tkivo); veličina se meri makroskopski i potvrđuje mikroskopski. Kod invazivnog karcinoma uz IPMN/IOPN/ITPN/MCN koristi se samo **invazivna komponenta**; navesti najveće žarište, zbirnu veličinu i/ili procenat, a za stadijum koristiti najveće žarište.\n- Širenje van pankreasa (peripankreasno meko tkivo, peritoneum uklj. mezokolon i omentum, ekstrapankreasni žučni putevi, duodenum i ampula kod tumora glave; želudac, slezina, levi nadbubreg kod tela/repa) **ne menja stadijum**, ali ga treba navesti. Invazija **portne vene** ne menja stadijum, ali je nezavisan prognostički faktor.\n- **T4**: zahvatanje gornje mezenterične arterije, celijačnog stabla i/ili zajedničke hepatične arterije – obično neresektabilno, određuje se **radiološki**.\n\n**N kategorija**\n- **Glava**: čvorovi duž zajedničkog žučnog voda, zajedničke hepatične arterije, portne vene, pilorični, prednje i zadnje pankreatikoduodenalne arkade, gornje mezenterične vene i desnog lateralnog zida gornje mezenterične arterije. **Telo i rep**: duž zajedničke hepatične arterije, celijačnog stabla, lijenalne arterije i hilusa slezine. Ostali čvorovi su udaljene metastaze; posebno poslate čvorove prijaviti zasebno.\n- Nodalne metastaze su nezavisan nepovoljan faktor. Kod Whipple resekcije pregledati **najmanje 12** čvorova. Pozitivni se dele na **N1** (1–3) i **N2** (≥ 4).\n\n**M kategorija**\n- Diseminacija po peritoneumu ili **pozitivna peritonealna citologija** su **M1**."
+  },
+  "K": {
+   "title": "Dodatni nalazi",
+   "text": "**Pankreasna intraepitelna neoplazija (PanIN)**\n- Neinvazivne lezije duktalnog epitela često okružuju duktalni adenokarcinom. Ranije trostepena, sada se preporučuje **dvostepena** podela (bolja ponovljivost i usklađenost sa terapijom); isto važi za neinvazivne MCN, IPMN i intraduktalnu tubulopapilarnu neoplazmu:\n  - **normalan** epitel – nemucinozan, pljosnat ili kubičan, bez displazije;\n  - **PanIN niskog stepena** – pljosnat (ranije 1A) ili papilarni (1B) mucinozni epitel bez displazije i epitel sa blagom do umerenom displazijom (ranije PanIN-2);\n  - **PanIN visokog stepena** – teška displazija (izražena nepravilnost jedara, hiperhromazija, gubitak polarnosti), često kribriformne strukture i intraluminalno „pupljenje” nekohezivnih ćelija; odgovara karcinomu in situ.\n- PanIN visokog stepena na margini inače potpuno resekovanog maligniteta treba navesti, iako biološki značaj PanIN na margini (i displazije na margini neinvazivne IPMN) nije jasan. Konačni stepen određuje **najviši**, i fokalni, stepen. Obim displazije visokog stepena kod IPMN/MCN može se navesti, ali trenutno nema kliničku važnost.\n\n**Ostalo**\n- Kod pankreatoduodenektomije pregledati i antrum želuca (npr. *H. pylori* ili hemijski gastritis) i duodenum (duodenitis, peptički ulkus, ampulitis)."
+  },
+  "L": {
+   "title": "Dopunske analize",
+   "text": "- **MMR imunohistohemija** i/ili **MSI** testiranje su sada ključni ne samo za otkrivanje Lynchovog sindroma, već i za otkrivanje **dMMR** tumora, jer su inhibitori kontrolnih tačaka odobreni za sve maligne tumore bez obzira na tip i lokalizaciju. NCCN predlaže testiranje adenokarcinoma tankog creva, želuca, pankreasa i bilijarnog trakta.\n- Terapija usmerena na **HER2** proširila se i na druge GI karcinome; HER2 testiranje kod uznapredovalih GI karcinoma je sve češće, ali standardizovani kriterijumi za negastrične karcinome nedostaju (postoje za kolorektalni; u studijama su korišćeni ASCO/CAP kriterijumi za želudac). **Navesti koji su kriterijumi korišćeni.**\n- Detalji su u CAP protokolu za biomarkere."
+  }
+ },
+ "provera": {
+  "I": "„vaskularni žleb” (vascular groove).",
+  "K": "„intraluminalno pupljenje” (intraluminal blebbing)."
+ }
+}

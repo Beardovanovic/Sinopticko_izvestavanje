@@ -1,4 +1,4 @@
-"""Panel with CAP explanatory notes (Serbian summaries)."""
+"""Panel with CAP explanatory notes."""
 from __future__ import annotations
 
 from html import escape
@@ -9,13 +9,10 @@ from ..capnotes import load_notes
 from PySide6.QtWidgets import (QComboBox, QHBoxLayout, QLabel, QTextBrowser, QToolButton,
                                QVBoxLayout, QWidget)
 
-ORIGINAL = ("Originalni tekst objašnjenja (engleski) iz vaše CAP datoteke: {file}. "
-            "Prevod/sažetak na srpskom za ovaj protokol još nije urađen.")
+ORIGINAL = "Tekst objašnjenja iz vaše CAP datoteke: {file}."
 MISSING = ("Za ovaj protokol objašnjenja se prikazuju iz originalnih CAP Word (.docx) datoteka. "
            "Izaberite folder sa CAP datotekama: meni „Podešavanja” → „Folder sa CAP protokolima…”. "
            "Potrebna datoteka: <b>{file}</b> (ili druga verzija istog protokola).")
-DISCLAIMER = ("*Sažetak (parafraza) objašnjenja iz CAP protokola na srpskom jeziku. "
-              "Za potpun i obavezujući tekst videti originalni protokol.*")
 
 
 class NotePanel(QWidget):
@@ -85,7 +82,7 @@ class NotePanel(QWidget):
             self.browser.verticalScrollBar().setValue(0)
             return
         self.browser.setMarkdown(f"### Napomena {key}. {n['title']}\n\n{n['text']}\n\n---\n\n"
-                                 f"{DISCLAIMER} Izvor: {self.source}.")
+                                 f"*Izvor: {self.source}.*")
         self.browser.verticalScrollBar().setValue(0)
 
     def _close(self):

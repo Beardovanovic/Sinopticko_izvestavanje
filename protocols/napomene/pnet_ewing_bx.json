@@ -1,0 +1,34 @@
+{
+ "protocol": "pnet_ewing_bx",
+ "cap_file": "PNET_Ewing.Bx_5.0.0.1.REL_CAPCP.docx",
+ "status": "pregledano",
+ "notes": {
+  "A": {
+   "title": "Ekspertska konsultacija",
+   "text": "- Ekspertska konsultacija **nije obavezna**. Pitanje omogućava da se označi da je slučaj poslat na konsultaciju i da zato neke stavke protokola još nisu popunjene; protokol se dovršava posle konsultacije."
+  },
+  "B": {
+   "title": "Rukovanje tkivom",
+   "text": "- Tkivo je najbolje primiti **sveže/nefiksirano** zbog dodatnih analiza (citogenetika, molekularne analize). **Prvi prioritet** je uvek tkivo fiksirano formalinom i uklopljeno u parafin (FFPE) za morfologiju.\n- Idealno je deo tkiva poslati za FFPE **bez dekalcifikacije** ili posle dekalcifikacije u **EDTA** (ili EDTA + kiselina), da se očuvaju nukleinske kiseline za FISH, RT-PCR i/ili NGS; čisto kisele otopine razgrađuju nukleinske kiseline i ograničavaju molekularne analize.\n- Posle FFPE: sveže tkivo za citogenetiku i/ili brzo zamrzavanje **najmanje 100 mg** vijabilnog tumora za moguće molekularne analize i/ili studije COG. Na FFPE se mogu raditi FISH za rearanžman *EWSR1*, RT-PCR za *EWSR1::FLI1*, *EWSR1::ERG* i druge translokacije, ili NGS.\n- Kod malo tkiva: zadržati zamrznuti deo korišćen za ex tempore (procena adekvatnosti i vijabilnosti) u zamrznutom stanju (poželjno **−70 °C**). Translokacije se otkrivaju RT-PCR-om na zamrznutom ili FFPE tkivu, ili FISH-om na otiscima svežeg tkiva ili FFPE.\n- Klasifikacija sarkoma ne zavisi uvek od posebnih analiza, ali zamrznuto tkivo može biti potrebno za uključivanje u protokole lečenja. Trijažu raditi promišljeno: **prvo obezbediti dovoljno tkiva za svetlosnu mikroskopiju**, pa tek onda za citogenetiku, EM ili molekularne analize."
+  },
+  "C": {
+   "title": "Procedure",
+   "text": "- **Citološki materijal**: obično je dovoljan za dijagnozu (uz potporne imunobojenja). Glavno ograničenje aspiracije tankom iglom je **malo tkiva** za dodatne molekularne analize i banku tkiva. Procena patologa tokom same punkcije važna je za adekvatnost uzorka za morfologiju i dodatne analize.\n- Ako je materijal tečnost (pleuralni izliv, tečnost iz likvefikovanog tumora) – centrifugirati, talog fiksirati u formalinu i napraviti **parafinski ćelijski blok** (histologija, IHH i/ili molekularne analize).\n- **Otvorena incizijska biopsija** daje veći uzorak i najveću šansu za specifičnu dijagnozu, ali se sve češće rade **iglene biopsije pod kontrolom snimanja**; više cilindara iz lezije može dati dovoljno materijala za morfologiju i posebne analize. **Ekscizijska biopsija** možda nema adekvatnu marginu normalnog tkiva, čak i kad hirurg smatra da je tumor makroskopski potpuno uklonjen.\n- Kod neekscizijske biopsije (cilindar, incizija) veličina tumora se ne može patološki odrediti – koristiti podatke snimanja (CT, MR)."
+  },
+  "D": {
+   "title": "Limfovaskularna invazija (LVI)",
+   "text": "- Navodi se da li je mikroskopski nađena limfna, vaskularna ili limfovaskularna invazija. Procena može zahtevati IHH za endotelne markere (CD31, CD34, D2-40 itd.).\n- Po AJCC/UICC LVI ne menja T kategoriju, osim ako nije deo njene definicije."
+  },
+  "E": {
+   "title": "Margine",
+   "text": "- Obim resekcije (makroskopski rezidualni tumor nasuprot potpunoj resekciji sa negativnim marginama) najviše utiče na lokalnu kontrolu bolesti. Šta je dovoljno „široka” margina i značaj reaktivnog/nekrotičnog tkiva na margini – pitanja su studija COG i mogu se menjati.\n- Trenutno se **svaki tumor na margini** – vijabilan, nevijabilan ili tretiran – smatra **pozitivnim**. Značaj tretiranog tumora na margini uz odličan odgovor (**> 90 %** nekroze) nije jasan; nema saglasnosti da li zahteva dalje lečenje (u nekim studijama se smatra negativnom marginom). Prisustvo tretiranog tumora na margini ipak navesti (npr. u komentaru).\n- Adekvatne margine: **kortikalna kost 2–5 cm**; **fascija, periost i intermuskularni septumi 2 mm**; **masno tkivo, mišić i medularna kost 5 mm**.\n- Kod ES u inkapsuliranom organu margine su negativne ako kapsula organa nije hirurški povređena niti probijena tumorom."
+  },
+  "F": {
+   "title": "Dodatne analize",
+   "text": "- **Imunohistohemija**: **CD99** (monoklonska antitela) pozitivan je u gotovo svim slučajevima, difuzno i **membranski** (antitela O13, HBA71, 12E7 daju slične rezultate, ali pojedini tumori se bolje boje jednim od njih).\n- CD99 boje i limfoblastni limfomi/leukemije, rabdomiosarkomi, sinovijalni sarkomi, solitarni fibrozni tumori, rabdoidni tumori, neuroendokrini tumori, dezmoplastični tumor malih okruglih ćelija i mezenhimni hondrosarkom – često slabo, zrnasto i intracitoplazmatski, ali kod nekih (limfoblastni limfom/leukemija, poneki slabo diferentovani sinovijalni sarkom, alveolarni rabdomiosarkom) jasno membranski. Zato uz CD99 uraditi i: mišićne markere (dezmin, MSA, MyoD1, miogenin), S-100, epitelne markere (EMA, citokeratin), **INI-1** i limfoidne markere (CD45, CD30, TdT, T/B markeri).\n- Citokeratin može biti pozitivan, difuzno kod **adamantinomu sličnog** varijanteta. **NKX2.2** je koristan (retko pozitivan i u drugim tumorima malih okruglih ćelija). Dijagnostička vrednost Ki-67, p53 i CD117 nije utvrđena.\n- **Translokacije**: SZO 2020 definiše Ewingov sarkom kao sarkom okruglih ćelija sa fuzijom **FET::ETS** (FET – *FUS*, *EWSR1*, *TAF15*; ETS – velika porodica transkripcionih faktora). Najčešće *EWSR1* (22q12) sa ***FLI1*** (11q24; **90–95 %**) ili ***ERG*** (21q22; **5–10 %**); manjina (5–10 %) ima druge partnere *EWSR1* ili *FUS* (npr. *ETV1*, *ETV4*, *FEV*).\n- Negativan RT-PCR za *EWSR1::FLI1* / *EWSR1::ERG* **ne isključuje** dijagnozu – kod sumnje uraditi citogenetiku ili NGS. **FISH za *EWSR1*** (ili *FUS*) koristan je kao prvi korak, ali pozitivnost **sama po sebi nije dijagnostička** – rearanžman *EWSR1* imaju i angiomatoidni fibrozni histiocitom, svetloćelijski sarkom mekih tkiva, dezmoplastični tumor okruglih ćelija, ekstraskeletni miksoidni hondrosarkom, deo miksoidnih liposarkoma i mioepitelni karcinom – potrebna je korelacija sa histologijom i IHH.\n- Izbor metode zavisi od klasične ili neklasične morfologije, imunofenotipa, potrebe da se potvrdi partner, vremena izrade, cene i dostupnosti. Odsustvo fuzije može biti: (1) stvarno odsustvo, (2) neuspeh testa (npr. FISH može promašiti fuzije *EWSR1::ERG*) ili (3) neslaganje testa i prisutne fuzije (npr. prisutna *EWSR1::ERG*, a rađen RT-PCR za *EWSR1::FLI1*).\n- Konkretna translokacija i podtip prema tipu egzonske fuzije **ne utiču** na lečenje, prognozu ni ishod."
+  }
+ },
+ "provera": {
+  "F": "„Adamantinomu sličan varijetet” (adamantinoma-like Ewing sarcoma) – proveriti ustaljeni naziv."
+ }
+}

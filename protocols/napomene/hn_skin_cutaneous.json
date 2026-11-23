@@ -1,0 +1,43 @@
+{
+ "protocol": "hn_skin_cutaneous",
+ "cap_file": "HN.Skin_Cutaneous_1.2.0.0.REL_CAPCP.docx",
+ "status": "pregledano",
+ "notes": {
+  "A": {
+   "title": "Uzorak",
+   "text": "- Optimalna procena planocelularnog karcinoma zahteva **kompletnu eksciziju** cele lezije u jednom komadu. Tip biopsije (brijanje, punch, incizijska, ekscizijska) zavisi od mesta i veličine lezije, a kurativna ekscizija uklanja tumor sa okolnom zdravom kožom i mekim tkivom radi margine prilagođene riziku.\n- Kod tumora poglavine i čela bez invazije kosti ekscizija obično obuhvata **aponeurozu/galeu**, a periost se čuva. Kod više tesno grupisanih tumora može biti potrebna **en bloc** ekscizija, uz deo kosti ako se sumnja na zahvatanje ili ga pokazuje imidžing.\n- Intraoperativni smrznuti preseci za kontrolu margina su česti (standardna ekscizija ili **Mohs** mikrografska hirurgija).\n- Retko se kod malih karcinoma niskog rizika koristi **kiretaža i elektrodesikacija** – tada se status margina ne može proceniti, a fragmentacija i tangencijalni preseci mogu onemogućiti merenje debljine."
+  },
+  "B": {
+   "title": "Histološki podtipovi",
+   "text": "- Klasifikacija SZO epidermalnih i adneksalnih karcinoma kože:\n  - **Planocelularni**: verukozni, akantolitički, limfoepitelni, svetloćelijski, vretenastoćelijski, sa sarkomatoidnom diferencijacijom.\n  - **Bazocelularni**: površinski, nodularni, mikronodularni, infiltrativni, sklerozirajući/morfeiformni, bazoskvamozni, sa sarkomatoidnom diferencijacijom, sa adneksalnom diferencijacijom, fibroepitelni.\n  - **Maligni apokrini i ekrini tumori**: adneksalni adenokarcinom NOS, mikrocistični adneksalni karcinom, kribriformni tumor (ranije karcinom), porokarcinom, NUT karcinom, maligne neoplazme iz spiradenoma/cilindroma/spiradenocilindroma, maligni mešoviti tumor, hidradenokarcinom, endokrini mucin-producirajući karcinom znojnih žlezda, mucinozni karcinom, digitalni papilarni adenokarcinom, adenoidnocistični, apokrini, skvamoidni duktalni ekrini karcinom, siringocistadenokarcinom papiliferum, sekretorni karcinom, karcinom prstenastih ćelija/histiocitoidni.\n  - **Sa folikularnom diferencijacijom**: proliferišući trihilemalni tumor, pilomatrikalni karcinom, trihoblastni karcinom/karcinosarkom, trihilemalni karcinom.\n  - **Sa sebacealnom diferencijacijom**: sebacealni karcinom.\n- Protokol se može koristiti i za bazocelularni i adneksalni karcinom; za svaki primarni tumor poseban protokol."
+  },
+  "C": {
+   "title": "Histološki gradus",
+   "text": "- Gradiranje kožnog planocelularnog karcinoma nije standardizovano. Klasično, kvalitativno u **4 stepena**:\n  - **G1 dobro diferentovan**: lako prepoznatljiva, često obilna keratinizacija, jasni međućelijski mostići, minimalan pleomorfizam, mitoze uglavnom bazalno.\n  - **G2 umereno**: veća strukturna dezorganizacija, skvamozno poreklo manje očigledno, izraženiji pleomorfizam, mitoze mogu biti brojne; keratin uglavnom u biserima, rožnim cistama i pojedinačnim keratinizovanim ćelijama.\n  - **G3 slabo**: skvamoznu diferencijaciju je teško dokazati – retki mostići ili mala žarišta keratinizacije.\n  - **G4**: anaplastični ili nediferentovani tumori.\n- **Brodersova** kvantitativna alternativa (udeo nediferentovanog tumora): G1 < 25 %; G2 25–< 50 %; G3 50–< 75 %; G4 ≥ 75 %.\n- Gradus ostaje ključni nezavisni prognostički faktor, iako je saglasnost posmatrača slaba do umerena (najveća varijabilnost kod G2).\n- U praksi se svodi na **dva stepena** – slabo diferentovani (G3 i G4) su visokog rizika; ograničeni podaci pokazuju da i G2 može imati veći rizik subkliničkog širenja (više Mohs slojeva).\n- Gradiranje podtipova nije dobro proučeno; neki (npr. **verukozni**) imaju poznato biološko ponašanje – kada podtip čini većinu tumora, opravdano je „**nije primenljivo**”."
+  },
+  "D": {
+   "title": "Debljina tumora / dubina invazije",
+   "text": "- Debljina (Breslow) i dubina invazije (**DOI**) su ključni faktori rizika za metastaze u čvorove; termini se često koriste naizmenično, ali po AJCC 8 za T kategoriju se, kad je moguće, koristi **DOI**.\n- DOI se meri **pod pravim uglom** na susednu normalnu kožu – od **zrnastog sloja** susednog nezahvaćenog epidermisa do najdublje tačke invazije (vodeći front jedne mase ili izolovana grupa ćelija ispod glavne mase).\n- Ako je tumor presečen dubokom marginom – „**najmanje __ mm**” uz komentar o ograničenju.\n- **Anatomski (Clark) nivoi**: I – samo intraepidermalno; II – u papilarnom dermisu, ali ga ne ispunjava i ne širi; III – ispunjava i širi papilarni dermis; IV – retikularni dermis; V – potkožno tkivo."
+  },
+  "E": {
+   "title": "Perineuralna invazija",
+   "text": "- Perineuralna invazija je nezavisan nepovoljan prognostički faktor, ali bolju stratifikaciju daje detaljniji pristup: veličina živca, položaj u odnosu na tumor, anatomska dubina, broj i mikroskopski obim (cirkumferentno ili fokalno).\n- Najviše je proučen **prečnik zahvaćenog živca** – **≥ 0,1 mm** ulazi u definiciju za pT3.\n- Položaj zahvaćenog živca **ispod dermisa** služi kao zamena za ovu granicu i može se koristiti i bez okularnog mikrometra – takvi živci se smatraju ≥ 0,1 mm."
+  },
+  "F": {
+   "title": "Margine",
+   "text": "- Status margina je ključni nepovoljan prognostički faktor (meta-analiza) i važan za odluku o adjuvantnoj radioterapiji – **obavezan** element. Ako je uzorak orijentisan (ili se može orijentisati po anatomskim orijentirima), navesti položaj zahvaćenih margina. Komentar o marginama je potreban samo kod širokih ekscizija i formalnih resekcija, ali se u mnogim laboratorijama daje za sve uzorke.\n- **Udaljenost** tumora od margine nije dobro proučena i nije obavezna, ali se snažno preporučuje (radi ujednačenosti sa sluzničnim karcinomima). NCCN preporučuje makroskopsku marginu **4–6 mm** za tumore < 2 cm, a širu (nedefinisanu) za veće uznapredovale – zasnovano na jednoj prospektivnoj Mohs studiji, bez utvrđene ekvivalencije za mikroskopske udaljenosti. Za glavu i vrat ograničeni podaci ukazuju na prognostički značaj granice **5 mm** (univarijantno)."
+  },
+  "G": {
+   "title": "Regionalni limfni čvorovi",
+   "text": "- Veličina, broj i **ekstranodalno širenje (ENE)** su nepovoljni prognostički faktori i uključeni su u AJCC N kategoriju slično kao kod HPV-nepovezanog sluzničnog karcinoma glave i vrata; međutim, ova prilagođena klasifikacija se kod kožnog karcinoma pokazala **suboptimalnom**."
+  },
+  "H": {
+   "title": "pTNM klasifikacija",
+   "text": "- Preporučuje se AJCC TNM za kožni planocelularni karcinom glave i vrata.\n- pT zahteva resekciju primarnog tumora (ili biopsiju dovoljnu za najvišu pT kategoriju), pN uklanjanje čvorova dovoljno za potvrdu metastaze, a pM mikroskopski pregled udaljene lezije. Patološki stadijum se može dodeliti i bez potpunog uklanjanja tumora ako se mikroskopski potvrde najviše T i N kategorije ili M1.\n- **Deskriptori**: sufiks **(m)** – više primarnih tumora u istom organu; prefiks **y** – posle neoadjuvantne terapije (opisuje tumor u tom trenutku, ne pre terapije); **r** – recidiv posle perioda bez bolesti; **a** – stadijum na obdukciji.\n- **Visokorizične osobine za T**: **duboka invazija** – van potkožnog masnog tkiva ili **> 6 mm** (zahvatanje fascije, mišića, perihondrijuma i/ili periosta); **perineuralna invazija za T3** – tumorske ćelije u ovojnici živca dubljeg od dermisa ili prečnika **≥ 0,1 mm**, ili klinički/radiološki zahvaćeni imenovani živci bez invazije ili prelaska baze lobanje.\n- **Brigham and Women's Hospital (BWH)** – alternativni sistem: u jednoj ustanovi bolja razdvojenost, homogenost i monotonost od AJCC 7; prema AJCC 8 veća specifičnost i pozitivna prediktivna vrednost za rizik metastaza ili smrti; BWH T2b/T3 imaju visok rizik pozitivnog sentinel čvora (**29,4 %**).\n- BWH: T0 in situ; **T1** 0 faktora; **T2a** 1; **T2b** 2–3; **T3** 4 faktora ili invazija kosti. Faktori: klinički prečnik **≥ 2 cm**; invazija van potkožnog masnog tkiva (invazija kosti odmah daje T3); slabo diferentovana histologija; perineuralna invazija živaca **≥ 0,1 mm**."
+  }
+ },
+ "provera": {
+  "B": "nazivi retkih adneksalnih karcinoma (npr. „skvamoidni duktalni ekrini karcinom”)",
+  "D": "DOI – ostavljena skraćenica"
+ }
+}

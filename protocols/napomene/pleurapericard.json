@@ -1,0 +1,43 @@
+{
+ "protocol": "pleurapericard",
+ "cap_file": "PleuraPericard_5.0.1.0.REL_CAPCP.docx",
+ "status": "pregledano",
+ "notes": {
+  "A": {
+   "title": "Uzorak",
+   "text": "- Baza podataka IASLC za mezoteliom pokazala je da preživljavanje značajno zavisi od toga da li je operacija bila **kurativna ili palijativna** (medijana 18 prema 12 meseci). Stadijum I: **ekstrapleuralna pneumonektomija (EPP)** sa kurativnom namerom – medijana 40 meseci; **pleurektomija/dekortikacija (P/D)** – 23 meseca. U višim stadijumima vrsta operacije nije uticala na preživljavanje.\n- Nazivi operacija se razlikuju među hirurzima. IASLC i IMIG preporučuju: **P/D** = uklanjanje svog makroskopskog tumora parijetalne i visceralne pleure; **proširena P/D (EPD)** = parijetalna i visceralna pleurektomija uz resekciju **dijafragme i/ili perikarda**."
+  },
+  "B": {
+   "title": "Fokalnost tumora",
+   "text": "- Većina mezotelioma raste **difuzno** – multipli mali nodusi, plakovi ili konfluentna „kora”. Mali deo je oštro ograničen – **lokalizovani mezoteliom**, sa znatno boljom prognozom. Za lokalizovani pleuralni mezoteliom AJCC **nema pTNM**."
+  },
+  "C": {
+   "title": "Histološki tip",
+   "text": "- Koristiti klasifikaciju SZO: **epitelioidni**, **sarkomatoidni** (uključujući **dezmoplastični**, koji je varijanta sarkomatoidnog) i **bifazni** (obe komponente, svaka **≥ 10 %**). Preporučuje se navođenje arhitektonskih obrazaca, citoloških i stromalnih odlika zbog prognostičkog značaja.\n- SZO 2021: umesto „dobro diferentovani papilarni mezoteliom” koristi se **dobro diferentovani papilarni mezotelni tumor (WDPMT)** – neinvazivna papilarna neoplazma, spor rast, recidivi, bolje preživljavanje od difuznog mezotelioma; ne stadira se po AJCC i ne zahteva sinoptički izveštaj.\n- SZO 2021 uvodi **mezoteliom in situ** – preinvazivna jednoslojna površinska proliferacija neoplastičnih mezotelnih ćelija; sumnja kod ponavljanih izliva. Bitni kriterijumi: (a) izliv koji ne prolazi; (b) bez torakoskopskog ili radiološkog dokaza tumora; (c) jedan sloj mezotelnih ćelija (sa ili bez atipije) na površini pleure sa **gubitkom BAP1 i/ili MTAP** (IHH) i/ili **homozigotnom delecijom CDKN2A** (FISH). Preporučuje se multidisciplinarna rasprava; ne stadira se i ne zahteva sinoptički izveštaj."
+  },
+  "D": {
+   "title": "Histološki gradus",
+   "text": "- SZO 2021 preporučuje gradiranje **difuznog epitelioidnog** mezotelioma radi prepoznavanja agresivnih tumora. **Jedarni gradus** = zbir skora jedarne atipije (1 blaga, 2 umerena, 3 teška) i skora mitoza (1: do 1 mitoze/2 mm²; 2: 2–4/2 mm²; 3: ≥ 5/2 mm²) – zbir 2–3 = gradus 1; 4–5 = gradus 2; 6 = gradus 3; zatim se kombinuje sa **nekrozom**.\n- **Niski gradus**: jedarni gradus 1 (sa ili bez nekroze) ili jedarni gradus 2 bez nekroze. **Visoki gradus**: jedarni gradus 2 sa nekrozom ili jedarni gradus 3 (sa ili bez nekroze).\n- Gradirati prema područjima sa **najvišim gradusom**."
+  },
+  "E": {
+   "title": "Obim tumora",
+   "text": "- Invazija **endotorakalne fascije** = **T3**. Fascija leži spolja od parijetalne pleure, ispod mišića i rebara; nema karakterističan makroskopski ni histološki izgled pa se teško procenjuje – najbolje je proceni hirurg tokom operacije.\n- AJCC svrstava **jedno žarište** invazije mekih tkiva zida grudnog koša u T3, ali ne definiše sastav zida. Po hirurškoj literaturi zid čine **rebra, interkostalni mišići i potporno vezivno tkivo** (poslednja dva = meka tkiva zida); **ekstrapleuralno masno tkivo** između zida i parijetalne pleure nije deo zida. Hirurg treba da označi strukture zida u uzorku.\n- T4 je lokalno uznapredovao, tehnički neresektabilan tumor, ali radikalna EPP ponekad obuhvati strukture T4 – navesti ih pod „drugo”: **peritoneum** (kroz dijafragmu), **kontralateralna pleura, kičma, unutrašnja površina perikarda, miokard, brahijalni pleksus**."
+  },
+  "F": {
+   "title": "Efekat terapije",
+   "text": "- Indukciona hemio- ili radioterapija pre EPP koristi se u nekim centrima kod lokalno uznapredovalog mezotelioma. Formalna shema gradiranja odgovora ne postoji, ali kad je primenljivo navesti **procenat rezidualnog vijabilnog tumora**."
+  },
+  "G": {
+   "title": "Margine",
+   "text": "- EPP uzorak se dobija disekcijom tumora iz grudnog koša uz en bloc resekciju pluća, pleure, perikarda i dijafragme – zato **cela površina uzorka** predstavlja hiruršku marginu (osim ako hirurg ne naznači drugačije)."
+  },
+  "H": {
+   "title": "pTNM klasifikacija",
+   "text": "- Preporučuje se TNM AJCC/UICC; izmene u 8. izdanju i verziji 9 zasnovane su na bazama IASLC. „T” se odnosi na prethodno nelečen tumor; „p” – patološka klasifikacija (makroskopski i mikroskopski pregled). pT – resekcija ili biopsija dovoljna za najviši pT; pN – čvorovi dovoljni za potvrdu metastaze; pM – mikroskopski pregled udaljene lezije. Klinička klasifikacija (cTNM) se obično radi pre lečenja ili kad patološka nije moguća.\n- Patološki stadijum se obično određuje posle pokušaja resekcije, bez obzira na potpunost. Ako tumor nije resekovan, a najviši T i N ili M1 su mikroskopski potvrđeni – kriterijumi za patološki stadijum su ispunjeni. Verzija 9 menja **klinički** T (uvodi kriterijume veličine), ali ne patološki T; N kategorije nepromenjene.\n- **Sufiks m** (više sinhronih primarnih tumora) se ne primenjuje na difuzni mezoteliom – multinodularni rast se za stadijum smatra jednim tumorom; zato nije ponuđen u obrascu. **Prefiks y** – tokom ili posle multimodalne terapije (opisuje tumor u trenutku pregleda); **prefiks r** – recidiv posle perioda bez bolesti.\n- **Rezidualni tumor (R)**: **RX** – ne može se proceniti; **R0** – bez ostatka; **R1** – mikroskopski; **R2** – makroskopski. Za patologa se R odnosi na status margina resekcionog uzorka."
+  },
+  "I": {
+   "title": "Posebne analize",
+   "text": "- **IHH je neophodna** za konačnu dijagnozu malignog mezotelioma; izbor zavisi od morfologije (epitelioidni, sarkomatoidni) i diferencijalne dijagnoze. SZO 2021: najmanje **dva mezotelna i dva karcinomska markera**.\n- Najbolji pozitivni mezotelni markeri: **kalretinin, CK5/6, WT1, D2-40**. Za karcinom najčešće: **BerEP4 ili MOC31, B72.3, CEA, BG8**. Nijedan panel nije propisan (ni od CAP); Međunarodni panel za mezoteliom preporučuje antitela sa osetljivošću i specifičnošću **≥ 80 %**.\n- Ako se razmatra sarkom – odgovarajuća IHH, citogenetska i molekularna obrada. Histohemija i elektronska mikroskopija danas imaju vrlo ograničenu ulogu."
+  }
+ }
+}

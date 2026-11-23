@@ -1,0 +1,54 @@
+{
+ "protocol": "stomach",
+ "cap_file": "Stomach_4.4.0.0.REL_CAPCP-1.docx",
+ "status": "pregledano",
+ "notes": {
+  "A": {
+   "title": "Primena protokola",
+   "text": "- Protokol važi za sve karcinome želuca, uključujući:\n  - karcinome **ezofagogastričnog spoja (EGJ)** čiji je centar **> 2 cm** u proksimalnom želucu;\n  - karcinome kardije/proksimalnog želuca **bez zahvatanja EGJ**, čak i ako je centar ≤ 2 cm u proksimalnom želucu.\n- Ne važi za: karcinome koji zahvataju EGJ sa centrom **≤ 2 cm** u želucu (protokol za jednjak), dobro diferentovane NET (protokol za NET želuca), limfome, GIST i sarkome."
+  },
+  "B": {
+   "title": "Lokalizacija tumora",
+   "text": "- Lokalizaciju opisati prema: regiji (kardija, fundus, telo, antrum, pilorus), krivini (velika, mala) i zidu (prednji, zadnji).\n- **Kardija** je proksimalni deo neposredno ispod dijafragme; zatim fundus i telo; distalni deo je **antrum**; **pilorus** je mišićni prsten između antruma i duodenuma. Mala krivina je medijalna, velika lateralna.\n- **EGJ** je spoj tubularnog jednjaka i želuca, bez obzira na vrstu epitela jednjaka. Tumori EGJ sa centrom ≤ 2 cm u želucu stadijumiraju se kao karcinomi jednjaka."
+  },
+  "C": {
+   "title": "Histološki tip",
+   "text": "- Preporučuje se (ali nije obavezna) klasifikacija **SZO**. Ona ne razlikuje intestinalni i difuzni tip, a karcinom prstenastih ćelija svrstava u **slabo kohezivni karcinom** – zato se uz nju može koristiti i **Laurénova** klasifikacija (intestinalni, difuzni, mešani), odnosno **Mingova** (ekspanzivni, infiltrativni); sistemi dobro koreliraju.\n- Osim retkog **sitnoćelijskog karcinoma** (nepovoljna prognoza), tip tumora u multivarijantnim analizama obično nema nezavisan prognostički značaj.\n- **Glavni tipovi (sažetak SZO tabele)**:\n  - **papilarni** – egzofitne izraštaje sa fibrovaskularnom osovinom, obično niskog gradusa; **tubularni** – proširene ili pukotinaste razgranate tubule; **mucinozni** – > 50 % ekstracelularnog mucina; **slabo kohezivni** (uklj. prstenaste ćelije) – pojedinačne ćelije ili male grupe; **mešani** – prepoznatljive tubularne/papilarne i slabo kohezivne komponente;\n  - **(adeno)karcinom sa limfoidnom stromom** – izraženi limfoidni infiltrat, povezan sa **EBV**, moguće povoljnija prognoza (ređe MSI/dMMR); **hepatoidni** – ćelije nalik hepatocitima, može AFP; **mikropapilarni** – mikropapilarna komponenta u 10–90 %; **adenokarcinom tipa fundusnih žlezda** (pretežno glavne ćelije, parijetalne ili mešani);\n  - **adenoskvamozni** (skvamozna komponenta ≥ 25 %), **skvamozni**, **nediferentovani (anaplastični)**, **gastroblastom** (uniformne vretenaste i epitelne ćelije u gnezdima);\n  - **neuroendokrini karcinom** (krupnoćelijski, sitnoćelijski) – visok gradus, mitoze > 20/10 HPF ili Ki-67 > 20 %; **mešoviti adenokarcinom–NEC** i **adenokarcinom–NET** (svaka komponenta ≥ 30 %; rasute neuroendokrine ćelije nisu mešani tumor).\n- Premaligne lezije su intraepitelna neoplazija; **displazija visokog stepena** u resekciji se za potrebe registra prijavljuje kao „**karcinom in situ**”."
+  },
+  "D": {
+   "title": "Histološki gradus",
+   "text": "- Predlaže se gradiranje adenokarcinoma prema udelu žlezda: **G1** – dobro diferentovan (> 95 % žlezda); **G2** – umereno (50–95 %); **G3** – slabo (< 50 %); **GX** – ne može se proceniti.\n- Karcinom **prstenastih ćelija** je visokog gradusa (**G3**). Po AJCC 8 nediferentovani karcinom spada u G3, a sitnoćelijski NEC (ranije G4) sada je G3.\n- Gradus malo utiče na preživljavanje posle potpune resekcije, ali tumori višeg gradusa ređe se mogu ukloniti sa negativnim marginama."
+  },
+  "E": {
+   "title": "Efekat terapije",
+   "text": "- Odgovor tumora na prethodnu hemio- ili radioterapiju treba navesti. Predlaže se (modifikovana Ryanova) skala regresije:\n  - **0** – nema vijabilnih ćelija karcinoma (kompletan odgovor);\n  - **1** – pojedinačne ćelije ili retke male grupe ćelija (skoro kompletan odgovor);\n  - **2** – rezidualni karcinom sa jasnom regresijom, ali više od pojedinačnih ćelija/retkih grupa (delimičan odgovor);\n  - **3** – opsežan rezidualni karcinom bez jasne regresije (slab ili nikakav odgovor).\n- Velika jezera **acelularnog mucina** posle hemioradioterapije **ne smatrati** rezidualnim tumorom.\n- Protokol ne isključuje druge sisteme procene odgovora."
+  },
+  "F": {
+   "title": "Limfovaskularna invazija",
+   "text": "- I **venska** i **limfna** invazija su nepovoljni prognostički faktori i predviđaju nodalne metastaze kod ranog karcinoma želuca.\n- Tumor u limfnim sudovima ili venama **ne menja T kategoriju**."
+  },
+  "G": {
+   "title": "Perineuralna invazija",
+   "text": "- Perineuralna invazija je nepovoljan prognostički faktor; kod ranog karcinoma povezana je sa nodalnim metastazama u univarijantnim, ali ne i multivarijantnim analizama."
+  },
+  "H": {
+   "title": "Margine",
+   "text": "- Kod resekcija: **proksimalna, distalna i radijalna** margina. Radijalne margine su neperitonealizovane mekotkivne margine najbliže najdubljem prodoru tumora – u želucu su to samo margine **malog omentuma** (hepatoduodenalni i hepatogastrični ligament) i **velikog omentuma**.\n- Kod **endoskopske resekcije**: periferne **mukozne** i **duboka** margina.\n- Korisno je obojiti marginu najbližu tumoru i to navesti u makroskopskom opisu."
+  },
+  "I": {
+   "title": "Regionalni limfni čvorovi",
+   "text": "- **Regionalni čvorovi želuca**: perigastrični duž velike krivine (uklj. velikog omentuma) i male krivine (uklj. malog omentuma); desni i levi parakardijalni; suprapilorični (uklj. gastroduodenalne); infrapilorični (uklj. gastroepiploične); duž leve gastrične, celijačne, zajedničke hepatične i lijenalne arterije; hepatoduodenalni (uz pravu hepatičnu arteriju, uklj. portne); hilusa slezine.\n- Kod gastrektomije treba ukloniti i pregledati **najmanje 16** regionalnih čvorova.\n- Zahvaćenost drugih intraabdominalnih čvorova (retropankreasni, pankreatikoduodenalni, peripankreasni, gornji mezenterični, srednji količni, paraaortni, retroperitonealni) je **udaljena metastaza**."
+  },
+  "J": {
+   "title": "Patološki stadijum",
+   "text": "- Preporučuje se AJCC/UICC TNM sistem za karcinom želuca.\n- pT zahteva resekciju primarnog tumora (ili biopsiju dovoljnu za najvišu pT kategoriju), pN uklanjanje čvorova dovoljno za potvrdu metastaze, a pM mikroskopski pregled udaljene lezije. Patološki stadijum se može dodeliti i bez potpunog uklanjanja tumora ako se mikroskopski potvrde najviše T i N kategorije ili M1.\n- **Deskriptori**: sufiks **(m)** – više primarnih tumora u istom organu; prefiks **y** – posle neoadjuvantne terapije (opisuje tumor u tom trenutku, ne pre terapije); **r** – recidiv posle perioda bez bolesti; **a** – stadijum na obdukciji.\n- Po AJCC 8, prefiks **y menja stadijumsku grupu**.\n- **LVI** (limfna, vaskularna ili limfovaskularna invazija) po AJCC/UICC ne menja T kategoriju, osim ako nije deo njene definicije.\n- **T**: pT1a – lamina propria ili muscularis mucosae; pT1b – submukoza; pT2 – muscularis propria; **pT3** – subserozno vezivo, uključujući širenje u gastrokolični ili gastrohepatični ligament ili veliki/mali omentum **bez probijanja** visceralnog peritoneuma koji ih pokriva; **pT4a** – seroza (i probijanje peritoneuma nad ligamentima/omentumom); **pT4b** – susedne strukture (slezina, transverzum, jetra, dijafragma, pankreas, trbušni zid, nadbubreg, bubreg, tanko crevo, retroperitoneum). Intramuralno širenje u duodenum ili jednjak nije invazija susedne strukture – klasifikuje se prema najdubljoj invaziji.\n- **N**: pN0 ako su svi pregledani čvorovi negativni, bez obzira na broj. **Izolovane tumorske ćelije** (≤ 0,2 mm) su pN0, ali kod **lečenih** tumora svaki rezidualni fokus u čvoru je pozitivan.\n- **Tumorski depoziti** u subseroznom masnom tkivu bez ostatka limfnog tkiva smatraju se **regionalnim nodalnim metastazama** (oblik i veličina se ne uzimaju u obzir). Čvorići implantirani na peritoneumu su **M1**."
+  },
+  "K": {
+   "title": "Dodatni nalazi",
+   "text": "- Važan faktor rizika je dugotrajna infekcija ***Helicobacter pylori*** (hronični gastritis, atrofija, intestinalna metaplazija); rizik nosi i **autoimunski atrofični gastritis**.\n- Karcinom ponekad nastaje u **polipu**, najčešće velikom hiperplastičnom polipu uz atrofični gastritis.\n- Prethodna operacija želuca (Billroth I ili II) predisponira karcinom **patrljka**, obično oko **25 godina** posle operacije zbog benigne bolesti."
+  }
+ },
+ "provera": {
+  "C": "„slabo kohezivni karcinom” (poorly cohesive); „adenokarcinom tipa fundusnih žlezda”."
+ }
+}
