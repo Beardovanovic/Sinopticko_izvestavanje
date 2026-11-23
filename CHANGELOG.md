@@ -12,7 +12,7 @@ git switch -c moja-grana origin/release/v0.5
 
 - **Sažeci CAP objašnjenja (Explanatory notes)** za sve protokole, redom kao na stranici CAP Cancer Protocol Templates.
   Čuvaju se u `protocols/napomene/<id protokola>.json` (ponovno pokretanje `tools/capconv/build.py` ih ne briše).
-  Sve napomene su stručno pregledane.
+  Sve napomene su stručno pregledane; panel napomena navodi samo izvor (protokol i verziju).
 - Prva serija (dojka): DCIS resekcija, DCIS biopsija, filodni tumor, invazivni karcinom – biopsija, biomarkeri.
 - Druga serija (CNS, endokrini i NET): CNS, štitasta žlezda, NET apendiksa, nadbubreg, NET kolorektuma,
   NET duodenuma i ampule, NET jejunuma i ileuma, endokrini pankreas, paragangliom/feohromocitom,
