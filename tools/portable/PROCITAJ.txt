@@ -1,0 +1,36 @@
+﻿SINOPTIK – PRENOSIVA VERZIJA (bez instalacije)
+==============================================
+
+Ovaj folder sadrži ceo program: Python i svi potrebni paketi su u podfolderu "python".
+Na računaru ne treba ništa instalirati. Folder se može kopirati (npr. na Desktop ili na D:\Sinoptik)
+i pokrenuti sa bilo kog mesta. Ne stavljati ga u OneDrive/Dropbox folder.
+
+POKRETANJE
+  Sinoptik.bat                  – pokreće program (dvoklik). Može se napraviti prečica na Desktop-u.
+  Sinoptik (sa konzolom).bat    – isto, ali ostaje prozor sa porukama. Koristiti ako program ne krene
+                                  ili za prijavu problema (poslati tekst iz prozora).
+
+PILOT I ZAJEDNIČKA BAZA (detaljno u PILOT.md)
+  provera_mreze.bat                          – provera foldera podešene baze
+  provera_mreze.bat \\SERVER\Sinoptik         – provera zadatog foldera (putanju sa razmacima staviti pod navodnike)
+  provera_mreze.bat \\SERVER\Sinoptik /istovremeno – istovremena proba na 2–3 računara (2 minuta)
+  server_task.bat                            – samo na računaru sa bazom: noćna rezervna kopija u 02:00
+                                               (desni klik -> "Run as administrator")
+  sinoptik.ini.primer                        – primer podešavanja; kopirati kao sinoptik.ini u ovaj folder
+
+  U PILOT.md se pominje Sinoptik.exe – u prenosivoj verziji umesto njega važi:
+    Sinoptik.exe              ->  Sinoptik.bat
+    Sinoptik.exe --provera    ->  provera_mreze.bat
+    Sinoptik.exe --backup     ->  server_task.bat (pravi zadatak koji poziva python\python.exe main.py --backup)
+
+REGISTAR.md – izvoz za registar za rak (NAACCR).
+
+PODACI
+  Baza slučajeva i podešavanja NISU u ovom folderu: %APPDATA%\IOV\Sinoptik\ (ili deljeni folder iz
+  sinoptik.ini). Novu verziju zato možete raspakovati u novi folder; stari folder obrisati tek kada nova
+  verzija radi. Ako ste u ovom folderu napravili sinoptik.ini, kopirajte ga i u novi folder.
+
+  Dnevnik i izveštaji provera: C:\ProgramData\Sinoptik\
+
+Šifrovanje baze (SQLCipher) je uključeno u ovu verziju; Python je 3.14 (paket za šifrovanje još nema
+verziju za Python 3.15).

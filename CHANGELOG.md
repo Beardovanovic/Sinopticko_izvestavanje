@@ -8,6 +8,19 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## Nije objavljeno — Windows CI i prenosiva verzija
+
+- **GitHub Actions (Windows, Python 3.14)** posle svakog push-a: instalira pakete sa `sqlcipher3-wheels`, proverava da
+  je šifrovanje dostupno, pušta sve testove (nijedan ne sme biti preskočen) i pravi prenosivu verziju kao artefakt
+  (umesto PyInstaller `.exe`).
+- **Prenosiva verzija** (`tools/portable/build_portable.py`, lokalno `build_portable.bat`): Windows embeddable Python +
+  paketi, `Sinoptik.bat`, `Sinoptik (sa konzolom).bat`, `provera_mreze.bat`, `server_task.bat`, `PILOT.md`,
+  `REGISTAR.md`, `PROCITAJ.txt`. Qt bez Designer-a, QML/Quick i prevoda (~86 MB umesto ~219 MB). Uključen je i
+  `python-docx` (CAP napomene iz .docx). Pre arhiviranja se proverava njenim Python-om (`tools/portable/smoke_test.py`).
+- `provera_mreze.bat` u prenosivoj verziji radi i sa putanjama sa razmacima.
+- **Provera verzije Python-a** (`tools/check_python.py`): build pada odmah ako se koristi Python 3.15+ dok
+  `sqlcipher3-wheels` nema gotov paket za tu verziju (problem iz v0.27.1); CI proverava i da je 3.15 zaista odbijen.
+
 ## v0.27.1 — Instalacija sa Python 3.15 (2026-11-23)
 
 - `run.bat` i `build_windows.bat` prave `.venv` sa Python-om 3.14 – 3.11 (`tools\pick_python.bat`). Paket za

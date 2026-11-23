@@ -1,0 +1,86 @@
+# Sinoptik – Windows: testovi sa šifrovanjem i prenosiva (portable) verzija kao artefakt.
+name: Windows
+
+on:
+  push:
+  workflow_dispatch:
+
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  PYTHONUTF8: "1"
+  QT_QPA_PLATFORM: offscreen
+  # Mora biti u opsegu iz tools/check_python.py i tools/pick_python.bat (3.11–3.14).
+  # Za 3.15 korak "Provera verzije Python-a" pada dok sqlcipher3-wheels nema paket za nju.
+  PYTHON_VERSION: "3.14"
+
+jobs:
+  test-and-portable:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            tools/portable/requirements.txt
+
+      - name: Provera verzije Python-a (sqlcipher3-wheels)
+        run: python tools/check_python.py
+
+      - name: Provera same provere (Python 3.15 mora biti odbijen)
+        shell: bash
+        run: |
+          if python tools/check_python.py --version 3.15; then
+            echo "::error::check_python.py je prihvatio Python 3.15 - proveriti TESTED i pick_python.bat"
+            exit 1
+          fi
+          grep -q "for %%v in (3.14 3.13 3.12 3.11)" tools/pick_python.bat \
+            || { echo "::error::opseg u tools/pick_python.bat se ne slaze sa tools/check_python.py"; exit 1; }
+
+      - name: Instalacija paketa
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install --only-binary sqlcipher3-wheels -r requirements.txt
+
+      - name: Šifrovanje dostupno
+        run: python -c "from sinoptik import storage; assert storage.cipher_available(), 'sqlcipher3 nije dostupan'; print('sqlcipher3 OK')"
+
+      - name: Testovi (svi, bez preskočenih)
+        run: |
+          python -m pytest -q -rs --junitxml=test-results.xml
+          python -c "import xml.etree.ElementTree as E; s=E.parse('test-results.xml').getroot(); s=s if s.tag=='testsuite' else s[0]; n,sk=int(s.get('tests')),int(s.get('skipped')); print(f'{n} testova, {sk} preskoceno'); assert sk==0, 'neki testovi su preskoceni'; assert n>=97, f'samo {n} testova (ocekivano bar 97)'"
+
+      - name: Prenosiva verzija
+        run: python tools/portable/build_portable.py
+
+      - name: Provera prenosive verzije (njenim Python-om)
+        run: build\portable\Sinoptik\python\python.exe tools\portable\smoke_test.py
+
+      - name: Naziv artefakta
+        id: name
+        shell: bash
+        run: echo "artifact=Sinoptik-$(python -c 'import sinoptik; print(sinoptik.__version__)')-portable-win64" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v5
+        with:
+          name: ${{ steps.name.outputs.artifact }}
+          path: build/portable/
+          retention-days: 30
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: test-results
+          path: test-results.xml
+          if-no-files-found: ignore
