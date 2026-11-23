@@ -240,3 +240,31 @@ def test_download_proxy(monkeypatch):
     monkeypatch.delenv("https_proxy"); monkeypatch.delenv("http_proxy")
     monkeypatch.setattr("urllib.request.getproxies", lambda: {"https": "http://proxy.bolnica:3128"})
     assert pm.use_proxy() == "http://proxy.bolnica:3128"       # iz Windows podešavanja
+
+
+def test_cuda_failure_falls_back_to_cpu(monkeypatch):
+    """Slaba kartica (nema cuBLAS/cuDNN ili memorije): prepis se ponovi na procesoru, bez greške korisniku."""
+    m = d.Models()
+    m.device = "cuda"
+    calls = []
+
+    def fake_transcribe(audio, final, prompt):
+        calls.append(m.device)
+        if m.device == "cuda":
+            raise RuntimeError("Library cublas64_12.dll is not found")
+        return "tekst"
+
+    def fake_cpu():
+        m.device = "cpu"
+
+    monkeypatch.setattr(m, "_transcribe", fake_transcribe)
+    monkeypatch.setattr(m, "_load_cpu", fake_cpu)
+    assert m.transcribe([], final=True, prompt="") == "tekst"
+    assert calls == ["cuda", "cpu"] and m.device == "cpu"
+    m.device = "cpu"                                         # na procesoru se greška ne skriva
+    monkeypatch.setattr(m, "_transcribe", lambda *a: (_ for _ in ()).throw(RuntimeError("x")))
+    try:
+        m.transcribe([], final=False, prompt="")
+        raise AssertionError("greška je progutana")
+    except RuntimeError:
+        pass

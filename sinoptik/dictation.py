@@ -27,9 +27,9 @@ LIVE_MODEL = "whisper-large-v3-turbo"
 MODEL_REPOS = {FINAL_MODEL: "Systran/faster-whisper-large-v3",
                LIVE_MODEL: "mobiuslabsgmbh/faster-whisper-large-v3-turbo"}
 LANGUAGE = "sr"
-LIVE_INTERVAL = 1.0                    # s između dva prikaza uživo (ako je prethodni gotov)
-LIVE_MIN_AUDIO = 0.8                   # s novog zvuka pre sledećeg prikaza uživo
-LIVE_WINDOW = 25.0                     # s; duži snimak se uživo prepisuje u delovima
+LIVE_INTERVAL = 0.5                    # s između dva prikaza uživo; na slabijem računaru čim prethodni završi
+LIVE_MIN_AUDIO = 0.3                   # s novog zvuka pre sledećeg prikaza uživo
+LIVE_WINDOW = 15.0                     # s; duži snimak se uživo prepisuje u delovima (kraći prozor = brži prikaz)
 WORDLIST_FILE = "diktiranje_recnik.txt"
 PROMPT_MAX_CHARS = 600                 # Whisper uzima ~224 tokena prompta; srpska reč je 2–4 tokena
 
@@ -171,7 +171,7 @@ def status(root: Path | None = None) -> Status:
 
 # ---------------------------------------------------------------- models
 class Models:
-    """Učitani modeli (jednom po programu, u pozadini). Na grafičkoj kartici (CUDA) float16, inače int8."""
+    """Učitani modeli (jednom po programu, u pozadini). Na grafičkoj kartici (CUDA) int8_float16, inače int8 na procesoru."""
 
     def __init__(self, root: Path | None = None):
         self.root = root
@@ -180,6 +180,7 @@ class Models:
         self.ready = threading.Event()
         self._lock = threading.Lock()                        # jedan prepis u isto vreme (CPU)
         self._started = False
+        self.device = ""
 
     def start(self) -> None:
         if not self._started:
@@ -194,27 +195,59 @@ class Models:
                 cuda = ctranslate2.get_cuda_device_count() > 0
             except Exception:                                # noqa: BLE001
                 cuda = False
-            device, compute = ("cuda", "float16") if cuda else ("cpu", "int8")
             threads = max(1, (os.cpu_count() or 4) - 1)
             live_p, final_p = models(self.root)
             if not final_p:
                 raise RuntimeError("nema modela")
-            self.final = WhisperModel(str(final_p), device=device, compute_type=compute, cpu_threads=threads)
-            self.live = self.final if live_p == final_p else \
-                WhisperModel(str(live_p), device=device, compute_type=compute, cpu_threads=threads)
+
+            def load(device: str, compute: str) -> None:
+                self.final = WhisperModel(str(final_p), device=device, compute_type=compute, cpu_threads=threads)
+                self.live = self.final if live_p == final_p else \
+                    WhisperModel(str(live_p), device=device, compute_type=compute, cpu_threads=threads)
+                self.device = device
+
+            if cuda:
+                # Slabije grafičke kartice: int8 težine (~2,5 GB za oba modela umesto ~4,6 GB) i int8_float16 radi i
+                # na karticama bez brzog float16. Ako ni to ne stane u memoriju kartice, radi na procesoru.
+                try:
+                    load("cuda", "int8_float16")
+                except Exception:                            # noqa: BLE001
+                    self._load_cpu()
+            else:
+                self._load_cpu()
         except Exception as e:                               # noqa: BLE001
             self.error = f"Model za diktiranje nije učitan: {e}"
         finally:
             self.ready.set()
 
     def transcribe(self, audio, final: bool, prompt: str) -> str:
-        model = self.final if final else self.live
         with self._lock:
-            segs, _info = model.transcribe(
-                audio, language=LANGUAGE, initial_prompt=prompt, task="transcribe",
-                beam_size=5 if final else 1, best_of=5 if final else 1, temperature=(0.0, 0.2, 0.4) if final else 0.0,
-                vad_filter=final, condition_on_previous_text=final, without_timestamps=True)
-            return clean(" ".join(s.text.strip() for s in segs))
+            try:
+                return self._transcribe(audio, final, prompt)
+            except Exception:                                # noqa: BLE001
+                if self.device != "cuda":
+                    raise
+                # Kartica bez potrebnih CUDA biblioteka (cuBLAS/cuDNN) ili bez dovoljno memorije: prelazak na procesor.
+                self._load_cpu()
+                return self._transcribe(audio, final, prompt)
+
+    def _load_cpu(self) -> None:
+        from faster_whisper import WhisperModel
+        threads = max(1, (os.cpu_count() or 4) - 1)
+        live_p, final_p = models(self.root)
+        self.final = self.live = None
+        self.final = WhisperModel(str(final_p), device="cpu", compute_type="int8", cpu_threads=threads)
+        self.live = self.final if live_p == final_p else \
+            WhisperModel(str(live_p), device="cpu", compute_type="int8", cpu_threads=threads)
+        self.device = "cpu"
+
+    def _transcribe(self, audio, final: bool, prompt: str) -> str:
+        model = self.final if final else self.live
+        segs, _info = model.transcribe(
+            audio, language=LANGUAGE, initial_prompt=prompt, task="transcribe",
+            beam_size=5 if final else 1, best_of=5 if final else 1, temperature=(0.0, 0.2, 0.4) if final else 0.0,
+            vad_filter=final, condition_on_previous_text=final, without_timestamps=True)
+        return clean(" ".join(s.text.strip() for s in segs))      # prepis se dešava ovde (generator)
 
 
 _MODELS: Models | None = None
@@ -313,8 +346,10 @@ class Session:
     def _live_loop(self) -> None:
         self.models.ready.wait()
         done = 0
+        last = time.monotonic()
         while self._recording.is_set():
-            time.sleep(LIVE_INTERVAL)
+            time.sleep(max(0.05, LIVE_INTERVAL - (time.monotonic() - last)))   # prepis koji traje duže = odmah sledeći
+            last = time.monotonic()
             audio = self.audio()
             if not self._recording.is_set() or self.models.error:
                 break
