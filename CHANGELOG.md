@@ -33,6 +33,7 @@ git switch -c moja-grana origin/release/v0.5
 - Osma serija (pedijatrijski): Ewingov sarkom (resekcija i biopsija), ekstragonadni germinativni tumori, hepatoblastom,
   neuroblastom, rabdomiosarkom i Wilmsov tumor (svaki sa biopsijom).
 - Deveta serija (koža): invazivni melanom (biopsija i ekscizija), biomarkeri melanoma, karcinom Merkelovih ćelija.
+- Deseta serija (grudni koš): pluća, difuzni mezoteliom pleure, tumori timusa (biomarkeri pluća nemaju napomene).
 
 ## Nije objavljeno — Windows CI i prenosiva verzija
 
