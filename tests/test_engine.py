@@ -1218,6 +1218,7 @@ SERBIAN_NOTES = [
     "penis", "prostate_needle_case_bx", "prostate_needle_specimen_bx", "prostate", "prostate_turp",
     "testis", "testis_rpl", "ureterrenalpelvis_bx", "ureterrenalpelvis_res", "urethra_bx", "urethra",
     "bladder", "bladder_bx_turbt", "kidney_bx", "kidney",
+    "vagina", "vulva", "uterus", "gynecologic_bmk", "ovary_ft_perit", "trophoblast", "cervix_bx", "cervix", "uterus_sarc",
 ]
 
 

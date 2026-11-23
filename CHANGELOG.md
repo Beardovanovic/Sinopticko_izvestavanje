@@ -24,6 +24,8 @@ git switch -c moja-grana origin/release/v0.5
 - Četvrta serija (genitourinarni): penis, prostata (iglene biopsije ×2, radikalna prostatektomija, TURP), testis i
   retroperitonealna limfadenektomija, pijelon/ureter (biopsija i resekcija), uretra (biopsija i resekcija),
   mokraćna bešika (cistektomija i biopsija/TURBT), bubreg (biopsija i resekcija).
+- Peta serija (ginekološki): vagina, vulva, materica (endometrijum), ginekološki biomarkeri, jajnik/jajovod/peritoneum,
+  gestacijske trofoblastne neoplazme, grlić materice (biopsija/konizacija i resekcija), sarkom materice.
 
 ## Nije objavljeno — Windows CI i prenosiva verzija
 
