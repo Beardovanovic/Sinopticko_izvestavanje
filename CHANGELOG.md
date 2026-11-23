@@ -44,7 +44,7 @@ git switch -c moja-grana origin/release/v0.5
 - **Prenosiva verzija** (`tools/portable/build_portable.py`, lokalno `build_portable.bat`): Windows embeddable Python +
   paketi, `Sinoptik.bat`, `Sinoptik (sa konzolom).bat`, `provera_mreze.bat`, `server_task.bat`, `PILOT.md`,
   `REGISTAR.md`, `PROCITAJ.txt`. Qt bez Designer-a, QML/Quick i prevoda (~86 MB umesto ~219 MB). Uključen je i
-  `python-docx` (CAP napomene iz .docx). Pre arhiviranja se proverava njenim Python-om (`tools/portable/smoke_test.py`).
+  `python-docx` (čitanje CAP .docx datoteka). Pre arhiviranja se proverava njenim Python-om (`tools/portable/smoke_test.py`).
 - `provera_mreze.bat` u prenosivoj verziji radi i sa putanjama sa razmacima.
 - **Provera verzije Python-a** (`tools/check_python.py`): build pada odmah ako se koristi Python 3.15+ dok
   `sqlcipher3-wheels` nema gotov paket za tu verziju (problem iz v0.27.1); CI proverava i da je 3.15 zaista odbijen.
@@ -430,8 +430,6 @@ Svaki predlog navodi napomenu iz koje potiče; patolog uvek može da ga promeni.
 - **Važno:** novi protokoli su automatski raščlanjeni iz CAP Word šablona i mašinski prevedeni na srpski –
   u aplikaciji su označeni narandžastom trakom i **zahtevaju stručnu proveru** pre kliničke upotrebe
   (posebno biomarker i hematološki šabloni).
-- Objašnjenja za nove protokole prikazuju se u originalu iz vaših CAP .docx datoteka:
-  *Podešavanja ▾ → Folder sa CAP protokolima (.docx)…* (tekst napomena nije ugrađen u aplikaciju).
 - Izbor protokola: grupisanje po organskim sistemima i polje za pretragu.
 - Alat `tools/capconv/` (konverzija .docx → JSON) i datoteka prevoda `prevod_sr.tsv` – ispravka jednog izraza
   važi u svim protokolima.
@@ -457,7 +455,7 @@ Svaki predlog navodi napomenu iz koje potiče; patolog uvek može da ga promeni.
 ## v0.3 — 2026-11-20
 **Objašnjenja (CAP explanatory notes)**
 - Dugme „ⓘ Napomena X” uz parametre; panel sa objašnjenjem u donjoj polovini obrasca.
-- Sažeci napomena na srpskom: dojka A–O, kolorektum A–M (parafraza, ne doslovni prevod).
+- Sažeci napomena: dojka A–O, kolorektum A–M.
 
 ## v0.2 — 2026-11-20
 **Predlozi izvedenih vrednosti**
