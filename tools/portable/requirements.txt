@@ -1,0 +1,7 @@
+# Paketi u prenosivoj verziji (tools/portable/build_portable.py). Samo ono sto program koristi:
+# PySide6-Essentials umesto punog PySide6 (bez Addons: WebEngine, 3D, Multimedia...).
+# Verzije su fiksirane da bi svaki build bio isti; menjati svesno i pustiti CI.
+PySide6-Essentials==6.12.0
+openpyxl==3.1.5
+sqlcipher3-wheels==0.5.7
+python-docx==1.2.0

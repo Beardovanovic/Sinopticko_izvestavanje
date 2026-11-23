@@ -1,0 +1,170 @@
+"""Sinoptik – pravi prenosivu (portable) verziju za Windows: folder + zip, bez instalacije.
+
+Sadržaj:  Sinoptik/
+            python/            Windows "embeddable" Python + paketi (tools/portable/requirements.txt)
+            sinoptik/, protocols/, main.py
+            Sinoptik.bat, Sinoptik (sa konzolom).bat, provera_mreze.bat, server_task.bat
+            PILOT.md, REGISTAR.md, PROCITAJ.txt, sinoptik.ini.primer
+
+    python tools/portable/build_portable.py                    Python kojim je pokrenut (Windows, 3.11–3.14)
+    python tools/portable/build_portable.py --python 3.14.2    zadata verzija (može i sa Linux-a)
+    python tools/portable/build_portable.py --embed-zip python-3.14.2-embed-amd64.zip   bez preuzimanja
+
+Rezultat: build/portable/Sinoptik/ i dist/Sinoptik-<verzija>-portable-win64.zip
+"""
+import argparse
+import compileall
+import fnmatch
+import platform
+import shutil
+import subprocess
+import sys
+import urllib.request
+import zipfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT / "tools"))
+import check_python  # noqa: E402
+
+EMBED_URL = "https://www.python.org/ftp/python/{v}/python-{v}-embed-amd64.zip"
+
+# Qt delovi koje program ne koristi (koristi samo QtCore, QtGui, QtWidgets): alati za razvoj, Designer, QML/Quick,
+# zaglavlja i skoro svi prevodi. Putanje su relativne prema site-packages/PySide6.
+QT_REMOVE = [
+    "*.exe",                                    # designer, linguist, lupdate, lrelease, uic, rcc, qml*, ...
+    "Qt6Designer*.dll", "Qt6Qml*.dll", "Qt6Quick*.dll", "Qt6LabsQml*.dll", "Qt6Help*.dll", "Qt6UiTools*.dll",
+    "Qt6Labs*.dll", "Qt6Lottie*.dll", "pyside6qml.*", "*.lib",
+    "QtDesigner.*", "QtQml*.*", "QtQuick*.*", "QtHelp.*", "QtUiTools.*", "QtLabs*.*",
+    "qml", "include", "typesystems", "glue", "scripts", "examples", "doc", "metatypes", "resources",
+    "plugins/designer", "plugins/qmltooling", "plugins/qmllint", "plugins/qmlls", "plugins/scenegraph",
+    "plugins/platforminputcontexts", "plugins/vectorimageformats", "plugins/sqldrivers", "lib",
+    "*.pyi", "py.typed",
+]
+KEEP_TRANSLATIONS = ["qt_sr*.qm", "qtbase_sr*.qm"]     # srpski, ako postoji; ostali jezici se brišu
+
+APP_FILES = {"main.py": "main.py", "docs/PILOT.md": "PILOT.md", "docs/REGISTAR.md": "REGISTAR.md",
+             "tools/sinoptik.ini.primer": "sinoptik.ini.primer"}
+PORTABLE_FILES = ["Sinoptik.bat", "Sinoptik (sa konzolom).bat", "provera_mreze.bat", "server_task.bat",
+                  "PROCITAJ.txt"]
+
+
+def app_version() -> str:
+    for line in (ROOT / "sinoptik" / "__init__.py").read_text(encoding="utf-8").splitlines():
+        if line.startswith("__version__"):
+            return line.split("=")[1].strip().strip("\"'")
+    raise SystemExit("Nema __version__ u sinoptik/__init__.py")
+
+
+def size_mb(path: Path) -> float:
+    return sum(f.stat().st_size for f in path.rglob("*") if f.is_file()) / 1e6
+
+
+def get_embed_zip(version: str, given: str | None, cache: Path) -> Path:
+    if given:
+        return Path(given)
+    cache.mkdir(parents=True, exist_ok=True)
+    dest = cache / f"python-{version}-embed-amd64.zip"
+    if not dest.exists():
+        url = EMBED_URL.format(v=version)
+        print(f"Preuzimam {url}")
+        with urllib.request.urlopen(url, timeout=120) as r, open(dest.with_suffix(".part"), "wb") as fh:
+            shutil.copyfileobj(r, fh)
+        dest.with_suffix(".part").rename(dest)
+    return dest
+
+
+def setup_python(pydir: Path, embed_zip: Path, ver: tuple[int, int]) -> None:
+    with zipfile.ZipFile(embed_zip) as z:
+        z.extractall(pydir)
+    pth = pydir / f"python{ver[0]}{ver[1]}._pth"
+    if not pth.exists():
+        raise SystemExit(f"{pth.name} nije u {embed_zip.name} – da li je to embeddable Python {ver[0]}.{ver[1]}?")
+    # putanje su relativne prema python/: paketi u Lib\site-packages, program (main.py, sinoptik\) u ..
+    pth.write_text(f"python{ver[0]}{ver[1]}.zip\n.\nLib\\site-packages\n..\nimport site\n", encoding="ascii")
+
+
+def install_packages(site: Path, ver: tuple[int, int]) -> None:
+    site.mkdir(parents=True, exist_ok=True)
+    subprocess.run([sys.executable, "-m", "pip", "install", "--disable-pip-version-check", "--no-compile",
+                    "--target", str(site), "--only-binary", ":all:", "--implementation", "cp",
+                    "--python-version", f"{ver[0]}.{ver[1]}", "--platform", "win_amd64",
+                    "-r", str(HERE / "requirements.txt")], check=True)
+    shutil.rmtree(site / "bin", ignore_errors=True)
+
+
+def trim_qt(site: Path) -> None:
+    qt = site / "PySide6"
+    if not qt.is_dir():
+        raise SystemExit("PySide6 nije instaliran")
+    before = size_mb(qt)
+    for pattern in QT_REMOVE:
+        for p in qt.glob(pattern):
+            shutil.rmtree(p) if p.is_dir() else p.unlink()
+    tr = qt / "translations"
+    if tr.is_dir():
+        for p in tr.iterdir():
+            if not any(fnmatch.fnmatch(p.name, k) for k in KEEP_TRANSLATIONS):
+                shutil.rmtree(p) if p.is_dir() else p.unlink()
+    print(f"Qt: {before:.0f} MB -> {size_mb(qt):.0f} MB")
+
+
+def copy_app(out: Path) -> None:
+    ignore = shutil.ignore_patterns("__pycache__", "*.pyc")
+    shutil.copytree(ROOT / "sinoptik", out / "sinoptik", ignore=ignore)
+    shutil.copytree(ROOT / "protocols", out / "protocols", ignore=ignore)
+    for src, dst in APP_FILES.items():
+        shutil.copy2(ROOT / src, out / dst)
+    for name in PORTABLE_FILES:
+        shutil.copy2(HERE / name, out / name)
+
+
+def make_zip(folder: Path, zip_path: Path) -> None:
+    zip_path.parent.mkdir(parents=True, exist_ok=True)
+    zip_path.unlink(missing_ok=True)
+    with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+        for f in sorted(folder.rglob("*")):
+            if f.is_file():
+                z.write(f, f.relative_to(folder.parent))
+
+
+def main(argv=None) -> int:
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(errors="replace")
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--python", help="puna verzija embeddable Python-a, npr. 3.14.2 (podrazumevano: ovaj Python)")
+    ap.add_argument("--embed-zip", help="već preuzet python-X.Y.Z-embed-amd64.zip")
+    ap.add_argument("--out", default=str(ROOT / "build" / "portable"), help="folder za build")
+    ap.add_argument("--no-zip", action="store_true", help="samo folder, bez zip-a")
+    a = ap.parse_args(argv)
+
+    full = a.python or platform.python_version()
+    ver = tuple(int(x) for x in full.split(".")[:2])
+    if check_python.main(["--version", f"{ver[0]}.{ver[1]}"]) != 0:      # npr. 3.15 bez sqlcipher3-wheels
+        return 1
+
+    version = app_version()
+    out = Path(a.out) / "Sinoptik"
+    shutil.rmtree(out, ignore_errors=True)
+    out.mkdir(parents=True)
+    print(f"Sinoptik {version}, Python {full} -> {out}")
+
+    setup_python(out / "python", get_embed_zip(full, a.embed_zip, ROOT / "build" / "cache"), ver)
+    site = out / "python" / "Lib" / "site-packages"
+    install_packages(site, ver)
+    trim_qt(site)
+    copy_app(out)
+    if sys.version_info[:2] == ver:            # .pyc samo kada se pravi istim Python-om (brži prvi start)
+        compileall.compile_dir(out, quiet=1, workers=0)
+    print(f"Folder: {out} ({size_mb(out):.0f} MB)")
+
+    if not a.no_zip:
+        zip_path = ROOT / "dist" / f"Sinoptik-{version}-portable-win64.zip"
+        make_zip(out, zip_path)
+        print(f"Zip: {zip_path} ({zip_path.stat().st_size / 1e6:.0f} MB)")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
