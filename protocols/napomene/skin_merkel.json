@@ -1,0 +1,79 @@
+{
+ "protocol": "skin_merkel",
+ "cap_file": "Skin.Merkel_4.2.0.0.REL_CAPCP.docx",
+ "status": "nacrt – čeka stručnu proveru",
+ "notes": {
+  "A": {
+   "title": "Procedura",
+   "text": "- Karcinom Merkelovih ćelija (MCC) je obično brzorastući tumor, uglavnom u dermisu i/ili subkutisu; isključivo intraepitelni (in situ) MCC je redak. Zato su **šejv, panč i incizijske biopsije** koje ne obuhvataju celu leziju neoptimalne i treba ih izbegavati, osim kad je klinički opravdano.\n- Kod lokalizovane bolesti **biopsija čvora stražara** otkriva supkliničke metastaze i poboljšava prognostičko stadiranje.\n- **Ex tempore** procena margina se sve više koristi (naročito kapci i periokularna regija), ali je potreban **izuzetan oprez** jer tumorske ćelije mogu ličiti na limfocite."
+  },
+  "B": {
+   "title": "Lokalizacija tumora",
+   "text": "- Lečenje može zavisiti od lokalizacije. Tumori nekih lokalizacija (npr. **usna**) češće zahvataju kost i hrskavicu i imaju kraće specifično preživljavanje; druge (npr. **gornji ekstremitet**) nose manji rizik udaljenih metastaza. Bolesnici sa **više primarnih MCC** imaju kraće ukupno i specifično preživljavanje."
+  },
+  "C": {
+   "title": "Dimenzije tumora",
+   "text": "- Parametar stadijuma je **najveći klinički izmeren prečnik**. Ako nije dostupan – makroskopsko merenje pri obradi uzorka ili mikroskopsko merenje."
+  },
+  "D": {
+   "title": "Histološki tip",
+   "text": "- Većina MCC ima isključivo neuroendokrinu diferencijaciju – **„čisti” MCC**. Kod nekih postoji morfološka raznolikost ili heterologna diferencijacija – **„kombinovani” MCC**; najčešće **skvamozna**, retko adneksalna i sarkomatoidna diferencijacija.\n- Kao kombinovani MCC računa se samo divergentna diferencijacija **unutar/pomešana sa** glavnom masom MCC; susedni ili odvojeni tumori u istom uzorku su **drugi malignitet** (napomena L)."
+  },
+  "E": {
+   "title": "Mitotska aktivnost",
+   "text": "- Kod kombinovanog MCC mitoze se broje u **neuroendokrinoj** komponenti. **> 10 mitoza/HPF** korelira sa većim tumorom i lošom prognozom; veličina HPF u tim radovima nije definisana (okular 10× i objektiv 40× ≈ 0,15 mm², ali se razlikuje među mikroskopima – izmeriti). Prikaz **po mm²** je ponovljiviji.\n- Metoda kao kod melanoma: naći **„vruću tačku”**, pa od prvog HPF brojati u susednim nepreklapajućim poljima do **1 mm²**; bez vruće tačke – početi od polja sa reprezentativnom mitozom. Rezultat – ceo broj mitoza/mm²; ako tumor zauzima < 1 mm², navesti kao da je u 1 mm² (0,5 mm² i 1 mitoza → **1/mm²**). Brojati samo mitoze u tumorskim ćelijama dermisa i subkutisa; bez mitoza – „nisu nađene” ili „0/mm²”. Mikroskop kalibrisati objektnim mikrometrom.\n- Nema opšteprihvaćenih pragova niskog/visokog rizika (ni po HPF ni po mm²) – podatak je za sada **opcioni**.\n- Indeksi proliferacije – **Ki-67 > 50 %** i pHH3 – mogu korelirati sa značajno lošijom prognozom."
+  },
+  "F": {
+   "title": "Obim tumora",
+   "text": "- Dokumentovanje obima invazije je ključno za stadijum. Invazija **fascije, skeletnog mišića** (osim površinskih mimičnih mišića lica), **hrskavice ili kosti** = **pT4**. Širenje van subkutisa je značajan prognostički faktor kod MCC glave i vrata."
+  },
+  "G": {
+   "title": "Debljina tumora",
+   "text": "- Debljina merena kao Breslow kod melanoma – u mm, zaokruženo na **0,1 mm**, od vrha **rožnatog sloja** do najdublje infiltrišuće ćelije – prilično je ponovljiva. Klinički značaj je sporan, ali neke studije povezuju veću debljinu sa recidivom, metastazom u čvoru stražaru i kraćim ukupnim i specifičnim preživljavanjem."
+  },
+  "H": {
+   "title": "Limfatična i/ili vaskularna invazija",
+   "text": "- LVI može biti rani događaj u MCC; korelira sa većim tumorom, infiltrativnim rastom i neizraženim limfocitnim infiltratom, i povezana je sa kraćim preživljavanjem bez recidiva i specifičnim preživljavanjem. Obično se lako vidi na HE; ponekad pomažu endotelni/limfatični markeri (npr. **D2-40**)."
+  },
+  "I": {
+   "title": "Tumor-infiltrišući limfociti",
+   "text": "- **TIL** – limfociti na granici tumora i strome; obrazac i gustina se procenjuju kao kod melanoma:\n- **Nisu nađeni** – nema limfocita ili ne infiltrišu tumor.\n- **Neizraženi (non-brisk)** – infiltracija samo žarišna ili ne duž cele baze/periferije.\n- **Izraženi (brisk)** – difuzna infiltracija celog tumora ili periferije (u originalu slika 1).\n- Gustina raspodele i sastav TIL mogu imati prognostički značaj (odgovor na imunoterapiju i preživljavanje)."
+  },
+  "J": {
+   "title": "Lokoregionalne kožne metastaze",
+   "text": "- Kao kod melanoma: **nepovezan tumorski depozit** odvojen od primarne mase i okružen normalnom stromom, ali u istoj anatomskoj regiji – između tumora i drenažnog basena ili distalno od tumora; otkriven klinički ili mikroskopski, u dermisu, subkutisu ili skeletnom mišiću.\n- Lokoregionalna metastaza (**in-transit** ili **satelitoza**) podiže pN na **najmanje N2** (zavisno od statusa čvorova) i menja lečenje. Pre dijagnoze isključiti drugi primarni tumor."
+  },
+  "K": {
+   "title": "Obrazac rasta tumora",
+   "text": "- **Nodularni** – kontura relativno jasno ograničena (može biti više nodusa); **infiltrativni** – na periferiji pojedinačne ćelije, male grupe, tračci ili trabekule između kolagenih snopova dermisa ili fibroadipoznog tkiva. Tumor sa oba obrasca se klasifikuje kao **infiltrativni**.\n- Infiltrativni rast – moguće kraće 5-godišnje preživljavanje, veća mitotska aktivnost i češće pozitivan čvor stražar."
+  },
+  "L": {
+   "title": "Drugi malignitet",
+   "text": "- **Drugi malignitet** – maligni tumor u istom uzorku koji nije povezan i/ili nije u kontinuitetu sa MCC; razlikovati od **kombinovanog MCC** (heterologna komponenta tesno pomešana sa neuroendokrinim ćelijama).\n- Na koži izloženoj suncu uz MCC se javljaju **skvamocelularni** (in situ ili invazivni) i **bazocelularni karcinom**. Moguća je i kožna zahvaćenost **HLL** – najčešći hematološki poremećaj udružen sa MCC, povezan sa imunosupresijom i ponekad lošijom prognozom."
+  },
+  "M": {
+   "title": "Status margina",
+   "text": "- Navesti zahvaćenost margine. Ako je tumor na margini ili **≤ 1 mm** od najbliže (periferne ili duboke) margine, preporučuje se navesti udaljenost.\n- Kod lokalizovanog MCC klinička margina **> 10 mm** povezana je sa dužim ukupnim preživljavanjem i ređim relapsom; margine **> 20 mm** nisu donele bolji ishod."
+  },
+  "N": {
+   "title": "Regionalni limfni čvorovi",
+   "text": "- Regionalni čvorovi su najčešće mesto metastaza – relativno često i rano, i bez duboke lokalne invazije ili velikog tumora. Kao kod melanoma, čvor sa metastazom **bilo koje veličine** (i izolovane tumorske ćelije), na HE ili IHH, je **pozitivan**. Navesti broj zahvaćenih **stražara i ostalih** čvorova, veličinu najvećeg depozita (mm) i **ekstranodalno širenje**.\n- Metastaze se teško vide na rutinskom HE; više nivoa i IHH povećavaju osetljivost. Za čvor stražar se izričito preporučuju **≥ 2 HE nivoa i ≥ 1 IHH bojenje** pre negativnog nalaza. Moguća bojenja: AE1/AE3, CK116, CAM 5.2, CD56, **CK20**, sinaptofizin, hromogranin (često **perinuklearno tačkasto**); **INSM1** je vrlo osetljiv, naročito uz pankeratin. Sve IHH rezultate navesti u izveštaju."
+  },
+  "O": {
+   "title": "Udaljene metastaze",
+   "text": "- Udaljene metastaze – širenje van drenažnog basena čvorova. MCC može metastazirati gotovo svuda; najčešće **udaljena koža, pluća, jetra, kost i CNS**. Navesti sva mikroskopski potvrđena mesta."
+  },
+  "P": {
+   "title": "pTNM klasifikacija",
+   "text": "- AJCC je 2010. uveo poseban četvorostepeni sistem za MCC; 8. izdanje (2017) revidirano na osnovu > 9300 bolesnika. Glavni prediktori preživljavanja: **veličina tumora, status čvorova i stadijum na prezentaciji**.\n- Patološki stadijum se obično određuje posle definitivne operacije; ako bolesnik posle uske ekscizije (sa ili bez biopsije čvora stražara) ide samo na zračenje, a ceo klinički vidljiv tumor je uklonjen, patološki stadijum se može odrediti.\n- **Prefiksi**: **m** – više zasebnih primarnih tumora; **y** – posle sistemske i/ili radioterapije pre operacije; **r** – ponovno lečenje recidiva ili progresije.\n- **T**: kombinacija patološke procene i **kliničkog** najvećeg prečnika (histološko merenje potcenjuje zbog skupljanja i ovalnog oblika; ako kliničkog podatka nema – makroskopsko ili mikroskopsko merenje). Tumor koji se ne može proceniti (kiretaža i sl.) – T se ne dodeljuje. In situ (samo epidermis ili adneksalni epitel) – **pTis**. **pT1 ≤ 2 cm; pT2 > 2 do ≤ 5 cm; pT3 > 5 cm; pT4** – invazija kosti, mišića, fascije ili hrskavice.\n- **N**: bez pregledanih čvorova ili kad se status ne može odrediti – pN se ne dodeljuje; **pN0** – bez metastaza. Okultna metastaza otkrivena biopsijom stražara bez disekcije – **pN1a(sn)**; okultna metastaza uz disekciju (sa ili bez prethodne biopsije stražara) – **pN1a**; klinički otkrivena (pregled, palpacija, snimanje) i mikroskopski potvrđena – **pN1b** (podela pN1 je u izveštaju opciona). **In-transit** metastaza (između tumora i drenažnog basena ili distalno) bez metastaza u čvorovima – **pN2**; in-transit i metastaze u čvorovima – **pN3**.\n- **M**: **pM1a** – udaljena koža, subkutis ili limfni čvorovi; **pM1b** – pluća; **pM1c** – sva ostala mesta. MX je ukinut; patolog navodi samo pM1 (pMX i pM0 se ne navode)."
+  },
+  "Q": {
+   "title": "Status Merkelovog poliomavirusa (MCPyV)",
+   "text": "- Prema prisustvu **MCPyV** MCC se deli u dve grupe – **virusne** i **UV** etiologije; MCPyV-pozitivni imaju **bolji ishod**. Status se može odrediti RNK in situ hibridizacijom, sekvenciranjem DNK i serološki; najčešće se koristi **IHH** sa antitelima **CM2B4** ili **Ab3**."
+  }
+ },
+ "provera": {
+  "D": "U originalu napomena D upućuje na „napomenu M” za drugi malignitet – sadržaj je u napomeni L; ovde ispravljeno.",
+  "P": "Napomena P postoji u CAP datoteci iako je obrazac ne poziva."
+ }
+}

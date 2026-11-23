@@ -1,0 +1,22 @@
+{
+ "protocol": "cp_skin_melanoma_15biomarker_1002",
+ "cap_file": "cp-skin-melanoma-15biomarker-1002.docx",
+ "status": "nacrt – čeka stručnu proveru",
+ "notes": {
+  "A": {
+   "title": "Analiza mutacija BRAF",
+   "text": "**Uvod**\n- Incidencija melanoma raste ~2 % godišnje uz porast smrtnosti ~1 % godišnje. Melanom može metastazirati i kad je veličine svega nekoliko milimetara i niskog stadijuma. Ciljane terapije protiv aktiviranih onkogena poboljšale su odgovor i preživljavanje.\n- Proliferaciju uglavnom pokreću promene puteva **RAS/RAF/MAPK** i **PI3K**: 70–80 % kožnih melanoma ima somatsku mutaciju u jednom od gena *BRAF, NRAS, KIT* (onkogeni) ili *PTEN, NF1* (tumor-supresori). Kao prediktivni marker za odobrene terapije u praksi je validiran samo **aktivirajući *BRAF***; oblast se brzo razvija.\n\n**Mutacije *BRAF***\n- Do **50 %** melanoma; **95 %** na aminokiselini 600 – najčešće **V600E**, ponekad **V600K** – stalna aktivacija MAPK puta.\n- Inhibitori BRAF (**vemurafenib**, **dabrafenib**) u studijama faze III poboljšali preživljavanje u odnosu na dakarbazin; brz objektivni odgovor kod ~50 % (prema 5 %), ali medijana trajanja odgovora < 7 meseci. Pri relapsu – pojačana aktivacija ERK, kod dela stečene mutacije *MEK1* i *NRAS* i druge biohemijske adaptacije.\n- Inhibitor MEK (**trametinib**) delotvoran kod V600E i V600K; kombinacija BRAF + MEK daje bolju kontrolu bolesti od monoterapije. Tumori sa V600K takođe odgovaraju; za V600R – samo pojedinačni prikazi odgovora. Dostupne su i studije kombinacije ciljane i imunoterapije.\n- Ređe mutacije van V600 (ekson 15 oko kodona 600, ekson 11) – uglavnom slabiji aktivatori MEK/ERK; odgovor na inhibitore se ispituje i često je slabiji.\n- **IHH specifična za V600E (VE1)** dobro se slaže sa molekularnim testom, ali bez spoljne kontrole kvaliteta i jasnih propisa laboratorija mora uraditi strogu validaciju i imati dostupnu molekularnu potvrdu."
+  },
+  "B": {
+   "title": "Analiza mutacija NRAS",
+   "text": "- *NRAS* mutiran u ~**20 %** melanoma: ~80 % u eksonu 3 (kodoni 60 i 61), ~20 % u eksonu 2 (kodoni 12 i 13). Direktni inhibitori NRAS za sada bez značajne kliničke aktivnosti. U nelečenim tumorima mutacije *NRAS* i *BRAF* V600 se po pravilu **međusobno isključuju**. Ciljane terapije (pojedinačne i kombinovane) se ispituju u kliničkim studijama."
+  },
+  "C": {
+   "title": "Analiza mutacija KIT",
+   "text": "- KIT – receptorska tirozin-kinaza na površini ćelije; vezuje faktor matičnih ćelija (SCF) i aktivira puteve MAPK, PI3K, JNK i JAK/STAT (rast, proliferacija, migracija, diferencijacija).\n- Mutiran u **< 5 %** melanoma – najčešće **mukozni, akralni** i melanomi kože sa **hroničnim oštećenjem od sunca**. Mutacije su raspoređene kroz kinazni domen slično GIST-u, ali preovlađuju **missense** mutacije (delecije i insercije/duplikacije retke), češće u eksonima 13 i 17. Najčešće u eksonima 11 i 13 – **L576P** i **K642E** čine blizu 50 %.\n- Inhibitori KIT pokazali određenu delotvornost samo kod mutiranih tumora (najdoslednije kod L576 i K642); povećanje broja kopija/amplifikacija sama po sebi ne predviđa odgovor. Za melanom nema odobrenog inhibitora KIT – dostupne kliničke studije."
+  }
+ },
+ "provera": {
+  "A": "Šablon iz 2019. – podaci o terapiji su iz tog vremena; obrazac ne poziva napomene po slovima, uvod je pridodat napomeni A."
+ }
+}

@@ -32,6 +32,7 @@ git switch -c moja-grana origin/release/v0.5
   neoplazme plazma ćelija i bolesti depozita imunoglobulina, retinoblastom, melanom uvee.
 - Osma serija (pedijatrijski): Ewingov sarkom (resekcija i biopsija), ekstragonadni germinativni tumori, hepatoblastom,
   neuroblastom, rabdomiosarkom i Wilmsov tumor (svaki sa biopsijom).
+- Deveta serija (koža): invazivni melanom (biopsija i ekscizija), biomarkeri melanoma, karcinom Merkelovih ćelija.
 
 ## Nije objavljeno — Windows CI i prenosiva verzija
 

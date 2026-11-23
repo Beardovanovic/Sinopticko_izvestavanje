@@ -1225,6 +1225,7 @@ SERBIAN_NOTES = [
     "retinoblastoma", "uvea_mel",
     "pnet_ewing", "pnet_ewing_bx", "exgonad_gct", "exgonad_gct_bx", "liver_hepatoblastoma", "liver_hepatoblastoma_bx",
     "neuroblastoma", "neuroblastoma_bx", "rhabdomyosarcoma", "rhabdomyosarcoma_bx", "kidney_wilms", "kidney_wilms_bx",
+    "skin_inv_melanoma_bx", "skin_inv_melanoma_res", "cp_skin_melanoma_15biomarker_1002", "skin_merkel",
 ]
 
 
