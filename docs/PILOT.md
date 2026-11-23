@@ -40,6 +40,7 @@ Provera ne dira bazu slučajeva: piše u probnu datoteku `sinoptik_proba.db`, ko
 1. **Na računaru sa bazom:** u komandnoj liniji iz foldera programa: `provera_mreze.bat D:\Sinoptik`
    (dvoklik bez parametra proverava folder trenutno podešene baze).
 2. **Na svakoj radnoj stanici:** `provera_mreze.bat \\SERVER\Sinoptik` (prečica sa tim parametrom ili iz komandne linije).
+   Putanju sa razmacima staviti pod navodnike: `provera_mreze.bat "\\SERVER\Sinoptik proba"`.
 3. **Istovremeni rad:** na 2–3 radne stanice **u isto vreme** pokrenuti
    `provera_mreze.bat \\SERVER\Sinoptik /istovremeno` (traje 2 minuta). Svaki računar u izveštaju navodi koliko
    je upisa drugih računara video i da li je neki njegov upis izgubljen.
@@ -148,6 +149,18 @@ se i tada upisuje jednom na svakom računaru.
 
 **Beleženje:** za svaki problem – datum, vreme, računar, korisnik, broj slučaja, šta se desilo
 (snimak ekrana ako je moguće). Ne beležiti imena pacijenata.
+
+**Dnevnik pilota** (tabela „Sinoptik – dnevnik problema u pilotu”, kod administratora programa) ima četiri lista:
+
+| List | Šta se upisuje | Ko upisuje |
+|---|---|---|
+| Problemi | jedan red po problemu (polja iz „Beleženja” iznad), da li blokira rad, status | svaki korisnik; administrator dopunjava status |
+| Testovi pilota | rezultat testova 1–10 i 8a–8d: Prošlo / Delimično / Nije prošlo / Nije rađeno | administrator programa |
+| Provera foldera | rezultat `provera_mreze.bat` (2a) po računaru | IT ili administrator |
+| Noćne kopije | svako radno jutro: da li je noćna kopija uspela (test 7) | administrator programa |
+
+Pre početka pilota dogovoriti ko je administrator programa i gde korisnici prijavljuju problem ako nemaju pristup tabeli
+(npr. poruka administratoru sa brojem slučaja i izveštajem iz *Provera i dijagnostika…*).
 
 **Uslov za prelazak na redovan rad:** provera foldera (2a) bez grešaka na svim računarima; nijedan izgubljen ili
 prepisan izveštaj; testovi 1–9 i 8a–8d prošli;
