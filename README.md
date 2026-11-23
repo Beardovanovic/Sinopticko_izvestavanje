@@ -35,7 +35,7 @@ Svi protokoli po organskim sistemima:
 
 ## Pokretanje (Windows)
 
-1. Instalirati Python 3.11 ili noviji sa python.org (označiti „Add Python to PATH”).
+1. Instalirati Python 3.11 – 3.14 sa python.org (označiti „Add Python to PATH”); za Python 3.15 još ne postoji paket za šifrovanje baze, pa `run.bat` sam bira ili instalira 3.14.
 2. `run.bat` – pokreće aplikaciju iz izvornog koda.
 3. `build_windows.bat` – pravi samostalnu aplikaciju `dist\Sinoptik\Sinoptik.exe`
    (folder `dist\Sinoptik` može se kopirati na druge računare; Python tamo nije potreban).
