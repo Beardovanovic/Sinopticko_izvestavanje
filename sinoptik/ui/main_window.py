@@ -194,6 +194,7 @@ class MainWindow(QMainWindow):
         self.a_users = smenu.addAction("Korisnici…", self.show_users)
         smenu.addSeparator()
         smenu.addAction("Provera i dijagnostika…", self.show_diagnostics)
+        smenu.addAction("Poređenje modela za diktiranje…", self.show_dictation_compare)
         sbtn = QToolButton(text="Podešavanja ▾")
         sbtn.setMenu(smenu)
         sbtn.setPopupMode(QToolButton.InstantPopup)
@@ -1143,6 +1144,10 @@ class MainWindow(QMainWindow):
             self._locked = True          # skip the discard question and backup on close
             self.close()
             QApplication.instance().quit()
+
+    def show_dictation_compare(self):
+        from .dictation_compare import CompareDialog
+        CompareDialog(self).exec()
 
     def show_diagnostics(self):
         from .diagnostics import DiagnosticsDialog, run_check

@@ -32,6 +32,9 @@ DIKTIRANJE (Makroskopski opis)
     Preuzmi model za diktiranje.bat   – jednom preuzima modele (potreban je internet; proxy se uzima iz Windows-a)
   ili kopirajte folder "modeli" sa računara na kome su već preuzeti.
   diktiranje_recnik.txt.primer       – dodatne stručne reči; kopirati kao diktiranje_recnik.txt u ovaj folder
+  Preuzmi modele za poredjenje.bat  – i modeli doučeni za srpski (~3 GB svaki). Zatim Podešavanja →
+                                      Poređenje modela za diktiranje: snimite nekoliko opisa sa tačnim tekstom,
+                                      program pokaže koji model najmanje greši i taj se koristi.
 
 PODACI
   Baza slučajeva i podešavanja NISU u ovom folderu: %APPDATA%\IOV\Sinoptik\ (ili deljeni folder iz

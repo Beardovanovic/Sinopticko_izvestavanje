@@ -94,10 +94,14 @@ def config_candidates(data_dir: Path, argv: list[str] | None = None) -> list[Pat
 
 
 def load_config(data_dir: Path, argv: list[str] | None = None) -> Config:
-    for f in config_candidates(data_dir, argv):
+    cands = config_candidates(data_dir, argv)
+    explicit = len(cands) > 3                                  # --config: taj fajl važi i bez [baza]
+    for i, f in enumerate(cands):
         if f.is_file():
             cp = configparser.ConfigParser(inline_comment_prefixes=(";", "#"))
             cp.read(f, encoding="utf-8")
+            if not cp.has_section("baza") and not (explicit and i == 0):
+                continue                                       # npr. samo [diktiranje] pored programa
             s = cp["baza"] if cp.has_section("baza") else {}
             yes = lambda k, d: str(s.get(k, d)).strip().lower() in ("da", "yes", "1", "true")  # noqa: E731
             path = Path(os.path.expandvars(s.get("putanja", "").strip() or str(Path(data_dir) / "sinoptik.db")))
@@ -108,17 +112,76 @@ def load_config(data_dir: Path, argv: list[str] | None = None) -> Config:
 
 def save_config(cfg: Config, target: Path | None = None) -> Path:
     """Writes the ini; by default machine-wide, falling back to the user's data folder if not allowed."""
-    cp = configparser.ConfigParser()
-    cp["baza"] = {"putanja": str(cfg.db_path), "sifrovana": "da" if cfg.encrypted else "ne",
-                  "server": "da" if cfg.server else "ne", "kljuc": str(cfg.key_path or "")}
     targets = [target] if target else [cfg.source or machine_dir() / INI]
     for t in targets:
+        cp = _read_ini(t)                                      # ostali odeljci (npr. [diktiranje]) ostaju
+        cp["baza"] = {"putanja": str(cfg.db_path), "sifrovana": "da" if cfg.encrypted else "ne",
+                      "server": "da" if cfg.server else "ne", "kljuc": str(cfg.key_path or "")}
         try:
             t.parent.mkdir(parents=True, exist_ok=True)
             with open(t, "w", encoding="utf-8") as fh:
                 fh.write("; Sinoptik – podešavanje baze (v0.19)\n")
                 cp.write(fh)
             cfg.source = t
+            return t
+        except OSError as e:
+            err = e
+    raise StorageError(f"Podešavanje nije moguće sačuvati: {err}")
+
+
+def _read_ini(path: Path) -> configparser.ConfigParser:
+    cp = configparser.ConfigParser(inline_comment_prefixes=(";", "#"))
+    if path.is_file():
+        try:
+            cp.read(path, encoding="utf-8")
+        except (OSError, configparser.Error):
+            pass
+    return cp
+
+
+def _settings_files() -> list[Path]:
+    return [app_dir() / INI, machine_dir() / INI]
+
+
+def ini_value(section: str, key: str) -> str | None:
+    """Podešavanje ovog računara (npr. [diktiranje] model) iz sinoptik.ini pored programa ili u %PROGRAMDATA%."""
+    for f in _settings_files():
+        cp = _read_ini(f)
+        if cp.has_option(section, key):
+            return cp.get(section, key)
+    return None
+
+
+def set_ini_value(section: str, key: str, value: str) -> Path:
+    """Upisuje vrednost u postojeći sinoptik.ini (pored programa ili u %PROGRAMDATA%) menjajući samo taj red, pa
+    ostali odeljci i komentari ostaju; ako fajla nema, pravi ga pored programa. Vraća fajl u koji je upisano."""
+    files = _settings_files()
+    targets = [f for f in files if f.is_file()] + [f for f in files if not f.is_file()]
+    err: OSError | None = None
+    for t in targets:
+        try:
+            lines = t.read_text(encoding="utf-8").splitlines() if t.is_file() else ["; Sinoptik – podešavanja"]
+            out, in_sec, done, seen = [], False, False, False
+            for line in lines:
+                st = line.strip()
+                if st.startswith("[") and st.endswith("]"):
+                    if in_sec and not done:
+                        out.append(f"{key} = {value}")
+                        done = True
+                    in_sec = st[1:-1].strip().lower() == section.lower()
+                    seen = seen or in_sec
+                elif in_sec and not done and "=" in st and not st.startswith((";", "#")) \
+                        and st.split("=", 1)[0].strip().lower() == key.lower():
+                    out.append(f"{key} = {value}")
+                    done = True
+                    continue
+                out.append(line)
+            if not done:
+                if not seen:
+                    out += ["", f"[{section}]"]
+                out.append(f"{key} = {value}")
+            t.parent.mkdir(parents=True, exist_ok=True)
+            t.write_text("\n".join(out) + "\n", encoding="utf-8")
             return t
         except OSError as e:
             err = e

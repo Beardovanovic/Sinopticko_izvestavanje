@@ -177,6 +177,11 @@ noćna kopija uspešna svih radnih dana; korisnici nemaju blokirajućih primedbi
   na svakom računaru posebno.
 - Bez modela dugme mikrofona je sivo i piše zašto. Na računaru sa grafičkom karticom (NVIDIA/CUDA) prepis je brži.
 - Za konačni prepis na procesoru treba ~3 GB slobodne radne memorije; računari sa 8 GB RAM-a rade, sa 4 GB ne.
+- **Izbor modela (jednom, pre pilota):** „Preuzmi modele za poredjenje.bat” preuzima i dva modela doučena za
+  srpski (~3 GB svaki). Zatim Podešavanja → Poređenje modela za diktiranje: snimiti 5–10 pravih opisa
+  (30–60 s, sa brojevima i merama) i uz svaki upisati tačan tekst, pa „Uporedi”. Izabrati model sa najmanje
+  ponderisanih grešaka (ako je mnogo sporiji, i brzinu uzeti u obzir) i kliknuti „Koristi izabrani model”.
+  Na ostale računare kopirati folder `modeli` i red `[diktiranje]` iz `sinoptik.ini`.
 
 ## 7. Ograničenja
 
