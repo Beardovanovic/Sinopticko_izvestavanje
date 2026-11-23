@@ -1,12 +1,10 @@
 @echo off
-REM Builds Sinoptik.exe (folder dist\Sinoptik). Requires Python 3.11+ from python.org.
+REM Builds Sinoptik.exe (folder dist\Sinoptik). Uses Python 3.11-3.14 (tools\pick_python.bat).
 cd /d "%~dp0"
-if not exist .venv (
-    py -3 -m venv .venv
-)
+call tools\pick_python.bat || (echo Python nije spreman. & pause & exit /b 1)
 call .venv\Scripts\activate.bat
 python -m pip install --upgrade pip
-python -m pip install -r requirements.txt
+python -m pip install --only-binary sqlcipher3-wheels -r requirements.txt || (echo Instalacija paketa nije uspela & pause & exit /b 1)
 python -m pytest -q || (echo Testovi nisu prosli & pause & exit /b 1)
 pyinstaller --noconfirm --windowed --name Sinoptik --add-data "protocols;protocols" --collect-all sqlcipher3 main.py
 copy /y tools\server_task.bat dist\Sinoptik\ >nul

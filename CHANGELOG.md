@@ -8,6 +8,14 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.27.1 — Instalacija sa Python 3.15 (2026-11-23)
+
+- `run.bat` i `build_windows.bat` prave `.venv` sa Python-om 3.14 – 3.11 (`tools\pick_python.bat`). Paket za
+  šifrovanje baze (`sqlcipher3-wheels`) još nema gotov paket za Python 3.15, pa je instalacija pokušavala da ga
+  kompajlira i padala („Instalacija paketa nije uspela”). Ako nijedna od tih verzija nije instalirana, skripta
+  je instalira preko Python install manager-a (`py install 3.14`); `.venv` napravljen sa nepodržanim Python-om se
+  pravi ponovo.
+
 ## v0.27 — Pregledane ICD-O-3 šifre i ispravka protokola za orofarinks (2026-11-22)
 
 - **Šifre za ranije nešifrovane histološke tipove**, pregledane i odobrene od patologa: 121 opcija u 36 protokola
