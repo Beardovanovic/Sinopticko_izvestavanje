@@ -1,0 +1,43 @@
+{
+ "protocol": "testis",
+ "cap_file": "Testis_4.3.0.0.REL.CAPCP.docx",
+ "status": "nacrt – čeka stručnu proveru",
+ "notes": {
+  "A": {
+   "title": "Serumski markeri",
+   "text": "- Klinički podaci su važni za patološku procenu; serumski markeri su ključni u lečenju tumora germinativnih ćelija.\n- Povišeni **AFP** ili **β-hCG** koje početni nalaz ne objašnjava mogu zahtevati **dodatne preseke**.\n- **Postorhiektomijske** vrednosti (**LDH, AFP, β-hCG**) određuju kategoriju **„S”** za stadijum i važne su za stadijum **IS**. Poluživot: AFP 5–7 dana, hCG 1–3 dana."
+  },
+  "B": {
+   "title": "Uzorkovanje",
+   "text": "- Ceo tumor uzeti ako je potrebno **≤ 10 blokova** (tkivo se može sačuvati za posebne analize); kod većih – 10 blokova, a kod tumora **> 10 cm** – 1 blok na svaki cm najvećeg prečnika.\n- Blokovi moraju obuhvatiti **granicu sa netumorskim testisom** i **tuniku albugineju**, i dalje od tumora, jer se limfna invazija najbolje vidi u peritumorskom tkivu i u sudovima u/ispod tunike. Kod multifokalnih tumora (≥ 2 čvora) uzorkovati i dodatne čvorove.\n- Uzeti: tumor sa granicom i tunikom; sva makroskopski različita područja; hilus/medijastinum testisa; nezahvaćeni testis sa tunikom; epididimis; semenu vrpcu (margina, sredina, baza); druge lezije; sve limfne čvorove (kod velikih masa – 1 presek na cm, uključujući različita područja); ostala priložena tkiva.\n- Margine (zavisno od operacije): **margina semene vrpce**, parijetalni list tunike vaginalis, **margina parenhima** (delimična orhiektomija) i koža skrotuma."
+  },
+  "C": {
+   "title": "Histološki tip",
+   "text": "- Protokol se odnosi uglavnom na maligne tumore testisa, velikom većinom germinativnog porekla, a može se primeniti i na maligne ili potencijalno maligne tumore polnih traka i strome.\n- Kod tumora polnih traka i strome metastaza je najpouzdaniji znak maligniteta, ali treba proceniti osobine većeg rizika: **velika veličina, infiltrativne ivice, nekroza, povećana mitotska aktivnost, jedarna atipija i LVI**. Hematolimfoidne neoplazme – odgovarajući CAP protokoli.\n- **SZO 2022 – tumori testisa**:\n  - *Iz germinativne neoplazije in situ (GCNIS)*: neinvazivni – GCNIS, posebni oblici intratubularne neoplazije, gonadoblastom; **seminom**; **neseminomski** – embrionalni karcinom, tumor žumančane kese postpubertetskog tipa, horiokarcinom, trofoblastni tumor placentnog ležišta, epiteloidni i cistični trofoblastni tumor, teratom postpubertetskog tipa, teratom sa malignitetom somatskog tipa; mešoviti tumori germinativnih ćelija; tumori nepoznatog tipa (regresirani).\n  - *Nezavisni od GCNIS*: spermatocitni tumor, tumor žumančane kese prepubertetskog tipa, NET testisa prepubertetskog tipa, mešoviti teratom i tumor žumančane kese prepubertetskog tipa.\n  - *Tumori polnih traka i strome*: Leydigov, Sertolijev (i krupnoćelijski kalcifikujući), adultni granuloza-ćelijski, mešoviti i NOS."
+  },
+  "D": {
+   "title": "Ožiljak",
+   "text": "- Ožiljci u testisu, naročito kod bolesnika sa metastazama i klinički neprimetnim primarnim tumorom, mogu predstavljati **regresirani („izgoreli”)** tumor germinativnih ćelija.\n- **Dijagnostički kriterijumi** regresiranog tumora: ožiljak uz **GCNIS**, ili ožiljak sa **grubim intratubularnim kalcifikacijama** u proširenim tubulima (distrofične kalcifikacije potpuno nekrotičnog intratubularnog embrionalnog karcinoma).\n- **Sumnjivo, ali ne dijagnostički**: atrofija testisa, mikrolitijaza, a u ožiljku limfoplazmocitni infiltrat i izražena vaskularizacija.\n- Kod inače čistog seminoma delimična regresija može biti klinički važna – neki ožiljci mogu biti regresija **neseminomske** komponente."
+  },
+  "E": {
+   "title": "Invazija rete testis, hilarnog mekog tkiva, epididimisa ili tunike vaginalis",
+   "text": "- Tumor koji invadira tuniku vaginalis (**probija mezotelni sloj**) je **pT2**.\n- Invazija **rete testis** ne daje višu pT kategoriju od tumora ograničenog na testis; neki je povezuju sa većim rizikom relapsa kod kliničkog stadijuma I seminoma. Definicija: invazivni tumor u **stromi** rete testis, sa ili bez zahvatanja lumena; **pagetoidno širenje GCNIS** u rete testis **nije** invazija.\n- **Hilarno meko tkivo** je glavni put ekstratestikularnog širenja; invazija rete testis i hilarnog tkiva možda predviđa metastaze kod neseminomskih tumora. Invazija **epididimisa** i hilarnog mekog tkiva = **pT2** (AJCC 8)."
+  },
+  "F": {
+   "title": "Limfna i/ili vaskularna invazija",
+   "text": "- Invazija vaskularnih prostora (obično limfnih, moguće i kapilarnih ili venskih) značajno povećava rizik udaljenih metastaza – najvažnije za **klinički stadijum I**. Neki bolesnici u stadijumu I bez LVI (i uz druge povoljne osobine, npr. mali udeo embrionalnog karcinoma) prate se umesto intervencije.\n- Po AJCC 8, **diskontinuirano** zahvatanje mekog tkiva semene vrpce putem vaskularnog tromba smatra se **metastatskim depozitom (pM1)** (ranije pT3, kao direktno širenje); dokazi su ograničeni (nivo III), a novije studije su oprečne (jedna multicentrična: povezano sa uznapredovalim kliničkim stadijumom).\n- **Samo intravaskularni tumor** u semenoj vrpci bez invazije parenhima = **pT2**."
+  },
+  "G": {
+   "title": "pTNM klasifikacija",
+   "text": "- Preporučuje se AJCC TNM, uz neobaveznu **modifikovanu Royal Marsden** klasifikaciju za seminom (neke studije: TNM je terapijski manje smislen za seminom; u velikoj danskoj studiji najvredniji prognostički pokazatelj kod seminoma ograničenog na testis bila je **veličina**).\n- **pT1** – ograničen na testis (uključujući rete testis), bez LVI (kod čistog seminoma **pT1a** < 3 cm, **pT1b** ≥ 3 cm); **pT2** – sa LVI, ili invazija hilarnog mekog tkiva, epididimisa ili probijanje mezotela tunike; **pT3** – direktna invazija mekog tkiva semene vrpce; **pT4** – skrotum.\n- pT zahteva resekciju primarnog tumora (ili biopsiju dovoljnu za najvišu pT kategoriju), pN uklanjanje čvorova dovoljno za potvrdu metastaze, a pM mikroskopski pregled udaljene lezije. Patološki stadijum se može dodeliti i bez potpunog uklanjanja tumora ako se mikroskopski potvrde najviše T i N kategorije ili M1.\n- **Deskriptori**: sufiks **(m)** – više primarnih tumora u istom organu; prefiks **y** – posle neoadjuvantne terapije (opisuje tumor u tom trenutku, ne pre terapije); **r** – recidiv posle perioda bez bolesti."
+  },
+  "H": {
+   "title": "Dodatni nalazi",
+   "text": "- Važni nalazi: **hiperplazija Leydigovih ćelija** (može korelirati sa povišenim β-hCG); ožiljak, makrofagi sa hemosiderinom i grube intratubularne kalcifikacije u proširenim tubulima (različite od mikrolitijaze) – znak **regresije** tumora; atrofija testisa; **čvorići Sertolijevih ćelija (Pickov adenom)** – najčešće uz nespušten testis; poremećaji razvoja testisa (disgeneza, sindrom neosetljivosti na androgene)."
+  }
+ },
+ "provera": {
+  "C": "„tumor žumančane kese” (yolk sac tumor); „tumori polnih traka i strome” (sex cord-stromal)",
+  "D": "„izgoreli” (burnt-out) tumor"
+ }
+}

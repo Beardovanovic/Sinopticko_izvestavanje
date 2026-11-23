@@ -1215,6 +1215,9 @@ SERBIAN_NOTES = [
     "stomach", "small_int", "gist_bx", "cp_gastric_her2biomarker17_1001", "bileductph", "panc_exo",
     "bileductih", "liver_hcc", "gist_bmk", "gallbladder", "gist", "esophagus", "bileductde",
     "colorectal_bmk", "colorectal_bx", "appendix", "anus", "ampulla", "anus_bx_tde",
+    "penis", "prostate_needle_case_bx", "prostate_needle_specimen_bx", "prostate", "prostate_turp",
+    "testis", "testis_rpl", "ureterrenalpelvis_bx", "ureterrenalpelvis_res", "urethra_bx", "urethra",
+    "bladder", "bladder_bx_turbt", "kidney_bx", "kidney",
 ]
 
 

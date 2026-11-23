@@ -1,0 +1,27 @@
+{
+ "protocol": "urethra_bx",
+ "cap_file": "Urethra.Bx_4.3.0.0.REL.CAPCP.docx",
+ "status": "nacrt – čeka stručnu proveru",
+ "notes": {
+  "A": {
+   "title": "Anamneza",
+   "text": "- Relevantna anamneza je važna za tumačenje biopsija uretre. Kamenci, nedavne procedure na urinarnom traktu, infekcije, opstrukcija ili prethodna terapija (intravezikalna ili sistemska hemioterapija, lokalno zračenje) mogu izazvati reaktivne promene epitela koje **liče na malignitet**.\n- Navesti ranije dijagnostikovane neoplazme: histološki tip, primarnu lokalizaciju i gradus."
+  },
+  "B": {
+   "title": "Histološki tip",
+   "text": "- Histološki tip karcinoma uretre zavisi od vrste epitela na datom anatomskom mestu.\n- **Žene**: najčešći je **planocelularni karcinom** (oko 75 %), najčešće u prednjoj (distalnoj trećini) uretri; zatim urotelni karcinom i adenokarcinom (svaki oko 10–15 %). Svetloćelijski adenokarcinom čini značajan deo adenokarcinoma kod žena, a kod muškaraca je vrlo redak.\n- **Muškarci**: tumori su najčešći u bulbomembranoznoj, zatim penilnoj i prostatičnoj uretri. Oko **80 %** je planocelularni karcinom, zatim urotelni. Kao i kod žena, urotelni karcinomi su obično **proksimalnije**. Primarni adenokarcinom uretre kod muškaraca je redak.\n- Adenokarcinom retko nastaje iz periuretralnih žlezda (**Skene** kod žena, **Littre** kod muškaraca).\n- Razlikovati urotelni karcinom sa divergentnom skvamoznom, žlezdanom ili milerovskom diferencijacijom od **čistog** planocelularnog karcinoma, adenokarcinoma ili milerovskog karcinoma: po SZO 2022 za te nazive potrebna je čista histologija; tumor sa prepoznatljivom papilarnom, invazivnom ili ravnom (CIS) urotelnom komponentom je urotelni karcinom sa divergentnom diferencijacijom.\n- **SZO 2022 – epitelni tumori urotrakta**:\n  - *Invazivni urotelni karcinom*: konvencionalni; sa skvamoznom, žlezdanom ili trofoblastnom diferencijacijom; ugnežđeni (nested); tubularni i mikrocistični; mikropapilarni; nalik limfoepiteliomu; plazmocitoidni; džinovskoćelijski; bogat lipidima; svetloćelijski (bogat glikogenom); slabo diferentovan.\n  - *Neinvazivne urotelne lezije*: karcinom in situ; neinvazivni papilarni urotelni karcinom visokog i niskog gradusa; papilarna urotelna neoplazma niskog malignog potencijala (PUNLMP); urotelni papilom; invertni urotelni papilom.\n  - *Skvamozne*: planocelularni karcinom, verukozni karcinom, skvamozni papilom. *Žlezdane*: adenokarcinom NOS, intestinalni (enteric), mucinozni, mešoviti, prstenastih ćelija; adenokarcinom in situ; vilozni adenom. *Urahalni i divertikularni* karcinom. *Milerovog tipa*: svetloćelijski adenokarcinom, endometrioidni karcinom. *Neuroendokrine*: sitnoćelijski i krupnoćelijski NEC, mešovita neuroendokrina neoplazma, dobro diferentovani NET, paragangliom.\n  - *Pomoćne žlezde uretre*: karcinom Littreovih, Skeneovih i Cowperovih žlezda."
+  },
+  "C": {
+   "title": "Histološki gradus",
+   "text": "- Planocelularni karcinom i adenokarcinom gradiraju se trostepeno prema diferencijaciji: dobro (G1), umereno (G2), slabo (G3).\n- Kod urotelnih neoplazmi ravne intraepitelne, papilarne i invazivne lezije gradiraju se **odvojeno**. Konsenzus **SZO/ISUP** (predložen 1998, usvojen u SZO 2004, uz manje izmene zadržan u SZO 2016 i 2022) prognostički je validiran. Ranije korišćeni sistemi mogu se primenjivati po izboru ustanove; gradusi po SZO 2004/ISUP i SZO 1973 mogu se navoditi istovremeno."
+  },
+  "D": {
+   "title": "Obim invazije",
+   "text": "- Ključna uloga patologa je da utvrdi dubinu/obim invazije u tkiva oko uretre. Okolne strukture zavise od pola i dela uretre; u transuretralnim resekcijama to su bar subepitelno vezivo, periuretralni mišić, prostata i **corpus spongiosum**. Treba ih prepoznati i dokumentovati njihovo zahvatanje.\n- U **prostatičnoj uretri** invazija može poticati od tumora koji oblaže lumen ili od CIS koji kolonizuje **prostatične kanale**. Oznaka **T1** važi samo za površnu invaziju iz sluznice uretre; invazija strome prostate iz prostatičnih kanala je **T2**.\n- Urotelni karcinom uretre može postojati **istovremeno** sa karcinomom bešike, pa zahvatanje prostate u TUR uretre ne treba automatski smatrati transmuralnim širenjem karcinoma bešike."
+  }
+ },
+ "provera": {
+  "B": "nazivi periuretralnih žlezda (Skene, Littre, Cowper) i podtipova",
+  "D": "„corpus spongiosum” – ostavljeno latinski"
+ }
+}

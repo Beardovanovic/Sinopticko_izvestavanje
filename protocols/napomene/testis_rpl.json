@@ -1,0 +1,18 @@
+{
+ "protocol": "testis_rpl",
+ "cap_file": "Testis.RPL_4.2.1.0.REL_CAPCP.docx",
+ "status": "nacrt – čeka stručnu proveru",
+ "notes": {
+  "A": {
+   "title": "Histološki tip",
+   "text": "- Protokol se odnosi uglavnom na **metastatske** tumore testisa, velikom većinom germinativnog porekla, a može se primeniti i na metastatske tumore polnih traka i strome.\n- Posle početne hemioterapije najvažnije je razlikovati **rezidualni teratom** od neteratomskih tumora germinativnih ćelija: čista teratomska metastaza (bez maligniteta somatskog tipa) obično se leči samo hirurški, a ostale rezidualne komponente – dodatnom hemioterapijom.\n- **SZO 2022 – tumori testisa**:\n  - *Iz germinativne neoplazije in situ (GCNIS)*: neinvazivni – GCNIS, posebni oblici intratubularne neoplazije, gonadoblastom; **seminom**; **neseminomski** – embrionalni karcinom, tumor žumančane kese postpubertetskog tipa, horiokarcinom, trofoblastni tumor placentnog ležišta, epiteloidni i cistični trofoblastni tumor, teratom postpubertetskog tipa, teratom sa malignitetom somatskog tipa; mešoviti tumori germinativnih ćelija; tumori nepoznatog tipa (regresirani).\n  - *Nezavisni od GCNIS*: spermatocitni tumor, tumor žumančane kese prepubertetskog tipa, NET testisa prepubertetskog tipa, mešoviti teratom i tumor žumančane kese prepubertetskog tipa.\n  - *Tumori polnih traka i strome*: Leydigov, Sertolijev (i krupnoćelijski kalcifikujući), adultni granuloza-ćelijski, mešoviti i NOS."
+  },
+  "B": {
+   "title": "Limfni čvorovi",
+   "text": "- Limfa testisa prati testikularne vene u semenoj vrpci do **retroperitonealnih lumbalnih** čvorova – **regionalni** („zone sletanja”): interaortokavalni, paraaortni, periaortni, parakavalni, preaortni, prekavalni, retroaortni i retrokavalni; i čvorovi duž spermatične vene.\n- Intrapelvični, spoljašnji ilijačni i ingvinalni čvorovi su regionalni ako postoji masivna lumbalna limfadenopatija, širenje tumora na skrotum ili prethodna skrotalna/ingvinalna operacija.\n- Svi ostali čvorovi (uključujući one iznad dijafragme) su **neregionalni** – zahvatanje = **M1a**.\n- N kategorije zavise od **veličine nodalne mase** i/ili **broja** pozitivnih čvorova; pragovi se odnose na veličinu **zahvaćenog čvora** (imidžing ili histologija), a **ne** metastatskog depozita."
+  }
+ },
+ "provera": {
+  "B": "„zone sletanja” (landing zones)"
+ }
+}

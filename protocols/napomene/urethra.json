@@ -1,0 +1,39 @@
+{
+ "protocol": "urethra",
+ "cap_file": "Urethra_4.3.0.0.REL.CAPCP.docx",
+ "status": "nacrt – čeka stručnu proveru",
+ "notes": {
+  "A": {
+   "title": "Histološki tip",
+   "text": "- Histološki tip karcinoma uretre zavisi od vrste epitela na datom anatomskom mestu.\n- **Žene**: najčešći je **planocelularni karcinom** (oko 75 %), najčešće u prednjoj (distalnoj trećini) uretri; zatim urotelni karcinom i adenokarcinom (svaki oko 10–15 %). Svetloćelijski adenokarcinom čini značajan deo adenokarcinoma kod žena, a kod muškaraca je vrlo redak.\n- **Muškarci**: tumori su najčešći u bulbomembranoznoj, zatim penilnoj i prostatičnoj uretri. Oko **80 %** je planocelularni karcinom, zatim urotelni. Kao i kod žena, urotelni karcinomi su obično **proksimalnije**. Primarni adenokarcinom uretre kod muškaraca je redak.\n- Adenokarcinom retko nastaje iz periuretralnih žlezda (**Skene** kod žena, **Littre** kod muškaraca).\n- Razlikovati urotelni karcinom sa divergentnom skvamoznom, žlezdanom ili milerovskom diferencijacijom od **čistog** planocelularnog karcinoma, adenokarcinoma ili milerovskog karcinoma: po SZO 2022 za te nazive potrebna je čista histologija; tumor sa prepoznatljivom papilarnom, invazivnom ili ravnom (CIS) urotelnom komponentom je urotelni karcinom sa divergentnom diferencijacijom.\n- **SZO 2022 – epitelni tumori urotrakta**:\n  - *Invazivni urotelni karcinom*: konvencionalni; sa skvamoznom, žlezdanom ili trofoblastnom diferencijacijom; ugnežđeni (nested); tubularni i mikrocistični; mikropapilarni; nalik limfoepiteliomu; plazmocitoidni; džinovskoćelijski; bogat lipidima; svetloćelijski (bogat glikogenom); slabo diferentovan.\n  - *Neinvazivne urotelne lezije*: karcinom in situ; neinvazivni papilarni urotelni karcinom visokog i niskog gradusa; papilarna urotelna neoplazma niskog malignog potencijala (PUNLMP); urotelni papilom; invertni urotelni papilom.\n  - *Skvamozne*: planocelularni karcinom, verukozni karcinom, skvamozni papilom. *Žlezdane*: adenokarcinom NOS, intestinalni (enteric), mucinozni, mešoviti, prstenastih ćelija; adenokarcinom in situ; vilozni adenom. *Urahalni i divertikularni* karcinom. *Milerovog tipa*: svetloćelijski adenokarcinom, endometrioidni karcinom. *Neuroendokrine*: sitnoćelijski i krupnoćelijski NEC, mešovita neuroendokrina neoplazma, dobro diferentovani NET, paragangliom.\n  - *Pomoćne žlezde uretre*: karcinom Littreovih, Skeneovih i Cowperovih žlezda."
+  },
+  "B": {
+   "title": "Histološki gradus",
+   "text": "- Planocelularni karcinom i adenokarcinom gradiraju se trostepeno prema diferencijaciji: dobro (G1), umereno (G2), slabo (G3).\n- Kod urotelnih neoplazmi ravne intraepitelne, papilarne i invazivne lezije gradiraju se **odvojeno**. Konsenzus **SZO/ISUP** (predložen 1998, usvojen u SZO 2004, uz manje izmene zadržan u SZO 2016 i 2022) prognostički je validiran. Ranije korišćeni sistemi mogu se primenjivati po izboru ustanove; gradusi po SZO 2004/ISUP i SZO 1973 mogu se navoditi istovremeno."
+  },
+  "C": {
+   "title": "Obim invazije",
+   "text": "- Ključna uloga patologa je da utvrdi dubinu/obim invazije u tkiva oko uretre. Okolne strukture zavise od pola i dela uretre: subepitelno vezivo, **corpus spongiosum**, **corpus cavernosum**, prostata, periuretralni mišić, ekstraprostatično meko tkivo, prednji zid vagine, vrat bešike ili drugi susedni organi. Prepoznavanje ovih orijentira i dokumentovanje zahvatanja je važno za tačan stadijum.\n- U **prostatičnoj uretri** invazija može poticati od tumora koji oblaže lumen ili od CIS koji kolonizuje **prostatične kanale**. **pT1** važi samo za površnu invaziju iz sluznice uretre; invazija strome prostate iz prostatičnih kanala je **najmanje pT2**.\n- Urotelni karcinom uretre može postojati istovremeno sa karcinomom bešike; dokumentovati obim invazije koji potiče od karcinoma uretre."
+  },
+  "D": {
+   "title": "Limfna i/ili vaskularna invazija",
+   "text": "- Karcinom uretre može invadirati krvne ili limfne sudove. U sumnjivim slučajevima endotel se može istaći IHH (**CD31, CD34**), a limfni sudovi **D2-40**.\n- **Retrakcioni artefakt** je izražen kod invazivnog urotelnog karcinoma, naročito **mikropapilarnog**, i treba ga razlikovati od invazije sudova."
+  },
+  "E": {
+   "title": "Preseci za mikroskopsku analizu",
+   "text": "- **Uretra**: u uretrektomijama uzeti **1 presek po cm tumora**, uključujući makroskopski najdublju penetraciju. Dokumentovati odnos tumora prema okolnim strukturama (corpus spongiosum, corpus cavernosum, prostata, periuretralni mišić, vagina, bešika) – ključno za stadijum.\n- Uzeti distalnu i proksimalnu marginu uretre (ili distalnu uretru i obe ureteralne margine ako je bešika uključena), ako nisu ocenjene ex tempore. Obično se uzimaju **en face** da bi se videla cela urotelna sluznica; ako je tumor makroskopski blizu margine, bolji je **upravni** presek prema boji. Uzeti i radijalne margine mekog tkiva, prema mestu gde je tumor makroskopski najbliži boji.\n- **Limfni čvorovi**: iz svakog makroskopski pozitivnog čvora po jedan presek i pažljivo zabeležiti veličinu (naročito ako preseci ne obuhvataju najveću dimenziju); sve ostale čvorove **uzeti u celosti** (nodalna bolest može biti indikacija za adjuvantnu terapiju).\n- **Ostala tkiva**: bar jedan presek svakog drugog organa u resekciji; ako tumor makroskopski invadira prostatu, matericu, bešiku ili vaginu, ciljano pokazati odnos tumora uretre i susednog organa. Uzeti više preseka sluznice bešike udaljene od karcinoma (lateralni zidovi, kupola, trigonum), jer je urotelna neoplazija često **multifokalna**; po presek svake ureteralne margine ako nije ocenjena ex tempore. Uzeti reprezentativne preseke periferne i centralne zone prostate i semenih kesica, jer **istovremeni adenokarcinom prostate** nije redak."
+  },
+  "F": {
+   "title": "Margine",
+   "text": "- Pažljivo navesti margine resekcije, uključujući one iz napomene E. U listi blokova jasno naznačiti da li je margina uzeta **en face** ili **upravno** na obojenu površinu."
+  },
+  "G": {
+   "title": "Patološka klasifikacija stadijuma",
+   "text": "- Preporučuje se AJCC/UICC TNM sistem za karcinome uretre; T stadijum se zasniva na obimu invazije u strukture muške i ženske uretre i okoline (u originalu slike AJCC).\n- pT zahteva resekciju primarnog tumora (ili biopsiju dovoljnu za najvišu pT kategoriju), pN uklanjanje čvorova dovoljno za potvrdu metastaze, a pM mikroskopski pregled udaljene lezije. Patološki stadijum se može dodeliti i bez potpunog uklanjanja tumora ako se mikroskopski potvrde najviše T i N kategorije ili M1.\n- **Deskriptori**: sufiks **(m)** – više primarnih tumora u istom organu; prefiks **y** – posle neoadjuvantne terapije (opisuje tumor u tom trenutku, ne pre terapije); **r** – recidiv posle perioda bez bolesti.\n- Sufiks **„m”** označava više tumora, a **„is”** se može dodati bilo kojoj T kategoriji kod pridruženog karcinoma in situ.\n- Zahvatanje **neregionalnih** limfnih čvorova (izvan ingvinalnih i čvorova male karlice) = metastatska bolest."
+  }
+ },
+ "provera": {
+  "C": "„corpus spongiosum/cavernosum” – ostavljeno latinski",
+  "E": "„en face” presek margine"
+ }
+}

@@ -21,6 +21,9 @@ git switch -c moja-grana origin/release/v0.5
 - Treća serija (gastrointestinalni): želudac, tanko crevo, GIST biopsija, HER2 želuca, perihilarni,
   intrahepatični i distalni žučni putevi, egzokrini pankreas, HCC jetre, GIST biomarkeri, žučna kesa, GIST,
   jednjak, kolorektalni biomarkeri, kolorektalna biopsija, apendiks, anus (resekcija i ekscizija), Vaterova ampula.
+- Četvrta serija (genitourinarni): penis, prostata (iglene biopsije ×2, radikalna prostatektomija, TURP), testis i
+  retroperitonealna limfadenektomija, pijelon/ureter (biopsija i resekcija), uretra (biopsija i resekcija),
+  mokraćna bešika (cistektomija i biopsija/TURBT), bubreg (biopsija i resekcija).
 
 ## Nije objavljeno — Windows CI i prenosiva verzija
 
