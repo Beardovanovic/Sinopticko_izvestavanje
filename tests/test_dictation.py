@@ -223,3 +223,20 @@ def test_mic_above_gross_description_only(qapp):
     assert lay is not None
     w2 = ItemWidget(items["gross_cassettes"], {})
     assert not hasattr(w2, "dictation")
+
+
+def test_download_proxy(monkeypatch):
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools" / "portable"))
+    import preuzmi_model as pm
+    for k in ("HTTPS_PROXY", "HTTP_PROXY", "https_proxy", "http_proxy"):
+        monkeypatch.delenv(k, raising=False)
+    monkeypatch.setattr("urllib.request.getproxies", lambda: {})
+    assert pm.use_proxy() is None and "HTTPS_PROXY" not in os.environ
+    assert pm.use_proxy("192.168.10.254:8080") == "http://192.168.10.254:8080"
+    assert os.environ["HTTPS_PROXY"] == os.environ["http_proxy"] == "http://192.168.10.254:8080"
+    monkeypatch.delenv("HTTPS_PROXY"); monkeypatch.delenv("HTTP_PROXY")
+    monkeypatch.delenv("https_proxy"); monkeypatch.delenv("http_proxy")
+    monkeypatch.setattr("urllib.request.getproxies", lambda: {"https": "http://proxy.bolnica:3128"})
+    assert pm.use_proxy() == "http://proxy.bolnica:3128"       # iz Windows podešavanja

@@ -23,6 +23,8 @@ git switch -c moja-grana origin/release/v0.5
   pa se tada jednom pokrene **„Preuzmi model za diktiranje.bat”** ili kopira folder `modeli` sa drugog računara.
   Na grafičkoj kartici (CUDA) radi brže; na procesoru koristi int8.
 - Bez modela, paketa ili mikrofona dugme je isključeno i piše zašto.
+- Preuzimanje modela i build idu preko proxy-ja iz Windows podešavanja (ili `--proxy http://adresa:port`).
+- `PILOT.md`: test 8e (diktiranje) i odeljak o modelima na računarima.
 - CI: modeli se keširaju i prenosiva verzija se proverava pravim prepisom sa oba modela.
 
 ## Nije objavljeno — Windows CI i prenosiva verzija

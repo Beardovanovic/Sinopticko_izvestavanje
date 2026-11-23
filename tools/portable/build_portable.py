@@ -156,8 +156,14 @@ def main(argv=None) -> int:
     ap.add_argument("--out", default=str(ROOT / "build" / "portable"), help="folder za build")
     ap.add_argument("--no-zip", action="store_true", help="samo folder, bez zip-a")
     ap.add_argument("--bez-modela", action="store_true", help="bez Whisper modela za diktiranje")
+    ap.add_argument("--proxy", help="proxy za preuzimanje, npr. http://192.168.10.254:8080 (podrazumevano: Windows)")
     ap.add_argument("--modeli", help="folder sa već preuzetim modelima (whisper-large-v3, whisper-large-v3-turbo)")
     a = ap.parse_args(argv)
+    sys.path.insert(0, str(HERE))
+    from preuzmi_model import use_proxy                 # proxy bolnice: Python, pip i modeli
+    proxy = use_proxy(a.proxy)
+    if proxy:
+        print(f"Proxy: {proxy}")
 
     full = a.python or platform.python_version()
     ver = tuple(int(x) for x in full.split(".")[:2])
@@ -178,7 +184,8 @@ def main(argv=None) -> int:
     if not a.bez_modela:
         src = Path(a.modeli) if a.modeli else ROOT / "build" / "cache" / "modeli"
         if not a.modeli:
-            subprocess.run([sys.executable, str(HERE / "preuzmi_model.py"), "--u", str(src)], check=True)
+            subprocess.run([sys.executable, str(HERE / "preuzmi_model.py"), "--u", str(src)]
+                           + (["--proxy", proxy] if proxy else []), check=True)
         copy_models(out, src)
     if sys.version_info[:2] == ver:            # .pyc samo kada se pravi istim Python-om (brži prvi start)
         compileall.compile_dir(out, quiet=1, workers=0)

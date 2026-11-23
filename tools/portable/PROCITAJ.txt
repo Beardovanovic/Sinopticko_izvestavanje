@@ -29,7 +29,7 @@ DIKTIRANJE (Makroskopski opis)
   Iznad polja "Opis" je dugme "Diktiraj": držite ga dok govorite (ili kliknite za početak i ponovo za kraj).
   Tekst se pojavljuje dok govorite, a posle puštanja tačniji model prepiše ceo snimak. Proverite i ispravite tekst.
   Radi bez interneta, ali su potrebni Whisper modeli u folderu "modeli" (~4,6 GB):
-    Preuzmi model za diktiranje.bat   – jednom preuzima modele (potreban je internet)
+    Preuzmi model za diktiranje.bat   – jednom preuzima modele (potreban je internet; proxy se uzima iz Windows-a)
   ili kopirajte folder "modeli" sa računara na kome su već preuzeti.
   diktiranje_recnik.txt.primer       – dodatne stručne reči; kopirati kao diktiranje_recnik.txt u ovaj folder
 
