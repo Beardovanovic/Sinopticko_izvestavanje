@@ -1,0 +1,39 @@
+{
+ "protocol": "appendix_net",
+ "cap_file": "Appendix.NET_5.0.0.0.REL_CAPCP.docx",
+ "status": "nacrt – čeka stručnu proveru",
+ "notes": {
+  "A": {
+   "title": "Primena protokola i lokalizacija tumora",
+   "text": "- Protokol važi za **dobro diferentovane neuroendokrine tumore (karcinoide) apendiksa** bilo koje veličine. Za slabo diferentovane neuroendokrine karcinome (sitnoćelijski i krupnoćelijski) i **adenokarcinom peharastih ćelija** (ranije karcinoid peharastih ćelija) koristiti CAP protokol za karcinom apendiksa.\n- Apendiks je često mesto NET digestivnog trakta – obično mali solitarni tumori, slučajno nađeni posle apendektomije, kod mlađih osoba, poreklom iz duboke mukoze ili submukoze.\n- Za razliku od drugih NET creva i adenokarcinoma apendiksa, kod NET apendiksa **veličina tumora je važnija od dubine invazije** – zato je sistem stadijumiranja drugačiji."
+  },
+  "B": {
+   "title": "Histološki tip",
+   "text": "- Većina NET apendiksa je niskog gradusa (malo ili bez mitoza, bez nekroze). Termin **„karcinoid” se ne preporučuje**, jer ga kliničari mogu shvatiti kao tumor koji luči serotonin i izaziva karcinoidni sindrom.\n- Imunohistohemija obično nije potrebna za dijagnozu; markeri neuroendokrine diferencijacije su hromogranin A, sinaptofizin, INSM1 i CD56 – preporučuju se **hromogranin A i sinaptofizin**.\n- Histološki obrasci (trabekularni, insularni, glandularni) grubo koreliraju sa lokalizacijom, ali ne predviđaju nezavisno odgovor na terapiju ni rizik metastaza i retko se navode.\n- Većina potiče od **enterohromafinih ćelija**. Retko se javljaju NET od **L-ćelija** – „**tubularni NET**”: tubuli u obliku suze u fibroznoj stromi; hromogranin A negativni, a eksprimiraju enteroglukagon, peptid YY i pankreasni polipeptid. Obično mali, ograničeni na apendiks, kod žena, benignog ponašanja – ne zameniti sa adenokarcinomom."
+  },
+  "C": {
+   "title": "Histološki gradus",
+   "text": "- Citološka atipija kod dobro diferentovanih NET ne utiče na ponašanje; gradus se određuje prema **mitotskoj aktivnosti i/ili Ki-67 indeksu**.\n- **Mitoze**: prijavljuju se na **2 mm²**, uz pregled **najmanje 10 mm²** u mitotski najaktivnijem delu tumora; broje se samo jasne mitotske figure (bez hiperhromatskih, kariorektičnih i apoptotskih jedara). Broj polja velikog uvećanja (40×) za 10 mm² zavisi od mikroskopa – npr. prečnik polja **0,55 mm → 42 polja**, a broj mitoza podeliti sa 5. Primeri iz CAP tabele 1: 0,40 mm – 80 polja; 0,50 mm – 50; 0,60 mm – 35; 0,65 mm – 30.\n- **Ki-67**: procenat pozitivnih tumorskih ćelija u području najvećeg obeležavanja („hot spot”); metoda nije standardizovana. Procena „od oka” je prihvatljiva za većinu tumora, ali za vrednosti blizu granice preporučuje se ručno brojanje na odštampanoj slici hot spota; brojati **najmanje 500 ćelija** (navesti ako ih je manje).\n- Gradus prema Ki-67 je obično viši nego prema mitozama; ako su urađena oba, važi **viši**.\n- Mala grupa dobro diferentovanih NET ima **Ki-67 > 20 %** (mitoze obično < 20/10 HPF): po SZO 2010 bili su „G3 karcinomi”, ali imaju tipičnu morfologiju dobro diferentovanih tumora, lošiju prognozu od G2, ali bolju od slabo diferentovanih karcinoma, nemaju njihove genetske promene i slabije odgovaraju na platinu. Po SZO 2019 i AJCC verziji 9 to su **dobro diferentovani NET, G3**.\n- **Gradiranje GEP-NET**: **G1** – mitoze < 2 / 2 mm², Ki-67 < 3 %; **G2** – 2–20 / 2 mm², 3–20 %; **G3** – > 20 / 2 mm², > 20 %."
+  },
+  "D": {
+   "title": "Veličina tumora",
+   "text": "- NET < 1,0 cm ne recidiviraju niti metastaziraju; tumori 1,0–2,0 cm to retko čine. Prema velikoj multicentričnoj studiji, kod tumora 1–2 cm desna hemikolektomija nije potrebna.\n- Veličina > 2,0 cm i invazija mezoapendiksa povezane su sa nodalnim metastazama, ali ne i sa lošijim ishodom.\n- Apendektomija je obično dovoljna za tumore ≤ 1,0 cm i mnoge 1,0–2,0 cm; opsežnija operacija (desna hemikolektomija) uglavnom kod tumora > 2,0 cm ili invazije van muscularis proprie.\n- Ako je tumor prvi put uočen tek mikroskopski, **ceo apendiks sa marginom resekcije** dostaviti na pregled; veličinu proceniti iz broja zahvaćenih pločica i debljine isečaka (obično 2–5 mm; može se uzeti prosečno **3 mm**).\n- Za stadijumiranje se uzima **najveća** procena (makroskopska ili mikroskopska)."
+  },
+  "E": {
+   "title": "Margine",
+   "text": "- Kod proste apendektomije margine su **proksimalna** i **cirkumferentna (radijalna)**. Proksimalnu marginu poželjno je uzeti **en face**, da se cirkumferentno pregledaju cela mukoza i muskularis.\n- Apendiks je gotovo uvek potpuno pokriven peritoneumom: meri se najmanje rastojanje tumora do **mezoapendiksne margine resekcije** (radijalna margina). I retrocekalni apendiks je obično pokriven peritoneumom; izuzetno je retroperitonealan – tada se meri rastojanje do neperitonealizovane radijalne margine („hirurški klirens”).\n- Kod desne hemikolektomije zadnja površina ascendentnog kolona nema peritoneum i čini cirkumferentnu marginu (retko značajno kod NET apendiksa). Margina je **pozitivna** ako je tumor na obojenoj neperitonealizovanoj površini – uključujući tumor u limfnom čvoru (to posebno navesti ako je jedini razlog pozitivnosti).\n- Kod segmenata potpuno pokrivenih peritoneumom (npr. cekum, apendiks) jedina relevantna cirkumferentna margina je **mezenterična**; njenu zahvaćenost navesti i kada tumor ne probija serozu."
+  },
+  "F": {
+   "title": "pTNM klasifikacija",
+   "text": "- Preporučuje se AJCC/UICC TNM sistem za NET apendiksa. **pM0 ne postoji** kao kategorija.\n- pT zahteva resekciju primarnog tumora (ili biopsiju dovoljnu za najvišu pT kategoriju), pN uklanjanje čvorova dovoljno za potvrdu metastaze, a pM mikroskopski pregled udaljene lezije. Patološki stadijum se može dodeliti i bez potpunog uklanjanja tumora ako se mikroskopski potvrde najviše T i N kategorije ili M1.\n- **Deskriptori**: sufiks **(m)** – više primarnih tumora; prefiks **y** – posle neoadjuvantne terapije (opisuje tumor u tom trenutku); **r** – recidiv posle perioda bez bolesti; **a** – stadijum na obdukciji.\n- **T**: tumor makroskopski srastao sa drugim organom je cT4, ali ako u srastanju nema tumora i mikroskopski nema probijanja seroze – pT1 do pT3.\n- **N**: regionalni čvorovi su **ileokolični**; regionalna limfadenektomija obično sadrži **12 ili više** čvorova. Ako su negativni, a pregledano je manje – ipak **pN0**."
+  },
+  "G": {
+   "title": "Dodatni nalazi",
+   "text": "- **Koagulaciona nekroza tumora** (obično punktiformna) može ukazivati na agresivnije ponašanje i treba je navesti.\n- NET apendiksa su često slučajan nalaz u apendiksu uklonjenom zbog akutnog apendicitisa."
+  }
+ },
+ "provera": {
+  "B": "„tubularni NET” od L-ćelija – proveriti uobičajen naziv.",
+  "E": "„hirurški klirens” (surgical clearance)."
+ }
+}

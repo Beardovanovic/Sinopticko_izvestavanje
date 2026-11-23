@@ -15,6 +15,9 @@ git switch -c moja-grana origin/release/v0.5
   kada postoje, prikazuju se umesto originalnog engleskog teksta iz .docx datoteke.
 - Prva serija (dojka): DCIS resekcija, DCIS biopsija, filodni tumor, invazivni karcinom – biopsija, biomarkeri.
   Status „nacrt – čeka stručnu proveru”; termini za proveru su u polju `provera` svake datoteke.
+- Druga serija (CNS, endokrini i NET): CNS, štitasta žlezda, NET apendiksa, nadbubreg, NET kolorektuma,
+  NET duodenuma i ampule, NET jejunuma i ileuma, endokrini pankreas, paragangliom/feohromocitom,
+  PitNET hipofize, NET želuca, biomarkeri štitaste žlezde.
 
 ## Nije objavljeno — Windows CI i prenosiva verzija
 

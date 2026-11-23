@@ -1,0 +1,47 @@
+{
+ "protocol": "cp_biomarker_thyroid_2016_v1001",
+ "cap_file": "cp-biomarker-thyroid-2016-v1001.docx",
+ "status": "nacrt – čeka stručnu proveru",
+ "notes": {
+  "A": {
+   "title": "Adekvatnost uzorka",
+   "text": "- Uzimanje materijala za molekularne analize **ne sme ugroziti** morfološku/citološku procenu. Kod **aspiracione biopsije tankom iglom (FNA)** mali deo (rezidualnog) aspirata može se staviti u konzervans za nukleinske kiseline – deo prvog prolaza ili poseban prolaz. Laboratorija definiše uslove čuvanja i transporta (vreme, temperatura).\n- **Količina** nukleinskih kiselina je ukupna izolovana količina; minimum zavisi od metode i određuje ga laboratorija. **Kvalitet** DNK i RNK proverava se amplifikacijom gena „domaćinstva” (npr. *GAPDH*, *PGK1*). Treba definisati postupak za suboptimalne uzorke (npr. menjanje količine matrice).\n- Udeo **folikularnih ćelija** u FNA može se proceniti poređenjem ekspresije gena domaćinstva i gena tipičnih za folikularne ćelije (keratin 7, TTF-1 / NKX2-1), za imitatore čvora (paratireoidni hormon) ili za medularni karcinom (kalcitonin).\n- **Osetljivost** detekcije mutacija i način njenog utvrđivanja laboratorija određuje za svaku metodu (npr. serijska razblaženja pozitivnih kontrola).\n- Resekcioni uzorci mogu biti neadekvatni zbog loše fiksacije, dekalcifikacije, malog udela tumora ili malog tumora."
+  },
+  "B": {
+   "title": "Analiza mutacija BRAF (i TERT)",
+   "text": "- *BRAF* **V600E** u FNA znači rizik karcinoma od oko **99 %**. Sama mutacija obično odražava klasični papilarni karcinom ili varijantu visokih ćelija.\n- Kombinacija *BRAF* V600E sa mutacijama ***TERT***, *AKT1*, *PIK3CA* ili *TP53* predviđa **agresivnije** ponašanje.\n- *BRAF* **K601E** je neobična mutacija – opisana u folikularnoj varijanti papilarnog karcinoma i retko u folikularnim adenomima."
+  },
+  "C": {
+   "title": "Analiza mutacija RAS",
+   "text": "- Mutacija *RAS* u FNA nosi rizik karcinoma od oko **80 %**; najčešće je to **inkapsulirana folikularna varijanta papilarnog karcinoma** i **folikularni karcinom**, a ostali *RAS*-pozitivni čvorovi su uglavnom folikularni adenomi.\n- Sporadični medularni karcinomi bez mutacije *RET* mogu imati mutaciju *HRAS* ili *KRAS*."
+  },
+  "D": {
+   "title": "Analiza mutacija PIK3CA, AKT1 i TP53",
+   "text": "- Mutacije *PIK3CA*, *AKT1* i *TP53* obično se nalaze u **uznapredovalom** karcinomu štitaste žlezde sklonom **dediferencijaciji** i udaljenim metastazama."
+  },
+  "E": {
+   "title": "Analiza mutacija CTNNB1",
+   "text": "- Mutacija *CTNNB1* u čvoru nosi rizik karcinoma > **90 %**.\n- Tačkaste mutacije u **egzonu 3** stabilizuju protein (neosetljiv na razgradnju posredovanu APC), pa se β-katenin nakuplja u jedru.\n- U tumorima štitaste žlezde opisane su u **slabo diferentovanim i anaplastičnim** karcinomima, ali ne u dobro diferentovanim karcinomima ni benignim čvorovima."
+  },
+  "F": {
+   "title": "Analiza RET (mutacije i rearanžmani)",
+   "text": "- **Rearanžmani *RET*** (RET/PTC) u FNA nose rizik karcinoma > **95 %**, najčešće klasičnog papilarnog karcinoma.\n- **Mutacije *RET*** tipične su za sporadični i porodični **medularni karcinom**; kod sporadičnih, **p.M918T** čini > 75 % somatskih mutacija.\n- Laboratorija treba da navede na kom tkivu je test rađen (tumor ili normalno tkivo), ali se **germinativna i somatska** mutacija pouzdano razlikuju samo testiranjem netumorskog uzorka, najbolje **krvi**. Lečenje prema specifičnoj *RET* mutaciji je definisano smernicama."
+  },
+  "G": {
+   "title": "Analiza ALK",
+   "text": "- Fuzije *ALK* (*STRN/ALK*, *EML4/ALK*) u FNA nose vrlo visok rizik karcinoma.\n- Nađene su u oko **1,5 %** papilarnih karcinoma i **4–9 %** dediferentovanih karcinoma; kod uznapredovalih i dediferentovanih tumora mogu biti **terapijska meta** (krizotinib)."
+  },
+  "H": {
+   "title": "Analiza NTRK1 i NTRK3",
+   "text": "- Rearanžmani *NTRK1* javljaju se u < 5 % papilarnih karcinoma (partneri npr. *TPM3*, *TPR*); neke studije navode agresivnije ponašanje i češće lokalne recidive.\n- Fuzije *NTRK3* (npr. *ETV6/NTRK3*) opisane su u papilarnim karcinomima; aktiviraju PI3K signalni put. Dostupna su klinička ispitivanja TRK inhibitora.\n- *(Napomena: podaci o terapiji potiču iz izvornog dokumenta iz 2016. i mogu biti zastareli.)*"
+  },
+  "I": {
+   "title": "Analiza PPARG",
+   "text": "- Rearanžmani *PPARG* (*PAX8/PPARG*, ređe *CREB3L2/PPARG*) nose rizik karcinoma oko **95 %**, najčešće **folikularne varijante papilarnog karcinoma**, zatim folikularnog karcinoma; retko su opisani i u folikularnim adenomima.\n- Većina je niskog gradusa, a **5–10 %** se ponaša agresivno. Fuzije *PPARG* mogu biti terapijska meta kod uznapredovalog karcinoma."
+  }
+ },
+ "provera": {
+  "A": "„geni domaćinstva” (housekeeping genes).",
+  "H": "Dodata napomena o zastarelosti terapijskih podataka (dokument iz 2016) – proveriti da li je zadržati."
+ }
+}

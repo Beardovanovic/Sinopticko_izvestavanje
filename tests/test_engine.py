@@ -1207,7 +1207,12 @@ def test_v27_reviewed_icdo_codes_and_oropharynx_groups():
     assert len(uncoded) == 18
 
 
-SERBIAN_NOTES = ["breast_dcis", "breast_dcis_bx", "breast_phyllodes", "breast_invasive_bx", "breast_bmk"]
+SERBIAN_NOTES = [
+    "breast_dcis", "breast_dcis_bx", "breast_phyllodes", "breast_invasive_bx", "breast_bmk",
+    "centralnervoussystem_bx_res", "thyroid", "appendix_net", "adrenal", "colorectal_net",
+    "duodamp_net", "jejunum_ileum_net", "panc_endo", "paragang_pheochrom", "pituitary_net",
+    "stomach_net", "cp_biomarker_thyroid_2016_v1001",
+]
 
 
 @pytest.mark.parametrize("pid", SERBIAN_NOTES)
