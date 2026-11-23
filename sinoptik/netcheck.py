@@ -220,7 +220,8 @@ def run(folder: str | Path, rounds: int = 50, duration: float = 0, progress=None
         except storage.Errors as e:
             r.add("Baza slučajeva", FAIL, f"nije dostupna: {e}")
     if backups is not None:
-        r.info.append(("Rezervne kopije", backups.status()[1]))
+        text = backups.status()[1]
+        r.info.append(("Rezervne kopije", text.removeprefix("Rezervne kopije: ")))   # bez ponavljanja naziva
     lp = log_path or storage.machine_dir() / "sinoptik.log"
     try:
         tail = lp.read_text(encoding="utf-8", errors="replace").splitlines()[-15:]

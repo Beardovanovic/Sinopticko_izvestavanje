@@ -25,6 +25,7 @@ git switch -c moja-grana origin/release/v0.5
 - Bez modela, paketa ili mikrofona dugme je isključeno i piše zašto.
 - Preuzimanje modela i build idu preko proxy-ja iz Windows podešavanja (ili `--proxy http://adresa:port`).
 - `PILOT.md`: test 8e (diktiranje) i odeljak o modelima na računarima.
+- Dijagnostika: ispravljeno dupliranje „Rezervne kopije: Rezervne kopije: …”.
 - CI: modeli se keširaju i prenosiva verzija se proverava pravim prepisom sa oba modela.
 
 ## Nije objavljeno — Windows CI i prenosiva verzija
