@@ -35,6 +35,7 @@ git switch -c moja-grana origin/release/v0.5
 - Deveta serija (koža): invazivni melanom (biopsija i ekscizija), biomarkeri melanoma, karcinom Merkelovih ćelija.
 - Deseta serija (grudni koš): pluća, difuzni mezoteliom pleure, tumori timusa (biomarkeri pluća nemaju napomene).
 - Jedanaesta serija (kosti i meka tkiva): kost (biopsija i resekcija), sarkomi mekih tkiva (biopsija i resekcija).
+- Dvanaesta i trinaesta serija: obdukcija odraslih (opšti protokoli DNA MMR, Tumor, Tumor.Bx, IHC i obdukcija CNS nemaju napomene).
 
 ## Nije objavljeno — Windows CI i prenosiva verzija
 
