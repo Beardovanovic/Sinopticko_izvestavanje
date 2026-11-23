@@ -1,4 +1,4 @@
-"""Diktiranje (govor u tekst) za "Makroskopski opis" – lokalno, bez interneta (v0.28).
+"""Diktiranje (govor u tekst) za "Makroskopski opis" – lokalno, bez interneta (v0.28; izbor modela v0.29).
 
 Whisper preko paketa faster-whisper. Dva velika modela iz foldera ``modeli/`` pored programa:
 
@@ -24,8 +24,19 @@ from typing import Callable
 SAMPLE_RATE = 16000                    # Whisper radi sa 16 kHz mono
 FINAL_MODEL = "whisper-large-v3"
 LIVE_MODEL = "whisper-large-v3-turbo"
-MODEL_REPOS = {FINAL_MODEL: "Systran/faster-whisper-large-v3",
+# Modeli za konačni prolaz među kojima se bira (alat „Poređenje modela za diktiranje”, sinoptik.ini [diktiranje]).
+# Svi su veliki (large-v3, ~3 GB) i rade u faster-whisper (format CTranslate2). Tekst uživo uvek daje LIVE_MODEL.
+CANDIDATES = {
+    FINAL_MODEL: ("Systran/faster-whisper-large-v3",
+                  "OpenAI Whisper large-v3, višejezični (podrazumevani)"),
+    "whisper-large-v3-sr": ("Sagicc/faster-whisper-large-v3-sr",
+                            "large-v3 doučen za srpski: Common Voice 13, Fleurs, Južne vesti"),
+    "whisper-large-v3-sr-v2": ("Sagicc/faster-whisper-large-sr-v2",
+                               "large-v3 doučen za srpski, v2: Common Voice 16, Fleurs, ParlaSpeech-RS"),
+}
+MODEL_REPOS = {**{k: v[0] for k, v in CANDIDATES.items()},
                LIVE_MODEL: "mobiuslabsgmbh/faster-whisper-large-v3-turbo"}
+INI_SECTION, INI_KEY = "diktiranje", "model"
 LANGUAGE = "sr"
 LIVE_INTERVAL = 0.5                    # s između dva prikaza uživo; na slabijem računaru čim prethodni završi
 LIVE_MIN_AUDIO = 0.3                   # s novog zvuka pre sledećeg prikaza uživo
@@ -105,9 +116,38 @@ def model_path(name: str, root: Path | None = None) -> Path | None:
     return p if (p / "model.bin").is_file() and (p / "config.json").is_file() else None
 
 
-def models(root: Path | None = None) -> tuple[Path | None, Path | None]:
-    """(model uživo, konačni model); ako postoji samo jedan, koristi se za oba."""
-    final, live = model_path(FINAL_MODEL, root), model_path(LIVE_MODEL, root)
+def selected_model() -> str:
+    """Konačni model iz sinoptik.ini ([diktiranje] model = ...), inače whisper-large-v3."""
+    try:
+        from .storage import ini_value
+        name = (ini_value(INI_SECTION, INI_KEY) or "").strip()
+    except Exception:                                        # noqa: BLE001
+        name = ""
+    return name or FINAL_MODEL
+
+
+def select_model(name: str) -> Path:
+    """Upisuje izabrani konačni model u sinoptik.ini; važi posle ponovnog pokretanja programa."""
+    from .storage import set_ini_value
+    return set_ini_value(INI_SECTION, INI_KEY, name)
+
+
+def installed(root: Path | None = None) -> list[str]:
+    """Modeli za konačni prolaz koji postoje u folderu modeli/ (poznati kandidati i bilo koji drugi Whisper folder)."""
+    r = root or model_root()
+    names = [n for n in CANDIDATES if model_path(n, r)]
+    if r.is_dir():
+        names += sorted(p.name for p in r.iterdir()
+                        if p.name not in CANDIDATES and p.name != LIVE_MODEL and model_path(p.name, r))
+    return names
+
+
+def models(root: Path | None = None, final_name: str | None = None) -> tuple[Path | None, Path | None]:
+    """(model uživo, konačni model); ako postoji samo jedan, koristi se za oba.
+
+    Konačni: zadati, inače izabrani u sinoptik.ini, inače whisper-large-v3 (ako izabrani nije preuzet)."""
+    final = model_path(final_name or selected_model(), root) or model_path(FINAL_MODEL, root)
+    live = model_path(LIVE_MODEL, root)
     return (live or final, final or live)
 
 
@@ -166,15 +206,40 @@ def status(root: Path | None = None) -> Status:
     except Exception:                                        # noqa: BLE001
         return Status(False, "Nije pronađen mikrofon (ulazni zvučni uređaj).")
     note = "" if live != final else " (jedan model za uživo i konačni prolaz)"
+    chosen = selected_model()
+    if chosen != final.name:
+        note += f"; izabrani model {chosen} nije u folderu modeli, koristi se {final.name}"
     return Status(True, f"Diktiranje: {final.name}{note}.")
 
 
 # ---------------------------------------------------------------- models
+def cuda_available() -> bool:
+    try:
+        import ctranslate2
+        return ctranslate2.get_cuda_device_count() > 0
+    except Exception:                                        # noqa: BLE001
+        return False
+
+
+def load_whisper(path: Path, device: str | None = None):
+    """(WhisperModel, uređaj). Grafička kartica: int8_float16 (~1,5 GB za large-v3 umesto ~3 GB; radi i na
+    slabijim karticama); ako ne uspe (memorija, CUDA biblioteke) ili kartice nema: procesor, int8."""
+    from faster_whisper import WhisperModel
+    threads = max(1, (os.cpu_count() or 4) - 1)
+    if device in (None, "cuda") and cuda_available():
+        try:
+            return WhisperModel(str(path), device="cuda", compute_type="int8_float16", cpu_threads=threads), "cuda"
+        except Exception:                                    # noqa: BLE001
+            if device == "cuda":
+                raise
+    return WhisperModel(str(path), device="cpu", compute_type="int8", cpu_threads=threads), "cpu"
+
+
 class Models:
     """Učitani modeli (jednom po programu, u pozadini). Na grafičkoj kartici (CUDA) int8_float16, inače int8 na procesoru."""
 
-    def __init__(self, root: Path | None = None):
-        self.root = root
+    def __init__(self, root: Path | None = None, final_name: str | None = None):
+        self.root, self.final_name = root, final_name
         self.live = self.final = None
         self.error: str | None = None
         self.ready = threading.Event()
@@ -189,31 +254,13 @@ class Models:
 
     def _load(self) -> None:
         try:
-            from faster_whisper import WhisperModel
-            try:
-                import ctranslate2
-                cuda = ctranslate2.get_cuda_device_count() > 0
-            except Exception:                                # noqa: BLE001
-                cuda = False
-            threads = max(1, (os.cpu_count() or 4) - 1)
-            live_p, final_p = models(self.root)
+            live_p, final_p = models(self.root, self.final_name)
             if not final_p:
                 raise RuntimeError("nema modela")
-
-            def load(device: str, compute: str) -> None:
-                self.final = WhisperModel(str(final_p), device=device, compute_type=compute, cpu_threads=threads)
-                self.live = self.final if live_p == final_p else \
-                    WhisperModel(str(live_p), device=device, compute_type=compute, cpu_threads=threads)
-                self.device = device
-
-            if cuda:
-                # Slabije grafičke kartice: int8 težine (~2,5 GB za oba modela umesto ~4,6 GB) i int8_float16 radi i
-                # na karticama bez brzog float16. Ako ni to ne stane u memoriju kartice, radi na procesoru.
-                try:
-                    load("cuda", "int8_float16")
-                except Exception:                            # noqa: BLE001
-                    self._load_cpu()
-            else:
+            self.final, self.device = load_whisper(final_p)
+            try:
+                self.live = self.final if live_p == final_p else load_whisper(live_p, self.device)[0]
+            except Exception:                                # noqa: BLE001 (oba ne staju na karticu)
                 self._load_cpu()
         except Exception as e:                               # noqa: BLE001
             self.error = f"Model za diktiranje nije učitan: {e}"
@@ -232,22 +279,23 @@ class Models:
                 return self._transcribe(audio, final, prompt)
 
     def _load_cpu(self) -> None:
-        from faster_whisper import WhisperModel
-        threads = max(1, (os.cpu_count() or 4) - 1)
-        live_p, final_p = models(self.root)
+        live_p, final_p = models(self.root, self.final_name)
         self.final = self.live = None
-        self.final = WhisperModel(str(final_p), device="cpu", compute_type="int8", cpu_threads=threads)
-        self.live = self.final if live_p == final_p else \
-            WhisperModel(str(live_p), device="cpu", compute_type="int8", cpu_threads=threads)
+        self.final, _ = load_whisper(final_p, "cpu")
+        self.live = self.final if live_p == final_p else load_whisper(live_p, "cpu")[0]
         self.device = "cpu"
 
     def _transcribe(self, audio, final: bool, prompt: str) -> str:
-        model = self.final if final else self.live
-        segs, _info = model.transcribe(
-            audio, language=LANGUAGE, initial_prompt=prompt, task="transcribe",
-            beam_size=5 if final else 1, best_of=5 if final else 1, temperature=(0.0, 0.2, 0.4) if final else 0.0,
-            vad_filter=final, condition_on_previous_text=final, without_timestamps=True)
-        return clean(" ".join(s.text.strip() for s in segs))      # prepis se dešava ovde (generator)
+        return run_whisper(self.final if final else self.live, audio, final, prompt)
+
+
+def run_whisper(model, audio, final: bool, prompt: str) -> str:
+    """Jedan prepis. Konačni: beam 5, VAD, nastavak konteksta; uživo: brzo (beam 1)."""
+    segs, _info = model.transcribe(
+        audio, language=LANGUAGE, initial_prompt=prompt, task="transcribe",
+        beam_size=5 if final else 1, best_of=5 if final else 1, temperature=(0.0, 0.2, 0.4) if final else 0.0,
+        vad_filter=final, condition_on_previous_text=final, without_timestamps=True)
+    return clean(" ".join(s.text.strip() for s in segs))          # prepis se dešava ovde (generator)
 
 
 _MODELS: Models | None = None
@@ -268,6 +316,51 @@ def resample(chunk, rate: int):
     n = int(round(len(chunk) * SAMPLE_RATE / rate))
     x = np.linspace(0, len(chunk) - 1, n)
     return np.interp(x, np.arange(len(chunk)), chunk).astype("float32")
+
+
+def open_input(callback):
+    """(sounddevice.InputStream, frekvencija): mono float32, 16 kHz ako ga mikrofon podržava."""
+    import sounddevice as sd
+    dev = sd.query_devices(kind="input")
+    rate = int(dev.get("default_samplerate") or SAMPLE_RATE)
+    try:
+        sd.check_input_settings(samplerate=SAMPLE_RATE, channels=1, dtype="float32")
+        rate = SAMPLE_RATE
+    except Exception:                                        # noqa: BLE001 (uređaj ne podržava 16 kHz)
+        pass
+    return sd.InputStream(samplerate=rate, channels=1, dtype="float32", callback=callback), rate
+
+
+class Recorder:
+    """Samo snimanje (uzorci za poređenje modela), bez prepisa."""
+
+    def __init__(self, stream_factory=None):
+        self._chunks: list = []
+        self._lock = threading.Lock()
+        self._stream, self._rate, self._factory = None, SAMPLE_RATE, stream_factory
+
+    def _callback(self, indata, frames, t, st):
+        ch = resample(indata[:, 0].copy(), self._rate)
+        with self._lock:
+            self._chunks.append(ch)
+
+    def start(self) -> None:
+        self._chunks = []
+        if self._factory:
+            self._stream = self._factory(self._callback)
+        else:
+            self._stream, self._rate = open_input(self._callback)
+        self._stream.start()
+
+    def stop(self):
+        import numpy as np
+        try:
+            self._stream.stop()
+            self._stream.close()
+        except Exception:                                    # noqa: BLE001
+            pass
+        with self._lock:
+            return np.concatenate(self._chunks) if self._chunks else np.zeros(0, dtype="float32")
 
 
 class Session:
@@ -307,16 +400,7 @@ class Session:
         if self._stream_factory:
             self._stream = self._stream_factory(self._callback)
         else:
-            import sounddevice as sd
-            dev = sd.query_devices(kind="input")
-            self._rate = int(dev.get("default_samplerate") or SAMPLE_RATE)
-            try:
-                sd.check_input_settings(samplerate=SAMPLE_RATE, channels=1, dtype="float32")
-                self._rate = SAMPLE_RATE
-            except Exception:                                # noqa: BLE001 (uređaj ne podržava 16 kHz)
-                pass
-            self._stream = sd.InputStream(samplerate=self._rate, channels=1, dtype="float32",
-                                          callback=self._callback)
+            self._stream, self._rate = open_input(self._callback)
         self._recording.set()
         self._stream.start()
         threading.Thread(target=self._live_loop, name="whisper-live", daemon=True).start()

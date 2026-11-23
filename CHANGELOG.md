@@ -8,6 +8,27 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.29.0 — Poređenje modela za diktiranje (2026-11-23)
+
+- **Podešavanja → Poređenje modela za diktiranje.** Patolog jednom snimi nekoliko pravih makroskopskih opisa i uz
+  svaki upiše tačan tekst (uzorci u folderu `diktiranje_uzorci\` pored programa). Svaki preuzeti model ih prepiše,
+  **jedan po jedan** (nikada dva u isto vreme), i tabela pokazuje:
+  greške po reči, ponderisane greške (brojevi, mere i stručne reči ×3), pogrešne brojeve/mere i vreme prepisa
+  u odnosu na trajanje snimka. Ispod je prepis sa označenim greškama (pogrešno, izostavljeno, višak).
+  Izveštaj se čuva kao `rezultati_<datum>.txt` pored uzoraka.
+- Pre poređenja se tekst svodi na isti oblik (latinica, mala slova, bez interpunkcije, „centimetara” = cm,
+  „tri koma pet” = 3,5, „×”/„puta” = x), pa se ne broji ono što patolog i ne bi ispravljao.
+- **„Koristi izabrani model”** upisuje model u `sinoptik.ini` (`[diktiranje] model = …`); važi posle ponovnog
+  pokretanja. Ako izabrani model nije u folderu `modeli`, koristi se `whisper-large-v3`.
+- **Kandidati** (svi veliki, large-v3, rade u faster-whisper): `whisper-large-v3` (dosadašnji),
+  `whisper-large-v3-sr` (Sagicc, doučen na srpskom: Common Voice 13, Fleurs, Južne vesti) i `whisper-large-v3-sr-v2`
+  (Sagicc, Common Voice 16, Fleurs, ParlaSpeech-RS). Preuzimanje: **„Preuzmi modele za poredjenje.bat”**
+  (`preuzmi_model.py --kandidati`, ~3 GB svaki) ili `--model <naziv>`. Može se porediti i bilo koji drugi
+  Whisper model u formatu CTranslate2 stavljen u `modeli\`.
+- Tekst uživo i dalje daje `whisper-large-v3-turbo`; bira se samo model za konačni prepis.
+- `sinoptik.ini` sa samo odeljkom `[diktiranje]` ne menja podešavanje baze, a čuvanje podešavanja baze više ne
+  briše ostale odeljke.
+
 ## v0.28.1 — Diktiranje: češći prikaz uživo, slabije grafičke kartice (2026-11-23)
 
 - Tekst uživo se osvežava na **0,5 s** umesto na 1 s (prozor uživo 15 s umesto 25 s). Na sporijem računaru sledeći

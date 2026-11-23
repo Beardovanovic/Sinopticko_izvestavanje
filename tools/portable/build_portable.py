@@ -4,7 +4,7 @@ Sadržaj:  Sinoptik/
             python/            Windows "embeddable" Python + paketi (tools/portable/requirements.txt)
             sinoptik/, protocols/, main.py
             Sinoptik.bat, Sinoptik (sa konzolom).bat, provera_mreze.bat, server_task.bat
-            Preuzmi model za diktiranje.bat, preuzmi_model.py
+            Preuzmi model za diktiranje.bat, Preuzmi modele za poredjenje.bat, preuzmi_model.py
             PILOT.md, REGISTAR.md, PROCITAJ.txt, sinoptik.ini.primer
             modeli/            Whisper modeli za diktiranje (~4,6 GB; bez njih: --bez-modela)
 
@@ -54,7 +54,8 @@ APP_FILES = {"main.py": "main.py", "docs/PILOT.md": "PILOT.md", "docs/REGISTAR.m
              "tools/sinoptik.ini.primer": "sinoptik.ini.primer",
              "tools/diktiranje_recnik.txt.primer": "diktiranje_recnik.txt.primer"}
 PORTABLE_FILES = ["Sinoptik.bat", "Sinoptik (sa konzolom).bat", "provera_mreze.bat", "server_task.bat",
-                  "PROCITAJ.txt", "Preuzmi model za diktiranje.bat", "preuzmi_model.py"]
+                  "PROCITAJ.txt", "Preuzmi model za diktiranje.bat", "Preuzmi modele za poredjenje.bat",
+                  "preuzmi_model.py"]
 
 
 def app_version() -> str:

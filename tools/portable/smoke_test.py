@@ -26,7 +26,8 @@ def main() -> int:
     assert (bundle / "main.py").is_file(), "main.py nije u folderu prenosive verzije"
     for name in ("Sinoptik.bat", "Sinoptik (sa konzolom).bat", "provera_mreze.bat", "server_task.bat",
                  "PILOT.md", "REGISTAR.md", "PROCITAJ.txt", "sinoptik.ini.primer", "python/pythonw.exe",
-                 "Preuzmi model za diktiranje.bat", "preuzmi_model.py", "diktiranje_recnik.txt.primer"):
+                 "Preuzmi model za diktiranje.bat", "Preuzmi modele za poredjenje.bat", "preuzmi_model.py",
+                 "diktiranje_recnik.txt.primer"):
         assert (bundle / name).is_file(), f"nedostaje {name}"
 
     step("paketi i Sinoptik iz prenosive verzije")
@@ -73,7 +74,9 @@ def main() -> int:
     import sounddevice  # noqa: F401   (OSError ako PortAudio DLL nije u paketu)
     import huggingface_hub  # noqa: F401  (preuzmi_model.py)
     from sinoptik import dictation
+    from sinoptik import dictation_compare
     from sinoptik.ui.dictation import DictationBar  # noqa: F401
+    from sinoptik.ui.dictation_compare import CompareDialog  # noqa: F401
     root = dictation.model_root()
     print(f"  modeli: {root}; {dictation.status().message}")
     live, final = dictation.models(root)
@@ -93,6 +96,16 @@ def main() -> int:
             text = m.transcribe(tone, final=is_final, prompt=dictation.load_prompt())
             print(f"  prepis ({'konačni' if is_final else 'uživo'}) za {time.monotonic() - t:.1f} s: {text!r}")
             assert isinstance(text, str)
+        m = None
+        # poređenje modela (Podešavanja → Poređenje modela za diktiranje) sa pravim modelom, na jednom uzorku
+        with tempfile.TemporaryDirectory() as tmp:
+            dictation_compare.add_sample(tone, "Proba.", Path(tmp))
+            t = time.monotonic()
+            res = dictation_compare.compare([final.name], dictation_compare.list_samples(Path(tmp)),
+                                            loader=lambda n: dictation_compare.whisper_engine(n, root))
+            assert res and not res[0].error and len(res[0].samples) == 1, res[0].error
+            print(f"  poređenje ({final.name}, {res[0].device}) za {time.monotonic() - t:.0f} s")
+            print("  " + dictation_compare.report(res).replace("\n", "\n  ").rstrip())
 
     step("main.py --provera (kao provera_mreze.bat)")
     with tempfile.TemporaryDirectory() as tmp:
