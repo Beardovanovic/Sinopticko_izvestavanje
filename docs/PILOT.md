@@ -138,6 +138,7 @@ se i tada upisuje jednom na svakom računaru.
 | 8b | „Izmeni izveštaj” sa razlogom, ponovno potpisivanje | Nova verzija; stara ostaje u istoriji |
 | 8c | Šifre ICD-O-3 / MKB-10 i kartica ICCR | Predlozi odgovaraju histološkom tipu i lokalizaciji; prijaviti svaku pogrešnu šifru |
 | 8d | Izvoz za registar za rak (režim T) za nedelju pilota | Datoteka se prihvata u registru; izmenjeni slučajevi idu kao ispravka |
+| 8e | Diktiranje makroskopskog opisa (🎤 iznad polja „Opis”), 5 slučajeva po patologu | Tekst se pojavljuje dok se govori; posle puštanja konačni tekst latinicom za ≤ 1 min; zabeležiti pogrešno prepoznate stručne reči (dodati ih u `diktiranje_recnik.txt`) i vreme konačnog prepisa |
 
 **Druga nedelja – oporavak**
 
@@ -155,7 +156,7 @@ se i tada upisuje jednom na svakom računaru.
 | List | Šta se upisuje | Ko upisuje |
 |---|---|---|
 | Problemi | jedan red po problemu (polja iz „Beleženja” iznad), da li blokira rad, status | svaki korisnik; administrator dopunjava status |
-| Testovi pilota | rezultat testova 1–10 i 8a–8d: Prošlo / Delimično / Nije prošlo / Nije rađeno | administrator programa |
+| Testovi pilota | rezultat testova 1–10 i 8a–8e: Prošlo / Delimično / Nije prošlo / Nije rađeno | administrator programa |
 | Provera foldera | rezultat `provera_mreze.bat` (2a) po računaru | IT ili administrator |
 | Noćne kopije | svako radno jutro: da li je noćna kopija uspela (test 7) | administrator programa |
 
@@ -163,8 +164,19 @@ Pre početka pilota dogovoriti ko je administrator programa i gde korisnici prij
 (npr. poruka administratoru sa brojem slučaja i izveštajem iz *Provera i dijagnostika…*).
 
 **Uslov za prelazak na redovan rad:** provera foldera (2a) bez grešaka na svim računarima; nijedan izgubljen ili
-prepisan izveštaj; testovi 1–9 i 8a–8d prošli;
+prepisan izveštaj; testovi 1–9 i 8a–8e prošli;
 noćna kopija uspešna svih radnih dana; korisnici nemaju blokirajućih primedbi.
+
+## 6a. Diktiranje: modeli na računarima
+
+- Whisper modeli (~4,6 GB) su u folderu `modeli\` pored programa. Preuzimaju se **jednom**: „Preuzmi model za
+  diktiranje.bat” (preko proxy-ja bolnice iz Windows podešavanja; drugi proxy: `--proxy http://adresa:port`),
+  ili se folder `modeli` kopira sa računara gde je već preuzet (USB ili deljeni folder) – posle toga internet
+  nije potreban.
+- Preporuka: preuzeti jednom (npr. na računaru administratora) i kopirati na ostale računare; ne preuzimati
+  na svakom računaru posebno.
+- Bez modela dugme mikrofona je sivo i piše zašto. Na računaru sa grafičkom karticom (NVIDIA/CUDA) prepis je brži.
+- Za konačni prepis na procesoru treba ~3 GB slobodne radne memorije; računari sa 8 GB RAM-a rade, sa 4 GB ne.
 
 ## 7. Ograničenja
 

@@ -25,7 +25,8 @@ def main() -> int:
     print(f"Prenosiva verzija: {bundle}\nPython {sys.version}")
     assert (bundle / "main.py").is_file(), "main.py nije u folderu prenosive verzije"
     for name in ("Sinoptik.bat", "Sinoptik (sa konzolom).bat", "provera_mreze.bat", "server_task.bat",
-                 "PILOT.md", "REGISTAR.md", "PROCITAJ.txt", "sinoptik.ini.primer", "python/pythonw.exe"):
+                 "PILOT.md", "REGISTAR.md", "PROCITAJ.txt", "sinoptik.ini.primer", "python/pythonw.exe",
+                 "Preuzmi model za diktiranje.bat", "preuzmi_model.py", "diktiranje_recnik.txt.primer"):
         assert (bundle / name).is_file(), f"nedostaje {name}"
 
     step("paketi i Sinoptik iz prenosive verzije")
@@ -65,6 +66,33 @@ def main() -> int:
     w.show()
     app.processEvents()
     w.close()
+
+    step("diktiranje (faster-whisper, sounddevice / PortAudio)")
+    import faster_whisper  # noqa: F401
+    import numpy as np
+    import sounddevice  # noqa: F401   (OSError ako PortAudio DLL nije u paketu)
+    import huggingface_hub  # noqa: F401  (preuzmi_model.py)
+    from sinoptik import dictation
+    from sinoptik.ui.dictation import DictationBar  # noqa: F401
+    root = dictation.model_root()
+    print(f"  modeli: {root}; {dictation.status().message}")
+    live, final = dictation.models(root)
+    if os.environ.get("SINOPTIK_PROVERA_MODELA") == "da" or final:
+        assert final, f"nema Whisper modela u {root}"
+        import time
+        m = dictation.Models(root)
+        t = time.monotonic()
+        m.start()
+        assert m.ready.wait(900), "model se nije učitao za 15 min"
+        assert not m.error, m.error
+        print(f"  učitano za {time.monotonic() - t:.0f} s ({final.name}, uživo: {live.name})")
+        sr = dictation.SAMPLE_RATE
+        tone = (0.05 * np.sin(2 * np.pi * 220 * np.arange(2 * sr) / sr)).astype("float32")
+        for is_final in (False, True):
+            t = time.monotonic()
+            text = m.transcribe(tone, final=is_final, prompt=dictation.load_prompt())
+            print(f"  prepis ({'konačni' if is_final else 'uživo'}) za {time.monotonic() - t:.1f} s: {text!r}")
+            assert isinstance(text, str)
 
     step("main.py --provera (kao provera_mreze.bat)")
     with tempfile.TemporaryDirectory() as tmp:

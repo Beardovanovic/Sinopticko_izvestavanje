@@ -22,7 +22,7 @@ env:
 jobs:
   test-and-portable:
     runs-on: windows-latest
-    timeout-minutes: 30
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@v5
 
@@ -60,10 +60,26 @@ jobs:
           python -m pytest -q -rs --junitxml=test-results.xml
           python -c "import xml.etree.ElementTree as E; s=E.parse('test-results.xml').getroot(); s=s if s.tag=='testsuite' else s[0]; n,sk=int(s.get('tests')),int(s.get('skipped')); print(f'{n} testova, {sk} preskoceno'); assert sk==0, 'neki testovi su preskoceni'; assert n>=97, f'samo {n} testova (ocekivano bar 97)'"
 
-      - name: Prenosiva verzija
-        run: python tools/portable/build_portable.py
+      # Artefakt je bez Whisper modela (~4,6 GB; prevelik za skladište artefakata privatnog repozitorijuma).
+      # Na računaru: "Preuzmi model za diktiranje.bat" u prenosivoj verziji, ili lokalni build sa modelima.
+      - name: Prenosiva verzija (bez modela za diktiranje)
+        run: python tools/portable/build_portable.py --bez-modela
 
-      - name: Provera prenosive verzije (njenim Python-om)
+      - name: Whisper modeli (keš)
+        id: modeli
+        uses: actions/cache@v4
+        with:
+          path: build/cache/modeli
+          key: whisper-large-v3-i-turbo-v1
+
+      - name: Preuzimanje Whisper modela
+        if: steps.modeli.outputs.cache-hit != 'true'
+        run: python tools/portable/preuzmi_model.py --u build/cache/modeli
+
+      - name: Provera prenosive verzije (njenim Python-om, sa diktiranjem i modelima)
+        env:
+          SINOPTIK_MODELI: ${{ github.workspace }}\build\cache\modeli
+          SINOPTIK_PROVERA_MODELA: "da"
         run: build\portable\Sinoptik\python\python.exe tools\portable\smoke_test.py
 
       - name: Naziv artefakta

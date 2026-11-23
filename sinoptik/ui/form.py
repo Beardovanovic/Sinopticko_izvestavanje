@@ -13,6 +13,7 @@ from PySide6.QtWidgets import (
 
 from ..engine import CHOICE, EXCLUDED_KEY, MULTI, NUMBER, TEXT, Item, Protocol
 
+DICTATION_ITEMS = ("gross_description",)   # polja sa diktiranjem (Makroskopski opis)
 COMBO_THRESHOLD = 8           # choices with more options use a drop-down
 _NUM_RE = QRegularExpression(r"^\d{0,5}([.,]\d{0,2})?$")
 _INT_RE = QRegularExpression(r"^\d{0,5}$")
@@ -245,6 +246,11 @@ class ItemWidget(QFrame):
             self.edit = QPlainTextEdit()
             self.edit.setFixedHeight(64)
             self.edit.textChanged.connect(self._on_change)
+            if self.item.id in DICTATION_ITEMS:          # mikrofon iznad polja (v0.28)
+                from .dictation import DictationBar
+                self.edit.setFixedHeight(150)
+                self.dictation = DictationBar(self.edit, self)
+                body.addWidget(self.dictation)
         else:
             self.edit = QLineEdit()
             self.edit.textChanged.connect(self._on_change)

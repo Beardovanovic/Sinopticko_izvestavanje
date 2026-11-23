@@ -1152,6 +1152,11 @@ def test_v26_network_check(tmp_path):
             "Integritet probne baze"} <= names
     assert not (tmp_path / "share" / netcheck.PROBE_DB).exists()          # test file removed
     assert "pacijent" not in r.text().lower().replace("podacima o pacijentima", "")
+    class NoFolder:                                                       # v0.28: bez "Rezervne kopije: Rezervne kopije:"
+        def status(self):
+            return "alarm", "Rezervne kopije: folder nije podešen"
+    rb = netcheck.run(tmp_path / "share", rounds=2, backups=NoFolder())
+    assert "Rezervne kopije: Rezervne kopije" not in rb.text() and ("Rezervne kopije", "folder nije podešen") in rb.info
     bad = netcheck.Report(tmp_path / "OneDrive - IOV" / "Sinoptik", "PC")
     netcheck._path_checks(bad)
     assert bad.state == netcheck.FAIL

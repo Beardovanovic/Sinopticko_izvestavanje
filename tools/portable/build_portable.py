@@ -4,11 +4,17 @@ Sadržaj:  Sinoptik/
             python/            Windows "embeddable" Python + paketi (tools/portable/requirements.txt)
             sinoptik/, protocols/, main.py
             Sinoptik.bat, Sinoptik (sa konzolom).bat, provera_mreze.bat, server_task.bat
+            Preuzmi model za diktiranje.bat, preuzmi_model.py
             PILOT.md, REGISTAR.md, PROCITAJ.txt, sinoptik.ini.primer
+            modeli/            Whisper modeli za diktiranje (~4,6 GB; bez njih: --bez-modela)
 
     python tools/portable/build_portable.py                    Python kojim je pokrenut (Windows, 3.11–3.14)
     python tools/portable/build_portable.py --python 3.14.2    zadata verzija (može i sa Linux-a)
     python tools/portable/build_portable.py --embed-zip python-3.14.2-embed-amd64.zip   bez preuzimanja
+    python tools/portable/build_portable.py --bez-modela       bez Whisper modela (manji paket; CI artefakt)
+    python tools/portable/build_portable.py --modeli D:/modeli   modeli iz zadatog foldera umesto preuzimanja
+
+Modeli se preuzimaju jednom u build/cache/modeli (tools/portable/preuzmi_model.py) i kopiraju u paket.
 
 Rezultat: build/portable/Sinoptik/ i dist/Sinoptik-<verzija>-portable-win64.zip
 """
@@ -45,9 +51,10 @@ QT_REMOVE = [
 KEEP_TRANSLATIONS = ["qt_sr*.qm", "qtbase_sr*.qm"]     # srpski, ako postoji; ostali jezici se brišu
 
 APP_FILES = {"main.py": "main.py", "docs/PILOT.md": "PILOT.md", "docs/REGISTAR.md": "REGISTAR.md",
-             "tools/sinoptik.ini.primer": "sinoptik.ini.primer"}
+             "tools/sinoptik.ini.primer": "sinoptik.ini.primer",
+             "tools/diktiranje_recnik.txt.primer": "diktiranje_recnik.txt.primer"}
 PORTABLE_FILES = ["Sinoptik.bat", "Sinoptik (sa konzolom).bat", "provera_mreze.bat", "server_task.bat",
-                  "PROCITAJ.txt"]
+                  "PROCITAJ.txt", "Preuzmi model za diktiranje.bat", "preuzmi_model.py"]
 
 
 def app_version() -> str:
@@ -120,6 +127,17 @@ def copy_app(out: Path) -> None:
         shutil.copy2(HERE / name, out / name)
 
 
+def copy_models(out: Path, src: Path) -> None:
+    sys.path.insert(0, str(ROOT))
+    from sinoptik import dictation
+    for name in (dictation.FINAL_MODEL, dictation.LIVE_MODEL):
+        if dictation.model_path(name, src):
+            shutil.copytree(src / name, out / "modeli" / name, ignore=shutil.ignore_patterns(".cache", ".git*"))
+    if not dictation.model_path(dictation.FINAL_MODEL, out / "modeli"):
+        raise SystemExit(f"Nema {dictation.FINAL_MODEL} u {src}")
+    print(f"Modeli: {size_mb(out / 'modeli'):.0f} MB")
+
+
 def make_zip(folder: Path, zip_path: Path) -> None:
     zip_path.parent.mkdir(parents=True, exist_ok=True)
     zip_path.unlink(missing_ok=True)
@@ -137,7 +155,15 @@ def main(argv=None) -> int:
     ap.add_argument("--embed-zip", help="već preuzet python-X.Y.Z-embed-amd64.zip")
     ap.add_argument("--out", default=str(ROOT / "build" / "portable"), help="folder za build")
     ap.add_argument("--no-zip", action="store_true", help="samo folder, bez zip-a")
+    ap.add_argument("--bez-modela", action="store_true", help="bez Whisper modela za diktiranje")
+    ap.add_argument("--proxy", help="proxy za preuzimanje, npr. http://192.168.10.254:8080 (podrazumevano: Windows)")
+    ap.add_argument("--modeli", help="folder sa već preuzetim modelima (whisper-large-v3, whisper-large-v3-turbo)")
     a = ap.parse_args(argv)
+    sys.path.insert(0, str(HERE))
+    from preuzmi_model import use_proxy                 # proxy bolnice: Python, pip i modeli
+    proxy = use_proxy(a.proxy)
+    if proxy:
+        print(f"Proxy: {proxy}")
 
     full = a.python or platform.python_version()
     ver = tuple(int(x) for x in full.split(".")[:2])
@@ -155,6 +181,12 @@ def main(argv=None) -> int:
     install_packages(site, ver)
     trim_qt(site)
     copy_app(out)
+    if not a.bez_modela:
+        src = Path(a.modeli) if a.modeli else ROOT / "build" / "cache" / "modeli"
+        if not a.modeli:
+            subprocess.run([sys.executable, str(HERE / "preuzmi_model.py"), "--u", str(src)]
+                           + (["--proxy", proxy] if proxy else []), check=True)
+        copy_models(out, src)
     if sys.version_info[:2] == ver:            # .pyc samo kada se pravi istim Python-om (brži prvi start)
         compileall.compile_dir(out, quiet=1, workers=0)
     print(f"Folder: {out} ({size_mb(out):.0f} MB)")
