@@ -34,6 +34,7 @@ git switch -c moja-grana origin/release/v0.5
   neuroblastom, rabdomiosarkom i Wilmsov tumor (svaki sa biopsijom).
 - Deveta serija (koža): invazivni melanom (biopsija i ekscizija), biomarkeri melanoma, karcinom Merkelovih ćelija.
 - Deseta serija (grudni koš): pluća, difuzni mezoteliom pleure, tumori timusa (biomarkeri pluća nemaju napomene).
+- Jedanaesta serija (kosti i meka tkiva): kost (biopsija i resekcija), sarkomi mekih tkiva (biopsija i resekcija).
 
 ## Nije objavljeno — Windows CI i prenosiva verzija
 
