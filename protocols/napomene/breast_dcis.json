@@ -1,7 +1,7 @@
 {
  "protocol": "breast_dcis",
  "cap_file": "Breast.DCIS_4.5.0.1.REL_CAPCP.docx",
- "status": "nacrt – čeka stručnu proveru",
+ "status": "pregledano",
  "notes": {
   "A": {
    "title": "Preparati i procedure dojke",

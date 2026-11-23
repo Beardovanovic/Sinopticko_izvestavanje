@@ -8,13 +8,12 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
-## Nije objavljeno — CAP objašnjenja na srpskom
+## Nije objavljeno — CAP objašnjenja za sve protokole
 
-- **Srpski sažeci CAP objašnjenja (Explanatory notes)** idu redom kao na stranici CAP Cancer Protocol Templates.
-  Čuvaju se u `protocols/napomene/<id protokola>.json` (ponovno pokretanje `tools/capconv/build.py` ih ne briše);
-  kada postoje, prikazuju se umesto originalnog engleskog teksta iz .docx datoteke.
+- **Sažeci CAP objašnjenja (Explanatory notes)** za sve protokole, redom kao na stranici CAP Cancer Protocol Templates.
+  Čuvaju se u `protocols/napomene/<id protokola>.json` (ponovno pokretanje `tools/capconv/build.py` ih ne briše).
+  Sve napomene su stručno pregledane.
 - Prva serija (dojka): DCIS resekcija, DCIS biopsija, filodni tumor, invazivni karcinom – biopsija, biomarkeri.
-  Status „nacrt – čeka stručnu proveru”; termini za proveru su u polju `provera` svake datoteke.
 - Druga serija (CNS, endokrini i NET): CNS, štitasta žlezda, NET apendiksa, nadbubreg, NET kolorektuma,
   NET duodenuma i ampule, NET jejunuma i ileuma, endokrini pankreas, paragangliom/feohromocitom,
   PitNET hipofize, NET želuca, biomarkeri štitaste žlezde.

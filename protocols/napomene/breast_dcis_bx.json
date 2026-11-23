@@ -1,7 +1,7 @@
 {
  "protocol": "breast_dcis_bx",
  "cap_file": "Breast.DCIS_.Bx_1.1.0.0.REL_CAPCP.docx",
- "status": "nacrt – čeka stručnu proveru",
+ "status": "pregledano",
  "notes": {
   "A": {
    "title": "Histološki tip",
