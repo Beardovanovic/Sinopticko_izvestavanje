@@ -187,10 +187,10 @@ izveštaja.
 
 ### Makroskopske fotografije
 
-Kartica **Fotografije** (desno) prikazuje fotografije sa makroskopske stanice za broj slučaja koji je unet:
+Panel **Fotografije** (levo, ispod liste slučajeva – donje dve trećine) prikazuje fotografije sa makroskopske stanice za broj slučaja koji je unet:
 sličice po delovima uzorka, dvoklik otvara fotografiju u Windows pregledaču, „Otvori folder” otvara folder slučaja.
-Fotografije se čitaju sa deljenog foldera (Podešavanja → Folder makroskopskih fotografija…, npr.
-`\\SERVER\Makroskopija`) po rasporedu `<godina>\C-1234-26\C-1234-26_<deo>_<redni broj>.jpg`; program ih ne kopira
+Fotografije se čitaju sa deljenog foldera (Podešavanja → Folder makroskopskih fotografija… ili dugme „Folder fotografija…” u panelu, npr.
+`\\SERVER\Makroskopija`; za sve računare ili samo za jedan) po rasporedu `<godina>\1234-26\1234-26_<deo>_<redni broj>.jpg`; program ih ne kopira
 i ne menja. Detalji za IT: [docs/PILOT.md](docs/PILOT.md), tačka 6b.
 
 ## Šifre ICD-O-3 i MKB-10

@@ -2,11 +2,12 @@
 
 The grossing station saves photos to a shared folder, one folder per case, grouped by year:
 
-    \\\\SERVER\\Makroskopija\\2026\\C-1234-26\\C-1234-26_1_01.jpg
-                                         C-1234-26_1_02_presek.jpg
-                                         C-1234-26_2_01.jpg
+    \\\\SERVER\\Makroskopija\\2026\\1234-26\\1234-26_1_01.jpg
+                                       1234-26_1_02_presek.jpg
+                                       1234-26_2_01.jpg
 
-* folder = case number with "/" replaced by "-" (C-1234/26 -> C-1234-26); year folder from the /26 suffix
+* folder = case number with "/" replaced by "-" (1234/26 -> 1234-26); year folder from the /26 suffix.
+  A letter prefix typed in Sinoptik (C-1234/26) is ignored: folders carry only number and year (v0.30)
 * file   = <case>_<part>_<nn>[_word].jpg; the part (1, 2, …) may be left out: <case>_<nn>.jpg
 * only the case number is used – no patient ID in folder or file names
 
@@ -21,8 +22,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 
-SETTING_KEY = "photo_root"            # stored in the shared database: same folder on every computer
-DEFAULT_PREFIX = "C"
+SETTING_KEY = "photo_root"            # shared database (all computers); QSettings key of the same name overrides
 IMAGE_EXT = {".jpg", ".jpeg", ".png", ".tif", ".tiff", ".bmp"}
 VIDEO_EXT = {".mp4", ".avi", ".mov", ".mkv", ".wmv"}
 MAX_FILES = 300                       # a case folder with more is shown truncated (protects a slow share)
@@ -32,7 +32,6 @@ _CASE_RE = re.compile(r"^\s*([A-Za-z]{1,3})?\s*[-_ ]?\s*0*(\d{1,6})\s*[/\-_. ]\s
 
 @dataclass(frozen=True)
 class CaseKey:
-    prefix: str        # "C" (upper case) or "" when the number was typed without one
     number: int
     year: int          # four digits
 
@@ -40,41 +39,37 @@ class CaseKey:
     def yy(self) -> str:
         return f"{self.year % 100:02d}"
 
-    def name(self, prefix: str | None = None) -> str:
-        p = self.prefix if prefix is None else prefix
-        return f"{p}-{self.number}-{self.yy}" if p else f"{self.number}-{self.yy}"
+    def name(self) -> str:
+        return f"{self.number}-{self.yy}"
 
 
 def parse_case_number(text: str) -> CaseKey | None:
-    """'C-1234/26', 'c 01234/26', 'C1234/2026', '1234/26' -> CaseKey; anything else -> None."""
+    """'1234/26', '01234/26', '1234/2026', 'C-1234/26' (prefix ignored) -> CaseKey; anything else -> None."""
     m = _CASE_RE.match(text or "")
     if not m:
         return None
-    prefix, num, year = (m.group(1) or "").upper(), int(m.group(2)), m.group(3)
+    num, year = int(m.group(2)), m.group(3)
     y = int(year)
     if len(year) == 2:
         y += 2000
-    return CaseKey(prefix, num, y)
+    return CaseKey(num, y)
 
 
 def folder_name(case_number: str) -> str | None:
-    """Folder name for a case number as the grossing station should save it (C-1234/26 -> C-1234-26)."""
+    """Folder name for a case number as the grossing station should save it (1234/26 -> 1234-26)."""
     k = parse_case_number(case_number)
     return k.name() if k else None
 
 
-def candidate_folders(root: str | Path, case_number: str, default_prefix: str = DEFAULT_PREFIX) -> list[Path]:
+def candidate_folders(root: str | Path, case_number: str) -> list[Path]:
     """Folders checked for a case, in order. Only exact paths are tried – the year folder (≈12 000 cases)
-    is never listed, so opening a case stays fast over the network."""
+    is never listed, so opening a case stays fast over the network. 0123-26 is accepted beside 123-26."""
     k = parse_case_number(case_number)
     if k is None:
         return []
-    prefixes = [k.prefix] if k.prefix else [default_prefix, ""]
-    names: list[str] = []
-    for p in prefixes:
-        for n in (k.name(p), (f"{p}{k.number}-{k.yy}" if p else None)):
-            if n and n not in names:
-                names.append(n)
+    names = [k.name()]
+    if f"{k.number:04d}-{k.yy}" not in names:
+        names.append(f"{k.number:04d}-{k.yy}")
     root = Path(root)
     out = []
     for parent in (root / str(k.year), root):
@@ -104,7 +99,7 @@ class Photo:
 
 
 def parse_file_name(stem: str, key: CaseKey | None) -> tuple[str, int | None, str]:
-    """'C-1234-26_1_02_presek' -> ('1', 2, 'presek'); 'C-1234-26_03' -> ('', 3, ''); other -> ('', None, '')."""
+    """'1234-26_1_02_presek' -> ('1', 2, 'presek'); '1234-26_03' -> ('', 3, ''); other -> ('', None, '')."""
     rest = stem
     if key is not None:
         m = re.match(r"^\s*[A-Za-z]{0,3}[-_ ]?0*" + str(key.number) + r"[-_ ]" + r"(?:20)?" + key.yy + r"(?=[_\- ]|$)",
