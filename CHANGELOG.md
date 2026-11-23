@@ -8,6 +8,25 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.30.0 — Makroskopske fotografije (2026-11-23)
+
+- **Panel Fotografije** (leva trećina prozora: gore lista slučajeva i pretraga, dole dve trećine fotografije): fotografije sa makroskopske stanice (Hiplaas DFB800) za broj
+  slučaja koji je unet, kao sličice po delovima uzorka (Deo 1, Deo 2 …) sa rednim brojem, rečju iz imena i
+  vremenom snimanja. Dvoklik otvara fotografiju u Windows pregledaču; „Otvori folder” otvara folder slučaja;
+  video snimci (mp4, avi …) se prikazuju ikonom. Naslov panela pokazuje broj fotografija.
+- **Raspored na deljenom folderu:** `\\SERVER\Makroskopija\2026\1234-26\1234-26_1_01.jpg` – folder po
+  slučaju u folderu godine, ime = `<slučaj>_<deo>_<redni broj>[_reč]`, bez slovnog prefiksa (unet `C-1234/26`
+  traži folder `1234-26`). Broj se prepoznaje i kad je otkucan drugačije (`01234/26`, `1234/2026`); prihvata se
+  i `0123-26` za `123/26`, folder slučaja bez foldera godine i podfolder po delu; datoteke sa drugim imenom se
+  prikazuju bez dela. Folder godine se nikad ne lista (~12 000 slučajeva), proveravaju se samo tačne putanje,
+  a fotografije se učitavaju u pozadini.
+- **Samo čitanje:** Sinoptik ništa ne kopira, ne menja i ne briše na folderu fotografija. U imenima foldera i
+  datoteka je samo broj slučaja, bez podataka o pacijentu.
+- **Izbor foldera** (Podešavanja → Folder makroskopskih fotografija… ili dugme „Folder fotografija…” u panelu):
+  **za sve računare** (zajednička baza, administrator) ili **samo za ovaj računar** (ima prednost, može se
+  ukloniti). Upozorenje za mapirano slovo diska i za folder koji trenutno nije dostupan.
+- Uputstvo za IT i stanicu: `docs/PILOT.md`, tačka 6b.
+
 ## v0.29.0 — Poređenje modela za diktiranje (2026-11-23)
 
 - **Podešavanja → Poređenje modela za diktiranje.** Patolog jednom snimi nekoliko pravih makroskopskih opisa i uz

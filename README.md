@@ -185,6 +185,14 @@ tumora, broj tumora, makroskopski nalazi, mezorektum, masa prostate…) sa prate
 u celom protokolu, pa sve uneto pri makroskopiji odmah ide u sinoptički izveštaj; makroskopski opis je prvi blok
 izveštaja.
 
+### Makroskopske fotografije
+
+Panel **Fotografije** (levo, ispod liste slučajeva – donje dve trećine) prikazuje fotografije sa makroskopske stanice za broj slučaja koji je unet:
+sličice po delovima uzorka, dvoklik otvara fotografiju u Windows pregledaču, „Otvori folder” otvara folder slučaja.
+Fotografije se čitaju sa deljenog foldera (Podešavanja → Folder makroskopskih fotografija… ili dugme „Folder fotografija…” u panelu, npr.
+`\\SERVER\Makroskopija`; za sve računare ili samo za jedan) po rasporedu `<godina>\1234-26\1234-26_<deo>_<redni broj>.jpg`; program ih ne kopira
+i ne menja. Detalji za IT: [docs/PILOT.md](docs/PILOT.md), tačka 6b.
+
 ## Šifre ICD-O-3 i MKB-10
 
 Na kraju obrasca (84 protokola) je sekcija **Šifre (ICD-O-3 / MKB-10)** sa predlozima, koje patolog potvrđuje kao

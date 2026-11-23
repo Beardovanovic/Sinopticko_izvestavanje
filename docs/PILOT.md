@@ -183,6 +183,50 @@ noćna kopija uspešna svih radnih dana; korisnici nemaju blokirajućih primedbi
   ponderisanih grešaka (ako je mnogo sporiji, i brzinu uzeti u obzir) i kliknuti „Koristi izabrani model”.
   Na ostale računare kopirati folder `modeli` i red `[diktiranje]` iz `sinoptik.ini`.
 
+## 6b. Makroskopske fotografije (stanica Hiplaas DFB800)
+
+Fotografije sa makroskopske stanice čuvaju se u deljenom folderu; Sinoptik ih samo **čita** i prikazuje u
+panelu **Fotografije** (levo, ispod liste slučajeva) za otvoreni slučaj. Ništa ne kopira, ne menja i ne briše na tom folderu.
+
+**Raspored foldera** – jedan folder po slučaju, grupisano po godini:
+
+```
+\\SERVER\Makroskopija\
+  2026\
+    1234-26\
+      1234-26_1_01.jpg
+      1234-26_1_02_presek.jpg
+      1234-26_2_01.jpg
+  2027\
+```
+
+- Folder = broj slučaja, kosa crta zamenjena crticom: `1234/26` → `1234-26`, bez slovnog prefiksa
+  (i kad je u Sinoptiku unet `C-1234/26`, folder je `1234-26`). Godina iz nastavka `/26`.
+- Datoteka = `<slučaj>_<deo>_<redni broj>[_reč].jpg`; deo (1, 2, …) se izostavlja kod jednog uzorka
+  (`1234-26_01.jpg`). Reč je opciona (`presek`, `blokovi`). Fotografije sa drugim imenom (npr. ime koje daje
+  kamera) se i dalje prikazuju, samo bez dela; dozvoljen je i podfolder po delu (`1234-26\2\…`).
+- Nova fotografija istog slučaja (dodatna obrada, dodatak) ide u isti folder sa sledećim rednim brojem.
+- **U imenima nikada ID pacijenta, broj istorije, JMBG ni ime** – samo broj slučaja. Veza sa pacijentom je u
+  šifrovanoj bazi. Uput i nalepnice sa imenom ne fotografisati (ili ih pokriti).
+
+**IT:**
+1. Share `\\SERVER\Makroskopija` (može na istom računaru kao baza, ali **ne** u folderu baze).
+2. Dozvole: nalog makroskopske stanice – *Modify*; grupa `Sinoptik korisnici` – samo *Read*.
+3. Fotografije nisu šifrovane (za razliku od baze): pristup samo navedenim nalozima. Rezervne kopije
+   fotografija posebno od kopija baze (veličina: ~12 000 slučajeva godišnje).
+4. Na stanici Hiplaas podesiti čuvanje u `\\SERVER\Makroskopija\<godina>\<broj slučaja>\` sa imenom
+   `<broj slučaja>_<deo>_<redni broj>`; broj slučaja se unosi ili očitava bar-kodom. Ako softver stanice ne
+   može da napravi taj raspored, javiti – Sinoptik prihvata i `\\SERVER\Makroskopija\<broj slučaja>\` (bez godine).
+
+**Administrator:** Podešavanja → **Folder makroskopskih fotografija…** (ili dugme „Folder fotografija…” u
+panelu) → `\\SERVER\Makroskopija` (pun mrežni naziv, ne mapirano slovo), „Za sve računare”. Čuva se u
+zajedničkoj bazi. Na pojedinačnom računaru može se izabrati drugi folder „Samo za ovaj računar” (npr. drugi
+share ili probni folder); to podešavanje ima prednost dok se ne ukloni. Ostali korisnici mogu da menjaju samo
+folder za svoj računar.
+
+**Provera u pilotu:** na stanici fotografisati probni slučaj, otvoriti ga u Sinoptiku na drugom računaru –
+panel *Fotografije (n)* pokazuje sve snimke po delovima; dvoklik otvara fotografiju u Windows pregledaču.
+
 ## 7. Ograničenja
 
 - SQLite u deljenom folderu je predviđen za malo odeljenje (do ~10 istovremenih korisnika). Za više korisnika

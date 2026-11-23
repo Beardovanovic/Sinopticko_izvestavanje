@@ -1,0 +1,231 @@
+"""'Fotografije' tab: grossing photos of the open case, read from the share (v0.30).
+
+The folder is listed and thumbnails are made in a background thread, so a slow share never freezes the window.
+Double click opens the photo in the Windows viewer. Nothing is written to the share.
+"""
+from __future__ import annotations
+
+from pathlib import Path
+
+from PySide6.QtCore import QObject, QRunnable, QSize, Qt, QThreadPool, QUrl, Signal
+from PySide6.QtGui import QDesktopServices, QIcon, QImage, QImageReader, QPixmap
+from PySide6.QtWidgets import (QDialog, QDialogButtonBox, QFileDialog, QFormLayout, QHBoxLayout, QLabel,
+                               QLineEdit, QListView, QListWidget, QListWidgetItem, QMessageBox, QPushButton,
+                               QRadioButton, QStyle, QVBoxLayout, QWidget)
+
+from .. import photos as P
+
+THUMB = 160
+
+
+class _Signals(QObject):
+    listed = Signal(int, object, object)      # token, folder, [Photo]
+    thumb = Signal(int, int, QImage)          # token, index, image
+
+
+class _Job(QRunnable):
+    def __init__(self, token: int, root: str, case_number: str, sig: _Signals):
+        super().__init__()
+        self.token, self.root, self.case_number, self.sig = token, root, case_number, sig
+
+    def run(self):
+        folder, items = P.find_photos(self.root, self.case_number)
+        self.sig.listed.emit(self.token, folder, items)
+        for i, ph in enumerate(items):
+            if ph.video:
+                continue
+            r = QImageReader(str(ph.path))
+            r.setAutoTransform(True)                  # EXIF orientation from the camera
+            size = r.size()
+            if size.isValid():
+                r.setScaledSize(size.scaled(THUMB, THUMB, Qt.KeepAspectRatio))
+            img = r.read()
+            if not img.isNull():
+                self.sig.thumb.emit(self.token, i, img)
+
+
+class PhotoPanel(QWidget):
+    """Shows the photos for one case number. `count_changed(n)` lets the window update the tab title."""
+    count_changed = Signal(int)
+    change_folder = Signal()
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.root: str | None = None
+        self.case_number = ""
+        self.folder: Path | None = None
+        self._token = 0
+        self._pool = QThreadPool(self)
+        self._pool.setMaxThreadCount(1)
+        self._sig = _Signals(self)
+        self._sig.listed.connect(self._on_listed)
+        self._sig.thumb.connect(self._on_thumb)
+        lay = QVBoxLayout(self)
+        lay.setContentsMargins(0, 0, 0, 0)
+        self.head = QLabel()
+        self.head.setWordWrap(True)
+        self.head.setTextInteractionFlags(Qt.TextSelectableByMouse)
+        self.open_btn = QPushButton("Otvori folder")
+        self.open_btn.setToolTip("Otvara folder slučaja u Windows Exploreru")
+        self.open_btn.clicked.connect(self.open_folder)
+        self.reload_btn = QPushButton("Osveži")
+        self.reload_btn.clicked.connect(self.reload)
+        self.folder_btn = QPushButton("Folder fotografija…")
+        self.folder_btn.setToolTip("Promena foldera odakle se čitaju fotografije")
+        self.folder_btn.clicked.connect(self.change_folder.emit)
+        lay.addWidget(self.head)                # narrow left column: text on its own line, buttons below
+        top = QHBoxLayout()
+        top.addWidget(self.reload_btn)
+        top.addWidget(self.folder_btn)
+        top.addWidget(self.open_btn)
+        top.addStretch(1)
+        lay.addLayout(top)
+        self.view = QListWidget()
+        self.view.setViewMode(QListView.IconMode)
+        self.view.setResizeMode(QListView.Adjust)
+        self.view.setMovement(QListView.Static)
+        self.view.setIconSize(QSize(THUMB, THUMB))
+        self.view.setGridSize(QSize(THUMB + 24, THUMB + 48))
+        self.view.setWordWrap(True)
+        self.view.setSpacing(4)
+        self.view.itemActivated.connect(self._open_item)
+        self.view.itemDoubleClicked.connect(self._open_item)
+        lay.addWidget(self.view, 1)
+        self._placeholder = self.style().standardIcon(QStyle.SP_FileIcon)
+        self._video = self.style().standardIcon(QStyle.SP_MediaPlay)
+        self._show_state()
+
+    # ---------------------------------------------------------------- public
+    def set_root(self, root: str | None):
+        self.root = root or None
+        self.reload()
+
+    def set_case(self, case_number: str):
+        case_number = (case_number or "").strip()
+        if case_number != self.case_number:
+            self.case_number = case_number
+            self.reload()
+
+    def reload(self):
+        self._token += 1
+        self.view.clear()
+        self.folder = None
+        self.open_btn.setEnabled(False)
+        if not self.root:
+            self._show_state("Folder makroskopskih fotografija nije podešen "
+                             "(Podešavanja → Folder makroskopskih fotografija…).")
+            return
+        if not self.case_number:
+            self._show_state("Unesite broj slučaja.")
+            return
+        if P.parse_case_number(self.case_number) is None:
+            self._show_state(f"Broj slučaja „{self.case_number}” nije u obliku 1234/26 – fotografije se ne traže.")
+            return
+        self._show_state("Tražim fotografije…")
+        self._pool.start(_Job(self._token, self.root, self.case_number, self._sig))
+
+    def open_folder(self):
+        if self.folder is not None:
+            QDesktopServices.openUrl(QUrl.fromLocalFile(str(self.folder)))
+
+    # ---------------------------------------------------------------- internals
+    def _show_state(self, text: str = "", n: int = 0):
+        self.head.setText(text)
+        self.count_changed.emit(n)
+
+    def _on_listed(self, token, folder, items):
+        if token != self._token:
+            return
+        self.folder = folder
+        self.open_btn.setEnabled(folder is not None)
+        if folder is None:
+            expected = P.candidate_folders(self.root, self.case_number)
+            self._show_state(f"Nema fotografija – folder {expected[0] if expected else ''} ne postoji.")
+            return
+        for ph in items:
+            li = QListWidgetItem(self._video if ph.video else self._placeholder, ph.caption)
+            li.setData(Qt.UserRole, str(ph.path))
+            li.setToolTip(f"{ph.path.name}\n{ph.taken}")
+            self.view.addItem(li)
+        more = " (prikazano prvih %d)" % P.MAX_FILES if len(items) >= P.MAX_FILES else ""
+        self._show_state(f"{len(items)} u folderu {folder}{more}" if items else f"Folder {folder} je prazan.",
+                         len(items))
+
+    def _on_thumb(self, token, i, img):
+        if token == self._token and i < self.view.count():
+            self.view.item(i).setIcon(QIcon(QPixmap.fromImage(img)))
+
+    def _open_item(self, li):
+        QDesktopServices.openUrl(QUrl.fromLocalFile(li.data(Qt.UserRole)))
+
+
+class PhotoFolderDialog(QDialog):
+    """Where photos are read from: one folder for all computers (shared database, administrator) or a
+    different folder only on this computer (e.g. another share, a test folder, a drive letter)."""
+
+    def __init__(self, shared: str | None, local: str | None, can_shared: bool, parent=None):
+        super().__init__(parent)
+        self.setWindowTitle("Folder makroskopskih fotografija")
+        self.shared, self.local = shared or "", local or ""
+        lay = QVBoxLayout(self)
+        info = QLabel(f"Zajednički folder (svi računari): <b>{self.shared or 'nije podešen'}</b><br>"
+                      f"Samo ovaj računar: <b>{self.local or '–'}</b><br>"
+                      "Raspored: <code>&lt;folder&gt;\\2026\\1234-26\\1234-26_1_01.jpg</code>. "
+                      "Program samo čita fotografije.")
+        info.setWordWrap(True)
+        lay.addWidget(info)
+        form = QFormLayout()
+        self.path = QLineEdit(self.local or self.shared)
+        self.path.setPlaceholderText(r"\\SERVER\Makroskopija")
+        browse = QPushButton("Izaberi…")
+        browse.clicked.connect(self._browse)
+        row = QHBoxLayout()
+        row.addWidget(self.path, 1)
+        row.addWidget(browse)
+        form.addRow("Folder:", row)
+        lay.addLayout(form)
+        self.r_shared = QRadioButton("Za sve računare (čuva se u zajedničkoj bazi)")
+        self.r_local = QRadioButton("Samo za ovaj računar")
+        self.r_shared.setEnabled(can_shared)
+        if not can_shared:
+            self.r_shared.setToolTip("Zajednički folder menja administrator.")
+        (self.r_shared if can_shared and not self.local else self.r_local).setChecked(True)
+        lay.addWidget(self.r_shared)
+        lay.addWidget(self.r_local)
+        self.reset_btn = QPushButton("Ukloni podešavanje za ovaj računar (koristi zajednički folder)")
+        self.reset_btn.setEnabled(bool(self.local))
+        self.reset_btn.clicked.connect(self._reset_local)
+        lay.addWidget(self.reset_btn)
+        bb = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
+        bb.accepted.connect(self._ok)
+        bb.rejected.connect(self.reject)
+        lay.addWidget(bb)
+        self.result_scope: str | None = None        # "shared" | "local" | "reset"
+        self.result_path: str | None = None
+
+    def _browse(self):
+        d = QFileDialog.getExistingDirectory(self, "Folder makroskopskih fotografija", self.path.text() or "")
+        if d:
+            self.path.setText(str(Path(d)))
+
+    def _reset_local(self):
+        self.result_scope, self.result_path = "reset", None
+        self.accept()
+
+    def _ok(self):
+        path = self.path.text().strip()
+        if not path:
+            QMessageBox.warning(self, self.windowTitle(), "Unesite folder.")
+            return
+        err = P.check_root(path)
+        if err and QMessageBox.question(self, self.windowTitle(),
+                                        f"{err}\nSačuvati ipak (npr. server trenutno nije uključen)?") != QMessageBox.Yes:
+            return
+        shared = self.r_shared.isChecked()
+        if shared and len(path) > 1 and path[1] == ":" and QMessageBox.question(
+                self, self.windowTitle(),
+                f"{path} je lokalni ili mapirani disk. Ostali računari ga možda ne vide pod istim slovom.\n"
+                "Bolje je pun mrežni naziv (\\\\SERVER\\Makroskopija). Sačuvati ipak?") != QMessageBox.Yes:
+            return
+        self.result_scope, self.result_path = ("shared" if shared else "local"), str(Path(path))
+        self.accept()

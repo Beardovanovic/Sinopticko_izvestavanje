@@ -22,6 +22,8 @@ from ..calculators import EXT_KEY
 from ..engine import CATEGORY_ORDER, EXCLUDED_KEY, Protocol
 from .form import ProtocolForm
 from .notes import NotePanel
+from .photos import PhotoFolderDialog, PhotoPanel
+from .. import photos as photo_files
 from .auth_dialogs import BackupDialog, ChangePasswordDialog, LoginDialog, UsersDialog, confirm_password
 
 STATUS_LABEL = {"draft": "nacrt", "final": "finalizovan"}
@@ -190,6 +192,7 @@ class MainWindow(QMainWindow):
         smenu = QMenu(self)
         smenu.addAction("Folder sa CAP protokolima (.docx)…", self.choose_cap_folder)
         smenu.addAction("Rezervne kopije…", self.show_backups)
+        smenu.addAction("Folder makroskopskih fotografija…", self.choose_photo_folder)
         self.a_database = smenu.addAction("Baza podataka…", self.show_database)
         self.a_users = smenu.addAction("Korisnici…", self.show_users)
         smenu.addSeparator()
@@ -226,16 +229,35 @@ class MainWindow(QMainWindow):
         self.case_list = QListWidget()
         self.case_list.itemActivated.connect(self._open_from_list)
         self.case_list.itemClicked.connect(self._open_from_list)
+        ll.setContentsMargins(4, 4, 4, 0)
         ll.addWidget(QLabel("<b>Slučajevi</b>"))
         ll.addWidget(self.search)
         ll.addWidget(self.case_list, 1)
-        split.addWidget(left)
+        # left third: cases on top (1/3), grossing photos of the open case below (2/3) – v0.30
+        self.photo_panel = PhotoPanel()
+        self.photo_panel.set_root(self._photo_root())
+        self.photo_panel.count_changed.connect(self._photo_count)
+        self.photo_panel.change_folder.connect(self.choose_photo_folder)
+        pbox = QWidget()
+        pl = QVBoxLayout(pbox)
+        pl.setContentsMargins(4, 4, 4, 4)
+        self.photo_title = QLabel("<b>Fotografije</b>")
+        pl.addWidget(self.photo_title)
+        pl.addWidget(self.photo_panel, 1)
+        self.left_split = QSplitter(Qt.Vertical)
+        self.left_split.addWidget(left)
+        self.left_split.addWidget(pbox)
+        self.left_split.setStretchFactor(0, 1)
+        self.left_split.setStretchFactor(1, 2)
+        self.left_split.setSizes([280, 560])
+        split.addWidget(self.left_split)
 
         # --- center: meta + form
         center = QWidget()
         cl = QVBoxLayout(center)
         meta = QFormLayout()
         self.f_case = QLineEdit(placeholderText="npr. 1234/26")
+        self.f_case.setMinimumWidth(120)
         self.f_pid = QLineEdit(placeholderText="Broj istorije / ID pacijenta")
         self.f_path = QLineEdit(self.user.display if self.user else self.settings.value("pathologist", ""))
         if self.user is not None:
@@ -344,9 +366,10 @@ class MainWindow(QMainWindow):
         self.right_tabs = right
         self._patient_timer = QTimer(self, singleShot=True, interval=500)
         self._patient_timer.timeout.connect(self.refresh_patient_cases)
+        self._patient_timer.timeout.connect(self.refresh_photos)
         split.addWidget(right)
 
-        split.setSizes([260, 700, 540])
+        split.setSizes([500, 560, 440])          # left third: cases + photos
         self._preview_timer = QTimer(self, singleShot=True, interval=150)
         self._preview_timer.timeout.connect(self.update_preview)
 
@@ -549,6 +572,7 @@ class MainWindow(QMainWindow):
         self._apply_status()
         self.case_list.clearSelection()
         self.refresh_patient_cases()
+        self.refresh_photos()
         self.f_case.setFocus()
 
     def _protocol_changed(self, _idx) -> bool:
@@ -879,6 +903,35 @@ class MainWindow(QMainWindow):
             self.patient_list.addItem(li)
         self.right_tabs.setTabText(2, f"Pacijent ({len(rows)})" if rows else "Pacijent")
 
+    # ------------------------------------------------------------ grossing photos (v0.30)
+    def refresh_photos(self):
+        self.photo_panel.set_case(self.f_case.text())
+
+    def _photo_count(self, n: int):
+        self.photo_title.setText(f"<b>Fotografije ({n})</b>" if n else "<b>Fotografije</b>")
+
+    def _photo_root(self) -> str | None:
+        """Folder on this computer (if set) wins over the department folder in the shared database."""
+        return self.settings.value(photo_files.SETTING_KEY, "") or self.db.setting(photo_files.SETTING_KEY)
+
+    def choose_photo_folder(self):
+        dlg = PhotoFolderDialog(self.db.setting(photo_files.SETTING_KEY), self.settings.value(photo_files.SETTING_KEY, ""),
+                                can_shared=self.user is None or self.user.can("manage"), parent=self)
+        if dlg.exec() != PhotoFolderDialog.Accepted or not dlg.result_scope:
+            return
+        if dlg.result_scope == "shared":
+            self.db.set_setting(photo_files.SETTING_KEY, dlg.result_path)
+            self.settings.remove(photo_files.SETTING_KEY)
+            msg = f"Folder fotografija za sve računare: {dlg.result_path}"
+        elif dlg.result_scope == "local":
+            self.settings.setValue(photo_files.SETTING_KEY, dlg.result_path)
+            msg = f"Folder fotografija na ovom računaru: {dlg.result_path}"
+        else:
+            self.settings.remove(photo_files.SETTING_KEY)
+            msg = "Koristi se zajednički folder fotografija."
+        self.photo_panel.set_root(self._photo_root())
+        self.statusBar().showMessage(msg, 5000)
+
     def _patient_pick(self, li, _prev=None):
         if li is not None:
             self.patient_view.setPlainText(self.db.full_report(li.data(Qt.UserRole)))
@@ -1008,6 +1061,7 @@ class MainWindow(QMainWindow):
         self.dirty = False
         self._apply_status()
         self.refresh_patient_cases()
+        self.refresh_photos()
 
     def closeEvent(self, e):
         if self._locked or self._confirm_discard():
