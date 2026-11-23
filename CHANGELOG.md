@@ -8,6 +8,14 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.28.1 — Diktiranje: češći prikaz uživo, slabije grafičke kartice (2026-11-23)
+
+- Tekst uživo se osvežava na **0,5 s** umesto na 1 s (prozor uživo 15 s umesto 25 s). Na sporijem računaru sledeći
+  prikaz kreće čim prethodni završi. Konačni tekst i dalje daje `whisper-large-v3`, isto kao do sada.
+- **Slabije grafičke kartice:** modeli se na kartici učitavaju kao `int8_float16` (~2,5 GB memorije kartice za oba
+  umesto ~4,6 GB). Ako kartica nema dovoljno memorije ili nedostaju CUDA biblioteke (cuBLAS/cuDNN), diktiranje samo
+  pređe na procesor, bez greške korisniku.
+
 ## v0.28.0 — Diktiranje makroskopskog opisa i CAP objašnjenja za sve protokole (2026-11-23)
 
 ### Diktiranje
