@@ -8,7 +8,7 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
-## Nije objavljeno — Windows CI i prenosiva verzija
+## v0.27.2 — Windows CI, prenosiva verzija i sitne ispravke (2026-11-23)
 
 - **GitHub Actions (Windows, Python 3.14)** posle svakog push-a: instalira pakete sa `sqlcipher3-wheels`, proverava da
   je šifrovanje dostupno, pušta sve testove (nijedan ne sme biti preskočen) i pravi prenosivu verziju kao artefakt
@@ -17,7 +17,9 @@ git switch -c moja-grana origin/release/v0.5
   paketi, `Sinoptik.bat`, `Sinoptik (sa konzolom).bat`, `provera_mreze.bat`, `server_task.bat`, `PILOT.md`,
   `REGISTAR.md`, `PROCITAJ.txt`. Qt bez Designer-a, QML/Quick i prevoda (~86 MB umesto ~219 MB). Uključen je i
   `python-docx` (CAP napomene iz .docx). Pre arhiviranja se proverava njenim Python-om (`tools/portable/smoke_test.py`).
-- `provera_mreze.bat` u prenosivoj verziji radi i sa putanjama sa razmacima.
+- `provera_mreze.bat` radi i sa putanjama sa razmacima (npr. `"\\SERVER\Test Bojan"`), i u prenosivoj verziji i uz
+  `Sinoptik.exe`; završna `\` u putanji više ne kvari navodnike.
+- Dijagnostika: red „Rezervne kopije” više ne ponavlja naziv („Rezervne kopije: Rezervne kopije: …”).
 - **Provera verzije Python-a** (`tools/check_python.py`): build pada odmah ako se koristi Python 3.15+ dok
   `sqlcipher3-wheels` nema gotov paket za tu verziju (problem iz v0.27.1); CI proverava i da je 3.15 zaista odbijen.
 
