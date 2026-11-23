@@ -1,0 +1,50 @@
+{
+ "protocol": "esophagus",
+ "cap_file": "Esophagus_4.2.0.1.REL_CAPCP.docx",
+ "status": "nacrt – čeka stručnu proveru",
+ "notes": {
+  "A": {
+   "title": "Primena protokola",
+   "text": "- Protokol važi za: sve karcinome **jednjaka**; karcinome koji zahvataju **EGJ** sa centrom **≤ 2 cm** u proksimalnom želucu/kardiji; i dobro diferentovane **NET** jednjaka (G1–G3; stadijumske grupe se ne koriste – toliko su retki da poseban sistem nije opravdan).\n- Ne važi za: tumore EGJ sa centrom > 2 cm u želucu i tumore kardije bez zahvatanja EGJ (protokol za želudac), limfome, GIST i sarkome."
+  },
+  "B": {
+   "title": "Lokalizacija",
+   "text": "- Navesti lokalizaciju u jednjaku (cervikalni, gornji, srednji, donji torakalni, abdominalni) i odnos prema **makroskopskom EGJ** (mesto gde tubularni jednjak prelazi u želudac, mereno od vrha želudačnih nabora). Cervikalni karcinomi se stadijumiraju kao gornji torakalni; abdominalni jednjak pripada donjem torakalnom.\n- Makroskopski EGJ često ne odgovara skvamokolumnarnom spoju (žlezdana sluznica u distalnom jednjaku). Tačnu lokalizaciju po anatomskim granicama patolog često ne može odrediti na resekciji.\n- Kod tumora EGJ zabeležiti najveću uzdužnu dimenziju, udaljenost **centra** tumora od EGJ i udeo tumora u jednjaku i želucu.\n- **Siewertova** klasifikacija adenokarcinoma EGJ: **tip I** – distalni jednjak (sa ili bez infiltracije EGJ odozgo); **tip II** – pravi karcinom kardije; **tip III** – subkardijalni karcinom želuca koji infiltriše EGJ odozdo. Po AJCC 8, tumori EGJ sa centrom u proksimalnih 2 cm kardije stadijumiraju se kao **jednjak** (svi tip I i deo tip II); centar > 2 cm distalno – kao **želudac**."
+  },
+  "C": {
+   "title": "Histološki tip",
+   "text": "- Preporučuje se klasifikacija **SZO**; protokol obuhvata i dobro diferentovane NET jednjaka (izuzetno retki).\n- U svetu preovlađuje **skvamozni** karcinom, ali u zapadnim zemljama raste učestalost **adenokarcinoma** jednjaka i EGJ (u SAD danas više od polovine). Adenoidno-cistični i mukoepidermoidni karcinom (kao u pljuvačnim žlezdama) su retki.\n- TNM stadijumske grupe uključuju **gradus i histološki tip**; mešani tipovi (npr. adenoskvamozni) stadijumiraju se po grupama za **skvamozni** karcinom."
+  },
+  "D": {
+   "title": "Histološki gradus",
+   "text": "- **Skvamozni karcinom**: G1 – dobro, G2 – umereno, G3 – slabo diferentovan/nediferentovan, GX. Pri neujednačenosti beleži se **najviši** gradus. Izbegavati gradus „nediferentovan”; ako se ne može razrešiti, stadijumirati kao **G3 skvamozni**.\n- **Adenokarcinom**: predlaže se gradiranje prema udelu žlezda: **G1** – dobro diferentovan (> 95 % žlezda); **G2** – umereno (50–95 %); **G3** – slabo (≤ 49 %); **GX** – ne može se proceniti.\n- Za stadijum se svi **nediferentovani** karcinomi tretiraju kao G3 skvamozni. Sitnoćelijski i krupnoćelijski NEC se obično ne gradiraju (visokog su gradusa); mukoepidermoidni i adenoidno-cistični se obično ne gradiraju. **NET** se gradiraju po SZO klasifikaciji digestivnih NET."
+  },
+  "E": {
+   "title": "Proširenost tumora",
+   "text": "- Za registar se **Barrettov jednjak sa displazijom visokog stepena** u resekciji prijavljuje kao karcinom in situ.\n- Invaziju lamine proprie kod žlezdanih neoplazmi je teško proceniti. U Barrettovom jednjaku **muscularis mucosae je često udvojena i zadebljala** – invaziju ovog sloja ne tumačiti kao invaziju muscularis propriae. Muscularis mucosae varira od retkih snopova u cervikalnom do zadebljale mrežaste strukture u distalnom jednjaku.\n- Limfni sudovi postoje u svim slojevima (i lamini propriji), najgušće u submukozi; uzdužni submukozni pleksus omogućava širenje nezavisno od dubine. Mogu postojati **„skip” lezije** – kod više odvojenih lezija dužina se meri od vrha najviše do dna najniže, uz sufiks **(m)**. Dužina tumora može predvideti nodalnu bolest kod ranog i srednjeg stadijuma."
+  },
+  "F": {
+   "title": "Efekat terapije",
+   "text": "- Odgovor tumora na prethodnu hemio- ili radioterapiju treba navesti; modifikovana Ryanova shema ima dobru ponovljivost i prognostički značaj (kod rektuma). Predlaže se (modifikovana Ryanova) skala regresije:\n  - **0** – nema vijabilnih ćelija karcinoma (kompletan odgovor);\n  - **1** – pojedinačne ćelije ili retke male grupe ćelija (skoro kompletan odgovor);\n  - **2** – rezidualni karcinom sa jasnom regresijom, ali više od pojedinačnih ćelija/retkih grupa (delimičan odgovor);\n  - **3** – opsežan rezidualni karcinom bez jasne regresije (slab ili nikakav odgovor).\n- Velika jezera **acelularnog mucina** posle hemioradioterapije **ne smatrati** rezidualnim tumorom.\n- Protokol ne isključuje druge sisteme procene odgovora."
+  },
+  "G": {
+   "title": "Margine",
+   "text": "- Margine: **proksimalna, distalna i radijalna** (adventicijalna mekotkivna margina najbliža najdubljem prodoru). Proksimalna i distalna mogu se uzorkovati **en face** (paralelno) ili **upravno** – izabrati orijentaciju koja najjasnije pokazuje status.\n- Ako su margine slobodne, izmeriti udaljenost do najbliže. Proksimalnu i distalnu proceniti i na **Barrettov jednjak** i skvamoznu/žlezdanu displaziju. Korisno je obojiti najbližu marginu i to navesti u makroskopskom opisu."
+  },
+  "H": {
+   "title": "TNM i prognostičke grupe",
+   "text": "- Preporučuje se AJCC/UICC TNM sistem za karcinom jednjaka.\n- pT zahteva resekciju primarnog tumora (ili biopsiju dovoljnu za najvišu pT kategoriju), pN uklanjanje čvorova dovoljno za potvrdu metastaze, a pM mikroskopski pregled udaljene lezije. Patološki stadijum se može dodeliti i bez potpunog uklanjanja tumora ako se mikroskopski potvrde najviše T i N kategorije ili M1.\n- **Deskriptori**: sufiks **(m)** – više primarnih tumora u istom organu; prefiks **y** – posle neoadjuvantne terapije (opisuje tumor u tom trenutku, ne pre terapije); **r** – recidiv posle perioda bez bolesti; **a** – stadijum na obdukciji.\n- Po AJCC 8, prefiks **y menja stadijumsku grupu**.\n- **T**: pTis – displazija visokog stepena (maligne ćelije ograničene bazalnom membranom); pT1a – lamina propria ili muscularis mucosae; pT1b – submukoza; pT2 – muscularis propria; pT3 – adventicija; **pT4a** – pleura, perikard, vena azygos, dijafragma ili peritoneum; **pT4b** – druge susedne strukture (aorta, telo pršljena, disajni put).\n- **N**: medijastinalna limfadenektomija obično daje ≥ 7 čvorova; minimalan broj nije utvrđen – periezofagealno tkivo temeljno disecirati. Posle terapije čvorovi mogu biti fibrozni/atrofični; čvorovi sa **acelularnim mucinom nisu pozitivni**. Citokeratinska bojenja mogu pomoći, ali uz morfologiju.\n- **Prognostičke grupe** su odvojene za **skvamozni** karcinom i **adenokarcinom**, a posebna je i za stanje **posle neoadjuvantne terapije** (ypTNM ima drugačiji značaj od pTNM).\n- Kod skvamoznog karcinoma lokalizacija (prema **centru** tumora) ulazi u grupu: **gornji** – od cervikalnog jednjaka do donje ivice v. azygos; **srednji** – do donje ivice donje plućne vene; **donji** – do želuca, uključujući EGJ.\n- **LVI** (limfna, vaskularna ili limfovaskularna invazija) po AJCC/UICC ne menja T kategoriju, osim ako nije deo njene definicije."
+  },
+  "I": {
+   "title": "Regionalni limfni čvorovi",
+   "text": "- Regionalni čvorovi se protežu od periezofagealnih cervikalnih (za cervikalni jednjak) do **celijačnih** (za distalni jednjak).\n- **Broj** pozitivnih čvorova je dosledan nezavisni prognostički faktor: **N0** – nijedan; **N1** – 1–2; **N2** – 3–6; **N3** – ≥ 7. **Ekstranodalno širenje** izdvaja podgrupu sa posebno lošom prognozom."
+  },
+  "J": {
+   "title": "Dodatni nalazi",
+   "text": "- Većina adenokarcinoma jednjaka nastaje u **Barrettovom jednjaku** – zameni pločastog epitela metaplastičnim cilindričnim zbog gastroezofagealnog refluksa.\n- Iako cilindrični epitel može ličiti na oksintičnu ili kardijalnu sluznicu, u SAD se kao Barrettov jednjak dijagnostikuje samo **specijalizovani cilindrični epitel sa peharastim ćelijama** (nosi značajan rizik); sporno je da li definiciju treba proširiti i na epitel bez peharastih ćelija."
+  }
+ },
+ "provera": {
+  "E": "„skip” lezije (preskočne lezije)."
+ }
+}

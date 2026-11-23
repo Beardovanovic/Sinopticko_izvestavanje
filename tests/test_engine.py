@@ -1212,6 +1212,9 @@ SERBIAN_NOTES = [
     "centralnervoussystem_bx_res", "thyroid", "appendix_net", "adrenal", "colorectal_net",
     "duodamp_net", "jejunum_ileum_net", "panc_endo", "paragang_pheochrom", "pituitary_net",
     "stomach_net", "cp_biomarker_thyroid_2016_v1001",
+    "stomach", "small_int", "gist_bx", "cp_gastric_her2biomarker17_1001", "bileductph", "panc_exo",
+    "bileductih", "liver_hcc", "gist_bmk", "gallbladder", "gist", "esophagus", "bileductde",
+    "colorectal_bmk", "colorectal_bx", "appendix", "anus", "ampulla", "anus_bx_tde",
 ]
 
 

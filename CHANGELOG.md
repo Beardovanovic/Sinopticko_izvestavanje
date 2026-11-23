@@ -18,6 +18,9 @@ git switch -c moja-grana origin/release/v0.5
 - Druga serija (CNS, endokrini i NET): CNS, štitasta žlezda, NET apendiksa, nadbubreg, NET kolorektuma,
   NET duodenuma i ampule, NET jejunuma i ileuma, endokrini pankreas, paragangliom/feohromocitom,
   PitNET hipofize, NET želuca, biomarkeri štitaste žlezde.
+- Treća serija (gastrointestinalni): želudac, tanko crevo, GIST biopsija, HER2 želuca, perihilarni,
+  intrahepatični i distalni žučni putevi, egzokrini pankreas, HCC jetre, GIST biomarkeri, žučna kesa, GIST,
+  jednjak, kolorektalni biomarkeri, kolorektalna biopsija, apendiks, anus (resekcija i ekscizija), Vaterova ampula.
 
 ## Nije objavljeno — Windows CI i prenosiva verzija
 

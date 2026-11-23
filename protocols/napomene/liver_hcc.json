@@ -1,0 +1,42 @@
+{
+ "protocol": "liver_hcc",
+ "cap_file": "Liver.HCC_4.3.0.0.REL_CAPCP.docx",
+ "status": "nacrt – čeka stručnu proveru",
+ "notes": {
+  "A": {
+   "title": "Primena protokola",
+   "text": "- Protokol važi samo za resekcije jetre sa **hepatocelularnim karcinomom (HCC)**, uključujući **fibrolamelarni** karcinom.\n- Ne koristi se za intrahepatični holangiokarcinom (poseban TNM), kombinovani HCC-holangiokarcinom, sarkome i metastaze."
+  },
+  "B": {
+   "title": "Histološki tip",
+   "text": "- Preporučuje se modifikovana klasifikacija **SZO**. U SAD skoro 70 % primarnih malignih tumora jetre su HCC.\n- **Fibrolamelarni karcinom** ima karakterističnu morfologiju i javlja se uglavnom kod mladih odraslih. **CK7 i CD68** su pozitivni u gotovo svim, ali nisu specifični (pozitivni i u delu klasičnog HCC). Raniji podaci o povoljnijem ishodu nisu potvrđeni – ishod je sličan klasičnom HCC u necirotičnoj jetri.\n- Fibrolamelarni karcinom ima deleciju od oko 400 bp na hromozomu 19 sa fuzijom ***DNAJB1-PRKACA*** (80–100 % slučajeva, ne javlja se u klasičnom HCC); dokazuje se **RT-PCR** ili **FISH** (break-apart) – korisno kod graničnih slučajeva.\n- **Skirozni i sarkomatoidni** HCC su posebno navedeni u AJCC 8, ali ih SZO smatra varijantama HCC, a ne zasebnim entitetima."
+  },
+  "C": {
+   "title": "Histološki gradus",
+   "text": "- Postoje različiti sistemi (Edmondson-Steiner – prema jedrima; SZO – prema diferencijaciji). AJCC 8 preporučuje četvorostepeni:\n  - **G1** – dobro diferentovan: liči na normalnu jetru, minimalna do blaga atipija, ograničen gubitak retikulina, relativno tanke ploče;\n  - **G2** – umereno: debele ploče, blaga do umerena atipija, izraženiji gubitak retikulina;\n  - **G3** – slabo: izražena atipija i/ili visoka mitotska aktivnost; hepatocelularna priroda morfološki ne mora biti očigledna;\n  - **G4** – nediferentovan: retko se koristi, za tumore bez očigledne hepatocelularne ili druge diferencijacije – bolje ih je nazvati **nediferentovanim karcinomom** nego HCC.\n- Mogu se koristiti i drugi sistemi – **navesti koji**. Kod više tumora navodi se **najlošiji** gradus.\n- Gradus je povezan sa veličinom, kliničkom slikom i učestalošću metastaza i u mnogim studijama je nezavisan prediktor ishoda."
+  },
+  "D": {
+   "title": "Karakteristike tumora: lokalizacija, žarišnost, uzorkovanje, odgovor na terapiju",
+   "text": "- Segmentnu lokalizaciju na resekciji često nije moguće odrediti – najbolje je da je navede hirurg; inače navesti desni/levi režanj.\n- Uzeti preseke iz svakog većeg čvora i reprezentativne iz manjih. Kod više tumora, veličinu i parametre navesti za **5 najvećih**, a za ostale raspon veličina i lokalizaciju; razlike među čvorovima (diferencijacija, satelitoza, LVI, margine) mogu se navesti opcionalno ili u komentaru.\n- Uzorkovati i **cirotične čvorove** primetno veće od okolnih (mogu imati displaziju). Za stadijum su **satelitski čvorovi, multifokalni primarni HCC i intrahepatične metastaze** – višestruki tumori.\n- **Posle RFA ili TACE**: obim nekroze pomaže korelaciji sa radiološkim smanjenjem stadijuma; prag nekroze koji predviđa ishod nije poznat i nema čvrstih smernica. Tumore **do 2 cm** pregledati u celosti; kod većih – dodatni presek **na svaki 1 cm**, uz uzorkovanje periferije i vijabilnih zona. Ukupna nekroza se određuje makroskopski i mikroskopski, za do 5 najvećih čvorova; za stadijum se koristi samo **veličina vijabilnog tumora**.\n- **Satelitoza** (UNOS zahteva prijavu kod eksplantata): po ICCR – HCC čvor manji od primarnog, **unutar 2 cm** od njega, odvojen netumorskim tkivom. Tumor u krvnom sudu je vaskularna invazija, ne satelitoza."
+  },
+  "E": {
+   "title": "Invazija vena i malih krvnih sudova",
+   "text": "- Vaskularna invazija je makroskopska ili mikroskopska; makroskopsku obično prati i mikroskopska. Obe su povezane sa kraćim preživljavanjem posle resekcije. Češća je kod tumora > 5 cm i višestrukih tumora. **Tromb portne vene** treba navesti (nepovoljan).\n- **Mikroskopska vaskularna invazija**: tumor u prostoru obloženom endotelom, vidljiv samo mikroskopski – u kapsuli, nekapsularnim fibroznim septama ili okolnoj jetri. Potvrdu olakšava pripajanje tumora zidu ili prisustvo glatkog mišića/elastične lamine; elastično bojenje ili IHH za glatki mišić u teškim slučajevima, ali ne rutinski.\n- Ishod je možda lošiji sa većim brojem žarišta LVI, ali dalja podela prema obimu nije podržana podacima."
+  },
+  "F": {
+   "title": "Margine",
+   "text": "- Procena zavisi od načina i obima resekcije; konsultovati hirurga o kritičnim mestima. Velike površine transekcije: makroskopski pozitivne margine potvrditi mikroskopski; ako su slobodne, ciljano uzorkovati deo najbliži tumoru (ponekad dovoljno nasumično uzorkovanje).\n- Navesti udaljenost tumora od margine (kod više tumora – najbližeg). Tumor **≤ 1 mm** od margine možda nosi veći rizik od recidiva, ali više studija navodi da je za HCC dovoljna i minimalna margina."
+  },
+  "G": {
+   "title": "Patološki stadijum",
+   "text": "- AJCC/UICC TNM se primenjuje na HCC (ne na sarkome i metastaze jetre). T zavisi od **broja čvorova, veličine najvećeg i vaskularne invazije**; TNM ne razlikuje višestruke nezavisne primarne tumore od intrahepatičnih metastaza. Invazija **portne vene** je važan nepovoljan faktor i treba je navesti.\n- pT zahteva resekciju primarnog tumora (ili biopsiju dovoljnu za najvišu pT kategoriju), pN uklanjanje čvorova dovoljno za potvrdu metastaze, a pM mikroskopski pregled udaljene lezije. Patološki stadijum se može dodeliti i bez potpunog uklanjanja tumora ako se mikroskopski potvrde najviše T i N kategorije ili M1.\n- **Deskriptori**: sufiks **(m)** – više primarnih tumora u istom organu; prefiks **y** – posle neoadjuvantne terapije (opisuje tumor u tom trenutku, ne pre terapije); **r** – recidiv posle perioda bez bolesti; **a** – stadijum na obdukciji.\n- Tumori **≤ 2 cm** su T1 bez obzira na vaskularnu invaziju (nije pokazan njen nepovoljan uticaj). Kod lečenih tumora za T se koristi veličina **vijabilnog** tumora.\n- **pT1a** – solitaran ≤ 2 cm; **pT1b** – solitaran > 2 cm bez vaskularne invazije; **pT2** – solitaran > 2 cm sa vaskularnom invazijom ili višestruki, nijedan > 5 cm; **pT3** – višestruki, bar jedan > 5 cm; **pT4** – zahvatanje **velike grane** portne ili hepatične vene, direktna invazija susednih organa osim žučne kese, ili probijanje visceralnog peritoneuma.\n- **Velika vaskularna invazija**: grane glavne portne vene (desna ili leva, bez sektorskih i segmentnih), hepatične vene (desna, srednja, leva) ili glavne grane hepatične arterije (desna, leva). Zahvatanje falciformnog ili drugih ligamenata **nije** T4; direktna invazija **dijafragme** jeste T4.\n- **Regionalni čvorovi**: hilusni, hepatoduodenalnog ligamenta, donji frenični, kavalni, duž zajedničke hepatične arterije i portne vene."
+  },
+  "H": {
+   "title": "Dodatni nalazi",
+   "text": "- **Fibroza**: navesti obim (ciroza ili uznapredovala fibroza su nepovoljni). AJCC 8 preporučuje **Ishakov** sistem, mogu i Batts-Ludwig ili Metavir – navesti shemu i skalu.\n- **Displastični čvorovi**: displastični čvor **visokog stepena** je prekursor HCC; preporučuju se kriterijumi Međunarodne radne grupe (uz poznate teškoće i neslaganja posmatrača). Displastični čvor niskog stepena teško se razlikuje od velikog regenerativnog i ne mora se navoditi.\n- **Hepatocelularni adenom**: u necirotičnoj jetri HCC može nastati u adenomu – navesti veličinu i adenoma i HCC; za stadijum se koristi samo **veličina HCC**. Podtipizacija adenoma nije obavezna.\n- **Osnovna bolest jetre** (virusni hepatitis, hemohromatoza) – proceniti i, gde je primenljivo, gradirati i stadijumirati."
+  }
+ },
+ "provera": {
+  "D": "„satelitoza” (satellitosis); RFA – radiofrekventna ablacija, TACE – transarterijska hemoembolizacija."
+ }
+}

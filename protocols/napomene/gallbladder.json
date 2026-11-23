@@ -1,0 +1,55 @@
+{
+ "protocol": "gallbladder",
+ "cap_file": "Gallbladder_4.3.0.0.REL_CAPCP.docx",
+ "status": "nacrt – čeka stručnu proveru",
+ "notes": {
+  "A": {
+   "title": "Okultni karcinom u holecistektomiji",
+   "text": "- Karcinom se ponekad nađe tek pri patološkom pregledu žučne kese uklonjene laparoskopski, bez kliničke ili radiološke sumnje. Tada su moguće komplikacije rasipanje tumora duž laparoskopskog kanala ili intraabdominalna diseminacija – recidivi na mestu troakara opisani su u **do 17 %** slučajeva.\n- Ako se u takvom uzorku nađe **displazija**, pregledati **više preseka** da bi se isključila invazija."
+  },
+  "B": {
+   "title": "Histološki tip",
+   "text": "- Preporučuje se klasifikacija **SZO**, uz mogućnost drugih sistema."
+  },
+  "C": {
+   "title": "Histološki gradus",
+   "text": "- Predlaže se gradiranje adenokarcinoma prema udelu žlezda: **G1** – dobro diferentovan (> 95 % žlezda); **G2** – umereno (50–95 %); **G3** – slabo (≤ 49 %); **GX** – ne može se proceniti.\n- Tumori bez skvamozne ili žlezdane diferencijacije (**nediferentovani**) su u SZO 2010 bili G4, ali G4 nije u AJCC 8. Karcinom **prstenastih ćelija** je po dogovoru G3. Shema se ne primenjuje na podtipove adenokarcinoma i slabo diferentovani NEC.\n- Stadijum je najvažniji prognostički faktor, ali i gradus (naročito slaba diferencijacija) utiče na preživljavanje."
+  },
+  "D": {
+   "title": "Veličina invazivnog karcinoma uz intracističnu i mucinoznu cističnu neoplazmu",
+   "text": "- Invazivna komponenta u **intraholecističnoj papilarnoj neoplazmi** i **mucinoznoj cističnoj neoplazmi** može biti jednožarišna ili višežarišna. Kod višežarišne navesti veličinu najvećeg žarišta, zbirnu veličinu svih žarišta i/ili procenat invazivnog tumora u odnosu na makroskopsku veličinu (napomena I)."
+  },
+  "E": {
+   "title": "Limfovaskularna invazija",
+   "text": "- Invazija krvnih i/ili limfnih sudova je u nekim, ali ne svim studijama nepovoljan prognostički faktor."
+  },
+  "F": {
+   "title": "Perineuralna invazija",
+   "text": "- Perineuralna invazija je vrlo česta kod karcinoma žučne kese i u nekim studijama nepovoljna; povezana je sa širenjem na bilijarno stablo.\n- **Zamka**: kod **adenomiomatozne hiperplazije** duktalne strukture mogu zahvatati perineuralne prostore."
+  },
+  "G": {
+   "title": "Efekat terapije",
+   "text": "- Odgovor tumora na prethodnu hemio- ili radioterapiju treba navesti. Predlaže se (modifikovana Ryanova) skala regresije:\n  - **0** – nema vijabilnih ćelija karcinoma (kompletan odgovor);\n  - **1** – pojedinačne ćelije ili retke male grupe ćelija (skoro kompletan odgovor);\n  - **2** – rezidualni karcinom sa jasnom regresijom, ali više od pojedinačnih ćelija/retkih grupa (delimičan odgovor);\n  - **3** – opsežan rezidualni karcinom bez jasne regresije (slab ili nikakav odgovor).\n- Velika jezera **acelularnog mucina** posle hemioradioterapije **ne smatrati** rezidualnim tumorom.\n- Protokol ne isključuje druge sisteme procene odgovora.\n- Za **ypT** se koristi samo veličina/obim **vijabilnog** tumora (zbir vijabilnih žarišta), uz kombinovanu makroskopsku i mikroskopsku procenu.\n- Trostepena modifikacija bolje korelira sa ishodom: 0 – bez rezidualnog karcinoma; 1 – minimalni rezidualni karcinom (< 5 %); 2 – ≥ 5 % rezidualnog karcinoma."
+  },
+  "H": {
+   "title": "Margine",
+   "text": "- Potpuna resekcija sa negativnim marginama je najefikasnija terapija: petogodišnje preživljavanje je za oko **30 %** bolje kod **R0** nego kod mikroskopskog (**R1**) ili makroskopskog (**R2**) ostatka bolesti.\n- Obavezno navesti udaljenost od margine **cističnog voda**; opcionalno i od margine **parenhima jetre**."
+  },
+  "I": {
+   "title": "pTNM klasifikacija",
+   "text": "- Hirurška resekcija je najefikasnija terapija; prognoza zavisi od stadijuma, a nodalne metastaze ukazuju na lošiji ishod. Preporučuje se AJCC/UICC TNM (ne primenjuje se na karcinoide i sarkome). Karcinomi se stadijumiraju prema **dubini prodora kroz zid** i širenju na susedne organe; obim invazije obrnuto korelira sa preživljavanjem.\n- pT zahteva resekciju primarnog tumora (ili biopsiju dovoljnu za najvišu pT kategoriju), pN uklanjanje čvorova dovoljno za potvrdu metastaze, a pM mikroskopski pregled udaljene lezije. Patološki stadijum se može dodeliti i bez potpunog uklanjanja tumora ako se mikroskopski potvrde najviše T i N kategorije ili M1.\n- **Deskriptori**: sufiks **(m)** – više primarnih tumora u istom organu; prefiks **y** – posle neoadjuvantne terapije (opisuje tumor u tom trenutku, ne pre terapije); **r** – recidiv posle perioda bez bolesti; **a** – stadijum na obdukciji.\n- Formalni sistem regresije nije razvijen; posle neoadjuvantne terapije navesti bar polukvantitativnu procenu vijabilnog tumora.\n\n**T kategorija**\n- **pTis** obuhvata ćelije citološki iste kao invazivni karcinom, ali ograničene bazalnom membranom žlezde; obično se naziva **displazija visokog stepena**, a „karcinom in situ” se zadržava za registar. Napomena autora: pTis se uglavnom rezerviše za displaziju visokog stepena sa složenom arhitekturom (papilarnom ili tubulopapilarnom, npr. intraholecistična papilarna neoplazma). Neinvazivni papilarni tumori su pTis – pregledati **više preseka**. Displazija se često meša sa reaktivnim promenama zbog zapaljenja ili reparacije.\n- **Rokitansky-Aschoffovi (RA) sinusi**: teško je razlikovati širenje displastičnog epitela u RA sinuse od invazije. Za neinvazivno zahvatanje govore: veza invaginacija sa površinom lumena, normalan bilijarni epitel pomešan sa neoplastičnim, zgusnuta žuč u dugim proširenim prostorima i odsustvo invazije snopova glatkog mišića. Zahvatanje RA sinusa je opisano kao **nezavisan nepovoljan** faktor.\n- **pT1a** – lamina propria; **pT1b** – mišićni sloj; **pT2a** – perimuskularno vezivo na **peritonealnoj** strani bez seroze; **pT2b** – perimuskularno vezivo na **hepatičnoj** strani bez jetre (lošiji ishod; ako su zahvaćene obe strane – **T2b**); **pT3** – probija serozu i/ili direktno zahvata jetru i/ili jedan susedni organ (želudac, duodenum, kolon, pankreas, omentum, ekstrahepatični vodovi); **pT4** – glavna portna vena, hepatična arterija ili ≥ 2 ekstrahepatična organa. Direktna invazija jetre ili organa **nije** udaljena metastaza.\n- Kod invazivnog karcinoma uz intraholecističnu papilarnu ili mucinoznu cističnu neoplazmu T se određuje prema **najdubljem** invazivnom žarištu; za neinvazivne sinoptički izveštaj nije obavezan.\n\n**N kategorija**\n- **Regionalni čvorovi**: duž zajedničkog žučnog voda, hepatične arterije, portne vene i cističnog voda. Celijačni, gornji mezenterični i peripankreasni čvorovi su **M1**. **N1** – 1–3; **N2** – ≥ 4 pozitivna čvora.\n- Mikrometastaze otkrivene IHH za citokeratin su možda nepovoljne, ali to nije potvrđeno; rutinski se ne preporučuju višestruki nivoi ni IHH. Preporučuje se pregled **najmanje 6** čvorova.\n- **LVI** (limfna, vaskularna ili limfovaskularna invazija) po AJCC/UICC ne menja T kategoriju, osim ako nije deo njene definicije."
+  },
+  "J": {
+   "title": "Dodatni nalazi",
+   "text": "- Uz karcinom su česti **hronični holecistitis** i metaplazije (skvamozna, pilorusnih žlezda, intestinalna); ponekad promene kao kod inflamatorne bolesti creva.\n- **Difuzna kalcifikacija** („porcelanska” kesa, hijalinizujući holecistitis) istorijski se povezivala sa karcinomom, ali je ta veza dovedena u pitanje; noviji podaci ukazuju da je **selektivna mukozna** kalcifikacija tešnje povezana sa karcinomom od difuzne intramuralne.\n- Navesti prisustvo ili odsustvo **kamenaca**. Karcinom bez kamenaca može biti posledica anomalnog holedoho-pankreasnog spoja ili hronične inflamatorne bolesti creva.\n- Kod **PSC** pažljivo pregledati kesu: u jednoj studiji (transplantacije) displazija u 37 %, adenokarcinom u 14 %."
+  },
+  "K": {
+   "title": "Dopunske analize",
+   "text": "- **MMR imunohistohemija** i/ili **MSI** testiranje su sada ključni ne samo za otkrivanje Lynchovog sindroma, već i za otkrivanje **dMMR** tumora, jer su inhibitori kontrolnih tačaka odobreni za sve maligne tumore bez obzira na tip i lokalizaciju. NCCN predlaže testiranje adenokarcinoma tankog creva, želuca, pankreasa i bilijarnog trakta.\n- Terapija usmerena na **HER2** proširila se i na druge GI karcinome; HER2 testiranje kod uznapredovalih GI karcinoma je sve češće, ali standardizovani kriterijumi za negastrične karcinome nedostaju (postoje za kolorektalni; u studijama su korišćeni ASCO/CAP kriterijumi za želudac). **Navesti koji su kriterijumi korišćeni.**\n- Detalji su u CAP protokolu za biomarkere."
+  }
+ },
+ "provera": {
+  "I": "„zgusnuta žuč” (inspissated bile).",
+  "J": "„hijalinizujući holecistitis”."
+ }
+}

@@ -1,0 +1,52 @@
+{
+ "protocol": "ampulla",
+ "cap_file": "Ampulla_4.3.0.0.REL_CAPCP.docx",
+ "status": "nacrt – čeka stručnu proveru",
+ "notes": {
+  "A": {
+   "title": "Anatomske napomene",
+   "text": "- **Vaterova ampula** je složena struktura gde se spajaju distalni zajednički žučni kanal (**CBD**) i glavni pankreasni kanal (**Wirsungov**); otvara se u duodenum kroz **duodenalnu (Vaterovu) papilu**. Kanali kod oko dve trećine ljudi čine zajednički kanal, kod 30 % se spajaju na samom otvoru, a retko (2 %) se otvaraju odvojeno, ali i dalje u Vaterovom kompleksu.\n- Unutrašnja površina ampule (intra-Oddi delovi Wirsungovog kanala i CBD) obložena je **pankreatobilijarnim** duktalnim epitelom, a duodenalna površina papile **tankocrevnim** epitelom; na prelazu i prelazni epitel sa ćelijama nalik želudačnim. **Oddijev sfinkter** je prsten glatkog mišića oko distalnog dela spojenih kanala.\n- Pravilan pregled i disekcija su ključni za razlikovanje od karcinoma distalnog CBD i duktalnog adenokarcinoma pankreasa. **Ampularni karcinom**: glavnina tumora (**> 75 %**) u ampuli. Karcinom CBD (a ne pankreasa) – samo ako glavnina lezije **okružuje CBD**, makroskopski i potvrđeno mikroskopski uz pravilno uzorkovanje.\n- **Ampularno-duodenalni** tumori: vidljiva lezija sa duodenalne strane ampule, često (ne uvek) iz površinskih adenoma.\n- **Intraampularni** tumori: minimalne promene duodenalne površine; promena je u zidovima i/ili lumenu intra-Oddi delova kanala. Oni sa izraženom tumorskom preinvazivnom komponentom su **povezani sa IAPN** – izdignuta ampula pokrivena istegnutom, ali relativno normalnom sluznicom i proširen otvor iz kog izviri zrnast materijal. Oni bez tumorske preinvazivne komponente (**ampularno-duktalni**) su suptilne sklerozne lezije koje sužavaju kanale, uz minimalno nabiranje ili eroziju površine.\n- Ova podela po **lokalizaciji (poreklu)** određuje se uglavnom makroskopski/radiološki/endoskopski (uz mikroskopsku potvrdu) i ne treba je mešati sa histološkim tipom; ipak, ampularno-duodenalni su češće intestinalnog, a ampularno-duktalni pankreatobilijarnog tipa."
+  },
+  "B": {
+   "title": "Histološki tip",
+   "text": "- Stadijum i podtip određuju se **samo prema invazivnoj komponenti**: pankreatobilijarni, intestinalni ili mešoviti tip. Pomaže IHH (**CK20, CDX2, MUC2, MUC1**), ali mnogi slučajevi ostaju nejasni. Prognostički značaj ove podele nije razrešen.\n- Preinvazivne tumorske neoplazme ampule liče na pankreasne i bilijarne pandane – predložen naziv **intraampularna papilarno-tubularna neoplazma (IAPN)**. IAPN sa invazivnom komponentom ima agresivne osobine i nodalne metastaze i kod minimalne invazije, ali je prognoza bolja nego kod **ampularno-duktalnog** karcinoma.\n- **Veličinu preinvazivne i invazivne komponente navesti odvojeno**; T, gradus, tip i ostali parametri – samo prema invazivnoj komponenti."
+  },
+  "C": {
+   "title": "Histološki gradus",
+   "text": "- Predlaže se gradiranje adenokarcinoma prema udelu žlezda: **G1** – dobro diferentovan (> 95 % žlezda); **G2** – umereno (50–95 %); **G3** – slabo (≤ 49 %); **GX** – ne može se proceniti.\n- Slaba diferencijacija je nepovoljna u univarijantnim analizama u nekim, ali ne svim serijama.\n- Karcinom **prstenastih ćelija** je po konvenciji **G3**. Nediferentovani karcinomi nemaju morfološke ni IHH dokaze žlezdane, skvamozne ili neuroendokrine diferencijacije. Shema se ne primenjuje na slabo diferentovani NEC."
+  },
+  "D": {
+   "title": "Veličina invazivnog karcinoma uz IAPN",
+   "text": "- Invazivna komponenta u IAPN može biti **jednožarišna ili višežarišna**. Kod višežarišne navesti veličinu **najvećeg žarišta**, **zbir** svih invazivnih žarišta i/ili **procenat** invazivnog tumora u odnosu na makroskopsku veličinu tumora (videti i napomenu H)."
+  },
+  "E": {
+   "title": "Prognostički faktori van TNM",
+   "text": "- Nezavisni prognostički faktori van TNM: **starost**, **perineuralna i vaskularna invazija**, **status margina** i **pupljenje tumora**; veličina invazivnog karcinoma, histološki tip i gradus imaju manju ulogu."
+  },
+  "F": {
+   "title": "Efekat terapije",
+   "text": "- Odgovor tumora na prethodnu hemio- ili radioterapiju treba navesti. Predlaže se (modifikovana Ryanova) skala regresije:\n  - **0** – nema vijabilnih ćelija karcinoma (kompletan odgovor);\n  - **1** – pojedinačne ćelije ili retke male grupe ćelija (skoro kompletan odgovor);\n  - **2** – rezidualni karcinom sa jasnom regresijom, ali više od pojedinačnih ćelija/retkih grupa (delimičan odgovor);\n  - **3** – opsežan rezidualni karcinom bez jasne regresije (slab ili nikakav odgovor).\n- Velika jezera **acelularnog mucina** posle hemioradioterapije **ne smatrati** rezidualnim tumorom.\n- Protokol ne isključuje druge sisteme procene odgovora.\n- Za **ypT** se koristi samo veličina/obim **vijabilnog** tumora (zbir vijabilnih žarišta), uz kombinovanu makroskopsku i mikroskopsku procenu.\n- Trostepena modifikacija bolje korelira sa ishodom: 0 – bez rezidualnog karcinoma; 1 – minimalni rezidualni karcinom (< 5 %); 2 – ≥ 5 % rezidualnog karcinoma."
+  },
+  "G": {
+   "title": "Margine",
+   "text": "- Lokalni recidiv invazivnog karcinoma glave pankreasa (uključujući ampularne karcinome koji invadiraju pankreas) najčešće nastaje na **uncinatnoj** margini (retroperitonealna / margina gornje mezenterične arterije). Preporučuje se da se **obeleži tušem** i da se uzmu preseci kroz tumor na mestu najbližem toj margini.\n- Uzeti i potpune **en face** preseke margine **vrata/parenhima pankreasa** i margine **zajedničkog žučnog kanala**.\n- Mikroskopski pozitivne margine (**R1**) su nepovoljne za prognozu."
+  },
+  "H": {
+   "title": "pTNM klasifikacija",
+   "text": "- Preporučuje se AJCC/UICC sistem (8. izdanje); prognozu posle resekcije određuje pre svega anatomski obim bolesti.\n- pT zahteva resekciju primarnog tumora (ili biopsiju dovoljnu za najvišu pT kategoriju), pN uklanjanje čvorova dovoljno za potvrdu metastaze, a pM mikroskopski pregled udaljene lezije. Patološki stadijum se može dodeliti i bez potpunog uklanjanja tumora ako se mikroskopski potvrde najviše T i N kategorije ili M1.\n- **Deskriptori**: sufiks **(m)** – više primarnih tumora u istom organu; prefiks **y** – posle neoadjuvantne terapije (opisuje tumor u tom trenutku, ne pre terapije); **r** – recidiv posle perioda bez bolesti; **a** – stadijum na obdukciji.\n- **Tis** obuhvata ćelije karcinoma ograničene bazalnom membranom žlezda (displazija visokog stepena); naziv „karcinom in situ” se zadržava za registar. Neinvazivni papilarni ampularni karcinomi (**IAPN**) su **pTis**. Sinoptički izveštaj je obavezan samo za **invazivne** tumore, ne za IAPN bez invazije.\n- Kod invazivnog karcinoma uz IAPN T se određuje **samo po invazivnoj komponenti**; ako je višežarišna – po **najdubljem** žarištu.\n- **T1a** – ograničen na ampulu ili Oddijev sfinkter; **T1b** – iza sfinktera (perisfinkterično) i/ili u submukozu duodenuma; **T2** – muscularis propria duodenuma; **T3a** – pankreas do 0,5 cm; **T3b** – > 0,5 cm u pankreas, peripankreasno ili periduodenalno tkivo ili seroza duodenuma, bez trunkusa celijakusa i AMS; **T4** – trunkus celijakusa, AMS i/ili zajednička hepatična arterija.\n- **N**: nodalne metastaze su nezavisno nepovoljne. Za optimalno stadiranje preporučuje se pregled **najmanje 12 čvorova** u Whippleovoj resekciji. Regionalni čvorovi: peripankreasni i duž hepatične arterije i portne vene; ostale grupe su udaljene metastaze. Anatomska podela nije potrebna, ali odvojeno poslate čvorove navesti pojedinačno. Rutinski se koriste samo konvencionalne metode – višestruki nivoi i IHH za mikrometastaze i izolovane ćelije se **ne preporučuju**.\n- **LVI** (limfna, vaskularna ili limfovaskularna invazija) po AJCC/UICC ne menja T kategoriju, osim ako nije deo njene definicije."
+  },
+  "I": {
+   "title": "Dodatni nalazi",
+   "text": "- Ampularni adenomi su česti kod **familijarne adenomatozne polipoze**; ti bolesnici imaju povećan rizik adenokarcinoma ampule (doživotna incidencija oko **12 %**). Adenokarcinom ampule se javlja i u **Lynchovom sindromu**."
+  },
+  "J": {
+   "title": "Dopunske analize",
+   "text": "- **MMR imunohistohemija** i/ili **MSI** testiranje su sada ključni ne samo za otkrivanje Lynchovog sindroma, već i za otkrivanje **dMMR** tumora, jer su inhibitori kontrolnih tačaka odobreni za sve maligne tumore bez obzira na tip i lokalizaciju. NCCN predlaže testiranje adenokarcinoma tankog creva, želuca, pankreasa i bilijarnog trakta. Gubitak MMR proteina opisan je kod **5–10 %** adenokarcinoma ampule.\n- Terapija usmerena na **HER2** proširila se i na druge GI karcinome; HER2 testiranje kod uznapredovalih GI karcinoma je sve češće, ali standardizovani kriterijumi za negastrične karcinome nedostaju (postoje za kolorektalni; u studijama su korišćeni ASCO/CAP kriterijumi za želudac). **Navesti koji su kriterijumi korišćeni.**\n- Detalji su u CAP protokolu za biomarkere."
+  }
+ },
+ "provera": {
+  "B": "„intraampularna papilarno-tubularna neoplazma (IAPN)”",
+  "A": "„ampularno-duktalni” / „ampularno-duodenalni”",
+  "G": "„uncinatna margina”"
+ }
+}

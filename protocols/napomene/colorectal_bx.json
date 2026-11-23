@@ -1,0 +1,43 @@
+{
+ "protocol": "colorectal_bx",
+ "cap_file": "ColoRectal.Bx_4.3.0.0.REL_CAPCP.docx",
+ "status": "nacrt – čeka stručnu proveru",
+ "notes": {
+  "A": {
+   "title": "Anatomske lokalizacije",
+   "text": "- Protokol važi za sve karcinome **kolona i rektuma**; ne za karcinome apendiksa i dobro diferentovane NET.\n- **Desni kolon**: cekum (potpuno pokriven peritoneumom, oko 6 × 9 cm) i ascendens (retroperitonealan, zadnja površina bez peritoneuma, 15–20 cm); **transverzum** (intraperitonealan, ima mezenterijum); **levi kolon**: descendens (retroperitonealan, 10–15 cm) i sigmoidni (intraperitonealan, ima mezenterijum).\n- **Rektum** (oko 12 cm): gornja trećina pokrivena peritoneumom spreda i bočno, srednja samo spreda, donja bez peritoneuma. Prelaz sigme u rektum: stapanje tenija u cirkumferentni uzdužni mišić, oko 12–15 cm od zupčaste linije; klinički od visine sakralnog promontorijuma do anorektalnog prstena (gornja ivica m. puborectalis); rigidnim sigmoidoskopom do 16 cm od analnog otvora.\n- Tumor na granici dve regije pripisuje se više zahvaćenoj; ako su jednako zahvaćene – „preklapajuća” lezija.\n- Tumor je **rektalni** ako mu je donja ivica < 16 cm od analnog otvora ili ako je bar delom u području gornje rektalne arterije. **Rektosigmoidni** – kada se ne može razgraničiti."
+  },
+  "B": {
+   "title": "Histološki tipovi",
+   "text": "- Preporučuje se klasifikacija **SZO**. Nezavisno nepovoljni prognostički tipovi: karcinom **prstenastih ćelija** i slabo diferentovani **NEC** (npr. sitnoćelijski).\n- **Medularni** karcinom: snažno povezan sa **MSI-H**, sporadičan ili u Lynchovom sindromu; solidan rast u gnezdima, organoidno ili trabekularno, bez neuroendokrine diferencijacije; mnogo intratumorskih limfocita i **bolja** prognoza.\n- **Mikropapilarni** karcinom: male zbijene grupe ćelija u pukotinastim prostorima, često uz konvencionalni adenokarcinom; snažno povezan sa LVI i nodalnim metastazama.\n- **Nazubljeni (serrated) adenokarcinom**: izražena nazubljenost žlezda, bazalna jedra, eozinofilna citoplazma, bez ili sa minimalnom luminalnom nekrozom; verovatno povezan sa tradicionalnim nazubljenim adenomom, možda agresivniji tok."
+  },
+  "C": {
+   "title": "Histološki gradus",
+   "text": "- Nema jedinstvenog standarda; AJCC 8 propisuje **četvorostepeni** sistem: **G1** – > 95 % žlezda; **G2** – 50–95 %; **G3** – < 50 %; **G4** – nediferentovan (bez žlezda ili mucina, bez skvamozne ili neuroendokrine diferencijacije).\n- Uprkos varijabilnosti među posmatračima, gradus je važan prognostički faktor (slaba diferencijacija – lošiji ishod).\n- Po SZO, shema važi za adenokarcinom NOS, **ne za varijante** – npr. medularni karcinom se ponaša kao tumor niskog gradusa iako izgleda slabo diferentovano. Ne primenjuje se na slabo diferentovani NEC."
+  },
+  "D": {
+   "title": "Visokorizične osobine karcinoma u polipu i lokalnih ekscizija",
+   "text": "- Polipektomija ili lokalna ekscizija može biti definitivna terapija ranog karcinoma (pT1), pa je potrebna pažljiva procena rizika rezidualnog karcinoma i metastaza – na tome se zasniva odluka o hirurškoj resekciji.\n- **Maligni polip**: adenom sa invazivnim adenokarcinomom kroz muscularis mucosae u **submukozu**. Ne obuhvata displaziju visokog stepena ni intramukozni karcinom (zanemarljiv metastatski potencijal).\n- **Veći rizik nepovoljnog ishoda**: karcinom **visokog gradusa** (neki tipovi su po definiciji visokog gradusa – mikropapilarni, prstenaste ćelije); tumor **na ili ≤ 1 mm** od margine; **limfna/venska** invazija; **visok stepen pupljenja**; **duboka submukozna invazija**.\n- Važna je procena margine – kauterizovane margine **drške** kod peteljkastih polipa i **duboke** margine kod lokalnih ekscizija. Za LVI pomažu posebna bojenja.\n- **Dubina submukozne invazije**: **Haggittovi** nivoi (glava, vrat, drška, ispod drške) – samo za peteljkaste polipe, teško kod sesilnih ili fragmentisanih; **Kikuchijevi** nivoi (sm1–sm3) – zahtevaju celu submukozu u uzorku. **Merenje dubine** je najpraktičnije i preporučeno: rizik nodalnih metastaza je minimalan ili nikakav kod < 1 mm, a značajan kod ≥ 2 mm. Ako je muscularis mucosae uništena, povući liniju između očuvanih delova na ivicama tumora; ako ni to nije moguće, meriti od površine tumora."
+  },
+  "E": {
+   "title": "Limfna, vaskularna i perineuralna invazija",
+   "text": "- Invaziju **malih sudova** (tankozidni, endotelom obloženi, bez glatkog mišića i elastične lamine – limfni sudovi, kapilari, postkapilarne venule) navesti **odvojeno** od **venske** (velikih sudova). Za razlikovanje limfnih sudova služi D2-40. Invazija malih sudova je povezana sa nodalnim metastazama i nezavisno nepovoljna; značaj lokalizacije (intra/ekstramuralno) nije dobro definisan.\n- **Venska invazija**: tumor u prostoru sa glatkim mišićem ili elastičnom laminom; i ograničeni tumorski čvorići okruženi elastičnom laminom (H&E ili elastično bojenje). **Ekstramuralna** venska invazija je nezavisno nepovoljna i faktor rizika za metastaze u jetri; značaj intramuralne je manje jasan.\n- **Perineuralna invazija** je nezavisno nepovoljna (i u stadijumu II, u većini studija); ekstramuralna je možda nepovoljnija."
+  },
+  "F": {
+   "title": "Pupljenje tumora (tumor budding)",
+   "text": "- **Pupljenje**: pojedinačne ćelije ili grupice **< 5 ćelija** na invazivnom frontu. Visok stepen pupljenja kod karcinoma u polipu je značajan faktor rizika za nodalne metastaze (u nekim studijama najznačajniji).\n- **Preporuke ITBCC (2016)**: brojati na **H&E** (keratin IHH samo kao pomoć kod zapaljenja, bodovanje i dalje na H&E); izabrati **„hotspot”** posle pregleda svih preparata; navesti broj pupoljaka na **0,785 mm²** (polje objektiva 20× kod nekih mikroskopa; za druge koristiti faktor normalizacije prema prečniku vidnog polja okulara – deliti broj faktorom, npr. 0,810 za 18 mm, 1,000 za 20 mm, 1,210 za 22 mm).\n- Navesti i broj i trostepenu ocenu: **nizak** (0–4), **srednji** (5–9), **visok** (≥ 10). Nije obavezno, ali se preporučuje za karcinome u polipima i stadijume I i II."
+  },
+  "G": {
+   "title": "Polipi",
+   "text": "- Adenokarcinom može nastati u **adenomatoznom** (tubularni, tubulovilozni, vilozni) ili **nazubljenom** polipu (sesilna nazubljena lezija, tradicionalni nazubljeni adenom).\n- Sesilna nazubljena lezija često razvija citološku displaziju nalik tubularnom adenomu; smatra se prekursorom **desnostranih MSI-H** karcinoma."
+  },
+  "H": {
+   "title": "Dopunske analize",
+   "text": "- Smernice EGAPP preporučuju **univerzalno testiranje** MSI i/ili MMR imunohistohemijom.\n- MSI-H karcinomi su povezani sa desnom lokalizacijom, intratumorskim limfocitima, Crohnu sličnim infiltratom, potiskujućim ivicama, mucinoznim/prstenastoćelijskim/medularnim tipom, intratumorskom heterogenošću, visokim gradusom i odsustvom „prljave” nekroze. Zbog univerzalnog testiranja (i rizika da se po Bethesda kriterijumima propusti Lynch, kao i značaja za imunoterapiju) histološke osobine MSI **više nisu deo sinoptičkog izveštaja**.\n- Detalji (MMR, MSI, *KRAS*, *BRAF*, HER2) su u CAP protokolu za kolorektalne biomarkere."
+  }
+ },
+ "provera": {
+  "F": "„pupljenje tumora” (tumor budding)",
+  "B": "„nazubljeni” (serrated) adenokarcinom."
+ }
+}

@@ -1,0 +1,14 @@
+{
+ "protocol": "cp_gastric_her2biomarker17_1001",
+ "cap_file": "cp-gastric-HER2biomarker17-1001.docx",
+ "status": "nacrt – čeka stručnu proveru",
+ "notes": {
+  "A": {
+   "title": "HER2 (ERBB2) u adenokarcinomu želuca i EGJ",
+   "text": "- Prekomerna ekspresija/amplifikacija **ERBB2 (HER2)** nalazi se u oko **9–38 %** karcinoma želuca i ezofagogastričnog spoja; češća je kod **intestinalnog** tipa i umereno diferentovanih tumora, kao i kod tumora EGJ/proksimalnog želuca.\n- Studija **ToGA** pokazala je dobit od **trastuzumaba** uz hemioterapiju kod uznapredovalog HER2-pozitivnog karcinoma: **IHH 3+**, ili **IHH 2+ sa amplifikacijom na ISH** (odnos HER2/CEP17 ≥ 2). Bolesnici sa IHH 0/1+ i pozitivnim FISH nisu imali dobit.\n- Testiranje se preporučuje kod uznapredovalog ili metastatskog adenokarcinoma želuca/EGJ kod kandidata za anti-HER2 terapiju. Prvo se radi IHH; **2+ (dvosmisleno)** se dopunjuje ISH.\n- **Posebnosti u odnosu na dojku**: česta je **heterogenost** ekspresije, a obojenje je često **nepotpuno, bazolateralno ili lateralno membransko** (u obliku slova U) – i ono se računa kao pozitivno.\n- **Bodovanje IHH**:\n  - **resekcija**: **0** – bez reakcije ili membranska reakcija u < 10 % ćelija; **1+** – slaba, jedva vidljiva membranska reakcija u ≥ 10 % ćelija (samo deo membrane); **2+** – slaba do umerena kompletna, bazolateralna ili lateralna reakcija u ≥ 10 %; **3+** – jaka kompletna, bazolateralna ili lateralna reakcija u ≥ 10 % ćelija;\n  - **biopsija**: isti stepeni, ali se umesto 10 % traži **grupa od najmanje 5 kohezivnih** tumorskih ćelija sa odgovarajućom reakcijom, bez obzira na udeo obojenih ćelija.\n- Ocena **0 i 1+** – negativno; **2+** – dvosmisleno (ISH); **3+** – pozitivno.\n- Preporučuje se da se testiranje i tumačenje sprovode po smernicama **CAP/ASCP/ASCO (2016)** za HER2 kod gastroezofagealnog adenokarcinoma; ako postoji više blokova, birati onaj sa najviše tumora ili testirati više blokova (biopsija: više fragmenata, poželjno ≥ 6–8)."
+  }
+ },
+ "provera": {
+  "A": "„dvosmisleno” (equivocal); preporuka o broju biopsijskih fragmenata dodata po smernici – proveriti."
+ }
+}
