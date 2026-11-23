@@ -30,6 +30,8 @@ git switch -c moja-grana origin/release/v0.5
   melanom sluznice, nosna duplja i sinusi, nazofarinks, usna duplja, pljuvačne žlezde (biomarkeri glave i vrata nemaju napomene).
 - Sedma serija (hematološki i oko): limfoidne neoplazme, mijeloidne i neoplazme mešovite/nejasne linije,
   neoplazme plazma ćelija i bolesti depozita imunoglobulina, retinoblastom, melanom uvee.
+- Osma serija (pedijatrijski): Ewingov sarkom (resekcija i biopsija), ekstragonadni germinativni tumori, hepatoblastom,
+  neuroblastom, rabdomiosarkom i Wilmsov tumor (svaki sa biopsijom).
 
 ## Nije objavljeno — Windows CI i prenosiva verzija
 

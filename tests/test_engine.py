@@ -1223,6 +1223,8 @@ SERBIAN_NOTES = [
     "hn_mucosalmelanoma_res", "hn_nasal", "hn_nasopharynx_res", "hn_oral", "hn_salivary_res",
     "heme_lymphoid_bx_res", "heme_myeloid_mixed_amb_bx_res", "heme_plasmacell_immuno_bx_res",
     "retinoblastoma", "uvea_mel",
+    "pnet_ewing", "pnet_ewing_bx", "exgonad_gct", "exgonad_gct_bx", "liver_hepatoblastoma", "liver_hepatoblastoma_bx",
+    "neuroblastoma", "neuroblastoma_bx", "rhabdomyosarcoma", "rhabdomyosarcoma_bx", "kidney_wilms", "kidney_wilms_bx",
 ]
 
 
