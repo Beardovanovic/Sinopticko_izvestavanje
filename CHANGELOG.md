@@ -8,6 +8,14 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## Nije objavljeno — CAP objašnjenja na srpskom
+
+- **Srpski sažeci CAP objašnjenja (Explanatory notes)** idu redom kao na stranici CAP Cancer Protocol Templates.
+  Čuvaju se u `protocols/napomene/<id protokola>.json` (ponovno pokretanje `tools/capconv/build.py` ih ne briše);
+  kada postoje, prikazuju se umesto originalnog engleskog teksta iz .docx datoteke.
+- Prva serija (dojka): DCIS resekcija, DCIS biopsija, filodni tumor, invazivni karcinom – biopsija, biomarkeri.
+  Status „nacrt – čeka stručnu proveru”; termini za proveru su u polju `provera` svake datoteke.
+
 ## Nije objavljeno — Windows CI i prenosiva verzija
 
 - **GitHub Actions (Windows, Python 3.14)** posle svakog push-a: instalira pakete sa `sqlcipher3-wheels`, proverava da

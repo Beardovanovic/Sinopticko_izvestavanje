@@ -1,0 +1,27 @@
+{
+ "protocol": "breast_invasive_bx",
+ "cap_file": "Breast.Invasive.Bx_1.3.0.0.REL_CAPCP.docx",
+ "status": "nacrt – čeka stručnu proveru",
+ "notes": {
+  "A": {
+   "title": "Histološki tip",
+   "text": "- Protokol važi za sve invazivne karcinome dojke; preporučuje se **SZO klasifikacija**, ali nisu isključene ni druge. Tip se može odrediti na H&E, bez imunohistohemije. Navedeni su najčešći tipovi; retki se upisuju slobodnim tekstom pod „Drugo”.\n- Biopsija je obično mali reprezentativni deo većeg tumora, pa je tip **preliminaran** i može se promeniti posle pregleda operativnog preparata. Ipak, prve odluke o lečenju donose se na osnovu biopsije, pa tip treba odrediti po standardnim kriterijumima na osnovu nalaza u uzorku.\n- Povoljni tipovi koji za „čist” oblik zahtevaju **> 90 %** (mucinozni, tubularni, kribriformni) navode se samo ako bi uzorak odgovarao toj dijagnozi i kada bi ceo tumor u eksciziji izgledao isto (npr. nije visokog gradusa i nije pomešan sa karcinomom bez specijalnog tipa). Npr. mucin-produkujući karcinom sa visokim gradusom ili mešovitim osobinama **ne** navodi se kao „mucinozni karcinom, osobine čistog tipa”.\n- Upadljive osobine (produkcija mucina, neuroendokrina diferencijacija, posebni obrasci) mogu se navesti kroz opciju „Invazivni karcinom bez specijalnog tipa (duktalni) sa specifičnim morfološkim obrascem”; dodatna pojašnjenja (npr. invazivni lobularni karcinom sa pleomorfnim osobinama) u komentaru histološkog tipa."
+  },
+  "B": {
+   "title": "Histološki gradus (Nottingham)",
+   "text": "- Svi invazivni karcinomi dojke se gradiraju **kombinovanim Nottingham gradusom** (Elston–Ellis modifikacija Scarff–Bloom–Richardson sistema); u okviru svake stadijumske grupe gradus koreliše sa ishodom.\n- Formiranje tubula, nuklearni pleomorfizam i broj mitoza boduju se od 1 do 3 i sabiraju: **3–5 = gradus 1**, **6–7 = gradus 2**, **8–9 = gradus 3**.\n- Mitoze se broje u **10 uzastopnih polja velikog uvećanja (HPF)** u mitotski najaktivnijem delu tumora; broje se samo jasne mitotske figure (hiperhromatska, kariorektična i apoptotska jedra se ne broje).\n- Veličina polja zavisi od mikroskopa i mora se odrediti za svaki mikroskop – poželjno mikrometrom, ili metodom sa lenjirom: uvećanje okulara × uvećanje objektiva × prečnik polja = konstanta; nepoznati prečnik = konstanta / (uvećanje okulara × uvećanje objektiva); površina = 3,1415 × r².\n- CAP tabela 1 daje granice skora prema prečniku polja (0,40–0,69 mm). Primeri: prečnik **0,40 mm** – skor 1 ≤ 4, skor 2 5–9, skor 3 ≥ 10 mitoza / 10 polja; **0,50 mm** – ≤ 7, 8–14, ≥ 15; **0,60 mm** – ≤ 10, 11–20, ≥ 21. Za ostale prečnike videti tabelu u originalnom protokolu."
+  },
+  "C": {
+   "title": "Duktalni karcinom in situ",
+   "text": "- **Nuklearni gradus DCIS** određuje se na osnovu šest osobina: pleomorfizam (gradus I monoton – gradus III izrazit), veličina jedra (gradus I 1,5–2 × eritrocit ili jedro normalne duktalne ćelije – gradus III > 2,5 ×), hromatin (fino raspršen – vezikularan, nepravilan), jedarca (pojedinačna – upadljiva, često multipla), mitoze (pojedinačne – mogu biti česte), orijentacija (polarizovane prema lumenu – obično nepolarizovane); gradus II je između.\n- **Nekroza** koreliše sa mamografskim kalcifikatima; DCIS koji se prezentuje kalcifikatima često recidivira takođe kao kalcifikati.\n  - **Centralna („komedo”)**: ekspanzivna nekroza centralnog dela kanala, uočljiva na malom uvećanju, obično sa ćelijama-senkama i kariorektičnim detritusom; obično uz visok gradus, ali moguća i uz nizak ili intermedijarni.\n  - **Fokalna**: mala žarišta, nejasna na malom uvećanju, ili nekroza pojedinačnih ćelija.\n- Nekrozu razlikovati od sekreta, koji može biti udružen sa kalcifikatima, ali ne sadrži nuklearni detritus."
+  },
+  "D": {
+   "title": "Mikrokalcifikati",
+   "text": "- Karcinom u biopsijama zbog mikrokalcifikata gotovo uvek je na mestu kalcifikata ili u njihovoj neposrednoj blizini.\n- Prisustvo ciljanih kalcifikata potvrditi **radiografijom uzorka**; patolog mora biti siguran da je lezija odgovorna za kalcifikate mikroskopski pregledana. Navesti odnos kalcifikata prema invazivnom karcinomu i DCIS.\n- Ako su kalcifikati na radiografiji, a nisu u prvim presecima: pregledati dublje nivoe; po potrebi radiografisati parafinske blokove.\n- **Polarizovana svetlost** pomaže u prepoznavanju kristala kalcijum-oksalata (refraktilni i polarizuju; na H&E bistri ili žućkasti).\n- Kalcifikati retko ne prežive obradu ili dugu fiksaciju u formalinu; strani materijal (npr. metalni fragmenti posle operacije ili traume) može ih oponašati."
+  },
+  "E": {
+   "title": "Dodatni nalazi",
+   "text": "- Neki dodatni nalazi mogu biti važni za lečenje.\n- Ako postoji više invazivnih karcinoma koji se razlikuju po histološkom tipu, gradusu ili ekspresiji ER, PR ili HER2, to navesti slobodnim tekstom u ovom delu."
+  }
+ }
+}

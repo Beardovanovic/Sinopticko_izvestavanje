@@ -1205,3 +1205,28 @@ def test_v27_reviewed_icdo_codes_and_oropharynx_groups():
     uncoded = [l for l in (ROOT / "tools" / "icdo" / "nekodirano.txt").read_text(encoding="utf-8").splitlines()
                if l and not l.startswith("#")]
     assert len(uncoded) == 18
+
+
+SERBIAN_NOTES = ["breast_dcis", "breast_dcis_bx", "breast_phyllodes", "breast_invasive_bx", "breast_bmk"]
+
+
+@pytest.mark.parametrize("pid", SERBIAN_NOTES)
+def test_serbian_cap_notes(protocols, pid):
+    # Serbian summaries in protocols/napomene/<id>.json cover every note the form links to
+    p = protocols[pid]
+    assert p.notes, pid
+    for it in p.items():
+        if it.note:
+            assert it.note in p.notes and p.notes[it.note]["text"].strip(), (pid, it.id)
+    for n in p.notes.values():
+        assert n["title"].strip() and n["text"].strip()
+
+
+def test_serbian_notes_files_match_protocols():
+    import json
+    from pathlib import Path
+    root = Path(__file__).resolve().parent.parent / "protocols"
+    ids = {json.loads(f.read_text(encoding="utf-8"))["id"] for f in root.glob("*.json")}
+    for f in (root / "napomene").glob("*.json"):
+        data = json.loads(f.read_text(encoding="utf-8"))
+        assert f.stem in ids and data["protocol"] == f.stem

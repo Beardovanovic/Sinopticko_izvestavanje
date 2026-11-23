@@ -1,0 +1,34 @@
+{
+ "protocol": "breast_dcis_bx",
+ "cap_file": "Breast.DCIS_.Bx_1.1.0.0.REL_CAPCP.docx",
+ "status": "nacrt – čeka stručnu proveru",
+ "notes": {
+  "A": {
+   "title": "Histološki tip",
+   "text": "- U istom uzorku može biti više oblika DCIS, uključujući papilarne oblike i Pagetovu bolest. Protokol važi samo za DCIS; kod invazije ili **mikroinvazije (≤ 1 mm)** koristi se protokol za invazivni karcinom dojke.\n- DCIS koji zahvata samo kožu bradavice, bez invazivnog karcinoma ili DCIS ispod nje, klasifikuje se kao **pTis (Paget)**; većina je jako HER2 pozitivna.\n- Za **inkapsulirani papilarni karcinom (EPC)** i **solidni papilarni karcinom in situ (SPC in situ)** primenjivati kriterijume SZO. Mioepitelne ćelije mogu nedostajati ili biti istanjene, ali konture moraju biti oštro ograničene da bi se lezija smatrala in situ; leče se kao DCIS.\n- U ograničenom uzorku iglene biopsije definitivna klasifikacija često nije moguća bez pregleda cele lezije u eksciziji – zato se, ako nema sigurne invazije, ove dijagnoze obično navode kao „**sa osobinama** EPC / SPC”."
+  },
+  "B": {
+   "title": "Arhitektonski obrazac",
+   "text": "- Arhitektonski obrazac se tradicionalno navodi, ali **nuklearni gradus i nekroza bolje predviđaju ishod**.\n- Pagetova bolest, inkapsulirani papilarni karcinom i solidni papilarni karcinom in situ mogu se navesti kao obrazac, ali se smatraju i posebnim histološkim tipovima DCIS."
+  },
+  "C": {
+   "title": "Nuklearni gradus",
+   "text": "- Određuje se na osnovu šest morfoloških osobina:\n  - **Pleomorfizam**: gradus I monoton (monomorfan); gradus III izrazit pleomorfizam.\n  - **Veličina jedra**: gradus I 1,5–2 × eritrocit ili jedro normalne duktalne epitelne ćelije; gradus III > 2,5 ×.\n  - **Hromatin**: gradus I difuzan, fino raspršen; gradus III obično vezikularan, nepravilno raspoređen.\n  - **Jedarca**: gradus I samo pojedinačna; gradus III upadljiva, često multipla.\n  - **Mitoze**: gradus I samo pojedinačne; gradus III mogu biti česte.\n  - **Orijentacija**: gradus I polarizovane prema lumenu; gradus III obično nepolarizovane.\n- **Gradus II** je između ova dva po svim osobinama."
+  },
+  "D": {
+   "title": "Nekroza",
+   "text": "- Nekroza koreliše sa mamografskim kalcifikatima (većina nekroza kalcifikuje); DCIS koji se prezentuje kalcifikatima često recidivira takođe kao kalcifikati.\n- **Centralna („komedo”)**: centralni deo zahvaćenog kanala zamenjen je ekspanzivnom nekrozom uočljivom na malom uvećanju; obično postoje ćelije-senke i kariorektični detritus. Obično uz jedra visokog gradusa, ali može i uz nizak ili intermedijarni gradus. Često odgovara linearnim i/ili granajućim kalcifikatima na mamografiji.\n- **Fokalna (punktiformna)**: mala žarišta, nejasna na malom uvećanju, ili nekroza pojedinačnih ćelija (< 10 %).\n- Razlikovati od **sekreta**, koji može biti udružen sa kalcifikatima, citoplazmatskim mehurićima i histiocitima, ali ne sadrži nuklearni detritus."
+  },
+  "E": {
+   "title": "Mikrokalcifikati",
+   "text": "- DCIS u biopsijama zbog mikrokalcifikata gotovo uvek je na mestu kalcifikata ili u njihovoj neposrednoj blizini.\n- Prisustvo ciljanih kalcifikata u uzorku potvrditi **radiografijom uzorka**; patolog mora biti siguran da je lezija odgovorna za kalcifikate mikroskopski pregledana.\n- Navesti odnos radioloških kalcifikata prema DCIS."
+  },
+  "F": {
+   "title": "Dodatne lezije",
+   "text": "- Ako je biopsija rađena zbog benigne lezije, a DCIS je slučajan nalaz, to navesti (npr. DCIS uz palpabilni fibroadenom).\n- Drugi nalazi, npr. lezije povećanog rizika ili neklasični / varijantni podtipovi LCIS, mogu biti važni za lečenje."
+  }
+ },
+ "provera": {
+  "D": "„ćelije-senke” (ghost cells), „citoplazmatski mehurići” (cytoplasmic blebs)."
+ }
+}

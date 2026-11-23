@@ -1,0 +1,47 @@
+{
+ "protocol": "breast_phyllodes",
+ "cap_file": "Breast.Phyllodes_1.2.0.0.REL_CAPCP.docx",
+ "status": "nacrt – čeka stručnu proveru",
+ "notes": {
+  "A": {
+   "title": "Histološki tip / gradus",
+   "text": "- Filodni tumori se dele na **benigne, granične (borderline) i maligne** (nazivaju se i gradusima), sa različitom učestalošću lokalnog i udaljenog recidiva. Procenjuje se šest histoloških osobina (tabela ispod).\n- **Maligni** (SZO, 6. izd.): prisutne su **najmanje četiri od pet** nepovoljnih osobina – izrazita stromalna celularnost, izrazita stromalna atipija, stromalni prerast, infiltrativna (permeativna) granica tumora i **≥ 10 mitoza / 10 HPF**.\n- Tumor je maligan i kada postoji **maligna heterologna mezenhimna komponenta** (npr. liposarkom, hondrosarkom, osteosarkom), čak i bez ostalih osobina. **Izuzetak**: atipični lipomatozni tumor / dobro diferentovani liposarkom – u dojci obično bez amplifikacije MDM2 i CDK4 i sa niskim metastatskim rizikom, pa sam ne opravdava dijagnozu malignog filodnog tumora.\n- **Granični**: do tri nepovoljne osobine ili najmanje tri granične osobine, bez maligne heterologne diferencijacije. U nalazu navesti koja kombinacija osobina postoji.\n- **Benigni**: obično blaga stromalna hipercelularnost, minimalna ili bez atipije, bez stromalnog prerasta, oštro ograničena (potiskujuća) granica i **< 5 mitoza / 10 HPF**.\n- Tumori na granici kategorija su heterogeni – preporučuje se obilno uzorkovanje (**najmanje 2 preseka na 10 mm** tumora). SZO predlaže pragmatičan pristup: dodeliti kategoriju koja odgovara većini osobina, uz komentar. Npr. jedna ili najviše dve fokalne granične osobine u inače benignom tumoru – „verovatnije benigni”, uz opis rizičnih osobina; pretežno granični tumor sa jednom do tri maligne osobine (bez maligne heterologne komponente) – granični, uz komentar. Korisna je konsultacija sa subspecijalistom za patologiju dojke.\n- **Histološke osobine** (benigni / granični / maligni):\n  - stromalna celularnost: blaga / umerena / izrazita;\n  - stromalna atipija: blaga ili bez / blaga ili umerena / izrazita;\n  - stromalni prerast: odsutan / odsutan ili vrlo fokalan / prisutan;\n  - mitoze: < 5 / 10 HPF (< 2,5 / mm²) / 5–9 / 10 HPF (2,5 – < 5 / mm²) / ≥ 10 / 10 HPF (≥ 5 / mm²);\n  - granica tumora: oštro ograničena / obično ograničena, može fokalno infiltrativna / fokalno ili opsežno infiltrativna;\n  - maligni heterologni stromalni elementi: odsutni / odsutni / ponekad prisutni.\n- HPF = objektiv 40× i okular 10×."
+  },
+  "B": {
+   "title": "Stromalna celularnost",
+   "text": "- **Blaga**: blago povećan broj stromalnih ćelija u odnosu na normalnu perilobularnu stromu; jedra ravnomerno raspoređena, ne dodiruju se i ne preklapaju.\n- **Umerena**: između blage i izrazite, sa ponekim preklapanjem stromalnih jedara.\n- **Izrazita**: konfluentna područja gusto preklopljenih jedara."
+  },
+  "C": {
+   "title": "Stromalna atipija",
+   "text": "- **Blaga**: mala varijacija veličine jedara, glatke konture jedara.\n- **Umerena**: izvesna varijacija veličine stromalnih jedara i blago naborane jedrove membrane.\n- **Izrazita**: izrazita varijacija veličine jedara, grub hromatin i nepravilne jedrove membrane sa uočljivim jedarcima."
+  },
+  "D": {
+   "title": "Stromalni prerast",
+   "text": "- Definiše se kao odsustvo epitelnih elemenata u **bar jednom polju malog uvećanja** koje sadrži samo stromu.\n- Polje malog uvećanja: objektiv 4× i okular 10×, odnosno **22,9 mm²**.\n- Proširenje strome zbog edema, infarkta ili miksoidne promene ne računa se kao stromalni prerast."
+  },
+  "E": {
+   "title": "Mitotska aktivnost",
+   "text": "- **Maligni**: obično **≥ 10 mitoza / 10 HPF** (objektiv 40×, okular 10×) ili **≥ 5 / mm²**.\n- **Benigni**: obično < 5 / 10 HPF (< 2,5 / mm²). **Granični**: obično 5–9 / 10 HPF (2,5 – < 5 / mm²).\n- Vrednosti na 10 HPF odnose se na polje prečnika 0,5 mm i površine 0,2 mm².\n- Brojati u mitotski najaktivnijem području, koje je često u najcelularnijim delovima strome.\n- Za prijavu na mm² mora se znati površina HPF za dati mikroskop (mikrometar ili metoda sa lenjirom): uvećanje okulara × uvećanje objektiva × prečnik polja = konstanta; prečnik HPF = konstanta / (uvećanje okulara × uvećanje objektiva); površina = r² × 3,1415."
+  },
+  "F": {
+   "title": "Maligni heterologni elementi",
+   "text": "- Obuhvataju osteosarkom, hondrosarkom, rabdomiosarkom i retko druge sarkome.\n- Sam **dobro diferentovani liposarkom** nije dovoljan da se filodni tumor svrsta u maligne."
+  },
+  "G": {
+   "title": "Tumorska nekroza",
+   "text": "- Uglavnom se javlja kod malignih filodnih tumora i opisana je kao nepovoljan prognostički faktor.\n- Razlikovati od **infarkta** tumora, koji je po pravilu hemoragijska nekroza."
+  },
+  "H": {
+   "title": "Finalni status margina",
+   "text": "- Optimalna širina margine zavisi od više činilaca, uključujući histološki tip.\n- **Benigni**: NCCN preporučuje potpuno uklanjanje mase, bez namere da se postignu široke negativne margine – rastojanja do negativnih margina nije obavezno navoditi (ali se mogu navesti).\n- **Granični i maligni**: NCCN preporučuje onkološki adekvatne margine, sa ciljem **> 1 cm** kad je izvodljivo, i re-eksciziju kod pozitivnih margina – zato je poželjno navesti rastojanja do finalnih margina **do 10 mm**.\n- Finalni status uključuje i dodatno dostavljene margine. Margina je **pozitivna** ako je filodni tumor **na tušu** (rastojanje 0 mm)."
+  },
+  "I": {
+   "title": "pTNM klasifikacija",
+   "text": "- AJCC 8 i SZO preporučuju da se **maligni** filodni tumori stadijumiraju po pravilima za **sarkome mekih tkiva ekstremiteta i trupa**. T, N i stadijumska grupa **ne primenjuju se** na benigne i granične tumore.\n- **Prognostičke stadijumske grupe (AJCC)**: T1 N0 M0 – II; T2 N0 M0 – IIIA; T3–T4 N0 M0 – IIIB; bilo koji T N1 M0 – IV; bilo koji T, bilo koji N, M1 – IV.\n- **Deskriptori**: sufiks **(m)** – više primarnih tumora na istom mestu, pT(m)NM; prefiks **y** – klasifikacija tokom ili posle multimodalne terapije (ypTNM opisuje tumor prisutan u tom trenutku, ne procenu pre terapije); prefiks **r** – recidiv posle perioda bez bolesti.\n- **T**: pT se ne dodeljuje benignim i graničnim tumorima.\n- **N**: metastaze u regionalnim čvorovima su retke i čvorovi često nisu uzorkovani. Ako čvorova nema u preparatu, pN se ne dodeljuje – **pNX se ne koristi**."
+  }
+ },
+ "provera": {
+  "A": "„potiskujuća granica” (pushing border), „verovatnije benigni” (favoring benign).",
+  "C": "„blago naborane jedrove membrane” (wrinkling of nuclear membranes)."
+ }
+}
