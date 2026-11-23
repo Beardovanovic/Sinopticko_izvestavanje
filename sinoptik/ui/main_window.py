@@ -22,6 +22,8 @@ from ..calculators import EXT_KEY
 from ..engine import CATEGORY_ORDER, EXCLUDED_KEY, Protocol
 from .form import ProtocolForm
 from .notes import NotePanel
+from .photos import PhotoPanel
+from .. import photos as photo_files
 from .auth_dialogs import BackupDialog, ChangePasswordDialog, LoginDialog, UsersDialog, confirm_password
 
 STATUS_LABEL = {"draft": "nacrt", "final": "finalizovan"}
@@ -190,6 +192,7 @@ class MainWindow(QMainWindow):
         smenu = QMenu(self)
         smenu.addAction("Folder sa CAP protokolima (.docx)…", self.choose_cap_folder)
         smenu.addAction("Rezervne kopije…", self.show_backups)
+        smenu.addAction("Folder makroskopskih fotografija…", self.choose_photo_folder)
         self.a_database = smenu.addAction("Baza podataka…", self.show_database)
         self.a_users = smenu.addAction("Korisnici…", self.show_users)
         smenu.addSeparator()
@@ -235,7 +238,8 @@ class MainWindow(QMainWindow):
         center = QWidget()
         cl = QVBoxLayout(center)
         meta = QFormLayout()
-        self.f_case = QLineEdit(placeholderText="npr. 1234/26")
+        self.f_case = QLineEdit(placeholderText="npr. C-1234/26")
+        self.f_case.setMinimumWidth(120)
         self.f_pid = QLineEdit(placeholderText="Broj istorije / ID pacijenta")
         self.f_path = QLineEdit(self.user.display if self.user else self.settings.value("pathologist", ""))
         if self.user is not None:
@@ -341,9 +345,14 @@ class MainWindow(QMainWindow):
         il.addWidget(self.iccr_head)
         il.addWidget(self.iccr_list, 1)
         right.addTab(iccr_box, "ICCR")
+        self.photo_panel = PhotoPanel()
+        self.photo_panel.set_root(self.db.setting(photo_files.SETTING_KEY))
+        self.photo_panel.count_changed.connect(self._photo_count)
+        self.photo_tab = right.addTab(self.photo_panel, "Fotografije")
         self.right_tabs = right
         self._patient_timer = QTimer(self, singleShot=True, interval=500)
         self._patient_timer.timeout.connect(self.refresh_patient_cases)
+        self._patient_timer.timeout.connect(self.refresh_photos)
         split.addWidget(right)
 
         split.setSizes([260, 700, 540])
@@ -549,6 +558,7 @@ class MainWindow(QMainWindow):
         self._apply_status()
         self.case_list.clearSelection()
         self.refresh_patient_cases()
+        self.refresh_photos()
         self.f_case.setFocus()
 
     def _protocol_changed(self, _idx) -> bool:
@@ -879,6 +889,38 @@ class MainWindow(QMainWindow):
             self.patient_list.addItem(li)
         self.right_tabs.setTabText(2, f"Pacijent ({len(rows)})" if rows else "Pacijent")
 
+    # ------------------------------------------------------------ grossing photos (v0.30)
+    def refresh_photos(self):
+        self.photo_panel.set_case(self.f_case.text())
+
+    def _photo_count(self, n: int):
+        self.right_tabs.setTabText(self.photo_tab, f"Fotografije ({n})" if n else "Fotografije")
+
+    def choose_photo_folder(self):
+        cur = self.db.setting(photo_files.SETTING_KEY) or ""
+        if self.user is not None and not self.user.can("manage"):
+            QMessageBox.information(self, "Folder makroskopskih fotografija",
+                                    f"Folder podešava administrator.\nTrenutno: {cur or 'nije podešen'}")
+            return
+        path = QFileDialog.getExistingDirectory(self, "Folder makroskopskih fotografija (npr. \\\\SERVER\\Makroskopija)",
+                                                cur or str(Path.home()))
+        if not path:
+            return
+        path = str(Path(path))
+        err = photo_files.check_root(path)
+        if err:
+            QMessageBox.warning(self, "Folder makroskopskih fotografija", err)
+            return
+        if len(path) > 1 and path[1] == ":":
+            if QMessageBox.question(
+                    self, "Folder makroskopskih fotografija",
+                    f"{path} je lokalni ili mapirani disk. Ostali računari ga možda ne vide pod istim slovom.\n"
+                    "Bolje je izabrati pun mrežni naziv (\\\\SERVER\\Makroskopija). Sačuvati ipak?") != QMessageBox.Yes:
+                return
+        self.db.set_setting(photo_files.SETTING_KEY, path)
+        self.photo_panel.set_root(path)
+        self.statusBar().showMessage(f"Folder fotografija: {path} (važi za sve računare)", 5000)
+
     def _patient_pick(self, li, _prev=None):
         if li is not None:
             self.patient_view.setPlainText(self.db.full_report(li.data(Qt.UserRole)))
@@ -1008,6 +1050,7 @@ class MainWindow(QMainWindow):
         self.dirty = False
         self._apply_status()
         self.refresh_patient_cases()
+        self.refresh_photos()
 
     def closeEvent(self, e):
         if self._locked or self._confirm_discard():

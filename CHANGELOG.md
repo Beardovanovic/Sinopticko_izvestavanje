@@ -8,6 +8,23 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.30.0 — Makroskopske fotografije (2026-11-23)
+
+- **Kartica Fotografije** (desno, pored ICCR): fotografije sa makroskopske stanice (Hiplaas DFB800) za broj
+  slučaja koji je unet, kao sličice po delovima uzorka (Deo 1, Deo 2 …) sa rednim brojem, rečju iz imena i
+  vremenom snimanja. Dvoklik otvara fotografiju u Windows pregledaču; „Otvori folder” otvara folder slučaja;
+  video snimci (mp4, avi …) se prikazuju ikonom. Naslov kartice pokazuje broj fotografija.
+- **Raspored na deljenom folderu:** `\\SERVER\Makroskopija\2026\C-1234-26\C-1234-26_1_01.jpg` – folder po
+  slučaju u folderu godine, ime = `<slučaj>_<deo>_<redni broj>[_reč]`. Broj slučaja se prepoznaje i kad je
+  otkucan drugačije (`c 01234/26`, `C1234/2026`, bez `C-`). Prihvata se i folder slučaja bez foldera godine i
+  podfolder po delu; datoteke sa drugim imenom se prikazuju bez dela. Folder godine se nikad ne lista
+  (~12 000 slučajeva), proveravaju se samo tačne putanje, a fotografije se učitavaju u pozadini.
+- **Samo čitanje:** Sinoptik ništa ne kopira, ne menja i ne briše na folderu fotografija. U imenima foldera i
+  datoteka je samo broj slučaja, bez podataka o pacijentu.
+- **Podešavanja → Folder makroskopskih fotografija…** (administrator): čuva se u zajedničkoj bazi, važi za sve
+  računare; upozorenje za mapirano slovo diska umesto punog mrežnog naziva.
+- Primer broja slučaja u polju je sada `C-1234/26`. Uputstvo za IT i stanicu: `docs/PILOT.md`, tačka 6b.
+
 ## v0.29.0 — Poređenje modela za diktiranje (2026-11-23)
 
 - **Podešavanja → Poređenje modela za diktiranje.** Patolog jednom snimi nekoliko pravih makroskopskih opisa i uz
