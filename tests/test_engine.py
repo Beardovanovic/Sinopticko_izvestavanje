@@ -1221,6 +1221,8 @@ SERBIAN_NOTES = [
     "vagina", "vulva", "uterus", "gynecologic_bmk", "ovary_ft_perit", "trophoblast", "cervix_bx", "cervix", "uterus_sarc",
     "hn_skin_cutaneous", "hn_hpv_assoc_oropharynx_res", "hn_hpv_ind_oropharynx_hypopharynx", "hn_larynx",
     "hn_mucosalmelanoma_res", "hn_nasal", "hn_nasopharynx_res", "hn_oral", "hn_salivary_res",
+    "heme_lymphoid_bx_res", "heme_myeloid_mixed_amb_bx_res", "heme_plasmacell_immuno_bx_res",
+    "retinoblastoma", "uvea_mel",
 ]
 
 

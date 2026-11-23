@@ -28,6 +28,8 @@ git switch -c moja-grana origin/release/v0.5
   gestacijske trofoblastne neoplazme, grlić materice (biopsija/konizacija i resekcija), sarkom materice.
 - Šesta serija (glava i vrat): koža glave i vrata, orofarinks (HPV-povezani i HPV-nezavisni sa hipofarinksom), larinks,
   melanom sluznice, nosna duplja i sinusi, nazofarinks, usna duplja, pljuvačne žlezde (biomarkeri glave i vrata nemaju napomene).
+- Sedma serija (hematološki i oko): limfoidne neoplazme, mijeloidne i neoplazme mešovite/nejasne linije,
+  neoplazme plazma ćelija i bolesti depozita imunoglobulina, retinoblastom, melanom uvee.
 
 ## Nije objavljeno — Windows CI i prenosiva verzija
 
