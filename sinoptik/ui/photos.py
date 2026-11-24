@@ -163,20 +163,23 @@ class PhotoFolderDialog(QDialog):
     """Where photos are read from: one folder for all computers (shared database, administrator) or a
     different folder only on this computer (e.g. another share, a test folder, a drive letter)."""
 
+    TITLE = "Folder makroskopskih fotografija"
+    PLACEHOLDER = r"\\SERVER\Makroskopija"
+    LAYOUT = ("Raspored: <code>&lt;folder&gt;\\2026\\1234-26\\1234-26_1_01.jpg</code>. "
+              "Program samo čita fotografije.")
+
     def __init__(self, shared: str | None, local: str | None, can_shared: bool, parent=None):
         super().__init__(parent)
-        self.setWindowTitle("Folder makroskopskih fotografija")
+        self.setWindowTitle(self.TITLE)
         self.shared, self.local = shared or "", local or ""
         lay = QVBoxLayout(self)
         info = QLabel(f"Zajednički folder (svi računari): <b>{self.shared or 'nije podešen'}</b><br>"
-                      f"Samo ovaj računar: <b>{self.local or '–'}</b><br>"
-                      "Raspored: <code>&lt;folder&gt;\\2026\\1234-26\\1234-26_1_01.jpg</code>. "
-                      "Program samo čita fotografije.")
+                      f"Samo ovaj računar: <b>{self.local or '–'}</b><br>" + self.LAYOUT)
         info.setWordWrap(True)
         lay.addWidget(info)
         form = QFormLayout()
         self.path = QLineEdit(self.local or self.shared)
-        self.path.setPlaceholderText(r"\\SERVER\Makroskopija")
+        self.path.setPlaceholderText(self.PLACEHOLDER)
         browse = QPushButton("Izaberi…")
         browse.clicked.connect(self._browse)
         row = QHBoxLayout()
@@ -204,7 +207,7 @@ class PhotoFolderDialog(QDialog):
         self.result_path: str | None = None
 
     def _browse(self):
-        d = QFileDialog.getExistingDirectory(self, "Folder makroskopskih fotografija", self.path.text() or "")
+        d = QFileDialog.getExistingDirectory(self, self.TITLE, self.path.text() or "")
         if d:
             self.path.setText(str(Path(d)))
 
@@ -225,7 +228,7 @@ class PhotoFolderDialog(QDialog):
         if shared and len(path) > 1 and path[1] == ":" and QMessageBox.question(
                 self, self.windowTitle(),
                 f"{path} je lokalni ili mapirani disk. Ostali računari ga možda ne vide pod istim slovom.\n"
-                "Bolje je pun mrežni naziv (\\\\SERVER\\Makroskopija). Sačuvati ipak?") != QMessageBox.Yes:
+                f"Bolje je pun mrežni naziv ({self.PLACEHOLDER}). Sačuvati ipak?") != QMessageBox.Yes:
             return
         self.result_scope, self.result_path = ("shared" if shared else "local"), str(Path(path))
         self.accept()
