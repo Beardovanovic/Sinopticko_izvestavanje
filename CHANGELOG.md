@@ -21,6 +21,10 @@ git switch -c moja-grana origin/release/v0.5
   Čita se samo nalepnica (~400 KB), nikad sam preparat. Nalepnica .mrxs preparata izlazi iz skenera okrenuta
   naglavačke – Sinoptik to prepoznaje po redosledu redova i okreće sličicu. Donji red se čuva kao tekst
   (u panelu `000001` → „Kalup 1”, ex tempore `0EXT1` → „EXT1”).
+- **Pregled preparata** (razmak ili desni klik na preparat, i u panelu i u nerazvrstanim): celo staklo,
+  nalepnica i tkivo sa uvećanjem (točkić miša, prevlačenje, dvoklik = ceo prikaz, „Okreni 180°”) i podaci
+  skenera – vreme skeniranja, skener i program, objektiv, rezolucija, skenirana površina, trajanje, veličina.
+  Čitaju se samo te male slike i Slidedat.ini (format po OpenSlide opisu MIRAX formata), bez SlideViewer-a.
 - **Nerazvrstani preparati:** nalepnice koje OCR ne pročita (rukom pisane, bez `/`) – izbor više uzastopnih
   preparata i dodela broja slučaja i prvog kalupa odjednom (1, 2, 3 …). Ručna dodela uvek ima prednost; desni klik na
   preparat u panelu → „Dodeli drugom slučaju…”.

@@ -71,7 +71,7 @@ def _slide(root: Path, name: str, label_text: str = "") -> Path:
     return d
 
 
-def _mrxs(root: Path, name: str, label: bytes, macro: bytes | None = None) -> Path:
+def _mrxs(root: Path, name: str, label: bytes, macro: bytes | None = None, whole: bytes | None = None) -> Path:
     """Minimal .mrxs slide as the scanner writes it (layout per OpenSlide): name.mrxs + folder with
     Slidedat.ini, Index.dat and one Data file holding the associated JPEGs."""
     import struct
@@ -79,7 +79,7 @@ def _mrxs(root: Path, name: str, label: bytes, macro: bytes | None = None) -> Pa
     d.mkdir(parents=True)
     (root / f"{name}.mrxs").write_bytes(b"\0" * 16)
     slide_id = "a1b2c3d4"
-    images = [macro or _jpeg("", (120, 320)), label]           # record 0 = thumbnail (macro), 1 = barcode (label)
+    images = [macro or _jpeg("", (120, 320)), label, whole or _jpeg("staklo", (160, 440))]   # macro, label, whole
     data = b"\0" * 64
     spots = []
     for img in images:
@@ -100,10 +100,15 @@ def _mrxs(root: Path, name: str, label: bytes, macro: bytes | None = None) -> Pa
     index = head + struct.pack("<ii", 0, table) + b"".join(struct.pack("<i", pg) for pg in pages) + body
     (d / "Index.dat").write_bytes(index)
     (d / "Slidedat.ini").write_text(
-        "[GENERAL]\nSLIDE_ID = " + slide_id + "\n\n[HIERARCHICAL]\nINDEXFILE = Index.dat\nHIER_COUNT = 0\n"
-        "NONHIER_COUNT = 1\nNONHIER_0_NAME = Scan data layer\nNONHIER_0_COUNT = 2\n"
+        "[GENERAL]\nSLIDE_ID = " + slide_id + "\nSLIDE_CREATIONDATETIME = 23/11/2026 17:12:39\n"
+        "SLIDE_CREATION_FINISHED = True\nOBJECTIVE_MAGNIFICATION = 20\n\n[HIERARCHICAL]\nINDEXFILE = Index.dat\nHIER_COUNT = 0\n"
+        "NONHIER_COUNT = 1\nNONHIER_0_NAME = Scan data layer\nNONHIER_0_COUNT = 3\n"
         "NONHIER_0_VAL_0 = ScanDataLayer_SlideThumbnail\nNONHIER_0_VAL_0_SECTION = THUMB\n"
-        "NONHIER_0_VAL_1 = ScanDataLayer_SlideBarcode\nNONHIER_0_VAL_1_SECTION = BARCODE\n\n"
+        "NONHIER_0_VAL_1 = ScanDataLayer_SlideBarcode\nNONHIER_0_VAL_1_SECTION = BARCODE\n"
+        "NONHIER_0_VAL_2 = ScanDataLayer_WholeSlide\nNONHIER_0_VAL_2_SECTION = WHOLE\n\n"
+        "[WHOLE]\nWHOLE_SLIDE_IMAGE_TYPE = JPEG\n\n"
+        "[NONHIERLAYER_0_SECTION]\nSCANNER_HARDWARE_VERSION = Pannoramic 250\nSCANNING_TIME_IN_SEC = 186\n"
+        "SCANNED_FOV_COUNT = 1045\n\n[LAYER_0_LEVEL_0_SECTION]\nMICROMETER_PER_PIXEL_X = 0.1977\n\n"
         "[THUMB]\nTHUMBNAIL_IMAGE_TYPE = JPEG\n\n[BARCODE]\nBARCODE_IMAGE_TYPE = JPEG\n\n"
         "[DATAFILE]\nFILE_COUNT = 1\nFILE_0 = Data0000.dat\n", encoding="utf-8")
     return d
@@ -170,6 +175,11 @@ def test_mrxs_label_macro_and_viewer_target(tmp_path):
     before = _snapshot(tmp_path)
     assert S.is_mrxs(d) and S.read_image(d, "LABEL") == label
     assert S.read_image(d, "OVERVIEW").startswith(b"\xff\xd8") and S.read_image(d, "THUMBNAIL") is None
+    assert S.read_image(d, "WHOLE").startswith(b"\xff\xd8") and S.read_image(d, "PREVIEW") is None
+    rows = dict(S.slide_details(d))
+    assert rows["Format"].startswith(".mrxs") and rows["Skenirano"] == "23.11.2026 17:12:39"
+    assert rows["Objektiv"] == "20×" and rows["Rezolucija"] == "0,198 µm/piksel"
+    assert rows["Trajanje skeniranja"] == "3 min 6 s (1045 polja)" and "Upozorenje" not in rows
     assert [p.name for p in S.list_slide_folders(tmp_path)] == [d.name]      # the .mrxs file is not a slide twice
     assert S.viewer_target(d) == tmp_path / f"{d.name}.mrxs"
     assert _snapshot(tmp_path) == before                      # read only
@@ -192,6 +202,15 @@ def test_read_label_and_overview_only_small_files(tmp_path):
     assert S.read_image(d, "THUMBNAIL") is None
     assert S.read_image(tmp_path / "nema", "LABEL") is None
     assert _snapshot(tmp_path) == before                      # read only
+
+
+def test_dicom_details_and_no_whole_slide(tmp_path):
+    d = _slide(tmp_path, "slide-2026-11-04T07-06-34-R1-S1", "x")
+    assert S.read_image(d, "WHOLE") is None
+    rows = dict(S.slide_details(d))
+    assert rows["Format"] == "DICOM" and "Veličina na disku" in rows
+    assert all("Patient" not in v and "Unscheduled" not in v for v in rows.values())     # no patient fields
+    assert S.slide_details(tmp_path / "nema")[0][0] == "Format"                 # missing folder: no crash
 
 
 def test_label_found_by_type_not_by_name(tmp_path):
@@ -324,6 +343,30 @@ def test_panel_and_unassigned_dialog(qapp, tmp_path, monkeypatch):
     assert [panel.view.item(i).text().split(" · ")[0] for i in range(3)] == ["Kalup 1", "Kalup 2", "Kalup 3"]
     panel.set_case("Petar")
     assert "nije u obliku" in panel.head.text()
+
+
+def test_preview_window_shows_images_and_details(qapp, tmp_path):
+    from sinoptik.ui.slides import SlidePanel
+    root = tmp_path / "Root directory"
+    name = "slide-2026-11-23T17-12-05-R6-S2"
+    _mrxs(root, name, _jpeg("10926/26\n0EXT2"))
+    idx = S.SlideIndex(sqlite3.connect(":memory:"))
+    idx.record_ocr(name, "10926/26", "0EXT2", "", True)
+    panel = SlidePanel(cache_dir=tmp_path / "cache")
+    panel.set_source(idx, str(root))
+    panel.set_case("10926/26")
+    before = _snapshot(root)
+    dlg = panel.preview(panel.view.item(0))
+    assert "EXT2" in dlg.windowTitle()
+    assert _wait(qapp, lambda: len(dlg._images) == 3 and not dlg.loading.isVisible())
+    assert dlg.tabs.tabText(0) == "Celo staklo" and dlg.views["WHOLE"].item is not None
+    texts = [dlg.form.itemAt(i).widget().text() for i in range(dlg.form.count()) if dlg.form.itemAt(i).widget()]
+    assert "Pannoramic 250" in texts and "20×" in texts
+    shown = dlg.views["LABEL"].item.pixmap().toImage()
+    dlg.turn()
+    assert dlg.views["LABEL"].item.pixmap().toImage() != shown                 # turned by 180°
+    dlg.close()
+    assert _snapshot(root) == before                                          # read only
 
 
 def test_main_window_slides_lower_right(qapp, tmp_path):

@@ -120,13 +120,18 @@ def viewer_target(slide_dir: str | Path) -> Path:
 
 
 def read_image(slide_dir: str | Path, kind: str = "LABEL") -> bytes | None:
-    """LABEL or OVERVIEW image of a slide folder as JPEG bytes; None if the folder has none.
-    MRXS: the label/macro record of the slide. DICOM: the known small files first, then any other small
-    file – never the pyramid."""
+    """An associated image of a slide folder as JPEG bytes; None if the folder has none.
+    kind: LABEL (glass label), OVERVIEW (tissue area), WHOLE (photo of the whole glass, .mrxs only),
+    PREVIEW (smaller overview, .mrxs only).
+    MRXS: that record of the slide. DICOM: the known small files first, then any other small file – never
+    the pyramid."""
     d = Path(slide_dir)
     if is_mrxs(d):
-        which = {"LABEL": mrxs.LABEL, "OVERVIEW": mrxs.MACRO}.get(kind.upper())
+        which = {"LABEL": mrxs.LABEL, "OVERVIEW": mrxs.MACRO, "WHOLE": mrxs.WHOLE,
+                 "PREVIEW": mrxs.PREVIEW}.get(kind.upper())
         return mrxs.read_associated(d, which) if which else None
+    if kind.upper() not in ("LABEL", "OVERVIEW"):
+        return None
     tried = set()
     for name in _LABEL_FILES:
         p = d / name
@@ -151,6 +156,105 @@ def read_image(slide_dir: str | Path, kind: str = "LABEL") -> bytes | None:
         except OSError:
             continue
     return None
+
+
+# ---------------------------------------------------------------- scan details for the preview window
+
+def _size(n: int) -> str:
+    for unit in ("B", "KB", "MB", "GB"):
+        if n < 1024 or unit == "GB":
+            return f"{n:.0f} {unit}" if unit in ("B", "KB") else f"{n:.1f} {unit}".replace(".", ",")
+        n /= 1024
+    return ""
+
+
+def _mm(x: float) -> str:
+    return f"{x:.1f}".replace(".", ",")
+
+
+def _dicom_details(d: Path) -> dict:
+    """Scanner, objective and image size from the DICOM headers (only the headers are read; no patient
+    fields are ever taken)."""
+    import pydicom
+    from pydicom.multival import MultiValue
+    info: dict = {}
+    total = 0
+    biggest = None
+    try:
+        entries = [e for e in os.scandir(d) if e.is_file()]
+    except OSError:
+        return info
+    for e in entries:
+        try:
+            total += e.stat().st_size
+            ds = pydicom.dcmread(e.path, stop_before_pixels=True)
+        except Exception:
+            continue
+        if "scanner" not in info and ds.get("ManufacturerModelName"):
+            info["scanner"] = " ".join(str(x) for x in (ds.get("Manufacturer"), ds.get("ManufacturerModelName")) if x)
+            sw = ds.get("SoftwareVersions")
+            if sw:
+                info["software"] = " ".join(map(str, sw)) if isinstance(sw, MultiValue) else str(sw)
+        when = ds.get("AcquisitionDateTime") or ds.get("ContentDate")
+        if "created" not in info and when:
+            w = str(when)
+            info["created"] = f"{w[6:8]}/{w[4:6]}/{w[0:4]}" + (f" {w[8:10]}:{w[10:12]}" if len(w) >= 12 else "")
+        if "VOLUME" in [str(t).upper() for t in (ds.get("ImageType") or [])]:
+            cols = int(ds.get("TotalPixelMatrixColumns") or 0)
+            if biggest is None or cols > biggest[0]:
+                biggest = (cols, ds)
+    if biggest is not None:
+        ds = biggest[1]
+        try:
+            sq = ds.SharedFunctionalGroupsSequence[0].PixelMeasuresSequence[0].PixelSpacing
+            info["mpp"] = (float(sq[1]) * 1000, float(sq[0]) * 1000)
+        except Exception:
+            pass
+        w, h = ds.get("ImagedVolumeWidth"), ds.get("ImagedVolumeHeight")
+        if w and h:
+            info["area_mm"] = (float(w), float(h))
+        try:
+            mag = ds.OpticalPathSequence[0].ObjectiveLensPower
+            if mag:
+                info["objective"] = f"{float(mag):g}×"
+        except Exception:
+            pass
+    info["disk_bytes"] = total
+    return info
+
+
+def slide_details(slide_dir: str | Path) -> list[tuple[str, str]]:
+    """Rows for the preview window: what the scanner recorded about the slide, in Serbian. Never raises:
+    a slide that cannot be read gives a row that says so."""
+    d = Path(slide_dir)
+    try:
+        info = mrxs.slide_info(d) if is_mrxs(d) else _dicom_details(d)
+    except (OSError, SlideFormatError) as e:
+        return [("Greška", str(e))]
+    rows = [("Format", ".mrxs (3DHISTECH)" if is_mrxs(d) else "DICOM")]
+    if info.get("created"):
+        rows.append(("Skenirano", info["created"].replace("/", ".")))
+    if info.get("finished") is False:
+        rows.append(("Upozorenje", "skeniranje nije završeno"))
+    if info.get("scanner"):
+        rows.append(("Skener", info["scanner"] + (f" (program {info['software']})" if info.get("software") else "")))
+    if info.get("objective"):
+        rows.append(("Objektiv", info["objective"]))
+    if info.get("mpp"):
+        rows.append(("Rezolucija", f"{info['mpp'][0]:.3f} µm/piksel".replace(".", ",")))
+    if info.get("area_mm"):
+        a = info["area_mm"]
+        rows.append(("Skenirana površina", f"{_mm(a[0])} × {_mm(a[1])} mm"))
+    if info.get("scan_seconds") is not None:
+        m, sec = divmod(info["scan_seconds"], 60)
+        rows.append(("Trajanje skeniranja", (f"{m} min " if m else "") + f"{sec} s" +
+                     (f" ({info['fields']} polja)" if info.get("fields") else "")))
+    if info.get("slide_type") and info["slide_type"] != "brightfield":
+        rows.append(("Vrsta", info["slide_type"]))
+    if info.get("disk_bytes"):
+        rows.append(("Veličina na disku", _size(info["disk_bytes"])))
+    rows.append(("Folder", d.name))
+    return rows
 
 
 # ---------------------------------------------------------------- reading the printed number
