@@ -22,8 +22,9 @@ def available() -> bool:
         return False
 
 
-def read_lines(jpeg: bytes) -> list[str]:
-    """Text lines on the label, top to bottom. Empty list if OCR is not installed or nothing was read."""
+def read_lines(jpeg: bytes, upside_down: bool = False) -> list[str]:
+    """Text lines on the label, top to bottom (of the image turned by 180° if `upside_down`).
+    Empty list if OCR is not installed or nothing was read."""
     global _engine
     try:
         import numpy as np
@@ -34,6 +35,8 @@ def read_lines(jpeg: bytes) -> list[str]:
     img = cv2.imdecode(np.frombuffer(jpeg, np.uint8), cv2.IMREAD_COLOR)
     if img is None:
         return []
+    if upside_down:
+        img = cv2.rotate(img, cv2.ROTATE_180)
     h, w = img.shape[:2]
     if max(h, w) > 1200:                       # labels are 1711×1281: smaller is faster and reads as well
         f = 1200 / max(h, w)

@@ -1005,8 +1005,8 @@ class MainWindow(QMainWindow):
         self._index_busy = True
         self._index_pool.start(IndexJob(root, self.slide_index.known(), self._index_sig))
 
-    def _slide_found(self, folder, case, cassette, text):
-        self.slide_index.record_ocr(folder, case, cassette, text)
+    def _slide_found(self, folder, case, code, text, rotated):
+        self.slide_index.record_ocr(folder, case, code, text, rotated)
 
     def _slide_index_done(self, n, err):
         self._index_busy = False

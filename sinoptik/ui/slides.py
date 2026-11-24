@@ -1,4 +1,4 @@
-"""'Preparati' panel: scanned slides (3DHISTECH, DICOM) of the open case (v0.31).
+"""'Preparati' panel: scanned slides (3DHISTECH, DICOM or .mrxs) of the open case (v0.31).
 
 Which slide belongs to which case comes from the slide index in the shared database (slides.py): the printed
 number on the label is read in the background (ocr.py), unread slides are assigned by hand in
@@ -13,10 +13,10 @@ from pathlib import Path
 
 from PySide6.QtCore import (QObject, QProcess, QRunnable, QSize, QStandardPaths, Qt, QThreadPool, QUrl,
                             Signal)
-from PySide6.QtGui import QDesktopServices, QIcon, QImage, QPixmap
+from PySide6.QtGui import QDesktopServices, QIcon, QImage, QPixmap, QTransform
 from PySide6.QtWidgets import (QAbstractItemView, QDialog, QDialogButtonBox, QHBoxLayout, QInputDialog, QLabel,
                                QLineEdit, QListView, QListWidget, QListWidgetItem, QMenu, QMessageBox,
-                               QPushButton, QSpinBox, QStyle, QVBoxLayout, QWidget)
+                               QPushButton, QStyle, QVBoxLayout, QWidget)
 
 from .. import ocr
 from .. import slides as S
@@ -30,9 +30,11 @@ def default_cache_dir() -> Path:
     return Path(base) / "preparati"
 
 
-def label_thumbnail(slide_dir: Path, cache: Path | None) -> QImage:
-    """Label image scaled to THUMB_W × THUMB_H, cached on this computer (key: folder name, never changes)."""
-    cached = cache / (hashlib.sha1(slide_dir.name.encode("utf-8")).hexdigest() + ".jpg") if cache else None
+def label_thumbnail(slide_dir: Path, cache: Path | None, rotated: bool = False) -> QImage:
+    """Label image scaled to THUMB_W × THUMB_H (turned upright if `rotated`), cached on this computer
+    (key: folder name, which never changes, and the rotation)."""
+    key = slide_dir.name + ("|180" if rotated else "")
+    cached = cache / (hashlib.sha1(key.encode("utf-8")).hexdigest() + ".jpg") if cache else None
     if cached is not None and cached.is_file():
         img = QImage(str(cached))
         if not img.isNull():
@@ -45,6 +47,8 @@ def label_thumbnail(slide_dir: Path, cache: Path | None) -> QImage:
     if img.isNull():
         return img
     img = img.scaled(THUMB_W, THUMB_H, Qt.KeepAspectRatio, Qt.SmoothTransformation)
+    if rotated:
+        img = img.transformed(QTransform().rotate(180))
     if cached is not None:
         try:
             cached.parent.mkdir(parents=True, exist_ok=True)
@@ -59,24 +63,25 @@ class _ThumbSignals(QObject):
 
 
 class _ThumbJob(QRunnable):
-    def __init__(self, token, dirs, cache, sig):
+    def __init__(self, token, slides, cache, sig):
         super().__init__()
-        self.token, self.dirs, self.cache, self.sig = token, dirs, cache, sig
+        self.token, self.slides, self.cache, self.sig = token, [(s.path, s.rotated) for s in slides], cache, sig
 
     def run(self):
-        for i, d in enumerate(self.dirs):
+        for i, (d, rotated) in enumerate(self.slides):
             if d is None:
                 continue
-            img = label_thumbnail(d, self.cache)
+            img = label_thumbnail(d, self.cache, rotated)
             if not img.isNull():
                 self.sig.thumb.emit(self.token, i, img)
 
 
 def open_in_viewer(parent, slide_dir: Path, configured: str | None) -> bool:
-    """Opens the slide folder in SlideViewer; without SlideViewer, in Windows Explorer."""
+    """Opens the slide (the .mrxs file, or the DICOM slide folder) in SlideViewer; without SlideViewer, the
+    folder in Windows Explorer."""
     exe = S.find_slideviewer(configured)
     if exe is not None:
-        ok = QProcess.startDetached(str(exe), [str(slide_dir)])
+        ok = QProcess.startDetached(str(exe), [str(S.viewer_target(slide_dir))])
         if (ok[0] if isinstance(ok, tuple) else ok):
             return True
     if QDesktopServices.openUrl(QUrl.fromLocalFile(str(slide_dir))):
@@ -181,7 +186,7 @@ class SlidePanel(QWidget):
                     "Nema skeniranih preparata za ovaj slučaj (još nisu skenirani ili su među nerazvrstanim).",
                     len(slides))
         if slides:
-            self._pool.start(_ThumbJob(self._token, [s.path for s in slides], self.cache_dir, self._sig))
+            self._pool.start(_ThumbJob(self._token, slides, self.cache_dir, self._sig))
 
     def _state(self, text, n=0):
         self.head.setText(text)
@@ -234,11 +239,11 @@ class UnassignedDialog(QDialog):
         row.addWidget(QLabel("Broj slučaja:"))
         self.case = QLineEdit(placeholderText="npr. 10741/26")
         row.addWidget(self.case)
-        row.addWidget(QLabel("Prva kaseta:"))
-        self.cassette = QSpinBox()
-        self.cassette.setRange(0, 999999)
-        self.cassette.setSpecialValueText("–")
-        self.cassette.setToolTip("Za više izabranih preparata kasete se broje redom (1, 2, 3 …); – = bez kasete")
+        row.addWidget(QLabel("Prvi kalup:"))
+        self.cassette = QLineEdit(placeholderText="npr. 1")
+        self.cassette.setMaximumWidth(120)
+        self.cassette.setToolTip("Za više izabranih preparata kalupi se broje redom (1, 2, 3 …); "
+                                 "prazno = bez kalupa")
         row.addWidget(self.cassette)
         self.assign_btn = QPushButton("Dodeli izabrane")
         self.assign_btn.clicked.connect(self.assign_selected)
@@ -263,7 +268,7 @@ class UnassignedDialog(QDialog):
                           "upišite broj slučaja i kliknite „Dodeli izabrane”. Dvoklik otvara preparat."
                           if slides else "Svi preparati su razvrstani.")
         if slides:
-            self._pool.start(_ThumbJob(self._token, [s.path for s in slides], self.cache_dir, self._sig))
+            self._pool.start(_ThumbJob(self._token, slides, self.cache_dir, self._sig))
 
     def _on_thumb(self, token, i, img):
         if token == self._token and i < self.view.count():
@@ -278,9 +283,9 @@ class UnassignedDialog(QDialog):
         if case is None:
             QMessageBox.warning(self, self.windowTitle(), "Broj slučaja treba da bude u obliku 10741/26.")
             return 0
-        first = self.cassette.value() or None
+        first = self.cassette.text().strip() or None
         for i, li in enumerate(items):
-            self.index.assign(li.data(Qt.UserRole), case, first + i if first else None, self.user)
+            self.index.assign(li.data(Qt.UserRole), case, S.next_code(first, i), self.user)
         self.reload()
         return len(items)
 
@@ -298,7 +303,7 @@ def ask_reassign(parent, index: S.SlideIndex, folder: str, user: str | None = No
 
 
 class _IndexSignals(QObject):
-    found = Signal(str, object, object, str)      # folder, case, cassette, ocr text
+    found = Signal(str, object, object, str, bool)    # folder, case, code, ocr text, rotated
     done = Signal(int, str)                       # count, error ('' = ok)
 
 
@@ -321,9 +326,8 @@ class IndexJob(QRunnable):
                 label = S.read_image(p, "LABEL")
             except (OSError, S.SlideFormatError):
                 label = None
-            lines = ocr.read_lines(label) if label else []
-            case, cassette = S.parse_label_text(lines)
-            self.sig.found.emit(p.name, case, cassette, "\n".join(lines))
+            case, code, rotated, text = S.read_label(label, ocr.read_lines) if label else (None, None, False, "")
+            self.sig.found.emit(p.name, case, code, text, rotated)
             n += 1
         self.sig.done.emit(n, "")
 
@@ -332,4 +336,4 @@ class SlideFolderDialog(PhotoFolderDialog):
     TITLE = "Folder skeniranih preparata"
     PLACEHOLDER = r"\\SKENER\DICOM\Root directory"
     LAYOUT = ("Folder skenera u kome je po jedan folder za svaki preparat "
-              "(<code>slide-2026-11-04T07-06-34-R1-S1</code>). Program samo čita preparate.")
+              "(<code>slide-2026-11-04T07-06-34-R1-S1</code>, DICOM ili .mrxs). Program samo čita preparate.")

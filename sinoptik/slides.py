@@ -1,15 +1,18 @@
-"""Scanned slides (3DHISTECH Pannoramic, DICOM) of the open case (v0.31).
+"""Scanned slides (3DHISTECH Pannoramic) of the open case (v0.31).
 
-The scanner keeps every slide in one big folder, one subfolder per slide, named only by scan time and slot:
+The scanner keeps every slide in one big folder, one subfolder per slide, named only by scan time and slot.
+Two formats are read:
 
-    \\\\SKENER\\DICOM\\Root directory\\slide-2026-11-04T07-06-34-R1-S1\\1_Map, 2, 3, 4_0 … 13_0
-                                    slide-2026-11-04T07-06-34-R1-S1.xml
+    DICOM:  Root directory\\slide-2026-11-04T07-06-34-R1-S1\\1_Map, 2, 3, 4_0 … 13_0  (+ slide-….xml beside it)
+            files without an extension – "2" is the LABEL image, "3" the OVERVIEW, "4_0" … the pyramid (large)
+    MRXS:   slide-2026-11-04T07-06-34-R1-S1.mrxs + folder slide-…-R1-S1\\Slidedat.ini, Index.dat, Data*.dat
+            the label is one small JPEG inside a Data file (mrxs.py)
 
-Inside: DICOM files without an extension – "2" is the LABEL image, "3" the OVERVIEW, "1_Map" the scan map,
-"4_0" … the image pyramid (large). Nothing on disk says which case a slide belongs to: the case number is only
-printed on the glass label ("10741/26" above, cassette "000001" below). So Sinoptik reads the label image
-(about 400 KB, never the slide itself), recognises the printed number (ocr.py) and keeps the result in the
-shared database (table slide_index). A slide that cannot be read goes to the list of unassigned slides, where
+Nothing on disk says which case a slide belongs to: the case number is only printed on the glass label
+("10741/26" above, cassette "000001" below). So Sinoptik reads the label image (well under 1 MB, never the
+slide itself), recognises the printed number (ocr.py) and keeps the result in the shared database (table
+slide_index). The label image of .mrxs slides comes out upside down; that is recognised from the order of the
+two lines and the thumbnail is turned. A slide that cannot be read goes to the list of unassigned slides, where
 it is assigned by hand; a manual assignment always wins over OCR.
 
 Nothing is ever written to the scanner folder.
@@ -23,6 +26,8 @@ from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 
+from . import mrxs
+from .mrxs import SlideFormatError
 from .photos import CaseKey, parse_case_number
 
 SETTING_KEY = "slide_root"            # shared database (all computers); QSettings key of the same name overrides
@@ -36,7 +41,8 @@ CREATE TABLE IF NOT EXISTS slide_index (
     folder      TEXT PRIMARY KEY,         -- slide folder name (unique on the scanner)
     scanned     TEXT,                     -- ISO time from the name
     case_number TEXT,                     -- normalised '10741/26', NULL = not known
-    cassette    INTEGER,
+    code        TEXT,                     -- second label line: cassette '000001' (or another printed code)
+    rotated     INTEGER NOT NULL DEFAULT 0,  -- 1 = label image is upside down (thumbnail is turned)
     source      TEXT NOT NULL,            -- ocr | manual | none
     ocr_text    TEXT,
     updated_at  TEXT NOT NULL,
@@ -44,10 +50,6 @@ CREATE TABLE IF NOT EXISTS slide_index (
 );
 CREATE INDEX IF NOT EXISTS idx_slide_case ON slide_index(case_number);
 """
-
-
-class SlideFormatError(Exception):
-    pass
 
 
 # ---------------------------------------------------------------- folder names
@@ -106,10 +108,25 @@ def _dicom_image(path: Path, kind: str) -> bytes | None:
     return bytes(frame)
 
 
+def is_mrxs(slide_dir: str | Path) -> bool:
+    return (Path(slide_dir) / "Slidedat.ini").is_file()
+
+
+def viewer_target(slide_dir: str | Path) -> Path:
+    """What SlideViewer is given: the .mrxs file beside an MRXS folder, otherwise the slide folder itself."""
+    d = Path(slide_dir)
+    f = d.parent / (d.name + ".mrxs")
+    return f if f.is_file() else d
+
+
 def read_image(slide_dir: str | Path, kind: str = "LABEL") -> bytes | None:
     """LABEL or OVERVIEW image of a slide folder as JPEG bytes; None if the folder has none.
-    Reads the known small files first, then any other small file – never the pyramid."""
+    MRXS: the label/macro record of the slide. DICOM: the known small files first, then any other small
+    file – never the pyramid."""
     d = Path(slide_dir)
+    if is_mrxs(d):
+        which = {"LABEL": mrxs.LABEL, "OVERVIEW": mrxs.MACRO}.get(kind.upper())
+        return mrxs.read_associated(d, which) if which else None
     tried = set()
     for name in _LABEL_FILES:
         p = d / name
@@ -139,30 +156,96 @@ def read_image(slide_dir: str | Path, kind: str = "LABEL") -> bytes | None:
 # ---------------------------------------------------------------- reading the printed number
 
 _CASE_IN_TEXT = re.compile(r"(?<!\d)(\d{1,6})/(\d{2})(?!\d)")
-_CASSETTE_IN_TEXT = re.compile(r"(?<!\d)(\d{4,6})(?!\d)")
+_CODE_IN_TEXT = re.compile(r"[A-Za-z0-9]{2,10}")
 
 
-def parse_label_text(lines: list[str]) -> tuple[str | None, int | None]:
-    """OCR lines of a label -> ('10741/26', 1). The case number must be read with its '/' – a number read
-    without it (handwriting, smudge) is not guessed at; the slide then waits to be assigned by hand.
-    The cassette is the 4–6 digit number below the case number (000001)."""
-    case = cassette = None
-    for line in lines:
-        t = re.sub(r"\s*/\s*", "/", line)
-        if case is None:
-            m = _CASE_IN_TEXT.search(t)
-            if m:
-                case = f"{int(m.group(1))}/{m.group(2)}"
-                rest = t[m.end():]
-                m2 = _CASSETTE_IN_TEXT.search(rest)
-                if m2:
-                    cassette = int(m2.group(1))
+_EXT_RE = re.compile(r"^[0O]*EXT(\d+)$")
+
+
+def clean_code(code: str | None) -> str | None:
+    """Upper case; an ex tempore code read as 'OEXT2' (letter O) is stored as '0EXT2', as printed."""
+    code = (code or "").strip().upper()
+    if not code:
+        return None
+    m = _EXT_RE.match(code)
+    if m:
+        lead = len(code) - len(code.lstrip("0O"))
+        return "0" * lead + "EXT" + m.group(1)
+    return code
+
+
+def describe_code(code: str | None) -> str:
+    """'000002' -> 'Kalup 2', '0EXT2' -> 'EXT2' (ex tempore / frozen section)."""
+    code = clean_code(code)
+    if not code:
+        return ""
+    m = _EXT_RE.match(code)
+    if m:
+        return f"EXT{int(m.group(1))}"
+    return f"Kalup {int(code)}" if code.isdigit() else code
+
+
+def _code_order(slide) -> tuple:
+    code = clean_code(slide.code)
+    if code is None:
+        return (3, 0, "")
+    m = _EXT_RE.match(code)
+    if m:
+        return (1, int(m.group(1)), code)
+    return (0, int(code), code) if code.isdigit() else (2, 0, code)
+
+
+def _code(text: str) -> str | None:
+    m = _CODE_IN_TEXT.search(text)
+    return clean_code(m.group(0)) if m else None
+
+
+def parse_label_text(lines: list[str]) -> tuple[str | None, str | None, bool]:
+    """OCR lines of a label (top to bottom) -> ('10741/26', '000001', upside_down).
+
+    The case number must be read with its '/' – a number read without it (handwriting, smudge) is not guessed
+    at; the slide then waits to be assigned by hand. The code is the line below the case number (cassette
+    000001; 0EXT1 = ex tempore / frozen section 1). If the code line comes out *above* the case number and nothing is
+    below it, the label image is upside down (upside_down=True)."""
+    norm = [re.sub(r"\s*/\s*", "/", line) for line in lines]
+    for i, t in enumerate(norm):
+        m = _CASE_IN_TEXT.search(t)
+        if not m:
             continue
-        if cassette is None:
-            m = _CASSETTE_IN_TEXT.search(t)
-            if m:
-                cassette = int(m.group(1))
-    return case, cassette
+        case = f"{int(m.group(1))}/{m.group(2)}"
+        code = _code(t[m.end():])
+        if code is None and i + 1 < len(norm):
+            code = _code(norm[i + 1])
+        if code is None and i + 1 == len(norm) and i > 0:
+            code = _code(norm[i - 1])
+            if code is not None:
+                return case, code, True
+        return case, code, False
+    return None, None, False
+
+
+def read_label(jpeg: bytes, ocr) -> tuple[str | None, str | None, bool, str]:
+    """Recognises the label: (case, code, rotated, ocr text). `ocr(jpeg, upside_down=False) -> lines`.
+    An upside-down label is read again turned by 180° (more reliable: 'OEXT2' instead of '0EXT2'); it counts as
+    rotated only when the turned reading confirms it."""
+    lines = list(ocr(jpeg))
+    case, code, flipped = parse_label_text(lines)
+    if flipped:
+        try:
+            again = list(ocr(jpeg, upside_down=True))
+        except Exception:
+            again = []
+        c2, k2, f2 = parse_label_text(again)
+        if c2 and not f2:
+            return c2, k2, True, "\n".join(again)
+    return case, code, False, "\n".join(lines)
+
+
+def next_code(code: str | None, step: int) -> str | None:
+    """'000001' + 2 -> '000003' (zeros kept); a code that is not a number stays as it is."""
+    if code and code.isdigit():
+        return str(int(code) + step).zfill(len(code))
+    return code
 
 
 def normalise_case(text: str) -> str | None:
@@ -178,14 +261,15 @@ class Slide:
     path: Path | None          # None when the scanner folder is not set
     scanned: datetime | None
     case_number: str | None
-    cassette: int | None
+    code: str | None
     source: str
+    rotated: bool = False
 
     @property
     def caption(self) -> str:
         bits = []
-        if self.cassette is not None:
-            bits.append(f"Kaseta {self.cassette}")
+        if self.code:
+            bits.append(describe_code(self.code))
         bits.append(slot(self.folder) or self.folder)
         when = self.scanned.strftime("%d.%m.%Y. %H:%M") if self.scanned else ""
         return " · ".join(bits) + (f"\n{when}" if when else "")
@@ -198,48 +282,62 @@ class SlideIndex:
     def __init__(self, conn: sqlite3.Connection):
         self.conn = conn
         conn.executescript(SCHEMA)
+        cols = {r[1] for r in conn.execute("PRAGMA table_info(slide_index)")}
+        with conn:                                    # a table made by an early test build of v0.31
+            if "code" not in cols:
+                conn.execute("ALTER TABLE slide_index ADD COLUMN code TEXT")
+            if "rotated" not in cols:
+                conn.execute("ALTER TABLE slide_index ADD COLUMN rotated INTEGER NOT NULL DEFAULT 0")
 
     def known(self) -> set[str]:
         return {r[0] for r in self.conn.execute("SELECT folder FROM slide_index")}
 
-    def record_ocr(self, folder: str, case_number: str | None, cassette: int | None, text: str) -> None:
+    def record_ocr(self, folder: str, case_number: str | None, code: str | None, text: str,
+                   rotated: bool = False) -> None:
         st = scan_time(folder)
         with self.conn:
             self.conn.execute(
-                "INSERT INTO slide_index (folder, scanned, case_number, cassette, source, ocr_text, updated_at) "
-                "VALUES (?,?,?,?,?,?,?) ON CONFLICT(folder) DO UPDATE SET case_number=excluded.case_number, "
-                "cassette=excluded.cassette, source=excluded.source, ocr_text=excluded.ocr_text, "
+                "INSERT INTO slide_index (folder, scanned, case_number, code, rotated, source, ocr_text, updated_at) "
+                "VALUES (?,?,?,?,?,?,?,?) ON CONFLICT(folder) DO UPDATE SET case_number=excluded.case_number, "
+                "code=excluded.code, rotated=excluded.rotated, source=excluded.source, ocr_text=excluded.ocr_text, "
                 "updated_at=excluded.updated_at WHERE slide_index.source != 'manual'",
-                (folder, st.isoformat() if st else None, case_number, cassette,
+                (folder, st.isoformat() if st else None, case_number, code, int(bool(rotated)),
                  "ocr" if case_number else "none", text, datetime.now().isoformat(timespec="seconds")))
 
-    def assign(self, folder: str, case_number: str | None, cassette: int | None, user: str | None = None) -> None:
-        """Manual assignment (or None to mark 'not a case slide' cleared); always wins over OCR."""
+    def assign(self, folder: str, case_number: str | None, code: str | None, user: str | None = None) -> None:
+        """Manual assignment (None = back to unassigned); always wins over OCR."""
         st = scan_time(folder)
         case = normalise_case(case_number) if case_number else None
         if case_number and case is None:
             raise ValueError(f"Broj slučaja „{case_number}” nije u obliku 1234/26.")
+        code = clean_code(code)
         with self.conn:
             self.conn.execute(
-                "INSERT INTO slide_index (folder, scanned, case_number, cassette, source, updated_at, updated_by) "
+                "INSERT INTO slide_index (folder, scanned, case_number, code, source, updated_at, updated_by) "
                 "VALUES (?,?,?,?,?,?,?) ON CONFLICT(folder) DO UPDATE SET case_number=excluded.case_number, "
-                "cassette=excluded.cassette, source='manual', updated_at=excluded.updated_at, "
+                "code=excluded.code, source='manual', updated_at=excluded.updated_at, "
                 "updated_by=excluded.updated_by",
-                (folder, st.isoformat() if st else None, case, cassette, "manual",
+                (folder, st.isoformat() if st else None, case, code, "manual",
                  datetime.now().isoformat(timespec="seconds"), user))
 
     def _rows(self, where: str, args=()) -> list[Slide]:
         rows = self.conn.execute(
-            f"SELECT folder, scanned, case_number, cassette, source FROM slide_index WHERE {where} "
-            "ORDER BY cassette IS NULL, cassette, scanned, folder", args).fetchall()
-        return [Slide(r[0], None, datetime.fromisoformat(r[1]) if r[1] else None, r[2], r[3], r[4]) for r in rows]
+            f"SELECT folder, scanned, case_number, code, source, rotated FROM slide_index WHERE {where} "
+            "ORDER BY scanned, folder", args).fetchall()
+        out = [Slide(r[0], None, datetime.fromisoformat(r[1]) if r[1] else None, r[2], r[3], r[4], bool(r[5]))
+               for r in rows]
+        return sorted(out, key=_code_order)                 # Kalup 1, 2 … 10, then EXT1, EXT2 …, then the rest
 
     def for_case(self, case_number: str) -> list[Slide]:
         case = normalise_case(case_number)
         return self._rows("case_number = ?", (case,)) if case else []
 
     def unassigned(self, limit: int = 500) -> list[Slide]:
-        return self._rows("case_number IS NULL")[-limit:]
+        rows = self.conn.execute(
+            "SELECT folder, scanned, case_number, code, source, rotated FROM slide_index "
+            "WHERE case_number IS NULL ORDER BY scanned, folder").fetchall()
+        return [Slide(r[0], None, datetime.fromisoformat(r[1]) if r[1] else None, r[2], r[3], r[4], bool(r[5]))
+                for r in rows][-limit:]
 
 
 def attach_paths(slides: list[Slide], root: str | Path | None) -> list[Slide]:
@@ -250,7 +348,7 @@ def attach_paths(slides: list[Slide], root: str | Path | None) -> list[Slide]:
 
 def index_new(index: SlideIndex, root: str | Path, ocr, limit: int | None = None, stop=None) -> int:
     """Reads the labels of slides not yet in the index (newest first) and records the recognised number.
-    `ocr(jpeg_bytes) -> list[str]` returns text lines. Returns how many slides were added."""
+    `ocr(jpeg_bytes, upside_down=False) -> list[str]` returns text lines. Returns how many slides were added."""
     known = index.known()
     todo = [p for p in reversed(list_slide_folders(root)) if p.name not in known]
     n = 0
@@ -261,14 +359,14 @@ def index_new(index: SlideIndex, root: str | Path, ocr, limit: int | None = None
             label = read_image(p, "LABEL")
         except (OSError, SlideFormatError):
             label = None
-        lines = []
+        case = code = None
+        rotated, text = False, ""
         if label and ocr is not None:
             try:
-                lines = list(ocr(label))
+                case, code, rotated, text = read_label(label, ocr)
             except Exception:
-                lines = []
-        case, cassette = parse_label_text(lines)
-        index.record_ocr(p.name, case, cassette, "\n".join(lines))
+                pass
+        index.record_ocr(p.name, case, code, text, rotated)
         n += 1
     return n
 
@@ -300,4 +398,5 @@ def check_root(root: str | Path) -> str | None:
     return _check(root)
 
 
-__all__ = ["CaseKey", "Slide", "SlideIndex", "read_image", "parse_label_text", "index_new", "find_slideviewer"]
+__all__ = ["CaseKey", "Slide", "SlideIndex", "SlideFormatError", "read_image", "read_label", "parse_label_text",
+           "index_new", "find_slideviewer", "viewer_target", "next_code"]

@@ -230,25 +230,31 @@ panel *Fotografije (n)* pokazuje sve snimke po delovima; dvoklik otvara fotograf
 ## 6c. Skenirani preparati (skener Pannoramic 250, 3DHISTECH)
 
 Skener čuva svaki preparat kao folder u jednom velikom folderu, sa imenom samo po vremenu skeniranja i mestu u
-skeneru, bez broja slučaja:
+skeneru, bez broja slučaja. Sinoptik čita oba formata koja skener pravi:
 
 ```
 F:\DICOM\Root directory\
   slide-2026-11-04T07-06-34-R1-S1\   1_Map, 2, 3, 4_0 … 13_0   (DICOM, bez ekstenzije)
   slide-2026-11-04T07-06-34-R1-S1.xml
+
+…\
+  slide-2026-11-04T07-06-34-R1-S1.mrxs
+  slide-2026-11-04T07-06-34-R1-S1\   Slidedat.ini, Index.dat, Data0000.dat …   (.mrxs)
 ```
 
-Broj slučaja je samo **odštampan na nalepnici** stakla (gore `10741/26`, dole kaseta `000001`). Sinoptik zato
-čita samo sliku nalepnice (datoteka `2`, ~400 KB – nikad sam preparat), prepoznaje odštampani broj (OCR, na
-računaru, bez interneta) i pamti „preparat → slučaj, kaseta” u zajedničkoj bazi, tako da se svaka nalepnica
-čita samo jednom za sve računare. Novi preparati se uzimaju na svaka 2 minuta.
+Broj slučaja je samo **odštampan na nalepnici** stakla (gore `10741/26`, dole kalup `000001`). Sinoptik zato
+čita samo sliku nalepnice (DICOM datoteka `2` ili jedna mala slika iz .mrxs, ~400 KB – nikad sam preparat), prepoznaje odštampani broj (OCR, na
+računaru, bez interneta) i pamti „preparat → slučaj, kalup” u zajedničkoj bazi, tako da se svaka nalepnica
+čita samo jednom za sve računare. Novi preparati se uzimaju na svaka 2 minuta. Nalepnica .mrxs preparata je u
+datoteci okrenuta naglavačke; Sinoptik to prepoznaje i sličicu prikazuje uspravno. Dvoklik SlideViewer-u daje
+`.mrxs` datoteku, a kod DICOM-a folder preparata.
 
-- Panel **Preparati** (desna trećina, dole) pokazuje preparate otvorenog slučaja po kasetama; sličica je sama
+- Panel **Preparati** (desna trećina, dole) pokazuje preparate otvorenog slučaja po kalupima; sličica je sama
   nalepnica, pa se pogrešna dodela odmah vidi. Dvoklik otvara preparat u SlideViewer-u; desni klik → „Dodeli
   drugom slučaju…”.
 - Nalepnica koja se ne pročita (rukom pisana, razmazana, bez `/`) ide u **Nerazvrstani preparati**
-  (dugme u panelu ili Podešavanja): izabrati jedan ili više uzastopnih preparata, upisati broj slučaja (i prvu
-  kasetu) → „Dodeli izabrane”. Ručna dodela uvek ima prednost nad OCR-om.
+  (dugme u panelu ili Podešavanja): izabrati jedan ili više uzastopnih preparata, upisati broj slučaja (i prvi
+  kalup) → „Dodeli izabrane”. Ručna dodela uvek ima prednost nad OCR-om.
 - Na nalepnici nikad ime pacijenta – slika nalepnice se vidi u Sinoptiku, a sličice se čuvaju samo lokalno
   (`%LOCALAPPDATA%\Sinoptik\cache\preparati`).
 
@@ -263,7 +269,7 @@ naziv), „Za sve računare”. **Program za preparate (SlideViewer)…** – po
 Program Files\3DHISTECH; drugi put se bira samo za taj računar.
 
 **Provera u pilotu:** skenirati nekoliko preparata jednog slučaja, posle 2–3 minuta otvoriti slučaj u Sinoptiku
-– panel *Preparati (n)* pokazuje ih po kasetama; dvoklik otvara u SlideViewer-u. Pogledati i listu
+– panel *Preparati (n)* pokazuje ih po kalupima; dvoklik otvara u SlideViewer-u. Pogledati i listu
 Nerazvrstanih i zapisati u dnevnik pilota koliko nalepnica OCR nije pročitao.
 
 ## 7. Ograničenja

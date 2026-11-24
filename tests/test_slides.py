@@ -1,4 +1,4 @@
-"""Skenirani preparati (3DHISTECH, DICOM) – v0.31."""
+"""Skenirani preparati (3DHISTECH, DICOM i .mrxs) – v0.31."""
 import os
 import sqlite3
 import time
@@ -11,7 +11,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from sinoptik import slides as S
 
 
-def _jpeg(text: str = "", size=(320, 240)) -> bytes:
+def _jpeg(text: str = "", size=(320, 240), upside_down: bool = False) -> bytes:
     from PySide6.QtCore import QBuffer, QByteArray, QIODevice, Qt
     from PySide6.QtGui import QColor, QFont, QImage, QPainter
     from PySide6.QtWidgets import QApplication
@@ -27,6 +27,9 @@ def _jpeg(text: str = "", size=(320, 240)) -> bytes:
         for i, line in enumerate(text.split("\n")):
             p.drawText(0, int(size[1] * (0.3 + 0.35 * i)), size[0], size[1] // 4, Qt.AlignHCenter, line)
         p.end()
+    if upside_down:
+        from PySide6.QtGui import QTransform
+        img = img.transformed(QTransform().rotate(180))
     ba = QByteArray()
     buf = QBuffer(ba)
     buf.open(QIODevice.WriteOnly)
@@ -68,6 +71,44 @@ def _slide(root: Path, name: str, label_text: str = "") -> Path:
     return d
 
 
+def _mrxs(root: Path, name: str, label: bytes, macro: bytes | None = None) -> Path:
+    """Minimal .mrxs slide as the scanner writes it (layout per OpenSlide): name.mrxs + folder with
+    Slidedat.ini, Index.dat and one Data file holding the associated JPEGs."""
+    import struct
+    d = root / name
+    d.mkdir(parents=True)
+    (root / f"{name}.mrxs").write_bytes(b"\0" * 16)
+    slide_id = "a1b2c3d4"
+    images = [macro or _jpeg("", (120, 320)), label]           # record 0 = thumbnail (macro), 1 = barcode (label)
+    data = b"\0" * 64
+    spots = []
+    for img in images:
+        spots.append((len(data), len(img)))
+        data += img
+    (d / "Data0000.dat").write_bytes(data)
+    head = b"01.02" + slide_id.encode()
+    root_ptr = len(head) + 8                       # hier root, nonhier root, then the record table
+    table = root_ptr
+    body = b""
+    pages = []
+    base = table + 4 * len(images)
+    for pos, size in spots:
+        page = base + len(body)
+        data_page = page + 8
+        body += struct.pack("<ii", 0, data_page) + struct.pack("<iiii", 1, 0, 0, 0) + struct.pack("<iii", pos, size, 0)
+        pages.append(page)
+    index = head + struct.pack("<ii", 0, table) + b"".join(struct.pack("<i", pg) for pg in pages) + body
+    (d / "Index.dat").write_bytes(index)
+    (d / "Slidedat.ini").write_text(
+        "[GENERAL]\nSLIDE_ID = " + slide_id + "\n\n[HIERARCHICAL]\nINDEXFILE = Index.dat\nHIER_COUNT = 0\n"
+        "NONHIER_COUNT = 1\nNONHIER_0_NAME = Scan data layer\nNONHIER_0_COUNT = 2\n"
+        "NONHIER_0_VAL_0 = ScanDataLayer_SlideThumbnail\nNONHIER_0_VAL_0_SECTION = THUMB\n"
+        "NONHIER_0_VAL_1 = ScanDataLayer_SlideBarcode\nNONHIER_0_VAL_1_SECTION = BARCODE\n\n"
+        "[THUMB]\nTHUMBNAIL_IMAGE_TYPE = JPEG\n\n[BARCODE]\nBARCODE_IMAGE_TYPE = JPEG\n\n"
+        "[DATAFILE]\nFILE_COUNT = 1\nFILE_0 = Data0000.dat\n", encoding="utf-8")
+    return d
+
+
 def _snapshot(root: Path) -> dict:
     return {str(p.relative_to(root)): (p.stat().st_size, p.stat().st_mtime_ns) for p in root.rglob("*")}
 
@@ -79,16 +120,68 @@ def test_folder_names():
 
 
 @pytest.mark.parametrize("lines,expected", [
-    (["10741/26", "000001"], ("10741/26", 1)),
-    (["10741 / 26", "000003"], ("10741/26", 3)),
-    (["10741/26 000002"], ("10741/26", 2)),
-    (["x", "07/26"], ("7/26", None)),
-    (["hut", "894413"], (None, None)),           # handwriting read without the '/': never guessed
-    (["1074126", "000001"], (None, None)),
-    ([], (None, None)),
+    (["10741/26", "000001"], ("10741/26", "000001", False)),
+    (["10741 / 26", "000003"], ("10741/26", "000003", False)),
+    (["10741/26 000002"], ("10741/26", "000002", False)),
+    (["10926/26", "OEXT2"], ("10926/26", "0EXT2", False)),    # ex tempore 2: letter O read for zero
+    (["0EXT2", "10926/26"], ("10926/26", "0EXT2", True)),      # label image upside down
+    (["x", "07/26"], ("7/26", None, False)),
+    (["10741/26"], ("10741/26", None, False)),
+    (["hut", "894413"], (None, None, False)),                  # handwriting read without the '/': never guessed
+    (["1074126", "000001"], (None, None, False)),
+    ([], (None, None, False)),
 ])
 def test_parse_label_text(lines, expected):
     assert S.parse_label_text(lines) == expected
+
+
+def test_read_label_turns_upside_down_label():
+    def ocr(jpeg, upside_down=False):
+        return ["10926/26", "OEXT2"] if upside_down else ["0EXT2", "10926/26"]
+    assert S.read_label(b"x", ocr) == ("10926/26", "0EXT2", True, "10926/26\nOEXT2")
+
+    def not_confirmed(jpeg, upside_down=False):
+        return ["nesto"] if upside_down else ["AB", "10926/26"]
+    assert S.read_label(b"x", not_confirmed)[:3] == ("10926/26", "AB", False)
+
+
+def test_codes_cassette_and_ex_tempore():
+    assert S.describe_code("000002") == "Kalup 2" and S.describe_code("00000") == "Kalup 0"
+    assert S.describe_code("OEXT2") == "EXT2" and S.describe_code("00EXT13") == "EXT13"
+    assert S.clean_code("o0ext1") == "00EXT1" and S.describe_code(None) == ""
+
+
+def test_slides_ordered_by_kalup_then_ext():
+    idx = S.SlideIndex(sqlite3.connect(":memory:"))
+    for i, code in enumerate(["0EXT1", "10", "000002", None, "1"]):
+        idx.record_ocr(f"slide-2026-11-04T07-0{i}-00-R1-S{i}", "10741/26", code, "")
+    assert [s.caption.split("\n")[0].split(" · ")[0] for s in idx.for_case("10741/26")][:4] == \
+        ["Kalup 1", "Kalup 2", "Kalup 10", "EXT1"]
+
+
+def test_next_code():
+    assert [S.next_code("000001", i) for i in range(3)] == ["000001", "000002", "000003"]
+    assert S.next_code("0EXT2", 1) == "0EXT2" and S.next_code(None, 2) is None
+
+
+def test_mrxs_label_macro_and_viewer_target(tmp_path):
+    label = _jpeg("10741/26\n000001")
+    d = _mrxs(tmp_path, "slide-2026-11-04T07-06-34-R1-S1", label)
+    before = _snapshot(tmp_path)
+    assert S.is_mrxs(d) and S.read_image(d, "LABEL") == label
+    assert S.read_image(d, "OVERVIEW").startswith(b"\xff\xd8") and S.read_image(d, "THUMBNAIL") is None
+    assert [p.name for p in S.list_slide_folders(tmp_path)] == [d.name]      # the .mrxs file is not a slide twice
+    assert S.viewer_target(d) == tmp_path / f"{d.name}.mrxs"
+    assert _snapshot(tmp_path) == before                      # read only
+    from sinoptik.ui.slides import label_thumbnail
+    up, turned = label_thumbnail(d, tmp_path / "c"), label_thumbnail(d, tmp_path / "c", rotated=True)
+    assert up.width() == 200 and turned.size() == up.size() and turned != up
+    assert len(list((tmp_path / "c").glob("*.jpg"))) == 2      # upright and turned cached apart
+    (d / "Index.dat").write_bytes(b"02.00garbage")
+    with pytest.raises(S.SlideFormatError):
+        S.read_image(d, "LABEL")
+    dicom = _slide(tmp_path, "slide-2026-11-04T07-10-00-R1-S2", "x")
+    assert S.viewer_target(dicom) == dicom
 
 
 def test_read_label_and_overview_only_small_files(tmp_path):
@@ -121,18 +214,18 @@ def test_index_ocr_manual_wins_and_case_lookup(tmp_path):
     by_label = {S.read_image(root / n, "LABEL"): answers[i] for i, n in enumerate(names)}
     calls = []
 
-    def fake_ocr(jpeg):
+    def fake_ocr(jpeg, upside_down=False):
         calls.append(jpeg)
         return by_label[jpeg]
 
     assert S.index_new(idx, root, fake_ocr) == 4 and len(calls) == 4
     assert S.index_new(idx, root, fake_ocr) == 0 and len(calls) == 4          # each label read once
     got = idx.for_case("C-10741/2026")
-    assert [(s.folder, s.cassette, s.source) for s in got] == [(names[0], 1, "ocr"), (names[1], 2, "ocr")]
+    assert [(s.folder, s.code, s.source) for s in got] == [(names[0], "000001", "ocr"), (names[1], "000002", "ocr")]
     assert [s.folder for s in idx.unassigned()] == [names[2]]
-    idx.assign(names[2], "10741/26", 3, "dr")
+    idx.assign(names[2], "10741/26", "000003", "dr")
     idx.record_ocr(names[2], None, None, "")                                   # OCR never overrides a person
-    assert [s.cassette for s in idx.for_case("10741/26")] == [1, 2, 3] and idx.unassigned() == []
+    assert [s.code for s in idx.for_case("10741/26")] == ["000001", "000002", "000003"] and idx.unassigned() == []
     idx.assign(names[0], None, None)                                           # moved back to unassigned
     assert [s.folder for s in idx.unassigned()] == [names[0]]
     with pytest.raises(ValueError):
@@ -143,10 +236,20 @@ def test_index_ocr_manual_wins_and_case_lookup(tmp_path):
 def test_slide_index_lives_in_shared_db_without_schema_change(tmp_path):
     from sinoptik.db import SCHEMA_VERSION, CaseDB
     db = CaseDB(tmp_path / "s.db")
-    S.SlideIndex(db.conn).record_ocr("slide-2026-11-04T07-06-34-R1-S1", "10741/26", 1, "10741/26\n000001")
+    S.SlideIndex(db.conn).record_ocr("slide-2026-11-04T07-06-34-R1-S1", "10741/26", "000001", "", True)
     db2 = CaseDB(tmp_path / "s.db")
     assert db2.conn.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION    # older PCs still open it
-    assert S.SlideIndex(db2.conn).for_case("10741/26")[0].cassette == 1
+    got = S.SlideIndex(db2.conn).for_case("10741/26")[0]
+    assert got.code == "000001" and got.rotated
+
+
+def test_slide_index_upgrades_early_test_table():
+    conn = sqlite3.connect(":memory:")
+    conn.execute("CREATE TABLE slide_index (folder TEXT PRIMARY KEY, scanned TEXT, case_number TEXT, "
+                 "cassette INTEGER, source TEXT NOT NULL, ocr_text TEXT, updated_at TEXT NOT NULL, updated_by TEXT)")
+    idx = S.SlideIndex(conn)
+    idx.record_ocr("slide-2026-11-04T07-06-34-R1-S1", "10741/26", "0EXT2", "", True)
+    assert idx.for_case("10741/26")[0].caption.startswith("EXT2")
 
 
 def test_find_slideviewer(tmp_path):
@@ -163,7 +266,9 @@ def test_ocr_reads_printed_label():
     if not ocr.available():
         pytest.skip("rapidocr nije instaliran")
     lines = ocr.read_lines(_jpeg("10741/26\n000001", (1711, 1281)))
-    assert S.parse_label_text(lines) == ("10741/26", 1), lines
+    assert S.parse_label_text(lines) == ("10741/26", "000001", False), lines
+    turned = _jpeg("10926/26\nOEXT2", (1651, 1291), upside_down=True)          # how .mrxs labels come out
+    assert S.read_label(turned, ocr.read_lines)[:3] == ("10926/26", "0EXT2", True)
 
 
 def _wait(qapp, cond, timeout=10.0):
@@ -192,7 +297,7 @@ def test_panel_and_unassigned_dialog(qapp, tmp_path, monkeypatch):
     for n in names:
         _slide(root, n, "x")
     idx = S.SlideIndex(sqlite3.connect(":memory:"))
-    idx.record_ocr(names[0], "10741/26", 1, "")
+    idx.record_ocr(names[0], "10741/26", "000001", "")
     idx.record_ocr(names[1], None, None, "")
     idx.record_ocr(names[2], None, None, "")
     panel = SlidePanel(cache_dir=tmp_path / "cache")
@@ -211,12 +316,12 @@ def test_panel_and_unassigned_dialog(qapp, tmp_path, monkeypatch):
     dlg.view.selectAll()
     assert dlg.assign_selected() == 0                                         # bad number: nothing assigned
     dlg.case.setText("C-10741/26")
-    dlg.cassette.setValue(2)
+    dlg.cassette.setText("000002")
     dlg.view.selectAll()
     assert dlg.assign_selected() == 2 and dlg.view.count() == 0
     panel.reload()
     assert panel.view.count() == 3 and counts[-1] == 3
-    assert [panel.view.item(i).text().split(" · ")[0] for i in range(3)] == ["Kaseta 1", "Kaseta 2", "Kaseta 3"]
+    assert [panel.view.item(i).text().split(" · ")[0] for i in range(3)] == ["Kalup 1", "Kalup 2", "Kalup 3"]
     panel.set_case("Petar")
     assert "nije u obliku" in panel.head.text()
 
@@ -229,7 +334,7 @@ def test_main_window_slides_lower_right(qapp, tmp_path):
     root = tmp_path / "Root directory"
     _slide(root, "slide-2026-11-04T07-06-34-R1-S1", "10741/26\n000001")
     db = CaseDB(tmp_path / "s.db")
-    S.SlideIndex(db.conn).record_ocr("slide-2026-11-04T07-06-34-R1-S1", "10741/26", 1, "")
+    S.SlideIndex(db.conn).record_ocr("slide-2026-11-04T07-06-34-R1-S1", "10741/26", "000001", "")
     db.set_setting(S.SETTING_KEY, str(root))
     w = MainWindow(load_all(Path(__file__).resolve().parents[1] / "protocols"), db)
     w.settings = QSettings(str(tmp_path / "sinoptik_test.ini"), QSettings.IniFormat)
