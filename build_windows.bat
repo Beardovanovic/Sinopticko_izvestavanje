@@ -6,7 +6,7 @@ call .venv\Scripts\activate.bat
 python -m pip install --upgrade pip
 python -m pip install --only-binary sqlcipher3-wheels -r requirements.txt || (echo Instalacija paketa nije uspela & pause & exit /b 1)
 python -m pytest -q || (echo Testovi nisu prosli & pause & exit /b 1)
-pyinstaller --noconfirm --windowed --name Sinoptik --add-data "protocols;protocols" --collect-all sqlcipher3 main.py
+pyinstaller --noconfirm --windowed --name Sinoptik --add-data "protocols;protocols" --collect-all sqlcipher3 --collect-all rapidocr_onnxruntime main.py
 copy /y tools\server_task.bat dist\Sinoptik\ >nul
 copy /y tools\provera_mreze.bat dist\Sinoptik\ >nul
 copy /y tools\sinoptik.ini.primer dist\Sinoptik\ >nul

@@ -8,6 +8,25 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.31.0 — Skenirani preparati (2026-11-24)
+
+- **Panel Preparati** (desna trećina prozora, donja polovina; gore ostaju Izveštaj, Nedostaje, Pacijent, ICCR):
+  skenirani preparati (skener Pannoramic 250, 3DHISTECH, DICOM) za otvoreni slučaj, poređani po kaseti. Sličica
+  je slika nalepnice sa stakla, pa se broj slučaja vidi i na sličici. Dvoklik otvara preparat u 3DHISTECH
+  SlideViewer-u (pronalazi se sam u Program Files\3DHISTECH ili se bira: Podešavanja → Program za preparate).
+- **Veza preparat → slučaj:** skener ne upisuje broj slučaja (folder `slide-2026-11-04T07-06-34-R1-S1`, bez
+  bar-koda), pa Sinoptik u pozadini čita odštampani broj sa nalepnice (`10741/26`, kaseta `000001`) pomoću OCR-a
+  na samom računaru (RapidOCR, bez interneta) i pamti ga u zajedničkoj bazi (tabela `slide_index`, bez promene
+  šeme – starije verzije je ignorišu). Svaka nalepnica se čita jednom za sve računare; novi preparati na 2 min.
+  Čita se samo nalepnica (~400 KB), nikad sam preparat.
+- **Nerazvrstani preparati:** nalepnice koje OCR ne pročita (rukom pisane, bez `/`) – izbor više uzastopnih
+  preparata i dodela broja slučaja i prve kasete odjednom. Ručna dodela uvek ima prednost; desni klik na
+  preparat u panelu → „Dodeli drugom slučaju…”.
+- **Izbor foldera** kao kod fotografija: za sve računare (administrator) ili samo za ovaj računar. Sinoptik
+  ništa ne menja u folderu skenera; sličice nalepnica se čuvaju samo lokalno.
+- Novi paketi: `pydicom`, `rapidocr_onnxruntime` (sa zavisnostima opencv-python, shapely, pyclipper).
+- Uputstvo za IT i administratora: `docs/PILOT.md`, tačka 6c.
+
 ## v0.30.0 — Makroskopske fotografije (2026-11-23)
 
 - **Panel Fotografije** (leva trećina prozora: gore lista slučajeva i pretraga, dole dve trećine fotografije): fotografije sa makroskopske stanice (Hiplaas DFB800) za broj

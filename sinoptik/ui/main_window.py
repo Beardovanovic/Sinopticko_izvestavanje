@@ -4,7 +4,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from PySide6.QtCore import QEvent, QObject, QSettings, Qt, QTimer
+from PySide6.QtCore import QEvent, QObject, QSettings, Qt, QThreadPool, QTimer
 from PySide6.QtGui import QAction, QActionGroup, QFont, QGuiApplication, QKeySequence
 from PySide6.QtWidgets import (QApplication, QCompleter, QInputDialog, QMenu, QToolButton,
     QComboBox, QFileDialog, QFormLayout, QHBoxLayout, QLabel, QLineEdit, QListWidget,
@@ -24,7 +24,7 @@ from .form import ProtocolForm
 from .notes import NotePanel
 from .photos import PhotoFolderDialog, PhotoPanel
 from .. import photos as photo_files
-from .slides import SlideFolderDialog, SlidePanel
+from .slides import IndexJob, SlideFolderDialog, SlidePanel, UnassignedDialog, ask_reassign, _IndexSignals
 from .. import slides as slide_files
 from .auth_dialogs import BackupDialog, ChangePasswordDialog, LoginDialog, UsersDialog, confirm_password
 
@@ -197,6 +197,7 @@ class MainWindow(QMainWindow):
         smenu.addAction("Folder makroskopskih fotografija…", self.choose_photo_folder)
         smenu.addAction("Folder skeniranih preparata…", self.choose_slide_folder)
         smenu.addAction("Program za preparate (SlideViewer)…", self.choose_slide_viewer)
+        smenu.addAction("Nerazvrstani preparati…", self.show_unassigned_slides)
         self.a_database = smenu.addAction("Baza podataka…", self.show_database)
         self.a_users = smenu.addAction("Korisnici…", self.show_users)
         smenu.addSeparator()
@@ -371,12 +372,25 @@ class MainWindow(QMainWindow):
         self._patient_timer = QTimer(self, singleShot=True, interval=500)
         self._patient_timer.timeout.connect(self.refresh_patient_cases)
         self._patient_timer.timeout.connect(self.refresh_photos)
-        # right third: tabs on top, scanned slides (.mrxs) of the open case in the lower half – v0.31
+        # right third: tabs on top, scanned slides of the open case in the lower half – v0.31
+        self.slide_index = slide_files.SlideIndex(self.db.conn)
         self.slide_panel = SlidePanel()
         self.slide_panel.viewer = self.settings.value(slide_files.VIEWER_KEY, "") or None
-        self.slide_panel.set_root(self._slide_root())
+        self.slide_panel.set_source(self.slide_index, self._slide_root())
         self.slide_panel.count_changed.connect(self._slide_count)
         self.slide_panel.change_folder.connect(self.choose_slide_folder)
+        self.slide_panel.show_unassigned.connect(self.show_unassigned_slides)
+        self.slide_panel.reassign.connect(self._reassign_slide)
+        self._index_sig = _IndexSignals(self)
+        self._index_sig.found.connect(self._slide_found)
+        self._index_sig.done.connect(self._slide_index_done)
+        self._index_pool = QThreadPool(self)
+        self._index_pool.setMaxThreadCount(1)
+        self._index_busy = False
+        self._index_timer = QTimer(self, interval=120_000)     # new scans are picked up every 2 minutes
+        self._index_timer.timeout.connect(self.index_slides)
+        self._index_timer.start()
+        QTimer.singleShot(3000, self.index_slides)
         sbox = QWidget()
         sl = QVBoxLayout(sbox)
         sl.setContentsMargins(4, 4, 4, 4)
@@ -979,8 +993,40 @@ class MainWindow(QMainWindow):
         else:
             self.settings.remove(slide_files.SETTING_KEY)
             msg = "Koristi se zajednički folder preparata."
-        self.slide_panel.set_root(self._slide_root())
+        self.slide_panel.set_source(self.slide_index, self._slide_root())
+        self.index_slides()
         self.statusBar().showMessage(msg, 5000)
+
+    def index_slides(self):
+        """Reads labels of newly scanned slides in the background (each slide once, for all PCs)."""
+        root = self._slide_root()
+        if not root or self._index_busy:
+            return
+        self._index_busy = True
+        self._index_pool.start(IndexJob(root, self.slide_index.known(), self._index_sig))
+
+    def _slide_found(self, folder, case, cassette, text):
+        self.slide_index.record_ocr(folder, case, cassette, text)
+
+    def _slide_index_done(self, n, err):
+        self._index_busy = False
+        if n:
+            self.slide_panel.reload()
+            if n >= 200:                       # first run over an old archive: continue in small steps
+                QTimer.singleShot(1000, self.index_slides)
+
+    def show_unassigned_slides(self):
+        root = self._slide_root()
+        if not root:
+            self.choose_slide_folder()
+            return
+        UnassignedDialog(self.slide_index, root, self.slide_panel.viewer,
+                         self.user.username if self.user else None, parent=self).exec()
+        self.slide_panel.reload()
+
+    def _reassign_slide(self, folder):
+        if ask_reassign(self, self.slide_index, folder, self.user.username if self.user else None):
+            self.slide_panel.reload()
 
     def choose_slide_viewer(self):
         from PySide6.QtWidgets import QFileDialog

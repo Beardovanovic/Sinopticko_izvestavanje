@@ -68,6 +68,19 @@ def main() -> int:
     app.processEvents()
     w.close()
 
+    step("skenirani preparati (pydicom, RapidOCR)")
+    import pydicom  # noqa: F401
+    from sinoptik import ocr
+    from sinoptik.ui.slides import SlidePanel  # noqa: F401
+    assert ocr.available(), "RapidOCR nije dostupan"
+    import cv2
+    import numpy as np
+    img = np.full((240, 640, 3), 230, np.uint8)
+    cv2.putText(img, "10741/26", (40, 150), cv2.FONT_HERSHEY_SIMPLEX, 3, (20, 20, 20), 6)
+    ok, jpg = cv2.imencode(".jpg", img)
+    lines = ocr.read_lines(jpg.tobytes())
+    assert any("10741/26" in t.replace(" ", "") for t in lines), f"OCR nije pročitao broj: {lines}"
+
     step("diktiranje (faster-whisper, sounddevice / PortAudio)")
     import faster_whisper  # noqa: F401
     import numpy as np
