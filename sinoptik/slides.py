@@ -364,7 +364,7 @@ def slide_details(slide_dir: str | Path) -> list[tuple[str, str]]:
 
 # ---------------------------------------------------------------- reading the printed number
 
-_CASE_IN_TEXT = re.compile(r"(?<!\d)(\d{1,6})/(\d{2})(?!\d)")
+_CASE_IN_TEXT = re.compile(r"(?<!\d)(\d{1,6})[/-](\d{2})(?!\d)")         # 10741/26 or 10741-26
 _CODE_IN_TEXT = re.compile(r"[A-Za-z0-9]{2,10}")
 
 
@@ -412,11 +412,11 @@ def _code(text: str) -> str | None:
 def parse_label_text(lines: list[str]) -> tuple[str | None, str | None, bool]:
     """OCR lines of a label (top to bottom) -> ('10741/26', '000001', upside_down).
 
-    The case number must be read with its '/' – a number read without it (handwriting, smudge) is not guessed
+    The case number must be read with its '/' (or '-': 10741-26) – a number read without it (handwriting, smudge) is not guessed
     at; the slide then waits to be assigned by hand. The code is the line below the case number (cassette
     000001; 0EXT1 = ex tempore / frozen section 1). If the code line comes out *above* the case number and nothing is
     below it, the label image is upside down (upside_down=True)."""
-    norm = [re.sub(r"\s*/\s*", "/", line) for line in lines]
+    norm = [re.sub(r"\s*([/-])\s*", r"\1", line) for line in lines]
     for i, t in enumerate(norm):
         m = _CASE_IN_TEXT.search(t)
         if not m:

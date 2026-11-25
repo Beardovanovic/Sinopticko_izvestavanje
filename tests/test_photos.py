@@ -220,3 +220,19 @@ def test_photos_found_by_folder_subfolder_and_file_names(tmp_path):
     (root / "x" / "0777-26").mkdir(parents=True)
     (root / "x" / "0777-26" / "b.jpg").write_bytes(b"x")
     assert P.find_photos(root, "777/26")[0] == root / "x" / "0777-26"
+
+
+def test_range_folders_and_four_levels(tmp_path):
+    root = tmp_path / "Foto"
+    rng = root / "a" / "b" / "c" / "d" / "1200-1299-26"                     # a range folder 5 levels down
+    (rng / "1234-26").mkdir(parents=True)
+    (rng / "1234-26" / "x.jpg").write_bytes(b"x")
+    (rng / "1250_26_1_01.jpg").write_bytes(b"x")
+    deep = root / "a" / "b" / "c" / "01300-26"                              # case folder 4 levels down
+    deep.mkdir(parents=True)
+    (deep / "y.jpg").write_bytes(b"x")
+    assert P.parse_range_name("1200-1299-26") == (1200, 1299, 2026) and P.parse_folder_name("1200-1299-26") is None
+    P.FolderIndex._by_root.clear()
+    assert [p.path.name for p in P.find_photos(root, "1234/26")[1]] == ["x.jpg"]
+    assert [p.path.name for p in P.find_photos(root, "1250-26")[1]] == ["1250_26_1_01.jpg"]
+    assert [p.path.name for p in P.find_photos(root, "1300/26")[1]] == ["y.jpg"]

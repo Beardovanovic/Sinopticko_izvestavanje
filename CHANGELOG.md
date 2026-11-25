@@ -38,7 +38,10 @@ git switch -c moja-grana origin/release/v0.5
 - **Fotografije sa makroskopije** se sada traže po imenima foldera, podfoldera i samih slika: svaki folder čije
   ime je neki oblik broja slučaja (`1234-26`, `01234-26`, `1234_26`, `C-1234-26`, `1234-2026`, `1234-26 dojka` …),
   bilo gde ispod foldera fotografija, i svaka slika čije ime počinje brojem slučaja (npr. u folderu po danu).
-  Sve se prikazuje zajedno uz slučaj. Spisak foldera se pravi u pozadini, samo iz imena, i osvežava na 10 min.
+  Sve se prikazuje zajedno uz slučaj. Pretražuju se 4 nivoa podfoldera; folder za opseg slučajeva
+  (`1200-1299-26`) se uvek pretražuje za slučajeve iz opsega. Spisak foldera se pravi u pozadini, samo iz imena,
+  i osvežava na 10 min.
+- Broj slučaja `nnnn/yy` i `nnnn-yy` je isto i za fotografije i za preparate (i na odštampanoj nalepnici).
 
 ## v0.30.0 — Makroskopske fotografije (2026-11-23)
 

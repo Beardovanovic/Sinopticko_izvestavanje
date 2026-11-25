@@ -420,3 +420,8 @@ def test_slides_found_in_any_subfolders(tmp_path):
     sl = S.attach_paths(idx.for_case("10926/26"), root)
     assert {s.path for s in sl} == set(found) and all(s.path.is_dir() for s in sl)
     assert S.slot("2026/novembar/slide-2026-11-04T07-06-00-R1-S1") == "R1-S1"
+
+
+def test_label_case_number_with_dash():
+    assert S.parse_label_text(["10926-26", "0EXT2"]) == ("10926/26", "0EXT2", False)
+    assert S.normalise_case("10926-26") == S.normalise_case("10926/26") == "10926/26"

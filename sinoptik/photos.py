@@ -82,9 +82,24 @@ def candidate_folders(root: str | Path, case_number: str) -> list[Path]:
 # Folder names as people and grossing stations actually type them: 1234-26, 01234-26, 1234_26, 1234 26,
 # 1234.26, 1234-2026, C-1234-26, C1234-26, "1234-26 dojka", "1234-26 (2)", "1234-26_deo 2" …
 _FOLDER_RE = re.compile(r"^\s*[A-Za-z]{0,3}\s*[-_ ]?\s*0*(\d{1,6})\s*[-_. /]\s*(20\d{2}|\d{2})(?!\d)")
-INDEX_DEPTH = 4                       # root\<year>\<month>\<case> … deep enough for any sensible layout
+INDEX_DEPTH = 5                       # case folders up to 4 levels below the root; photos one level deeper
+# a folder for a range of cases: 1200-1299-26, C-1200-1299_26 (on paper 1200-1299/26) – searched for the
+# photos of each of its cases, whatever depth it is at
+_RANGE_RE = re.compile(r"^\s*[A-Za-z]{0,3}\s*[-_ ]?\s*0*(\d{1,6})\s*-\s*0*(\d{1,6})\s*[-_. /]\s*(20\d{2}|\d{2})(?!\d)")
 INDEX_MAX_AGE = 600                   # seconds; a case with no folder at all re-reads sooner (new folders)
 INDEX_MISS_AGE = 60
+
+
+def parse_range_name(name: str) -> tuple[int, int, int] | None:
+    """'1200-1299-26' -> (1200, 1299, 2026): a folder holding several cases; None for anything else."""
+    m = _RANGE_RE.match(name or "")
+    if not m:
+        return None
+    lo, hi, year = int(m.group(1)), int(m.group(2)), m.group(3)
+    y = int(year) + (2000 if len(year) == 2 else 0)
+    if not 0 < lo < hi or y > datetime.now().year + 1:
+        return None
+    return lo, hi, y
 
 
 def parse_folder_name(name: str) -> CaseKey | None:
@@ -147,6 +162,9 @@ class FolderIndex:
                         k = parse_folder_name(stem)
                         if k is not None:
                             files.setdefault(k, []).append(Path(e.path))
+                    continue
+                if parse_range_name(e.name) is not None:
+                    walk(e.path, min(depth + 1, INDEX_DEPTH))           # range of cases: always look inside
                     continue
                 k = parse_folder_name(e.name)
                 if k is not None:
