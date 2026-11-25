@@ -186,3 +186,37 @@ def test_main_window_photos_left_and_local_folder_wins(qapp, tmp_path):
     w.settings.remove(P.SETTING_KEY)
     assert w._photo_root() == str(tmp_path / "shared")
     w.dirty = False
+
+
+def test_photos_found_by_folder_subfolder_and_file_names(tmp_path):
+    import time as _t
+    root = tmp_path / "Makroskopija"
+    usual = root / "2026" / "1234-26"
+    usual.mkdir(parents=True)
+    (usual / "1234-26_1_01.jpg").write_bytes(b"x")
+    other = root / "stanica 2" / "novembar" / "C-01234_26 dojka"           # another spelling, deeper
+    (other / "deo 2").mkdir(parents=True)
+    (other / "deo 2" / "slika.jpg").write_bytes(b"x")
+    day = root / "2026" / "2026-11" / "25"                                   # date folders are not cases
+    day.mkdir(parents=True)
+    (day / "1234-2026_3_01.jpg").write_bytes(b"x")                           # loose photo named for the case
+    (day / "999-26_1_01.jpg").write_bytes(b"x")                              # another case
+    (day / "beleska.txt").write_text("x")
+    assert P.parse_folder_name("2026-11") is None and P.parse_folder_name("1234-26 (2)") == P.CaseKey(1234, 2026)
+    P.FolderIndex._by_root.clear()
+    folder, photos = P.find_photos(root, "1234/26")
+    assert folder == usual
+    assert sorted((p.path.name, p.part) for p in photos) == [("1234-2026_3_01.jpg", "3"), ("1234-26_1_01.jpg", "1"),
+                                                             ("slika.jpg", "2")]
+    folder, photos = P.find_photos(root, "999/26")
+    assert folder == day and [p.path.name for p in photos] == ["999-26_1_01.jpg"]
+    # a new folder appears: a case that has none is looked up again after a minute, not at every opening
+    new = root / "2026" / "555-26"
+    new.mkdir()
+    (new / "a.jpg").write_bytes(b"x")
+    assert P.find_photos(root, "555/26")[0] == new                           # usual place still found at once
+    idx = P.FolderIndex.for_root(root)
+    idx.built = _t.time() - P.INDEX_MISS_AGE - 1
+    (root / "x" / "0777-26").mkdir(parents=True)
+    (root / "x" / "0777-26" / "b.jpg").write_bytes(b"x")
+    assert P.find_photos(root, "777/26")[0] == root / "x" / "0777-26"

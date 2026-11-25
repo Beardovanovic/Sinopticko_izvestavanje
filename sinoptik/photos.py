@@ -18,6 +18,8 @@ from __future__ import annotations
 
 import os
 import re
+import threading
+import time
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
@@ -77,6 +79,92 @@ def candidate_folders(root: str | Path, case_number: str) -> list[Path]:
     return out
 
 
+# Folder names as people and grossing stations actually type them: 1234-26, 01234-26, 1234_26, 1234 26,
+# 1234.26, 1234-2026, C-1234-26, C1234-26, "1234-26 dojka", "1234-26 (2)", "1234-26_deo 2" …
+_FOLDER_RE = re.compile(r"^\s*[A-Za-z]{0,3}\s*[-_ ]?\s*0*(\d{1,6})\s*[-_. /]\s*(20\d{2}|\d{2})(?!\d)")
+INDEX_DEPTH = 4                       # root\<year>\<month>\<case> … deep enough for any sensible layout
+INDEX_MAX_AGE = 600                   # seconds; a case with no folder at all re-reads sooner (new folders)
+INDEX_MISS_AGE = 60
+
+
+def parse_folder_name(name: str) -> CaseKey | None:
+    """Case number from a folder name in any of its usual spellings; None for anything else (years, parts…)."""
+    m = _FOLDER_RE.match(name or "")
+    if not m:
+        return None
+    num, year = int(m.group(1)), m.group(2)
+    if num == 0:
+        return None
+    if 1990 <= num <= 2100 and len(year) == 2 and int(year) <= 12:
+        return None                                    # a date folder (2026-11, 2026_11_25), not a case
+    y = int(year) + (2000 if len(year) == 2 else 0)
+    if y > datetime.now().year + 1:
+        return None
+    return CaseKey(num, y)
+
+
+class FolderIndex:
+    """Case number -> every folder under the photo root whose name is a spelling of it, and every photo whose
+    file name starts with it but that lies in some other folder (a day folder, a folder per station …).
+    Built in the background from directory listings only (no file is opened), kept in memory on this
+    computer and refreshed now and then; one per root. Case folders themselves are not listed here."""
+
+    _lock = threading.Lock()
+    _by_root: dict[str, "FolderIndex"] = {}
+
+    def __init__(self, root: str | Path):
+        self.root = str(root)
+        self.folders: dict[CaseKey, list[Path]] = {}
+        self.files: dict[CaseKey, list[Path]] = {}
+        self.built = 0.0
+
+    @classmethod
+    def for_root(cls, root: str | Path) -> "FolderIndex":
+        with cls._lock:
+            idx = cls._by_root.get(str(root))
+            if idx is None:
+                idx = cls._by_root[str(root)] = cls(root)
+            return idx
+
+    def build(self) -> None:
+        found: dict[CaseKey, list[Path]] = {}
+        files: dict[CaseKey, list[Path]] = {}
+
+        def walk(d: str, depth: int):
+            try:
+                with os.scandir(d) as it:
+                    entries = list(it)
+            except OSError:
+                return
+            for e in sorted(entries, key=lambda e: e.name.lower()):
+                try:
+                    is_dir = e.is_dir()
+                except OSError:
+                    continue
+                if not is_dir:
+                    stem, ext = os.path.splitext(e.name)
+                    if ext.lower() in IMAGE_EXT or ext.lower() in VIDEO_EXT:
+                        k = parse_folder_name(stem)
+                        if k is not None:
+                            files.setdefault(k, []).append(Path(e.path))
+                    continue
+                k = parse_folder_name(e.name)
+                if k is not None:
+                    found.setdefault(k, []).append(Path(e.path))      # a case folder: not searched further
+                elif depth < INDEX_DEPTH:
+                    walk(e.path, depth + 1)
+
+        walk(self.root, 1)
+        with self._lock:
+            self.folders, self.files, self.built = found, files, time.time()
+
+    def lookup(self, key: CaseKey, max_age: float = INDEX_MAX_AGE) -> tuple[list[Path], list[Path]]:
+        """(case folders, loose photo files) for a case."""
+        if time.time() - self.built > max_age:
+            self.build()
+        return list(self.folders.get(key, [])), list(self.files.get(key, []))
+
+
 @dataclass
 class Photo:
     path: Path
@@ -125,19 +213,34 @@ def _part_sort(p: Photo):
 
 
 def find_photos(root: str | Path | None, case_number: str) -> tuple[Path | None, list[Photo]]:
-    """(case folder or None, photos sorted by part, number, time). Reads only; subfolders one level deep
-    (e.g. a folder per part) are included and their name is used as the part when the file has none."""
+    """(first case folder or None, photos sorted by part, number, time). Photos of every folder named for the
+    case are shown together (1234-26, C-1234-26, 1234_26 dojka …, anywhere under the root), and so are photos
+    whose own name starts with the case number wherever they lie (see FolderIndex).
+    Reads only; subfolders one level deep (e.g. a folder per part) are included and their name is used as the
+    part when the file has none."""
     if not root or not (case_number or "").strip():
         return None, []
     key = parse_case_number(case_number)
-    for folder in candidate_folders(root, case_number):
+    if key is None:
+        return None, []
+    folders: list[Path] = []
+    for f in candidate_folders(root, case_number):              # the usual place: found without the index
         try:
-            if folder.is_dir():
+            if f.is_dir():
+                folders.append(f)
                 break
         except OSError:
             continue
-    else:
+    index = FolderIndex.for_root(root)
+    others, loose = index.lookup(key, INDEX_MAX_AGE if folders else INDEX_MISS_AGE)
+    seen = {os.path.normcase(str(f)) for f in folders}
+    for f in others:
+        if os.path.normcase(str(f)) not in seen:
+            seen.add(os.path.normcase(str(f)))
+            folders.append(f)
+    if not folders and not loose:
         return None, []
+    folder = folders[0] if folders else loose[0].parent
     photos: list[Photo] = []
 
     def scan(d: Path, sub_part: str):
@@ -164,7 +267,19 @@ def find_photos(root: str | Path | None, case_number: str) -> tuple[Path | None,
             except OSError:
                 continue
 
-    scan(folder, "")
+    for f in folders:
+        folder = f
+        scan(f, "")
+    for f in loose:
+        if len(photos) >= MAX_FILES:
+            break
+        try:
+            ext = f.suffix.lower()
+            part, seq, label = parse_file_name(f.stem, key)
+            photos.append(Photo(f, part, seq, label, f.stat().st_mtime, video=ext in VIDEO_EXT))
+        except OSError:
+            continue
+    folder = folders[0] if folders else loose[0].parent
     photos.sort(key=_part_sort)
     return folder, photos
 

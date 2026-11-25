@@ -145,11 +145,12 @@ class PhotoPanel(QWidget):
         for ph in items:
             li = QListWidgetItem(self._video if ph.video else self._placeholder, ph.caption)
             li.setData(Qt.UserRole, str(ph.path))
-            li.setToolTip(f"{ph.path.name}\n{ph.taken}")
+            li.setToolTip(f"{ph.path}\n{ph.taken}")
             self.view.addItem(li)
         more = " (prikazano prvih %d)" % P.MAX_FILES if len(items) >= P.MAX_FILES else ""
-        self._show_state(f"{len(items)} u folderu {folder}{more}" if items else f"Folder {folder} je prazan.",
-                         len(items))
+        elsewhere = sum(1 for ph in items if Path(folder) not in ph.path.parents)
+        where = f"u folderu {folder}" + (f" i još {elsewhere} na drugim mestima" if elsewhere else "")
+        self._show_state(f"{len(items)} {where}{more}" if items else f"Folder {folder} je prazan.", len(items))
 
     def _on_thumb(self, token, i, img):
         if token == self._token and i < self.view.count():

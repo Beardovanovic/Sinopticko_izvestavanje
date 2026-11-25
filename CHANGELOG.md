@@ -35,6 +35,11 @@ git switch -c moja-grana origin/release/v0.5
 - Novi paketi: `pydicom`, `rapidocr_onnxruntime` (sa zavisnostima opencv-python, shapely, pyclipper).
 - Uputstvo za IT i administratora: `docs/PILOT.md`, tačka 6c.
 
+- **Fotografije sa makroskopije** se sada traže po imenima foldera, podfoldera i samih slika: svaki folder čije
+  ime je neki oblik broja slučaja (`1234-26`, `01234-26`, `1234_26`, `C-1234-26`, `1234-2026`, `1234-26 dojka` …),
+  bilo gde ispod foldera fotografija, i svaka slika čije ime počinje brojem slučaja (npr. u folderu po danu).
+  Sve se prikazuje zajedno uz slučaj. Spisak foldera se pravi u pozadini, samo iz imena, i osvežava na 10 min.
+
 ## v0.30.0 — Makroskopske fotografije (2026-11-23)
 
 - **Panel Fotografije** (leva trećina prozora: gore lista slučajeva i pretraga, dole dve trećine fotografije): fotografije sa makroskopske stanice (Hiplaas DFB800) za broj
