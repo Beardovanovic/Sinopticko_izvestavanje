@@ -48,6 +48,7 @@ class PhotoPanel(QWidget):
     """Shows the photos for one case number. `count_changed(n)` lets the window update the tab title."""
     count_changed = Signal(int)
     change_folder = Signal()
+    can_configure = True          # False: the signed-in user may not change the folder (administrator only)
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -113,7 +114,8 @@ class PhotoPanel(QWidget):
         self.open_btn.setEnabled(False)
         if not self.root:
             self._show_state("Folder makroskopskih fotografija nije podešen "
-                             "(Podešavanja → Folder makroskopskih fotografija…).")
+                             + ("(Podešavanja → Folder makroskopskih fotografija…)." if self.can_configure
+                                else "– podešava ga administrator."))
             return
         if not self.case_number:
             self._show_state("Unesite broj slučaja.")

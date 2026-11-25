@@ -1,5 +1,10 @@
 """Users, passwords and permissions (no Qt here, so it can be tested on its own).
 
+Account levels (v0.33): administrator – everything; pathologist – creates, signs and exports, sees only own
+cases and may change a report he signed for REOPEN_DAYS days; resident (lekar na specijalizaciji) – as the
+pathologist, but cannot sign or export. "Own" case = created, prepared or signed by the user, or assigned
+to him as the pathologist (cases.assigned_to).
+
 Passwords are stored only as salted scrypt hashes (Python standard library). At least 10 characters;
 5 wrong attempts lock the account for 5 minutes; new users and reset passwords must be changed at
 the first sign-in. Windows sign-in: a user linked to a Windows account is signed in without the
@@ -21,20 +26,29 @@ MAX_ATTEMPTS = 5
 LOCK_MINUTES = 5
 AUTO_LOCK_MINUTES = 15
 
-ROLES = {"admin": "Administrator", "pathologist": "Patolog", "resident": "Specijalizant",
-         "readonly": "Samo čitanje"}
+ROLES = {"admin": "Administrator", "pathologist": "Patolog", "resident": "Lekar na specijalizaciji"}
+# Levels that are no longer offered (v0.33). An account that still has one can sign in, sees no cases and
+# changes nothing until the administrator gives it one of the levels above.
+RETIRED_ROLES = {"readonly": "Samo čitanje (ukinuto)"}
+REOPEN_DAYS = 3               # a pathologist may change a report he signed for this many days
 
-# action -> roles allowed; "reopen_own" = pathologist may reopen cases they finalized
+# action -> roles allowed
 PERMISSIONS = {
     "read": {"admin", "pathologist", "resident", "readonly"},
     "edit": {"admin", "pathologist", "resident"},
     "finalize": {"admin", "pathologist"},
-    "reopen": {"admin"},
-    "reopen_own": {"pathologist"},
-    "delete": {"admin"},
+    "reopen": {"admin"},                  # change a signed report at any time
+    "reopen_own": {"pathologist"},        # own signature, up to REOPEN_DAYS days after signing (may_reopen)
+    "delete": {"admin", "pathologist"},   # a case that was never signed
+    "delete_final": {"admin"},            # a signed case, also while it is being amended
+    "export": {"admin", "pathologist"},   # Izvoz: JSON, HL7, cancer registry message of the open case
+    "registry": {"admin"},                # cancer registry file for a period (all pathologists' cases)
+    "see_all": {"admin"},                 # everyone else sees only own cases (sees_case)
+    "settings": {"admin"},                # Podešavanja: folders, backups, diagnostics, dictation models
     "manage": {"admin"},
     "search": {"admin"},          # Pretraga (variables, report text, export): administrator only (v0.32)
 }
+OWNER_COLUMNS = ("created_by", "prepared_by", "finalized_by", "assigned_to")
 
 USERS_SCHEMA = """
 CREATE TABLE IF NOT EXISTS users (
@@ -72,7 +86,7 @@ class User:
 
     @property
     def role_label(self) -> str:
-        return ROLES.get(self.role, self.role)
+        return ROLES.get(self.role) or RETIRED_ROLES.get(self.role, self.role)
 
     def can(self, action: str) -> bool:
         return self.role in PERMISSIONS.get(action, set())
@@ -80,6 +94,36 @@ class User:
 
 class AuthError(Exception):
     pass
+
+
+# ---------------------------------------------------------------- rules that depend on the case
+def sees_case(user: User | None, case) -> bool:
+    """Whether the user may see (list, open) the case. No users at all (tests, single-user use without
+    sign-in): everything. `case` is a row or dict with the OWNER_COLUMNS."""
+    if user is None or user.can("see_all"):
+        return True
+    return any((case[c] if c in case.keys() else None) == user.username for c in OWNER_COLUMNS)
+
+
+def reopen_deadline(finalized_at: str | None) -> datetime | None:
+    """Until when the pathologist who signed may change the report himself."""
+    try:
+        return datetime.fromisoformat(finalized_at) + timedelta(days=REOPEN_DAYS) if finalized_at else None
+    except ValueError:
+        return None
+
+
+def may_reopen(user: User | None, finalized_by: str | None, finalized_at: str | None,
+               now: datetime | None = None) -> bool:
+    """„Izmeni izveštaj”: the administrator always; a pathologist only for a report he signed himself,
+    up to REOPEN_DAYS days after the signature. After that the administrator changes it, or the
+    pathologist adds a signed addendum."""
+    if user is None or user.can("reopen"):
+        return True
+    if not user.can("reopen_own") or not finalized_by or finalized_by != user.username:
+        return False
+    limit = reopen_deadline(finalized_at)
+    return limit is not None and (now or _now()) <= limit
 
 
 # ---------------------------------------------------------------- passwords
@@ -134,6 +178,10 @@ class Users:
     def all(self) -> list[User]:
         return [self._row(r) for r in self.conn.execute("SELECT * FROM users ORDER BY active DESC, full_name")]
 
+    def signers(self) -> list[User]:
+        """Active users who can sign a report – the pick list of the „Patolog” field."""
+        return [u for u in self.all() if u.active and u.can("finalize")]
+
     def get(self, username: str) -> User | None:
         return self._row(self.conn.execute("SELECT * FROM users WHERE username=?", (username,)).fetchone())
 
@@ -167,12 +215,12 @@ class Users:
     def update(self, user_id: int, **fields) -> None:
         allowed = {"full_name", "title", "role", "windows_account", "active"}
         sets = {k: v for k, v in fields.items() if k in allowed}
-        if "role" in sets and sets["role"] not in ROLES:
-            raise AuthError(f"Nepoznata uloga: {sets['role']}")
+        me = self.by_id(user_id)
+        if "role" in sets and sets["role"] not in ROLES and not (me and sets["role"] == me.role):
+            raise AuthError(f"Nepoznata uloga: {sets['role']}")      # a retired level may only stay as it is
         if ("role" in sets and sets["role"] != "admin") or sets.get("active") in (0, False):
             others = self.conn.execute("SELECT COUNT(*) FROM users WHERE role='admin' AND active=1 AND id!=?",
                                        (user_id,)).fetchone()[0]
-            me = self.by_id(user_id)
             if me and me.role == "admin" and me.active and others == 0:
                 raise AuthError("Mora postojati bar jedan aktivan administrator.")
         if not sets:

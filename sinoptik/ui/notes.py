@@ -11,7 +11,7 @@ from PySide6.QtWidgets import (QComboBox, QHBoxLayout, QLabel, QTextBrowser, QTo
 
 ORIGINAL = "Tekst objašnjenja iz vaše CAP datoteke: {file}."
 MISSING = ("Za ovaj protokol objašnjenja se prikazuju iz originalnih CAP Word (.docx) datoteka. "
-           "Izaberite folder sa CAP datotekama: meni „Podešavanja” → „Folder sa CAP protokolima…”. "
+           "Folder sa CAP datotekama bira administrator: meni „Podešavanja” → „Folder sa CAP protokolima…”. "
            "Potrebna datoteka: <b>{file}</b> (ili druga verzija istog protokola).")
 
 

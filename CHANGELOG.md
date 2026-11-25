@@ -8,6 +8,41 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.33.0 — Nivoi naloga: svako vidi svoje slučajeve (2026-11-25)
+
+- **Tri nivoa naloga:** Administrator (sve), Patolog i Lekar na specijalizaciji (raniji „Specijalizant”).
+  Nivo „Samo čitanje” je ukinut; nalog koji ga još ima može da se prijavi, ali ne vidi slučajeve dok mu
+  administrator ne dodeli drugi nivo. Tabela prava je u README-u („Korisnici i rezervne kopije”).
+- **Svako vidi samo svoje slučajeve.** Patolog i lekar na specijalizaciji u listi levo, u kartici „Pacijent” i
+  pri otvaranju vide samo slučajeve koje su uneli, pripremili ili potpisali, ili koji su im dodeljeni.
+  Administrator vidi sve.
+- **Polje „Patolog” je lista patologa** (ranije ime prijavljenog korisnika). Novi slučaj patologa je odmah
+  njegov. Lekar na specijalizaciji bira patologa koji će potpisati, pa ga i taj patolog vidi u svojoj listi; dok
+  patolog nije izabran, slučaj vide samo on i administrator, a program na to podseti pri čuvanju. Ko potpiše
+  izveštaj postaje patolog slučaja. Patolog može slučaj da preda kolegi; ako ga posle toga više ne bi video,
+  program prvo pita.
+- **Potpisan izveštaj – rok od 3 dana.** „Izmeni izveštaj” patolog koristi samo za izveštaj koji je sam
+  potpisao, najkasnije 3 dana (72 sata) posle potpisa; traka iznad obrasca pokazuje do kada. Posle toga izmenu
+  otvara administrator (uz razlog), a patolog je unosi i ponovo potpisuje. „Dodatak” nema rok.
+- **Izvoz** (JSON, HL7, registar za rak za otvoreni slučaj): administrator i patolog; lekar na specijalizaciji
+  nema dugme „Izvoz”. **Registar za rak – period** (slučajevi svih patologa): samo administrator.
+- **Brisanje slučaja:** administrator; patolog samo slučaj koji nikad nije potpisan (ni dok je potpisan izveštaj
+  otvoren za izmenu); lekar na specijalizaciji ne briše.
+- **Podešavanja** (folder CAP protokola, rezervne kopije, folderi fotografija i preparata, program za preparate,
+  provera i dijagnostika, poređenje modela za diktiranje, korisnici, baza): samo administrator. Ostali ne vide
+  dugme „Podešavanja” ni dugmad za promenu foldera u panelima Fotografije i Preparati. Verzija programa se zato
+  sada vidi i u meniju korisnika (gore desno).
+- Kada broj slučaja već postoji kod drugog korisnika, program kaže kod koga (ne i šta je u slučaju) i upućuje
+  da se slučaj dodeli u polju „Patolog”.
+- **Baza: šema 6** (kolona `cases.assigned_to` i indeksi po korisniku). Pri nadogradnji se postojeći slučajevi
+  dodeljuju onome ko ih je potpisao, a nepotpisani patologu koji ih je uneo. Nacrte lekara na specijalizaciji
+  koji nemaju patologa vidi administrator i dodeljuje ih u polju „Patolog”. **Sve računare ažurirati zajedno:**
+  starija verzija ne otvara bazu koju je nadogradila nova. Program pre nadogradnje sam pravi kopiju baze.
+  Kada se vrati rezervna kopija napravljena starijom verzijom, baza se sada nadograđuje odmah (ranije tek pri
+  sledećem pokretanju programa).
+- Ograničenja po nivoima sprovodi program; od pristupa samoj datoteci baze i dalje štite prava na folderu i
+  šifrovanje.
+
 ## v0.32.0 — Uža pretraga i bez ličnih podataka (2026-11-25)
 
 - **Pretraga liste slučajeva** (levo, iznad liste) traži samo po **broju patohistološkog protokola**
