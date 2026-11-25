@@ -200,6 +200,10 @@ def fix_autopsy(d):
             if it["id"] in ("patient_name", "name_of_consenter"):   # no personal names (anonymous cases)
                 continue
             it["label_en"] = it["label_en"].rstrip("# ").strip()
+            if it["id"] == "unique_patient_identifiers_reviewed":     # no name / MRN, only hospital ID (v0.32)
+                it["options"] = [o for o in it.get("options", []) if o["id"] not in ("patient_name", "medical_record_number")]
+                it["options"].insert(1, {"id": "hospital_patient_id", "label": "Hospitalni ID pacijenta",
+                                         "label_en": "Hospital patient ID"})
             # organ weights / contents / urine volume are nested under "Other" in the layout, but belong
             # to the organ itself (always shown)
             si = it.get("show_if")

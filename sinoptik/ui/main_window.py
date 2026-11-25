@@ -219,6 +219,8 @@ class MainWindow(QMainWindow):
         if self.user is not None:
             self.a_users.setVisible(self.user.can("manage"))
             self.a_database.setVisible(self.user.can("manage"))
+            self.a_search.setVisible(self.user.can("search"))   # big search: administrator only (v0.32)
+            self.a_search.setEnabled(self.user.can("search"))
             umenu = QMenu(self)
             umenu.addAction("Promeni lozinku…", self.change_password)
             umenu.addAction("Zaključaj (Ctrl+L)", self.lock, QKeySequence("Ctrl+L"))
@@ -238,7 +240,9 @@ class MainWindow(QMainWindow):
         # --- left: case list
         left = QWidget()
         ll = QVBoxLayout(left)
-        self.search = QLineEdit(placeholderText="Pretraga: broj slučaja, ID pacijenta…")
+        self.search = QLineEdit(placeholderText="Traži: PH broj, ID pacijenta ili organ…")
+        self.search.setToolTip("Pretraga liste slučajeva samo po broju patohistološkog protokola (npr. 1234/26),\n"
+                               "hospitalnom ID-u pacijenta ili organu (npr. dojka, želudac).")
         self.search.textChanged.connect(self.refresh_case_list)
         self.case_list = QListWidget()
         self.case_list.itemActivated.connect(self._open_from_list)
@@ -271,8 +275,11 @@ class MainWindow(QMainWindow):
         cl = QVBoxLayout(center)
         meta = QFormLayout()
         self.f_case = QLineEdit(placeholderText="npr. 1234/26")
+        self.f_case.setToolTip("Broj patohistološkog protokola")
         self.f_case.setMinimumWidth(120)
-        self.f_pid = QLineEdit(placeholderText="Broj istorije / ID pacijenta")
+        self.f_pid = QLineEdit(placeholderText="Hospitalni ID pacijenta")
+        self.f_pid.setToolTip("Hospitalni ID pacijenta iz bolničkog informacionog sistema. Sinoptik ne čuva ime i "
+                              "prezime pacijenta ni broj istorije bolesti / hospitalizacije.")
         self.f_path = QLineEdit(self.user.display if self.user else self.settings.value("pathologist", ""))
         if self.user is not None:
             self.f_path.setReadOnly(True)
@@ -1152,7 +1159,7 @@ class MainWindow(QMainWindow):
     def refresh_case_list(self):
         self.case_list.clear()
         locks = self.db.locks()
-        for c in self.db.search(self.search.text()):
+        for c in self.db.quick_search(self.search.text()):
             p = self.protocols.get(c["protocol_id"])
             pname = p.title.split("–")[0].strip() if p else c["protocol_id"]
             mark = "✔" if c["status"] == "final" else "✎"
@@ -1280,6 +1287,8 @@ class MainWindow(QMainWindow):
 
     # ------------------------------------------------------------ search screen
     def show_search(self):
+        if self.user is not None and not self.user.can("search"):
+            return
         from .search import SearchWindow
         if getattr(self, "_search_win", None) is None:
             self._search_win = SearchWindow(self.db, self.protocols, self)

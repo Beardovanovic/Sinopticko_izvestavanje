@@ -572,6 +572,29 @@ class CaseDB:
                                  (*ids, limit))
         return [dict(r) for r in rows]
 
+    def quick_search(self, text: str = "", limit: int = 500) -> list[dict]:
+        """Case list on the left (v0.32): only PH protocol number, hospital patient ID or organ.
+        Organ matches the protocol's organ (title before "–") or organ system, without diacritics
+        ("zeludac" finds "Želudac – karcinom"). The report text is not searched here (that is the
+        administrator's Pretraga)."""
+        text = text.strip()
+        cols = "id, case_number, patient_id, protocol_id, status, updated_at, finalized_by"
+        if not text:
+            rows = self.conn.execute(f"SELECT {cols} FROM cases ORDER BY updated_at DESC LIMIT ?", (limit,))
+            return [dict(r) for r in rows]
+        likes = {f"%{text}%"}
+        if re.fullmatch(r"\d+\s*[-_]\s*\d+", text):          # 1234-26 is the same case as 1234/26
+            likes.add("%" + re.sub(r"\s*[-_]\s*", "/", text) + "%")
+        where = " OR ".join(["case_number LIKE ? OR patient_id LIKE ?"] * len(likes))
+        args: list = [a for like in likes for a in (like, like)]
+        organs = organ_protocols(self.protocols, text)
+        if organs:
+            where += f" OR protocol_id IN ({','.join('?' * len(organs))})"
+            args += organs
+        rows = self.conn.execute(f"SELECT {cols} FROM cases WHERE {where} ORDER BY updated_at DESC LIMIT ?",
+                                 (*args, limit))
+        return [dict(r) for r in rows]
+
     def search_values(self, conditions: list[dict], match: str = "all", protocol_id: str | None = None,
                       status: str | None = None, date_from: str | None = None, date_to: str | None = None,
                       limit: int = 5000, text: str = "", pathologist: str | None = None) -> list[int]:
@@ -663,6 +686,22 @@ def _as_float(v):
         return float(str(v).replace(",", "."))
     except (TypeError, ValueError):
         return None
+
+
+def fold(text: str) -> str:
+    """Lower case without diacritics (đ → d): for matching what the user types against organ names."""
+    import unicodedata
+    text = text.lower().replace("đ", "d")
+    return "".join(ch for ch in unicodedata.normalize("NFKD", text) if not unicodedata.combining(ch))
+
+
+def organ_protocols(protocols: dict, text: str) -> list[str]:
+    """Protocol ids whose organ (title before "–") or organ system contains the typed text."""
+    q = fold(text.strip())
+    if len(q) < 2:
+        return []
+    return [pid for pid, p in protocols.items()
+            if q in fold(p.title.split("–")[0]) or q in fold(getattr(p, "category", "") or "")]
 
 
 def _fts_query(text: str) -> str:
