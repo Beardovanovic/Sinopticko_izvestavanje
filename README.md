@@ -125,6 +125,7 @@ zaključava (ili Ctrl+L); otvoreni slučaj ostaje kakav je.
 | Pravo | Administrator | Patolog | Lekar na specijalizaciji |
 |---|---|---|---|
 | Koje slučajeve vidi | sve | samo svoje | samo svoje |
+| Potpisani raniji nalazi istog pacijenta od kolega (kartica „Pacijent”) | sve | samo čitanje | samo čitanje |
 | Novi slučaj i nacrti | da | da | da |
 | Finalizacija (potpis) | da | da | ne |
 | Dodatak (potpisan) | da | da | ne |
@@ -142,8 +143,13 @@ Ono što nivo ne sme nije ni na njegovoj traci alata: patolog i lekar na specija
 bira patologa koji će potpisati, pa ga i taj patolog vidi u svojoj listi. Dok patolog nije izabran, slučaj vide
 samo onaj ko ga je uneo i administrator (program na to podseti pri čuvanju). Ko potpiše izveštaj postaje patolog
 slučaja. Patolog može slučaj da preda kolegi izborom u istom polju; ako ga posle toga više ne bi video, program
-prvo pita. Ista pravila važe za listu slučajeva, karticu „Pacijent” i otvaranje slučaja. Kada broj slučaja već
-postoji kod drugog korisnika, program kaže kod koga, ali ne i šta je u slučaju.
+prvo pita. Ista pravila važe za listu slučajeva i otvaranje slučaja. Kada broj slučaja već postoji kod drugog
+korisnika, program kaže kod koga, ali ne i šta je u slučaju.
+
+**Raniji nalazi istog pacijenta.** Jedini izuzetak je kartica „Pacijent”: uz svoje slučajeve, patolog i lekar na
+specijalizaciji u njoj vide i **potpisane** nalaze kolega za istog pacijenta (isti ID pacijenta), npr. biopsiju
+pre resekcije. Takav nalaz nosi ime patologa koji ga je potpisao i oznaku „samo čitanje”: tekst se čita ispod
+liste, a slučaj se ne otvara i ne menja. Nacrti kolega se ne vide.
 
 **Rok od 3 dana.** Patolog koji je potpisao izveštaj može sam da ga izmeni („Izmeni izveštaj”) najkasnije 3 dana
 (72 sata) posle potpisa; traka iznad obrasca pokazuje do kada. Posle toga izmenu otvara administrator (uz razlog),
@@ -167,8 +173,8 @@ počinje redom „IZMENJENI IZVEŠTAJ – verzija N. Razlog izmene: … Zamenjuj
 ginekološki tumori, glava i vrat, pluća, štitasta žlezda, melanom, kvantitativna IHH); šabloni za tumor slučaja su
 označeni ★. Vrednosti se čuvaju kao podaci, pa se mogu pretraživati (npr. ER status) i izvoziti.
 **Istorija** prikazuje sve verzije, dodatke i dnevnik promena. Kartica **Pacijent** prikazuje ranije nalaze istog
-pacijenta (po ID-ju), npr. biopsiju pre resekcije; dvoklik otvara slučaj. Patolog i lekar na specijalizaciji u njoj
-vide samo svoje slučajeve, administrator sve.
+pacijenta (po ID-ju), npr. biopsiju pre resekcije; dvoklik otvara svoj slučaj. Patolog i lekar na specijalizaciji u
+njoj vide svoje slučajeve i potpisane nalaze kolega za istog pacijenta (samo čitanje), administrator sve.
 
 **Rezervne kopije.** Podešavanja → Rezervne kopije: folder na drugom disku (nikad isti folder kao baza).
 Kopija se pravi pri prvom pokretanju u danu i pri zatvaranju ako je poslednja uspešna starija od 24 h, proverava se

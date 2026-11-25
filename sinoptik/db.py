@@ -498,16 +498,19 @@ class CaseDB:
 
     def patient_cases(self, patient_id: str, exclude: int | None = None, user=None) -> list[dict]:
         """Other cases of the same patient, newest first (biopsy before resection, earlier tumours).
-        With a user: only the cases that user may see (own cases; the administrator sees all)."""
+        With a user: his own cases (own = 1) and the SIGNED reports of colleagues for that patient (own = 0),
+        which are only read – the window does not open them. The administrator sees all as his own."""
         if not (patient_id or "").strip():
             return []
         own, own_args = self._own(user)
+        mine = f"CASE WHEN {own} THEN 1 ELSE 0 END" if own else "1"
+        seen = f" AND ({own} OR status='final')" if own else ""
         rows = self.conn.execute(
-            "SELECT id, case_number, protocol_id, status, created_at, finalized_at, finalized_by, report_text,"
-            " (SELECT COUNT(*) FROM addenda a WHERE a.case_id = cases.id) AS n_addenda"
-            f" FROM cases WHERE patient_id=? AND id IS NOT ?{' AND ' + own if own else ''}"
+            "SELECT id, case_number, protocol_id, status, created_at, finalized_at, finalized_by, pathologist,"
+            " report_text, (SELECT COUNT(*) FROM addenda a WHERE a.case_id = cases.id) AS n_addenda,"
+            f" {mine} AS own FROM cases WHERE patient_id=? AND id IS NOT ?{seen}"
             " ORDER BY COALESCE(finalized_at, created_at) DESC",
-            (patient_id.strip(), exclude, *own_args))
+            (*own_args, patient_id.strip(), exclude, *own_args))
         return [dict(r) for r in rows]
 
     # ---------------------------------------------------------------- case locks (shared database)

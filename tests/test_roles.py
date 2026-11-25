@@ -114,10 +114,15 @@ def test_own_cases_only(protocols, tmp_path):
     assert ids(pat, "zeludac") == {c4} and ids(pat2, "zeludac") == {c2} and ids(pat, "2/26") == set()
     assert sees_case(pat, db.get(c1)) and sees_case(pat, db.get(c4)) and not sees_case(pat, db.get(c2))
     assert not sees_case(pat, db.get(c3)) and sees_case(admin, db.get(c3)) and sees_case(None, db.get(c3))
-    # earlier reports of the same patient: a colleague's report is not shown
-    assert db.patient_cases("HID-1", c1, user=pat) == []
-    assert [r["id"] for r in db.patient_cases("HID-1", c1, user=admin)] == [c5]
-    assert [r["id"] for r in db.patient_cases("HID-1", c1)] == [c5]
+    # earlier reports of the same patient: a colleague's SIGNED report is listed, marked as not his own
+    c6 = new("6/26", pat2, "pat2", pid="HID-1")                                     # the colleague's draft: never
+    seen = lambda user: sorted((r["id"], r["own"]) for r in db.patient_cases("HID-1", c1, user=user))
+    assert seen(pat) == [(c5, 0)]
+    assert seen(admin) == seen(None) == [(c5, 1), (c6, 1)]
+    assert [(r["id"], r["own"]) for r in db.patient_cases("HID-1", c5, user=pat2)] == [(c6, 1)]   # not pat's draft
+    assert ids(pat, "HID-1") == {c1}                                                # the list on the left: own only
+    db.conn.execute("DELETE FROM cases WHERE id=?", (c6,))
+    db.conn.commit()
     # the number is with a colleague: the window can say with whom
     assert db.same_case_number("2/26")[0]["assigned_to"] == "pat2"
     # whoever signs becomes the pathologist of the case; an unassigned save keeps the assignment
@@ -308,12 +313,29 @@ def test_window_lists_only_own_cases(windows, protocols, tmp_path, qapp):
     assert w.case_id is None and "drugom korisniku" in w.statusBar().currentMessage()
     qapp.processEvents()
     w.open_case(mine)
-    assert w.case_id == mine and w.patient_list.count() == 0      # the colleague's earlier report is not shown
+    # the colleague's signed report of the same patient: listed and readable, but it does not open
+    assert w.case_id == mine and w.patient_list.count() == 1
+    li = w.patient_list.item(0)
+    assert "20/26" in li.text() and "dr Vera Druga – samo čitanje" in li.text() and "ne otvara" in li.toolTip()
+    assert w.right_tabs.tabText(2) == "Pacijent (1)"
+    w.patient_list.setCurrentItem(li)
+    assert "RANIJI NALAZ" in w.patient_view.toPlainText()
+    w._patient_open(li)
+    assert w.case_id == mine and "samo za čitanje" in w.statusBar().currentMessage()
     _close(w)
+    w = windows(db, rez)                                  # the resident reads it the same way on a case of his
+    own = db.save(None, {"case_number": "40/26", "patient_id": "HID-1"}, p, {}, "t", user=rez)
+    w.open_case(own)
+    assert [w.patient_list.item(i).text().split()[0] for i in range(w.patient_list.count())] == ["20/26"]
+    _close(w)
+    db.conn.execute("DELETE FROM cases WHERE id=?", (own,))
+    db.conn.commit()
     w = windows(db, admin)
     assert _list_numbers(w) == {"10/26", "20/26", "30/26"}
     w.open_case(mine)
-    assert w.patient_list.count() == 1
+    assert w.patient_list.count() == 1 and "samo čitanje" not in w.patient_list.item(0).text()
+    w._patient_open(w.patient_list.item(0))               # the administrator opens it as before
+    assert w.case_id == other
     _close(w)
     assert _list_numbers(windows(db, pat2)) == {"20/26"} and _list_numbers(windows(db, rez)) == {"30/26"}
 

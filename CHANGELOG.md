@@ -13,9 +13,12 @@ git switch -c moja-grana origin/release/v0.5
 - **Tri nivoa naloga:** Administrator (sve), Patolog i Lekar na specijalizaciji (raniji „Specijalizant”).
   Nivo „Samo čitanje” je ukinut; nalog koji ga još ima može da se prijavi, ali ne vidi slučajeve dok mu
   administrator ne dodeli drugi nivo. Tabela prava je u README-u („Korisnici i rezervne kopije”).
-- **Svako vidi samo svoje slučajeve.** Patolog i lekar na specijalizaciji u listi levo, u kartici „Pacijent” i
-  pri otvaranju vide samo slučajeve koje su uneli, pripremili ili potpisali, ili koji su im dodeljeni.
-  Administrator vidi sve.
+- **Svako vidi samo svoje slučajeve.** Patolog i lekar na specijalizaciji u listi levo i pri otvaranju vide
+  samo slučajeve koje su uneli, pripremili ili potpisali, ili koji su im dodeljeni. Administrator vidi sve.
+- **Raniji nalazi istog pacijenta.** U kartici „Pacijent” patolog i lekar na specijalizaciji, uz svoje
+  slučajeve, vide i potpisane nalaze kolega za istog pacijenta (isti ID pacijenta). Takav nalaz nosi ime
+  patologa koji ga je potpisao i oznaku „samo čitanje”: tekst se čita ispod liste, a slučaj se ne otvara i ne
+  menja. Nacrti kolega se ne vide.
 - **Polje „Patolog” je lista patologa** (ranije ime prijavljenog korisnika). Novi slučaj patologa je odmah
   njegov. Lekar na specijalizaciji bira patologa koji će potpisati, pa ga i taj patolog vidi u svojoj listi; dok
   patolog nije izabran, slučaj vide samo on i administrator, a program na to podseti pri čuvanju. Ko potpiše

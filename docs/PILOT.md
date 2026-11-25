@@ -89,8 +89,9 @@ prijavu problema.
    „Sinoptik\Rezervna kopija” (svaki dan u 02:00, i kada niko nije prijavljen) i odmah probnu kopiju.
    Rezultat svake kopije: `C:\ProgramData\Sinoptik\sinoptik.log`.
 8. **Podešavanja → Korisnici…**: dodati korisnike i nivo naloga (patolog ili lekar na specijalizaciji;
-   administrator za onoga ko vodi program). Patolog i lekar na specijalizaciji vide samo svoje slučajeve;
-   tabela prava je u README-u.
+   administrator za onoga ko vodi program). Patolog i lekar na specijalizaciji vide samo svoje slučajeve, a u
+   kartici „Pacijent” i potpisane ranije nalaze kolega za istog pacijenta (samo čitanje); tabela prava je u
+   README-u.
 9. Stara nešifrovana datoteka je preimenovana u `sinoptik_premestena_<datum>.db` – kada je sve provereno,
    obrisati je trajno.
 
@@ -136,8 +137,9 @@ se i tada upisuje jednom na svakom računaru.
 | 3 | Izvući mrežni kabl dok je slučaj otvoren | Poruka „Baza trenutno nije dostupna”; posle povratka mreže rad se nastavlja; nesačuvano se ne gubi bez upozorenja |
 | 4 | Ugasiti računar dok je slučaj otvoren | Slučaj se oslobađa posle 3 min (ili ga administrator preuzme) |
 | 5 | Lekar na specijalizaciji pripremi i u polju „Patolog” izabere patologa; taj patolog potpiše | Slučaj se pojavi u listi izabranog patologa; potpis sa imenom i vremenom, potvrda lozinkom |
-| 5a | Svako vidi samo svoje: patolog A traži slučaj patologa B (lista levo, kartica „Pacijent”) | A ga ne vidi; administrator vidi sve; lekar na specijalizaciji nema „Izvoz”, a ni on ni patolog nemaju „Pretragu” i „Podešavanja” |
+| 5a | Svako vidi samo svoje: patolog A traži slučaj patologa B u listi levo | A ga ne vidi; administrator vidi sve; lekar na specijalizaciji nema „Izvoz”, a ni on ni patolog nemaju „Pretragu” i „Podešavanja” |
 | 5b | Patolog menja svoj potpisan izveštaj u roku od 3 dana, pa posle roka | U roku: „Izmeni izveštaj” radi, traka pokazuje do kada; posle roka dugme je sivo i izmenu otvara administrator |
+| 5c | Raniji nalaz istog pacijenta: patolog A otvori svoj slučaj pacijenta kome je patolog B već potpisao nalaz, pa pogleda karticu „Pacijent” | Potpisan nalaz patologa B je u listi sa imenom i oznakom „samo čitanje”; tekst se čita ispod, dvoklik ga ne otvara; nacrt patologa B se ne vidi |
 | 6 | Pretraga i izvoz u Excel sa šiframa pacijenata (administrator) | Ispravni rezultati, bez ID-ja pacijenata u datoteci |
 | 7 | Noćna kopija | Novi .zip u `E:\SinoptikKopije` svako jutro; zapis „OK” u logu; zeleni status u programu |
 | 8a | Dodatak potpisanom izveštaju (tekst i biomarkeri) | Potpisani izveštaj nepromenjen; dodatak sa potpisom; vidi se u istoriji |
@@ -162,7 +164,7 @@ se i tada upisuje jednom na svakom računaru.
 | List | Šta se upisuje | Ko upisuje |
 |---|---|---|
 | Problemi | jedan red po problemu (polja iz „Beleženja” iznad), da li blokira rad, status | svaki korisnik; administrator dopunjava status |
-| Testovi pilota | rezultat testova 1–10, 5a–5b i 8a–8e: Prošlo / Delimično / Nije prošlo / Nije rađeno | administrator programa |
+| Testovi pilota | rezultat testova 1–10, 5a–5c i 8a–8e: Prošlo / Delimično / Nije prošlo / Nije rađeno | administrator programa |
 | Provera foldera | rezultat `provera_mreze.bat` (2a) po računaru | IT ili administrator |
 | Noćne kopije | svako radno jutro: da li je noćna kopija uspela (test 7) | administrator programa |
 

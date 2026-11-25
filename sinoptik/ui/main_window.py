@@ -384,7 +384,7 @@ class MainWindow(QMainWindow):
         self.patient_list.itemDoubleClicked.connect(self._patient_open)
         self.patient_view = QPlainTextEdit(readOnly=True)
         self.patient_view.setFont(f)
-        self.patient_view.setPlaceholderText("Izaberite raniji nalaz; dvoklik otvara slučaj.")
+        self.patient_view.setPlaceholderText("Izaberite raniji nalaz; dvoklik otvara vaš slučaj.")
         psplit.addWidget(self.patient_list)
         psplit.addWidget(self.patient_view)
         psplit.setSizes([160, 500])
@@ -1061,15 +1061,24 @@ class MainWindow(QMainWindow):
         pid = self.f_pid.text().strip()
         self.patient_list.clear()
         self.patient_view.clear()
-        rows = self.db.patient_cases(pid, self.case_id, user=self.user) if pid else []   # own cases only (v0.33)
+        # own cases, and the signed reports of colleagues for the same patient – those are only read (v0.33)
+        rows = self.db.patient_cases(pid, self.case_id, user=self.user) if pid else []
         for r in rows:
             p = self.protocols.get(r["protocol_id"])
             at = r["finalized_at"] or r["created_at"] or ""
             extra = f" (+{r['n_addenda']} dod.)" if r["n_addenda"] else ""
+            who = ""
+            if not r["own"]:
+                signer = self.db.users.get(r["finalized_by"]) if r["finalized_by"] else None
+                who = f"  ·  {signer.display if signer else r['pathologist'] or 'kolega'} – samo čitanje"
             li = QListWidgetItem(f"{r['case_number']}  ·  {at[8:10]}.{at[5:7]}.{at[:4]}.  ·  "
-                                 f"{STATUS_LABEL.get(r['status'], r['status'])}{extra}\n    "
+                                 f"{STATUS_LABEL.get(r['status'], r['status'])}{extra}{who}\n    "
                                  f"{p.title if p else r['protocol_id']}")
             li.setData(Qt.UserRole, r["id"])
+            li.setData(Qt.UserRole + 1, bool(r["own"]))
+            if not r["own"]:
+                li.setToolTip("Potpisan nalaz kolege za istog pacijenta. Tekst nalaza možete da pročitate ispod, "
+                              "a slučaj se ne otvara i ne menja.")
             self.patient_list.addItem(li)
         self.right_tabs.setTabText(2, f"Pacijent ({len(rows)})" if rows else "Pacijent")
 
@@ -1207,6 +1216,9 @@ class MainWindow(QMainWindow):
 
     def _patient_open(self, li):
         cid = li.data(Qt.UserRole)
+        if li.data(Qt.UserRole + 1) is False:      # a colleague's signed report: read here, never opened
+            self.statusBar().showMessage("Nalaz kolege je samo za čitanje – tekst je prikazan ispod liste.", 6000)
+            return
         if cid != self.case_id and self._confirm_discard():
             self.open_case(cid)
 
