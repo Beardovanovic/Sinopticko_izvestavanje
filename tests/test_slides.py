@@ -339,7 +339,8 @@ def test_panel_and_unassigned_dialog(qapp, tmp_path, monkeypatch):
     panel.set_case("10741/26")
     assert "nije podešen" in panel.head.text()
     panel.set_source(idx, str(root))
-    assert panel.view.count() == 1 and counts[-1] == 1
+    assert panel.view.count() == 3 and counts[-1] == 1                       # + 2 unread from the same run
+    assert [panel.view.item(i).text()[:2] for i in (1, 2)] == ["? ", "? "]
     assert _wait(qapp, lambda: not panel.view.item(0).icon().pixmap(200, 150).isNull()
                  and panel.view.item(0).icon().actualSize(panel.view.iconSize()).height() > 100)
     assert list((tmp_path / "cache").glob("*.jpg"))                           # thumbnail kept on this PC
@@ -425,3 +426,38 @@ def test_slides_found_in_any_subfolders(tmp_path):
 def test_label_case_number_with_dash():
     assert S.parse_label_text(["10926-26", "0EXT2"]) == ("10926/26", "0EXT2", False)
     assert S.normalise_case("10926-26") == S.normalise_case("10926/26") == "10926/26"
+
+
+def test_maybe_slides_of_a_case_and_counts():
+    idx = S.SlideIndex(sqlite3.connect(":memory:"))
+    idx.record_ocr("slide-2026-11-24T10-00-00-R1-S1", "10818/26", "000002", "")
+    idx.record_ocr("slide-2026-11-24T10-01-00-R1-S2", None, None, "")              # not read, same run
+    idx.record_ocr("slide-2026-11-24T10-02-00-R1-S3", "10816/26", "000003", "")    # one digit wrong
+    idx.record_ocr("slide-2026-11-24T10-03-00-R1-S4", "10818/26", "000004", "")
+    idx.record_ocr("slide-2026-11-24T10-04-00-R1-S5", "1018/26", "000005", "")     # one digit dropped
+    idx.record_ocr("slide-2026-11-24T15-00-00-R2-S1", None, None, "")              # not read, hours later
+    idx.record_ocr("slide-2026-11-24T10-05-00-R1-S6", "20818/27", "000001", "")    # two characters off
+    idx.assign("slide-2026-11-24T10-06-00-R1-S7", "10819/26", "000001")            # a person decided: kept
+    assert [s.code for s in idx.for_case("10818/26")] == ["000002", "000004"]
+    maybe = idx.maybe_for_case("10818/26")
+    assert [s.folder[-5:] for s in maybe] == ["R1-S2", "R1-S3", "R1-S5"]
+    assert idx.counts() == {"indexed": 8, "ocr": 5, "manual": 1, "unread": 2}
+    assert idx.forget_ocr() == 7 and idx.counts()["indexed"] == 1
+
+
+def test_panel_shows_maybe_slides_and_assigns_them(qapp, tmp_path):
+    from sinoptik.ui.slides import SlidePanel
+    root = tmp_path / "Root directory"
+    names = ["slide-2026-11-24T10-00-00-R1-S1", "slide-2026-11-24T10-01-00-R1-S2"]
+    for n in names:
+        _slide(root, n, "x")
+    idx = S.SlideIndex(sqlite3.connect(":memory:"))
+    idx.record_ocr(names[0], "10818/26", "000001", "")
+    idx.record_ocr(names[1], None, None, "")
+    panel = SlidePanel(cache_dir=tmp_path / "c")
+    panel.set_source(idx, str(root))
+    panel.set_case("10818/26")
+    assert panel.view.count() == 2 and panel.view.item(1).text().startswith("? ")
+    assert "možda" in panel.head.text()
+    panel._assign_here(names[1])
+    assert [s.folder for s in idx.for_case("10818/26")] == names and not panel._maybe

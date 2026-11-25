@@ -41,6 +41,12 @@ git switch -c moja-grana origin/release/v0.5
   Sve se prikazuje zajedno uz slučaj. Pretražuju se 4 nivoa podfoldera; folder sa opsegom fotografija
   jednog slučaja (`1234-0001-26`) pripada slučaju 1234/26, pa njegove slike ne moraju imati broj u imenu. Spisak foldera se pravi u pozadini, samo iz imena,
   i osvežava na 10 min.
+- **Fotografije/Sken** (novo dugme u gornjoj traci, podopcije Fotografije i Sken): koliko je fotografija i
+  preparata indeksirano (broj i %), kada je poslednji put pređen ceo folder, folderi sa slikama koje ne pripadaju
+  nijednom slučaju, i dugmad za ponovno indeksiranje odmah („Pročitaj ponovo sve nalepnice” zadržava ručne dodele).
+- **Preparati „možda” ovog slučaja:** u panelu se, sa „?” i sivo, prikazuju i preparati čiji je broj pročitan sa
+  jednom cifrom pogrešno (10816/26 za 10818/26) ili nije pročitan a skenirani su u roku od 30 min od preparata
+  slučaja. Desni klik → „Dodeli slučaju …” ih dodeljuje jednim klikom.
 - Broj slučaja `nnnn/yy` i `nnnn-yy` je isto i za fotografije i za preparate (i na odštampanoj nalepnici).
 
 ## v0.30.0 — Makroskopske fotografije (2026-11-23)

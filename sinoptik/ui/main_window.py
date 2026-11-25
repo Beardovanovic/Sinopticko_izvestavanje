@@ -191,6 +191,15 @@ class MainWindow(QMainWindow):
         tb.addSeparator()
         self.a_delete = act("Obriši slučaj", self.delete_case)
         tb.addSeparator()
+        imenu = QMenu(self)
+        imenu.addAction("Fotografije…", lambda: self.show_indexing(0))
+        imenu.addAction("Sken…", lambda: self.show_indexing(1))
+        ibtn = QToolButton(text="Fotografije/Sken ▾")
+        ibtn.setToolTip("Koliko je fotografija i skeniranih preparata indeksirano; ponovno indeksiranje")
+        ibtn.setMenu(imenu)
+        ibtn.setPopupMode(QToolButton.InstantPopup)
+        tb.addWidget(ibtn)
+        tb.addSeparator()
         smenu = QMenu(self)
         smenu.addAction("Folder sa CAP protokolima (.docx)…", self.choose_cap_folder)
         smenu.addAction("Rezervne kopije…", self.show_backups)
@@ -381,6 +390,7 @@ class MainWindow(QMainWindow):
         self.slide_panel.change_folder.connect(self.choose_slide_folder)
         self.slide_panel.show_unassigned.connect(self.show_unassigned_slides)
         self.slide_panel.reassign.connect(self._reassign_slide)
+        self.slide_panel.user = self.user.username if self.user else None
         self._index_sig = _IndexSignals(self)
         self._index_sig.found.connect(self._slide_found)
         self._index_sig.done.connect(self._slide_index_done)
@@ -1010,10 +1020,22 @@ class MainWindow(QMainWindow):
 
     def _slide_index_done(self, n, err):
         self._index_busy = False
+        if not err and n < 200:                # nothing left to read: everything in the folder is indexed
+            try:
+                self.db.set_setting(slide_files.DONE_KEY, datetime.now().isoformat(timespec="seconds"))
+            except Exception:
+                pass
         if n:
             self.slide_panel.reload()
             if n >= 200:                       # first run over an old archive: continue in small steps
                 QTimer.singleShot(1000, self.index_slides)
+
+    def show_indexing(self, tab: int = 0):
+        from .indexing import IndexingDialog
+        IndexingDialog(self._photo_root(), self._slide_root(), self.slide_index, self.index_slides,
+                       db=self.db, tab=tab, parent=self).exec()
+        self.slide_panel.reload()
+        self.refresh_photos()
 
     def show_unassigned_slides(self):
         root = self._slide_root()

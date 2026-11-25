@@ -237,3 +237,33 @@ def test_photo_range_folder_of_one_case_and_four_levels(tmp_path):
     assert sorted(p.path.name for p in P.find_photos(root, "1234/26")[1]) == ["IMG_0001.jpg", "IMG_0040.jpg"]
     assert P.find_photos(root, "1/26")[1] == []
     assert [p.path.name for p in P.find_photos(root, "1300/26")[1]] == ["y.jpg"]
+
+
+def test_index_stats_and_window(qapp, tmp_path):
+    root = tmp_path / "Foto"
+    (root / "2026" / "1234-26").mkdir(parents=True)
+    (root / "2026" / "1234-26" / "a.jpg").write_bytes(b"x")
+    (root / "razno").mkdir()
+    (root / "razno" / "IMG_1.jpg").write_bytes(b"x")
+    (root / "razno" / "555-26_1_01.jpg").write_bytes(b"x")
+    P.FolderIndex._by_root.clear()
+    idx = P.FolderIndex.for_root(root)
+    idx.build()
+    st = idx.stats()
+    assert (st["cases"], st["case_folders"], st["loose"], st["unmatched"]) == (2, 1, 1, 1)
+    assert round(st["percent"]) == 67 and st["unmatched_dirs"][0][0].endswith("razno")
+    from sinoptik.ui.indexing import IndexingDialog
+    import sqlite3, time
+    from sinoptik import slides as S
+    calls = []
+    dlg = IndexingDialog(str(root), str(tmp_path / "nema"), S.SlideIndex(sqlite3.connect(":memory:")),
+                         lambda: calls.append(1), tab=0)
+    end = time.time() + 5
+    while time.time() < end and ("66.7" not in dlg.p_info.text() or "Preparata" not in dlg.s_info.text()):
+        qapp.processEvents()
+        time.sleep(0.02)
+    assert "66.7 %" in dlg.p_info.text() and "razno" in dlg.p_bad.toPlainText()
+    assert "Preparata u folderu: <b>0</b>" in dlg.s_info.text()
+    dlg._slides_now()
+    assert calls == [1]
+    dlg.reject()

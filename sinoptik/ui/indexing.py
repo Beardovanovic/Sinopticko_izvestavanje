@@ -1,0 +1,214 @@
+"""'Fotografije/Sken' window: how much of the photo folder and the slide scanner folder Sinoptik has indexed,
+when it last went through all folders, and buttons to index again now (v0.31)."""
+from __future__ import annotations
+
+from datetime import datetime
+
+from PySide6.QtCore import QObject, QRunnable, QThreadPool, Signal
+from PySide6.QtWidgets import (QDialog, QDialogButtonBox, QHBoxLayout, QLabel, QMessageBox, QPlainTextEdit,
+                               QPushButton, QTabWidget, QVBoxLayout, QWidget)
+
+from .. import photos as P
+from .. import slides as S
+
+PHOTOS, SLIDES = 0, 1
+
+
+def _when(ts) -> str:
+    if not ts:
+        return "još nije"
+    t = datetime.fromtimestamp(ts) if isinstance(ts, (int, float)) else ts
+    return t.strftime("%d.%m.%Y. u %H:%M")
+
+
+def _pct(part: int, whole: int) -> str:
+    return f"{100.0 * part / whole:.1f} %" if whole else "–"
+
+
+class _Signals(QObject):
+    photos = Signal(object)          # stats dict or error text
+    slides = Signal(object)
+
+
+class _PhotoJob(QRunnable):
+    def __init__(self, root: str, rebuild: bool, sig: _Signals):
+        super().__init__()
+        self.root, self.rebuild, self.sig = root, rebuild, sig
+
+    def run(self):
+        try:
+            idx = P.FolderIndex.for_root(self.root)
+            if self.rebuild or not idx.built:
+                idx.build()
+            self.sig.photos.emit(idx.stats())
+        except Exception as e:                       # a share that went away: say so, never crash
+            self.sig.photos.emit(str(e))
+
+
+class _SlideCountJob(QRunnable):
+    """Walks the scanner folder (names only) to count every slide; the index counts come from the main thread."""
+
+    def __init__(self, root: str, sig: _Signals):
+        super().__init__()
+        self.root, self.sig = root, sig
+
+    def run(self):
+        import time
+        t = time.time()
+        try:
+            found = S.list_slide_folders(self.root)
+            self.sig.slides.emit({"keys": {S.slide_key(self.root, p) for p in found},
+                                  "seconds": time.time() - t})
+        except Exception as e:
+            self.sig.slides.emit(str(e))
+
+
+class IndexingDialog(QDialog):
+    """Two tabs: Fotografije and Sken. `index_slides()` is the main window's call that reads new labels."""
+
+    def __init__(self, photo_root: str | None, slide_root: str | None, index: S.SlideIndex | None,
+                 index_slides, db=None, tab: int = PHOTOS, parent=None):
+        super().__init__(parent)
+        self.setWindowTitle("Fotografije/Sken – indeksiranje")
+        self.resize(720, 520)
+        self.photo_root, self.slide_root, self.index, self.index_slides, self.db = (
+            photo_root, slide_root, index, index_slides, db)
+        self._pool = QThreadPool(self)
+        self._pool.setMaxThreadCount(2)
+        self._sig = _Signals()                       # no parent: a late job result must not hit a deleted object
+        self._sig.photos.connect(self._photos_done)
+        self._sig.slides.connect(self._slides_done)
+        self.tabs = QTabWidget()
+        self.tabs.addTab(self._photo_tab(), "Fotografije")
+        self.tabs.addTab(self._slide_tab(), "Sken")
+        self.tabs.setCurrentIndex(tab)
+        lay = QVBoxLayout(self)
+        lay.addWidget(self.tabs, 1)
+        bb = QDialogButtonBox(QDialogButtonBox.Close)
+        bb.button(QDialogButtonBox.Close).setText("Zatvori")
+        bb.rejected.connect(self.reject)
+        lay.addWidget(bb)
+        self.refresh_photos(rebuild=False)
+        self.refresh_slides()
+
+    def done(self, r):
+        for s in (self._sig.photos, self._sig.slides):
+            try:
+                s.disconnect()
+            except (RuntimeError, TypeError):
+                pass
+        super().done(r)
+
+    # ------------------------------------------------------------ photos
+    def _photo_tab(self) -> QWidget:
+        w = QWidget()
+        lay = QVBoxLayout(w)
+        self.p_info = QLabel()
+        self.p_info.setWordWrap(True)
+        lay.addWidget(self.p_info)
+        self.p_bad = QPlainTextEdit(readOnly=True)
+        self.p_bad.setPlaceholderText("Folderi sa fotografijama koje ne pripadaju nijednom slučaju.")
+        lay.addWidget(self.p_bad, 1)
+        row = QHBoxLayout()
+        self.p_btn = QPushButton("Indeksiraj ponovo sada")
+        self.p_btn.setToolTip("Ponovo prolazi kroz sve foldere fotografija (4 nivoa) i pravi spisak iz početka")
+        self.p_btn.clicked.connect(lambda: self.refresh_photos(rebuild=True))
+        row.addStretch(1)
+        row.addWidget(self.p_btn)
+        lay.addLayout(row)
+        return w
+
+    def refresh_photos(self, rebuild: bool):
+        if not self.photo_root:
+            self.p_info.setText("Folder fotografija nije podešen (Podešavanja → Folder makroskopskih fotografija…).")
+            self.p_btn.setEnabled(False)
+            return
+        self.p_btn.setEnabled(False)
+        self.p_info.setText(f"Folder: <b>{self.photo_root}</b><br>Prolazim kroz foldere…")
+        self._pool.start(_PhotoJob(self.photo_root, rebuild, self._sig))
+
+    def _photos_done(self, st):
+        self.p_btn.setEnabled(True)
+        if isinstance(st, str):
+            self.p_info.setText(f"Folder: <b>{self.photo_root}</b><br>Greška: {st}")
+            return
+        self.p_info.setText(
+            f"Folder: <b>{self.photo_root}</b><br>"
+            f"Poslednji prolaz kroz sve foldere: <b>{_when(st['built'])}</b> "
+            f"({st['dirs']} foldera, {st['seconds']:.1f} s; sam se ponavlja na 10 min)<br><br>"
+            f"Slučajeva sa fotografijama: <b>{st['cases']}</b><br>"
+            f"Folderi slučajeva: {st['case_folders']}<br>"
+            f"Slike prepoznate po imenu (van foldera slučaja): {st['loose']}<br>"
+            f"Slike koje ne pripadaju nijednom slučaju: <b>{st['unmatched']}</b><br>"
+            f"Prepoznato: <b>{st['percent']:.1f} %</b>")
+        self.p_bad.setPlainText("\n".join(f"{n:5d}  {d}" for d, n in st["unmatched_dirs"][:200]))
+
+    # ------------------------------------------------------------ slides
+    def _slide_tab(self) -> QWidget:
+        w = QWidget()
+        lay = QVBoxLayout(w)
+        self.s_info = QLabel()
+        self.s_info.setWordWrap(True)
+        lay.addWidget(self.s_info)
+        lay.addStretch(1)
+        row = QHBoxLayout()
+        self.s_now = QPushButton("Indeksiraj nove sada")
+        self.s_now.setToolTip("Odmah čita nalepnice preparata koji još nisu u spisku")
+        self.s_now.clicked.connect(self._slides_now)
+        self.s_again = QPushButton("Pročitaj ponovo sve nalepnice…")
+        self.s_again.setToolTip("Zaboravlja sve što je OCR pročitao i čita ponovo; ručno dodeljeni preparati ostaju")
+        self.s_again.clicked.connect(self._slides_again)
+        row.addStretch(1)
+        row.addWidget(self.s_again)
+        row.addWidget(self.s_now)
+        lay.addLayout(row)
+        return w
+
+    def refresh_slides(self):
+        if not self.slide_root or self.index is None:
+            self.s_info.setText("Folder skeniranih preparata nije podešen (Podešavanja → Folder skeniranih preparata…).")
+            self.s_now.setEnabled(False)
+            self.s_again.setEnabled(False)
+            return
+        self.s_info.setText(f"Folder: <b>{self.slide_root}</b><br>Brojim preparate u svim podfolderima…")
+        self._pool.start(_SlideCountJob(self.slide_root, self._sig))
+
+    def _slides_done(self, res):
+        if isinstance(res, str):
+            self.s_info.setText(f"Folder: <b>{self.slide_root}</b><br>Greška: {res}")
+            return
+        c = self.index.counts()
+        known = {r[0] for r in self.index.conn.execute("SELECT folder FROM slide_index")}
+        found = res["keys"]
+        done = len(found & known)
+        waiting = len(found - known)
+        gone = len(known - found)
+        last = self.db.setting(S.DONE_KEY) if self.db is not None else None
+        try:
+            last_txt = _when(datetime.fromisoformat(last)) if last else "još nije"
+        except ValueError:
+            last_txt = last
+        self.s_info.setText(
+            f"Folder: <b>{self.slide_root}</b><br>"
+            f"Poslednji put kada su svi preparati bili indeksirani: <b>{last_txt}</b> "
+            f"(novi se traže na 2 min)<br><br>"
+            f"Preparata u folderu: <b>{len(found)}</b> (pronađeno za {res['seconds']:.1f} s)<br>"
+            f"Indeksirano: <b>{done}</b> ({_pct(done, len(found))}), čeka čitanje: {waiting}<br>"
+            f"Broj slučaja pročitan sa nalepnice: {c['ocr']} ({_pct(c['ocr'], c['indexed'])})<br>"
+            f"Dodeljeno ručno: {c['manual']}<br>"
+            f"Nepročitano (Nerazvrstani): <b>{c['unread']}</b> ({_pct(c['unread'], c['indexed'])})"
+            + (f"<br>U spisku, a nema ih više u folderu: {gone}" if gone else ""))
+
+    def _slides_now(self):
+        self.index_slides()
+        self.s_info.setText(self.s_info.text() + "<br><br><i>Čitanje je pokrenuto u pozadini.</i>")
+
+    def _slides_again(self):
+        if QMessageBox.question(
+                self, self.windowTitle(),
+                "Sve nalepnice koje je OCR pročitao biće pročitane ponovo (ručno dodeljeni preparati ostaju).\n"
+                "To traje oko 1 s po preparatu i ide u pozadini. Nastaviti?") != QMessageBox.Yes:
+            return
+        n = self.index.forget_ocr()
+        self.index_slides()
+        self.s_info.setText(f"Folder: <b>{self.slide_root}</b><br>{n} nalepnica će biti pročitano ponovo u pozadini.")

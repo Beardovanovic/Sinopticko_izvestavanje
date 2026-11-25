@@ -132,6 +132,9 @@ class FolderIndex:
         self.folders: dict[CaseKey, list[Path]] = {}
         self.files: dict[CaseKey, list[Path]] = {}
         self.built = 0.0
+        self.seconds = 0.0                       # how long the last pass took
+        self.dirs = 0                            # folders listed in the last pass
+        self.unmatched: dict[str, int] = {}      # folder -> photos in it that belong to no case
 
     @classmethod
     def for_root(cls, root: str | Path) -> "FolderIndex":
@@ -144,6 +147,9 @@ class FolderIndex:
     def build(self) -> None:
         found: dict[CaseKey, list[Path]] = {}
         files: dict[CaseKey, list[Path]] = {}
+        unmatched: dict[str, int] = {}
+        listed = [0]
+        start = time.time()
 
         def walk(d: str, depth: int):
             try:
@@ -151,6 +157,7 @@ class FolderIndex:
                     entries = list(it)
             except OSError:
                 return
+            listed[0] += 1
             for e in sorted(entries, key=lambda e: e.name.lower()):
                 try:
                     is_dir = e.is_dir()
@@ -162,6 +169,8 @@ class FolderIndex:
                         k = parse_folder_name(stem)
                         if k is not None:
                             files.setdefault(k, []).append(Path(e.path))
+                        else:
+                            unmatched[d] = unmatched.get(d, 0) + 1
                     continue
                 r = parse_range_name(e.name)
                 if r is not None:                                       # one case, a range of its photos
@@ -176,6 +185,19 @@ class FolderIndex:
         walk(self.root, 1)
         with self._lock:
             self.folders, self.files, self.built = found, files, time.time()
+            self.seconds, self.dirs, self.unmatched = time.time() - start, listed[0], unmatched
+
+    def stats(self) -> dict:
+        """Numbers for the 'Indeksiranje' window (from the last pass)."""
+        n_folders = sum(len(v) for v in self.folders.values())
+        n_loose = sum(len(v) for v in self.files.values())
+        n_bad = sum(self.unmatched.values())
+        cases = set(self.folders) | set(self.files)
+        known = n_folders + n_loose
+        return {"built": self.built, "seconds": self.seconds, "dirs": self.dirs, "cases": len(cases),
+                "case_folders": n_folders, "loose": n_loose, "unmatched": n_bad,
+                "unmatched_dirs": sorted(self.unmatched.items(), key=lambda kv: -kv[1]),
+                "percent": 100.0 * known / (known + n_bad) if known + n_bad else 100.0}
 
     def lookup(self, key: CaseKey, max_age: float = INDEX_MAX_AGE) -> tuple[list[Path], list[Path]]:
         """(case folders, loose photo files) for a case."""

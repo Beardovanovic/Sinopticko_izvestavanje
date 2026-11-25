@@ -212,6 +212,8 @@ class SlidePanel(QWidget):
         lay.addWidget(self.view, 1)
         self._placeholder = self.style().standardIcon(QStyle.SP_FileIcon)
         self._slides: dict[str, S.Slide] = {}
+        self._maybe: set[str] = set()
+        self.user: str | None = None            # who assigns slides here (set by the main window)
         QShortcut(QKeySequence(Qt.Key_Space), self.view, self._preview_current, context=Qt.WidgetShortcut)
         self.reload()
 
@@ -253,20 +255,31 @@ class SlidePanel(QWidget):
         if S.normalise_case(self.case_number) is None:
             self._state(f"Broj slučaja „{self.case_number}” nije u obliku 1234/26.")
             return
+        case = S.normalise_case(self.case_number)
         slides = S.attach_paths(self.index.for_case(self.case_number), self.root)
-        self._slides = {sl.folder: sl for sl in slides}
-        for sl in slides:
-            li = QListWidgetItem(self._placeholder, sl.caption)
+        maybe = S.attach_paths(self.index.maybe_for_case(self.case_number, slides), self.root)
+        self._slides = {sl.folder: sl for sl in slides + maybe}
+        self._maybe = {sl.folder for sl in maybe}
+        for sl in slides + maybe:
+            is_maybe = sl.folder in self._maybe
+            li = QListWidgetItem(self._placeholder, ("? " if is_maybe else "") + sl.caption)
             li.setData(Qt.UserRole, sl.folder)
-            how = "dodeljen ručno" if sl.source == "manual" else "broj pročitan sa nalepnice"
-            li.setToolTip(f"{sl.folder}\n{how}\nDvoklik: otvara u SlideViewer-u · razmak: pregled · "
-                          "desni klik: pregled, drugi slučaj")
+            if is_maybe:
+                read = f"pročitano „{sl.case_number}”" if sl.case_number else "broj nije pročitan, skeniran uz ovaj slučaj"
+                li.setToolTip(f"{sl.folder}\nMOŽDA pripada slučaju {case} ({read}).\n"
+                              f"Desni klik → „Dodeli slučaju {case}” ako je tako.")
+                li.setForeground(Qt.darkGray)
+            else:
+                how = "dodeljen ručno" if sl.source == "manual" else "broj pročitan sa nalepnice"
+                li.setToolTip(f"{sl.folder}\n{how}\nDvoklik: otvara u SlideViewer-u · razmak: pregled · "
+                              "desni klik: pregled, drugi slučaj")
             self.view.addItem(li)
-        self._state(f"{len(slides)} za slučaj {S.normalise_case(self.case_number)}" if slides else
+        extra = f", još {len(maybe)} možda (sa „?”, proverite nalepnicu)" if maybe else ""
+        self._state(f"{len(slides)} za slučaj {case}{extra}" if slides or maybe else
                     "Nema skeniranih preparata za ovaj slučaj (još nisu skenirani ili su među nerazvrstanim).",
                     len(slides))
-        if slides:
-            self._pool.start(_ThumbJob(self._token, slides, self.cache_dir, self._sig))
+        if slides or maybe:
+            self._pool.start(_ThumbJob(self._token, slides + maybe, self.cache_dir, self._sig))
 
     def _state(self, text, n=0):
         self.head.setText(text)
@@ -287,8 +300,17 @@ class SlidePanel(QWidget):
         m = QMenu(self)
         m.addAction("Pregled preparata…", lambda: self.preview(li))
         m.addAction("Otvori u SlideViewer-u", lambda: self._open_item(li))
-        m.addAction("Dodeli drugom slučaju…", lambda: self.reassign.emit(li.data(Qt.UserRole)))
+        folder = li.data(Qt.UserRole)
+        if folder in self._maybe and self.index is not None:
+            case = S.normalise_case(self.case_number)
+            m.addAction(f"Dodeli slučaju {case}", lambda: self._assign_here(folder))
+        m.addAction("Dodeli drugom slučaju…", lambda: self.reassign.emit(folder))
         m.exec(self.view.viewport().mapToGlobal(pos))
+
+    def _assign_here(self, folder: str):
+        sl = self._slides.get(folder)
+        self.index.assign(folder, self.case_number, sl.code if sl else None, self.user)
+        self.reload()
 
 
 class UnassignedDialog(QDialog):

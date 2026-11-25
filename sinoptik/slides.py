@@ -30,6 +30,7 @@ from . import mrxs
 from .mrxs import SlideFormatError
 from .photos import CaseKey, parse_case_number
 
+DONE_KEY = "slide_index_done_at"      # shared setting: when the scanner folder was last fully indexed
 SETTING_KEY = "slide_root"            # shared database (all computers); QSettings key of the same name overrides
 VIEWER_KEY = "slideviewer_path"       # QSettings only (this computer); empty = find SlideViewer by itself
 _LABEL_FILES = ("2", "3", "1_Map")    # tried first; the image type in the header decides, not the name
@@ -541,12 +542,59 @@ class SlideIndex:
         case = normalise_case(case_number)
         return self._rows("case_number = ?", (case,)) if case else []
 
+    def maybe_for_case(self, case_number: str, assigned: list[Slide] | None = None,
+                       minutes: int = 30) -> list[Slide]:
+        """Slides that probably belong to the case but are not assigned to it: the label was read with one
+        character wrong (10816/26 for 10818/26), or not read at all and the slide was scanned within
+        `minutes` of a slide of the case (one case usually goes through the scanner in a row). Manual
+        assignments are never second-guessed."""
+        case = normalise_case(case_number)
+        if not case:
+            return []
+        assigned = assigned if assigned is not None else self.for_case(case)
+        times = [sl.scanned for sl in assigned if sl.scanned]
+        rows = self.conn.execute(
+            "SELECT folder, scanned, case_number, code, source, rotated FROM slide_index "
+            "WHERE source != 'manual' AND (case_number IS NULL OR case_number != ?)", (case,)).fetchall()
+        out = []
+        for r in rows:
+            scanned = datetime.fromisoformat(r[1]) if r[1] else None
+            near = scanned is not None and any(abs((scanned - t).total_seconds()) <= minutes * 60 for t in times)
+            if (r[2] and _one_off(r[2], case)) or (r[2] is None and near):
+                out.append(Slide(r[0], None, scanned, r[2], r[3], r[4], bool(r[5])))
+        return sorted(out, key=lambda sl: (sl.scanned or datetime.min, sl.folder))
+
+    def counts(self) -> dict:
+        """How many slides the index holds: all, with a case read by OCR, assigned by hand, not read."""
+        r = self.conn.execute(
+            "SELECT COUNT(*), SUM(source='ocr'), SUM(source='manual'), SUM(case_number IS NULL) "
+            "FROM slide_index").fetchone()
+        return {"indexed": r[0] or 0, "ocr": r[1] or 0, "manual": r[2] or 0, "unread": r[3] or 0}
+
+    def forget_ocr(self) -> int:
+        """Forgets every label that was read by OCR (or not read), so they are all read again; slides
+        assigned by hand stay as they are. Returns how many will be read again."""
+        with self.conn:
+            return self.conn.execute("DELETE FROM slide_index WHERE source != 'manual'").rowcount
+
     def unassigned(self, limit: int = 500) -> list[Slide]:
         rows = self.conn.execute(
             "SELECT folder, scanned, case_number, code, source, rotated FROM slide_index "
             "WHERE case_number IS NULL ORDER BY scanned, folder").fetchall()
         return [Slide(r[0], None, datetime.fromisoformat(r[1]) if r[1] else None, r[2], r[3], r[4], bool(r[5]))
                 for r in rows][-limit:]
+
+
+def _one_off(a: str, b: str) -> bool:
+    """True when two case numbers differ by one OCR slip: one character changed, added or dropped."""
+    if a == b:
+        return False
+    if len(a) == len(b):
+        return sum(x != y for x, y in zip(a, b)) == 1
+    if abs(len(a) - len(b)) != 1:
+        return False
+    short, long_ = sorted((a, b), key=len)
+    return any(long_[:i] + long_[i + 1:] == short for i in range(len(long_)))
 
 
 def shown_turned(slide: "Slide") -> bool:
