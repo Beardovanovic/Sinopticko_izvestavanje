@@ -33,6 +33,7 @@ PERMISSIONS = {
     "reopen_own": {"pathologist"},
     "delete": {"admin"},
     "manage": {"admin"},
+    "search": {"admin"},          # Pretraga (variables, report text, export): administrator only (v0.32)
 }
 
 USERS_SCHEMA = """

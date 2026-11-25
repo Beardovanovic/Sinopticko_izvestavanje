@@ -8,6 +8,17 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.32.0 — Uža pretraga i bez ličnih podataka (2026-11-25)
+
+- **Pretraga liste slučajeva** (levo, iznad liste) traži samo po **broju patohistološkog protokola**
+  (`1234/26` ili `1234-26`), **hospitalnom ID-u pacijenta** ili **organu** (`dojka`, `želudac`, bez obzira na
+  dijakritike). Tekst izveštaja se odatle više ne pretražuje.
+- **Pretraga** (velika pretraga po varijablama, tekstu izveštaja i izvoz u Excel/CSV) vidljiva je i dostupna
+  samo **administratoru**; ostali korisnici ne vide dugme, a ni prečica Ctrl+F ne radi.
+- **Lični podaci:** Sinoptik i dalje ne čuva ime i prezime pacijenta (kolona je uklonjena još u v0.10) ni broj
+  istorije bolesti / hospitalizacije. Polje „ID pacijenta” sada jasno traži samo hospitalni ID (uklonjen je
+  natpis „Broj istorije”). Ostaju broj PH protokola i hospitalni ID. Baza se ne menja (šema 5).
+
 ## v0.31.0 — Skenirani preparati (2026-11-24)
 
 - **Panel Preparati** (desna trećina prozora, donja polovina; gore ostaju Izveštaj, Nedostaje, Pacijent, ICCR):
