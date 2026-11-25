@@ -12,14 +12,15 @@ from __future__ import annotations
 
 from datetime import date, datetime, timedelta
 from html import escape as esc
+from pathlib import Path
 
 from PySide6.QtCore import QDate, QEvent, QObject, Qt, QTime, QTimer
 from PySide6.QtGui import QAction, QKeySequence
 from PySide6.QtWidgets import (QAbstractItemView, QApplication, QCheckBox, QComboBox, QDateEdit, QDialog,
-                               QDialogButtonBox, QFormLayout, QFrame, QHBoxLayout, QHeaderView, QInputDialog, QLabel,
-                               QLineEdit, QMainWindow, QMenu, QMessageBox, QPushButton, QRadioButton, QScrollArea,
-                               QSizePolicy, QTableWidget, QTableWidgetItem, QTimeEdit, QToolBar, QToolButton,
-                               QVBoxLayout, QWidget)
+                               QDialogButtonBox, QFileDialog, QFormLayout, QFrame, QHBoxLayout, QHeaderView,
+                               QInputDialog, QLabel, QLineEdit, QMainWindow, QMenu, QMessageBox, QPushButton,
+                               QRadioButton, QScrollArea, QSizePolicy, QTableWidget, QTableWidgetItem, QTimeEdit,
+                               QToolBar, QToolButton, QVBoxLayout, QWidget)
 
 from .. import __version__
 from .. import lab as L
@@ -37,6 +38,7 @@ QLabel#labColumn { font-size: 12pt; font-weight: 600; color: #1f3a5f; padding: 4
 QLabel#labEmpty { color: #6b7785; font-style: italic; padding: 14px 6px; }
 QLabel#labNumber { font-size: 15pt; font-weight: 600; color: #111; }
 QLabel#labTag { color: #51606f; font-size: 9pt; }
+QLabel#labPatient { color: #222; }
 QLabel#labEta { font-weight: 600; }
 QLabel#labEta[missing="true"] { font-weight: normal; color: #8a4b00; }
 """
@@ -90,6 +92,11 @@ class OrderCard(QFrame):
         if order.get("block"):
             row.addWidget(QLabel(f"Kalup: <b>{esc(order['block'])}</b>"))
         lay.addLayout(row)
+        patient = QLabel(f"ID pacijenta: <b>{esc(order['patient_id'])}</b>" if order.get("patient_id")
+                         else "ID pacijenta nije upisan")
+        patient.setObjectName("labPatient")
+        patient.setTextInteractionFlags(Qt.TextSelectableByMouse)
+        lay.addWidget(patient)
 
         text = esc(L.analysis_text(order, antibodies=False))
         if order["kind"] == "antibodies":
@@ -393,7 +400,7 @@ class AntibodiesDialog(QDialog):
         super().__init__(parent)
         self.db, self.user = db, user
         self.setWindowTitle("Antitela")
-        self.resize(620, 560)
+        self.resize(720, 560)
         lay = QVBoxLayout(self)
         top = QHBoxLayout()
         self.filter = QLineEdit(placeholderText="Traži antitelo…")
@@ -427,8 +434,12 @@ class AntibodiesDialog(QDialog):
         row.addWidget(self.show_removed)
         lay.addLayout(row)
         row = QHBoxLayout()
-        for text, slot in (("Novo antitelo…", self.add), ("Dodaj više…", self.add_many)):
+        for text, slot, tip in (
+                ("Novo antitelo…", self.add, "Upišite jedno antitelo"),
+                ("Dodaj više…", self.add_many, "Upišite ili nalepite spisak, jedno antitelo u redu"),
+                ("Uvezi iz fajla…", self.import_file, "Spisak iz tekstualnog fajla (.txt, .csv) ili iz Excela (.xlsx)")):
             b = QPushButton(text)
+            b.setToolTip(tip)
             b.clicked.connect(slot)
             row.addWidget(b)
         self.b_rename = QPushButton("Preimenuj…")
@@ -516,6 +527,31 @@ class AntibodiesDialog(QDialog):
             f"\nVeć na spisku ({len(skipped)}): {', '.join(skipped[:30])}{' …' if len(skipped) > 30 else ''}"
             if skipped else ""))
 
+    def import_file(self, path: str | None = None):
+        """The list from a text file or from Excel: shows what the file holds before anything is added."""
+        if not path:
+            path, _ = QFileDialog.getOpenFileName(
+                self, "Uvezi spisak antitela", "",
+                "Spisak antitela (*.txt *.csv *.tsv *.xlsx *.xlsm *.xls);;Svi fajlovi (*)")
+        if not path:
+            return
+        try:
+            rows = L.read_table(path)
+        except L.LabError as e:
+            QMessageBox.warning(self, self.windowTitle(), str(e))
+            return
+        d = ImportAntibodiesDialog(self.db, Path(path).name, rows, self)
+        if not d.exec():
+            return
+        try:
+            added, skipped = self.db.lab.add_antibody_names(d.names(), self.user)
+        except L.LabError as e:
+            QMessageBox.warning(self, self.windowTitle(), str(e))
+            return
+        self.refresh()
+        QMessageBox.information(self, self.windowTitle(), f"Dodato na spisak: {len(added)}." + (
+            f"\nPreskočeno (već na spisku ili predugačak naziv): {len(skipped)}." if skipped else ""))
+
     def rename(self):
         sel = self._selected()
         if len(sel) != 1:
@@ -542,13 +578,96 @@ class AntibodiesDialog(QDialog):
         self.refresh()
 
 
+class ImportAntibodiesDialog(QDialog):
+    """The preview of an import: which column of the file holds the names, and what adding them would do."""
+    STATES = {"new": "novo", "listed": "već na spisku", "removed": "vraća se na spisak",
+              "long": "predugačak naziv – preskače se"}
+
+    def __init__(self, db, file_name: str, rows: list, parent=None):
+        super().__init__(parent)
+        self.db, self.rows = db, rows
+        self.setWindowTitle("Uvoz spiska antitela")
+        self.resize(560, 600)
+        lay = QVBoxLayout(self)
+        lay.addWidget(QLabel(f"Fajl: <b>{esc(file_name)}</b>"))
+        cols = L.text_columns(rows)
+        column, header = L.guess_import(rows)
+        form = QFormLayout()
+        self.column = QComboBox()
+        for c in cols:
+            self.column.addItem(f"kolona {c['letter']} – {c['first'][:30]} ({c['count']})", c["index"])
+        if len(cols) > 1:
+            self.column.addItem("sve kolone", None)
+        self.column.setCurrentIndex(max(0, self.column.findData(column)))
+        self.header = QCheckBox("Prvi red je naslov i ne uvozi se")
+        self.header.setChecked(header)
+        if len(cols) > 1:
+            form.addRow("Nazivi antitela su u:", self.column)
+        if len(rows) > 1:
+            form.addRow("", self.header)
+        lay.addLayout(form)
+        if len(cols) > 1:
+            hint = QLabel("Fajl ima više kolona sa tekstom. Izaberite kolonu u kojoj su nazivi antitela, ili „sve "
+                          "kolone” ako su nazivi raspoređeni po celoj tabeli.")
+            hint.setWordWrap(True)
+            hint.setObjectName("hint")
+            lay.addWidget(hint)
+        self.table = QTableWidget(0, 2)
+        self.table.setHorizontalHeaderLabels(["Antitelo", "Šta će biti"])
+        self.table.setEditTriggers(QAbstractItemView.NoEditTriggers)
+        self.table.setSelectionMode(QAbstractItemView.NoSelection)
+        self.table.horizontalHeader().setSectionResizeMode(0, QHeaderView.Stretch)
+        self.table.horizontalHeader().setSectionResizeMode(1, QHeaderView.ResizeToContents)
+        self.table.verticalHeader().hide()
+        lay.addWidget(self.table, 1)
+        self.summary = QLabel()
+        self.summary.setWordWrap(True)
+        lay.addWidget(self.summary)
+        bb = QDialogButtonBox()
+        self.ok = bb.addButton("Dodaj", QDialogButtonBox.AcceptRole)
+        bb.addButton("Odustani", QDialogButtonBox.RejectRole)
+        bb.accepted.connect(self.accept)
+        bb.rejected.connect(self.reject)
+        lay.addWidget(bb)
+        self.column.currentIndexChanged.connect(self._fill)
+        self.header.toggled.connect(self._fill)
+        self._fill()
+
+    def _checked(self) -> list[tuple[str, str]]:
+        return self.db.lab.check_antibody_names(
+            L.names_from(self.rows, self.column.currentData(), self.header.isChecked()))
+
+    def names(self) -> list[str]:
+        """The names the user agreed to add."""
+        return [n for n, state in self._checked() if state in ("new", "removed")]
+
+    def _fill(self, *_):
+        checked = self._checked()
+        self.table.setRowCount(len(checked))
+        for i, (name, state) in enumerate(checked):
+            for j, v in enumerate((name, self.STATES[state])):
+                it = QTableWidgetItem(v)
+                if state not in ("new", "removed"):
+                    it.setForeground(Qt.gray)
+                self.table.setItem(i, j, it)
+        count = {k: sum(1 for _n, s in checked if s == k) for k in self.STATES}
+        add = count["new"] + count["removed"]
+        self.summary.setText(
+            f"U fajlu: {len(checked)} · novih: {count['new']}"
+            + (f" · vraća se na spisak: {count['removed']}" if count["removed"] else "")
+            + f" · već na spisku: {count['listed']}"
+            + (f" · predugačkih: {count['long']}" if count["long"] else ""))
+        self.ok.setText(f"Dodaj {add} na spisak" if add else "Nema šta da se doda")
+        self.ok.setEnabled(bool(add))
+
+
 class LabWindow(QMainWindow):
     """The board. standalone=True: the program was opened by a laboratory technician (the only window);
     False: the administrator opened the board from the reporting window."""
 
-    def __init__(self, db, user: User | None, standalone: bool = True, parent=None):
+    def __init__(self, db, user: User | None, standalone: bool = True, parent=None, backups=None):
         super().__init__(parent)
-        self.db, self.user, self.standalone = db, user, standalone
+        self.db, self.user, self.standalone, self.backups = db, user, standalone, backups
         self.locked = False
         self.last_activity = datetime.now()
         self._stamp = None
@@ -650,9 +769,10 @@ class LabWindow(QMainWindow):
         self.done_day.dateChanged.connect(lambda _d: self.reload(force=True))
         self.done_today = QPushButton("Danas")
         self.done_today.clicked.connect(lambda: self.done_day.setDate(QDate.currentDate()))
-        self.done_number = QLineEdit(placeholderText="ili PH broj, npr. 1234/26")
+        self.done_number = QLineEdit(placeholderText="ili PH broj / ID pacijenta")
         self.done_number.setClearButtonEnabled(True)
-        self.done_number.setToolTip("Završene kartice jednog slučaja, bez obzira na dan")
+        self.done_number.setToolTip("Završene kartice jednog slučaja (PH broj, npr. 1234/26) ili jednog pacijenta "
+                                    "(ID pacijenta), bez obzira na dan")
         self._number_timer = QTimer(self, singleShot=True, interval=350)
         self._number_timer.timeout.connect(lambda: self.reload(force=True))
         self.done_number.textChanged.connect(lambda _t: self._number_timer.start())
@@ -837,4 +957,10 @@ class LabWindow(QMainWindow):
         self._timer.stop()
         if getattr(self, "_activity", None) is not None:
             QApplication.instance().removeEventFilter(self._activity)
+        b = self.backups                             # the board is the whole program here: the copy on exit, as
+        if self.standalone and b is not None and b.active and b.folder and b.needed():   # the reporting window does
+            try:
+                b.run("auto")
+            except Exception:  # noqa: BLE001 - the copy is retried at the next exit; closing must not fail
+                pass
         e.accept()

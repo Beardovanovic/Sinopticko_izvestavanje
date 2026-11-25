@@ -14,6 +14,7 @@ pressing „Preuzmi” at the same moment cannot both take the card; who did wha
 """
 from __future__ import annotations
 
+import csv
 import re
 import sqlite3
 from datetime import date, datetime, timedelta
@@ -28,6 +29,7 @@ STATUS = {"proposed": "predlog – čeka patologa", "ordered": "naručeno", "wor
           "done": "završeno i predato", "impossible": "nije moguće", "cancelled": "otkazano",
           "rejected": "predlog odbijen"}
 OPEN = ("proposed", "ordered", "working")
+MAX_NAME = 60                 # a longer text is a sentence, not the name of an antibody
 MAX_ANTIBODIES = 100          # in one order; the list of antibodies itself has no limit
 MAX_LEVELS = 50
 
@@ -324,38 +326,64 @@ class Lab:
         if "imuno" not in user_labs(user):
             raise LabError("Spisak antitela vodi Imunolab.")
 
+    def _add_antibody(self, name: str, user) -> int:
+        """Inside the caller's transaction. A name that was taken off the list comes back, as available."""
+        r = self.conn.execute("SELECT id, active FROM lab_antibodies WHERE name=?", (name,)).fetchone()
+        if r and r["active"]:
+            raise LabError(f"Antitelo „{name}” je već na spisku.")
+        if r:
+            self.conn.execute("UPDATE lab_antibodies SET active=1, available=1, name=? WHERE id=?", (name, r["id"]))
+            self._log(None, "antitelo vraćeno na spisak", user, name)
+            return r["id"]
+        cur = self.conn.execute("INSERT INTO lab_antibodies (name) VALUES (?)", (name,))
+        self._log(None, "antitelo dodato", user, name)
+        return cur.lastrowid
+
     def add_antibody(self, name: str, user=None) -> int:
         self._need_antibodies(user)
         name = " ".join(name.split())
         if not name:
             raise LabError("Upišite naziv antitela.")
-        r = self.conn.execute("SELECT id, active FROM lab_antibodies WHERE name=?", (name,)).fetchone()
-        if r and r["active"]:
-            raise LabError(f"Antitelo „{name}” je već na spisku.")
+        if len(name) > MAX_NAME:
+            raise LabError(f"Naziv antitela može da ima najviše {MAX_NAME} znakova.")
         with self.conn:
-            if r:                                   # was taken off the list: back on it, as available
-                self.conn.execute("UPDATE lab_antibodies SET active=1, available=1, name=? WHERE id=?", (name, r["id"]))
-                self._log(None, "antitelo vraćeno na spisak", user, name)
-                return r["id"]
-            cur = self.conn.execute("INSERT INTO lab_antibodies (name) VALUES (?)", (name,))
-            self._log(None, "antitelo dodato", user, name)
-        return cur.lastrowid
+            return self._add_antibody(name, user)
 
-    def add_antibodies(self, text: str, user=None) -> tuple[list[str], list[str]]:
-        """A pasted list, one antibody per line (or separated by ; or tab). Returns (added, already there)."""
-        self._need_antibodies(user)
-        added, skipped, seen = [], [], set()
-        for raw in re.split(r"[\n\r;\t]+", text or ""):
-            name = " ".join(raw.split())
-            if not name or name.casefold() in seen:
+    def check_antibody_names(self, names) -> list[tuple[str, str]]:
+        """What adding a list would do, name by name – for the preview of an import. The state is one of:
+        new · listed (already on the list) · removed (was taken off the list, comes back) · long (skipped)."""
+        have = {r["name"].casefold(): r["active"] for r in self.conn.execute("SELECT name, active FROM lab_antibodies")}
+        out, seen = [], set()
+        for raw in names:
+            name = " ".join(str(raw).split())
+            key = name.casefold()
+            if not name or key in seen:
                 continue
-            seen.add(name.casefold())
-            try:
-                self.add_antibody(name, user)
-                added.append(name)
-            except LabError:
+            seen.add(key)
+            out.append((name, "long" if len(name) > MAX_NAME else "new" if key not in have else
+                        "listed" if have[key] else "removed"))
+        return out
+
+    def add_antibody_names(self, names, user=None) -> tuple[list[str], list[str]]:
+        """Adds a whole list (pasted or read from a file) in one step. Returns (added, skipped): names that are
+        already on the list, or too long to be a name, are skipped."""
+        self._need_antibodies(user)
+        added, skipped = [], []
+        with self.conn:                             # one transaction: 300 names over the network in one write
+            for name, state in self.check_antibody_names(names):
+                if state in ("new", "removed"):
+                    try:
+                        self._add_antibody(name, user)
+                        added.append(name)
+                        continue
+                    except (LabError, sqlite3.IntegrityError):   # e.g. the same name in another letter case
+                        pass
                 skipped.append(name)
         return added, skipped
+
+    def add_antibodies(self, text: str, user=None) -> tuple[list[str], list[str]]:
+        """A pasted list, one antibody per line (or separated by ; or tab). Returns (added, skipped)."""
+        return self.add_antibody_names(re.split(r"[\n\r;\t]+", text or ""), user)
 
     def set_available(self, antibody_id: int, available: bool, user=None) -> None:
         """dostupno ↔ nije trenutno dostupno (reagents used up): the doctors see it greyed and cannot order it."""
@@ -688,7 +716,8 @@ class Lab:
     def board(self, lab: str = "both", done_day: str | None = None, done_number: str = "",
               limit: int = 300) -> dict[str, list[dict]]:
         """The laboratory's three columns. lab: imuno | histo | both. The right column holds what was finished on
-        done_day (today when None), or – when a PH number is given – the finished orders of that case of any day."""
+        done_day (today when None), or – when a PH number or a patient ID is given – the finished orders of that
+        case or patient of any day."""
         labs = tuple(LABS) if lab not in LABS else (lab,)
         mark = ",".join("?" * len(labs))
         out = {
@@ -702,8 +731,8 @@ class Lab:
             like = [f"%{done_number.strip()}%"]
             if re.fullmatch(r"\d+\s*[-_]\s*\d+", done_number.strip()):       # 1234-26 is the case 1234/26
                 like.append("%" + re.sub(r"\s*[-_]\s*", "/", done_number.strip()) + "%")
-            cond = "(" + " OR ".join(["case_number LIKE ?"] * len(like)) + ")"
-            args: list = like
+            cond = "(" + " OR ".join(["case_number LIKE ?"] * len(like) + ["patient_id = ?"]) + ")"
+            args: list = [*like, done_number.strip()]
         else:
             cond, args = f"substr({closed}, 1, 10) = ?", [done_day or date.today().isoformat()]
         out["done"] = self._rows(
@@ -804,3 +833,138 @@ def registry_to_xlsx(path: str | Path, header: list[str], rows: list[list]) -> N
         longest = max([len(str(h))] + [len(cell_text(r[i - 1])) for r in rows[:300]])
         ws.column_dimensions[get_column_letter(i)].width = max(6, min(longest + 2, 42))
     wb.save(path)
+
+
+# ---------------------------------------------------------------- a list read from a file (antibodies)
+IMPORT_SUFFIXES = (".txt", ".csv", ".tsv", ".xlsx", ".xlsm")
+IMPORT_MAX_BYTES = 5_000_000
+_HEADER_WORDS = ("antitel", "antibod", "naziv", "name", "marker")        # the title of the column of names
+_TITLE_WORDS = _HEADER_WORDS + ("klon", "clone", "razbla", "dilution", "proizvođač", "proizvodjac", "manufacturer",
+                                "r.br", "redni", "kataloš", "katalos", "catalog", "napomena")   # … of any column
+_LETTER = re.compile(r"[^\W\d_]")
+
+
+def _decode(raw: bytes) -> str:
+    """A text file as Windows programs write it: UTF-8 (with or without the mark), UTF-16 (Excel's „Unicode
+    tekst”), or the Central European code page of older programs."""
+    if raw.startswith((b"\xff\xfe", b"\xfe\xff")):
+        return raw.decode("utf-16")
+    for enc in ("utf-8-sig", "cp1250"):
+        try:
+            return raw.decode(enc)
+        except UnicodeDecodeError:
+            continue
+    return raw.decode("latin-1")
+
+
+def _cell(v) -> str:
+    if v is None:
+        return ""
+    if isinstance(v, float) and v.is_integer():
+        v = int(v)
+    return " ".join(str(v).split())
+
+
+def _read_xlsx(path: Path, max_rows: int, max_cols: int) -> list[list[str]]:
+    from openpyxl import load_workbook
+    wb = load_workbook(path, read_only=True, data_only=True)
+    try:
+        for ws in wb.worksheets:                    # the first sheet that has something in it
+            rows = [[_cell(v) for v in row]
+                    for row in ws.iter_rows(max_row=max_rows, max_col=max_cols, values_only=True)]
+            if any(any(r) for r in rows):
+                return rows
+        return []
+    finally:
+        wb.close()                                  # read-only mode keeps the file open – Windows would lock it
+
+
+def _read_text(path: Path, suffix: str, max_rows: int, max_cols: int) -> list[list[str]]:
+    lines = [ln for ln in _decode(path.read_bytes()).splitlines() if ln.strip()][:max_rows]
+    for delim in ("\t", ";", "," if suffix == ".csv" else None):
+        if delim and any(delim in ln for ln in lines):
+            return [[" ".join(c.split()) for c in row[:max_cols]] for row in csv.reader(lines, delimiter=delim)]
+    return [[" ".join(ln.split())] for ln in lines]
+
+
+def read_table(path: str | Path, max_rows: int = 5000, max_cols: int = 40) -> list[list[str]]:
+    """The list in a file, as rows of text cells. Excel (.xlsx): the first sheet that has something in it. Text
+    (.txt, .csv): one row per line, cells split at tabs or semicolons (a .csv that has neither: at commas)."""
+    path = Path(path)
+    suffix = path.suffix.lower()
+    if suffix == ".xls":
+        raise LabError("Stari Excel format (.xls) se ne čita. U Excelu izaberite „Sačuvaj kao” i tip „Excel radna "
+                       "sveska (.xlsx)”, pa uvezite taj fajl.")
+    if suffix not in IMPORT_SUFFIXES:
+        raise LabError("Spisak se uvozi iz tekstualnog fajla (.txt, .csv) ili iz Excela (.xlsx).")
+    try:
+        if path.stat().st_size > IMPORT_MAX_BYTES:
+            raise LabError("Fajl je prevelik za spisak antitela.")
+        rows = (_read_xlsx if suffix in (".xlsx", ".xlsm") else
+                lambda p, r, c: _read_text(p, suffix, r, c))(path, max_rows, max_cols)
+    except LabError:
+        raise
+    except Exception as e:  # noqa: BLE001 - a damaged, locked or missing file: say so, no traceback
+        raise LabError(f"Fajl ne može da se pročita: {e}") from e
+    for r in rows:
+        while r and not r[-1]:                      # Excel pads the rows to the width of the sheet
+            r.pop()
+    rows = [r for r in rows if any(r)]
+    if not any(_is_name(c) for r in rows for c in r):
+        raise LabError("U fajlu nema nijednog naziva.")
+    return rows
+
+
+def _is_name(cell: str) -> bool:
+    return bool(_LETTER.search(cell or ""))         # a row number or a dilution is not a name
+
+
+def _is_header(cell: str) -> bool:
+    c = (cell or "").casefold()
+    return any(w in c for w in _HEADER_WORDS)
+
+
+def column_letter(i: int) -> str:
+    s = ""
+    i += 1
+    while i:
+        i, r = divmod(i - 1, 26)
+        s = chr(65 + r) + s
+    return s
+
+
+def text_columns(rows: list[list[str]]) -> list[dict]:
+    """Columns that hold names: [{index, letter, count, first}], in the order of the file."""
+    out = []
+    for i in range(max((len(r) for r in rows), default=0)):
+        cells = [r[i] for r in rows if i < len(r) and _is_name(r[i])]
+        if cells:
+            out.append({"index": i, "letter": column_letter(i), "count": len(cells), "first": cells[0]})
+    return out
+
+
+def guess_import(rows: list[list[str]]) -> tuple[int | None, bool]:
+    """(column, header) to start the preview with. column None = every cell of the table. A column whose first
+    cell says „Antitelo”, „Naziv”… wins; a single row is a list written in one line; otherwise the first column
+    that is full of text (a column of row numbers with only a title in it is not)."""
+    cols = text_columns(rows)
+    if len(rows) > 1:
+        for c in cols:
+            if _is_header(rows[0][c["index"]] if c["index"] < len(rows[0]) else ""):
+                return c["index"], True
+    if len(rows) == 1 or not cols:
+        return None, False
+    most = max(c["count"] for c in cols)
+    titled = any(w in cell.casefold() for cell in rows[0] for w in _TITLE_WORDS)   # „Klon”, „Razblaženje”…
+    return next(c["index"] for c in cols if c["count"] * 2 >= most), titled
+
+
+def names_from(rows: list[list[str]], column: int | None = None, header: bool = False) -> list[str]:
+    """The names in one column (or, column None, in every cell, row by row); a header row is left out."""
+    out, seen = [], set()
+    for r in rows[1:] if header else rows:
+        for cell in (r if column is None else r[column:column + 1]):
+            if _is_name(cell) and cell.casefold() not in seen:
+                seen.add(cell.casefold())
+                out.append(cell)
+    return out
