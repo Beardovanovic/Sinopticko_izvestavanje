@@ -1,0 +1,668 @@
+"""Scanned slides (3DHISTECH Pannoramic) of the open case (v0.31).
+
+The scanner keeps every slide in one big folder, one subfolder per slide, named only by scan time and slot.
+Two formats are read:
+
+    DICOM:  Root directory\\slide-2026-11-04T07-06-34-R1-S1\\1_Map, 2, 3, 4_0 … 13_0  (+ slide-….xml beside it)
+            files without an extension – "2" is the LABEL image, "3" the OVERVIEW, "4_0" … the pyramid (large)
+    MRXS:   slide-2026-11-04T07-06-34-R1-S1.mrxs + folder slide-…-R1-S1\\Slidedat.ini, Index.dat, Data*.dat
+            the label is one small JPEG inside a Data file (mrxs.py)
+
+Nothing on disk says which case a slide belongs to: the case number is only printed on the glass label
+("10741/26" above, cassette "000001" below). So Sinoptik reads the label image (well under 1 MB, never the
+slide itself), recognises the printed number (ocr.py) and keeps the result in the shared database (table
+slide_index). The label image of .mrxs slides comes out upside down; that is recognised from the order of the
+two lines and the thumbnail is turned. A slide that cannot be read goes to the list of unassigned slides, where
+it is assigned by hand; a manual assignment always wins over OCR.
+
+Nothing is ever written to the scanner folder.
+"""
+from __future__ import annotations
+
+import os
+import re
+import sqlite3
+from dataclasses import dataclass
+from datetime import datetime
+from pathlib import Path
+
+from . import mrxs
+from .mrxs import SlideFormatError
+from .photos import CaseKey, parse_case_number
+
+DONE_KEY = "slide_index_done_at"      # shared setting: when the scanner folder was last fully indexed
+SETTING_KEY = "slide_root"            # shared database (all computers); QSettings key of the same name overrides
+VIEWER_KEY = "slideviewer_path"       # QSettings only (this computer); empty = find SlideViewer by itself
+_LABEL_FILES = ("2", "3", "1_Map")    # tried first; the image type in the header decides, not the name
+_SMALL = 8 << 20                      # label/overview files are < 3 MB; pyramid files (4_0 …) are skipped
+_NAME_RE = re.compile(r"^slide-(\d{4})-(\d{2})-(\d{2})T(\d{2})-(\d{2})-(\d{2})(?:-R(\d+))?(?:-S(\d+))?", re.I)
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS slide_index (
+    folder      TEXT PRIMARY KEY,         -- slide folder path under the scanner folder, '/' separated
+    scanned     TEXT,                     -- ISO time from the name
+    case_number TEXT,                     -- normalised '10741/26', NULL = not known
+    code        TEXT,                     -- second label line: cassette '000001' (or another printed code)
+    rotated     INTEGER NOT NULL DEFAULT 0,  -- 1 = label image is upside down (thumbnail is turned)
+    source      TEXT NOT NULL,            -- ocr | manual | none
+    ocr_text    TEXT,
+    updated_at  TEXT NOT NULL,
+    updated_by  TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_slide_case ON slide_index(case_number);
+"""
+
+
+# ---------------------------------------------------------------- folder names
+
+def scan_time(name: str) -> datetime | None:
+    m = _NAME_RE.match(Path(name).name)
+    if not m:
+        return None
+    try:
+        return datetime(*(int(g) for g in m.groups()[:6]))
+    except ValueError:
+        return None
+
+
+def slot(name: str) -> str:
+    """'slide-…-R1-S12' -> 'R1-S12' (rack and position in the scanner)."""
+    m = _NAME_RE.match(Path(name).name)
+    if m and m.group(7):
+        return f"R{m.group(7)}-S{m.group(8)}" if m.group(8) else f"R{m.group(7)}"
+    return ""
+
+
+MAX_DEPTH = 6
+
+
+def list_slide_folders(root: str | Path, max_depth: int = MAX_DEPTH) -> list[Path]:
+    """All slide folders under the scanner folder, in any subfolders and whatever they are called, oldest
+    first. A folder is a slide when its name starts with 'slide-', when a .mrxs file of the same name sits
+    beside it, when it holds Slidedat.ini (.mrxs data) or when it holds only files (DICOM slide). Other
+    folders are searched further, down to `max_depth` levels. A slide folder itself is never opened, so each
+    slide costs nothing beyond its parent's listing."""
+    out: list[Path] = []
+
+    def walk(d: str, depth: int):
+        try:
+            with os.scandir(d) as it:
+                entries = list(it)
+        except OSError:
+            return
+        mrxs_names = {e.name[:-5].lower() for e in entries if e.name.lower().endswith(".mrxs")}
+        for e in entries:
+            try:
+                if not e.is_dir():
+                    continue
+            except OSError:
+                continue
+            if e.name.lower().startswith("slide-") or e.name.lower() in mrxs_names:
+                out.append(Path(e.path))
+            elif depth < max_depth:
+                _look(e.path, depth + 1)
+
+    def _look(d: str, depth: int):
+        try:
+            with os.scandir(d) as it:
+                entries = list(it)
+        except OSError:
+            return
+        names = {e.name.lower() for e in entries}
+        dirs = []
+        for e in entries:
+            try:
+                if e.is_dir():
+                    dirs.append(e)
+            except OSError:
+                continue
+        if "slidedat.ini" in names or (entries and not dirs):
+            out.append(Path(d))
+        elif dirs:
+            walk(d, depth)
+
+    walk(str(root), 0)
+    out.sort(key=lambda p: (scan_time(p.name) or datetime.min, str(p)))
+    return out
+
+
+def slide_key(root: str | Path, slide_dir: str | Path) -> str:
+    """How a slide is named in the index: its path under the scanner folder with '/' ('slide-…' when it sits
+    directly in the scanner folder, as in v0.31 before subfolders were searched)."""
+    return Path(os.path.relpath(slide_dir, root)).as_posix()
+
+
+# ---------------------------------------------------------------- DICOM label / overview
+
+def _dicom_image(path: Path, kind: str) -> bytes | None:
+    """JPEG bytes of the first frame if the DICOM file's ImageType contains `kind`, else None."""
+    import pydicom
+    from pydicom.encaps import generate_frames
+    try:
+        ds = pydicom.dcmread(str(path), stop_before_pixels=True)
+    except Exception:                       # not DICOM (or truncated): just not this file
+        return None
+    if kind not in [str(t).upper() for t in (ds.get("ImageType") or [])]:
+        return None
+    ds = pydicom.dcmread(str(path))
+    syntax = ds.file_meta.get("TransferSyntaxUID")
+    if syntax is None or not syntax.is_compressed:
+        raise SlideFormatError("Slika nije JPEG (nekomprimovan DICOM nije podržan)")
+    frame = next(generate_frames(ds.PixelData, number_of_frames=int(ds.get("NumberOfFrames", 1) or 1)))
+    if not frame.startswith(b"\xff\xd8"):
+        raise SlideFormatError("Slika u preparatu nije JPEG")
+    return bytes(frame)
+
+
+def is_mrxs(slide_dir: str | Path) -> bool:
+    return (Path(slide_dir) / "Slidedat.ini").is_file()
+
+
+def viewer_target(slide_dir: str | Path) -> Path:
+    """What SlideViewer is given: the .mrxs file beside an MRXS folder, otherwise the slide folder itself."""
+    d = Path(slide_dir)
+    f = d.parent / (d.name + ".mrxs")
+    return f if f.is_file() else d
+
+
+def read_image(slide_dir: str | Path, kind: str = "LABEL") -> bytes | None:
+    """An associated image of a slide folder as JPEG bytes; None if the folder has none.
+    kind: LABEL (glass label), OVERVIEW (tissue area), WHOLE (photo of the whole glass, .mrxs only),
+    PREVIEW (smaller overview, .mrxs only).
+    MRXS: that record of the slide. DICOM: the known small files first, then any other small file – never
+    the pyramid."""
+    d = Path(slide_dir)
+    if is_mrxs(d):
+        which = {"LABEL": mrxs.LABEL, "OVERVIEW": mrxs.MACRO, "WHOLE": mrxs.WHOLE,
+                 "PREVIEW": mrxs.PREVIEW}.get(kind.upper())
+        return mrxs.read_associated(d, which) if which else None
+    if kind.upper() == "WHOLE":
+        kind = "OVERVIEW"                    # the DICOM overview is the photo of the whole glass with the label
+    if kind.upper() not in ("LABEL", "OVERVIEW"):
+        return None
+    tried = set()
+    for name in _LABEL_FILES:
+        p = d / name
+        tried.add(name)
+        try:
+            if p.is_file() and p.stat().st_size < _SMALL:
+                img = _dicom_image(p, kind)
+                if img:
+                    return img
+        except OSError:
+            continue
+    try:
+        others = sorted(e for e in os.scandir(d) if e.is_file() and e.name not in tried and "_" not in e.name)
+    except OSError:
+        return None
+    for e in others:
+        try:
+            if e.stat().st_size < _SMALL:
+                img = _dicom_image(Path(e.path), kind)
+                if img:
+                    return img
+        except OSError:
+            continue
+    return None
+
+
+# ---------------------------------------------------------------- the processed scan at low zoom
+
+SCAN_MAX_SIDE = 6000         # px: a few MB of tiles, ~30 MB in memory
+
+
+def _dicom_scan_tiles(d: Path, max_side: int):
+    """Lowest-resolution DICOM pyramid level that is still detailed enough (VOLUME files, TILED_FULL)."""
+    import pydicom
+    from pydicom.encaps import generate_frames
+    best = None
+    try:
+        entries = [e for e in os.scandir(d) if e.is_file() and "_" in e.name]
+    except OSError:
+        return None
+    for e in entries:
+        try:
+            ds = pydicom.dcmread(e.path, stop_before_pixels=True)
+        except Exception:
+            continue
+        if "VOLUME" not in [str(t).upper() for t in (ds.get("ImageType") or [])]:
+            continue
+        w, h = int(ds.get("TotalPixelMatrixColumns") or 0), int(ds.get("TotalPixelMatrixRows") or 0)
+        if not w or not h or max(w, h) > max_side:
+            continue
+        syntax = ds.file_meta.get("TransferSyntaxUID")
+        if syntax is None or "JPEG" not in syntax.name.upper() or "2000" in syntax.name:
+            continue
+        if best is None or w > best[0]:
+            best = (w, h, e.path)
+    if best is None:
+        return None
+    w, h, path = best
+    ds = pydicom.dcmread(path)
+    tw, th = int(ds.Columns), int(ds.Rows)
+    per_row = -(-w // tw)
+    n = int(ds.get("NumberOfFrames", 1) or 1)
+    tiles = []
+    for i, frame in enumerate(generate_frames(ds.PixelData, number_of_frames=n)):
+        y, x = divmod(i, per_row)
+        tiles.append((x * tw, y * th, bytes(frame)))
+    mpp = None
+    try:
+        mpp = float(ds.SharedFunctionalGroupsSequence[0].PixelMeasuresSequence[0].PixelSpacing[1]) * 1000
+    except Exception:
+        pass
+    return w, h, tiles, {"mpp": mpp}
+
+
+def scan_tiles(slide_dir: str | Path, max_side: int = SCAN_MAX_SIDE):
+    """The processed (stitched, colour-corrected) scan at low zoom as tiles: (width, height, [(x, y, jpeg)],
+    info with 'mpp'), or None. This is the slide as SlideViewer shows it when zoomed out – not a camera photo."""
+    d = Path(slide_dir)
+    try:
+        return mrxs.scan_tiles(d, max_side) if is_mrxs(d) else _dicom_scan_tiles(d, max_side)
+    except (OSError, SlideFormatError, ValueError):
+        return None
+
+
+# ---------------------------------------------------------------- scan details for the preview window
+
+def _size(n: int) -> str:
+    for unit in ("B", "KB", "MB", "GB"):
+        if n < 1024 or unit == "GB":
+            return f"{n:.0f} {unit}" if unit in ("B", "KB") else f"{n:.1f} {unit}".replace(".", ",")
+        n /= 1024
+    return ""
+
+
+def _mm(x: float) -> str:
+    return f"{x:.1f}".replace(".", ",")
+
+
+def _dicom_details(d: Path) -> dict:
+    """Scanner, objective and image size from the DICOM headers (only the headers are read; no patient
+    fields are ever taken)."""
+    import pydicom
+    from pydicom.multival import MultiValue
+    info: dict = {}
+    total = 0
+    biggest = None
+    try:
+        entries = [e for e in os.scandir(d) if e.is_file()]
+    except OSError:
+        return info
+    for e in entries:
+        try:
+            total += e.stat().st_size
+            ds = pydicom.dcmread(e.path, stop_before_pixels=True)
+        except Exception:
+            continue
+        if "scanner" not in info and ds.get("ManufacturerModelName"):
+            info["scanner"] = " ".join(str(x) for x in (ds.get("Manufacturer"), ds.get("ManufacturerModelName")) if x)
+            sw = ds.get("SoftwareVersions")
+            if sw:
+                info["software"] = " ".join(map(str, sw)) if isinstance(sw, MultiValue) else str(sw)
+        when = ds.get("AcquisitionDateTime") or ds.get("ContentDate")
+        if "created" not in info and when:
+            w = str(when)
+            info["created"] = f"{w[6:8]}/{w[4:6]}/{w[0:4]}" + (f" {w[8:10]}:{w[10:12]}" if len(w) >= 12 else "")
+        if "VOLUME" in [str(t).upper() for t in (ds.get("ImageType") or [])]:
+            cols = int(ds.get("TotalPixelMatrixColumns") or 0)
+            if biggest is None or cols > biggest[0]:
+                biggest = (cols, ds)
+    if biggest is not None:
+        ds = biggest[1]
+        try:
+            sq = ds.SharedFunctionalGroupsSequence[0].PixelMeasuresSequence[0].PixelSpacing
+            info["mpp"] = (float(sq[1]) * 1000, float(sq[0]) * 1000)
+        except Exception:
+            pass
+        w, h = ds.get("ImagedVolumeWidth"), ds.get("ImagedVolumeHeight")
+        if w and h:
+            info["area_mm"] = (float(w), float(h))
+        try:
+            mag = ds.OpticalPathSequence[0].ObjectiveLensPower
+            if mag:
+                info["objective"] = f"{float(mag):g}×"
+        except Exception:
+            pass
+    info["disk_bytes"] = total
+    return info
+
+
+def slide_details(slide_dir: str | Path) -> list[tuple[str, str]]:
+    """Rows for the preview window: what the scanner recorded about the slide, in Serbian. Never raises:
+    a slide that cannot be read gives a row that says so."""
+    d = Path(slide_dir)
+    try:
+        info = mrxs.slide_info(d) if is_mrxs(d) else _dicom_details(d)
+    except (OSError, SlideFormatError) as e:
+        return [("Greška", str(e))]
+    rows = [("Format", ".mrxs (3DHISTECH)" if is_mrxs(d) else "DICOM")]
+    if info.get("created"):
+        rows.append(("Skenirano", info["created"].replace("/", ".")))
+    if info.get("finished") is False:
+        rows.append(("Upozorenje", "skeniranje nije završeno"))
+    if info.get("scanner"):
+        rows.append(("Skener", info["scanner"] + (f" (program {info['software']})" if info.get("software") else "")))
+    if info.get("objective"):
+        rows.append(("Objektiv", info["objective"]))
+    if info.get("mpp"):
+        rows.append(("Rezolucija", f"{info['mpp'][0]:.3f} µm/piksel".replace(".", ",")))
+    if info.get("area_mm"):
+        a = info["area_mm"]
+        rows.append(("Skenirana površina", f"{_mm(a[0])} × {_mm(a[1])} mm"))
+    if info.get("scan_seconds") is not None:
+        m, sec = divmod(info["scan_seconds"], 60)
+        rows.append(("Trajanje skeniranja", (f"{m} min " if m else "") + f"{sec} s" +
+                     (f" ({info['fields']} polja)" if info.get("fields") else "")))
+    if info.get("slide_type") and info["slide_type"] != "brightfield":
+        rows.append(("Vrsta", info["slide_type"]))
+    if info.get("disk_bytes"):
+        rows.append(("Veličina na disku", _size(info["disk_bytes"])))
+    rows.append(("Folder", d.name))
+    return rows
+
+
+# ---------------------------------------------------------------- reading the printed number
+
+_CASE_IN_TEXT = re.compile(r"(?<!\d)(\d{1,6})[/-](\d{2})(?!\d)")         # 10741/26 or 10741-26
+_CODE_IN_TEXT = re.compile(r"[A-Za-z0-9]{2,10}")
+
+
+_EXT_RE = re.compile(r"^[0O]*EXT(\d+)$")
+
+
+def clean_code(code: str | None) -> str | None:
+    """Upper case; an ex tempore code read as 'OEXT2' (letter O) is stored as '0EXT2', as printed."""
+    code = (code or "").strip().upper()
+    if not code:
+        return None
+    m = _EXT_RE.match(code)
+    if m:
+        lead = len(code) - len(code.lstrip("0O"))
+        return "0" * lead + "EXT" + m.group(1)
+    return code
+
+
+def describe_code(code: str | None) -> str:
+    """'000002' -> 'Kalup 2', '0EXT2' -> 'EXT2' (ex tempore / frozen section)."""
+    code = clean_code(code)
+    if not code:
+        return ""
+    m = _EXT_RE.match(code)
+    if m:
+        return f"EXT{int(m.group(1))}"
+    return f"Kalup {int(code)}" if code.isdigit() else code
+
+
+def _code_order(slide) -> tuple:
+    code = clean_code(slide.code)
+    if code is None:
+        return (3, 0, "")
+    m = _EXT_RE.match(code)
+    if m:
+        return (1, int(m.group(1)), code)
+    return (0, int(code), code) if code.isdigit() else (2, 0, code)
+
+
+def _code(text: str) -> str | None:
+    m = _CODE_IN_TEXT.search(text)
+    return clean_code(m.group(0)) if m else None
+
+
+def parse_label_text(lines: list[str]) -> tuple[str | None, str | None, bool]:
+    """OCR lines of a label (top to bottom) -> ('10741/26', '000001', upside_down).
+
+    The case number must be read with its '/' (or '-': 10741-26) – a number read without it (handwriting, smudge) is not guessed
+    at; the slide then waits to be assigned by hand. The code is the line below the case number (cassette
+    000001; 0EXT1 = ex tempore / frozen section 1). If the code line comes out *above* the case number and nothing is
+    below it, the label image is upside down (upside_down=True)."""
+    norm = [re.sub(r"\s*([/-])\s*", r"\1", line) for line in lines]
+    for i, t in enumerate(norm):
+        m = _CASE_IN_TEXT.search(t)
+        if not m:
+            continue
+        case = f"{int(m.group(1))}/{m.group(2)}"
+        code = _code(t[m.end():])
+        if code is None and i + 1 < len(norm):
+            code = _code(norm[i + 1])
+        if code is None and i + 1 == len(norm) and i > 0:
+            code = _code(norm[i - 1])
+            if code is not None:
+                return case, code, True
+        return case, code, False
+    return None, None, False
+
+
+def read_label(jpeg: bytes, ocr) -> tuple[str | None, str | None, bool, str]:
+    """Recognises the label: (case, code, rotated, ocr text). `ocr(jpeg, upside_down=False) -> lines`.
+    An upside-down label is read again turned by 180° (more reliable: 'OEXT2' instead of '0EXT2'); it counts as
+    rotated only when the turned reading confirms it."""
+    lines = list(ocr(jpeg))
+    case, code, flipped = parse_label_text(lines)
+    if flipped:
+        try:
+            again = list(ocr(jpeg, upside_down=True))
+        except Exception:
+            again = []
+        c2, k2, f2 = parse_label_text(again)
+        if c2 and not f2:
+            return c2, k2, True, "\n".join(again)
+    return case, code, False, "\n".join(lines)
+
+
+def next_code(code: str | None, step: int) -> str | None:
+    """'000001' + 2 -> '000003' (zeros kept); a code that is not a number stays as it is."""
+    if code and code.isdigit():
+        return str(int(code) + step).zfill(len(code))
+    return code
+
+
+def normalise_case(text: str) -> str | None:
+    k = parse_case_number(text)
+    return f"{k.number}/{k.yy}" if k else None
+
+
+# ---------------------------------------------------------------- index in the shared database
+
+@dataclass
+class Slide:
+    folder: str
+    path: Path | None          # None when the scanner folder is not set
+    scanned: datetime | None
+    case_number: str | None
+    code: str | None
+    source: str
+    rotated: bool = False
+
+    @property
+    def caption(self) -> str:
+        bits = []
+        if self.code:
+            bits.append(describe_code(self.code))
+        bits.append(slot(self.folder) or self.folder)
+        when = self.scanned.strftime("%d.%m.%Y. %H:%M") if self.scanned else ""
+        return " · ".join(bits) + (f"\n{when}" if when else "")
+
+
+class SlideIndex:
+    """slide folder -> case number, kept in the shared database so every PC reads each label only once.
+    The table is created on first use; older Sinoptik versions simply ignore it."""
+
+    def __init__(self, conn: sqlite3.Connection):
+        self.conn = conn
+        conn.executescript(SCHEMA)
+        cols = {r[1] for r in conn.execute("PRAGMA table_info(slide_index)")}
+        with conn:                                    # a table made by an early test build of v0.31
+            if "code" not in cols:
+                conn.execute("ALTER TABLE slide_index ADD COLUMN code TEXT")
+            if "rotated" not in cols:
+                conn.execute("ALTER TABLE slide_index ADD COLUMN rotated INTEGER NOT NULL DEFAULT 0")
+
+    def known(self) -> set[str]:
+        return {r[0] for r in self.conn.execute("SELECT folder FROM slide_index")}
+
+    def record_ocr(self, folder: str, case_number: str | None, code: str | None, text: str,
+                   rotated: bool = False) -> None:
+        st = scan_time(folder)
+        with self.conn:
+            self.conn.execute(
+                "INSERT INTO slide_index (folder, scanned, case_number, code, rotated, source, ocr_text, updated_at) "
+                "VALUES (?,?,?,?,?,?,?,?) ON CONFLICT(folder) DO UPDATE SET case_number=excluded.case_number, "
+                "code=excluded.code, rotated=excluded.rotated, source=excluded.source, ocr_text=excluded.ocr_text, "
+                "updated_at=excluded.updated_at WHERE slide_index.source != 'manual'",
+                (folder, st.isoformat() if st else None, case_number, code, int(bool(rotated)),
+                 "ocr" if case_number else "none", text, datetime.now().isoformat(timespec="seconds")))
+
+    def assign(self, folder: str, case_number: str | None, code: str | None, user: str | None = None) -> None:
+        """Manual assignment (None = back to unassigned); always wins over OCR."""
+        st = scan_time(folder)
+        case = normalise_case(case_number) if case_number else None
+        if case_number and case is None:
+            raise ValueError(f"Broj slučaja „{case_number}” nije u obliku 1234/26.")
+        code = clean_code(code)
+        with self.conn:
+            self.conn.execute(
+                "INSERT INTO slide_index (folder, scanned, case_number, code, source, updated_at, updated_by) "
+                "VALUES (?,?,?,?,?,?,?) ON CONFLICT(folder) DO UPDATE SET case_number=excluded.case_number, "
+                "code=excluded.code, source='manual', updated_at=excluded.updated_at, "
+                "updated_by=excluded.updated_by",
+                (folder, st.isoformat() if st else None, case, code, "manual",
+                 datetime.now().isoformat(timespec="seconds"), user))
+
+    def _rows(self, where: str, args=()) -> list[Slide]:
+        rows = self.conn.execute(
+            f"SELECT folder, scanned, case_number, code, source, rotated FROM slide_index WHERE {where} "
+            "ORDER BY scanned, folder", args).fetchall()
+        out = [Slide(r[0], None, datetime.fromisoformat(r[1]) if r[1] else None, r[2], r[3], r[4], bool(r[5]))
+               for r in rows]
+        return sorted(out, key=_code_order)                 # Kalup 1, 2 … 10, then EXT1, EXT2 …, then the rest
+
+    def for_case(self, case_number: str) -> list[Slide]:
+        case = normalise_case(case_number)
+        return self._rows("case_number = ?", (case,)) if case else []
+
+    def maybe_for_case(self, case_number: str, assigned: list[Slide] | None = None,
+                       minutes: int = 30) -> list[Slide]:
+        """Slides that probably belong to the case but are not assigned to it: the label was read with one
+        character wrong (10816/26 for 10818/26), or not read at all and the slide was scanned within
+        `minutes` of a slide of the case (one case usually goes through the scanner in a row). Manual
+        assignments are never second-guessed."""
+        case = normalise_case(case_number)
+        if not case:
+            return []
+        assigned = assigned if assigned is not None else self.for_case(case)
+        times = [sl.scanned for sl in assigned if sl.scanned]
+        rows = self.conn.execute(
+            "SELECT folder, scanned, case_number, code, source, rotated FROM slide_index "
+            "WHERE source != 'manual' AND (case_number IS NULL OR case_number != ?)", (case,)).fetchall()
+        out = []
+        for r in rows:
+            scanned = datetime.fromisoformat(r[1]) if r[1] else None
+            near = scanned is not None and any(abs((scanned - t).total_seconds()) <= minutes * 60 for t in times)
+            if (r[2] and _one_off(r[2], case)) or (r[2] is None and near):
+                out.append(Slide(r[0], None, scanned, r[2], r[3], r[4], bool(r[5])))
+        return sorted(out, key=lambda sl: (sl.scanned or datetime.min, sl.folder))
+
+    def counts(self) -> dict:
+        """How many slides the index holds: all, with a case read by OCR, assigned by hand, not read."""
+        r = self.conn.execute(
+            "SELECT COUNT(*), SUM(source='ocr'), SUM(source='manual'), SUM(case_number IS NULL) "
+            "FROM slide_index").fetchone()
+        return {"indexed": r[0] or 0, "ocr": r[1] or 0, "manual": r[2] or 0, "unread": r[3] or 0}
+
+    def forget_ocr(self) -> int:
+        """Forgets every label that was read by OCR (or not read), so they are all read again; slides
+        assigned by hand stay as they are. Returns how many will be read again."""
+        with self.conn:
+            return self.conn.execute("DELETE FROM slide_index WHERE source != 'manual'").rowcount
+
+    def unassigned(self, limit: int = 500) -> list[Slide]:
+        rows = self.conn.execute(
+            "SELECT folder, scanned, case_number, code, source, rotated FROM slide_index "
+            "WHERE case_number IS NULL ORDER BY scanned, folder").fetchall()
+        return [Slide(r[0], None, datetime.fromisoformat(r[1]) if r[1] else None, r[2], r[3], r[4], bool(r[5]))
+                for r in rows][-limit:]
+
+
+def _one_off(a: str, b: str) -> bool:
+    """True when two case numbers differ by one OCR slip: one character changed, added or dropped."""
+    if a == b:
+        return False
+    if len(a) == len(b):
+        return sum(x != y for x, y in zip(a, b)) == 1
+    if abs(len(a) - len(b)) != 1:
+        return False
+    short, long_ = sorted((a, b), key=len)
+    return any(long_[:i] + long_[i + 1:] == short for i in range(len(long_)))
+
+
+def shown_turned(slide: "Slide") -> bool:
+    """Should the pictures of this slide be turned by 180° so the label reads upright? OCR decides when it
+    read the label; otherwise .mrxs slides are turned (the scanner stores their pictures upside down) and
+    DICOM slides are not."""
+    if slide.source == "ocr":
+        return slide.rotated
+    return slide.rotated or (slide.path is not None and is_mrxs(slide.path))
+
+
+def attach_paths(slides: list[Slide], root: str | Path | None) -> list[Slide]:
+    for s in slides:
+        s.path = Path(root) / s.folder if root else None
+    return slides
+
+
+def index_new(index: SlideIndex, root: str | Path, ocr, limit: int | None = None, stop=None) -> int:
+    """Reads the labels of slides not yet in the index (newest first) and records the recognised number.
+    `ocr(jpeg_bytes, upside_down=False) -> list[str]` returns text lines. Returns how many slides were added."""
+    known = index.known()
+    todo = [p for p in reversed(list_slide_folders(root)) if slide_key(root, p) not in known]
+    n = 0
+    for p in todo[:limit] if limit else todo:
+        if stop is not None and stop():
+            break
+        try:
+            label = read_image(p, "LABEL")
+        except (OSError, SlideFormatError):
+            label = None
+        case = code = None
+        rotated, text = False, ""
+        if label and ocr is not None:
+            try:
+                case, code, rotated, text = read_label(label, ocr)
+            except Exception:
+                pass
+        index.record_ocr(slide_key(root, p), case, code, text, rotated)
+        n += 1
+    return n
+
+
+# ---------------------------------------------------------------- 3DHISTECH SlideViewer
+
+def find_slideviewer(configured: str | None = None, env: dict | None = None) -> Path | None:
+    """The configured program if it exists, otherwise SlideViewer (or CaseViewer) from Program Files."""
+    if configured:
+        p = Path(configured)
+        return p if p.is_file() else None
+    env = os.environ if env is None else env
+    bases = [env.get(k) for k in ("ProgramW6432", "ProgramFiles", "ProgramFiles(x86)")]
+    for base in dict.fromkeys(b for b in bases if b):
+        root = Path(base) / "3DHISTECH"
+        try:
+            dirs = sorted((d for d in root.iterdir() if d.is_dir()), key=lambda d: d.name.lower(), reverse=True)
+        except OSError:
+            continue
+        for exe in ("SlideViewer.exe", "CaseViewer.exe"):
+            for d in dirs:
+                if (d / exe).is_file():
+                    return d / exe
+    return None
+
+
+def check_root(root: str | Path) -> str | None:
+    from .photos import check_root as _check
+    return _check(root)
+
+
+__all__ = ["CaseKey", "Slide", "SlideIndex", "SlideFormatError", "read_image", "read_label", "parse_label_text",
+           "index_new", "find_slideviewer", "viewer_target", "next_code"]

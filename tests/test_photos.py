@@ -186,3 +186,84 @@ def test_main_window_photos_left_and_local_folder_wins(qapp, tmp_path):
     w.settings.remove(P.SETTING_KEY)
     assert w._photo_root() == str(tmp_path / "shared")
     w.dirty = False
+
+
+def test_photos_found_by_folder_subfolder_and_file_names(tmp_path):
+    import time as _t
+    root = tmp_path / "Makroskopija"
+    usual = root / "2026" / "1234-26"
+    usual.mkdir(parents=True)
+    (usual / "1234-26_1_01.jpg").write_bytes(b"x")
+    other = root / "stanica 2" / "novembar" / "C-01234_26 dojka"           # another spelling, deeper
+    (other / "deo 2").mkdir(parents=True)
+    (other / "deo 2" / "slika.jpg").write_bytes(b"x")
+    day = root / "2026" / "2026-11" / "25"                                   # date folders are not cases
+    day.mkdir(parents=True)
+    (day / "1234-2026_3_01.jpg").write_bytes(b"x")                           # loose photo named for the case
+    (day / "999-26_1_01.jpg").write_bytes(b"x")                              # another case
+    (day / "beleska.txt").write_text("x")
+    assert P.parse_folder_name("2026-11") is None and P.parse_folder_name("1234-26 (2)") == P.CaseKey(1234, 2026)
+    P.FolderIndex._by_root.clear()
+    folder, photos = P.find_photos(root, "1234/26")
+    assert folder == usual
+    assert sorted((p.path.name, p.part) for p in photos) == [("1234-2026_3_01.jpg", "3"), ("1234-26_1_01.jpg", "1"),
+                                                             ("slika.jpg", "2")]
+    folder, photos = P.find_photos(root, "999/26")
+    assert folder == day and [p.path.name for p in photos] == ["999-26_1_01.jpg"]
+    # a new folder appears: a case that has none is looked up again after a minute, not at every opening
+    new = root / "2026" / "555-26"
+    new.mkdir()
+    (new / "a.jpg").write_bytes(b"x")
+    assert P.find_photos(root, "555/26")[0] == new                           # usual place still found at once
+    idx = P.FolderIndex.for_root(root)
+    idx.built = _t.time() - P.INDEX_MISS_AGE - 1
+    (root / "x" / "0777-26").mkdir(parents=True)
+    (root / "x" / "0777-26" / "b.jpg").write_bytes(b"x")
+    assert P.find_photos(root, "777/26")[0] == root / "x" / "0777-26"
+
+
+def test_photo_range_folder_of_one_case_and_four_levels(tmp_path):
+    root = tmp_path / "Foto"
+    r1 = root / "a" / "b" / "c" / "1234-0001-26"                            # case 1234/26, photos 1 …
+    r2 = root / "a" / "b" / "1234-0040-26"                                  # … and from 40 on
+    for d, n in ((r1, "IMG_0001.jpg"), (r2, "IMG_0040.jpg")):
+        d.mkdir(parents=True)
+        (d / n).write_bytes(b"x")
+    deep = root / "a" / "b" / "c" / "01300-26"                              # case folder 4 levels down
+    deep.mkdir(parents=True)
+    (deep / "y.jpg").write_bytes(b"x")
+    assert P.parse_range_name("1234-0001-26") == (1234, 1, 2026) and P.parse_folder_name("1234-0001-26") is None
+    P.FolderIndex._by_root.clear()
+    assert sorted(p.path.name for p in P.find_photos(root, "1234/26")[1]) == ["IMG_0001.jpg", "IMG_0040.jpg"]
+    assert P.find_photos(root, "1/26")[1] == []
+    assert [p.path.name for p in P.find_photos(root, "1300/26")[1]] == ["y.jpg"]
+
+
+def test_index_stats_and_window(qapp, tmp_path):
+    root = tmp_path / "Foto"
+    (root / "2026" / "1234-26").mkdir(parents=True)
+    (root / "2026" / "1234-26" / "a.jpg").write_bytes(b"x")
+    (root / "razno").mkdir()
+    (root / "razno" / "IMG_1.jpg").write_bytes(b"x")
+    (root / "razno" / "555-26_1_01.jpg").write_bytes(b"x")
+    P.FolderIndex._by_root.clear()
+    idx = P.FolderIndex.for_root(root)
+    idx.build()
+    st = idx.stats()
+    assert (st["cases"], st["case_folders"], st["loose"], st["unmatched"]) == (2, 1, 1, 1)
+    assert round(st["percent"]) == 67 and st["unmatched_dirs"][0][0].endswith("razno")
+    from sinoptik.ui.indexing import IndexingDialog
+    import sqlite3, time
+    from sinoptik import slides as S
+    calls = []
+    dlg = IndexingDialog(str(root), str(tmp_path / "nema"), S.SlideIndex(sqlite3.connect(":memory:")),
+                         lambda: calls.append(1), tab=0)
+    end = time.time() + 5
+    while time.time() < end and ("66.7" not in dlg.p_info.text() or "Preparata" not in dlg.s_info.text()):
+        qapp.processEvents()
+        time.sleep(0.02)
+    assert "66.7 %" in dlg.p_info.text() and "razno" in dlg.p_bad.toPlainText()
+    assert "Preparata u folderu: <b>0</b>" in dlg.s_info.text()
+    dlg._slides_now()
+    assert calls == [1]
+    dlg.reject()

@@ -4,7 +4,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from PySide6.QtCore import QEvent, QObject, QSettings, Qt, QTimer
+from PySide6.QtCore import QEvent, QObject, QSettings, Qt, QThreadPool, QTimer
 from PySide6.QtGui import QAction, QActionGroup, QFont, QGuiApplication, QKeySequence
 from PySide6.QtWidgets import (QApplication, QCompleter, QInputDialog, QMenu, QToolButton,
     QComboBox, QFileDialog, QFormLayout, QHBoxLayout, QLabel, QLineEdit, QListWidget,
@@ -24,6 +24,8 @@ from .form import ProtocolForm
 from .notes import NotePanel
 from .photos import PhotoFolderDialog, PhotoPanel
 from .. import photos as photo_files
+from .slides import IndexJob, SlideFolderDialog, SlidePanel, UnassignedDialog, ask_reassign, _IndexSignals
+from .. import slides as slide_files
 from .auth_dialogs import BackupDialog, ChangePasswordDialog, LoginDialog, UsersDialog, confirm_password
 
 STATUS_LABEL = {"draft": "nacrt", "final": "finalizovan"}
@@ -189,10 +191,22 @@ class MainWindow(QMainWindow):
         tb.addSeparator()
         self.a_delete = act("Obriši slučaj", self.delete_case)
         tb.addSeparator()
+        imenu = QMenu(self)
+        imenu.addAction("Fotografije…", lambda: self.show_indexing(0))
+        imenu.addAction("Sken…", lambda: self.show_indexing(1))
+        ibtn = QToolButton(text="Fotografije/Sken ▾")
+        ibtn.setToolTip("Koliko je fotografija i skeniranih preparata indeksirano; ponovno indeksiranje")
+        ibtn.setMenu(imenu)
+        ibtn.setPopupMode(QToolButton.InstantPopup)
+        tb.addWidget(ibtn)
+        tb.addSeparator()
         smenu = QMenu(self)
         smenu.addAction("Folder sa CAP protokolima (.docx)…", self.choose_cap_folder)
         smenu.addAction("Rezervne kopije…", self.show_backups)
         smenu.addAction("Folder makroskopskih fotografija…", self.choose_photo_folder)
+        smenu.addAction("Folder skeniranih preparata…", self.choose_slide_folder)
+        smenu.addAction("Program za preparate (SlideViewer)…", self.choose_slide_viewer)
+        smenu.addAction("Nerazvrstani preparati…", self.show_unassigned_slides)
         self.a_database = smenu.addAction("Baza podataka…", self.show_database)
         self.a_users = smenu.addAction("Korisnici…", self.show_users)
         smenu.addSeparator()
@@ -367,7 +381,39 @@ class MainWindow(QMainWindow):
         self._patient_timer = QTimer(self, singleShot=True, interval=500)
         self._patient_timer.timeout.connect(self.refresh_patient_cases)
         self._patient_timer.timeout.connect(self.refresh_photos)
-        split.addWidget(right)
+        # right third: tabs on top, scanned slides of the open case in the lower half – v0.31
+        self.slide_index = slide_files.SlideIndex(self.db.conn)
+        self.slide_panel = SlidePanel()
+        self.slide_panel.viewer = self.settings.value(slide_files.VIEWER_KEY, "") or None
+        self.slide_panel.set_source(self.slide_index, self._slide_root())
+        self.slide_panel.count_changed.connect(self._slide_count)
+        self.slide_panel.change_folder.connect(self.choose_slide_folder)
+        self.slide_panel.show_unassigned.connect(self.show_unassigned_slides)
+        self.slide_panel.reassign.connect(self._reassign_slide)
+        self.slide_panel.user = self.user.username if self.user else None
+        self._index_sig = _IndexSignals(self)
+        self._index_sig.found.connect(self._slide_found)
+        self._index_sig.done.connect(self._slide_index_done)
+        self._index_pool = QThreadPool(self)
+        self._index_pool.setMaxThreadCount(1)
+        self._index_busy = False
+        self._index_timer = QTimer(self, interval=120_000)     # new scans are picked up every 2 minutes
+        self._index_timer.timeout.connect(self.index_slides)
+        self._index_timer.start()
+        QTimer.singleShot(3000, self.index_slides)
+        sbox = QWidget()
+        sl = QVBoxLayout(sbox)
+        sl.setContentsMargins(4, 4, 4, 4)
+        self.slide_title = QLabel("<b>Preparati</b>")
+        sl.addWidget(self.slide_title)
+        sl.addWidget(self.slide_panel, 1)
+        self.right_split = QSplitter(Qt.Vertical)
+        self.right_split.addWidget(right)
+        self.right_split.addWidget(sbox)
+        self.right_split.setStretchFactor(0, 1)
+        self.right_split.setStretchFactor(1, 1)
+        self.right_split.setSizes([420, 420])
+        split.addWidget(self.right_split)
 
         split.setSizes([500, 560, 440])          # left third: cases + photos
         self._preview_timer = QTimer(self, singleShot=True, interval=150)
@@ -906,6 +952,8 @@ class MainWindow(QMainWindow):
     # ------------------------------------------------------------ grossing photos (v0.30)
     def refresh_photos(self):
         self.photo_panel.set_case(self.f_case.text())
+        if hasattr(self, "slide_panel"):
+            self.slide_panel.set_case(self.f_case.text())
 
     def _photo_count(self, n: int):
         self.photo_title.setText(f"<b>Fotografije ({n})</b>" if n else "<b>Fotografije</b>")
@@ -931,6 +979,97 @@ class MainWindow(QMainWindow):
             msg = "Koristi se zajednički folder fotografija."
         self.photo_panel.set_root(self._photo_root())
         self.statusBar().showMessage(msg, 5000)
+
+    # ------------------------------------------------------------ scanned slides (v0.31)
+    def _slide_count(self, n: int):
+        self.slide_title.setText(f"<b>Preparati ({n})</b>" if n else "<b>Preparati</b>")
+
+    def _slide_root(self) -> str | None:
+        """Folder on this computer (if set) wins over the department folder in the shared database."""
+        return self.settings.value(slide_files.SETTING_KEY, "") or self.db.setting(slide_files.SETTING_KEY)
+
+    def choose_slide_folder(self):
+        dlg = SlideFolderDialog(self.db.setting(slide_files.SETTING_KEY), self.settings.value(slide_files.SETTING_KEY, ""),
+                                can_shared=self.user is None or self.user.can("manage"), parent=self)
+        if dlg.exec() != SlideFolderDialog.Accepted or not dlg.result_scope:
+            return
+        if dlg.result_scope == "shared":
+            self.db.set_setting(slide_files.SETTING_KEY, dlg.result_path)
+            self.settings.remove(slide_files.SETTING_KEY)
+            msg = f"Folder preparata za sve računare: {dlg.result_path}"
+        elif dlg.result_scope == "local":
+            self.settings.setValue(slide_files.SETTING_KEY, dlg.result_path)
+            msg = f"Folder preparata na ovom računaru: {dlg.result_path}"
+        else:
+            self.settings.remove(slide_files.SETTING_KEY)
+            msg = "Koristi se zajednički folder preparata."
+        self.slide_panel.set_source(self.slide_index, self._slide_root())
+        self.index_slides()
+        self.statusBar().showMessage(msg, 5000)
+
+    def index_slides(self):
+        """Reads labels of newly scanned slides in the background (each slide once, for all PCs)."""
+        root = self._slide_root()
+        if not root or self._index_busy:
+            return
+        self._index_busy = True
+        self._index_pool.start(IndexJob(root, self.slide_index.known(), self._index_sig))
+
+    def _slide_found(self, folder, case, code, text, rotated):
+        self.slide_index.record_ocr(folder, case, code, text, rotated)
+
+    def _slide_index_done(self, n, err):
+        self._index_busy = False
+        if not err and n < 200:                # nothing left to read: everything in the folder is indexed
+            try:
+                self.db.set_setting(slide_files.DONE_KEY, datetime.now().isoformat(timespec="seconds"))
+            except Exception:
+                pass
+        if n:
+            self.slide_panel.reload()
+            if n >= 200:                       # first run over an old archive: continue in small steps
+                QTimer.singleShot(1000, self.index_slides)
+
+    def show_indexing(self, tab: int = 0):
+        from .indexing import IndexingDialog
+        IndexingDialog(self._photo_root(), self._slide_root(), self.slide_index, self.index_slides,
+                       db=self.db, tab=tab, parent=self).exec()
+        self.slide_panel.reload()
+        self.refresh_photos()
+
+    def show_unassigned_slides(self):
+        root = self._slide_root()
+        if not root:
+            self.choose_slide_folder()
+            return
+        UnassignedDialog(self.slide_index, root, self.slide_panel.viewer,
+                         self.user.username if self.user else None, parent=self).exec()
+        self.slide_panel.reload()
+
+    def _reassign_slide(self, folder):
+        if ask_reassign(self, self.slide_index, folder, self.user.username if self.user else None):
+            self.slide_panel.reload()
+
+    def choose_slide_viewer(self):
+        from PySide6.QtWidgets import QFileDialog
+        current = self.settings.value(slide_files.VIEWER_KEY, "")
+        found = slide_files.find_slideviewer(current or None)
+        box = QMessageBox(self)
+        box.setWindowTitle("Program za preparate")
+        box.setText(f"Preparati se otvaraju u: <b>{found or 'programu koji Windows ima za .mrxs'}</b>"
+                    + ("<br>(izabran ručno na ovom računaru)" if current else "<br>(pronađen sam)" if found else ""))
+        pick = box.addButton("Izaberi SlideViewer.exe…", QMessageBox.ActionRole)
+        auto = box.addButton("Traži sam", QMessageBox.ResetRole) if current else None
+        box.addButton(QMessageBox.Close)
+        box.exec()
+        if box.clickedButton() is pick:
+            exe, _ = QFileDialog.getOpenFileName(self, "SlideViewer", str(found.parent) if found else "",
+                                                 "Program (*.exe)")
+            if exe:
+                self.settings.setValue(slide_files.VIEWER_KEY, str(Path(exe)))
+        elif auto is not None and box.clickedButton() is auto:
+            self.settings.remove(slide_files.VIEWER_KEY)
+        self.slide_panel.viewer = self.settings.value(slide_files.VIEWER_KEY, "") or None
 
     def _patient_pick(self, li, _prev=None):
         if li is not None:

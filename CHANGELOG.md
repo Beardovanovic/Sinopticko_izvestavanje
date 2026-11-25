@@ -8,6 +8,47 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.31.0 — Skenirani preparati (2026-11-24)
+
+- **Panel Preparati** (desna trećina prozora, donja polovina; gore ostaju Izveštaj, Nedostaje, Pacijent, ICCR):
+  skenirani preparati (skener Pannoramic 250, 3DHISTECH, DICOM ili .mrxs) za otvoreni slučaj, poređani po kalupu. Sličica
+  je uspravna: gore nalepnica (uvek okrenuta da se čita), ispod obrađen sken tkiva. Preparati se traže u svim
+  podfolderima izabranog foldera, bez obzira na njihova imena. Dvoklik otvara preparat u 3DHISTECH
+  SlideViewer-u (pronalazi se sam u Program Files\3DHISTECH ili se bira: Podešavanja → Program za preparate).
+- **Veza preparat → slučaj:** skener ne upisuje broj slučaja (folder `slide-2026-11-04T07-06-34-R1-S1`, bez
+  bar-koda), pa Sinoptik u pozadini čita odštampani broj sa nalepnice (`10741/26`, kalup `000001`) pomoću OCR-a
+  na samom računaru (RapidOCR, bez interneta) i pamti ga u zajedničkoj bazi (tabela `slide_index`, bez promene
+  šeme – starije verzije je ignorišu). Svaka nalepnica se čita jednom za sve računare; novi preparati na 2 min.
+  Čita se samo nalepnica (~400 KB), nikad sam preparat. Nalepnica .mrxs preparata izlazi iz skenera okrenuta
+  naglavačke – Sinoptik to prepoznaje po redosledu redova i okreće sličicu. Donji red se čuva kao tekst
+  (u panelu `000001` → „Kalup 1”, ex tempore `0EXT1` → „EXT1”).
+- **Pregled preparata** (razmak ili desni klik na preparat, i u panelu i u nerazvrstanim): prva kartica
+  „Sken” je obrađen (spojen) sken preparata na malom uvećanju (oko 12 µm/piksel), a ne sirova foto kamere; zatim celo staklo,
+  nalepnica i tkivo sa uvećanjem (točkić miša, prevlačenje, dvoklik = ceo prikaz, „Okreni 180°”) i podaci
+  skenera – vreme skeniranja, skener i program, objektiv, rezolucija, skenirana površina, trajanje, veličina.
+  Čitaju se samo te male slike i Slidedat.ini (format po OpenSlide opisu MIRAX formata), bez SlideViewer-a.
+- **Nerazvrstani preparati:** nalepnice koje OCR ne pročita (rukom pisane, bez `/`) – izbor više uzastopnih
+  preparata i dodela broja slučaja i prvog kalupa odjednom (1, 2, 3 …). Ručna dodela uvek ima prednost; desni klik na
+  preparat u panelu → „Dodeli drugom slučaju…”.
+- **Izbor foldera** kao kod fotografija: za sve računare (administrator) ili samo za ovaj računar. Sinoptik
+  ništa ne menja u folderu skenera; sličice nalepnica se čuvaju samo lokalno.
+- Novi paketi: `pydicom`, `rapidocr_onnxruntime` (sa zavisnostima opencv-python, shapely, pyclipper).
+- Uputstvo za IT i administratora: `docs/PILOT.md`, tačka 6c.
+
+- **Fotografije sa makroskopije** se sada traže po imenima foldera, podfoldera i samih slika: svaki folder čije
+  ime je neki oblik broja slučaja (`1234-26`, `01234-26`, `1234_26`, `C-1234-26`, `1234-2026`, `1234-26 dojka` …),
+  bilo gde ispod foldera fotografija, i svaka slika čije ime počinje brojem slučaja (npr. u folderu po danu).
+  Sve se prikazuje zajedno uz slučaj. Pretražuju se 4 nivoa podfoldera; folder sa opsegom fotografija
+  jednog slučaja (`1234-0001-26`) pripada slučaju 1234/26, pa njegove slike ne moraju imati broj u imenu. Spisak foldera se pravi u pozadini, samo iz imena,
+  i osvežava na 10 min.
+- **Fotografije/Sken** (novo dugme u gornjoj traci, podopcije Fotografije i Sken): koliko je fotografija i
+  preparata indeksirano (broj i %), kada je poslednji put pređen ceo folder, folderi sa slikama koje ne pripadaju
+  nijednom slučaju, i dugmad za ponovno indeksiranje odmah („Pročitaj ponovo sve nalepnice” zadržava ručne dodele).
+- **Preparati „možda” ovog slučaja:** u panelu se, sa „?” i sivo, prikazuju i preparati čiji je broj pročitan sa
+  jednom cifrom pogrešno (10816/26 za 10818/26) ili nije pročitan a skenirani su u roku od 30 min od preparata
+  slučaja. Desni klik → „Dodeli slučaju …” ih dodeljuje jednim klikom.
+- Broj slučaja `nnnn/yy` i `nnnn-yy` je isto i za fotografije i za preparate (i na odštampanoj nalepnici).
+
 ## v0.30.0 — Makroskopske fotografije (2026-11-23)
 
 - **Panel Fotografije** (leva trećina prozora: gore lista slučajeva i pretraga, dole dve trećine fotografije): fotografije sa makroskopske stanice (Hiplaas DFB800) za broj

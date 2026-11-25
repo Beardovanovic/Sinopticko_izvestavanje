@@ -1,0 +1,665 @@
+"""'Preparati' panel: scanned slides (3DHISTECH, DICOM or .mrxs) of the open case (v0.31).
+
+Which slide belongs to which case comes from the slide index in the shared database (slides.py): the printed
+number on the label is read in the background (ocr.py), unread slides are assigned by hand in
+"Nerazvrstani preparati". The thumbnail is the label (number on the glass readable, so a wrong match is easy
+to spot) above the processed scan of the tissue. Double click opens the slide in 3DHISTECH SlideViewer. Nothing is written to the
+scanner folder; thumbnails are kept only on this computer.
+"""
+from __future__ import annotations
+
+import hashlib
+from pathlib import Path
+
+from PySide6.QtCore import (QObject, QProcess, QRunnable, QSize, QStandardPaths, Qt, QThreadPool, QUrl,
+                            Signal)
+from PySide6.QtGui import QDesktopServices, QIcon, QImage, QKeySequence, QPainter, QPixmap, QShortcut, QTransform
+from PySide6.QtWidgets import (QAbstractItemView, QDialog, QDialogButtonBox, QFormLayout, QGraphicsPixmapItem,
+                               QGraphicsScene, QGraphicsView, QHBoxLayout, QInputDialog, QLabel, QLineEdit,
+                               QListView, QListWidget, QListWidgetItem, QMenu, QMessageBox, QPushButton,
+                               QSplitter, QStyle, QTabWidget, QVBoxLayout, QWidget)
+
+from .. import ocr
+from .. import slides as S
+from .photos import PhotoFolderDialog
+
+THUMB_W, THUMB_H = 96, 264          # the whole glass stands upright (about 1 : 2,8), label readable
+BIG_THUMB_W, BIG_THUMB_H = 140, 385  # unassigned list: the label must be readable by eye
+
+
+def default_cache_dir() -> Path:
+    base = QStandardPaths.writableLocation(QStandardPaths.CacheLocation) or str(Path.home() / ".sinoptik")
+    return Path(base) / "preparati"
+
+
+THUMB_SCAN_SIDE = 1600              # thumbnails use a small pyramid level (a few tiles)
+
+
+def _tissue_box(img: QImage) -> "QRect":
+    """Bounding box of what is not white/empty in the scan, so the tissue fills the thumbnail."""
+    from PySide6.QtCore import QRect
+    small = img.scaled(min(img.width(), 160), min(img.height(), 400), Qt.KeepAspectRatio, Qt.FastTransformation)
+    sx, sy = img.width() / small.width(), img.height() / small.height()
+    xs, ys = [], []
+    for y in range(small.height()):
+        for x in range(small.width()):
+            c = small.pixelColor(x, y)
+            if min(c.red(), c.green(), c.blue()) < 215:
+                xs.append(x)
+                ys.append(y)
+    if len(xs) < 4:
+        return img.rect()
+    pad = 3
+    x0, x1 = max(min(xs) - pad, 0), min(max(xs) + pad + 1, small.width())
+    y0, y1 = max(min(ys) - pad, 0), min(max(ys) + pad + 1, small.height())
+    return QRect(int(x0 * sx), int(y0 * sy), int((x1 - x0) * sx), int((y1 - y0) * sy))
+
+
+def _read_jpeg(slide_dir: Path, kind: str) -> QImage:
+    try:
+        data = S.read_image(slide_dir, kind)
+    except (OSError, S.SlideFormatError):
+        data = None
+    return QImage.fromData(data, "JPG") if data else QImage()
+
+
+def slide_thumbnail(slide_dir: Path, cache: Path | None, turned: bool = False,
+                    size: tuple[int, int] = (THUMB_W, THUMB_H)) -> QImage:
+    """Upright thumbnail: the label on top (case number readable) and under it the processed scan of the
+    tissue (the stitched slide as SlideViewer shows it, cropped to the tissue). Without a scan level the
+    scanner's photo of the whole glass is used. Turned by 180° when the scanner stored the slide upside
+    down; cached on this computer (key: slide path, rotation and size)."""
+    key = f"{slide_dir}|label+scan|{180 if turned else 0}|{size[0]}x{size[1]}"
+    cached = cache / (hashlib.sha1(key.encode("utf-8")).hexdigest() + ".jpg") if cache else None
+    if cached is not None and cached.is_file():
+        img = QImage(str(cached))
+        if not img.isNull():
+            return img
+    w, h = size
+    label = _read_jpeg(slide_dir, "LABEL")
+    scan, _ = scan_image(slide_dir, THUMB_SCAN_SIDE)
+    if scan.isNull():                                 # no small level (or its file missing): the preview's level
+        scan, _ = scan_image(slide_dir)
+    rot = QTransform().rotate(180)
+    if not scan.isNull():
+        if turned:
+            scan = scan.transformed(rot)
+        scan = scan.copy(_tissue_box(scan))
+        out = QImage(w, h, QImage.Format_RGB888)
+        out.fill(Qt.white)
+        p = QPainter(out)
+        p.setRenderHint(QPainter.SmoothPixmapTransform)
+        top = 0
+        if not label.isNull():
+            if turned:
+                label = label.transformed(rot)
+            lab = label.scaled(w, h // 3, Qt.KeepAspectRatio, Qt.SmoothTransformation)
+            p.drawImage((w - lab.width()) // 2, 0, lab)
+            top = lab.height() + 3
+        tis = scan.scaled(w, h - top, Qt.KeepAspectRatio, Qt.SmoothTransformation)
+        p.drawImage((w - tis.width()) // 2, top + (h - top - tis.height()) // 2, tis)
+        p.end()
+        img = out
+    else:
+        img = _read_jpeg(slide_dir, "WHOLE")
+        if img.isNull():
+            img = label
+        if img.isNull():
+            return img
+        img = img.scaled(w, h, Qt.KeepAspectRatio, Qt.SmoothTransformation)
+        if turned:
+            img = img.transformed(rot)
+    if cached is not None:
+        try:
+            cached.parent.mkdir(parents=True, exist_ok=True)
+            img.save(str(cached), "JPG", 90)
+        except OSError:
+            pass
+    return img
+
+
+class _ThumbSignals(QObject):
+    thumb = Signal(int, int, QImage)          # token, index, image
+
+
+class _ThumbJob(QRunnable):
+    def __init__(self, token, slides, cache, sig, size=(THUMB_W, THUMB_H)):
+        super().__init__()
+        self.token, self.cache, self.sig, self.size = token, cache, sig, size
+        self.slides = [S.Slide(s.folder, s.path, s.scanned, s.case_number, s.code, s.source, s.rotated)
+                       for s in slides]
+
+    def run(self):
+        for i, sl in enumerate(self.slides):
+            if sl.path is None:
+                continue
+            img = slide_thumbnail(sl.path, self.cache, S.shown_turned(sl), self.size)
+            if not img.isNull():
+                self.sig.thumb.emit(self.token, i, img)
+
+
+def open_in_viewer(parent, slide_dir: Path, configured: str | None) -> bool:
+    """Opens the slide (the .mrxs file, or the DICOM slide folder) in SlideViewer; without SlideViewer, the
+    folder in Windows Explorer."""
+    exe = S.find_slideviewer(configured)
+    if exe is not None:
+        ok = QProcess.startDetached(str(exe), [str(S.viewer_target(slide_dir))])
+        if (ok[0] if isinstance(ok, tuple) else ok):
+            return True
+    if QDesktopServices.openUrl(QUrl.fromLocalFile(str(slide_dir))):
+        return True
+    QMessageBox.warning(parent, "Preparati", "SlideViewer nije pronađen.\n"
+                        "Podešavanja → Program za preparate (SlideViewer)…")
+    return False
+
+
+class _ThumbList(QListWidget):
+    def __init__(self, parent=None, size=(THUMB_W, THUMB_H)):
+        super().__init__(parent)
+        self.thumb_size = size
+        self.setViewMode(QListView.IconMode)
+        self.setResizeMode(QListView.Adjust)
+        self.setMovement(QListView.Static)
+        self.setIconSize(QSize(*size))
+        self.setGridSize(QSize(max(size[0] + 40, 136), size[1] + 44))
+        self.setWordWrap(True)
+        self.setSpacing(4)
+
+
+class SlidePanel(QWidget):
+    """Slides of one case from the index. `count_changed(n)` updates the title; `unassigned()` opens the list
+    of slides without a case; `changed()` is emitted after a slide was re-assigned here."""
+    count_changed = Signal(int)
+    change_folder = Signal()
+    show_unassigned = Signal()
+    reassign = Signal(str)                    # folder name
+
+    def __init__(self, parent=None, cache_dir: Path | None = None):
+        super().__init__(parent)
+        self.index: S.SlideIndex | None = None
+        self.root: str | None = None
+        self.viewer: str | None = None
+        self.case_number = ""
+        self.cache_dir = cache_dir if cache_dir is not None else default_cache_dir()
+        self._token = 0
+        self._pool = QThreadPool(self)
+        self._pool.setMaxThreadCount(1)
+        self._sig = _ThumbSignals(self)
+        self._sig.thumb.connect(self._on_thumb)
+        lay = QVBoxLayout(self)
+        lay.setContentsMargins(0, 0, 0, 0)
+        self.head = QLabel()
+        self.head.setWordWrap(True)
+        self.unassigned_btn = QPushButton("Nerazvrstani…")
+        self.unassigned_btn.setToolTip("Preparati čiji broj nije pročitan sa nalepnice – dodela slučaju")
+        self.unassigned_btn.clicked.connect(self.show_unassigned.emit)
+        self.reload_btn = QPushButton("Osveži")
+        self.reload_btn.clicked.connect(self.reload)
+        self.folder_btn = QPushButton("Folder…")
+        self.folder_btn.setToolTip("Folder skenera sa preparatima")
+        self.folder_btn.clicked.connect(self.change_folder.emit)
+        top = QHBoxLayout()
+        top.addWidget(self.head, 1)
+        top.addWidget(self.unassigned_btn)
+        top.addWidget(self.reload_btn)
+        top.addWidget(self.folder_btn)
+        lay.addLayout(top)
+        self.view = _ThumbList()
+        self.view.itemActivated.connect(self._open_item)
+        self.view.itemDoubleClicked.connect(self._open_item)
+        self.view.setContextMenuPolicy(Qt.CustomContextMenu)
+        self.view.customContextMenuRequested.connect(self._menu)
+        lay.addWidget(self.view, 1)
+        self._placeholder = self.style().standardIcon(QStyle.SP_FileIcon)
+        self._slides: dict[str, S.Slide] = {}
+        self._maybe: set[str] = set()
+        self.user: str | None = None            # who assigns slides here (set by the main window)
+        QShortcut(QKeySequence(Qt.Key_Space), self.view, self._preview_current, context=Qt.WidgetShortcut)
+        self.reload()
+
+    def _preview_current(self):
+        li = self.view.currentItem()
+        if li is not None:
+            self.preview(li)
+
+    def preview(self, li) -> "SlidePreviewDialog | None":
+        sl = self._slides.get(li.data(Qt.UserRole))
+        if sl is None or not self.root:
+            return None
+        dlg = SlidePreviewDialog(sl, self.root, self.viewer, self)
+        dlg.show()
+        return dlg
+
+    def set_source(self, index: S.SlideIndex | None, root: str | None):
+        self.index, self.root = index, root or None
+        self.reload()
+
+    def set_case(self, case_number: str):
+        case_number = (case_number or "").strip()
+        if case_number != self.case_number:
+            self.case_number = case_number
+            self.reload()
+
+    def reload(self):
+        self._token += 1
+        self.view.clear()
+        if not self.root:
+            self._state("Folder skeniranih preparata nije podešen (Podešavanja → Folder skeniranih preparata…).")
+            return
+        if self.index is None:
+            self._state("")
+            return
+        if not self.case_number:
+            self._state("Unesite broj slučaja.")
+            return
+        if S.normalise_case(self.case_number) is None:
+            self._state(f"Broj slučaja „{self.case_number}” nije u obliku 1234/26.")
+            return
+        case = S.normalise_case(self.case_number)
+        slides = S.attach_paths(self.index.for_case(self.case_number), self.root)
+        maybe = S.attach_paths(self.index.maybe_for_case(self.case_number, slides), self.root)
+        self._slides = {sl.folder: sl for sl in slides + maybe}
+        self._maybe = {sl.folder for sl in maybe}
+        for sl in slides + maybe:
+            is_maybe = sl.folder in self._maybe
+            li = QListWidgetItem(self._placeholder, ("? " if is_maybe else "") + sl.caption)
+            li.setData(Qt.UserRole, sl.folder)
+            if is_maybe:
+                read = f"pročitano „{sl.case_number}”" if sl.case_number else "broj nije pročitan, skeniran uz ovaj slučaj"
+                li.setToolTip(f"{sl.folder}\nMOŽDA pripada slučaju {case} ({read}).\n"
+                              f"Desni klik → „Dodeli slučaju {case}” ako je tako.")
+                li.setForeground(Qt.darkGray)
+            else:
+                how = "dodeljen ručno" if sl.source == "manual" else "broj pročitan sa nalepnice"
+                li.setToolTip(f"{sl.folder}\n{how}\nDvoklik: otvara u SlideViewer-u · razmak: pregled · "
+                              "desni klik: pregled, drugi slučaj")
+            self.view.addItem(li)
+        extra = f", još {len(maybe)} možda (sa „?”, proverite nalepnicu)" if maybe else ""
+        self._state(f"{len(slides)} za slučaj {case}{extra}" if slides or maybe else
+                    "Nema skeniranih preparata za ovaj slučaj (još nisu skenirani ili su među nerazvrstanim).",
+                    len(slides))
+        if slides or maybe:
+            self._pool.start(_ThumbJob(self._token, slides + maybe, self.cache_dir, self._sig))
+
+    def _state(self, text, n=0):
+        self.head.setText(text)
+        self.count_changed.emit(n)
+
+    def _on_thumb(self, token, i, img):
+        if token == self._token and i < self.view.count():
+            self.view.item(i).setIcon(QIcon(QPixmap.fromImage(img)))
+
+    def _open_item(self, li):
+        if self.root:
+            open_in_viewer(self, Path(self.root) / li.data(Qt.UserRole), self.viewer)
+
+    def _menu(self, pos):
+        li = self.view.itemAt(pos)
+        if li is None:
+            return
+        m = QMenu(self)
+        m.addAction("Pregled preparata…", lambda: self.preview(li))
+        m.addAction("Otvori u SlideViewer-u", lambda: self._open_item(li))
+        folder = li.data(Qt.UserRole)
+        if folder in self._maybe and self.index is not None:
+            case = S.normalise_case(self.case_number)
+            m.addAction(f"Dodeli slučaju {case}", lambda: self._assign_here(folder))
+        m.addAction("Dodeli drugom slučaju…", lambda: self.reassign.emit(folder))
+        m.exec(self.view.viewport().mapToGlobal(pos))
+
+    def _assign_here(self, folder: str):
+        sl = self._slides.get(folder)
+        self.index.assign(folder, self.case_number, sl.code if sl else None, self.user)
+        self.reload()
+
+
+class UnassignedDialog(QDialog):
+    """Slides whose label could not be read. Select one or more neighbouring slides (one case usually comes
+    out of the scanner in a row), type the case number and assign them."""
+
+    def __init__(self, index: S.SlideIndex, root: str, viewer: str | None, user: str | None = None,
+                 cache_dir: Path | None = None, parent=None):
+        super().__init__(parent)
+        self.setWindowTitle("Nerazvrstani preparati")
+        self.resize(900, 640)
+        self.index, self.root, self.viewer, self.user = index, root, viewer, user
+        self.cache_dir = cache_dir if cache_dir is not None else default_cache_dir()
+        self._token = 0
+        self._pool = QThreadPool(self)
+        self._pool.setMaxThreadCount(1)
+        self._sig = _ThumbSignals(self)
+        self._sig.thumb.connect(self._on_thumb)
+        lay = QVBoxLayout(self)
+        self.info = QLabel()
+        self.info.setWordWrap(True)
+        lay.addWidget(self.info)
+        self.view = _ThumbList(size=(BIG_THUMB_W, BIG_THUMB_H))
+        self.view.setSelectionMode(QAbstractItemView.ExtendedSelection)
+        self.view.itemDoubleClicked.connect(
+            lambda li: open_in_viewer(self, Path(self.root) / li.data(Qt.UserRole), self.viewer))
+        self.view.setContextMenuPolicy(Qt.CustomContextMenu)
+        self.view.customContextMenuRequested.connect(self._menu)
+        QShortcut(QKeySequence(Qt.Key_Space), self.view,
+                  lambda: self.view.currentItem() and self.preview(self.view.currentItem()), context=Qt.WidgetShortcut)
+        self._slides: dict[str, S.Slide] = {}
+        lay.addWidget(self.view, 1)
+        row = QHBoxLayout()
+        row.addWidget(QLabel("Broj slučaja:"))
+        self.case = QLineEdit(placeholderText="npr. 10741/26")
+        row.addWidget(self.case)
+        row.addWidget(QLabel("Prvi kalup:"))
+        self.cassette = QLineEdit(placeholderText="npr. 1")
+        self.cassette.setMaximumWidth(120)
+        self.cassette.setToolTip("Za više izabranih preparata kalupi se broje redom (1, 2, 3 …); "
+                                 "prazno = bez kalupa")
+        row.addWidget(self.cassette)
+        self.assign_btn = QPushButton("Dodeli izabrane")
+        self.assign_btn.clicked.connect(self.assign_selected)
+        row.addWidget(self.assign_btn)
+        lay.addLayout(row)
+        bb = QDialogButtonBox(QDialogButtonBox.Close)
+        bb.rejected.connect(self.reject)
+        lay.addWidget(bb)
+        self.reload()
+
+    def reload(self):
+        self._token += 1
+        self.view.clear()
+        slides = S.attach_paths(self.index.unassigned(), self.root)
+        slides.reverse()                                      # newest first
+        self._slides = {sl.folder: sl for sl in slides}
+        for sl in slides:
+            li = QListWidgetItem(self.style().standardIcon(QStyle.SP_FileIcon), sl.caption)
+            li.setData(Qt.UserRole, sl.folder)
+            li.setToolTip(f"{sl.folder}\nRazmak ili desni klik: pregled (velika nalepnica i celo staklo)")
+            self.view.addItem(li)
+        self.info.setText(f"{len(slides)} preparata bez broja slučaja. Izaberite jedan ili više (Shift/Ctrl), "
+                          "upišite broj slučaja i kliknite „Dodeli izabrane”. Razmak: pregled; dvoklik: SlideViewer."
+                          if slides else "Svi preparati su razvrstani.")
+        if slides:
+            self._pool.start(_ThumbJob(self._token, slides, self.cache_dir, self._sig, self.view.thumb_size))
+
+    def _on_thumb(self, token, i, img):
+        if token == self._token and i < self.view.count():
+            self.view.item(i).setIcon(QIcon(QPixmap.fromImage(img)))
+
+    def preview(self, li) -> "SlidePreviewDialog | None":
+        sl = self._slides.get(li.data(Qt.UserRole))
+        if sl is None:
+            return None
+        dlg = SlidePreviewDialog(sl, self.root, self.viewer, self)
+        dlg.show()
+        return dlg
+
+    def _menu(self, pos):
+        li = self.view.itemAt(pos)
+        if li is None:
+            return
+        m = QMenu(self)
+        m.addAction("Pregled preparata…", lambda: self.preview(li))
+        m.addAction("Otvori u SlideViewer-u",
+                    lambda: open_in_viewer(self, Path(self.root) / li.data(Qt.UserRole), self.viewer))
+        m.exec(self.view.viewport().mapToGlobal(pos))
+
+    def assign_selected(self) -> int:
+        items = sorted(self.view.selectedItems(), key=lambda li: li.data(Qt.UserRole))   # scan order
+        if not items:
+            QMessageBox.information(self, self.windowTitle(), "Izaberite bar jedan preparat.")
+            return 0
+        case = S.normalise_case(self.case.text())
+        if case is None:
+            QMessageBox.warning(self, self.windowTitle(), "Broj slučaja treba da bude u obliku 10741/26.")
+            return 0
+        first = self.cassette.text().strip() or None
+        for i, li in enumerate(items):
+            self.index.assign(li.data(Qt.UserRole), case, S.next_code(first, i), self.user)
+        self.reload()
+        return len(items)
+
+
+def ask_reassign(parent, index: S.SlideIndex, folder: str, user: str | None = None) -> bool:
+    text, ok = QInputDialog.getText(parent, "Dodela preparata", f"{folder}\nBroj slučaja (prazno = nerazvrstan):")
+    if not ok:
+        return False
+    text = text.strip()
+    if text and S.normalise_case(text) is None:
+        QMessageBox.warning(parent, "Dodela preparata", "Broj slučaja treba da bude u obliku 10741/26.")
+        return False
+    index.assign(folder, text or None, None, user)
+    return True
+
+
+class _IndexSignals(QObject):
+    found = Signal(str, object, object, str, bool)    # folder, case, code, ocr text, rotated
+    done = Signal(int, str)                       # count, error ('' = ok)
+
+
+class IndexJob(QRunnable):
+    """Reads labels of slides not yet in the index; the main thread writes the results (one DB connection)."""
+
+    def __init__(self, root: str, known: set[str], sig: _IndexSignals, limit: int = 200):
+        super().__init__()
+        self.root, self.known, self.sig, self.limit = root, known, sig, limit
+
+    def run(self):
+        try:
+            todo = [p for p in reversed(S.list_slide_folders(self.root))
+                    if S.slide_key(self.root, p) not in self.known]
+        except OSError as e:
+            self.sig.done.emit(0, str(e))
+            return
+        n = 0
+        for p in todo[:self.limit]:
+            try:
+                label = S.read_image(p, "LABEL")
+            except (OSError, S.SlideFormatError):
+                label = None
+            case, code, rotated, text = S.read_label(label, ocr.read_lines) if label else (None, None, False, "")
+            self.sig.found.emit(S.slide_key(self.root, p), case, code, text, rotated)
+            n += 1
+        self.sig.done.emit(n, "")
+
+
+# ---------------------------------------------------------------- preview window
+
+# SCAN = the processed (stitched, colour-corrected) scan at low zoom, as SlideViewer shows it zoomed out;
+# the others are the scanner's camera photos
+PREVIEW_IMAGES = (("SCAN", "Sken"), ("WHOLE", "Celo staklo"), ("LABEL", "Nalepnica"), ("OVERVIEW", "Makro foto"))
+
+
+def scan_image(slide_dir: Path, max_side: int = S.SCAN_MAX_SIDE) -> tuple[QImage, dict]:
+    """The low-zoom processed scan put together from its tiles (white where nothing was scanned)."""
+    got = S.scan_tiles(slide_dir, max_side)
+    if not got:
+        return QImage(), {}
+    w, h, tiles, info = got
+    img = QImage(w, h, QImage.Format_RGB888)
+    if img.isNull():
+        return img, {}
+    img.fill(Qt.white)
+    p = QPainter(img)
+    for x, y, data in tiles:
+        tile = QImage.fromData(data, "JPG")
+        if not tile.isNull():
+            p.drawImage(x, y, tile)
+    p.end()
+    return img, info
+
+
+class _ZoomView(QGraphicsView):
+    """One picture: fits the window; mouse wheel zooms around the cursor, drag pans, double click fits."""
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setScene(QGraphicsScene(self))
+        self.setRenderHints(QPainter.SmoothPixmapTransform | QPainter.Antialiasing)
+        self.setDragMode(QGraphicsView.ScrollHandDrag)
+        self.setTransformationAnchor(QGraphicsView.AnchorUnderMouse)
+        self.item: QGraphicsPixmapItem | None = None
+        self._fit = True
+
+    def set_image(self, img: QImage):
+        self.scene().clear()
+        self.item = self.scene().addPixmap(QPixmap.fromImage(img))
+        self.scene().setSceneRect(self.item.boundingRect())
+        self.fit()
+
+    def fit(self):
+        if self.item is not None:
+            self._fit = True
+            self.fitInView(self.item, Qt.KeepAspectRatio)
+
+    def zoom(self, factor: float):
+        self._fit = False
+        self.scale(factor, factor)
+
+    def wheelEvent(self, e):
+        self.zoom(1.25 if e.angleDelta().y() > 0 else 0.8)
+
+    def mouseDoubleClickEvent(self, e):
+        self.fit()
+
+    def resizeEvent(self, e):
+        super().resizeEvent(e)
+        if self._fit:
+            self.fit()
+
+
+class _PreviewSignals(QObject):
+    image = Signal(int, str, QImage)              # token, kind, picture
+    details = Signal(int, object)                 # token, rows
+
+
+class _PreviewJob(QRunnable):
+    def __init__(self, token, slide_dir: Path, sig):
+        super().__init__()
+        self.token, self.slide_dir, self.sig = token, slide_dir, sig
+
+    def run(self):
+        self.sig.details.emit(self.token, S.slide_details(self.slide_dir))
+        mrxs_slide = S.is_mrxs(self.slide_dir)
+        for kind, _ in PREVIEW_IMAGES:
+            img = QImage()
+            if kind == "SCAN":
+                img, _info = scan_image(self.slide_dir)
+            elif kind != "OVERVIEW" or mrxs_slide:          # DICOM: the overview already is the whole glass
+                try:
+                    data = S.read_image(self.slide_dir, kind)
+                except (OSError, S.SlideFormatError):
+                    data = None
+                img = QImage.fromData(data, "JPG") if data else QImage()
+            self.sig.image.emit(self.token, kind, img)
+
+
+class SlidePreviewDialog(QDialog):
+    """Everything about one slide that is quick to read, without opening SlideViewer: the processed scan at low
+    zoom (the stitched image itself, as SlideViewer shows it zoomed out), the scanner's photos of the whole
+    glass, the label and the tissue, all zoomable and turned so the label reads upright, and the scan details.
+    Read only."""
+
+    def __init__(self, slide: S.Slide, root: str, viewer: str | None, parent=None):
+        super().__init__(parent)
+        self.setAttribute(Qt.WA_DeleteOnClose)
+        self.slide, self.root, self.viewer = slide, root, viewer
+        self.slide_dir = Path(root) / slide.folder
+        title = " · ".join(x for x in (slide.case_number, S.describe_code(slide.code)) if x) or "nerazvrstan"
+        self.setWindowTitle(f"Pregled preparata – {title}")
+        self.resize(1100, 760)
+        self.rotated = S.shown_turned(S.Slide(slide.folder, self.slide_dir, slide.scanned, slide.case_number,
+                                              slide.code, slide.source, slide.rotated))
+        self._images: dict[str, QImage] = {}
+        lay = QVBoxLayout(self)
+        split = QSplitter(Qt.Horizontal)
+        self.tabs = QTabWidget()
+        self.views: dict[str, _ZoomView] = {}
+        for kind, name in PREVIEW_IMAGES:
+            v = _ZoomView()
+            self.views[kind] = v
+            self.tabs.addTab(v, name)
+        self.tabs.setTabToolTip(0, "Obrađen sken (spojena slika, kao u SlideViewer-u pri malom uvećanju)")
+        split.addWidget(self.tabs)
+        side = QWidget()
+        self.form = QFormLayout(side)
+        self.form.addRow(QLabel("<b>Podaci skenera</b>"))
+        self.loading = QLabel("Učitavanje…")
+        self.form.addRow(self.loading)
+        split.addWidget(side)
+        split.setStretchFactor(0, 3)
+        split.setStretchFactor(1, 1)
+        lay.addWidget(split, 1)
+        row = QHBoxLayout()
+        for text, fn in (("−", lambda: self._view().zoom(0.8)), ("+", lambda: self._view().zoom(1.25)),
+                         ("Ceo prikaz", lambda: self._view().fit()), ("Okreni 180°", self.turn)):
+            b = QPushButton(text)
+            b.clicked.connect(fn)
+            row.addWidget(b)
+        row.addStretch(1)
+        open_btn = QPushButton("Otvori u SlideViewer-u")
+        open_btn.clicked.connect(lambda: open_in_viewer(self, self.slide_dir, self.viewer))
+        row.addWidget(open_btn)
+        close_btn = QPushButton("Zatvori")
+        close_btn.clicked.connect(self.close)
+        row.addWidget(close_btn)
+        lay.addLayout(row)
+        self._token = 1
+        # no parent: the job keeps the signals alive if the window is closed while the share is slow,
+        # and closing never waits for the network (global pool, not one owned by the window)
+        self._sig = _PreviewSignals()
+        self._sig.image.connect(self._on_image)
+        self._sig.details.connect(self._on_details)
+        QThreadPool.globalInstance().start(_PreviewJob(self._token, self.slide_dir, self._sig))
+
+    def _view(self) -> _ZoomView:
+        return self.tabs.currentWidget()
+
+    def _shown(self, img: QImage) -> QImage:
+        return img.transformed(QTransform().rotate(180)) if self.rotated else img
+
+    def _on_image(self, token, kind, img):
+        if token != self._token:
+            return
+        i = list(self.views).index(kind)
+        if img.isNull():
+            self.tabs.setTabEnabled(i, False)
+            self.tabs.setTabToolTip(i, "Skener nije sačuvao ovu sliku")
+            return
+        self._images[kind] = img
+        self.views[kind].set_image(self._shown(img))
+        if not self.tabs.isTabEnabled(self.tabs.currentIndex()):
+            self.tabs.setCurrentIndex(i)
+
+    def _on_details(self, token, rows):
+        if token != self._token:
+            return
+        self.loading.hide()
+        if self.slide.case_number:
+            self.form.addRow("Slučaj", QLabel(self.slide.case_number))
+        if self.slide.code:
+            self.form.addRow("Kalup", QLabel(S.describe_code(self.slide.code)))
+        for label, value in rows:
+            v = QLabel(value)
+            v.setWordWrap(True)
+            v.setTextInteractionFlags(Qt.TextSelectableByMouse)
+            self.form.addRow(label, v)
+
+    def turn(self):
+        """Turns every picture by 180° (labels of .mrxs slides are saved upside down)."""
+        self.rotated = not self.rotated
+        for kind, img in self._images.items():
+            self.views[kind].set_image(self._shown(img))
+
+    def closeEvent(self, e):
+        self._token += 1                           # results still on the way are dropped
+        try:
+            self._sig.image.disconnect(self._on_image)
+            self._sig.details.disconnect(self._on_details)
+        except (RuntimeError, TypeError):
+            pass
+        super().closeEvent(e)
+
+
+class SlideFolderDialog(PhotoFolderDialog):
+    TITLE = "Folder skeniranih preparata"
+    PLACEHOLDER = r"\\SKENER\DICOM\Root directory"
+    LAYOUT = ("Folder skenera u kome je po jedan folder za svaki preparat "
+              "(<code>slide-2026-11-04T07-06-34-R1-S1</code>, DICOM ili .mrxs). Program samo čita preparate.")

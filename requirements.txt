@@ -5,3 +5,5 @@ openpyxl>=3.1
 sqlcipher3-wheels>=0.5
 faster-whisper>=1.2
 sounddevice>=0.5
+pydicom>=3.0
+rapidocr_onnxruntime>=1.2.3

@@ -227,6 +227,54 @@ folder za svoj računar.
 **Provera u pilotu:** na stanici fotografisati probni slučaj, otvoriti ga u Sinoptiku na drugom računaru –
 panel *Fotografije (n)* pokazuje sve snimke po delovima; dvoklik otvara fotografiju u Windows pregledaču.
 
+## 6c. Skenirani preparati (skener Pannoramic 250, 3DHISTECH)
+
+Skener čuva svaki preparat kao folder u jednom velikom folderu, sa imenom samo po vremenu skeniranja i mestu u
+skeneru, bez broja slučaja. Sinoptik čita oba formata koja skener pravi:
+
+```
+F:\DICOM\Root directory\
+  slide-2026-11-04T07-06-34-R1-S1\   1_Map, 2, 3, 4_0 … 13_0   (DICOM, bez ekstenzije)
+  slide-2026-11-04T07-06-34-R1-S1.xml
+
+…\
+  slide-2026-11-04T07-06-34-R1-S1.mrxs
+  slide-2026-11-04T07-06-34-R1-S1\   Slidedat.ini, Index.dat, Data0000.dat …   (.mrxs)
+```
+
+Broj slučaja je samo **odštampan na nalepnici** stakla (gore `10741/26`, dole kalup `000001`). Sinoptik zato
+čita samo sliku nalepnice (DICOM datoteka `2` ili jedna mala slika iz .mrxs, ~400 KB – nikad sam preparat), prepoznaje odštampani broj (OCR, na
+računaru, bez interneta) i pamti „preparat → slučaj, kalup” u zajedničkoj bazi, tako da se svaka nalepnica
+čita samo jednom za sve računare. Novi preparati se uzimaju na svaka 2 minuta. Nalepnica .mrxs preparata je u
+datoteci okrenuta naglavačke; Sinoptik to prepoznaje i sličicu prikazuje uspravno. Dvoklik SlideViewer-u daje
+`.mrxs` datoteku, a kod DICOM-a folder preparata.
+
+- Panel **Preparati** (desna trećina, dole) pokazuje preparate otvorenog slučaja po kalupima; sličica je uspravna:
+  nalepnica (uvek okrenuta da se čita) iznad obrađenog skena tkiva, pa se pogrešna dodela odmah vidi. Preparati se
+  traže i u svim podfolderima izabranog foldera, kako god da se zovu. Dvoklik otvara preparat u SlideViewer-u; desni klik → „Dodeli
+  drugom slučaju…”. Razmak (ili desni klik → „Pregled preparata…”) otvara pregled u samom Sinoptiku: obrađen
+  sken na malom uvećanju (kartica „Sken”), celo staklo, uvećana nalepnica i tkivo, i podaci skenera (objektiv, rezolucija, površina, trajanje) – korisno i za
+  rukom pisane nalepnice u nerazvrstanim.
+- Nalepnica koja se ne pročita (rukom pisana, razmazana, bez `/`) ide u **Nerazvrstani preparati**
+  (dugme u panelu ili Podešavanja): izabrati jedan ili više uzastopnih preparata, upisati broj slučaja (i prvi
+  kalup) → „Dodeli izabrane”. Ručna dodela uvek ima prednost nad OCR-om.
+- Na nalepnici nikad ime pacijenta – slika nalepnice se vidi u Sinoptiku, a sličice se čuvaju samo lokalno
+  (`%LOCALAPPDATA%\Sinoptik\cache\preparati`).
+
+**IT:**
+1. Folder skenera (`F:\DICOM\Root directory` na računaru skenera) podeliti na mreži kao share, samo *Read* za
+   grupu `Sinoptik korisnici`. Skener ostaje jedini koji piše u folder.
+2. Mreža: Sinoptik čita samo nalepnice (~400 KB po preparatu), SlideViewer ceo preparat (stotine MB) – za
+   pregled preko mreže potreban je bar 1 Gb/s do računara skenera ili servera.
+
+**Administrator:** Podešavanja → **Folder skeniranih preparata…** → `\\SKENER\DICOM\Root directory` (pun mrežni
+naziv), „Za sve računare”. **Program za preparate (SlideViewer)…** – podrazumevano se SlideViewer nalazi sam u
+Program Files\3DHISTECH; drugi put se bira samo za taj računar.
+
+**Provera u pilotu:** skenirati nekoliko preparata jednog slučaja, posle 2–3 minuta otvoriti slučaj u Sinoptiku
+– panel *Preparati (n)* pokazuje ih po kalupima; dvoklik otvara u SlideViewer-u. Pogledati i listu
+Nerazvrstanih i zapisati u dnevnik pilota koliko nalepnica OCR nije pročitao.
+
 ## 7. Ograničenja
 
 - SQLite u deljenom folderu je predviđen za malo odeljenje (do ~10 istovremenih korisnika). Za više korisnika
