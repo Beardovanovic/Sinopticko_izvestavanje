@@ -18,6 +18,9 @@ git switch -c moja-grana origin/release/v0.5
 - **Lični podaci:** Sinoptik i dalje ne čuva ime i prezime pacijenta (kolona je uklonjena još u v0.10) ni broj
   istorije bolesti / hospitalizacije. Polje „ID pacijenta” sada jasno traži samo hospitalni ID (uklonjen je
   natpis „Broj istorije”). Ostaju broj PH protokola i hospitalni ID. Baza se ne menja (šema 5).
+- **Obdukcija – odrasli:** iz „Provereni jedinstveni identifikatori pacijenta” uklonjeni su „Ime i prezime
+  pacijenta” i „Broj medicinske dokumentacije (broj istorije bolesti)”; dodat je „Hospitalni ID pacijenta”. Ranije
+  sačuvani nacrti se otvaraju normalno, uklonjeni izbori se samo više ne štampaju; potpisani izveštaji ostaju kakvi su.
 
 ## v0.31.0 — Skenirani preparati (2026-11-24)
 

@@ -46,19 +46,14 @@
      "hint": "Odabrati najmanje dva identifikatora",
      "options": [
       {
-       "id": "patient_name",
-       "label": "Ime i prezime pacijenta",
-       "label_en": "Patient name"
-      },
-      {
        "id": "date_of_birth",
        "label": "Datum rođenja",
        "label_en": "Date of birth (DOB)"
       },
       {
-       "id": "medical_record_number",
-       "label": "Broj medicinske dokumentacije (matični broj / broj istorije bolesti)",
-       "label_en": "Medical Record Number (MRN)"
+       "id": "hospital_patient_id",
+       "label": "Hospitalni ID pacijenta",
+       "label_en": "Hospital patient ID"
       },
       {
        "id": "other",

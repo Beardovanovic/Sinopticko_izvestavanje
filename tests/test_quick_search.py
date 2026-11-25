@@ -42,3 +42,12 @@ def test_quick_search(protocols, tmp_path):
 
 def test_big_search_admin_only():
     assert PERMISSIONS["search"] == {"admin"}
+
+
+def test_autopsy_has_no_name_or_mrn(protocols):
+    p = protocols["autopsy_adult"]
+    it = next(i for s in p.sections for i in s.items if i.id == "unique_patient_identifiers_reviewed")
+    ids = [o.id for o in it.options]
+    assert "patient_name" not in ids and "medical_record_number" not in ids and "hospital_patient_id" in ids
+    old = p.render_text({"unique_patient_identifiers_reviewed": ["patient_name", "date_of_birth"]}, {})
+    assert "Ime i prezime" not in old and "Datum rođenja" in old        # old drafts still open and print
