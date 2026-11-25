@@ -2,8 +2,8 @@
 
 Which slide belongs to which case comes from the slide index in the shared database (slides.py): the printed
 number on the label is read in the background (ocr.py), unread slides are assigned by hand in
-"Nerazvrstani preparati". The thumbnail is the label image itself, so the number on the glass is visible and
-a wrong match is easy to spot. Double click opens the slide in 3DHISTECH SlideViewer. Nothing is written to the
+"Nerazvrstani preparati". The thumbnail is the label (number on the glass readable, so a wrong match is easy
+to spot) above the processed scan of the tissue. Double click opens the slide in 3DHISTECH SlideViewer. Nothing is written to the
 scanner folder; thumbnails are kept only on this computer.
 """
 from __future__ import annotations
@@ -32,31 +32,83 @@ def default_cache_dir() -> Path:
     return Path(base) / "preparati"
 
 
+THUMB_SCAN_SIDE = 1600              # thumbnails use a small pyramid level (a few tiles)
+
+
+def _tissue_box(img: QImage) -> "QRect":
+    """Bounding box of what is not white/empty in the scan, so the tissue fills the thumbnail."""
+    from PySide6.QtCore import QRect
+    small = img.scaled(min(img.width(), 160), min(img.height(), 400), Qt.KeepAspectRatio, Qt.FastTransformation)
+    sx, sy = img.width() / small.width(), img.height() / small.height()
+    xs, ys = [], []
+    for y in range(small.height()):
+        for x in range(small.width()):
+            c = small.pixelColor(x, y)
+            if min(c.red(), c.green(), c.blue()) < 215:
+                xs.append(x)
+                ys.append(y)
+    if len(xs) < 4:
+        return img.rect()
+    pad = 3
+    x0, x1 = max(min(xs) - pad, 0), min(max(xs) + pad + 1, small.width())
+    y0, y1 = max(min(ys) - pad, 0), min(max(ys) + pad + 1, small.height())
+    return QRect(int(x0 * sx), int(y0 * sy), int((x1 - x0) * sx), int((y1 - y0) * sy))
+
+
+def _read_jpeg(slide_dir: Path, kind: str) -> QImage:
+    try:
+        data = S.read_image(slide_dir, kind)
+    except (OSError, S.SlideFormatError):
+        data = None
+    return QImage.fromData(data, "JPG") if data else QImage()
+
+
 def slide_thumbnail(slide_dir: Path, cache: Path | None, turned: bool = False,
                     size: tuple[int, int] = (THUMB_W, THUMB_H)) -> QImage:
-    """Photo of the whole glass with its label (the label alone if the scanner kept no such photo), turned so
-    the label reads upright and scaled to `size`; cached on this computer (key: folder name, which never
-    changes, the rotation and the size)."""
-    key = f"{slide_dir.name}|whole|{180 if turned else 0}|{size[0]}x{size[1]}"
+    """Upright thumbnail: the label on top (case number readable) and under it the processed scan of the
+    tissue (the stitched slide as SlideViewer shows it, cropped to the tissue). Without a scan level the
+    scanner's photo of the whole glass is used. Turned by 180° when the scanner stored the slide upside
+    down; cached on this computer (key: slide path, rotation and size)."""
+    key = f"{slide_dir}|label+scan|{180 if turned else 0}|{size[0]}x{size[1]}"
     cached = cache / (hashlib.sha1(key.encode("utf-8")).hexdigest() + ".jpg") if cache else None
     if cached is not None and cached.is_file():
         img = QImage(str(cached))
         if not img.isNull():
             return img
-    img = QImage()
-    for kind in ("WHOLE", "LABEL"):
-        try:
-            data = S.read_image(slide_dir, kind)
-        except (OSError, S.SlideFormatError):
-            data = None
-        img = QImage.fromData(data, "JPG") if data else QImage()
-        if not img.isNull():
-            break
-    if img.isNull():
-        return img
-    img = img.scaled(size[0], size[1], Qt.KeepAspectRatio, Qt.SmoothTransformation)
-    if turned:
-        img = img.transformed(QTransform().rotate(180))
+    w, h = size
+    label = _read_jpeg(slide_dir, "LABEL")
+    scan, _ = scan_image(slide_dir, THUMB_SCAN_SIDE)
+    if scan.isNull():                                 # no small level (or its file missing): the preview's level
+        scan, _ = scan_image(slide_dir)
+    rot = QTransform().rotate(180)
+    if not scan.isNull():
+        if turned:
+            scan = scan.transformed(rot)
+        scan = scan.copy(_tissue_box(scan))
+        out = QImage(w, h, QImage.Format_RGB888)
+        out.fill(Qt.white)
+        p = QPainter(out)
+        p.setRenderHint(QPainter.SmoothPixmapTransform)
+        top = 0
+        if not label.isNull():
+            if turned:
+                label = label.transformed(rot)
+            lab = label.scaled(w, h // 3, Qt.KeepAspectRatio, Qt.SmoothTransformation)
+            p.drawImage((w - lab.width()) // 2, 0, lab)
+            top = lab.height() + 3
+        tis = scan.scaled(w, h - top, Qt.KeepAspectRatio, Qt.SmoothTransformation)
+        p.drawImage((w - tis.width()) // 2, top + (h - top - tis.height()) // 2, tis)
+        p.end()
+        img = out
+    else:
+        img = _read_jpeg(slide_dir, "WHOLE")
+        if img.isNull():
+            img = label
+        if img.isNull():
+            return img
+        img = img.scaled(w, h, Qt.KeepAspectRatio, Qt.SmoothTransformation)
+        if turned:
+            img = img.transformed(rot)
     if cached is not None:
         try:
             cached.parent.mkdir(parents=True, exist_ok=True)
@@ -369,7 +421,8 @@ class IndexJob(QRunnable):
 
     def run(self):
         try:
-            todo = [p for p in reversed(S.list_slide_folders(self.root)) if p.name not in self.known]
+            todo = [p for p in reversed(S.list_slide_folders(self.root))
+                    if S.slide_key(self.root, p) not in self.known]
         except OSError as e:
             self.sig.done.emit(0, str(e))
             return
@@ -380,7 +433,7 @@ class IndexJob(QRunnable):
             except (OSError, S.SlideFormatError):
                 label = None
             case, code, rotated, text = S.read_label(label, ocr.read_lines) if label else (None, None, False, "")
-            self.sig.found.emit(p.name, case, code, text, rotated)
+            self.sig.found.emit(S.slide_key(self.root, p), case, code, text, rotated)
             n += 1
         self.sig.done.emit(n, "")
 
@@ -392,9 +445,9 @@ class IndexJob(QRunnable):
 PREVIEW_IMAGES = (("SCAN", "Sken"), ("WHOLE", "Celo staklo"), ("LABEL", "Nalepnica"), ("OVERVIEW", "Makro foto"))
 
 
-def scan_image(slide_dir: Path) -> tuple[QImage, dict]:
+def scan_image(slide_dir: Path, max_side: int = S.SCAN_MAX_SIDE) -> tuple[QImage, dict]:
     """The low-zoom processed scan put together from its tiles (white where nothing was scanned)."""
-    got = S.scan_tiles(slide_dir)
+    got = S.scan_tiles(slide_dir, max_side)
     if not got:
         return QImage(), {}
     w, h, tiles, info = got

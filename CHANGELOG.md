@@ -12,7 +12,8 @@ git switch -c moja-grana origin/release/v0.5
 
 - **Panel Preparati** (desna trećina prozora, donja polovina; gore ostaju Izveštaj, Nedostaje, Pacijent, ICCR):
   skenirani preparati (skener Pannoramic 250, 3DHISTECH, DICOM ili .mrxs) za otvoreni slučaj, poređani po kalupu. Sličica
-  je uspravna slika celog stakla sa nalepnicom, uvek okrenuta tako da se nalepnica čita. Dvoklik otvara preparat u 3DHISTECH
+  je uspravna: gore nalepnica (uvek okrenuta da se čita), ispod obrađen sken tkiva. Preparati se traže u svim
+  podfolderima izabranog foldera, bez obzira na njihova imena. Dvoklik otvara preparat u 3DHISTECH
   SlideViewer-u (pronalazi se sam u Program Files\3DHISTECH ili se bira: Podešavanja → Program za preparate).
 - **Veza preparat → slučaj:** skener ne upisuje broj slučaja (folder `slide-2026-11-04T07-06-34-R1-S1`, bez
   bar-koda), pa Sinoptik u pozadini čita odštampani broj sa nalepnice (`10741/26`, kalup `000001`) pomoću OCR-a

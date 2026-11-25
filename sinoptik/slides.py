@@ -38,7 +38,7 @@ _NAME_RE = re.compile(r"^slide-(\d{4})-(\d{2})-(\d{2})T(\d{2})-(\d{2})-(\d{2})(?
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS slide_index (
-    folder      TEXT PRIMARY KEY,         -- slide folder name (unique on the scanner)
+    folder      TEXT PRIMARY KEY,         -- slide folder path under the scanner folder, '/' separated
     scanned     TEXT,                     -- ISO time from the name
     case_number TEXT,                     -- normalised '10741/26', NULL = not known
     code        TEXT,                     -- second label line: cassette '000001' (or another printed code)
@@ -55,7 +55,7 @@ CREATE INDEX IF NOT EXISTS idx_slide_case ON slide_index(case_number);
 # ---------------------------------------------------------------- folder names
 
 def scan_time(name: str) -> datetime | None:
-    m = _NAME_RE.match(name)
+    m = _NAME_RE.match(Path(name).name)
     if not m:
         return None
     try:
@@ -66,24 +66,69 @@ def scan_time(name: str) -> datetime | None:
 
 def slot(name: str) -> str:
     """'slide-…-R1-S12' -> 'R1-S12' (rack and position in the scanner)."""
-    m = _NAME_RE.match(name)
+    m = _NAME_RE.match(Path(name).name)
     if m and m.group(7):
         return f"R{m.group(7)}-S{m.group(8)}" if m.group(8) else f"R{m.group(7)}"
     return ""
 
 
-def list_slide_folders(root: str | Path) -> list[Path]:
-    """All slide folders in the scanner folder, oldest first. Only names are read (one directory listing)."""
-    out = []
-    with os.scandir(root) as it:
-        for e in it:
+MAX_DEPTH = 6
+
+
+def list_slide_folders(root: str | Path, max_depth: int = MAX_DEPTH) -> list[Path]:
+    """All slide folders under the scanner folder, in any subfolders and whatever they are called, oldest
+    first. A folder is a slide when its name starts with 'slide-', when a .mrxs file of the same name sits
+    beside it, when it holds Slidedat.ini (.mrxs data) or when it holds only files (DICOM slide). Other
+    folders are searched further, down to `max_depth` levels. A slide folder itself is never opened, so each
+    slide costs nothing beyond its parent's listing."""
+    out: list[Path] = []
+
+    def walk(d: str, depth: int):
+        try:
+            with os.scandir(d) as it:
+                entries = list(it)
+        except OSError:
+            return
+        mrxs_names = {e.name[:-5].lower() for e in entries if e.name.lower().endswith(".mrxs")}
+        for e in entries:
             try:
-                if e.is_dir() and e.name.lower().startswith("slide-"):
-                    out.append(Path(e.path))
+                if not e.is_dir():
+                    continue
             except OSError:
                 continue
-    out.sort(key=lambda p: (scan_time(p.name) or datetime.min, p.name))
+            if e.name.lower().startswith("slide-") or e.name.lower() in mrxs_names:
+                out.append(Path(e.path))
+            elif depth < max_depth:
+                _look(e.path, depth + 1)
+
+    def _look(d: str, depth: int):
+        try:
+            with os.scandir(d) as it:
+                entries = list(it)
+        except OSError:
+            return
+        names = {e.name.lower() for e in entries}
+        dirs = []
+        for e in entries:
+            try:
+                if e.is_dir():
+                    dirs.append(e)
+            except OSError:
+                continue
+        if "slidedat.ini" in names or (entries and not dirs):
+            out.append(Path(d))
+        elif dirs:
+            walk(d, depth)
+
+    walk(str(root), 0)
+    out.sort(key=lambda p: (scan_time(p.name) or datetime.min, str(p)))
     return out
+
+
+def slide_key(root: str | Path, slide_dir: str | Path) -> str:
+    """How a slide is named in the index: its path under the scanner folder with '/' ('slide-…' when it sits
+    directly in the scanner folder, as in v0.31 before subfolders were searched)."""
+    return Path(os.path.relpath(slide_dir, root)).as_posix()
 
 
 # ---------------------------------------------------------------- DICOM label / overview
@@ -523,7 +568,7 @@ def index_new(index: SlideIndex, root: str | Path, ocr, limit: int | None = None
     """Reads the labels of slides not yet in the index (newest first) and records the recognised number.
     `ocr(jpeg_bytes, upside_down=False) -> list[str]` returns text lines. Returns how many slides were added."""
     known = index.known()
-    todo = [p for p in reversed(list_slide_folders(root)) if p.name not in known]
+    todo = [p for p in reversed(list_slide_folders(root)) if slide_key(root, p) not in known]
     n = 0
     for p in todo[:limit] if limit else todo:
         if stop is not None and stop():
@@ -539,7 +584,7 @@ def index_new(index: SlideIndex, root: str | Path, ocr, limit: int | None = None
                 case, code, rotated, text = read_label(label, ocr)
             except Exception:
                 pass
-        index.record_ocr(p.name, case, code, text, rotated)
+        index.record_ocr(slide_key(root, p), case, code, text, rotated)
         n += 1
     return n
 

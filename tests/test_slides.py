@@ -403,3 +403,20 @@ def test_main_window_slides_lower_right(qapp, tmp_path):
     assert w.slide_panel.view.count() == 1 and "(1)" in w.slide_title.text()
     w.dirty = False
     w.close()
+
+
+def test_slides_found_in_any_subfolders(tmp_path):
+    root = tmp_path / "Preparati"
+    _slide(root / "2026" / "novembar", "slide-2026-11-04T07-06-00-R1-S1", "a")       # usual name, deep
+    _slide(root / "stari", "bilo-sta", "b")                                        # DICOM, any name
+    _mrxs(root / "2026" / "mrxs", "10926-26 EXT2", _jpeg("10926/26"))             # .mrxs, any name
+    (root / "prazno" / "jos").mkdir(parents=True)
+    found = S.list_slide_folders(root)
+    keys = sorted(S.slide_key(root, p) for p in found)
+    assert keys == ["2026/mrxs/10926-26 EXT2", "2026/novembar/slide-2026-11-04T07-06-00-R1-S1", "stari/bilo-sta"]
+    idx = S.SlideIndex(sqlite3.connect(":memory:"))
+    assert S.index_new(idx, root, lambda jpeg, upside_down=False: ["10926/26", "0EXT2"]) == 3
+    assert S.index_new(idx, root, None) == 0                                       # each slide read once
+    sl = S.attach_paths(idx.for_case("10926/26"), root)
+    assert {s.path for s in sl} == set(found) and all(s.path.is_dir() for s in sl)
+    assert S.slot("2026/novembar/slide-2026-11-04T07-06-00-R1-S1") == "R1-S1"
