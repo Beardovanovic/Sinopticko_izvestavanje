@@ -222,17 +222,18 @@ def test_photos_found_by_folder_subfolder_and_file_names(tmp_path):
     assert P.find_photos(root, "777/26")[0] == root / "x" / "0777-26"
 
 
-def test_range_folders_and_four_levels(tmp_path):
+def test_photo_range_folder_of_one_case_and_four_levels(tmp_path):
     root = tmp_path / "Foto"
-    rng = root / "a" / "b" / "c" / "d" / "1200-1299-26"                     # a range folder 5 levels down
-    (rng / "1234-26").mkdir(parents=True)
-    (rng / "1234-26" / "x.jpg").write_bytes(b"x")
-    (rng / "1250_26_1_01.jpg").write_bytes(b"x")
+    r1 = root / "a" / "b" / "c" / "1234-0001-26"                            # case 1234/26, photos 1 …
+    r2 = root / "a" / "b" / "1234-0040-26"                                  # … and from 40 on
+    for d, n in ((r1, "IMG_0001.jpg"), (r2, "IMG_0040.jpg")):
+        d.mkdir(parents=True)
+        (d / n).write_bytes(b"x")
     deep = root / "a" / "b" / "c" / "01300-26"                              # case folder 4 levels down
     deep.mkdir(parents=True)
     (deep / "y.jpg").write_bytes(b"x")
-    assert P.parse_range_name("1200-1299-26") == (1200, 1299, 2026) and P.parse_folder_name("1200-1299-26") is None
+    assert P.parse_range_name("1234-0001-26") == (1234, 1, 2026) and P.parse_folder_name("1234-0001-26") is None
     P.FolderIndex._by_root.clear()
-    assert [p.path.name for p in P.find_photos(root, "1234/26")[1]] == ["x.jpg"]
-    assert [p.path.name for p in P.find_photos(root, "1250-26")[1]] == ["1250_26_1_01.jpg"]
+    assert sorted(p.path.name for p in P.find_photos(root, "1234/26")[1]) == ["IMG_0001.jpg", "IMG_0040.jpg"]
+    assert P.find_photos(root, "1/26")[1] == []
     assert [p.path.name for p in P.find_photos(root, "1300/26")[1]] == ["y.jpg"]
