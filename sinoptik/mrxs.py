@@ -202,3 +202,87 @@ def slide_info(mrxs: str | Path) -> dict:
         pass
     info["images"] = [k for k, (value, _) in _LAYER_VALUES.items() if _section_of(cp, value)]
     return info
+
+
+# ---------------------------------------------------------------- the processed scan at low zoom
+
+def _pages(f, page: int) -> list[tuple[int, ...]]:
+    """Data items of a linked list of index pages (4 integers each)."""
+    items = []
+    seen = set()
+    while page and page not in seen and len(items) < 2_000_000:
+        seen.add(page)
+        f.seek(page)
+        n, nxt = _i32(f), _i32(f)
+        if n < 0 or n > 100_000:
+            raise SlideFormatError("Index.dat: neispravna stranica")
+        raw = f.read(16 * n)
+        if len(raw) != 16 * n:
+            raise SlideFormatError("Index.dat je kraći nego što treba")
+        items.extend(struct.iter_unpack("<4i", raw))
+        page = nxt
+    return items
+
+
+def scan_levels(mrxs: str | Path) -> list[dict]:
+    """Zoom levels of the stitched scan: [{level, downsample, width, height, tile_w, tile_h, mpp}], level 0 =
+    full resolution. Sizes are those of the image grid (overlaps between camera fields are ignored, which at
+    the low levels used for the preview is well under a pixel)."""
+    p = Path(mrxs)
+    data_dir = p if p.suffix.lower() != ".mrxs" else p.with_suffix("")
+    cp = _read_slidedat(data_dir)
+    nx, ny = int(_value(cp, "GENERAL", "IMAGENUMBER_X")), int(_value(cp, "GENERAL", "IMAGENUMBER_Y"))
+    out = []
+    exp = 0
+    for i in range(int(_get(cp, "HIERARCHICAL", "HIER_0_COUNT") or 0)):
+        sec = _get(cp, "HIERARCHICAL", f"HIER_0_VAL_{i}_SECTION")
+        if not sec or sec not in cp:
+            break
+        exp += int(_num(_get(cp, sec, "IMAGE_CONCAT_FACTOR")) or 0) if i else 0
+        tw, th = int(_num(_get(cp, sec, "DIGITIZER_WIDTH")) or 0), int(_num(_get(cp, sec, "DIGITIZER_HEIGHT")) or 0)
+        fmt = (_get(cp, sec, "IMAGE_FORMAT") or "JPEG").upper()
+        if not tw or not th:
+            break
+        ds = 1 << exp
+        out.append({"level": i, "downsample": ds, "tile_w": tw, "tile_h": th, "jpeg": "JPEG" in fmt,
+                    "width": -(-nx // ds) * tw, "height": -(-ny // ds) * th,
+                    "mpp": _num(_get(cp, sec, "MICROMETER_PER_PIXEL_X"))})
+    return out
+
+
+def scan_tiles(mrxs: str | Path, max_side: int = 6000) -> tuple[int, int, list[tuple[int, int, bytes]], dict] | None:
+    """The stitched, processed scan at the most detailed zoom level whose longer side is at most `max_side`
+    pixels: (width, height, [(x, y, jpeg), …], level info). Reads only the tiles of that level (a few MB).
+    None if the slide has no usable level."""
+    p = Path(mrxs)
+    data_dir = p if p.suffix.lower() != ".mrxs" else p.with_suffix("")
+    levels = [lv for lv in scan_levels(data_dir) if lv["jpeg"]]
+    fit = [lv for lv in levels if max(lv["width"], lv["height"]) <= max_side]
+    if not fit:
+        return None
+    lv = fit[0]
+    cp = _read_slidedat(data_dir)
+    nx = int(_value(cp, "GENERAL", "IMAGENUMBER_X"))
+    slide_id = _value(cp, "GENERAL", "SLIDE_ID").encode("utf-8")
+    files = [_value(cp, "DATAFILE", f"FILE_{i}") for i in range(int(_value(cp, "DATAFILE", "FILE_COUNT")))]
+    with open(data_dir / _value(cp, "HIERARCHICAL", "INDEXFILE"), "rb") as f:
+        if f.read(len(_INDEX_VERSION)) != _INDEX_VERSION or f.read(len(slide_id)) != slide_id:
+            raise SlideFormatError("Index.dat ne pripada ovom preparatu")
+        f.seek(len(_INDEX_VERSION) + len(slide_id))
+        f.seek(_i32(f) + 4 * lv["level"])
+        items = _pages(f, _i32(f))
+    ds, tw, th = lv["downsample"], lv["tile_w"], lv["tile_h"]
+    tiles = []
+    by_file: dict[int, list] = {}
+    for index, pos, size, fileno in items:
+        if 0 <= fileno < len(files) and pos >= 0 and 0 < size <= _IMAGE_MAX:
+            by_file.setdefault(fileno, []).append((index, pos, size))
+    for fileno, entries in by_file.items():
+        with open(data_dir / files[fileno], "rb") as d:
+            for index, pos, size in sorted(entries, key=lambda e: e[1]):
+                y, x = divmod(index, nx)
+                d.seek(pos)
+                data = d.read(size)
+                if data.startswith(b"\xff\xd8"):
+                    tiles.append(((x // ds) * tw, (y // ds) * th, data))
+    return lv["width"], lv["height"], tiles, lv

@@ -23,7 +23,8 @@ from .. import ocr
 from .. import slides as S
 from .photos import PhotoFolderDialog
 
-THUMB_W, THUMB_H = 200, 150         # labels are 4:3
+THUMB_W, THUMB_H = 96, 264          # the whole glass stands upright (about 1 : 2,8), label readable
+BIG_THUMB_W, BIG_THUMB_H = 140, 385  # unassigned list: the label must be readable by eye
 
 
 def default_cache_dir() -> Path:
@@ -31,24 +32,30 @@ def default_cache_dir() -> Path:
     return Path(base) / "preparati"
 
 
-def label_thumbnail(slide_dir: Path, cache: Path | None, rotated: bool = False) -> QImage:
-    """Label image scaled to THUMB_W × THUMB_H (turned upright if `rotated`), cached on this computer
-    (key: folder name, which never changes, and the rotation)."""
-    key = slide_dir.name + ("|180" if rotated else "")
+def slide_thumbnail(slide_dir: Path, cache: Path | None, turned: bool = False,
+                    size: tuple[int, int] = (THUMB_W, THUMB_H)) -> QImage:
+    """Photo of the whole glass with its label (the label alone if the scanner kept no such photo), turned so
+    the label reads upright and scaled to `size`; cached on this computer (key: folder name, which never
+    changes, the rotation and the size)."""
+    key = f"{slide_dir.name}|whole|{180 if turned else 0}|{size[0]}x{size[1]}"
     cached = cache / (hashlib.sha1(key.encode("utf-8")).hexdigest() + ".jpg") if cache else None
     if cached is not None and cached.is_file():
         img = QImage(str(cached))
         if not img.isNull():
             return img
-    try:
-        data = S.read_image(slide_dir, "LABEL")
-    except (OSError, S.SlideFormatError):
-        data = None
-    img = QImage.fromData(data, "JPG") if data else QImage()
+    img = QImage()
+    for kind in ("WHOLE", "LABEL"):
+        try:
+            data = S.read_image(slide_dir, kind)
+        except (OSError, S.SlideFormatError):
+            data = None
+        img = QImage.fromData(data, "JPG") if data else QImage()
+        if not img.isNull():
+            break
     if img.isNull():
         return img
-    img = img.scaled(THUMB_W, THUMB_H, Qt.KeepAspectRatio, Qt.SmoothTransformation)
-    if rotated:
+    img = img.scaled(size[0], size[1], Qt.KeepAspectRatio, Qt.SmoothTransformation)
+    if turned:
         img = img.transformed(QTransform().rotate(180))
     if cached is not None:
         try:
@@ -64,15 +71,17 @@ class _ThumbSignals(QObject):
 
 
 class _ThumbJob(QRunnable):
-    def __init__(self, token, slides, cache, sig):
+    def __init__(self, token, slides, cache, sig, size=(THUMB_W, THUMB_H)):
         super().__init__()
-        self.token, self.slides, self.cache, self.sig = token, [(s.path, s.rotated) for s in slides], cache, sig
+        self.token, self.cache, self.sig, self.size = token, cache, sig, size
+        self.slides = [S.Slide(s.folder, s.path, s.scanned, s.case_number, s.code, s.source, s.rotated)
+                       for s in slides]
 
     def run(self):
-        for i, (d, rotated) in enumerate(self.slides):
-            if d is None:
+        for i, sl in enumerate(self.slides):
+            if sl.path is None:
                 continue
-            img = label_thumbnail(d, self.cache, rotated)
+            img = slide_thumbnail(sl.path, self.cache, S.shown_turned(sl), self.size)
             if not img.isNull():
                 self.sig.thumb.emit(self.token, i, img)
 
@@ -93,13 +102,14 @@ def open_in_viewer(parent, slide_dir: Path, configured: str | None) -> bool:
 
 
 class _ThumbList(QListWidget):
-    def __init__(self, parent=None):
+    def __init__(self, parent=None, size=(THUMB_W, THUMB_H)):
         super().__init__(parent)
+        self.thumb_size = size
         self.setViewMode(QListView.IconMode)
         self.setResizeMode(QListView.Adjust)
         self.setMovement(QListView.Static)
-        self.setIconSize(QSize(THUMB_W, THUMB_H))
-        self.setGridSize(QSize(THUMB_W + 16, THUMB_H + 44))
+        self.setIconSize(QSize(*size))
+        self.setGridSize(QSize(max(size[0] + 40, 136), size[1] + 44))
         self.setWordWrap(True)
         self.setSpacing(4)
 
@@ -249,7 +259,7 @@ class UnassignedDialog(QDialog):
         self.info = QLabel()
         self.info.setWordWrap(True)
         lay.addWidget(self.info)
-        self.view = _ThumbList()
+        self.view = _ThumbList(size=(BIG_THUMB_W, BIG_THUMB_H))
         self.view.setSelectionMode(QAbstractItemView.ExtendedSelection)
         self.view.itemDoubleClicked.connect(
             lambda li: open_in_viewer(self, Path(self.root) / li.data(Qt.UserRole), self.viewer))
@@ -293,7 +303,7 @@ class UnassignedDialog(QDialog):
                           "upišite broj slučaja i kliknite „Dodeli izabrane”. Razmak: pregled; dvoklik: SlideViewer."
                           if slides else "Svi preparati su razvrstani.")
         if slides:
-            self._pool.start(_ThumbJob(self._token, slides, self.cache_dir, self._sig))
+            self._pool.start(_ThumbJob(self._token, slides, self.cache_dir, self._sig, self.view.thumb_size))
 
     def _on_thumb(self, token, i, img):
         if token == self._token and i < self.view.count():
@@ -377,7 +387,28 @@ class IndexJob(QRunnable):
 
 # ---------------------------------------------------------------- preview window
 
-PREVIEW_IMAGES = (("WHOLE", "Celo staklo"), ("LABEL", "Nalepnica"), ("OVERVIEW", "Tkivo"))
+# SCAN = the processed (stitched, colour-corrected) scan at low zoom, as SlideViewer shows it zoomed out;
+# the others are the scanner's camera photos
+PREVIEW_IMAGES = (("SCAN", "Sken"), ("WHOLE", "Celo staklo"), ("LABEL", "Nalepnica"), ("OVERVIEW", "Makro foto"))
+
+
+def scan_image(slide_dir: Path) -> tuple[QImage, dict]:
+    """The low-zoom processed scan put together from its tiles (white where nothing was scanned)."""
+    got = S.scan_tiles(slide_dir)
+    if not got:
+        return QImage(), {}
+    w, h, tiles, info = got
+    img = QImage(w, h, QImage.Format_RGB888)
+    if img.isNull():
+        return img, {}
+    img.fill(Qt.white)
+    p = QPainter(img)
+    for x, y, data in tiles:
+        tile = QImage.fromData(data, "JPG")
+        if not tile.isNull():
+            p.drawImage(x, y, tile)
+    p.end()
+    return img, info
 
 
 class _ZoomView(QGraphicsView):
@@ -431,18 +462,25 @@ class _PreviewJob(QRunnable):
 
     def run(self):
         self.sig.details.emit(self.token, S.slide_details(self.slide_dir))
+        mrxs_slide = S.is_mrxs(self.slide_dir)
         for kind, _ in PREVIEW_IMAGES:
-            try:
-                data = S.read_image(self.slide_dir, kind)
-            except (OSError, S.SlideFormatError):
-                data = None
-            img = QImage.fromData(data, "JPG") if data else QImage()
+            img = QImage()
+            if kind == "SCAN":
+                img, _info = scan_image(self.slide_dir)
+            elif kind != "OVERVIEW" or mrxs_slide:          # DICOM: the overview already is the whole glass
+                try:
+                    data = S.read_image(self.slide_dir, kind)
+                except (OSError, S.SlideFormatError):
+                    data = None
+                img = QImage.fromData(data, "JPG") if data else QImage()
             self.sig.image.emit(self.token, kind, img)
 
 
 class SlidePreviewDialog(QDialog):
-    """Everything the scanner saved about one slide that is quick to read: the whole glass, the label and the
-    tissue overview (zoomable), and the scan details – without opening SlideViewer. Read only."""
+    """Everything about one slide that is quick to read, without opening SlideViewer: the processed scan at low
+    zoom (the stitched image itself, as SlideViewer shows it zoomed out), the scanner's photos of the whole
+    glass, the label and the tissue, all zoomable and turned so the label reads upright, and the scan details.
+    Read only."""
 
     def __init__(self, slide: S.Slide, root: str, viewer: str | None, parent=None):
         super().__init__(parent)
@@ -452,7 +490,8 @@ class SlidePreviewDialog(QDialog):
         title = " · ".join(x for x in (slide.case_number, S.describe_code(slide.code)) if x) or "nerazvrstan"
         self.setWindowTitle(f"Pregled preparata – {title}")
         self.resize(1100, 760)
-        self.rotated = slide.rotated
+        self.rotated = S.shown_turned(S.Slide(slide.folder, self.slide_dir, slide.scanned, slide.case_number,
+                                              slide.code, slide.source, slide.rotated))
         self._images: dict[str, QImage] = {}
         lay = QVBoxLayout(self)
         split = QSplitter(Qt.Horizontal)
@@ -462,6 +501,7 @@ class SlidePreviewDialog(QDialog):
             v = _ZoomView()
             self.views[kind] = v
             self.tabs.addTab(v, name)
+        self.tabs.setTabToolTip(0, "Obrađen sken (spojena slika, kao u SlideViewer-u pri malom uvećanju)")
         split.addWidget(self.tabs)
         side = QWidget()
         self.form = QFormLayout(side)

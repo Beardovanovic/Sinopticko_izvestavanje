@@ -130,6 +130,8 @@ def read_image(slide_dir: str | Path, kind: str = "LABEL") -> bytes | None:
         which = {"LABEL": mrxs.LABEL, "OVERVIEW": mrxs.MACRO, "WHOLE": mrxs.WHOLE,
                  "PREVIEW": mrxs.PREVIEW}.get(kind.upper())
         return mrxs.read_associated(d, which) if which else None
+    if kind.upper() == "WHOLE":
+        kind = "OVERVIEW"                    # the DICOM overview is the photo of the whole glass with the label
     if kind.upper() not in ("LABEL", "OVERVIEW"):
         return None
     tried = set()
@@ -156,6 +158,64 @@ def read_image(slide_dir: str | Path, kind: str = "LABEL") -> bytes | None:
         except OSError:
             continue
     return None
+
+
+# ---------------------------------------------------------------- the processed scan at low zoom
+
+SCAN_MAX_SIDE = 6000         # px: a few MB of tiles, ~30 MB in memory
+
+
+def _dicom_scan_tiles(d: Path, max_side: int):
+    """Lowest-resolution DICOM pyramid level that is still detailed enough (VOLUME files, TILED_FULL)."""
+    import pydicom
+    from pydicom.encaps import generate_frames
+    best = None
+    try:
+        entries = [e for e in os.scandir(d) if e.is_file() and "_" in e.name]
+    except OSError:
+        return None
+    for e in entries:
+        try:
+            ds = pydicom.dcmread(e.path, stop_before_pixels=True)
+        except Exception:
+            continue
+        if "VOLUME" not in [str(t).upper() for t in (ds.get("ImageType") or [])]:
+            continue
+        w, h = int(ds.get("TotalPixelMatrixColumns") or 0), int(ds.get("TotalPixelMatrixRows") or 0)
+        if not w or not h or max(w, h) > max_side:
+            continue
+        syntax = ds.file_meta.get("TransferSyntaxUID")
+        if syntax is None or "JPEG" not in syntax.name.upper() or "2000" in syntax.name:
+            continue
+        if best is None or w > best[0]:
+            best = (w, h, e.path)
+    if best is None:
+        return None
+    w, h, path = best
+    ds = pydicom.dcmread(path)
+    tw, th = int(ds.Columns), int(ds.Rows)
+    per_row = -(-w // tw)
+    n = int(ds.get("NumberOfFrames", 1) or 1)
+    tiles = []
+    for i, frame in enumerate(generate_frames(ds.PixelData, number_of_frames=n)):
+        y, x = divmod(i, per_row)
+        tiles.append((x * tw, y * th, bytes(frame)))
+    mpp = None
+    try:
+        mpp = float(ds.SharedFunctionalGroupsSequence[0].PixelMeasuresSequence[0].PixelSpacing[1]) * 1000
+    except Exception:
+        pass
+    return w, h, tiles, {"mpp": mpp}
+
+
+def scan_tiles(slide_dir: str | Path, max_side: int = SCAN_MAX_SIDE):
+    """The processed (stitched, colour-corrected) scan at low zoom as tiles: (width, height, [(x, y, jpeg)],
+    info with 'mpp'), or None. This is the slide as SlideViewer shows it when zoomed out – not a camera photo."""
+    d = Path(slide_dir)
+    try:
+        return mrxs.scan_tiles(d, max_side) if is_mrxs(d) else _dicom_scan_tiles(d, max_side)
+    except (OSError, SlideFormatError, ValueError):
+        return None
 
 
 # ---------------------------------------------------------------- scan details for the preview window
@@ -442,6 +502,15 @@ class SlideIndex:
             "WHERE case_number IS NULL ORDER BY scanned, folder").fetchall()
         return [Slide(r[0], None, datetime.fromisoformat(r[1]) if r[1] else None, r[2], r[3], r[4], bool(r[5]))
                 for r in rows][-limit:]
+
+
+def shown_turned(slide: "Slide") -> bool:
+    """Should the pictures of this slide be turned by 180° so the label reads upright? OCR decides when it
+    read the label; otherwise .mrxs slides are turned (the scanner stores their pictures upside down) and
+    DICOM slides are not."""
+    if slide.source == "ocr":
+        return slide.rotated
+    return slide.rotated or (slide.path is not None and is_mrxs(slide.path))
 
 
 def attach_paths(slides: list[Slide], root: str | Path | None) -> list[Slide]:

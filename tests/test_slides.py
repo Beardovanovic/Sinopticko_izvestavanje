@@ -73,42 +73,52 @@ def _slide(root: Path, name: str, label_text: str = "") -> Path:
 
 def _mrxs(root: Path, name: str, label: bytes, macro: bytes | None = None, whole: bytes | None = None) -> Path:
     """Minimal .mrxs slide as the scanner writes it (layout per OpenSlide): name.mrxs + folder with
-    Slidedat.ini, Index.dat and one Data file holding the associated JPEGs."""
+    Slidedat.ini, Index.dat and one Data file holding the associated JPEGs and a 2 × 2 grid of scan tiles."""
     import struct
     d = root / name
     d.mkdir(parents=True)
     (root / f"{name}.mrxs").write_bytes(b"\0" * 16)
     slide_id = "a1b2c3d4"
     images = [macro or _jpeg("", (120, 320)), label, whole or _jpeg("staklo", (160, 440))]   # macro, label, whole
+    tiles = [_jpeg(str(i), (40, 30)) for i in range(4)]                                       # scan, level 0
     data = b"\0" * 64
-    spots = []
+    spots, tile_spots = [], []
     for img in images:
         spots.append((len(data), len(img)))
         data += img
+    for t in tiles:
+        tile_spots.append((len(data), len(t)))
+        data += t
     (d / "Data0000.dat").write_bytes(data)
     head = b"01.02" + slide_id.encode()
-    root_ptr = len(head) + 8                       # hier root, nonhier root, then the record table
-    table = root_ptr
+    hier_table = len(head) + 8                     # hier root, nonhier root, then the record tables
+    nonhier_table = hier_table + 4
+    base = nonhier_table + 4 * len(images)
     body = b""
+    hier_page = base + len(body)                   # first page: no items, points to the data page
+    body += struct.pack("<ii", 0, hier_page + 8) + struct.pack("<ii", len(tiles), 0)
+    body += b"".join(struct.pack("<4i", i, pos, size, 0) for i, (pos, size) in enumerate(tile_spots))
     pages = []
-    base = table + 4 * len(images)
     for pos, size in spots:
         page = base + len(body)
-        data_page = page + 8
-        body += struct.pack("<ii", 0, data_page) + struct.pack("<iiii", 1, 0, 0, 0) + struct.pack("<iii", pos, size, 0)
+        body += struct.pack("<ii", 0, page + 8) + struct.pack("<iiii", 1, 0, 0, 0) + struct.pack("<iii", pos, size, 0)
         pages.append(page)
-    index = head + struct.pack("<ii", 0, table) + b"".join(struct.pack("<i", pg) for pg in pages) + body
+    index = (head + struct.pack("<ii", hier_table, nonhier_table) + struct.pack("<i", hier_page)
+             + b"".join(struct.pack("<i", pg) for pg in pages) + body)
     (d / "Index.dat").write_bytes(index)
     (d / "Slidedat.ini").write_text(
         "[GENERAL]\nSLIDE_ID = " + slide_id + "\nSLIDE_CREATIONDATETIME = 23/11/2026 17:12:39\n"
-        "SLIDE_CREATION_FINISHED = True\nOBJECTIVE_MAGNIFICATION = 20\n\n[HIERARCHICAL]\nINDEXFILE = Index.dat\nHIER_COUNT = 0\n"
+        "SLIDE_CREATION_FINISHED = True\nOBJECTIVE_MAGNIFICATION = 20\nIMAGENUMBER_X = 2\nIMAGENUMBER_Y = 2\n\n"
+        "[HIERARCHICAL]\nINDEXFILE = Index.dat\nHIER_COUNT = 1\nHIER_0_NAME = Slide zoom level\nHIER_0_COUNT = 1\n"
+        "HIER_0_VAL_0 = ZoomLevel_0\nHIER_0_VAL_0_SECTION = LAYER_0_LEVEL_0_SECTION\n"
         "NONHIER_COUNT = 1\nNONHIER_0_NAME = Scan data layer\nNONHIER_0_COUNT = 3\n"
         "NONHIER_0_VAL_0 = ScanDataLayer_SlideThumbnail\nNONHIER_0_VAL_0_SECTION = THUMB\n"
         "NONHIER_0_VAL_1 = ScanDataLayer_SlideBarcode\nNONHIER_0_VAL_1_SECTION = BARCODE\n"
         "NONHIER_0_VAL_2 = ScanDataLayer_WholeSlide\nNONHIER_0_VAL_2_SECTION = WHOLE\n\n"
         "[WHOLE]\nWHOLE_SLIDE_IMAGE_TYPE = JPEG\n\n"
         "[NONHIERLAYER_0_SECTION]\nSCANNER_HARDWARE_VERSION = Pannoramic 250\nSCANNING_TIME_IN_SEC = 186\n"
-        "SCANNED_FOV_COUNT = 1045\n\n[LAYER_0_LEVEL_0_SECTION]\nMICROMETER_PER_PIXEL_X = 0.1977\n\n"
+        "SCANNED_FOV_COUNT = 1045\n\n[LAYER_0_LEVEL_0_SECTION]\nMICROMETER_PER_PIXEL_X = 0.1977\n"
+        "DIGITIZER_WIDTH = 40\nDIGITIZER_HEIGHT = 30\nIMAGE_FORMAT = JPEG\nIMAGE_CONCAT_FACTOR = 0\n\n"
         "[THUMB]\nTHUMBNAIL_IMAGE_TYPE = JPEG\n\n[BARCODE]\nBARCODE_IMAGE_TYPE = JPEG\n\n"
         "[DATAFILE]\nFILE_COUNT = 1\nFILE_0 = Data0000.dat\n", encoding="utf-8")
     return d
@@ -183,9 +193,12 @@ def test_mrxs_label_macro_and_viewer_target(tmp_path):
     assert [p.name for p in S.list_slide_folders(tmp_path)] == [d.name]      # the .mrxs file is not a slide twice
     assert S.viewer_target(d) == tmp_path / f"{d.name}.mrxs"
     assert _snapshot(tmp_path) == before                      # read only
-    from sinoptik.ui.slides import label_thumbnail
-    up, turned = label_thumbnail(d, tmp_path / "c"), label_thumbnail(d, tmp_path / "c", rotated=True)
-    assert up.width() == 200 and turned.size() == up.size() and turned != up
+    from sinoptik.ui.slides import slide_thumbnail
+    up, turned = slide_thumbnail(d, tmp_path / "c"), slide_thumbnail(d, tmp_path / "c", turned=True)
+    assert up.height() == 264 and up.height() > up.width()                     # whole glass, upright
+    assert turned.size() == up.size() and turned != up
+    w, h, tiles, info = S.scan_tiles(d)
+    assert (w, h) == (80, 60) and sorted((x, y) for x, y, _ in tiles) == [(0, 0), (0, 30), (40, 0), (40, 30)]
     assert len(list((tmp_path / "c").glob("*.jpg"))) == 2      # upright and turned cached apart
     (d / "Index.dat").write_bytes(b"02.00garbage")
     with pytest.raises(S.SlideFormatError):
@@ -206,7 +219,8 @@ def test_read_label_and_overview_only_small_files(tmp_path):
 
 def test_dicom_details_and_no_whole_slide(tmp_path):
     d = _slide(tmp_path, "slide-2026-11-04T07-06-34-R1-S1", "x")
-    assert S.read_image(d, "WHOLE") is None
+    assert S.read_image(d, "WHOLE") == S.read_image(d, "OVERVIEW")             # DICOM overview = whole glass
+    assert S.scan_tiles(d) is None                                            # no pyramid level written here
     rows = dict(S.slide_details(d))
     assert rows["Format"] == "DICOM" and "Veličina na disku" in rows
     assert all("Patient" not in v and "Unscheduled" not in v for v in rows.values())     # no patient fields
@@ -327,7 +341,7 @@ def test_panel_and_unassigned_dialog(qapp, tmp_path, monkeypatch):
     panel.set_source(idx, str(root))
     assert panel.view.count() == 1 and counts[-1] == 1
     assert _wait(qapp, lambda: not panel.view.item(0).icon().pixmap(200, 150).isNull()
-                 and panel.view.item(0).icon().actualSize(panel.view.iconSize()).width() == 200)
+                 and panel.view.item(0).icon().actualSize(panel.view.iconSize()).height() > 100)
     assert list((tmp_path / "cache").glob("*.jpg"))                           # thumbnail kept on this PC
     dlg = UnassignedDialog(idx, str(root), None, "dr", cache_dir=tmp_path / "cache")
     assert dlg.view.count() == 2
@@ -358,8 +372,9 @@ def test_preview_window_shows_images_and_details(qapp, tmp_path):
     before = _snapshot(root)
     dlg = panel.preview(panel.view.item(0))
     assert "EXT2" in dlg.windowTitle()
-    assert _wait(qapp, lambda: len(dlg._images) == 3 and not dlg.loading.isVisible())
-    assert dlg.tabs.tabText(0) == "Celo staklo" and dlg.views["WHOLE"].item is not None
+    assert _wait(qapp, lambda: len(dlg._images) == 4 and not dlg.loading.isVisible())
+    assert dlg.tabs.tabText(0) == "Sken" and dlg.views["SCAN"].item.pixmap().size().width() == 80
+    assert dlg.views["WHOLE"].item is not None
     texts = [dlg.form.itemAt(i).widget().text() for i in range(dlg.form.count()) if dlg.form.itemAt(i).widget()]
     assert "Pannoramic 250" in texts and "20×" in texts
     shown = dlg.views["LABEL"].item.pixmap().toImage()

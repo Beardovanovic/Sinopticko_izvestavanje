@@ -249,10 +249,10 @@ računaru, bez interneta) i pamti „preparat → slučaj, kalup” u zajedničk
 datoteci okrenuta naglavačke; Sinoptik to prepoznaje i sličicu prikazuje uspravno. Dvoklik SlideViewer-u daje
 `.mrxs` datoteku, a kod DICOM-a folder preparata.
 
-- Panel **Preparati** (desna trećina, dole) pokazuje preparate otvorenog slučaja po kalupima; sličica je sama
-  nalepnica, pa se pogrešna dodela odmah vidi. Dvoklik otvara preparat u SlideViewer-u; desni klik → „Dodeli
-  drugom slučaju…”. Razmak (ili desni klik → „Pregled preparata…”) otvara pregled u samom Sinoptiku: celo
-  staklo, uvećana nalepnica i tkivo, i podaci skenera (objektiv, rezolucija, površina, trajanje) – korisno i za
+- Panel **Preparati** (desna trećina, dole) pokazuje preparate otvorenog slučaja po kalupima; sličica je uspravno
+  celo staklo sa nalepnicom (uvek okrenuto da se čita), pa se pogrešna dodela odmah vidi. Dvoklik otvara preparat u SlideViewer-u; desni klik → „Dodeli
+  drugom slučaju…”. Razmak (ili desni klik → „Pregled preparata…”) otvara pregled u samom Sinoptiku: obrađen
+  sken na malom uvećanju (kartica „Sken”), celo staklo, uvećana nalepnica i tkivo, i podaci skenera (objektiv, rezolucija, površina, trajanje) – korisno i za
   rukom pisane nalepnice u nerazvrstanim.
 - Nalepnica koja se ne pročita (rukom pisana, razmazana, bez `/`) ide u **Nerazvrstani preparati**
   (dugme u panelu ili Podešavanja): izabrati jedan ili više uzastopnih preparata, upisati broj slučaja (i prvi

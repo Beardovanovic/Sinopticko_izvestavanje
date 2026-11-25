@@ -12,7 +12,7 @@ git switch -c moja-grana origin/release/v0.5
 
 - **Panel Preparati** (desna trećina prozora, donja polovina; gore ostaju Izveštaj, Nedostaje, Pacijent, ICCR):
   skenirani preparati (skener Pannoramic 250, 3DHISTECH, DICOM ili .mrxs) za otvoreni slučaj, poređani po kalupu. Sličica
-  je slika nalepnice sa stakla, pa se broj slučaja vidi i na sličici. Dvoklik otvara preparat u 3DHISTECH
+  je uspravna slika celog stakla sa nalepnicom, uvek okrenuta tako da se nalepnica čita. Dvoklik otvara preparat u 3DHISTECH
   SlideViewer-u (pronalazi se sam u Program Files\3DHISTECH ili se bira: Podešavanja → Program za preparate).
 - **Veza preparat → slučaj:** skener ne upisuje broj slučaja (folder `slide-2026-11-04T07-06-34-R1-S1`, bez
   bar-koda), pa Sinoptik u pozadini čita odštampani broj sa nalepnice (`10741/26`, kalup `000001`) pomoću OCR-a
@@ -21,7 +21,8 @@ git switch -c moja-grana origin/release/v0.5
   Čita se samo nalepnica (~400 KB), nikad sam preparat. Nalepnica .mrxs preparata izlazi iz skenera okrenuta
   naglavačke – Sinoptik to prepoznaje po redosledu redova i okreće sličicu. Donji red se čuva kao tekst
   (u panelu `000001` → „Kalup 1”, ex tempore `0EXT1` → „EXT1”).
-- **Pregled preparata** (razmak ili desni klik na preparat, i u panelu i u nerazvrstanim): celo staklo,
+- **Pregled preparata** (razmak ili desni klik na preparat, i u panelu i u nerazvrstanim): prva kartica
+  „Sken” je obrađen (spojen) sken preparata na malom uvećanju (oko 12 µm/piksel), a ne sirova foto kamere; zatim celo staklo,
   nalepnica i tkivo sa uvećanjem (točkić miša, prevlačenje, dvoklik = ceo prikaz, „Okreni 180°”) i podaci
   skenera – vreme skeniranja, skener i program, objektiv, rezolucija, skenirana površina, trajanje, veličina.
   Čitaju se samo te male slike i Slidedat.ini (format po OpenSlide opisu MIRAX formata), bez SlideViewer-a.
