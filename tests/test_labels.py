@@ -64,14 +64,14 @@ def test_too_long_and_diacritics():
 def test_cassette_codes():
     assert L.cassette_code(1) == "000001"
     assert L.cassette_code("12") == "000012"
-    assert L.cassette_code("EXT2") == L.cassette_code("e2") == L.cassette_code("00EXT2") == "0EXT2"
+    assert L.cassette_code("EXT2") == L.cassette_code("e2") == L.cassette_code("00EXT2") == "EXT2"
     with pytest.raises(ValueError):
         L.cassette_code("A1")
-    assert L.parse_cassettes("1-3, 8 EXT1-2, 2") == ["000001", "000002", "000003", "000008", "0EXT1", "0EXT2"]
+    assert L.parse_cassettes("1-3, 8 EXT1-2, 2") == ["000001", "000002", "000003", "000008", "EXT1", "EXT2"]
     assert L.parse_cassettes("3-1") == ["000001", "000002", "000003"]
     with pytest.raises(ValueError):
         L.parse_cassettes("1-x")
-    assert L.describe("000002") == "Kalup 2" and L.describe("0EXT1") == "EXT1"
+    assert L.describe("000002") == "Kalup 2" and L.describe("0EXT1") == L.describe("EXT1") == "EXT1"
 
 
 def test_payload_round_trip_and_keyboard_layouts():
@@ -80,13 +80,13 @@ def test_payload_round_trip_and_keyboard_layouts():
     assert L.parse_payload(lab.payload()) == ("10926/26", "000001", 2)
     # čitač u režimu tastature na srpskom rasporedu: '/' i '-' mogu izaći kao drugi znaci
     assert L.parse_payload("10926-26'000001'2") == ("10926/26", "000001", 2)
-    assert L.parse_payload("10926&26/0EXT1") == ("10926/26", "0EXT1", 0)
+    assert L.parse_payload("10926&26/0EXT1") == ("10926/26", "EXT1", 0)
     assert L.parse_payload("nešto drugo") is None
 
 
 def test_label_lists():
     cas = L.cassette_labels("010926/2026", ["1", "EXT1"])
-    assert [c.payload() for c in cas] == ["10926/26-000001", "10926/26-0EXT1"]
+    assert [c.payload() for c in cas] == ["10926/26-000001", "10926/26-EXT1"]
     with pytest.raises(ValueError):
         L.cassette_labels("bez broja", ["1"])
     sl = L.slide_labels("10926/26", [L.SlideSpec("1", "HE", 2), L.SlideSpec("2", "HE"),
@@ -181,7 +181,7 @@ def test_printed_slide_label_reads_like_scanner_labels(app):
         pytest.skip("RapidOCR nije instaliran")
     from PySide6.QtCore import QBuffer, QByteArray, QIODevice
     for lab in (L.Label(L.SLIDE, "10926/26", "000003", 1, "HE"),
-                L.Label(L.SLIDE, "10926/26", "0EXT1", 2, "Ki-67", "N2")):
+                L.Label(L.SLIDE, "10926/26", "EXT1", 2, "Ki-67", "N2")):
         img = L.render_image(lab, L.DEFAULT_TEMPLATES[L.SLIDE], 24)
         ba = QByteArray()
         buf = QBuffer(ba)
@@ -211,7 +211,7 @@ def test_dialog(app, tmp_path):
     qs = QSettings(str(tmp_path / "d.ini"), QSettings.IniFormat)
     d = LabelDialog(None, "10926/26", cassettes=["1-3", "EXT1"], settings=qs)
     assert d.kind() == L.CASSETTE
-    assert [x.code for x in d.labels()] == ["000001", "000002", "000003", "0EXT1"]
+    assert [x.code for x in d.labels()] == ["000001", "000002", "000003", "EXT1"]
     assert d.preview.count() == 4 and "4 nalepnica" in d.count.text()
     d.case.setText("pogrešno")
     d.refresh()
@@ -221,7 +221,7 @@ def test_dialog(app, tmp_path):
     d._fill_from_cassettes()
     d.refresh()
     assert [(x.code, x.stain) for x in d.labels()] == [("000001", "HE"), ("000002", "HE"), ("000003", "HE"),
-                                                       ("0EXT1", "HE")]
+                                                       ("EXT1", "HE")]
     # PDF kao način štampe: podešavanje se pamti za pločice
     d.driver.setCurrentIndex(d.driver.findData("pdf"))
     d.path.setText(str(tmp_path / "pl.pdf"))

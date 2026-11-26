@@ -6,7 +6,7 @@ carries the next number nnnn+1/yy. Sinoptik keeps the pair, so each of the two c
 each report names the other number.
 
 The numbers come from the hospital system and are typed in; the pair is only a link (the next number is not
-reserved anywhere). Slides of the frozen section stay labelled 0EXTn under the ex tempore number, so the slide
+reserved anywhere). Slides of the frozen section stay labelled EXTn under the ex tempore number, so the slide
 panel keeps finding them by case number.
 
 The table lives in the shared database and is created on first use (like slide_index): the database schema

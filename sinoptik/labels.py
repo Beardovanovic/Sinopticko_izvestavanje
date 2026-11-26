@@ -1,7 +1,7 @@
 """Labels for cassettes (kasetice) and slides (pločice) – v0.37.
 
 The printed text keeps the layout the slide scanner already reads (slides.parse_label_text): the case number
-"10926/26" on the first line and the cassette code below it ("000001" = kalup 1, "0EXT1" = ex tempore 1). Each
+"10926/26" on the first line and the cassette code below it ("000001" = kalup 1, "EXT1" = ex tempore 1). Each
 label also carries a DataMatrix code (datamatrix.py) with the same numbers, for barcode readers that come later.
 
 What goes into the code, and why:  "10926/26-000001" (cassette)  /  "10926/26-000001-2" (second slide of that
@@ -47,7 +47,8 @@ _EXT_RE = re.compile(r"^0*EXT(\d+)$", re.I)
 
 
 def cassette_code(n: int | str) -> str:
-    """1 -> '000001'; 'EXT2' / 'e2' / '0EXT2' -> '0EXT2' (ex tempore, frozen section)."""
+    """1 -> '000001'; 'EXT2' / 'e2' / '0EXT2' -> 'EXT2' (ex tempore, frozen section; printed and indexed without
+    0s in front, as slides.clean_code stores it – v0.38.1)."""
     if isinstance(n, int):
         if n < 0:
             raise ValueError("Broj kalupa ne može biti negativan")
@@ -57,12 +58,12 @@ def cassette_code(n: int | str) -> str:
         return cassette_code(int(t))
     m = _EXT_RE.match(t) or re.fullmatch(r"E(?:XT)?(\d+)", t)
     if m:
-        return f"0EXT{int(m.group(1))}"
+        return f"EXT{int(m.group(1))}"
     raise ValueError(f"Nepoznata oznaka kalupa: {n!r}")
 
 
 def describe(code: str) -> str:
-    """'000002' -> 'Kalup 2', '0EXT1' -> 'EXT1' (as slides.describe_code)."""
+    """'000002' -> 'Kalup 2', 'EXT1' (also old '0EXT1') -> 'EXT1' (as slides.describe_code)."""
     m = _EXT_RE.match(code or "")
     if m:
         return f"EXT{int(m.group(1))}"
@@ -70,7 +71,7 @@ def describe(code: str) -> str:
 
 
 def parse_cassettes(text: str) -> list[str]:
-    """'1-5, 8, EXT1-2' -> ['000001' … '000005', '000008', '0EXT1', '0EXT2'] (order kept, no repeats)."""
+    """'1-5, 8, EXT1-2' -> ['000001' … '000005', '000008', 'EXT1', 'EXT2'] (order kept, no repeats)."""
     out: list[str] = []
     for part in re.split(r"[,;\s]+", (text or "").strip()):
         if not part:
@@ -119,7 +120,7 @@ def parse_payload(text: str) -> tuple[str, str, int] | None:
 class Label:
     kind: str                  # CASSETTE | SLIDE
     case_number: str           # '10926/26'
-    code: str                  # '000001' | '0EXT1'
+    code: str                  # '000001' | 'EXT1'
     slide: int = 0             # 1, 2 … for slides of one cassette; 0 = cassette label
     stain: str = ""            # slides: 'HE', 'Ki-67' …
     note: str = ""             # slides: level, depth or any short remark ('N2', 'rez 2')

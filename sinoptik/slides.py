@@ -365,7 +365,9 @@ def slide_details(slide_dir: str | Path) -> list[tuple[str, str]]:
 
 # ---------------------------------------------------------------- reading the printed number
 
-_CASE_IN_TEXT = re.compile(r"(?<!\d)(\d{1,6})[/-](\d{2})(?!\d)")         # 10741/26 or 10741-26
+# 10741/26 or 10741-26; letter O where a digit belongs is an OCR slip (O0123/26 = 123/26)
+_CASE_IN_TEXT = re.compile(r"(?<![0-9])([0-9Oo]{1,7})[/-]([0-9Oo]{2})(?![0-9])")
+CASE_MIN, CASE_MAX = 1, 15000            # every printed case number is in this range (Bojan, 26 Nov 2026)
 _CODE_IN_TEXT = re.compile(r"[A-Za-z0-9]{2,10}")
 
 
@@ -373,19 +375,19 @@ _EXT_RE = re.compile(r"^[0O]*EXT(\d+)$")
 
 
 def clean_code(code: str | None) -> str | None:
-    """Upper case; an ex tempore code read as 'OEXT2' (letter O) is stored as '0EXT2', as printed."""
+    """Upper case; ex tempore '0EXT2', '00EXT2', 'OEXT2' (0s or letter Os in front) is stored as 'EXT2'.
+    Cassette codes stay as printed ('000002'; '00000' = reading error on the label)."""
     code = (code or "").strip().upper()
     if not code:
         return None
     m = _EXT_RE.match(code)
     if m:
-        lead = len(code) - len(code.lstrip("0O"))
-        return "0" * lead + "EXT" + m.group(1)
+        return f"EXT{int(m.group(1))}"
     return code
 
 
 def describe_code(code: str | None) -> str:
-    """'000002' -> 'Kalup 2', '0EXT2' -> 'EXT2' (ex tempore / frozen section)."""
+    """'000002' -> 'Kalup 2', 'EXT2' (also 0EXT2, OEXT2) -> 'EXT2' (ex tempore / frozen section)."""
     code = clean_code(code)
     if not code:
         return ""
@@ -422,7 +424,10 @@ def parse_label_text(lines: list[str]) -> tuple[str | None, str | None, bool]:
         m = _CASE_IN_TEXT.search(t)
         if not m:
             continue
-        case = f"{int(m.group(1))}/{m.group(2)}"
+        num = int(m.group(1).upper().replace("O", "0"))
+        if not CASE_MIN <= num <= CASE_MAX:
+            continue                                   # not a case number (0/00000 …): a reading error
+        case = f"{num}/{m.group(2).upper().replace('O', '0')}"
         code = _code(t[m.end():])
         if code is None and i + 1 < len(norm):
             code = _code(norm[i + 1])
@@ -498,6 +503,22 @@ class SlideIndex:
                 conn.execute("ALTER TABLE slide_index ADD COLUMN code TEXT")
             if "rotated" not in cols:
                 conn.execute("ALTER TABLE slide_index ADD COLUMN rotated INTEGER NOT NULL DEFAULT 0")
+            self._normalise_old_rows()
+
+    def _normalise_old_rows(self) -> None:
+        """Rows read by older builds: 0EXT2 -> EXT2, and OCR case numbers outside 1–15000 -> not read."""
+        for folder, code in self.conn.execute(
+                "SELECT folder, code FROM slide_index WHERE code LIKE '%EXT%' AND code NOT LIKE 'EXT%'").fetchall():
+            self.conn.execute("UPDATE slide_index SET code = ? WHERE folder = ?", (clean_code(code), folder))
+        for folder, case in self.conn.execute(
+                "SELECT folder, case_number FROM slide_index WHERE source = 'ocr'").fetchall():
+            try:
+                ok = CASE_MIN <= int(case.split("/")[0]) <= CASE_MAX
+            except (AttributeError, ValueError):
+                ok = False
+            if not ok:
+                self.conn.execute("UPDATE slide_index SET case_number = NULL, source = 'none' WHERE folder = ?",
+                                  (folder,))
 
     def known(self) -> set[str]:
         return {r[0] for r in self.conn.execute("SELECT folder FROM slide_index")}

@@ -8,6 +8,16 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.38.1 — Broj slučaja na nalepnici bez nula ispred (2026-11-26)
+
+- **Nalepnice preparata:** broj slučaja je uvek broj od 1 do 15000 – nule ili slova O ispred se odbacuju
+  (`00123/26`, `O0123/26` → `123/26`), a slovo O u broju se čita kao nula (`1O818/26` → `10818/26`). Broj
+  van tog opsega je greška čitanja (preparat ide u Nerazvrstane). Ex tempore se čuva i prikazuje bez nula ili
+  slova O ispred (`0EXT1`, `00EXT1`, `OEXT1` → `EXT1`). Već indeksirani preparati se ispravljaju sami pri
+  pokretanju; ručne dodele ostaju kakve jesu.
+- **Štampane nalepnice** (kasetice i pločice) ex tempore kalup pišu isto tako, kao `EXT1` (ne više `0EXT1`), i
+  u tekstu i u DataMatrix kodu, pa se odštampano i indeksirano slažu. Čitač i dalje prihvata i stari oblik.
+
 ## v0.38.0 — Laboratorija: zalihe reagenasa, slanje u spoljne laboratorije i rezultati imunohistohemije u nalazu (2026-11-26)
 
 - **Rezultati imunohistohemije u nalazu.** Kada Imunolab završi karticu („Završeno i predato”), njena antitela
