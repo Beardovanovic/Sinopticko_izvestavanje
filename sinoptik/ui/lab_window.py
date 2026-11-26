@@ -1029,9 +1029,8 @@ class LabWindow(QMainWindow):
         held = lambda x: (x.get("taken_by"), x.get("taken_at"))      # noqa: E731
         if o is None or o["status"] != "working" or (seen is not None and held(seen) != held(o)):
             self.reload(force=True)                    # the card on the screen was out of date
-            if o is not None and o["status"] == "working":
-                QMessageBox.information(self, "Laboratorija", "Kartica je u međuvremenu promenjena – sada je: "
-                                                              f"{L.state_text(o)}.")
+            QMessageBox.information(self, "Laboratorija", "Narudžbenica više ne postoji." if o is None else
+                                    f"Kartica je u međuvremenu promenjena – sada je: {L.state_text(o)}.")
             return
         d = EtaDialog(o, self._last_eta, self)
         if not d.exec() or d.result_values is None:
