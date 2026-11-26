@@ -8,6 +8,10 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## Bez nove verzije — uklonjen alat za otkrivanje veze sa BIRPIS-om (2026-11-26)
+
+- Uklonjen samostalni alat `tools/birpis-otkrivanje` (PowerShell skripte za IT) i njegov korak u Windows CI-ju. Od povezivanja sa BIRPIS-om se odustalo; Sinoptik radi samo u lokalnoj mreži. Aplikacija se ne menja.
+
 ## v0.42.1 — Jedan kod, manji, broj sitno ispod (2026-11-26)
 
 - Štampa se **samo jedan kod**, sa brojem slučaja nnnnn/yy **sitnim slovima** (oko 8 pt) centriranim ispod.
