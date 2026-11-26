@@ -16,7 +16,7 @@ from pathlib import Path
 from . import storage
 from . import variables as V
 
-SCHEMA_VERSION = 5
+SCHEMA_VERSION = 7
 LOCK_STALE_SECONDS = 180       # a lock without heartbeat for 3 minutes is abandoned (crash, network loss)
 
 
@@ -143,6 +143,16 @@ CREATE INDEX IF NOT EXISTS idx_versions_case ON report_versions(case_id);
 CREATE INDEX IF NOT EXISTS idx_cases_patient ON cases(patient_id);
 """
 _V5_COLUMNS = (("cases", "version", "INTEGER NOT NULL DEFAULT 1"), ("cases", "amend_reason", "TEXT"))
+# v6 (v0.33): the pathologist the case is assigned to – he, whoever entered it and the administrator see it.
+# The indexes keep "only my cases" from reading the whole table (see CaseDB._own).
+_V6_COLUMNS = (("cases", "assigned_to", "TEXT"),)
+SCHEMA_V6 = """
+CREATE INDEX IF NOT EXISTS idx_cases_created_by ON cases(created_by);
+CREATE INDEX IF NOT EXISTS idx_cases_prepared_by ON cases(prepared_by);
+CREATE INDEX IF NOT EXISTS idx_cases_finalized_by ON cases(finalized_by);
+CREATE INDEX IF NOT EXISTS idx_cases_assigned_to ON cases(assigned_to);
+"""
+# v7 (v0.34): the laboratory's register – lab_* tables (see lab.py) and users.lab (see auth.py)
 _V3_COLUMNS = (("cases", "created_by", "TEXT"), ("cases", "updated_by", "TEXT"), ("cases", "finalized_by", "TEXT"),
                ("cases", "prepared_by", "TEXT"), ("audit", "user", "TEXT"), ("audit", "reason", "TEXT"))
 
@@ -176,8 +186,13 @@ class CaseDB:
         self.protocols = protocols or {}
         self.variables, self.mapping = V.build(self.protocols, V.load_overrides(data_dir)) if self.protocols \
             else ({}, {})
+        self.upgrade(backup_first=existed)
+
+    def upgrade(self, backup_first: bool = False) -> None:
+        """Brings the open database up to SCHEMA_VERSION. Runs at every start and after a backup was restored
+        into the open database (a copy made by an older version has the older layout)."""
         version = self.conn.execute("PRAGMA user_version").fetchone()[0]
-        if version < SCHEMA_VERSION and existed and self.count():
+        if version < SCHEMA_VERSION and backup_first and self.count():
             self.backup(f"pre-v{SCHEMA_VERSION}")
         if version < 2:
             self.conn.executescript(SCHEMA_V2)
@@ -196,8 +211,25 @@ class CaseDB:
             for table, col, typ in _V5_COLUMNS:
                 if col not in {r[1] for r in self.conn.execute(f"PRAGMA table_info({table})")}:
                     self.conn.execute(f"ALTER TABLE {table} ADD COLUMN {col} {typ}")
+        if version < 6:
+            for table, col, typ in _V6_COLUMNS:
+                if col not in {r[1] for r in self.conn.execute(f"PRAGMA table_info({table})")}:
+                    self.conn.execute(f"ALTER TABLE {table} ADD COLUMN {col} {typ}")
+            self.conn.executescript(SCHEMA_V6)
         from .auth import Users
         self.users = Users(self.conn)
+        if version < 6:
+            # existing cases go to whoever signed them; unsigned ones to the pathologist who entered them or,
+            # for a resident's draft, to the pathologist who last worked on it
+            is_pathologist = ("(SELECT u.username FROM users u WHERE u.username = cases.{} AND"
+                              " u.role IN ('admin', 'pathologist'))")
+            self.conn.execute(
+                f"UPDATE cases SET assigned_to = COALESCE(finalized_by, {is_pathologist.format('created_by')},"
+                f" {is_pathologist.format('updated_by')}) WHERE assigned_to IS NULL")
+        from .lab import Lab
+        self.lab = Lab(self.conn)
+        if version < 7:                 # the laboratory's register with the analyses of both laboratories
+            self.lab.create_tables(seed=True)
         if version < SCHEMA_VERSION:
             self.conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
             self.conn.commit()
@@ -214,6 +246,7 @@ class CaseDB:
         self.conn = storage.connect(self.path, self.key)
         self.conn.execute("PRAGMA foreign_keys = ON")
         self.users.conn = self.conn
+        self.lab.conn = self.conn
 
     # ---------------------------------------------------------------- maintenance
     def _drop_patient_names(self) -> None:
@@ -327,7 +360,8 @@ class CaseDB:
     def save(self, case_id: int | None, meta: dict, protocol, answers: dict,
              report_text: str, status: str = "draft", user=None, expected_rev: int | None = None) -> int:
         """user: auth.User of whoever saves; a resident's save marks the case as prepared by them,
-        a final save records who signed it.
+        a final save records who signed it. meta["assigned_to"] (when given) is the username of the
+        pathologist the case is assigned to – together with whoever entered it, he sees the case.
         expected_rev: revision the editor loaded – if someone else saved the case in the meantime, or holds
         its lock, nothing is written and ConflictError is raised (shared database)."""
         now = _now()
@@ -356,13 +390,20 @@ class CaseDB:
                     raise ConflictError(self._conflict_reason(case_id, user))
             if user is not None and user.role == "resident":
                 self.conn.execute("UPDATE cases SET prepared_by=? WHERE id=?", (uname, case_id))
-            if status == "final":
-                self.conn.execute("UPDATE cases SET finalized_by=? WHERE id=?", (uname, case_id))
+            if "assigned_to" in meta:
+                self.conn.execute("UPDATE cases SET assigned_to=? WHERE id=?", (meta["assigned_to"] or None, case_id))
+            if status == "final":                  # whoever signs is the pathologist of the case
+                self.conn.execute("UPDATE cases SET finalized_by=?, assigned_to=COALESCE(?, assigned_to) WHERE id=?",
+                                  (uname, uname, case_id))
             if protocol.id not in self.protocols:
                 self.protocols[protocol.id] = protocol
             self._index_case(case_id, protocol.id, answers, {**data, "report_text": report_text})
             self.conn.execute("INSERT INTO audit (case_id, at, action, snapshot, user) VALUES (?,?,?,?,?)",
                               (case_id, now, "finalize" if status == "final" else "save", blob, uname))
+            # the laboratory's orders of this case follow a corrected PH number, patient ID, organ or pathologist
+            number, patient, doctor = ((data[k] or "").strip() for k in FIELDS)
+            self.lab.case_changed(case_id, case_number=number, patient_id=patient, organ=organ_name(protocol),
+                                  pathologist=doctor, pathologist_user=meta.get("assigned_to") or None, user=user)
         return case_id
 
     def _conflict_reason(self, case_id: int, user=None) -> str:
@@ -387,9 +428,21 @@ class CaseDB:
                               (case_id, _now(), "reopen", user.username if user else None, reason))
 
     def same_case_number(self, case_number: str, exclude: int | None = None) -> list[dict]:
-        rows = self.conn.execute("SELECT id, protocol_id, status, created_by FROM cases WHERE case_number=?"
-                                 " AND id IS NOT ?", (case_number.strip(), exclude))
+        rows = self.conn.execute("SELECT id, protocol_id, status, created_by, prepared_by, finalized_by, assigned_to"
+                                 " FROM cases WHERE case_number=? AND id IS NOT ?", (case_number.strip(), exclude))
         return [dict(r) for r in rows]
+
+    # ---------------------------------------------------------------- own cases (v0.33)
+    @staticmethod
+    def _own(user, prefix: str = "") -> tuple[str, list]:
+        """SQL condition (and its arguments) that keeps only the cases the user may see; empty for the
+        administrator and when there are no users (see auth.sees_case). prefix: table alias with the dot
+        ("c.") when the cases table is joined."""
+        from .auth import OWNER_COLUMNS
+        if user is None or user.can("see_all"):
+            return "", []
+        return ("(" + " OR ".join(f"{prefix}{c}=?" for c in OWNER_COLUMNS) + ")",
+                [user.username] * len(OWNER_COLUMNS))
 
     # ---------------------------------------------------------------- addenda and amended reports (v0.20)
     def add_addendum(self, case_id: int, text: str, user, signature: str, kind: str = "addendum",
@@ -455,15 +508,21 @@ class CaseDB:
         c = self.conn.execute("SELECT report_text FROM cases WHERE id=?", (case_id,)).fetchone()
         return compose_report(c[0] if c else "", self.addenda(case_id))
 
-    def patient_cases(self, patient_id: str, exclude: int | None = None) -> list[dict]:
-        """Other cases of the same patient, newest first (biopsy before resection, earlier tumours)."""
+    def patient_cases(self, patient_id: str, exclude: int | None = None, user=None) -> list[dict]:
+        """Other cases of the same patient, newest first (biopsy before resection, earlier tumours).
+        With a user: his own cases (own = 1) and the SIGNED reports of colleagues for that patient (own = 0),
+        which are only read – the window does not open them. The administrator sees all as his own."""
         if not (patient_id or "").strip():
             return []
+        own, own_args = self._own(user)
+        mine = f"CASE WHEN {own} THEN 1 ELSE 0 END" if own else "1"
+        seen = f" AND ({own} OR status='final')" if own else ""
         rows = self.conn.execute(
-            "SELECT id, case_number, protocol_id, status, created_at, finalized_at, finalized_by, report_text,"
-            " (SELECT COUNT(*) FROM addenda a WHERE a.case_id = cases.id) AS n_addenda"
-            " FROM cases WHERE patient_id=? AND id IS NOT ? ORDER BY COALESCE(finalized_at, created_at) DESC",
-            (patient_id.strip(), exclude))
+            "SELECT id, case_number, protocol_id, status, created_at, finalized_at, finalized_by, pathologist,"
+            " report_text, (SELECT COUNT(*) FROM addenda a WHERE a.case_id = cases.id) AS n_addenda,"
+            f" {mine} AS own FROM cases WHERE patient_id=? AND id IS NOT ?{seen}"
+            " ORDER BY COALESCE(finalized_at, created_at) DESC",
+            (*own_args, patient_id.strip(), exclude, *own_args))
         return [dict(r) for r in rows]
 
     # ---------------------------------------------------------------- case locks (shared database)
@@ -542,6 +601,7 @@ class CaseDB:
             self.conn.execute("DELETE FROM report_versions WHERE case_id=?", (case_id,))
             self.conn.execute("DELETE FROM case_values WHERE case_id=?", (case_id,))
             self.conn.execute("DELETE FROM report_fts WHERE rowid=?", (case_id,))
+            self.lab.case_deleted(case_id, user)        # orders the laboratory has not taken are cancelled
             self.conn.execute("DELETE FROM cases WHERE id=?", (case_id,))
             self.conn.execute("INSERT INTO audit (case_id, at, action, user) VALUES (?,?,?,?)",
                               (case_id, _now(), "delete", user.username if user else None))
@@ -572,15 +632,19 @@ class CaseDB:
                                  (*ids, limit))
         return [dict(r) for r in rows]
 
-    def quick_search(self, text: str = "", limit: int = 500) -> list[dict]:
+    def quick_search(self, text: str = "", limit: int = 500, user=None) -> list[dict]:
         """Case list on the left (v0.32): only PH protocol number, hospital patient ID or organ.
         Organ matches the protocol's organ (title before "–") or organ system, without diacritics
         ("zeludac" finds "Želudac – karcinom"). The report text is not searched here (that is the
-        administrator's Pretraga)."""
+        administrator's Pretraga).
+        user (v0.33): the list holds only the cases that user may see – own cases for a pathologist
+        or resident, all for the administrator (and when no user is given)."""
         text = text.strip()
         cols = "id, case_number, patient_id, protocol_id, status, updated_at, finalized_by"
+        own, own_args = self._own(user)
         if not text:
-            rows = self.conn.execute(f"SELECT {cols} FROM cases ORDER BY updated_at DESC LIMIT ?", (limit,))
+            rows = self.conn.execute(f"SELECT {cols} FROM cases{' WHERE ' + own if own else ''}"
+                                     " ORDER BY updated_at DESC LIMIT ?", (*own_args, limit))
             return [dict(r) for r in rows]
         likes = {f"%{text}%"}
         if re.fullmatch(r"\d+\s*[-_]\s*\d+", text):          # 1234-26 is the same case as 1234/26
@@ -591,6 +655,8 @@ class CaseDB:
         if organs:
             where += f" OR protocol_id IN ({','.join('?' * len(organs))})"
             args += organs
+        if own:
+            where, args = f"({where}) AND {own}", args + own_args
         rows = self.conn.execute(f"SELECT {cols} FROM cases WHERE {where} ORDER BY updated_at DESC LIMIT ?",
                                  (*args, limit))
         return [dict(r) for r in rows]
@@ -693,6 +759,11 @@ def fold(text: str) -> str:
     import unicodedata
     text = text.lower().replace("đ", "d")
     return "".join(ch for ch in unicodedata.normalize("NFKD", text) if not unicodedata.combining(ch))
+
+
+def organ_name(protocol) -> str:
+    """The organ of a protocol: its title before "–" („Dojka – invazivni karcinom” → „Dojka”)."""
+    return (getattr(protocol, "title", "") or "").split("–")[0].strip()
 
 
 def organ_protocols(protocols: dict, text: str) -> list[str]:

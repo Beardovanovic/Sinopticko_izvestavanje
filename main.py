@@ -190,7 +190,12 @@ def main():
     user = sign_in(db.users, db)
     if user is None:
         return 0
-    win = MainWindow(protocols, db, user, BackupManager(db, active=cfg.server), config=cfg)
+    backups = BackupManager(db, active=cfg.server)
+    if user.role == "technician":                    # the laboratory environment: the board is the whole program
+        from sinoptik.ui.lab_window import LabWindow
+        win = LabWindow(db, user, standalone=True, backups=backups)
+    else:
+        win = MainWindow(protocols, db, user, backups, config=cfg)
     win.show()
     return app.exec()
 

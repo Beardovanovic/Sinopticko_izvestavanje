@@ -172,6 +172,7 @@ class SlidePanel(QWidget):
     count_changed = Signal(int)
     change_folder = Signal()
     show_unassigned = Signal()
+    can_configure = True          # False: the signed-in user may not change the folder (administrator only)
     reassign = Signal(str)                    # folder name
 
     def __init__(self, parent=None, cache_dir: Path | None = None):
@@ -244,7 +245,9 @@ class SlidePanel(QWidget):
         self._token += 1
         self.view.clear()
         if not self.root:
-            self._state("Folder skeniranih preparata nije podešen (Podešavanja → Folder skeniranih preparata…).")
+            self._state("Folder skeniranih preparata nije podešen "
+                        + ("(Podešavanja → Folder skeniranih preparata…)." if self.can_configure
+                           else "– podešava ga administrator."))
             return
         if self.index is None:
             self._state("")

@@ -24,6 +24,116 @@ git switch -c moja-grana origin/release/v0.5
   izveštaja kao i svaka druga stavka.
 - Tumorski protokoli i dalje imaju ICD-O-3 / MKB-10 kao do sada. Baza se ne menja.
 
+## v0.35.0 — Ex tempore analiza: dva broja za isti materijal (2026-11-26)
+
+- **Ex tempore** je novo polje pored broja slučaja. Kada je uključeno, taj broj (nnnn/yy) je ex tempore
+  (frozen section) preparat, a ostatak materijala se redovno histološki obrađuje pod sledećim brojem
+  (nnnn+1/yy). Sledeći broj se računa sam i piše se kao uneti broj (0812/26 → 0813/26).
+- Dugme **„Redovna obrada: nnnn+1/yy →”** otvara slučaj ostatka materijala, a ako još nije unet, započinje ga
+  sa istim ID-om pacijenta i istim patologom. U slučaju nnnn+1/yy dugme **„Ex tempore: nnnn/yy →”** vraća na
+  ex tempore broj.
+- Izveštaji navode drugi broj: u ex tempore nalazu „Ex tempore analiza (frozen section). Ostatak materijala se
+  redovno histološki obrađuje pod brojem nnnn+1/yy.”, a u redovnom „Deo materijala je upućen na ex tempore
+  analizu pod brojem nnnn/yy.”
+- Broj koji je već redovni deo drugog ex tempore ne može da bude ex tempore (program upozori i ne čuva).
+- Kad je potpisan izveštaj bilo kog od dva broja, veza ostaje: polje Ex tempore se više ne isključuje, jer
+  potpisani tekst navodi drugi broj. Pre potpisa veza može da se ukloni.
+- Preparati sa oznakom 0EXTn ostaju pod ex tempore brojem i panel „Preparati” ih nalazi kao i do sada.
+- Veza se čuva u istoj bazi, u novoj tabeli; broj šeme baze se ne menja.
+## v0.34.0 — Laboratorija: narudžbenice za dodatnu obradu materijala (2026-11-26)
+
+- **Drugo radno okruženje: Laboratorija.** Lekar iz prozora sa nalazima naručuje dodatnu obradu materijala od
+  Imunolaba ili Histolaba, tehničar narudžbenice vodi na tabli svoje laboratorije, a lekar u svakom trenutku vidi
+  dokle se stiglo i kada se očekuje završetak. Opis rada je u README-u („Laboratorija”).
+- **Četvrti nivo naloga: Laboratorijski tehničar.** Nalog se vezuje za laboratoriju (Imunolab, Histolab ili obe;
+  Podešavanja → Korisnici). Tehničar posle prijave dobija tablu laboratorije umesto prozora sa nalazima i nalaze
+  ne vidi. Administrator istu tablu otvara iz menija „Laboratorija”.
+- **Koja laboratorija šta radi.** Imunolab: Imunohistohemija, Kalup(i) na uvid, Prekalupljivanje. Histolab:
+  Kalup(i) na uvid, Prekalupljivanje, Dodatno sečenje – nastaviti niz, Dodatno sečenje – n nivoa (dubine na po
+  50 µm), Doneti rezervu nnnn/yy na uvid, Doneti rezervu nnnn/yy i spremiti kasetice. Svaka analiza pripada jednoj
+  laboratoriji, pa su „Kalup(i) na uvid” i „Prekalupljivanje” u meniju lekara po dve stavke (jedna za Imunolab,
+  jedna za Histolab), a karticu vidi samo laboratorija kojoj je narudžbenica upućena.
+- **Tabla laboratorije – tri kolone.** *Naručene*: žute kartice sa imenom patologa na vrhu, PH brojem, organom,
+  kalupom, ID-jem pacijenta, analizom (antitela su numerisana) i vremenom naručivanja. *U radu*: kartica postaje
+  bela i dobija ime tehničara koji ju je preuzeo, vreme preuzimanja i predviđeni završetak – za imunohistohemiju
+  tura i datum, za ostalo „danas” ili „sutra” i vreme. *Završeni preanalitički procesi*: zelena kartica sa imenom
+  tehničara koji je završio i vremenom predaje patologu. Dugmad: „Preuzmi”, „Predviđeno vreme…”, „Završeno i
+  predato”; pod „Još” su „Vrati u naručene” i „Nije moguće…” (uz razlog, koji patolog vidi).
+- Tabla se osvežava sama na 20 sekundi. Završene kartice su za današnji dan; raniji dan se bira datumom, a kartice
+  jednog slučaja ili pacijenta nalaze se po PH broju ili ID-ju pacijenta bez obzira na dan. Posle 15 minuta bez
+  aktivnosti tabla se zaključava, ali ostaje vidljiva i dalje se osvežava; dugmad rade posle prijave, pa sledeći
+  tehničar radi pod svojim imenom.
+- **„Dodatna obrada materijala” kod lekara.** Traka odmah ispod trake alata, iznad obrasca: meni svih analiza sa
+  imenom laboratorije, uz analizu kalup, broj nivoa ili broj slučaja čija se rezerva traži. Za imunohistohemiju
+  meniji numerisani 1, 2, 3… („+” dodaje sledeći, do 100 antitela u jednoj narudžbenici); kucanjem se spisak
+  sužava, a antitelo koje nije trenutno dostupno je sivo i ne može da se naruči. Desno su narudžbenice otvorenog
+  slučaja sa stanjem i predviđenim vremenom. Novi slučaj se sam sačuva pre slanja prve narudžbenice.
+- **Slanje: elektronski ili i na papiru.** Pri slanju program pita da li narudžbenica ide samo elektronski ili se
+  i štampa na mrežnom štampaču laboratorije kojoj je upućena. Štampače podešava administrator (Podešavanja →
+  Štampači laboratorija: naziv za sve računare i, po potrebi, drugi naziv samo za jedan računar). Ako štampa ne
+  uspe, narudžbenica je ipak kod laboratorije, a program kaže da nedostaje samo papir.
+- **Lekar na specijalizaciji predlaže, patolog potvrđuje.** Predlog laboratorija ne vidi dok ga patolog slučaja
+  ne potvrdi („Potvrdi i pošalji”); patolog može i da ga izmeni ili odbije, a lekar koji ga je napravio da ga
+  izmeni ili povuče. Dugme „Laboratorija” na traci alata pokazuje koliko predloga čeka patologa, npr.
+  „Laboratorija (2)”, i otvara pregled svih njegovih narudžbenica (administrator vidi sve).
+- **Analize i antitela vodi laboratorija.** Sa table: „Analize…” (nova analiza za svoju laboratoriju, uklanjanje
+  iz ponude i vraćanje) i, za Imunolab, „Antitela…” – novo antitelo, „Nije trenutno dostupno” kada se potroše
+  reagensi i „Dostupno” kada stignu. Spisak antitela se unosi ručno (jedno po jedno ili nalepljen spisak) ili se
+  **uvozi iz tekstualnog fajla ili iz Excela** (.txt, .csv, .xlsx); pre dodavanja program prikazuje šta je našao u
+  fajlu i šta će sa svakim nazivom biti. Broj antitela nije ograničen.
+- **Evidencija laboratorije** (administrator; „Laboratorija” → „Evidencija laboratorije (Excel)…”): jedan red po
+  narudžbenici za izabrani period – ID pacijenta, PH broj, patolog, organ, kalup, po jedna kolona za svaku analizu,
+  podaci sa kartice (ko je i kada naručio, preuzeo i završio, predviđeno vreme, stanje) i na kraju po jedna kolona
+  za svako antitelo. Izvoz u Excel.
+- **Dva računara, ista narudžbenica.** Karticu preuzima samo jedan tehničar; drugi dobija poruku ko ju je uzeo.
+  Radnja sa kartice koja je u međuvremenu promenjena na drugom računaru se ne izvršava, nego program pokaže novo
+  stanje. Patolog potvrđuje predlog onakav kakav vidi: ako je u međuvremenu izmenjen, program ga prvo pokaže
+  ponovo. Narudžbenica se otkazuje samo dok je laboratorija nije preuzela.
+- Kada se u slučaju ispravi PH broj, ID pacijenta ili organ, ispravka prelazi i na njegove narudžbenice. Brisanje
+  slučaja otkazuje narudžbenice koje laboratorija još nije preuzela; kartice u radu i završene ostaju.
+- **Baza: šema 7.** Evidencija laboratorije je u istoj šifrovanoj datoteci kao nalazi, u posebnim tabelama
+  (`lab_*`), i ulazi u iste rezervne kopije. **Sve računare ažurirati zajedno:** starija verzija ne otvara bazu
+  koju je nadogradila nova. Program pre nadogradnje sam pravi kopiju baze (`sinoptik_pre-v7_<datum>.db`).
+- Prenosiva verzija: provera paketa sada proverava i štampu (narudžbenica u PDF).
+
+## v0.33.0 — Nivoi naloga: svako vidi svoje slučajeve (2026-11-25)
+
+- **Tri nivoa naloga:** Administrator (sve), Patolog i Lekar na specijalizaciji (raniji „Specijalizant”).
+  Nivo „Samo čitanje” je ukinut; nalog koji ga još ima može da se prijavi, ali ne vidi slučajeve dok mu
+  administrator ne dodeli drugi nivo. Tabela prava je u README-u („Korisnici i rezervne kopije”).
+- **Svako vidi samo svoje slučajeve.** Patolog i lekar na specijalizaciji u listi levo i pri otvaranju vide
+  samo slučajeve koje su uneli, pripremili ili potpisali, ili koji su im dodeljeni. Administrator vidi sve.
+- **Raniji nalazi istog pacijenta.** U kartici „Pacijent” patolog i lekar na specijalizaciji, uz svoje
+  slučajeve, vide i potpisane nalaze kolega za istog pacijenta (isti ID pacijenta). Takav nalaz nosi ime
+  patologa koji ga je potpisao i oznaku „samo čitanje”: tekst se čita ispod liste, a slučaj se ne otvara i ne
+  menja. Nacrti kolega se ne vide.
+- **Polje „Patolog” je lista patologa** (ranije ime prijavljenog korisnika). Novi slučaj patologa je odmah
+  njegov. Lekar na specijalizaciji bira patologa koji će potpisati, pa ga i taj patolog vidi u svojoj listi; dok
+  patolog nije izabran, slučaj vide samo on i administrator, a program na to podseti pri čuvanju. Ko potpiše
+  izveštaj postaje patolog slučaja. Patolog može slučaj da preda kolegi; ako ga posle toga više ne bi video,
+  program prvo pita.
+- **Potpisan izveštaj – rok od 3 dana.** „Izmeni izveštaj” patolog koristi samo za izveštaj koji je sam
+  potpisao, najkasnije 3 dana (72 sata) posle potpisa; traka iznad obrasca pokazuje do kada. Posle toga izmenu
+  otvara administrator (uz razlog), a patolog je unosi i ponovo potpisuje. „Dodatak” nema rok.
+- **Izvoz** (JSON, HL7, registar za rak za otvoreni slučaj): administrator i patolog; lekar na specijalizaciji
+  nema dugme „Izvoz”. **Registar za rak – period** (slučajevi svih patologa): samo administrator.
+- **Brisanje slučaja:** administrator; patolog samo slučaj koji nikad nije potpisan (ni dok je potpisan izveštaj
+  otvoren za izmenu); lekar na specijalizaciji ne briše.
+- **Podešavanja** (folder CAP protokola, rezervne kopije, folderi fotografija i preparata, program za preparate,
+  provera i dijagnostika, poređenje modela za diktiranje, korisnici, baza): samo administrator. Ostali ne vide
+  dugme „Podešavanja” ni dugmad za promenu foldera u panelima Fotografije i Preparati. Verzija programa se zato
+  sada vidi i u meniju korisnika (gore desno).
+- Kada broj slučaja već postoji kod drugog korisnika, program kaže kod koga (ne i šta je u slučaju) i upućuje
+  da se slučaj dodeli u polju „Patolog”.
+- **Baza: šema 6** (kolona `cases.assigned_to` i indeksi po korisniku). Pri nadogradnji se postojeći slučajevi
+  dodeljuju onome ko ih je potpisao, a nepotpisani patologu koji ih je uneo. Nacrte lekara na specijalizaciji
+  koji nemaju patologa vidi administrator i dodeljuje ih u polju „Patolog”. **Sve računare ažurirati zajedno:**
+  starija verzija ne otvara bazu koju je nadogradila nova. Program pre nadogradnje sam pravi kopiju baze.
+  Kada se vrati rezervna kopija napravljena starijom verzijom, baza se sada nadograđuje odmah (ranije tek pri
+  sledećem pokretanju programa).
+- Ograničenja po nivoima sprovodi program; od pristupa samoj datoteci baze i dalje štite prava na folderu i
+  šifrovanje.
+
 ## v0.32.0 — Uža pretraga i bez ličnih podataka (2026-11-25)
 
 - **Pretraga liste slučajeva** (levo, iznad liste) traži samo po **broju patohistološkog protokola**

@@ -1,5 +1,13 @@
 """Users, passwords and permissions (no Qt here, so it can be tested on its own).
 
+Account levels (v0.33): administrator – everything; pathologist – creates, signs and exports, sees only own
+cases and may change a report he signed for REOPEN_DAYS days; resident (lekar na specijalizaciji) – as the
+pathologist, but cannot sign or export. "Own" case = created, prepared or signed by the user, or assigned
+to him as the pathologist (cases.assigned_to).
+
+Laboratory technician (v0.34): works in the second environment (the laboratory board, sinoptik/lab.py) and
+sees no reports at all; the account is bound to a laboratory – Imunolab, Histolab or both (users.lab).
+
 Passwords are stored only as salted scrypt hashes (Python standard library). At least 10 characters;
 5 wrong attempts lock the account for 5 minutes; new users and reset passwords must be changed at
 the first sign-in. Windows sign-in: a user linked to a Windows account is signed in without the
@@ -21,20 +29,38 @@ MAX_ATTEMPTS = 5
 LOCK_MINUTES = 5
 AUTO_LOCK_MINUTES = 15
 
-ROLES = {"admin": "Administrator", "pathologist": "Patolog", "resident": "Specijalizant",
-         "readonly": "Samo čitanje"}
+ROLES = {"admin": "Administrator", "pathologist": "Patolog", "resident": "Lekar na specijalizaciji",
+         "technician": "Laboratorijski tehničar"}
+LAB_ROLE = "technician"       # this level opens the laboratory environment instead of the reporting one
+USER_LABS = {"imuno": "Imunolab", "histo": "Histolab", "both": "Imunolab i Histolab"}
+# Levels that are no longer offered (v0.33). An account that still has one can sign in, sees no cases and
+# changes nothing until the administrator gives it one of the levels above.
+RETIRED_ROLES = {"readonly": "Samo čitanje (ukinuto)"}
+REOPEN_DAYS = 3               # a pathologist may change a report he signed for this many days
 
-# action -> roles allowed; "reopen_own" = pathologist may reopen cases they finalized
+# action -> roles allowed
 PERMISSIONS = {
     "read": {"admin", "pathologist", "resident", "readonly"},
     "edit": {"admin", "pathologist", "resident"},
     "finalize": {"admin", "pathologist"},
-    "reopen": {"admin"},
-    "reopen_own": {"pathologist"},
-    "delete": {"admin"},
+    "reopen": {"admin"},                  # change a signed report at any time
+    "reopen_own": {"pathologist"},        # own signature, up to REOPEN_DAYS days after signing (may_reopen)
+    "delete": {"admin", "pathologist"},   # a case that was never signed
+    "delete_final": {"admin"},            # a signed case, also while it is being amended
+    "export": {"admin", "pathologist"},   # Izvoz: JSON, HL7, cancer registry message of the open case
+    "registry": {"admin"},                # cancer registry file for a period (all pathologists' cases)
+    "see_all": {"admin"},                 # everyone else sees only own cases (sees_case)
+    "settings": {"admin"},                # Podešavanja: folders, backups, diagnostics, dictation models
     "manage": {"admin"},
     "search": {"admin"},          # Pretraga (variables, report text, export): administrator only (v0.32)
+    # laboratory orders (v0.34)
+    "lab_order": {"admin", "pathologist"},     # sends an order to the laboratory, confirms a resident's proposal
+    "lab_propose": {"resident"},               # proposes; the laboratory gets it when a pathologist confirms
+    "lab_work": {"admin", "technician"},       # the laboratory board: takes over, predicts, finishes
+    "lab_catalog": {"admin", "technician"},    # the lists of analyses and antibodies
+    "lab_registry": {"admin"},                 # the register (Excel) and the laboratories' printers
 }
+OWNER_COLUMNS = ("created_by", "prepared_by", "finalized_by", "assigned_to")
 
 USERS_SCHEMA = """
 CREATE TABLE IF NOT EXISTS users (
@@ -50,7 +76,8 @@ CREATE TABLE IF NOT EXISTS users (
     failed_attempts INTEGER NOT NULL DEFAULT 0,
     locked_until    TEXT,
     last_signin     TEXT,
-    created_at      TEXT NOT NULL
+    created_at      TEXT NOT NULL,
+    lab             TEXT                  -- laboratory technician: imuno | histo | both (v0.34)
 );
 """
 
@@ -65,6 +92,7 @@ class User:
     windows_account: str
     active: bool
     must_change: bool
+    lab: str = ""                 # laboratory technician: imuno | histo | both
 
     @property
     def display(self) -> str:
@@ -72,7 +100,14 @@ class User:
 
     @property
     def role_label(self) -> str:
-        return ROLES.get(self.role, self.role)
+        return ROLES.get(self.role) or RETIRED_ROLES.get(self.role, self.role)
+
+    @property
+    def level_label(self) -> str:
+        """The level with the technician's laboratory: „Laboratorijski tehničar (Imunolab)”."""
+        if self.role == LAB_ROLE and self.lab in USER_LABS:
+            return f"{self.role_label} ({USER_LABS[self.lab]})"
+        return self.role_label
 
     def can(self, action: str) -> bool:
         return self.role in PERMISSIONS.get(action, set())
@@ -80,6 +115,36 @@ class User:
 
 class AuthError(Exception):
     pass
+
+
+# ---------------------------------------------------------------- rules that depend on the case
+def sees_case(user: User | None, case) -> bool:
+    """Whether the user may see (list, open) the case. No users at all (tests, single-user use without
+    sign-in): everything. `case` is a row or dict with the OWNER_COLUMNS."""
+    if user is None or user.can("see_all"):
+        return True
+    return any((case[c] if c in case.keys() else None) == user.username for c in OWNER_COLUMNS)
+
+
+def reopen_deadline(finalized_at: str | None) -> datetime | None:
+    """Until when the pathologist who signed may change the report himself."""
+    try:
+        return datetime.fromisoformat(finalized_at) + timedelta(days=REOPEN_DAYS) if finalized_at else None
+    except ValueError:
+        return None
+
+
+def may_reopen(user: User | None, finalized_by: str | None, finalized_at: str | None,
+               now: datetime | None = None) -> bool:
+    """„Izmeni izveštaj”: the administrator always; a pathologist only for a report he signed himself,
+    up to REOPEN_DAYS days after the signature. After that the administrator changes it, or the
+    pathologist adds a signed addendum."""
+    if user is None or user.can("reopen"):
+        return True
+    if not user.can("reopen_own") or not finalized_by or finalized_by != user.username:
+        return False
+    limit = reopen_deadline(finalized_at)
+    return limit is not None and (now or _now()) <= limit
 
 
 # ---------------------------------------------------------------- passwords
@@ -121,18 +186,38 @@ class Users:
     def __init__(self, conn: sqlite3.Connection):
         self.conn = conn
         conn.executescript(USERS_SCHEMA)
+        if "lab" not in {r[1] for r in conn.execute("PRAGMA table_info(users)")}:      # a database from before v0.34
+            try:
+                conn.execute("ALTER TABLE users ADD COLUMN lab TEXT")
+                conn.commit()
+            except sqlite3.Error:           # another PC added it at the same moment
+                if "lab" not in {r[1] for r in conn.execute("PRAGMA table_info(users)")}:
+                    raise
 
     def _row(self, r) -> User | None:
         if r is None:
             return None
         return User(r["id"], r["username"], r["full_name"], r["title"] or "", r["role"],
-                    r["windows_account"] or "", bool(r["active"]), bool(r["must_change"]))
+                    r["windows_account"] or "", bool(r["active"]), bool(r["must_change"]), r["lab"] or "")
+
+    @staticmethod
+    def _lab_of(role: str, lab: str | None) -> str | None:
+        """Only a laboratory technician has a laboratory, and he must have one."""
+        if role != LAB_ROLE:
+            return None
+        if lab not in USER_LABS:
+            raise AuthError("Izaberite laboratoriju tehničara: Imunolab, Histolab ili obe.")
+        return lab
 
     def count(self) -> int:
         return self.conn.execute("SELECT COUNT(*) FROM users").fetchone()[0]
 
     def all(self) -> list[User]:
         return [self._row(r) for r in self.conn.execute("SELECT * FROM users ORDER BY active DESC, full_name")]
+
+    def signers(self) -> list[User]:
+        """Active users who can sign a report – the pick list of the „Patolog” field."""
+        return [u for u in self.all() if u.active and u.can("finalize")]
 
     def get(self, username: str) -> User | None:
         return self._row(self.conn.execute("SELECT * FROM users WHERE username=?", (username,)).fetchone())
@@ -147,32 +232,35 @@ class Users:
             "SELECT * FROM users WHERE windows_account=? AND active=1", (account,)).fetchone())
 
     def create(self, username: str, full_name: str, role: str, password: str, title: str = "",
-               windows_account: str = "", must_change: bool = True) -> User:
+               windows_account: str = "", must_change: bool = True, lab: str | None = None) -> User:
         username = username.strip()
         if not username or not full_name.strip():
             raise AuthError("Korisničko ime i ime i prezime su obavezni.")
         if role not in ROLES:
             raise AuthError(f"Nepoznata uloga: {role}")
+        lab = self._lab_of(role, lab)
         check_password_rules(password)
         if self.get(username):
             raise AuthError(f"Korisnik „{username}” već postoji.")
         with self.conn:
             cur = self.conn.execute(
                 "INSERT INTO users (username, full_name, title, role, password_hash, windows_account, must_change,"
-                " created_at) VALUES (?,?,?,?,?,?,?,?)",
+                " created_at, lab) VALUES (?,?,?,?,?,?,?,?,?)",
                 (username, full_name.strip(), title.strip(), role, hash_password(password),
-                 windows_account.strip() or None, int(must_change), _now().isoformat()))
+                 windows_account.strip() or None, int(must_change), _now().isoformat(), lab))
         return self.by_id(cur.lastrowid)
 
     def update(self, user_id: int, **fields) -> None:
-        allowed = {"full_name", "title", "role", "windows_account", "active"}
+        allowed = {"full_name", "title", "role", "windows_account", "active", "lab"}
         sets = {k: v for k, v in fields.items() if k in allowed}
-        if "role" in sets and sets["role"] not in ROLES:
-            raise AuthError(f"Nepoznata uloga: {sets['role']}")
+        me = self.by_id(user_id)
+        if "role" in sets and sets["role"] not in ROLES and not (me and sets["role"] == me.role):
+            raise AuthError(f"Nepoznata uloga: {sets['role']}")      # a retired level may only stay as it is
+        if "role" in sets or "lab" in sets:        # the laboratory goes with the technician's level, and only with it
+            sets["lab"] = self._lab_of(sets.get("role", me.role if me else ""), sets.get("lab", me.lab if me else None))
         if ("role" in sets and sets["role"] != "admin") or sets.get("active") in (0, False):
             others = self.conn.execute("SELECT COUNT(*) FROM users WHERE role='admin' AND active=1 AND id!=?",
                                        (user_id,)).fetchone()[0]
-            me = self.by_id(user_id)
             if me and me.role == "admin" and me.active and others == 0:
                 raise AuthError("Mora postojati bar jedan aktivan administrator.")
         if not sets:

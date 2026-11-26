@@ -4,7 +4,7 @@ Desktop aplikacija za sinoptičko izveštavanje u patologiji tumora, zasnovana n
 protokolima College of American Pathologists (CAP). Interfejs i izveštaji su na
 srpskom jeziku (latinica).
 
-**Verzija 0.29.0** — pregled promena po verzijama: [CHANGELOG.md](CHANGELOG.md).
+**Verzija 0.34.0** — pregled promena po verzijama: [CHANGELOG.md](CHANGELOG.md).
 
 Aplikacija sadrži **107 protokola** – ceo aktuelni CAP katalog (resekcije, biopsije, biomarker šabloni i obdukcija).
 
@@ -95,6 +95,9 @@ Podaci se čuvaju lokalno u `%APPDATA%\IOV\Sinoptik\sinoptik.db` (SQLite). Imena
 - Pregled izveštaja uživo; **Kopiraj izveštaj** stavlja tekst u clipboard za unos u LIS.
 - Baza slučajeva sa pretragom, statusima nacrt / finalizovan, ponovnim otvaranjem i evidencijom izmena (tabela `audit`).
 - Izvoz u **JSON** (struktuirani podaci za istraživanje/registar) i **HL7 v2.5.1 ORU^R01**.
+- **Laboratorija** (od v0.34): narudžbenice za dodatnu obradu materijala (imunohistohemija, dodatno sečenje,
+  prekalupljivanje, kalup i rezerva na uvid), tabla laboratorije sa tri kolone i evidencija sa izvozom u Excel –
+  vidi [Laboratorija](#laboratorija).
 
 ## Struktura
 
@@ -103,10 +106,12 @@ main.py                      pokretanje, stil
 sinoptik/engine.py           učitavanje protokola, uslovi, validacija, tekst izveštaja
 sinoptik/calculators.py      predlozi (gradus, pT, pN, MMR) i pTNM zbir
 sinoptik/db.py               SQLite baza (zaključavanje slučajeva, provera revizije)
+sinoptik/auth.py             korisnici, nivoi naloga i prava
+sinoptik/lab.py              evidencija laboratorije: analize, antitela, narudžbenice, tabla, izvoz, uvoz spiska
 sinoptik/storage.py          gde je baza (sinoptik.ini), šifrovanje (SQLCipher), ključ
 sinoptik/backup.py           rezervne kopije
 sinoptik/export.py           JSON i HL7
-sinoptik/ui/                 PySide6 (Qt) interfejs
+sinoptik/ui/                 PySide6 (Qt) interfejs (lab_window.py: tabla laboratorije; lab_orders.py: narudžbenice kod lekara)
 protocols/*.json             definicije protokola (cap_*.json = automatski konvertovani)
 tools/capconv/               konverzija CAP .docx → JSON i srpski prevod (prevod_sr.tsv)
 tests/                       automatski testovi (pytest)
@@ -120,19 +125,55 @@ pri prvoj prijavi). Korisnik povezan sa Windows nalogom prijavljuje se automatsk
 Podešavanja → Korisnici), ali se za potpis uvek traži Sinoptik lozinka. Posle 15 minuta neaktivnosti program se
 zaključava (ili Ctrl+L); otvoreni slučaj ostaje kakav je.
 
-| Pravo | Administrator | Patolog | Specijalizant | Samo čitanje |
+**Nivoi naloga** (od v0.33, laboratorijski tehničar od v0.34; određuje ih administrator u Podešavanja → Korisnici):
+
+| Pravo | Administrator | Patolog | Lekar na specijalizaciji | Laboratorijski tehničar |
 |---|---|---|---|---|
-| Pretraga i čitanje | da | da | da | da |
-| Nacrti | da | da | da | ne |
+| Koje slučajeve vidi | sve | samo svoje | samo svoje | nijedan |
+| Potpisani raniji nalazi istog pacijenta od kolega (kartica „Pacijent”) | sve | samo čitanje | samo čitanje | ne |
+| Novi slučaj i nacrti | da | da | da | ne |
 | Finalizacija (potpis) | da | da | ne | ne |
 | Dodatak (potpisan) | da | da | ne | ne |
-| Izmenjeni izveštaj | da | svoje slučajeve | ne | ne |
-| Brisanje slučaja | da | ne | ne | ne |
-| Korisnici, vraćanje kopija | da | ne | ne | ne |
+| Izmeni izveštaj (potpisan) | da | svoj potpis, do 3 dana | ne | ne |
+| Izvoz (JSON, HL7, registar za otvoreni slučaj) | da | da | ne | ne |
+| Brisanje slučaja | da | dok nije potpisan | ne | ne |
+| Pretraga (prozor sa uslovima), registar za period | da | ne | ne | ne |
+| Podešavanja: folderi, kopije, dijagnostika, modeli za diktiranje, korisnici, baza | da | ne | ne | ne |
+| Narudžbenica za laboratoriju („Dodatna obrada materijala”) | šalje | šalje | predlaže, patolog potvrđuje | ne |
+| Tabla laboratorije: preuzimanje, predviđeno vreme, završeno i predato | da, obe laboratorije | ne | ne | svoja laboratorija |
+| Analize i antitela koje laboratorija nudi | da | ne | ne | svoja laboratorija (antitela: Imunolab) |
+| Evidencija laboratorije (Excel), štampači laboratorija | da | ne | ne | ne |
+
+Ono što nivo ne sme nije ni na njegovoj traci alata: patolog i lekar na specijalizaciji nemaju „Pretragu” ni
+„Podešavanja”, a lekar na specijalizaciji nema ni „Izvoz”. „Kopiraj izveštaj” imaju svi. Laboratorijski tehničar
+posle prijave ne dobija prozor sa nalazima, nego tablu svoje laboratorije (vidi [Laboratorija](#laboratorija));
+nalog mu se vezuje za Imunolab, Histolab ili obe laboratorije.
+
+**Svoj slučaj** je onaj koji je korisnik uneo, pripremio ili potpisao, ili koji mu je dodeljen u polju
+**Patolog**. To polje je lista patologa: novi slučaj patologa je odmah njegov, a lekar na specijalizaciji u njemu
+bira patologa koji će potpisati, pa ga i taj patolog vidi u svojoj listi. Dok patolog nije izabran, slučaj vide
+samo onaj ko ga je uneo i administrator (program na to podseti pri čuvanju). Ko potpiše izveštaj postaje patolog
+slučaja. Patolog može slučaj da preda kolegi izborom u istom polju; ako ga posle toga više ne bi video, program
+prvo pita. Ista pravila važe za listu slučajeva i otvaranje slučaja. Kada broj slučaja već postoji kod drugog
+korisnika, program kaže kod koga, ali ne i šta je u slučaju.
+
+**Raniji nalazi istog pacijenta.** Jedini izuzetak je kartica „Pacijent”: uz svoje slučajeve, patolog i lekar na
+specijalizaciji u njoj vide i **potpisane** nalaze kolega za istog pacijenta (isti ID pacijenta), npr. biopsiju
+pre resekcije. Takav nalaz nosi ime patologa koji ga je potpisao i oznaku „samo čitanje”: tekst se čita ispod
+liste, a slučaj se ne otvara i ne menja. Nacrti kolega se ne vide.
+
+**Rok od 3 dana.** Patolog koji je potpisao izveštaj može sam da ga izmeni („Izmeni izveštaj”) najkasnije 3 dana
+(72 sata) posle potpisa; traka iznad obrasca pokazuje do kada. Posle toga izmenu otvara administrator (uz razlog),
+a patolog je unosi i ponovo potpisuje. Novi potpis znači nova 3 dana. „Dodatak” nema rok.
+
+Nivo „Samo čitanje” je ukinut: nalog koji ga još ima može da se prijavi, ali ne vidi slučajeve dok mu
+administrator ne dodeli drugi nivo. Ograničenja po nivoima sprovodi program. Baza je jedna i svi računari imaju
+isti ključ, pa nivoi ne štite od nekoga ko ima pristup samoj datoteci baze; za to služe prava na folderu i
+šifrovanje (vidi „Zajednička baza odeljenja”).
 
 Finalizacija je elektronski potpis: traži se lozinka, a izveštaj se završava redom
-„Elektronski potpisao: dr …, 21.11.2026. 14:30”. Nacrt specijalizanta nosi red „Pripremio: …”, a finalizuje ga
-patolog.
+„Elektronski potpisao: dr …, 21.11.2026. 14:30”. Nacrt lekara na specijalizaciji nosi red
+„Pripremio: … (lekar na specijalizaciji)”, a finalizuje ga patolog kome je dodeljen.
 
 **Potpisan izveštaj se ne menja.** Naknadni nalazi (IHH, molekularne analize, dodatni preseci) dodaju se kao
 **Dodatak**: poseban tekst sa datumom i sopstvenim elektronskim potpisom, prikazan ispod izveštaja (i u kopiji,
@@ -143,7 +184,8 @@ počinje redom „IZMENJENI IZVEŠTAJ – verzija N. Razlog izmene: … Zamenjuj
 ginekološki tumori, glava i vrat, pluća, štitasta žlezda, melanom, kvantitativna IHH); šabloni za tumor slučaja su
 označeni ★. Vrednosti se čuvaju kao podaci, pa se mogu pretraživati (npr. ER status) i izvoziti.
 **Istorija** prikazuje sve verzije, dodatke i dnevnik promena. Kartica **Pacijent** prikazuje ranije nalaze istog
-pacijenta (po ID-ju), npr. biopsiju pre resekcije; dvoklik otvara slučaj.
+pacijenta (po ID-ju), npr. biopsiju pre resekcije; dvoklik otvara svoj slučaj. Patolog i lekar na specijalizaciji u
+njoj vide svoje slučajeve i potpisane nalaze kolega za istog pacijenta (samo čitanje), administrator sve.
 
 **Rezervne kopije.** Podešavanja → Rezervne kopije: folder na drugom disku (nikad isti folder kao baza).
 Kopija se pravi pri prvom pokretanju u danu i pri zatvaranju ako je poslednja uspešna starija od 24 h, proverava se
@@ -189,9 +231,96 @@ izveštaja.
 
 Panel **Fotografije** (levo, ispod liste slučajeva – donje dve trećine) prikazuje fotografije sa makroskopske stanice za broj slučaja koji je unet:
 sličice po delovima uzorka, dvoklik otvara fotografiju u Windows pregledaču, „Otvori folder” otvara folder slučaja.
-Fotografije se čitaju sa deljenog foldera (Podešavanja → Folder makroskopskih fotografija… ili dugme „Folder fotografija…” u panelu, npr.
+Fotografije se čitaju sa deljenog foldera (podešava administrator: Podešavanja → Folder makroskopskih fotografija… ili dugme „Folder fotografija…” u panelu, npr.
 `\\SERVER\Makroskopija`; za sve računare ili samo za jedan) po rasporedu `<godina>\1234-26\1234-26_<deo>_<redni broj>.jpg`; program ih ne kopira
 i ne menja. Detalji za IT: [docs/PILOT.md](docs/PILOT.md), tačka 6b.
+
+## Laboratorija
+
+Od v0.34 Sinoptik ima dva radna okruženja. **Izveštavanje** je prozor sa nalazima, koji posle prijave dobijaju
+administrator, patolog i lekar na specijalizaciji. **Laboratorija** je tabla koju posle prijave dobija
+laboratorijski tehničar. Povezuje ih narudžbenica za dodatnu obradu materijala: jedna narudžbenica je jedna
+analiza za jedan slučaj.
+
+Svaka analiza pripada jednoj laboratoriji i njene kartice vidi samo ta laboratorija:
+
+| Laboratorija | Analize na početku |
+|---|---|
+| Imunolab | Imunohistohemija; Kalup(i) na uvid; Prekalupljivanje |
+| Histolab | Kalup(i) na uvid; Prekalupljivanje; Dodatno sečenje – nastaviti niz; Dodatno sečenje – n nivoa (dubine na po 50 µm); Doneti rezervu nnnn/yy na uvid; Doneti rezervu nnnn/yy i spremiti kasetice |
+
+„Kalup(i) na uvid” i „Prekalupljivanje” su zato u meniju lekara po dve stavke: „Imunolab · Kalup(i) na uvid” i
+„Histolab · Kalup(i) na uvid”, i isto za prekalupljivanje.
+
+### Lekar: „Dodatna obrada materijala”
+
+Traka odmah ispod trake alata, iznad obrasca (klik na naslov je skuplja i širi).
+
+- Iz menija se bira analiza; ime laboratorije ispred nje kaže kome narudžbenica ide. Uz analizu se upisuje kalup
+  (ili više njih), za „n nivoa” broj nivoa (1–50), a za rezervu broj slučaja čija se rezerva traži (ponuđen je broj
+  otvorenog slučaja).
+- **Imunohistohemija:** meni sa brojem 1 nudi sva antitela; „+” dodaje sledeći (2, 3, …), do 100 antitela u jednoj
+  narudžbenici, a „−” uklanja poslednji. Kucanjem se spisak sužava; važi samo ceo naziv sa spiska. Antitelo koje
+  nije trenutno dostupno je sivo i ne može da se naruči.
+- **Pošalji** (patolog, administrator): program pita „Samo elektronski” ili „Elektronski i odštampaj” na štampaču
+  laboratorije kojoj je narudžbenica upućena. Novi ili izmenjeni slučaj se pre toga sam sačuva, pa narudžbenica
+  uvek pripada sačuvanom slučaju. Na narudžbenicu idu PH broj, ID pacijenta, organ i patolog slučaja.
+- **Predloži patologu** (lekar na specijalizaciji): predlog vidi patolog izabran u polju „Patolog”, a laboratorija
+  ga dobija tek kada ga patolog potvrdi („Potvrdi i pošalji”). Patolog može predlog i da izmeni ili odbije (uz
+  razlog), a lekar koji ga je napravio da ga izmeni ili povuče.
+- Desno su **narudžbenice otvorenog slučaja** sa stanjem: čeka potvrdu patologa; naručeno; u radu (ko je preuzeo,
+  od kada i predviđeni završetak); završeno i predato (ko i kada); nije moguće (razlog). Narudžbenica može da se
+  otkaže dok je laboratorija nije preuzela.
+- Dugme **Laboratorija** na traci alata otvara pregled svih narudžbenica korisnika (administrator: svih), sa
+  pretragom po PH broju ili ID-ju pacijenta. Broj u zagradi, npr. „Laboratorija (2)”, kaže koliko predloga čeka
+  potvrdu tog patologa.
+
+### Tehničar: tabla laboratorije
+
+Tri kolone; kartica ide sleva nadesno.
+
+| Kolona | Kartica | Šta tehničar radi |
+|---|---|---|
+| **Naručene** | žuta: patolog, PH broj, organ, kalup, ID pacijenta, analiza (antitela su numerisana), vreme naručivanja | „Preuzmi” |
+| **U radu** | bela: uz to ko je preuzeo i kada, i predviđeni završetak | „Predviđeno vreme…” (imunohistohemija: tura i datum; ostalo: danas ili sutra i vreme), „Završeno i predato”; pod „Još”: „Vrati u naručene”, „Nije moguće…” (uz razlog) |
+| **Završeni preanalitički procesi** | zelena: uz to ko je završio i kada je predato patologu | – |
+
+- Tabla se osvežava sama na 20 sekundi; nova narudžbenica se pojavi bez ikakve radnje. Tehničar vezan za obe
+  laboratorije i administrator biraju jednu laboratoriju ili obe.
+- Završene kartice su za današnji dan. Raniji dan se bira datumom, a kartice jednog slučaja ili pacijenta nalaze
+  se upisom PH broja ili ID-ja pacijenta, bez obzira na dan.
+- Računar u laboratoriji je zajednički: posle 15 minuta bez aktivnosti tabla se zaključava (ili Ctrl+L), ali ostaje
+  vidljiva i dalje se osvežava. Dugmad rade posle „Prijava”; tako i sledeći tehničar preuzima tablu pod svojim
+  imenom.
+- Istu karticu preuzima samo jedan tehničar; ko zakasni dobija poruku ko ju je preuzeo. Radnja sa kartice koja je
+  u međuvremenu promenjena na drugom računaru se ne izvršava, nego tabla pokaže novo stanje.
+- **Analize…**: analize koje laboratorija nudi lekarima – nova analiza za svoju laboratoriju (lekar uz nju upisuje
+  kalup, kalup i broj nivoa, ili broj slučaja čija se rezerva traži), „Ukloni iz ponude” i „Vrati u ponudu”.
+  Izmena je u meniju lekara najkasnije za 20 sekundi.
+- **Antitela…** (Imunolab): novo antitelo, „Nije trenutno dostupno” kada se potroše reagensi i „Dostupno” kada
+  stignu, preimenovanje i uklanjanje sa spiska. Spisak se unosi ručno („Novo antitelo…”, ili „Dodaj više…” za
+  nalepljen spisak) ili se uvozi iz tekstualnog fajla ili iz Excela („Uvezi iz fajla…”: .txt, .csv, .xlsx). Pre
+  dodavanja program prikazuje šta je našao u fajlu: bira se list i kolona sa nazivima i broj naslovnih redova, a
+  uz svaki naziv piše šta će biti (novo, već na spisku, vraća se na spisak, predugačak naziv). Broj antitela nije
+  ograničen.
+
+### Administrator
+
+- **Podešavanja → Korisnici:** nivo „Laboratorijski tehničar” i laboratorija naloga (Imunolab, Histolab ili obe).
+- **Podešavanja → Štampači laboratorija…:** naziv mrežnog štampača svake laboratorije, onako kako ga Windows
+  prikazuje na računarima lekara („Za sve računare”); ako se štampač na nekom računaru zove drugačije, upisuje se
+  i „Samo ovaj računar”. „Probna strana” proverava štampač. Štampač mora biti dodat na svakom računaru sa kog se
+  naručuje; bez toga narudžbenica sa tog računara ide samo elektronski.
+- **Laboratorija → Tabla laboratorije…:** ista tabla kao kod tehničara, bez zaključavanja.
+- **Laboratorija → Evidencija laboratorije (Excel)…:** jedan red po narudžbenici koja je stigla u laboratoriju,
+  za period po datumu naručivanja: ID pacijenta, PH broj, patolog, organ, kalup; po jedna kolona za svaku analizu;
+  podaci sa kartice (naručeno, naručio, predložio, slanje, laboratorija, preuzeo, preuzeto, predviđeno, završio,
+  završeno i predato, stanje, razlog, ko je i kada zatvorio narudžbenicu koja nije završena); na kraju po jedna
+  kolona za svako antitelo. „Izvezi u Excel…” pravi .xlsx.
+
+Evidencija je u istoj šifrovanoj bazi kao nalazi (tabele `lab_*`) i ulazi u iste rezervne kopije. Kada se u
+slučaju ispravi PH broj, ID pacijenta ili organ, ispravka prelazi na njegove narudžbenice; brisanje slučaja
+otkazuje narudžbenice koje laboratorija još nije preuzela, a kartice u radu i završene ostaju.
 
 ## Šifre ICD-O-3 i MKB-10
 
@@ -226,7 +355,7 @@ pokazuje koliko je osnovnih elemenata popunjeno (npr. ICCR 15/19). CAP ostaje st
 
 ## Pretraga slučajeva
 
-**Pretraga** na traci alata (Ctrl+F) otvara poseban prozor koji može ostati otvoren uz glavni.
+**Pretraga** na traci alata (Ctrl+F, samo administrator) otvara poseban prozor koji može ostati otvoren uz glavni.
 
 - **Tekst**: broj slučaja (`1234/26` ili samo `1234`), ID pacijenta ili bilo koja reč iz izveštaja.
   Dijakritici nisu bitni, a početak reči je dovoljan („adeno” nalazi „adenokarcinom”).
@@ -241,8 +370,10 @@ pokazuje koliko je osnovnih elemenata popunjeno (npr. ICCR 15/19). CAP ostaje st
 
 ## Baza slučajeva i rečnik varijabli
 
-Baza je SQLite fajl `%APPDATA%\IOV\Sinoptik\sinoptik.db` (šema verzije 3 od v0.17):
+Baza je SQLite fajl `%APPDATA%\IOV\Sinoptik\sinoptik.db` (šema verzije 7 od v0.34):
 - `cases` – slučaj sa kompletnim odgovorima (JSON, tačan zapis) i tekstom izveštaja; `audit` – istorija.
+  Ko vidi slučaj određuju kolone `created_by`, `prepared_by`, `finalized_by` i `assigned_to` (patolog kome je
+  slučaj dodeljen).
 - `case_values` – svaki odgovor kao poseban, indeksiran red: varijabla, originalno pitanje, kod opcije, tekst kako je
   odštampan i broj u jednoj jedinici (dužine uvek u mm). Gradi se iz JSON-a u istoj transakciji kao svako čuvanje.
 - `variables` i `variable_map` – rečnik: isto ili vrlo slično pitanje je ista varijabla u svakom protokolu
@@ -250,8 +381,11 @@ Baza je SQLite fajl `%APPDATA%\IOV\Sinoptik\sinoptik.db` (šema verzije 3 od v0.
 - `report_fts` – pretraga celog teksta izveštaja bez obzira na dijakritike („zeludac” nalazi „želudac”,
   „adeno” nalazi „adenokarcinom”).
 - `case_wide` – pogled sa 50 najčešćih varijabli kao kolonama (jedan red po slučaju) za Excel, SPSS ili R.
+- `lab_services`, `lab_antibodies`, `lab_orders`, `lab_order_antibodies`, `lab_log` – evidencija laboratorije
+  (od v0.34): analize koje laboratorije nude, spisak antitela, narudžbenice (svaka sa svojom kopijom PH broja,
+  ID-ja pacijenta, organa i patologa), antitela svake narudžbenice i dnevnik promena.
 
-Pre nadogradnje šeme pravi se automatska kopija baze (`sinoptik_pre-v2_<datum>.db`) u istoj fascikli.
+Pre nadogradnje šeme pravi se automatska kopija baze (npr. `sinoptik_pre-v7_<datum>.db`) u istoj fascikli.
 
 Rečnik za pregled: `python tools/export_dictionary.py recnik.csv` (otvara se u Excelu). Ispravke se upisuju u
 `variable_overrides.json` u istoj fascikli kao baza, npr. `{"breast_dcis:tumor_size": "dcis_size"}`; posle

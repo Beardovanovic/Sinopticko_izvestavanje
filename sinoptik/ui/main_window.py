@@ -6,7 +6,7 @@ from pathlib import Path
 
 from PySide6.QtCore import QEvent, QObject, QSettings, Qt, QThreadPool, QTimer
 from PySide6.QtGui import QAction, QActionGroup, QFont, QGuiApplication, QKeySequence
-from PySide6.QtWidgets import (QApplication, QCompleter, QInputDialog, QMenu, QToolButton,
+from PySide6.QtWidgets import (QApplication, QCheckBox, QCompleter, QInputDialog, QMenu, QToolButton,
     QComboBox, QFileDialog, QFormLayout, QHBoxLayout, QLabel, QLineEdit, QListWidget,
     QListWidgetItem, QMainWindow, QMessageBox, QPlainTextEdit, QPushButton, QSplitter,
     QTabWidget, QToolBar, QVBoxLayout, QWidget,
@@ -14,10 +14,11 @@ from PySide6.QtWidgets import (QApplication, QCompleter, QInputDialog, QMenu, QT
 
 from datetime import datetime
 
-from .. import export, storage
-from ..auth import AUTO_LOCK_MINUTES, User, prepared_line, signature_line
+from .. import __version__, export, storage
+from ..auth import (AUTO_LOCK_MINUTES, REOPEN_DAYS, User, may_reopen, prepared_line, reopen_deadline, sees_case,
+                    signature_line)
 from ..backup import BackupError, BackupManager
-from ..db import CaseDB, ConflictError, compose_report
+from ..db import CaseDB, ConflictError, compose_report, organ_name
 from ..calculators import EXT_KEY
 from ..engine import CATEGORY_ORDER, EXCLUDED_KEY, Protocol
 from .form import ProtocolForm
@@ -26,7 +27,10 @@ from .photos import PhotoFolderDialog, PhotoPanel
 from .. import photos as photo_files
 from .slides import IndexJob, SlideFolderDialog, SlidePanel, UnassignedDialog, ask_reassign, _IndexSignals
 from .. import slides as slide_files
+from .. import frozen as frozen_pairs
+from .. import lab as lab_register
 from .auth_dialogs import BackupDialog, ChangePasswordDialog, LoginDialog, UsersDialog, confirm_password
+from .lab_orders import LabOrderPanel
 
 STATUS_LABEL = {"draft": "nacrt", "final": "finalizovan"}
 
@@ -183,11 +187,11 @@ class MainWindow(QMainWindow):
         xmenu.addAction("HL7 (ORU^R01)…", self.export_hl7)
         xmenu.addSeparator()
         self.a_naaccr = xmenu.addAction("Registar za rak – ovaj slučaj (NAACCR)…", self.export_naaccr)
-        xmenu.addAction("Registar za rak – period (NAACCR)…", self.show_registry)
+        self.a_registry = xmenu.addAction("Registar za rak – period (NAACCR)…", self.show_registry)
         xbtn = QToolButton(text="Izvoz ▾")
         xbtn.setMenu(xmenu)
         xbtn.setPopupMode(QToolButton.InstantPopup)
-        tb.addWidget(xbtn)
+        self.a_export = tb.addWidget(xbtn)
         tb.addSeparator()
         self.a_delete = act("Obriši slučaj", self.delete_case)
         tb.addSeparator()
@@ -199,7 +203,24 @@ class MainWindow(QMainWindow):
         ibtn.setMenu(imenu)
         ibtn.setPopupMode(QToolButton.InstantPopup)
         tb.addWidget(ibtn)
-        tb.addSeparator()
+        # laboratory orders (v0.34): the doctor's own orders; the administrator also gets the board and the register
+        lmenu = QMenu(self)
+        lmenu.addAction("Narudžbenice…", self.show_lab_orders)
+        if self.can("lab_work"):
+            lmenu.addAction("Tabla laboratorije…", self.show_lab_board)
+        if self.can("lab_registry"):
+            lmenu.addAction("Evidencija laboratorije (Excel)…", self.show_lab_registry)
+        self.lab_btn = QToolButton(text="Laboratorija")
+        self.lab_btn.setToolTip("Narudžbenice za dodatnu obradu materijala i njihovo stanje u laboratoriji.\n"
+                                "Broj u zagradi: predlozi lekara na specijalizaciji koji čekaju vašu potvrdu.")
+        if len(lmenu.actions()) > 1:
+            self.lab_btn.setMenu(lmenu)
+            self.lab_btn.setPopupMode(QToolButton.InstantPopup)
+        else:
+            self.lab_btn.clicked.connect(self.show_lab_orders)
+        self.a_lab = tb.addWidget(self.lab_btn)
+        self.a_lab.setVisible(self.can("lab_order") or self.can("lab_propose"))
+        self.sep_settings = tb.addSeparator()
         smenu = QMenu(self)
         smenu.addAction("Folder sa CAP protokolima (.docx)…", self.choose_cap_folder)
         smenu.addAction("Rezervne kopije…", self.show_backups)
@@ -207,6 +228,7 @@ class MainWindow(QMainWindow):
         smenu.addAction("Folder skeniranih preparata…", self.choose_slide_folder)
         smenu.addAction("Program za preparate (SlideViewer)…", self.choose_slide_viewer)
         smenu.addAction("Nerazvrstani preparati…", self.show_unassigned_slides)
+        smenu.addAction("Štampači laboratorija…", self.show_lab_printers)
         self.a_database = smenu.addAction("Baza podataka…", self.show_database)
         self.a_users = smenu.addAction("Korisnici…", self.show_users)
         smenu.addSeparator()
@@ -215,15 +237,22 @@ class MainWindow(QMainWindow):
         sbtn = QToolButton(text="Podešavanja ▾")
         sbtn.setMenu(smenu)
         sbtn.setPopupMode(QToolButton.InstantPopup)
-        tb.addWidget(sbtn)
+        self.a_settings = tb.addWidget(sbtn)
         if self.user is not None:
             self.a_users.setVisible(self.user.can("manage"))
             self.a_database.setVisible(self.user.can("manage"))
             self.a_search.setVisible(self.user.can("search"))   # big search: administrator only (v0.32)
             self.a_search.setEnabled(self.user.can("search"))
+            # account levels (v0.33): what a level may not do is not on its toolbar at all
+            self.a_export.setVisible(self.user.can("export"))            # Izvoz: administrator and pathologist
+            self.a_registry.setVisible(self.user.can("registry"))        # registry file for a period: administrator
+            self.a_settings.setVisible(self.user.can("settings"))        # Podešavanja: administrator
+            self.sep_settings.setVisible(self.user.can("settings"))
             umenu = QMenu(self)
             umenu.addAction("Promeni lozinku…", self.change_password)
             umenu.addAction("Zaključaj (Ctrl+L)", self.lock, QKeySequence("Ctrl+L"))
+            umenu.addSeparator()         # the version used to be visible only in the diagnostics (now administrator only)
+            umenu.addAction(f"Sinoptik {__version__}").setEnabled(False)
             ubtn = QToolButton(text=f"{self.user.display} · {self.user.role_label} ▾")
             ubtn.setMenu(umenu)
             ubtn.setPopupMode(QToolButton.InstantPopup)
@@ -235,7 +264,19 @@ class MainWindow(QMainWindow):
 
     def _build_ui(self):
         split = QSplitter()
-        self.setCentralWidget(split)
+        # v0.34: „Dodatna obrada materijala” – orders for the laboratories – right under the toolbar
+        self.lab_panel = LabOrderPanel(self) if self.can("lab_order") or self.can("lab_propose") else None
+        if self.lab_panel is None:
+            self.setCentralWidget(split)
+        else:
+            holder = QWidget()
+            hl = QVBoxLayout(holder)
+            hl.setContentsMargins(4, 2, 4, 0)
+            hl.setSpacing(2)
+            hl.addWidget(self.lab_panel)
+            hl.addWidget(split, 1)
+            self.setCentralWidget(holder)
+            self.lab_panel.orders_changed.connect(self._update_lab_count)
 
         # --- left: case list
         left = QWidget()
@@ -253,6 +294,9 @@ class MainWindow(QMainWindow):
         ll.addWidget(self.case_list, 1)
         # left third: cases on top (1/3), grossing photos of the open case below (2/3) – v0.30
         self.photo_panel = PhotoPanel()
+        if not self.can("settings"):               # folders are set by the administrator (v0.33)
+            self.photo_panel.can_configure = False
+            self.photo_panel.folder_btn.hide()
         self.photo_panel.set_root(self._photo_root())
         self.photo_panel.count_changed.connect(self._photo_count)
         self.photo_panel.change_folder.connect(self.choose_photo_folder)
@@ -281,9 +325,14 @@ class MainWindow(QMainWindow):
         self.f_pid.setToolTip("Hospitalni ID pacijenta iz bolničkog informacionog sistema. Sinoptik ne čuva ime i "
                               "prezime pacijenta ni broj istorije bolesti / hospitalizacije.")
         self.f_path = QLineEdit(self.user.display if self.user else self.settings.value("pathologist", ""))
-        if self.user is not None:
-            self.f_path.setReadOnly(True)
-            self.f_path.setToolTip("Popunjava se iz prijavljenog korisnika; pri finalizaciji – patolog koji potpisuje.")
+        # with users the field is a pick list (v0.33): the pathologist the case is assigned to sees it in his
+        # list and signs it; f_path keeps the name that is printed in the report
+        self.f_assign = QComboBox()
+        self.f_assign.setToolTip("Patolog kome je slučaj dodeljen: vidi ga u svojoj listi i potpisuje izveštaj.\n"
+                                 "Slučaj vide još samo onaj ko ga je uneo i administrator. "
+                                 "Pri finalizaciji – patolog koji potpisuje.")
+        self.f_assign.activated.connect(self._assign_picked)
+        (self.f_assign if self.user is None else self.f_path).hide()
         self.f_protocol = QComboBox()
         self.f_protocol.setMaxVisibleItems(30)
         self._fill_protocols()
@@ -299,8 +348,19 @@ class MainWindow(QMainWindow):
         self.f_search.setCompleter(comp)
         for w in (self.f_case, self.f_pid, self.f_path):
             w.textChanged.connect(self._meta_changed)
+        # ex tempore (v0.35): nnnn/yy = frozen section preparation, the rest of the material = nnnn+1/yy
+        self.f_frozen = QCheckBox("Ex tempore")
+        self.f_frozen.setToolTip("Ex tempore analiza: ovaj broj je ex tempore (frozen section) preparat, a ostatak "
+                                 "materijala se redovno histološki obrađuje pod sledećim brojem (nnnn+1/yy)")
+        self.f_frozen.toggled.connect(self._frozen_toggled)
+        self.f_pair = QPushButton()
+        self.f_pair.setToolTip("Otvori drugi broj istog materijala")
+        self.f_pair.clicked.connect(self.open_pair)
+        self.f_pair.hide()
         row1 = QHBoxLayout()
         row1.addWidget(self.f_case)
+        row1.addWidget(self.f_frozen)
+        row1.addWidget(self.f_pair)
         row1.addWidget(QLabel("Protokol:"))
         row1.addWidget(self.f_search)
         row1.addWidget(self.f_protocol, 1)
@@ -315,6 +375,7 @@ class MainWindow(QMainWindow):
         self.f_view.currentIndexChanged.connect(self._view_changed)
         prow = QHBoxLayout()
         prow.addWidget(self.f_path, 1)
+        prow.addWidget(self.f_assign, 1)
         prow.addWidget(QLabel("Prikaz:"))
         prow.addWidget(self.f_view)
         meta.addRow("Patolog:", prow)
@@ -367,7 +428,7 @@ class MainWindow(QMainWindow):
         self.patient_list.itemDoubleClicked.connect(self._patient_open)
         self.patient_view = QPlainTextEdit(readOnly=True)
         self.patient_view.setFont(f)
-        self.patient_view.setPlaceholderText("Izaberite raniji nalaz; dvoklik otvara slučaj.")
+        self.patient_view.setPlaceholderText("Izaberite raniji nalaz; dvoklik otvara vaš slučaj.")
         psplit.addWidget(self.patient_list)
         psplit.addWidget(self.patient_view)
         psplit.setSizes([160, 500])
@@ -391,6 +452,9 @@ class MainWindow(QMainWindow):
         # right third: tabs on top, scanned slides of the open case in the lower half – v0.31
         self.slide_index = slide_files.SlideIndex(self.db.conn)
         self.slide_panel = SlidePanel()
+        if not self.can("settings"):
+            self.slide_panel.can_configure = False
+            self.slide_panel.folder_btn.hide()
         self.slide_panel.viewer = self.settings.value(slide_files.VIEWER_KEY, "") or None
         self.slide_panel.set_source(self.slide_index, self._slide_root())
         self.slide_panel.count_changed.connect(self._slide_count)
@@ -435,6 +499,8 @@ class MainWindow(QMainWindow):
         m = {"case_number": self.f_case.text().strip(),
              "patient_id": self.f_pid.text().strip(), "pathologist": self.f_path.text().strip(),
              "status": self.status}
+        if self.user is not None:
+            m["assigned_to"] = self.f_assign.currentData()
         prep = self.case_row.get("prepared_by")
         if prep:
             u = self.db.users.get(prep)
@@ -459,7 +525,97 @@ class MainWindow(QMainWindow):
     def report_text(self, meta: dict | None = None) -> str:
         """The report as released: protocol text plus signed addenda."""
         meta = meta or self.meta()
-        return compose_report(self.protocol.render_text(self.answers, meta), meta.get("addenda") or [])
+        return compose_report(self._with_pair(self.protocol.render_text(self.answers, meta)),
+                              meta.get("addenda") or [])
+
+    # ---------------------------------------------------- ex tempore: two numbers for one material (v0.35)
+    @property
+    def frozen(self) -> frozen_pairs.FrozenPairs:
+        if getattr(self, "_frozen", None) is None or self._frozen.conn is not self.db.conn:
+            self._frozen = frozen_pairs.FrozenPairs(self.db.conn)
+        return self._frozen
+
+    def _pair_state(self) -> tuple[str | None, str]:
+        """('frozen', next number) while Ex tempore is checked, ('main', ex tempore number) for the rest of the
+        material of a saved pair, (None, '') otherwise."""
+        text = self.f_case.text().strip()
+        if self.f_frozen.isChecked():
+            return ("frozen", frozen_pairs.next_number(text)) if frozen_pairs.norm_case(text) else (None, "")
+        p = self.frozen.pair(text)
+        return p if p and p[0] == "main" else (None, "")
+
+    def _with_pair(self, text: str) -> str:
+        return frozen_pairs.with_line(frozen_pairs.report_line(*self._pair_state()), text)
+
+    def _frozen_toggled(self, _on=False):
+        self._sync_pair()
+        self._meta_changed()
+
+    def _sync_pair(self, editable: bool | None = None):
+        if editable is None:
+            editable = self.status != "final" and self.lock_holder is None and self.can("edit")
+        role, other = self._pair_state()
+        self.f_frozen.setVisible(role != "main")
+        # once a report of the pair is signed, the pair stays: the signed text names the other number
+        self.f_frozen.setEnabled(editable and not (self.f_frozen.isChecked() and role == "frozen"
+                                                   and self.frozen.signed(self.f_case.text())))
+        self.f_pair.setVisible(bool(role and other))
+        self.f_pair.setText(f"Redovna obrada: {other} →" if role == "frozen" else f"Ex tempore: {other} →")
+
+    def _set_frozen_box(self):
+        p = self.frozen.pair(self.f_case.text())
+        self.f_frozen.blockSignals(True)
+        self.f_frozen.setChecked(bool(p and p[0] == "frozen"))
+        self.f_frozen.blockSignals(False)
+        self._sync_pair()
+
+    def _save_pair(self) -> bool:
+        """Before saving: keep the pair as the checkbox says (a conflict stops the save)."""
+        case = self.f_case.text()
+        try:
+            if self.f_frozen.isChecked():
+                self.frozen.mark(case, self.user)
+            else:
+                p = self.frozen.pair(case)
+                if p and p[0] == "frozen":
+                    self.frozen.unmark(case)
+        except ValueError as e:
+            QMessageBox.warning(self, "Ex tempore", str(e))
+            return False
+        return True
+
+    def open_pair(self):
+        """Opens the other number of the same material; the rest of the material is started if not entered yet."""
+        role, other = self._pair_state()
+        if not role:
+            return
+        here = self.f_case.text().strip()
+        found = [c for c in self.frozen.find_cases(other) if sees_case(self.user, c)]
+        if found:
+            if self._confirm_discard():
+                self.open_case(found[-1]["id"])
+            return
+        if role == "main":
+            QMessageBox.information(self, "Ex tempore", f"Ex tempore slučaj {other} nije unet ili nije vaš.")
+            return
+        if self.dirty and self.status != "final" and not self.save("draft"):
+            return
+        if not self.case_id or not self._save_pair():
+            return
+        pid, path, assigned = self.f_pid.text(), self.f_path.text(), self.f_assign.currentData()
+        self.new_case(ask=False)
+        for w, v in ((self.f_case, other), (self.f_pid, pid), (self.f_path, path)):
+            w.blockSignals(True)
+            w.setText(v)
+            w.blockSignals(False)
+        if self.user is not None and assigned:
+            self._set_assigned(assigned)
+        self._set_frozen_box()
+        self.update_preview()
+        self.dirty = True
+        self._update_title()
+        self.statusBar().showMessage(f"Redovna obrada ostatka materijala uz ex tempore {here}: novi slučaj {other}.",
+                                     6000)
 
     def _set_form(self):
         if self.form is not None:
@@ -479,10 +635,45 @@ class MainWindow(QMainWindow):
     def can(self, action: str) -> bool:
         if self.user is None:          # tests / no users: everything allowed, as before v0.17
             return True
-        if action == "reopen":
-            return self.user.can("reopen") or (
-                self.user.can("reopen_own") and self.case_row.get("finalized_by") == self.user.username)
+        if action == "reopen":         # administrator always; the signer himself for REOPEN_DAYS days
+            return may_reopen(self.user, self.case_row.get("finalized_by"), self.case_row.get("finalized_at"))
+        if action == "delete" and (self.status == "final" or (self.case_row.get("version") or 1) > 1):
+            return self.user.can("delete_final")       # a report that was signed: administrator only
         return self.user.can(action)
+
+    def _settings_allowed(self) -> bool:
+        if self.can("settings"):
+            return True
+        self.statusBar().showMessage("Ovo podešava administrator.", 5000)
+        return False
+
+    # ---------------------------------------------------- pathologist of the case (v0.33)
+    def _set_assigned(self, username: str | None):
+        """Fills the „Patolog” list with the users who can sign and selects `username`."""
+        cb = self.f_assign
+        cb.blockSignals(True)
+        cb.clear()
+        cb.addItem("— nije dodeljen —", None)
+        for u in self.db.users.signers():
+            cb.addItem(u.display, u.username)
+        if username and cb.findData(username) < 0:      # signed earlier by someone who is no longer active
+            u = self.db.users.get(username)
+            cb.addItem(u.display if u else username, username)
+        cb.setCurrentIndex(max(0, cb.findData(username)) if username else 0)
+        cb.blockSignals(False)
+
+    def _assign_picked(self, _idx=None):
+        self.f_path.blockSignals(True)
+        self.f_path.setText(self.f_assign.currentText() if self.f_assign.currentData() else "")
+        self.f_path.blockSignals(False)
+        self._meta_changed()
+
+    def _keeps_case(self, assigned: str | None) -> bool:
+        """Whether the signed-in user still sees the open case after it is saved with this pathologist."""
+        u = self.user
+        if u is None or u.can("see_all") or self.case_id is None or u.role == "resident":
+            return True                 # a resident's save marks the case as prepared by him
+        return u.username in (assigned, *(self.case_row.get(k) for k in ("created_by", "prepared_by", "finalized_by")))
 
     def _apply_status(self):
         final = self.status == "final"
@@ -492,8 +683,10 @@ class MainWindow(QMainWindow):
             self.form.set_read_only(not editable)
         for w in (self.f_case, self.f_pid):
             w.setReadOnly(not editable)
+        self._sync_pair(editable)
         if self.user is None:
             self.f_path.setReadOnly(final)
+        self.f_assign.setEnabled(editable)
         self.f_protocol.setEnabled(editable)
         self.a_save.setEnabled(editable)
         self.a_final.setEnabled(not final and self.can("finalize"))
@@ -506,6 +699,9 @@ class MainWindow(QMainWindow):
         self.takeover_btn.setVisible(locked and self.user is not None and self.user.can("manage"))
         self.a_new.setEnabled(self.can("edit"))
         self.a_delete.setEnabled(self.case_id is not None and self.can("delete") and not locked)
+        self.a_delete.setToolTip("" if self.case_id is None or self.can("delete") else
+                                 "Potpisan izveštaj briše samo administrator" if self.user.can("delete") else
+                                 "Slučaj briše patolog (dok nije potpisan) ili administrator")
         self.banner.set_warning(locked)
         if locked:
             h = self.lock_holder
@@ -523,13 +719,25 @@ class MainWindow(QMainWindow):
             who = self.case_row.get("finalized_by")
             u = self.db.users.get(who) if who else None
             who = u.display if u else who
-            self.banner.setText("Slučaj je finalizovan – izmene nisu moguće."
-                                + (" Naknadni nalaz: „Dodatak”; ispravka: „Izmeni izveštaj”." if self.can("reopen")
-                                   else " Naknadni nalaz: „Dodatak”." if self.can("finalize") else "")
+            # the pathologist who signed may change the report himself for REOPEN_DAYS days (v0.33)
+            own = (self.user is not None and self.user.can("reopen_own")
+                   and self.case_row.get("finalized_by") == self.user.username)
+            limit = reopen_deadline(self.case_row.get("finalized_at")) if own else None
+            if self.can("reopen"):
+                hint = " Naknadni nalaz: „Dodatak”; ispravka: „Izmeni izveštaj”" + (
+                    f" (možete do {limit:%d.%m.%Y. %H:%M})." if limit else ".")
+            elif self.can("finalize"):
+                hint = " Naknadni nalaz: „Dodatak”." + (
+                    f" Rok od {REOPEN_DAYS} dana za „Izmeni izveštaj” je istekao – izmenu otvara administrator."
+                    if own else "")
+            else:
+                hint = ""
+            self.banner.setText("Slučaj je finalizovan – izmene nisu moguće." + hint
                                 + (f"  Potpisao: {who}" if who else ""))
             self.banner.show()
         elif self.user is not None and not self.can("edit"):
-            self.banner.setText("Samo čitanje – nemate pravo izmene.")
+            self.banner.setText("Ovaj nivo naloga je ukinut. Administrator treba da vam dodeli nivo patologa ili "
+                                "lekara na specijalizaciji (Podešavanja → Korisnici…).")
             self.banner.show()
         else:
             self.banner.hide()
@@ -562,6 +770,8 @@ class MainWindow(QMainWindow):
 
     def _meta_changed(self):
         self.dirty = True
+        if hasattr(self, "f_pair"):
+            self._sync_pair()
         self._update_title()
         self._preview_timer.start()
         self._patient_timer.start()
@@ -612,20 +822,24 @@ class MainWindow(QMainWindow):
         self._drop_lock()
         self.case_id, self.status, self.answers = None, "draft", self._default_answers()
         self.case_row = {}
-        if self.user is not None:
+        if self.user is not None:          # a pathologist's new case is his own; a resident picks the pathologist
+            mine = self.user.username if self.user.can("finalize") else None
+            self._set_assigned(mine)
             self.f_path.blockSignals(True)
-            self.f_path.setText("" if self.user.role == "resident" else self.user.display)
+            self.f_path.setText(self.user.display if mine else "")
             self.f_path.blockSignals(False)
         for w in (self.f_case, self.f_pid):
             w.blockSignals(True)
             w.clear()
             w.blockSignals(False)
+        self._set_frozen_box()
         self._set_form()
         self.dirty = False
         self._apply_status()
         self.case_list.clearSelection()
         self.refresh_patient_cases()
         self.refresh_photos()
+        self._lab_refresh(reset=True)
         self.f_case.setFocus()
 
     def _protocol_changed(self, _idx) -> bool:
@@ -658,15 +872,39 @@ class MainWindow(QMainWindow):
             self.case_row["prepared_by"] = self.user.username
         if self.case_id is None:
             same = self.db.same_case_number(meta["case_number"])
-            if same and QMessageBox.question(
-                    self, "Broj slučaja već postoji",
-                    f"Broj slučaja {meta['case_number']} već postoji ({len(same)}× – "
-                    + ", ".join(self.protocols[r["protocol_id"]].title.split("–")[0].strip()
-                                if r["protocol_id"] in self.protocols else r["protocol_id"] for r in same[:3])
-                    + ").\nSačuvati ipak kao poseban izveštaj (npr. drugi tumor istog pacijenta)?") != QMessageBox.Yes:
+            others = [r for r in same if not sees_case(self.user, r)]
+            if others:                 # the number is with a colleague: say with whom, not what is in the case
+                names = []
+                for r in others:
+                    who = next((r[k] for k in ("assigned_to", "prepared_by", "created_by", "finalized_by") if r[k]), None)
+                    u = self.db.users.get(who) if who else None
+                    name = u.display if u else who or "nedodeljen slučaj"
+                    if name not in names:
+                        names.append(name)
+                question = (f"Broj slučaja {meta['case_number']} već postoji kod drugog korisnika "
+                            f"({', '.join(names[:3])}).\nAko je to isti slučaj, ne unosite ga ponovo: dogovorite se "
+                            "sa tim korisnikom ili administratorom (slučaj se dodeljuje u polju „Patolog”)."
+                            "\n\nSačuvati ipak kao poseban izveštaj?")
+            else:
+                question = (f"Broj slučaja {meta['case_number']} već postoji ({len(same)}× – "
+                            + ", ".join(self.protocols[r["protocol_id"]].title.split("–")[0].strip()
+                                        if r["protocol_id"] in self.protocols else r["protocol_id"] for r in same[:3])
+                            + ").\nSačuvati ipak kao poseban izveštaj (npr. drugi tumor istog pacijenta)?")
+            if same and QMessageBox.question(self, "Broj slučaja već postoji", question) != QMessageBox.Yes:
                 self.status = self.case_row.get("status", "draft")
                 return False
-        text = self.protocol.render_text(self.answers, meta)
+        handed_over = status != "final" and not self._keeps_case(meta.get("assigned_to"))
+        given_to = self.f_assign.currentText() if meta.get("assigned_to") else None
+        if handed_over and QMessageBox.question(
+                self, "Dodela slučaja",
+                (f"Slučaj dodeljujete drugom patologu ({given_to})." if given_to else "Slučaj više neće biti dodeljen vama.")
+                + " Posle čuvanja ga više nećete videti u svojoj listi.\nNastaviti?") != QMessageBox.Yes:
+            self.status = self.case_row.get("status", "draft")
+            return False
+        if not self._save_pair():
+            self.status = self.case_row.get("status", "draft")
+            return False
+        text = self._with_pair(self.protocol.render_text(self.answers, meta))
         new = self.case_id is None
         try:
             self.case_id = self.db.save(self.case_id, meta, self.protocol, self.answers, text, status,
@@ -688,16 +926,28 @@ class MainWindow(QMainWindow):
                                  "mrežu i pokušajte ponovo (Ctrl+S). Za svaki slučaj možete kopirati izveštaj.")
             return False
         self.case_row.update({k: v for k, v in (self.db.get(self.case_id) or {}).items()
-                              if k in ("created_by", "prepared_by", "finalized_by", "rev", "version", "amend_reason")})
+                              if k in ("created_by", "prepared_by", "finalized_by", "finalized_at", "assigned_to",
+                                       "rev", "version", "amend_reason")})
         if new and status != "final":
             self._take_lock()
         elif status == "final":
             self._drop_lock()
         self.dirty = False
+        if handed_over:                    # the case now belongs to the colleague: it leaves this user's screen
+            self.new_case(ask=False)
+            self.refresh_case_list()
+            self.statusBar().showMessage(f"Sačuvano. Slučaj je dodeljen: {given_to}." if given_to
+                                         else "Sačuvano. Slučaj više nije u vašoj listi.", 6000)
+            return True
         self._apply_status()
         self.refresh_case_list()
         self.update_preview()
-        self.statusBar().showMessage("Sačuvano.", 3000)
+        self._lab_refresh(reset=False)      # a case saved for the first time: the strip now knows its number
+        if self.user is not None and status != "final" and not meta.get("assigned_to") and not self.user.can("finalize"):
+            self.statusBar().showMessage("Sačuvano. Slučaj još nije dodeljen patologu – izaberite ga u polju „Patolog” "
+                                         "da bi ga video u svojoj listi.", 8000)
+        else:
+            self.statusBar().showMessage("Sačuvano.", 3000)
         return True
 
     # ------------------------------------------------------ protocol picker
@@ -739,6 +989,8 @@ class MainWindow(QMainWindow):
             self.f_protocol.setCurrentIndex(prev)
 
     def choose_cap_folder(self):
+        if not self._settings_allowed():
+            return
         path = QFileDialog.getExistingDirectory(self, "Folder sa CAP protokolima (.docx)",
                                                 self.settings.value("cap_folder", str(Path.home())))
         if path:
@@ -820,6 +1072,7 @@ class MainWindow(QMainWindow):
             self.f_path.blockSignals(True)
             self.f_path.setText(self.user.display)
             self.f_path.blockSignals(False)
+            self._set_assigned(self.user.username)
             self.case_row["signature"] = signature_line(self.user)
         if self.save("final"):
             self.copy_report(silent=True)
@@ -835,7 +1088,14 @@ class MainWindow(QMainWindow):
 
     def reopen(self):
         """Amended report: the signed version is archived; the new version needs a reason and a new signature."""
-        if self.case_id is None or not self.can("reopen"):
+        if self.case_id is None:
+            return
+        if not self.can("reopen"):
+            self._apply_status()           # e.g. the limit passed while the case was open
+            QMessageBox.information(
+                self, "Izmeni izveštaj",
+                f"Potpisan izveštaj menja patolog koji ga je potpisao, najkasnije {REOPEN_DAYS} dana posle "
+                "potpisa. Posle toga izmenu otvara administrator, a naknadni nalaz se dodaje kao „Dodatak”.")
             return
         reason, ok = QInputDialog.getMultiLineText(
             self, "Izmeni izveštaj",
@@ -944,15 +1204,24 @@ class MainWindow(QMainWindow):
         pid = self.f_pid.text().strip()
         self.patient_list.clear()
         self.patient_view.clear()
-        rows = self.db.patient_cases(pid, self.case_id) if pid else []
+        # own cases, and the signed reports of colleagues for the same patient – those are only read (v0.33)
+        rows = self.db.patient_cases(pid, self.case_id, user=self.user) if pid else []
         for r in rows:
             p = self.protocols.get(r["protocol_id"])
             at = r["finalized_at"] or r["created_at"] or ""
             extra = f" (+{r['n_addenda']} dod.)" if r["n_addenda"] else ""
+            who = ""
+            if not r["own"]:
+                signer = self.db.users.get(r["finalized_by"]) if r["finalized_by"] else None
+                who = f"  ·  {signer.display if signer else r['pathologist'] or 'kolega'} – samo čitanje"
             li = QListWidgetItem(f"{r['case_number']}  ·  {at[8:10]}.{at[5:7]}.{at[:4]}.  ·  "
-                                 f"{STATUS_LABEL.get(r['status'], r['status'])}{extra}\n    "
+                                 f"{STATUS_LABEL.get(r['status'], r['status'])}{extra}{who}\n    "
                                  f"{p.title if p else r['protocol_id']}")
             li.setData(Qt.UserRole, r["id"])
+            li.setData(Qt.UserRole + 1, bool(r["own"]))
+            if not r["own"]:
+                li.setToolTip("Potpisan nalaz kolege za istog pacijenta. Tekst nalaza možete da pročitate ispod, "
+                              "a slučaj se ne otvara i ne menja.")
             self.patient_list.addItem(li)
         self.right_tabs.setTabText(2, f"Pacijent ({len(rows)})" if rows else "Pacijent")
 
@@ -970,6 +1239,8 @@ class MainWindow(QMainWindow):
         return self.settings.value(photo_files.SETTING_KEY, "") or self.db.setting(photo_files.SETTING_KEY)
 
     def choose_photo_folder(self):
+        if not self._settings_allowed():
+            return
         dlg = PhotoFolderDialog(self.db.setting(photo_files.SETTING_KEY), self.settings.value(photo_files.SETTING_KEY, ""),
                                 can_shared=self.user is None or self.user.can("manage"), parent=self)
         if dlg.exec() != PhotoFolderDialog.Accepted or not dlg.result_scope:
@@ -996,6 +1267,8 @@ class MainWindow(QMainWindow):
         return self.settings.value(slide_files.SETTING_KEY, "") or self.db.setting(slide_files.SETTING_KEY)
 
     def choose_slide_folder(self):
+        if not self._settings_allowed():
+            return
         dlg = SlideFolderDialog(self.db.setting(slide_files.SETTING_KEY), self.settings.value(slide_files.SETTING_KEY, ""),
                                 can_shared=self.user is None or self.user.can("manage"), parent=self)
         if dlg.exec() != SlideFolderDialog.Accepted or not dlg.result_scope:
@@ -1058,6 +1331,8 @@ class MainWindow(QMainWindow):
             self.slide_panel.reload()
 
     def choose_slide_viewer(self):
+        if not self._settings_allowed():
+            return
         from PySide6.QtWidgets import QFileDialog
         current = self.settings.value(slide_files.VIEWER_KEY, "")
         found = slide_files.find_slideviewer(current or None)
@@ -1084,14 +1359,24 @@ class MainWindow(QMainWindow):
 
     def _patient_open(self, li):
         cid = li.data(Qt.UserRole)
+        if li.data(Qt.UserRole + 1) is False:      # a colleague's signed report: read here, never opened
+            self.statusBar().showMessage("Nalaz kolege je samo za čitanje – tekst je prikazan ispod liste.", 6000)
+            return
         if cid != self.case_id and self._confirm_discard():
             self.open_case(cid)
 
     def delete_case(self):
         if self.case_id is None:
             return
-        if QMessageBox.question(self, "Brisanje",
-                                f"Trajno obrisati slučaj {self.f_case.text()}?") != QMessageBox.Yes:
+        question = f"Trajno obrisati slučaj {self.f_case.text()}?"
+        try:
+            orders = [o for o in self.db.lab.for_case(self.case_id) if o["status"] in lab_register.OPEN]
+        except Exception:  # noqa: BLE001 - the question is asked without the note
+            orders = []
+        if orders:
+            question += (f"\n\nSlučaj ima otvorenih narudžbenica za laboratoriju: {len(orders)}. One koje laboratorija "
+                         "još nije preuzela biće otkazane, a one koje su u radu ostaju na tabli laboratorije.")
+        if QMessageBox.question(self, "Brisanje", question) != QMessageBox.Yes:
             return
         if not self.can("delete"):
             return
@@ -1121,13 +1406,17 @@ class MainWindow(QMainWindow):
         self.statusBar().showMessage(f"Sačuvano: {path}", 4000)
 
     def export_json(self):
-        self._export(".json", export.to_json(self.protocol, self.answers, self.meta()))
+        if self.can("export"):
+            self._export(".json", export.to_json(self.protocol, self.answers, self.meta()))
 
     def export_hl7(self):
-        self._export(".hl7", export.to_hl7(self.protocol, self.answers, self.meta()))
+        if self.can("export"):
+            self._export(".hl7", export.to_hl7(self.protocol, self.answers, self.meta()))
 
     def export_naaccr(self):
         from .. import naaccr
+        if not self.can("export"):
+            return
         if self.case_id is None:
             QMessageBox.information(self, "Registar za rak", "Prvo sačuvajte i finalizujte slučaj.")
             return
@@ -1152,6 +1441,8 @@ class MainWindow(QMainWindow):
         self.statusBar().showMessage(f"Sačuvano za registar: {path}", 4000)
 
     def show_registry(self):
+        if not self.can("registry"):           # a period holds every pathologist's cases: administrator only
+            return
         from .registry import RegistryDialog
         RegistryDialog(self.db, self.protocols, self.user, self).exec()
 
@@ -1159,7 +1450,7 @@ class MainWindow(QMainWindow):
     def refresh_case_list(self):
         self.case_list.clear()
         locks = self.db.locks()
-        for c in self.db.quick_search(self.search.text()):
+        for c in self.db.quick_search(self.search.text(), user=self.user):     # own cases; administrator: all
             p = self.protocols.get(c["protocol_id"])
             pname = p.title.split("–")[0].strip() if p else c["protocol_id"]
             mark = "✔" if c["status"] == "final" else "✎"
@@ -1183,13 +1474,18 @@ class MainWindow(QMainWindow):
         c = self.db.get(cid)
         if not c:
             return
+        if not sees_case(self.user, c):        # e.g. given to a colleague since the list was filled
+            self.statusBar().showMessage("Ovaj slučaj je dodeljen drugom korisniku.", 6000)
+            QTimer.singleShot(0, self.refresh_case_list)
+            return
         if c["protocol_id"] not in self.protocols:
             QMessageBox.critical(self, "Greška", f"Protokol {c['protocol_id']} nije dostupan.")
             return
         self._drop_lock()
+        same_case = cid == self.case_id
         self.case_id, self.status, self.answers = cid, c["status"], c["answers"]
-        self.case_row = {k: c.get(k) for k in ("created_by", "prepared_by", "finalized_by", "rev", "status",
-                                               "version", "amend_reason")}
+        self.case_row = {k: c.get(k) for k in ("created_by", "prepared_by", "finalized_by", "finalized_at",
+                                               "assigned_to", "rev", "status", "version", "amend_reason")}
         self.case_row["addenda_count"] = len(self.db.addenda(cid))
         if c["status"] != "final" and self.can("edit"):
             self._take_lock()
@@ -1202,12 +1498,15 @@ class MainWindow(QMainWindow):
             w.blockSignals(True)
             w.setText(c[k] or "")
             w.blockSignals(False)
+        self._set_assigned(c.get("assigned_to"))
+        self._set_frozen_box()
         self.f_protocol.setCurrentIndex(self.f_protocol.findData(c["protocol_id"], Qt.UserRole))
         self._set_form()
         self.dirty = False
         self._apply_status()
         self.refresh_patient_cases()
         self.refresh_photos()
+        self._lab_refresh(reset=not same_case)
 
     def closeEvent(self, e):
         if self._locked or self._confirm_discard():
@@ -1220,9 +1519,100 @@ class MainWindow(QMainWindow):
                     self.backups.run("auto")
                 except BackupError:
                     pass
+            board = getattr(self, "_lab_board", None)
+            if board is not None:                # the administrator's board never outlives the reporting window
+                board.close()
             e.accept()
         else:
             e.ignore()
+
+    # ------------------------------------------------------------ laboratory orders (v0.34)
+    def lab_case(self) -> dict | None:
+        """What an order for the laboratory takes from the open case; the strip asks for it right before sending.
+        A new or changed case is saved first, so that an order always belongs to a case that is in the database.
+        None: nothing can be ordered now (the reason was shown)."""
+        title = "Dodatna obrada materijala"
+        if not self.f_case.text().strip():
+            QMessageBox.warning(self, title, "Unesite broj slučaja (PH broj) pre naručivanja.")
+            self.f_case.setFocus()
+            return None
+        editable = self.status != "final" and self.lock_holder is None and self.can("edit")
+        if self.case_id is None or (self.dirty and editable):
+            if not editable or not self.save("draft"):
+                return None
+            if self.case_id is None:        # that save gave the case to a colleague: it left this screen
+                QMessageBox.information(self, title, "Narudžbenica nije poslata: slučaj više nije kod vas.")
+                return None
+        try:
+            c = self.db.get(self.case_id)
+        except Exception as e:  # noqa: BLE001 - the share is away
+            QMessageBox.warning(self, title, f"Baza trenutno nije dostupna ({e}). Pokušajte ponovo.")
+            return None
+        if c is None:
+            QMessageBox.warning(self, title, "Ovaj slučaj je u međuvremenu obrisan.")
+            return None
+        who, name = c.get("assigned_to"), (c.get("pathologist") or "").strip()
+        if who:
+            u = self.db.users.get(who)
+            name = u.display if u else name or who
+        elif self.user is not None and self.user.can("lab_order"):
+            who, name = self.user.username, self.user.display       # nobody is assigned: whoever orders
+        return {"case_id": self.case_id, "case_number": (c["case_number"] or "").strip(),
+                "patient_id": (c["patient_id"] or "").strip(), "organ": organ_name(self.protocols.get(c["protocol_id"])),
+                "pathologist": name, "pathologist_user": who}
+
+    def _lab_refresh(self, reset: bool | None = None):
+        """The strip follows the open case. reset: clear what was entered in it (another case was opened)."""
+        if getattr(self, "lab_panel", None) is not None:
+            self.lab_panel.set_case(self.case_id, reset)
+
+    def _update_lab_count(self):
+        """„Laboratorija (2)”: proposals that wait for this pathologist to confirm them."""
+        n = 0
+        if self.can("lab_order"):
+            try:
+                n = self.db.lab.waiting(self.user, self.db._own(self.user, "c."))
+            except Exception:  # noqa: BLE001 - the share is away: the old number stays
+                return
+        self.lab_btn.setText("Laboratorija" + (f" ({n})" if n else "") + (" ▾" if self.lab_btn.menu() else ""))
+
+    def show_lab_orders(self):
+        if not (self.can("lab_order") or self.can("lab_propose")):
+            return
+        from .lab_orders import LabOverviewDialog
+        d = LabOverviewDialog(self)
+        d.exec()
+        if self.lab_panel is not None:
+            self.lab_panel.reload(force=True)
+        self._update_lab_count()
+        if d.open_case_id is not None and d.open_case_id != self.case_id and self._confirm_discard():
+            self.open_case(d.open_case_id)
+            self.refresh_case_list()
+
+    def show_lab_board(self):
+        """The administrator looks at (and works on) the laboratory's board without leaving the reports."""
+        if not self.can("lab_work"):
+            return
+        from .lab_window import LabWindow
+        board = getattr(self, "_lab_board", None)
+        if board is None:
+            board = self._lab_board = LabWindow(self.db, self.user, standalone=False, parent=self)
+        board.reload(force=True)
+        board.show()
+        board.raise_()
+        board.activateWindow()
+
+    def show_lab_registry(self):
+        if not self.can("lab_registry"):
+            return
+        from .lab_orders import LabRegistryDialog
+        LabRegistryDialog(self.db, self).exec()
+
+    def show_lab_printers(self):
+        if not self._settings_allowed():
+            return
+        from .lab_orders import LabPrintersDialog
+        LabPrintersDialog(self.db, self.settings, self).exec()
 
     # ------------------------------------------------------------ edit locks (shared database)
     def _take_lock(self):
@@ -1348,10 +1738,14 @@ class MainWindow(QMainWindow):
             QApplication.instance().quit()
 
     def show_dictation_compare(self):
+        if not self._settings_allowed():
+            return
         from .dictation_compare import CompareDialog
         CompareDialog(self).exec()
 
     def show_diagnostics(self):
+        if not self._settings_allowed():
+            return
         from .diagnostics import DiagnosticsDialog, run_check
         DiagnosticsDialog(run_check(self.db, self.backups, self), self).exec()
 
@@ -1378,7 +1772,7 @@ class MainWindow(QMainWindow):
         self._update_backup_label()
 
     def show_backups(self):
-        if self.user is None:
+        if self.user is None or not self._settings_allowed():
             return
         d = BackupDialog(self.backups, self.user, self)
         d.exec()
