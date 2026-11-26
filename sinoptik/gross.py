@@ -87,3 +87,27 @@ def _refs(cond) -> list[str]:
     if "not" in cond:
         out += _refs(cond["not"])
     return out
+
+
+def gross_lines(protocol, answers: dict) -> list[str]:
+    """What „Štampaj makroskopski opis” prints (v0.42): every answered item of the "Makroskopski opis" view
+    (also those switched off in the report – the sheet goes with the material, not to the patient), by section."""
+    if applies(protocol):
+        ids = gross_ids(protocol)
+    else:
+        ids = {it.id for sec in protocol.sections if sec.id == SECTION_ID for it in sec.items}
+    lines: list[str] = []
+    current = None
+    for row in protocol.render_items(answers, include_excluded=True):
+        if row["item_id"] not in ids:
+            continue
+        if row["section"] != current:
+            current = row["section"]
+            if lines:
+                lines.append("")
+            lines.append(current.upper())
+        value = row["value"]
+        if "\n" in value:
+            value = "\n    " + value.replace("\n", "\n    ")
+        lines.append(f"{row['label']}{row.get('sep', ': ')}{value}")
+    return lines
