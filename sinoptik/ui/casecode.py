@@ -425,6 +425,18 @@ def print_gross_dialog(window) -> None:
 
 # ---------------------------------------------------------------- scanner
 
+def ensure_scan_filter() -> "ScanFilter":
+    """The one scanner filter of the program (installed once, however many main windows are opened)."""
+    global _FILTER
+    if _FILTER is None:
+        _FILTER = ScanFilter()
+        QApplication.instance().installEventFilter(_FILTER)
+    return _FILTER
+
+
+_FILTER: "ScanFilter | None" = None
+
+
 _MODIFIERS = {Qt.Key_Shift, Qt.Key_Control, Qt.Key_Alt, Qt.Key_Meta, Qt.Key_AltGr, Qt.Key_CapsLock,
               Qt.Key_NumLock}
 
@@ -437,9 +449,9 @@ class ScanFilter(QObject):
     through untouched. Keys held back while a burst might still be a scan are given back in order to the widget
     they were meant for as soon as it is clear they are typing."""
 
-    def __init__(self, window: QWidget, on_scan, clock=time.monotonic):
-        super().__init__(window)
-        self.window = window
+    def __init__(self, window: QWidget | None = None, on_scan=None, clock=time.monotonic):
+        super().__init__(window or QApplication.instance())
+        self.window = window          # None: whichever main window is active (one filter for the whole program)
         self.on_scan = on_scan
         self.clock = clock
         self.det = casecode.ScanDetector()
@@ -451,8 +463,19 @@ class ScanFilter(QObject):
     # --- helpers
     def listening(self) -> bool:
         app = QApplication.instance()
-        return (app.activeWindow() is self.window and app.activeModalWidget() is None
-                and app.activePopupWidget() is None and not getattr(self.window, "_locked", False))
+        win = app.activeWindow()
+        if self.window is not None:
+            ok = win is self.window
+        else:
+            ok = win is not None and hasattr(win, "open_scanned")
+        return (ok and app.activeModalWidget() is None and app.activePopupWidget() is None
+                and not getattr(win, "_locked", False))
+
+    def _deliver(self, number: str, ask: bool, win) -> None:
+        if self.on_scan is not None:
+            self.on_scan(number, ask)
+        elif win is not None and hasattr(win, "open_scanned"):
+            win.open_scanned(number, ask)
 
     def _give_back(self, keys) -> None:
         if not keys:
@@ -503,7 +526,8 @@ class ScanFilter(QObject):
             number, self.det.scanned = self.det.scanned, None
             self.timer.stop()
             ask = casecode.decide(now, self.last_input) == "ask"
-            QTimer.singleShot(0, lambda: self.on_scan(number, ask))
+            win = app.activeWindow()
+            QTimer.singleShot(0, lambda: self._deliver(number, ask, win))
             return True
         if eat and self.det.held:
             self.timer.start()

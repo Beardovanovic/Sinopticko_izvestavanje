@@ -342,7 +342,6 @@ def win(qapp, tmp_path, monkeypatch):
     w = MW.MainWindow(protocols, db)
     w.settings = QSettings(str(tmp_path / "t.ini"), QSettings.IniFormat)
     yield w, db, asked, answers
-    qapp.removeEventFilter(w.scan_filter)
     w.dirty = False
     w.close()
 
@@ -471,3 +470,30 @@ def test_position_dialog_saves_for_all_computers(qapp, tmp_path):
     assert db.setting(C.POSITION_KEY) == "4,7" and U.shared_cell(db) == (4, 7)
     dlg.b_default.click()
     assert g.cell == (12, 1)
+
+
+def test_one_filter_for_all_windows(win, qapp):
+    from PySide6.QtTest import QTest
+    import sinoptik.ui.main_window as MW
+    w, db, asked, answers = win
+    w2 = MW.MainWindow(w.protocols, db)
+    try:
+        assert w.scan_filter is w2.scan_filter
+        w.show()
+        w.activateWindow()
+        QTest.qWaitForWindowActive(w)
+        w.f_case.setFocus()
+        qapp.processEvents()
+        f = w.scan_filter
+        assert f.listening()
+        clock = _Clock()
+        f.clock, f.last_input = clock, None
+        for ch in "112/26\n":
+            _key(qapp, qapp.focusWidget(), ch, clock, 0.004)
+        QTest.qWait(30)
+        assert w.f_case.text() == "110-114/26"                 # idle: opened, by any number of the range
+    finally:
+        import time
+        f.clock, f.last_input = time.monotonic, time.monotonic()
+        w2.dirty = False
+        w2.close()

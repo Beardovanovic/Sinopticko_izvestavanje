@@ -131,8 +131,7 @@ class MainWindow(QMainWindow):
         self._heartbeat_timer.timeout.connect(self._heartbeat)
         self._heartbeat_timer.start()
         # a USB scanner in keyboard mode reading a case code opens the case (v0.42)
-        self.scan_filter = casecode_ui.ScanFilter(self, self.open_scanned)
-        QApplication.instance().installEventFilter(self.scan_filter)
+        self.scan_filter = casecode_ui.ensure_scan_filter()      # one for the program, opens in the active window
 
     # ------------------------------------------------------------------ UI
     def _build_toolbar(self):
