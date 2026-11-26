@@ -19,9 +19,11 @@ def _mono() -> QFont:
 
 
 class AddendumDialog(QDialog):
-    """Free-text addendum or a structured CAP biomarker template (v0.21)."""
+    """Free-text addendum or a structured CAP biomarker template (v0.21). text: what the free text starts
+    with (v0.38: a result of the laboratory); the pathologist changes it as he likes before he signs."""
 
-    def __init__(self, n: int, parent=None, protocols: dict | None = None, case_protocol: str = ""):
+    def __init__(self, n: int, parent=None, protocols: dict | None = None, case_protocol: str = "",
+                 text: str = ""):
         super().__init__(parent)
         from PySide6.QtWidgets import QComboBox, QHBoxLayout, QScrollArea, QStackedWidget
         from .. import biomarkers as B
@@ -51,6 +53,7 @@ class AddendumDialog(QDialog):
         self.edit = QPlainTextEdit()
         self.edit.setFont(_mono())
         self.edit.setPlaceholderText("Tekst dodatka…")
+        self.edit.setPlainText(text)
         self.stack.addWidget(self.edit)
         bm = QSplitter(Qt.Horizontal)
         self.scroll = QScrollArea()

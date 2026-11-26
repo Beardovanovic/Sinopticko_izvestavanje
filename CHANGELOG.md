@@ -8,6 +8,72 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.38.0 — Laboratorija: zalihe reagenasa, slanje u spoljne laboratorije i rezultati imunohistohemije u nalazu (2026-11-26)
+
+- **Rezultati imunohistohemije u nalazu.** Kada Imunolab završi karticu („Završeno i predato”), njena antitela
+  sama postaju redovi tabele „Imunohistohemija” otvorenog slučaja: kalup, antitelo i klon kojim je urađeno. Redovi
+  se odmah vide u pregledu izveštaja, a čuvaju se sa slučajem pri sledećem čuvanju. Dugme „Imunohistohemija u
+  nalazu…” u traci „Dodatna obrada materijala” otvara tabelu: rezultat se bira (pozitivno, negativno, fokalno
+  pozitivno, nije interpretabilno), a u polje „Procenat / intenzitet” upisuje se kratko, do 80 znakova, npr. „40%,
+  umeren”. „Dodaj red” dodaje antitelo sa spiska Imunolaba (klon se upiše sam) ili upisano rukom; „Ukloni” uklanja
+  red, i uklonjeni red se više ne vraća.
+- **Tabela u izveštaju** stoji posle odeljaka protokola, a pre odeljka „Rezultati spoljnih laboratorija”, rezimea
+  i potpisa: naslov IMUNOHISTOHEMIJA, red sa nazivima kolona i po jedan red za svako antitelo, npr.
+  „A3  CD3  LN10  pozitivno, 40%”. Red bez rezultata štampa se sa praznim rezultatom.
+- **Finalizacija** pita kada neki red nema rezultat: „Imunohistohemija: 2 reda nemaju upisan rezultat (CD3,
+  CD20). Finalizovati ipak?”; podrazumevani odgovor je „Ne”.
+- **Potpisan izveštaj se ne menja sam.** Imunohistohemija završena posle potpisa nudi se istim dugmetom: tabela se
+  otvori sa tim antitelima, a „Potpiši kao dodatak…” otvara dodatak sa tabelom kao tekstom. Posle „Izmeni
+  izveštaj” tabela se opet menja, a ono što je već prijavljeno u dodatku ne uzima se drugi put. Lekar na
+  specijalizaciji upisuje rezultate u nacrt; dodatak potpisuje patolog.
+- **Izvoz u JSON** ima polje `immunohistochemistry` (kalup, antitelo, klon, rezultat, procenat / intenzitet), a
+  dodatak sa tabelom čuva i njene redove.
+- **Slanje u spoljne laboratorije.** U meniju lekara su nove analize „Imunolab · Spoljna laboratorija” i
+  „Histolab · Spoljna laboratorija”: uz kalup se označava šta se šalje (kalup(i), pločice ili oboje), upisuje
+  tražena analiza (npr. EGFR, KRAS, HER2 FISH, konsultacija) i, ako je poznato, odredište. Oba polja nude spisak
+  laboratorije, a može da se upiše i nešto drugo. Lekar na specijalizaciji i ovo predlaže patologu.
+- **Tabla laboratorije:** kartica slanja u „Naručene” ima dugme „Poslato…” (datum i odredište), pa prelazi u „U
+  radu” kao „poslato, čeka se rezultat”; „Rezultat stigao…” upisuje datum i tekst rezultata (do 1000 znakova) i
+  karticu stavlja među završene. „Ispravi rezultat…” ispravlja pogrešno upisan rezultat ili datum, a kartica i
+  traka kod lekara pokazuju ko je i kada ispravio. „Spoljne laboratorije…” na traci alata table vodi spiskove
+  odredišta i traženih analiza svake laboratorije.
+- **Kod lekara:** rezultat mogu da upišu i patolog slučaja i administrator, iz reda narudžbenice u traci. „U
+  nalaz…” stavlja rezultat u odeljak „Rezultati spoljnih laboratorija” nacrta (patolog tekst vidi i menja pre
+  čuvanja), a kod potpisanog izveštaja otvara dodatak. Kada je rezultat ispravljen, a u nalazu je ostao raniji
+  tekst, red narudžbenice to kaže („u nalazu je raniji tekst”); „U nalaz…” tada u nacrtu zamenjuje raniji tekst
+  ispravljenim, a kod potpisanog izveštaja dodatak počinje rečima „Ispravka rezultata spoljne laboratorije:”.
+  Nijedan nalaz se ne menja sam.
+- **Evidencija laboratorije (Excel)** ima kolone Odredište, Šalje se, Tražena analiza, Poslato, Rezultat stigao i
+  Rezultat.
+
+- **Zalihe reagenasa (Imunolab).** Uz svako antitelo sa spiska mogu da se upišu klon, proizvođač, lot u upotrebi i
+  rok trajanja: na tabli „Antitela…”, pa „Podaci i lot…” ili dvoklik na red. Sve je neobavezno. Jedno antitelo ima
+  jedan lot: kada stigne novi, upisuje se preko starog, a program pre zamene pita. Stari lot ostaje u dnevniku
+  laboratorije i na narudžbenicama koje su njime završene.
+- **Tri stanja antitela:** „Dostupno”, „Pri kraju” i „Nije trenutno dostupno”. Antitelo koje je pri kraju lekar
+  može da naruči i uz naziv vidi „(pri kraju)”; nedostupno je sivo, „CD30 (nije dostupno)”, i ne može da se
+  izabere.
+- **Rok trajanja.** Antitelo kome je rok istekao računa se kao nedostupno dok se ne upiše novi lot: kod lekara je
+  sivo, „CD30 (istekao rok)”, a narudžbenicu ili predlog sa njim program ne prima. Poslednjeg dana roka antitelo
+  još može da se naruči. Antitelo bez upisanog roka ne ističe.
+- **Upozorenja.** U prozoru „Antitela…” istekli rok i rok koji ističe u narednih 30 dana su obeleženi, a „Samo
+  upozorenja” ostavlja antitela na koja treba obratiti pažnju (istekao rok, rok ističe u narednih 30 dana, pri
+  kraju, nije trenutno dostupno). Na tabli Imunolaba iznad kolona tada stoji red, npr. „Reagensi: 1 istekao, 3
+  ističu u narednih 30 dana – prikaži”, koji otvara taj spisak. Antitelo sa isteklim rokom koje laboratorija
+  prebaci na „Nije trenutno dostupno” u tom redu se više ne broji.
+- **Uvoz iz fajla čita i podatke o reagensu.** Kolone za klon, proizvođača, lot i rok trajanja prepoznaju se po
+  naslovima ili se biraju ručno. Antitelo koje je već na spisku dobija podatke iz fajla („menja podatke”), a u
+  pregledu uz novi podatak piše šta se zamenjuje, npr. „0012 (bilo: A1)”. Prazna polja u fajlu ništa ne menjaju.
+  Datum može da bude 31.03.2027., 03/2027 (poslednji dan meseca) ili Excelov datum. Ako se antitelo u fajlu
+  ponavlja sa različitim podacima, uzima se prvi red i to piše u pregledu.
+- **Klon i lot ostaju uz završenu narudžbenicu.** Kada se kartica imunohistohemije završi, uz svako njeno antitelo
+  pamte se klon i lot kakvi su tada bili. Excel izvoz evidencije laboratorije dobija list „Antitela”: jedan red za
+  svako antitelo narudžbenice, sa klonom i lotom kojim je urađeno.
+- **Baza:** šema 8: nove kolone uz antitela i uz narudžbenice (slanje, rezultat i njegova ispravka) i nova
+  tabela `lab_sendout_lists` (odredišta i tražene analize). Tabela imunohistohemije i odeljak spoljnih laboratorija
+  čuvaju se uz odgovore slučaja i ostaju i kada se slučaju promeni protokol. Pre nadogradnje program sam pravi
+  kopiju `sinoptik_pre-v8_<datum>.db`.
+
 ## v0.37.0 — Nalepnice za kasetice i pločice (2026-11-26)
 
 - **Novo dugme „Nalepnice”.** Prozor za otvoreni slučaj: kasetice (kalupi `1-5, 8, EXT1`) ili pločice (kalup,

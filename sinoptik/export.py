@@ -4,6 +4,8 @@ from __future__ import annotations
 import json
 from datetime import datetime
 
+from . import case_sections
+
 APP_NAME = "SINOPTIK"
 
 
@@ -16,6 +18,7 @@ def to_json(protocol, answers: dict, meta: dict) -> str:
                      "version": protocol.version, "staging": protocol.staging},
         "elements": protocol.render_items(answers, include_excluded=True),  # all data, flagged in_report
         "answers": answers,
+        **case_sections.export(answers),             # v0.38: results of the laboratory, by name
         "report_text": _full_text(protocol, answers, meta),
         "version": meta.get("version", 1),
         "addenda": [{k: a.get(k) for k in ("n", "kind", "protocol_id", "answers", "text", "created_at", "signed_by",

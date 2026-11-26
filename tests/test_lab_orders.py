@@ -246,7 +246,7 @@ def test_grid_unavailable_antibody_is_greyed_noted_and_cannot_be_chosen(grids):
     g = grids(ITEMS)
     row = next(r for r in range(g.model.rowCount()) if g.model.item(r).data(Qt.UserRole) == 6)
     item = g.model.item(row)
-    assert item.text() == "HER2 – nije trenutno dostupno"
+    assert item.text() == "HER2 (nije dostupno)"
     assert not (item.flags() & Qt.ItemIsEnabled) and not (item.flags() & Qt.ItemIsSelectable)
     assert item.foreground().color().name() != g.model.item(0).foreground().color().name()     # greyed
     g.set_picked([6])                     # it got into a menu anyway (e.g. it ran out after it was chosen)
@@ -339,12 +339,14 @@ def test_grid_enter_in_the_last_filled_menu_adds_the_next(grids, qapp):
 
 
 # ================================================================ the strip: menu and fields (R8, R19)
-def test_strip_menu_lists_all_nine_analyses_with_the_laboratory_imunolab_first(lab, strips):
+def test_strip_menu_lists_all_analyses_with_the_laboratory_imunolab_first(lab, strips):
     db, u = lab
     p = strips(db, u["pat"], S.new_case(db, u["pat"]))
     assert p.service.itemText(0) == "— izaberite analizu —" and p.service.currentIndex() == 0
     labels = [p.service.itemText(i) for i in range(p.service.count()) if p.service.itemData(i)]
-    assert labels == [f"{L.LABS[lab_]} · {name}" for lab_, name, _k in L.SEED_SERVICES]
+    seed = [f"{L.LABS[lab_]} · {name}" for lab_, name, _k in L.SEED_SERVICES]
+    # the nine analyses of the specification and, since v0.38, „Spoljna laboratorija” last for each laboratory
+    assert labels == seed[:3] + ["Imunolab · Spoljna laboratorija"] + seed[3:] + ["Histolab · Spoljna laboratorija"]
     assert labels[0] == "Imunolab · Imunohistohemija"
     assert "Imunolab · Kalup(i) na uvid" in labels and "Histolab · Kalup(i) na uvid" in labels
 
@@ -592,11 +594,11 @@ def test_strip_refuses_an_antibody_that_ran_out_after_it_was_chosen(lab, strips,
     assert "„PR” trenutno nije dostupno" in w
     assert said.sends == [] and db.lab.for_case(case["case_id"]) == []
     assert p.block.text() == "A3" and p.service.currentData()["name"] == "Imunohistohemija"
-    assert [c.currentText().split(" –")[0] for c in _combos(p.grid)] == ["ER", "PR"]
+    assert [c.currentText().split(" (")[0] for c in _combos(p.grid)] == ["ER", "PR"]
     # the menu now tells the truth (R8): PR is greyed with the note and can no longer be chosen
     item = next(p.grid.model.item(r) for r in range(p.grid.model.rowCount())
                 if p.grid.model.item(r).data(Qt.UserRole) == ab["PR"])
-    assert item.text() == "PR – nije trenutno dostupno" and not (item.flags() & Qt.ItemIsEnabled)
+    assert item.text() == "PR (nije dostupno)" and not (item.flags() & Qt.ItemIsEnabled)
 
 
 # ================================================================ rows of the open case (R19)

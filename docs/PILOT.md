@@ -72,7 +72,7 @@ prijavu problema.
    *Ako već postoji baza iz probnog rada* (npr. starija verzija programa na računaru patologa): zatvoriti stari
    program, kopirati njegovu `sinoptik.db` (`%APPDATA%\IOV\Sinoptik\`) na računar sa bazom, u
    `%APPDATA%\IOV\Sinoptik\` korisnika koji je administrator, **pre** prvog pokretanja nove verzije, pa je pokrenuti. Program pre nadogradnje sam pravi kopiju
-   `sinoptik_pre-v7_<datum>.db`, nadogradi bazu i – ako baza još nema korisnike – traži da se napravi nalog
+   `sinoptik_pre-v8_<datum>.db`, nadogradi bazu i – ako baza još nema korisnike – traži da se napravi nalog
    administratora. Proveriti da su svi slučajevi tu, pa nastaviti sa korakom 3. Stari program posle toga
    više ne koristiti.
 3. **Podešavanja → Baza podataka… → Premesti bazu u deljeni folder…**
@@ -165,7 +165,7 @@ se i tada upisuje jednom na svakom računaru.
 | List | Šta se upisuje | Ko upisuje |
 |---|---|---|
 | Problemi | jedan red po problemu (polja iz „Beleženja” iznad), da li blokira rad, status | svaki korisnik; administrator dopunjava status |
-| Testovi pilota | rezultat testova 1–10, 5a–5c, 8a–8e i L1–L9 (laboratorija, 6d): Prošlo / Delimično / Nije prošlo / Nije rađeno | administrator programa |
+| Testovi pilota | rezultat testova 1–10, 5a–5c, 8a–8e i L1–L18 (laboratorija, 6d): Prošlo / Delimično / Nije prošlo / Nije rađeno | administrator programa |
 | Provera foldera | rezultat `provera_mreze.bat` (2a) po računaru | IT ili administrator |
 | Noćne kopije | svako radno jutro: da li je noćna kopija uspela (test 7) | administrator programa |
 
@@ -307,6 +307,11 @@ u README-u (odeljak „Laboratorija”); ovde je samo ono što treba podesiti i 
    imunohistohemija ne može da se naruči.
 4. **Analize…** na tabli svake laboratorije: proveriti ponudu; analizu koju laboratorija ne radi ukloniti iz
    ponude.
+5. Zalihe reagenasa (od v0.38, nije obavezno): fajl za uvoz antitela može da ima i kolone **Klon**, **Proizvođač**,
+   **Lot** i **Rok trajanja**; program ih prepoznaje po naslovima, a mogu i da se izaberu ručno. Isti fajl može da
+   se uveze ponovo kada stignu novi lotovi: menja samo ono što je u njemu upisano. Pojedinačno antitelo:
+   **Antitela… → Podaci i lot…**. Antitelo kome je rok trajanja istekao lekari ne mogu da naruče dok se ne upiše
+   novi lot.
 
 **Provera u pilotu** (lekar i tehničar, svako za svojim računarom):
 
@@ -321,6 +326,15 @@ u README-u (odeljak „Laboratorija”); ovde je samo ono što treba podesiti i 
 | L7 | Dva tehničara iste laboratorije na dva računara kliknu „Preuzmi” na istoj kartici | Kartica pripada prvom; drugi dobija poruku ko ju je preuzeo i tabla mu pokaže novo stanje |
 | L8 | Tabla ostane 15 minuta bez aktivnosti (ili Ctrl+L) | Tabla se i dalje vidi i osvežava, ali dugmad ne rade do „Prijava”; posle prijave drugog tehničara radnje nose njegovo ime |
 | L9 | Administrator: Laboratorija → Evidencija laboratorije (Excel)… za dane pilota → „Izvezi u Excel…” | Jedan red po narudžbenici iz L1–L5, sa podacima sa kartice; kolone analiza i antitela su popunjene; ID pacijenta je sačuvao vodeće nule |
+| L10 | Tehničar Imunolaba: Antitela… → dvoklik na antitelo → upiše klon, lot i rok trajanja koji je istekao juče | U spisku je antitelo tamnocrveno, stanje „istekao rok”; na tabli Imunolaba stoji „Reagensi: 1 istekao – prikaži”; kod lekara je za ≤ 20 s sivo, „(istekao rok)”, i ne može da se izabere |
+| L11 | Isti tehničar upiše novi lot sa rokom u narednoj godini, pa stanje „Pri kraju” | Program pre zamene lota pita; red „Reagensi” nestaje; lekar antitelo vidi sa oznakom „(pri kraju)” i može da ga naruči |
+| L12 | Patolog naruči imunohistohemiju sa tim antitelom, tehničar je završi; administrator izveze Evidenciju laboratorije u Excel | U listu „Antitela” je red za to antitelo, sa klonom i lotom iz L11 |
+| L13 | Patolog naruči „Imunolab · Spoljna laboratorija”: kalup A3, šalje se kalup(i), tražena analiza EGFR, bez odredišta | Kartica je u „Naručene” sa „Šalje se” i traženom analizom; „Poslato…” traži odredište; posle toga kartica je u „U radu” kao „poslato, čeka se rezultat”, i patolog to vidi u traci |
+| L14 | Tehničar: „Rezultat stigao…” sa tekstom rezultata; patolog u nacrtu klikne „U nalaz…” i sačuva | U pregledu izveštaja je odeljak „Rezultati spoljnih laboratorija” sa redom „EGFR – … (kalup A3), rezultat od …: …”, posle odeljaka protokola |
+| L15 | Tehničar: „Ispravi rezultat…” i promeni tekst | Na kartici i u traci piše ko je i kada ispravio; red narudžbenice kaže „u nalazu je raniji tekst”; „U nalaz…” zameni raniji tekst ispravljenim |
+| L16 | Patolog naruči imunohistohemiju sa 2 antitela, tehničar je završi; patolog otvori slučaj | U pregledu je tabela „Imunohistohemija” sa kalupom, antitelima i klonom, bez rezultata; slučaj ne traži čuvanje dok se ništa ne promeni |
+| L17 | Patolog: „Imunohistohemija u nalazu…”, upiše rezultat i „Procenat / intenzitet” samo za jedno antitelo, sačuva, pa Finalizuj | Red u izveštaju glasi npr. „A3  CD3  LN10  pozitivno, 40%”; finalizacija pita „Imunohistohemija: 1 red nema upisan rezultat (…). Finalizovati ipak?” |
+| L18 | Posle potpisa tehničar završi još jednu imunohistohemiju istog slučaja; patolog „Imunohistohemija u nalazu…” → „Potpiši kao dodatak…” | Potpisani tekst ostaje isti; ispod njega je dodatak sa tabelom; dugme posle toga nestaje |
 
 Zabeležiti u dnevnik pilota i: koliko je narudžbenica otišlo samo elektronski, a koliko i na papir; svaku karticu
 koju je laboratorija vratila („Vrati u naručene”) ili zatvorila kao „Nije moguće”, sa razlogom.

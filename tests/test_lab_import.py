@@ -755,7 +755,7 @@ def test_import_file_database_away_when_adding(lab, dialogs, boxes, tmp_path, mo
     def away(*a, **k):
         raise sqlite3.OperationalError("database is locked")
     d = dialogs.antibodies(db, u["imu"])
-    monkeypatch.setattr(db.lab, "add_antibody_names", away)
+    monkeypatch.setattr(db.lab, "import_antibodies", away)
     d.import_file(str(text_file(tmp_path / "s.txt", "CD3\n")))
     assert len(said["information"]) == 1 and "Baza trenutno nije dostupna" in said["information"][0]
     assert not said["warning"] and not said["critical"]
@@ -771,7 +771,7 @@ def test_import_file_database_away_when_previewing(lab, dialogs, boxes, tmp_path
     def away(*a, **k):
         raise sqlite3.OperationalError("disk I/O error")
     d = dialogs.antibodies(db, u["imu"])
-    monkeypatch.setattr(db.lab, "check_antibody_names", away)
+    monkeypatch.setattr(db.lab, "check_antibody_rows", away)
     d.import_file(str(text_file(tmp_path / "s.txt", "CD3\n")))
     assert len(said["information"]) == 1 and "Baza trenutno nije dostupna" in said["information"][0]
     assert seen == [] and listed(db) == {}
