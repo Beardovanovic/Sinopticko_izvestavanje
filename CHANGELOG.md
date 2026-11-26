@@ -8,6 +8,22 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.36.0 — Netumorski nalazi i šifriranje (2026-11-26)
+
+- Nova grupa protokola **Netumorski nalazi** sa 9 šablona za svakodnevni materijal: biopsija želuca (Sidnejski
+  sistem, H. pylori, OLGA/OLGIM), biopsija debelog creva (nazubljene lezije i adenomi kao prekancerozne lezije,
+  kolitisi, mikroskopski kolitis), holecistektomija, apendektomija, biopsija grlića materice / LEEP (LAST, p16),
+  kiretaža endometrijuma, koža, biopsija prostate bez karcinoma i limfni čvor bez maligniteta. Svaki šablon ima
+  klinički podatke, makroskopski opis (kao i ostali protokoli), dijagnozu sa izborima i komentar.
+- **Automatske šifre:** na kraju šablona je odeljak „Šifre (MKB-10 / SNOMED CT)”. Šifre se predlažu same iz
+  izabranih dijagnoza, redom kako su u formi, a patolog ih potvrđuje ili menja kao i ostale izračunate vrednosti.
+  Pravila menjaju šifru prema drugim odgovorima: hronični holecistitis K81.1 postaje K80.1 kad ima kamenaca, polip
+  u rektumu K62.1, adenom D12.0–D12.8 i nevus D22.3–D22.7 prema lokalizaciji.
+- **SNOMED CT:** samo identifikatori iz međunarodnog izdanja (proverava se i kontrolna cifra). Za punu upotrebu
+  SNOMED CT u zemlji koja nije članica SNOMED International potrebna je licenca; polje se može isključiti iz
+  izveštaja kao i svaka druga stavka.
+- Tumorski protokoli i dalje imaju ICD-O-3 / MKB-10 kao do sada. Baza se ne menja.
+
 ## v0.32.0 — Uža pretraga i bez ličnih podataka (2026-11-25)
 
 - **Pretraga liste slučajeva** (levo, iznad liste) traži samo po **broju patohistološkog protokola**
