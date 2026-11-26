@@ -110,11 +110,11 @@ $ng = New-Object System.Collections.Generic.List[byte]
 $ng.AddRange([byte[]](@([byte]0x0A, 0x0D, 0x0D, 0x0A) + (LE32 28) + [byte[]]@(0x4D, 0x3C, 0x2B, 0x1A, 1, 0, 0, 0, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF) + (LE32 28)))
 $ng.AddRange([byte[]]((LE32 1) + (LE32 20) + (LE16 1) + (LE16 0) + (LE32 0) + (LE32 20)))
 foreach ($p in $pk) {
-    $pad = (4 - ($p.Length % 4)) % 4
-    $blen = 32 + $p.Length + $pad
+    $popuna = (4 - ($p.Length % 4)) % 4
+    $blen = 32 + $p.Length + $popuna
     $ng.AddRange([byte[]]((LE32 6) + (LE32 $blen) + (LE32 0) + (LE32 0) + (LE32 0) + (LE32 $p.Length) + (LE32 $p.Length)))
     $ng.AddRange([byte[]]$p)
-    for ($i = 0; $i -lt $pad; $i++) { $ng.Add(0) }
+    for ($i = 0; $i -lt $popuna; $i++) { $ng.Add(0) }
     $ng.AddRange([byte[]](LE32 $blen))
 }
 $st2 = New-AnalysisState
@@ -175,10 +175,6 @@ try {
         }
     }
     $j = [System.IO.File]::ReadAllText((Join-Path $out 'izvestaj.json')) | ConvertFrom-Json
-    $jt = [System.IO.File]::ReadAllText((Join-Path $out 'izvestaj.json'))
-    $ix = $jt.IndexOf('"vrste_poruka"')
-    if ($ix -ge 0) { Write-Host ('  [dijagnostika] ' + $jt.Substring($ix, [Math]::Min(700, $jt.Length - $ix))) }
-    Write-Host ('  [dijagnostika] vrste: ' + (($j.deo2_poruke.vrste_poruka.PSObject.Properties | ForEach-Object { $_.Name + '=' + $_.Value.GetType().Name }) -join ', '))
     Check ($j.deo2_poruke.vrste_poruka.'ORU^R01'.broj -eq 4) "JSON: 4 ORU^R01 poruke (fajl, log, MLLP, snimak) ($($j.deo2_poruke.vrste_poruka.'ORU^R01'.broj))"
     Check ($j.deo2_poruke.vrste_poruka.'ORU^R01'.polja.'PID-5.1'.maskirano -eq $true) 'JSON: PID-5 označeno kao maskirano'
     Check ($null -eq $j.deo2_poruke.vrste_poruka.'ORU^R01'.polja.'PID-5.1'.vrednosti) 'JSON: bez vrednosti za PID-5'
