@@ -1,6 +1,7 @@
 """Makroskopske fotografije sa deljenog foldera (v0.30)."""
 import os
 import time
+from datetime import datetime
 from pathlib import Path
 
 import pytest
@@ -250,7 +251,7 @@ def test_index_stats_and_window(qapp, tmp_path):
     idx = P.FolderIndex.for_root(root)
     idx.build()
     st = idx.stats()
-    assert (st["cases"], st["case_folders"], st["loose"], st["unmatched"]) == (2, 1, 1, 1)
+    assert (st["cases"], st["case_folders"], st["loose"], st["unmatched"]) == (2, 1, 2, 1)
     assert round(st["percent"]) == 67 and st["unmatched_dirs"][0][0].endswith("razno")
     from sinoptik.ui.indexing import IndexingDialog
     import sqlite3, time
@@ -272,3 +273,106 @@ def test_index_stats_and_window(qapp, tmp_path):
                          lambda: None, tab=1, can_reread=False)        # not an administrator
     assert not dlg.s_again.isEnabled()
     dlg.reject()
+
+
+# ---------------------------------------------------------------- v0.39.2: every subfolder, names and folders
+
+def _touch(p: Path, data: bytes = b"x") -> Path:
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_bytes(data)
+    return p
+
+
+def test_name_keys_and_numbers():
+    K = P.CaseKey
+    assert P.name_keys("10926-26") == [K(10926, 2026)] and P.name_keys("O10926 _ 26") == [K(10926, 2026)]
+    assert P.name_keys("10926-10927-26") == [K(10926, 2026), K(10927, 2026)]      # ex tempore pair
+    assert P.name_keys("10926-10929/26") == [K(n, 2026) for n in range(10926, 10930)]   # 4 materials, all
+    assert P.name_info("1234-0001-26") == ([K(1234, 2026)], "nejasan opseg 1234-1/26")   # not higher
+    assert P.name_info("1234-1300-26")[1] == "nejasan opseg 1234-1300/26"                # longer than 50
+    assert P.name_info("1234-1237-26")[1] == "iz opsega 1234-1237/26"
+    assert P.name_keys("20000-26") == [] and P.name_keys("IMG_1234") == []
+    assert P.range_is_clear(10926, 10927) and P.range_is_clear(10926, 10976)
+    assert not P.range_is_clear(10926, 10926) and not P.range_is_clear(10926, 10977)
+    assert P.name_number("10926_1_02") == 10926 and P.name_number("10926 dojka") == 10926
+    assert P.name_number("IMG_1234") is None and P.name_number("DSC01234") is None and P.name_number("01") is None
+    assert P.name_number("2026", folder=True) is None and P.name_number("2026") == 2026
+
+
+def test_every_subfolder_any_depth(tmp_path):
+    root = tmp_path / "Foto"
+    deep = root / "a" / "b" / "c" / "d" / "e" / "f" / "g"
+    _touch(deep / "10926-26_1_01.jpg")                                  # own name, 8 levels down
+    _touch(root / "x" / "y" / "1234-26" / "deo 2" / "sub" / "01.jpg")   # nearest case folder above
+    _touch(root / "par" / "10926-10928-26" / "slika.jpg")               # every case of the range
+    _touch(root / "nejasno" / "555-0001-26" / "0001.jpg")               # second not higher: only 555/26
+    P.FolderIndex._by_root.clear()
+    idx = P.FolderIndex.for_root(root)
+    idx.build()
+    K = P.CaseKey
+    names = lambda k: sorted(p.name for p in idx.files.get(k, []))
+    assert names(K(10926, 2026)) == ["10926-26_1_01.jpg", "slika.jpg"]
+    assert names(K(10927, 2026)) == names(K(10928, 2026)) == ["slika.jpg"] and names(K(1234, 2026)) == ["01.jpg"]
+    assert names(K(555, 2026)) == ["0001.jpg"] and K(1, 2026) not in idx.files
+    _, photos = P.find_photos(root, "1234/26")
+    assert [(ph.path.name, ph.part) for ph in photos] == [("01.jpg", "2")]
+    _, photos = P.find_photos(root, "10926/26")
+    assert len(photos) == 2 and len({ph.path for ph in photos}) == 2              # never shown twice
+    _, photos = P.find_photos(root, "10927/26")
+    assert photos[0].note == "iz opsega 10926-10928/26" and "iz opsega" in photos[0].caption
+
+
+def test_number_without_year_takes_the_photos_year(tmp_path):
+    root = tmp_path / "Foto"
+    exif = b"\xff\xd8\xff\xe1" + b"Exif\x00\x00" + b"2025:03:04 10:11:12\x00" + b"2026:11:26 08:00:00\x00"
+    _touch(root / "dan" / "10926_1_01.jpg", exif)                # EXIF: taken in 2025
+    _touch(root / "10931" / "DSC0001.jpg")                       # folder with a bare number, file date
+    _touch(root / "2026" / "IMG_4000.jpg")                       # a year folder is not a case
+    P.FolderIndex._by_root.clear()
+    idx = P.FolderIndex.for_root(root)
+    idx.build()
+    year = datetime.now().year
+    assert [p.name for p in idx.files[P.CaseKey(10926, 2025)]] == ["10926_1_01.jpg"]
+    assert [p.name for p in idx.files[P.CaseKey(10931, year)]] == ["DSC0001.jpg"]
+    assert idx.unmatched == {str(root / "2026"): 1} and idx.stats()["year_guess"] == 2
+    _, photos = P.find_photos(root, "10926/25")
+    assert photos[0].year_guess and "godina iz datuma" in photos[0].caption
+    _touch(root / "10926-26" / "10926_1_01.jpg")                 # a year in the folder name wins
+    idx.build()
+    assert not idx.guessed(root / "10926-26" / "10926_1_01.jpg")
+
+
+def test_rescan_lists_only_changed_folders_and_skips_unreadable(tmp_path, monkeypatch):
+    root = tmp_path / "Foto"
+    for i in range(30):
+        _touch(root / f"g{i}" / f"{100 + i}-26" / "01.jpg")
+    P.FolderIndex._by_root.clear()
+    idx = P.FolderIndex.for_root(root)
+    seen = []
+    idx.build(progress=seen.append)
+    assert idx.relisted == idx.dirs == 61 and seen[-1] == 61
+    idx.build()
+    assert idx.relisted == 0 and len(idx.files) == 30
+    os.utime(root / "g3", ns=(1, 10 ** 18))                                # pretend it changed
+    _touch(root / "g3" / "999-26.jpg")
+    idx.build()
+    assert idx.relisted >= 1 and P.CaseKey(999, 2026) in idx.files
+    real = os.scandir
+    monkeypatch.setattr(os, "scandir", lambda d: (_ for _ in ()).throw(PermissionError(d)) if "g5" in str(d)
+                        else real(d))
+    os.utime(root / "g5", ns=(1, 10 ** 18 + 5))
+    idx.build()
+    assert P.CaseKey(105, 2026) not in idx.files and P.CaseKey(106, 2026) in idx.files
+
+
+def test_links_are_not_followed(tmp_path):
+    root = tmp_path / "Foto"
+    _touch(root / "1234-26" / "01.jpg")
+    try:
+        os.symlink(root, root / "petlja", target_is_directory=True)
+    except (OSError, NotImplementedError):
+        pytest.skip("simbolične veze nisu dozvoljene")
+    P.FolderIndex._by_root.clear()
+    idx = P.FolderIndex.for_root(root)
+    idx.build()
+    assert len(idx.files[P.CaseKey(1234, 2026)]) == 1
