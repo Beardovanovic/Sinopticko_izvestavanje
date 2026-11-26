@@ -26,6 +26,13 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
+      # Alat za otkrivanje veze sa BIRPIS-om (tools/birpis-otkrivanje): maskiranje, HL7, pcap, ceo tok
+      - name: BIRPIS otkrivanje (testovi, Windows PowerShell 5.1)
+        shell: powershell
+        run: |
+          powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools\birpis-otkrivanje\testovi.ps1
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
       - uses: actions/setup-python@v6
         with:
           python-version: ${{ env.PYTHON_VERSION }}
