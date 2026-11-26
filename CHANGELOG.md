@@ -26,6 +26,51 @@ git switch -c moja-grana origin/release/v0.5
 - Podešavanje se čuva tamo gde i naziv štampača („tcp://adresa:port”), pa se broj šeme baze ne menja.
 - Pilot: nova provera L19 (docs/PILOT.md).
 
+## v0.40.0 — Broj slučaja: jedan broj ili raspon brojeva (2026-11-26)
+
+- **Broj slučaja** se piše kao `nnnnn/yy` (npr. 1234/26) ili, kada isti pacijent šalje više materijala, kao
+  raspon `nnnnn-nnnnn/yy` (npr. 110-114/26). Razmaci i vodeće nule su dozvoljeni (`0110 - 0114/2026` postaje
+  `110-114/26`). Brojevi su od 1 do 15000, drugi broj raspona mora biti veći od prvog, a raspon ima najviše
+  50 brojeva. Neispravan unos se odbija sa jasnom porukom.
+- Raspon je **jedan slučaj** čiji je glavni broj prvi; svuda se prikazuje i štampa ceo (110-114/26).
+- **Bilo koji broj raspona otvara slučaj**: upisivanjem 110/26, 112/26 ili 114/26 u „Broj slučaja” za novi
+  slučaj otvara se 110-114/26. Pretraga levo i Pretraga (administrator) nalaze slučaj po bilo kom broju.
+- Preklapanja nisu dozvoljena: raspon koji se delom poklapa sa postojećim slučajem se odbija. Za potpuno isti
+  broj ili raspon ostaje dosadašnje pitanje (otvoriti postojeći ili sačuvati kao poseban izveštaj).
+- Fotografije makroskopije i skenirani preparati zavedeni pod bilo kojim brojem raspona prikazuju se uz slučaj.
+- Ex tempore: ex tempore slučaj je uvek jedan broj; ostatak materijala može biti sledeći broj ili raspon koji
+  počinje sledećim brojem (npr. ex tempore 110/26, ostatak 111-114/26).
+- Baza: šema 9 (nova tabela brojeva slučajeva). Pri prvom pokretanju se pravi rezervna kopija
+  `old_pre-v9_*.db`, a postojeći slučajevi ostaju sa jednim brojem.
+
+## v0.39.2 — Fotografije: svi podfolderi, slučaj po imenu ili folderu (2026-11-26)
+
+- **Svi podfolderi:** folder fotografija se prolazi do kraja, kroz sve podfoldere bilo koje dubine (ranije do 5 nivoa,
+  a u folder slučaja se nije ulazilo). Folder koji ne može da se pročita se preskače, ostali idu dalje; prozor
+  Fotografije/Sken pokazuje koliko je foldera prođeno. Ponovni prolaz ne čita ponovo foldere koji se nisu menjali.
+  Veze (prečice na foldere) se ne prate, da ne nastane petlja. Program i dalje samo čita.
+- **Slučaj fotografije** se uzima iz imena slike, a ako ga ime nema, iz najbližeg foldera iznad nje: 1234-26,
+  01234_26, O1234 26, C-1234-26 su 1234/26 (brojevi 1 do 15000).
+- **Opseg nnnnn-nnnnn/yy** (više materijala istog pacijenta, drugi broj uvek veći): slika se vodi pod svakim brojem
+  opsega, od prvog do poslednjeg, i u panelu piše „iz opsega 10926-10928/26”. Ako drugi broj nije veći od prvog ili je
+  opseg duži od 50 brojeva, slika se vodi samo pod prvim brojem uz oznaku „nejasan opseg”.
+- **Broj bez godine** („10926_1_01.jpg”, folder „10926”): godina je godina kada je slika napravljena (datum snimanja
+  iz EXIF-a, inače datum nastanka fajla, inače datum izmene); takve slike u panelu imaju oznaku „godina iz datuma”.
+  Broj mora biti 3 do 5 cifara na samom početku imena, pa imena kamere (IMG_1234, DSC01234) nisu slučajevi; folder
+  nazvan po godini (2026) nije slučaj. Ime sa godinom uvek ima prednost, zatim folder sa godinom, pa tek broj bez godine.
+
+## v0.39.1 — Razmaci u broju slučaja na nalepnici preparata (2026-11-26)
+
+- **Razmaci više nisu bitni:** „10926 /26”, „10926/ 26”, „10926   /   26” i „10 926 / 26” čitaju se kao 10926/26, u
+  oba programa za čitanje i u njihovom poređenju. Kada je razmak velik, RapidOCR je broj i godinu nalazio kao dva
+  posebna dela, a „/” nije ni video: delovi u istom redu se sada spajaju, a red koji je samo broj, razmak i dve cifre
+  („10926   26”) čita se kao broj slučaja. Cifre iz različitih redova se nikad ne spajaju.
+- **EXT ispred broja:** „EXT 10926/26”, „EXT10926 / 26”, „0EXT 10926/26” vode se pod slučajem 10926/26; EXT nije deo
+  broja, ali ostaje oznaka ex tempore na preparatu (EXTn sa brojem kalupa iz donjeg reda, ili samo EXT).
+- **Već indeksirani preparati** se pri pokretanju ponovo procenjuju iz sačuvanih čitanja: pogrešno vođeni (npr. 926/26
+  umesto 10926/26) i oni u Nerazvrstanim zbog razmaka dobijaju pravi slučaj; ručno dodeljeni se ne diraju. Nalepnice
+  koje je stara verzija sačuvala u dva reda čitaju se ponovo dugmetom „Pročitaj ponovo sve nalepnice…” (Fotografije/Sken, administrator).
+
 ## v0.39.0 — Ex tempore slučaj: samo Makroskopski opis i EX TEMPORE NALAZ (2026-11-26)
 
 - Kada je uključeno **Ex tempore** (broj nnnn/yy, ex tempore preparat), ekran slučaja prikazuje samo

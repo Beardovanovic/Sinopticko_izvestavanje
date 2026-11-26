@@ -13,10 +13,10 @@ import shutil
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import storage
+from . import casenum, storage
 from . import variables as V
 
-SCHEMA_VERSION = 8
+SCHEMA_VERSION = 9
 LOCK_STALE_SECONDS = 180       # a lock without heartbeat for 3 minutes is abandoned (crash, network loss)
 
 
@@ -158,6 +158,15 @@ CREATE INDEX IF NOT EXISTS idx_cases_assigned_to ON cases(assigned_to);
 _V3_COLUMNS = (("cases", "created_by", "TEXT"), ("cases", "updated_by", "TEXT"), ("cases", "finalized_by", "TEXT"),
                ("cases", "prepared_by", "TEXT"), ("audit", "user", "TEXT"), ("audit", "reason", "TEXT"))
 
+SCHEMA_V9 = """
+CREATE TABLE IF NOT EXISTS case_nums (      -- v0.40: every PH number of a case (a range 110-114/26 has five)
+    case_id   INTEGER NOT NULL,
+    year      INTEGER NOT NULL,
+    num       INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_case_nums_num ON case_nums(year, num);
+CREATE INDEX IF NOT EXISTS idx_case_nums_case ON case_nums(case_id);
+"""
 FIELDS = ("case_number", "patient_id", "pathologist")   # no patient names: cases stay anonymous
 WIDE_COLUMNS = 50                                        # variables shown as columns in the case_wide view
 
@@ -232,6 +241,11 @@ class CaseDB:
         self.lab = Lab(self.conn)
         if version < 8:                 # 7: the laboratory's register with the analyses of both laboratories;
             self.lab.create_tables(seed=True)       # 8: its new columns (the analyses are seeded only once)
+        self.conn.executescript(SCHEMA_V9)
+        if version < 9:                 # v0.40: the numbers of the existing cases (each one number, unchanged)
+            with self.conn:
+                for cid, number in self.conn.execute("SELECT id, case_number FROM cases").fetchall():
+                    self._set_numbers(cid, number)
         if version < SCHEMA_VERSION:
             self.conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
             self.conn.commit()
@@ -400,6 +414,7 @@ class CaseDB:
             if protocol.id not in self.protocols:
                 self.protocols[protocol.id] = protocol
             self._index_case(case_id, protocol.id, answers, {**data, "report_text": report_text})
+            self._set_numbers(case_id, data["case_number"])
             self.conn.execute("INSERT INTO audit (case_id, at, action, snapshot, user) VALUES (?,?,?,?,?)",
                               (case_id, now, "finalize" if status == "final" else "save", blob, uname))
             # the laboratory's orders of this case follow a corrected PH number, patient ID, organ or pathologist
@@ -433,6 +448,46 @@ class CaseDB:
         rows = self.conn.execute("SELECT id, protocol_id, status, created_by, prepared_by, finalized_by, assigned_to"
                                  " FROM cases WHERE case_number=? AND id IS NOT ?", (case_number.strip(), exclude))
         return [dict(r) for r in rows]
+
+    # ---------------------------------------------------------------- numbers and ranges (v0.40)
+    def _set_numbers(self, case_id: int, case_number: str | None) -> None:
+        """case_nums of a case: every number of its PH number (none when it is not a case number)."""
+        self.conn.execute("DELETE FROM case_nums WHERE case_id=?", (case_id,))
+        k = casenum.parse(case_number or "")
+        if k is None or k.last < k.first or k.last - k.first + 1 > casenum.MAX_RANGE:
+            return
+        self.conn.executemany("INSERT INTO case_nums (case_id, year, num) VALUES (?,?,?)",
+                              [(case_id, k.year, n) for n in k.numbers()])
+
+    def numbered_cases(self, case_number: str, exclude: int | None = None, user=None) -> list[dict]:
+        """Cases that share at least one number with `case_number` (a number finds the range that holds it),
+        each with "exact": True when the case has exactly the same numbers. user: only the cases he may see."""
+        k = casenum.parse(case_number or "")
+        if k is None or k.last < k.first:
+            return []
+        own, own_args = self._own(user, "c.")
+        rows = self.conn.execute(
+            "SELECT c.id, c.case_number, c.patient_id, c.protocol_id, c.status, c.created_by, c.prepared_by,"
+            " c.finalized_by, c.assigned_to, c.updated_at,"
+            " (SELECT MIN(num) FROM case_nums x WHERE x.case_id=c.id) AS lo,"
+            " (SELECT MAX(num) FROM case_nums x WHERE x.case_id=c.id) AS hi"
+            " FROM cases c WHERE c.id IN (SELECT case_id FROM case_nums WHERE year=? AND num BETWEEN ? AND ?)"
+            " AND c.id IS NOT ?" + (f" AND {own}" if own else "") + " ORDER BY c.id",
+            (k.year, k.first, k.last, exclude, *own_args))
+        out = []
+        for r in rows:
+            d = dict(r)
+            d["exact"] = (d.pop("lo"), d.pop("hi")) == (k.first, k.last)
+            out.append(d)
+        return out
+
+    def _number_ids(self, text: str) -> set[int]:
+        """Ids of the cases holding any number of `text` when it is a PH number or range."""
+        k = casenum.parse(text)
+        if k is None or k.last < k.first or k.last - k.first + 1 > casenum.MAX_RANGE:
+            return set()
+        return {r[0] for r in self.conn.execute(
+            "SELECT case_id FROM case_nums WHERE year=? AND num BETWEEN ? AND ?", (k.year, k.first, k.last))}
 
     # ---------------------------------------------------------------- own cases (v0.33)
     @staticmethod
@@ -603,6 +658,7 @@ class CaseDB:
             self.conn.execute("DELETE FROM report_versions WHERE case_id=?", (case_id,))
             self.conn.execute("DELETE FROM case_values WHERE case_id=?", (case_id,))
             self.conn.execute("DELETE FROM report_fts WHERE rowid=?", (case_id,))
+            self.conn.execute("DELETE FROM case_nums WHERE case_id=?", (case_id,))
             self.lab.case_deleted(case_id, user)        # orders the laboratory has not taken are cancelled
             self.conn.execute("DELETE FROM cases WHERE id=?", (case_id,))
             self.conn.execute("INSERT INTO audit (case_id, at, action, user) VALUES (?,?,?,?)",
@@ -620,6 +676,7 @@ class CaseDB:
         like = f"%{text}%"
         ids = {r[0] for r in self.conn.execute(
             "SELECT id FROM cases WHERE case_number LIKE ? OR patient_id LIKE ?", (like, like))}
+        ids |= self._number_ids(text)                 # v0.40: 112/26 finds 110-114/26
         query = _fts_query(text)
         if query:
             try:
@@ -653,6 +710,10 @@ class CaseDB:
             likes.add("%" + re.sub(r"\s*[-_]\s*", "/", text) + "%")
         where = " OR ".join(["case_number LIKE ? OR patient_id LIKE ?"] * len(likes))
         args: list = [a for like in likes for a in (like, like)]
+        nums = self._number_ids(text)                # v0.40: any number of a range finds it
+        if nums:
+            where += f" OR id IN ({','.join('?' * len(nums))})"
+            args += sorted(nums)
         organs = organ_protocols(self.protocols, text)
         if organs:
             where += f" OR protocol_id IN ({','.join('?' * len(organs))})"

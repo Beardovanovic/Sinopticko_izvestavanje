@@ -19,7 +19,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QDialog, QDialogButtonBox, QFo
                                QListView, QListWidget, QListWidgetItem, QMenu, QMessageBox, QPushButton,
                                QSplitter, QStyle, QTabWidget, QVBoxLayout, QWidget)
 
-from .. import ocr
+from .. import casenum, ocr
 from .. import slides as S
 from .photos import PhotoFolderDialog
 
@@ -255,12 +255,18 @@ class SlidePanel(QWidget):
         if not self.case_number:
             self._state("Unesite broj slučaja.")
             return
-        if S.normalise_case(self.case_number) is None:
+        nums = casenum.case_numbers(self.case_number)        # v0.40: every number of a range 110-114/26
+        if not nums or S.normalise_case(nums[0]) is None:
             self._state(f"Broj slučaja „{self.case_number}” nije u obliku 1234/26.")
             return
-        case = S.normalise_case(self.case_number)
-        slides = S.attach_paths(self.index.for_case(self.case_number), self.root)
-        maybe = S.attach_paths(self.index.maybe_for_case(self.case_number, slides), self.root)
+        case = S.normalise_case(nums[0])
+        found: dict[str, S.Slide] = {}
+        for n in nums:
+            for sl in self.index.for_case(n):
+                found.setdefault(sl.folder, sl)
+        slides = S.attach_paths(list(found.values()), self.root)
+        maybe = S.attach_paths([sl for sl in self.index.maybe_for_case(nums[0], slides)
+                                if sl.folder not in found and sl.case_number not in nums], self.root)
         self._slides = {sl.folder: sl for sl in slides + maybe}
         self._maybe = {sl.folder for sl in maybe}
         for sl in slides + maybe:

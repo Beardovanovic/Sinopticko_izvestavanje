@@ -13,6 +13,7 @@ from PySide6.QtWidgets import (QDialog, QDialogButtonBox, QFileDialog, QFormLayo
                                QLineEdit, QListView, QListWidget, QListWidgetItem, QMessageBox, QPushButton,
                                QRadioButton, QStyle, QVBoxLayout, QWidget)
 
+from .. import casenum
 from .. import photos as P
 
 THUMB = 160
@@ -29,7 +30,15 @@ class _Job(QRunnable):
         self.token, self.root, self.case_number, self.sig = token, root, case_number, sig
 
     def run(self):
-        folder, items = P.find_photos(self.root, self.case_number)
+        folder, items = None, []
+        seen = set()
+        for n in casenum.case_numbers(self.case_number) or [self.case_number]:   # v0.40: every number of a range
+            f, found = P.find_photos(self.root, n)
+            folder = folder or f
+            for ph in found:
+                if ph.path not in seen:
+                    seen.add(ph.path)
+                    items.append(ph)
         self.sig.listed.emit(self.token, folder, items)
         for i, ph in enumerate(items):
             if ph.video:
@@ -120,7 +129,7 @@ class PhotoPanel(QWidget):
         if not self.case_number:
             self._show_state("Unesite broj slučaja.")
             return
-        if P.parse_case_number(self.case_number) is None:
+        if not casenum.case_numbers(self.case_number):
             self._show_state(f"Broj slučaja „{self.case_number}” nije u obliku 1234/26 – fotografije se ne traže.")
             return
         self._show_state("Tražim fotografije…")

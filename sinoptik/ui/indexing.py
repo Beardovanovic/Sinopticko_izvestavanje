@@ -27,6 +27,7 @@ def _pct(part: int, whole: int) -> str:
 
 class _Signals(QObject):
     photos = Signal(object)          # stats dict or error text
+    photo_progress = Signal(int)     # folders gone through so far
     slides = Signal(object)
 
 
@@ -39,7 +40,7 @@ class _PhotoJob(QRunnable):
         try:
             idx = P.FolderIndex.for_root(self.root)
             if self.rebuild or not idx.built:
-                idx.build()
+                idx.build(progress=self.sig.photo_progress.emit)
             self.sig.photos.emit(idx.stats())
         except Exception as e:                       # a share that went away: say so, never crash
             self.sig.photos.emit(str(e))
@@ -78,6 +79,7 @@ class IndexingDialog(QDialog):
         self._pool.setMaxThreadCount(2)
         self._sig = _Signals()                       # no parent: a late job result must not hit a deleted object
         self._sig.photos.connect(self._photos_done)
+        self._sig.photo_progress.connect(self._photos_progress)
         self._sig.slides.connect(self._slides_done)
         self.tabs = QTabWidget()
         self.tabs.addTab(self._photo_tab(), "Fotografije")
@@ -128,6 +130,10 @@ class IndexingDialog(QDialog):
         self.p_info.setText(f"Folder: <b>{self.photo_root}</b><br>Prolazim kroz foldere…")
         self._pool.start(_PhotoJob(self.photo_root, rebuild, self._sig))
 
+    def _photos_progress(self, n: int):
+        if not self.p_btn.isEnabled():
+            self.p_info.setText(f"Folder: <b>{self.photo_root}</b><br>Prolazim kroz sve podfoldere… ({n} foldera)")
+
     def _photos_done(self, st):
         self.p_btn.setEnabled(True)
         if isinstance(st, str):
@@ -136,10 +142,12 @@ class IndexingDialog(QDialog):
         self.p_info.setText(
             f"Folder: <b>{self.photo_root}</b><br>"
             f"Poslednji prolaz kroz sve foldere: <b>{_when(st['built'])}</b> "
-            f"({st['dirs']} foldera, {st['seconds']:.1f} s; sam se ponavlja na 10 min)<br><br>"
+            f"({st['dirs']} foldera, ponovo pročitano {st['relisted']}, {st['seconds']:.1f} s; "
+            f"sam se ponavlja na 10 min)<br><br>"
             f"Slučajeva sa fotografijama: <b>{st['cases']}</b><br>"
             f"Folderi slučajeva: {st['case_folders']}<br>"
-            f"Slike prepoznate po imenu (van foldera slučaja): {st['loose']}<br>"
+            f"Slike dodeljene slučaju (po imenu ili folderu): {st['photos']}<br>"
+            f"… od toga godina iz datuma slike (broj bez /yy): {st['year_guess']}<br>"
             f"Slike koje ne pripadaju nijednom slučaju: <b>{st['unmatched']}</b><br>"
             f"Prepoznato: <b>{st['percent']:.1f} %</b>")
         self.p_bad.setPlainText("\n".join(f"{n:5d}  {d}" for d, n in st["unmatched_dirs"][:200]))

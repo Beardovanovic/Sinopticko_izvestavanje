@@ -16,6 +16,7 @@ import pytest
 
 import lab_support as S
 from sinoptik import calculators, export
+from sinoptik.db import SCHEMA_VERSION  # noqa: E402
 from sinoptik import case_sections as CS
 from sinoptik import lab as L
 from sinoptik.db import CaseDB
@@ -146,8 +147,8 @@ def test_database_from_v034_gets_send_outs_at_its_upgrade(base, protocols, tmp_p
     db.conn.close()
     db = CaseDB(tmp_path / "old.db", protocols)
     try:
-        assert db.conn.execute("PRAGMA user_version").fetchone()[0] == 8
-        assert len(list(tmp_path.glob("old_pre-v8_*.db"))) == 1            # a copy of the old file stands beside it
+        assert db.conn.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION
+        assert len(list(tmp_path.glob("old_pre-v9_*.db"))) == 1            # a copy of the old file stands beside it
         assert SIX | CORRECTED <= columns(db, "lab_orders")
         offer = [(s["lab"], s["name"], s["kind"]) for s in db.lab.services()]
         assert len(offer) == 11 and offer[3] == ("imuno", L.SENDOUT, "sendout") and offer[-1] == ("histo", L.SENDOUT,

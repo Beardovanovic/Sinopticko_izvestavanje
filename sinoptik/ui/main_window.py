@@ -30,7 +30,7 @@ from .slides import IndexJob, SlideFolderDialog, SlidePanel, UnassignedDialog, a
 from .. import slides as slide_files
 from .. import frozen as frozen_pairs
 from .. import lab as lab_register
-from .. import case_sections
+from .. import case_sections, casenum
 from .auth_dialogs import BackupDialog, ChangePasswordDialog, LoginDialog, UsersDialog, confirm_password
 from .lab_orders import LabOrderPanel
 from .lab_results import ihc_ready
@@ -323,7 +323,9 @@ class MainWindow(QMainWindow):
         cl = QVBoxLayout(center)
         meta = QFormLayout()
         self.f_case = QLineEdit(placeholderText="npr. 1234/26")
-        self.f_case.setToolTip("Broj patohistološkog protokola")
+        self.f_case.setToolTip("Broj patohistološkog protokola: 1234/26, ili za više materijala istog pacijenta "
+                               "raspon 110-114/26.\nBilo koji broj raspona (110/26, 112/26, 114/26) otvara isti slučaj.")
+        self.f_case.editingFinished.connect(self._recall_case)
         self.f_case.setMinimumWidth(120)
         self.f_pid = QLineEdit(placeholderText="Hospitalni ID pacijenta")
         self.f_pid.setToolTip("Hospitalni ID pacijenta iz bolničkog informacionog sistema. Sinoptik ne čuva ime i "
@@ -559,7 +561,11 @@ class MainWindow(QMainWindow):
         material of a saved pair, (None, '') otherwise."""
         text = self.f_case.text().strip()
         if self.f_frozen.isChecked():
-            return ("frozen", frozen_pairs.next_number(text)) if frozen_pairs.norm_case(text) else (None, "")
+            if not frozen_pairs.norm_case(text):
+                return None, ""
+            rest = frozen_pairs.next_number(text)
+            found = self.frozen.find_cases(rest)       # v0.40: the rest may be a range 111-114/26
+            return "frozen", (found[-1]["case_number"] if found else rest)
         p = self.frozen.pair(text)
         return p if p and p[0] == "main" else (None, "")
 
@@ -644,6 +650,40 @@ class MainWindow(QMainWindow):
             QMessageBox.warning(self, "Ex tempore", str(e))
             return False
         return True
+
+    # ---------------------------------------------------- recall by any number of a range (v0.40)
+    def _blank_new_case(self) -> bool:
+        return (self.case_id is None and not self.f_pid.text().strip()
+                and {k: v for k, v in self.answers.items() if v} == {k: v for k, v in self._default_answers().items() if v})
+
+    def _recall_case(self):
+        """A number typed for a new case that belongs to an existing case (110/26, 112/26 or 114/26 of
+        110-114/26) opens that case instead of starting a new one."""
+        if self.case_id is not None or getattr(self, "_recalling", False):
+            return
+        text = self.f_case.text().strip()
+        number, _why = casenum.check(text)
+        if number is None:
+            return
+        found = [r for r in self.db.numbered_cases(text) if sees_case(self.user, r)]
+        if not found:
+            return
+        if len(found) > 1:              # several reports with the number: they are listed on the left
+            self.search.setText(number.keys()[0])
+            self.statusBar().showMessage(f"Broj {text} ima više slučajeva – izaberite ga u listi levo.", 8000)
+            return
+        c = found[0]
+        if not (self._blank_new_case() and not c["exact"]) and QMessageBox.question(
+                self, "Broj slučaja", f"Broj {text} pripada slučaju {c['case_number']}. Otvoriti taj slučaj?"
+                + ("\n(Ne: nastavljate novi, poseban izveštaj sa istim brojem.)" if c["exact"] else "")) \
+                != QMessageBox.Yes:
+            return
+        self._recalling = True
+        try:
+            self.dirty = False
+            self.open_case(c["id"])
+        finally:
+            self._recalling = False
 
     def open_pair(self):
         """Opens the other number of the same material; the rest of the material is started if not entered yet."""
@@ -930,6 +970,26 @@ class MainWindow(QMainWindow):
             return False
         if not self.can("edit"):
             return False
+        number, why = casenum.check(meta["case_number"])        # v0.40: nnnnn/yy or nnnnn-nnnnn/yy
+        if number is None:
+            QMessageBox.warning(self, "Broj slučaja", why)
+            self.f_case.setFocus()
+            return False
+        if number.is_range and meta["case_number"] != number.text():   # a range is kept as 110-114/26
+            self.f_case.blockSignals(True)
+            self.f_case.setText(number.text())
+            self.f_case.blockSignals(False)
+            meta["case_number"] = number.text()
+        matches = self.db.numbered_cases(meta["case_number"], exclude=self.case_id)
+        partial = [r for r in matches if not r["exact"]]
+        if partial:                     # no two cases share a number, unless it is exactly the same number
+            names = ", ".join(r["case_number"] if sees_case(self.user, r) else f"{r['case_number']} (kod drugog "
+                              "korisnika)" for r in partial[:5])
+            QMessageBox.warning(self, "Broj slučaja",
+                                f"Broj {meta['case_number']} se preklapa sa postojećim slučajem: {names}.\n"
+                                "Otvorite postojeći slučaj (upišite njegov broj) ili ispravite broj.")
+            self.f_case.setFocus()
+            return False
         self.settings.setValue("pathologist", meta["pathologist"])
         self.status = status
         meta["status"] = status
@@ -937,7 +997,7 @@ class MainWindow(QMainWindow):
             meta["prepared"] = prepared_line(self.user)
             self.case_row["prepared_by"] = self.user.username
         if self.case_id is None:
-            same = self.db.same_case_number(meta["case_number"])
+            same = [r for r in matches if r["exact"]]
             others = [r for r in same if not sees_case(self.user, r)]
             if others:                 # the number is with a colleague: say with whom, not what is in the case
                 names = []

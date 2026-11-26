@@ -258,7 +258,7 @@ def can_pick(item) -> bool:
 # ---------------------------------------------------------------- schema 8 and the upgrade from v0.34
 def test_new_database_has_the_reagent_columns(lab):
     db, _u = lab
-    assert SCHEMA_VERSION == 8 and db.conn.execute("PRAGMA user_version").fetchone()[0] == 8
+    assert SCHEMA_VERSION >= 8 and db.conn.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION
     for table_, cols in V8.items():
         assert cols <= columns(db, table_)
     assert {(t, c) for t, c, _kind in L.V8_COLUMNS} == {(t, c) for t, cols in V8.items() for c in cols}
@@ -318,11 +318,11 @@ def test_database_from_v034_is_upgraded_and_keeps_everything(base, protocols, tm
     _as_v034(db)
     assert not V8["lab_antibodies"] & columns(db, "lab_antibodies")
     db.conn.close()
-    assert not list(tmp_path.glob("old_pre-v8_*.db"))
+    assert not list(tmp_path.glob("old_pre-v9_*.db"))
     db = CaseDB(tmp_path / "old.db", protocols)
     try:
-        assert db.conn.execute("PRAGMA user_version").fetchone()[0] == 8
-        assert list(tmp_path.glob("old_pre-v8_*.db"))                     # a copy stands beside it
+        assert db.conn.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION
+        assert list(tmp_path.glob("old_pre-v9_*.db"))                     # a copy stands beside it
         for table_, cols in V8.items():
             assert cols <= columns(db, table_)
         rows = {a["name"]: a for a in db.lab.antibodies(active_only=False)}
@@ -362,7 +362,7 @@ def test_upgraded_database_opens_again_without_another_copy(base, protocols, tmp
     db = CaseDB(tmp_path / "old.db", protocols)
     try:
         assert sorted(p.name for p in tmp_path.glob("old_pre-v*.db")) == copies
-        assert db.conn.execute("PRAGMA user_version").fetchone()[0] == 8
+        assert db.conn.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION
     finally:
         db.conn.close()
 
