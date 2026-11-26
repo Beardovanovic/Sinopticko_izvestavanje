@@ -81,23 +81,27 @@ def candidate_folders(root: str | Path, case_number: str) -> list[Path]:
 
 # Folder names as people and grossing stations actually type them: 1234-26, 01234-26, 1234_26, 1234 26,
 # 1234.26, 1234-2026, C-1234-26, C1234-26, "1234-26 dojka", "1234-26 (2)", "1234-26_deo 2" …
-_FOLDER_RE = re.compile(r"^\s*[A-Za-z]{0,3}\s*[-_ ]?\s*0*(\d{1,6})\s*[-_. /]\s*(20\d{2}|\d{2})(?!\d)")
-INDEX_DEPTH = 5                       # case folders up to 4 levels below the root; photos one level deeper
-# a folder of one case with a range of its photos: 1234-0001-26, C-1234-0040_26 (on paper 1234-0001/26) –
-# the first number is the case; its photos need no case number in their names
-_RANGE_RE = re.compile(r"^\s*[A-Za-z]{0,3}\s*[-_ ]?\s*0*(\d{1,6})\s*-\s*0*(\d{1,6})\s*[-_. /]\s*(20\d{2}|\d{2})(?!\d)")
+_FOLDER_RE = re.compile(r"^\s*[A-Za-z]{0,3}\s*[-_ ]?\s*[0Oo]*(\d{1,6})\s*[-_. /]\s*(20\d{2}|\d{2})(?!\d)")
+CASE_MIN, CASE_MAX = 1, 15000         # every case number is in this range (Bojan, 26 Nov 2026)
+# two numbers and a year: 10926-10928-26 = materials of one patient, cases 10926/26 to 10928/26 (on paper
+# 10926-10928/26); the second number is always higher than the first
+_RANGE_RE = re.compile(r"^\s*[A-Za-z]{0,3}\s*[-_ ]?\s*[0Oo]*(\d{1,6})\s*-\s*([0Oo]*\d{1,6})\s*[-_. /]\s*"
+                       r"(20\d{2}|\d{2})(?!\d)")
+# only a number, no year (v0.39.2): '10926', '10926_1_02', '10926 dojka'; the year comes from the photo's date
+_NUMBER_RE = re.compile(r"^\s*[0Oo]*(\d{3,5})(?![\d/])(?=$|[-_ .(])")
 INDEX_MAX_AGE = 600                   # seconds; a case with no folder at all re-reads sooner (new folders)
 INDEX_MISS_AGE = 60
+MAX_WALK_DEPTH = 64                   # all subfolders are walked; this only stops a folder loop
 
 
 def parse_range_name(name: str) -> tuple[int, int, int] | None:
-    """'1234-0001-26' -> (1234, 1, 2026): case 1234/26, photos from no. 1 on; None for anything else."""
+    """'1234-0001-26' -> (1234, 1, 2026): case 1234/26 and the second number; None for anything else."""
     m = _RANGE_RE.match(name or "")
     if not m:
         return None
-    lo, hi, year = int(m.group(1)), int(m.group(2)), m.group(3)
+    lo, hi, year = int(m.group(1)), int(m.group(2).upper().replace("O", "0")), m.group(3)
     y = int(year) + (2000 if len(year) == 2 else 0)
-    if lo == 0 or y > datetime.now().year + 1:
+    if not CASE_MIN <= lo <= CASE_MAX or y > datetime.now().year + 1:
         return None
     return lo, hi, y
 
@@ -108,7 +112,7 @@ def parse_folder_name(name: str) -> CaseKey | None:
     if not m:
         return None
     num, year = int(m.group(1)), m.group(2)
-    if num == 0:
+    if not CASE_MIN <= num <= CASE_MAX:
         return None
     if 1990 <= num <= 2100 and len(year) == 2 and int(year) <= 12:
         return None                                    # a date folder (2026-11, 2026_11_25), not a case
@@ -118,11 +122,74 @@ def parse_folder_name(name: str) -> CaseKey | None:
     return CaseKey(num, y)
 
 
+RANGE_MAX = 50                        # a longer range is taken for a typing slip (only the first number counts)
+
+
+def name_info(name: str) -> tuple[list[CaseKey], str]:
+    """(cases, note) a file or folder name stands for, with its year written in it: 1234-26 -> [1234/26];
+    10926-10928-26 (materials of one patient, Bojan 26 Nov 2026) -> every number of the range, first to last:
+    [10926/26, 10927/26, 10928/26], note 'iz opsega 10926-10928/26'. A second number not higher than the first,
+    or a range longer than RANGE_MAX -> the first number only, note 'nejasan opseg …'."""
+    r = parse_range_name(name)
+    if r is not None:
+        lo, hi, y = r
+        label = f"{lo}-{hi}/{y % 100:02d}"
+        if range_is_clear(lo, hi):
+            return [CaseKey(n, y) for n in range(lo, hi + 1)], f"iz opsega {label}"
+        return [CaseKey(lo, y)], f"nejasan opseg {label}"
+    k = parse_folder_name(name)
+    return ([k] if k is not None else []), ""
+
+
+def name_keys(name: str) -> list[CaseKey]:
+    return name_info(name)[0]
+
+
+def range_is_clear(first: int, last: int) -> bool:
+    """first-last-yy: a range of cases when the last is higher than the first, at most RANGE_MAX apart."""
+    return first < last <= CASE_MAX and last - first <= RANGE_MAX
+
+
+def name_number(name: str, folder: bool = False) -> int | None:
+    """A case number written without its year ('10926_1_02', '10926 dojka'), 3 to 5 digits at the very start
+    of the name: camera names (IMG_1234, DSC01234) are not cases. A folder named like a year (2026) is not."""
+    m = _NUMBER_RE.match(name or "")
+    if not m:
+        return None
+    num = int(m.group(1))
+    if not CASE_MIN <= num <= CASE_MAX or (folder and 1990 <= num <= 2100):
+        return None
+    return num
+
+
+_EXIF_DATE = re.compile(rb"((?:19|20)\d\d):[01]\d:[0-3]\d [0-2]\d:[0-5]\d:[0-5]\d")
+
+
+def photo_year(path: str | Path, mtime: float | None = None) -> int:
+    """Year the photo was made: EXIF date taken (the earliest date in the file's header), else the file's
+    creation date, else its modified date. Reads only the first 128 KB of the file."""
+    try:
+        with open(path, "rb") as f:
+            head = f.read(131072)
+        years = [int(m.group(1)) for m in _EXIF_DATE.finditer(head)]
+        if years:
+            return min(years)
+    except OSError:
+        pass
+    try:
+        st = os.stat(path)
+        born = getattr(st, "st_birthtime", None) or (st.st_ctime if os.name == "nt" else None)
+        return datetime.fromtimestamp(born or st.st_mtime).year
+    except (OSError, ValueError, OverflowError):
+        return datetime.fromtimestamp(mtime).year if mtime else datetime.now().year
+
+
 class FolderIndex:
-    """Case number -> every folder under the photo root whose name is a spelling of it, and every photo whose
-    file name starts with it but that lies in some other folder (a day folder, a folder per station …).
-    Built in the background from directory listings only (no file is opened), kept in memory on this
-    computer and refreshed now and then; one per root. Case folders themselves are not listed here."""
+    """Case number -> every photo under the photo root (v0.39.2: all subfolders, any depth) and every folder
+    named for a case. A photo's case comes from its own name, else from the nearest folder above it named for
+    a case, else from a bare number in its name or in the nearest folder (year from the photo's date: marked
+    in `year_guess`). Built in the background, kept in memory on this computer and refreshed now and then;
+    folders whose listing did not change since the last pass are not listed again. Reads only."""
 
     _lock = threading.Lock()
     _by_root: dict[str, "FolderIndex"] = {}
@@ -131,10 +198,15 @@ class FolderIndex:
         self.root = str(root)
         self.folders: dict[CaseKey, list[Path]] = {}
         self.files: dict[CaseKey, list[Path]] = {}
+        self.year_guess: set[str] = set()        # normcase paths whose year came from the photo's date
+        self.notes: dict[str, str] = {}          # normcase path -> 'iz opsega 1234-1237/26', 'nejasan opseg …'
         self.built = 0.0
         self.seconds = 0.0                       # how long the last pass took
-        self.dirs = 0                            # folders listed in the last pass
+        self.dirs = 0                            # folders gone through in the last pass
+        self.relisted = 0                        # … of them listed again (changed or new)
         self.unmatched: dict[str, int] = {}      # folder -> photos in it that belong to no case
+        self._listing: dict[str, tuple[int, list[tuple[str, str, bool, float]]]] = {}
+        self._years: dict[tuple[str, float], int] = {}
 
     @classmethod
     def for_root(cls, root: str | Path) -> "FolderIndex":
@@ -144,66 +216,128 @@ class FolderIndex:
                 idx = cls._by_root[str(root)] = cls(root)
             return idx
 
-    def build(self) -> None:
+    def _list(self, d: str, cache: dict) -> list[tuple[str, str, bool, float]] | None:
+        """(name, path, is folder, mtime) of a folder, from the last pass when the folder did not change."""
+        try:
+            stamp = os.stat(d).st_mtime_ns
+        except OSError:
+            return None
+        old = self._listing.get(d)
+        if old is not None and old[0] == stamp:
+            cache[d] = old
+            return old[1]
+        try:
+            with os.scandir(d) as it:
+                raw = list(it)
+        except OSError:
+            return None
+        out = []
+        for e in raw:
+            try:
+                if e.is_symlink() or (hasattr(e, "is_junction") and e.is_junction()):
+                    continue                     # never followed: a link can point back up (a loop)
+                is_dir = e.is_dir()
+                out.append((e.name, e.path, is_dir, 0.0 if is_dir else e.stat().st_mtime))
+            except OSError:
+                continue
+        out.sort(key=lambda t: t[0].lower())
+        self.relisted += 1
+        cache[d] = (stamp, out)
+        return out
+
+    def _year(self, path: str, mtime: float, cache: dict) -> int:
+        y = self._years.get((path, mtime))
+        if y is None:
+            y = photo_year(path, mtime)
+        cache[(path, mtime)] = y
+        return y
+
+    def build(self, progress=None) -> None:
+        """One pass through every folder. `progress(folders done)` is called now and then (background)."""
         found: dict[CaseKey, list[Path]] = {}
         files: dict[CaseKey, list[Path]] = {}
+        guess: set[str] = set()
+        notes: dict[str, str] = {}
         unmatched: dict[str, int] = {}
+        listing: dict = {}
+        years: dict = {}
         listed = [0]
+        self.relisted = 0
         start = time.time()
 
-        def walk(d: str, depth: int):
-            try:
-                with os.scandir(d) as it:
-                    entries = list(it)
-            except OSError:
-                return
-            listed[0] += 1
-            for e in sorted(entries, key=lambda e: e.name.lower()):
-                try:
-                    is_dir = e.is_dir()
-                except OSError:
-                    continue
-                if not is_dir:
-                    stem, ext = os.path.splitext(e.name)
-                    if ext.lower() in IMAGE_EXT or ext.lower() in VIDEO_EXT:
-                        k = parse_folder_name(stem)
-                        if k is not None:
-                            files.setdefault(k, []).append(Path(e.path))
-                        else:
-                            unmatched[d] = unmatched.get(d, 0) + 1
-                    continue
-                r = parse_range_name(e.name)
-                if r is not None:                                       # one case, a range of its photos
-                    found.setdefault(CaseKey(r[0], r[2]), []).append(Path(e.path))
-                    continue
-                k = parse_folder_name(e.name)
-                if k is not None:
-                    found.setdefault(k, []).append(Path(e.path))      # a case folder: not searched further
-                elif depth < INDEX_DEPTH:
-                    walk(e.path, depth + 1)
+        def add(keys, path, note=""):
+            for k in keys:
+                files.setdefault(k, []).append(Path(path))
+            if note:
+                notes[os.path.normcase(path)] = note
 
-        walk(self.root, 1)
+        def walk(d: str, depth: int, keys: list[CaseKey], number: int | None, note: str = ""):
+            entries = self._list(d, listing)
+            if entries is None:
+                return                                         # unreadable: skipped, the rest goes on
+            listed[0] += 1
+            if progress is not None and listed[0] % 50 == 0:
+                progress(listed[0])
+            for name, path, is_dir, mtime in entries:
+                if is_dir:
+                    own, own_note = name_info(name)
+                    for k in own:
+                        found.setdefault(k, []).append(Path(path))
+                    if depth < MAX_WALK_DEPTH:
+                        walk(path, depth + 1, own or keys,
+                             None if (own or keys) else (name_number(name, folder=True) or number),
+                             own_note if own else note)
+                    continue
+                stem, ext = os.path.splitext(name)
+                if ext.lower() not in IMAGE_EXT and ext.lower() not in VIDEO_EXT:
+                    continue
+                own, own_note = name_info(stem)
+                if own:
+                    add(own, path, own_note)
+                    continue
+                if keys:
+                    add(keys, path, note)
+                    continue
+                num = name_number(stem) or number
+                if num is not None:
+                    add([CaseKey(num, self._year(path, mtime, years))], path)
+                    guess.add(os.path.normcase(path))
+                else:
+                    unmatched[d] = unmatched.get(d, 0) + 1
+
+        walk(self.root, 1, [], None)
+        if progress is not None:
+            progress(listed[0])
         with self._lock:
-            self.folders, self.files, self.built = found, files, time.time()
+            self.folders, self.files, self.year_guess, self.built = found, files, guess, time.time()
+            self.notes = notes
             self.seconds, self.dirs, self.unmatched = time.time() - start, listed[0], unmatched
+            self._listing, self._years = listing, years
 
     def stats(self) -> dict:
         """Numbers for the 'Indeksiranje' window (from the last pass)."""
         n_folders = sum(len(v) for v in self.folders.values())
-        n_loose = sum(len(v) for v in self.files.values())
+        photos = {os.path.normcase(str(p)) for v in self.files.values() for p in v}
         n_bad = sum(self.unmatched.values())
         cases = set(self.folders) | set(self.files)
-        known = n_folders + n_loose
+        known = len(photos)
         return {"built": self.built, "seconds": self.seconds, "dirs": self.dirs, "cases": len(cases),
-                "case_folders": n_folders, "loose": n_loose, "unmatched": n_bad,
+                "case_folders": n_folders, "loose": known, "photos": known, "year_guess": len(self.year_guess),
+                "relisted": self.relisted, "unmatched": n_bad,
                 "unmatched_dirs": sorted(self.unmatched.items(), key=lambda kv: -kv[1]),
                 "percent": 100.0 * known / (known + n_bad) if known + n_bad else 100.0}
 
     def lookup(self, key: CaseKey, max_age: float = INDEX_MAX_AGE) -> tuple[list[Path], list[Path]]:
-        """(case folders, loose photo files) for a case."""
+        """(case folders, photo files) for a case."""
         if time.time() - self.built > max_age:
             self.build()
         return list(self.folders.get(key, [])), list(self.files.get(key, []))
+
+    def guessed(self, path: str | Path) -> bool:
+        return os.path.normcase(str(path)) in self.year_guess
+
+    def note(self, path: str | Path) -> str:
+        return self.notes.get(os.path.normcase(str(path)), "")
 
 
 @dataclass
@@ -214,6 +348,8 @@ class Photo:
     label: str         # optional word after the number ("presek", "blokovi")
     mtime: float
     video: bool = False
+    year_guess: bool = False   # the case number had no year: the year is the photo's (v0.39.2)
+    note: str = ""             # 'iz opsega 1234-1237/26' when the name or folder is a range of cases
 
     @property
     def taken(self) -> str:
@@ -224,7 +360,8 @@ class Photo:
         bits = [f"Deo {self.part}" if self.part else "", f"{self.seq:02d}" if self.seq is not None else "",
                 self.label.replace("_", " ")]
         head = " · ".join(b for b in bits if b) or self.path.stem
-        return f"{head}\n{self.taken}"
+        extra = [b for b in (self.note, "godina iz datuma" if self.year_guess else "") if b]
+        return f"{head}\n{self.taken}" + "".join(f"\n{b}" for b in extra)
 
 
 def parse_file_name(stem: str, key: CaseKey | None) -> tuple[str, int | None, str]:
@@ -283,6 +420,7 @@ def find_photos(root: str | Path | None, case_number: str) -> tuple[Path | None,
         return None, []
     folder = folders[0] if folders else loose[0].parent
     photos: list[Photo] = []
+    shown: set[str] = set()
 
     def scan(d: Path, sub_part: str):
         try:
@@ -303,8 +441,12 @@ def find_photos(root: str | Path | None, case_number: str) -> tuple[Path | None,
                     continue
                 stem = os.path.splitext(e.name)[0]
                 part, seq, label = parse_file_name(stem, key)
+                other = name_keys(stem)
+                if other and key not in other:
+                    continue                      # named for another case: shown there
+                shown.add(os.path.normcase(e.path))
                 photos.append(Photo(Path(e.path), part or sub_part, seq, label, e.stat().st_mtime,
-                                    video=ext in VIDEO_EXT))
+                                    video=ext in VIDEO_EXT, note=index.note(e.path)))
             except OSError:
                 continue
 
@@ -314,15 +456,33 @@ def find_photos(root: str | Path | None, case_number: str) -> tuple[Path | None,
     for f in loose:
         if len(photos) >= MAX_FILES:
             break
+        if os.path.normcase(str(f)) in shown:
+            continue
         try:
             ext = f.suffix.lower()
             part, seq, label = parse_file_name(f.stem, key)
-            photos.append(Photo(f, part, seq, label, f.stat().st_mtime, video=ext in VIDEO_EXT))
+            if not part:                          # deeper in a case folder: the folder below it is the part
+                part = _part_from_folder(f, folders)
+            shown.add(os.path.normcase(str(f)))
+            photos.append(Photo(f, part, seq, label, f.stat().st_mtime, video=ext in VIDEO_EXT,
+                                year_guess=index.guessed(f), note=index.note(f)))
         except OSError:
             continue
     folder = folders[0] if folders else loose[0].parent
     photos.sort(key=_part_sort)
     return folder, photos
+
+
+def _part_from_folder(f: Path, folders: list[Path]) -> str:
+    for top in folders:
+        try:
+            rel = f.parent.relative_to(top)
+        except ValueError:
+            continue
+        if rel.parts:
+            m = re.search(r"(\d+)\s*$", rel.parts[0])
+            return (m.group(1).lstrip("0") or "0") if m else rel.parts[0]
+    return ""
 
 
 def check_root(root: str | Path) -> str | None:
