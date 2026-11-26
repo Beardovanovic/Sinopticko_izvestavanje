@@ -23,6 +23,7 @@ from ..calculators import EXT_KEY
 from ..engine import CATEGORY_ORDER, EXCLUDED_KEY, Protocol
 from .form import ProtocolForm
 from .labels import open_label_dialog
+from . import casecode as casecode_ui
 from .notes import NotePanel
 from .photos import PhotoFolderDialog, PhotoPanel
 from .. import photos as photo_files
@@ -129,6 +130,8 @@ class MainWindow(QMainWindow):
         self._heartbeat_timer = QTimer(self, interval=60_000)
         self._heartbeat_timer.timeout.connect(self._heartbeat)
         self._heartbeat_timer.start()
+        # a USB scanner in keyboard mode reading a case code opens the case (v0.42)
+        self.scan_filter = casecode_ui.ensure_scan_filter()      # one for the program, opens in the active window
 
     # ------------------------------------------------------------------ UI
     def _build_toolbar(self):
@@ -198,6 +201,14 @@ class MainWindow(QMainWindow):
         tb.addSeparator()
         self.a_delete = act("Obriši slučaj", self.delete_case)
         self.a_labels = act("Nalepnice", lambda: open_label_dialog(self, self.f_case.text().strip()))  # v0.37
+        pmenu = QMenu(self)                                       # v0.42: case code (QR + bar code) on paper
+        pmenu.addAction("Štampaj makroskopski opis…", lambda: casecode_ui.print_gross_dialog(self))
+        pmenu.addAction("Štampaj kod slučaja…", lambda: casecode_ui.print_slip_dialog(self))
+        pbtn = QToolButton(text="Štampa ▾")
+        pbtn.setToolTip("Makroskopski opis sa kodom slučaja za papir koji ide uz preparate, ili samo kod slučaja")
+        pbtn.setMenu(pmenu)
+        pbtn.setPopupMode(QToolButton.InstantPopup)
+        tb.addWidget(pbtn)
         tb.addSeparator()
         imenu = QMenu(self)
         imenu.addAction("Fotografije…", lambda: self.show_indexing(0))
@@ -233,6 +244,7 @@ class MainWindow(QMainWindow):
         smenu.addAction("Program za preparate (SlideViewer)…", self.choose_slide_viewer)
         smenu.addAction("Nerazvrstani preparati…", self.show_unassigned_slides)
         smenu.addAction("Štampači laboratorija…", self.show_lab_printers)
+        smenu.addAction("Položaj koda na A4…", lambda: casecode_ui.show_position_dialog(self))   # v0.42
         self.a_database = smenu.addAction("Baza podataka…", self.show_database)
         self.a_users = smenu.addAction("Korisnici…", self.show_users)
         smenu.addSeparator()
@@ -684,6 +696,39 @@ class MainWindow(QMainWindow):
             self.open_case(c["id"])
         finally:
             self._recalling = False
+
+    def open_scanned(self, number: str, ask: bool = False) -> None:
+        """A case code read by a scanner (v0.42), already as n/yy. ask: the user was active in the last minute,
+        so the program asks first. Opening goes the way of a typed number; unsaved changes are never lost."""
+        app = QApplication.instance()
+        if self._locked or app.activeModalWidget() is not None:
+            return
+        if self.case_id is not None and number in casenum.case_numbers(self.f_case.text()):
+            self.statusBar().showMessage(f"Slučaj {self.f_case.text().strip()} je već otvoren.", 5000)
+            return
+        found = [r for r in self.db.numbered_cases(number) if sees_case(self.user, r)]
+        if not found:
+            if not self.can("edit"):
+                QMessageBox.information(self, "Skeniran kod", f"Slučaj {number} ne postoji.")
+                return
+            if QMessageBox.question(self, "Skeniran kod",
+                                    f"Slučaj {number} ne postoji. Započeti novi slučaj sa tim brojem?",
+                                    QMessageBox.Yes | QMessageBox.No, QMessageBox.No) != QMessageBox.Yes:
+                return
+            if not self._confirm_discard():
+                return
+            self.new_case(ask=False)
+            self.f_case.setText(number)
+            return
+        if ask and QMessageBox.question(self, "Skeniran kod", f"Skeniran je kod za slučaj {number}. Otvoriti ga?",
+                                        QMessageBox.Yes | QMessageBox.No, QMessageBox.No) != QMessageBox.Yes:
+            return
+        if len(found) > 1:              # several reports with the number: they are listed on the left
+            self.search.setText(number)
+            self.statusBar().showMessage(f"Broj {number} ima više slučajeva – izaberite ga u listi levo.", 8000)
+            return
+        if self._confirm_discard():
+            self.open_case(found[0]["id"])
 
     def open_pair(self):
         """Opens the other number of the same material; the rest of the material is started if not entered yet."""
