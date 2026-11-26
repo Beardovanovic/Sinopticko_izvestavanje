@@ -14,9 +14,10 @@ Potreban je samo Windows PowerShell 5.1 (postoji na svakom Windows 10/11 i Windo
 **Deo 1: podešavanja na ovom računaru**
 - veze i portovi: koji program sluša na kom portu i sa kojom adresom i portom je povezan (tako se vidi veza LIS -> BIRPIS);
 - servisi, instalirani programi i procesi čiji naziv ili putanja sadrže ključne reči iz `kljucne_reci.txt` (BIRPIS, SRC, HL7, MLLP, LIS ...; dopišite proizvođače LIS-a i apoteke);
-- `hosts` fajl;
+- smer svake veze: da li ovaj računar sluša (drugi se povezuje na njega) ili sam otvara vezu;
+- `hosts` fajl, ODBC izvori podataka (veza preko baze), mapirani diskovi i deljeni folderi, zakazani zadaci van `\Microsoft\` (često prenose fajlove);
 - fajlovi podešavanja (`.ini .xml .config .json .properties .conf .cfg .yaml`) u folderima koje navedete i u folderima pronađenih programa:
-  izdvajaju se samo ključevi koji se tiču veze (host, server, port, HL7, MLLP, URL, endpoint ...).
+  izdvajaju se samo ključevi koji se tiču veze (host, server, port, HL7, MLLP, URL, endpoint, folderi i putanje za fajlove, baza, test/produkcija, potvrde, ponavljanje, vreme čekanja, kodiranje ...).
   **Lozinke, tokeni, ključevi i korisnička imena iz connection string-a se uvek zamenjuju sa `<sakriveno>`.**
 
 **Deo 2: struktura HL7 poruka (samo iz fajlova)**
@@ -24,6 +25,9 @@ Potreban je samo Windows PowerShell 5.1 (postoji na svakom Windows 10/11 i Windo
 - izlaz je samo **struktura**: vrste poruka i broj, HL7 verzija, aplikacije i ustanove pošiljaoca i primaoca (MSH-3 do MSH-6), segmenti po vrsti poruke,
   koja polja i komponente su popunjeni i koliko često, dužine i vrste vrednosti, kodovi (OBR-4, OBX-3, jedinice, statusi ...), potvrde (ACK),
   kodiranje teksta i skup znakova, MLLP okviri, adrese i portovi iz snimka.
+- veličina poruka po vrsti i broj poruka po podfolderu (npr. `ulaz`, `izlaz`, `greske`), što pokazuje prenos preko foldera.
+
+Na početku `izvestaj.txt` je odeljak **Odgovori na pitanja iz plana**: HL7 verzija, vrste poruka, način prenosa (MLLP, fajlovi, web servis, baza), adresa i port i ko otvara vezu, test okruženje, potvrde, skup znakova, identifikatori pacijenta, naloga i posete, šifarnici i da li se šalje PDF. Organizaciona pitanja (specifikacija, odobrenja, cena) se ne mogu saznati skriptom.
 
 ## Zaštita podataka o pacijentima
 

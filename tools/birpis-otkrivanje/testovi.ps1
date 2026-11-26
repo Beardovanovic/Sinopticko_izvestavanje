@@ -158,9 +158,10 @@ $in = Join-Path $tmp 'poruke'; $cfg = Join-Path $tmp 'podesavanja'; $out = Join-
 [void](New-Item -ItemType Directory -Path $in, $cfg -Force)
 [System.IO.File]::WriteAllText((Join-Path $in 'Petrovic_Marko.hl7'), ($oru + "`r`n`r`n" + $ack), $u8)
 [System.IO.File]::WriteAllText((Join-Path $in 'interfejs.log'), $log, $u8)
-[System.IO.File]::WriteAllBytes((Join-Path $in 'mllp.bin'), $mllp)
+[void](New-Item -ItemType Directory -Path (Join-Path $in 'ulaz') -Force)
+[System.IO.File]::WriteAllBytes((Join-Path $in 'ulaz\mllp.bin'), $mllp)
 [System.IO.File]::WriteAllBytes((Join-Path $in 'snimak.pcap'), $pcap.ToArray())
-[System.IO.File]::WriteAllText((Join-Path $cfg 'lis.ini'), "[BIRPIS]`r`nHost=10.0.0.9`r`nPort=2575`r`nLozinka=TajnaLozinka77`r`n", $u8)
+[System.IO.File]::WriteAllText((Join-Path $cfg 'lis.ini'), "[BIRPIS]`r`nHost=10.0.0.9`r`nPort=2575`r`nLozinka=TajnaLozinka77`r`nInputFolder=\\srv\hl7\in`r`nTestServer=10.0.0.99`r`n", $u8)
 try {
     $ps = Join-Path $PSHOME 'powershell.exe'
     & $ps -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'Pokreni.ps1') -Deo 3 -PorukeFolderi $in -KonfigFolderi $cfg -Izlaz $out -BezPitanja -BezFolderaPrograma | Out-Host
@@ -183,6 +184,17 @@ try {
     $hostE = @($j.deo1_podesavanja.Podesavanja.Fajlovi | ForEach-Object { $_.Stavke } | Where-Object { $_.Kljuc -eq 'Host' })
     Check ($hostE.Count -eq 1 -and $hostE[0].Vrednost -eq '10.0.0.9') 'JSON: Host iz lis.ini'
     $txt = [System.IO.File]::ReadAllText((Join-Path $out 'izvestaj.txt'))
+    Check ($j.deo2_poruke.podfolderi_poruka.ulaz -eq 2) "JSON: poruke po podfolderima ($($j.deo2_poruke.podfolderi_poruka.ulaz))"
+    Check ($j.deo2_poruke.vrste_poruka.'ORU^R01'.velicina_znakova.max -gt 100) 'JSON: veličina poruke'
+    foreach ($pn in 'Odbc', 'DeljeniFolderi', 'ZakazaniZadaci') { Check ($null -ne $j.deo1_podesavanja.PSObject.Properties[$pn]) "JSON: deo 1 ima $pn" }
+    $inF = @($j.deo1_podesavanja.Podesavanja.Fajlovi | ForEach-Object { $_.Stavke } | Where-Object { $_.Kljuc -eq 'InputFolder' })
+    Check ($inF.Count -eq 1 -and $inF[0].Vrednost -eq '\\srv\hl7\in') 'JSON: folder za fajlove iz podešavanja'
+    Check ($txt.Contains('ODGOVORI NA PITANJA IZ PLANA')) 'izveštaj: odgovori na pitanja iz plana'
+    Check ($txt.Contains('Deljeni folder / putanja u podešavanjima: lis.ini: InputFolder = \\srv\hl7\in')) 'izveštaj: deljeni folder'
+    Check ($txt.Contains('Test okruženje: lis.ini: TestServer = 10.0.0.99')) 'izveštaj: test okruženje'
+    Check ($txt -match 'PID-3\.4: popunjeno \d+ puta.*vrednosti: BOLNICA') 'izveštaj: ko izdaje broj pacijenta'
+    Check ($txt.Contains('PDF u poruci (OBX tipa ED): da')) 'izveštaj: PDF u poruci'
+    Check ($txt.Contains('MLLP okviri')) 'izveštaj: način prenosa'
     Check ($txt.Contains('ORU^R01') -and $txt.Contains('LIS @ BOLNICA  ->  BIRPIS @ SRC')) 'izveštaj: vrsta poruke i smer'
     Check ($txt.Contains('MSG0001') -eq $false) 'izveštaj: kontrolni broj poruke maskiran'
 
