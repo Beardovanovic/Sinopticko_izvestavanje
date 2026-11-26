@@ -106,6 +106,8 @@ sinoptik/db.py               SQLite baza (zaključavanje slučajeva, provera rev
 sinoptik/storage.py          gde je baza (sinoptik.ini), šifrovanje (SQLCipher), ključ
 sinoptik/backup.py           rezervne kopije
 sinoptik/export.py           JSON i HL7
+sinoptik/labels.py           nalepnice za kasetice i pločice, štampa (Windows, PDF, ZPL, folder)
+sinoptik/datamatrix.py       DataMatrix kod za nalepnice (bez dodatnih paketa)
 sinoptik/ui/                 PySide6 (Qt) interfejs
 protocols/*.json             definicije protokola (cap_*.json = automatski konvertovani)
 tools/capconv/               konverzija CAP .docx → JSON i srpski prevod (prevod_sr.tsv)
@@ -223,6 +225,23 @@ sličice po delovima uzorka, dvoklik otvara fotografiju u Windows pregledaču, �
 Fotografije se čitaju sa deljenog foldera (podešava administrator: Podešavanja → Folder makroskopskih fotografija… ili dugme „Folder fotografija…” u panelu, npr.
 `\\SERVER\Makroskopija`; za sve računare ili samo za jedan) po rasporedu `<godina>\1234-26\1234-26_<deo>_<redni broj>.jpg`; program ih ne kopira
 i ne menja. Detalji za IT: [docs/PILOT.md](docs/PILOT.md), tačka 6b.
+
+### Nalepnice za kasetice i pločice
+
+Dugme **Nalepnice** otvara prozor za broj slučaja koji je unet. Kartica „Kasetice” prima kalupe kao
+`1-5, 8, EXT1` (EXT su ex tempore kalupi), kartica „Pločice” tabelu: kalup, bojenje ili antitelo, broj pločica i
+napomenu (npr. nivo). Desno je pregled svih nalepnica.
+
+Nalepnica ima isti raspored koji čita skener preparata: broj slučaja gore (`10926/26`), kalup ispod (`000001`,
+ex tempore `0EXT1`); pločica ispod toga ima bojenje i redni broj pločice. Uz tekst je DataMatrix kod sa istim
+brojevima (`10926/26-000001`, druga pločica tog kalupa `10926/26-000001-2`). Ime pacijenta, ID pacijenta i broj
+istorije se ne štampaju.
+
+Štampač se podešava u istom prozoru, posebno za kasetice i posebno za pločice, i pamti se na tom računaru:
+običan Windows štampač (jedna nalepnica = jedna strana veličine nalepnice), PDF datoteka (proba bez štampača),
+ZPL za Zebra i slične štampače (preko Windows štampača ili mreže, port 9100) ili datoteka u folderu koji prati
+program štampača kasetica (kolone `vrsta;slucaj;kalup;oznaka;plocica;bojenje;napomena;kod`). Veličina nalepnice
+se zadaje u milimetrima (podrazumevano 26 × 12 mm za kasetice, 25 × 25 mm za pločice).
 
 ## Šifre ICD-O-3 i MKB-10
 

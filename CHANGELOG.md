@@ -8,6 +8,18 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.37.0 — Nalepnice za kasetice i pločice (2026-11-26)
+
+- **Novo dugme „Nalepnice”.** Prozor za otvoreni slučaj: kasetice (kalupi `1-5, 8, EXT1`) ili pločice (kalup,
+  bojenje ili antitelo, broj pločica, napomena), sa pregledom svih nalepnica pre štampe.
+- **Raspored kao na postojećim nalepnicama:** broj slučaja gore, kalup ispod (`000001`, ex tempore `0EXT1`), tako
+  da skener preparata i dalje sam prepoznaje pločice. Uz tekst je DataMatrix kod sa istim brojevima, za čitače
+  koji tek stižu. Podaci o pacijentu se ne štampaju.
+- **Štampa bez poznatog štampača:** običan Windows štampač, PDF za probu, ZPL (Zebra i slični, preko Windows
+  štampača ili mreže) i datoteka za program štampača kasetica. Podešavanje je posebno za kasetice i pločice i
+  pamti se na računaru.
+- Prozor može da otvori i drugi deo programa (npr. laboratorija kad sprema kasetice ili seče dodatne pločice).
+
 ## v0.33.0 — Nivoi naloga: svako vidi svoje slučajeve (2026-11-25)
 
 - **Tri nivoa naloga:** Administrator (sve), Patolog i Lekar na specijalizaciji (raniji „Specijalizant”).

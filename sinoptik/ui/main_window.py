@@ -22,6 +22,7 @@ from ..db import CaseDB, ConflictError, compose_report
 from ..calculators import EXT_KEY
 from ..engine import CATEGORY_ORDER, EXCLUDED_KEY, Protocol
 from .form import ProtocolForm
+from .labels import open_label_dialog
 from .notes import NotePanel
 from .photos import PhotoFolderDialog, PhotoPanel
 from .. import photos as photo_files
@@ -200,6 +201,7 @@ class MainWindow(QMainWindow):
         ibtn.setMenu(imenu)
         ibtn.setPopupMode(QToolButton.InstantPopup)
         tb.addWidget(ibtn)
+        self.a_labels = act("Nalepnice", lambda: open_label_dialog(self, self.f_case.text().strip()))  # v0.37
         self.sep_settings = tb.addSeparator()
         smenu = QMenu(self)
         smenu.addAction("Folder sa CAP protokolima (.docx)…", self.choose_cap_folder)
