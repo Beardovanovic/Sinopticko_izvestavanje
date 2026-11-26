@@ -185,8 +185,9 @@ class Protocol:
         """Required, visible items that are unanswered (or whose mandatory
         attached input is empty)."""
         missing = []
+        only = self.frozen_ids() if case_sections.frozen_active(answers) else None   # v0.39: ex tempore
         for _, it in self.visible_items(answers):
-            if not it.required:
+            if not it.required or (only is not None and it.id not in only):
                 continue
             if not is_answered(it, answers):
                 missing.append(it)
@@ -258,11 +259,47 @@ class Protocol:
     def excluded_required(self, answers: dict) -> list[Item]:
         """Visible, answered CAP core elements that are switched off in the report."""
         ex = excluded_items(answers)
+        only = self.frozen_ids() if case_sections.frozen_active(answers) else None   # v0.39: ex tempore
         return [it for _, it in self.visible_items(answers)
-                if it.required and it.id in ex and is_answered(it, answers)]
+                if it.required and it.id in ex and is_answered(it, answers) and (only is None or it.id in only)]
+
+    def frozen_ids(self) -> set[str]:
+        """Items of the section „Makroskopski opis” – all an ex tempore case shows of its protocol (v0.39)."""
+        from .gross import SECTION_ID
+        return {it.id for sec in self.sections if sec.id == SECTION_ID for it in sec.items}
+
+    def _render_frozen(self, answers: dict, meta: dict) -> str:
+        """Ex tempore analysis (v0.39): header, Makroskopski opis, EX TEMPORE NALAZ, signature."""
+        lines = [case_sections.FROZEN_REPORT_TITLE.upper()]
+        if meta.get("amended"):
+            lines.append(meta["amended"])
+        for key, label in (("case_number", "Broj slučaja"), ("patient_id", "ID pacijenta"),
+                           ("pathologist", "Patolog")):
+            if meta.get(key):
+                lines.append(f"{label}: {meta[key]}")
+        ids = self.frozen_ids()
+        current = None
+        for row in self.render_items(answers):
+            if row["item_id"] not in ids:
+                continue
+            if row["section"] != current:
+                current = row["section"]
+                lines += ["", current.upper()]
+            value = row["value"]
+            if "\n" in value:
+                value = "\n    " + value.replace("\n", "\n    ")
+            lines.append(f"{row['label']}{row.get('sep', ': ')}{value}")
+        text = case_sections.frozen_text(answers)
+        lines += ["", case_sections.FROZEN_TITLE.upper(), *(text.split("\n") if text else [])]
+        sign = [meta[k] for k in ("prepared", "signature") if meta.get(k)]
+        if sign:
+            lines += [""] + sign
+        return "\n".join(lines).strip() + "\n"
 
     def render_text(self, answers: dict, meta: dict | None = None) -> str:
         meta = meta or {}
+        if case_sections.frozen_active(answers):
+            return self._render_frozen(answers, meta)
         lines = [self.report_title.upper(),
                  f"Prema: {self.source}" + (f"; {self.staging}" if self.staging else "")]
         if meta.get("amended"):                      # amended report (v0.20): reason + replaced version
