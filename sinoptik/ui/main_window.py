@@ -6,7 +6,7 @@ from pathlib import Path
 
 from PySide6.QtCore import QEvent, QObject, QSettings, Qt, QThreadPool, QTimer
 from PySide6.QtGui import QAction, QActionGroup, QFont, QGuiApplication, QKeySequence
-from PySide6.QtWidgets import (QApplication, QCompleter, QInputDialog, QMenu, QToolButton,
+from PySide6.QtWidgets import (QApplication, QCheckBox, QCompleter, QInputDialog, QMenu, QToolButton,
     QComboBox, QFileDialog, QFormLayout, QHBoxLayout, QLabel, QLineEdit, QListWidget,
     QListWidgetItem, QMainWindow, QMessageBox, QPlainTextEdit, QPushButton, QSplitter,
     QTabWidget, QToolBar, QVBoxLayout, QWidget,
@@ -27,6 +27,7 @@ from .photos import PhotoFolderDialog, PhotoPanel
 from .. import photos as photo_files
 from .slides import IndexJob, SlideFolderDialog, SlidePanel, UnassignedDialog, ask_reassign, _IndexSignals
 from .. import slides as slide_files
+from .. import frozen as frozen_pairs
 from .. import lab as lab_register
 from .auth_dialogs import BackupDialog, ChangePasswordDialog, LoginDialog, UsersDialog, confirm_password
 from .lab_orders import LabOrderPanel
@@ -347,8 +348,19 @@ class MainWindow(QMainWindow):
         self.f_search.setCompleter(comp)
         for w in (self.f_case, self.f_pid, self.f_path):
             w.textChanged.connect(self._meta_changed)
+        # ex tempore (v0.35): nnnn/yy = frozen section preparation, the rest of the material = nnnn+1/yy
+        self.f_frozen = QCheckBox("Ex tempore")
+        self.f_frozen.setToolTip("Ex tempore analiza: ovaj broj je ex tempore (frozen section) preparat, a ostatak "
+                                 "materijala se redovno histološki obrađuje pod sledećim brojem (nnnn+1/yy)")
+        self.f_frozen.toggled.connect(self._frozen_toggled)
+        self.f_pair = QPushButton()
+        self.f_pair.setToolTip("Otvori drugi broj istog materijala")
+        self.f_pair.clicked.connect(self.open_pair)
+        self.f_pair.hide()
         row1 = QHBoxLayout()
         row1.addWidget(self.f_case)
+        row1.addWidget(self.f_frozen)
+        row1.addWidget(self.f_pair)
         row1.addWidget(QLabel("Protokol:"))
         row1.addWidget(self.f_search)
         row1.addWidget(self.f_protocol, 1)
@@ -513,7 +525,97 @@ class MainWindow(QMainWindow):
     def report_text(self, meta: dict | None = None) -> str:
         """The report as released: protocol text plus signed addenda."""
         meta = meta or self.meta()
-        return compose_report(self.protocol.render_text(self.answers, meta), meta.get("addenda") or [])
+        return compose_report(self._with_pair(self.protocol.render_text(self.answers, meta)),
+                              meta.get("addenda") or [])
+
+    # ---------------------------------------------------- ex tempore: two numbers for one material (v0.35)
+    @property
+    def frozen(self) -> frozen_pairs.FrozenPairs:
+        if getattr(self, "_frozen", None) is None or self._frozen.conn is not self.db.conn:
+            self._frozen = frozen_pairs.FrozenPairs(self.db.conn)
+        return self._frozen
+
+    def _pair_state(self) -> tuple[str | None, str]:
+        """('frozen', next number) while Ex tempore is checked, ('main', ex tempore number) for the rest of the
+        material of a saved pair, (None, '') otherwise."""
+        text = self.f_case.text().strip()
+        if self.f_frozen.isChecked():
+            return ("frozen", frozen_pairs.next_number(text)) if frozen_pairs.norm_case(text) else (None, "")
+        p = self.frozen.pair(text)
+        return p if p and p[0] == "main" else (None, "")
+
+    def _with_pair(self, text: str) -> str:
+        return frozen_pairs.with_line(frozen_pairs.report_line(*self._pair_state()), text)
+
+    def _frozen_toggled(self, _on=False):
+        self._sync_pair()
+        self._meta_changed()
+
+    def _sync_pair(self, editable: bool | None = None):
+        if editable is None:
+            editable = self.status != "final" and self.lock_holder is None and self.can("edit")
+        role, other = self._pair_state()
+        self.f_frozen.setVisible(role != "main")
+        # once a report of the pair is signed, the pair stays: the signed text names the other number
+        self.f_frozen.setEnabled(editable and not (self.f_frozen.isChecked() and role == "frozen"
+                                                   and self.frozen.signed(self.f_case.text())))
+        self.f_pair.setVisible(bool(role and other))
+        self.f_pair.setText(f"Redovna obrada: {other} →" if role == "frozen" else f"Ex tempore: {other} →")
+
+    def _set_frozen_box(self):
+        p = self.frozen.pair(self.f_case.text())
+        self.f_frozen.blockSignals(True)
+        self.f_frozen.setChecked(bool(p and p[0] == "frozen"))
+        self.f_frozen.blockSignals(False)
+        self._sync_pair()
+
+    def _save_pair(self) -> bool:
+        """Before saving: keep the pair as the checkbox says (a conflict stops the save)."""
+        case = self.f_case.text()
+        try:
+            if self.f_frozen.isChecked():
+                self.frozen.mark(case, self.user)
+            else:
+                p = self.frozen.pair(case)
+                if p and p[0] == "frozen":
+                    self.frozen.unmark(case)
+        except ValueError as e:
+            QMessageBox.warning(self, "Ex tempore", str(e))
+            return False
+        return True
+
+    def open_pair(self):
+        """Opens the other number of the same material; the rest of the material is started if not entered yet."""
+        role, other = self._pair_state()
+        if not role:
+            return
+        here = self.f_case.text().strip()
+        found = [c for c in self.frozen.find_cases(other) if sees_case(self.user, c)]
+        if found:
+            if self._confirm_discard():
+                self.open_case(found[-1]["id"])
+            return
+        if role == "main":
+            QMessageBox.information(self, "Ex tempore", f"Ex tempore slučaj {other} nije unet ili nije vaš.")
+            return
+        if self.dirty and self.status != "final" and not self.save("draft"):
+            return
+        if not self.case_id or not self._save_pair():
+            return
+        pid, path, assigned = self.f_pid.text(), self.f_path.text(), self.f_assign.currentData()
+        self.new_case(ask=False)
+        for w, v in ((self.f_case, other), (self.f_pid, pid), (self.f_path, path)):
+            w.blockSignals(True)
+            w.setText(v)
+            w.blockSignals(False)
+        if self.user is not None and assigned:
+            self._set_assigned(assigned)
+        self._set_frozen_box()
+        self.update_preview()
+        self.dirty = True
+        self._update_title()
+        self.statusBar().showMessage(f"Redovna obrada ostatka materijala uz ex tempore {here}: novi slučaj {other}.",
+                                     6000)
 
     def _set_form(self):
         if self.form is not None:
@@ -581,6 +683,7 @@ class MainWindow(QMainWindow):
             self.form.set_read_only(not editable)
         for w in (self.f_case, self.f_pid):
             w.setReadOnly(not editable)
+        self._sync_pair(editable)
         if self.user is None:
             self.f_path.setReadOnly(final)
         self.f_assign.setEnabled(editable)
@@ -667,6 +770,8 @@ class MainWindow(QMainWindow):
 
     def _meta_changed(self):
         self.dirty = True
+        if hasattr(self, "f_pair"):
+            self._sync_pair()
         self._update_title()
         self._preview_timer.start()
         self._patient_timer.start()
@@ -727,6 +832,7 @@ class MainWindow(QMainWindow):
             w.blockSignals(True)
             w.clear()
             w.blockSignals(False)
+        self._set_frozen_box()
         self._set_form()
         self.dirty = False
         self._apply_status()
@@ -795,7 +901,10 @@ class MainWindow(QMainWindow):
                 + " Posle čuvanja ga više nećete videti u svojoj listi.\nNastaviti?") != QMessageBox.Yes:
             self.status = self.case_row.get("status", "draft")
             return False
-        text = self.protocol.render_text(self.answers, meta)
+        if not self._save_pair():
+            self.status = self.case_row.get("status", "draft")
+            return False
+        text = self._with_pair(self.protocol.render_text(self.answers, meta))
         new = self.case_id is None
         try:
             self.case_id = self.db.save(self.case_id, meta, self.protocol, self.answers, text, status,
@@ -1390,6 +1499,7 @@ class MainWindow(QMainWindow):
             w.setText(c[k] or "")
             w.blockSignals(False)
         self._set_assigned(c.get("assigned_to"))
+        self._set_frozen_box()
         self.f_protocol.setCurrentIndex(self.f_protocol.findData(c["protocol_id"], Qt.UserRole))
         self._set_form()
         self.dirty = False
