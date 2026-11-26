@@ -17,6 +17,7 @@ from __future__ import annotations
 import csv
 import re
 import sqlite3
+from html import escape as _esc
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
@@ -220,6 +221,40 @@ def state_text(order, today: str | None = None) -> str:
     if s == "rejected":
         return "predlog odbijen" + (f": {order['reason']}" if order.get("reason") else "") + f" ({who})"
     return f"otkazano ({who})"
+
+
+def order_html(order) -> str:
+    """The paper order for the laboratory's printer: what the yellow card shows, with lines for the technician
+    to write on. Plain HTML that QTextDocument prints."""
+    e = _esc
+    rows = [("PH broj", f"<span style='font-size:20pt'><b>{e(order['case_number'])}</b></span>"),
+            ("ID pacijenta", f"<b>{e(order.get('patient_id') or 'nije upisan')}</b>"),
+            ("Organ", e(order.get("organ") or "–")),
+            ("Patolog", f"<b>{e(order.get('pathologist') or '–')}</b>")]
+    if order.get("block"):
+        rows.append(("Kalup", f"<span style='font-size:14pt'><b>{e(order['block'])}</b></span>"))
+    rows.append(("Analiza", f"<b>{e(analysis_text(order, antibodies=False))}</b>"))
+    abs_ = order.get("antibodies") or []
+    if abs_:
+        per_row = 4
+        cells = [f"<td width='25%'>{a['n']}. {e(a['name'])}</td>" for a in abs_]
+        lines = "".join("<tr>" + "".join(cells[i:i + per_row]) + "</tr>" for i in range(0, len(cells), per_row))
+        rows.append((f"Antitela ({len(abs_)})", f"<table width='100%' cellspacing='0' cellpadding='2'>{lines}</table>"))
+    who = e(order.get("ordered_name") or "")
+    if order.get("proposed_name"):
+        who += f" (predložio: {e(order['proposed_name'])})"
+    rows.append(("Naručeno", f"{fmt_dt(order.get('ordered_at'))}{' · ' + who if who else ''}"))
+    body = "".join(f"<tr><td width='24%' valign='top'>{k}:</td><td valign='top'>{v}</td></tr>" for k, v in rows)
+    blank = "_" * 26
+    return (f"<html><body style='font-family: Segoe UI, Arial, sans-serif; font-size:11pt'>"
+            f"<table width='100%'><tr><td><span style='font-size:13pt'><b>Narudžbenica za dodatnu obradu "
+            f"materijala</b></span></td><td align='right'><span style='font-size:13pt'><b>"
+            f"{e(LABS.get(order.get('lab'), order.get('lab') or ''))}</b></span></td></tr></table><hr>"
+            f"<table width='100%' cellspacing='0' cellpadding='4'>{body}</table><hr>"
+            f"<table width='100%' cellpadding='6'><tr><td>Preuzeo: {blank}</td><td>Vreme: {blank}</td></tr>"
+            f"<tr><td>Završio i predao: {blank}</td><td>Vreme: {blank}</td></tr></table>"
+            f"<p style='font-size:8pt; color:#555'>Sinoptik · narudžbenica br. {order.get('id', '')}</p>"
+            f"</body></html>")
 
 
 def may_cancel(user, order) -> bool:
@@ -461,6 +496,14 @@ class Lab:
                 picked.append(a)
         return block, picked, levels, reserve
 
+    def check(self, service_id: int, *, block: str = "", antibodies=(), levels=None, reserve: str = "") -> None:
+        """Raises LabError when the order could not be sent as it is entered – asked before the doctor is
+        asked how to send it."""
+        s = self.service(service_id)
+        if s is None or not s["active"]:
+            raise LabError("Ova analiza više nije u ponudi laboratorije.")
+        self._check(s, block, antibodies, levels, reserve)
+
     def _write_antibodies(self, order_id: int, picked: list[dict]) -> None:
         self.conn.execute("DELETE FROM lab_order_antibodies WHERE order_id=?", (order_id,))
         self.conn.executemany("INSERT INTO lab_order_antibodies (order_id, n, antibody_id, name) VALUES (?,?,?,?)",
@@ -559,6 +602,19 @@ class Lab:
             if cur.rowcount == 0:
                 raise LabConflict(self._changed(order_id))
             self._log(order_id, action, user, reason or None)
+
+    def case_deleted(self, case_id: int, user=None) -> int:
+        """The case of these orders is being deleted (inside the caller's transaction): what the laboratory has
+        not taken yet is cancelled; cards in work and finished ones stay in the register as they are."""
+        ids = [r[0] for r in self.conn.execute(
+            "SELECT id FROM lab_orders WHERE case_id=? AND status IN ('proposed', 'ordered')", (case_id,))]
+        for oid in ids:
+            self.conn.execute(
+                "UPDATE lab_orders SET status='cancelled', closed_by=?, closed_name=?, closed_at=?, reason=?,"
+                " rev=rev+1 WHERE id=?", (user.username if user else None, user.display if user else None, _now(),
+                                          "slučaj je obrisan", oid))
+            self._log(oid, "otkazano", user, "slučaj je obrisan")
+        return len(ids)
 
     def mark_printed(self, order_id: int, user=None) -> None:
         """The paper order went to the printer of the laboratory the order is addressed to."""

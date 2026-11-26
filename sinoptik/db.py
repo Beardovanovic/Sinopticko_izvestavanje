@@ -606,6 +606,7 @@ class CaseDB:
             self.conn.execute("DELETE FROM report_versions WHERE case_id=?", (case_id,))
             self.conn.execute("DELETE FROM case_values WHERE case_id=?", (case_id,))
             self.conn.execute("DELETE FROM report_fts WHERE rowid=?", (case_id,))
+            self.lab.case_deleted(case_id, user)        # orders the laboratory has not taken are cancelled
             self.conn.execute("DELETE FROM cases WHERE id=?", (case_id,))
             self.conn.execute("INSERT INTO audit (case_id, at, action, user) VALUES (?,?,?,?)",
                               (case_id, _now(), "delete", user.username if user else None))
