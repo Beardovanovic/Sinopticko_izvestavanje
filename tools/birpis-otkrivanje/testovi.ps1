@@ -175,6 +175,10 @@ try {
         }
     }
     $j = [System.IO.File]::ReadAllText((Join-Path $out 'izvestaj.json')) | ConvertFrom-Json
+    $jt = [System.IO.File]::ReadAllText((Join-Path $out 'izvestaj.json'))
+    $ix = $jt.IndexOf('"vrste_poruka"')
+    if ($ix -ge 0) { Write-Host ('  [dijagnostika] ' + $jt.Substring($ix, [Math]::Min(700, $jt.Length - $ix))) }
+    Write-Host ('  [dijagnostika] vrste: ' + (($j.deo2_poruke.vrste_poruka.PSObject.Properties | ForEach-Object { $_.Name + '=' + $_.Value.GetType().Name }) -join ', '))
     Check ($j.deo2_poruke.vrste_poruka.'ORU^R01'.broj -eq 4) "JSON: 4 ORU^R01 poruke (fajl, log, MLLP, snimak) ($($j.deo2_poruke.vrste_poruka.'ORU^R01'.broj))"
     Check ($j.deo2_poruke.vrste_poruka.'ORU^R01'.polja.'PID-5.1'.maskirano -eq $true) 'JSON: PID-5 označeno kao maskirano'
     Check ($null -eq $j.deo2_poruke.vrste_poruka.'ORU^R01'.polja.'PID-5.1'.vrednosti) 'JSON: bez vrednosti za PID-5'
