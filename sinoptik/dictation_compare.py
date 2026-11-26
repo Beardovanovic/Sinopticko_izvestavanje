@@ -5,8 +5,14 @@ Patolog jednom snimi nekoliko makroskopskih opisa i uz svaki upiše tačan tekst
 jedan po jedan (nikada dva modela u isto vreme), a rezultat je:
 
   - greške po reči (WER): zamenjene, izostavljene i višak reči / broj reči u tačnom tekstu;
-  - ponderisane greške: brojevi, mere (cm, mm, g, %) i stručne reči vrede 3 puta više od ostalih reči;
-  - pogrešni brojevi i mere posebno (npr. 3,5 umesto 3,2 cm je najgora greška);
+  - greške po slovu (CER): isto, ali po slovima (blaže prema „veličina” umesto „veličine”);
+  - ponderisane greške: svaka reč tačnog teksta ima težinu (v0.38.3):
+      5  brojevi i mere (cm, mm, g, %, x), oznake kaseta (A1), negacije (ne, nije, bez, nema),
+         strana i položaj (levo, desno, proksimalni, distalni, ...);
+      3  stručne reči (dictation.TERMS i COLON_TERMS);
+      1  ostale reči;   0,5  male reči (i, u, na, je, ...);
+    ponderisana greška = zbir težina pogrešnih reči / zbir težina svih reči;
+  - kritične greške posebno: pogrešan ili izgubljen broj, izgubljena ili dodata negacija, zamenjena strana;
   - vreme prepisa u odnosu na trajanje snimka (1,0 = koliko traje snimak).
 
 Pre poređenja oba teksta se svode na isti oblik: latinica, mala slova, bez interpunkcije, „centimetara” = cm,
@@ -26,7 +32,23 @@ from typing import Callable
 from . import dictation
 
 SAMPLES_DIR = "diktiranje_uzorci"
-IMPORTANT_WEIGHT = 3
+IMPORTANT_WEIGHT = 3                   # stručne reči
+CRITICAL_WEIGHT = 5                    # brojevi, mere, kasete, negacije, strana/položaj
+NORMAL_WEIGHT = 1
+FUNCTION_WEIGHT = 0.5                  # male reči
+NEGATIONS = {"ne", "nije", "nisu", "nema", "nemaju", "bez", "nisam", "neće", "negativan", "negativna",
+             "negativno", "negativni", "negativne", "nijedan", "nijedna", "nijedno", "nikakav", "nikakvih"}
+# strana i položaj: osnove reči (levo, levi, leve, ...; proksimalni, proksimalne, proksimalno, ...)
+SIDE_STEMS = ("lev", "desn", "proksimal", "distal", "gornj", "donj", "predn", "zadnj", "medijal", "lateral",
+              "cirkumferent", "radijal", "bilateral", "obostran", "kranijal", "kaudal", "centraln", "periferi")
+FUNCTION_WORDS = {"i", "u", "na", "sa", "s", "od", "do", "je", "se", "su", "a", "da", "za", "po", "iz", "pri",
+                  "kao", "ka", "k", "te", "o", "ili", "koji", "koja", "koje", "kojih", "kojim", "što", "uz",
+                  "pa", "ali", "jer", "sve", "ga", "ih", "mu", "joj", "oko", "kod", "kroz", "prema", "nad", "pod"}
+COLON_TERMS = ("karcinom", "adenokarcinom", "tumor", "polip", "adenom", "mucinozni", "perforacija", "mezokolon",
+               "resekciona margina", "limfni čvor", "limfnih čvorova", "ileum", "ileocekalna valvula", "tuš",
+               "infiltracija", "stenoza", "invazija", "depoziti", "serozna", "cirkumferentna", "kaseta")
+# slovo kasete ispred broja: „A1”, „a jedan” -> „a1" (bez i/u/s/k/o/v/z, to su veznici i predlozi)
+CASSETTE_LETTERS = set("abcdefghjlmnprt")
 
 UNITS = {
     "cm": "cm", "centimetar": "cm", "centimetra": "cm", "centimetara": "cm", "centimetre": "cm", "santimetara": "cm",
@@ -83,29 +105,104 @@ def _join_number_words(words: list[str]) -> list[str]:
     return out
 
 
+def _join_cassettes(words: list[str]) -> list[str]:
+    out: list[str] = []
+    for w in words:
+        if out and re.fullmatch(r"\d{1,2}", w) and len(out[-1]) == 1 and out[-1] in CASSETTE_LETTERS:
+            out[-1] += w
+        else:
+            out.append(w)
+    return out
+
+
 def normalize(text: str) -> list[str]:
-    """Reči za poređenje: latinica, mala slova, bez interpunkcije, jedinice i brojevi u istom obliku."""
+    """Reči za poređenje: latinica (ćirilica se presloveljava), mala slova, bez interpunkcije, jedinice, brojevi i
+    kasete u istom obliku. Ijekavski oblici se NE menjaju: patolog bi morao da ih ispravi, pa su greška."""
     t = dictation.transliterate(text).lower().replace("×", " × ")
     t = re.sub(r"(\d)\s*([x×])\s*(?=\d)", r"\1 x ", t)               # 3x2 -> 3 x 2
     t = re.sub(r"(\d)(cm|mm|g|kg|ml|%)\b", r"\1 \2", t)               # 3cm -> 3 cm
     words = [UNITS.get(w, w) for w in _TOKEN.findall(t)]
     words = [w.replace(".", ",") if re.fullmatch(r"\d+\.\d+", w) else w for w in words]
-    return _join_number_words(words)
+    return _join_cassettes(_join_number_words(words))
 
 
 def important_words(extra: list[str] | None = None) -> set[str]:
     words: set[str] = set()
-    for term in list(dictation.TERMS) + list(extra or []):
+    for term in list(dictation.TERMS) + list(COLON_TERMS) + list(extra or []):
         words.update(w for w in normalize(term) if len(w) > 3)
     return words
 
 
-def weight(word: str, terms: set[str]) -> int:
-    return IMPORTANT_WEIGHT if (any(c.isdigit() for c in word) or word in set(UNITS.values()) or word in terms) else 1
-
-
 def is_number(word: str) -> bool:
     return any(c.isdigit() for c in word) or word in set(UNITS.values())
+
+
+def is_negation(word: str) -> bool:
+    return word in NEGATIONS
+
+
+def is_side(word: str) -> bool:
+    return word.startswith(SIDE_STEMS)
+
+
+def category(word: str, terms: set[str]) -> str:
+    """broj | negacija | strana | stručna | mala | obična"""
+    if is_number(word):
+        return "broj"
+    if is_negation(word):
+        return "negacija"
+    if is_side(word):
+        return "strana"
+    if word in terms:
+        return "stručna"
+    if word in FUNCTION_WORDS:
+        return "mala"
+    return "obična"
+
+
+WEIGHTS = {"broj": CRITICAL_WEIGHT, "negacija": CRITICAL_WEIGHT, "strana": CRITICAL_WEIGHT,
+           "stručna": IMPORTANT_WEIGHT, "obična": NORMAL_WEIGHT, "mala": FUNCTION_WEIGHT}
+
+
+def weight(word: str, terms: set[str]) -> float:
+    return WEIGHTS[category(word, terms)]
+
+
+def critical_errors(ops: list["Op"]) -> list[str]:
+    """Najopasnije greške: pogrešan/izgubljen/višak broja ili mere, izgubljena/dodata negacija, zamenjena strana."""
+    out = []
+    for op in ops:
+        if op.kind == "ok":
+            continue
+        r, h = op.ref, op.hyp
+        if (r and is_number(r)) or (h and is_number(h)):
+            what = "broj/mera"
+        elif (r and is_negation(r)) or (h and is_negation(h)):
+            what = "negacija"
+        elif (r and is_side(r)) or (h and is_side(h)):
+            what = "strana/položaj"
+        else:
+            continue
+        if op.kind == "sub":
+            out.append(f"{what}: {h} umesto {r}")
+        elif op.kind == "del":
+            out.append(f"{what}: izostavljeno {r}")
+        else:
+            out.append(f"{what}: višak {h}")
+    return out
+
+
+def char_distance(a: str, b: str) -> int:
+    """Levenštajn po slovima (dva reda, dovoljno brzo za opis od ~1000 slova)."""
+    if len(a) < len(b):
+        a, b = b, a
+    prev = list(range(len(b) + 1))
+    for i, ca in enumerate(a, 1):
+        cur = [i]
+        for j, cb in enumerate(b, 1):
+            cur.append(min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (ca != cb)))
+        prev = cur
+    return prev[-1]
 
 
 # ---------------------------------------------------------------- alignment
@@ -146,10 +243,13 @@ def align(ref: list[str], hyp: list[str]) -> list[Op]:
 class Score:
     words: int = 0
     errors: int = 0
-    weighted_total: int = 0
-    weighted_errors: int = 0
+    weighted_total: float = 0
+    weighted_errors: float = 0
     numbers: int = 0
     number_errors: int = 0
+    chars: int = 0
+    char_errors: int = 0
+    critical: int = 0
 
     def add(self, other: "Score") -> None:
         for k in vars(self):
@@ -163,9 +263,17 @@ class Score:
     def weighted(self) -> float:
         return self.weighted_errors / self.weighted_total if self.weighted_total else 0.0
 
+    @property
+    def cer(self) -> float:
+        return self.char_errors / self.chars if self.chars else 0.0
+
 
 def score(ops: list[Op], terms: set[str]) -> Score:
     s = Score()
+    ref = " ".join(o.ref for o in ops if o.kind != "ins")
+    hyp = " ".join(o.hyp for o in ops if o.kind != "del")
+    s.chars, s.char_errors = len(ref), char_distance(ref, hyp)
+    s.critical = len(critical_errors(ops))
     for op in ops:
         if op.kind != "ins":
             w = weight(op.ref, terms)
@@ -237,6 +345,20 @@ def load_wav(path: Path):
     if ch > 1:
         a = a.reshape(-1, ch).mean(axis=1)
     return dictation.resample(a, rate)
+
+
+AUDIO_EXTS = (".wav", ".mp3", ".m4a", ".ogg", ".flac", ".aac", ".wma", ".opus")
+
+
+def load_audio(path: Path):
+    """float32, 16 kHz mono. WAV direktno; mp3, m4a i ostalo preko faster_whisper.decode_audio (PyAV, offline)."""
+    if path.suffix.lower() == ".wav":
+        try:
+            return load_wav(path)
+        except (ValueError, wave.Error):
+            pass                                             # npr. 24-bitni ili float WAV: dekodira PyAV
+    from faster_whisper import decode_audio
+    return decode_audio(str(path), sampling_rate=dictation.SAMPLE_RATE)
 
 
 def wav_seconds(path: Path) -> float:
@@ -322,15 +444,34 @@ def whisper_engine(name: str, root: Path | None = None):
     return run, device
 
 
+def prompt_terms(prompt: str) -> set[str]:
+    return important_words(prompt.split("Pojmovi:", 1)[-1].split(",") if "Pojmovi:" in prompt else None)
+
+
 def compare(names: list[str], samples: list[Sample], *, loader: Callable | None = None,
             progress: Callable[[str], None] | None = None, prompt: str | None = None,
-            cancelled: Callable[[], bool] | None = None) -> list[EngineResult]:
-    """Svaki model, jedan po jedan, prepiše sve uzorke. Model se oslobađa pre učitavanja sledećeg."""
+            cancelled: Callable[[], bool] | None = None, cache: dict | None = None,
+            on_transcript: Callable[[str, Sample, str, float], None] | None = None) -> list[EngineResult]:
+    """Svaki model, jedan po jedan, prepiše sve uzorke. Model se oslobađa pre učitavanja sledećeg.
+
+    cache: {(model, uzorak): (tekst, sekundi)} već urađenih prepisa (paketni test se nastavlja posle prekida);
+    model se ne učitava ako su svi njegovi prepisi već tu. on_transcript se poziva posle svakog novog prepisa."""
     import gc
     loader = loader or whisper_engine
     prompt = dictation.load_prompt() if prompt is None else prompt
-    terms = important_words(prompt.split("Pojmovi:", 1)[-1].split(",") if "Pojmovi:" in prompt else None)
-    audio_cache = {s.name: load_wav(s.wav) for s in samples}
+    terms = prompt_terms(prompt)
+    cache = cache if cache is not None else {}
+    small = sum(s.seconds for s in samples) < 1800            # do 30 min zvuka čuva se u memoriji
+    audio_cache: dict = {}
+
+    def audio_of(s: Sample):
+        if s.name in audio_cache:
+            return audio_cache[s.name]
+        a = load_audio(s.wav)
+        s.seconds = len(a) / dictation.SAMPLE_RATE
+        if small:
+            audio_cache[s.name] = a
+        return a
     results = []
     for k, name in enumerate(names, 1):
         if cancelled and cancelled():
@@ -338,26 +479,42 @@ def compare(names: list[str], samples: list[Sample], *, loader: Callable | None 
         res = EngineResult(name)
         results.append(res)
         say = progress or (lambda _m: None)
-        say(f"Model {k}/{len(names)}: {name} – učitavanje…")
-        t0 = time.monotonic()
-        try:
-            run, res.device = loader(name)
-        except Exception as e:                               # noqa: BLE001
-            res.error = f"nije učitan: {e}"
-            continue
-        res.load_seconds = time.monotonic() - t0
+        run = None
+        if any((name, s.name) not in cache for s in samples):
+            say(f"Model {k}/{len(names)}: {name} – učitavanje…")
+            t0 = time.monotonic()
+            try:
+                run, res.device = loader(name)
+            except Exception as e:                           # noqa: BLE001
+                res.error = f"nije učitan: {e}"
+                continue
+            res.load_seconds = time.monotonic() - t0
         for i, s in enumerate(samples, 1):
             if cancelled and cancelled():
                 break
-            say(f"Model {k}/{len(names)}: {name} – uzorak {i}/{len(samples)} ({s.name}, {s.seconds:.0f} s)…")
-            t0 = time.monotonic()
-            try:
-                text = run(audio_cache[s.name], prompt)
-            except Exception as e:                           # noqa: BLE001
-                res.error = f"greška pri prepisu ({s.name}): {e}"
-                break
+            if (name, s.name) in cache:
+                text, secs = cache[(name, s.name)]
+            else:
+                say(f"Model {k}/{len(names)}: {name} – uzorak {i}/{len(samples)} ({s.name}, {s.seconds:.0f} s)…")
+                try:
+                    audio = audio_of(s)
+                except Exception as e:                       # noqa: BLE001
+                    res.error = f"snimak {s.name} nije pročitan: {e}"
+                    continue
+                t0 = time.monotonic()
+                try:
+                    text = run(audio, prompt)
+                except Exception as e:                       # noqa: BLE001
+                    res.error = f"greška pri prepisu ({s.name}): {e}"
+                    break
+                secs = time.monotonic() - t0
+                cache[(name, s.name)] = (text, secs)
+                if on_transcript:
+                    on_transcript(name, s, text, secs)
+            if not s.seconds:
+                s.seconds = wav_seconds(s.wav) if s.wav.suffix.lower() == ".wav" else 0.0
             ops = align(normalize(s.reference), normalize(text))
-            res.samples.append(SampleResult(s, text, time.monotonic() - t0, ops, score(ops, terms)))
+            res.samples.append(SampleResult(s, text, secs, ops, score(ops, terms)))
         run = None                                           # noqa: F841 (oslobodi model pre sledećeg)
         gc.collect()
     return results
@@ -386,7 +543,8 @@ def report(results: list[EngineResult]) -> str:
         if r.error and not r.samples:
             lines.append(f"{r.name}: {r.error}")
             continue
-        lines.append(f"{r.name} ({r.device or '?'}): greške {pct(t.wer)}, ponderisane {pct(t.weighted)}, "
+        lines.append(f"{r.name} ({r.device or '?'}): greške {pct(t.wer)}, po slovu {pct(t.cer)}, "
+                     f"ponderisane {pct(t.weighted)}, kritične {t.critical}, "
                      f"pogrešni brojevi/mere {t.number_errors}/{t.numbers}, vreme {num(r.speed)}× trajanja "
                      f"snimka, učitavanje {r.load_seconds:.0f} s{mark}")
         if r.error:

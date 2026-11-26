@@ -8,6 +8,22 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.38.3 — Paketni test diktiranja: osnovni Whisper prema modelima za srpski (2026-11-26)
+
+- **Paketni test** (Podešavanja → Poređenje modela za diktiranje → „Paketni test iz foldera…”, ili
+  `Test diktiranja (paketno).bat`): folder sa `Description1.txt…` i `Audio1…` (wav, mp3, m4a, ogg, flac), po jedan
+  podfolder za svakog čitača (`Reader1`, `Reader2`…). Svaki štiklirani model, jedan po jedan, prepiše sve snimke;
+  rezultat je Excel u tom folderu (sažetak po modelu, po čitaču, po opisu, svaki prepis, kritične greške, težine).
+  Gotovi prepisi se čuvaju u `prepisi.jsonl`, pa se prekinut test nastavlja gde je stao. Uputstvo i uputstvo za
+  snimanje: `docs/TEST_DIKTIRANJA.md`.
+- **Nove ocene:** greške po slovu (CER) i ponderisane greške po vrsti reči: brojevi, mere, kasete, negacije i
+  strana/položaj ×5, stručne reči ×3, ostale ×1, male reči (i, u, na…) ×0,5. Kritične greške (pogrešan broj,
+  izgubljena negacija, pogrešna strana) se broje i navode posebno. „A jedan” i „A1” su ista kaseta; ijekavski
+  oblici se računaju kao greška.
+- **Novi modeli za poređenje:** whisper-large-v3-sr-cmb (najnoviji srpski) i whisper-large-v3-turbo-hr
+  (hrvatski turbo) pretvaraju se pri preuzimanju (potrebni su `transformers` i `torch`); osnovni
+  whisper-large-v3-turbo se sada poredi kao drugi osnovni model.
+
 ## v0.38.1 — Broj slučaja na nalepnici bez nula ispred (2026-11-26)
 
 - **Nalepnice preparata:** broj slučaja je uvek broj od 1 do 15000 – nule ili slova O ispred se odbacuju
