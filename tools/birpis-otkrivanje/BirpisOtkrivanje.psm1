@@ -1023,12 +1023,12 @@ function Get-AnalysisJson {
         $fields = [ordered]@{}
         foreach ($k in ($T.Fields.Keys | Sort-Object { $p = $_ -split '[-.]'; '{0}{1:D3}{2:D3}' -f $p[0], [int]$p[1], [int]$p[2] })) {
             $F = $T.Fields[$k]
-            $fields[$k] = [ordered]@{
+            $fields[[string]$k] = [ordered]@{
                 popunjeno = $F.Count; duzina_min = $F.MinLen; duzina_max = $F.MaxLen; najvise_ponavljanja = $F.MaxReps
                 vrste_vrednosti = (ConvertTo-Plain $F.Classes); maskirano = $F.Masked; vrednosti = (ConvertTo-Plain $F.Values)
             }
         }
-        $types[$t] = [ordered]@{
+        $types[[string]$t] = [ordered]@{
             broj = $T.Count; strukture = (ConvertTo-Plain $T.Structures); segmenti = (ConvertTo-Plain $T.Segments)
             poruka_sa_segmentom = (ConvertTo-Plain $T.SegmentMessages); obx_vrste_vrednosti = (ConvertTo-Plain $T.ObxTypes)
             polja = $fields; uzorci_maskirani = $T.Samples.ToArray()
