@@ -160,3 +160,63 @@ def test_signed_pair_stays(qapp, env, protocols, monkeypatch, tmp_path):
         assert not w.save("draft") and fp.pair("500/26") == ("frozen", "501/26")
     finally:
         _close(w)
+
+
+def test_frozen_case_view_and_report(qapp, env, protocols, monkeypatch, tmp_path):
+    """v0.39: an ex tempore case shows only Makroskopski opis and EX TEMPORE NALAZ."""
+    import json
+    from PySide6.QtCore import QSettings
+    from PySide6.QtWidgets import QMessageBox
+    import sinoptik.ui.main_window as MW
+    from sinoptik import case_sections as CS, export
+    db, fp, u = env
+    asked, reply = [], {"warning": QMessageBox.No}
+    monkeypatch.setattr(QMessageBox, "warning", lambda *a, **k: asked.append(a[2]) or reply["warning"])
+    monkeypatch.setattr(QMessageBox, "information", lambda *a, **k: asked.append(a[2]))
+    monkeypatch.setattr(QMessageBox, "question", lambda *a, **k: QMessageBox.Yes)
+    monkeypatch.setattr(MW, "confirm_password", lambda *a, **k: True)
+    w = MW.MainWindow(protocols, db, u["pat"])
+    w.settings = QSettings(str(tmp_path / "v.ini"), QSettings.IniFormat)
+    try:
+        w.show()
+        w.f_case.setText("700/26")
+        assert w.frozen_box.isHidden() and not w.f_protocol.isHidden()
+        w.f_frozen.setChecked(True)
+        assert CS.frozen_active(w.answers)
+        assert not w.frozen_box.isHidden() and w.f_protocol.isHidden() and w.f_view.isHidden()
+        assert w.form.filter == w.protocol.frozen_ids() and w.form.filter
+        if w.lab_panel is not None:
+            assert w.lab_panel.isHidden()
+        w.f_frozen_text.setPlainText("Metastaza karcinoma u limfnom čvoru.")
+        text = w.preview.toPlainText()
+        assert "EX TEMPORE ANALIZA (FROZEN SECTION)" in text
+        assert "EX TEMPORE NALAZ\nMetastaza karcinoma u limfnom čvoru." in text
+        assert "Prema:" not in text
+        doc = json.loads(export.to_json(w.protocol, w.answers, w.meta()))
+        assert doc["ex_tempore"] == {"active": True, "finding": "Metastaza karcinoma u limfnom čvoru."}
+        assert w.save("draft")
+        cid = w.case_id
+
+        w.f_frozen.setChecked(False)                         # normal view back, the finding is kept
+        assert w.frozen_box.isHidden() and not w.f_protocol.isHidden() and w.form.filter is None
+        assert CS.frozen_text(w.answers) == "Metastaza karcinoma u limfnom čvoru."
+        w.update_preview()
+        assert "EX TEMPORE NALAZ" not in w.preview.toPlainText()
+        w.f_frozen.setChecked(True)
+        assert w.f_frozen_text.toPlainText() == "Metastaza karcinoma u limfnom čvoru."
+
+        w.f_frozen_text.setPlainText("")                     # empty finding: asked, default No
+        w.finalize()
+        assert any("EX TEMPORE NALAZ je prazan" in a for a in asked) and db.get(cid)["status"] == "draft"
+        w.f_frozen_text.setPlainText("Benigno.")
+        w.finalize()
+        c = db.get(cid)
+        assert c["status"] == "final" and "EX TEMPORE NALAZ\nBenigno." in c["report_text"]
+        assert "Elektronski potpisao" in c["report_text"]
+
+        w.open_pair()                                        # the rest of the material: a normal case
+        assert w.frozen_box.isHidden() and not w.f_protocol.isHidden() and not CS.frozen_active(w.answers)
+        w.open_case(cid)
+        assert not w.frozen_box.isHidden() and w.f_frozen_text.isReadOnly()
+    finally:
+        _close(w)
