@@ -25,7 +25,8 @@ from sinoptik.engine import load_all  # noqa: E402
 NOW = "2026-11-26T10:15:00"
 TODAY = "2026-11-26"
 V8 = {"lab_antibodies": {"low", "clone", "maker", "lot", "expires"}, "lab_order_antibodies": {"clone", "lot"},
-      "lab_orders": {"dest", "material", "request", "sent_on", "result_on", "result"}}      # send-outs
+      "lab_orders": {"dest", "material", "request", "sent_on", "result_on", "result",       # send-outs
+                     "corrected_name", "corrected_at", "result_before"}}                      # and their corrections
 NO_DATA = {"low": 0, "clone": None, "maker": None, "lot": None, "expires": None}
 DARK_RED, GREY, AMBER = "#800000", "#a0a0a4", "#8a4b00"
 # a list as a laboratory keeps it in Excel

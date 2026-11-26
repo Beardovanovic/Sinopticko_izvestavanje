@@ -33,11 +33,31 @@ def sendout_text(answers: dict | None) -> str:
     return clean_text(value) if isinstance(value, str) else ""
 
 
-def with_line(text: str, line: str) -> str:
+def holds(text, block) -> bool:
+    """Whether `block` (one line or several) stands in `text` as whole lines. A line that only begins or ends
+    like it is another line: „… : bez mutacije” is not in a text that says „… : bez mutacije ex 19”."""
+    text, block = clean_text(text), clean_text(block)
+    return bool(block) and f"\n{block}\n" in f"\n{text}\n"
+
+
+def _swapped(text: str, old: str, new: str) -> str:
+    """`text` with the whole lines `old` replaced by `new` at their first place; new "" takes them out."""
+    padded = f"\n{text}\n"
+    at = padded.find(f"\n{old}\n")
+    return clean_text(padded[:at] + (f"\n{new}\n" if new else "\n") + padded[at + len(old) + 2:])
+
+
+def with_line(text: str, line: str, earlier=()) -> str:
     """The section's text with one more result at its end. A result that is already in the text is not added a
-    second time."""
+    second time. earlier: what the same result read before it was corrected – where such lines stand, the new
+    line takes their place (once; a repeated old line is taken out)."""
     text, line = clean_text(text), clean_text(line)
-    if not line or line in text:
+    if not line:
+        return text
+    for old in (clean_text(e) for e in earlier):
+        while old and old != line and holds(text, old):
+            text = _swapped(text, old, "" if holds(text, line) else line)
+    if holds(text, line):
         return text
     return f"{text}\n{line}" if text else line
 

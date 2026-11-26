@@ -46,7 +46,14 @@ CORRECTED_DRAFT = ("Rezultat je ispravljen u evidenciji laboratorije, a raniji t
                    "„Rezultati spoljnih laboratorija”. Ispravite ga i tamo: dugme „Spoljne laboratorije u nalazu…”.")
 CORRECTED_SIGNED = ("Rezultat je ispravljen u evidenciji laboratorije, a raniji tekst je već u potpisanom izveštaju, "
                     "koji se ne menja sam. Ispravljeni rezultat dodajte dugmetom „U nalaz…”, kao dodatak.")
+STALE = "u nalazu je raniji tekst"
+STALE_DRAFT = ("Rezultat je ispravljen, a u nalazu je još raniji tekst. Dugme „U nalaz…” otvara odeljak u kome je "
+               "raniji tekst zamenjen ispravljenim.")
+STALE_SIGNED = ("Rezultat je ispravljen, a u potpisanom izveštaju je raniji tekst. Dugme „U nalaz…” otvara dodatak "
+                "sa ispravljenim rezultatom.")
+CORRECTION = "Ispravka rezultata spoljne laboratorije:"         # how the addendum with a corrected result starts
 STRIP_STYLE = """
+QLabel#labStale { color: #b45309; font-weight: 600; }
 QFrame#labStrip { background: #f3f7fd; border: 1px solid #9db7dd; border-radius: 6px; }
 QFrame#labTrack { background: #ffffff; border: 1px solid #c8d3e0; border-radius: 4px; }
 QToolButton#labToggle { font-weight: 600; color: #1f3a5f; border: none; padding: 1px 2px; }
@@ -986,6 +993,11 @@ class LabOrderPanel(QFrame):
             button("Rezultat stigao…", self._result,
                    "Odgovor spoljne laboratorije je stigao: upisujete datum i rezultat ukratko")
         elif result:
+            if self._stale(o):
+                mark = QLabel(STALE)
+                mark.setObjectName("labStale")
+                mark.setToolTip(STALE_SIGNED if self.win.status == "final" else STALE_DRAFT)
+                h.addWidget(mark, 0, Qt.AlignTop)
             button("U nalaz…", self._to_report, "Rezultat ide u nalaz: u odeljak „Rezultati spoljnih laboratorija”, "
                                                 "a kod potpisanog izveštaja kao dodatak")
             if self._records(o):
@@ -999,6 +1011,24 @@ class LabOrderPanel(QFrame):
         except Exception:  # noqa: BLE001 - the share is away for a moment: the next refresh asks again
             return False
 
+    def _stale(self, o: dict) -> bool:
+        """Whether the open report still says what this send-out's result read before it was corrected. In a
+        report that is not signed the earlier line has to leave the section; a signed report keeps what it says,
+        so there it is enough that the result as it reads now came after it (an addendum)."""
+        if o.get("kind") != "sendout" or o.get("status") != "done" or not o.get("corrected_at"):
+            return False
+        try:
+            win, earlier = self.win, L.earlier_report_lines(o)
+            whole = win.report_text()
+            if not any(CS.holds(whole, line) for line in earlier):
+                return False
+            if not CS.holds(whole, L.sendout_report_line(o)):
+                return True
+            section = CS.sendout_text(win.answers) if win.status != "final" else ""
+            return any(CS.holds(section, line) for line in earlier)
+        except Exception:  # noqa: BLE001 - the report cannot be read now: no mark rather than a wrong one
+            return False
+
     def _result(self, o: dict):
         self._after(self.desk.result(o))
 
@@ -1007,7 +1037,7 @@ class LabOrderPanel(QFrame):
         done = self.desk.result(o, correcting=True)
         self._after(done)
         try:
-            carried = done and before in self.win.report_text()
+            carried = done and CS.holds(self.win.report_text(), before)
         except Exception:  # noqa: BLE001 - the report cannot be read now: nothing to compare with
             carried = False
         if carried:                                  # a report never follows the register by itself
@@ -1020,33 +1050,42 @@ class LabOrderPanel(QFrame):
         report – the pathologist sees the section and changes it before it is saved. A signed report is never
         changed: there the line is offered as the text of an addendum."""
         win, line = self.win, L.sendout_report_line(o)
+        earlier = L.earlier_report_lines(o)          # what the report may hold of a result corrected since
         if win.status != "final":
-            self.edit_section(line)
+            self.edit_section(line, earlier)
             return
         if not win.can("finalize"):
             self.desk.warn("Izveštaj je potpisan. Rezultat u nalaz dodaje patolog, kao dodatak.")
             return
-        if line in win.report_text() and QMessageBox.question(
-                win, "U nalaz", "Ovaj rezultat je već u nalazu. Dodati ga ponovo, kao dodatak?") != QMessageBox.Yes:
-            return
+        whole = win.report_text()
+        if CS.holds(whole, line):
+            if QMessageBox.question(win, "U nalaz", "Ovaj rezultat je već u nalazu. Dodati ga ponovo, kao dodatak?"
+                                    ) != QMessageBox.Yes:
+                return
+        elif any(CS.holds(whole, old) for old in earlier):
+            line = f"{CORRECTION}\n{line}"           # the signed text stays: the addendum says what it corrects
         win.add_addendum(text=line)
+        self._fill_track()
 
-    def edit_section(self, line: str = ""):
+    def edit_section(self, line: str = "", earlier=()):
         """The section „Rezultati spoljnih laboratorija” of the open report as text, with `line` added at its
-        end (once: a line that is already there is not repeated). Saved empty, the section leaves the report."""
+        end (once: a line that is already there is not repeated). earlier: what that result read before it was
+        corrected – such a line gives its place to `line`. Saved empty, the section leaves the report."""
         win = self.win
         if not win.report_editable():
             self.desk.warn(SIGNED if win.status == "final" else READ_ONLY)
             return
         before = CS.sendout_text(win.answers)
-        d = ReportSectionDialog(CS.with_line(before, line), win,
-                                added=bool(line) and line not in before, known=bool(line) and line in before)
+        replaced = bool(line) and any(CS.holds(before, old) for old in earlier)
+        known = bool(line) and CS.holds(before, line) and not replaced
+        d = ReportSectionDialog(CS.with_line(before, line, earlier), win, replaced=replaced, known=known,
+                                added=bool(line) and not known and not replaced)
         if d.exec() and d.text() != before:
             win.set_case_section(CS.SENDOUT_KEY, d.text())
             self.desk.say("Odeljak „Rezultati spoljnih laboratorija” je u nalazu. Sačuvajte slučaj (Ctrl+S)."
                           if d.text() else "Odeljak „Rezultati spoljnih laboratorija” je uklonjen iz nalaza. "
                                            "Sačuvajte slučaj (Ctrl+S).")
-        self.section_btn.setVisible(bool(CS.sendout_text(win.answers)))
+        self._fill_track()                           # the button of the section and the marks of the rows
 
     def _after(self, done: bool):
         self.reload(force=True)
@@ -1064,14 +1103,16 @@ class LabOrderPanel(QFrame):
 class ReportSectionDialog(QDialog):
     """The section „Rezultati spoljnih laboratorija” of a report that is not signed yet, as plain text. The
     pathologist changes it as he likes; saved empty, the section leaves the report. added: a result was just put
-    at the end of the text; known: the result that was asked for is already in it."""
+    at the end of the text; known: the result that was asked for is already in it; replaced: the result was
+    corrected, and its earlier line in the text gave its place to the new one."""
 
-    def __init__(self, text: str, parent=None, added: bool = False, known: bool = False):
+    def __init__(self, text: str, parent=None, added: bool = False, known: bool = False, replaced: bool = False):
         super().__init__(parent)
         self.setWindowTitle("Rezultati spoljnih laboratorija u nalazu")
         self.resize(760, 380)
         lay = QVBoxLayout(self)
-        hint = QLabel(("Rezultat je dodat na kraj teksta. " if added else
+        hint = QLabel(("Raniji tekst ovog rezultata je zamenjen ispravljenim. " if replaced else
+                       "Rezultat je dodat na kraj teksta. " if added else
                        "Ovaj rezultat je već u odeljku, pa nije dodat ponovo. " if known else "")
                       + "Tekst ide u nalaz kao odeljak „Rezultati spoljnih laboratorija”, posle odeljaka protokola. "
                         "Menjajte ga po potrebi; prazan tekst uklanja odeljak iz nalaza.")

@@ -26,6 +26,7 @@ HSEND = ("histo", L.SENDOUT)
 H_VIEW = ("histo", S.BLOCK_VIEW)
 SEEDED = ["EGFR", "HER2 FISH", "Konsultacija", "KRAS"]            # as the lists show them: natural order
 SIX = {"dest", "material", "request", "sent_on", "result_on", "result"}
+CORRECTED = {"corrected_name", "corrected_at", "result_before"}       # a corrected result: who, when, what it read
 NOT_ALLOWED = "Ovo nije dozvoljeno za vaš nivo naloga."
 OTHER_LAB = "Ova kartica je upućena drugoj laboratoriji."
 NOT_A_SENDOUT = "Ova kartica nije slanje u spoljnu laboratoriju."
@@ -120,7 +121,7 @@ def conflict(fn, *args, **kw) -> str:
 # ================================================================ schema 8 and the upgrade
 def test_new_database_has_what_send_outs_need(lab):
     db, _u = lab
-    assert SIX <= columns(db, "lab_orders")
+    assert SIX | CORRECTED <= columns(db, "lab_orders")
     assert columns(db, "lab_sendout_lists") == {"id", "lab", "kind", "name"}
     offer = [(s["lab"], s["name"], s["kind"]) for s in db.lab.services()]
     assert offer.count(("imuno", "Spoljna laboratorija", "sendout")) == 1
@@ -140,21 +141,21 @@ def test_database_from_v034_gets_send_outs_at_its_upgrade(base, protocols, tmp_p
     stamp = db.lab.stamp()
     db.conn.execute("PRAGMA user_version = 7")
     db.conn.commit()
-    assert not SIX & columns(db, "lab_orders") and "lab_sendout_lists" not in {
+    assert not (SIX | CORRECTED) & columns(db, "lab_orders") and "lab_sendout_lists" not in {
         r[0] for r in db.conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
     db.conn.close()
     db = CaseDB(tmp_path / "old.db", protocols)
     try:
         assert db.conn.execute("PRAGMA user_version").fetchone()[0] == 8
         assert len(list(tmp_path.glob("old_pre-v8_*.db"))) == 1            # a copy of the old file stands beside it
-        assert SIX <= columns(db, "lab_orders")
+        assert SIX | CORRECTED <= columns(db, "lab_orders")
         offer = [(s["lab"], s["name"], s["kind"]) for s in db.lab.services()]
         assert len(offer) == 11 and offer[3] == ("imuno", L.SENDOUT, "sendout") and offer[-1] == ("histo", L.SENDOUT,
                                                                                                     "sendout")
         assert names(db, "imuno", "request") == SEEDED and names(db, "histo", "request") == SEEDED
         assert db.lab.sendout_items(kind="dest") == []
         o = db.lab.get(old)                                                # the old order is as it was
-        assert o["status"] == "ordered" and o["block"] == "A1" and all(o[k] is None for k in SIX)
+        assert o["status"] == "ordered" and o["block"] == "A1" and all(o[k] is None for k in SIX | CORRECTED)
         assert db.lab.stamp() == stamp                                     # the upgrade is no change of the register
         users = {n: db.users.get(n) for n in ("pat", "imu")}
         new = send(db, users["pat"], case)                                 # … and a send-out can be ordered at once
@@ -661,6 +662,68 @@ def test_correction_only_of_a_result_that_is_written_and_as_it_was_seen(lab):
     assert db.lab.get(oid)["result"] == "novo"
 
 
+def test_correction_is_remembered_on_the_order(lab, clock):
+    db, u = lab
+    oid = answered(db, u, S.new_case(db, u["pat"]), day=ago(9), result="detektovana mutacija")
+    o = db.lab.get(oid)
+    assert (o["corrected_name"], o["corrected_at"], o["result_before"]) == (None, None, None)
+    assert L.corrected_text(o) == "" and L.earlier_results(o) == [] and L.earlier_report_lines(o) == []
+    db.lab.correct_result(oid, u["oba"], day=ago(2), result="nije detektovana mutacija")
+    o = db.lab.get(oid)
+    assert o["corrected_name"] == "Olga Obe" and o["done_name"] == "Mara Marković"
+    assert o["corrected_at"][:10] == TODAY and o["done_at"] < o["corrected_at"] <= clock["now"].isoformat()
+    assert L.earlier_results(o) == [(TODAY, "detektovana mutacija")]
+    assert L.corrected_text(o) == f"ispravljeno {dmy(TODAY)} (Olga Obe)"
+    assert L.corrected_text(o, " · ") == f" · ispravljeno {dmy(TODAY)} (Olga Obe)"
+    assert L.state_text(o) == f"rezultat stigao {dmy(ago(2))} (Mara Marković) · ispravljeno {dmy(TODAY)} (Olga Obe)"
+    assert L.status_text(o) == "rezultat stigao"
+    head = "EGFR – Institut X (kalup A3), rezultat od "
+    assert L.sendout_report_line(o) == f"{head}{dmy(ago(2))}: nije detektovana mutacija"
+    assert L.earlier_report_lines(o) == [f"{head}{dmy(TODAY)}: detektovana mutacija"]
+    # corrected once more, by the pathologist: both earlier texts are kept, the oldest first
+    db.lab.correct_result(oid, u["pat"], result="nije detektovana mutacija (ex 18–21)")
+    o = db.lab.get(oid)
+    assert o["corrected_name"] == "dr Petar Petrović"
+    assert L.earlier_results(o) == [(TODAY, "detektovana mutacija"), (ago(2), "nije detektovana mutacija")]
+    assert L.earlier_report_lines(o) == [f"{head}{dmy(TODAY)}: detektovana mutacija",
+                                         f"{head}{dmy(ago(2))}: nije detektovana mutacija"]
+
+
+def test_correction_that_changes_nothing_is_not_remembered(lab):
+    db, u = lab
+    oid = answered(db, u, result="tekst")
+    assert db.lab.correct_result(oid, u["imu"], result=" tekst ") is False
+    o = db.lab.get(oid)
+    assert (o["corrected_name"], o["corrected_at"], o["result_before"]) == (None, None, None)
+    assert L.state_text(o) == f"rezultat stigao {dmy(TODAY)} (Mara Marković)"
+    assert refused(db.lab.correct_result, oid, u["imu"], result="") == "Upišite rezultat koji je stigao."
+    assert db.lab.get(oid)["corrected_at"] is None                         # a refused correction neither
+
+
+def test_earlier_lines_leave_out_the_line_that_is_offered_now(lab):
+    db, u = lab
+    oid = answered(db, u, result="prvi")
+    for text in ("drugi", "prvi", "drugi", "prvi"):                        # corrected, and corrected back
+        db.lab.correct_result(oid, u["imu"], result=text)
+    o = db.lab.get(oid)
+    assert [t for _day, t in L.earlier_results(o)] == ["prvi", "drugi", "prvi", "drugi"]
+    head = f"EGFR – Institut X (kalup A3), rezultat od {dmy(TODAY)}: "
+    assert L.sendout_report_line(o) == head + "prvi" and L.earlier_report_lines(o) == [head + "drugi"]
+
+
+@pytest.mark.parametrize("stored", [None, "", "nije json", "{}", "[1, 2]", '[["2026-11-25"]]', "null", '"tekst"'])
+def test_earlier_results_of_an_order_that_keeps_none(stored):
+    assert L.earlier_results({"result_before": stored}) == []
+    assert L.earlier_report_lines({"result_before": stored, "result": "x", "result_on": "2026-11-25"}) == []
+    assert L.earlier_results({}) == [] and L.corrected_text({}) == "" and L.corrected_text({"corrected_at": ""}) == ""
+
+
+def test_earlier_results_are_read_as_days_and_texts():
+    o = {"result_before": '[["2026-11-25", "tekst"], [null, null], ["2026-11-26", "drugi\\nred"]]'}
+    assert L.earlier_results(o) == [("2026-11-25", "tekst"), ("", ""), ("2026-11-26", "drugi\nred")]
+    assert L.corrected_text({"corrected_at": "2026-11-26T10:15:00"}) == "ispravljeno 26.11.2026. (?)"
+
+
 # ================================================================ „Vrati u naručene”, „Nije moguće”
 def test_vrati_u_narucene_after_poslato_clears_the_day_and_the_sender(lab):
     db, u = lab
@@ -900,6 +963,45 @@ def test_section_gets_a_result_once(lab):
     assert CS.with_line(both, other) == both and CS.with_line(both, line) == both
     assert CS.with_line(both + "\n\n", "") == both
     assert CS.with_line("  ručno dopisano  ", line) == f"  ručno dopisano\n{line}"
+
+
+def test_section_holds_whole_lines_only():
+    line = "EGFR – Institut X (kalup A3), rezultat od 25.11.2026.: bez mutacije"
+    longer = line + " ex 19"
+    many = "KRAS (kalup B1), rezultat od 26.11.2026.:\n    divlji tip\n\n    metoda PCR"
+    text = f"Uvod\n{longer}\n{many}\nKraj"
+    assert CS.holds(text, longer) and CS.holds(text, many) and CS.holds(text, "Uvod") and CS.holds(text, "Kraj")
+    assert not CS.holds(text, line)                                        # only the beginning of another line
+    assert not CS.holds(text, "ex 19") and not CS.holds(text, "    divlji tip\n    metoda PCR")
+    assert CS.holds(text, "    divlji tip\n\n    metoda PCR") and CS.holds(text + "  \n\n", "Kraj  ")
+    assert not CS.holds(text, "") and not CS.holds("", line) and not CS.holds(None, None)
+    assert CS.holds(line, line)
+    # … so a result that was shortened is added, and one that is there is not
+    assert CS.with_line(longer, line) == f"{longer}\n{line}"
+    assert CS.with_line(f"{longer}\n{line}", line) == f"{longer}\n{line}"
+
+
+def test_section_gives_the_place_of_an_earlier_line_to_the_corrected_one():
+    old = "EGFR – Institut X (kalup A3), rezultat od 25.11.2026.: detektovana mutacija"
+    older = "EGFR – Institut X (kalup A3), rezultat od 24.11.2026.: detektovana"
+    new = "EGFR – Institut X (kalup A3), rezultat od 26.11.2026.: nije detektovana mutacija"
+    text = f"Molekularne analize:\n{old}\nKRAS: divlji tip"
+    assert CS.with_line(text, new, [old]) == f"Molekularne analize:\n{new}\nKRAS: divlji tip"
+    assert CS.with_line(text, new, [older, old]) == f"Molekularne analize:\n{new}\nKRAS: divlji tip"
+    assert CS.with_line(text, new, [older]) == f"{text}\n{new}"            # none of the earlier lines is there
+    assert CS.with_line(text, new, []) == f"{text}\n{new}" == CS.with_line(text, new)
+    # the old line stands twice, or the new one is there already: the new one stays once
+    assert CS.with_line(f"{old}\n{text}", new, [old]) == f"{new}\nMolekularne analize:\nKRAS: divlji tip"
+    assert CS.with_line(f"{text}\n{new}", new, [old]) == f"Molekularne analize:\nKRAS: divlji tip\n{new}"
+    assert CS.with_line(f"{older}\n{old}", new, [older, old]) == new
+    assert CS.with_line(old, new, [old]) == new and CS.with_line(old, "", [old]) == old
+    assert CS.with_line(old, old, [old]) == old                             # corrected back to what it read
+    # an earlier text of several lines gives its place, and takes one
+    many = "EGFR (kalup A3), rezultat od 25.11.2026.:\n    prvi red\n\n    drugi red"
+    assert CS.with_line(f"Uvod\n{many}\nKraj", new, [many]) == f"Uvod\n{new}\nKraj"
+    assert CS.with_line(f"Uvod\n{new}\nKraj", many, [new]) == f"Uvod\n{many}\nKraj"
+    # a line that only begins like the earlier one is left alone
+    assert CS.with_line(old + " (ponovljeno)", new, [old]) == f"{old} (ponovljeno)\n{new}"
 
 
 def test_section_of_a_case_is_read_from_its_answers():

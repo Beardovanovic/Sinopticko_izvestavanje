@@ -168,6 +168,9 @@ class OrderCard(QFrame):
         elif sendout and state == "done":
             lay.addWidget(QLabel(f"<b>Rezultat stigao:</b> {L.fmt_date(order.get('result_on'))} · upisao: "
                                  f"{esc(order.get('done_name') or '?')}"))
+            if order.get("corrected_at"):             # the pathologist may have taken the earlier text already
+                lay.addWidget(QLabel(f"Ispravljeno: {L.fmt_date(order['corrected_at'])} · "
+                                     f"{esc(order.get('corrected_name') or '?')}"))
             result = QLabel(esc(order.get("result") or "").replace("\n", "<br>"))
             result.setTextFormat(Qt.RichText)
             result.setWordWrap(True)

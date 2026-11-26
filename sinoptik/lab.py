@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import calendar
 import csv
+import json
 import re
 import sqlite3
 from html import escape as _esc
@@ -123,7 +124,10 @@ CREATE TABLE IF NOT EXISTS lab_orders (
     request          TEXT,                 -- send-out: the analysis that is asked for
     sent_on          TEXT,                 -- send-out: the day the material left (YYYY-MM-DD); who: taken_*
     result_on        TEXT,                 -- send-out: the day the result arrived; who wrote it down: done_*
-    result           TEXT                  -- send-out: the result in short
+    result           TEXT,                 -- send-out: the result in short
+    corrected_name   TEXT,                 -- send-out: who corrected the result last …
+    corrected_at     TEXT,                 --           … and when
+    result_before    TEXT                  -- send-out: [[day, result], …] as it read before each correction
 );
 CREATE INDEX IF NOT EXISTS idx_lab_orders_status ON lab_orders(status, lab);
 CREATE INDEX IF NOT EXISTS idx_lab_orders_case ON lab_orders(case_id);
@@ -171,6 +175,9 @@ V8_COLUMNS = (
     ("lab_orders", "sent_on", "TEXT"),
     ("lab_orders", "result_on", "TEXT"),
     ("lab_orders", "result", "TEXT"),
+    ("lab_orders", "corrected_name", "TEXT"),
+    ("lab_orders", "corrected_at", "TEXT"),
+    ("lab_orders", "result_before", "TEXT"),
 )
 
 
@@ -388,6 +395,35 @@ def sendout_report_line(order) -> str:
     return f"{head} ({material}), rezultat od {fmt_date(order.get('result_on'))}:{result}".rstrip()
 
 
+def corrected_text(order, lead: str = "") -> str:
+    """„ispravljeno 26.11.2026. (Mara Marković)” for a send-out whose result was corrected; "" for any other."""
+    if not order.get("corrected_at"):
+        return ""
+    return f"{lead}ispravljeno {fmt_date(order['corrected_at'])} ({order.get('corrected_name') or '?'})"
+
+
+def earlier_results(order) -> list[tuple[str, str]]:
+    """What the result of a send-out read before each of its corrections, oldest first: (day, text)."""
+    try:
+        rows = json.loads(order.get("result_before") or "[]")
+    except (TypeError, ValueError):
+        return []
+    if not isinstance(rows, list):
+        return []
+    return [(str(r[0] or ""), str(r[1] or "")) for r in rows if isinstance(r, (list, tuple)) and len(r) == 2]
+
+
+def earlier_report_lines(order) -> list[str]:
+    """The lines that were offered for the report before the result of this send-out was corrected – what a
+    report may still hold. The line that is offered now is not among them."""
+    now, out = sendout_report_line(order), []
+    for day, text in earlier_results(order):
+        line = sendout_report_line({**order, "result_on": day, "result": text})
+        if line != now and line not in out:
+            out.append(line)
+    return out
+
+
 def natural_key(name: str):
     """CD3 before CD10 before CD20; case does not matter."""
     return [int(p) if p.isdigit() else p for p in re.split(r"(\d+)", name.casefold())]
@@ -473,7 +509,8 @@ def state_text(order, today: str | None = None) -> str:
         return (f"poslato {fmt_date(order.get('sent_on'))}" + (f" – {order['dest']}" if order.get("dest") else "")
                 + f" ({order.get('taken_name') or '?'}) · čeka se rezultat")
     if s == "done" and order.get("kind") == "sendout":
-        return f"rezultat stigao {fmt_date(order.get('result_on'))} ({order.get('done_name') or '?'})"
+        return (f"rezultat stigao {fmt_date(order.get('result_on'))} ({order.get('done_name') or '?'})"
+                + corrected_text(order, " · "))
     if s == "working":
         eta = eta_text(order, today)
         return (f"u radu ({order.get('taken_name') or '?'}, "
@@ -1386,7 +1423,9 @@ class Lab:
     def correct_result(self, order_id: int, user, *, day: str = "", result: str = "",
                        expected_rev: int | None = None) -> bool:
         """A mistyped result or day of a finished send-out is corrected by those who may write it down; the old
-        text stays in the log. expected_rev: the revision the user was looking at. True when something changed."""
+        text stays in the log and on the order (result_before), which also says who corrected it last and when –
+        a report that already took the old text does not change by itself, so the doctor has to see it.
+        expected_rev: the revision the user was looking at. True when something changed."""
         o = self._result_of(order_id, user)
         if o["status"] != "done":
             raise LabConflict(self._changed(order_id))
@@ -1394,10 +1433,12 @@ class Lab:
         day = self._past_day(day, "Datum rezultata", o.get("sent_on")) if str(day or "").strip() else o["result_on"]
         if (text, day) == (o["result"], o["result_on"]) and expected_rev in (None, o["rev"]):
             return False
+        before = json.dumps([*earlier_results(o), [o["result_on"], o["result"]]], ensure_ascii=False)
         with self.conn:
             cur = self.conn.execute(
-                "UPDATE lab_orders SET result_on=?, result=?, rev=rev+1"
-                " WHERE id=? AND status='done' AND (? IS NULL OR rev=?)", (day, text, order_id, expected_rev, expected_rev))
+                "UPDATE lab_orders SET result_on=?, result=?, corrected_name=?, corrected_at=?, result_before=?,"
+                " rev=rev+1 WHERE id=? AND status='done' AND (? IS NULL OR rev=?)",
+                (day, text, user.display if user else None, _now(), before, order_id, expected_rev, expected_rev))
             if cur.rowcount == 0:
                 raise LabConflict(self._changed(order_id))
             self._log(order_id, "rezultat ispravljen", user,

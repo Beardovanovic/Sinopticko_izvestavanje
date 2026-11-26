@@ -325,6 +325,15 @@ def _row_text(row) -> str:
     return _plain(row.findChildren(QLabel)[0].text())
 
 
+def _marks(row) -> list[str]:
+    """The marks „u nalazu je raniji tekst” of a row of the strip."""
+    return [lb.text() for lb in row.findChildren(QLabel) if lb.objectName() == "labStale"]
+
+
+def _mark(row):
+    return next(lb for lb in row.findChildren(QLabel) if lb.objectName() == "labStale")
+
+
 def _pick_protocol(w, protocol_id):
     i = w.f_protocol.findData(protocol_id, Qt.UserRole)
     w.f_protocol.setCurrentIndex(i)
@@ -404,6 +413,20 @@ def test_card_of_a_send_out_with_its_result(lab, boards, said):
     assert "EGFR &lt;ex 19&gt;: delecija<br>Metoda: PCR" in [lb.text() for lb in card.findChildren(QLabel)]
     assert not any(t.startswith(("Završio i predao", "Čeka se")) for t in texts)
     assert list(card.buttons) == ["correct"] and card.buttons["correct"].text() == "Ispravi rezultat…"
+
+
+def test_card_says_that_a_result_was_corrected(lab, boards, said):
+    db, u = lab
+    plain, fixed = answered(db, u), answered(db, u, block="B1", result="detektovana mutacija")
+    db.lab.correct_result(fixed, u["oba"], result="nije detektovana mutacija")
+    w = boards(db, u["imu"])
+    texts = _labels(_card(w, fixed)[1])
+    arrived = f"Rezultat stigao: {dmy(TODAY)} · upisao: Mara Marković"
+    corrected = f"Ispravljeno: {dmy(TODAY)} · Olga Obe"
+    assert texts[texts.index(arrived) + 1] == corrected                     # right under who wrote it first
+    assert "nije detektovana mutacija" in texts and "detektovana mutacija" not in texts
+    assert not any(t.startswith("Ispravljeno") for t in _labels(_card(w, plain)[1]))
+    assert list(_card(w, fixed)[1].buttons) == ["correct"]
 
 
 def test_card_of_a_send_out_that_was_not_possible(lab, boards, said):
@@ -823,6 +846,7 @@ def test_ispravi_rezultat_from_the_card(lab, boards, said, monkeypatch):
     assert (last["action"], last["name"]) == ("rezultat ispravljen", "Mara Marković") and said.messages() == []
     key, card = _card(w, oid)
     assert key == "done" and "nije detektovana mutacija" in _labels(card)
+    assert f"Ispravljeno: {dmy(TODAY)} · Mara Marković" in _labels(card)
 
 
 def test_ispravi_rezultat_when_a_colleague_corrected_it_meanwhile(lab, boards, said, monkeypatch):
@@ -1247,6 +1271,7 @@ def test_correction_of_a_result_that_is_already_in_the_report(lab, strips, said,
     _click(_row_of(p, oid), "Ispravi…")
     assert said.infos == [LO.CORRECTED_DRAFT] and "„Spoljne laboratorije u nalazu…”" in LO.CORRECTED_DRAFT
     assert w.answers[CS.SENDOUT_KEY] == "Molekularne analize:\n" + old      # a report never changes by itself
+    assert _marks(_row_of(p, oid)) == [LO.STALE]                            # … and the row keeps saying so
     # signed: the result went under the report as an addendum
     w.answers, w.status, w.addenda = {}, "final", [L.sendout_report_line(db.lab.get(oid))]
     script(monkeypatch, LW.ResultDialog, fix("treći tekst"))
@@ -1262,6 +1287,131 @@ def test_correction_of_a_result_that_is_already_in_the_report(lab, strips, said,
     script(monkeypatch, LW.ResultDialog, lambda d: d.reject())
     _click(_row_of(p, oid), "Ispravi…")
     assert len(said.infos) == 2
+
+
+def test_row_says_that_a_result_was_corrected(lab, strips, said):
+    db, u = lab
+    case = S.new_case(db, u["pat"])
+    oid = answered(db, u, case, result="detektovana mutacija")
+    p = strips(db, u["pat"], case)
+    assert "ispravljeno" not in _row_text(_row_of(p, oid)) and _marks(_row_of(p, oid)) == []
+    db.lab.correct_result(oid, u["imu"], result="nije detektovana mutacija")       # on the laboratory's board
+    p.reload()
+    row = _row_of(p, oid)
+    assert _row_text(row).split("\n")[1:] == [
+        f"rezultat stigao {dmy(TODAY)} (Mara Marković) · ispravljeno {dmy(TODAY)} (Mara Marković)",
+        "nije detektovana mutacija"]
+    assert _marks(row) == []                                                # the report has nothing of this result
+    assert _buttons(row) == ["U nalaz…", "Ispravi…"] and said.messages() == []
+
+
+def test_strip_marks_a_report_that_holds_the_earlier_text(lab, strips, said, monkeypatch):
+    db, u = lab
+    case = S.new_case(db, u["pat"])
+    oid = answered(db, u, case, result="detektovana mutacija")
+    other = answered(db, u, case, block="B1", request="KRAS", result="divlji tip")
+    p = strips(db, u["pat"], case)
+    w = p.win
+    old, kras = (L.sendout_report_line(db.lab.get(i)) for i in (oid, other))
+    script(monkeypatch, LO.ReportSectionDialog, lambda d: d.ok.click(), lambda d: d.ok.click())
+    _click(_row_of(p, oid), "U nalaz…")
+    _click(_row_of(p, other), "U nalaz…")
+    assert w.answers[CS.SENDOUT_KEY] == f"{old}\n{kras}" and _marks(_row_of(p, oid)) == []
+    db.lab.correct_result(oid, u["imu"], result="nije detektovana mutacija")       # the laboratory, on its board
+    p.reload()
+    row = _row_of(p, oid)
+    assert _marks(row) == ["u nalazu je raniji tekst"] and _marks(_row_of(p, other)) == []
+    assert _mark(row).toolTip() == LO.STALE_DRAFT and "zamenjen ispravljenim" in LO.STALE_DRAFT
+    assert w.answers[CS.SENDOUT_KEY] == f"{old}\n{kras}"                    # a report never changes by itself
+    assert said.messages() == []
+    # „U nalaz…”: the corrected line stands where the earlier one stood
+    new = L.sendout_report_line(db.lab.get(oid))
+    w.dirty = False
+    opened = script(monkeypatch, LO.ReportSectionDialog, lambda d: d.ok.click())
+    _click(row, "U nalaz…")
+    assert opened[0].edit.toPlainText() == f"{new}\n{kras}"
+    assert _labels(opened[0])[0].startswith("Raniji tekst ovog rezultata je zamenjen ispravljenim. Tekst ide u ")
+    assert w.answers[CS.SENDOUT_KEY] == f"{new}\n{kras}" and w.dirty
+    assert _marks(_row_of(p, oid)) == [] and said.messages() == []
+
+
+def test_mark_stays_while_the_earlier_line_is_in_the_section(lab, strips, said, monkeypatch):
+    db, u = lab
+    case = S.new_case(db, u["pat"])
+    oid = answered(db, u, case, result="detektovana mutacija")
+    p = strips(db, u["pat"], case)
+    w = p.win
+    old = L.sendout_report_line(db.lab.get(oid))
+    db.lab.correct_result(oid, u["imu"], result="nije detektovana mutacija")
+    new = L.sendout_report_line(db.lab.get(oid))
+    w.answers[CS.SENDOUT_KEY] = old
+    p.reload(force=True)
+    assert _marks(_row_of(p, oid)) == [LO.STALE]
+    opened = script(monkeypatch, LO.ReportSectionDialog, lambda d: d.reject())
+    _click(_row_of(p, oid), "U nalaz…")                                     # looked at, and given up
+    assert opened[0].edit.toPlainText() == new
+    assert w.answers[CS.SENDOUT_KEY] == old and not w.dirty and _marks(_row_of(p, oid)) == [LO.STALE]
+    for text, marks in ((f"{new}\n{old}", [LO.STALE]),                      # the old line beside the new: it has to go
+                        ("EGFR: nije detektovana mutacija (ispravljeno)", []),   # rewritten by hand: nothing earlier
+                        (old + " – ponoviti", []),                          # only begins like the earlier line
+                        (new, [])):
+        w.answers[CS.SENDOUT_KEY] = text
+        p.reload(force=True)
+        assert _marks(_row_of(p, oid)) == marks, text
+    # a colleague who only looks at the case sees the mark too
+    w.answers[CS.SENDOUT_KEY] = old
+    p2 = strips(db, u["pat2"], case)
+    p2.win.answers[CS.SENDOUT_KEY] = old
+    p2.reload(force=True)
+    assert _marks(_row_of(p2, oid)) == [LO.STALE] and _buttons(_row_of(p2, oid)) == ["U nalaz…"]
+
+
+def test_strip_marks_a_signed_report_until_the_corrected_result_is_under_it(lab, strips, said):
+    db, u = lab
+    case = S.new_case(db, u["pat"])
+    oid = answered(db, u, case, result="detektovana mutacija")
+    p = strips(db, u["pat"], case)
+    w = p.win
+    old = L.sendout_report_line(db.lab.get(oid))
+    w.answers[CS.SENDOUT_KEY] = old                                         # signed with the result as it read then
+    w.status = "final"
+    p.reload(force=True)
+    assert _marks(_row_of(p, oid)) == []
+    db.lab.correct_result(oid, u["imu"], result="nije detektovana mutacija")
+    p.reload()
+    row = _row_of(p, oid)
+    assert _mark(row).text() == LO.STALE and _mark(row).toolTip() == LO.STALE_SIGNED
+    new = L.sendout_report_line(db.lab.get(oid))
+    _click(row, "U nalaz…")
+    assert w.addenda == [f"Ispravka rezultata spoljne laboratorije:\n{new}"] and said.questions == []
+    assert w.answers[CS.SENDOUT_KEY] == old and not w.dirty                 # the signed text is as it was
+    assert _marks(_row_of(p, oid)) == []                                    # the corrected result is under it
+    said.question_reply = QMessageBox.No
+    _click(_row_of(p, oid), "U nalaz…")
+    assert said.questions == [ASK_AGAIN] and len(w.addenda) == 1
+    # corrected again: the addendum is an earlier text now, and the next one corrects it
+    db.lab.correct_result(oid, u["pat"], result="nije detektovana mutacija (ex 18–21)")
+    p.reload()
+    assert _marks(_row_of(p, oid)) == [LO.STALE]
+    _click(_row_of(p, oid), "U nalaz…")
+    newest = L.sendout_report_line(db.lab.get(oid))
+    assert w.addenda[1:] == [f"{LO.CORRECTION}\n{newest}"] and _marks(_row_of(p, oid)) == []
+    assert len(said.questions) == 1
+
+
+def test_resident_sees_the_mark_on_a_signed_report_and_leaves_it_to_the_pathologist(lab, strips, said):
+    db, u = lab
+    case = S.new_case(db, u["rez"])
+    oid = answered(db, u, case, result="detektovana mutacija")
+    p = strips(db, u["rez"], case)
+    p.win.answers[CS.SENDOUT_KEY] = L.sendout_report_line(db.lab.get(oid))
+    p.win.status = "final"
+    db.lab.correct_result(oid, u["imu"], result="nije detektovana mutacija")
+    p.reload()
+    assert _marks(_row_of(p, oid)) == [LO.STALE]
+    _click(_row_of(p, oid), "U nalaz…")
+    assert said.warnings == ["Izveštaj je potpisan. Rezultat u nalaz dodaje patolog, kao dodatak."]
+    assert p.win.addenda == [] and _marks(_row_of(p, oid)) == [LO.STALE]
 
 
 # ================================================================ the strip: „U nalaz…”
@@ -1422,6 +1572,9 @@ def test_dialog_of_the_section(said, made):
     assert hint.endswith("prazan tekst uklanja odeljak iz nalaza.")
     assert _labels(added)[0] == "Rezultat je dodat na kraj teksta. " + hint
     assert _labels(known)[0] == "Ovaj rezultat je već u odeljku, pa nije dodat ponovo. " + hint
+    swapped = LO.ReportSectionDialog("x", replaced=True, added=True, known=True)       # the correction comes first
+    made.append(swapped)
+    assert _labels(swapped)[0] == "Raniji tekst ovog rezultata je zamenjen ispravljenim. " + hint
     d.edit.setPlainText("  \n ")
     assert d.text() == ""
     d.ok.click()
@@ -1450,6 +1603,21 @@ def test_overview_shows_a_send_out_and_its_result(lab, tmp_path, said, made):
     assert d.table.item(rows[done], 5).toolTip() == "divlji tip\nmetoda: PCR"     # the result itself
     d.table.selectRow(rows[out])
     assert d.b_open.isEnabled() and not d.b_cancel.isEnabled()              # it left: nothing to cancel
+
+
+def test_overview_says_that_a_result_was_corrected(lab, tmp_path, said, made):
+    db, u = lab
+    case = S.new_case(db, u["pat"])
+    done = answered(db, u, case, result="staro")
+    db.lab.correct_result(done, u["oba"], result="novo")
+    w = S.fake_window(db, u["pat"], tmp_path, case)
+    d = LO.LabOverviewDialog(w)
+    made.extend([w, d])
+    d.open_only.setChecked(False)
+    [row] = [i for i, o in enumerate(d._rows) if o["id"] == done]
+    assert d.table.item(row, 5).text() == (f"rezultat stigao {dmy(TODAY)} (Mara Marković) · "
+                                           f"ispravljeno {dmy(TODAY)} (Olga Obe)")
+    assert d.table.item(row, 5).toolTip() == "novo"
 
 
 def test_register_dialog_shows_the_columns_of_a_send_out(lab, said, made):
@@ -1650,3 +1818,63 @@ def test_send_out_from_the_order_to_the_signed_report_and_its_addendum(lab, wind
     _click(_row_of(p, oid), "U nalaz…")
     assert said.questions == [ASK_AGAIN] and len(db.addenda(cid)) == 1 and len(opened) == 1
     assert said.unexpected == []
+
+
+def test_result_corrected_after_signing_goes_under_the_report_as_an_addendum(lab, windows, said, monkeypatch):
+    db, u = lab
+    said.warning_reply = QMessageBox.Yes                                    # „Finalizovati ipak?”
+    w = windows(db, u["pat"])
+    w.f_case.setText("416/26")
+    assert w.save("draft")
+    cid = w.case_id
+    oid = sent(db, u, w.lab_case())
+    db.lab.result_arrived(oid, u["imu"], result="detektovana mutacija")
+    p = w.lab_panel
+    p.reload()
+    old = L.sendout_report_line(db.lab.get(oid))
+    script(monkeypatch, LO.ReportSectionDialog, lambda d: d.ok.click())
+    _click(_row_of(p, oid), "U nalaz…")
+    w.finalize()
+    signed = db.get(cid)["report_text"]
+    assert db.get(cid)["status"] == "final" and old in signed and _marks(_row_of(p, oid)) == []
+    db.lab.correct_result(oid, u["imu"], result="nije detektovana mutacija")       # on the board, later
+    p.reload()
+    assert _marks(_row_of(p, oid)) == [LO.STALE] and _mark(_row_of(p, oid)).toolTip() == LO.STALE_SIGNED
+    new = L.sendout_report_line(db.lab.get(oid))
+    opened = script(monkeypatch, AddendumDialog, lambda d: d._ok())
+    _click(_row_of(p, oid), "U nalaz…")
+    assert opened[0].edit.toPlainText() == f"{LO.CORRECTION}\n{new}"
+    assert [a["text"] for a in db.addenda(cid)] == [f"{LO.CORRECTION}\n{new}"]
+    assert db.get(cid)["report_text"] == signed and _marks(_row_of(p, oid)) == []
+    whole = w.report_text()
+    assert whole.index(old) < whole.index("DODATAK 1 (") < whole.index(new)
+    w.new_case(ask=False)                                                   # the case opened again, later
+    w.open_case(cid)
+    assert _marks(_row_of(w.lab_panel, oid)) == [] and said.unexpected == []
+
+
+def test_result_corrected_before_signing_is_marked_when_the_case_is_opened(lab, windows, said, monkeypatch):
+    db, u = lab
+    w = windows(db, u["pat"])
+    w.f_case.setText("417/26")
+    assert w.save("draft")
+    cid = w.case_id
+    oid = sent(db, u, w.lab_case())
+    db.lab.result_arrived(oid, u["imu"], result="detektovana mutacija")
+    p = w.lab_panel
+    p.reload()
+    old = L.sendout_report_line(db.lab.get(oid))
+    script(monkeypatch, LO.ReportSectionDialog, lambda d: d.ok.click())
+    _click(_row_of(p, oid), "U nalaz…")
+    assert w.save("draft")
+    w.new_case(ask=False)
+    db.lab.correct_result(oid, u["imu"], result="nije detektovana mutacija")       # while the case was closed
+    w.open_case(cid)
+    p = w.lab_panel
+    assert _marks(_row_of(p, oid)) == [LO.STALE] and not w.dirty
+    assert db.get(cid)["answers"][CS.SENDOUT_KEY] == old
+    new = L.sendout_report_line(db.lab.get(oid))
+    opened = script(monkeypatch, LO.ReportSectionDialog, lambda d: d.ok.click())
+    _click(_row_of(p, oid), "U nalaz…")
+    assert opened[0].edit.toPlainText() == new and w.answers[CS.SENDOUT_KEY] == new and w.dirty
+    assert _marks(_row_of(p, oid)) == [] and new in w.preview.toPlainText() and old not in w.preview.toPlainText()
