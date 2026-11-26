@@ -242,7 +242,8 @@ def test_all_protocols_metadata_and_text(protocols):
     for p in protocols.values():
         assert p.category in CATEGORY_ORDER, (p.id, p.category)
         assert p.kind in ("Resekcija", "Biopsija", "Biomarkeri", "Obdukcija"), p.id
-        assert p.cap_file and p.cap_file.endswith(".docx"), p.id
+        if p.category != "Netumorski nalazi":         # own templates (v0.36), not converted from CAP
+            assert p.cap_file and p.cap_file.endswith(".docx"), p.id
         for it in p.items():
             assert it.label and not re.search(r"[\u0400-\u04FF]", it.label), (p.id, it.id)
             for o in it.options:
@@ -723,12 +724,14 @@ def test_v17_users_roles_signature(protocols, tmp_path):
     assert U.windows_signin("rrez") is None                     # must change the first password first
     with _pt.raises(AuthError):
         U.update(admin.id, role="pathologist")                  # last active administrator stays
-    assert res.can("edit") and not res.can("finalize") and pat.can("finalize") and not pat.can("delete")
+    assert res.can("edit") and not res.can("finalize") and pat.can("finalize")
+    # v0.33: a pathologist deletes a case that was never signed, a signed one only the administrator
+    assert pat.can("delete") and not pat.can("delete_final") and not res.can("delete") and admin.can("delete_final")
     p = protocols["anus"]
     cid = db.save(None, {"case_number": "5/26"}, p, {}, "nacrt", "draft", user=res)
     meta = {"case_number": "5/26", "prepared": prepared_line(res), "signature": signature_line(pat)}
     text = p.render_text({}, meta)
-    assert "Pripremio: dr Rade Rezident (specijalizant)" in text and "Elektronski potpisao: prof. dr Petar" in text
+    assert "Pripremio: dr Rade Rezident (lekar na specijalizaciji)" in text and "Elektronski potpisao: prof. dr Petar" in text
     db.save(cid, meta, p, {}, text, "final", user=pat)
     row = db.get(cid)
     assert (row["created_by"], row["prepared_by"], row["finalized_by"]) == ("rez", "rez", "pat")
@@ -1020,7 +1023,7 @@ def test_v22_icdo_codes(tmp_path):
 def test_v23_gross_template():
     from sinoptik import gross
     P = load_all(ROOT / "protocols")
-    assert sum(gross.applies(p) for p in P.values()) == 94
+    assert sum(gross.applies(p) for p in P.values()) == 94 + 9          # + 9 non-tumour templates (v0.36)
     assert not any(s.id == gross.SECTION_ID for s in P["breast_bmk"].sections)
     p = P["colorectal_res"]
     assert p.sections[0].id == "gross" and p.item("gross_length") and p.item("gross_weight")

@@ -1,0 +1,230 @@
+{
+ "id": "nt_gallbladder",
+ "title": "Holecistektomija",
+ "report_title": "Patohistološki nalaz: holecistektomija",
+ "source": "Sinoptik – šablon za netumorski nalaz",
+ "version": "1.0.0",
+ "staging": "",
+ "summary": null,
+ "category": "Netumorski nalazi",
+ "kind": "Resekcija",
+ "notes": {},
+ "code_rules": [
+  {
+   "if": {
+    "item": "stones",
+    "in": [
+     "present"
+    ]
+   },
+   "icd10": {
+    "K81.1": "K80.1",
+    "K81.0": "K80.0"
+   },
+   "snomed": {
+    "20824003": "95559000",
+    "65275009": "59771005"
+   }
+  }
+ ],
+ "sections": [
+  {
+   "id": "clinical",
+   "title": "Klinički podaci",
+   "items": [
+    {
+     "id": "clinical_data",
+     "label": "Klinički podaci i uputna dijagnoza",
+     "type": "text"
+    },
+    {
+     "id": "endoscopy",
+     "label": "Endoskopski / operativni nalaz",
+     "type": "text"
+    }
+   ]
+  },
+  {
+   "id": "specimen",
+   "title": "Preparat",
+   "items": [
+    {
+     "id": "wall",
+     "label": "Debljina zida",
+     "type": "number",
+     "unit": "mm"
+    },
+    {
+     "id": "stones",
+     "label": "Kamenci",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "present",
+       "label": "Prisutni"
+      },
+      {
+       "id": "absent",
+       "label": "Nisu nađeni"
+      },
+      {
+       "id": "not_received",
+       "label": "Nisu dostavljeni / izvađeni ranije"
+      }
+     ]
+    },
+    {
+     "id": "stones_desc",
+     "label": "Broj, veličina i izgled kamenaca",
+     "type": "text",
+     "show_if": {
+      "item": "stones",
+      "in": [
+       "present"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "diagnosis",
+   "title": "Dijagnoza",
+   "items": [
+    {
+     "id": "diagnosis",
+     "label": "Dijagnoza",
+     "type": "multi",
+     "required": true,
+     "options": [
+      {
+       "id": "chronic",
+       "label": "Hronični holecistitis",
+       "icd10": "K81.1",
+       "snomed": "20824003"
+      },
+      {
+       "id": "acute",
+       "label": "Akutni holecistitis (i akutizacija hroničnog)",
+       "icd10": "K81.0",
+       "snomed": "65275009"
+      },
+      {
+       "id": "gangrenous",
+       "label": "Gangrenozni holecistitis / empijem",
+       "icd10": "K81.0",
+       "snomed": "65275009"
+      },
+      {
+       "id": "xanthogranulomatous",
+       "label": "Ksantogranulomatozni holecistitis",
+       "icd10": "K81.1",
+       "snomed": "448286002"
+      },
+      {
+       "id": "cholesterolosis",
+       "label": "Holesteroloza",
+       "icd10": "K82.4",
+       "snomed": "61565001"
+      },
+      {
+       "id": "adenomyomatosis",
+       "label": "Adenomiomatoza",
+       "icd10": "K82.8",
+       "snomed": "721723003"
+      },
+      {
+       "id": "lithiasis_only",
+       "label": "Holelitijaza bez zapaljenja",
+       "icd10": "K80.2",
+       "snomed": "722869007"
+      },
+      {
+       "id": "normal",
+       "label": "Žučna kesa bez značajnih promena"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "metaplasia",
+     "label": "Metaplazija",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "none",
+       "label": "Nije nađena"
+      },
+      {
+       "id": "pyloric",
+       "label": "Pilorična (antralna)"
+      },
+      {
+       "id": "intestinal",
+       "label": "Intestinalna"
+      }
+     ]
+    },
+    {
+     "id": "dysplasia",
+     "label": "Displazija (BilIN)",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "none",
+       "label": "Nije nađena"
+      },
+      {
+       "id": "low",
+       "label": "Niskog stepena"
+      },
+      {
+       "id": "high",
+       "label": "Visokog stepena",
+       "icd10": "D01.5"
+      }
+     ],
+     "hint": "za karcinom koristite protokol za žučnu kesu"
+    },
+    {
+     "id": "cystic_ln",
+     "label": "Limfni čvor cističnog kanala",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "not_received",
+       "label": "Nije dostavljen"
+      },
+      {
+       "id": "reactive",
+       "label": "Reaktivne promene"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "input": "text"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "comment",
+   "title": "Komentar",
+   "items": [
+    {
+     "id": "comment",
+     "label": "Komentar / preporuka",
+     "type": "text"
+    }
+   ]
+  }
+ ]
+}

@@ -6,7 +6,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QComboBox, QDialog,
                                QFormLayout, QHBoxLayout, QHeaderView, QInputDialog, QLabel, QLineEdit, QMessageBox,
                                QPushButton, QTableWidget, QTableWidgetItem, QVBoxLayout)
 
-from ..auth import MIN_PASSWORD, ROLES, AuthError, User, Users, windows_account
+from ..auth import LAB_ROLE, MIN_PASSWORD, ROLES, USER_LABS, AuthError, User, Users, windows_account
 
 
 def _pw() -> QLineEdit:
@@ -184,14 +184,26 @@ class UserEditDialog(QDialog):
         self.role = QComboBox()
         for k, v in ROLES.items():
             self.role.addItem(v, k)
+        if user is not None and user.role not in ROLES:      # a level that is no longer offered stays until changed
+            self.role.addItem(user.role_label, user.role)
         self.role.setCurrentIndex(self.role.findData(user.role if user else "pathologist"))
+        self.lab = QComboBox()                               # the laboratory of a laboratory technician
+        for k, v in USER_LABS.items():
+            self.lab.addItem(v, k)
+        self.lab.setCurrentIndex(max(0, self.lab.findData(user.lab if user else "")))
+        self.lab_label = QLabel("Laboratorija:")
+        self.lab_hint = QLabel("Tehničar posle prijave dobija tablu svoje laboratorije umesto prozora sa nalazima.")
+        self.lab_hint.setObjectName("hint")
+        self.lab_hint.setWordWrap(True)
         self.win = QLineEdit(user.windows_account if user else "")
         self.active = QCheckBox("Aktivan")
         self.active.setChecked(user.active if user else True)
         f.addRow("Korisničko ime:", self.username)
         f.addRow("Ime i prezime:", self.full)
         f.addRow("Titula:", self.title)
-        f.addRow("Uloga:", self.role)
+        f.addRow("Nivo naloga:", self.role)
+        f.addRow(self.lab_label, self.lab)
+        f.addRow("", self.lab_hint)
         f.addRow("Windows nalog:", self.win)
         f.addRow("", self.active)
         if user is None:
@@ -207,16 +219,28 @@ class UserEditDialog(QDialog):
         bb.accepted.connect(self._ok)
         bb.rejected.connect(self.reject)
         lay.addWidget(bb)
+        self.role.currentIndexChanged.connect(self._role_changed)
+        self._role_changed(initial=True)
+
+    def _role_changed(self, *_, initial: bool = False):
+        """The laboratory is asked only for a laboratory technician – who is not „dr” by default either."""
+        tech = self.role.currentData() == LAB_ROLE
+        for w in (self.lab_label, self.lab, self.lab_hint):
+            w.setVisible(tech)
+        if not initial and self.title.text().strip() in ("", "dr"):
+            self.title.setText("" if tech else "dr")
+        self.adjustSize()
 
     def _ok(self):
+        lab = self.lab.currentData() if self.role.currentData() == LAB_ROLE else None
         try:
             if self.user is None:
                 self.users.create(self.username.text(), self.full.text(), self.role.currentData(), self.p1.text(),
-                                  title=self.title.text(), windows_account=self.win.text(), must_change=True)
+                                  title=self.title.text(), windows_account=self.win.text(), must_change=True, lab=lab)
             else:
                 self.users.update(self.user.id, full_name=self.full.text().strip(), title=self.title.text().strip(),
                                   role=self.role.currentData(), windows_account=self.win.text().strip() or None,
-                                  active=int(self.active.isChecked()))
+                                  active=int(self.active.isChecked()), lab=lab)
         except AuthError as e:
             return _error(self.err, str(e))
         self.accept()
@@ -230,7 +254,7 @@ class UsersDialog(QDialog):
         self.resize(820, 420)
         lay = QVBoxLayout(self)
         self.table = QTableWidget(0, 6)
-        self.table.setHorizontalHeaderLabels(["Korisničko ime", "Ime i prezime", "Uloga", "Windows nalog", "Aktivan",
+        self.table.setHorizontalHeaderLabels(["Korisničko ime", "Ime i prezime", "Nivo naloga", "Windows nalog", "Aktivan",
                                               "Mora da promeni lozinku"])
         self.table.setSelectionBehavior(QAbstractItemView.SelectRows)
         self.table.setEditTriggers(QAbstractItemView.NoEditTriggers)
@@ -257,7 +281,7 @@ class UsersDialog(QDialog):
         self._rows = self.users.all()
         self.table.setRowCount(len(self._rows))
         for i, u in enumerate(self._rows):
-            for j, v in enumerate((u.username, u.display, u.role_label, u.windows_account,
+            for j, v in enumerate((u.username, u.display, u.level_label, u.windows_account,
                                    "da" if u.active else "ne", "da" if u.must_change else "ne")):
                 self.table.setItem(i, j, QTableWidgetItem(v))
 

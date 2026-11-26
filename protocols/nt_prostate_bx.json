@@ -1,0 +1,151 @@
+{
+ "id": "nt_prostate_bx",
+ "title": "Biopsija prostate bez karcinoma",
+ "report_title": "Patohistološki nalaz: biopsija prostate bez karcinoma",
+ "source": "Sinoptik – šablon za netumorski nalaz",
+ "version": "1.0.0",
+ "staging": "",
+ "summary": null,
+ "category": "Netumorski nalazi",
+ "kind": "Biopsija",
+ "notes": {},
+ "code_rules": [],
+ "sections": [
+  {
+   "id": "clinical",
+   "title": "Klinički podaci",
+   "items": [
+    {
+     "id": "clinical_data",
+     "label": "Klinički podaci i uputna dijagnoza",
+     "type": "text"
+    },
+    {
+     "id": "endoscopy",
+     "label": "Endoskopski / operativni nalaz",
+     "type": "text"
+    }
+   ]
+  },
+  {
+   "id": "specimen",
+   "title": "Preparat",
+   "items": [
+    {
+     "id": "cores",
+     "label": "Ukupan broj cilindara",
+     "type": "number"
+    },
+    {
+     "id": "psa",
+     "label": "PSA (ng/ml) i PI-RADS",
+     "type": "text"
+    }
+   ]
+  },
+  {
+   "id": "diagnosis",
+   "title": "Dijagnoza",
+   "items": [
+    {
+     "id": "diagnosis",
+     "label": "Dijagnoza",
+     "type": "multi",
+     "required": true,
+     "options": [
+      {
+       "id": "benign",
+       "label": "Benigno prostatično tkivo (bez karcinoma)"
+      },
+      {
+       "id": "bph",
+       "label": "Nodularna (benigna) hiperplazija prostate",
+       "icd10": "N40",
+       "snomed": "266569009"
+      },
+      {
+       "id": "prostatitis",
+       "label": "Hronični prostatitis",
+       "icd10": "N41.1",
+       "snomed": "19905009"
+      },
+      {
+       "id": "granulomatous",
+       "label": "Granulomatozni prostatitis",
+       "icd10": "N41.8"
+      },
+      {
+       "id": "atrophy",
+       "label": "Atrofija / postatrofična hiperplazija",
+       "icd10": "N42.8",
+       "snomed": "29524003"
+      },
+      {
+       "id": "hgpin",
+       "label": "PIN visokog stepena (HGPIN)",
+       "icd10": "N42.8",
+       "snomed": "446711009"
+      },
+      {
+       "id": "asap",
+       "label": "Atipična mikroacinarna proliferacija (ASAP), suspektno ali ne dijagnostički za karcinom",
+       "icd10": "R93.8"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "input": "text"
+      }
+     ],
+     "hint": "ako je nađen karcinom, koristite protokol za iglene biopsije prostate"
+    },
+    {
+     "id": "hgpin_cores",
+     "label": "Cilindri sa HGPIN / ASAP",
+     "type": "text",
+     "show_if": {
+      "item": "diagnosis",
+      "in": [
+       "hgpin",
+       "asap"
+      ]
+     }
+    },
+    {
+     "id": "ihc",
+     "label": "Imunohistohemija (bazalne ćelije, AMACR)",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "done",
+       "label": "Urađena"
+      },
+      {
+       "id": "not_done",
+       "label": "Nije rađena"
+      }
+     ],
+     "show_if": {
+      "item": "diagnosis",
+      "in": [
+       "hgpin",
+       "asap"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "comment",
+   "title": "Komentar",
+   "items": [
+    {
+     "id": "comment",
+     "label": "Komentar / preporuka",
+     "type": "text"
+    }
+   ]
+  }
+ ]
+}
