@@ -1855,7 +1855,7 @@ class MainWindow(QMainWindow):
         if not self._settings_allowed():
             return
         from .diagnostics import DiagnosticsDialog, run_check
-        DiagnosticsDialog(run_check(self.db, self.backups, self), self).exec()
+        DiagnosticsDialog(run_check(self.db, self.backups, self, self.settings), self).exec()
 
     # ------------------------------------------------------------ backups
     def _build_status_widgets(self):

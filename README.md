@@ -380,6 +380,15 @@ odredišta i traženih analiza svake laboratorije, koje lekar dobija u meniju.
   prikazuje na računarima lekara („Za sve računare”); ako se štampač na nekom računaru zove drugačije, upisuje se
   i „Samo ovaj računar”. „Probna strana” proverava štampač. Štampač mora biti dodat na svakom računaru sa kog se
   naručuje; bez toga narudžbenica sa tog računara ide samo elektronski.
+- **Mrežni štampač po IP adresi (od v0.40.1):** umesto Windows naziva, „Način: Mrežni štampač (IP adresa i port)”
+  i upišite IP adresu (ili mrežni naziv) štampača i port, za HP LaserJet Pro 4003dn i M404dn obično **9100**. Tada
+  ništa ne treba dodavati u Windows: narudžbenica se pretvori u PDF i šalje pravo na štampač (port 9100, PJL,
+  ENTER LANGUAGE=PDF). Adresa se proverava pri upisu; mrežni štampač važi za sve računare (i ispred naziva „Samo
+  ovaj računar”). „Probna strana” šalje stranu sa nazivom laboratorije i kaže tačno šta nije u redu (štampač ne
+  odgovara posle 5 s, odbija vezu na portu, naziv nije pronađen). Ako štampa prave narudžbenice ne uspe,
+  narudžbenica je i dalje u laboratoriji (elektronski), a program nudi „Štampaj na drugom štampaču…” (Windows
+  dijalog za štampu) ili „Sačuvaj kao PDF…”. **Provera i dijagnostika** ima red za štampač svake laboratorije
+  (dostupan ili ne).
 - **Laboratorija → Tabla laboratorije…:** ista tabla kao kod tehničara, bez zaključavanja.
 - **Laboratorija → Evidencija laboratorije (Excel)…:** jedan red po narudžbenici koja je stigla u laboratoriju,
   za period po datumu naručivanja: ID pacijenta, PH broj, patolog, organ, kalup; po jedna kolona za svaku analizu;

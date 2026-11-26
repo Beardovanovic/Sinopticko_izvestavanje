@@ -8,6 +8,24 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.40.1 — Štampači laboratorija po IP adresi i portu (2026-11-26)
+
+- **Podešavanja → Štampači laboratorija…:** za svaku laboratoriju (Imunolab, Histolab) bira se **Način**:
+  „Windows štampač (po nazivu)”, kao do sada, ili **„Mrežni štampač (IP adresa i port)”**: IP adresa ili mrežni
+  naziv štampača i port (podrazumevano 9100). Adresa se proverava pri upisu (npr. 192.168.1.300 se ne prima), a
+  „Sačuvaj” je isključeno dok adresa nije ispravna. Isti nivo naloga kao do sada (administrator).
+- Narudžbenica za mrežni štampač se pretvara u PDF (A4, kao i do sada) i šalje pravo na port štampača (HP
+  JetDirect, 9100), u PJL omotu sa ENTER LANGUAGE=PDF; u Windows ne treba dodavati štampač. Namenjeno za HP
+  LaserJet Pro 4003dn i M404dn. Mrežni štampač važi za sve računare (i ispred podešavanja „Samo ovaj računar”).
+- **Probna strana** šalje stranu sa nazivom laboratorije i adresom; greške su opisane rečima: štampač ne odgovara
+  (5 s), odbio je vezu (pogrešan port), naziv nije pronađen, mreža nije dostupna.
+- Ako štampa prave narudžbenice ne uspe (mrežni ili Windows štampač), narudžbenica ostaje u laboratoriji
+  (elektronski), a program nudi **„Štampaj na drugom štampaču…”** (Windows dijalog) ili **„Sačuvaj kao PDF…”**.
+- **Provera i dijagnostika:** red za štampač svake laboratorije (mrežni: dostupan ili ne; Windows: dodat na ovom
+  računaru ili ne; nije podešen).
+- Podešavanje se čuva tamo gde i naziv štampača („tcp://adresa:port”), pa se broj šeme baze ne menja.
+- Pilot: nova provera L19 (docs/PILOT.md).
+
 ## v0.39.0 — Ex tempore slučaj: samo Makroskopski opis i EX TEMPORE NALAZ (2026-11-26)
 
 - Kada je uključeno **Ex tempore** (broj nnnn/yy, ex tempore preparat), ekran slučaja prikazuje samo

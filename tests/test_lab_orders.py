@@ -69,6 +69,8 @@ class Said:
         self.send_reply = "electronic"
         self.printed = []               # (order id, printer name) of every print_order
         self.print_error = None
+        self.fallbacks = []             # the problem of every failed print (print_fallback)
+        self.fallback_reply = None      # what print_fallback answers: "printed", "pdf" or None
 
     def messages(self):
         return self.warnings + self.infos + self.questions + self.critical
@@ -93,8 +95,12 @@ def said(monkeypatch, qapp):
         s.printed.append((order["id"], name))
         if s.print_error:
             raise s.print_error
+    def fallback(parent, html, problem, title=""):
+        s.fallbacks.append(problem)
+        return s.fallback_reply
     monkeypatch.setattr(LO, "ask_send", ask)
     monkeypatch.setattr(LO, "print_order", print_order)
+    monkeypatch.setattr(LO, "print_fallback", fallback)
     return s
 
 
@@ -482,8 +488,7 @@ def test_failed_print_keeps_the_order_with_the_laboratory(lab, strips, said):
     [o] = db.lab.for_case(case["case_id"])
     assert o["status"] == "ordered" and o["printed_at"] is None
     assert db.lab.board("histo")["ordered"][0]["id"] == o["id"]
-    [w] = said.warnings
-    assert "Štampa nije uspela" in w and "poslata elektronski" in w
+    assert said.fallbacks == ["Štampač „X” nije dodat na ovom računaru."] and said.warnings == []
 
 
 def test_nothing_happens_without_a_case_to_order_for(lab, strips, said):
