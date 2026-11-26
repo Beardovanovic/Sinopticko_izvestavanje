@@ -24,7 +24,8 @@ from sinoptik.engine import load_all  # noqa: E402
 
 NOW = "2026-11-26T10:15:00"
 TODAY = "2026-11-26"
-V8 = {"lab_antibodies": {"low", "clone", "maker", "lot", "expires"}, "lab_order_antibodies": {"clone", "lot"}}
+V8 = {"lab_antibodies": {"low", "clone", "maker", "lot", "expires"}, "lab_order_antibodies": {"clone", "lot"},
+      "lab_orders": {"dest", "material", "request", "sent_on", "result_on", "result"}}      # send-outs
 NO_DATA = {"low": 0, "clone": None, "maker": None, "lot": None, "expires": None}
 DARK_RED, GREY, AMBER = "#800000", "#a0a0a4", "#8a4b00"
 # a list as a laboratory keeps it in Excel
@@ -272,7 +273,9 @@ def test_new_antibody_has_no_reagent_data_and_never_expires(lab):
 
 
 def _as_v034(db):
-    """Puts the open database back into the layout of v0.34 (schema 7): antibodies without reagent data."""
+    """Puts the open database back into the layout of v0.34 (schema 7): antibodies without reagent data, orders
+    without the columns of a send-out, no analysis „Spoljna laboratorija” and no lists for it."""
+    S.as_v034_orders(db)
     db.conn.executescript("""
         ALTER TABLE lab_antibodies RENAME TO old_antibodies;
         CREATE TABLE lab_antibodies (
@@ -334,7 +337,8 @@ def test_database_from_v034_is_upgraded_and_keeps_everything(base, protocols, tm
         assert db.lab.get(waiting)["status"] == "ordered"
         # the analyses are not seeded a second time, and what the laboratories changed stays changed
         offer = [(s["lab"], s["name"], s["active"]) for s in db.lab.services(active_only=False)]
-        assert len(offer) == 10 and ("histo", "Bojenje PAS", 1) in offer and ("histo", "Prekalupljivanje", 0) in offer
+        assert len(offer) == 12 and ("histo", "Bojenje PAS", 1) in offer and ("histo", "Prekalupljivanje", 0) in offer
+        assert offer[3] == ("imuno", L.SENDOUT, 1) and offer[-1] == ("histo", L.SENDOUT, 1)    # new, last in each part
         assert db.lab.stamp() == stamp                                    # the upgrade is no change of the register
         # … and the new data can be written at once
         imu = db.users.get("imu")
@@ -367,7 +371,7 @@ def test_create_tables_again_changes_nothing(stocked):
     db.lab.set_antibody_details(abs_["ER"], u["imu"], clone="SP1", lot="A1", expires="31.12.2027.")
     before, stamp = db.lab.antibodies(), db.lab.stamp()
     db.lab.create_tables(seed=True)
-    assert db.lab.antibodies() == before and db.lab.stamp() == stamp and len(db.lab.services()) == 9
+    assert db.lab.antibodies() == before and db.lab.stamp() == stamp and len(db.lab.services()) == 11
 
 
 # ---------------------------------------------------------------- dates

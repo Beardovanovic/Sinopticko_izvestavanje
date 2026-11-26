@@ -4,6 +4,10 @@ Three columns, as the laboratory asked for them: Naručene (yellow cards), U rad
 preanalitički procesi (green). A card moves from left to right: „Preuzmi” → „Završeno i predato”. The board
 reloads by itself, so a new order appears without anyone signing in again.
 
+Material sent to a laboratory outside the hospital (v0.38) has its own two buttons on the same board: „Poslato…”
+moves the card to „U radu”, where it waits for the answer (after the cards that are in work, in its own tint), and
+„Rezultat stigao…” moves it to the finished ones with the result in short.
+
 A laboratory PC is shared, so the board never hides behind a lock screen: after AUTO_LOCK_MINUTES without
 activity it stays visible and keeps reloading, but its buttons work only after someone signs in again
 („Prijava” – also the way for the next technician to work under his own name).
@@ -19,7 +23,8 @@ from PySide6.QtGui import QAction, QColor, QKeySequence
 from PySide6.QtWidgets import (QAbstractItemView, QApplication, QCheckBox, QComboBox, QDateEdit, QDialog,
                                QDialogButtonBox, QFileDialog, QFormLayout, QFrame, QGridLayout, QGroupBox,
                                QHBoxLayout, QHeaderView,
-                               QInputDialog, QLabel, QLineEdit, QMainWindow, QMenu, QMessageBox, QPushButton,
+                               QInputDialog, QLabel, QLineEdit, QListWidget, QListWidgetItem, QMainWindow, QMenu,
+                               QMessageBox, QPlainTextEdit, QPushButton,
                                QRadioButton, QScrollArea, QSizePolicy, QSpinBox, QTableWidget, QTableWidgetItem,
                                QTimeEdit, QToolBar, QToolButton, QVBoxLayout, QWidget)
 
@@ -36,6 +41,7 @@ STYLE = """
 QFrame#labCard { border: 1px solid #b9c2cc; border-radius: 6px; background: #ffffff; }
 QFrame#labCard[state="ordered"] { background: #fff2a8; border-color: #d9bf45; }
 QFrame#labCard[state="working"] { background: #ffffff; border-color: #9aa7b4; }
+QFrame#labCard[state="sent"] { background: #eaf1fb; border-color: #9db7dd; }
 QFrame#labCard[state="done"] { background: #d9f2dc; border-color: #7fbf8a; }
 QFrame#labCard[state="impossible"] { background: #f1e4e4; border-color: #cfa3a3; }
 QLabel#labColumn { font-size: 12pt; font-weight: 600; color: #1f3a5f; padding: 4px 2px; }
@@ -99,7 +105,8 @@ class OrderCard(QFrame):
         self.order = order
         self.setObjectName("labCard")
         state = order["status"]
-        self.setProperty("state", state)
+        sendout = order["kind"] == "sendout"         # material for an outside laboratory: its own two steps
+        self.setProperty("state", "sent" if sendout and state == "working" else state)
         lay = QVBoxLayout(self)
         lay.setContentsMargins(10, 8, 10, 8)
         lay.setSpacing(3)
@@ -140,11 +147,33 @@ class OrderCard(QFrame):
         analysis.setWordWrap(True)
         lay.addWidget(analysis)
 
+        if sendout:
+            where = (f"Odredište: <b>{esc(order['dest'])}</b>" if order.get("dest")
+                     else "Odredište se upisuje pri slanju")
+            out = QLabel(f"Šalje se: <b>{esc(L.MATERIAL.get(order.get('material') or '', '?'))}</b> · {where}")
+            out.setWordWrap(True)
+            lay.addWidget(out)
         printed = " · odštampano" if order.get("printed_at") else ""
         lay.addWidget(QLabel(f"Naručeno: {L.fmt_dt(order.get('ordered_at'))}{printed}"))
-        if state != "ordered":
+        if sendout:
+            if order.get("sent_on"):
+                lay.addWidget(QLabel(f"Poslato: <b>{L.fmt_date(order['sent_on'])}</b> · "
+                                     f"{esc(order.get('taken_name') or '?')}"))
+        elif state != "ordered":
             lay.addWidget(QLabel(f"Preuzeo: {esc(order.get('taken_name') or '?')}, {L.fmt_dt(order.get('taken_at'))}"))
-        if state == "working":
+        if sendout and state == "working":
+            wait = QLabel("Čeka se rezultat")
+            wait.setObjectName("labTag")
+            lay.addWidget(wait)
+        elif sendout and state == "done":
+            lay.addWidget(QLabel(f"<b>Rezultat stigao:</b> {L.fmt_date(order.get('result_on'))} · upisao: "
+                                 f"{esc(order.get('done_name') or '?')}"))
+            result = QLabel(esc(order.get("result") or "").replace("\n", "<br>"))
+            result.setTextFormat(Qt.RichText)
+            result.setWordWrap(True)
+            result.setTextInteractionFlags(Qt.TextSelectableByMouse)
+            lay.addWidget(result)
+        elif state == "working":
             eta = L.eta_text(order)
             e = QLabel(f"Predviđeno: {esc(eta)}" if eta else "Predviđeno vreme nije upisano")
             e.setObjectName("labEta")
@@ -160,7 +189,7 @@ class OrderCard(QFrame):
             lay.addWidget(w)
 
         self.buttons: dict[str, QPushButton | QToolButton] = {}
-        if state in ("ordered", "working"):
+        if state in ("ordered", "working") or (sendout and state == "done"):
             brow = QHBoxLayout()
             brow.setContentsMargins(0, 4, 0, 0)
 
@@ -172,7 +201,32 @@ class OrderCard(QFrame):
                 self.buttons[key] = b
                 brow.addWidget(b)
                 return b
-            if state == "ordered":
+
+            def more_menu(*actions):
+                more = QToolButton(text="Još ▾")
+                menu = QMenu(more)
+                for text, slot in actions:
+                    menu.addAction(text, lambda slot=slot: slot(order["id"], order))
+                more.setMenu(menu)
+                more.setPopupMode(QToolButton.InstantPopup)
+                more.setEnabled(board.can_act)
+                self.buttons["more"] = more
+                brow.addWidget(more)
+            back, cannot = ("Vrati u naručene", board.give_back), ("Nije moguće…", board.impossible)
+            if sendout and state == "ordered":
+                button("sent", "Poslato…", board.send_out,
+                       "Materijal je poslat: upisujete datum i odredište, a kartica prelazi u „U radu”")
+                brow.addStretch(1)
+                more_menu(cannot)
+            elif sendout and state == "working":
+                button("result", "Rezultat stigao…", board.result_arrived,
+                       "Upisujete datum i rezultat ukratko – patolog ga vidi na slučaju")
+                brow.addStretch(1)
+                more_menu(back, cannot)
+            elif sendout:
+                button("correct", "Ispravi rezultat…", board.correct_result, "Ako su rezultat ili datum pogrešno upisani")
+                brow.addStretch(1)
+            elif state == "ordered":
                 button("take", "Preuzmi", board.take, "Kartica prelazi u „U radu” sa vašim imenom i vremenom")
                 brow.addStretch(1)
             else:
@@ -180,15 +234,7 @@ class OrderCard(QFrame):
                        "Kartica prelazi u završene sa vašim imenom i vremenom predaje patologu")
                 button("eta", "Predviđeno vreme…", board.edit_eta, "Kada se očekuje završetak – patolog to vidi")
                 brow.addStretch(1)
-                more = QToolButton(text="Još ▾")
-                menu = QMenu(more)
-                menu.addAction("Vrati u naručene", lambda: board.give_back(order["id"], order))
-                menu.addAction("Nije moguće…", lambda: board.impossible(order["id"], order))
-                more.setMenu(menu)
-                more.setPopupMode(QToolButton.InstantPopup)
-                more.setEnabled(board.can_act)
-                self.buttons["more"] = more
-                brow.addWidget(more)
+                more_menu(back, cannot)
             lay.addLayout(brow)
 
     def set_can_act(self, on: bool) -> None:
@@ -338,6 +384,217 @@ class EtaDialog(QDialog):
     def _none(self):
         self.result_values = {"round_": "", "day": "", "time": ""}
         self.accept()
+
+
+def _sendout_head(order: dict) -> str:
+    """The send-out a dialog is about, in one line."""
+    return (f"<b>{esc(order['case_number'])}</b> · {esc(L.analysis_text(order))}"
+            + (f" · kalup {esc(order['block'])}" if order.get("block") else "")
+            + f" · šalje se: {esc(L.MATERIAL.get(order.get('material') or '', '?'))}")
+
+
+def _day_edit(day: str, first: str | None = None) -> QDateEdit:
+    """A day that is today or earlier (never later), not before `first`. Today is the register's day."""
+    today = QDate.fromString(L.today(), Qt.ISODate)
+    e = QDateEdit(QDate.fromString(day, Qt.ISODate) if day else today)
+    e.setCalendarPopup(True)
+    e.setDisplayFormat("dd.MM.yyyy.")
+    e.setMaximumDate(today)
+    if first:
+        e.setMinimumDate(QDate.fromString(first, Qt.ISODate))
+    return e
+
+
+class SentDialog(QDialog):
+    """„Poslato”: the day the material left (today, or an earlier day) and where it went. The doctor may have
+    left the destination to the laboratory; it has to be written now."""
+
+    def __init__(self, order: dict, destinations: list[str], parent=None):
+        super().__init__(parent)
+        self.setWindowTitle("Poslato u spoljnu laboratoriju")
+        lay = QVBoxLayout(self)
+        head = QLabel(_sendout_head(order))
+        head.setWordWrap(True)
+        lay.addWidget(head)
+        form = QFormLayout()
+        self.day = _day_edit("")
+        self.dest = QComboBox()
+        self.dest.setEditable(True)
+        self.dest.setMinimumWidth(380)
+        self.dest.addItems(destinations)
+        self.dest.setCurrentText(order.get("dest") or "")
+        self.dest.lineEdit().setMaxLength(L.MAX_SENDOUT_TEXT)
+        self.dest.lineEdit().setPlaceholderText("ustanova ili laboratorija kojoj se šalje")
+        self.dest.editTextChanged.connect(lambda _t: self.note.setText(""))
+        form.addRow("Datum slanja:", self.day)
+        form.addRow("Odredište:", self.dest)
+        lay.addLayout(form)
+        self.note = QLabel("" if order.get("dest") else "Lekar nije upisao odredište – upišite ga ili izaberite sa "
+                                                        "spiska.")
+        self.note.setObjectName("hint")
+        self.note.setWordWrap(True)
+        lay.addWidget(self.note)
+        bb = QDialogButtonBox()
+        ok = bb.addButton("Sačuvaj", QDialogButtonBox.AcceptRole)
+        ok.setDefault(True)
+        bb.addButton("Odustani", QDialogButtonBox.RejectRole)
+        bb.accepted.connect(self._ok)
+        bb.rejected.connect(self.reject)
+        lay.addWidget(bb)
+
+    def values(self) -> dict:
+        return {"day": self.day.date().toString(Qt.ISODate), "dest": self.dest.currentText()}
+
+    def _ok(self):
+        if not self.dest.currentText().strip():
+            self.note.setText("Upišite kome se materijal šalje.")
+            self.dest.setFocus()
+            return
+        self.accept()
+
+
+class ResultDialog(QDialog):
+    """„Rezultat stigao”: the day the answer of the outside laboratory came and the result in short. With
+    correcting=True it changes a result that is already written (a typing mistake)."""
+
+    def __init__(self, order: dict, parent=None, correcting: bool = False):
+        super().__init__(parent)
+        self.setWindowTitle("Ispravka rezultata spoljne laboratorije" if correcting
+                            else "Rezultat spoljne laboratorije")
+        self.resize(560, 320)
+        lay = QVBoxLayout(self)
+        head = QLabel(_sendout_head(order) + f"<br>Poslato: {L.fmt_date(order.get('sent_on'))}"
+                      + (f" – {esc(order['dest'])}" if order.get("dest") else ""))
+        head.setWordWrap(True)
+        lay.addWidget(head)
+        form = QFormLayout()
+        self.day = _day_edit(order.get("result_on") or "" if correcting else "", order.get("sent_on"))
+        form.addRow("Rezultat stigao:", self.day)
+        lay.addLayout(form)
+        lay.addWidget(QLabel("Rezultat (ukratko):"))
+        self.text = QPlainTextEdit(order.get("result") or "" if correcting else "")
+        self.text.setTabChangesFocus(True)
+        self.text.setPlaceholderText("npr. EGFR: nije detektovana mutacija")
+        self.text.textChanged.connect(self._count)
+        lay.addWidget(self.text, 1)
+        self.note = QLabel()
+        self.note.setObjectName("hint")
+        self.note.setWordWrap(True)
+        lay.addWidget(self.note)
+        bb = QDialogButtonBox()
+        ok = bb.addButton("Sačuvaj", QDialogButtonBox.AcceptRole)
+        ok.setDefault(True)
+        bb.addButton("Odustani", QDialogButtonBox.RejectRole)
+        bb.accepted.connect(self._ok)
+        bb.rejected.connect(self.reject)
+        lay.addWidget(bb)
+        self._count()
+
+    def values(self) -> dict:
+        return {"day": self.day.date().toString(Qt.ISODate), "result": self.text.toPlainText()}
+
+    def _count(self):
+        n = len(self.text.toPlainText().strip())
+        self.note.setText(f"Patolog vidi rezultat na slučaju i može da ga prenese u nalaz. Znakova: {n} od najviše "
+                          f"{L.MAX_RESULT}.")
+
+    def _ok(self):
+        if not self.text.toPlainText().strip():
+            self.note.setText("Upišite rezultat koji je stigao.")
+            self.text.setFocus()
+            return
+        self.accept()
+
+
+class SendoutListsDialog(PlainDialog):
+    """„Spoljne laboratorije”: the two lists a laboratory keeps for its send-outs – where material usually goes
+    and what is usually asked for. The doctors choose from them or type something else."""
+    LISTS = (("dest", "Odredišta", "Novo odredište", "Ustanova ili laboratorija kojoj se materijal šalje:"),
+             ("request", "Tražene analize", "Nova tražena analiza", "Analiza koja se traži od spoljne laboratorije:"))
+
+    def __init__(self, db, user, lab: str = "", parent=None):
+        super().__init__(parent)
+        self.db, self.user = db, user
+        self.setWindowTitle("Spoljne laboratorije")
+        self.resize(720, 440)
+        lay = QVBoxLayout(self)
+        labs = L.user_labs(user)
+        top = QHBoxLayout()
+        self.lab = QComboBox()
+        for k in labs:
+            self.lab.addItem(L.LABS[k], k)
+        if lab in labs:
+            self.lab.setCurrentIndex(self.lab.findData(lab))
+        self.lab.setEnabled(len(labs) > 1)
+        self.lab.currentIndexChanged.connect(lambda _i: self.refresh())
+        top.addWidget(QLabel("Spiskovi laboratorije:"))
+        top.addWidget(self.lab)
+        top.addStretch(1)
+        lay.addLayout(top)
+        cols = QHBoxLayout()
+        self.lists: dict[str, QListWidget] = {}
+        self.remove_btns: dict[str, QPushButton] = {}
+        for kind, title, _new, _ask in self.LISTS:
+            box = QVBoxLayout()
+            box.addWidget(QLabel(f"<b>{title}</b>"))
+            view = QListWidget()
+            view.itemSelectionChanged.connect(self._selection)
+            box.addWidget(view, 1)
+            row = QHBoxLayout()
+            add = QPushButton("Dodaj…")
+            add.clicked.connect(lambda _=False, k=kind: self.add(k))
+            remove = QPushButton("Ukloni sa spiska")
+            remove.clicked.connect(lambda _=False, k=kind: self.remove(k))
+            row.addWidget(add)
+            row.addWidget(remove)
+            row.addStretch(1)
+            box.addLayout(row)
+            cols.addLayout(box, 1)
+            self.lists[kind], self.remove_btns[kind] = view, remove
+        lay.addLayout(cols, 1)
+        hint = QLabel("Lekar pri naručivanju bira sa ovih spiskova ili upisuje nešto drugo; ono što sam upiše ostaje "
+                      "samo na toj narudžbenici. Uklanjanje sa spiska ne menja ranije narudžbenice.")
+        hint.setObjectName("hint")
+        hint.setWordWrap(True)
+        lay.addWidget(hint)
+        row = QHBoxLayout()
+        row.addStretch(1)
+        close = QPushButton("Zatvori")
+        close.clicked.connect(self.accept)
+        row.addWidget(close)
+        lay.addLayout(row)
+        self.refresh()
+
+    def refresh(self):
+        ok, items = guarded(self, self.windowTitle(), self.db.lab.sendout_items, self.lab.currentData())
+        if not ok:
+            return
+        for kind, view in self.lists.items():
+            view.clear()
+            for i in items:
+                if i["kind"] == kind:
+                    it = QListWidgetItem(i["name"])
+                    it.setData(Qt.UserRole, i["id"])
+                    view.addItem(it)
+        self._selection()
+
+    def _selection(self):
+        for kind, view in self.lists.items():
+            self.remove_btns[kind].setEnabled(view.currentItem() is not None and bool(view.selectedItems()))
+
+    def add(self, kind: str):
+        _k, _title, new, ask = next(x for x in self.LISTS if x[0] == kind)
+        text, ok = QInputDialog.getText(self, new, ask)
+        if ok and text.strip():
+            guarded(self, self.windowTitle(), self.db.lab.add_sendout_item, self.lab.currentData(), kind, text,
+                    self.user)
+            self.refresh()
+
+    def remove(self, kind: str):
+        it = self.lists[kind].currentItem()
+        if it is not None and self.lists[kind].selectedItems():
+            guarded(self, self.windowTitle(), self.db.lab.remove_sendout_item, it.data(Qt.UserRole), self.user)
+            self.refresh()
 
 
 class ServicesDialog(PlainDialog):
@@ -1073,6 +1330,9 @@ class LabWindow(QMainWindow):
         self.a_antibodies = act("Antitela…", lambda: self.show_antibodies(),
                                 tip="Spisak antitela i zalihe reagenasa: nova antitela, klon, lot i rok trajanja, "
                                     "dostupno / pri kraju / nije trenutno dostupno")
+        self.a_sendouts = act("Spoljne laboratorije…", self.show_sendout_lists,
+                              tip="Odredišta i analize koje lekari biraju kada se materijal šalje u spoljnu "
+                                  "laboratoriju")
         self.a_refresh = act("Osveži", lambda: self.reload(force=True), "F5")
         spacer = QWidget()
         spacer.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
@@ -1166,6 +1426,7 @@ class LabWindow(QMainWindow):
         catalog = user is None or user.can("lab_catalog")
         self.a_services.setVisible(catalog)
         self.a_antibodies.setVisible(catalog and "imuno" in labs)
+        self.a_sendouts.setVisible(catalog and bool(labs))
         if user is not None:
             self.user_btn.setText(f"{user.display} · {user.level_label} ▾")
         self.locked = False
@@ -1306,6 +1567,83 @@ class LabWindow(QMainWindow):
 
     def finish(self, order_id: int, seen: dict | None = None):
         self._run(self.db.lab.finish, order_id, self.user, seen=seen)
+
+    # ------------------------------------------------------------------ material for an outside laboratory
+    def _shown(self, order_id: int, status: str, seen: dict | None = None) -> dict | None:
+        """The order as it is now, for a dialog of its card – or None after the user was told that the card on
+        the screen was out of date (someone else was faster)."""
+        try:
+            o = self.db.lab.get(order_id)
+        except storage.Errors:
+            self._db_away()
+            return None
+        held = lambda x: (x.get("taken_by"), x.get("taken_at"))      # noqa: E731
+        if o is None or o["status"] != status or (seen is not None and held(seen) != held(o)):
+            self.reload(force=True)
+            QMessageBox.information(self, "Laboratorija", "Narudžbenica više ne postoji." if o is None else
+                                    f"Kartica je u međuvremenu promenjena – sada je: {L.state_text(o)}.")
+            return None
+        return o
+
+    def _ask(self, dialog, save) -> bool:
+        """Shows the dialog until the register takes what was entered (save(dialog.values())) or the user gives
+        up. A refusal – e.g. a day before the material was sent – is shown and the dialog comes back with what was
+        typed; a card that someone else changed meanwhile closes it. True when it was saved."""
+        saved = False
+        while dialog.exec():
+            if not self.can_act:                      # the board locked itself meanwhile
+                QMessageBox.information(self, "Laboratorija", "Tabla je zaključana, pa izmena nije sačuvana. "
+                                                              "Prijavite se i ponovite.")
+                break
+            try:
+                save(dialog.values())
+                saved = True
+                break
+            except L.LabConflict as e:
+                QMessageBox.information(self, "Laboratorija", str(e))
+                break
+            except L.LabError as e:
+                QMessageBox.warning(self, "Laboratorija", str(e))
+            except storage.Errors:
+                self._db_away()
+        self.reload(force=True)
+        return saved
+
+    def send_out(self, order_id: int, seen: dict | None = None):
+        """„Poslato…” on a send-out that waits in „Naručene”."""
+        if not self.can_act:
+            return
+        o = self._shown(order_id, "ordered")
+        if o is None:
+            return
+        try:
+            places = [i["name"] for i in self.db.lab.sendout_items(o["lab"], "dest")]
+        except storage.Errors:
+            self._db_away()
+            return
+        self._ask(SentDialog(o, places, self), lambda v: self.db.lab.send_out(order_id, self.user, **v))
+
+    def result_arrived(self, order_id: int, seen: dict | None = None):
+        """„Rezultat stigao…” on a send-out that waits for its answer."""
+        if not self.can_act:
+            return
+        o = self._shown(order_id, "working", seen)
+        if o is not None:
+            self._ask(ResultDialog(o, self), lambda v: self.db.lab.result_arrived(order_id, self.user, seen=o, **v))
+
+    def correct_result(self, order_id: int, seen: dict | None = None):
+        """„Ispravi rezultat…” on a finished send-out."""
+        if not self.can_act:
+            return
+        o = self._shown(order_id, "done")
+        if o is not None:
+            self._ask(ResultDialog(o, self, correcting=True),
+                      lambda v: self.db.lab.correct_result(order_id, self.user, expected_rev=o["rev"], **v))
+
+    def show_sendout_lists(self):
+        if self.can_act:
+            SendoutListsDialog(self.db, self.user, self.scope, self).exec()
+            self.reload(force=True)
 
     def give_back(self, order_id: int, seen: dict | None = None):
         self._run(self.db.lab.give_back, order_id, self.user, seen=seen)

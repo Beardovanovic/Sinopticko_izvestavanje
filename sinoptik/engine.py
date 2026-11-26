@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import Any
 
 from . import calculators
+from . import case_sections
 
 CHOICE, MULTI, TEXT, NUMBER, HEADER = "choice", "multi", "text", "number", "header"
 
@@ -275,6 +276,7 @@ class Protocol:
             lines.append(f"{row['label']}{row.get('sep', ': ')}{value}")
             if row.get("note"):
                 lines.append(f"  Napomena: {row['note']}")
+        lines += case_sections.lines(answers)        # v0.38: what belongs to the case, the same for every protocol
         if self.summary:
             s = calculators.SUMMARIES[self.summary](self, answers)
             if s:

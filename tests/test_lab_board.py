@@ -1316,13 +1316,15 @@ def test_services_dialog_lists_every_analysis(lab, qapp, said):
     rows = [tuple(d.table.item(i, j).text() for j in range(4)) for i in range(d.table.rowCount())]
     assert [d.table.horizontalHeaderItem(j).text() for j in range(4)] == ["Analiza", "Laboratorija", "Lekar upisuje",
                                                                           "U ponudi"]
-    assert len(rows) == len(L.SEED_SERVICES) == 9
+    assert len(L.SEED_SERVICES) == 9 and len(rows) == 11                 # and „Spoljna laboratorija” for each (v0.38)
     assert rows[0] == ("Imunohistohemija", "Imunolab", "kalup i antitela", "da")
     assert ("Kalup(i) na uvid", "Imunolab", "kalup", "da") in rows
     assert ("Kalup(i) na uvid", "Histolab", "kalup", "da") in rows
     assert ("Dodatno sečenje – n nivoa (dubine na po 50 µm)", "Histolab", "kalup i broj nivoa", "da") in rows
     assert ("Doneti rezervu nnnn/yy na uvid", "Histolab", "broj slučaja (rezerva)", "da") in rows
-    assert [r[1] for r in rows] == ["Imunolab"] * 3 + ["Histolab"] * 6   # Imunolab first
+    assert [r[1] for r in rows] == ["Imunolab"] * 4 + ["Histolab"] * 7   # Imunolab first
+    sendout = ("Spoljna laboratorija", "kalup, šta se šalje, odredište i traženu analizu", "da")
+    assert rows[3] == (sendout[0], "Imunolab", *sendout[1:]) and rows[10] == (sendout[0], "Histolab", *sendout[1:])
     # an analysis taken out of the offer is still listed, as not on offer
     db.lab.set_service_active(S.services(db)[S.LEVELS], False, u["his"])
     d.refresh()

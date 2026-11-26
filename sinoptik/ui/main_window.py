@@ -28,6 +28,7 @@ from .. import photos as photo_files
 from .slides import IndexJob, SlideFolderDialog, SlidePanel, UnassignedDialog, ask_reassign, _IndexSignals
 from .. import slides as slide_files
 from .. import lab as lab_register
+from .. import case_sections
 from .auth_dialogs import BackupDialog, ChangePasswordDialog, LoginDialog, UsersDialog, confirm_password
 from .lab_orders import LabOrderPanel
 
@@ -745,9 +746,10 @@ class MainWindow(QMainWindow):
             self.f_protocol.setCurrentIndex(idx)
             return False
         self.settings.setValue("last_protocol", self.f_protocol.currentData(Qt.UserRole))
-        self.answers = self._default_answers()
+        kept = case_sections.kept(self.answers)      # results of the laboratory belong to the case (v0.38)
+        self.answers = {**self._default_answers(), **kept}
         self._set_form()
-        self.dirty = has_data
+        self.dirty = has_data or (self.dirty and bool(kept))
         return True
 
     def save(self, status="draft") -> bool:
@@ -1017,11 +1019,13 @@ class MainWindow(QMainWindow):
         self.refresh_case_list()
         self.update_preview()
 
-    def add_addendum(self):
+    def add_addendum(self, *, text: str = ""):
+        """text: what the addendum starts with – a result of the laboratory that came after signing (v0.38)."""
         if self.case_id is None or self.status != "final" or not self.can("finalize"):
             return
         from .addenda import AddendumDialog
-        d = AddendumDialog(self.case_row.get("addenda_count", 0) + 1, self, self.protocols, self.protocol.id)
+        d = AddendumDialog(self.case_row.get("addenda_count", 0) + 1, self, self.protocols, self.protocol.id,
+                           text=text)
         if not d.exec():
             return
         if self.user is not None and not confirm_password(self, self.db.users, self.user,
@@ -1415,6 +1419,24 @@ class MainWindow(QMainWindow):
             e.accept()
         else:
             e.ignore()
+
+    # ------------------------------------------------------------ results of the laboratory in the report (v0.38)
+    def report_editable(self) -> bool:
+        """Whether the report of the open case can be changed now: not signed, not held by a colleague."""
+        return self.status != "final" and self.lock_holder is None and self.can("edit")
+
+    def set_case_section(self, key: str, value) -> None:
+        """A section that belongs to the case (case_sections) is written into its answers, or taken out when
+        the value is empty. It is saved with the case, as the answers of the form are."""
+        if not self.report_editable():
+            return
+        if value:
+            self.answers[key] = value
+        else:
+            self.answers.pop(key, None)
+        self.dirty = True
+        self._update_title()
+        self.update_preview()
 
     # ------------------------------------------------------------ laboratory orders (v0.34)
     def lab_case(self) -> dict | None:

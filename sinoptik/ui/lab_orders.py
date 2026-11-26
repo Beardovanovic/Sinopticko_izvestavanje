@@ -5,6 +5,11 @@ of analyses, what the chosen analysis needs (block, number of levels, the case w
 antibodies numbered 1 to 100) and, on the right, the orders of the open case with their state and predicted time.
 A pathologist sends an order; a resident proposes one, and the laboratory gets it when the pathologist confirms.
 
+Material for a laboratory outside the hospital (v0.38) is ordered in the same strip: the analysis „Spoljna
+laboratorija” of either laboratory asks for the block, what is sent, the analysis that is wanted and (if known)
+where it goes. When the answer is in, its row offers „U nalaz…”: the result becomes a line of the report's
+section „Rezultati spoljnih laboratorija” (ReportSectionDialog), or an addendum when the report is signed.
+
 LabOverviewDialog lists all of one's orders („Laboratorija” in the toolbar), LabRegistryDialog shows the
 laboratory register and exports it to Excel, LabPrintersDialog holds the network printers of the laboratories.
 """
@@ -17,13 +22,15 @@ from PySide6.QtCore import QDate, Qt, QTimer, Signal
 from PySide6.QtGui import QBrush, QColor, QFont, QStandardItem, QStandardItemModel, QTextDocument
 from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QComboBox, QCompleter, QDateEdit, QDialog, QFileDialog,
                                QFormLayout, QFrame, QGridLayout, QGroupBox, QHBoxLayout, QHeaderView, QInputDialog,
-                               QLabel, QLineEdit, QMessageBox, QPushButton, QScrollArea, QSizePolicy, QSpinBox,
-                               QTableWidget, QTableWidgetItem, QToolButton, QVBoxLayout, QWidget)
+                               QLabel, QLineEdit, QMessageBox, QPlainTextEdit, QPushButton, QScrollArea,
+                               QSizePolicy, QSpinBox, QTableWidget, QTableWidgetItem, QToolButton, QVBoxLayout,
+                               QWidget)
 
+from .. import case_sections as CS
 from .. import lab as L
 from .. import storage
 from ..auth import sees_case
-from .lab_window import DB_AWAY, PlainDialog
+from .lab_window import DB_AWAY, PlainDialog, ResultDialog
 
 REFRESH_MS = 20_000
 PRINTER_KEYS = {"imuno": "lab_printer_imuno", "histo": "lab_printer_histo"}    # db.setting and QSettings
@@ -31,7 +38,14 @@ IN_LAB = {"imuno": "u Imunolabu", "histo": "u Histolabu"}
 STATE_COLOR = {"proposed": "#8a4b00", "ordered": "#5c5200", "working": "#1f5fbf", "done": "#1e7b34",
                "impossible": "#b3261e", "rejected": "#b3261e", "cancelled": "#6b7785"}
 STATE_SHORT = (("proposed", "čeka potvrdu patologa"), ("ordered", "naručeno"), ("working", "u radu"),
-               ("done", "završeno"), ("impossible", "nije moguće"))
+               ("sent", "poslato, čeka se rezultat"), ("done", "završeno"), ("impossible", "nije moguće"))
+READ_ONLY = "Slučaj je sada otvoren samo za čitanje, pa se nalaz ne može menjati."
+SIGNED = ("Izveštaj je potpisan, pa se ovaj odeljak više ne menja. Naknadni rezultat dodajete kao dodatak (dugme "
+          "„U nalaz…”), a potpisani tekst menjate preko „Izmeni izveštaj”.")
+CORRECTED_DRAFT = ("Rezultat je ispravljen u evidenciji laboratorije, a raniji tekst je već u nalazu, u odeljku "
+                   "„Rezultati spoljnih laboratorija”. Ispravite ga i tamo: dugme „Spoljne laboratorije u nalazu…”.")
+CORRECTED_SIGNED = ("Rezultat je ispravljen u evidenciji laboratorije, a raniji tekst je već u potpisanom izveštaju, "
+                    "koji se ne menja sam. Ispravljeni rezultat dodajte dugmetom „U nalaz…”, kao dodatak.")
 STRIP_STYLE = """
 QFrame#labStrip { background: #f3f7fd; border: 1px solid #9db7dd; border-radius: 6px; }
 QFrame#labTrack { background: #ffffff; border: 1px solid #c8d3e0; border-radius: 4px; }
@@ -91,11 +105,25 @@ def print_order(order: dict, name: str = "", printer=None) -> None:
     print_html(L.order_html(order), name, printer)
 
 
-def order_summary(case_number: str, analysis: str, block: str = "") -> str:
-    """What is about to be sent, confirmed or cancelled – in the question the doctor answers."""
+def order_summary(case_number: str, analysis: str, block: str = "", more: str = "") -> str:
+    """What is about to be sent, confirmed or cancelled – in the question the doctor answers. more: what else
+    the order says (a send-out: what is sent and where)."""
     if len(analysis) > 320:                          # 100 antibodies do not fit a question
         analysis = analysis[:320].rsplit(",", 1)[0] + " …"
-    return f"Slučaj {case_number or '?'} · {analysis}" + (f" · kalup {block}" if block else "")
+    return (f"Slučaj {case_number or '?'} · {analysis}" + (f" · kalup {block}" if block else "")
+            + (f" · {more}" if more else ""))
+
+
+def order_line(order: dict) -> str:
+    """An order that is in the register, in the question about it (confirm, reject, cancel)."""
+    return order_summary(order["case_number"], L.analysis_text(order), order.get("block") or "",
+                         L.sendout_text(order) if order.get("kind") == "sendout" else "")
+
+
+def short_text(text: str, most: int = 160) -> str:
+    """A text of several lines in one, cut at a word when it is long (the whole text is in the tooltip)."""
+    text = " ".join((text or "").split())
+    return text if len(text) <= most else text[:most].rsplit(" ", 1)[0] + " …"
 
 
 def ask_send(parent, lab: str, name: str, settings=None, what: str = "") -> str | None:
@@ -174,8 +202,7 @@ class LabDesk:
 
     def confirm(self, order: dict) -> bool:
         """A pathologist confirms a resident's proposal – from then on it is with the laboratory."""
-        choice = self.choice(order["lab"], order_summary(order["case_number"], L.analysis_text(order),
-                                                         order.get("block") or ""))
+        choice = self.choice(order["lab"], order_line(order))
         if choice is None:
             return False
         mine = self.user is not None and self.user.role == "pathologist"
@@ -188,7 +215,7 @@ class LabDesk:
         return True
 
     def reject(self, order: dict) -> bool:
-        what = order_summary(order["case_number"], L.analysis_text(order), order.get("block") or "")
+        what = order_line(order)
         reason, ok = QInputDialog.getText(self.win, "Odbij predlog",
                                           f"{what}\n\nRazlog (vidi ga lekar koji je predložio), može i prazno:")
         if not ok:
@@ -200,13 +227,48 @@ class LabDesk:
 
     def cancel(self, order: dict) -> bool:
         what = "predlog" if order["status"] == "proposed" else "narudžbenicu"
-        text = order_summary(order["case_number"], L.analysis_text(order), order.get("block") or "")
+        text = order_line(order)
         if QMessageBox.question(self.win, "Otkaži", f"Otkazati {what}?\n\n{text}") != QMessageBox.Yes:
             return False
         if not self.run(self.db.lab.cancel, order["id"], self.user)[0]:
             return False
         self.say("Otkazano.")
         return True
+
+    def result(self, order: dict, correcting: bool = False) -> bool:
+        """„Rezultat stigao…” on a send-out that waits for its answer, or (correcting) „Ispravi…” on one whose
+        result is written: the doctor's side of what the laboratory does on its board. The dialog comes back
+        with what was typed when the register refuses it (e.g. a day before the material was sent). True when
+        the result was written (a correction that changed nothing is not one)."""
+        ok, o = self.run(self.db.lab.get, order["id"])
+        if not ok:
+            return False
+        if o is None or o["status"] != ("done" if correcting else "working"):
+            self.warn("Narudžbenica više ne postoji." if o is None else
+                      f"Narudžbenica je u međuvremenu promenjena – sada je: {L.state_text(o)}.")
+            return False
+        d = ResultDialog(o, self.win, correcting=correcting)
+        while d.exec():
+            changed = True
+            try:
+                if correcting:
+                    changed = self.db.lab.correct_result(o["id"], self.user, expected_rev=o["rev"], **d.values())
+                else:
+                    self.db.lab.result_arrived(o["id"], self.user, seen=o, **d.values())
+            except L.LabConflict as e:               # the laboratory was faster: its entry stays
+                self.warn(str(e))
+                return False
+            except L.LabError as e:
+                self.warn(str(e))
+                continue
+            except storage.Errors:
+                self.warn(DB_AWAY)
+                continue
+            if changed:
+                self.say("Rezultat je ispravljen." if correcting else
+                         "Rezultat je upisan. U nalaz ga prenosite dugmetom „U nalaz…”.")
+            return changed
+        return False
 
 
 # ---------------------------------------------------------------- antibodies 1 … 100
@@ -513,6 +575,28 @@ class LabOrderPanel(QFrame):
             row.addWidget(w)
         row.addStretch(1)
         left.addLayout(row)
+        self.sendout_row = QWidget()                 # what a send-out asks for besides the block
+        sr = QHBoxLayout(self.sendout_row)
+        sr.setContentsMargins(0, 0, 0, 0)
+        self.send_blocks = QCheckBox("kalup(i)")
+        self.send_slides = QCheckBox("pločice")
+        self.request = QComboBox()
+        self.request.setToolTip("Analiza koja se traži od spoljne laboratorije: izaberite sa spiska laboratorije ili "
+                                "upišite")
+        self.dest = QComboBox()
+        self.dest.setToolTip("Kome se materijal šalje: izaberite sa spiska laboratorije ili upišite. Može da ostane "
+                             "prazno – tada odredište upisuje laboratorija kada materijal pošalje.")
+        for combo, width, hint in ((self.request, 200, "npr. EGFR"), (self.dest, 260, "ako znate; inače laboratorija")):
+            combo.setEditable(True)
+            combo.setInsertPolicy(QComboBox.NoInsert)
+            combo.setMinimumWidth(width)
+            combo.lineEdit().setMaxLength(L.MAX_SENDOUT_TEXT)
+            combo.lineEdit().setPlaceholderText(hint)
+        for w in (QLabel("Šalje se:"), self.send_blocks, self.send_slides, QLabel("Tražena analiza:"), self.request,
+                  QLabel("Odredište:"), self.dest):
+            sr.addWidget(w)
+        sr.addStretch(1)
+        left.addWidget(self.sendout_row)
         self.grid = AntibodyGrid()
         self.grid_area = QScrollArea()
         self.grid_area.setWidgetResizable(True)
@@ -534,7 +618,16 @@ class LabOrderPanel(QFrame):
         tl = QVBoxLayout(track)
         tl.setContentsMargins(8, 4, 8, 4)
         tl.setSpacing(2)
-        tl.addWidget(QLabel("<b>Narudžbenice ovog slučaja</b>"))
+        th = QHBoxLayout()
+        th.addWidget(QLabel("<b>Narudžbenice ovog slučaja</b>"))
+        th.addStretch(1)
+        self.section_btn = QPushButton("Spoljne laboratorije u nalazu…")
+        self.section_btn.setObjectName("labSmall")
+        self.section_btn.setToolTip("Odeljak „Rezultati spoljnih laboratorija” ovog nalaza: izmena ili uklanjanje")
+        self.section_btn.clicked.connect(lambda _=False: self.edit_section())
+        self.section_btn.hide()
+        th.addWidget(self.section_btn)
+        tl.addLayout(th)
         self.track_area = QScrollArea()
         self.track_area.setWidgetResizable(True)
         self.track_area.setFrameShape(QFrame.NoFrame)
@@ -594,9 +687,12 @@ class LabOrderPanel(QFrame):
     def _service_changed(self, _i=None):
         s = self.service.currentData()
         kind = s["kind"] if s else None
-        block = kind in ("plain", "antibodies", "levels")
+        block = kind in ("plain", "antibodies", "levels", "sendout")
         for w in (self.block_label, self.block):
             w.setVisible(block)
+        self.sendout_row.setVisible(kind == "sendout")
+        if kind == "sendout":
+            self._load_sendout_lists()
         for w in (self.levels_label, self.levels):
             w.setVisible(kind == "levels")
         for w in (self.reserve_label, self.reserve):
@@ -620,15 +716,46 @@ class LabOrderPanel(QFrame):
         self.note.setText(
             "Antitelo koje nije dostupno ili mu je istekao rok je sivo u spisku, a „(pri kraju)” znači da reagensa "
             "ima još malo. Kucanjem se spisak sužava, a „+” dodaje sledeće antitelo." if kind == "antibodies" else
-            "Dubine su na po 50 µm." if kind == "levels" else "")
+            "Dubine su na po 50 µm." if kind == "levels" else
+            f"Materijal šalje {L.LABS[s['lab']]} i upisuje kada je poslat i kada je rezultat stigao. Rezultat "
+            "zatim vidite ovde i prenosite ga u nalaz." if kind == "sendout" else "")
         self.note.setVisible(bool(self.note.text()))
+
+    def _load_sendout_lists(self):
+        """The two lists of the laboratory the send-out goes through; what is typed in the fields stays."""
+        s = self.service.currentData()
+        if not s or s["kind"] != "sendout":
+            return
+        try:
+            items = self.db.lab.sendout_items(s["lab"])
+        except Exception:  # noqa: BLE001 - the share is away for a moment: the old lists stay
+            return
+        for combo, kind in ((self.request, "request"), (self.dest, "dest")):
+            names = [i["name"] for i in items if i["kind"] == kind]
+            if names == [combo.itemText(i) for i in range(combo.count())]:
+                continue
+            text = combo.currentText()
+            combo.blockSignals(True)
+            combo.clear()
+            combo.addItems(names)
+            combo.setCurrentIndex(-1)
+            combo.setEditText(text)
+            combo.blockSignals(False)
+
+    def _material(self) -> str:
+        blocks, slides = self.send_blocks.isChecked(), self.send_slides.isChecked()
+        return "both" if blocks and slides else "blocks" if blocks else "slides" if slides else ""
 
     def _fields(self, s: dict) -> dict:
         kind = s["kind"]
-        return {"block": self.block.text() if kind != "reserve" else "",
-                "antibodies": self.grid.picked() if kind == "antibodies" else (),
-                "levels": self.levels.value() if kind == "levels" else None,
-                "reserve": self.reserve.text() if kind == "reserve" else ""}
+        fields = {"block": self.block.text() if kind != "reserve" else "",
+                  "antibodies": self.grid.picked() if kind == "antibodies" else (),
+                  "levels": self.levels.value() if kind == "levels" else None,
+                  "reserve": self.reserve.text() if kind == "reserve" else ""}
+        if kind == "sendout":
+            fields.update(dest=self.dest.currentText(), material=self._material(),
+                          request=self.request.currentText())
+        return fields
 
     def reset_form(self):
         was_editing, self.editing = self.editing is not None, None
@@ -638,6 +765,11 @@ class LabOrderPanel(QFrame):
         self.reserve.clear()
         self.levels.setValue(3)
         self.grid.reset()
+        for box in (self.send_blocks, self.send_slides):
+            box.setChecked(False)
+        for combo in (self.request, self.dest):
+            combo.setCurrentIndex(-1)
+            combo.setEditText("")
         self.service.setCurrentIndex(0)
         self._service_changed()
         if was_editing:
@@ -646,9 +778,13 @@ class LabOrderPanel(QFrame):
     def _summary(self, s: dict, fields: dict, case_number: str) -> str:
         """The order as it is about to go, for the question at sending."""
         names = {a["id"]: a["name"] for a in self.grid.items}
+        tidy = lambda v: " ".join((v or "").split())      # noqa: E731
         order = {"service": s["name"], "kind": s["kind"], "levels": fields["levels"], "reserve": fields["reserve"],
-                 "antibodies": [{"n": i, "name": names.get(a, "?")} for i, a in enumerate(fields["antibodies"], 1)]}
-        return order_summary(case_number, L.analysis_text(order), " ".join((fields["block"] or "").split()))
+                 "antibodies": [{"n": i, "name": names.get(a, "?")} for i, a in enumerate(fields["antibodies"], 1)],
+                 "request": tidy(fields.get("request")), "material": fields.get("material"),
+                 "dest": tidy(fields.get("dest"))}
+        return order_summary(case_number, L.analysis_text(order), tidy(fields["block"]),
+                             L.sendout_text(order) if s["kind"] == "sendout" else "")
 
     # ------------------------------------------------------------------ sending
     def send(self):
@@ -717,6 +853,11 @@ class LabOrderPanel(QFrame):
         self._service_changed()
         if order["kind"] == "antibodies":
             self.grid.set_picked(order.get("antibodies") or [])
+        elif order["kind"] == "sendout":
+            self.send_blocks.setChecked(order.get("material") in ("blocks", "both"))
+            self.send_slides.setChecked(order.get("material") in ("slides", "both"))
+            self.request.setEditText(order.get("request") or "")
+            self.dest.setEditText(order.get("dest") or "")
         self.back_btn.show()
         self._fill_track()                           # the row of this proposal waits without its buttons
 
@@ -772,6 +913,8 @@ class LabOrderPanel(QFrame):
                 self.desk.say("Analiza koju ste izabrali više nije u ponudi laboratorije.")
         elif s and s["kind"] == "antibodies":
             self._load_antibodies()
+        elif s and s["kind"] == "sendout":
+            self._load_sendout_lists()
 
     def _fill_track(self):
         while self.track_lay.count():
@@ -779,8 +922,11 @@ class LabOrderPanel(QFrame):
             if w is not None:
                 w.setParent(None)
                 w.deleteLater()
-        count = {k: sum(1 for o in self.orders if o["status"] == k) for k, _t in STATE_SHORT}
+        # a send-out that left the hospital is not „u radu” in the laboratory: it waits for the answer
+        states = ["sent" if o["status"] == "working" and o["kind"] == "sendout" else o["status"] for o in self.orders]
+        count = {k: states.count(k) for k, _t in STATE_SHORT}
         parts = [f"{count[k]} {t}" for k, t in STATE_SHORT if count[k]]
+        self.section_btn.setVisible(bool(CS.sendout_text(self.win.answers)))
         self.summary.setText("Narudžbenice ovog slučaja: " + " · ".join(parts) if parts else "")
         if not self.orders:
             empty = QLabel("Za ovaj slučaj još nema narudžbenica." if self.case_id is not None
@@ -791,8 +937,10 @@ class LabOrderPanel(QFrame):
         for o in self.orders:
             self.track_lay.addWidget(self._order_row(o))
         self.track_lay.addStretch(1)
-        # the strip stays low: room for two orders, the rest scrolls (more show while antibodies are chosen)
-        self.track_area.setMinimumHeight(min(len(self.orders), 2) * 38 if self.orders else 22)
+        # the strip stays low: room for two orders, the rest scrolls (more show while antibodies are chosen).
+        # A send-out says more (what goes where, and then its result), so its row counts as two.
+        units = sum(2 if o["kind"] == "sendout" else 1 for o in self.orders[:2])
+        self.track_area.setMinimumHeight(min(units, 3) * 38 if self.orders else 22)
 
     def _order_row(self, o: dict) -> QWidget:
         w = QWidget()
@@ -800,12 +948,15 @@ class LabOrderPanel(QFrame):
         h.setContentsMargins(0, 0, 0, 0)
         h.setSpacing(4)
         block = f" · kalup {esc(o['block'])}" if o.get("block") else ""
+        sendout = o["kind"] == "sendout"
+        tail = (f" · {L.sendout_text(o)}" if L.sendout_text(o) else "") if sendout else _antibody_tail(o)
+        result = (o.get("result") or "") if sendout and o["status"] == "done" else ""
         text = QLabel(f"{esc(L.LABS.get(o['lab'], o['lab']))} · <b>{esc(L.analysis_text(o, antibodies=False))}</b>"
-                      f"{block}{esc(_antibody_tail(o))}<br><span style='color:{STATE_COLOR.get(o['status'], '#333')}'>"
-                      f"{esc(L.state_text(o))}</span>")
+                      f"{block}{esc(tail)}<br><span style='color:{STATE_COLOR.get(o['status'], '#333')}'>"
+                      f"{esc(L.state_text(o))}</span>" + (f"<br>{esc(short_text(result))}" if result else ""))
         text.setWordWrap(True)
         text.setTextInteractionFlags(Qt.TextSelectableByMouse)
-        text.setToolTip(L.analysis_text(o))
+        text.setToolTip(L.analysis_text(o) + (f"\n\n{result}" if result else ""))
         h.addWidget(text, 1)
 
         def button(label, slot, tip=""):
@@ -831,7 +982,71 @@ class LabOrderPanel(QFrame):
                 button("Povuci", self._cancel, "Povlačite svoj predlog")
         elif o["status"] == "ordered" and L.may_cancel(u, o):
             button("Otkaži", self._cancel, "Dok laboratorija nije preuzela karticu")
+        elif sendout and o["status"] == "working" and self._records(o):
+            button("Rezultat stigao…", self._result,
+                   "Odgovor spoljne laboratorije je stigao: upisujete datum i rezultat ukratko")
+        elif result:
+            button("U nalaz…", self._to_report, "Rezultat ide u nalaz: u odeljak „Rezultati spoljnih laboratorija”, "
+                                                "a kod potpisanog izveštaja kao dodatak")
+            if self._records(o):
+                button("Ispravi…", self._correct, "Ako su rezultat ili datum pogrešno upisani")
         return w
+
+    def _records(self, o: dict) -> bool:
+        """Whether the signed-in doctor writes down the result of this send-out (the pathologist of the case)."""
+        try:
+            return self.db.lab.records_result(self.user, o)
+        except Exception:  # noqa: BLE001 - the share is away for a moment: the next refresh asks again
+            return False
+
+    def _result(self, o: dict):
+        self._after(self.desk.result(o))
+
+    def _correct(self, o: dict):
+        before = L.sendout_report_line(o)            # the line „U nalaz…” has offered until now
+        done = self.desk.result(o, correcting=True)
+        self._after(done)
+        try:
+            carried = done and before in self.win.report_text()
+        except Exception:  # noqa: BLE001 - the report cannot be read now: nothing to compare with
+            carried = False
+        if carried:                                  # a report never follows the register by itself
+            QMessageBox.information(self.win, "Ispravka rezultata", CORRECTED_SIGNED if self.win.status == "final"
+                                    else CORRECTED_DRAFT)
+
+    # ------------------------------------------------------------------ the result of a send-out in the report
+    def _to_report(self, o: dict):
+        """„U nalaz…”: the result becomes a line of the section „Rezultati spoljnih laboratorija” of the open
+        report – the pathologist sees the section and changes it before it is saved. A signed report is never
+        changed: there the line is offered as the text of an addendum."""
+        win, line = self.win, L.sendout_report_line(o)
+        if win.status != "final":
+            self.edit_section(line)
+            return
+        if not win.can("finalize"):
+            self.desk.warn("Izveštaj je potpisan. Rezultat u nalaz dodaje patolog, kao dodatak.")
+            return
+        if line in win.report_text() and QMessageBox.question(
+                win, "U nalaz", "Ovaj rezultat je već u nalazu. Dodati ga ponovo, kao dodatak?") != QMessageBox.Yes:
+            return
+        win.add_addendum(text=line)
+
+    def edit_section(self, line: str = ""):
+        """The section „Rezultati spoljnih laboratorija” of the open report as text, with `line` added at its
+        end (once: a line that is already there is not repeated). Saved empty, the section leaves the report."""
+        win = self.win
+        if not win.report_editable():
+            self.desk.warn(SIGNED if win.status == "final" else READ_ONLY)
+            return
+        before = CS.sendout_text(win.answers)
+        d = ReportSectionDialog(CS.with_line(before, line), win,
+                                added=bool(line) and line not in before, known=bool(line) and line in before)
+        if d.exec() and d.text() != before:
+            win.set_case_section(CS.SENDOUT_KEY, d.text())
+            self.desk.say("Odeljak „Rezultati spoljnih laboratorija” je u nalazu. Sačuvajte slučaj (Ctrl+S)."
+                          if d.text() else "Odeljak „Rezultati spoljnih laboratorija” je uklonjen iz nalaza. "
+                                           "Sačuvajte slučaj (Ctrl+S).")
+        self.section_btn.setVisible(bool(CS.sendout_text(win.answers)))
 
     def _after(self, done: bool):
         self.reload(force=True)
@@ -844,6 +1059,41 @@ class LabOrderPanel(QFrame):
 
     def _cancel(self, o: dict):
         self._after(self.desk.cancel(o))
+
+
+class ReportSectionDialog(QDialog):
+    """The section „Rezultati spoljnih laboratorija” of a report that is not signed yet, as plain text. The
+    pathologist changes it as he likes; saved empty, the section leaves the report. added: a result was just put
+    at the end of the text; known: the result that was asked for is already in it."""
+
+    def __init__(self, text: str, parent=None, added: bool = False, known: bool = False):
+        super().__init__(parent)
+        self.setWindowTitle("Rezultati spoljnih laboratorija u nalazu")
+        self.resize(760, 380)
+        lay = QVBoxLayout(self)
+        hint = QLabel(("Rezultat je dodat na kraj teksta. " if added else
+                       "Ovaj rezultat je već u odeljku, pa nije dodat ponovo. " if known else "")
+                      + "Tekst ide u nalaz kao odeljak „Rezultati spoljnih laboratorija”, posle odeljaka protokola. "
+                        "Menjajte ga po potrebi; prazan tekst uklanja odeljak iz nalaza.")
+        hint.setObjectName("hint")
+        hint.setWordWrap(True)
+        lay.addWidget(hint)
+        self.edit = QPlainTextEdit(text)
+        self.edit.setTabChangesFocus(True)
+        lay.addWidget(self.edit, 1)
+        row = QHBoxLayout()
+        row.addStretch(1)
+        self.ok = QPushButton("Sačuvaj u nalaz")
+        self.ok.setDefault(True)
+        self.ok.clicked.connect(self.accept)
+        back = QPushButton("Odustani")
+        back.clicked.connect(self.reject)
+        row.addWidget(self.ok)
+        row.addWidget(back)
+        lay.addLayout(row)
+
+    def text(self) -> str:
+        return CS.clean_text(self.edit.toPlainText())
 
 
 def _antibody_tail(o: dict) -> str:
@@ -952,6 +1202,8 @@ class LabOverviewDialog(PlainDialog):
                     it.setForeground(QBrush(QColor(STATE_COLOR.get(o["status"], "#333333"))))
                 if j == 3:
                     it.setToolTip(v)
+                if j == 5 and o.get("result"):       # a send-out whose answer is in: the result itself
+                    it.setToolTip(o["result"])
                 self.table.setItem(i, j, it)
             if o["id"] == keep:
                 self.table.selectRow(i)
@@ -1037,8 +1289,9 @@ class LabRegistryDialog(PlainDialog):
         self.b_export.clicked.connect(self.export)
         row.addWidget(self.b_export)
         note = QLabel("Jedan red po narudžbenici. Kolone: slučaj, po jedna za svaku analizu, podaci sa kartica, "
-                      "i na kraju po jedna za svako antitelo. U Excelu je i list „Antitela”: po jedan red za svako "
-                      "antitelo narudžbenice, sa klonom i lotom kojim je urađeno.")
+                      "podaci o slanju u spoljnu laboratoriju (odredište, šta je poslato, tražena analiza, datumi i "
+                      "rezultat) i na kraju po jedna za svako antitelo. U Excelu je i list „Antitela”: po jedan red "
+                      "za svako antitelo narudžbenice, sa klonom i lotom kojim je urađeno.")
         note.setWordWrap(True)
         note.setObjectName("hint")
         row.addWidget(note, 1)

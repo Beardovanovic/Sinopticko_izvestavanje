@@ -339,12 +339,14 @@ def test_grid_enter_in_the_last_filled_menu_adds_the_next(grids, qapp):
 
 
 # ================================================================ the strip: menu and fields (R8, R19)
-def test_strip_menu_lists_all_nine_analyses_with_the_laboratory_imunolab_first(lab, strips):
+def test_strip_menu_lists_all_analyses_with_the_laboratory_imunolab_first(lab, strips):
     db, u = lab
     p = strips(db, u["pat"], S.new_case(db, u["pat"]))
     assert p.service.itemText(0) == "— izaberite analizu —" and p.service.currentIndex() == 0
     labels = [p.service.itemText(i) for i in range(p.service.count()) if p.service.itemData(i)]
-    assert labels == [f"{L.LABS[lab_]} · {name}" for lab_, name, _k in L.SEED_SERVICES]
+    seed = [f"{L.LABS[lab_]} · {name}" for lab_, name, _k in L.SEED_SERVICES]
+    # the nine analyses of the specification and, since v0.38, „Spoljna laboratorija” last for each laboratory
+    assert labels == seed[:3] + ["Imunolab · Spoljna laboratorija"] + seed[3:] + ["Histolab · Spoljna laboratorija"]
     assert labels[0] == "Imunolab · Imunohistohemija"
     assert "Imunolab · Kalup(i) na uvid" in labels and "Histolab · Kalup(i) na uvid" in labels
 

@@ -15,7 +15,8 @@ from sinoptik.auth import PERMISSIONS, AuthError
 from sinoptik.db import SCHEMA_VERSION, CaseDB, organ_name
 from sinoptik.engine import load_all
 
-LAB_TABLES = {"lab_services", "lab_antibodies", "lab_orders", "lab_order_antibodies", "lab_log"}
+LAB_TABLES = {"lab_services", "lab_antibodies", "lab_orders", "lab_order_antibodies", "lab_log",
+              "lab_sendout_lists"}
 # R2, in this order, Imunolab first – with the kind of each (R10)
 NINE = [
     ("imuno", "Imunohistohemija", "antibodies"),
@@ -28,6 +29,9 @@ NINE = [
     ("histo", "Doneti rezervu nnnn/yy na uvid", "reserve"),
     ("histo", "Doneti rezervu nnnn/yy i spremiti kasetice", "reserve"),
 ]
+# v0.38: each laboratory also has „Spoljna laboratorija”, last in its part of the doctor's menu
+OFFER = NINE[:3] + [("imuno", "Spoljna laboratorija", "sendout")] + NINE[3:] + [("histo", "Spoljna laboratorija",
+                                                                                 "sendout")]
 H_VIEW = ("histo", S.BLOCK_VIEW)
 I_VIEW = ("imuno", S.BLOCK_VIEW)
 NATURAL = ["CD3", "CD10", "CD20", "CD56", "CK7", "CK20", "DOG1", "ER", "HER2", "Ki-67", "p40", "p63", "PR", "S100",
@@ -110,13 +114,13 @@ def test_new_database_is_schema_8_with_the_lab_tables(lab):
     assert "lab" in {r[1] for r in db.conn.execute("PRAGMA table_info(users)")}
 
 
-def test_new_database_offers_exactly_the_nine_analyses_in_order(lab):
+def test_new_database_offers_the_nine_analyses_and_the_send_outs_in_order(lab):
     db, _u = lab
-    assert [(s["lab"], s["name"], s["kind"]) for s in db.lab.services()] == NINE
-    assert list(L.SEED_SERVICES) == NINE
+    assert [(s["lab"], s["name"], s["kind"]) for s in db.lab.services()] == OFFER
+    assert list(L.SEED_SERVICES) == NINE and len(OFFER) == 11
     assert all(s["active"] for s in db.lab.services())
-    assert [s["name"] for s in db.lab.services("imuno")] == [n for lb, n, _k in NINE if lb == "imuno"]
-    assert [s["name"] for s in db.lab.services("histo")] == [n for lb, n, _k in NINE if lb == "histo"]
+    assert [s["name"] for s in db.lab.services("imuno")] == [n for lb, n, _k in OFFER if lb == "imuno"]
+    assert [s["name"] for s in db.lab.services("histo")] == [n for lb, n, _k in OFFER if lb == "histo"]
     assert db.lab.services("both") == db.lab.services() == db.lab.services(None)
     # the two analyses both laboratories do are two items of the doctor's menu
     labels = [L.service_label(s) for s in db.lab.services()]
@@ -147,7 +151,7 @@ def test_database_from_v033_is_upgraded_to_schema_8(base, protocols, tmp_path):
     try:
         assert db.conn.execute("PRAGMA user_version").fetchone()[0] == 8
         assert LAB_TABLES <= {r[0] for r in db.conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
-        assert [(s["lab"], s["name"], s["kind"]) for s in db.lab.services()] == NINE
+        assert [(s["lab"], s["name"], s["kind"]) for s in db.lab.services()] == OFFER
         assert list(tmp_path.glob("old_pre-v8_*.db"))                     # a copy stands beside it
         pat = db.users.get("pat")
         assert (pat.display, pat.role, pat.lab) == ("dr Petar Petrović", "pathologist", "")
@@ -164,7 +168,7 @@ def test_database_from_v033_is_upgraded_to_schema_8(base, protocols, tmp_path):
     db = CaseDB(tmp_path / "old.db", protocols)                           # ... and it survives the next start
     try:
         everything = db.lab.services(active_only=False)
-        assert len(everything) == 10                                      # nothing seeded twice
+        assert len(everything) == 12                                      # nothing seeded twice
         assert [(s["lab"], s["name"]) for s in everything].count(("histo", "Prekalupljivanje")) == 1
         assert ("histo", "Prekalupljivanje") not in {(s["lab"], s["name"]) for s in db.lab.services()}
         assert ("histo", "Bojenje po Gomoriju") in {(s["lab"], s["name"]) for s in db.lab.services()}
@@ -177,7 +181,7 @@ def test_reopening_a_new_database_seeds_nothing_twice(lab, protocols):
     db.lab.set_service_active(_service_id(db, S.IHC), False, u["admin"])
     db2 = CaseDB(db.path, protocols)
     try:
-        assert len(db2.lab.services(active_only=False)) == 9
+        assert len(db2.lab.services(active_only=False)) == 11
         assert not any(s["name"] == "Imunohistohemija" for s in db2.lab.services())
     finally:
         db2.conn.close()
@@ -384,7 +388,7 @@ def test_duplicate_of_a_removed_analysis_points_to_put_it_back(lab):
     with pytest.raises(L.LabError) as e:
         db.lab.add_service("PREKALUPLJIVANJE", "plain", "histo", u["his"])
     assert "Vrati u ponudu" in str(e.value) and "uklonjen" in str(e.value)
-    assert len(db.lab.services(active_only=False)) == 9
+    assert len(db.lab.services(active_only=False)) == 11
 
 
 # ---------------------------------------------------------------- R15: antibodies
@@ -1593,9 +1597,13 @@ def test_history_of_one_order_from_proposal_to_hand_over(lab):
 # ---------------------------------------------------------------- R6: the register
 def _analysis_columns():
     return ["Imunohistohemija", "Kalup(i) na uvid (Imunolab)", "Prekalupljivanje (Imunolab)",
+            "Spoljna laboratorija (Imunolab)",
             "Kalup(i) na uvid (Histolab)", "Prekalupljivanje (Histolab)", "Dodatno sečenje – nastaviti niz",
             "Dodatno sečenje – n nivoa (dubine na po 50 µm)", "Doneti rezervu nnnn/yy na uvid",
-            "Doneti rezervu nnnn/yy i spremiti kasetice"]
+            "Doneti rezervu nnnn/yy i spremiti kasetice", "Spoljna laboratorija (Histolab)"]
+
+
+SENDOUT_COLUMNS = ["Odredište", "Šalje se", "Tražena analiza", "Poslato", "Rezultat stigao", "Rezultat"]
 
 
 def test_registry_header_in_the_required_order(lab):
@@ -1604,17 +1612,18 @@ def test_registry_header_in_the_required_order(lab):
     header, rows = db.lab.registry()
     assert rows == []
     assert header[:5] == ["ID pacijenta", "PH broj", "Patolog", "Organ", "Kalup"]
-    assert header[5:14] == _analysis_columns()
+    assert header[5:16] == _analysis_columns()
     assert header[-len(NATURAL):] == NATURAL                            # the antibodies at the end
-    card = header[14:-len(NATURAL)]
+    card = header[16:-len(NATURAL)]
     assert {"Naručeno", "Naručio", "Predložio", "Laboratorija", "Preuzeo", "Preuzeto", "Predviđeno", "Završio",
             "Završeno i predato", "Stanje", "Razlog"} <= set(card)
+    assert card[-6:] == SENDOUT_COLUMNS == list(L.SENDOUT_COLUMNS)      # v0.38: after the card, before the antibodies
     assert len(header) == len(set(header))
     # a new analysis gets its column, a removed one keeps it
     db.lab.add_service("Bojenje po Gomoriju", "plain", "histo", u["his"])
     db.lab.set_service_active(_service_id(db, ("imuno", "Prekalupljivanje")), False, u["imu"])
     header2 = db.lab.registry()[0]
-    assert header2[5:15] == _analysis_columns() + ["Bojenje po Gomoriju"]
+    assert header2[5:17] == _analysis_columns() + ["Bojenje po Gomoriju"]
 
 
 def test_registry_rows_cells_and_card_data(lab, monkeypatch):
@@ -1677,7 +1686,8 @@ def test_registry_antibody_columns_active_and_removed_that_were_ordered(lab):
     expected = [n for n in NATURAL if n != "DOG1"]
     expected[expected.index("CD20")] = "CD20 (L26)"
     assert header[-len(expected):] == expected and "DOG1" not in header
-    assert header.index("Zatvoreno") == len(header) - len(expected) - 1      # nothing between card and antibodies
+    between = header[header.index("Zatvoreno") + 1:len(header) - len(expected)]
+    assert between == SENDOUT_COLUMNS                 # only the send-out columns between the card and the antibodies
     assert rows[0][header.index("ER")] == 1 and rows[0][header.index("CD20 (L26)")] == 1
     assert db.lab.get(oid)["antibodies"][1]["name"] == "CD20"
 
@@ -1689,7 +1699,7 @@ def test_registry_has_a_column_for_each_of_120_antibodies(lab):
     ab = S.antibodies(db)
     S.order(db, u["pat"], S.IHC, block="A", antibodies=[ab["AB-120"], ab["AB-7"]])
     header, rows = db.lab.registry()
-    assert header[-120:] == names and header[5:14] == _analysis_columns()
+    assert header[-120:] == names and header[5:16] == _analysis_columns()
     assert [h for h, v in zip(header[-120:], rows[0][-120:]) if v == 1] == ["AB-7", "AB-120"]
 
 
