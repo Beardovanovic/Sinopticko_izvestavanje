@@ -156,8 +156,8 @@ def fake_window(db, user, folder, case: dict | None = None):
 
     For the results of the laboratory in the report (v0.38) it has what the strip asks of the real window: the
     answers and the status of the open case, report_editable(), set_case_section(), report_text() and
-    add_addendum(); win.read_only = True stands for a case a colleague holds, win.addenda collects the texts
-    add_addendum() was called with."""
+    add_addendum(), case_addenda(); win.read_only = True stands for a case a colleague holds, win.addenda collects the
+    texts add_addendum() was called with and win.addendum_answers its answers."""
     from PySide6.QtCore import QSettings
     from PySide6.QtWidgets import QLineEdit, QMainWindow
 
@@ -171,23 +171,28 @@ def fake_window(db, user, folder, case: dict | None = None):
         def report_editable(self) -> bool:
             return self.status != "final" and not self.read_only and self.can("edit")
 
-        def set_case_section(self, key: str, value) -> None:
+        def set_case_section(self, key: str, value, dirty: bool = True) -> None:
             if value:
                 self.answers[key] = value
             else:
                 self.answers.pop(key, None)
-            self.dirty = True
+            self.dirty = self.dirty or dirty
 
         def report_text(self) -> str:
             from sinoptik import case_sections
             return "\n".join(["IZVEŠTAJ", *case_sections.lines(self.answers), *self.addenda])
 
-        def add_addendum(self, *, text: str = ""):
+        def add_addendum(self, *, text: str = "", answers: dict | None = None) -> bool:
             self.addenda.append(text)
+            self.addendum_answers.append(answers)
+            return True
+
+        def case_addenda(self) -> list[dict]:
+            return [{"text": t, "answers": a} for t, a in zip(self.addenda, self.addendum_answers)]
 
     w = FakeWindow()
     w.db, w.user, w.case = db, user, case
-    w.answers, w.status, w.read_only, w.dirty, w.addenda = {}, "draft", False, False, []
+    w.answers, w.status, w.read_only, w.dirty, w.addenda, w.addendum_answers = {}, "draft", False, False, [], []
     w.settings = QSettings(str(Path(folder) / "sinoptik_fake.ini"), QSettings.IniFormat)
     w.f_case = QLineEdit((case or {}).get("case_number", ""))
     return w

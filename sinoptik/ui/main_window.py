@@ -31,6 +31,7 @@ from .. import lab as lab_register
 from .. import case_sections
 from .auth_dialogs import BackupDialog, ChangePasswordDialog, LoginDialog, UsersDialog, confirm_password
 from .lab_orders import LabOrderPanel
+from .lab_results import ihc_ready
 
 STATUS_LABEL = {"draft": "nacrt", "final": "finalizovan"}
 
@@ -934,6 +935,8 @@ class MainWindow(QMainWindow):
         self.statusBar().showMessage("Podrazumevano su svi parametri uključeni u izveštaj (za nove slučajeve).", 4000)
 
     def finalize(self):
+        if not ihc_ready(self):                      # v0.38: rows of the immunohistochemistry without a result
+            return
         hidden_core = self.protocol.excluded_required(self.answers)
         if hidden_core:
             names = "\n• ".join(it.label for it in hidden_core[:12])
@@ -1019,34 +1022,39 @@ class MainWindow(QMainWindow):
         self.refresh_case_list()
         self.update_preview()
 
-    def add_addendum(self, *, text: str = ""):
-        """text: what the addendum starts with – a result of the laboratory that came after signing (v0.38)."""
+    def add_addendum(self, *, text: str = "", answers: dict | None = None) -> bool:
+        """text: what the addendum starts with – a result of the laboratory that came after signing (v0.38).
+        answers: the table of the immunohistochemistry that text shows ({IHC_KEY: …}); its rows are kept with the
+        addendum only when the text is signed as offered, its orders always. True when the addendum was signed."""
         if self.case_id is None or self.status != "final" or not self.can("finalize"):
-            return
+            return False
         from .addenda import AddendumDialog
         d = AddendumDialog(self.case_row.get("addenda_count", 0) + 1, self, self.protocols, self.protocol.id,
                            text=text)
         if not d.exec():
-            return
+            return False
         if self.user is not None and not confirm_password(self, self.db.users, self.user,
                                                           "Dodatak je elektronski potpisan."):
-            return
+            return False
         sig = signature_line(self.user) if self.user is not None else ""
+        extra = case_sections.for_addendum((answers or {}).get(case_sections.IHC_KEY),
+                                           not d.protocol_id and d.text() == text.strip())
         try:
             if d.protocol_id:
                 self.db.add_addendum(self.case_id, d.text(), self.user, sig, kind="biomarker",
-                                     protocol_id=d.protocol_id, answers=d.answers)
+                                     protocol_id=d.protocol_id, answers={**d.answers, **extra})
             else:
-                self.db.add_addendum(self.case_id, d.text(), self.user, sig)
+                self.db.add_addendum(self.case_id, d.text(), self.user, sig, answers=extra or None)
         except (ConflictError, ValueError) as e:
             QMessageBox.warning(self, "Dodatak", str(e))
-            return
+            return False
         self.case_row["rev"] = self.db.rev(self.case_id)
         self.case_row["addenda_count"] = self.case_row.get("addenda_count", 0) + 1
         self.update_preview()
         self.refresh_case_list()
         self.copy_report(silent=True)
         self.statusBar().showMessage("Dodatak je potpisan. Ceo izveštaj sa dodatkom je kopiran u clipboard.", 6000)
+        return True
 
     def show_history(self):
         if self.case_id is None:
@@ -1425,18 +1433,27 @@ class MainWindow(QMainWindow):
         """Whether the report of the open case can be changed now: not signed, not held by a colleague."""
         return self.status != "final" and self.lock_holder is None and self.can("edit")
 
-    def set_case_section(self, key: str, value) -> None:
+    def set_case_section(self, key: str, value, dirty: bool = True) -> None:
         """A section that belongs to the case (case_sections) is written into its answers, or taken out when
-        the value is empty. It is saved with the case, as the answers of the form are."""
+        the value is empty. It is saved with the case, as the answers of the form are. dirty=False: rows that
+        came by themselves from finished orders – they alone do not ask for a save; they are saved with the
+        next one."""
         if not self.report_editable():
             return
         if value:
             self.answers[key] = value
         else:
             self.answers.pop(key, None)
-        self.dirty = True
+        if dirty:
+            self.dirty = True
         self._update_title()
         self.update_preview()
+
+    def case_addenda(self) -> list[dict]:
+        """The signed addenda of the open case (what they reported of the laboratory's results)."""
+        if self.case_id is None:
+            return []
+        return self.db.addenda(self.case_id)
 
     # ------------------------------------------------------------ laboratory orders (v0.34)
     def lab_case(self) -> dict | None:
