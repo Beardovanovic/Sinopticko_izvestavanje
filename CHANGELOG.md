@@ -23,6 +23,21 @@ git switch -c moja-grana origin/release/v0.5
 - **Novi modeli za poređenje:** whisper-large-v3-sr-cmb (najnoviji srpski) i whisper-large-v3-turbo-hr
   (hrvatski turbo) pretvaraju se pri preuzimanju (potrebni su `transformers` i `torch`); osnovni
   whisper-large-v3-turbo se sada poredi kao drugi osnovni model.
+## v0.38.2 — Dvostruko čitanje nalepnica preparata (2026-11-26)
+
+- **Svaku nalepnicu čitaju dva programa:** noviji RapidOCR (3.10, modeli PP-OCRv6) nalazi redove i čita ih, a
+  Tesseract 5 (model tessdata_best) još jednom čita iste redove, red po red, samo ciframa i „/” za broj slučaja,
+  odnosno slovima i ciframa za kalup. Oba rade na računaru, bez interneta, i oba su u prenosivoj verziji
+  (folder `tesseract`, sa licencom).
+- **Broj slučaja se prihvata samo kad se oba čitanja slažu.** Kad se razlikuju, ili jedno ne pročita ispravan
+  broj, preparat ide u **Nerazvrstane**, gde se vide oba čitanja (A: RapidOCR, B: Tesseract). Preparat koji je
+  jedan od njih pročitao kao otvoreni slučaj pojavljuje se u panelu sa „?”.
+- **Kalup:** kad se broj slučaja slaže a kalup ne, preparat ostaje na slučaju, ali je kalup označen sa „?”
+  („Kalup 2 ili Kalup 3?”), a u opisu se vide oba čitanja. Desni klik → „Kalup je: …” potvrđuje pravi.
+- Ako Tesseract nedostaje ili ne može da se pokrene, program radi kao do sada, samo sa RapidOCR-om, i to piše u
+  Provera i dijagnostika i u prozoru Fotografije/Sken.
+- „Pročitaj ponovo sve nalepnice…” (Fotografije/Sken → Sken) sme samo administrator; ručno dodeljeni preparati
+  ostaju. Čitanje i dalje ide samo pri indeksiranju, u pozadini.
 
 ## v0.38.1 — Broj slučaja na nalepnici bez nula ispred (2026-11-26)
 

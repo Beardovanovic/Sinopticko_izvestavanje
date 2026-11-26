@@ -219,6 +219,11 @@ def run(folder: str | Path, rounds: int = 50, duration: float = 0, progress=None
                        ("Čitanje liste slučajeva", f"{_ms(t0):.0f} ms"), ("Zaključani slučajevi", str(len(db.locks())))]
         except storage.Errors as e:
             r.add("Baza slučajeva", FAIL, f"nije dostupna: {e}")
+    try:
+        from . import ocr
+        r.info.append(("Čitanje nalepnica preparata", ocr.status()))
+    except Exception as e:                              # never let the report fail over OCR
+        r.info.append(("Čitanje nalepnica preparata", f"greška: {e}"))
     if backups is not None:
         r.info.append(("Rezervne kopije", backups.status()[1].removeprefix("Rezervne kopije: ")))
     lp = log_path or storage.machine_dir() / "sinoptik.log"

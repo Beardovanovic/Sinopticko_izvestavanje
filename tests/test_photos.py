@@ -264,6 +264,11 @@ def test_index_stats_and_window(qapp, tmp_path):
         time.sleep(0.02)
     assert "66.7 %" in dlg.p_info.text() and "razno" in dlg.p_bad.toPlainText()
     assert "Preparata u folderu: <b>0</b>" in dlg.s_info.text()
+    assert "Čitanje nalepnica:" in dlg.s_info.text() and dlg.s_again.isEnabled()
     dlg._slides_now()
     assert calls == [1]
+    dlg.reject()
+    dlg = IndexingDialog(None, str(tmp_path / "nema"), S.SlideIndex(sqlite3.connect(":memory:")),
+                         lambda: None, tab=1, can_reread=False)        # not an administrator
+    assert not dlg.s_again.isEnabled()
     dlg.reject()

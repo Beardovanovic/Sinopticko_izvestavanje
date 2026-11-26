@@ -67,12 +67,13 @@ class IndexingDialog(QDialog):
     """Two tabs: Fotografije and Sken. `index_slides()` is the main window's call that reads new labels."""
 
     def __init__(self, photo_root: str | None, slide_root: str | None, index: S.SlideIndex | None,
-                 index_slides, db=None, tab: int = PHOTOS, parent=None):
+                 index_slides, db=None, tab: int = PHOTOS, parent=None, can_reread: bool = True):
         super().__init__(parent)
         self.setWindowTitle("Fotografije/Sken – indeksiranje")
         self.resize(720, 520)
         self.photo_root, self.slide_root, self.index, self.index_slides, self.db = (
             photo_root, slide_root, index, index_slides, db)
+        self.can_reread = can_reread                 # re-reading every label: administrator only
         self._pool = QThreadPool(self)
         self._pool.setMaxThreadCount(2)
         self._sig = _Signals()                       # no parent: a late job result must not hit a deleted object
@@ -158,6 +159,9 @@ class IndexingDialog(QDialog):
         self.s_again = QPushButton("Pročitaj ponovo sve nalepnice…")
         self.s_again.setToolTip("Zaboravlja sve što je OCR pročitao i čita ponovo; ručno dodeljeni preparati ostaju")
         self.s_again.clicked.connect(self._slides_again)
+        if not self.can_reread:
+            self.s_again.setEnabled(False)
+            self.s_again.setToolTip("Samo administrator može ponovo da pročita sve nalepnice")
         row.addStretch(1)
         row.addWidget(self.s_again)
         row.addWidget(self.s_now)
@@ -177,7 +181,9 @@ class IndexingDialog(QDialog):
         if isinstance(res, str):
             self.s_info.setText(f"Folder: <b>{self.slide_root}</b><br>Greška: {res}")
             return
+        from .. import ocr
         c = self.index.counts()
+        u = self.index.unsure_counts()
         known = {r[0] for r in self.index.conn.execute("SELECT folder FROM slide_index")}
         found = res["keys"]
         done = len(found & known)
@@ -196,7 +202,9 @@ class IndexingDialog(QDialog):
             f"Indeksirano: <b>{done}</b> ({_pct(done, len(found))}), čeka čitanje: {waiting}<br>"
             f"Broj slučaja pročitan sa nalepnice: {c['ocr']} ({_pct(c['ocr'], c['indexed'])})<br>"
             f"Dodeljeno ručno: {c['manual']}<br>"
-            f"Nepročitano (Nerazvrstani): <b>{c['unread']}</b> ({_pct(c['unread'], c['indexed'])})"
+            f"Nepročitano (Nerazvrstani): <b>{c['unread']}</b> ({_pct(c['unread'], c['indexed'])})<br>"
+            f"Od toga dva čitanja različita: {u['case']} · kalup nesiguran („?”): {u['code']}<br><br>"
+            f"Čitanje nalepnica: {ocr.status()}"
             + (f"<br>U spisku, a nema ih više u folderu: {gone}" if gone else ""))
 
     def _slides_now(self):
