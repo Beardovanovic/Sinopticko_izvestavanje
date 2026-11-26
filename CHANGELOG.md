@@ -8,6 +8,18 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.38.4 — Razmaci u broju slučaja na nalepnici preparata (2026-11-26)
+
+- **Razmaci više nisu bitni:** „10926 /26”, „10926/ 26”, „10926   /   26” i „10 926 / 26” čitaju se kao 10926/26, u
+  oba programa za čitanje i u njihovom poređenju. Kada je razmak velik, RapidOCR je broj i godinu nalazio kao dva
+  posebna dela, a „/” nije ni video: delovi u istom redu se sada spajaju, a red koji je samo broj, razmak i dve cifre
+  („10926   26”) čita se kao broj slučaja. Cifre iz različitih redova se nikad ne spajaju.
+- **EXT ispred broja:** „EXT 10926/26”, „EXT10926 / 26”, „0EXT 10926/26” vode se pod slučajem 10926/26; EXT nije deo
+  broja, ali ostaje oznaka ex tempore na preparatu (EXTn sa brojem kalupa iz donjeg reda, ili samo EXT).
+- **Već indeksirani preparati** se pri pokretanju ponovo procenjuju iz sačuvanih čitanja: pogrešno vođeni (npr. 926/26
+  umesto 10926/26) i oni u Nerazvrstanim zbog razmaka dobijaju pravi slučaj; ručno dodeljeni se ne diraju. Nalepnice
+  koje je stara verzija sačuvala u dva reda čitaju se ponovo dugmetom „Pročitaj ponovo sve nalepnice…” (Fotografije/Sken, administrator).
+
 ## v0.38.3 — Paketni test diktiranja: osnovni Whisper prema modelima za srpski (2026-11-26)
 
 - **Paketni test** (Podešavanja → Poređenje modela za diktiranje → „Paketni test iz foldera…”, ili

@@ -375,13 +375,19 @@ def slide_details(slide_dir: str | Path) -> list[tuple[str, str]]:
 
 # ---------------------------------------------------------------- reading the printed number
 
-# 10741/26 or 10741-26; letter O where a digit belongs is an OCR slip (O0123/26 = 123/26)
-_CASE_IN_TEXT = re.compile(r"(?<![0-9])([0-9Oo]{1,7})[/-]([0-9Oo]{2})(?![0-9])")
+# 10741/26 or 10741-26; letter O where a digit belongs is an OCR slip (O0123/26 = 123/26). Spaces never matter
+# (Bojan, 26 Nov 2026, v0.38.4): '10926 /26', '10926/ 26', '10 926 / 26' are all 10926/26.
+_CASE_IN_TEXT = re.compile(r"(?<![0-9])([0-9Oo](?:\s*[0-9Oo]){0,9})\s*[/-]\s*([0-9Oo]\s*[0-9Oo])(?![0-9])")
+# 'EXT 10926/26', 'EXT10926 / 26', '0EXT 10926/26': ex tempore label, indexed under the case number after EXT
+# '10926   26': with a wide gap RapidOCR does not see the '/' at all; a line that is only a number and two digits
+# after a space is read as nnnnn/yy (a cassette line never has a space in it)
+_NO_SLASH = re.compile(r"^\s*((?:[0Oo]*E\s*X\s*T)?)\s*([0-9Oo](?:\s*[0-9Oo]){0,6})\s+([0-9Oo]{2})\s*$", re.I)
+_EXT_BEFORE = re.compile(r"[0Oo]*E\s*X\s*T\s*$", re.I)
 CASE_MIN, CASE_MAX = 1, 15000            # every printed case number is in this range (Bojan, 26 Nov 2026)
 _CODE_IN_TEXT = re.compile(r"[A-Za-z0-9]{2,10}")
 
 
-_EXT_RE = re.compile(r"^[0O]*EXT(\d+)$")
+_EXT_RE = re.compile(r"^[0O]*EXT(\d*)$")
 
 
 def clean_code(code: str | None) -> str | None:
@@ -392,7 +398,7 @@ def clean_code(code: str | None) -> str | None:
         return None
     m = _EXT_RE.match(code)
     if m:
-        return f"EXT{int(m.group(1))}"
+        return f"EXT{int(m.group(1))}" if m.group(1) else "EXT"
     return code
 
 
@@ -403,7 +409,7 @@ def describe_code(code: str | None) -> str:
         return ""
     m = _EXT_RE.match(code)
     if m:
-        return f"EXT{int(m.group(1))}"
+        return code
     return f"Kalup {int(code)}" if code.isdigit() else code
 
 
@@ -413,7 +419,7 @@ def _code_order(slide) -> tuple:
         return (3, 0, "")
     m = _EXT_RE.match(code)
     if m:
-        return (1, int(m.group(1)), code)
+        return (1, int(m.group(1) or 0), code)
     return (0, int(code), code) if code.isdigit() else (2, 0, code)
 
 
@@ -429,24 +435,54 @@ def parse_label_text(lines: list[str]) -> tuple[str | None, str | None, bool]:
     at; the slide then waits to be assigned by hand. The code is the line below the case number (cassette
     000001; 0EXT1 = ex tempore / frozen section 1). If the code line comes out *above* the case number and nothing is
     below it, the label image is upside down (upside_down=True)."""
-    norm = [re.sub(r"\s*([/-])\s*", r"\1", line) for line in lines]
+    norm = [str(line) for line in lines]          # never joined across lines: only within one line
     for i, t in enumerate(norm):
-        m = _CASE_IN_TEXT.search(t)
-        if not m:
+        found = _case_in(t)
+        if found is None:
             continue
-        num = int(m.group(1).upper().replace("O", "0"))
-        if not CASE_MIN <= num <= CASE_MAX:
-            continue                                   # not a case number (0/00000 …): a reading error
-        case = f"{num}/{m.group(2).upper().replace('O', '0')}"
-        code = _code(t[m.end():])
+        case, end, ext = found
+        code = _code(t[end:])
         if code is None and i + 1 < len(norm):
             code = _code(norm[i + 1])
+        flipped = False
         if code is None and i + 1 == len(norm) and i > 0:
             code = _code(norm[i - 1])
-            if code is not None:
-                return case, code, True
-        return case, code, False
+            flipped = code is not None
+        if ext:
+            code = _ext_code(code)
+        return case, code, flipped
     return None, None, False
+
+
+def _case_in(text: str) -> tuple[str, int, bool] | None:
+    """First case number in one line of text -> ('10926/26', end of the match, EXT in front). Spaces inside the
+    number (the OCR splits '10 926') are dropped; when the digits joined that way are out of range, the shorter
+    groups closest to the '/' are tried (a stray digit in front: '2 10926/26' = 10926/26)."""
+    for m in _CASE_IN_TEXT.finditer(text):
+        groups = m.group(1).upper().replace("O", "0").split()
+        year = re.sub(r"\s+", "", m.group(2)).upper().replace("O", "0")
+        for k in range(len(groups)):
+            digits = "".join(groups[k:])
+            if len(digits) <= 7 and CASE_MIN <= int(digits) <= CASE_MAX:
+                start = m.start(1) + m.group(1).find(groups[k]) if k else m.start(1)
+                ext = bool(_EXT_BEFORE.search(text[:start]))
+                return f"{int(digits)}/{year}", m.end(), ext
+    m = _NO_SLASH.match(text)
+    if m:
+        digits = re.sub(r"\s+", "", m.group(2)).upper().replace("O", "0")
+        if len(digits) <= 7 and CASE_MIN <= int(digits) <= CASE_MAX:
+            return f"{int(digits)}/{m.group(3).upper().replace('O', '0')}", m.end(), bool(m.group(1))
+    return None                                    # not a case number (0/00000 …): a reading error
+
+
+def _ext_code(code: str | None) -> str:
+    """Code of an 'EXT nnnnn/yy' label: the frozen-section mark stays on the slide (cassette n -> EXTn)."""
+    code = clean_code(code)
+    if code is None:
+        return "EXT"
+    if _EXT_RE.match(code):
+        return code
+    return f"EXT{int(code)}" if code.isdigit() else code
 
 
 @dataclass
@@ -599,6 +635,29 @@ class SlideIndex:
             if not ok:
                 self.conn.execute("UPDATE slide_index SET case_number = NULL, source = 'none' WHERE folder = ?",
                                   (folder,))
+        self._reparse_stored_text()
+
+    def _reparse_stored_text(self) -> None:
+        """v0.38.4: labels read before spaces stopped mattering ('10926 /26', '10 926/26' read as 926/26,
+        'EXT 10926/26') are worked out again from the text both engines stored; only rows that change are
+        written. A number the OCR split over two boxes was stored as two lines and needs the admin re-read."""
+        rows = self.conn.execute(
+            "SELECT folder, case_number, code, ocr_text, ocr_text_b, code_unsure, case_a, code_a, case_b, code_b "
+            "FROM slide_index WHERE source != 'manual' AND ocr_text IS NOT NULL").fetchall()
+        for folder, case, code, text, text_b, unsure, *old in rows:
+            ca, ka, _ = parse_label_text((text or "").split("\n"))
+            reading = LabelReading(ca, ka, False, text or "")
+            if text_b is not None:
+                cb, kb, _ = parse_label_text(text_b.split("\n"))
+                reading.second, reading.case_b, reading.code_b, reading.text_b = True, cb, kb, text_b
+            c, k, u = reading.decided()
+            new_old = [ca, ka] + ([reading.case_b, reading.code_b] if reading.second else old[2:])
+            if c is None or ((c, k, int(bool(u))) == (case, code, unsure) and new_old == list(old)):
+                continue                       # only ever newly found or corrected, never taken away
+            self.conn.execute(
+                "UPDATE slide_index SET case_number = ?, code = ?, code_unsure = ?, source = ?, case_a = ?, "
+                "code_a = ?, case_b = ?, code_b = ? WHERE folder = ?",
+                (c, k, int(bool(u)), "ocr" if c else "none", *new_old, folder))
 
     def known(self) -> set[str]:
         return {r[0] for r in self.conn.execute("SELECT folder FROM slide_index")}

@@ -1,4 +1,4 @@
-"""Reading the printed case number from a slide label, offline (v0.31; two engines since v0.32.2).
+"""Reading the printed case number from a slide label, offline (v0.31; two engines since v0.32.2; spaces do not matter since v0.38.4).
 
 Engine A, RapidOCR (PP-OCRv6 ONNX models inside the `rapidocr` package, run by onnxruntime, which dictation already
 uses), finds the text lines on the label and reads them. Engine B, Tesseract 5 (tesseract/ folder of the portable
@@ -26,8 +26,10 @@ MIN_SCORE = 0.6           # lines engine A reads with less confidence are ignore
 MAX_SIDE = 1200           # labels are ~1700×1300: smaller is faster and reads as well
 APP_DIR = Path(__file__).resolve().parents[1]           # Sinoptik/ (portable) or the repository
 CASE_CHARS = "0123456789/-"
+EXT_CASE_CHARS = CASE_CHARS + "EXT"   # 'EXT 10926/26': ex tempore label with the case number
 CODE_CHARS = "0123456789EXT"          # cassette 000002, 00000, ex tempore 0EXT2: only these are printed
 _CASE_LIKE = re.compile(r"[0-9Oo]{1,7}\s*[/-]\s*[0-9Oo]{2}")
+_CASE_NO_SLASH = re.compile(r"\s*(?:[0O]*EXT)?\s*[0-9O][0-9O\s]*\s[0-9O]{2}\s*", re.I)   # '10926   26': '/' unseen
 
 
 @dataclass
@@ -37,6 +39,8 @@ class Line:
     score: float = 1.0
     top: float = 0.0
     crop: object = field(default=None, repr=False)
+    left: float = 0.0
+    bottom: float = 0.0
 
     def __str__(self) -> str:
         return self.text
@@ -93,8 +97,7 @@ class RapidEngine:
             found = zip(boxes, out.txts or (), out.scores or ())
         else:
             found = ((b, t, s) for b, t, s in (out[0] or []))
-        lines = []
-        h, w = img.shape[:2]
+        boxes = []
         for box, text, score in found:
             try:
                 if float(score) < MIN_SCORE:
@@ -104,10 +107,34 @@ class RapidEngine:
                 x1, y1 = b.max(axis=0)
             except (TypeError, ValueError):
                 continue
-            pad = max(2, int((y1 - y0) * 0.15))
-            crop = img[max(0, int(y0) - pad):min(h, int(y1) + pad), max(0, int(x0) - pad):min(w, int(x1) + pad)]
-            lines.append(Line(str(text), float(score), float(y0), crop.copy()))
-        return sorted(lines, key=lambda ln: ln.top)
+            boxes.append((float(x0), float(y0), float(x1), float(y1), str(text), float(score)))
+        return [_crop_line(img, row) for row in same_line_groups(boxes)]
+
+
+def same_line_groups(boxes: list[tuple]) -> list[list[tuple]]:
+    """Boxes (x0, y0, x1, y1, text, score) -> text lines, top to bottom, each line's boxes left to right.
+    RapidOCR often finds '10926' and '/26' as two boxes when there is a gap between them: boxes that overlap
+    in height by at least half of the lower one are on the same printed line. Different lines are never joined."""
+    rows: list[list[tuple]] = []
+    for bx in sorted(boxes, key=lambda b: b[1]):
+        for row in rows:
+            top, bottom = min(b[1] for b in row), max(b[3] for b in row)
+            overlap = min(bottom, bx[3]) - max(top, bx[1])
+            if overlap >= 0.5 * min(bottom - top, bx[3] - bx[1]):
+                row.append(bx)
+                break
+        else:
+            rows.append([bx])
+    return [sorted(row, key=lambda b: b[0]) for row in rows]
+
+
+def _crop_line(img, row: list[tuple]) -> Line:
+    h, w = img.shape[:2]
+    x0, y0 = min(b[0] for b in row), min(b[1] for b in row)
+    x1, y1 = max(b[2] for b in row), max(b[3] for b in row)
+    pad = max(2, int((y1 - y0) * 0.15))
+    crop = img[max(0, int(y0) - pad):min(h, int(y1) + pad), max(0, int(x0) - pad):min(w, int(x1) + pad)]
+    return Line(" ".join(b[4] for b in row), min(b[5] for b in row), y0, crop.copy(), x0, y1)
 
 
 # ---------------------------------------------------------------- engine B: Tesseract
@@ -249,8 +276,8 @@ def second_reading(line) -> str | None:
     if crop is None:
         return ""
     text = str(line)
-    is_case = "/" in text or "-" in text or _valid_case(text)
-    chars = CASE_CHARS if is_case else CODE_CHARS
+    is_case = "/" in text or "-" in text or _valid_case(text) or bool(_CASE_NO_SLASH.fullmatch(text))
+    chars = (EXT_CASE_CHARS if "EXT" in text.upper() else CASE_CHARS) if is_case else CODE_CHARS
     got = ENGINE_B.read_line(crop, chars)
     if got is None:
         return None
@@ -266,10 +293,13 @@ def second_reading(line) -> str | None:
 
 
 def _slash(text: str) -> str:
-    """Tesseract often drops the thin '/' of a case number ('1092626'): the year is always the last two digits."""
+    """Tesseract often drops the thin '/' of a case number ('1092626'): the year is always the last two digits.
+    Spaces anywhere in the number do not count ('10 926 26'); an 'EXT' in front is kept ('EXT 1092626')."""
     t = re.sub(r"\s+", "", text or "")
-    if t.isdigit() and 3 <= len(t) <= 7:
-        return f"{t[:-2]}/{t[-2:]}"
+    m = re.fullmatch(r"([0O]*EXT)?(\d{3,7})", t, re.I)
+    if m:
+        d = m.group(2)
+        return f"{(m.group(1) or '').upper()}{' ' if m.group(1) else ''}{d[:-2]}/{d[-2:]}"
     return text
 
 
@@ -290,4 +320,4 @@ def status() -> str:
 
 
 __all__ = ["Line", "RapidEngine", "TesseractEngine", "available", "read_label_lines", "read_lines",
-           "second_reading", "second_engine", "status"]
+           "second_reading", "second_engine", "same_line_groups", "status"]
