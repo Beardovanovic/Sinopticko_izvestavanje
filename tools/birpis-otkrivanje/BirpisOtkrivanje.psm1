@@ -1031,17 +1031,33 @@ function Get-AnalysisJson {
         $types[$t] = [ordered]@{
             broj = $T.Count; strukture = (ConvertTo-Plain $T.Structures); segmenti = (ConvertTo-Plain $T.Segments)
             poruka_sa_segmentom = (ConvertTo-Plain $T.SegmentMessages); obx_vrste_vrednosti = (ConvertTo-Plain $T.ObxTypes)
-            polja = $fields; uzorci_maskirani = @($T.Samples)
+            polja = $fields; uzorci_maskirani = $T.Samples.ToArray()
         }
     }
-    return [ordered]@{
-        ulaz = @($A.Inputs); fajlova = $A.Files; fajlova_sa_hl7 = $A.FilesWithHl7; nastavci = (ConvertTo-Plain $A.Extensions)
-        kodiranje = (ConvertTo-Plain $A.FileEncodings); mllp_fajlova = $A.MllpFiles; mllp_okvira = $A.MllpFrames; mllp_kraj_sa_cr = $A.MllpEndCR
-        poruka = $A.Messages; neprepoznato = $A.Unparsed; verzije = (ConvertTo-Plain $A.Versions); charset_msh18 = (ConvertTo-Plain $A.Charsets)
-        kraj_segmenta = (ConvertTo-Plain $A.Terminators); separatori = (ConvertTo-Plain $A.EncChars); hl7_escape_nizova = $A.HL7Escapes
-        srpska_slova = (ConvertTo-Plain $A.SerbianLetters); smerovi = (ConvertTo-Plain $A.Routes); potvrde = (ConvertTo-Plain $A.AckCodes)
-        potvrde_za = (ConvertTo-Plain $A.AckFor); tcp_tokovi = @($A.Streams); greske = @($A.Errors); vrste_poruka = $types
-    }
+    $r = [ordered]@{}
+    $r['ulaz'] = $A.Inputs.ToArray()
+    $r['fajlova'] = $A.Files
+    $r['fajlova_sa_hl7'] = $A.FilesWithHl7
+    $r['nastavci'] = (ConvertTo-Plain $A.Extensions)
+    $r['kodiranje'] = (ConvertTo-Plain $A.FileEncodings)
+    $r['mllp_fajlova'] = $A.MllpFiles
+    $r['mllp_okvira'] = $A.MllpFrames
+    $r['mllp_kraj_sa_cr'] = $A.MllpEndCR
+    $r['poruka'] = $A.Messages
+    $r['neprepoznato'] = $A.Unparsed
+    $r['verzije'] = (ConvertTo-Plain $A.Versions)
+    $r['charset_msh18'] = (ConvertTo-Plain $A.Charsets)
+    $r['kraj_segmenta'] = (ConvertTo-Plain $A.Terminators)
+    $r['separatori'] = (ConvertTo-Plain $A.EncChars)
+    $r['hl7_escape_nizova'] = $A.HL7Escapes
+    $r['srpska_slova'] = (ConvertTo-Plain $A.SerbianLetters)
+    $r['smerovi'] = (ConvertTo-Plain $A.Routes)
+    $r['potvrde'] = (ConvertTo-Plain $A.AckCodes)
+    $r['potvrde_za'] = (ConvertTo-Plain $A.AckFor)
+    $r['tcp_tokovi'] = $A.Streams.ToArray()
+    $r['greske'] = $A.Errors.ToArray()
+    $r['vrste_poruka'] = $types
+    return $r
 }
 
 function Get-SummaryText {
