@@ -634,3 +634,9 @@ def test_tesseract_dropped_slash_is_put_back():
     assert ocr._slash("1092626") == "10926/26" and ocr._slash("10926 26") == "10926/26"
     assert ocr._slash("10926/26") == "10926/26" and ocr._slash("12") == "12" and ocr._slash("") == ""
     assert "Q" not in ocr.CODE_CHARS and set("EXT") <= set(ocr.CODE_CHARS)
+    a = _a(["14200/26", "000007"])
+    second = lambda line: ocr._slash("1420126" if "/" in str(line) else "000007")   # 14201/26: Tesseract's own
+    assert S.read_label(b"x", a, second).decided() == (None, None, False)
+    second = lambda line: ocr._slash("1500126" if "/" in str(line) else "000007")   # 15001/26: out of range
+    r = S.read_label(b"x", a, second)
+    assert r.second and r.case_b is None and r.decided() == (None, None, False)
