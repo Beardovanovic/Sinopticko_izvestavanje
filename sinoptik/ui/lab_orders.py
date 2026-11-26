@@ -118,7 +118,11 @@ class LabDesk:
     """What the reporting window does with orders – shared by the strip and by the overview."""
 
     def __init__(self, win):
-        self.win, self.db, self.user, self.settings = win, win.db, win.user, win.settings
+        self.win, self.db, self.user = win, win.db, win.user
+
+    @property
+    def settings(self):
+        return self.win.settings          # asked each time: the window may get another settings object (tests)
 
     def warn(self, text: str, title: str = "Dodatna obrada materijala") -> None:
         QMessageBox.warning(self.win, title, text)
@@ -191,6 +195,7 @@ class AntibodyGrid(QWidget):
     MAX_ANTIBODIES. They fill a column of ROWS menus and go on in the next column to the right."""
     ROWS = 4
     SUFFIX = " – nije trenutno dostupno"
+    added = Signal(QWidget)            # a new menu: whoever scrolls the grid shows it
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -261,9 +266,15 @@ class AntibodyGrid(QWidget):
         exact = [a for a in self.items if a["name"].casefold() == key]
         if exact:
             return exact[0]
-        part = [a for a in self.items if key in a["name"].casefold() and a["available"]]
-        if len(part) == 1:
+        part = [a for a in self.items if key in a["name"].casefold()]
+        usable = [a for a in part if a["available"]]
+        if len(usable) == 1:
+            return usable[0]
+        if len(part) == 1:                           # the only match is out of reagents: picked() says so
             return part[0]
+        if len(part) > 1:
+            raise L.LabError(f"„{text}” odgovara više antitela ({', '.join(a['name'] for a in part[:4])}"
+                             f"{' …' if len(part) > 4 else ''}). Izaberite jedno iz menija.")
         raise L.LabError(f"„{text}” nije na spisku antitela. Izaberite antitelo iz menija.")
 
     def _id(self, combo: QComboBox):
@@ -315,6 +326,7 @@ class AntibodyGrid(QWidget):
         self._place_tail()
         if focus:
             c.setFocus()
+        self.added.emit(self.tail)
         return c
 
     def remove_last(self) -> None:
@@ -454,6 +466,7 @@ class LabOrderPanel(QFrame):
         self.grid_area.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         self.grid_area.setStyleSheet("QScrollArea, QScrollArea > QWidget > QWidget { background: transparent; }")
         self.grid_area.setWidget(self.grid)
+        self.grid.added.connect(self._show_new_menu)
         left.addWidget(self.grid_area)
         self.note = QLabel()
         self.note.setObjectName("hint")
@@ -478,15 +491,22 @@ class LabOrderPanel(QFrame):
         self.track_lay.setContentsMargins(0, 0, 0, 0)
         self.track_lay.setSpacing(4)
         self.track_area.setWidget(self.track_inner)
+        self.track_area.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Ignored)   # as tall as its orders, see _fill_track
         tl.addWidget(self.track_area, 1)
         bl.addWidget(track, 2)
         outer.addWidget(self.body)
-        self._toggled(self.toggle.isChecked())
+        self._show_body(self.toggle.isChecked())
 
     # ------------------------------------------------------------------ the form
-    def _toggled(self, on: bool):
+    def _show_new_menu(self, widget):
+        QTimer.singleShot(0, lambda: self.grid_area.ensureWidgetVisible(widget, 12, 0))
+
+    def _show_body(self, on: bool):
         self.toggle.setArrowType(Qt.DownArrow if on else Qt.RightArrow)
         self.body.setVisible(on)
+
+    def _toggled(self, on: bool):
+        self._show_body(on)
         self.win.settings.setValue("lab_strip_open", "1" if on else "0")
 
     def _load_services(self):
@@ -640,10 +660,14 @@ class LabOrderPanel(QFrame):
         self.reset_form()
 
     # ------------------------------------------------------------------ the orders of the open case
-    def set_case(self, case_id: int | None):
-        """The reporting window opened, saved or left a case."""
-        if case_id != self.case_id:
-            self.case_id = case_id
+    def set_case(self, case_id: int | None, reset: bool | None = None):
+        """The reporting window opened, saved or left a case. reset: clear what is entered in the strip – True
+        for another case, False when the same case was only saved (it got its number in the database while an
+        order is being sent); None decides by the case id."""
+        if reset is None:
+            reset = case_id != self.case_id
+        self.case_id = case_id
+        if reset:
             self.reset_form()
         self.reload(force=True)
 
@@ -682,6 +706,8 @@ class LabOrderPanel(QFrame):
         for o in self.orders:
             self.track_lay.addWidget(self._order_row(o))
         self.track_lay.addStretch(1)
+        # the strip stays low: room for two orders, the rest scrolls (more show while antibodies are chosen)
+        self.track_area.setMinimumHeight(min(len(self.orders), 2) * 38 if self.orders else 22)
 
     def _order_row(self, o: dict) -> QWidget:
         w = QWidget()
