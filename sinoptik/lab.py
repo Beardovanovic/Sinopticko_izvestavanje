@@ -14,6 +14,7 @@ pressing „Preuzmi” at the same moment cannot both take the card; who did wha
 """
 from __future__ import annotations
 
+import calendar
 import csv
 import re
 import sqlite3
@@ -35,6 +36,11 @@ OPEN = ("proposed", "ordered", "working")
 MAX_NAME = 60                 # a longer text is a sentence, not the name of an antibody
 MAX_ANTIBODIES = 100          # in one order; the list of antibodies itself has no limit
 MAX_LEVELS = 50
+# v0.38, reagents: the state the laboratory sets for an antibody. „pri kraju” can still be ordered.
+STOCK = {"ok": "dostupno", "low": "pri kraju", "out": "nije trenutno dostupno"}
+EXPIRY_WARNING_DAYS = 30      # a lot that expires within this many days is marked in the laboratory
+MAX_DETAIL = 60               # klon, proizvođač, lot
+DETAILS = {"clone": "klon", "maker": "proizvođač", "lot": "lot", "expires": "rok trajanja"}
 
 # (laboratory, name, kind) – the analyses of the specification of 25 Nov 2026. „Kalup(i) na uvid” and
 # „Prekalupljivanje” exist once for each laboratory: they are two items in the doctor's menu, and the card is seen
@@ -66,7 +72,12 @@ CREATE TABLE IF NOT EXISTS lab_antibodies (
     id         INTEGER PRIMARY KEY AUTOINCREMENT,
     name       TEXT NOT NULL UNIQUE COLLATE NOCASE,
     available  INTEGER NOT NULL DEFAULT 1,         -- 0 = nije trenutno dostupno (reagents used up)
-    active     INTEGER NOT NULL DEFAULT 1          -- 0 = taken off the list (kept for the old orders)
+    active     INTEGER NOT NULL DEFAULT 1,         -- 0 = taken off the list (kept for the old orders)
+    low        INTEGER NOT NULL DEFAULT 0,         -- 1 = pri kraju: can be ordered, the doctor sees the mark (v8)
+    clone      TEXT,                               -- klon (v8)
+    maker      TEXT,                               -- proizvođač (v8)
+    lot        TEXT,                               -- the lot in use: one per antibody, a new one replaces it (v8)
+    expires    TEXT                                -- rok trajanja of that lot, YYYY-MM-DD; NULL = never expires (v8)
 );
 CREATE TABLE IF NOT EXISTS lab_orders (
     id               INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -103,6 +114,8 @@ CREATE TABLE IF NOT EXISTS lab_order_antibodies (
     n           INTEGER NOT NULL,          -- 1, 2, … as numbered in the doctor's window
     antibody_id INTEGER,
     name        TEXT NOT NULL,
+    clone       TEXT,                      -- klon and lot of the antibody as they stood when the card was
+    lot         TEXT,                      -- finished („Završeno i predato”): which lot stained this case (v8)
     PRIMARY KEY (order_id, n)
 );
 CREATE TABLE IF NOT EXISTS lab_log (
@@ -117,6 +130,17 @@ CREATE TABLE IF NOT EXISTS lab_log (
 CREATE INDEX IF NOT EXISTS idx_lab_log_order ON lab_log(order_id);
 """
 
+# Columns that a database made by v0.34 (schema 7) does not have yet: (table, column, type).
+V8_COLUMNS = (
+    ("lab_antibodies", "low", "INTEGER NOT NULL DEFAULT 0"),
+    ("lab_antibodies", "clone", "TEXT"),
+    ("lab_antibodies", "maker", "TEXT"),
+    ("lab_antibodies", "lot", "TEXT"),
+    ("lab_antibodies", "expires", "TEXT"),
+    ("lab_order_antibodies", "clone", "TEXT"),
+    ("lab_order_antibodies", "lot", "TEXT"),
+)
+
 
 class LabError(Exception):
     """A message for the user (Serbian)."""
@@ -129,6 +153,153 @@ class LabConflict(LabError):
 # ---------------------------------------------------------------- small helpers
 def _now() -> str:
     return datetime.now().isoformat(timespec="seconds")
+
+
+def today() -> str:
+    """The day as the register sees it (YYYY-MM-DD) – expiry dates are compared with it."""
+    return _now()[:10]
+
+
+_DATE_ISO = re.compile(r"^(\d{4})-(\d{1,2})(?:-(\d{1,2}))?(?:[ T]\d.*)?$")          # 2027-03-31, 2027-03, Excel's date cell
+_DATE_DMY = re.compile(r"^(\d{1,2})\s*[./-]\s*(\d{1,2})\s*[./-]\s*(\d{4}|\d{2})\.?$")   # 31.03.2027. · 31/3/27
+_DATE_MY = re.compile(r"^(\d{1,2})\s*[./-]\s*(\d{4})\.?$")                        # 03/2027 – as printed on a vial
+_DATE_YM = re.compile(r"^(\d{4})\s*[./]\s*(\d{1,2})\.?$")                         # 2027/03
+
+
+def parse_date(text) -> str | None:
+    """A date as people, reagent boxes and Excel write it → YYYY-MM-DD; empty → None. Day.month.year is the
+    order that is tried first („03/04/2027” is the 3rd of April); a month without a day is its last day, as an
+    expiry date printed „03/2027” means. LabError when the text is not a date."""
+    t = " ".join(str(text or "").split())
+    if not t:
+        return None
+
+    def make(y: int, m: int, d: int | None = None) -> str:
+        if not 2000 <= y <= 2100:
+            raise ValueError(y)
+        return date(y, m, calendar.monthrange(y, m)[1] if d is None else d).isoformat()
+    try:
+        if m := _DATE_ISO.match(t):
+            return make(int(m[1]), int(m[2]), int(m[3]) if m[3] else None)
+        if m := _DATE_DMY.match(t):
+            d, mo, y = int(m[1]), int(m[2]), int(m[3])
+            y += 2000 if y < 100 else 0
+            try:
+                return make(y, mo, d)
+            except ValueError:
+                return make(y, d, mo)               # 03/31/2027, the way some boxes are printed
+        if m := _DATE_MY.match(t):
+            return make(int(m[2]), int(m[1]))
+        if m := _DATE_YM.match(t):
+            return make(int(m[1]), int(m[2]))
+    except ValueError:
+        pass
+    raise LabError(f"Datum „{t}” nije prepoznat. Upišite ga kao dan.mesec.godina, npr. 31.03.2027.")
+
+
+def fmt_date(iso: str | None) -> str:
+    return f"{iso[8:10]}.{iso[5:7]}.{iso[:4]}." if iso and len(iso) >= 10 else ""
+
+
+def days_left(antibody, today_: str | None = None) -> int | None:
+    """Days until the lot of this antibody expires: 0 = today is its last day, negative = expired; None = no
+    expiry date."""
+    try:
+        return (date.fromisoformat(antibody.get("expires") or "") - date.fromisoformat(today_ or today())).days
+    except ValueError:
+        return None
+
+
+def stored_stock(antibody) -> str:
+    """What the laboratory set for an antibody: ok (dostupno) · low (pri kraju) · out (nije trenutno dostupno)."""
+    if not antibody.get("available", 1):
+        return "out"
+    return "low" if antibody.get("low") else "ok"
+
+
+def stock_state(antibody, today_: str | None = None) -> str:
+    """What the doctor's menu does with an antibody: ok · low (pri kraju – can still be ordered) · out (nije
+    trenutno dostupno) · expired (the date of its lot has passed). „out” and „expired” cannot be ordered."""
+    state = stored_stock(antibody)
+    left = days_left(antibody, today_)
+    return "expired" if state != "out" and left is not None and left < 0 else state
+
+
+def cannot_order(antibody, today_: str | None = None) -> str | None:
+    """Why an antibody cannot be ordered now – the message for the doctor; None when it can."""
+    state = stock_state(antibody, today_)
+    if state == "out":
+        return f"Antitelo „{antibody['name']}” trenutno nije dostupno."
+    if state == "expired":
+        return f"Antitelo „{antibody['name']}” trenutno nije dostupno: reagensu je istekao rok trajanja."
+    return None
+
+
+def stock_text(antibody, today_: str | None = None) -> str:
+    """The state as the laboratory's list writes it."""
+    if not antibody.get("active", 1):
+        return "uklonjeno sa spiska"
+    state = stock_state(antibody, today_)
+    return "istekao rok" if state == "expired" else STOCK[state]
+
+
+def expiry_text(antibody, today_: str | None = None) -> str:
+    """The expiry date as the laboratory's list writes it: „31.03.2027. (još 12 dana)”."""
+    left = days_left(antibody, today_)
+    if left is None:
+        return ""
+    note = ("istekao" if left < 0 else "ističe danas" if left == 0 else
+            f"još {left} {_days_word(left)}" if left <= EXPIRY_WARNING_DAYS else "")
+    return fmt_date(antibody["expires"]) + (f" ({note})" if note else "")
+
+
+def _days_word(n: int) -> str:
+    return "dan" if n % 10 == 1 and n % 100 != 11 else "dana"
+
+
+def _count_word(n: int, one: str, few: str, many: str) -> str:
+    """1 istekao · 2 istekla · 5 isteklo · 21 istekao."""
+    if n % 10 == 1 and n % 100 != 11:
+        return one
+    return few if n % 10 in (2, 3, 4) and n % 100 not in (12, 13, 14) else many
+
+
+def alerts_of(antibodies, today_: str | None = None) -> dict:
+    """What the Imunolab should look at, as lists of names of the antibodies on the list: expired (the date of
+    the lot has passed) · soon (expires within EXPIRY_WARNING_DAYS) · low (pri kraju) · out (nije trenutno
+    dostupno)."""
+    day = today_ or today()
+    out: dict[str, list[str]] = {"expired": [], "soon": [], "low": [], "out": []}
+    for a in antibodies:
+        if not a.get("active", 1):
+            continue
+        left = days_left(a, day)
+        if left is not None and left <= EXPIRY_WARNING_DAYS:
+            out["expired" if left < 0 else "soon"].append(a["name"])
+        state = stored_stock(a)
+        if state != "ok":
+            out[state].append(a["name"])
+    return out
+
+
+def alerts_text(alerts: dict) -> str:
+    """One line for the board of the Imunolab: „Reagensi: 1 istekao, 3 ističu u narednih 30 dana”; empty when
+    nothing needs attention. alerts: Lab.stock_alerts()."""
+    gone, soon = len(alerts.get("expired") or ()), len(alerts.get("soon") or ())
+    parts = []
+    if gone:
+        parts.append(f"{gone} {_count_word(gone, 'istekao', 'istekla', 'isteklo')}")
+    if soon:
+        parts.append(f"{soon} {_count_word(soon, 'ističe', 'ističu', 'ističe')} u narednih {EXPIRY_WARNING_DAYS} dana")
+    return "Reagensi: " + ", ".join(parts) if parts else ""
+
+
+def _detail(value, what: str) -> str | None:
+    """Klon, proizvođač or lot as typed: spaces tidied, empty → None."""
+    v = " ".join(str(value or "").split())
+    if len(v) > MAX_DETAIL:
+        raise LabError(f"{what.capitalize()} može da ima najviše {MAX_DETAIL} znakova.")
+    return v or None
 
 
 def natural_key(name: str):
@@ -279,7 +450,12 @@ class Lab:
 
     # ---------------------------------------------------------------- set-up
     def create_tables(self, seed: bool = False) -> None:
+        """Makes the tables of a new database and brings the tables of an older one (schema 7) up to date."""
         self.conn.executescript(SCHEMA)
+        for table, column, kind in V8_COLUMNS:
+            if column not in {r[1] for r in self.conn.execute(f"PRAGMA table_info({table})")}:
+                self.conn.execute(f"ALTER TABLE {table} ADD COLUMN {column} {kind}")
+        self.conn.commit()
         if seed and not self.conn.execute("SELECT 1 FROM lab_services LIMIT 1").fetchone():
             self.conn.executemany(
                 "INSERT INTO lab_services (lab, name, kind, sort) VALUES (?,?,?,?)",
@@ -381,7 +557,7 @@ class Lab:
         if r and r["active"]:
             raise LabError(f"Antitelo „{r['name']}” je već na spisku.")
         if r:
-            self.conn.execute("UPDATE lab_antibodies SET active=1, available=1 WHERE id=?", (r["id"],))
+            self.conn.execute("UPDATE lab_antibodies SET active=1, available=1, low=0 WHERE id=?", (r["id"],))
             self._log(None, "antitelo vraćeno na spisak", user, r["name"])
             r["active"] = 1
             return r["id"]
@@ -433,6 +609,66 @@ class Lab:
                 skipped.append(name)
         return added, skipped
 
+    def check_antibody_rows(self, items) -> list[dict]:
+        """What importing these rows would do, row by row – for the preview. items: [{"name", "clone", "maker",
+        "lot", "expires"}], the values as text from the file (any of the four may be missing). Each result:
+        name · state (new · listed · removed · long, as check_antibody_names) · details: what would be written –
+        only cells that are filled and valid, the date as YYYY-MM-DD · update: the antibody is already known and
+        its data would change („menja podatke”) · notes: what is left out and why."""
+        have = {r["name"].casefold(): dict(r) for r in self.conn.execute("SELECT * FROM lab_antibodies")}
+        out, seen = [], set()
+        for item in items:
+            name = " ".join(str(item.get("name") or "").split())
+            key = name.casefold()
+            if not name or key in seen:
+                continue
+            seen.add(key)
+            old = have.get(key)
+            state = ("long" if len(name) > MAX_NAME else "new" if old is None else
+                     "listed" if old["active"] else "removed")
+            details, notes = {}, []
+            for field, label in DETAILS.items():
+                raw = " ".join(str(item.get(field) or "").split())
+                if not raw:
+                    continue                            # an empty cell changes nothing
+                try:
+                    details[field] = parse_date(raw) if field == "expires" else _detail(raw, label)
+                except LabError:
+                    notes.append(f"{label} „{raw[:24]}” nije prepoznat kao datum" if field == "expires" else
+                                 f"{label} je predugačak")
+            update = old is not None and state != "long" and any((old.get(k) or None) != v
+                                                                  for k, v in details.items())
+            out.append({"name": name, "state": state, "details": details if state != "long" else {},
+                        "update": update, "notes": notes})
+        return out
+
+    def import_antibodies(self, items, user=None) -> dict:
+        """Adds the rows of a file in one step: new names come to the list with their klon, proizvođač, lot and
+        rok trajanja; a name that is already on the list takes the data the file gives for it (a new lot replaces
+        the old one – the preview showed it as „menja podatke”); empty cells change nothing. Returns
+        {"added", "updated", "skipped"}: lists of names."""
+        self._need_antibodies(user)
+        added, updated, skipped = [], [], []
+        with self.conn:                             # one transaction: 300 rows over the network in one write
+            have = self._antibody_keys()
+            for row in self.check_antibody_rows(items):
+                name, state = row["name"], row["state"]
+                if state == "long":
+                    skipped.append(name)
+                    continue
+                if state != "listed":
+                    try:
+                        self._add_antibody(name, user, have)
+                    except (LabError, *IntegrityErrors):    # added on another computer a moment ago
+                        skipped.append(name)
+                        continue
+                    added.append(have[name.casefold()]["name"])
+                changed = bool(row["details"]) and self._write_details(
+                    self.antibody(have[name.casefold()]["id"]), row["details"], user)
+                if state == "listed":
+                    (updated if changed else skipped).append(have[name.casefold()]["name"])
+        return {"added": added, "updated": updated, "skipped": skipped}
+
     def add_antibodies(self, text: str, user=None) -> tuple[list[str], list[str]]:
         """A pasted list: one antibody per line, or separated by ; or tab – or, when it is all in one line, by
         commas. Numbering typed in front of a name („1. ER”) is left out. Returns (added, skipped)."""
@@ -442,15 +678,78 @@ class Lab:
             parts = text.split(",")
         return self.add_antibody_names([clean_name(p) for p in parts], user)
 
-    def set_available(self, antibody_id: int, available: bool, user=None) -> None:
-        """dostupno ↔ nije trenutno dostupno (reagents used up): the doctors see it greyed and cannot order it."""
+    def set_stock(self, antibody_id: int, state: str, user=None) -> None:
+        """dostupno · pri kraju · nije trenutno dostupno. An antibody that is not available is grey in the
+        doctors' menu and cannot be ordered; one that is „pri kraju” can, and the doctor sees the mark."""
+        if state not in STOCK:
+            raise LabError("Nepoznato stanje antitela.")
         self._need_antibodies(user)
+        available, low = int(state != "out"), int(state == "low")
         with self.conn:
-            cur = self.conn.execute("UPDATE lab_antibodies SET available=? WHERE id=? AND available!=?",
-                                    (int(available), antibody_id, int(available)))
+            cur = self.conn.execute("UPDATE lab_antibodies SET available=?, low=? WHERE id=? AND (available!=? OR low!=?)",
+                                    (available, low, antibody_id, available, low))
             if cur.rowcount:
                 name = self.conn.execute("SELECT name FROM lab_antibodies WHERE id=?", (antibody_id,)).fetchone()[0]
-                self._log(None, "antitelo dostupno" if available else "antitelo nije trenutno dostupno", user, name)
+                self._log(None, "antitelo " + STOCK[state], user, name)
+
+    def set_available(self, antibody_id: int, available: bool, user=None) -> None:
+        """dostupno ↔ nije trenutno dostupno (reagents used up): the doctors see it greyed and cannot order it."""
+        self.set_stock(antibody_id, "ok" if available else "out", user)
+
+    def antibody(self, antibody_id: int) -> dict | None:
+        r = self.conn.execute("SELECT * FROM lab_antibodies WHERE id=?", (antibody_id,)).fetchone()
+        return dict(r) if r else None
+
+    @staticmethod
+    def _lot_text(lot, expires) -> str:
+        return (f"lot {lot}" if lot else "bez lota") + (f", rok {fmt_date(expires)}" if expires else "")
+
+    def _write_details(self, old: dict, new: dict, user) -> bool:
+        """Inside the caller's transaction: writes klon, proizvođač, lot and rok trajanja where they differ from
+        what is stored, and puts the change in the laboratory's log – the lot that was replaced stays there."""
+        changed = {k: v for k, v in new.items() if k in DETAILS and (old.get(k) or None) != (v or None)}
+        if not changed:
+            return False
+        self.conn.execute(f"UPDATE lab_antibodies SET {', '.join(k + '=?' for k in changed)} WHERE id=?",
+                          (*[v or None for v in changed.values()], old["id"]))
+        now = {**old, **changed}
+        if "lot" in changed or "expires" in changed:
+            self._log(None, "antitelo: novi lot", user,
+                      f"{old['name']}: {self._lot_text(old.get('lot'), old.get('expires'))} → "
+                      f"{self._lot_text(now.get('lot'), now.get('expires'))}")
+        other = [f"{DETAILS[k]} {old.get(k) or '–'} → {now.get(k) or '–'}" for k in ("clone", "maker") if k in changed]
+        if other:
+            self._log(None, "antitelo: podaci izmenjeni", user, f"{old['name']}: " + "; ".join(other))
+        return True
+
+    def set_antibody_details(self, antibody_id: int, user=None, *, clone="", maker="", lot="", expires="",
+                             state: str | None = None, seen: dict | None = None) -> None:
+        """Klon, proizvođač, the lot in use and its rok trajanja – all optional; an antibody without a date never
+        expires. One lot per antibody: a new one replaces the old one (the window asks first), and the old one
+        stays in the laboratory's log and on the orders finished with it. expires: a date as typed or YYYY-MM-DD.
+        state: also sets dostupno / pri kraju / nije trenutno dostupno. seen: the antibody as the window showed
+        it – if a colleague changed its data meanwhile, nothing is written and LabConflict says so."""
+        self._need_antibodies(user)
+        if state is not None and state not in STOCK:
+            raise LabError("Nepoznato stanje antitela.")
+        new = {"clone": _detail(clone, "klon"), "maker": _detail(maker, "proizvođač"), "lot": _detail(lot, "lot"),
+               "expires": parse_date(expires)}
+        with self.conn:
+            old = self.antibody(antibody_id)
+            if old is None:
+                raise LabConflict("Antitelo više ne postoji.")
+            if seen is not None and any((old.get(k) or None) != (seen.get(k) or None) for k in DETAILS):
+                now = self._lot_text(old.get("lot"), old.get("expires")).rstrip(".")
+                raise LabConflict(f"Podatke antitela „{old['name']}” je u međuvremenu izmenio neko drugi – sada je: "
+                                  f"{now}. Pogledajte ih ponovo.")
+            self._write_details(old, new, user)
+        if state is not None:
+            self.set_stock(antibody_id, state, user)
+
+    def stock_alerts(self, today_: str | None = None) -> dict:
+        """What the Imunolab should look at, as lists of names: expired (the date of the lot has passed) · soon
+        (expires within EXPIRY_WARNING_DAYS) · low (pri kraju) · out (nije trenutno dostupno)."""
+        return alerts_of(self.antibodies(), today_)
 
     def set_antibody_active(self, antibody_id: int, active: bool, user=None) -> None:
         self._need_antibodies(user)
@@ -517,8 +816,9 @@ class Lab:
                     raise LabError("Izabrano antitelo više nije na spisku.")
                 if any(p["id"] == i for p in picked):
                     raise LabError(f"Antitelo „{a['name']}” je izabrano dva puta.")
-                if not a["available"]:
-                    raise LabError(f"Antitelo „{a['name']}” trenutno nije dostupno.")
+                refusal = cannot_order(a)
+                if refusal:
+                    raise LabError(refusal)
                 picked.append(a)
         return block, picked, levels, reserve
 
@@ -797,6 +1097,12 @@ class Lab:
                 (user.username if user else None, user.display if user else None, _now(), order_id, *held_args))
             if cur.rowcount == 0:
                 raise LabConflict(self._changed(order_id))
+            # which reagent stained this case: klon and lot as they stand now stay with the order
+            self.conn.execute(
+                "UPDATE lab_order_antibodies SET"
+                " clone=(SELECT a.clone FROM lab_antibodies a WHERE a.id=lab_order_antibodies.antibody_id),"
+                " lot=(SELECT a.lot FROM lab_antibodies a WHERE a.id=lab_order_antibodies.antibody_id)"
+                " WHERE order_id=?", (order_id,))
             self._log(order_id, "završeno i predato", user)
 
     def impossible(self, order_id: int, user, reason: str, seen: dict | None = None) -> None:
@@ -825,7 +1131,7 @@ class Lab:
             for i in range(0, len(ids), 500):
                 part = ids[i:i + 500]
                 for a in self.conn.execute(
-                        "SELECT order_id, n, antibody_id, name FROM lab_order_antibodies WHERE order_id IN"
+                        "SELECT order_id, n, antibody_id, name, clone, lot FROM lab_order_antibodies WHERE order_id IN"
                         f" ({','.join('?' * len(part))}) ORDER BY order_id, n", part):
                     abs_.setdefault(a["order_id"], []).append(dict(a))
             for r in rows:
@@ -965,6 +1271,27 @@ class Lab:
             rows.append(cells)
         return header, rows
 
+    def registry_antibodies(self, date_from: str | None = None,
+                            date_to: str | None = None) -> tuple[list[str], list[list]]:
+        """The second sheet of the register: one row per antibody of an order of the same period – which klon
+        and which lot stained which case. Klon and lot are those the antibody had when the card was finished,
+        so they are empty for an order that is not finished yet."""
+        where, args = ["o.ordered_at IS NOT NULL"], []
+        if date_from:
+            where.append("substr(o.ordered_at, 1, 10) >= ?")
+            args.append(date_from)
+        if date_to:
+            where.append("substr(o.ordered_at, 1, 10) <= ?")
+            args.append(date_to)
+        header = ["PH broj", "ID pacijenta", "Kalup", "Antitelo", "Klon", "Lot", "Završeno i predato", "Stanje"]
+        rows = [[r["case_number"], r["patient_id"] or "", r["block"] or "", r["name"], r["clone"] or "",
+                 r["lot"] or "", _dt(r["done_at"]), STATUS.get(r["status"], r["status"])]
+                for r in self.conn.execute(
+                    "SELECT o.case_number, o.patient_id, o.block, o.done_at, o.status, a.name, a.clone, a.lot"
+                    " FROM lab_order_antibodies a JOIN lab_orders o ON o.id = a.order_id"
+                    f" WHERE {' AND '.join(where)} ORDER BY o.ordered_at, o.id, a.n", args)]
+        return header, rows
+
 
 def _dt(iso: str | None):
     try:
@@ -982,32 +1309,36 @@ def cell_text(v) -> str:
     return str(v)
 
 
-def registry_to_xlsx(path: str | Path, header: list[str], rows: list[list]) -> None:
-    """The register as an Excel sheet: numbers stay numbers, times stay times, the patient ID stays text."""
+def registry_to_xlsx(path: str | Path, header: list[str], rows: list[list], more=()) -> None:
+    """The register as an Excel workbook: numbers stay numbers, times stay times, the patient ID stays text.
+    more: further sheets as (title, header, rows, frozen cell) – e.g. the antibodies with klon and lot."""
     from openpyxl import Workbook
     from openpyxl.styles import Alignment, Font
     from openpyxl.utils import get_column_letter
     wb = Workbook()
-    ws = wb.active
-    ws.title = "Evidencija laboratorije"
-    ws.append(header)
-    for c in ws[1]:
-        c.font = Font(bold=True)
-        c.alignment = Alignment(vertical="top", wrap_text=True)
-    for r in rows:
-        ws.append(r)
-    for row in ws.iter_rows(min_row=2):
-        for c in row:
-            if isinstance(c.value, datetime):
-                c.number_format = "DD.MM.YYYY HH:MM"
-            elif isinstance(c.value, str):
-                c.number_format = "@"                      # text: a patient ID keeps its leading zeros
-                if c.value.startswith("="):                # a reason or a block typed as „=…” is text, not a formula
-                    c.data_type = "s"
-    ws.freeze_panes = "F2"                                 # patient, PH number, pathologist, organ, block stay
-    for i, h in enumerate(header, 1):
-        longest = max([len(str(h))] + [len(cell_text(r[i - 1])) for r in rows[:300]])
-        ws.column_dimensions[get_column_letter(i)].width = max(6, min(longest + 2, 42))
+    sheets = [("Evidencija laboratorije", header, rows, "F2"),   # patient, PH number, pathologist, organ, block stay
+              *more]
+    for n, (title, head, body, frozen) in enumerate(sheets):
+        ws = wb.active if n == 0 else wb.create_sheet()
+        ws.title = title
+        ws.append(head)
+        for c in ws[1]:
+            c.font = Font(bold=True)
+            c.alignment = Alignment(vertical="top", wrap_text=True)
+        for r in body:
+            ws.append(r)
+        for row in ws.iter_rows(min_row=2):
+            for c in row:
+                if isinstance(c.value, datetime):
+                    c.number_format = "DD.MM.YYYY HH:MM"
+                elif isinstance(c.value, str):
+                    c.number_format = "@"                  # text: a patient ID or a lot keeps its leading zeros
+                    if c.value.startswith("="):            # a reason or a block typed as „=…” is text, not a formula
+                        c.data_type = "s"
+        ws.freeze_panes = frozen
+        for i, h in enumerate(head, 1):
+            longest = max([len(str(h))] + [len(cell_text(r[i - 1])) for r in body[:300]])
+            ws.column_dimensions[get_column_letter(i)].width = max(6, min(longest + 2, 42))
     wb.save(path)
 
 
@@ -1196,6 +1527,74 @@ def guess_import(rows: list[list[str]]) -> tuple[int | None, int]:
     cols = text_columns(rows[skip:]) or cols
     most = max(c["count"] for c in cols)
     return next(c["index"] for c in cols if c["count"] * 2 >= most), skip
+
+
+# Titles of the columns that hold an antibody's data: the first word of the title, or how the title begins.
+_DETAIL_TITLES = {
+    "clone": (("klon", "clone"), ()),
+    "maker": ((), ("proizvođ", "proizvod", "manufactur", "vendor", "dobavlja", "firma")),
+    "lot": (("lot", "serija", "šarža", "sarza", "batch"), ("broj lota", "br. lota", "serijski")),
+    "expires": (("rok", "exp", "expiry", "expires", "expiration", "valid"),
+                ("važi", "vazi", "istek", "ističe", "istice", "datum iste", "upotrebljiv", "use by", "best before")),
+}
+
+
+def _title_field(cell: str) -> str | None:
+    """Which of klon / proizvođač / lot / rok trajanja a column title names, if any."""
+    c = (cell or "").casefold().strip(" .:–-")
+    if not c or len(c) > 40:
+        return None
+    first = re.split(r"[\s./:()\-]+", c)[0]
+    for field, (words, stems) in _DETAIL_TITLES.items():
+        if first in words or any(c.startswith(stem) for stem in stems):
+            return field
+    return None
+
+
+def data_columns(rows: list[list[str]], skip: int = 0) -> list[dict]:
+    """Every column that holds something below the title rows: [{index, letter, title}], in the order of the
+    file – for choosing the columns of klon, proizvođač, lot and rok trajanja. title: what the header row (the
+    last title row) says, else the first value of the column."""
+    head = rows[skip - 1] if 0 < skip <= len(rows) else []
+    out = []
+    for i in range(max((len(r) for r in rows), default=0)):
+        cells = [r[i] for r in rows[int(skip):] if i < len(r) and r[i]]
+        if cells:
+            out.append({"index": i, "letter": column_letter(i),
+                        "title": (head[i] if i < len(head) else "") or cells[0]})
+    return out
+
+
+def guess_details(rows: list[list[str]], skip: int, column: int | None = None) -> dict[str, int]:
+    """{field: column} for klon, proizvođač, lot and rok trajanja, told by the titles of the header row – the
+    last title row above the names (row skip - 1). Without a header row there is nothing to tell the columns
+    by, and the user picks them. column: the column of the names, never taken for a detail."""
+    if not skip or skip > len(rows):
+        return {}
+    out: dict[str, int] = {}
+    for j, cell in enumerate(rows[skip - 1]):
+        field = _title_field(cell)
+        if field and field not in out and j != column:
+            out[field] = j
+    return out
+
+
+def rows_from(rows: list[list[str]], column: int, skip: int = 0, details: dict | None = None) -> list[dict]:
+    """One antibody per row of the names column, with what the columns named in `details` ({field: column})
+    hold for it: [{"name", "clone", …}] – the input of Lab.check_antibody_rows. A name that repeats keeps its
+    first row; numbering typed in front of a name is left out."""
+    out, seen = [], set()
+    for r in rows[int(skip):]:
+        name = clean_name(r[column]) if 0 <= column < len(r) else ""
+        if not _is_name(name) or name.casefold() in seen:
+            continue
+        seen.add(name.casefold())
+        item = {"name": name}
+        for field, j in (details or {}).items():
+            if j is not None and 0 <= j < len(r) and j != column:
+                item[field] = r[j]
+        out.append(item)
+    return out
 
 
 def names_from(rows: list[list[str]], column: int | None = None, skip: int = 0,

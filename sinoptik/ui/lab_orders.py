@@ -214,12 +214,14 @@ class AntibodyGrid(QWidget):
     """Menus numbered 1, 2, 3 … – one antibody each. „+” under the last one adds the next, up to
     MAX_ANTIBODIES. They fill a column of ROWS menus and go on in the next column to the right."""
     ROWS = 4
-    SUFFIX = " – nije trenutno dostupno"
+    # the mark behind a name: „Ki-67 (pri kraju)” can be ordered; the other two are grey and cannot
+    SUFFIXES = {"low": " (pri kraju)", "out": " (nije dostupno)", "expired": " (istekao rok)"}
     added = Signal(QWidget)            # a new menu: whoever scrolls the grid shows it
 
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.items: list[dict] = []                  # the list the doctors choose from: id, name, available
+        self.items: list[dict] = []                  # the list the doctors choose from: id, name, available, low …
+        self._shown: list[tuple] = []                # its signature as the menus show it
         self.model = QStandardItemModel(self)        # one model for all the menus
         self.rows: list[tuple[QLabel, QComboBox]] = []
         outer = QHBoxLayout(self)
@@ -252,28 +254,30 @@ class AntibodyGrid(QWidget):
     # --- the list
     @staticmethod
     def _signature(items: list[dict]) -> list[tuple]:
-        return [(a["id"], a["name"], bool(a["available"])) for a in items]
+        day = L.today()                              # a lot that expired overnight changes the menu too
+        return [(a["id"], a["name"], L.stock_state(a, day)) for a in items]
 
     def set_antibodies(self, antibodies: list[dict]) -> None:
         """A fresh list from the register. Nothing happens when the list is the same as before. Otherwise: what is
         chosen stays chosen, what is being typed stays as typed, and an antibody that the laboratory took off the
         list stays in its menu by name – sending then says that it is not on the list, instead of dropping it."""
         new = [dict(a) for a in antibodies]
-        if self._signature(new) == self._signature(self.items):
+        shown = self._signature(new)
+        if shown == self._shown:
             return
         keep = []
         for _n, c in self.rows:
             a = self._known(c)
             keep.append((a["id"] if a else None, a["name"] if a else c.currentText(),
                          c.lineEdit().cursorPosition()))
-        self.items = new
+        self.items, self._shown = new, shown
         for _n, c in self.rows:
             c.blockSignals(True)
         self.model.clear()                           # this empties the text of every menu; it is put back below
-        for a in self.items:
-            it = QStandardItem(a["name"] if a["available"] else a["name"] + self.SUFFIX)
+        for a, (_id, _name, state) in zip(self.items, shown):
+            it = QStandardItem(a["name"] + self.SUFFIXES.get(state, ""))
             it.setData(a["id"], Qt.UserRole)
-            if not a["available"]:                   # reagents used up: grey, cannot be chosen
+            if state in ("out", "expired"):          # reagents used up or past their date: grey, cannot be chosen
                 it.setFlags(Qt.NoItemFlags)
                 it.setForeground(QBrush(QColor("#9aa3ad")))
             self.model.appendRow(it)
@@ -294,7 +298,12 @@ class AntibodyGrid(QWidget):
             combo.setEditText(text)
 
     def _text(self, combo: QComboBox) -> str:
-        return " ".join(combo.currentText().replace(self.SUFFIX, "").split())
+        """What a menu holds, without the mark the list writes behind a name."""
+        text = " ".join(combo.currentText().split())
+        for suffix in self.SUFFIXES.values():
+            if text.endswith(suffix):
+                return text[:-len(suffix)].rstrip()
+        return text
 
     def _find(self, combo: QComboBox) -> dict | None:
         """The antibody a menu holds: the one whose whole name is its text, letter case aside. A part of a name
@@ -400,8 +409,9 @@ class AntibodyGrid(QWidget):
             a = self._find(c)
             if a is None:
                 continue
-            if not a["available"]:
-                raise L.LabError(f"Antitelo „{a['name']}” trenutno nije dostupno.")
+            refusal = L.cannot_order(a)
+            if refusal:
+                raise L.LabError(refusal)
             if a["id"] in out:
                 raise L.LabError(f"Antitelo „{a['name']}” je izabrano dva puta.")
             out.append(a["id"])
@@ -435,6 +445,7 @@ class LabOrderPanel(QFrame):
         self.orders: list[dict] = []
         self.editing: dict | None = None             # the proposal that is being changed
         self._stamp = None
+        self._day = None                             # the day the menus were last read for
         self.proposes = not (self.user is None or self.user.can("lab_order"))
         self.setObjectName("labStrip")
         self.setStyleSheet(STRIP_STYLE)
@@ -607,8 +618,8 @@ class LabOrderPanel(QFrame):
             "Predlog vidi patolog slučaja. Laboratorija ga dobija kada ga patolog potvrdi." if self.proposes else
             f"Narudžbenica ide u {L.LABS[s['lab']]}. Pre slanja birate: samo elektronski ili i na štampač laboratorije.")
         self.note.setText(
-            "Antitelo koje nije trenutno dostupno je sivo u spisku. Kucanjem se spisak sužava, a „+” dodaje "
-            "sledeće antitelo." if kind == "antibodies" else
+            "Antitelo koje nije dostupno ili mu je istekao rok je sivo u spisku, a „(pri kraju)” znači da reagensa "
+            "ima još malo. Kucanjem se spisak sužava, a „+” dodaje sledeće antitelo." if kind == "antibodies" else
             "Dubine su na po 50 µm." if kind == "levels" else "")
         self.note.setVisible(bool(self.note.text()))
 
@@ -731,12 +742,13 @@ class LabOrderPanel(QFrame):
 
     def reload(self, force: bool = False):
         try:
-            stamp = self.db.lab.stamp()
-            if not force and stamp == self._stamp:
+            stamp, day = self.db.lab.stamp(), L.today()
+            if not force and stamp == self._stamp and day == self._day:
                 return
             self.orders = self.db.lab.for_case(self.case_id)
-            lists_changed = stamp != self._stamp      # the laboratory may have changed its analyses or antibodies
-            self._stamp = stamp
+            # the laboratory may have changed its analyses or antibodies – or a lot expired at midnight
+            lists_changed = stamp != self._stamp or day != self._day
+            self._stamp, self._day = stamp, day
         except Exception:  # noqa: BLE001 - the share is away for a moment: try at the next tick
             return
         if lists_changed:
@@ -996,6 +1008,8 @@ class LabRegistryDialog(PlainDialog):
         self.db = db
         self.header: list[str] = []
         self.rows: list[list] = []
+        self.antibody_header: list[str] = []         # the second sheet: one row per antibody of an order
+        self.antibody_rows: list[list] = []
         self.setWindowTitle("Evidencija laboratorije")
         self.resize(1200, 600)
         lay = QVBoxLayout(self)
@@ -1023,7 +1037,9 @@ class LabRegistryDialog(PlainDialog):
         self.b_export.clicked.connect(self.export)
         row.addWidget(self.b_export)
         note = QLabel("Jedan red po narudžbenici. Kolone: slučaj, po jedna za svaku analizu, podaci sa kartica, "
-                      "i na kraju po jedna za svako antitelo.")
+                      "i na kraju po jedna za svako antitelo. U Excelu je i list „Antitela”: po jedan red za svako "
+                      "antitelo narudžbenice, sa klonom i lotom kojim je urađeno.")
+        note.setWordWrap(True)
         note.setObjectName("hint")
         row.addWidget(note, 1)
         close = QPushButton("Zatvori")
@@ -1037,7 +1053,9 @@ class LabRegistryDialog(PlainDialog):
 
     def reload(self):
         try:
-            self.header, self.rows = self.db.lab.registry(*self.period())
+            header, rows = self.db.lab.registry(*self.period())
+            self.antibody_header, self.antibody_rows = self.db.lab.registry_antibodies(*self.period())
+            self.header, self.rows = header, rows
         except Exception:  # noqa: BLE001 - the share is away for a moment
             self.count.setText("   Baza trenutno nije dostupna. Promenite period ili otvorite evidenciju ponovo.")
             return
@@ -1061,12 +1079,14 @@ class LabRegistryDialog(PlainDialog):
         if not path.lower().endswith(".xlsx"):
             path += ".xlsx"
         try:
-            L.registry_to_xlsx(path, self.header, self.rows)
+            L.registry_to_xlsx(path, self.header, self.rows,
+                               [("Antitela", self.antibody_header, self.antibody_rows, "A2")])
         except Exception as e:  # noqa: BLE001 - e.g. the file is open in Excel
             QMessageBox.warning(self, self.windowTitle(), f"Fajl nije sačuvan: {e}\n\nAko je otvoren u Excelu, "
                                                           "zatvorite ga i pokušajte ponovo.")
             return
-        QMessageBox.information(self, self.windowTitle(), f"Sačuvano: {path}\nRedova: {len(self.rows)}.")
+        QMessageBox.information(self, self.windowTitle(), f"Sačuvano: {path}\nRedova: {len(self.rows)}."
+                                + (f"\nList „Antitela”: {len(self.antibody_rows)}." if self.antibody_rows else ""))
 
 
 # ---------------------------------------------------------------- the laboratories' printers (administrator)

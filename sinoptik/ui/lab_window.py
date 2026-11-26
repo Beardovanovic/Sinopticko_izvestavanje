@@ -15,9 +15,10 @@ from html import escape as esc
 from pathlib import Path
 
 from PySide6.QtCore import QDate, QEvent, QObject, Qt, QTime, QTimer
-from PySide6.QtGui import QAction, QKeySequence
+from PySide6.QtGui import QAction, QColor, QKeySequence
 from PySide6.QtWidgets import (QAbstractItemView, QApplication, QCheckBox, QComboBox, QDateEdit, QDialog,
-                               QDialogButtonBox, QFileDialog, QFormLayout, QFrame, QHBoxLayout, QHeaderView,
+                               QDialogButtonBox, QFileDialog, QFormLayout, QFrame, QGridLayout, QGroupBox,
+                               QHBoxLayout, QHeaderView,
                                QInputDialog, QLabel, QLineEdit, QMainWindow, QMenu, QMessageBox, QPushButton,
                                QRadioButton, QScrollArea, QSizePolicy, QSpinBox, QTableWidget, QTableWidgetItem,
                                QTimeEdit, QToolBar, QToolButton, QVBoxLayout, QWidget)
@@ -44,7 +45,9 @@ QLabel#labTag { color: #51606f; font-size: 9pt; }
 QLabel#labPatient { color: #222; }
 QLabel#labEta { font-weight: 600; }
 QLabel#labEta[missing="true"] { font-weight: normal; color: #8a4b00; }
+QLabel#labStock { color: #8a4b00; padding: 2px 6px; }
 """
+WARN = QColor("#8a4b00")                        # pri kraju, a date that is near
 COLUMNS = (("ordered", "Naručene", "Nema naručenih analiza."),
            ("working", "U radu", "Nijedna kartica nije u radu."),
            ("done", "Završeni preanalitički procesi", "Nema završenih za izabrani dan."))
@@ -448,14 +451,17 @@ class NewServiceDialog(QDialog):
 
 
 class AntibodiesDialog(PlainDialog):
-    """„Antitela”: the list the doctors choose from. New antibodies are added here, and an antibody whose
-    reagents are used up is switched to „nije trenutno dostupno” – the doctors then see it greyed."""
+    """„Antitela”: the list the doctors choose from, and the stock of the reagents behind it (v0.38) – klon,
+    proizvođač, the lot in use and its rok trajanja. An antibody whose reagents are used up is switched to „nije
+    trenutno dostupno” – the doctors then see it greyed; one that is „pri kraju” can still be ordered and the
+    doctors see the mark. A lot whose date has passed counts as not available until a new lot is entered."""
+    COLUMNS = ("Antitelo", "Stanje", "Klon", "Proizvođač", "Lot", "Rok trajanja")
 
-    def __init__(self, db, user, parent=None):
+    def __init__(self, db, user, parent=None, alerts_only: bool = False):
         super().__init__(parent)
         self.db, self.user = db, user
         self.setWindowTitle("Antitela")
-        self.resize(720, 560)
+        self.resize(940, 600)
         lay = QVBoxLayout(self)
         top = QHBoxLayout()
         self.filter = QLineEdit(placeholderText="Traži antitelo…")
@@ -465,25 +471,40 @@ class AntibodiesDialog(PlainDialog):
         top.addWidget(self.filter, 1)
         top.addWidget(self.count)
         lay.addLayout(top)
-        self.table = QTableWidget(0, 2)
-        self.table.setHorizontalHeaderLabels(["Antitelo", "Stanje"])
+        self.table = QTableWidget(0, len(self.COLUMNS))
+        self.table.setHorizontalHeaderLabels(list(self.COLUMNS))
         self.table.setSelectionBehavior(QAbstractItemView.SelectRows)
         self.table.setSelectionMode(QAbstractItemView.ExtendedSelection)
         self.table.setEditTriggers(QAbstractItemView.NoEditTriggers)
         self.table.horizontalHeader().setSectionResizeMode(0, QHeaderView.Stretch)
-        self.table.horizontalHeader().setSectionResizeMode(1, QHeaderView.ResizeToContents)
+        for j in range(1, len(self.COLUMNS)):
+            self.table.horizontalHeader().setSectionResizeMode(j, QHeaderView.ResizeToContents)
         self.table.verticalHeader().hide()
         self.table.itemSelectionChanged.connect(self._selection)
+        self.table.itemDoubleClicked.connect(lambda _item: self.edit_details())
         lay.addWidget(self.table, 1)
         row = QHBoxLayout()
+        self.b_on = QPushButton("Dostupno")
+        self.b_on.clicked.connect(lambda: self._stock("ok"))
+        self.b_low = QPushButton("Pri kraju")
+        self.b_low.setToolTip("Reagensa ima još malo: lekari mogu da naruče antitelo i vide oznaku „pri kraju”")
+        self.b_low.clicked.connect(lambda: self._stock("low"))
         self.b_off = QPushButton("Nije trenutno dostupno")
         self.b_off.setToolTip("Reagensi su potrošeni: lekari antitelo vide sivo i ne mogu da ga naruče")
-        self.b_off.clicked.connect(lambda: self._available(False))
-        self.b_on = QPushButton("Dostupno")
-        self.b_on.clicked.connect(lambda: self._available(True))
-        row.addWidget(self.b_off)
-        row.addWidget(self.b_on)
+        self.b_off.clicked.connect(lambda: self._stock("out"))
+        self.b_details = QPushButton("Podaci i lot…")
+        self.b_details.setToolTip("Klon, proizvođač, lot u upotrebi i rok trajanja izabranog antitela "
+                                  "(i dvoklik na red)")
+        self.b_details.clicked.connect(self.edit_details)
+        for b in (self.b_on, self.b_low, self.b_off, self.b_details):
+            row.addWidget(b)
         row.addStretch(1)
+        self.only_alerts = QCheckBox("Samo upozorenja")
+        self.only_alerts.setToolTip("Samo antitela na koja treba obratiti pažnju: istekao rok, rok ističe u narednih "
+                                    f"{L.EXPIRY_WARNING_DAYS} dana, pri kraju, nije trenutno dostupno")
+        self.only_alerts.setChecked(alerts_only)
+        self.only_alerts.toggled.connect(self._fill)
+        row.addWidget(self.only_alerts)
         self.show_removed = QCheckBox("Prikaži uklonjena")
         self.show_removed.toggled.connect(self.refresh)
         row.addWidget(self.show_removed)
@@ -492,7 +513,8 @@ class AntibodiesDialog(PlainDialog):
         for text, slot, tip in (
                 ("Novo antitelo…", self.add, "Upišite jedno antitelo"),
                 ("Dodaj više…", self.add_many, "Upišite ili nalepite spisak, jedno antitelo u redu"),
-                ("Uvezi iz fajla…", self.import_file, "Spisak iz tekstualnog fajla (.txt, .csv) ili iz Excela (.xlsx)")):
+                ("Uvezi iz fajla…", self.import_file, "Spisak iz tekstualnog fajla (.txt, .csv) ili iz Excela (.xlsx) – "
+                                                      "i klon, proizvođač, lot i rok trajanja, ako ih fajl ima")):
             b = QPushButton(text)
             b.setToolTip(tip)
             b.clicked.connect(slot)
@@ -518,23 +540,39 @@ class AntibodiesDialog(PlainDialog):
             self._all = rows
         self._fill()
 
+    @staticmethod
+    def _needs_look(a: dict, day: str) -> bool:
+        """An antibody of the list that „Samo upozorenja” shows."""
+        left = L.days_left(a, day)
+        return bool(a["active"]) and (L.stored_stock(a) != "ok" or (left is not None and left <= L.EXPIRY_WARNING_DAYS))
+
     def _fill(self, *_):
         q = self.filter.text().strip().casefold()
-        self._rows = [a for a in self._all if q in a["name"].casefold()]
+        day = L.today()
+        alerts = self.only_alerts.isChecked()
+        self._rows = [a for a in self._all
+                      if q in a["name"].casefold() and (not alerts or self._needs_look(a, day))]
         self.table.setRowCount(len(self._rows))
         for i, a in enumerate(self._rows):
-            state = ("uklonjeno sa spiska" if not a["active"] else
-                     "dostupno" if a["available"] else "nije trenutno dostupno")
-            for j, v in enumerate((a["name"], state)):
+            state, left = L.stock_state(a, day), L.days_left(a, day)
+            cells = (a["name"], L.stock_text(a, day), a.get("clone") or "", a.get("maker") or "",
+                     a.get("lot") or "", L.expiry_text(a, day))
+            for j, v in enumerate(cells):
                 it = QTableWidgetItem(v)
                 if not a["active"]:
                     it.setForeground(Qt.gray)
-                elif not a["available"]:
+                elif state in ("out", "expired"):              # the doctors cannot order it
                     it.setForeground(Qt.darkRed)
+                elif (state == "low" and j < 2) or (j == 5 and left is not None and left <= L.EXPIRY_WARNING_DAYS):
+                    it.setForeground(WARN)
                 self.table.setItem(i, j, it)
         on_list = [a for a in self._all if a["active"]]
-        self.count.setText(f"Na spisku: {len(on_list)} · trenutno nedostupno: "
-                           f"{sum(1 for a in on_list if not a['available'])}")
+        found = L.alerts_of(on_list, day)
+        self.count.setText(
+            f"Na spisku: {len(on_list)} · trenutno nedostupno: {len(found['out'])}"
+            + "".join(f" · {label}: {len(found[key])}" for key, label in (
+                ("low", "pri kraju"), ("expired", "istekao rok"),
+                ("soon", f"rok ističe u narednih {L.EXPIRY_WARNING_DAYS} dana")) if found[key]))
         self._selection()
 
     def _selected(self) -> list[dict]:
@@ -544,8 +582,9 @@ class AntibodiesDialog(PlainDialog):
     def _selection(self):
         sel = self._selected()
         active = [a for a in sel if a["active"]]
-        self.b_off.setEnabled(any(a["available"] for a in active))
-        self.b_on.setEnabled(any(not a["available"] for a in active))
+        for state, button in (("ok", self.b_on), ("low", self.b_low), ("out", self.b_off)):
+            button.setEnabled(any(L.stored_stock(a) != state for a in active))
+        self.b_details.setEnabled(len(sel) == 1 and bool(active))
         self.b_rename.setEnabled(len(sel) == 1)
         self.b_remove.setEnabled(bool(sel))
         self.b_remove.setText("Vrati na spisak" if sel and not any(a["active"] for a in sel) else "Ukloni sa spiska")
@@ -553,11 +592,19 @@ class AntibodiesDialog(PlainDialog):
     def _do(self, fn, *args) -> bool:
         return guarded(self, self.windowTitle(), fn, *args)[0]
 
-    def _available(self, on: bool):
+    def _stock(self, state: str):
+        """dostupno · pri kraju · nije trenutno dostupno, for every selected antibody of the list."""
         for a in self._selected():
-            if a["active"] and bool(a["available"]) != on and not self._do(self.db.lab.set_available, a["id"], on,
+            if a["active"] and L.stored_stock(a) != state and not self._do(self.db.lab.set_stock, a["id"], state,
                                                                            self.user):
                 break
+        self.refresh()
+
+    def edit_details(self):
+        sel = self._selected()
+        if len(sel) != 1 or not sel[0]["active"]:
+            return
+        AntibodyDetailsDialog(self.db, self.user, sel[0], self).exec()
         self.refresh()
 
     def add(self):
@@ -587,7 +634,8 @@ class AntibodiesDialog(PlainDialog):
             + listed(f"Predugačak naziv (više od {L.MAX_NAME} znakova), nije dodato", [n[:40] + "…" for n in long]))
 
     def import_file(self, path: str | None = None):
-        """The list from a text file or from Excel: shows what the file holds before anything is added."""
+        """The list from a text file or from Excel: shows what the file holds before anything is added or
+        changed."""
         if not path:
             path, _ = QFileDialog.getOpenFileName(
                 self, "Uvezi spisak antitela", "",
@@ -604,13 +652,16 @@ class AntibodiesDialog(PlainDialog):
             return
         if not d.exec():
             return
-        done, result = guarded(self, self.windowTitle(), self.db.lab.add_antibody_names, d.names(), self.user)
+        done, result = guarded(self, self.windowTitle(), self.db.lab.import_antibodies, d.items(), self.user)
         if not done:
             return
-        added, skipped = result
         self.refresh()
-        QMessageBox.information(self, self.windowTitle(), f"Dodato na spisak: {len(added)}." + (
-            f"\nPreskočeno (već na spisku ili predugačak naziv): {len(skipped)}." if skipped else ""))
+        QMessageBox.information(
+            self, self.windowTitle(), f"Dodato na spisak: {len(result['added'])}."
+            + (f"\nIzmenjeni podaci (klon, proizvođač, lot ili rok trajanja): {len(result['updated'])}."
+               if result["updated"] else "")
+            + (f"\nPreskočeno (već na spisku ili predugačak naziv): {len(result['skipped'])}."
+               if result["skipped"] else ""))
 
     def rename(self):
         sel = self._selected()
@@ -638,11 +689,121 @@ class AntibodiesDialog(PlainDialog):
         self.refresh()
 
 
+class AntibodyDetailsDialog(PlainDialog):
+    """Klon, proizvođač, the lot in use and its rok trajanja of one antibody, and its stock state. Everything is
+    optional: an antibody without a date never expires. One lot per antibody – a new one replaces the old one
+    after a question; the old one stays in the laboratory's log and on the orders that were finished with it."""
+
+    def __init__(self, db, user, antibody: dict, parent=None):
+        super().__init__(parent)
+        self.db, self.user, self.antibody = db, user, dict(antibody)
+        self.setWindowTitle("Podaci i lot")
+        self.setMinimumWidth(460)
+        lay = QVBoxLayout(self)
+        lay.addWidget(QLabel(f"Antitelo: <b>{esc(antibody['name'])}</b>"))
+        form = QFormLayout()
+        self.clone = QLineEdit(antibody.get("clone") or "")
+        self.maker = QLineEdit(antibody.get("maker") or "")
+        self.lot = QLineEdit(antibody.get("lot") or "")
+        for w in (self.clone, self.maker, self.lot):
+            w.setMaxLength(L.MAX_DETAIL)
+        self.expires = QLineEdit(L.fmt_date(antibody.get("expires")))
+        self.expires.setPlaceholderText("npr. 31.03.2027. ili 03/2027 – prazno: bez roka")
+        self.expires_note = QLabel()
+        self.expires_note.setObjectName("hint")
+        self.expires_note.setWordWrap(True)
+        self.state = QComboBox()
+        for key in ("ok", "low", "out"):
+            self.state.addItem(L.STOCK[key], key)
+        self.state.setCurrentIndex(self.state.findData(L.stored_stock(antibody)))
+        form.addRow("Klon:", self.clone)
+        form.addRow("Proizvođač:", self.maker)
+        form.addRow("Lot u upotrebi:", self.lot)
+        form.addRow("Rok trajanja:", self.expires)
+        form.addRow("", self.expires_note)
+        form.addRow("Stanje:", self.state)
+        lay.addLayout(form)
+        self.hint = QLabel()
+        self.hint.setObjectName("hint")
+        self.hint.setWordWrap(True)
+        lay.addWidget(self.hint)
+        bb = QDialogButtonBox()
+        self.ok = bb.addButton("Sačuvaj", QDialogButtonBox.AcceptRole)
+        bb.addButton("Odustani", QDialogButtonBox.RejectRole)
+        bb.accepted.connect(self.save)
+        bb.rejected.connect(self.reject)
+        lay.addWidget(bb)
+        self.expires.textChanged.connect(self._note)
+        self.lot.textChanged.connect(self._note)
+        self.state.currentIndexChanged.connect(self._note)
+        self._note()
+
+    def _lot(self) -> str:
+        return " ".join(self.lot.text().split())
+
+    def _note(self, *_):
+        """Says what the typed date means before anything is saved."""
+        try:
+            iso = L.parse_date(self.expires.text())
+        except L.LabError:
+            self.expires_note.setText("Datum nije prepoznat. Upišite ga kao dan.mesec.godina, npr. 31.03.2027.")
+        else:
+            left = L.days_left({"expires": iso}) if iso else None
+            self.expires_note.setText(
+                "Bez roka trajanja: antitelo ne ističe." if left is None else
+                f"Rok je istekao {L.fmt_date(iso)} Lekari ne mogu da naruče antitelo dok se ne upiše novi lot."
+                if left < 0 else f"Ističe danas, {L.fmt_date(iso)}" if left == 0 else
+                f"Ističe {L.expiry_text({'expires': iso})}")
+        new_lot = bool(self._lot()) and self._lot() != (self.antibody.get("lot") or "")
+        self.hint.setText("Stanje je i dalje „nije trenutno dostupno”. Ako je novi lot stigao, izaberite „dostupno”."
+                          if new_lot and self.state.currentData() == "out" else "")
+        self.hint.setVisible(bool(self.hint.text()))
+
+    def save(self):
+        old, lot = self.antibody, self._lot()
+        try:
+            expires = L.parse_date(self.expires.text())
+        except L.LabError as e:
+            QMessageBox.warning(self, self.windowTitle(), str(e))
+            self.expires.setFocus()
+            return
+        if old.get("lot") and lot != old["lot"]:               # one lot per antibody: the new one replaces it
+
+            def described(lot_: str, date_: str | None) -> str:
+                return lot_ + (f" (rok {L.fmt_date(date_).rstrip('.')})" if date_ else "")
+            if QMessageBox.question(
+                    self, self.windowTitle(),
+                    f"Antitelo „{old['name']}” ima upisan lot {described(old['lot'], old.get('expires'))}.\n"
+                    + (f"Zameniti ga lotom {described(lot, expires)}?" if lot else "Obrisati lot?")
+                    + "\n\nStari lot ostaje u dnevniku laboratorije i na narudžbenicama koje su njime završene."
+                    ) != QMessageBox.Yes:
+                return
+        state = self.state.currentData()
+        try:
+            self.db.lab.set_antibody_details(
+                old["id"], self.user, clone=self.clone.text(), maker=self.maker.text(), lot=lot,
+                expires=expires or "", state=state if state != L.stored_stock(old) else None, seen=old)
+        except L.LabConflict as e:                             # a colleague changed it meanwhile: show the list again
+            QMessageBox.information(self, self.windowTitle(), str(e))
+            self.reject()
+            return
+        except L.LabError as e:
+            QMessageBox.warning(self, self.windowTitle(), str(e))
+            return
+        except storage.Errors:
+            QMessageBox.information(self, self.windowTitle(), DB_AWAY)
+            return
+        self.accept()
+
+
 class ImportAntibodiesDialog(PlainDialog):
     """The preview of an import: which sheet and column of the file hold the names, how many rows at the top are
-    titles, and what adding the names would do. Nothing is added before the user sees the list."""
+    titles, which columns hold klon, proizvođač, lot and rok trajanja (v0.38), and what the import would do.
+    Nothing is added or changed before the user sees the list."""
     STATES = {"new": "novo", "listed": "već na spisku", "removed": "vraća se na spisak",
               "long": "predugačak naziv – preskače se"}
+    UPDATE = "menja podatke"                     # already on the list, and the file gives other data for it
+    DETAILS = (("clone", "Klon"), ("maker", "Proizvođač"), ("lot", "Lot"), ("expires", "Rok trajanja"))
     ALL = -1                                     # „svi listovi”
 
     def __init__(self, db, file_name: str, tables: list, parent=None):
@@ -651,8 +812,10 @@ class ImportAntibodiesDialog(PlainDialog):
             tables = [{"name": "", "rows": tables}]
         self.db, self.tables = db, tables
         self._names: list[tuple[str, str]] = []
+        self._checked: list[dict] = []
+        self._hand: dict[str, int | None] = {}              # detail columns the user picked himself
         self.setWindowTitle("Uvoz spiska antitela")
-        self.resize(580, 640)
+        self.resize(780, 700)
         lay = QVBoxLayout(self)
         lay.addWidget(QLabel(f"Fajl: <b>{esc(file_name)}</b>"))
         form = QFormLayout()
@@ -675,16 +838,34 @@ class ImportAntibodiesDialog(PlainDialog):
         form.addRow(self.skip_label, self.skip)
         form.addRow("", self.commas)
         lay.addLayout(form)
+        self.details_box = QGroupBox("Podaci o reagensu u fajlu")
+        grid = QGridLayout(self.details_box)
+        self.detail: dict[str, QComboBox] = {}
+        for n, (field, label) in enumerate(self.DETAILS):
+            combo = QComboBox()
+            combo.currentIndexChanged.connect(lambda _i, f=field: self._picked(f))
+            self.detail[field] = combo
+            grid.addWidget(QLabel(label + ":"), n // 2, 2 * (n % 2))
+            grid.addWidget(combo, n // 2, 2 * (n % 2) + 1)
+        grid.setColumnStretch(1, 1)
+        grid.setColumnStretch(3, 1)
+        note = QLabel("Antitelo koje je već na spisku dobija podatke iz fajla („menja podatke”). Prazna polja u "
+                      "fajlu ništa ne menjaju.")
+        note.setObjectName("hint")
+        note.setWordWrap(True)
+        grid.addWidget(note, 2, 0, 1, 4)
+        lay.addWidget(self.details_box)
         self.hint = QLabel()
         self.hint.setWordWrap(True)
         self.hint.setObjectName("hint")
         lay.addWidget(self.hint)
-        self.table = QTableWidget(0, 2)
-        self.table.setHorizontalHeaderLabels(["Antitelo", "Šta će biti"])
+        self.table = QTableWidget(0, 2 + len(self.DETAILS))
+        self.table.setHorizontalHeaderLabels(["Antitelo", "Šta će biti", *(label for _f, label in self.DETAILS)])
         self.table.setEditTriggers(QAbstractItemView.NoEditTriggers)
         self.table.setSelectionMode(QAbstractItemView.NoSelection)
         self.table.horizontalHeader().setSectionResizeMode(0, QHeaderView.Stretch)
-        self.table.horizontalHeader().setSectionResizeMode(1, QHeaderView.ResizeToContents)
+        for j in range(1, self.table.columnCount()):
+            self.table.horizontalHeader().setSectionResizeMode(j, QHeaderView.ResizeToContents)
         self.table.verticalHeader().hide()
         lay.addWidget(self.table, 1)
         self.summary = QLabel()
@@ -697,8 +878,8 @@ class ImportAntibodiesDialog(PlainDialog):
         bb.rejected.connect(self.reject)
         lay.addWidget(bb)
         self.sheet.currentIndexChanged.connect(self._sheet_changed)
-        self.column.currentIndexChanged.connect(self._fill)
-        self.skip.valueChanged.connect(self._fill)
+        self.column.currentIndexChanged.connect(self._columns_changed)
+        self.skip.valueChanged.connect(self._columns_changed)
         self.commas.toggled.connect(self._fill)
         self._sheet_changed()
 
@@ -736,7 +917,39 @@ class ImportAntibodiesDialog(PlainDialog):
                          "kolone” ako su nazivi raspoređeni po celoj tabeli.")
         self.hint.setText(" ".join(parts))
         self.hint.setVisible(bool(parts))
+        self._hand = {}
+        self._columns_changed()
+
+    def _columns_changed(self, *_):
+        """Another column of names or another number of title rows: the columns that may hold klon, proizvođač,
+        lot and rok trajanja, with those chosen that the titles of the header row point at. A column the user
+        picked himself stays picked."""
+        rows, column = self._rows(), self.column.currentData()
+        cols = ([c for c in L.data_columns(rows, self.skip.value()) if c["index"] != column]
+                if rows is not None and column is not None else [])
+        guess = L.guess_details(rows, self.skip.value(), column) if cols else {}
+        for field, combo in self.detail.items():
+            combo.blockSignals(True)
+            combo.clear()
+            combo.addItem("– nema –", None)
+            for c in cols:
+                combo.addItem(f"kolona {c['letter']} – {c['title'][:30]}", c["index"])
+            want = self._hand[field] if field in self._hand else guess.get(field)
+            combo.setCurrentIndex(next((i for i in range(combo.count()) if combo.itemData(i) == want), 0))
+            combo.blockSignals(False)
         self._fill()
+
+    def _picked(self, field: str):
+        self._hand[field] = self.detail[field].currentData()
+        self._fill()
+
+    def _details(self) -> dict[str, int]:
+        """{field: column} of the columns that are read with the names. Only one sheet with one column of names
+        can carry them: a cell with several names, or names all over the table, has no row of its own."""
+        if (self._rows() is None or self.column.currentData() is None or self.commas.isChecked()
+                or self.detail["clone"].count() < 2):
+            return {}
+        return {f: c.currentData() for f, c in self.detail.items() if c.currentData() is not None}
 
     def _read(self) -> list[str]:
         rows = self._rows()
@@ -745,30 +958,57 @@ class ImportAntibodiesDialog(PlainDialog):
             return L.names_from(rows, self.column.currentData(), self.skip.value(), commas)
         return [n for t in self.tables for n in L.names_from(t["rows"], *L.guess_import(t["rows"]), commas)]
 
+    def _read_items(self) -> list[dict]:
+        details = self._details()
+        if details:
+            return L.rows_from(self._rows(), self.column.currentData(), self.skip.value(), details)
+        return [{"name": n} for n in self._read()]
+
     def names(self) -> list[str]:
         """The names the user agreed to add – the ones the preview shows as new or returning."""
         return [n for n, state in self._names if state in ("new", "removed")]
 
+    def items(self) -> list[dict]:
+        """What the user agreed to – the rows the preview shows as new, returning or „menja podatke”, each with
+        the data the file gives for it: the input of Lab.import_antibodies."""
+        return [{"name": r["name"], **r["details"]} for r in self._checked
+                if r["state"] in ("new", "removed") or (r["state"] == "listed" and r["update"])]
+
     def _fill(self, *_):
-        found = self._read()
-        self.commas.setVisible(self.commas.isChecked() or any("," in n for n in found))
-        checked = self._names = self.db.lab.check_antibody_names(found)
+        items = self._read_items()
+        self.commas.setVisible(self.commas.isChecked() or any("," in i["name"] for i in items))
+        self.details_box.setVisible(self._rows() is not None and self.column.currentData() is not None
+                                    and not self.commas.isChecked() and self.detail["clone"].count() > 1)
+        details = self._details()
+        checked = self._checked = self.db.lab.check_antibody_rows(items)
+        self._names = [(r["name"], r["state"]) for r in checked]
+        for n, (field, _label) in enumerate(self.DETAILS):
+            self.table.setColumnHidden(2 + n, field not in details)
         self.table.setRowCount(len(checked))
-        for i, (name, state) in enumerate(checked):
-            for j, v in enumerate((name, self.STATES[state])):
+        for i, r in enumerate(checked):
+            changes = r["state"] == "listed" and r["update"]
+            what = (self.UPDATE if changes else self.STATES[r["state"]]) + "".join(f" · {n}" for n in r["notes"])
+            cells = [r["name"], what] + [
+                L.fmt_date(r["details"].get(f)) if f == "expires" else r["details"].get(f) or ""
+                for f, _label in self.DETAILS]
+            for j, v in enumerate(cells):
                 it = QTableWidgetItem(v)
-                if state not in ("new", "removed"):
+                if r["state"] not in ("new", "removed") and not changes:
                     it.setForeground(Qt.gray)
                 self.table.setItem(i, j, it)
-        count = {k: sum(1 for _n, s in checked if s == k) for k in self.STATES}
+        count = {k: sum(1 for r in checked if r["state"] == k) for k in self.STATES}
+        change = sum(1 for r in checked if r["state"] == "listed" and r["update"])
         add = count["new"] + count["removed"]
         self.summary.setText(
             f"U fajlu: {len(checked)} · novih: {count['new']}"
             + (f" · vraća se na spisak: {count['removed']}" if count["removed"] else "")
-            + f" · već na spisku: {count['listed']}"
+            + (f" · menja podatke: {change}" if change else "")
+            + f" · već na spisku: {count['listed'] - change}"
             + (f" · predugačkih: {count['long']}" if count["long"] else ""))
-        self.ok.setText(f"Dodaj {add} na spisak" if add else "Nema šta da se doda")
-        self.ok.setEnabled(bool(add))
+        self.ok.setText(f"Dodaj {add} i izmeni podatke za {change}" if add and change else
+                        f"Izmeni podatke za {change}" if change else
+                        f"Dodaj {add} na spisak" if add else "Nema šta da se doda")
+        self.ok.setEnabled(bool(add or change))
 
 
 class LabWindow(QMainWindow):
@@ -824,8 +1064,9 @@ class LabWindow(QMainWindow):
             tb.addAction(a)
             return a
         self.a_services = act("Analize…", self.show_services, tip="Analize koje laboratorija nudi lekarima")
-        self.a_antibodies = act("Antitela…", self.show_antibodies,
-                                tip="Spisak antitela: nova antitela, dostupno / nije trenutno dostupno")
+        self.a_antibodies = act("Antitela…", lambda: self.show_antibodies(),
+                                tip="Spisak antitela i zalihe reagenasa: nova antitela, klon, lot i rok trajanja, "
+                                    "dostupno / pri kraju / nije trenutno dostupno")
         self.a_refresh = act("Osveži", lambda: self.reload(force=True), "F5")
         spacer = QWidget()
         spacer.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
@@ -859,6 +1100,13 @@ class LabWindow(QMainWindow):
         self.banner_box.setLayout(brow)
         self.banner_box.hide()
         outer.addWidget(self.banner_box)
+        self.stock_text = ""                     # „Reagensi: 1 istekao, 3 ističu u narednih 30 dana” (Imunolab)
+        self.stock_line = QLabel()
+        self.stock_line.setObjectName("labStock")
+        self.stock_line.setTextInteractionFlags(Qt.LinksAccessibleByMouse | Qt.LinksAccessibleByKeyboard)
+        self.stock_line.linkActivated.connect(lambda _href: self.show_antibodies(alerts_only=True))
+        self.stock_line.hide()
+        outer.addWidget(self.stock_line)
         cols = QHBoxLayout()
         cols.setSpacing(4)
         self.columns: dict[str, Column] = {}
@@ -958,6 +1206,7 @@ class LabWindow(QMainWindow):
             if not force and stamp == self._stamp:
                 return
             data = self.db.lab.board(self.scope, done_day=day, done_number=number)
+            stock = L.alerts_text(self.db.lab.stock_alerts()) if self._shows_imuno() else ""
             self._stamp = stamp
         except Exception as e:  # noqa: BLE001 - the share is away for a moment: try again at the next tick
             self.statusBar().showMessage(f"Baza trenutno nije dostupna: {e}", REFRESH_MS)
@@ -966,6 +1215,9 @@ class LabWindow(QMainWindow):
             except Exception:  # noqa: BLE001
                 pass
             return
+        self.stock_text = stock
+        self.stock_line.setText(f'{esc(stock)} – <a href="#antitela">prikaži</a>' if stock else "")
+        self.stock_line.setVisible(bool(stock))
         self.done_day.setEnabled(not number)
         self.done_today.setEnabled(not number and day != today.isoformat())
         for key, col in self.columns.items():
@@ -1065,9 +1317,15 @@ class LabWindow(QMainWindow):
             ServicesDialog(self.db, self.user, self.scope, self).exec()
             self.reload(force=True)
 
-    def show_antibodies(self):
+    def _shows_imuno(self) -> bool:
+        """The board shows the Imunolab, whose reagents the line „Reagensi: …” is about."""
+        return self.scope in ("imuno", "both") and "imuno" in L.user_labs(self.user)
+
+    def show_antibodies(self, alerts_only: bool = False):
+        """„Antitela…”; alerts_only: opened from the line „Reagensi: …”, with only what needs a look."""
         if self.can_act:
-            AntibodiesDialog(self.db, self.user, self).exec()
+            AntibodiesDialog(self.db, self.user, self, alerts_only=alerts_only).exec()
+            self.reload(force=True)
 
     # ------------------------------------------------------------------ who is at the board
     def _check_idle(self):
