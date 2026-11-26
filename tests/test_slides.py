@@ -721,3 +721,155 @@ def test_ocr_reads_spaced_label():
         assert r.case == "10926/26", (text, r)
         if r.second:
             assert r.case_b == "10926/26", (text, r)
+
+
+# ---------------------------------------------------------------- v0.41: local index, every pass complete, gaps
+
+def test_slides_found_at_any_depth_newest_first(tmp_path):
+    root = tmp_path / "Root"
+    deep = root / "a" / "b" / "c" / "d" / "e" / "f" / "g" / "h"
+    _slide(deep, "slide-2026-11-20T08-00-00-R1-S1")
+    _slide(root, "slide-2026-11-26T08-00-00-R1-S1")
+    _slide(root / "x", "slide-2026-11-23T08-00-00-R1-S1")
+    listing, complete = S.list_slides(root)
+    assert complete and [p.name[6:16] for p, _ in listing] == ["2026-11-26", "2026-11-23", "2026-11-20"]
+    assert all(t > 0 for _, t in listing)
+
+
+def test_pass_never_stops_at_known_and_resumes_after_interruption(tmp_path):
+    root = tmp_path / "Root"
+    names = [f"slide-2026-11-{d:02d}T08-00-00-R1-S1" for d in (10, 20, 25, 26)]
+    for i, n in enumerate(names):
+        _slide(root, n, f"{100 + i}/26\n000001")
+    idx = S.SlideIndex(sqlite3.connect(":memory:"))
+    def ocr(jpeg, upside_down=False):
+        return ["123/26", "000001"]
+    idx.record_read(names[2], S.SlideRead(None, mtime=1.0))            # one in the middle known already
+    calls = iter([False, True])                                         # stop after one label
+    assert S.index_new(idx, root, ocr, stop=lambda: next(calls, True)) == 1
+    known = idx.known()
+    assert names[3] in known and names[0] not in known and names[1] not in known   # newest first
+    assert S.index_new(idx, root, ocr) == 3                            # the rest, and the changed known one
+    assert set(idx.known()) == set(names)
+    assert S.index_new(idx, root, ocr) == 0                            # nothing new: nothing read
+    os.utime(root / names[0], (5e9, 5e9))                              # a slide changed on the disk
+    assert S.index_new(idx, root, ocr) == 1
+    idx.assign(names[1], "555/26", None)
+    os.utime(root / names[1], (6e9, 6e9))                              # changed, but assigned by hand
+    assert S.index_new(idx, root, ocr) == 0 and idx.for_case("555/26")
+
+
+def test_failed_label_is_tried_again_and_missing_is_kept(tmp_path):
+    root = tmp_path / "Root"
+    a = _slide(root, "slide-2026-11-26T08-00-00-R1-S1", "1/26")
+    b = _slide(root, "slide-2026-11-26T09-00-00-R1-S1", "2/26")
+    idx = S.SlideIndex(sqlite3.connect(":memory:"))
+    assert S.index_new(idx, root, None) == 2                           # no OCR: both failed …
+    assert idx.status()["failed"] == 2
+    assert S.index_new(idx, root, lambda j, upside_down=False: ["10926/26", "000002"]) == 2   # … tried again
+    assert idx.status() == {"ok": 2, "failed": 0, "missing": 0} and len(idx.for_case("10926/26")) == 2
+    import shutil
+    shutil.rmtree(a)
+    S.index_new(idx, root, None)
+    assert idx.status()["missing"] == 1 and len(idx.for_case("10926/26")) == 1
+    assert a.name in idx.known()                                       # kept, only marked
+
+
+def test_old_rows_are_not_read_again_only_their_time_noted(tmp_path):
+    root = tmp_path / "Root"
+    n = "slide-2026-11-26T08-00-00-R1-S1"
+    _slide(root, n, "x")
+    idx = S.SlideIndex(sqlite3.connect(":memory:"))
+    idx.record_ocr(n, "10926/26", "000001", "10926/26")                 # read by a version before v0.41
+    assert S.index_new(idx, root, lambda j, upside_down=False: ["1/26"]) == 0
+    assert idx.known()[n][0] is not None and idx.for_case("10926/26")
+
+
+def test_local_index_is_filled_from_shared_and_manual_reaches_every_pc(tmp_path):
+    shared = sqlite3.connect(str(tmp_path / "shared.db"))
+    old = S.SlideIndex(shared)                                         # what older versions wrote there
+    old.record_ocr("slide-2026-11-26T08-00-00-R1-S1", "10926/26", "000001", "10926/26")
+    old.assign("slide-2026-11-26T08-10-00-R1-S1", "10927/26", "000002", "dr A")
+    pc1 = S.SlideIndex(sqlite3.connect(str(tmp_path / "pc1.db")), shared=shared)
+    pc2 = S.SlideIndex(sqlite3.connect(str(tmp_path / "pc2.db")), shared=shared)
+    for pc in (pc1, pc2):
+        assert len(pc.for_case("10926/26")) == 1 and pc.for_case("10927/26")[0].source == "manual"
+    pc1.record_read("slide-2026-11-26T08-20-00-R1-S1", S.SlideRead(
+        S.LabelReading("10928/26", "000003", False, "10928/26"), mtime=1.0))
+    assert not pc2.for_case("10928/26")                                # OCR stays on the computer …
+    import time as _t
+    _t.sleep(1.1)
+    pc1.assign("slide-2026-11-26T08-00-00-R1-S1", "10930/26", "000001", "dr B")   # … a correction does not
+    assert pc2.sync_manual() == 1
+    assert pc2.for_case("10930/26") and not pc2.for_case("10926/26")  # manual wins over the local reading
+    pc2.record_read("slide-2026-11-26T08-00-00-R1-S1", S.SlideRead(
+        S.LabelReading("10926/26", "000001", False, "10926/26"), mtime=2.0))
+    assert pc2.for_case("10930/26")                                    # a later OCR pass does not undo it
+    assert shared.execute("SELECT case_number FROM slide_index WHERE folder = ?",
+                          ("slide-2026-11-26T08-00-00-R1-S1",)).fetchone()[0] == "10930/26"
+
+
+def test_missing_cassettes_and_candidates():
+    def sl(folder, case, code, t, **kw):
+        return S.Slide(folder, None, datetime(2026, 11, 26, *t), case, code, "ocr", **kw)
+    from datetime import datetime
+    got = S.missing_numbers([sl("a", "10/26", "000001", (8, 0)), sl("b", "10/26", "000002", (8, 1)),
+                             sl("c", "10/26", "000004", (8, 2)), sl("d", "10/26", "000008", (8, 3)),
+                             sl("e", "10/26", "EXT1", (8, 4)), sl("f", "10/26", "0EXT3", (8, 5)),
+                             sl("g", "10/26", "00000", (8, 6)), sl("h", "11/26", "000001", (8, 7)),
+                             sl("i", "11/26", None, (8, 8))])
+    assert got == {"10/26": ([3, 5, 6, 7], [2])}                       # 11/26 complete, 00000 and unread ignored
+    unsure = sl("j", "12/26", "000003", (9, 0), code_a="000003", code_b="000002", code_unsure=True)
+    assert S.missing_numbers([sl("k", "12/26", "000001", (9, 1)), unsure]) == {}   # either reading counts
+    idx = S.SlideIndex(sqlite3.connect(":memory:"))
+    for f, case, code, t in (("slide-2026-11-26T08-00-00-R1-S1", "10/26", "000001", "x"),
+                             ("slide-2026-11-26T08-05-00-R1-S1", "10/26", "000004", "x")):
+        idx.record_ocr(f, case, code, t)
+    idx.record_ocr("slide-2026-11-26T15-00-00-R1-S1", None, "000003", "")            # same day, later
+    idx.record_ocr("slide-2026-11-26T08-20-00-R1-S1", None, "000002", "")            # same day, nearest
+    idx.record_ocr("slide-2026-11-25T08-03-00-R1-S1", None, None, "")                # day before
+    near = [s.folder for s in idx.maybe_for_case("10/26")]
+    assert near == ["slide-2026-11-26T08-20-00-R1-S1"]                               # within 30 min only
+    all_ = [s.folder[6:22] for s in idx.maybe_for_case("10/26", same_day=True)]
+    assert all_ == ["2026-11-26T08-20", "2026-11-26T15-00"]
+
+
+def test_panel_shows_red_notice_for_missing_slides(qapp, tmp_path):
+    from sinoptik.ui.slides import SlidePanel
+    root = tmp_path / "Root"
+    root.mkdir()
+    idx = S.SlideIndex(sqlite3.connect(":memory:"))
+    for i, code in enumerate(("000001", "000002", "000004", "000008")):
+        idx.record_ocr(f"slide-2026-11-26T08-0{i}-00-R1-S1", "110/26", code, "x")
+    idx.record_ocr("slide-2026-11-26T11-00-00-R1-S1", None, None, "")
+    panel = SlidePanel(cache_dir=tmp_path / "c")
+    panel.set_source(idx, str(root))
+    panel.set_case("110/26")
+    assert not panel.gap.isHidden()
+    assert "Kalupi 3, 5, 6, 7" in panel.gap.text() and "nije skeniran" in panel.gap.text()
+    assert "kandidati (1)" in panel.gap.text() and panel.view.item(4).text().startswith("? ")
+    idx.record_ocr("slide-2026-11-26T08-09-00-R1-S1", "111/26", "000001", "x")
+    panel.set_case("111/26")
+    assert panel.gap.isHidden()
+
+
+def test_index_copy_is_merged_and_checked(tmp_path, monkeypatch):
+    from sinoptik import localindex
+    other = tmp_path / "drugi"
+    monkeypatch.setenv(localindex.ENV, str(other))
+    full = S.SlideIndex(localindex.connect(localindex.SLIDES))
+    full.record_read("slide-2026-11-26T08-00-00-R1-S1", S.SlideRead(
+        S.LabelReading("10926/26", "000001", False, "10926/26"), mtime=1.0))
+    full.record_read("slide-2026-11-26T09-00-00-R1-S1", S.SlideRead(
+        S.LabelReading("10927/26", "000001", False, "10927/26"), mtime=1.0))
+    full.conn.close()
+    copy = other / localindex.SLIDES
+    monkeypatch.setenv(localindex.ENV, str(tmp_path / "ovaj"))
+    mine = S.SlideIndex(localindex.connect(localindex.SLIDES))
+    mine.assign("slide-2026-11-26T09-00-00-R1-S1", "999/26", None)
+    assert localindex.import_copy(copy, localindex.SLIDES, ("slide_index",)) == 1
+    assert mine.for_case("10926/26") and mine.for_case("999/26") and not mine.for_case("10927/26")
+    with pytest.raises(ValueError):
+        bad = tmp_path / "bad.db"
+        bad.write_bytes(b"not a database at all" * 100)
+        localindex.import_copy(bad, localindex.SLIDES, ("slide_index",))

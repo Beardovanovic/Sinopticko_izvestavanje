@@ -47,19 +47,22 @@ class _PhotoJob(QRunnable):
 
 
 class _SlideCountJob(QRunnable):
-    """Walks the scanner folder (names only) to count every slide; the index counts come from the main thread."""
+    """Walks the scanner folder (names and times only) to count every slide and what is still to be read;
+    `known` is SlideIndex.known() taken in the main thread."""
 
-    def __init__(self, root: str, sig: _Signals):
+    def __init__(self, root: str, sig: _Signals, known: dict | None = None):
         super().__init__()
-        self.root, self.sig = root, sig
+        self.root, self.sig, self.known = root, sig, known or {}
 
     def run(self):
         import time
         t = time.time()
         try:
-            found = S.list_slide_folders(self.root)
-            self.sig.slides.emit({"keys": {S.slide_key(self.root, p) for p in found},
-                                  "seconds": time.time() - t})
+            listing, complete = S.list_slides(self.root)
+            todo, _, missing = S.plan(self.known, listing, self.root)
+            self.sig.slides.emit({"keys": {S.slide_key(self.root, p) for p, _ in listing},
+                                  "seconds": time.time() - t, "todo": len(todo),
+                                  "complete": complete, "missing": len(missing)})
         except Exception as e:
             self.sig.slides.emit(str(e))
 
@@ -87,6 +90,21 @@ class IndexingDialog(QDialog):
         self.tabs.setCurrentIndex(tab)
         lay = QVBoxLayout(self)
         lay.addWidget(self.tabs, 1)
+        from .. import localindex
+        row = QHBoxLayout()
+        self.index_where = QLabel(f"Indeks na ovom računaru: {localindex.index_dir()}")
+        self.index_where.setWordWrap(True)
+        self.index_where.setToolTip("Najpotpuniji indeks može da se kopira na drugi računar i tamo uveze")
+        open_btn = QPushButton("Otvori folder indeksa")
+        open_btn.clicked.connect(localindex.open_folder)
+        self.import_btn = QPushButton("Uvezi kopiju indeksa…")
+        self.import_btn.setToolTip("fotografije.db ili preparati.db sa drugog računara: dodaje ono što ovde "
+                                   "nedostaje, pa proverava sve prema folderu")
+        self.import_btn.clicked.connect(self._import_copy)
+        row.addWidget(self.index_where, 1)
+        row.addWidget(open_btn)
+        row.addWidget(self.import_btn)
+        lay.addLayout(row)
         bb = QDialogButtonBox(QDialogButtonBox.Close)
         bb.button(QDialogButtonBox.Close).setText("Zatvori")
         bb.rejected.connect(self.reject)
@@ -102,6 +120,42 @@ class IndexingDialog(QDialog):
                 pass
         super().done(r)
 
+    def _import_copy(self, path: str | None = None):
+        """Merges a copied index file (what this computer has wins), then runs the normal pass."""
+        from PySide6.QtWidgets import QFileDialog
+        from .. import localindex
+        if not path:
+            path, _ = QFileDialog.getOpenFileName(self, "Kopija indeksa", "", "Indeks Sinoptika (*.db)")
+        if not path:
+            return None
+        import sqlite3
+        try:
+            con = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
+            tables = {r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
+            con.close()
+        except sqlite3.Error:
+            tables = set()
+        try:
+            if "photo_file" in tables:
+                n = localindex.import_copy(path, localindex.PHOTOS, ("photo_file",))
+                self.refresh_photos(rebuild=True)
+                what = "fotografija"
+            elif "slide_index" in tables:
+                n = localindex.import_copy(path, localindex.SLIDES, ("slide_index",))
+                if self.index_slides:
+                    self.index_slides()
+                self.refresh_slides()
+                what = "preparata"
+            else:
+                raise ValueError("U fajlu nema indeksa fotografija ni preparata.")
+        except (OSError, ValueError) as e:
+            QMessageBox.warning(self, self.windowTitle(), str(e))
+            return None
+        QMessageBox.information(self, self.windowTitle(),
+                                f"Uvezeno {n} {what} kojih ovde nije bilo. Sada se sve proverava prema folderu "
+                                "(veličina i vreme svakog fajla), u pozadini.")
+        return n
+
     # ------------------------------------------------------------ photos
     def _photo_tab(self) -> QWidget:
         w = QWidget()
@@ -114,7 +168,7 @@ class IndexingDialog(QDialog):
         lay.addWidget(self.p_bad, 1)
         row = QHBoxLayout()
         self.p_btn = QPushButton("Indeksiraj ponovo sada")
-        self.p_btn.setToolTip("Ponovo prolazi kroz sve foldere fotografija (4 nivoa) i pravi spisak iz početka")
+        self.p_btn.setToolTip("Prolazi kroz sve foldere fotografija; obrađuje samo nove i izmenjene slike")
         self.p_btn.clicked.connect(lambda: self.refresh_photos(rebuild=True))
         row.addStretch(1)
         row.addWidget(self.p_btn)
@@ -139,13 +193,17 @@ class IndexingDialog(QDialog):
         if isinstance(st, str):
             self.p_info.setText(f"Folder: <b>{self.photo_root}</b><br>Greška: {st}")
             return
+        gone = f", nema ih više u folderu: {st['missing']}" if st.get("missing") else ""
         self.p_info.setText(
             f"Folder: <b>{self.photo_root}</b><br>"
             f"Poslednji prolaz kroz sve foldere: <b>{_when(st['built'])}</b> "
-            f"({st['dirs']} foldera, ponovo pročitano {st['relisted']}, {st['seconds']:.1f} s; "
+            f"({st['dirs']} foldera, {st['seconds']:.1f} s; novih ili izmenjenih slika: {st['worked']}; "
             f"sam se ponavlja na 10 min)<br><br>"
             f"Slučajeva sa fotografijama: <b>{st['cases']}</b><br>"
             f"Folderi slučajeva: {st['case_folders']}<br>"
+            f"Slike u indeksu: <b>{st['indexed']}</b>, preostalo: <b>{st['pending']}</b>"
+            f"{' (nastavlja se u sledećem prolazu)' if st['pending'] else ' – ništa nije preskočeno'}"
+            f"{gone}<br>"
             f"Slike dodeljene slučaju (po imenu ili folderu): {st['photos']}<br>"
             f"… od toga godina iz datuma slike (broj bez /yy): {st['year_guess']}<br>"
             f"Slike koje ne pripadaju nijednom slučaju: <b>{st['unmatched']}</b><br>"
@@ -183,7 +241,7 @@ class IndexingDialog(QDialog):
             self.s_again.setEnabled(False)
             return
         self.s_info.setText(f"Folder: <b>{self.slide_root}</b><br>Brojim preparate u svim podfolderima…")
-        self._pool.start(_SlideCountJob(self.slide_root, self._sig))
+        self._pool.start(_SlideCountJob(self.slide_root, self._sig, self.index.known()))
 
     def _slides_done(self, res):
         if isinstance(res, str):
@@ -192,11 +250,11 @@ class IndexingDialog(QDialog):
         from .. import ocr
         c = self.index.counts()
         u = self.index.unsure_counts()
-        known = {r[0] for r in self.index.conn.execute("SELECT folder FROM slide_index")}
         found = res["keys"]
-        done = len(found & known)
-        waiting = len(found - known)
-        gone = len(known - found)
+        waiting = res.get("todo", 0)
+        done = len(found) - waiting
+        st = self.index.status() if hasattr(self.index, "status") else {"failed": 0, "missing": 0}
+        gone = st["missing"] + res.get("missing", 0)
         last = self.db.setting(S.DONE_KEY) if self.db is not None else None
         try:
             last_txt = _when(datetime.fromisoformat(last)) if last else "još nije"
@@ -207,13 +265,17 @@ class IndexingDialog(QDialog):
             f"Poslednji put kada su svi preparati bili indeksirani: <b>{last_txt}</b> "
             f"(novi se traže na 2 min)<br><br>"
             f"Preparata u folderu: <b>{len(found)}</b> (pronađeno za {res['seconds']:.1f} s)<br>"
-            f"Indeksirano: <b>{done}</b> ({_pct(done, len(found))}), čeka čitanje: {waiting}<br>"
-            f"Broj slučaja pročitan sa nalepnice: {c['ocr']} ({_pct(c['ocr'], c['indexed'])})<br>"
+            f"Indeksirano: <b>{done}</b> ({_pct(done, len(found))}), preostalo: <b>{waiting}</b>"
+            f"{' (čita se u pozadini, najnoviji prvi)' if waiting else ' – ništa nije preskočeno'}<br>"
+            + (f"Nalepnica nije mogla da se pročita (pokušava se ponovo): {st['failed']}<br>" if st["failed"] else "")
+            + ("<i>Neki podfolderi nisu mogli da se pročitaju.</i><br>" if not res.get("complete", True) else "")
+            + f"Broj slučaja pročitan sa nalepnice: {c['ocr']} ({_pct(c['ocr'], c['indexed'])})<br>"
             f"Dodeljeno ručno: {c['manual']}<br>"
             f"Nepročitano (Nerazvrstani): <b>{c['unread']}</b> ({_pct(c['unread'], c['indexed'])})<br>"
             f"Od toga dva čitanja različita: {u['case']} · kalup nesiguran („?”): {u['code']}<br><br>"
             f"Čitanje nalepnica: {ocr.status()}"
             + (f"<br>U spisku, a nema ih više u folderu: {gone}" if gone else ""))
+
 
     def _slides_now(self):
         self.index_slides()

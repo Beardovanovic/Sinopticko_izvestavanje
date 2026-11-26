@@ -238,6 +238,27 @@ Fotografije se čitaju sa deljenog foldera (podešava administrator: Podešavanj
 `\\SERVER\Makroskopija`; za sve računare ili samo za jedan) po rasporedu `<godina>\1234-26\1234-26_<deo>_<redni broj>.jpg`; program ih ne kopira
 i ne menja. Detalji za IT: [docs/PILOT.md](docs/PILOT.md), tačka 6b.
 
+### Indeksiranje fotografija i preparata
+
+Program prolazi kroz sve podfoldere foldera fotografija i foldera skenera, do kraja. Svaka fotografija i svaki
+preparat se obrađuju jednom: posle toga se gledaju samo novi i izmenjeni fajlovi, a najnoviji idu prvi, pa su
+skorašnji slučajevi spremni odmah, a stari se dopunjavaju u pozadini. Prolaz nikad ne staje kod prvog poznatog
+fajla, pa nijedan stariji fajl ne ostaje preskočen. Prekinut prolaz nastavlja se sledeći put. Fajl koji je nestao
+iz foldera se označi, ne briše se iz spiska. Prozor **Fotografije/Sken** pokazuje koliko je indeksirano i koliko je
+preostalo.
+
+Indeks je na disku svakog računara (`%LOCALAPPDATA%\Sinoptik\indeks`: `fotografije.db` i `preparati.db`), sa
+putanjama u odnosu na izabrani folder. Najpotpuniji indeks može da se kopira na drugi računar: u prozoru
+Fotografije/Sken dugme „Otvori folder indeksa” pokazuje fajlove, a „Uvezi kopiju indeksa…” dodaje ono što na tom
+računaru nedostaje i zatim proverava sve prema folderu (veličina i vreme svakog fajla). Ručne dodele preparata
+čuvaju se i u zajedničkoj bazi, pa ispravka napravljena na jednom računaru važi na svima i ima prednost nad
+pročitanom nalepnicom.
+
+U panelu **Preparati** crveno upozorenje navodi kalupe koji nedostaju (npr. ima kalupe 1, 2, 4 i 8, nedostaju
+3, 5, 6 i 7; ex tempore EXTn se gledaju posebno). Ispod su mogući kandidati sa „?”: prvo preparati bez broja
+skenirani istog dana, pa najbliži po vremenu (desni klik → Dodeli slučaju). Manje je verovatno da preparat nije
+skeniran ili nije mogao da se skenira.
+
 ### Nalepnice za kasetice i pločice
 
 Dugme **Nalepnice** otvara prozor za broj slučaja koji je unet. Kartica „Kasetice” prima kalupe kao
