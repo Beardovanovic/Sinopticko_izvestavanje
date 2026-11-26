@@ -483,7 +483,7 @@ class MainWindow(QMainWindow):
         self._patient_timer.timeout.connect(self.refresh_patient_cases)
         self._patient_timer.timeout.connect(self.refresh_photos)
         # right third: tabs on top, scanned slides of the open case in the lower half – v0.31
-        self.slide_index = slide_files.SlideIndex(self.db.conn)
+        self.slide_index = self._open_slide_index()
         self.slide_panel = SlidePanel()
         if not self.can("settings"):
             self.slide_panel.can_configure = False
@@ -1480,8 +1480,17 @@ class MainWindow(QMainWindow):
         self._index_busy = True
         self._index_pool.start(IndexJob(root, self.slide_index.known(), self._index_sig))
 
-    def _slide_found(self, folder, reading):
-        self.slide_index.record_ocr(folder, None, None, "", False, reading)
+    def _open_slide_index(self):
+        """The slide index file on this computer (v0.41), filled from and sharing manual assignments with the
+        department database; the department database alone if the file cannot be opened."""
+        from .. import localindex
+        try:
+            return slide_files.SlideIndex(localindex.connect(localindex.SLIDES), shared=self.db.conn)
+        except Exception:
+            return slide_files.SlideIndex(self.db.conn)
+
+    def _slide_found(self, folder, read):
+        self.slide_index.record_read(folder, read)
 
     def _slide_index_done(self, n, err):
         self._index_busy = False

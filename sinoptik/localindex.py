@@ -1,0 +1,80 @@
+"""Index files of photos and scanned slides on this computer's own disk (v0.41).
+
+Each computer keeps its own copy: %LOCALAPPDATA%\\Sinoptik\\indeks\\fotografije.db and preparati.db. Paths
+inside are relative to the chosen photo or scanner folder, and the folder itself is set per computer, so the
+fullest index can be copied to another computer as it is ("Uvezi kopiju indeksa…" in Fotografije/Sken). An
+imported copy is merged with what is there (what this computer already has wins) and then checked by the
+normal pass: a file whose size or time differs on the disk is read again, nothing is trusted blindly.
+"""
+from __future__ import annotations
+
+import os
+import sqlite3
+from pathlib import Path
+
+ENV = "SINOPTIK_INDEX_DIR"          # another folder for the index files (tests, special setups)
+PHOTOS, SLIDES = "fotografije.db", "preparati.db"
+
+
+def index_dir() -> Path:
+    if os.environ.get(ENV):
+        d = Path(os.environ[ENV])
+    elif os.name == "nt" and os.environ.get("LOCALAPPDATA"):
+        d = Path(os.environ["LOCALAPPDATA"]) / "Sinoptik" / "indeks"
+    else:
+        d = Path.home() / ".sinoptik" / "indeks"
+    d.mkdir(parents=True, exist_ok=True)
+    return d
+
+
+def index_path(name: str) -> Path:
+    return index_dir() / name
+
+
+def connect(name: str) -> sqlite3.Connection:
+    """A connection to one index file (created on first use)."""
+    # the ordinary journal, not WAL: the .db file alone is always complete, so it can simply be copied
+    return sqlite3.connect(str(index_path(name)), timeout=30)
+
+
+def import_copy(source: str | Path, name: str, tables: tuple[str, ...]) -> int:
+    """Merges a copied index file into this computer's one: rows this computer does not have are added, its own
+    rows stay as they are. Returns how many rows were added. The caller then runs the normal pass."""
+    source = Path(source)
+    if not source.is_file():
+        raise FileNotFoundError(f"Fajl {source} ne postoji.")
+    if source.resolve() == index_path(name).resolve():
+        return 0
+    conn = connect(name)
+    added = 0
+    try:
+        conn.execute("ATTACH DATABASE ? AS kopija", (str(source),))
+        for table in tables:
+            theirs = [r[1] for r in conn.execute(f"PRAGMA kopija.table_info({table})")]
+            ours = [r[1] for r in conn.execute(f"PRAGMA main.table_info({table})")]
+            if theirs and not ours:                   # nothing here yet: the table as the copy has it
+                for (sql,) in conn.execute("SELECT sql FROM kopija.sqlite_master WHERE tbl_name = ? AND sql IS NOT "
+                                           "NULL ORDER BY type DESC", (table,)).fetchall():
+                    conn.execute(sql)
+                ours = theirs
+            cols = [c for c in ours if c in theirs]
+            if not cols:
+                continue
+            names = ", ".join(cols)
+            before = conn.total_changes
+            with conn:
+                conn.execute(f"INSERT OR IGNORE INTO main.{table} ({names}) SELECT {names} FROM kopija.{table}")
+            added += conn.total_changes - before
+        conn.execute("DETACH DATABASE kopija")
+    except sqlite3.DatabaseError as e:
+        raise ValueError(f"Fajl {source.name} nije kopija indeksa Sinoptika ({e}).") from e
+    finally:
+        conn.close()
+    return added
+
+
+def open_folder() -> None:
+    """Opens the folder of the index files (Windows Explorer)."""
+    from PySide6.QtCore import QUrl
+    from PySide6.QtGui import QDesktopServices
+    QDesktopServices.openUrl(QUrl.fromLocalFile(str(index_dir())))

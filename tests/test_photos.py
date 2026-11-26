@@ -342,7 +342,7 @@ def test_number_without_year_takes_the_photos_year(tmp_path):
     assert not idx.guessed(root / "10926-26" / "10926_1_01.jpg")
 
 
-def test_rescan_lists_only_changed_folders_and_skips_unreadable(tmp_path, monkeypatch):
+def test_rescan_works_out_only_changed_photos_and_skips_unreadable(tmp_path, monkeypatch):
     root = tmp_path / "Foto"
     for i in range(30):
         _touch(root / f"g{i}" / f"{100 + i}-26" / "01.jpg")
@@ -350,19 +350,20 @@ def test_rescan_lists_only_changed_folders_and_skips_unreadable(tmp_path, monkey
     idx = P.FolderIndex.for_root(root)
     seen = []
     idx.build(progress=seen.append)
-    assert idx.relisted == idx.dirs == 61 and seen[-1] == 61
+    assert idx.relisted == idx.dirs == 61 and seen[-1] == 61 and idx.stats()["worked"] == 30
     idx.build()
-    assert idx.relisted == 0 and len(idx.files) == 30
+    assert idx.stats()["worked"] == 0 and len(idx.files) == 30
     os.utime(root / "g3", ns=(1, 10 ** 18))                                # pretend it changed
     _touch(root / "g3" / "999-26.jpg")
     idx.build()
-    assert idx.relisted >= 1 and P.CaseKey(999, 2026) in idx.files
+    assert idx.stats()["worked"] == 1 and P.CaseKey(999, 2026) in idx.files
     real = os.scandir
     monkeypatch.setattr(os, "scandir", lambda d: (_ for _ in ()).throw(PermissionError(d)) if "g5" in str(d)
                         else real(d))
     os.utime(root / "g5", ns=(1, 10 ** 18 + 5))
     idx.build()
-    assert P.CaseKey(105, 2026) not in idx.files and P.CaseKey(106, 2026) in idx.files
+    assert P.CaseKey(105, 2026) in idx.files and P.CaseKey(106, 2026) in idx.files   # unreadable: kept, not lost
+    assert idx.stats()["missing"] == 0
 
 
 def test_links_are_not_followed(tmp_path):
@@ -376,3 +377,88 @@ def test_links_are_not_followed(tmp_path):
     idx = P.FolderIndex.for_root(root)
     idx.build()
     assert len(idx.files[P.CaseKey(1234, 2026)]) == 1
+
+
+# ---------------------------------------------------------------- v0.41: index file on this computer
+
+def test_photo_pass_is_incremental_newest_first_and_resumable(tmp_path):
+    root = tmp_path / "Foto"
+    paths = []
+    for i in range(6):
+        p = _touch(root / f"{100 + i}-26" / "01.jpg")
+        os.utime(p, (1e9 + i * 1000, 1e9 + i * 1000))
+        paths.append(p)
+    P.FolderIndex._by_root.clear()
+    idx = P.FolderIndex.for_root(root)
+    done = iter([False, False])
+    idx.build(stop=lambda: next(done, True))                          # interrupted after two photos
+    st = idx.stats()
+    assert st["worked"] == 2 and st["pending"] == 4
+    assert set(idx.files) == {P.CaseKey(105, 2026), P.CaseKey(104, 2026)}   # the newest first
+    idx.build()
+    assert idx.stats()["worked"] == 4 and idx.stats()["pending"] == 0 and len(idx.files) == 6
+    idx.build()
+    assert idx.stats()["worked"] == 0                                 # nothing new: nothing worked out again
+    old = _touch(root / "stari" / "50-20" / "a.jpg")                  # an OLD photo added later is not skipped
+    os.utime(old, (5e8, 5e8))
+    idx.build()
+    assert idx.stats()["worked"] == 1 and P.CaseKey(50, 2020) in idx.files
+    paths[0].write_bytes(b"changed")                                  # a changed photo is worked out again
+    idx.build()
+    assert idx.stats()["worked"] == 1
+
+
+def test_photo_index_survives_a_restart_and_marks_missing(tmp_path):
+    root = tmp_path / "Foto"
+    _touch(root / "1234-26" / "01.jpg")
+    gone = _touch(root / "1235-26" / "01.jpg")
+    P.FolderIndex._by_root.clear()
+    P.FolderIndex.for_root(root).build()
+    P.FolderIndex._by_root.clear()
+    again = P.FolderIndex.for_root(root)                              # program started again
+    assert again._loaded and P.CaseKey(1234, 2026) in again.files and again.built == 0
+    gone.unlink()
+    again.build()
+    assert P.CaseKey(1235, 2026) not in again.files and again.stats()["missing"] == 1
+    _touch(gone)
+    again.build()
+    assert P.CaseKey(1235, 2026) in again.files and again.stats()["missing"] == 0
+
+
+def test_photo_index_copy_to_another_pc(tmp_path, monkeypatch):
+    from sinoptik import localindex
+    root = tmp_path / "Foto"
+    for i in range(3):
+        _touch(root / f"{200 + i}-26" / "01.jpg")
+    monkeypatch.setenv(localindex.ENV, str(tmp_path / "pc1"))
+    P.FolderIndex._by_root.clear()
+    P.FolderIndex.for_root(root).build()
+    monkeypatch.setenv(localindex.ENV, str(tmp_path / "pc2"))
+    P.FolderIndex._by_root.clear()
+    assert localindex.import_copy(tmp_path / "pc1" / localindex.PHOTOS, localindex.PHOTOS, ("photo_file",)) == 3
+    idx = P.FolderIndex.for_root(root)
+    assert len(idx.files) == 3                                        # usable at once, before any pass
+    idx.build()
+    assert idx.stats()["worked"] == 0                                 # sizes and times matched: nothing redone
+
+
+def test_indexing_window_imports_a_copy(qapp, tmp_path, monkeypatch):
+    import sqlite3
+    from sinoptik import localindex
+    from sinoptik import slides as S
+    from sinoptik.ui.indexing import IndexingDialog
+    from PySide6.QtWidgets import QMessageBox
+    monkeypatch.setenv(localindex.ENV, str(tmp_path / "pc1"))
+    full = S.SlideIndex(localindex.connect(localindex.SLIDES))
+    full.record_ocr("slide-2026-11-26T08-00-00-R1-S1", "10926/26", "000001", "x")
+    full.conn.close()
+    monkeypatch.setenv(localindex.ENV, str(tmp_path / "pc2"))
+    mine = S.SlideIndex(localindex.connect(localindex.SLIDES))
+    calls = []
+    monkeypatch.setattr(QMessageBox, "information", lambda *a: calls.append(a[2]))
+    dlg = IndexingDialog(None, None, mine, lambda: calls.append("pass"), tab=1)
+    assert str(tmp_path / "pc2") in dlg.index_where.text()
+    assert dlg._import_copy(str(tmp_path / "pc1" / localindex.SLIDES)) == 1
+    assert "pass" in calls and "Uvezeno 1 preparata" in calls[-1]
+    assert mine.for_case("10926/26")
+    dlg.reject()

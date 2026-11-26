@@ -8,6 +8,27 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.41.0 — Indeksiranje fotografija i preparata: najnovije prvo, bez preskakanja, indeks na računaru (2026-11-26)
+
+- **Najnovije prvo, ništa preskočeno:** prolaz prvo popiše ceo folder (imena, veličine, datumi), pa obrađuje nove i
+  izmenjene fajlove od najnovijeg ka najstarijem. Nikad ne staje kod prvog poznatog fajla, pa ni stari fajl koji
+  nikad nije obrađen ne ostaje preskočen. Prekinut prolaz ostavlja ostatak za sledeći. Nalepnica koja nije mogla da
+  se pročita pokušava se ponovo. Fajl koji je nestao označava se kao nestao, ne briše se.
+- **Svi podfolderi:** i preparati se sada traže kroz sve podfoldere, do dna (ranije do 6 nivoa).
+- **Indeks na računaru:** `%LOCALAPPDATA%\Sinoptik\indeks\fotografije.db` i `preparati.db`, sa putanjama u odnosu na
+  izabrani folder. Fotografija ili preparat se obrađuju jednom; posle samo ako im se promene veličina ili vreme.
+  Prvi put se indeks preparata puni iz zajedničke baze, pa se ništa ne čita ponovo. Ručne dodele preparata pišu se
+  i u zajedničku bazu, pa važe na svim računarima i imaju prednost nad pročitanom nalepnicom. Starije verzije i dalje
+  rade sa zajedničkom tabelom.
+- **Kopija indeksa:** u prozoru Fotografije/Sken „Otvori folder indeksa” i „Uvezi kopiju indeksa…”. Uvoz dodaje ono
+  što na računaru nedostaje (ono što računar već ima ostaje), a zatim prolaz proverava sve prema folderu.
+- **Stanje:** Fotografije/Sken pokazuje indeksirano i preostalo, za fotografije i za preparate.
+- **Preparati koji nedostaju:** crveno upozorenje u panelu Preparati navodi kalupe koji nedostaju između 1 i
+  najvećeg (1, 2, 4, 8 → nedostaju 3, 5, 6, 7), posebno za EXTn. Kalup 00000 i nepročitan kalup se ne računaju, a
+  kalup koji su dva čitanja različito pročitala računa se kao oba. Ispod su kandidati sa „?”: preparati bez broja
+  skenirani istog dana, pa najbliži po vremenu; dodeljuju se kao i do sada (desni klik → Dodeli slučaju). Manje
+  verovatno objašnjenje je da preparat nije skeniran ili nije mogao da se skenira.
+
 ## v0.40.1 — Štampači laboratorija po IP adresi i portu (2026-11-26)
 
 - **Podešavanja → Štampači laboratorija…:** za svaku laboratoriju (Imunolab, Histolab) bira se **Način**:
