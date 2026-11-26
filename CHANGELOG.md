@@ -8,6 +8,23 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.40.0 — Broj slučaja: jedan broj ili raspon brojeva (2026-11-26)
+
+- **Broj slučaja** se piše kao `nnnnn/yy` (npr. 1234/26) ili, kada isti pacijent šalje više materijala, kao
+  raspon `nnnnn-nnnnn/yy` (npr. 110-114/26). Razmaci i vodeće nule su dozvoljeni (`0110 - 0114/2026` postaje
+  `110-114/26`). Brojevi su od 1 do 15000, drugi broj raspona mora biti veći od prvog, a raspon ima najviše
+  50 brojeva. Neispravan unos se odbija sa jasnom porukom.
+- Raspon je **jedan slučaj** čiji je glavni broj prvi; svuda se prikazuje i štampa ceo (110-114/26).
+- **Bilo koji broj raspona otvara slučaj**: upisivanjem 110/26, 112/26 ili 114/26 u „Broj slučaja” za novi
+  slučaj otvara se 110-114/26. Pretraga levo i Pretraga (administrator) nalaze slučaj po bilo kom broju.
+- Preklapanja nisu dozvoljena: raspon koji se delom poklapa sa postojećim slučajem se odbija. Za potpuno isti
+  broj ili raspon ostaje dosadašnje pitanje (otvoriti postojeći ili sačuvati kao poseban izveštaj).
+- Fotografije makroskopije i skenirani preparati zavedeni pod bilo kojim brojem raspona prikazuju se uz slučaj.
+- Ex tempore: ex tempore slučaj je uvek jedan broj; ostatak materijala može biti sledeći broj ili raspon koji
+  počinje sledećim brojem (npr. ex tempore 110/26, ostatak 111-114/26).
+- Baza: šema 9 (nova tabela brojeva slučajeva). Pri prvom pokretanju se pravi rezervna kopija
+  `old_pre-v9_*.db`, a postojeći slučajevi ostaju sa jednim brojem.
+
 ## v0.39.2 — Fotografije: svi podfolderi, slučaj po imenu ili folderu (2026-11-26)
 
 - **Svi podfolderi:** folder fotografija se prolazi do kraja, kroz sve podfoldere bilo koje dubine (ranije do 5 nivoa,

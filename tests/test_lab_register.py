@@ -107,8 +107,8 @@ def _make_user(db, name, role, lab=None):
 # ---------------------------------------------------------------- R6: the schema (8 since v0.38)
 def test_new_database_is_schema_8_with_the_lab_tables(lab):
     db, _u = lab
-    assert SCHEMA_VERSION == 8
-    assert db.conn.execute("PRAGMA user_version").fetchone()[0] == 8
+    assert SCHEMA_VERSION >= 8
+    assert db.conn.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION
     tables = {r[0] for r in db.conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
     assert LAB_TABLES <= tables
     assert "lab" in {r[1] for r in db.conn.execute("PRAGMA table_info(users)")}
@@ -146,13 +146,13 @@ def test_database_from_v033_is_upgraded_to_schema_8(base, protocols, tmp_path):
     case = S.new_case(db, u["pat"], "1234/26", "0012345", "pat")
     _as_v033(db)
     db.conn.close()
-    assert not list(tmp_path.glob("old_pre-v8_*.db"))
+    assert not list(tmp_path.glob("old_pre-v9_*.db"))
     db = CaseDB(tmp_path / "old.db", protocols)
     try:
-        assert db.conn.execute("PRAGMA user_version").fetchone()[0] == 8
+        assert db.conn.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION
         assert LAB_TABLES <= {r[0] for r in db.conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
         assert [(s["lab"], s["name"], s["kind"]) for s in db.lab.services()] == OFFER
-        assert list(tmp_path.glob("old_pre-v8_*.db"))                     # a copy stands beside it
+        assert list(tmp_path.glob("old_pre-v9_*.db"))                     # a copy stands beside it
         pat = db.users.get("pat")
         assert (pat.display, pat.role, pat.lab) == ("dr Petar Petrović", "pathologist", "")
         assert db.users.authenticate("admin", S.PASSWORD).role == "admin"

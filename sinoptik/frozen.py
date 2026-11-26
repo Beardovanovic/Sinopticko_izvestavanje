@@ -18,6 +18,7 @@ import re
 import sqlite3
 from datetime import datetime
 
+from . import storage
 from .photos import parse_case_number
 
 SCHEMA = """
@@ -33,9 +34,10 @@ _NUM_RE = re.compile(r"^\s*([A-Za-z]{0,3}\s*[-_ ]?\s*)(\d{1,6})(\s*[/\-_. ]\s*)(
 
 
 def norm_case(text: str) -> str:
-    """'01234/2026', '1234-26' -> '1234/26'; '' when it is not a case number."""
-    k = parse_case_number(text or "")
-    return f"{k.number}/{k.yy}" if k else ""
+    """'01234/2026', '1234-26' -> '1234/26'; a range '111-114/26' -> its first number '111/26' (v0.40);
+    '' when it is not a case number."""
+    from .casenum import first_key
+    return first_key(text or "")
 
 
 def next_number(text: str) -> str:
@@ -72,6 +74,11 @@ class FrozenPairs:
         frozen = norm_case(case_number)
         if not frozen:
             raise ValueError("Za ex tempore je potreban ispravan broj slučaja (npr. 812/26).")
+        from .casenum import parse
+        k = parse(case_number)
+        if k is not None and k.is_range:                 # v0.40: the frozen section is always one number
+            raise ValueError("Ex tempore je uvek jedan broj (npr. 110/26); ostatak materijala može biti raspon "
+                             "koji počinje sledećim brojem (npr. 111-114/26).")
         main = norm_case(next_number(case_number))
         with self.conn:
             for r in self.conn.execute("SELECT frozen_case, main_case FROM frozen_pairs"
@@ -113,12 +120,24 @@ class FrozenPairs:
         return ("frozen", r[1]) if r[0] == c else ("main", r[0])
 
     def find_cases(self, case: str) -> list[dict]:
-        """Saved cases with this number, whichever way it was written."""
+        """Saved cases with this number, whichever way it was written; also a range that starts with it
+        (the rest of the material 111-114/26 of the ex tempore 110/26, v0.40)."""
         vs = variants(case)
         if not vs:
             return []
-        rows = self.conn.execute(
-            f"SELECT * FROM cases WHERE TRIM(case_number) IN ({','.join('?' * len(vs))}) ORDER BY id", vs)
+        ids = {r[0] for r in self.conn.execute(
+            f"SELECT id FROM cases WHERE TRIM(case_number) IN ({','.join('?' * len(vs))})", vs)}
+        k = parse_case_number(case or "")
+        try:
+            ids |= {r[0] for r in self.conn.execute(
+                "SELECT case_id FROM case_nums n WHERE year=? AND num=? AND num ="
+                " (SELECT MIN(num) FROM case_nums m WHERE m.case_id=n.case_id)", (k.year, k.number))}
+        except storage.OperationalErrors:             # a connection without the cases' numbers (tests)
+            pass
+        if not ids:
+            return []
+        rows = self.conn.execute(f"SELECT * FROM cases WHERE id IN ({','.join('?' * len(ids))}) ORDER BY id",
+                                 sorted(ids))
         return [dict(r) for r in rows]
 
 
