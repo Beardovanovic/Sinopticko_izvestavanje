@@ -974,6 +974,14 @@ class ImportAntibodiesDialog(PlainDialog):
         return [{"name": r["name"], **r["details"]} for r in self._checked
                 if r["state"] in ("new", "removed") or (r["state"] == "listed" and r["update"])]
 
+    @staticmethod
+    def _cell(row: dict, field: str) -> str:
+        """What the file gives for klon, proizvođač, lot or rok trajanja – and what it would replace."""
+        def text(v):
+            return (L.fmt_date(v) if field == "expires" else v) or ""
+        new, was = text(row["details"].get(field)), text(row["was"].get(field))
+        return new + (f" (bilo: {was})" if new and was else "")
+
     def _fill(self, *_):
         items = self._read_items()
         self.commas.setVisible(self.commas.isChecked() or any("," in i["name"] for i in items))
@@ -988,9 +996,7 @@ class ImportAntibodiesDialog(PlainDialog):
         for i, r in enumerate(checked):
             changes = r["state"] == "listed" and r["update"]
             what = (self.UPDATE if changes else self.STATES[r["state"]]) + "".join(f" · {n}" for n in r["notes"])
-            cells = [r["name"], what] + [
-                L.fmt_date(r["details"].get(f)) if f == "expires" else r["details"].get(f) or ""
-                for f, _label in self.DETAILS]
+            cells = [r["name"], what] + [self._cell(r, f) for f, _label in self.DETAILS]
             for j, v in enumerate(cells):
                 it = QTableWidgetItem(v)
                 if r["state"] not in ("new", "removed") and not changes:
@@ -1216,7 +1222,8 @@ class LabWindow(QMainWindow):
                 pass
             return
         self.stock_text = stock
-        self.stock_line.setText(f'{esc(stock)} – <a href="#antitela">prikaži</a>' if stock else "")
+        self.stock_line.setText(esc(stock) + (' – <a href="#antitela">prikaži</a>' if self.can_act else "")
+                                if stock else "")
         self.stock_line.setVisible(bool(stock))
         self.done_day.setEnabled(not number)
         self.done_today.setEnabled(not number and day != today.isoformat())

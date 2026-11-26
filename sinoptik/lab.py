@@ -161,7 +161,7 @@ def today() -> str:
 
 
 _DATE_ISO = re.compile(r"^(\d{4})-(\d{1,2})(?:-(\d{1,2}))?(?:[ T]\d.*)?$")          # 2027-03-31, 2027-03, Excel's date cell
-_DATE_DMY = re.compile(r"^(\d{1,2})\s*[./-]\s*(\d{1,2})\s*[./-]\s*(\d{4}|\d{2})\.?$")   # 31.03.2027. · 31/3/27
+_DATE_DMY = re.compile(r"^(\d{1,2})\s*[./-]\s*(\d{1,2})\s*[./-]\s*(\d{4}|\d{2})\.?(?:[ T]\d.*)?$")   # 31.03.2027. · 31/3/27
 _DATE_MY = re.compile(r"^(\d{1,2})\s*[./-]\s*(\d{4})\.?$")                        # 03/2027 – as printed on a vial
 _DATE_YM = re.compile(r"^(\d{4})\s*[./]\s*(\d{1,2})\.?$")                         # 2027/03
 
@@ -267,16 +267,18 @@ def _count_word(n: int, one: str, few: str, many: str) -> str:
 def alerts_of(antibodies, today_: str | None = None) -> dict:
     """What the Imunolab should look at, as lists of names of the antibodies on the list: expired (the date of
     the lot has passed) · soon (expires within EXPIRY_WARNING_DAYS) · low (pri kraju) · out (nije trenutno
-    dostupno)."""
+    dostupno). An antibody the laboratory has already set to „nije trenutno dostupno” is only under „out”: the
+    doctors cannot order it either way, so the date of its lot is no news – and setting an expired antibody to
+    „nije trenutno dostupno” is how the laboratory says that it has seen it."""
     day = today_ or today()
     out: dict[str, list[str]] = {"expired": [], "soon": [], "low": [], "out": []}
     for a in antibodies:
         if not a.get("active", 1):
             continue
-        left = days_left(a, day)
-        if left is not None and left <= EXPIRY_WARNING_DAYS:
-            out["expired" if left < 0 else "soon"].append(a["name"])
         state = stored_stock(a)
+        left = days_left(a, day)
+        if state != "out" and left is not None and left <= EXPIRY_WARNING_DAYS:
+            out["expired" if left < 0 else "soon"].append(a["name"])
         if state != "ok":
             out[state].append(a["name"])
     return out
@@ -611,10 +613,12 @@ class Lab:
 
     def check_antibody_rows(self, items) -> list[dict]:
         """What importing these rows would do, row by row – for the preview. items: [{"name", "clone", "maker",
-        "lot", "expires"}], the values as text from the file (any of the four may be missing). Each result:
-        name · state (new · listed · removed · long, as check_antibody_names) · details: what would be written –
-        only cells that are filled and valid, the date as YYYY-MM-DD · update: the antibody is already known and
-        its data would change („menja podatke”) · notes: what is left out and why."""
+        "lot", "expires"}], the values as text from the file (any of the four may be missing; "more": the name
+        repeats in the file with other data – rows_from). Each result: name · state (new · listed · removed ·
+        long, as check_antibody_names) · details: what would be written – only cells that are filled and valid,
+        the date as YYYY-MM-DD · update: the antibody is already known and its data would change („menja
+        podatke”) · was: the data that would be replaced, {field: what is stored now} · notes: what is left out
+        and why."""
         have = {r["name"].casefold(): dict(r) for r in self.conn.execute("SELECT * FROM lab_antibodies")}
         out, seen = [], set()
         for item in items:
@@ -627,7 +631,7 @@ class Lab:
             state = ("long" if len(name) > MAX_NAME else "new" if old is None else
                      "listed" if old["active"] else "removed")
             details, notes = {}, []
-            for field, label in DETAILS.items():
+            for field, label in DETAILS.items() if state != "long" else ():
                 raw = " ".join(str(item.get(field) or "").split())
                 if not raw:
                     continue                            # an empty cell changes nothing
@@ -636,10 +640,12 @@ class Lab:
                 except LabError:
                     notes.append(f"{label} „{raw[:24]}” nije prepoznat kao datum" if field == "expires" else
                                  f"{label} je predugačak")
-            update = old is not None and state != "long" and any((old.get(k) or None) != v
-                                                                  for k, v in details.items())
-            out.append({"name": name, "state": state, "details": details if state != "long" else {},
-                        "update": update, "notes": notes})
+            if item.get("more") and state != "long":
+                notes.append("u fajlu više puta, uzet je prvi red")
+            was = {k: old[k] for k, v in details.items() if old and old.get(k) and old[k] != v}
+            update = old is not None and any((old.get(k) or None) != v for k, v in details.items())
+            out.append({"name": name, "state": state, "details": details, "update": update, "was": was,
+                        "notes": notes})
         return out
 
     def import_antibodies(self, items, user=None) -> dict:
@@ -652,21 +658,22 @@ class Lab:
         with self.conn:                             # one transaction: 300 rows over the network in one write
             have = self._antibody_keys()
             for row in self.check_antibody_rows(items):
-                name, state = row["name"], row["state"]
-                if state == "long":
+                name, key = row["name"], row["name"].casefold()
+                if row["state"] == "long":
                     skipped.append(name)
                     continue
-                if state != "listed":
+                listed = bool(have.get(key, {}).get("active"))      # also: added on another computer a moment ago
+                if not listed:
                     try:
                         self._add_antibody(name, user, have)
-                    except (LabError, *IntegrityErrors):    # added on another computer a moment ago
+                    except (LabError, *IntegrityErrors):
                         skipped.append(name)
                         continue
-                    added.append(have[name.casefold()]["name"])
+                    added.append(have[key]["name"])                 # a returning one: under its old name
                 changed = bool(row["details"]) and self._write_details(
-                    self.antibody(have[name.casefold()]["id"]), row["details"], user)
-                if state == "listed":
-                    (updated if changed else skipped).append(have[name.casefold()]["name"])
+                    self.antibody(have[key]["id"]), row["details"], user)
+                if listed:
+                    (updated if changed else skipped).append(have[key]["name"])
         return {"added": added, "updated": updated, "skipped": skipped}
 
     def add_antibodies(self, text: str, user=None) -> tuple[list[str], list[str]]:
@@ -714,7 +721,8 @@ class Lab:
                           (*[v or None for v in changed.values()], old["id"]))
         now = {**old, **changed}
         if "lot" in changed or "expires" in changed:
-            self._log(None, "antitelo: novi lot", user,
+            self._log(None, "antitelo: novi lot" if changed.get("lot") else "antitelo: lot obrisan"
+                      if "lot" in changed else "antitelo: rok trajanja izmenjen", user,
                       f"{old['name']}: {self._lot_text(old.get('lot'), old.get('expires'))} → "
                       f"{self._lot_text(now.get('lot'), now.get('expires'))}")
         other = [f"{DETAILS[k]} {old.get(k) or '–'} → {now.get(k) or '–'}" for k in ("clone", "maker") if k in changed]
@@ -1550,6 +1558,10 @@ _DETAIL_TITLES = {
 }
 
 
+def _tidy(cell) -> str:
+    return " ".join(str(cell or "").split())
+
+
 def _title_field(cell: str) -> str | None:
     """Which of klon / proizvođač / lot / rok trajanja a column title names, if any."""
     c = (cell or "").casefold().strip(" .:–-")
@@ -1593,18 +1605,22 @@ def guess_details(rows: list[list[str]], skip: int, column: int | None = None) -
 def rows_from(rows: list[list[str]], column: int, skip: int = 0, details: dict | None = None) -> list[dict]:
     """One antibody per row of the names column, with what the columns named in `details` ({field: column})
     hold for it: [{"name", "clone", …}] – the input of Lab.check_antibody_rows. A name that repeats keeps its
-    first row; numbering typed in front of a name is left out."""
-    out, seen = [], set()
+    first row – one lot per antibody; "more": True marks it when a later row gives other data for it (a list
+    with a row for every vial), so that the preview can say so. Numbering typed in front of a name is left out."""
+    out, first = [], {}
     for r in rows[int(skip):]:
         name = clean_name(r[column]) if 0 <= column < len(r) else ""
-        if not _is_name(name) or name.casefold() in seen:
+        if not _is_name(name):
             continue
-        seen.add(name.casefold())
         item = {"name": name}
         for field, j in (details or {}).items():
             if j is not None and 0 <= j < len(r) and j != column:
                 item[field] = r[j]
-        out.append(item)
+        kept = first.setdefault(name.casefold(), item)
+        if kept is item:
+            out.append(item)
+        elif any(_tidy(item.get(f)) not in ("", _tidy(kept.get(f))) for f in DETAILS):
+            kept["more"] = True
     return out
 
 
