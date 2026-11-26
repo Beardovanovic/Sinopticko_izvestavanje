@@ -36,7 +36,8 @@ import check_python  # noqa: E402
 
 EMBED_URL = "https://www.python.org/ftp/python/{v}/python-{v}-embed-amd64.zip"
 
-# Qt delovi koje program ne koristi (koristi samo QtCore, QtGui, QtWidgets): alati za razvoj, Designer, QML/Quick,
+# Qt delovi koje program ne koristi (koristi QtCore, QtGui, QtWidgets i QtPrintSupport – štampa narudžbenica
+# laboratorije; njih ne dirati): alati za razvoj, Designer, QML/Quick,
 # zaglavlja i skoro svi prevodi. Putanje su relativne prema site-packages/PySide6.
 QT_REMOVE = [
     "*.exe",                                    # designer, linguist, lupdate, lrelease, uic, rcc, qml*, ...

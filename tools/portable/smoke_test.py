@@ -68,6 +68,21 @@ def main() -> int:
     app.processEvents()
     w.close()
 
+    step("laboratorija: tabla i štampa narudžbenice (QtPrintSupport, u PDF)")
+    from PySide6.QtPrintSupport import QPrinter, QPrinterInfo
+    from sinoptik.ui.lab_orders import print_html
+    from sinoptik.ui.lab_window import LabWindow  # noqa: F401
+    QPrinterInfo.availablePrinterNames()             # spisak štampača se čita bez greške (može biti prazan)
+    with tempfile.TemporaryDirectory() as tmp:
+        pdf = Path(tmp) / "narudzbenica.pdf"
+        printer = QPrinter()
+        printer.setOutputFormat(QPrinter.PdfFormat)
+        printer.setOutputFileName(str(pdf))
+        print_html("<html><body><b>Narudžbenica za dodatnu obradu materijala – proba</b></body></html>",
+                   printer=printer)
+        del printer                                  # datoteka se oslobađa pre brisanja privremenog foldera
+        assert pdf.read_bytes().startswith(b"%PDF"), "narudžbenica nije odštampana u PDF"
+
     step("skenirani preparati (pydicom, RapidOCR)")
     import pydicom  # noqa: F401
     from sinoptik import ocr

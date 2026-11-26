@@ -24,6 +24,61 @@ git switch -c moja-grana origin/release/v0.5
   potpisani tekst navodi drugi broj. Pre potpisa veza može da se ukloni.
 - Preparati sa oznakom 0EXTn ostaju pod ex tempore brojem i panel „Preparati” ih nalazi kao i do sada.
 - Veza se čuva u istoj bazi, u novoj tabeli; broj šeme baze se ne menja.
+## v0.34.0 — Laboratorija: narudžbenice za dodatnu obradu materijala (2026-11-26)
+
+- **Drugo radno okruženje: Laboratorija.** Lekar iz prozora sa nalazima naručuje dodatnu obradu materijala od
+  Imunolaba ili Histolaba, tehničar narudžbenice vodi na tabli svoje laboratorije, a lekar u svakom trenutku vidi
+  dokle se stiglo i kada se očekuje završetak. Opis rada je u README-u („Laboratorija”).
+- **Četvrti nivo naloga: Laboratorijski tehničar.** Nalog se vezuje za laboratoriju (Imunolab, Histolab ili obe;
+  Podešavanja → Korisnici). Tehničar posle prijave dobija tablu laboratorije umesto prozora sa nalazima i nalaze
+  ne vidi. Administrator istu tablu otvara iz menija „Laboratorija”.
+- **Koja laboratorija šta radi.** Imunolab: Imunohistohemija, Kalup(i) na uvid, Prekalupljivanje. Histolab:
+  Kalup(i) na uvid, Prekalupljivanje, Dodatno sečenje – nastaviti niz, Dodatno sečenje – n nivoa (dubine na po
+  50 µm), Doneti rezervu nnnn/yy na uvid, Doneti rezervu nnnn/yy i spremiti kasetice. Svaka analiza pripada jednoj
+  laboratoriji, pa su „Kalup(i) na uvid” i „Prekalupljivanje” u meniju lekara po dve stavke (jedna za Imunolab,
+  jedna za Histolab), a karticu vidi samo laboratorija kojoj je narudžbenica upućena.
+- **Tabla laboratorije – tri kolone.** *Naručene*: žute kartice sa imenom patologa na vrhu, PH brojem, organom,
+  kalupom, ID-jem pacijenta, analizom (antitela su numerisana) i vremenom naručivanja. *U radu*: kartica postaje
+  bela i dobija ime tehničara koji ju je preuzeo, vreme preuzimanja i predviđeni završetak – za imunohistohemiju
+  tura i datum, za ostalo „danas” ili „sutra” i vreme. *Završeni preanalitički procesi*: zelena kartica sa imenom
+  tehničara koji je završio i vremenom predaje patologu. Dugmad: „Preuzmi”, „Predviđeno vreme…”, „Završeno i
+  predato”; pod „Još” su „Vrati u naručene” i „Nije moguće…” (uz razlog, koji patolog vidi).
+- Tabla se osvežava sama na 20 sekundi. Završene kartice su za današnji dan; raniji dan se bira datumom, a kartice
+  jednog slučaja ili pacijenta nalaze se po PH broju ili ID-ju pacijenta bez obzira na dan. Posle 15 minuta bez
+  aktivnosti tabla se zaključava, ali ostaje vidljiva i dalje se osvežava; dugmad rade posle prijave, pa sledeći
+  tehničar radi pod svojim imenom.
+- **„Dodatna obrada materijala” kod lekara.** Traka odmah ispod trake alata, iznad obrasca: meni svih analiza sa
+  imenom laboratorije, uz analizu kalup, broj nivoa ili broj slučaja čija se rezerva traži. Za imunohistohemiju
+  meniji numerisani 1, 2, 3… („+” dodaje sledeći, do 100 antitela u jednoj narudžbenici); kucanjem se spisak
+  sužava, a antitelo koje nije trenutno dostupno je sivo i ne može da se naruči. Desno su narudžbenice otvorenog
+  slučaja sa stanjem i predviđenim vremenom. Novi slučaj se sam sačuva pre slanja prve narudžbenice.
+- **Slanje: elektronski ili i na papiru.** Pri slanju program pita da li narudžbenica ide samo elektronski ili se
+  i štampa na mrežnom štampaču laboratorije kojoj je upućena. Štampače podešava administrator (Podešavanja →
+  Štampači laboratorija: naziv za sve računare i, po potrebi, drugi naziv samo za jedan računar). Ako štampa ne
+  uspe, narudžbenica je ipak kod laboratorije, a program kaže da nedostaje samo papir.
+- **Lekar na specijalizaciji predlaže, patolog potvrđuje.** Predlog laboratorija ne vidi dok ga patolog slučaja
+  ne potvrdi („Potvrdi i pošalji”); patolog može i da ga izmeni ili odbije, a lekar koji ga je napravio da ga
+  izmeni ili povuče. Dugme „Laboratorija” na traci alata pokazuje koliko predloga čeka patologa, npr.
+  „Laboratorija (2)”, i otvara pregled svih njegovih narudžbenica (administrator vidi sve).
+- **Analize i antitela vodi laboratorija.** Sa table: „Analize…” (nova analiza za svoju laboratoriju, uklanjanje
+  iz ponude i vraćanje) i, za Imunolab, „Antitela…” – novo antitelo, „Nije trenutno dostupno” kada se potroše
+  reagensi i „Dostupno” kada stignu. Spisak antitela se unosi ručno (jedno po jedno ili nalepljen spisak) ili se
+  **uvozi iz tekstualnog fajla ili iz Excela** (.txt, .csv, .xlsx); pre dodavanja program prikazuje šta je našao u
+  fajlu i šta će sa svakim nazivom biti. Broj antitela nije ograničen.
+- **Evidencija laboratorije** (administrator; „Laboratorija” → „Evidencija laboratorije (Excel)…”): jedan red po
+  narudžbenici za izabrani period – ID pacijenta, PH broj, patolog, organ, kalup, po jedna kolona za svaku analizu,
+  podaci sa kartice (ko je i kada naručio, preuzeo i završio, predviđeno vreme, stanje) i na kraju po jedna kolona
+  za svako antitelo. Izvoz u Excel.
+- **Dva računara, ista narudžbenica.** Karticu preuzima samo jedan tehničar; drugi dobija poruku ko ju je uzeo.
+  Radnja sa kartice koja je u međuvremenu promenjena na drugom računaru se ne izvršava, nego program pokaže novo
+  stanje. Patolog potvrđuje predlog onakav kakav vidi: ako je u međuvremenu izmenjen, program ga prvo pokaže
+  ponovo. Narudžbenica se otkazuje samo dok je laboratorija nije preuzela.
+- Kada se u slučaju ispravi PH broj, ID pacijenta ili organ, ispravka prelazi i na njegove narudžbenice. Brisanje
+  slučaja otkazuje narudžbenice koje laboratorija još nije preuzela; kartice u radu i završene ostaju.
+- **Baza: šema 7.** Evidencija laboratorije je u istoj šifrovanoj datoteci kao nalazi, u posebnim tabelama
+  (`lab_*`), i ulazi u iste rezervne kopije. **Sve računare ažurirati zajedno:** starija verzija ne otvara bazu
+  koju je nadogradila nova. Program pre nadogradnje sam pravi kopiju baze (`sinoptik_pre-v7_<datum>.db`).
+- Prenosiva verzija: provera paketa sada proverava i štampu (narudžbenica u PDF).
 
 ## v0.33.0 — Nivoi naloga: svako vidi svoje slučajeve (2026-11-25)
 
