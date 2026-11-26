@@ -13,6 +13,12 @@ whisper-large-v3 (~3 GB): konačni, tačniji prepis. whisper-large-v3-turbo (~1,
 Kandidati za poređenje (Podešavanja → Poređenje modela za diktiranje), ~3 GB svaki:
   whisper-large-v3-sr      Sagicc/faster-whisper-large-v3-sr (Common Voice 13, Fleurs, Južne vesti)
   whisper-large-v3-sr-v2   Sagicc/faster-whisper-large-sr-v2 (Common Voice 16, Fleurs, ParlaSpeech-RS)
+  whisper-large-v3-sr-cmb  Sagicc/whisper-large-v3-sr-cmb (najnoviji srpski)            -- pretvara se
+  whisper-large-v3-turbo-hr GoranS/whisper-large-v3-turbo-hr-parla (hrvatski turbo)      -- pretvara se
+Modeli „pretvara se” objavljeni su samo u formatu transformers; posle preuzimanja (~3-6 GB) pretvaraju se u
+CTranslate2 (float16). Za to su jednom potrebni paketi transformers i torch (~1 GB, samo za pretvaranje):
+    python\\python.exe -m pip install transformers
+    python\\python.exe -m pip install torch --index-url https://download.pytorch.org/whl/cpu
 Folder modeli/ se može kopirati na druge računare (npr. bez interneta).
 """
 import argparse
@@ -48,12 +54,44 @@ def use_proxy(proxy: str | None = None) -> str | None:
 FILES = ["config.json", "model.bin", "tokenizer.json", "vocabulary.*", "preprocessor_config.json"]
 
 
+SOURCE_FILES = ["*.json", "*.safetensors", "*.txt", "*.model"]
+CONVERT_HELP = ("Za pretvaranje su potrebni transformers i torch:\n"
+                "    python\\python.exe -m pip install transformers\n"
+                "    python\\python.exe -m pip install torch --index-url https://download.pytorch.org/whl/cpu")
+
+
+def convert(name: str, dest_root: Path) -> Path:
+    """Preuzima model u formatu transformers u modeli/_izvor/<ime> i pretvara ga u modeli/<ime> (CTranslate2)."""
+    from huggingface_hub import snapshot_download
+    dest = dest_root / name
+    try:
+        import torch  # noqa: F401
+        import transformers  # noqa: F401
+        from ctranslate2.converters import TransformersConverter
+    except ImportError as e:
+        raise SystemExit(f"{name}: nedostaje paket ({e}).\n{CONVERT_HELP}")
+    src = dest_root / "_izvor" / name
+    repo = dictation.MODEL_REPOS[name]
+    print(f"{name}: preuzimam {repo} -> {src} (može potrajati)", flush=True)
+    snapshot_download(repo, local_dir=str(src), allow_patterns=SOURCE_FILES)
+    print(f"{name}: pretvaram u CTranslate2 -> {dest}", flush=True)
+    copy = [f for f in ("tokenizer.json", "preprocessor_config.json") if (src / f).is_file()]
+    TransformersConverter(str(src), copy_files=copy, load_as_float16=True).convert(
+        str(dest), quantization="float16", force=True)
+    if not dictation.model_path(name, dest_root):
+        raise SystemExit(f"{name}: pretvaranje nije uspelo (nema model.bin / config.json)")
+    print(f"{name}: gotovo. Izvorni fajlovi u {src} mogu da se obrišu.")
+    return dest
+
+
 def download(name: str, dest_root: Path) -> Path:
     from huggingface_hub import snapshot_download
     dest = dest_root / name
     if dictation.model_path(name, dest_root):
         print(f"{name}: već postoji ({dest})")
         return dest
+    if name in dictation.CONVERT:
+        return convert(name, dest_root)
     repo = dictation.MODEL_REPOS[name]
     print(f"{name}: preuzimam {repo} -> {dest} (može potrajati)", flush=True)
     snapshot_download(repo, local_dir=str(dest), allow_patterns=FILES)
@@ -84,8 +122,16 @@ def main(argv=None) -> int:
         names = [dictation.FINAL_MODEL] + ([] if a.samo_konacni else [dictation.LIVE_MODEL])
         if a.kandidati:
             names += [n for n in dictation.CANDIDATES if n not in names]
+    failed = []
     for n in names:
-        download(n, dest)
+        try:
+            download(n, dest)
+        except SystemExit as e:                  # jedan model ne sme da zaustavi ostale
+            print(e)
+            failed.append(n)
+    if failed:
+        print(f"Nisu preuzeti: {', '.join(failed)}")
+        return 1
     print(f"Gotovo. Modeli su u {dest}")
     return 0
 

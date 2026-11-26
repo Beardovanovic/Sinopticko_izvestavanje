@@ -33,7 +33,14 @@ CANDIDATES = {
                             "large-v3 doučen za srpski: Common Voice 13, Fleurs, Južne vesti"),
     "whisper-large-v3-sr-v2": ("Sagicc/faster-whisper-large-sr-v2",
                                "large-v3 doučen za srpski, v2: Common Voice 16, Fleurs, ParlaSpeech-RS"),
+    # v0.38.3: najnoviji srpski i hrvatski turbo; objavljeni su samo u formatu transformers, pa ih
+    # preuzmi_model.py pri preuzimanju pretvara u CTranslate2 (potrebni su paketi transformers i torch).
+    "whisper-large-v3-sr-cmb": ("Sagicc/whisper-large-v3-sr-cmb",
+                                "large-v3 doučen za srpski, najnoviji (~120 h govora)"),
+    "whisper-large-v3-turbo-hr": ("GoranS/whisper-large-v3-turbo-hr-parla",
+                                  "turbo doučen za hrvatski (sabor); mogući ijekavski oblici"),
 }
+CONVERT = {"whisper-large-v3-sr-cmb", "whisper-large-v3-turbo-hr"}   # transformers -> CTranslate2 pri preuzimanju
 MODEL_REPOS = {**{k: v[0] for k, v in CANDIDATES.items()},
                LIVE_MODEL: "mobiuslabsgmbh/faster-whisper-large-v3-turbo"}
 INI_SECTION, INI_KEY = "diktiranje", "model"
@@ -133,12 +140,15 @@ def select_model(name: str) -> Path:
 
 
 def installed(root: Path | None = None) -> list[str]:
-    """Modeli za konačni prolaz koji postoje u folderu modeli/ (poznati kandidati i bilo koji drugi Whisper folder)."""
+    """Modeli za konačni prolaz koji postoje u folderu modeli/ (poznati kandidati, osnovni turbo kao drugo
+    poređenje i bilo koji drugi Whisper folder)."""
     r = root or model_root()
     names = [n for n in CANDIDATES if model_path(n, r)]
+    if model_path(LIVE_MODEL, r):
+        names.append(LIVE_MODEL)
     if r.is_dir():
         names += sorted(p.name for p in r.iterdir()
-                        if p.name not in CANDIDATES and p.name != LIVE_MODEL and model_path(p.name, r))
+                        if p.name not in names and not p.name.startswith(("_", ".")) and model_path(p.name, r))
     return names
 
 

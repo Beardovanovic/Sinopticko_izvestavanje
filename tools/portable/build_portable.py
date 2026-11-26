@@ -71,6 +71,7 @@ APP_FILES = {"main.py": "main.py", "docs/PILOT.md": "PILOT.md", "docs/REGISTAR.m
              "tools/diktiranje_recnik.txt.primer": "diktiranje_recnik.txt.primer"}
 PORTABLE_FILES = ["Sinoptik.bat", "Sinoptik (sa konzolom).bat", "provera_mreze.bat", "server_task.bat",
                   "PROCITAJ.txt", "Preuzmi model za diktiranje.bat", "Preuzmi modele za poredjenje.bat",
+                  "Test diktiranja (paketno).bat",
                   "preuzmi_model.py"]
 
 

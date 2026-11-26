@@ -46,8 +46,10 @@ def test_align_and_weighted_score():
     s = dc.score(ops, dc.important_words())
     assert (s.words, s.errors, s.numbers, s.number_errors) == (6, 3, 2, 1)
     assert s.wer == pytest.approx(0.5)
-    # 3,5 (broj) i „seroza” (stručna reč) vrede 3; greške: veličine 1 + 3,5 3 + višak 1 = 5 od 1+1+3+3+3+1 = 12
-    assert s.weighted == pytest.approx(5 / 12)
+    # brojevi/mere 5, stručne reči (tumor, seroza) 3, ostalo 1: greške veličine 1 + 3,5 5 + višak „mase” 1 = 7
+    # od tumor 3 + veličine 1 + 3,5 5 + cm 5 + seroza 3 + intaktna 1 = 18
+    assert s.weighted == pytest.approx(7 / 18)
+    assert s.critical == 1 and 0 < s.cer < s.wer
     assert dc.score(dc.align(ref, ref), set()).errors == 0
     html = dc.diff_html(ops)
     assert "<b>3,2</b>" in html and "(3,5)" in html and "mase" in html
@@ -118,7 +120,7 @@ def test_selected_model_in_ini_and_fallback(tmp_path, ini_files):
     _fake_model(root, d.LIVE_MODEL)
     other = _fake_model(root, "moj-whisper")
     assert d.selected_model() == d.FINAL_MODEL
-    assert d.installed(root) == [d.FINAL_MODEL, "whisper-large-v3-sr", "moj-whisper"]
+    assert d.installed(root) == [d.FINAL_MODEL, "whisper-large-v3-sr", d.LIVE_MODEL, "moj-whisper"]
     assert d.models(root)[1] == base
     written = d.select_model("whisper-large-v3-sr")
     assert written == ini_files[0] and "[diktiranje]" in written.read_text(encoding="utf-8")
@@ -201,7 +203,7 @@ def test_compare_dialog_runs_and_selects_winner(qapp, tmp_path, monkeypatch):
     dlg.run(wait=True)
     qapp.processEvents()
     assert dlg.table.rowCount() == 2
-    assert "najbolji" in dlg.table.item(1, 0).text() and dlg.table.item(0, 3).text() == "1 / 2"
+    assert "najbolji" in dlg.table.item(1, 0).text() and dlg.table.item(0, 5).text() == "1 / 2"
     assert dlg.selected_result().name == "whisper-large-v3-sr"
     assert "Tumor" in dlg.detail.toPlainText()
     assert list(folder.glob("rezultati_*.txt"))
