@@ -365,7 +365,8 @@ class MainWindow(QMainWindow):
         row1.addWidget(self.f_case)
         row1.addWidget(self.f_frozen)
         row1.addWidget(self.f_pair)
-        row1.addWidget(QLabel("Protokol:"))
+        self.l_protocol = QLabel("Protokol:")
+        row1.addWidget(self.l_protocol)
         row1.addWidget(self.f_search)
         row1.addWidget(self.f_protocol, 1)
         meta.addRow("Broj slučaja:", row1)
@@ -380,7 +381,8 @@ class MainWindow(QMainWindow):
         prow = QHBoxLayout()
         prow.addWidget(self.f_path, 1)
         prow.addWidget(self.f_assign, 1)
-        prow.addWidget(QLabel("Prikaz:"))
+        self.l_view = QLabel("Prikaz:")
+        prow.addWidget(self.l_view)
         prow.addWidget(self.f_view)
         meta.addRow("Patolog:", prow)
         cl.addLayout(meta)
@@ -412,6 +414,19 @@ class MainWindow(QMainWindow):
         self.center_split.addWidget(self.note_panel)
         self.center_split.setChildrenCollapsible(False)
         cl.addWidget(self.center_split, 1)
+        # v0.39: the result of an ex tempore analysis – only on ex tempore cases
+        self.frozen_box = QWidget()
+        fl = QVBoxLayout(self.frozen_box)
+        fl.setContentsMargins(0, 4, 0, 0)
+        fl.addWidget(QLabel(f"<b>{case_sections.FROZEN_TITLE.upper()}</b>"))
+        self.f_frozen_text = QPlainTextEdit()
+        self.f_frozen_text.setPlaceholderText("Rezultat ex tempore analize…")
+        self.f_frozen_text.setMinimumHeight(110)
+        self._loading_frozen = False
+        self.f_frozen_text.textChanged.connect(self._frozen_text_changed)
+        fl.addWidget(self.f_frozen_text)
+        self.frozen_box.hide()
+        cl.addWidget(self.frozen_box)
         split.addWidget(center)
 
         # --- right: preview + missing
@@ -552,8 +567,48 @@ class MainWindow(QMainWindow):
         return frozen_pairs.with_line(frozen_pairs.report_line(*self._pair_state()), text)
 
     def _frozen_toggled(self, _on=False):
+        self._sync_frozen_answers()
         self._sync_pair()
+        self._apply_frozen_mode()
         self._meta_changed()
+
+    # ---------------------------------------------------- ex tempore case: Makroskopski opis + EX TEMPORE NALAZ (v0.39)
+    def _sync_frozen_answers(self) -> None:
+        """The answers say whether the case is an ex tempore, as the box does; the typed finding is kept
+        when the box is unticked. A signed report is never changed."""
+        if self.status == "final":
+            return
+        text = case_sections.frozen_text(self.answers)
+        value = case_sections.frozen_value(self.f_frozen.isChecked(), text)
+        if value:
+            self.answers[case_sections.FROZEN_KEY] = value
+        else:
+            self.answers.pop(case_sections.FROZEN_KEY, None)
+
+    def _frozen_text_changed(self):
+        if self._loading_frozen or not self.report_editable():
+            return
+        self.set_case_section(case_sections.FROZEN_KEY,
+                              case_sections.frozen_value(self.f_frozen.isChecked(), self.f_frozen_text.toPlainText()))
+
+    def _apply_frozen_mode(self) -> None:
+        """An ex tempore case shows only Makroskopski opis and EX TEMPORE NALAZ; unticked, everything is back."""
+        on = case_sections.frozen_active(self.answers)
+        has_gross = bool(self.protocol.frozen_ids())
+        self._loading_frozen = True
+        text = case_sections.frozen_text(self.answers)
+        if self.f_frozen_text.toPlainText() != text:
+            self.f_frozen_text.setPlainText(text)
+        self._loading_frozen = False
+        self.frozen_box.setVisible(on)
+        for w in (self.f_protocol, self.f_search, self.l_protocol):
+            w.setVisible(not on or not has_gross)        # a protocol without Makroskopski opis can still be changed
+        for w in (self.f_view, self.l_view, self.report_btn):
+            w.setVisible(not on)
+        self.a_suggest.setVisible(not on)
+        if self.lab_panel is not None:
+            self.lab_panel.setVisible(not on)
+        self._apply_view()
 
     def _sync_pair(self, editable: bool | None = None):
         if editable is None:
@@ -571,7 +626,9 @@ class MainWindow(QMainWindow):
         self.f_frozen.blockSignals(True)
         self.f_frozen.setChecked(bool(p and p[0] == "frozen"))
         self.f_frozen.blockSignals(False)
+        self._sync_frozen_answers()          # an ex tempore saved before v0.39 opens in the ex tempore view
         self._sync_pair()
+        self._apply_frozen_mode()
 
     def _save_pair(self) -> bool:
         """Before saving: keep the pair as the checkbox says (a conflict stops the save)."""
@@ -632,7 +689,7 @@ class MainWindow(QMainWindow):
         self.note_panel.hide()
         self._sync_ext_menu()
         self.form_holder.addWidget(self.form)
-        self._apply_view()
+        self._apply_frozen_mode()                  # v0.39: also applies the view
         self._apply_status()
         self.update_preview()
 
@@ -688,6 +745,7 @@ class MainWindow(QMainWindow):
         for w in (self.f_case, self.f_pid):
             w.setReadOnly(not editable)
         self._sync_pair(editable)
+        self.f_frozen_text.setReadOnly(not editable)
         if self.user is None:
             self.f_path.setReadOnly(final)
         self.f_assign.setEnabled(editable)
@@ -768,6 +826,9 @@ class MainWindow(QMainWindow):
     def _apply_view(self):
         from .. import gross
         if self.form is None:
+            return
+        if case_sections.frozen_active(self.answers) and self.protocol.frozen_ids():   # v0.39: ex tempore
+            self.form.set_filter(self.protocol.frozen_ids())
             return
         gross_view = self.f_view.currentData() == "gross" and gross.applies(self.protocol)
         self.form.set_filter(gross.gross_ids(self.protocol) if gross_view else None)
@@ -1048,6 +1109,11 @@ class MainWindow(QMainWindow):
     def finalize(self):
         if not ihc_ready(self):                      # v0.38: rows of the immunohistochemistry without a result
             return
+        if case_sections.frozen_active(self.answers) and not case_sections.frozen_text(self.answers):
+            if QMessageBox.warning(self, "Ex tempore", "EX TEMPORE NALAZ je prazan. Finalizovati ipak?",
+                                   QMessageBox.Yes | QMessageBox.No, QMessageBox.No) != QMessageBox.Yes:
+                self.f_frozen_text.setFocus()
+                return
         hidden_core = self.protocol.excluded_required(self.answers)
         if hidden_core:
             names = "\n• ".join(it.label for it in hidden_core[:12])

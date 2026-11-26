@@ -8,7 +8,7 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
-## v0.38.4 — Razmaci u broju slučaja na nalepnici preparata (2026-11-26)
+## v0.39.1 — Razmaci u broju slučaja na nalepnici preparata (2026-11-26)
 
 - **Razmaci više nisu bitni:** „10926 /26”, „10926/ 26”, „10926   /   26” i „10 926 / 26” čitaju se kao 10926/26, u
   oba programa za čitanje i u njihovom poređenju. Kada je razmak velik, RapidOCR je broj i godinu nalazio kao dva
@@ -19,6 +19,20 @@ git switch -c moja-grana origin/release/v0.5
 - **Već indeksirani preparati** se pri pokretanju ponovo procenjuju iz sačuvanih čitanja: pogrešno vođeni (npr. 926/26
   umesto 10926/26) i oni u Nerazvrstanim zbog razmaka dobijaju pravi slučaj; ručno dodeljeni se ne diraju. Nalepnice
   koje je stara verzija sačuvala u dva reda čitaju se ponovo dugmetom „Pročitaj ponovo sve nalepnice…” (Fotografije/Sken, administrator).
+## v0.39.0 — Ex tempore slučaj: samo Makroskopski opis i EX TEMPORE NALAZ (2026-11-26)
+
+- Kada je uključeno **Ex tempore** (broj nnnn/yy, ex tempore preparat), ekran slučaja prikazuje samo
+  **Makroskopski opis** (sa diktiranjem, kao i do sada) i novo polje **EX TEMPORE NALAZ** u koje se upisuje
+  rezultat ex tempore analize. Izbor protokola, prikaz, „Prikaz u izveštaju”, predlozi i traka „Dodatna obrada
+  materijala” se za taj slučaj ne prikazuju. Čuvanje, finalizacija (potpis), štampa i dodaci ostaju.
+- Polje EX TEMPORE NALAZ postoji samo na ex tempore slučajevima.
+- Izveštaj ex tempore slučaja: zaglavlje (broj slučaja, ID pacijenta, patolog), Makroskopski opis, EX TEMPORE
+  NALAZ, potpis. Finalizacija sa praznim nalazom pita, podrazumevano „Ne”. JSON izvoz nosi nalaz („ex_tempore”).
+- Drugi broj para (nnnn+1/yy, ostatak materijala) je običan slučaj, bez promene.
+- Isključivanjem Ex tempore vraća se ceo obrazac; upisan nalaz se čuva u podacima slučaja i vraća se ako se
+  Ex tempore ponovo uključi.
+- Nalaz se čuva uz odgovore slučaja (kao rezultati laboratorije iz v0.38), pa se broj šeme baze ne menja.
+  Ex tempore slučajevi sačuvani pre v0.39 otvaraju se u novom prikazu dok nisu potpisani.
 
 ## v0.38.3 — Paketni test diktiranja: osnovni Whisper prema modelima za srpski (2026-11-26)
 

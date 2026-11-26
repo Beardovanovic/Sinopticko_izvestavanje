@@ -1,4 +1,4 @@
-"""Reading the printed case number from a slide label, offline (v0.31; two engines since v0.32.2; spaces do not matter since v0.38.4).
+"""Reading the printed case number from a slide label, offline (v0.31; two engines since v0.32.2; spaces do not matter since v0.39.1).
 
 Engine A, RapidOCR (PP-OCRv6 ONNX models inside the `rapidocr` package, run by onnxruntime, which dictation already
 uses), finds the text lines on the label and reads them. Engine B, Tesseract 5 (tesseract/ folder of the portable

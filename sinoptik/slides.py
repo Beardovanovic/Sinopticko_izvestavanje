@@ -376,7 +376,7 @@ def slide_details(slide_dir: str | Path) -> list[tuple[str, str]]:
 # ---------------------------------------------------------------- reading the printed number
 
 # 10741/26 or 10741-26; letter O where a digit belongs is an OCR slip (O0123/26 = 123/26). Spaces never matter
-# (Bojan, 26 Nov 2026, v0.38.4): '10926 /26', '10926/ 26', '10 926 / 26' are all 10926/26.
+# (Bojan, 26 Nov 2026, v0.39.1): '10926 /26', '10926/ 26', '10 926 / 26' are all 10926/26.
 _CASE_IN_TEXT = re.compile(r"(?<![0-9])([0-9Oo](?:\s*[0-9Oo]){0,9})\s*[/-]\s*([0-9Oo]\s*[0-9Oo])(?![0-9])")
 # 'EXT 10926/26', 'EXT10926 / 26', '0EXT 10926/26': ex tempore label, indexed under the case number after EXT
 # '10926   26': with a wide gap RapidOCR does not see the '/' at all; a line that is only a number and two digits
@@ -638,7 +638,7 @@ class SlideIndex:
         self._reparse_stored_text()
 
     def _reparse_stored_text(self) -> None:
-        """v0.38.4: labels read before spaces stopped mattering ('10926 /26', '10 926/26' read as 926/26,
+        """v0.39.1: labels read before spaces stopped mattering ('10926 /26', '10 926/26' read as 926/26,
         'EXT 10926/26') are worked out again from the text both engines stored; only rows that change are
         written. A number the OCR split over two boxes was stored as two lines and needs the admin re-read."""
         rows = self.conn.execute(

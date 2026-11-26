@@ -642,7 +642,7 @@ def test_tesseract_dropped_slash_is_put_back():
     assert r.second and r.case_b is None and r.decided() == (None, None, False)
 
 
-# ---------------------------------------------------------------- v0.38.4: spaces never matter, EXT nnnnn/yy
+# ---------------------------------------------------------------- v0.39.1: spaces never matter, EXT nnnnn/yy
 
 @pytest.mark.parametrize("line", ["10926/26", "10926 /26", "10926/ 26", "10926   /   26", "10 926 / 26",
                                   "1 0 9 2 6/2 6", "O10926 / 26", "10926 - 26", "2 10926/26"])

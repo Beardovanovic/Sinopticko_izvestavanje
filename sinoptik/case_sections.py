@@ -25,7 +25,10 @@ SENDOUT_KEY = "_sendouts"
 SENDOUT_TITLE = "Rezultati spoljnih laboratorija"
 IHC_KEY = "_ihc"
 IHC_TITLE = "Imunohistohemija"
-CASE_KEYS = (IHC_KEY, SENDOUT_KEY)  # what stays with the case when its protocol is changed
+FROZEN_KEY = "_ex_tempore"          # v0.39: {"active": bool, "text": "EX TEMPORE NALAZ"} of a frozen-section case
+FROZEN_TITLE = "Ex tempore nalaz"
+FROZEN_REPORT_TITLE = "Ex tempore analiza (frozen section)"
+CASE_KEYS = (IHC_KEY, SENDOUT_KEY, FROZEN_KEY)  # what stays with the case when its protocol is changed
 RESULTS = ("pozitivno", "negativno", "fokalno pozitivno", "nije interpretabilno")
 NOTE_LABEL = "Procenat / intenzitet"
 MAX_NOTE = 80                       # the short field next to the result, e.g. „40%, umeren intenzitet”
@@ -73,6 +76,27 @@ def with_line(text: str, line: str, earlier=()) -> str:
     if holds(text, line):
         return text
     return f"{text}\n{line}" if text else line
+
+
+# ---------------------------------------------------------------- ex tempore (v0.39)
+def frozen_active(answers: dict | None) -> bool:
+    """Whether the case is shown and printed as an ex tempore analysis (Makroskopski opis + EX TEMPORE NALAZ)."""
+    value = (answers or {}).get(FROZEN_KEY)
+    return isinstance(value, dict) and bool(value.get("active"))
+
+
+def frozen_text(answers: dict | None) -> str:
+    """The text of EX TEMPORE NALAZ; it is kept also while the case is not an ex tempore (box unticked)."""
+    value = (answers or {}).get(FROZEN_KEY)
+    return clean_text(value.get("text")) if isinstance(value, dict) else ""
+
+
+def frozen_value(active: bool, text) -> dict | None:
+    """What is kept under FROZEN_KEY; None when the case is not an ex tempore and has no text."""
+    text = clean_text(text)
+    if not active and not text:
+        return None
+    return {"active": bool(active), "text": text}
 
 
 # ---------------------------------------------------------------- the table „Imunohistohemija”
@@ -219,6 +243,9 @@ def lines(answers: dict | None) -> list[str]:
 
 def export(answers: dict | None) -> dict:
     """The case's own sections for the JSON export, under names that say what they are."""
-    return {"immunohistochemistry": [{k: r[k] for k in ("block", "antibody", "clone", "result", "note")}
-                                     for r in ihc_rows(answers)],
-            "outside_laboratories": sendout_text(answers)}
+    out = {"immunohistochemistry": [{k: r[k] for k in ("block", "antibody", "clone", "result", "note")}
+                                    for r in ihc_rows(answers)],
+           "outside_laboratories": sendout_text(answers)}
+    if (answers or {}).get(FROZEN_KEY):              # v0.39: only cases that have it
+        out["ex_tempore"] = {"active": frozen_active(answers), "finding": frozen_text(answers)}
+    return out
