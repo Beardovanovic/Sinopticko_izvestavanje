@@ -14,12 +14,15 @@ av==19.0.2
 tokenizers==0.23.3
 numpy==2.5.5
 sounddevice==0.5.6
-# Skenirani preparati (v0.31): DICOM nalepnica (pydicom) i čitanje štampanog broja slučaja (RapidOCR, ONNX modeli
-# su u paketu, radi preko onnxruntime-a iz diktiranja). opencv-python, shapely, pyclipper, PyYAML, six i Pillow su
-# zavisnosti RapidOCR-a.
+# Skenirani preparati (v0.31): DICOM nalepnica (pydicom) i čitanje štampanog broja slučaja (RapidOCR 3, PP-OCRv6
+# ONNX modeli su u paketu, radi preko onnxruntime-a iz diktiranja; v0.32.2). opencv-python-headless, shapely,
+# pyclipper, PyYAML, six, Pillow, omegaconf i colorlog su zavisnosti RapidOCR-a. Drugo čitanje (Tesseract) nije
+# Python paket: build_portable.py ga kopira u folder tesseract/ (--tesseract).
 pydicom==3.0.2
-rapidocr_onnxruntime==1.2.3
-opencv-python==5.1.0.95
+rapidocr==3.10.0
+opencv-python-headless==5.1.0.95
+omegaconf==2.4.0
+colorlog==6.12.0
 shapely==2.2.0
 pyclipper==1.4.0
 PyYAML==6.0.4

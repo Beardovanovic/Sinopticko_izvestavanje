@@ -37,6 +37,10 @@ _LABEL_FILES = ("2", "3", "1_Map")    # tried first; the image type in the heade
 _SMALL = 8 << 20                      # label/overview files are < 3 MB; pyramid files (4_0 …) are skipped
 _NAME_RE = re.compile(r"^slide-(\d{4})-(\d{2})-(\d{2})T(\d{2})-(\d{2})-(\d{2})(?:-R(\d+))?(?:-S(\d+))?", re.I)
 
+_SECOND_COLS = (("case_a", "TEXT"), ("code_a", "TEXT"), ("case_b", "TEXT"), ("code_b", "TEXT"),
+                ("ocr_text_b", "TEXT"), ("code_unsure", "INTEGER NOT NULL DEFAULT 0"))
+_COLS = "folder, scanned, case_number, code, source, rotated, case_a, code_a, case_b, code_b, code_unsure"
+
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS slide_index (
     folder      TEXT PRIMARY KEY,         -- slide folder path under the scanner folder, '/' separated
@@ -47,7 +51,13 @@ CREATE TABLE IF NOT EXISTS slide_index (
     source      TEXT NOT NULL,            -- ocr | manual | none
     ocr_text    TEXT,
     updated_at  TEXT NOT NULL,
-    updated_by  TEXT
+    updated_by  TEXT,
+    case_a      TEXT,                     -- v0.32.2: what engine A (RapidOCR) read …
+    code_a      TEXT,
+    case_b      TEXT,                     -- … and engine B (Tesseract); NULL = B did not run
+    code_b      TEXT,
+    ocr_text_b  TEXT,
+    code_unsure INTEGER NOT NULL DEFAULT 0   -- 1 = case agreed, cassette read differently: shown with '?'
 );
 CREATE INDEX IF NOT EXISTS idx_slide_case ON slide_index(case_number);
 """
@@ -439,21 +449,63 @@ def parse_label_text(lines: list[str]) -> tuple[str | None, str | None, bool]:
     return None, None, False
 
 
-def read_label(jpeg: bytes, ocr) -> tuple[str | None, str | None, bool, str]:
-    """Recognises the label: (case, code, rotated, ocr text). `ocr(jpeg, upside_down=False) -> lines`.
-    An upside-down label is read again turned by 180° (more reliable: 'OEXT2' instead of '0EXT2'); it counts as
-    rotated only when the turned reading confirms it."""
+@dataclass
+class LabelReading:
+    """Both engines' readings of one label (v0.32.2). `second` False = engine B did not run (missing, failed)."""
+    case: str | None
+    code: str | None
+    rotated: bool
+    text: str
+    second: bool = False
+    case_b: str | None = None
+    code_b: str | None = None
+    text_b: str = ""
+
+    def decided(self) -> tuple[str | None, str | None, bool]:
+        """(case, code, cassette unsure). Engine A alone decides when B did not run. With both: the case is
+        accepted only when they read the same number; otherwise the slide waits in Nerazvrstani. With the case
+        agreed and the cassette read differently, the slide stays on the case and the cassette is unsure."""
+        if not self.second:
+            return self.case, self.code, False
+        if self.case is None or self.case != self.case_b:
+            return None, None, False
+        code = self.code if self.code is not None else self.code_b
+        return self.case, code, self.code != self.code_b
+
+    def __iter__(self):                         # old callers: case, code, rotated, text = read_label(...)
+        case, code, _ = self.decided()
+        return iter((case, code, self.rotated, self.text))
+
+    def __getitem__(self, i):
+        return tuple(self)[i]
+
+
+def read_label(jpeg: bytes, ocr, second=None) -> LabelReading:
+    """Recognises the label. `ocr(jpeg, upside_down=False) -> lines` (engine A; str or ocr.Line), `second(line) ->
+    str | None` (engine B on the same line; None = it failed). An upside-down label is read again turned by 180°
+    (more reliable: 'OEXT2' instead of '0EXT2'); it counts as rotated only when the turned reading confirms it.
+    Engine B reads the lines of the pass that was kept."""
     lines = list(ocr(jpeg))
-    case, code, flipped = parse_label_text(lines)
+    case, code, flipped = parse_label_text([str(ln) for ln in lines])
+    rotated = False
     if flipped:
         try:
             again = list(ocr(jpeg, upside_down=True))
         except Exception:
             again = []
-        c2, k2, f2 = parse_label_text(again)
+        c2, k2, f2 = parse_label_text([str(ln) for ln in again])
         if c2 and not f2:
-            return c2, k2, True, "\n".join(again)
-    return case, code, False, "\n".join(lines)
+            lines, case, code, rotated = again, c2, k2, True
+    reading = LabelReading(case, code, rotated, "\n".join(str(ln) for ln in lines))
+    if second is not None and lines:
+        try:
+            got = [second(ln) for ln in lines]
+        except Exception:
+            got = [None]
+        if all(g is not None for g in got):
+            cb, kb, _ = parse_label_text(got)
+            reading.second, reading.case_b, reading.code_b, reading.text_b = True, cb, kb, "\n".join(got)
+    return reading
 
 
 def next_code(code: str | None, step: int) -> str | None:
@@ -479,12 +531,37 @@ class Slide:
     code: str | None
     source: str
     rotated: bool = False
+    case_a: str | None = None          # the two engines' readings (v0.32.2); case_b None = engine B did not run
+    code_a: str | None = None
+    case_b: str | None = None
+    code_b: str | None = None
+    code_unsure: bool = False          # the case was read the same by both, the cassette not
+
+    @property
+    def other_code(self) -> str | None:
+        """The cassette the other engine read, when they differ."""
+        if not self.code_unsure:
+            return None
+        return self.code_b if self.code_b != self.code else self.code_a
+
+    @property
+    def readings(self) -> str:
+        """'RapidOCR: 10926/26 EXT2 · Tesseract: 10928/26 EXT2' – empty when there is nothing to compare."""
+        if self.source == "manual" or (self.case_a is None and self.case_b is None and self.code_b is None):
+            return ""
+        def one(case, code):
+            return " ".join(x for x in (case or "nije pročitan", describe_code(code)) if x)
+        return f"RapidOCR: {one(self.case_a, self.code_a)} · Tesseract: {one(self.case_b, self.code_b)}"
 
     @property
     def caption(self) -> str:
         bits = []
-        if self.code:
-            bits.append(describe_code(self.code))
+        if self.code and self.other_code:
+            bits.append(f"{describe_code(self.code)} ili {describe_code(self.other_code)}?")
+        elif self.code:
+            bits.append(describe_code(self.code) + ("?" if self.code_unsure else ""))
+        elif self.other_code:
+            bits.append(f"{describe_code(self.other_code)}?")
         bits.append(slot(self.folder) or self.folder)
         when = self.scanned.strftime("%d.%m.%Y. %H:%M") if self.scanned else ""
         return " · ".join(bits) + (f"\n{when}" if when else "")
@@ -503,6 +580,9 @@ class SlideIndex:
                 conn.execute("ALTER TABLE slide_index ADD COLUMN code TEXT")
             if "rotated" not in cols:
                 conn.execute("ALTER TABLE slide_index ADD COLUMN rotated INTEGER NOT NULL DEFAULT 0")
+            for col, kind in _SECOND_COLS:                # v0.32.2: the two engines' readings
+                if col not in cols:
+                    conn.execute(f"ALTER TABLE slide_index ADD COLUMN {col} {kind}")
             self._normalise_old_rows()
 
     def _normalise_old_rows(self) -> None:
@@ -524,16 +604,30 @@ class SlideIndex:
         return {r[0] for r in self.conn.execute("SELECT folder FROM slide_index")}
 
     def record_ocr(self, folder: str, case_number: str | None, code: str | None, text: str,
-                   rotated: bool = False) -> None:
+                   rotated: bool = False, reading: "LabelReading | None" = None) -> None:
+        """What the label reading gave. With `reading` (both engines, v0.32.2) the case and code come from
+        reading.decided(); case_number/code/text/rotated are then ignored."""
         st = scan_time(folder)
+        a = b = (None, None)
+        text_b, unsure = None, False
+        if reading is not None:
+            case_number, code, unsure = reading.decided()
+            text, rotated = reading.text, reading.rotated
+            a = (reading.case, reading.code)
+            if reading.second:
+                b, text_b = (reading.case_b, reading.code_b), reading.text_b
         with self.conn:
             self.conn.execute(
-                "INSERT INTO slide_index (folder, scanned, case_number, code, rotated, source, ocr_text, updated_at) "
-                "VALUES (?,?,?,?,?,?,?,?) ON CONFLICT(folder) DO UPDATE SET case_number=excluded.case_number, "
+                "INSERT INTO slide_index (folder, scanned, case_number, code, rotated, source, ocr_text, updated_at, "
+                "case_a, code_a, case_b, code_b, ocr_text_b, code_unsure) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?) "
+                "ON CONFLICT(folder) DO UPDATE SET case_number=excluded.case_number, "
                 "code=excluded.code, rotated=excluded.rotated, source=excluded.source, ocr_text=excluded.ocr_text, "
-                "updated_at=excluded.updated_at WHERE slide_index.source != 'manual'",
+                "updated_at=excluded.updated_at, case_a=excluded.case_a, code_a=excluded.code_a, "
+                "case_b=excluded.case_b, code_b=excluded.code_b, ocr_text_b=excluded.ocr_text_b, "
+                "code_unsure=excluded.code_unsure WHERE slide_index.source != 'manual'",
                 (folder, st.isoformat() if st else None, case_number, code, int(bool(rotated)),
-                 "ocr" if case_number else "none", text, datetime.now().isoformat(timespec="seconds")))
+                 "ocr" if case_number else "none", text, datetime.now().isoformat(timespec="seconds"),
+                 a[0], a[1], b[0], b[1], text_b, int(bool(unsure))))
 
     def assign(self, folder: str, case_number: str | None, code: str | None, user: str | None = None) -> None:
         """Manual assignment (None = back to unassigned); always wins over OCR."""
@@ -547,17 +641,14 @@ class SlideIndex:
                 "INSERT INTO slide_index (folder, scanned, case_number, code, source, updated_at, updated_by) "
                 "VALUES (?,?,?,?,?,?,?) ON CONFLICT(folder) DO UPDATE SET case_number=excluded.case_number, "
                 "code=excluded.code, source='manual', updated_at=excluded.updated_at, "
-                "updated_by=excluded.updated_by",
+                "updated_by=excluded.updated_by, code_unsure=0",
                 (folder, st.isoformat() if st else None, case, code, "manual",
                  datetime.now().isoformat(timespec="seconds"), user))
 
     def _rows(self, where: str, args=()) -> list[Slide]:
         rows = self.conn.execute(
-            f"SELECT folder, scanned, case_number, code, source, rotated FROM slide_index WHERE {where} "
-            "ORDER BY scanned, folder", args).fetchall()
-        out = [Slide(r[0], None, datetime.fromisoformat(r[1]) if r[1] else None, r[2], r[3], r[4], bool(r[5]))
-               for r in rows]
-        return sorted(out, key=_code_order)                 # Kalup 1, 2 … 10, then EXT1, EXT2 …, then the rest
+            f"SELECT {_COLS} FROM slide_index WHERE {where} ORDER BY scanned, folder", args).fetchall()
+        return sorted((_slide(r) for r in rows), key=_code_order)  # Kalup 1, 2 … 10, then EXT1, EXT2 …, the rest                 # Kalup 1, 2 … 10, then EXT1, EXT2 …, then the rest
 
     def for_case(self, case_number: str) -> list[Slide]:
         case = normalise_case(case_number)
@@ -575,14 +666,17 @@ class SlideIndex:
         assigned = assigned if assigned is not None else self.for_case(case)
         times = [sl.scanned for sl in assigned if sl.scanned]
         rows = self.conn.execute(
-            "SELECT folder, scanned, case_number, code, source, rotated FROM slide_index "
+            f"SELECT {_COLS} FROM slide_index "
             "WHERE source != 'manual' AND (case_number IS NULL OR case_number != ?)", (case,)).fetchall()
         out = []
         for r in rows:
-            scanned = datetime.fromisoformat(r[1]) if r[1] else None
-            near = scanned is not None and any(abs((scanned - t).total_seconds()) <= minutes * 60 for t in times)
-            if (r[2] and _one_off(r[2], case)) or (r[2] is None and near):
-                out.append(Slide(r[0], None, scanned, r[2], r[3], r[4], bool(r[5])))
+            sl = _slide(r)
+            near = sl.scanned is not None and any(abs((sl.scanned - t).total_seconds()) <= minutes * 60
+                                                  for t in times)
+            # the two engines disagreed and one of them read this case (or one slip from it)
+            either = any(c and (c == case or _one_off(c, case)) for c in (sl.case_a, sl.case_b))
+            if (sl.case_number and _one_off(sl.case_number, case)) or (sl.case_number is None and (near or either)):
+                out.append(sl)
         return sorted(out, key=lambda sl: (sl.scanned or datetime.min, sl.folder))
 
     def counts(self) -> dict:
@@ -600,10 +694,21 @@ class SlideIndex:
 
     def unassigned(self, limit: int = 500) -> list[Slide]:
         rows = self.conn.execute(
-            "SELECT folder, scanned, case_number, code, source, rotated FROM slide_index "
-            "WHERE case_number IS NULL ORDER BY scanned, folder").fetchall()
-        return [Slide(r[0], None, datetime.fromisoformat(r[1]) if r[1] else None, r[2], r[3], r[4], bool(r[5]))
-                for r in rows][-limit:]
+            f"SELECT {_COLS} FROM slide_index WHERE case_number IS NULL ORDER BY scanned, folder").fetchall()
+        return [_slide(r) for r in rows][-limit:]
+
+    def unsure_counts(self) -> dict:
+        """Slides where the two engines disagreed: case (in Nerazvrstani) or only the cassette."""
+        r = self.conn.execute(
+            "SELECT SUM(source != 'manual' AND case_number IS NULL AND (case_a IS NOT NULL OR case_b IS NOT NULL)), "
+            "SUM(source = 'ocr' AND code_unsure = 1), SUM(case_b IS NOT NULL OR code_b IS NOT NULL OR "
+            "ocr_text_b IS NOT NULL) FROM slide_index").fetchone()
+        return {"case": r[0] or 0, "code": r[1] or 0, "both": r[2] or 0}
+
+
+def _slide(r) -> Slide:
+    return Slide(r[0], None, datetime.fromisoformat(r[1]) if r[1] else None, r[2], r[3], r[4], bool(r[5]),
+                 r[6], r[7], r[8], r[9], bool(r[10]))
 
 
 def _one_off(a: str, b: str) -> bool:
@@ -633,7 +738,7 @@ def attach_paths(slides: list[Slide], root: str | Path | None) -> list[Slide]:
     return slides
 
 
-def index_new(index: SlideIndex, root: str | Path, ocr, limit: int | None = None, stop=None) -> int:
+def index_new(index: SlideIndex, root: str | Path, ocr, limit: int | None = None, stop=None, second=None) -> int:
     """Reads the labels of slides not yet in the index (newest first) and records the recognised number.
     `ocr(jpeg_bytes, upside_down=False) -> list[str]` returns text lines. Returns how many slides were added."""
     known = index.known()
@@ -646,14 +751,13 @@ def index_new(index: SlideIndex, root: str | Path, ocr, limit: int | None = None
             label = read_image(p, "LABEL")
         except (OSError, SlideFormatError):
             label = None
-        case = code = None
-        rotated, text = False, ""
+        reading = None
         if label and ocr is not None:
             try:
-                case, code, rotated, text = read_label(label, ocr)
+                reading = read_label(label, ocr, second)
             except Exception:
                 pass
-        index.record_ocr(slide_key(root, p), case, code, text, rotated)
+        index.record_ocr(slide_key(root, p), None, None, "", False, reading)
         n += 1
     return n
 
@@ -686,4 +790,4 @@ def check_root(root: str | Path) -> str | None:
 
 
 __all__ = ["CaseKey", "Slide", "SlideIndex", "SlideFormatError", "read_image", "read_label", "parse_label_text",
-           "index_new", "find_slideviewer", "viewer_target", "next_code"]
+           "index_new", "LabelReading", "find_slideviewer", "viewer_target", "next_code"]
