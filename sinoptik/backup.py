@@ -213,6 +213,7 @@ class BackupManager:
             with src:
                 src.backup(self.db.conn)
             src.close()
+        self.db.upgrade()              # a copy made by an older version: bring it to this version's layout
         return n
 
     # ------------------------------------------------------------ readable export

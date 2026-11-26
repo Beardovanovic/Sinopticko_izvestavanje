@@ -13,7 +13,7 @@ preko mreže. Baza je šifrovana (SQLCipher, AES-256), a pristup folderu imaju s
 | **Računar sa bazom** | Windows 10/11, uvek uključen (bez spavanja i hibernacije), ne koristi se za izveštavanje |
 | **Drugi disk** | Za rezervne kopije (unutrašnji ili USB); ne isti disk na kome je baza |
 | **Mreža** | Radne stanice u istom domenu ili mreži; sat sinhronizovan sa domenom (zaključavanje slučajeva koristi vreme) |
-| **Windows grupa** | npr. `Sinoptik korisnici` – patolozi i specijalizanti odeljenja |
+| **Windows grupa** | npr. `Sinoptik korisnici` – patolozi i lekari na specijalizaciji odeljenja |
 | **Prostor** | Baza raste oko 5–10 MB na 1.000 slučajeva |
 
 ## 2. IT: deljeni folder
@@ -59,8 +59,9 @@ Provera ne dira bazu slučajeva: piše u probnu datoteku `sinoptik_proba.db`, ko
 
 Izveštaj se upisuje u `C:\ProgramData\Sinoptik\provera_<računar>_<vreme>.txt` i prikazuje u prozoru.
 Isti izveštaj, zajedno sa dijagnostikom (verzija, baza, broj slučajeva, zaključavanja, status kopija, poslednje
-linije dnevnika), daje i program: **Podešavanja → Provera i dijagnostika…** (svi korisnici). Izveštaj ne sadrži
-podatke o pacijentima i prilaže se uz svaku prijavu problema.
+linije dnevnika), daje i program: **Podešavanja → Provera i dijagnostika…** (administrator; od v0.33 ostali
+korisnici nemaju meni Podešavanja). Izveštaj ne sadrži podatke o pacijentima i administrator ga prilaže uz
+prijavu problema.
 
 **Pilot počinje tek kada nema nijedne greške (✖) ni na jednom računaru.**
 
@@ -87,7 +88,10 @@ podatke o pacijentima i prilaže se uz svaku prijavu problema.
 7. Desni klik na `server_task.bat` (pored `Sinoptik.exe`) → *Run as administrator*. Pravi Windows zadatak
    „Sinoptik\Rezervna kopija” (svaki dan u 02:00, i kada niko nije prijavljen) i odmah probnu kopiju.
    Rezultat svake kopije: `C:\ProgramData\Sinoptik\sinoptik.log`.
-8. **Podešavanja → Korisnici…**: dodati korisnike i uloge (patolog, specijalizant, samo čitanje).
+8. **Podešavanja → Korisnici…**: dodati korisnike i nivo naloga (patolog ili lekar na specijalizaciji;
+   administrator za onoga ko vodi program). Patolog i lekar na specijalizaciji vide samo svoje slučajeve, a u
+   kartici „Pacijent” i potpisane ranije nalaze kolega za istog pacijenta (samo čitanje); tabela prava je u
+   README-u.
 9. Stara nešifrovana datoteka je preimenovana u `sinoptik_premestena_<datum>.db` – kada je sve provereno,
    obrisati je trajno.
 
@@ -116,23 +120,27 @@ se i tada upisuje jednom na svakom računaru.
   koju je nadogradila novija. Postupak: (1) svi zatvore program; (2) na računaru sa bazom zameniti folder
   programa novim (folder `C:\ProgramData\Sinoptik` sa podešavanjem i ključem ostaje); (3) pokrenuti novu
   verziju prvo na računaru sa bazom – ona nadogradi bazu i napravi kopiju pre nadogradnje; (4) zameniti program
-  na radnim stanicama. Verzija se vidi u **Podešavanja → Provera i dijagnostika…**
+  na radnim stanicama. Verzija se vidi u meniju korisnika (gore desno, uz ime) i u
+  **Podešavanja → Provera i dijagnostika…**
 - Lista slučajeva se osvežava svakog minuta.
 
 ## 6. Plan pilota (predlog: 2 nedelje)
 
-**Učesnici:** 2–3 patologa i 1 specijalizant, na 3–4 računara; administrator programa; kontakt u IT službi.
+**Učesnici:** 2–3 patologa i 1 lekar na specijalizaciji, na 3–4 računara; administrator programa; kontakt u IT službi.
 
 **Prva nedelja – svakodnevni rad i ciljani testovi**
 
 | # | Provera | Očekivano |
 |---|---|---|
-| 1 | Dva korisnika otvore isti nacrt | Drugi vidi 🔒 i ime prvog, ne može da menja |
+| 1 | Dva korisnika otvore isti nacrt (lekar na specijalizaciji i patolog kome je dodeljen, ili jedan od njih i administrator) | Drugi vidi 🔒 i ime prvog, ne može da menja |
 | 2 | Prvi pređe na drugi slučaj | Drugi za ≤ 1 min može da uređuje |
 | 3 | Izvući mrežni kabl dok je slučaj otvoren | Poruka „Baza trenutno nije dostupna”; posle povratka mreže rad se nastavlja; nesačuvano se ne gubi bez upozorenja |
 | 4 | Ugasiti računar dok je slučaj otvoren | Slučaj se oslobađa posle 3 min (ili ga administrator preuzme) |
-| 5 | Specijalizant pripremi, patolog potpiše | Potpis sa imenom i vremenom, potvrda lozinkom |
-| 6 | Pretraga i izvoz u Excel sa šiframa pacijenata | Ispravni rezultati, bez ID-ja pacijenata u datoteci |
+| 5 | Lekar na specijalizaciji pripremi i u polju „Patolog” izabere patologa; taj patolog potpiše | Slučaj se pojavi u listi izabranog patologa; potpis sa imenom i vremenom, potvrda lozinkom |
+| 5a | Svako vidi samo svoje: patolog A traži slučaj patologa B u listi levo | A ga ne vidi; administrator vidi sve; lekar na specijalizaciji nema „Izvoz”, a ni on ni patolog nemaju „Pretragu” i „Podešavanja” |
+| 5b | Patolog menja svoj potpisan izveštaj u roku od 3 dana, pa posle roka | U roku: „Izmeni izveštaj” radi, traka pokazuje do kada; posle roka dugme je sivo i izmenu otvara administrator |
+| 5c | Raniji nalaz istog pacijenta: patolog A otvori svoj slučaj pacijenta kome je patolog B već potpisao nalaz, pa pogleda karticu „Pacijent” | Potpisan nalaz patologa B je u listi sa imenom i oznakom „samo čitanje”; tekst se čita ispod, dvoklik ga ne otvara; nacrt patologa B se ne vidi |
+| 6 | Pretraga i izvoz u Excel sa šiframa pacijenata (administrator) | Ispravni rezultati, bez ID-ja pacijenata u datoteci |
 | 7 | Noćna kopija | Novi .zip u `E:\SinoptikKopije` svako jutro; zapis „OK” u logu; zeleni status u programu |
 | 8a | Dodatak potpisanom izveštaju (tekst i biomarkeri) | Potpisani izveštaj nepromenjen; dodatak sa potpisom; vidi se u istoriji |
 | 8b | „Izmeni izveštaj” sa razlogom, ponovno potpisivanje | Nova verzija; stara ostaje u istoriji |
@@ -156,12 +164,12 @@ se i tada upisuje jednom na svakom računaru.
 | List | Šta se upisuje | Ko upisuje |
 |---|---|---|
 | Problemi | jedan red po problemu (polja iz „Beleženja” iznad), da li blokira rad, status | svaki korisnik; administrator dopunjava status |
-| Testovi pilota | rezultat testova 1–10 i 8a–8e: Prošlo / Delimično / Nije prošlo / Nije rađeno | administrator programa |
+| Testovi pilota | rezultat testova 1–10, 5a–5c i 8a–8e: Prošlo / Delimično / Nije prošlo / Nije rađeno | administrator programa |
 | Provera foldera | rezultat `provera_mreze.bat` (2a) po računaru | IT ili administrator |
 | Noćne kopije | svako radno jutro: da li je noćna kopija uspela (test 7) | administrator programa |
 
 Pre početka pilota dogovoriti ko je administrator programa i gde korisnici prijavljuju problem ako nemaju pristup tabeli
-(npr. poruka administratoru sa brojem slučaja i izveštajem iz *Provera i dijagnostika…*).
+(npr. poruka administratoru sa brojem slučaja; administrator dodaje izveštaj iz *Provera i dijagnostika…*).
 
 **Uslov za prelazak na redovan rad:** provera foldera (2a) bez grešaka na svim računarima; nijedan izgubljen ili
 prepisan izveštaj; testovi 1–9 i 8a–8e prošli;
@@ -221,8 +229,8 @@ panelu **Fotografije** (levo, ispod liste slučajeva) za otvoreni slučaj. Ništ
 **Administrator:** Podešavanja → **Folder makroskopskih fotografija…** (ili dugme „Folder fotografija…” u
 panelu) → `\\SERVER\Makroskopija` (pun mrežni naziv, ne mapirano slovo), „Za sve računare”. Čuva se u
 zajedničkoj bazi. Na pojedinačnom računaru može se izabrati drugi folder „Samo za ovaj računar” (npr. drugi
-share ili probni folder); to podešavanje ima prednost dok se ne ukloni. Ostali korisnici mogu da menjaju samo
-folder za svoj računar.
+share ili probni folder); to podešavanje ima prednost dok se ne ukloni. Od v0.33 folder menja samo
+administrator (i za sve računare i za jedan); ostali korisnici nemaju dugme za promenu foldera.
 
 **Provera u pilotu:** na stanici fotografisati probni slučaj, otvoriti ga u Sinoptiku na drugom računaru –
 panel *Fotografije (n)* pokazuje sve snimke po delovima; dvoklik otvara fotografiju u Windows pregledaču.

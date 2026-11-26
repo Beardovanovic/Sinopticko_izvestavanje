@@ -184,6 +184,8 @@ class UserEditDialog(QDialog):
         self.role = QComboBox()
         for k, v in ROLES.items():
             self.role.addItem(v, k)
+        if user is not None and user.role not in ROLES:      # a level that is no longer offered stays until changed
+            self.role.addItem(user.role_label, user.role)
         self.role.setCurrentIndex(self.role.findData(user.role if user else "pathologist"))
         self.win = QLineEdit(user.windows_account if user else "")
         self.active = QCheckBox("Aktivan")
@@ -191,7 +193,7 @@ class UserEditDialog(QDialog):
         f.addRow("Korisničko ime:", self.username)
         f.addRow("Ime i prezime:", self.full)
         f.addRow("Titula:", self.title)
-        f.addRow("Uloga:", self.role)
+        f.addRow("Nivo naloga:", self.role)
         f.addRow("Windows nalog:", self.win)
         f.addRow("", self.active)
         if user is None:
@@ -230,7 +232,7 @@ class UsersDialog(QDialog):
         self.resize(820, 420)
         lay = QVBoxLayout(self)
         self.table = QTableWidget(0, 6)
-        self.table.setHorizontalHeaderLabels(["Korisničko ime", "Ime i prezime", "Uloga", "Windows nalog", "Aktivan",
+        self.table.setHorizontalHeaderLabels(["Korisničko ime", "Ime i prezime", "Nivo naloga", "Windows nalog", "Aktivan",
                                               "Mora da promeni lozinku"])
         self.table.setSelectionBehavior(QAbstractItemView.SelectRows)
         self.table.setEditTriggers(QAbstractItemView.NoEditTriggers)
