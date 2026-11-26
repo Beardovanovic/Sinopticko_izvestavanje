@@ -8,6 +8,21 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.35.0 — Ex tempore analiza: dva broja za isti materijal (2026-11-26)
+
+- **Ex tempore** je novo polje pored broja slučaja. Kada je uključeno, taj broj (nnnn/yy) je ex tempore
+  (frozen section) preparat, a ostatak materijala se redovno histološki obrađuje pod sledećim brojem
+  (nnnn+1/yy). Sledeći broj se računa sam i piše se kao uneti broj (0812/26 → 0813/26).
+- Dugme **„Redovna obrada: nnnn+1/yy →”** otvara slučaj ostatka materijala, a ako još nije unet, započinje ga
+  sa istim ID-om pacijenta i istim patologom. U slučaju nnnn+1/yy dugme **„Ex tempore: nnnn/yy →”** vraća na
+  ex tempore broj.
+- Izveštaji navode drugi broj: u ex tempore nalazu „Ex tempore analiza (frozen section). Ostatak materijala se
+  redovno histološki obrađuje pod brojem nnnn+1/yy.”, a u redovnom „Deo materijala je upućen na ex tempore
+  analizu pod brojem nnnn/yy.”
+- Broj koji je već redovni deo drugog ex tempore ne može da bude ex tempore (program upozori i ne čuva).
+- Preparati sa oznakom 0EXTn ostaju pod ex tempore brojem i panel „Preparati” ih nalazi kao i do sada.
+- Veza se čuva u istoj bazi, u novoj tabeli; broj šeme baze se ne menja.
+
 ## v0.33.0 — Nivoi naloga: svako vidi svoje slučajeve (2026-11-25)
 
 - **Tri nivoa naloga:** Administrator (sve), Patolog i Lekar na specijalizaciji (raniji „Specijalizant”).
