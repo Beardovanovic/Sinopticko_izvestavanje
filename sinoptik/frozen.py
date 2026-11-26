@@ -85,7 +85,18 @@ class FrozenPairs:
                                                      user.username if user is not None else None))
         return main
 
+    def signed(self, case_number: str) -> bool:
+        """Whether a report of the pair is signed: then the pair stays (the signed text names the other number)."""
+        p = self.pair(case_number)
+        if not p:
+            return False
+        nums = [norm_case(case_number), p[1]]
+        return any(c["status"] == "final" or (c.get("version") or 1) > 1
+                   for n in nums for c in self.find_cases(n))
+
     def unmark(self, case_number: str) -> None:
+        if self.signed(case_number):
+            raise ValueError("Izveštaj ovog ex tempore para je potpisan, pa veza dva broja ostaje.")
         with self.conn:
             self.conn.execute("DELETE FROM frozen_pairs WHERE frozen_case=?", (norm_case(case_number),))
 

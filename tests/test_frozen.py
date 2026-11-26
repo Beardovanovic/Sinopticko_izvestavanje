@@ -128,3 +128,35 @@ def test_window_two_numbers(qapp, env, protocols, monkeypatch, tmp_path):
         assert not w.f_frozen.isChecked() or w.case_id is None
     finally:
         _close(w)
+
+
+def test_signed_pair_stays(qapp, env, protocols, monkeypatch, tmp_path):
+    from PySide6.QtCore import QSettings
+    from PySide6.QtWidgets import QMessageBox
+    import sinoptik.ui.main_window as MW
+    db, fp, u = env
+    asked = []
+    monkeypatch.setattr(QMessageBox, "warning", lambda *a, **k: asked.append(a[2]) or QMessageBox.Yes)
+    monkeypatch.setattr(QMessageBox, "information", lambda *a, **k: asked.append(a[2]))
+    monkeypatch.setattr(QMessageBox, "question", lambda *a, **k: QMessageBox.Yes)
+    monkeypatch.setattr(MW, "confirm_password", lambda *a, **k: True)
+    w = MW.MainWindow(protocols, db, u["pat"])
+    w.settings = QSettings(str(tmp_path / "s.ini"), QSettings.IniFormat)
+    try:
+        w.f_case.setText("500/26")
+        w.f_frozen.setChecked(True)
+        assert w.save("draft")
+        first = w.case_id
+        w.open_pair()
+        assert w.save("draft")
+        assert not fp.signed("500/26")
+        w.finalize()                                           # the rest of the material (501/26) is signed
+        assert db.get(w.case_id)["status"] == "final" and fp.signed("500/26") and fp.signed("501/26")
+        with pytest.raises(ValueError):
+            fp.unmark("500/26")
+        w.open_case(first)                                     # the ex tempore draft: the box cannot be unchecked
+        assert w.f_frozen.isChecked() and not w.f_frozen.isEnabled()
+        w.f_frozen.setChecked(False)                           # even if it were, saving keeps the pair
+        assert not w.save("draft") and fp.pair("500/26") == ("frozen", "501/26")
+    finally:
+        _close(w)

@@ -524,7 +524,9 @@ class MainWindow(QMainWindow):
             editable = self.status != "final" and self.lock_holder is None and self.can("edit")
         role, other = self._pair_state()
         self.f_frozen.setVisible(role != "main")
-        self.f_frozen.setEnabled(editable)
+        # once a report of the pair is signed, the pair stays: the signed text names the other number
+        self.f_frozen.setEnabled(editable and not (self.f_frozen.isChecked() and role == "frozen"
+                                                   and self.frozen.signed(self.f_case.text())))
         self.f_pair.setVisible(bool(role and other))
         self.f_pair.setText(f"Redovna obrada: {other} →" if role == "frozen" else f"Ex tempore: {other} →")
 

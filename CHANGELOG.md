@@ -20,6 +20,8 @@ git switch -c moja-grana origin/release/v0.5
   redovno histološki obrađuje pod brojem nnnn+1/yy.”, a u redovnom „Deo materijala je upućen na ex tempore
   analizu pod brojem nnnn/yy.”
 - Broj koji je već redovni deo drugog ex tempore ne može da bude ex tempore (program upozori i ne čuva).
+- Kad je potpisan izveštaj bilo kog od dva broja, veza ostaje: polje Ex tempore se više ne isključuje, jer
+  potpisani tekst navodi drugi broj. Pre potpisa veza može da se ukloni.
 - Preparati sa oznakom 0EXTn ostaju pod ex tempore brojem i panel „Preparati” ih nalazi kao i do sada.
 - Veza se čuva u istoj bazi, u novoj tabeli; broj šeme baze se ne menja.
 
