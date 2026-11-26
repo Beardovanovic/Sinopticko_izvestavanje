@@ -1,0 +1,258 @@
+{
+ "id": "nt_cervix_bx",
+ "title": "Biopsija grlića materice / LEEP",
+ "report_title": "Patohistološki nalaz: biopsija grlića materice / LEEP",
+ "source": "Sinoptik – šablon za netumorski nalaz",
+ "version": "1.0.0",
+ "staging": "",
+ "summary": null,
+ "category": "Netumorski nalazi",
+ "kind": "Biopsija",
+ "notes": {
+  "A": {
+   "title": "LAST terminologija",
+   "text": "- **LSIL** odgovara CIN 1 (i kondilomu); **HSIL** obuhvata CIN 2 i CIN 3.\n- Kod morfološkog CIN 2 preporučuje se **p16**: blok-pozitivan p16 podržava HSIL, negativan LSIL.\n- MKB-10: CIN 1 N87.0, CIN 2 N87.1, CIN 3 / karcinom in situ D06.x."
+  }
+ },
+ "code_rules": [],
+ "sections": [
+  {
+   "id": "clinical",
+   "title": "Klinički podaci",
+   "items": [
+    {
+     "id": "clinical_data",
+     "label": "Klinički podaci i uputna dijagnoza",
+     "type": "text"
+    },
+    {
+     "id": "endoscopy",
+     "label": "Endoskopski / operativni nalaz",
+     "type": "text"
+    }
+   ]
+  },
+  {
+   "id": "specimen",
+   "title": "Preparat",
+   "items": [
+    {
+     "id": "procedure",
+     "label": "Vrsta uzorka",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "punch",
+       "label": "Ciljana (punch) biopsija"
+      },
+      {
+       "id": "ecc",
+       "label": "Endocervikalna kiretaža"
+      },
+      {
+       "id": "leep",
+       "label": "LEEP / LLETZ"
+      },
+      {
+       "id": "cone",
+       "label": "Konizacija nožem"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "clock",
+     "label": "Pozicija (sati)",
+     "type": "text",
+     "hint": "npr. 12 h"
+    },
+    {
+     "id": "pap_hpv",
+     "label": "HPV / PAPA podaci",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "hpv_pos",
+       "label": "HPV pozitivan"
+      },
+      {
+       "id": "hpv_neg",
+       "label": "HPV negativan"
+      },
+      {
+       "id": "pap_abn",
+       "label": "Abnormalan PAPA test"
+      },
+      {
+       "id": "not_specified",
+       "label": "Nije navedeno"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "diagnosis",
+   "title": "Dijagnoza",
+   "items": [
+    {
+     "id": "sil",
+     "label": "Skvamozna intraepitelna lezija",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "none",
+       "label": "Nije nađena (negativno za SIL)"
+      },
+      {
+       "id": "lsil",
+       "label": "LSIL (CIN 1)",
+       "icd10": "N87.0",
+       "snomed": "285836003"
+      },
+      {
+       "id": "hsil_cin2",
+       "label": "HSIL (CIN 2)",
+       "icd10": "N87.1",
+       "snomed": "285838002"
+      },
+      {
+       "id": "hsil_cin3",
+       "label": "HSIL (CIN 3)",
+       "icd10": "D06.9",
+       "snomed": "92564006"
+      },
+      {
+       "id": "ais",
+       "label": "Adenokarcinom in situ (AIS)",
+       "icd10": "D06.0"
+      }
+     ],
+     "hint": "za invazivni karcinom koristite protokol za grlić",
+     "note": "A"
+    },
+    {
+     "id": "p16",
+     "label": "p16 imunohistohemija",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "block",
+       "label": "Blok-pozitivna"
+      },
+      {
+       "id": "negative",
+       "label": "Negativna / neblokovska"
+      },
+      {
+       "id": "not_done",
+       "label": "Nije rađena"
+      }
+     ],
+     "show_if": {
+      "item": "sil",
+      "in": [
+       "lsil",
+       "hsil_cin2",
+       "hsil_cin3"
+      ]
+     }
+    },
+    {
+     "id": "other_findings",
+     "label": "Druge promene",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "cervicitis",
+       "label": "Hronični cervicitis",
+       "icd10": "N72",
+       "snomed": "56728002"
+      },
+      {
+       "id": "polyp",
+       "label": "Endocervikalni polip",
+       "icd10": "N84.1",
+       "snomed": "8220004"
+      },
+      {
+       "id": "condyloma",
+       "label": "Kondilom",
+       "icd10": "A63.0",
+       "snomed": "419266001"
+      },
+      {
+       "id": "metaplasia",
+       "label": "Skvamozna metaplazija"
+      },
+      {
+       "id": "nabothian",
+       "label": "Nabotove ciste",
+       "icd10": "N88.8"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "margins",
+     "label": "Ivice (LEEP / konus)",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "free",
+       "label": "Slobodne od SIL"
+      },
+      {
+       "id": "ecto",
+       "label": "Ektocervikalna zahvaćena"
+      },
+      {
+       "id": "endo",
+       "label": "Endocervikalna zahvaćena"
+      },
+      {
+       "id": "deep",
+       "label": "Duboka (stromalna) zahvaćena"
+      },
+      {
+       "id": "not_assessable",
+       "label": "Ne mogu se proceniti"
+      }
+     ],
+     "show_if": {
+      "item": "procedure",
+      "in": [
+       "leep",
+       "cone"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "comment",
+   "title": "Komentar",
+   "items": [
+    {
+     "id": "comment",
+     "label": "Komentar / preporuka",
+     "type": "text"
+    }
+   ]
+  }
+ ]
+}

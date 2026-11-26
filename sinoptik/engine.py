@@ -23,7 +23,8 @@ CHOICE, MULTI, TEXT, NUMBER, HEADER = "choice", "multi", "text", "number", "head
 # organ-system groups of the protocol picker, in display order
 CATEGORY_ORDER = ["Dojka", "Gastrointestinalni trakt", "Ginekologija", "Kosti i meka tkiva",
                   "Genitourinarni trakt", "Grudni koš", "Glava i vrat", "Koža", "Endokrini sistem",
-                  "Centralni nervni sistem", "Hematologija", "Oko", "Pedijatrija", "Opšti", "Obdukcija"]
+                  "Centralni nervni sistem", "Hematologija", "Oko", "Pedijatrija", "Opšti", "Netumorski nalazi",
+                  "Obdukcija"]
 
 
 @dataclass
@@ -37,6 +38,8 @@ class Option:
     label_en: str | None = None   # original CAP wording (for review / export)
     define: str | None = None     # what the option stands for (autopsy "Unremarkable" = …), printed in the report
     define_en: str | None = None
+    icd10: str | None = None      # MKB-10 code this answer stands for (non-tumour templates, see nt_codes.py)
+    snomed: str | None = None     # SNOMED CT concept id (International Edition, IPS free set where possible)
 
 
 @dataclass
@@ -99,6 +102,7 @@ class Protocol:
     cap_file: str | None = None                  # CAP .docx file name (explanatory notes source)
     kind: str = "Resekcija"                      # Resekcija / Biopsija / Biomarkeri
     auto_converted: bool = False                 # machine-converted from CAP docx, needs expert review
+    code_rules: list = field(default_factory=list)  # non-tumour templates: code replacements by answer (nt_codes.py)
 
     # ---------------------------------------------------------------- loading
     @classmethod
@@ -118,13 +122,15 @@ class Protocol:
                 notes=data.get("notes") or _serbian_notes(Path(path), data["id"]),
                 category=data.get("category", "Ostalo"), cap_file=data.get("cap_file"),
                 kind=data.get("kind", "Resekcija"),
-                auto_converted=bool(data.get("auto_converted", False)))
+                auto_converted=bool(data.get("auto_converted", False)),
+                code_rules=data.get("code_rules") or [])
         from . import autocalc
         from .staging_notes import note_for
         from .who_notes import who_note_for
         autocalc.apply(p, Item, Option)
-        from . import gross, icdo
+        from . import gross, icdo, nt_codes
         icdo.apply(p, Item, Section)
+        nt_codes.apply(p, Item, Section)
         gross.apply(p, Item, Section, Option)
         for it in p.items():
             it.staging_note = it.staging_note or note_for(p.id, it.id)

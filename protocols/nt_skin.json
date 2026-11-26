@@ -1,0 +1,368 @@
+{
+ "id": "nt_skin",
+ "title": "Biopsija / ekscizija kože",
+ "report_title": "Patohistološki nalaz: biopsija / ekscizija kože",
+ "source": "Sinoptik – šablon za netumorski nalaz",
+ "version": "1.0.0",
+ "staging": "",
+ "summary": null,
+ "category": "Netumorski nalazi",
+ "kind": "Biopsija",
+ "notes": {},
+ "code_rules": [
+  {
+   "if": {
+    "item": "site",
+    "in": [
+     "face"
+    ]
+   },
+   "icd10": {
+    "D22.9": "D22.3",
+    "D23.9": "D23.3"
+   }
+  },
+  {
+   "if": {
+    "item": "site",
+    "in": [
+     "scalp_neck"
+    ]
+   },
+   "icd10": {
+    "D22.9": "D22.4",
+    "D23.9": "D23.4"
+   }
+  },
+  {
+   "if": {
+    "item": "site",
+    "in": [
+     "trunk"
+    ]
+   },
+   "icd10": {
+    "D22.9": "D22.5",
+    "D23.9": "D23.5"
+   }
+  },
+  {
+   "if": {
+    "item": "site",
+    "in": [
+     "upper_limb"
+    ]
+   },
+   "icd10": {
+    "D22.9": "D22.6",
+    "D23.9": "D23.6"
+   }
+  },
+  {
+   "if": {
+    "item": "site",
+    "in": [
+     "lower_limb"
+    ]
+   },
+   "icd10": {
+    "D22.9": "D22.7",
+    "D23.9": "D23.7"
+   }
+  }
+ ],
+ "sections": [
+  {
+   "id": "clinical",
+   "title": "Klinički podaci",
+   "items": [
+    {
+     "id": "clinical_data",
+     "label": "Klinički podaci i uputna dijagnoza",
+     "type": "text"
+    },
+    {
+     "id": "endoscopy",
+     "label": "Endoskopski / operativni nalaz",
+     "type": "text"
+    }
+   ]
+  },
+  {
+   "id": "specimen",
+   "title": "Preparat",
+   "items": [
+    {
+     "id": "procedure",
+     "label": "Vrsta uzorka",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "excision",
+       "label": "Ekscizija"
+      },
+      {
+       "id": "punch",
+       "label": "Punch biopsija"
+      },
+      {
+       "id": "shave",
+       "label": "Shave biopsija"
+      },
+      {
+       "id": "curettage",
+       "label": "Kiretaža"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "site",
+     "label": "Lokalizacija",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "face",
+       "label": "Lice"
+      },
+      {
+       "id": "scalp_neck",
+       "label": "Poglavina / vrat"
+      },
+      {
+       "id": "trunk",
+       "label": "Trup"
+      },
+      {
+       "id": "upper_limb",
+       "label": "Ruka / rame"
+      },
+      {
+       "id": "lower_limb",
+       "label": "Noga / kuk"
+      },
+      {
+       "id": "genital",
+       "label": "Genitalna regija"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "input": "text"
+      },
+      {
+       "id": "not_specified",
+       "label": "Nije navedeno"
+      }
+     ]
+    },
+    {
+     "id": "site_detail",
+     "label": "Precizna lokalizacija",
+     "type": "text"
+    }
+   ]
+  },
+  {
+   "id": "diagnosis",
+   "title": "Dijagnoza",
+   "items": [
+    {
+     "id": "diagnosis",
+     "label": "Dijagnoza",
+     "type": "multi",
+     "required": true,
+     "options": [
+      {
+       "id": "nevus",
+       "label": "Melanocitni nevus",
+       "icd10": "D22.9",
+       "snomed": "400010006"
+      },
+      {
+       "id": "dysplastic_nevus",
+       "label": "Displastični nevus",
+       "icd10": "D22.9",
+       "snomed": "254818000"
+      },
+      {
+       "id": "seb_k",
+       "label": "Seboroična keratoza",
+       "icd10": "L82",
+       "snomed": "394726009"
+      },
+      {
+       "id": "actinic",
+       "label": "Aktinična keratoza",
+       "icd10": "L57.0",
+       "snomed": "201101007"
+      },
+      {
+       "id": "epidermoid",
+       "label": "Epidermalna (infundibularna) cista",
+       "icd10": "L72.0",
+       "snomed": "419603000"
+      },
+      {
+       "id": "trichilemmal",
+       "label": "Trihilemalna cista",
+       "icd10": "L72.1",
+       "snomed": "254677004"
+      },
+      {
+       "id": "dermatofibroma",
+       "label": "Dermatofibrom",
+       "icd10": "D23.9",
+       "snomed": "427186000"
+      },
+      {
+       "id": "acrochordon",
+       "label": "Fibroepitelni polip (akrohordon)",
+       "icd10": "L91.8",
+       "snomed": "201091002"
+      },
+      {
+       "id": "verruca",
+       "label": "Veruka (verruca vulgaris)",
+       "icd10": "B07",
+       "snomed": "57019003"
+      },
+      {
+       "id": "pyogenic",
+       "label": "Piogeni granulom (lobularni kapilarni hemangiom)",
+       "icd10": "L98.0",
+       "snomed": "39629007"
+      },
+      {
+       "id": "lipoma",
+       "label": "Lipom",
+       "icd10": "D17.9",
+       "snomed": "93163002"
+      },
+      {
+       "id": "dermatitis",
+       "label": "Dermatitis (spongiozni / psoriaziformni / lihenoidni)",
+       "icd10": "L30.9",
+       "snomed": "703938007"
+      },
+      {
+       "id": "psoriasis",
+       "label": "Psorijaza",
+       "icd10": "L40.9",
+       "snomed": "9014002"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "input": "text"
+      }
+     ],
+     "hint": "za melanom, karcinom kože i Merkelov tumor koristite tumorske protokole"
+    },
+    {
+     "id": "nevus_type",
+     "label": "Tip nevusa",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "junctional",
+       "label": "Junkcioni"
+      },
+      {
+       "id": "compound",
+       "label": "Složeni"
+      },
+      {
+       "id": "intradermal",
+       "label": "Intradermalni"
+      },
+      {
+       "id": "blue",
+       "label": "Plavi"
+      },
+      {
+       "id": "spitz",
+       "label": "Spitz"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "input": "text"
+      }
+     ],
+     "show_if": {
+      "item": "diagnosis",
+      "in": [
+       "nevus",
+       "dysplastic_nevus"
+      ]
+     }
+    },
+    {
+     "id": "atypia",
+     "label": "Stepen atipije (displastični nevus)",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "low",
+       "label": "Niskog stepena (blaga/umerena)"
+      },
+      {
+       "id": "high",
+       "label": "Visokog stepena (teška)"
+      }
+     ],
+     "show_if": {
+      "item": "diagnosis",
+      "in": [
+       "dysplastic_nevus"
+      ]
+     }
+    },
+    {
+     "id": "margins",
+     "label": "Ivice ekscizije",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "free",
+       "label": "Slobodne"
+      },
+      {
+       "id": "involved",
+       "label": "Zahvaćene"
+      },
+      {
+       "id": "close",
+       "label": "Lezija blizu ivice"
+      },
+      {
+       "id": "na",
+       "label": "Nije primenljivo"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "comment",
+   "title": "Komentar",
+   "items": [
+    {
+     "id": "comment",
+     "label": "Komentar / preporuka",
+     "type": "text"
+    }
+   ]
+  }
+ ]
+}

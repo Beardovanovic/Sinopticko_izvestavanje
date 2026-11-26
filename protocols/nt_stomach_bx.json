@@ -1,0 +1,450 @@
+{
+ "id": "nt_stomach_bx",
+ "title": "Biopsija želuca",
+ "report_title": "Patohistološki nalaz: biopsija želuca",
+ "source": "Sinoptik – šablon za netumorski nalaz",
+ "version": "1.0.0",
+ "staging": "",
+ "summary": null,
+ "category": "Netumorski nalazi",
+ "kind": "Biopsija",
+ "notes": {
+  "A": {
+   "title": "Sidnejski sistem (ažurirani)",
+   "text": "- Uzorci: 2 iz antruma (2–3 cm od pilorusa), 1 iz incisure angularis, 2 iz korpusa.\n- Ocenjuju se **hronična inflamacija, aktivnost, atrofija, intestinalna metaplazija** i gustina **H. pylori**: 0 nema, 1 blago, 2 umereno, 3 izraženo (vizuelna analogna skala).\n- **OLGA/OLGIM**: stadijum 0–IV iz atrofije (OLGA) ili intestinalne metaplazije (OLGIM) antruma i korpusa; stadijumi III–IV nose veći rizik od karcinoma i zahtevaju endoskopsko praćenje."
+  }
+ },
+ "code_rules": [
+  {
+   "if": {
+    "item": "hp",
+    "in": [
+     "present"
+    ]
+   },
+   "snomed": {
+    "8493009": "1171358000"
+   }
+  }
+ ],
+ "sections": [
+  {
+   "id": "clinical",
+   "title": "Klinički podaci",
+   "items": [
+    {
+     "id": "clinical_data",
+     "label": "Klinički podaci i uputna dijagnoza",
+     "type": "text"
+    },
+    {
+     "id": "endoscopy",
+     "label": "Endoskopski / operativni nalaz",
+     "type": "text"
+    }
+   ]
+  },
+  {
+   "id": "specimen",
+   "title": "Preparat",
+   "items": [
+    {
+     "id": "site",
+     "label": "Mesto biopsije",
+     "type": "multi",
+     "required": true,
+     "options": [
+      {
+       "id": "antrum",
+       "label": "Antrum"
+      },
+      {
+       "id": "angulus",
+       "label": "Incisura angularis"
+      },
+      {
+       "id": "corpus",
+       "label": "Korpus"
+      },
+      {
+       "id": "fundus",
+       "label": "Fundus"
+      },
+      {
+       "id": "cardia",
+       "label": "Kardija"
+      },
+      {
+       "id": "ulcer_edge",
+       "label": "Ivica ulkusa"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "input": "text"
+      },
+      {
+       "id": "not_specified",
+       "label": "Nije navedeno"
+      }
+     ]
+    },
+    {
+     "id": "fragments",
+     "label": "Broj fragmenata",
+     "type": "number"
+    }
+   ]
+  },
+  {
+   "id": "diagnosis",
+   "title": "Dijagnoza",
+   "items": [
+    {
+     "id": "diagnosis",
+     "label": "Dijagnoza",
+     "type": "multi",
+     "required": true,
+     "options": [
+      {
+       "id": "normal",
+       "label": "Sluznica želuca bez značajnih patoloških promena"
+      },
+      {
+       "id": "chronic_active",
+       "label": "Hronični aktivni gastritis",
+       "icd10": "K29.5",
+       "snomed": "8493009"
+      },
+      {
+       "id": "chronic_inactive",
+       "label": "Hronični neaktivni gastritis",
+       "icd10": "K29.5",
+       "snomed": "8493009"
+      },
+      {
+       "id": "atrophic",
+       "label": "Hronični atrofični gastritis (multifokalni)",
+       "icd10": "K29.4",
+       "snomed": "84568007"
+      },
+      {
+       "id": "autoimmune",
+       "label": "Atrofični gastritis korpusa, autoimunskog tipa",
+       "icd10": "K29.4",
+       "snomed": "42740008"
+      },
+      {
+       "id": "reactive",
+       "label": "Reaktivna (hemijska) gastropatija",
+       "icd10": "K29.6",
+       "snomed": "399379004"
+      },
+      {
+       "id": "lymphocytic",
+       "label": "Limfocitni gastritis",
+       "icd10": "K29.6",
+       "snomed": "360375007"
+      },
+      {
+       "id": "acute_erosive",
+       "label": "Akutni erozivni gastritis",
+       "icd10": "K29.1",
+       "snomed": "444926003"
+      },
+      {
+       "id": "ulcer",
+       "label": "Peptički ulkus (biopsija ivice ulkusa)",
+       "icd10": "K25.9",
+       "snomed": "397825006"
+      },
+      {
+       "id": "fundic_polyp",
+       "label": "Polip fundusnih žlezda",
+       "icd10": "K31.7",
+       "snomed": "399468008"
+      },
+      {
+       "id": "hyperplastic_polyp",
+       "label": "Hiperplastični polip želuca",
+       "icd10": "K31.7"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "hp",
+     "label": "Helicobacter pylori",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "not_identified",
+       "label": "Nije nađen"
+      },
+      {
+       "id": "present",
+       "label": "Prisutan",
+       "icd10": "B98.0"
+      },
+      {
+       "id": "not_assessed",
+       "label": "Nije procenjivano"
+      }
+     ],
+     "hint": "B98.0 postoji u MKB-10 od izdanja 2010; ako je vaša verzija starija, izbrišite je ili upišite B96.8"
+    },
+    {
+     "id": "hp_density",
+     "label": "Gustina H. pylori",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "mild",
+       "label": "Mala (1)"
+      },
+      {
+       "id": "moderate",
+       "label": "Umerena (2)"
+      },
+      {
+       "id": "marked",
+       "label": "Velika (3)"
+      }
+     ],
+     "show_if": {
+      "item": "hp",
+      "in": [
+       "present"
+      ]
+     }
+    },
+    {
+     "id": "hp_method",
+     "label": "Metoda",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "he",
+       "label": "HE"
+      },
+      {
+       "id": "giemsa",
+       "label": "Giemsa"
+      },
+      {
+       "id": "ihc",
+       "label": "Imunohistohemija"
+      }
+     ],
+     "show_if": {
+      "item": "hp",
+      "in": [
+       "present",
+       "not_identified"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "sydney",
+   "title": "Sidnejski sistem",
+   "show_if": {
+    "item": "diagnosis",
+    "in": [
+     "chronic_active",
+     "chronic_inactive",
+     "atrophic",
+     "autoimmune"
+    ]
+   },
+   "note": "A",
+   "items": [
+    {
+     "id": "sy_inflammation",
+     "label": "Hronična inflamacija (mononukleari)",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "none",
+       "label": "Nema (0)"
+      },
+      {
+       "id": "mild",
+       "label": "Blag (1)"
+      },
+      {
+       "id": "moderate",
+       "label": "Umeren (2)"
+      },
+      {
+       "id": "marked",
+       "label": "Izražen (3)"
+      }
+     ]
+    },
+    {
+     "id": "sy_activity",
+     "label": "Aktivnost (neutrofili)",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "none",
+       "label": "Nema (0)"
+      },
+      {
+       "id": "mild",
+       "label": "Blag (1)"
+      },
+      {
+       "id": "moderate",
+       "label": "Umeren (2)"
+      },
+      {
+       "id": "marked",
+       "label": "Izražen (3)"
+      }
+     ]
+    },
+    {
+     "id": "sy_atrophy",
+     "label": "Atrofija",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "none",
+       "label": "Nema (0)"
+      },
+      {
+       "id": "mild",
+       "label": "Blag (1)"
+      },
+      {
+       "id": "moderate",
+       "label": "Umeren (2)"
+      },
+      {
+       "id": "marked",
+       "label": "Izražen (3)"
+      },
+      {
+       "id": "indeterminate",
+       "label": "Neodređeno"
+      }
+     ]
+    },
+    {
+     "id": "sy_im",
+     "label": "Intestinalna metaplazija",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "none",
+       "label": "Nema (0)"
+      },
+      {
+       "id": "mild",
+       "label": "Blag (1)"
+      },
+      {
+       "id": "moderate",
+       "label": "Umeren (2)"
+      },
+      {
+       "id": "marked",
+       "label": "Izražen (3)"
+      }
+     ]
+    },
+    {
+     "id": "im_type",
+     "label": "Tip intestinalne metaplazije",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "complete",
+       "label": "Kompletna (tip I)"
+      },
+      {
+       "id": "incomplete",
+       "label": "Nekompletna (tip II/III)"
+      },
+      {
+       "id": "mixed",
+       "label": "Mešovita"
+      }
+     ],
+     "show_if": {
+      "item": "sy_im",
+      "in": [
+       "mild",
+       "moderate",
+       "marked"
+      ]
+     }
+    },
+    {
+     "id": "olga",
+     "label": "OLGA / OLGIM stadijum",
+     "type": "text",
+     "hint": "kada postoje biopsije antruma i korpusa, npr. OLGA II"
+    }
+   ]
+  },
+  {
+   "id": "dysplasia_sec",
+   "title": "Displazija",
+   "items": [
+    {
+     "id": "dysplasia",
+     "label": "Displazija",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "none",
+       "label": "Nije nađena"
+      },
+      {
+       "id": "indefinite",
+       "label": "Neodređena za displaziju"
+      },
+      {
+       "id": "low",
+       "label": "Niskog stepena"
+      },
+      {
+       "id": "high",
+       "label": "Visokog stepena",
+       "icd10": "D00.2"
+      }
+     ],
+     "hint": "za invazivni karcinom koristite tumorski protokol"
+    }
+   ]
+  },
+  {
+   "id": "comment",
+   "title": "Komentar",
+   "items": [
+    {
+     "id": "comment",
+     "label": "Komentar / preporuka",
+     "type": "text"
+    }
+   ]
+  }
+ ]
+}
