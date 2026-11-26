@@ -1878,3 +1878,83 @@ def test_result_corrected_before_signing_is_marked_when_the_case_is_opened(lab, 
     _click(_row_of(p, oid), "U nalaz…")
     assert opened[0].edit.toPlainText() == new and w.answers[CS.SENDOUT_KEY] == new and w.dirty
     assert _marks(_row_of(p, oid)) == [] and new in w.preview.toPlainText() and old not in w.preview.toPlainText()
+
+
+# ================================================================ more cases found by planting errors in the code
+def test_result_on_a_card_that_a_colleague_sent_again_meanwhile(lab, boards, said, monkeypatch):
+    db, u = lab
+    oid = sent(db, u)
+    w = boards(db, u["imu"])
+
+    def step(d):
+        db.lab.give_back(oid, u["imu"])                                     # at the other computer, meanwhile
+        db.lab.send_out(oid, u["oba"], dest="Zavod Y")
+        d.text.setPlainText("bez mutacije")
+        d._ok()
+    opened = script(monkeypatch, LW.ResultDialog, step)
+    _card(w, oid)[1].buttons["result"].click()
+    assert len(opened) == 1 and len(said.infos) == 1 and said.infos[0].startswith(CHANGED)
+    o = db.lab.get(oid)
+    assert (o["status"], o["result"], o["taken_by"]) == ("working", None, "oba")
+
+
+def test_result_from_the_strip_on_a_send_out_that_was_sent_again_meanwhile(lab, strips, said, monkeypatch):
+    db, u = lab
+    case = S.new_case(db, u["pat"])
+    oid = sent(db, u, case)
+    p = strips(db, u["pat"], case)
+
+    def step(d):
+        db.lab.give_back(oid, u["imu"])
+        db.lab.send_out(oid, u["oba"], dest="Zavod Y")
+        d.text.setPlainText("bez mutacije")
+        d._ok()
+    opened = script(monkeypatch, LW.ResultDialog, step)
+    _click(_row_of(p, oid), "Rezultat stigao…")
+    assert len(opened) == 1 and len(said.warnings) == 1 and said.warnings[0].startswith(CHANGED)
+    assert (db.lab.get(oid)["status"], db.lab.get(oid)["result"]) == ("working", None)
+
+
+def test_correction_from_the_strip_when_the_laboratory_corrected_it_meanwhile(lab, strips, said, monkeypatch):
+    db, u = lab
+    case = S.new_case(db, u["pat"])
+    oid = answered(db, u, case, result="prvi tekst")
+    p = strips(db, u["pat"], case)
+
+    def step(d):
+        db.lab.correct_result(oid, u["imu"], result="tekst laboratorije")
+        d.text.setPlainText("tekst patologa")
+        d._ok()
+    opened = script(monkeypatch, LW.ResultDialog, step)
+    _click(_row_of(p, oid), "Ispravi…")
+    assert len(opened) == 1 and len(said.warnings) == 1 and said.warnings[0].startswith(CHANGED)
+    assert db.lab.get(oid)["result"] == "tekst laboratorije"
+
+
+def test_spoljne_laboratorije_opens_on_the_laboratory_the_board_shows(lab, boards, said, monkeypatch):
+    db, u = lab
+    w = boards(db, u["oba"])
+    w.scope_box.setCurrentIndex(w.scope_box.findData("histo"))
+    w.scope_box.activated.emit(w.scope_box.currentIndex())                  # as a click on the list does
+    opened = script(monkeypatch, LW.SendoutListsDialog, lambda d: d.accept())
+    w.a_sendouts.trigger()
+    assert len(opened) == 1 and opened[0].lab.currentData() == "histo" and said.messages() == []
+
+
+def test_dialog_spoljne_laboratorije_removes_only_a_chosen_row(lab, said, made):
+    db, u = lab
+    d = LW.SendoutListsDialog(db, u["imu"], "imuno")
+    made.append(d)
+    d.lists["request"].setCurrentRow(1)
+    d.lists["request"].clearSelection()                                     # the row is current, but not chosen
+    d.remove("request")
+    assert _listed(d, "request") == SEEDED and said.messages() == []
+
+
+def test_proposal_that_sends_blocks_and_slides_comes_back_with_both(lab, strips, said):
+    db, u = lab
+    case = S.new_case(db, u["rez"])
+    oid = send(db, u["rez"], case, material="both", dest="Institut X")
+    p = strips(db, u["rez"], case)
+    _click(_row_of(p, oid), "Izmeni")
+    assert (p.send_blocks.isChecked(), p.send_slides.isChecked()) == (True, True) and said.messages() == []

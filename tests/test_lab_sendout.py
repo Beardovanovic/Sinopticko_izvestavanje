@@ -1078,3 +1078,20 @@ def test_section_is_saved_with_the_case_and_found_by_the_text_search(lab, protoc
     assert [h[0] for h in hits] == [cid]
     assert db.conn.execute("SELECT COUNT(*) FROM case_values WHERE case_id=? AND item_id=?",
                            (cid, CS.SENDOUT_KEY)).fetchone()[0] == 0      # not a variable of the protocol
+
+
+def test_result_that_has_not_arrived_cannot_be_corrected(lab):
+    db, u = lab
+    oid = sent(db, u)
+    before = db.lab.get(oid)
+    for text in ("", "nije detektovana mutacija"):                          # the card changed, whatever was typed
+        with pytest.raises(L.LabConflict):
+            db.lab.correct_result(oid, u["imu"], result=text)
+    assert db.lab.get(oid) == before
+
+
+def test_section_keeps_the_offered_line_in_its_place_when_it_is_also_called_earlier():
+    text = "EGFR: prvi\nKRAS: bez mutacije\nALK: negativno"
+    assert CS.with_line(text, "KRAS: bez mutacije", earlier=["KRAS: bez mutacije"]) == text
+    assert CS.with_line(text, "KRAS: bez mutacije", earlier=["EGFR: prvi", "KRAS: bez mutacije"]) == (
+        "KRAS: bez mutacije\nALK: negativno")
