@@ -116,78 +116,91 @@ def _could_be_scan(raw: str) -> bool:
     return bool(_PREFIX_RE.fullmatch(raw))
 
 
-# ---------------------------------------------------------------- position of the code on A4 (v0.42)
-# The A4 sheet (21.0 × 29.7 cm, portrait) is a grid of 1 cm cells: 21 columns across, 29 rows down (the last
-# 0.7 cm is no cell). The administrator picks the cell of the code's top-left corner; the code keeps its size and
-# its footprint (FOOT_COLS × FOOT_ROWS cells, enough for the longest number 15000/26) stays out of the outer 1 cm
-# band, where office printers cannot print. Positions are from the edge of the paper, so they are the same on
-# every printer. Shared by all computers (database setting POSITION_KEY).
+# ---------------------------------------------------------------- the printed code and its place on A4 (v0.42)
+# One code is printed (v0.42.1): a Code 128 barcode (default: cheap 1D scanners and 2D scanners read it) or a QR
+# code (2D scanners only, smaller), chosen by the administrator (KIND_KEY), with the number in small letters
+# centred beneath it. The A4 sheet (21.0 × 29.7 cm, portrait) is a grid of 1 cm cells: 21 columns across, 29 rows
+# down (the last 0.7 cm is no cell). The administrator picks the cell of the code's top-left corner; the footprint
+# of the chosen kind (enough for the longest number 15000/26) stays out of the outer 1 cm band, where office
+# printers cannot print. Positions are from the edge of the paper, so they are the same on every printer. Both
+# settings are shared by all computers (database settings).
 
 GRID_COLS, GRID_ROWS = 21, 29
 PAGE_W_MM, PAGE_H_MM = 210.0, 297.0
 EDGE_MM = 10.0
-QR_MODULE_MM = 0.6           # 21 modules -> 12.6 mm; phones and 2D scanners read it from 5-20 cm
+# Bojan (26 Nov): the whole mark at most about 4 × 2 cm. Module sizes are whole dots of 300/600/1200 dpi printers.
+MAX_W_MM, MAX_H_MM = 40.0, 20.0
+QR_MODULE_MM = 0.508         # 12 dots at 600 dpi; 21 + 8 quiet modules -> 14.7 mm (above the 0.4 mm minimum)
 QR_QUIET = 4
-BAR_MODULE_MM = 0.38         # Code 128 narrow bar; reliable on 600 dpi office printers
+BAR_MODULE_MM = 0.254        # "10 mil" Code 128 (6 dots at 600 dpi), the usual size for 1D scanners
 BAR_QUIET = 10
-BAR_HEIGHT_MM = 9.0
-NUMBER_MM = 5.0              # height of the number's letters (pixel size of the font)
-GAP_MM = 3.0
+BAR_HEIGHT_MM = 13.0
+NUMBER_MM = 2.8              # the number's letters: about 8 pt, readable but secondary
+NUMBER_GAP_MM = 0.6
 POSITION_KEY = "case_code_cell"
+KIND_KEY = "case_code_kind"
+KINDS = {"bar": "Bar kod (Code 128)", "qr": "QR kod"}
+DEFAULT_KIND = "bar"
 LONGEST = "15000/26"
 
 
-def code_size_mm(number: str = LONGEST) -> tuple[float, float]:
-    """Width and height of the code block (QR + barcode + number), quiet zones included."""
+def parse_kind(text: str | None) -> str:
+    return text if text in KINDS else DEFAULT_KIND
+
+
+def code_size_mm(number: str = LONGEST, kind: str = DEFAULT_KIND) -> tuple[float, float]:
+    """Width and height of the printed code with the number beneath it, quiet zones included."""
     from . import code128, qrcode
-    q = len(qrcode.encode(number)) + 2 * QR_QUIET
-    b = len(code128.modules(number)) + 2 * BAR_QUIET
-    text_bottom = QR_QUIET * QR_MODULE_MM + BAR_HEIGHT_MM + 0.8 + NUMBER_MM * 1.3
-    return q * QR_MODULE_MM + GAP_MM + b * BAR_MODULE_MM, max(q * QR_MODULE_MM, text_bottom)
+    text_h = NUMBER_GAP_MM + NUMBER_MM * 1.3
+    if kind == "qr":
+        q = (len(qrcode.encode(number)) + 2 * QR_QUIET) * QR_MODULE_MM
+        return q, q + text_h
+    b = (len(code128.modules(number)) + 2 * BAR_QUIET) * BAR_MODULE_MM
+    return b, BAR_HEIGHT_MM + text_h
 
 
-def footprint() -> tuple[int, int]:
+def footprint(kind: str = DEFAULT_KIND) -> tuple[int, int]:
     """Cells (columns, rows) the code covers."""
     import math
-    w, h = code_size_mm(LONGEST)
+    w, h = code_size_mm(LONGEST, kind)
     return math.ceil(w / 10 - 1e-9), math.ceil(h / 10 - 1e-9)
 
 
-def limits() -> tuple[int, int, int, int]:
+def limits(kind: str = DEFAULT_KIND) -> tuple[int, int, int, int]:
     """(first column, last column, first row, last row) the top-left cell may take."""
-    fw, fh = footprint()
+    fw, fh = footprint(kind)
     edge = int(EDGE_MM // 10)
     return edge, int((PAGE_W_MM - EDGE_MM) // 10) - fw, edge, int((PAGE_H_MM - EDGE_MM) // 10) - fh
 
 
-def clamp(col: int, row: int) -> tuple[int, int]:
+def clamp(col: int, row: int, kind: str = DEFAULT_KIND) -> tuple[int, int]:
     """A click that would push the code off the printable part is moved back inside."""
-    c0, c1, r0, r1 = limits()
+    c0, c1, r0, r1 = limits(kind)
     return min(max(col, c0), c1), min(max(row, r0), r1)
 
 
-
-
-def default_cell() -> tuple[int, int]:
-    c0, c1, r0, r1 = limits()
+def default_cell(kind: str = DEFAULT_KIND) -> tuple[int, int]:
+    """Top right."""
+    c0, c1, r0, r1 = limits(kind)
     return c1, r0
 
 
-def parse_cell(text: str | None) -> tuple[int, int]:
+def parse_cell(text: str | None, kind: str = DEFAULT_KIND) -> tuple[int, int]:
     """The stored cell 'col,row' (cm from the left and top edge of the paper); the default when unset/invalid."""
     try:
         col, row = (int(v) for v in (text or "").split(","))
     except ValueError:
-        return default_cell()
-    return clamp(col, row)
+        return default_cell(kind)
+    return clamp(col, row, kind)
 
 
-def cell_text(col: int, row: int) -> str:
-    col, row = clamp(col, row)
+def cell_text(col: int, row: int, kind: str = DEFAULT_KIND) -> str:
+    col, row = clamp(col, row, kind)
     return f"{col},{row}"
 
 
-def code_rect_mm(cell: tuple[int, int], number: str = LONGEST) -> tuple[float, float, float, float]:
+def code_rect_mm(cell: tuple[int, int], number: str = LONGEST, kind: str = DEFAULT_KIND
+                 ) -> tuple[float, float, float, float]:
     """(x, y, w, h) on the paper in mm of the code of `number` drawn at `cell`."""
-    w, h = code_size_mm(number)
+    w, h = code_size_mm(number, kind)
     return cell[0] * 10.0, cell[1] * 10.0, w, h

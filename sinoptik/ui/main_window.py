@@ -719,6 +719,7 @@ class MainWindow(QMainWindow):
                 return
             self.new_case(ask=False)
             self.f_case.setText(number)
+            self.search.setText(number)           # v0.42.1: an accepted scan also fills the search on the left
             return
         if ask and QMessageBox.question(self, "Skeniran kod", f"Skeniran je kod za slučaj {number}. Otvoriti ga?",
                                         QMessageBox.Yes | QMessageBox.No, QMessageBox.No) != QMessageBox.Yes:
@@ -729,6 +730,7 @@ class MainWindow(QMainWindow):
             return
         if self._confirm_discard():
             self.open_case(found[0]["id"])
+            self.search.setText(number)           # v0.42.1: the list on the left shows the case too
 
     def open_pair(self):
         """Opens the other number of the same material; the rest of the material is started if not entered yet."""

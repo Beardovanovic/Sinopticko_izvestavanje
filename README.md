@@ -232,18 +232,18 @@ izveštaja.
 
 ### Kod slučaja: štampa i skener
 
-**Štampa ▾ → Štampaj makroskopski opis…** štampa list sa makroskopskim opisom i kodom slučaja u zaglavlju (papir
-koji ide uz preparate); **Štampaj kod slučaja…** štampa samo kod, jedan ili više na A4 za sečenje. Mesto koda na
-listu bira administrator u **Podešavanja → Položaj koda na A4…** (polja od 1 cm, klik na gornji levi ugao koda; isto
-za sve računare i štampače; podrazumevano gore desno). Kod je QR
-kod i bar kod Code 128 sa brojem slučaja (nnnnn/yy, za raspon prvi broj); dovoljni su običan papir i bilo koji
-štampač.
+**Štampa ▾ → Štampaj makroskopski opis…** štampa list sa makroskopskim opisom i kodom slučaja (papir koji ide uz
+preparate); **Štampaj kod slučaja…** štampa samo kod, jedan ili više na A4 za sečenje. Kod nosi samo broj slučaja
+(nnnnn/yy, za raspon prvi broj), sa brojem sitno ispod, i staje u 4 × 2 cm; dovoljni su običan papir i bilo koji
+štampač. Vrstu koda (bar kod ili QR kod) i mesto na listu bira administrator u **Podešavanja → Položaj koda na
+A4…** (polja od 1 cm, klik na gornji levi ugao koda; isto za sve računare i štampače; podrazumevano gore desno).
 
 Skener: radi **bilo koji USB skener u režimu tastature** („keyboard wedge”, HID), bez drajvera, podešen da posle
-koda pošalje Enter (fabričko podešavanje kod većine). **2D skener** (imager) čita i QR kod i bar kod; jeftiniji
-**1D skener** (laserski ili CCD) čita bar kod Code 128. Ako u programu minut nije bilo unosa, skenirani slučaj se
-odmah otvara; inače program pita. Skeniranje dok je otvoren dijalog se ne obrađuje. Raspored tastature (srpski ili
-engleski) nije bitan.
+koda pošalje Enter (fabričko podešavanje kod većine). **Bar kod** (podrazumevano) čitaju i najjeftiniji **1D
+skeneri** (laserski ili CCD) i 2D skeneri; **QR kod** čita samo **2D skener** (imager). Skener samo „otkuca” broj:
+program sam prepozna skeniranje, gde god da je kursor, otvori slučaj i upiše broj u pretragu levo. Ako u programu
+minut nije bilo unosa, slučaj se odmah otvara; inače program pita. Skeniranje dok je otvoren dijalog se ne
+obrađuje. Raspored tastature (srpski ili engleski) nije bitan.
 
 ### Makroskopske fotografije
 
