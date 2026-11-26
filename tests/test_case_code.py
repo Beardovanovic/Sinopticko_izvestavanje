@@ -384,3 +384,90 @@ def test_scan_of_an_unknown_number(win):
     answers.append(QMessageBox.Yes)
     w.open_scanned("555/26", ask=False)
     assert w.case_id is None and w.f_case.text() == "555/26" and len(db.search()) == count   # nothing saved
+
+
+# ---------------------------------------------------------------- position of the code on A4
+
+def test_grid_cells_and_guard_band():
+    assert (C.GRID_COLS, C.GRID_ROWS) == (21, 29)
+    assert C.footprint() == (8, 2)                              # 15000/26: 74.7 × 17.4 mm
+    assert C.limits() == (1, 12, 1, 26)                         # footprint never enters the outer 1 cm
+    assert C.default_cell() == (12, 1)                          # top right
+    assert C.clamp(0, 0) == (1, 1) and C.clamp(20, 28) == (12, 26) and C.clamp(5, 10) == (5, 10)
+    assert C.parse_cell(None) == (12, 1) and C.parse_cell("x") == (12, 1) and C.parse_cell("3,4") == (3, 4)
+    assert C.parse_cell("19,28") == (12, 26) and C.cell_text(40, -3) == "12,1"
+    for col in range(C.GRID_COLS):
+        for row in range(C.GRID_ROWS):
+            x, y, w, h = C.code_rect_mm(C.clamp(col, row))
+            assert x >= C.EDGE_MM and y >= C.EDGE_MM
+            assert x + w <= C.PAGE_W_MM - C.EDGE_MM and y + h <= C.PAGE_H_MM - C.EDGE_MM
+    assert C.code_rect_mm((3, 4), "1234/26")[:2] == (30.0, 40.0)   # cm from the paper edge
+
+
+def test_code_lands_on_its_cell(qapp):
+    from PySide6.QtGui import QImage, QPainter
+    from sinoptik.ui import casecode as U
+    dpmm = 200 / 25.4
+    img = QImage(int(210 * dpmm), int(297 * dpmm), QImage.Format_RGB32)
+    img.fill(0xFFFFFF)
+    p = QPainter(img)
+    U.paint_at_cell(p, dpmm, (3, 20), "1234/26")
+    p.end()
+    import zxingcpp
+    res = {r.format.name: r for r in zxingcpp.read_barcodes(_qimage_gray(img))}
+    assert res["QRCode"].text == res["Code128"].text == "1234/26"
+    tl = res["QRCode"].position.top_left
+    assert abs(tl.x / dpmm - (30 + 4 * 0.6)) < 1.5 and abs(tl.y / dpmm - (200 + 4 * 0.6)) < 1.5
+
+
+def test_text_flows_around_the_code(qapp, tmp_path):
+    from PySide6.QtCore import QRectF
+    from PySide6.QtGui import QFont, QPageSize, QPdfWriter
+    from sinoptik.ui import casecode as U
+    w = QPdfWriter(str(tmp_path / "f.pdf"))
+    w.setPageSize(QPageSize(QPageSize.A4))
+    w.setResolution(300)
+    d = 300 / 25.4
+    font = QFont("Arial")
+    font.setPixelSize(round(3.9 * d))
+    paras = [(" ".join(["preparat dužine 12 cm sa ulceroznim tumorom"] * 6), font) for _ in range(120)]
+    body = U.body_rect(d)
+    for cell in [(12, 1), (1, 1), (6, 14), (12, 26), (1, 26)]:
+        x, y, cw, ch = C.code_rect_mm(cell)
+        reserved = QRectF(x * d, y * d, cw * d, ch * d)
+        pad = U.TEXT_PAD_MM * d
+        pages = U.flow_lines(paras, body, reserved.adjusted(-pad, -pad, pad, pad), w)
+        assert len(pages) >= 2
+        for lines in pages:
+            assert lines
+            for _layout, line in lines:
+                r = QRectF(line.position().x(), line.position().y(), line.naturalTextWidth(), line.height())
+                assert not r.intersects(reserved), cell
+                assert body.adjusted(-1, -1, 1, 1).contains(r) or r.width() == 0, cell
+        # nothing is lost: every paragraph's text is laid out
+        n = sum(1 for lines in pages for _ in lines)
+        assert n >= len(paras)
+    long = "\n".join(f"Red {i}: preparat" for i in range(150))
+    assert U.print_gross(w, "1234/26", [("Broj slučaja", "1234/26")], long, (6, 14)) >= 2
+
+
+def test_position_dialog_saves_for_all_computers(qapp, tmp_path):
+    from PySide6.QtCore import QPoint, Qt
+    from PySide6.QtTest import QTest
+    from sinoptik.db import CaseDB
+    from sinoptik.engine import load_all
+    from sinoptik.ui import casecode as U
+    db = CaseDB(tmp_path / "p.db", load_all(ROOT / "protocols"))
+    assert U.shared_cell(db) == (12, 1)
+    dlg = U.PositionDialog(db)
+    g = dlg.grid
+    px, m = g.PX, g.MARGIN
+    QTest.mouseClick(g, Qt.LeftButton, pos=QPoint(m + 3 * px + px // 2, m + 20 * px + px // 2))
+    assert g.cell == (3, 20) and "3 cm od leve i 20 cm od gornje" in dlg.where.text()
+    QTest.mouseClick(g, Qt.LeftButton, pos=QPoint(m + 20 * px + 5, m + 28 * px + 5))     # off the page: back inside
+    assert g.cell == (12, 26)
+    g.set_cell(4, 7)
+    dlg.save()
+    assert db.setting(C.POSITION_KEY) == "4,7" and U.shared_cell(db) == (4, 7)
+    dlg.b_default.click()
+    assert g.cell == (12, 1)

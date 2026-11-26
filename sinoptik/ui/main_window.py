@@ -245,6 +245,7 @@ class MainWindow(QMainWindow):
         smenu.addAction("Program za preparate (SlideViewer)…", self.choose_slide_viewer)
         smenu.addAction("Nerazvrstani preparati…", self.show_unassigned_slides)
         smenu.addAction("Štampači laboratorija…", self.show_lab_printers)
+        smenu.addAction("Položaj koda na A4…", lambda: casecode_ui.show_position_dialog(self))   # v0.42
         self.a_database = smenu.addAction("Baza podataka…", self.show_database)
         self.a_users = smenu.addAction("Korisnici…", self.show_users)
         smenu.addSeparator()

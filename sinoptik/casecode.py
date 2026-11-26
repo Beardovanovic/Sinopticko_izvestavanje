@@ -114,3 +114,80 @@ _PREFIX_RE = re.compile(r"[0-9]{1,8}([^0-9][0-9]{0,2})?")
 
 def _could_be_scan(raw: str) -> bool:
     return bool(_PREFIX_RE.fullmatch(raw))
+
+
+# ---------------------------------------------------------------- position of the code on A4 (v0.42)
+# The A4 sheet (21.0 × 29.7 cm, portrait) is a grid of 1 cm cells: 21 columns across, 29 rows down (the last
+# 0.7 cm is no cell). The administrator picks the cell of the code's top-left corner; the code keeps its size and
+# its footprint (FOOT_COLS × FOOT_ROWS cells, enough for the longest number 15000/26) stays out of the outer 1 cm
+# band, where office printers cannot print. Positions are from the edge of the paper, so they are the same on
+# every printer. Shared by all computers (database setting POSITION_KEY).
+
+GRID_COLS, GRID_ROWS = 21, 29
+PAGE_W_MM, PAGE_H_MM = 210.0, 297.0
+EDGE_MM = 10.0
+QR_MODULE_MM = 0.6           # 21 modules -> 12.6 mm; phones and 2D scanners read it from 5-20 cm
+QR_QUIET = 4
+BAR_MODULE_MM = 0.38         # Code 128 narrow bar; reliable on 600 dpi office printers
+BAR_QUIET = 10
+BAR_HEIGHT_MM = 9.0
+NUMBER_MM = 5.0              # height of the number's letters (pixel size of the font)
+GAP_MM = 3.0
+POSITION_KEY = "case_code_cell"
+LONGEST = "15000/26"
+
+
+def code_size_mm(number: str = LONGEST) -> tuple[float, float]:
+    """Width and height of the code block (QR + barcode + number), quiet zones included."""
+    from . import code128, qrcode
+    q = len(qrcode.encode(number)) + 2 * QR_QUIET
+    b = len(code128.modules(number)) + 2 * BAR_QUIET
+    text_bottom = QR_QUIET * QR_MODULE_MM + BAR_HEIGHT_MM + 0.8 + NUMBER_MM * 1.3
+    return q * QR_MODULE_MM + GAP_MM + b * BAR_MODULE_MM, max(q * QR_MODULE_MM, text_bottom)
+
+
+def footprint() -> tuple[int, int]:
+    """Cells (columns, rows) the code covers."""
+    import math
+    w, h = code_size_mm(LONGEST)
+    return math.ceil(w / 10 - 1e-9), math.ceil(h / 10 - 1e-9)
+
+
+def limits() -> tuple[int, int, int, int]:
+    """(first column, last column, first row, last row) the top-left cell may take."""
+    fw, fh = footprint()
+    edge = int(EDGE_MM // 10)
+    return edge, int((PAGE_W_MM - EDGE_MM) // 10) - fw, edge, int((PAGE_H_MM - EDGE_MM) // 10) - fh
+
+
+def clamp(col: int, row: int) -> tuple[int, int]:
+    """A click that would push the code off the printable part is moved back inside."""
+    c0, c1, r0, r1 = limits()
+    return min(max(col, c0), c1), min(max(row, r0), r1)
+
+
+
+
+def default_cell() -> tuple[int, int]:
+    c0, c1, r0, r1 = limits()
+    return c1, r0
+
+
+def parse_cell(text: str | None) -> tuple[int, int]:
+    """The stored cell 'col,row' (cm from the left and top edge of the paper); the default when unset/invalid."""
+    try:
+        col, row = (int(v) for v in (text or "").split(","))
+    except ValueError:
+        return default_cell()
+    return clamp(col, row)
+
+
+def cell_text(col: int, row: int) -> str:
+    col, row = clamp(col, row)
+    return f"{col},{row}"
+
+
+def code_rect_mm(cell: tuple[int, int], number: str = LONGEST) -> tuple[float, float, float, float]:
+    """(x, y, w, h) on the paper in mm of the code of `number` drawn at `cell`."""
+    w, h = code_size_mm(number)
+    return cell[0] * 10.0, cell[1] * 10.0, w, h

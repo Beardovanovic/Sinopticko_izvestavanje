@@ -12,11 +12,17 @@ git switch -c moja-grana origin/release/v0.5
 
 - **Štampa ▾** (traka sa alatima, pored „Nalepnice”):
   - **Štampaj makroskopski opis…** – list koji ide uz preparate: naslov, broj slučaja, ID pacijenta, protokol,
-    vreme štampe i **kod slučaja** u zaglavlju svake strane; ispod sve uneto u prikazu „Makroskopski opis” (i
+    vreme štampe i **kod slučaja** na svakoj strani; ispod sve uneto u prikazu „Makroskopski opis” (i
     elementi isključeni iz izveštaja, jer list ide uz materijal). Duži opis prelazi na više strana („strana 1/2”).
-  - **Štampaj kod slučaja…** – samo kod: jedan mali listić na vrhu strane, ili više primeraka na jednom A4 listu
+  - **Štampaj kod slučaja…** – samo kod: jedan primerak na izabranom mestu lista, ili više primeraka na jednom A4 listu
     (do 20 na strani) sa isprekidanim linijama za sečenje.
   - Štampa ide kroz običan Windows dijalog za štampu: bilo koji kancelarijski štampač, običan papir.
+- **Podešavanja → Položaj koda na A4…** (administrator, važi za sve računare): A4 list podeljen na polja od 1 cm
+  (21 kolona × 29 redova, brojevi su centimetri od ivice papira); klik na polje bira gornji levi ugao koda, a
+  prikazano je mesto koje kod zauzima (oko 8 × 2 cm). Kod ne ulazi u ivicu od 1 cm, koju kancelarijski štampači ne
+  štampaju; klik preblizu ivice se vraća unutra. Na tom mestu je kod na svakoj strani makroskopskog opisa (tekst
+  ga obilazi) i na jednom kodu slučaja; list sa više primeraka za sečenje ima svoj raspored. Podrazumevano: gore
+  desno. Položaj se meri od ivice papira, pa je isti na svakom štampaču.
 - **Kod slučaja** nosi samo broj slučaja nnnnn/yy, bez vodećih nula; za raspon (110-114/26) prvi broj (110/26).
   Štampaju se jedan pored drugog **QR kod** (2D skeneri, telefon) i bar kod **Code 128** (najjeftiniji 1D
   skeneri), sa brojem krupnim slovima. Oba koda pravi sam program (bez novih paketa u prenosivoj verziji); u

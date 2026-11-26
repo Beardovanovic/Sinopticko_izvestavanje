@@ -233,7 +233,9 @@ izveštaja.
 ### Kod slučaja: štampa i skener
 
 **Štampa ▾ → Štampaj makroskopski opis…** štampa list sa makroskopskim opisom i kodom slučaja u zaglavlju (papir
-koji ide uz preparate); **Štampaj kod slučaja…** štampa samo kod, jedan listić ili više na A4 za sečenje. Kod je QR
+koji ide uz preparate); **Štampaj kod slučaja…** štampa samo kod, jedan ili više na A4 za sečenje. Mesto koda na
+listu bira administrator u **Podešavanja → Položaj koda na A4…** (polja od 1 cm, klik na gornji levi ugao koda; isto
+za sve računare i štampače; podrazumevano gore desno). Kod je QR
 kod i bar kod Code 128 sa brojem slučaja (nnnnn/yy, za raspon prvi broj); dovoljni su običan papir i bilo koji
 štampač.
 
