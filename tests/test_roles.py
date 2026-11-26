@@ -41,13 +41,16 @@ def _retired(db, name="citac"):
 
 # ---------------------------------------------------------------- rules (no Qt)
 def test_levels_and_permissions(protocols, tmp_path):
-    assert ROLES == {"admin": "Administrator", "pathologist": "Patolog", "resident": "Lekar na specijalizaciji"}
+    assert ROLES == {"admin": "Administrator", "pathologist": "Patolog", "resident": "Lekar na specijalizaciji",
+                     "technician": "Laboratorijski tehničar"}                   # the fourth level: v0.34
     db = CaseDB(tmp_path / "r.db", protocols)
     admin, pat, _pat2, rez = _users(db)
-    assert all(admin.can(a) for a in PERMISSIONS if a != "reopen_own")          # the administrator: everything
+    # the administrator: everything (he orders from the laboratory directly, so he has nothing to propose)
+    assert all(admin.can(a) for a in PERMISSIONS if a not in ("reopen_own", "lab_propose"))
     can = {a for a in PERMISSIONS if pat.can(a)}
-    assert can == {"read", "edit", "finalize", "reopen_own", "delete", "export"}
-    assert {a for a in PERMISSIONS if rez.can(a)} == {"read", "edit"}           # no signing, no export, no delete
+    assert can == {"read", "edit", "finalize", "reopen_own", "delete", "export", "lab_order"}
+    # no signing, no export, no delete; to the laboratory he only proposes
+    assert {a for a in PERMISSIONS if rez.can(a)} == {"read", "edit", "lab_propose"}
     assert prepared_line(rez) == "Pripremio: dr Rade Rezident (lekar na specijalizaciji)"
     assert [u.username for u in db.users.signers()] == ["admin", "pat", "pat2"]
 
@@ -165,8 +168,8 @@ def test_database_from_v032_gets_assignments(protocols, tmp_path):
     _as_v032(db)
     db.conn.close()
     db = CaseDB(path, protocols)
-    assert SCHEMA_VERSION == 6 and db.conn.execute("PRAGMA user_version").fetchone()[0] == 6
-    assert list(path.parent.glob("old_pre-v6_*.db"))                # a copy is made before the upgrade
+    assert SCHEMA_VERSION == 7 and db.conn.execute("PRAGMA user_version").fetchone()[0] == 7
+    assert list(path.parent.glob("old_pre-v7_*.db"))                # a copy is made before the upgrade
     got = {r["id"]: r["assigned_to"] for r in db.conn.execute("SELECT id, assigned_to FROM cases")}
     assert got == {a: "pat", b: None, c: "pat2", d: "admin", e: None, f: "pat2"}
     assert {x["id"] for x in db.quick_search("", user=db.users.get("pat2"))} == {c, f}
@@ -484,6 +487,6 @@ def test_account_with_a_retired_level(windows, protocols, tmp_path, qapp):
     assert w.case_list.count() == 0 and not w.a_new.isEnabled() and not w.a_save.isEnabled()
     assert "ukinut" in w.banner.text()
     d = UserEditDialog(db.users, old)
-    assert d.role.count() == 4 and d.role.currentData() == "readonly"
-    assert UserEditDialog(db.users, pat).role.count() == 3 and UserEditDialog(db.users).role.count() == 3
+    assert d.role.count() == 5 and d.role.currentData() == "readonly"       # the four levels and his retired one
+    assert UserEditDialog(db.users, pat).role.count() == 4 and UserEditDialog(db.users).role.count() == 4
     assert auth.RETIRED_ROLES["readonly"] in d.role.currentText()
