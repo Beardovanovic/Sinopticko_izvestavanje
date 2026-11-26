@@ -192,6 +192,7 @@ class MainWindow(QMainWindow):
         self.a_export = tb.addWidget(xbtn)
         tb.addSeparator()
         self.a_delete = act("Obriši slučaj", self.delete_case)
+        self.a_labels = act("Nalepnice", lambda: open_label_dialog(self, self.f_case.text().strip()))  # v0.37
         tb.addSeparator()
         imenu = QMenu(self)
         imenu.addAction("Fotografije…", lambda: self.show_indexing(0))
@@ -201,7 +202,6 @@ class MainWindow(QMainWindow):
         ibtn.setMenu(imenu)
         ibtn.setPopupMode(QToolButton.InstantPopup)
         tb.addWidget(ibtn)
-        self.a_labels = act("Nalepnice", lambda: open_label_dialog(self, self.f_case.text().strip()))  # v0.37
         self.sep_settings = tb.addSeparator()
         smenu = QMenu(self)
         smenu.addAction("Folder sa CAP protokolima (.docx)…", self.choose_cap_folder)
