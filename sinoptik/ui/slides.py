@@ -272,6 +272,13 @@ class SlidePanel(QWidget):
                 li.setToolTip(f"{sl.folder}\nMOŽDA pripada slučaju {case} ({read}).\n"
                               f"Desni klik → „Dodeli slučaju {case}” ako je tako.")
                 li.setForeground(Qt.darkGray)
+                if sl.readings:
+                    li.setToolTip(li.toolTip() + f"\n{sl.readings}")
+            elif sl.code_unsure:
+                li.setText("? " + sl.caption)
+                li.setToolTip(f"{sl.folder}\nKalup NESIGURAN – dva čitanja se razlikuju:\n{sl.readings}\n"
+                              "Razmak: pregled nalepnice · desni klik → potvrdite kalup")
+                li.setForeground(Qt.darkGray)
             else:
                 how = "dodeljen ručno" if sl.source == "manual" else "broj pročitan sa nalepnice"
                 li.setToolTip(f"{sl.folder}\n{how}\nDvoklik: otvara u SlideViewer-u · razmak: pregled · "
@@ -307,8 +314,18 @@ class SlidePanel(QWidget):
         if folder in self._maybe and self.index is not None:
             case = S.normalise_case(self.case_number)
             m.addAction(f"Dodeli slučaju {case}", lambda: self._assign_here(folder))
+        sl = self._slides.get(folder)
+        if sl is not None and sl.code_unsure and self.index is not None:
+            for code in dict.fromkeys(c for c in (sl.code_a, sl.code_b) if c):
+                m.addAction(f"Kalup je: {S.describe_code(code)}",
+                            lambda c=code: self._confirm_code(folder, c))
         m.addAction("Dodeli drugom slučaju…", lambda: self.reassign.emit(folder))
         m.exec(self.view.viewport().mapToGlobal(pos))
+
+    def _confirm_code(self, folder: str, code: str):
+        sl = self._slides.get(folder)
+        self.index.assign(folder, sl.case_number if sl else self.case_number, code, self.user)
+        self.reload()
 
     def _assign_here(self, folder: str):
         sl = self._slides.get(folder)
@@ -372,9 +389,12 @@ class UnassignedDialog(QDialog):
         slides.reverse()                                      # newest first
         self._slides = {sl.folder: sl for sl in slides}
         for sl in slides:
-            li = QListWidgetItem(self.style().standardIcon(QStyle.SP_FileIcon), sl.caption)
+            reads = sl.readings
+            text = sl.caption + (f"\nA: {sl.case_a or '–'} · B: {sl.case_b or '–'}" if reads else "")
+            li = QListWidgetItem(self.style().standardIcon(QStyle.SP_FileIcon), text)
             li.setData(Qt.UserRole, sl.folder)
-            li.setToolTip(f"{sl.folder}\nRazmak ili desni klik: pregled (velika nalepnica i celo staklo)")
+            li.setToolTip(f"{sl.folder}\n" + (f"Čitanja se razlikuju – {reads}\n" if reads else "")
+                          + "Razmak ili desni klik: pregled (velika nalepnica i celo staklo)")
             self.view.addItem(li)
         self.info.setText(f"{len(slides)} preparata bez broja slučaja. Izaberite jedan ili više (Shift/Ctrl), "
                           "upišite broj slučaja i kliknite „Dodeli izabrane”. Razmak: pregled; dvoklik: SlideViewer."
@@ -433,7 +453,7 @@ def ask_reassign(parent, index: S.SlideIndex, folder: str, user: str | None = No
 
 
 class _IndexSignals(QObject):
-    found = Signal(str, object, object, str, bool)    # folder, case, code, ocr text, rotated
+    found = Signal(str, object)                   # folder, S.LabelReading (None = no label image)
     done = Signal(int, str)                       # count, error ('' = ok)
 
 
@@ -452,13 +472,17 @@ class IndexJob(QRunnable):
             self.sig.done.emit(0, str(e))
             return
         n = 0
+        second = ocr.second_engine()                  # Tesseract, or None: RapidOCR decides alone
         for p in todo[:self.limit]:
             try:
                 label = S.read_image(p, "LABEL")
             except (OSError, S.SlideFormatError):
                 label = None
-            case, code, rotated, text = S.read_label(label, ocr.read_lines) if label else (None, None, False, "")
-            self.sig.found.emit(S.slide_key(self.root, p), case, code, text, rotated)
+            try:
+                reading = S.read_label(label, ocr.read_label_lines, second) if label else None
+            except Exception:
+                reading = None
+            self.sig.found.emit(S.slide_key(self.root, p), reading)
             n += 1
         self.sig.done.emit(n, "")
 

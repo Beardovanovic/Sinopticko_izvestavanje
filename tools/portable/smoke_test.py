@@ -95,6 +95,17 @@ def main() -> int:
     ok, jpg = cv2.imencode(".jpg", img)
     lines = ocr.read_lines(jpg.tobytes())
     assert any("10741/26" in t.replace(" ", "") for t in lines), f"OCR nije pročitao broj: {lines}"
+    import rapidocr  # noqa: F401                      # v0.32.2: RapidOCR 3 (PP-OCRv6), ne stari rapidocr_onnxruntime
+
+    step("drugo čitanje nalepnica (Tesseract iz foldera tesseract)")
+    assert ocr.ENGINE_B.exe is not None and Path(ocr.ENGINE_B.exe).resolve().is_relative_to(bundle), \
+        f"Tesseract nije iz paketa: {ocr.ENGINE_B.exe}"
+    assert (bundle / "tesseract" / "LICENCA.txt").is_file(), "nema licence Tesseract-a"
+    assert ocr.ENGINE_B.available(), ocr.ENGINE_B.check()[1]
+    from sinoptik import slides
+    r = slides.read_label(jpg.tobytes(), ocr.read_label_lines, ocr.second_engine())
+    assert r.second and r.case_b == "10741/26", f"Tesseract nije pročitao broj: {r}"
+    print(f"  {ocr.status()}")
 
     step("diktiranje (faster-whisper, sounddevice / PortAudio)")
     import faster_whisper  # noqa: F401

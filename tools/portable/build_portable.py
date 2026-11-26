@@ -7,12 +7,15 @@ Sadržaj:  Sinoptik/
             Preuzmi model za diktiranje.bat, Preuzmi modele za poredjenje.bat, preuzmi_model.py
             PILOT.md, REGISTAR.md, PROCITAJ.txt, sinoptik.ini.primer
             modeli/            Whisper modeli za diktiranje (~4,6 GB; bez njih: --bez-modela)
+            tesseract/         drugo čitanje nalepnica preparata (v0.32.2): tesseract.exe + DLL-ovi, tessdata/eng
+                               (tessdata_best), LICENCA.txt; bez njega program čita samo RapidOCR-om
 
     python tools/portable/build_portable.py                    Python kojim je pokrenut (Windows, 3.11–3.14)
     python tools/portable/build_portable.py --python 3.14.2    zadata verzija (može i sa Linux-a)
     python tools/portable/build_portable.py --embed-zip python-3.14.2-embed-amd64.zip   bez preuzimanja
     python tools/portable/build_portable.py --bez-modela       bez Whisper modela (manji paket; CI artefakt)
     python tools/portable/build_portable.py --modeli D:/modeli   modeli iz zadatog foldera umesto preuzimanja
+    python tools/portable/build_portable.py --tesseract "C:/Program Files/Tesseract-OCR"   Tesseract 5 (UB Mannheim)
 
 Modeli se preuzimaju jednom u build/cache/modeli (tools/portable/preuzmi_model.py) i kopiraju u paket.
 
@@ -35,6 +38,18 @@ sys.path.insert(0, str(ROOT / "tools"))
 import check_python  # noqa: E402
 
 EMBED_URL = "https://www.python.org/ftp/python/{v}/python-{v}-embed-amd64.zip"
+TESSDATA_URL = "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/eng.traineddata"
+TESS_LICENSE_URL = "https://raw.githubusercontent.com/tesseract-ocr/tesseract/main/LICENSE"
+TESS_DEFAULT = Path(r"C:\Program Files\Tesseract-OCR")
+TESS_NOTE = """Tesseract OCR (drugo čitanje nalepnica preparata u Sinoptiku, v0.32.2)
+
+tesseract.exe i DLL-ovi su iz Windows build-a Tesseract-a 5 (UB Mannheim, https://github.com/UB-Mannheim/tesseract),
+model tessdata/eng.traineddata je iz https://github.com/tesseract-ocr/tessdata_best.
+Tesseract i modeli su pod licencom Apache 2.0 (tekst ispod). Biblioteke u DLL-ovima (Leptonica, libpng, libjpeg,
+libtiff, zlib, libwebp, libarchive, ICU …) imaju svoje slobodne licence (BSD/MIT/zlib i slične).
+Sinoptik ga pokreće samo lokalno; ništa se ne šalje van računara.
+
+"""
 
 # Qt delovi koje program ne koristi (koristi QtCore, QtGui, QtWidgets i QtPrintSupport – štampa narudžbenica
 # laboratorije; njih ne dirati): alati za razvoj, Designer, QML/Quick,
@@ -140,6 +155,34 @@ def copy_models(out: Path, src: Path) -> None:
     print(f"Modeli: {size_mb(out / 'modeli'):.0f} MB")
 
 
+def _download(url: str, dest: Path) -> Path:
+    if not dest.exists():
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        print(f"Preuzimam {url}")
+        with urllib.request.urlopen(url, timeout=120) as r, open(dest.with_suffix(".part"), "wb") as fh:
+            shutil.copyfileobj(r, fh)
+        dest.with_suffix(".part").rename(dest)
+    return dest
+
+
+def copy_tesseract(out: Path, src: Path, cache: Path) -> bool:
+    """tesseract.exe + DLL-ovi iz instaliranog Tesseract-a (bez alata za treniranje), eng iz tessdata_best,
+    licenca. False ako Tesseract nije nađen."""
+    exe = src / "tesseract.exe"
+    if not exe.is_file():
+        return False
+    dst = out / "tesseract"
+    (dst / "tessdata").mkdir(parents=True)
+    shutil.copy2(exe, dst)
+    for dll in src.glob("*.dll"):
+        shutil.copy2(dll, dst)
+    shutil.copy2(_download(TESSDATA_URL, cache / "tessdata_best" / "eng.traineddata"), dst / "tessdata")
+    lic = _download(TESS_LICENSE_URL, cache / "tessdata_best" / "LICENSE-tesseract.txt")
+    (dst / "LICENCA.txt").write_text(TESS_NOTE + lic.read_text(encoding="utf-8", errors="replace"), encoding="utf-8")
+    print(f"Tesseract: {size_mb(dst):.0f} MB")
+    return True
+
+
 def make_zip(folder: Path, zip_path: Path) -> None:
     zip_path.parent.mkdir(parents=True, exist_ok=True)
     zip_path.unlink(missing_ok=True)
@@ -160,6 +203,8 @@ def main(argv=None) -> int:
     ap.add_argument("--bez-modela", action="store_true", help="bez Whisper modela za diktiranje")
     ap.add_argument("--proxy", help="proxy za preuzimanje, npr. http://192.168.10.254:8080 (podrazumevano: Windows)")
     ap.add_argument("--modeli", help="folder sa već preuzetim modelima (whisper-large-v3, whisper-large-v3-turbo)")
+    ap.add_argument("--tesseract", help=f"folder instaliranog Tesseract-a 5 (podrazumevano: {TESS_DEFAULT})")
+    ap.add_argument("--tesseract-obavezan", action="store_true", help="greška ako Tesseract nije nađen (CI)")
     a = ap.parse_args(argv)
     sys.path.insert(0, str(HERE))
     from preuzmi_model import use_proxy                 # proxy bolnice: Python, pip i modeli
@@ -183,6 +228,10 @@ def main(argv=None) -> int:
     install_packages(site, ver)
     trim_qt(site)
     copy_app(out)
+    if not copy_tesseract(out, Path(a.tesseract) if a.tesseract else TESS_DEFAULT, ROOT / "build" / "cache"):
+        if a.tesseract_obavezan:
+            raise SystemExit("Tesseract nije nađen (--tesseract)")
+        print("UPOZORENJE: Tesseract nije nađen – nalepnice preparata će čitati samo RapidOCR (bez drugog čitanja)")
     if not a.bez_modela:
         src = Path(a.modeli) if a.modeli else ROOT / "build" / "cache" / "modeli"
         if not a.modeli:

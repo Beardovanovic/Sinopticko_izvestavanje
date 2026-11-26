@@ -153,7 +153,7 @@ def test_parse_label_text(lines, expected):
 def test_read_label_turns_upside_down_label():
     def ocr(jpeg, upside_down=False):
         return ["10926/26", "OEXT2"] if upside_down else ["0EXT2", "10926/26"]
-    assert S.read_label(b"x", ocr) == ("10926/26", "EXT2", True, "10926/26\nOEXT2")
+    assert tuple(S.read_label(b"x", ocr)) == ("10926/26", "EXT2", True, "10926/26\nOEXT2")
 
     def not_confirmed(jpeg, upside_down=False):
         return ["nesto"] if upside_down else ["AB", "10926/26"]
@@ -486,3 +486,144 @@ def test_old_index_rows_are_normalised():
     rows = dict((r[0], r[1:]) for r in conn.execute("SELECT folder, case_number, code, source FROM slide_index"))
     assert rows == {"a": ("10926/26", "EXT2", "ocr"), "b": (None, "000001", "none"),
                     "c": ("20000/26", "000001", "manual")}
+
+
+# ---------------------------------------------------------------- v0.32.2: two engines read every label
+
+def _a(lines):
+    return lambda jpeg, upside_down=False: lines
+
+
+def _b(answers):
+    return lambda line: answers[str(line)]
+
+
+def test_two_engines_agree_differ_or_b_missing():
+    a = _a(["10926/26", "000002"])
+    r = S.read_label(b"x", a, _b({"10926/26": "10926/26", "000002": "000002"}))
+    assert r.second and r.decided() == ("10926/26", "000002", False)
+    r = S.read_label(b"x", a, _b({"10926/26": "10928/26", "000002": "000002"}))     # case differs
+    assert r.decided() == (None, None, False) and (r.case, r.case_b) == ("10926/26", "10928/26")
+    r = S.read_label(b"x", a, _b({"10926/26": "", "000002": "000002"}))             # B read nothing valid
+    assert r.decided() == (None, None, False)
+    r = S.read_label(b"x", a, _b({"10926/26": "10926/26", "000002": "000003"}))     # only the cassette differs
+    assert r.decided() == ("10926/26", "000002", True)
+    r = S.read_label(b"x", a, _b({"10926/26": "00926/26", "000002": "0EXT2"}))
+    assert r.decided() == (None, None, False)
+    assert S.read_label(b"x", a, None).decided() == ("10926/26", "000002", False)    # Tesseract missing
+    r = S.read_label(b"x", a, lambda line: None)                                    # Tesseract failed
+    assert not r.second and r.decided() == ("10926/26", "000002", False)
+    r = S.read_label(b"x", a, _b({"10926/26": "O10926/26", "000002": "OEXT2"}))       # normalised both sides
+    assert r.decided() == ("10926/26", "000002", True) and r.code_b == "EXT2"
+
+
+def test_second_engine_reads_the_kept_pass_of_an_upside_down_label():
+    def ocr(jpeg, upside_down=False):
+        return ["10926/26", "OEXT2"] if upside_down else ["0EXT2", "10926/26"]
+    seen = []
+    r = S.read_label(b"x", ocr, lambda line: seen.append(str(line)) or str(line))
+    assert seen == ["10926/26", "OEXT2"] and r.rotated and r.decided() == ("10926/26", "EXT2", False)
+
+
+def test_index_keeps_both_readings_and_unsure_cassette():
+    idx = S.SlideIndex(sqlite3.connect(":memory:"))
+    names = [f"slide-2026-11-26T08-0{i}-00-R1-S{i}" for i in range(1, 4)]
+    a = _a(["10926/26", "000002"])
+    idx.record_ocr(names[0], None, None, "", False,
+                   S.read_label(b"x", a, _b({"10926/26": "10926/26", "000002": "000002"})))
+    idx.record_ocr(names[1], None, None, "", False,
+                   S.read_label(b"x", a, _b({"10926/26": "10926/26", "000002": "000003"})))
+    idx.record_ocr(names[2], None, None, "", False,
+                   S.read_label(b"x", a, _b({"10926/26": "10928/26", "000002": "000002"})))
+    got = idx.for_case("10926/26")
+    assert [s.folder for s in got] == names[:2]
+    assert not got[0].code_unsure and got[0].caption.startswith("Kalup 2 ·")
+    assert got[1].code_unsure and got[1].caption.startswith("Kalup 2 ili Kalup 3?")
+    assert "Tesseract: 10926/26 Kalup 3" in got[1].readings
+    un = idx.unassigned()
+    assert [s.folder for s in un] == [names[2]] and (un[0].case_a, un[0].case_b) == ("10926/26", "10928/26")
+    assert [s.folder for s in idx.maybe_for_case("10926/26")] == [names[2]]        # one engine read this case
+    assert names[2] in [s.folder for s in idx.maybe_for_case("10928/26")]
+    assert idx.unsure_counts() == {"case": 1, "code": 1, "both": 3}
+    idx.assign(names[1], "10926/26", "000003", "dr")                               # person confirms the cassette
+    assert not idx.for_case("10926/26")[1].code_unsure and idx.for_case("10926/26")[1].readings == ""
+
+
+def test_index_new_with_second_engine(tmp_path):
+    root = tmp_path / "Root directory"
+    names = ["slide-2026-11-26T09-00-00-R1-S1", "slide-2026-11-26T09-01-00-R1-S2"]
+    for i, n in enumerate(names):
+        _slide(root, n, f"slide {i}")
+    idx = S.SlideIndex(sqlite3.connect(":memory:"))
+    labels = {S.read_image(root / n, "LABEL"): i for i, n in enumerate(names)}
+    ocr = lambda jpeg, upside_down=False: [f"1074{labels[jpeg]}/26", "000001"]
+    second = lambda line: "10740/26" if "/" in str(line) else "000001"
+    assert S.index_new(idx, root, ocr, second=second) == 2
+    assert [s.folder for s in idx.for_case("10740/26")] == names[:1]
+    assert [s.folder for s in idx.unassigned()] == names[1:]
+
+
+def test_old_table_gets_second_reading_columns():
+    conn = sqlite3.connect(":memory:")
+    conn.execute("CREATE TABLE slide_index (folder TEXT PRIMARY KEY, scanned TEXT, case_number TEXT, code TEXT, "
+                 "rotated INTEGER NOT NULL DEFAULT 0, source TEXT NOT NULL, ocr_text TEXT, updated_at TEXT NOT NULL, "
+                 "updated_by TEXT)")
+    conn.execute("INSERT INTO slide_index (folder, case_number, code, source, updated_at) "
+                 "VALUES ('a', '10926/26', '000001', 'ocr', 'x')")
+    conn.execute("PRAGMA user_version = 6")
+    idx = S.SlideIndex(conn)
+    cols = {r[1] for r in conn.execute("PRAGMA table_info(slide_index)")}
+    assert {"case_a", "code_a", "case_b", "code_b", "ocr_text_b", "code_unsure"} <= cols
+    assert conn.execute("PRAGMA user_version").fetchone()[0] == 6                # database schema untouched
+    sl = idx.for_case("10926/26")[0]
+    assert not sl.code_unsure and sl.readings == "" and sl.caption.startswith("Kalup 1")
+
+
+def test_missing_tesseract_leaves_rapidocr_alone(tmp_path, monkeypatch):
+    from sinoptik import ocr
+    eng = ocr.TesseractEngine(exe=tmp_path / "nema" / "tesseract.exe")
+    assert not eng.available() and "nije pronađen" in eng.check()[1]
+    monkeypatch.setattr(ocr, "ENGINE_B", eng)
+    assert ocr.second_engine() is None and ocr.second_reading(ocr.Line("10926/26")) is None
+    if ocr.available():
+        assert ocr.status().startswith("UPOZORENJE: radi samo RapidOCR")
+    bad = tmp_path / "tesseract.exe"
+    bad.write_bytes(b"not a program")
+    assert not ocr.TesseractEngine(exe=bad).available()
+
+
+def test_tesseract_reads_the_line_crops():
+    from sinoptik import ocr
+    if not ocr.available():
+        pytest.skip("rapidocr nije instaliran")
+    if not ocr.ENGINE_B.available():
+        pytest.skip("Tesseract nije instaliran: " + ocr.ENGINE_B.check()[1])
+    turned = _jpeg("10926/26\nOEXT2", (1651, 1291), upside_down=True)
+    r = S.read_label(turned, ocr.read_label_lines, ocr.second_engine())
+    assert r.second and r.rotated, r
+    assert r.decided()[0] == "10926/26", r
+    assert "Tesseract" in ocr.status() and "dvostruko" in ocr.status()
+
+
+def test_panel_marks_unsure_cassette_and_confirms_it(qapp, tmp_path):
+    from sinoptik.ui.slides import SlidePanel, UnassignedDialog
+    root = tmp_path / "Root directory"
+    names = ["slide-2026-11-26T10-00-00-R1-S1", "slide-2026-11-26T10-01-00-R1-S2"]
+    for n in names:
+        _slide(root, n, "x")
+    idx = S.SlideIndex(sqlite3.connect(":memory:"))
+    a = _a(["10926/26", "000002"])
+    idx.record_ocr(names[0], None, None, "", False,
+                   S.read_label(b"x", a, _b({"10926/26": "10926/26", "000002": "000003"})))
+    idx.record_ocr(names[1], None, None, "", False,
+                   S.read_label(b"x", a, _b({"10926/26": "10928/26", "000002": "000002"})))
+    panel = SlidePanel(cache_dir=tmp_path / "c")
+    panel.set_source(idx, str(root))
+    panel.set_case("10926/26")
+    texts = [panel.view.item(i).text() for i in range(panel.view.count())]
+    assert texts[0].startswith("? Kalup 2 ili Kalup 3?") and "Tesseract" in panel.view.item(0).toolTip()
+    assert texts[1].startswith("? ") and "RapidOCR: 10926/26" in panel.view.item(1).toolTip()
+    panel._confirm_code(names[0], "000003")
+    assert idx.for_case("10926/26")[0].code == "000003" and not idx.for_case("10926/26")[0].code_unsure
+    dlg = UnassignedDialog(idx, str(root), None, "dr", cache_dir=tmp_path / "c")
+    assert "A: 10926/26 · B: 10928/26" in dlg.view.item(0).text()

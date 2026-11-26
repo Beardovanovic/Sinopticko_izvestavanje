@@ -1309,8 +1309,8 @@ class MainWindow(QMainWindow):
         self._index_busy = True
         self._index_pool.start(IndexJob(root, self.slide_index.known(), self._index_sig))
 
-    def _slide_found(self, folder, case, code, text, rotated):
-        self.slide_index.record_ocr(folder, case, code, text, rotated)
+    def _slide_found(self, folder, reading):
+        self.slide_index.record_ocr(folder, None, None, "", False, reading)
 
     def _slide_index_done(self, n, err):
         self._index_busy = False
@@ -1327,7 +1327,8 @@ class MainWindow(QMainWindow):
     def show_indexing(self, tab: int = 0):
         from .indexing import IndexingDialog
         IndexingDialog(self._photo_root(), self._slide_root(), self.slide_index, self.index_slides,
-                       db=self.db, tab=tab, parent=self).exec()
+                       db=self.db, tab=tab, parent=self,
+                       can_reread=self.user is None or self.user.can("manage")).exec()
         self.slide_panel.reload()
         self.refresh_photos()
 
