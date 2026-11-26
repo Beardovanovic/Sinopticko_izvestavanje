@@ -97,20 +97,29 @@ def _qimage_gray(img):
     return np.frombuffer(bytes(g.constBits()), dtype=np.uint8).reshape(h, bpl)[:, :w].copy()
 
 
-@pytest.mark.parametrize("dpi", [300, 600])
-def test_printed_block_reads_both_codes(qapp, dpi):
+@pytest.mark.parametrize("dpi", [300, 600, 1200])
+@pytest.mark.parametrize("kind,fmt", [("bar", "Code128"), ("qr", "QRCode")])
+def test_printed_code_reads_and_fits_4_by_2_cm(qapp, dpi, kind, fmt):
     from PySide6.QtGui import QImage, QPainter
     from sinoptik.ui import casecode as U
     dpmm = dpi / 25.4
     for n in ("1234/26", "15000/26", "7/26"):
-        w, h = U.code_size_mm(n)
+        w, h = C.code_size_mm(n, kind)
+        assert w <= C.MAX_W_MM and h <= C.MAX_H_MM                     # Bojan: at most about 4 × 2 cm
         img = QImage(int((w + 10) * dpmm), int((h + 10) * dpmm), QImage.Format_RGB32)
         img.fill(0xFFFFFF)
         p = QPainter(img)
-        U.paint_code(p, 5 * dpmm, 5 * dpmm, dpmm, n)
+        dw, dh = U.paint_code(p, 5 * dpmm, 5 * dpmm, dpmm, n, kind)
         p.end()
-        found = set(_decode(_qimage_gray(img)))
-        assert {(n, "QRCode"), (n, "Code128")} <= found, (n, dpi, found)
+        assert dw <= C.MAX_W_MM * dpmm + 1 and dh <= C.MAX_H_MM * dpmm + 1
+        assert _decode(_qimage_gray(img)) == [(n, fmt)], (n, dpi)       # only the chosen code is printed
+
+
+def test_modules_are_whole_printer_dots():
+    for dpi in (300, 600, 1200):
+        dpmm = dpi / 25.4
+        for mm in (C.BAR_MODULE_MM, C.QR_MODULE_MM):
+            assert abs(mm * dpmm - round(mm * dpmm)) < 0.01
 
 
 def test_slips_and_gross_sheet_pages(qapp, tmp_path):
@@ -123,11 +132,12 @@ def test_slips_and_gross_sheet_pages(qapp, tmp_path):
         w.setResolution(300)
         return w
 
-    cols, rows = U.slips_per_page(writer("a.pdf"))
-    assert cols * rows >= 16                           # many slips on one A4 sheet
-    assert U.print_slips(writer("1.pdf"), "1234/26", 1) == 1
-    assert U.print_slips(writer("n.pdf"), "1234/26", cols * rows) == 1
-    assert U.print_slips(writer("m.pdf"), "1234/26", cols * rows + 1) == 2
+    assert U.slips_per_page("bar") == (4, 11) and U.slips_per_page("qr") == (9, 11)     # 44 / 99 per A4 sheet
+    for kind in ("bar", "qr"):
+        cols, rows = U.slips_per_page(kind)
+        assert U.print_slips(writer("1.pdf"), "1234/26", 1, (3, 4), kind) == 1
+        assert U.print_slips(writer("n.pdf"), "1234/26", cols * rows, None, kind) == 1
+        assert U.print_slips(writer("m.pdf"), "1234/26", cols * rows + 1, None, kind) == 2
     assert U.print_gross(writer("g.pdf"), "110-114/26", [("Broj slučaja", "110-114/26")], "Opis: kratak") == 1
     long = "\n".join(f"Red {i}: preparat dužine 12 cm sa tumorom" for i in range(200))
     assert U.print_gross(writer("l.pdf"), "1234/26", [], long) >= 3
@@ -351,8 +361,10 @@ def test_scan_opens_the_case(win):
     w, db, asked, answers = win
     w.open_scanned("112/26", ask=False)                       # idle: straight away, a range by any number
     assert w.f_case.text() == "110-114/26" and asked == []
+    assert w.search.text() == "112/26"                         # and the list on the left shows it
     w.open_scanned("1234/26", ask=True)                       # active: asked, default No
     assert asked[-1] == "Skeniran je kod za slučaj 1234/26. Otvoriti ga?" and w.f_case.text() == "110-114/26"
+    assert w.search.text() == "112/26"                         # declined: neither field changes
     answers.append(QMessageBox.Yes)
     w.open_scanned("1234/26", ask=True)
     assert w.f_case.text() == "1234/26"
@@ -389,17 +401,20 @@ def test_scan_of_an_unknown_number(win):
 
 def test_grid_cells_and_guard_band():
     assert (C.GRID_COLS, C.GRID_ROWS) == (21, 29)
-    assert C.footprint() == (8, 2)                              # 15000/26: 74.7 × 17.4 mm
-    assert C.limits() == (1, 12, 1, 26)                         # footprint never enters the outer 1 cm
-    assert C.default_cell() == (12, 1)                          # top right
-    assert C.clamp(0, 0) == (1, 1) and C.clamp(20, 28) == (12, 26) and C.clamp(5, 10) == (5, 10)
-    assert C.parse_cell(None) == (12, 1) and C.parse_cell("x") == (12, 1) and C.parse_cell("3,4") == (3, 4)
-    assert C.parse_cell("19,28") == (12, 26) and C.cell_text(40, -3) == "12,1"
-    for col in range(C.GRID_COLS):
-        for row in range(C.GRID_ROWS):
-            x, y, w, h = C.code_rect_mm(C.clamp(col, row))
-            assert x >= C.EDGE_MM and y >= C.EDGE_MM
-            assert x + w <= C.PAGE_W_MM - C.EDGE_MM and y + h <= C.PAGE_H_MM - C.EDGE_MM
+    assert C.DEFAULT_KIND == "bar" and C.parse_kind(None) == "bar" and C.parse_kind("qr") == "qr"
+    assert C.footprint("bar") == (4, 2) and C.footprint("qr") == (2, 2)      # 15000/26: 36.3 × 17.2 / 14.7 × 19 mm
+    assert C.limits("bar") == (1, 16, 1, 26) and C.limits("qr") == (1, 18, 1, 26)
+    assert C.default_cell("bar") == (16, 1) and C.default_cell("qr") == (18, 1)      # top right
+    assert C.clamp(0, 0) == (1, 1) and C.clamp(20, 28) == (16, 26) and C.clamp(5, 10) == (5, 10)
+    assert C.clamp(20, 28, "qr") == (18, 26)
+    assert C.parse_cell(None) == (16, 1) and C.parse_cell("x") == (16, 1) and C.parse_cell("3,4") == (3, 4)
+    assert C.parse_cell("19,28") == (16, 26) and C.cell_text(40, -3) == "16,1"
+    for kind in ("bar", "qr"):
+        for col in range(C.GRID_COLS):
+            for row in range(C.GRID_ROWS):
+                x, y, w, h = C.code_rect_mm(C.clamp(col, row, kind), kind=kind)
+                assert x >= C.EDGE_MM and y >= C.EDGE_MM
+                assert x + w <= C.PAGE_W_MM - C.EDGE_MM and y + h <= C.PAGE_H_MM - C.EDGE_MM
     assert C.code_rect_mm((3, 4), "1234/26")[:2] == (30.0, 40.0)   # cm from the paper edge
 
 
@@ -410,13 +425,17 @@ def test_code_lands_on_its_cell(qapp):
     img = QImage(int(210 * dpmm), int(297 * dpmm), QImage.Format_RGB32)
     img.fill(0xFFFFFF)
     p = QPainter(img)
-    U.paint_at_cell(p, dpmm, (3, 20), "1234/26")
+    U.paint_at_cell(p, dpmm, (3, 20), "1234/26", "qr")
+    U.paint_at_cell(p, dpmm, (12, 5), "1234/26", "bar")
     p.end()
     import zxingcpp
     res = {r.format.name: r for r in zxingcpp.read_barcodes(_qimage_gray(img))}
     assert res["QRCode"].text == res["Code128"].text == "1234/26"
+    q = 4 * C.QR_MODULE_MM
     tl = res["QRCode"].position.top_left
-    assert abs(tl.x / dpmm - (30 + 4 * 0.6)) < 1.5 and abs(tl.y / dpmm - (200 + 4 * 0.6)) < 1.5
+    assert abs(tl.x / dpmm - (30 + q)) < 1.5 and abs(tl.y / dpmm - (200 + q)) < 1.5
+    b = res["Code128"].position.top_left
+    assert abs(b.x / dpmm - (120 + 10 * C.BAR_MODULE_MM)) < 1.5 and 50 - 0.5 < b.y / dpmm < 50 + C.BAR_HEIGHT_MM
 
 
 def test_text_flows_around_the_code(qapp, tmp_path):
@@ -457,19 +476,25 @@ def test_position_dialog_saves_for_all_computers(qapp, tmp_path):
     from sinoptik.engine import load_all
     from sinoptik.ui import casecode as U
     db = CaseDB(tmp_path / "p.db", load_all(ROOT / "protocols"))
-    assert U.shared_cell(db) == (12, 1)
+    assert U.shared_layout(db) == ("bar", (16, 1))
     dlg = U.PositionDialog(db)
+    assert dlg.kind.currentData() == "bar"
     g = dlg.grid
     px, m = g.PX, g.MARGIN
     QTest.mouseClick(g, Qt.LeftButton, pos=QPoint(m + 3 * px + px // 2, m + 20 * px + px // 2))
     assert g.cell == (3, 20) and "3 cm od leve i 20 cm od gornje" in dlg.where.text()
     QTest.mouseClick(g, Qt.LeftButton, pos=QPoint(m + 20 * px + 5, m + 28 * px + 5))     # off the page: back inside
-    assert g.cell == (12, 26)
+    assert g.cell == (16, 26)
+    dlg.kind.setCurrentIndex(dlg.kind.findData("qr"))                     # the footprint follows the kind
+    assert g.kind == "qr" and g.cell == (16, 26) and "2 × 2 cm" in dlg.where.text()
+    g.set_cell(19, 3)
+    assert g.cell == (18, 3)
+    dlg.b_default.click()
+    assert g.cell == (18, 1)
     g.set_cell(4, 7)
     dlg.save()
-    assert db.setting(C.POSITION_KEY) == "4,7" and U.shared_cell(db) == (4, 7)
-    dlg.b_default.click()
-    assert g.cell == (12, 1)
+    assert db.setting(C.POSITION_KEY) == "4,7" and db.setting(C.KIND_KEY) == "qr"
+    assert U.shared_layout(db) == ("qr", (4, 7))
 
 
 def test_one_filter_for_all_windows(win, qapp):
