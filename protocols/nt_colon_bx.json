@@ -1,0 +1,522 @@
+{
+ "id": "nt_colon_bx",
+ "title": "Biopsija debelog creva",
+ "report_title": "Patohistološki nalaz: biopsija debelog creva",
+ "source": "Sinoptik – šablon za netumorski nalaz",
+ "version": "1.0.0",
+ "staging": "",
+ "summary": null,
+ "category": "Netumorski nalazi",
+ "kind": "Biopsija",
+ "notes": {
+  "A": {
+   "title": "Nazubljene lezije i adenomi",
+   "text": "- Prema SZO klasifikaciji (2019) **hiperplastični polip, sesilna nazubljena lezija i tradicionalni nazubljeni adenom** pripadaju nazubljenim lezijama, prekursorima kolorektalnog karcinoma.\n- **SSL**: bar jedna arhitektonski izmenjena kripta (proširena baza, horizontalni rast, nazubljenost do baze). Displazija u SSL se navodi posebno.\n- **Adenomi** se navode sa stepenom displazije (niski / visoki), a kod polipektomije i rub resekcije.\n- MKB-10: polip debelog creva K63.5 (rektum K62.1); adenom D12.0–D12.8 prema lokalizaciji."
+  }
+ },
+ "code_rules": [
+  {
+   "if": {
+    "item": "site",
+    "in": [
+     "rectum"
+    ]
+   },
+   "icd10": {
+    "K63.5": "K62.1",
+    "D12.6": "D12.8"
+   }
+  },
+  {
+   "if": {
+    "item": "site",
+    "in": [
+     "caecum"
+    ]
+   },
+   "icd10": {
+    "D12.6": "D12.0"
+   }
+  },
+  {
+   "if": {
+    "item": "site",
+    "in": [
+     "ascending"
+    ]
+   },
+   "icd10": {
+    "D12.6": "D12.2"
+   }
+  },
+  {
+   "if": {
+    "item": "site",
+    "in": [
+     "transverse"
+    ]
+   },
+   "icd10": {
+    "D12.6": "D12.3"
+   }
+  },
+  {
+   "if": {
+    "item": "site",
+    "in": [
+     "descending"
+    ]
+   },
+   "icd10": {
+    "D12.6": "D12.4"
+   }
+  },
+  {
+   "if": {
+    "item": "site",
+    "in": [
+     "sigmoid"
+    ]
+   },
+   "icd10": {
+    "D12.6": "D12.5"
+   }
+  },
+  {
+   "if": {
+    "item": "site",
+    "in": [
+     "ileum"
+    ]
+   },
+   "icd10": {
+    "K50.1": "K50.0"
+   },
+   "snomed": {
+    "7620006": "196977009"
+   }
+  }
+ ],
+ "sections": [
+  {
+   "id": "clinical",
+   "title": "Klinički podaci",
+   "items": [
+    {
+     "id": "clinical_data",
+     "label": "Klinički podaci i uputna dijagnoza",
+     "type": "text"
+    },
+    {
+     "id": "endoscopy",
+     "label": "Endoskopski / operativni nalaz",
+     "type": "text"
+    }
+   ]
+  },
+  {
+   "id": "specimen",
+   "title": "Preparat",
+   "items": [
+    {
+     "id": "site",
+     "label": "Lokalizacija",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "ileum",
+       "label": "Terminalni ileum"
+      },
+      {
+       "id": "caecum",
+       "label": "Cekum"
+      },
+      {
+       "id": "ascending",
+       "label": "Ascendentni kolon"
+      },
+      {
+       "id": "transverse",
+       "label": "Transverzalni kolon"
+      },
+      {
+       "id": "descending",
+       "label": "Descendentni kolon"
+      },
+      {
+       "id": "sigmoid",
+       "label": "Sigmoidni kolon"
+      },
+      {
+       "id": "rectum",
+       "label": "Rektum"
+      },
+      {
+       "id": "multiple",
+       "label": "Više lokalizacija"
+      },
+      {
+       "id": "not_specified",
+       "label": "Nije navedeno"
+      }
+     ]
+    },
+    {
+     "id": "fragments",
+     "label": "Broj fragmenata",
+     "type": "number"
+    },
+    {
+     "id": "polyp_size",
+     "label": "Veličina polipa",
+     "type": "number",
+     "unit": "mm"
+    }
+   ]
+  },
+  {
+   "id": "polyp",
+   "title": "Polipi i prekancerozne lezije",
+   "items": [
+    {
+     "id": "polyp_type",
+     "label": "Polip / lezija",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "hyperplastic",
+       "label": "Hiperplastični polip (nazubljena lezija)",
+       "icd10": "K63.5",
+       "snomed": "1344661002"
+      },
+      {
+       "id": "ssl",
+       "label": "Sesilna nazubljena lezija (SSL)",
+       "icd10": "K63.5",
+       "snomed": "1230009008"
+      },
+      {
+       "id": "tsa",
+       "label": "Tradicionalni nazubljeni adenom",
+       "icd10": "D12.6",
+       "snomed": "449855005"
+      },
+      {
+       "id": "tubular",
+       "label": "Tubularni adenom",
+       "icd10": "D12.6",
+       "snomed": "444898006"
+      },
+      {
+       "id": "tubulovillous",
+       "label": "Tubulovilozni adenom",
+       "icd10": "D12.6",
+       "snomed": "1344660001"
+      },
+      {
+       "id": "villous",
+       "label": "Vilozni adenom",
+       "icd10": "D12.6",
+       "snomed": "309084001"
+      },
+      {
+       "id": "inflammatory",
+       "label": "Inflamatorni (pseudo)polip",
+       "icd10": "K63.5"
+      },
+      {
+       "id": "none",
+       "label": "Nema polipa"
+      }
+     ],
+     "hint": "hiperplastični polip i SSL su nazubljene prekancerozne lezije (SZO 2019); adenokarcinom u polipu: koristite protokol za polipektomiju",
+     "note": "A"
+    },
+    {
+     "id": "dysplasia",
+     "label": "Displazija",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "low",
+       "label": "Niskog stepena"
+      },
+      {
+       "id": "high",
+       "label": "Visokog stepena"
+      }
+     ],
+     "show_if": {
+      "item": "polyp_type",
+      "in": [
+       "tubular",
+       "tubulovillous",
+       "villous",
+       "tsa"
+      ]
+     }
+    },
+    {
+     "id": "ssl_dysplasia",
+     "label": "Displazija u SSL",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "none",
+       "label": "Bez displazije"
+      },
+      {
+       "id": "present",
+       "label": "Sa displazijom"
+      }
+     ],
+     "show_if": {
+      "item": "polyp_type",
+      "in": [
+       "ssl"
+      ]
+     }
+    },
+    {
+     "id": "polyp_margin",
+     "label": "Rub resekcije polipa",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "free",
+       "label": "Slobodan"
+      },
+      {
+       "id": "involved",
+       "label": "Zahvaćen"
+      },
+      {
+       "id": "not_assessable",
+       "label": "Ne može se proceniti"
+      }
+     ],
+     "show_if": {
+      "item": "polyp_type",
+      "in": [
+       "tubular",
+       "tubulovillous",
+       "villous",
+       "tsa",
+       "ssl"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "diagnosis",
+   "title": "Inflamatorne i druge promene",
+   "items": [
+    {
+     "id": "diagnosis",
+     "label": "Dijagnoza",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "normal",
+       "label": "Sluznica bez značajnih patoloških promena"
+      },
+      {
+       "id": "uc",
+       "label": "Hronični kolitis, odgovara ulceroznom kolitisu",
+       "icd10": "K51.9",
+       "snomed": "64766004"
+      },
+      {
+       "id": "crohn",
+       "label": "Hronični kolitis/ileitis, odgovara Kronovoj bolesti",
+       "icd10": "K50.1",
+       "snomed": "7620006"
+      },
+      {
+       "id": "ibd_unclass",
+       "label": "Hronični kolitis sa arhitektonskim promenama, IBD neklasifikovan",
+       "icd10": "K52.3"
+      },
+      {
+       "id": "chronic_nonspecific",
+       "label": "Hronični nespecifični kolitis",
+       "icd10": "K52.9",
+       "snomed": "711497006"
+      },
+      {
+       "id": "acute_infectious",
+       "label": "Akutni samoograničavajući (infektivni) kolitis",
+       "icd10": "A09.9",
+       "snomed": "39341005"
+      },
+      {
+       "id": "collagenous",
+       "label": "Mikroskopski kolitis, kolageni",
+       "icd10": "K52.8",
+       "snomed": "19311003"
+      },
+      {
+       "id": "lymphocytic",
+       "label": "Mikroskopski kolitis, limfocitni",
+       "icd10": "K52.8",
+       "snomed": "1187071008"
+      },
+      {
+       "id": "ischaemic",
+       "label": "Ishemijski kolitis",
+       "icd10": "K55.9",
+       "snomed": "30588004"
+      },
+      {
+       "id": "melanosis",
+       "label": "Melanoza kolona",
+       "icd10": "K63.8",
+       "snomed": "11256005"
+      },
+      {
+       "id": "srus",
+       "label": "Solitarni ulkus rektuma",
+       "icd10": "K62.6",
+       "snomed": "716685003"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "ibd_activity",
+     "label": "Aktivnost bolesti",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "inactive",
+       "label": "Neaktivan (mirujući)"
+      },
+      {
+       "id": "mild",
+       "label": "Blaga aktivnost"
+      },
+      {
+       "id": "moderate",
+       "label": "Umerena aktivnost"
+      },
+      {
+       "id": "severe",
+       "label": "Teška aktivnost"
+      }
+     ],
+     "show_if": {
+      "item": "diagnosis",
+      "in": [
+       "uc",
+       "crohn",
+       "ibd_unclass"
+      ]
+     }
+    },
+    {
+     "id": "ibd_dysplasia",
+     "label": "Displazija u IBD",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "none",
+       "label": "Nije nađena"
+      },
+      {
+       "id": "indefinite",
+       "label": "Neodređena"
+      },
+      {
+       "id": "low",
+       "label": "Niskog stepena"
+      },
+      {
+       "id": "high",
+       "label": "Visokog stepena"
+      }
+     ],
+     "show_if": {
+      "item": "diagnosis",
+      "in": [
+       "uc",
+       "crohn",
+       "ibd_unclass"
+      ]
+     }
+    },
+    {
+     "id": "granulomas",
+     "label": "Granulomi",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "absent",
+       "label": "Nisu nađeni"
+      },
+      {
+       "id": "present",
+       "label": "Prisutni"
+      }
+     ],
+     "show_if": {
+      "item": "diagnosis",
+      "in": [
+       "uc",
+       "crohn",
+       "ibd_unclass",
+       "chronic_nonspecific"
+      ]
+     }
+    },
+    {
+     "id": "collagen_band",
+     "label": "Debljina subepitelne kolagene trake",
+     "type": "number",
+     "unit": "µm",
+     "show_if": {
+      "item": "diagnosis",
+      "in": [
+       "collagenous"
+      ]
+     }
+    },
+    {
+     "id": "iel_count",
+     "label": "Intraepitelni limfociti na 100 epitelnih ćelija",
+     "type": "number",
+     "show_if": {
+      "item": "diagnosis",
+      "in": [
+       "lymphocytic"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "comment",
+   "title": "Komentar",
+   "items": [
+    {
+     "id": "comment",
+     "label": "Komentar / preporuka",
+     "type": "text"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,215 @@
+{
+ "id": "nt_endometrium",
+ "title": "Kiretaža / biopsija endometrijuma",
+ "report_title": "Patohistološki nalaz: kiretaža / biopsija endometrijuma",
+ "source": "Sinoptik – šablon za netumorski nalaz",
+ "version": "1.0.0",
+ "staging": "",
+ "summary": null,
+ "category": "Netumorski nalazi",
+ "kind": "Biopsija",
+ "notes": {},
+ "code_rules": [],
+ "sections": [
+  {
+   "id": "clinical",
+   "title": "Klinički podaci",
+   "items": [
+    {
+     "id": "clinical_data",
+     "label": "Klinički podaci i uputna dijagnoza",
+     "type": "text"
+    },
+    {
+     "id": "endoscopy",
+     "label": "Endoskopski / operativni nalaz",
+     "type": "text"
+    }
+   ]
+  },
+  {
+   "id": "specimen",
+   "title": "Preparat",
+   "items": [
+    {
+     "id": "procedure",
+     "label": "Vrsta uzorka",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "dc",
+       "label": "Frakcionisana kiretaža"
+      },
+      {
+       "id": "pipelle",
+       "label": "Aspiraciona biopsija"
+      },
+      {
+       "id": "hysteroscopy",
+       "label": "Histeroskopska resekcija / polipektomija"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "lmp",
+     "label": "Poslednja menstruacija / menopauza / terapija",
+     "type": "text"
+    }
+   ]
+  },
+  {
+   "id": "diagnosis",
+   "title": "Dijagnoza",
+   "items": [
+    {
+     "id": "diagnosis",
+     "label": "Dijagnoza",
+     "type": "multi",
+     "required": true,
+     "options": [
+      {
+       "id": "proliferative",
+       "label": "Proliferativni endometrijum",
+       "snomed": "46371004"
+      },
+      {
+       "id": "secretory",
+       "label": "Sekretorni endometrijum",
+       "snomed": "37266000"
+      },
+      {
+       "id": "menstrual",
+       "label": "Menstrualni / deskvamativni endometrijum"
+      },
+      {
+       "id": "atrophic",
+       "label": "Atrofični endometrijum",
+       "icd10": "N85.8",
+       "snomed": "301455002"
+      },
+      {
+       "id": "disordered",
+       "label": "Neuredni proliferativni endometrijum",
+       "icd10": "N85.8",
+       "snomed": "405286004"
+      },
+      {
+       "id": "breakdown",
+       "label": "Endometrijum sa stromalnim i žlezdanim raspadom (disfunkcionalno krvarenje)",
+       "icd10": "N93.8"
+      },
+      {
+       "id": "hormonal",
+       "label": "Efekat egzogenih hormona"
+      },
+      {
+       "id": "hyperplasia",
+       "label": "Hiperplazija endometrijuma bez atipije",
+       "icd10": "N85.0",
+       "snomed": "237072009"
+      },
+      {
+       "id": "atypical",
+       "label": "Atipična hiperplazija / EIN",
+       "icd10": "N85.1",
+       "snomed": "277158007"
+      },
+      {
+       "id": "polyp",
+       "label": "Polip endometrijuma",
+       "icd10": "N84.0",
+       "snomed": "1237359009"
+      },
+      {
+       "id": "endometritis",
+       "label": "Hronični endometritis",
+       "icd10": "N71.1",
+       "snomed": "63922003"
+      },
+      {
+       "id": "poc",
+       "label": "Ostaci trudnoće (horionske resice / decidua)",
+       "icd10": "O06.9",
+       "snomed": "371374003"
+      },
+      {
+       "id": "insufficient",
+       "label": "Nedovoljan materijal za procenu"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "input": "text"
+      }
+     ],
+     "hint": "atipična hiperplazija je prekanceroza; za karcinom koristite protokol za uterus"
+    },
+    {
+     "id": "plasma_cells",
+     "label": "Plazma ćelije (CD138)",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "absent",
+       "label": "Nisu nađene"
+      },
+      {
+       "id": "present",
+       "label": "Prisutne"
+      }
+     ],
+     "show_if": {
+      "item": "diagnosis",
+      "in": [
+       "endometritis"
+      ]
+     }
+    },
+    {
+     "id": "trophoblast",
+     "label": "Trofoblast",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "villi",
+       "label": "Horionske resice prisutne"
+      },
+      {
+       "id": "implantation",
+       "label": "Samo implantacioni trofoblast"
+      },
+      {
+       "id": "atypical",
+       "label": "Atipičan trofoblast – isključiti molu"
+      }
+     ],
+     "show_if": {
+      "item": "diagnosis",
+      "in": [
+       "poc"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "comment",
+   "title": "Komentar",
+   "items": [
+    {
+     "id": "comment",
+     "label": "Komentar / preporuka",
+     "type": "text"
+    }
+   ]
+  }
+ ]
+}

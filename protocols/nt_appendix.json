@@ -1,0 +1,188 @@
+{
+ "id": "nt_appendix",
+ "title": "Apendektomija",
+ "report_title": "Patohistološki nalaz: apendektomija",
+ "source": "Sinoptik – šablon za netumorski nalaz",
+ "version": "1.0.0",
+ "staging": "",
+ "summary": null,
+ "category": "Netumorski nalazi",
+ "kind": "Resekcija",
+ "notes": {},
+ "code_rules": [
+  {
+   "if": {
+    "item": "peritonitis",
+    "in": [
+     "generalized"
+    ]
+   },
+   "icd10": {
+    "K35.3": "K35.2"
+   }
+  }
+ ],
+ "sections": [
+  {
+   "id": "clinical",
+   "title": "Klinički podaci",
+   "items": [
+    {
+     "id": "clinical_data",
+     "label": "Klinički podaci i uputna dijagnoza",
+     "type": "text"
+    },
+    {
+     "id": "endoscopy",
+     "label": "Endoskopski / operativni nalaz",
+     "type": "text"
+    }
+   ]
+  },
+  {
+   "id": "specimen",
+   "title": "Preparat",
+   "items": [
+    {
+     "id": "length",
+     "label": "Dužina apendiksa",
+     "type": "number",
+     "unit": "cm"
+    },
+    {
+     "id": "diameter",
+     "label": "Najveći dijametar",
+     "type": "number",
+     "unit": "cm"
+    },
+    {
+     "id": "perforation",
+     "label": "Perforacija",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "absent",
+       "label": "Nije uočena"
+      },
+      {
+       "id": "present",
+       "label": "Prisutna"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "diagnosis",
+   "title": "Dijagnoza",
+   "items": [
+    {
+     "id": "diagnosis",
+     "label": "Dijagnoza",
+     "type": "multi",
+     "required": true,
+     "options": [
+      {
+       "id": "acute",
+       "label": "Akutni flegmonozni (supurativni) apendicitis",
+       "icd10": "K35.8",
+       "snomed": "85189001"
+      },
+      {
+       "id": "gangrenous",
+       "label": "Akutni gangrenozni apendicitis",
+       "icd10": "K35.8",
+       "snomed": "85189001"
+      },
+      {
+       "id": "perforated",
+       "label": "Akutni apendicitis sa perforacijom i peritonitisom",
+       "icd10": "K35.3",
+       "snomed": "286967008"
+      },
+      {
+       "id": "abscess",
+       "label": "Akutni apendicitis sa periapendikularnim apscesom",
+       "icd10": "K35.3",
+       "snomed": "62224002"
+      },
+      {
+       "id": "early",
+       "label": "Rani (kataralni) akutni apendicitis",
+       "icd10": "K35.8",
+       "snomed": "85189001"
+      },
+      {
+       "id": "periappendicitis",
+       "label": "Periapendicitis (serozitis), sluznica bez zapaljenja",
+       "icd10": "K38.8"
+      },
+      {
+       "id": "fibrous_obliteration",
+       "label": "Fibrozna obliteracija lumena",
+       "icd10": "K38.8",
+       "snomed": "54422002"
+      },
+      {
+       "id": "chronic",
+       "label": "Hronični apendicitis",
+       "icd10": "K36",
+       "snomed": "58997001"
+      },
+      {
+       "id": "enterobius",
+       "label": "Enterobius vermicularis u lumenu",
+       "icd10": "B80",
+       "snomed": "266162007"
+      },
+      {
+       "id": "normal",
+       "label": "Apendiks bez značajnih patoloških promena"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "input": "text"
+      }
+     ],
+     "hint": "MKB-10 izdanje 2010+: K35.2 generalizovani, K35.3 lokalizovani peritonitis, K35.8 ostalo; mucinozna neoplazma i NET: koristite tumorski protokol"
+    },
+    {
+     "id": "peritonitis",
+     "label": "Peritonitis",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "localized",
+       "label": "Lokalizovani"
+      },
+      {
+       "id": "generalized",
+       "label": "Generalizovani",
+       "icd10": "K35.2"
+      }
+     ],
+     "show_if": {
+      "item": "diagnosis",
+      "in": [
+       "perforated"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "comment",
+   "title": "Komentar",
+   "items": [
+    {
+     "id": "comment",
+     "label": "Komentar / preporuka",
+     "type": "text"
+    }
+   ]
+  }
+ ]
+}
