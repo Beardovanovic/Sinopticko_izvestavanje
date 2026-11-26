@@ -16,7 +16,7 @@ from pathlib import Path
 from . import storage
 from . import variables as V
 
-SCHEMA_VERSION = 6
+SCHEMA_VERSION = 7
 LOCK_STALE_SECONDS = 180       # a lock without heartbeat for 3 minutes is abandoned (crash, network loss)
 
 
@@ -152,6 +152,7 @@ CREATE INDEX IF NOT EXISTS idx_cases_prepared_by ON cases(prepared_by);
 CREATE INDEX IF NOT EXISTS idx_cases_finalized_by ON cases(finalized_by);
 CREATE INDEX IF NOT EXISTS idx_cases_assigned_to ON cases(assigned_to);
 """
+# v7 (v0.34): the laboratory's register – lab_* tables (see lab.py) and users.lab (see auth.py)
 _V3_COLUMNS = (("cases", "created_by", "TEXT"), ("cases", "updated_by", "TEXT"), ("cases", "finalized_by", "TEXT"),
                ("cases", "prepared_by", "TEXT"), ("audit", "user", "TEXT"), ("audit", "reason", "TEXT"))
 
@@ -225,6 +226,10 @@ class CaseDB:
             self.conn.execute(
                 f"UPDATE cases SET assigned_to = COALESCE(finalized_by, {is_pathologist.format('created_by')},"
                 f" {is_pathologist.format('updated_by')}) WHERE assigned_to IS NULL")
+        from .lab import Lab
+        self.lab = Lab(self.conn)
+        if version < 7:                 # the laboratory's register with the analyses of both laboratories
+            self.lab.create_tables(seed=True)
         if version < SCHEMA_VERSION:
             self.conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
             self.conn.commit()
@@ -241,6 +246,7 @@ class CaseDB:
         self.conn = storage.connect(self.path, self.key)
         self.conn.execute("PRAGMA foreign_keys = ON")
         self.users.conn = self.conn
+        self.lab.conn = self.conn
 
     # ---------------------------------------------------------------- maintenance
     def _drop_patient_names(self) -> None:
@@ -394,6 +400,10 @@ class CaseDB:
             self._index_case(case_id, protocol.id, answers, {**data, "report_text": report_text})
             self.conn.execute("INSERT INTO audit (case_id, at, action, snapshot, user) VALUES (?,?,?,?,?)",
                               (case_id, now, "finalize" if status == "final" else "save", blob, uname))
+            # the laboratory's orders of this case follow a corrected PH number, patient ID, organ or pathologist
+            number, patient, doctor = ((data[k] or "").strip() for k in FIELDS)
+            self.lab.case_changed(case_id, case_number=number, patient_id=patient, organ=organ_name(protocol),
+                                  pathologist=doctor, pathologist_user=meta.get("assigned_to") or None, user=user)
         return case_id
 
     def _conflict_reason(self, case_id: int, user=None) -> str:
@@ -424,13 +434,15 @@ class CaseDB:
 
     # ---------------------------------------------------------------- own cases (v0.33)
     @staticmethod
-    def _own(user) -> tuple[str, list]:
+    def _own(user, prefix: str = "") -> tuple[str, list]:
         """SQL condition (and its arguments) that keeps only the cases the user may see; empty for the
-        administrator and when there are no users (see auth.sees_case)."""
+        administrator and when there are no users (see auth.sees_case). prefix: table alias with the dot
+        ("c.") when the cases table is joined."""
         from .auth import OWNER_COLUMNS
         if user is None or user.can("see_all"):
             return "", []
-        return "(" + " OR ".join(f"{c}=?" for c in OWNER_COLUMNS) + ")", [user.username] * len(OWNER_COLUMNS)
+        return ("(" + " OR ".join(f"{prefix}{c}=?" for c in OWNER_COLUMNS) + ")",
+                [user.username] * len(OWNER_COLUMNS))
 
     # ---------------------------------------------------------------- addenda and amended reports (v0.20)
     def add_addendum(self, case_id: int, text: str, user, signature: str, kind: str = "addendum",
@@ -589,6 +601,7 @@ class CaseDB:
             self.conn.execute("DELETE FROM report_versions WHERE case_id=?", (case_id,))
             self.conn.execute("DELETE FROM case_values WHERE case_id=?", (case_id,))
             self.conn.execute("DELETE FROM report_fts WHERE rowid=?", (case_id,))
+            self.lab.case_deleted(case_id, user)        # orders the laboratory has not taken are cancelled
             self.conn.execute("DELETE FROM cases WHERE id=?", (case_id,))
             self.conn.execute("INSERT INTO audit (case_id, at, action, user) VALUES (?,?,?,?)",
                               (case_id, _now(), "delete", user.username if user else None))
@@ -746,6 +759,11 @@ def fold(text: str) -> str:
     import unicodedata
     text = text.lower().replace("đ", "d")
     return "".join(ch for ch in unicodedata.normalize("NFKD", text) if not unicodedata.combining(ch))
+
+
+def organ_name(protocol) -> str:
+    """The organ of a protocol: its title before "–" („Dojka – invazivni karcinom” → „Dojka”)."""
+    return (getattr(protocol, "title", "") or "").split("–")[0].strip()
 
 
 def organ_protocols(protocols: dict, text: str) -> list[str]:

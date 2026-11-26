@@ -6,7 +6,7 @@ from pathlib import Path
 
 from PySide6.QtCore import QEvent, QObject, QSettings, Qt, QThreadPool, QTimer
 from PySide6.QtGui import QAction, QActionGroup, QFont, QGuiApplication, QKeySequence
-from PySide6.QtWidgets import (QApplication, QCompleter, QInputDialog, QMenu, QToolButton,
+from PySide6.QtWidgets import (QApplication, QCheckBox, QCompleter, QInputDialog, QMenu, QToolButton,
     QComboBox, QFileDialog, QFormLayout, QHBoxLayout, QLabel, QLineEdit, QListWidget,
     QListWidgetItem, QMainWindow, QMessageBox, QPlainTextEdit, QPushButton, QSplitter,
     QTabWidget, QToolBar, QVBoxLayout, QWidget,
@@ -18,7 +18,7 @@ from .. import __version__, export, storage
 from ..auth import (AUTO_LOCK_MINUTES, REOPEN_DAYS, User, may_reopen, prepared_line, reopen_deadline, sees_case,
                     signature_line)
 from ..backup import BackupError, BackupManager
-from ..db import CaseDB, ConflictError, compose_report
+from ..db import CaseDB, ConflictError, compose_report, organ_name
 from ..calculators import EXT_KEY
 from ..engine import CATEGORY_ORDER, EXCLUDED_KEY, Protocol
 from .form import ProtocolForm
@@ -28,7 +28,10 @@ from .photos import PhotoFolderDialog, PhotoPanel
 from .. import photos as photo_files
 from .slides import IndexJob, SlideFolderDialog, SlidePanel, UnassignedDialog, ask_reassign, _IndexSignals
 from .. import slides as slide_files
+from .. import frozen as frozen_pairs
+from .. import lab as lab_register
 from .auth_dialogs import BackupDialog, ChangePasswordDialog, LoginDialog, UsersDialog, confirm_password
+from .lab_orders import LabOrderPanel
 
 STATUS_LABEL = {"draft": "nacrt", "final": "finalizovan"}
 
@@ -202,6 +205,23 @@ class MainWindow(QMainWindow):
         ibtn.setMenu(imenu)
         ibtn.setPopupMode(QToolButton.InstantPopup)
         tb.addWidget(ibtn)
+        # laboratory orders (v0.34): the doctor's own orders; the administrator also gets the board and the register
+        lmenu = QMenu(self)
+        lmenu.addAction("Narudžbenice…", self.show_lab_orders)
+        if self.can("lab_work"):
+            lmenu.addAction("Tabla laboratorije…", self.show_lab_board)
+        if self.can("lab_registry"):
+            lmenu.addAction("Evidencija laboratorije (Excel)…", self.show_lab_registry)
+        self.lab_btn = QToolButton(text="Laboratorija")
+        self.lab_btn.setToolTip("Narudžbenice za dodatnu obradu materijala i njihovo stanje u laboratoriji.\n"
+                                "Broj u zagradi: predlozi lekara na specijalizaciji koji čekaju vašu potvrdu.")
+        if len(lmenu.actions()) > 1:
+            self.lab_btn.setMenu(lmenu)
+            self.lab_btn.setPopupMode(QToolButton.InstantPopup)
+        else:
+            self.lab_btn.clicked.connect(self.show_lab_orders)
+        self.a_lab = tb.addWidget(self.lab_btn)
+        self.a_lab.setVisible(self.can("lab_order") or self.can("lab_propose"))
         self.sep_settings = tb.addSeparator()
         smenu = QMenu(self)
         smenu.addAction("Folder sa CAP protokolima (.docx)…", self.choose_cap_folder)
@@ -210,6 +230,7 @@ class MainWindow(QMainWindow):
         smenu.addAction("Folder skeniranih preparata…", self.choose_slide_folder)
         smenu.addAction("Program za preparate (SlideViewer)…", self.choose_slide_viewer)
         smenu.addAction("Nerazvrstani preparati…", self.show_unassigned_slides)
+        smenu.addAction("Štampači laboratorija…", self.show_lab_printers)
         self.a_database = smenu.addAction("Baza podataka…", self.show_database)
         self.a_users = smenu.addAction("Korisnici…", self.show_users)
         smenu.addSeparator()
@@ -245,7 +266,19 @@ class MainWindow(QMainWindow):
 
     def _build_ui(self):
         split = QSplitter()
-        self.setCentralWidget(split)
+        # v0.34: „Dodatna obrada materijala” – orders for the laboratories – right under the toolbar
+        self.lab_panel = LabOrderPanel(self) if self.can("lab_order") or self.can("lab_propose") else None
+        if self.lab_panel is None:
+            self.setCentralWidget(split)
+        else:
+            holder = QWidget()
+            hl = QVBoxLayout(holder)
+            hl.setContentsMargins(4, 2, 4, 0)
+            hl.setSpacing(2)
+            hl.addWidget(self.lab_panel)
+            hl.addWidget(split, 1)
+            self.setCentralWidget(holder)
+            self.lab_panel.orders_changed.connect(self._update_lab_count)
 
         # --- left: case list
         left = QWidget()
@@ -317,8 +350,19 @@ class MainWindow(QMainWindow):
         self.f_search.setCompleter(comp)
         for w in (self.f_case, self.f_pid, self.f_path):
             w.textChanged.connect(self._meta_changed)
+        # ex tempore (v0.35): nnnn/yy = frozen section preparation, the rest of the material = nnnn+1/yy
+        self.f_frozen = QCheckBox("Ex tempore")
+        self.f_frozen.setToolTip("Ex tempore analiza: ovaj broj je ex tempore (frozen section) preparat, a ostatak "
+                                 "materijala se redovno histološki obrađuje pod sledećim brojem (nnnn+1/yy)")
+        self.f_frozen.toggled.connect(self._frozen_toggled)
+        self.f_pair = QPushButton()
+        self.f_pair.setToolTip("Otvori drugi broj istog materijala")
+        self.f_pair.clicked.connect(self.open_pair)
+        self.f_pair.hide()
         row1 = QHBoxLayout()
         row1.addWidget(self.f_case)
+        row1.addWidget(self.f_frozen)
+        row1.addWidget(self.f_pair)
         row1.addWidget(QLabel("Protokol:"))
         row1.addWidget(self.f_search)
         row1.addWidget(self.f_protocol, 1)
@@ -483,7 +527,97 @@ class MainWindow(QMainWindow):
     def report_text(self, meta: dict | None = None) -> str:
         """The report as released: protocol text plus signed addenda."""
         meta = meta or self.meta()
-        return compose_report(self.protocol.render_text(self.answers, meta), meta.get("addenda") or [])
+        return compose_report(self._with_pair(self.protocol.render_text(self.answers, meta)),
+                              meta.get("addenda") or [])
+
+    # ---------------------------------------------------- ex tempore: two numbers for one material (v0.35)
+    @property
+    def frozen(self) -> frozen_pairs.FrozenPairs:
+        if getattr(self, "_frozen", None) is None or self._frozen.conn is not self.db.conn:
+            self._frozen = frozen_pairs.FrozenPairs(self.db.conn)
+        return self._frozen
+
+    def _pair_state(self) -> tuple[str | None, str]:
+        """('frozen', next number) while Ex tempore is checked, ('main', ex tempore number) for the rest of the
+        material of a saved pair, (None, '') otherwise."""
+        text = self.f_case.text().strip()
+        if self.f_frozen.isChecked():
+            return ("frozen", frozen_pairs.next_number(text)) if frozen_pairs.norm_case(text) else (None, "")
+        p = self.frozen.pair(text)
+        return p if p and p[0] == "main" else (None, "")
+
+    def _with_pair(self, text: str) -> str:
+        return frozen_pairs.with_line(frozen_pairs.report_line(*self._pair_state()), text)
+
+    def _frozen_toggled(self, _on=False):
+        self._sync_pair()
+        self._meta_changed()
+
+    def _sync_pair(self, editable: bool | None = None):
+        if editable is None:
+            editable = self.status != "final" and self.lock_holder is None and self.can("edit")
+        role, other = self._pair_state()
+        self.f_frozen.setVisible(role != "main")
+        # once a report of the pair is signed, the pair stays: the signed text names the other number
+        self.f_frozen.setEnabled(editable and not (self.f_frozen.isChecked() and role == "frozen"
+                                                   and self.frozen.signed(self.f_case.text())))
+        self.f_pair.setVisible(bool(role and other))
+        self.f_pair.setText(f"Redovna obrada: {other} →" if role == "frozen" else f"Ex tempore: {other} →")
+
+    def _set_frozen_box(self):
+        p = self.frozen.pair(self.f_case.text())
+        self.f_frozen.blockSignals(True)
+        self.f_frozen.setChecked(bool(p and p[0] == "frozen"))
+        self.f_frozen.blockSignals(False)
+        self._sync_pair()
+
+    def _save_pair(self) -> bool:
+        """Before saving: keep the pair as the checkbox says (a conflict stops the save)."""
+        case = self.f_case.text()
+        try:
+            if self.f_frozen.isChecked():
+                self.frozen.mark(case, self.user)
+            else:
+                p = self.frozen.pair(case)
+                if p and p[0] == "frozen":
+                    self.frozen.unmark(case)
+        except ValueError as e:
+            QMessageBox.warning(self, "Ex tempore", str(e))
+            return False
+        return True
+
+    def open_pair(self):
+        """Opens the other number of the same material; the rest of the material is started if not entered yet."""
+        role, other = self._pair_state()
+        if not role:
+            return
+        here = self.f_case.text().strip()
+        found = [c for c in self.frozen.find_cases(other) if sees_case(self.user, c)]
+        if found:
+            if self._confirm_discard():
+                self.open_case(found[-1]["id"])
+            return
+        if role == "main":
+            QMessageBox.information(self, "Ex tempore", f"Ex tempore slučaj {other} nije unet ili nije vaš.")
+            return
+        if self.dirty and self.status != "final" and not self.save("draft"):
+            return
+        if not self.case_id or not self._save_pair():
+            return
+        pid, path, assigned = self.f_pid.text(), self.f_path.text(), self.f_assign.currentData()
+        self.new_case(ask=False)
+        for w, v in ((self.f_case, other), (self.f_pid, pid), (self.f_path, path)):
+            w.blockSignals(True)
+            w.setText(v)
+            w.blockSignals(False)
+        if self.user is not None and assigned:
+            self._set_assigned(assigned)
+        self._set_frozen_box()
+        self.update_preview()
+        self.dirty = True
+        self._update_title()
+        self.statusBar().showMessage(f"Redovna obrada ostatka materijala uz ex tempore {here}: novi slučaj {other}.",
+                                     6000)
 
     def _set_form(self):
         if self.form is not None:
@@ -551,6 +685,7 @@ class MainWindow(QMainWindow):
             self.form.set_read_only(not editable)
         for w in (self.f_case, self.f_pid):
             w.setReadOnly(not editable)
+        self._sync_pair(editable)
         if self.user is None:
             self.f_path.setReadOnly(final)
         self.f_assign.setEnabled(editable)
@@ -637,6 +772,8 @@ class MainWindow(QMainWindow):
 
     def _meta_changed(self):
         self.dirty = True
+        if hasattr(self, "f_pair"):
+            self._sync_pair()
         self._update_title()
         self._preview_timer.start()
         self._patient_timer.start()
@@ -697,12 +834,14 @@ class MainWindow(QMainWindow):
             w.blockSignals(True)
             w.clear()
             w.blockSignals(False)
+        self._set_frozen_box()
         self._set_form()
         self.dirty = False
         self._apply_status()
         self.case_list.clearSelection()
         self.refresh_patient_cases()
         self.refresh_photos()
+        self._lab_refresh(reset=True)
         self.f_case.setFocus()
 
     def _protocol_changed(self, _idx) -> bool:
@@ -764,7 +903,10 @@ class MainWindow(QMainWindow):
                 + " Posle čuvanja ga više nećete videti u svojoj listi.\nNastaviti?") != QMessageBox.Yes:
             self.status = self.case_row.get("status", "draft")
             return False
-        text = self.protocol.render_text(self.answers, meta)
+        if not self._save_pair():
+            self.status = self.case_row.get("status", "draft")
+            return False
+        text = self._with_pair(self.protocol.render_text(self.answers, meta))
         new = self.case_id is None
         try:
             self.case_id = self.db.save(self.case_id, meta, self.protocol, self.answers, text, status,
@@ -802,6 +944,7 @@ class MainWindow(QMainWindow):
         self._apply_status()
         self.refresh_case_list()
         self.update_preview()
+        self._lab_refresh(reset=False)      # a case saved for the first time: the strip now knows its number
         if self.user is not None and status != "final" and not meta.get("assigned_to") and not self.user.can("finalize"):
             self.statusBar().showMessage("Sačuvano. Slučaj još nije dodeljen patologu – izaberite ga u polju „Patolog” "
                                          "da bi ga video u svojoj listi.", 8000)
@@ -1227,8 +1370,15 @@ class MainWindow(QMainWindow):
     def delete_case(self):
         if self.case_id is None:
             return
-        if QMessageBox.question(self, "Brisanje",
-                                f"Trajno obrisati slučaj {self.f_case.text()}?") != QMessageBox.Yes:
+        question = f"Trajno obrisati slučaj {self.f_case.text()}?"
+        try:
+            orders = [o for o in self.db.lab.for_case(self.case_id) if o["status"] in lab_register.OPEN]
+        except Exception:  # noqa: BLE001 - the question is asked without the note
+            orders = []
+        if orders:
+            question += (f"\n\nSlučaj ima otvorenih narudžbenica za laboratoriju: {len(orders)}. One koje laboratorija "
+                         "još nije preuzela biće otkazane, a one koje su u radu ostaju na tabli laboratorije.")
+        if QMessageBox.question(self, "Brisanje", question) != QMessageBox.Yes:
             return
         if not self.can("delete"):
             return
@@ -1334,6 +1484,7 @@ class MainWindow(QMainWindow):
             QMessageBox.critical(self, "Greška", f"Protokol {c['protocol_id']} nije dostupan.")
             return
         self._drop_lock()
+        same_case = cid == self.case_id
         self.case_id, self.status, self.answers = cid, c["status"], c["answers"]
         self.case_row = {k: c.get(k) for k in ("created_by", "prepared_by", "finalized_by", "finalized_at",
                                                "assigned_to", "rev", "status", "version", "amend_reason")}
@@ -1350,12 +1501,14 @@ class MainWindow(QMainWindow):
             w.setText(c[k] or "")
             w.blockSignals(False)
         self._set_assigned(c.get("assigned_to"))
+        self._set_frozen_box()
         self.f_protocol.setCurrentIndex(self.f_protocol.findData(c["protocol_id"], Qt.UserRole))
         self._set_form()
         self.dirty = False
         self._apply_status()
         self.refresh_patient_cases()
         self.refresh_photos()
+        self._lab_refresh(reset=not same_case)
 
     def closeEvent(self, e):
         if self._locked or self._confirm_discard():
@@ -1368,9 +1521,100 @@ class MainWindow(QMainWindow):
                     self.backups.run("auto")
                 except BackupError:
                     pass
+            board = getattr(self, "_lab_board", None)
+            if board is not None:                # the administrator's board never outlives the reporting window
+                board.close()
             e.accept()
         else:
             e.ignore()
+
+    # ------------------------------------------------------------ laboratory orders (v0.34)
+    def lab_case(self) -> dict | None:
+        """What an order for the laboratory takes from the open case; the strip asks for it right before sending.
+        A new or changed case is saved first, so that an order always belongs to a case that is in the database.
+        None: nothing can be ordered now (the reason was shown)."""
+        title = "Dodatna obrada materijala"
+        if not self.f_case.text().strip():
+            QMessageBox.warning(self, title, "Unesite broj slučaja (PH broj) pre naručivanja.")
+            self.f_case.setFocus()
+            return None
+        editable = self.status != "final" and self.lock_holder is None and self.can("edit")
+        if self.case_id is None or (self.dirty and editable):
+            if not editable or not self.save("draft"):
+                return None
+            if self.case_id is None:        # that save gave the case to a colleague: it left this screen
+                QMessageBox.information(self, title, "Narudžbenica nije poslata: slučaj više nije kod vas.")
+                return None
+        try:
+            c = self.db.get(self.case_id)
+        except Exception as e:  # noqa: BLE001 - the share is away
+            QMessageBox.warning(self, title, f"Baza trenutno nije dostupna ({e}). Pokušajte ponovo.")
+            return None
+        if c is None:
+            QMessageBox.warning(self, title, "Ovaj slučaj je u međuvremenu obrisan.")
+            return None
+        who, name = c.get("assigned_to"), (c.get("pathologist") or "").strip()
+        if who:
+            u = self.db.users.get(who)
+            name = u.display if u else name or who
+        elif self.user is not None and self.user.can("lab_order"):
+            who, name = self.user.username, self.user.display       # nobody is assigned: whoever orders
+        return {"case_id": self.case_id, "case_number": (c["case_number"] or "").strip(),
+                "patient_id": (c["patient_id"] or "").strip(), "organ": organ_name(self.protocols.get(c["protocol_id"])),
+                "pathologist": name, "pathologist_user": who}
+
+    def _lab_refresh(self, reset: bool | None = None):
+        """The strip follows the open case. reset: clear what was entered in it (another case was opened)."""
+        if getattr(self, "lab_panel", None) is not None:
+            self.lab_panel.set_case(self.case_id, reset)
+
+    def _update_lab_count(self):
+        """„Laboratorija (2)”: proposals that wait for this pathologist to confirm them."""
+        n = 0
+        if self.can("lab_order"):
+            try:
+                n = self.db.lab.waiting(self.user, self.db._own(self.user, "c."))
+            except Exception:  # noqa: BLE001 - the share is away: the old number stays
+                return
+        self.lab_btn.setText("Laboratorija" + (f" ({n})" if n else "") + (" ▾" if self.lab_btn.menu() else ""))
+
+    def show_lab_orders(self):
+        if not (self.can("lab_order") or self.can("lab_propose")):
+            return
+        from .lab_orders import LabOverviewDialog
+        d = LabOverviewDialog(self)
+        d.exec()
+        if self.lab_panel is not None:
+            self.lab_panel.reload(force=True)
+        self._update_lab_count()
+        if d.open_case_id is not None and d.open_case_id != self.case_id and self._confirm_discard():
+            self.open_case(d.open_case_id)
+            self.refresh_case_list()
+
+    def show_lab_board(self):
+        """The administrator looks at (and works on) the laboratory's board without leaving the reports."""
+        if not self.can("lab_work"):
+            return
+        from .lab_window import LabWindow
+        board = getattr(self, "_lab_board", None)
+        if board is None:
+            board = self._lab_board = LabWindow(self.db, self.user, standalone=False, parent=self)
+        board.reload(force=True)
+        board.show()
+        board.raise_()
+        board.activateWindow()
+
+    def show_lab_registry(self):
+        if not self.can("lab_registry"):
+            return
+        from .lab_orders import LabRegistryDialog
+        LabRegistryDialog(self.db, self).exec()
+
+    def show_lab_printers(self):
+        if not self._settings_allowed():
+            return
+        from .lab_orders import LabPrintersDialog
+        LabPrintersDialog(self.db, self.settings, self).exec()
 
     # ------------------------------------------------------------ edit locks (shared database)
     def _take_lock(self):

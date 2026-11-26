@@ -1,0 +1,1225 @@
+"""Laboratory orders (v0.34): additional processing of material that a pathologist orders from the
+immunohistochemistry lab (Imunolab) and the histology lab (Histolab), and the laboratory's own register.
+
+No Qt here, so it can be tested on its own. The tables live in the same (encrypted) database file as the
+reports, but they are self-contained: every order carries its own copy of the patient ID, PH number,
+pathologist and organ, so the register reads without the cases table and stays complete when a case is
+deleted. Ordered antibodies are rows (lab_order_antibodies), so the list can grow from 100 to 300 and more
+without any change; the register shows them as columns at the end.
+
+Every analysis belongs to exactly one laboratory, and so does every order: only the laboratory an order is
+addressed to sees its card. An order is one analysis on one case. Its life: (proposed by a resident →) ordered → working → done.
+Every change of state is a conditional UPDATE (… WHERE status = the state the user saw), so two technicians
+pressing „Preuzmi” at the same moment cannot both take the card; who did what and when is kept in lab_log.
+"""
+from __future__ import annotations
+
+import csv
+import re
+import sqlite3
+from html import escape as _esc
+from datetime import date, datetime, timedelta
+from pathlib import Path
+
+from .storage import IntegrityErrors
+
+LABS = {"imuno": "Imunolab", "histo": "Histolab"}
+LAB_CHOICES = {"imuno": "Imunolab", "histo": "Histolab", "both": "Imunolab i Histolab"}
+# what the doctor enters with the analysis
+KINDS = {"plain": "kalup", "antibodies": "kalup i antitela", "levels": "kalup i broj nivoa",
+         "reserve": "broj slučaja (rezerva)"}
+STATUS = {"proposed": "predlog – čeka patologa", "ordered": "naručeno", "working": "u radu",
+          "done": "završeno i predato", "impossible": "nije moguće", "cancelled": "otkazano",
+          "rejected": "predlog odbijen"}
+OPEN = ("proposed", "ordered", "working")
+MAX_NAME = 60                 # a longer text is a sentence, not the name of an antibody
+MAX_ANTIBODIES = 100          # in one order; the list of antibodies itself has no limit
+MAX_LEVELS = 50
+
+# (laboratory, name, kind) – the analyses of the specification of 25 Nov 2026. „Kalup(i) na uvid” and
+# „Prekalupljivanje” exist once for each laboratory: they are two items in the doctor's menu, and the card is seen
+# only by the laboratory it was sent to. "n nivoa" and "nnnn/yy" in a name are replaced by what the doctor
+# entered (analysis_text).
+SEED_SERVICES = (
+    ("imuno", "Imunohistohemija", "antibodies"),
+    ("imuno", "Kalup(i) na uvid", "plain"),
+    ("imuno", "Prekalupljivanje", "plain"),
+    ("histo", "Kalup(i) na uvid", "plain"),
+    ("histo", "Prekalupljivanje", "plain"),
+    ("histo", "Dodatno sečenje – nastaviti niz", "plain"),
+    ("histo", "Dodatno sečenje – n nivoa (dubine na po 50 µm)", "levels"),
+    ("histo", "Doneti rezervu nnnn/yy na uvid", "reserve"),
+    ("histo", "Doneti rezervu nnnn/yy i spremiti kasetice", "reserve"),
+)
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS lab_services (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    lab        TEXT NOT NULL,                      -- imuno | histo: the laboratory that does it and gets its cards
+    name       TEXT NOT NULL COLLATE NOCASE,
+    kind       TEXT NOT NULL DEFAULT 'plain',      -- plain | antibodies | levels | reserve
+    active     INTEGER NOT NULL DEFAULT 1,         -- 0 = no longer offered to the doctors
+    sort       INTEGER NOT NULL DEFAULT 0,
+    UNIQUE (lab, name)
+);
+CREATE TABLE IF NOT EXISTS lab_antibodies (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    name       TEXT NOT NULL UNIQUE COLLATE NOCASE,
+    available  INTEGER NOT NULL DEFAULT 1,         -- 0 = nije trenutno dostupno (reagents used up)
+    active     INTEGER NOT NULL DEFAULT 1          -- 0 = taken off the list (kept for the old orders)
+);
+CREATE TABLE IF NOT EXISTS lab_orders (
+    id               INTEGER PRIMARY KEY AUTOINCREMENT,
+    case_id          INTEGER,              -- the case it was ordered from; the copies below do not depend on it
+    patient_id       TEXT,
+    case_number      TEXT NOT NULL,        -- PH number
+    pathologist      TEXT,                 -- name on top of the card
+    pathologist_user TEXT,
+    organ            TEXT,
+    block            TEXT,                 -- kalup(i)
+    service_id       INTEGER,
+    service          TEXT NOT NULL,        -- the name when it was ordered
+    kind             TEXT NOT NULL,
+    levels           INTEGER,
+    reserve          TEXT,                 -- nnnn/yy
+    lab              TEXT NOT NULL,        -- imuno | histo: the laboratory the order is addressed to
+    status           TEXT NOT NULL,        -- proposed | ordered | working | done | impossible | cancelled | rejected
+    proposed_by      TEXT, proposed_name TEXT, proposed_at TEXT,
+    ordered_by       TEXT, ordered_name  TEXT, ordered_at  TEXT,
+    printed_at       TEXT,                 -- when the paper order went to that laboratory's printer; NULL = electronic only
+    taken_by         TEXT, taken_name    TEXT, taken_at    TEXT,
+    eta_kind         TEXT,                 -- round (IHC: tura + date) | time (danas / sutra + time)
+    eta_round        TEXT, eta_date TEXT, eta_time TEXT,
+    done_by          TEXT, done_name     TEXT, done_at     TEXT,     -- finished and handed over
+    closed_by        TEXT, closed_name   TEXT, closed_at   TEXT,     -- impossible | cancelled | rejected
+    reason           TEXT,
+    rev              INTEGER NOT NULL DEFAULT 1
+);
+CREATE INDEX IF NOT EXISTS idx_lab_orders_status ON lab_orders(status, lab);
+CREATE INDEX IF NOT EXISTS idx_lab_orders_case ON lab_orders(case_id);
+CREATE INDEX IF NOT EXISTS idx_lab_orders_number ON lab_orders(case_number);
+CREATE TABLE IF NOT EXISTS lab_order_antibodies (
+    order_id    INTEGER NOT NULL,
+    n           INTEGER NOT NULL,          -- 1, 2, … as numbered in the doctor's window
+    antibody_id INTEGER,
+    name        TEXT NOT NULL,
+    PRIMARY KEY (order_id, n)
+);
+CREATE TABLE IF NOT EXISTS lab_log (
+    id       INTEGER PRIMARY KEY AUTOINCREMENT,
+    order_id INTEGER,                      -- NULL: a change of the lists of analyses or antibodies
+    at       TEXT NOT NULL,
+    action   TEXT NOT NULL,
+    user     TEXT,
+    name     TEXT,
+    detail   TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_lab_log_order ON lab_log(order_id);
+"""
+
+
+class LabError(Exception):
+    """A message for the user (Serbian)."""
+
+
+class LabConflict(LabError):
+    """Someone else changed the order since the window showed it."""
+
+
+# ---------------------------------------------------------------- small helpers
+def _now() -> str:
+    return datetime.now().isoformat(timespec="seconds")
+
+
+def natural_key(name: str):
+    """CD3 before CD10 before CD20; case does not matter."""
+    return [int(p) if p.isdigit() else p for p in re.split(r"(\d+)", name.casefold())]
+
+
+def user_labs(user) -> tuple[str, ...]:
+    """Laboratories whose board the user works on: a technician his own (or both), the administrator both."""
+    if user is None:
+        return tuple(LABS)
+    if not user.can("lab_work"):
+        return ()
+    lab = getattr(user, "lab", "") or ""
+    if user.role == "admin" or lab == "both":
+        return tuple(LABS)
+    return (lab,) if lab in LABS else ()
+
+
+def service_label(service) -> str:
+    """An analysis in the doctor's menu, with the laboratory the order goes to: „Histolab · Kalup(i) na uvid”."""
+    return f"{LABS.get(service['lab'], service['lab'])} · {service['name']}"
+
+
+def fmt_dt(iso: str | None, year: bool = True) -> str:
+    if not iso or len(iso) < 16:
+        return ""
+    return f"{iso[8:10]}.{iso[5:7]}.{iso[:4] + '.' if year else ''} {iso[11:16]}"
+
+
+def _levels_word(n: int) -> str:
+    return "nivo" if n % 10 == 1 and n % 100 != 11 else "nivoa"
+
+
+def analysis_text(order, antibodies: bool = True) -> str:
+    """The analysis as written on the card: the name with what the doctor entered."""
+    name = order["service"]
+    kind = order["kind"]
+    if kind == "levels":
+        n = order.get("levels") or 0
+        text = f"{n} {_levels_word(n)}"
+        name = name.replace("n nivoa", text) if "n nivoa" in name else f"{name}: {text}"
+    elif kind == "reserve":
+        r = order.get("reserve") or ""
+        name = name.replace("nnnn/yy", r) if "nnnn/yy" in name else f"{name}: {r}"
+    elif kind == "antibodies" and antibodies:
+        abs_ = order.get("antibodies") or []
+        if abs_:
+            name += ": " + ", ".join(f"{a['n']}. {a['name']}" for a in abs_)
+    return name
+
+
+def eta_text(order, today: str | None = None, relative: bool = True) -> str:
+    """Predicted end as the technician entered it: „tura 2, 26.11.2026.” or „danas u 14:30”. relative=False
+    (the register) always writes the date."""
+    kind = order.get("eta_kind")
+    if not kind:
+        return ""
+    d = order.get("eta_date") or ""
+    day = f"{d[8:10]}.{d[5:7]}.{d[:4]}." if len(d) >= 10 else ""
+    if kind == "round":
+        return ", ".join(p for p in (f"tura {order.get('eta_round')}" if order.get("eta_round") else "", day) if p)
+    word = day
+    if relative:
+        today = today or date.today().isoformat()
+        try:
+            tomorrow = (date.fromisoformat(today) + timedelta(days=1)).isoformat()
+        except ValueError:
+            tomorrow = ""
+        word = "danas" if d == today else "sutra" if d == tomorrow else day
+    return f"{word} u {order.get('eta_time')}" if order.get("eta_time") else word
+
+
+def state_text(order, today: str | None = None) -> str:
+    """One line for the doctor: the state, who and when, the predicted end or the reason."""
+    s = order["status"]
+    if s == "proposed":
+        return f"predlog ({order.get('proposed_name') or order.get('proposed_by') or '?'}) – čeka potvrdu patologa"
+    if s == "ordered":
+        return (f"naručeno {fmt_dt(order.get('ordered_at'), year=False)}"
+                + (", odštampano u laboratoriji" if order.get("printed_at") else ""))
+    if s == "working":
+        eta = eta_text(order, today)
+        return (f"u radu ({order.get('taken_name') or '?'}, "
+                f"od {fmt_dt(order.get('taken_at'), year=False)})"
+                + (f" · predviđeno: {eta}" if eta else " · predviđeno vreme nije upisano"))
+    if s == "done":
+        return f"završeno i predato {fmt_dt(order.get('done_at'), year=False)} ({order.get('done_name') or '?'})"
+    who = f"{order.get('closed_name') or '?'}, {fmt_dt(order.get('closed_at'), year=False)}"
+    if s == "impossible":
+        return f"nije moguće: {order.get('reason') or ''} ({who})"
+    if s == "rejected":
+        return "predlog odbijen" + (f": {order['reason']}" if order.get("reason") else "") + f" ({who})"
+    return f"otkazano ({who})"
+
+
+def order_html(order) -> str:
+    """The paper order for the laboratory's printer: what the yellow card shows, with lines for the technician
+    to write on. Plain HTML that QTextDocument prints."""
+    e = _esc
+    rows = [("PH broj", f"<span style='font-size:20pt'><b>{e(order['case_number'])}</b></span>"),
+            ("ID pacijenta", f"<b>{e(order.get('patient_id') or 'nije upisan')}</b>"),
+            ("Organ", e(order.get("organ") or "–")),
+            ("Patolog", f"<b>{e(order.get('pathologist') or '–')}</b>")]
+    if order.get("block"):
+        rows.append(("Kalup", f"<span style='font-size:14pt'><b>{e(order['block'])}</b></span>"))
+    rows.append(("Analiza", f"<b>{e(analysis_text(order, antibodies=False))}</b>"))
+    abs_ = order.get("antibodies") or []
+    if abs_:
+        per_row = 3                 # long names („Citokeratin AE1/AE3”) stay in one line; 100 fit on the page
+        cells = [f"<td width='33%'>{a['n']}.&nbsp;{e(a['name'])}</td>" for a in abs_]
+        lines = "".join("<tr>" + "".join(cells[i:i + per_row]) + "</tr>" for i in range(0, len(cells), per_row))
+        rows.append((f"Antitela ({len(abs_)})", f"<table width='100%' cellspacing='0' cellpadding='2'>{lines}</table>"))
+    who = e(order.get("ordered_name") or "")
+    if order.get("proposed_name"):
+        who += f" (predložio: {e(order['proposed_name'])})"
+    rows.append(("Naručeno", f"{fmt_dt(order.get('ordered_at'))}{' · ' + who if who else ''}"))
+    body = "".join(f"<tr><td width='24%' valign='top'>{k}:</td><td valign='top'>{v}</td></tr>" for k, v in rows)
+    blank = "_" * 26
+    return (f"<html><body style='font-family: Segoe UI, Arial, sans-serif; font-size:11pt'>"
+            f"<table width='100%'><tr><td><span style='font-size:13pt'><b>Narudžbenica za dodatnu obradu "
+            f"materijala</b></span></td><td align='right'><span style='font-size:13pt'><b>"
+            f"{e(LABS.get(order.get('lab'), order.get('lab') or ''))}</b></span></td></tr></table><hr>"
+            f"<table width='100%' cellspacing='0' cellpadding='4'>{body}</table><hr>"
+            f"<table width='100%' cellpadding='6'><tr><td>Preuzeo: {blank}</td><td>Vreme: {blank}</td></tr>"
+            f"<tr><td>Završio i predao: {blank}</td><td>Vreme: {blank}</td></tr></table>"
+            f"<p style='font-size:8pt; color:#555'>Sinoptik · narudžbenica br. {order.get('id', '')}</p>"
+            f"</body></html>")
+
+
+def may_cancel(user, order) -> bool:
+    """„Otkaži”: whoever ordered or proposed it, the pathologist of the order or the administrator – while the
+    laboratory has not taken the card."""
+    if order["status"] not in ("proposed", "ordered"):
+        return False
+    if user is None or user.role == "admin":
+        return True
+    if order["status"] == "proposed":
+        return user.username == order.get("proposed_by") or user.can("lab_order")
+    return user.can("lab_order") and user.username in (order.get("ordered_by"), order.get("pathologist_user"))
+
+
+class Lab:
+    """The laboratory's register inside the case database (CaseDB.lab)."""
+
+    def __init__(self, conn: sqlite3.Connection):
+        self.conn = conn
+
+    # ---------------------------------------------------------------- set-up
+    def create_tables(self, seed: bool = False) -> None:
+        self.conn.executescript(SCHEMA)
+        if seed and not self.conn.execute("SELECT 1 FROM lab_services LIMIT 1").fetchone():
+            self.conn.executemany(
+                "INSERT INTO lab_services (lab, name, kind, sort) VALUES (?,?,?,?)",
+                [(lab, name, kind, n * 10) for n, (lab, name, kind) in enumerate(SEED_SERVICES, 1)])
+            self.conn.commit()
+
+    def _log(self, order_id, action: str, user, detail: str | None = None) -> None:
+        self.conn.execute("INSERT INTO lab_log (order_id, at, action, user, name, detail) VALUES (?,?,?,?,?,?)",
+                          (order_id, _now(), action, user.username if user else None,
+                           user.display if user else None, detail))
+
+    def stamp(self) -> int:
+        """Changes whenever anything in the register changes – the windows reload only then."""
+        return self.conn.execute("SELECT COALESCE(MAX(id), 0) FROM lab_log").fetchone()[0]
+
+    def history(self, order_id: int) -> list[dict]:
+        return [dict(r) for r in self.conn.execute("SELECT * FROM lab_log WHERE order_id=? ORDER BY id", (order_id,))]
+
+    @staticmethod
+    def _need(user, action: str) -> None:
+        if user is not None and not user.can(action):
+            raise LabError("Ovo nije dozvoljeno za vaš nivo naloga.")
+
+    # ---------------------------------------------------------------- analyses the laboratories offer
+    def services(self, lab: str | None = None, active_only: bool = True) -> list[dict]:
+        """lab: imuno | histo → what that laboratory does; None or both → everything (Imunolab first)."""
+        where, args = [], []
+        if active_only:
+            where.append("active=1")
+        if lab in LABS:
+            where.append("lab=?")
+            args.append(lab)
+        rows = self.conn.execute("SELECT * FROM lab_services" + (" WHERE " + " AND ".join(where) if where else "")
+                                 + " ORDER BY CASE lab WHEN 'imuno' THEN 0 ELSE 1 END, sort, id", args)
+        return [dict(r) for r in rows]
+
+    def service(self, service_id: int) -> dict | None:
+        r = self.conn.execute("SELECT * FROM lab_services WHERE id=?", (service_id,)).fetchone()
+        return dict(r) if r else None
+
+    def add_service(self, name: str, kind: str = "plain", lab: str = "", user=None) -> int:
+        """A laboratory adds an analysis it offers; the doctors see it in their menu at once."""
+        self._need(user, "lab_catalog")
+        name = " ".join(name.split())
+        if not name:
+            raise LabError("Upišite naziv analize.")
+        if kind not in ("plain", "levels", "reserve"):       # the antibody list belongs to Imunohistohemija only
+            raise LabError("Nepoznata vrsta analize.")
+        if lab not in LABS:
+            raise LabError("Izaberite laboratoriju koja radi analizu.")
+        if lab not in user_labs(user):
+            raise LabError("Analizu dodajete samo za svoju laboratoriju.")
+        same = next((r for r in self.conn.execute("SELECT name, active FROM lab_services WHERE lab=?", (lab,))
+                     if r["name"].casefold() == name.casefold()), None)     # NOCASE knows only A–Z, not č š ž
+        if same:
+            raise LabError(f"{LABS[lab]} već ima analizu „{same['name']}”." if same["active"] else
+                           f"{LABS[lab]} već ima analizu „{same['name']}”, uklonjenu iz ponude. Vratite je dugmetom "
+                           "„Vrati u ponudu”.")
+        with self.conn:
+            top = self.conn.execute("SELECT COALESCE(MAX(sort), 0) FROM lab_services").fetchone()[0]
+            cur = self.conn.execute("INSERT INTO lab_services (lab, name, kind, sort) VALUES (?,?,?,?)",
+                                    (lab, name, kind, top + 10))
+            self._log(None, "analiza dodata", user, f"{LABS[lab]}: {name}")
+        return cur.lastrowid
+
+    def set_service_active(self, service_id: int, active: bool, user=None) -> None:
+        self._need(user, "lab_catalog")
+        s = self.service(service_id)
+        if s is None:
+            raise LabError("Analiza više ne postoji.")
+        if s["lab"] not in user_labs(user):
+            raise LabError("Ovu analizu radi druga laboratorija.")
+        with self.conn:
+            self.conn.execute("UPDATE lab_services SET active=? WHERE id=?", (int(active), service_id))
+            self._log(None, "analiza vraćena u ponudu" if active else "analiza uklonjena iz ponude", user,
+                      f"{LABS[s['lab']]}: {s['name']}")
+
+    # ---------------------------------------------------------------- antibodies (Imunolab)
+    def antibodies(self, active_only: bool = True) -> list[dict]:
+        rows = self.conn.execute("SELECT * FROM lab_antibodies" + (" WHERE active=1" if active_only else ""))
+        return sorted((dict(r) for r in rows), key=lambda a: natural_key(a["name"]))
+
+    def _need_antibodies(self, user) -> None:
+        self._need(user, "lab_catalog")
+        if "imuno" not in user_labs(user):
+            raise LabError("Spisak antitela vodi Imunolab.")
+
+    def _antibody_keys(self) -> dict[str, dict]:
+        """Every antibody by its name without letter case. SQLite's NOCASE folds only A–Z, so „ŠOX10” and „šox10”,
+        or „λ” and „Λ”, are the same name only here."""
+        return {r["name"].casefold(): dict(r)
+                for r in self.conn.execute("SELECT id, name, active FROM lab_antibodies")}
+
+    def _add_antibody(self, name: str, user, have: dict | None = None) -> int:
+        """Inside the caller's transaction. An antibody that was taken off the list comes back, as available and
+        under the name it had – the spelling the doctors know. have: _antibody_keys(), when the caller adds many."""
+        have = self._antibody_keys() if have is None else have
+        r = have.get(name.casefold())
+        if r and r["active"]:
+            raise LabError(f"Antitelo „{r['name']}” je već na spisku.")
+        if r:
+            self.conn.execute("UPDATE lab_antibodies SET active=1, available=1 WHERE id=?", (r["id"],))
+            self._log(None, "antitelo vraćeno na spisak", user, r["name"])
+            r["active"] = 1
+            return r["id"]
+        cur = self.conn.execute("INSERT INTO lab_antibodies (name) VALUES (?)", (name,))
+        self._log(None, "antitelo dodato", user, name)
+        have[name.casefold()] = {"id": cur.lastrowid, "name": name, "active": 1}
+        return cur.lastrowid
+
+    def add_antibody(self, name: str, user=None) -> int:
+        self._need_antibodies(user)
+        name = " ".join(name.split())
+        if not name:
+            raise LabError("Upišite naziv antitela.")
+        if len(name) > MAX_NAME:
+            raise LabError(f"Naziv antitela može da ima najviše {MAX_NAME} znakova.")
+        with self.conn:
+            return self._add_antibody(name, user)
+
+    def check_antibody_names(self, names) -> list[tuple[str, str]]:
+        """What adding a list would do, name by name – for the preview of an import. The state is one of:
+        new · listed (already on the list) · removed (was taken off the list, comes back) · long (skipped)."""
+        have = {r["name"].casefold(): r["active"] for r in self.conn.execute("SELECT name, active FROM lab_antibodies")}
+        out, seen = [], set()
+        for raw in names:
+            name = " ".join(str(raw).split())
+            key = name.casefold()
+            if not name or key in seen:
+                continue
+            seen.add(key)
+            out.append((name, "long" if len(name) > MAX_NAME else "new" if key not in have else
+                        "listed" if have[key] else "removed"))
+        return out
+
+    def add_antibody_names(self, names, user=None) -> tuple[list[str], list[str]]:
+        """Adds a whole list (pasted or read from a file) in one step. Returns (added, skipped): names that are
+        already on the list, or too long to be a name, are skipped."""
+        self._need_antibodies(user)
+        added, skipped = [], []
+        with self.conn:                             # one transaction: 300 names over the network in one write
+            have = self._antibody_keys()
+            for name, state in self.check_antibody_names(names):
+                if state in ("new", "removed"):
+                    try:
+                        self._add_antibody(name, user, have)
+                        added.append(have[name.casefold()]["name"])      # a returning one: under its old name
+                        continue
+                    except (LabError, *IntegrityErrors):    # added on another computer a moment ago
+                        pass
+                skipped.append(name)
+        return added, skipped
+
+    def add_antibodies(self, text: str, user=None) -> tuple[list[str], list[str]]:
+        """A pasted list: one antibody per line, or separated by ; or tab – or, when it is all in one line, by
+        commas. Numbering typed in front of a name („1. ER”) is left out. Returns (added, skipped)."""
+        text = text or ""
+        parts = re.split(r"[\n\r;\t]+", text)
+        if len([p for p in parts if p.strip()]) == 1 and "," in text:
+            parts = text.split(",")
+        return self.add_antibody_names([clean_name(p) for p in parts], user)
+
+    def set_available(self, antibody_id: int, available: bool, user=None) -> None:
+        """dostupno ↔ nije trenutno dostupno (reagents used up): the doctors see it greyed and cannot order it."""
+        self._need_antibodies(user)
+        with self.conn:
+            cur = self.conn.execute("UPDATE lab_antibodies SET available=? WHERE id=? AND available!=?",
+                                    (int(available), antibody_id, int(available)))
+            if cur.rowcount:
+                name = self.conn.execute("SELECT name FROM lab_antibodies WHERE id=?", (antibody_id,)).fetchone()[0]
+                self._log(None, "antitelo dostupno" if available else "antitelo nije trenutno dostupno", user, name)
+
+    def set_antibody_active(self, antibody_id: int, active: bool, user=None) -> None:
+        self._need_antibodies(user)
+        with self.conn:
+            cur = self.conn.execute("UPDATE lab_antibodies SET active=? WHERE id=? AND active!=?",
+                                    (int(active), antibody_id, int(active)))
+            if cur.rowcount:
+                name = self.conn.execute("SELECT name FROM lab_antibodies WHERE id=?", (antibody_id,)).fetchone()[0]
+                self._log(None, "antitelo vraćeno na spisak" if active else "antitelo uklonjeno sa spiska", user, name)
+
+    def rename_antibody(self, antibody_id: int, name: str, user=None) -> None:
+        self._need_antibodies(user)
+        name = " ".join(name.split())
+        if not name:
+            raise LabError("Upišite naziv antitela.")
+        if len(name) > MAX_NAME:
+            raise LabError(f"Naziv antitela može da ima najviše {MAX_NAME} znakova.")
+        other = self._antibody_keys().get(name.casefold())
+        if other and other["id"] != antibody_id:
+            raise LabError(f"Antitelo „{other['name']}” je već na spisku." if other["active"] else
+                           f"Antitelo „{other['name']}” postoji među uklonjenima. Uključite „Prikaži uklonjena” i "
+                           "vratite ga na spisak.")
+        with self.conn:
+            old = self.conn.execute("SELECT name FROM lab_antibodies WHERE id=?", (antibody_id,)).fetchone()
+            if old is None:
+                raise LabError("Antitelo više ne postoji.")
+            self.conn.execute("UPDATE lab_antibodies SET name=? WHERE id=?", (name, antibody_id))
+            self._log(None, "antitelo preimenovano", user, f"{old[0]} → {name}")
+
+    # ---------------------------------------------------------------- orders: the doctor's side
+    def _check(self, service: dict, block: str, antibodies, levels, reserve: str) -> tuple:
+        """Validates what the doctor entered for this kind of analysis; returns it normalized."""
+        kind = service["kind"]
+        block = " ".join((block or "").split())
+        reserve = " ".join((reserve or "").split())
+        picked: list[dict] = []
+        if kind == "reserve":
+            if not reserve:
+                raise LabError("Upišite broj slučaja čija se rezerva traži (npr. 1234/26).")
+            levels = None
+        else:
+            reserve = ""
+            if not block:
+                raise LabError("Upišite broj kalupa.")
+        if kind == "levels":
+            try:
+                levels = int(levels)
+            except (TypeError, ValueError):
+                raise LabError("Upišite broj nivoa.") from None
+            if not 1 <= levels <= MAX_LEVELS:
+                raise LabError(f"Broj nivoa je od 1 do {MAX_LEVELS}.")
+        elif kind != "reserve":
+            levels = None
+        if kind == "antibodies":
+            ids = [int(a) for a in antibodies or []]
+            if not ids:
+                raise LabError("Izaberite bar jedno antitelo.")
+            if len(ids) > MAX_ANTIBODIES:
+                raise LabError(f"U jednoj narudžbenici je najviše {MAX_ANTIBODIES} antitela.")
+            known = {a["id"]: a for a in self.antibodies(active_only=False)}
+            for i in ids:
+                a = known.get(i)
+                if a is None or not a["active"]:
+                    raise LabError("Izabrano antitelo više nije na spisku.")
+                if any(p["id"] == i for p in picked):
+                    raise LabError(f"Antitelo „{a['name']}” je izabrano dva puta.")
+                if not a["available"]:
+                    raise LabError(f"Antitelo „{a['name']}” trenutno nije dostupno.")
+                picked.append(a)
+        return block, picked, levels, reserve
+
+    def check(self, service_id: int, *, block: str = "", antibodies=(), levels=None, reserve: str = "") -> None:
+        """Raises LabError when the order could not be sent as it is entered – asked before the doctor is
+        asked how to send it."""
+        s = self.service(service_id)
+        if s is None or not s["active"]:
+            raise LabError("Ova analiza više nije u ponudi laboratorije.")
+        self._check(s, block, antibodies, levels, reserve)
+
+    def _write_antibodies(self, order_id: int, picked: list[dict]) -> None:
+        self.conn.execute("DELETE FROM lab_order_antibodies WHERE order_id=?", (order_id,))
+        self.conn.executemany("INSERT INTO lab_order_antibodies (order_id, n, antibody_id, name) VALUES (?,?,?,?)",
+                              [(order_id, n, a["id"], a["name"]) for n, a in enumerate(picked, 1)])
+
+    def create(self, *, case_number: str, service_id: int, user, case_id: int | None = None, patient_id: str = "",
+               organ: str = "", pathologist: str = "", pathologist_user: str | None = None, block: str = "",
+               antibodies=(), levels=None, reserve: str = "", proposed: bool = False) -> int:
+        """A new order (a pathologist or the administrator) or a proposal (a resident: the laboratory gets it
+        only when a pathologist confirms it)."""
+        self._need(user, "lab_propose" if proposed else "lab_order")
+        case_number = (case_number or "").strip()
+        if not case_number:
+            raise LabError("Slučaj nema broj (PH broj).")
+        s = self.service(service_id)
+        if s is None or not s["active"]:
+            raise LabError("Ova analiza više nije u ponudi laboratorije.")
+        block, picked, levels, reserve = self._check(s, block, antibodies, levels, reserve)
+        now = _now()
+        who = (user.username if user else None, user.display if user else None, now)
+        with self.conn:
+            cur = self.conn.execute(
+                "INSERT INTO lab_orders (case_id, patient_id, case_number, pathologist, pathologist_user, organ, block,"
+                " service_id, service, kind, levels, reserve, lab, status,"
+                " proposed_by, proposed_name, proposed_at, ordered_by, ordered_name, ordered_at)"
+                " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                (case_id, (patient_id or "").strip(), case_number, pathologist, pathologist_user, organ, block,
+                 s["id"], s["name"], s["kind"], levels, reserve or None, s["lab"],
+                 "proposed" if proposed else "ordered",
+                 *(who if proposed else (None, None, None)), *((None, None, None) if proposed else who)))
+            self._write_antibodies(cur.lastrowid, picked)
+            self._log(cur.lastrowid, "predloženo" if proposed else "naručeno", user)
+        return cur.lastrowid
+
+    def _decides(self, user, order: dict) -> bool:
+        """Whether this user decides about a resident's proposal (confirms, changes, rejects it): the administrator,
+        the pathologist the order names, or a pathologist who sees the case it was proposed from."""
+        if user is None or user.can("see_all"):
+            return True
+        if not user.can("lab_order"):
+            return False
+        if (order.get("pathologist_user") or user.username) == user.username:
+            return True
+        if order.get("case_id") is None:
+            return False
+        from .auth import OWNER_COLUMNS
+        return self.conn.execute(
+            f"SELECT 1 FROM cases WHERE id=? AND ({' OR '.join(c + '=?' for c in OWNER_COLUMNS)})",
+            (order["case_id"], *[user.username] * len(OWNER_COLUMNS))).fetchone() is not None
+
+    def update_proposal(self, order_id: int, user, *, block: str = "", antibodies=(), levels=None,
+                        reserve: str = "", expected_rev: int | None = None) -> None:
+        """A proposal can still be changed – by the resident who made it or by the pathologist before he
+        confirms it. The analysis itself stays; for another analysis the proposal is rejected and a new one made.
+        expected_rev: the revision the user was looking at (see confirm)."""
+        o = self.get(order_id)
+        if o is None:
+            raise LabConflict("Predlog više ne postoji.")
+        if user is not None and user.username != o["proposed_by"] and not self._decides(user, o):
+            raise LabError("Predlog menja onaj ko ga je napravio ili patolog slučaja.")
+        s = self.service(o["service_id"]) or {"kind": o["kind"]}
+        block, picked, levels, reserve = self._check(s, block, antibodies, levels, reserve)
+        with self.conn:
+            cur = self.conn.execute("UPDATE lab_orders SET block=?, levels=?, reserve=?, rev=rev+1"
+                                    " WHERE id=? AND status='proposed' AND (? IS NULL OR rev=?)",
+                                    (block, levels, reserve or None, order_id, expected_rev, expected_rev))
+            if cur.rowcount == 0:
+                raise LabConflict(self._changed(order_id))
+            self._write_antibodies(order_id, picked)
+            self._log(order_id, "predlog izmenjen", user)
+
+    def confirm(self, order_id: int, user, pathologist: str = "", pathologist_user: str | None = None,
+                expected_rev: int | None = None) -> None:
+        """A pathologist confirms a resident's proposal: from now on the laboratory sees it. expected_rev: the
+        revision of the proposal he was looking at – if the resident changed it meanwhile on another computer,
+        nothing is sent and LabConflict says so (he confirms what he has seen, not what is there now)."""
+        self._need(user, "lab_order")
+        o = self.get(order_id)
+        if o is None:
+            raise LabConflict("Predlog više ne postoji.")
+        if not self._decides(user, o):
+            raise LabError("Predlog potvrđuje patolog slučaja.")
+        s = self.service(o["service_id"])
+        if s is None or not s["active"]:
+            raise LabError("Ova analiza više nije u ponudi laboratorije.")
+        if o["status"] == "proposed":               # e.g. an antibody ran out since the proposal was made
+            self._check(s, o["block"], [a["antibody_id"] for a in o["antibodies"]], o["levels"], o["reserve"] or "")
+        with self.conn:
+            cur = self.conn.execute(
+                "UPDATE lab_orders SET status='ordered', ordered_by=?, ordered_name=?, ordered_at=?,"
+                " pathologist=COALESCE(NULLIF(?, ''), pathologist), pathologist_user=COALESCE(?, pathologist_user),"
+                " rev=rev+1 WHERE id=? AND status='proposed' AND (? IS NULL OR rev=?)",
+                (user.username if user else None, user.display if user else None, _now(), pathologist,
+                 pathologist_user, order_id, expected_rev, expected_rev))
+            if cur.rowcount == 0:
+                raise LabConflict(self._changed(order_id))
+            self._log(order_id, "predlog potvrđen i naručeno", user)
+
+    def reject(self, order_id: int, user, reason: str = "", expected_rev: int | None = None) -> None:
+        self._need(user, "lab_order")
+        o = self.get(order_id)
+        if o is not None and not self._decides(user, o):
+            raise LabError("Predlog odbija patolog slučaja.")
+        self._close(order_id, user, "rejected", ("proposed",), reason.strip(), "predlog odbijen", expected_rev)
+
+    def cancel(self, order_id: int, user) -> None:
+        """While the laboratory has not taken the card."""
+        o = self.get(order_id)
+        if o is None:
+            raise LabConflict("Narudžbenica više ne postoji.")
+        if o["status"] in ("proposed", "ordered") and not may_cancel(user, o):
+            raise LabError("Narudžbenicu otkazuje onaj ko ju je naručio.")
+        if (o["status"] == "proposed" and user is not None and user.username != o["proposed_by"]
+                and not self._decides(user, o)):
+            raise LabError("Predlog povlači onaj ko ga je napravio ili patolog slučaja.")
+        self._close(order_id, user, "cancelled", ("proposed", "ordered"), "", "otkazano")
+
+    def _close(self, order_id: int, user, status: str, when: tuple, reason: str, action: str,
+               expected_rev: int | None = None, held: tuple[str, list] = ("", [])) -> None:
+        with self.conn:
+            cur = self.conn.execute(
+                f"UPDATE lab_orders SET status=?, closed_by=?, closed_name=?, closed_at=?, reason=?, rev=rev+1"
+                f" WHERE id=? AND status IN ({','.join('?' * len(when))}) AND (? IS NULL OR rev=?){held[0]}",
+                (status, user.username if user else None, user.display if user else None, _now(), reason or None,
+                 order_id, *when, expected_rev, expected_rev, *held[1]))
+            if cur.rowcount == 0:
+                raise LabConflict(self._changed(order_id))
+            self._log(order_id, action, user, reason or None)
+
+    def case_changed(self, case_id: int, *, case_number: str, patient_id: str = "", organ: str = "",
+                     pathologist: str = "", pathologist_user: str | None = None, user=None) -> int:
+        """The case of these orders was saved (inside the caller's transaction). A corrected PH number, patient ID
+        or organ goes to every order of the case, the closed ones too, so that the register never holds one case
+        under two numbers. Another pathologist goes only to the orders that are still open: a closed order keeps
+        the pathologist it was done for. Each changed order gets a line in the log with the old and the new
+        value – that line is also what makes the boards and the strips on other computers read again."""
+        labels = {"case_number": "PH broj", "patient_id": "ID pacijenta", "organ": "organ", "pathologist": "patolog"}
+        rows = self.conn.execute("SELECT id, status, case_number, patient_id, organ, pathologist, pathologist_user"
+                                 " FROM lab_orders WHERE case_id=?", (case_id,)).fetchall()
+        changed = 0
+        for r in rows:
+            new = {"case_number": (case_number or "").strip(), "patient_id": (patient_id or "").strip(),
+                   "organ": organ or ""}
+            if r["status"] in OPEN:
+                if pathologist:
+                    new["pathologist"] = pathologist
+                if pathologist_user:
+                    new["pathologist_user"] = pathologist_user
+            if not new["case_number"]:
+                del new["case_number"]              # a case always has a number; never blank the order's
+            diff = {k: v for k, v in new.items() if (r[k] or "") != v}
+            if not diff:
+                continue
+            self.conn.execute(f"UPDATE lab_orders SET {', '.join(k + '=?' for k in diff)}, rev=rev+1 WHERE id=?",
+                              (*diff.values(), r["id"]))
+            detail = "; ".join(f"{labels[k]}: {r[k] or '–'} → {v or '–'}" for k, v in diff.items() if k in labels)
+            self._log(r["id"], "podaci slučaja ispravljeni", user, detail or None)
+            changed += 1
+        return changed
+
+    def case_deleted(self, case_id: int, user=None) -> int:
+        """The case of these orders is being deleted (inside the caller's transaction): what the laboratory has
+        not taken yet is cancelled; cards in work and finished ones stay in the register as they are."""
+        ids = [r[0] for r in self.conn.execute(
+            "SELECT id FROM lab_orders WHERE case_id=? AND status IN ('proposed', 'ordered')", (case_id,))]
+        for oid in ids:
+            self.conn.execute(
+                "UPDATE lab_orders SET status='cancelled', closed_by=?, closed_name=?, closed_at=?, reason=?,"
+                " rev=rev+1 WHERE id=?", (user.username if user else None, user.display if user else None, _now(),
+                                          "slučaj je obrisan", oid))
+            self._log(oid, "otkazano", user, "slučaj je obrisan")
+        return len(ids)
+
+    def mark_printed(self, order_id: int, user=None) -> None:
+        """The paper order went to the printer of the laboratory the order is addressed to."""
+        with self.conn:
+            self.conn.execute("UPDATE lab_orders SET printed_at=? WHERE id=?", (_now(), order_id))
+            self._log(order_id, "odštampano u laboratoriji", user)
+
+    # ---------------------------------------------------------------- orders: the laboratory's side
+    def take(self, order_id: int, user) -> None:
+        """„Preuzmi”: the yellow card becomes white, with the time and the technician who took it."""
+        self._mine(order_id, user)
+        with self.conn:
+            cur = self.conn.execute(
+                "UPDATE lab_orders SET status='working', taken_by=?, taken_name=?, taken_at=?, rev=rev+1"
+                " WHERE id=? AND status='ordered'",
+                (user.username if user else None, user.display if user else None, _now(), order_id))
+            if cur.rowcount == 0:
+                raise LabConflict(self._changed(order_id))
+            self._log(order_id, "preuzeto", user)
+
+    def _mine(self, order_id: int, user) -> dict:
+        self._need(user, "lab_work")
+        o = self.get(order_id)
+        if o is None:
+            raise LabConflict("Narudžbenica više ne postoji.")
+        if o["lab"] not in user_labs(user):
+            raise LabError("Ova kartica je upućena drugoj laboratoriji.")
+        return o
+
+    @staticmethod
+    def _held(seen: dict | None) -> tuple[str, list]:
+        """A condition for a change of a card in work: it is still held by the technician, and since the time,
+        that the card on the screen showed (seen = the order as it was shown). A card that was given back and
+        taken by a colleague meanwhile is left alone, and the user is told (LabConflict)."""
+        if seen is None:
+            return "", []
+        return " AND taken_by IS ? AND taken_at IS ?", [seen.get("taken_by"), seen.get("taken_at")]
+
+    def set_eta(self, order_id: int, user, *, round_: str = "", day: str = "", time: str = "",
+                seen: dict | None = None) -> None:
+        """Predicted end, while the card is in work. Immunohistochemistry: round (tura) + date; everything else:
+        date (today / tomorrow) + time. All empty: the prediction is removed."""
+        o = self._mine(order_id, user)
+        round_, day, time = (round_ or "").strip(), (day or "").strip(), (time or "").strip()
+        if day:
+            try:
+                date.fromisoformat(day)
+            except ValueError:
+                raise LabError("Datum nije ispravan.") from None
+        if o["kind"] == "antibodies":
+            kind = "round" if (round_ or day) else None
+            if kind and not (round_ and day):
+                raise LabError("Upišite i turu i datum.")
+            time = ""
+        else:
+            kind = "time" if (day or time) else None
+            if kind and not (day and re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", time)):
+                raise LabError("Izaberite dan i upišite vreme (npr. 14:30).")
+            round_ = ""
+        held, held_args = self._held(seen)
+        with self.conn:
+            cur = self.conn.execute(
+                "UPDATE lab_orders SET eta_kind=?, eta_round=?, eta_date=?, eta_time=?, rev=rev+1"
+                f" WHERE id=? AND status='working'{held}",
+                (kind, round_ or None, day or None, time or None, order_id, *held_args))
+            if cur.rowcount == 0:
+                raise LabConflict(self._changed(order_id))
+            self._log(order_id, "predviđeno vreme", user,
+                      eta_text({"eta_kind": kind, "eta_round": round_, "eta_date": day, "eta_time": time},
+                               relative=False) or "uklonjeno")
+
+    def give_back(self, order_id: int, user, seen: dict | None = None) -> None:
+        """„Vrati u naručene”: the card was taken by mistake."""
+        self._mine(order_id, user)
+        held, held_args = self._held(seen)
+        with self.conn:
+            cur = self.conn.execute(
+                "UPDATE lab_orders SET status='ordered', taken_by=NULL, taken_name=NULL,"
+                " taken_at=NULL, eta_kind=NULL, eta_round=NULL, eta_date=NULL, eta_time=NULL, rev=rev+1"
+                f" WHERE id=? AND status='working'{held}", (order_id, *held_args))
+            if cur.rowcount == 0:
+                raise LabConflict(self._changed(order_id))
+            self._log(order_id, "vraćeno u naručene", user)
+
+    def finish(self, order_id: int, user, seen: dict | None = None) -> None:
+        """„Završeno i predato”: the card becomes green, with who finished it and when it was handed over."""
+        self._mine(order_id, user)
+        held, held_args = self._held(seen)
+        with self.conn:
+            cur = self.conn.execute(
+                "UPDATE lab_orders SET status='done', done_by=?, done_name=?, done_at=?, rev=rev+1"
+                f" WHERE id=? AND status='working'{held}",
+                (user.username if user else None, user.display if user else None, _now(), order_id, *held_args))
+            if cur.rowcount == 0:
+                raise LabConflict(self._changed(order_id))
+            self._log(order_id, "završeno i predato", user)
+
+    def impossible(self, order_id: int, user, reason: str, seen: dict | None = None) -> None:
+        """„Nije moguće”: e.g. no tissue left in the block. The reason is mandatory; the pathologist sees it."""
+        self._mine(order_id, user)
+        reason = " ".join((reason or "").split())
+        if not reason:
+            raise LabError("Upišite razlog.")
+        self._close(order_id, user, "impossible", ("working",), reason, "nije moguće", held=self._held(seen))
+
+    def _changed(self, order_id: int) -> str:
+        o = self.get(order_id)
+        if o is None:
+            return "Narudžbenica više ne postoji."
+        if o["status"] == "proposed":               # still a proposal: its content was changed on another computer
+            return ("Predlog je u međuvremenu izmenjen – sada je: " + analysis_text(o)
+                    + (f", kalup {o['block']}" if o.get("block") else "") + ". Pogledajte ga ponovo.")
+        return f"Narudžbenica je u međuvremenu promenjena – sada je: {state_text(o)}."
+
+    # ---------------------------------------------------------------- reading
+    def _rows(self, sql: str, args=()) -> list[dict]:
+        rows = [dict(r) for r in self.conn.execute(sql, args)]
+        if rows:
+            ids = [r["id"] for r in rows]
+            abs_: dict[int, list[dict]] = {}
+            for i in range(0, len(ids), 500):
+                part = ids[i:i + 500]
+                for a in self.conn.execute(
+                        "SELECT order_id, n, antibody_id, name FROM lab_order_antibodies WHERE order_id IN"
+                        f" ({','.join('?' * len(part))}) ORDER BY order_id, n", part):
+                    abs_.setdefault(a["order_id"], []).append(dict(a))
+            for r in rows:
+                r["antibodies"] = abs_.get(r["id"], [])
+        return rows
+
+    def get(self, order_id: int) -> dict | None:
+        rows = self._rows("SELECT * FROM lab_orders WHERE id=?", (order_id,))
+        return rows[0] if rows else None
+
+    def for_case(self, case_id: int | None) -> list[dict]:
+        """Orders of one case for the doctor's window: the open ones first, then the closed, newest first."""
+        if case_id is None:
+            return []
+        return self._rows(
+            "SELECT * FROM lab_orders WHERE case_id=? ORDER BY CASE status WHEN 'proposed' THEN 0 WHEN 'working'"
+            " THEN 1 WHEN 'ordered' THEN 2 ELSE 3 END, id DESC", (case_id,))
+
+    def overview(self, user, own: tuple[str, list] = ("", []), open_only: bool = False,
+                 limit: int = 1000) -> list[dict]:
+        """„Laboratorija” in the doctor's toolbar: the orders of the cases he sees and those he made himself
+        (the administrator: all). own: CaseDB._own(user, "c.") – the condition on the cases table."""
+        where, args = [], []
+        if user is not None and not user.can("see_all"):
+            mine = "o.ordered_by=? OR o.proposed_by=? OR o.pathologist_user=?"
+            args += [user.username] * 3
+            if own[0]:
+                mine += f" OR (c.id IS NOT NULL AND {own[0]})"
+                args += list(own[1])
+            where.append(f"({mine})")
+        if open_only:
+            where.append("o.status IN ('proposed', 'ordered', 'working')")
+        return self._rows(
+            "SELECT o.* FROM lab_orders o LEFT JOIN cases c ON c.id = o.case_id"
+            + (" WHERE " + " AND ".join(where) if where else "")
+            + " ORDER BY CASE o.status WHEN 'proposed' THEN 0 WHEN 'working' THEN 1 WHEN 'ordered' THEN 2 ELSE 3 END,"
+              " o.id DESC LIMIT ?", (*args, limit))
+
+    def waiting(self, user, own: tuple[str, list] = ("", [])) -> int:
+        """Proposals of residents that wait for this pathologist's confirmation (on the cases he sees)."""
+        if user is not None and not user.can("lab_order"):
+            return 0
+        sql = "SELECT COUNT(*) FROM lab_orders o JOIN cases c ON c.id = o.case_id WHERE o.status='proposed'"
+        if user is not None and not user.can("see_all") and own[0]:
+            return self.conn.execute(f"{sql} AND {own[0]}", own[1]).fetchone()[0]
+        return self.conn.execute(sql).fetchone()[0]
+
+    def board(self, lab: str = "both", done_day: str | None = None, done_number: str = "",
+              limit: int = 300) -> dict:
+        """The laboratory's three columns: {"ordered": [...], "working": [...], "done": [...], "total": {...}}.
+        lab: imuno | histo | both. The right column holds what was finished on done_day (today when None), or –
+        when a PH number or a patient ID is given – the finished orders of that case or patient of any day.
+        A column shows at most `limit` cards (the oldest open ones, the last finished ones); "total" says how
+        many there are, so that the board can tell when some are not shown."""
+        labs = tuple(LABS) if lab not in LABS else (lab,)
+        mark = ",".join("?" * len(labs))
+        out: dict = {}
+        total: dict[str, int] = {}
+        for key, order in (("ordered", "ordered_at"), ("working", "taken_at")):
+            out[key] = self._rows(f"SELECT * FROM lab_orders WHERE status=? AND lab IN ({mark})"
+                                  f" ORDER BY {order}, id LIMIT ?", (key, *labs, limit))
+            total[key] = len(out[key]) if len(out[key]) < limit else self.conn.execute(
+                f"SELECT COUNT(*) FROM lab_orders WHERE status=? AND lab IN ({mark})", (key, *labs)).fetchone()[0]
+        closed = "COALESCE(done_at, closed_at)"
+        text = done_number.strip()
+        whole = re.fullmatch(r"0*(\d+)\s*[/_-]\s*(\d+)", text)                # 1234/26, also typed as 1234-26
+        closed_in = f"status IN ('done', 'impossible') AND lab IN ({mark})"
+        if whole:               # a whole PH number is that case only: 1/26 is not 11/26 or 21/26 (0001/26 is)
+            same = re.compile(rf"(?<!\d)0*{whole.group(1)}/{whole.group(2)}(?!\d)")
+            # every card that holds the number is looked at (three short columns), so that newer cards of the
+            # look-alike numbers cannot push this case out; only the cards that are shown are then read whole
+            ids = [r[0] for r in self.conn.execute(
+                f"SELECT id, case_number, patient_id FROM lab_orders WHERE {closed_in}"
+                f" AND (case_number LIKE ? OR patient_id = ?) ORDER BY {closed} DESC, id DESC",
+                (*labs, f"%{whole.group(1)}/{whole.group(2)}%", text))
+                   if r[2] == text or same.search(r[1] or "")]
+            total["done"] = len(ids)
+            ids = ids[:limit]
+            done = self._rows(f"SELECT * FROM lab_orders WHERE id IN ({','.join('?' * len(ids))})"
+                              f" ORDER BY {closed} DESC, id DESC", ids) if ids else []
+        else:
+            if text:
+                cond, args = "(case_number LIKE ? OR patient_id = ?)", [f"%{text}%", text]
+            else:
+                cond, args = f"substr({closed}, 1, 10) = ?", [done_day or date.today().isoformat()]
+            where = f"{closed_in} AND {cond}"
+            done = self._rows(f"SELECT * FROM lab_orders WHERE {where} ORDER BY {closed} DESC, id DESC LIMIT ?",
+                              (*labs, *args, limit))
+            total["done"] = len(done) if len(done) < limit else self.conn.execute(
+                f"SELECT COUNT(*) FROM lab_orders WHERE {where}", (*labs, *args)).fetchone()[0]
+        out["done"] = done
+        out["total"] = total
+        return out
+
+    # ---------------------------------------------------------------- the register (administrator)
+    def registry(self, date_from: str | None = None, date_to: str | None = None) -> tuple[list[str], list[list]]:
+        """One row per order that reached the laboratory, in the order of the specification: patient ID, PH
+        number, pathologist (+ organ, block); a column for every analysis; the data of the card; and the
+        antibodies as columns at the end. Cells are str, int, datetime or None."""
+        where, args = ["ordered_at IS NOT NULL"], []
+        if date_from:
+            where.append("substr(ordered_at, 1, 10) >= ?")
+            args.append(date_from)
+        if date_to:
+            where.append("substr(ordered_at, 1, 10) <= ?")
+            args.append(date_to)
+        orders = self._rows(f"SELECT * FROM lab_orders WHERE {' AND '.join(where)} ORDER BY ordered_at, id", args)
+        services = self.services(active_only=False)
+        used = {a["antibody_id"] for o in orders for a in o["antibodies"]}
+        antibodies = [a for a in self.antibodies(active_only=False) if a["active"] or a["id"] in used]
+        known = {a["id"] for a in antibodies}
+        extra = sorted({a["name"] for o in orders for a in o["antibodies"] if a["antibody_id"] not in known},
+                       key=natural_key)                       # ordered once, the row is gone: keep its name
+        names = [s["name"].casefold() for s in services]          # the same analysis in both laboratories: say which
+        header = (["ID pacijenta", "PH broj", "Patolog", "Organ", "Kalup"]
+                  + [s["name"] + (f" ({LABS[s['lab']]})" if names.count(s["name"].casefold()) > 1 else "")
+                     for s in services]
+                  + ["Naručeno", "Naručio", "Predložio", "Slanje", "Laboratorija", "Preuzeo", "Preuzeto", "Predviđeno",
+                     "Završio", "Završeno i predato", "Stanje", "Razlog", "Zatvorio", "Zatvoreno"]
+                  + [a["name"] for a in antibodies] + extra)
+        rows = []
+        for o in orders:
+            cells: list = [o["patient_id"] or "", o["case_number"], o["pathologist"] or "", o["organ"] or "",
+                           o["block"] or ""]
+            for s in services:
+                if s["id"] != o["service_id"]:
+                    cells.append(None)
+                elif o["kind"] == "levels":
+                    cells.append(o["levels"])
+                elif o["kind"] == "reserve":
+                    cells.append(o["reserve"] or "")
+                elif o["kind"] == "antibodies":
+                    cells.append(len(o["antibodies"]))
+                else:
+                    cells.append(1)
+            cells += [_dt(o["ordered_at"]), o["ordered_name"] or "", o["proposed_name"] or "",
+                      "elektronski i odštampano" if o["printed_at"] else "elektronski", LABS.get(o["lab"], o["lab"]),
+                      o["taken_name"] or "", _dt(o["taken_at"]), eta_text(o, relative=False), o["done_name"] or "",
+                      _dt(o["done_at"]), STATUS.get(o["status"], o["status"]), o["reason"] or "",
+                      o["closed_name"] or "", _dt(o["closed_at"])]       # nije moguće / otkazano: who and when
+            mine = {a["antibody_id"] for a in o["antibodies"]}
+            gone = {a["name"] for a in o["antibodies"] if a["antibody_id"] not in known}
+            cells += [1 if a["id"] in mine else None for a in antibodies] + [1 if n in gone else None for n in extra]
+            rows.append(cells)
+        return header, rows
+
+
+def _dt(iso: str | None):
+    try:
+        return datetime.fromisoformat(iso) if iso else None
+    except ValueError:
+        return None
+
+
+def cell_text(v) -> str:
+    """A register cell as text (the table in the window)."""
+    if v is None:
+        return ""
+    if isinstance(v, datetime):
+        return f"{v:%d.%m.%Y. %H:%M}"
+    return str(v)
+
+
+def registry_to_xlsx(path: str | Path, header: list[str], rows: list[list]) -> None:
+    """The register as an Excel sheet: numbers stay numbers, times stay times, the patient ID stays text."""
+    from openpyxl import Workbook
+    from openpyxl.styles import Alignment, Font
+    from openpyxl.utils import get_column_letter
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "Evidencija laboratorije"
+    ws.append(header)
+    for c in ws[1]:
+        c.font = Font(bold=True)
+        c.alignment = Alignment(vertical="top", wrap_text=True)
+        if isinstance(c.value, str) and c.value.startswith("="):   # an analysis or an antibody named „=…”: a title
+            c.data_type = "s"
+    for r in rows:
+        ws.append(r)
+    for row in ws.iter_rows(min_row=2):
+        for c in row:
+            if isinstance(c.value, datetime):
+                c.number_format = "DD.MM.YYYY HH:MM"
+            elif isinstance(c.value, str):
+                c.number_format = "@"                      # text: a patient ID keeps its leading zeros
+                if c.value.startswith("="):                # a reason or a block typed as „=…” is text, not a formula
+                    c.data_type = "s"
+    ws.freeze_panes = "F2"                                 # patient, PH number, pathologist, organ, block stay
+    for i, h in enumerate(header, 1):
+        longest = max([len(str(h))] + [len(cell_text(r[i - 1])) for r in rows[:300]])
+        ws.column_dimensions[get_column_letter(i)].width = max(6, min(longest + 2, 42))
+    wb.save(path)
+
+
+# ---------------------------------------------------------------- a list read from a file (antibodies)
+IMPORT_SUFFIXES = (".txt", ".csv", ".tsv", ".xlsx", ".xlsm")
+IMPORT_MAX_BYTES = 5_000_000
+HEADER_ROWS = 6                     # a header row is looked for this far down: a title of the list may stand above it
+_HEADER_WORDS = ("antitel", "antibod", "naziv", "name", "marker")        # the title of the column of names
+_TITLE_WORDS = _HEADER_WORDS + ("klon", "clone", "razbla", "dilution", "proizvođač", "proizvodjac", "manufacturer",
+                                "r.br", "r. br", "red.br", "red. br", "redni", "kataloš", "katalos", "catalog",
+                                "napomena")                               # … of any column
+_CAPTION_WORDS = ("spisak", "lista", "popis", "antitela", "antibodies")   # the title of the whole list
+_LETTER = re.compile(r"[^\W\d_]")
+_MARKER = re.compile(r"^\s*(?:\d{1,3}[.)]|[•·*–—-])\s+")                # „1. ”, „2) ”, „- ”, „• ” typed before a name
+
+
+def clean_name(cell) -> str:
+    """A name as it was typed in a list: without the numbering or the bullet in front, spaces tidied."""
+    return " ".join(_MARKER.sub("", str(cell or "")).split())
+
+
+def _decode(raw: bytes) -> str:
+    """A text file as Windows programs write it: UTF-8 (with or without the mark), UTF-16 (Excel's „Unicode
+    tekst”), or the Central European code page of older programs."""
+    if raw.startswith((b"\xff\xfe", b"\xfe\xff")):
+        return raw.decode("utf-16")
+    for enc in ("utf-8-sig", "cp1250"):
+        try:
+            return raw.decode(enc)
+        except UnicodeDecodeError:
+            continue
+    return raw.decode("latin-1")
+
+
+def _cell(v) -> str:
+    if v is None:
+        return ""
+    if isinstance(v, float) and v.is_integer():
+        v = int(v)
+    return " ".join(str(v).split())
+
+
+def _read_xlsx(path: Path, max_rows: int, max_cols: int) -> list[tuple[str, list[list[str]]]]:
+    """Every visible sheet of the workbook: (its name, its rows)."""
+    from openpyxl import load_workbook
+    wb = load_workbook(path, read_only=True, data_only=True)
+    try:
+        return [(ws.title, [[_cell(v) for v in row]
+                            for row in ws.iter_rows(max_row=max_rows, max_col=max_cols, values_only=True)])
+                for ws in wb.worksheets if getattr(ws, "sheet_state", "visible") == "visible"]
+    finally:
+        wb.close()                                  # read-only mode keeps the file open – Windows would lock it
+
+
+def _read_text(path: Path, suffix: str, max_rows: int, max_cols: int) -> list[list[str]]:
+    lines = [ln for ln in _decode(path.read_bytes()).splitlines() if ln.strip()][:max_rows]
+    for delim in ("\t", ";", "," if suffix == ".csv" or len(lines) == 1 else None):   # one line: „ER, PR, HER2”
+        if delim and any(delim in ln for ln in lines):
+            return [[" ".join(c.split()) for c in row[:max_cols]] for row in csv.reader(lines, delimiter=delim)]
+    return [[" ".join(ln.split())] for ln in lines]
+
+
+def read_tables(path: str | Path, max_rows: int = 5000, max_cols: int = 40) -> list[dict]:
+    """The lists in a file: [{"name", "rows"}], rows of text cells. Excel (.xlsx): one per sheet that holds
+    names, "name" is the sheet's. Text (.txt, .csv): one, one row per line, cells split at tabs or semicolons
+    (at commas in a .csv that has neither, and in a list written in a single line)."""
+    path = Path(path)
+    suffix = path.suffix.lower()
+    if suffix == ".xls":
+        raise LabError("Stari Excel format (.xls) se ne čita. U Excelu izaberite „Sačuvaj kao” i tip „Excel radna "
+                       "sveska (.xlsx)”, pa uvezite taj fajl.")
+    if suffix not in IMPORT_SUFFIXES:
+        raise LabError("Spisak se uvozi iz tekstualnog fajla (.txt, .csv) ili iz Excela (.xlsx).")
+    excel = suffix in (".xlsx", ".xlsm")
+    try:
+        if path.stat().st_size > IMPORT_MAX_BYTES:
+            raise LabError("Fajl je prevelik za spisak antitela. Sačuvajte samo list sa spiskom u poseban fajl "
+                           "(.xlsx ili .txt), pa uvezite taj fajl.")
+        sheets = (_read_xlsx(path, max_rows, max_cols) if excel else
+                  [("", _read_text(path, suffix, max_rows, max_cols))])
+    except LabError:
+        raise
+    except FileNotFoundError:
+        raise LabError("Fajl ne postoji – premešten je ili obrisan. Izaberite ga ponovo.") from None
+    except PermissionError:
+        raise LabError("Fajl ne može da se otvori. Ako je otvoren u Excelu, zatvorite ga pa pokušajte "
+                       "ponovo.") from None
+    except OSError as e:                    # the share or the disk is away
+        raise LabError("Fajl trenutno ne može da se pročita (disk ili mreža). Pokušajte ponovo.") from e
+    except Exception as e:  # noqa: BLE001 - a damaged file: say what to do, no traceback and no English
+        raise LabError("Fajl nije ispravna Excel radna sveska. Otvorite ga u Excelu i sačuvajte ponovo kao „Excel "
+                       "radna sveska (.xlsx)”, pa uvezite taj fajl." if excel else
+                       "Fajl ne može da se pročita kao tekst. Sačuvajte spisak kao „Običan tekst (.txt)” ili kao "
+                       "Excel (.xlsx), pa uvezite taj fajl.") from e
+    tables = []
+    for name, rows in sheets:
+        for r in rows:
+            while r and not r[-1]:                  # Excel pads the rows to the width of the sheet
+                r.pop()
+        rows = [r for r in rows if any(r)]
+        if any(_is_name(c) for r in rows for c in r):
+            tables.append({"name": name, "rows": rows})
+    if not tables:
+        raise LabError("U fajlu nema nijednog naziva. Izaberite fajl u kome je spisak antitela – po jedan naziv "
+                       "u redu ili u jednoj koloni.")
+    return tables
+
+
+def best_table(tables: list[dict]) -> int:
+    """The sheet the preview starts with: the one that says it is a list of antibodies (in a column title or in
+    the sheet's name), else one with a titled column of names, else the one with the most names."""
+    def score(t: dict) -> tuple:
+        rows = t["rows"]
+        column, skip = guess_import(rows)
+        head = rows[skip - 1] if skip else []
+        title = head[column].casefold() if column is not None and column < len(head) else ""
+        says = any(w in title or w in t["name"].casefold() for w in ("antitel", "antibod"))
+        return (2 if says else 1 if title else 0, len(names_from(rows, column, skip)))
+    return max(range(len(tables)), key=lambda i: (score(tables[i]), -i))
+
+
+def read_table(path: str | Path, max_rows: int = 5000, max_cols: int = 40) -> list[list[str]]:
+    """The list in a file as rows of text cells – of a workbook with several sheets, the best_table()."""
+    tables = read_tables(path, max_rows, max_cols)
+    return tables[best_table(tables)]["rows"]
+
+
+def _is_name(cell: str) -> bool:
+    return bool(_LETTER.search(cell or ""))         # a row number or a dilution is not a name
+
+
+def _is_title(cell: str, words: tuple = _TITLE_WORDS) -> bool:
+    """A column title – „Antitelo”, „Naziv antitela”, „Klon”, „R.br.”: a few words that start with a title word
+    and hold no digits. „ER (klon SP1)” and „klon 1E2” are data, however they mention a clone."""
+    c = (cell or "").casefold().strip(" .:–-")
+    return (bool(c) and not any(ch.isdigit() for ch in c) and len(c.split()) <= 3
+            and any(c.startswith(w) for w in words))
+
+
+def _is_header(cell: str) -> bool:
+    return _is_title(cell, _HEADER_WORDS)           # the title of the column that holds the names
+
+
+def _is_caption(row: list[str]) -> bool:
+    """The title of the whole list in a row of its own: „Spisak antitela – Imunolab 2026”."""
+    cells = [c for c in row if c]
+    return len(cells) == 1 and cells[0].casefold().startswith(_CAPTION_WORDS)
+
+
+def column_letter(i: int) -> str:
+    s = ""
+    i += 1
+    while i:
+        i, r = divmod(i - 1, 26)
+        s = chr(65 + r) + s
+    return s
+
+
+def text_columns(rows: list[list[str]]) -> list[dict]:
+    """Columns that hold names: [{index, letter, count, first}], in the order of the file."""
+    out = []
+    for i in range(max((len(r) for r in rows), default=0)):
+        cells = [r[i] for r in rows if i < len(r) and _is_name(r[i])]
+        if cells:
+            out.append({"index": i, "letter": column_letter(i), "count": len(cells), "first": cells[0]})
+    return out
+
+
+def guess_import(rows: list[list[str]]) -> tuple[int | None, int]:
+    """(column, skip) to start the preview with: the column that holds the names (None = every cell of the
+    table) and how many rows at the top are titles and are left out. A column whose title says „Antitelo”,
+    „Naziv”… wins – the title is looked for in the first HEADER_ROWS rows, because the name of the whole list
+    often stands above it. A single row is a list written in one line. Otherwise: the first column that is full
+    of text (a column of row numbers is not), below any rows that are titles."""
+    cols = text_columns(rows)
+    if len(rows) > 1:
+        for i, row in enumerate(rows[:HEADER_ROWS]):
+            for c in cols:
+                j = c["index"]
+                if j < len(row) and _is_header(row[j]) and any(_is_name(r[j]) for r in rows[i + 1:] if j < len(r)):
+                    return j, i + 1
+    if len(rows) == 1 or not cols:
+        return None, 0
+    skip = 0
+    for i, row in enumerate(rows[:min(HEADER_ROWS, len(rows) - 1)]):      # „Klon”, „Razblaženje”… or a caption
+        if _is_caption(row) or any(_is_title(cell) for cell in row):
+            skip = i + 1
+    cols = text_columns(rows[skip:]) or cols
+    most = max(c["count"] for c in cols)
+    return next(c["index"] for c in cols if c["count"] * 2 >= most), skip
+
+
+def names_from(rows: list[list[str]], column: int | None = None, skip: int = 0,
+               commas: bool = False) -> list[str]:
+    """The names in one column (or, column None, in every cell, row by row). skip: that many rows at the top
+    are titles and are left out. Numbering typed in front of a name („1. ER”) is left out too. commas: a cell
+    may hold several names separated by commas („ER, PR, HER2”)."""
+    out, seen = [], set()
+    for r in rows[int(skip):]:
+        for cell in (r if column is None else r[column:column + 1]):
+            for part in (cell.split(",") if commas else (cell,)):
+                name = clean_name(part)
+                if _is_name(name) and name.casefold() not in seen:
+                    seen.add(name.casefold())
+                    out.append(name)
+    return out
