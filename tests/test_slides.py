@@ -640,3 +640,84 @@ def test_tesseract_dropped_slash_is_put_back():
     second = lambda line: ocr._slash("1500126" if "/" in str(line) else "000007")   # 15001/26: out of range
     r = S.read_label(b"x", a, second)
     assert r.second and r.case_b is None and r.decided() == (None, None, False)
+
+
+# ---------------------------------------------------------------- v0.39.1: spaces never matter, EXT nnnnn/yy
+
+@pytest.mark.parametrize("line", ["10926/26", "10926 /26", "10926/ 26", "10926   /   26", "10 926 / 26",
+                                  "1 0 9 2 6/2 6", "O10926 / 26", "10926 - 26", "2 10926/26"])
+def test_spaces_in_case_number_do_not_matter(line):
+    assert S.parse_label_text([line, "000002"]) == ("10926/26", "000002", False)
+
+
+@pytest.mark.parametrize("line", ["EXT 10926/26", "EXT10926 / 26", "0EXT 10926/26", "OEXT   10926 /  26",
+                                  "E XT 10 926/26"])
+def test_ext_in_front_indexes_the_case_number(line):
+    assert S.parse_label_text([line, "000001"]) == ("10926/26", "EXT1", False)
+    assert S.parse_label_text([line]) == ("10926/26", "EXT", False)
+    assert S.describe_code("EXT") == "EXT" and S.clean_code("0EXT") == "EXT"
+
+
+def test_digits_are_never_joined_across_lines():
+    assert S.parse_label_text(["10926", "/26"]) == (None, None, False)
+    assert S.parse_label_text(["10926/26 000002"]) == ("10926/26", "000002", False)
+    assert S.parse_label_text(["000002 10926/26"])[0] == "10926/26"
+
+
+def test_rapidocr_boxes_on_one_line_are_joined():
+    from sinoptik import ocr
+    boxes = [(10, 100, 200, 160, "10926", 0.9), (230, 104, 300, 158, "/26", 0.8),    # one printed line …
+             (20, 220, 200, 270, "000002", 0.9), (5, 0, 60, 20, "x", 0.9)]           # … and two others
+    rows = ocr.same_line_groups(boxes)
+    assert [" ".join(b[4] for b in r) for r in rows] == ["x", "10926 /26", "000002"]
+    import numpy as np
+    line = ocr._crop_line(np.zeros((300, 400, 3), np.uint8), rows[1])
+    assert line.text == "10926 /26" and line.score == 0.8 and line.crop.shape[1] > 290
+    assert S.parse_label_text([ln for ln in ["x", line.text, "000002"]])[:2] == ("10926/26", "000002")
+
+
+def test_tesseract_slash_repair_ignores_spaces_and_keeps_ext():
+    from sinoptik import ocr
+    assert ocr._slash("10 926 26") == "10926/26" and ocr._slash("EXT 1092626") == "EXT 10926/26"
+    assert S.parse_label_text([ocr._slash("0EXT1092626"), "000001"]) == ("10926/26", "EXT1", False)
+    assert set("EXT") <= set(ocr.EXT_CASE_CHARS)
+
+
+def test_both_engines_agree_whatever_the_spacing():
+    r = S.read_label(b"x", _a(["10926 /26", "000002"]),
+                     _b({"10926 /26": "10926/ 26", "000002": "000002"}))
+    assert r.decided() == ("10926/26", "000002", False)
+
+
+def test_stored_readings_are_worked_out_again_on_start():
+    conn = sqlite3.connect(":memory:")
+    idx = S.SlideIndex(conn)
+    rows = [("slide-2026-11-26T10-00-00-R1-S1", "926/26", "000002", "10 926/26\n000002", None, "ocr"),
+            ("slide-2026-11-26T10-01-00-R1-S1", None, None, "10926 /26\n000003", "10926/ 26\n000003", "none"),
+            ("slide-2026-11-26T10-02-00-R1-S1", None, None, "EXT 10926/26\n000001", "EXT 10926/26\n000001", "none"),
+            ("slide-2026-11-26T10-03-00-R1-S1", "123/26", None, "10926 /26", None, "manual"),
+            ("slide-2026-11-26T10-04-00-R1-S1", None, None, "10926 /26", "10928/26", "none"),
+            ("slide-2026-11-26T10-05-00-R1-S1", "10926/26", "000009", "", None, "ocr")]
+    with conn:
+        for f, case, code, text, text_b, src in rows:
+            conn.execute("INSERT INTO slide_index (folder, case_number, code, source, ocr_text, ocr_text_b, "
+                         "updated_at) VALUES (?,?,?,?,?,?,'x')", (f, case, code, src, text, text_b))
+    idx = S.SlideIndex(conn)
+    got = {sl.folder[-12:-9]: (sl.case_number, sl.code, sl.source) for sl in idx._rows("1")}
+    assert got["-00"] == ("10926/26", "000002", "ocr")         # was 926/26
+    assert got["-01"] == ("10926/26", "000003", "ocr")         # was in Nerazvrstani
+    assert got["-02"] == ("10926/26", "EXT1", "ocr")
+    assert got["-03"] == ("123/26", None, "manual")            # by hand: never touched
+    assert got["-04"] == (None, None, "none")                  # the engines really disagree
+    assert got["-05"] == ("10926/26", "000009", "ocr")         # nothing stored to read again: kept
+
+
+def test_ocr_reads_spaced_label():
+    from sinoptik import ocr
+    if not ocr.available():
+        pytest.skip("rapidocr nije instaliran")
+    for text in ("10926   /   26\n000002", "EXT   10926 / 26\n000001"):
+        r = S.read_label(_jpeg(text, (1711, 1281)), ocr.read_label_lines, ocr.second_engine())
+        assert r.case == "10926/26", (text, r)
+        if r.second:
+            assert r.case_b == "10926/26", (text, r)
