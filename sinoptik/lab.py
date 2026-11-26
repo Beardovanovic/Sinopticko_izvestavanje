@@ -21,6 +21,8 @@ from html import escape as _esc
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
+from .storage import IntegrityErrors
+
 LABS = {"imuno": "Imunolab", "histo": "Histolab"}
 LAB_CHOICES = {"imuno": "Imunolab", "histo": "Histolab", "both": "Imunolab i Histolab"}
 # what the doctor enters with the analysis
@@ -330,8 +332,12 @@ class Lab:
             raise LabError("Izaberite laboratoriju koja radi analizu.")
         if lab not in user_labs(user):
             raise LabError("Analizu dodajete samo za svoju laboratoriju.")
-        if self.conn.execute("SELECT 1 FROM lab_services WHERE lab=? AND name=?", (lab, name)).fetchone():
-            raise LabError(f"{LABS[lab]} već ima analizu „{name}”.")
+        same = next((r for r in self.conn.execute("SELECT name, active FROM lab_services WHERE lab=?", (lab,))
+                     if r["name"].casefold() == name.casefold()), None)     # NOCASE knows only A–Z, not č š ž
+        if same:
+            raise LabError(f"{LABS[lab]} već ima analizu „{same['name']}”." if same["active"] else
+                           f"{LABS[lab]} već ima analizu „{same['name']}”, uklonjenu iz ponude. Vratite je dugmetom "
+                           "„Vrati u ponudu”.")
         with self.conn:
             top = self.conn.execute("SELECT COALESCE(MAX(sort), 0) FROM lab_services").fetchone()[0]
             cur = self.conn.execute("INSERT INTO lab_services (lab, name, kind, sort) VALUES (?,?,?,?)",
@@ -361,17 +367,27 @@ class Lab:
         if "imuno" not in user_labs(user):
             raise LabError("Spisak antitela vodi Imunolab.")
 
-    def _add_antibody(self, name: str, user) -> int:
-        """Inside the caller's transaction. A name that was taken off the list comes back, as available."""
-        r = self.conn.execute("SELECT id, active FROM lab_antibodies WHERE name=?", (name,)).fetchone()
+    def _antibody_keys(self) -> dict[str, dict]:
+        """Every antibody by its name without letter case. SQLite's NOCASE folds only A–Z, so „ŠOX10” and „šox10”,
+        or „λ” and „Λ”, are the same name only here."""
+        return {r["name"].casefold(): dict(r)
+                for r in self.conn.execute("SELECT id, name, active FROM lab_antibodies")}
+
+    def _add_antibody(self, name: str, user, have: dict | None = None) -> int:
+        """Inside the caller's transaction. An antibody that was taken off the list comes back, as available and
+        under the name it had – the spelling the doctors know. have: _antibody_keys(), when the caller adds many."""
+        have = self._antibody_keys() if have is None else have
+        r = have.get(name.casefold())
         if r and r["active"]:
-            raise LabError(f"Antitelo „{name}” je već na spisku.")
+            raise LabError(f"Antitelo „{r['name']}” je već na spisku.")
         if r:
-            self.conn.execute("UPDATE lab_antibodies SET active=1, available=1, name=? WHERE id=?", (name, r["id"]))
-            self._log(None, "antitelo vraćeno na spisak", user, name)
+            self.conn.execute("UPDATE lab_antibodies SET active=1, available=1 WHERE id=?", (r["id"],))
+            self._log(None, "antitelo vraćeno na spisak", user, r["name"])
+            r["active"] = 1
             return r["id"]
         cur = self.conn.execute("INSERT INTO lab_antibodies (name) VALUES (?)", (name,))
         self._log(None, "antitelo dodato", user, name)
+        have[name.casefold()] = {"id": cur.lastrowid, "name": name, "active": 1}
         return cur.lastrowid
 
     def add_antibody(self, name: str, user=None) -> int:
@@ -405,20 +421,26 @@ class Lab:
         self._need_antibodies(user)
         added, skipped = [], []
         with self.conn:                             # one transaction: 300 names over the network in one write
+            have = self._antibody_keys()
             for name, state in self.check_antibody_names(names):
                 if state in ("new", "removed"):
                     try:
-                        self._add_antibody(name, user)
-                        added.append(name)
+                        self._add_antibody(name, user, have)
+                        added.append(have[name.casefold()]["name"])      # a returning one: under its old name
                         continue
-                    except (LabError, sqlite3.IntegrityError):   # e.g. the same name in another letter case
+                    except (LabError, *IntegrityErrors):    # added on another computer a moment ago
                         pass
                 skipped.append(name)
         return added, skipped
 
     def add_antibodies(self, text: str, user=None) -> tuple[list[str], list[str]]:
-        """A pasted list, one antibody per line (or separated by ; or tab). Returns (added, skipped)."""
-        return self.add_antibody_names(re.split(r"[\n\r;\t]+", text or ""), user)
+        """A pasted list: one antibody per line, or separated by ; or tab – or, when it is all in one line, by
+        commas. Numbering typed in front of a name („1. ER”) is left out. Returns (added, skipped)."""
+        text = text or ""
+        parts = re.split(r"[\n\r;\t]+", text)
+        if len([p for p in parts if p.strip()]) == 1 and "," in text:
+            parts = text.split(",")
+        return self.add_antibody_names([clean_name(p) for p in parts], user)
 
     def set_available(self, antibody_id: int, available: bool, user=None) -> None:
         """dostupno ↔ nije trenutno dostupno (reagents used up): the doctors see it greyed and cannot order it."""
@@ -444,9 +466,13 @@ class Lab:
         name = " ".join(name.split())
         if not name:
             raise LabError("Upišite naziv antitela.")
-        other = self.conn.execute("SELECT id FROM lab_antibodies WHERE name=? AND id!=?", (name, antibody_id)).fetchone()
-        if other:
-            raise LabError(f"Antitelo „{name}” je već na spisku.")
+        if len(name) > MAX_NAME:
+            raise LabError(f"Naziv antitela može da ima najviše {MAX_NAME} znakova.")
+        other = self._antibody_keys().get(name.casefold())
+        if other and other["id"] != antibody_id:
+            raise LabError(f"Antitelo „{other['name']}” je već na spisku." if other["active"] else
+                           f"Antitelo „{other['name']}” postoji među uklonjenima. Uključite „Prikaži uklonjena” i "
+                           "vratite ga na spisak.")
         with self.conn:
             old = self.conn.execute("SELECT name FROM lab_antibodies WHERE id=?", (antibody_id,)).fetchone()
             if old is None:
@@ -622,13 +648,13 @@ class Lab:
         self._close(order_id, user, "cancelled", ("proposed", "ordered"), "", "otkazano")
 
     def _close(self, order_id: int, user, status: str, when: tuple, reason: str, action: str,
-               expected_rev: int | None = None) -> None:
+               expected_rev: int | None = None, held: tuple[str, list] = ("", [])) -> None:
         with self.conn:
             cur = self.conn.execute(
                 f"UPDATE lab_orders SET status=?, closed_by=?, closed_name=?, closed_at=?, reason=?, rev=rev+1"
-                f" WHERE id=? AND status IN ({','.join('?' * len(when))}) AND (? IS NULL OR rev=?)",
+                f" WHERE id=? AND status IN ({','.join('?' * len(when))}) AND (? IS NULL OR rev=?){held[0]}",
                 (status, user.username if user else None, user.display if user else None, _now(), reason or None,
-                 order_id, *when, expected_rev, expected_rev))
+                 order_id, *when, expected_rev, expected_rev, *held[1]))
             if cur.rowcount == 0:
                 raise LabConflict(self._changed(order_id))
             self._log(order_id, action, user, reason or None)
@@ -705,7 +731,17 @@ class Lab:
             raise LabError("Ova kartica je upućena drugoj laboratoriji.")
         return o
 
-    def set_eta(self, order_id: int, user, *, round_: str = "", day: str = "", time: str = "") -> None:
+    @staticmethod
+    def _held(seen: dict | None) -> tuple[str, list]:
+        """A condition for a change of a card in work: it is still held by the technician, and since the time,
+        that the card on the screen showed (seen = the order as it was shown). A card that was given back and
+        taken by a colleague meanwhile is left alone, and the user is told (LabConflict)."""
+        if seen is None:
+            return "", []
+        return " AND taken_by IS ? AND taken_at IS ?", [seen.get("taken_by"), seen.get("taken_at")]
+
+    def set_eta(self, order_id: int, user, *, round_: str = "", day: str = "", time: str = "",
+                seen: dict | None = None) -> None:
         """Predicted end, while the card is in work. Immunohistochemistry: round (tura) + date; everything else:
         date (today / tomorrow) + time. All empty: the prediction is removed."""
         o = self._mine(order_id, user)
@@ -725,47 +761,51 @@ class Lab:
             if kind and not (day and re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", time)):
                 raise LabError("Izaberite dan i upišite vreme (npr. 14:30).")
             round_ = ""
+        held, held_args = self._held(seen)
         with self.conn:
             cur = self.conn.execute(
                 "UPDATE lab_orders SET eta_kind=?, eta_round=?, eta_date=?, eta_time=?, rev=rev+1"
-                " WHERE id=? AND status='working'", (kind, round_ or None, day or None, time or None, order_id))
+                f" WHERE id=? AND status='working'{held}",
+                (kind, round_ or None, day or None, time or None, order_id, *held_args))
             if cur.rowcount == 0:
                 raise LabConflict(self._changed(order_id))
             self._log(order_id, "predviđeno vreme", user,
                       eta_text({"eta_kind": kind, "eta_round": round_, "eta_date": day, "eta_time": time},
                                relative=False) or "uklonjeno")
 
-    def give_back(self, order_id: int, user) -> None:
+    def give_back(self, order_id: int, user, seen: dict | None = None) -> None:
         """„Vrati u naručene”: the card was taken by mistake."""
         self._mine(order_id, user)
+        held, held_args = self._held(seen)
         with self.conn:
             cur = self.conn.execute(
                 "UPDATE lab_orders SET status='ordered', taken_by=NULL, taken_name=NULL,"
                 " taken_at=NULL, eta_kind=NULL, eta_round=NULL, eta_date=NULL, eta_time=NULL, rev=rev+1"
-                " WHERE id=? AND status='working'", (order_id,))
+                f" WHERE id=? AND status='working'{held}", (order_id, *held_args))
             if cur.rowcount == 0:
                 raise LabConflict(self._changed(order_id))
             self._log(order_id, "vraćeno u naručene", user)
 
-    def finish(self, order_id: int, user) -> None:
+    def finish(self, order_id: int, user, seen: dict | None = None) -> None:
         """„Završeno i predato”: the card becomes green, with who finished it and when it was handed over."""
         self._mine(order_id, user)
+        held, held_args = self._held(seen)
         with self.conn:
             cur = self.conn.execute(
                 "UPDATE lab_orders SET status='done', done_by=?, done_name=?, done_at=?, rev=rev+1"
-                " WHERE id=? AND status='working'",
-                (user.username if user else None, user.display if user else None, _now(), order_id))
+                f" WHERE id=? AND status='working'{held}",
+                (user.username if user else None, user.display if user else None, _now(), order_id, *held_args))
             if cur.rowcount == 0:
                 raise LabConflict(self._changed(order_id))
             self._log(order_id, "završeno i predato", user)
 
-    def impossible(self, order_id: int, user, reason: str) -> None:
+    def impossible(self, order_id: int, user, reason: str, seen: dict | None = None) -> None:
         """„Nije moguće”: e.g. no tissue left in the block. The reason is mandatory; the pathologist sees it."""
         self._mine(order_id, user)
         reason = " ".join((reason or "").split())
         if not reason:
             raise LabError("Upišite razlog.")
-        self._close(order_id, user, "impossible", ("working",), reason, "nije moguće")
+        self._close(order_id, user, "impossible", ("working",), reason, "nije moguće", held=self._held(seen))
 
     def _changed(self, order_id: int) -> str:
         o = self.get(order_id)
@@ -834,18 +874,21 @@ class Lab:
         return self.conn.execute(sql).fetchone()[0]
 
     def board(self, lab: str = "both", done_day: str | None = None, done_number: str = "",
-              limit: int = 300) -> dict[str, list[dict]]:
-        """The laboratory's three columns. lab: imuno | histo | both. The right column holds what was finished on
-        done_day (today when None), or – when a PH number or a patient ID is given – the finished orders of that
-        case or patient of any day."""
+              limit: int = 300) -> dict:
+        """The laboratory's three columns: {"ordered": [...], "working": [...], "done": [...], "total": {...}}.
+        lab: imuno | histo | both. The right column holds what was finished on done_day (today when None), or –
+        when a PH number or a patient ID is given – the finished orders of that case or patient of any day.
+        A column shows at most `limit` cards (the oldest open ones, the last finished ones); "total" says how
+        many there are, so that the board can tell when some are not shown."""
         labs = tuple(LABS) if lab not in LABS else (lab,)
         mark = ",".join("?" * len(labs))
-        out = {
-            "ordered": self._rows(f"SELECT * FROM lab_orders WHERE status='ordered' AND lab IN ({mark})"
-                                  " ORDER BY ordered_at, id LIMIT ?", (*labs, limit)),
-            "working": self._rows(f"SELECT * FROM lab_orders WHERE status='working' AND lab IN ({mark})"
-                                  " ORDER BY taken_at, id LIMIT ?", (*labs, limit)),
-        }
+        out: dict = {}
+        total: dict[str, int] = {}
+        for key, order in (("ordered", "ordered_at"), ("working", "taken_at")):
+            out[key] = self._rows(f"SELECT * FROM lab_orders WHERE status=? AND lab IN ({mark})"
+                                  f" ORDER BY {order}, id LIMIT ?", (key, *labs, limit))
+            total[key] = len(out[key]) if len(out[key]) < limit else self.conn.execute(
+                f"SELECT COUNT(*) FROM lab_orders WHERE status=? AND lab IN ({mark})", (key, *labs)).fetchone()[0]
         closed = "COALESCE(done_at, closed_at)"
         text = done_number.strip()
         whole = re.fullmatch(r"0*(\d+)\s*[/_-]\s*(\d+)", text)                # 1234/26, also typed as 1234-26
@@ -855,13 +898,19 @@ class Lab:
             cond, args = "(case_number LIKE ? OR patient_id = ?)", [f"%{text}%", text]
         else:
             cond, args = f"substr({closed}, 1, 10) = ?", [done_day or date.today().isoformat()]
-        done = self._rows(
-            f"SELECT * FROM lab_orders WHERE status IN ('done', 'impossible') AND lab IN ({mark}) AND {cond}"
-            f" ORDER BY {closed} DESC, id DESC LIMIT ?", (*labs, *args, limit * 20 if whole else limit))
+        where = f"status IN ('done', 'impossible') AND lab IN ({mark}) AND {cond}"
+        done = self._rows(f"SELECT * FROM lab_orders WHERE {where} ORDER BY {closed} DESC, id DESC LIMIT ?",
+                          (*labs, *args, limit * 20 if whole else limit))
         if whole:               # a whole PH number is that case only: 1/26 is not 11/26 or 21/26 (0001/26 is)
             same = re.compile(rf"(?<!\d)0*{whole.group(1)}/{whole.group(2)}(?!\d)")
-            done = [o for o in done if o["patient_id"] == text or same.search(o["case_number"] or "")][:limit]
+            done = [o for o in done if o["patient_id"] == text or same.search(o["case_number"] or "")]
+            total["done"] = len(done)
+            done = done[:limit]
+        else:
+            total["done"] = len(done) if len(done) < limit else self.conn.execute(
+                f"SELECT COUNT(*) FROM lab_orders WHERE {where}", (*labs, *args)).fetchone()[0]
         out["done"] = done
+        out["total"] = total
         return out
 
     # ---------------------------------------------------------------- the register (administrator)
@@ -965,10 +1014,19 @@ def registry_to_xlsx(path: str | Path, header: list[str], rows: list[list]) -> N
 # ---------------------------------------------------------------- a list read from a file (antibodies)
 IMPORT_SUFFIXES = (".txt", ".csv", ".tsv", ".xlsx", ".xlsm")
 IMPORT_MAX_BYTES = 5_000_000
+HEADER_ROWS = 6                     # a header row is looked for this far down: a title of the list may stand above it
 _HEADER_WORDS = ("antitel", "antibod", "naziv", "name", "marker")        # the title of the column of names
 _TITLE_WORDS = _HEADER_WORDS + ("klon", "clone", "razbla", "dilution", "proizvođač", "proizvodjac", "manufacturer",
-                                "r.br", "redni", "kataloš", "katalos", "catalog", "napomena")   # … of any column
+                                "r.br", "r. br", "red.br", "red. br", "redni", "kataloš", "katalos", "catalog",
+                                "napomena")                               # … of any column
+_CAPTION_WORDS = ("spisak", "lista", "popis", "antitela", "antibodies")   # the title of the whole list
 _LETTER = re.compile(r"[^\W\d_]")
+_MARKER = re.compile(r"^\s*(?:\d{1,3}[.)]|[•·*–—-])\s+")                # „1. ”, „2) ”, „- ”, „• ” typed before a name
+
+
+def clean_name(cell) -> str:
+    """A name as it was typed in a list: without the numbering or the bullet in front, spaces tidied."""
+    return " ".join(_MARKER.sub("", str(cell or "")).split())
 
 
 def _decode(raw: bytes) -> str:
@@ -992,31 +1050,30 @@ def _cell(v) -> str:
     return " ".join(str(v).split())
 
 
-def _read_xlsx(path: Path, max_rows: int, max_cols: int) -> list[list[str]]:
+def _read_xlsx(path: Path, max_rows: int, max_cols: int) -> list[tuple[str, list[list[str]]]]:
+    """Every visible sheet of the workbook: (its name, its rows)."""
     from openpyxl import load_workbook
     wb = load_workbook(path, read_only=True, data_only=True)
     try:
-        for ws in wb.worksheets:                    # the first sheet that has something in it
-            rows = [[_cell(v) for v in row]
-                    for row in ws.iter_rows(max_row=max_rows, max_col=max_cols, values_only=True)]
-            if any(any(r) for r in rows):
-                return rows
-        return []
+        return [(ws.title, [[_cell(v) for v in row]
+                            for row in ws.iter_rows(max_row=max_rows, max_col=max_cols, values_only=True)])
+                for ws in wb.worksheets if getattr(ws, "sheet_state", "visible") == "visible"]
     finally:
         wb.close()                                  # read-only mode keeps the file open – Windows would lock it
 
 
 def _read_text(path: Path, suffix: str, max_rows: int, max_cols: int) -> list[list[str]]:
     lines = [ln for ln in _decode(path.read_bytes()).splitlines() if ln.strip()][:max_rows]
-    for delim in ("\t", ";", "," if suffix == ".csv" else None):
+    for delim in ("\t", ";", "," if suffix == ".csv" or len(lines) == 1 else None):   # one line: „ER, PR, HER2”
         if delim and any(delim in ln for ln in lines):
             return [[" ".join(c.split()) for c in row[:max_cols]] for row in csv.reader(lines, delimiter=delim)]
     return [[" ".join(ln.split())] for ln in lines]
 
 
-def read_table(path: str | Path, max_rows: int = 5000, max_cols: int = 40) -> list[list[str]]:
-    """The list in a file, as rows of text cells. Excel (.xlsx): the first sheet that has something in it. Text
-    (.txt, .csv): one row per line, cells split at tabs or semicolons (a .csv that has neither: at commas)."""
+def read_tables(path: str | Path, max_rows: int = 5000, max_cols: int = 40) -> list[dict]:
+    """The lists in a file: [{"name", "rows"}], rows of text cells. Excel (.xlsx): one per sheet that holds
+    names, "name" is the sheet's. Text (.txt, .csv): one, one row per line, cells split at tabs or semicolons
+    (at commas in a .csv that has neither, and in a list written in a single line)."""
     path = Path(path)
     suffix = path.suffix.lower()
     if suffix == ".xls":
@@ -1024,31 +1081,78 @@ def read_table(path: str | Path, max_rows: int = 5000, max_cols: int = 40) -> li
                        "sveska (.xlsx)”, pa uvezite taj fajl.")
     if suffix not in IMPORT_SUFFIXES:
         raise LabError("Spisak se uvozi iz tekstualnog fajla (.txt, .csv) ili iz Excela (.xlsx).")
+    excel = suffix in (".xlsx", ".xlsm")
     try:
         if path.stat().st_size > IMPORT_MAX_BYTES:
             raise LabError("Fajl je prevelik za spisak antitela.")
-        rows = (_read_xlsx if suffix in (".xlsx", ".xlsm") else
-                lambda p, r, c: _read_text(p, suffix, r, c))(path, max_rows, max_cols)
+        sheets = (_read_xlsx(path, max_rows, max_cols) if excel else
+                  [("", _read_text(path, suffix, max_rows, max_cols))])
     except LabError:
         raise
-    except Exception as e:  # noqa: BLE001 - a damaged, locked or missing file: say so, no traceback
-        raise LabError(f"Fajl ne može da se pročita: {e}") from e
-    for r in rows:
-        while r and not r[-1]:                      # Excel pads the rows to the width of the sheet
-            r.pop()
-    rows = [r for r in rows if any(r)]
-    if not any(_is_name(c) for r in rows for c in r):
+    except FileNotFoundError:
+        raise LabError("Fajl ne postoji – premešten je ili obrisan.") from None
+    except PermissionError:
+        raise LabError("Fajl ne može da se otvori. Ako je otvoren u Excelu, zatvorite ga pa pokušajte "
+                       "ponovo.") from None
+    except OSError as e:                    # the share or the disk is away
+        raise LabError("Fajl trenutno ne može da se pročita (disk ili mreža). Pokušajte ponovo.") from e
+    except Exception as e:  # noqa: BLE001 - a damaged file: say what to do, no traceback and no English
+        raise LabError("Fajl nije ispravna Excel radna sveska. Otvorite ga u Excelu i sačuvajte ponovo kao „Excel "
+                       "radna sveska (.xlsx)”, pa uvezite taj fajl." if excel else
+                       "Fajl ne može da se pročita kao tekst. Sačuvajte spisak kao „Običan tekst (.txt)” ili kao "
+                       "Excel (.xlsx), pa uvezite taj fajl.") from e
+    tables = []
+    for name, rows in sheets:
+        for r in rows:
+            while r and not r[-1]:                  # Excel pads the rows to the width of the sheet
+                r.pop()
+        rows = [r for r in rows if any(r)]
+        if any(_is_name(c) for r in rows for c in r):
+            tables.append({"name": name, "rows": rows})
+    if not tables:
         raise LabError("U fajlu nema nijednog naziva.")
-    return rows
+    return tables
+
+
+def best_table(tables: list[dict]) -> int:
+    """The sheet the preview starts with: the one that says it is a list of antibodies (in a column title or in
+    the sheet's name), else one with a titled column of names, else the one with the most names."""
+    def score(t: dict) -> tuple:
+        rows = t["rows"]
+        column, skip = guess_import(rows)
+        head = rows[skip - 1] if skip else []
+        title = head[column].casefold() if column is not None and column < len(head) else ""
+        says = any(w in title or w in t["name"].casefold() for w in ("antitel", "antibod"))
+        return (2 if says else 1 if title else 0, len(names_from(rows, column, skip)))
+    return max(range(len(tables)), key=lambda i: (score(tables[i]), -i))
+
+
+def read_table(path: str | Path, max_rows: int = 5000, max_cols: int = 40) -> list[list[str]]:
+    """The list in a file as rows of text cells – of a workbook with several sheets, the best_table()."""
+    tables = read_tables(path, max_rows, max_cols)
+    return tables[best_table(tables)]["rows"]
 
 
 def _is_name(cell: str) -> bool:
     return bool(_LETTER.search(cell or ""))         # a row number or a dilution is not a name
 
 
+def _is_title(cell: str, words: tuple = _TITLE_WORDS) -> bool:
+    """A column title – „Antitelo”, „Naziv antitela”, „Klon”, „R.br.”: a few words that start with a title word
+    and hold no digits. „ER (klon SP1)” and „klon 1E2” are data, however they mention a clone."""
+    c = (cell or "").casefold().strip(" .:–-")
+    return (bool(c) and not any(ch.isdigit() for ch in c) and len(c.split()) <= 3
+            and any(c.startswith(w) for w in words))
+
+
 def _is_header(cell: str) -> bool:
-    c = (cell or "").casefold()
-    return any(w in c for w in _HEADER_WORDS)
+    return _is_title(cell, _HEADER_WORDS)           # the title of the column that holds the names
+
+
+def _is_caption(row: list[str]) -> bool:
+    """The title of the whole list in a row of its own: „Spisak antitela – Imunolab 2026”."""
+    cells = [c for c in row if c]
+    return len(cells) == 1 and cells[0].casefold().startswith(_CAPTION_WORDS)
 
 
 def column_letter(i: int) -> str:
@@ -1070,28 +1174,41 @@ def text_columns(rows: list[list[str]]) -> list[dict]:
     return out
 
 
-def guess_import(rows: list[list[str]]) -> tuple[int | None, bool]:
-    """(column, header) to start the preview with. column None = every cell of the table. A column whose first
-    cell says „Antitelo”, „Naziv”… wins; a single row is a list written in one line; otherwise the first column
-    that is full of text (a column of row numbers with only a title in it is not)."""
+def guess_import(rows: list[list[str]]) -> tuple[int | None, int]:
+    """(column, skip) to start the preview with: the column that holds the names (None = every cell of the
+    table) and how many rows at the top are titles and are left out. A column whose title says „Antitelo”,
+    „Naziv”… wins – the title is looked for in the first HEADER_ROWS rows, because the name of the whole list
+    often stands above it. A single row is a list written in one line. Otherwise: the first column that is full
+    of text (a column of row numbers is not), below any rows that are titles."""
     cols = text_columns(rows)
     if len(rows) > 1:
-        for c in cols:
-            if _is_header(rows[0][c["index"]] if c["index"] < len(rows[0]) else ""):
-                return c["index"], True
+        for i, row in enumerate(rows[:HEADER_ROWS]):
+            for c in cols:
+                j = c["index"]
+                if j < len(row) and _is_header(row[j]) and any(_is_name(r[j]) for r in rows[i + 1:] if j < len(r)):
+                    return j, i + 1
     if len(rows) == 1 or not cols:
-        return None, False
+        return None, 0
+    skip = 0
+    for i, row in enumerate(rows[:min(HEADER_ROWS, len(rows) - 1)]):      # „Klon”, „Razblaženje”… or a caption
+        if _is_caption(row) or any(_is_title(cell) for cell in row):
+            skip = i + 1
+    cols = text_columns(rows[skip:]) or cols
     most = max(c["count"] for c in cols)
-    titled = any(w in cell.casefold() for cell in rows[0] for w in _TITLE_WORDS)   # „Klon”, „Razblaženje”…
-    return next(c["index"] for c in cols if c["count"] * 2 >= most), titled
+    return next(c["index"] for c in cols if c["count"] * 2 >= most), skip
 
 
-def names_from(rows: list[list[str]], column: int | None = None, header: bool = False) -> list[str]:
-    """The names in one column (or, column None, in every cell, row by row); a header row is left out."""
+def names_from(rows: list[list[str]], column: int | None = None, skip: int = 0,
+               commas: bool = False) -> list[str]:
+    """The names in one column (or, column None, in every cell, row by row). skip: that many rows at the top
+    are titles and are left out. Numbering typed in front of a name („1. ER”) is left out too. commas: a cell
+    may hold several names separated by commas („ER, PR, HER2”)."""
     out, seen = [], set()
-    for r in rows[1:] if header else rows:
+    for r in rows[int(skip):]:
         for cell in (r if column is None else r[column:column + 1]):
-            if _is_name(cell) and cell.casefold() not in seen:
-                seen.add(cell.casefold())
-                out.append(cell)
+            for part in (cell.split(",") if commas else (cell,)):
+                name = clean_name(part)
+                if _is_name(name) and name.casefold() not in seen:
+                    seen.add(name.casefold())
+                    out.append(name)
     return out

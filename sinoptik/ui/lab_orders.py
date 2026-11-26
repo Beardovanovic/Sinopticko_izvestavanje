@@ -21,7 +21,9 @@ from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QComboBox, QComplet
                                QTableWidget, QTableWidgetItem, QToolButton, QVBoxLayout, QWidget)
 
 from .. import lab as L
+from .. import storage
 from ..auth import sees_case
+from .lab_window import DB_AWAY, PlainDialog
 
 REFRESH_MS = 20_000
 PRINTER_KEYS = {"imuno": "lab_printer_imuno", "histo": "lab_printer_histo"}    # db.setting and QSettings
@@ -89,12 +91,20 @@ def print_order(order: dict, name: str = "", printer=None) -> None:
     print_html(L.order_html(order), name, printer)
 
 
-def ask_send(parent, lab: str, name: str, settings=None) -> str | None:
-    """The question at sending: only electronically, or also on the laboratory's printer.
-    Returns "electronic", "print" or None (not sent)."""
+def order_summary(case_number: str, analysis: str, block: str = "") -> str:
+    """What is about to be sent, confirmed or cancelled – in the question the doctor answers."""
+    if len(analysis) > 320:                          # 100 antibodies do not fit a question
+        analysis = analysis[:320].rsplit(",", 1)[0] + " …"
+    return f"Slučaj {case_number or '?'} · {analysis}" + (f" · kalup {block}" if block else "")
+
+
+def ask_send(parent, lab: str, name: str, settings=None, what: str = "") -> str | None:
+    """The question at sending: only electronically, or also on the laboratory's printer. what: the order in a
+    line (order_summary), so that the doctor sees what goes. Returns "electronic", "print" or None (not sent)."""
     ready = printer_ready(name)
     box = QMessageBox(QMessageBox.Question, "Slanje narudžbenice",
-                      f"Narudžbenica ide u {L.LABS[lab]}. Kako je šaljete?", parent=parent)
+                      (what + "\n\n" if what else "") + f"Narudžbenica ide u {L.LABS[lab]}. Kako je šaljete?",
+                      parent=parent)
     electronic = box.addButton("Samo elektronski", QMessageBox.AcceptRole)
     paper = box.addButton(f"Elektronski i odštampaj {IN_LAB[lab]}", QMessageBox.AcceptRole)
     box.addButton("Odustani", QMessageBox.RejectRole)
@@ -130,8 +140,23 @@ class LabDesk:
     def say(self, text: str) -> None:
         self.win.statusBar().showMessage(text, 7000)
 
-    def choice(self, lab: str) -> str | None:
-        return ask_send(self.win, lab, printer_name(self.db, self.settings, lab), self.settings)
+    def run(self, fn, *args, **kw) -> tuple[bool, object]:
+        """A change in the register: (True, its result), or (False, None) after the user was told why not – the
+        register refused it, or the database is away for a moment (another computer is writing, the share)."""
+        try:
+            return True, fn(*args, **kw)
+        except L.LabError as e:
+            self.warn(str(e))
+        except storage.Errors:
+            self.warn(DB_AWAY)
+        return False, None
+
+    def choice(self, lab: str, what: str = "") -> str | None:
+        try:
+            name = printer_name(self.db, self.settings, lab)
+        except storage.Errors:
+            name = ""                                # the question still comes; sending says if the base is away
+        return ask_send(self.win, lab, name, self.settings, what)
 
     def print(self, order_id: int) -> bool:
         """The paper order on the printer of the laboratory the order is addressed to."""
@@ -149,41 +174,36 @@ class LabDesk:
 
     def confirm(self, order: dict) -> bool:
         """A pathologist confirms a resident's proposal – from then on it is with the laboratory."""
-        choice = self.choice(order["lab"])
+        choice = self.choice(order["lab"], order_summary(order["case_number"], L.analysis_text(order),
+                                                         order.get("block") or ""))
         if choice is None:
             return False
         mine = self.user is not None and self.user.role == "pathologist"
-        try:                # expected_rev: he confirms the proposal as he sees it, not as it was changed meanwhile
-            self.db.lab.confirm(order["id"], self.user, self.user.display if mine else "",
-                                self.user.username if mine else None, expected_rev=order.get("rev"))
-        except L.LabError as e:
-            self.warn(str(e))
+        # expected_rev: he confirms the proposal as he sees it, not as it was changed meanwhile
+        if not self.run(self.db.lab.confirm, order["id"], self.user, self.user.display if mine else "",
+                        self.user.username if mine else None, expected_rev=order.get("rev"))[0]:
             return False
         printed = choice == "print" and self.print(order["id"])
         self.say(f"Predlog je potvrđen i poslat u {L.LABS[order['lab']]}" + (", i odštampan." if printed else "."))
         return True
 
     def reject(self, order: dict) -> bool:
+        what = order_summary(order["case_number"], L.analysis_text(order), order.get("block") or "")
         reason, ok = QInputDialog.getText(self.win, "Odbij predlog",
-                                          "Razlog (vidi ga lekar koji je predložio), može i prazno:")
+                                          f"{what}\n\nRazlog (vidi ga lekar koji je predložio), može i prazno:")
         if not ok:
             return False
-        try:
-            self.db.lab.reject(order["id"], self.user, reason, expected_rev=order.get("rev"))
-        except L.LabError as e:
-            self.warn(str(e))
+        if not self.run(self.db.lab.reject, order["id"], self.user, reason, expected_rev=order.get("rev"))[0]:
             return False
         self.say("Predlog je odbijen.")
         return True
 
     def cancel(self, order: dict) -> bool:
         what = "predlog" if order["status"] == "proposed" else "narudžbenicu"
-        if QMessageBox.question(self.win, "Otkaži", f"Otkazati {what}: {L.analysis_text(order)}?") != QMessageBox.Yes:
+        text = order_summary(order["case_number"], L.analysis_text(order), order.get("block") or "")
+        if QMessageBox.question(self.win, "Otkaži", f"Otkazati {what}?\n\n{text}") != QMessageBox.Yes:
             return False
-        try:
-            self.db.lab.cancel(order["id"], self.user)
-        except L.LabError as e:
-            self.warn(str(e))
+        if not self.run(self.db.lab.cancel, order["id"], self.user)[0]:
             return False
         self.say("Otkazano.")
         return True
@@ -230,13 +250,26 @@ class AntibodyGrid(QWidget):
         self.add(focus=False)
 
     # --- the list
+    @staticmethod
+    def _signature(items: list[dict]) -> list[tuple]:
+        return [(a["id"], a["name"], bool(a["available"])) for a in items]
+
     def set_antibodies(self, antibodies: list[dict]) -> None:
-        """A fresh list from the register; what is already chosen stays chosen."""
-        keep = [self._id(c) for _n, c in self.rows]
-        self.items = [dict(a) for a in antibodies]
+        """A fresh list from the register. Nothing happens when the list is the same as before. Otherwise: what is
+        chosen stays chosen, what is being typed stays as typed, and an antibody that the laboratory took off the
+        list stays in its menu by name – sending then says that it is not on the list, instead of dropping it."""
+        new = [dict(a) for a in antibodies]
+        if self._signature(new) == self._signature(self.items):
+            return
+        keep = []
+        for _n, c in self.rows:
+            a = self._known(c)
+            keep.append((a["id"] if a else None, a["name"] if a else c.currentText(),
+                         c.lineEdit().cursorPosition()))
+        self.items = new
         for _n, c in self.rows:
             c.blockSignals(True)
-        self.model.clear()
+        self.model.clear()                           # this empties the text of every menu; it is put back below
         for a in self.items:
             it = QStandardItem(a["name"] if a["available"] else a["name"] + self.SUFFIX)
             it.setData(a["id"], Qt.UserRole)
@@ -244,48 +277,53 @@ class AntibodyGrid(QWidget):
                 it.setFlags(Qt.NoItemFlags)
                 it.setForeground(QBrush(QColor("#9aa3ad")))
             self.model.appendRow(it)
-        for (_n, c), aid in zip(self.rows, keep):
-            self._set(c, aid)
+        for (_n, c), (aid, text, cursor) in zip(self.rows, keep):
+            self._set(c, aid, text)
+            if c.currentIndex() < 0:
+                c.lineEdit().setCursorPosition(cursor)
             c.blockSignals(False)
 
     def _index(self, antibody_id) -> int:
         return next((i for i, a in enumerate(self.items) if a["id"] == antibody_id), -1)
 
-    def _set(self, combo: QComboBox, antibody_id) -> None:
+    def _set(self, combo: QComboBox, antibody_id, text: str = "") -> None:
+        """Shows an antibody of the list in a menu; one that is not on the list (any more): `text` as it is."""
         i = self._index(antibody_id) if antibody_id is not None else -1
         combo.setCurrentIndex(i)
         if i < 0:
-            combo.setEditText("")
+            combo.setEditText(text)
+
+    def _text(self, combo: QComboBox) -> str:
+        return " ".join(combo.currentText().replace(self.SUFFIX, "").split())
 
     def _find(self, combo: QComboBox) -> dict | None:
-        """The antibody the text of a menu means: its name, or the only available one that contains the text."""
-        text = " ".join(combo.currentText().replace(self.SUFFIX, "").split())
+        """The antibody a menu holds: the one whose whole name is its text, letter case aside. A part of a name
+        is not a choice – „CD5” typed for an antibody that is not on the list must never become „CD56”."""
+        text = self._text(combo)
         if not text:
             return None
         key = text.casefold()
-        exact = [a for a in self.items if a["name"].casefold() == key]
-        if exact:
-            return exact[0]
-        part = [a for a in self.items if key in a["name"].casefold()]
-        usable = [a for a in part if a["available"]]
-        if len(usable) == 1:
-            return usable[0]
-        if len(part) == 1:                           # the only match is out of reagents: picked() says so
-            return part[0]
-        if len(part) > 1:
-            raise L.LabError(f"„{text}” odgovara više antitela ({', '.join(a['name'] for a in part[:4])}"
-                             f"{' …' if len(part) > 4 else ''}). Izaberite jedno iz menija.")
-        raise L.LabError(f"„{text}” nije na spisku antitela. Izaberite antitelo iz menija.")
+        for a in self.items:
+            if a["name"].casefold() == key:
+                return a
+        near = [a["name"] for a in self.items if key in a["name"].casefold()]
+        raise L.LabError(f"„{text}” nije na spisku antitela."
+                         + (f" Slični nazivi: {', '.join(near[:4])}{' …' if len(near) > 4 else ''}." if near else "")
+                         + " Izaberite antitelo iz menija.")
 
-    def _id(self, combo: QComboBox):
+    def _known(self, combo: QComboBox) -> dict | None:
         try:
-            a = self._find(combo)
+            return self._find(combo)
         except L.LabError:
             return None
+
+    def _id(self, combo: QComboBox):
+        a = self._known(combo)
         return a["id"] if a else None
 
     def _settle(self, combo: QComboBox) -> None:
-        """Typed „ki” and left the field: the menu shows „Ki-67” when that is the only match."""
+        """Typed „ki-67” and left the field: the menu shows the name as the list writes it, „Ki-67”. Text that
+        is not a whole name stays as typed, and sending says that it is not on the list."""
         aid = self._id(combo)
         if aid is not None and self._index(aid) != combo.currentIndex():
             combo.setCurrentIndex(self._index(aid))
@@ -369,13 +407,18 @@ class AntibodyGrid(QWidget):
             out.append(a["id"])
         return out
 
-    def set_picked(self, ids: list[int]) -> None:
+    def set_picked(self, picked: list) -> None:
+        """Fills the menus: with ids, or with the antibodies of an order ({antibody_id, name}). One that is no
+        longer on the list is shown by its name, so that saving says so instead of leaving it out."""
         self.reset()
-        for i, aid in enumerate(ids):
+        for i, item in enumerate(picked):
             c = self.rows[0][1] if i == 0 else self.add(focus=False)
             if c is None:
                 break
-            self._set(c, aid)
+            if isinstance(item, dict):
+                self._set(c, item.get("antibody_id"), item.get("name") or "")
+            else:
+                self._set(c, item)
 
 
 # ---------------------------------------------------------------- the strip under the toolbar
@@ -515,6 +558,8 @@ class LabOrderPanel(QFrame):
             services = self.db.lab.services()
         except Exception:  # noqa: BLE001 - the share is away for a moment: the old menu stays
             return
+        if services == [d for d in (self.service.itemData(i) for i in range(self.service.count())) if d]:
+            return
         keep = (self.service.currentData() or {}).get("id")
         self.service.blockSignals(True)
         self.service.clear()
@@ -575,7 +620,7 @@ class LabOrderPanel(QFrame):
                 "reserve": self.reserve.text() if kind == "reserve" else ""}
 
     def reset_form(self):
-        self.editing = None
+        was_editing, self.editing = self.editing is not None, None
         self.back_btn.hide()
         self.service.setEnabled(True)
         self.block.clear()
@@ -584,6 +629,15 @@ class LabOrderPanel(QFrame):
         self.grid.reset()
         self.service.setCurrentIndex(0)
         self._service_changed()
+        if was_editing:
+            self._fill_track()                       # the proposal's row gets its buttons back
+
+    def _summary(self, s: dict, fields: dict, case_number: str) -> str:
+        """The order as it is about to go, for the question at sending."""
+        names = {a["id"]: a["name"] for a in self.grid.items}
+        order = {"service": s["name"], "kind": s["kind"], "levels": fields["levels"], "reserve": fields["reserve"],
+                 "antibodies": [{"n": i, "name": names.get(a, "?")} for i, a in enumerate(fields["antibodies"], 1)]}
+        return order_summary(case_number, L.analysis_text(order), " ".join((fields["block"] or "").split()))
 
     # ------------------------------------------------------------------ sending
     def send(self):
@@ -592,19 +646,16 @@ class LabOrderPanel(QFrame):
             return
         try:
             fields = self._fields(s)
-            self.db.lab.check(s["id"], **fields)
-        except L.LabError as e:
+        except L.LabError as e:                      # e.g. text in a menu that is not an antibody of the list
             self.desk.warn(str(e))
-            if s["kind"] == "antibodies":
-                self._load_antibodies()
+            return
+        if not self.desk.run(self.db.lab.check, s["id"], **fields)[0]:
+            self._reload_lists()                     # an antibody ran out or left the list a moment ago
             return
         if self.editing is not None:
-            try:
-                self.db.lab.update_proposal(self.editing["id"], self.user, expected_rev=self.editing.get("rev"),
-                                            **fields)
-            except L.LabError as e:
-                self.desk.warn(str(e))
-            else:
+            done = self.desk.run(self.db.lab.update_proposal, self.editing["id"], self.user,
+                                 expected_rev=self.editing.get("rev"), **fields)[0]
+            if done:
                 self.desk.say("Predlog je izmenjen.")
             self.reset_form()
             self.reload(force=True)
@@ -616,17 +667,17 @@ class LabOrderPanel(QFrame):
             self.desk.warn("Izaberite patologa u polju „Patolog” i sačuvajte slučaj. Predlog potvrđuje patolog "
                            "kome je slučaj dodeljen.")
             return
-        choice = "electronic" if self.proposes else self.desk.choice(s["lab"])
+        choice = "electronic" if self.proposes else self.desk.choice(
+            s["lab"], self._summary(s, fields, info["case_number"]))
         if choice is None:
             return
-        try:
-            oid = self.db.lab.create(case_number=info["case_number"], service_id=s["id"], user=self.user,
-                                     case_id=info["case_id"], patient_id=info["patient_id"], organ=info["organ"],
-                                     pathologist=info["pathologist"], pathologist_user=info["pathologist_user"],
-                                     proposed=self.proposes, **fields)
-        except L.LabError as e:
-            self.desk.warn(str(e))
-            self._load_services()
+        done, oid = self.desk.run(
+            self.db.lab.create, case_number=info["case_number"], service_id=s["id"], user=self.user,
+            case_id=info["case_id"], patient_id=info["patient_id"], organ=info["organ"],
+            pathologist=info["pathologist"], pathologist_user=info["pathologist_user"], proposed=self.proposes,
+            **fields)
+        if not done:
+            self._reload_lists()
             return
         printed = choice == "print" and self.desk.print(oid)
         if self.proposes:
@@ -654,8 +705,9 @@ class LabOrderPanel(QFrame):
         self.reserve.setText(order.get("reserve") or "")
         self._service_changed()
         if order["kind"] == "antibodies":
-            self.grid.set_picked([a["antibody_id"] for a in order.get("antibodies") or []])
+            self.grid.set_picked(order.get("antibodies") or [])
         self.back_btn.show()
+        self._fill_track()                           # the row of this proposal waits without its buttons
 
     def stop_editing(self):
         self.reset_form()
@@ -694,15 +746,18 @@ class LabOrderPanel(QFrame):
 
     def _reload_lists(self):
         """What the laboratory offers now: a new analysis or antibody, one that is out of reagents. What is
-        chosen in the strip stays chosen; an analysis that is no longer offered leaves the menu."""
+        chosen or being typed in the strip stays; an analysis that is no longer offered leaves the menu."""
         before = (self.service.currentData() or {}).get("id")
         self._load_services()
         s = self.service.currentData()
         if (s or {}).get("id") != before:
             if self.editing is not None:              # the analysis of the proposal being changed is gone
                 self.reset_form()
+                self.desk.warn("Analiza predloga koji ste menjali više nije u ponudi laboratorije, pa izmena nije "
+                               "sačuvana. Predlog povucite ili odbijte.")
             else:
                 self._service_changed()
+                self.desk.say("Analiza koju ste izabrali više nije u ponudi laboratorije.")
         elif s and s["kind"] == "antibodies":
             self._load_antibodies()
 
@@ -749,7 +804,12 @@ class LabOrderPanel(QFrame):
             h.addWidget(b, 0, Qt.AlignTop)
 
         u = self.user
-        if o["status"] == "proposed":
+        if self.editing is not None and o["id"] == self.editing["id"]:
+            # no „Potvrdi i pošalji” beside a change that is not saved yet: it would send the old version
+            note = QLabel("u izmeni – sačuvajte je ili odustanite")
+            note.setObjectName("hint")
+            h.addWidget(note, 0, Qt.AlignTop)
+        elif o["status"] == "proposed":
             if u is None or u.can("lab_order"):
                 button("Potvrdi i pošalji", self._confirm, "Predlog ide laboratoriji kao vaša narudžbenica")
                 button("Izmeni", self.edit)
@@ -762,8 +822,6 @@ class LabOrderPanel(QFrame):
         return w
 
     def _after(self, done: bool):
-        if self.editing is not None:
-            self.reset_form()
         self.reload(force=True)
 
     def _confirm(self, o: dict):
@@ -785,7 +843,7 @@ def _antibody_tail(o: dict) -> str:
 
 
 # ---------------------------------------------------------------- „Laboratorija” in the toolbar
-class LabOverviewDialog(QDialog):
+class LabOverviewDialog(PlainDialog):
     """All orders of the signed-in doctor (the administrator: of everyone), the open ones first."""
     COLUMNS = ("PH broj", "ID pacijenta", "Laboratorija", "Analiza", "Kalup", "Stanje", "Naručio")
 
@@ -857,16 +915,21 @@ class LabOverviewDialog(QDialog):
             self._all = self.db.lab.overview(self.user, self.db._own(self.user, "c."),
                                              open_only=self.open_only.isChecked())
             self._stamp = stamp
-        except Exception as e:  # noqa: BLE001
-            self.count.setText(f"Baza trenutno nije dostupna: {e}")
+        except Exception:  # noqa: BLE001 - the share is away for a moment: the next tick reads again
+            self.count.setText("Baza trenutno nije dostupna.")
             return
         self._fill()
 
     def _fill(self):
+        """Shows the orders that pass the filter. The order that was selected stays selected; when it is no
+        longer in the list nothing is selected – the buttons must never act on a row the user did not choose."""
         q = self.filter.text().strip().casefold()
         keep = (self._selected() or {}).get("id")
         self._rows = [o for o in self._all
                       if not q or q in (o["case_number"] or "").casefold() or q == (o["patient_id"] or "").casefold()]
+        self.table.blockSignals(True)
+        self.table.clearSelection()
+        self.table.setCurrentCell(-1, -1)
         self.table.setRowCount(len(self._rows))
         for i, o in enumerate(self._rows):
             cells = (o["case_number"], o["patient_id"] or "", L.LABS.get(o["lab"], o["lab"]), L.analysis_text(o),
@@ -880,6 +943,7 @@ class LabOverviewDialog(QDialog):
                 self.table.setItem(i, j, it)
             if o["id"] == keep:
                 self.table.selectRow(i)
+        self.table.blockSignals(False)
         waiting = sum(1 for o in self._rows if o["status"] == "proposed")
         self.count.setText(f"Narudžbenica: {len(self._rows)}" + (f" · čeka potvrdu: {waiting}" if waiting else ""))
         self._selection()
@@ -907,7 +971,12 @@ class LabOverviewDialog(QDialog):
         o = self._selected()
         if o is None or o["case_id"] is None:
             return
-        c = self.db.get(o["case_id"])
+        try:
+            c = self.db.get(o["case_id"])
+        except storage.Errors:
+            QMessageBox.information(self, self.windowTitle(), "Baza trenutno nije dostupna. Pokušajte ponovo za "
+                                                              "nekoliko trenutaka.")
+            return
         if c is None:
             QMessageBox.information(self, self.windowTitle(), "Ovaj slučaj je obrisan.")
             return
@@ -919,7 +988,7 @@ class LabOverviewDialog(QDialog):
 
 
 # ---------------------------------------------------------------- the register (administrator)
-class LabRegistryDialog(QDialog):
+class LabRegistryDialog(PlainDialog):
     """The laboratory register for a period: one row per order, as it is exported to Excel."""
 
     def __init__(self, db, parent=None):
@@ -969,8 +1038,8 @@ class LabRegistryDialog(QDialog):
     def reload(self):
         try:
             self.header, self.rows = self.db.lab.registry(*self.period())
-        except Exception as e:  # noqa: BLE001
-            self.count.setText(f"Baza trenutno nije dostupna: {e}")
+        except Exception:  # noqa: BLE001 - the share is away for a moment
+            self.count.setText("   Baza trenutno nije dostupna. Promenite period ili otvorite evidenciju ponovo.")
             return
         self.table.setColumnCount(len(self.header))
         self.table.setHorizontalHeaderLabels(self.header)

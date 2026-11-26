@@ -19,15 +19,18 @@ from PySide6.QtGui import QAction, QKeySequence
 from PySide6.QtWidgets import (QAbstractItemView, QApplication, QCheckBox, QComboBox, QDateEdit, QDialog,
                                QDialogButtonBox, QFileDialog, QFormLayout, QFrame, QHBoxLayout, QHeaderView,
                                QInputDialog, QLabel, QLineEdit, QMainWindow, QMenu, QMessageBox, QPushButton,
-                               QRadioButton, QScrollArea, QSizePolicy, QTableWidget, QTableWidgetItem, QTimeEdit,
-                               QToolBar, QToolButton, QVBoxLayout, QWidget)
+                               QRadioButton, QScrollArea, QSizePolicy, QSpinBox, QTableWidget, QTableWidgetItem,
+                               QTimeEdit, QToolBar, QToolButton, QVBoxLayout, QWidget)
 
 from .. import __version__
 from .. import lab as L
+from .. import storage
 from ..auth import AUTO_LOCK_MINUTES, User
 from .auth_dialogs import ChangePasswordDialog, LoginDialog
 
 REFRESH_MS = 20_000
+DB_AWAY = "Baza trenutno nije dostupna, pa izmena nije sačuvana. Pokušajte ponovo za nekoliko trenutaka."
+LOCKED = "Tabla je zaključana posle neaktivnosti. Kartice se i dalje osvežavaju, a za rad se prijavite."
 STYLE = """
 QFrame#labCard { border: 1px solid #b9c2cc; border-radius: 6px; background: #ffffff; }
 QFrame#labCard[state="ordered"] { background: #fff2a8; border-color: #d9bf45; }
@@ -45,6 +48,31 @@ QLabel#labEta[missing="true"] { font-weight: normal; color: #8a4b00; }
 COLUMNS = (("ordered", "Naručene", "Nema naručenih analiza."),
            ("working", "U radu", "Nijedna kartica nije u radu."),
            ("done", "Završeni preanalitički procesi", "Nema završenih za izabrani dan."))
+
+
+class PlainDialog(QDialog):
+    """A dialog in which Enter presses a button only when that button has the focus (the button then handles
+    the key itself). Qt gives every dialog a default button, so Enter in a search field would press it – and
+    mark an antibody as unavailable, open another case, or start an import before the preview was read."""
+
+    def keyPressEvent(self, e):
+        if e.key() in (Qt.Key_Return, Qt.Key_Enter):
+            e.accept()                           # reached the dialog: no button had the focus
+            return
+        super().keyPressEvent(e)
+
+
+def guarded(parent, title: str, fn, *args, **kw) -> tuple[bool, object]:
+    """Runs a change in the register for a dialog: (True, its result), or (False, None) after the user was told
+    why not – the register refused it, or the database is away for a moment (another computer is writing, the
+    share dropped)."""
+    try:
+        return True, fn(*args, **kw)
+    except L.LabError as e:
+        QMessageBox.warning(parent, title, str(e))
+    except storage.Errors:
+        QMessageBox.information(parent, title, DB_AWAY)
+    return False, None
 
 
 class _Activity(QObject):
@@ -136,7 +164,7 @@ class OrderCard(QFrame):
             def button(key, text, slot, tip=""):
                 b = QPushButton(text)
                 b.setToolTip(tip)
-                b.clicked.connect(lambda _=False, oid=order["id"]: slot(oid))
+                b.clicked.connect(lambda _=False: slot(order["id"], order))     # the order as this card shows it
                 b.setEnabled(board.can_act)
                 self.buttons[key] = b
                 brow.addWidget(b)
@@ -151,14 +179,18 @@ class OrderCard(QFrame):
                 brow.addStretch(1)
                 more = QToolButton(text="Još ▾")
                 menu = QMenu(more)
-                menu.addAction("Vrati u naručene", lambda oid=order["id"]: board.give_back(oid))
-                menu.addAction("Nije moguće…", lambda oid=order["id"]: board.impossible(oid))
+                menu.addAction("Vrati u naručene", lambda: board.give_back(order["id"], order))
+                menu.addAction("Nije moguće…", lambda: board.impossible(order["id"], order))
                 more.setMenu(menu)
                 more.setPopupMode(QToolButton.InstantPopup)
                 more.setEnabled(board.can_act)
                 self.buttons["more"] = more
                 brow.addWidget(more)
             lay.addLayout(brow)
+
+    def set_can_act(self, on: bool) -> None:
+        for b in self.buttons.values():
+            b.setEnabled(on)
 
 
 class Column(QWidget):
@@ -178,25 +210,50 @@ class Column(QWidget):
         self.area.setFrameShape(QFrame.StyledPanel)
         self.area.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         lay.addWidget(self.area, 1)
-
-    def set_orders(self, orders: list[dict], board, suffix: str = "") -> None:
-        pos = self.area.verticalScrollBar().value()
         inner = QWidget()
-        v = QVBoxLayout(inner)
-        v.setContentsMargins(6, 6, 6, 6)
-        v.setSpacing(8)
-        self.cards = [OrderCard(o, board) for o in orders]
-        for c in self.cards:
-            v.addWidget(c)
-        if not orders:
-            e = QLabel(self.empty)
-            e.setObjectName("labEmpty")
-            e.setWordWrap(True)
-            v.addWidget(e)
-        v.addStretch(1)
-        self.area.setWidget(inner)               # the old cards go with the old inner widget
-        self.head.setText(f"{self.title}{suffix} ({len(orders)})")
-        QTimer.singleShot(0, lambda: self.area.verticalScrollBar().setValue(pos))
+        self.lay = QVBoxLayout(inner)            # the cards, then the note, then the stretch
+        self.lay.setContentsMargins(6, 6, 6, 6)
+        self.lay.setSpacing(8)
+        self.note = QLabel(empty)                # „no cards”, or „not all the cards are shown”
+        self.note.setObjectName("labEmpty")
+        self.note.setWordWrap(True)
+        self.lay.addWidget(self.note)
+        self.lay.addStretch(1)
+        self.area.setWidget(inner)
+        self._scope = None                       # the board's scope the cards were made for
+
+    def set_orders(self, orders: list[dict], board, suffix: str = "", total: int | None = None,
+                   empty: str | None = None, more: str = "") -> None:
+        """Shows these orders. A card whose order did not change stays as it is: on a busy day a column holds
+        hundreds of cards, and every change anywhere in the register would otherwise build them all again.
+        total: how many there are when not all are shown; more: the note that says so."""
+        old = {c.order["id"]: c for c in self.cards} if board.scope == self._scope else {}
+        gone = [] if old else list(self.cards)   # another scope: the laboratory's tag on the cards changes
+        self._scope = board.scope
+        cards, fresh = [], False
+        for o in orders:
+            c = old.pop(o["id"], None)
+            if c is not None and c.order != o:
+                gone.append(c)
+                c = None
+            if c is None:
+                c, fresh = OrderCard(o, board), True
+            else:
+                c.set_can_act(board.can_act)
+            cards.append(c)
+        gone += old.values()
+        if fresh or gone or [c.order["id"] for c in cards] != [c.order["id"] for c in self.cards]:
+            for c in self.cards:
+                self.lay.removeWidget(c)
+            for c in gone:
+                c.setParent(None)
+                c.deleteLater()
+            for i, c in enumerate(cards):
+                self.lay.insertWidget(i, c)
+        self.cards = cards
+        self.note.setText(more if orders else (empty or self.empty))
+        self.note.setVisible(not orders or bool(more))
+        self.head.setText(f"{self.title}{suffix} ({len(orders) if total is None else total})")
 
 
 class EtaDialog(QDialog):
@@ -280,7 +337,7 @@ class EtaDialog(QDialog):
         self.accept()
 
 
-class ServicesDialog(QDialog):
+class ServicesDialog(PlainDialog):
     """„Analize”: what the laboratories offer to the doctors; a laboratory adds analyses for itself."""
 
     def __init__(self, db, user, current_lab: str = "", parent=None):
@@ -311,10 +368,14 @@ class ServicesDialog(QDialog):
         close.clicked.connect(self.accept)
         row.addWidget(close)
         lay.addLayout(row)
+        self._rows: list[dict] = []
         self.refresh()
 
     def refresh(self):
-        self._rows = self.db.lab.services(active_only=False)
+        ok, rows = guarded(self, self.windowTitle(), self.db.lab.services, active_only=False)
+        if not ok:
+            return
+        self._rows = rows
         self.table.setRowCount(len(self._rows))
         for i, s in enumerate(self._rows):
             for j, v in enumerate((s["name"], L.LABS.get(s["lab"], s["lab"]), L.KINDS.get(s["kind"], s["kind"]),
@@ -339,22 +400,16 @@ class ServicesDialog(QDialog):
     def add(self):
         d = NewServiceDialog(L.user_labs(self.user), self.current_lab, self)
         while d.exec():
-            try:
-                self.db.lab.add_service(d.name.text(), d.kind.currentData(), d.lab.currentData(), user=self.user)
-            except L.LabError as e:
-                QMessageBox.warning(self, self.windowTitle(), str(e))
-                continue
-            break
+            if guarded(self, self.windowTitle(), self.db.lab.add_service, d.name.text(), d.kind.currentData(),
+                       d.lab.currentData(), user=self.user)[0]:
+                break
         self.refresh()
 
     def toggle(self):
         s = self._selected()
         if not s:
             return
-        try:
-            self.db.lab.set_service_active(s["id"], not s["active"], self.user)
-        except L.LabError as e:
-            QMessageBox.warning(self, self.windowTitle(), str(e))
+        guarded(self, self.windowTitle(), self.db.lab.set_service_active, s["id"], not s["active"], self.user)
         self.refresh()
 
 
@@ -392,7 +447,7 @@ class NewServiceDialog(QDialog):
         lay.addWidget(bb)
 
 
-class AntibodiesDialog(QDialog):
+class AntibodiesDialog(PlainDialog):
     """„Antitela”: the list the doctors choose from. New antibodies are added here, and an antibody whose
     reagents are used up is switched to „nije trenutno dostupno” – the doctors then see it greyed."""
 
@@ -453,10 +508,14 @@ class AntibodiesDialog(QDialog):
         close.clicked.connect(self.accept)
         row.addWidget(close)
         lay.addLayout(row)
+        self._all: list[dict] = []
         self.refresh()
 
     def refresh(self, *_):
-        self._all = self.db.lab.antibodies(active_only=not self.show_removed.isChecked())
+        ok, rows = guarded(self, self.windowTitle(), self.db.lab.antibodies,
+                           active_only=not self.show_removed.isChecked())
+        if ok:
+            self._all = rows
         self._fill()
 
     def _fill(self, *_):
@@ -492,12 +551,7 @@ class AntibodiesDialog(QDialog):
         self.b_remove.setText("Vrati na spisak" if sel and not any(a["active"] for a in sel) else "Ukloni sa spiska")
 
     def _do(self, fn, *args) -> bool:
-        try:
-            fn(*args)
-            return True
-        except L.LabError as e:
-            QMessageBox.warning(self, self.windowTitle(), str(e))
-            return False
+        return guarded(self, self.windowTitle(), fn, *args)[0]
 
     def _available(self, on: bool):
         for a in self._selected():
@@ -514,18 +568,23 @@ class AntibodiesDialog(QDialog):
 
     def add_many(self):
         text, ok = QInputDialog.getMultiLineText(
-            self, "Dodaj više antitela", "Nalepite ili upišite spisak – jedno antitelo u redu:")
+            self, "Dodaj više antitela",
+            "Nalepite ili upišite spisak – jedno antitelo u redu, ili sva u jednom redu razdvojena zarezima:")
         if not ok or not text.strip():
             return
-        try:
-            added, skipped = self.db.lab.add_antibodies(text, self.user)
-        except L.LabError as e:
-            QMessageBox.warning(self, self.windowTitle(), str(e))
+        done, result = guarded(self, self.windowTitle(), self.db.lab.add_antibodies, text, self.user)
+        if not done:
             return
+        added, skipped = result
         self.refresh()
-        QMessageBox.information(self, self.windowTitle(), f"Dodato: {len(added)}." + (
-            f"\nVeć na spisku ({len(skipped)}): {', '.join(skipped[:30])}{' …' if len(skipped) > 30 else ''}"
-            if skipped else ""))
+
+        def listed(title: str, names: list[str]) -> str:
+            return f"\n{title} ({len(names)}): {', '.join(names[:30])}{' …' if len(names) > 30 else ''}" if names else ""
+        long = [n for n in skipped if len(n) > L.MAX_NAME]
+        QMessageBox.information(
+            self, self.windowTitle(), f"Dodato: {len(added)}."
+            + listed("Već na spisku", [n for n in skipped if len(n) <= L.MAX_NAME])
+            + listed(f"Predugačak naziv (više od {L.MAX_NAME} znakova), nije dodato", [n[:40] + "…" for n in long]))
 
     def import_file(self, path: str | None = None):
         """The list from a text file or from Excel: shows what the file holds before anything is added."""
@@ -535,19 +594,20 @@ class AntibodiesDialog(QDialog):
                 "Spisak antitela (*.txt *.csv *.tsv *.xlsx *.xlsm *.xls);;Svi fajlovi (*)")
         if not path:
             return
-        try:
-            rows = L.read_table(path)
-        except L.LabError as e:
-            QMessageBox.warning(self, self.windowTitle(), str(e))
+        done, tables = guarded(self, self.windowTitle(), L.read_tables, path)
+        if not done:
             return
-        d = ImportAntibodiesDialog(self.db, Path(path).name, rows, self)
+        try:
+            d = ImportAntibodiesDialog(self.db, Path(path).name, tables, self)
+        except storage.Errors:
+            QMessageBox.information(self, self.windowTitle(), DB_AWAY)
+            return
         if not d.exec():
             return
-        try:
-            added, skipped = self.db.lab.add_antibody_names(d.names(), self.user)
-        except L.LabError as e:
-            QMessageBox.warning(self, self.windowTitle(), str(e))
+        done, result = guarded(self, self.windowTitle(), self.db.lab.add_antibody_names, d.names(), self.user)
+        if not done:
             return
+        added, skipped = result
         self.refresh()
         QMessageBox.information(self, self.windowTitle(), f"Dodato na spisak: {len(added)}." + (
             f"\nPreskočeno (već na spisku ili predugačak naziv): {len(skipped)}." if skipped else ""))
@@ -578,40 +638,47 @@ class AntibodiesDialog(QDialog):
         self.refresh()
 
 
-class ImportAntibodiesDialog(QDialog):
-    """The preview of an import: which column of the file holds the names, and what adding them would do."""
+class ImportAntibodiesDialog(PlainDialog):
+    """The preview of an import: which sheet and column of the file hold the names, how many rows at the top are
+    titles, and what adding the names would do. Nothing is added before the user sees the list."""
     STATES = {"new": "novo", "listed": "već na spisku", "removed": "vraća se na spisak",
               "long": "predugačak naziv – preskače se"}
+    ALL = -1                                     # „svi listovi”
 
-    def __init__(self, db, file_name: str, rows: list, parent=None):
+    def __init__(self, db, file_name: str, tables: list, parent=None):
         super().__init__(parent)
-        self.db, self.rows = db, rows
+        if tables and isinstance(tables[0], list):          # the rows of a single list
+            tables = [{"name": "", "rows": tables}]
+        self.db, self.tables = db, tables
+        self._names: list[tuple[str, str]] = []
         self.setWindowTitle("Uvoz spiska antitela")
-        self.resize(560, 600)
+        self.resize(580, 640)
         lay = QVBoxLayout(self)
         lay.addWidget(QLabel(f"Fajl: <b>{esc(file_name)}</b>"))
-        cols = L.text_columns(rows)
-        column, header = L.guess_import(rows)
         form = QFormLayout()
+        self.sheet = QComboBox()
+        for i, t in enumerate(tables):
+            count = len(L.names_from(t["rows"], *L.guess_import(t["rows"])))
+            self.sheet.addItem(f"{t['name'] or 'spisak'} ({count})", i)
+        if len(tables) > 1:
+            self.sheet.addItem("svi listovi", self.ALL)
+        self.sheet.setCurrentIndex(L.best_table(tables))
         self.column = QComboBox()
-        for c in cols:
-            self.column.addItem(f"kolona {c['letter']} – {c['first'][:30]} ({c['count']})", c["index"])
-        if len(cols) > 1:
-            self.column.addItem("sve kolone", None)
-        self.column.setCurrentIndex(max(0, self.column.findData(column)))
-        self.header = QCheckBox("Prvi red je naslov i ne uvozi se")
-        self.header.setChecked(header)
-        if len(cols) > 1:
-            form.addRow("Nazivi antitela su u:", self.column)
-        if len(rows) > 1:
-            form.addRow("", self.header)
+        self.skip = QSpinBox()
+        self.skip.setRange(0, 50)
+        self.skip.setToolTip("Naslov spiska i naslovi kolona stoje iznad naziva i ne uvoze se")
+        self.commas = QCheckBox("U jednom polju je više naziva razdvojenih zarezima")
+        self.column_label, self.skip_label = QLabel("Nazivi antitela su u:"), QLabel("Naslovnih redova na vrhu:")
+        if len(tables) > 1:
+            form.addRow("List u fajlu:", self.sheet)
+        form.addRow(self.column_label, self.column)
+        form.addRow(self.skip_label, self.skip)
+        form.addRow("", self.commas)
         lay.addLayout(form)
-        if len(cols) > 1:
-            hint = QLabel("Fajl ima više kolona sa tekstom. Izaberite kolonu u kojoj su nazivi antitela, ili „sve "
-                          "kolone” ako su nazivi raspoređeni po celoj tabeli.")
-            hint.setWordWrap(True)
-            hint.setObjectName("hint")
-            lay.addWidget(hint)
+        self.hint = QLabel()
+        self.hint.setWordWrap(True)
+        self.hint.setObjectName("hint")
+        lay.addWidget(self.hint)
         self.table = QTableWidget(0, 2)
         self.table.setHorizontalHeaderLabels(["Antitelo", "Šta će biti"])
         self.table.setEditTriggers(QAbstractItemView.NoEditTriggers)
@@ -629,20 +696,63 @@ class ImportAntibodiesDialog(QDialog):
         bb.accepted.connect(self.accept)
         bb.rejected.connect(self.reject)
         lay.addWidget(bb)
+        self.sheet.currentIndexChanged.connect(self._sheet_changed)
         self.column.currentIndexChanged.connect(self._fill)
-        self.header.toggled.connect(self._fill)
+        self.skip.valueChanged.connect(self._fill)
+        self.commas.toggled.connect(self._fill)
+        self._sheet_changed()
+
+    def _rows(self) -> list | None:
+        """The rows of the chosen sheet; None when all the sheets are imported."""
+        i = self.sheet.currentData()
+        return None if i == self.ALL else self.tables[i if i is not None else 0]["rows"]
+
+    def _sheet_changed(self, *_):
+        """Another sheet: its columns, and the title rows as they look in it."""
+        rows = self._rows()
+        for w in (self.column, self.skip):
+            w.blockSignals(True)
+        self.column.clear()
+        cols = L.text_columns(rows) if rows is not None else []
+        column, skip = L.guess_import(rows) if rows is not None else (None, 0)
+        for c in cols:
+            self.column.addItem(f"kolona {c['letter']} – {c['first'][:30]} ({c['count']})", c["index"])
+        if len(cols) > 1:
+            self.column.addItem("sve kolone", None)
+        self.column.setCurrentIndex(max(0, self.column.findData(column)))
+        self.skip.setValue(skip)
+        for w in (self.column, self.skip):
+            w.blockSignals(False)
+        for w in (self.column_label, self.column):
+            w.setVisible(len(cols) > 1)
+        for w in (self.skip_label, self.skip):
+            w.setVisible(rows is not None and len(rows) > 1)
+        parts = []
+        if len(self.tables) > 1:
+            parts.append("Fajl ima više listova. Uvozi se izabrani list, ili svi ako izaberete „svi listovi” – tada "
+                         "se kolona sa nazivima i naslovni redovi određuju sami, za svaki list posebno.")
+        if len(cols) > 1:
+            parts.append("List ima više kolona sa tekstom. Izaberite kolonu u kojoj su nazivi antitela, ili „sve "
+                         "kolone” ako su nazivi raspoređeni po celoj tabeli.")
+        self.hint.setText(" ".join(parts))
+        self.hint.setVisible(bool(parts))
         self._fill()
 
-    def _checked(self) -> list[tuple[str, str]]:
-        return self.db.lab.check_antibody_names(
-            L.names_from(self.rows, self.column.currentData(), self.header.isChecked()))
+    def _read(self) -> list[str]:
+        rows = self._rows()
+        commas = self.commas.isChecked()
+        if rows is not None:
+            return L.names_from(rows, self.column.currentData(), self.skip.value(), commas)
+        return [n for t in self.tables for n in L.names_from(t["rows"], *L.guess_import(t["rows"]), commas)]
 
     def names(self) -> list[str]:
-        """The names the user agreed to add."""
-        return [n for n, state in self._checked() if state in ("new", "removed")]
+        """The names the user agreed to add – the ones the preview shows as new or returning."""
+        return [n for n, state in self._names if state in ("new", "removed")]
 
     def _fill(self, *_):
-        checked = self._checked()
+        found = self._read()
+        self.commas.setVisible(self.commas.isChecked() or any("," in n for n in found))
+        checked = self._names = self.db.lab.check_antibody_names(found)
         self.table.setRowCount(len(checked))
         for i, (name, state) in enumerate(checked):
             for j, v in enumerate((name, self.STATES[state])):
@@ -678,7 +788,7 @@ class LabWindow(QMainWindow):
         self._build()
         self._set_user(user)
         self._timer = QTimer(self, interval=REFRESH_MS)
-        self._timer.timeout.connect(self.reload)
+        self._timer.timeout.connect(self._tick)
         self._timer.start()
         if standalone and user is not None:
             self._activity = _Activity(self)
@@ -735,8 +845,7 @@ class LabWindow(QMainWindow):
         central = QWidget()
         outer = QVBoxLayout(central)
         outer.setContentsMargins(4, 4, 4, 4)
-        self.banner = QLabel("Tabla je zaključana posle neaktivnosti. Kartice se i dalje osvežavaju, a za rad se "
-                             "prijavite.")
+        self.banner = QLabel(LOCKED)
         self.banner.setObjectName("banner")
         self.banner.setProperty("warn", True)
         self.banner.setWordWrap(True)
@@ -821,6 +930,15 @@ class LabWindow(QMainWindow):
         self.reload(force=True)
 
     # ------------------------------------------------------------------ the board
+    def _tick(self):
+        self._check_account()
+        self.reload()
+
+    def showEvent(self, e):
+        super().showEvent(e)
+        if not self._timer.isActive():            # the administrator closed the board and opened it again
+            self._timer.start()
+
     def reload(self, force: bool = False):
         """Reads the three columns again – only when something changed in the register (or the day did)."""
         if not force and QApplication.activeModalWidget() is not None:
@@ -851,43 +969,75 @@ class LabWindow(QMainWindow):
         self.done_day.setEnabled(not number)
         self.done_today.setEnabled(not number and day != today.isoformat())
         for key, col in self.columns.items():
-            suffix = ""
+            shown, total = len(data[key]), data["total"][key]
+            suffix, empty, more = "", None, ""
             if key == "done":
                 suffix = f" – {number}" if number else "" if day == today.isoformat() else \
                     f" – {self.done_day.date().toString('dd.MM.yyyy.')}"
-            col.set_orders(data[key], self, suffix)
+                if number:
+                    empty = f"Nema završenih kartica za „{number}”."
+                if total > shown:
+                    more = (f"Prikazano je poslednjih {shown} od {total} završenih kartica. Ostale nađite po PH "
+                            "broju ili po ID-u pacijenta.")
+            elif total > shown:
+                more = (f"Prikazano je najstarijih {shown} od {total} kartica. Ostale dolaze na tablu kako se ove "
+                        "obrađuju.")
+            col.set_orders(data[key], self, suffix, total=total, empty=empty, more=more)
         self.statusBar().showMessage(f"Osveženo u {datetime.now():%H:%M:%S}")
+
+    def _db_away(self):
+        """Another computer is writing, or the share dropped for a moment: nothing was changed."""
+        try:
+            self.db.reconnect()
+        except Exception:  # noqa: BLE001 - still away; the next reload tries again
+            pass
+        QMessageBox.information(self, "Laboratorija", DB_AWAY)
 
     def _run(self, fn, *args, **kw):
         """A change of an order: tells the user when someone else was faster, and shows the new state."""
-        if not self.can_act:
+        if not self.can_act:                          # the board locked itself while a question was open
+            QMessageBox.information(self, "Laboratorija", "Tabla je zaključana, pa izmena nije sačuvana. "
+                                                          "Prijavite se i ponovite.")
             return None
         try:
             return fn(*args, **kw) or True
         except L.LabError as e:
             QMessageBox.information(self, "Laboratorija", str(e))
             return None
+        except storage.Errors:
+            self._db_away()
+            return None
         finally:
             self.reload(force=True)
 
-    def take(self, order_id: int):
+    # A card passes the order as it shows it (seen): what was taken over by a colleague meanwhile is not changed
+    # from an out-of-date card – the technician gets the new state instead.
+    def take(self, order_id: int, seen: dict | None = None):
         if not self.can_act:
             return
         if self._run(self.db.lab.take, order_id, self.user):
             self.edit_eta(order_id)
 
-    def edit_eta(self, order_id: int):
+    def edit_eta(self, order_id: int, seen: dict | None = None):
         if not self.can_act:
             return
-        o = self.db.lab.get(order_id)
-        if o is None or o["status"] != "working":
-            self.reload(force=True)
+        try:
+            o = self.db.lab.get(order_id)
+        except storage.Errors:
+            self._db_away()
+            return
+        held = lambda x: (x.get("taken_by"), x.get("taken_at"))      # noqa: E731
+        if o is None or o["status"] != "working" or (seen is not None and held(seen) != held(o)):
+            self.reload(force=True)                    # the card on the screen was out of date
+            if o is not None and o["status"] == "working":
+                QMessageBox.information(self, "Laboratorija", "Kartica je u međuvremenu promenjena – sada je: "
+                                                              f"{L.state_text(o)}.")
             return
         d = EtaDialog(o, self._last_eta, self)
         if not d.exec() or d.result_values is None:
             return
         v = d.result_values
-        if self._run(self.db.lab.set_eta, order_id, self.user, **v) and v["day"]:
+        if self._run(self.db.lab.set_eta, order_id, self.user, seen=o, **v) and v["day"]:
             if o["kind"] == "antibodies":                   # the next card of the same round: one Enter
                 self._last_eta.update(round=v["round_"], day=v["day"])
             else:
@@ -896,19 +1046,19 @@ class LabWindow(QMainWindow):
                 if tomorrow:
                     self._last_eta["time_tomorrow"] = v["time"]
 
-    def finish(self, order_id: int):
-        self._run(self.db.lab.finish, order_id, self.user)
+    def finish(self, order_id: int, seen: dict | None = None):
+        self._run(self.db.lab.finish, order_id, self.user, seen=seen)
 
-    def give_back(self, order_id: int):
-        self._run(self.db.lab.give_back, order_id, self.user)
+    def give_back(self, order_id: int, seen: dict | None = None):
+        self._run(self.db.lab.give_back, order_id, self.user, seen=seen)
 
-    def impossible(self, order_id: int):
+    def impossible(self, order_id: int, seen: dict | None = None):
         if not self.can_act:
             return
         reason, ok = QInputDialog.getText(self, "Nije moguće",
                                           "Razlog (patolog ga vidi na slučaju), npr. u kalupu više nema tkiva:")
         if ok:
-            self._run(self.db.lab.impossible, order_id, self.user, reason)
+            self._run(self.db.lab.impossible, order_id, self.user, reason, seen=seen)
 
     def show_services(self):
         if self.can_act:
@@ -924,12 +1074,40 @@ class LabWindow(QMainWindow):
         if not self.locked and (datetime.now() - self.last_activity).total_seconds() > AUTO_LOCK_MINUTES * 60:
             self.lock()
 
-    def lock(self):
-        """The board stays readable and keeps reloading; its buttons wait for a sign-in."""
+    def _check_account(self):
+        """The account the board works under, as it is now: the administrator may have switched it off or moved
+        the technician to the other laboratory while the board is open."""
+        if not self.standalone or self.user is None or self.locked:
+            return
+        try:
+            now = self.db.users.by_id(self.user.id)
+        except Exception:  # noqa: BLE001 - the share is away for a moment; reload() says so
+            return
+        if now is None or not now.active or (now.role, now.lab) != (self.user.role, self.user.lab):
+            self.lock("Nalog pod kojim je tabla otvorena je isključen ili izmenjen. Za rad se prijavite ponovo.")
+        elif now.display != self.user.display:       # only the name was corrected
+            self._set_user(now)
+
+    def _owns(self, widget) -> bool:
+        while widget is not None:
+            if widget is self:
+                return True
+            widget = widget.parentWidget()
+        return False
+
+    def lock(self, reason: str = ""):
+        """The board stays readable and keeps reloading; its buttons wait for a sign-in. A dialog of the board
+        that was left open closes without saving – it would work on under the name of whoever left it."""
         if self.locked or not self.standalone or self.user is None:
             return
         self.locked = True
+        self.banner.setText(reason or LOCKED)
         self.banner_box.show()
+        for _ in range(6):                           # e.g. the import preview over „Antitela” over the board
+            d = QApplication.activeModalWidget()
+            if not isinstance(d, QDialog) or not self._owns(d):
+                break
+            d.reject()
         self.reload(force=True)
 
     def sign_in(self):

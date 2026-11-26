@@ -1409,6 +1409,9 @@ class MainWindow(QMainWindow):
                     self.backups.run("auto")
                 except BackupError:
                     pass
+            board = getattr(self, "_lab_board", None)
+            if board is not None:                # the administrator's board never outlives the reporting window
+                board.close()
             e.accept()
         else:
             e.ignore()
