@@ -8,6 +8,18 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.37.0 — Nalepnice za kasetice i pločice (2026-11-26)
+
+- **Novo dugme „Nalepnice”.** Prozor za otvoreni slučaj: kasetice (kalupi `1-5, 8, EXT1`) ili pločice (kalup,
+  bojenje ili antitelo, broj pločica, napomena), sa pregledom svih nalepnica pre štampe.
+- **Raspored kao na postojećim nalepnicama:** broj slučaja gore, kalup ispod (`000001`, ex tempore `0EXT1`), tako
+  da skener preparata i dalje sam prepoznaje pločice. Uz tekst je DataMatrix kod sa istim brojevima, za čitače
+  koji tek stižu. Podaci o pacijentu se ne štampaju.
+- **Štampa bez poznatog štampača:** običan Windows štampač, PDF za probu, ZPL (Zebra i slični, preko Windows
+  štampača ili mreže) i datoteka za program štampača kasetica. Podešavanje je posebno za kasetice i pločice i
+  pamti se na računaru.
+- Prozor može da otvori i drugi deo programa (npr. laboratorija kad sprema kasetice ili seče dodatne pločice).
+
 ## v0.36.0 — Netumorski nalazi i šifriranje (2026-11-26)
 
 - Nova grupa protokola **Netumorski nalazi** sa 9 šablona za svakodnevni materijal: biopsija želuca (Sidnejski
@@ -40,6 +52,7 @@ git switch -c moja-grana origin/release/v0.5
   potpisani tekst navodi drugi broj. Pre potpisa veza može da se ukloni.
 - Preparati sa oznakom 0EXTn ostaju pod ex tempore brojem i panel „Preparati” ih nalazi kao i do sada.
 - Veza se čuva u istoj bazi, u novoj tabeli; broj šeme baze se ne menja.
+
 ## v0.34.0 — Laboratorija: narudžbenice za dodatnu obradu materijala (2026-11-26)
 
 - **Drugo radno okruženje: Laboratorija.** Lekar iz prozora sa nalazima naručuje dodatnu obradu materijala od

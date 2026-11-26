@@ -22,6 +22,7 @@ from ..db import CaseDB, ConflictError, compose_report, organ_name
 from ..calculators import EXT_KEY
 from ..engine import CATEGORY_ORDER, EXCLUDED_KEY, Protocol
 from .form import ProtocolForm
+from .labels import open_label_dialog
 from .notes import NotePanel
 from .photos import PhotoFolderDialog, PhotoPanel
 from .. import photos as photo_files
@@ -194,6 +195,7 @@ class MainWindow(QMainWindow):
         self.a_export = tb.addWidget(xbtn)
         tb.addSeparator()
         self.a_delete = act("Obriši slučaj", self.delete_case)
+        self.a_labels = act("Nalepnice", lambda: open_label_dialog(self, self.f_case.text().strip()))  # v0.37
         tb.addSeparator()
         imenu = QMenu(self)
         imenu.addAction("Fotografije…", lambda: self.show_indexing(0))
