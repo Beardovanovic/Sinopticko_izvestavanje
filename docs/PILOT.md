@@ -13,7 +13,7 @@ preko mreže. Baza je šifrovana (SQLCipher, AES-256), a pristup folderu imaju s
 | **Računar sa bazom** | Windows 10/11, uvek uključen (bez spavanja i hibernacije), ne koristi se za izveštavanje |
 | **Drugi disk** | Za rezervne kopije (unutrašnji ili USB); ne isti disk na kome je baza |
 | **Mreža** | Radne stanice u istom domenu ili mreži; sat sinhronizovan sa domenom (zaključavanje slučajeva koristi vreme) |
-| **Windows grupa** | npr. `Sinoptik korisnici` – patolozi i lekari na specijalizaciji odeljenja |
+| **Windows grupa** | npr. `Sinoptik korisnici` – patolozi, lekari na specijalizaciji i laboratorijski tehničari odeljenja |
 | **Prostor** | Baza raste oko 5–10 MB na 1.000 slučajeva |
 
 ## 2. IT: deljeni folder
@@ -72,7 +72,7 @@ prijavu problema.
    *Ako već postoji baza iz probnog rada* (npr. starija verzija programa na računaru patologa): zatvoriti stari
    program, kopirati njegovu `sinoptik.db` (`%APPDATA%\IOV\Sinoptik\`) na računar sa bazom, u
    `%APPDATA%\IOV\Sinoptik\` korisnika koji je administrator, **pre** prvog pokretanja nove verzije, pa je pokrenuti. Program pre nadogradnje sam pravi kopiju
-   `sinoptik_pre-v5_<datum>.db`, nadogradi bazu i – ako baza još nema korisnike – traži da se napravi nalog
+   `sinoptik_pre-v7_<datum>.db`, nadogradi bazu i – ako baza još nema korisnike – traži da se napravi nalog
    administratora. Proveriti da su svi slučajevi tu, pa nastaviti sa korakom 3. Stari program posle toga
    više ne koristiti.
 3. **Podešavanja → Baza podataka… → Premesti bazu u deljeni folder…**
@@ -91,7 +91,8 @@ prijavu problema.
 8. **Podešavanja → Korisnici…**: dodati korisnike i nivo naloga (patolog ili lekar na specijalizaciji;
    administrator za onoga ko vodi program). Patolog i lekar na specijalizaciji vide samo svoje slučajeve, a u
    kartici „Pacijent” i potpisane ranije nalaze kolega za istog pacijenta (samo čitanje); tabela prava je u
-   README-u.
+   README-u. Laboratorijski tehničar dobija nivo „Laboratorijski tehničar” i laboratoriju (Imunolab, Histolab
+   ili obe) – vidi 6d.
 9. Stara nešifrovana datoteka je preimenovana u `sinoptik_premestena_<datum>.db` – kada je sve provereno,
    obrisati je trajno.
 
@@ -164,7 +165,7 @@ se i tada upisuje jednom na svakom računaru.
 | List | Šta se upisuje | Ko upisuje |
 |---|---|---|
 | Problemi | jedan red po problemu (polja iz „Beleženja” iznad), da li blokira rad, status | svaki korisnik; administrator dopunjava status |
-| Testovi pilota | rezultat testova 1–10, 5a–5c i 8a–8e: Prošlo / Delimično / Nije prošlo / Nije rađeno | administrator programa |
+| Testovi pilota | rezultat testova 1–10, 5a–5c, 8a–8e i L1–L9 (laboratorija, 6d): Prošlo / Delimično / Nije prošlo / Nije rađeno | administrator programa |
 | Provera foldera | rezultat `provera_mreze.bat` (2a) po računaru | IT ili administrator |
 | Noćne kopije | svako radno jutro: da li je noćna kopija uspela (test 7) | administrator programa |
 
@@ -282,6 +283,47 @@ Program Files\3DHISTECH; drugi put se bira samo za taj računar.
 **Provera u pilotu:** skenirati nekoliko preparata jednog slučaja, posle 2–3 minuta otvoriti slučaj u Sinoptiku
 – panel *Preparati (n)* pokazuje ih po kalupima; dvoklik otvara u SlideViewer-u. Pogledati i listu
 Nerazvrstanih i zapisati u dnevnik pilota koliko nalepnica OCR nije pročitao.
+
+## 6d. Laboratorija (od v0.34)
+
+Narudžbenice za dodatnu obradu materijala idu od lekara do laboratorije kroz istu zajedničku bazu. Opis rada je
+u README-u (odeljak „Laboratorija”); ovde je samo ono što treba podesiti i proveriti.
+
+**IT:**
+1. Računar u svakoj laboratoriji (Imunolab, Histolab) je obična radna stanica: postupak iz tačke 4, isti deljeni
+   folder i isti kod za oporavak ključa. Tehničari su članovi grupe `Sinoptik korisnici`.
+2. Mrežni štampač svake laboratorije dodati u Windows na **svakom računaru sa kog lekari naručuju**
+   (Podešavanja → Štampači i skeneri), po mogućstvu pod istim nazivom na svim računarima. Sa računara na kome
+   štampač laboratorije nije dodat narudžbenica ide samo elektronski.
+3. Sat računara u laboratoriji sinhronizovan sa domenom, kao i na ostalim stanicama (vremena na karticama).
+
+**Administrator:**
+1. **Podešavanja → Korisnici…**: nalog za svakog tehničara, nivo „Laboratorijski tehničar”, laboratorija
+   Imunolab, Histolab ili obe. Tehničar posle prijave dobija tablu svoje laboratorije, bez pristupa nalazima.
+2. **Podešavanja → Štampači laboratorija…**: za svaku laboratoriju naziv štampača „Za sve računare”; „Probna
+   strana” na bar jednom računaru lekara. „Samo ovaj računar” samo tamo gde se štampač zove drugačije.
+3. Spisak antitela: tehničar Imunolaba (ili administrator) na tabli → **Antitela… → Uvezi iz fajla…**
+   (.txt, .csv ili .xlsx sa po jednim nazivom u redu ili u jednoj koloni) ili ručni unos. Bez spiska antitela
+   imunohistohemija ne može da se naruči.
+4. **Analize…** na tabli svake laboratorije: proveriti ponudu; analizu koju laboratorija ne radi ukloniti iz
+   ponude.
+
+**Provera u pilotu** (lekar i tehničar, svako za svojim računarom):
+
+| # | Provera | Očekivano |
+|---|---|---|
+| L1 | Patolog iz trake „Dodatna obrada materijala” pošalje imunohistohemiju sa 3 antitela, „Samo elektronski” | Na tabli Imunolaba se za ≤ 20 s, bez ikakve radnje, pojavi žuta kartica u „Naručene”: patolog, PH broj, organ, kalup, ID pacijenta, antitela 1–3, vreme naručivanja; Histolab je ne vidi |
+| L2 | Patolog pošalje „Histolab: Dodatno sečenje – n nivoa”, „Elektronski i odštampaj” | Narudžbenica izađe na štampaču Histolaba; kartica je na tabli Histolaba, ne i Imunolaba |
+| L3 | Tehničar klikne „Preuzmi”, pa „Predviđeno vreme…” (imunohistohemija: tura i datum; ostalo: danas ili sutra i vreme) | Kartica je bela u „U radu” sa imenom tehničara i vremenom; patolog u traci otvorenog slučaja za ≤ 20 s vidi „u radu”, ko je preuzeo i predviđeni završetak |
+| L4 | Tehničar klikne „Završeno i predato” | Zelena kartica u „Završeni preanalitički procesi” sa imenom i vremenom; patolog vidi „završeno i predato” |
+| L5 | Lekar na specijalizaciji predloži analizu; patolog izabran u polju „Patolog” je potvrdi | Do potvrde laboratorija ne vidi ništa; patologu dugme pokazuje „Laboratorija (1)”; posle „Potvrdi i pošalji” kartica je na tabli, sa imenom patologa |
+| L6 | Tehničar Imunolaba označi antitelo „Nije trenutno dostupno”, pa ga vrati na „Dostupno” | Kod lekara je antitelo za ≤ 20 s sivo i ne može da se izabere; posle vraćanja opet može |
+| L7 | Dva tehničara iste laboratorije na dva računara kliknu „Preuzmi” na istoj kartici | Kartica pripada prvom; drugi dobija poruku ko ju je preuzeo i tabla mu pokaže novo stanje |
+| L8 | Tabla ostane 15 minuta bez aktivnosti (ili Ctrl+L) | Tabla se i dalje vidi i osvežava, ali dugmad ne rade do „Prijava”; posle prijave drugog tehničara radnje nose njegovo ime |
+| L9 | Administrator: Laboratorija → Evidencija laboratorije (Excel)… za dane pilota → „Izvezi u Excel…” | Jedan red po narudžbenici iz L1–L5, sa podacima sa kartice; kolone analiza i antitela su popunjene; ID pacijenta je sačuvao vodeće nule |
+
+Zabeležiti u dnevnik pilota i: koliko je narudžbenica otišlo samo elektronski, a koliko i na papir; svaku karticu
+koju je laboratorija vratila („Vrati u naručene”) ili zatvorila kao „Nije moguće”, sa razlogom.
 
 ## 7. Ograničenja
 
