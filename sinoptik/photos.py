@@ -184,12 +184,65 @@ def photo_year(path: str | Path, mtime: float | None = None) -> int:
         return datetime.fromtimestamp(mtime).year if mtime else datetime.now().year
 
 
+PHOTO_SCHEMA = """
+CREATE TABLE IF NOT EXISTS photo_file (
+    rel      TEXT PRIMARY KEY,          -- path under the photo folder, '/' separated
+    size     INTEGER,
+    mtime    REAL,
+    taken    REAL,                      -- creation (Windows) or modified time: newest are worked out first
+    keys     TEXT,                      -- '10926/2026,10927/2026'; empty = no case
+    note     TEXT,                      -- 'iz opsega …', 'nejasan opseg …'
+    guess    INTEGER NOT NULL DEFAULT 0,-- the year came from the photo's date
+    state    TEXT NOT NULL,             -- ok (has a case) | none (no case) | missing (gone from the folder)
+    seen_at  REAL
+);
+CREATE TABLE IF NOT EXISTS photo_meta (key TEXT PRIMARY KEY, value TEXT);
+"""
+BATCH = 500                           # rows written at a time: an interrupted pass keeps what it has done
+
+
+def _keys_text(keys: list[CaseKey]) -> str:
+    return ",".join(f"{k.number}/{k.year}" for k in keys)
+
+
+def _keys_parse(text: str | None) -> list[CaseKey]:
+    out = []
+    for part in (text or "").split(","):
+        if "/" in part:
+            n, y = part.split("/")
+            out.append(CaseKey(int(n), int(y)))
+    return out
+
+
+def keys_for(rel: str, path: str | Path, mtime: float | None = None) -> tuple[list[CaseKey], str, bool]:
+    """(cases, note, year from date) of one photo from its path under the folder: its own name with a year,
+    else the nearest folder above it with a year, else a bare number in its name or in the nearest folder
+    with one (the year is then the photo's own)."""
+    parts = rel.split("/")
+    stem = os.path.splitext(parts[-1])[0]
+    own, note = name_info(stem)
+    if own:
+        return own, note, False
+    for folder in reversed(parts[:-1]):
+        keys, note = name_info(folder)
+        if keys:
+            return keys, note, False
+    num = name_number(stem)
+    if num is None:
+        for folder in reversed(parts[:-1]):
+            num = name_number(folder, folder=True)
+            if num is not None:
+                break
+    if num is None:
+        return [], "", False
+    return [CaseKey(num, photo_year(path, mtime))], "", True
+
+
 class FolderIndex:
-    """Case number -> every photo under the photo root (v0.39.2: all subfolders, any depth) and every folder
-    named for a case. A photo's case comes from its own name, else from the nearest folder above it named for
-    a case, else from a bare number in its name or in the nearest folder (year from the photo's date: marked
-    in `year_guess`). Built in the background, kept in memory on this computer and refreshed now and then;
-    folders whose listing did not change since the last pass are not listed again. Reads only."""
+    """Case number -> every photo under the photo root (all subfolders, any depth) and every folder named for a
+    case. Since v0.41 kept in an index file on this computer (localindex.PHOTOS) with each photo's size and
+    time: a pass lists every folder, but works out only photos that are new or changed, newest first, and marks
+    photos that vanished as missing. An interrupted pass leaves the rest for the next one. Reads only."""
 
     _lock = threading.Lock()
     _by_root: dict[str, "FolderIndex"] = {}
@@ -205,8 +258,10 @@ class FolderIndex:
         self.dirs = 0                            # folders gone through in the last pass
         self.relisted = 0                        # … of them listed again (changed or new)
         self.unmatched: dict[str, int] = {}      # folder -> photos in it that belong to no case
-        self._listing: dict[str, tuple[int, list[tuple[str, str, bool, float]]]] = {}
-        self._years: dict[tuple[str, float], int] = {}
+        self.counts = {"indexed": 0, "pending": 0, "missing": 0, "worked": 0}
+        self._build_lock = threading.Lock()
+        self._data_lock = threading.Lock()       # not the class lock: for_root holds that while making one
+        self._loaded = self._load()
 
     @classmethod
     def for_root(cls, root: str | Path) -> "FolderIndex":
@@ -216,16 +271,50 @@ class FolderIndex:
                 idx = cls._by_root[str(root)] = cls(root)
             return idx
 
-    def _list(self, d: str, cache: dict) -> list[tuple[str, str, bool, float]] | None:
-        """(name, path, is folder, mtime) of a folder, from the last pass when the folder did not change."""
+    # ------------------------------------------------------------ the index file
+    def _connect(self):
+        from . import localindex
+        conn = localindex.connect(localindex.PHOTOS)
+        conn.executescript(PHOTO_SCHEMA)
+        return conn
+
+    def _load(self) -> bool:
+        """Fills the lookups from the index file (what earlier passes found). True when it held photos."""
         try:
-            stamp = os.stat(d).st_mtime_ns
-        except OSError:
-            return None
-        old = self._listing.get(d)
-        if old is not None and old[0] == stamp:
-            cache[d] = old
-            return old[1]
+            conn = self._connect()
+            meta = conn.execute("SELECT value FROM photo_meta WHERE key = 'root'").fetchone()
+            if meta and os.path.normcase(os.path.normpath(meta[0])) != os.path.normcase(os.path.normpath(self.root)):
+                conn.close()
+                return False                     # made for another folder: the first pass here sorts it out
+            rows = conn.execute("SELECT rel, keys, note, guess, state FROM photo_file "
+                                "WHERE state != 'missing'").fetchall()
+            missing = conn.execute("SELECT COUNT(*) FROM photo_file WHERE state = 'missing'").fetchone()[0]
+            conn.close()
+        except Exception:
+            return False
+        files: dict[CaseKey, list[Path]] = {}
+        guess, notes, unmatched = set(), {}, {}
+        for rel, keys, note, g, state in rows:
+            path = os.path.join(self.root, *rel.split("/"))
+            if state == "ok":
+                for k in _keys_parse(keys):
+                    files.setdefault(k, []).append(Path(path))
+                if g:
+                    guess.add(os.path.normcase(path))
+                if note:
+                    notes[os.path.normcase(path)] = note
+            else:
+                d = os.path.dirname(path)
+                unmatched[d] = unmatched.get(d, 0) + 1
+        with self._data_lock:
+            self.files, self.year_guess, self.notes, self.unmatched = files, guess, notes, unmatched
+            self.counts["indexed"], self.counts["missing"] = len(rows), missing
+        return bool(rows)
+
+    # ------------------------------------------------------------ listing the folders
+    def _list(self, d: str, cache: dict) -> list[tuple] | None:
+        """(name, path, is folder, mtime, size, created) of a folder. Always listed afresh: a photo changed in
+        place does not change its folder's time (on Windows the listing brings sizes and times along)."""
         try:
             with os.scandir(d) as it:
                 raw = list(it)
@@ -236,83 +325,112 @@ class FolderIndex:
             try:
                 if e.is_symlink() or (hasattr(e, "is_junction") and e.is_junction()):
                     continue                     # never followed: a link can point back up (a loop)
-                is_dir = e.is_dir()
-                out.append((e.name, e.path, is_dir, 0.0 if is_dir else e.stat().st_mtime))
+                if e.is_dir():
+                    out.append((e.name, e.path, True, 0.0, 0, 0.0))
+                    continue
+                if os.path.splitext(e.name)[1].lower() not in IMAGE_EXT | VIDEO_EXT:
+                    continue
+                st = e.stat()
+                born = getattr(st, "st_birthtime", None) or (st.st_ctime if os.name == "nt" else None)
+                out.append((e.name, e.path, False, st.st_mtime, st.st_size, born or st.st_mtime))
             except OSError:
                 continue
         out.sort(key=lambda t: t[0].lower())
         self.relisted += 1
-        cache[d] = (stamp, out)
         return out
 
-    def _year(self, path: str, mtime: float, cache: dict) -> int:
-        y = self._years.get((path, mtime))
-        if y is None:
-            y = photo_year(path, mtime)
-        cache[(path, mtime)] = y
-        return y
+    def build(self, progress=None, stop=None) -> None:
+        """One pass. Lists every folder (names, sizes, dates), then works out the photos that are new or changed,
+        newest first, writing them to the index file as it goes; `stop()` true ends the pass early (the rest stays
+        for the next pass). `progress(folders listed)` is called now and then."""
+        with self._build_lock:
+            self._build(progress, stop)
 
-    def build(self, progress=None) -> None:
-        """One pass through every folder. `progress(folders done)` is called now and then (background)."""
+    def _build(self, progress, stop) -> None:
+        start = time.time()
         found: dict[CaseKey, list[Path]] = {}
-        files: dict[CaseKey, list[Path]] = {}
-        guess: set[str] = set()
-        notes: dict[str, str] = {}
-        unmatched: dict[str, int] = {}
-        listing: dict = {}
-        years: dict = {}
+        seen: dict[str, tuple] = {}               # rel -> (path, mtime, size, created)
+        failed: list[str] = []                    # rel of folders that could not be listed
+        listing: dict = {}                       # kept for the call below (the listing is never cached)
         listed = [0]
         self.relisted = 0
-        start = time.time()
 
-        def add(keys, path, note=""):
-            for k in keys:
-                files.setdefault(k, []).append(Path(path))
-            if note:
-                notes[os.path.normcase(path)] = note
-
-        def walk(d: str, depth: int, keys: list[CaseKey], number: int | None, note: str = ""):
+        def walk(d: str, rel: str, depth: int):
             entries = self._list(d, listing)
             if entries is None:
+                failed.append(rel)
                 return                                         # unreadable: skipped, the rest goes on
             listed[0] += 1
             if progress is not None and listed[0] % 50 == 0:
                 progress(listed[0])
-            for name, path, is_dir, mtime in entries:
+            for name, path, is_dir, mtime, size, born in entries:
+                r = f"{rel}/{name}" if rel else name
                 if is_dir:
-                    own, own_note = name_info(name)
-                    for k in own:
+                    for k in name_keys(name):
                         found.setdefault(k, []).append(Path(path))
                     if depth < MAX_WALK_DEPTH:
-                        walk(path, depth + 1, own or keys,
-                             None if (own or keys) else (name_number(name, folder=True) or number),
-                             own_note if own else note)
-                    continue
-                stem, ext = os.path.splitext(name)
-                if ext.lower() not in IMAGE_EXT and ext.lower() not in VIDEO_EXT:
-                    continue
-                own, own_note = name_info(stem)
-                if own:
-                    add(own, path, own_note)
-                    continue
-                if keys:
-                    add(keys, path, note)
-                    continue
-                num = name_number(stem) or number
-                if num is not None:
-                    add([CaseKey(num, self._year(path, mtime, years))], path)
-                    guess.add(os.path.normcase(path))
+                        walk(path, r, depth + 1)
                 else:
-                    unmatched[d] = unmatched.get(d, 0) + 1
+                    seen[r] = (path, mtime, size, born)
 
-        walk(self.root, 1, [], None)
+        walk(self.root, "", 1)
         if progress is not None:
             progress(listed[0])
-        with self._lock:
-            self.folders, self.files, self.year_guess, self.built = found, files, guess, time.time()
-            self.notes = notes
-            self.seconds, self.dirs, self.unmatched = time.time() - start, listed[0], unmatched
-            self._listing, self._years = listing, years
+        if "" in failed:                          # the folder itself cannot be read: keep the index as it is
+            with self._data_lock:
+                self.files, self.folders, self.built, self.seconds = {}, {}, time.time(), time.time() - start
+            return
+        conn = self._connect()
+        try:
+            known = {r[0]: r[1:] for r in conn.execute("SELECT rel, size, mtime, state, keys FROM photo_file")}
+            todo, restore = [], []
+            for rel, (path, mtime, size, born) in seen.items():
+                old = known.get(rel)
+                if old is None or old[0] != size or old[1] != mtime:
+                    todo.append(rel)
+                elif old[2] == "missing":
+                    restore.append(("ok" if old[3] else "none", rel))
+            todo.sort(key=lambda r: -seen[r][3])                # newest first: recent cases usable first
+            worked = 0
+            batch = []
+            for rel in todo:
+                if stop is not None and stop():
+                    break
+                path, mtime, size, born = seen[rel]
+                keys, note, guess = keys_for(rel, path, mtime)
+                batch.append((rel, size, mtime, born, _keys_text(keys), note, int(guess),
+                              "ok" if keys else "none", start))
+                worked += 1
+                if len(batch) >= BATCH:
+                    self._write(conn, batch)
+                    batch = []
+            self._write(conn, batch)
+            gone = [rel for rel, old in known.items() if rel not in seen and old[2] != "missing"
+                    and not any(rel.startswith(f + "/") for f in failed)]
+            with conn:
+                conn.executemany("UPDATE photo_file SET state = ? WHERE rel = ?", restore)
+                conn.executemany("UPDATE photo_file SET state = 'missing' WHERE rel = ?", [(r,) for r in gone])
+                conn.execute("INSERT OR REPLACE INTO photo_meta VALUES ('root', ?)", (self.root,))
+                conn.execute("INSERT OR REPLACE INTO photo_meta VALUES ('last_pass', ?)", (str(time.time()),))
+        finally:
+            conn.close()
+        self._load()
+        with self._data_lock:
+            self.folders, self.built = found, time.time()
+            self.seconds, self.dirs = time.time() - start, listed[0]
+            self.counts["pending"], self.counts["worked"] = len(todo) - worked, worked
+
+    @staticmethod
+    def _write(conn, batch) -> None:
+        if batch:
+            with conn:
+                conn.executemany("INSERT OR REPLACE INTO photo_file VALUES (?,?,?,?,?,?,?,?,?)", batch)
+
+    def build_in_background(self) -> None:
+        """A pass in a thread of its own unless one is running (the photo panel keeps using what is known)."""
+        if self._build_lock.locked():
+            return
+        threading.Thread(target=self.build, daemon=True).start()
 
     def stats(self) -> dict:
         """Numbers for the 'Indeksiranje' window (from the last pass)."""
@@ -323,14 +441,21 @@ class FolderIndex:
         known = len(photos)
         return {"built": self.built, "seconds": self.seconds, "dirs": self.dirs, "cases": len(cases),
                 "case_folders": n_folders, "loose": known, "photos": known, "year_guess": len(self.year_guess),
-                "relisted": self.relisted, "unmatched": n_bad,
+                "relisted": self.relisted, "unmatched": n_bad, "indexed": self.counts["indexed"],
+                "pending": self.counts["pending"], "missing": self.counts["missing"],
+                "worked": self.counts["worked"],
                 "unmatched_dirs": sorted(self.unmatched.items(), key=lambda kv: -kv[1]),
                 "percent": 100.0 * known / (known + n_bad) if known + n_bad else 100.0}
 
     def lookup(self, key: CaseKey, max_age: float = INDEX_MAX_AGE) -> tuple[list[Path], list[Path]]:
-        """(case folders, photo files) for a case."""
+        """(case folders, photo files) for a case. When the index is old a new pass runs first (in the photo
+        panel's own thread); only the very first pass after the program starts runs in the background when the
+        index file already knows photos, so they are shown at once."""
         if time.time() - self.built > max_age:
-            self.build()
+            if self._loaded and not self.built:
+                self.build_in_background()
+            else:
+                self.build()
         return list(self.folders.get(key, [])), list(self.files.get(key, []))
 
     def guessed(self, path: str | Path) -> bool:

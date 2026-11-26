@@ -205,6 +205,11 @@ class SlidePanel(QWidget):
         top.addWidget(self.reload_btn)
         top.addWidget(self.folder_btn)
         lay.addLayout(top)
+        self.gap = QLabel()                       # v0.41: slides of the case that are not there
+        self.gap.setWordWrap(True)
+        self.gap.setStyleSheet("color: #b00020; font-weight: bold;")
+        self.gap.hide()
+        lay.addWidget(self.gap)
         self.view = _ThumbList()
         self.view.itemActivated.connect(self._open_item)
         self.view.itemDoubleClicked.connect(self._open_item)
@@ -244,6 +249,7 @@ class SlidePanel(QWidget):
     def reload(self):
         self._token += 1
         self.view.clear()
+        self.gap.hide()
         if not self.root:
             self._state("Folder skeniranih preparata nije podešen "
                         + ("(Podešavanja → Folder skeniranih preparata…)." if self.can_configure
@@ -260,13 +266,20 @@ class SlidePanel(QWidget):
             self._state(f"Broj slučaja „{self.case_number}” nije u obliku 1234/26.")
             return
         case = S.normalise_case(nums[0])
+        try:
+            self.index.sync_manual()              # assignments made on other computers (v0.41)
+        except Exception:
+            pass
         found: dict[str, S.Slide] = {}
         for n in nums:
             for sl in self.index.for_case(n):
                 found.setdefault(sl.folder, sl)
         slides = S.attach_paths(list(found.values()), self.root)
-        maybe = S.attach_paths([sl for sl in self.index.maybe_for_case(nums[0], slides)
+        gaps = S.missing_numbers(slides)
+        maybe = S.attach_paths([sl for sl in self.index.maybe_for_case(nums[0], slides, same_day=bool(gaps))
                                 if sl.folder not in found and sl.case_number not in nums], self.root)
+        if gaps:
+            self._show_gaps(gaps, len(maybe))
         self._slides = {sl.folder: sl for sl in slides + maybe}
         self._maybe = {sl.folder for sl in maybe}
         for sl in slides + maybe:
@@ -300,6 +313,21 @@ class SlidePanel(QWidget):
     def _state(self, text, n=0):
         self.head.setText(text)
         self.count_changed.emit(n)
+
+    def _show_gaps(self, gaps: dict, candidates: int):
+        """Red notice: cassettes between 1 and the highest one seen on the case that have no slide."""
+        parts = []
+        for case, (kal, ext) in sorted(gaps.items()):
+            bits = ([("Kalup " if len(kal) == 1 else "Kalupi ") + ", ".join(map(str, kal))] if kal else []) + \
+                   ([", ".join(f"EXT{n}" for n in ext)] if ext else [])
+            parts.append((f"{case}: " if len(gaps) > 1 else "") + " · ".join(bits))
+        text = "Nedostaju preparati: " + "; ".join(parts) + "."
+        if candidates:
+            text += (f" Mogući kandidati ({candidates}) su ispod sa „?”: prvo oni skenirani istog dana, pa "
+                     "najbliži po vremenu (desni klik → Dodeli slučaju).")
+        text += " Manje verovatno: preparat nije skeniran ili nije mogao da se skenira."
+        self.gap.setText(text)
+        self.gap.show()
 
     def _on_thumb(self, token, i, img):
         if token == self._token and i < self.view.count():
@@ -464,31 +492,30 @@ class _IndexSignals(QObject):
 
 
 class IndexJob(QRunnable):
-    """Reads labels of slides not yet in the index; the main thread writes the results (one DB connection)."""
+    """One pass over the scanner folder: lists every slide (all subfolders), then reads the labels of slides that
+    are new, changed or failed last time, newest first, at most `limit` per pass (the main window starts the
+    next one). The main thread writes the results (one DB connection); `known` is SlideIndex.known()."""
 
-    def __init__(self, root: str, known: set[str], sig: _IndexSignals, limit: int = 200):
+    def __init__(self, root: str, known: dict, sig: _IndexSignals, limit: int = 200):
         super().__init__()
         self.root, self.known, self.sig, self.limit = root, known, sig, limit
 
     def run(self):
         try:
-            todo = [p for p in reversed(S.list_slide_folders(self.root))
-                    if S.slide_key(self.root, p) not in self.known]
+            listing, complete = S.list_slides(self.root)
+            todo, touch, missing = S.plan(self.known, listing, self.root)
         except OSError as e:
             self.sig.done.emit(0, str(e))
             return
+        if touch or (missing and complete):
+            self.sig.found.emit("", S.SlideRead(touch=touch, missing=missing if complete else []))
         n = 0
         second = ocr.second_engine()                  # Tesseract, or None: RapidOCR decides alone
-        for p in todo[:self.limit]:
-            try:
-                label = S.read_image(p, "LABEL")
-            except (OSError, S.SlideFormatError):
-                label = None
-            try:
-                reading = S.read_label(label, ocr.read_label_lines, second) if label else None
-            except Exception:
-                reading = None
-            self.sig.found.emit(S.slide_key(self.root, p), reading)
+        engine = ocr.read_label_lines if ocr.available() else None
+        for p, mtime in todo[:self.limit]:
+            read = S.read_slide(p, engine, second)
+            read.mtime = mtime
+            self.sig.found.emit(S.slide_key(self.root, p), read)
             n += 1
         self.sig.done.emit(n, "")
 

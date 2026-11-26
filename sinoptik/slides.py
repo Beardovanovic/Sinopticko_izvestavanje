@@ -22,7 +22,7 @@ from __future__ import annotations
 import os
 import re
 import sqlite3
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
 
@@ -38,7 +38,9 @@ _SMALL = 8 << 20                      # label/overview files are < 3 MB; pyramid
 _NAME_RE = re.compile(r"^slide-(\d{4})-(\d{2})-(\d{2})T(\d{2})-(\d{2})-(\d{2})(?:-R(\d+))?(?:-S(\d+))?", re.I)
 
 _SECOND_COLS = (("case_a", "TEXT"), ("code_a", "TEXT"), ("case_b", "TEXT"), ("code_b", "TEXT"),
-                ("ocr_text_b", "TEXT"), ("code_unsure", "INTEGER NOT NULL DEFAULT 0"))
+                ("ocr_text_b", "TEXT"), ("code_unsure", "INTEGER NOT NULL DEFAULT 0"),
+                # v0.41, the index file on this computer: the slide's time on the disk and how its reading went
+                ("mtime", "REAL"), ("state", "TEXT NOT NULL DEFAULT 'ok'"), ("reason", "TEXT"))
 _COLS = "folder, scanned, case_number, code, source, rotated, case_a, code_a, case_b, code_b, code_unsure"
 
 SCHEMA = """
@@ -83,57 +85,72 @@ def slot(name: str) -> str:
     return ""
 
 
-MAX_DEPTH = 6
+MAX_DEPTH = 64                        # every subfolder down to the bottom (v0.41); this only stops a loop
 
 
-def list_slide_folders(root: str | Path, max_depth: int = MAX_DEPTH) -> list[Path]:
-    """All slide folders under the scanner folder, in any subfolders and whatever they are called, oldest
-    first. A folder is a slide when its name starts with 'slide-', when a .mrxs file of the same name sits
-    beside it, when it holds Slidedat.ini (.mrxs data) or when it holds only files (DICOM slide). Other
-    folders are searched further, down to `max_depth` levels. A slide folder itself is never opened, so each
-    slide costs nothing beyond its parent's listing."""
-    out: list[Path] = []
+def list_slides(root: str | Path, max_depth: int = MAX_DEPTH) -> tuple[list[tuple[Path, float]], bool]:
+    """([(slide folder, time on the disk)], every folder could be read). All slide folders under the scanner
+    folder, in any subfolders at any depth and whatever they are called, newest first (scan time from the
+    name, else the folder's time). A folder is a slide when its name starts with 'slide-', when a .mrxs file
+    of the same name sits beside it, when it holds Slidedat.ini (.mrxs data) or when it holds only files
+    (DICOM slide). A slide folder itself is never opened, so each slide costs nothing beyond its parent's
+    listing. Links to folders are not followed (a loop)."""
+    out: list[tuple[Path, float]] = []
+    ok = [True]
+
+    def _is_dir(e) -> bool:
+        try:
+            if e.is_symlink() or (hasattr(e, "is_junction") and e.is_junction()):
+                return False
+            return e.is_dir()
+        except OSError:
+            return False
+
+    def _mtime(e) -> float:
+        try:
+            return e.stat().st_mtime
+        except OSError:
+            return 0.0
 
     def walk(d: str, depth: int):
         try:
             with os.scandir(d) as it:
                 entries = list(it)
         except OSError:
+            ok[0] = False
             return
-        mrxs_names = {e.name[:-5].lower() for e in entries if e.name.lower().endswith(".mrxs")}
+        mrxs = {e.name[:-5].lower(): e for e in entries if e.name.lower().endswith(".mrxs")}
         for e in entries:
-            try:
-                if not e.is_dir():
-                    continue
-            except OSError:
+            if not _is_dir(e):
                 continue
-            if e.name.lower().startswith("slide-") or e.name.lower() in mrxs_names:
-                out.append(Path(e.path))
+            if e.name.lower().startswith("slide-") or e.name.lower() in mrxs:
+                twin = mrxs.get(e.name.lower())
+                out.append((Path(e.path), max(_mtime(e), _mtime(twin) if twin else 0.0)))
             elif depth < max_depth:
-                _look(e.path, depth + 1)
+                _look(e, depth + 1)
 
-    def _look(d: str, depth: int):
+    def _look(entry, depth: int):
         try:
-            with os.scandir(d) as it:
+            with os.scandir(entry.path) as it:
                 entries = list(it)
         except OSError:
+            ok[0] = False
             return
         names = {e.name.lower() for e in entries}
-        dirs = []
-        for e in entries:
-            try:
-                if e.is_dir():
-                    dirs.append(e)
-            except OSError:
-                continue
+        dirs = [e for e in entries if _is_dir(e)]
         if "slidedat.ini" in names or (entries and not dirs):
-            out.append(Path(d))
+            out.append((Path(entry.path), _mtime(entry)))
         elif dirs:
-            walk(d, depth)
+            walk(entry.path, depth)
 
     walk(str(root), 0)
-    out.sort(key=lambda p: (scan_time(p.name) or datetime.min, str(p)))
-    return out
+    out.sort(key=lambda t: ((scan_time(t[0].name) or datetime.fromtimestamp(t[1] or 0)), str(t[0])), reverse=True)
+    return out, ok[0]
+
+
+def list_slide_folders(root: str | Path, max_depth: int = MAX_DEPTH) -> list[Path]:
+    """All slide folders (see list_slides), oldest first."""
+    return [p for p, _ in reversed(list_slides(root, max_depth)[0])]
 
 
 def slide_key(root: str | Path, slide_dir: str | Path) -> str:
@@ -603,12 +620,31 @@ class Slide:
         return " · ".join(bits) + (f"\n{when}" if when else "")
 
 
-class SlideIndex:
-    """slide folder -> case number, kept in the shared database so every PC reads each label only once.
-    The table is created on first use; older Sinoptik versions simply ignore it."""
+@dataclass
+class SlideRead:
+    """What one pass found out about a slide, handed from the background job to SlideIndex.record_read:
+    a label reading (or `reason` why the label could not be read) with the slide's time on the disk; or only
+    `touch` [(folder, time)] for slides known from before v0.41 (their time is noted, nothing read again);
+    or `missing` [folder] that are gone from the scanner folder."""
+    reading: "LabelReading | None" = None
+    mtime: float | None = None
+    reason: str | None = None
+    touch: list = field(default_factory=list)
+    missing: list = field(default_factory=list)
 
-    def __init__(self, conn: sqlite3.Connection):
+
+class SlideIndex:
+    """slide folder -> case number. Since v0.41 `conn` is the index file on this computer (localindex.SLIDES):
+    each slide's label is read once per computer, or once in all when the fullest index file is copied to the
+    others. With `shared` (the department database) the index is filled from the shared table the first time,
+    so nothing is read again, and manual assignments are written there as well and taken from there: a
+    correction made on one computer reaches every computer, and it wins over a reading by OCR. Older Sinoptik
+    versions keep reading and writing the shared table as before."""
+
+    def __init__(self, conn: sqlite3.Connection, shared: sqlite3.Connection | None = None):
         self.conn = conn
+        self.shared = shared
+        self._synced = ""
         conn.executescript(SCHEMA)
         cols = {r[1] for r in conn.execute("PRAGMA table_info(slide_index)")}
         with conn:                                    # a table made by an early test build of v0.31
@@ -619,7 +655,81 @@ class SlideIndex:
             for col, kind in _SECOND_COLS:                # v0.32.2: the two engines' readings
                 if col not in cols:
                     conn.execute(f"ALTER TABLE slide_index ADD COLUMN {col} {kind}")
+            if shared is not None:
+                self._fill_from_shared()
             self._normalise_old_rows()
+        if shared is not None:
+            self.sync_manual()
+
+    # ------------------------------------------------------------ the shared table (v0.41)
+    def _fill_from_shared(self) -> None:
+        """The first time on this computer: every slide the shared table knows (read by any computer)."""
+        if self.conn.execute("SELECT 1 FROM slide_index LIMIT 1").fetchone():
+            return
+        try:
+            theirs = {r[1] for r in self.shared.execute("PRAGMA table_info(slide_index)")}
+        except sqlite3.Error:
+            return
+        cols = [c for c in ("folder", "scanned", "case_number", "code", "rotated", "source", "ocr_text",
+                            "updated_at", "updated_by", "case_a", "code_a", "case_b", "code_b", "ocr_text_b",
+                            "code_unsure") if c in theirs]
+        if "folder" not in cols:
+            return
+        rows = self.shared.execute(f"SELECT {', '.join(cols)} FROM slide_index").fetchall()
+        self.conn.executemany(f"INSERT OR IGNORE INTO slide_index ({', '.join(cols)}) "
+                              f"VALUES ({', '.join('?' * len(cols))})", rows)
+
+    def sync_manual(self) -> int:
+        """Manual assignments made on any computer since the last call are taken into this index (they win
+        over a reading by OCR); assignments made here while the shared database could not be written are
+        sent to it. Returns how many were taken over."""
+        if self.shared is None:
+            return 0
+        try:
+            rows = self.shared.execute(
+                "SELECT folder, scanned, case_number, code, updated_at, updated_by FROM slide_index "
+                "WHERE source = 'manual' AND updated_at > ? ORDER BY updated_at", (self._synced,)).fetchall()
+        except sqlite3.Error:
+            return 0
+        n = 0
+        with self.conn:
+            for folder, scanned, case, code, at, by in rows:
+                mine = self.conn.execute("SELECT source, updated_at FROM slide_index WHERE folder = ?",
+                                         (folder,)).fetchone()
+                if mine and mine[0] == "manual" and mine[1] >= at:
+                    continue
+                self.conn.execute(
+                    "INSERT INTO slide_index (folder, scanned, case_number, code, source, updated_at, updated_by) "
+                    "VALUES (?,?,?,?,'manual',?,?) ON CONFLICT(folder) DO UPDATE SET "
+                    "case_number=excluded.case_number, code=excluded.code, source='manual', "
+                    "updated_at=excluded.updated_at, updated_by=excluded.updated_by, code_unsure=0",
+                    (folder, scanned, case, code, at, by))
+                n += 1
+        if rows:
+            self._synced = rows[-1][4]
+        self._push_manual()
+        return n
+
+    def _push_manual(self) -> None:
+        try:
+            theirs = {r[0]: r[1] for r in self.shared.execute(
+                "SELECT folder, updated_at FROM slide_index WHERE source = 'manual'")}
+            mine = self.conn.execute("SELECT folder, scanned, case_number, code, updated_at, updated_by "
+                                     "FROM slide_index WHERE source = 'manual'").fetchall()
+            todo = [r for r in mine if theirs.get(r[0], "") < r[4]]
+            if todo:
+                with self.shared:
+                    for r in todo:
+                        self._shared_upsert(*r)
+        except sqlite3.Error:
+            pass
+
+    def _shared_upsert(self, folder, scanned, case, code, at, by) -> None:
+        self.shared.execute(
+            "INSERT INTO slide_index (folder, scanned, case_number, code, source, updated_at, updated_by) "
+            "VALUES (?,?,?,?,'manual',?,?) ON CONFLICT(folder) DO UPDATE SET case_number=excluded.case_number, "
+            "code=excluded.code, source='manual', updated_at=excluded.updated_at, updated_by=excluded.updated_by",
+            (folder, scanned, case, code, at, by))
 
     def _normalise_old_rows(self) -> None:
         """Rows read by older builds: 0EXT2 -> EXT2, and OCR case numbers outside 1–15000 -> not read."""
@@ -659,8 +769,38 @@ class SlideIndex:
                 "code_a = ?, case_b = ?, code_b = ? WHERE folder = ?",
                 (c, k, int(bool(u)), "ocr" if c else "none", *new_old, folder))
 
-    def known(self) -> set[str]:
-        return {r[0] for r in self.conn.execute("SELECT folder FROM slide_index")}
+    def known(self) -> dict[str, tuple]:
+        """folder -> (time on the disk or None, state, source) of every slide in the index."""
+        return {r[0]: (r[1], r[2], r[3]) for r in
+                self.conn.execute("SELECT folder, mtime, state, source FROM slide_index")}
+
+    def record_read(self, folder: str, read) -> None:
+        """A result of the background pass (SlideRead; a bare LabelReading as before v0.41)."""
+        if not isinstance(read, SlideRead):
+            read = SlideRead(read)
+        with self.conn:
+            if read.touch:
+                self.conn.executemany("UPDATE slide_index SET mtime = ?, state = CASE state WHEN 'missing' "
+                                      "THEN 'ok' ELSE state END WHERE folder = ?",
+                                      [(t, f) for f, t in read.touch])
+            if read.missing:
+                self.conn.executemany("UPDATE slide_index SET state = 'missing' WHERE folder = ?",
+                                      [(f,) for f in read.missing])
+        if not folder:
+            return
+        self.record_ocr(folder, None, None, "", False, read.reading)
+        with self.conn:
+            self.conn.execute("UPDATE slide_index SET mtime = ?, state = ?, reason = ? WHERE folder = ?",
+                              (read.mtime, "failed" if read.reason else "ok", read.reason, folder))
+
+    def todo(self, listing: list[tuple[Path, float]], root: str | Path) -> tuple[list, list, list]:
+        return plan(self.known(), listing, root)
+
+    def status(self) -> dict:
+        """How far the index is: read, failed, missing (for the Fotografije/Sken window)."""
+        r = self.conn.execute("SELECT SUM(state = 'ok'), SUM(state = 'failed'), SUM(state = 'missing') "
+                              "FROM slide_index").fetchone()
+        return {"ok": r[0] or 0, "failed": r[1] or 0, "missing": r[2] or 0}
 
     def record_ocr(self, folder: str, case_number: str | None, code: str | None, text: str,
                    rotated: bool = False, reading: "LabelReading | None" = None) -> None:
@@ -695,18 +835,25 @@ class SlideIndex:
         if case_number and case is None:
             raise ValueError(f"Broj slučaja „{case_number}” nije u obliku 1234/26.")
         code = clean_code(code)
+        now = datetime.now().isoformat(timespec="seconds")
         with self.conn:
             self.conn.execute(
                 "INSERT INTO slide_index (folder, scanned, case_number, code, source, updated_at, updated_by) "
                 "VALUES (?,?,?,?,?,?,?) ON CONFLICT(folder) DO UPDATE SET case_number=excluded.case_number, "
                 "code=excluded.code, source='manual', updated_at=excluded.updated_at, "
                 "updated_by=excluded.updated_by, code_unsure=0",
-                (folder, st.isoformat() if st else None, case, code, "manual",
-                 datetime.now().isoformat(timespec="seconds"), user))
+                (folder, st.isoformat() if st else None, case, code, "manual", now, user))
+        if self.shared is not None:                   # every computer gets it (v0.41)
+            try:
+                with self.shared:
+                    self._shared_upsert(folder, st.isoformat() if st else None, case, code, now, user)
+            except sqlite3.Error:
+                pass                                  # sent with the next sync_manual()
 
     def _rows(self, where: str, args=()) -> list[Slide]:
         rows = self.conn.execute(
-            f"SELECT {_COLS} FROM slide_index WHERE {where} ORDER BY scanned, folder", args).fetchall()
+            f"SELECT {_COLS} FROM slide_index WHERE ({where}) AND state != 'missing' ORDER BY scanned, folder",
+            args).fetchall()
         return sorted((_slide(r) for r in rows), key=_code_order)  # Kalup 1, 2 … 10, then EXT1, EXT2 …, the rest                 # Kalup 1, 2 … 10, then EXT1, EXT2 …, then the rest
 
     def for_case(self, case_number: str) -> list[Slide]:
@@ -714,29 +861,40 @@ class SlideIndex:
         return self._rows("case_number = ?", (case,)) if case else []
 
     def maybe_for_case(self, case_number: str, assigned: list[Slide] | None = None,
-                       minutes: int = 30) -> list[Slide]:
+                       minutes: int = 30, same_day: bool = False) -> list[Slide]:
         """Slides that probably belong to the case but are not assigned to it: the label was read with one
         character wrong (10816/26 for 10818/26), or not read at all and the slide was scanned within
-        `minutes` of a slide of the case (one case usually goes through the scanner in a row). Manual
-        assignments are never second-guessed."""
+        `minutes` of a slide of the case (one case usually goes through the scanner in a row). With
+        `same_day` (slides of the case are missing, v0.41) also every slide without a case scanned the same
+        day as a slide of the case. Manual assignments are never second-guessed. Most likely first: scanned
+        the same day as the case's slides, then nearest in time."""
         case = normalise_case(case_number)
         if not case:
             return []
         assigned = assigned if assigned is not None else self.for_case(case)
         times = [sl.scanned for sl in assigned if sl.scanned]
+        days = {t.date() for t in times}
         rows = self.conn.execute(
-            f"SELECT {_COLS} FROM slide_index "
-            "WHERE source != 'manual' AND (case_number IS NULL OR case_number != ?)", (case,)).fetchall()
+            f"SELECT {_COLS} FROM slide_index WHERE source != 'manual' AND state != 'missing' "
+            "AND (case_number IS NULL OR case_number != ?)", (case,)).fetchall()
         out = []
         for r in rows:
             sl = _slide(r)
             near = sl.scanned is not None and any(abs((sl.scanned - t).total_seconds()) <= minutes * 60
                                                   for t in times)
+            day = same_day and sl.scanned is not None and sl.scanned.date() in days
             # the two engines disagreed and one of them read this case (or one slip from it)
             either = any(c and (c == case or _one_off(c, case)) for c in (sl.case_a, sl.case_b))
-            if (sl.case_number and _one_off(sl.case_number, case)) or (sl.case_number is None and (near or either)):
+            if (sl.case_number and _one_off(sl.case_number, case)) or (
+                    sl.case_number is None and (near or either or day)):
                 out.append(sl)
-        return sorted(out, key=lambda sl: (sl.scanned or datetime.min, sl.folder))
+
+        def rank(sl):
+            if sl.scanned is None or not times:
+                return (2, float("inf"), sl.folder)
+            gap = min(abs((sl.scanned - t).total_seconds()) for t in times)
+            return (0 if sl.scanned.date() in days else 1, gap, sl.folder)
+        return sorted(out, key=rank)
 
     def counts(self) -> dict:
         """How many slides the index holds: all, with a case read by OCR, assigned by hand, not read."""
@@ -753,7 +911,8 @@ class SlideIndex:
 
     def unassigned(self, limit: int = 500) -> list[Slide]:
         rows = self.conn.execute(
-            f"SELECT {_COLS} FROM slide_index WHERE case_number IS NULL ORDER BY scanned, folder").fetchall()
+            f"SELECT {_COLS} FROM slide_index WHERE case_number IS NULL AND state != 'missing' "
+            "ORDER BY scanned, folder").fetchall()
         return [_slide(r) for r in rows][-limit:]
 
     def unsure_counts(self) -> dict:
@@ -763,6 +922,60 @@ class SlideIndex:
             "SUM(source = 'ocr' AND code_unsure = 1), SUM(case_b IS NOT NULL OR code_b IS NOT NULL OR "
             "ocr_text_b IS NOT NULL) FROM slide_index").fetchone()
         return {"case": r[0] or 0, "code": r[1] or 0, "both": r[2] or 0}
+
+
+def plan(known: dict[str, tuple], listing: list[tuple[Path, float]], root: str | Path) -> tuple[list, list, list]:
+    """(slides to read, newest first, [(folder, time)] to note, [folder] missing) for one pass over a full
+    listing (SlideIndex.known() and list_slides()). A slide is read when it is new, when its time on the disk
+    changed (and nobody assigned it by hand) or when reading it failed last time (those come last). It never
+    stops at the first known slide: an old slide that was never read is read as well."""
+    new, failed, touch = [], [], []
+    seen = set()
+    for p, mtime in listing:
+        key = slide_key(root, p)
+        seen.add(key)
+        k = known.get(key)
+        if k is None:
+            new.append((p, mtime))
+        elif k[1] == "failed":
+            failed.append((p, mtime))
+        elif k[0] is None or k[1] == "missing":
+            touch.append((key, mtime))               # known from before v0.41 (or back again): not read again
+        elif k[2] != "manual" and abs(k[0] - mtime) > 1:
+            new.append((p, mtime))
+    missing = [f for f, k in known.items() if f not in seen and k[1] != "missing"]
+    return new + failed, touch, missing
+
+
+def missing_numbers(slides: list[Slide]) -> dict[str, tuple[list[int], list[int]]]:
+    """case -> (Kalup numbers missing, EXT numbers missing) between 1 and the highest number seen on the case's
+    slides: Kalup 1, 2, 4, 8 -> [3, 5, 6, 7]. The printed cassette code is the only numbering on the label, so
+    cassettes and frozen sections (EXTn) are two series per case. 00000 (a reading error on the label) and an
+    unread cassette do not count; a cassette the two engines read differently counts as both, so it never
+    raises an alarm by itself. Cases with nothing missing are left out."""
+    seen: dict[str, tuple[set, set]] = {}
+    for sl in slides:
+        if not sl.case_number:
+            continue
+        kal, ext = seen.setdefault(sl.case_number, (set(), set()))
+        codes = {sl.code} | ({sl.code_a, sl.code_b} if sl.code_unsure else set())
+        for code in codes:
+            code = clean_code(code)
+            if not code:
+                continue
+            m = _EXT_RE.match(code)
+            if m:
+                if m.group(1):
+                    ext.add(int(m.group(1)))
+            elif code.isdigit() and int(code) > 0:
+                kal.add(int(code))
+    out = {}
+    for case, (kal, ext) in seen.items():
+        gaps = ([n for n in range(1, max(kal) + 1) if n not in kal] if kal else [],
+                [n for n in range(1, max(ext) + 1) if n not in ext] if ext else [])
+        if gaps[0] or gaps[1]:
+            out[case] = gaps
+    return out
 
 
 def _slide(r) -> Slide:
@@ -797,26 +1010,36 @@ def attach_paths(slides: list[Slide], root: str | Path | None) -> list[Slide]:
     return slides
 
 
+def read_slide(p: Path, ocr, second=None) -> SlideRead:
+    """Reads one slide's label (what the background pass does for each slide)."""
+    if ocr is None:
+        return SlideRead(reason="čitanje nalepnica nije instalirano")
+    try:
+        label = read_image(p, "LABEL")
+    except (OSError, SlideFormatError) as e:
+        return SlideRead(reason=f"nalepnica ne može da se pročita ({e})")
+    if not label:
+        return SlideRead(reason="preparat nema sliku nalepnice")
+    try:
+        return SlideRead(read_label(label, ocr, second))
+    except Exception as e:
+        return SlideRead(reason=f"greška pri čitanju ({e})")
+
+
 def index_new(index: SlideIndex, root: str | Path, ocr, limit: int | None = None, stop=None, second=None) -> int:
-    """Reads the labels of slides not yet in the index (newest first) and records the recognised number.
-    `ocr(jpeg_bytes, upside_down=False) -> list[str]` returns text lines. Returns how many slides were added."""
-    known = index.known()
-    todo = [p for p in reversed(list_slide_folders(root)) if slide_key(root, p) not in known]
+    """One pass over the whole scanner folder: reads the labels of slides that are new, changed or failed last
+    time (newest first), notes the rest and marks slides that are gone as missing. `ocr(jpeg_bytes,
+    upside_down=False) -> list[str]` returns text lines. Returns how many labels were read."""
+    listing, complete = list_slides(root)
+    todo, touch, missing = index.todo(listing, root)
+    index.record_read("", SlideRead(touch=touch, missing=missing if complete else []))
     n = 0
-    for p in todo[:limit] if limit else todo:
+    for p, mtime in todo[:limit] if limit else todo:
         if stop is not None and stop():
             break
-        try:
-            label = read_image(p, "LABEL")
-        except (OSError, SlideFormatError):
-            label = None
-        reading = None
-        if label and ocr is not None:
-            try:
-                reading = read_label(label, ocr, second)
-            except Exception:
-                pass
-        index.record_ocr(slide_key(root, p), None, None, "", False, reading)
+        read = read_slide(p, ocr, second)
+        read.mtime = mtime
+        index.record_read(slide_key(root, p), read)
         n += 1
     return n
 
