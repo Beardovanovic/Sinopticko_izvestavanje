@@ -8,7 +8,7 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
-## Sledeća verzija (u izradi)
+## v0.32.1 — Broj slučaja na nalepnici bez nula ispred (2026-11-26)
 
 - **Nalepnice preparata:** broj slučaja je uvek broj od 1 do 15000 – nule ili slova O ispred se odbacuju
   (`00123/26`, `O0123/26` → `123/26`), a slovo O u broju se čita kao nula (`1O818/26` → `10818/26`). Broj
