@@ -153,9 +153,9 @@ class LabDesk:
         if choice is None:
             return False
         mine = self.user is not None and self.user.role == "pathologist"
-        try:
+        try:                # expected_rev: he confirms the proposal as he sees it, not as it was changed meanwhile
             self.db.lab.confirm(order["id"], self.user, self.user.display if mine else "",
-                                self.user.username if mine else None)
+                                self.user.username if mine else None, expected_rev=order.get("rev"))
         except L.LabError as e:
             self.warn(str(e))
             return False
@@ -169,7 +169,7 @@ class LabDesk:
         if not ok:
             return False
         try:
-            self.db.lab.reject(order["id"], self.user, reason)
+            self.db.lab.reject(order["id"], self.user, reason, expected_rev=order.get("rev"))
         except L.LabError as e:
             self.warn(str(e))
             return False
@@ -600,7 +600,8 @@ class LabOrderPanel(QFrame):
             return
         if self.editing is not None:
             try:
-                self.db.lab.update_proposal(self.editing["id"], self.user, **fields)
+                self.db.lab.update_proposal(self.editing["id"], self.user, expected_rev=self.editing.get("rev"),
+                                            **fields)
             except L.LabError as e:
                 self.desk.warn(str(e))
             else:
@@ -682,11 +683,28 @@ class LabOrderPanel(QFrame):
             if not force and stamp == self._stamp:
                 return
             self.orders = self.db.lab.for_case(self.case_id)
+            lists_changed = stamp != self._stamp      # the laboratory may have changed its analyses or antibodies
             self._stamp = stamp
         except Exception:  # noqa: BLE001 - the share is away for a moment: try at the next tick
             return
+        if lists_changed:
+            self._reload_lists()
         self._fill_track()
         self.orders_changed.emit()
+
+    def _reload_lists(self):
+        """What the laboratory offers now: a new analysis or antibody, one that is out of reagents. What is
+        chosen in the strip stays chosen; an analysis that is no longer offered leaves the menu."""
+        before = (self.service.currentData() or {}).get("id")
+        self._load_services()
+        s = self.service.currentData()
+        if (s or {}).get("id") != before:
+            if self.editing is not None:              # the analysis of the proposal being changed is gone
+                self.reset_form()
+            else:
+                self._service_changed()
+        elif s and s["kind"] == "antibodies":
+            self._load_antibodies()
 
     def _fill_track(self):
         while self.track_lay.count():
@@ -777,6 +795,7 @@ class LabOverviewDialog(QDialog):
         self.desk = LabDesk(win)
         self.open_case_id: int | None = None
         self._stamp = None
+        self._all: list[dict] = []
         self._rows: list[dict] = []
         everyone = self.user is None or self.user.can("see_all")
         self.setWindowTitle("Laboratorija – " + ("sve narudžbenice" if everyone else "moje narudžbenice"))

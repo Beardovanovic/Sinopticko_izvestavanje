@@ -400,15 +400,10 @@ class CaseDB:
             self._index_case(case_id, protocol.id, answers, {**data, "report_text": report_text})
             self.conn.execute("INSERT INTO audit (case_id, at, action, snapshot, user) VALUES (?,?,?,?,?)",
                               (case_id, now, "finalize" if status == "final" else "save", blob, uname))
-            # laboratory orders that are still open follow a corrected PH number, patient ID or pathologist
+            # the laboratory's orders of this case follow a corrected PH number, patient ID, organ or pathologist
             number, patient, doctor = ((data[k] or "").strip() for k in FIELDS)
-            self.conn.execute(
-                "UPDATE lab_orders SET case_number=?, patient_id=?, organ=?, pathologist=COALESCE(NULLIF(?, ''),"
-                " pathologist), pathologist_user=COALESCE(?, pathologist_user) WHERE case_id=? AND status IN"
-                " ('proposed', 'ordered', 'working') AND (case_number IS NOT ? OR COALESCE(patient_id, '') IS NOT ?"
-                " OR COALESCE(organ, '') IS NOT ? OR (? != '' AND COALESCE(pathologist, '') IS NOT ?))",
-                (number, patient, organ_name(protocol), doctor, meta.get("assigned_to") or None, case_id,
-                 number, patient, organ_name(protocol), doctor, doctor))
+            self.lab.case_changed(case_id, case_number=number, patient_id=patient, organ=organ_name(protocol),
+                                  pathologist=doctor, pathologist_user=meta.get("assigned_to") or None, user=user)
         return case_id
 
     def _conflict_reason(self, case_id: int, user=None) -> str:
