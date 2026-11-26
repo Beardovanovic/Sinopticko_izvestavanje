@@ -347,7 +347,7 @@ function New-AnalysisState {
     return $s
 }
 
-function Add-Count { param([hashtable]$H, [string]$Key, [int]$By = 1) if ([string]::IsNullOrEmpty($Key)) { $Key = '(prazno)' }; $H[$Key] = $By + [int]$H[$Key] }
+function Add-Count { param([hashtable]$HT, [string]$Key, [int]$By = 1) if ([string]::IsNullOrEmpty($Key)) { $Key = '(prazno)' }; $HT[$Key] = $By + [int]$HT[$Key] }
 
 function Add-SensitiveTokens {
     param($State, [string]$Value)
@@ -370,13 +370,13 @@ function Add-MessageStats {
             Count = 0; Structures = @{}; Segments = @{}; SegmentMessages = @{}; Fields = @{}; Samples = (New-Object System.Collections.Generic.List[string]); ObxTypes = @{}
         }
     }
-    $T = $State.Types[$type]
-    $T.Count++
+    $TS = $State.Types[$type]
+    $TS.Count++
     Add-Count $State.Versions $Msg.Version
     Add-Count $State.Charsets $(if ($Msg.Charset) { $Msg.Charset } else { '(prazno = ASCII po standardu)' })
     Add-Count $State.Terminators $Msg.Terminator
     Add-Count $State.EncChars ([string]$Msg.FieldSep + $Msg.EncChars)
-    if ($Msg.Structure) { Add-Count $T.Structures $Msg.Structure }
+    if ($Msg.Structure) { Add-Count $TS.Structures $Msg.Structure }
 
     $msh = $Msg.Segments[0].Fields
     $route = '{0} @ {1}  ->  {2} @ {3}' -f (Get-Hl7FieldValue $msh 3), (Get-Hl7FieldValue $msh 4), (Get-Hl7FieldValue $msh 5), (Get-Hl7FieldValue $msh 6)
@@ -397,10 +397,10 @@ function Add-MessageStats {
         } else {
             $order.Add($seg.Name)
         }
-        Add-Count $T.Segments $seg.Name
-        if (-not $seen.ContainsKey($seg.Name)) { $seen[$seg.Name] = 1; Add-Count $T.SegmentMessages $seg.Name }
+        Add-Count $TS.Segments $seg.Name
+        if (-not $seen.ContainsKey($seg.Name)) { $seen[$seg.Name] = 1; Add-Count $TS.SegmentMessages $seg.Name }
         $f = $seg.Fields
-        if ($seg.Name -eq 'OBX') { Add-Count $T.ObxTypes (Get-Hl7FieldValue $f 2) }
+        if ($seg.Name -eq 'OBX') { Add-Count $TS.ObxTypes (Get-Hl7FieldValue $f 2) }
         $start = 1
         if ($seg.Name -eq 'MSH') { $start = 3 }
         for ($i = $start; $i -lt $f.Length; $i++) {
@@ -415,30 +415,30 @@ function Add-MessageStats {
                     $cv = $comps[$c]
                     if ([string]::IsNullOrEmpty($cv)) { continue }
                     $key = '{0}-{1}.{2}' -f $seg.Name, $i, ($c + 1)
-                    if (-not $T.Fields.ContainsKey($key)) {
-                        $T.Fields[$key] = [pscustomobject]@{ Count = 0; MinLen = [int]::MaxValue; MaxLen = 0; Classes = @{}; Values = $null; MaxReps = 1; Masked = $true }
+                    if (-not $TS.Fields.ContainsKey($key)) {
+                        $TS.Fields[$key] = [pscustomobject]@{ Count = 0; MinLen = [int]::MaxValue; MaxLen = 0; Classes = @{}; Values = $null; MaxReps = 1; Masked = $true }
                     }
-                    $F = $T.Fields[$key]
-                    $F.Count++
-                    if ($cv.Length -lt $F.MinLen) { $F.MinLen = $cv.Length }
-                    if ($cv.Length -gt $F.MaxLen) { $F.MaxLen = $cv.Length }
-                    if ($reps.Length -gt $F.MaxReps) { $F.MaxReps = $reps.Length }
-                    Add-Count $F.Classes (Get-ValueClass $cv)
+                    $FST = $TS.Fields[$key]
+                    $FST.Count++
+                    if ($cv.Length -lt $FST.MinLen) { $FST.MinLen = $cv.Length }
+                    if ($cv.Length -gt $FST.MaxLen) { $FST.MaxLen = $cv.Length }
+                    if ($reps.Length -gt $FST.MaxReps) { $FST.MaxReps = $reps.Length }
+                    Add-Count $FST.Classes (Get-ValueClass $cv)
                     $keepIt = ($spec -is [string] -and $spec -eq 'all') -or ($null -ne $spec -and -not ($spec -is [string]) -and (@($spec) -contains ($c + 1)))
                     if (-not $keepIt -and $isSens) { Add-SensitiveTokens $State $cv }
                     if ($keepIt) {
-                        $F.Masked = $false
-                        if ($null -eq $F.Values) { $F.Values = @{} }
-                        if ($F.Values.ContainsKey($cv) -or $F.Values.Count -lt 100) {
+                        $FST.Masked = $false
+                        if ($null -eq $FST.Values) { $FST.Values = @{} }
+                        if ($FST.Values.ContainsKey($cv) -or $FST.Values.Count -lt 100) {
                             $sv = $cv; if ($sv.Length -gt 120) { $sv = $sv.Substring(0, 120) + '…' }
-                            Add-Count $F.Values $sv
+                            Add-Count $FST.Values $sv
                         }
                     }
                 }
             }
         }
     }
-    Add-Count $T.Structures ('segmenti: ' + ($order -join ' '))
+    Add-Count $TS.Structures ('segmenti: ' + ($order -join ' '))
 
     # potvrde (ACK)
     $msaSeg = $Msg.Segments | Where-Object { $_.Name -eq 'MSA' } | Select-Object -First 1
@@ -450,7 +450,7 @@ function Add-MessageStats {
         $State.ControlIds[$Msg.ControlId] = $type
     }
 
-    if ($T.Samples.Count -lt 2) { $T.Samples.Add((Protect-Hl7Message $Msg)) }
+    if ($TS.Samples.Count -lt 2) { $TS.Samples.Add((Protect-Hl7Message $Msg)) }
 }
 
 function Complete-AckPairs {
@@ -490,18 +490,18 @@ function Read-U32 {
 }
 
 function Get-CapturePackets {
-    param([byte[]]$B)
+    param([byte[]]$BY)
     $list = New-Object System.Collections.Generic.List[object]
-    if ($B.Length -lt 24) { throw 'Fajl je prekratak za pcap/pcapng.' }
-    $m = '{0:X2}{1:X2}{2:X2}{3:X2}' -f $B[0], $B[1], $B[2], $B[3]
+    if ($BY.Length -lt 24) { throw 'Fajl je prekratak za pcap/pcapng.' }
+    $m = '{0:X2}{1:X2}{2:X2}{3:X2}' -f $BY[0], $BY[1], $BY[2], $BY[3]
     if ($m -eq 'D4C3B2A1' -or $m -eq '4D3CB2A1' -or $m -eq 'A1B2C3D4' -or $m -eq 'A1B23C4D') {
         $le = ($m -eq 'D4C3B2A1' -or $m -eq '4D3CB2A1')
-        $lt = [int](Read-U32 $B 20 $le)
+        $lt = [int](Read-U32 $BY 20 $le)
         $o = 24
-        while ($o + 16 -le $B.Length) {
-            $incl = [int](Read-U32 $B ($o + 8) $le)
+        while ($o + 16 -le $BY.Length) {
+            $incl = [int](Read-U32 $BY ($o + 8) $le)
             $d = $o + 16
-            if ($incl -lt 0 -or $d + $incl -gt $B.Length) { break }
+            if ($incl -lt 0 -or $d + $incl -gt $BY.Length) { break }
             $list.Add([pscustomobject]@{ L = $lt; O = $d; N = $incl })
             $o = $d + $incl
         }
@@ -510,23 +510,23 @@ function Get-CapturePackets {
     if ($m -eq '0A0D0D0A') {
         $o = 0; $le = $true
         $links = New-Object System.Collections.Generic.List[int]
-        while ($o + 12 -le $B.Length) {
-            if ($B[$o] -eq 0x0A -and $B[$o + 1] -eq 0x0D -and $B[$o + 2] -eq 0x0D -and $B[$o + 3] -eq 0x0A) {
-                $le = ($B[$o + 8] -eq 0x4D)
+        while ($o + 12 -le $BY.Length) {
+            if ($BY[$o] -eq 0x0A -and $BY[$o + 1] -eq 0x0D -and $BY[$o + 2] -eq 0x0D -and $BY[$o + 3] -eq 0x0A) {
+                $le = ($BY[$o + 8] -eq 0x4D)
                 $links = New-Object System.Collections.Generic.List[int]
             }
-            $type = Read-U32 $B $o $le
-            $blen = [int](Read-U32 $B ($o + 4) $le)
-            if ($blen -lt 12 -or $o + $blen -gt $B.Length) { break }
+            $type = Read-U32 $BY $o $le
+            $blen = [int](Read-U32 $BY ($o + 4) $le)
+            if ($blen -lt 12 -or $o + $blen -gt $BY.Length) { break }
             if ($type -eq 1) {
-                $links.Add((Read-U16 $B ($o + 8) $le))
+                $links.Add((Read-U16 $BY ($o + 8) $le))
             } elseif ($type -eq 6) {
-                $iface = [int](Read-U32 $B ($o + 8) $le)
-                $cap = [int](Read-U32 $B ($o + 20) $le)
+                $iface = [int](Read-U32 $BY ($o + 8) $le)
+                $cap = [int](Read-U32 $BY ($o + 20) $le)
                 $lt = 1; if ($iface -lt $links.Count) { $lt = $links[$iface] }
                 if ($o + 28 + $cap -le $o + $blen) { $list.Add([pscustomobject]@{ L = $lt; O = $o + 28; N = $cap }) }
             } elseif ($type -eq 3) {
-                $orig = [int](Read-U32 $B ($o + 8) $le)
+                $orig = [int](Read-U32 $BY ($o + 8) $le)
                 $cap = [Math]::Min($orig, $blen - 16)
                 $lt = 1; if ($links.Count -gt 0) { $lt = $links[0] }
                 $list.Add([pscustomobject]@{ L = $lt; O = $o + 12; N = $cap })
@@ -538,72 +538,72 @@ function Get-CapturePackets {
     throw 'Nepoznat format snimka (očekuje se pcap ili pcapng; .etl iz pktmon prvo pretvoriti sa "pktmon etl2pcap").'
 }
 
-function Format-IPv6 { param([byte[]]$B, [int]$o) return ((0..7 | ForEach-Object { '{0:x}' -f (Read-U16 $B ($o + 2 * $_) $false) }) -join ':') }
+function Format-IPv6 { param([byte[]]$BY, [int]$o) return ((0..7 | ForEach-Object { '{0:x}' -f (Read-U16 $BY ($o + 2 * $_) $false) }) -join ':') }
 
 function Get-TcpSegment {
-    param([byte[]]$B, $P)
-    $o = $P.O; $end = $P.O + $P.N; $eth = 0
-    switch ($P.L) {
+    param([byte[]]$BY, $PK)
+    $o = $PK.O; $end = $PK.O + $PK.N; $eth = 0
+    switch ($PK.L) {
         1 {
-            if ($P.N -lt 14) { return $null }
-            $eth = Read-U16 $B ($o + 12) $false; $o += 14
-            while (($eth -eq 0x8100 -or $eth -eq 0x88A8) -and $o + 4 -le $end) { $eth = Read-U16 $B ($o + 2) $false; $o += 4 }
+            if ($PK.N -lt 14) { return $null }
+            $eth = Read-U16 $BY ($o + 12) $false; $o += 14
+            while (($eth -eq 0x8100 -or $eth -eq 0x88A8) -and $o + 4 -le $end) { $eth = Read-U16 $BY ($o + 2) $false; $o += 4 }
         }
         0 {
-            $fam = [int]$B[$o]; if ($fam -eq 0) { $fam = [int]$B[$o + 3] }
+            $fam = [int]$BY[$o]; if ($fam -eq 0) { $fam = [int]$BY[$o + 3] }
             $o += 4
             if ($fam -eq 2) { $eth = 0x0800 } elseif (@(10, 24, 28, 30) -contains $fam) { $eth = 0x86DD }
         }
-        113 { $eth = Read-U16 $B ($o + 14) $false; $o += 16 }
-        276 { $eth = Read-U16 $B $o $false; $o += 20 }
+        113 { $eth = Read-U16 $BY ($o + 14) $false; $o += 16 }
+        276 { $eth = Read-U16 $BY $o $false; $o += 20 }
         229 { $eth = 0x86DD }
         default {
-            if (@(12, 14, 101, 228) -contains $P.L) {
-                if (($B[$o] -shr 4) -eq 6) { $eth = 0x86DD } else { $eth = 0x0800 }
+            if (@(12, 14, 101, 228) -contains $PK.L) {
+                if (($BY[$o] -shr 4) -eq 6) { $eth = 0x86DD } else { $eth = 0x0800 }
             } else { return $null }
         }
     }
     if ($eth -eq 0x0800) {
         if ($o + 20 -gt $end) { return $null }
-        if ($B[$o + 9] -ne 6) { return $null }
-        $ihl = ($B[$o] -band 0x0F) * 4
-        $tot = Read-U16 $B ($o + 2) $false
-        $src = '{0}.{1}.{2}.{3}' -f $B[$o + 12], $B[$o + 13], $B[$o + 14], $B[$o + 15]
-        $dst = '{0}.{1}.{2}.{3}' -f $B[$o + 16], $B[$o + 17], $B[$o + 18], $B[$o + 19]
+        if ($BY[$o + 9] -ne 6) { return $null }
+        $ihl = ($BY[$o] -band 0x0F) * 4
+        $tot = Read-U16 $BY ($o + 2) $false
+        $src = '{0}.{1}.{2}.{3}' -f $BY[$o + 12], $BY[$o + 13], $BY[$o + 14], $BY[$o + 15]
+        $dst = '{0}.{1}.{2}.{3}' -f $BY[$o + 16], $BY[$o + 17], $BY[$o + 18], $BY[$o + 19]
         $ipEnd = $end
         if ($tot -gt 0) { $ipEnd = [Math]::Min($end, $o + $tot) }
         $t = $o + $ihl
     } elseif ($eth -eq 0x86DD) {
         if ($o + 40 -gt $end) { return $null }
-        if ($B[$o + 6] -ne 6) { return $null }
-        $plen = Read-U16 $B ($o + 4) $false
-        $src = Format-IPv6 $B ($o + 8)
-        $dst = Format-IPv6 $B ($o + 24)
+        if ($BY[$o + 6] -ne 6) { return $null }
+        $plen = Read-U16 $BY ($o + 4) $false
+        $src = Format-IPv6 $BY ($o + 8)
+        $dst = Format-IPv6 $BY ($o + 24)
         $t = $o + 40
         $ipEnd = $end
         if ($plen -gt 0) { $ipEnd = [Math]::Min($end, $t + $plen) }
     } else { return $null }
     if ($t + 20 -gt $ipEnd) { return $null }
-    $doff = ($B[$t + 12] -shr 4) * 4
+    $doff = ($BY[$t + 12] -shr 4) * 4
     $po = $t + $doff
     $pn = $ipEnd - $po
     if ($pn -lt 0) { $pn = 0 }
     return [pscustomobject]@{
         Src = $src; Dst = $dst
-        SrcPort = (Read-U16 $B $t $false); DstPort = (Read-U16 $B ($t + 2) $false)
-        Seq = (Read-U32 $B ($t + 4) $false); Flags = [int]$B[$t + 13]
+        SrcPort = (Read-U16 $BY $t $false); DstPort = (Read-U16 $BY ($t + 2) $false)
+        Seq = (Read-U32 $BY ($t + 4) $false); Flags = [int]$BY[$t + 13]
         O = $po; N = $pn
     }
 }
 
 function Get-CaptureStreams {
     <# TCP tokovi iz snimka, složeni po rednom broju (seq). #>
-    param([byte[]]$B)
-    $packets = Get-CapturePackets $B
+    param([byte[]]$BY)
+    $packets = Get-CapturePackets $BY
     $flows = @{}
     $order = New-Object System.Collections.Generic.List[string]
     foreach ($p in $packets) {
-        $s = Get-TcpSegment $B $p
+        $s = Get-TcpSegment $BY $p
         if ($null -eq $s) { continue }
         $key = '{0}:{1} > {2}:{3}' -f $s.Src, $s.SrcPort, $s.Dst, $s.DstPort
         if (-not $flows.ContainsKey($key)) { $flows[$key] = New-Object System.Collections.Generic.List[object]; $order.Add($key) }
@@ -629,7 +629,7 @@ function Get-CaptureStreams {
             if ($x.Rel + $n -le $next) { continue }
             $skip = 0
             if ($x.Rel -lt $next) { $skip = [int]($next - $x.Rel) } elseif ($x.Rel -gt $next -and $ms.Length -gt 0) { $gaps++ }
-            $ms.Write($B, [int]($x.S.O + $skip), [int]($n - $skip))
+            $ms.Write($BY, [int]($x.S.O + $skip), [int]($n - $skip))
             $next = $x.Rel + $n
         }
         $streams.Add([pscustomobject]@{
@@ -995,11 +995,11 @@ function Test-IsAdmin {
 # 7. Izveštaj
 # ======================================================================================
 
-function Format-Top { param([hashtable]$H, [int]$N = 15)
-    if ($null -eq $H -or $H.Count -eq 0) { return '' }
-    $items = @($H.GetEnumerator() | Sort-Object @{ e = { -$_.Value } }, Name | Select-Object -First $N)
+function Format-Top { param([hashtable]$HT, [int]$N = 15)
+    if ($null -eq $HT -or $HT.Count -eq 0) { return '' }
+    $items = @($HT.GetEnumerator() | Sort-Object @{ e = { -$_.Value } }, Name | Select-Object -First $N)
     $s = ($items | ForEach-Object { "$($_.Name) ($($_.Value))" }) -join ', '
-    if ($H.Count -gt $N) { $s += ", … još $($H.Count - $N)" }
+    if ($HT.Count -gt $N) { $s += ", … još $($HT.Count - $N)" }
     return $s
 }
 
@@ -1016,143 +1016,143 @@ function ConvertTo-Plain {
 }
 
 function Get-AnalysisJson {
-    param($A)
+    param($AN)
     $types = [ordered]@{}
-    foreach ($t in ($A.Types.Keys | Sort-Object)) {
-        $T = $A.Types[$t]
+    foreach ($t in ($AN.Types.Keys | Sort-Object)) {
+        $TS = $AN.Types[$t]
         $fields = [ordered]@{}
-        foreach ($k in ($T.Fields.Keys | Sort-Object { $p = $_ -split '[-.]'; '{0}{1:D3}{2:D3}' -f $p[0], [int]$p[1], [int]$p[2] })) {
-            $F = $T.Fields[$k]
+        foreach ($k in ($TS.Fields.Keys | Sort-Object { $p = $_ -split '[-.]'; '{0}{1:D3}{2:D3}' -f $p[0], [int]$p[1], [int]$p[2] })) {
+            $FST = $TS.Fields[$k]
             $fields[[string]$k] = [ordered]@{
-                popunjeno = $F.Count; duzina_min = $F.MinLen; duzina_max = $F.MaxLen; najvise_ponavljanja = $F.MaxReps
-                vrste_vrednosti = (ConvertTo-Plain $F.Classes); maskirano = $F.Masked; vrednosti = (ConvertTo-Plain $F.Values)
+                popunjeno = $FST.Count; duzina_min = $FST.MinLen; duzina_max = $FST.MaxLen; najvise_ponavljanja = $FST.MaxReps
+                vrste_vrednosti = (ConvertTo-Plain $FST.Classes); maskirano = $FST.Masked; vrednosti = (ConvertTo-Plain $FST.Values)
             }
         }
         $types[[string]$t] = [ordered]@{
-            broj = $T.Count; strukture = (ConvertTo-Plain $T.Structures); segmenti = (ConvertTo-Plain $T.Segments)
-            poruka_sa_segmentom = (ConvertTo-Plain $T.SegmentMessages); obx_vrste_vrednosti = (ConvertTo-Plain $T.ObxTypes)
-            polja = $fields; uzorci_maskirani = $T.Samples.ToArray()
+            broj = $TS.Count; strukture = (ConvertTo-Plain $TS.Structures); segmenti = (ConvertTo-Plain $TS.Segments)
+            poruka_sa_segmentom = (ConvertTo-Plain $TS.SegmentMessages); obx_vrste_vrednosti = (ConvertTo-Plain $TS.ObxTypes)
+            polja = $fields; uzorci_maskirani = $TS.Samples.ToArray()
         }
     }
     $r = [ordered]@{}
-    $r['ulaz'] = $A.Inputs.ToArray()
-    $r['fajlova'] = $A.Files
-    $r['fajlova_sa_hl7'] = $A.FilesWithHl7
-    $r['nastavci'] = (ConvertTo-Plain $A.Extensions)
-    $r['kodiranje'] = (ConvertTo-Plain $A.FileEncodings)
-    $r['mllp_fajlova'] = $A.MllpFiles
-    $r['mllp_okvira'] = $A.MllpFrames
-    $r['mllp_kraj_sa_cr'] = $A.MllpEndCR
-    $r['poruka'] = $A.Messages
-    $r['neprepoznato'] = $A.Unparsed
-    $r['verzije'] = (ConvertTo-Plain $A.Versions)
-    $r['charset_msh18'] = (ConvertTo-Plain $A.Charsets)
-    $r['kraj_segmenta'] = (ConvertTo-Plain $A.Terminators)
-    $r['separatori'] = (ConvertTo-Plain $A.EncChars)
-    $r['hl7_escape_nizova'] = $A.HL7Escapes
-    $r['srpska_slova'] = (ConvertTo-Plain $A.SerbianLetters)
-    $r['smerovi'] = (ConvertTo-Plain $A.Routes)
-    $r['potvrde'] = (ConvertTo-Plain $A.AckCodes)
-    $r['potvrde_za'] = (ConvertTo-Plain $A.AckFor)
-    $r['tcp_tokovi'] = $A.Streams.ToArray()
-    $r['greske'] = $A.Errors.ToArray()
+    $r['ulaz'] = $AN.Inputs.ToArray()
+    $r['fajlova'] = $AN.Files
+    $r['fajlova_sa_hl7'] = $AN.FilesWithHl7
+    $r['nastavci'] = (ConvertTo-Plain $AN.Extensions)
+    $r['kodiranje'] = (ConvertTo-Plain $AN.FileEncodings)
+    $r['mllp_fajlova'] = $AN.MllpFiles
+    $r['mllp_okvira'] = $AN.MllpFrames
+    $r['mllp_kraj_sa_cr'] = $AN.MllpEndCR
+    $r['poruka'] = $AN.Messages
+    $r['neprepoznato'] = $AN.Unparsed
+    $r['verzije'] = (ConvertTo-Plain $AN.Versions)
+    $r['charset_msh18'] = (ConvertTo-Plain $AN.Charsets)
+    $r['kraj_segmenta'] = (ConvertTo-Plain $AN.Terminators)
+    $r['separatori'] = (ConvertTo-Plain $AN.EncChars)
+    $r['hl7_escape_nizova'] = $AN.HL7Escapes
+    $r['srpska_slova'] = (ConvertTo-Plain $AN.SerbianLetters)
+    $r['smerovi'] = (ConvertTo-Plain $AN.Routes)
+    $r['potvrde'] = (ConvertTo-Plain $AN.AckCodes)
+    $r['potvrde_za'] = (ConvertTo-Plain $AN.AckFor)
+    $r['tcp_tokovi'] = $AN.Streams.ToArray()
+    $r['greske'] = $AN.Errors.ToArray()
     $r['vrste_poruka'] = $types
     return $r
 }
 
 function Get-SummaryText {
-    param($D, $A)
+    param($DI, $AN)
     $sb = New-Object System.Text.StringBuilder
     function L { param([string]$s = '') [void]$sb.AppendLine($s) }
     L 'IZVEŠTAJ: otkrivanje veze sa BIRPIS-om (samo čitanje, podaci o pacijentima maskirani)'
     L ('Napravljen: {0}' -f (Get-Date -Format 'yyyy-MM-dd HH:mm'))
     L 'Pre slanja van bolnice: pregledati ovaj fajl, izvestaj.json i uzorci_maskirani.txt.'
     L ''
-    if ($null -ne $D) {
+    if ($null -ne $DI) {
         L '================ DEO 1: PODEŠAVANJA NA OVOM RAČUNARU ================'
-        L ('Windows: {0}   PowerShell: {1}   administrator: {2}' -f $D.Racunar.Windows, $D.Racunar.PowerShell, $(if ($D.Racunar.Administrator) { 'da' } else { 'ne (deo podataka o procesima može da nedostaje)' }))
-        L ('Ključne reči: {0}' -f ($D.KljucneReci -join ', '))
+        L ('Windows: {0}   PowerShell: {1}   administrator: {2}' -f $DI.Racunar.Windows, $DI.Racunar.PowerShell, $(if ($DI.Racunar.Administrator) { 'da' } else { 'ne (deo podataka o procesima može da nedostaje)' }))
+        L ('Ključne reči: {0}' -f ($DI.KljucneReci -join ', '))
         L ''
-        L "--- Veze i portovi koji se slušaju (izvor: $($D.Veze.Izvor)) ---"
-        $hit = @($D.Veze.Veze | Where-Object { $_.KljucnaRec -or $_.Hl7Port })
+        L "--- Veze i portovi koji se slušaju (izvor: $($DI.Veze.Izvor)) ---"
+        $hit = @($DI.Veze.Veze | Where-Object { $_.KljucnaRec -or $_.Hl7Port })
         if ($hit.Count -eq 0) { L '  Nijedna veza ne pripada procesu sa ključnom reči (ceo spisak je u izvestaj.json).' }
         foreach ($v in $hit) {
             L ('  {0,-11} {1}:{2}  ->  {3}:{4}   {5} (PID {6})  {7}' -f $v.Stanje, $v.LokalnaAdresa, $v.LokalniPort, $v.UdaljenaAdresa, $v.UdaljeniPort, $v.Proces, $v.PID, $v.Putanja)
         }
-        L ('  Ukupno veza u spisku: {0}' -f @($D.Veze.Veze).Count)
+        L ('  Ukupno veza u spisku: {0}' -f @($DI.Veze.Veze).Count)
         L ''
         L '--- Servisi ---'
-        if (@($D.Servisi).Count -eq 0) { L '  (nijedan sa ključnom reči)' }
-        foreach ($s in $D.Servisi) { L ('  {0} [{1}] {2}, {3}, nalog {4}: {5}' -f $s.Prikaz, $s.Naziv, $s.Stanje, $s.Pokretanje, $s.Nalog, $s.Putanja) }
+        if (@($DI.Servisi).Count -eq 0) { L '  (nijedan sa ključnom reči)' }
+        foreach ($s in $DI.Servisi) { L ('  {0} [{1}] {2}, {3}, nalog {4}: {5}' -f $s.Prikaz, $s.Naziv, $s.Stanje, $s.Pokretanje, $s.Nalog, $s.Putanja) }
         L ''
         L '--- Instalirani programi ---'
-        if (@($D.Programi).Count -eq 0) { L '  (nijedan sa ključnom reči)' }
-        foreach ($p in $D.Programi) { L ('  {0} {1} ({2}) {3}' -f $p.Naziv, $p.Verzija, $p.Izdavac, $p.Folder) }
+        if (@($DI.Programi).Count -eq 0) { L '  (nijedan sa ključnom reči)' }
+        foreach ($p in $DI.Programi) { L ('  {0} {1} ({2}) {3}' -f $p.Naziv, $p.Verzija, $p.Izdavac, $p.Folder) }
         L ''
         L '--- Procesi koji rade ---'
-        if (@($D.Procesi).Count -eq 0) { L '  (nijedan sa ključnom reči)' }
-        foreach ($p in $D.Procesi) { L ('  {0} (PID {1}) {2}' -f $p.Proces, $p.PID, $p.Putanja) }
+        if (@($DI.Procesi).Count -eq 0) { L '  (nijedan sa ključnom reči)' }
+        foreach ($p in $DI.Procesi) { L ('  {0} (PID {1}) {2}' -f $p.Proces, $p.PID, $p.Putanja) }
         L ''
         L '--- hosts fajl ---'
-        if (@($D.Hosts).Count -eq 0) { L '  (prazan)' }
-        foreach ($h in $D.Hosts) { L "  $h" }
+        if (@($DI.Hosts).Count -eq 0) { L '  (prazan)' }
+        foreach ($h in $DI.Hosts) { L "  $h" }
         L ''
         L '--- Fajlovi podešavanja (lozinke i tokeni sakriveni) ---'
-        foreach ($n in $D.Podesavanja.Napomene) { L "  $n" }
-        foreach ($f in $D.Podesavanja.Fajlovi) {
+        foreach ($n in $DI.Podesavanja.Napomene) { L "  $n" }
+        foreach ($f in $DI.Podesavanja.Fajlovi) {
             L ''
             L ('  {0}  (izmenjen {1})' -f $f.Fajl, $f.Izmenjen)
             foreach ($e in $f.Stavke) { L ('     red {0,-5} {1} = {2}' -f $e.Red, $e.Kljuc, $e.Vrednost) }
         }
         L ''
     }
-    if ($null -ne $A) {
+    if ($null -ne $AN) {
         L '================ DEO 2: STRUKTURA HL7 PORUKA ================'
-        foreach ($i in $A.Inputs) { L "Ulaz: $i" }
-        L ('Fajlova: {0}, sa HL7 porukama: {1}; nastavci: {2}' -f $A.Files, $A.FilesWithHl7, (Format-Top $A.Extensions))
-        L ('Kodiranje teksta: {0}' -f (Format-Top $A.FileEncodings))
-        L ('MLLP okvira: {0} (kraj <FS><CR>: {1})' -f $A.MllpFrames, $A.MllpEndCR)
-        L ('Poruka: {0}, neprepoznatih delova: {1}' -f $A.Messages, $A.Unparsed)
-        L ('HL7 verzije (MSH-12): {0}' -f (Format-Top $A.Versions))
-        L ('Skup znakova (MSH-18): {0}' -f (Format-Top $A.Charsets))
-        L ('Kraj segmenta: {0}; separatori: {1}; HL7 escape nizova (\X..\ i sl.): {2}' -f (Format-Top $A.Terminators), (Format-Top $A.EncChars), $A.HL7Escapes)
-        L ('Srpska slova: {0}' -f $(if ($A.SerbianLetters.Count) { Format-Top $A.SerbianLetters } else { 'nisu nađena' }))
+        foreach ($i in $AN.Inputs) { L "Ulaz: $i" }
+        L ('Fajlova: {0}, sa HL7 porukama: {1}; nastavci: {2}' -f $AN.Files, $AN.FilesWithHl7, (Format-Top $AN.Extensions))
+        L ('Kodiranje teksta: {0}' -f (Format-Top $AN.FileEncodings))
+        L ('MLLP okvira: {0} (kraj <FS><CR>: {1})' -f $AN.MllpFrames, $AN.MllpEndCR)
+        L ('Poruka: {0}, neprepoznatih delova: {1}' -f $AN.Messages, $AN.Unparsed)
+        L ('HL7 verzije (MSH-12): {0}' -f (Format-Top $AN.Versions))
+        L ('Skup znakova (MSH-18): {0}' -f (Format-Top $AN.Charsets))
+        L ('Kraj segmenta: {0}; separatori: {1}; HL7 escape nizova (\X..\ i sl.): {2}' -f (Format-Top $AN.Terminators), (Format-Top $AN.EncChars), $AN.HL7Escapes)
+        L ('Srpska slova: {0}' -f $(if ($AN.SerbianLetters.Count) { Format-Top $AN.SerbianLetters } else { 'nisu nađena' }))
         L ''
         L '--- Vrste poruka i smerovi (MSH-3 @ MSH-4 -> MSH-5 @ MSH-6) ---'
-        foreach ($r in ($A.Routes.GetEnumerator() | Sort-Object @{ e = { -$_.Value } })) { L ('  {0,6}  {1}' -f $r.Value, $r.Name) }
+        foreach ($r in ($AN.Routes.GetEnumerator() | Sort-Object @{ e = { -$_.Value } })) { L ('  {0,6}  {1}' -f $r.Value, $r.Name) }
         L ''
         L '--- Potvrde (ACK, MSA-1) ---'
-        if ($A.AckCodes.Count -eq 0) { L '  (nema potvrda u ulazu)' }
-        foreach ($r in $A.AckCodes.GetEnumerator()) { L ('  {0,6}  {1}' -f $r.Value, $r.Name) }
-        foreach ($r in $A.AckFor.GetEnumerator()) { L ('  {0,6}  {1}' -f $r.Value, $r.Name) }
-        if ($A.Streams.Count -gt 0) {
+        if ($AN.AckCodes.Count -eq 0) { L '  (nema potvrda u ulazu)' }
+        foreach ($r in $AN.AckCodes.GetEnumerator()) { L ('  {0,6}  {1}' -f $r.Value, $r.Name) }
+        foreach ($r in $AN.AckFor.GetEnumerator()) { L ('  {0,6}  {1}' -f $r.Value, $r.Name) }
+        if ($AN.Streams.Count -gt 0) {
             L ''
             L '--- TCP tokovi iz snimka ---'
-            foreach ($s in $A.Streams) { L ('  {0}: {1} paketa, {2} bajtova, MLLP okvira {3}, HL7 poruka {4} {5}{6}' -f $s.Tok, $s.Paketa, $s.Bajtova, $s.MllpOkvira, $s.Hl7Poruka, $s.VrstePoruka, $(if ($s.Praznina) { ", praznina u snimku: $($s.Praznina)" } else { '' })) }
+            foreach ($s in $AN.Streams) { L ('  {0}: {1} paketa, {2} bajtova, MLLP okvira {3}, HL7 poruka {4} {5}{6}' -f $s.Tok, $s.Paketa, $s.Bajtova, $s.MllpOkvira, $s.Hl7Poruka, $s.VrstePoruka, $(if ($s.Praznina) { ", praznina u snimku: $($s.Praznina)" } else { '' })) }
         }
-        foreach ($t in ($A.Types.Keys | Sort-Object)) {
-            $T = $A.Types[$t]
+        foreach ($t in ($AN.Types.Keys | Sort-Object)) {
+            $TS = $AN.Types[$t]
             L ''
-            L "=== $t : $($T.Count) poruka ==="
-            L ('  Strukture: {0}' -f (Format-Top $T.Structures 5))
-            L ('  Segmenti (ukupno): {0}' -f (Format-Top $T.Segments 40))
-            if ($T.ObxTypes.Count) { L ('  OBX-2 vrste vrednosti: {0}' -f (Format-Top $T.ObxTypes)) }
+            L "=== $t : $($TS.Count) poruka ==="
+            L ('  Strukture: {0}' -f (Format-Top $TS.Structures 5))
+            L ('  Segmenti (ukupno): {0}' -f (Format-Top $TS.Segments 40))
+            if ($TS.ObxTypes.Count) { L ('  OBX-2 vrste vrednosti: {0}' -f (Format-Top $TS.ObxTypes)) }
             L '  Polje          popunjeno       dužina   vrsta vrednosti                 vrednosti (samo kodovi; ostalo maskirano)'
-            foreach ($k in ($T.Fields.Keys | Sort-Object { $p = $_ -split '[-.]'; '{0}{1:D3}{2:D3}' -f $p[0], [int]$p[1], [int]$p[2] })) {
-                $F = $T.Fields[$k]
+            foreach ($k in ($TS.Fields.Keys | Sort-Object { $p = $_ -split '[-.]'; '{0}{1:D3}{2:D3}' -f $p[0], [int]$p[1], [int]$p[2] })) {
+                $FST = $TS.Fields[$k]
                 $seg = $k.Split('-')[0]
-                $base = [int]$T.SegmentMessages[$seg]
+                $base = [int]$TS.SegmentMessages[$seg]
                 $pct = ''
-                if ($base -gt 0) { $pct = '{0}%' -f [Math]::Round(100 * [Math]::Min($F.Count, $T.Segments[$seg]) / [Math]::Max(1, $T.Segments[$seg])) }
+                if ($base -gt 0) { $pct = '{0}%' -f [Math]::Round(100 * [Math]::Min($FST.Count, $TS.Segments[$seg]) / [Math]::Max(1, $TS.Segments[$seg])) }
                 $vals = '(maskirano)'
-                if (-not $F.Masked) { $vals = Format-Top $F.Values 12 }
-                L ('  {0,-14} {1,6} {2,-6} {3,3}-{4,-5} {5,-30} {6}' -f $k, $F.Count, $pct, $F.MinLen, $F.MaxLen, (Format-Top $F.Classes 3), $vals)
+                if (-not $FST.Masked) { $vals = Format-Top $FST.Values 12 }
+                L ('  {0,-14} {1,6} {2,-6} {3,3}-{4,-5} {5,-30} {6}' -f $k, $FST.Count, $pct, $FST.MinLen, $FST.MaxLen, (Format-Top $FST.Classes 3), $vals)
             }
         }
-        if ($A.Errors.Count) {
+        if ($AN.Errors.Count) {
             L ''
             L '--- Napomene i greške ---'
-            foreach ($e in $A.Errors) { L "  $e" }
+            foreach ($e in $AN.Errors) { L "  $e" }
         }
     }
     return $sb.ToString()
