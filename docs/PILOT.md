@@ -165,7 +165,7 @@ se i tada upisuje jednom na svakom računaru.
 | List | Šta se upisuje | Ko upisuje |
 |---|---|---|
 | Problemi | jedan red po problemu (polja iz „Beleženja” iznad), da li blokira rad, status | svaki korisnik; administrator dopunjava status |
-| Testovi pilota | rezultat testova 1–10, 5a–5c, 8a–8e i L1–L18 (laboratorija, 6d): Prošlo / Delimično / Nije prošlo / Nije rađeno | administrator programa |
+| Testovi pilota | rezultat testova 1–10, 5a–5c, 8a–8e i L1–L19 (laboratorija, 6d): Prošlo / Delimično / Nije prošlo / Nije rađeno | administrator programa |
 | Provera foldera | rezultat `provera_mreze.bat` (2a) po računaru | IT ili administrator |
 | Noćne kopije | svako radno jutro: da li je noćna kopija uspela (test 7) | administrator programa |
 
@@ -294,14 +294,17 @@ u README-u (odeljak „Laboratorija”); ovde je samo ono što treba podesiti i 
    folder i isti kod za oporavak ključa. Tehničari su članovi grupe `Sinoptik korisnici`.
 2. Mrežni štampač svake laboratorije dodati u Windows na **svakom računaru sa kog lekari naručuju**
    (Podešavanja → Štampači i skeneri), po mogućstvu pod istim nazivom na svim računarima. Sa računara na kome
-   štampač laboratorije nije dodat narudžbenica ide samo elektronski.
+   štampač laboratorije nije dodat narudžbenica ide samo elektronski. Drugi način (od v0.40.1): štampaču dati
+   stalnu IP adresu (rezervacija na DHCP-u) i dozvoliti vezu sa računara lekara na port **9100** štampača (na
+   HP LaserJet Pro 4003dn / M404dn je štampa preko porta 9100 uključena fabrički); tada se u Windows ništa ne dodaje.
 3. Sat računara u laboratoriji sinhronizovan sa domenom, kao i na ostalim stanicama (vremena na karticama).
 
 **Administrator:**
 1. **Podešavanja → Korisnici…**: nalog za svakog tehničara, nivo „Laboratorijski tehničar”, laboratorija
    Imunolab, Histolab ili obe. Tehničar posle prijave dobija tablu svoje laboratorije, bez pristupa nalazima.
 2. **Podešavanja → Štampači laboratorija…**: za svaku laboratoriju naziv štampača „Za sve računare”; „Probna
-   strana” na bar jednom računaru lekara. „Samo ovaj računar” samo tamo gde se štampač zove drugačije.
+   strana” na bar jednom računaru lekara. „Samo ovaj računar” samo tamo gde se štampač zove drugačije. Za štampač
+   po IP adresi: „Način: Mrežni štampač (IP adresa i port)”, adresa i port 9100, pa „Probna strana”.
 3. Spisak antitela: tehničar Imunolaba (ili administrator) na tabli → **Antitela… → Uvezi iz fajla…**
    (.txt, .csv ili .xlsx sa po jednim nazivom u redu ili u jednoj koloni) ili ručni unos. Bez spiska antitela
    imunohistohemija ne može da se naruči.
@@ -335,6 +338,7 @@ u README-u (odeljak „Laboratorija”); ovde je samo ono što treba podesiti i 
 | L16 | Patolog naruči imunohistohemiju sa 2 antitela, tehničar je završi; patolog otvori slučaj | U pregledu je tabela „Imunohistohemija” sa kalupom, antitelima i klonom, bez rezultata; slučaj ne traži čuvanje dok se ništa ne promeni |
 | L17 | Patolog: „Imunohistohemija u nalazu…”, upiše rezultat i „Procenat / intenzitet” samo za jedno antitelo, sačuva, pa Finalizuj | Red u izveštaju glasi npr. „A3  CD3  LN10  pozitivno, 40%”; finalizacija pita „Imunohistohemija: 1 red nema upisan rezultat (…). Finalizovati ipak?” |
 | L18 | Posle potpisa tehničar završi još jednu imunohistohemiju istog slučaja; patolog „Imunohistohemija u nalazu…” → „Potpiši kao dodatak…” | Potpisani tekst ostaje isti; ispod njega je dodatak sa tabelom; dugme posle toga nestaje |
+| L19 | Administrator: Štampači laboratorija… → Imunolab „Mrežni štampač (IP adresa i port)”, IP adresa štampača, port 9100 → „Probna strana”; zatim isto sa pogrešnom adresom (npr. poslednji broj promenjen); pa Provera i dijagnostika | Probna strana izađe u Imunolabu sa nazivom laboratorije; sa pogrešnom adresom posle najviše 5 s poruka „ne odgovara” ili „odbio vezu”; u Proveri i dijagnostici red „Štampač – Imunolab: mrežni, … dostupan”. Narudžbenica sa „Elektronski i odštampaj” izađe na tom štampaču, a kada je štampač isključen, kartica je ipak na tabli i program nudi drugi štampač ili PDF |
 
 Zabeležiti u dnevnik pilota i: koliko je narudžbenica otišlo samo elektronski, a koliko i na papir; svaku karticu
 koju je laboratorija vratila („Vrati u naručene”) ili zatvorila kao „Nije moguće”, sa razlogom.

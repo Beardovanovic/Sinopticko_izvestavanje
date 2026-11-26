@@ -15,7 +15,8 @@ case can be edited; „Imunohistohemija u nalazu…” opens the table (lab_resu
 report it offers the orders that finished after signing as an addendum.
 
 LabOverviewDialog lists all of one's orders („Laboratorija” in the toolbar), LabRegistryDialog shows the
-laboratory register and exports it to Excel, LabPrintersDialog holds the network printers of the laboratories.
+laboratory register and exports it to Excel, LabPrintersDialog holds the printers of the laboratories: a Windows
+printer by name, or (v0.40.1) a network printer by IP address and port (sinoptik/netprint.py).
 """
 from __future__ import annotations
 
@@ -24,7 +25,7 @@ from html import escape as esc
 
 from PySide6.QtCore import QDate, Qt, QTimer, Signal
 from PySide6.QtGui import QBrush, QColor, QFont, QStandardItem, QStandardItemModel, QTextDocument
-from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QComboBox, QCompleter, QDateEdit, QDialog, QFileDialog,
+from PySide6.QtWidgets import (QAbstractItemView, QApplication, QCheckBox, QComboBox, QCompleter, QDateEdit, QDialog, QFileDialog,
                                QFormLayout, QFrame, QGridLayout, QGroupBox, QHBoxLayout, QHeaderView, QInputDialog,
                                QLabel, QLineEdit, QMessageBox, QPlainTextEdit, QPushButton, QScrollArea,
                                QSizePolicy, QSpinBox, QTableWidget, QTableWidgetItem, QToolButton, QVBoxLayout,
@@ -32,6 +33,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QComboBox, QComplet
 
 from .. import case_sections as CS
 from .. import lab as L
+from .. import netprint as NP
 from .. import storage
 from ..auth import sees_case
 from .lab_results import IhcTableDialog
@@ -91,36 +93,132 @@ def installed_printers() -> list[str]:
 
 
 def printer_name(db, settings, lab: str) -> str:
-    """The laboratory's printer as this computer knows it: its own name (if set) wins over the common one."""
+    """The laboratory's printer as this computer knows it: its own name (if set) wins over the common one – except
+    over a network printer given by IP address and port (v0.40.1), which is the same for every computer."""
     key = PRINTER_KEYS[lab]
-    return (settings.value(key, "") if settings is not None else "") or db.setting(key) or ""
+    shared = db.setting(key) or ""
+    if NP.is_network(shared):
+        return shared
+    return (settings.value(key, "") if settings is not None else "") or shared
 
 
 def printer_ready(name: str) -> bool:
     if not name:
         return False
+    if NP.is_network(name):                          # a network printer: ready when it is set right
+        return NP.parse(name) is not None
     try:
         return not _print_support()[1].printerInfo(name).isNull()
     except L.LabError:
         return False
 
 
-def print_html(html: str, name: str = "", printer=None) -> None:
-    """Prints on the printer `name`; tests pass a prepared QPrinter that writes a PDF file."""
+def _document(html: str) -> QTextDocument:
+    doc = QTextDocument()
+    doc.setDefaultFont(QFont("Segoe UI", 11))
+    doc.setHtml(html)
+    return doc
+
+
+def html_to_pdf(html: str) -> bytes:
+    """The page as a PDF (A4), as it would come out of a Windows printer."""
+    import os
+    import tempfile
+    QPrinter, _ = _print_support()
+    from PySide6.QtGui import QPageSize
+    fd, path = tempfile.mkstemp(prefix="sinoptik-", suffix=".pdf")
+    os.close(fd)
+    try:
+        printer = QPrinter(QPrinter.HighResolution)
+        printer.setOutputFormat(QPrinter.PdfFormat)
+        printer.setOutputFileName(path)
+        printer.setPageSize(QPageSize(QPageSize.A4))
+        _document(html).print_(printer)
+        with open(path, "rb") as f:
+            data = f.read()
+    finally:
+        try:
+            os.remove(path)
+        except OSError:
+            pass
+    if not data.startswith(b"%PDF"):
+        raise L.LabError("Stranica za štampu nije napravljena.")
+    return data
+
+
+def print_html(html: str, name: str = "", printer=None, job: str = "Sinoptik") -> None:
+    """Prints on the printer `name` (a Windows printer, or a network printer "tcp://host:port"); tests pass a
+    prepared QPrinter that writes a PDF file."""
+    if printer is None and NP.is_network(name):
+        try:
+            NP.send(name, html_to_pdf(html), job)
+        except NP.PrintError as e:
+            raise L.LabError(str(e)) from e
+        return
     QPrinter, QPrinterInfo = _print_support()
     if printer is None:
         info = QPrinterInfo.printerInfo(name)
         if info.isNull():
             raise L.LabError(f"Štampač „{name}” nije dodat na ovom računaru.")
         printer = QPrinter(info, QPrinter.HighResolution)
-    doc = QTextDocument()
-    doc.setDefaultFont(QFont("Segoe UI", 11))
-    doc.setHtml(html)
-    doc.print_(printer)
+    _document(html).print_(printer)
 
 
 def print_order(order: dict, name: str = "", printer=None) -> None:
-    print_html(L.order_html(order), name, printer)
+    print_html(L.order_html(order), name, printer, f"Narudzbenica {order.get('id', '')}")
+
+
+def print_fallback(parent, html: str, problem: str, title: str = "Štampa narudžbenice") -> str | None:
+    """After a failed print: the error, and the page through the Windows print dialog or as a PDF file. Returns
+    "printed", "pdf" or None (closed)."""
+    box = QMessageBox(QMessageBox.Warning, title, f"Štampa nije uspela: {problem}", parent=parent)
+    box.setInformativeText("Narudžbenica je poslata elektronski i laboratorija je vidi na tabli. Papir možete "
+                           "odštampati na drugom štampaču ili sačuvati kao PDF.")
+    dialog = box.addButton("Štampaj na drugom štampaču…", QMessageBox.AcceptRole)
+    pdf = box.addButton("Sačuvaj kao PDF…", QMessageBox.AcceptRole)
+    box.addButton("Zatvori", QMessageBox.RejectRole)
+    box.exec()
+    clicked = box.clickedButton()
+    try:
+        if clicked is dialog:
+            QPrinter, _ = _print_support()
+            from PySide6.QtPrintSupport import QPrintDialog
+            printer = QPrinter(QPrinter.HighResolution)
+            if QPrintDialog(printer, parent).exec() != QDialog.Accepted:
+                return None
+            _document(html).print_(printer)
+            return "printed"
+        if clicked is pdf:
+            path, _ = QFileDialog.getSaveFileName(parent, "Sačuvaj narudžbenicu", "narudzbenica.pdf", "PDF (*.pdf)")
+            if not path:
+                return None
+            with open(path, "wb") as f:
+                f.write(html_to_pdf(html))
+            return "pdf"
+    except Exception as e:  # noqa: BLE001 - the order itself is safe; say what went wrong with the paper
+        QMessageBox.warning(parent, title, f"Ni ovo nije uspelo: {e}")
+    return None
+
+
+def printer_diagnostics(db, settings) -> list[tuple[str, str]]:
+    """Provera i dijagnostika: one line per laboratory printer (reachable or not)."""
+    out = []
+    for lab, title in L.LABS.items():
+        try:
+            name = printer_name(db, settings, lab)
+        except Exception as e:  # noqa: BLE001 - the base is away for a moment
+            out.append((f"Štampač – {title}", f"podešavanje nije pročitano ({e})"))
+            continue
+        if not name:
+            text = "nije podešen"
+        elif NP.is_network(name):
+            ok, detail = NP.probe(name)
+            text = f"mrežni, {detail}"
+        else:
+            text = f"Windows „{name}”, " + ("dodat na ovom računaru" if printer_ready(name) else
+                                            "NIJE dodat na ovom računaru")
+        out.append((f"Štampač – {title}", text))
+    return out
 
 
 def order_summary(case_number: str, analysis: str, block: str = "", more: str = "") -> str:
@@ -157,7 +255,9 @@ def ask_send(parent, lab: str, name: str, settings=None, what: str = "") -> str 
     if not ready:
         paper.setEnabled(False)
         box.setInformativeText(
-            ("Štampač ove laboratorije još nije podešen" if not name else f"Štampač „{name}” nije dodat na ovom računaru")
+            ("Štampač ove laboratorije još nije podešen" if not name else
+             f"Mrežni štampač „{name}” nije ispravno podešen" if NP.is_network(name) else
+             f"Štampač „{name}” nije dodat na ovom računaru")
             + ", pa narudžbenica može samo elektronski. Štampače podešava administrator "
               "(Podešavanja ▸ Štampači laboratorija).")
     last_paper = settings is not None and settings.value("lab_send_print", "0") == "1"
@@ -211,12 +311,14 @@ class LabDesk:
             return False
         try:
             print_order(o, printer_name(self.db, self.settings, o["lab"]))
-            self.db.lab.mark_printed(order_id, self.user)
-            return True
         except Exception as e:  # noqa: BLE001 - the order is already with the laboratory; only the paper is missing
-            self.warn(f"Štampa nije uspela: {e}\n\nNarudžbenica je poslata elektronski i laboratorija je vidi na "
-                      "tabli.", "Štampa narudžbenice")
-            return False
+            if print_fallback(self.win, L.order_html(o), str(e)) != "printed":
+                return False
+        try:
+            self.db.lab.mark_printed(order_id, self.user)
+        except (L.LabError, *storage.Errors):        # printed; only the note „odštampano” is missing
+            pass
+        return True
 
     def confirm(self, order: dict) -> bool:
         """A pathologist confirms a resident's proposal – from then on it is with the laboratory."""
@@ -1504,8 +1606,11 @@ class LabRegistryDialog(PlainDialog):
 
 # ---------------------------------------------------------------- the laboratories' printers (administrator)
 class LabPrintersDialog(QDialog):
-    """Which network printer stands in which laboratory. The name is the one Windows shows on the doctors'
-    computers; a computer that knows the printer under another name gets its own setting."""
+    """Which printer stands in which laboratory. Either a Windows printer – the name Windows shows on the doctors'
+    computers, and a computer that knows the printer under another name gets its own setting – or (v0.40.1) a
+    network printer given by IP address (or name) and port, which needs nothing installed in Windows."""
+
+    MODES = ("Windows štampač (po nazivu)", "Mrežni štampač (IP adresa i port)")
 
     def __init__(self, db, settings, parent=None):
         super().__init__(parent)
@@ -1513,43 +1618,75 @@ class LabPrintersDialog(QDialog):
         self.setWindowTitle("Štampači laboratorija")
         lay = QVBoxLayout(self)
         info = QLabel("Kada lekar pri slanju izabere štampu, narudžbenica izlazi na štampaču laboratorije kojoj je "
-                      "upućena. Upišite naziv štampača onako kako ga Windows prikazuje na računarima lekara "
-                      "(Podešavanja ▸ Štampači i skeneri). Štampač mora biti dodat na svakom računaru sa kog se "
-                      "naručuje.")
+                      "upućena. Windows štampač: upišite naziv onako kako ga Windows prikazuje na računarima lekara "
+                      "(Podešavanja ▸ Štampači i skeneri); mora biti dodat na svakom računaru sa kog se naručuje. "
+                      "Mrežni štampač: upišite IP adresu štampača i port (za HP LaserJet obično 9100); ništa ne "
+                      "treba dodavati u Windows.")
         info.setWordWrap(True)
         lay.addWidget(info)
         names = installed_printers()
+        self.mode: dict[str, QComboBox] = {}
         self.shared: dict[str, QComboBox] = {}
         self.local: dict[str, QComboBox] = {}
+        self.host: dict[str, QLineEdit] = {}
+        self.port: dict[str, QSpinBox] = {}
+        self.problem: dict[str, QLabel] = {}
+        self.forms: dict[str, QFormLayout] = {}
         for lab, title in L.LABS.items():
             box = QGroupBox(title)
             form = QFormLayout(box)
-            s = self._combo(names, db.setting(PRINTER_KEYS[lab]) or "", "naziv štampača")
+            stored = db.setting(PRINTER_KEYS[lab]) or ""
+            net = NP.parse(stored)
+            mode = QComboBox()
+            mode.addItems(list(self.MODES))
+            mode.setCurrentIndex(1 if NP.is_network(stored) else 0)
+            s = self._combo(names, "" if NP.is_network(stored) else stored, "naziv štampača")
             loc = self._combo(names, settings.value(PRINTER_KEYS[lab], "") if settings is not None else "",
                               "isto kao za sve računare")
+            host = QLineEdit(net[0] if net else "")
+            host.setPlaceholderText("npr. 10.0.12.34")
+            host.setMaxLength(253)
+            port = QSpinBox()
+            port.setRange(1, 65535)
+            port.setValue(net[1] if net else NP.DEFAULT_PORT)
+            port.setToolTip("Za HP LaserJet Pro (4003dn, M404dn) port 9100")
+            problem = QLabel()
+            problem.setObjectName("netProblem")
+            problem.setStyleSheet("color:#b3261e")
+            problem.setWordWrap(True)
             test = QPushButton("Probna strana")
             test.setToolTip("Štampa probnu stranu na štampaču koji važi za ovaj računar")
             test.clicked.connect(lambda _=False, lab=lab: self.test(lab))
+            form.addRow("Način:", mode)
             form.addRow("Za sve računare:", s)
             form.addRow("Samo ovaj računar:", loc)
+            form.addRow("IP adresa ili naziv:", host)
+            form.addRow("Port:", port)
+            form.addRow("", problem)
             form.addRow("", test)
-            self.shared[lab], self.local[lab] = s, loc
+            self.mode[lab], self.shared[lab], self.local[lab] = mode, s, loc
+            self.host[lab], self.port[lab], self.problem[lab], self.forms[lab] = host, port, problem, form
+            mode.currentIndexChanged.connect(lambda _i, lab=lab: self._mode_changed(lab))
+            host.textChanged.connect(lambda _t: self._check())
             lay.addWidget(box)
-        hint = QLabel("„Samo ovaj računar” popunite jedino ako se štampač ovde zove drugačije nego na ostalim "
-                      "računarima. Podešavanje po računaru se čuva za Windows korisnika koji je sada prijavljen.")
+        hint = QLabel("„Samo ovaj računar” popunite jedino ako se Windows štampač ovde zove drugačije nego na ostalim "
+                      "računarima. Podešavanje po računaru se čuva za Windows korisnika koji je sada prijavljen. "
+                      "Mrežni štampač važi za sve računare.")
         hint.setObjectName("hint")
         hint.setWordWrap(True)
         lay.addWidget(hint)
         row = QHBoxLayout()
         row.addStretch(1)
-        ok = QPushButton("Sačuvaj")
-        ok.setDefault(True)
-        ok.clicked.connect(self.save)
+        self.ok = QPushButton("Sačuvaj")
+        self.ok.setDefault(True)
+        self.ok.clicked.connect(self.save)
         cancel = QPushButton("Odustani")
         cancel.clicked.connect(self.reject)
-        row.addWidget(ok)
+        row.addWidget(self.ok)
         row.addWidget(cancel)
         lay.addLayout(row)
+        for lab in L.LABS:
+            self._mode_changed(lab)
 
     @staticmethod
     def _combo(names: list[str], current: str, placeholder: str) -> QComboBox:
@@ -1565,30 +1702,78 @@ class LabPrintersDialog(QDialog):
         c.lineEdit().setPlaceholderText(placeholder)
         return c
 
+    def network(self, lab: str) -> bool:
+        return self.mode[lab].currentIndex() == 1
+
+    def _mode_changed(self, lab: str) -> None:
+        net = self.network(lab)
+        form = self.forms[lab]
+        for w, shown in ((self.shared[lab], not net), (self.local[lab], not net), (self.host[lab], net),
+                         (self.port[lab], net)):
+            form.setRowVisible(w, shown)
+        self._check()
+
+    def host_problem(self, lab: str) -> str:
+        """What is wrong with the typed address; '' when it is right or the laboratory has a Windows printer.
+        An empty address is allowed: the laboratory then has no printer."""
+        if not self.network(lab):
+            return ""
+        host = self.host[lab].text().strip()
+        return NP.host_problem(host) if host else ""
+
+    def _check(self) -> bool:
+        ok = True
+        for lab in L.LABS:
+            p = self.host_problem(lab)
+            self.problem[lab].setText(p)
+            self.forms[lab].setRowVisible(self.problem[lab], bool(p))
+            ok = ok and not p
+        self.ok.setEnabled(ok)
+        return ok
+
+    def stored(self, lab: str) -> str:
+        """What is kept for all computers with what is typed in the dialog now."""
+        if self.network(lab):
+            host = self.host[lab].text().strip()
+            return NP.target(host, self.port[lab].value()) if host and not NP.host_problem(host) else ""
+        return self.shared[lab].currentText().strip()
+
     def name(self, lab: str) -> str:
         """The printer that this computer would use with what is typed in the dialog now."""
-        return self.local[lab].currentText().strip() or self.shared[lab].currentText().strip()
+        if self.network(lab):
+            return self.stored(lab)
+        return self.local[lab].currentText().strip() or self.stored(lab)
 
     def test(self, lab: str):
+        if self.host_problem(lab):
+            QMessageBox.warning(self, self.windowTitle(), self.host_problem(lab))
+            return
         name = self.name(lab)
         if not name:
-            QMessageBox.information(self, self.windowTitle(), "Prvo upišite ili izaberite štampač.")
+            QMessageBox.information(self, self.windowTitle(), "Prvo upišite IP adresu štampača." if self.network(lab)
+                                    else "Prvo upišite ili izaberite štampač.")
             return
         html = (f"<html><body style='font-family: Segoe UI, Arial; font-size:12pt'><h2>Sinoptik – probna strana</h2>"
-                f"<p>Laboratorija: <b>{esc(L.LABS[lab])}</b><br>Štampač: <b>{esc(name)}</b><br>"
-                f"Datum: {date.today():%d.%m.%Y.}</p><p>Na ovaj štampač stižu narudžbenice za dodatnu obradu "
+                f"<p>Laboratorija: <b>{esc(L.LABS[lab])}</b><br>Štampač: <b>{esc(NP.shown(name))}</b>"
+                + (" (mrežni, IP adresa i port)" if NP.is_network(name) else "")
+                + f"<br>Datum: {date.today():%d.%m.%Y.}</p><p>Na ovaj štampač stižu narudžbenice za dodatnu obradu "
                 f"materijala upućene ovoj laboratoriji.</p></body></html>")
+        QApplication.setOverrideCursor(Qt.WaitCursor)
         try:
             print_html(html, name)
         except Exception as e:  # noqa: BLE001
+            QApplication.restoreOverrideCursor()
             QMessageBox.warning(self, self.windowTitle(), f"Probna strana nije poslata: {e}")
             return
-        QMessageBox.information(self, self.windowTitle(), f"Probna strana je poslata na „{name}”.")
+        QApplication.restoreOverrideCursor()
+        QMessageBox.information(self, self.windowTitle(), f"Probna strana je poslata na „{NP.shown(name)}”.")
 
     def save(self):
+        if not self._check():
+            return
         for lab, key in PRINTER_KEYS.items():
-            self.db.set_setting(key, self.shared[lab].currentText().strip() or None)
-            local = self.local[lab].currentText().strip()
+            self.db.set_setting(key, self.stored(lab) or None)
+            local = "" if self.network(lab) else self.local[lab].currentText().strip()
             if self.settings is not None:
                 if local:
                     self.settings.setValue(key, local)

@@ -8,7 +8,7 @@ from PySide6.QtWidgets import (QApplication, QDialog, QDialogButtonBox, QLabel, 
 from .. import netcheck
 
 
-def run_check(db, backups, parent=None) -> netcheck.Report:
+def run_check(db, backups, parent=None, settings=None) -> netcheck.Report:
     pd = QProgressDialog("Provera foldera baze…", None, 0, 50, parent)
     pd.setWindowTitle("Provera i dijagnostika")
     pd.setMinimumDuration(0)
@@ -18,7 +18,15 @@ def run_check(db, backups, parent=None) -> netcheck.Report:
         QApplication.processEvents()
 
     try:
-        return netcheck.run(db.path.parent, rounds=50, progress=progress, db=db, backups=backups)
+        report = netcheck.run(db.path.parent, rounds=50, progress=progress, db=db, backups=backups)
+        pd.setLabelText("Provera štampača laboratorija…")
+        QApplication.processEvents()
+        try:                                         # one line per laboratory printer (v0.40.1)
+            from .lab_orders import printer_diagnostics
+            report.info += printer_diagnostics(db, settings)
+        except Exception as e:  # noqa: BLE001 - the check of the printers never spoils the report
+            report.info.append(("Štampači laboratorija", f"greška: {e}"))
+        return report
     finally:
         pd.close()
 
