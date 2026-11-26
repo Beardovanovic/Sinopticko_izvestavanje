@@ -1,12 +1,12 @@
-"""Case code on paper and from a USB scanner (v0.42).
+"""Case code on paper and from a USB scanner (v0.42; one code with a small number, v0.42.1).
 
 Printing: „Štampa ▾” → „Štampaj makroskopski opis…” (the grossing sheet that travels with the slides, the code on
 every page) and „Štampaj kod slučaja…” (only the code; one copy, or several on an A4 sheet to cut out). Both go
-through the standard Windows print dialog, so any office printer and plain paper will do. The code is a QR code
-(2D scanners, phones) next to a Code 128 barcode (cheap 1D scanners), with the number in large letters.
+through the standard Windows print dialog, so any office printer and plain paper will do. One code is printed: a
+Code 128 barcode (default) or a QR code, with the number nnnnn/yy in small letters beneath it.
 
-The code is always at the same place of the A4 sheet, measured from the edge of the paper: the cell chosen in
-Podešavanja → Položaj koda na A4… (PositionDialog, shared by all computers); the text of the sheet flows around it.
+Kind and place are chosen in Podešavanja → Položaj koda na A4… (PositionDialog, shared by all computers): the code
+is always at the same place of the sheet, measured from the edge of the paper; the text of the sheet flows around it.
 
 Reading: ScanFilter watches the keyboard of the whole program and recognises a keyboard-mode scanner by its
 speed (sinoptik.casecode.ScanDetector); the scanned characters never reach the field that has focus.
@@ -18,56 +18,61 @@ from datetime import datetime
 
 from PySide6.QtCore import QEvent, QObject, QPointF, QRectF, Qt, QTimer, Signal
 from PySide6.QtGui import QColor, QFont, QFontMetricsF, QImage, QKeyEvent, QPainter, QPen, QTextLayout, QTextOption
-from PySide6.QtWidgets import (QApplication, QDialog, QDialogButtonBox, QFormLayout, QHBoxLayout, QLabel,
+from PySide6.QtWidgets import (QApplication, QComboBox, QDialog, QDialogButtonBox, QFormLayout, QLabel,
                                QMessageBox, QPushButton, QSpinBox, QVBoxLayout, QWidget)
 
 from .. import casecode, code128, qrcode
-from ..casecode import (BAR_HEIGHT_MM, BAR_MODULE_MM, BAR_QUIET, GAP_MM, NUMBER_MM, QR_MODULE_MM, QR_QUIET,
+from ..casecode import (BAR_HEIGHT_MM, BAR_MODULE_MM, BAR_QUIET, NUMBER_GAP_MM, NUMBER_MM, QR_MODULE_MM, QR_QUIET,
                         code_size_mm)
 
-SLIP_W_MM, SLIP_H_MM = 95.0, 27.0
+SLIP_PAD_MM = 3.0            # free space around each code on the sheet of copies
 TEXT_PAD_MM = 3.0            # free space between the code and the text around it
 
 
-def paint_code(p: QPainter, x: float, y: float, dpmm: float, number: str) -> tuple[float, float]:
-    """Draws the code block with its top-left corner at (x, y) device pixels; dpmm = device pixels per mm.
-    Returns the size drawn (device pixels). Modules are whole device pixels, so bars keep their exact widths."""
+def paint_code(p: QPainter, x: float, y: float, dpmm: float, number: str, kind: str = casecode.DEFAULT_KIND
+               ) -> tuple[float, float]:
+    """Draws the code with its top-left corner at (x, y) device pixels (dpmm = device pixels per mm) and the number
+    in small letters centred beneath it. Returns the size drawn (device pixels). Modules are whole device pixels,
+    so bars keep their exact widths."""
     p.save()
     p.setRenderHint(QPainter.Antialiasing, False)
     p.setPen(Qt.NoPen)
     black = QColor(0, 0, 0)
-    qr = qrcode.encode(number)
-    qm = max(1, round(QR_MODULE_MM * dpmm))
-    qsize = (len(qr) + 2 * QR_QUIET) * qm
-    for r, row in enumerate(qr):
-        for c, v in enumerate(row):
-            if v:
-                p.fillRect(int(x) + (c + QR_QUIET) * qm, int(y) + (r + QR_QUIET) * qm, qm, qm, black)
-    bars = code128.modules(number)
-    bm = max(1, round(BAR_MODULE_MM * dpmm))
-    bx = int(x) + qsize + round(GAP_MM * dpmm) + BAR_QUIET * bm
-    by = int(y) + QR_QUIET * qm
-    bh = round(BAR_HEIGHT_MM * dpmm)
-    i = 0
-    while i < len(bars):                     # one rectangle per bar
-        if bars[i]:
-            j = i
-            while j < len(bars) and bars[j]:
-                j += 1
-            p.fillRect(bx + i * bm, by, (j - i) * bm, bh, black)
-            i = j
-        else:
-            i += 1
-    bwidth = (len(bars) + 2 * BAR_QUIET) * bm
-    font = QFont("Arial")                    # the number in large letters under the bars
-    font.setBold(True)
+    x0, y0 = int(x), int(y)
+    if kind == "qr":
+        qr = qrcode.encode(number)
+        qm = max(1, round(QR_MODULE_MM * dpmm))
+        width = (len(qr) + 2 * QR_QUIET) * qm
+        for r, row in enumerate(qr):
+            for c, v in enumerate(row):
+                if v:
+                    p.fillRect(x0 + (c + QR_QUIET) * qm, y0 + (r + QR_QUIET) * qm, qm, qm, black)
+        code_h = width
+    else:
+        bars = code128.modules(number)
+        bm = max(1, round(BAR_MODULE_MM * dpmm))
+        width = (len(bars) + 2 * BAR_QUIET) * bm
+        bx = x0 + BAR_QUIET * bm
+        code_h = round(BAR_HEIGHT_MM * dpmm)
+        i = 0
+        while i < len(bars):                 # one rectangle per bar
+            if bars[i]:
+                j = i
+                while j < len(bars) and bars[j]:
+                    j += 1
+                p.fillRect(bx + i * bm, y0, (j - i) * bm, code_h, black)
+                i = j
+            else:
+                i += 1
+    font = QFont("Arial")
     font.setPixelSize(max(1, round(NUMBER_MM * dpmm)))
     p.setFont(font)
     p.setPen(QPen(black))
-    ty = by + bh + round(0.8 * dpmm)
-    p.drawText(QRectF(bx - BAR_QUIET * bm, ty, bwidth, font.pixelSize() * 1.3), Qt.AlignHCenter | Qt.AlignTop, number)
+    ty = y0 + code_h + round(NUMBER_GAP_MM * dpmm)
+    th = font.pixelSize() * 1.3
+    p.drawText(QRectF(x0, ty, width, th), Qt.AlignHCenter | Qt.AlignTop, number)
     p.restore()
-    return qsize + round(GAP_MM * dpmm) + bwidth, qsize
+    return width, ty + th - y0
 
 
 def _dpmm(device) -> float:
@@ -80,60 +85,73 @@ def _paper(p: QPainter, device) -> None:
     p.translate(-r.left(), -r.top())
 
 
-def shared_cell(db) -> tuple[int, int]:
+def shared_layout(db) -> tuple[str, tuple[int, int]]:
+    """(kind, cell) from the shared settings; the defaults (barcode, top right) when unset or unreachable."""
     try:
-        return casecode.parse_cell(db.setting(casecode.POSITION_KEY) if db is not None else None)
+        kind = casecode.parse_kind(db.setting(casecode.KIND_KEY) if db is not None else None)
+        return kind, casecode.parse_cell(db.setting(casecode.POSITION_KEY) if db is not None else None, kind)
     except Exception:  # noqa: BLE001 - the shared database is away: the default place
-        return casecode.default_cell()
+        return casecode.DEFAULT_KIND, casecode.default_cell()
 
 
-def paint_at_cell(p: QPainter, dpmm: float, cell: tuple[int, int], number: str) -> QRectF:
+def paint_at_cell(p: QPainter, dpmm: float, cell: tuple[int, int], number: str,
+                  kind: str = casecode.DEFAULT_KIND) -> QRectF:
     """The code at its cell (paper coordinates); returns its rectangle in device pixels."""
-    x, y, w, h = casecode.code_rect_mm(cell, number)
-    paint_code(p, x * dpmm, y * dpmm, dpmm, number)
+    x, y, w, h = casecode.code_rect_mm(cell, number, kind)
+    paint_code(p, x * dpmm, y * dpmm, dpmm, number, kind)
     return QRectF(x * dpmm, y * dpmm, w * dpmm, h * dpmm)
 
 
 # ---------------------------------------------------------------- slips
 
-def slips_per_page(device) -> tuple[int, int]:
-    d = _dpmm(device)
-    r = device.pageLayout().paintRectPixels(device.resolution())
-    return max(1, int(r.width() // (SLIP_W_MM * d))), max(1, int(r.height() // (SLIP_H_MM * d)))
+def slip_size_mm(kind: str) -> tuple[float, float]:
+    w, h = code_size_mm(casecode.LONGEST, kind)
+    return w + 2 * SLIP_PAD_MM, h + 2 * SLIP_PAD_MM
 
 
-def print_slips(device, number: str, copies: int = 1, cell: tuple[int, int] | None = None) -> int:
-    """One copy: the code at `cell` of the sheet. More: a grid of slips with dashed cutting lines (its own layout).
+def slips_per_page(kind: str = casecode.DEFAULT_KIND) -> tuple[int, int]:
+    """Columns and rows of the sheet of copies, inside the 1 cm band of the paper."""
+    w, h = slip_size_mm(kind)
+    e = casecode.EDGE_MM
+    return max(1, int((casecode.PAGE_W_MM - 2 * e) // w)), max(1, int((casecode.PAGE_H_MM - 2 * e) // h))
+
+
+def print_slips(device, number: str, copies: int = 1, cell: tuple[int, int] | None = None,
+                kind: str = casecode.DEFAULT_KIND) -> int:
+    """One copy: the code at `cell` of the sheet. More: a grid of codes with dashed cutting lines (its own layout).
     Returns the number of pages."""
     d = _dpmm(device)
     p = QPainter(device)
     if copies <= 1:
         try:
             _paper(p, device)
-            paint_at_cell(p, d, cell or casecode.default_cell(), number)
+            paint_at_cell(p, d, cell or casecode.default_cell(kind), number, kind)
         finally:
             p.end()
         return 1
-    cols, rows = slips_per_page(device)
+    cols, rows = slips_per_page(kind)
     per_page = cols * rows
-    w, h = SLIP_W_MM * d, SLIP_H_MM * d
-    cw, ch = code_size_mm(number)
+    sw, sh = slip_size_mm(kind)
+    w, h = sw * d, sh * d
+    cw, ch = code_size_mm(number, kind)
+    e = casecode.EDGE_MM * d
     pages = 0
     try:
+        _paper(p, device)
         for k in range(copies):
             if k and k % per_page == 0:
                 device.newPage()
             if k % per_page == 0:
                 pages += 1
             i = k % per_page
-            sx, sy = (i % cols) * w, (i // cols) * h
+            sx, sy = e + (i % cols) * w, e + (i // cols) * h
             pen = QPen(QColor(150, 150, 150))
             pen.setStyle(Qt.DashLine)
             pen.setWidthF(max(1.0, 0.2 * d))
             p.setPen(pen)
             p.setBrush(Qt.NoBrush)
             p.drawRect(QRectF(sx, sy, w, h))
-            paint_code(p, sx + (w - cw * d) / 2, sy + (h - ch * d) / 2, d, number)
+            paint_code(p, sx + (w - cw * d) / 2, sy + (h - ch * d) / 2, d, number, kind)
     finally:
         p.end()
     return pages
@@ -193,13 +211,13 @@ def flow_lines(paragraphs: list[tuple[str, QFont]], body: QRectF, reserved: QRec
 
 
 def print_gross(device, case_number: str, info: list[tuple[str, str]], text: str,
-                cell: tuple[int, int] | None = None) -> int:
+                cell: tuple[int, int] | None = None, kind: str = casecode.DEFAULT_KIND) -> int:
     """The Makroskopski opis sheet: the code at its cell on every page; title, case data and the text flow around
     it, over as many pages as needed; a footer with the case and page. Returns the number of pages."""
     number = casecode.content(case_number)
-    cell = cell or casecode.default_cell()
+    cell = cell or casecode.default_cell(kind)
     d = _dpmm(device)
-    x, y, w, h = casecode.code_rect_mm(cell, number)
+    x, y, w, h = casecode.code_rect_mm(cell, number, kind)
     pad = TEXT_PAD_MM
     reserved = QRectF((x - pad) * d, (y - pad) * d, (w + 2 * pad) * d, (h + 2 * pad) * d)
     body = body_rect(d)
@@ -221,7 +239,7 @@ def print_gross(device, case_number: str, info: list[tuple[str, str]], text: str
         for n, lines in enumerate(pages):
             if n:
                 device.newPage()
-            paint_at_cell(p, d, cell, number)
+            paint_at_cell(p, d, cell, number, kind)
             p.setPen(QColor(0, 0, 0))
             for layout, line in lines:
                 line.draw(p, QPointF(0, 0))
@@ -233,36 +251,45 @@ def print_gross(device, case_number: str, info: list[tuple[str, str]], text: str
     return len(pages)
 
 
-# ---------------------------------------------------------------- position on A4 (Podešavanja)
+# ---------------------------------------------------------------- kind and position on A4 (Podešavanja)
 
 class GridPicker(QWidget):
     """A portrait A4 sheet in 1 cm cells, numbered in cm. A click sets the cell of the code's top-left corner;
-    the footprint is shown with a preview of the code, and is kept out of the 1 cm band along the edges."""
+    the footprint of the chosen kind is shown with a preview of the code, kept out of the 1 cm band."""
     changed = Signal(int, int)
     PX = 22                                   # screen pixels per cm
     MARGIN = 24                               # room for the cm numbers
 
-    def __init__(self, cell: tuple[int, int], parent=None):
+    def __init__(self, cell: tuple[int, int], kind: str = casecode.DEFAULT_KIND, parent=None):
         super().__init__(parent)
-        self.cell = casecode.clamp(*cell)
+        self.kind = kind
+        self.cell = casecode.clamp(*cell, kind)
         self.setFixedSize(self.MARGIN + casecode.PAGE_W_MM / 10 * self.PX + 4,
                           self.MARGIN + casecode.PAGE_H_MM / 10 * self.PX + 4)
         self.setCursor(Qt.PointingHandCursor)
         self.setToolTip("Kliknite polje u kome počinje kod (gornji levi ugao). Brojevi su centimetri od ivice "
                         "papira; siva ivica od 1 cm se ne štampa.")
-        dpmm = 12.0                           # the preview: drawn sharp, then scaled to the cells
-        w, h = code_size_mm(casecode.LONGEST)
+        self._make_preview()
+
+    def _make_preview(self):
+        dpmm = 12.0                           # drawn sharp, then scaled to the cells
+        w, h = code_size_mm(casecode.LONGEST, self.kind)
         self.preview = QImage(int(w * dpmm) + 2, int(h * dpmm) + 2, QImage.Format_RGB32)
         self.preview.fill(0xFFFFFF)
         pp = QPainter(self.preview)
-        paint_code(pp, 0, 0, dpmm, "1234/26")
+        paint_code(pp, 0, 0, dpmm, "1234/26", self.kind)
         pp.end()
+
+    def set_kind(self, kind: str) -> None:
+        self.kind = casecode.parse_kind(kind)
+        self._make_preview()
+        self.set_cell(*self.cell)
 
     def cell_at(self, pos) -> tuple[int, int]:
         return int((pos.x() - self.MARGIN) // self.PX), int((pos.y() - self.MARGIN) // self.PX)
 
     def set_cell(self, col: int, row: int) -> None:
-        self.cell = casecode.clamp(col, row)
+        self.cell = casecode.clamp(col, row, self.kind)
         self.changed.emit(*self.cell)
         self.update()
 
@@ -294,11 +321,11 @@ class GridPicker(QWidget):
             p.drawText(QRectF(m + c * px - 10, 2, 20, m - 4), Qt.AlignCenter, str(c))
         for r in range(0, casecode.GRID_ROWS + 1, 2):
             p.drawText(QRectF(0, m + r * px - 8, m - 3, 16), Qt.AlignRight | Qt.AlignVCenter, str(r))
-        fw, fh = casecode.footprint()
+        fw, fh = casecode.footprint(self.kind)
         col, row = self.cell
         foot = QRectF(m + col * px, m + row * px, fw * px, fh * px)
         p.fillRect(foot, QColor(200, 225, 255))
-        w, h = code_size_mm(casecode.LONGEST)
+        w, h = code_size_mm(casecode.LONGEST, self.kind)
         p.setRenderHint(QPainter.SmoothPixmapTransform, True)
         p.drawImage(QRectF(foot.left(), foot.top(), w / 10 * px, h / 10 * px), self.preview)
         p.setPen(QPen(QColor(30, 100, 200), 2))
@@ -309,26 +336,37 @@ class GridPicker(QWidget):
 
 
 class PositionDialog(QDialog):
-    """Podešavanja → Položaj koda na A4…: one place for the code on every printed sheet, for all computers."""
+    """Podešavanja → Položaj koda na A4…: the kind of code and one place for it on every sheet, for all computers."""
 
     def __init__(self, db, parent=None):
         super().__init__(parent)
         self.db = db
-        self.setWindowTitle("Položaj koda na A4")
+        self.setWindowTitle("Kod slučaja na A4")
+        kind, cell = shared_layout(db)
         lay = QVBoxLayout(self)
         lay.addWidget(QLabel("Kod slučaja se na svakom listu (makroskopski opis, jedan kod slučaja) štampa na istom "
-                             "mestu.<br>Kliknite polje gornjeg levog ugla koda; polja su centimetri od ivice papira. "
-                             "Važi za sve računare."))
-        self.grid = GridPicker(shared_cell(db), self)
+                             "mestu, sa brojem sitnim slovima ispod.<br>Kliknite polje gornjeg levog ugla koda; polja "
+                             "su centimetri od ivice papira. Važi za sve računare."))
+        form = QFormLayout()
+        self.kind = QComboBox()
+        for k, label in casecode.KINDS.items():
+            self.kind.addItem(label, k)
+        self.kind.setCurrentIndex(self.kind.findData(kind))
+        self.kind.setToolTip("Bar kod čitaju i najjeftiniji (1D) i 2D skeneri. QR kod je manji, ali ga čita samo "
+                             "2D skener.")
+        form.addRow("Vrsta koda:", self.kind)
+        lay.addLayout(form)
+        self.grid = GridPicker(cell, kind, self)
         lay.addWidget(self.grid, 0, Qt.AlignHCenter)
         self.where = QLabel()
         lay.addWidget(self.where)
         self.grid.changed.connect(lambda c, r: self._show())
+        self.kind.currentIndexChanged.connect(lambda _i: self.grid.set_kind(self.kind.currentData()))
         bb = QDialogButtonBox(QDialogButtonBox.Save | QDialogButtonBox.Cancel)
         bb.button(QDialogButtonBox.Save).setText("Sačuvaj")
         bb.button(QDialogButtonBox.Cancel).setText("Odustani")
         self.b_default = QPushButton("Podrazumevano (gore desno)")
-        self.b_default.clicked.connect(lambda: self.grid.set_cell(*casecode.default_cell()))
+        self.b_default.clicked.connect(lambda: self.grid.set_cell(*casecode.default_cell(self.grid.kind)))
         bb.addButton(self.b_default, QDialogButtonBox.ResetRole)
         bb.accepted.connect(self.save)
         bb.rejected.connect(self.reject)
@@ -337,12 +375,14 @@ class PositionDialog(QDialog):
 
     def _show(self):
         col, row = self.grid.cell
-        fw, fh = casecode.footprint()
+        fw, fh = casecode.footprint(self.grid.kind)
         self.where.setText(f"Kod počinje {col} cm od leve i {row} cm od gornje ivice papira "
                            f"(zauzima oko {fw} × {fh} cm).")
 
     def save(self):
-        self.db.set_setting(casecode.POSITION_KEY, casecode.cell_text(*self.grid.cell))
+        kind = self.grid.kind
+        self.db.set_setting(casecode.KIND_KEY, kind)
+        self.db.set_setting(casecode.POSITION_KEY, casecode.cell_text(*self.grid.cell, kind))
         self.accept()
 
 
@@ -371,15 +411,16 @@ def _printer(parent, title: str):
 
 
 class SlipDialog(QDialog):
-    def __init__(self, number: str, parent=None):
+    def __init__(self, number: str, kind: str, parent=None):
         super().__init__(parent)
         self.setWindowTitle("Štampaj kod slučaja")
+        cols, rows = slips_per_page(kind)
         lay = QVBoxLayout(self)
-        lay.addWidget(QLabel(f"Kod slučaja <b>{number}</b> (QR kod i bar kod). Jedan primerak se štampa na mestu "
-                             "izabranom u Podešavanja → Položaj koda na A4; više primeraka staje na jedan A4 list, "
-                             "sa isprekidanim linijama za sečenje."))
+        lay.addWidget(QLabel(f"{casecode.KINDS[kind]} slučaja <b>{number}</b>. Jedan primerak se štampa na mestu "
+                             "izabranom u Podešavanja → Položaj koda na A4; više primeraka staje na A4 list (do "
+                             f"{cols * rows} na strani), sa isprekidanim linijama za sečenje."))
         form = QFormLayout()
-        self.copies = QSpinBox(minimum=1, maximum=100, value=1)
+        self.copies = QSpinBox(minimum=1, maximum=200, value=1)
         form.addRow("Broj primeraka:", self.copies)
         lay.addLayout(form)
         bb = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
@@ -394,12 +435,13 @@ def print_slip_dialog(window) -> None:
     number = _number_or_warn(window, window.f_case.text())
     if not number:
         return
-    d = SlipDialog(number, window)
+    kind, cell = shared_layout(window.db)
+    d = SlipDialog(number, kind, window)
     if not d.exec():
         return
     printer = _printer(window, "Štampa koda slučaja")
     if printer is not None:
-        print_slips(printer, number, d.copies.value(), shared_cell(window.db))
+        print_slips(printer, number, d.copies.value(), cell, kind)
         window.statusBar().showMessage(f"Kod slučaja {number} je poslat na štampu.", 5000)
 
 
@@ -419,7 +461,8 @@ def print_gross_dialog(window) -> None:
     info = [("Broj slučaja", case_number), ("ID pacijenta", window.f_pid.text().strip()),
             ("Protokol", getattr(window.protocol, "title", "")),
             ("Odštampano", datetime.now().strftime("%d.%m.%Y. %H:%M"))]
-    print_gross(printer, case_number, info, text, shared_cell(window.db))
+    kind, cell = shared_layout(window.db)
+    print_gross(printer, case_number, info, text, cell, kind)
     window.statusBar().showMessage(f"Makroskopski opis {case_number} je poslat na štampu.", 5000)
 
 

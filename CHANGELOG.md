@@ -8,6 +8,20 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.42.1 — Jedan kod, manji, broj sitno ispod (2026-11-26)
+
+- Štampa se **samo jedan kod**, sa brojem slučaja nnnnn/yy **sitnim slovima** (oko 8 pt) centriranim ispod.
+  Vrsta koda se bira u **Podešavanja → Položaj koda na A4…** („Vrsta koda”): **Bar kod (Code 128)**,
+  podrazumevano, jer ga čitaju i najjeftiniji 1D i 2D skeneri, ili **QR kod** (manji, samo za 2D skenere). Važi za
+  sve računare (administrator).
+- Ceo znak (kod, broj i prazna ivica oko koda) staje u **najviše 4 × 2 cm**: bar kod za najduži broj 15000/26 je
+  oko 3,6 × 1,7 cm (modul 0,254 mm), QR kod oko 1,5 × 1,9 cm (modul 0,508 mm). Širine modula su celi tačkice
+  štampača od 300, 600 i 1200 dpi, pa su crte oštre. U testovima nezavisan čitač čita oba pri 300, 600 i 1200 dpi.
+- Mreža za položaj prikazuje mesto izabrane vrste koda (bar kod 4 × 2 polja, QR 2 × 2); podrazumevano gore desno.
+- List sa više primeraka za sečenje: 44 bar koda ili 99 QR kodova na jednom A4 listu.
+- Skeniran kod koji se otvori upisuje broj i u **pretragu levo**, pa lista pokazuje taj slučaj. Ako se na pitanju
+  „Otvoriti ga?” izabere Ne, ništa se ne menja.
+
 ## v0.42.0 — Kod slučaja na papiru i čitanje skenerom (2026-11-26)
 
 - **Štampa ▾** (traka sa alatima, pored „Nalepnice”):
