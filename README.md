@@ -249,8 +249,8 @@ Svaka analiza pripada jednoj laboratoriji i njene kartice vidi samo ta laborator
 | Imunolab | Imunohistohemija; Kalup(i) na uvid; Prekalupljivanje |
 | Histolab | Kalup(i) na uvid; Prekalupljivanje; Dodatno sečenje – nastaviti niz; Dodatno sečenje – n nivoa (dubine na po 50 µm); Doneti rezervu nnnn/yy na uvid; Doneti rezervu nnnn/yy i spremiti kasetice |
 
-„Kalup(i) na uvid” i „Prekalupljivanje” su zato u meniju lekara po dve stavke, jedna za Imunolab i jedna za
-Histolab.
+„Kalup(i) na uvid” i „Prekalupljivanje” su zato u meniju lekara po dve stavke: „Imunolab · Kalup(i) na uvid” i
+„Histolab · Kalup(i) na uvid”, i isto za prekalupljivanje.
 
 ### Lekar: „Dodatna obrada materijala”
 

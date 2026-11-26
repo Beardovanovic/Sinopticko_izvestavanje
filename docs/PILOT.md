@@ -313,7 +313,7 @@ u README-u (odeljak „Laboratorija”); ovde je samo ono što treba podesiti i 
 | # | Provera | Očekivano |
 |---|---|---|
 | L1 | Patolog iz trake „Dodatna obrada materijala” pošalje imunohistohemiju sa 3 antitela, „Samo elektronski” | Na tabli Imunolaba se za ≤ 20 s, bez ikakve radnje, pojavi žuta kartica u „Naručene”: patolog, PH broj, organ, kalup, ID pacijenta, antitela 1–3, vreme naručivanja; Histolab je ne vidi |
-| L2 | Patolog pošalje „Histolab: Dodatno sečenje – n nivoa”, „Elektronski i odštampaj” | Narudžbenica izađe na štampaču Histolaba; kartica je na tabli Histolaba, ne i Imunolaba |
+| L2 | Patolog pošalje „Histolab · Dodatno sečenje – n nivoa (dubine na po 50 µm)”, „Elektronski i odštampaj” | Narudžbenica izađe na štampaču Histolaba; kartica je na tabli Histolaba, ne i Imunolaba |
 | L3 | Tehničar klikne „Preuzmi”, pa „Predviđeno vreme…” (imunohistohemija: tura i datum; ostalo: danas ili sutra i vreme) | Kartica je bela u „U radu” sa imenom tehničara i vremenom; patolog u traci otvorenog slučaja za ≤ 20 s vidi „u radu”, ko je preuzeo i predviđeni završetak |
 | L4 | Tehničar klikne „Završeno i predato” | Zelena kartica u „Završeni preanalitički procesi” sa imenom i vremenom; patolog vidi „završeno i predato” |
 | L5 | Lekar na specijalizaciji predloži analizu; patolog izabran u polju „Patolog” je potvrdi | Do potvrde laboratorija ne vidi ništa; patologu dugme pokazuje „Laboratorija (1)”; posle „Potvrdi i pošalji” kartica je na tabli, sa imenom patologa |
