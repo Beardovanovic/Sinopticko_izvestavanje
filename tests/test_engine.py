@@ -242,7 +242,8 @@ def test_all_protocols_metadata_and_text(protocols):
     for p in protocols.values():
         assert p.category in CATEGORY_ORDER, (p.id, p.category)
         assert p.kind in ("Resekcija", "Biopsija", "Biomarkeri", "Obdukcija"), p.id
-        assert p.cap_file and p.cap_file.endswith(".docx"), p.id
+        if p.category != "Netumorski nalazi":         # own templates (v0.36), not converted from CAP
+            assert p.cap_file and p.cap_file.endswith(".docx"), p.id
         for it in p.items():
             assert it.label and not re.search(r"[\u0400-\u04FF]", it.label), (p.id, it.id)
             for o in it.options:
@@ -1022,7 +1023,7 @@ def test_v22_icdo_codes(tmp_path):
 def test_v23_gross_template():
     from sinoptik import gross
     P = load_all(ROOT / "protocols")
-    assert sum(gross.applies(p) for p in P.values()) == 94
+    assert sum(gross.applies(p) for p in P.values()) == 94 + 9          # + 9 non-tumour templates (v0.36)
     assert not any(s.id == gross.SECTION_ID for s in P["breast_bmk"].sections)
     p = P["colorectal_res"]
     assert p.sections[0].id == "gross" and p.item("gross_length") and p.item("gross_weight")

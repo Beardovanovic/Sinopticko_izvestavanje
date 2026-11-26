@@ -74,6 +74,51 @@ git switch -c moja-grana origin/release/v0.5
   čuvaju se uz odgovore slučaja i ostaju i kada se slučaju promeni protokol. Pre nadogradnje program sam pravi
   kopiju `sinoptik_pre-v8_<datum>.db`.
 
+## v0.37.0 — Nalepnice za kasetice i pločice (2026-11-26)
+
+- **Novo dugme „Nalepnice”.** Prozor za otvoreni slučaj: kasetice (kalupi `1-5, 8, EXT1`) ili pločice (kalup,
+  bojenje ili antitelo, broj pločica, napomena), sa pregledom svih nalepnica pre štampe.
+- **Raspored kao na postojećim nalepnicama:** broj slučaja gore, kalup ispod (`000001`, ex tempore `0EXT1`), tako
+  da skener preparata i dalje sam prepoznaje pločice. Uz tekst je DataMatrix kod sa istim brojevima, za čitače
+  koji tek stižu. Podaci o pacijentu se ne štampaju.
+- **Štampa bez poznatog štampača:** običan Windows štampač, PDF za probu, ZPL (Zebra i slični, preko Windows
+  štampača ili mreže) i datoteka za program štampača kasetica. Podešavanje je posebno za kasetice i pločice i
+  pamti se na računaru.
+- Prozor može da otvori i drugi deo programa (npr. laboratorija kad sprema kasetice ili seče dodatne pločice).
+
+## v0.36.0 — Netumorski nalazi i šifriranje (2026-11-26)
+
+- Nova grupa protokola **Netumorski nalazi** sa 9 šablona za svakodnevni materijal: biopsija želuca (Sidnejski
+  sistem, H. pylori, OLGA/OLGIM), biopsija debelog creva (nazubljene lezije i adenomi kao prekancerozne lezije,
+  kolitisi, mikroskopski kolitis), holecistektomija, apendektomija, biopsija grlića materice / LEEP (LAST, p16),
+  kiretaža endometrijuma, koža, biopsija prostate bez karcinoma i limfni čvor bez maligniteta. Svaki šablon ima
+  klinički podatke, makroskopski opis (kao i ostali protokoli), dijagnozu sa izborima i komentar.
+- **Automatske šifre:** na kraju šablona je odeljak „Šifre (MKB-10 / SNOMED CT)”. Šifre se predlažu same iz
+  izabranih dijagnoza, redom kako su u formi, a patolog ih potvrđuje ili menja kao i ostale izračunate vrednosti.
+  Pravila menjaju šifru prema drugim odgovorima: hronični holecistitis K81.1 postaje K80.1 kad ima kamenaca, polip
+  u rektumu K62.1, adenom D12.0–D12.8 i nevus D22.3–D22.7 prema lokalizaciji.
+- **SNOMED CT:** samo identifikatori iz međunarodnog izdanja (proverava se i kontrolna cifra). Za punu upotrebu
+  SNOMED CT u zemlji koja nije članica SNOMED International potrebna je licenca; polje se može isključiti iz
+  izveštaja kao i svaka druga stavka.
+- Tumorski protokoli i dalje imaju ICD-O-3 / MKB-10 kao do sada. Baza se ne menja.
+
+## v0.35.0 — Ex tempore analiza: dva broja za isti materijal (2026-11-26)
+
+- **Ex tempore** je novo polje pored broja slučaja. Kada je uključeno, taj broj (nnnn/yy) je ex tempore
+  (frozen section) preparat, a ostatak materijala se redovno histološki obrađuje pod sledećim brojem
+  (nnnn+1/yy). Sledeći broj se računa sam i piše se kao uneti broj (0812/26 → 0813/26).
+- Dugme **„Redovna obrada: nnnn+1/yy →”** otvara slučaj ostatka materijala, a ako još nije unet, započinje ga
+  sa istim ID-om pacijenta i istim patologom. U slučaju nnnn+1/yy dugme **„Ex tempore: nnnn/yy →”** vraća na
+  ex tempore broj.
+- Izveštaji navode drugi broj: u ex tempore nalazu „Ex tempore analiza (frozen section). Ostatak materijala se
+  redovno histološki obrađuje pod brojem nnnn+1/yy.”, a u redovnom „Deo materijala je upućen na ex tempore
+  analizu pod brojem nnnn/yy.”
+- Broj koji je već redovni deo drugog ex tempore ne može da bude ex tempore (program upozori i ne čuva).
+- Kad je potpisan izveštaj bilo kog od dva broja, veza ostaje: polje Ex tempore se više ne isključuje, jer
+  potpisani tekst navodi drugi broj. Pre potpisa veza može da se ukloni.
+- Preparati sa oznakom 0EXTn ostaju pod ex tempore brojem i panel „Preparati” ih nalazi kao i do sada.
+- Veza se čuva u istoj bazi, u novoj tabeli; broj šeme baze se ne menja.
+
 ## v0.34.0 — Laboratorija: narudžbenice za dodatnu obradu materijala (2026-11-26)
 
 - **Drugo radno okruženje: Laboratorija.** Lekar iz prozora sa nalazima naručuje dodatnu obradu materijala od

@@ -1,0 +1,164 @@
+{
+ "id": "nt_lymph_node",
+ "title": "Limfni čvor bez maligniteta",
+ "report_title": "Patohistološki nalaz: limfni čvor bez maligniteta",
+ "source": "Sinoptik – šablon za netumorski nalaz",
+ "version": "1.0.0",
+ "staging": "",
+ "summary": null,
+ "category": "Netumorski nalazi",
+ "kind": "Biopsija",
+ "notes": {},
+ "code_rules": [],
+ "sections": [
+  {
+   "id": "clinical",
+   "title": "Klinički podaci",
+   "items": [
+    {
+     "id": "clinical_data",
+     "label": "Klinički podaci i uputna dijagnoza",
+     "type": "text"
+    },
+    {
+     "id": "endoscopy",
+     "label": "Endoskopski / operativni nalaz",
+     "type": "text"
+    }
+   ]
+  },
+  {
+   "id": "specimen",
+   "title": "Preparat",
+   "items": [
+    {
+     "id": "site",
+     "label": "Regija limfnog čvora",
+     "type": "text"
+    },
+    {
+     "id": "size",
+     "label": "Najveća dimenzija",
+     "type": "number",
+     "unit": "mm"
+    }
+   ]
+  },
+  {
+   "id": "diagnosis",
+   "title": "Dijagnoza",
+   "items": [
+    {
+     "id": "diagnosis",
+     "label": "Dijagnoza",
+     "type": "multi",
+     "required": true,
+     "options": [
+      {
+       "id": "follicular",
+       "label": "Reaktivna folikularna hiperplazija",
+       "icd10": "R59.0",
+       "snomed": "128863005"
+      },
+      {
+       "id": "paracortical",
+       "label": "Reaktivna parakortikalna hiperplazija",
+       "icd10": "R59.0",
+       "snomed": "445718006"
+      },
+      {
+       "id": "sinus",
+       "label": "Sinusna histiocitoza",
+       "icd10": "R59.0",
+       "snomed": "445718006"
+      },
+      {
+       "id": "nonspecific",
+       "label": "Hronični nespecifični limfadenitis",
+       "icd10": "I88.1",
+       "snomed": "445718006"
+      },
+      {
+       "id": "dermatopathic",
+       "label": "Dermatopatski limfadenitis",
+       "icd10": "I88.8",
+       "snomed": "36585007"
+      },
+      {
+       "id": "sarcoid",
+       "label": "Granulomatozni limfadenitis bez nekroze (sarkoidoza?)",
+       "icd10": "D86.1",
+       "snomed": "64757003"
+      },
+      {
+       "id": "necrotizing_gran",
+       "label": "Nekrotizujući granulomatozni limfadenitis (TBC?)",
+       "icd10": "A18.2",
+       "snomed": "10893003"
+      },
+      {
+       "id": "toxoplasma",
+       "label": "Limfadenitis tipa toksoplazmoze (Piringer-Kuchinka)",
+       "icd10": "B58.8",
+       "snomed": "1235004000"
+      },
+      {
+       "id": "kikuchi",
+       "label": "Histiocitni nekrotizujući limfadenitis (Kikuči)",
+       "icd10": "I88.8"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "input": "text"
+      }
+     ],
+     "hint": "za limfom koristite hematološki protokol; za metastazu tumorski protokol organa"
+    },
+    {
+     "id": "special",
+     "label": "Dodatne analize",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "ihc",
+       "label": "Imunohistohemija"
+      },
+      {
+       "id": "zn",
+       "label": "Ziehl-Neelsen"
+      },
+      {
+       "id": "pas_gms",
+       "label": "PAS / Grocott"
+      },
+      {
+       "id": "flow",
+       "label": "Protočna citometrija"
+      },
+      {
+       "id": "pcr",
+       "label": "PCR / klonalnost"
+      },
+      {
+       "id": "none",
+       "label": "Nisu rađene"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "comment",
+   "title": "Komentar",
+   "items": [
+    {
+     "id": "comment",
+     "label": "Komentar / preporuka",
+     "type": "text"
+    }
+   ]
+  }
+ ]
+}
