@@ -230,6 +230,19 @@ tumora, broj tumora, makroskopski nalazi, mezorektum, masa prostate…) sa prate
 u celom protokolu, pa sve uneto pri makroskopiji odmah ide u sinoptički izveštaj; makroskopski opis je prvi blok
 izveštaja.
 
+### Kod slučaja: štampa i skener
+
+**Štampa ▾ → Štampaj makroskopski opis…** štampa list sa makroskopskim opisom i kodom slučaja u zaglavlju (papir
+koji ide uz preparate); **Štampaj kod slučaja…** štampa samo kod, jedan listić ili više na A4 za sečenje. Kod je QR
+kod i bar kod Code 128 sa brojem slučaja (nnnnn/yy, za raspon prvi broj); dovoljni su običan papir i bilo koji
+štampač.
+
+Skener: radi **bilo koji USB skener u režimu tastature** („keyboard wedge”, HID), bez drajvera, podešen da posle
+koda pošalje Enter (fabričko podešavanje kod većine). **2D skener** (imager) čita i QR kod i bar kod; jeftiniji
+**1D skener** (laserski ili CCD) čita bar kod Code 128. Ako u programu minut nije bilo unosa, skenirani slučaj se
+odmah otvara; inače program pita. Skeniranje dok je otvoren dijalog se ne obrađuje. Raspored tastature (srpski ili
+engleski) nije bitan.
+
 ### Makroskopske fotografije
 
 Panel **Fotografije** (levo, ispod liste slučajeva – donje dve trećine) prikazuje fotografije sa makroskopske stanice za broj slučaja koji je unet:

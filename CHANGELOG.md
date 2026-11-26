@@ -8,6 +8,32 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.42.0 — Kod slučaja na papiru i čitanje skenerom (2026-11-26)
+
+- **Štampa ▾** (traka sa alatima, pored „Nalepnice”):
+  - **Štampaj makroskopski opis…** – list koji ide uz preparate: naslov, broj slučaja, ID pacijenta, protokol,
+    vreme štampe i **kod slučaja** u zaglavlju svake strane; ispod sve uneto u prikazu „Makroskopski opis” (i
+    elementi isključeni iz izveštaja, jer list ide uz materijal). Duži opis prelazi na više strana („strana 1/2”).
+  - **Štampaj kod slučaja…** – samo kod: jedan mali listić na vrhu strane, ili više primeraka na jednom A4 listu
+    (do 20 na strani) sa isprekidanim linijama za sečenje.
+  - Štampa ide kroz običan Windows dijalog za štampu: bilo koji kancelarijski štampač, običan papir.
+- **Kod slučaja** nosi samo broj slučaja nnnnn/yy, bez vodećih nula; za raspon (110-114/26) prvi broj (110/26).
+  Štampaju se jedan pored drugog **QR kod** (2D skeneri, telefon) i bar kod **Code 128** (najjeftiniji 1D
+  skeneri), sa brojem krupnim slovima. Oba koda pravi sam program (bez novih paketa u prenosivoj verziji); u
+  testovima ih čita nezavisan čitač (zxing-cpp) sa slike odštampanog bloka pri 300 i 600 dpi.
+- **Čitanje:** USB skener u režimu tastature (bez drajvera). Program prepoznaje skeniranje po brzini (niz cifara
+  sa najviše 60 ms između znakova, na kraju Enter) i po sadržaju (cifre, jedan bilo koji razdelnik, dve cifre:
+  srpski raspored tastature često pretvori „/” u drugi znak). Skenirani znakovi ne upadaju u polje u kome je
+  kursor; obično kucanje se ne menja (cifre se zadrže najviše 60 ms i vrate istim redom).
+  - **Pravilo jednog minuta:** ako u programu nije bilo unosa (tastatura, klik ili točkić miša) bar minut,
+    slučaj se otvara odmah; inače program pita „Skeniran je kod za slučaj 1234/26. Otvoriti ga?” (Da/Ne,
+    podrazumevano Ne). Samo skeniranje se ne računa kao unos.
+  - Otvaranje ide istim putem kao upis broja: raspon se nalazi po bilo kom broju, nivoi naloga važe, a
+    nesačuvane izmene uvek prvo pitaju „Sačuvati ih pre nastavka?”. Ako slučaj ne postoji, program to kaže i
+    nudi novi slučaj sa tim brojem (ništa se ne čuva samo od sebe). Više slučajeva sa istim brojem: lista levo.
+  - Dok je otvoren neki prozor za dijalog, meni ili ekran za zaključavanje/prijavu, skeniranje se ne obrađuje.
+- Šema baze se ne menja.
+
 ## v0.41.0 — Indeksiranje fotografija i preparata: najnovije prvo, bez preskakanja, indeks na računaru (2026-11-26)
 
 - **Najnovije prvo, ništa preskočeno:** prolaz prvo popiše ceo folder (imena, veličine, datumi), pa obrađuje nove i
