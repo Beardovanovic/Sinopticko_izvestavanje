@@ -138,8 +138,8 @@ def test_folder_names():
     (["10741/26", "000001"], ("10741/26", "000001", False)),
     (["10741 / 26", "000003"], ("10741/26", "000003", False)),
     (["10741/26 000002"], ("10741/26", "000002", False)),
-    (["10926/26", "OEXT2"], ("10926/26", "0EXT2", False)),    # ex tempore 2: letter O read for zero
-    (["0EXT2", "10926/26"], ("10926/26", "0EXT2", True)),      # label image upside down
+    (["10926/26", "OEXT2"], ("10926/26", "EXT2", False)),     # ex tempore 2: 0 or letter O in front dropped
+    (["0EXT2", "10926/26"], ("10926/26", "EXT2", True)),      # label image upside down
     (["x", "07/26"], ("7/26", None, False)),
     (["10741/26"], ("10741/26", None, False)),
     (["hut", "894413"], (None, None, False)),                  # handwriting read without the '/': never guessed
@@ -153,7 +153,7 @@ def test_parse_label_text(lines, expected):
 def test_read_label_turns_upside_down_label():
     def ocr(jpeg, upside_down=False):
         return ["10926/26", "OEXT2"] if upside_down else ["0EXT2", "10926/26"]
-    assert S.read_label(b"x", ocr) == ("10926/26", "0EXT2", True, "10926/26\nOEXT2")
+    assert S.read_label(b"x", ocr) == ("10926/26", "EXT2", True, "10926/26\nOEXT2")
 
     def not_confirmed(jpeg, upside_down=False):
         return ["nesto"] if upside_down else ["AB", "10926/26"]
@@ -163,7 +163,7 @@ def test_read_label_turns_upside_down_label():
 def test_codes_cassette_and_ex_tempore():
     assert S.describe_code("000002") == "Kalup 2" and S.describe_code("00000") == "Kalup 0"
     assert S.describe_code("OEXT2") == "EXT2" and S.describe_code("00EXT13") == "EXT13"
-    assert S.clean_code("o0ext1") == "00EXT1" and S.describe_code(None) == ""
+    assert S.clean_code("o0ext1") == "EXT1" and S.describe_code(None) == ""
 
 
 def test_slides_ordered_by_kalup_then_ext():
@@ -301,7 +301,7 @@ def test_ocr_reads_printed_label():
     lines = ocr.read_lines(_jpeg("10741/26\n000001", (1711, 1281)))
     assert S.parse_label_text(lines) == ("10741/26", "000001", False), lines
     turned = _jpeg("10926/26\nOEXT2", (1651, 1291), upside_down=True)          # how .mrxs labels come out
-    assert S.read_label(turned, ocr.read_lines)[:3] == ("10926/26", "0EXT2", True)
+    assert S.read_label(turned, ocr.read_lines)[:3] == ("10926/26", "EXT2", True)
 
 
 def _wait(qapp, cond, timeout=10.0):
@@ -424,7 +424,7 @@ def test_slides_found_in_any_subfolders(tmp_path):
 
 
 def test_label_case_number_with_dash():
-    assert S.parse_label_text(["10926-26", "0EXT2"]) == ("10926/26", "0EXT2", False)
+    assert S.parse_label_text(["10926-26", "0EXT2"]) == ("10926/26", "EXT2", False)
     assert S.normalise_case("10926-26") == S.normalise_case("10926/26") == "10926/26"
 
 
@@ -461,3 +461,28 @@ def test_panel_shows_maybe_slides_and_assigns_them(qapp, tmp_path):
     assert "možda" in panel.head.text()
     panel._assign_here(names[1])
     assert [s.folder for s in idx.for_case("10818/26")] == names and not panel._maybe
+
+
+@pytest.mark.parametrize("lines, expected", [
+    (["O0123/26", "0EXT1"], ("123/26", "EXT1")),
+    (["00123/26", "00EXT1"], ("123/26", "EXT1")),
+    (["1O818/26", "000002"], ("10818/26", "000002")),          # letter O inside the number
+    (["15000/26", "000001"], ("15000/26", "000001")),
+    (["15001/26", "000001"], (None, None)),                    # outside 1–15000: not a case number
+    (["0/00000"], (None, None)),
+])
+def test_label_numbers_without_leading_zeros(lines, expected):
+    assert S.parse_label_text(lines)[:2] == expected
+
+
+def test_old_index_rows_are_normalised():
+    conn = sqlite3.connect(":memory:")
+    idx = S.SlideIndex(conn)
+    with conn:
+        conn.execute("INSERT INTO slide_index (folder, case_number, code, source, updated_at) VALUES "
+                     "('a', '10926/26', '0EXT2', 'ocr', 'x'), ('b', '20000/26', '000001', 'ocr', 'x'), "
+                     "('c', '20000/26', '000001', 'manual', 'x')")
+    S.SlideIndex(conn)                                          # next start of the program
+    rows = dict((r[0], r[1:]) for r in conn.execute("SELECT folder, case_number, code, source FROM slide_index"))
+    assert rows == {"a": ("10926/26", "EXT2", "ocr"), "b": (None, "000001", "none"),
+                    "c": ("20000/26", "000001", "manual")}

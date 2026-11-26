@@ -8,6 +8,14 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## Sledeća verzija (u izradi)
+
+- **Nalepnice preparata:** broj slučaja je uvek broj od 1 do 15000 – nule ili slova O ispred se odbacuju
+  (`00123/26`, `O0123/26` → `123/26`), a slovo O u broju se čita kao nula (`1O818/26` → `10818/26`). Broj
+  van tog opsega je greška čitanja (preparat ide u Nerazvrstane). Ex tempore se čuva i prikazuje bez nula ili
+  slova O ispred (`0EXT1`, `00EXT1`, `OEXT1` → `EXT1`). Već indeksirani preparati se ispravljaju sami pri
+  pokretanju; ručne dodele ostaju kakve jesu.
+
 ## v0.32.0 — Uža pretraga i bez ličnih podataka (2026-11-25)
 
 - **Pretraga liste slučajeva** (levo, iznad liste) traži samo po **broju patohistološkog protokola**
