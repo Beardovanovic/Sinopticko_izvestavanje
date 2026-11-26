@@ -627,3 +627,10 @@ def test_panel_marks_unsure_cassette_and_confirms_it(qapp, tmp_path):
     assert idx.for_case("10926/26")[0].code == "000003" and not idx.for_case("10926/26")[0].code_unsure
     dlg = UnassignedDialog(idx, str(root), None, "dr", cache_dir=tmp_path / "c")
     assert "A: 10926/26 · B: 10928/26" in dlg.view.item(0).text()
+
+
+def test_tesseract_dropped_slash_is_put_back():
+    from sinoptik import ocr
+    assert ocr._slash("1092626") == "10926/26" and ocr._slash("10926 26") == "10926/26"
+    assert ocr._slash("10926/26") == "10926/26" and ocr._slash("12") == "12" and ocr._slash("") == ""
+    assert "Q" not in ocr.CODE_CHARS and set("EXT") <= set(ocr.CODE_CHARS)

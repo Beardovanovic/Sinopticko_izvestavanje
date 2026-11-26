@@ -26,7 +26,7 @@ MIN_SCORE = 0.6           # lines engine A reads with less confidence are ignore
 MAX_SIDE = 1200           # labels are ~1700×1300: smaller is faster and reads as well
 APP_DIR = Path(__file__).resolve().parents[1]           # Sinoptik/ (portable) or the repository
 CASE_CHARS = "0123456789/-"
-CODE_CHARS = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+CODE_CHARS = "0123456789EXT"          # cassette 000002, 00000, ex tempore 0EXT2: only these are printed
 _CASE_LIKE = re.compile(r"[0-9Oo]{1,7}\s*[/-]\s*[0-9Oo]{2}")
 
 
@@ -254,12 +254,23 @@ def second_reading(line) -> str | None:
     got = ENGINE_B.read_line(crop, chars)
     if got is None:
         return None
+    if is_case:
+        got = _slash(got)
     if (is_case and not _valid_case(got)) or (not is_case and not got):
         import cv2
         turned = ENGINE_B.read_line(cv2.rotate(crop, cv2.ROTATE_180), chars)
+        turned = _slash(turned) if is_case and turned else turned
         if turned and (_valid_case(turned) or not is_case):
             return turned
     return got
+
+
+def _slash(text: str) -> str:
+    """Tesseract often drops the thin '/' of a case number ('1092626'): the year is always the last two digits."""
+    t = re.sub(r"\s+", "", text or "")
+    if t.isdigit() and 3 <= len(t) <= 7:
+        return f"{t[:-2]}/{t[-2:]}"
+    return text
 
 
 def second_engine() -> "callable | None":
