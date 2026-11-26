@@ -320,6 +320,7 @@ function New-AnalysisState {
     $s = [pscustomobject]@{
         Files = 0
         FilesWithHl7 = 0
+        Subfolders = @{}
         Extensions = @{}
         FileEncodings = @{}
         MllpFiles = 0
@@ -368,10 +369,15 @@ function Add-MessageStats {
     if (-not $State.Types.ContainsKey($type)) {
         $State.Types[$type] = [pscustomobject]@{
             Count = 0; Structures = @{}; Segments = @{}; SegmentMessages = @{}; Fields = @{}; Samples = (New-Object System.Collections.Generic.List[string]); ObxTypes = @{}
+            SizeMin = [int]::MaxValue; SizeMax = 0; SizeSum = 0L
         }
     }
     $TS = $State.Types[$type]
     $TS.Count++
+    $len = $Msg.Raw.Length
+    if ($len -lt $TS.SizeMin) { $TS.SizeMin = $len }
+    if ($len -gt $TS.SizeMax) { $TS.SizeMax = $len }
+    $TS.SizeSum += $len
     Add-Count $State.Versions $Msg.Version
     Add-Count $State.Charsets $(if ($Msg.Charset) { $Msg.Charset } else { '(prazno = ASCII po standardu)' })
     Add-Count $State.Terminators $Msg.Terminator
@@ -653,6 +659,8 @@ function Invoke-MessageAnalysis {
         elseif (Test-Path -LiteralPath $f -PathType Container) {
             $files = @(Get-ChildItem -LiteralPath $f -Recurse -File -ErrorAction SilentlyContinue | Select-Object -First $MaxFiles)
         } else { $st.Errors.Add("Ne postoji: $f"); continue }
+        $root = ''
+        try { $root = (Resolve-Path -LiteralPath $f).Path.TrimEnd('\', '/') } catch { }
         $i = 0
         foreach ($file in $files) {
             $i++
@@ -667,7 +675,14 @@ function Invoke-MessageAnalysis {
                 continue
             }
             $n = Add-Hl7Content $st $bytes
-            if ($n -gt 0) { $st.FilesWithHl7++ }
+            if ($n -gt 0) {
+                $st.FilesWithHl7++
+                $sub = '(glavni folder)'
+                if ($root -and $file.DirectoryName.Length -gt $root.Length -and $file.DirectoryName.StartsWith($root, [StringComparison]::OrdinalIgnoreCase)) {
+                    $sub = $file.DirectoryName.Substring($root.Length).TrimStart('\', '/').Split([char[]]@('\', '/'))[0]
+                }
+                Add-Count $st.Subfolders $sub $n
+            }
         }
         Write-Progress -Activity 'Analiza poruka' -Completed
     }
@@ -713,8 +728,8 @@ function Add-CaptureContent {
 # ======================================================================================
 
 $script:SecretKeyRx = '(?i)(pass|pwd|secret|token|api[_\-]?key|private[_\-]?key|^key$|[_\-.]key$|credential|lozink|sifr|šifr|salt|auth[_\-]?(code|key|token))'
-$script:InterestingKeyRx = '(?i)(host|server|servis|port|hl7|mllp|endpoint|url|uri|adres|address|wsdl|connection|datasource|data source|remote|target|listen|socket|tcp|birpis|^ip$|^ip[_\-.]|[_\-.]ip$|ipaddr|facility|sending|receiving|application|aplikac)'
-$script:InterestingValueRx = '(?i)(\b\d{1,3}(\.\d{1,3}){3}(:\d{2,5})?\b|://|\bmllp\b|\bhl7\b|birpis)'
+$script:InterestingKeyRx = '(?i)(host|server|servis|port|hl7|mllp|endpoint|url|uri|adres|address|wsdl|connection|datasource|data source|remote|target|listen|socket|tcp|birpis|^ip$|^ip[_\-.]|[_\-.]ip$|ipaddr|facility|sending|receiving|application|aplikac|folder|dir|path|putanj|share|unc|inbox|outbox|ulaz|izlaz|export|import|drop|queue|poll|interval|test|prod|environment|okruz|odbc|dsn|database|catalog|^db|ack|timeout|retry|encoding|charset|codepage|hl7ver)'
+$script:InterestingValueRx = '(?i)(\b\d{1,3}(\.\d{1,3}){3}(:\d{2,5})?\b|://|\bmllp\b|\bhl7\b|birpis|^\\\\[^\\]+\\)'
 
 function Protect-SecretText {
     <# Sakriva lozinke, tokene i korisnička imena u tekstu (connection string, komandna linija, URL). #>
@@ -835,6 +850,8 @@ function Get-ConnectionOverview {
     $conns = $null
     $izvor = 'Get-NetTCPConnection'
     try { $conns = @(Get-NetTCPConnection -ErrorAction Stop) } catch { $conns = @(Get-NetstatConnections); $izvor = 'netstat -ano' }
+    $listen = @{}
+    foreach ($c in $conns) { if (@('Listen', 'LISTENING') -contains [string]$c.State) { $listen[[int]$c.LocalPort] = 1 } }
     $res = foreach ($c in $conns) {
         $st = [string]$c.State
         if (@('Listen', 'LISTENING', 'Established', 'ESTABLISHED', 'SynSent', 'SYN_SENT', 'CloseWait', 'CLOSE_WAIT') -notcontains $st) { continue }
@@ -850,6 +867,7 @@ function Get-ConnectionOverview {
             PID = [int]$c.OwningProcess; Proces = $name; Putanja = $path; KomandnaLinija = $cmd
             KljucnaRec = ([int]$c.OwningProcess -ne $PID -and (Test-Keyword "$name $path $cmd" $Keywords))
             Hl7Port = (@(2575, 2576) -contains [int]$c.LocalPort -or @(2575, 2576) -contains [int]$c.RemotePort)
+            Smer = $(if (@('Listen', 'LISTENING') -contains $st) { 'sluša' } elseif ($listen.ContainsKey([int]$c.LocalPort)) { 'dolazna (drugi računar se povezuje na ovaj)' } else { 'odlazna (ovaj računar otvara vezu)' })
         }
     }
     return [pscustomobject]@{ Izvor = $izvor; Veze = @($res | Sort-Object @{ e = { -not $_.KljucnaRec } }, Stanje, Proces, LokalniPort) }
@@ -911,6 +929,59 @@ function Get-HostsEntries {
     return @(Get-Content -LiteralPath $path -ErrorAction SilentlyContinue | ForEach-Object { $_.Trim() } | Where-Object { $_ -and -not $_.StartsWith('#') })
 }
 
+function Get-OdbcDsns {
+    <# ODBC izvori podataka (veza preko baze); lozinke i korisnička imena sakriveni. #>
+    $roots = @('HKLM:\SOFTWARE\ODBC\ODBC.INI', 'HKLM:\SOFTWARE\WOW6432Node\ODBC\ODBC.INI', 'HKCU:\Software\ODBC\ODBC.INI')
+    $res = foreach ($r in $roots) {
+        if (-not (Test-Path -LiteralPath $r)) { continue }
+        foreach ($k in @(Get-ChildItem -LiteralPath $r -ErrorAction SilentlyContinue)) {
+            if ($k.PSChildName -eq 'ODBC Data Sources') { continue }
+            $props = Get-ItemProperty -LiteralPath $k.PSPath -ErrorAction SilentlyContinue
+            if ($null -eq $props) { continue }
+            $vals = [ordered]@{}
+            foreach ($pp in @($props.PSObject.Properties | Where-Object { $_.Name -notlike 'PS*' })) {
+                $v = [string]$pp.Value
+                if ($pp.Name -match $script:SecretKeyRx -or $pp.Name -match '^(uid|user|username|login|lastuser)$') { $v = '<sakriveno>' } else { $v = Protect-SecretText $v }
+                $vals[[string]$pp.Name] = $v
+            }
+            [pscustomobject]@{ Izvor = $r; Naziv = [string]$k.PSChildName; Vrednosti = $vals }
+        }
+    }
+    return @($res)
+}
+
+function Get-ShareInfo {
+    <# Mapirani diskovi i deljeni folderi (prenos preko deljenog foldera). #>
+    $mapped = @(); $shares = @()
+    try {
+        $mapped = @(Get-SmbMapping -ErrorAction Stop | ForEach-Object { [pscustomobject]@{ Slovo = [string]$_.LocalPath; Putanja = [string]$_.RemotePath; Stanje = [string]$_.Status } })
+    } catch {
+        try { $mapped = @(Get-CimInstance Win32_MappedLogicalDisk -ErrorAction Stop | ForEach-Object { [pscustomobject]@{ Slovo = [string]$_.Name; Putanja = [string]$_.ProviderName; Stanje = '' } }) } catch { }
+    }
+    try {
+        $shares = @(Get-SmbShare -ErrorAction Stop | Where-Object { $_.Name -notmatch '\$$' } | ForEach-Object { [pscustomobject]@{ Naziv = [string]$_.Name; Putanja = [string]$_.Path; Opis = [string]$_.Description } })
+    } catch { }
+    return [pscustomobject]@{ MapiraniDiskovi = $mapped; Deljeno = $shares }
+}
+
+function Get-NonSystemTasks {
+    <# Zakazani zadaci van \Microsoft\ (često prenose fajlove sa porukama). #>
+    param([string[]]$Keywords)
+    $tasks = $null
+    try { $tasks = @(Get-ScheduledTask -ErrorAction Stop) } catch { return @() }
+    $res = foreach ($tk in $tasks) {
+        if ([string]$tk.TaskPath -like '\Microsoft\*') { continue }
+        $acts = @($tk.Actions | ForEach-Object { ('{0} {1}' -f (Get-Prop $_ 'Execute'), (Get-Prop $_ 'Arguments')).Trim() } | Where-Object { $_ })
+        $acts = @($acts | ForEach-Object { $a = Protect-SecretText $_; if ($a.Length -gt 300) { $a.Substring(0, 300) + '…' } else { $a } })
+        [pscustomobject]@{
+            Naziv = [string]$tk.TaskName; Putanja = [string]$tk.TaskPath; Stanje = [string]$tk.State
+            Nalog = (Get-Prop $tk.Principal 'UserId'); Akcije = $acts
+            KljucnaRec = (Test-Keyword ("{0} {1} {2}" -f $tk.TaskName, $tk.TaskPath, ($acts -join ' ')) $Keywords)
+        }
+    }
+    return @($res | Sort-Object @{ e = { -not $_.KljucnaRec } }, Naziv)
+}
+
 function Find-ConfigSettings {
     param([string[]]$Folders, [int]$MaxDepth = 6, [int]$MaxFilesPerFolder = 3000)
     $exts = @('.ini', '.xml', '.json', '.config', '.properties', '.conf', '.cfg', '.yaml', '.yml')
@@ -942,7 +1013,8 @@ function Invoke-SettingsDiscovery {
     $procs = @{}
     if ($isWin) { $procs = Get-ProcessTable }
     $conn = [pscustomobject]@{ Izvor = 'nije Windows'; Veze = @() }
-    $svc = @(); $prog = @(); $proc = @(); $hosts = @()
+    $svc = @(); $prog = @(); $proc = @(); $hosts = @(); $odbc = @(); $tasks = @()
+    $shares = [pscustomobject]@{ MapiraniDiskovi = @(); Deljeno = @() }
     if ($isWin) {
         Write-Host '  veze (portovi)...'
         $conn = Get-ConnectionOverview $Keywords $procs
@@ -951,6 +1023,10 @@ function Invoke-SettingsDiscovery {
         $prog = @(Get-MatchingPrograms $Keywords)
         $proc = @(Get-MatchingProcesses $Keywords $procs)
         $hosts = @(Get-HostsEntries)
+        Write-Host '  ODBC, deljeni folderi, zakazani zadaci...'
+        $odbc = @(Get-OdbcDsns)
+        $shares = Get-ShareInfo
+        $tasks = @(Get-NonSystemTasks $Keywords)
     }
     $all = New-Object System.Collections.Generic.List[string]
     foreach ($f in @($Folders | Where-Object { $_ })) { $all.Add($f) }
@@ -975,6 +1051,9 @@ function Invoke-SettingsDiscovery {
         Programi = $prog
         Procesi = $proc
         Hosts = $hosts
+        Odbc = $odbc
+        DeljeniFolderi = $shares
+        ZakazaniZadaci = $tasks
         PregledaniFolderi = $folders
         Podesavanja = $cfg
     }
@@ -1032,12 +1111,14 @@ function Get-AnalysisJson {
             broj = $TS.Count; strukture = (ConvertTo-Plain $TS.Structures); segmenti = (ConvertTo-Plain $TS.Segments)
             poruka_sa_segmentom = (ConvertTo-Plain $TS.SegmentMessages); obx_vrste_vrednosti = (ConvertTo-Plain $TS.ObxTypes)
             polja = $fields; uzorci_maskirani = $TS.Samples.ToArray()
+            velicina_znakova = [ordered]@{ min = $TS.SizeMin; max = $TS.SizeMax; prosek = [int]($TS.SizeSum / [Math]::Max(1, $TS.Count)) }
         }
     }
     $r = [ordered]@{}
     $r['ulaz'] = $AN.Inputs.ToArray()
     $r['fajlova'] = $AN.Files
     $r['fajlova_sa_hl7'] = $AN.FilesWithHl7
+    $r['podfolderi_poruka'] = (ConvertTo-Plain $AN.Subfolders)
     $r['nastavci'] = (ConvertTo-Plain $AN.Extensions)
     $r['kodiranje'] = (ConvertTo-Plain $AN.FileEncodings)
     $r['mllp_fajlova'] = $AN.MllpFiles
@@ -1060,6 +1141,96 @@ function Get-AnalysisJson {
     return $r
 }
 
+function Get-FieldAcross {
+    <# Spaja statistiku jednog polja (npr. PID-3.4) iz svih vrsta poruka. #>
+    param($AN, [string]$Key)
+    $r = [pscustomobject]@{ Count = 0; MinLen = [int]::MaxValue; MaxLen = 0; Classes = @{}; Values = @{}; Masked = $true }
+    if ($null -eq $AN) { return $r }
+    foreach ($TS in $AN.Types.Values) {
+        $FD = $TS.Fields[$Key]
+        if ($null -eq $FD) { continue }
+        $r.Count += $FD.Count
+        if ($FD.MinLen -lt $r.MinLen) { $r.MinLen = $FD.MinLen }
+        if ($FD.MaxLen -gt $r.MaxLen) { $r.MaxLen = $FD.MaxLen }
+        foreach ($e in $FD.Classes.GetEnumerator()) { Add-Count $r.Classes $e.Key $e.Value }
+        if (-not $FD.Masked) { $r.Masked = $false }
+        if ($null -ne $FD.Values) { foreach ($e in $FD.Values.GetEnumerator()) { Add-Count $r.Values $e.Key $e.Value } }
+    }
+    return $r
+}
+
+function Format-FieldShort {
+    param($AN, [string]$Key)
+    $x = Get-FieldAcross $AN $Key
+    if ($x.Count -eq 0) { return "$Key nije popunjeno" }
+    $s = '{0}: popunjeno {1} puta, dužina {2}-{3}, {4}' -f $Key, $x.Count, $x.MinLen, $x.MaxLen, (Format-Top $x.Classes 3)
+    if (-not $x.Masked -and $x.Values.Count) { $s += '; vrednosti: ' + (Format-Top $x.Values 8) }
+    return $s
+}
+
+function Get-PlanAnswers {
+    param($DI, $AN)
+    $o = New-Object System.Collections.Generic.List[string]
+    $noMsg = ($null -eq $AN -or $AN.Messages -eq 0)
+    $cfgEntries = @()
+    if ($null -ne $DI) { $cfgEntries = @($DI.Podesavanja.Fajlovi | ForEach-Object { $fl = $_; $_.Stavke | ForEach-Object { [pscustomobject]@{ Fajl = (Split-Path -Leaf $fl.Fajl); Kljuc = $_.Kljuc; Vrednost = $_.Vrednost } } }) }
+    function Pick { param([string]$KeyRx, [string]$ValRx, [int]$N = 6)
+        $sel = @($cfgEntries | Where-Object { ($KeyRx -and $_.Kljuc -match $KeyRx) -or ($ValRx -and $_.Vrednost -match $ValRx) } | Select-Object -First $N)
+        if ($sel.Count -eq 0) { return 'nije nađeno u podešavanjima' }
+        return (($sel | ForEach-Object { '{0}: {1} = {2}' -f $_.Fajl, $_.Kljuc, $_.Vrednost }) -join ' | ')
+    }
+    $o.Add('Tehnička pitanja')
+    if ($noMsg) {
+        $o.Add('  HL7 verzija i vrste poruka: nema poruka u ulazu (deo 2 nije pokrenut ili folder nema HL7 poruka)')
+    } else {
+        $o.Add('  HL7 verzija (MSH-12): ' + (Format-Top $AN.Versions))
+        $types = @{}; foreach ($k in $AN.Types.Keys) { $types[$k] = $AN.Types[$k].Count }
+        $o.Add('  Vrste poruka: ' + (Format-Top $types 20))
+        $o.Add('  Ko šalje kome (MSH-3 @ MSH-4 -> MSH-5 @ MSH-6): ' + (Format-Top $AN.Routes 6))
+        $obx = @{}; $ed = 0
+        foreach ($TS in $AN.Types.Values) { foreach ($e in $TS.ObxTypes.GetEnumerator()) { Add-Count $obx $e.Key $e.Value; if ($e.Key -eq 'ED') { $ed += $e.Value } } }
+        $o.Add('  Kako izgleda rezultat (OBX-2 vrste vrednosti): ' + $(if ($obx.Count) { Format-Top $obx } else { 'nema OBX segmenata' }))
+        $o.Add('  PDF u poruci (OBX tipa ED): ' + $(if ($ed -gt 0) { "da, $ed puta; " + (Format-FieldShort $AN 'OBX-5.2') + '; ' + (Format-FieldShort $AN 'OBX-5.3') } else { 'nije viđen' }))
+        $o.Add('  Dokumenti (MDM): ' + $(if (@($AN.Types.Keys | Where-Object { $_ -like 'MDM*' }).Count) { 'da' } else { 'nisu viđeni' }))
+    }
+    $tr = New-Object System.Collections.Generic.List[string]
+    if (-not $noMsg) {
+        if ($AN.MllpFrames -gt 0) { $tr.Add("MLLP okviri ($($AN.MllpFrames))") }
+        if ($AN.FilesWithHl7 -gt 0) { $tr.Add("poruke u fajlovima ($($AN.FilesWithHl7) fajlova; podfolderi: $(Format-Top $AN.Subfolders 6))") }
+    }
+    $o.Add('  Način prenosa (iz poruka): ' + $(if ($tr.Count) { $tr -join '; ' } else { 'nije utvrđeno' }))
+    if ($null -ne $DI) {
+        $o.Add('  Web servis / URL u podešavanjima: ' + (Pick '(?i)(url|uri|endpoint|wsdl)' '://'))
+        $o.Add('  Deljeni folder / putanja u podešavanjima: ' + (Pick '(?i)(folder|dir|path|putanj|share|unc|inbox|outbox|ulaz|izlaz|export|import|drop)' '^\\\\'))
+        $o.Add('  Baza (ODBC / connection string): ' + $(if (@($DI.Odbc).Count) { (@($DI.Odbc | ForEach-Object { $_.Naziv }) -join ', ') + '; ' } else { '' }) + (Pick '(?i)(connection|datasource|data source|odbc|dsn|database|catalog)' ''))
+        $o.Add('  Mapirani diskovi: ' + $(if (@($DI.DeljeniFolderi.MapiraniDiskovi).Count) { (@($DI.DeljeniFolderi.MapiraniDiskovi | ForEach-Object { "$($_.Slovo) $($_.Putanja)" }) -join ', ') } else { 'nema' }))
+        $hit = @($DI.Veze.Veze | Where-Object { $_.KljucnaRec -or $_.Hl7Port } | Select-Object -First 10)
+        $o.Add('  Adresa i port, ko otvara vezu (deo 1): ' + $(if ($hit.Count) { (($hit | ForEach-Object { '{0}: {1}:{2} -> {3}:{4} {5}' -f $_.Proces, $_.LokalnaAdresa, $_.LokalniPort, $_.UdaljenaAdresa, $_.UdaljeniPort, $_.Smer }) -join ' | ') } else { 'nijedna veza procesa sa ključnom reči' }))
+        $o.Add('  Host/port u podešavanjima: ' + (Pick '(?i)(host|server|port|address|adres|^ip|remote|target|listen)' '\b\d{1,3}(\.\d{1,3}){3}\b'))
+        $o.Add('  Test okruženje: ' + (Pick '(?i)(test|environment|okruz)' '(?i)\btest'))
+        $o.Add('  Potvrde, ponavljanje, vreme čekanja (podešavanja): ' + (Pick '(?i)(ack|retry|timeout|interval|poll)' ''))
+        $o.Add('  Skup znakova (podešavanja): ' + (Pick '(?i)(encoding|charset|codepage)' ''))
+    }
+    if (-not $noMsg) {
+        if ($AN.Streams.Count) { $o.Add('  Tokovi iz snimka: ' + (($AN.Streams | Select-Object -First 6 | ForEach-Object { "$($_.Tok) ($($_.Hl7Poruka) poruka)" }) -join ' | ')) }
+        $o.Add('  Potvrde (ACK, MSA-1): ' + $(if ($AN.AckCodes.Count) { (Format-Top $AN.AckCodes 6) + '; ' + (Format-Top $AN.AckFor 6) } else { 'nema potvrda u ulazu' }))
+        $o.Add('  Greške (ERR): ' + (Format-FieldShort $AN 'ERR-3.1'))
+        $o.Add('  Skup znakova (MSH-18): ' + (Format-Top $AN.Charsets) + '; kodiranje fajlova: ' + (Format-Top $AN.FileEncodings) + '; srpska slova: ' + $(if ($AN.SerbianLetters.Count) { 'da' } else { 'nisu viđena' }))
+        $o.Add('Identifikatori')
+        $o.Add('  Pacijent, PID-3: ' + (Format-FieldShort $AN 'PID-3.1') + '; ko izdaje: ' + (Format-FieldShort $AN 'PID-3.4') + '; vrsta broja: ' + (Format-FieldShort $AN 'PID-3.5'))
+        $o.Add('  Drugi brojevi pacijenta: ' + (Format-FieldShort $AN 'PID-2.1') + '; ' + (Format-FieldShort $AN 'PID-4.1') + '; ' + (Format-FieldShort $AN 'PID-19.1'))
+        $o.Add('  Nalog/uput: ' + (Format-FieldShort $AN 'ORC-2.1') + '; aplikacija: ' + (Format-FieldShort $AN 'ORC-2.2') + '; ' + (Format-FieldShort $AN 'OBR-2.2') + '; izvršilac: ' + (Format-FieldShort $AN 'OBR-3.2'))
+        $o.Add('  Broj izvršioca (mesto za PH broj, OBR-3.1): ' + (Format-FieldShort $AN 'OBR-3.1'))
+        $o.Add('  Poseta/prijem: ' + (Format-FieldShort $AN 'PV1-19.1') + '; klasa pacijenta: ' + (Format-FieldShort $AN 'PV1-2.1'))
+        $o.Add('Šifarnici')
+        $o.Add('  Usluga (OBR-4): ' + (Format-FieldShort $AN 'OBR-4.1') + '; sistem: ' + (Format-FieldShort $AN 'OBR-4.3'))
+        $o.Add('  Rezultat (OBX-3): ' + (Format-FieldShort $AN 'OBX-3.1') + '; sistem: ' + (Format-FieldShort $AN 'OBX-3.3'))
+        $o.Add('  Status rezultata (OBX-11 / OBR-25): ' + (Format-FieldShort $AN 'OBX-11.1') + '; ' + (Format-FieldShort $AN 'OBR-25.1'))
+    }
+    $o.Add('Ne može se saznati skriptom: zvanična specifikacija, ko odobrava novu vezu, cena i ugovor sa SRC-om, kontakt za testiranje; pitati IT i SRC.')
+    return , $o
+}
+
 function Get-SummaryText {
     param($DI, $AN)
     $sb = New-Object System.Text.StringBuilder
@@ -1067,6 +1238,9 @@ function Get-SummaryText {
     L 'IZVEŠTAJ: otkrivanje veze sa BIRPIS-om (samo čitanje, podaci o pacijentima maskirani)'
     L ('Napravljen: {0}' -f (Get-Date -Format 'yyyy-MM-dd HH:mm'))
     L 'Pre slanja van bolnice: pregledati ovaj fajl, izvestaj.json i uzorci_maskirani.txt.'
+    L ''
+    L '================ ODGOVORI NA PITANJA IZ PLANA (koliko se vidi iz ovog računara i poruka) ================'
+    foreach ($line in (Get-PlanAnswers $DI $AN)) { L $line }
     L ''
     if ($null -ne $DI) {
         L '================ DEO 1: PODEŠAVANJA NA OVOM RAČUNARU ================'
@@ -1077,7 +1251,7 @@ function Get-SummaryText {
         $hit = @($DI.Veze.Veze | Where-Object { $_.KljucnaRec -or $_.Hl7Port })
         if ($hit.Count -eq 0) { L '  Nijedna veza ne pripada procesu sa ključnom reči (ceo spisak je u izvestaj.json).' }
         foreach ($v in $hit) {
-            L ('  {0,-11} {1}:{2}  ->  {3}:{4}   {5} (PID {6})  {7}' -f $v.Stanje, $v.LokalnaAdresa, $v.LokalniPort, $v.UdaljenaAdresa, $v.UdaljeniPort, $v.Proces, $v.PID, $v.Putanja)
+            L ('  {0,-11} {1}:{2}  ->  {3}:{4}   {5} (PID {6}), {7}  {8}' -f $v.Stanje, $v.LokalnaAdresa, $v.LokalniPort, $v.UdaljenaAdresa, $v.UdaljeniPort, $v.Proces, $v.PID, $v.Smer, $v.Putanja)
         }
         L ('  Ukupno veza u spisku: {0}' -f @($DI.Veze.Veze).Count)
         L ''
@@ -1097,6 +1271,19 @@ function Get-SummaryText {
         if (@($DI.Hosts).Count -eq 0) { L '  (prazan)' }
         foreach ($h in $DI.Hosts) { L "  $h" }
         L ''
+        L '--- ODBC izvori podataka (veza preko baze; lozinke sakrivene) ---'
+        if (@($DI.Odbc).Count -eq 0) { L '  (nema)' }
+        foreach ($o in $DI.Odbc) { L ('  {0}: {1}' -f $o.Naziv, (($o.Vrednosti.GetEnumerator() | ForEach-Object { "$($_.Key)=$($_.Value)" }) -join '; ')) }
+        L ''
+        L '--- Mapirani diskovi i deljeni folderi ---'
+        if (@($DI.DeljeniFolderi.MapiraniDiskovi).Count + @($DI.DeljeniFolderi.Deljeno).Count -eq 0) { L '  (nema)' }
+        foreach ($m in $DI.DeljeniFolderi.MapiraniDiskovi) { L ('  mapiran disk {0} -> {1} {2}' -f $m.Slovo, $m.Putanja, $m.Stanje) }
+        foreach ($m in $DI.DeljeniFolderi.Deljeno) { L ('  deli se: {0} = {1} {2}' -f $m.Naziv, $m.Putanja, $m.Opis) }
+        L ''
+        L '--- Zakazani zadaci (van \Microsoft\) ---'
+        if (@($DI.ZakazaniZadaci).Count -eq 0) { L '  (nema)' }
+        foreach ($z in $DI.ZakazaniZadaci) { L ('  {0}{1} [{2}] nalog {3}{4}: {5}' -f $z.Putanja, $z.Naziv, $z.Stanje, $z.Nalog, $(if ($z.KljucnaRec) { ', ključna reč' } else { '' }), ($z.Akcije -join ' | ')) }
+        L ''
         L '--- Fajlovi podešavanja (lozinke i tokeni sakriveni) ---'
         foreach ($n in $DI.Podesavanja.Napomene) { L "  $n" }
         foreach ($f in $DI.Podesavanja.Fajlovi) {
@@ -1110,6 +1297,7 @@ function Get-SummaryText {
         L '================ DEO 2: STRUKTURA HL7 PORUKA ================'
         foreach ($i in $AN.Inputs) { L "Ulaz: $i" }
         L ('Fajlova: {0}, sa HL7 porukama: {1}; nastavci: {2}' -f $AN.Files, $AN.FilesWithHl7, (Format-Top $AN.Extensions))
+        if ($AN.Subfolders.Count) { L ('Poruke po podfolderima: {0}' -f (Format-Top $AN.Subfolders)) }
         L ('Kodiranje teksta: {0}' -f (Format-Top $AN.FileEncodings))
         L ('MLLP okvira: {0} (kraj <FS><CR>: {1})' -f $AN.MllpFrames, $AN.MllpEndCR)
         L ('Poruka: {0}, neprepoznatih delova: {1}' -f $AN.Messages, $AN.Unparsed)
@@ -1135,6 +1323,7 @@ function Get-SummaryText {
             L ''
             L "=== $t : $($TS.Count) poruka ==="
             L ('  Strukture: {0}' -f (Format-Top $TS.Structures 5))
+            L ('  Veličina poruke (znakova): {0} do {1}, prosečno {2}' -f $TS.SizeMin, $TS.SizeMax, [int]($TS.SizeSum / [Math]::Max(1, $TS.Count)))
             L ('  Segmenti (ukupno): {0}' -f (Format-Top $TS.Segments 40))
             if ($TS.ObxTypes.Count) { L ('  OBX-2 vrste vrednosti: {0}' -f (Format-Top $TS.ObxTypes)) }
             L '  Polje          popunjeno       dužina   vrsta vrednosti                 vrednosti (samo kodovi; ostalo maskirano)'
