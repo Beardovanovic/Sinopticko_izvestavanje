@@ -1198,21 +1198,28 @@ class Lab:
         closed = "COALESCE(done_at, closed_at)"
         text = done_number.strip()
         whole = re.fullmatch(r"0*(\d+)\s*[/_-]\s*(\d+)", text)                # 1234/26, also typed as 1234-26
-        if whole:
-            cond, args = "(case_number LIKE ? OR patient_id = ?)", [f"%{whole.group(1)}/{whole.group(2)}%", text]
-        elif text:
-            cond, args = "(case_number LIKE ? OR patient_id = ?)", [f"%{text}%", text]
-        else:
-            cond, args = f"substr({closed}, 1, 10) = ?", [done_day or date.today().isoformat()]
-        where = f"status IN ('done', 'impossible') AND lab IN ({mark}) AND {cond}"
-        done = self._rows(f"SELECT * FROM lab_orders WHERE {where} ORDER BY {closed} DESC, id DESC LIMIT ?",
-                          (*labs, *args, limit * 20 if whole else limit))
+        closed_in = f"status IN ('done', 'impossible') AND lab IN ({mark})"
         if whole:               # a whole PH number is that case only: 1/26 is not 11/26 or 21/26 (0001/26 is)
             same = re.compile(rf"(?<!\d)0*{whole.group(1)}/{whole.group(2)}(?!\d)")
-            done = [o for o in done if o["patient_id"] == text or same.search(o["case_number"] or "")]
-            total["done"] = len(done)
-            done = done[:limit]
+            # every card that holds the number is looked at (three short columns), so that newer cards of the
+            # look-alike numbers cannot push this case out; only the cards that are shown are then read whole
+            ids = [r[0] for r in self.conn.execute(
+                f"SELECT id, case_number, patient_id FROM lab_orders WHERE {closed_in}"
+                f" AND (case_number LIKE ? OR patient_id = ?) ORDER BY {closed} DESC, id DESC",
+                (*labs, f"%{whole.group(1)}/{whole.group(2)}%", text))
+                   if r[2] == text or same.search(r[1] or "")]
+            total["done"] = len(ids)
+            ids = ids[:limit]
+            done = self._rows(f"SELECT * FROM lab_orders WHERE id IN ({','.join('?' * len(ids))})"
+                              f" ORDER BY {closed} DESC, id DESC", ids) if ids else []
         else:
+            if text:
+                cond, args = "(case_number LIKE ? OR patient_id = ?)", [f"%{text}%", text]
+            else:
+                cond, args = f"substr({closed}, 1, 10) = ?", [done_day or date.today().isoformat()]
+            where = f"{closed_in} AND {cond}"
+            done = self._rows(f"SELECT * FROM lab_orders WHERE {where} ORDER BY {closed} DESC, id DESC LIMIT ?",
+                              (*labs, *args, limit))
             total["done"] = len(done) if len(done) < limit else self.conn.execute(
                 f"SELECT COUNT(*) FROM lab_orders WHERE {where}", (*labs, *args)).fetchone()[0]
         out["done"] = done
@@ -1325,6 +1332,8 @@ def registry_to_xlsx(path: str | Path, header: list[str], rows: list[list], more
         for c in ws[1]:
             c.font = Font(bold=True)
             c.alignment = Alignment(vertical="top", wrap_text=True)
+            if isinstance(c.value, str) and c.value.startswith("="):   # an analysis or an antibody named „=…”
+                c.data_type = "s"                                      # is a title, not a formula
         for r in body:
             ws.append(r)
         for row in ws.iter_rows(min_row=2):
@@ -1415,13 +1424,14 @@ def read_tables(path: str | Path, max_rows: int = 5000, max_cols: int = 40) -> l
     excel = suffix in (".xlsx", ".xlsm")
     try:
         if path.stat().st_size > IMPORT_MAX_BYTES:
-            raise LabError("Fajl je prevelik za spisak antitela.")
+            raise LabError("Fajl je prevelik za spisak antitela. Sačuvajte samo list sa spiskom u poseban fajl "
+                           "(.xlsx ili .txt), pa uvezite taj fajl.")
         sheets = (_read_xlsx(path, max_rows, max_cols) if excel else
                   [("", _read_text(path, suffix, max_rows, max_cols))])
     except LabError:
         raise
     except FileNotFoundError:
-        raise LabError("Fajl ne postoji – premešten je ili obrisan.") from None
+        raise LabError("Fajl ne postoji – premešten je ili obrisan. Izaberite ga ponovo.") from None
     except PermissionError:
         raise LabError("Fajl ne može da se otvori. Ako je otvoren u Excelu, zatvorite ga pa pokušajte "
                        "ponovo.") from None
@@ -1441,7 +1451,8 @@ def read_tables(path: str | Path, max_rows: int = 5000, max_cols: int = 40) -> l
         if any(_is_name(c) for r in rows for c in r):
             tables.append({"name": name, "rows": rows})
     if not tables:
-        raise LabError("U fajlu nema nijednog naziva.")
+        raise LabError("U fajlu nema nijednog naziva. Izaberite fajl u kome je spisak antitela – po jedan naziv "
+                       "u redu ili u jednoj koloni.")
     return tables
 
 

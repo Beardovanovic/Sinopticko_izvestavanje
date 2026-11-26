@@ -168,8 +168,8 @@ def test_database_from_v032_gets_assignments(protocols, tmp_path):
     _as_v032(db)
     db.conn.close()
     db = CaseDB(path, protocols)
-    assert SCHEMA_VERSION == 7 and db.conn.execute("PRAGMA user_version").fetchone()[0] == 7
-    assert list(path.parent.glob("old_pre-v7_*.db"))                # a copy is made before the upgrade
+    assert SCHEMA_VERSION == 8 and db.conn.execute("PRAGMA user_version").fetchone()[0] == 8
+    assert list(path.parent.glob("old_pre-v8_*.db"))                # a copy is made before the upgrade
     got = {r["id"]: r["assigned_to"] for r in db.conn.execute("SELECT id, assigned_to FROM cases")}
     assert got == {a: "pat", b: None, c: "pat2", d: "admin", e: None, f: "pat2"}
     assert {x["id"] for x in db.quick_search("", user=db.users.get("pat2"))} == {c, f}
