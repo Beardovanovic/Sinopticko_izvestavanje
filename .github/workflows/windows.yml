@@ -1,4 +1,7 @@
-# Sinoptik – Windows: testovi sa šifrovanjem i prenosiva (portable) verzija kao artefakt.
+# Sinoptik – Windows: testovi sa šifrovanjem i prenosiva (portable) verzija.
+# Na main grani zip prenosive verzije ide u GitHub Release v<verzija> (Releases ne troše kvotu artefakata:
+# zip ima ~300 MB, a kvota artefakata je ~500 MB, pa je drugi zip uvek padao). Artefakt ostaje samo kao
+# dodatak, čuva se 1 dan i njegov neuspeh ne obara proveru.
 name: Windows
 
 on:
@@ -10,7 +13,7 @@ concurrency:
   cancel-in-progress: true
 
 permissions:
-  contents: read
+  contents: write   # pravljenje GitHub Release-a i otpremanje zip-a (samo na main)
 
 env:
   PYTHONUTF8: "1"
@@ -97,16 +100,36 @@ jobs:
         shell: bash
         run: echo "artifact=Sinoptik-$(python -c 'import sinoptik; print(sinoptik.__version__)')-portable-win64" >> "$GITHUB_OUTPUT"
 
+      - name: GitHub Release v<verzija> (zip prenosive verzije)
+        if: github.ref == 'refs/heads/main'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ver=$(python -c 'import sinoptik; print(sinoptik.__version__)')
+          tag="v$ver"
+          zip="dist/${{ steps.name.outputs.artifact }}.zip"   # napravio build_portable.py, pre provere
+          ls -l "$zip"
+          if ! gh release view "$tag" > /dev/null 2>&1; then
+            gh release create "$tag" --target "$GITHUB_SHA" --title "Sinoptik $ver" \
+              --notes "Prenosiva verzija za Windows (bez modela za diktiranje). Izmene: CHANGELOG.md."
+          fi
+          gh release upload "$tag" "$zip" --clobber
+          echo "Zip: https://github.com/${GITHUB_REPOSITORY}/releases/tag/$tag"
+
       - uses: actions/upload-artifact@v5
+        continue-on-error: true   # puna kvota artefakata ne sme da obori proveru
         with:
           name: ${{ steps.name.outputs.artifact }}
           path: build/portable/
-          retention-days: 30
+          retention-days: 1
           if-no-files-found: error
 
       - uses: actions/upload-artifact@v5
         if: always()
+        continue-on-error: true
         with:
           name: test-results
           path: test-results.xml
+          retention-days: 1
           if-no-files-found: ignore

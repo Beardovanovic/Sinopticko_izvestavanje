@@ -41,8 +41,9 @@ Svi protokoli po organskim sistemima:
    (folder `dist\Sinoptik` može se kopirati na druge računare; Python tamo nije potreban).
 4. `build_portable.bat` – pravi **prenosivu verziju** `dist\Sinoptik-<verzija>-portable-win64.zip`: Windows
    Python 3.14 i svi paketi su u folderu, pokreće se sa `Sinoptik.bat` (ništa se ne instalira; uputstvo `PROCITAJ.txt`).
-   Istu verziju pravi GitHub Actions (*Windows*) posle svakog push-a: testovi sa šifrovanjem, provera paketa i
-   artefakt `Sinoptik-<verzija>-portable-win64` za preuzimanje (Actions → poslednji run → Artifacts).
+   Istu verziju pravi GitHub Actions (*Windows*) posle svakog push-a: testovi sa šifrovanjem i provera paketa.
+   Posle svakog push-a na `main` zip `Sinoptik-<verzija>-portable-win64.zip` se preuzima sa stranice
+   **Releases** (izdanje `v<verzija>`). Artefakt u Actions se čuva samo 1 dan i nije potreban.
 
 Podaci se čuvaju lokalno u `%APPDATA%\IOV\Sinoptik\sinoptik.db` (SQLite). Imena pacijenata se ne čuvaju – samo broj slučaja i ID pacijenta.
 
