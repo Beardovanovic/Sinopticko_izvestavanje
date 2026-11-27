@@ -558,6 +558,17 @@ class ProtocolForm(QScrollArea):
             if bar is not None:
                 bar.train_btn.setVisible(on)
 
+    def set_dictation_visible(self, on: bool):
+        """v0.52: „🎤 Diktiraj” and „▶ Reprodukuj” only on a PC that dictates (workplace role); „✎ Predlog…”,
+        which sits in the same row, stays."""
+        for w in self.widgets.values():
+            bar = getattr(w, "dictation", None)
+            if bar is not None:
+                for part in (bar.button, bar.play_btn, bar.label):
+                    part.setVisible(on)
+                if not on:
+                    bar.train_btn.setVisible(False)
+
     def dictation_bars(self) -> list:
         return [w.dictation for w in self.widgets.values() if getattr(w, "dictation", None) is not None]
 
