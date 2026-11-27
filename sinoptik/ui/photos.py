@@ -19,28 +19,43 @@ from .. import photos as P
 THUMB = 160
 
 
+def et_label(number: str) -> str:
+    """Label of material shown in the linked regular case under its ex tempore number (v0.48)."""
+    return f"Ex tempore {number}"
+
+
+def also_numbers(case_number: str, also: str) -> list[str]:
+    """Numbers of `also` (the ex tempore number of the linked case) that the case itself does not hold."""
+    own = set(casenum.case_numbers(case_number))
+    return [n for n in casenum.case_numbers(also) if n not in own]
+
+
 class _Signals(QObject):
-    listed = Signal(int, object, object)      # token, folder, [Photo]
+    listed = Signal(int, object, object)      # token, folder, [(Photo, label)] – label '' for the own number
     thumb = Signal(int, int, QImage)          # token, index, image
 
 
 class _Job(QRunnable):
-    def __init__(self, token: int, root: str, case_number: str, sig: _Signals):
+    def __init__(self, token: int, root: str, case_number: str, sig: _Signals, also: str = ""):
         super().__init__()
-        self.token, self.root, self.case_number, self.sig = token, root, case_number, sig
+        self.token, self.root, self.case_number, self.sig, self.also = token, root, case_number, sig, also
 
     def run(self):
         folder, items = None, []
         seen = set()
-        for n in casenum.case_numbers(self.case_number) or [self.case_number]:   # v0.40: every number of a range
+        groups = [(n, "") for n in casenum.case_numbers(self.case_number) or [self.case_number]]  # v0.40: a range
+        if self.also:                                     # v0.48: then the material of the ex tempore case
+            label = et_label(casenum.first_key(self.also))
+            groups += [(n, label) for n in also_numbers(self.case_number, self.also)]
+        for n, label in groups:
             f, found = P.find_photos(self.root, n)
             folder = folder or f
             for ph in found:
                 if ph.path not in seen:
                     seen.add(ph.path)
-                    items.append(ph)
+                    items.append((ph, label))
         self.sig.listed.emit(self.token, folder, items)
-        for i, ph in enumerate(items):
+        for i, (ph, _label) in enumerate(items):
             if ph.video:
                 continue
             r = QImageReader(str(ph.path))
@@ -54,7 +69,9 @@ class _Job(QRunnable):
 
 
 class PhotoPanel(QWidget):
-    """Shows the photos for one case number. `count_changed(n)` lets the window update the tab title."""
+    """Shows the photos for one case number. `count_changed(n)` lets the window update the tab title.
+    The linked regular case of an ex tempore case also shows the photos filed under the ex tempore number,
+    each labelled „Ex tempore nnnn/yy” (set_case(number, also=...)); its own photos come first."""
     count_changed = Signal(int)
     change_folder = Signal()
     can_configure = True          # False: the signed-in user may not change the folder (administrator only)
@@ -63,6 +80,7 @@ class PhotoPanel(QWidget):
         super().__init__(parent)
         self.root: str | None = None
         self.case_number = ""
+        self.also = ""                      # v0.48: the ex tempore number whose photos are shown too
         self.folder: Path | None = None
         self._token = 0
         self._pool = QThreadPool(self)
@@ -110,10 +128,11 @@ class PhotoPanel(QWidget):
         self.root = root or None
         self.reload()
 
-    def set_case(self, case_number: str):
-        case_number = (case_number or "").strip()
-        if case_number != self.case_number:
-            self.case_number = case_number
+    def set_case(self, case_number: str, also: str = ""):
+        """also: the ex tempore number of the linked case – its photos are shown too, labelled ('' = none)."""
+        case_number, also = (case_number or "").strip(), (also or "").strip()
+        if (case_number, also) != (self.case_number, self.also):
+            self.case_number, self.also = case_number, also
             self.reload()
 
     def reload(self):
@@ -133,7 +152,8 @@ class PhotoPanel(QWidget):
             self._show_state(f"Broj slučaja „{self.case_number}” nije u obliku 1234/26 – fotografije se ne traže.")
             return
         self._show_state("Tražim fotografije…")
-        self._pool.start(_Job(self._token, self.root, self.case_number, self._sig))
+        also = self.also if also_numbers(self.case_number, self.also) else ""
+        self._pool.start(_Job(self._token, self.root, self.case_number, self._sig, also))
 
     def open_folder(self):
         if self.folder is not None:
@@ -150,18 +170,24 @@ class PhotoPanel(QWidget):
         self.folder = folder
         self.open_btn.setEnabled(folder is not None)
         if folder is None:
-            self._show_state(f"Nema fotografija za {self.case_number} ni u jednom folderu ispod {self.root} "
+            et = f" ni za ex tempore {casenum.first_key(self.also)}" if also_numbers(self.case_number, self.also) else ""
+            self._show_state(f"Nema fotografija za {self.case_number}{et} ni u jednom folderu ispod {self.root} "
                              f"(traži se u svim podfolderima, po imenu slike ili foldera).")
             return
-        for ph in items:
-            li = QListWidgetItem(self._video if ph.video else self._placeholder, ph.caption)
+        for ph, label in items:
+            li = QListWidgetItem(self._video if ph.video else self._placeholder,
+                                 f"{label}\n{ph.caption}" if label else ph.caption)
             li.setData(Qt.UserRole, str(ph.path))
-            li.setToolTip(f"{ph.path}\n{ph.taken}")
+            li.setData(Qt.UserRole + 1, label)
+            li.setToolTip((f"{label}\n" if label else "") + f"{ph.path}\n{ph.taken}")
             self.view.addItem(li)
         more = " (prikazano prvih %d)" % P.MAX_FILES if len(items) >= P.MAX_FILES else ""
-        elsewhere = sum(1 for ph in items if Path(folder) not in ph.path.parents)
+        elsewhere = sum(1 for ph, _ in items if Path(folder) not in ph.path.parents)
         where = f"u folderu {folder}" + (f" i još {elsewhere} na drugim mestima" if elsewhere else "")
-        self._show_state(f"{len(items)} {where}{more}" if items else f"Folder {folder} je prazan.", len(items))
+        et = sum(1 for _, label in items if label)
+        et_note = f", od toga {et} iz ex tempore {casenum.first_key(self.also)}" if et else ""
+        self._show_state(f"{len(items)} {where}{et_note}{more}" if items else f"Folder {folder} je prazan.",
+                         len(items))
 
     def _on_thumb(self, token, i, img):
         if token == self._token and i < self.view.count():

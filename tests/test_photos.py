@@ -556,3 +556,44 @@ def test_unreadable_folder_is_skipped_counted_and_the_walk_goes_on(tmp_path, mon
     idx.build()
     assert {P.CaseKey(100, 2026), P.CaseKey(300, 2026)} <= set(idx.files)
     assert idx.stats()["unreadable"] == ["zakljucan"]
+
+
+def test_linked_case_also_shows_ex_tempore_photos_labelled(qapp, tmp_path, monkeypatch):
+    """v0.48: the regular case linked to an ex tempore case shows the photos filed under the ex tempore number
+    too, labelled with that number and after its own; the ex tempore case shows only its own photos."""
+    from PySide6.QtCore import Qt
+    from sinoptik.ui import photos as UP
+    _jpg(tmp_path / "2026" / "905-26" / "905-26_1_01.jpg")
+    _jpg(tmp_path / "2026" / "812-26" / "812-26_1_01.jpg", "blue")
+    _jpg(tmp_path / "2026" / "812-26" / "812-26_1_02.jpg", "green")
+    calls = []
+    real = P.find_photos
+    monkeypatch.setattr(UP.P, "find_photos", lambda root, n: calls.append(n) or real(root, n))
+    counts = []
+    panel = UP.PhotoPanel()
+    panel.count_changed.connect(counts.append)
+    panel.set_root(str(tmp_path))
+    panel.set_case("905/26", also="0812/26")
+    assert _wait(qapp, lambda: panel.view.count() == 3)
+    texts = [panel.view.item(i).text() for i in range(3)]
+    assert texts[0].startswith("Deo 1 · 01\n")                                   # own number first, no label
+    assert all(t.startswith("Ex tempore 812/26\nDeo 1 · 0") for t in texts[1:])
+    assert panel.view.item(1).toolTip().startswith("Ex tempore 812/26\n")
+    assert [panel.view.item(i).data(Qt.UserRole + 1) for i in range(3)] == ["", "Ex tempore 812/26",
+                                                                             "Ex tempore 812/26"]
+    assert counts[-1] == 3 and "od toga 2 iz ex tempore 812/26" in panel.head.text()
+    assert calls == ["905/26", "812/26"]
+    calls.clear()
+    panel.set_case("812/26")                                                     # the ex tempore case itself
+    assert _wait(qapp, lambda: panel.view.count() == 2 and counts[-1] == 2)
+    assert not any(panel.view.item(i).text().startswith("Ex tempore") for i in range(2))
+    assert calls == ["812/26"]                                                   # one search, as before
+    panel.set_case("905/26", also="812/26")
+    assert _wait(qapp, lambda: panel.view.count() == 3)
+    panel.set_case("905/26")                                                     # link removed: own only
+    assert _wait(qapp, lambda: panel.view.count() == 1 and counts[-1] == 1)
+    panel.set_case("77/26", also="812/26")                    # nothing of its own: the ex tempore photos alone
+    assert _wait(qapp, lambda: panel.view.count() == 2 and counts[-1] == 2)
+    assert panel.view.item(0).text().startswith("Ex tempore 812/26\n")
+    panel.set_case("78/26", also="79/26")
+    assert _wait(qapp, lambda: "Nema fotografija za 78/26 ni za ex tempore 79/26" in panel.head.text())
