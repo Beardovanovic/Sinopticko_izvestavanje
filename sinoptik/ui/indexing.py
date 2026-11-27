@@ -583,11 +583,27 @@ class IndexSharing(QObject):
         self._sig.failed.connect(self._failed)
         self._sig.published.connect(self._published)
         from PySide6.QtCore import QTimer
+        live = self._live(win.db)                    # v0.52: one live refresh for the whole program
+        if live is not None:
+            live.changed.connect(self._live_changed)
+            interval_ms = max(interval_ms, 60_000)   # then the timer only paces passes of the indexing PC
         self.timer = QTimer(self, interval=interval_ms)
         self.timer.timeout.connect(self.tick)
         if start:
             self.timer.start()
             QTimer.singleShot(1500, self.tick)
+
+    @staticmethod
+    def _live(db):
+        try:
+            from . import live                       # v0.52 (built side by side); absent before it is merged
+            return live.shared(db)
+        except Exception:
+            return None
+
+    def _live_changed(self, areas) -> None:
+        if not areas or {"photos", "slides"} & set(areas):
+            self.tick()
 
     # ------------------------------------------------------------ what the main window asks
     def root(self, key: str) -> str | None:
@@ -770,6 +786,11 @@ class IndexSharing(QObject):
         text, late = stamp_note(self.stamps.get(key), mine=m == self.X.PUBLISH)
         if m == self.X.PUBLISH and not text:
             text = "Indeks: ovaj računar indeksira za sve računare"
+        elif m == self.X.FOLLOW and not text:
+            kind = self.X.KINDS[key]
+            t = self.X.takeover(self.win.db, kind)
+            who = t[0] if t else self.X.named_indexer(self.win.db, kind) or "?"
+            text = f"Indeks: čeka se prvi indeks sa računara {who}; do tada se prikazuje indeks ovog računara"
         if self.errors.get(key):
             return (text + " · " if text else "") + self.errors[key], True
         return text, late

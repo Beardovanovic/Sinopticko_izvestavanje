@@ -362,3 +362,25 @@ def test_main_window_publishes_and_indexing_window(qapp, db, tmp_path, monkeypat
     sharing._pool.waitForDone(10_000)
     w.slide_index.conn.close()
     w.close()
+
+
+def test_workplace_roles_name_the_only_indexer(db, tmp_path, monkeypatch):
+    """With roles (v0.52) only the named computer publishes; a computer without a role follows it and never
+    walks the folder, even before the first index is published; without any indexer it is as before."""
+    import types
+    _pc(monkeypatch, tmp_path, "PATOLOG-1")
+    root = tmp_path / "foto"
+    _photos(root)
+    db.set_setting(P.SETTING_KEY, str(root))
+    named = {"photos": None}
+    wp = types.SimpleNamespace(photo_indexer=lambda conn: named["photos"], slide_indexer=lambda conn: None,
+                               indexes_photos=lambda: True, indexes_slides=lambda: True)   # True = no role
+    monkeypatch.setattr(X, "_workplace", lambda: wp)
+    ticked = Settings(**{X.PHOTOS.local_key: True})
+    assert X.mode(db, X.PHOTOS, Settings(), str(root)) == X.OWN               # nobody named, nothing published
+    assert X.mode(db, X.PHOTOS, ticked, str(root)) == X.PUBLISH               # the Administrator's tick
+    named["photos"] = "GROSS"
+    assert X.mode(db, X.PHOTOS, Settings(), str(root)) == X.FOLLOW            # named, not published yet
+    assert X.mode(db, X.PHOTOS, ticked, str(root)) == X.FOLLOW                # a tick never makes a 2nd one
+    assert X.mode(db, X.PHOTOS, Settings(), str(root), host="gross") == X.PUBLISH
+    assert X.mode(db, X.PHOTOS, Settings(), str(tmp_path / "drugi")) == X.OWN

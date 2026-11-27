@@ -159,17 +159,25 @@ def _workplace():
     return workplace
 
 
-def this_pc_indexes(kind: Kind, settings=None) -> bool:
-    """Does this computer index photos / slides for every computer? The workplace role when roles are there
-    (v0.52), otherwise the tick on this computer."""
+def named_indexer(db, kind: Kind) -> str | None:
+    """The computer the workplace roles (v0.52) name as the one indexing `kind`, or None (no roles yet, or
+    no computer has that role). A computer without a role is never the indexer."""
     wp = _workplace()
-    pred = getattr(wp, "indexes_photos" if kind is PHOTOS else "indexes_slides", None) if wp else None
-    if pred is not None:
-        try:
-            if pred():
-                return True
-        except Exception:
-            pass
+    fn = getattr(wp, "photo_indexer" if kind is PHOTOS else "slide_indexer", None) if wp else None
+    if fn is None or db is None or getattr(db, "conn", None) is None:
+        return None
+    try:
+        return fn(db.conn) or None
+    except Exception:
+        return None
+
+
+def this_pc_indexes(kind: Kind, settings=None, db=None, host: str | None = None) -> bool:
+    """Does this computer index photos / slides for every computer? When the workplace roles name a computer,
+    only that one; otherwise the Administrator's tick on this computer. So two computers never both do."""
+    named = named_indexer(db, kind)
+    if named:
+        return same_host(named, host or hostname())
     return settings is not None and _truthy(settings.value(kind.local_key, False))
 
 
@@ -208,7 +216,7 @@ def should_publish(db, kind: Kind, settings=None, host: str | None = None) -> bo
     t = takeover(db, kind)
     if t is not None:
         return same_host(t[0], host or hostname())
-    return this_pc_indexes(kind, settings)
+    return this_pc_indexes(kind, settings, db, host)
 
 
 def publish_dir(db) -> Path | None:
@@ -222,14 +230,20 @@ def shared_root(db, kind: Kind) -> str | None:
 
 
 def mode(db, kind: Kind, settings, root: str | None, host: str | None = None) -> str:
-    """PUBLISH: this computer indexes and publishes; FOLLOW: it copies what the indexing computer published
-    for its folder; OWN: as before v0.53 (no indexing computer yet, or this computer looks at another folder)."""
+    """PUBLISH: this computer indexes and publishes; FOLLOW: it uses what the indexing computer publishes for
+    its folder and never walks the folder (also while the named indexing computer has not published yet: it
+    keeps the index it has); OWN: as before v0.53 (no indexing computer at all, or this computer looks at
+    another folder than the shared one)."""
     if not root:
         return OWN
     if should_publish(db, kind, settings, host):
         return PUBLISH
     stamp = read_stamp(publish_dir(db), kind)
-    if stamp and norm_root(stamp.get("share_root")) in (norm_root(root), norm_root(local_path(root))):
+    if stamp:
+        same = norm_root(stamp.get("share_root")) in (norm_root(root), norm_root(local_path(root)))
+        return FOLLOW if same else OWN
+    someone = takeover(db, kind) is not None or named_indexer(db, kind) is not None
+    if someone and norm_root(shared_root(db, kind)) in (norm_root(root), norm_root(local_path(root))):
         return FOLLOW
     return OWN
 
