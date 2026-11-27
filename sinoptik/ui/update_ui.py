@@ -1,0 +1,755 @@
+"""Automatic update in the program (v0.54): the starter's window, the check of a running program, drafts that
+survive a forced restart, and the Administrator's "Objavi verziju…". The logic is in sinoptik/update.py.
+
+Running program: every UpdateWatcher tick (15 s) reads the manifest in the update folder and the schema of the open
+database. A newer version that does not change the database is installed at the next start (a button in the
+status bar restarts now). A forced one (the Administrator's choice, a version that changes the database, going
+back, or a database already upgraded by another PC) restarts the program after a 60 s countdown:
+
+  * the countdown does not run while a dictation is being recorded or transcribed;
+  * a modal window that may hold typed input (anything other than a message, a file choice or the lock screen)
+    stops the restart with a notice "close it to continue" – it is never closed by force;
+  * the open case of every reporting window, including the technician's "Makroskopija…", is kept as a draft
+    (fields and answers) in the user's data folder and opened again, unsaved, after the restart.
+"""
+from __future__ import annotations
+
+import json
+import os
+import subprocess
+import sys
+import threading
+from datetime import datetime, timedelta
+from pathlib import Path
+
+from PySide6.QtCore import QObject, QSettings, Qt, QTimer
+from PySide6.QtWidgets import (QApplication, QCheckBox, QDialog, QDialogButtonBox, QFileDialog, QHBoxLayout,
+                               QLabel, QLineEdit, QMessageBox, QProgressDialog, QPushButton, QRadioButton,
+                               QVBoxLayout, QWidget)
+
+from .. import __version__, storage, update
+
+DRAFT_FILE = "nacrt_pre_azuriranja.json"
+DRAFT_DAYS = 7
+CHECK_MS = 15_000
+COUNTDOWN_S = 60
+# modal windows that hold no typed input: closed before the restart (the lock screen: the case under it is drafted)
+HARMLESS_MODAL = ("QMessageBox", "QProgressDialog", "QFileDialog", "LoginDialog", "ForcedUpdateNotice")
+
+
+def _log(line: str) -> None:
+    try:
+        p = storage.machine_dir() / "sinoptik.log"
+        p.parent.mkdir(parents=True, exist_ok=True)
+        with open(p, "a", encoding="utf-8") as fh:
+            fh.write(f"{datetime.now():%Y-%m-%d %H:%M:%S}  {line}\n")
+    except OSError:
+        pass
+
+
+def _schema() -> int:
+    from ..db import SCHEMA_VERSION
+    return SCHEMA_VERSION
+
+
+def db_schema(db) -> int | None:
+    try:
+        return int(db.conn.execute("PRAGMA user_version").fetchone()[0])
+    except Exception:  # noqa: BLE001 - network gone: the next tick tries again
+        return None
+
+
+# ---------------------------------------------------------------- background work with a progress window
+def run_with_progress(parent, title: str, fn, show_at_once: bool = True, gate=None):
+    """Runs fn(progress) in a thread while the window stays responsive; returns its result or raises its error.
+    gate: a dict; the window is shown only once gate['show'] is True (the starter: only when installing)."""
+    state = {"done": 0, "total": 0, "what": "", "result": None, "error": None, "finished": False}
+
+    def progress(done, total, what):
+        state.update(done=done, total=total, what=what)
+
+    def work():
+        try:
+            state["result"] = fn(progress)
+        except BaseException as e:  # noqa: BLE001 - shown to the user in the main thread
+            state["error"] = e
+        state["finished"] = True
+
+    dlg = QProgressDialog(title, None, 0, 1000, parent)
+    dlg.setWindowTitle("Sinoptik")
+    dlg.setWindowModality(Qt.ApplicationModal)
+    dlg.setMinimumDuration(0)
+    dlg.setCancelButton(None)
+    dlg.setAutoClose(False)
+    dlg.setAutoReset(False)
+    from PySide6.QtCore import QEventLoop
+    loop = QEventLoop()
+
+    def tick():
+        if gate is None or gate.get("show"):
+            if not dlg.isVisible() and (show_at_once or gate is not None):
+                dlg.show()
+            t = state["total"]
+            dlg.setLabelText(f"{title}\n{state['what']}" + (f" – {state['done'] * 100 // t} %" if t else ""))
+            dlg.setValue(min(1000, state["done"] * 1000 // t) if t else 0)
+        if state["finished"]:
+            loop.quit()
+
+    timer = QTimer(interval=100)
+    timer.timeout.connect(tick)
+    th = threading.Thread(target=work, daemon=True)
+    th.start()
+    timer.start()
+    if not state["finished"]:
+        loop.exec()
+    timer.stop()
+    dlg.close()
+    th.join(timeout=1)
+    if state["error"] is not None:
+        raise state["error"]
+    return state["result"]
+
+
+# ---------------------------------------------------------------- the starter (first step of main.py)
+def starter(app, ddir: Path, argv: list[str] | None = None) -> int | None:
+    """Before the database is opened: installs a newer published version and starts it. Returns the exit code when
+    another version was started (this one ends), None to go on with this version."""
+    if update.hop_guard():
+        return None
+    code = update.code_dir()
+    if not update.is_portable(code):
+        return None
+    try:
+        cfg = storage.load_config(Path(ddir))
+    except Exception:  # noqa: BLE001 - the database dialog explains configuration problems
+        return None
+    gate = {"show": False}
+
+    def on_install(version):
+        gate["show"] = True
+        gate["version"] = version
+
+    try:
+        res = run_with_progress(None, "Instalira se nova verzija Sinoptika (jednom, oko jednog minuta)…",
+                                lambda progress: update.prepare(cfg, __version__, code, progress, log=_log,
+                                                                on_install=on_install),
+                                show_at_once=False, gate=gate)
+    except Exception as e:  # noqa: BLE001 - never block the start
+        _log(f"Ažuriranje: {e}")
+        return None
+    if res.error:
+        QMessageBox.warning(None, "Nova verzija nije instalirana",
+                            f"Nova verzija {res.version} nije instalirana na ovom računaru:\n{res.error}\n\n"
+                            f"Pokreće se postojeća verzija {__version__}; pokušaće se ponovo pri sledećem pokretanju.")
+        return None
+    if res.target is None:
+        return None
+    try:
+        update.spawn(res.target, list(sys.argv[1:] if argv is None else argv))
+    except OSError as e:
+        QMessageBox.warning(None, "Nova verzija", f"Verzija {res.version} nije mogla da se pokrene ({e}). "
+                                                  f"Pokreće se verzija {__version__}.")
+        return None
+    return 0
+
+
+def restart_program(args: list[str] | None = None) -> bool:
+    """A new start of this program through its starter; the caller ends this one."""
+    code = update.code_dir()
+    cmd, env = update.restart_command(code, list(sys.argv[1:] if args is None else args))
+    kw = {"cwd": str(code), "env": env}
+    if os.name == "nt":
+        kw["creationflags"] = 0x00000008 | 0x00000200
+    try:
+        subprocess.Popen(cmd, **kw)
+        return True
+    except OSError as e:
+        _log(f"Ažuriranje: ponovno pokretanje nije uspelo: {e}")
+        return False
+
+
+def newer_schema(err, cfg) -> None:
+    """open_database found a database upgraded by a newer program: say so, and update instead of failing."""
+    try:
+        m = update.read_manifest(update.update_folder(cfg))
+    except update.UpdateError:
+        m = None
+    portable = update.is_portable(update.code_dir())
+    if m is not None and m.version != __version__ and portable:
+        text = (f"Baza je nadograđena novijom verzijom programa (šema {err.found}); ova verzija ({__version__}) "
+                f"zna do šeme {err.known}.\n\nObjavljena je verzija {m.version}: program će je sada instalirati i "
+                "pokrenuti.")
+        r = QMessageBox.information(None, "Potrebna je nova verzija", text, QMessageBox.Ok | QMessageBox.Cancel)
+        if r == QMessageBox.Ok:
+            restart_program()
+        return
+    why = ("Folder za ažuriranje na serveru trenutno nije dostupan ili nova verzija još nije objavljena."
+           if portable else "Ova kopija programa se ne ažurira sama (nije prenosiva verzija).")
+    r = QMessageBox.critical(
+        None, "Potrebna je nova verzija",
+        f"Baza je nadograđena novijom verzijom programa (šema {err.found}); ova verzija ({__version__}) zna do šeme "
+        f"{err.known} i ne sme da je menja.\n\n{why}\nAdministrator objavljuje verziju u Podešavanja → Objavi "
+        "verziju…, na računaru sa novom verzijom.", QMessageBox.Retry | QMessageBox.Close)
+    if r == QMessageBox.Retry:
+        restart_program()
+
+
+# ---------------------------------------------------------------- drafts kept across a forced restart
+def _reporting_windows() -> list:
+    from .main_window import MainWindow
+    return [w for w in QApplication.topLevelWidgets() if isinstance(w, MainWindow)]
+
+
+def window_draft(win) -> dict | None:
+    """The unsaved open case of a reporting window (also the technician's Makroskopija window)."""
+    if not getattr(win, "dirty", False) or getattr(win, "status", "") == "final":
+        return None
+    user = getattr(win, "user", None)
+    return {
+        "kind": "gross" if getattr(win, "grossing", False) else "report",
+        "user": user.username if user is not None else None,
+        "case_id": win.case_id, "rev": (win.case_row or {}).get("rev"),
+        "protocol_id": win.f_protocol.currentData(Qt.UserRole),
+        "case_number": win.f_case.text(), "patient_id": win.f_pid.text(), "pathologist": win.f_path.text(),
+        "assigned_to": win.f_assign.currentData() if user is not None else None,
+        "answers": win.answers, "saved": datetime.now().isoformat(timespec="seconds"), "version": __version__,
+    }
+
+
+def keep_drafts(ddir: Path, windows: list | None = None) -> int:
+    """Writes the drafts of all open reporting windows; returns how many. The windows are then 'clean', so closing
+    them asks nothing."""
+    windows = _reporting_windows() if windows is None else windows
+    drafts = [d for d in (window_draft(w) for w in windows) if d]
+    old = [d for d in load_drafts(ddir) if d.get("user") not in {x["user"] for x in drafts}]
+    if drafts or old:
+        p = Path(ddir) / DRAFT_FILE
+        p.parent.mkdir(parents=True, exist_ok=True)
+        tmp = p.with_suffix(".tmp")
+        tmp.write_text(json.dumps({"drafts": old + drafts}, ensure_ascii=False, default=str), encoding="utf-8")
+        os.replace(tmp, p)
+    for w in windows:
+        if window_draft(w):
+            w.dirty = False
+    return len(drafts)
+
+
+def load_drafts(ddir: Path) -> list[dict]:
+    p = Path(ddir) / DRAFT_FILE
+    try:
+        data = json.loads(p.read_text(encoding="utf-8"))
+        drafts = [d for d in data.get("drafts", []) if isinstance(d, dict)]
+    except (OSError, ValueError, AttributeError):
+        return []
+    limit = datetime.now() - timedelta(days=DRAFT_DAYS)
+    return [d for d in drafts if _date(d.get("saved")) >= limit]
+
+
+def _date(s) -> datetime:
+    try:
+        return datetime.fromisoformat(str(s))
+    except ValueError:
+        return datetime.min
+
+
+def _store_drafts(ddir: Path, drafts: list[dict]) -> None:
+    p = Path(ddir) / DRAFT_FILE
+    try:
+        if drafts:
+            p.write_text(json.dumps({"drafts": drafts}, ensure_ascii=False, default=str), encoding="utf-8")
+        else:
+            p.unlink(missing_ok=True)
+    except OSError:
+        pass
+
+
+def restore_into(win, d: dict) -> str:
+    """Opens the draft in a reporting window, unsaved (the title shows *). Returns a line for the user."""
+    from ..auth import opens_case
+    cid = d.get("case_id")
+    note = ""
+    row = win.db.get(cid) if cid else None
+    if row and opens_case(win.user, row):
+        win.open_case(cid)
+        if d.get("rev") is not None and win.case_row.get("rev") != d.get("rev"):
+            note = " Slučaj je u međuvremenu menjan na drugom računaru – proverite pre čuvanja."
+    else:
+        win.new_case(ask=False)
+        cid = None
+    idx = win.f_protocol.findData(d.get("protocol_id"), Qt.UserRole)
+    if idx >= 0:
+        win.f_protocol.blockSignals(True)
+        win.f_protocol.setCurrentIndex(idx)
+        win.f_protocol.blockSignals(False)
+    for w, k in ((win.f_case, "case_number"), (win.f_pid, "patient_id"), (win.f_path, "pathologist")):
+        w.blockSignals(True)
+        w.setText(d.get(k) or "")
+        w.blockSignals(False)
+    if win.user is not None and cid is None:
+        win._set_assigned(d.get("assigned_to"))
+    win.answers = dict(d.get("answers") or {})
+    win._set_form()
+    win.dirty = True
+    win._update_title()
+    number = d.get("case_number") or "novi slučaj"
+    return f"Vraćen je nesačuvan rad iz pre ažuriranja ({number}). Proverite ga i sačuvajte.{note}"
+
+
+def restore_drafts(win, ddir: Path) -> list[str]:
+    """After the sign-in: the drafts of this user go back into the reporting window or the Makroskopija window."""
+    user = getattr(win, "user", None)
+    if user is None:
+        return []
+    drafts = load_drafts(ddir)
+    mine = [d for d in drafts if d.get("user") == user.username]
+    if not mine:
+        return []
+    from .main_window import MainWindow
+    lines = []
+    for d in mine:
+        target = None
+        if isinstance(win, MainWindow):
+            target = win
+        elif d.get("kind") == "gross" and hasattr(win, "show_grossing"):
+            win.show_grossing()
+            target = getattr(win, "_gross_win", None)
+        if target is None:
+            continue
+        try:
+            lines.append(restore_into(target, d))
+        except Exception as e:  # noqa: BLE001 - a broken draft must not stop the program
+            _log(f"Ažuriranje: nacrt nije vraćen: {e}")
+    _store_drafts(ddir, [d for d in drafts if d.get("user") != user.username])
+    if lines:
+        QMessageBox.information(win, "Nesačuvan rad je vraćen", "\n\n".join(lines))
+    return lines
+
+
+# ---------------------------------------------------------------- may the program restart now?
+def busy_reason() -> str | None:
+    """Work that must finish first (a dictation being recorded or transcribed); the countdown waits."""
+    for w in QApplication.allWidgets():
+        f = getattr(w, "update_busy", None)
+        if callable(f):
+            why = f()
+            if why:
+                return why
+        if type(w).__name__ == "DictationBar" and getattr(w, "state", "idle") != "idle":
+            return "diktiranje je u toku (snimanje ili prepis)"
+    return None
+
+
+def blocking_window() -> QWidget | None:
+    """A modal window that may hold typed input: the restart waits until the user closes it."""
+    d = QApplication.activeModalWidget()
+    if d is None:
+        return None
+    names = {c.__name__ for c in type(d).__mro__}
+    if names & set(HARMLESS_MODAL):
+        return None
+    return d
+
+
+def _close_harmless_modals() -> None:
+    for _ in range(10):
+        d = QApplication.activeModalWidget()
+        if d is None or blocking_window() is not None:
+            return
+        if isinstance(d, QDialog):
+            d.reject()
+        else:
+            d.close()
+
+
+class ForcedUpdateNotice(QDialog):
+    """Stays on top; counts down, waits for dictation, asks to close windows with input; then restarts."""
+
+    def __init__(self, watcher, notice: update.Notice, seconds: int = COUNTDOWN_S):
+        super().__init__(None, Qt.Window | Qt.WindowStaysOnTopHint | Qt.WindowTitleHint | Qt.CustomizeWindowHint)
+        self.watcher = watcher
+        self.notice = notice
+        self.remaining = seconds
+        self.setWindowTitle("Sinoptik – nova verzija")
+        lay = QVBoxLayout(self)
+        head = (f"Objavljena je verzija {notice.version} programa Sinoptik." if notice.version
+                else "Program mora ponovo da se pokrene.")
+        self.head = QLabel(f"<b>{head}</b><br>{notice.reason}")
+        self.head.setWordWrap(True)
+        self.text = QLabel()
+        self.text.setWordWrap(True)
+        lay.addWidget(self.head)
+        lay.addWidget(self.text)
+        lay.addWidget(QLabel("Nesačuvan tekst otvorenog slučaja se čuva kao nacrt i vraća posle ponovnog pokretanja."))
+        row = QHBoxLayout()
+        row.addStretch(1)
+        self.now = QPushButton("Ponovo pokreni sada")
+        self.now.clicked.connect(self._now)
+        row.addWidget(self.now)
+        lay.addLayout(row)
+        self.timer = QTimer(self, interval=1000)
+        self.timer.timeout.connect(self.tick)
+        self.timer.start()
+        self.resize(460, 160)
+        self.tick(count=False)
+
+    def _now(self):
+        self.remaining = 0
+        self.tick(count=False)
+
+    def tick(self, count: bool = True):
+        busy = busy_reason()
+        if busy:
+            self.text.setText(f"Čeka se da se završi: {busy}. Posle toga se program ponovo pokreće za "
+                              f"{self.remaining} s.")
+            return
+        if count and self.remaining > 0:
+            self.remaining -= 1
+        if self.remaining > 0:
+            self.text.setText(f"Sačuvajte rad. Program će se ponovo pokrenuti za {self.remaining} s.")
+            return
+        block = blocking_window()
+        if block is not None:
+            title = block.windowTitle() or "otvoreni prozor"
+            self.text.setText(f"Zatvorite prozor „{title}” (sačuvajte ili odustanite) – posle toga se program "
+                              "odmah ponovo pokreće.")
+            self.raise_()
+            return
+        self.timer.stop()
+        self.text.setText("Program se ponovo pokreće…")
+        self.watcher.restart()
+
+    def closeEvent(self, e):          # noqa: N802 - forced: the notice stays until the restart
+        e.ignore()
+
+    def reject(self):
+        pass
+
+
+class UpdateWatcher(QObject):
+    """Checks the update folder and the database schema every 15 s (part 1's live refresh can call check())."""
+
+    def __init__(self, window, db, cfg, ddir: Path, interval_ms: int = CHECK_MS, start: bool = True):
+        super().__init__(window)
+        self.window = window
+        self.db = db
+        self.ddir = Path(ddir)
+        self.folder = update.update_folder(cfg) if cfg is not None else None
+        self.notice: update.Notice | None = None
+        self.forced_dialog: ForcedUpdateNotice | None = None
+        self.polite_widget: QWidget | None = None
+        self._stamp = None
+        self._manifest = None
+        self.restarting = False
+        self.timer = QTimer(self, interval=interval_ms)
+        self.timer.timeout.connect(self.check)
+        if start and (self.folder is not None or db is not None):
+            self.timer.start()
+
+    def _read(self):
+        if self.folder is None:
+            return None
+        p = self.folder / update.MANIFEST
+        try:
+            st = p.stat()
+            stamp = (st.st_mtime_ns, st.st_size)
+        except OSError:
+            self._stamp, self._manifest = None, None
+            return None
+        if stamp != self._stamp:
+            try:
+                self._manifest = update.read_manifest(self.folder)
+                self._stamp = stamp
+            except update.UpdateError:
+                return self._manifest            # being replaced right now: the next tick reads it
+        return self._manifest
+
+    def check(self) -> update.Notice | None:
+        if self.restarting:
+            return None
+        n = update.check(self.folder, __version__, _schema(), db_schema(self.db) if self.db is not None else None,
+                         m=self._read())
+        if n is None:
+            return None
+        if self.notice is not None and (self.notice.version, self.notice.forced) == (n.version, n.forced) and (
+                self.forced_dialog is not None or self.polite_widget is not None):
+            return n
+        self.notice = n
+        if n.forced:
+            self._hide_polite()
+            if self.forced_dialog is None:
+                self.forced_dialog = ForcedUpdateNotice(self, n)
+                self.forced_dialog.show()
+        else:
+            self._show_polite(n)
+        return n
+
+    def _show_polite(self, n: update.Notice):
+        self._hide_polite()
+        bar = self.window.statusBar()
+        w = QWidget()
+        lay = QHBoxLayout(w)
+        lay.setContentsMargins(6, 0, 6, 0)
+        lab = QLabel(f"Nova verzija {n.version}: instalira se pri sledećem pokretanju.")
+        lab.setStyleSheet("color: #1f5fbf;")
+        btn = QPushButton("Ponovo pokreni sada")
+        btn.clicked.connect(self.restart_when_free)
+        lay.addWidget(lab)
+        lay.addWidget(btn)
+        bar.addPermanentWidget(w)
+        self.polite_widget = w
+
+    def _hide_polite(self):
+        if self.polite_widget is not None:
+            self.window.statusBar().removeWidget(self.polite_widget)
+            self.polite_widget.deleteLater()
+            self.polite_widget = None
+
+    def restart_when_free(self):
+        busy = busy_reason()
+        block = blocking_window()
+        if busy or block is not None:
+            QMessageBox.information(self.window, "Ponovno pokretanje",
+                                    f"Sačekajte da se završi: {busy}." if busy else
+                                    f"Prvo zatvorite prozor „{block.windowTitle()}”.")
+            return
+        self.restart()
+
+    def restart(self, spawn=restart_program) -> bool:
+        """Drafts, a new start through the starter, then this program ends (no window may ask questions)."""
+        self.restarting = True
+        app = QApplication.instance()
+        try:
+            n = keep_drafts(self.ddir)
+            if n:
+                _log(f"Ažuriranje: sačuvano {n} nacrta pre ponovnog pokretanja")
+        except OSError as e:
+            self.restarting = False
+            QMessageBox.warning(self.window, "Ažuriranje", f"Nacrt nije sačuvan ({e}); sačuvajte slučaj ručno.")
+            return False
+        app.setQuitOnLastWindowClosed(False)
+        if not spawn():
+            self.restarting = False
+            app.setQuitOnLastWindowClosed(True)
+            return False
+        _close_harmless_modals()
+        QTimer.singleShot(0, self._finish)
+        return True
+
+    def _finish(self):
+        if self.forced_dialog is not None:
+            self.forced_dialog.timer.stop()
+            self.forced_dialog.hide()
+        QApplication.closeAllWindows()
+        QApplication.instance().quit()
+
+
+def after_start(win, db, user, cfg, ddir: Path) -> UpdateWatcher:
+    """After the sign-in: drafts back, the 15 s check, and for an Administrator the offer to publish."""
+    restore_drafts(win, ddir)
+    watcher = UpdateWatcher(win, db, cfg, ddir)
+    win._update_watcher = watcher
+    if user is not None and user.can("manage"):
+        QTimer.singleShot(2500, lambda: offer_publish(win, db, cfg))
+    QTimer.singleShot(1000, watcher.check)
+    return watcher
+
+
+# ---------------------------------------------------------------- publishing (Administrator)
+def offer_publish(parent, db, cfg) -> bool:
+    """An Administrator started a newer version than the published one: ask once to publish it for every PC."""
+    folder = update.update_folder(cfg)
+    if folder is None or not update.is_portable(update.code_dir()):
+        return False
+    try:
+        m = update.read_manifest(folder)
+    except update.UpdateError:
+        return False
+    if m is not None and (m.back or not update.newer(__version__, m.version)):
+        return False
+    settings = QSettings("IOV", "Sinoptik")
+    if settings.value("update/offered") == __version__:
+        return False
+    settings.setValue("update/offered", __version__)
+    published = f"objavljena je verzija {m.version}" if m else "nijedna verzija još nije objavljena"
+    if QMessageBox.question(parent, "Objaviti novu verziju?",
+                            f"Na ovom računaru je Sinoptik {__version__}, a za ostale računare {published}.\n\n"
+                            f"Objaviti verziju {__version__} za sve računare sada?") != QMessageBox.Yes:
+        return False
+    PublishDialog(db, cfg, parent, this_version=True).exec()
+    return True
+
+
+class PublishDialog(QDialog):
+    def __init__(self, db, cfg, parent=None, this_version: bool = False):
+        super().__init__(parent)
+        self.db, self.cfg = db, cfg
+        self.user = getattr(parent, "user", None)
+        self.setWindowTitle("Objavi verziju za sve računare")
+        self.resize(640, 380)
+        lay = QVBoxLayout(self)
+        self.folder = update.update_folder(cfg)
+        self.info = QLabel()
+        self.info.setWordWrap(True)
+        self.info.setTextInteractionFlags(Qt.TextSelectableByMouse)
+        lay.addWidget(self.info)
+        frow = QHBoxLayout()
+        self.folder_label = QLabel()
+        self.folder_label.setWordWrap(True)
+        change = QPushButton("Promeni folder…")
+        change.clicked.connect(self.choose_folder)
+        frow.addWidget(self.folder_label, 1)
+        frow.addWidget(change)
+        lay.addLayout(frow)
+        self.portable = update.is_portable(update.code_dir())
+        self.r_this = QRadioButton(f"Ova verzija ({__version__}, iz foldera programa na ovom računaru)")
+        self.r_this.setEnabled(self.portable)
+        self.r_zip = QRadioButton("Zip prenosive verzije:")
+        zrow = QHBoxLayout()
+        self.zip_path = QLineEdit()
+        self.zip_path.setPlaceholderText("Sinoptik-X.Y.Z-portable-win64.zip")
+        pick = QPushButton("Izaberi…")
+        pick.clicked.connect(self.choose_zip)
+        zrow.addWidget(self.r_zip)
+        zrow.addWidget(self.zip_path, 1)
+        zrow.addWidget(pick)
+        lay.addWidget(self.r_this)
+        lay.addLayout(zrow)
+        (self.r_this if this_version and self.portable else self.r_zip).setChecked(True)
+        self.forced = QCheckBox("Prinudno: otvoreni programi se ponovo pokreću posle 60 s (inače pri sledećem "
+                                "pokretanju). Verzija koja menja bazu je uvek prinudna.")
+        self.forced.setChecked(True)
+        lay.addWidget(self.forced)
+        lay.addStretch(1)
+        bb = QDialogButtonBox()
+        self.b_publish = bb.addButton("Objavi", QDialogButtonBox.AcceptRole)
+        self.b_back = bb.addButton("Vrati prethodnu verziju", QDialogButtonBox.ActionRole)
+        bb.addButton("Zatvori", QDialogButtonBox.RejectRole)
+        self.b_publish.clicked.connect(self.do_publish)
+        self.b_back.clicked.connect(self.do_back)
+        bb.rejected.connect(self.reject)
+        lay.addWidget(bb)
+        self.refresh()
+
+    def refresh(self):
+        self.manifest = None
+        err = ""
+        try:
+            self.manifest = update.read_manifest(self.folder)
+        except update.UpdateError as e:
+            err = str(e)
+        m = self.manifest
+        self.schema = db_schema(self.db) if self.db is not None else None
+        lines = [f"Ovaj računar: Sinoptik {__version__} (šema baze {_schema()}); baza je na šemi "
+                 f"{self.schema if self.schema is not None else '?'}."]
+        if m:
+            when = m.date.replace("T", " ")
+            lines.append(f"Objavljena verzija: {m.version} (šema {m.schema}), {when}, objavio {m.by or '?'} na "
+                         f"{m.host or '?'}" + (" – povratak na stariju verziju" if m.back else "")
+                         + (", prinudno" if m.forced else "") + ".")
+            if m.previous:
+                lines.append(f"Prethodna: {m.previous.version} (šema {m.previous.schema}).")
+        else:
+            lines.append(err or "Nijedna verzija još nije objavljena.")
+        self.info.setText("\n".join(lines))
+        self.folder_label.setText(f"Folder za ažuriranje: {self.folder}" if self.folder else
+                                  "Folder za ažuriranje nije podešen (baza je samo na ovom računaru).")
+        ok_back = update.can_go_back(m, self.schema)
+        self.b_back.setEnabled(ok_back and self.folder is not None)
+        self.b_back.setText(f"Vrati prethodnu verziju ({m.previous.version})" if m and m.previous
+                            else "Vrati prethodnu verziju")
+        if m and m.previous and not ok_back:
+            self.b_back.setToolTip("Baza je već nadograđena novijom verzijom – povratak više nije moguć.")
+        self.b_publish.setEnabled(self.folder is not None)
+
+    def choose_folder(self):
+        f = QFileDialog.getExistingDirectory(self, "Folder za ažuriranje (na serveru)", str(self.folder or ""))
+        if not f:
+            return
+        try:
+            storage.set_ini_value("azuriranje", "folder", f)
+        except storage.StorageError as e:
+            QMessageBox.warning(self, "Folder za ažuriranje", str(e))
+            return
+        self.folder = Path(f)
+        self.refresh()
+
+    def choose_zip(self):
+        f, _ = QFileDialog.getOpenFileName(self, "Prenosiva verzija Sinoptika", self.zip_path.text(),
+                                           "Zip (*.zip)")
+        if f:
+            self.zip_path.setText(f)
+            self.r_zip.setChecked(True)
+
+    def _who(self) -> str:
+        return self.user.display if self.user is not None else ""
+
+    def do_publish(self):
+        local = Path(self.ddir_for_pack())
+
+        def work(progress):
+            if self.r_this.isChecked():
+                src = local / update.ZIP_NAME.format(v=__version__)
+                update.pack_folder(update.code_dir(), src, progress)
+            else:
+                src = Path(self.zip_path.text().strip())
+                if not src.is_file():
+                    raise update.UpdateError("Izaberite zip prenosive verzije.")
+            try:
+                return update.publish(src, self.folder, by=self._who(), host=storage.hostname(),
+                                      forced=self.forced.isChecked(), db_schema=self.schema,
+                                      allow_older=self._older_ok, progress=progress)
+            finally:
+                if self.r_this.isChecked():
+                    src.unlink(missing_ok=True)
+
+        self._older_ok = False
+        if self.r_zip.isChecked():
+            try:
+                info = update.inspect_zip(Path(self.zip_path.text().strip()))
+            except update.UpdateError as e:
+                QMessageBox.warning(self, "Objavi verziju", str(e))
+                return
+            if self.manifest is not None and update.vkey(info.version) < update.vkey(self.manifest.version):
+                if QMessageBox.question(self, "Starija verzija",
+                                        f"Objavljena je novija verzija {self.manifest.version}. Vratiti sve računare na "
+                                        f"{info.version}?") != QMessageBox.Yes:
+                    return
+                self._older_ok = True
+        try:
+            m = run_with_progress(self, "Objavljivanje verzije…", work)
+        except (update.UpdateError, OSError) as e:
+            QMessageBox.warning(self, "Objavi verziju", f"Verzija nije objavljena:\n{e}")
+            return
+        _log(f"Ažuriranje: objavljena verzija {m.version} ({'prinudno' if m.forced else 'pri sledećem pokretanju'})")
+        QMessageBox.information(self, "Objavi verziju",
+                                f"Verzija {m.version} je objavljena. Otvoreni programi je vide pri sledećoj proveri "
+                                "(do 15 s), ostali računari pri pokretanju.")
+        self.refresh()
+
+    def ddir_for_pack(self) -> Path:
+        from PySide6.QtCore import QStandardPaths
+        return Path(QStandardPaths.writableLocation(QStandardPaths.AppDataLocation)) / "azuriranje"
+
+    def do_back(self):
+        m = self.manifest
+        if not m or not m.previous:
+            return
+        if QMessageBox.question(self, "Vrati prethodnu verziju",
+                                f"Svi računari se vraćaju na verziju {m.previous.version} (prinudno, posle 60 s). "
+                                "Nastaviti?") != QMessageBox.Yes:
+            return
+        try:
+            nm = update.go_back(self.folder, by=self._who(), host=storage.hostname(), db_schema=self.schema)
+        except (update.UpdateError, OSError) as e:
+            QMessageBox.warning(self, "Vrati prethodnu verziju", str(e))
+            return
+        _log(f"Ažuriranje: vraćena verzija {nm.version}")
+        QMessageBox.information(self, "Vrati prethodnu verziju", f"Objavljena je verzija {nm.version}.")
+        self.refresh()
+
+
+def show_publish(win) -> None:
+    user = getattr(win, "user", None)
+    if user is None or not user.can("manage"):
+        return
+    PublishDialog(win.db, getattr(win, "config", None) or getattr(win.db, "config", None), win).exec()
