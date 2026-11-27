@@ -146,6 +146,12 @@ class OrderCard(QFrame):
         analysis = QLabel(text)
         analysis.setWordWrap(True)
         lay.addWidget(analysis)
+        if order.get("expired"):                    # sent with an antibody past the date of its lot
+            expired = QLabel(f"<b>{esc(L.expired_line(order))}</b>")
+            expired.setObjectName("labExpired")
+            expired.setStyleSheet(f"color: {WARN.name()}")
+            expired.setWordWrap(True)
+            lay.addWidget(expired)
 
         if sendout:
             where = (f"Odredište: <b>{esc(order['dest'])}</b>" if order.get("dest")
@@ -821,7 +827,7 @@ class AntibodiesDialog(PlainDialog):
                 it = QTableWidgetItem(v)
                 if not a["active"]:
                     it.setForeground(Qt.gray)
-                elif state in ("out", "expired"):              # the doctors cannot order it
+                elif state in ("out", "expired"):              # cannot be ordered / ordered only with a notice
                     it.setForeground(Qt.darkRed)
                 elif (state == "low" and j < 2) or (j == 5 and left is not None and left <= L.EXPIRY_WARNING_DAYS):
                     it.setForeground(WARN)
@@ -1011,7 +1017,8 @@ class AntibodyDetailsDialog(PlainDialog):
             left = L.days_left({"expires": iso}) if iso else None
             self.expires_note.setText(
                 "Bez roka trajanja: antitelo ne ističe." if left is None else
-                f"Rok je istekao {L.fmt_date(iso)} Lekari ne mogu da naruče antitelo dok se ne upiše novi lot."
+                f"Rok je istekao {L.fmt_date(iso)} Lekari mogu da naruče antitelo uz upozorenje, a narudžbenica nosi "
+                "oznaku „Istekao rok”."
                 if left < 0 else f"Ističe danas, {L.fmt_date(iso)}" if left == 0 else
                 f"Ističe {L.expiry_text({'expires': iso})}")
         new_lot = bool(self._lot()) and self._lot() != (self.antibody.get("lot") or "")

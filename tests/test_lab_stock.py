@@ -172,6 +172,13 @@ def strips(qapp, tmp_path, boxes, monkeypatch):
     monkeypatch.setattr(LO, "print_order", lambda *a, **k: None)
     made = []
 
+    def notice(_parent, expired):                    # the notice about expired antibodies: make.notices, make.go
+        if expired:
+            make.notices.append([list(x) for x in expired])
+        return make.go or not expired
+
+    monkeypatch.setattr(LO, "ask_expired", notice)
+
     def make(db, user, case=None):
         w = S.fake_window(db, user, tmp_path, case)
         p = LO.LabOrderPanel(w)
@@ -180,6 +187,7 @@ def strips(qapp, tmp_path, boxes, monkeypatch):
             p.set_case(case["case_id"])
         made.append((w, p))
         return p
+    make.notices, make.go = [], True
     yield make
     for w, p in made:
         p._timer.stop()
@@ -455,8 +463,7 @@ def test_cannot_order_says_why():
     assert L.cannot_order(ab(low=1), TODAY) is None                       # „pri kraju” can still be ordered
     assert L.cannot_order(ab(expires="2026-11-26"), TODAY) is None
     assert L.cannot_order(ab(available=0), TODAY) == "Antitelo „Ki-67” trenutno nije dostupno."
-    assert L.cannot_order(ab(expires="2026-11-25"), TODAY) == (
-        "Antitelo „Ki-67” trenutno nije dostupno: reagensu je istekao rok trajanja.")
+    assert L.cannot_order(ab(expires="2026-11-25"), TODAY) is None         # expired: ordered with a notice (v0.46)
     gone = ab(expires="2026-11-25", available=0)                          # set aside by the laboratory: says only that
     assert L.cannot_order(gone, TODAY) == "Antitelo „Ki-67” trenutno nije dostupno."
 
@@ -749,7 +756,7 @@ def test_stock_alerts_of_the_register(stocked, clock):
 
 
 # ---------------------------------------------------------------- ordering
-def test_out_and_expired_cannot_be_ordered_low_and_the_last_day_can(stocked):
+def test_out_cannot_be_ordered_low_expired_and_the_last_day_can(stocked):
     db, u, abs_ = stocked
     case = S.new_case(db, u["pat"])
     ihc = S.services(db)[S.IHC]
@@ -757,8 +764,7 @@ def test_out_and_expired_cannot_be_ordered_low_and_the_last_day_can(stocked):
     db.lab.set_stock(abs_["PR"], "out", u["imu"])
     db.lab.set_antibody_details(abs_["HER2"], u["imu"], lot="H1", expires="25.11.2026.")   # yesterday
     db.lab.set_antibody_details(abs_["Ki-67"], u["imu"], lot="K1", expires="26.11.2026.")  # today is its last day
-    for name, text in (("PR", "Antitelo „PR” trenutno nije dostupno."),
-                       ("HER2", "Antitelo „HER2” trenutno nije dostupno: reagensu je istekao rok trajanja.")):
+    for name, text in (("PR", "Antitelo „PR” trenutno nije dostupno."),):
         with pytest.raises(L.LabError) as e:
             S.order(db, u["pat"], S.IHC, case, block="A1", antibodies=[abs_["ER"], abs_[name]])
         assert str(e.value) == text
@@ -769,9 +775,12 @@ def test_out_and_expired_cannot_be_ordered_low_and_the_last_day_can(stocked):
             S.order(db, u["rez"], S.IHC, case, block="A1", antibodies=[abs_[name]])
         assert str(e.value) == text
     assert db.lab.for_case(case["case_id"]) == []
-    db.lab.check(ihc, block="A1", antibodies=[abs_["ER"], abs_["Ki-67"]])
-    oid = S.order(db, u["pat"], S.IHC, case, block="A1", antibodies=[abs_["ER"], abs_["Ki-67"]])
-    assert [a["name"] for a in db.lab.get(oid)["antibodies"]] == ["ER", "Ki-67"]
+    db.lab.check(ihc, block="A1", antibodies=[abs_["ER"], abs_["Ki-67"], abs_["HER2"]])
+    oid = S.order(db, u["pat"], S.IHC, case, block="A1", antibodies=[abs_["ER"], abs_["Ki-67"], abs_["HER2"]])
+    o = db.lab.get(oid)
+    assert [a["name"] for a in o["antibodies"]] == ["ER", "Ki-67", "HER2"]
+    assert o["expired"] == [["HER2", "2026-11-25"]]                       # Ki-67's last day is not expired
+    assert L.expired_line(o) == "Istekao rok: HER2 (25.11.2026.)"
 
 
 def test_a_lot_expires_at_midnight(stocked, clock):
@@ -781,29 +790,33 @@ def test_a_lot_expires_at_midnight(stocked, clock):
     clock["now"] = "2026-11-26T23:59:59"
     S.order(db, u["pat"], S.IHC, case, block="A1", antibodies=[abs_["Ki-67"]])
     clock["now"] = "2026-11-27T00:00:00"
-    with pytest.raises(L.LabError, match="reagensu je istekao rok trajanja"):
-        S.order(db, u["pat"], S.IHC, case, block="A2", antibodies=[abs_["Ki-67"]])
+    late = S.order(db, u["pat"], S.IHC, case, block="A2", antibodies=[abs_["Ki-67"]])
+    assert db.lab.get(late)["expired"] == [["Ki-67", "2026-11-26"]]
     assert db.lab.stock_alerts()["expired"] == ["Ki-67"]
     db.lab.set_antibody_details(abs_["Ki-67"], u["imu"], lot="K2", expires="31.12.2027.")   # the new lot
-    S.order(db, u["pat"], S.IHC, case, block="A2", antibodies=[abs_["Ki-67"]])
-    assert len(db.lab.for_case(case["case_id"])) == 2
+    fresh = S.order(db, u["pat"], S.IHC, case, block="A3", antibodies=[abs_["Ki-67"]])
+    assert db.lab.get(fresh)["expired"] == []                             # a valid lot: no mark
+    assert db.lab.get(late)["expired"] == [["Ki-67", "2026-11-26"]]       # judged on the day it was sent
+    assert [o["expired"] for o in db.lab.for_case(case["case_id"])].count([]) == 2
 
 
-def test_proposal_is_not_confirmed_while_its_antibody_is_expired(stocked, clock):
+def test_proposal_with_an_expired_antibody_is_judged_on_the_day_it_is_confirmed(stocked, clock):
     db, u, abs_ = stocked
     case = S.new_case(db, u["pat"])
     db.lab.set_antibody_details(abs_["ER"], u["imu"], lot="E1", expires="26.11.2026.")
     pid = S.order(db, u["rez"], S.IHC, case, block="A1", antibodies=[abs_["ER"], abs_["PR"]])
+    assert db.lab.get(pid)["expired"] == []                               # a proposal carries no mark yet
     clock["now"] = "2026-11-27T08:00:00"
-    with pytest.raises(L.LabError) as e:
-        db.lab.confirm(pid, u["pat"])
-    assert str(e.value) == "Antitelo „ER” trenutno nije dostupno: reagensu je istekao rok trajanja."
-    assert db.lab.get(pid)["status"] == "proposed"
-    with pytest.raises(L.LabError, match="istekao rok trajanja"):         # nor changed into the same thing
-        db.lab.update_proposal(pid, u["rez"], block="A2", antibodies=[abs_["ER"]])
-    db.lab.set_antibody_details(abs_["ER"], u["imu"], lot="E2", expires="31.12.2027.")
+    db.lab.update_proposal(pid, u["rez"], block="A2", antibodies=[abs_["ER"], abs_["PR"]])   # can be changed
+    assert db.lab.expired_antibodies([abs_["PR"], abs_["ER"]]) == [["ER", "2026-11-26"]]
     db.lab.confirm(pid, u["pat"])
-    assert db.lab.get(pid)["status"] == "ordered"
+    o = db.lab.get(pid)
+    assert o["status"] == "ordered" and o["expired"] == [["ER", "2026-11-26"]]
+    assert [h["action"] for h in db.lab.history(pid)].count(L.EXPIRED_ACTION) == 1
+    other = S.order(db, u["rez"], S.IHC, case, block="B1", antibodies=[abs_["ER"]])
+    db.lab.set_antibody_details(abs_["ER"], u["imu"], lot="E2", expires="31.12.2027.")   # a new lot before confirming
+    db.lab.confirm(other, u["pat"])
+    assert db.lab.get(other)["expired"] == []
 
 
 def test_order_already_sent_is_finished_although_the_antibody_ran_out(stocked):
@@ -1490,7 +1503,8 @@ def test_details_window_shows_what_is_written(stocked, dialogs):
     ("31.03.2027.", "Ističe 31.03.2027."), ("03/2027", "Ističe 31.03.2027."),
     ("10.12.2026", "Ističe 10.12.2026. (još 14 dana)"), ("27.11.2026.", "Ističe 27.11.2026. (još 1 dan)"),
     ("26.11.2026.", "Ističe danas, 26.11.2026."),
-    ("25.11.2026.", "Rok je istekao 25.11.2026. Lekari ne mogu da naruče antitelo dok se ne upiše novi lot."),
+    ("25.11.2026.", "Rok je istekao 25.11.2026. Lekari mogu da naruče antitelo uz upozorenje, a narudžbenica nosi "
+                    "oznaku „Istekao rok”."),
     ("sutra", "Datum nije prepoznat. Upišite ga kao dan.mesec.godina, npr. 31.03.2027."),
     ("31.02.2027.", "Datum nije prepoznat. Upišite ga kao dan.mesec.godina, npr. 31.03.2027."),
 ])
@@ -1753,11 +1767,13 @@ MENU = [ab(id=1, name="ER"), ab(id=2, name="Ki-67", low=1), ab(id=3, name="CD30"
 def test_menu_marks_pri_kraju_and_greys_what_cannot_be_ordered(grids, clock):
     g = grids(MENU)
     assert [g.model.item(r).text() for r in range(g.model.rowCount())] == [
-        "ER", "Ki-67 (pri kraju)", "CD30 (nije dostupno)", "CD20 (istekao rok)", "PR", "p53 (istekao rok)"]
-    assert [can_pick(menu_item(g, i)) for i in range(1, 7)] == [True, True, False, False, True, False]
+        "ER", "Ki-67 (pri kraju)", "CD30 (nije dostupno)", "CD20 (istekao rok 25.11.2026.)", "PR",
+        "p53 (istekao rok 25.11.2026.)"]
+    assert [can_pick(menu_item(g, i)) for i in range(1, 7)] == [True, True, False, True, True, True]
     plain = menu_item(g, 1).foreground().color().name()
     assert menu_item(g, 2).foreground().color().name() == plain           # „pri kraju” is not grey
-    assert {menu_item(g, i).foreground().color().name() for i in (3, 4, 6)} == {"#9aa3ad"}
+    assert menu_item(g, 3).foreground().color().name() == "#9aa3ad"       # only „nije dostupno” is grey
+    assert {menu_item(g, i).foreground().color().name() for i in (4, 6)} == {"#8a4b00"}   # warning colour
     assert g.SUFFIXES == {"low": " (pri kraju)", "out": " (nije dostupno)", "expired": " (istekao rok)"}
 
 
@@ -1766,9 +1782,10 @@ def test_menu_pri_kraju_can_be_ordered_the_others_say_why_not(grids, clock):
     g.set_picked([1, 2, 5])
     assert [c.currentText() for _n, c in g.rows] == ["ER", "Ki-67 (pri kraju)", "PR"]
     assert g.picked() == [1, 2, 5]
-    for aid, message in ((3, "Antitelo „CD30” trenutno nije dostupno."),
-                         (4, "Antitelo „CD20” trenutno nije dostupno: reagensu je istekao rok trajanja."),
-                         (6, "Antitelo „p53” trenutno nije dostupno: reagensu je istekao rok trajanja.")):
+    g.set_picked([4, 6])                                                  # expired: can be chosen
+    assert [c.currentText() for _n, c in g.rows] == ["CD20 (istekao rok 25.11.2026.)", "p53 (istekao rok 25.11.2026.)"]
+    assert g.picked() == [4, 6]
+    for aid, message in ((3, "Antitelo „CD30” trenutno nije dostupno."),):
         g.set_picked([1, aid])                                            # it ran out after it was chosen
         with pytest.raises(L.LabError) as e:
             g.picked()
@@ -1776,7 +1793,8 @@ def test_menu_pri_kraju_can_be_ordered_the_others_say_why_not(grids, clock):
 
 
 @pytest.mark.parametrize("typed, want", [
-    ("ki-67", [2]), ("Ki-67 (pri kraju)", [2]), ("  KI-67   (pri kraju) ", [2]), ("er", [1]), ("pr", [5])])
+    ("ki-67", [2]), ("Ki-67 (pri kraju)", [2]), ("  KI-67   (pri kraju) ", [2]), ("er", [1]), ("pr", [5]),
+    ("cd20 (istekao rok)", [4]), ("CD20 (istekao rok 25.11.2026.)", [4])])
 def test_menu_typed_name_with_or_without_the_mark(grids, clock, typed, want):
     g = grids(MENU)
     g.rows[0][1].setEditText(typed)
@@ -1786,7 +1804,6 @@ def test_menu_typed_name_with_or_without_the_mark(grids, clock, typed, want):
 @pytest.mark.parametrize("typed, message", [
     ("cd30", "Antitelo „CD30” trenutno nije dostupno."),
     ("CD30 (nije dostupno)", "Antitelo „CD30” trenutno nije dostupno."),
-    ("cd20 (istekao rok)", "Antitelo „CD20” trenutno nije dostupno: reagensu je istekao rok trajanja."),
     ("Ki-67 (", "„Ki-67 (” nije na spisku antitela. Izaberite antitelo iz menija."),
     ("(pri kraju)", "„(pri kraju)” nije na spisku antitela. Izaberite antitelo iz menija."),
     ("Ki", "„Ki” nije na spisku antitela. Slični nazivi: Ki-67. Izaberite antitelo iz menija."),
@@ -1807,10 +1824,9 @@ def test_menu_is_rebuilt_when_a_lot_expires_overnight(grids, clock):
     assert g.model.item(0) is first                                       # nothing is rebuilt under the user's hands
     clock["now"] = "2026-11-27T00:00:01"
     g.set_antibodies([dict(a) for a in MENU])                             # the same list, a day later
-    assert menu_item(g, 5).text() == "PR (istekao rok)" and not can_pick(menu_item(g, 5))
-    assert [c.currentText() for _n, c in g.rows] == ["PR (istekao rok)", "ER"]      # what was chosen stays shown
-    with pytest.raises(L.LabError, match="„PR” trenutno nije dostupno: reagensu je istekao rok trajanja"):
-        g.picked()
+    assert menu_item(g, 5).text() == "PR (istekao rok 26.11.2026.)" and can_pick(menu_item(g, 5))
+    assert [c.currentText() for _n, c in g.rows] == ["PR (istekao rok 26.11.2026.)", "ER"]   # the choice stays
+    assert g.picked() == [5, 1]
 
 
 def _choose_ihc(panel):
@@ -1819,7 +1835,7 @@ def _choose_ihc(panel):
     panel.service.setCurrentIndex(i)
 
 
-def test_strip_orders_pri_kraju_and_refuses_an_expired_antibody(stocked, strips, boxes):
+def test_strip_orders_pri_kraju_and_an_expired_antibody_after_one_notice(stocked, strips, boxes):
     db, u, abs_ = stocked
     said, _ = boxes
     db.lab.set_stock(abs_["ER"], "low", u["imu"])
@@ -1830,21 +1846,33 @@ def test_strip_orders_pri_kraju_and_refuses_an_expired_antibody(stocked, strips,
     _choose_ihc(p)
     assert menu_item(p.grid, abs_["ER"]).text() == "ER (pri kraju)" and can_pick(menu_item(p.grid, abs_["ER"]))
     assert menu_item(p.grid, abs_["PR"]).text() == "PR (nije dostupno)"
-    assert menu_item(p.grid, abs_["HER2"]).text() == "HER2 (istekao rok)"
-    assert p.note.text() == ("Antitelo koje nije dostupno ili mu je istekao rok je sivo u spisku, a „(pri kraju)” "
-                             "znači da reagensa ima još malo. Kucanjem se spisak sužava, a „+” dodaje sledeće "
-                             "antitelo.")
+    assert menu_item(p.grid, abs_["HER2"]).text() == "HER2 (istekao rok 25.11.2026.)"
+    assert can_pick(menu_item(p.grid, abs_["HER2"]))
+    assert p.note.text() == ("Antitelo koje nije dostupno je sivo u spisku, „(pri kraju)” znači da reagensa ima još "
+                             "malo, a antitelo kome je istekao rok može da se naruči uz upozorenje. Kucanjem se "
+                             "spisak sužava, a „+” dodaje sledeće antitelo.")
     p.block.setText("A1")
     p.grid.set_picked([abs_["ER"], abs_["Ki-67"]])
     p.send()
     [o] = db.lab.for_case(case["case_id"])
     assert [a["name"] for a in o["antibodies"]] == ["ER", "Ki-67"] and said["warning"] == []
+    assert strips.notices == [] and o["expired"] == []                    # nothing expired: no notice
+    db.lab.set_antibody_details(abs_["CD20"], u["imu"], lot="C1", expires="20.11.2026.")
+    p.reload(force=True)
     _choose_ihc(p)                                                        # the strip is empty again after sending
     p.block.setText("A2")
-    p.grid.set_picked([abs_["HER2"]])
+    p.grid.set_picked([abs_["HER2"], abs_["ER"], abs_["CD20"]])
+    strips.go = False                                                     # „Otkaži”: nothing is sent
     p.send()
-    assert said["warning"] == ["Antitelo „HER2” trenutno nije dostupno: reagensu je istekao rok trajanja."]
+    assert strips.notices == [[["HER2", "2026-11-25"], ["CD20", "2026-11-20"]]]
     assert len(db.lab.for_case(case["case_id"])) == 1
+    assert [c.currentText() for _n, c in p.grid.rows][0] == "HER2 (istekao rok 25.11.2026.)"   # still entered
+    strips.go = True                                                      # „Pošalji”
+    p.send()
+    assert len(strips.notices) == 2                                       # one notice per order, not per antibody
+    assert said["warning"] == []
+    new = next(x for x in db.lab.for_case(case["case_id"]) if x["block"] == "A2")
+    assert new["expired"] == [["HER2", "2026-11-25"], ["CD20", "2026-11-20"]]
 
 
 def test_strip_menu_follows_the_laboratory_and_the_calendar(stocked, strips, clock):
@@ -1860,8 +1888,8 @@ def test_strip_menu_follows_the_laboratory_and_the_calendar(stocked, strips, clo
     assert menu_item(p.grid, abs_["ER"]).text() == "ER (pri kraju)"
     clock["now"] = "2026-11-27T07:30:00"                                  # the program stayed open overnight
     p.reload()                                                            # nothing changed in the register
-    assert menu_item(p.grid, abs_["Ki-67"]).text() == "Ki-67 (istekao rok)"
-    assert not can_pick(menu_item(p.grid, abs_["Ki-67"]))
+    assert menu_item(p.grid, abs_["Ki-67"]).text() == "Ki-67 (istekao rok 26.11.2026.)"
+    assert can_pick(menu_item(p.grid, abs_["Ki-67"]))
     db.lab.set_antibody_details(abs_["Ki-67"], u["imu"], lot="K2", expires="31.12.2027.")
     p.reload()
     assert menu_item(p.grid, abs_["Ki-67"]).text() == "Ki-67" and can_pick(menu_item(p.grid, abs_["Ki-67"]))
@@ -1920,3 +1948,115 @@ def test_registry_window_without_antibody_orders_says_only_the_rows(stocked, box
     finally:
         d.close()
         d.deleteLater()
+
+
+# ---------------------------------------------------------------- v0.46: an expired antibody can be ordered
+def _expired_order(stocked):
+    db, u, abs_ = stocked
+    db.lab.set_antibody_details(abs_["HER2"], u["imu"], lot="H1", expires="25.11.2026.")
+    db.lab.set_antibody_details(abs_["ER"], u["imu"], lot="E1", expires="31.12.2027.")
+    case = S.new_case(db, u["pat"])
+    return S.order(db, u["pat"], S.IHC, case, block="A1", antibodies=[abs_["ER"], abs_["HER2"]])
+
+
+def test_expired_mark_on_the_board_card_and_the_technician_is_not_asked_again(stocked, boards, boxes):
+    from PySide6.QtWidgets import QLabel
+    db, u, abs_ = stocked
+    said, _ = boxes
+    oid = _expired_order(stocked)
+    w = boards(db, u["imu"])
+    card = next(c for col in w.columns.values() for c in col.cards if c.order["id"] == oid)
+    [mark] = [lb for lb in card.findChildren(QLabel) if lb.objectName() == "labExpired"]
+    assert mark.text() == "<b>Istekao rok: HER2 (25.11.2026.)</b>"
+    db.lab.take(oid, u["imu"])                                            # processed as any other order
+    db.lab.finish(oid, u["imu"])
+    o = db.lab.get(oid)
+    assert o["status"] == "done" and o["expired"] == [["HER2", "2026-11-25"]]
+    assert [a["lot"] for a in o["antibodies"]] == ["E1", "H1"]
+    assert said["question"] == [] and said["warning"] == []
+
+
+def test_card_without_expired_antibodies_has_no_mark(stocked, boards):
+    from PySide6.QtWidgets import QLabel
+    db, u, abs_ = stocked
+    case = S.new_case(db, u["pat"])
+    oid = S.order(db, u["pat"], S.IHC, case, block="A1", antibodies=[abs_["ER"]])
+    w = boards(db, u["imu"])
+    card = next(c for col in w.columns.values() for c in col.cards if c.order["id"] == oid)
+    assert not [lb for lb in card.findChildren(QLabel) if lb.objectName() == "labExpired"]
+    assert "Istekao rok" not in L.order_html(db.lab.get(oid))
+
+
+def test_expired_mark_on_the_printed_order(stocked):
+    db, u, abs_ = stocked
+    html = L.order_html(db.lab.get(_expired_order(stocked)))
+    assert "<td width='24%' valign='top'>Istekao rok:</td><td valign='top'><b>HER2 (25.11.2026.)</b></td>" in html
+
+
+def test_expired_mark_in_the_doctors_overview(stocked, tmp_path, boxes):
+    import sinoptik.ui.lab_orders as LO
+    db, u, abs_ = stocked
+    oid = _expired_order(stocked)
+    w = S.fake_window(db, u["pat"], tmp_path)
+    d = LO.LabOverviewDialog(w)
+    try:
+        row = next(i for i, o in enumerate(d._rows) if o["id"] == oid)
+        cell = d.table.item(row, 3)
+        assert cell.text().endswith(" · Istekao rok: HER2 (25.11.2026.)")
+        assert cell.foreground().color().name() == "#8a4b00"
+    finally:
+        d.close()
+        w.close()
+
+
+def test_expired_helpers():
+    rows = [ab(name="A"), ab(name="B", expires="2026-11-25"), ab(name="C", expires="2026-11-26"),
+            ab(name="D", expires="2026-11-01", available=0), ab(name="E", expires="2026-11-20", low=1)]
+    assert L.expired_of(rows, TODAY) == [["B", "2026-11-25"], ["E", "2026-11-20"]]
+    assert L.expired_list([["B", "2026-11-25"], ["E", "2026-11-20"]]) == "B (25.11.2026.), E (20.11.2026.)"
+    assert L.expired_line({"expired": []}) == "" and L.expired_line({}) == ""
+    assert L.expired_notice([["CD30", "2026-10-31"]]) == (
+        "Reagensu je istekao rok trajanja: CD30 (31.10.2026.). Narudžbenica se može poslati, laboratorija će "
+        "videti oznaku.")
+
+
+def test_ask_expired_is_one_box_with_send_and_cancel(qapp, monkeypatch):
+    import sinoptik.ui.lab_orders as LO
+    from PySide6.QtWidgets import QMessageBox
+    seen, press = [], {"text": "Pošalji"}
+
+    def exec_(box):
+        buttons = {b.text(): b for b in box.buttons()}
+        seen.append((box.windowTitle(), box.text(), sorted(buttons)))
+        buttons[press["text"]].click()
+        return 0
+    monkeypatch.setattr(QMessageBox, "exec", exec_)
+    assert LO.ask_expired(None, []) is True and seen == []               # nothing expired: no box
+    two = [["CD30", "2026-10-31"], ["ER", "2026-11-01"]]
+    assert LO.ask_expired(None, two) is True
+    press["text"] = "Otkaži"
+    assert LO.ask_expired(None, two) is False
+    assert seen[0] == ("Istekao rok antitela", L.expired_notice(two), ["Otkaži", "Pošalji"]) and len(seen) == 2
+
+
+def test_pathologist_gets_the_notice_again_when_confirming(stocked, strips, clock):
+    import sinoptik.ui.lab_orders as LO
+    db, u, abs_ = stocked
+    db.lab.set_antibody_details(abs_["ER"], u["imu"], lot="E1", expires="25.11.2026.")
+    case = S.new_case(db, u["pat"])
+    rez = strips(db, u["rez"], case)
+    _choose_ihc(rez)
+    rez.block.setText("A1")
+    rez.grid.set_picked([abs_["ER"], abs_["PR"]])
+    rez.send()
+    assert strips.notices == [[["ER", "2026-11-25"]]]                     # the resident, when proposing
+    [p] = db.lab.for_case(case["case_id"])
+    assert p["status"] == "proposed" and p["expired"] == []
+    pat = strips(db, u["pat"], case)
+    strips.go = False
+    assert pat.desk.confirm(p) is False and db.lab.get(p["id"])["status"] == "proposed"
+    strips.go = True
+    assert pat.desk.confirm(db.lab.get(p["id"])) is True
+    assert len(strips.notices) == 3
+    o = db.lab.get(p["id"])
+    assert o["status"] == "ordered" and o["expired"] == [["ER", "2026-11-25"]]
