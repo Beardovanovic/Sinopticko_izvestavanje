@@ -1,154 +1,141 @@
-"""Ex tempore analysis: one material, two numbers – v0.35.
+"""Ex tempore (frozen section) – v0.48, schema 11.
 
-When material is sent for an intraoperative frozen section, it gets two consecutive PH numbers: nnnn/yy is the
-ex tempore (frozen section) preparation and the rest of the material, processed in the usual histological way,
-carries the next number nnnn+1/yy. Sinoptik keeps the pair, so each of the two cases opens the other one and
-each report names the other number.
+Bojan, 27 Nov 2026: a case is marked as ex tempore when it is created and gets its protocol number; at that moment
+it has only the Makroskopski opis. When the macroscopy is finished („Završeno”), the case moves to its second stage
+and waits for the pathologist's EX TEMPORE NALAZ. Once the ex tempore is finished (signed), the same specimen may get
+another protocol number for regular histological processing – not every ex tempore gets one. Then the whole
+Makroskopski opis is copied to the new number. The specimen is found under both numbers, but only the second
+(linked) case carries both numbers and has the protocol parameters.
 
-The numbers come from the hospital system and are typed in; the pair is only a link (the next number is not
-reserved anywhere). Slides of the frozen section stay labelled EXTn under the ex tempore number, so the slide
-panel keeps finding them by case number.
+Stored in the shared database:
+  cases.et_stage  – of an ex tempore case: 'gross' (macroscopy) or 'finding' (waits for EX TEMPORE NALAZ);
+                    NULL for every other case. A signed ex tempore case keeps 'finding' (status says it is done).
+  cases.et_case   – of the linked regular case: the id of its ex tempore case (at most one case per ex tempore).
+The answers key case_sections.FROZEN_KEY ({"active", "text"}) still holds the finding and drives the v0.39 layout.
 
-The table lives in the shared database and is created on first use (like slide_index): the database schema
-number does not change and older Sinoptik versions simply ignore it.
+Until v0.47 the rest of the material got the next number nnnn+1/yy automatically (table frozen_pairs). That rule is
+gone: the second number is typed. Pairs made by the old rule become linked pairs on the upgrade to schema 11 when both
+cases can be told unambiguously (migrate_pairs); the others stay as they were and are counted.
 """
 from __future__ import annotations
 
-import re
-import sqlite3
+import json
 from datetime import datetime
 
-from . import storage
-from .photos import parse_case_number
+from . import case_sections, casenum, storage
 
-SCHEMA = """
-CREATE TABLE IF NOT EXISTS frozen_pairs (
-    frozen_case TEXT PRIMARY KEY,          -- normalised 'nnnn/yy' of the ex tempore preparation
-    main_case   TEXT NOT NULL UNIQUE,      -- normalised 'nnnn+1/yy' of the rest of the material
-    created_at  TEXT NOT NULL,
-    created_by  TEXT
-);
-"""
+STAGE_GROSS = "gross"
+STAGE_FINDING = "finding"
+STAGES = (STAGE_GROSS, STAGE_FINDING)
+STAGE_LABEL = {STAGE_GROSS: "makroskopija", STAGE_FINDING: "čeka ex tempore nalaz"}
+MIGRATION_KEY = "ex_tempore_migration"     # settings: "linked=N;left=M" from the upgrade to schema 11
 
-_NUM_RE = re.compile(r"^\s*([A-Za-z]{0,3}\s*[-_ ]?\s*)(\d{1,6})(\s*[/\-_. ]\s*)(\d{4}|\d{2})\s*$")
+SECOND_NUMBER_TITLE = "Dodeli broj za redovnu obradu…"
 
 
 def norm_case(text: str) -> str:
-    """'01234/2026', '1234-26' -> '1234/26'; a range '111-114/26' -> its first number '111/26' (v0.40);
-    '' when it is not a case number."""
-    from .casenum import first_key
-    return first_key(text or "")
+    """'01234/2026', '1234-26' -> '1234/26'; a range '111-114/26' -> its first number '111/26'; '' otherwise."""
+    return casenum.first_key(text or "")
 
 
-def next_number(text: str) -> str:
-    """The number of the rest of the material, written like the typed one: '0812/26' -> '0813/26'."""
-    m = _NUM_RE.match(text or "")
-    if not m:
+def stage_text(case: dict | None) -> str:
+    """What the case list says of an ex tempore case: '' for any other case and for a signed one."""
+    if not case or case.get("status") == "final":
         return ""
-    prefix, num, sep, year = m.groups()
-    return f"{prefix.strip()}{int(num) + 1:0{len(num)}d}{sep.strip()}{year}"
+    return STAGE_LABEL.get(case.get("et_stage") or "", "")
 
 
-def variants(case: str) -> list[str]:
-    """Spellings under which a number may have been saved ('812/26', '0812/26', '812/2026' …)."""
-    k = parse_case_number(case or "")
-    if not k:
-        return []
-    out = []
-    for n in (str(k.number), f"{k.number:04d}", f"{k.number:05d}"):
-        for y in (k.yy, str(k.year)):
-            for sep in ("/", "-"):
-                s = f"{n}{sep}{y}"
-                if s not in out:
-                    out.append(s)
-    return out
-
-
-class FrozenPairs:
-    def __init__(self, conn: sqlite3.Connection):
-        self.conn = conn
-        conn.executescript(SCHEMA)
-
-    def mark(self, case_number: str, user=None) -> str:
-        """The case is the ex tempore preparation; returns the (normalised) number of the rest of the material."""
-        frozen = norm_case(case_number)
-        if not frozen:
-            raise ValueError("Za ex tempore je potreban ispravan broj slučaja (npr. 812/26).")
-        from .casenum import parse
-        k = parse(case_number)
-        if k is not None and k.is_range:                 # v0.40: the frozen section is always one number
-            raise ValueError("Ex tempore je uvek jedan broj (npr. 110/26); ostatak materijala može biti raspon "
-                             "koji počinje sledećim brojem (npr. 111-114/26).")
-        main = norm_case(next_number(case_number))
-        with self.conn:
-            for r in self.conn.execute("SELECT frozen_case, main_case FROM frozen_pairs"
-                                       " WHERE main_case IN (?, ?) OR frozen_case=?", (frozen, main, main)):
-                if r["frozen_case"] != frozen:
-                    if r["main_case"] == frozen:
-                        raise ValueError(f"Broj {frozen} je već redovna obrada uz ex tempore {r['frozen_case']}.")
-                    raise ValueError(f"Broj {main} je već označen kao ex tempore.")
-            self.conn.execute("INSERT OR IGNORE INTO frozen_pairs (frozen_case, main_case, created_at, created_by)"
-                              " VALUES (?,?,?,?)", (frozen, main, datetime.now().isoformat(timespec="seconds"),
-                                                     user.username if user is not None else None))
-        return main
-
-    def signed(self, case_number: str) -> bool:
-        """Whether a report of the pair is signed: then the pair stays (the signed text names the other number)."""
-        p = self.pair(case_number)
-        if not p:
-            return False
-        nums = [norm_case(case_number), p[1]]
-        return any(c["status"] == "final" or (c.get("version") or 1) > 1
-                   for n in nums for c in self.find_cases(n))
-
-    def unmark(self, case_number: str) -> None:
-        if self.signed(case_number):
-            raise ValueError("Izveštaj ovog ex tempore para je potpisan, pa veza dva broja ostaje.")
-        with self.conn:
-            self.conn.execute("DELETE FROM frozen_pairs WHERE frozen_case=?", (norm_case(case_number),))
-
-    def pair(self, case_number: str) -> tuple[str, str] | None:
-        """('frozen', number of the rest) for the ex tempore case, ('main', ex tempore number) for the rest,
-        None otherwise."""
-        c = norm_case(case_number)
-        if not c:
-            return None
-        r = self.conn.execute("SELECT frozen_case, main_case FROM frozen_pairs WHERE frozen_case=? OR main_case=?",
-                              (c, c)).fetchone()
-        if r is None:
-            return None
-        return ("frozen", r[1]) if r[0] == c else ("main", r[0])
-
-    def find_cases(self, case: str) -> list[dict]:
-        """Saved cases with this number, whichever way it was written; also a range that starts with it
-        (the rest of the material 111-114/26 of the ex tempore 110/26, v0.40)."""
-        vs = variants(case)
-        if not vs:
-            return []
-        ids = {r[0] for r in self.conn.execute(
-            f"SELECT id FROM cases WHERE TRIM(case_number) IN ({','.join('?' * len(vs))})", vs)}
-        k = parse_case_number(case or "")
-        try:
-            ids |= {r[0] for r in self.conn.execute(
-                "SELECT case_id FROM case_nums n WHERE year=? AND num=? AND num ="
-                " (SELECT MIN(num) FROM case_nums m WHERE m.case_id=n.case_id)", (k.year, k.number))}
-        except storage.OperationalErrors:             # a connection without the cases' numbers (tests)
-            pass
-        if not ids:
-            return []
-        rows = self.conn.execute(f"SELECT * FROM cases WHERE id IN ({','.join('?' * len(ids))}) ORDER BY id",
-                                 sorted(ids))
-        return [dict(r) for r in rows]
-
-
-def report_line(role: str | None, other: str) -> str:
-    if role == "frozen":
-        return (f"Ex tempore analiza (frozen section). Ostatak materijala se redovno histološki obrađuje "
-                f"pod brojem {other}.")
-    if role == "main":
-        return f"Deo materijala je upućen na ex tempore analizu pod brojem {other}."
-    return ""
+def report_line(other: str) -> str:
+    """The line the linked regular case's report starts with (the ex tempore case's report names only itself)."""
+    return f"Deo materijala je upućen na ex tempore analizu pod brojem {other}." if other else ""
 
 
 def with_line(line: str, report_text: str) -> str:
     return f"{line}\n\n{report_text}" if line else report_text
+
+
+def both_numbers(number: str, et_number: str) -> str:
+    """How the linked case's number is shown: '815/26 (ex tempore 812/26)'."""
+    return f"{number} (ex tempore {et_number})" if et_number else number
+
+
+def check_second_number(db, et_case: dict, text: str) -> tuple[str | None, str]:
+    """(the number as it is saved, '') when `text` may become the regular number of the ex tempore case, else
+    (None, why). The number is validated like the number of any new case and must not belong to another case."""
+    if et_case is None or not et_case.get("et_stage"):
+        return None, "Slučaj nije ex tempore."
+    if et_case.get("status") != "final":
+        return None, "Broj za redovnu obradu dodeljuje se kad je ex tempore nalaz završen (potpisan)."
+    if db.et_linked(et_case["id"]):
+        return None, "Ovaj ex tempore već ima broj za redovnu obradu."
+    number, why = casenum.check(text)
+    if number is None:
+        return None, why
+    taken = db.numbered_cases(number.text())
+    if taken:
+        return None, (f"Broj {number.text()} već postoji ({taken[0]['case_number']}). Za redovnu obradu upišite "
+                      "novi broj.")
+    return number.text(), ""
+
+
+def gross_answers(protocol, answers: dict) -> dict:
+    """The full Makroskopski opis of an ex tempore case: every answer of the gross section (v0.39 frozen_ids)."""
+    ids = protocol.frozen_ids()
+    return {k: v for k, v in (answers or {}).items() if k in ids}
+
+
+def migrate_pairs(conn) -> tuple[int, int]:
+    """Schema 11: frozen_pairs of the old automatic rule -> linked pairs, where both numbers are each held by
+    exactly one case (and the rest is not linked already). Returns (linked, left as they were)."""
+    try:
+        pairs = conn.execute("SELECT frozen_case, main_case FROM frozen_pairs").fetchall()
+    except storage.OperationalErrors:
+        return 0, 0
+    linked = left = 0
+    for frozen, main in pairs:
+        f_ids = _owners(conn, frozen, starts=False)
+        m_ids = _owners(conn, main, starts=True)
+        if len(f_ids) == 1 and len(m_ids) == 1 and f_ids != m_ids:
+            fid, mid = f_ids[0], m_ids[0]
+            busy = conn.execute("SELECT 1 FROM cases WHERE (et_case=? AND id!=?) OR (id=? AND et_case IS NOT NULL"
+                                " AND et_case!=?)", (fid, mid, mid, fid)).fetchone()
+            if busy is None:
+                conn.execute("UPDATE cases SET et_case=? WHERE id=?", (fid, mid))
+                conn.execute("UPDATE cases SET et_stage=COALESCE(et_stage, ?) WHERE id=?", (STAGE_FINDING, fid))
+                linked += 1
+                continue
+        left += 1
+    return linked, left
+
+
+def mark_stages(conn) -> int:
+    """Schema 11: every case saved as an ex tempore (answers _ex_tempore active) gets its stage: 'finding' – it was
+    already the pathologist's. Returns how many."""
+    n = 0
+    for cid, blob in conn.execute("SELECT id, answers FROM cases WHERE et_stage IS NULL").fetchall():
+        try:
+            answers = json.loads(blob or "{}")
+        except ValueError:
+            continue
+        if case_sections.frozen_active(answers):
+            conn.execute("UPDATE cases SET et_stage=? WHERE id=?", (STAGE_FINDING, cid))
+            n += 1
+    return n
+
+
+def _owners(conn, number: str, starts: bool) -> list[int]:
+    """Ids of the cases holding the number (starts: a range that begins with it, as the old rest 111-114/26)."""
+    k = casenum.parse(number or "")
+    if k is None:
+        return []
+    if starts:
+        rows = conn.execute("SELECT case_id FROM case_nums n WHERE year=? AND num=? AND num ="
+                            " (SELECT MIN(num) FROM case_nums m WHERE m.case_id=n.case_id)", (k.year, k.first))
+    else:
+        rows = conn.execute("SELECT case_id FROM case_nums n WHERE year=? AND num=? AND"
+                            " (SELECT COUNT(*) FROM case_nums m WHERE m.case_id=n.case_id)=1", (k.year, k.first))
+    return sorted({r[0] for r in rows})
+
+
+def now() -> str:
+    return datetime.now().isoformat(timespec="seconds")

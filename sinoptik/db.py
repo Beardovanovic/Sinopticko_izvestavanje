@@ -16,7 +16,7 @@ from pathlib import Path
 from . import casenum, storage
 from . import variables as V
 
-SCHEMA_VERSION = 10
+SCHEMA_VERSION = 11
 LOCK_STALE_SECONDS = 180       # a lock without heartbeat for 3 minutes is abandoned (crash, network loss)
 
 
@@ -169,6 +169,12 @@ CREATE TABLE IF NOT EXISTS case_nums (      -- v0.40: every PH number of a case 
 CREATE INDEX IF NOT EXISTS idx_case_nums_num ON case_nums(year, num);
 CREATE INDEX IF NOT EXISTS idx_case_nums_case ON case_nums(case_id);
 """
+# v11 (v0.48): ex tempore – the stage of an ex tempore case and the link of the regular case to it (frozen.py)
+_V11_COLUMNS = (("cases", "et_stage", "TEXT"), ("cases", "et_case", "INTEGER"))
+SCHEMA_V11 = """
+CREATE UNIQUE INDEX IF NOT EXISTS idx_cases_et_case ON cases(et_case) WHERE et_case IS NOT NULL;
+CREATE INDEX IF NOT EXISTS idx_cases_et_stage ON cases(et_stage) WHERE et_stage IS NOT NULL;
+"""
 FIELDS = ("case_number", "patient_id", "pathologist")   # no patient names: cases stay anonymous
 WIDE_COLUMNS = 50                                        # variables shown as columns in the case_wide view
 
@@ -250,6 +256,18 @@ class CaseDB:
             with self.conn:
                 for cid, number in self.conn.execute("SELECT id, case_number FROM cases").fetchall():
                     self._set_numbers(cid, number)
+        for table, col, typ in _V11_COLUMNS:        # v0.48: ex tempore stage and link
+            if col not in {r[1] for r in self.conn.execute(f"PRAGMA table_info({table})")}:
+                self.conn.execute(f"ALTER TABLE {table} ADD COLUMN {col} {typ}")
+        self.conn.executescript(SCHEMA_V11)
+        if version < 11:                # old automatic nnnn+1 pairs -> linked pairs where that is unambiguous
+            from . import frozen
+            with self.conn:
+                frozen.mark_stages(self.conn)
+                linked, left = frozen.migrate_pairs(self.conn)
+                if linked or left:
+                    self.conn.execute("INSERT OR REPLACE INTO settings (key, value) VALUES (?,?)",
+                                      (frozen.MIGRATION_KEY, f"linked={linked};left={left}"))
         if version < SCHEMA_VERSION:
             self.conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
             self.conn.commit()
@@ -419,6 +437,8 @@ class CaseDB:
                 self.conn.execute("UPDATE cases SET prepared_by=? WHERE id=?", (uname, case_id))
             if "assigned_to" in meta:
                 self.conn.execute("UPDATE cases SET assigned_to=? WHERE id=?", (meta["assigned_to"] or None, case_id))
+            if "et_stage" in meta:                 # v0.48: ex tempore stage ('gross' | 'finding' | None)
+                self.conn.execute("UPDATE cases SET et_stage=? WHERE id=?", (meta["et_stage"] or None, case_id))
             if status == "final":                  # whoever signs is the pathologist of the case
                 self.conn.execute("UPDATE cases SET finalized_by=?, assigned_to=COALESCE(?, assigned_to) WHERE id=?",
                                   (uname, uname, case_id))
@@ -500,6 +520,62 @@ class CaseDB:
             return set()
         return {r[0] for r in self.conn.execute(
             "SELECT case_id FROM case_nums WHERE year=? AND num BETWEEN ? AND ?", (k.year, k.first, k.last))}
+
+    # ---------------------------------------------------------------- ex tempore link (v0.48)
+    def et_linked(self, et_case_id: int) -> dict | None:
+        """The regular case linked to the ex tempore case (id, case_number, status, owners), or None."""
+        r = self.conn.execute("SELECT id, case_number, status, created_by, prepared_by, finalized_by, assigned_to"
+                              " FROM cases WHERE et_case=?", (et_case_id,)).fetchone()
+        return dict(r) if r else None
+
+    def et_source(self, case_id: int) -> dict | None:
+        """The ex tempore case the regular case is linked to (id, case_number, status, owners), or None."""
+        r = self.conn.execute("SELECT e.id, e.case_number, e.status, e.created_by, e.prepared_by, e.finalized_by,"
+                              " e.assigned_to FROM cases c JOIN cases e ON e.id = c.et_case WHERE c.id=?",
+                              (case_id,)).fetchone()
+        return dict(r) if r else None
+
+    def et_link(self, case_id: int | None) -> tuple[str | None, dict | None]:
+        """('frozen', linked regular case) for an ex tempore case that has one, ('main', ex tempore case) for the
+        linked regular case, (None, None) otherwise."""
+        if case_id is None:
+            return None, None
+        src = self.et_source(case_id)
+        if src:
+            return "main", src
+        lk = self.et_linked(case_id)
+        return ("frozen", lk) if lk else (None, None)
+
+    def set_et_stage(self, case_id: int, stage: str | None, user=None) -> None:
+        """Moves an ex tempore case to its stage (the macroscopy „Završeno” -> 'finding')."""
+        with self.conn:
+            self.conn.execute("UPDATE cases SET et_stage=?, updated_at=?, rev=rev+1 WHERE id=?",
+                              (stage, _now(), case_id))
+            self.conn.execute("INSERT INTO audit (case_id, at, action, user) VALUES (?,?,?,?)",
+                              (case_id, _now(), f"et_stage:{stage}", user.username if user else None))
+
+    def create_linked_case(self, et_case_id: int, number: str, protocol, user=None) -> int:
+        """„Dodeli broj za redovnu obradu…”: a new regular draft case with `number` for the material of the ex
+        tempore case, linked to it; the whole Makroskopski opis is copied (after that the two texts are
+        independent). Raises ValueError when the number may not be given (frozen.check_second_number)."""
+        from . import frozen
+        et = self.get(et_case_id)
+        number, why = frozen.check_second_number(self, et, number)
+        if number is None:
+            raise ValueError(why)
+        answers = frozen.gross_answers(protocol, et["answers"])
+        meta = {"case_number": number, "patient_id": et.get("patient_id") or "", "pathologist": et.get("pathologist")
+                or "", "assigned_to": et.get("assigned_to")}
+        rest = {k: v for k, v in et.items() if k != "answers"}
+        text = frozen.with_line(frozen.report_line(et["case_number"]), protocol.render_text(answers, {**rest,
+                                **meta, "status": "draft"}))
+        cid = self.save(None, meta, protocol, answers, text, "draft", user=user)
+        with self.conn:
+            self.conn.execute("UPDATE cases SET et_case=? WHERE id=?", (et_case_id, cid))
+            self.conn.execute("INSERT INTO audit (case_id, at, action, user, reason) VALUES (?,?,?,?,?)",
+                              (cid, _now(), "et_link", user.username if user else None,
+                               f"ex tempore {et['case_number']}"))
+        return cid
 
     # ---------------------------------------------------------------- own cases (v0.33)
     @staticmethod
@@ -676,6 +752,7 @@ class CaseDB:
             self.conn.execute("DELETE FROM case_values WHERE case_id=?", (case_id,))
             self.conn.execute("DELETE FROM report_fts WHERE rowid=?", (case_id,))
             self.conn.execute("DELETE FROM case_nums WHERE case_id=?", (case_id,))
+            self.conn.execute("UPDATE cases SET et_case=NULL WHERE et_case=?", (case_id,))   # v0.48
             self.lab.case_deleted(case_id, user)        # orders the laboratory has not taken are cancelled
             self.conn.execute("DELETE FROM cases WHERE id=?", (case_id,))
             self.conn.execute("INSERT INTO audit (case_id, at, action, user) VALUES (?,?,?,?)",
