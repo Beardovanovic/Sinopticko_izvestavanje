@@ -96,15 +96,22 @@ def list_slides(root: str | Path, max_depth: int = MAX_DEPTH) -> tuple[list[tupl
     name, else the folder's time). A folder is a slide when its name starts with 'slide-', when a .mrxs file
     of the same name sits beside it, when it holds Slidedat.ini (.mrxs data) or when it holds only files
     (DICOM slide). A slide folder itself is never opened, so each slide costs nothing beyond its parent's
-    listing. Links to folders are not followed (a loop)."""
+    listing. Links to folders are followed once (never in a loop)."""
     out: list[tuple[Path, float]] = []
     ok = [True]
 
+    visited = {os.path.normcase(os.path.normpath(str(root))): ""}       # real folder -> the link that led there
+
     def _is_dir(e) -> bool:
+        """A folder; a link or junction to a folder too (v0.42.3), unless it leads to one already seen."""
         try:
-            if e.is_symlink() or (hasattr(e, "is_junction") and e.is_junction()):
+            if not e.is_dir():
                 return False
-            return e.is_dir()
+            if e.is_symlink() or (hasattr(e, "is_junction") and e.is_junction()):
+                real = os.path.normcase(os.path.normpath(os.path.realpath(e.path)))
+                if visited.setdefault(real, e.path) != e.path:
+                    return False
+            return True
         except OSError:
             return False
 

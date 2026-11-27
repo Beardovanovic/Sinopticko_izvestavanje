@@ -150,8 +150,8 @@ class PhotoPanel(QWidget):
         self.folder = folder
         self.open_btn.setEnabled(folder is not None)
         if folder is None:
-            expected = P.candidate_folders(self.root, self.case_number)
-            self._show_state(f"Nema fotografija – folder {expected[0] if expected else ''} ne postoji.")
+            self._show_state(f"Nema fotografija za {self.case_number} ni u jednom folderu ispod {self.root} "
+                             f"(traži se u svim podfolderima, po imenu slike ili foldera).")
             return
         for ph in items:
             li = QListWidgetItem(self._video if ph.video else self._placeholder, ph.caption)
@@ -177,7 +177,9 @@ class PhotoFolderDialog(QDialog):
 
     TITLE = "Folder makroskopskih fotografija"
     PLACEHOLDER = r"\\SERVER\Makroskopija"
-    LAYOUT = ("Raspored: <code>&lt;folder&gt;\\2026\\1234-26\\1234-26_1_01.jpg</code>. "
+    LAYOUT = ("Izaberite glavni folder (ne folder jedne godine): indeksiraju se svi podfolderi do dna, bilo kako "
+              "da se zovu, a slika pripada slučaju po broju u svom imenu ili u imenu foldera "
+              "(npr. <code>1234-26</code>, <code>dojka 1234-26</code>, <code>1234-1236-26</code>). "
               "Program samo čita fotografije.")
 
     def __init__(self, shared: str | None, local: str | None, can_shared: bool, parent=None):
@@ -232,6 +234,18 @@ class PhotoFolderDialog(QDialog):
         if not path:
             QMessageBox.warning(self, self.windowTitle(), "Unesite folder.")
             return
+        year = P.year_folder(path)
+        if year is not None:
+            ans = QMessageBox.question(
+                self, self.windowTitle(),
+                f"{path} je folder jedne godine: indeksirala bi se samo ta godina.\n"
+                f"Izabrati folder iznad ({year}) da bi se indeksirale sve godine?",
+                QMessageBox.Yes | QMessageBox.No | QMessageBox.Cancel)
+            if ans == QMessageBox.Cancel:
+                return
+            if ans == QMessageBox.Yes:
+                path = str(year)
+                self.path.setText(path)
         err = P.check_root(path)
         if err and QMessageBox.question(self, self.windowTitle(),
                                         f"{err}\nSačuvati ipak (npr. server trenutno nije uključen)?") != QMessageBox.Yes:

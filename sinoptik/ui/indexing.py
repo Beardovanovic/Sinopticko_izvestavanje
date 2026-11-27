@@ -2,6 +2,7 @@
 when it last went through all folders, and buttons to index again now (v0.31)."""
 from __future__ import annotations
 
+import os
 from datetime import datetime
 
 from PySide6.QtCore import QObject, QRunnable, QThreadPool, Signal
@@ -194,21 +195,33 @@ class IndexingDialog(QDialog):
             self.p_info.setText(f"Folder: <b>{self.photo_root}</b><br>Greška: {st}")
             return
         gone = f", nema ih više u folderu: {st['missing']}" if st.get("missing") else ""
+        year = P.year_folder(self.photo_root)
+        warn = (f"<span style='color:#b00020'>Ovo je folder jedne godine: indeksira se samo ta godina. Za sve "
+                f"godine izaberite folder iznad: <b>{year}</b>.</span><br>") if year else ""
+        bad = st.get("unreadable") or []
+        unreadable = (f"<span style='color:#b00020'>Foldera koji nisu mogli da se pročitaju (preskočeni): "
+                      f"<b>{len(bad)}</b></span><br>") if bad else ""
         self.p_info.setText(
-            f"Folder: <b>{self.photo_root}</b><br>"
+            f"Folder: <b>{self.photo_root}</b> – svi podfolderi do dna, bilo kako da se zovu<br>{warn}"
             f"Poslednji prolaz kroz sve foldere: <b>{_when(st['built'])}</b> "
             f"({st['dirs']} foldera, {st['seconds']:.1f} s; novih ili izmenjenih slika: {st['worked']}; "
             f"sam se ponavlja na 10 min)<br><br>"
             f"Slučajeva sa fotografijama: <b>{st['cases']}</b><br>"
             f"Folderi slučajeva: {st['case_folders']}<br>"
+            f"{unreadable}"
+            f"Slika pronađeno u svim folderima: <b>{st['found']}</b><br>"
             f"Slike u indeksu: <b>{st['indexed']}</b>, preostalo: <b>{st['pending']}</b>"
             f"{' (nastavlja se u sledećem prolazu)' if st['pending'] else ' – ništa nije preskočeno'}"
             f"{gone}<br>"
             f"Slike dodeljene slučaju (po imenu ili folderu): {st['photos']}<br>"
             f"… od toga godina iz datuma slike (broj bez /yy): {st['year_guess']}<br>"
-            f"Slike koje ne pripadaju nijednom slučaju: <b>{st['unmatched']}</b><br>"
+            f"Slike bez broja slučaja (u indeksu, nisu dodeljene; folderi su ispod): <b>{st['unmatched']}</b><br>"
             f"Prepoznato: <b>{st['percent']:.1f} %</b>")
-        self.p_bad.setPlainText("\n".join(f"{n:5d}  {d}" for d, n in st["unmatched_dirs"][:200]))
+        lines = [f"{n:5d}  {d}" for d, n in st["unmatched_dirs"][:200]]
+        if bad:
+            lines += ["", "Nisu mogli da se pročitaju:"] + [f"       {os.path.join(self.photo_root, *r.split('/'))}"
+                                                              for r in bad[:200]]
+        self.p_bad.setPlainText("\n".join(lines))
 
     # ------------------------------------------------------------ slides
     def _slide_tab(self) -> QWidget:
