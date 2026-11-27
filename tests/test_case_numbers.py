@@ -51,7 +51,7 @@ def test_parse_and_check():
 
 def test_any_number_finds_the_range(env, protocols):
     db, u = env
-    assert db.conn.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION == 9
+    assert db.conn.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION == 10
     r = _save(db, protocols, "110-114/26")
     s = _save(db, protocols, "200/26", pid="HID-2")
     for n in ("110/26", "112/26", "114/26", "0113/2026", "113-26"):
@@ -78,9 +78,9 @@ def test_migration_fills_numbers(protocols, tmp_path):
     db.conn.commit()
     db.conn.close()
     db = CaseDB(path, protocols)
-    assert db.conn.execute("PRAGMA user_version").fetchone()[0] == 9
+    assert db.conn.execute("PRAGMA user_version").fetchone()[0] == 10
     assert [c["id"] for c in db.numbered_cases("812/26")] == [a]
-    assert list(tmp_path.glob("old_pre-v9_*.db"))
+    assert list(tmp_path.glob("old_pre-v10_*.db"))
 
 
 def test_frozen_with_range(env, protocols):

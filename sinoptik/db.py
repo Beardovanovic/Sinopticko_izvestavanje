@@ -16,7 +16,7 @@ from pathlib import Path
 from . import casenum, storage
 from . import variables as V
 
-SCHEMA_VERSION = 9
+SCHEMA_VERSION = 10
 LOCK_STALE_SECONDS = 180       # a lock without heartbeat for 3 minutes is abandoned (crash, network loss)
 
 
@@ -155,6 +155,8 @@ CREATE INDEX IF NOT EXISTS idx_cases_assigned_to ON cases(assigned_to);
 # v7 (v0.34): the laboratory's register – lab_* tables (see lab.py) and users.lab (see auth.py)
 # v8 (v0.38): reagents – klon, proizvođač, lot, rok trajanja and „pri kraju” of an antibody; klon and lot kept
 #             with every finished order (columns added in lab.py: V8_COLUMNS)
+# v10 (v0.47): „Aparati” – lab_devices – and the stainer of an IHC order and of its antibody lines (lab.py:
+#             V10_COLUMNS)
 _V3_COLUMNS = (("cases", "created_by", "TEXT"), ("cases", "updated_by", "TEXT"), ("cases", "finalized_by", "TEXT"),
                ("cases", "prepared_by", "TEXT"), ("audit", "user", "TEXT"), ("audit", "reason", "TEXT"))
 
@@ -241,6 +243,8 @@ class CaseDB:
         self.lab = Lab(self.conn)
         if version < 8:                 # 7: the laboratory's register with the analyses of both laboratories;
             self.lab.create_tables(seed=True)       # 8: its new columns (the analyses are seeded only once)
+        elif version < 10:              # v0.47: the devices („Aparati”) and the stainer of an IHC order
+            self.lab.create_tables()
         self.conn.executescript(SCHEMA_V9)
         if version < 9:                 # v0.40: the numbers of the existing cases (each one number, unchanged)
             with self.conn:
