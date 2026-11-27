@@ -8,6 +8,18 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.45.0 — Svaki nivo naloga vidi samo ono što sme da koristi (2026-11-27)
+
+- Opcije koje nivo naloga ne sme da koristi više se ne prikazuju (ranije su neke bile sive ili su posle klika
+  javljale da nisu dozvoljene). Lekar na specijalizaciji više ne vidi **Finalizuj**, **Dodatak**, **Izmeni
+  izveštaj**, **Obriši slučaj**, a u pregledu narudžbenica laboratorije **Potvrdi i pošalji** i **Odbij**.
+  **Pročitaj ponovo sve nalepnice…** (Fotografije/Sken) vidi samo administrator.
+- Opcija koju nivo sme da koristi, ali ne u ovom trenutku (nijedan slučaj nije otvoren, izveštaj je potpisan,
+  rok od 3 dana za izmenu je istekao), ostaje vidljiva i siva, kao do sada.
+- Vidljivost dolazi iz jedne tabele (auth.UI_OPTIONS) na istim pravima koja proveravaju radnje i baza; sve
+  postojeće provere ostaju. Bez praznih menija i suvišnih separatora; dugme **Laboratorija** je meni samo kad
+  ima više od jednog izbora. Ko sme šta – nepromenjeno. Baza se ne menja (šema 9).
+
 ## v0.44.0 — Nalepnice i kod slučaja štampa samo laboratorijski tehničar (2026-11-27)
 
 - **Nalepnice kasetica i pločica** i **kod slučaja** (bar kod / QR, Štampa ▾ → Štampaj kod slučaja…) štampaju

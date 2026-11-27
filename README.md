@@ -149,8 +149,13 @@ zaključava (ili Ctrl+L); otvoreni slučaj ostaje kakav je.
 | Analize i antitela koje laboratorija nudi | da | ne | ne | svoja laboratorija (antitela: Imunolab) |
 | Evidencija laboratorije (Excel), štampači laboratorija | da | ne | ne | ne |
 
-Ono što nivo ne sme nije ni na njegovoj traci alata: patolog i lekar na specijalizaciji nemaju „Pretragu” ni
-„Podešavanja”, a lekar na specijalizaciji nema ni „Izvoz”. „Kopiraj izveštaj” imaju svi. Laboratorijski tehničar
+Ono što nivo ne sme nije ni na njegovoj traci alata (od v0.45 za sve opcije, iz jedne tabele prava): patolog i
+lekar na specijalizaciji nemaju „Pretragu” ni „Podešavanja”, a lekar na specijalizaciji nema ni „Izvoz”,
+„Finalizuj”, „Dodatak”, „Izmeni izveštaj”, „Obriši slučaj” ni „Potvrdi i pošalji”/„Odbij” u pregledu
+narudžbenica. „Pročitaj ponovo sve nalepnice…” vidi samo administrator. Opcija koju nivo sme da koristi, ali ne u
+ovom trenutku (npr. nijedan slučaj nije otvoren, izveštaj je potpisan, rok od 3 dana je istekao), ostaje vidljiva
+i siva. Prozor i dalje ne zavisi samo od skrivanja: svaka radnja i baza proveravaju pravo ponovo.
+„Kopiraj izveštaj” imaju svi. Laboratorijski tehničar
 posle prijave ne dobija prozor sa nalazima, nego tablu svoje laboratorije (vidi [Laboratorija](#laboratorija));
 nalog mu se vezuje za Imunolab, Histolab ili obe laboratorije. Od v0.43 na tabli ima „Makroskopija…” (Ctrl+M):
 prozor izveštavanja samo za makroskopski opis. Slučaj koji tehničar unese bez patologa je „nedodeljen” i vidi ga

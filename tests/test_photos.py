@@ -271,7 +271,7 @@ def test_index_stats_and_window(qapp, tmp_path):
     dlg.reject()
     dlg = IndexingDialog(None, str(tmp_path / "nema"), S.SlideIndex(sqlite3.connect(":memory:")),
                          lambda: None, tab=1, can_reread=False)        # not an administrator
-    assert not dlg.s_again.isEnabled()
+    assert dlg.s_again.isHidden()                                    # v0.45: hidden, not greyed out
     dlg.reject()
 
 
