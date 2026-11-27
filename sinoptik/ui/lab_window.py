@@ -1336,6 +1336,10 @@ class LabWindow(QMainWindow):
         self.a_sendouts = act("Spoljne laboratorije…", self.show_sendout_lists,
                               tip="Odredišta i analize koje lekari biraju kada se materijal šalje u spoljnu "
                                   "laboratoriju")
+        self.a_gross = act("Makroskopija…", self.show_grossing, "Ctrl+M",
+                           tip="Broj slučaja i makroskopski opis (sa diktiranjem i fotografijama), štampa koda "
+                               "slučaja – za ostalo slučaj otvara patolog")
+        self.a_gross.setVisible(self.standalone)       # v0.43: the technician's own board only
         self.a_refresh = act("Osveži", lambda: self.reload(force=True), "F5")
         spacer = QWidget()
         spacer.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
@@ -1432,6 +1436,10 @@ class LabWindow(QMainWindow):
         self.a_sendouts.setVisible(catalog and bool(labs))
         if user is not None:
             self.user_btn.setText(f"{user.display} · {user.level_label} ▾")
+        self.a_gross.setVisible(self.standalone and user is not None and user.can("gross"))
+        win = getattr(self, "_gross_win", None)
+        if win is not None and (user is None or win.user is None or win.user.id != user.id):
+            win.close()                                # the grossing window never works under another name
         self.locked = False
         self.banner_box.hide()
         self.last_activity = datetime.now()
@@ -1706,6 +1714,9 @@ class LabWindow(QMainWindow):
         if self.locked or not self.standalone or self.user is None:
             return
         self.locked = True
+        win = getattr(self, "_gross_win", None)
+        if win is not None and reason:               # the account was switched off or changed
+            win.close()
         self.banner.setText(reason or LOCKED)
         self.banner_box.show()
         for _ in range(6):                           # e.g. the import preview over „Antitela” over the board
@@ -1714,6 +1725,24 @@ class LabWindow(QMainWindow):
                 break
             d.reject()
         self.reload(force=True)
+
+    def show_grossing(self):
+        """v0.43: the reporting window in the grossing mode – the technician writes the Makroskopski opis."""
+        if not self.can_act or self.user is None or not self.user.can("gross"):
+            return
+        win = getattr(self, "_gross_win", None)
+        if win is None or not win.isVisible() or win.user is not self.user:
+            from ..backup import BackupManager
+            from .main_window import MainWindow
+            win = MainWindow(self.db.protocols, self.db, self.user,
+                             BackupManager(self.db, active=False),      # the board makes the copies
+                             config=getattr(self.db, "config", None))
+            win.setAttribute(Qt.WA_DeleteOnClose)
+            win.destroyed.connect(lambda *_: setattr(self, "_gross_win", None))
+            self._gross_win = win
+        win.show()
+        win.raise_()
+        win.activateWindow()
 
     def sign_in(self):
         """Unlocks the board, or hands it to the next technician under his own name."""
@@ -1737,6 +1766,10 @@ class LabWindow(QMainWindow):
             self.statusBar().showMessage("Lozinka je promenjena.", 4000)
 
     def closeEvent(self, e):
+        win = getattr(self, "_gross_win", None)
+        if win is not None and not win.close():      # unsaved Makroskopski opis: the technician decided to stay
+            e.ignore()
+            return
         self._timer.stop()
         if getattr(self, "_activity", None) is not None:
             QApplication.instance().removeEventFilter(self._activity)

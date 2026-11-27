@@ -209,7 +209,9 @@ def test_lab_actions_of_every_account(lab):
 def test_technician_has_exactly_lab_work_and_lab_catalog(lab):
     _db, u = lab
     for name in ("imu", "his", "oba"):
-        assert {a for a in PERMISSIONS if u[name].can(a)} == {"lab_work", "lab_catalog"}, name
+        # v0.43: and the Makroskopski opis (only that) of any case, from the board
+        assert {a for a in PERMISSIONS if u[name].can(a)} == {"lab_work", "lab_catalog", "gross", "gross_only",
+                                                              "gross_any_case"}, name
 
 
 def test_user_labs_of_every_account(lab):

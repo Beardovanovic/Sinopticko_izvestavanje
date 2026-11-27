@@ -46,11 +46,15 @@ def test_levels_and_permissions(protocols, tmp_path):
     db = CaseDB(tmp_path / "r.db", protocols)
     admin, pat, _pat2, rez = _users(db)
     # the administrator: everything (he orders from the laboratory directly, so he has nothing to propose)
-    assert all(admin.can(a) for a in PERMISSIONS if a not in ("reopen_own", "lab_propose"))
+    # (v0.43: the technician's limits and the cases he leaves without a pathologist are not the administrator's
+    # – he sees every case anyway)
+    assert all(admin.can(a) for a in PERMISSIONS
+               if a not in ("reopen_own", "lab_propose", "gross_only", "gross_any_case", "see_unassigned"))
     can = {a for a in PERMISSIONS if pat.can(a)}
-    assert can == {"read", "edit", "finalize", "reopen_own", "delete", "export", "lab_order"}
+    assert can == {"read", "edit", "finalize", "reopen_own", "delete", "export", "lab_order", "gross",
+                   "see_unassigned"}
     # no signing, no export, no delete; to the laboratory he only proposes
-    assert {a for a in PERMISSIONS if rez.can(a)} == {"read", "edit", "lab_propose"}
+    assert {a for a in PERMISSIONS if rez.can(a)} == {"read", "edit", "lab_propose", "gross", "see_unassigned"}
     assert prepared_line(rez) == "Pripremio: dr Rade Rezident (lekar na specijalizaciji)"
     assert [u.username for u in db.users.signers()] == ["admin", "pat", "pat2"]
 
@@ -175,7 +179,7 @@ def test_database_from_v032_gets_assignments(protocols, tmp_path):
     assert {x["id"] for x in db.quick_search("", user=db.users.get("pat2"))} == {c, f}
     assert {x["id"] for x in db.quick_search("", user=db.users.get("rez"))} == {b, c, f}
     plan = " ".join(r[3] for r in db.conn.execute(
-        "EXPLAIN QUERY PLAN SELECT id FROM cases WHERE " + db._own(db.users.get("pat"))[0], ["pat"] * 4))
+        "EXPLAIN QUERY PLAN SELECT id FROM cases WHERE " + db._own(db.users.get("pat"))[0], db._own(db.users.get("pat"))[1]))
     assert "idx_cases_assigned_to" in plan and "SCAN" not in plan   # own cases are found without reading all
 
 

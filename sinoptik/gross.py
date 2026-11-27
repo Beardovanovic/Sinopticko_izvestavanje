@@ -57,6 +57,17 @@ def apply(protocol, Item, Section, Option) -> None:
     protocol.sections.insert(0, Section(id=SECTION_ID, title="Makroskopski opis", items=_items(protocol, Item, Option)))
 
 
+def kept(answers: dict | None, protocol) -> dict:
+    """What a case keeps of its Makroskopski opis when another protocol is chosen for it (v0.43): the answers of
+    the shared section (fixation, label, pieces, dimensions, description, cassette key, who grossed …) that the
+    new protocol has too. Elements of the old protocol itself (tumour size, site …) and items the new one has not
+    (e.g. weight when a resection becomes a biopsy) are dropped, as before."""
+    if not applies(protocol):
+        return {}
+    ids = {it.id for sec in protocol.sections if sec.id == SECTION_ID for it in sec.items}
+    return {k: v for k, v in (answers or {}).items() if k in ids and v not in (None, "", [], {})}
+
+
 def gross_ids(protocol) -> set[str]:
     """Items shown in the "Makroskopski opis" view (with every follow-up question that depends on them)."""
     ids: set[str] = set()
