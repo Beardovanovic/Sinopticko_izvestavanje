@@ -1512,9 +1512,13 @@ class MainWindow(QMainWindow):
 
     # ------------------------------------------------------------ grossing photos (v0.30)
     def refresh_photos(self):
-        self.photo_panel.set_case(self.f_case.text())
+        # v0.48: the linked regular case also shows the material of its ex tempore case (labelled with that
+        # number); the ex tempore case shows only its own
+        role, other = self.db.et_link(getattr(self, "case_id", None))
+        also = ((other or {}).get("case_number") or "") if role == "main" else ""
+        self.photo_panel.set_case(self.f_case.text(), also)
         if hasattr(self, "slide_panel"):
-            self.slide_panel.set_case(self.f_case.text())
+            self.slide_panel.set_case(self.f_case.text(), also)
 
     def _photo_count(self, n: int):
         self.photo_title.setText(f"<b>Fotografije ({n})</b>" if n else "<b>Fotografije</b>")

@@ -1001,3 +1001,52 @@ def test_linked_scanner_folders_are_followed_once(tmp_path):
     listing, complete = S.list_slides(root)
     names = sorted(p.name for p, _ in listing)
     assert names == ["slide-2025-11-26T10-00-00-R1-S1", "slide-2026-11-26T10-00-00-R1-S1"] and complete
+
+
+def test_linked_case_also_shows_ex_tempore_slides_labelled(qapp, tmp_path, monkeypatch):
+    """v0.48: the regular case linked to an ex tempore case also shows the slides indexed under the ex tempore
+    number (EXTn), labelled and after its own; they are never offered as „?” slides of the regular case even when
+    the numbers are one apart (the old nnnn/nnnn+1 pairs). The ex tempore case shows only its own slides."""
+    from PySide6.QtCore import Qt
+    from sinoptik.ui.slides import SlidePanel
+    root = tmp_path / "Root directory"
+    names = ["slide-2026-11-24T09-00-00-R1-S1", "slide-2026-11-24T09-01-00-R1-S2",     # ex tempore 812/26
+             "slide-2026-11-25T10-00-00-R2-S1", "slide-2026-11-25T10-01-00-R2-S2",     # regular 813/26
+             "slide-2026-11-26T10-00-00-R3-S1"]                                         # another case 905/26
+    for n in names:
+        _slide(root, n, "x")
+    idx = S.SlideIndex(sqlite3.connect(":memory:"))
+    idx.record_ocr(names[0], "812/26", "0EXT1", "")
+    idx.record_ocr(names[1], "812/26", "0EXT2", "")
+    idx.record_ocr(names[2], "813/26", "000001", "")
+    idx.record_ocr(names[3], "813/26", "000002", "")
+    idx.record_ocr(names[4], "905/26", "000001", "")
+    calls = []
+    real = idx.for_case
+    monkeypatch.setattr(idx, "for_case", lambda n: calls.append(n) or real(n))
+    panel = SlidePanel(cache_dir=tmp_path / "cache")
+    counts = []
+    panel.count_changed.connect(counts.append)
+    panel.set_source(idx, str(root))
+    panel.set_case("813/26", also="0812/26")
+    texts = [panel.view.item(i).text() for i in range(panel.view.count())]
+    assert len(texts) == 4 and counts[-1] == 4
+    assert [t.split(" · ")[0] for t in texts[:2]] == ["Kalup 1", "Kalup 2"]            # own number first
+    assert all(t.startswith("Ex tempore 812/26\nEXT") for t in texts[2:]), texts
+    assert {panel.view.item(i).data(Qt.UserRole) for i in (2, 3)} == set(names[:2])
+    assert panel.view.item(2).data(Qt.UserRole + 1) == "Ex tempore 812/26"
+    assert "Ex tempore 812/26" in panel.view.item(2).toolTip()
+    assert not panel._maybe and not any(t.startswith("? ") for t in texts)
+    assert "2 za slučaj 813/26, 2 iz ex tempore 812/26" in panel.head.text()
+    assert _wait(qapp, lambda: not panel.view.item(3).icon().pixmap(200, 150).isNull()
+                 and panel.view.item(3).icon().actualSize(panel.view.iconSize()).height() > 100)
+    calls.clear()
+    panel.set_case("905/26")                                       # an ordinary case: one lookup, as before
+    assert panel.view.count() == 1 and counts[-1] == 1 and calls == ["905/26"]
+    panel.set_case("812/26")                                       # the ex tempore case: only its own
+    texts = [panel.view.item(i).text() for i in range(panel.view.count())]
+    assert [t for t in texts if not t.startswith("? ")] and not any("Ex tempore" in t for t in texts)
+    assert sorted(panel.view.item(i).data(Qt.UserRole) for i in range(panel.view.count())
+                  if not texts[i].startswith("? ")) == names[:2] and counts[-1] == 2
+    panel.set_case("905/26", also="812/26")                        # nothing missing of its own, EXT after it
+    assert counts[-1] == 3 and panel.view.item(0).data(Qt.UserRole) == names[4]
