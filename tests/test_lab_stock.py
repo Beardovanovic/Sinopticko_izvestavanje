@@ -326,11 +326,11 @@ def test_database_from_v034_is_upgraded_and_keeps_everything(base, protocols, tm
     _as_v034(db)
     assert not V8["lab_antibodies"] & columns(db, "lab_antibodies")
     db.conn.close()
-    assert not list(tmp_path.glob("old_pre-v9_*.db"))
+    assert not list(tmp_path.glob("old_pre-v10_*.db"))
     db = CaseDB(tmp_path / "old.db", protocols)
     try:
         assert db.conn.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION
-        assert list(tmp_path.glob("old_pre-v9_*.db"))                     # a copy stands beside it
+        assert list(tmp_path.glob("old_pre-v10_*.db"))                     # a copy stands beside it
         for table_, cols in V8.items():
             assert cols <= columns(db, table_)
         rows = {a["name"]: a for a in db.lab.antibodies(active_only=False)}
@@ -342,7 +342,8 @@ def test_database_from_v034_is_upgraded_and_keeps_everything(base, protocols, tm
         assert L.alerts_text(db.lab.stock_alerts()) == ""
         o = db.lab.get(done)
         assert o["status"] == "done" and o["antibodies"] == [
-            {"order_id": done, "n": 1, "antibody_id": abs_["ER"], "name": "ER", "clone": None, "lot": None}]
+            {"order_id": done, "n": 1, "antibody_id": abs_["ER"], "name": "ER", "clone": None, "lot": None,
+             "stainer_id": None, "stainer": None, "stainer_name": ""}]           # schema 10: no stainer written
         assert db.lab.get(waiting)["status"] == "ordered"
         # the analyses are not seeded a second time, and what the laboratories changed stays changed
         offer = [(s["lab"], s["name"], s["active"]) for s in db.lab.services(active_only=False)]
@@ -886,12 +887,13 @@ def test_registry_antibodies_one_row_per_antibody_of_an_order(stocked, clock):
     three = S.order(db, u["pat"], S.IHC, c1, block="A2", antibodies=[abs_["HER2"]])
     db.lab.cancel(three, u["pat"])
     header, rows = db.lab.registry_antibodies()
-    assert header == ["PH broj", "ID pacijenta", "Kalup", "Antitelo", "Klon", "Lot", "Završeno i predato", "Stanje"]
+    assert header == ["PH broj", "ID pacijenta", "Kalup", "Antitelo", "Klon", "Lot", "Bojer", "Završeno i predato",
+                      "Stanje"]
     assert rows == [
-        ["1234/26", "0012345", "A1", "Ki-67", "MIB-1", "", datetime(2026, 11, 26, 12, 30), "završeno i predato"],
-        ["1234/26", "0012345", "A1", "ER", "SP1", "0012", datetime(2026, 11, 26, 12, 30), "završeno i predato"],
-        ["0077/26", "", "B2", "ER", "", "", None, "naručeno"],
-        ["1234/26", "0012345", "A2", "HER2", "", "", None, "otkazano"]]
+        ["1234/26", "0012345", "A1", "Ki-67", "MIB-1", "", "", datetime(2026, 11, 26, 12, 30), "završeno i predato"],
+        ["1234/26", "0012345", "A1", "ER", "SP1", "0012", "", datetime(2026, 11, 26, 12, 30), "završeno i predato"],
+        ["0077/26", "", "B2", "ER", "", "", "", None, "naručeno"],
+        ["1234/26", "0012345", "A2", "HER2", "", "", "", None, "otkazano"]]
     assert db.lab.get(two)["status"] == "ordered"
     # the same period as the first sheet: by the day the order was sent
     assert db.lab.registry_antibodies(TODAY, TODAY) == (header, rows)
@@ -919,8 +921,8 @@ def test_registry_to_xlsx_writes_the_sheet_antitela(stocked, tmp_path):
         assert [c.value for c in first[1]] == header and first.max_row == 2 and first.freeze_panes == "F2"
         assert [[c.value for c in row] for row in ws.iter_rows()] == [
             header2,
-            ["1234/26", "0012345", "A1", "ER", "=SP1", "0012", datetime.fromisoformat(NOW), "završeno i predato"],
-            ["1234/26", "0012345", "A1", "PR", None, None, datetime.fromisoformat(NOW), "završeno i predato"]]
+            ["1234/26", "0012345", "A1", "ER", "=SP1", "0012", None, datetime.fromisoformat(NOW), "završeno i predato"],
+            ["1234/26", "0012345", "A1", "PR", None, None, None, datetime.fromisoformat(NOW), "završeno i predato"]]
         assert ws.freeze_panes == "A2" and all(c.font.bold for c in ws[1])
         cells = {header2[c.column - 1]: c for c in ws[2]}
         assert cells["Lot"].data_type == "s" and cells["Lot"].number_format == "@"      # the zeros of a lot stay

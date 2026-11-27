@@ -330,7 +330,7 @@ def test_working_card_shows_who_took_it_and_the_predicted_end(lab, boards):
     eta_c = _card(w, c)[1].findChild(QLabel, "labEta")
     assert eta_c.property("missing") is True
     card = _card(w, a)[1]
-    assert set(card.buttons) == {"finish", "eta", "more"}
+    assert set(card.buttons) == {"finish", "eta", "stainer", "more"}
     assert card.buttons["finish"].text() == "Završeno i predato" and card.buttons["eta"].text().startswith("Predviđeno")
     assert [x.text() for x in card.buttons["more"].menu().actions()] == ["Vrati u naručene", "Nije moguće…"]
     assert not any(x.startswith("Završio") for x in ta)

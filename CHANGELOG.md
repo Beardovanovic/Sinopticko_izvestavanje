@@ -8,6 +8,20 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.47.0 — Bojer na kartici imunohistohemije i spisak aparata (2026-11-27)
+
+- **Aparati…** na traci table laboratorije: spisak bojera i drugih aparata (naziv, vrsta Bojer / Drugo, model /
+  serijski broj, napomena). Dodaju ga, menjaju i uklanjaju laboratorijski tehničar i administrator. Naziv je
+  jedinstven među aparatima na spisku. Aparat na kome je rađena neka narudžbenica se ne briše nego samo uklanja sa
+  spiska (može da se vrati), pa ranije narudžbenice i dalje pokazuju na čemu su rađene.
+- **Bojer…** na kartici imunohistohemije u „U radu”: bojer za celu narudžbenicu i, kad je narudžbenica podeljena
+  na više aparata, poseban bojer za pojedina antitela. Menja se dok je kartica u radu, zamrzava se pri
+  „Završeno i predato”, briše se sa „Vrati u naručene”. Nije obavezan za završetak.
+- Bojer piše na kartici (u radu i završenoj), u **Evidenciji laboratorije** (kolona „Bojer”, i u listu
+  „Antitela” za svako antitelo) i u dnevniku laboratorije. Ne ide u izveštaj ni na odštampanu narudžbenicu.
+- Baza prelazi na šemu 10 (tabela aparata i bojer uz narudžbenicu i antitela); pre prelaska se pravi kopija baze.
+  Svi računari moraju da pređu na ovu verziju zajedno.
+
 ## v0.46.0 — Antitelo kome je istekao rok može da se naruči, uz upozorenje (2026-11-27)
 
 - **Istekao rok više ne blokira narudžbenicu**: antitelo kome je istekao rok lota ostaje u spisku, može da se

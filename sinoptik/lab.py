@@ -158,6 +158,14 @@ CREATE TABLE IF NOT EXISTS lab_sendout_lists (
     name TEXT NOT NULL COLLATE NOCASE,
     UNIQUE (lab, kind, name)
 );
+CREATE TABLE IF NOT EXISTS lab_devices (       -- v0.47 (schema 10): „Aparati” – stainers and other devices
+    id      INTEGER PRIMARY KEY AUTOINCREMENT,
+    name    TEXT NOT NULL,                     -- unique among the active devices (checked in Python: č š ž)
+    kind    TEXT NOT NULL DEFAULT 'stainer',   -- stainer (bojer) | other
+    model   TEXT,                              -- model / serijski broj
+    note    TEXT,                              -- napomena
+    active  INTEGER NOT NULL DEFAULT 1         -- 0 = off the list; a device ever used on an order is never deleted
+);
 """
 
 # Columns that a database made by v0.34 (schema 7) does not have yet: (table, column, type).
@@ -179,6 +187,20 @@ V8_COLUMNS = (
     ("lab_orders", "corrected_at", "TEXT"),
     ("lab_orders", "result_before", "TEXT"),
 )
+# v0.47 (schema 10): the stainer an IHC order was done on. stainer_id while the card is in work; at „Završeno i
+# predato” the device's name is copied to stainer (like klon and lot), so the register keeps it whatever happens
+# to the device later. On an antibody line the same two columns are an override of the order's stainer (NULL =
+# the order's).
+V10_COLUMNS = (
+    ("lab_orders", "stainer_id", "INTEGER"),
+    ("lab_orders", "stainer", "TEXT"),
+    ("lab_order_antibodies", "stainer_id", "INTEGER"),
+    ("lab_order_antibodies", "stainer", "TEXT"),
+)
+DEVICE_KINDS = {"stainer": "Bojer", "other": "Drugo"}
+MAX_DEVICE_TEXT = 120         # naziv, model / serijski broj
+MAX_DEVICE_NOTE = 500
+STAINER_ACTION = "bojer"      # the lab_log row of a change of the stainer of an order
 
 
 class LabError(Exception):
@@ -385,6 +407,25 @@ def _result_text(text) -> str:
     if len(v) > MAX_RESULT:
         raise LabError(f"Rezultat može da ima najviše {MAX_RESULT} znakova (upisano je {len(v)}). Upišite ga ukratko.")
     return v
+
+
+def stainer_text(order) -> str:
+    """The stainer of an IHC order in one line: „Bond III-1”, with the antibody lines done on another one
+    after it – „Bond III-1; CD20, CD3: Benchmark”. Empty when nothing is written down."""
+    main = order.get("stainer_name") or ""
+    other: dict[str, list[str]] = {}
+    for a in order.get("antibodies") or []:
+        name = a.get("stainer_name") or ""
+        if name and name != main:
+            other.setdefault(name, []).append(a["name"])
+    parts = [main] if main else []
+    parts += [f"{', '.join(names)}: {device}" for device, names in other.items()]
+    return "; ".join(parts)
+
+
+def antibody_stainer(order, antibody) -> str:
+    """The stainer one antibody line of the order was done on: its own, else the order's."""
+    return antibody.get("stainer_name") or order.get("stainer_name") or ""
 
 
 def status_text(order) -> str:
@@ -616,7 +657,7 @@ class Lab:
     def create_tables(self, seed: bool = False) -> None:
         """Makes the tables of a new database and brings the tables of an older one (schema 7) up to date."""
         self.conn.executescript(SCHEMA)
-        for table, column, kind in V8_COLUMNS:
+        for table, column, kind in V8_COLUMNS + V10_COLUMNS:
             if column not in {r[1] for r in self.conn.execute(f"PRAGMA table_info({table})")}:
                 self.conn.execute(f"ALTER TABLE {table} ADD COLUMN {column} {kind}")
         self.conn.commit()
@@ -761,6 +802,163 @@ class Lab:
             self.conn.execute("DELETE FROM lab_sendout_lists WHERE id=?", (item_id,))
             self._log(None, "odredište uklonjeno" if r["kind"] == "dest" else "tražena analiza uklonjena", user,
                       f"{LABS[r['lab']]}: {r['name']}")
+
+    # ---------------------------------------------------------------- devices („Aparati”, v0.47)
+    def devices(self, kind: str | None = None, active_only: bool = True) -> list[dict]:
+        """The devices of the laboratories; kind stainer → the stainers (bojeri) an IHC order can be done on."""
+        where, args = [], []
+        if active_only:
+            where.append("active=1")
+        if kind in DEVICE_KINDS:
+            where.append("kind=?")
+            args.append(kind)
+        rows = [dict(r) for r in self.conn.execute(
+            "SELECT * FROM lab_devices" + (" WHERE " + " AND ".join(where) if where else ""), args)]
+        for r in rows:
+            r["used"] = self._device_used(r["id"])
+        return sorted(rows, key=lambda d: (not d["active"], d["kind"] != "stainer", natural_key(d["name"])))
+
+    def device(self, device_id) -> dict | None:
+        r = self.conn.execute("SELECT * FROM lab_devices WHERE id=?", (device_id,)).fetchone()
+        return dict(r) if r else None
+
+    def _device_used(self, device_id: int) -> bool:
+        return bool(self.conn.execute(
+            "SELECT 1 FROM lab_orders WHERE stainer_id=? UNION ALL SELECT 1 FROM lab_order_antibodies"
+            " WHERE stainer_id=? LIMIT 1", (device_id, device_id)).fetchone())
+
+    def _device_fields(self, name, kind, model, note) -> tuple:
+        name = _line(name, "Naziv aparata", MAX_DEVICE_TEXT)
+        if not name:
+            raise LabError("Upišite naziv aparata.")
+        if kind not in DEVICE_KINDS:
+            raise LabError("Izaberite vrstu aparata.")
+        model = _line(model, "Model / serijski broj", MAX_DEVICE_TEXT) or None
+        note = " ".join(str(note or "").split())
+        if len(note) > MAX_DEVICE_NOTE:
+            raise LabError(f"Napomena je duža od {MAX_DEVICE_NOTE} znakova.")
+        return name, kind, model, note or None
+
+    def _same_active(self, name: str, but: int | None = None) -> str | None:
+        """The name of an active device that has this name (letter case aside), other than `but`."""
+        return next((r["name"] for r in self.conn.execute("SELECT id, name FROM lab_devices WHERE active=1")
+                     if r["id"] != but and r["name"].casefold() == name.casefold()), None)
+
+    def add_device(self, name: str, kind: str = "stainer", model: str = "", note: str = "", user=None) -> int:
+        """A technician (or the administrator) puts a stainer or another device on the list."""
+        self._need(user, "lab_catalog")
+        name, kind, model, note = self._device_fields(name, kind, model, note)
+        same = self._same_active(name)
+        if same:
+            raise LabError(f"Aparat „{same}” je već na spisku.")
+        with self.conn:
+            cur = self.conn.execute("INSERT INTO lab_devices (name, kind, model, note) VALUES (?,?,?,?)",
+                                    (name, kind, model, note))
+            self._log(None, "aparat dodat", user, f"{DEVICE_KINDS[kind]}: {name}")
+        return cur.lastrowid
+
+    def edit_device(self, device_id: int, name: str, kind: str = "stainer", model: str = "", note: str = "",
+                    user=None) -> None:
+        """Naziv, vrsta, model / serijski broj and napomena. Finished orders keep the name the device had when
+        they were finished; a device used on an order stays a stainer, so that those orders keep it."""
+        self._need(user, "lab_catalog")
+        d = self.device(device_id)
+        if d is None:
+            raise LabError("Aparat više ne postoji.")
+        name, kind, model, note = self._device_fields(name, kind, model, note)
+        if d["active"]:
+            same = self._same_active(name, but=device_id)
+            if same:
+                raise LabError(f"Aparat „{same}” je već na spisku.")
+        if kind != d["kind"] and d["kind"] == "stainer" and self._device_used(device_id):
+            raise LabError("Na ovom bojeru su rađene narudžbenice, pa ostaje bojer.")
+        with self.conn:
+            self.conn.execute("UPDATE lab_devices SET name=?, kind=?, model=?, note=? WHERE id=?",
+                              (name, kind, model, note, device_id))
+            self._log(None, "aparat izmenjen", user,
+                      f"{DEVICE_KINDS[kind]}: {name}" + (f" (ranije „{d['name']}”)" if name != d["name"] else ""))
+
+    def set_device_active(self, device_id: int, active: bool, user=None) -> None:
+        """Off the list (deactivated) or back on it. A device off the list is no longer offered on the cards;
+        the orders done on it keep it."""
+        self._need(user, "lab_catalog")
+        d = self.device(device_id)
+        if d is None:
+            raise LabError("Aparat više ne postoji.")
+        if active and not d["active"]:
+            same = self._same_active(d["name"])
+            if same:
+                raise LabError(f"Na spisku je već aparat „{same}”. Preimenujte jedan od njih.")
+        with self.conn:
+            cur = self.conn.execute("UPDATE lab_devices SET active=? WHERE id=? AND active!=?",
+                                    (int(active), device_id, int(active)))
+            if cur.rowcount:
+                self._log(None, "aparat vraćen na spisak" if active else "aparat uklonjen sa spiska", user,
+                          f"{DEVICE_KINDS.get(d['kind'], d['kind'])}: {d['name']}")
+
+    def remove_device(self, device_id: int, user=None) -> str:
+        """„Ukloni sa spiska”: a device that was never used on an order is deleted; one that was used is only
+        deactivated, so that the orders done on it stay readable. Returns "deleted" or "deactivated"."""
+        self._need(user, "lab_catalog")
+        d = self.device(device_id)
+        if d is None:
+            return "deleted"                        # a colleague removed it a moment ago
+        if self._device_used(device_id):
+            self.set_device_active(device_id, False, user)
+            return "deactivated"
+        with self.conn:
+            self.conn.execute("DELETE FROM lab_devices WHERE id=?", (device_id,))
+            self._log(None, "aparat obrisan", user, f"{DEVICE_KINDS.get(d['kind'], d['kind'])}: {d['name']}")
+        return "deleted"
+
+    # ---------------------------------------------------------------- the stainer of an IHC order in work
+    def set_stainer(self, order_id: int, user, stainer_id=None, lines: dict | None = None,
+                    seen: dict | None = None) -> None:
+        """The stainer an IHC order in „U radu” is done on: stainer_id for the whole order (None = not written
+        down) and, for an order split across machines, lines {n: stainer_id or None} – an antibody line done on
+        another stainer (None or the order's own = the order's). Changeable while the card is in work; it is
+        frozen with the rest at „Završeno i predato”. Never needed to finish."""
+        o = self._mine(order_id, user)
+        if o["kind"] != "antibodies":
+            raise LabError("Bojer se upisuje samo za imunohistohemiju.")
+        if o["status"] != "working":
+            raise LabConflict(self._changed(order_id))
+        lines = {int(n): v for n, v in (lines or {}).items()}
+        stainers = {d["id"]: d for d in self.devices("stainer", active_only=False)}
+        known = {a["n"]: a for a in o["antibodies"]}
+
+        def check(device_id, now_id=None):
+            if device_id in (None, ""):
+                return None
+            d = stainers.get(int(device_id))
+            if d is None:
+                raise LabError("Izabrani bojer više nije na spisku aparata.")
+            if not d["active"] and d["id"] != now_id:     # what is already written down may stay
+                raise LabError(f"Bojer „{d['name']}” je uklonjen sa spiska aparata.")
+            return d["id"]
+        main = check(stainer_id, o.get("stainer_id"))
+        per: dict[int, int | None] = {}
+        for n, v in lines.items():
+            if n not in known:
+                raise LabError("Narudžbenica je u međuvremenu promenjena. Pogledajte je ponovo.")
+            v = check(v, known[n].get("stainer_id"))
+            per[n] = None if v == main else v
+        for n, a in known.items():
+            per.setdefault(n, None if a.get("stainer_id") == main else a.get("stainer_id"))
+        held, held_args = self._held(seen)
+        with self.conn:
+            cur = self.conn.execute(
+                f"UPDATE lab_orders SET stainer_id=?, rev=rev+1 WHERE id=? AND status='working'{held}",
+                (main, order_id, *held_args))
+            if cur.rowcount == 0:
+                raise LabConflict(self._changed(order_id))
+            self.conn.executemany("UPDATE lab_order_antibodies SET stainer_id=? WHERE order_id=? AND n=?",
+                                  [(v, order_id, n) for n, v in per.items()])
+            names = {i: d["name"] for i, d in stainers.items()}
+            shown = {"stainer_name": names.get(main, ""),
+                     "antibodies": [{"name": known[n]["name"], "stainer_name": names.get(v, "")}
+                                    for n, v in sorted(per.items())]}
+            self._log(order_id, STAINER_ACTION, user, stainer_text(shown) or "uklonjen")
 
     # ---------------------------------------------------------------- antibodies (Imunolab)
     def antibodies(self, active_only: bool = True) -> list[dict]:
@@ -1356,10 +1554,11 @@ class Lab:
         with self.conn:
             cur = self.conn.execute(
                 "UPDATE lab_orders SET status='ordered', taken_by=NULL, taken_name=NULL, taken_at=NULL,"
-                " eta_kind=NULL, eta_round=NULL, eta_date=NULL, eta_time=NULL, sent_on=NULL, rev=rev+1"
-                f" WHERE id=? AND status='working'{held}", (order_id, *held_args))
+                " eta_kind=NULL, eta_round=NULL, eta_date=NULL, eta_time=NULL, sent_on=NULL, stainer_id=NULL,"
+                f" rev=rev+1 WHERE id=? AND status='working'{held}", (order_id, *held_args))
             if cur.rowcount == 0:
                 raise LabConflict(self._changed(order_id))
+            self.conn.execute("UPDATE lab_order_antibodies SET stainer_id=NULL WHERE order_id=?", (order_id,))
             self._log(order_id, "vraćeno u naručene", user)
 
     def finish(self, order_id: int, user, seen: dict | None = None) -> None:
@@ -1378,8 +1577,11 @@ class Lab:
             self.conn.execute(
                 "UPDATE lab_order_antibodies SET"
                 " clone=(SELECT a.clone FROM lab_antibodies a WHERE a.id=lab_order_antibodies.antibody_id),"
-                " lot=(SELECT a.lot FROM lab_antibodies a WHERE a.id=lab_order_antibodies.antibody_id)"
+                " lot=(SELECT a.lot FROM lab_antibodies a WHERE a.id=lab_order_antibodies.antibody_id),"
+                " stainer=(SELECT d.name FROM lab_devices d WHERE d.id=lab_order_antibodies.stainer_id)"
                 " WHERE order_id=?", (order_id,))
+            self.conn.execute("UPDATE lab_orders SET stainer=(SELECT d.name FROM lab_devices d WHERE"
+                              " d.id=lab_orders.stainer_id) WHERE id=?", (order_id,))
             self._log(order_id, "završeno i predato", user)
 
     def impossible(self, order_id: int, user, reason: str, seen: dict | None = None) -> None:
@@ -1507,7 +1709,8 @@ class Lab:
             for i in range(0, len(ids), 500):
                 part = ids[i:i + 500]
                 for a in self.conn.execute(
-                        "SELECT order_id, n, antibody_id, name, clone, lot FROM lab_order_antibodies WHERE order_id IN"
+                        "SELECT order_id, n, antibody_id, name, clone, lot, stainer_id, stainer FROM lab_order_antibodies"
+                        " WHERE order_id IN"
                         f" ({','.join('?' * len(part))}) ORDER BY order_id, n", part):
                     abs_.setdefault(a["order_id"], []).append(dict(a))
             expired: dict[int, list] = {}
@@ -1520,9 +1723,13 @@ class Lab:
                         expired[e["order_id"]] = [list(x) for x in json.loads(e["detail"] or "[]")]
                     except (ValueError, TypeError):
                         pass
+            devices = {d["id"]: d["name"] for d in self.conn.execute("SELECT id, name FROM lab_devices")}
             for r in rows:
                 r["antibodies"] = abs_.get(r["id"], [])
                 r["expired"] = expired.get(r["id"], [])
+                r["stainer_name"] = r.get("stainer") or devices.get(r.get("stainer_id"), "")
+                for a in r["antibodies"]:
+                    a["stainer_name"] = a.get("stainer") or devices.get(a.get("stainer_id"), "")
         return rows
 
     def get(self, order_id: int) -> dict | None:
@@ -1638,7 +1845,7 @@ class Lab:
                   + [s["name"] + (f" ({LABS[s['lab']]})" if names.count(s["name"].casefold()) > 1 else "")
                      for s in services]
                   + ["Naručeno", "Naručio", "Predložio", "Slanje", "Laboratorija", "Preuzeo", "Preuzeto", "Predviđeno",
-                     "Završio", "Završeno i predato", "Stanje", "Razlog", "Zatvorio", "Zatvoreno"]
+                     "Bojer", "Završio", "Završeno i predato", "Stanje", "Razlog", "Zatvorio", "Zatvoreno"]
                   + list(SENDOUT_COLUMNS) + [a["name"] for a in antibodies] + extra)
         rows = []
         for o in orders:
@@ -1657,7 +1864,8 @@ class Lab:
                     cells.append(1)
             cells += [_dt(o["ordered_at"]), o["ordered_name"] or "", o["proposed_name"] or "",
                       "elektronski i odštampano" if o["printed_at"] else "elektronski", LABS.get(o["lab"], o["lab"]),
-                      o["taken_name"] or "", _dt(o["taken_at"]), eta_text(o, relative=False), o["done_name"] or "",
+                      o["taken_name"] or "", _dt(o["taken_at"]), eta_text(o, relative=False),
+                      stainer_text(o) if o["kind"] == "antibodies" else "", o["done_name"] or "",
                       _dt(o["done_at"]), status_text(o), o["reason"] or "",
                       o["closed_name"] or "", _dt(o["closed_at"]),       # nije moguće / otkazano: who and when
                       o["dest"] or "", MATERIAL.get(o["material"] or "", ""), o["request"] or "",   # send-outs
@@ -1680,11 +1888,16 @@ class Lab:
         if date_to:
             where.append("substr(o.ordered_at, 1, 10) <= ?")
             args.append(date_to)
-        header = ["PH broj", "ID pacijenta", "Kalup", "Antitelo", "Klon", "Lot", "Završeno i predato", "Stanje"]
+        header = ["PH broj", "ID pacijenta", "Kalup", "Antitelo", "Klon", "Lot", "Bojer", "Završeno i predato",
+                  "Stanje"]
+        # the stainer of the line: its own (an order split across machines), else the order's – the name copied
+        # at „Završeno i predato”, or the device's present name while the card is in work
         rows = [[r["case_number"], r["patient_id"] or "", r["block"] or "", r["name"], r["clone"] or "",
-                 r["lot"] or "", _dt(r["done_at"]), STATUS.get(r["status"], r["status"])]       # never a send-out
-                for r in self.conn.execute(
-                    "SELECT o.case_number, o.patient_id, o.block, o.done_at, o.status, a.name, a.clone, a.lot"
+                 r["lot"] or "", r["stainer"] or "", _dt(r["done_at"]), STATUS.get(r["status"], r["status"])]
+                for r in self.conn.execute(                                                 # never a send-out
+                    "SELECT o.case_number, o.patient_id, o.block, o.done_at, o.status, a.name, a.clone, a.lot,"
+                    " COALESCE(a.stainer, (SELECT d.name FROM lab_devices d WHERE d.id = a.stainer_id),"
+                    " o.stainer, (SELECT d.name FROM lab_devices d WHERE d.id = o.stainer_id)) AS stainer"
                     " FROM lab_order_antibodies a JOIN lab_orders o ON o.id = a.order_id"
                     f" WHERE {' AND '.join(where)} ORDER BY o.ordered_at, o.id, a.n", args)]
         return header, rows

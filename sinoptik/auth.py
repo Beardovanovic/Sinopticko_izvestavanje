@@ -114,6 +114,9 @@ UI_OPTIONS = {
     # dialogs
     "reread_labels": ("manage",),             # Fotografije/Sken → „Pročitaj ponovo sve nalepnice…”
     "lab_confirm": ("lab_order",),            # overview of orders → „Potvrdi i pošalji”, „Odbij”
+    # laboratory board (v0.47)
+    "lab_devices": ("lab_catalog",),          # „Aparati…”: stainers and other devices
+    "lab_stainer": ("lab_work",),             # „Bojer…” on an IHC card in „U radu”
 }
 
 
