@@ -22,6 +22,12 @@ git switch -c moja-grana origin/release/v0.5
 - Baza prelazi na šemu 10 (tabela aparata i bojer uz narudžbenicu i antitela); pre prelaska se pravi kopija baze.
   Svi računari moraju da pređu na ovu verziju zajedno.
 
+## v0.46.1 — Lekar na specijalizaciji ne štampa (2026-11-27)
+
+- **Lekar na specijalizaciji** više ne štampa ništa: nema dugme **Štampa ▾** (makroskopski opis), a štampa
+  makroskopskog opisa i papirne narudžbenice laboratorije ga odbija i kad bi se otvorila na drugi način.
+  Patolog, tehničar i administrator štampaju kao do sada. „Kopiraj izveštaj” ostaje. Baza se ne menja (šema 9).
+
 ## v0.46.0 — Antitelo kome je istekao rok može da se naruči, uz upozorenje (2026-11-27)
 
 - **Istekao rok više ne blokira narudžbenicu**: antitelo kome je istekao rok lota ostaje u spisku, može da se

@@ -80,7 +80,10 @@ PERMISSIONS = {
     # labels and codes (v0.44): cassette labels, slide labels and the case code (bar code / QR) are printed only
     # by the laboratory technician and the administrator; the A4 gross sheet of others is printed without the code
     "print_labels": {"admin", "technician"},
+    # printing (v0.46.1, Bojan 27 Nov 2026): the resident prints nothing – no gross sheet, no laboratory order
+    "print": {"admin", "pathologist", "technician"},
 }
+PRINT_REFUSED = "Lekar na specijalizaciji ne štampa. Štampa patolog (ili tehničar, administrator)."
 # What each level sees (v0.45): an option of the windows -> the permissions of which any one lets the user use it.
 # An option the level can never use is hidden (not greyed out); one the level may use but not in the present state
 # (no case open, the report signed, ...) stays visible and disabled. The functions and CaseDB check the same
@@ -103,6 +106,7 @@ UI_OPTIONS = {
     "delete": ("delete",),
     "labels": ("print_labels",),
     "case_code": ("print_labels",),
+    "print": ("print",),                      # the whole „Štampa ▾” button (v0.46.1)
     "lab": ("lab_order", "lab_propose"),
     "lab_board": ("lab_work",),
     "lab_registry": ("lab_registry",),
@@ -202,6 +206,11 @@ def may_print_labels(user: User | None) -> bool:
     """Cassette labels, slide labels and the case code (v0.44): the technician and the administrator. No users at
     all (tests, single-user use without sign-in): allowed, as every other action."""
     return user is None or user.can("print_labels")
+
+
+def may_print(user: User | None) -> bool:
+    """Any printing (v0.46.1): not the resident. No users at all: allowed, as every other action."""
+    return user is None or user.can("print")
 
 
 def opens_case(user: User | None, case) -> bool:
