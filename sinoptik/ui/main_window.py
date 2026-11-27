@@ -39,6 +39,8 @@ from .lab_results import IhcSection, ihc_ready
 from .. import ihc as IHC
 from . import wording as wording_ui
 from . import dictation_learning as dictation_ui
+from . import live as live_ui
+from .. import workplace
 from . import update_ui
 
 STATUS_LABEL = {"draft": "nacrt", "final": "finalizovan"}
@@ -153,6 +155,8 @@ class MainWindow(QMainWindow):
         self._heartbeat_timer = QTimer(self, interval=60_000)
         self._heartbeat_timer.timeout.connect(self._heartbeat)
         self._heartbeat_timer.start()
+        # v0.52: every 15 s (Administrator setting) what changed in the shared database is redrawn
+        self.live = live_ui.attach(self)
         # a USB scanner in keyboard mode reading a case code opens the case (v0.42)
         self.scan_filter = casecode_ui.ensure_scan_filter()      # one for the program, opens in the active window
 
@@ -263,6 +267,7 @@ class MainWindow(QMainWindow):
         self.a_database = smenu.addAction("Baza podataka…", self.show_database)
         self.a_publish = smenu.addAction("Objavi verziju za sve računare…", lambda: update_ui.show_publish(self))  # v0.54
         self.a_users = smenu.addAction("Korisnici…", self.show_users)
+        self.a_workplaces = smenu.addAction("Radna mesta računara…", self.show_workplaces)     # v0.52
         smenu.addSeparator()
         smenu.addAction("Provera i dijagnostika…", self.show_diagnostics)
         smenu.addAction("Poređenje modela za diktiranje…", self.show_dictation_compare)
@@ -295,6 +300,7 @@ class MainWindow(QMainWindow):
             "lab": [self.a_lab], "lab_board": [self.a_lab_board], "lab_registry": [self.a_lab_registry],
             "settings": [self.a_settings], "users": [self.a_users], "database": [self.a_database, self.a_publish],
             "dictation_learning": [self.a_dict_learning],
+            "indexing": [self.a_index], "workplaces": [self.a_workplaces],                  # v0.52
         }
 
     def _build_ui(self):
@@ -339,6 +345,7 @@ class MainWindow(QMainWindow):
         self.photo_title = QLabel("<b>Fotografije</b>")
         pl.addWidget(self.photo_title)
         pl.addWidget(self.photo_panel, 1)
+        self.photo_box = pbox
         self.left_split = QSplitter(Qt.Vertical)
         self.left_split.addWidget(left)
         self.left_split.addWidget(pbox)
@@ -448,6 +455,8 @@ class MainWindow(QMainWindow):
         self.banner = _BannerProxy(self.banner, self.banner_box)
         self.banner.hide()
         cl.addWidget(self.banner_box)
+        self.live_notice = live_ui.Notice()        # v0.52: a colleague saved the open case meanwhile
+        cl.addWidget(self.live_notice)
         # form (top) + explanatory notes (bottom half, opened on demand)
         self.center_split = QSplitter(Qt.Vertical)
         holder = QWidget()
@@ -540,6 +549,7 @@ class MainWindow(QMainWindow):
         self.slide_title = QLabel("<b>Preparati</b>")
         sl.addWidget(self.slide_title)
         sl.addWidget(self.slide_panel, 1)
+        self.slide_box = sbox
         self.right_split = QSplitter(Qt.Vertical)
         self.right_split.addWidget(right)
         self.right_split.addWidget(sbox)
@@ -659,8 +669,8 @@ class MainWindow(QMainWindow):
         self.frozen_box.setVisible(on)
         for w in (self.f_protocol, self.f_search, self.l_protocol):
             w.setVisible(not on or not has_gross)        # a protocol without Makroskopski opis can still be changed
-        for w in (self.f_view, self.l_view):
-            w.setVisible(not on)
+        for w in (self.f_view, self.l_view):           # v0.52: the Grossing PC shows the Makroskopski opis only
+            w.setVisible(not on and not workplace.gross_view_only(self.user))
         self.a_report_btn.setVisible(not on and self.shows("report_view"))
         self.a_suggest.setVisible(not on and self.shows("suggest"))
         if self.lab_panel is not None:
@@ -844,6 +854,7 @@ class MainWindow(QMainWindow):
         self.form.dictationCaptured.connect(lambda item_id, d: dictation_ui.on_captured(self, item_id, d))   # v0.51
         self.form.trainRequested.connect(lambda: dictation_ui.open_training(self))
         self.form.set_training_visible(dictation_ui.DictationBar.TRAIN_VISIBLE)
+        self.form.set_dictation_visible(self.shows("dictation"))     # v0.52: only where the PC dictates
         self.note_panel.set_protocol(self.protocol, self.settings.value("cap_folder", ""))
         self.note_panel.hide()
         self._sync_ext_menu()
@@ -873,6 +884,9 @@ class MainWindow(QMainWindow):
         for panel in (self.photo_panel, self.slide_panel):        # folders are set by the administrator (v0.33)
             panel.can_configure = self.shows("folders")
             panel.folder_btn.setVisible(self.shows("folders"))
+        self.photo_box.setVisible(self.shows("photos"))           # v0.52: what the workplace of the PC offers
+        if not self.grossing:
+            self.slide_box.setVisible(self.shows("slides"))
         self.print_btn.setToolTip(
             "Makroskopski opis sa kodom slučaja za papir koji ide uz preparate, ili samo kod slučaja"
             if self.shows("case_code") else
@@ -889,6 +903,7 @@ class MainWindow(QMainWindow):
         dictation_ui.on_login(self)                # v0.51: the user's words, corrections and own dictation model
         if self.form is not None:
             self.form.set_wording_visible(self.shows("wording"))
+            self.form.set_dictation_visible(self.shows("dictation"))
             self._apply_frozen_mode()
             self._apply_status()
 
@@ -1074,7 +1089,8 @@ class MainWindow(QMainWindow):
             self.statusBar().showMessage("Ovaj protokol nema makroskopski opis – izaberite protokol resekcije ili "
                                          "biopsije.", 8000)
             return
-        gross_view = (self.grossing or self.f_view.currentData() == "gross") and gross.applies(self.protocol)
+        gross_view = ((self.grossing or workplace.gross_view_only(self.user) or self.f_view.currentData() == "gross")
+                      and gross.applies(self.protocol))
         self.form.set_filter(gross.gross_ids(self.protocol) if gross_view else None)
 
     def _meta_changed(self):
@@ -1130,6 +1146,7 @@ class MainWindow(QMainWindow):
             return
         self._drop_lock()
         dictation_ui.leave_case(self)                  # v0.51: dictations of a case that was never saved
+        live_ui.case_opened(self)
         self.case_id, self.status, self.answers = None, "draft", self._default_answers()
         self.case_row = {}
         if self.user is not None:          # a pathologist's new case is his own; a resident picks the pathologist
@@ -1822,6 +1839,9 @@ class MainWindow(QMainWindow):
     # ------------------------------------------------------------ case list
     def refresh_case_list(self):
         from ..frozen import list_label
+        bar = self.case_list.verticalScrollBar()
+        top = bar.value()                              # v0.52: a live refresh keeps the user's place in the list
+        self.case_list.setUpdatesEnabled(False)
         self.case_list.clear()
         locks = self.db.locks()
         for c in self.db.quick_search(self.search.text(), user=self.user):     # own cases; administrator: all
@@ -1839,6 +1859,8 @@ class MainWindow(QMainWindow):
             self.case_list.addItem(li)
             if c["id"] == self.case_id:
                 li.setSelected(True)
+        bar.setValue(min(top, bar.maximum()))
+        self.case_list.setUpdatesEnabled(True)
 
     def _open_from_list(self, li):
         cid = li.data(Qt.UserRole)
@@ -1858,6 +1880,7 @@ class MainWindow(QMainWindow):
             QMessageBox.critical(self, "Greška", f"Protokol {c['protocol_id']} nije dostupan.")
             return
         self._drop_lock()
+        live_ui.case_opened(self)
         same_case = cid == self.case_id
         if not same_case:
             dictation_ui.leave_case(self)              # v0.51
@@ -2056,7 +2079,7 @@ class MainWindow(QMainWindow):
         self.has_lock = False
         self.lock_holder = None
 
-    def _heartbeat(self):
+    def _heartbeat(self, refresh_list: bool = True):
         try:
             if self.has_lock and not self.db.heartbeat(self.case_id, self.user):
                 self.has_lock = False
@@ -2070,7 +2093,7 @@ class MainWindow(QMainWindow):
                 if self.db.lock_holder(self.case_id, self.user) is None:     # colleague finished
                     if not self.dirty:
                         self.open_case(self.case_id)
-            if not self.search.hasFocus():
+            if refresh_list and not self.search.hasFocus():
                 self.refresh_case_list()
         except Exception as e:  # noqa: BLE001 - network hiccup: try again next minute
             self.statusBar().showMessage(f"Baza trenutno nije dostupna: {e}", 30_000)
@@ -2127,6 +2150,14 @@ class MainWindow(QMainWindow):
     def change_password(self):
         if ChangePasswordDialog(self.db.users, self.user, self).exec():
             self.statusBar().showMessage("Lozinka je promenjena.", 4000)
+
+    def show_workplaces(self):
+        """v0.52: the workplace role of every PC, the PCs that run Sinoptik now and the refresh interval."""
+        if self.user is None or not self.user.can("manage"):
+            return
+        from .workplace import WorkplacesDialog
+        WorkplacesDialog(self.db, self.user, self).exec()
+        self.live.apply_interval()
 
     def show_users(self):
         if self.user is not None and self.user.can("manage"):

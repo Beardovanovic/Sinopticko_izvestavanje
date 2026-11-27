@@ -471,8 +471,23 @@ class UpdateWatcher(QObject):
         self.restarting = False
         self.timer = QTimer(self, interval=interval_ms)
         self.timer.timeout.connect(self.check)
+        self.live = None
         if start and (self.folder is not None or db is not None):
-            self.timer.start()
+            try:                                  # v0.52: the program's live refresh tick (Administrator's interval)
+                from . import live as live_ui
+                self.live = live_ui.shared(db)
+                self.live.timer.timeout.connect(self.check)
+            except Exception:  # noqa: BLE001 - no live refresh: an own 15 s timer
+                self.live = None
+                self.timer.start()
+
+    def _state(self, text: str | None) -> None:
+        """What the Administrator sees for this PC (Objavi verziju…, Radna mesta)."""
+        try:
+            from .. import workplace
+            workplace.set_state(self.db.conn, text)
+        except Exception:  # noqa: BLE001 - only information
+            pass
 
     def _read(self):
         if self.folder is None:
@@ -503,6 +518,8 @@ class UpdateWatcher(QObject):
                 self.forced_dialog is not None or self.polite_widget is not None):
             return n
         self.notice = n
+        self._state(f"čeka prelazak na {n.version}" + (" (prinudno)" if n.forced else " (pri sledećem pokretanju)")
+                    if n.version else "čeka ponovno pokretanje (baza je novija)")
         if n.forced:
             self._hide_polite()
             if self.forced_dialog is None:
@@ -546,6 +563,8 @@ class UpdateWatcher(QObject):
     def restart(self, spawn=restart_program) -> bool:
         """Drafts, a new start through the starter, then this program ends (no window may ask questions)."""
         self.restarting = True
+        self._state(f"ponovo se pokreće za verziju {self.notice.version}" if self.notice and self.notice.version
+                    else "ponovo se pokreće")
         app = QApplication.instance()
         try:
             n = keep_drafts(self.ddir)
@@ -576,6 +595,7 @@ def after_start(win, db, user, cfg, ddir: Path) -> UpdateWatcher:
     """After the sign-in: drafts back, the 15 s check, and for an Administrator the offer to publish."""
     restore_drafts(win, ddir)
     watcher = UpdateWatcher(win, db, cfg, ddir)
+    watcher._state(None)                          # this PC runs the version it should
     win._update_watcher = watcher
     if user is not None and user.can("manage"):
         QTimer.singleShot(2500, lambda: offer_publish(win, db, cfg))
@@ -621,6 +641,10 @@ class PublishDialog(QDialog):
         self.info.setWordWrap(True)
         self.info.setTextInteractionFlags(Qt.TextSelectableByMouse)
         lay.addWidget(self.info)
+        self.pcs_label = QLabel()
+        self.pcs_label.setWordWrap(True)
+        self.pcs_label.setTextInteractionFlags(Qt.TextSelectableByMouse)
+        lay.addWidget(self.pcs_label)
         frow = QHBoxLayout()
         self.folder_label = QLabel()
         self.folder_label.setWordWrap(True)
@@ -680,6 +704,7 @@ class PublishDialog(QDialog):
         else:
             lines.append(err or "Nijedna verzija još nije objavljena.")
         self.info.setText("\n".join(lines))
+        self.pcs_label.setText(pcs_text(self.db, m.version if m else None))
         self.folder_label.setText(f"Folder za ažuriranje: {self.folder}" if self.folder else
                                   "Folder za ažuriranje nije podešen (baza je samo na ovom računaru).")
         ok_back = update.can_go_back(m, self.schema)
@@ -775,6 +800,26 @@ class PublishDialog(QDialog):
         _log(f"Ažuriranje: vraćena verzija {nm.version}")
         QMessageBox.information(self, "Vrati prethodnu verziju", f"Objavljena je verzija {nm.version}.")
         self.refresh()
+
+
+def pcs_text(db, published: str | None) -> str:
+    """v0.52 workplaces: which PC runs which version (the Administrator sees who has not updated yet)."""
+    try:
+        from .. import workplace
+        rows = workplace.pcs(db.conn)
+    except Exception:  # noqa: BLE001 - older database or no access: nothing to show
+        return ""
+    if not rows:
+        return ""
+    out = ["Računari:"]
+    for r in rows:
+        v = r.get("version") or "?"
+        mark = "" if not published or v == published else "  ← nije na objavljenoj verziji"
+        seen = (r.get("last_seen") or "").replace("T", " ")[:16]
+        status = "uključen" if r.get("online") else f"isključen, poslednji put {seen or '?'} UTC"
+        state = f", {r['state']}" if r.get("state") else ""
+        out.append(f"  {r['host']} – {v} ({status}{state}){mark}")
+    return "\n".join(out)
 
 
 def show_publish(win) -> None:

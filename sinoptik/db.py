@@ -16,7 +16,7 @@ from pathlib import Path
 from . import casenum, storage
 from . import variables as V
 
-SCHEMA_VERSION = 14
+SCHEMA_VERSION = 15
 LOCK_STALE_SECONDS = 180       # a lock without heartbeat for 3 minutes is abandoned (crash, network loss)
 
 
@@ -312,6 +312,9 @@ class CaseDB:
             wording.rebuild(self.conn, self.protocols)
         from . import dictation_learn               # v0.51 (schema 14): per-user dictation learning
         dictation_learn.create(self.conn)
+        from . import live, workplace                # v0.52 (schema 15): role of each PC, change counters
+        workplace.create(self.conn)
+        live.create(self.conn)                       # last: its triggers need every table above
         if version < SCHEMA_VERSION:
             self.conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
             self.conn.commit()

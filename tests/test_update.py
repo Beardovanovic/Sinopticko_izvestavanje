@@ -763,3 +763,29 @@ def test_current_database_takes_no_lock(tmp_path, monkeypatch):
     CaseDB(p).conn.close()
     monkeypatch.setattr(dblock.UpgradeLock, "acquire", lambda self: pytest.fail("lock taken"))
     CaseDB(p).conn.close()
+
+
+def test_publish_dialog_lists_which_pc_runs_which_version(tmp_path, protocols, qapp):
+    from sinoptik import workplace
+    from sinoptik.ui import update_ui
+    db, users = _db(tmp_path, protocols)
+    workplace.seen(db.conn, "0.54.0", 15, users["pat"], host="PC-PATOLOG")
+    workplace.seen(db.conn, "0.53.0", 15, None, host="PC-LAB")
+    workplace.set_state(db.conn, "čeka prelazak na 0.54.0 (prinudno)", host="PC-LAB")
+    text = update_ui.pcs_text(db, "0.54.0")
+    assert "PC-PATOLOG – 0.54.0" in text and "PC-LAB – 0.53.0" in text and "čeka prelazak" in text
+    assert text.count("nije na objavljenoj verziji") == 1
+
+
+def test_watcher_follows_the_live_refresh_tick(windows, protocols, tmp_path, monkeypatch):
+    from sinoptik.ui import live as live_ui
+    from sinoptik.ui import update_ui
+    db, users = _db(tmp_path, protocols)
+    w = windows(db, users["pat"])
+    cfg = storage.Config(tmp_path / "c.db", source=tmp_path / "x.ini")
+    watcher = update_ui.UpdateWatcher(w, db, cfg, tmp_path)
+    assert watcher.live is live_ui.shared(db) and not watcher.timer.isActive()
+    calls = []
+    monkeypatch.setattr(update, "check", lambda *a, **k: calls.append(1))
+    watcher.live.timer.timeout.emit()
+    assert calls
