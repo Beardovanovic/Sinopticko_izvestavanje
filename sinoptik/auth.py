@@ -15,6 +15,12 @@ and writes the Makroskopski opis; nothing else of a report. Any case is opened b
 is „nedodeljen” (assigned_to = UNASSIGNED) and every pathologist and resident sees it until one takes it.
 CaseDB.save enforces the same limits (gross_change_error).
 
+Labels and codes (v0.44): cassette labels, slide labels and the case code are printed only by the technician and
+the administrator (print_labels, may_print_labels); the windows hide the actions and the print dialogs refuse too.
+
+What each level sees (v0.45): UI_OPTIONS maps every option of the windows to the permissions it needs; the windows
+show only what the level may use (ui_visible) and keep every check of the functions and the database.
+
 Passwords are stored only as salted scrypt hashes (Python standard library). At least 10 characters;
 5 wrong attempts lock the account for 5 minutes; new users and reset passwords must be changed at
 the first sign-in. Windows sign-in: a user linked to a Windows account is signed in without the
@@ -71,7 +77,54 @@ PERMISSIONS = {
     "gross_only": {"technician"},              # ... and nothing else of a report (CaseDB.save checks it)
     "gross_any_case": {"technician"},          # opens any case by its number or code, for the grossing
     "see_unassigned": {"pathologist", "resident"},   # sees the cases a technician left without a pathologist
+    # labels and codes (v0.44): cassette labels, slide labels and the case code (bar code / QR) are printed only
+    # by the laboratory technician and the administrator; the A4 gross sheet of others is printed without the code
+    "print_labels": {"admin", "technician"},
 }
+# What each level sees (v0.45): an option of the windows -> the permissions of which any one lets the user use it.
+# An option the level can never use is hidden (not greyed out); one the level may use but not in the present state
+# (no case open, the report signed, ...) stays visible and disabled. The functions and CaseDB check the same
+# permissions again, so hiding is never the only guard.
+UI_OPTIONS = {
+    # reporting window – toolbar
+    "new_case": ("edit", "gross_only"),       # the technician starts a case in the Makroskopija window (v0.43)
+    "save": ("edit", "gross_only"),
+    "finalize": ("finalize",),
+    "reopen": ("reopen", "reopen_own"),       # the pathologist: own signature, REOPEN_DAYS days (may_reopen)
+    "addendum": ("finalize",),                # a signed addendum is signed like a report
+    "history": ("read",),
+    "search": ("search",),
+    "suggest": ("edit",),
+    "report_view": ("edit",),                 # „Prikaz u izveštaju ▾”
+    "frozen": ("edit",),                      # the „Ex tempore” box
+    "copy": ("read",),
+    "export": ("export",),
+    "registry": ("registry",),
+    "delete": ("delete",),
+    "labels": ("print_labels",),
+    "case_code": ("print_labels",),
+    "lab": ("lab_order", "lab_propose"),
+    "lab_board": ("lab_work",),
+    "lab_registry": ("lab_registry",),
+    "settings": ("settings",),
+    "users": ("manage",),
+    "database": ("manage",),
+    "folders": ("settings",),                 # „Folder…” buttons of the photo and slide panels
+    "takeover": ("manage",),                  # „Preuzmi uređivanje” of a case locked by a colleague
+    # dialogs
+    "reread_labels": ("manage",),             # Fotografije/Sken → „Pročitaj ponovo sve nalepnice…”
+    "lab_confirm": ("lab_order",),            # overview of orders → „Potvrdi i pošalji”, „Odbij”
+}
+
+
+def ui_visible(user: User | None, option: str) -> bool:
+    """Whether the option is shown to the user at all (UI_OPTIONS). No users (tests, single-user use): all."""
+    if user is None:
+        return True
+    return any(user.can(p) for p in UI_OPTIONS[option])
+
+
+LABEL_PRINT_REFUSED = "Nalepnice kasetica i pločica i kod slučaja štampa samo laboratorijski tehničar (ili administrator)."
 OWNER_COLUMNS = ("created_by", "prepared_by", "finalized_by", "assigned_to")
 UNASSIGNED = "*nedodeljen*"   # cases.assigned_to of a technician's case without a pathologist (no user has it)
 UNASSIGNED_LABEL = "— nedodeljen (vidi svaki patolog) —"
@@ -140,6 +193,12 @@ def sees_case(user: User | None, case) -> bool:
     if user.can("see_unassigned") and _get(case, "assigned_to") == UNASSIGNED:
         return True
     return any(_get(case, c) == user.username for c in OWNER_COLUMNS)
+
+
+def may_print_labels(user: User | None) -> bool:
+    """Cassette labels, slide labels and the case code (v0.44): the technician and the administrator. No users at
+    all (tests, single-user use without sign-in): allowed, as every other action."""
+    return user is None or user.can("print_labels")
 
 
 def opens_case(user: User | None, case) -> bool:

@@ -149,8 +149,13 @@ zaključava (ili Ctrl+L); otvoreni slučaj ostaje kakav je.
 | Analize i antitela koje laboratorija nudi | da | ne | ne | svoja laboratorija (antitela: Imunolab) |
 | Evidencija laboratorije (Excel), štampači laboratorija | da | ne | ne | ne |
 
-Ono što nivo ne sme nije ni na njegovoj traci alata: patolog i lekar na specijalizaciji nemaju „Pretragu” ni
-„Podešavanja”, a lekar na specijalizaciji nema ni „Izvoz”. „Kopiraj izveštaj” imaju svi. Laboratorijski tehničar
+Ono što nivo ne sme nije ni na njegovoj traci alata (od v0.45 za sve opcije, iz jedne tabele prava): patolog i
+lekar na specijalizaciji nemaju „Pretragu” ni „Podešavanja”, a lekar na specijalizaciji nema ni „Izvoz”,
+„Finalizuj”, „Dodatak”, „Izmeni izveštaj”, „Obriši slučaj” ni „Potvrdi i pošalji”/„Odbij” u pregledu
+narudžbenica. „Pročitaj ponovo sve nalepnice…” vidi samo administrator. Opcija koju nivo sme da koristi, ali ne u
+ovom trenutku (npr. nijedan slučaj nije otvoren, izveštaj je potpisan, rok od 3 dana je istekao), ostaje vidljiva
+i siva. Prozor i dalje ne zavisi samo od skrivanja: svaka radnja i baza proveravaju pravo ponovo.
+„Kopiraj izveštaj” imaju svi. Laboratorijski tehničar
 posle prijave ne dobija prozor sa nalazima, nego tablu svoje laboratorije (vidi [Laboratorija](#laboratorija));
 nalog mu se vezuje za Imunolab, Histolab ili obe laboratorije. Od v0.43 na tabli ima „Makroskopija…” (Ctrl+M):
 prozor izveštavanja samo za makroskopski opis. Slučaj koji tehničar unese bez patologa je „nedodeljen” i vidi ga
@@ -238,7 +243,9 @@ izveštaja.
 ### Kod slučaja: štampa i skener
 
 **Štampa ▾ → Štampaj makroskopski opis…** štampa list sa makroskopskim opisom i kodom slučaja (papir koji ide uz
-preparate); **Štampaj kod slučaja…** štampa samo kod, jedan ili više na A4 za sečenje. Kod nosi samo broj slučaja
+preparate); **Štampaj kod slučaja…** štampa samo kod, jedan ili više na A4 za sečenje. Kod slučaja i nalepnice štampaju
+samo laboratorijski tehničar i administrator (v0.44); patolog i lekar na specijalizaciji dobijaju list
+makroskopskog opisa bez koda. Kod nosi samo broj slučaja
 (nnnnn/yy, za raspon prvi broj), sa brojem sitno ispod, i staje u 4 × 2 cm; dovoljni su običan papir i bilo koji
 štampač. Vrstu koda (bar kod ili QR kod) i mesto na listu bira administrator u **Podešavanja → Položaj koda na
 A4…** (polja od 1 cm, klik na gornji levi ugao koda; isto za sve računare i štampače; podrazumevano gore desno).
@@ -281,7 +288,8 @@ skeniran ili nije mogao da se skenira.
 
 ### Nalepnice za kasetice i pločice
 
-Dugme **Nalepnice** otvara prozor za broj slučaja koji je unet. Kartica „Kasetice” prima kalupe kao
+Dugme **Nalepnice** otvara prozor za broj slučaja koji je unet. Vide ga i štampaju samo laboratorijski tehničar
+(u prozoru Makroskopija…) i administrator (v0.44). Kartica „Kasetice” prima kalupe kao
 `1-5, 8, EXT1` (EXT su ex tempore kalupi), kartica „Pločice” tabelu: kalup, bojenje ili antitelo, broj pločica i
 napomenu (npr. nivo). Desno je pregled svih nalepnica.
 
