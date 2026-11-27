@@ -135,7 +135,7 @@ def test_allowed_levels_print(window, protocols, tmp_path, monkeypatch, role):
     d.close()
 
 
-@pytest.mark.parametrize("role,with_code", [("pathologist", False), ("resident", False), ("technician", True),
+@pytest.mark.parametrize("role,with_code", [("pathologist", False), ("technician", True),   # resident: v0.46.1 no print
                                             ("admin", True)])
 def test_gross_sheet_carries_the_code_only_for_technician_and_admin(window, protocols, tmp_path, monkeypatch,
                                                                     role, with_code):

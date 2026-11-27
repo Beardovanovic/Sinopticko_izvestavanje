@@ -22,7 +22,7 @@ from PySide6.QtWidgets import (QApplication, QComboBox, QDialog, QDialogButtonBo
                                QMessageBox, QPushButton, QSpinBox, QVBoxLayout, QWidget)
 
 from .. import casecode, code128, qrcode
-from ..auth import LABEL_PRINT_REFUSED, may_print_labels
+from ..auth import LABEL_PRINT_REFUSED, PRINT_REFUSED, may_print, may_print_labels
 from ..casecode import (BAR_HEIGHT_MM, BAR_MODULE_MM, BAR_QUIET, NUMBER_GAP_MM, NUMBER_MM, QR_MODULE_MM, QR_QUIET,
                         code_size_mm)
 
@@ -452,6 +452,9 @@ def print_slip_dialog(window) -> None:
 
 
 def print_gross_dialog(window) -> None:
+    if not may_print(getattr(window, "user", None)):            # v0.46.1: the resident prints nothing
+        QMessageBox.warning(window, "Makroskopski opis", PRINT_REFUSED)
+        return
     case_number = window.f_case.text().strip()
     if not _number_or_warn(window, case_number):
         return
