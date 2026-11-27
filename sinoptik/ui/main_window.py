@@ -374,19 +374,33 @@ class MainWindow(QMainWindow):
         self.f_search.setCompleter(comp)
         for w in (self.f_case, self.f_pid, self.f_path):
             w.textChanged.connect(self._meta_changed)
-        # ex tempore (v0.35): nnnn/yy = frozen section preparation, the rest of the material = nnnn+1/yy
+        # ex tempore (v0.48): marked when the case is created; macroscopy, then the EX TEMPORE NALAZ; once signed
+        # the material may get a second number for the regular processing (frozen.py)
         self.f_frozen = QCheckBox("Ex tempore")
-        self.f_frozen.setToolTip("Ex tempore analiza: ovaj broj je ex tempore (frozen section) preparat, a ostatak "
-                                 "materijala se redovno histološki obrađuje pod sledećim brojem (nnnn+1/yy)")
+        self.f_frozen.setToolTip("Ex tempore analiza (frozen section): označava se pri unosu novog slučaja. Posle "
+                                 "makroskopije patolog upisuje EX TEMPORE NALAZ.")
         self.f_frozen.toggled.connect(self._frozen_toggled)
         self.f_pair = QPushButton()
+        self.f_pair.setFlat(True)
         self.f_pair.setToolTip("Otvori drugi broj istog materijala")
         self.f_pair.clicked.connect(self.open_pair)
         self.f_pair.hide()
+        self.et_done_btn = QPushButton("Makroskopija završena")
+        self.et_done_btn.setToolTip("Sačuvaj slučaj: makroskopija je gotova i slučaj čeka ex tempore nalaz "
+                                    "(makroskopski opis se i dalje može menjati)")
+        self.et_done_btn.clicked.connect(self.et_gross_done)
+        self.et_done_btn.hide()
+        self.et_second_btn = QPushButton(frozen_pairs.SECOND_NUMBER_TITLE)
+        self.et_second_btn.setToolTip("Novi broj za redovnu histološku obradu istog materijala; makroskopski opis "
+                                      "se prepisuje u novi slučaj. Nije obavezno.")
+        self.et_second_btn.clicked.connect(self.assign_second_number)
+        self.et_second_btn.hide()
         row1 = QHBoxLayout()
         row1.addWidget(self.f_case)
         row1.addWidget(self.f_frozen)
         row1.addWidget(self.f_pair)
+        row1.addWidget(self.et_done_btn)
+        row1.addWidget(self.et_second_btn)
         self.l_protocol = QLabel("Protokol:")
         row1.addWidget(self.l_protocol)
         row1.addWidget(self.f_search)
@@ -567,28 +581,37 @@ class MainWindow(QMainWindow):
         return compose_report(self._with_pair(self.protocol.render_text(self.answers, meta)),
                               meta.get("addenda") or [])
 
-    # ---------------------------------------------------- ex tempore: two numbers for one material (v0.35)
-    @property
-    def frozen(self) -> frozen_pairs.FrozenPairs:
-        if getattr(self, "_frozen", None) is None or self._frozen.conn is not self.db.conn:
-            self._frozen = frozen_pairs.FrozenPairs(self.db.conn)
-        return self._frozen
+    # ---------------------------------------------------- ex tempore: stage and the linked regular case (v0.48)
+    def _et_link(self) -> tuple[str | None, dict | None]:
+        """db.et_link of the open case, read when the case is opened (_set_frozen_box): ('frozen', its regular
+        case), ('main', its ex tempore case) or (None, None)."""
+        return getattr(self, "_et", None) or (None, None)
 
-    def _pair_state(self) -> tuple[str | None, str]:
-        """('frozen', next number) while Ex tempore is checked, ('main', ex tempore number) for the rest of the
-        material of a saved pair, (None, '') otherwise."""
-        text = self.f_case.text().strip()
-        if self.f_frozen.isChecked():
-            if not frozen_pairs.norm_case(text):
-                return None, ""
-            rest = frozen_pairs.next_number(text)
-            found = self.frozen.find_cases(rest)       # v0.40: the rest may be a range 111-114/26
-            return "frozen", (found[-1]["case_number"] if found else rest)
-        p = self.frozen.pair(text)
-        return p if p and p[0] == "main" else (None, "")
+    def _et_stage(self) -> str | None:
+        """The stage of the open case: 'gross' for a new case marked Ex tempore, the saved stage of a saved one;
+        an ex tempore saved without a stage (before v0.48) counts as 'finding'."""
+        if self.case_id is None:
+            return frozen_pairs.STAGE_GROSS if case_sections.frozen_active(self.answers) else None
+        stage = self.case_row.get("et_stage")
+        if stage in frozen_pairs.STAGES:
+            return stage
+        return frozen_pairs.STAGE_FINDING if case_sections.frozen_active(self.answers) else None
+
+    def _et_target(self, status: str) -> str | None:
+        """The stage the save stores: none once the box is unticked; 'finding' after „Makroskopija završena” and
+        when the ex tempore is signed (also straight from the macroscopy); the present stage otherwise."""
+        if not case_sections.frozen_active(self.answers):
+            return None
+        if status == "final" or getattr(self, "_et_done", False):
+            return frozen_pairs.STAGE_FINDING
+        return self._et_stage() or frozen_pairs.STAGE_GROSS
 
     def _with_pair(self, text: str) -> str:
-        return frozen_pairs.with_line(frozen_pairs.report_line(*self._pair_state()), text)
+        """Only the linked regular case names the other number; the ex tempore report names only itself."""
+        role, other = self._et_link()
+        if role != "main" or not other:
+            return text
+        return frozen_pairs.with_line(frozen_pairs.report_line(other["case_number"]), text)
 
     def _frozen_toggled(self, _on=False):
         self._sync_frozen_answers()
@@ -643,40 +666,74 @@ class MainWindow(QMainWindow):
     def _sync_pair(self, editable: bool | None = None):
         if editable is None:
             editable = self.status != "final" and self.lock_holder is None and self.can("edit")
-        role, other = self._pair_state()
-        self.f_frozen.setVisible(role != "main" and self.shows("frozen"))
-        # once a report of the pair is signed, the pair stays: the signed text names the other number
-        self.f_frozen.setEnabled(editable and not (self.f_frozen.isChecked() and role == "frozen"
-                                                   and self.frozen.signed(self.f_case.text())))
-        self.f_pair.setVisible(bool(role and other))
-        self.f_pair.setText(f"Redovna obrada: {other} →" if role == "frozen" else f"Ex tempore: {other} →")
-        if getattr(self, "grossing", False):          # v0.43: ex tempore is the pathologist's
-            self.f_frozen.setVisible(False)
-            self.f_pair.setVisible(False)
+        role, other = self._et_link()
+        stage = self._et_stage()
+        active = case_sections.frozen_active(self.answers)
+        # v0.48: marked when the case is created; changed later only in the macroscopy, before it is signed or
+        # linked (the technician may not change the mark of a saved case)
+        self.f_frozen.setVisible(role != "main" and self.shows("frozen")
+                                 and (self.case_id is None or stage is not None))
+        self.f_frozen.setEnabled(editable and (self.case_id is None or (
+            stage == frozen_pairs.STAGE_GROSS and role is None and not self.grossing)))
+        number = (other or {}).get("case_number") or ""
+        self.f_pair.setVisible(role == "main" or (role == "frozen" and opens_case(self.user, other)))
+        self.f_pair.setText(f"Redovna obrada: {number} →" if role == "frozen" else f"Ex tempore: {number} →")
+        self.et_done_btn.setVisible(active and stage == frozen_pairs.STAGE_GROSS and self.status != "final"
+                                    and (self.user is None or self.user.can("gross")))
+        self.et_done_btn.setEnabled(editable)
+        self.et_second_btn.setVisible(self.case_id is not None and self.status == "final" and stage is not None
+                                      and role is None and self.shows("et_second_number"))
 
     def _set_frozen_box(self):
-        p = self.frozen.pair(self.f_case.text())
+        try:
+            self._et = self.db.et_link(self.case_id)
+        except (storage.StorageError, *storage.Errors):
+            self._et = (None, None)
         self.f_frozen.blockSignals(True)
-        self.f_frozen.setChecked(bool(p and p[0] == "frozen"))
+        self.f_frozen.setChecked(case_sections.frozen_active(self.answers) or (
+            self.case_id is not None and self.case_row.get("et_stage") in frozen_pairs.STAGES))
         self.f_frozen.blockSignals(False)
         self._sync_frozen_answers()          # an ex tempore saved before v0.39 opens in the ex tempore view
         self._sync_pair()
         self._apply_frozen_mode()
 
-    def _save_pair(self) -> bool:
-        """Before saving: keep the pair as the checkbox says (a conflict stops the save)."""
-        case = self.f_case.text()
+    def et_gross_done(self):
+        """„Makroskopija završena”: the case is saved and waits for the EX TEMPORE NALAZ. Nothing is locked – the
+        pathologist may still change the Makroskopski opis."""
+        if self._et_stage() != frozen_pairs.STAGE_GROSS or not case_sections.frozen_active(self.answers):
+            return
+        self._et_done = True
         try:
-            if self.f_frozen.isChecked():
-                self.frozen.mark(case, self.user)
-            else:
-                p = self.frozen.pair(case)
-                if p and p[0] == "frozen":
-                    self.frozen.unmark(case)
-        except ValueError as e:
-            QMessageBox.warning(self, "Ex tempore", str(e))
-            return False
-        return True
+            ok = self.save("draft")
+        finally:
+            self._et_done = False
+        if ok:
+            self.statusBar().showMessage("Makroskopija je završena – slučaj čeka ex tempore nalaz.", 6000)
+
+    def assign_second_number(self):
+        """„Dodeli broj za redovnu obradu…”: the signed ex tempore gets a regular case with a typed number; the
+        Makroskopski opis is copied once (db.create_linked_case) and the new case opens."""
+        if self.case_id is None or not self.shows("et_second_number"):
+            return
+        title = frozen_pairs.SECOND_NUMBER_TITLE.rstrip("…")
+        here = self.f_case.text().strip()
+        text, ok = QInputDialog.getText(
+            self, title, f"Broj patohistološkog protokola za redovnu histološku obradu materijala ex tempore {here}"
+            " (npr. 815/26 ili raspon 815-817/26).\nMakroskopski opis se prepisuje u novi slučaj.")
+        if not ok or not text.strip() or not self._confirm_discard():
+            return
+        try:
+            cid = self.db.create_linked_case(self.case_id, text.strip(), self.protocol, self.user)
+        except (ValueError, AuthError) as e:
+            QMessageBox.warning(self, title, str(e))
+            return
+        except (storage.StorageError, *storage.Errors) as e:
+            QMessageBox.critical(self, title, f"Baza trenutno nije dostupna ({e}). Pokušajte ponovo.")
+            return
+        self.open_case(cid)
+        self.refresh_case_list()
+        self.statusBar().showMessage(f"Redovna obrada materijala ex tempore {here}: novi slučaj "
+                                     f"{self.f_case.text().strip()}.", 6000)
 
     # ---------------------------------------------------- recall by any number of a range (v0.40)
     def _blank_new_case(self) -> bool:
@@ -748,37 +805,15 @@ class MainWindow(QMainWindow):
             self.search.setText(number)           # v0.42.1: the list on the left shows the case too
 
     def open_pair(self):
-        """Opens the other number of the same material; the rest of the material is started if not entered yet."""
-        role, other = self._pair_state()
-        if not role:
+        """Opens the other case of the same material: the ex tempore case from its regular case and back."""
+        role, other = self._et_link()
+        if not role or not other:
             return
-        here = self.f_case.text().strip()
-        found = [c for c in self.frozen.find_cases(other) if sees_case(self.user, c)]
-        if found:
-            if self._confirm_discard():
-                self.open_case(found[-1]["id"])
+        if not opens_case(self.user, other):
+            QMessageBox.information(self, "Ex tempore", f"Slučaj {other['case_number']} je kod drugog korisnika.")
             return
-        if role == "main":
-            QMessageBox.information(self, "Ex tempore", f"Ex tempore slučaj {other} nije unet ili nije vaš.")
-            return
-        if self.dirty and self.status != "final" and not self.save("draft"):
-            return
-        if not self.case_id or not self._save_pair():
-            return
-        pid, path, assigned = self.f_pid.text(), self.f_path.text(), self.f_assign.currentData()
-        self.new_case(ask=False)
-        for w, v in ((self.f_case, other), (self.f_pid, pid), (self.f_path, path)):
-            w.blockSignals(True)
-            w.setText(v)
-            w.blockSignals(False)
-        if self.user is not None and assigned:
-            self._set_assigned(assigned)
-        self._set_frozen_box()
-        self.update_preview()
-        self.dirty = True
-        self._update_title()
-        self.statusBar().showMessage(f"Redovna obrada ostatka materijala uz ex tempore {here}: novi slučaj {other}.",
-                                     6000)
+        if self._confirm_discard():
+            self.open_case(other["id"])
 
     def _set_form(self):
         if self.form is not None:
@@ -843,7 +878,7 @@ class MainWindow(QMainWindow):
             a.setVisible(False)
         for a in (self.a_final, self.a_reopen, self.a_addendum, self.a_suggest, self.a_delete, self.a_search):
             a.setEnabled(False)                    # the shortcuts too
-        for w in (self.f_frozen, self.f_pair, self.l_view, self.f_view):
+        for w in (self.l_view, self.f_view):          # v0.48: the Ex tempore box of a new case stays
             w.hide()
         self.right_split.hide()
         self.slide_panel.setEnabled(False)
@@ -978,6 +1013,9 @@ class MainWindow(QMainWindow):
 
     def _update_title(self):
         name = self.f_case.text().strip() or "novi slučaj"
+        role, other = self._et_link()
+        if role == "main" and other and self.f_case.text().strip():     # v0.48: the regular case shows both
+            name = frozen_pairs.both_numbers(name, other["case_number"])
         mode = "makroskopija – " if getattr(self, "grossing", False) else ""
         self.setWindowTitle(f"Sinoptik – {mode}{name}{' *' if self.dirty else ''}")
 
@@ -1168,9 +1206,9 @@ class MainWindow(QMainWindow):
                 + " Posle čuvanja ga više nećete videti u svojoj listi.\nNastaviti?") != QMessageBox.Yes:
             self.status = self.case_row.get("status", "draft")
             return False
-        if not self._save_pair():
-            self.status = self.case_row.get("status", "draft")
-            return False
+        stage = self._et_target(status)                 # v0.48: the stage of an ex tempore case
+        if stage != (self.case_row.get("et_stage") if self.case_id is not None else None):
+            meta["et_stage"] = stage
         text = self._with_pair(self.protocol.render_text(self.answers, meta))
         new = self.case_id is None
         try:
@@ -1198,7 +1236,9 @@ class MainWindow(QMainWindow):
             return False
         self.case_row.update({k: v for k, v in (self.db.get(self.case_id) or {}).items()
                               if k in ("created_by", "prepared_by", "finalized_by", "finalized_at", "assigned_to",
-                                       "rev", "version", "amend_reason")})
+                                       "rev", "version", "amend_reason", "et_stage")})
+        if self.user is not None and self.case_row.get("assigned_to") != self.f_assign.currentData():
+            self._set_assigned(self.case_row.get("assigned_to"))   # a technician's new case: „nedodeljen” (v0.48)
         if new and status != "final":
             self._take_lock()
         elif status == "final":
@@ -1787,7 +1827,8 @@ class MainWindow(QMainWindow):
         same_case = cid == self.case_id
         self.case_id, self.status, self.answers = cid, c["status"], c["answers"]
         self.case_row = {k: c.get(k) for k in ("created_by", "prepared_by", "finalized_by", "finalized_at",
-                                               "assigned_to", "rev", "status", "version", "amend_reason")}
+                                               "assigned_to", "rev", "status", "version", "amend_reason",
+                                               "et_stage")}
         self.case_row["addenda_count"] = len(self.db.addenda(cid))
         if c["status"] != "final" and self.can("edit"):
             self._take_lock()

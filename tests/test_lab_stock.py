@@ -326,11 +326,11 @@ def test_database_from_v034_is_upgraded_and_keeps_everything(base, protocols, tm
     _as_v034(db)
     assert not V8["lab_antibodies"] & columns(db, "lab_antibodies")
     db.conn.close()
-    assert not list(tmp_path.glob("old_pre-v10_*.db"))
+    assert not list(tmp_path.glob(f"old_pre-v{SCHEMA_VERSION}_*.db"))
     db = CaseDB(tmp_path / "old.db", protocols)
     try:
         assert db.conn.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION
-        assert list(tmp_path.glob("old_pre-v10_*.db"))                     # a copy stands beside it
+        assert list(tmp_path.glob(f"old_pre-v{SCHEMA_VERSION}_*.db"))   # a copy stands beside it
         for table_, cols in V8.items():
             assert cols <= columns(db, table_)
         rows = {a["name"]: a for a in db.lab.antibodies(active_only=False)}
