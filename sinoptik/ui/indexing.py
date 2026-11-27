@@ -238,9 +238,7 @@ class IndexingDialog(QDialog):
         self.s_again = QPushButton("Pročitaj ponovo sve nalepnice…")
         self.s_again.setToolTip("Zaboravlja sve što je OCR pročitao i čita ponovo; ručno dodeljeni preparati ostaju")
         self.s_again.clicked.connect(self._slides_again)
-        if not self.can_reread:
-            self.s_again.setEnabled(False)
-            self.s_again.setToolTip("Samo administrator može ponovo da pročita sve nalepnice")
+        self.s_again.setVisible(self.can_reread)          # v0.45: not shown to who may not use it
         row.addStretch(1)
         row.addWidget(self.s_again)
         row.addWidget(self.s_now)
@@ -295,6 +293,8 @@ class IndexingDialog(QDialog):
         self.s_info.setText(self.s_info.text() + "<br><br><i>Čitanje je pokrenuto u pozadini.</i>")
 
     def _slides_again(self):
+        if not self.can_reread:                     # administrator only, also if the button were reached
+            return
         if QMessageBox.question(
                 self, self.windowTitle(),
                 "Sve nalepnice koje je OCR pročitao biće pročitane ponovo (ručno dodeljeni preparati ostaju).\n"

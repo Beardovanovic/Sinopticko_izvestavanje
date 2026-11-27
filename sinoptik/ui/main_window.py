@@ -15,7 +15,7 @@ from PySide6.QtWidgets import (QApplication, QCheckBox, QCompleter, QInputDialog
 from datetime import datetime
 
 from .. import __version__, export, storage
-from ..auth import (AUTO_LOCK_MINUTES, REOPEN_DAYS, UNASSIGNED, UNASSIGNED_LABEL, AuthError, User, may_reopen,
+from ..auth import (AUTO_LOCK_MINUTES, ui_visible, REOPEN_DAYS, UNASSIGNED, UNASSIGNED_LABEL, AuthError, User, may_reopen,
                     opens_case, prepared_line, reopen_deadline, sees_case,
                     signature_line)
 from ..backup import BackupError, BackupManager
@@ -93,6 +93,21 @@ class _ActivityFilter(QObject):
         return False
 
 
+def tidy_separators(actions) -> None:
+    """No separator at the start or the end, and never two in a row, once some options are hidden (v0.45)."""
+    seen_item, pending = False, None
+    for a in actions:
+        if a.isSeparator():
+            a.setVisible(False)
+            if seen_item:
+                pending = a
+        elif a.isVisible():
+            if pending is not None:
+                pending.setVisible(True)
+                pending = None
+            seen_item = True
+
+
 class MainWindow(QMainWindow):
     def __init__(self, protocols: dict[str, Protocol], db: CaseDB, user: User | None = None,
                  backups: BackupManager | None = None, config=None):
@@ -121,8 +136,7 @@ class MainWindow(QMainWindow):
         self._build_toolbar()
         self._build_ui()
         self.refresh_case_list()
-        if self.grossing:
-            self._apply_grossing_mode()
+        self.apply_role()
         self.new_case(ask=False)
         self._build_status_widgets()
         if self.user is not None:
@@ -209,13 +223,7 @@ class MainWindow(QMainWindow):
         pmenu = QMenu(self)                                       # v0.42: case code (QR + bar code) on paper
         pmenu.addAction("Štampaj makroskopski opis…", lambda: casecode_ui.print_gross_dialog(self))
         self.a_slip = pmenu.addAction("Štampaj kod slučaja…", lambda: casecode_ui.print_slip_dialog(self))
-        # v0.44: labels and the case code only for the technician and the administrator
-        self.a_labels.setVisible(self.can("print_labels"))
-        self.a_slip.setVisible(self.can("print_labels"))
-        pbtn = QToolButton(text="Štampa ▾")
-        pbtn.setToolTip("Makroskopski opis sa kodom slučaja za papir koji ide uz preparate, ili samo kod slučaja"
-                        if self.can("print_labels") else "Makroskopski opis za papir koji ide uz preparate (kod "
-                        "slučaja štampa laboratorijski tehničar)")
+        pbtn = self.print_btn = QToolButton(text="Štampa ▾")       # v0.44: tooltip by level in apply_role
         pbtn.setMenu(pmenu)
         pbtn.setPopupMode(QToolButton.InstantPopup)
         tb.addWidget(pbtn)
@@ -229,24 +237,17 @@ class MainWindow(QMainWindow):
         ibtn.setPopupMode(QToolButton.InstantPopup)
         self.a_index = tb.addWidget(ibtn)
         # laboratory orders (v0.34): the doctor's own orders; the administrator also gets the board and the register
-        lmenu = QMenu(self)
+        lmenu = self.lab_menu = QMenu(self)
         lmenu.addAction("Narudžbenice…", self.show_lab_orders)
-        if self.can("lab_work"):
-            lmenu.addAction("Tabla laboratorije…", self.show_lab_board)
-        if self.can("lab_registry"):
-            lmenu.addAction("Evidencija laboratorije (Excel)…", self.show_lab_registry)
+        self.a_lab_board = lmenu.addAction("Tabla laboratorije…", self.show_lab_board)
+        self.a_lab_registry = lmenu.addAction("Evidencija laboratorije (Excel)…", self.show_lab_registry)
         self.lab_btn = QToolButton(text="Laboratorija")
         self.lab_btn.setToolTip("Narudžbenice za dodatnu obradu materijala i njihovo stanje u laboratoriji.\n"
                                 "Broj u zagradi: predlozi lekara na specijalizaciji koji čekaju vašu potvrdu.")
-        if len(lmenu.actions()) > 1:
-            self.lab_btn.setMenu(lmenu)
-            self.lab_btn.setPopupMode(QToolButton.InstantPopup)
-        else:
-            self.lab_btn.clicked.connect(self.show_lab_orders)
+        self.lab_btn.clicked.connect(lambda: self.lab_btn.menu() is None and self.show_lab_orders())
         self.a_lab = tb.addWidget(self.lab_btn)
-        self.a_lab.setVisible(self.can("lab_order") or self.can("lab_propose"))
         self.sep_settings = tb.addSeparator()
-        smenu = QMenu(self)
+        smenu = self.settings_menu = QMenu(self)
         smenu.addAction("Folder sa CAP protokolima (.docx)…", self.choose_cap_folder)
         smenu.addAction("Rezervne kopije…", self.show_backups)
         smenu.addAction("Folder makroskopskih fotografija…", self.choose_photo_folder)
@@ -264,16 +265,8 @@ class MainWindow(QMainWindow):
         sbtn.setMenu(smenu)
         sbtn.setPopupMode(QToolButton.InstantPopup)
         self.a_settings = tb.addWidget(sbtn)
+        self.toolbar, self.export_menu = tb, xmenu
         if self.user is not None:
-            self.a_users.setVisible(self.user.can("manage"))
-            self.a_database.setVisible(self.user.can("manage"))
-            self.a_search.setVisible(self.user.can("search"))   # big search: administrator only (v0.32)
-            self.a_search.setEnabled(self.user.can("search"))
-            # account levels (v0.33): what a level may not do is not on its toolbar at all
-            self.a_export.setVisible(self.user.can("export"))            # Izvoz: administrator and pathologist
-            self.a_registry.setVisible(self.user.can("registry"))        # registry file for a period: administrator
-            self.a_settings.setVisible(self.user.can("settings"))        # Podešavanja: administrator
-            self.sep_settings.setVisible(self.user.can("settings"))
             umenu = QMenu(self)
             umenu.addAction("Promeni lozinku…", self.change_password)
             umenu.addAction("Zaključaj (Ctrl+L)", self.lock, QKeySequence("Ctrl+L"))
@@ -284,9 +277,16 @@ class MainWindow(QMainWindow):
             ubtn.setPopupMode(QToolButton.InstantPopup)
             tb.addSeparator()
             tb.addWidget(ubtn)
-        else:
-            self.a_users.setVisible(False)
-            self.a_database.setVisible(False)
+        # v0.45: what each option needs (auth.UI_OPTIONS); apply_role() shows only what the level may use
+        self._role_options = {
+            "new_case": [self.a_new], "save": [self.a_save], "finalize": [self.a_final],
+            "reopen": [self.a_reopen], "addendum": [self.a_addendum], "history": [self.a_history],
+            "search": [self.a_search], "suggest": [self.a_suggest], "report_view": [self.a_report_btn],
+            "copy": [self.a_copy], "export": [self.a_export], "registry": [self.a_registry],
+            "delete": [self.a_delete], "labels": [self.a_labels], "case_code": [self.a_slip],
+            "lab": [self.a_lab], "lab_board": [self.a_lab_board], "lab_registry": [self.a_lab_registry],
+            "settings": [self.a_settings], "users": [self.a_users], "database": [self.a_database],
+        }
 
     def _build_ui(self):
         split = QSplitter()
@@ -320,9 +320,7 @@ class MainWindow(QMainWindow):
         ll.addWidget(self.case_list, 1)
         # left third: cases on top (1/3), grossing photos of the open case below (2/3) – v0.30
         self.photo_panel = PhotoPanel()
-        if not self.can("settings"):               # folders are set by the administrator (v0.33)
-            self.photo_panel.can_configure = False
-            self.photo_panel.folder_btn.hide()
+        self.photo_panel.can_configure = self.shows("folders")     # folders are set by the administrator (v0.33)
         self.photo_panel.set_root(self._photo_root())
         self.photo_panel.count_changed.connect(self._photo_count)
         self.photo_panel.change_folder.connect(self.choose_photo_folder)
@@ -495,9 +493,7 @@ class MainWindow(QMainWindow):
         # right third: tabs on top, scanned slides of the open case in the lower half – v0.31
         self.slide_index = self._open_slide_index()
         self.slide_panel = SlidePanel()
-        if not self.can("settings"):
-            self.slide_panel.can_configure = False
-            self.slide_panel.folder_btn.hide()
+        self.slide_panel.can_configure = self.shows("folders")
         self.slide_panel.viewer = self.settings.value(slide_files.VIEWER_KEY, "") or None
         self.slide_panel.set_source(self.slide_index, self._slide_root())
         self.slide_panel.count_changed.connect(self._slide_count)
@@ -631,14 +627,16 @@ class MainWindow(QMainWindow):
         self.frozen_box.setVisible(on)
         for w in (self.f_protocol, self.f_search, self.l_protocol):
             w.setVisible(not on or not has_gross)        # a protocol without Makroskopski opis can still be changed
-        for w in (self.f_view, self.l_view, self.report_btn):
+        for w in (self.f_view, self.l_view):
             w.setVisible(not on)
-        self.a_suggest.setVisible(not on)
+        self.a_report_btn.setVisible(not on and self.shows("report_view"))
+        self.a_suggest.setVisible(not on and self.shows("suggest"))
         if self.lab_panel is not None:
             self.lab_panel.setVisible(not on)
         if getattr(self, "grossing", False):          # v0.43: the technician – the Makroskopski opis only
-            for w in (self.frozen_box, self.f_view, self.l_view, self.report_btn):
+            for w in (self.frozen_box, self.f_view, self.l_view):
                 w.setVisible(False)
+            self.a_report_btn.setVisible(False)
             self.a_suggest.setVisible(False)
         self._apply_view()
 
@@ -646,7 +644,7 @@ class MainWindow(QMainWindow):
         if editable is None:
             editable = self.status != "final" and self.lock_holder is None and self.can("edit")
         role, other = self._pair_state()
-        self.f_frozen.setVisible(role != "main")
+        self.f_frozen.setVisible(role != "main" and self.shows("frozen"))
         # once a report of the pair is signed, the pair stays: the signed text names the other number
         self.f_frozen.setEnabled(editable and not (self.f_frozen.isChecked() and role == "frozen"
                                                    and self.frozen.signed(self.f_case.text())))
@@ -797,13 +795,51 @@ class MainWindow(QMainWindow):
         self._apply_status()
         self.update_preview()
 
+    # ------------------------------------------------------------ what the level sees (v0.45)
+    def shows(self, option: str) -> bool:
+        """Whether the signed-in level may use the option at all (auth.UI_OPTIONS, the same permissions the
+        functions and the database check)."""
+        return ui_visible(self.user, option)
+
+    def apply_role(self, user: User | None = ...) -> None:
+        """Shows only the options the signed-in level may use; runs after the sign-in and again whenever the user
+        of the window changes. What the level may use but not in the present state stays visible and disabled
+        (_apply_status). The functions keep their own checks."""
+        if user is not ...:
+            self.user = user
+            self.slide_panel.user = user.username if user else None
+        self.grossing = self.user is not None and self.user.can("gross_only")
+        for option, actions in self._role_options.items():
+            for a in actions:
+                a.setVisible(self.shows(option))
+        self.a_search.setEnabled(self.shows("search"))            # the shortcut too
+        for panel in (self.photo_panel, self.slide_panel):        # folders are set by the administrator (v0.33)
+            panel.can_configure = self.shows("folders")
+            panel.folder_btn.setVisible(self.shows("folders"))
+        self.print_btn.setToolTip(
+            "Makroskopski opis sa kodom slučaja za papir koji ide uz preparate, ili samo kod slučaja"
+            if self.shows("case_code") else
+            "Makroskopski opis za papir koji ide uz preparate (kod slučaja štampa laboratorijski tehničar)")
+        if self.grossing:
+            self._apply_grossing_mode()
+        # „Laboratorija”: a menu when there is more than „Narudžbenice…” to choose from, else a plain button
+        many = sum(a.isVisible() for a in self.lab_menu.actions()) > 1
+        self.lab_btn.setMenu(self.lab_menu if many else None)
+        self.lab_btn.setPopupMode(QToolButton.InstantPopup if many else QToolButton.DelayedPopup)
+        for menu in (self.export_menu, self.settings_menu):
+            tidy_separators(menu.actions())
+        tidy_separators(self.toolbar.actions())
+        if self.form is not None:
+            self._apply_frozen_mode()
+            self._apply_status()
+
     def _apply_grossing_mode(self) -> None:
         """v0.43: the laboratory technician's window – number, patient ID, protocol and pathologist of a new case,
         the Makroskopski opis with dictation, the grossing photos, the printing of the case code and the cassette and slide labels (v0.44). Nothing of the
         report (preview, earlier reports of the patient, ICCR, notes, slides) and no action on it."""
         for a in (self.a_final, self.a_reopen, self.a_addendum, self.a_history, self.a_suggest, self.a_copy,
                   self.a_delete, self.a_search, self.a_export, self.a_lab, self.a_settings,
-                  self.sep_settings, self.a_report_btn, self.a_index):
+                  self.a_report_btn, self.a_index):
             a.setVisible(False)
         for a in (self.a_final, self.a_reopen, self.a_addendum, self.a_suggest, self.a_delete, self.a_search):
             a.setEnabled(False)                    # the shortcuts too
@@ -889,7 +925,7 @@ class MainWindow(QMainWindow):
         self.a_reopen.setEnabled(final and self.can("reopen"))
         self.a_addendum.setEnabled(final and self.case_id is not None and self.can("finalize"))
         self.a_history.setEnabled(self.case_id is not None)
-        self.takeover_btn.setVisible(locked and self.user is not None and self.user.can("manage"))
+        self.takeover_btn.setVisible(locked and self.user is not None and self.shows("takeover"))
         self.a_new.setEnabled(self.can("edit"))
         self.a_delete.setEnabled(self.case_id is not None and self.can("delete") and not locked)
         self.a_delete.setToolTip("" if self.case_id is None or self.can("delete") else
@@ -1572,7 +1608,7 @@ class MainWindow(QMainWindow):
         from .indexing import IndexingDialog
         IndexingDialog(self._photo_root(), self._slide_root(), self.slide_index, self.index_slides,
                        db=self.db, tab=tab, parent=self,
-                       can_reread=self.user is None or self.user.can("manage")).exec()
+                       can_reread=self.shows("reread_labels")).exec()
         self.slide_panel.reload()
         self.refresh_photos()
 
