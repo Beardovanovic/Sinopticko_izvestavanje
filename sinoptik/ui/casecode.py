@@ -22,6 +22,7 @@ from PySide6.QtWidgets import (QApplication, QComboBox, QDialog, QDialogButtonBo
                                QMessageBox, QPushButton, QSpinBox, QVBoxLayout, QWidget)
 
 from .. import casecode, code128, qrcode
+from ..auth import LABEL_PRINT_REFUSED, may_print_labels
 from ..casecode import (BAR_HEIGHT_MM, BAR_MODULE_MM, BAR_QUIET, NUMBER_GAP_MM, NUMBER_MM, QR_MODULE_MM, QR_QUIET,
                         code_size_mm)
 
@@ -211,15 +212,16 @@ def flow_lines(paragraphs: list[tuple[str, QFont]], body: QRectF, reserved: QRec
 
 
 def print_gross(device, case_number: str, info: list[tuple[str, str]], text: str,
-                cell: tuple[int, int] | None = None, kind: str = casecode.DEFAULT_KIND) -> int:
+                cell: tuple[int, int] | None = None, kind: str = casecode.DEFAULT_KIND, with_code: bool = True) -> int:
     """The Makroskopski opis sheet: the code at its cell on every page; title, case data and the text flow around
-    it, over as many pages as needed; a footer with the case and page. Returns the number of pages."""
+    it, over as many pages as needed; a footer with the case and page. Returns the number of pages.
+    with_code=False (v0.44: a user who may not print codes): the same sheet without the code, text over the page."""
     number = casecode.content(case_number)
     cell = cell or casecode.default_cell(kind)
     d = _dpmm(device)
     x, y, w, h = casecode.code_rect_mm(cell, number, kind)
     pad = TEXT_PAD_MM
-    reserved = QRectF((x - pad) * d, (y - pad) * d, (w + 2 * pad) * d, (h + 2 * pad) * d)
+    reserved = QRectF((x - pad) * d, (y - pad) * d, (w + 2 * pad) * d, (h + 2 * pad) * d) if with_code else QRectF()
     body = body_rect(d)
     title = QFont("Arial")
     title.setBold(True)
@@ -239,7 +241,8 @@ def print_gross(device, case_number: str, info: list[tuple[str, str]], text: str
         for n, lines in enumerate(pages):
             if n:
                 device.newPage()
-            paint_at_cell(p, d, cell, number, kind)
+            if with_code:
+                paint_at_cell(p, d, cell, number, kind)
             p.setPen(QColor(0, 0, 0))
             for layout, line in lines:
                 line.draw(p, QPointF(0, 0))
@@ -432,6 +435,9 @@ class SlipDialog(QDialog):
 
 
 def print_slip_dialog(window) -> None:
+    if not may_print_labels(getattr(window, "user", None)):     # v0.44: technician and administrator only
+        QMessageBox.warning(window, "Kod slučaja", LABEL_PRINT_REFUSED)
+        return
     number = _number_or_warn(window, window.f_case.text())
     if not number:
         return
@@ -462,7 +468,8 @@ def print_gross_dialog(window) -> None:
             ("Protokol", getattr(window.protocol, "title", "")),
             ("Odštampano", datetime.now().strftime("%d.%m.%Y. %H:%M"))]
     kind, cell = shared_layout(window.db)
-    print_gross(printer, case_number, info, text, cell, kind)
+    # v0.44: the code only for the technician and the administrator; the others get the sheet without it
+    print_gross(printer, case_number, info, text, cell, kind, with_code=may_print_labels(getattr(window, "user", None)))
     window.statusBar().showMessage(f"Makroskopski opis {case_number} je poslat na štampu.", 5000)
 
 

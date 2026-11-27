@@ -208,9 +208,14 @@ class MainWindow(QMainWindow):
         self.a_labels = act("Nalepnice", lambda: open_label_dialog(self, self.f_case.text().strip()))  # v0.37
         pmenu = QMenu(self)                                       # v0.42: case code (QR + bar code) on paper
         pmenu.addAction("Štampaj makroskopski opis…", lambda: casecode_ui.print_gross_dialog(self))
-        pmenu.addAction("Štampaj kod slučaja…", lambda: casecode_ui.print_slip_dialog(self))
+        self.a_slip = pmenu.addAction("Štampaj kod slučaja…", lambda: casecode_ui.print_slip_dialog(self))
+        # v0.44: labels and the case code only for the technician and the administrator
+        self.a_labels.setVisible(self.can("print_labels"))
+        self.a_slip.setVisible(self.can("print_labels"))
         pbtn = QToolButton(text="Štampa ▾")
-        pbtn.setToolTip("Makroskopski opis sa kodom slučaja za papir koji ide uz preparate, ili samo kod slučaja")
+        pbtn.setToolTip("Makroskopski opis sa kodom slučaja za papir koji ide uz preparate, ili samo kod slučaja"
+                        if self.can("print_labels") else "Makroskopski opis za papir koji ide uz preparate (kod "
+                        "slučaja štampa laboratorijski tehničar)")
         pbtn.setMenu(pmenu)
         pbtn.setPopupMode(QToolButton.InstantPopup)
         tb.addWidget(pbtn)
@@ -794,10 +799,10 @@ class MainWindow(QMainWindow):
 
     def _apply_grossing_mode(self) -> None:
         """v0.43: the laboratory technician's window – number, patient ID, protocol and pathologist of a new case,
-        the Makroskopski opis with dictation, the grossing photos and the printing of the case code. Nothing of the
+        the Makroskopski opis with dictation, the grossing photos, the printing of the case code and the cassette and slide labels (v0.44). Nothing of the
         report (preview, earlier reports of the patient, ICCR, notes, slides) and no action on it."""
         for a in (self.a_final, self.a_reopen, self.a_addendum, self.a_history, self.a_suggest, self.a_copy,
-                  self.a_delete, self.a_labels, self.a_search, self.a_export, self.a_lab, self.a_settings,
+                  self.a_delete, self.a_search, self.a_export, self.a_lab, self.a_settings,
                   self.sep_settings, self.a_report_btn, self.a_index):
             a.setVisible(False)
         for a in (self.a_final, self.a_reopen, self.a_addendum, self.a_suggest, self.a_delete, self.a_search):
