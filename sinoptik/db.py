@@ -380,6 +380,13 @@ class CaseDB:
         pathologist the case is assigned to – together with whoever entered it, he sees the case.
         expected_rev: revision the editor loaded – if someone else saved the case in the meantime, or holds
         its lock, nothing is written and ConflictError is raised (shared database)."""
+        from .auth import UNASSIGNED, AuthError, gross_change_error
+        why = gross_change_error(user, protocol, self.get(case_id) if case_id is not None else None, meta, answers,
+                                 status)
+        if why:                                # v0.43: the laboratory technician writes only the Makroskopski opis
+            raise AuthError(why)
+        if user is not None and user.can("gross_only") and case_id is None and not meta.get("assigned_to"):
+            meta = {**meta, "assigned_to": UNASSIGNED}     # every pathologist sees it until one takes it
         now = _now()
         uname = user.username if user else None
         data = {k: meta.get(k, "") for k in FIELDS}
@@ -420,7 +427,8 @@ class CaseDB:
             # the laboratory's orders of this case follow a corrected PH number, patient ID, organ or pathologist
             number, patient, doctor = ((data[k] or "").strip() for k in FIELDS)
             self.lab.case_changed(case_id, case_number=number, patient_id=patient, organ=organ_name(protocol),
-                                  pathologist=doctor, pathologist_user=meta.get("assigned_to") or None, user=user)
+                                  pathologist=doctor, pathologist_user=(meta.get("assigned_to") or None) if meta.get("assigned_to") != UNASSIGNED
+                                  else None, user=user)
         return case_id
 
     def _conflict_reason(self, case_id: int, user=None) -> str:
@@ -496,10 +504,15 @@ class CaseDB:
         administrator and when there are no users (see auth.sees_case). prefix: table alias with the dot
         ("c.") when the cases table is joined."""
         from .auth import OWNER_COLUMNS
+        from .auth import UNASSIGNED
         if user is None or user.can("see_all"):
             return "", []
-        return ("(" + " OR ".join(f"{prefix}{c}=?" for c in OWNER_COLUMNS) + ")",
-                [user.username] * len(OWNER_COLUMNS))
+        cond = [f"{prefix}{c}=?" for c in OWNER_COLUMNS]
+        args = [user.username] * len(OWNER_COLUMNS)
+        if user.can("see_unassigned"):            # v0.43: a technician's case without a pathologist
+            cond.append(f"{prefix}assigned_to=?")
+            args.append(UNASSIGNED)
+        return "(" + " OR ".join(cond) + ")", args
 
     # ---------------------------------------------------------------- addenda and amended reports (v0.20)
     def add_addendum(self, case_id: int, text: str, user, signature: str, kind: str = "addendum",

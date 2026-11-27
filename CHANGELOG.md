@@ -8,6 +8,27 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.43.0 — Laboratorijski tehničar unosi broj slučaja i makroskopski opis (2026-11-27)
+
+- **Makroskopija na tabli laboratorije**: tehničar na svojoj tabli ima dugme „Makroskopija…” (Ctrl+M). Otvara se
+  prozor izveštavanja samo za korak makroskopije: makroskopski opis sa diktiranjem, makroskopske fotografije slučaja
+  i štampa makroskopskog opisa / koda slučaja (v0.42). Pregled izveštaja, raniji nalazi pacijenta, ICCR, napomene,
+  preparati, ex tempore, finalizacija, dodatak, istorija, brisanje, izvoz, pretraga i podešavanja se ne vide.
+- **Novi slučaj**: tehničar upisuje broj slučaja (isti oblici kao i ostali: nnnnn/yy i raspon nnnnn-nnnnn/yy), ID
+  pacijenta, bira protokol i, ako zna, patologa. Ako patolog nije izabran, slučaj je **„nedodeljen”** i vidi ga
+  svaki patolog i lekar na specijalizaciji, dok ga neko ne preuzme izborom u polju „Patolog”.
+- **Postojeći slučaj**: tehničar otvara bilo koji slučaj kucanjem broja ili skeniranjem koda slučaja (u listi levo
+  su samo slučajevi koje je on uneo) i dopisuje makroskopski opis. Broj slučaja, ID pacijenta, protokol i patologa
+  postojećeg slučaja menja patolog. Potpisan (finalizovan) slučaj je i za tehničara samo za čitanje.
+- **Pravila čuva i baza, ne samo prozor**: čuvanje koje bi kod tehničara promenilo bilo šta van makroskopskog
+  opisa, broj, pacijenta, protokol ili patologa postojećeg slučaja, ili potpisalo izveštaj, odbija se. U istoriji
+  izmena ostaje ko je sačuvao; „Makroskopski opis uradio/la” se popunjava imenom prvog ko je uneo opis, kao i do sada.
+- **Promena protokola čuva makroskopski opis**: kada patolog promeni protokol, zajednički deo makroskopskog opisa
+  (fiksacija, oznaka, broj delova, dimenzije, opis, ključ kaseta, ko je uradio) ostaje. Gube se, kao i ranije,
+  elementi samog starog protokola (npr. veličina i lokalizacija tumora) i stavke koje novi protokol nema (npr.
+  masa preparata kada resekcija postane biopsija). Do sada se pri promeni protokola gubio ceo opis.
+- Bez promene baze (šema ostaje 9).
+
 ## v0.42.2 — Razmaci oko „/” u broju slučaja nikad nisu bitni (2026-11-27)
 
 - **Nalepnice preparata**: broj kao `10926    /    26` (dva ili više razmaka između broja i „/” ili između „/” i
