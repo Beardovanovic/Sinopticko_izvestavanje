@@ -216,7 +216,7 @@ def test_upgrade_learns_from_reports_signed_before(protocols, tmp_path):
     p = protocols["nt_colon_bx"]
     _sign(db, p, {"gross_description": "Stari opis, 2 fragmenta."}, pat, "600/26")
     db.conn.executescript("DROP TABLE wording_sents; DROP TABLE wording_docs; DROP TABLE wording_log;"
-                          " DROP TABLE wording_terms; PRAGMA user_version = 11;")
+                          " DROP TABLE wording_terms; PRAGMA user_version = 12;")
     db.conn.close()
     db2 = CaseDB(tmp_path / "old.db", protocols)
     assert db2.conn.execute("PRAGMA user_version").fetchone()[0] == 13

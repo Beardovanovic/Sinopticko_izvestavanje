@@ -10,9 +10,9 @@ laboratorija” of either laboratory asks for the block, what is sent, the analy
 where it goes. When the answer is in, its row offers „U nalaz…”: the result becomes a line of the report's
 section „Rezultati spoljnih laboratorija” (ReportSectionDialog), or an addendum when the report is signed.
 
-Finished immunohistochemistry (v0.38) gives rows of the report's table „Imunohistohemija” by themselves while the
-case can be edited; „Imunohistohemija u nalazu…” opens the table (lab_results.IhcTableDialog), and on a signed
-report it offers the orders that finished after signing as an addendum.
+Immunohistochemistry (v0.49): every order sent gives rows of the section „Imunohistohemija” of the report form by
+themselves (lab_results.IhcSection, sinoptik/ihc.py); on a signed report „Imunohistohemija – dodatak…” offers the
+orders that finished after signing as an addendum.
 
 LabOverviewDialog lists all of one's orders („Laboratorija” in the toolbar), LabRegistryDialog shows the
 laboratory register and exports it to Excel, LabPrintersDialog holds the printers of the laboratories: a Windows
@@ -37,7 +37,8 @@ from .. import lab as L
 from .. import netprint as NP
 from .. import storage
 from ..auth import PRINT_REFUSED, may_print, sees_case, ui_visible
-from .lab_results import IhcTableDialog
+from .. import ihc as IHC
+from .lab_results import IhcAddendumDialog
 from .lab_window import DB_AWAY, PlainDialog, ResultDialog
 
 REFRESH_MS = 20_000
@@ -61,11 +62,9 @@ STALE_SIGNED = ("Rezultat je ispravljen, a u potpisanom izveštaju je raniji tek
                 "sa ispravljenim rezultatom.")
 CORRECTION = "Ispravka rezultata spoljne laboratorije:"         # how the addendum with a corrected result starts
 TO_PATHOLOGIST = "Izveštaj je potpisan. Rezultat u nalaz dodaje patolog, kao dodatak."
-IHC_SAVED = "Odeljak „Imunohistohemija” je u nalazu. Sačuvajte slučaj (Ctrl+S)."
-IHC_REMOVED = "Tabela imunohistohemije je uklonjena iz nalaza. Sačuvajte slučaj (Ctrl+S)."
 IHC_NONE_NEW = ("Izveštaj je potpisan, a novih rezultata imunohistohemije nema. Potpisani tekst menjate preko "
                 "„Izmeni izveštaj”.")
-IHC_EMPTY = "Tabela je prazna, pa dodatak nije napravljen."
+IHC_EMPTY = "Nijedno antitelo nema rezultat, pa dodatak nije napravljen."
 STRIP_STYLE = """
 QLabel#labStale { color: #b45309; font-weight: 600; }
 QFrame#labStrip { background: #f3f7fd; border: 1px solid #9db7dd; border-radius: 6px; }
@@ -660,7 +659,6 @@ class LabOrderPanel(QFrame):
         self.case_id: int | None = None
         self.orders: list[dict] = []
         self.editing: dict | None = None             # the proposal that is being changed
-        self._ihc_open = False                       # the table is open: rows do not come in meanwhile
         self._stamp = None
         self._day = None                             # the day the menus were last read for
         self.proposes = not (self.user is None or self.user.can("lab_order"))
@@ -776,9 +774,10 @@ class LabOrderPanel(QFrame):
         th = QHBoxLayout()
         th.addWidget(QLabel("<b>Narudžbenice ovog slučaja</b>"))
         th.addStretch(1)
-        self.ihc_btn = QPushButton("Imunohistohemija u nalazu…")
+        self.ihc_btn = QPushButton("Imunohistohemija – dodatak…")
         self.ihc_btn.setObjectName("labSmall")
-        self.ihc_btn.setToolTip("Tabela „Imunohistohemija” ovog nalaza: rezultati antitela iz završenih narudžbenica")
+        self.ihc_btn.setToolTip("Izveštaj je potpisan: rezultati antitela iz narudžbenica završenih posle potpisa idu "
+                                "kao dodatak")
         self.ihc_btn.clicked.connect(lambda _=False: self.edit_ihc())
         self.ihc_btn.hide()
         th.addWidget(self.ihc_btn)
@@ -1096,6 +1095,9 @@ class LabOrderPanel(QFrame):
         parts = [f"{count[k]} {t}" for k, t in STATE_SHORT if count[k]]
         self.section_btn.setVisible(bool(CS.sendout_text(self.win.answers)))
         self.ihc_btn.setVisible(self._ihc_shown())
+        refresh_ihc = getattr(self.win, "refresh_ihc", None)     # v0.49: the rows of the report form
+        if refresh_ihc is not None:
+            refresh_ihc()
         self.summary.setText("Narudžbenice ovog slučaja: " + " · ".join(parts) if parts else "")
         if not self.orders:
             empty = QLabel("Za ovaj slučaj još nema narudžbenica." if self.case_id is not None
@@ -1252,7 +1254,7 @@ class LabOrderPanel(QFrame):
                                            "Sačuvajte slučaj (Ctrl+S).")
         self._fill_track()                           # the button of the section and the marks of the rows
 
-    # ------------------------------------------------------------------ the table „Imunohistohemija” (v0.38)
+    # ------------------------------------------------------------------ immunohistochemistry in the report (v0.49)
     def _addenda(self) -> list[dict] | None:
         """The signed addenda of the case (which orders they reported); None while the database is away."""
         try:
@@ -1261,65 +1263,39 @@ class LabOrderPanel(QFrame):
             return None
 
     def _pending(self) -> list[dict] | None:
-        """Finished immunohistochemistry of the case that neither the table nor an addendum has taken."""
-        if not CS.pending_orders(self.orders, self.win.answers):
+        """Finished immunohistochemistry of a signed case that neither the report nor an addendum has reported."""
+        value = CS.ihc_value_of(self.win.answers)
+        if not IHC.pending_orders(self.orders, value):
             return []                                # no need to read the addenda
         addenda = self._addenda()
-        return None if addenda is None else CS.pending_orders(self.orders, self.win.answers, addenda)
+        return None if addenda is None else IHC.pending_orders(self.orders, value, addenda)
 
     def take_ihc(self) -> bool:
-        """The rows of the orders that finished since come into the table of a report that can be changed. They
-        show in the preview at once; by themselves they do not ask for a save. True when rows came."""
+        """The rows of the report form follow the orders of the case: an order sent gives its rows, a cancelled
+        one takes them away (a v0.38 table of a draft becomes such rows). They show at once; by themselves they
+        do not ask for a save. True when the rows changed."""
         win = self.win
-        if self._ihc_open or win.status == "final" or not win.report_editable():
+        if win.status == "final" or not win.report_editable():
             return False
-        if not self._pending():
+        old = CS.ihc_value_of(win.answers)
+        if old is None and not any(o.get("kind") == "antibodies" for o in self.orders):
             return False
-        addenda = self._addenda()
-        value = None if addenda is None else CS.with_orders(win.answers, self.orders, addenda)
-        if value is None:
+        start = old if IHC.is_v2(old) or old is None else IHC.from_v1(old, self.orders)
+        amended = (getattr(win, "case_row", None) or {}).get("version") or 1
+        addenda = self._addenda() if amended > 1 else []     # what earlier versions reported by addenda
+        value = IHC.synced(start, self.orders, addenda or [])
+        if value == old:
             return False
         win.set_case_section(CS.IHC_KEY, value, dirty=False)
         return True
 
     def _ihc_shown(self) -> bool:
-        if CS.ihc_rows(self.win.answers):
-            return True
-        if self.win.status == "final":
-            return bool(self._pending())
-        return self.win.report_editable() and any(o["kind"] == "antibodies" for o in self.orders)
-
-    def _antibody_list(self) -> list[dict]:
-        try:
-            return [{"name": a["name"], "clone": a.get("clone") or ""} for a in self.db.lab.antibodies()]
-        except Exception:  # noqa: BLE001 - the share is away: the antibody is typed
-            return []
+        return self.win.status == "final" and bool(self._pending())
 
     def edit_ihc(self):
-        """„Imunohistohemija u nalazu…”: the table of the open report; on a signed one, the orders that finished
-        after signing, signed as an addendum."""
-        win = self.win
-        if win.status == "final":
+        """„Imunohistohemija – dodatak…” of a signed report: the orders that finished after signing."""
+        if self.win.status == "final":
             self._ihc_addendum()
-            return
-        if not win.report_editable():
-            self.desk.warn(READ_ONLY)
-            return
-        self.take_ihc()
-        rows, taken = CS.ihc_rows(win.answers), CS.ihc_orders(win.answers)
-        d = IhcTableDialog(rows, self._antibody_list(), win)
-        self._ihc_open = True
-        try:
-            ok = d.exec()
-        finally:
-            self._ihc_open = False
-        if ok:
-            value = CS.ihc_value(d.rows(), taken)
-            if value != CS.ihc_value(rows, taken):
-                win.set_case_section(CS.IHC_KEY, value)
-                self.desk.say(IHC_SAVED if value and value["rows"] else IHC_REMOVED)
-        self.take_ihc()                              # an order that finished while the table was open
-        self._fill_track()
 
     def _ihc_addendum(self):
         win = self.win
@@ -1333,16 +1309,11 @@ class LabOrderPanel(QFrame):
         if not pending:
             self.desk.warn(IHC_NONE_NEW)
             return
-        d = IhcTableDialog([r for o in pending for r in CS.order_rows(o)], self._antibody_list(), win, signed=True)
-        self._ihc_open = True
-        try:
-            ok = d.exec()
-        finally:
-            self._ihc_open = False
-        if not ok:
+        d = IhcAddendumDialog([r for o in pending for r in IHC.order_lines(o)], win)
+        if not d.exec():
             return
-        value = CS.ihc_value(d.rows(), [o["id"] for o in pending])
-        text = CS.addendum_text(value["rows"])
+        value = IHC.value(d.rows())
+        text = IHC.addendum_text(value["rows"]) if value else ""
         if not text:
             self.desk.warn(IHC_EMPTY)
             return

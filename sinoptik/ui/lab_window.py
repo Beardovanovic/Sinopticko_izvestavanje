@@ -197,10 +197,18 @@ class OrderCard(QFrame):
                        f"({esc(order.get('closed_name') or '?')}, {L.fmt_dt(order.get('closed_at'))})")
             w.setWordWrap(True)
             lay.addWidget(w)
+        if L.staining_text(order):                  # v0.49: which antibodies went into staining
+            ticks = QLabel(esc(L.staining_text(order)))
+            ticks.setObjectName("labStaining")
+            ticks.setToolTip("\n".join(f"{a['n']}. {a['name']}: " + (f"na bojenju ({a.get('staining_name') or '?'}, "
+                                                                     f"{L.fmt_dt(a['staining_at'])})"
+                                                                     if a.get("staining_at") else "nije započeto")
+                                        for a in order["antibodies"]))
+            lay.addWidget(ticks)
         if order["kind"] == "antibodies" and state in ("working", "done"):     # v0.47: internal to the laboratory
             stainer = L.stainer_text(order)
             if stainer or state == "working":
-                st = QLabel(f"Bojer: <b>{esc(stainer)}</b>" if stainer else "Bojer nije upisan")
+                st = QLabel(f"Stainer: <b>{esc(stainer)}</b>" if stainer else "Stainer nije upisan")
                 st.setObjectName("labStainer")
                 st.setWordWrap(True)
                 lay.addWidget(st)
@@ -250,9 +258,12 @@ class OrderCard(QFrame):
                 button("finish", "Završeno i predato", board.finish,
                        "Kartica prelazi u završene sa vašim imenom i vremenom predaje patologu")
                 button("eta", "Predviđeno vreme…", board.edit_eta, "Kada se očekuje završetak – patolog to vidi")
+                if order["kind"] == "antibodies" and ui_visible(board.user, "lab_staining"):
+                    button("staining", "Na bojenju…", board.edit_staining,
+                           "Štiklirajte antitela koja su otišla na bojenje – patolog to vidi u izveštaju")
                 if order["kind"] == "antibodies" and ui_visible(board.user, "lab_stainer"):
-                    button("stainer", "Bojer…", board.edit_stainer,
-                           "Na kom bojeru se radi – za celu narudžbenicu ili posebno za pojedina antitela")
+                    button("stainer", "Stainer…", board.edit_stainer,
+                           "Na kom stainer aparatu se radi – za celu narudžbenicu ili posebno za pojedina antitela")
                 brow.addStretch(1)
                 more_menu(back, cannot)
             lay.addLayout(brow)
@@ -618,13 +629,13 @@ class SendoutListsDialog(PlainDialog):
 
 
 class StainerDialog(QDialog):
-    """„Bojer”: on which stainer an IHC order in work is done. One for the whole order; an antibody line done on
-    another stainer (the order was split across machines) gets its own."""
+    """„Stainer” (v0.49; „Bojer” until v0.48): on which stainer an IHC order in work is done. One for the whole
+    order; an antibody line done on another stainer (the order was split across machines) gets its own."""
     SAME = "kao narudžbenica"
 
     def __init__(self, order: dict, stainers: list[dict], parent=None):
         super().__init__(parent)
-        self.setWindowTitle("Bojer")
+        self.setWindowTitle("Stainer")
         self.order = order
         lay = QVBoxLayout(self)
         lay.addWidget(QLabel(f"<b>{esc(order['case_number'])}</b> · {esc(L.analysis_text(order, antibodies=False))}"
@@ -643,12 +654,12 @@ class StainerDialog(QDialog):
         for i, text in choices:
             self.main.addItem(text, i)
         self.main.setCurrentIndex(max(0, self.main.findData(order.get("stainer_id"))))
-        form.addRow("Bojer za celu narudžbenicu:", self.main)
+        form.addRow("Stainer za celu narudžbenicu:", self.main)
         lay.addLayout(form)
         self.lines: dict[int, QComboBox] = {}
         abs_ = order["antibodies"]
         if len(abs_) > 1:
-            box = QGroupBox("Antitela rađena na drugom bojeru")
+            box = QGroupBox("Antitela rađena na drugom stainer aparatu")
             inner = QWidget()
             grid = QFormLayout(inner)
             area = QScrollArea()
@@ -667,7 +678,7 @@ class StainerDialog(QDialog):
                 grid.addRow(f"{a['n']}. {a['name']}:", c)
                 self.lines[a["n"]] = c
             lay.addWidget(box)
-        hint = QLabel("Bojer je podatak laboratorije: vidi se na kartici i u evidenciji, a ne ide u izveštaj ni na "
+        hint = QLabel("Stainer je podatak laboratorije: vidi se na kartici i u evidenciji, a ne ide u izveštaj ni na "
                       "odštampanu narudžbenicu. Može da se menja dok je kartica u radu; nije obavezan za "
                       "„Završeno i predato”.")
         hint.setObjectName("hint")
@@ -686,8 +697,66 @@ class StainerDialog(QDialog):
                 "lines": {n: c.currentData() for n, c in self.lines.items()}}
 
 
+class StainingDialog(QDialog):
+    """„Na bojenju” (v0.49): one tick per antibody of an IHC order in work – ticked = it went into staining, and
+    the pathologist's report shows that antibody as „U procesu IHC bojenja”."""
+
+    def __init__(self, order: dict, parent=None):
+        super().__init__(parent)
+        self.setWindowTitle("Na bojenju")
+        lay = QVBoxLayout(self)
+        lay.addWidget(QLabel(f"<b>{esc(order['case_number'])}</b>"
+                             + (f" · kalup {esc(order['block'])}" if order.get("block") else "")))
+        self.all = QCheckBox("Sva antitela")
+        lay.addWidget(self.all)
+        inner = QWidget()
+        box = QVBoxLayout(inner)
+        box.setContentsMargins(12, 0, 0, 0)
+        self.ticks: dict[int, QCheckBox] = {}
+        for a in order["antibodies"]:
+            c = QCheckBox(f"{a['n']}. {a['name']}")
+            c.setChecked(bool(a.get("staining_at")))
+            if a.get("staining_at"):
+                c.setToolTip(f"{a.get('staining_name') or '?'}, {L.fmt_dt(a['staining_at'])}")
+            c.toggled.connect(self._one)
+            box.addWidget(c)
+            self.ticks[a["n"]] = c
+        area = QScrollArea()
+        area.setWidgetResizable(True)
+        area.setFrameShape(QFrame.NoFrame)
+        area.setWidget(inner)
+        area.setMinimumHeight(min(360, 28 * len(self.ticks) + 10))
+        lay.addWidget(area, 1)
+        self._one()
+        self.all.clicked.connect(self._all)
+        hint = QLabel("Štiklirano antitelo patolog vidi u izveštaju kao „U procesu IHC bojenja”. Kvačica može da se "
+                      "skine dok je kartica u radu; nije potrebna za „Završeno i predato”.")
+        hint.setObjectName("hint")
+        hint.setWordWrap(True)
+        lay.addWidget(hint)
+        bb = QDialogButtonBox()
+        ok = bb.addButton("Sačuvaj", QDialogButtonBox.AcceptRole)
+        ok.setDefault(True)
+        bb.addButton("Odustani", QDialogButtonBox.RejectRole)
+        bb.accepted.connect(self.accept)
+        bb.rejected.connect(self.reject)
+        lay.addWidget(bb)
+
+    def _one(self, *_):
+        self.all.blockSignals(True)
+        self.all.setChecked(bool(self.ticks) and all(c.isChecked() for c in self.ticks.values()))
+        self.all.blockSignals(False)
+
+    def _all(self, on: bool):
+        for c in self.ticks.values():
+            c.setChecked(on)
+
+    def values(self) -> dict:
+        return {"lines": {n: c.isChecked() for n, c in self.ticks.items()}}
+
+
 class DevicesDialog(PlainDialog):
-    """„Aparati”: the stainers (bojeri) an IHC order is done on, and the other devices of the laboratories."""
+    """„Aparati”: the stainers an IHC order is done on, and the other devices of the laboratories."""
 
     def __init__(self, db, user, parent=None):
         super().__init__(parent)
@@ -720,7 +789,7 @@ class DevicesDialog(PlainDialog):
         close.clicked.connect(self.accept)
         row.addWidget(close)
         lay.addLayout(row)
-        hint = QLabel("Bojeri se biraju na karticama imunohistohemije u radu. Aparat na kome je rađena neka "
+        hint = QLabel("Stainer aparati se biraju na karticama imunohistohemije u radu. Aparat na kome je rađena neka "
                       "narudžbenica se ne briše nego samo uklanja sa spiska, pa ranije narudžbenice i dalje "
                       "pokazuju na čemu su rađene.")
         hint.setObjectName("hint")
@@ -1554,7 +1623,7 @@ class LabWindow(QMainWindow):
                               tip="Odredišta i analize koje lekari biraju kada se materijal šalje u spoljnu "
                                   "laboratoriju")
         self.a_devices = act("Aparati…", self.show_devices,
-                             tip="Spisak bojera i drugih aparata laboratorije")
+                             tip="Spisak aparata laboratorije: stainer aparati i drugi")
         self.a_gross = act("Makroskopija…", self.show_grossing, "Ctrl+M",
                            tip="Broj slučaja i makroskopski opis (sa diktiranjem i fotografijama), štampa koda "
                                "slučaja – za ostalo slučaj otvara patolog")
@@ -1800,7 +1869,7 @@ class LabWindow(QMainWindow):
         self._run(self.db.lab.finish, order_id, self.user, seen=seen)
 
     def edit_stainer(self, order_id: int, seen: dict | None = None):
-        """„Bojer…” on an IHC card in work (v0.47)."""
+        """„Stainer…” on an IHC card in work (v0.47)."""
         if not self.can_act:
             return
         o = self._shown(order_id, "working", seen)
@@ -1812,11 +1881,20 @@ class LabWindow(QMainWindow):
             self._db_away()
             return
         if not stainers and not o.get("stainer_id") and not any(a.get("stainer_id") for a in o["antibodies"]):
-            QMessageBox.information(self, "Bojer", "Na spisku aparata nema nijednog bojera. Dodajte ga u "
+            QMessageBox.information(self, "Stainer", "Na spisku aparata nema nijednog stainer aparata. Dodajte ga u "
                                                    "„Aparati…” na traci table.")
             return
         self._ask(StainerDialog(o, stainers, self),
                   lambda v: self.db.lab.set_stainer(order_id, self.user, seen=o, **v))
+
+    def edit_staining(self, order_id: int, seen: dict | None = None):
+        """„Na bojenju…” on an IHC card in work (v0.49)."""
+        if not self.can_act:
+            return
+        o = self._shown(order_id, "working", seen)
+        if o is None:
+            return
+        self._ask(StainingDialog(o, self), lambda v: self.db.lab.set_staining(order_id, self.user, seen=o, **v))
 
     def show_devices(self):
         if self.can_act:

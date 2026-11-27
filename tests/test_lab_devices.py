@@ -4,7 +4,7 @@
 Covers: the upgrade from schema 9; adding, editing, deactivating and deleting devices (unique names among the
 active ones, a used device is never deleted); permissions; the stainer of a whole order and an override per
 antibody line; frozen at „Završeno i predato”, cleared by „Vrati u naručene”, never needed to finish; the lab log;
-the register (Evidencija) and its antibody sheet; not on the printed order; the board's card, its „Bojer…” dialog
+the register (Evidencija) and its antibody sheet; not on the printed order; the board's card, its „Stainer…” dialog
 and the „Aparati…” dialog."""
 import os
 from datetime import date, datetime, time, timedelta
@@ -161,7 +161,7 @@ def test_a_used_device_is_deactivated_never_deleted(ihc):
     assert db.lab.remove_device(bench, u["imu"]) == "deactivated"
     assert db.lab.device(bond)["active"] == 0 and db.lab.devices("stainer") == []
     assert db.lab.get(oid)["stainer_name"] == "Bond III"                     # the order still reads
-    with pytest.raises(L.LabError, match="ostaje bojer"):
+    with pytest.raises(L.LabError, match="ostaje stainer"):
         db.lab.edit_device(bond, "Bond III", "other", user=u["imu"])
     db.lab.set_device_active(bond, True, u["imu"])
     assert [d["name"] for d in db.lab.devices("stainer")] == ["Bond III"]
@@ -271,26 +271,26 @@ def test_register_and_its_antibody_sheet(ihc):
     db, u, oid, bond, bench = ihc
     db.lab.set_stainer(oid, u["imu"], bond, {2: bench})
     header, rows = db.lab.registry()
-    assert header.index("Bojer") == header.index("Predviđeno") + 1
-    assert rows[0][header.index("Bojer")] == "Bond III; PR: Benchmark Ultra"
+    assert header.index("Stainer") == header.index("Predviđeno") + 1
+    assert rows[0][header.index("Stainer")] == "Bond III; PR: Benchmark Ultra"
     view = S.order(db, u["pat"], ("histo", S.BLOCK_VIEW), None, block="A1")
     header, rows = db.lab.registry()
-    assert [r[header.index("Bojer")] for r in rows] == ["Bond III; PR: Benchmark Ultra", ""]
+    assert [r[header.index("Stainer")] for r in rows] == ["Bond III; PR: Benchmark Ultra", ""]
     assert view
     h2, rows2 = db.lab.registry_antibodies()
-    assert [(r[h2.index("Antitelo")], r[h2.index("Bojer")]) for r in rows2] == [
+    assert [(r[h2.index("Antitelo")], r[h2.index("Stainer")]) for r in rows2] == [
         ("ER", "Bond III"), ("PR", "Benchmark Ultra"), ("Ki-67", "Bond III")]
     db.lab.finish(oid, u["imu"])
     db.lab.edit_device(bench, "Benchmark (novi naziv)", user=u["imu"])
     h2, rows2 = db.lab.registry_antibodies()
-    assert [r[h2.index("Bojer")] for r in rows2] == ["Bond III", "Benchmark Ultra", "Bond III"]
+    assert [r[h2.index("Stainer")] for r in rows2] == ["Bond III", "Benchmark Ultra", "Bond III"]
 
 
 def test_not_on_the_printed_order(ihc):
     db, u, oid, bond, _bench = ihc
     db.lab.set_stainer(oid, u["imu"], bond)
     html = L.order_html(db.lab.get(oid))
-    assert "Bond III" not in html and "Bojer" not in html
+    assert "Bond III" not in html and "Stainer" not in html
 
 
 # ---------------------------------------------------------------- the board
@@ -336,17 +336,17 @@ def test_card_shows_the_stainer_and_its_button(ihc, board):
     w = board(db, u["imu"])
     assert w.a_devices.isVisible()
     _key, card = _card(w, oid)
-    assert "stainer" in card.buttons and card.buttons["stainer"].text() == "Bojer…"
-    assert "Bojer nije upisan" in _texts(card)
+    assert "stainer" in card.buttons and card.buttons["stainer"].text() == "Stainer…"
+    assert "Stainer nije upisan" in _texts(card)
     assert "stainer" not in _card(w, view)[1].buttons
-    assert not any(t.startswith("Bojer") for t in _texts(_card(w, view)[1]))
+    assert not any(t.startswith("Stainer") for t in _texts(_card(w, view)[1]))
     db.lab.set_stainer(oid, u["imu"], bond, {1: bench})
     w.reload(force=True)
-    assert "Bojer: Bond III; ER: Benchmark Ultra" in _texts(_card(w, oid)[1])
+    assert "Stainer: Bond III; ER: Benchmark Ultra" in _texts(_card(w, oid)[1])
     db.lab.finish(oid, u["imu"])
     w.reload(force=True)
     key, card = _card(w, oid)
-    assert key == "done" and "Bojer: Bond III; ER: Benchmark Ultra" in _texts(card)
+    assert key == "done" and "Stainer: Bond III; ER: Benchmark Ultra" in _texts(card)
 
 
 def test_stainer_dialog_saves_the_order_and_a_line(ihc, board, monkeypatch):
@@ -392,7 +392,7 @@ def test_devices_dialog_adds_and_removes(lab, qapp, monkeypatch):
     d = LW.DevicesDialog(db, u["imu"])
     d.add()
     assert [(x["name"], x["kind"], x["model"]) for x in db.lab.devices()] == [("Bond III", "stainer", "SN 7")]
-    assert d.table.rowCount() == 1 and d.table.item(0, 1).text() == "Bojer"
+    assert d.table.rowCount() == 1 and d.table.item(0, 1).text() == "Stainer"
     d.table.selectRow(0)
     assert d.toggle_btn.text() == "Ukloni sa spiska"
     d.toggle()

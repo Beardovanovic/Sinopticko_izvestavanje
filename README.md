@@ -99,7 +99,8 @@ Podaci se čuvaju lokalno u `%APPDATA%\IOV\Sinoptik\sinoptik.db` (SQLite). Imena
 - **Laboratorija** (od v0.34): narudžbenice za dodatnu obradu materijala (imunohistohemija, dodatno sečenje,
   prekalupljivanje, kalup i rezerva na uvid), tabla laboratorije sa tri kolone i evidencija sa izvozom u Excel;
   od v0.38 i zalihe reagenasa (klon, lot i rok trajanja antitela, upozorenje pre isteka roka), slanje materijala
-  u spoljne laboratorije i rezultati imunohistohemije kao tabela u nalazu – vidi [Laboratorija](#laboratorija).
+  u spoljne laboratorije i rezultati imunohistohemije u nalazu (od v0.49 po jedno polje za svako naručeno antitelo
+  i jedan red „Imunofenotip: …”) – vidi [Laboratorija](#laboratorija).
 
 ## Struktura
 
@@ -357,19 +358,38 @@ Traka odmah ispod trake alata, iznad obrasca (klik na naslov je skuplja i širi)
   - Kada je rezultat ispravljen, a u nalazu je ostao raniji tekst, red narudžbenice kaže **„u nalazu je raniji
     tekst”**. „U nalaz…” tada u nacrtu zamenjuje raniji tekst ispravljenim, a kod potpisanog izveštaja dodatak
     počinje rečima „Ispravka rezultata spoljne laboratorije:”. Nalaz se nikada ne menja sam.
-- **Rezultati imunohistohemije u nalazu** (od v0.38): kada Imunolab završi karticu, njena antitela sama postaju
-  redovi tabele **„Imunohistohemija”** otvorenog slučaja (kalup, antitelo, klon kojim je urađeno) i odmah se vide
-  u pregledu; čuvaju se sa slučajem pri sledećem čuvanju. Dugme **Imunohistohemija u nalazu…** otvara tabelu:
-  - **Rezultat:** pozitivno, negativno, fokalno pozitivno ili nije interpretabilno; **Procenat / intenzitet:**
-    kratko, do 80 znakova (npr. „40%, umeren”). U izveštaju: „pozitivno, 40%”.
-  - **Dodaj red:** antitelo sa spiska Imunolaba (klon se upiše sam) ili upisano rukom. **Ukloni:** red se uklanja i
-    ne vraća se.
-  - Tabela se štampa posle odeljaka protokola, pre „Rezultata spoljnih laboratorija”, rezimea i potpisa. Red bez
-    rezultata štampa se sa praznim rezultatom, a finalizacija tada pita („Imunohistohemija: 2 reda nemaju upisan
-    rezultat (CD3, CD20). Finalizovati ipak?”).
-  - Kod potpisanog izveštaja isto dugme nudi imunohistohemiju završenu posle potpisa: **Potpiši kao dodatak…**
-    otvara dodatak sa tabelom. Posle „Izmeni izveštaj” tabela se opet menja, a ono što je prijavljeno u dodatku ne
-    uzima se ponovo. Lekar na specijalizaciji upisuje rezultate u nacrt; dodatak potpisuje patolog.
+- **Imunohistohemija u obrascu izveštaja** (od v0.49): kada patolog pošalje narudžbenicu imunohistohemije (ili
+  potvrdi predlog lekara na specijalizaciji), odmah posle odeljaka protokola (pre odeljka „Šifre”) se sam pojavi
+  odeljak **„IMUNOHISTOHEMIJA”** sa jednim redom za svako naručeno antitelo (kalup, klon kada je poznat). Predlog
+  koji čeka patologa ne daje redove.
+  - Dok laboratorija nije završila, red je siv i ne menja se: „Naručeno – čeka laboratoriju”. Kada tehničar
+    preuzme karticu („U radu”), red piše „Preuzeto u rad – bojenje nije započeto”. Na kartici u „U radu” dugme
+    **„Na bojenju…”** ima kvačicu za svako antitelo (i „Sva antitela”); za štiklirano antitelo ispod reda crveno
+    piše **„U procesu IHC bojenja”**. Kvačica može da se skine dok je kartica u radu, „Vrati u naručene” ih briše,
+    a za „Završeno i predato” nisu potrebne. Kartica pokazuje „Na bojenju: 2/5”; ko je i kada štiklirao čuva se
+    na liniji antitela i u dnevniku laboratorije. Kartica sa „Nije moguće” ostavlja redove sive, sa „Nije urađeno:
+    razlog”.
+  - Kada je kartica zelena („Završeno i predato”), redovi te narudžbenice se otključavaju za patologa (i za lekara
+    na specijalizaciji, po običnim pravilima nacrta). **Rezultat** je obavezan: Pozitivan, Fokalno pozitivan,
+    Mrljasto (patchy) pozitivan, Negativan, Neinterpretabilan. **Procenat ćelija** (1–100) je obavezan za fokalno
+    i mrljasto pozitivan, nije obavezan za Pozitivan, a za Negativan i Neinterpretabilan se ne nudi.
+    **Intenzitet** (Jak, Umeren, Slab, Mozaičan) je obavezan za pozitivne i delimično pozitivne rezultate.
+    **Napomena** (npr. „membranski”) nije obavezna. Spiskovi su podaci u `sinoptik/ihc.py` i mogu da se dopune.
+  - Isto antitelo naručeno dva puta daje dva reda; u nalazu se razlikuju po kalupu („CD20 [A1]”).
+  - U nalazu je sve u jednom redu, posle odeljaka protokola, a pre šifara: **„Imunofenotip: CK7 pozitivan (jak), p63 pozitivan
+    (umeren, 80%); CD30 fokalno pozitivan (20%, slab); CK20, S100 negativan; ER neinterpretabilan.”** – prvo
+    pozitivni, pa delimično pozitivni, pa negativni, pa neinterpretabilni, svaka grupa redom naručivanja.
+  - **Finalizacija** se ne može dok otključan red nema potpun rezultat (za neuspelo bojenje: „Neinterpretabilan”).
+    Ako je bojenje još u toku, program pita; ta antitela tada nisu u nalazu, a rezultat se kasnije dodaje kao
+    dodatak.
+  - Kod potpisanog izveštaja dugme **Imunohistohemija – dodatak…** u traci „Dodatna obrada materijala” nudi
+    antitela završena posle potpisa; tekst dodatka je red „Imunofenotip: …”.
+  - Izveštaji potpisani pre v0.49 zadržavaju svoj tekst i tabelu „Imunohistohemija”. Nacrt sa tabelom iz v0.38
+    pri nadogradnji dobija redove nove vrste (pozitivno → Pozitivan, fokalno pozitivno → Fokalno pozitivan,
+    negativno → Negativan, nije interpretabilno → Neinterpretabilan; ranija napomena ostaje napomena).
+  - Rezultati se čuvaju sa slučajem (Ctrl+S) i, za svaku liniju narudžbenice, u tabeli `ihc_results` sa istorijom
+    promena (`ihc_result_log`: ko i kada). JSON izvoz ih nosi po antitelu, HL7 kao poseban OBX za svako antitelo,
+    a list „Antitela” u evidenciji laboratorije kolone Rezultat, Procenat, Intenzitet i Napomena.
 
 ### Tehničar: tabla laboratorije
 
@@ -517,8 +537,11 @@ Baza je SQLite fajl `%APPDATA%\IOV\Sinoptik\sinoptik.db` (šema verzije 7 od v0.
   ID-ja pacijenta, organa i patologa), antitela svake narudžbenice i dnevnik promena. Od v0.38 uz antitelo
   stoje klon, proizvođač, lot i rok trajanja, a uz antitelo završene narudžbenice klon i lot kojim je urađeno;
   uz narudžbenicu slanje u spoljnu laboratoriju, rezultat i njegova ispravka, a u `lab_sendout_lists` spiskovi
-  odredišta i traženih analiza. Tabela imunohistohemije i odeljak spoljnih laboratorija čuvaju se uz odgovore
-  slučaja (JSON, ključevi `_ihc` i `_sendouts`).
+  odredišta i traženih analiza. Imunohistohemija i odeljak spoljnih laboratorija čuvaju se uz odgovore
+  slučaja (JSON, ključevi `_ihc` i `_sendouts`). Od v0.49 linija antitela nosi i kvačicu „Na bojenju”
+  (`staining_by`, `staining_name`, `staining_at`).
+- `ihc_results`, `ihc_result_log` (od v0.49, šema 12): rezultat, procenat, intenzitet i napomena za svaku liniju
+  antitela narudžbenice (`lab_order_antibodies`), i svaka promena sa korisnikom i vremenom.
 
 Pre nadogradnje šeme pravi se automatska kopija baze (npr. `sinoptik_pre-v8_<datum>.db`) u istoj fascikli.
 
