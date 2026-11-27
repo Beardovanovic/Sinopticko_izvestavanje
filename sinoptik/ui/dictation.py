@@ -33,7 +33,16 @@ class _Bridge(QObject):
 
 
 class DictationBar(QWidget):
-    """Red sa dugmetom mikrofona i stanjem; upisuje u dati QPlainTextEdit."""
+    """Red sa dugmetom mikrofona i stanjem; upisuje u dati QPlainTextEdit.
+
+    v0.51: „▶ Reprodukuj” desno od „Diktiraj” pušta poslednji diktat ovog polja (Bojan, 27 Nov 2026); kad diktata
+    u memoriji nema (slučaj ponovo otvoren), pita AUDIO_PROVIDER (prozor: poslednji sačuvan snimak slučaja).
+    „Treniraj…” otvara prozor „Treniraj naš model (prekucaj tačan diktat)”. Signal captured nosi konačni prolaz
+    (zvuk, Whisperov tekst, delovi) prozoru, koji ga čuva za učenje (dictation_learn.save_clip)."""
+    captured = Signal(object)
+    trainRequested = Signal()
+    AUDIO_PROVIDER = None            # callable() -> float32 audio | None, set by the main window
+    TRAIN_VISIBLE = False            # the main window shows „Treniraj…” when learning is on for the user
 
     def __init__(self, edit: QPlainTextEdit, parent=None, models=None, session_factory=None, status=None):
         super().__init__(parent)
@@ -67,6 +76,21 @@ class DictationBar(QWidget):
             "QToolButton#micButton:disabled { border-color: #bbb; background: #f2f2f2; color: #999; }"
             "QToolButton#micButton[recording=\"true\"] { border-color: #c0392b; background: #fdecea; color: #c0392b; }")
         lay.addWidget(self.button)
+        self.play_btn = QToolButton(text="▶ Reprodukuj")
+        self.play_btn.setObjectName("playButton")
+        self.play_btn.setCursor(Qt.PointingHandCursor)
+        self.play_btn.setToolTip("Pusti poslednji diktat ovog polja")
+        self.play_btn.clicked.connect(self.toggle_play)
+        lay.addWidget(self.play_btn)
+        self.train_btn = QToolButton(text="🎓 Treniraj…")
+        self.train_btn.setObjectName("trainButton")
+        self.train_btn.setCursor(Qt.PointingHandCursor)
+        self.train_btn.setToolTip("Treniraj naš model (prekucaj tačan diktat)")
+        self.train_btn.clicked.connect(self.trainRequested.emit)
+        self.train_btn.setVisible(self.TRAIN_VISIBLE)
+        lay.addWidget(self.train_btn)
+        self.last_audio = None
+        self._play_timer = QTimer(self, interval=250, timeout=self._poll_play)
         self.label = QLabel()
         self.label.setObjectName("hint")
         self.label.setWordWrap(True)
@@ -85,6 +109,49 @@ class DictationBar(QWidget):
             self.button.setToolTip(st.message)
             self.label.setText(st.message)
         self._wait = QTimer(self, interval=500, timeout=self._poll_loading)
+        self._sync_play()
+
+    # ------------------------------------------------------------ playback (v0.51)
+    def _audio(self):
+        if self.last_audio is not None and len(self.last_audio):
+            return self.last_audio
+        if callable(DictationBar.AUDIO_PROVIDER):
+            try:
+                return DictationBar.AUDIO_PROVIDER()
+            except Exception:                    # noqa: BLE001 (server folder unreachable, old clip deleted)
+                return None
+        return None
+
+    def _sync_play(self):
+        can = self.state == "idle" and (self.last_audio is not None or callable(DictationBar.AUDIO_PROVIDER))
+        self.play_btn.setEnabled(can or self._play_timer.isActive())
+
+    def toggle_play(self):
+        if self._play_timer.isActive():
+            dictation.stop_playback()
+            self._play_done()
+            return
+        audio = self._audio()
+        if audio is None or not len(audio):
+            self.label.setText("Nema snimljenog diktata za ovo polje.")
+            return
+        try:
+            secs = dictation.play(audio)
+        except Exception as e:                   # noqa: BLE001 (no output device)
+            self.label.setText(f"Reprodukcija nije moguća: {e}")
+            return
+        self.play_btn.setText("⏹ Zaustavi")
+        self.label.setText(f"Reprodukujem diktat ({secs:.0f} s)…")
+        self._play_timer.start()
+
+    def _poll_play(self):
+        if not dictation.playing():
+            self._play_done()
+
+    def _play_done(self):
+        self._play_timer.stop()
+        self.play_btn.setText("▶ Reprodukuj")
+        self._sync_play()
 
     # ------------------------------------------------------------ button
     def _on_pressed(self):
@@ -108,6 +175,9 @@ class DictationBar(QWidget):
 
     # ------------------------------------------------------------ session
     def start(self):
+        if self._play_timer.isActive():
+            dictation.stop_playback()
+            self._play_done()
         self.edit.setFocus()
         cur = self.edit.textCursor()
         if cur.hasSelection():                   # izabrani tekst se zamenjuje diktiranim
@@ -118,6 +188,7 @@ class DictationBar(QWidget):
         self.edit.setReadOnly(True)
         self.state = "recording"
         self.button.setText("🔴 Snimam… (pustite za kraj)")
+        self.play_btn.setEnabled(False)
         self.button.setProperty("recording", True)
         self.button.style().polish(self.button)
         b = self.bridge
@@ -182,6 +253,13 @@ class DictationBar(QWidget):
 
     def _on_final(self, text: str):
         self._replace(text, live=False)
+        s = self.session
+        audio = getattr(s, "final_audio", None)
+        if audio is not None and len(audio):
+            self.last_audio = audio
+            self.captured.emit({"audio": audio, "raw": getattr(s, "raw_text", "") or text, "shown": text,
+                                "segments": list(getattr(s, "segments", []) or []),
+                                "model": self.models.model_label() if hasattr(self.models, "model_label") else ""})
         self._done("Gotovo – proverite i po potrebi ispravite tekst." if text else "Nije prepoznat govor.")
 
     def _on_error(self, msg: str):
@@ -204,3 +282,4 @@ class DictationBar(QWidget):
         self.button.setProperty("recording", False)
         self.button.style().polish(self.button)
         self.label.setText(msg)
+        self._sync_play()

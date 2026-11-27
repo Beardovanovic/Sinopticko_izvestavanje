@@ -8,6 +8,33 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.51.0 — Učenje diktata: model uči glas svakog korisnika (2026-11-27)
+
+- **Diktati se čuvaju za učenje** (Bojan, 27.11.2026): svaki konačni prolaz diktata čuva se kao FLAC
+  (16 kHz mono), šifrovano (AES-GCM, ključ iz ključa baze), sa nasumičnim imenom fajla u folderu pored baze;
+  veza sa korisnikom i slučajem je samo u šifrovanoj bazi. Uz snimak se čuvaju Whisperov tekst i delovi sa
+  vremenima, a pri potpisivanju i potpisan tekst. Obaveštenje jednom po korisniku; administrator isključuje
+  snimanje za sve.
+- **Posebno za svakog korisnika**: diktati jednog korisnika uče samo njegov model.
+- **▶ Reprodukuj** desno od 🎤 Diktiraj: pušta poslednji diktat polja (i posle ponovnog otvaranja slučaja).
+- **🎓 Treniraj naš model (prekucaj tačan diktat)**: korisnik pusti svoj snimak (▶ Reprodukuj) i otkuca tačno
+  izgovoreno; prvo snimci iz njegovog test skupa.
+- **Uči odmah, bez obuke**: stručne reči korisnika idu u Whisperov početni tekst, a reči koje Whisper kod tog
+  korisnika uporno piše pogrešno ispravljaju se same (bar 3 puta, 80% iste ispravke; administrator ih može
+  isključiti).
+- **Stalni test skup** po korisniku, do 20 h snimaka sa tačnim ili potpisanim tekstom; nikad se ne koristi za
+  obuku i ne briše. Ostali snimci se brišu posle obuke koja ih je iskoristila; tekstovi ostaju.
+- **Obuka na jačem računaru** (`Obuka diktata.bat`, zakazano `Zakazi obuku diktata.bat`, priprema
+  `Pripremi racunar za obuku diktata.bat`): na 14 dana (podrazumevano; dnevno, nedeljno, mesečno), ili odmah
+  dugmetom **Obuči model diktata**. Novi model se usvaja samo ako na test skupu korisnika pravi manje grešaka;
+  prethodna verzija ostaje (**Vrati prethodni model**). Svaka obuka se upisuje u dnevnik.
+- **Naučeno stiže samo**: računar za obuku upisuje usvojen model kao paket sa kontrolnim zbirovima u folder
+  modela; računar za diktiranje ga pri prijavi korisnika kopira i proverava. Za računar bez pristupa folderu:
+  **Izvezi model…** / **Uvezi model na ovaj računar…** (jedan fajl, USB).
+- **Podešavanja → Učenje diktata…** (samo administrator): snimanje, interval, folderi, šta čeka po korisniku,
+  upozorenje kad obuka kasni, ispravke, modeli, dnevnik.
+- Šema baze 14 (tabele `dictation_*`). Uputstvo: `UCENJE_DIKTATA.md`.
+
 ## v0.50.0 — Predlog teksta iz potpisanih izveštaja (2026-11-27)
 
 - **✎ Predlog…** pored polja Opis u Makroskopskom opisu i pored novog polja Mikroskopski opis: predlog teksta
