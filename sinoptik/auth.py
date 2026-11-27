@@ -121,7 +121,9 @@ UI_OPTIONS = {
     "lab_confirm": ("lab_order",),            # overview of orders → „Potvrdi i pošalji”, „Odbij”
     # laboratory board (v0.47)
     "lab_devices": ("lab_catalog",),          # „Aparati…”: stainers and other devices
-    "lab_stainer": ("lab_work",),             # „Bojer…” on an IHC card in „U radu”
+    "lab_stainer": ("lab_work",),             # „Stainer…” on an IHC card in „U radu”
+    # report form (v0.49)
+    "ihc_results": ("lab_order", "lab_propose"),   # the section „Imunohistohemija”: rows of the ordered antibodies
 }
 
 

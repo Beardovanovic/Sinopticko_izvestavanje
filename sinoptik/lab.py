@@ -161,7 +161,7 @@ CREATE TABLE IF NOT EXISTS lab_sendout_lists (
 CREATE TABLE IF NOT EXISTS lab_devices (       -- v0.47 (schema 10): „Aparati” – stainers and other devices
     id      INTEGER PRIMARY KEY AUTOINCREMENT,
     name    TEXT NOT NULL,                     -- unique among the active devices (checked in Python: č š ž)
-    kind    TEXT NOT NULL DEFAULT 'stainer',   -- stainer (bojer) | other
+    kind    TEXT NOT NULL DEFAULT 'stainer',   -- stainer | other
     model   TEXT,                              -- model / serijski broj
     note    TEXT,                              -- napomena
     active  INTEGER NOT NULL DEFAULT 1         -- 0 = off the list; a device ever used on an order is never deleted
@@ -197,10 +197,10 @@ V10_COLUMNS = (
     ("lab_order_antibodies", "stainer_id", "INTEGER"),
     ("lab_order_antibodies", "stainer", "TEXT"),
 )
-DEVICE_KINDS = {"stainer": "Bojer", "other": "Drugo"}
+DEVICE_KINDS = {"stainer": "Stainer", "other": "Drugo"}      # v0.49: „Stainer” (was „Bojer”)
 MAX_DEVICE_TEXT = 120         # naziv, model / serijski broj
 MAX_DEVICE_NOTE = 500
-STAINER_ACTION = "bojer"      # the lab_log row of a change of the stainer of an order
+STAINER_ACTION = "stainer"    # the lab_log row of a change of the stainer of an order (until v0.48 "bojer")
 
 
 class LabError(Exception):
@@ -657,6 +657,8 @@ class Lab:
     def create_tables(self, seed: bool = False) -> None:
         """Makes the tables of a new database and brings the tables of an older one (schema 7) up to date."""
         self.conn.executescript(SCHEMA)
+        from . import ihc_store                     # v0.49: the results the pathologist writes per antibody line
+        ihc_store.create(self.conn)
         for table, column, kind in V8_COLUMNS + V10_COLUMNS:
             if column not in {r[1] for r in self.conn.execute(f"PRAGMA table_info({table})")}:
                 self.conn.execute(f"ALTER TABLE {table} ADD COLUMN {column} {kind}")
@@ -805,7 +807,7 @@ class Lab:
 
     # ---------------------------------------------------------------- devices („Aparati”, v0.47)
     def devices(self, kind: str | None = None, active_only: bool = True) -> list[dict]:
-        """The devices of the laboratories; kind stainer → the stainers (bojeri) an IHC order can be done on."""
+        """The devices of the laboratories; kind stainer → the stainers an IHC order can be done on."""
         where, args = [], []
         if active_only:
             where.append("active=1")
@@ -871,7 +873,7 @@ class Lab:
             if same:
                 raise LabError(f"Aparat „{same}” je već na spisku.")
         if kind != d["kind"] and d["kind"] == "stainer" and self._device_used(device_id):
-            raise LabError("Na ovom bojeru su rađene narudžbenice, pa ostaje bojer.")
+            raise LabError("Na ovom stainer aparatu su rađene narudžbenice, pa ostaje stainer.")
         with self.conn:
             self.conn.execute("UPDATE lab_devices SET name=?, kind=?, model=?, note=? WHERE id=?",
                               (name, kind, model, note, device_id))
@@ -920,7 +922,7 @@ class Lab:
         frozen with the rest at „Završeno i predato”. Never needed to finish."""
         o = self._mine(order_id, user)
         if o["kind"] != "antibodies":
-            raise LabError("Bojer se upisuje samo za imunohistohemiju.")
+            raise LabError("Stainer se upisuje samo za imunohistohemiju.")
         if o["status"] != "working":
             raise LabConflict(self._changed(order_id))
         lines = {int(n): v for n, v in (lines or {}).items()}
@@ -932,9 +934,9 @@ class Lab:
                 return None
             d = stainers.get(int(device_id))
             if d is None:
-                raise LabError("Izabrani bojer više nije na spisku aparata.")
+                raise LabError("Izabrani stainer više nije na spisku aparata.")
             if not d["active"] and d["id"] != now_id:     # what is already written down may stay
-                raise LabError(f"Bojer „{d['name']}” je uklonjen sa spiska aparata.")
+                raise LabError(f"Stainer „{d['name']}” je uklonjen sa spiska aparata.")
             return d["id"]
         main = check(stainer_id, o.get("stainer_id"))
         per: dict[int, int | None] = {}
@@ -1845,7 +1847,7 @@ class Lab:
                   + [s["name"] + (f" ({LABS[s['lab']]})" if names.count(s["name"].casefold()) > 1 else "")
                      for s in services]
                   + ["Naručeno", "Naručio", "Predložio", "Slanje", "Laboratorija", "Preuzeo", "Preuzeto", "Predviđeno",
-                     "Bojer", "Završio", "Završeno i predato", "Stanje", "Razlog", "Zatvorio", "Zatvoreno"]
+                     "Stainer", "Završio", "Završeno i predato", "Stanje", "Razlog", "Zatvorio", "Zatvoreno"]
                   + list(SENDOUT_COLUMNS) + [a["name"] for a in antibodies] + extra)
         rows = []
         for o in orders:
@@ -1888,17 +1890,22 @@ class Lab:
         if date_to:
             where.append("substr(o.ordered_at, 1, 10) <= ?")
             args.append(date_to)
-        header = ["PH broj", "ID pacijenta", "Kalup", "Antitelo", "Klon", "Lot", "Bojer", "Završeno i predato",
-                  "Stanje"]
+        header = ["PH broj", "ID pacijenta", "Kalup", "Antitelo", "Klon", "Lot", "Stainer", "Završeno i predato",
+                  "Stanje", "Rezultat", "Procenat", "Intenzitet", "Napomena"]
         # the stainer of the line: its own (an order split across machines), else the order's – the name copied
         # at „Završeno i predato”, or the device's present name while the card is in work
+        # v0.49: the result the pathologist wrote for the line (ihc_results; the report says it as „Imunofenotip”)
+        from . import ihc
         rows = [[r["case_number"], r["patient_id"] or "", r["block"] or "", r["name"], r["clone"] or "",
-                 r["lot"] or "", r["stainer"] or "", _dt(r["done_at"]), STATUS.get(r["status"], r["status"])]
+                 r["lot"] or "", r["stainer"] or "", _dt(r["done_at"]), STATUS.get(r["status"], r["status"]),
+                 ihc.result_label(r["result"]), r["percent"], ihc.intensity_label(r["intensity"]), r["note"] or ""]
                 for r in self.conn.execute(                                                 # never a send-out
                     "SELECT o.case_number, o.patient_id, o.block, o.done_at, o.status, a.name, a.clone, a.lot,"
                     " COALESCE(a.stainer, (SELECT d.name FROM lab_devices d WHERE d.id = a.stainer_id),"
-                    " o.stainer, (SELECT d.name FROM lab_devices d WHERE d.id = o.stainer_id)) AS stainer"
+                    " o.stainer, (SELECT d.name FROM lab_devices d WHERE d.id = o.stainer_id)) AS stainer,"
+                    " x.result, x.percent, x.intensity, x.note"
                     " FROM lab_order_antibodies a JOIN lab_orders o ON o.id = a.order_id"
+                    " LEFT JOIN ihc_results x ON x.order_id = a.order_id AND x.n = a.n"
                     f" WHERE {' AND '.join(where)} ORDER BY o.ordered_at, o.id, a.n", args)]
         return header, rows
 

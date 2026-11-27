@@ -35,7 +35,8 @@ from .. import lab as lab_register
 from .. import case_sections, casenum
 from .auth_dialogs import BackupDialog, ChangePasswordDialog, LoginDialog, UsersDialog, confirm_password
 from .lab_orders import LabOrderPanel
-from .lab_results import ihc_ready
+from .lab_results import IhcSection, ihc_ready
+from .. import ihc as IHC
 
 STATUS_LABEL = {"draft": "nacrt", "final": "finalizovan"}
 
@@ -827,6 +828,9 @@ class MainWindow(QMainWindow):
             self.form.deleteLater()
         self.form = ProtocolForm(self.protocol, self.answers)
         self.form.changed.connect(self._form_changed)
+        self.ihc_section = IhcSection()               # v0.49: one row per ordered antibody, after the protocol
+        self.ihc_section.changed.connect(self._ihc_changed)
+        self.form.add_section(self.ihc_section)
         self.form.noteRequested.connect(self.show_note)
         self.note_panel.set_protocol(self.protocol, self.settings.value("cap_folder", ""))
         self.note_panel.hide()
@@ -1016,6 +1020,7 @@ class MainWindow(QMainWindow):
         else:
             self.banner.hide()
         self._update_title()
+        self.refresh_ihc()                         # v0.49: rows open only while the report can be changed
 
     def _update_title(self):
         name = self.f_case.text().strip() or "novi slučaj"
@@ -1040,6 +1045,10 @@ class MainWindow(QMainWindow):
         self._apply_view()
 
     def _apply_view(self):
+        self._apply_view_filter()
+        self.refresh_ihc()                         # v0.49: a view of a few items shows no immunohistochemistry
+
+    def _apply_view_filter(self):
         from .. import gross
         if self.form is None:
             return
@@ -1895,6 +1904,30 @@ class MainWindow(QMainWindow):
             self.dirty = True
         self._update_title()
         self.update_preview()
+
+    def refresh_ihc(self) -> None:
+        """The section „Imunohistohemija” of the form shows the rows of the case as the orders stand now: grey
+        while the laboratory works, open for the result once the order is finished and the report can be
+        changed (v0.49)."""
+        section = getattr(self, "ihc_section", None)
+        if section is None or self.form is None:
+            return
+        value = case_sections.ihc_value_of(self.answers)
+        rows = IHC.rows_of(value) if IHC.is_v2(value) else []
+        panel = getattr(self, "lab_panel", None)
+        states = IHC.states(panel.orders if panel is not None else [])
+        visible = (self.form.filter is None and not getattr(self, "grossing", False) and self.shows("ihc_results")
+                   and not case_sections.frozen_active(self.answers))
+        section.set_rows(rows, states, self.report_editable(), visible)
+
+    def _ihc_changed(self) -> None:
+        """A result typed in the section goes into the answers of the case (saved with Ctrl+S)."""
+        if not self.report_editable():
+            return
+        old = case_sections.ihc_value_of(self.answers)
+        value = IHC.value(self.ihc_section.rows(), IHC.dropped_of(old), IHC.dropped_lines_of(old))
+        if value != case_sections.ihc_value_of(self.answers):
+            self.set_case_section(case_sections.IHC_KEY, value)
 
     def case_addenda(self) -> list[dict]:
         """The signed addenda of the open case (what they reported of the laboratory's results)."""

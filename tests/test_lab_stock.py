@@ -887,13 +887,16 @@ def test_registry_antibodies_one_row_per_antibody_of_an_order(stocked, clock):
     three = S.order(db, u["pat"], S.IHC, c1, block="A2", antibodies=[abs_["HER2"]])
     db.lab.cancel(three, u["pat"])
     header, rows = db.lab.registry_antibodies()
-    assert header == ["PH broj", "ID pacijenta", "Kalup", "Antitelo", "Klon", "Lot", "Bojer", "Završeno i predato",
-                      "Stanje"]
+    assert header == ["PH broj", "ID pacijenta", "Kalup", "Antitelo", "Klon", "Lot", "Stainer", "Završeno i predato",
+                      "Stanje", "Rezultat", "Procenat", "Intenzitet", "Napomena"]
+    none = ["", None, "", ""]                         # v0.49: no result written for these lines
     assert rows == [
-        ["1234/26", "0012345", "A1", "Ki-67", "MIB-1", "", "", datetime(2026, 11, 26, 12, 30), "završeno i predato"],
-        ["1234/26", "0012345", "A1", "ER", "SP1", "0012", "", datetime(2026, 11, 26, 12, 30), "završeno i predato"],
-        ["0077/26", "", "B2", "ER", "", "", "", None, "naručeno"],
-        ["1234/26", "0012345", "A2", "HER2", "", "", "", None, "otkazano"]]
+        ["1234/26", "0012345", "A1", "Ki-67", "MIB-1", "", "", datetime(2026, 11, 26, 12, 30), "završeno i predato",
+         *none],
+        ["1234/26", "0012345", "A1", "ER", "SP1", "0012", "", datetime(2026, 11, 26, 12, 30), "završeno i predato",
+         *none],
+        ["0077/26", "", "B2", "ER", "", "", "", None, "naručeno", *none],
+        ["1234/26", "0012345", "A2", "HER2", "", "", "", None, "otkazano", *none]]
     assert db.lab.get(two)["status"] == "ordered"
     # the same period as the first sheet: by the day the order was sent
     assert db.lab.registry_antibodies(TODAY, TODAY) == (header, rows)
@@ -921,8 +924,10 @@ def test_registry_to_xlsx_writes_the_sheet_antitela(stocked, tmp_path):
         assert [c.value for c in first[1]] == header and first.max_row == 2 and first.freeze_panes == "F2"
         assert [[c.value for c in row] for row in ws.iter_rows()] == [
             header2,
-            ["1234/26", "0012345", "A1", "ER", "=SP1", "0012", None, datetime.fromisoformat(NOW), "završeno i predato"],
-            ["1234/26", "0012345", "A1", "PR", None, None, None, datetime.fromisoformat(NOW), "završeno i predato"]]
+            ["1234/26", "0012345", "A1", "ER", "=SP1", "0012", None, datetime.fromisoformat(NOW), "završeno i predato",
+             None, None, None, None],
+            ["1234/26", "0012345", "A1", "PR", None, None, None, datetime.fromisoformat(NOW), "završeno i predato",
+             None, None, None, None]]
         assert ws.freeze_panes == "A2" and all(c.font.bold for c in ws[1])
         cells = {header2[c.column - 1]: c for c in ws[2]}
         assert cells["Lot"].data_type == "s" and cells["Lot"].number_format == "@"      # the zeros of a lot stay

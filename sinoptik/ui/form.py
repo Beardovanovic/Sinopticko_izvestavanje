@@ -438,6 +438,8 @@ class ProtocolForm(QScrollArea):
             lay.addWidget(box)
             self.boxes.append((sec, box))
         lay.addStretch()
+        self.inner_lay = lay
+        self.extras: list[QWidget] = []              # v0.49: sections of the case (Imunohistohemija)
         self.setWidget(inner)
         for w in self.widgets.values():
             w.load()
@@ -469,6 +471,15 @@ class ProtocolForm(QScrollArea):
     def set_filter(self, ids: set[str] | None):
         self.filter = ids
         self.refresh()
+        for w in self.extras:                      # a view of a few items (Makroskopija, ex tempore) has none
+            w.setProperty("filtered", ids is not None)
+            if ids is not None:
+                w.hide()
+
+    def add_section(self, widget: QWidget) -> None:
+        """A section that belongs to the case and not to the protocol, after the protocol's sections (v0.49)."""
+        self.inner_lay.insertWidget(self.inner_lay.count() - 1, widget)
+        self.extras.append(widget)
 
     def apply_all_suggestions(self) -> tuple[int, int]:
         """Fill every unanswered item that has a suggestion (repeats so chained

@@ -1,185 +1,328 @@
-"""The table „Imunohistohemija” of a report (v0.38).
+"""Immunohistochemistry in the report form (v0.49).
 
-When the Imunolab finishes an order („Završeno i predato”), its antibodies become rows of the table of the open
-case by themselves: kalup, antitelo and klon as the laboratory copied them. The pathologist writes the result of
-each row (pozitivno / negativno / fokalno pozitivno / nije interpretabilno) and, in the short field next to it,
-the percent and the intensity. The table is printed after the sections of the protocol (case_sections.lines).
+IhcSection is the section „Imunohistohemija” at the end of the report form: one row per antibody the pathologist
+ordered, which comes by itself when the order is sent. A row is grey and cannot be changed until the Imunolab
+finishes the order; while the card is in „U radu” the row says in red „U procesu IHC bojenja”. When the card is
+green („Završeno i predato”) the rows of that order unlock: result (required), percent of cells (required for the
+partial results, optional for Pozitivan), intensity (required for positive and partial results) and a short note.
+The rows are explained in sinoptik/ihc.py; the report says them in one line, „Imunofenotip: …”.
 
-IhcTableDialog is the table itself, opened from the strip („Imunohistohemija u nalazu…”). On a signed report
-it shows the orders that finished after signing and signs them as an addendum. ihc_ready() is the question at
-finalizing about rows without a result.
+IhcAddendumDialog is the same rows for a signed report: the orders that finished after signing, signed as an
+addendum. ihc_ready() is the check at finalizing.
 """
 from __future__ import annotations
 
-from PySide6.QtCore import Qt
-from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QCompleter, QDialog, QHBoxLayout, QHeaderView, QLabel,
-                               QLineEdit, QMessageBox, QPushButton, QTableWidget, QVBoxLayout)
+from html import escape as esc
+
+from PySide6.QtCore import Qt, Signal
+from PySide6.QtWidgets import (QComboBox, QDialog, QFrame, QGroupBox, QHBoxLayout, QLabel, QLineEdit,
+                               QMessageBox, QPushButton, QScrollArea, QSpinBox, QVBoxLayout, QWidget)
 
 from .. import case_sections as CS
+from .. import ihc as IHC
 
-COLUMNS = ("Kalup", "Antitelo", "Klon", "Rezultat", CS.NOTE_LABEL, "")
-BLOCK, ANTIBODY, CLONE, RESULT, NOTE, REMOVE = range(6)
-
-
-def rows_text(n: int) -> str:
-    """„1 red nema”, „3 reda nemaju”, „5 redova nema” upisan rezultat."""
-    if n % 10 == 1 and n % 100 != 11:
-        return f"{n} red nema upisan rezultat"
-    if n % 10 in (2, 3, 4) and n % 100 not in (12, 13, 14):
-        return f"{n} reda nemaju upisan rezultat"
-    return f"{n} redova nema upisan rezultat"
+STAINING_COLOR = "#c0392b"              # the red notice „U procesu IHC bojenja”
+GREY = "#777777"
+SECTION_TITLE = "IMUNOHISTOHEMIJA"
+HINT = ("Redovi dolaze sami kada se imunohistohemija naruči. Otključavaju se kada laboratorija završi i preda "
+        "pločice („Završeno i predato”). U nalazu: jedan red „Imunofenotip: …”.")
 
 
-def missing_question(names: list[str]) -> str:
-    shown = ", ".join(names[:6]) + (" …" if len(names) > 6 else "")
-    return f"Imunohistohemija: {rows_text(len(names))} ({shown}). Finalizovati ipak?"
+def _names(items, most: int = 6) -> str:
+    items = list(items)
+    return ", ".join(items[:most]) + (" …" if len(items) > most else "")
+
+
+def blocking_text(blocked: list[tuple[str, list[str]]]) -> str:
+    lines = [f"• {name}: nedostaje {', '.join(what)}" for name, what in blocked[:12]]
+    more = f"\n… i još {len(blocked) - 12}" if len(blocked) > 12 else ""
+    return ("Imunohistohemija: izveštaj se ne može finalizovati dok svako završeno antitelo nema rezultat.\n\n"
+            + "\n".join(lines) + more + "\n\nZa neuspelo bojenje izaberite „Neinterpretabilan”.")
+
+
+def staining_question(names: list[str]) -> str:
+    return (f"Imunohistohemija još nije završena za: {_names(names)}.\n\nTa antitela neće biti u nalazu; "
+            "rezultat se kasnije dodaje kao dodatak. Finalizovati ipak?")
 
 
 def ihc_ready(win) -> bool:
-    """Before a report is signed: the rows of the orders that finished meanwhile are taken into the table, and
-    rows without a result are named. True: go on with finalizing."""
+    """Before a report is signed: the rows follow the orders as they stand now; an unlocked row without a
+    complete result stops the signing, rows still being stained ask. True: go on with finalizing."""
     panel = getattr(win, "lab_panel", None)
     if panel is not None:
         panel.reload(force=True)
-    names = CS.missing_results(win.answers)
-    if not names:
+    value = CS.ihc_value_of(win.answers)
+    if not IHC.is_v2(value):
         return True
-    return QMessageBox.warning(win, "Imunohistohemija", missing_question(names),
-                               QMessageBox.Yes | QMessageBox.No, QMessageBox.No) == QMessageBox.Yes
+    rows = IHC.rows_of(value)
+    states = IHC.states(panel.orders if panel is not None else [])
+    blocked = IHC.blocking(rows, states)
+    if blocked:
+        QMessageBox.warning(win, "Imunohistohemija", blocking_text(blocked))
+        section = getattr(win, "ihc_section", None)
+        if section is not None:
+            section.focus_first_missing()
+        return False
+    grey = IHC.still_staining(rows, states)
+    if not grey:
+        return True
+    return QMessageBox.question(win, "Imunohistohemija", staining_question(grey),
+                                QMessageBox.Yes | QMessageBox.No, QMessageBox.No) == QMessageBox.Yes
 
 
-class IhcTableDialog(QDialog):
-    """rows: the rows as case_sections keeps them; a row from an order keeps its kalup, antitelo and klon as the
-    laboratory gave them. antibodies: the Imunolab's list ({name, clone}) for „Dodaj red”. signed: the report is
-    signed, the table goes under it as an addendum."""
+class IhcRow(QFrame):
+    """One antibody: what was ordered, the result fields and, under them, the state of the order."""
+    changed = Signal()
 
-    def __init__(self, rows, antibodies=(), parent=None, signed: bool = False):
+    def __init__(self, row: dict, parent=None):
         super().__init__(parent)
-        self.setWindowTitle("Imunohistohemija u nalazu")
+        self.setObjectName("ihcRow")
+        self.base = dict(row)
+        self._loading = False
+        lay = QVBoxLayout(self)
+        lay.setContentsMargins(4, 3, 4, 3)
+        lay.setSpacing(2)
+        top = QHBoxLayout()
+        top.setSpacing(6)
+        what = [f"<b>{esc(row['antibody'])}</b>"]
+        if row.get("block"):
+            what.append(f"kalup {esc(row['block'])}")
+        if row.get("clone"):
+            what.append(f"klon {esc(row['clone'])}")
+        self.title = QLabel(" · ".join(what))
+        self.title.setMinimumWidth(150)
+        self.title.setTextInteractionFlags(Qt.TextSelectableByMouse)
+        top.addWidget(self.title, 2)
+        self.result = QComboBox()
+        self.result.addItem("— rezultat —", "")
+        for code, label, _w, _g in IHC.RESULTS:
+            self.result.addItem(label, code)
+        self.result.setToolTip("Rezultat bojenja (obavezno)")
+        self.percent = QSpinBox()
+        self.percent.setRange(0, 100)
+        self.percent.setSpecialValueText("— %")
+        self.percent.setSuffix(" %")
+        self.percent.setToolTip("Procenat obojenih ćelija (1–100)")
+        self.intensity = QComboBox()
+        self.intensity.addItem("— intenzitet —", "")
+        for code, label, _w in IHC.INTENSITIES:
+            self.intensity.addItem(label, code)
+        self.intensity.setToolTip("Intenzitet bojenja")
+        self.note = QLineEdit()
+        self.note.setMaxLength(IHC.MAX_NOTE)
+        self.note.setPlaceholderText("napomena, npr. membranski")
+        self.note.setToolTip(f"Kratka napomena (obrazac bojenja), nije obavezna; najviše {IHC.MAX_NOTE} znakova")
+        for w, stretch in ((self.result, 0), (self.percent, 0), (self.intensity, 0), (self.note, 2)):
+            top.addWidget(w, stretch)
+        for w in (self.percent, self.intensity):     # a hidden field keeps its place: the columns stay in line
+            policy = w.sizePolicy()
+            policy.setRetainSizeWhenHidden(True)
+            w.setSizePolicy(policy)
+        lay.addLayout(top)
+        self.notice = QLabel()
+        self.notice.setObjectName("ihcNotice")
+        self.notice.setWordWrap(True)
+        lay.addWidget(self.notice)
+        self.result.currentIndexChanged.connect(self._result_changed)
+        self.percent.valueChanged.connect(self._edited)
+        self.intensity.currentIndexChanged.connect(self._edited)
+        self.note.textEdited.connect(self._edited)
+        self.state, self.editable = IHC.ORDERED, False
+        self.load(row)
+
+    # ------------------------------------------------------------------ values
+    def load(self, row: dict) -> None:
+        self._loading = True
+        self.base = dict(row)
+        self.result.setCurrentIndex(max(0, self.result.findData(row.get("result") or "")))
+        self.percent.setValue(int(row.get("percent") or 0))
+        self.intensity.setCurrentIndex(max(0, self.intensity.findData(row.get("intensity") or "")))
+        if self.note.text() != (row.get("note") or ""):
+            self.note.setText(row.get("note") or "")
+        self._loading = False
+        self._apply()
+
+    def value(self) -> dict:
+        out = {**self.base, "result": self.result.currentData() or "", "percent": self.percent.value() or None,
+               "intensity": self.intensity.currentData() or "", "note": self.note.text()}
+        return IHC.clean_row(out) or out
+
+    def missing(self) -> list[str]:
+        return IHC.missing(self.value()) if IHC.unlocked(self.state) else []
+
+    # ------------------------------------------------------------------ state
+    def set_state(self, state: str, reason: str = "", editable: bool = True) -> None:
+        self.state, self.reason, self.editable = state, reason, editable
+        self._apply()
+
+    def _result_changed(self, *_):
+        self._apply()
+        self._edited()
+
+    def _edited(self, *_):
+        if not self._loading:
+            self._apply()
+            self.changed.emit()
+
+    def _apply(self) -> None:
+        code = self.result.currentData() or ""
+        open_ = IHC.unlocked(getattr(self, "state", IHC.ORDERED)) and getattr(self, "editable", False)
+        rule = IHC.percent_rule(code)
+        self.result.setEnabled(open_)
+        self.percent.setVisible(rule is not None or not code)
+        self.percent.setEnabled(open_ and rule is not None)
+        self.intensity.setVisible(IHC.needs_intensity(code) or not code)
+        self.intensity.setEnabled(open_ and IHC.needs_intensity(code))
+        self.note.setEnabled(open_)
+        self.percent.setToolTip("Procenat obojenih ćelija (1–100): " + {"required": "obavezan",
+                                                                        "optional": "nije obavezan"}.get(rule or "", "—"))
+        state = getattr(self, "state", IHC.ORDERED)
+        grey = not IHC.unlocked(state)
+        self.title.setStyleSheet(f"color: {GREY}" if grey else "")
+        if state == IHC.STAINING:
+            self.notice.setText(f"<b>{IHC.STAINING_NOTICE}</b>")
+            self.notice.setStyleSheet(f"color: {STAINING_COLOR}")
+        elif state == IHC.ORDERED:
+            self.notice.setText(IHC.ORDERED_NOTICE)
+            self.notice.setStyleSheet(f"color: {GREY}")
+        elif state == IHC.NOT_DONE:
+            reason = getattr(self, "reason", "")
+            self.notice.setText(f"{IHC.NOT_DONE_NOTICE}" + (f": {esc(reason)}" if reason else ""))
+            self.notice.setStyleSheet(f"color: {GREY}")
+        else:
+            missing = IHC.missing(self.value()) if getattr(self, "editable", False) else []
+            self.notice.setText(f"Nedostaje: {', '.join(missing)}" if missing and code else "")
+            self.notice.setStyleSheet(f"color: {STAINING_COLOR}")
+        self.notice.setVisible(bool(self.notice.text()))
+
+
+class IhcRows(QWidget):
+    """A list of IhcRow."""
+    changed = Signal()
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.lay = QVBoxLayout(self)
+        self.lay.setContentsMargins(0, 0, 0, 0)
+        self.lay.setSpacing(2)
+        self.widgets: list[IhcRow] = []
+
+    def _key(self, r: dict):
+        return IHC.key(r) or ("hand", r.get("antibody"), r.get("block"))
+
+    def set_rows(self, rows: list[dict], states: dict, editable: bool) -> None:
+        """The rows as they are now. A row that is already shown keeps its widget (and the focus in it)."""
+        keys = [self._key(r) for r in rows]
+        if keys != [self._key(w.base) for w in self.widgets]:
+            for w in self.widgets:
+                w.setParent(None)
+                w.deleteLater()
+            self.widgets = []
+            for r in rows:
+                w = IhcRow(r, self)
+                w.changed.connect(self.changed)
+                self.lay.addWidget(w)
+                self.widgets.append(w)
+        for w, r in zip(self.widgets, rows):
+            if w.value() != (IHC.clean_row(r) or r):
+                w.load(r)
+            st = states.get(r.get("order"), {}) if IHC.key(r) else {}
+            w.set_state(IHC.row_state(r, states), st.get("reason", ""), editable)
+
+    def rows(self) -> list[dict]:
+        return [w.value() for w in self.widgets]
+
+    def focus_first_missing(self) -> IhcRow | None:
+        for w in self.widgets:
+            if w.missing():
+                (w.result if not w.value().get("result") else w.percent if "procenat ćelija" in w.missing()
+                 else w.intensity).setFocus()
+                return w
+        return None
+
+
+class IhcSection(QGroupBox):
+    """„IMUNOHISTOHEMIJA” at the end of the report form."""
+    changed = Signal()
+
+    def __init__(self, parent=None):
+        super().__init__(SECTION_TITLE, parent)
+        self.setObjectName("ihcSection")
+        lay = QVBoxLayout(self)
+        lay.setSpacing(2)
+        self.hint = QLabel(HINT)
+        self.hint.setObjectName("hint")
+        self.hint.setWordWrap(True)
+        lay.addWidget(self.hint)
+        self.list = IhcRows(self)
+        self.list.changed.connect(self.changed)
+        lay.addWidget(self.list)
+        self.hide()
+
+    def set_rows(self, rows: list[dict], states: dict, editable: bool, visible: bool = True) -> None:
+        self.list.set_rows(rows, states, editable)
+        self.setVisible(bool(rows) and visible)
+
+    def rows(self) -> list[dict]:
+        return self.list.rows()
+
+    def focus_first_missing(self):
+        w = self.list.focus_first_missing()
+        if w is not None:
+            area = self.parent()
+            while area is not None and not isinstance(area, QScrollArea):
+                area = area.parent()
+            if area is not None:
+                area.ensureWidgetVisible(w, 0, 80)
+
+
+class IhcAddendumDialog(QDialog):
+    """Immunohistochemistry of a signed report: the orders that finished after signing. Every row is open; the
+    text of the addendum is the line „Imunofenotip: …”."""
+
+    def __init__(self, rows: list[dict], parent=None):
+        super().__init__(parent)
+        self.setWindowTitle("Imunohistohemija – dodatak")
         self.resize(900, 420)
-        self.antibodies = [a for a in antibodies or [] if (a.get("name") or "").strip()]
         lay = QVBoxLayout(self)
         hint = QLabel("Izveštaj je potpisan, pa se ovi rezultati dodaju ispod njega, kao dodatak sa datumom i "
-                      "potpisom. Upišite rezultate, pa „Potpiši kao dodatak…”." if signed else
-                      "Tabela ide u nalaz kao odeljak „Imunohistohemija”, posle odeljaka protokola. Redovi iz "
-                      "završenih narudžbenica dolaze sami; red koji uklonite ne vraća se.")
+                      "potpisom. Upišite rezultate, pa „Potpiši kao dodatak…”.")
         hint.setObjectName("hint")
         hint.setWordWrap(True)
         lay.addWidget(hint)
-        self.table = QTableWidget(0, len(COLUMNS))
-        self.table.setHorizontalHeaderLabels(list(COLUMNS))
-        self.table.setSelectionMode(QAbstractItemView.NoSelection)
-        self.table.verticalHeader().setVisible(False)
-        head = self.table.horizontalHeader()
-        for c, mode in ((BLOCK, QHeaderView.ResizeToContents), (ANTIBODY, QHeaderView.Stretch),
-                        (CLONE, QHeaderView.ResizeToContents), (RESULT, QHeaderView.ResizeToContents),
-                        (NOTE, QHeaderView.Stretch), (REMOVE, QHeaderView.ResizeToContents)):
-            head.setSectionResizeMode(c, mode)
-        head.resizeSection(BLOCK, 70)
-        lay.addWidget(self.table, 1)
-        for r in rows or []:
-            self.add_row(r)
+        self.list = IhcRows(self)
+        self.list.set_rows(rows, {}, True)
+        for w in self.list.widgets:
+            w.set_state(IHC.DONE, "", True)
+        area = QScrollArea()
+        area.setWidgetResizable(True)
+        area.setWidget(self.list)
+        lay.addWidget(area, 1)
+        self.problem = QLabel()
+        self.problem.setStyleSheet(f"color: {STAINING_COLOR}")
+        self.problem.setWordWrap(True)
+        self.problem.hide()
+        lay.addWidget(self.problem)
         row = QHBoxLayout()
-        self.add_btn = QPushButton("Dodaj red")
-        self.add_btn.setToolTip("Antitelo sa spiska Imunolaba (klon se upisuje sam) ili upisano rukom")
-        self.add_btn.clicked.connect(lambda _=False: self.add_row(focus=True))
-        row.addWidget(self.add_btn)
         row.addStretch(1)
-        self.ok = QPushButton("Potpiši kao dodatak…" if signed else "Sačuvaj u nalaz")
+        self.ok = QPushButton("Potpiši kao dodatak…")
         self.ok.setDefault(True)
-        self.ok.clicked.connect(self.accept)
+        self.ok.clicked.connect(self._ok)
         back = QPushButton("Odustani")
         back.clicked.connect(self.reject)
         row.addWidget(self.ok)
         row.addWidget(back)
         lay.addLayout(row)
 
-    # ------------------------------------------------------------------ rows
-    def _clone_of(self, name: str) -> str:
-        key = " ".join(name.split()).casefold()
-        a = next((a for a in self.antibodies if " ".join(a["name"].split()).casefold() == key), None)
-        return (a.get("clone") or "") if a else ""
-
-    def add_row(self, row: dict | None = None, focus: bool = False) -> int:
-        row = row or {}
-        fixed = "order" in row
-        i = self.table.rowCount()
-        self.table.insertRow(i)
-
-        def line(text: str, most: int, read_only: bool) -> QLineEdit:
-            e = QLineEdit(text or "")
-            e.setMaxLength(most)
-            e.setReadOnly(read_only)
-            e.setFrame(not read_only)
-            return e
-        block = line(row.get("block"), CS.MAX_CELL, fixed)
-        block.setProperty("order", row.get("order"))
-        self.table.setCellWidget(i, BLOCK, block)
-        clone = line(row.get("clone"), CS.MAX_CELL, fixed)
-        if fixed:
-            antibody = line(row.get("antibody"), CS.MAX_CELL, True)
-        else:
-            antibody = QComboBox()
-            antibody.setEditable(True)
-            antibody.setInsertPolicy(QComboBox.NoInsert)
-            antibody.addItems([a["name"] for a in self.antibodies])
-            antibody.lineEdit().setMaxLength(CS.MAX_CELL)
-            antibody.lineEdit().setPlaceholderText("antitelo")
-            c = QCompleter([a["name"] for a in self.antibodies], antibody)
-            c.setCaseSensitivity(Qt.CaseInsensitive)
-            antibody.setCompleter(c)
-            antibody.setCurrentIndex(-1)
-            antibody.setEditText(row.get("antibody") or "")
-
-            def picked(text: str, clone=clone):
-                found = self._clone_of(text)
-                if found:
-                    clone.setText(found)
-            antibody.currentTextChanged.connect(picked)
-        self.table.setCellWidget(i, ANTIBODY, antibody)
-        self.table.setCellWidget(i, CLONE, clone)
-        result = QComboBox()
-        result.addItems(["", *CS.RESULTS])
-        result.setCurrentIndex(max(0, result.findText(row.get("result") or "")))
-        self.table.setCellWidget(i, RESULT, result)
-        note = line(row.get("note"), CS.MAX_NOTE, False)
-        note.setPlaceholderText("npr. 40%, umeren intenzitet")
-        note.setToolTip(f"{CS.NOTE_LABEL}: najviše {CS.MAX_NOTE} znakova")
-        self.table.setCellWidget(i, NOTE, note)
-        remove = QPushButton("Ukloni")
-        remove.clicked.connect(lambda _=False, b=remove: self.remove_row(self._row_of(b)))
-        self.table.setCellWidget(i, REMOVE, remove)
-        if focus:
-            antibody.setFocus()
-        return i
-
-    def _row_of(self, button) -> int:
-        return next((i for i in range(self.table.rowCount()) if self.table.cellWidget(i, REMOVE) is button), -1)
-
-    def remove_row(self, i: int) -> None:
-        if 0 <= i < self.table.rowCount():
-            self.table.removeRow(i)
-
-    def _text(self, i: int, c: int) -> str:
-        w = self.table.cellWidget(i, c)
-        if not isinstance(w, QComboBox):
-            return w.text()
-        if c == ANTIBODY:                            # „cd20” typed is CD20 of the list
-            key = " ".join(w.currentText().split()).casefold()
-            return next((a["name"] for a in self.antibodies if " ".join(a["name"].split()).casefold() == key),
-                        w.currentText())
-        return w.currentText()
-
     def rows(self) -> list[dict]:
-        """The rows as they are kept; a row without an antibody is left out."""
-        out = []
-        for i in range(self.table.rowCount()):
-            r = {"block": self._text(i, BLOCK), "antibody": self._text(i, ANTIBODY), "clone": self._text(i, CLONE),
-                 "result": self._text(i, RESULT), "note": self._text(i, NOTE)}
-            order = self.table.cellWidget(i, BLOCK).property("order")
-            if order is not None:
-                r["order"] = int(order)
-            r = CS.clean_row(r)
-            if r is not None:
-                out.append(r)
-        return out
+        return self.list.rows()
+
+    def _ok(self):
+        blocked = [(r["antibody"], IHC.missing(r)) for r in self.rows() if IHC.missing(r)]
+        if blocked:
+            self.problem.setText("Nedostaje: " + "; ".join(f"{n} – {', '.join(w)}" for n, w in blocked[:6]))
+            self.problem.show()
+            self.list.focus_first_missing()
+            return
+        self.accept()
+
