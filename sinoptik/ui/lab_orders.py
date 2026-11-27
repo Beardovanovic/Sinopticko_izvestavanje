@@ -20,6 +20,7 @@ printer by name, or (v0.40.1) a network printer by IP address and port (sinoptik
 """
 from __future__ import annotations
 
+import re
 from datetime import date
 from html import escape as esc
 
@@ -242,6 +243,21 @@ def short_text(text: str, most: int = 160) -> str:
     return text if len(text) <= most else text[:most].rsplit(" ", 1)[0] + " …"
 
 
+EXPIRED_COLOR = QColor("#8a4b00")             # the warning colour of the laboratory's lists (lab_window.WARN)
+
+
+def ask_expired(parent, expired) -> bool:
+    """The one notice for an order with antibodies past the date of their lot: True = send it anyway."""
+    if not expired:
+        return True
+    box = QMessageBox(QMessageBox.Warning, "Istekao rok antitela", L.expired_notice(expired), parent=parent)
+    go = box.addButton("Pošalji", QMessageBox.AcceptRole)
+    box.addButton("Otkaži", QMessageBox.RejectRole)
+    box.setDefaultButton(go)
+    box.exec()
+    return box.clickedButton() is go
+
+
 def ask_send(parent, lab: str, name: str, settings=None, what: str = "") -> str | None:
     """The question at sending: only electronically, or also on the laboratory's printer. what: the order in a
     line (order_summary), so that the doctor sees what goes. Returns "electronic", "print" or None (not sent)."""
@@ -320,8 +336,19 @@ class LabDesk:
             pass
         return True
 
+    def expired(self, antibody_ids) -> list | None:
+        """[[name, expires], …] of these antibodies that are past the date of their lot today; None when the
+        register could not be read (the user was told)."""
+        if not antibody_ids:
+            return []
+        done, expired = self.run(self.db.lab.expired_antibodies, list(antibody_ids))
+        return expired if done else None
+
     def confirm(self, order: dict) -> bool:
         """A pathologist confirms a resident's proposal – from then on it is with the laboratory."""
+        expired = self.expired([a["antibody_id"] for a in order.get("antibodies") or [] if a.get("antibody_id")])
+        if expired is None or not ask_expired(self.win, expired):
+            return False
         choice = self.choice(order["lab"], order_line(order))
         if choice is None:
             return False
@@ -396,8 +423,10 @@ class AntibodyGrid(QWidget):
     """Menus numbered 1, 2, 3 … – one antibody each. „+” under the last one adds the next, up to
     MAX_ANTIBODIES. They fill a column of ROWS menus and go on in the next column to the right."""
     ROWS = 4
-    # the mark behind a name: „Ki-67 (pri kraju)” can be ordered; the other two are grey and cannot
+    # the mark behind a name: „Ki-67 (pri kraju)” and „CD30 (istekao rok 31.10.2026.)” can be ordered (an expired
+    # one with a notice at sending); „(nije dostupno)” is grey and cannot
     SUFFIXES = {"low": " (pri kraju)", "out": " (nije dostupno)", "expired": " (istekao rok)"}
+    MARK = re.compile(r"\s\((?:pri kraju|nije dostupno|istekao rok(?: [0-9.]+)?)\)$")
     added = Signal(QWidget)            # a new menu: whoever scrolls the grid shows it
 
     def __init__(self, parent=None):
@@ -457,11 +486,16 @@ class AntibodyGrid(QWidget):
             c.blockSignals(True)
         self.model.clear()                           # this empties the text of every menu; it is put back below
         for a, (_id, _name, state) in zip(self.items, shown):
-            it = QStandardItem(a["name"] + self.SUFFIXES.get(state, ""))
+            suffix = self.SUFFIXES.get(state, "")
+            if state == "expired" and a.get("expires"):
+                suffix = f" (istekao rok {L.fmt_date(a['expires'])})"
+            it = QStandardItem(a["name"] + suffix)
             it.setData(a["id"], Qt.UserRole)
-            if state in ("out", "expired"):          # reagents used up or past their date: grey, cannot be chosen
+            if state == "out":                       # reagents used up: grey, cannot be chosen
                 it.setFlags(Qt.NoItemFlags)
                 it.setForeground(QBrush(QColor("#9aa3ad")))
+            elif state == "expired":                 # past the date of its lot: can be chosen, in the warning colour
+                it.setForeground(QBrush(EXPIRED_COLOR))
             self.model.appendRow(it)
         for (_n, c), (aid, text, cursor) in zip(self.rows, keep):
             self._set(c, aid, text)
@@ -482,10 +516,7 @@ class AntibodyGrid(QWidget):
     def _text(self, combo: QComboBox) -> str:
         """What a menu holds, without the mark the list writes behind a name."""
         text = " ".join(combo.currentText().split())
-        for suffix in self.SUFFIXES.values():
-            if text.endswith(suffix):
-                return text[:-len(suffix)].rstrip()
-        return text
+        return self.MARK.sub("", text).rstrip()
 
     def _find(self, combo: QComboBox) -> dict | None:
         """The antibody a menu holds: the one whose whole name is its text, letter case aside. A part of a name
@@ -841,8 +872,9 @@ class LabOrderPanel(QFrame):
             "Predlog vidi patolog slučaja. Laboratorija ga dobija kada ga patolog potvrdi." if self.proposes else
             f"Narudžbenica ide u {L.LABS[s['lab']]}. Pre slanja birate: samo elektronski ili i na štampač laboratorije.")
         self.note.setText(
-            "Antitelo koje nije dostupno ili mu je istekao rok je sivo u spisku, a „(pri kraju)” znači da reagensa "
-            "ima još malo. Kucanjem se spisak sužava, a „+” dodaje sledeće antitelo." if kind == "antibodies" else
+            "Antitelo koje nije dostupno je sivo u spisku, „(pri kraju)” znači da reagensa ima još malo, a antitelo "
+            "kome je istekao rok može da se naruči uz upozorenje. Kucanjem se spisak sužava, a „+” dodaje sledeće "
+            "antitelo." if kind == "antibodies" else
             "Dubine su na po 50 µm." if kind == "levels" else
             f"Materijal šalje {L.LABS[s['lab']]} i upisuje kada je poslat i kada je rezultat stigao. Rezultat "
             "zatim vidite ovde i prenosite ga u nalaz." if kind == "sendout" else "")
@@ -925,6 +957,9 @@ class LabOrderPanel(QFrame):
             return
         if not self.desk.run(self.db.lab.check, s["id"], **fields)[0]:
             self._reload_lists()                     # an antibody ran out or left the list a moment ago
+            return
+        expired = self.desk.expired(fields["antibodies"] or [])
+        if expired is None or not ask_expired(self.win, expired):
             return
         if self.editing is not None:
             done = self.desk.run(self.db.lab.update_proposal, self.editing["id"], self.user,
@@ -1082,12 +1117,15 @@ class LabOrderPanel(QFrame):
         sendout = o["kind"] == "sendout"
         tail = (f" · {L.sendout_text(o)}" if L.sendout_text(o) else "") if sendout else _antibody_tail(o)
         result = (o.get("result") or "") if sendout and o["status"] == "done" else ""
+        expired = L.expired_line(o)
+        expired = f"<br><span style='color:{EXPIRED_COLOR.name()}'>{esc(expired)}</span>" if expired else ""
         text = QLabel(f"{esc(L.LABS.get(o['lab'], o['lab']))} · <b>{esc(L.analysis_text(o, antibodies=False))}</b>"
-                      f"{block}{esc(tail)}<br><span style='color:{STATE_COLOR.get(o['status'], '#333')}'>"
+                      f"{block}{esc(tail)}{expired}<br><span style='color:{STATE_COLOR.get(o['status'], '#333')}'>"
                       f"{esc(L.state_text(o))}</span>" + (f"<br>{esc(short_text(result))}" if result else ""))
         text.setWordWrap(True)
         text.setTextInteractionFlags(Qt.TextSelectableByMouse)
-        text.setToolTip(L.analysis_text(o) + (f"\n\n{result}" if result else ""))
+        text.setToolTip(L.analysis_text(o) + (f"\n{L.expired_line(o)}" if o.get("expired") else "")
+                        + (f"\n\n{result}" if result else ""))
         h.addWidget(text, 1)
 
         def button(label, slot, tip=""):
@@ -1456,7 +1494,8 @@ class LabOverviewDialog(PlainDialog):
         self.table.setCurrentCell(-1, -1)
         self.table.setRowCount(len(self._rows))
         for i, o in enumerate(self._rows):
-            cells = (o["case_number"], o["patient_id"] or "", L.LABS.get(o["lab"], o["lab"]), L.analysis_text(o),
+            cells = (o["case_number"], o["patient_id"] or "", L.LABS.get(o["lab"], o["lab"]),
+                     L.analysis_text(o) + (f" · {L.expired_line(o)}" if o.get("expired") else ""),
                      o["block"] or "", L.state_text(o), o["ordered_name"] or o["proposed_name"] or "")
             for j, v in enumerate(cells):
                 it = QTableWidgetItem(v)
@@ -1464,6 +1503,8 @@ class LabOverviewDialog(PlainDialog):
                     it.setForeground(QBrush(QColor(STATE_COLOR.get(o["status"], "#333333"))))
                 if j == 3:
                     it.setToolTip(v)
+                    if o.get("expired"):
+                        it.setForeground(QBrush(EXPIRED_COLOR))
                 if j == 5 and o.get("result"):       # a send-out whose answer is in: the result itself
                     it.setToolTip(o["result"])
                 self.table.setItem(i, j, it)
