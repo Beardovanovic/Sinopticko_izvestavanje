@@ -8,6 +8,34 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.48.0 — Ex tempore: makroskopija, nalaz i, po potrebi, drugi broj za redovnu obradu (2026-11-27)
+
+- **Ex tempore se označava pri unosu novog slučaja** (polje „Ex tempore” pored broja), u prozoru izveštaja i u
+  prozoru „Makroskopija…” laboratorijskog tehničara. Slučaj dobija svoj broj i u tom trenutku ima samo
+  Makroskopski opis.
+- **Makroskopija završena**: tehničar (ili lekar) posle makroskopskog opisa klikne dugme i slučaj prelazi u drugu
+  fazu – u listi slučajeva piše „ET … · čeka ex tempore nalaz”. Ništa se ne zaključava: patolog i dalje može da
+  menja makroskopski opis.
+- **Ex tempore nalaz** piše i potpisuje patolog kao do sada (samo Makroskopski opis + EX TEMPORE NALAZ, bez
+  parametara protokola).
+- **Drugi broj se više ne pravi sam.** Kad je ex tempore potpisan, „Dodeli broj za redovnu obradu…” daje istom
+  materijalu broj nnnn+1/yy (ponuđen je; dozvoljen je i raspon koji počinje tim brojem). Ako taj broj već pripada
+  drugom slučaju, ništa se ne dodeljuje. Nije obavezno – ex tempore može da ostane sa jednim brojem.
+- **Makroskopski opis je zajednički**: u novi slučaj se prepisuje ceo, a posle toga je to jedan tekst – čuvanje u
+  jednom slučaju upisuje isti tekst i u drugi (oba slučaja to beleže u istoriji). Potpisan tekst ex tempore nalaza
+  ostaje kakav je potpisan; dok je redovni slučaj potpisan, opis se menja kroz „Izmeni izveštaj” tog slučaja.
+- **Povezani slučaj** je običan slučaj (protokol, parametri, narudžbenice) i nosi oba broja: u naslovu, u listi
+  („815/26 (ex tempore 812/26)”), u izveštaju („Deo materijala je upućen na ex tempore analizu pod brojem …”) i
+  dugme „Ex tempore: 812/26 →” otvara ex tempore nalaz. Ex tempore slučaj nosi samo svoj broj (u prozoru stoji
+  samo tiha veza „Redovna obrada: …”).
+- **Pretraga i indeksi**: bilo koji od dva broja nalazi oba slučaja – prvo slučaj čiji je to broj, pa drugi uz
+  oznaku „povezan” – u listi levo i u Pretrazi. Fotografije i skenirani preparati (i EXT) pod ex tempore
+  brojem vide se i u povezanom slučaju, označeni „Ex tempore 812/26”; materijal pod redovnim brojem samo u
+  povezanom slučaju. Skeniran kod slučaja otvara slučaj čiji je to broj.
+- Baza prelazi na šemu 11 (faza ex tempore slučaja i veza povezanog slučaja); pre prelaska se pravi kopija baze.
+  Parovi napravljeni ranijim pravilom nnnn+1 postaju povezani slučajevi kad se to jednoznačno vidi iz baze, ostali
+  ostaju kakvi su bili. Svi računari moraju da pređu na ovu verziju zajedno.
+
 ## v0.47.0 — Bojer na kartici imunohistohemije i spisak aparata (2026-11-27)
 
 - **Aparati…** na traci table laboratorije: spisak bojera i drugih aparata (naziv, vrsta Bojer / Drugo, model /

@@ -51,7 +51,7 @@ def test_parse_and_check():
 
 def test_any_number_finds_the_range(env, protocols):
     db, u = env
-    assert db.conn.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION == 10
+    assert db.conn.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION == 11
     r = _save(db, protocols, "110-114/26")
     s = _save(db, protocols, "200/26", pid="HID-2")
     for n in ("110/26", "112/26", "114/26", "0113/2026", "113-26"):
@@ -78,20 +78,22 @@ def test_migration_fills_numbers(protocols, tmp_path):
     db.conn.commit()
     db.conn.close()
     db = CaseDB(path, protocols)
-    assert db.conn.execute("PRAGMA user_version").fetchone()[0] == 10
+    assert db.conn.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION
     assert [c["id"] for c in db.numbered_cases("812/26")] == [a]
-    assert list(tmp_path.glob("old_pre-v10_*.db"))
+    assert list(tmp_path.glob(f"old_pre-v{SCHEMA_VERSION}_*.db"))
 
 
 def test_frozen_with_range(env, protocols):
+    """v0.48: the ex tempore case is one number; its regular number (typed) may be a range."""
     db, u = env
-    fp = F.FrozenPairs(db.conn)
-    with pytest.raises(ValueError):
-        fp.mark("110-114/26")                                  # the ex tempore case is one number
-    assert fp.mark("110/26") == "111/26"
-    rest = _save(db, protocols, "111-114/26")                  # the rest of the material as a range
-    assert [c["id"] for c in fp.find_cases("111/26")] == [rest]
-    assert fp.pair("111-114/26") == ("main", "110/26")
+    p = protocols["stomach"]
+    et = db.save(None, {"case_number": "110/26", "patient_id": "HID-1", "et_stage": F.STAGE_FINDING}, p,
+                 {"_ex_tempore": {"active": True, "text": "Benigno."}}, "tekst", "final")
+    rest = db.create_linked_case(et, "111-114/26", p)
+    assert db.get(rest)["case_number"] == "111-114/26"
+    assert [c["id"] for c in db.numbered_cases("112/26")] == [rest]
+    assert db.et_link(rest)[0] == "main" and db.et_link(rest)[1]["id"] == et
+    assert db.et_link(et)[0] == "frozen" and db.et_link(et)[1]["id"] == rest
 
 
 # ---------------------------------------------------------------- the window (Qt)

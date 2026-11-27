@@ -148,7 +148,7 @@ def test_database_from_v034_gets_send_outs_at_its_upgrade(base, protocols, tmp_p
     db = CaseDB(tmp_path / "old.db", protocols)
     try:
         assert db.conn.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION
-        assert len(list(tmp_path.glob("old_pre-v10_*.db"))) == 1            # a copy of the old file stands beside it
+        assert len(list(tmp_path.glob(f"old_pre-v{SCHEMA_VERSION}_*.db"))) == 1   # a copy of the old file stands beside it
         assert SIX | CORRECTED <= columns(db, "lab_orders")
         offer = [(s["lab"], s["name"], s["kind"]) for s in db.lab.services()]
         assert len(offer) == 11 and offer[3] == ("imuno", L.SENDOUT, "sendout") and offer[-1] == ("histo", L.SENDOUT,

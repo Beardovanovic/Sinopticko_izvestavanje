@@ -21,7 +21,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QDialog, QDialogButtonBox, QFo
 
 from .. import casenum, ocr
 from .. import slides as S
-from .photos import PhotoFolderDialog
+from .photos import PhotoFolderDialog, also_numbers, et_label
 
 THUMB_W, THUMB_H = 96, 264          # the whole glass stands upright (about 1 : 2,8), label readable
 BIG_THUMB_W, BIG_THUMB_H = 140, 385  # unassigned list: the label must be readable by eye
@@ -168,7 +168,9 @@ class _ThumbList(QListWidget):
 
 class SlidePanel(QWidget):
     """Slides of one case from the index. `count_changed(n)` updates the title; `unassigned()` opens the list
-    of slides without a case; `changed()` is emitted after a slide was re-assigned here."""
+    of slides without a case; `changed()` is emitted after a slide was re-assigned here.
+    The linked regular case of an ex tempore case also shows the slides indexed under the ex tempore number
+    (EXTn and the rest), each labelled „Ex tempore nnnn/yy” (set_case(number, also=...)), after its own."""
     count_changed = Signal(int)
     change_folder = Signal()
     show_unassigned = Signal()
@@ -181,6 +183,7 @@ class SlidePanel(QWidget):
         self.root: str | None = None
         self.viewer: str | None = None
         self.case_number = ""
+        self.also = ""                      # v0.48: the ex tempore number whose slides are shown too
         self.cache_dir = cache_dir if cache_dir is not None else default_cache_dir()
         self._token = 0
         self._pool = QThreadPool(self)
@@ -219,6 +222,7 @@ class SlidePanel(QWidget):
         self._placeholder = self.style().standardIcon(QStyle.SP_FileIcon)
         self._slides: dict[str, S.Slide] = {}
         self._maybe: set[str] = set()
+        self._et: set[str] = set()              # folders shown under the ex tempore number (v0.48)
         self.user: str | None = None            # who assigns slides here (set by the main window)
         QShortcut(QKeySequence(Qt.Key_Space), self.view, self._preview_current, context=Qt.WidgetShortcut)
         self.reload()
@@ -240,10 +244,11 @@ class SlidePanel(QWidget):
         self.index, self.root = index, root or None
         self.reload()
 
-    def set_case(self, case_number: str):
-        case_number = (case_number or "").strip()
-        if case_number != self.case_number:
-            self.case_number = case_number
+    def set_case(self, case_number: str, also: str = ""):
+        """also: the ex tempore number of the linked case – its slides are shown too, labelled ('' = none)."""
+        case_number, also = (case_number or "").strip(), (also or "").strip()
+        if (case_number, also) != (self.case_number, self.also):
+            self.case_number, self.also = case_number, also
             self.reload()
 
     def reload(self):
@@ -275,18 +280,36 @@ class SlidePanel(QWidget):
             for sl in self.index.for_case(n):
                 found.setdefault(sl.folder, sl)
         slides = S.attach_paths(list(found.values()), self.root)
+        et_nums = also_numbers(self.case_number, self.also)   # v0.48: the material of the ex tempore case
+        et_found: dict[str, S.Slide] = {}
+        for n in et_nums:
+            for sl in self.index.for_case(n):
+                if sl.folder not in found:
+                    et_found.setdefault(sl.folder, sl)
+        et_slides = S.attach_paths(list(et_found.values()), self.root)
+        label = et_label(casenum.first_key(self.also)) if et_nums else ""
         gaps = S.missing_numbers(slides)
+        et_norm = {S.normalise_case(n) for n in et_nums}
         maybe = S.attach_paths([sl for sl in self.index.maybe_for_case(nums[0], slides, same_day=bool(gaps))
-                                if sl.folder not in found and sl.case_number not in nums], self.root)
+                                if sl.folder not in found and sl.folder not in et_found
+                                and sl.case_number not in nums and sl.case_number not in et_norm], self.root)
         if gaps:
             self._show_gaps(gaps, len(maybe))
-        self._slides = {sl.folder: sl for sl in slides + maybe}
+        shown = slides + maybe + et_slides                    # the own number first
+        self._slides = {sl.folder: sl for sl in shown}
         self._maybe = {sl.folder for sl in maybe}
-        for sl in slides + maybe:
+        self._et = {sl.folder for sl in et_slides}
+        for sl in shown:
             is_maybe = sl.folder in self._maybe
             li = QListWidgetItem(self._placeholder, ("? " if is_maybe else "") + sl.caption)
             li.setData(Qt.UserRole, sl.folder)
-            if is_maybe:
+            if sl.folder in self._et:
+                li.setData(Qt.UserRole + 1, label)
+                li.setText(f"{label}\n" + ("? " if sl.code_unsure else "") + sl.caption)
+                li.setToolTip(f"{label} – preparat ex tempore slučaja\n{sl.folder}\n"
+                              + (f"Kalup NESIGURAN:\n{sl.readings}\n" if sl.code_unsure else "")
+                              + "Dvoklik: otvara u SlideViewer-u · razmak: pregled")
+            elif is_maybe:
                 read = f"pročitano „{sl.case_number}”" if sl.case_number else "broj nije pročitan, skeniran uz ovaj slučaj"
                 li.setToolTip(f"{sl.folder}\nMOŽDA pripada slučaju {case} ({read}).\n"
                               f"Desni klik → „Dodeli slučaju {case}” ako je tako.")
@@ -304,11 +327,12 @@ class SlidePanel(QWidget):
                               "desni klik: pregled, drugi slučaj")
             self.view.addItem(li)
         extra = f", još {len(maybe)} možda (sa „?”, proverite nalepnicu)" if maybe else ""
-        self._state(f"{len(slides)} za slučaj {case}{extra}" if slides or maybe else
+        et_extra = f", {len(et_slides)} iz ex tempore {casenum.first_key(self.also)}" if et_slides else ""
+        self._state(f"{len(slides)} za slučaj {case}{et_extra}{extra}" if shown else
                     "Nema skeniranih preparata za ovaj slučaj (još nisu skenirani ili su među nerazvrstanim).",
-                    len(slides))
-        if slides or maybe:
-            self._pool.start(_ThumbJob(self._token, slides + maybe, self.cache_dir, self._sig))
+                    len(slides) + len(et_slides))
+        if shown:
+            self._pool.start(_ThumbJob(self._token, shown, self.cache_dir, self._sig))
 
     def _state(self, text, n=0):
         self.head.setText(text)

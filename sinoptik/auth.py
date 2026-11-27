@@ -99,7 +99,8 @@ UI_OPTIONS = {
     "search": ("search",),
     "suggest": ("edit",),
     "report_view": ("edit",),                 # „Prikaz u izveštaju ▾”
-    "frozen": ("edit",),                      # the „Ex tempore” box
+    "frozen": ("edit", "gross_only"),         # the „Ex tempore” box (v0.48: the technician marks a new case too)
+    "et_second_number": ("edit", "gross_only"),   # „Dodeli broj za redovnu obradu…” – whoever starts a new case
     "copy": ("read",),
     "export": ("export",),
     "registry": ("registry",),
@@ -242,6 +243,12 @@ def gross_change_error(user: User | None, protocol, old: dict | None, meta: dict
         return "Slučaj je finalizovan – izmene nisu moguće."
     if old.get("protocol_id") != protocol.id:
         return "Protokol postojećeg slučaja menja patolog."
+    # v0.48: the stage of an ex tempore case is a column, not an answer – the technician's „Makroskopija završena”
+    # moves it from 'gross' to 'finding'; never back, and the mark itself (answers _ex_tempore) stays as it is
+    from .case_sections import frozen_active
+    was = old.get("et_stage") or ("finding" if frozen_active(old.get("answers")) else None)
+    if "et_stage" in meta and (meta["et_stage"] or None) not in (was, "finding" if was else was):
+        return "Ex tempore oznaku postojećeg slučaja menja patolog."
     for k in ("case_number", "patient_id", "pathologist"):
         if (meta.get(k) or "").strip() != (old.get(k) or "").strip():
             return "Broj slučaja, ID pacijenta i patologa postojećeg slučaja menja patolog."

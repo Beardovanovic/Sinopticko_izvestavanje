@@ -8,6 +8,8 @@ from __future__ import annotations
 import csv
 from pathlib import Path
 
+from .frozen import both_numbers
+
 BASE_COLUMNS = [("case_number", "Broj slučaja"), ("patient_id", "ID pacijenta"), ("protocol", "Protokol"),
                 ("status", "Status"), ("date", "Datum"), ("signed_by", "Potpisao")]
 STATUS = {"draft": "nacrt", "final": "finalizovan"}
@@ -30,7 +32,8 @@ def build_table(db, case_ids: list[int], variables: list[str], protocols: dict,
         if pseudonymize and pid:
             pid = codes.setdefault(pid, f"P{len(codes) + 1:04d}")
         p = protocols.get(r["protocol_id"])
-        out.append([r["case_number"] or "", pid, p.title if p else r["protocol_id"], STATUS.get(r["status"], r["status"]),
+        number = both_numbers(r["case_number"] or "", r.get("et_number") or "")    # v0.48: a linked case
+        out.append([number, pid, p.title if p else r["protocol_id"], STATUS.get(r["status"], r["status"]),
                     _date(r["finalized_at"] or r["created_at"]), names.get(r["finalized_by"], r["finalized_by"] or "")]
                    + [vals.get(r["id"], {}).get(v, "") for v in variables])
     return header, out

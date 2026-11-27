@@ -16,7 +16,7 @@ from pathlib import Path
 from . import casenum, storage
 from . import variables as V
 
-SCHEMA_VERSION = 10
+SCHEMA_VERSION = 11
 LOCK_STALE_SECONDS = 180       # a lock without heartbeat for 3 minutes is abandoned (crash, network loss)
 
 
@@ -169,6 +169,12 @@ CREATE TABLE IF NOT EXISTS case_nums (      -- v0.40: every PH number of a case 
 CREATE INDEX IF NOT EXISTS idx_case_nums_num ON case_nums(year, num);
 CREATE INDEX IF NOT EXISTS idx_case_nums_case ON case_nums(case_id);
 """
+# v11 (v0.48): ex tempore – the stage of an ex tempore case and the link of the regular case to it (frozen.py)
+_V11_COLUMNS = (("cases", "et_stage", "TEXT"), ("cases", "et_case", "INTEGER"))
+SCHEMA_V11 = """
+CREATE UNIQUE INDEX IF NOT EXISTS idx_cases_et_case ON cases(et_case) WHERE et_case IS NOT NULL;
+CREATE INDEX IF NOT EXISTS idx_cases_et_stage ON cases(et_stage) WHERE et_stage IS NOT NULL;
+"""
 FIELDS = ("case_number", "patient_id", "pathologist")   # no patient names: cases stay anonymous
 WIDE_COLUMNS = 50                                        # variables shown as columns in the case_wide view
 
@@ -250,6 +256,18 @@ class CaseDB:
             with self.conn:
                 for cid, number in self.conn.execute("SELECT id, case_number FROM cases").fetchall():
                     self._set_numbers(cid, number)
+        for table, col, typ in _V11_COLUMNS:        # v0.48: ex tempore stage and link
+            if col not in {r[1] for r in self.conn.execute(f"PRAGMA table_info({table})")}:
+                self.conn.execute(f"ALTER TABLE {table} ADD COLUMN {col} {typ}")
+        self.conn.executescript(SCHEMA_V11)
+        if version < 11:                # old automatic nnnn+1 pairs -> linked pairs where that is unambiguous
+            from . import frozen
+            with self.conn:
+                frozen.mark_stages(self.conn)
+                linked, left = frozen.migrate_pairs(self.conn)
+                if linked or left:
+                    self.conn.execute("INSERT OR REPLACE INTO settings (key, value) VALUES (?,?)",
+                                      (frozen.MIGRATION_KEY, f"linked={linked};left={left}"))
         if version < SCHEMA_VERSION:
             self.conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
             self.conn.commit()
@@ -419,6 +437,8 @@ class CaseDB:
                 self.conn.execute("UPDATE cases SET prepared_by=? WHERE id=?", (uname, case_id))
             if "assigned_to" in meta:
                 self.conn.execute("UPDATE cases SET assigned_to=? WHERE id=?", (meta["assigned_to"] or None, case_id))
+            if "et_stage" in meta:                 # v0.48: ex tempore stage ('gross' | 'finding' | None)
+                self.conn.execute("UPDATE cases SET et_stage=? WHERE id=?", (meta["et_stage"] or None, case_id))
             if status == "final":                  # whoever signs is the pathologist of the case
                 self.conn.execute("UPDATE cases SET finalized_by=?, assigned_to=COALESCE(?, assigned_to) WHERE id=?",
                                   (uname, uname, case_id))
@@ -426,6 +446,7 @@ class CaseDB:
                 self.protocols[protocol.id] = protocol
             self._index_case(case_id, protocol.id, answers, {**data, "report_text": report_text})
             self._set_numbers(case_id, data["case_number"])
+            self._share_gross(case_id, protocol, answers, uname, now)     # v0.48: ex tempore + regular case
             self.conn.execute("INSERT INTO audit (case_id, at, action, snapshot, user) VALUES (?,?,?,?,?)",
                               (case_id, now, "finalize" if status == "final" else "save", blob, uname))
             # the laboratory's orders of this case follow a corrected PH number, patient ID, organ or pathologist
@@ -500,6 +521,94 @@ class CaseDB:
             return set()
         return {r[0] for r in self.conn.execute(
             "SELECT case_id FROM case_nums WHERE year=? AND num BETWEEN ? AND ?", (k.year, k.first, k.last))}
+
+    # ---------------------------------------------------------------- ex tempore link (v0.48)
+    def et_linked(self, et_case_id: int) -> dict | None:
+        """The regular case linked to the ex tempore case (id, case_number, status, owners), or None."""
+        r = self.conn.execute("SELECT id, case_number, status, created_by, prepared_by, finalized_by, assigned_to"
+                              " FROM cases WHERE et_case=?", (et_case_id,)).fetchone()
+        return dict(r) if r else None
+
+    def et_source(self, case_id: int) -> dict | None:
+        """The ex tempore case the regular case is linked to (id, case_number, status, owners), or None."""
+        r = self.conn.execute("SELECT e.id, e.case_number, e.status, e.created_by, e.prepared_by, e.finalized_by,"
+                              " e.assigned_to FROM cases c JOIN cases e ON e.id = c.et_case WHERE c.id=?",
+                              (case_id,)).fetchone()
+        return dict(r) if r else None
+
+    def et_link(self, case_id: int | None) -> tuple[str | None, dict | None]:
+        """('frozen', linked regular case) for an ex tempore case that has one, ('main', ex tempore case) for the
+        linked regular case, (None, None) otherwise."""
+        if case_id is None:
+            return None, None
+        src = self.et_source(case_id)
+        if src:
+            return "main", src
+        lk = self.et_linked(case_id)
+        return ("frozen", lk) if lk else (None, None)
+
+    def set_et_stage(self, case_id: int, stage: str | None, user=None) -> None:
+        """Moves an ex tempore case to its stage (the macroscopy „Završeno” -> 'finding')."""
+        with self.conn:
+            self.conn.execute("UPDATE cases SET et_stage=?, updated_at=?, rev=rev+1 WHERE id=?",
+                              (stage, _now(), case_id))
+            self.conn.execute("INSERT INTO audit (case_id, at, action, user) VALUES (?,?,?,?)",
+                              (case_id, _now(), f"et_stage:{stage}", user.username if user else None))
+
+    def _share_gross(self, case_id: int, protocol, answers: dict, uname: str | None, now: str) -> None:
+        """The Makroskopski opis of an ex tempore case and its linked regular case is one shared text (Bojan,
+        27 Nov 2026): a save of either writes the same gross answers into the other, in the same transaction, with a
+        history entry there. The signed ex tempore report text stays as it was signed (its window shows the current
+        text). While the regular case is signed, the shared text is not changed from the ex tempore case."""
+        from . import gross
+        from .auth import AuthError
+        r = self.conn.execute(
+            "SELECT o.id, o.protocol_id, o.answers, o.status, o.case_number, o.patient_id, o.pathologist,"
+            " o.report_text, (o.id = c.et_case) AS is_et FROM cases c JOIN cases o"
+            " ON o.id = c.et_case OR o.et_case = c.id WHERE c.id=?", (case_id,)).fetchone()
+        if r is None:
+            return
+        other_p = self.protocols.get(r["protocol_id"])
+        if other_p is None or not gross.applies(other_p):
+            return
+        before = json.loads(r["answers"] or "{}")
+        section = {it.id for sec in other_p.sections if sec.id == gross.SECTION_ID for it in sec.items}
+        after = {k: v for k, v in before.items() if k not in section}
+        after.update(gross.kept(answers, other_p))
+        if after == before:
+            return
+        if r["status"] == "final" and not r["is_et"]:
+            raise AuthError(f"Makroskopski opis je zajednički sa potpisanim slučajem {r['case_number']}; menja se "
+                            "kroz „Izmeni izveštaj” tog slučaja.")
+        blob = json.dumps(after, ensure_ascii=False)
+        self.conn.execute("UPDATE cases SET answers=?, updated_at=?, updated_by=?, rev=rev+1 WHERE id=?",
+                          (blob, now, uname, r["id"]))
+        self._index_case(r["id"], r["protocol_id"], after, dict(r))
+        self.conn.execute("INSERT INTO audit (case_id, at, action, snapshot, user, reason) VALUES (?,?,?,?,?,?)",
+                          (r["id"], now, "gross_shared", blob, uname, f"makroskopski opis iz slučaja {case_id}"))
+
+    def create_linked_case(self, et_case_id: int, number: str, protocol, user=None) -> int:
+        """„Dodeli broj za redovnu obradu…”: a new regular draft case with `number` (nnnn+1/yy of the ex tempore,
+        frozen.check_second_number) for the material of the ex tempore case, linked to it; the whole Makroskopski
+        opis is copied and from then on shared by both cases (_share_gross). Raises ValueError when the number may not be given (frozen.check_second_number)."""
+        from . import frozen
+        et = self.get(et_case_id)
+        number, why = frozen.check_second_number(self, et, number)
+        if number is None:
+            raise ValueError(why)
+        answers = frozen.gross_answers(protocol, et["answers"])
+        meta = {"case_number": number, "patient_id": et.get("patient_id") or "", "pathologist": et.get("pathologist")
+                or "", "assigned_to": et.get("assigned_to")}
+        rest = {k: v for k, v in et.items() if k != "answers"}
+        text = frozen.with_line(frozen.report_line(et["case_number"]), protocol.render_text(answers, {**rest,
+                                **meta, "status": "draft"}))
+        cid = self.save(None, meta, protocol, answers, text, "draft", user=user)
+        with self.conn:
+            self.conn.execute("UPDATE cases SET et_case=? WHERE id=?", (et_case_id, cid))
+            self.conn.execute("INSERT INTO audit (case_id, at, action, user, reason) VALUES (?,?,?,?,?)",
+                              (cid, _now(), "et_link", user.username if user else None,
+                               f"ex tempore {et['case_number']}"))
+        return cid
 
     # ---------------------------------------------------------------- own cases (v0.33)
     @staticmethod
@@ -594,6 +703,7 @@ class CaseDB:
         rows = self.conn.execute(
             "SELECT id, case_number, protocol_id, status, created_at, finalized_at, finalized_by, pathologist,"
             " report_text, (SELECT COUNT(*) FROM addenda a WHERE a.case_id = cases.id) AS n_addenda,"
+            " et_stage, et_case, (SELECT e.case_number FROM cases e WHERE e.id = cases.et_case) AS et_number,"
             f" {mine} AS own FROM cases WHERE patient_id=? AND id IS NOT ?{seen}"
             " ORDER BY COALESCE(finalized_at, created_at) DESC",
             (*own_args, patient_id.strip(), exclude, *own_args))
@@ -676,6 +786,7 @@ class CaseDB:
             self.conn.execute("DELETE FROM case_values WHERE case_id=?", (case_id,))
             self.conn.execute("DELETE FROM report_fts WHERE rowid=?", (case_id,))
             self.conn.execute("DELETE FROM case_nums WHERE case_id=?", (case_id,))
+            self.conn.execute("UPDATE cases SET et_case=NULL WHERE et_case=?", (case_id,))   # v0.48
             self.lab.case_deleted(case_id, user)        # orders the laboratory has not taken are cancelled
             self.conn.execute("DELETE FROM cases WHERE id=?", (case_id,))
             self.conn.execute("INSERT INTO audit (case_id, at, action, user) VALUES (?,?,?,?)",
@@ -684,16 +795,27 @@ class CaseDB:
     # ---------------------------------------------------------------- search
     def search(self, text: str = "", limit: int = 500) -> list[dict]:
         """Case number / patient ID (substring) or any word in the report (full text, diacritics ignored,
-        word beginnings match: "zeludac" finds "želudac", "adeno" finds "adenokarcinom")."""
+        word beginnings match: "zeludac" finds "želudac", "adeno" finds "adenokarcinom").
+        v0.48: the number of an ex tempore case also finds its linked regular case; rows carry et_stage,
+        et_case and et_number (see quick_search)."""
         text = text.strip()
-        cols = "id, case_number, patient_id, protocol_id, status, updated_at, finalized_by"
+        cols = ("c.id, c.case_number, c.patient_id, c.protocol_id, c.status, c.updated_at, c.finalized_by,"
+                " c.et_stage, c.et_case, e.case_number AS et_number")
+        base = "FROM cases c LEFT JOIN cases e ON e.id = c.et_case"
         if not text:
-            rows = self.conn.execute(f"SELECT {cols} FROM cases ORDER BY updated_at DESC LIMIT ?", (limit,))
+            rows = self.conn.execute(f"SELECT {cols} {base} ORDER BY c.updated_at DESC LIMIT ?", (limit,))
             return [dict(r) for r in rows]
         like = f"%{text}%"
-        ids = {r[0] for r in self.conn.execute(
-            "SELECT id FROM cases WHERE case_number LIKE ? OR patient_id LIKE ?", (like, like))}
-        ids |= self._number_ids(text)                 # v0.40: 112/26 finds 110-114/26
+        numbered = {r[0] for r in self.conn.execute("SELECT id FROM cases WHERE case_number LIKE ?", (like,))}
+        numbered |= self._number_ids(text)            # v0.40: 112/26 finds 110-114/26
+        ids = set(numbered)
+        if numbered:                                  # v0.48: ... and the ex tempore number its linked case
+            marks = ",".join("?" * len(numbered))
+            ids |= {r[0] for r in self.conn.execute(f"SELECT id FROM cases WHERE et_case IN ({marks})",
+                                                    sorted(numbered))}
+            ids |= {r[0] for r in self.conn.execute(      # ... and the regular number its ex tempore case
+                f"SELECT et_case FROM cases WHERE et_case IS NOT NULL AND id IN ({marks})", sorted(numbered))}
+        ids |= {r[0] for r in self.conn.execute("SELECT id FROM cases WHERE patient_id LIKE ?", (like,))}
         query = _fts_query(text)
         if query:
             try:
@@ -704,7 +826,7 @@ class CaseDB:
         if not ids:
             return []
         marks = ",".join("?" * len(ids))
-        rows = self.conn.execute(f"SELECT {cols} FROM cases WHERE id IN ({marks}) ORDER BY updated_at DESC LIMIT ?",
+        rows = self.conn.execute(f"SELECT {cols} {base} WHERE c.id IN ({marks}) ORDER BY c.updated_at DESC LIMIT ?",
                                  (*ids, limit))
         return [dict(r) for r in rows]
 
@@ -714,32 +836,48 @@ class CaseDB:
         ("zeludac" finds "Želudac – karcinom"). The report text is not searched here (that is the
         administrator's Pretraga).
         user (v0.33): the list holds only the cases that user may see – own cases for a pathologist
-        or resident, all for the administrator (and when no user is given)."""
+        or resident, all for the administrator (and when no user is given).
+        v0.48: every row also has et_stage, et_case and et_number (the ex tempore case's number of a linked
+        regular case, else None). Either number of a linked pair finds both cases (Bojan, 27 Nov 2026): the case
+        that owns the number first, the other with et_hit True (the user filter holds for it too)."""
         text = text.strip()
-        cols = "id, case_number, patient_id, protocol_id, status, updated_at, finalized_by"
-        own, own_args = self._own(user)
+        cols = ("c.id, c.case_number, c.patient_id, c.protocol_id, c.status, c.updated_at, c.finalized_by,"
+                " c.et_stage, c.et_case, e.case_number AS et_number")
+        base = "FROM cases c LEFT JOIN cases e ON e.id = c.et_case"
+        own, own_args = self._own(user, "c.")
         if not text:
-            rows = self.conn.execute(f"SELECT {cols} FROM cases{' WHERE ' + own if own else ''}"
-                                     " ORDER BY updated_at DESC LIMIT ?", (*own_args, limit))
-            return [dict(r) for r in rows]
+            rows = self.conn.execute(f"SELECT {cols} {base}{' WHERE ' + own if own else ''}"
+                                     " ORDER BY c.updated_at DESC LIMIT ?", (*own_args, limit))
+            return [{**dict(r), "et_hit": False} for r in rows]
         likes = {f"%{text}%"}
         if re.fullmatch(r"\d+\s*[-_]\s*\d+", text):          # 1234-26 is the same case as 1234/26
             likes.add("%" + re.sub(r"\s*[-_]\s*", "/", text) + "%")
-        where = " OR ".join(["case_number LIKE ? OR patient_id LIKE ?"] * len(likes))
-        args: list = [a for like in likes for a in (like, like)]
-        nums = self._number_ids(text)                # v0.40: any number of a range finds it
-        if nums:
-            where += f" OR id IN ({','.join('?' * len(nums))})"
-            args += sorted(nums)
+        likes = sorted(likes)
+        nums = sorted(self._number_ids(text))        # v0.40: any number of a range finds it
+
+        def number(t: str) -> tuple[str, list]:      # the number condition on the case aliased t
+            sql = " OR ".join([f"{t}.case_number LIKE ?"] * len(likes))
+            if nums:
+                sql += f" OR {t}.id IN ({','.join('?' * len(nums))})"
+            return sql, [*likes, *nums]
+        where, args = number("c")
+        where += " OR " + " OR ".join(["c.patient_id LIKE ?"] * len(likes))
+        args += likes
         organs = organ_protocols(self.protocols, text)
         if organs:
-            where += f" OR protocol_id IN ({','.join('?' * len(organs))})"
+            where += f" OR c.protocol_id IN ({','.join('?' * len(organs))})"
             args += organs
+        via, via_args = number("e")                  # v0.48: the ex tempore number finds the linked case
+        back, back_args = number("l")                # ... and the regular number its ex tempore case
+        base += " LEFT JOIN cases l ON l.et_case = c.id"
+        cond = f"(({where}) OR (c.et_case IS NOT NULL AND ({via})) OR (l.id IS NOT NULL AND ({back})))"
+        cond_args = [*args, *via_args, *back_args]
         if own:
-            where, args = f"({where}) AND {own}", args + own_args
-        rows = self.conn.execute(f"SELECT {cols} FROM cases WHERE {where} ORDER BY updated_at DESC LIMIT ?",
-                                 (*args, limit))
-        return [dict(r) for r in rows]
+            cond, cond_args = f"{cond} AND {own}", cond_args + own_args
+        rows = self.conn.execute(f"SELECT {cols}, CASE WHEN {where} THEN 0 ELSE 1 END AS et_hit {base}"
+                                 f" WHERE {cond} ORDER BY et_hit, c.updated_at DESC LIMIT ?",
+                                 (*args, *cond_args, limit))
+        return [{**dict(r), "et_hit": bool(r["et_hit"])} for r in rows]
 
     def search_values(self, conditions: list[dict], match: str = "all", protocol_id: str | None = None,
                       status: str | None = None, date_from: str | None = None, date_to: str | None = None,
@@ -797,8 +935,10 @@ class CaseDB:
         if not case_ids:
             return []
         rows = self.conn.execute(
-            "SELECT id, case_number, patient_id, protocol_id, status, created_at, finalized_at, finalized_by,"
-            f" pathologist FROM cases WHERE id IN ({','.join('?' * len(case_ids))})", case_ids)
+            "SELECT c.id, c.case_number, c.patient_id, c.protocol_id, c.status, c.created_at, c.finalized_at,"
+            " c.finalized_by, c.pathologist, c.et_stage, c.et_case, e.case_number AS et_number"
+            " FROM cases c LEFT JOIN cases e ON e.id = c.et_case"
+            f" WHERE c.id IN ({','.join('?' * len(case_ids))})", case_ids)
         by_id = {r["id"]: dict(r) for r in rows}
         return [by_id[i] for i in case_ids if i in by_id]
 

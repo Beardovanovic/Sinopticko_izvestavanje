@@ -527,3 +527,22 @@ def test_one_filter_for_all_windows(win, qapp):
 def test_parse_scan_ignores_spaces_around_slash():
     for raw in ("1234 / 26", "1234\t/26", "1234/ 26"):
         assert C.parse_scan(raw) == "1234/26", raw
+
+
+def test_scan_of_either_number_finds_the_case_that_owns_it(tmp_path):
+    """v0.48: an ex tempore case and its linked regular case each own one number – a scanned code of either
+    number finds only its owner (open_scanned looks the number up with db.numbered_cases). Written against the
+    database because the window is being reworked for v0.48; open_scanned itself is covered above."""
+    from sinoptik.db import CaseDB
+    from sinoptik.engine import load_all
+    protocols = load_all(ROOT / "protocols")
+    db = CaseDB(tmp_path / "s.db", protocols)
+    et = db.save(None, {"case_number": "812/26", "patient_id": "HID-1", "et_stage": "finding"},
+                 protocols["stomach"], {}, "ex tempore", "final")
+    main = db.create_linked_case(et, "0813/26", protocols["stomach"])
+    assert db.et_link(main)[0] == "main" and db.et_link(main)[1]["case_number"] == "812/26"
+    assert db.et_link(et)[0] == "frozen"
+    for scanned, owner in (("812/26", et), ("813/26", main)):
+        number = C.parse_scan(scanned)
+        assert [r["id"] for r in db.numbered_cases(number)] == [owner], scanned
+    assert C.content(db.get(main)["case_number"]) == "813/26"     # its printed code carries its own number

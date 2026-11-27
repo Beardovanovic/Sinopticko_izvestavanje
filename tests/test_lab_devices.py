@@ -71,7 +71,7 @@ def stainers_of(order) -> dict:
 # ---------------------------------------------------------------- schema 10
 def test_new_database_is_schema_10(lab):
     db, _u = lab
-    assert SCHEMA_VERSION == 10 and db.conn.execute("PRAGMA user_version").fetchone()[0] == 10
+    assert SCHEMA_VERSION >= 10 and db.conn.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION
     assert "lab_devices" in {r[0] for r in db.conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
     for table, column, _kind in L.V10_COLUMNS:
         assert column in {r[1] for r in db.conn.execute(f"PRAGMA table_info({table})")}
@@ -92,8 +92,8 @@ def test_database_of_schema_9_is_upgraded_and_keeps_its_orders(lab, protocols, t
     db.conn.close()
     db = CaseDB(path, protocols)
     try:
-        assert db.conn.execute("PRAGMA user_version").fetchone()[0] == 10
-        assert list(tmp_path.glob("lab_pre-v10_*.db"))                         # a copy stands beside it
+        assert db.conn.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION
+        assert list(tmp_path.glob(f"lab_pre-v{SCHEMA_VERSION}_*.db"))   # a copy stands beside it
         o = db.lab.get(oid)
         assert o["status"] == "working" and o["stainer_id"] is None and o["stainer_name"] == ""
         assert [a["name"] for a in o["antibodies"]] == ["ER"] and L.stainer_text(o) == ""

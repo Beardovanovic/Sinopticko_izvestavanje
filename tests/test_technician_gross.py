@@ -182,7 +182,8 @@ def test_grossing_window_shows_only_the_gross_step(window, protocols, tmp_path):
     for a in (w.a_final, w.a_reopen, w.a_addendum, w.a_history, w.a_suggest, w.a_copy, w.a_delete,
               w.a_search, w.a_export, w.a_lab, w.a_settings):
         assert not a.isVisible(), a.text()
-    assert w.right_split.isHidden() and w.f_view.isHidden() and w.f_frozen.isHidden() and w.lab_panel is None
+    assert w.right_split.isHidden() and w.f_view.isHidden() and w.lab_panel is None
+    assert not w.f_frozen.isHidden() and w.f_frozen.isEnabled()   # v0.48: a new case may be marked ex tempore
     assert not w.photo_panel.isHidden()                       # the grossing photos of the case stay
     assert w.a_new.isEnabled() and w.a_save.isEnabled()
     # a new case: number, patient, protocol and an optional pathologist

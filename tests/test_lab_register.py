@@ -146,13 +146,13 @@ def test_database_from_v033_is_upgraded_to_schema_8(base, protocols, tmp_path):
     case = S.new_case(db, u["pat"], "1234/26", "0012345", "pat")
     _as_v033(db)
     db.conn.close()
-    assert not list(tmp_path.glob("old_pre-v10_*.db"))
+    assert not list(tmp_path.glob(f"old_pre-v{SCHEMA_VERSION}_*.db"))
     db = CaseDB(tmp_path / "old.db", protocols)
     try:
         assert db.conn.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION
         assert LAB_TABLES <= {r[0] for r in db.conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
         assert [(s["lab"], s["name"], s["kind"]) for s in db.lab.services()] == OFFER
-        assert list(tmp_path.glob("old_pre-v10_*.db"))                     # a copy stands beside it
+        assert list(tmp_path.glob(f"old_pre-v{SCHEMA_VERSION}_*.db"))   # a copy stands beside it
         pat = db.users.get("pat")
         assert (pat.display, pat.role, pat.lab) == ("dr Petar Petrović", "pathologist", "")
         assert db.users.authenticate("admin", S.PASSWORD).role == "admin"
