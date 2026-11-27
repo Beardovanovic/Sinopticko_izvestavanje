@@ -155,6 +155,7 @@ lekar na specijalizaciji nemaju „Pretragu” ni „Podešavanja”, a lekar na
 narudžbenica. „Pročitaj ponovo sve nalepnice…” vidi samo administrator. Opcija koju nivo sme da koristi, ali ne u
 ovom trenutku (npr. nijedan slučaj nije otvoren, izveštaj je potpisan, rok od 3 dana je istekao), ostaje vidljiva
 i siva. Prozor i dalje ne zavisi samo od skrivanja: svaka radnja i baza proveravaju pravo ponovo.
+Lekar na specijalizaciji ne štampa ništa (v0.46.1): nema „Štampa ▾”.
 „Kopiraj izveštaj” imaju svi. Laboratorijski tehničar
 posle prijave ne dobija prozor sa nalazima, nego tablu svoje laboratorije (vidi [Laboratorija](#laboratorija));
 nalog mu se vezuje za Imunolab, Histolab ili obe laboratorije. Od v0.43 na tabli ima „Makroskopija…” (Ctrl+M):

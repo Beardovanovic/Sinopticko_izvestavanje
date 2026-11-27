@@ -36,7 +36,7 @@ from .. import case_sections as CS
 from .. import lab as L
 from .. import netprint as NP
 from .. import storage
-from ..auth import sees_case, ui_visible
+from ..auth import PRINT_REFUSED, may_print, sees_case, ui_visible
 from .lab_results import IhcTableDialog
 from .lab_window import DB_AWAY, PlainDialog, ResultDialog
 
@@ -322,6 +322,9 @@ class LabDesk:
 
     def print(self, order_id: int) -> bool:
         """The paper order on the printer of the laboratory the order is addressed to."""
+        if not may_print(self.user):                 # v0.46.1: the resident prints nothing
+            self.warn(PRINT_REFUSED)
+            return False
         o = self.db.lab.get(order_id)
         if o is None:
             return False

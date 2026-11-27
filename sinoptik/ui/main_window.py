@@ -226,7 +226,7 @@ class MainWindow(QMainWindow):
         pbtn = self.print_btn = QToolButton(text="Štampa ▾")       # v0.44: tooltip by level in apply_role
         pbtn.setMenu(pmenu)
         pbtn.setPopupMode(QToolButton.InstantPopup)
-        tb.addWidget(pbtn)
+        self.a_print = tb.addWidget(pbtn)
         tb.addSeparator()
         imenu = QMenu(self)
         imenu.addAction("Fotografije…", lambda: self.show_indexing(0))
@@ -284,6 +284,7 @@ class MainWindow(QMainWindow):
             "search": [self.a_search], "suggest": [self.a_suggest], "report_view": [self.a_report_btn],
             "copy": [self.a_copy], "export": [self.a_export], "registry": [self.a_registry],
             "delete": [self.a_delete], "labels": [self.a_labels], "case_code": [self.a_slip],
+            "print": [self.a_print],
             "lab": [self.a_lab], "lab_board": [self.a_lab_board], "lab_registry": [self.a_lab_registry],
             "settings": [self.a_settings], "users": [self.a_users], "database": [self.a_database],
         }
