@@ -3,7 +3,7 @@
  "title": "Kiretaža / biopsija endometrijuma",
  "report_title": "Patohistološki nalaz: kiretaža / biopsija endometrijuma",
  "source": "Sinoptik – šablon za netumorski nalaz",
- "version": "1.0.0",
+ "version": "1.1.0",
  "staging": "",
  "summary": null,
  "category": "Netumorski nalazi",
@@ -197,6 +197,18 @@
        "poc"
       ]
      }
+    }
+   ]
+  },
+  {
+   "id": "micro",
+   "title": "Mikroskopski opis",
+   "items": [
+    {
+     "id": "micro_description",
+     "label": "Mikroskopski opis",
+     "type": "text",
+     "hint": "Slobodan patohistološki opis (nije obavezan). „Predlog…” nudi tekst koji za ovu dijagnozu obično pišete."
     }
    ]
   },

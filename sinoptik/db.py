@@ -16,7 +16,7 @@ from pathlib import Path
 from . import casenum, storage
 from . import variables as V
 
-SCHEMA_VERSION = 11
+SCHEMA_VERSION = 13
 LOCK_STALE_SECONDS = 180       # a lock without heartbeat for 3 minutes is abandoned (crash, network loss)
 
 
@@ -268,6 +268,10 @@ class CaseDB:
                 if linked or left:
                     self.conn.execute("INSERT OR REPLACE INTO settings (key, value) VALUES (?,?)",
                                       (frozen.MIGRATION_KEY, f"linked={linked};left={left}"))
+        from . import wording                       # v0.50 (schema 13): wording learned from signed reports
+        self.conn.executescript(wording.SCHEMA)
+        if version < 13 and self.protocols:
+            wording.rebuild(self.conn, self.protocols)
         if version < SCHEMA_VERSION:
             self.conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
             self.conn.commit()
@@ -447,6 +451,9 @@ class CaseDB:
             self._index_case(case_id, protocol.id, answers, {**data, "report_text": report_text})
             self._set_numbers(case_id, data["case_number"])
             self._share_gross(case_id, protocol, answers, uname, now)     # v0.48: ex tempore + regular case
+            if status == "final":                  # v0.50: what the signed text teaches the suggestions
+                from . import wording
+                wording.learn_case(self.conn, self.protocols, case_id)
             self.conn.execute("INSERT INTO audit (case_id, at, action, snapshot, user) VALUES (?,?,?,?,?)",
                               (case_id, now, "finalize" if status == "final" else "save", blob, uname))
             # the laboratory's orders of this case follow a corrected PH number, patient ID, organ or pathologist
@@ -787,6 +794,8 @@ class CaseDB:
             self.conn.execute("DELETE FROM report_fts WHERE rowid=?", (case_id,))
             self.conn.execute("DELETE FROM case_nums WHERE case_id=?", (case_id,))
             self.conn.execute("UPDATE cases SET et_case=NULL WHERE et_case=?", (case_id,))   # v0.48
+            self.conn.execute("DELETE FROM wording_docs WHERE case_id=?", (case_id,))     # v0.50
+            self.conn.execute("DELETE FROM wording_log WHERE case_id=?", (case_id,))
             self.lab.case_deleted(case_id, user)        # orders the laboratory has not taken are cancelled
             self.conn.execute("DELETE FROM cases WHERE id=?", (case_id,))
             self.conn.execute("INSERT INTO audit (case_id, at, action, user) VALUES (?,?,?,?)",

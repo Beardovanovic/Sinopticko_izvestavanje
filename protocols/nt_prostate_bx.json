@@ -3,7 +3,7 @@
  "title": "Biopsija prostate bez karcinoma",
  "report_title": "Patohistološki nalaz: biopsija prostate bez karcinoma",
  "source": "Sinoptik – šablon za netumorski nalaz",
- "version": "1.0.0",
+ "version": "1.1.0",
  "staging": "",
  "summary": null,
  "category": "Netumorski nalazi",
@@ -133,6 +133,18 @@
        "asap"
       ]
      }
+    }
+   ]
+  },
+  {
+   "id": "micro",
+   "title": "Mikroskopski opis",
+   "items": [
+    {
+     "id": "micro_description",
+     "label": "Mikroskopski opis",
+     "type": "text",
+     "hint": "Slobodan patohistološki opis (nije obavezan). „Predlog…” nudi tekst koji za ovu dijagnozu obično pišete."
     }
    ]
   },

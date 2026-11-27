@@ -36,6 +36,7 @@ from .. import case_sections, casenum
 from .auth_dialogs import BackupDialog, ChangePasswordDialog, LoginDialog, UsersDialog, confirm_password
 from .lab_orders import LabOrderPanel
 from .lab_results import ihc_ready
+from . import wording as wording_ui
 
 STATUS_LABEL = {"draft": "nacrt", "final": "finalizovan"}
 
@@ -261,6 +262,7 @@ class MainWindow(QMainWindow):
         smenu.addSeparator()
         smenu.addAction("Provera i dijagnostika…", self.show_diagnostics)
         smenu.addAction("Poređenje modela za diktiranje…", self.show_dictation_compare)
+        smenu.addAction("Predlog teksta (učenje, model)…", lambda: wording_ui.show_settings(self))   # v0.50
         sbtn = QToolButton(text="Podešavanja ▾")
         sbtn.setMenu(smenu)
         sbtn.setPopupMode(QToolButton.InstantPopup)
@@ -828,6 +830,8 @@ class MainWindow(QMainWindow):
         self.form = ProtocolForm(self.protocol, self.answers)
         self.form.changed.connect(self._form_changed)
         self.form.noteRequested.connect(self.show_note)
+        self.form.wordingRequested.connect(lambda item_id: wording_ui.open_for(self, item_id))   # v0.50
+        self.form.set_wording_visible(self.shows("wording"))
         self.note_panel.set_protocol(self.protocol, self.settings.value("cap_folder", ""))
         self.note_panel.hide()
         self._sync_ext_menu()
@@ -871,6 +875,7 @@ class MainWindow(QMainWindow):
             tidy_separators(menu.actions())
         tidy_separators(self.toolbar.actions())
         if self.form is not None:
+            self.form.set_wording_visible(self.shows("wording"))
             self._apply_frozen_mode()
             self._apply_status()
 
@@ -1249,6 +1254,7 @@ class MainWindow(QMainWindow):
             self._take_lock()
         elif status == "final":
             self._drop_lock()
+        wording_ui.after_save(self, status)             # v0.50: drafts inserted before the first save
         self.dirty = False
         if handed_over:                    # the case now belongs to the colleague: it leaves this user's screen
             self.new_case(ask=False)
@@ -1365,6 +1371,8 @@ class MainWindow(QMainWindow):
                                    QMessageBox.Yes | QMessageBox.No, QMessageBox.No) != QMessageBox.Yes:
                 self.f_frozen_text.setFocus()
                 return
+        if wording_ui.signing_blocked(self):            # v0.50: a „[___ …]” of a proposal is still in the text
+            return
         hidden_core = self.protocol.excluded_required(self.answers)
         if hidden_core:
             names = "\n• ".join(it.label for it in hidden_core[:12])
