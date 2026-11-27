@@ -176,6 +176,9 @@ def main():
         return scheduled_backup()
     if "--provera" in sys.argv:
         return network_check()
+    if "--obuka-diktata" in sys.argv:              # v0.51: per-user dictation models, on the strong PC (no window)
+        from sinoptik import dictation_train
+        return dictation_train.main(sys.argv[sys.argv.index("--obuka-diktata") + 1:])
     app = QApplication(sys.argv)
     app.setApplicationName("Sinoptik")
     app.setOrganizationName("IOV")

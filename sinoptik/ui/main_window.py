@@ -38,6 +38,7 @@ from .lab_orders import LabOrderPanel
 from .lab_results import IhcSection, ihc_ready
 from .. import ihc as IHC
 from . import wording as wording_ui
+from . import dictation_learning as dictation_ui
 from . import update_ui
 
 STATUS_LABEL = {"draft": "nacrt", "final": "finalizovan"}
@@ -266,6 +267,7 @@ class MainWindow(QMainWindow):
         smenu.addAction("Provera i dijagnostika…", self.show_diagnostics)
         smenu.addAction("Poređenje modela za diktiranje…", self.show_dictation_compare)
         smenu.addAction("Predlog teksta (učenje, model)…", lambda: wording_ui.show_settings(self))   # v0.50
+        self.a_dict_learning = smenu.addAction("Učenje diktata…", lambda: dictation_ui.show_settings(self))   # v0.51
         sbtn = QToolButton(text="Podešavanja ▾")
         sbtn.setMenu(smenu)
         sbtn.setPopupMode(QToolButton.InstantPopup)
@@ -292,6 +294,7 @@ class MainWindow(QMainWindow):
             "print": [self.a_print],
             "lab": [self.a_lab], "lab_board": [self.a_lab_board], "lab_registry": [self.a_lab_registry],
             "settings": [self.a_settings], "users": [self.a_users], "database": [self.a_database, self.a_publish],
+            "dictation_learning": [self.a_dict_learning],
         }
 
     def _build_ui(self):
@@ -838,6 +841,9 @@ class MainWindow(QMainWindow):
         self.form.noteRequested.connect(self.show_note)
         self.form.wordingRequested.connect(lambda item_id: wording_ui.open_for(self, item_id))   # v0.50
         self.form.set_wording_visible(self.shows("wording"))
+        self.form.dictationCaptured.connect(lambda item_id, d: dictation_ui.on_captured(self, item_id, d))   # v0.51
+        self.form.trainRequested.connect(lambda: dictation_ui.open_training(self))
+        self.form.set_training_visible(dictation_ui.DictationBar.TRAIN_VISIBLE)
         self.note_panel.set_protocol(self.protocol, self.settings.value("cap_folder", ""))
         self.note_panel.hide()
         self._sync_ext_menu()
@@ -880,6 +886,7 @@ class MainWindow(QMainWindow):
         for menu in (self.export_menu, self.settings_menu):
             tidy_separators(menu.actions())
         tidy_separators(self.toolbar.actions())
+        dictation_ui.on_login(self)                # v0.51: the user's words, corrections and own dictation model
         if self.form is not None:
             self.form.set_wording_visible(self.shows("wording"))
             self._apply_frozen_mode()
@@ -1122,6 +1129,7 @@ class MainWindow(QMainWindow):
         if ask and not self._confirm_discard():
             return
         self._drop_lock()
+        dictation_ui.leave_case(self)                  # v0.51: dictations of a case that was never saved
         self.case_id, self.status, self.answers = None, "draft", self._default_answers()
         self.case_row = {}
         if self.user is not None:          # a pathologist's new case is his own; a resident picks the pathologist
@@ -1266,6 +1274,7 @@ class MainWindow(QMainWindow):
         elif status == "final":
             self._drop_lock()
         wording_ui.after_save(self, status)             # v0.50: drafts inserted before the first save
+        dictation_ui.after_save(self)                   # v0.51: dictations made before the first save
         self.dirty = False
         if handed_over:                    # the case now belongs to the colleague: it leaves this user's screen
             self.new_case(ask=False)
@@ -1850,6 +1859,8 @@ class MainWindow(QMainWindow):
             return
         self._drop_lock()
         same_case = cid == self.case_id
+        if not same_case:
+            dictation_ui.leave_case(self)              # v0.51
         self.case_id, self.status, self.answers = cid, c["status"], c["answers"]
         self.case_row = {k: c.get(k) for k in ("created_by", "prepared_by", "finalized_by", "finalized_at",
                                                "assigned_to", "rev", "status", "version", "amend_reason",
