@@ -670,6 +670,7 @@ class CaseDB:
         rows = self.conn.execute(
             "SELECT id, case_number, protocol_id, status, created_at, finalized_at, finalized_by, pathologist,"
             " report_text, (SELECT COUNT(*) FROM addenda a WHERE a.case_id = cases.id) AS n_addenda,"
+            " et_stage, et_case, (SELECT e.case_number FROM cases e WHERE e.id = cases.et_case) AS et_number,"
             f" {mine} AS own FROM cases WHERE patient_id=? AND id IS NOT ?{seen}"
             " ORDER BY COALESCE(finalized_at, created_at) DESC",
             (*own_args, patient_id.strip(), exclude, *own_args))
@@ -761,16 +762,25 @@ class CaseDB:
     # ---------------------------------------------------------------- search
     def search(self, text: str = "", limit: int = 500) -> list[dict]:
         """Case number / patient ID (substring) or any word in the report (full text, diacritics ignored,
-        word beginnings match: "zeludac" finds "želudac", "adeno" finds "adenokarcinom")."""
+        word beginnings match: "zeludac" finds "želudac", "adeno" finds "adenokarcinom").
+        v0.48: the number of an ex tempore case also finds its linked regular case; rows carry et_stage,
+        et_case and et_number (see quick_search)."""
         text = text.strip()
-        cols = "id, case_number, patient_id, protocol_id, status, updated_at, finalized_by"
+        cols = ("c.id, c.case_number, c.patient_id, c.protocol_id, c.status, c.updated_at, c.finalized_by,"
+                " c.et_stage, c.et_case, e.case_number AS et_number")
+        base = "FROM cases c LEFT JOIN cases e ON e.id = c.et_case"
         if not text:
-            rows = self.conn.execute(f"SELECT {cols} FROM cases ORDER BY updated_at DESC LIMIT ?", (limit,))
+            rows = self.conn.execute(f"SELECT {cols} {base} ORDER BY c.updated_at DESC LIMIT ?", (limit,))
             return [dict(r) for r in rows]
         like = f"%{text}%"
-        ids = {r[0] for r in self.conn.execute(
-            "SELECT id FROM cases WHERE case_number LIKE ? OR patient_id LIKE ?", (like, like))}
-        ids |= self._number_ids(text)                 # v0.40: 112/26 finds 110-114/26
+        numbered = {r[0] for r in self.conn.execute("SELECT id FROM cases WHERE case_number LIKE ?", (like,))}
+        numbered |= self._number_ids(text)            # v0.40: 112/26 finds 110-114/26
+        ids = set(numbered)
+        if numbered:                                  # v0.48: ... and the ex tempore number its linked case
+            marks = ",".join("?" * len(numbered))
+            ids |= {r[0] for r in self.conn.execute(f"SELECT id FROM cases WHERE et_case IN ({marks})",
+                                                    sorted(numbered))}
+        ids |= {r[0] for r in self.conn.execute("SELECT id FROM cases WHERE patient_id LIKE ?", (like,))}
         query = _fts_query(text)
         if query:
             try:
@@ -781,7 +791,7 @@ class CaseDB:
         if not ids:
             return []
         marks = ",".join("?" * len(ids))
-        rows = self.conn.execute(f"SELECT {cols} FROM cases WHERE id IN ({marks}) ORDER BY updated_at DESC LIMIT ?",
+        rows = self.conn.execute(f"SELECT {cols} {base} WHERE c.id IN ({marks}) ORDER BY c.updated_at DESC LIMIT ?",
                                  (*ids, limit))
         return [dict(r) for r in rows]
 
@@ -791,32 +801,45 @@ class CaseDB:
         ("zeludac" finds "Želudac – karcinom"). The report text is not searched here (that is the
         administrator's Pretraga).
         user (v0.33): the list holds only the cases that user may see – own cases for a pathologist
-        or resident, all for the administrator (and when no user is given)."""
+        or resident, all for the administrator (and when no user is given).
+        v0.48: every row also has et_stage, et_case and et_number (the ex tempore case's number of a linked
+        regular case, else None). The ex tempore number also finds the linked regular case, with et_hit True
+        when the row was found only through that number (the user filter holds for it too)."""
         text = text.strip()
-        cols = "id, case_number, patient_id, protocol_id, status, updated_at, finalized_by"
-        own, own_args = self._own(user)
+        cols = ("c.id, c.case_number, c.patient_id, c.protocol_id, c.status, c.updated_at, c.finalized_by,"
+                " c.et_stage, c.et_case, e.case_number AS et_number")
+        base = "FROM cases c LEFT JOIN cases e ON e.id = c.et_case"
+        own, own_args = self._own(user, "c.")
         if not text:
-            rows = self.conn.execute(f"SELECT {cols} FROM cases{' WHERE ' + own if own else ''}"
-                                     " ORDER BY updated_at DESC LIMIT ?", (*own_args, limit))
-            return [dict(r) for r in rows]
+            rows = self.conn.execute(f"SELECT {cols} {base}{' WHERE ' + own if own else ''}"
+                                     " ORDER BY c.updated_at DESC LIMIT ?", (*own_args, limit))
+            return [{**dict(r), "et_hit": False} for r in rows]
         likes = {f"%{text}%"}
         if re.fullmatch(r"\d+\s*[-_]\s*\d+", text):          # 1234-26 is the same case as 1234/26
             likes.add("%" + re.sub(r"\s*[-_]\s*", "/", text) + "%")
-        where = " OR ".join(["case_number LIKE ? OR patient_id LIKE ?"] * len(likes))
-        args: list = [a for like in likes for a in (like, like)]
-        nums = self._number_ids(text)                # v0.40: any number of a range finds it
-        if nums:
-            where += f" OR id IN ({','.join('?' * len(nums))})"
-            args += sorted(nums)
+        likes = sorted(likes)
+        nums = sorted(self._number_ids(text))        # v0.40: any number of a range finds it
+
+        def number(t: str) -> tuple[str, list]:      # the number condition on the case aliased t
+            sql = " OR ".join([f"{t}.case_number LIKE ?"] * len(likes))
+            if nums:
+                sql += f" OR {t}.id IN ({','.join('?' * len(nums))})"
+            return sql, [*likes, *nums]
+        where, args = number("c")
+        where += " OR " + " OR ".join(["c.patient_id LIKE ?"] * len(likes))
+        args += likes
         organs = organ_protocols(self.protocols, text)
         if organs:
-            where += f" OR protocol_id IN ({','.join('?' * len(organs))})"
+            where += f" OR c.protocol_id IN ({','.join('?' * len(organs))})"
             args += organs
+        via, via_args = number("e")                  # v0.48: the ex tempore number finds the linked case
+        cond = f"(({where}) OR (c.et_case IS NOT NULL AND ({via})))"
+        cond_args = [*args, *via_args]
         if own:
-            where, args = f"({where}) AND {own}", args + own_args
-        rows = self.conn.execute(f"SELECT {cols} FROM cases WHERE {where} ORDER BY updated_at DESC LIMIT ?",
-                                 (*args, limit))
-        return [dict(r) for r in rows]
+            cond, cond_args = f"{cond} AND {own}", cond_args + own_args
+        rows = self.conn.execute(f"SELECT {cols}, CASE WHEN {where} THEN 0 ELSE 1 END AS et_hit {base}"
+                                 f" WHERE {cond} ORDER BY c.updated_at DESC LIMIT ?", (*args, *cond_args, limit))
+        return [{**dict(r), "et_hit": bool(r["et_hit"])} for r in rows]
 
     def search_values(self, conditions: list[dict], match: str = "all", protocol_id: str | None = None,
                       status: str | None = None, date_from: str | None = None, date_to: str | None = None,
@@ -874,8 +897,10 @@ class CaseDB:
         if not case_ids:
             return []
         rows = self.conn.execute(
-            "SELECT id, case_number, patient_id, protocol_id, status, created_at, finalized_at, finalized_by,"
-            f" pathologist FROM cases WHERE id IN ({','.join('?' * len(case_ids))})", case_ids)
+            "SELECT c.id, c.case_number, c.patient_id, c.protocol_id, c.status, c.created_at, c.finalized_at,"
+            " c.finalized_by, c.pathologist, c.et_stage, c.et_case, e.case_number AS et_number"
+            " FROM cases c LEFT JOIN cases e ON e.id = c.et_case"
+            f" WHERE c.id IN ({','.join('?' * len(case_ids))})", case_ids)
         by_id = {r["id"]: dict(r) for r in rows}
         return [by_id[i] for i in case_ids if i in by_id]
 

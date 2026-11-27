@@ -59,6 +59,16 @@ def both_numbers(number: str, et_number: str) -> str:
     return f"{number} (ex tempore {et_number})" if et_number else number
 
 
+def list_label(row: dict) -> tuple[str, str]:
+    """(number, note) of a case list row (db.quick_search): a linked case shows both numbers and, when it was
+    found only through the ex tempore number, the note 'povezan'; an ex tempore case is marked 'ET' and, until
+    it is signed, the note says its stage ('čeka ex tempore nalaz')."""
+    number = row.get("case_number") or ""
+    if row.get("et_stage"):
+        return f"ET {number}", stage_text(row)
+    return both_numbers(number, row.get("et_number") or ""), "povezan" if row.get("et_hit") else ""
+
+
 def check_second_number(db, et_case: dict, text: str) -> tuple[str | None, str]:
     """(the number as it is saved, '') when `text` may become the regular number of the ex tempore case, else
     (None, why). The number is validated like the number of any new case and must not belong to another case."""

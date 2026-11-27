@@ -1743,6 +1743,7 @@ class MainWindow(QMainWindow):
 
     # ------------------------------------------------------------ case list
     def refresh_case_list(self):
+        from ..frozen import list_label
         self.case_list.clear()
         locks = self.db.locks()
         for c in self.db.quick_search(self.search.text(), user=self.user):     # own cases; administrator: all
@@ -1753,7 +1754,9 @@ class MainWindow(QMainWindow):
             if lk and c["status"] != "final" and not (self.user and lk["username"] == self.user.username
                                                       and lk["host"] == self.db.host):
                 mark = "🔒"
-            li = QListWidgetItem(f"{mark} {c['case_number']}  ·  {c['patient_id'] or ''}\n    {pname}, {c['updated_at'][:10]}")
+            number, note = list_label(c)                 # v0.48: both numbers of a linked case, ET stage
+            li = QListWidgetItem(f"{mark} {number}  ·  {c['patient_id'] or ''}\n    {pname}, {c['updated_at'][:10]}"
+                                 + (f"  ·  {note}" if note else ""))
             li.setData(Qt.UserRole, c["id"])
             self.case_list.addItem(li)
             if c["id"] == self.case_id:
