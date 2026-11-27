@@ -19,16 +19,16 @@ ROLES = ("admin", "pathologist", "resident", "technician")
 TOOLBAR = {"new_case": "a_new", "save": "a_save", "finalize": "a_final", "reopen": "a_reopen",
            "addendum": "a_addendum", "history": "a_history", "search": "a_search", "suggest": "a_suggest",
            "report_view": "a_report_btn", "copy": "a_copy", "export": "a_export", "registry": "a_registry",
-           "delete": "a_delete", "labels": "a_labels", "case_code": "a_slip", "lab": "a_lab",
+           "delete": "a_delete", "labels": "a_labels", "case_code": "a_slip", "print": "a_print", "lab": "a_lab",
            "lab_board": "a_lab_board", "lab_registry": "a_lab_registry", "settings": "a_settings",
            "users": "a_users", "database": "a_database"}
 # shown in the reporting window of each level (the technician's is the Makroskopija window, v0.43)
 EXPECTED = {
     "admin": set(TOOLBAR),
     "pathologist": {"new_case", "save", "finalize", "reopen", "addendum", "history", "suggest", "report_view",
-                    "copy", "export", "delete", "lab"},
+                    "copy", "export", "delete", "print", "lab"},
     "resident": {"new_case", "save", "history", "suggest", "report_view", "copy", "lab"},
-    "technician": {"new_case", "save", "labels", "case_code"},
+    "technician": {"new_case", "save", "labels", "case_code", "print"},
 }
 
 
@@ -150,3 +150,27 @@ def test_dialog_buttons(window, protocols, tmp_path, qapp):
                            can_reread=w.shows("reread_labels"))
         assert i.s_again.isVisibleTo(i) is (role == "admin"), role
         i.close()
+
+
+def test_resident_prints_nothing(window, protocols, tmp_path, monkeypatch):
+    """v0.46.1 (Bojan, 27 Nov 2026): no Štampa button for the resident, and the print functions refuse him too."""
+    from PySide6.QtWidgets import QMessageBox
+    from sinoptik.auth import PERMISSIONS, may_print
+    from sinoptik.ui import casecode as U
+    from sinoptik.ui.lab_orders import LabDesk
+    assert PERMISSIONS["print"] == {"admin", "pathologist", "technician"}
+    db = CaseDB(tmp_path / "p.db", protocols)
+    users = _users(db)
+    for role, u in users.items():
+        assert may_print(u) is (role != "resident"), role
+    warned = []
+    monkeypatch.setattr(QMessageBox, "warning", lambda *a, **k: warned.append(a[2]) or QMessageBox.Ok)
+    monkeypatch.setattr(U, "_printer", lambda *a: pytest.fail("no printer for the resident"))
+    w = window(db, users["resident"])
+    assert not w.a_print.isVisible()
+    w.f_case.setText("1234/26")
+    U.print_gross_dialog(w)
+    assert warned and "specijalizaciji" in warned[-1]
+    monkeypatch.setattr(LabDesk, "warn", lambda self, text, title="": warned.append(text))
+    monkeypatch.setattr(db.lab, "get", lambda *a: pytest.fail("the order is not even read"))
+    assert LabDesk(w).print(1) is False and "specijalizaciji" in warned[-1]
