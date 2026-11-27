@@ -65,12 +65,37 @@ def import_copy(source: str | Path, name: str, tables: tuple[str, ...]) -> int:
             with conn:
                 conn.execute(f"INSERT OR IGNORE INTO main.{table} ({names}) SELECT {names} FROM kopija.{table}")
             added += conn.total_changes - before
+        _carry_rules(conn)
         conn.execute("DETACH DATABASE kopija")
     except sqlite3.DatabaseError as e:
         raise ValueError(f"Fajl {source.name} nije kopija indeksa Sinoptika ({e}).") from e
     finally:
         conn.close()
     return added
+
+
+def _meta(conn: sqlite3.Connection, db: str, table: str, key: str) -> str | None:
+    try:
+        row = conn.execute(f"SELECT value FROM {db}.{table} WHERE key = ?", (key,)).fetchone()
+    except sqlite3.DatabaseError:
+        return None
+    return row[0] if row else None
+
+
+def _carry_rules(conn: sqlite3.Connection) -> None:
+    """The version of the reading rules goes with the copy (v0.42.2): a fresh index takes the copy's version
+    of the photo name rules (an older copy is then worked out again), and slides of a copy read under older
+    label rules without a case number are read again here."""
+    theirs = _meta(conn, "kopija", "photo_meta", "rules")
+    if theirs is not None and _meta(conn, "main", "photo_meta", "rules") is None:
+        with conn:
+            conn.execute("CREATE TABLE IF NOT EXISTS main.photo_meta (key TEXT PRIMARY KEY, value TEXT)")
+            conn.execute("INSERT OR IGNORE INTO main.photo_meta VALUES ('rules', ?)", (theirs,))
+    ours = _meta(conn, "main", "slide_meta", "label_rules")
+    if ours is not None and _meta(conn, "kopija", "slide_meta", "label_rules") != ours:
+        with conn:
+            conn.execute("UPDATE main.slide_index SET state = 'reread' WHERE source != 'manual' AND case_number IS "
+                         "NULL AND state = 'ok' AND folder IN (SELECT folder FROM kopija.slide_index)")
 
 
 def open_folder() -> None:

@@ -17,6 +17,29 @@ MAX_NUMBER = 15000           # PH numbers per year
 MAX_RANGE = 50               # numbers in one range
 FORMAT_HINT = "Broj slučaja se piše kao 1234/26 ili, za više materijala istog pacijenta, 110-114/26."
 
+# Spaces never matter around '/' (Bojan, 26-27 Nov 2026): every place that reads a case number from text (typed
+# "Broj slučaja", search, file and folder names of photos, slide labels read by OCR, scanned codes) first passes
+# it through tidy(): any kind and count of white space (tabs, non-breaking and thin spaces) becomes one space,
+# slash and dash look-alikes become '/' and '-', and the spaces around '/' are dropped.
+_LOOKALIKES = str.maketrans({"\u2044": "/", "\u2215": "/", "\uff0f": "/", "\u29f8": "/", "\\": "/",
+                             "\u2010": "-", "\u2011": "-", "\u2012": "-", "\u2013": "-", "\u2014": "-",
+                             "\u2212": "-", "\ufe63": "-", "\uff0d": "-"})
+_SPACES = re.compile(r"\s+")
+# OCR only: with a wide gap RapidOCR finds the '/' as a box of its own and reads it as '_', '|', '!' (or 'I', 'l'
+# between spaces): '10926 _ 26'. Only between a number and the next digit, never a digit itself.
+_OCR_SLASH = re.compile(r"(?<=[0-9Oo]) ?[_|!] ?(?=[0-9Oo])|(?<=[0-9Oo]) [Il] (?=[0-9Oo])")
+_AROUND_SLASH = re.compile(r" ?/ ?")
+
+
+def tidy(text: str, ocr: bool = False) -> str:
+    """'10926  \u00a0/ \t26' -> '10926/26'; with ocr=True also '10926 _ 26' -> '10926/26'."""
+    t = _SPACES.sub(" ", (text or "").translate(_LOOKALIKES)).strip()
+    if ocr:
+        t = _OCR_SLASH.sub("/", t)
+    t = _AROUND_SLASH.sub("/", t)
+    return t.replace("//", "/") if ocr else t                      # '10926/ / 26': the '/' read twice
+
+
 _RANGE_RE = re.compile(r"^\s*0*(\d{1,6})\s*-\s*0*(\d{1,6})\s*/\s*(\d{4}|\d{2})\s*$")
 _SINGLE_RE = re.compile(r"^\s*(?:[A-Za-z]{1,3}\s*[-_ ]?\s*)?0*(\d{1,6})\s*[/\-_. ]\s*(\d{4}|\d{2})\s*$")
 
@@ -54,10 +77,11 @@ def _year(y: str) -> int:
 def parse(text: str) -> CaseNo | None:
     """'110-114/26', '0110 - 0114/2026', '1234/26', '1234-26', 'C-1234/26' -> CaseNo; anything else -> None.
     Limits are not checked here (see check)."""
-    m = _RANGE_RE.match(text or "")
+    text = tidy(text)
+    m = _RANGE_RE.match(text)
     if m:
         return CaseNo(int(m.group(1)), int(m.group(2)), _year(m.group(3)))
-    m = _SINGLE_RE.match(text or "")
+    m = _SINGLE_RE.match(text)
     if m:
         n = int(m.group(1))
         return CaseNo(n, n, _year(m.group(2)))
@@ -66,7 +90,7 @@ def parse(text: str) -> CaseNo | None:
 
 def check(text: str) -> tuple[CaseNo | None, str]:
     """(number, "") when the text is a valid case number or range, else (None, the reason in Serbian)."""
-    t = (text or "").strip()
+    t = tidy(text)
     if not t:
         return None, "Unesite broj slučaja. " + FORMAT_HINT
     k = parse(t)

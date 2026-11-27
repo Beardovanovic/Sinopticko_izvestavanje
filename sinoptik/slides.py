@@ -28,6 +28,7 @@ from pathlib import Path
 
 from . import mrxs
 from .mrxs import SlideFormatError
+from .casenum import tidy
 from .photos import CaseKey, parse_case_number
 
 DONE_KEY = "slide_index_done_at"      # shared setting: when the scanner folder was last fully indexed
@@ -44,6 +45,7 @@ _SECOND_COLS = (("case_a", "TEXT"), ("code_a", "TEXT"), ("case_b", "TEXT"), ("co
 _COLS = "folder, scanned, case_number, code, source, rotated, case_a, code_a, case_b, code_b, code_unsure"
 
 SCHEMA = """
+CREATE TABLE IF NOT EXISTS slide_meta (key TEXT PRIMARY KEY, value TEXT);
 CREATE TABLE IF NOT EXISTS slide_index (
     folder      TEXT PRIMARY KEY,         -- slide folder path under the scanner folder, '/' separated
     scanned     TEXT,                     -- ISO time from the name
@@ -400,6 +402,7 @@ _CASE_IN_TEXT = re.compile(r"(?<![0-9])([0-9Oo](?:\s*[0-9Oo]){0,9})\s*[/-]\s*([0
 # after a space is read as nnnnn/yy (a cassette line never has a space in it)
 _NO_SLASH = re.compile(r"^\s*((?:[0Oo]*E\s*X\s*T)?)\s*([0-9Oo](?:\s*[0-9Oo]){0,6})\s+([0-9Oo]{2})\s*$", re.I)
 _EXT_BEFORE = re.compile(r"[0Oo]*E\s*X\s*T\s*$", re.I)
+LABEL_RULES = "2"                        # v0.42.2: a change has labels without a case number read again
 CASE_MIN, CASE_MAX = 1, 15000            # every printed case number is in this range (Bojan, 26 Nov 2026)
 _CODE_IN_TEXT = re.compile(r"[A-Za-z0-9]{2,10}")
 
@@ -452,7 +455,7 @@ def parse_label_text(lines: list[str]) -> tuple[str | None, str | None, bool]:
     at; the slide then waits to be assigned by hand. The code is the line below the case number (cassette
     000001; 0EXT1 = ex tempore / frozen section 1). If the code line comes out *above* the case number and nothing is
     below it, the label image is upside down (upside_down=True)."""
-    norm = [str(line) for line in lines]          # never joined across lines: only within one line
+    norm = _join_split_number([tidy(str(line), ocr=True) for line in lines])   # spaces never matter (v0.42.2)
     for i, t in enumerate(norm):
         found = _case_in(t)
         if found is None:
@@ -471,24 +474,61 @@ def parse_label_text(lines: list[str]) -> tuple[str | None, str | None, bool]:
     return None, None, False
 
 
+_ONLY_NUMBER = re.compile(r"^(?:[0Oo]*E ?X ?T ?)?[0-9Oo](?: ?[0-9Oo]){0,6}$", re.I)
+_ONLY_YEAR = re.compile(r"^[/-][0-9Oo] ?[0-9Oo](?![0-9])")
+
+
+def _join_split_number(lines: list[str]) -> list[str]:
+    """'10926' and '/26' on two lines (the OCR put the number and '/yy' in boxes it did not see as one line, or
+    a label read before v0.39.1) -> '10926/26'. Only a line that is just a number followed by a line starting
+    with '/yy' or '-yy' is joined; nothing else is ever joined across lines."""
+    out: list[str] = []
+    for t in lines:
+        if out and _ONLY_NUMBER.match(out[-1]) and _ONLY_YEAR.match(t):
+            out[-1] = out[-1] + t
+        else:
+            out.append(t)
+    return out
+
+
+def _best_digits(groups: list[str]) -> tuple[int, str] | None:
+    """Digit groups of one number as the OCR split them -> (index of the first group used, digits). All of them
+    joined when that is 1–15000 ('10 926'); else the longest run of neighbouring groups that is: a stray digit in
+    front ('2 10926/26') or a speck in the gap before '/' ('10926 5 /26', '10926 1 26') is left out."""
+    joined = "".join(groups)
+    if len(joined) <= 7 and CASE_MIN <= int(joined) <= CASE_MAX:
+        return 0, joined
+    best = None
+    for i in range(len(groups)):
+        for j in range(i + 1, len(groups) + 1):
+            if (i, j) == (0, len(groups)):
+                continue
+            d = "".join(groups[i:j])
+            if len(d) <= 7 and CASE_MIN <= int(d) <= CASE_MAX:
+                rank = (len(d), j)                 # more digits first, then the run closest to the '/'
+                if best is None or rank > best[0]:
+                    best = (rank, i, d)
+    return (best[1], best[2]) if best else None
+
+
 def _case_in(text: str) -> tuple[str, int, bool] | None:
     """First case number in one line of text -> ('10926/26', end of the match, EXT in front). Spaces inside the
-    number (the OCR splits '10 926') are dropped; when the digits joined that way are out of range, the shorter
-    groups closest to the '/' are tried (a stray digit in front: '2 10926/26' = 10926/26)."""
+    number (the OCR splits '10 926') are dropped; when the digits joined that way are out of range, the longest
+    run of groups that is in range is taken (_best_digits)."""
     for m in _CASE_IN_TEXT.finditer(text):
         groups = m.group(1).upper().replace("O", "0").split()
         year = re.sub(r"\s+", "", m.group(2)).upper().replace("O", "0")
-        for k in range(len(groups)):
-            digits = "".join(groups[k:])
-            if len(digits) <= 7 and CASE_MIN <= int(digits) <= CASE_MAX:
-                start = m.start(1) + m.group(1).find(groups[k]) if k else m.start(1)
-                ext = bool(_EXT_BEFORE.search(text[:start]))
-                return f"{int(digits)}/{year}", m.end(), ext
+        best = _best_digits(groups)
+        if best is not None:
+            k, digits = best
+            start = m.start(1) + m.group(1).upper().replace("O", "0").find(groups[k]) if k else m.start(1)
+            ext = bool(_EXT_BEFORE.search(text[:start]))
+            return f"{int(digits)}/{year}", m.end(), ext
     m = _NO_SLASH.match(text)
     if m:
-        digits = re.sub(r"\s+", "", m.group(2)).upper().replace("O", "0")
-        if len(digits) <= 7 and CASE_MIN <= int(digits) <= CASE_MAX:
-            return f"{int(digits)}/{m.group(3).upper().replace('O', '0')}", m.end(), bool(m.group(1))
+        best = _best_digits(m.group(2).upper().replace("O", "0").split())
+        if best is not None:
+            return f"{int(best[1])}/{m.group(3).upper().replace('O', '0')}", m.end(), bool(m.group(1))
     return None                                    # not a case number (0/00000 …): a reading error
 
 
@@ -658,6 +698,7 @@ class SlideIndex:
             if shared is not None:
                 self._fill_from_shared()
             self._normalise_old_rows()
+            self._reread_unread()
         if shared is not None:
             self.sync_manual()
 
@@ -769,6 +810,17 @@ class SlideIndex:
                 "code_a = ?, case_b = ?, code_b = ? WHERE folder = ?",
                 (c, k, int(bool(u)), "ocr" if c else "none", *new_old, folder))
 
+    def _reread_unread(self) -> None:
+        """v0.42.2: when the rules for reading the case number change (LABEL_RULES), every label that was read
+        without a case number is read once more by the normal pass (state 'reread'); the text stored from a
+        reading under the old rules is not enough (engine B read such a line as a cassette)."""
+        row = self.conn.execute("SELECT value FROM slide_meta WHERE key = 'label_rules'").fetchone()
+        if row and row[0] == LABEL_RULES:
+            return
+        self.conn.execute("UPDATE slide_index SET state = 'reread' WHERE source != 'manual' AND case_number IS NULL "
+                          "AND state = 'ok'")
+        self.conn.execute("INSERT OR REPLACE INTO slide_meta VALUES ('label_rules', ?)", (LABEL_RULES,))
+
     def known(self) -> dict[str, tuple]:
         """folder -> (time on the disk or None, state, source) of every slide in the index."""
         return {r[0]: (r[1], r[2], r[3]) for r in
@@ -798,7 +850,7 @@ class SlideIndex:
 
     def status(self) -> dict:
         """How far the index is: read, failed, missing (for the Fotografije/Sken window)."""
-        r = self.conn.execute("SELECT SUM(state = 'ok'), SUM(state = 'failed'), SUM(state = 'missing') "
+        r = self.conn.execute("SELECT SUM(state IN ('ok', 'reread')), SUM(state = 'failed'), SUM(state = 'missing') "
                               "FROM slide_index").fetchone()
         return {"ok": r[0] or 0, "failed": r[1] or 0, "missing": r[2] or 0}
 
@@ -937,7 +989,7 @@ def plan(known: dict[str, tuple], listing: list[tuple[Path, float]], root: str |
         k = known.get(key)
         if k is None:
             new.append((p, mtime))
-        elif k[1] == "failed":
+        elif k[1] in ("failed", "reread"):
             failed.append((p, mtime))
         elif k[0] is None or k[1] == "missing":
             touch.append((key, mtime))               # known from before v0.41 (or back again): not read again

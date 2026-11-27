@@ -25,6 +25,7 @@ MAX_LEN = 12                 # characters before Enter: '15000/26' has 8, leadin
 IDLE_SECONDS = 60            # Bojan's rule: no input for a minute -> open at once, else ask
 
 _SCAN_RE = re.compile(r"([0-9]{1,8})([^0-9])([0-9]{2})")
+_AROUND = re.compile(r"[^\S\r\n]*/[^\S\r\n]*")
 
 
 def content(case_number: str) -> str:
@@ -34,7 +35,7 @@ def content(case_number: str) -> str:
 
 def parse_scan(text: str) -> str | None:
     """'1234/26', '1234-26', '01234&26' (any one separator) -> '1234/26'; None when it is not a valid case number."""
-    m = _SCAN_RE.fullmatch(text or "")
+    m = _SCAN_RE.fullmatch(_AROUND.sub("/", text or ""))      # '1234 / 26': spaces never matter (v0.42.2)
     if not m:
         return None
     number, why = casenum.check(f"{int(m.group(1))}/{m.group(3)}")

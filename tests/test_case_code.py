@@ -522,3 +522,8 @@ def test_one_filter_for_all_windows(win, qapp):
         f.clock, f.last_input = time.monotonic, time.monotonic()
         w2.dirty = False
         w2.close()
+
+
+def test_parse_scan_ignores_spaces_around_slash():
+    for raw in ("1234 / 26", "1234\t/26", "1234/ 26"):
+        assert C.parse_scan(raw) == "1234/26", raw

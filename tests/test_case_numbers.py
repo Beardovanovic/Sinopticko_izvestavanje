@@ -151,3 +151,28 @@ def test_window_ranges(qapp, env, protocols, monkeypatch, tmp_path):
         assert asked and "110-114/26" in asked[0] and w.case_id == rng
     finally:
         _close(w)
+
+
+# ---------------------------------------------------------------- v0.42.2: one normaliser for every place
+
+@pytest.mark.parametrize("text", ["10926/26", "10926 /26", "10926  /  26", "10926\t/\t26", "10926 / 26",
+                                  "  10926  / 26  ", "10926 ∕ 26", "010926  /  2026"])
+def test_spaces_around_slash_never_matter_when_typed(text):
+    from sinoptik import casenum
+    assert casenum.parse(text) == casenum.CaseNo(10926, 10926, 2026)
+    assert casenum.check(text)[0].text() == "10926/26"
+    assert casenum.case_numbers(text) == ["10926/26"]
+
+
+def test_ranges_with_spaces_and_dashes():
+    from sinoptik import casenum
+    for text in ("110  -  114  /  26", "110 – 114 / 26", "110−114/26"):
+        assert casenum.check(text)[0].text() == "110-114/26"
+
+
+def test_tidy():
+    from sinoptik.casenum import tidy
+    assert tidy("10926   / \t26") == "10926/26" and tidy("10926 _ 26") == "10926 _ 26"
+    assert tidy("10926 _ 26", ocr=True) == "10926/26" and tidy("10926/ / 26", ocr=True) == "10926/26"
+    assert tidy("10926_1_01") == "10926_1_01"
+    assert tidy("000003", ocr=True) == "000003" and tidy("") == "" and tidy(None) == ""
