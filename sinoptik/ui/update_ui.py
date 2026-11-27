@@ -194,6 +194,35 @@ def newer_schema(err, cfg) -> None:
         restart_program()
 
 
+# ---------------------------------------------------------------- the queue for the database upgrade
+def install_db_wait() -> None:
+    """While another PC upgrades the shared database, this one shows who and since when, and waits (dblock)."""
+    from .. import dblock
+    state: dict = {}
+
+    def wait(host: str, since: str, waited: float) -> bool:
+        dlg = state.get("dlg")
+        if dlg is None:
+            dlg = QProgressDialog("", "Odustani", 0, 0)
+            dlg.setWindowTitle("Sinoptik – nadogradnja baze")
+            dlg.setWindowModality(Qt.ApplicationModal)
+            dlg.setMinimumDuration(0)
+            dlg.show()
+            state["dlg"] = dlg
+        dlg.setLabelText(f"Baza se nadograđuje na novu verziju na računaru {host} (od {dblock._hm(since)}).\n"
+                         f"Sačekajte – program se otvara čim se završi ({int(waited)} s).")
+        for _ in range(5):
+            QApplication.processEvents()
+        return not dlg.wasCanceled()
+
+    def done() -> None:
+        dlg = state.pop("dlg", None)
+        if dlg is not None:
+            dlg.close()
+
+    dblock.on_wait, dblock.on_done = wait, done
+
+
 # ---------------------------------------------------------------- drafts kept across a forced restart
 def _reporting_windows() -> list:
     from .main_window import MainWindow

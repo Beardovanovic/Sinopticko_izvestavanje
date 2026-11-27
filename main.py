@@ -118,7 +118,10 @@ def network_check() -> int:
 
 def _headless_update(cfg):
     """v0.54: without a window – install/switch to the published version and run it (its exit code), or None."""
-    from sinoptik import update
+    from sinoptik import dblock, update
+    seen = set()
+    dblock.on_wait = lambda host, since, waited: (host in seen or seen.add(host) or _log(
+        f"Čeka se: baza se nadograđuje na računaru {host} (od {since})")) or True
     try:
         return update.headless(cfg, sys.argv[1:], log=_log)
     except Exception as e:  # noqa: BLE001 - the backup must run even if the update check fails
@@ -200,6 +203,7 @@ def main():
     rc = update_ui.starter(app, ddir)
     if rc is not None:
         return rc
+    update_ui.install_db_wait()                      # another PC upgrading the database: wait in the queue
     try:
         protocols = load_all(resource_dir() / "protocols")
         user_protocols = ddir / "protocols"          # optional local additions/overrides

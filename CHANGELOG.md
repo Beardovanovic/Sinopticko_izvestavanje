@@ -28,6 +28,10 @@ git switch -c moja-grana origin/release/v0.5
   (izveštaj i Makroskopija tehničara) čuva se kao nacrt i vraća posle ponovnog pokretanja.
 - **Starija verzija i novija baza**: umesto greške program kaže da je baza nadograđena i instalira objavljenu
   verziju.
+- **Bazu nadograđuje jedan računar u isto vreme**: prvi ažurirani računar drži zaključavanje pored baze
+  (`sinoptik.db.nadogradnja`, sa imenom računara i vremenom, osvežava se dok traju kopija i nadogradnja); ostali
+  čekaju u redu uz poruku „Baza se nadograđuje na računaru X (od HH:MM)” i zatim samo otvaraju već nadograđenu
+  bazu. Zaključavanje računara koji je ugašen usred posla preuzima se posle 2 minuta bez osvežavanja.
 - **Povratak**: „Vrati prethodnu verziju” dok baza nije nadograđena novijom verzijom.
 - Bez promene šeme baze. Testovi: `tests/test_update.py` (simulirani folderi, prekinute kopije).
 ## v0.51.0 — Učenje diktata: model uči glas svakog korisnika (2026-11-27)

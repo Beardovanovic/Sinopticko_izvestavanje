@@ -208,12 +208,34 @@ class CaseDB:
         if found > SCHEMA_VERSION:
             self.conn.close()
             raise NewerSchemaError(found, SCHEMA_VERSION)
-        self.conn.executescript(SCHEMA)
-        self._drop_patient_names()
-        self.protocols = protocols or {}
-        self.variables, self.mapping = V.build(self.protocols, V.load_overrides(data_dir)) if self.protocols \
-            else ({}, {})
-        self.upgrade(backup_first=existed)
+        lock = self._upgrade_lock() if found < SCHEMA_VERSION else None   # v0.54: one PC at a time
+        try:
+            self.conn.executescript(SCHEMA)
+            self._drop_patient_names()
+            self.protocols = protocols or {}
+            self.variables, self.mapping = V.build(self.protocols, V.load_overrides(data_dir)) if self.protocols \
+                else ({}, {})
+            self.upgrade(backup_first=existed)
+        finally:
+            if lock is not None:
+                lock.release()
+
+    def _upgrade_lock(self):
+        """Waits in the queue while another PC upgrades the database; then the schema is checked again (usually
+        already new, so nothing is done twice). Raises StorageError when the wait is given up."""
+        from . import dblock
+        lock = dblock.UpgradeLock(self.path, self.host)
+        try:
+            lock.acquire()
+        except dblock.LockTimeout as e:
+            self.conn.close()
+            raise storage.StorageError(str(e)) from None
+        found = self.conn.execute("PRAGMA user_version").fetchone()[0]
+        if found > SCHEMA_VERSION:              # the other PC ran a newer program than this one
+            lock.release()
+            self.conn.close()
+            raise NewerSchemaError(found, SCHEMA_VERSION)
+        return lock
 
     def upgrade(self, backup_first: bool = False) -> None:
         """Brings the open database up to SCHEMA_VERSION. Runs at every start and after a backup was restored

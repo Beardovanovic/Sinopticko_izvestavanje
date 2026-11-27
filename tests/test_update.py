@@ -667,3 +667,99 @@ def test_publish_option_is_administrator_only(windows, protocols, tmp_path):
     db, users = _db(tmp_path, protocols)
     assert windows(db, users["admin"]).a_publish.isVisible()
     assert not windows(db, users["pat"]).a_publish.isVisible()
+
+
+# ---------------------------------------------------------------- one PC at a time upgrades the database
+def _old_db(tmp_path, version):
+    from sinoptik.db import CaseDB
+    p = tmp_path / "shared" / "sinoptik.db"
+    CaseDB(p).conn.close()
+    c = storage.connect(p)
+    c.execute(f"PRAGMA user_version = {version}")
+    c.commit()
+    c.close()
+    return p
+
+
+def test_second_pc_waits_in_the_queue_then_finds_the_upgrade_done(tmp_path, monkeypatch):
+    import threading
+    import time as _t
+    from sinoptik import dblock
+    from sinoptik.db import SCHEMA_VERSION, CaseDB
+    p = _old_db(tmp_path, SCHEMA_VERSION - 1)
+    other = dblock.UpgradeLock(p, "PC-GROSSING", beat_s=0.05).acquire()      # PC 1 is upgrading right now
+    seen = []
+
+    def wait(host, since, waited):
+        seen.append(host)
+        return True
+
+    monkeypatch.setattr(dblock, "on_wait", wait)
+    real_init = dblock.UpgradeLock.__init__
+
+    def fast(self, *a, **kw):
+        real_init(self, *a, **{**kw, "poll_s": 0.02})
+    monkeypatch.setattr(dblock.UpgradeLock, "__init__", fast)
+
+    def pc1_finishes():
+        _t.sleep(0.3)
+        c = storage.connect(p)
+        c.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
+        c.commit()
+        c.close()
+        other.release()
+
+    th = threading.Thread(target=pc1_finishes)
+    th.start()
+    backups = []
+    monkeypatch.setattr(CaseDB, "backup", lambda self, tag: backups.append(tag))
+    db = CaseDB(p)                                                             # PC 2
+    th.join()
+    assert seen and set(seen) == {"PC-GROSSING"}
+    assert db.conn.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION
+    assert backups == []                                 # no second backup and no second upgrade
+    assert not dblock.lock_path(p).exists()
+
+
+def test_heartbeat_keeps_a_long_upgrade_from_looking_stale(tmp_path):
+    import time as _t
+    from sinoptik import dblock
+    p = tmp_path / "x.db"
+    lock = dblock.UpgradeLock(p, "PC-A", beat_s=0.05).acquire()
+    old = _t.time() - 1000
+    os.utime(dblock.lock_path(p), (old, old))
+    _t.sleep(0.25)
+    h = dblock.holder(p)
+    assert h["host"] == "PC-A" and h["age"] < 5                               # the stamp moved again
+    lock.release()
+    assert dblock.holder(p) is None
+
+
+def test_stale_lock_of_a_switched_off_pc_is_taken_over(tmp_path):
+    from sinoptik import dblock
+    p = tmp_path / "x.db"
+    dblock.lock_path(p).write_text('{"host": "PC-OFF", "since": "2026-11-27T10:00:00"}')
+    old = os.path.getmtime(dblock.lock_path(p)) - dblock.STALE_S - 5
+    os.utime(dblock.lock_path(p), (old, old))
+    with dblock.UpgradeLock(p, "PC-B"):
+        assert dblock.holder(p)["host"] == "PC-B"
+
+
+def test_giving_up_the_wait_is_a_clear_error(tmp_path, monkeypatch):
+    from sinoptik import dblock
+    from sinoptik.db import SCHEMA_VERSION, CaseDB
+    p = _old_db(tmp_path, SCHEMA_VERSION - 1)
+    held = dblock.UpgradeLock(p, "PC-SERVER", beat_s=0.05).acquire()
+    monkeypatch.setattr(dblock, "on_wait", lambda host, since, waited: False)   # the user pressed Odustani
+    with pytest.raises(storage.StorageError, match="PC-SERVER"):
+        CaseDB(p)
+    held.release()
+
+
+def test_current_database_takes_no_lock(tmp_path, monkeypatch):
+    from sinoptik import dblock
+    from sinoptik.db import CaseDB
+    p = tmp_path / "c.db"
+    CaseDB(p).conn.close()
+    monkeypatch.setattr(dblock.UpgradeLock, "acquire", lambda self: pytest.fail("lock taken"))
+    CaseDB(p).conn.close()
