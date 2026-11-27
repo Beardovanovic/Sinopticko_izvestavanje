@@ -22,6 +22,8 @@ import threading
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from .casenum import tidy
+
 MIN_SCORE = 0.6           # lines engine A reads with less confidence are ignored
 MAX_SIDE = 1200           # labels are ~1700×1300: smaller is faster and reads as well
 APP_DIR = Path(__file__).resolve().parents[1]           # Sinoptik/ (portable) or the repository
@@ -275,14 +277,20 @@ def second_reading(line) -> str | None:
     crop = getattr(line, "crop", None)
     if crop is None:
         return ""
-    text = str(line)
+    text = tidy(str(line), ocr=True)              # '10926 _ 26' is a case number line too (v0.42.2)
     is_case = "/" in text or "-" in text or _valid_case(text) or bool(_CASE_NO_SLASH.fullmatch(text))
     chars = (EXT_CASE_CHARS if "EXT" in text.upper() else CASE_CHARS) if is_case else CODE_CHARS
     got = ENGINE_B.read_line(crop, chars)
     if got is None:
         return None
     if is_case:
-        got = _slash(got)
+        got = _slash(tidy(got, ocr=True))
+        if not _in_range(got):                    # a wide gap around '/' confuses it ('109268/26'): close it
+            closed = close_gaps(crop)
+            again = ENGINE_B.read_line(closed, chars) if closed is not None else None
+            again = _slash(tidy(again, ocr=True)) if again else again
+            if again and _in_range(again):
+                return again
     if (is_case and not _valid_case(got)) or (not is_case and not got):
         import cv2
         turned = ENGINE_B.read_line(cv2.rotate(crop, cv2.ROTATE_180), chars)
@@ -290,6 +298,39 @@ def second_reading(line) -> str | None:
         if turned and (_valid_case(turned) or not is_case):
             return turned
     return got
+
+
+_CASE_FULL = re.compile(r"(?:[0O]*EXT ?)?[0O]*(\d{1,5})/(\d{2})", re.I)
+
+
+def _in_range(text: str | None) -> bool:
+    """Engine B's line is one case number 1–15000/yy."""
+    m = _CASE_FULL.fullmatch(tidy(text or ""))
+    return bool(m) and 1 <= int(m.group(1)) <= 15000
+
+
+def close_gaps(crop, keep: float = 0.4):
+    """The line image with every wide blank gap between characters narrowed to `keep` × the line's height:
+    '10926      /      26' is read as the printed '10926/26'. None when it cannot be done."""
+    try:
+        import numpy as np
+        grey = crop.mean(axis=2) if crop.ndim == 3 else crop
+        ink = (grey < grey.mean() - 0.35 * (grey.mean() - grey.min())).any(axis=0)
+        width = max(2, int(crop.shape[0] * keep))
+        cols, run = [], []
+        for i, has_ink in enumerate(ink):
+            if has_ink:
+                cols.extend(run[:width] if len(run) > width else run)
+                run = []
+                cols.append(i)
+            else:
+                run.append(i)
+        cols.extend(run[:width])
+        if len(cols) == crop.shape[1] or not cols:
+            return None
+        return np.ascontiguousarray(crop[:, cols])
+    except Exception:
+        return None
 
 
 def _slash(text: str) -> str:

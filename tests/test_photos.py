@@ -462,3 +462,30 @@ def test_indexing_window_imports_a_copy(qapp, tmp_path, monkeypatch):
     assert "pass" in calls and "Uvezeno 1 preparata" in calls[-1]
     assert mine.for_case("10926/26")
     dlg.reject()
+
+
+# ---------------------------------------------------------------- v0.42.2: spaces around '/' never matter
+
+@pytest.mark.parametrize("name", ["10926-26", "10926  -  26", "10926 – 26", "10926 - 26",
+                                  "10926  /26"])
+def test_photo_names_with_any_spacing(name):
+    assert P.name_keys(name) == [P.CaseKey(10926, 2026)]
+    assert P.parse_case_number(name.replace("-", "/").replace("–", "/")) == P.CaseKey(10926, 2026)
+
+
+def test_photo_names_are_worked_out_again_when_the_rules_change(tmp_path):
+    root = tmp_path / "Foto"
+    _touch(root / "a" / "10926 – 26.jpg")
+    P.FolderIndex._by_root.clear()
+    idx = P.FolderIndex.for_root(root)
+    idx.build()
+    assert P.CaseKey(10926, 2026) in idx.files
+    conn = idx._connect()
+    with conn:                                              # as an older version stored it: no case, old rules
+        conn.execute("UPDATE photo_file SET keys = '', state = 'none'")
+        conn.execute("DELETE FROM photo_meta WHERE key = 'rules'")
+    conn.close()
+    idx.build()
+    assert idx.stats()["worked"] == 1 and P.CaseKey(10926, 2026) in idx.files
+    idx.build()
+    assert idx.stats()["worked"] == 0

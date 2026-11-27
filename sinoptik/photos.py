@@ -24,6 +24,8 @@ from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 
+from .casenum import tidy
+
 SETTING_KEY = "photo_root"            # shared database (all computers); QSettings key of the same name overrides
 IMAGE_EXT = {".jpg", ".jpeg", ".png", ".tif", ".tiff", ".bmp"}
 VIDEO_EXT = {".mp4", ".avi", ".mov", ".mkv", ".wmv"}
@@ -47,7 +49,7 @@ class CaseKey:
 
 def parse_case_number(text: str) -> CaseKey | None:
     """'1234/26', '01234/26', '1234/2026', 'C-1234/26' (prefix ignored) -> CaseKey; anything else -> None."""
-    m = _CASE_RE.match(text or "")
+    m = _CASE_RE.match(tidy(text))
     if not m:
         return None
     num, year = int(m.group(2)), m.group(3)
@@ -96,7 +98,7 @@ MAX_WALK_DEPTH = 64                   # all subfolders are walked; this only sto
 
 def parse_range_name(name: str) -> tuple[int, int, int] | None:
     """'1234-0001-26' -> (1234, 1, 2026): case 1234/26 and the second number; None for anything else."""
-    m = _RANGE_RE.match(name or "")
+    m = _RANGE_RE.match(tidy(name))
     if not m:
         return None
     lo, hi, year = int(m.group(1)), int(m.group(2).upper().replace("O", "0")), m.group(3)
@@ -108,7 +110,7 @@ def parse_range_name(name: str) -> tuple[int, int, int] | None:
 
 def parse_folder_name(name: str) -> CaseKey | None:
     """Case number from a folder name in any of its usual spellings; None for anything else (years, parts…)."""
-    m = _FOLDER_RE.match(name or "")
+    m = _FOLDER_RE.match(tidy(name))
     if not m:
         return None
     num, year = int(m.group(1)), m.group(2)
@@ -153,7 +155,7 @@ def range_is_clear(first: int, last: int) -> bool:
 def name_number(name: str, folder: bool = False) -> int | None:
     """A case number written without its year ('10926_1_02', '10926 dojka'), 3 to 5 digits at the very start
     of the name: camera names (IMG_1234, DSC01234) are not cases. A folder named like a year (2026) is not."""
-    m = _NUMBER_RE.match(name or "")
+    m = _NUMBER_RE.match(tidy(name))
     if not m:
         return None
     num = int(m.group(1))
@@ -198,6 +200,7 @@ CREATE TABLE IF NOT EXISTS photo_file (
 );
 CREATE TABLE IF NOT EXISTS photo_meta (key TEXT PRIMARY KEY, value TEXT);
 """
+NAME_RULES = "2"                      # v0.42.2: spaces never matter around '/'; a change re-works every photo's name
 BATCH = 500                           # rows written at a time: an interrupted pass keeps what it has done
 
 
@@ -382,6 +385,11 @@ class FolderIndex:
             return
         conn = self._connect()
         try:
+            rules = conn.execute("SELECT value FROM photo_meta WHERE key = 'rules'").fetchone()
+            if (rules[0] if rules else None) != NAME_RULES:   # names read by older rules: every photo again
+                with conn:
+                    conn.execute("UPDATE photo_file SET mtime = -1")
+                    conn.execute("INSERT OR REPLACE INTO photo_meta VALUES ('rules', ?)", (NAME_RULES,))
             known = {r[0]: r[1:] for r in conn.execute("SELECT rel, size, mtime, state, keys FROM photo_file")}
             todo, restore = [], []
             for rel, (path, mtime, size, born) in seen.items():

@@ -8,6 +8,21 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.42.2 — Razmaci oko „/” u broju slučaja nikad nisu bitni (2026-11-27)
+
+- **Nalepnice preparata**: broj kao `10926    /    26` (dva ili više razmaka između broja i „/” ili između „/” i
+  godine) sada se čita kao 10926/26, i kod EXT nalepnica (`EXT 10926   /   26`). Uzrok je nađen na nacrtanim
+  nalepnicama (17 od 120 nisu bile pročitane): kod širokog razmaka RapidOCR vidi „/” kao zaseban znak i čita ga kao
+  „_”, „|”, „1” ili duplo „/”, ili ubaci tačkicu iz razmaka kao cifru; Tesseract je takav red onda čitao kao red
+  kalupa, a kad je „/” daleko dodavao je cifru (`109268/26`). Sada se razmak pre drugog čitanja sužava, a broj i
+  „/yy” koje je OCR stavio u dva reda spajaju se. Na istih 120 nalepnica: 0 pogrešnih.
+- **Jedno pravilo za sva mesta**: kucani „Broj slučaja”, pretraga, imena fotografija i foldera, nalepnice i kod sa
+  skenera prolaze kroz isto čišćenje: bilo koji i koliko god razmaka (tab, neprelomni razmak) oko „/” ne računa
+  se, a „–” i slične crtice važe kao „-”.
+- **Već indeksirano se ispravlja samo**: preparati koji su ranije ostali bez broja slučaja čitaju se još jednom
+  (jednom, pri prvom pokretanju ove verzije; ručno dodeljeni se ne diraju), a imena svih fotografija se
+  ponovo razvrstavaju po novim pravilima. Isto važi i za kopiju indeksa uvezenu sa računara sa starijom verzijom.
+
 ## Bez nove verzije — uklonjen alat za otkrivanje veze sa BIRPIS-om (2026-11-26)
 
 - Uklonjen samostalni alat `tools/birpis-otkrivanje` (PowerShell skripte za IT) i njegov korak u Windows CI-ju. Od povezivanja sa BIRPIS-om se odustalo; Sinoptik radi samo u lokalnoj mreži. Aplikacija se ne menja.

@@ -659,7 +659,8 @@ def test_ext_in_front_indexes_the_case_number(line):
 
 
 def test_digits_are_never_joined_across_lines():
-    assert S.parse_label_text(["10926", "/26"]) == (None, None, False)
+    assert S.parse_label_text(["10926", "000002"]) == (None, None, False)   # no '/yy' on the next line
+    assert S.parse_label_text(["000002", "10926"]) == (None, None, False)
     assert S.parse_label_text(["10926/26 000002"]) == ("10926/26", "000002", False)
     assert S.parse_label_text(["000002 10926/26"])[0] == "10926/26"
 
@@ -873,3 +874,115 @@ def test_index_copy_is_merged_and_checked(tmp_path, monkeypatch):
         bad = tmp_path / "bad.db"
         bad.write_bytes(b"not a database at all" * 100)
         localindex.import_copy(bad, localindex.SLIDES, ("slide_index",))
+
+
+# ---------------------------------------------------------------- v0.42.2: spaces around '/' never matter, anywhere
+
+@pytest.mark.parametrize("line", ["10926  /26", "10926     /     26", "10926\t/\t26", "10926  / 26",
+                                  "10926   / 26", "10926 _ 26", "10926 | 26", "10926 ! 26", "10926 l 26",
+                                  "10926/ / 26", "10926 5 / 26", "10926 1 26", "10926 ∕ 26", "10926 ／ 26",
+                                  "10926   26"])
+def test_wide_gap_around_slash_is_one_case_number(line):
+    assert S.parse_label_text([line, "000003"]) == ("10926/26", "000003", False)
+    assert S.parse_label_text(["EXT " + line, "000003"]) == ("10926/26", "EXT3", False)
+
+
+def test_number_and_year_on_two_lines_are_joined():
+    """RapidOCR may put '10926' and '/26' in boxes of different lines (and older readings stored them so)."""
+    assert S.parse_label_text(["10926", "/26", "000002"]) == ("10926/26", "000002", False)
+    assert S.parse_label_text(["EXT 10926", "/ 26", "000001"]) == ("10926/26", "EXT1", False)
+
+
+class _FakeB:
+    def __init__(self, answer):
+        self.answer, self.calls = answer, []
+
+    def available(self):
+        return True
+
+    def read_line(self, crop, chars):
+        self.calls.append((crop.shape[1], chars))
+        return self.answer(crop, chars)
+
+
+def _with_b(fake, fn):
+    from sinoptik import ocr
+    old = ocr.ENGINE_B
+    ocr.ENGINE_B = fake
+    try:
+        return fn()
+    finally:
+        ocr.ENGINE_B = old
+
+
+def test_engine_b_reads_the_gap_line_as_a_case_number():
+    """'10926 _ 26' from engine A used to send engine B to read the line as a cassette (letters and digits)."""
+    from sinoptik import ocr
+    import numpy as np
+    fake = _FakeB(lambda crop, chars: "1092626" if "/" in chars else "000003")
+    line = ocr.Line("10926 _ 26", crop=np.full((40, 400, 3), 255, np.uint8))
+    assert _with_b(fake, lambda: ocr.second_reading(line)) == "10926/26" and "/" in fake.calls[0][1]
+
+
+def test_engine_b_retries_with_the_gap_closed():
+    from sinoptik import ocr
+    import numpy as np
+    crop = np.full((40, 600, 3), 255, np.uint8)
+    for x0 in (10, 40, 70, 300, 560):                       # five dark marks, two wide gaps
+        crop[8:32, x0:x0 + 15] = 0
+    closed = ocr.close_gaps(crop)
+    assert closed is not None and closed.shape[0] == 40 and closed.shape[1] < 250
+    fake = _FakeB(lambda img, chars: "109268/26" if img.shape[1] == 600 else "10926/26")
+    got = _with_b(fake, lambda: ocr.second_reading(ocr.Line("10926   /26", crop=crop)))
+    assert got == "10926/26" and len(fake.calls) == 2
+    fake = _FakeB(lambda img, chars: "10926/26")                     # already right: read once
+    assert _with_b(fake, lambda: ocr.second_reading(ocr.Line("10926/26", crop=crop))) == "10926/26"
+    assert len(fake.calls) == 1
+
+
+def test_labels_read_without_a_number_are_read_again_once(tmp_path):
+    conn = sqlite3.connect(":memory:")
+    S.SlideIndex(conn)
+    with conn:
+        conn.execute("DELETE FROM slide_meta")                  # an index from v0.42.1 and older
+        for i, (case, src) in enumerate([(None, "none"), ("10926/26", "ocr"), ("5/26", "manual"), (None, "manual")]):
+            conn.execute("INSERT INTO slide_index (folder, case_number, source, updated_at, mtime, state) "
+                         "VALUES (?,?,?,'x',1,'ok')", (f"slide-2026-11-26T10-0{i}-00-R1-S1", case, src))
+    idx = S.SlideIndex(conn)
+    states = {f[-12:-9]: k[1] for f, k in idx.known().items()}
+    assert states == {"-00": "reread", "-01": "ok", "-02": "ok", "-03": "ok"}
+    listing = [(tmp_path / f, 1.0) for f in idx.known()]
+    todo, touch, missing = S.plan(idx.known(), listing, tmp_path)
+    assert [p.name[-12:-9] for p, _ in todo] == ["-00"] and not missing
+    assert idx.status()["ok"] == 4
+    with conn:
+        conn.execute("UPDATE slide_index SET state = 'ok'")
+    assert all(k[1] == "ok" for k in S.SlideIndex(conn).known().values())   # same rules: nothing again
+
+
+def test_ocr_reads_wide_gap_labels():
+    from sinoptik import ocr
+    if not ocr.available():
+        pytest.skip("rapidocr nije instaliran")
+    for top in ("10926  /  26", "10926     /   26", "10926   /26", "10926 /     26", "EXT 10926  /  26",
+                "EXT 10926   /   26"):
+        r = S.read_label(_jpeg(top + "\n000003", (1711, 1281)), ocr.read_label_lines, ocr.second_engine())
+        assert r.case == "10926/26", (top, r)
+        if r.second:
+            assert r.case_b == "10926/26", (top, r)
+
+
+def test_copy_made_under_older_label_rules_is_read_again(tmp_path, monkeypatch):
+    from sinoptik import localindex
+    monkeypatch.setenv(localindex.ENV, str(tmp_path / "pc1"))
+    old = S.SlideIndex(localindex.connect(localindex.SLIDES))
+    old.record_ocr("slide-2026-11-26T08-00-00-R1-S1", None, None, "10926 _ 26")
+    old.record_ocr("slide-2026-11-26T08-01-00-R1-S1", "10926/26", "000001", "x")
+    with old.conn:
+        old.conn.execute("DELETE FROM slide_meta")                     # made by v0.42.1
+    old.conn.close()
+    monkeypatch.setenv(localindex.ENV, str(tmp_path / "pc2"))
+    mine = S.SlideIndex(localindex.connect(localindex.SLIDES))
+    assert localindex.import_copy(tmp_path / "pc1" / localindex.SLIDES, localindex.SLIDES, ("slide_index",)) == 2
+    states = {f[-12:-9]: k[1] for f, k in S.SlideIndex(mine.conn).known().items()}
+    assert states == {"-00": "reread", "-01": "ok"}
