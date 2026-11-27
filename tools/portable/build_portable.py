@@ -5,6 +5,7 @@ Sadržaj:  Sinoptik/
             sinoptik/, protocols/, main.py
             Sinoptik.bat, Sinoptik (sa konzolom).bat, provera_mreze.bat, server_task.bat
             Preuzmi model za diktiranje.bat, Preuzmi modele za poredjenje.bat, preuzmi_model.py
+            Obuka diktata.bat, Zakazi obuku diktata.bat, Pripremi racunar za obuku diktata.bat, pripremi_obuku.py
             PILOT.md, REGISTAR.md, PROCITAJ.txt, sinoptik.ini.primer
             modeli/            Whisper modeli za diktiranje (~4,6 GB; bez njih: --bez-modela)
             tesseract/         drugo čitanje nalepnica preparata (v0.32.2): tesseract.exe + DLL-ovi, tessdata/eng
@@ -68,12 +69,16 @@ KEEP_TRANSLATIONS = ["qt_sr*.qm", "qtbase_sr*.qm"]     # srpski, ako postoji; os
 
 APP_FILES = {"main.py": "main.py", "docs/PILOT.md": "PILOT.md", "docs/REGISTAR.md": "REGISTAR.md",
              "docs/PREDLOG_TEKSTA.md": "PREDLOG_TEKSTA.md",
+             "docs/UCENJE_DIKTATA.md": "UCENJE_DIKTATA.md",
              "tools/sinoptik.ini.primer": "sinoptik.ini.primer",
              "tools/diktiranje_recnik.txt.primer": "diktiranje_recnik.txt.primer"}
 PORTABLE_FILES = ["Sinoptik.bat", "Sinoptik (sa konzolom).bat", "provera_mreze.bat", "server_task.bat",
                   "PROCITAJ.txt", "Preuzmi model za diktiranje.bat", "Preuzmi modele za poredjenje.bat",
                   "Test diktiranja (paketno).bat", "Preuzmi model za predlog teksta.bat",
-                  "preuzmi_model.py", "preuzmi_model_predloga.py"]
+                  "preuzmi_model.py", "preuzmi_model_predloga.py",
+                  # v0.51: obuka modela diktata na jačem računaru (torch & co. instalira pripremi_obuku.py tamo)
+                  "Obuka diktata.bat", "Zakazi obuku diktata.bat", "Pripremi racunar za obuku diktata.bat",
+                  "pripremi_obuku.py"]
 
 
 def app_version() -> str:

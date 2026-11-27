@@ -73,6 +73,8 @@ class ItemWidget(QFrame):
     changed = Signal()
     noteRequested = Signal(str)
     wordingRequested = Signal(str)
+    dictationCaptured = Signal(str, object)    # v0.51: item id, the final dictation pass (for learning)
+    trainRequested = Signal()                  # v0.51: „Treniraj…”
 
     def __init__(self, item: Item, answers: dict, parent=None):
         super().__init__(parent)
@@ -252,6 +254,8 @@ class ItemWidget(QFrame):
                 from .dictation import DictationBar
                 self.edit.setFixedHeight(150)
                 self.dictation = DictationBar(self.edit, self)
+                self.dictation.captured.connect(lambda d: self.dictationCaptured.emit(self.item.id, d))
+                self.dictation.trainRequested.connect(self.trainRequested)
                 body.addWidget(self.dictation)
             if self.item.id in WORDING_ITEMS:            # v0.50: proposal from the signed texts
                 self.wording_btn = QToolButton(text="✎ Predlog…")
@@ -430,6 +434,8 @@ class ProtocolForm(QScrollArea):
     changed = Signal()
     noteRequested = Signal(str)
     wordingRequested = Signal(str)
+    dictationCaptured = Signal(str, object)    # v0.51: item id, the final dictation pass (for learning)
+    trainRequested = Signal()                  # v0.51: „Treniraj…”
 
     def __init__(self, protocol: Protocol, answers: dict, parent=None):
         super().__init__(parent)
@@ -452,6 +458,8 @@ class ProtocolForm(QScrollArea):
                 w.changed.connect(self._changed)
                 w.noteRequested.connect(self.noteRequested)
                 w.wordingRequested.connect(self.wordingRequested)
+                w.dictationCaptured.connect(self.dictationCaptured)
+                w.trainRequested.connect(self.trainRequested)
                 bl.addWidget(w)
                 self.widgets[it.id] = w
             lay.addWidget(box)
@@ -542,6 +550,16 @@ class ProtocolForm(QScrollArea):
         for w in self.widgets.values():
             if getattr(w, "wording_btn", None) is not None:
                 w.wording_btn.setVisible(on)
+
+    def set_training_visible(self, on: bool):
+        """„Treniraj…” next to the dictation (v0.51): users whose dictations are kept for learning."""
+        for w in self.widgets.values():
+            bar = getattr(w, "dictation", None)
+            if bar is not None:
+                bar.train_btn.setVisible(on)
+
+    def dictation_bars(self) -> list:
+        return [w.dictation for w in self.widgets.values() if getattr(w, "dictation", None) is not None]
 
     def set_read_only(self, ro: bool):
         for w in self.widgets.values():

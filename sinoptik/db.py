@@ -16,7 +16,7 @@ from pathlib import Path
 from . import casenum, storage
 from . import variables as V
 
-SCHEMA_VERSION = 13
+SCHEMA_VERSION = 14
 LOCK_STALE_SECONDS = 180       # a lock without heartbeat for 3 minutes is abandoned (crash, network loss)
 
 
@@ -281,6 +281,8 @@ class CaseDB:
         self.conn.executescript(wording.SCHEMA)
         if version < 13 and self.protocols:
             wording.rebuild(self.conn, self.protocols)
+        from . import dictation_learn               # v0.51 (schema 14): per-user dictation learning
+        dictation_learn.create(self.conn)
         if version < SCHEMA_VERSION:
             self.conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
             self.conn.commit()
@@ -463,6 +465,8 @@ class CaseDB:
             if status == "final":                  # v0.50: what the signed text teaches the suggestions
                 from . import wording
                 wording.learn_case(self.conn, self.protocols, case_id)
+                from . import dictation_learn       # v0.51: the signed text labels the case's dictations
+                dictation_learn.on_signed(self.conn, case_id, answers)
             self.conn.execute("INSERT INTO audit (case_id, at, action, snapshot, user) VALUES (?,?,?,?,?)",
                               (case_id, now, "finalize" if status == "final" else "save", blob, uname))
             from . import ihc_store                 # v0.49: the results per antibody line, with their history
