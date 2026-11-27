@@ -61,7 +61,7 @@ def test_helpers():
 def test_stage_is_saved_with_the_case(env, protocols):
     db, u = env
     p = protocols[PROTO]
-    assert db.conn.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION == 12
+    assert db.conn.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION == 13
     cid = db.save(None, _meta("700/26", et_stage=F.STAGE_GROSS), p, dict(ET), "", user=u["pat"])
     assert db.get(cid)["et_stage"] == "gross"
     db.save(cid, _meta("700/26"), p, dict(ET), "", user=u["pat"])             # no key: the stage stays

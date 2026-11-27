@@ -8,6 +8,34 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.50.0 — Predlog teksta iz potpisanih izveštaja (2026-11-27)
+
+- **✎ Predlog…** pored polja Opis u Makroskopskom opisu i pored novog polja Mikroskopski opis: predlog teksta
+  rečima patologa, iz izveštaja koje je potpisao, za isti protokol i isti (ili najsličniji) nalaz. Podaci iz
+  protokola (dimenzije, masa, dužina, broj fragmenata, broj kaseta iz ključa kaseta) upisuju se sami, sa
+  pravilnim oblikom reči (1 blok, 2 bloka, 5 blokova). Šta program ne zna ostaje „[___ …]” i izveštaj se ne
+  potpisuje dok se ne popuni.
+- **Stil i period**: *Moj stil* ili *Odeljenje*, poslednjih 6, 12 ili 24 meseca. Kartica **Najčešće
+  formulacije** pokazuje rečenice sa brojem upotreba za 6, 12 i 24 meseca.
+- **Čiji stil**: potpisan tekst se računa kao stil patologa koji ga je potpisao (i kada ga je otkucao tehničar).
+  Lekar na specijalizaciji i tehničar dobijaju stil patologa kome je slučaj dodeljen; nedodeljen slučaj stil
+  odeljenja.
+- **Uči odmah**: svaki potpisan izveštaj odmah ulazi u predloge; izmena izveštaja zamenjuje stari tekst,
+  obrisan slučaj se briše. Pri prelasku na ovu verziju naučeni su svi ranije potpisani izveštaji.
+- **Bez podataka o pacijentu**: pre učenja se svaki broj, mera, broj slučaja, datum i šifra kasete zamenjuju
+  oznakom, pa nijedan podatak jednog pacijenta ne prelazi u izveštaj drugog.
+- **Netumorski šabloni** (svih 9) dobijaju neobavezno polje **Mikroskopski opis** (slobodan tekst, štampa se u
+  izveštaju kada je popunjeno).
+- **Prepiši mojim stilom** (nije obavezno): lokalni jezički model bez interneta (llama.cpp, npr. Gemma 4 E4B) na
+  ovom računaru ili na jačem računaru u bolnici. Model vidi samo tekst bez brojeva i ne sme da napiše brojku;
+  podatke upisuje program. `Preuzmi model za predlog teksta.bat` preuzima program i model u `modeli\predlog\`
+  (nisu u paketu, kao modeli za diktiranje).
+- **Samo administrator** (Podešavanja → Predlog teksta): ponovno učenje, uvoz srpske MKB-10 liste (rečnik
+  stručnih termina za model), uključivanje modela i adresa računara sa modelom (samo bolnička mreža).
+  Korisnici dobijaju predlog i, kada administrator uključi model, dugme za prepis.
+- **Za kasnije učenje sopstvenog modela**: pamti se svaki prihvaćeni predlog i tekst koji je na kraju potpisan
+  (bez brojeva).
+- Šema baze 13 (tabele wording_*). Uputstvo: `docs/PREDLOG_TEKSTA.md`.
 ## v0.49.0 — Imunohistohemija u obrascu izveštaja: polje za svako antitelo i red „Imunofenotip” (2026-11-27)
 
 - **Polja dolaze sa narudžbenicom.** Kad patolog pošalje imunohistohemiju (ili potvrdi predlog lekara na

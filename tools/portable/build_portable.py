@@ -67,12 +67,13 @@ QT_REMOVE = [
 KEEP_TRANSLATIONS = ["qt_sr*.qm", "qtbase_sr*.qm"]     # srpski, ako postoji; ostali jezici se brišu
 
 APP_FILES = {"main.py": "main.py", "docs/PILOT.md": "PILOT.md", "docs/REGISTAR.md": "REGISTAR.md",
+             "docs/PREDLOG_TEKSTA.md": "PREDLOG_TEKSTA.md",
              "tools/sinoptik.ini.primer": "sinoptik.ini.primer",
              "tools/diktiranje_recnik.txt.primer": "diktiranje_recnik.txt.primer"}
 PORTABLE_FILES = ["Sinoptik.bat", "Sinoptik (sa konzolom).bat", "provera_mreze.bat", "server_task.bat",
                   "PROCITAJ.txt", "Preuzmi model za diktiranje.bat", "Preuzmi modele za poredjenje.bat",
-                  "Test diktiranja (paketno).bat",
-                  "preuzmi_model.py"]
+                  "Test diktiranja (paketno).bat", "Preuzmi model za predlog teksta.bat",
+                  "preuzmi_model.py", "preuzmi_model_predloga.py"]
 
 
 def app_version() -> str:

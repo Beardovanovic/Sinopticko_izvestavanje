@@ -27,7 +27,8 @@ def main() -> int:
     for name in ("Sinoptik.bat", "Sinoptik (sa konzolom).bat", "provera_mreze.bat", "server_task.bat",
                  "PILOT.md", "REGISTAR.md", "PROCITAJ.txt", "sinoptik.ini.primer", "python/pythonw.exe",
                  "Preuzmi model za diktiranje.bat", "Preuzmi modele za poredjenje.bat", "preuzmi_model.py",
-                 "diktiranje_recnik.txt.primer"):
+                 "diktiranje_recnik.txt.primer", "PREDLOG_TEKSTA.md", "Preuzmi model za predlog teksta.bat",
+                 "preuzmi_model_predloga.py"):
         assert (bundle / name).is_file(), f"nedostaje {name}"
 
     step("paketi i Sinoptik iz prenosive verzije")

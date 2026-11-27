@@ -14,6 +14,7 @@ from PySide6.QtWidgets import (
 from ..engine import CHOICE, EXCLUDED_KEY, MULTI, NUMBER, TEXT, Item, Protocol
 
 DICTATION_ITEMS = ("gross_description",)   # polja sa diktiranjem (Makroskopski opis)
+WORDING_ITEMS = ("gross_description", "micro_description")   # „Predlog…” iz potpisanih tekstova (v0.50)
 COMBO_THRESHOLD = 8           # choices with more options use a drop-down
 _NUM_RE = QRegularExpression(r"^\d{0,5}([.,]\d{0,2})?$")
 _INT_RE = QRegularExpression(r"^\d{0,5}$")
@@ -71,6 +72,7 @@ def _input_edit(kind: str, unit: str | None) -> QLineEdit:
 class ItemWidget(QFrame):
     changed = Signal()
     noteRequested = Signal(str)
+    wordingRequested = Signal(str)
 
     def __init__(self, item: Item, answers: dict, parent=None):
         super().__init__(parent)
@@ -241,7 +243,7 @@ class ItemWidget(QFrame):
 
     def _build_text(self, body):
         long = any(k in self.item.id for k in ("comment", "findings", "additional", "other_biomarkers",
-                                               "gross_description", "gross_cassettes"))
+                                               "gross_description", "gross_cassettes", "micro_description"))
         if long:
             self.edit = QPlainTextEdit()
             self.edit.setFixedHeight(64)
@@ -251,6 +253,21 @@ class ItemWidget(QFrame):
                 self.edit.setFixedHeight(150)
                 self.dictation = DictationBar(self.edit, self)
                 body.addWidget(self.dictation)
+            if self.item.id in WORDING_ITEMS:            # v0.50: proposal from the signed texts
+                self.wording_btn = QToolButton(text="✎ Predlog…")
+                self.wording_btn.setObjectName("wordingButton")
+                self.wording_btn.setToolTip("Predlog teksta iz potpisanih izveštaja (vaš stil ili odeljenje)")
+                self.wording_btn.setCursor(Qt.PointingHandCursor)
+                self.wording_btn.clicked.connect(lambda: self.wordingRequested.emit(self.item.id))
+                if getattr(self, "dictation", None) is not None:
+                    self.dictation.layout().addWidget(self.wording_btn)
+                else:
+                    row = QHBoxLayout()
+                    row.addStretch()
+                    row.addWidget(self.wording_btn)
+                    body.addLayout(row)
+                if self.item.id != "gross_description":
+                    self.edit.setFixedHeight(120)
         else:
             self.edit = QLineEdit()
             self.edit.textChanged.connect(self._on_change)
@@ -412,6 +429,7 @@ class ItemWidget(QFrame):
 class ProtocolForm(QScrollArea):
     changed = Signal()
     noteRequested = Signal(str)
+    wordingRequested = Signal(str)
 
     def __init__(self, protocol: Protocol, answers: dict, parent=None):
         super().__init__(parent)
@@ -433,6 +451,7 @@ class ProtocolForm(QScrollArea):
                 w = ItemWidget(it, answers)
                 w.changed.connect(self._changed)
                 w.noteRequested.connect(self.noteRequested)
+                w.wordingRequested.connect(self.wordingRequested)
                 bl.addWidget(w)
                 self.widgets[it.id] = w
             lay.addWidget(box)
@@ -517,6 +536,12 @@ class ProtocolForm(QScrollArea):
         if w and w.isVisible():
             self.ensureWidgetVisible(w, 0, 120)
             w.setFocus()
+
+    def set_wording_visible(self, on: bool):
+        """„Predlog…” buttons only for the levels that may use them (v0.50)."""
+        for w in self.widgets.values():
+            if getattr(w, "wording_btn", None) is not None:
+                w.wording_btn.setVisible(on)
 
     def set_read_only(self, ro: bool):
         for w in self.widgets.values():
