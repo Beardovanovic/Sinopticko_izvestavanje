@@ -6,6 +6,9 @@ when cassettes are prepared or extra sections are cut):
     open_label_dialog(parent, "10926/26", cassettes=["1-3", "EXT1"])                       # cassette labels
     open_label_dialog(parent, "10926/26", slides=[SlideSpec("000002", "Ki-67", 1)])      # slide labels
 
+Only the laboratory technician and the administrator print labels (v0.44, auth.may_print_labels): the window
+refuses to open for anyone else, and printing or saving the PDF is refused too.
+
 The printer settings belong to the computer (QSettings), one set for cassettes and one for slides, because the
 two are usually different printers.
 """
@@ -19,6 +22,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QComboBox, QDialog,
                                QTableWidgetItem, QTabWidget, QVBoxLayout, QWidget)
 
 from .. import labels as L
+from ..auth import LABEL_PRINT_REFUSED, may_print_labels
 
 KINDS = (L.CASSETTE, L.SLIDE)
 PREVIEW_MAX = 200                    # more labels are printed but not all drawn in the preview
@@ -30,8 +34,9 @@ def _settings() -> QSettings:
 
 class LabelDialog(QDialog):
     def __init__(self, parent=None, case_number: str = "", cassettes=None, slides=None, kind: str | None = None,
-                 settings: QSettings | None = None, stains=None):
+                 settings: QSettings | None = None, stains=None, user=None):
         super().__init__(parent)
+        self.user = user
         self.setWindowTitle("Štampa nalepnica")
         self.resize(980, 640)
         self.settings = settings or _settings()
@@ -373,7 +378,16 @@ class LabelDialog(QDialog):
 
     # ---------------------------------------------------------------- actions
 
+    def _refused(self) -> bool:
+        if may_print_labels(self.user):
+            return False
+        self.status.setText(LABEL_PRINT_REFUSED)
+        QMessageBox.warning(self, "Štampa nalepnica", LABEL_PRINT_REFUSED)
+        return True
+
     def print_labels(self):
+        if self._refused():
+            return
         try:
             labels = self.labels()
             out = self.current_output()
@@ -386,6 +400,8 @@ class LabelDialog(QDialog):
         self.status.setText(msg)
 
     def save_pdf(self):
+        if self._refused():
+            return
         try:
             labels = self.labels()
         except ValueError as e:
@@ -404,11 +420,17 @@ class LabelDialog(QDialog):
 
 
 def open_label_dialog(parent=None, case_number: str = "", cassettes=None, slides=None, kind: str | None = None,
-                      stains=None) -> LabelDialog:
-    """Opens the window (modeless) and returns it. `cassettes`: list of '1', '1-5', 'EXT1' …; `slides`: list of
+                      stains=None, user=None) -> LabelDialog | None:
+    """Opens the window (modeless) and returns it; None, with a warning, for a user who may not print labels
+    (`user` defaults to the parent window's user). `cassettes`: list of '1', '1-5', 'EXT1' …; `slides`: list of
     labels.SlideSpec; `stains`: extra names for the stain list (for example the laboratory's antibodies)."""
+    if user is None:
+        user = getattr(parent, "user", None)
+    if not may_print_labels(user):
+        QMessageBox.warning(parent, "Štampa nalepnica", LABEL_PRINT_REFUSED)
+        return None
     names = list(L.DEFAULT_STAINS) + [s for s in (stains or []) if s not in L.DEFAULT_STAINS]
-    dlg = LabelDialog(parent, case_number, cassettes, slides, kind, stains=names)
+    dlg = LabelDialog(parent, case_number, cassettes, slides, kind, stains=names, user=user)
     dlg.setAttribute(Qt.WA_DeleteOnClose)
     dlg.show()
     return dlg

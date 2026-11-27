@@ -36,7 +36,7 @@ from .. import case_sections as CS
 from .. import lab as L
 from .. import netprint as NP
 from .. import storage
-from ..auth import sees_case
+from ..auth import sees_case, ui_visible
 from .lab_results import IhcTableDialog
 from .lab_window import DB_AWAY, PlainDialog, ResultDialog
 
@@ -1459,6 +1459,8 @@ class LabOverviewDialog(PlainDialog):
         self.b_cancel.clicked.connect(lambda: self._act(self.desk.cancel))
         for b in (self.b_open, self.b_confirm, self.b_reject, self.b_cancel):
             row.addWidget(b)
+        for b in (self.b_confirm, self.b_reject):             # v0.45: a resident only proposes
+            b.setVisible(ui_visible(self.user, "lab_confirm"))
         row.addStretch(1)
         close = QPushButton("Zatvori")
         close.clicked.connect(self.reject)
