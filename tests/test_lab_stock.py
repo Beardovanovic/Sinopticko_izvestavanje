@@ -343,7 +343,8 @@ def test_database_from_v034_is_upgraded_and_keeps_everything(base, protocols, tm
         o = db.lab.get(done)
         assert o["status"] == "done" and o["antibodies"] == [
             {"order_id": done, "n": 1, "antibody_id": abs_["ER"], "name": "ER", "clone": None, "lot": None,
-             "stainer_id": None, "stainer": None, "stainer_name": ""}]           # schema 10: no stainer written
+             "stainer_id": None, "stainer": None, "stainer_name": "",
+             "staining_by": None, "staining_name": None, "staining_at": None}]   # schema 10: no stainer written
         assert db.lab.get(waiting)["status"] == "ordered"
         # the analyses are not seeded a second time, and what the laboratories changed stays changed
         offer = [(s["lab"], s["name"], s["active"]) for s in db.lab.services(active_only=False)]

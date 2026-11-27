@@ -830,7 +830,7 @@ class MainWindow(QMainWindow):
         self.form.changed.connect(self._form_changed)
         self.ihc_section = IhcSection()               # v0.49: one row per ordered antibody, after the protocol
         self.ihc_section.changed.connect(self._ihc_changed)
-        self.form.add_section(self.ihc_section)
+        self.form.add_section(self.ihc_section, before=case_sections.CODE_SECTION_IDS)
         self.form.noteRequested.connect(self.show_note)
         self.note_panel.set_protocol(self.protocol, self.settings.value("cap_folder", ""))
         self.note_panel.hide()

@@ -87,6 +87,14 @@ def test_order_gives_grey_rows_that_do_not_ask_for_a_save(lab, windows, said):
     assert _notices(w) == [IHC.ORDERED_NOTICE] * 2
     assert w.answers[CS.IHC_KEY]["rows"][0]["order"] == oid
     assert "Imunofenotip" not in w.preview.toPlainText() and said.messages() == []
+    # Bojan, 27 Nov: right after the protocol's own sections, before the codes the program adds (Šifre)
+    f = w.form
+    order = [f.inner_lay.itemAt(i).widget() for i in range(f.inner_lay.count())]
+    boxes = {sec.id: box for sec, box in f.boxes}
+    codes = [boxes[k] for k in CS.CODE_SECTION_IDS if k in boxes]
+    at = order.index(w.ihc_section)
+    assert codes and all(order.index(b) == at + 1 for b in codes[:1])
+    assert all(order.index(b) < at for k, b in boxes.items() if k not in CS.CODE_SECTION_IDS)
 
 
 def test_staining_shows_the_red_notice_and_back_to_ordered_takes_it_away(lab, windows, said):
@@ -96,8 +104,13 @@ def test_staining_shows_the_red_notice_and_back_to_ordered_takes_it_away(lab, wi
     oid = ordered(db, u, w.lab_case())
     db.lab.take(oid, u["imu"])                                             # „Preuzmi”: the card is in „U radu”
     w.lab_panel.reload()
-    assert [r.state for r in _rows(w)] == [IHC.STAINING] * 2
-    assert all(IHC.STAINING_NOTICE in t for t in _notices(w))
+    assert [r.state for r in _rows(w)] == [IHC.TAKEN] * 2                   # taken, nothing ticked: grey
+    assert all(IHC.TAKEN_NOTICE in t for t in _notices(w))
+    assert LR.STAINING_COLOR not in _rows(w)[0].notice.styleSheet()
+    db.lab.set_staining(oid, u["imu"], {1: True})                          # first antibody „na bojenju”
+    w.lab_panel.reload(force=True)
+    assert [r.state for r in _rows(w)] == [IHC.STAINING, IHC.TAKEN]
+    assert IHC.STAINING_NOTICE in _notices(w)[0] and IHC.TAKEN_NOTICE in _notices(w)[1]
     assert LR.STAINING_COLOR in _rows(w)[0].notice.styleSheet()
     assert not any(r.result.isEnabled() for r in _rows(w))
     db.lab.give_back(oid, u["imu"])                                        # „Vrati u naručene”

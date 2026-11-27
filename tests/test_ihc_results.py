@@ -208,7 +208,7 @@ def test_blocking_only_unlocked_rows():
             r("S100", order=4, n=1),                                        # order 4 not possible
             r("Ki-67", "fokalno"),                                          # a hand row
             r("ER", "negativan")]
-    st = {1: {"state": I.DONE, "reason": ""}, 2: {"state": I.STAINING, "reason": ""},
+    st = {1: {"state": I.DONE, "reason": ""}, 2: {"state": I.STAINING, "reason": "", "staining": {1}},
           3: {"state": I.ORDERED, "reason": ""}, 4: {"state": I.NOT_DONE, "reason": "Nema tkiva"}}
     assert [I.row_state(x, st) for x in rows] == [I.DONE, I.DONE, I.STAINING, I.ORDERED, I.NOT_DONE, I.MANUAL,
                                                    I.MANUAL]
@@ -269,13 +269,18 @@ def test_rows_follow_the_order_through_the_laboratory(lab):
     v = I.synced(None, orders)
     assert v == {"v": 2, "rows": [r("CK7", order=oid, n=1), r("p63", order=oid, n=2)], "orders": []}
     st = I.states(orders)
-    assert st == {oid: {"state": I.ORDERED, "reason": ""}}
+    assert st == {oid: {"state": I.ORDERED, "reason": "", "staining": set()}}
     assert I.still_staining(v["rows"], st) == ["CK7", "p63"] and I.blocking(v["rows"], st) == []
 
-    db.lab.take(oid, u["imu"])                                        # „U radu”: still grey
+    db.lab.take(oid, u["imu"])                                        # „U radu”: taken, not yet ticked
     st = I.states(db.lab.for_case(case["case_id"]))
-    assert st[oid]["state"] == I.STAINING and I.blocking(v["rows"], st) == []
-    assert I.still_staining(v["rows"], st) == ["CK7", "p63"]
+    assert st[oid] == {"state": I.STAINING, "reason": "", "staining": set()}
+    assert [I.row_state(x, st) for x in v["rows"]] == [I.TAKEN, I.TAKEN]
+    assert I.blocking(v["rows"], st) == [] and I.still_staining(v["rows"], st) == ["CK7", "p63"]
+    db.lab.set_staining(oid, u["imu"], {2: True})                     # p63 „na bojenju”: red on that row only
+    st = I.states(db.lab.for_case(case["case_id"]))
+    assert [I.row_state(x, st) for x in v["rows"]] == [I.TAKEN, I.STAINING]
+    assert I.blocking(v["rows"], st) == [] and I.still_staining(v["rows"], st) == ["CK7", "p63"]
 
     db.lab.give_back(oid, u["imu"])                                   # given back: ordered again
     assert I.states(db.lab.for_case(case["case_id"]))[oid]["state"] == I.ORDERED
@@ -296,7 +301,7 @@ def test_rows_follow_the_order_through_the_laboratory(lab):
     v = I.synced(v, orders)
     assert [x["antibody"] for x in v["rows"]] == ["CK7", "p63", "S100"]
     st = I.states(orders)
-    assert st[other] == {"state": I.NOT_DONE, "reason": "Nema tkiva u kalupu"}
+    assert st[other] == {"state": I.NOT_DONE, "reason": "Nema tkiva u kalupu", "staining": set()}
     assert I.row_state(v["rows"][2], st) == I.NOT_DONE and not I.unlocked(I.NOT_DONE)
     assert [a for a, _ in I.blocking(v["rows"], st)] == ["CK7", "p63"]
 
@@ -407,6 +412,16 @@ def test_line_in_the_report_after_the_protocol(protocols):
     lines = p.render_text(answers, {"signature": "dr Petar Petrović"}).split("\n")
     at = lines.index(EXAMPLE)
     assert lines[at - 1] == "" and lines[at + 1] == "" and lines[at + 2] == "REZULTATI SPOLJNIH LABORATORIJA"
+
+
+def test_line_sits_right_after_the_protocol_before_the_codes(protocols):
+    """Bojan, 27 Nov 2026: „IHC panel goes after CAP protocol panel” – the codes the program adds to every
+    protocol (Šifre) come after it, in the report text as in the form."""
+    p = protocols["breast_invasive_res"]
+    answers = {CS.IHC_KEY: I.value(example_rows()), "icd10": "C50.4"}
+    lines = p.render_text(answers, {}).split("\n")
+    at, codes = lines.index(EXAMPLE), next(i for i, x in enumerate(lines) if x.startswith("ŠIFRE"))
+    assert at < codes and "C50.4" in "\n".join(lines[codes:])
 
 
 # ================================================================ ihc_results and its log

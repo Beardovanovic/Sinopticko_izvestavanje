@@ -30,6 +30,8 @@ IHC_TITLE = "Imunohistohemija"
 FROZEN_KEY = "_ex_tempore"          # v0.39: {"active": bool, "text": "EX TEMPORE NALAZ"} of a frozen-section case
 FROZEN_TITLE = "Ex tempore nalaz"
 FROZEN_REPORT_TITLE = "Ex tempore analiza (frozen section)"
+# sections the program adds after the CAP protocol: immunohistochemistry comes before them (v0.49)
+CODE_SECTION_IDS = ("icd_codes", "nt_codes")
 CASE_KEYS = (IHC_KEY, SENDOUT_KEY, FROZEN_KEY)  # what stays with the case when its protocol is changed
 RESULTS = ("pozitivno", "negativno", "fokalno pozitivno", "nije interpretabilno")
 NOTE_LABEL = "Procenat / intenzitet"
@@ -194,13 +196,13 @@ def kept(answers: dict | None) -> dict:
     return {k: v for k, v in (answers or {}).items() if k in CASE_KEYS and v}
 
 
-def lines(answers: dict | None) -> list[str]:
+def lines(answers: dict | None, ihc: bool = True) -> list[str]:
     """The case's own sections as lines of the report, each after an empty line and under its title; [] when the
     case has none."""
     out: list[str] = []
-    ihc = ihc_lines(answers)
-    if ihc:
-        out += ["", *ihc]
+    rows = ihc_lines(answers) if ihc else []        # Protocol.render_text puts them before the codes (v0.49)
+    if rows:
+        out += ["", *rows]
     text = sendout_text(answers)
     if text:
         out += ["", SENDOUT_TITLE.upper(), *text.split("\n")]

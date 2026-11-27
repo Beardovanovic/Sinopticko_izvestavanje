@@ -64,6 +64,8 @@ V1_RESULTS = {"pozitivno": "pozitivan", "fokalno pozitivno": "fokalno", "negativ
 ORDERED, STAINING, DONE, NOT_DONE, MANUAL = "ordered", "staining", "done", "not_done", "manual"
 STATE_OF_STATUS = {"ordered": ORDERED, "working": STAINING, "done": DONE, "impossible": NOT_DONE}
 STAINING_NOTICE = "U procesu IHC bojenja"
+TAKEN_NOTICE = "Preuzeto u rad – bojenje nije započeto"    # the order is in „U radu”, this antibody not ticked yet
+TAKEN = "taken"
 ORDERED_NOTICE = "Naručeno – čeka laboratoriju"
 NOT_DONE_NOTICE = "Nije urađeno"
 
@@ -284,15 +286,24 @@ def synced(value_, orders, addenda=()) -> dict | None:
 
 
 def states(orders) -> dict[int, dict]:
-    """{order id: {"state", "reason"}} for the rows of the report form."""
-    return {o["id"]: {"state": STATE_OF_STATUS[o["status"]], "reason": o.get("reason") or ""}
+    """{order id: {"state", "reason", "staining"}} for the rows of the report form. staining: the antibody lines
+    the technician ticked „na bojenju” (only while the order is in „U radu”)."""
+    return {o["id"]: {"state": STATE_OF_STATUS[o["status"]], "reason": o.get("reason") or "",
+                      "staining": {a["n"] for a in o.get("antibodies") or [] if a.get("staining_at")}}
             for o in shown_orders(orders)}
 
 
 def row_state(row: dict, states_: dict) -> str:
+    """The state of one row: an order in „U radu” stains only the lines that were ticked (v0.49); the others
+    are taken into work, still grey."""
     if not key(row):
         return MANUAL
-    return states_.get(row["order"], {}).get("state", DONE if has_values(row) else ORDERED)
+    st = states_.get(row["order"])
+    if st is None:
+        return DONE if has_values(row) else ORDERED
+    if st["state"] == STAINING:
+        return STAINING if row["n"] in st.get("staining", ()) else TAKEN
+    return st["state"]
 
 
 def unlocked(state: str) -> bool:
@@ -306,7 +317,7 @@ def blocking(rows, states_) -> list[tuple[str, list[str]]]:
 
 def still_staining(rows, states_) -> list[str]:
     """Antibodies whose rows are still grey (ordered or being stained)."""
-    return [r["antibody"] for r in rows if row_state(r, states_) in (ORDERED, STAINING)]
+    return [r["antibody"] for r in rows if row_state(r, states_) in (ORDERED, TAKEN, STAINING)]
 
 
 # ---------------------------------------------------------------- the line of the report

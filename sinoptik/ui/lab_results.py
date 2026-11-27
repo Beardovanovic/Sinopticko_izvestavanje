@@ -182,6 +182,9 @@ class IhcRow(QFrame):
         if state == IHC.STAINING:
             self.notice.setText(f"<b>{IHC.STAINING_NOTICE}</b>")
             self.notice.setStyleSheet(f"color: {STAINING_COLOR}")
+        elif state == IHC.TAKEN:
+            self.notice.setText(IHC.TAKEN_NOTICE)
+            self.notice.setStyleSheet(f"color: {GREY}")
         elif state == IHC.ORDERED:
             self.notice.setText(IHC.ORDERED_NOTICE)
             self.notice.setStyleSheet(f"color: {GREY}")

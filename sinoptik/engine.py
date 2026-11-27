@@ -235,7 +235,7 @@ class Protocol:
             value = format_value(it, answers)
             if value is None:
                 continue
-            rows.append({"section": sec.title, "item_id": it.id,
+            rows.append({"section": sec.title, "section_id": sec.id, "item_id": it.id,
                          "label": it.report_label or _report_label(it), "value": value,
                          "raw": answers.get(it.id), "type": it.type, "sep": it.report_sep,
                          "note": (self.check(it, answers) or (None, None))[1],
@@ -309,7 +309,11 @@ class Protocol:
             if meta.get(key):
                 lines.append(f"{label}: {meta[key]}")
         current = None
+        ihc = case_sections.ihc_lines(answers)       # v0.49: right after the protocol, before the codes sections
         for row in self.render_items(answers):
+            if ihc and row.get("section_id") in case_sections.CODE_SECTION_IDS:
+                lines += ["", *ihc]
+                ihc = []
             if row["section"] != current:
                 current = row["section"]
                 lines += ["", current.upper().replace("PTNM", "pTNM")]
@@ -319,7 +323,9 @@ class Protocol:
             lines.append(f"{row['label']}{row.get('sep', ': ')}{value}")
             if row.get("note"):
                 lines.append(f"  Napomena: {row['note']}")
-        lines += case_sections.lines(answers)        # v0.38: what belongs to the case, the same for every protocol
+        if ihc:
+            lines += ["", *ihc]
+        lines += case_sections.lines(answers, ihc=False)   # v0.38: what belongs to the case, the same for every protocol
         if self.summary:
             s = calculators.SUMMARIES[self.summary](self, answers)
             if s:

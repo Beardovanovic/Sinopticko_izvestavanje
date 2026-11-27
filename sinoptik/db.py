@@ -250,8 +250,8 @@ class CaseDB:
         self.lab = Lab(self.conn)
         if version < 8:                 # 7: the laboratory's register with the analyses of both laboratories;
             self.lab.create_tables(seed=True)       # 8: its new columns (the analyses are seeded only once)
-        elif version < 10:              # v0.47: the devices („Aparati”) and the stainer of an IHC order
-            self.lab.create_tables()
+        elif version < 12:              # v0.47: the devices („Aparati”) and the stainer of an IHC order;
+            self.lab.create_tables()    # v0.49: the ticks „na bojenju” of its antibody lines
         self.conn.executescript(SCHEMA_V9)
         if version < 9:                 # v0.40: the numbers of the existing cases (each one number, unchanged)
             with self.conn:

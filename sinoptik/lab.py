@@ -197,6 +197,14 @@ V10_COLUMNS = (
     ("lab_order_antibodies", "stainer_id", "INTEGER"),
     ("lab_order_antibodies", "stainer", "TEXT"),
 )
+# v0.49 (schema 12): „na bojenju” – the technician ticks each antibody line of an IHC order in „U radu” when it
+# goes into staining; the doctor's report shows that line as „U procesu IHC bojenja”. Never needed to finish.
+V12_COLUMNS = (
+    ("lab_order_antibodies", "staining_by", "TEXT"),
+    ("lab_order_antibodies", "staining_name", "TEXT"),
+    ("lab_order_antibodies", "staining_at", "TEXT"),
+)
+STAINING_ACTION = "na bojenju"   # the lab_log row of a change of the ticks; detail: what was ticked / unticked
 DEVICE_KINDS = {"stainer": "Stainer", "other": "Drugo"}      # v0.49: „Stainer” (was „Bojer”)
 MAX_DEVICE_TEXT = 120         # naziv, model / serijski broj
 MAX_DEVICE_NOTE = 500
@@ -421,6 +429,14 @@ def stainer_text(order) -> str:
     parts = [main] if main else []
     parts += [f"{', '.join(names)}: {device}" for device, names in other.items()]
     return "; ".join(parts)
+
+
+def staining_text(order) -> str:
+    """„Na bojenju: 2/5” for an IHC card in work; "" for anything else."""
+    abs_ = order.get("antibodies") or []
+    if order.get("kind") != "antibodies" or order.get("status") != "working" or not abs_:
+        return ""
+    return f"Na bojenju: {sum(1 for a in abs_ if a.get('staining_at'))}/{len(abs_)}"
 
 
 def antibody_stainer(order, antibody) -> str:
@@ -659,7 +675,7 @@ class Lab:
         self.conn.executescript(SCHEMA)
         from . import ihc_store                     # v0.49: the results the pathologist writes per antibody line
         ihc_store.create(self.conn)
-        for table, column, kind in V8_COLUMNS + V10_COLUMNS:
+        for table, column, kind in V8_COLUMNS + V10_COLUMNS + V12_COLUMNS:
             if column not in {r[1] for r in self.conn.execute(f"PRAGMA table_info({table})")}:
                 self.conn.execute(f"ALTER TABLE {table} ADD COLUMN {column} {kind}")
         self.conn.commit()
@@ -961,6 +977,43 @@ class Lab:
                      "antibodies": [{"name": known[n]["name"], "stainer_name": names.get(v, "")}
                                     for n, v in sorted(per.items())]}
             self._log(order_id, STAINER_ACTION, user, stainer_text(shown) or "uklonjen")
+
+    def set_staining(self, order_id: int, user, lines: dict, seen: dict | None = None) -> None:
+        """„Na bojenju”: lines {n: True / False} – which antibody lines of an IHC order in „U radu” went into
+        staining (who and when are kept on the line). A tick can be taken back while the card is in work; „Vrati u
+        naručene” clears them; „Završeno i predato” never needs them."""
+        o = self._mine(order_id, user)
+        if o["kind"] != "antibodies":
+            raise LabError("Bojenje se označava samo za imunohistohemiju.")
+        if o["status"] != "working":
+            raise LabConflict(self._changed(order_id))
+        known = {a["n"]: a for a in o["antibodies"]}
+        lines = {int(n): bool(v) for n, v in (lines or {}).items()}
+        if any(n not in known for n in lines):
+            raise LabError("Narudžbenica je u međuvremenu promenjena. Pogledajte je ponovo.")
+        on = [n for n, v in lines.items() if v and not known[n].get("staining_at")]
+        off = [n for n, v in lines.items() if not v and known[n].get("staining_at")]
+        if not on and not off:
+            return
+        held, held_args = self._held(seen)
+        now = _now()
+        with self.conn:
+            cur = self.conn.execute(f"UPDATE lab_orders SET rev=rev+1 WHERE id=? AND status='working'{held}",
+                                    (order_id, *held_args))
+            if cur.rowcount == 0:
+                raise LabConflict(self._changed(order_id))
+            self.conn.executemany(
+                "UPDATE lab_order_antibodies SET staining_by=?, staining_name=?, staining_at=? WHERE order_id=? AND n=?",
+                [(user.username if user else None, user.display if user else None, now, order_id, n) for n in on])
+            self.conn.executemany(
+                "UPDATE lab_order_antibodies SET staining_by=NULL, staining_name=NULL, staining_at=NULL"
+                " WHERE order_id=? AND n=?", [(order_id, n) for n in off])
+            parts = []
+            if on:
+                parts.append(", ".join(known[n]["name"] for n in sorted(on)))
+            if off:
+                parts.append("skinuto: " + ", ".join(known[n]["name"] for n in sorted(off)))
+            self._log(order_id, STAINING_ACTION, user, "; ".join(parts))
 
     # ---------------------------------------------------------------- antibodies (Imunolab)
     def antibodies(self, active_only: bool = True) -> list[dict]:
@@ -1560,7 +1613,8 @@ class Lab:
                 f" rev=rev+1 WHERE id=? AND status='working'{held}", (order_id, *held_args))
             if cur.rowcount == 0:
                 raise LabConflict(self._changed(order_id))
-            self.conn.execute("UPDATE lab_order_antibodies SET stainer_id=NULL WHERE order_id=?", (order_id,))
+            self.conn.execute("UPDATE lab_order_antibodies SET stainer_id=NULL, staining_by=NULL, staining_name=NULL,"
+                              " staining_at=NULL WHERE order_id=?", (order_id,))
             self._log(order_id, "vraćeno u naručene", user)
 
     def finish(self, order_id: int, user, seen: dict | None = None) -> None:
@@ -1711,7 +1765,8 @@ class Lab:
             for i in range(0, len(ids), 500):
                 part = ids[i:i + 500]
                 for a in self.conn.execute(
-                        "SELECT order_id, n, antibody_id, name, clone, lot, stainer_id, stainer FROM lab_order_antibodies"
+                        "SELECT order_id, n, antibody_id, name, clone, lot, stainer_id, stainer, staining_by,"
+                        " staining_name, staining_at FROM lab_order_antibodies"
                         " WHERE order_id IN"
                         f" ({','.join('?' * len(part))}) ORDER BY order_id, n", part):
                     abs_.setdefault(a["order_id"], []).append(dict(a))
