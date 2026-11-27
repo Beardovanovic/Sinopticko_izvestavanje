@@ -8,6 +8,36 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.49.0 — Imunohistohemija u obrascu izveštaja: polje za svako antitelo i red „Imunofenotip” (2026-11-27)
+
+- **Polja dolaze sa narudžbenicom.** Kad patolog pošalje imunohistohemiju (ili potvrdi predlog lekara na
+  specijalizaciji), obrazac izveštaja dobija odeljak „IMUNOHISTOHEMIJA” sa jednim sivim redom za svako naručeno
+  antitelo, odmah posle odeljaka protokola (pre odeljka „Šifre”); i u nalazu je red „Imunofenotip” pre šifara.
+  Kasnije narudžbenice dodaju redove; otkazana narudžbenica ih uklanja.
+- **Kvačica za svako antitelo, „Na bojenju…”**: na kartici imunohistohemije u „U radu” tehničar štiklira antitela
+  koja su otišla na bojenje (jedno po jedno ili „Sva antitela”). Za štiklirano antitelo patolog ispod reda vidi
+  crveno **„U procesu IHC bojenja”**; za ostala „Preuzeto u rad – bojenje nije započeto”. Kvačica može da se skine
+  dok je kartica u radu, „Vrati u naručene” ih briše, za „Završeno i predato” nisu potrebne. Kartica pokazuje
+  „Na bojenju: 2/5”; ko i kada se čuva na liniji antitela i u dnevniku laboratorije. Nije na štampanoj
+  narudžbenici. Ostali rad laboratorije je isti kao do sada.
+- **Otključavanje**: kada je kartica zelena („Završeno i predato”), patolog (i lekar na specijalizaciji u nacrtu)
+  upisuje za svako antitelo rezultat (Pozitivan, Fokalno pozitivan, Mrljasto (patchy) pozitivan, Negativan,
+  Neinterpretabilan), procenat ćelija (obavezan za fokalno i mrljasto, neobavezan za Pozitivan), intenzitet (Jak,
+  Umeren, Slab, Mozaičan; obavezan za pozitivne i delimično pozitivne) i kratku napomenu. „Nije moguće” ostavlja
+  redove sive, sa razlogom.
+- **Nalaz**: jedan red „Imunofenotip: …” – pozitivni, pa delimično pozitivni, pa negativni, pa neinterpretabilni.
+  Zamenjuje tabelu „Imunohistohemija” iz v0.38; dugmad „Dodaj red” i „Ukloni” više ne postoje.
+- **Finalizacija** je zaustavljena dok završeno antitelo nema potpun rezultat; ako bojenje još traje, program pita,
+  a ta antitela se kasnije dodaju kao dodatak („Imunohistohemija – dodatak…”).
+- **Baza prelazi na šemu 12**: tabele `ihc_results` i `ihc_result_log` (rezultat po liniji antitela, sa istorijom
+  ko i kada) i kolone `staining_by`, `staining_name`, `staining_at` u `lab_order_antibodies` (kvačica).
+  Nacrti sa tabelom iz v0.38 dobijaju redove nove vrste; potpisani izveštaji ostaju kakvi su. Pre
+  prelaska se pravi kopija baze. Svi računari moraju da pređu na ovu verziju zajedno.
+- **Izvoz**: JSON nosi rezultate po antitelu i red „Imunofenotip”; HL7 ima OBX za svako antitelo; list „Antitela” u
+  evidenciji laboratorije ima kolone Rezultat, Procenat, Intenzitet i Napomena.
+- **„Bojer” je sada „Stainer”**: dugme „Stainer…” na kartici, kolona „Stainer” u evidenciji, vrsta aparata „Stainer”
+  i zapis u dnevniku laboratorije.
+
 ## v0.48.0 — Ex tempore: makroskopija, nalaz i, po potrebi, drugi broj za redovnu obradu (2026-11-27)
 
 - **Ex tempore se označava pri unosu novog slučaja** (polje „Ex tempore” pored broja), u prozoru izveštaja i u

@@ -16,7 +16,7 @@ from pathlib import Path
 from . import casenum, storage
 from . import variables as V
 
-SCHEMA_VERSION = 11
+SCHEMA_VERSION = 12
 LOCK_STALE_SECONDS = 180       # a lock without heartbeat for 3 minutes is abandoned (crash, network loss)
 
 
@@ -169,6 +169,7 @@ CREATE TABLE IF NOT EXISTS case_nums (      -- v0.40: every PH number of a case 
 CREATE INDEX IF NOT EXISTS idx_case_nums_num ON case_nums(year, num);
 CREATE INDEX IF NOT EXISTS idx_case_nums_case ON case_nums(case_id);
 """
+# v12 (v0.49): results of immunohistochemistry per antibody line – ihc_results, ihc_result_log (ihc_store.py)
 # v11 (v0.48): ex tempore – the stage of an ex tempore case and the link of the regular case to it (frozen.py)
 _V11_COLUMNS = (("cases", "et_stage", "TEXT"), ("cases", "et_case", "INTEGER"))
 SCHEMA_V11 = """
@@ -249,8 +250,8 @@ class CaseDB:
         self.lab = Lab(self.conn)
         if version < 8:                 # 7: the laboratory's register with the analyses of both laboratories;
             self.lab.create_tables(seed=True)       # 8: its new columns (the analyses are seeded only once)
-        elif version < 10:              # v0.47: the devices („Aparati”) and the stainer of an IHC order
-            self.lab.create_tables()
+        elif version < 12:              # v0.47: the devices („Aparati”) and the stainer of an IHC order;
+            self.lab.create_tables()    # v0.49: the ticks „na bojenju” of its antibody lines
         self.conn.executescript(SCHEMA_V9)
         if version < 9:                 # v0.40: the numbers of the existing cases (each one number, unchanged)
             with self.conn:
@@ -268,6 +269,14 @@ class CaseDB:
                 if linked or left:
                     self.conn.execute("INSERT OR REPLACE INTO settings (key, value) VALUES (?,?)",
                                       (frozen.MIGRATION_KEY, f"linked={linked};left={left}"))
+        from . import ihc_store                     # v0.49: results of immunohistochemistry per antibody line
+        ihc_store.create(self.conn)
+        if version < 12:
+            with self.conn:
+                done = ihc_store.migrate(self.conn)
+                if done["drafts"] or done["lines"]:
+                    self.conn.execute("INSERT OR REPLACE INTO settings (key, value) VALUES (?,?)",
+                                      ("ihc_migration_v12", f"drafts={done['drafts']};lines={done['lines']}"))
         if version < SCHEMA_VERSION:
             self.conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
             self.conn.commit()
@@ -449,6 +458,8 @@ class CaseDB:
             self._share_gross(case_id, protocol, answers, uname, now)     # v0.48: ex tempore + regular case
             self.conn.execute("INSERT INTO audit (case_id, at, action, snapshot, user) VALUES (?,?,?,?,?)",
                               (case_id, now, "finalize" if status == "final" else "save", blob, uname))
+            from . import ihc_store                 # v0.49: the results per antibody line, with their history
+            ihc_store.write(self.conn, case_id, answers.get("_ihc"), user, "report", at=now)
             # the laboratory's orders of this case follow a corrected PH number, patient ID, organ or pathologist
             number, patient, doctor = ((data[k] or "").strip() for k in FIELDS)
             self.lab.case_changed(case_id, case_number=number, patient_id=patient, organ=organ_name(protocol),
@@ -647,6 +658,8 @@ class CaseDB:
             self.conn.execute("UPDATE cases SET rev=rev+1 WHERE id=?", (case_id,))
             self.conn.execute("INSERT INTO audit (case_id, at, action, snapshot, user) VALUES (?,?,?,?,?)",
                               (case_id, _now(), f"addendum {n}", text, user.username if user else None))
+            from . import ihc_store                 # v0.49: results of immunohistochemistry the addendum gives
+            ihc_store.write(self.conn, case_id, (answers or {}).get("_ihc"), user, "addendum")
             c = self.conn.execute("SELECT * FROM cases WHERE id=?", (case_id,)).fetchone()
             self._index_case(case_id, c["protocol_id"], json.loads(c["answers"]), dict(c))
         return cur.lastrowid

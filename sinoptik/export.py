@@ -58,6 +58,13 @@ def to_hl7(protocol, answers: dict, meta: dict, facility: str = "IOV-PATOLOGIJA"
             value = str(row["raw"]).replace(",", ".")
         segs.append(f"OBX|{n}|{vt}|{obs_id}|{_esc(row['section'])}|{_esc(value)}||||||{status}")
         n += 1
+    # v0.49: immunohistochemistry – one observation per antibody with a result, the sub-ID is its place in the list
+    from . import ihc
+    value = case_sections.ihc_value_of(answers)
+    rows = ihc.rows_of(value) if ihc.is_v2(value) else []
+    for k, r in enumerate((r for r in rows if r["result"] and ihc.complete(r)), 1):
+        segs.append(f"OBX|{n}|ST|IHC^Imunohistohemija^L|{k}|{_esc(ihc.phrase(r, rows))}||||||{status}")
+        n += 1
     segs.append(f"OBX|{n}|TX|REPORT^Sinoptički izveštaj^L||{_esc(_full_text(protocol, answers, meta))}||||||{status}")
     for a in meta.get("addenda") or []:          # each signed addendum also as its own observation
         n += 1

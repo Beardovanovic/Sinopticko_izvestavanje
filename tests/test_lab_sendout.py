@@ -1016,8 +1016,9 @@ def test_section_of_a_case_is_read_from_its_answers():
         "", "REZULTATI SPOLJNIH LABORATORIJA", "prvi", "    nastavak", "", "drugi"]
     assert CS.kept({"a": 1, "_excluded": ["a"], CS.SENDOUT_KEY: "tekst"}) == {CS.SENDOUT_KEY: "tekst"}
     assert CS.kept({"a": 1, CS.SENDOUT_KEY: ""}) == {} and CS.kept(None) == {}
-    assert CS.export({CS.SENDOUT_KEY: "tekst\n"}) == {"immunohistochemistry": [], "outside_laboratories": "tekst"}
-    assert CS.export({}) == {"immunohistochemistry": [], "outside_laboratories": ""}
+    assert CS.export({CS.SENDOUT_KEY: "tekst\n"}) == {"immunohistochemistry": [], "immunophenotype": "",
+                                                         "outside_laboratories": "tekst"}
+    assert CS.export({}) == {"immunohistochemistry": [], "immunophenotype": "", "outside_laboratories": ""}
 
 
 def test_section_stands_after_the_protocol_before_the_summary_and_the_signature(protocols, monkeypatch):
