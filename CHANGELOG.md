@@ -8,6 +8,33 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.52.0 — Radno mesto svakog računara i osvežavanje uživo na 15 s (2026-11-27)
+
+- **Radno mesto računara** (Bojan, 27.11.2026): administrator svakom računaru dodeljuje jedno radno mesto u
+  **Podešavanja → Radna mesta računara…**: Makroskopija (sto za uzorkovanje), Makroskop (tabla laboratorije i
+  nalepnice), Patolog, Ostali računar laboratorije, Skladište preparata, Jak računar (obuka, model za tekst).
+  Uloga se čuva u zajedničkoj bazi po imenu računara, pa ostaje i posle ponovne instalacije.
+- **Nivo naloga i radno mesto zajedno**: korisnik vidi opciju samo ako je dozvoljavaju i njegov nivo i radno
+  mesto računara. Računar bez uloge radi kao do sada; administrator vidi sve na svakom računaru.
+  - Makroskopija: novi slučaj, makroskopski opis (samo taj prikaz), diktiranje, predlog teksta, ex tempore,
+    nalepnice i kod slučaja, štampa, fotografije. Tehničar se ovde otvara pravo u prozor Makroskopija.
+  - Makroskop: tabla laboratorije i „Makroskopija…“ za nalepnice i kod slučaja (bez diktiranja).
+  - Patolog: izveštavanje, imunohistohemija, predlog teksta, fotografije i preparati, čitanje koda slučaja;
+    bez diktiranja (model nije na ovom računaru).
+  - Ostali računar laboratorije: samo tabla. Skladište preparata i Jak računar: prijavljuje se administrator.
+  - Ako računar za nivo naloga nema posla, prijava to kaže i nudi prijavu drugim nalogom.
+- **Osvežavanje uživo**: svaki otvoren Sinoptik na svakih 15 s (podešava administrator, 5–300 s) proverava jednu
+  malu tabelu brojača u bazi i ponovo crta samo ono što se promenilo: listu slučajeva (zadržava mesto u listi),
+  ranije nalaze pacijenta, otvoreni slučaj, zaključavanje, narudžbenice i imunohistohemiju, fotografije i
+  preparate. Brojače vode okidači u samoj bazi, pa se broji svaka izmena sa svakog računara.
+- **Kucanje se nikad ne prepisuje**: ako je kolega u međuvremenu sačuvao otvoreni slučaj, a vi ste nešto
+  menjali, traka kaže ko i kada, uz **Učitaj sačuvanu verziju** ili **Nastavi rad**. Bez vaših izmena slučaj se
+  odmah osveži.
+- **Koji računar radi**: svaki pokrenut Sinoptik oko jednom u minuti upisuje svoju verziju, šemu baze, ko je
+  prijavljen i kada je poslednji put viđen; administrator to vidi u istom prozoru.
+- Tabla laboratorije i traka „Dodatna obrada materijala“ osvežavaju se na isti interval (ranije 20 s).
+- Šema baze 15 (tabele `workplaces`, `changes` i okidači `live_*`).
+
 ## v0.51.0 — Učenje diktata: model uči glas svakog korisnika (2026-11-27)
 
 - **Diktati se čuvaju za učenje** (Bojan, 27.11.2026): svaki konačni prolaz diktata čuva se kao FLAC

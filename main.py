@@ -189,12 +189,23 @@ def main():
     if db is None:
         return 1
     cfg = db.config
+    from sinoptik import workplace
     from sinoptik.ui.auth_dialogs import sign_in
-    user = sign_in(db.users, db)
-    if user is None:
-        return 0
+    workplace.load(db.conn)                          # v0.52: the workplace role of this PC (shared database)
+    windows = True
+    while True:
+        user = sign_in(db.users, db, windows=windows)
+        if user is None:
+            return 0
+        why = workplace.refusal(user)                # the PC offers this level nothing (e.g. a lab PC)
+        if why is None:
+            break
+        QMessageBox.information(None, "Radno mesto računara", why)
+        windows = False
     backups = BackupManager(db, active=cfg.server)
-    if user.role == "technician":                    # the laboratory environment: the board is the whole program
+    if workplace.opens_grossing(user):               # the technician at the Grossing PC: the Makroskopija window
+        win = MainWindow(protocols, db, user, backups, config=cfg)
+    elif user.role == "technician":                  # the laboratory environment: the board is the whole program
         from sinoptik.ui.lab_window import LabWindow
         win = LabWindow(db, user, standalone=True, backups=backups)
     else:

@@ -68,7 +68,7 @@ def _case(db, protocols, user, text=SIGNED, status="final", number="100/26"):
 
 # ---------------------------------------------------------------- schema, capture, encryption
 def test_schema_14_has_the_learning_tables(db):
-    assert SCHEMA_VERSION == 14
+    assert SCHEMA_VERSION >= 14
     names = {r[0] for r in db.conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
     assert {"dictation_clips", "dictation_rounds", "dictation_models", "dictation_words", "dictation_subs"} <= names
 
