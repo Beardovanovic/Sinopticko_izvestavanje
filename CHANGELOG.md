@@ -8,6 +8,17 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.44.0 — Nalepnice i kod slučaja štampa samo laboratorijski tehničar (2026-11-27)
+
+- **Nalepnice kasetica i pločica** i **kod slučaja** (bar kod / QR, Štampa ▾ → Štampaj kod slučaja…) štampaju
+  samo **laboratorijski tehničar** i **administrator**. Patolog i lekar na specijalizaciji ne vide dugme
+  „Nalepnice” ni „Štampaj kod slučaja…”, a prozori za štampu ih odbijaju i kad bi se otvorili na drugi način.
+- Tehničar sada u prozoru **Makroskopija…** (sa table laboratorije) ima dugme **Nalepnice** (kasetice i pločice)
+  i **Štampa ▾ → Štampaj kod slučaja…**.
+- **Štampaj makroskopski opis…** ostaje svima koji otvaraju slučaj; za patologa i lekara na specijalizaciji list
+  se štampa bez koda slučaja (broj slučaja ostaje kao tekst), a za tehničara i administratora sa kodom.
+- Štampa naloga laboratorije, štampa izveštaja i skeniranje koda ostaju kao do sada. Baza se ne menja (šema 9).
+
 ## v0.43.1 — Fotografije: ceo deljeni folder, bilo kako da se folderi zovu (2026-11-27)
 
 - **Broj slučaja bilo gde u imenu**: folder ili slika se prepoznaje i kad broj nije na početku imena

@@ -238,7 +238,9 @@ izveštaja.
 ### Kod slučaja: štampa i skener
 
 **Štampa ▾ → Štampaj makroskopski opis…** štampa list sa makroskopskim opisom i kodom slučaja (papir koji ide uz
-preparate); **Štampaj kod slučaja…** štampa samo kod, jedan ili više na A4 za sečenje. Kod nosi samo broj slučaja
+preparate); **Štampaj kod slučaja…** štampa samo kod, jedan ili više na A4 za sečenje. Kod slučaja i nalepnice štampaju
+samo laboratorijski tehničar i administrator (v0.44); patolog i lekar na specijalizaciji dobijaju list
+makroskopskog opisa bez koda. Kod nosi samo broj slučaja
 (nnnnn/yy, za raspon prvi broj), sa brojem sitno ispod, i staje u 4 × 2 cm; dovoljni su običan papir i bilo koji
 štampač. Vrstu koda (bar kod ili QR kod) i mesto na listu bira administrator u **Podešavanja → Položaj koda na
 A4…** (polja od 1 cm, klik na gornji levi ugao koda; isto za sve računare i štampače; podrazumevano gore desno).
@@ -281,7 +283,8 @@ skeniran ili nije mogao da se skenira.
 
 ### Nalepnice za kasetice i pločice
 
-Dugme **Nalepnice** otvara prozor za broj slučaja koji je unet. Kartica „Kasetice” prima kalupe kao
+Dugme **Nalepnice** otvara prozor za broj slučaja koji je unet. Vide ga i štampaju samo laboratorijski tehničar
+(u prozoru Makroskopija…) i administrator (v0.44). Kartica „Kasetice” prima kalupe kao
 `1-5, 8, EXT1` (EXT su ex tempore kalupi), kartica „Pločice” tabelu: kalup, bojenje ili antitelo, broj pločica i
 napomenu (npr. nivo). Desno je pregled svih nalepnica.
 
