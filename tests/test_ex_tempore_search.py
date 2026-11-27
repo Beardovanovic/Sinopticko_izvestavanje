@@ -24,14 +24,14 @@ def _users(db):
 
 
 def _pair(db, protocols, user=None):
-    """An ex tempore case 812/26 (signed) with the linked regular case 815/26, and an unrelated case 900/26."""
+    """An ex tempore case 812/26 (signed) with the linked regular case 813/26, and an unrelated case 900/26."""
     breast = protocols["breast_invasive_res"]
     et = db.save(None, {"case_number": "812/26", "patient_id": "HID-1", "et_stage": "gross",
                         "assigned_to": user.username if user else None}, breast, {}, "makro", "draft", user=user)
     db.save(et, {"case_number": "812/26", "patient_id": "HID-1", "et_stage": "finding",
                  "assigned_to": user.username if user else None}, breast, {}, "nalaz", "final", user=user,
             expected_rev=db.rev(et))
-    main = db.create_linked_case(et, "815/26", breast, user=user)
+    main = db.create_linked_case(et, "813/26", breast, user=user)
     other = db.save(None, {"case_number": "900/26", "patient_id": "HID-2"}, breast, {}, "x", "draft", user=user)
     return et, main, other
 
@@ -40,7 +40,10 @@ def test_quick_search_both_ways(protocols, tmp_path):
     db = CaseDB(tmp_path / "q.db", protocols)
     et, main, other = _pair(db, protocols)
     rows = lambda t: {r["id"]: r for r in db.quick_search(t)}
-    assert set(rows("815/26")) == {main}                          # the regular number: only the linked case
+    back = rows("813/26")                                         # the regular number: both too, owner first
+    assert set(back) == {main, et} and back[et]["et_hit"] and not back[main]["et_hit"]
+    assert [r["id"] for r in db.quick_search("813/26")] == [main, et]
+    assert [r["id"] for r in db.quick_search("812/26")] == [et, main]
     found = rows("812/26")
     assert set(found) == {et, main}                               # the ex tempore number: both
     assert found[main]["et_hit"] and not found[et]["et_hit"]      # the linked one is marked as found through it
@@ -65,9 +68,9 @@ def test_quick_search_user_filter(protocols, tmp_path):
     db.conn.commit()
     ids = lambda user, t: {r["id"] for r in db.quick_search(t, user=user)}
     assert ids(pat, "812/26") == {et}                             # the linked case only for whoever may see it
-    assert ids(pat2, "812/26") == {main} and ids(pat2, "815/26") == {main}
+    assert ids(pat2, "812/26") == {main} and ids(pat2, "813/26") == {main}
     assert ids(admin, "812/26") == {et, main}
-    assert ids(pat, "815/26") == set()
+    assert ids(pat, "813/26") == {et} and ids(admin, "813/26") == {et, main}
 
 
 def test_list_label(protocols, tmp_path):
@@ -76,10 +79,11 @@ def test_list_label(protocols, tmp_path):
     waiting = db.save(None, {"case_number": "820/26", "et_stage": "finding"}, breast, {}, "makro", "draft")
     et, main, other = _pair(db, protocols)
     found = {r["id"]: r for r in db.quick_search("812/26")}
-    assert frozen.list_label(found[main]) == ("815/26 (ex tempore 812/26)", "povezan")
+    assert frozen.list_label(found[main]) == ("813/26 (ex tempore 812/26)", "povezan")
     assert frozen.list_label(found[et]) == ("ET 812/26", "")          # signed: no stage
+    assert frozen.list_label({r["id"]: r for r in db.quick_search("813/26")}[et]) == ("ET 812/26", "povezan")
     every = {r["id"]: r for r in db.quick_search("")}
-    assert frozen.list_label(every[main]) == ("815/26 (ex tempore 812/26)", "")
+    assert frozen.list_label(every[main]) == ("813/26 (ex tempore 812/26)", "")
     assert frozen.list_label(every[waiting]) == ("ET 820/26", "čeka ex tempore nalaz")
     assert frozen.list_label(every[other]) == ("900/26", "")
 
@@ -88,8 +92,8 @@ def test_admin_search(protocols, tmp_path):
     db = CaseDB(tmp_path / "a.db", protocols)
     et, main, other = _pair(db, protocols)
     ids = lambda t: {r["id"] for r in db.search(t)}
-    assert ids("812/26") == {et, main} and ids("815/26") == {main} and ids("900/26") == {other}
+    assert ids("812/26") == {et, main} and ids("813/26") == {et, main} and ids("900/26") == {other}
     assert {r["id"]: r["et_number"] for r in db.search("812/26")} == {et: None, main: "812/26"}
     assert set(db.search_values([], text="812/26")) == {et, main}
     header, rows = SE.build_table(db, [et, main, other], [], protocols)
-    assert [r[0] for r in rows] == ["812/26", "815/26 (ex tempore 812/26)", "900/26"]
+    assert [r[0] for r in rows] == ["812/26", "813/26 (ex tempore 812/26)", "900/26"]

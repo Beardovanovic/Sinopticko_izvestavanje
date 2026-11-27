@@ -3,8 +3,9 @@
 Bojan, 27 Nov 2026: a case is marked as ex tempore when it is created and gets its protocol number; at that moment
 it has only the Makroskopski opis. When the macroscopy is finished („Završeno”), the case moves to its second stage
 and waits for the pathologist's EX TEMPORE NALAZ. Once the ex tempore is finished (signed), the same specimen may get
-another protocol number for regular histological processing – not every ex tempore gets one. Then the whole
-Makroskopski opis is copied to the new number. The specimen is found under both numbers, but only the second
+another protocol number for regular histological processing – always nnnn+1/yy of the ex tempore nnnn/yy (or a
+range that starts with it); not every ex tempore gets one. Then the whole Makroskopski opis is copied to the new
+number and from then on is one text shared by both cases (CaseDB._share_gross). The specimen is found under both numbers, but only the second
 (linked) case carries both numbers and has the protocol parameters.
 
 Stored in the shared database:
@@ -14,7 +15,7 @@ Stored in the shared database:
 The answers key case_sections.FROZEN_KEY ({"active", "text"}) still holds the finding and drives the v0.39 layout.
 
 Until v0.47 the rest of the material got the next number nnnn+1/yy automatically (table frozen_pairs). That rule is
-gone: the second number is typed. Pairs made by the old rule become linked pairs on the upgrade to schema 11 when both
+gone: the second number is given only by the user's action, after the finding is signed. Pairs made by the old rule become linked pairs on the upgrade to schema 11 when both
 cases can be told unambiguously (migrate_pairs); the others stay as they were and are counted.
 """
 from __future__ import annotations
@@ -65,26 +66,43 @@ def list_label(row: dict) -> tuple[str, str]:
     it is signed, the note says its stage ('čeka ex tempore nalaz')."""
     number = row.get("case_number") or ""
     if row.get("et_stage"):
-        return f"ET {number}", stage_text(row)
+        return f"ET {number}", stage_text(row) or ("povezan" if row.get("et_hit") else "")
     return both_numbers(number, row.get("et_number") or ""), "povezan" if row.get("et_hit") else ""
+
+
+def second_number(et_number: str) -> str:
+    """The regular number of an ex tempore nnnn/yy: always nnnn+1/yy of the same year (Bojan, 27 Nov 2026);
+    '' when there is none (not a single number, or nnnn is the last number of the year)."""
+    k = casenum.parse(et_number or "")
+    if k is None or k.is_range or k.first >= casenum.MAX_NUMBER:
+        return ""
+    return f"{k.first + 1}/{k.yy}"
 
 
 def check_second_number(db, et_case: dict, text: str) -> tuple[str | None, str]:
     """(the number as it is saved, '') when `text` may become the regular number of the ex tempore case, else
-    (None, why). The number is validated like the number of any new case and must not belong to another case."""
+    (None, why). It must be nnnn+1/yy of the ex tempore nnnn/yy, or a range that starts with it (the rest of the
+    material, as in v0.40), and no other case may hold any of its numbers."""
     if et_case is None or not et_case.get("et_stage"):
         return None, "Slučaj nije ex tempore."
     if et_case.get("status") != "final":
         return None, "Broj za redovnu obradu dodeljuje se kad je ex tempore nalaz završen (potpisan)."
     if db.et_linked(et_case["id"]):
         return None, "Ovaj ex tempore već ima broj za redovnu obradu."
+    expected = second_number(et_case.get("case_number") or "")
+    if not expected:
+        return None, f"Ex tempore {et_case.get('case_number')} nema sledeći broj za redovnu obradu."
     number, why = casenum.check(text)
     if number is None:
         return None, why
+    want = casenum.parse(expected)
+    if (number.first, number.year) != (want.first, want.year):
+        return None, (f"Redovna obrada ex tempore {et_case.get('case_number')} nosi broj {expected} (ili raspon koji "
+                      f"počinje tim brojem, npr. {want.first}-{want.first + 2}/{want.yy}).")
     taken = db.numbered_cases(number.text())
     if taken:
-        return None, (f"Broj {number.text()} već postoji ({taken[0]['case_number']}). Za redovnu obradu upišite "
-                      "novi broj.")
+        return None, (f"Broj {number.text()} već pripada slučaju {taken[0]['case_number']}, pa se ne može dodeliti "
+                      "redovnoj obradi ovog ex tempore.")
     return number.text(), ""
 
 

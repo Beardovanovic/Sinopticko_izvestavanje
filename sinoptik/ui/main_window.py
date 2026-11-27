@@ -712,15 +712,20 @@ class MainWindow(QMainWindow):
             self.statusBar().showMessage("Makroskopija je završena – slučaj čeka ex tempore nalaz.", 6000)
 
     def assign_second_number(self):
-        """„Dodeli broj za redovnu obradu…”: the signed ex tempore gets a regular case with a typed number; the
-        Makroskopski opis is copied once (db.create_linked_case) and the new case opens."""
+        """„Dodeli broj za redovnu obradu…”: the signed ex tempore gets a regular case nnnn+1/yy; the
+        Makroskopski opis is copied and then shared (db.create_linked_case) and the new case opens."""
         if self.case_id is None or not self.shows("et_second_number"):
             return
         title = frozen_pairs.SECOND_NUMBER_TITLE.rstrip("…")
         here = self.f_case.text().strip()
+        nxt = frozen_pairs.second_number(here)
+        if not nxt:
+            QMessageBox.warning(self, title, f"Ex tempore {here} nema sledeći broj za redovnu obradu.")
+            return
         text, ok = QInputDialog.getText(
-            self, title, f"Broj patohistološkog protokola za redovnu histološku obradu materijala ex tempore {here}"
-            " (npr. 815/26 ili raspon 815-817/26).\nMakroskopski opis se prepisuje u novi slučaj.")
+            self, title, f"Redovna histološka obrada materijala ex tempore {here} dobija broj {nxt}"
+            " (ili raspon koji počinje tim brojem).\nMakroskopski opis se prepisuje u novi slučaj.",
+            QLineEdit.Normal, nxt)
         if not ok or not text.strip() or not self._confirm_discard():
             return
         try:

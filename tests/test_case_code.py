@@ -539,10 +539,10 @@ def test_scan_of_either_number_finds_the_case_that_owns_it(tmp_path):
     db = CaseDB(tmp_path / "s.db", protocols)
     et = db.save(None, {"case_number": "812/26", "patient_id": "HID-1", "et_stage": "finding"},
                  protocols["stomach"], {}, "ex tempore", "final")
-    main = db.create_linked_case(et, "0905/26", protocols["stomach"])
+    main = db.create_linked_case(et, "0813/26", protocols["stomach"])
     assert db.et_link(main)[0] == "main" and db.et_link(main)[1]["case_number"] == "812/26"
     assert db.et_link(et)[0] == "frozen"
-    for scanned, owner in (("812/26", et), ("905/26", main)):
+    for scanned, owner in (("812/26", et), ("813/26", main)):
         number = C.parse_scan(scanned)
         assert [r["id"] for r in db.numbered_cases(number)] == [owner], scanned
-    assert C.content(db.get(main)["case_number"]) == "905/26"     # its printed code carries its own number
+    assert C.content(db.get(main)["case_number"]) == "813/26"     # its printed code carries its own number

@@ -1,5 +1,5 @@
 """v0.48: ex tempore – marked when the case is created; macroscopy („Makroskopija završena”), then the EX TEMPORE
-NALAZ and the signature; once signed, the material may get a second (typed) number for the regular processing.
+NALAZ and the signature; once signed, the material may get a second number nnnn+1 for the regular processing.
 The linked regular case carries both numbers, the ex tempore case only its own."""
 import os
 from pathlib import Path
@@ -78,9 +78,12 @@ def test_linked_case_copies_the_gross_description(env, protocols):
     p = protocols[PROTO]
     draft = _et_case(db, protocols, "812/26", status="draft")
     with pytest.raises(ValueError, match="potpisan"):                           # not signed yet
-        db.create_linked_case(draft, "815/26", p, u["pat"])
+        db.create_linked_case(draft, "813/26", p, u["pat"])
     db.save(draft, _meta("812/26"), p, db.get(draft)["answers"], "tekst", "final", user=u["pat"])
-    for bad, why in (("abc", ""), ("812/26", "već postoji"), ("812-813/26", "već postoji")):
+    assert F.second_number("812/26") == "813/26" and F.second_number("0812/2026") == "813/26"
+    assert F.second_number("110-114/26") == "" and F.second_number("15000/26") == ""
+    for bad, why in (("abc", ""), ("812/26", "nosi broj 813/26"), ("815/26", "nosi broj 813/26"),
+                     ("812-813/26", "nosi broj"), ("813/25", "nosi broj")):
         with pytest.raises(ValueError, match=why or None):
             db.create_linked_case(draft, bad, p, u["pat"])
     normal = db.save(None, _meta("900/26"), p, {}, "", "final")
@@ -88,21 +91,38 @@ def test_linked_case_copies_the_gross_description(env, protocols):
         db.create_linked_case(normal, "901/26", p, u["pat"])
     assert db.et_link(draft) == (None, None)
 
-    rest = db.create_linked_case(draft, "0815/2026", p, u["pat"])
+    rest = db.create_linked_case(draft, "0813/2026", p, u["pat"])
     r = db.get(rest)
-    assert r["case_number"] == "815/26" and r["status"] == "draft" and r["patient_id"] == "P-77"
+    assert r["case_number"] == "813/26" and r["status"] == "draft" and r["patient_id"] == "P-77"
     assert r["answers"]["gross_description"] == "Isečak dojke 3 cm." and CS.FROZEN_KEY not in r["answers"]
     assert r["et_stage"] is None and r["et_case"] == draft and r["created_by"] == "pat"
     assert r["report_text"].startswith("Deo materijala je upućen na ex tempore analizu pod brojem 812/26.")
     role, other = db.et_link(rest)
     assert role == "main" and other["id"] == draft and other["case_number"] == "812/26"
     role, other = db.et_link(draft)
-    assert role == "frozen" and other["id"] == rest and other["case_number"] == "815/26"
+    assert role == "frozen" and other["id"] == rest and other["case_number"] == "813/26"
     with pytest.raises(ValueError, match="već ima"):                            # one regular case per ex tempore
         db.create_linked_case(draft, "820/26", p, u["pat"])
-    # after the copy the two texts are independent
-    db.save(rest, _meta("815/26"), p, {**r["answers"], "gross_description": "Dopunjeno."}, "", user=u["pat"])
-    assert db.get(draft)["answers"]["gross_description"] == "Isečak dojke 3 cm."
+    # after the copy the gross description is one shared text: saved on the regular case, it is on both
+    signed_text = db.get(draft)["report_text"]
+    db.save(rest, _meta("813/26"), p, {**r["answers"], "gross_description": "Dopunjeno."}, "", user=u["pat"])
+    et_now = db.get(draft)
+    assert et_now["answers"]["gross_description"] == "Dopunjeno." and et_now["status"] == "final"
+    assert CS.frozen_text(et_now["answers"]) == CS.frozen_text(db.get(draft)["answers"])   # the finding stays
+    assert et_now["report_text"] == signed_text                                 # the signed text is not rewritten
+    acts = [a[0] for a in db.conn.execute("SELECT action FROM audit WHERE case_id=? ORDER BY id", (draft,))]
+    assert acts[-1] == "gross_shared"
+    assert db.search_values([], text="Dopunjeno") is not None
+    # while the regular case is signed, the shared text is not changed from the ex tempore case
+    db.save(rest, _meta("813/26"), p, db.get(rest)["answers"], "t", "final", user=u["pat"])
+    db.reopen(draft, u["pat"], "ispravka")
+    with pytest.raises(AuthError, match="zajednički"):
+        db.save(draft, _meta("812/26"), p, {**db.get(draft)["answers"], "gross_description": "Drugo."}, "",
+                user=u["pat"])
+    assert db.get(rest)["answers"]["gross_description"] == "Dopunjeno."
+    db.reopen(rest, u["pat"], "ispravka")                                       # an amended regular case: both
+    db.save(rest, _meta("813/26"), p, {**db.get(rest)["answers"], "gross_description": "Treće."}, "", user=u["pat"])
+    assert db.get(draft)["answers"]["gross_description"] == "Treće."
     db.delete(rest)                                                             # the link goes with it
     assert db.et_link(draft) == (None, None)
 
@@ -250,20 +270,20 @@ def test_macroscopy_finished_then_finding_and_second_number(window, env):
 
     w.typed.append("812/26")                                                    # its own number: refused
     w.assign_second_number()
-    assert w.case_id == et and any("već postoji" in a for a in w.asked)
-    w.typed.append("815/26")
+    assert w.case_id == et and any("nosi broj 813/26" in a for a in w.asked)
+    w.typed.append("813/26")
     w.assign_second_number()
     rest = w.case_id
     assert rest != et and db.get(rest)["et_case"] == et
     assert w.answers["gross_description"] == "Isečak dojke 3 cm, ispravljeno." and not CS.frozen_active(w.answers)
     assert w.f_frozen.isHidden() and w.frozen_box.isHidden() and not w.f_protocol.isHidden()
     assert w.f_pair.text() == "Ex tempore: 812/26 →" and not w.f_pair.isHidden()
-    assert "815/26 (ex tempore 812/26)" in w.windowTitle()
+    assert "813/26 (ex tempore 812/26)" in w.windowTitle()
     assert w.preview.toPlainText().startswith(F.report_line("812/26"))
     assert w.save("draft") and db.get(rest)["report_text"].startswith(F.report_line("812/26"))
 
     w.open_pair()                                                               # back to the ex tempore
-    assert w.case_id == et and w.f_pair.text() == "Redovna obrada: 815/26 →" and w.et_second_btn.isHidden()
+    assert w.case_id == et and w.f_pair.text() == "Redovna obrada: 813/26 →" and w.et_second_btn.isHidden()
     assert "ex tempore" not in w.windowTitle() and "pod brojem" not in w.preview.toPlainText()
     assert w.f_frozen_text.isReadOnly() and not w.f_frozen.isEnabled()
     w.open_pair()
@@ -349,7 +369,7 @@ def test_technician_marks_and_finishes_the_macroscopy(window, env, protocols):
     # the technician may also mark a case and save it in the macroscopy, and press „Završeno” later
     w.new_case(ask=False)
     _pick(w)
-    w.f_case.setText("751/26")
+    w.f_case.setText("760/26")
     w.f_frozen.setChecked(True)
     assert w.save("draft") and db.get(w.case_id)["et_stage"] == "gross"
     assert not w.f_frozen.isEnabled() and not w.et_done_btn.isHidden()         # he does not unmark a saved case
@@ -362,7 +382,7 @@ def test_technician_marks_and_finishes_the_macroscopy(window, env, protocols):
             "text": "Bez metastaze."}}, "t", "final", user=u["pat"])
     w.open_case(cid)
     assert w.frozen_box.isHidden() and not w.et_second_btn.isHidden()
-    w.typed.append("755/26")
+    w.typed.append("751/26")
     w.assign_second_number()
     rest = w.case_id
     assert rest != cid and db.get(rest)["et_case"] == cid and db.get(rest)["created_by"] == "teh"

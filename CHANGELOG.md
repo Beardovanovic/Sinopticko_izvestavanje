@@ -18,16 +18,18 @@ git switch -c moja-grana origin/release/v0.5
   menja makroskopski opis.
 - **Ex tempore nalaz** piše i potpisuje patolog kao do sada (samo Makroskopski opis + EX TEMPORE NALAZ, bez
   parametara protokola).
-- **Više nema automatskog broja nnnn+1.** Kad je ex tempore potpisan, „Dodeli broj za redovnu obradu…” daje istom
-  materijalu novi broj za redovnu histološku obradu (broj se upisuje, proverava se kao svaki novi broj). Nije
-  obavezno – ex tempore može da ostane sa jednim brojem. Ceo Makroskopski opis se tada prepisuje u novi slučaj;
-  posle toga su dva teksta nezavisna.
+- **Drugi broj se više ne pravi sam.** Kad je ex tempore potpisan, „Dodeli broj za redovnu obradu…” daje istom
+  materijalu broj nnnn+1/yy (ponuđen je; dozvoljen je i raspon koji počinje tim brojem). Ako taj broj već pripada
+  drugom slučaju, ništa se ne dodeljuje. Nije obavezno – ex tempore može da ostane sa jednim brojem.
+- **Makroskopski opis je zajednički**: u novi slučaj se prepisuje ceo, a posle toga je to jedan tekst – čuvanje u
+  jednom slučaju upisuje isti tekst i u drugi (oba slučaja to beleže u istoriji). Potpisan tekst ex tempore nalaza
+  ostaje kakav je potpisan; dok je redovni slučaj potpisan, opis se menja kroz „Izmeni izveštaj” tog slučaja.
 - **Povezani slučaj** je običan slučaj (protokol, parametri, narudžbenice) i nosi oba broja: u naslovu, u listi
   („815/26 (ex tempore 812/26)”), u izveštaju („Deo materijala je upućen na ex tempore analizu pod brojem …”) i
   dugme „Ex tempore: 812/26 →” otvara ex tempore nalaz. Ex tempore slučaj nosi samo svoj broj (u prozoru stoji
   samo tiha veza „Redovna obrada: …”).
-- **Pretraga i indeksi**: redovni broj nalazi povezani slučaj; ex tempore broj nalazi ex tempore slučaj i povezani
-  slučaj (oznaka „povezan”), u listi levo i u Pretrazi. Fotografije i skenirani preparati (i EXT) pod ex tempore
+- **Pretraga i indeksi**: bilo koji od dva broja nalazi oba slučaja – prvo slučaj čiji je to broj, pa drugi uz
+  oznaku „povezan” – u listi levo i u Pretrazi. Fotografije i skenirani preparati (i EXT) pod ex tempore
   brojem vide se i u povezanom slučaju, označeni „Ex tempore 812/26”; materijal pod redovnim brojem samo u
   povezanom slučaju. Skeniran kod slučaja otvara slučaj čiji je to broj.
 - Baza prelazi na šemu 11 (faza ex tempore slučaja i veza povezanog slučaja); pre prelaska se pravi kopija baze.
