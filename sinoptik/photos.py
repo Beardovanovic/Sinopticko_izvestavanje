@@ -27,8 +27,8 @@ from pathlib import Path
 from .casenum import tidy
 
 SETTING_KEY = "photo_root"            # shared database (all computers); QSettings key of the same name overrides
-IMAGE_EXT = {".jpg", ".jpeg", ".png", ".tif", ".tiff", ".bmp"}
-VIDEO_EXT = {".mp4", ".avi", ".mov", ".mkv", ".wmv"}
+IMAGE_EXT = {".jpg", ".jpeg", ".jpe", ".jfif", ".png", ".tif", ".tiff", ".bmp", ".webp", ".heic", ".heif", ".gif"}
+VIDEO_EXT = {".mp4", ".avi", ".mov", ".mkv", ".wmv", ".m4v", ".3gp"}
 MAX_FILES = 300                       # a case folder with more is shown truncated (protects a slow share)
 
 _CASE_RE = re.compile(r"^\s*([A-Za-z]{1,3})?\s*[-_ ]?\s*0*(\d{1,6})\s*[/\-_. ]\s*(\d{4}|\d{2})\s*$")
@@ -91,6 +91,12 @@ _RANGE_RE = re.compile(r"^\s*[A-Za-z]{0,3}\s*[-_ ]?\s*[0Oo]*(\d{1,6})\s*-\s*([0O
                        r"(20\d{2}|\d{2})(?!\d)")
 # only a number, no year (v0.39.2): '10926', '10926_1_02', '10926 dojka'; the year comes from the photo's date
 _NUMBER_RE = re.compile(r"^\s*[0Oo]*(\d{3,5})(?![\d/])(?=$|[-_ .(])")
+# v0.42.3 (Bojan 27 Nov 2026: "don't expect all to be nnnn-yy"): a case number anywhere in the name, after
+# words or other text: 'dojka 812-25', 'Pacijent 10926-26 deo 2', 'EXT 333-26'. Only with '-' or '/' and a
+# two-digit year, and never a piece of a date or time ('25-11-26', '2026-11-25', '14-30-05').
+_ANYWHERE_RE = re.compile(r"(?<![\d])[0Oo]*(\d{1,5})\s*[-/]\s*(\d{2})(?![\d])")
+_DATE_BEFORE = re.compile(r"\d\s*[-./:]\s*$")
+_DATE_AFTER = re.compile(r"^\s*[-./:]\s*\d")
 INDEX_MAX_AGE = 600                   # seconds; a case with no folder at all re-reads sooner (new folders)
 INDEX_MISS_AGE = 60
 MAX_WALK_DEPTH = 64                   # all subfolders are walked; this only stops a folder loop
@@ -103,6 +109,8 @@ def parse_range_name(name: str) -> tuple[int, int, int] | None:
         return None
     lo, hi, year = int(m.group(1)), int(m.group(2).upper().replace("O", "0")), m.group(3)
     y = int(year) + (2000 if len(year) == 2 else 0)
+    if 1990 <= lo <= 2100 and hi <= 12:
+        return None                                    # a date (2026-11-25), not a range of cases
     if not CASE_MIN <= lo <= CASE_MAX or y > datetime.now().year + 1:
         return None
     return lo, hi, y
@@ -140,7 +148,20 @@ def name_info(name: str) -> tuple[list[CaseKey], str]:
             return [CaseKey(n, y) for n in range(lo, hi + 1)], f"iz opsega {label}"
         return [CaseKey(lo, y)], f"nejasan opseg {label}"
     k = parse_folder_name(name)
+    if k is None:
+        k = _case_anywhere(name)
     return ([k] if k is not None else []), ""
+
+
+def _case_anywhere(name: str) -> CaseKey | None:
+    t = tidy(name)
+    for m in _ANYWHERE_RE.finditer(t):
+        if _DATE_BEFORE.search(t[:m.start()]) or _DATE_AFTER.match(t[m.end():]):
+            continue                                   # part of a date or a time
+        num, y = int(m.group(1)), 2000 + int(m.group(2))
+        if CASE_MIN <= num <= CASE_MAX and y <= datetime.now().year + 1:
+            return CaseKey(num, y)
+    return None
 
 
 def name_keys(name: str) -> list[CaseKey]:
@@ -200,7 +221,7 @@ CREATE TABLE IF NOT EXISTS photo_file (
 );
 CREATE TABLE IF NOT EXISTS photo_meta (key TEXT PRIMARY KEY, value TEXT);
 """
-NAME_RULES = "2"                      # v0.42.2: spaces never matter around '/'; a change re-works every photo's name
+NAME_RULES = "3"                      # v0.42.3: number anywhere in the name; a change re-works every photo's name
 BATCH = 500                           # rows written at a time: an interrupted pass keeps what it has done
 
 
@@ -239,6 +260,18 @@ def keys_for(rel: str, path: str | Path, mtime: float | None = None) -> tuple[li
     if num is None:
         return [], "", False
     return [CaseKey(num, photo_year(path, mtime))], "", True
+
+
+def _first_visit(path: str, visited: set[str]) -> bool:
+    """A linked folder is walked unless it leads to a folder already walked (a loop or a second way in)."""
+    try:
+        real = os.path.normcase(os.path.normpath(os.path.realpath(path)))
+    except OSError:
+        return False
+    if real in visited:
+        return False
+    visited.add(real)
+    return True
 
 
 class FolderIndex:
@@ -326,10 +359,11 @@ class FolderIndex:
         out = []
         for e in raw:
             try:
-                if e.is_symlink() or (hasattr(e, "is_junction") and e.is_junction()):
-                    continue                     # never followed: a link can point back up (a loop)
-                if e.is_dir():
-                    out.append((e.name, e.path, True, 0.0, 0, 0.0))
+                link = e.is_symlink() or (hasattr(e, "is_junction") and e.is_junction())
+                if e.is_dir():                   # links and junctions too (v0.42.3: a share may be made of them)
+                    out.append((e.name, e.path, True, 0.0, 0, 1.0 if link else 0.0))
+                    continue
+                if link and not e.is_file():
                     continue
                 if os.path.splitext(e.name)[1].lower() not in IMAGE_EXT | VIDEO_EXT:
                     continue
@@ -357,6 +391,7 @@ class FolderIndex:
         listing: dict = {}                       # kept for the call below (the listing is never cached)
         listed = [0]
         self.relisted = 0
+        visited = {os.path.normcase(os.path.normpath(self.root))}
 
         def walk(d: str, rel: str, depth: int):
             entries = self._list(d, listing)
@@ -369,6 +404,9 @@ class FolderIndex:
             for name, path, is_dir, mtime, size, born in entries:
                 r = f"{rel}/{name}" if rel else name
                 if is_dir:
+                    if born and not _first_visit(path, visited):
+                        continue                               # a link back to a folder already walked
+                    visited.add(os.path.normcase(os.path.normpath(path)))
                     for k in name_keys(name):
                         found.setdefault(k, []).append(Path(path))
                     if depth < MAX_WALK_DEPTH:
@@ -377,6 +415,7 @@ class FolderIndex:
                     seen[r] = (path, mtime, size, born)
 
         walk(self.root, "", 1)
+        self.unreadable = [f for f in failed if f]
         if progress is not None:
             progress(listed[0])
         if "" in failed:                          # the folder itself cannot be read: keep the index as it is
@@ -451,7 +490,8 @@ class FolderIndex:
                 "case_folders": n_folders, "loose": known, "photos": known, "year_guess": len(self.year_guess),
                 "relisted": self.relisted, "unmatched": n_bad, "indexed": self.counts["indexed"],
                 "pending": self.counts["pending"], "missing": self.counts["missing"],
-                "worked": self.counts["worked"],
+                "worked": self.counts["worked"], "found": known + n_bad,
+                "unreadable": list(getattr(self, "unreadable", [])),
                 "unmatched_dirs": sorted(self.unmatched.items(), key=lambda kv: -kv[1]),
                 "percent": 100.0 * known / (known + n_bad) if known + n_bad else 100.0}
 
@@ -616,6 +656,17 @@ def _part_from_folder(f: Path, folders: list[Path]) -> str:
             m = re.search(r"(\d+)\s*$", rel.parts[0])
             return (m.group(1).lstrip("0") or "0") if m else rel.parts[0]
     return ""
+
+
+def year_folder(root: str | Path) -> Path | None:
+    r"""The folder above when `root` is one year's folder of the old layout (\\SERVER\Makroskopija\2026):
+    only that year would be indexed. None otherwise."""
+    from pathlib import PureWindowsPath
+    text = str(root).rstrip("\\/") or str(root)
+    p = PureWindowsPath(text) if "\\" in text else Path(text)
+    if re.fullmatch(r"(19|20)\d\d", p.name) and p.parent != p:
+        return Path(str(p.parent))
+    return None
 
 
 def check_root(root: str | Path) -> str | None:

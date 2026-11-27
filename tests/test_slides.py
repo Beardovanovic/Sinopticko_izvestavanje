@@ -986,3 +986,18 @@ def test_copy_made_under_older_label_rules_is_read_again(tmp_path, monkeypatch):
     assert localindex.import_copy(tmp_path / "pc1" / localindex.SLIDES, localindex.SLIDES, ("slide_index",)) == 2
     states = {f[-12:-9]: k[1] for f, k in S.SlideIndex(mine.conn).known().items()}
     assert states == {"-00": "reread", "-01": "ok"}
+
+
+def test_linked_scanner_folders_are_followed_once(tmp_path):
+    root = tmp_path / "Sken"
+    (root / "a" / "slide-2026-11-26T10-00-00-R1-S1").mkdir(parents=True)
+    other = tmp_path / "drugi" / "2025"
+    (other / "slide-2025-11-26T10-00-00-R1-S1").mkdir(parents=True)
+    try:
+        os.symlink(other, root / "2025", target_is_directory=True)
+        os.symlink(root, other / "nazad", target_is_directory=True)
+    except (OSError, NotImplementedError):
+        pytest.skip("linkovi nisu dozvoljeni")
+    listing, complete = S.list_slides(root)
+    names = sorted(p.name for p, _ in listing)
+    assert names == ["slide-2025-11-26T10-00-00-R1-S1", "slide-2026-11-26T10-00-00-R1-S1"] and complete

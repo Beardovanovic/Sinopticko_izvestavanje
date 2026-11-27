@@ -128,7 +128,7 @@ def test_photo_panel_shows_thumbnails(qapp, tmp_path):
     assert _wait(qapp, lambda: not panel.view.item(0).icon().pixmap(200, 200).isNull()
                  and panel.view.item(0).icon().actualSize(panel.view.iconSize()).width() == 160)
     panel.set_case("C-77/26")
-    assert _wait(qapp, lambda: "ne postoji" in panel.head.text())
+    assert _wait(qapp, lambda: "Nema fotografija" in panel.head.text() and "svim podfolderima" in panel.head.text())
     assert panel.view.count() == 0 and counts[-1] == 0 and not panel.open_btn.isEnabled()
     panel.set_case("Petar 12")
     assert "nije u obliku" in panel.head.text()
@@ -489,3 +489,70 @@ def test_photo_names_are_worked_out_again_when_the_rules_change(tmp_path):
     assert idx.stats()["worked"] == 1 and P.CaseKey(10926, 2026) in idx.files
     idx.build()
     assert idx.stats()["worked"] == 0
+
+
+# ---------------------------------------------------------------- v0.42.3: the whole share, whatever the names
+
+def test_whole_share_any_names_any_years_links(tmp_path):
+    root = tmp_path / "Share"
+    files = {
+        "2026/10926-26/10926-26_1_01.jpg": P.CaseKey(10926, 2026),
+        "2025/Novembar/dojka 812-25/IMG_0001.JPG": P.CaseKey(812, 2025),
+        "2024/stari/x/y/z/1234_24 deo 2/a.jpeg": P.CaseKey(1234, 2024),
+        "Arhiva 2023/01/500-23.png": P.CaseKey(500, 2023),
+        "Ex tempore/EXT 333-26/1.jpg": P.CaseKey(333, 2026),
+        "Pacijent 4444-22 deo 2/b.jpg": P.CaseKey(4444, 2022),
+        "dubok/" + "/".join(f"n{i}" for i in range(20)) + "/4321-22.jpg": P.CaseKey(4321, 2022),
+        "2026/10931-26/slika.heic": P.CaseKey(10931, 2026),
+        "2026/10932-26/slika.webp": P.CaseKey(10932, 2026),
+        "Razno/Pacijent/IMG_9999.jpg": None,
+        "Snimci 25-11-26/IMG_1.jpg": None,                     # a date, not a case
+    }
+    for rel in files:
+        _touch(root / rel)
+    other = tmp_path / "Drugi disk" / "2021"
+    _touch(other / "600-21" / "a.jpg")
+    try:
+        os.symlink(other, root / "2021", target_is_directory=True)
+        os.symlink(root, root / "2021" / "petlja", target_is_directory=True)   # a loop back up
+    except (OSError, NotImplementedError):
+        pytest.skip("linkovi nisu dozvoljeni")
+    files["2021/600-21/a.jpg"] = P.CaseKey(600, 2021)
+    P.FolderIndex._by_root.clear()
+    idx = P.FolderIndex.for_root(str(root) + os.sep)                   # '\\\\192.168.26.78\\Share\\' style
+    idx.build()
+    st = idx.stats()
+    want = {k for k in files.values() if k}
+    assert want <= set(idx.files), want - set(idx.files)
+    assert st["found"] == len(files) and st["unmatched"] == 2 and st["pending"] == 0
+    assert P.CaseKey(25, 2011) not in idx.files and P.CaseKey(11, 2026) not in idx.files
+
+
+@pytest.mark.parametrize("name, key", [("dojka 812-25", (812, 2025)), ("Pacijent 10926 / 26", (10926, 2026)),
+                                       ("Snimci 25-11-26", None), ("2026-11-25 14-30", None), ("IMG_1234", None),
+                                       ("deo 2", None), ("2026-11-25", None)])
+def test_case_number_anywhere_in_a_name(name, key):
+    assert P.name_keys(name) == ([P.CaseKey(*key)] if key else [])
+
+
+def test_year_folder_is_noticed():
+    assert P.year_folder(r"\\SERVER\Makroskopija\2026") is not None
+    assert P.year_folder("/srv/foto/2026/") == Path("/srv/foto")
+    assert P.year_folder(r"\\192.168.26.78\Share") is None and P.year_folder("/srv/foto") is None
+
+
+def test_unreadable_folder_is_skipped_counted_and_the_walk_goes_on(tmp_path, monkeypatch):
+    root = tmp_path / "Share"
+    _touch(root / "a" / "100-26.jpg")
+    _touch(root / "zakljucan" / "200-26.jpg")
+    _touch(root / "z" / "300-26.jpg")
+    real = P.FolderIndex._list
+
+    def deny(self, d, cache):
+        return None if d.endswith("zakljucan") else real(self, d, cache)
+    monkeypatch.setattr(P.FolderIndex, "_list", deny)
+    P.FolderIndex._by_root.clear()
+    idx = P.FolderIndex.for_root(root)
+    idx.build()
+    assert {P.CaseKey(100, 2026), P.CaseKey(300, 2026)} <= set(idx.files)
+    assert idx.stats()["unreadable"] == ["zakljucan"]

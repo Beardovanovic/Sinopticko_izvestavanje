@@ -8,6 +8,22 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.43.1 — Fotografije: ceo deljeni folder, bilo kako da se folderi zovu (2026-11-27)
+
+- **Broj slučaja bilo gde u imenu**: folder ili slika se prepoznaje i kad broj nije na početku imena
+  (`dojka 812-25`, `Pacijent 4444-22 deo 2`, `EXT 333-26`). Datumi (`25-11-26`, `2026-11-25`) se ne uzimaju za
+  broj slučaja.
+- **Linkovi i prečice do foldera** (junction, DFS, simbolički link) na deljenom folderu se sada prolaze, jednom,
+  bez vrtenja u krug. Isto važi i za folder skenera preparata.
+- Uz `.jpg`/`.png`/`.tif` indeksiraju se i `.heic`, `.heif`, `.webp`, `.jfif`, `.gif` (i video `.m4v`, `.3gp`).
+- **Fotografije/Sken**: piše koji folder se prolazi („svi podfolderi do dna, bilo kako da se zovu”), koliko je
+  slika pronađeno, koliko ih je dodeljeno slučaju, koliko je bez broja (sa spiskom foldera) i koliko foldera
+  nije moglo da se pročita (preskočeni su, prolaz ide dalje, spisak je ispod).
+- Ako je za folder fotografija izabran folder jedne godine (`…\2026`), program to kaže i nudi folder iznad, da
+  se indeksiraju sve godine. Uklonjen je stari opis rasporeda `<folder>\2026\1234-26`, a poruka „folder … ne
+  postoji” zamenjena je porukom da za slučaj nema fotografija ni u jednom podfolderu.
+- Imena svih već indeksiranih fotografija se jednom ponovo razvrstavaju po novim pravilima.
+
 ## v0.43.0 — Laboratorijski tehničar unosi broj slučaja i makroskopski opis (2026-11-27)
 
 - **Makroskopija na tabli laboratorije**: tehničar na svojoj tabli ima dugme „Makroskopija…” (Ctrl+M). Otvara se
