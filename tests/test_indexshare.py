@@ -1,0 +1,364 @@
+"""Indeksiranje jednom, na računaru gde su fajlovi (v0.53)."""
+import json
+import os
+import sqlite3
+from datetime import datetime, timedelta
+from pathlib import Path
+
+import pytest
+
+os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+
+from sinoptik import indexshare as X
+from sinoptik import localindex
+from sinoptik import photos as P
+from sinoptik import slides as S
+
+
+class Settings:
+    """QSettings stand-in (value / setValue / remove)."""
+
+    def __init__(self, **values):
+        self.v = dict(values)
+
+    def value(self, key, default=None):
+        return self.v.get(key, default)
+
+    def setValue(self, key, value):
+        self.v[key] = value
+
+    def remove(self, key):
+        self.v.pop(key, None)
+
+
+@pytest.fixture
+def db(tmp_path):
+    from sinoptik.db import CaseDB
+    return CaseDB(tmp_path / "server" / "sinoptik.db")
+
+
+@pytest.fixture(scope="module")
+def qapp():
+    from PySide6.QtWidgets import QApplication
+    return QApplication.instance() or QApplication([])
+
+
+@pytest.fixture(autouse=True)
+def _fresh_photo_indexes():
+    P.FolderIndex._by_root.clear()
+    yield
+    P.FolderIndex._by_root.clear()
+
+
+def _pc(monkeypatch, tmp_path, name):
+    """Switches to another computer: its own index folder and host name."""
+    monkeypatch.setenv(localindex.ENV, str(tmp_path / f"_indeks_{name}"))
+    monkeypatch.setattr(X, "hostname", lambda: name)
+    P.FolderIndex._by_root.clear()
+
+
+def _photos(root: Path, n: int = 3) -> None:
+    for i in range(1, n + 1):
+        d = root / "2026" / f"{1000 + i}-26"
+        d.mkdir(parents=True, exist_ok=True)
+        (d / f"{1000 + i}-26_1_01.jpg").write_bytes(b"\xff\xd8" + bytes(50))
+    (root / "razno").mkdir(exist_ok=True)
+    (root / "razno" / "dojka 2002-26.jpg").write_bytes(b"\xff\xd8" + bytes(40))
+
+
+# ---------------------------------------------------------------- the folder of this very computer
+def test_local_path_maps_own_share_only(tmp_path):
+    local = tmp_path / "Makroskopija"
+    (local / "2026").mkdir(parents=True)
+    shares = {"Makroskopija": str(local)}.get
+    got = X.local_path(r"\\GROSS-PC\Makroskopija", system="nt", lookup=shares, host="gross-pc")
+    assert got == str(local)
+    assert X.local_path(r"\\gross-pc.bolnica.local\Makroskopija\2026", system="nt", lookup=shares,
+                        host="GROSS-PC") == os.path.join(str(local), "2026")
+    assert X.local_path(r"\\OTHER\Makroskopija", system="nt", lookup=shares, host="GROSS-PC") == r"\\OTHER\Makroskopija"
+    assert X.local_path(r"\\GROSS-PC\Nema", system="nt", lookup=shares, host="GROSS-PC") == r"\\GROSS-PC\Nema"
+    assert X.local_path(r"D:\Makroskopija", system="nt", lookup=shares, host="GROSS-PC") == r"D:\Makroskopija"
+    assert X.local_path(r"\\GROSS-PC\Makroskopija", system="posix") == r"\\GROSS-PC\Makroskopija"
+    assert X.share_path_from_value(["CSCFlags=0", "MaxUses=4294967295", r"Path=D:\Makroskopija", "Type=0"]) == \
+        r"D:\Makroskopija"
+
+
+# ---------------------------------------------------------------- who indexes
+def test_modes_takeover_and_old_behaviour(db, tmp_path, monkeypatch):
+    _pc(monkeypatch, tmp_path, "GROSS")
+    root = tmp_path / "foto"
+    _photos(root)
+    db.set_setting(P.SETTING_KEY, str(root))
+    here, other = Settings(**{X.PHOTOS.local_key: True}), Settings()
+    assert X.mode(db, X.PHOTOS, other, str(root)) == X.OWN                 # nobody publishes yet: as before
+    assert X.mode(db, X.PHOTOS, here, str(root)) == X.PUBLISH
+    assert X.mode(db, X.PHOTOS, here, None) == X.OWN
+    P.FolderIndex.for_root(str(root)).build()
+    X.publish(db, X.PHOTOS, str(root))
+    assert X.mode(db, X.PHOTOS, other, str(root)) == X.FOLLOW
+    assert X.mode(db, X.PHOTOS, other, str(tmp_path / "drugi")) == X.OWN    # this PC looks at another folder
+    # the Administrator lets another computer take over for 7 days
+    X.set_takeover(db, X.PHOTOS, "PATOLOG-3")
+    host, until = X.takeover(db, X.PHOTOS)
+    assert host == "PATOLOG-3" and until > datetime.now() + timedelta(days=6)
+    assert X.mode(db, X.PHOTOS, here, str(root)) == X.FOLLOW                # the usual PC stops publishing
+    assert X.mode(db, X.PHOTOS, other, str(root), host="patolog-3") == X.PUBLISH
+    X.set_takeover(db, X.PHOTOS, None)
+    assert X.takeover(db, X.PHOTOS) is None and X.mode(db, X.PHOTOS, here, str(root)) == X.PUBLISH
+    db.set_setting(X.TAKEOVER_KEY.format("photos"), "PATOLOG-3|2020-01-01T00:00:00")   # ran out
+    assert X.takeover(db, X.PHOTOS) is None
+    assert X.another_publisher(X.publish_dir(db), X.PHOTOS) is None         # the stamp is this PC's own
+    assert X.another_publisher(X.publish_dir(db), X.PHOTOS, host="PATOLOG-3") == "GROSS"
+
+
+# ---------------------------------------------------------------- photos: publish, copy, never walk
+def test_photo_index_published_and_followed_without_walking(db, tmp_path, monkeypatch):
+    _pc(monkeypatch, tmp_path, "GROSS")
+    root = tmp_path / "foto"
+    _photos(root)
+    idx = P.FolderIndex.for_root(str(root))
+    idx.build()
+    stamp = X.publish(db, X.PHOTOS, str(root), {"seconds": 0.1})
+    folder = X.publish_dir(db)
+    assert stamp["changed"] and stamp["host"] == "GROSS" and stamp["rows"] == 4 and stamp["rules"] == P.NAME_RULES
+    assert sorted(p.name for p in folder.iterdir()) == ["fotografije.db", "fotografije.json"]   # no temp files
+    assert json.loads((folder / "fotografije.json").read_text())["sha256"] == X.file_sha(folder / "fotografije.db")
+    again = X.publish(db, X.PHOTOS, str(root))                               # nothing new: only the stamp
+    assert not again["changed"] and again["sha256"] == stamp["sha256"]
+    (root / "2026" / "1001-26" / "1001-26_1_02.jpg").write_bytes(b"\xff\xd8" + bytes(60))
+    idx.build()
+    third = X.publish(db, X.PHOTOS, str(root))
+    assert third["changed"] and third["sha256"] != stamp["sha256"] and third["rows"] == 5
+
+    # another computer: never lists the photo folder
+    _pc(monkeypatch, tmp_path, "PATOLOG-1")
+    fol = X.Follower(X.PHOTOS, folder)
+    new = fol.check()
+    assert new is not None and new["sha256"] == third["sha256"]
+    fol.install(fol.fetch(new), new, root=str(root))
+    assert fol.check() is None                                               # until something new is published
+    assert X.Follower(X.PHOTOS, folder).check() is None                      # remembered after a restart too
+
+    def no_walk(*a, **k):
+        raise AssertionError("the photo folder must not be walked")
+    other = P.FolderIndex.for_root(str(root))
+    other.passive = True
+    monkeypatch.setattr(other, "build", no_walk)
+    folders, files = other.lookup(P.CaseKey(1001, 2026))
+    assert [f.name for f in folders] == ["1001-26"]
+    assert sorted(f.name for f in files) == ["1001-26_1_01.jpg", "1001-26_1_02.jpg"]
+    assert [f.name for f in other.lookup(P.CaseKey(2002, 2026))[1]] == ["dojka 2002-26.jpg"]
+    _, shown = P.find_photos(str(root), "1001/26")
+    assert len(shown) == 2
+
+
+def test_follower_copy_is_checked(db, tmp_path, monkeypatch):
+    _pc(monkeypatch, tmp_path, "GROSS")
+    root = tmp_path / "foto"
+    _photos(root)
+    P.FolderIndex.for_root(str(root)).build()
+    stamp = X.publish(db, X.PHOTOS, str(root))
+    folder = X.publish_dir(db)
+    _pc(monkeypatch, tmp_path, "PATOLOG-1")
+    fol = X.Follower(X.PHOTOS, folder)
+    with open(folder / "fotografije.db", "ab") as fh:                         # published again meanwhile
+        fh.write(b"x")
+    with pytest.raises(OSError):
+        fol.fetch(fol.check())
+    assert not (localindex.index_dir() / "fotografije.db.novi").exists()
+    assert fol.have is None and fol.check()["sha256"] == stamp["sha256"]                       # taken next time
+
+
+# ---------------------------------------------------------------- slides: manual assignments still win
+def test_slide_index_published_with_manual_assignments(db, tmp_path, monkeypatch):
+    _pc(monkeypatch, tmp_path, "STORAGE")
+    names = [f"slide-2026-11-04T07-{m:02d}-00-R1-S1" for m in (6, 12, 15)]
+    mine = S.SlideIndex(localindex.connect(localindex.SLIDES), shared=db.conn)
+    mine.record_ocr(names[0], "10741/26", "000001", "")
+    mine.record_ocr(names[1], "10741/26", "000002", "")
+    mine.record_ocr(names[2], None, None, "")
+    mine.conn.close()
+    stamp = X.publish(db, X.SLIDES, str(tmp_path / "skener"))
+    assert stamp["changed"] and stamp["rows"] == 3
+
+    _pc(monkeypatch, tmp_path, "PATOLOG-1")
+    theirs = S.SlideIndex(localindex.connect(localindex.SLIDES), shared=db.conn)
+    theirs.assign(names[2], "10741/26", "000003", "dr")                       # a person on this PC
+    fol = X.Follower(X.SLIDES, X.publish_dir(db))
+    new = fol.check()
+    theirs.conn.close()
+    fol.install(fol.fetch(new), new)
+    theirs.reopen(localindex.connect(localindex.SLIDES))
+    got = [(s.folder, s.code, s.source) for s in theirs.for_case("10741/26")]
+    assert got == [(names[0], "000001", "ocr"), (names[1], "000002", "ocr"), (names[2], "000003", "manual")]
+    theirs.conn.close()
+
+
+# ---------------------------------------------------------------- the indexing loop
+def test_indexer_loop_photos_and_slides(db, tmp_path, monkeypatch):
+    from test_slides import _slide
+    _pc(monkeypatch, tmp_path, "GROSS")
+    photo_root, slide_root = tmp_path / "foto", tmp_path / "skener"
+    _photos(photo_root)
+    names = [f"slide-2026-11-04T07-{m:02d}-00-R1-S1" for m in (6, 12)]
+    for i, n in enumerate(names):
+        _slide(slide_root, n, f"slide {i}")
+    db.set_setting(P.SETTING_KEY, str(photo_root))
+    db.set_setting(S.SETTING_KEY, str(slide_root))
+    answers = {S.read_image(slide_root / n, "LABEL"): ["10741/26", f"00000{i + 1}"] for i, n in enumerate(names)}
+    calls = []
+
+    def ocr(jpeg, upside_down=False):
+        calls.append(1)
+        return answers[jpeg]
+    settings = Settings(**{X.PHOTOS.local_key: True, X.SLIDES.local_key: True})
+    log = []
+    ix = X.Indexer(db, settings, log=log.append, ocr_engine=ocr)
+    done = ix.tick(now=1000.0)
+    assert done["photos"]["changed"] and done["slides"]["changed"] and len(calls) == 2
+    assert done["slides"]["info"]["ocr"] == 2
+    assert ix.tick(now=1010.0) == {}                                          # not due yet
+    # a request from another PC makes a pass at once; nothing new = nothing published again
+    X.request(db, X.REQUEST_KEY.format("photos"))
+    again = ix.tick(now=1020.0)
+    assert set(again) == {"photos"} and not again["photos"]["changed"]
+    assert ix.tick(now=1030.0) == {}                                          # each request once
+    # an Administrator on another PC asks for every label to be read again
+    X.request(db, X.REREAD_KEY)
+    ix.tick(now=1040.0)
+    assert len(calls) == 4 and any("ponovo" in line for line in log)
+    # the open program on this PC cannot index at the same time
+    gui = X.IndexLock(X.PHOTOS, "program")
+    assert not gui.acquire() and gui.holder() == "bez prozora"
+    ix.locks["photos"].release()
+    assert gui.acquire() and ix.tick(now=2000.0).get("photos") is None
+    gui.release()
+    # this PC stops indexing: nothing more from it
+    settings.remove(X.PHOTOS.local_key)
+    settings.remove(X.SLIDES.local_key)
+    assert ix.tick(now=3000.0) == {}
+    assert not ix.locks["photos"].held
+
+
+def test_indexer_does_not_publish_beside_another_pc(db, tmp_path, monkeypatch):
+    _pc(monkeypatch, tmp_path, "GROSS")
+    root = tmp_path / "foto"
+    _photos(root)
+    db.set_setting(P.SETTING_KEY, str(root))
+    X.Indexer(db, Settings(**{X.PHOTOS.local_key: True}), log=lambda s: None).tick(now=1.0)
+    _pc(monkeypatch, tmp_path, "PATOLOG-2")                                   # ticked by mistake on a 2nd PC
+    log = []
+    done = X.Indexer(db, Settings(**{X.PHOTOS.local_key: True}), log=log.append).tick(now=1.0)
+    assert "photos" not in done and any("GROSS" in line for line in log)
+    assert X.read_stamp(X.publish_dir(db), X.PHOTOS)["host"] == "GROSS"
+    X.set_takeover(db, X.PHOTOS, "PATOLOG-2")                                 # unless it took over
+    done = X.Indexer(db, Settings(), log=log.append).tick(now=1.0)
+    assert done["photos"]["host"] == "PATOLOG-2"
+
+
+def test_indexer_stops_on_stop_file_and_new_version(db, tmp_path, monkeypatch):
+    _pc(monkeypatch, tmp_path, "GROSS")
+    ix = X.Indexer(db, Settings(), log=lambda s: None)
+    monkeypatch.setattr(X.time, "sleep", lambda s: X.stop_file().write_text("stop"))
+    assert ix.run(interval=0) == 0 and not X.stop_file().exists()
+    monkeypatch.setattr(X, "_outdated", lambda: True)
+    assert ix.run(interval=0) == 0
+
+
+def test_startup_file(tmp_path, monkeypatch):
+    monkeypatch.setenv("APPDATA", str(tmp_path))
+    p = X.install_startup()
+    text = p.read_text()
+    assert p.parent.name == "Startup" and "--indeksiranje" in text and text.startswith("@echo off")
+    X.remove_startup()
+    assert not p.exists()
+
+
+# ---------------------------------------------------------------- the open program
+def test_main_window_follows_published_index(qapp, db, tmp_path, monkeypatch):
+    from PySide6.QtCore import QSettings
+    from sinoptik.engine import load_all
+    from sinoptik.ui.main_window import MainWindow
+    from test_slides import _slide
+    _pc(monkeypatch, tmp_path, "GROSS")
+    photo_root, slide_root = tmp_path / "foto", tmp_path / "skener"
+    _photos(photo_root)
+    name = "slide-2026-11-04T07-06-34-R1-S1"
+    _slide(slide_root, name, "10741/26\n000001")
+    db.set_setting(P.SETTING_KEY, str(photo_root))
+    db.set_setting(S.SETTING_KEY, str(slide_root))
+    pub = S.SlideIndex(localindex.connect(localindex.SLIDES), shared=db.conn)
+    pub.record_ocr(name, "10741/26", "000001", "")
+    pub.conn.close()
+    P.FolderIndex.for_root(str(photo_root)).build()
+    X.publish(db, X.PHOTOS, str(photo_root))
+    X.publish(db, X.SLIDES, str(slide_root))
+
+    _pc(monkeypatch, tmp_path, "PATOLOG-1")
+    started = []
+    monkeypatch.setattr("sinoptik.ui.main_window.IndexJob", lambda *a, **k: started.append(a))
+    w = MainWindow(load_all(Path(__file__).resolve().parents[1] / "protocols"), db)
+    w.settings = QSettings(str(tmp_path / "patolog.ini"), QSettings.IniFormat)
+    sharing = w.index_sharing
+    sharing.timer.stop()
+    sharing.tick()
+    sharing._pool.waitForDone(10_000)
+    qapp.processEvents()
+    assert sharing.modes == {"photos": X.FOLLOW, "slides": X.FOLLOW}
+    assert sharing.followers["slides"].have and sharing.followers["photos"].have
+    w.index_slides()
+    assert started == []                                                     # labels are not read here
+    w.f_case.setText("10741/26")
+    w.refresh_photos()
+    assert w.slide_panel.view.count() == 1
+    assert "GROSS" in w.slide_panel.index_note.text() and not w.slide_panel.index_note.isHidden()
+    assert P.FolderIndex.for_root(w._photo_root()).passive
+    w.dirty = False
+    sharing.stop()
+    w.slide_index.conn.close()
+    w.close()
+
+
+def test_main_window_publishes_and_indexing_window(qapp, db, tmp_path, monkeypatch):
+    from PySide6.QtCore import QSettings
+    from sinoptik.engine import load_all
+    from sinoptik.ui.indexing import IndexingDialog
+    from sinoptik.ui.main_window import MainWindow
+    _pc(monkeypatch, tmp_path, "GROSS")
+    photo_root = tmp_path / "foto"
+    _photos(photo_root)
+    db.set_setting(P.SETTING_KEY, str(photo_root))
+    w = MainWindow(load_all(Path(__file__).resolve().parents[1] / "protocols"), db)
+    w.settings = QSettings(str(tmp_path / "gross.ini"), QSettings.IniFormat)
+    X.set_this_pc_indexes(X.PHOTOS, w.settings, True)
+    sharing = w.index_sharing
+    sharing.timer.stop()
+    sharing.tick()
+    sharing._pool.waitForDone(10_000)
+    qapp.processEvents()
+    assert sharing.modes["photos"] == X.PUBLISH and sharing.locks["photos"].held
+    stamp = X.read_stamp(X.publish_dir(db), X.PHOTOS)
+    assert stamp["host"] == "GROSS" and stamp["rows"] == 4 and stamp["info"]["photos"] == 4
+    assert "ovaj računar" in w.photo_panel.index_note.text()
+    dlg = IndexingDialog(w._photo_root(), w._slide_root(), w.slide_index, w.index_slides, db=db, parent=w,
+                         sharing=sharing, can_admin=True)
+    info, here, take, end = dlg._share["photos"]
+    assert "Ovaj računar (GROSS) indeksira fotografije" in info.text() and here.isChecked()
+    assert not dlg.h_btn.isHidden()                                          # may start without a window
+    monkeypatch.setattr("sinoptik.ui.indexing.QMessageBox.question", lambda *a, **k: 0x00004000)   # Yes
+    _pc(monkeypatch, tmp_path, "PATOLOG-2")
+    dlg._take("photos", True)
+    assert X.takeover(db, X.PHOTOS)[0] == "PATOLOG-2"
+    _pc(monkeypatch, tmp_path, "GROSS")
+    sharing.tick()
+    assert sharing.modes["photos"] == X.FOLLOW and not sharing.locks["photos"].held
+    dlg._refresh_share("photos")
+    assert "Privremeno indeksira računar <b>PATOLOG-2</b>" in info.text() and not end.isHidden()
+    dlg._take("photos", False)
+    assert X.takeover(db, X.PHOTOS) is None and sharing.modes["photos"] == X.PUBLISH
+    dlg.done(0)
+    w.dirty = False
+    sharing.stop()
+    sharing._pool.waitForDone(10_000)
+    w.slide_index.conn.close()
+    w.close()

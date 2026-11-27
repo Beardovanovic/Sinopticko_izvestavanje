@@ -3,6 +3,7 @@ when it last went through all folders, and buttons to index again now (v0.31).""
 from __future__ import annotations
 
 import os
+import time
 from datetime import datetime
 
 from PySide6.QtCore import QObject, QRunnable, QThreadPool, Signal
@@ -40,7 +41,7 @@ class _PhotoJob(QRunnable):
     def run(self):
         try:
             idx = P.FolderIndex.for_root(self.root)
-            if self.rebuild or not idx.built:
+            if self.rebuild or (not idx.built and not idx.passive):   # v0.53: a copied index is never walked
                 idx.build(progress=self.sig.photo_progress.emit)
             self.sig.photos.emit(idx.stats())
         except Exception as e:                       # a share that went away: say so, never crash
@@ -72,8 +73,10 @@ class IndexingDialog(QDialog):
     """Two tabs: Fotografije and Sken. `index_slides()` is the main window's call that reads new labels."""
 
     def __init__(self, photo_root: str | None, slide_root: str | None, index: S.SlideIndex | None,
-                 index_slides, db=None, tab: int = PHOTOS, parent=None, can_reread: bool = True):
+                 index_slides, db=None, tab: int = PHOTOS, parent=None, can_reread: bool = True,
+                 sharing: "IndexSharing | None" = None, can_admin: bool = False):
         super().__init__(parent)
+        self.sharing, self.can_admin = sharing, can_admin   # v0.53: indexing once, for every computer
         self.setWindowTitle("Fotografije/Sken – indeksiranje")
         self.resize(720, 520)
         self.photo_root, self.slide_root, self.index, self.index_slides, self.db = (
@@ -106,6 +109,7 @@ class IndexingDialog(QDialog):
         row.addWidget(open_btn)
         row.addWidget(self.import_btn)
         lay.addLayout(row)
+        lay.addLayout(self._headless_row())
         bb = QDialogButtonBox(QDialogButtonBox.Close)
         bb.button(QDialogButtonBox.Close).setText("Zatvori")
         bb.rejected.connect(self.reject)
@@ -164,6 +168,7 @@ class IndexingDialog(QDialog):
         self.p_info = QLabel()
         self.p_info.setWordWrap(True)
         lay.addWidget(self.p_info)
+        lay.addWidget(self._share_box("photos"))
         self.p_bad = QPlainTextEdit(readOnly=True)
         self.p_bad.setPlaceholderText("Folderi sa fotografijama koje ne pripadaju nijednom slučaju.")
         lay.addWidget(self.p_bad, 1)
@@ -182,7 +187,12 @@ class IndexingDialog(QDialog):
             self.p_btn.setEnabled(False)
             return
         self.p_btn.setEnabled(False)
-        self.p_info.setText(f"Folder: <b>{self.photo_root}</b><br>Prolazim kroz foldere…")
+        if rebuild and self._mode("photos") == "follow" and self.sharing.ask_pass("photos"):
+            rebuild = False                          # v0.53: the indexing computer does it and publishes
+            self._share_msg("photos", "Zatraženo je novo indeksiranje od računara koji indeksira.")
+        self._rebuilt = rebuild
+        self.p_info.setText(f"Folder: <b>{self.photo_root}</b><br>"
+                            + ("Prolazim kroz foldere…" if rebuild or self._mode("photos") == "own" else "Čitam indeks…"))
         self._pool.start(_PhotoJob(self.photo_root, rebuild, self._sig))
 
     def _photos_progress(self, n: int):
@@ -191,6 +201,9 @@ class IndexingDialog(QDialog):
 
     def _photos_done(self, st):
         self.p_btn.setEnabled(True)
+        if getattr(self, "_rebuilt", False) and self._mode("photos") == "publish":
+            self.sharing._publish("photos", {})       # what was just found goes to the other computers too
+        self._refresh_share("photos")
         if isinstance(st, str):
             self.p_info.setText(f"Folder: <b>{self.photo_root}</b><br>Greška: {st}")
             return
@@ -230,6 +243,7 @@ class IndexingDialog(QDialog):
         self.s_info = QLabel()
         self.s_info.setWordWrap(True)
         lay.addWidget(self.s_info)
+        lay.addWidget(self._share_box("slides"))
         lay.addStretch(1)
         row = QHBoxLayout()
         self.s_now = QPushButton("Indeksiraj nove sada")
@@ -250,6 +264,11 @@ class IndexingDialog(QDialog):
             self.s_info.setText("Folder skeniranih preparata nije podešen (Podešavanja → Folder skeniranih preparata…).")
             self.s_now.setEnabled(False)
             self.s_again.setEnabled(False)
+            return
+        if self._mode("slides") == "follow":          # v0.53: never walk the scanner folder from here
+            known = self.index.known()
+            self._slides_done({"keys": {f for f, k in known.items() if k[1] != "missing"}, "seconds": 0.0,
+                               "todo": 0, "complete": True, "missing": 0, "follow": True})
             return
         self.s_info.setText(f"Folder: <b>{self.slide_root}</b><br>Brojim preparate u svim podfolderima…")
         self._pool.start(_SlideCountJob(self.slide_root, self._sig, self.index.known()))
@@ -275,7 +294,8 @@ class IndexingDialog(QDialog):
             f"Folder: <b>{self.slide_root}</b><br>"
             f"Poslednji put kada su svi preparati bili indeksirani: <b>{last_txt}</b> "
             f"(novi se traže na 2 min)<br><br>"
-            f"Preparata u folderu: <b>{len(found)}</b> (pronađeno za {res['seconds']:.1f} s)<br>"
+            + (f"Preparata u preuzetom indeksu: <b>{len(found)}</b><br>" if res.get("follow") else
+               f"Preparata u folderu: <b>{len(found)}</b> (pronađeno za {res['seconds']:.1f} s)<br>") +
             f"Indeksirano: <b>{done}</b> ({_pct(done, len(found))}), preostalo: <b>{waiting}</b>"
             f"{' (čita se u pozadini, najnoviji prvi)' if waiting else ' – ništa nije preskočeno'}<br>"
             + (f"Nalepnica nije mogla da se pročita (pokušava se ponovo): {st['failed']}<br>" if st["failed"] else "")
@@ -289,6 +309,9 @@ class IndexingDialog(QDialog):
 
 
     def _slides_now(self):
+        if self._mode("slides") == "follow" and self.sharing.ask_pass("slides"):
+            self._share_msg("slides", "Zatraženo je čitanje novih preparata od računara koji indeksira.")
+            return
         self.index_slides()
         self.s_info.setText(self.s_info.text() + "<br><br><i>Čitanje je pokrenuto u pozadini.</i>")
 
@@ -300,6 +323,464 @@ class IndexingDialog(QDialog):
                 "Sve nalepnice koje je OCR pročitao biće pročitane ponovo (ručno dodeljeni preparati ostaju).\n"
                 "To traje oko 1 s po preparatu i ide u pozadini. Nastaviti?") != QMessageBox.Yes:
             return
+        if self._mode("slides") == "follow" and self.sharing.ask_reread():
+            self._share_msg("slides", "Zatraženo je ponovno čitanje svih nalepnica od računara koji indeksira.")
+            return
         n = self.index.forget_ocr()
         self.index_slides()
         self.s_info.setText(f"Folder: <b>{self.slide_root}</b><br>{n} nalepnica će biti pročitano ponovo u pozadini.")
+
+    # ------------------------------------------------------------ indexing once, for every computer (v0.53)
+    def _mode(self, key: str) -> str:
+        return self.sharing.modes.get(key, "own") if self.sharing is not None else "own"
+
+    def _share_box(self, key: str) -> QWidget:
+        from PySide6.QtWidgets import QCheckBox, QGroupBox
+        from .. import indexshare as X
+        kind = X.KINDS[key]
+        box = QGroupBox("Indeksiranje za sve računare")
+        lay = QVBoxLayout(box)
+        info = QLabel()
+        info.setWordWrap(True)
+        lay.addWidget(info)
+        row = QHBoxLayout()
+        here = QCheckBox(f"Ovaj računar indeksira {kind.label} za sve računare")
+        here.setToolTip("Računar na kome je folder: indeksira ga sa svog diska i objavljuje indeks u deljenom "
+                        "folderu baze; ostali računari samo preuzimaju indeks.")
+        take = QPushButton(f"Preuzmi na ovaj računar ({X.TAKEOVER_DAYS} dana)")
+        take.setToolTip("Kada je računar koji indeksira isključen: ovaj računar privremeno indeksira umesto njega")
+        end = QPushButton("Završi preuzimanje")
+        for w in (here, take, end):
+            w.setVisible(self.can_admin and self.sharing is not None)
+        row.addWidget(here)
+        row.addStretch(1)
+        row.addWidget(take)
+        row.addWidget(end)
+        lay.addLayout(row)
+        self.__dict__.setdefault("_share", {})[key] = (info, here, take, end)
+        here.toggled.connect(lambda on, k=key: self._set_here(k, on))
+        take.clicked.connect(lambda _=False, k=key: self._take(k, True))
+        end.clicked.connect(lambda _=False, k=key: self._take(k, False))
+        self._refresh_share(key)
+        return box
+
+    def _refresh_share(self, key: str) -> None:
+        from .. import indexshare as X
+        widgets = getattr(self, "_share", {}).get(key)
+        if widgets is None:
+            return
+        info, here, take, end = widgets
+        kind = X.KINDS[key]
+        if self.sharing is None or self.db is None:
+            info.setText("Ovaj računar sam indeksira svoj folder.")
+            return
+        st = self.sharing
+        settings = st.win.settings
+        here.blockSignals(True)
+        here.setChecked(X._truthy(settings.value(kind.local_key, False)))
+        here.blockSignals(False)
+        t = X.takeover(self.db, kind)
+        take.setVisible(self.can_admin and (t is None or not X.same_host(t[0], X.hostname())))
+        end.setVisible(self.can_admin and t is not None)
+        m = st.modes.get(key, X.OWN)
+        stamp = st.stamps.get(key) or X.read_stamp(st.folder, kind)
+        lines = []
+        if m == X.PUBLISH:
+            holder = st.locks[key].holder()
+            lines.append(f"<b>Ovaj računar ({X.hostname()}) indeksira {kind.label} za sve računare</b> sa svog diska "
+                         f"(<b>{self.photo_root if key == 'photos' else self.slide_root}</b>) i objavljuje indeks u "
+                         f"<b>{st.folder}</b>.")
+            if holder:
+                lines.append("Indeksira ga Sinoptik bez prozora na ovom računaru (pokrenut sa Windowsom).")
+        elif m == X.FOLLOW:
+            lines.append(f"Ovaj računar ne prolazi kroz folder: preuzima indeks koji objavljuje računar "
+                         f"<b>{(stamp or {}).get('host', '?')}</b>.")
+        else:
+            lines.append("Nijedan računar još ne objavljuje indeks ovog foldera: ovaj računar indeksira sam, kao do "
+                         "sada.")
+        if t is not None:
+            lines.append(f"<span style='color:#8a4b00'>Privremeno indeksira računar <b>{t[0]}</b> do "
+                         f"{_when(t[1])}.</span>")
+        if stamp:
+            note, late = stamp_note(stamp, mine=m == X.PUBLISH)
+            pinfo = stamp.get("info") or {}
+            extra = f" Poslednji prolaz trajao {pinfo['seconds']:.1f} s." if pinfo.get("seconds") is not None else ""
+            ver = f" (Sinoptik {stamp.get('app')}, pravila {stamp.get('rules')})"
+            lines.append((f"<span style='color:#b00020'>{note}</span>" if late else note) + ver + "." + extra)
+        if st.errors.get(key):
+            lines.append(f"<span style='color:#b00020'>{st.errors[key]}</span>")
+        msg = getattr(self, "_msgs", {}).get(key)
+        if msg:
+            lines.append(f"<i>{msg}</i>")
+        info.setText("<br>".join(lines))
+
+    def _share_msg(self, key: str, text: str) -> None:
+        self.__dict__.setdefault("_msgs", {})[key] = text
+        self._refresh_share(key)
+
+    def _set_here(self, key: str, on: bool) -> None:
+        from .. import indexshare as X
+        if not self.can_admin or self.sharing is None:
+            return
+        X.set_this_pc_indexes(X.KINDS[key], self.sharing.win.settings, on)
+        self.sharing.tick()
+        self._refresh_share(key)
+        self._refresh_headless()
+
+    def _take(self, key: str, on: bool) -> None:
+        from .. import indexshare as X
+        if not self.can_admin or self.db is None:
+            return
+        if on and QMessageBox.question(
+                self, self.windowTitle(),
+                f"Ovaj računar ({X.hostname()}) će {X.TAKEOVER_DAYS} dana indeksirati {X.KINDS[key].label} umesto "
+                "računara koji to inače radi. Za to vreme taj računar ne objavljuje indeks. Nastaviti?"
+        ) != QMessageBox.Yes:
+            return
+        X.set_takeover(self.db, X.KINDS[key], X.hostname() if on else None)
+        self.sharing.tick()
+        self._refresh_share(key)
+        self._refresh_headless()
+
+    def _headless_row(self) -> QHBoxLayout:
+        row = QHBoxLayout()
+        self.h_info = QLabel()
+        self.h_info.setWordWrap(True)
+        self.h_btn = QPushButton()
+        self.h_btn.clicked.connect(self._toggle_headless)
+        row.addWidget(self.h_info, 1)
+        row.addWidget(self.h_btn)
+        self._refresh_headless()
+        return row
+
+    def _refresh_headless(self) -> None:
+        from .. import indexshare as X
+        if not hasattr(self, "h_btn"):
+            return
+        publishes = self.sharing is not None and "publish" in self.sharing.modes.values()
+        on = X.startup_file().exists()
+        self.h_btn.setText("Ne pokreći sa Windowsom" if on else "Indeksiraj i bez prijave (sa Windowsom)")
+        self.h_btn.setToolTip("Sinoptik bez prozora indeksira i kada niko nije prijavljen u program; pokreće se "
+                              "kada se Windows pokrene (fascikla Startup).")
+        self.h_btn.setVisible(self.can_admin and (publishes or on))
+        self.h_info.setText("Indeksiranje bez prozora: <b>pokreće se sa Windowsom</b>" if on and self.can_admin
+                            else "")
+
+    def _toggle_headless(self) -> None:
+        from .. import indexshare as X
+        if not self.can_admin:
+            return
+        try:
+            if X.startup_file().exists():
+                X.remove_startup()
+                X.stop_file().write_text("stop", encoding="utf-8")
+            else:
+                X.install_startup()
+                X.start_headless()
+        except OSError as e:
+            QMessageBox.warning(self, self.windowTitle(), str(e))
+        self._refresh_headless()
+
+
+# ---------------------------------------------------------------- indexing once, for every computer (v0.53)
+class _ShareSignals(QObject):
+    fetched = Signal(str, object, object)     # kind, path of the checked copy, stamp
+    published = Signal(str, object)           # kind, stamp (dict) or error text
+    failed = Signal(str, str)                 # kind, message
+
+
+class _FetchJob(QRunnable):
+    def __init__(self, follower, stamp, sig):
+        super().__init__()
+        self.follower, self.stamp, self.sig = follower, stamp, sig
+
+    def run(self):
+        try:
+            self.sig.fetched.emit(self.follower.kind.key, self.follower.fetch(self.stamp), self.stamp)
+        except Exception as e:                       # a share that went away: try again at the next look
+            self.sig.failed.emit(self.follower.kind.key, str(e))
+
+
+class _PublishJob(QRunnable):
+    """A photo pass (photos only) and publishing, in a worker: nothing here touches the main window."""
+
+    def __init__(self, kind, root, share_root, folder, sig, info=None, photo_pass=False, publish=True):
+        super().__init__()
+        self.kind, self.root, self.share_root, self.folder, self.sig = kind, root, share_root, folder, sig
+        self.info, self.photo_pass, self.publish = info or {}, photo_pass, publish
+
+    def run(self):
+        from .. import indexshare as X
+        try:
+            info = dict(self.info)
+            if self.photo_pass:
+                idx = P.FolderIndex.for_root(self.root)
+                idx.build()
+                st = idx.stats()
+                info.update(seconds=round(st["seconds"], 2), folders=st["dirs"], photos=st["found"],
+                            cases=st["cases"], pending=st["pending"], unreadable=len(st["unreadable"]))
+            if not self.publish:                      # another computer publishes: only this one's own index
+                self.sig.published.emit(self.kind.key, {"changed": True, "local": True, "info": info})
+                return
+            stamp = X.publish(None, self.kind, self.share_root, info, folder=self.folder, bump=False)
+            self.sig.published.emit(self.kind.key, stamp)
+        except Exception as e:
+            self.sig.published.emit(self.kind.key, f"{type(e).__name__}: {e}")
+
+
+def stamp_note(stamp: dict | None, mine: bool = False) -> tuple[str, bool]:
+    """('Indeks: GROSSING-PC, objavljen 27.11.2026. u 10:42, proveren u 10:44', late?) for the panels."""
+    if not stamp:
+        return "", False
+    try:
+        pub = datetime.fromisoformat(stamp.get("published_at") or stamp.get("checked_at"))
+        chk = datetime.fromisoformat(stamp.get("checked_at") or stamp.get("published_at"))
+    except (TypeError, ValueError):
+        return "", False
+    from .. import indexshare as X
+    late = (datetime.now() - chk).total_seconds() > X.QUIET_SECONDS
+    who = "ovaj računar" if mine else stamp.get("host", "?")
+    text = f"Indeks: {who}, promenjen {_when(pub)}"
+    if chk.date() == pub.date() and chk >= pub:
+        text += f", proveren u {chk:%H:%M}"
+    elif chk >= pub:
+        text += f", proveren {_when(chk)}"
+    if late and not mine:
+        text += f" – računar {stamp.get('host', '?')} se ne javlja; prikazuje se poslednji indeks"
+    return text, late
+
+
+class IndexSharing(QObject):
+    """The open program's part of indexing once (indexshare.py). Every 15 seconds, per kind (photos, slides):
+    PUBLISH – this computer indexes for all: photo passes every 2 minutes, slide labels by the main window's
+              own pass (as before), each followed by publishing; when the program without a window
+              (--indeksiranje) already indexes on this computer, only shows what it writes;
+    FOLLOW  – looks at the published stamp and takes a new copy when there is one; never walks the folder;
+    OWN     – as before v0.53.
+    `win` is the main window: _photo_root(), _slide_root(), slide_index, slide_panel, photo_panel,
+    refresh_photos(), index_slides(), db, settings."""
+
+    changed = Signal(str)                        # kind key: its index file changed (panels were reloaded)
+
+    def __init__(self, win, interval_ms: int = 15_000, start: bool = True):
+        super().__init__(win)
+        from .. import indexshare as X
+        self.X, self.win = X, win
+        self.folder = X.publish_dir(win.db)
+        self.locks = {k: X.IndexLock(kind, "program") for k, kind in X.KINDS.items()}
+        self.followers = {k: X.Follower(kind, self.folder) for k, kind in X.KINDS.items()}
+        self.modes = {k: X.OWN for k in X.KINDS}
+        self.last_pass = {k: 0.0 for k in X.KINDS}
+        self.stamps: dict[str, dict | None] = {k: None for k in X.KINDS}
+        self.errors: dict[str, str] = {}
+        self._busy: set[str] = set()
+        self._pending: dict[str, tuple] = {}        # kind -> (copy, stamp) waiting to be put in place
+        self._local_mtime: dict[str, float] = {}
+        self._pool = QThreadPool(self)
+        self._pool.setMaxThreadCount(2)
+        self._sig = _ShareSignals()
+        self._sig.fetched.connect(self._fetched)
+        self._sig.failed.connect(self._failed)
+        self._sig.published.connect(self._published)
+        from PySide6.QtCore import QTimer
+        self.timer = QTimer(self, interval=interval_ms)
+        self.timer.timeout.connect(self.tick)
+        if start:
+            self.timer.start()
+            QTimer.singleShot(1500, self.tick)
+
+    # ------------------------------------------------------------ what the main window asks
+    def root(self, key: str) -> str | None:
+        return self.win._photo_root() if key == "photos" else self.win._slide_root()
+
+    def may_index_slides(self) -> bool:
+        """The main window's own slide pass runs only when this computer indexes for itself (as before) or for
+        everybody and the program without a window is not doing it."""
+        m = self.modes["slides"]
+        return m == self.X.OWN or (m == self.X.PUBLISH and self.locks["slides"].acquire())
+
+    def slide_pass_done(self, n: int) -> None:
+        if self.modes["slides"] == self.X.PUBLISH and self.locks["slides"].held:
+            try:
+                self.win.slide_index.sync_manual()          # assignments made on other computers go along
+            except Exception:
+                pass
+            c = self.win.slide_index.counts()
+            self._publish("slides", {"read": n, "slides": c["indexed"], "ocr": c["ocr"], "manual": c["manual"],
+                                     "unread": c["unread"]})
+
+    def ask_pass(self, key: str) -> bool:
+        """'Index again now' on a computer that does not index: asks the indexing computer. True when asked."""
+        if self.modes[key] != self.X.FOLLOW:
+            return False
+        self.X.request(self.win.db, self.X.REQUEST_KEY.format(key))
+        return True
+
+    def ask_reread(self) -> bool:
+        if self.modes["slides"] != self.X.FOLLOW:
+            return False
+        self.X.request(self.win.db, self.X.REREAD_KEY)
+        return True
+
+    # ------------------------------------------------------------ the 15 second look
+    def tick(self) -> None:
+        X, db = self.X, self.win.db
+        for key, kind in X.KINDS.items():
+            root = self.root(key)
+            try:
+                m = X.mode(db, kind, self.win.settings, root)
+            except Exception:
+                m = self.modes[key]
+            if m != self.modes[key] and m != X.PUBLISH:
+                self.locks[key].release()
+            self.modes[key] = m
+            if key == "photos" and root:
+                P.FolderIndex.for_root(root).passive = m != X.OWN
+            if m == X.FOLLOW:
+                self.stamps[key] = self.followers[key].stamp or X.read_stamp(self.folder, kind)
+                if key in self._pending:
+                    self._install(key, *self._pending.pop(key))
+                    continue
+                stamp = self.followers[key].check()
+                if stamp is not None and key not in self._busy:
+                    self._busy.add(key)
+                    self._pool.start(_FetchJob(self.followers[key], stamp, self._sig))
+                elif self.followers[key].stamp:
+                    self.stamps[key] = self.followers[key].stamp
+            elif m == X.PUBLISH:
+                self.stamps[key] = X.read_stamp(self.folder, kind)
+                if not self.locks[key].acquire():
+                    self._watch_local(key)                    # the program without a window indexes here
+                    continue
+                if key == "slides":
+                    if X.take_request(db, self.win.settings, X.REREAD_KEY):
+                        self.win.slide_index.forget_ocr()
+                        self.win.index_slides()
+                    elif X.take_request(db, self.win.settings, X.REQUEST_KEY.format(key)):
+                        self.win.index_slides()
+                    elif not self.stamps[key] or not X.same_host(self.stamps[key].get("host"), X.hostname()):
+                        self._publish(key, {})            # first publishing from this computer
+                    continue
+                asked = X.take_request(db, self.win.settings, X.REQUEST_KEY.format(key))
+                if (asked or time.time() - self.last_pass[key] >= X.PASS_SECONDS) and key not in self._busy:
+                    self.last_pass[key] = time.time()
+                    self._publish(key, {}, photo_pass=True)
+        self.update_notes()
+
+    def _publish(self, key: str, info: dict, photo_pass: bool = False) -> None:
+        X = self.X
+        if key in self._busy:
+            return
+        other = None if X.takeover(self.win.db, X.KINDS[key]) else X.another_publisher(self.folder, X.KINDS[key])
+        if other and not photo_pass:
+            self.errors[key] = f"I računar {other} objavljuje ovaj indeks; ovaj računar ne objavljuje"
+            return
+        self._busy.add(key)
+        self._pool.start(_PublishJob(X.KINDS[key], self.root(key), X.shared_root(self.win.db, X.KINDS[key]),
+                                     self.folder, self._sig, info, photo_pass, publish=not other))
+
+    def _watch_local(self, key: str) -> None:
+        """This computer's index file changed (written by the program without a window): show it."""
+        from .. import localindex
+        try:
+            mt = os.stat(localindex.index_path(self.X.KINDS[key].file)).st_mtime
+        except OSError:
+            return
+        if self._local_mtime.get(key) == mt:
+            return
+        first = key not in self._local_mtime
+        self._local_mtime[key] = mt
+        if not first:
+            self._reload(key)
+
+    def _reload(self, key: str) -> None:
+        if key == "photos":
+            root = self.root(key)
+            if root:
+                P.FolderIndex.for_root(root).reload()
+            self.win.refresh_photos()
+        else:
+            self.win.slide_panel.reload()
+        self.changed.emit(key)
+
+    # ------------------------------------------------------------ results of the workers
+    def _fetched(self, key: str, path, stamp) -> None:
+        self._busy.discard(key)
+        if self.modes[key] == self.X.FOLLOW:
+            self._install(key, path, stamp)
+
+    def _install(self, key: str, path, stamp) -> None:
+        from .. import localindex
+        fol = self.followers[key]
+        try:
+            if key == "photos":
+                root = self.root(key)
+                idx = P.FolderIndex.for_root(root) if root else None
+                if idx is not None and not idx._build_lock.acquire(blocking=False):
+                    self._pending[key] = (path, stamp)        # a lookup is reading it: next time
+                    return
+                try:
+                    fol.install(path, stamp, root=root)
+                finally:
+                    if idx is not None:
+                        idx._build_lock.release()
+            else:
+                index = self.win.slide_index
+                index.conn.close()
+                try:
+                    fol.install(path, stamp)
+                finally:
+                    index.reopen(localindex.connect(localindex.SLIDES))
+        except OSError as e:
+            self._pending[key] = (path, stamp)
+            self.errors[key] = f"Novi indeks još nije stavljen na mesto ({e})"
+            return
+        self.errors.pop(key, None)
+        self.stamps[key] = stamp
+        self._reload(key)
+        self.update_notes()
+
+    def _failed(self, key: str, msg: str) -> None:
+        self._busy.discard(key)
+        self.errors[key] = msg
+
+    def _published(self, key: str, stamp) -> None:
+        self._busy.discard(key)
+        if isinstance(stamp, str):
+            self.errors[key] = stamp
+        elif stamp.get("local"):
+            other = self.X.another_publisher(self.folder, self.X.KINDS[key])
+            self.errors[key] = f"I računar {other} objavljuje ovaj indeks; ovaj računar ne objavljuje"
+            if key == "photos":
+                self._reload(key)
+        else:
+            self.errors.pop(key, None)
+            self.stamps[key] = stamp
+            if stamp.get("changed"):
+                self.X.bump(self.win.db, self.X.KINDS[key])
+            if key == "photos":
+                self._reload(key)
+        self.update_notes()
+
+    # ------------------------------------------------------------ the line under the panels
+    def note(self, key: str) -> tuple[str, bool]:
+        m = self.modes[key]
+        if m == self.X.OWN:
+            return "", False
+        text, late = stamp_note(self.stamps.get(key), mine=m == self.X.PUBLISH)
+        if m == self.X.PUBLISH and not text:
+            text = "Indeks: ovaj računar indeksira za sve računare"
+        if self.errors.get(key):
+            return (text + " · " if text else "") + self.errors[key], True
+        return text, late
+
+    def update_notes(self) -> None:
+        for key, panel in (("photos", getattr(self.win, "photo_panel", None)),
+                           ("slides", getattr(self.win, "slide_panel", None))):
+            if panel is not None and hasattr(panel, "set_index_note"):
+                panel.set_index_note(*self.note(key))
+
+    def stop(self) -> None:
+        self.timer.stop()
+        for lock in self.locks.values():
+            lock.release()

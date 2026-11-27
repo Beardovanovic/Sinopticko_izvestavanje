@@ -220,6 +220,10 @@ CREATE TABLE IF NOT EXISTS photo_file (
     seen_at  REAL
 );
 CREATE TABLE IF NOT EXISTS photo_meta (key TEXT PRIMARY KEY, value TEXT);
+CREATE TABLE IF NOT EXISTS photo_folder (    -- v0.53: folders named for a case, so a copy of the index needs no walk
+    rel      TEXT PRIMARY KEY,
+    keys     TEXT
+);
 """
 NAME_RULES = "3"                      # v0.42.3: number anywhere in the name; a change re-works every photo's name
 BATCH = 500                           # rows written at a time: an interrupted pass keeps what it has done
@@ -297,6 +301,9 @@ class FolderIndex:
         self.counts = {"indexed": 0, "pending": 0, "missing": 0, "worked": 0}
         self._build_lock = threading.Lock()
         self._data_lock = threading.Lock()       # not the class lock: for_root holds that while making one
+        # v0.53: True when another computer (or this computer's indexing loop) keeps the index file up to date;
+        # looking up a case then never starts a pass of its own
+        self.passive = False
         self._loaded = self._load()
 
     @classmethod
@@ -325,9 +332,19 @@ class FolderIndex:
             rows = conn.execute("SELECT rel, keys, note, guess, state FROM photo_file "
                                 "WHERE state != 'missing'").fetchall()
             missing = conn.execute("SELECT COUNT(*) FROM photo_file WHERE state = 'missing'").fetchone()[0]
+            dirs = conn.execute("SELECT rel, keys FROM photo_folder").fetchall()
+            last = conn.execute("SELECT value FROM photo_meta WHERE key = 'last_pass'").fetchone()
             conn.close()
         except Exception:
             return False
+        folders: dict[CaseKey, list[Path]] = {}
+        for rel, keys in dirs:
+            for k in _keys_parse(keys):
+                folders.setdefault(k, []).append(Path(os.path.join(self.root, *rel.split("/"))))
+        try:
+            self.last_pass = float(last[0]) if last else 0.0
+        except ValueError:
+            self.last_pass = 0.0
         files: dict[CaseKey, list[Path]] = {}
         guess, notes, unmatched = set(), {}, {}
         for rel, keys, note, g, state in rows:
@@ -345,7 +362,17 @@ class FolderIndex:
         with self._data_lock:
             self.files, self.year_guess, self.notes, self.unmatched = files, guess, notes, unmatched
             self.counts["indexed"], self.counts["missing"] = len(rows), missing
+            if folders or not self.built:
+                self.folders = folders
         return bool(rows)
+
+    def reload(self) -> bool:
+        """Takes what the index file holds now (a copy published by the indexing computer was put in its
+        place, or this computer's indexing loop wrote it). Never walks the folder."""
+        with self._build_lock:
+            self._loaded = self._load()
+            self.built = time.time()
+        return self._loaded
 
     # ------------------------------------------------------------ listing the folders
     def _list(self, d: str, cache: dict) -> list[tuple] | None:
@@ -386,6 +413,7 @@ class FolderIndex:
     def _build(self, progress, stop) -> None:
         start = time.time()
         found: dict[CaseKey, list[Path]] = {}
+        found_rel: list[tuple[str, str]] = []     # (rel, keys) of folders named for a case (v0.53)
         seen: dict[str, tuple] = {}               # rel -> (path, mtime, size, created)
         failed: list[str] = []                    # rel of folders that could not be listed
         listing: dict = {}                       # kept for the call below (the listing is never cached)
@@ -407,8 +435,11 @@ class FolderIndex:
                     if born and not _first_visit(path, visited):
                         continue                               # a link back to a folder already walked
                     visited.add(os.path.normcase(os.path.normpath(path)))
-                    for k in name_keys(name):
+                    keys = name_keys(name)
+                    for k in keys:
                         found.setdefault(k, []).append(Path(path))
+                    if keys:
+                        found_rel.append((r, _keys_text(keys)))
                     if depth < MAX_WALK_DEPTH:
                         walk(path, r, depth + 1)
                 else:
@@ -457,13 +488,18 @@ class FolderIndex:
             with conn:
                 conn.executemany("UPDATE photo_file SET state = ? WHERE rel = ?", restore)
                 conn.executemany("UPDATE photo_file SET state = 'missing' WHERE rel = ?", [(r,) for r in gone])
+                if not failed:                           # a folder that could not be listed keeps what was known
+                    conn.execute("DELETE FROM photo_folder")
+                conn.executemany("INSERT OR REPLACE INTO photo_folder VALUES (?, ?)", found_rel)
                 conn.execute("INSERT OR REPLACE INTO photo_meta VALUES ('root', ?)", (self.root,))
                 conn.execute("INSERT OR REPLACE INTO photo_meta VALUES ('last_pass', ?)", (str(time.time()),))
         finally:
             conn.close()
         self._load()
         with self._data_lock:
-            self.folders, self.built = found, time.time()
+            if not failed:
+                self.folders = found
+            self.built = time.time()
             self.seconds, self.dirs = time.time() - start, listed[0]
             self.counts["pending"], self.counts["worked"] = len(todo) - worked, worked
 
@@ -499,7 +535,9 @@ class FolderIndex:
         """(case folders, photo files) for a case. When the index is old a new pass runs first (in the photo
         panel's own thread); only the very first pass after the program starts runs in the background when the
         index file already knows photos, so they are shown at once."""
-        if time.time() - self.built > max_age:
+        if self.passive:
+            pass                                 # kept up to date from outside (v0.53)
+        elif time.time() - self.built > max_age:
             if self._loaded and not self.built:
                 self.build_in_background()
             else:

@@ -528,6 +528,8 @@ class MainWindow(QMainWindow):
         self._index_timer = QTimer(self, interval=120_000)     # new scans are picked up every 2 minutes
         self._index_timer.timeout.connect(self.index_slides)
         self._index_timer.start()
+        from .indexing import IndexSharing           # v0.53: photos and slides indexed once, for every PC
+        self.index_sharing = IndexSharing(self)
         QTimer.singleShot(3000, self.index_slides)
         sbox = QWidget()
         sl = QVBoxLayout(sbox)
@@ -1588,7 +1590,8 @@ class MainWindow(QMainWindow):
 
     def _photo_root(self) -> str | None:
         """Folder on this computer (if set) wins over the department folder in the shared database."""
-        return self.settings.value(photo_files.SETTING_KEY, "") or self.db.setting(photo_files.SETTING_KEY)
+        from ..indexshare import local_path            # v0.53: a folder of this very PC is read from its disk
+        return local_path(self.settings.value(photo_files.SETTING_KEY, "") or self.db.setting(photo_files.SETTING_KEY))
 
     def choose_photo_folder(self):
         if not self._settings_allowed():
@@ -1616,7 +1619,8 @@ class MainWindow(QMainWindow):
 
     def _slide_root(self) -> str | None:
         """Folder on this computer (if set) wins over the department folder in the shared database."""
-        return self.settings.value(slide_files.SETTING_KEY, "") or self.db.setting(slide_files.SETTING_KEY)
+        from ..indexshare import local_path
+        return local_path(self.settings.value(slide_files.SETTING_KEY, "") or self.db.setting(slide_files.SETTING_KEY))
 
     def choose_slide_folder(self):
         if not self._settings_allowed():
@@ -1644,6 +1648,9 @@ class MainWindow(QMainWindow):
         root = self._slide_root()
         if not root or self._index_busy:
             return
+        sharing = getattr(self, "index_sharing", None)
+        if sharing is not None and not sharing.may_index_slides():
+            return                                       # v0.53: another PC (or Sinoptik without a window) reads them
         self._index_busy = True
         self._index_pool.start(IndexJob(root, self.slide_index.known(), self._index_sig))
 
@@ -1661,6 +1668,8 @@ class MainWindow(QMainWindow):
 
     def _slide_index_done(self, n, err):
         self._index_busy = False
+        if not err and getattr(self, "index_sharing", None) is not None:
+            self.index_sharing.slide_pass_done(n)           # v0.53: publish for the other PCs
         if not err and n < 200:                # nothing left to read: everything in the folder is indexed
             try:
                 self.db.set_setting(slide_files.DONE_KEY, datetime.now().isoformat(timespec="seconds"))
@@ -1675,7 +1684,8 @@ class MainWindow(QMainWindow):
         from .indexing import IndexingDialog
         IndexingDialog(self._photo_root(), self._slide_root(), self.slide_index, self.index_slides,
                        db=self.db, tab=tab, parent=self,
-                       can_reread=self.shows("reread_labels")).exec()
+                       can_reread=self.shows("reread_labels"),
+                       sharing=getattr(self, "index_sharing", None), can_admin=self.shows("folders")).exec()
         self.slide_panel.reload()
         self.refresh_photos()
 

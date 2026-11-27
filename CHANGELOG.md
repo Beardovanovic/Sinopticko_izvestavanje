@@ -8,6 +8,31 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.53.0 — Indeksiranje jednom, na računaru gde su fajlovi (2026-11-27)
+
+- **Fotografije indeksira samo računar makroskopije** (na kome je deljeni folder fotografija), a **preparate i
+  nalepnice samo računar sa skenovima** (Storage). Taj računar čita folder sa svog diska (deljeni folder
+  `\\RAČUNAR\Folder` prepoznaje kao svoj i čita ga lokalno), radi OCR nalepnica i posle svakog prolaza (na 2 min)
+  objavljuje indeks u deljenom folderu baze, u podfolderu `indeksi` (`fotografije.db`, `preparati.db` i mali
+  `.json` sa verzijom, pravilima, vremenom i kontrolnim zbirom). Upis je atomski: prvo pod privremenim imenom,
+  pa preimenovanje.
+- **Ostali računari više ne prolaze kroz foldere**: na 15 s pogledaju samo datum objavljenog indeksa i, kada je
+  novi, preuzmu kopiju, provere kontrolni zbir i koriste je. Ispod fotografija i preparata piše čiji je indeks
+  i od kada; ako se računar koji indeksira ne javlja 30 min, to piše crveno, a radi se sa poslednjim indeksom.
+- **Ručna dodela preparata** ostaje u zajedničkoj bazi kao do sada i uvek pobeđuje OCR; računar koji indeksira
+  je uzima pri svakom prolazu, ostali posle svake nove kopije.
+- **Fotografije/Sken → Indeksiranje za sve računare** (administrator): „Ovaj računar indeksira … za sve
+  računare” (dok se ne uvedu radna mesta), „Preuzmi na ovaj računar (7 dana)” kada je računar koji indeksira
+  isključen, „Završi preuzimanje”. Dugmad „Indeksiraj ponovo” i „Pročitaj ponovo sve nalepnice” na drugim
+  računarima šalju zahtev računaru koji indeksira.
+- **Indeksiranje bez prijave**: `Sinoptik.exe --indeksiranje` radi bez prozora i bez prijavljenog korisnika;
+  dugme „Indeksiraj i bez prijave (sa Windowsom)” ga pokreće i stavlja u Startup. Otvoren program i program bez
+  prozora nikada ne indeksiraju istovremeno na istom računaru. Zapis rada je u `C:\ProgramData\Sinoptik\sinoptik.log`.
+- **Ništa se ne kvari pre podešavanja**: računar koji ne indeksira, a nema objavljenog indeksa za svoj folder,
+  radi tačno kao do sada. „Uvezi kopiju indeksa…” (USB) ostaje. Sva pravila ostaju: svi podfolderi do dna, broj
+  slučaja bilo gde u imenu, ponovno čitanje po verziji pravila, obaveštenje o kalupima koji nedostaju.
+- Bez promene šeme baze (samo nova podešavanja u tabeli podešavanja).
+
 ## v0.50.0 — Predlog teksta iz potpisanih izveštaja (2026-11-27)
 
 - **✎ Predlog…** pored polja Opis u Makroskopskom opisu i pored novog polja Mikroskopski opis: predlog teksta
