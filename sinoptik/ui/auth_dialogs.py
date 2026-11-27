@@ -148,13 +148,14 @@ def confirm_password(parent, users: Users, user: User, purpose: str) -> bool:
             QMessageBox.warning(parent, "Elektronski potpis", str(e))
 
 
-def sign_in(users: Users, db, parent=None) -> User | None:
+def sign_in(users: Users, db, parent=None, windows: bool = True) -> User | None:
     """Start-up: first administrator, then Windows sign-in (if allowed), else the sign-in dialog;
-    a password that must be changed is changed before the program opens."""
+    a password that must be changed is changed before the program opens. windows=False: the sign-in dialog
+    (v0.52: after the workplace of the PC refused the Windows account's level)."""
     if users.count() == 0:
         d = FirstAdminDialog(users, parent)
         return d.user if d.exec() else None
-    if db.setting("windows_signin", "1") == "1":
+    if windows and db.setting("windows_signin", "1") == "1":
         u = users.windows_signin()
         if u:
             return u

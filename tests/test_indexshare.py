@@ -384,3 +384,21 @@ def test_workplace_roles_name_the_only_indexer(db, tmp_path, monkeypatch):
     assert X.mode(db, X.PHOTOS, ticked, str(root)) == X.FOLLOW                # a tick never makes a 2nd one
     assert X.mode(db, X.PHOTOS, Settings(), str(root), host="gross") == X.PUBLISH
     assert X.mode(db, X.PHOTOS, Settings(), str(tmp_path / "drugi")) == X.OWN
+
+
+def test_real_workplace_roles(db, tmp_path, monkeypatch):
+    from sinoptik import workplace
+    _pc(monkeypatch, tmp_path, "PATOLOG-1")
+    root, slides_root = tmp_path / "foto", tmp_path / "skener"
+    _photos(root)
+    db.set_setting(P.SETTING_KEY, str(root))
+    db.set_setting(S.SETTING_KEY, str(slides_root))
+    assert X.named_indexer(db, X.PHOTOS) is None and X.mode(db, X.PHOTOS, Settings(), str(root)) == X.OWN
+    workplace.set_role(db.conn, "GROSS", workplace.GROSSING)
+    workplace.set_role(db.conn, "STORAGE", workplace.STORAGE)
+    assert X.named_indexer(db, X.PHOTOS) == "GROSS" and X.named_indexer(db, X.SLIDES) == "STORAGE"
+    assert X.mode(db, X.PHOTOS, Settings(**{X.PHOTOS.local_key: True}), str(root)) == X.FOLLOW
+    assert X.mode(db, X.SLIDES, Settings(), str(slides_root)) == X.FOLLOW
+    assert X.mode(db, X.PHOTOS, Settings(), str(root), host="GROSS") == X.PUBLISH
+    assert X.mode(db, X.SLIDES, Settings(), str(slides_root), host="STORAGE") == X.PUBLISH
+    assert X.mode(db, X.SLIDES, Settings(), str(slides_root), host="GROSS") == X.FOLLOW

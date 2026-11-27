@@ -42,6 +42,15 @@ from .lab_results import IhcAddendumDialog
 from .lab_window import DB_AWAY, PlainDialog, ResultDialog
 
 REFRESH_MS = 20_000
+
+
+def _refresh_ms(db) -> int:
+    """v0.52: the shared live-refresh interval (Administrator, 15 s by default)."""
+    from .. import live
+    try:
+        return live.interval_seconds(db) * 1000
+    except Exception:  # noqa: BLE001 - a test double without settings
+        return REFRESH_MS
 PRINTER_KEYS = {"imuno": "lab_printer_imuno", "histo": "lab_printer_histo"}    # db.setting and QSettings
 IN_LAB = {"imuno": "u Imunolabu", "histo": "u Histolabu"}
 STATE_COLOR = {"proposed": "#8a4b00", "ordered": "#5c5200", "working": "#1f5fbf", "done": "#1e7b34",
@@ -667,7 +676,7 @@ class LabOrderPanel(QFrame):
         self._build()
         self._load_services()
         self._service_changed()
-        self._timer = QTimer(self, interval=REFRESH_MS)
+        self._timer = QTimer(self, interval=_refresh_ms(self.db))
         self._timer.timeout.connect(self.refresh)
         self._timer.start()
 
@@ -1440,7 +1449,7 @@ class LabOverviewDialog(PlainDialog):
         close.clicked.connect(self.reject)
         row.addWidget(close)
         lay.addLayout(row)
-        self._timer = QTimer(self, interval=REFRESH_MS)
+        self._timer = QTimer(self, interval=_refresh_ms(self.db))
         self._timer.timeout.connect(self.reload)
         self._timer.start()
         self.reload(force=True)

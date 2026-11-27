@@ -100,7 +100,9 @@ UI_OPTIONS = {
     "suggest": ("edit",),
     "wording": ("edit", "gross_only"),      # v0.50: „Predlog…” next to Makroskopski / Mikroskopski opis
     "wording_model": ("edit", "gross_only"),  # „Prepiši mojim stilom”, once the administrator has set the model up
-    "wording_settings": ("settings",),        # learning, MKB-10 list, the model – administrator only (Bojan, 27 Nov)
+    "wording_settings": ("settings",),
+    "dictation_train": ("gross",),            # v0.51: „Treniraj…” next to the dictation – everyone who dictates
+    "dictation_learning": ("settings",),      # „Učenje diktata…”: recording, schedule, models – administrator only        # learning, MKB-10 list, the model – administrator only (Bojan, 27 Nov)
     "report_view": ("edit",),                 # „Prikaz u izveštaju ▾”
     "frozen": ("edit", "gross_only"),         # the „Ex tempore” box (v0.48: the technician marks a new case too)
     "et_second_number": ("edit", "gross_only"),   # „Dodeli broj za redovnu obradu…” – whoever starts a new case
@@ -128,14 +130,23 @@ UI_OPTIONS = {
     "lab_staining": ("lab_work",),            # „Na bojenju…”: a tick per antibody of an IHC card in „U radu” (v0.49)
     # report form (v0.49)
     "ihc_results": ("lab_order", "lab_propose"),   # the section „Imunohistohemija”: rows of the ordered antibodies
+    # workplace role of the PC (v0.52): parts a workplace may leave out (workplace.ROLE_OPTIONS)
+    "dictation": ("gross",),                  # „🎤 Diktiraj” / „▶ Reprodukuj” above the long text fields
+    "photos": ("read", "gross"),              # the grossing photos of the open case
+    "slides": ("read",),                      # the scanned slides of the open case
+    "indexing": ("read", "gross"),            # „Fotografije/Sken ▾”
+    "lab_grossing": ("gross",),               # „Makroskopija…” on the technician's board
+    "workplaces": ("manage",),                # Podešavanja → „Radna mesta računara…”
 }
 
 
 def ui_visible(user: User | None, option: str) -> bool:
-    """Whether the option is shown to the user at all (UI_OPTIONS). No users (tests, single-user use): all."""
+    """Whether the option is shown to the user at all (UI_OPTIONS), on this PC (v0.52: the workplace role of the
+    PC must offer it too, workplace.allows). No users (tests, single-user use): all."""
     if user is None:
         return True
-    return any(user.can(p) for p in UI_OPTIONS[option])
+    from . import workplace
+    return any(user.can(p) for p in UI_OPTIONS[option]) and workplace.allows(option, user)
 
 
 LABEL_PRINT_REFUSED = "Nalepnice kasetica i pločica i kod slučaja štampa samo laboratorijski tehničar (ili administrator)."

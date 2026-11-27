@@ -22,7 +22,8 @@ git switch -c moja-grana origin/release/v0.5
 - **Ručna dodela preparata** ostaje u zajedničkoj bazi kao do sada i uvek pobeđuje OCR; računar koji indeksira
   je uzima pri svakom prolazu, ostali posle svake nove kopije.
 - **Fotografije/Sken → Indeksiranje za sve računare** (administrator): „Ovaj računar indeksira … za sve
-  računare” (dok se ne uvedu radna mesta), „Preuzmi na ovaj računar (7 dana)” kada je računar koji indeksira
+  računare” (samo dok nijedan računar nema radno mesto „Makroskopija (sto za uzorkovanje)” odnosno „Skladište preparata”; radno mesto
+  uvek odlučuje i nikada ne objavljuju dva računara), „Preuzmi na ovaj računar (7 dana)” kada je računar koji indeksira
   isključen, „Završi preuzimanje”. Dugmad „Indeksiraj ponovo” i „Pročitaj ponovo sve nalepnice” na drugim
   računarima šalju zahtev računaru koji indeksira.
 - **Indeksiranje bez prijave**: `Sinoptik.exe --indeksiranje` radi bez prozora i bez prijavljenog korisnika;
@@ -32,6 +33,60 @@ git switch -c moja-grana origin/release/v0.5
   radi tačno kao do sada. „Uvezi kopiju indeksa…” (USB) ostaje. Sva pravila ostaju: svi podfolderi do dna, broj
   slučaja bilo gde u imenu, ponovno čitanje po verziji pravila, obaveštenje o kalupima koji nedostaju.
 - Bez promene šeme baze (samo nova podešavanja u tabeli podešavanja).
+
+## v0.52.0 — Radno mesto svakog računara i osvežavanje uživo na 15 s (2026-11-27)
+
+- **Radno mesto računara** (Bojan, 27.11.2026): administrator svakom računaru dodeljuje jedno radno mesto u
+  **Podešavanja → Radna mesta računara…**: Makroskopija (sto za uzorkovanje), Makroskop (tabla laboratorije i
+  nalepnice), Patolog, Ostali računar laboratorije, Skladište preparata, Jak računar (obuka, model za tekst).
+  Uloga se čuva u zajedničkoj bazi po imenu računara, pa ostaje i posle ponovne instalacije.
+- **Nivo naloga i radno mesto zajedno**: korisnik vidi opciju samo ako je dozvoljavaju i njegov nivo i radno
+  mesto računara. Računar bez uloge radi kao do sada; administrator vidi sve na svakom računaru.
+  - Makroskopija: novi slučaj, makroskopski opis (samo taj prikaz), diktiranje, predlog teksta, ex tempore,
+    nalepnice i kod slučaja, štampa, fotografije. Tehničar se ovde otvara pravo u prozor Makroskopija.
+  - Makroskop: tabla laboratorije i „Makroskopija…“ za nalepnice i kod slučaja (bez diktiranja).
+  - Patolog: izveštavanje, imunohistohemija, predlog teksta, fotografije i preparati, čitanje koda slučaja;
+    bez diktiranja (model nije na ovom računaru).
+  - Ostali računar laboratorije: samo tabla. Skladište preparata i Jak računar: prijavljuje se administrator.
+  - Ako računar za nivo naloga nema posla, prijava to kaže i nudi prijavu drugim nalogom.
+- **Osvežavanje uživo**: svaki otvoren Sinoptik na svakih 15 s (podešava administrator, 5–300 s) proverava jednu
+  malu tabelu brojača u bazi i ponovo crta samo ono što se promenilo: listu slučajeva (zadržava mesto u listi),
+  ranije nalaze pacijenta, otvoreni slučaj, zaključavanje, narudžbenice i imunohistohemiju, fotografije i
+  preparate. Brojače vode okidači u samoj bazi, pa se broji svaka izmena sa svakog računara.
+- **Kucanje se nikad ne prepisuje**: ako je kolega u međuvremenu sačuvao otvoreni slučaj, a vi ste nešto
+  menjali, traka kaže ko i kada, uz **Učitaj sačuvanu verziju** ili **Nastavi rad**. Bez vaših izmena slučaj se
+  odmah osveži.
+- **Koji računar radi**: svaki pokrenut Sinoptik oko jednom u minuti upisuje svoju verziju, šemu baze, ko je
+  prijavljen i kada je poslednji put viđen; administrator to vidi u istom prozoru.
+- Tabla laboratorije i traka „Dodatna obrada materijala“ osvežavaju se na isti interval (ranije 20 s).
+- Šema baze 15 (tabele `workplaces`, `changes` i okidači `live_*`).
+
+## v0.51.0 — Učenje diktata: model uči glas svakog korisnika (2026-11-27)
+
+- **Diktati se čuvaju za učenje** (Bojan, 27.11.2026): svaki konačni prolaz diktata čuva se kao FLAC
+  (16 kHz mono), šifrovano (AES-GCM, ključ iz ključa baze), sa nasumičnim imenom fajla u folderu pored baze;
+  veza sa korisnikom i slučajem je samo u šifrovanoj bazi. Uz snimak se čuvaju Whisperov tekst i delovi sa
+  vremenima, a pri potpisivanju i potpisan tekst. Obaveštenje jednom po korisniku; administrator isključuje
+  snimanje za sve.
+- **Posebno za svakog korisnika**: diktati jednog korisnika uče samo njegov model.
+- **▶ Reprodukuj** desno od 🎤 Diktiraj: pušta poslednji diktat polja (i posle ponovnog otvaranja slučaja).
+- **🎓 Treniraj naš model (prekucaj tačan diktat)**: korisnik pusti svoj snimak (▶ Reprodukuj) i otkuca tačno
+  izgovoreno; prvo snimci iz njegovog test skupa.
+- **Uči odmah, bez obuke**: stručne reči korisnika idu u Whisperov početni tekst, a reči koje Whisper kod tog
+  korisnika uporno piše pogrešno ispravljaju se same (bar 3 puta, 80% iste ispravke; administrator ih može
+  isključiti).
+- **Stalni test skup** po korisniku, do 20 h snimaka sa tačnim ili potpisanim tekstom; nikad se ne koristi za
+  obuku i ne briše. Ostali snimci se brišu posle obuke koja ih je iskoristila; tekstovi ostaju.
+- **Obuka na jačem računaru** (`Obuka diktata.bat`, zakazano `Zakazi obuku diktata.bat`, priprema
+  `Pripremi racunar za obuku diktata.bat`): na 14 dana (podrazumevano; dnevno, nedeljno, mesečno), ili odmah
+  dugmetom **Obuči model diktata**. Novi model se usvaja samo ako na test skupu korisnika pravi manje grešaka;
+  prethodna verzija ostaje (**Vrati prethodni model**). Svaka obuka se upisuje u dnevnik.
+- **Naučeno stiže samo**: računar za obuku upisuje usvojen model kao paket sa kontrolnim zbirovima u folder
+  modela; računar za diktiranje ga pri prijavi korisnika kopira i proverava. Za računar bez pristupa folderu:
+  **Izvezi model…** / **Uvezi model na ovaj računar…** (jedan fajl, USB).
+- **Podešavanja → Učenje diktata…** (samo administrator): snimanje, interval, folderi, šta čeka po korisniku,
+  upozorenje kad obuka kasni, ispravke, modeli, dnevnik.
+- Šema baze 14 (tabele `dictation_*`). Uputstvo: `UCENJE_DIKTATA.md`.
 
 ## v0.50.0 — Predlog teksta iz potpisanih izveštaja (2026-11-27)
 

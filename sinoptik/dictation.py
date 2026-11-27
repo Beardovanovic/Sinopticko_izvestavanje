@@ -161,9 +161,26 @@ def models(root: Path | None = None, final_name: str | None = None) -> tuple[Pat
     return (live or final, final or live)
 
 
+# v0.51: the signed-in user's learned words and corrections (dictation_learn.user_context), set at sign-in
+USER = None
+
+
+def set_user_context(ctx) -> None:
+    global USER
+    USER = ctx
+
+
+def apply_user_fixes(text: str) -> str:
+    if USER is None or not getattr(USER, "fixes", None):
+        return text
+    from .dictation_learn import apply_fixes
+    return apply_fixes(text, list(USER.fixes))
+
+
 def load_prompt(extra_file: Path | None = None) -> str:
-    """Osnovni prompt + stručne reči + reči iz diktiranje_recnik.txt (jedna ili više po redu, # komentar)."""
-    words = list(TERMS)
+    """Osnovni prompt + stručne reči + naučene reči korisnika (v0.51) + reči iz diktiranje_recnik.txt (jedna ili
+    više po redu, # komentar). Reči na kraju liste imaju prednost kad se prompt skraćuje."""
+    words = list(TERMS) + list(reversed(getattr(USER, "terms", ()) or ()))
     f = extra_file
     if f is None:
         try:
@@ -256,6 +273,28 @@ class Models:
         self._lock = threading.Lock()                        # jedan prepis u isto vreme (CPU)
         self._started = False
         self.device = ""
+        self.user_final: Path | None = None     # v0.51: the signed-in user's own model (dictation_models.sync)
+        self.final_label = ""
+        self._live_path: Path | None = None
+
+    def use_user_model(self, path: Path | None, label: str = "") -> None:
+        """Final pass on the user's own model (None: the base model); reloads in the background if it changed."""
+        path = Path(path) if path else None
+        if path == self.user_final and self._started:
+            return
+        self.user_final, self.final_label = path, label
+        if self._started:
+            with self._lock:
+                self.ready.clear()
+                self._started = False
+                self.final = None
+            self.start()
+
+    def final_path(self) -> Path | None:
+        live_p, final_p = models(self.root, self.final_name)
+        if self.user_final is not None and (self.user_final / "model.bin").is_file():
+            return self.user_final
+        return final_p
 
     def start(self) -> None:
         if not self._started:
@@ -264,12 +303,19 @@ class Models:
 
     def _load(self) -> None:
         try:
-            live_p, final_p = models(self.root, self.final_name)
+            live_p, _base = models(self.root, self.final_name)
+            final_p = self.final_path()
             if not final_p:
                 raise RuntimeError("nema modela")
+            self.error = None
+            keep_live = self.live is not None and self._live_path == live_p and live_p != final_p
+            if not keep_live:
+                self.live = None
             self.final, self.device = load_whisper(final_p)
             try:
-                self.live = self.final if live_p == final_p else load_whisper(live_p, self.device)[0]
+                if not keep_live:
+                    self.live = self.final if live_p == final_p else load_whisper(live_p, self.device)[0]
+                    self._live_path = live_p
             except Exception:                                # noqa: BLE001 (oba ne staju na karticu)
                 self._load_cpu()
         except Exception as e:                               # noqa: BLE001
@@ -289,8 +335,10 @@ class Models:
                 return self._transcribe(audio, final, prompt)
 
     def _load_cpu(self) -> None:
-        live_p, final_p = models(self.root, self.final_name)
+        live_p, _base = models(self.root, self.final_name)
+        final_p = self.final_path()
         self.final = self.live = None
+        self._live_path = live_p
         self.final, _ = load_whisper(final_p, "cpu")
         self.live = self.final if live_p == final_p else load_whisper(live_p, "cpu")[0]
         self.device = "cpu"
@@ -298,14 +346,41 @@ class Models:
     def _transcribe(self, audio, final: bool, prompt: str) -> str:
         return run_whisper(self.final if final else self.live, audio, final, prompt)
 
+    def transcribe_segments(self, audio, prompt: str) -> tuple[str, list]:
+        """Final pass with the segments and their times (v0.51: what the learning stores)."""
+        with self._lock:
+            try:
+                return run_whisper_segments(self.final, audio, prompt)
+            except Exception:                                # noqa: BLE001
+                if self.device != "cuda":
+                    raise
+                self._load_cpu()
+                return run_whisper_segments(self.final, audio, prompt)
 
-def run_whisper(model, audio, final: bool, prompt: str) -> str:
-    """Jedan prepis. Konačni: beam 5, VAD, nastavak konteksta; uživo: brzo (beam 1)."""
+    def model_label(self) -> str:
+        p = self.final_path()
+        return self.final_label or (p.name if p else "")
+
+
+def _whisper(model, audio, final: bool, prompt: str, timestamps: bool):
     segs, _info = model.transcribe(
         audio, language=LANGUAGE, initial_prompt=prompt, task="transcribe",
         beam_size=5 if final else 1, best_of=5 if final else 1, temperature=(0.0, 0.2, 0.4) if final else 0.0,
-        vad_filter=final, condition_on_previous_text=final, without_timestamps=True)
+        vad_filter=final, condition_on_previous_text=final, without_timestamps=not timestamps)
+    return segs
+
+
+def run_whisper(model, audio, final: bool, prompt: str) -> str:
+    """Jedan prepis. Konačni: beam 5, VAD, nastavak konteksta; uživo: brzo (beam 1)."""
+    segs = _whisper(model, audio, final, prompt, False)
     return clean(" ".join(s.text.strip() for s in segs))          # prepis se dešava ovde (generator)
+
+
+def run_whisper_segments(model, audio, prompt: str) -> tuple[str, list]:
+    """Konačni prepis sa delovima i njihovim vremenima: (tekst, [[početak, kraj, tekst], ...])."""
+    out = [[float(s.start), float(s.end), clean(s.text.strip())] for s in _whisper(model, audio, True, prompt, True)]
+    out = [o for o in out if o[2]]
+    return clean(" ".join(o[2] for o in out)), out
 
 
 _MODELS: Models | None = None
@@ -393,6 +468,9 @@ class Session:
         self._rate = SAMPLE_RATE
         self._committed = ""                 # tekst uživo iz prethodnih prozora
         self._window_start = 0               # broj uzoraka na početku trenutnog prozora uživo
+        self.raw_text = ""                   # v0.51: Whisper's final text before the learned corrections
+        self.segments: list = []
+        self.final_audio = None
 
     # audio
     def _callback(self, indata, frames, t, st):            # nit PortAudio-a
@@ -458,6 +536,7 @@ class Session:
                 return
             if not self._recording.is_set():
                 break
+            text = apply_user_fixes(text)
             full = (self._committed + join_text(self._committed, text)) if text else self._committed
             self.on_live(full)
             if len(window) > LIVE_WINDOW * SAMPLE_RATE:      # zaključaj prozor, sledeći kreće od kraja
@@ -472,7 +551,40 @@ class Session:
         if len(audio) < 0.3 * SAMPLE_RATE:
             self.on_final("")
             return
+        self.final_audio = audio
         try:
-            self.on_final(self.models.transcribe(audio, final=True, prompt=self.prompt))
+            if hasattr(self.models, "transcribe_segments"):
+                self.raw_text, self.segments = self.models.transcribe_segments(audio, prompt=self.prompt)
+            else:                                            # a stand-in in the tests
+                self.raw_text = self.models.transcribe(audio, final=True, prompt=self.prompt)
+                self.segments = []
+            self.on_final(apply_user_fixes(self.raw_text))
         except Exception as e:                               # noqa: BLE001
             self.on_error(f"Greška pri prepisu: {e}")
+
+
+# ---------------------------------------------------------------- playback (v0.51, „Reprodukuj”)
+_PLAY = {"until": 0.0}
+
+
+def play(audio, rate: int = SAMPLE_RATE) -> float:
+    """Plays the audio on the default output device (no waiting); returns its length in seconds."""
+    import sounddevice as sd
+    sd.stop()
+    sd.play(audio, rate)
+    secs = len(audio) / rate
+    _PLAY["until"] = time.monotonic() + secs
+    return secs
+
+
+def stop_playback() -> None:
+    try:
+        import sounddevice as sd
+        sd.stop()
+    except Exception:                                        # noqa: BLE001
+        pass
+    _PLAY["until"] = 0.0
+
+
+def playing() -> bool:
+    return time.monotonic() < _PLAY["until"]

@@ -379,6 +379,10 @@ class IndexingDialog(QDialog):
         here.blockSignals(True)
         here.setChecked(X._truthy(settings.value(kind.local_key, False)))
         here.blockSignals(False)
+        named = X.named_indexer(self.db, kind)           # v0.52 roles: the Grossing / Storage PC decides
+        here.setEnabled(named is None)
+        here.setToolTip(f"Određeno radnim mestom: {kind.label} indeksira računar {named} (Radna mesta računara…)"
+                        if named else here.toolTip())
         t = X.takeover(self.db, kind)
         take.setVisible(self.can_admin and (t is None or not X.same_host(t[0], X.hostname())))
         end.setVisible(self.can_admin and t is not None)
@@ -602,7 +606,7 @@ class IndexSharing(QObject):
             return None
 
     def _live_changed(self, areas) -> None:
-        if not areas or {"photos", "slides"} & set(areas):
+        if not areas or {"photos", "slides", "workplace"} & set(areas):   # also a new indexing PC named
             self.tick()
 
     # ------------------------------------------------------------ what the main window asks

@@ -28,12 +28,13 @@ def main() -> int:
                  "PILOT.md", "REGISTAR.md", "PROCITAJ.txt", "sinoptik.ini.primer", "python/pythonw.exe",
                  "Preuzmi model za diktiranje.bat", "Preuzmi modele za poredjenje.bat", "preuzmi_model.py",
                  "diktiranje_recnik.txt.primer", "PREDLOG_TEKSTA.md", "Preuzmi model za predlog teksta.bat",
-                 "preuzmi_model_predloga.py"):
+                 "preuzmi_model_predloga.py", "UCENJE_DIKTATA.md"):
         assert (bundle / name).is_file(), f"nedostaje {name}"
 
     step("paketi i Sinoptik iz prenosive verzije")
     import docx  # noqa: F401
     import openpyxl  # noqa: F401
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM  # noqa: F401  (v0.51: šifrovani diktati)
     import sinoptik
     from sinoptik import storage
     assert Path(sinoptik.__file__).resolve().is_relative_to(bundle), f"sinoptik je učitan van paketa: {sinoptik.__file__}"
@@ -146,6 +147,16 @@ def main() -> int:
             assert res and not res[0].error and len(res[0].samples) == 1, res[0].error
             print(f"  poređenje ({final.name}, {res[0].device}) za {time.monotonic() - t:.0f} s")
             print("  " + dictation_compare.report(res).replace("\n", "\n  ").rstrip())
+
+    step("učenje diktata: FLAC (PyAV) i šifrovanje snimka (cryptography)")
+    import numpy as np
+    from sinoptik import dictation_learn as dl
+    tone = (0.2 * np.sin(np.linspace(0, 2000, dl.SAMPLE_RATE * 2))).astype("float32")
+    flac = dl.encode_flac(tone)
+    assert flac[:4] == b"fLaC", "FLAC nije napravljen"
+    blob = dl.encrypt(b"k" * 32, flac, "probni")
+    assert dl.decrypt(b"k" * 32, blob, "probni") == flac
+    assert abs(len(dl.decode_flac(flac)) - len(tone)) < 10, "FLAC se ne čita nazad"
 
     step("main.py --provera (kao provera_mreze.bat)")
     with tempfile.TemporaryDirectory() as tmp:

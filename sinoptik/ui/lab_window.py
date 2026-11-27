@@ -1579,9 +1579,15 @@ class LabWindow(QMainWindow):
         self.resize(1400, 860)
         self._build()
         self._set_user(user)
-        self._timer = QTimer(self, interval=REFRESH_MS)
+        from .. import live
+        self._timer = QTimer(self, interval=live.interval_seconds(db) * 1000)    # v0.52: the shared interval
         self._timer.timeout.connect(self._tick)
         self._timer.start()
+        if standalone:                       # v0.52: this PC counts as running; the interval follows the Admin
+            from . import live as live_ui
+            self._live = live_ui.shared(db)
+            self._live.set_user(user)
+            self._live.changed.connect(self._live_changed)
         if standalone and user is not None:
             self._activity = _Activity(self)
             QApplication.instance().installEventFilter(self._activity)
@@ -1725,7 +1731,7 @@ class LabWindow(QMainWindow):
         self.a_devices.setVisible(ui_visible(user, "lab_devices") and bool(labs))
         if user is not None:
             self.user_btn.setText(f"{user.display} · {user.level_label} ▾")
-        self.a_gross.setVisible(self.standalone and user is not None and user.can("gross"))
+        self.a_gross.setVisible(self.standalone and user is not None and ui_visible(user, "lab_grossing"))
         win = getattr(self, "_gross_win", None)
         if win is not None and (user is None or win.user is None or win.user.id != user.id):
             win.close()                                # the grossing window never works under another name
@@ -1748,6 +1754,13 @@ class LabWindow(QMainWindow):
     def _tick(self):
         self._check_account()
         self.reload()
+
+    def _live_changed(self, areas):
+        """v0.52: the Administrator changed the refresh interval or this PC's workplace."""
+        from .. import live
+        self._timer.setInterval(live.interval_seconds(self.db) * 1000)
+        if live.LAB in areas:
+            self.reload()
 
     def showEvent(self, e):
         super().showEvent(e)
@@ -2076,6 +2089,11 @@ class LabWindow(QMainWindow):
             if not ChangePasswordDialog(self.db.users, user, self, forced=True).exec():
                 return
             user = self.db.users.by_id(user.id)
+        from .. import workplace
+        why = workplace.refusal(user)                 # v0.52: the workplace of this PC
+        if why:
+            QMessageBox.information(self, "Laboratorija", why)
+            return
         if not user.can("lab_work") or not L.user_labs(user):
             QMessageBox.information(self, "Laboratorija",
                                     "Ovaj nalog radi u okruženju Izveštavanje. Za rad sa nalazima zatvorite program "
