@@ -258,7 +258,8 @@ def stored_stock(antibody) -> str:
 
 def stock_state(antibody, today_: str | None = None) -> str:
     """What the doctor's menu does with an antibody: ok · low (pri kraju – can still be ordered) · out (nije
-    trenutno dostupno) · expired (the date of its lot has passed). „out” and „expired” cannot be ordered."""
+    trenutno dostupno) · expired (the date of its lot has passed). „out” cannot be ordered; „expired” can (v0.46),
+    with a notice at sending and a mark that goes with the order to the laboratory."""
     state = stored_stock(antibody)
     left = days_left(antibody, today_)
     return "expired" if state != "out" and left is not None and left < 0 else state
@@ -269,9 +270,33 @@ def cannot_order(antibody, today_: str | None = None) -> str | None:
     state = stock_state(antibody, today_)
     if state == "out":
         return f"Antitelo „{antibody['name']}” trenutno nije dostupno."
-    if state == "expired":
-        return f"Antitelo „{antibody['name']}” trenutno nije dostupno: reagensu je istekao rok trajanja."
     return None
+
+
+EXPIRED_ACTION = "istekao rok"   # the lab_log row of an order sent with expired reagents: detail [[name, expires], …]
+
+
+def expired_of(antibodies, today_: str | None = None) -> list[list[str]]:
+    """[[name, expires], …] of the antibodies whose lot has expired by that day – in the order given."""
+    day = today_ or today()
+    return [[a["name"], a.get("expires") or ""] for a in antibodies if stock_state(a, day) == "expired"]
+
+
+def expired_list(expired) -> str:
+    """„CD30 (31.10.2026.), ER (01.11.2026.)”."""
+    return ", ".join(f"{name} ({fmt_date(expires)})" if expires else name for name, expires in expired or ())
+
+
+def expired_line(order) -> str:
+    """The mark an order carries when it was sent with an expired antibody: „Istekao rok: CD30 (31.10.2026.)”;
+    empty otherwise."""
+    return f"Istekao rok: {expired_list(order.get('expired'))}" if order.get("expired") else ""
+
+
+def expired_notice(expired) -> str:
+    """The text of the notice at sending (one per order)."""
+    return (f"Reagensu je istekao rok trajanja: {expired_list(expired)}. Narudžbenica se može poslati, "
+            "laboratorija će videti oznaku.")
 
 
 def stock_text(antibody, today_: str | None = None) -> str:
@@ -548,6 +573,8 @@ def order_html(order) -> str:
         cells = [f"<td width='33%'>{a['n']}.&nbsp;{e(a['name'])}</td>" for a in abs_]
         lines = "".join("<tr>" + "".join(cells[i:i + per_row]) + "</tr>" for i in range(0, len(cells), per_row))
         rows.append((f"Antitela ({len(abs_)})", f"<table width='100%' cellspacing='0' cellpadding='2'>{lines}</table>"))
+    if order.get("expired"):
+        rows.append(("Istekao rok", f"<b>{e(expired_list(order['expired']))}</b>"))
     who = e(order.get("ordered_name") or "")
     if order.get("proposed_name"):
         who += f" (predložio: {e(order['proposed_name'])})"
@@ -1058,6 +1085,18 @@ class Lab:
         self.conn.executemany("INSERT INTO lab_order_antibodies (order_id, n, antibody_id, name) VALUES (?,?,?,?)",
                               [(order_id, n, a["id"], a["name"]) for n, a in enumerate(picked, 1)])
 
+    def _log_expired(self, order_id: int, picked: list[dict], user) -> None:
+        """An order goes to the laboratory with antibodies past the date of their lot: the fact, as it was on the
+        day of sending, stays with the order (lab_log), so that the card and the paper order show it."""
+        expired = expired_of(picked)
+        if expired:
+            self._log(order_id, EXPIRED_ACTION, user, json.dumps(expired, ensure_ascii=False))
+
+    def expired_antibodies(self, antibody_ids) -> list[list[str]]:
+        """[[name, expires], …] of these antibodies (ids) whose lot has expired today – for the notice."""
+        known = {a["id"]: a for a in self.antibodies(active_only=False)}
+        return expired_of([known[i] for i in antibody_ids if i in known])
+
     def create(self, *, case_number: str, service_id: int, user, case_id: int | None = None, patient_id: str = "",
                organ: str = "", pathologist: str = "", pathologist_user: str | None = None, block: str = "",
                antibodies=(), levels=None, reserve: str = "", proposed: bool = False,
@@ -1088,6 +1127,8 @@ class Lab:
                  *(who if proposed else (None, None, None)), *((None, None, None) if proposed else who), *sendout))
             self._write_antibodies(cur.lastrowid, picked)
             self._log(cur.lastrowid, "predloženo" if proposed else "naručeno", user)
+            if not proposed:                         # a proposal is judged again on the day it is confirmed
+                self._log_expired(cur.lastrowid, picked, user)
         return cur.lastrowid
 
     def _decides(self, user, order: dict) -> bool:
@@ -1156,6 +1197,9 @@ class Lab:
             if cur.rowcount == 0:
                 raise LabConflict(self._changed(order_id))
             self._log(order_id, "predlog potvrđen i naručeno", user)
+            known = {a["id"]: a for a in self.antibodies(active_only=False)}
+            self._log_expired(order_id, [known[a["antibody_id"]] for a in o["antibodies"]
+                                         if a.get("antibody_id") in known], user)
 
     def reject(self, order_id: int, user, reason: str = "", expected_rev: int | None = None) -> None:
         self._need(user, "lab_order")
@@ -1466,8 +1510,19 @@ class Lab:
                         "SELECT order_id, n, antibody_id, name, clone, lot FROM lab_order_antibodies WHERE order_id IN"
                         f" ({','.join('?' * len(part))}) ORDER BY order_id, n", part):
                     abs_.setdefault(a["order_id"], []).append(dict(a))
+            expired: dict[int, list] = {}
+            for i in range(0, len(ids), 500):
+                part = ids[i:i + 500]
+                for e in self.conn.execute(
+                        "SELECT order_id, detail FROM lab_log WHERE action=? AND order_id IN"
+                        f" ({','.join('?' * len(part))}) ORDER BY id", (EXPIRED_ACTION, *part)):
+                    try:
+                        expired[e["order_id"]] = [list(x) for x in json.loads(e["detail"] or "[]")]
+                    except (ValueError, TypeError):
+                        pass
             for r in rows:
                 r["antibodies"] = abs_.get(r["id"], [])
+                r["expired"] = expired.get(r["id"], [])
         return rows
 
     def get(self, order_id: int) -> dict | None:

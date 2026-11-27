@@ -14,6 +14,17 @@ git switch -c moja-grana origin/release/v0.5
   makroskopskog opisa i papirne narudžbenice laboratorije ga odbija i kad bi se otvorila na drugi način.
   Patolog, tehničar i administrator štampaju kao do sada. „Kopiraj izveštaj” ostaje. Baza se ne menja (šema 9).
 
+## v0.46.0 — Antitelo kome je istekao rok može da se naruči, uz upozorenje (2026-11-27)
+
+- **Istekao rok više ne blokira narudžbenicu**: antitelo kome je istekao rok lota ostaje u spisku, može da se
+  izabere i piše „CD30 (istekao rok 31.10.2026.)” u boji upozorenja. „Nije dostupno” i dalje ne može da se naruči,
+  a rok koji ističe danas se ne računa kao istekao.
+- **Jedno upozorenje po narudžbenici**: pri slanju se jednom pokazuju sva antitela kojima je istekao rok, sa
+  datumima, i dugmad „Pošalji” / „Otkaži”. Specijalizant ga dobija kad predlaže, patolog ponovo kad potvrđuje
+  predlog; procena je na dan slanja.
+- **Oznaka ide uz narudžbenicu**: „Istekao rok: CD30 (31.10.2026.)” piše na kartici u laboratoriji, na
+  odštampanoj narudžbenici i u pregledu narudžbenica lekara. Tehničar se ne pita ponovo. Podatak se čuva u
+  dnevniku narudžbenice (bez promene šeme baze).
 ## v0.45.0 — Svaki nivo naloga vidi samo ono što sme da koristi (2026-11-27)
 
 - Opcije koje nivo naloga ne sme da koristi više se ne prikazuju (ranije su neke bile sive ili su posle klika
