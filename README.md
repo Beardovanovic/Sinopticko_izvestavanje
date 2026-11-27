@@ -133,9 +133,10 @@ zaključava (ili Ctrl+L); otvoreni slučaj ostaje kakav je.
 
 | Pravo | Administrator | Patolog | Lekar na specijalizaciji | Laboratorijski tehničar |
 |---|---|---|---|---|
-| Koje slučajeve vidi | sve | samo svoje | samo svoje | nijedan |
+| Koje slučajeve vidi | sve | svoje i nedodeljene | svoje i nedodeljene | u listi svoje; bilo koji po broju ili kodu, samo makroskopski opis |
 | Potpisani raniji nalazi istog pacijenta od kolega (kartica „Pacijent”) | sve | samo čitanje | samo čitanje | ne |
-| Novi slučaj i nacrti | da | da | da | ne |
+| Novi slučaj i nacrti | da | da | da | novi slučaj: broj, ID pacijenta, protokol, patolog (može i bez) |
+| Makroskopski opis (diktiranje, fotografije, štampa koda slučaja) | da | da | da | da, dok slučaj nije potpisan |
 | Finalizacija (potpis) | da | da | ne | ne |
 | Dodatak (potpisan) | da | da | ne | ne |
 | Izmeni izveštaj (potpisan) | da | svoj potpis, do 3 dana | ne | ne |
@@ -151,7 +152,10 @@ zaključava (ili Ctrl+L); otvoreni slučaj ostaje kakav je.
 Ono što nivo ne sme nije ni na njegovoj traci alata: patolog i lekar na specijalizaciji nemaju „Pretragu” ni
 „Podešavanja”, a lekar na specijalizaciji nema ni „Izvoz”. „Kopiraj izveštaj” imaju svi. Laboratorijski tehničar
 posle prijave ne dobija prozor sa nalazima, nego tablu svoje laboratorije (vidi [Laboratorija](#laboratorija));
-nalog mu se vezuje za Imunolab, Histolab ili obe laboratorije.
+nalog mu se vezuje za Imunolab, Histolab ili obe laboratorije. Od v0.43 na tabli ima „Makroskopija…” (Ctrl+M):
+prozor izveštavanja samo za makroskopski opis. Slučaj koji tehničar unese bez patologa je „nedodeljen” i vidi ga
+svaki patolog i lekar na specijalizaciji dok ga neko ne preuzme u polju „Patolog”. Ostala polja i ostali delovi
+izveštaja su za tehničara zatvoreni, i to proverava i baza pri čuvanju, ne samo prozor.
 
 **Svoj slučaj** je onaj koji je korisnik uneo, pripremio ili potpisao, ili koji mu je dodeljen u polju
 **Patolog**. To polje je lista patologa: novi slučaj patologa je odmah njegov, a lekar na specijalizaciji u njemu

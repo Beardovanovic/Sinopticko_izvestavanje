@@ -8,6 +8,13 @@ to him as the pathologist (cases.assigned_to).
 Laboratory technician (v0.34): works in the second environment (the laboratory board, sinoptik/lab.py) and
 sees no reports at all; the account is bound to a laboratory – Imunolab, Histolab or both (users.lab).
 
+Grossing by the technician (v0.43): from the board the technician opens the reporting window in the grossing
+mode – types the PH number, the patient ID, picks the protocol and (optionally) the pathologist of a new case,
+and writes the Makroskopski opis; nothing else of a report. Any case is opened by its number or scanned code
+(the list shows only the technician's own); a signed case is read-only. A new case left without a pathologist
+is „nedodeljen” (assigned_to = UNASSIGNED) and every pathologist and resident sees it until one takes it.
+CaseDB.save enforces the same limits (gross_change_error).
+
 Passwords are stored only as salted scrypt hashes (Python standard library). At least 10 characters;
 5 wrong attempts lock the account for 5 minutes; new users and reset passwords must be changed at
 the first sign-in. Windows sign-in: a user linked to a Windows account is signed in without the
@@ -59,8 +66,15 @@ PERMISSIONS = {
     "lab_work": {"admin", "technician"},       # the laboratory board: takes over, predicts, finishes
     "lab_catalog": {"admin", "technician"},    # the lists of analyses and antibodies
     "lab_registry": {"admin"},                 # the register (Excel) and the laboratories' printers
+    # grossing by the laboratory technician (v0.43)
+    "gross": {"admin", "pathologist", "resident", "technician"},   # writes the Makroskopski opis
+    "gross_only": {"technician"},              # ... and nothing else of a report (CaseDB.save checks it)
+    "gross_any_case": {"technician"},          # opens any case by its number or code, for the grossing
+    "see_unassigned": {"pathologist", "resident"},   # sees the cases a technician left without a pathologist
 }
 OWNER_COLUMNS = ("created_by", "prepared_by", "finalized_by", "assigned_to")
+UNASSIGNED = "*nedodeljen*"   # cases.assigned_to of a technician's case without a pathologist (no user has it)
+UNASSIGNED_LABEL = "— nedodeljen (vidi svaki patolog) —"
 
 USERS_SCHEMA = """
 CREATE TABLE IF NOT EXISTS users (
@@ -123,7 +137,50 @@ def sees_case(user: User | None, case) -> bool:
     sign-in): everything. `case` is a row or dict with the OWNER_COLUMNS."""
     if user is None or user.can("see_all"):
         return True
-    return any((case[c] if c in case.keys() else None) == user.username for c in OWNER_COLUMNS)
+    if user.can("see_unassigned") and _get(case, "assigned_to") == UNASSIGNED:
+        return True
+    return any(_get(case, c) == user.username for c in OWNER_COLUMNS)
+
+
+def opens_case(user: User | None, case) -> bool:
+    """Whether the user may open the case typed or scanned by its number: what he sees, and for the
+    laboratory technician any case (to write its Makroskopski opis; the case list still shows only his own)."""
+    return sees_case(user, case) or (user is not None and user.can("gross_any_case"))
+
+
+def _get(case, key):
+    return case[key] if key in case.keys() else None
+
+
+def gross_change_error(user: User | None, protocol, old: dict | None, meta: dict, answers: dict,
+                       status: str) -> str | None:
+    """Why the save is refused for a user who may change only the Makroskopski opis (laboratory technician),
+    or None. old: the stored case (CaseDB.get) or None for a new case."""
+    if user is None or not user.can("gross_only"):
+        return None
+    from . import gross
+    if status != "draft":
+        return "Laboratorijski tehničar ne potpisuje izveštaj."
+    if not gross.applies(protocol):
+        return "Ovaj protokol nema makroskopski opis."
+    allowed = gross.gross_ids(protocol)
+    if old is None:
+        extra = [k for k, v in answers.items() if v and not k.startswith("_") and k not in allowed]
+        return f"Tehničar unosi samo makroskopski opis ({', '.join(sorted(extra)[:3])})." if extra else None
+    if old.get("status") == "final":
+        return "Slučaj je finalizovan – izmene nisu moguće."
+    if old.get("protocol_id") != protocol.id:
+        return "Protokol postojećeg slučaja menja patolog."
+    for k in ("case_number", "patient_id", "pathologist"):
+        if (meta.get(k) or "").strip() != (old.get(k) or "").strip():
+            return "Broj slučaja, ID pacijenta i patologa postojećeg slučaja menja patolog."
+    if "assigned_to" in meta and (meta["assigned_to"] or None) != (old.get("assigned_to") or None):
+        return "Broj slučaja, ID pacijenta i patologa postojećeg slučaja menja patolog."
+    before = old.get("answers") or {}
+    for k in set(before) | set(answers):
+        if k not in allowed and before.get(k) != answers.get(k):
+            return "Tehničar menja samo makroskopski opis."
+    return None
 
 
 def reopen_deadline(finalized_at: str | None) -> datetime | None:
