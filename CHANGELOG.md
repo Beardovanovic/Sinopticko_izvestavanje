@@ -8,6 +8,28 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.55.0 — Tamni izgled programa (2026-11-27)
+
+- **Izgled: Svetla / Tamna / Kao sistem** (Bojan, 27.11.2026): u meniju korisnika (dugme sa imenom, gore desno)
+  u prozoru za izveštavanje i na tabli laboratorije. „Kao sistem“ prati podešavanje Windows-a (svetli ili tamni
+  režim) i menja se zajedno sa njim. Izbor važi odmah, bez ponovnog pokretanja.
+- **Za svakog korisnika posebno, na tom računaru**: izbor se pamti lokalno (ne u zajedničkoj bazi). Prozor za
+  prijavu koristi izgled poslednjeg korisnika na tom računaru; posle prijave važi izbor onoga ko se prijavio.
+  Ko nije birao, ima svetli izgled kao do sada.
+- **Sve boje na jednom mestu** (`sinoptik/ui/theme.py`): prozori, dijalozi, tabele, kartice table laboratorije,
+  obrazac izveštaja, redovi imunohistohemije, predlog teksta, diktiranje i poređenje modela, Makroskopija,
+  pretraga, podešavanja. Boje sa značenjem (crveno „U procesu IHC bojenja“, zelene završene kartice, sivo
+  „Preuzeto u rad“, „Istekao rok“, upozorenja, obavezna polja *) imaju svetlu i tamnu vrednost, obe sa
+  kontrastom teksta najmanje 4,5:1 (WCAG AA). U tamnom izgledu ivice polja, kvadratići i krugovi izbora su
+  izvučeni svetlije da se vide.
+- **Papir ostaje beo**: štampa i izvoz (narudžbenice, makroskopski opis, nalepnice, kod slučaja, PDF, Excel) su
+  uvek crno na belom, i u tamnom izgledu; slika A4 lista u „Položaj koda na A4…“ ima beo papir. Fotografije i
+  skenovi preparata se prikazuju neizmenjeni.
+- Svetli izgled je kao ranije; nekoliko sivih i narandžastih tonova je malo potamnjeno da dostignu kontrast AA,
+  a onemogućena dugmad i polja su malo čitljivija.
+- Testovi: nova boja napisana van `theme.py` (bez oznake „# paper“) obara test; svaka boja sa značenjem se
+  proverava na kontrast u oba izgleda; štampa u tamnom izgledu se proverava da je crna.
+
 ## v0.52.0 — Radno mesto svakog računara i osvežavanje uživo na 15 s (2026-11-27)
 
 - **Radno mesto računara** (Bojan, 27.11.2026): administrator svakom računaru dodeljuje jedno radno mesto u

@@ -9,6 +9,7 @@ from PySide6.QtWidgets import (QCheckBox, QComboBox, QDateEdit, QDialog, QDialog
                                QGroupBox, QLabel, QLineEdit, QMessageBox, QVBoxLayout)
 
 from .. import naaccr
+from . import theme
 
 
 class RegistryDialog(QDialog):
@@ -66,7 +67,7 @@ class RegistryDialog(QDialog):
                       "sistema (PID-3) i broj slučaja. Povezivanje sa identitetom radi registar. Izmenjeni "
                       "izveštaj se šalje kao ispravka (status C).")
         note.setWordWrap(True)
-        note.setStyleSheet("color:#555")
+        theme.set_tone(note, "muted")
         lay.addWidget(note)
         bb = QDialogButtonBox(QDialogButtonBox.Cancel)
         self.b_export = bb.addButton("Izvezi…", QDialogButtonBox.AcceptRole)

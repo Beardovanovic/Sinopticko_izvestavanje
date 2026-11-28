@@ -25,6 +25,7 @@ from ..engine import CATEGORY_ORDER, EXCLUDED_KEY, Protocol
 from .form import ProtocolForm
 from .labels import open_label_dialog
 from . import casecode as casecode_ui
+from . import theme
 from .notes import NotePanel
 from .photos import PhotoFolderDialog, PhotoPanel
 from .. import photos as photo_files
@@ -280,6 +281,7 @@ class MainWindow(QMainWindow):
             umenu = QMenu(self)
             umenu.addAction("Promeni lozinku…", self.change_password)
             umenu.addAction("Zaključaj (Ctrl+L)", self.lock, QKeySequence("Ctrl+L"))
+            self.theme_menu = theme.add_menu(umenu, lambda: self.user)     # v0.55: Svetla / Tamna / Kao sistem
             umenu.addSeparator()         # the version used to be visible only in the diagnostics (now administrator only)
             umenu.addAction(f"Sinoptik {__version__}").setEnabled(False)
             ubtn = QToolButton(text=f"{self.user.display} · {self.user.role_label} ▾")
@@ -1558,9 +1560,9 @@ class MainWindow(QMainWindow):
                                  + (f"\n     → {', '.join(labels)}" if labels else ""))
             li.setData(Qt.UserRole, st.first_open or (st.items[0] if st.items else None))
             if st.state == "open" and st.core:
-                li.setForeground(Qt.darkRed)
+                theme.set_item_tone(li, "alarm")
             elif st.state == "absent":
-                li.setForeground(Qt.gray)
+                theme.set_item_tone(li, "inactive")
             self.iccr_list.addItem(li)
         self.right_tabs.setTabText(idx, f"ICCR ({done}/{total})")
 
@@ -2217,9 +2219,9 @@ class MainWindow(QMainWindow):
 
     def _update_backup_label(self):
         level, text = self.backups.status()
-        color = {"ok": "#1e7b34", "warn": "#b9530b", "alarm": "#b3261e"}[level]
         self.backup_label.setText(text)
-        self.backup_label.setStyleSheet(f"color: {color};" + (" font-weight: bold;" if level != "ok" else ""))
+        theme.set_tone(self.backup_label, level)                  # v0.55: ok / warn / alarm from theme.py
+        self.backup_label.setStyleSheet("" if level == "ok" else "font-weight: bold;")
 
     def auto_backup(self):
         if self.backups.active and self.backups.folder and self.backups.needed():

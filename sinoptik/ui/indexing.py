@@ -11,6 +11,7 @@ from PySide6.QtWidgets import (QDialog, QDialogButtonBox, QHBoxLayout, QLabel, Q
 
 from .. import photos as P
 from .. import slides as S
+from . import theme
 
 PHOTOS, SLIDES = 0, 1
 
@@ -196,10 +197,10 @@ class IndexingDialog(QDialog):
             return
         gone = f", nema ih više u folderu: {st['missing']}" if st.get("missing") else ""
         year = P.year_folder(self.photo_root)
-        warn = (f"<span style='color:#b00020'>Ovo je folder jedne godine: indeksira se samo ta godina. Za sve "
+        warn = (f"<span style='color:{theme.hex('alarm')}'>Ovo je folder jedne godine: indeksira se samo ta godina. Za sve "
                 f"godine izaberite folder iznad: <b>{year}</b>.</span><br>") if year else ""
         bad = st.get("unreadable") or []
-        unreadable = (f"<span style='color:#b00020'>Foldera koji nisu mogli da se pročitaju (preskočeni): "
+        unreadable = (f"<span style='color:{theme.hex('alarm')}'>Foldera koji nisu mogli da se pročitaju (preskočeni): "
                       f"<b>{len(bad)}</b></span><br>") if bad else ""
         self.p_info.setText(
             f"Folder: <b>{self.photo_root}</b> – svi podfolderi do dna, bilo kako da se zovu<br>{warn}"
