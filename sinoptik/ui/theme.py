@@ -128,7 +128,8 @@ class _Notifier(QObject):
 
 
 _state = {"mode": DEFAULT_MODE, "scheme": LIGHT, "notifier": None, "watching": False}
-_bound: list = []                        # (widget, html function) of rich-text labels
+_bound: dict = {}                        # id(widget) -> (widget, html function) of rich-text labels
+_limit = {"prune_at": 500}
 
 
 def notifier() -> _Notifier:
@@ -332,13 +333,10 @@ def bind_html(widget, html) -> None:
     """A rich-text label whose text has colours: html(t) gets the tokens of the scheme shown and returns the text;
     the text is made again on a switch."""
     widget.setText(html(tokens()))
-    for i, (w, _f) in enumerate(_bound):
-        if w is widget:
-            _bound[i] = (widget, html)
-            return
-    _bound.append((widget, html))
-    if len(_bound) > 400:
+    _bound[id(widget)] = (widget, html)
+    if len(_bound) > _limit["prune_at"]:     # labels of closed forms: dropped now and then, not on every call
         _prune()
+        _limit["prune_at"] = max(500, 2 * len(_bound))
 
 
 def _alive(w) -> bool:
@@ -350,7 +348,8 @@ def _alive(w) -> bool:
 
 
 def _prune() -> None:
-    _bound[:] = [(w, f) for w, f in _bound if _alive(w)]
+    for k in [k for k, (w, _f) in _bound.items() if not _alive(w)]:
+        del _bound[k]
 
 
 def _retone_items(app) -> None:
@@ -476,7 +475,7 @@ def apply(m: str | None = None, app=None) -> str:
     app.setPalette(palette(which))
     app.setStyleSheet(stylesheet(which))
     _prune()
-    for w, f in list(_bound):
+    for w, f in list(_bound.values()):
         w.setText(f(tokens()))
     _retone_items(app)
     notifier().changed.emit(which)
