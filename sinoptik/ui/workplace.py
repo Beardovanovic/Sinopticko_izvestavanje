@@ -2,19 +2,22 @@
 
 One row per PC the database knows (every running Sinoptik writes its own row) and PCs the Administrator added by
 name: the workplace role, whether it runs now, its version, who is signed in, when it was last seen. Below: the
-interval of the live refresh for every PC.
+interval of the live refresh for every PC and (v0.57.1) the fast interval of the Makroskopija and Makroskop PCs,
+with the check times each PC measured, so the Administrator can judge how low to go.
 """
 from __future__ import annotations
 
 from datetime import datetime, timezone
 
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import (QComboBox, QDialog, QHBoxLayout, QHeaderView, QInputDialog, QLabel, QMessageBox,
-                               QPushButton, QSpinBox, QTableWidget, QTableWidgetItem, QVBoxLayout)
+from PySide6.QtWidgets import (QComboBox, QDialog, QGridLayout, QGroupBox, QHBoxLayout, QHeaderView, QInputDialog,
+                               QLabel, QMessageBox, QPushButton, QSpinBox, QTableWidget, QTableWidgetItem,
+                               QVBoxLayout)
 
 from .. import live, storage, workplace
 
-COLUMNS = ("Računar", "Radno mesto", "Radi sada", "Verzija", "Šema", "Prijavljen", "Poslednji put", "Stanje")
+COLUMNS = ("Računar", "Radno mesto", "Radi sada", "Verzija", "Šema", "Prijavljen", "Poslednji put", "Stanje",
+           "Provera osvežavanja")
 SINGLE = (workplace.GROSSING, workplace.STORAGE, workplace.STRONG)   # one PC of each is expected
 
 
@@ -73,15 +76,35 @@ class WorkplacesDialog(QDialog):
         row.addWidget(self.remove_btn)
         row.addWidget(refresh)
         row.addStretch(1)
-        row.addWidget(QLabel("Osvežavanje prikaza na svim računarima na svakih"))
+        lay.addLayout(row)
+        box = QGroupBox("Osvežavanje")                  # v0.57.1
+        grid = QGridLayout(box)
+        grid.addWidget(QLabel("Osvežavanje prikaza na svim računarima na svakih"), 0, 0)
         self.interval = QSpinBox()
         self.interval.setRange(live.MIN_SECONDS, live.MAX_SECONDS)
         self.interval.setSuffix(" s")
         self.interval.setValue(live.interval_seconds(db))
         self.interval.setToolTip("Koliko često svaki otvoren Sinoptik proverava da li je neko nešto promenio "
-                                 f"(podrazumevano {live.DEFAULT_SECONDS} s). Jedna provera je jedno kratko čitanje.")
-        row.addWidget(self.interval)
-        lay.addLayout(row)
+                                 f"(podrazumevano {live.DEFAULT_SECONDS} s, od {live.MIN_SECONDS} do "
+                                 f"{live.MAX_SECONDS} s). Jedna provera je jedno kratko čitanje.")
+        grid.addWidget(self.interval, 0, 1)
+        grid.addWidget(QLabel("Brzo osvežavanje: Makroskopija i Makroskop, na svakih"), 1, 0)
+        self.fast = QSpinBox()
+        self.fast.setRange(live.FAST_MIN, live.FAST_MAX)
+        self.fast.setSuffix(" s")
+        self.fast.setValue(live.fast_seconds(db))
+        self.fast.setToolTip("Računari sa radnim mestom „Makroskopija” i „Makroskop” proveravaju ovoliko često, da "
+                             "bi svaki odmah video izmene drugog: makroskopski opis, uzorkovanje, tablu i naloge "
+                             f"laboratorije, nalepnice i fotografije (podrazumevano {live.FAST_DEFAULT} s, od "
+                             f"{live.FAST_MIN} do {live.FAST_MAX} s). Kada je deljeni folder spor, računar sam "
+                             "pređe na opšte osvežavanje na nekoliko minuta.")
+        grid.addWidget(self.fast, 1, 1)
+        self.measured = QLabel()
+        self.measured.setObjectName("hint")
+        self.measured.setWordWrap(True)
+        grid.addWidget(self.measured, 2, 0, 1, 2)
+        grid.setColumnStretch(0, 1)
+        lay.addWidget(box)
         bottom = QHBoxLayout()
         bottom.addStretch(1)
         save = QPushButton("Sačuvaj")
@@ -114,6 +137,10 @@ class WorkplacesDialog(QDialog):
         except storage.Errors as e:
             QMessageBox.warning(self, "Radna mesta računara", f"Baza trenutno nije dostupna: {e}")
             return
+        try:
+            stats = live.all_stats(self.db.conn)
+        except storage.Errors:
+            stats = {}
         self.table.setRowCount(len(rows))
         self._combos.clear()
         for i, r in enumerate(rows):
@@ -133,11 +160,24 @@ class WorkplacesDialog(QDialog):
             self.table.setCellWidget(i, 1, cb)
             self._combos[host] = cb
             values = ("da" if r.get("online") else "ne", r.get("version") or "", str(r.get("schema_version") or ""),
-                      r.get("username") or "", local_time(r.get("last_seen")), r.get("state") or "")
+                      r.get("username") or "", local_time(r.get("last_seen")), r.get("state") or "",
+                      live.stats_text(stats.get(host.upper())) if r.get("online") else "")
             for j, v in enumerate(values, start=2):
                 self.table.setItem(i, j, QTableWidgetItem(v))
         self.this.setText(f"Ovaj računar: <b>{self.host}</b> – {workplace.current_label()}")
+        self.measured.setText(self.measured_text())
         self._check()
+
+    def measured_text(self) -> str:
+        """This PC's checks of the last minutes (the other PCs: column „Provera osvežavanja”, once a minute)."""
+        from . import live as live_ui
+        r = live_ui._shared.get("refresh")
+        st = r.stats() if r is not None and r.db is self.db else None
+        mine = live.stats_text(st)
+        text = (f"Ovaj računar, poslednjih {live_ui.STATS_SECONDS // 60} minuta: {mine}." if mine
+                else "Ovaj računar još nema izmerenih provera.")
+        return (text + " Kolona „Provera osvežavanja” pokazuje isto za svaki uključen računar. Ako je najduža "
+                "provera blizu intervala ili se javlja „sporo”, povećajte interval.")
 
     def role_picked(self, host: str) -> str | None:
         cb = self._combos.get(host)
@@ -189,6 +229,7 @@ class WorkplacesDialog(QDialog):
                     self._loaded[host] = role
             self._added.clear()
             live.set_interval(self.db, self.interval.value(), self.user)
+            live.set_fast(self.db, self.fast.value(), self.user)
         except storage.Errors as e:
             QMessageBox.warning(self, "Radna mesta računara", f"Baza trenutno nije dostupna, ništa nije sačuvano: {e}")
             return
