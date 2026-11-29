@@ -30,6 +30,30 @@ def _no_workplace_role():
             pass
 
 
+@pytest.fixture(autouse=True)
+def _no_idle_lock_left_over():
+    """A window a test leaves open keeps its idle-lock timer: once the whole run is longer than AUTO_LOCK_MINUTES,
+    every such window opens its modal sign-in dialog inside the others' and the run hangs (Windows CI, 29 Nov
+    2026). After each test the idle timers of the windows still open are stopped (tests of the lock itself call
+    _check_idle directly)."""
+    yield
+    try:
+        from PySide6.QtWidgets import QApplication
+    except ImportError:
+        return
+    app = QApplication.instance()
+    if app is None:
+        return
+    for w in app.topLevelWidgets():
+        for name in ("_lock_timer", "_idle"):
+            t = getattr(w, name, None)
+            if t is not None and hasattr(t, "stop"):
+                try:
+                    t.stop()
+                except RuntimeError:          # its C++ object is already gone
+                    pass
+
+
 TEST_TIMEOUT_S = int(os.environ.get("SINOPTIK_TEST_TIMEOUT", "600"))
 
 
