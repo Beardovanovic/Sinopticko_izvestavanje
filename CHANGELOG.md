@@ -8,7 +8,7 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
-## v0.60.1 — Iskrena provera na Windows-u, štampač u dijagnostici (2026-11-29)
+## v0.60.2 — Iskrena provera na Windows-u, štampač u dijagnostici (2026-11-29)
 
 - **Provera i dijagnostika: štampač koji odbija vezu** se sada tako i prijavljuje („odbija vezu (proverite port)”).
   Windows ponovo pokušava odbijenu vezu oko 2 s, pa je provera od 2 s govorila „ne odgovara” i za uključen

@@ -1,6 +1,6 @@
 """OpenCV reads and turns every slide label and grossing photo (ocr.py, orient.py, ocr3.py). Those modules treat a
 picture OpenCV cannot open as "no reading", so a broken OpenCV only shows as labels never filed. This test says
-it plainly (v0.60.1: on the Windows runner the OCR tests failed this way and the check stayed green)."""
+it plainly (v0.60.2: on the Windows runner the OCR tests failed this way and the check stayed green)."""
 
 
 def test_opencv_encodes_decodes_and_turns_a_jpeg():

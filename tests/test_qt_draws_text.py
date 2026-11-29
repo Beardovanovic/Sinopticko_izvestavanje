@@ -1,6 +1,6 @@
 """The label tests paint their pictures with Qt (tests/test_slides._jpeg, labels.render_image). On the Windows
 runner Qt's offscreen platform had no fonts and drew every character as the same empty box, so all labels were
-alike and unreadable and the OCR tests failed as if the reading were broken (v0.60.1; conftest.py now points
+alike and unreadable and the OCR tests failed as if the reading were broken (v0.60.2; conftest.py now points
 Qt to the Windows fonts). This test says it plainly."""
 
 

@@ -87,7 +87,7 @@ def turn_jpeg(jpeg: bytes, angle: int) -> bytes | None:
             return None
         ok, enc = cv2.imencode(".jpg", turn_image(img, angle), [cv2.IMWRITE_JPEG_QUALITY, 95])
         return enc.tobytes() if ok else None
-    except Exception as e:                         # v0.60.1: a broken OpenCV is said in the log
+    except Exception as e:                         # v0.60.2: a broken OpenCV is said in the log
         log.warning("Slika ne može da se okrene za %d°: %r", angle, e)
         return None
 

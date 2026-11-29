@@ -6,7 +6,7 @@ import pytest
 
 # Windows: Qt's offscreen platform (QT_QPA_PLATFORM=offscreen, CI) finds no fonts of its own and draws every
 # character as the same empty box, so label pictures painted by the tests were all alike and unreadable
-# (v0.60.1). It reads fonts from QT_QPA_FONTDIR: the Windows fonts folder. Set before any QApplication exists.
+# (v0.60.2). It reads fonts from QT_QPA_FONTDIR: the Windows fonts folder. Set before any QApplication exists.
 if sys.platform == "win32" and os.environ.get("QT_QPA_PLATFORM", "").startswith("offscreen"):
     os.environ.setdefault("QT_QPA_FONTDIR", os.path.join(os.environ.get("WINDIR", r"C:\Windows"), "Fonts"))
 

@@ -235,7 +235,7 @@ def _image(jpeg: bytes, upside_down: bool):
     try:
         import numpy as np
         import cv2
-    except Exception as e:                         # v0.60.1: said in the log, not only "nothing read"
+    except Exception as e:                         # v0.60.2: said in the log, not only "nothing read"
         log.warning("OpenCV nije dostupan, nalepnica se ne čita: %r", e)
         return None
     img = cv2.imdecode(np.frombuffer(jpeg, np.uint8), cv2.IMREAD_COLOR)
