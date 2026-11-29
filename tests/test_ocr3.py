@@ -263,3 +263,84 @@ def test_any_kind_of_image_can_use_the_queue(tmp_path):
         assert ocr3.counts(shared, "slide") == {"waiting": 1, "reading": 0}
     finally:
         ocr3.KINDS.pop("test_tile")
+
+
+# ---------------------------------------------------------------- the windows
+
+def test_check_shown_on_the_case_and_confirmed_in_the_list(tmp_path, monkeypatch):
+    from PySide6.QtWidgets import QApplication, QMessageBox
+    QApplication.instance() or QApplication([])
+    from test_slides import _slide
+    from sinoptik.ui.slides import CheckDialog, SlidePanel
+    monkeypatch.setattr(QMessageBox, "information", lambda *a, **k: None)
+    root = tmp_path / "skener"
+    for n in NAMES[:3]:
+        _slide(root, n, "x")
+    idx, shared = _index(tmp_path)
+    for n in NAMES[:3]:
+        _read(idx, n, ["555/26", "000001"], ["555/26", "000001"])
+    idx.sync_third()
+    ocr3.claim(shared, "JAK", 5)
+    for n, c in zip(NAMES[:3], ("565/26", "555/26", "556/26")):
+        ocr3.finish(shared, n, "JAK", "GPU", c, "000001", c)
+    idx.sync_third()
+    panel = SlidePanel(cache_dir=tmp_path / "cache")
+    panel.set_source(idx, str(root))
+    panel.set_case("555/26")
+    texts = [panel.view.item(i).text() for i in range(panel.view.count())]
+    assert len(texts) == 3 and sum("ZA PROVERU" in t for t in texts) == 2
+    assert not panel.check_btn.isHidden() and "(2)" in panel.check_btn.text()
+    dlg = CheckDialog(idx, str(root), None, "dr", cache_dir=tmp_path / "cache")
+    assert dlg.view.count() == 2 and "565/26" in dlg.view.item(0).text() + dlg.view.item(1).text()
+    dlg.view.item(0).setSelected(True)
+    assert dlg.confirm_selected() == 1 and dlg.view.count() == 1
+    dlg.view.selectAll()
+    dlg.case.setText("556/26")
+    assert dlg.assign_selected() == 1 and dlg.view.count() == 0
+    assert idx.third_counts()["check"] == 0
+    panel.reload()
+    assert panel.check_btn.isHidden()
+
+
+def test_indexing_window_shows_the_third_reading(tmp_path, monkeypatch):
+    from PySide6.QtWidgets import QApplication
+    QApplication.instance() or QApplication([])
+    from sinoptik.db import CaseDB
+    from sinoptik.ui.indexing import IndexingDialog
+    db = CaseDB(tmp_path / "server" / "sinoptik.db")
+    idx = S.SlideIndex(sqlite3.connect(str(tmp_path / "preparati.db")), shared=db.conn)
+    _read(idx, NAMES[0], ["555/26", "000001"], ["555/26", "000001"])
+    idx.sync_third()
+    dlg = IndexingDialog(None, None, idx, lambda: None, db=db, tab=1, can_admin=True)
+    text = dlg.t_info.text()
+    assert "Čeka treće čitanje: <b>1</b>" in text and "Nijedan računar sada ne čita" in text
+    assert not dlg.t_choice.isHidden()
+    dlg.t_choice.setCurrentIndex(1)
+    dlg._third_choice(1)
+    assert ocr3.enabled_here(db.conn) and "model nije instaliran" in dlg.t_info.text()
+    ocr3.beat(db.conn, "JAK", "GPU", 3)
+    dlg.refresh_third()
+    assert "Čita: <b>JAK</b> (GPU" in dlg.t_info.text()
+    dlg.done(0)
+    plain = IndexingDialog(None, None, idx, lambda: None, db=db, tab=1, can_admin=False)
+    assert plain.t_choice.isHidden()
+    plain.done(0)
+
+
+def test_download_tool_picks_model_projector_and_llama_build():
+    import sys
+    tools = Path(__file__).resolve().parents[1] / "tools" / "portable"
+    sys.path.insert(0, str(tools))
+    try:
+        import preuzmi_model_nalepnica as pm
+    finally:
+        sys.path.remove(str(tools))
+    files = ["README.md", "GLM-OCR-F16.gguf", "GLM-OCR-Q8_0.gguf", "mmproj-GLM-OCR-F16.gguf",
+             "mmproj-GLM-OCR-Q8_0.gguf"]
+    assert pm.pick_files(files) == ("GLM-OCR-Q8_0.gguf", "mmproj-GLM-OCR-Q8_0.gguf")
+    assets = [{"name": n} for n in ("llama-b8000-bin-win-cpu-x64.zip", "llama-b8000-bin-win-cuda-12.4-x64.zip",
+                                    "cudart-llama-bin-win-cuda-12.4-x64.zip", "llama-b8000-bin-win-vulkan-x64.zip",
+                                    "llama-b8000-bin-ubuntu-x64.zip")]
+    assert [a["name"] for a in pm.pick_assets(assets, False)] == ["llama-b8000-bin-win-cpu-x64.zip"]
+    assert [a["name"] for a in pm.pick_assets(assets, True)] == ["llama-b8000-bin-win-cuda-12.4-x64.zip",
+                                                                 "cudart-llama-bin-win-cuda-12.4-x64.zip"]

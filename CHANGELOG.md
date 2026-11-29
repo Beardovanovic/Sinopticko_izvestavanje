@@ -8,6 +8,30 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.58.0 — Nalepnice preparata: treće čitanje (GLM-OCR), dva od tri (2026-11-29)
+
+- **Svaka nalepnica se čita tri puta** (Bojan, 29. nov: „Rapid, pa Tesseract, pa GLM”): RapidOCR i Tesseract kao
+  do sada (preparat se odmah razvrstava kada pročitaju isti broj), pa u pozadini još jednom model **GLM-OCR**
+  (zai-org, 1,3 milijarde parametara, MIT licenca, radi bez interneta na 127.0.0.1). Na 102 probne nalepnice
+  (29. nov): 98 od 98 štampanih tačno, nijedna pogrešno razvrstana; rukom pisane ostaju za ručnu dodelu.
+- **Pravilo dva od tri**: broj slučaja se upisuje samo kada ga pročitaju bar dva od tri programa. Kada su se
+  RapidOCR i Tesseract složili, a GLM-OCR pročitao drugi broj, preparat ostaje na slučaju ali je **„za proveru”**:
+  vidi se na slučaju (Preparati, „ZA PROVERU”, desni klik → Potvrdi ili Dodeli slučaju …) i u spisku „Za proveru…”
+  pored Nerazvrstanih; oznaka nestaje kada ga neko potvrdi ili premesti. Preparat koji RapidOCR i Tesseract nisu pročitali isto
+  GLM-OCR razvrstava samo ako se slaže sa jednim od njih; sam nikada. Kalup: važi onaj koji su pročitala dva.
+- **Bezbednost**: bez Tesseract-a (nije instaliran ili nije uspeo) RapidOCR više ne razvrstava sam. Okrenuta
+  nalepnica čiji su broj i „/gg” u dva okvira davala je pogrešan broj (000029 nad /25 12624 → 29/25); takvi
+  preparati sada čekaju drugo čitanje.
+- **Gde radi**: model nije u zip-u (~1,5 GB) – „Preuzmi model za nalepnice.bat” ga jednom preuzima u
+  modeli\ocr (sa Nvidia karticom i verziju za karticu); folder se kopira USB-om ili preko deljenog foldera. Čita
+  svaki računar koji ima model i uključen je: podrazumevano Skladište preparata i Jak računar, Administrator menja
+  za svaki računar (Fotografije/Sken → Sken). Posao je zajednički red u bazi (tabela ocr3_queue, pravi se kada
+  zatreba, bez promene šeme): računar uzima po nekoliko nalepnica, zauzeće ističe posle 10 minuta, svako čitanje
+  se upisuje jednom. Na grafičkoj kartici oko 1 s po nalepnici, na procesoru 10–20 s, niskim prioritetom.
+- **Bez modela nije tiho**: prozor indeksiranja pokazuje koliko nalepnica čeka i koji računar čita, a kada nijedan
+  ne čita, upozorenje (i Administratoru ispod preparata). Nalepnice pročitane pre v0.58 čitaju se treći put same.
+- Red za treće čitanje prima i druge vrste slika (ocr3.register), za tekst sa fotografija makroskopije kasnije.
+
 ## v0.57.0 — Sve mere u milimetrima (2026-11-29)
 
 - **Sve dužine se unose i štampaju u mm** (Bojan, 29. nov): 276 polja u 74 protokola koja su bila u cm (najveća

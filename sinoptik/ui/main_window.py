@@ -533,6 +533,7 @@ class MainWindow(QMainWindow):
         self.slide_panel.count_changed.connect(self._slide_count)
         self.slide_panel.change_folder.connect(self.choose_slide_folder)
         self.slide_panel.show_unassigned.connect(self.show_unassigned_slides)
+        self.slide_panel.show_check.connect(self.show_check_slides)          # v0.58: GLM-OCR disagreed
         self.slide_panel.reassign.connect(self._reassign_slide)
         self.slide_panel.user = self.user.username if self.user else None
         self._index_sig = _IndexSignals(self)
@@ -1726,6 +1727,15 @@ class MainWindow(QMainWindow):
             return
         UnassignedDialog(self.slide_index, root, self.slide_panel.viewer,
                          self.user.username if self.user else None, parent=self).exec()
+        self.slide_panel.reload()
+
+    def show_check_slides(self):
+        root = self._slide_root()
+        if not root:
+            return
+        from .slides import CheckDialog
+        CheckDialog(self.slide_index, root, self.slide_panel.viewer,
+                    self.user.username if self.user else None, parent=self).exec()
         self.slide_panel.reload()
 
     def _reassign_slide(self, folder):

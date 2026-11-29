@@ -175,6 +175,7 @@ class SlidePanel(QWidget):
     count_changed = Signal(int)
     change_folder = Signal()
     show_unassigned = Signal()
+    show_check = Signal()                     # v0.58: the slides marked za proveru
     can_configure = True          # False: the signed-in user may not change the folder (administrator only)
     reassign = Signal(str)                    # folder name
 
@@ -198,6 +199,11 @@ class SlidePanel(QWidget):
         self.unassigned_btn = QPushButton("Nerazvrstani…")
         self.unassigned_btn.setToolTip("Preparati čiji broj nije pročitan sa nalepnice – dodela slučaju")
         self.unassigned_btn.clicked.connect(self.show_unassigned.emit)
+        self.check_btn = QPushButton("Za proveru…")       # v0.58: shown only when there are such slides
+        self.check_btn.setToolTip("Preparati koje su RapidOCR i Tesseract dodelili slučaju, a GLM-OCR je pročitao "
+                                  "drugi broj – potvrda ili premeštanje")
+        self.check_btn.clicked.connect(self.show_check.emit)
+        self.check_btn.hide()
         self.reload_btn = QPushButton("Osveži")
         self.reload_btn.clicked.connect(self.reload)
         self.folder_btn = QPushButton("Folder…")
@@ -206,6 +212,7 @@ class SlidePanel(QWidget):
         top = QHBoxLayout()
         top.addWidget(self.head, 1)
         top.addWidget(self.unassigned_btn)
+        top.addWidget(self.check_btn)
         top.addWidget(self.reload_btn)
         top.addWidget(self.folder_btn)
         lay.addLayout(top)
@@ -263,10 +270,21 @@ class SlidePanel(QWidget):
             self.case_number, self.also = case_number, also
             self.reload()
 
+    def _count_check(self) -> None:
+        n = 0
+        if self.index is not None and hasattr(self.index, "third_counts"):
+            try:
+                n = self.index.third_counts()["check"]
+            except Exception:
+                n = 0
+        self.check_btn.setText(f"Za proveru ({n})…")
+        self.check_btn.setVisible(n > 0)
+
     def reload(self):
         self._token += 1
         self.view.clear()
         self.gap.hide()
+        self._count_check()
         if not self.root:
             self._state("Folder skeniranih preparata nije podešen "
                         + ("(Podešavanja → Folder skeniranih preparata…)." if self.can_configure
@@ -328,6 +346,11 @@ class SlidePanel(QWidget):
                 theme.set_item_tone(li, "inactive")
                 if sl.readings:
                     li.setToolTip(li.toolTip() + f"\n{sl.readings}")
+            elif sl.check:                                      # v0.58: GLM-OCR read another number
+                li.setToolTip(f"{sl.folder}\nZA PROVERU – RapidOCR i Tesseract su pročitali {sl.case_number}, "
+                              f"GLM-OCR {sl.case_c}:\n{sl.readings}\nRazmak: pregled nalepnice · desni klik → "
+                              "potvrdite slučaj ili dodelite drugom")
+                theme.set_item_tone(li, "warn")
             elif sl.code_unsure:
                 li.setText("? " + sl.caption)
                 li.setToolTip(f"{sl.folder}\nKalup NESIGURAN – dva čitanja se razlikuju:\n{sl.readings}\n"
@@ -385,8 +408,14 @@ class SlidePanel(QWidget):
             case = S.normalise_case(self.case_number)
             m.addAction(f"Dodeli slučaju {case}", lambda: self._assign_here(folder))
         sl = self._slides.get(folder)
+        if sl is not None and sl.check and sl.source != "manual" and self.index is not None:
+            m.addAction(f"Potvrdi: pripada slučaju {sl.case_number}",
+                        lambda: self._confirm_code(folder, sl.code))
+            if sl.case_c:
+                m.addAction(f"Dodeli slučaju {sl.case_c} (pročitao GLM-OCR)",
+                            lambda: self._move(folder, sl.case_c, sl.code_c or sl.code))
         if sl is not None and sl.code_unsure and self.index is not None:
-            for code in dict.fromkeys(c for c in (sl.code_a, sl.code_b) if c):
+            for code in dict.fromkeys(c for c in (sl.code_a, sl.code_b, sl.code_c) if c):
                 m.addAction(f"Kalup je: {S.describe_code(code)}",
                             lambda c=code: self._confirm_code(folder, c))
         m.addAction("Dodeli drugom slučaju…", lambda: self.reassign.emit(folder))
@@ -395,6 +424,10 @@ class SlidePanel(QWidget):
     def _confirm_code(self, folder: str, code: str):
         sl = self._slides.get(folder)
         self.index.assign(folder, sl.case_number if sl else self.case_number, code, self.user)
+        self.reload()
+
+    def _move(self, folder: str, case: str, code: str | None):
+        self.index.assign(folder, case, code, self.user)
         self.reload()
 
     def _assign_here(self, folder: str):
@@ -506,6 +539,51 @@ class UnassignedDialog(QDialog):
         first = self.cassette.text().strip() or None
         for i, li in enumerate(items):
             self.index.assign(li.data(Qt.UserRole), case, S.next_code(first, i), self.user)
+        self.reload()
+        return len(items)
+
+
+class CheckDialog(UnassignedDialog):
+    """v0.58: slides marked za proveru – filed on the case RapidOCR and Tesseract both read, while GLM-OCR read
+    another number. „Potvrdi izabrane” keeps each on its case, „Dodeli izabrane” moves them; both clear the mark."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.setWindowTitle("Preparati za proveru")
+        self.confirm_btn = QPushButton("Potvrdi izabrane")
+        self.confirm_btn.setToolTip("Izabrani preparati ostaju na slučaju koji su pročitali RapidOCR i Tesseract")
+        self.confirm_btn.clicked.connect(self.confirm_selected)
+        self.layout().itemAt(2).layout().insertWidget(0, self.confirm_btn)
+
+    def _list(self) -> list:
+        return self.index.for_check()
+
+    def reload(self):
+        self._token += 1
+        self.view.clear()
+        slides = S.attach_paths(self._list(), self.root)
+        slides.reverse()
+        self._slides = {sl.folder: sl for sl in slides}
+        for sl in slides:
+            li = QListWidgetItem(self.style().standardIcon(QStyle.SP_FileIcon),
+                                 f"{sl.case_number} ili {sl.case_c}?\n" + sl.caption.split("\n", 1)[-1])
+            li.setData(Qt.UserRole, sl.folder)
+            li.setToolTip(f"{sl.folder}\n{sl.readings}\nRazmak ili desni klik: pregled")
+            self.view.addItem(li)
+        self.info.setText(f"{len(slides)} preparata: RapidOCR i Tesseract su pročitali jedan broj, GLM-OCR drugi. "
+                          "Pogledajte nalepnicu (razmak), pa „Potvrdi izabrane” (ostaju na slučaju) ili upišite "
+                          "drugi broj i „Dodeli izabrane”." if slides else "Nema preparata za proveru.")
+        if slides:
+            self._pool.start(_ThumbJob(self._token, slides, self.cache_dir, self._sig, self.view.thumb_size))
+
+    def confirm_selected(self) -> int:
+        items = self.view.selectedItems()
+        if not items:
+            QMessageBox.information(self, self.windowTitle(), "Izaberite bar jedan preparat.")
+            return 0
+        for li in items:
+            sl = self._slides[li.data(Qt.UserRole)]
+            self.index.assign(sl.folder, sl.case_number, sl.code, self.user)
         self.reload()
         return len(items)
 
