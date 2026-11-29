@@ -79,6 +79,8 @@ jobs:
           python -m pip install --only-binary sqlcipher3-wheels -r requirements.txt
           # samo za testove (v0.42): nezavisan čitač QR i Code 128 kodova; nije u prenosivoj verziji
           python -m pip install --only-binary :all: zxing-cpp numpy
+          # testovi paralelno na svim jezgrima runner-a (pytest-xdist); samo za CI, nije u prenosivoj verziji
+          python -m pip install pytest-xdist
 
       # Drugo čitanje nalepnica preparata (v0.32.2): Tesseract 5 (UB Mannheim build) za testove i za prenosivu verziju
       - name: Tesseract
@@ -107,9 +109,12 @@ jobs:
         env:
           SINOPTIK_TESSERACT: C:\Program Files\Tesseract-OCR\tesseract.exe
         run: |
-          # jedan po jedan: na Windows runner-u (4 jezgra) paralelno (pytest-xdist) je bilo sporije, 14,4 min
-          # prema ~12,5 (29. nov); Linux ide paralelno. --durations=25: najsporiji testovi u izveštaju
-          python -m pytest -q -rfEs --durations=25 --junitxml=test-results.xml
+          # paralelno je brže i na Windows-u (29. nov, isti testovi sa fontovima): 863 s sa 4 radnika, 1265 s jedan po jedan
+          # -n auto: jedan radnik po jezgru; --dist worksteal: slobodan radnik preuzima testove od zauzetog
+          # --durations=25: najsporiji testovi u izveštaju (da se vidi šta usporava)
+          # --max-worker-restart=0: test koji visi (čuvar iz conftest.py posle 600 s gasi radnika) ne pokreće se ponovo
+          python -c "import os; print('jezgara:', os.cpu_count())"
+          python -m pytest -q -rfEs -n auto --dist worksteal --max-worker-restart=0 --durations=25 --junitxml=test-results.xml
           # i pali testovi se proveravaju u xml-u: u PowerShell-u izlazni kod pytest-a ne zaustavlja korak sam od sebe
           python -c "import xml.etree.ElementTree as E; s=E.parse('test-results.xml').getroot(); s=s if s.tag=='testsuite' else s[0]; n,f,e,sk=(int(s.get(k,0)) for k in ('tests','failures','errors','skipped')); print(f'{n} testova, {f} palo, {e} gresaka, {sk} preskoceno'); assert f==0 and e==0, 'neki testovi su pali'; assert sk==0, 'neki testovi su preskoceni'; assert n>=97, f'samo {n} testova (ocekivano bar 97)'"
 
