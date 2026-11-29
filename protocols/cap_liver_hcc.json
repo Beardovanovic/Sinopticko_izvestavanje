@@ -265,10 +265,10 @@
      "options": [
       {
        "id": "greatest_dimension_of_viable_t",
-       "label": "Najveća dimenzija vijabilnog tumora u centimetrima (cm)",
-       "label_en": "Greatest dimension of viable tumor in Centimeters (cm)",
+       "label": "Najveća dimenzija vijabilnog tumora u milimetrima (mm)",
+       "label_en": "Greatest dimension of viable tumor in Millimeters (mm)",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "cannot_be_determined",
@@ -280,8 +280,8 @@
     },
     {
      "id": "additional_dimension_in_centimeters",
-     "label": "Dodatna dimenzija u centimetrima (cm)",
-     "label_en": "Additional Dimension in Centimeters (cm)",
+     "label": "Dodatna dimenzija u milimetrima (mm)",
+     "label_en": "Additional Dimension in Millimeters (mm)",
      "type": "text",
      "required": false,
      "show_if": {
@@ -293,8 +293,8 @@
     },
     {
      "id": "greatest_dimension_of_tumor_on_gross_exa",
-     "label": "Najveća dimenzija tumora pri makroskopskom pregledu u centimetrima (cm)",
-     "label_en": "Greatest Dimension of Tumor on Gross Exam in Centimeters (cm)",
+     "label": "Najveća dimenzija tumora pri makroskopskom pregledu u milimetrima (mm)",
+     "label_en": "Greatest Dimension of Tumor on Gross Exam in Millimeters (mm)",
      "type": "number",
      "required": false,
      "show_if": {
@@ -303,7 +303,7 @@
        "greatest_dimension_of_viable_t"
       ]
      },
-     "unit": "cm"
+     "unit": "mm"
     },
     {
      "id": "treatment_effect",
@@ -616,8 +616,8 @@
     },
     {
      "id": "specify_in_centimeters",
-     "label": "Navesti u centimetrima (cm)",
-     "label_en": "Specify in Centimeters (cm)",
+     "label": "Navesti u milimetrima (mm)",
+     "label_en": "Specify in Millimeters (mm)",
      "type": "choice",
      "required": true,
      "show_if": {
@@ -629,15 +629,15 @@
      "options": [
       {
        "id": "exact_distance_in_cm",
-       "label": "Tačna udaljenost u cm",
-       "label_en": "Exact distance in cm",
+       "label": "Tačna udaljenost u mm",
+       "label_en": "Exact distance in mm",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "greater_than_1_cm",
-       "label": "Veće od 1 cm",
-       "label_en": "Greater than 1 cm"
+       "label": "Veće od 10 mm",
+       "label_en": "Greater than 10 mm"
       }
      ]
     },
@@ -969,14 +969,14 @@
       },
       {
        "id": "pt1a_solitary_tumor_less_than",
-       "label": "pT1a: solitarni tumor 2 cm ili manji",
-       "label_en": "pT1a: Solitary tumor less than or equal to 2 cm",
+       "label": "pT1a: solitarni tumor 20 mm ili manji",
+       "label_en": "pT1a: Solitary tumor less than or equal to 20 mm",
        "code": "pT1a"
       },
       {
        "id": "pt1b_solitary_tumor_greater_th",
-       "label": "pT1b: solitarni tumor veći od 2 cm bez vaskularne invazije",
-       "label_en": "pT1b: Solitary tumor greater than 2 cm without vascular invasion",
+       "label": "pT1b: solitarni tumor veći od 20 mm bez vaskularne invazije",
+       "label_en": "pT1b: Solitary tumor greater than 20 mm without vascular invasion",
        "code": "pT1b"
       },
       {
@@ -987,14 +987,14 @@
       },
       {
        "id": "pt2_solitary_tumor_greater_tha",
-       "label": "pT2: solitarni tumor veći od 2 cm sa vaskularnom invazijom ili multipli tumori, nijedan veći od 5 cm",
-       "label_en": "pT2: Solitary tumor greater than 2 cm with vascular invasion, or multiple tumors, none greater than 5 cm",
+       "label": "pT2: solitarni tumor veći od 20 mm sa vaskularnom invazijom ili multipli tumori, nijedan veći od 50 mm",
+       "label_en": "pT2: Solitary tumor greater than 20 mm with vascular invasion, or multiple tumors, none greater than 50 mm",
        "code": "pT2"
       },
       {
        "id": "pt3_multiple_tumors_at_least_o",
-       "label": "pT3: multipli tumori, od kojih je bar jedan veći od 5 cm",
-       "label_en": "pT3: Multiple tumors, at least one of which is greater than 5 cm",
+       "label": "pT3: multipli tumori, od kojih je bar jedan veći od 50 mm",
+       "label_en": "pT3: Multiple tumors, at least one of which is greater than 50 mm",
        "code": "pT3"
       },
       {

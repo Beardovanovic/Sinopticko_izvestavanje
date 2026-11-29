@@ -33,10 +33,10 @@ def _items(protocol, Item, Option) -> list:
             Option(id="other", label="Drugo (navesti)", input="text")]),
         Item(id="gross_label", label="Oznaka na posudi / uputu", type="text"),
         Item(id="gross_pieces", label="Broj delova tkiva", type="number"),
-        Item(id="gross_dimensions", label="Dimenzije preparata", type="text", unit="cm", hint="npr. 25 × 6 × 4 cm"),
+        Item(id="gross_dimensions", label="Dimenzije preparata", type="text", unit="mm", hint="npr. 250 × 60 × 40 mm"),
     ]
     if protocol.id.startswith(GI_RESECTIONS):
-        out.append(Item(id="gross_length", label="Dužina segmenta creva / organa", type="number", unit="cm"))
+        out.append(Item(id="gross_length", label="Dužina segmenta creva / organa", type="number", unit="mm"))
     if resection:
         out += [
             Item(id="gross_weight", label="Masa preparata", type="number", unit="g"),

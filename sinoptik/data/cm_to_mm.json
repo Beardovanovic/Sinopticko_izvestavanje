@@ -1,0 +1,756 @@
+{
+ "adrenal": {
+  "number": [
+   "tumor_size:greatest_dimension_in_centimet"
+  ],
+  "dims": [
+   "additional_dimension_in_centimeters"
+  ]
+ },
+ "ampulla": {
+  "number": [
+   "aggregate_size_that_combines_sizes_of_al",
+   "specify_in_centimeters:exact_distance_in_cm",
+   "tumor_size:multifocal_invasive_carcinoma",
+   "tumor_size:unifocal_invasive_carcinoma_gr"
+  ],
+  "dims": [
+   "additional_dimension_in_centimeters"
+  ]
+ },
+ "anus": {
+  "number": [
+   "specify_in_centimeters:exact_distance_in_cm",
+   "tumor_size:greatest_dimension_in_centimet"
+  ],
+  "dims": [
+   "additional_dimension_in_centimeters"
+  ]
+ },
+ "anus_bx_tde": {
+  "number": [
+   "specify_in_centimeters:exact_distance_in_cm",
+   "specify_in_centimeters_2:exact_distance_in_cm",
+   "tumor_size:greatest_dimension_in_centimet"
+  ],
+  "dims": [
+   "additional_dimension_in_centimeters"
+  ]
+ },
+ "appendix": {
+  "number": [
+   "specify_in_centimeters:exact_distance_in_cm",
+   "tumor_size:greatest_dimension_in_centimet"
+  ],
+  "dims": [
+   "additional_dimension_in_centimeters"
+  ]
+ },
+ "appendix_net": {
+  "number": [
+   "specify_in_centimeters:exact_distance_in_cm",
+   "tumor_size:greatest_dimension_in_centimet"
+  ],
+  "dims": [
+   "additional_dimension_in_centimeters"
+  ]
+ },
+ "autopsy_adult": {
+  "number": [
+   "annulus:tricuspid_valve_circumference",
+   "annulus_2:pulmonic_valve_circumference_i",
+   "annulus_3:mitral_valve_circumference_in",
+   "annulus_4:aortic_valve_circumference_in",
+   "intraventricular_septum_in_centimeters",
+   "left_kidney_cortex_thickness_in_centimet",
+   "left_ventricular_free_wall_in_centimeter",
+   "myocardium:discoloration_size_in_centimet",
+   "myocardium:fibrosis_size",
+   "myocardium:hemorrhage_size_in_centimeters",
+   "right_kidney_cortex_thickness_in_centime",
+   "right_ventricular_ventricular_free_wall",
+   "size_in_centimeters",
+   "size_in_centimeters_2",
+   "size_in_centimeters_3",
+   "size_in_centimeters_4"
+  ],
+  "dims": []
+ },
+ "bileductde": {
+  "number": [
+   "aggregate_size_that_combines_sizes_of_al",
+   "specify_in_centimeters:exact_distance_in_cm",
+   "tumor_size:multifocal_invasive_carcinoma",
+   "tumor_size:unifocal_invasive_carcinoma_gr"
+  ],
+  "dims": []
+ },
+ "bileductih": {
+  "number": [
+   "aggregate_size_that_combines_sizes_of_al",
+   "specify_in_centimeters:exact_distance_in_cm",
+   "tumor_size:multifocal_invasive_carcinoma",
+   "tumor_size:unifocal_invasive_carcinoma_gr"
+  ],
+  "dims": []
+ },
+ "bileductph": {
+  "number": [
+   "aggregate_size_that_combines_sizes_of_al",
+   "specify_in_centimeters:exact_distance_in_cm",
+   "tumor_size:multifocal_invasive_carcinoma",
+   "tumor_size:unifocal_invasive_carcinoma_gr"
+  ],
+  "dims": []
+ },
+ "bladder": {
+  "number": [
+   "specify_in_centimeters:at_least",
+   "specify_in_centimeters:exact_size",
+   "specify_in_centimeters:greater_than",
+   "specify_in_centimeters:less_than",
+   "specify_in_centimeters_2:at_least",
+   "specify_in_centimeters_2:exact_size",
+   "specify_in_centimeters_2:greater_than",
+   "specify_in_centimeters_2:less_than",
+   "tumor_size:greatest_dimension_in_centimet"
+  ],
+  "dims": [
+   "additional_dimension_in_centimeters"
+  ]
+ },
+ "bone": {
+  "number": [
+   "radiologic_greatest_dimension_in_centime",
+   "specify_in_centimeters:at_least",
+   "specify_in_centimeters:exact_distance",
+   "specify_in_centimeters:greater_than",
+   "specify_in_centimeters:less_than",
+   "tumor_size:greatest_dimension_in_centimet"
+  ],
+  "dims": [
+   "additional_dimension_in_centimeters"
+  ]
+ },
+ "bone_bx": {
+  "number": [
+   "tumor_size:greatest_dimension_in_centimet"
+  ],
+  "dims": []
+ },
+ "breast_invasive_res": {
+  "number": [],
+  "dims": [
+   "tumor_site"
+  ]
+ },
+ "centralnervoussystem_bx_res": {
+  "number": [
+   "for_fragmented_tissue_an_aggregate_size:greatest_dimension_in_centimet"
+  ],
+  "dims": [
+   "additional_dimension_in_centimeters"
+  ]
+ },
+ "cervix": {
+  "number": [
+   "tumor_size:greatest_dimension_in_centimet"
+  ],
+  "dims": [
+   "additional_dimension_in_centimeters"
+  ]
+ },
+ "cervix_bx": {
+  "number": [
+   "tumor_size:greatest_dimension_in_centimet"
+  ],
+  "dims": [
+   "additional_dimension_in_centimeters"
+  ]
+ },
+ "colorectal_bx": {
+  "number": [
+   "additional_polyp_dimension_in_centimeter",
+   "dimension_of_largest_fragment:greatest_dimension_of_the_larg",
+   "polyp_configuration:greatest_dimension_in_centimet",
+   "polyp_size:greatest_polyp_dimension_in_ce",
+   "size_of_invasive_carcinoma:greatest_dimension_in_centimet",
+   "specify_in_centimeters:exact_distance_in_cm",
+   "specify_in_centimeters_2:exact_distance_in_cm",
+   "stalk_length:specify_length_in_centimeters"
+  ],
+  "dims": [
+   "additional_dimension_in_centimeters",
+   "additional_dimension_in_centimeters_2",
+   "additional_dimension_of_the_largest_frag"
+  ]
+ },
+ "colorectal_net": {
+  "number": [
+   "specify_in_centimeters:exact_distance_in_cm",
+   "tumor_size:greatest_dimension_in_centimet"
+  ],
+  "dims": [
+   "additional_dimension_in_centimeters"
+  ]
+ },
+ "colorectal_res": {
+  "number": [
+   "tumor_size:exact"
+  ],
+  "dims": [
+   "tumor_size_additional"
+  ]
+ },
+ "duodamp_net": {
+  "number": [
+   "specify_in_centimeters:exact_distance_in_cm",
+   "specify_size_of_largest_tumor_if_multipl:greatest_dimension_in_centimet"
+  ],
+  "dims": [
+   "additional_dimension_in_centimeters"
+  ]
+ },
+ "esophagus": {
+  "number": [
+   "distance_of_tumor_center_from_esophagoga:specify_in_centimeters",
+   "specify_in_centimeters:exact_distance_in_cm",
+   "tumor_size:greatest_dimension_in_centimet"
+  ],
+  "dims": [
+   "additional_dimension_in_centimeters"
+  ]
+ },
+ "exgonad_gct": {
+  "number": [
+   "size_of_largest_distant_metastasis:specify_in_centimeters",
+   "specify_in_centimeters:at_least",
+   "specify_in_centimeters:exact_distance",
+   "specify_in_centimeters:greater_than",
+   "specify_in_centimeters:less_than",
+   "tumor_size:greatest_dimension_in_centimet"
+  ],
+  "dims": [
+   "additional_dimension_in_centimeters"
+  ]
+ },
+ "gallbladder": {
+  "number": [
+   "aggregate_size_that_combines_sizes_of_al",
+   "specify_in_centimeters:exact_distance_in_cm",
+   "specify_in_centimeters_2:exact_distance_in_cm",
+   "tumor_size:multifocal_invasive_carcinoma",
+   "tumor_size:unifocal_invasive_carcinoma_gr"
+  ],
+  "dims": [
+   "additional_dimension_in_centimeters"
+  ]
+ },
+ "gist": {
+  "number": [
+   "specify_in_centimeters:exact_distance_in_cm",
+   "tumor_size:greatest_dimension_in_centimet"
+  ],
+  "dims": []
+ },
+ "gist_bx": {
+  "number": [
+   "tumor_size:greatest_dimension_in_centimet"
+  ],
+  "dims": []
+ },
+ "hn_hpv_assoc_oropharynx_res": {
+  "number": [
+   "specify_in_centimeters:at_least",
+   "specify_in_centimeters:exact_size",
+   "specify_in_centimeters:greater_than",
+   "specify_in_centimeters:less_than",
+   "tumor_size:greatest_dimension_in_centimet"
+  ],
+  "dims": []
+ },
+ "hn_hpv_ind_oropharynx_hypopharynx": {
+  "number": [
+   "specify_in_centimeters:at_least",
+   "specify_in_centimeters:exact_size",
+   "specify_in_centimeters:greater_than",
+   "specify_in_centimeters:less_than",
+   "tumor_size:greatest_dimension_in_centimet"
+  ],
+  "dims": []
+ },
+ "hn_larynx": {
+  "number": [
+   "specify_in_centimeters:at_least",
+   "specify_in_centimeters:exact_size",
+   "specify_in_centimeters:greater_than",
+   "specify_in_centimeters:less_than",
+   "tumor_size:greatest_dimension_in_centimet"
+  ],
+  "dims": []
+ },
+ "hn_mucosalmelanoma_res": {
+  "number": [
+   "tumor_size:greatest_dimension_in_centimet"
+  ],
+  "dims": []
+ },
+ "hn_nasal": {
+  "number": [
+   "specify_in_centimeters:at_least",
+   "specify_in_centimeters:exact_size",
+   "specify_in_centimeters:greater_than",
+   "specify_in_centimeters:less_than",
+   "tumor_size:greatest_dimension_in_centimet"
+  ],
+  "dims": []
+ },
+ "hn_nasopharynx_res": {
+  "number": [
+   "specify_in_centimeters:at_least",
+   "specify_in_centimeters:exact_size",
+   "specify_in_centimeters:greater_than",
+   "specify_in_centimeters:less_than",
+   "tumor_size:greatest_dimension_in_centimet"
+  ],
+  "dims": []
+ },
+ "hn_oral": {
+  "number": [
+   "specify_in_centimeters:at_least",
+   "specify_in_centimeters:exact_size",
+   "specify_in_centimeters:greater_than",
+   "specify_in_centimeters:less_than",
+   "tumor_size:greatest_dimension_in_centimet"
+  ],
+  "dims": []
+ },
+ "hn_salivary_res": {
+  "number": [
+   "specify_in_centimeters:at_least",
+   "specify_in_centimeters:exact_size",
+   "specify_in_centimeters:greater_than",
+   "specify_in_centimeters:less_than",
+   "tumor_size:greatest_dimension_in_centimet"
+  ],
+  "dims": []
+ },
+ "hn_skin_cutaneous": {
+  "number": [
+   "specify_in_centimeters:at_least",
+   "specify_in_centimeters:exact_size",
+   "specify_in_centimeters:greater_than",
+   "specify_in_centimeters:less_than",
+   "tumor_size:greatest_dimension_in_centimet"
+  ],
+  "dims": []
+ },
+ "jejunum_ileum_net": {
+  "number": [
+   "specify_in_centimeters:exact_distance_in_cm",
+   "specify_size_of_largest_tumor_if_multipl:greatest_dimension_in_centimet"
+  ],
+  "dims": [
+   "additional_dimension_in_centimeters"
+  ]
+ },
+ "kidney": {
+  "number": [
+   "greatest_dimension_of_other_tumor_in_cen",
+   "if_multiple_tumors_are_present_document:greatest_dimension_in_centimet",
+   "specify_in_centimeters:at_least",
+   "specify_in_centimeters:exact_size",
+   "specify_in_centimeters:greater_than",
+   "specify_in_centimeters:less_than"
+  ],
+  "dims": []
+ },
+ "kidney_wilms": {
+  "number": [
+   "greatest_dimension_of_additional_tumor_i",
+   "specify_in_centimeters:at_least",
+   "specify_in_centimeters:exact_distance",
+   "specify_in_centimeters:greater_than",
+   "specify_in_centimeters:less_than",
+   "tumor_size:greatest_dimension_in_centimet"
+  ],
+  "dims": [
+   "additional_dimension_in_centimeters"
+  ]
+ },
+ "liver_hcc": {
+  "number": [
+   "greatest_dimension_of_tumor_on_gross_exa",
+   "specify_in_centimeters:exact_distance_in_cm",
+   "tumor_size:greatest_dimension_of_viable_t"
+  ],
+  "dims": [
+   "additional_dimension_in_centimeters"
+  ]
+ },
+ "liver_hepatoblastoma": {
+  "number": [
+   "specify_in_centimeters:at_least",
+   "specify_in_centimeters:exact_distance",
+   "specify_in_centimeters:greater_than",
+   "specify_in_centimeters:less_than",
+   "tumor_size:greatest_dimension_in_centimet"
+  ],
+  "dims": [
+   "additional_dimension_in_centimeters"
+  ]
+ },
+ "lung": {
+  "number": [
+   "component_is_present:greatest_dimension_in_centimet",
+   "invasive_tumor_size:greatest_dimension_in_centimet",
+   "specify_in_centimeters:at_least",
+   "specify_in_centimeters:exact_distance",
+   "specify_in_centimeters:greater_than",
+   "specify_in_centimeters:less_than"
+  ],
+  "dims": [
+   "additional_dimension_in_centimeters",
+   "additional_dimension_in_centimeters_2",
+   "size_of_in_situ_carcinoma_in_centimeters"
+  ]
+ },
+ "neuroblastoma": {
+  "number": [
+   "tumor_size:greatest_dimension_in_centimet"
+  ],
+  "dims": [
+   "additional_dimension_in_centimeters"
+  ]
+ },
+ "nt_appendix": {
+  "number": [
+   "diameter",
+   "length"
+  ],
+  "dims": []
+ },
+ "ovary_ft_perit": {
+  "number": [
+   "tumor_size:greatest_dimension_in_centimet"
+  ],
+  "dims": [
+   "additional_dimension_in_centimeters"
+  ]
+ },
+ "panc_endo": {
+  "number": [
+   "specify_in_centimeters:exact_distance_in_cm",
+   "tumor_size:greatest_dimension_in_centimet"
+  ],
+  "dims": []
+ },
+ "panc_exo": {
+  "number": [
+   "aggregate_size_that_combines_sizes_of_al",
+   "specify_in_centimeters:exact_distance_in_cm",
+   "tumor_size:multifocal_invasive_carcinoma",
+   "tumor_size:unifocal_invasive_carcinoma_gr"
+  ],
+  "dims": [
+   "additional_dimension_in_centimeters"
+  ]
+ },
+ "paragang_pheochrom": {
+  "number": [
+   "greatest_dimension_of_second_dominant_tu_2",
+   "item",
+   "tumor_size:greatest_dimension_in_centimet",
+   "tumor_size_from_imaging_studies:greatest_dimension_of_tumor_si"
+  ],
+  "dims": [
+   "additional_dimension_in_centimeters",
+   "additional_dimension_of_tumor_size_from"
+  ]
+ },
+ "penis": {
+  "number": [
+   "specify_in_centimeters:at_least",
+   "specify_in_centimeters:exact_size",
+   "specify_in_centimeters:greater_than",
+   "specify_in_centimeters:less_than",
+   "specify_in_centimeters_2:at_least",
+   "specify_in_centimeters_2:exact_size",
+   "specify_in_centimeters_2:greater_than",
+   "specify_in_centimeters_2:less_than",
+   "tumor_size:greatest_dimension_in_centimet"
+  ],
+  "dims": [
+   "additional_dimension_in_centimeters"
+  ]
+ },
+ "pituitary_net": {
+  "number": [
+   "specimen_size:greatest_dimension_in_centimet",
+   "tumor_size_from_imaging_studies:greatest_dimension_of_tumor_si"
+  ],
+  "dims": [
+   "additional_dimension_in_centimeters",
+   "additional_dimension_of_tumor_size_from"
+  ]
+ },
+ "pleurapericard": {
+  "number": [
+   "tumor_size:greatest_dimension_in_centimet"
+  ],
+  "dims": [
+   "additional_dimension_in_centimeters"
+  ]
+ },
+ "pnet_ewing": {
+  "number": [
+   "specify_in_centimeters:exact_distance",
+   "specify_in_centimeters:greater_than",
+   "tumor_size:greatest_dimension_in_centimet"
+  ],
+  "dims": [
+   "additional_dimension_in_centimeters"
+  ]
+ },
+ "pnet_ewing_bx": {
+  "number": [
+   "specify_in_centimeters:exact_distance",
+   "specify_in_centimeters:greater_than",
+   "tumor_size:greatest_dimension_in_centimet"
+  ],
+  "dims": [
+   "additional_dimension_in_centimeters"
+  ]
+ },
+ "prostate": {
+  "number": [
+   "additional_prostate_dimension_in_centime",
+   "additional_prostate_dimension_in_centime_2",
+   "prostate_size_in_centimeters",
+   "specify_in_centimeters:at_least",
+   "specify_in_centimeters:exact_size",
+   "specify_in_centimeters:greater_than",
+   "specify_in_centimeters:less_than",
+   "specify_in_centimeters_2:at_least",
+   "specify_in_centimeters_2:exact_size",
+   "specify_in_centimeters_2:greater_than",
+   "specify_in_centimeters_2:less_than"
+  ],
+  "dims": []
+ },
+ "rhabdomyosarcoma": {
+  "number": [
+   "specify_in_centimeters:at_least",
+   "specify_in_centimeters:exact_distance",
+   "specify_in_centimeters:greater_than",
+   "specify_in_centimeters:less_than",
+   "tumor_size:greatest_dimension_in_centimet"
+  ],
+  "dims": [
+   "additional_dimension_in_centimeters",
+   "additional_dimension_in_centimeters_2"
+  ]
+ },
+ "rhabdomyosarcoma_bx": {
+  "number": [
+   "specify_in_centimeters:at_least",
+   "specify_in_centimeters:exact_distance",
+   "specify_in_centimeters:greater_than",
+   "specify_in_centimeters:less_than",
+   "tumor_size:greatest_dimension_in_centimet"
+  ],
+  "dims": [
+   "additional_dimension_in_centimeters"
+  ]
+ },
+ "skin_merkel": {
+  "number": [
+   "maximum_tumor_dimension_in_centimeters:at_least",
+   "maximum_tumor_dimension_in_centimeters:exact_dimension"
+  ],
+  "dims": []
+ },
+ "small_int": {
+  "number": [
+   "specify_in_centimeters:exact_distance_in_cm",
+   "tumor_size:greatest_dimension_in_centimet"
+  ],
+  "dims": [
+   "additional_dimension_in_centimeters"
+  ]
+ },
+ "soft_tissue": {
+  "number": [
+   "radiological_greatest_dimension_in_centi",
+   "specify_in_centimeters:at_least",
+   "specify_in_centimeters:exact_distance",
+   "specify_in_centimeters:greater_than",
+   "specify_in_centimeters:less_than",
+   "tumor_size:greatest_dimension_in_centimet"
+  ],
+  "dims": [
+   "additional_dimension_in_centimeters"
+  ]
+ },
+ "soft_tissue_bx": {
+  "number": [
+   "tumor_size:greatest_dimension_in_centimet"
+  ],
+  "dims": []
+ },
+ "stomach": {
+  "number": [
+   "specify_in_centimeters:exact_distance_in_cm",
+   "tumor_size:greatest_dimension_in_centimet"
+  ],
+  "dims": [
+   "additional_dimension_in_centimeters"
+  ]
+ },
+ "stomach_net": {
+  "number": [
+   "specify_in_centimeters:exact_distance_in_cm",
+   "tumor_size:greatest_dimension_in_centimet"
+  ],
+  "dims": [
+   "additional_dimension_in_centimeters"
+  ]
+ },
+ "testis": {
+  "number": [
+   "greatest_dimension_of_additional_tumor_n:specify_in_centimeters",
+   "specify_in_centimeters:at_least",
+   "specify_in_centimeters:exact_size",
+   "specify_in_centimeters:greater_than",
+   "specify_in_centimeters:less_than",
+   "specify_in_centimeters_2:at_least",
+   "specify_in_centimeters_2:exact_size",
+   "specify_in_centimeters_2:greater_than",
+   "specify_in_centimeters_2:less_than",
+   "tumor_size:greatest_dimension_of_main_tum"
+  ],
+  "dims": [
+   "additional_dimension_of_main_tumor_mass"
+  ]
+ },
+ "testis_rpl": {
+  "number": [
+   "specify_in_centimeters:at_least",
+   "specify_in_centimeters:exact_size",
+   "specify_in_centimeters:greater_than",
+   "specify_in_centimeters:less_than",
+   "specify_in_centimeters_2:at_least",
+   "specify_in_centimeters_2:exact_size",
+   "specify_in_centimeters_2:greater_than",
+   "specify_in_centimeters_2:less_than"
+  ],
+  "dims": []
+ },
+ "thymus": {
+  "number": [
+   "tumor_size:greatest_dimension_in_centimet"
+  ],
+  "dims": [
+   "additional_dimension_in_centimeters"
+  ]
+ },
+ "thyroid": {
+  "number": [
+   "specify_in_centimeters:at_least",
+   "specify_in_centimeters:exact_size",
+   "tumor_size:greatest_dimension_in_centimet"
+  ],
+  "dims": [
+   "additional_dimension_in_centimeters"
+  ]
+ },
+ "trophoblast": {
+  "number": [
+   "tumor_size:greatest_dimension_in_centimet"
+  ],
+  "dims": [
+   "additional_dimension_in_centimeters"
+  ]
+ },
+ "tumor": {
+  "number": [
+   "tumor_size:greatest_dimension_in_centimet"
+  ],
+  "dims": [
+   "additional_dimension_in_centimeters"
+  ]
+ },
+ "ureterrenalpelvis_res": {
+  "number": [
+   "specify_in_centimeters:at_least",
+   "specify_in_centimeters:exact_size",
+   "specify_in_centimeters:greater_than",
+   "specify_in_centimeters:less_than",
+   "specify_in_centimeters_2:at_least",
+   "specify_in_centimeters_2:exact_size",
+   "specify_in_centimeters_2:greater_than",
+   "specify_in_centimeters_2:less_than",
+   "tumor_size:greatest_dimension_in_centimet"
+  ],
+  "dims": [
+   "additional_dimension_in_centimeters"
+  ]
+ },
+ "urethra": {
+  "number": [
+   "specify_in_centimeters:at_least",
+   "specify_in_centimeters:exact_size",
+   "specify_in_centimeters:greater_than",
+   "specify_in_centimeters:less_than",
+   "specify_in_centimeters_2:at_least",
+   "specify_in_centimeters_2:exact_size",
+   "specify_in_centimeters_2:greater_than",
+   "specify_in_centimeters_2:less_than",
+   "tumor_size:greatest_dimension_in_centimet"
+  ],
+  "dims": [
+   "additional_dimension_in_centimeters",
+   "additional_dimension_in_centimeters_2"
+  ]
+ },
+ "uterus": {
+  "number": [
+   "tumor_size:greatest_gross_dimension_in_ce",
+   "tumor_size:greatest_microscopic_dimension"
+  ],
+  "dims": [
+   "additional_dimension_in_centimeters",
+   "additional_dimension_in_centimeters_2"
+  ]
+ },
+ "uterus_sarc": {
+  "number": [
+   "tumor_size:greatest_dimension_in_centimet"
+  ],
+  "dims": [
+   "additional_dimension_in_centimeters"
+  ]
+ },
+ "uvea_mel": {
+  "number": [
+   "largest_diameter_of_largest_distant_meta:specify_in_centimeters"
+  ],
+  "dims": []
+ },
+ "vagina": {
+  "number": [
+   "tumor_size:greatest_dimension_in_centimet"
+  ],
+  "dims": [
+   "additional_dimension_in_centimeters"
+  ]
+ },
+ "vulva": {
+  "number": [
+   "tumor_size:greatest_dimension_in_centimet"
+  ],
+  "dims": [
+   "additional_dimension_in_centimeters"
+  ]
+ }
+}

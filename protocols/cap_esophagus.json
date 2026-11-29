@@ -147,8 +147,8 @@
       },
       {
        "id": "tumor_midpoint_is_2_cm_or_less",
-       "label": "Središte tumora je 2 cm ili manje u proksimalnom delu želuca ili kardiji i tumor zahvata ezofagogastrični prelaz",
-       "label_en": "Tumor midpoint is 2 cm or less into the proximal stomach or cardia and tumor involves the esophagogastric junction"
+       "label": "Središte tumora je 20 mm ili manje u proksimalnom delu želuca ili kardiji i tumor zahvata ezofagogastrični prelaz",
+       "label_en": "Tumor midpoint is 20 mm or less into the proximal stomach or cardia and tumor involves the esophagogastric junction"
       },
       {
        "id": "not_specified",
@@ -172,10 +172,10 @@
      "options": [
       {
        "id": "specify_in_centimeters",
-       "label": "Navesti u centimetrima (cm)",
-       "label_en": "Specify in Centimeters (cm)",
+       "label": "Navesti u milimetrima (mm)",
+       "label_en": "Specify in Millimeters (mm)",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "other",
@@ -371,10 +371,10 @@
      "options": [
       {
        "id": "greatest_dimension_in_centimet",
-       "label": "Najveća dimenzija u centimetrima (cm)",
-       "label_en": "Greatest dimension in Centimeters (cm)",
+       "label": "Najveća dimenzija u milimetrima (mm)",
+       "label_en": "Greatest dimension in Millimeters (mm)",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "cannot_be_determined",
@@ -386,8 +386,8 @@
     },
     {
      "id": "additional_dimension_in_centimeters",
-     "label": "Dodatna dimenzija u centimetrima (cm)",
-     "label_en": "Additional Dimension in Centimeters (cm)",
+     "label": "Dodatna dimenzija u milimetrima (mm)",
+     "label_en": "Additional Dimension in Millimeters (mm)",
      "type": "text",
      "required": false,
      "show_if": {
@@ -719,8 +719,8 @@
     },
     {
      "id": "specify_in_centimeters",
-     "label": "Navesti u centimetrima (cm)",
-     "label_en": "Specify in Centimeters (cm)",
+     "label": "Navesti u milimetrima (mm)",
+     "label_en": "Specify in Millimeters (mm)",
      "type": "choice",
      "required": true,
      "show_if": {
@@ -732,15 +732,15 @@
      "options": [
       {
        "id": "exact_distance_in_cm",
-       "label": "Tačna udaljenost u cm",
-       "label_en": "Exact distance in cm",
+       "label": "Tačna udaljenost u mm",
+       "label_en": "Exact distance in mm",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "greater_than_1_cm",
-       "label": "Veće od 1 cm",
-       "label_en": "Greater than 1 cm"
+       "label": "Veće od 10 mm",
+       "label_en": "Greater than 10 mm"
       }
      ]
     },

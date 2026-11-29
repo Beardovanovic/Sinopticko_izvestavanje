@@ -322,10 +322,10 @@
      "options": [
       {
        "id": "greatest_dimension_in_centimet",
-       "label": "Najveća dimenzija u centimetrima (cm)",
-       "label_en": "Greatest dimension in Centimeters (cm)",
+       "label": "Najveća dimenzija u milimetrima (mm)",
+       "label_en": "Greatest dimension in Millimeters (mm)",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "cannot_be_determined",
@@ -1469,8 +1469,8 @@
     },
     {
      "id": "specify_in_centimeters",
-     "label": "Navesti u centimetrima (cm)",
-     "label_en": "Specify in Centimeters (cm)",
+     "label": "Navesti u milimetrima (mm)",
+     "label_en": "Specify in Millimeters (mm)",
      "type": "choice",
      "required": true,
      "show_if": {
@@ -1485,28 +1485,28 @@
        "label": "Tačna veličina",
        "label_en": "Exact size",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "at_least",
        "label": "Najmanje",
        "label_en": "At least",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "greater_than",
        "label": "Veće od",
        "label_en": "Greater than",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "less_than",
        "label": "Manje od",
        "label_en": "Less than",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "other",
@@ -2026,26 +2026,26 @@
       },
       {
        "id": "pn1_metastasis_in_a_single_ips",
-       "label": "pN1: metastaza u jednom ipsilateralnom limfnom čvoru, 3 cm ili manje u najvećoj dimenziji i ENE(−)",
-       "label_en": "pN1: Metastasis in a single ipsilateral lymph node, 3 cm or smaller in greatest dimension and ENE(-)",
+       "label": "pN1: metastaza u jednom ipsilateralnom limfnom čvoru, 30 mm ili manje u najvećoj dimenziji i ENE(−)",
+       "label_en": "pN1: Metastasis in a single ipsilateral lymph node, 30 mm or smaller in greatest dimension and ENE(-)",
        "code": "pN1"
       },
       {
        "id": "pn2a_metastasis_in_a_single_ip",
-       "label": "pN2a: metastaza u jednom ipsilateralnom čvoru 3 cm ili manjem u najvećoj dimenziji i ENE(+); ILI metastaza u jednom ipsilateralnom čvoru većem od 3 cm, ali ne većem od 6 cm u najvećoj dimenziji i ENE(−)",
-       "label_en": "pN2a: Metastasis in a single ipsilateral node, 3 cm or smaller in greatest dimension and ENE(+); OR metastasis in a single ipsilateral node, larger than 3 cm but not larger than 6 cm in greatest dimension and ENE(-)",
+       "label": "pN2a: metastaza u jednom ipsilateralnom čvoru 30 mm ili manjem u najvećoj dimenziji i ENE(+); ILI metastaza u jednom ipsilateralnom čvoru većem od 30 mm, ali ne većem od 60 mm u najvećoj dimenziji i ENE(−)",
+       "label_en": "pN2a: Metastasis in a single ipsilateral node, 30 mm or smaller in greatest dimension and ENE(+); OR metastasis in a single ipsilateral node, larger than 30 mm but not larger than 60 mm in greatest dimension and ENE(-)",
        "code": "pN2a"
       },
       {
        "id": "pn2b_metastases_in_multiple_ip",
-       "label": "pN2b: metastaze u više ipsilateralnih čvorova, nijedna veća od 6 cm u najvećoj dimenziji i ENE(−)",
-       "label_en": "pN2b: Metastases in multiple ipsilateral nodes, none larger than 6 cm in greatest dimension and ENE(-)",
+       "label": "pN2b: metastaze u više ipsilateralnih čvorova, nijedna veća od 60 mm u najvećoj dimenziji i ENE(−)",
+       "label_en": "pN2b: Metastases in multiple ipsilateral nodes, none larger than 60 mm in greatest dimension and ENE(-)",
        "code": "pN2b"
       },
       {
        "id": "pn2c_metastases_in_bilateral_o",
-       "label": "pN2c: metastaze u obostranim ili kontralateralnim limfnim čvorovima, nijedna veća od 6 cm u najvećoj dimenziji i ENE(−)",
-       "label_en": "pN2c: Metastases in bilateral or contralateral lymph node(s), none larger than 6 cm in greatest dimension and ENE(-)",
+       "label": "pN2c: metastaze u obostranim ili kontralateralnim limfnim čvorovima, nijedna veća od 60 mm u najvećoj dimenziji i ENE(−)",
+       "label_en": "pN2c: Metastases in bilateral or contralateral lymph node(s), none larger than 60 mm in greatest dimension and ENE(-)",
        "code": "pN2c"
       },
       {
@@ -2056,14 +2056,14 @@
       },
       {
        "id": "pn3a_metastasis_in_a_lymph_nod",
-       "label": "pN3a: metastaza u limfnom čvoru većem od 6 cm u najvećoj dimenziji i ENE(−)",
-       "label_en": "pN3a: Metastasis in a lymph node, larger than 6 cm in greatest dimension and ENE(-)",
+       "label": "pN3a: metastaza u limfnom čvoru većem od 60 mm u najvećoj dimenziji i ENE(−)",
+       "label_en": "pN3a: Metastasis in a lymph node, larger than 60 mm in greatest dimension and ENE(-)",
        "code": "pN3a"
       },
       {
        "id": "pn3b_metastasis_in_a_single_ip",
-       "label": "pN3b: metastaza u jednom ipsilateralnom čvoru većem od 3 cm u najvećoj dimenziji i ENE(+); ILI u više ipsilateralnih, kontralateralnih ili obostranih limfnih čvorova, bilo koji sa ENE(+); ILI u jednom kontralateralnom čvoru bilo koje veličine i ENE(+)",
-       "label_en": "pN3b: Metastasis in a single ipsilateral node, larger than 3 cm in greatest dimension and ENE(+); OR multiple ipsilateral, contralateral, or bilateral lymph nodes any with ENE(+); OR a single contralateral node of any size and ENE(+)",
+       "label": "pN3b: metastaza u jednom ipsilateralnom čvoru većem od 30 mm u najvećoj dimenziji i ENE(+); ILI u više ipsilateralnih, kontralateralnih ili obostranih limfnih čvorova, bilo koji sa ENE(+); ILI u jednom kontralateralnom čvoru bilo koje veličine i ENE(+)",
+       "label_en": "pN3b: Metastasis in a single ipsilateral node, larger than 30 mm in greatest dimension and ENE(+); OR multiple ipsilateral, contralateral, or bilateral lymph nodes any with ENE(+); OR a single contralateral node of any size and ENE(+)",
        "code": "pN3b"
       },
       {

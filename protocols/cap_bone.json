@@ -391,10 +391,10 @@
      "options": [
       {
        "id": "greatest_dimension_in_centimet",
-       "label": "Najveća dimenzija u centimetrima (cm)",
-       "label_en": "Greatest dimension in Centimeters (cm)",
+       "label": "Najveća dimenzija u milimetrima (mm)",
+       "label_en": "Greatest dimension in Millimeters (mm)",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "cannot_be_determined",
@@ -406,8 +406,8 @@
     },
     {
      "id": "additional_dimension_in_centimeters",
-     "label": "Dodatna dimenzija u centimetrima (cm)",
-     "label_en": "Additional Dimension in Centimeters (cm)",
+     "label": "Dodatna dimenzija u milimetrima (mm)",
+     "label_en": "Additional Dimension in Millimeters (mm)",
      "type": "text",
      "required": false,
      "show_if": {
@@ -419,8 +419,8 @@
     },
     {
      "id": "radiologic_greatest_dimension_in_centime",
-     "label": "Najveća dimenzija prema radiološkim nalazima u centimetrima (cm)",
-     "label_en": "Radiologic Greatest Dimension in Centimeters (cm)",
+     "label": "Najveća dimenzija prema radiološkim nalazima u milimetrima (mm)",
+     "label_en": "Radiologic Greatest Dimension in Millimeters (mm)",
      "type": "number",
      "required": false,
      "show_if": {
@@ -429,7 +429,7 @@
        "greatest_dimension_in_centimet"
       ]
      },
-     "unit": "cm"
+     "unit": "mm"
     },
     {
      "id": "histologic_type",
@@ -1034,8 +1034,8 @@
     },
     {
      "id": "specify_in_centimeters",
-     "label": "Navesti u centimetrima (cm)",
-     "label_en": "Specify in Centimeters (cm)",
+     "label": "Navesti u milimetrima (mm)",
+     "label_en": "Specify in Millimeters (mm)",
      "type": "choice",
      "required": true,
      "show_if": {
@@ -1050,28 +1050,28 @@
        "label": "Tačna udaljenost",
        "label_en": "Exact distance",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "greater_than",
        "label": "Veće od",
        "label_en": "Greater than",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "at_least",
        "label": "Najmanje",
        "label_en": "At least",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "less_than",
        "label": "Manje od",
        "label_en": "Less than",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "other",
@@ -1089,8 +1089,8 @@
     },
     {
      "id": "other_close_margin_to_tumor",
-     "label": "Druge bliske margine tumoru (manje od 0,2 cm)",
-     "label_en": "Other Close Margin(s) to Tumor (less than 0.2 cm)",
+     "label": "Druge bliske margine tumoru (manje od 2 mm)",
+     "label_en": "Other Close Margin(s) to Tumor (less than 2 mm)",
      "type": "choice",
      "required": false,
      "show_if": {
@@ -1443,14 +1443,14 @@
       },
       {
        "id": "pt1_tumor_less_than_or_equal_t",
-       "label": "pT1: tumor 8 cm ili manji u najvećoj dimenziji",
-       "label_en": "pT1: Tumor less than or equal to 8 cm in greatest dimension",
+       "label": "pT1: tumor 80 mm ili manji u najvećoj dimenziji",
+       "label_en": "pT1: Tumor less than or equal to 80 mm in greatest dimension",
        "code": "pT1"
       },
       {
        "id": "pt2_tumor_greater_than_8_cm_in",
-       "label": "pT2: tumor veći od 8 cm u najvećoj dimenziji",
-       "label_en": "pT2: Tumor greater than 8 cm in greatest dimension",
+       "label": "pT2: tumor veći od 80 mm u najvećoj dimenziji",
+       "label_en": "pT2: Tumor greater than 80 mm in greatest dimension",
        "code": "pT2"
       },
       {
@@ -1551,14 +1551,14 @@
       },
       {
        "id": "pt1a_tumor_less_than_or_equal",
-       "label": "pT1a: tumor 8 cm ili manji u najvećoj dimenziji",
-       "label_en": "pT1a: Tumor less than or equal to 8 cm in greatest dimension",
+       "label": "pT1a: tumor 80 mm ili manji u najvećoj dimenziji",
+       "label_en": "pT1a: Tumor less than or equal to 80 mm in greatest dimension",
        "code": "pT1a"
       },
       {
        "id": "pt1b_tumor_greater_than_8_cm_i",
-       "label": "pT1b: tumor veći od 8 cm u najvećoj dimenziji",
-       "label_en": "pT1b: Tumor greater than 8 cm in greatest dimension",
+       "label": "pT1b: tumor veći od 80 mm u najvećoj dimenziji",
+       "label_en": "pT1b: Tumor greater than 80 mm in greatest dimension",
        "code": "pT1b"
       },
       {
@@ -1569,14 +1569,14 @@
       },
       {
        "id": "pt2a_tumor_less_than_or_equal",
-       "label": "pT2a: tumor 8 cm ili manji u najvećoj dimenziji",
-       "label_en": "pT2a: Tumor less than or equal to 8 cm in greatest dimension",
+       "label": "pT2a: tumor 80 mm ili manji u najvećoj dimenziji",
+       "label_en": "pT2a: Tumor less than or equal to 80 mm in greatest dimension",
        "code": "pT2a"
       },
       {
        "id": "pt2b_tumor_greater_than_8_cm_i",
-       "label": "pT2b: tumor veći od 8 cm u najvećoj dimenziji",
-       "label_en": "pT2b: Tumor greater than 8 cm in greatest dimension",
+       "label": "pT2b: tumor veći od 80 mm u najvećoj dimenziji",
+       "label_en": "pT2b: Tumor greater than 80 mm in greatest dimension",
        "code": "pT2b"
       },
       {
@@ -1587,14 +1587,14 @@
       },
       {
        "id": "pt3a_tumor_less_than_or_equal",
-       "label": "pT3a: tumor 8 cm ili manji u najvećoj dimenziji",
-       "label_en": "pT3a: Tumor less than or equal to 8 cm in greatest dimension",
+       "label": "pT3a: tumor 80 mm ili manji u najvećoj dimenziji",
+       "label_en": "pT3a: Tumor less than or equal to 80 mm in greatest dimension",
        "code": "pT3a"
       },
       {
        "id": "pt3b_tumor_greater_than_8_cm_i",
-       "label": "pT3b: tumor veći od 8 cm u najvećoj dimenziji",
-       "label_en": "pT3b: Tumor greater than 8 cm in greatest dimension",
+       "label": "pT3b: tumor veći od 80 mm u najvećoj dimenziji",
+       "label_en": "pT3b: Tumor greater than 80 mm in greatest dimension",
        "code": "pT3b"
       },
       {

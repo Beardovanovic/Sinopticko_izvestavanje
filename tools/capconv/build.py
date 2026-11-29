@@ -345,6 +345,8 @@ def build_one(d):
 
 
 def main():
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from cm_to_mm import convert_protocol
     OUT.mkdir(parents=True, exist_ok=True)
     n = 0
     for f in sorted(glob.glob(str(HERE / "en" / "*.json"))):
@@ -352,6 +354,7 @@ def main():
         if d["id"] in SKIP:
             continue
         p = build_one(d)
+        p, _ = convert_protocol(p)          # v0.57: lengths in mm (tools/cm_to_mm.py); the manifest is kept by it
         (OUT / f"cap_{d['id'].replace('cp_', '', 1) if d['id'] in LEGACY else d['id']}.json").write_text(json.dumps(p, ensure_ascii=False, indent=1), encoding="utf-8")
         n += 1
     print("built", n)

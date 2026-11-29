@@ -280,10 +280,10 @@
      "options": [
       {
        "id": "greatest_dimension_in_centimet",
-       "label": "Najveća dimenzija u centimetrima (cm)",
-       "label_en": "Greatest dimension in Centimeters (cm)",
+       "label": "Najveća dimenzija u milimetrima (mm)",
+       "label_en": "Greatest dimension in Millimeters (mm)",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "cannot_be_determined",
@@ -1557,8 +1557,8 @@
     },
     {
      "id": "specify_in_centimeters",
-     "label": "Navesti u centimetrima (cm)",
-     "label_en": "Specify in Centimeters (cm)",
+     "label": "Navesti u milimetrima (mm)",
+     "label_en": "Specify in Millimeters (mm)",
      "type": "choice",
      "required": true,
      "show_if": {
@@ -1573,28 +1573,28 @@
        "label": "Tačna veličina",
        "label_en": "Exact size",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "at_least",
        "label": "Najmanje (navesti)",
        "label_en": "At least (specify)",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "greater_than",
        "label": "Veće od",
        "label_en": "Greater than",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "less_than",
        "label": "Manje od",
        "label_en": "Less than",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "other",
@@ -1863,26 +1863,26 @@
       },
       {
        "id": "pt1_tumor_less_than_or_equal_t",
-       "label": "pT1: tumor 2 cm ili manji sa dubinom invazije (DOI) 5 mm ili manje",
-       "label_en": "pT1: Tumor less than or equal to 2 cm with depth of invasion (DOI) less than or equal to 5 mm",
+       "label": "pT1: tumor 20 mm ili manji sa dubinom invazije (DOI) 5 mm ili manje",
+       "label_en": "pT1: Tumor less than or equal to 20 mm with depth of invasion (DOI) less than or equal to 5 mm",
        "code": "pT1"
       },
       {
        "id": "pt2_tumor_less_than_or_equal_t",
-       "label": "pT2: tumor 2 cm ili manji sa DOI većom od 5 mm ili tumor veći od 2 cm i 4 cm ili manji sa DOI 10 mm ili manje",
-       "label_en": "pT2: Tumor less than or equal to 2 cm with DOI greater than 5 mm or tumor greater than 2 cm and less than or equal to 4 cm with DOI less than or equal to 10 mm",
+       "label": "pT2: tumor 20 mm ili manji sa DOI većom od 5 mm ili tumor veći od 20 mm i 40 mm ili manji sa DOI 10 mm ili manje",
+       "label_en": "pT2: Tumor less than or equal to 20 mm with DOI greater than 5 mm or tumor greater than 20 mm and less than or equal to 40 mm with DOI less than or equal to 10 mm",
        "code": "pT2"
       },
       {
        "id": "pt3_tumor_greater_than_2_cm_an",
-       "label": "pT3: tumor veći od 2 cm i 4 cm ili manji sa DOI većom od 10 mm ili tumor veći od 4 cm sa DOI 10 mm ili manje",
-       "label_en": "pT3: Tumor greater than 2 cm and less than or equal to 4 cm with DOI greater than 10 mm or tumor greater than 4 cm with DOI less than or equal to 10 mm",
+       "label": "pT3: tumor veći od 20 mm i 40 mm ili manji sa DOI većom od 10 mm ili tumor veći od 40 mm sa DOI 10 mm ili manje",
+       "label_en": "pT3: Tumor greater than 20 mm and less than or equal to 40 mm with DOI greater than 10 mm or tumor greater than 40 mm with DOI less than or equal to 10 mm",
        "code": "pT3"
       },
       {
        "id": "pt4a_moderately_advanced_local",
-       "label": "pT4a: umereno uznapredovala lokalna bolest. Tumor veći od 4 cm sa DOI većom od 10 mm ili tumor invadira samo susedne strukture (npr. kroz kortikalnu kost mandibule ili maksile ili zahvata maksilarni sinus ili kožu lica)",
-       "label_en": "pT4a: Moderately advanced local disease. Tumor greater than 4 cm with DOI greater than 10 mm or tumor invades adjacent structures only (e.g., through cortical bone of the mandible or maxilla or involves the maxillary sinus or skin of the face)",
+       "label": "pT4a: umereno uznapredovala lokalna bolest. Tumor veći od 40 mm sa DOI većom od 10 mm ili tumor invadira samo susedne strukture (npr. kroz kortikalnu kost mandibule ili maksile ili zahvata maksilarni sinus ili kožu lica)",
+       "label_en": "pT4a: Moderately advanced local disease. Tumor greater than 40 mm with DOI greater than 10 mm or tumor invades adjacent structures only (e.g., through cortical bone of the mandible or maxilla or involves the maxillary sinus or skin of the face)",
        "code": "pT4a"
       },
       {
@@ -1946,26 +1946,26 @@
       },
       {
        "id": "pn1_metastasis_in_a_single_ips",
-       "label": "pN1: metastaza u jednom ipsilateralnom limfnom čvoru, 3 cm ili manje u najvećoj dimenziji i ENE(−)",
-       "label_en": "pN1: Metastasis in a single ipsilateral lymph node, 3 cm or smaller in greatest dimension and ENE(-)",
+       "label": "pN1: metastaza u jednom ipsilateralnom limfnom čvoru, 30 mm ili manje u najvećoj dimenziji i ENE(−)",
+       "label_en": "pN1: Metastasis in a single ipsilateral lymph node, 30 mm or smaller in greatest dimension and ENE(-)",
        "code": "pN1"
       },
       {
        "id": "pn2a_metastasis_in_single_ipsi",
-       "label": "pN2a: metastaza u jednom ipsilateralnom čvoru 3 cm ili manjem u najvećoj dimenziji i ENE(+); ILI u jednom ipsilateralnom čvoru većem od 3 cm, ali ne većem od 6 cm u najvećoj dimenziji i ENE(−)",
-       "label_en": "pN2a: Metastasis in single ipsilateral node 3 cm or smaller in greatest dimension and ENE(+); OR a single ipsilateral node larger than 3 cm but not larger than 6 cm in greatest dimension and ENE(-)",
+       "label": "pN2a: metastaza u jednom ipsilateralnom čvoru 30 mm ili manjem u najvećoj dimenziji i ENE(+); ILI u jednom ipsilateralnom čvoru većem od 30 mm, ali ne većem od 60 mm u najvećoj dimenziji i ENE(−)",
+       "label_en": "pN2a: Metastasis in single ipsilateral node 30 mm or smaller in greatest dimension and ENE(+); OR a single ipsilateral node larger than 30 mm but not larger than 60 mm in greatest dimension and ENE(-)",
        "code": "pN2a"
       },
       {
        "id": "pn2b_metastases_in_multiple_ip",
-       "label": "pN2b: metastaze u više ipsilateralnih čvorova, nijedna veća od 6 cm u najvećoj dimenziji i ENE(−)",
-       "label_en": "pN2b: Metastases in multiple ipsilateral nodes, none larger than 6 cm in greatest dimension and ENE(-)",
+       "label": "pN2b: metastaze u više ipsilateralnih čvorova, nijedna veća od 60 mm u najvećoj dimenziji i ENE(−)",
+       "label_en": "pN2b: Metastases in multiple ipsilateral nodes, none larger than 60 mm in greatest dimension and ENE(-)",
        "code": "pN2b"
       },
       {
        "id": "pn2c_metastases_in_bilateral_o",
-       "label": "pN2c: metastaze u obostranim ili kontralateralnim limfnim čvorovima, nijedna veća od 6 cm u najvećoj dimenziji i ENE(−)",
-       "label_en": "pN2c: Metastases in bilateral or contralateral lymph node(s), none larger than 6 cm in greatest dimension and ENE(-)",
+       "label": "pN2c: metastaze u obostranim ili kontralateralnim limfnim čvorovima, nijedna veća od 60 mm u najvećoj dimenziji i ENE(−)",
+       "label_en": "pN2c: Metastases in bilateral or contralateral lymph node(s), none larger than 60 mm in greatest dimension and ENE(-)",
        "code": "pN2c"
       },
       {
@@ -1975,14 +1975,14 @@
       },
       {
        "id": "pn3a_metastasis_in_a_lymph_nod",
-       "label": "pN3a: metastaza u limfnom čvoru većem od 6 cm u najvećoj dimenziji i ENE(−)",
-       "label_en": "pN3a: Metastasis in a lymph node larger than 6 cm in greatest dimension and ENE(-)",
+       "label": "pN3a: metastaza u limfnom čvoru većem od 60 mm u najvećoj dimenziji i ENE(−)",
+       "label_en": "pN3a: Metastasis in a lymph node larger than 60 mm in greatest dimension and ENE(-)",
        "code": "pN3a"
       },
       {
        "id": "pn3b_metastasis_in_a_single_ip",
-       "label": "pN3b: metastaza u jednom ipsilateralnom čvoru većem od 3 cm u najvećoj dimenziji i ENE(+); ILI u više ipsilateralnih, kontralateralnih ili obostranih čvorova, bilo koji sa ENE(+); ILI u jednom kontralateralnom čvoru bilo koje veličine i ENE(+)",
-       "label_en": "pN3b: Metastasis in a single ipsilateral node larger than 3 cm in greatest dimension and ENE(+); OR multiple ipsilateral, contralateral or bilateral nodes any with ENE(+); OR a single contralateral node of any size and ENE(+)",
+       "label": "pN3b: metastaza u jednom ipsilateralnom čvoru većem od 30 mm u najvećoj dimenziji i ENE(+); ILI u više ipsilateralnih, kontralateralnih ili obostranih čvorova, bilo koji sa ENE(+); ILI u jednom kontralateralnom čvoru bilo koje veličine i ENE(+)",
+       "label_en": "pN3b: Metastasis in a single ipsilateral node larger than 30 mm in greatest dimension and ENE(+); OR multiple ipsilateral, contralateral or bilateral nodes any with ENE(+); OR a single contralateral node of any size and ENE(+)",
        "code": "pN3b"
       },
       {

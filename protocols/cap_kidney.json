@@ -159,10 +159,10 @@
      "options": [
       {
        "id": "greatest_dimension_in_centimet",
-       "label": "Najveća dimenzija u centimetrima (cm)",
-       "label_en": "Greatest dimension in Centimeters (cm)",
+       "label": "Najveća dimenzija u milimetrima (mm)",
+       "label_en": "Greatest dimension in Millimeters (mm)",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "cannot_be_determined",
@@ -174,8 +174,8 @@
     },
     {
      "id": "greatest_dimension_of_other_tumor_in_cen",
-     "label": "Najveća dimenzija drugih tumora u centimetrima (cm) (ponoviti po potrebi)",
-     "label_en": "Greatest Dimension of Other Tumor(s) in Centimeters (cm) (repeat as needed)",
+     "label": "Najveća dimenzija drugih tumora u milimetrima (mm) (ponoviti po potrebi)",
+     "label_en": "Greatest Dimension of Other Tumor(s) in Millimeters (mm) (repeat as needed)",
      "type": "number",
      "required": false,
      "show_if": {
@@ -184,7 +184,7 @@
        "greatest_dimension_in_centimet"
       ]
      },
-     "unit": "cm"
+     "unit": "mm"
     },
     {
      "id": "histologic_type",
@@ -924,8 +924,8 @@
     },
     {
      "id": "specify_in_centimeters",
-     "label": "Navesti u centimetrima (cm)",
-     "label_en": "Specify in Centimeters (cm)",
+     "label": "Navesti u milimetrima (mm)",
+     "label_en": "Specify in Millimeters (mm)",
      "type": "choice",
      "required": true,
      "show_if": {
@@ -940,28 +940,28 @@
        "label": "Tačna veličina",
        "label_en": "Exact size",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "at_least",
        "label": "Najmanje",
        "label_en": "At least",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "greater_than",
        "label": "Veće od",
        "label_en": "Greater than",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "less_than",
        "label": "Manje od",
        "label_en": "Less than",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "other",
@@ -1167,14 +1167,14 @@
       },
       {
        "id": "pt1a_tumor_less_than_or_equal",
-       "label": "pT1a: tumor 4 cm ili manji u najvećoj dimenziji, ograničen na bubreg",
-       "label_en": "pT1a: Tumor less than or equal to 4 cm in greatest dimension, limited to the kidney",
+       "label": "pT1a: tumor 40 mm ili manji u najvećoj dimenziji, ograničen na bubreg",
+       "label_en": "pT1a: Tumor less than or equal to 40 mm in greatest dimension, limited to the kidney",
        "code": "pT1a"
       },
       {
        "id": "pt1b_tumor_greater_than_4_cm_b",
-       "label": "pT1b: tumor veći od 4 cm, ali 7 cm ili manji u najvećoj dimenziji, ograničen na bubreg",
-       "label_en": "pT1b: Tumor greater than 4 cm but less than or equal to 7 cm in greatest dimension limited to the kidney",
+       "label": "pT1b: tumor veći od 40 mm, ali 70 mm ili manji u najvećoj dimenziji, ograničen na bubreg",
+       "label_en": "pT1b: Tumor greater than 40 mm but less than or equal to 70 mm in greatest dimension limited to the kidney",
        "code": "pT1b"
       },
       {
@@ -1185,14 +1185,14 @@
       },
       {
        "id": "pt2a_tumor_greater_than_7_cm_b",
-       "label": "pT2a: tumor veći od 7 cm, ali 10 cm ili manji u najvećoj dimenziji, ograničen na bubreg",
-       "label_en": "pT2a: Tumor greater than 7 cm but less than or equal to 10 cm in greatest dimension, limited to the kidney",
+       "label": "pT2a: tumor veći od 70 mm, ali 100 mm ili manji u najvećoj dimenziji, ograničen na bubreg",
+       "label_en": "pT2a: Tumor greater than 70 mm but less than or equal to 100 mm in greatest dimension, limited to the kidney",
        "code": "pT2a"
       },
       {
        "id": "pt2b_tumor_greater_than_10_cm",
-       "label": "pT2b: tumor veći od 10 cm, ograničen na bubreg",
-       "label_en": "pT2b: Tumor greater than 10 cm, limited to the kidney",
+       "label": "pT2b: tumor veći od 100 mm, ograničen na bubreg",
+       "label_en": "pT2b: Tumor greater than 100 mm, limited to the kidney",
        "code": "pT2b"
       },
       {

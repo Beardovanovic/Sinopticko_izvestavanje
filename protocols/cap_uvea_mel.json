@@ -1294,8 +1294,8 @@
     },
     {
      "id": "largest_diameter_of_largest_distant_meta",
-     "label": "Najveći prečnik najveće udaljene metastaze u centimetrima (cm)",
-     "label_en": "Largest Diameter of Largest Distant Metastasis in Centimeters (cm)",
+     "label": "Najveći prečnik najveće udaljene metastaze u milimetrima (mm)",
+     "label_en": "Largest Diameter of Largest Distant Metastasis in Millimeters (mm)",
      "type": "choice",
      "required": true,
      "show_if": {
@@ -1307,25 +1307,25 @@
      "options": [
       {
        "id": "specify_in_centimeters",
-       "label": "Navesti u centimetrima (cm)",
-       "label_en": "Specify in Centimeters (cm)",
+       "label": "Navesti u milimetrima (mm)",
+       "label_en": "Specify in Millimeters (mm)",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "less_than_or_equal_to_3_cm",
-       "label": "3 cm ili manje",
-       "label_en": "Less than or equal to 3 cm"
+       "label": "30 mm ili manje",
+       "label_en": "Less than or equal to 30 mm"
       },
       {
        "id": "3_1_to_8_0_cm",
-       "label": "3,1 do 8,0 cm",
-       "label_en": "3.1 to 8.0 cm"
+       "label": "31 do 80 mm",
+       "label_en": "31 to 80 mm"
       },
       {
        "id": "greater_than_or_equal_to_8_1_c",
-       "label": "8,1 cm ili više",
-       "label_en": "Greater than or equal to 8.1 cm"
+       "label": "81 mm ili više",
+       "label_en": "Greater than or equal to 81 mm"
       },
       {
        "id": "cannot_be_determined",
@@ -1675,20 +1675,20 @@
       },
       {
        "id": "pm1a_largest_diameter_of_the_l",
-       "label": "pM1a: najveći prečnik najveće metastaze 3 cm ili manje",
-       "label_en": "pM1a: Largest diameter of the largest metastasis less than or equal to 3 cm",
+       "label": "pM1a: najveći prečnik najveće metastaze 30 mm ili manje",
+       "label_en": "pM1a: Largest diameter of the largest metastasis less than or equal to 30 mm",
        "code": "pM1a"
       },
       {
        "id": "pm1b_largest_diameter_of_the_l",
-       "label": "pM1b: najveći prečnik najveće metastaze 3,1–8,0 cm",
-       "label_en": "pM1b: Largest diameter of the largest metastasis 3.1-8.0 cm",
+       "label": "pM1b: najveći prečnik najveće metastaze 31–80 mm",
+       "label_en": "pM1b: Largest diameter of the largest metastasis 31-80 mm",
        "code": "pM1b"
       },
       {
        "id": "pm1c_largest_diameter_of_the_l",
-       "label": "pM1c: najveći prečnik najveće metastaze 8,1 cm ili više",
-       "label_en": "pM1c: Largest diameter of the largest metastasis greater than or equal to 8.1 cm",
+       "label": "pM1c: najveći prečnik najveće metastaze 81 mm ili više",
+       "label_en": "pM1c: Largest diameter of the largest metastasis greater than or equal to 81 mm",
        "code": "pM1c"
       },
       {

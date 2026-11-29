@@ -54,9 +54,9 @@ PROMPT_MAX_CHARS = 600                 # Whisper uzima ~224 tokena prompta; srps
 # Početni prompt: rečenice u stilu makroskopskog opisa, latinicom. Whisper nastavlja stil prompta, pa piše
 # latinicom, sa interpunkcijom, brojevima i jedinicama, i bolje prepoznaje stručne reči.
 BASE_PROMPT = (
-    "Makroskopski opis. Preparat fiksiran u 10% puferisanom formalinu, dimenzija 25 × 6 × 4 cm, mase 320 g. "
-    "Na preseku se nalazi tumor sivobele boje, čvrste konzistencije, nejasno ograničen, veličine 3,5 × 2 × 1,8 cm, "
-    "udaljen 1,2 cm od proksimalne resekcione margine. Serozna površina glatka i sjajna. Margine obeležene tušem. "
+    "Makroskopski opis. Preparat fiksiran u 10% puferisanom formalinu, dimenzija 250 × 60 × 40 mm, mase 320 g. "
+    "Na preseku se nalazi tumor sivobele boje, čvrste konzistencije, nejasno ograničen, veličine 35 × 20 × 18 mm, "
+    "udaljen 12 mm od proksimalne resekcione margine. Serozna površina glatka i sjajna. Margine obeležene tušem. "
     "Izolovano 14 limfnih čvorova. Kasete A1 do A6."
 )
 TERMS = (

@@ -105,10 +105,10 @@
      "options": [
       {
        "id": "greatest_dimension_in_centimet",
-       "label": "Najveća dimenzija u centimetrima (cm)",
-       "label_en": "Greatest dimension in Centimeters (cm)",
+       "label": "Najveća dimenzija u milimetrima (mm)",
+       "label_en": "Greatest dimension in Millimeters (mm)",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "cannot_be_determined",
@@ -120,8 +120,8 @@
     },
     {
      "id": "additional_dimension_in_centimeters",
-     "label": "Dodatna dimenzija u centimetrima (cm)",
-     "label_en": "Additional Dimension in Centimeters (cm)",
+     "label": "Dodatna dimenzija u milimetrima (mm)",
+     "label_en": "Additional Dimension in Millimeters (mm)",
      "type": "text",
      "required": false,
      "show_if": {
@@ -1566,14 +1566,14 @@
       },
       {
        "id": "pt1a_tumor_confined_to_the_vag",
-       "label": "pT1a: tumor ograničen na vaginu, veličine 2,0 cm ili manje",
-       "label_en": "pT1a: Tumor confined to the vagina, measuring less than or equal to 2.0 cm",
+       "label": "pT1a: tumor ograničen na vaginu, veličine 20 mm ili manje",
+       "label_en": "pT1a: Tumor confined to the vagina, measuring less than or equal to 20 mm",
        "code": "pT1a"
       },
       {
        "id": "pt1b_tumor_confined_to_the_vag",
-       "label": "pT1b: tumor ograničen na vaginu, veći od 2,0 cm",
-       "label_en": "pT1b: Tumor confined to the vagina, measuring greater than 2.0 cm",
+       "label": "pT1b: tumor ograničen na vaginu, veći od 20 mm",
+       "label_en": "pT1b: Tumor confined to the vagina, measuring greater than 20 mm",
        "code": "pT1b"
       },
       {
@@ -1584,14 +1584,14 @@
       },
       {
        "id": "pt2a_tumor_invading_paravagina",
-       "label": "pT2a: tumor invadira paravaginalna tkiva, ali ne do zida karlice, veličine 2,0 cm ili manje",
-       "label_en": "pT2a: Tumor invading paravaginal tissues but not to pelvic wall, measuring less than or equal to 2.0 cm",
+       "label": "pT2a: tumor invadira paravaginalna tkiva, ali ne do zida karlice, veličine 20 mm ili manje",
+       "label_en": "pT2a: Tumor invading paravaginal tissues but not to pelvic wall, measuring less than or equal to 20 mm",
        "code": "pT2a"
       },
       {
        "id": "pt2b_tumor_invading_paravagina",
-       "label": "pT2b: tumor invadira paravaginalna tkiva, ali ne do zida karlice, veći od 2,0 cm",
-       "label_en": "pT2b: Tumor invading paravaginal tissues but not to pelvic wall, measuring greater than 2.0 cm",
+       "label": "pT2b: tumor invadira paravaginalna tkiva, ali ne do zida karlice, veći od 20 mm",
+       "label_en": "pT2b: Tumor invading paravaginal tissues but not to pelvic wall, measuring greater than 20 mm",
        "code": "pT2b"
       },
       {

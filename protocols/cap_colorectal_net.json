@@ -354,10 +354,10 @@
      "options": [
       {
        "id": "greatest_dimension_in_centimet",
-       "label": "Najveća dimenzija u centimetrima (cm) (kod više tumora navesti veličinu najvećeg)",
-       "label_en": "Greatest dimension in Centimeters (cm) (specify size of largest tumor if multiple tumors are present)",
+       "label": "Najveća dimenzija u milimetrima (mm) (kod više tumora navesti veličinu najvećeg)",
+       "label_en": "Greatest dimension in Millimeters (mm) (specify size of largest tumor if multiple tumors are present)",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "cannot_be_determined",
@@ -369,8 +369,8 @@
     },
     {
      "id": "additional_dimension_in_centimeters",
-     "label": "Dodatna dimenzija u centimetrima (cm)",
-     "label_en": "Additional Dimension in Centimeters (cm)",
+     "label": "Dodatna dimenzija u milimetrima (mm)",
+     "label_en": "Additional Dimension in Millimeters (mm)",
      "type": "text",
      "required": false,
      "show_if": {
@@ -687,8 +687,8 @@
     },
     {
      "id": "specify_in_centimeters",
-     "label": "Navesti u centimetrima (cm)",
-     "label_en": "Specify in Centimeters (cm)",
+     "label": "Navesti u milimetrima (mm)",
+     "label_en": "Specify in Millimeters (mm)",
      "type": "choice",
      "required": true,
      "show_if": {
@@ -700,15 +700,15 @@
      "options": [
       {
        "id": "exact_distance_in_cm",
-       "label": "Tačna udaljenost u cm",
-       "label_en": "Exact distance in cm",
+       "label": "Tačna udaljenost u mm",
+       "label_en": "Exact distance in mm",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "greater_than_1_cm",
-       "label": "Veće od 1 cm",
-       "label_en": "Greater than 1 cm"
+       "label": "Veće od 10 mm",
+       "label_en": "Greater than 10 mm"
       }
      ]
     },
@@ -1087,14 +1087,14 @@
       },
       {
        "id": "pt1a_tumor_is_less_than_or_equ",
-       "label": "pT1a: tumor je 1 cm ili manji u najvećoj dimenziji",
-       "label_en": "pT1a: Tumor is less than or equal to 1 cm in greatest dimension",
+       "label": "pT1a: tumor je 10 mm ili manji u najvećoj dimenziji",
+       "label_en": "pT1a: Tumor is less than or equal to 10 mm in greatest dimension",
        "code": "pT1a"
       },
       {
        "id": "pt1b_tumor_is_greater_than_1_c",
-       "label": "pT1b: tumor je veći od 1 cm, ali 2 cm ili manji u najvećoj dimenziji",
-       "label_en": "pT1b: Tumor is greater than 1 cm but less than or equal to 2 cm in greatest dimension",
+       "label": "pT1b: tumor je veći od 10 mm, ali 20 mm ili manji u najvećoj dimenziji",
+       "label_en": "pT1b: Tumor is greater than 10 mm but less than or equal to 20 mm in greatest dimension",
        "code": "pT1b"
       },
       {
@@ -1105,8 +1105,8 @@
       },
       {
        "id": "pt2_tumor_invades_the_muscular",
-       "label": "pT2: tumor invadira muscularis propriju ili je veći od 2 cm u najvećoj dimenziji uz invaziju sluznice ili submukoze",
-       "label_en": "pT2: Tumor invades the muscularis propria, or is greater than 2 cm in greatest dimension with invasion of the mucosa or submucosa",
+       "label": "pT2: tumor invadira muscularis propriju ili je veći od 20 mm u najvećoj dimenziji uz invaziju sluznice ili submukoze",
+       "label_en": "pT2: Tumor invades the muscularis propria, or is greater than 20 mm in greatest dimension with invasion of the mucosa or submucosa",
        "code": "pT2"
       },
       {

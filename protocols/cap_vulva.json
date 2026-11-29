@@ -176,10 +176,10 @@
      "options": [
       {
        "id": "greatest_dimension_in_centimet",
-       "label": "Najveća dimenzija u centimetrima (cm)",
-       "label_en": "Greatest Dimension in Centimeters (cm)",
+       "label": "Najveća dimenzija u milimetrima (mm)",
+       "label_en": "Greatest Dimension in Millimeters (mm)",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "cannot_be_determined",
@@ -191,8 +191,8 @@
     },
     {
      "id": "additional_dimension_in_centimeters",
-     "label": "Dodatna dimenzija u centimetrima (cm)",
-     "label_en": "Additional Dimension in Centimeters (cm)",
+     "label": "Dodatna dimenzija u milimetrima (mm)",
+     "label_en": "Additional Dimension in Millimeters (mm)",
      "type": "text",
      "required": false,
      "show_if": {
@@ -1766,14 +1766,14 @@
       },
       {
        "id": "pt1a_tumor_size_less_than_or_e",
-       "label": "pT1a: veličina tumora 2 cm ili manje u najvećoj dimenziji i invazija strome 1 mm ili manje",
-       "label_en": "pT1a: Tumor size less than or equal to 2 cm in greatest dimension and stromal invasion less than or equal to 1 mm",
+       "label": "pT1a: veličina tumora 20 mm ili manje u najvećoj dimenziji i invazija strome 1 mm ili manje",
+       "label_en": "pT1a: Tumor size less than or equal to 20 mm in greatest dimension and stromal invasion less than or equal to 1 mm",
        "code": "pT1a"
       },
       {
        "id": "pt1b_tumor_size_greater_than_2",
-       "label": "pT1b: veličina tumora veća od 2 cm u najvećoj dimenziji ili invazija strome veća od 1 mm",
-       "label_en": "pT1b: Tumor size greater than 2 cm in greatest dimension or stromal invasion greater than 1 mm",
+       "label": "pT1b: veličina tumora veća od 20 mm u najvećoj dimenziji ili invazija strome veća od 1 mm",
+       "label_en": "pT1b: Tumor size greater than 20 mm in greatest dimension or stromal invasion greater than 1 mm",
        "code": "pT1b"
       },
       {
@@ -1958,13 +1958,13 @@
       },
       {
        "id": "ia_tumor_size_less_than_or_equ",
-       "label": "IA: veličina tumora 2 cm ili manje i stromalna invazija 1 mm ili manje",
-       "label_en": "IA: Tumor size less than or equal to 2 cm and stromal invasion less than or equal to 1 mm"
+       "label": "IA: veličina tumora 20 mm ili manje i stromalna invazija 1 mm ili manje",
+       "label_en": "IA: Tumor size less than or equal to 20 mm and stromal invasion less than or equal to 1 mm"
       },
       {
        "id": "ib_tumor_size_greater_than_2_c",
-       "label": "IB: veličina tumora veća od 2 cm ili stromalna invazija veća od 1 mm",
-       "label_en": "IB: Tumor size greater than 2 cm or stromal invasion greater than 1 mm"
+       "label": "IB: veličina tumora veća od 20 mm ili stromalna invazija veća od 1 mm",
+       "label_en": "IB: Tumor size greater than 20 mm or stromal invasion greater than 1 mm"
       },
       {
        "id": "ii_tumor_of_any_size_with_exte",

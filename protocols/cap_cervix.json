@@ -231,10 +231,10 @@
      "options": [
       {
        "id": "greatest_dimension_in_centimet",
-       "label": "Najveća dimenzija u centimetrima (cm)",
-       "label_en": "Greatest Dimension in Centimeters (cm)",
+       "label": "Najveća dimenzija u milimetrima (mm)",
+       "label_en": "Greatest Dimension in Millimeters (mm)",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "cannot_be_determined",
@@ -246,8 +246,8 @@
     },
     {
      "id": "additional_dimension_in_centimeters",
-     "label": "Dodatna dimenzija u centimetrima (cm)",
-     "label_en": "Additional Dimension in Centimeters (cm)",
+     "label": "Dodatna dimenzija u milimetrima (mm)",
+     "label_en": "Additional Dimension in Millimeters (mm)",
      "type": "text",
      "required": false,
      "show_if": {
@@ -2073,20 +2073,20 @@
       },
       {
        "id": "pt1b1_invasive_carcinoma_great",
-       "label": "pT1b1: invazivni karcinom sa dubinom invazije strome većom od 5 mm i 2 cm ili manji u najvećoj dimenziji",
-       "label_en": "pT1b1: Invasive carcinoma greater than 5 mm depth of stromal invasion and less than or equal to 2 cm in greatest dimension",
+       "label": "pT1b1: invazivni karcinom sa dubinom invazije strome većom od 5 mm i 20 mm ili manji u najvećoj dimenziji",
+       "label_en": "pT1b1: Invasive carcinoma greater than 5 mm depth of stromal invasion and less than or equal to 20 mm in greatest dimension",
        "code": "pT1b1"
       },
       {
        "id": "pt1b2_invasive_carcinoma_great",
-       "label": "pT1b2: invazivni karcinom veći od 2 cm i 4 cm ili manji u najvećoj dimenziji",
-       "label_en": "pT1b2: Invasive carcinoma greater than 2 cm and less than or equal to 4 cm in greatest dimension",
+       "label": "pT1b2: invazivni karcinom veći od 20 mm i 40 mm ili manji u najvećoj dimenziji",
+       "label_en": "pT1b2: Invasive carcinoma greater than 20 mm and less than or equal to 40 mm in greatest dimension",
        "code": "pT1b2"
       },
       {
        "id": "pt1b3_invasive_carcinoma_great",
-       "label": "pT1b3: invazivni karcinom veći od 4 cm u najvećoj dimenziji",
-       "label_en": "pT1b3: Invasive carcinoma greater than 4 cm in greatest dimension",
+       "label": "pT1b3: invazivni karcinom veći od 40 mm u najvećoj dimenziji",
+       "label_en": "pT1b3: Invasive carcinoma greater than 40 mm in greatest dimension",
        "code": "pT1b3"
       },
       {
@@ -2103,14 +2103,14 @@
       },
       {
        "id": "pt2a1_invasive_carcinoma_less",
-       "label": "pT2a1: invazivni karcinom 4 cm ili manji u najvećoj dimenziji",
-       "label_en": "pT2a1: Invasive carcinoma less than or equal to 4 cm in greatest dimension",
+       "label": "pT2a1: invazivni karcinom 40 mm ili manji u najvećoj dimenziji",
+       "label_en": "pT2a1: Invasive carcinoma less than or equal to 40 mm in greatest dimension",
        "code": "pT2a1"
       },
       {
        "id": "pt2a2_invasive_carcinoma_great",
-       "label": "pT2a2: invazivni karcinom veći od 4 cm u najvećoj dimenziji",
-       "label_en": "pT2a2: Invasive carcinoma greater than 4 cm in greatest dimension",
+       "label": "pT2a2: invazivni karcinom veći od 40 mm u najvećoj dimenziji",
+       "label_en": "pT2a2: Invasive carcinoma greater than 40 mm in greatest dimension",
        "code": "pT2a2"
       },
       {
@@ -2343,18 +2343,18 @@
       },
       {
        "id": "ib1_invasive_carcinoma_with_me",
-       "label": "IB1: invazivni karcinom sa izmerenom stromalnom invazijom većom od 5,0 mm i 2 cm ili manje u najvećoj dimenziji",
-       "label_en": "IB1: Invasive carcinoma with measured stromal invasion greater than 5.0 mm and 2 cm or less in greatest dimension"
+       "label": "IB1: invazivni karcinom sa izmerenom stromalnom invazijom većom od 5,0 mm i 20 mm ili manje u najvećoj dimenziji",
+       "label_en": "IB1: Invasive carcinoma with measured stromal invasion greater than 5.0 mm and 20 mm or less in greatest dimension"
       },
       {
        "id": "ib2_invasive_carcinoma_greater",
-       "label": "IB2: invazivni karcinom veći od 2 cm, ali 4 cm ili manje u najvećoj dimenziji",
-       "label_en": "IB2: Invasive carcinoma greater than 2 cm but 4 cm or less in greatest dimension"
+       "label": "IB2: invazivni karcinom veći od 20 mm, ali 40 mm ili manje u najvećoj dimenziji",
+       "label_en": "IB2: Invasive carcinoma greater than 20 mm but 40 mm or less in greatest dimension"
       },
       {
        "id": "ib3_invasive_carcinoma_greater",
-       "label": "IB3: invazivni karcinom veći od 4 cm u najvećoj dimenziji",
-       "label_en": "IB3: Invasive carcinoma greater than 4 cm in greatest dimension"
+       "label": "IB3: invazivni karcinom veći od 40 mm u najvećoj dimenziji",
+       "label_en": "IB3: Invasive carcinoma greater than 40 mm in greatest dimension"
       },
       {
        "id": "ii_carcinoma_extends_beyond_th",
@@ -2368,13 +2368,13 @@
       },
       {
        "id": "iia1_invasive_carcinoma_4_cm_o",
-       "label": "IIA1: invazivni karcinom 4 cm ili manje u najvećoj dimenziji",
-       "label_en": "IIA1: Invasive carcinoma 4 cm or less in greatest dimension"
+       "label": "IIA1: invazivni karcinom 40 mm ili manje u najvećoj dimenziji",
+       "label_en": "IIA1: Invasive carcinoma 40 mm or less in greatest dimension"
       },
       {
        "id": "iia2_invasive_carcinoma_greate",
-       "label": "IIA2: invazivni karcinom veći od 4 cm u najvećoj dimenziji",
-       "label_en": "IIA2: Invasive carcinoma greater than 4 cm in greatest dimension"
+       "label": "IIA2: invazivni karcinom veći od 40 mm u najvećoj dimenziji",
+       "label_en": "IIA2: Invasive carcinoma greater than 40 mm in greatest dimension"
       },
       {
        "id": "iib_parametrial_involvement_bu",

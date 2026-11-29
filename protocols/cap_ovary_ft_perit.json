@@ -722,10 +722,10 @@
      "options": [
       {
        "id": "greatest_dimension_in_centimet",
-       "label": "Najveća dimenzija u centimetrima (cm)",
-       "label_en": "Greatest dimension in Centimeters (cm)",
+       "label": "Najveća dimenzija u milimetrima (mm)",
+       "label_en": "Greatest dimension in Millimeters (mm)",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "cannot_be_determined",
@@ -737,8 +737,8 @@
     },
     {
      "id": "additional_dimension_in_centimeters",
-     "label": "Dodatna dimenzija u centimetrima (cm)",
-     "label_en": "Additional Dimension in Centimeters (cm)",
+     "label": "Dodatna dimenzija u milimetrima (mm)",
+     "label_en": "Additional Dimension in Millimeters (mm)",
      "type": "text",
      "required": false,
      "show_if": {
@@ -1436,14 +1436,14 @@
       },
       {
        "id": "macroscopic",
-       "label": "Makroskopski (2 cm ili manje) (navesti mesto, ako je primenljivo)",
-       "label_en": "Macroscopic (2 cm or less) (specify site, if applicable)",
+       "label": "Makroskopski (20 mm ili manje) (navesti mesto, ako je primenljivo)",
+       "label_en": "Macroscopic (20 mm or less) (specify site, if applicable)",
        "input": "text"
       },
       {
        "id": "macroscopic_2",
-       "label": "Makroskopski (više od 2 cm) (navesti mesto, ako je primenljivo)",
-       "label_en": "Macroscopic (greater than 2 cm) (specify site, if applicable)",
+       "label": "Makroskopski (više od 20 mm) (navesti mesto, ako je primenljivo)",
+       "label_en": "Macroscopic (greater than 20 mm) (specify site, if applicable)",
        "input": "text"
       },
       {
@@ -2220,14 +2220,14 @@
       },
       {
        "id": "pt3b_macroscopic_peritoneal_me",
-       "label": "pT3b: makroskopske peritonealne metastaze van karlice, 2 cm ili manje u najvećoj dimenziji, sa ili bez metastaza u retroperitonealnim limfnim čvorovima",
-       "label_en": "pT3b: Macroscopic peritoneal metastasis beyond pelvis 2 cm or less in greatest dimension with or without metastasis to the retroperitoneal lymph nodes",
+       "label": "pT3b: makroskopske peritonealne metastaze van karlice, 20 mm ili manje u najvećoj dimenziji, sa ili bez metastaza u retroperitonealnim limfnim čvorovima",
+       "label_en": "pT3b: Macroscopic peritoneal metastasis beyond pelvis 20 mm or less in greatest dimension with or without metastasis to the retroperitoneal lymph nodes",
        "code": "pT3b"
       },
       {
        "id": "pt3c_macroscopic_peritoneal_me",
-       "label": "pT3c: makroskopske peritonealne metastaze van karlice veće od 2 cm u najvećoj dimenziji, sa ili bez metastaza u retroperitonealnim limfnim čvorovima (uključuje širenje tumora na kapsulu jetre i slezine bez zahvatanja parenhima)",
-       "label_en": "pT3c: Macroscopic peritoneal metastasis beyond the pelvis more than 2 cm in greatest dimension with or without metastasis to the retroperitoneal lymph nodes (includes extension of tumor to capsule of liver and spleen without parenchymal involvement of either organ)",
+       "label": "pT3c: makroskopske peritonealne metastaze van karlice veće od 20 mm u najvećoj dimenziji, sa ili bez metastaza u retroperitonealnim limfnim čvorovima (uključuje širenje tumora na kapsulu jetre i slezine bez zahvatanja parenhima)",
+       "label_en": "pT3c: Macroscopic peritoneal metastasis beyond the pelvis more than 20 mm in greatest dimension with or without metastasis to the retroperitoneal lymph nodes (includes extension of tumor to capsule of liver and spleen without parenchymal involvement of either organ)",
        "code": "pT3c"
       },
       {
@@ -2458,13 +2458,13 @@
       },
       {
        "id": "iiib_macroscopic_peritoneal_me",
-       "label": "IIIB: makroskopske peritonealne metastaze van karlice do 2 cm u najvećoj dimenziji, sa ili bez metastaza u retroperitonealnim limfnim čvorovima",
-       "label_en": "IIIB: Macroscopic peritoneal metastases beyond the pelvis up to 2 cm in greatest dimension, with or without metastasis to the retroperitoneal lymph nodes"
+       "label": "IIIB: makroskopske peritonealne metastaze van karlice do 20 mm u najvećoj dimenziji, sa ili bez metastaza u retroperitonealnim limfnim čvorovima",
+       "label_en": "IIIB: Macroscopic peritoneal metastases beyond the pelvis up to 20 mm in greatest dimension, with or without metastasis to the retroperitoneal lymph nodes"
       },
       {
        "id": "iiic_macroscopic_peritoneal_me",
-       "label": "IIIC: makroskopske peritonealne metastaze van karlice veće od 2 cm u najvećoj dimenziji, sa ili bez metastaza u retroperitonealnim limfnim čvorovima (uključuje širenje tumora na kapsulu jetre i slezine bez zahvatanja parenhima)",
-       "label_en": "IIIC: Macroscopic peritoneal metastasis beyond the pelvis more than 2 cm in greatest dimension, with or without metastasis to the retroperitoneal lymph nodes (includes extension of tumor to capsule of liver and spleen without parenchymal involvement of either organ)"
+       "label": "IIIC: makroskopske peritonealne metastaze van karlice veće od 20 mm u najvećoj dimenziji, sa ili bez metastaza u retroperitonealnim limfnim čvorovima (uključuje širenje tumora na kapsulu jetre i slezine bez zahvatanja parenhima)",
+       "label_en": "IIIC: Macroscopic peritoneal metastasis beyond the pelvis more than 20 mm in greatest dimension, with or without metastasis to the retroperitoneal lymph nodes (includes extension of tumor to capsule of liver and spleen without parenchymal involvement of either organ)"
       },
       {
        "id": "iv_distant_metastasis_excludin",

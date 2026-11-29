@@ -33,7 +33,7 @@
   },
   "H": {
    "title": "Finalni status margina",
-   "text": "- Optimalna širina margine zavisi od više činilaca, uključujući histološki tip.\n- **Benigni**: NCCN preporučuje potpuno uklanjanje mase, bez namere da se postignu široke negativne margine – rastojanja do negativnih margina nije obavezno navoditi (ali se mogu navesti).\n- **Granični i maligni**: NCCN preporučuje onkološki adekvatne margine, sa ciljem **> 1 cm** kad je izvodljivo, i re-eksciziju kod pozitivnih margina – zato je poželjno navesti rastojanja do finalnih margina **do 10 mm**.\n- Finalni status uključuje i dodatno dostavljene margine. Margina je **pozitivna** ako je filodni tumor **na tušu** (rastojanje 0 mm)."
+   "text": "- Optimalna širina margine zavisi od više činilaca, uključujući histološki tip.\n- **Benigni**: NCCN preporučuje potpuno uklanjanje mase, bez namere da se postignu široke negativne margine – rastojanja do negativnih margina nije obavezno navoditi (ali se mogu navesti).\n- **Granični i maligni**: NCCN preporučuje onkološki adekvatne margine, sa ciljem **> 10 mm** kad je izvodljivo, i re-eksciziju kod pozitivnih margina – zato je poželjno navesti rastojanja do finalnih margina **do 10 mm**.\n- Finalni status uključuje i dodatno dostavljene margine. Margina je **pozitivna** ako je filodni tumor **na tušu** (rastojanje 0 mm)."
   },
   "I": {
    "title": "pTNM klasifikacija",

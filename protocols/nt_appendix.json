@@ -47,13 +47,13 @@
      "id": "length",
      "label": "Dužina apendiksa",
      "type": "number",
-     "unit": "cm"
+     "unit": "mm"
     },
     {
      "id": "diameter",
      "label": "Najveći dijametar",
      "type": "number",
-     "unit": "cm"
+     "unit": "mm"
     },
     {
      "id": "perforation",

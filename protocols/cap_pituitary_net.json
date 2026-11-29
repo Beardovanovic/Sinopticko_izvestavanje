@@ -63,10 +63,10 @@
      "options": [
       {
        "id": "greatest_dimension_of_tumor_si",
-       "label": "Najveća dimenzija tumora prema radiološkim nalazima u centimetrima (cm)",
-       "label_en": "Greatest dimension of tumor size from imaging studies in Centimeters (cm)",
+       "label": "Najveća dimenzija tumora prema radiološkim nalazima u milimetrima (mm)",
+       "label_en": "Greatest dimension of tumor size from imaging studies in Millimeters (mm)",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "other",
@@ -83,8 +83,8 @@
     },
     {
      "id": "additional_dimension_of_tumor_size_from",
-     "label": "Dodatna dimenzija tumora prema radiološkim nalazima u centimetrima (cm)",
-     "label_en": "Additional Dimension of Tumor Size from Imaging Studies in Centimeters (cm)",
+     "label": "Dodatna dimenzija tumora prema radiološkim nalazima u milimetrima (mm)",
+     "label_en": "Additional Dimension of Tumor Size from Imaging Studies in Millimeters (mm)",
      "type": "text",
      "required": false,
      "show_if": {
@@ -96,8 +96,8 @@
     },
     {
      "id": "cm",
-     "label": "cm",
-     "label_en": "cm",
+     "label": "mm",
+     "label_en": "mm",
      "type": "header",
      "required": true,
      "show_if": {
@@ -223,10 +223,10 @@
      "options": [
       {
        "id": "greatest_dimension_in_centimet",
-       "label": "Najveća dimenzija u centimetrima (cm)",
-       "label_en": "Greatest dimension in Centimeters (cm)",
+       "label": "Najveća dimenzija u milimetrima (mm)",
+       "label_en": "Greatest dimension in Millimeters (mm)",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "other",
@@ -243,8 +243,8 @@
     },
     {
      "id": "additional_dimension_in_centimeters",
-     "label": "Dodatna dimenzija u centimetrima (cm)",
-     "label_en": "Additional Dimension in Centimeters (cm)",
+     "label": "Dodatna dimenzija u milimetrima (mm)",
+     "label_en": "Additional Dimension in Millimeters (mm)",
      "type": "text",
      "required": false,
      "show_if": {

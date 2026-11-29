@@ -368,15 +368,15 @@ def test_protocol_calculators(protocols):
     assert _sug(P["stomach"], {"tumor_extent": "invades_submucosa"}, "pt_category") == "pT1b"
     assert _sug(P["stomach"], _num("number_of_lymph_nodes_with_tumor", "exact_number", "9"), "pn_category") == "pN3a"
     assert _sug(P["esophagus"], {"tumor_extent": "invades_adjacent_structure_or_6"}, "pt_category") == "pT4b"
-    assert _sug(P["panc_exo"], _num("tumor_size", "unifocal_invasive_carcinoma_gr", "1,8"), "pt_category") == "pT1c"
-    assert _sug(P["lung"], _num("invasive_tumor_size", "greatest_dimension_in_centimet", "2.5"), "pt_category") == "pT1c"
+    assert _sug(P["panc_exo"], _num("tumor_size", "unifocal_invasive_carcinoma_gr", "18"), "pt_category") == "pT1c"
+    assert _sug(P["lung"], _num("invasive_tumor_size", "greatest_dimension_in_centimet", "25"), "pt_category") == "pT1c"
     assert _sug(P["thyroid"], {"pt_category": "for_malignant_follicular_cell",
-                               **_num("tumor_size", "greatest_dimension_in_centimet", "1.5")},
+                               **_num("tumor_size", "greatest_dimension_in_centimet", "15")},
                 "there_is_no_category_of_carcinoma_in_sit") == "pT1b"
     assert _sug(P["skin_inv_melanoma_res"], {**_num("maximum_tumor_thickness_in_millimeters",
                                                     "specify_in_millimeters", "1.4"), "ulceration": "present"},
                 "pt_category") == "pT2b"
-    gist = {**_num("tumor_size", "greatest_dimension_in_centimet", "7"),
+    gist = {**_num("tumor_size", "greatest_dimension_in_centimet", "70"),
             **_num("mitotic_rate", "specify_mitotic_rate_per_5_mm2", "3"), "tumor_site": "stomach"}
     assert P["gist"].suggestions(gist)["risk_assessment"][0] == "low_risk"
     assert _sug(P["gist"], gist, "pt_category") == "pT3"
@@ -393,11 +393,11 @@ def test_protocol_calculators(protocols):
     assert P["breast_invasive_bx"].suggestions(
         {"histologic_grade": "nottingham_score", "tubule_formation": "score_3", "nuclear_pleomorphism": "score_2",
          "see_table_1_in_note_b": "score_2"})["overall_grade"][0] == "grade_2"
-    assert _sug(P["hn_oral"], {**_num("tumor_size", "greatest_dimension_in_centimet", "3"),
+    assert _sug(P["hn_oral"], {**_num("tumor_size", "greatest_dimension_in_centimet", "30"),
                                **_num("tumor_depth_of_invasion", "specify_depth_in_millimeters", "12")},
                 "doi_is_depth_of_invasion_and_not_tumor_t") == "pT3"
     assert _sug(P["cervix"], {**_num("depth_of_stromal_invasion", "specify_in_millimeters", "7"),
-                              **_num("tumor_size", "greatest_dimension_in_centimet", "3")}, "pt_category") == "pT1b2"
+                              **_num("tumor_size", "greatest_dimension_in_centimet", "30")}, "pt_category") == "pT1b2"
 
 
 def test_oral_and_thyroid_tnm_in_summary(protocols):
@@ -422,7 +422,7 @@ def test_v09_remaining_protocol_calculators(protocols):
     assert _sug(P["bileductph"], {"tumor_extent": "invades_adjacent_liver_parench"}, "pt_category") == "pT2b"
     assert P["appendix"].suggestions({"tumor_extent": "acellular_mucin_invades_muscul"})["pt_category"][0] \
         == "ptis_low_grade_appendiceal_muc"
-    assert _sug(P["anus"], _num("tumor_size", "greatest_dimension_in_centimet", "3"), "pt_category") == "pT2"
+    assert _sug(P["anus"], _num("tumor_size", "greatest_dimension_in_centimet", "30"), "pt_category") == "pT2"
     assert _sug(P["anus"], {**pos, **_num("number_of_external_iliac_nodes_with_tumo", "exact_number", "1"),
                             "other_regional_nodal_site_with_tumor": ["right_inguinal"]}, "pn_category") == "pN1c"
     # urinary / male genital
@@ -432,7 +432,7 @@ def test_v09_remaining_protocol_calculators(protocols):
     assert _sug(P["prostate"], {"extraprostatic_extension": "present_focal",
                                 "seminal_vesicle_invasion": "not_identified"}, "pt_category") == "pT3a"
     assert _sug(P["testis"], {"tumor_extent": ["limited_to_testis"], "the_germinoma_family_of_tumors": "seminoma",
-                              **_num("tumor_size", "greatest_dimension_of_main_tum", "3.5")}, "pt_category") == "pT1b"
+                              **_num("tumor_size", "greatest_dimension_of_main_tum", "35")}, "pt_category") == "pT1b"
     assert _sug(P["penis"], {"tumor_extent": ["glans_invades_lamina_propria"], "lymphatic_and_or_vascular_invasion":
                              "present"}, "pt_category") == "pT1b"
     assert _sug(P["urethra"], {"male": "carcinoma_of_prostatic_urethra_6"}, "pt_category") is not None
@@ -444,7 +444,7 @@ def test_v09_remaining_protocol_calculators(protocols):
             "central_nodal_stations_involved": "7_subcarinal"}
     assert _sug(P["lung"], lung, "pn_category") == "pN2b"
     hn = {**n(1), "laterality_of_lymph_node_with_tumor": "ipsilateral", "extranodal_extension": "not_identified",
-          **_num("specify_in_centimeters", "exact_size", "4")}
+          **_num("specify_in_centimeters", "exact_size", "40")}
     assert _sug(P["hn_larynx"], hn, "pn_category") == "pN2a"
     assert _sug(P["hn_salivary_res"], {**hn, "extranodal_extension": "present"}, "pn_category") == "pN2"
     assert _sug(P["hn_hpv_assoc_oropharynx_res"], {**n(3), "extranodal_extension": "not_identified"},
@@ -458,7 +458,7 @@ def test_v09_remaining_protocol_calculators(protocols):
     assert _sug(P["ovary_ft_perit"], {"largest_extrapelvic_peritoneal_focus": "macroscopic_2"},
                 "pt_category") == "pT3c"
     assert _sug(P["vagina"], {"any_organ_not_selected_is_either_not_inv": "paravaginal_tissues",
-                              **_num("tumor_size", "greatest_dimension_in_centimet", "3")}, "pt_category") == "pT2b"
+                              **_num("tumor_size", "greatest_dimension_in_centimet", "30")}, "pt_category") == "pT2b"
     uv = {**_num("specify_in_millimeters_3", "exact_measurement", "14"),
           **_num("specify_in_millimeters_5", "exact_measurement", "7"),
           "other_ocular_structures_involved_by_tumo": ["ciliary_body"], "scleral_involvement": "not_identified"}
@@ -561,7 +561,7 @@ def test_v012_criteria_calculators(protocols):
                 "pt_category_3") == "pT3"
     assert _sug(P["hn_nasopharynx_res"], {"crit_nasopharynx": ["t2"]}, "pt_category") == "pT2"
     hp = {"pt_category": "hypopharynx", "crit_hypopharynx": ["t1"],
-          **_num("tumor_size", "greatest_dimension_in_centimet", "3")}
+          **_num("tumor_size", "greatest_dimension_in_centimet", "30")}
     assert _sug(P["hn_hpv_ind_oropharynx_hypopharynx"], hp, "pt_category_3") == "pT2"    # size wins
     assert _sug(P["hn_mucosalmelanoma_res"], {"crit_mucosal_melanoma": ["t3", "t4a"]}, "pt_category") == "pT4a"
     uv = P["uvea_mel"]
@@ -574,7 +574,7 @@ def test_v012_criteria_calculators(protocols):
     assert _sug(bone, {**sp, "spine_segments": "2", "spine_flags": ["canal"]}, "pt_category_3") == "pT4a"
     pv = {"ptnm_classification_2": "histologic_type_appropriate_fo", "pt_category": "pelvis",
           "pelvis_segments": "2", "pelvis_flags": ["extraosseous"],
-          **_num("tumor_size", "greatest_dimension_in_centimet", "9")}
+          **_num("tumor_size", "greatest_dimension_in_centimet", "90")}
     assert _sug(bone, pv, "pt_category_4") == "pT3b"
     assert bone.suggestions({"histologic_type": "osteogenic_tumors_conventional"})["histologic_grade"][0] \
         == "g3_poorly_differentiated_high"
@@ -587,7 +587,7 @@ def test_v012_criteria_calculators(protocols):
     assert _sug(st, {**base, "pt_category": "abdomen_and_thoracic_visceral", "visceral_sites": "4"},
                 "pt_category_4") == "pT4b"
     assert _sug(st, {**base, "pt_category": "orbit", "orbit_extent": "none",
-                     **_num("tumor_size", "greatest_dimension_in_centimet", "1.5")}, "pt_category_6") == "pT1"
+                     **_num("tumor_size", "greatest_dimension_in_centimet", "15")}, "pt_category_6") == "pT1"
 
 
 def _oid(p, a, iid):
@@ -620,7 +620,7 @@ def test_v13_note_defined_rules(protocols):
     # other note definitions
     assert _sug(P["thymus"], {"site_involved_by_direct_tumor_invasion": ["lung_involved"]}, "pt_category") == "pT2"
     assert _sug(P["thymus"], {"site_involved_by_direct_tumor_invasion": ["mediastinal_fat"],
-                              **_num("tumor_size", "greatest_dimension_in_centimet", "6")}, "pt_category") == "pT1b"
+                              **_num("tumor_size", "greatest_dimension_in_centimet", "60")}, "pt_category") == "pT1b"
     assert _sug(P["appendix"], {"regional_lymph_node_status": "regional_lymph_nodes_present_a", "tumor_deposits": "present"},
                 "pn_category") == "pN1c"
     assert _sug(P["lung"], {"visceral_pleura_invasion": "present"}, "pt_category") == "pT2a"
@@ -634,9 +634,9 @@ def test_v13_note_defined_rules(protocols):
     assert _oid(sg, {"histologic_type": "mucoepidermoid_carcinoma"}, "grade_intrinsic_biologic_potential") is None
     # size boundaries are inclusive (≤) as in the AJCC definitions
     sz = lambda v: _num("tumor_size", "greatest_dimension_in_centimet", v)
-    assert _sug(P["panc_endo"], sz("2"), "pt_category") == "pT1"
-    assert _sug(P["hn_skin_cutaneous"], sz("2"), "pt_category") == "pT1"
-    assert _sug(P["hn_skin_cutaneous"], sz("4"), "pt_category") == "pT2"
+    assert _sug(P["panc_endo"], sz("20"), "pt_category") == "pT1"
+    assert _sug(P["hn_skin_cutaneous"], sz("20"), "pt_category") == "pT1"
+    assert _sug(P["hn_skin_cutaneous"], sz("40"), "pt_category") == "pT2"
 
 
 def test_v14_who_notes_and_grades(protocols):
@@ -691,7 +691,7 @@ def test_v16_database_values_fts_and_migration(protocols, tmp_path):
                              {"variable": "lvi", "op": "=", "value": "present"}]) == [1]
     assert db.search_values([{"variable": "tumor_size", "op": ">", "value": 30}]) == []
     # save re-indexes in the same transaction
-    cid = db.save(None, {"case_number": "13/26"}, p, {**ans, "tumor_size:greatest_dimension_in_centimet": "4"},
+    cid = db.save(None, {"case_number": "13/26"}, p, {**ans, "tumor_size:greatest_dimension_in_centimet": "40"},
                   "Novi izveštaj", "final")
     assert db.values([cid], ["tumor_size"])[cid]["tumor_size"] == "40"
     assert db.conn.execute("SELECT COUNT(*) FROM case_wide").fetchone()[0] == 2
@@ -789,7 +789,7 @@ def test_v18_search_and_export(tmp_path):
     pat = db.users.create("pat", "Petar Patolog", "pathologist", "lozinka-9999", must_change=False)
     p = P["anus"]
     ids = []
-    for i, (lvi, size) in enumerate([("present", "4.5"), ("not_identified", "1.2"), ("present", "2"), ("present", "3")]):
+    for i, (lvi, size) in enumerate([("present", "45"), ("not_identified", "12"), ("present", "20"), ("present", "30")]):
         a = {"lymphovascular_invasion": lvi, "tumor_size": "greatest_dimension_in_centimet",
              "tumor_size:greatest_dimension_in_centimet": size,
              "histologic_type": p.item("histologic_type").options[1].id}
@@ -1033,11 +1033,11 @@ def test_v23_gross_template():
     ids = gross.gross_ids(p)
     assert {"procedure", "tumor_site", "mesorectum", "tumor_size", "tumor_size_additional", "gross_cassettes"} <= ids
     assert not ids & {"histologic_type", "margin_invasive", "lymphovascular_invasion", "icdo_morphology"}
-    a = {"gross_fixative": "formalin", "gross_length": "24", "gross_cassettes": "A1–A4 tumor; B1 proksimalna margina",
+    a = {"gross_fixative": "formalin", "gross_length": "240", "gross_cassettes": "A1–A4 tumor; B1 proksimalna margina",
          "gross_by": "dr Ana", "tumor_site": ["sigmoid"]}
     text = p.render_text(a, {})
     assert text.index("MAKROSKOPSKI OPIS") < text.index("Sigmoidni kolon")
-    assert "Dužina segmenta creva / organa: 24 cm" in text and "Ključ kaseta: A1–A4 tumor" in text
+    assert "Dužina segmenta creva / organa: 240 mm" in text and "Ključ kaseta: A1–A4 tumor" in text
     assert "prostate_weight_in_grams" in gross.gross_ids(P["prostate"])
 
 
