@@ -95,6 +95,10 @@ def main() -> int:
     img = np.full((240, 640, 3), 230, np.uint8)
     cv2.putText(img, "10741/26", (40, 150), cv2.FONT_HERSHEY_SIMPLEX, 3, (20, 20, 20), 6)
     ok, jpg = cv2.imencode(".jpg", img)
+    assert ok, f"OpenCV {cv2.__version__} ne pravi JPEG"
+    back = cv2.imdecode(np.frombuffer(jpg.tobytes(), np.uint8), cv2.IMREAD_COLOR)     # v0.60.1
+    assert back is not None and back.shape == img.shape, f"OpenCV {cv2.__version__} ne otvara JPEG"
+    print(f"  OpenCV {cv2.__version__}: JPEG se pravi i otvara")
     lines = ocr.read_lines(jpg.tobytes())
     assert any("10741/26" in t.replace(" ", "") for t in lines), f"OCR nije pročitao broj: {lines}"
     import rapidocr  # noqa: F401                      # v0.32.2: RapidOCR 3 (PP-OCRv6), ne stari rapidocr_onnxruntime

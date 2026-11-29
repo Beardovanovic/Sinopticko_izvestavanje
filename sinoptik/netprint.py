@@ -18,7 +18,8 @@ import socket
 PREFIX = "tcp://"
 DEFAULT_PORT = 9100
 TIMEOUT = 5.0                       # seconds for connecting and for each block sent
-PROBE_TIMEOUT = 2.0                 # Provera i dijagnostika: is the printer there at all
+PROBE_TIMEOUT = 4.0                 # Provera i dijagnostika: is the printer there at all. v0.60.1: Windows tries a
+                                    # refused connection again for about 2 s, so 2 s told "ne odgovara" for "odbija vezu"
 UEL = b"\x1b%-12345X"               # PJL Universal Exit Language
 _LABEL = re.compile(r"^(?!-)[A-Za-z0-9-]{1,63}(?<!-)$")
 

@@ -91,6 +91,13 @@ jobs:
       - name: Šifrovanje dostupno
         run: python -c "from sinoptik import storage; assert storage.cipher_available(), 'sqlcipher3 nije dostupan'; print('sqlcipher3 OK')"
 
+      - name: OpenCV (čitanje slika za OCR i okretanje nalepnica)
+        # samo ispis: ako OpenCV ne radi, padaju testovi tests/test_opencv.py sa jasnom porukom
+        run: |
+          python -m pip list 2>$null | Select-String -Pattern "opencv|numpy|rapidocr|onnxruntime"
+          python -c "import cv2, numpy as np; print('cv2', cv2.__version__, cv2.__file__); ok, b = cv2.imencode('.jpg', np.zeros((8, 8, 3), np.uint8)); print('imencode', ok, 'imdecode', cv2.imdecode(b, 1) is not None)"
+          exit 0
+
       - name: Testovi (svi, bez preskočenih)
         env:
           SINOPTIK_TESSERACT: C:\Program Files\Tesseract-OCR\tesseract.exe
