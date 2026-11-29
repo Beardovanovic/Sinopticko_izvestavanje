@@ -110,6 +110,24 @@ def network_check() -> int:
     return {netcheck.OK: 0, netcheck.WARN: 1, netcheck.FAIL: 2}[rep.state]
 
 
+def headless_indexing() -> int:
+    """Sinoptik.exe --indeksiranje  (v0.53; started with Windows on the Grossing and Storage PC): indexes the
+    photo and slide folders this PC holds and publishes the index for every PC, with nobody signed in."""
+    from PySide6.QtCore import QSettings
+    from sinoptik.indexshare import Indexer
+    app = QCoreApplication(sys.argv)
+    app.setApplicationName("Sinoptik")
+    app.setOrganizationName("IOV")
+    cfg = storage.load_config(data_dir())
+    try:
+        key = storage.read_key(storage.default_key_path(cfg)) if cfg.encrypted else None
+        db = CaseDB(cfg.db_path, load_all(resource_dir() / "protocols"), data_dir(), key=key)
+    except storage.StorageError as e:
+        _log(f"GREŠKA (indeksiranje): {e}")
+        return 2
+    return Indexer(db, QSettings(), log=_log).run()
+
+
 def open_database(ddir: Path, protocols: dict):
     """Configuration → key → database, with dialogs for a first start and a missing key."""
     from sinoptik.ui.storage_dialogs import FirstRunDialog, obtain_key
@@ -159,6 +177,8 @@ def main():
     if "--obuka-diktata" in sys.argv:              # v0.51: per-user dictation models, on the strong PC (no window)
         from sinoptik import dictation_train
         return dictation_train.main(sys.argv[sys.argv.index("--obuka-diktata") + 1:])
+    if "--indeksiranje" in sys.argv:
+        return headless_indexing()
     app = QApplication(sys.argv)
     app.setApplicationName("Sinoptik")
     app.setOrganizationName("IOV")
