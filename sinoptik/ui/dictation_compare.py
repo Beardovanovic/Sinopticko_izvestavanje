@@ -21,6 +21,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QDialog, QDialogButtonBox, QFi
 from .. import dictation
 from .. import dictation_batch as db
 from .. import dictation_compare as dc
+from . import theme
 
 
 class _Bridge(QObject):
@@ -352,21 +353,23 @@ class CompareDialog(QDialog):
         if not r:
             self.detail.clear()
             return
+        t = theme.tokens()                                   # v0.55: the colours of the look shown
+        wrong = f"background:{t['diff_wrong_bg']};color:{t['diff_wrong_text']}"
         html = [f"<h3>{escape(r.name)}</h3>"]
         if r.error:
-            html.append(f"<p style='color:#a00'>{escape(r.error)}</p>")
-        html.append("<p><span style='background:#fdd;color:#a00'><b>pogrešno</b></span> "
-                    "<span style='color:#070'>(tačno)</span> · "
-                    "<span style='color:#a00;text-decoration:line-through'>izostavljeno</span> · "
-                    "<span style='background:#fe9;color:#850'>višak</span></p>")
+            html.append(f"<p style='color:{t['alarm']}'>{escape(r.error)}</p>")
+        html.append(f"<p><span style='{wrong}'><b>pogrešno</b></span> "
+                    f"<span style='color:{t['diff_right_text']}'>(tačno)</span> · "
+                    f"<span style='color:{t['diff_missing_text']};text-decoration:line-through'>izostavljeno</span> · "
+                    f"<span style='background:{t['diff_extra_bg']};color:{t['diff_extra_text']}'>višak</span></p>")
         for sr in r.samples:
             crit = dc.critical_errors(sr.ops)
             html.append(f"<p><b>{escape(sr.sample.name)}</b> – greške {dc.pct(sr.score.wer)}, "
                         f"po slovu {dc.pct(sr.score.cer)}, ponderisane {dc.pct(sr.score.weighted)}, "
                         f"{dc.num(sr.seconds)} s<br>"
-                        + (f"<span style='color:#a00'><b>Kritične:</b> {escape('; '.join(crit))}</span><br>"
+                        + (f"<span style='color:{t['alarm']}'><b>Kritične:</b> {escape('; '.join(crit))}</span><br>"
                            if crit else "") +
-                        f"<i>Prepis:</i> {escape(sr.text)}<br><i>Greške:</i> {dc.diff_html(sr.ops)}</p>")
+                        f"<i>Prepis:</i> {escape(sr.text)}<br><i>Greške:</i> {dc.diff_html(sr.ops, t)}</p>")
         self.detail.setHtml("".join(html))
 
     def use_selected(self):

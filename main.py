@@ -7,34 +7,11 @@ from PySide6.QtWidgets import QApplication, QMessageBox
 
 from sinoptik import storage
 from sinoptik.backup import BackupError, BackupManager
-from sinoptik.db import CaseDB
+from sinoptik.db import CaseDB, NewerSchemaError
 from sinoptik.engine import load_all
 from sinoptik.ui.main_window import MainWindow
 
-STYLE = """
-QWidget { font-size: 10pt; }
-QGroupBox { font-weight: bold; color: #1f3a5f; border: 1px solid #c8d3e0; border-radius: 6px;
-            margin-top: 14px; padding-top: 8px; background: #fbfcfe; }
-QGroupBox::title { subcontrol-origin: margin; left: 10px; padding: 0 4px; }
-QFrame#item { border-left: 3px solid transparent; border-radius: 3px; }
-QFrame#item[missing="true"] { border-left: 3px solid #e67e22; background: #fff8f0; }
-QLabel#itemTitle { font-weight: 600; color: #222; }
-QLabel#subHeader { font-weight: 600; color: #1f3a5f; border-bottom: 1px solid #c8d3e0; }
-QLabel#itemTitle[excluded="true"] { color: #9aa3ad; text-decoration: line-through; }
-QCheckBox#inReport { color: #6b7785; font-size: 9pt; }
-QLabel#hint { color: #6b7785; font-size: 9pt; font-style: italic; }
-QLabel#suggestion { color: #1e6b3a; }
-QToolButton#noteButton { color: #2a5d9f; font-size: 9pt; }
-QToolButton#noteButton:hover { text-decoration: underline; }
-QWidget#notePanel QTextBrowser { background: #f7f9fc; border: 1px solid #c8d3e0; border-radius: 4px; padding: 6px; }
-QLabel#suggestion[conflict="true"] { color: #b9530b; }
-QLabel#checkWarning { color: #b9530b; }
-QLabel#stagingNote { color: #1e7b34; font-size: 9pt; }
-QLabel#whoNote { color: #1f5fbf; font-size: 9pt; }
-QLabel#banner { background: #e8f4ea; color: #1e6b3a; padding: 6px; border-radius: 4px; }
-QLabel#banner[warn="true"] { background: #fff4e0; color: #8a4b00; }
-QListWidget::item { padding: 4px; }
-"""
+# v0.55: the style sheet and both palettes are in sinoptik/ui/theme.py („Izgled”: Svetla / Tamna / Kao sistem)
 
 
 def resource_dir() -> Path:
@@ -67,6 +44,9 @@ def scheduled_backup() -> int:
     app.setOrganizationName("IOV")
     d = data_dir()
     cfg = storage.load_config(d)
+    rc = _headless_update(cfg)                   # v0.54: the database PC updates itself in the nightly run
+    if rc is not None:
+        return rc
     if not cfg.server:
         _log("GREŠKA: ovaj računar nije označen kao server baze (server = da u sinoptik.ini) – kopija se ne pravi.")
         return 3
@@ -101,6 +81,9 @@ def network_check() -> int:
         duration = float(args[i + 1]) if i + 1 < len(args) else 120.0
         del args[i:i + 2]
     cfg = storage.load_config(data_dir())
+    rc = _headless_update(cfg)
+    if rc is not None:
+        return rc
     folder = Path(args[0]) if args and not args[0].startswith("--") else cfg.db_path.parent
     rep = netcheck.run(folder, duration=duration)
     rep.info.insert(0, ("Podešena baza", f"{cfg.db_path} ({cfg.source or 'podrazumevano'})"))
@@ -108,6 +91,20 @@ def network_check() -> int:
     _log(f"{'OK' if rep.state == netcheck.OK else 'GREŠKA' if rep.state == netcheck.FAIL else 'UPOZORENJE'} "
          f"provera foldera {folder}: {path}")
     return {netcheck.OK: 0, netcheck.WARN: 1, netcheck.FAIL: 2}[rep.state]
+
+
+def _headless_update(cfg, wait: bool = True):
+    """v0.54: without a window – install/switch to the published version and run it (its exit code, or 0 once
+    started when not waiting), or None = go on here."""
+    from sinoptik import dblock, update
+    seen = set()
+    dblock.on_wait = lambda host, since, waited: (host in seen or seen.add(host) or _log(
+        f"Čeka se: baza se nadograđuje na računaru {host} (od {since})")) or True
+    try:
+        return update.headless(cfg, sys.argv[1:], log=_log, wait=wait)
+    except Exception as e:  # noqa: BLE001 - the backup must run even if the update check fails
+        _log(f"Ažuriranje: {e}")
+        return None
 
 
 def headless_indexing() -> int:
@@ -119,13 +116,22 @@ def headless_indexing() -> int:
     app.setApplicationName("Sinoptik")
     app.setOrganizationName("IOV")
     cfg = storage.load_config(data_dir())
+    rc = _headless_update(cfg, wait=False)       # v0.54: start the published version instead of this one
+    if rc is not None:
+        return rc
     try:
         key = storage.read_key(storage.default_key_path(cfg)) if cfg.encrypted else None
         db = CaseDB(cfg.db_path, load_all(resource_dir() / "protocols"), data_dir(), key=key)
     except storage.StorageError as e:
         _log(f"GREŠKA (indeksiranje): {e}")
         return 2
-    return Indexer(db, QSettings(), log=_log).run()
+    rc = Indexer(db, QSettings(), log=_log).run()
+    from sinoptik import update
+    if not update.outdated(cfg):                 # stopped from Fotografije/Sken: stays stopped
+        return rc
+    del db
+    again = _headless_update(cfg, wait=False)    # it ended because a newer version is out: start that one now
+    return rc if again is None else again
 
 
 def open_database(ddir: Path, protocols: dict):
@@ -150,6 +156,10 @@ def open_database(ddir: Path, protocols: dict):
             db = CaseDB(cfg.db_path, protocols, ddir, key=key)
             db.config = cfg
             return db
+        except NewerSchemaError as e:                 # v0.54: upgraded by a newer program – update, do not fail
+            from sinoptik.ui import update_ui
+            update_ui.newer_schema(e, cfg)
+            return None
         except storage.StorageError as e:
             text = str(e)
             if "ključ" in text.lower() and storage.cipher_available():
@@ -183,7 +193,8 @@ def main():
     app.setApplicationName("Sinoptik")
     app.setOrganizationName("IOV")
     app.setStyle("Fusion")
-    app.setStyleSheet(STYLE)
+    from sinoptik.ui import theme
+    theme.apply(theme.saved_mode())               # the sign-in window already in the look last used on this PC
     from sinoptik.ui import sr_buttons
     sr_buttons.install(app)
 
@@ -196,6 +207,11 @@ def main():
     sys.excepthook = excepthook
 
     ddir = data_dir()
+    from sinoptik.ui import update_ui                # v0.54: the starter – a newer published version first
+    rc = update_ui.starter(app, ddir)
+    if rc is not None:
+        return rc
+    update_ui.install_db_wait()                      # another PC upgrading the database: wait in the queue
     try:
         protocols = load_all(resource_dir() / "protocols")
         user_protocols = ddir / "protocols"          # optional local additions/overrides
@@ -222,6 +238,7 @@ def main():
             break
         QMessageBox.information(None, "Radno mesto računara", why)
         windows = False
+    theme.apply_for(user)                            # v0.55: this user's own look on this computer
     backups = BackupManager(db, active=cfg.server)
     if workplace.opens_grossing(user):               # the technician at the Grossing PC: the Makroskopija window
         win = MainWindow(protocols, db, user, backups, config=cfg)
@@ -231,6 +248,7 @@ def main():
     else:
         win = MainWindow(protocols, db, user, backups, config=cfg)
     win.show()
+    update_ui.after_start(win, db, user, cfg, ddir)   # v0.54: drafts back, the 15 s check, offer to publish
     return app.exec()
 
 

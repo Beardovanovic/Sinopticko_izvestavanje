@@ -29,7 +29,7 @@ from datetime import date
 from html import escape as esc
 
 from PySide6.QtCore import QDate, Qt, QTimer, Signal
-from PySide6.QtGui import QBrush, QColor, QFont, QStandardItem, QStandardItemModel, QTextDocument
+from PySide6.QtGui import QFont, QStandardItem, QStandardItemModel, QTextDocument
 from PySide6.QtWidgets import (QAbstractItemView, QApplication, QCheckBox, QComboBox, QCompleter, QDateEdit, QDialog, QFileDialog,
                                QFormLayout, QFrame, QGridLayout, QGroupBox, QHBoxLayout, QHeaderView, QInputDialog,
                                QLabel, QLineEdit, QMessageBox, QPlainTextEdit, QPushButton, QScrollArea,
@@ -42,6 +42,7 @@ from .. import netprint as NP
 from .. import storage
 from ..auth import PRINT_REFUSED, may_print, sees_case, ui_visible
 from .. import ihc as IHC
+from . import theme
 from .lab_results import IhcAddendumDialog
 from .lab_window import DB_AWAY, PlainDialog, ResultDialog
 
@@ -57,8 +58,8 @@ def _refresh_ms(db) -> int:
         return REFRESH_MS
 PRINTER_KEYS = {"imuno": "lab_printer_imuno", "histo": "lab_printer_histo"}    # db.setting and QSettings
 IN_LAB = {"imuno": "u Imunolabu", "histo": "u Histolabu"}
-STATE_COLOR = {"proposed": "#8a4b00", "ordered": "#5c5200", "working": "#1f5fbf", "done": "#1e7b34",
-               "impossible": "#b3261e", "rejected": "#b3261e", "cancelled": "#6b7785"}
+STATE_TONE = {k: f"state_{k}" for k in ("proposed", "ordered", "working", "done", "impossible", "rejected",
+                                        "cancelled")}            # v0.55: theme tokens (light and dark)
 STATE_SHORT = (("proposed", "čeka potvrdu patologa"), ("ordered", "naručeno"), ("working", "u radu"),
                ("sent", "poslato, čeka se rezultat"), ("done", "završeno"), ("impossible", "nije moguće"))
 READ_ONLY = "Slučaj je sada otvoren samo za čitanje, pa se nalaz ne može menjati."
@@ -78,15 +79,7 @@ TO_PATHOLOGIST = "Izveštaj je potpisan. Rezultat u nalaz dodaje patolog, kao do
 IHC_NONE_NEW = ("Izveštaj je potpisan, a novih rezultata imunohistohemije nema. Potpisani tekst menjate preko "
                 "„Izmeni izveštaj”.")
 IHC_EMPTY = "Nijedno antitelo nema rezultat, pa dodatak nije napravljen."
-STRIP_STYLE = """
-QLabel#labStale { color: #b45309; font-weight: 600; }
-QFrame#labStrip { background: #f3f7fd; border: 1px solid #9db7dd; border-radius: 6px; }
-QFrame#labTrack { background: #ffffff; border: 1px solid #c8d3e0; border-radius: 4px; }
-QToolButton#labToggle { font-weight: 600; color: #1f3a5f; border: none; padding: 1px 2px; }
-QPushButton#labSend { font-weight: 600; padding: 3px 14px; }
-QPushButton#labSmall { padding: 1px 8px; }
-QLabel#labNumberTag { font-weight: 600; color: #1f3a5f; }
-"""
+# v0.55: the strip's colours are in theme.py (QFrame#labStrip, #labTrack, #labStale …)
 
 
 # ---------------------------------------------------------------- printing
@@ -255,7 +248,7 @@ def short_text(text: str, most: int = 160) -> str:
     return text if len(text) <= most else text[:most].rsplit(" ", 1)[0] + " …"
 
 
-EXPIRED_COLOR = QColor("#8a4b00")             # the warning colour of the laboratory's lists (lab_window.WARN)
+EXPIRED_TONE = "expired"                      # the warning colour of the laboratory's lists (theme.py)
 
 
 def ask_expired(parent, expired) -> bool:
@@ -509,9 +502,9 @@ class AntibodyGrid(QWidget):
             it.setData(a["id"], Qt.UserRole)
             if state == "out":                       # reagents used up: grey, cannot be chosen
                 it.setFlags(Qt.NoItemFlags)
-                it.setForeground(QBrush(QColor("#9aa3ad")))
+                theme.set_item_tone(it, "disabled")
             elif state == "expired":                 # past the date of its lot: can be chosen, in the warning colour
-                it.setForeground(QBrush(EXPIRED_COLOR))
+                theme.set_item_tone(it, EXPIRED_TONE)
             self.model.appendRow(it)
         for (_n, c), (aid, text, cursor) in zip(self.rows, keep):
             self._set(c, aid, text)
@@ -739,7 +732,6 @@ class LabOrderPanel(QFrame):
         self._day = None                             # the day the menus were last read for
         self.proposes = not (self.user is None or self.user.can("lab_order"))
         self.setObjectName("labStrip")
-        self.setStyleSheet(STRIP_STYLE)
         self._build()
         self._load_services()
         self._service_changed()
@@ -1338,10 +1330,13 @@ class LabOrderPanel(QFrame):
         tail = (f" · {L.sendout_text(o)}" if L.sendout_text(o) else "") if sendout else _antibody_tail(o)
         result = (o.get("result") or "") if sendout and o["status"] == "done" else ""
         expired = L.expired_line(o)
-        expired = f"<br><span style='color:{EXPIRED_COLOR.name()}'>{esc(expired)}</span>" if expired else ""
-        text = QLabel(f"{esc(L.LABS.get(o['lab'], o['lab']))} · <b>{esc(L.analysis_text(o, antibodies=False))}</b>"
-                      f"{block}{esc(tail)}{expired}<br><span style='color:{STATE_COLOR.get(o['status'], '#333')}'>"
-                      f"{esc(L.state_text(o))}</span>" + (f"<br>{esc(short_text(result))}" if result else ""))
+        text = QLabel()
+        theme.bind_html(text, lambda t: (
+            f"{esc(L.LABS.get(o['lab'], o['lab']))} · <b>{esc(L.analysis_text(o, antibodies=False))}</b>"
+            f"{block}{esc(tail)}"
+            + (f"<br><span style='color:{t[EXPIRED_TONE]}'>{esc(expired)}</span>" if expired else "")
+            + f"<br><span style='color:{t[STATE_TONE.get(o['status'], 'text')]}'>"
+            f"{esc(L.state_text(o))}</span>" + (f"<br>{esc(short_text(result))}" if result else "")))
         text.setWordWrap(True)
         text.setTextInteractionFlags(Qt.TextSelectableByMouse)
         text.setToolTip(L.analysis_text(o) + (f"\n{L.expired_line(o)}" if o.get("expired") else "")
@@ -1691,11 +1686,11 @@ class LabOverviewDialog(PlainDialog):
             for j, v in enumerate(cells):
                 it = QTableWidgetItem(v)
                 if j == 5:
-                    it.setForeground(QBrush(QColor(STATE_COLOR.get(o["status"], "#333333"))))
+                    theme.set_item_tone(it, STATE_TONE.get(o["status"], "text"))
                 if j == 3:
                     it.setToolTip(v)
                     if o.get("expired"):
-                        it.setForeground(QBrush(EXPIRED_COLOR))
+                        theme.set_item_tone(it, EXPIRED_TONE)
                 if j == 5 and o.get("result"):       # a send-out whose answer is in: the result itself
                     it.setToolTip(o["result"])
                 self.table.setItem(i, j, it)
@@ -1884,7 +1879,7 @@ class LabPrintersDialog(QDialog):
             port.setToolTip("Za HP LaserJet Pro (4003dn, M404dn) port 9100")
             problem = QLabel()
             problem.setObjectName("netProblem")
-            problem.setStyleSheet("color:#b3261e")
+            theme.set_tone(problem, "alarm")
             problem.setWordWrap(True)
             test = QPushButton("Probna strana")
             test.setToolTip("Štampa probnu stranu na štampaču koji važi za ovaj računar")

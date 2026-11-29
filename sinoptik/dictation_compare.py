@@ -292,19 +292,26 @@ def score(ops: list[Op], terms: set[str]) -> Score:
     return s
 
 
-def diff_html(ops: list[Op]) -> str:
-    """Prepis sa označenim greškama: crveno zamenjeno (zeleno tačno), precrtano izostavljeno, narandžasto višak."""
+def diff_html(ops: list[Op], t: dict | None = None) -> str:
+    """Prepis sa označenim greškama: crveno zamenjeno (zeleno tačno), precrtano izostavljeno, narandžasto višak.
+    t: the colour tokens of the look shown (sinoptik/ui/theme.py tokens()); without it the light ones."""
+    if t is None:
+        from .ui import theme
+        t = theme.TOKENS[theme.LIGHT]
+    wrong = f"background:{t['diff_wrong_bg']};color:{t['diff_wrong_text']}"
     parts = []
     for op in ops:
         if op.kind == "ok":
             parts.append(escape(op.hyp))
         elif op.kind == "sub":
-            parts.append(f'<span style="background:#fdd;color:#a00"><b>{escape(op.hyp)}</b></span>'
-                         f'<span style="color:#070"> ({escape(op.ref)})</span>')
+            parts.append(f'<span style="{wrong}"><b>{escape(op.hyp)}</b></span>'
+                         f'<span style="color:{t["diff_right_text"]}"> ({escape(op.ref)})</span>')
         elif op.kind == "del":
-            parts.append(f'<span style="color:#a00;text-decoration:line-through">{escape(op.ref)}</span>')
+            parts.append(f'<span style="color:{t["diff_missing_text"]};text-decoration:line-through">'
+                         f'{escape(op.ref)}</span>')
         else:
-            parts.append(f'<span style="background:#fe9;color:#850">{escape(op.hyp)}</span>')
+            parts.append(f'<span style="background:{t["diff_extra_bg"]};color:{t["diff_extra_text"]}">'
+                         f'{escape(op.hyp)}</span>')
     return " ".join(parts)
 
 

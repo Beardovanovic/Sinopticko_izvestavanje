@@ -20,9 +20,10 @@ from PySide6.QtWidgets import (QComboBox, QDialog, QFrame, QGroupBox, QHBoxLayou
 
 from .. import case_sections as CS
 from .. import ihc as IHC
+from . import theme
 
-STAINING_COLOR = "#c0392b"              # the red notice „U procesu IHC bojenja”
-GREY = "#777777"
+STAINING_TONE = "staining"              # the red notice „U procesu IHC bojenja” (theme.py, light and dark)
+GREY_TONE = "inactive"                  # locked rows, „Preuzeto u rad”
 SECTION_TITLE = "IMUNOHISTOHEMIJA"
 HINT = ("Redovi dolaze sami kada se imunohistohemija naruči. Otključavaju se kada laboratorija završi i preda "
         "pločice („Završeno i predato”). U nalazu: jedan red „Imunofenotip: …”, a kada je naručeno na više "
@@ -179,24 +180,24 @@ class IhcRow(QFrame):
                                                                         "optional": "nije obavezan"}.get(rule or "", "—"))
         state = getattr(self, "state", IHC.ORDERED)
         grey = not IHC.unlocked(state)
-        self.title.setStyleSheet(f"color: {GREY}" if grey else "")
+        theme.set_tone(self.title, GREY_TONE if grey else None)
         if state == IHC.STAINING:
             self.notice.setText(f"<b>{IHC.STAINING_NOTICE}</b>")
-            self.notice.setStyleSheet(f"color: {STAINING_COLOR}")
+            theme.set_tone(self.notice, STAINING_TONE)
         elif state == IHC.TAKEN:
             self.notice.setText(IHC.TAKEN_NOTICE)
-            self.notice.setStyleSheet(f"color: {GREY}")
+            theme.set_tone(self.notice, GREY_TONE)
         elif state == IHC.ORDERED:
             self.notice.setText(IHC.ORDERED_NOTICE)
-            self.notice.setStyleSheet(f"color: {GREY}")
+            theme.set_tone(self.notice, GREY_TONE)
         elif state == IHC.NOT_DONE:
             reason = getattr(self, "reason", "")
             self.notice.setText(f"{IHC.NOT_DONE_NOTICE}" + (f": {esc(reason)}" if reason else ""))
-            self.notice.setStyleSheet(f"color: {GREY}")
+            theme.set_tone(self.notice, GREY_TONE)
         else:
             missing = IHC.missing(self.value()) if getattr(self, "editable", False) else []
             self.notice.setText(f"Nedostaje: {', '.join(missing)}" if missing and code else "")
-            self.notice.setStyleSheet(f"color: {STAINING_COLOR}")
+            theme.set_tone(self.notice, STAINING_TONE)
         self.notice.setVisible(bool(self.notice.text()))
 
 
@@ -303,7 +304,7 @@ class IhcAddendumDialog(QDialog):
         area.setWidget(self.list)
         lay.addWidget(area, 1)
         self.problem = QLabel()
-        self.problem.setStyleSheet(f"color: {STAINING_COLOR}")
+        theme.set_tone(self.problem, STAINING_TONE)
         self.problem.setWordWrap(True)
         self.problem.hide()
         lay.addWidget(self.problem)

@@ -242,8 +242,8 @@ def _draw_matrix(painter, payload: str, x: float, y: float, side: float, shape: 
     rows, cols = len(m), len(m[0])
     mod = side / rows
     painter.save()
-    painter.setPen(QColor(0, 0, 0, 0))
-    painter.setBrush(QColor(0, 0, 0))
+    painter.setPen(QColor(0, 0, 0, 0))   # paper
+    painter.setBrush(QColor(0, 0, 0))   # paper
     for r, row in enumerate(m):
         for c, v in enumerate(row):
             if v:
@@ -265,8 +265,8 @@ def draw(painter, label: Label, tpl: Template, x0: float = 0.0, y0: float = 0.0,
     if tpl.rotate == 180:
         painter.translate(w, h)
         painter.rotate(180)
-    painter.fillRect(QRectF(0, 0, w, h), QColor(255, 255, 255))
-    painter.setPen(QColor(0, 0, 0))
+    painter.fillRect(QRectF(0, 0, w, h), QColor(255, 255, 255))   # paper
+    painter.setPen(QColor(0, 0, 0))   # paper
     iw, ih = w - 2 * mg, h - 2 * mg
     family = "Arial"
     if label.kind == CASSETTE or w >= 1.6 * h:
@@ -311,7 +311,7 @@ def render_image(label: Label, tpl: Template, px_per_mm: float = 12.0):
     from PySide6.QtGui import QColor, QImage, QPainter
     img = QImage(max(1, round(tpl.width_mm * px_per_mm)), max(1, round(tpl.height_mm * px_per_mm)),
                  QImage.Format_RGB32)
-    img.fill(QColor(255, 255, 255))
+    img.fill(QColor(255, 255, 255))   # paper
     p = QPainter(img)
     p.setRenderHint(QPainter.TextAntialiasing)
     draw(p, label, tpl, 0, 0, px_per_mm)

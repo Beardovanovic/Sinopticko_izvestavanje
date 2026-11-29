@@ -6,6 +6,7 @@ from PySide6.QtWidgets import (QApplication, QDialog, QDialogButtonBox, QLabel, 
                                QVBoxLayout)
 
 from .. import netcheck
+from . import theme
 
 
 def run_check(db, backups, parent=None, settings=None) -> netcheck.Report:
@@ -38,18 +39,18 @@ class DiagnosticsDialog(QDialog):
         self.setWindowTitle("Provera i dijagnostika")
         self.resize(760, 560)
         lay = QVBoxLayout(self)
-        color = {netcheck.OK: "#1e7b34", netcheck.WARN: "#b9530b", netcheck.FAIL: "#b3261e"}[report.state]
         head = QLabel({netcheck.OK: "Sve provere su prošle.",
                        netcheck.WARN: "Rad je moguć, ali pogledajte upozorenja.",
                        netcheck.FAIL: "Folder baze nije bezbedan za zajednički rad – pogledajte greške."}[report.state])
-        head.setStyleSheet(f"color:{color}; font-weight:bold")
+        theme.set_tone(head, {netcheck.OK: "ok", netcheck.WARN: "warn", netcheck.FAIL: "alarm"}[report.state])
+        head.setStyleSheet("font-weight:bold")
         lay.addWidget(head)
         txt = QPlainTextEdit(report.text())
         txt.setReadOnly(True)
         txt.setFont(QFont("Consolas", 9))
         lay.addWidget(txt)
         note = QLabel("Izveštaj ne sadrži podatke o pacijentima – može se priložiti uz prijavu problema.")
-        note.setStyleSheet("color:#555")
+        theme.set_tone(note, "muted")
         lay.addWidget(note)
         bb = QDialogButtonBox(QDialogButtonBox.Close)
         bb.addButton("Kopiraj", QDialogButtonBox.ActionRole).clicked.connect(

@@ -21,6 +21,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QDialog, QDialogButtonBox, QFo
 
 from .. import casenum, ocr
 from .. import slides as S
+from . import theme
 from .photos import PhotoFolderDialog, also_numbers, et_label
 
 THUMB_W, THUMB_H = 96, 264          # the whole glass stands upright (about 1 : 2,8), label readable
@@ -86,7 +87,7 @@ def slide_thumbnail(slide_dir: Path, cache: Path | None, turned: bool = False,
             scan = scan.transformed(rot)
         scan = scan.copy(_tissue_box(scan))
         out = QImage(w, h, QImage.Format_RGB888)
-        out.fill(Qt.white)
+        out.fill(Qt.white)                        # paper: the slide image itself, the same in both looks
         p = QPainter(out)
         p.setRenderHint(QPainter.SmoothPixmapTransform)
         top = 0
@@ -210,7 +211,8 @@ class SlidePanel(QWidget):
         lay.addLayout(top)
         self.gap = QLabel()                       # v0.41: slides of the case that are not there
         self.gap.setWordWrap(True)
-        self.gap.setStyleSheet("color: #b00020; font-weight: bold;")
+        theme.set_tone(self.gap, "alarm")
+        self.gap.setStyleSheet("font-weight: bold;")
         self.gap.hide()
         lay.addWidget(self.gap)
         self.view = _ThumbList()
@@ -323,14 +325,14 @@ class SlidePanel(QWidget):
                 read = f"pročitano „{sl.case_number}”" if sl.case_number else "broj nije pročitan, skeniran uz ovaj slučaj"
                 li.setToolTip(f"{sl.folder}\nMOŽDA pripada slučaju {case} ({read}).\n"
                               f"Desni klik → „Dodeli slučaju {case}” ako je tako.")
-                li.setForeground(Qt.darkGray)
+                theme.set_item_tone(li, "inactive")
                 if sl.readings:
                     li.setToolTip(li.toolTip() + f"\n{sl.readings}")
             elif sl.code_unsure:
                 li.setText("? " + sl.caption)
                 li.setToolTip(f"{sl.folder}\nKalup NESIGURAN – dva čitanja se razlikuju:\n{sl.readings}\n"
                               "Razmak: pregled nalepnice · desni klik → potvrdite kalup")
-                li.setForeground(Qt.darkGray)
+                theme.set_item_tone(li, "inactive")
             else:
                 how = "dodeljen ručno" if sl.source == "manual" else "broj pročitan sa nalepnice"
                 li.setToolTip(f"{sl.folder}\n{how}\nDvoklik: otvara u SlideViewer-u · razmak: pregled · "
@@ -570,7 +572,7 @@ def scan_image(slide_dir: Path, max_side: int = S.SCAN_MAX_SIDE) -> tuple[QImage
     img = QImage(w, h, QImage.Format_RGB888)
     if img.isNull():
         return img, {}
-    img.fill(Qt.white)
+    img.fill(Qt.white)                            # paper: the scan image itself, the same in both looks
     p = QPainter(img)
     for x, y, data in tiles:
         tile = QImage.fromData(data, "JPG")

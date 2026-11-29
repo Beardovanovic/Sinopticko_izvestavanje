@@ -9,6 +9,7 @@ from PySide6.QtWidgets import (QCheckBox, QDialog, QDialogButtonBox, QFileDialog
                                QLineEdit, QMessageBox, QPushButton, QRadioButton, QVBoxLayout)
 
 from .. import storage
+from . import theme
 
 
 def _mono(widget, size=13):
@@ -30,14 +31,14 @@ class RecoveryCodeDialog(QDialog):
             "<b>Ovo je ključ kojim je baza šifrovana.</b><br>Odštampajte ga ili prepišite i čuvajte zaključano "
             "(npr. u sefu, odvojeno od računara i diska sa rezervnim kopijama).<br>"
             "Potreban je za svaki novi računar koji se povezuje na bazu i za vraćanje rezervne kopije na drugom "
-            "računaru.<br><span style='color:#b3261e'><b>Bez ovog koda šifrovana baza i njene kopije ne mogu da se "
-            "otvore – niko ne može da ih povrati.</b></span>"))
+            f"računaru.<br><span style='color:{theme.hex('alarm')}'><b>Bez ovog koda šifrovana baza i njene kopije "
+            "ne mogu da se otvore – niko ne može da ih povrati.</b></span>"))
         lbl = QLabel(code)
         lbl.setTextInteractionFlags(Qt.TextSelectableByMouse)
         lbl.setAlignment(Qt.AlignCenter)
         lbl.setWordWrap(True)
         _mono(lbl, 15)
-        lbl.setStyleSheet("padding: 12px; border: 1px solid #999; background: #fff;")
+        lbl.setObjectName("codeBox")                    # v0.55: theme.py, a box in the colours of the look
         lay.addWidget(lbl)
         row = QHBoxLayout()
         cp = QPushButton("Kopiraj")

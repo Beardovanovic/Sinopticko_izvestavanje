@@ -43,5 +43,13 @@ PODACI
 
   Dnevnik i izveštaji provera: C:\ProgramData\Sinoptik\
 
+AŽURIRANJE (v0.54)
+  Od verzije 0.54 novu verziju ne treba raspakivati na svakom računaru. Administrator je raspakuje samo na
+  svom računaru (ili izabere zip) i u Podešavanja -> Objavi verziju za sve računare... je objavi u folder za
+  ažuriranje na serveru (podrazumevano "azuriranje" pored baze; drugi folder: [azuriranje] folder = ... u
+  sinoptik.ini). Svaki računar je sam instalira u podfolder "verzije" ovog foldera pri pokretanju; otvoreni
+  programi se ponovo pokreću sami. Ovaj folder (prečica, Sinoptik.bat, modeli, sinoptik.ini) ostaje isti.
+  Folder "verzije" ne brisati dok program radi.
+
 Šifrovanje baze (SQLCipher) je uključeno u ovu verziju; Python je 3.14 (paket za šifrovanje još nema
 verziju za Python 3.15).
