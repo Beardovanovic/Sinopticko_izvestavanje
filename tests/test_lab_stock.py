@@ -27,7 +27,8 @@ TODAY = "2026-11-26"
 V8 = {"lab_antibodies": {"low", "clone", "maker", "lot", "expires"}, "lab_order_antibodies": {"clone", "lot"},
       "lab_orders": {"dest", "material", "request", "sent_on", "result_on", "result",       # send-outs
                      "corrected_name", "corrected_at", "result_before"}}                      # and their corrections
-NO_DATA = {"low": 0, "clone": None, "maker": None, "lot": None, "expires": None}
+NO_DATA = {"low": 0, "clone": None, "maker": None, "lot": None, "expires": None,
+           "whole_ul": None, "pct_third": None, "pct_two_thirds": None}     # + antibody usage
 from sinoptik.ui import theme as _theme                               # v0.55: colours from the theme (light)
 DARK_RED, GREY, AMBER = (_theme.TOKENS[_theme.LIGHT][k] for k in ("alarm", "inactive", "expired"))
 # a list as a laboratory keeps it in Excel
@@ -345,7 +346,8 @@ def test_database_from_v034_is_upgraded_and_keeps_everything(base, protocols, tm
         assert o["status"] == "done" and o["antibodies"] == [
             {"order_id": done, "n": 1, "antibody_id": abs_["ER"], "name": "ER", "clone": None, "lot": None,
              "stainer_id": None, "stainer": None, "stainer_name": "",
-             "staining_by": None, "staining_name": None, "staining_at": None}]   # schema 10: no stainer written
+             "staining_by": None, "staining_name": None, "staining_at": None,
+             "area": None, "used_ul": None}]   # schema 10: no stainer written; usage: no mark, no volume
         assert db.lab.get(waiting)["status"] == "ordered"
         # the analyses are not seeded a second time, and what the laboratories changed stays changed
         offer = [(s["lab"], s["name"], s["active"]) for s in db.lab.services(active_only=False)]
