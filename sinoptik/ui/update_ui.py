@@ -475,7 +475,7 @@ class UpdateWatcher(QObject):
         self.live = None
         if start and (self.folder is not None or db is not None):
             try:                                  # v0.52: the program's live refresh, at the general interval
-                from . import live as live_ui     # (v0.57.1: never at the 2 s of the Makroskopija/Makroskop pair)
+                from . import live as live_ui     # (v0.59.1: never at the 2 s of the Makroskopija/Makroskop pair)
                 self.live = live_ui.shared(db)
                 self.live.paced.connect(self.check)
             except Exception:  # noqa: BLE001 - no live refresh: an own 15 s timer

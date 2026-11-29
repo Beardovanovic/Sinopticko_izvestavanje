@@ -1,7 +1,7 @@
 """Live refresh in the windows (v0.52.0).
 
 One LiveRefresh per program (shared by the reporting window and the technician's board): every
-live.interval_seconds() – v0.57.1: every live.fast_seconds() on the Makroskopija and Makroskop PCs, falling back to
+live.interval_seconds() – v0.59.1: every live.fast_seconds() on the Makroskopija and Makroskop PCs, falling back to
 the general interval for a while when the share is slow – it reads the change counters once and tells the windows
 which areas changed; about once a minute it writes this PC's row (workplace.seen) and its check times. The reporting window redraws only what changed and never touches
 what the user is typing: when a colleague saved the open case meanwhile, a notice says who and when, and the user
@@ -42,7 +42,7 @@ class LiveRefresh(QObject):
         self.last_ms = 0.0                 # how long the last check took (Provera i dijagnostika, tests)
         self.failures = 0
         self.samples: deque = deque()      # (monotonic, ms) of the last STATS_SECONDS
-        self.backoff_until = 0.0           # v0.57.1: the share was slow – the general interval until then
+        self.backoff_until = 0.0           # v0.59.1: the share was slow – the general interval until then
         self.backoffs = 0
         self.general_s = live.DEFAULT_SECONDS
         self.fast_s = live.FAST_DEFAULT
@@ -110,7 +110,7 @@ class LiveRefresh(QObject):
         except storage.Errors:
             pass
 
-    # ------------------------------------------------------------ measuring (v0.57.1)
+    # ------------------------------------------------------------ measuring (v0.59.1)
     def _sample(self, ms: float) -> None:
         now = time.monotonic()
         self.samples.append((now, ms))
@@ -198,7 +198,7 @@ def _busy(e) -> bool:
     return "locked" in text or "busy" in text
 
 
-# v0.57.1: measuring and backing off
+# v0.59.1: measuring and backing off
 STATS_SECONDS = 10 * 60          # the Administrator sees the last ten minutes
 BACKOFF_SECONDS = 5 * 60         # a slow share: the general interval for five minutes, then the fast one again
 SLOW_FRACTION = 0.5              # a check that takes half the fast interval is too slow for it ...
@@ -336,7 +336,7 @@ def _open_case(win, areas: set[str]) -> None:
     if not win.dirty and not _dictating(win):  # nothing typed: show the saved version at once ...
         place = _remember_place(win)
         win.open_case(win.case_id)
-        _restore_place(win, place)             # ... with the cursor where it was (v0.57.1)
+        _restore_place(win, place)             # ... with the cursor where it was (v0.59.1)
         win.statusBar().showMessage(f"Slučaj je osvežen: sačuvao ga je {_who(win, st['updated_by'])} "
                                     f"({_hm(st['updated_at'])}).", 15_000)
         return
@@ -344,7 +344,7 @@ def _open_case(win, areas: set[str]) -> None:
     win.live_notice.show_change(_who(win, st["updated_by"]), _hm(st["updated_at"]))
 
 
-# ---------------------------------------------------------------- keeping the user's place (v0.57.1)
+# ---------------------------------------------------------------- keeping the user's place (v0.59.1)
 _EDITABLE = (QLineEdit, QTextEdit, QPlainTextEdit, QAbstractSpinBox, QComboBox)
 _META_FIELDS = ("f_case", "f_pid", "f_path")
 

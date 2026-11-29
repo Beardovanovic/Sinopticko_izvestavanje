@@ -23,7 +23,7 @@ def _no_workplace_role():
     except ImportError:                  # no Qt in this environment
         return
     live_ui._shared.pop("refresh", None)
-    for r in list(live_ui.LiveRefresh.instances):    # v0.57.1: no check of a finished test keeps ticking
+    for r in list(live_ui.LiveRefresh.instances):    # v0.59.1: no check of a finished test keeps ticking
         try:
             r.stop()
         except RuntimeError:                          # its Qt object is already gone
@@ -59,7 +59,7 @@ TEST_TIMEOUT_S = int(os.environ.get("SINOPTIK_TEST_TIMEOUT", "600"))
 
 @pytest.fixture(autouse=True)
 def _watchdog():
-    """v0.57.1: a test that hangs (e.g. a modal dialog nobody closes on Windows) ends the run within
+    """v0.59.1: a test that hangs (e.g. a modal dialog nobody closes on Windows) ends the run within
     TEST_TIMEOUT_S with the stack of every thread printed, instead of holding CI until GitHub's limit."""
     faulthandler.dump_traceback_later(TEST_TIMEOUT_S, exit=True)
     yield

@@ -1,7 +1,7 @@
 """Live refresh (v0.52.0, schema 15): one cheap change counter per area in the shared database.
 
 Every open program asks the database every 15 seconds (Administrator setting, 2-120 s) which areas changed and
-redraws only those. v0.57.1: the two PCs that work hand in hand – Makroskopija (grossing table) and Makroskop
+redraws only those. v0.59.1: the two PCs that work hand in hand – Makroskopija (grossing table) and Makroskop
 (lab board, labels) – ask every 2 s (their own Administrator setting, 1-15 s), so each sees the other's change at
 once; when the share is slow they fall back to the general interval for a while by themselves. The counters are kept by SQL triggers inside the database, so every write of every PC counts,
 whatever part of the program made it; parts that change something outside the database (a published photo or
@@ -18,7 +18,7 @@ AREAS = (CASES, LOCKS, LAB, IHC, PHOTOS, SLIDES, WORKPLACE)
 INTERVAL_KEY = "live_refresh_seconds"
 DEFAULT_SECONDS = 15
 MIN_SECONDS, MAX_SECONDS = 2, 120
-# v0.57.1: the fast pair
+# v0.59.1: the fast pair
 FAST_KEY = "live_fast_seconds"
 FAST_DEFAULT = 2
 FAST_MIN, FAST_MAX = 1, 15
@@ -136,7 +136,7 @@ def interval_seconds(db) -> int:
 
 
 def fast_seconds(db) -> int:
-    """v0.57.1: the interval of the Makroskopija and Makroskop PCs (Administrator, the same for both)."""
+    """v0.59.1: the interval of the Makroskopija and Makroskop PCs (Administrator, the same for both)."""
     try:
         return fast_from({FAST_KEY: db.setting(FAST_KEY)})
     except storage.Errors:
@@ -168,7 +168,7 @@ def set_fast(db, seconds: int, user=None) -> int:
     return seconds
 
 
-# ---------------------------------------------------------------- what each PC measured (v0.57.1)
+# ---------------------------------------------------------------- what each PC measured (v0.59.1)
 def write_stats(db, stats: dict, host: str | None = None) -> None:
     """One short write, about once a minute, next to the PC's running row: its check times."""
     import json

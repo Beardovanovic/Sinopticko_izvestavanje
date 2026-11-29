@@ -15,6 +15,12 @@ A PC that cannot reach the folder gets the package as one file (export_package /
 
 faster-whisper (CTranslate2) cannot load a LoRA adapter at run time, so each package carries a merged model; the
 previous version is kept for a one-step return (rollback). No Qt, no torch.
+
+v0.59: the department model („Model odeljenja”, trained on the pooled audio of all users) is a package like any
+other, under the reserved name DEPARTMENT (folder diktat_modeli\\@odeljenje; '@' never comes out of safe_name, so no
+user's folder can be the same). At sign-in choose_for() picks the model of the final pass: the personal model if
+it exists and tested better than the department model on the user's own test set, else the department model if
+it exists (and is switched on), else the base model.
 """
 from __future__ import annotations
 
@@ -35,11 +41,17 @@ PACKAGE_EXT = ".sinoptik-model"            # export file (zip, stored)
 KEEP_LOCAL = 2                             # current + previous on a dictation PC
 
 
+DEPARTMENT = "@odeljenje"                 # the department model's name in packages, rounds and dictation_models
+PERSONAL, DEPT, BASE = "personal", "department", "base"
+
+
 class PackageError(Exception):
     pass
 
 
 def safe_name(username: str) -> str:
+    if username == DEPARTMENT:
+        return DEPARTMENT
     return re.sub(r"[^A-Za-z0-9._-]", "_", username or "_") or "_"
 
 
@@ -213,10 +225,11 @@ def sync(root: Path | None, username: str) -> tuple[Path | None, str]:
     (model folder or None for the base model, message). Without the server folder the local copy stays in use."""
     if not username:
         return None, ""
+    what = "model odeljenja" if username == DEPARTMENT else "lični model"
     st = current(root, username) if root else {}
     if root is None or not (Path(root) / safe_name(username)).is_dir():
         local = local_model(username)
-        return local, ("lični model (lokalna kopija)" if local else "")
+        return local, (f"{what} (lokalna kopija)" if local else "")
     v = st.get("version")
     if not v:
         if _local_current(username).get("version"):
@@ -226,9 +239,60 @@ def sync(root: Path | None, username: str) -> tuple[Path | None, str]:
         _install_local(version_dir(root, username, v), username, v)
     except (OSError, PackageError) as e:
         local = local_model(username)
-        return local, f"novi lični model nije preuzet ({e})"
+        return local, f"novi {what} nije preuzet ({e})"
     _set_local_current(username, v)
-    return local_model(username), f"lični model v{v}"
+    return local_model(username), f"{what} v{v}"
+
+
+# ---------------------------------------------------------------- which model a user dictates on (v0.59)
+def choose(personal: int | None, department: int | None, dept_on: bool, comparison: dict | None) -> str:
+    """PERSONAL if the user has a personal model and the last comparison on the user's own test set (made with these
+    very versions) found it better than the department model; else DEPT if a department model exists and is on;
+    else PERSONAL if there is one; else BASE. A new user without a test set starts on the department model."""
+    if not dept_on or not department:
+        return PERSONAL if personal else BASE
+    if not personal:
+        return DEPT
+    c = comparison or {}
+    p, d = c.get("personal"), c.get("dept")
+    if (c.get("personal_version") == personal and c.get("dept_version") == department and p is not None
+            and d is not None and p < d):
+        return PERSONAL
+    return DEPT
+
+
+def _version_seen(root: Path | None, username: str) -> int | None:
+    """The current version as the server folder has it, or this PC's verified copy when the folder is out of reach
+    (same rule as sync)."""
+    if root is not None and (Path(root) / safe_name(username)).is_dir():
+        return current(root, username).get("version")
+    return _local_current(username).get("version") if local_model(username) else None
+
+
+def choose_for(conn, root: Path | None, username: str) -> tuple[str, int | None]:
+    """(PERSONAL | DEPT | BASE, version) of the final pass for the signed-in user."""
+    from . import dictation_learn as dl
+    if not username:
+        return BASE, None
+    personal = _version_seen(root, username)
+    try:
+        on = dl.department_enabled(conn)
+        comp = (dl.dept_eval(conn).get("users") or {}).get(username)
+    except Exception:                                        # noqa: BLE001 (older database)
+        on, comp = False, None
+    department = _version_seen(root, DEPARTMENT) if on else None
+    kind = choose(personal, department, on, comp)
+    return kind, personal if kind == PERSONAL else department if kind == DEPT else None
+
+
+def owner(kind: str, username: str) -> str | None:
+    """The package name for a choice: the user's own, the department's, or None for the base model."""
+    return username if kind == PERSONAL else DEPARTMENT if kind == DEPT else None
+
+
+def label(kind: str, version: int | None = None) -> str:
+    v = f" v{version}" if version else ""
+    return f"lični model{v}" if kind == PERSONAL else f"model odeljenja{v}" if kind == DEPT else "osnovni model"
 
 
 def needs_copy(root: Path | None, username: str) -> bool:
@@ -244,7 +308,8 @@ def export_package(root: Path, username: str, target: Path, version: int | None 
     """One file with the user's current (or given) version, for a PC that cannot reach the model folder."""
     v = version or current(root, username).get("version")
     if not v:
-        raise PackageError("Korisnik još nema lični model.")
+        raise PackageError("Model odeljenja još ne postoji." if username == DEPARTMENT else
+                           "Korisnik još nema lični model.")
     src = version_dir(root, username, v)
     verify(src)
     target = Path(target)

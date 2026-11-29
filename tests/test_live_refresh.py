@@ -199,7 +199,7 @@ def test_interval_follows_the_administrator(two_pcs, window):
     assert rows[storage.hostname()]["username"] == "admin" and rows[storage.hostname()]["online"]
 
 
-# ---------------------------------------------------------------- v0.57.1: the fast pair and the Administrator
+# ---------------------------------------------------------------- v0.59.1: the fast pair and the Administrator
 def test_one_statement_brings_counters_and_both_intervals(two_pcs):
     a, b, admin, pat = two_pcs
     counts, settings = live.poll(a.conn)

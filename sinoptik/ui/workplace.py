@@ -2,7 +2,7 @@
 
 One row per PC the database knows (every running Sinoptik writes its own row) and PCs the Administrator added by
 name: the workplace role, whether it runs now, its version, who is signed in, when it was last seen. Below: the
-interval of the live refresh for every PC and (v0.57.1) the fast interval of the Makroskopija and Makroskop PCs,
+interval of the live refresh for every PC and (v0.59.1) the fast interval of the Makroskopija and Makroskop PCs,
 with the check times each PC measured, so the Administrator can judge how low to go.
 """
 from __future__ import annotations
@@ -77,7 +77,7 @@ class WorkplacesDialog(QDialog):
         row.addWidget(refresh)
         row.addStretch(1)
         lay.addLayout(row)
-        box = QGroupBox("Osvežavanje")                  # v0.57.1
+        box = QGroupBox("Osvežavanje")                  # v0.59.1
         grid = QGridLayout(box)
         grid.addWidget(QLabel("Osvežavanje prikaza na svim računarima na svakih"), 0, 0)
         self.interval = QSpinBox()

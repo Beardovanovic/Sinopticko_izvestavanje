@@ -8,7 +8,7 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
-## v0.57.1 — Brzo osvežavanje između Makroskopije i Makroskopa (2026-11-29)
+## v0.59.1 — Brzo osvežavanje između Makroskopije i Makroskopa (2026-11-29)
 
 - **Makroskopija i Makroskop vide izmene jedno drugog za 2 sekunde** (Bojan, 29. nov): računari sa radnim mestom
   „Makroskopija” i „Makroskop” proveravaju promene na svake 2 s umesto 15 s – makroskopski opis i uzorkovanje
@@ -35,6 +35,36 @@ git switch -c moja-grana origin/release/v0.5
   već prikazuje, a drugi računar ga vidi pri svojoj sledećoj proveri). Provera nove verzije programa ostaje na
   opštem intervalu (ne na svake 2 s).
 - Šema baze se ne menja (podešavanja i izmerena vremena su u tabeli `settings`).
+
+## v0.59.0 — Model odeljenja za diktiranje (2026-11-29)
+
+- **Zajednički model odeljenja** (Bojan, 29. nov: dolaze novi specijalizanti): pored ličnog modela svakog korisnika
+  računar za obuku pravi i jedan model diktata za celo odeljenje, obučen na ispravljenim diktatima svih korisnika
+  zajedno, tako da zna naše stručne reči i način diktiranja. **Novi korisnik od prvog dana diktira njime**, bez
+  ikakvog podešavanja, dok njegov lični model ne postane bolji.
+- **Koji model diktira** (konačni prolaz; brzi prikaz uživo ostaje na osnovnom turbo modelu): lični model ako
+  postoji i na test skupu tog korisnika pravi manje grešaka od modela odeljenja; inače model odeljenja ako postoji;
+  inače osnovni Whisper. Bira se pri prijavi; u statusnoj traci piše „Diktiranje: model odeljenja vN” ili
+  „lični model vN”.
+- **Lično učenje ostaje odvojeno**: lični model i dalje uči samo iz diktata svog korisnika, na osnovnom modelu
+  (nezavisno od modela odeljenja).
+- **Obuka** (isti zadatak „Obuka diktata”, na 14 dana): prvo model odeljenja, pa lični modeli. Model odeljenja
+  nastavlja svoj LoRA adapter na snimcima za obuku svih korisnika (test snimci nikada). Da jedan korisnik koji
+  mnogo diktira ne preovlada, svako daje najviše max(2 h, medijana korisnika) po obuci, a ukupno najviše 40 h
+  (`[obuka] odeljenje_sati`; ravnomerno kad je više); prvo idu prekucani („tačni”) diktati.
+- **Usvaja se samo bolji**: novi model odeljenja se meri na prvih 1 h test skupa svakog korisnika
+  (`[obuka] odeljenje_test_sati`) i usvaja samo ako je prosečna greška po korisniku manja od prethodnog (prvi:
+  od osnovnog modela); inače ostaje prethodni.
+- **Brisanje snimaka**: snimak za obuku se briše tek kad su ga iskoristile obe obuke (lična i odeljenja); kad je
+  model odeljenja isključen, posle lične kao ranije. Obuka koja padne ne briše ništa.
+- **Administrator** (Podešavanja → Učenje diktata…): novi deo „Model odeljenja” – uključeno/isključeno (isključen
+  se ne obučava i ne koristi), važeća verzija, tabela po korisniku posle svake obuke (greška osnovnog, modela
+  odeljenja i ličnog modela i koji se koristi), „Vrati prethodni model odeljenja”, „Izvezi model odeljenja…”
+  (USB; uvozi se postojećim „Uvezi model na ovaj računar…”). Paket je u `diktat_modeli\@odeljenje\` i stiže na
+  računare za diktiranje kao lični modeli. Obaveštenje o čuvanju diktata pominje i model odeljenja.
+- **Šema baze 17**: kolona `dictation_clips.dept_round_id`.
+- Nije isprobano na pravoj grafičkoj kartici (kao ni lična obuka): logika (izbor snimaka, granica po korisniku,
+  merenje, usvajanje, brisanje, izbor modela, paketi) proverena je testovima sa zamenskim modelom.
 
 ## v0.57.0 — Sve mere u milimetrima (2026-11-29)
 
