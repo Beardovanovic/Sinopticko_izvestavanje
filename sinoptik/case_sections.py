@@ -170,7 +170,7 @@ def ihc_lines(answers: dict | None) -> list[str]:
     value = ihc_value_of(answers)
     if IHC.is_v2(value):
         line = IHC.report_line(IHC.rows_of(value))
-        return [line] if line else []
+        return line.split("\n") if line else []     # v0.56: a line per block when IHC went to several
     table = ihc_table(v1_rows(answers))
     return [IHC_TITLE.upper(), *table] if table else []
 
