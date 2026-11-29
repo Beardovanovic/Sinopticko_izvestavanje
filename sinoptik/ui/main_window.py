@@ -42,6 +42,7 @@ from . import wording as wording_ui
 from . import dictation_learning as dictation_ui
 from . import live as live_ui
 from .. import workplace
+from . import update_ui
 
 STATUS_LABEL = {"draft": "nacrt", "final": "finalizovan"}
 
@@ -265,6 +266,7 @@ class MainWindow(QMainWindow):
         smenu.addAction("Štampači laboratorija…", self.show_lab_printers)
         smenu.addAction("Položaj koda na A4…", lambda: casecode_ui.show_position_dialog(self))   # v0.42
         self.a_database = smenu.addAction("Baza podataka…", self.show_database)
+        self.a_publish = smenu.addAction("Objavi verziju za sve računare…", lambda: update_ui.show_publish(self))  # v0.54
         self.a_users = smenu.addAction("Korisnici…", self.show_users)
         self.a_workplaces = smenu.addAction("Radna mesta računara…", self.show_workplaces)     # v0.52
         smenu.addSeparator()
@@ -298,7 +300,7 @@ class MainWindow(QMainWindow):
             "delete": [self.a_delete], "labels": [self.a_labels], "case_code": [self.a_slip],
             "print": [self.a_print],
             "lab": [self.a_lab], "lab_board": [self.a_lab_board], "lab_registry": [self.a_lab_registry],
-            "settings": [self.a_settings], "users": [self.a_users], "database": [self.a_database],
+            "settings": [self.a_settings], "users": [self.a_users], "database": [self.a_database, self.a_publish],
             "dictation_learning": [self.a_dict_learning],
             "indexing": [self.a_index], "workplaces": [self.a_workplaces],                  # v0.52
         }

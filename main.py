@@ -7,7 +7,7 @@ from PySide6.QtWidgets import QApplication, QMessageBox
 
 from sinoptik import storage
 from sinoptik.backup import BackupError, BackupManager
-from sinoptik.db import CaseDB
+from sinoptik.db import CaseDB, NewerSchemaError
 from sinoptik.engine import load_all
 from sinoptik.ui.main_window import MainWindow
 
@@ -44,6 +44,9 @@ def scheduled_backup() -> int:
     app.setOrganizationName("IOV")
     d = data_dir()
     cfg = storage.load_config(d)
+    rc = _headless_update(cfg)                   # v0.54: the database PC updates itself in the nightly run
+    if rc is not None:
+        return rc
     if not cfg.server:
         _log("GREŠKA: ovaj računar nije označen kao server baze (server = da u sinoptik.ini) – kopija se ne pravi.")
         return 3
@@ -78,6 +81,9 @@ def network_check() -> int:
         duration = float(args[i + 1]) if i + 1 < len(args) else 120.0
         del args[i:i + 2]
     cfg = storage.load_config(data_dir())
+    rc = _headless_update(cfg)
+    if rc is not None:
+        return rc
     folder = Path(args[0]) if args and not args[0].startswith("--") else cfg.db_path.parent
     rep = netcheck.run(folder, duration=duration)
     rep.info.insert(0, ("Podešena baza", f"{cfg.db_path} ({cfg.source or 'podrazumevano'})"))
@@ -85,6 +91,20 @@ def network_check() -> int:
     _log(f"{'OK' if rep.state == netcheck.OK else 'GREŠKA' if rep.state == netcheck.FAIL else 'UPOZORENJE'} "
          f"provera foldera {folder}: {path}")
     return {netcheck.OK: 0, netcheck.WARN: 1, netcheck.FAIL: 2}[rep.state]
+
+
+def _headless_update(cfg, wait: bool = True):
+    """v0.54: without a window – install/switch to the published version and run it (its exit code, or 0 once
+    started when not waiting), or None = go on here."""
+    from sinoptik import dblock, update
+    seen = set()
+    dblock.on_wait = lambda host, since, waited: (host in seen or seen.add(host) or _log(
+        f"Čeka se: baza se nadograđuje na računaru {host} (od {since})")) or True
+    try:
+        return update.headless(cfg, sys.argv[1:], log=_log, wait=wait)
+    except Exception as e:  # noqa: BLE001 - the backup must run even if the update check fails
+        _log(f"Ažuriranje: {e}")
+        return None
 
 
 def headless_indexing() -> int:
@@ -96,13 +116,22 @@ def headless_indexing() -> int:
     app.setApplicationName("Sinoptik")
     app.setOrganizationName("IOV")
     cfg = storage.load_config(data_dir())
+    rc = _headless_update(cfg, wait=False)       # v0.54: start the published version instead of this one
+    if rc is not None:
+        return rc
     try:
         key = storage.read_key(storage.default_key_path(cfg)) if cfg.encrypted else None
         db = CaseDB(cfg.db_path, load_all(resource_dir() / "protocols"), data_dir(), key=key)
     except storage.StorageError as e:
         _log(f"GREŠKA (indeksiranje): {e}")
         return 2
-    return Indexer(db, QSettings(), log=_log).run()
+    rc = Indexer(db, QSettings(), log=_log).run()
+    from sinoptik import update
+    if not update.outdated(cfg):                 # stopped from Fotografije/Sken: stays stopped
+        return rc
+    del db
+    again = _headless_update(cfg, wait=False)    # it ended because a newer version is out: start that one now
+    return rc if again is None else again
 
 
 def open_database(ddir: Path, protocols: dict):
@@ -127,6 +156,10 @@ def open_database(ddir: Path, protocols: dict):
             db = CaseDB(cfg.db_path, protocols, ddir, key=key)
             db.config = cfg
             return db
+        except NewerSchemaError as e:                 # v0.54: upgraded by a newer program – update, do not fail
+            from sinoptik.ui import update_ui
+            update_ui.newer_schema(e, cfg)
+            return None
         except storage.StorageError as e:
             text = str(e)
             if "ključ" in text.lower() and storage.cipher_available():
@@ -174,6 +207,11 @@ def main():
     sys.excepthook = excepthook
 
     ddir = data_dir()
+    from sinoptik.ui import update_ui                # v0.54: the starter – a newer published version first
+    rc = update_ui.starter(app, ddir)
+    if rc is not None:
+        return rc
+    update_ui.install_db_wait()                      # another PC upgrading the database: wait in the queue
     try:
         protocols = load_all(resource_dir() / "protocols")
         user_protocols = ddir / "protocols"          # optional local additions/overrides
@@ -210,6 +248,7 @@ def main():
     else:
         win = MainWindow(protocols, db, user, backups, config=cfg)
     win.show()
+    update_ui.after_start(win, db, user, cfg, ddir)   # v0.54: drafts back, the 15 s check, offer to publish
     return app.exec()
 
 

@@ -30,6 +30,33 @@ git switch -c moja-grana origin/release/v0.5
 - Testovi: nova boja napisana van `theme.py` (bez oznake „# paper“) obara test; svaka boja sa značenjem se
   proverava na kontrast u oba izgleda; štampa u tamnom izgledu se proverava da je crna.
 
+## v0.54.0 — Automatsko ažuriranje svih računara (2026-11-27)
+
+- **Objavi verziju za sve računare…** (Podešavanja, samo administrator): zip prenosive verzije, ili verzija koja
+  radi na ovom računaru, proverava se (ceo zip, verzija i šema baze iz zip-a), kopira u folder za ažuriranje na
+  serveru (`azuriranje` pored baze, ili `[azuriranje] folder = …` u sinoptik.ini), kopija se proverava
+  kontrolnim zbirom (SHA-256) i tek onda se objava (`objava.json`) zamenjuje u jednom koraku. Kada administrator
+  pokrene noviju verziju od objavljene, program jednom pita da je objavi.
+- **Svaki računar sam instalira objavljenu verziju** pri pokretanju (prvi korak programa, bez administratorskih
+  prava i bez interneta): kopira je u `verzije\<verzija>\` pored programa, proverava veličinu i kontrolni zbir,
+  raspakuje, proverava fajlove i tek tada prelazi na nju. Prekinuto kopiranje ili raspakivanje ne menja ništa i
+  ponavlja se sledeći put. Prethodna verzija ostaje na disku. Prečice, `Sinoptik.bat` i noćni zadatak rezervne
+  kopije rade kao do sada; računar sa bazom se ažurira u noćnom zadatku.
+- **Modeli, sinoptik.ini, rečnik diktiranja i lokalni indeksi se ne diraju** i ne preuzimaju ponovo.
+- **Otvoren program** proverava objavu na 15 s. Verzija bez promene baze se instalira pri sledećem pokretanju
+  (dugme „Ponovo pokreni sada” u statusnoj traci). Prinudna (izbor administratora, verzija koja menja bazu,
+  povratak, ili baza koju je drugi računar već nadogradio): obaveštenje i odbrojavanje 60 s; odbrojavanje čeka
+  kraj diktiranja, a prozor sa unosom (npr. narudžbenica) mora prvo da se zatvori. Nesačuvan otvoren slučaj
+  (izveštaj i Makroskopija tehničara) čuva se kao nacrt i vraća posle ponovnog pokretanja.
+- **Starija verzija i novija baza**: umesto greške program kaže da je baza nadograđena i instalira objavljenu
+  verziju.
+- **Bazu nadograđuje jedan računar u isto vreme**: prvi ažurirani računar drži zaključavanje pored baze
+  (`sinoptik.db.nadogradnja`, sa imenom računara i vremenom, osvežava se dok traju kopija i nadogradnja); ostali
+  čekaju u redu uz poruku „Baza se nadograđuje na računaru X (od HH:MM)” i zatim samo otvaraju već nadograđenu
+  bazu. Zaključavanje računara koji je ugašen usred posla preuzima se posle 2 minuta bez osvežavanja.
+- **Povratak**: „Vrati prethodnu verziju” dok baza nije nadograđena novijom verzijom.
+- Bez promene šeme baze. Testovi: `tests/test_update.py` (simulirani folderi, prekinute kopije).
+
 ## v0.53.0 — Indeksiranje jednom, na računaru gde su fajlovi (2026-11-27)
 
 - **Fotografije indeksira samo računar makroskopije** (na kome je deljeni folder fotografija), a **preparate i
