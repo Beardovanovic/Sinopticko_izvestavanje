@@ -334,3 +334,111 @@ def test_decisions_are_kept_and_bump_live_photos(tmp_path):
         S.decide(db.conn, ["x"], S.CHANGED, "nope", "dr")
     S.undo(db.conn, ["2026/c.jpg"])
     assert "2026/c.jpg" not in S.decisions(db.conn)
+
+
+# ---------------------------------------------------------------- the photo index (photos.FolderIndex)
+def _exif_photo(path, when: datetime, qapp=None, painter=None):
+    """A real JPEG (Qt) with an EXIF date taken put in after its first marker."""
+    from PySide6.QtCore import QBuffer, QByteArray, QIODevice
+    from PySide6.QtGui import QColor, QImage, QPainter
+    img = QImage(800, 600, QImage.Format_RGB32)
+    img.fill(QColor(150, 90, 80))
+    if painter is not None:
+        p = QPainter(img)
+        painter(p)
+        p.end()
+    ba = QByteArray()
+    buf = QBuffer(ba)
+    buf.open(QIODevice.WriteOnly)
+    img.save(buf, "JPG", 92)
+    data = bytes(ba)
+    exif = _exif_jpeg(when.strftime("%Y:%m:%d %H:%M:%S"))
+    app1 = exif[exif.index(b"\xff\xe1"):exif.index(b"\xff\xda")]
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(data[:2] + app1 + data[2:])
+    return path
+
+
+def test_index_files_by_active_case_and_offers_the_rest(qapp, tmp_path, monkeypatch):
+    from sinoptik import photo_store as S, photos as P
+    db = _db(tmp_path)
+    root = tmp_path / "Makroskopija"
+    now = time.time()
+    day = datetime.fromtimestamp(now - 3600).replace(hour=9, minute=0, second=0, microsecond=0)
+    t0 = day.timestamp()
+    # six cases opened one after another on the Grossing PC, each with one photo named by the technician
+    for i in range(6):
+        a = S.start(db.conn, "GROSS-1", f"{100 + i}/26", "teh", now=t0 + 600 * i)
+        S.seen(db.conn, a, t0 + 600 * i + 400)
+        _exif_photo(root / f"{100 + i}-26" / f"{100 + i}-26_1_01.jpg", datetime.fromtimestamp(t0 + 600 * i + 60))
+    S.end(db.conn, a, t0 + 3600)
+    # the camera's own names, no case number: taken while 103/26 was open, and one later with nothing open
+    _exif_photo(root / "kamera" / "IMG_0001.jpg", datetime.fromtimestamp(t0 + 1800 + 200))
+    _exif_photo(root / "kamera" / "IMG_0002.jpg", datetime.fromtimestamp(t0 + 1800 + 260))
+    P.use_shared_db(db)
+    try:
+        P.FolderIndex._by_root.clear()
+        idx = P.FolderIndex.for_root(root)
+        idx.build()
+        assert idx.assign_info["stable"] and idx.assign_info["anchors"] == 6
+        folder, photos = P.find_photos(root, "103/26")
+        names = sorted(p.path.name for p in photos)
+        assert names == ["103-26_1_01.jpg", "IMG_0001.jpg", "IMG_0002.jpg"]
+        # a decision of a person moves a photo at once (here: to 104/26) and is never undone by a pass
+        S.decide(db.conn, ["kamera/IMG_0002.jpg"], S.CHANGED, "104/26", "dr")
+        idx.reload()
+        assert sorted(p.path.name for p in P.find_photos(root, "104/26")[1]) == ["104-26_1_01.jpg", "IMG_0002.jpg"]
+        idx.build()
+        assert "IMG_0002.jpg" not in [p.path.name for p in P.find_photos(root, "103/26")[1]]
+    finally:
+        P.use_shared_db(None)
+        P.FolderIndex._by_root.clear()
+
+
+def test_index_offers_without_filing_and_lists_suggestions(qapp, tmp_path):
+    from sinoptik import photo_store as S, photos as P
+    db = _db(tmp_path)
+    root = tmp_path / "Makroskopija"
+    t0 = datetime.fromtimestamp(time.time() - 7200).replace(hour=8, minute=0, second=0, microsecond=0).timestamp()
+    _exif_photo(root / "200-26" / "a.jpg", datetime.fromtimestamp(t0))
+    _exif_photo(root / "kamera" / "IMG_1.jpg", datetime.fromtimestamp(t0 + 900))     # between 200 and 202
+    _exif_photo(root / "202-26" / "b.jpg", datetime.fromtimestamp(t0 + 1800))
+    P.use_shared_db(db)
+    try:
+        P.FolderIndex._by_root.clear()
+        idx = P.FolderIndex.for_root(root)
+        idx.build()
+        assert P.find_photos(root, "201/26")[1] == []                 # only offered: not in the case
+        sug = idx.suggestions()
+        assert [(s["rel"], s["suggest"], s["source"]) for s in sug] == [("kamera/IMG_1.jpg", "201/2026", "vreme")]
+        assert sug[0]["reason"] == "po vremenu, između 200/26 i 202/26"
+        S.decide(db.conn, ["kamera/IMG_1.jpg"], S.CONFIRMED, "201/26", "dr")
+        assert idx.suggestions() == []
+        idx.reload()
+        assert [p.path.name for p in P.find_photos(root, "201/26")[1]] == ["IMG_1.jpg"]
+    finally:
+        P.use_shared_db(None)
+        P.FolderIndex._by_root.clear()
+
+
+def test_code_in_a_photo_files_it_and_its_burst(qapp, tmp_path):
+    pytest.importorskip("zxingcpp")
+    from PySide6.QtCore import QRectF
+    from PySide6.QtGui import QColor
+    from sinoptik import photos as P
+    from sinoptik.ui import casecode as U
+    root = tmp_path / "Makroskopija"
+    t0 = time.time() - 3600
+
+    def code(p):
+        p.fillRect(QRectF(100, 100, 400, 300), QColor("white"))
+        U.paint_code(p, 120, 120, 8.0, "321/26", "qr")
+    _exif_photo(root / "IMG_10.jpg", datetime.fromtimestamp(t0), painter=code)
+    _exif_photo(root / "IMG_11.jpg", datetime.fromtimestamp(t0 + 40))
+    P.FolderIndex._by_root.clear()
+    try:
+        idx = P.FolderIndex.for_root(root)
+        idx.build()
+        assert sorted(p.path.name for p in P.find_photos(root, "321/26")[1]) == ["IMG_10.jpg", "IMG_11.jpg"]
+    finally:
+        P.FolderIndex._by_root.clear()

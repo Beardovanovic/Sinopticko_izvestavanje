@@ -221,7 +221,7 @@ def _zxing(gray) -> list[str]:
     return [r.text for r in found]
 
 
-DMTX_TIMEOUT_MS = 1500
+DMTX_TIMEOUT_MS = 700
 
 
 def _dmtx(gray) -> list[str]:

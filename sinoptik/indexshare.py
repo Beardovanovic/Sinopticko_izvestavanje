@@ -291,7 +291,7 @@ def file_sha(path: Path) -> str:
 
 
 _CONTENT = {
-    "photo_file": "SELECT rel, size, mtime, keys, note, guess, state FROM photo_file ORDER BY rel",
+    "photo_file": "SELECT * FROM photo_file ORDER BY rel",        # v0.59: what photo_assign made of each photo too
     "photo_folder": "SELECT rel, keys FROM photo_folder ORDER BY rel",
     "slide_index": "SELECT folder, scanned, case_number, code, rotated, source, ocr_text, case_a, code_a, "
                    "case_b, code_b, ocr_text_b, code_unsure, mtime, state, reason FROM slide_index ORDER BY folder",
