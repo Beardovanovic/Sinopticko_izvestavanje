@@ -480,6 +480,12 @@ class UnassignedDialog(QDialog):
         self.assign_btn.clicked.connect(self.assign_selected)
         row.addWidget(self.assign_btn)
         lay.addLayout(row)
+        self.orient_btn = QPushButton()                  # v0.58: labels no turn read like a label
+        self.orient_btn.setToolTip("Nalepnice koje ni u jednom položaju (0°, 90°, 180°, 270°) ne daju broj "
+                                   "slučaja: okrenite sliku i pročitajte ponovo")
+        self.orient_btn.clicked.connect(self.show_unoriented)
+        self.orient_btn.hide()
+        lay.addWidget(self.orient_btn)
         bb = QDialogButtonBox(QDialogButtonBox.Close)
         bb.rejected.connect(self.reject)
         lay.addWidget(bb)
@@ -494,6 +500,8 @@ class UnassignedDialog(QDialog):
         for sl in slides:
             reads = sl.readings
             text = sl.caption + (f"\nA: {sl.case_a or '–'} · B: {sl.case_b or '–'}" if reads else "")
+            if sl.unoriented:
+                text = "NIJE ORIJENTISANA ILI NEČITLJIVA\n" + text
             li = QListWidgetItem(self.style().standardIcon(QStyle.SP_FileIcon), text)
             li.setData(Qt.UserRole, sl.folder)
             li.setToolTip(f"{sl.folder}\n" + (f"Čitanja se razlikuju – {reads}\n" if reads else "")
@@ -504,6 +512,18 @@ class UnassignedDialog(QDialog):
                           if slides else "Svi preparati su razvrstani.")
         if slides:
             self._pool.start(_ThumbJob(self._token, slides, self.cache_dir, self._sig, self.view.thumb_size))
+        self._count_unoriented()
+
+    def _count_unoriented(self) -> None:
+        if not hasattr(self, "orient_btn"):
+            return
+        n = len(self.index.unoriented_slides()) if hasattr(self.index, "unoriented_slides") else 0
+        self.orient_btn.setText(f"Nalepnica nije orijentisana ili je nečitljiva ({n})…")
+        self.orient_btn.setVisible(n > 0 and type(self) is UnassignedDialog)
+
+    def show_unoriented(self) -> None:
+        OrientDialog(self.index, self.root, self.viewer, self.user, cache_dir=self.cache_dir, parent=self).exec()
+        self.reload()
 
     def _on_thumb(self, token, i, img):
         if token == self._token and i < self.view.count():
@@ -586,6 +606,118 @@ class CheckDialog(UnassignedDialog):
             self.index.assign(sl.folder, sl.case_number, sl.code, self.user)
         self.reload()
         return len(items)
+
+
+class OrientDialog(UnassignedDialog):
+    """v0.58 (Bojan: the label is turned upright before it is read; a nonsense reading suggests a label that is
+    not): labels that read like a label in none of the four positions. The label picture is shown as it would be
+    read; „Okreni 90°” turns it, „Pročitaj ponovo ovako” reads it in that position with both engines (and later
+    GLM-OCR), or the slide is assigned by hand as in Nerazvrstani."""
+
+    def __init__(self, *args, read=None, **kwargs):
+        self._angles: dict[str, int] = {}
+        self._labels: dict[str, bytes | None] = {}
+        self._read = read                                 # tests: read(jpeg, angle) -> LabelReading
+        super().__init__(*args, **kwargs)
+        self.setWindowTitle(S.NOT_ORIENTED_TITLE)
+        self.picture = QLabel()
+        self.picture.setAlignment(Qt.AlignCenter)
+        self.picture.setMinimumHeight(220)
+        self.layout().insertWidget(2, self.picture)
+        row = QHBoxLayout()
+        self.turn_btn = QPushButton("Okreni 90°")
+        self.turn_btn.setToolTip("Okreće sliku nalepnice izabranog preparata za 90° u smeru kazaljke na satu")
+        self.turn_btn.clicked.connect(self.turn_selected)
+        self.read_btn = QPushButton("Pročitaj ponovo ovako")
+        self.read_btn.setToolTip("Čita nalepnicu u prikazanom položaju (RapidOCR i Tesseract, pa GLM-OCR)")
+        self.read_btn.clicked.connect(self.read_selected)
+        row.addStretch(1)
+        row.addWidget(self.turn_btn)
+        row.addWidget(self.read_btn)
+        self.layout().insertLayout(3, row)
+        self.view.currentItemChanged.connect(lambda cur, _prev: self._show(cur))
+
+    def reload(self):
+        self._token += 1
+        self.view.clear()
+        slides = S.attach_paths(self.index.unoriented_slides(), self.root)
+        slides.reverse()
+        self._slides = {sl.folder: sl for sl in slides}
+        for sl in slides:
+            li = QListWidgetItem(self.style().standardIcon(QStyle.SP_FileIcon),
+                                 f"{S.slot(sl.folder) or sl.folder}\n"
+                                 + (sl.scanned.strftime("%d.%m.%Y. %H:%M") if sl.scanned else ""))
+            li.setData(Qt.UserRole, sl.folder)
+            li.setToolTip(f"{sl.folder}\nNi u jednom položaju nalepnica ne daje broj slučaja")
+            self.view.addItem(li)
+        self.info.setText(f"{len(slides)} nalepnica nije orijentisano ili je nečitljivo. Izaberite preparat, "
+                          "okrenite nalepnicu tako da se čita (Okreni 90°) i kliknite „Pročitaj ponovo ovako”, ili "
+                          "upišite broj slučaja i „Dodeli izabrane”." if slides else
+                          "Nema nalepnica koje nisu orijentisane.")
+        if slides:
+            self._pool.start(_ThumbJob(self._token, slides, self.cache_dir, self._sig, self.view.thumb_size))
+            self.view.setCurrentRow(0)
+        elif hasattr(self, "picture"):
+            self.picture.clear()
+
+    def _label(self, folder: str) -> bytes | None:
+        if folder not in self._labels:
+            try:
+                self._labels[folder] = S.read_image(Path(self.root) / folder, "LABEL")
+            except (OSError, S.SlideFormatError):
+                self._labels[folder] = None
+        return self._labels[folder]
+
+    def _show(self, li) -> None:
+        if not hasattr(self, "picture"):
+            return
+        if li is None:
+            self.picture.clear()
+            return
+        folder = li.data(Qt.UserRole)
+        data = self._label(folder)
+        img = QImage.fromData(data, "JPG") if data else QImage()
+        if img.isNull():
+            self.picture.setText("Preparat nema sliku nalepnice.")
+            return
+        img = img.transformed(QTransform().rotate(self._angles.get(folder, 0)))
+        self.picture.setPixmap(QPixmap.fromImage(img).scaled(QSize(520, 300), Qt.KeepAspectRatio,
+                                                             Qt.SmoothTransformation))
+
+    def turn_selected(self) -> None:
+        li = self.view.currentItem()
+        if li is None:
+            return
+        folder = li.data(Qt.UserRole)
+        self._angles[folder] = (self._angles.get(folder, 0) + 90) % 360
+        self._show(li)
+
+    def read_selected(self) -> str | None:
+        """Reads the shown label in its shown position; returns the case number filed (or None)."""
+        li = self.view.currentItem()
+        if li is None:
+            return None
+        folder = li.data(Qt.UserRole)
+        data = self._label(folder)
+        if not data:
+            QMessageBox.information(self, self.windowTitle(), "Preparat nema sliku nalepnice.")
+            return None
+        angle = self._angles.get(folder, 0)
+        if self._read is not None:
+            reading = self._read(data, angle)
+        else:
+            if not ocr.available():
+                QMessageBox.information(self, self.windowTitle(), "Čitanje nalepnica nije instalirano.")
+                return None
+            reading = S.read_label(data, ocr.read_label_lines, ocr.second_engine(), angle=angle)
+        self.index.record_ocr(folder, None, None, "", False, reading)
+        case = reading.decided()[0]
+        if case is None:
+            QMessageBox.information(self, self.windowTitle(),
+                                    "Ni u ovom položaju RapidOCR i Tesseract nisu pročitali isti broj slučaja. "
+                                    "Preparat je u Nerazvrstanim (upišite broj ručno); GLM-OCR ga čita još jednom.")
+        self.reload()
+        return case
 
 
 def ask_reassign(parent, index: S.SlideIndex, folder: str, user: str | None = None) -> bool:

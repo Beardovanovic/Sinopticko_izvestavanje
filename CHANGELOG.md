@@ -19,6 +19,15 @@ git switch -c moja-grana origin/release/v0.5
   vidi se na slučaju (Preparati, „ZA PROVERU”, desni klik → Potvrdi ili Dodeli slučaju …) i u spisku „Za proveru…”
   pored Nerazvrstanih; oznaka nestaje kada ga neko potvrdi ili premesti. Preparat koji RapidOCR i Tesseract nisu pročitali isto
   GLM-OCR razvrstava samo ako se slaže sa jednim od njih; sam nikada. Kalup: važi onaj koji su pročitala dva.
+- **Nalepnica se prvo okreće uspravno, pa tek onda čita** (Bojan, 29. nov: „apsolutno pravilo”): za svaku
+  nalepnicu se prvo odredi položaj 0°, 90°, 180° ili 270° – po DataMatrix kodu na nalepnici (kada ga ima), po
+  tekstu (broj slučaja razumne godine u jednom komadu, kalup ispod njega) ili okretanjem – i sva tri programa
+  čitaju istu uspravnu sliku (GLM-OCR dobija sliku okrenutu za upamćeni ugao). Ništa pročitano sa slike čiji
+  položaj nije utvrđen ne razvrstava preparat. Besmisleno čitanje znači da nalepnica verovatno nije dobro
+  okrenuta: tada se ostali položaji čitaju još jednom sa oba programa; ako nijedan ne da broj, preparat ide u
+  spisak **„Nalepnica nije orijentisana ili je nečitljiva”** (dugme u Nerazvrstanim) sa slikom nalepnice,
+  dugmetom „Okreni 90°” i „Pročitaj ponovo ovako”. Na 102 probne nalepnice u sva četiri položaja (408 slika):
+  nijedna pogrešno razvrstana.
 - **Bezbednost**: bez Tesseract-a (nije instaliran ili nije uspeo) RapidOCR više ne razvrstava sam. Okrenuta
   nalepnica čiji su broj i „/gg” u dva okvira davala je pogrešan broj (000029 nad /25 12624 → 29/25); takvi
   preparati sada čekaju drugo čitanje.

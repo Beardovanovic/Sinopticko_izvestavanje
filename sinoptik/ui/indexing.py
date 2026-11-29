@@ -314,7 +314,9 @@ class IndexingDialog(QDialog):
         ok, why = ocr3.installed()
         lines = [f"Čeka treće čitanje: <b>{max(t['waiting'], q['waiting'])}</b> nalepnica"
                  + (f" (sada se čita: {q['reading']})" if q["reading"] else "")
-                 + f" · pročitano: {t['done']} · za proveru: <b>{t['check']}</b>"]
+                 + f" · pročitano: {t['done']} · za proveru: <b>{t['check']}</b>"
+                 + (f" · nalepnica nije orijentisana ili je nečitljiva: <b>{t['unoriented']}</b> (Nerazvrstani)"
+                    if t.get("unoriented") else "")]
         if busy:
             lines.append("Čita: " + ", ".join(f"<b>{w.get('host')}</b> ({w.get('device')}, {w.get('done', 0)} "
                                                "od pokretanja)" for w in busy))

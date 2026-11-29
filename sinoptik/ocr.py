@@ -6,8 +6,9 @@ version, English tessdata_best model), reads the same line crops once more, one 
 characters a label can have. slides.read_label compares the two readings: a case number both engines read the
 same is accepted, anything else waits in Nerazvrstani for a person.
 
-If Tesseract is missing or does not start, engine A works alone (as before v0.32.2) and Provera i dijagnostika says
-so. Nothing leaves the computer. Handwriting is not reliable: such labels give no case number.
+If Tesseract is missing or does not start, nothing is filed by OCR (v0.58; before, engine A decided alone) and
+Provera i dijagnostika says so. Since v0.58 the label is turned upright first (orient.py) and GLM-OCR reads it a
+third time (ocr3.py). Nothing leaves the computer. Handwriting is not reliable: such labels give no case number.
 
 Both engines stay behind small interfaces (`RapidEngine.read_lines`, `TesseractEngine.read_line`) so one can be
 replaced without touching the rest.

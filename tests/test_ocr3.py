@@ -86,7 +86,7 @@ def test_every_read_label_waits_for_the_third_reading(tmp_path):
     _read(idx, NAMES[0], ["10926/26", "000002"], ["10926/26", "000002"])
     _read(idx, NAMES[1], ["000029", "/25 12624"], ["620000", "12624/25"])
     idx.assign(NAMES[2], "10/26", "000001", "admin")                   # by hand: no third reading
-    assert idx.third_counts() == {"waiting": 2, "done": 0, "check": 0}
+    assert idx.third_counts() == {"waiting": 2, "done": 0, "check": 0, "unoriented": 0}
     assert idx.sync_third() == {"taken": 0, "queued": 2}
     assert idx.sync_third() == {"taken": 0, "queued": 0}               # queued once
     pri = dict(shared.execute("SELECT item, priority FROM ocr3_queue"))
@@ -112,7 +112,7 @@ def test_readings_come_back_through_the_queue(tmp_path):
     checked = idx.for_check()
     assert [s.folder for s in checked] == [NAMES[2]] and checked[0].case_number == "555/26"
     assert checked[0].check and "ZA PROVERU" in checked[0].caption and "GLM-OCR: 565/26" in checked[0].readings
-    assert idx.third_counts() == {"waiting": 0, "done": 3, "check": 1}
+    assert idx.third_counts() == {"waiting": 0, "done": 3, "check": 1, "unoriented": 0}
     idx.assign(NAMES[2], "555/26", "000001", "patolog")                 # a person confirms: mark cleared
     assert idx.for_check() == [] and idx.third_counts()["check"] == 0
 
@@ -344,3 +344,36 @@ def test_download_tool_picks_model_projector_and_llama_build():
     assert [a["name"] for a in pm.pick_assets(assets, False)] == ["llama-b8000-bin-win-cpu-x64.zip"]
     assert [a["name"] for a in pm.pick_assets(assets, True)] == ["llama-b8000-bin-win-cuda-12.4-x64.zip",
                                                                  "cudart-llama-bin-win-cuda-12.4-x64.zip"]
+
+
+def test_unoriented_list_turns_and_reads_again(tmp_path, monkeypatch):
+    from PySide6.QtWidgets import QApplication, QMessageBox
+    QApplication.instance() or QApplication([])
+    from test_slides import _slide
+    from sinoptik.ui.slides import OrientDialog, UnassignedDialog
+    monkeypatch.setattr(QMessageBox, "information", lambda *a, **k: None)
+    root = tmp_path / "skener"
+    _slide(root, NAMES[0], "x")
+    _slide(root, NAMES[1], "y")
+    idx, shared = _index(tmp_path)
+    for n in NAMES[:2]:
+        idx.record_read(n, S.SlideRead(S.read_label(b"x", lambda jpeg, upside_down=False: ["hut"], str), mtime=1.0))
+    nd = UnassignedDialog(idx, str(root), None, "dr", cache_dir=tmp_path / "cache")
+    assert not nd.orient_btn.isHidden() and "(2)" in nd.orient_btn.text()
+    assert "NIJE ORIJENTISANA" in nd.view.item(0).text()
+    seen = []
+
+    def read(jpeg, angle):
+        seen.append(angle)
+        return S.read_label(jpeg, lambda j, upside_down=False: ["555/26", "000001"] if angle == 90 else ["hut"],
+                            str, angle=angle)
+    dlg = OrientDialog(idx, str(root), None, "dr", cache_dir=tmp_path / "cache", read=read)
+    assert dlg.view.count() == 2 and dlg.picture.pixmap() is not None
+    assert dlg.read_selected() is None and seen == [0]           # as it is: still nothing
+    assert dlg.view.count() == 1                                  # it now waits in Nerazvrstani, oriented by a person
+    dlg.turn_selected()
+    assert dlg.read_selected() == "555/26" and seen == [0, 90]
+    assert dlg.view.count() == 0 and [s.angle for s in idx.for_case("555/26")] == [90]
+    assert idx.sync_third()["queued"] == 2
+    assert {r[0]: r[1] for r in shared.execute("SELECT item, angle FROM ocr3_queue")}[
+        [s.folder for s in idx.for_case("555/26")][0]] == 90        # GLM-OCR gets it turned upright too

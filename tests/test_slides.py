@@ -254,8 +254,9 @@ def test_index_ocr_manual_wins_and_case_lookup(tmp_path):
         calls.append(jpeg)
         return by_label[jpeg]
 
-    assert S.index_new(idx, root, fake_ocr, second=str) == 4 and len(calls) == 4   # Tesseract agrees (str)
-    assert S.index_new(idx, root, fake_ocr, second=str) == 0 and len(calls) == 4   # each label read once
+    assert S.index_new(idx, root, fake_ocr, second=str) == 4                      # Tesseract agrees (str)
+    assert len(calls) == 3 + 4             # v0.58: the unreadable label is tried in all four turns
+    assert S.index_new(idx, root, fake_ocr, second=str) == 0 and len(calls) == 7   # each label read once
     got = idx.for_case("C-10741/2026")
     assert [(s.folder, s.code, s.source) for s in got] == [(names[0], "000001", "ocr"), (names[1], "000002", "ocr")]
     assert [s.folder for s in idx.unassigned()] == [names[2]]

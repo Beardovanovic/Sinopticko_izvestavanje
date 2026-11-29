@@ -63,6 +63,7 @@ CREATE TABLE IF NOT EXISTS ocr3_queue (
     code_c      TEXT,
     text_c      TEXT,
     error       TEXT,
+    angle       INTEGER NOT NULL DEFAULT 0,-- the turn that makes the picture upright (orient.py), done before reading
     PRIMARY KEY (kind, item)
 );
 CREATE INDEX IF NOT EXISTS ocr3_queue_waiting ON ocr3_queue (read_at, priority, queued_at);
@@ -378,18 +379,21 @@ def ensure_queue(conn) -> None:
     conn.executescript(QUEUE)
 
 
-def enqueue(conn, items: list[tuple[str, int]], now: str | None = None, kind: str = SLIDE) -> int:
-    """(item, priority) to be read: put in the queue; a reading done before is forgotten."""
+def enqueue(conn, items: list[tuple], now: str | None = None, kind: str = SLIDE) -> int:
+    """(item, priority[, angle]) to be read: put in the queue; a reading done before is forgotten. `angle`: the
+    clockwise turn that makes the picture upright (orient.py), the worker turns it before the model reads it."""
     if not items:
         return 0
     ensure_queue(conn)
     now = now or _utc()
     with conn:
         conn.executemany(
-            "INSERT INTO ocr3_queue (kind, item, queued_at, priority) VALUES (?, ?, ?, ?) ON CONFLICT(kind, item) "
-            "DO UPDATE SET queued_at = excluded.queued_at, priority = excluded.priority, claimed_by = NULL, "
-            "claimed_at = NULL, read_at = NULL, read_by = NULL, device = NULL, case_c = NULL, code_c = NULL, "
-            "text_c = NULL, error = NULL", [(kind, f, now, int(p)) for f, p in items])
+            "INSERT INTO ocr3_queue (kind, item, queued_at, priority, angle) VALUES (?, ?, ?, ?, ?) "
+            "ON CONFLICT(kind, item) DO UPDATE SET queued_at = excluded.queued_at, priority = excluded.priority, "
+            "angle = excluded.angle, claimed_by = NULL, claimed_at = NULL, read_at = NULL, read_by = NULL, "
+            "device = NULL, case_c = NULL, code_c = NULL, text_c = NULL, error = NULL",
+            [(kind, it[0], now, int(it[1]), int(it[2]) % 360 if len(it) > 2 and it[2] is not None else 0)
+             for it in items])
     return len(items)
 
 
@@ -416,9 +420,18 @@ def claim(conn, host: str, n: int = BATCH, now: datetime | None = None, kinds=No
             "UPDATE ocr3_queue SET claimed_by = ?, claimed_at = ? WHERE rowid IN (SELECT rowid FROM ocr3_queue "
             f"WHERE read_at IS NULL AND kind IN ({marks}) AND (claimed_by IS NULL OR claimed_at < ? OR "
             "claimed_by = ?) ORDER BY priority, queued_at DESC, item LIMIT ?)", (host, stamp, *kinds, stale, host, n))
-        rows = conn.execute("SELECT kind, item FROM ocr3_queue WHERE claimed_by = ? AND claimed_at = ? AND "
+        rows = conn.execute("SELECT kind, item, angle FROM ocr3_queue WHERE claimed_by = ? AND claimed_at = ? AND "
                             "read_at IS NULL ORDER BY priority, queued_at DESC, item", (host, stamp)).fetchall()
-    return [(r[0], r[1]) for r in rows]
+    return [Claimed(r[0], r[1], r[2] or 0) for r in rows]
+
+
+class Claimed(tuple):
+    """(kind, item) taken from the queue, with .angle: the turn to make the picture upright."""
+
+    def __new__(cls, kind: str, item: str, angle: int = 0):
+        t = super().__new__(cls, (kind, item))
+        t.angle = angle
+        return t
 
 
 def finish(conn, item: str, host: str, dev: str, case: str | None, code: str | None, text: str,
@@ -497,7 +510,8 @@ class Worker:
         beat(conn, self.host, dev, self.done, model)
         n = 0
         roots: dict[str, str | None] = {}
-        for key, item in claim(conn, self.host):
+        for got in claim(conn, self.host):
+            key, item = got
             kind = KINDS.get(key)
             if self._stop.is_set() or kind is None:
                 release(conn, item, self.host, key)
@@ -517,6 +531,9 @@ class Worker:
             if not jpeg:
                 finish(conn, item, self.host, dev, None, None, "", kind.missing, key)
                 continue
+            if got.angle:                                    # upright before reading (orient.py, v0.58)
+                from .orient import turn_jpeg
+                jpeg = turn_jpeg(jpeg, got.angle) or jpeg
             try:
                 lines = self.read_lines(jpeg)
             except ModelError as e:
