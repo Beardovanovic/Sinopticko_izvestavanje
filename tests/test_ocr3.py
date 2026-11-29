@@ -374,6 +374,9 @@ def test_unoriented_list_turns_and_reads_again(tmp_path, monkeypatch):
     dlg.turn_selected()
     assert dlg.read_selected() == "555/26" and seen == [0, 90]
     assert dlg.view.count() == 0 and [s.angle for s in idx.for_case("555/26")] == [90]
-    assert idx.sync_third()["queued"] == 2
-    assert {r[0]: r[1] for r in shared.execute("SELECT item, angle FROM ocr3_queue")}[
-        [s.folder for s in idx.for_case("555/26")][0]] == 90        # GLM-OCR gets it turned upright too
+    filed = idx.for_case("555/26")[0]
+    assert filed.source == "manual"                                # a person's reading reaches every computer
+    assert shared.execute("SELECT case_number, updated_by FROM slide_index WHERE folder = ?",
+                          (filed.folder,)).fetchone() == ("555/26", "dr")
+    assert idx.sync_third()["queued"] == 1                         # the other one, now oriented by a person
+    assert list(shared.execute("SELECT angle FROM ocr3_queue")) == [(0,)]

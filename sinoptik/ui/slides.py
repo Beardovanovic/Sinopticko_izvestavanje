@@ -711,7 +711,9 @@ class OrientDialog(UnassignedDialog):
                 return None
             reading = S.read_label(data, ocr.read_label_lines, ocr.second_engine(), angle=angle)
         self.index.record_ocr(folder, None, None, "", False, reading)
-        case = reading.decided()[0]
+        case, code = reading.decided()[:2]
+        if case is not None:          # a person turned it and saw the number read: every computer gets it
+            self.index.assign(folder, case, code, self.user)
         if case is None:
             QMessageBox.information(self, self.windowTitle(),
                                     "Ni u ovom položaju RapidOCR i Tesseract nisu pročitali isti broj slučaja. "
