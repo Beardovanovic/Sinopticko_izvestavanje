@@ -41,6 +41,7 @@ from .. import ihc as IHC
 from . import wording as wording_ui
 from . import dictation_learning as dictation_ui
 from . import live as live_ui
+from . import photo_duty
 from .. import workplace
 from . import update_ui
 
@@ -252,6 +253,10 @@ class MainWindow(QMainWindow):
         ibtn.setMenu(imenu)
         ibtn.setPopupMode(QToolButton.InstantPopup)
         self.a_index = tb.addWidget(ibtn)
+        # v0.59 (Bojan 29 Nov): „Fotografije bez slučaja: N” where the photos must be given to cases
+        self.duty_counter = photo_duty.DutyCounter(self.db, lambda: self.user, self._photo_root, self)
+        self.duty_counter.action = tb.addWidget(self.duty_counter)
+        self.duty_counter.action.setVisible(False)
         # laboratory orders (v0.34): the doctor's own orders; the administrator also gets the board and the register
         lmenu = self.lab_menu = QMenu(self)
         lmenu.addAction("Narudžbenice…", self.show_lab_orders)
@@ -273,6 +278,12 @@ class MainWindow(QMainWindow):
         smenu.addAction("Štampači laboratorija…", self.show_lab_printers)
         smenu.addAction("Položaj koda na A4…", lambda: casecode_ui.show_position_dialog(self))   # v0.42
         smenu.addAction("Veličina oznake za fotografiju…", lambda: casecode_ui.show_tag_module_dialog(self))  # v0.59
+        self.a_photo_duty = smenu.addAction("Obavezno dodeljivanje fotografija (Makroskop i Makroskopija)")
+        self.a_photo_duty.setCheckable(True)
+        self.a_photo_duty.setToolTip("Tehničar na Makroskopu i ko radi na računaru za makroskopiju moraju svaku "
+                                     "fotografiju bez slučaja dodeliti slučaju pre nego što zatvore slučaj")
+        self.a_photo_duty.setChecked(photo_duty.required(self.db))
+        self.a_photo_duty.toggled.connect(self.set_photo_duty)
         self.a_database = smenu.addAction("Baza podataka…", self.show_database)
         self.a_publish = smenu.addAction("Objavi verziju za sve računare…", lambda: update_ui.show_publish(self))  # v0.54
         self.a_users = smenu.addAction("Korisnici…", self.show_users)
@@ -349,6 +360,7 @@ class MainWindow(QMainWindow):
         self.photo_panel.set_root(self._photo_root())
         self.photo_panel.count_changed.connect(self._photo_count)
         self.photo_panel.change_folder.connect(self.choose_photo_folder)
+        self.photo_panel.add_photos.connect(self.add_photos_to_case)       # v0.59
         pbox = QWidget()
         pl = QVBoxLayout(pbox)
         pl.setContentsMargins(4, 4, 4, 4)
@@ -823,7 +835,7 @@ class MainWindow(QMainWindow):
                                     f"Slučaj {number} ne postoji. Započeti novi slučaj sa tim brojem?",
                                     QMessageBox.Yes | QMessageBox.No, QMessageBox.No) != QMessageBox.Yes:
                 return
-            if not self._confirm_discard():
+            if not self._leave_ok() or not self._confirm_discard():
                 return
             self.new_case(ask=False)
             self.f_case.setText(number)
@@ -897,6 +909,9 @@ class MainWindow(QMainWindow):
             panel.can_configure = self.shows("folders")
             panel.folder_btn.setVisible(self.shows("folders"))
         self.photo_box.setVisible(self.shows("photos"))           # v0.52: what the workplace of the PC offers
+        self.photo_panel.add_btn.setVisible(self.shows("photo_assign"))      # v0.59
+        if hasattr(self, "duty_counter"):
+            self.duty_counter.refresh()
         if not self.grossing:
             self.slide_box.setVisible(self.shows("slides"))
         self.print_btn.setToolTip(
@@ -1154,6 +1169,8 @@ class MainWindow(QMainWindow):
 
     # -------------------------------------------------------------- actions
     def new_case(self, ask=True):
+        if ask and self.case_id is not None and not self._leave_ok():
+            return
         if ask and not self._confirm_discard():
             return
         self._drop_lock()
@@ -1623,6 +1640,48 @@ class MainWindow(QMainWindow):
         if activity is not None:
             activity.case_shown(case_number)
 
+    def _leave_ok(self, what: str | None = None) -> bool:
+        """v0.59 „Obavezno dodeljivanje fotografija”: on a Makroskop or Grossing PC every open photo is given to
+        a case (or marked as belonging to none) before the user leaves the case or closes the window."""
+        number = self.f_case.text().strip()
+        what = what or (f"zatvorite slučaj {number}" if number else "zatvorite ovaj slučaj")
+        return photo_duty.before_leaving(self, self.db, self.user, self._photo_root(), what)
+
+    def add_photos_to_case(self) -> None:
+        """„Dodaj fotografije ovom slučaju…”: photos without a case, the ones tied to this case first."""
+        if not self.shows("photo_assign"):
+            return
+        number, _why = casenum.check(self.f_case.text())
+        if number is None:
+            return
+        from .photo_suggestions import SuggestionsDialog
+        SuggestionsDialog(self._photo_root(), self.db, self.user, self, target=number.text()).exec()
+        photo_duty.refresh_counters()
+        self._reload_photo_index()
+
+    def set_photo_duty(self, on: bool) -> None:
+        """Administrator: „Obavezno dodeljivanje fotografija” on or off (counts from the moment it is turned on)."""
+        if not self.shows("settings"):
+            return
+        if on == photo_duty.required(self.db):
+            return
+        from .. import photo_store
+        photo_store.set_required(self.db.conn, on)
+        photo_duty.refresh_counters()
+        self.statusBar().showMessage(
+            "Obavezno dodeljivanje fotografija je uključeno: važi za fotografije snimljene od sada." if on else
+            "Obavezno dodeljivanje fotografija je isključeno.", 10_000)
+
+    def _reload_photo_index(self) -> None:
+        root = self._photo_root()
+        if root:
+            try:
+                photo_files.FolderIndex.for_root(root).reload()     # decisions show in the panel at once
+            except Exception:
+                pass
+        self.refresh_photos()
+        self.photo_panel.reload()
+
     def refresh_photos(self):
         # v0.48: the linked regular case also shows the material of its ex tempore case (labelled with that
         # number); the ex tempore case shows only its own
@@ -1740,7 +1799,8 @@ class MainWindow(QMainWindow):
         """v0.59: photos offered a case by time, active case or burst, and photos whose sources disagree."""
         from .photo_suggestions import SuggestionsDialog
         SuggestionsDialog(self._photo_root(), self.db, self.user, parent=self).exec()
-        self.refresh_photos()
+        photo_duty.refresh_counters()
+        self._reload_photo_index()
 
     def show_unassigned_slides(self):
         root = self._slide_root()
@@ -1914,6 +1974,8 @@ class MainWindow(QMainWindow):
         if c["protocol_id"] not in self.protocols:
             QMessageBox.critical(self, "Greška", f"Protokol {c['protocol_id']} nije dostupan.")
             return
+        if self.case_id is not None and cid != self.case_id and not self._leave_ok():
+            return                                     # v0.59: photos to give to cases first
         self._drop_lock()
         live_ui.case_opened(self)
         same_case = cid == self.case_id
@@ -1947,6 +2009,9 @@ class MainWindow(QMainWindow):
         self._gross_shown(c["case_number"])            # v0.59: the case at the grossing table
 
     def closeEvent(self, e):
+        if not self._locked and not self._leave_ok("zatvorite prozor"):
+            e.ignore()                           # v0.59: photos to give to cases first
+            return
         if self._locked or self._confirm_discard():
             try:
                 self._drop_lock()

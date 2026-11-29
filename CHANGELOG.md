@@ -25,10 +25,23 @@ git switch -c moja-grana origin/release/v0.5
     rastu → predlažu se brojevi između („po vremenu, između 1234/26 i 1236/26”). Ex tempore slučaj otvoren u to
     vreme (±15 min) predlaže se umesto broja iz niza.
 - **„Fotografije/Sken ▾ → Predlozi fotografija…”**: lista sa sličicom, razlogom i predloženim slučajem; Potvrdi /
-  Promeni… / Odbaci za fotografiju ili ceo niz. Odluka važi odmah na svim računarima i ponovno indeksiranje je ne
+  Dodeli slučaju… / Ne pripada nijednom slučaju za fotografiju ili ceo niz. Odluka važi odmah na svim računarima i ponovno indeksiranje je ne
   poništava. Nepotvrđene fotografije se **ne prikazuju u slučaju**. Kad ime kaže jedan broj a kod drugi (*sukob*),
   fotografija ostaje pod brojem iz imena i stoji u listi dok neko ne izabere. Prava: ko sme da indeksira
   fotografije (bez novih prava).
+- **Dodela fotografija slučaju ručno** (Bojan 29. nov): lista sada sadrži i fotografije bez ikakvog traga.
+  *Dodeli slučaju…* (broj se upiše ili skenira kod slučaja ili nalepnica) i *Ne pripada nijednom slučaju* za
+  fotografiju ili ceo niz; u panelu fotografija otvorenog slučaja *Dodaj fotografije ovom slučaju…* (prve su one
+  koje mu verovatno pripadaju). Lista je u zajedničkoj bazi (piše je računar koji indeksira fotografije), pa je
+  ista na svakom računaru, i na Makroskopu. Pravo: ko piše makroskopski opis (patolog, specijalizant, tehničar,
+  administrator), na radnim mestima Makroskopija, Makroskop i Patolog; radno mesto Makroskop sada prikazuje i
+  fotografije.
+- **Obavezno dodeljivanje fotografija** (Podešavanja, administrator; podrazumevano isključeno): od uključivanja
+  svaka fotografija bez slučaja (najviše 45 dana unazad) obaveza je radnih mesta **Makroskop** i **Makroskopija**.
+  Tamo dugme *Fotografije bez slučaja: N* otvara listu, a pre prelaska na drugi slučaj, novog slučaja,
+  zatvaranja prozora ili predaje table sledećem tehničaru prozor traži da se sve dodele ili označe da ne
+  pripadaju nijednom slučaju (prve su fotografije snimljene dok je slučaj tog korisnika bio otvoren).
+  *Odustani* ostavlja slučaj otvoren. Prinudno ponovno pokretanje zbog nove verzije se nikad ne zaustavlja.
 - **Oznaka za fotografiju** („Štampa ▾ → Štampaj oznaku za fotografiju…”, tehničar i administrator, kao kod
   slučaja): veliki broj slučaja i kod slučaja (isti sadržaj i vrsta koda kao svuda), bez podataka o pacijentu;
   A6, A5 ili nalepnica 60 × 40 mm; za ex tempore par po jedna za svaki broj. Stavlja se pored uzorka kad se

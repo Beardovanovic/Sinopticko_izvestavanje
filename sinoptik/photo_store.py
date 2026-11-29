@@ -5,6 +5,11 @@ gross_activity  which case was open on which Grossing PC and when (point B of ph
 photo_assign    what a person decided about a photo in the „Predlozi” list: confirmed, changed to another case
                 or rejected. It wins over everything the index works out, on every computer, and survives
                 every new pass (re-indexing never undoes it).
+photo_pending   the photos of the last ASSIGN_DAYS that are not filed: offered a case, in conflict, or with no
+                trace at all. Written by the computer that indexes the photos after each pass (only when it
+                changed), read by every computer for the „Predlozi” list and, when the Administrator turns on
+                „Obavezno dodeljivanje fotografija”, for the duty of the Makroskop and Grossing workplaces
+                (Bojan, 29 Nov 2026) – so a PC needs no photo index of its own to show them.
 
 Both are in the shared database because any computer may write them; the photos themselves are never touched.
 """
@@ -33,10 +38,25 @@ CREATE TABLE IF NOT EXISTS photo_assign (
     by_user     TEXT,
     at          TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS photo_pending (
+    rel         TEXT PRIMARY KEY,
+    taken       REAL,                   -- capture time by the camera's clock (EXIF), else the file's
+    status      TEXT NOT NULL,          -- predlog | sukob | none (photo_assign.SUGGESTED, CONFLICT, NONE)
+    source      TEXT,
+    filed       TEXT,                   -- index form ('201/2026'), what a „sukob” is filed under now
+    suggest     TEXT,
+    reason      TEXT,
+    conflict    TEXT,
+    burst       INTEGER
+);
 """
 CONFIRMED, CHANGED, REJECTED = "confirmed", "changed", "rejected"
 SEEN_EVERY = 120                        # s: input refreshes seen_at at most this often (few writes)
 KEEP_DAYS = 400                         # activity older than this is of no use any more
+REQUIRED_KEY = "photo_assign_required"  # shared setting: when „Obavezno dodeljivanje fotografija” was turned on
+CLOCK_KEY = "photo_clock"               # shared setting: the camera clock as the indexing PC worked it out (JSON)
+DUTY_DAYS = 45                          # photos older than this are never a duty (photos.ASSIGN_DAYS)
+PENDING_COLUMNS = ("rel", "taken", "status", "source", "filed", "suggest", "reason", "conflict", "burst")
 
 
 def create(conn) -> None:
@@ -146,3 +166,156 @@ def decisions(conn) -> dict[str, tuple[str, tuple]]:
     for rel, action, number in rows:
         out[rel] = (action, PA.case_keys(number) if number else ())
     return out
+
+
+def user_intervals(conn, user: str | None, since: float, now: float | None = None) -> list[PA.Interval]:
+    """Intervals of one person's cases at the Grossing PC (for „their own” photos first)."""
+    if not user:
+        return []
+    now = time.time() if now is None else now
+    rows = conn.execute("SELECT host, case_number, started_at, seen_at, ended_at FROM gross_activity "
+                        "WHERE user = ? AND COALESCE(ended_at, seen_at + ?) >= ? ORDER BY started_at",
+                        (user, PA.IDLE_SECONDS, since)).fetchall()
+    out = []
+    for host, number, s, seen_at, e in rows:
+        keys = PA.case_keys(number)
+        if keys:
+            end_ = min(e if e is not None else now, seen_at + PA.IDLE_SECONDS)
+            out.append(PA.Interval(keys, host, s, end_))
+    return out
+
+
+# ---------------------------------------------------------------- photos not filed (written by the indexing PC)
+def publish_pending(conn, rows: list[tuple]) -> bool:
+    """Puts the photos not filed (tuples in PENDING_COLUMNS order) in place of the earlier list; writes nothing
+    when the list is the same (no needless refresh on every PC). True when it changed."""
+    new = {r[0]: tuple(r) for r in rows}
+    old = {r[0]: tuple(r) for r in conn.execute(f"SELECT {', '.join(PENDING_COLUMNS)} FROM photo_pending")}
+    if new == old:
+        return False
+    with conn:
+        gone = [(k,) for k in old if k not in new]
+        if gone:
+            conn.executemany("DELETE FROM photo_pending WHERE rel = ?", gone)
+        changed = [r for k, r in new.items() if old.get(k) != r]
+        conn.executemany(f"INSERT OR REPLACE INTO photo_pending ({', '.join(PENDING_COLUMNS)}) "
+                         f"VALUES ({', '.join('?' * len(PENDING_COLUMNS))})", changed)
+    return True
+
+
+def publish_clock(conn, info: dict, now: float) -> None:
+    import json
+    value = json.dumps({"offset": info.get("offset", 0.0), "stable": bool(info.get("stable")),
+                        "anchors": int(info.get("anchors", 0)), "at": now})
+    old = conn.execute("SELECT value FROM settings WHERE key = ?", (CLOCK_KEY,)).fetchone()
+    if old is None or _clock_core(old[0]) != _clock_core(value):
+        with conn:
+            conn.execute("INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)", (CLOCK_KEY, value))
+
+
+def _clock_core(value) -> tuple:
+    c = clock(value)
+    return round(c["offset"]), c["stable"], c["anchors"]
+
+
+def clock(value) -> dict:
+    """{'offset', 'stable', 'anchors'} from the CLOCK_KEY setting (or its text); zeros when unknown."""
+    import json
+    if not isinstance(value, str):
+        try:
+            row = value.execute("SELECT value FROM settings WHERE key = ?", (CLOCK_KEY,)).fetchone()
+        except Exception:
+            row = None
+        value = row[0] if row else ""
+    try:
+        d = json.loads(value or "{}")
+        return {"offset": float(d.get("offset", 0.0)), "stable": bool(d.get("stable")),
+                "anchors": int(d.get("anchors", 0))}
+    except (ValueError, TypeError, AttributeError):
+        return {"offset": 0.0, "stable": False, "anchors": 0}
+
+
+def pending(conn, since: float | None = None, now: float | None = None) -> list[dict]:
+    """Photos not filed and not decided by a person (newest first): dicts with PENDING_COLUMNS."""
+    now = time.time() if now is None else now
+    since = now - DUTY_DAYS * 86400 if since is None else since
+    try:
+        rows = conn.execute(f"SELECT {', '.join(PENDING_COLUMNS)} FROM photo_pending WHERE COALESCE(taken, 0) >= ? "
+                            "ORDER BY taken DESC, rel", (since,)).fetchall()
+    except Exception:
+        return []
+    decided = decisions(conn)
+    out = []
+    for r in rows:
+        if r[0] in decided:
+            continue
+        d = dict(zip(PENDING_COLUMNS, r))
+        for k in ("source", "filed", "suggest", "reason", "conflict"):
+            d[k] = d[k] or ""
+        d["taken"], d["burst"] = d["taken"] or 0.0, d["burst"] or 0
+        out.append(d)
+    return out
+
+
+# ---------------------------------------------------------------- „Obavezno dodeljivanje fotografija”
+def required_since(conn) -> float | None:
+    """When the Administrator turned the duty on (epoch s), None when it is off."""
+    try:
+        row = conn.execute("SELECT value FROM settings WHERE key = ?", (REQUIRED_KEY,)).fetchone()
+        return float(row[0]) if row and row[0] else None
+    except (ValueError, TypeError, Exception):
+        return None
+
+
+def set_required(conn, on: bool, now: float | None = None) -> None:
+    now = time.time() if now is None else now
+    with conn:
+        conn.execute("INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)",
+                     (REQUIRED_KEY, str(now) if on else ""))
+
+
+def duty(conn, user: str | None = None, now: float | None = None) -> list[dict]:
+    """The photos the duty asks for (taken since it was turned on, DUTY_DAYS at most), each with 'own' = taken
+    while one of `user`'s cases was open at the Grossing PC; own photos first, then newest first. [] when off."""
+    start = required_since(conn)
+    if start is None:
+        return []
+    now = time.time() if now is None else now
+    since = max(start, now - DUTY_DAYS * 86400)
+    rows = pending(conn, since, now)
+    mark_own(conn, rows, user, now)
+    rows.sort(key=lambda r: (not r["own"], -r["taken"], r["rel"]))
+    return rows
+
+
+def mark_own(conn, rows: list[dict], user: str | None, now: float | None = None) -> None:
+    """Sets 'own' on each row: taken (on the PC's clock, by the camera offset) during one of `user`'s cases."""
+    if not rows:
+        return
+    offset = clock(conn)["offset"]
+    ivs = user_intervals(conn, user, min(r["taken"] for r in rows) + offset - 86400, now)
+    for r in rows:
+        t = r["taken"] + offset
+        r["own"] = any(iv.start <= t <= iv.end for iv in ivs)
+
+
+def tied_to(conn, rows: list[dict], case_number: str, now: float | None = None) -> None:
+    """Sets 'tied' on each row: offered `case_number`, in a conflict that names it, or taken while it was open
+    at a Grossing PC (by anyone)."""
+    keys = set(PA.case_keys(case_number))
+    if not rows:
+        return
+    if not keys:
+        for r in rows:
+            r["tied"] = False
+        return
+    offset = clock(conn)["offset"]
+    ivs = [iv for iv in intervals(conn, min(r["taken"] for r in rows) + offset - 86400, now) if keys & set(iv.keys)]
+    now = time.time() if now is None else now
+    for r in rows:
+        named = set(PA.keys_parse(r["suggest"])) | set(PA.keys_parse(r["filed"]))
+        for part in r["conflict"].split(";"):
+            if "=" in part:
+                named |= set(PA.keys_parse(part.split("=", 1)[1]))
+        t = r["taken"] + offset
+        r["tied"] = bool(named & keys) or any(iv.start <= t <= (iv.end if iv.end is not None else now) for iv in ivs)

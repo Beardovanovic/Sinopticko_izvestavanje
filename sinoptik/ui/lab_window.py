@@ -1616,6 +1616,11 @@ class LabWindow(QMainWindow):
                            tip="Broj slučaja i makroskopski opis (sa diktiranjem i fotografijama), štampa koda "
                                "slučaja – za ostalo slučaj otvara patolog")
         self.a_gross.setVisible(self.standalone)       # v0.43: the technician's own board only
+        from . import photo_duty                     # v0.59: „Fotografije bez slučaja: N” on the Makroskop
+        self.duty_counter = photo_duty.DutyCounter(self.db, lambda: self.user if self.standalone else None,
+                                                   self._photo_root, self)
+        self.duty_counter.action = tb.addWidget(self.duty_counter)
+        self.duty_counter.action.setVisible(False)
         self.a_refresh = act("Osveži", lambda: self.reload(force=True), "F5")
         spacer = QWidget()
         spacer.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
@@ -1725,6 +1730,8 @@ class LabWindow(QMainWindow):
         self.last_activity = datetime.now()
         self._title()
         self.reload(force=True)
+        if getattr(self, "duty_counter", None) is not None:
+            self.duty_counter.refresh()
 
     def _title(self):
         self.setWindowTitle("Sinoptik – Laboratorija"
@@ -2064,8 +2071,23 @@ class LabWindow(QMainWindow):
         win.raise_()
         win.activateWindow()
 
+    def _photo_root(self) -> str | None:
+        from PySide6.QtCore import QSettings
+        from . import photo_duty
+        return photo_duty.photo_root(self.db, QSettings("IOV", "Sinoptik"))
+
+    def _photos_resolved(self, what: str) -> bool:
+        """v0.59 „Obavezno dodeljivanje fotografija”: the technician on the Makroskop gives every open photo to a
+        case before handing the board over or closing it."""
+        if self.locked or not self.standalone:
+            return True
+        from . import photo_duty
+        return photo_duty.before_leaving(self, self.db, self.user, self._photo_root(), what)
+
     def sign_in(self):
         """Unlocks the board, or hands it to the next technician under his own name."""
+        if not self._photos_resolved("predate tablu sledećem korisniku"):
+            return
         d = LoginDialog(self.db.users, self, "Laboratorija – prijava")
         if not d.exec():
             return
@@ -2093,6 +2115,9 @@ class LabWindow(QMainWindow):
     def closeEvent(self, e):
         win = getattr(self, "_gross_win", None)
         if win is not None and not win.close():      # unsaved Makroskopski opis: the technician decided to stay
+            e.ignore()
+            return
+        if not self._photos_resolved("zatvorite tablu"):    # v0.59
             e.ignore()
             return
         self._timer.stop()

@@ -641,10 +641,31 @@ class FolderIndex:
                     conn.execute("INSERT OR REPLACE INTO photo_meta VALUES (?, ?)", (k, str(v)))
             info.update(codes_read=read, photos=len(items))
             self.assign_info = info
+            self._publish_pending(out, {rel: cap for rel, cap, _k, _c in rows}, res, info, now)
             return info
         finally:
             if own:
                 conn.close()
+
+    @staticmethod
+    def _publish_pending(out, taken: dict, res: dict, info: dict, now: float) -> None:
+        """v0.59 (Bojan 29 Nov): the photos not filed go to the department database (photo_store.photo_pending),
+        so every computer – the Makroskop too – lists them and counts them without an index of its own."""
+        from . import photo_assign as PA, photo_store
+        conn = _shared_conn()
+        if conn is None:
+            return
+        rows = []
+        for status, source, filed, suggest, reason, conflict, burst, rel in out:
+            if rel in res and status in (PA.SUGGESTED, PA.CONFLICT, PA.NONE):
+                rows.append((rel, taken.get(rel) or 0.0, status, source, filed, suggest, reason, conflict, burst))
+        try:
+            photo_store.publish_pending(conn, rows)
+            photo_store.publish_clock(conn, info, now)
+        except Exception:
+            pass                                 # an older database or the network: the next pass tries again
+        finally:
+            conn.close()
 
     def _read_codes(self, conn, stop, since: float, budget: float) -> int:
         """Codes of photos taken from `since` on; older ones (an archive indexed for the first time) are not read:
