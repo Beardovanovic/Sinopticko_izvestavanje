@@ -82,14 +82,6 @@ def _tag_photo(path, angle, text="12345/26"):
     return str(path)
 
 
-def _rapid_reads_plain_text(tmp_path) -> bool:
-    """Whether RapidOCR on this computer reads an upright tag cut out of a photo at all."""
-    from sinoptik import ocr
-    img = O._decode(_tag_photo(tmp_path / "uspravno.jpg", 0))
-    lines = ocr.read_lines(O.crop_jpeg(img, (900, 800, 1200, 600)))
-    return any("12345" in ln.replace(" ", "") for ln in lines)
-
-
 @pytest.mark.parametrize("angle", [90, 180])
 def test_tag_digits_read_upright_in_any_position(qapp, tmp_path, angle):
     from sinoptik import ocr, orient, photos
@@ -97,12 +89,6 @@ def test_tag_digits_read_upright_in_any_position(qapp, tmp_path, angle):
     found = O.read_photo(path)
     if not (photos.ocr_ready() and ocr.second_engine()):
         assert found.tiles == []                          # no readers on this computer: nothing, never a guess
-        return
-    assert found.agreed() in ("", "12345/26")             # never another number
-    if not _rapid_reads_plain_text(tmp_path):
-        # RapidOCR reads nothing even on an upright tag here (the Windows runner's known label-reading fault,
-        # fixed separately): the photo then gets no number, which is the safe outcome
-        assert found.agreed() == ""
         return
     assert found.agreed() == "12345/26"
     tile = next(t for t in found.tiles if t.verdict())
