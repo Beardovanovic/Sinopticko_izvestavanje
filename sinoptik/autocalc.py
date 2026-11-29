@@ -563,7 +563,10 @@ def kidney_pt(a, p):
     if "limited_to_kidney" not in ext:
         return None
     s = None
-    for k in ("tumor_size", "greatest_dimension_in_centimeters", "greatest_dimension_in_centimet"):
+    # v0.57: CAP Kidney records the (largest) tumour under "If multiple tumors are present, document the size of
+    # the largest tumor" – before, that item was missed and no size-based pT was suggested
+    for k in ("if_multiple_tumors_are_present_document", "tumor_size", "greatest_dimension_in_centimeters",
+              "greatest_dimension_in_centimet"):
         s = s or num(a, p, k)
     if s is None:
         for it in p.items():

@@ -29,6 +29,9 @@ git switch -c moja-grana origin/release/v0.5
 - **Predlog teksta** predlaže mere u mm: naučene rečenice nemaju brojeve, samo oznake (⟦DIM:cm⟧ → ⟦DIM:mm⟧), a
   lokalni model za prepisivanje dobija uputstvo da mere piše u mm. Stari tekstovi se ne prepisuju.
 - **Diktiranje** ne pretvara jedinice: piše ono što je izgovoreno; početni primer za Whisper je sada u mm.
+- **Ispravka – bubreg**: predlog pT prema veličini (pT1a ≤ 40 mm, pT1b ≤ 70 mm, pT2a ≤ 100 mm, pT2b) sada čita
+  veličinu najvećeg tumora iz pitanja „Kod više tumora dokumentovati veličinu najvećeg” – ranije se za bubreg
+  predlog po veličini nije pojavljivao. Ostaje samo predlog; izabrani pT se ne menja.
 - Izvoz za registar: dogovoriti jedinicu sa registrom (`docs/REGISTAR.md`, tačka 6). `tools/cm_to_mm.py` pretvara
   šablone (i `tools/capconv/build.py` ga koristi za nove).
 

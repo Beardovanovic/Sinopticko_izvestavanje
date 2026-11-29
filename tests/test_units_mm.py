@@ -164,6 +164,24 @@ def test_gist_risk_stomach(P, mm, mit, risk):
     assert r[0] == risk and f"{mm} mm" in r[1]
 
 
+@pytest.mark.parametrize("mm,code", [(40, "pT1a"), (41, "pT1b"), (70, "pT1b"), (71, "pT2a"), (100, "pT2a"),
+                                     (101, "pT2b")])
+def test_kidney_pt_thresholds(P, mm, code):
+    p = P["kidney"]
+    a = {"tumor_extent": ["limited_to_kidney"], **_size(p, "if_multiple_tumors_are_present_document", mm)}
+    assert _sug(p, a, "pt_category") == code
+
+
+def test_kidney_pt_is_only_a_suggestion(P):
+    p = P["kidney"]
+    a = {"tumor_extent": ["limited_to_kidney"], **_size(p, "if_multiple_tumors_are_present_document", 55)}
+    chosen = next(o.id for o in p.item("pt_category").options if o.code == "pT2a")
+    answers = {**a, "pt_category": chosen}
+    s = p.suggestions(answers)
+    assert p.item("pt_category").option(s["pt_category"][0]).code == "pT1b"     # shown beside the choice
+    assert answers["pt_category"] == chosen                                     # the pathologist's pT stays
+
+
 @pytest.mark.parametrize("mm,code", [(29.9, "pT1a"), (30, "pT1b")])
 def test_testis_seminoma_threshold(P, mm, code):
     from sinoptik import autocalc
