@@ -8,6 +8,15 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## vX.Y.Z — Kartica „Radiologija” u prozoru za izveštavanje (2026-11-29)
+
+- **Nova kartica „Radiologija (n)”** desno u prozoru za izveštavanje, za administratora, patologa i lekara na
+  specijalizaciji (Bojan, 29. nov): **potpisani** BI-RADS izveštaji Centra za imidžing dijagnostiku za ID pacijenta
+  otvorenog slučaja, samo za čitanje – izbor pregleda (metoda, dojka, datum, radiolog, kategorija), uputnice tog
+  izveštaja (biopsija, vremena, hladna ishemija, ko je primio u laboratoriji), šema dojke sa nalazima, tekst
+  izveštaja i dugme **„Kopiraj nalaz radiologa”**. Nacrti radiologa se ne prikazuju; ništa se ovde ne menja.
+- Kartica je na radnim mestima „Patolog” i „Makroskopija”; tehničar i radiolog je ne vide.
+
 ## vX.Y.Z — Centar za imidžing dijagnostiku: uputnica za biopsiju, prijem u laboratoriji, praćenje (2026-11-29)
 
 - **Uputnica za biopsiju – patologija** (dugme „Uputnica za biopsiju…”, Ctrl+B, i kartica „Uputnice” u prozoru

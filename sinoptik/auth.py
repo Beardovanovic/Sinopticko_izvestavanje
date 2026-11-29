@@ -95,6 +95,8 @@ PERMISSIONS = {
     # the sample (the technician's own password); the tracking board is the Administrator's only (Bojan, 29 Nov)
     "imaging_receive": {"admin", "technician"},
     "imaging_board": {"admin"},
+    # „Radiologija” in the reporting window: the signed BI-RADS reports of the case's patient, read only (Bojan)
+    "imaging_view": {"admin", "pathologist", "resident"},
 }
 PRINT_REFUSED = "Lekar na specijalizaciji ne štampa. Štampa patolog (ili tehničar, administrator)."
 # What each level sees (v0.45): an option of the windows -> the permissions of which any one lets the user use it.
@@ -154,6 +156,7 @@ UI_OPTIONS = {
     "imaging": ("imaging",),                  # „Imidžing…”: the window of the Centar za imidžing dijagnostiku
     "imaging_receive": ("imaging_receive",),  # „Prijem biopsija…” on the laboratory board
     "imaging_board": ("imaging_board",),      # Laboratorija ▾ → „Biopsije iz Centra za imidžing…” (Administrator)
+    "radiology": ("imaging_view",),           # the tab „Radiologija” of the reporting window (read only)
 }
 
 

@@ -524,6 +524,9 @@ class MainWindow(QMainWindow):
         il.addWidget(self.iccr_head)
         il.addWidget(self.iccr_list, 1)
         right.addTab(iccr_box, "ICCR")
+        from .radiology_tab import RadiologyPanel      # the imaging centre's signed reports of the patient
+        self.radiology = RadiologyPanel(self.db)
+        right.addTab(self.radiology, "Radiologija")
         self.right_tabs = right
         self._patient_timer = QTimer(self, singleShot=True, interval=500)
         self._patient_timer.timeout.connect(self.refresh_patient_cases)
@@ -894,6 +897,7 @@ class MainWindow(QMainWindow):
             panel.can_configure = self.shows("folders")
             panel.folder_btn.setVisible(self.shows("folders"))
         self.photo_box.setVisible(self.shows("photos"))           # v0.52: what the workplace of the PC offers
+        self.right_tabs.setTabVisible(self.right_tabs.indexOf(self.radiology), self.shows("radiology"))
         if not self.grossing:
             self.slide_box.setVisible(self.shows("slides"))
         self.print_btn.setToolTip(
@@ -1609,6 +1613,17 @@ class MainWindow(QMainWindow):
                               "a slučaj se ne otvara i ne menja.")
             self.patient_list.addItem(li)
         self.right_tabs.setTabText(2, f"Pacijent ({len(rows)})" if rows else "Pacijent")
+        self.refresh_radiology()
+
+    def refresh_radiology(self):
+        """„Radiologija (n)”: the signed BI-RADS reports of the case's patient ID (read only)."""
+        idx = self.right_tabs.indexOf(self.radiology)
+        if not self.shows("radiology"):
+            self.right_tabs.setTabVisible(idx, False)
+            return
+        self.right_tabs.setTabVisible(idx, True)
+        n = self.radiology.set_patient(self.f_pid.text())
+        self.right_tabs.setTabText(idx, f"Radiologija ({n})" if n else "Radiologija")
 
     # ------------------------------------------------------------ grossing photos (v0.30)
     def refresh_photos(self):
