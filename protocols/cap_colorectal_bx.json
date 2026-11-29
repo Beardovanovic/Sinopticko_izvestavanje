@@ -313,10 +313,10 @@
      "options": [
       {
        "id": "greatest_dimension_in_centimet",
-       "label": "Najveća dimenzija u centimetrima (cm)",
-       "label_en": "Greatest dimension in Centimeters (cm)",
+       "label": "Najveća dimenzija u milimetrima (mm)",
+       "label_en": "Greatest dimension in Millimeters (mm)",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "cannot_be_determined",
@@ -328,8 +328,8 @@
     },
     {
      "id": "additional_dimension_in_centimeters",
-     "label": "Dodatna dimenzija u centimetrima (cm)",
-     "label_en": "Additional Dimension in Centimeters (cm)",
+     "label": "Dodatna dimenzija u milimetrima (mm)",
+     "label_en": "Additional Dimension in Millimeters (mm)",
      "type": "text",
      "required": false,
      "show_if": {
@@ -595,10 +595,10 @@
       },
       {
        "id": "greatest_polyp_dimension_in_ce",
-       "label": "Najveća dimenzija polipa u centimetrima (cm)",
-       "label_en": "Greatest polyp dimension in Centimeters (cm)",
+       "label": "Najveća dimenzija polipa u milimetrima (mm)",
+       "label_en": "Greatest polyp dimension in Millimeters (mm)",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "cannot_be_determined",
@@ -610,8 +610,8 @@
     },
     {
      "id": "additional_polyp_dimension_in_centimeter",
-     "label": "Dodatna dimenzija polipa u centimetrima (cm)",
-     "label_en": "Additional Polyp Dimension in Centimeters (cm)",
+     "label": "Dodatna dimenzija polipa u milimetrima (mm)",
+     "label_en": "Additional Polyp Dimension in Millimeters (mm)",
      "type": "number",
      "required": false,
      "show_if": {
@@ -620,7 +620,7 @@
        "greatest_polyp_dimension_in_ce"
       ]
      },
-     "unit": "cm"
+     "unit": "mm"
     },
     {
      "id": "polyp_configuration",
@@ -652,10 +652,10 @@
       },
       {
        "id": "greatest_dimension_in_centimet",
-       "label": "Najveća dimenzija u centimetrima (cm)",
-       "label_en": "Greatest dimension in Centimeters (cm)",
+       "label": "Najveća dimenzija u milimetrima (mm)",
+       "label_en": "Greatest dimension in Millimeters (mm)",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "cannot_be_determined",
@@ -680,10 +680,10 @@
      "options": [
       {
        "id": "specify_length_in_centimeters",
-       "label": "Navesti dužinu u centimetrima (cm)",
-       "label_en": "Specify length in Centimeters (cm)",
+       "label": "Navesti dužinu u milimetrima (mm)",
+       "label_en": "Specify length in Millimeters (mm)",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "other",
@@ -701,8 +701,8 @@
     },
     {
      "id": "additional_dimension_in_centimeters_2",
-     "label": "Dodatna dimenzija u centimetrima (cm)",
-     "label_en": "Additional Dimension in Centimeters (cm)",
+     "label": "Dodatna dimenzija u milimetrima (mm)",
+     "label_en": "Additional Dimension in Millimeters (mm)",
      "type": "text",
      "required": false,
      "show_if": {
@@ -772,10 +772,10 @@
      "options": [
       {
        "id": "greatest_dimension_of_the_larg",
-       "label": "Najveća dimenzija najvećeg fragmenta u centimetrima (cm)",
-       "label_en": "Greatest dimension of the largest fragment in Centimeters (cm)",
+       "label": "Najveća dimenzija najvećeg fragmenta u milimetrima (mm)",
+       "label_en": "Greatest dimension of the largest fragment in Millimeters (mm)",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "cannot_be_determined",
@@ -787,8 +787,8 @@
     },
     {
      "id": "additional_dimension_of_the_largest_frag",
-     "label": "Dodatna dimenzija najvećeg fragmenta u centimetrima (cm)",
-     "label_en": "Additional Dimension of the Largest Fragment in Centimeters (cm)",
+     "label": "Dodatna dimenzija najvećeg fragmenta u milimetrima (mm)",
+     "label_en": "Additional Dimension of the Largest Fragment in Millimeters (mm)",
      "type": "text",
      "required": false,
      "show_if": {
@@ -862,8 +862,8 @@
     },
     {
      "id": "specify_in_centimeters",
-     "label": "Navesti u centimetrima (cm)",
-     "label_en": "Specify in Centimeters (cm)",
+     "label": "Navesti u milimetrima (mm)",
+     "label_en": "Specify in Millimeters (mm)",
      "type": "choice",
      "required": true,
      "show_if": {
@@ -875,15 +875,15 @@
      "options": [
       {
        "id": "exact_distance_in_cm",
-       "label": "Tačna udaljenost u cm",
-       "label_en": "Exact distance in cm",
+       "label": "Tačna udaljenost u mm",
+       "label_en": "Exact distance in mm",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "greater_than_1_cm",
-       "label": "Veće od 1 cm",
-       "label_en": "Greater than 1 cm"
+       "label": "Veće od 10 mm",
+       "label_en": "Greater than 10 mm"
       }
      ]
     },
@@ -935,8 +935,8 @@
     },
     {
      "id": "specify_in_centimeters_2",
-     "label": "Navesti u centimetrima (cm)",
-     "label_en": "Specify in Centimeters (cm)",
+     "label": "Navesti u milimetrima (mm)",
+     "label_en": "Specify in Millimeters (mm)",
      "type": "choice",
      "required": true,
      "show_if": {
@@ -948,15 +948,15 @@
      "options": [
       {
        "id": "exact_distance_in_cm",
-       "label": "Tačna udaljenost u cm",
-       "label_en": "Exact distance in cm",
+       "label": "Tačna udaljenost u mm",
+       "label_en": "Exact distance in mm",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "greater_than_1_cm",
-       "label": "Veće od 1 cm",
-       "label_en": "Greater than 1 cm"
+       "label": "Veće od 10 mm",
+       "label_en": "Greater than 10 mm"
       }
      ]
     },

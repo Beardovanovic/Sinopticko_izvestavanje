@@ -133,7 +133,7 @@ def pt_from_extent(item_id, mapping, why="Na osnovu proširenosti tumora"):
     return fn
 
 
-def pt_by_size(size_item, cuts, prefer=None, unit="cm", why="Na osnovu najveće dimenzije tumora", guard=None):
+def pt_by_size(size_item, cuts, prefer=None, unit="mm", why="Na osnovu najveće dimenzije tumora", guard=None):
     def fn(a, p):
         if guard and not guard(a, p):
             return None
@@ -289,9 +289,9 @@ def figo_ovary(a, p):
     if m.startswith("pM1"):
         return "IV", "Udaljene metastaze"
     if t == "pT3c":
-        return "IIIC", "Makroskopske peritonealne metastaze van karlice veće od 2 cm"
+        return "IIIC", "Makroskopske peritonealne metastaze van karlice veće od 20 mm"
     if t == "pT3b":
-        return "IIIB", "Makroskopske peritonealne metastaze van karlice do 2 cm"
+        return "IIIB", "Makroskopske peritonealne metastaze van karlice do 20 mm"
     if t == "pT3a":
         return "IIIA2", "Mikroskopsko ekstrapelvično peritonealno zahvatanje"
     if n.startswith("pN1") and t.startswith(("pT1", "pT2")):
@@ -431,15 +431,15 @@ def gist_grade(a, p):
         ("g2_high_grade", f"{_fmt(m)} mitoza / 5 mm² (>5)")
 
 
-# AFIP / Miettinen & Lasota: (site group) -> [(size_max, low_mit_risk, high_mit_risk)]
+# AFIP / Miettinen & Lasota: (site group) -> [(size_max in mm, low_mit_risk, high_mit_risk)]
 _GIST = {
-    "stomach": [(2, "none", "none*"), (5, "very_low_risk", "moderate_risk"),
-                (10, "low_risk", "high_risk"), (None, "moderate_risk", "high_risk")],
-    "small": [(2, "none", "high_risk"), (5, "low_risk", "high_risk"),
-              (10, "moderate_risk", "high_risk"), (None, "high_risk", "high_risk")],
-    "duodenum": [(2, "none", None), (5, "low_risk", "high_risk"), (10, None, "high_risk"),
+    "stomach": [(20, "none", "none*"), (50, "very_low_risk", "moderate_risk"),
+                (100, "low_risk", "high_risk"), (None, "moderate_risk", "high_risk")],
+    "small": [(20, "none", "high_risk"), (50, "low_risk", "high_risk"),
+              (100, "moderate_risk", "high_risk"), (None, "high_risk", "high_risk")],
+    "duodenum": [(20, "none", None), (50, "low_risk", "high_risk"), (100, None, "high_risk"),
                  (None, "high_risk", "high_risk")],
-    "rectum": [(2, "none", "high_risk"), (5, "low_risk", "high_risk"), (10, None, "high_risk"),
+    "rectum": [(20, "none", "high_risk"), (50, "low_risk", "high_risk"), (100, None, "high_risk"),
                (None, "high_risk", "high_risk")],
 }
 
@@ -464,7 +464,7 @@ def gist_risk(a, p):
             r = low if m <= 5 else high
             if r in (None, "none*"):
                 return None    # insufficient data in the AFIP table
-            return r, f"AFIP/Miettinen: {grp}, {_fmt(s)} cm, {_fmt(m)} mitoza / 5 mm²"
+            return r, f"AFIP/Miettinen: {grp}, {_fmt(s)} mm, {_fmt(m)} mitoza / 5 mm²"
     return None
 
 
@@ -537,7 +537,7 @@ def merkel_pt(a, p):
     s = num(a, p, "maximum_tumor_dimension_in_centimeters")
     if s is None:
         return None
-    return ("pT1" if s <= 2 else "pT2" if s <= 5 else "pT3"), f"Najveća dimenzija {_fmt(s)} cm"
+    return ("pT1" if s <= 20 else "pT2" if s <= 50 else "pT3"), f"Najveća dimenzija {_fmt(s)} mm"
 
 
 def thyroid_pt(a, p):
@@ -549,8 +549,8 @@ def thyroid_pt(a, p):
     s = num(a, p, "tumor_size", "greatest")
     if s is None:
         return None
-    code = "pT1a" if s <= 1 else "pT1b" if s <= 2 else "pT2" if s <= 4 else "pT3a"
-    return code, f"Najveća dimenzija {_fmt(s)} cm, ograničen na štitastu žlezdu"
+    code = "pT1a" if s <= 10 else "pT1b" if s <= 20 else "pT2" if s <= 40 else "pT3a"
+    return code, f"Najveća dimenzija {_fmt(s)} mm, ograničen na štitastu žlezdu"
 
 
 def kidney_pt(a, p):
@@ -573,17 +573,17 @@ def kidney_pt(a, p):
                     break
     if s is None:
         return None
-    code = "pT1a" if s <= 4 else "pT1b" if s <= 7 else "pT2a" if s <= 10 else "pT2b"
-    return code, f"Ograničen na bubreg, {_fmt(s)} cm"
+    code = "pT1a" if s <= 40 else "pT1b" if s <= 70 else "pT2a" if s <= 100 else "pT2b"
+    return code, f"Ograničen na bubreg, {_fmt(s)} mm"
 
 
 def lung_pt(a, p):
     s = num(a, p, "invasive_tumor_size", "greatest")
     if s is None:
         return None
-    code = ("pT1a" if s <= 1 else "pT1b" if s <= 2 else "pT1c" if s <= 3 else "pT2a" if s <= 4
-            else "pT2b" if s <= 5 else "pT3" if s <= 7 else "pT4")
-    return code, (f"Veličina invazivne komponente {_fmt(s)} cm – samo prema veličini; "
+    code = ("pT1a" if s <= 10 else "pT1b" if s <= 20 else "pT1c" if s <= 30 else "pT2a" if s <= 40
+            else "pT2b" if s <= 50 else "pT3" if s <= 70 else "pT4")
+    return code, (f"Veličina invazivne komponente {_fmt(s)} mm – samo prema veličini; "
                   "proveriti visceralnu pleuru, bronh, satelitske čvorove i invaziju struktura")
 
 
@@ -598,13 +598,14 @@ def hcc_pt(a, p):
         return None
     vi = _one(a, "vascular_invasion")
     if foc == "multiple":
-        return ("pT2", "Multipli tumori, nijedan veći od 5 cm") if s <= 5 else ("pT3", "Multipli tumori, bar jedan veći od 5 cm")
-    if s <= 2:
-        return "pT1a", "Solitarni tumor 2 cm ili manji"
+        return ("pT2", "Multipli tumori, nijedan veći od 50 mm") if s <= 50 else \
+            ("pT3", "Multipli tumori, bar jedan veći od 50 mm")
+    if s <= 20:
+        return "pT1a", "Solitarni tumor 20 mm ili manji"
     if vi == "not_identified":
-        return "pT1b", "Solitarni tumor veći od 2 cm bez vaskularne invazije"
+        return "pT1b", "Solitarni tumor veći od 20 mm bez vaskularne invazije"
     if vi in ("small_vessel_if_applicable", "present_if_applicable", "large_vessel_if_applicable"):
-        return "pT2", "Solitarni tumor veći od 2 cm sa vaskularnom invazijom"
+        return "pT2", "Solitarni tumor veći od 20 mm sa vaskularnom invazijom"
     return None
 
 
@@ -641,8 +642,8 @@ def cervix_pt(a, p):
     s = num(a, p, "tumor_size", "greatest")
     if s is None:
         return "pT1b", "Dubina invazije veća od 5 mm (ako je ograničen na grlić)"
-    code = "pT1b1" if s <= 2 else "pT1b2" if s <= 4 else "pT1b3"
-    return code, f"Dubina veća od 5 mm, najveća dimenzija {_fmt(s)} cm (ako je ograničen na grlić)"
+    code = "pT1b1" if s <= 20 else "pT1b2" if s <= 40 else "pT1b3"
+    return code, f"Dubina veća od 5 mm, najveća dimenzija {_fmt(s)} mm (ako je ograničen na grlić)"
 
 
 def vulva_pt(a, p):
@@ -650,9 +651,9 @@ def vulva_pt(a, p):
     d = num(a, p, "depth_of_invasion_in_millimeters", "specify")
     if s is None or d is None:
         return None
-    if s <= 2 and d <= 1:
-        return "pT1a", f"{_fmt(s)} cm, dubina invazije {_fmt(d)} mm (ograničen na vulvu / perineum)"
-    return "pT1b", f"{_fmt(s)} cm, dubina invazije {_fmt(d)} mm (ograničen na vulvu / perineum)"
+    if s <= 20 and d <= 1:
+        return "pT1a", f"{_fmt(s)} mm, dubina invazije {_fmt(d)} mm (ograničen na vulvu / perineum)"
+    return "pT1b", f"{_fmt(s)} mm, dubina invazije {_fmt(d)} mm (ograničen na vulvu / perineum)"
 
 
 def oral_pt(a, p):
@@ -662,13 +663,13 @@ def oral_pt(a, p):
         else (0.5 if sel == "less_than_1_mm" else None)
     if s is None or d is None:
         return None
-    if s <= 2:
+    if s <= 20:
         code = "pT1" if d <= 5 else "pT2" if d <= 10 else "pT3"
-    elif s <= 4:
+    elif s <= 40:
         code = "pT2" if d <= 10 else "pT3"
     else:
         code = "pT3" if d <= 10 else "pT4a"
-    return code, f"{_fmt(s)} cm, DOI {_fmt(d)} mm (bez invazije susednih struktura)"
+    return code, f"{_fmt(s)} mm, DOI {_fmt(d)} mm (bez invazije susednih struktura)"
 
 
 def salivary_pt(a, p):
@@ -678,15 +679,15 @@ def salivary_pt(a, p):
         return None
     if ext and not ext <= {"no_gross_extraparenchymal_exte"}:
         return None
-    code = "pT1" if s <= 2 else "pT2" if s <= 4 else "pT3"
-    return code, f"{_fmt(s)} cm, bez makroskopskog ekstraparenhimskog širenja"
+    code = "pT1" if s <= 20 else "pT2" if s <= 40 else "pT3"
+    return code, f"{_fmt(s)} mm, bez makroskopskog ekstraparenhimskog širenja"
 
 
 def sarcoma_uterus_pt(a, p):
     s = num(a, p, "tumor_size", "greatest")
     if s is None:
         return None
-    return ("pT1a" if s <= 5 else "pT1b"), f"{_fmt(s)} cm (ako je tumor ograničen na matericu)"
+    return ("pT1a" if s <= 50 else "pT1b"), f"{_fmt(s)} mm (ako je tumor ograničen na matericu)"
 
 
 def adenosarcoma_pt(a, p):
@@ -713,7 +714,7 @@ def net_pt_luminal(colorectal=False, appendix=False):
                 return "pT3", "Invazija subseroze ili mezoapendiksa"
             if s is None:
                 return None
-            return ("pT1" if s <= 2 else "pT2" if s <= 4 else "pT3"), f"Najveća dimenzija {_fmt(s)} cm"
+            return ("pT1" if s <= 20 else "pT2" if s <= 40 else "pT3"), f"Najveća dimenzija {_fmt(s)} mm"
         if _starts(ext, "invades_visceral", "penetrates_visceral", "invades_other", "directly_invades"):
             return "pT4", "Invazija visceralnog peritoneuma ili drugih organa"
         if _starts(ext, "invades_through_muscularis"):
@@ -722,11 +723,11 @@ def net_pt_luminal(colorectal=False, appendix=False):
             return "pT2", "Invazija muscularis proprije"
         if _starts(ext, "invades_lamina_propria", "invades_submucosa") and s is not None:
             if colorectal:
-                return ("pT1a", "Lamina propria / submukoza, 1 cm ili manji") if s <= 1 else \
-                    ("pT1b", "Lamina propria / submukoza, 1–2 cm") if s <= 2 else \
-                    ("pT2", "Veći od 2 cm")
-            return ("pT1", "Lamina propria / submukoza, 1 cm ili manji") if s <= 1 else \
-                ("pT2", "Veći od 1 cm")
+                return ("pT1a", "Lamina propria / submukoza, 10 mm ili manji") if s <= 10 else \
+                    ("pT1b", "Lamina propria / submukoza, 10–20 mm") if s <= 20 else \
+                    ("pT2", "Veći od 20 mm")
+            return ("pT1", "Lamina propria / submukoza, 10 mm ili manji") if s <= 10 else \
+                ("pT2", "Veći od 10 mm")
         return None
     return fn
 
@@ -735,8 +736,8 @@ def panc_net_pt(a, p):
     s = num(a, p, "tumor_size", "greatest")
     if s is None:
         return None
-    code = "pT1" if s <= 2 else "pT2" if s <= 4 else "pT3"
-    return code, f"{_fmt(s)} cm – samo prema veličini (proveriti invaziju duodenuma, holedohusa i susednih organa)"
+    code = "pT1" if s <= 20 else "pT2" if s <= 40 else "pT3"
+    return code, f"{_fmt(s)} mm – samo prema veličini (proveriti invaziju duodenuma, holedohusa i susednih organa)"
 
 
 def jejunum_net_pn(a, p):
@@ -775,8 +776,8 @@ def panc_exo_pt(a, p):
     s = num(a, p, "tumor_size", "unifocal_invasive_carcinoma_gr") or num(a, p, "tumor_size", "multifocal_invasive_carcinoma")
     if s is None:
         return None
-    code = "pT1a" if s <= 0.5 else "pT1b" if s <= 1 else "pT1c" if s <= 2 else "pT2" if s <= 4 else "pT3"
-    return code, f"Najveća dimenzija invazivnog karcinoma {_fmt(s)} cm (bez zahvatanja celijačnog stabla / AMS / AHC)"
+    code = "pT1a" if s <= 5 else "pT1b" if s <= 10 else "pT1c" if s <= 20 else "pT2" if s <= 40 else "pT3"
+    return code, f"Najveća dimenzija invazivnog karcinoma {_fmt(s)} mm (bez zahvatanja celijačnog stabla / AMS / AHC)"
 
 
 def soft_tissue_pt(region_cuts):
@@ -786,7 +787,7 @@ def soft_tissue_pt(region_cuts):
             return None
         for mx, code in region_cuts:
             if mx is None or s <= mx:
-                return code, f"Najveća dimenzija {_fmt(s)} cm"
+                return code, f"Najveća dimenzija {_fmt(s)} mm"
         return None
     return fn
 
@@ -795,7 +796,7 @@ def gist_pt(a, p):
     s = num(a, p, "tumor_size", "greatest")
     if s is None:
         return None
-    return ("pT1" if s <= 2 else "pT2" if s <= 5 else "pT3" if s <= 10 else "pT4"), f"Najveća dimenzija {_fmt(s)} cm"
+    return ("pT1" if s <= 20 else "pT2" if s <= 50 else "pT3" if s <= 100 else "pT4"), f"Najveća dimenzija {_fmt(s)} mm"
 
 
 def paraganglioma_pt(a, p):
@@ -805,8 +806,8 @@ def paraganglioma_pt(a, p):
     s = num(a, p, "tumor_size", "greatest")
     if s is None:
         return None
-    return ("pT1", "Feohromocitom manji od 5 cm bez ekstraadrenalne invazije") if s < 5 else \
-        ("pT2", "Feohromocitom 5 cm ili veći (simpatički paragangliom bilo koje veličine je pT2)")
+    return ("pT1", "Feohromocitom manji od 50 mm bez ekstraadrenalne invazije") if s < 50 else \
+        ("pT2", "Feohromocitom 50 mm ili veći (simpatički paragangliom bilo koje veličine je pT2)")
 
 
 # ------------------------------------------------------------------ rule table
@@ -864,9 +865,9 @@ RULES: dict[str, dict] = {
              "pn_category": pn_by_count([(None, "pN1")])},
     "gist_bx": {"histologic_grade": gist_grade, "risk_assessment": gist_risk},
     "soft_tissue": {"histologic_grade": fnclcc_grade,
-                    "pt_category_2": soft_tissue_pt([(2, "pT1"), (4, "pT2"), (None, "pT3")]),
-                    "pt_category_3": soft_tissue_pt([(5, "pT1"), (10, "pT2"), (15, "pT3"), (None, "pT4")]),
-                    "pt_category_5": soft_tissue_pt([(5, "pT1"), (10, "pT2"), (15, "pT3"), (None, "pT4")]),
+                    "pt_category_2": soft_tissue_pt([(20, "pT1"), (40, "pT2"), (None, "pT3")]),
+                    "pt_category_3": soft_tissue_pt([(50, "pT1"), (100, "pT2"), (150, "pT3"), (None, "pT4")]),
+                    "pt_category_5": soft_tissue_pt([(50, "pT1"), (100, "pT2"), (150, "pT3"), (None, "pT4")]),
                     "pn_category": pn_by_count([(None, "pN1")])},
     "soft_tissue_bx": {"histologic_grade": fnclcc_grade},
     "breast_invasive_bx": {"overall_grade": nottingham_bx},
@@ -929,19 +930,16 @@ def node_count(a, p):
     return None
 
 
-def size_cm(a, p, iid="tumor_size"):
-    """Greatest dimension in cm (converts the millimetre options)."""
+def size_mm(a, p, iid="tumor_size"):
+    """Greatest dimension in mm. Since v0.57 every length of the templates is entered in mm (the option ids
+    still say "centimet" where CAP had cm – see units.py)."""
     if not has(p, iid):
         return None
-    v = _one(a, iid)
-    s = num(a, p, iid)
-    if s is None:
-        return None
-    return s / 10 if v and "millimet" in v else s
+    return num(a, p, iid)
 
 
-def node_size_cm(a, p):
-    """Largest nodal deposit / node in cm (the 'Specify in Centimeters' items)."""
+def node_size_mm(a, p):
+    """Largest nodal deposit / node in mm (the CAP 'Specify in Centimeters' items, entered in mm since v0.57)."""
     vals = [num(a, p, iid) for iid in ("specify_in_centimeters", "specify_in_centimeters_2") if has(p, iid)]
     vals = [v for v in vals if v is not None]
     return max(vals) if vals else None
@@ -1047,20 +1045,20 @@ def bileductih_pt(a, p):
     if lvi == "present" or multi:
         return "pT2", "Intrahepatična vaskularna invazija ili multipli tumori"
     if "confined_to_hepatic_parenchyma" in ext:
-        s = size_cm(a, p)
+        s = size_mm(a, p)
         if s is None or lvi != "not_identified":
             return "pT1", "Ograničen na jetru, bez vaskularne invazije"
-        return ("pT1a" if s <= 5 else "pT1b"), f"Solitaran tumor {_fmt(s)} cm, bez vaskularne invazije"
+        return ("pT1a" if s <= 50 else "pT1b"), f"Solitaran tumor {_fmt(s)} mm, bez vaskularne invazije"
     return None
 
 
 def anus_pt(a, p):
     if any(x.startswith("directly_invades_adjacent") for x in _sel(a, "tumor_extent")):
         return "pT4", "Invazija susednih organa (vagina, uretra, bešika)"
-    s = size_cm(a, p)
+    s = size_mm(a, p)
     if s is None:
         return None
-    return _cuts(s, [(2, "pT1"), (5, "pT2"), (None, "pT3")]), f"Najveća dimenzija {_fmt(s)} cm"
+    return _cuts(s, [(20, "pT1"), (50, "pT2"), (None, "pT3")]), f"Najveća dimenzija {_fmt(s)} mm"
 
 
 def anus_pn(a, p):
@@ -1081,7 +1079,7 @@ def anus_pn(a, p):
 
 def duodamp_net_pt(a, p):
     ext = _sel(a, "tumor_extent")
-    s = size_cm(a, p)
+    s = size_mm(a, p)
     for side in ("duodenal_tumor", "ampullary_tumor"):
         sel = {x for x in ext if x.startswith(side + "_")}
         if not sel:
@@ -1091,15 +1089,15 @@ def duodamp_net_pt(a, p):
         if any("pancre" in x or "peripa" in x for x in sel):
             return "pT3", "Invazija pankreasa ili peripankreasnog masnog tkiva"
         if side == "duodenal_tumor":
-            if "duodenal_tumor_invades_muscula" in sel or (s and s > 1):
-                return "pT2", "Invazija muscularis propria ili tumor > 1 cm"
+            if "duodenal_tumor_invades_muscula" in sel or (s and s > 10):
+                return "pT2", "Invazija muscularis propria ili tumor > 10 mm"
             if s is not None:
-                return "pT1", f"Mukoza/submukoza, {_fmt(s)} cm"
+                return "pT1", f"Mukoza/submukoza, {_fmt(s)} mm"
         else:
-            if sel & {"ampullary_tumor_invades_throug", "ampullary_tumor_invades_throug_2"} or (s and s > 1):
-                return "pT2", "Prodor kroz sfinkter u submukozu/muscularis propria duodenuma ili tumor > 1 cm"
+            if sel & {"ampullary_tumor_invades_throug", "ampullary_tumor_invades_throug_2"} or (s and s > 10):
+                return "pT2", "Prodor kroz sfinkter u submukozu/muscularis propria duodenuma ili tumor > 10 mm"
             if "ampullary_tumor_confined_withi" in sel and s is not None:
-                return "pT1", f"Ograničen na Odijev sfinkter, {_fmt(s)} cm"
+                return "pT1", f"Ograničen na Odijev sfinkter, {_fmt(s)} mm"
     return None
 
 
@@ -1137,10 +1135,10 @@ def ureter_pn(a, p):
         return "pN0", "Broj limfnih čvorova sa tumorom: 0"
     if n > 1:
         return "pN2", f"Multipli čvorovi sa tumorom ({int(n)})"
-    s = node_size_cm(a, p)
+    s = node_size_mm(a, p)
     if s is None:
         return None
-    return ("pN1" if s <= 2 else "pN2"), f"Jedan čvor, {_fmt(s)} cm"
+    return ("pN1" if s <= 20 else "pN2"), f"Jedan čvor, {_fmt(s)} mm"
 
 
 _URETHRA_PENILE = {"": "pTa", "_2": "pTis", "_3": "pT1", "_4": "pT2", "_5": "pT2", "_7": "pT3",
@@ -1247,7 +1245,7 @@ def testis_pt(a, p):
         others = any(_one(a, i) for i in ("non_seminomatous_germ_cell_tumors", "mixed_germ_cell_tumors"))
         s = num(a, p, "tumor_size")
         if sem and not others and s is not None:
-            return ("pT1a" if s < 3 else "pT1b"), f"Čist seminom, {_fmt(s)} cm, bez LVI"
+            return ("pT1a" if s < 30 else "pT1b"), f"Čist seminom, {_fmt(s)} mm, bez LVI"
         return "pT1", "Ograničen na testis (uklj. rete testis), bez LVI"
     return None
 
@@ -1263,13 +1261,13 @@ def testis_pn(count_ids):
             return None
         if n == 0:
             return "pN0", "Broj limfnih čvorova sa tumorom: 0"
-        s = node_size_cm(a, p)
-        if s is not None and s > 5:
-            return "pN3", f"Čvorna masa {_fmt(s)} cm"
-        if (s is not None and s > 2) or n > 5 or _present(a, "extranodal_extension"):
-            return "pN2", "Masa 2–5 cm, više od 5 pozitivnih čvorova ili ENE"
+        s = node_size_mm(a, p)
+        if s is not None and s > 50:
+            return "pN3", f"Čvorna masa {_fmt(s)} mm"
+        if (s is not None and s > 20) or n > 5 or _present(a, "extranodal_extension"):
+            return "pN2", "Masa 20–50 mm, više od 5 pozitivnih čvorova ili ENE"
         if s is not None:
-            return "pN1", f"Masa ≤ 2 cm, {int(n)} čvor(a)"
+            return "pN1", f"Masa ≤ 20 mm, {int(n)} čvor(a)"
         return None
     return fn
 
@@ -1281,10 +1279,10 @@ def adrenal_pt(a, p):
         return "pT4", "Invazija susednih organa ili velikih krvnih sudova"
     if "peri_adrenal_adipose_tissue" in ext:
         return "pT3", "Invazija periadrenalnog masnog tkiva"
-    s = size_cm(a, p)
+    s = size_mm(a, p)
     if s is None:
         return None
-    return ("pT1" if s <= 5 else "pT2"), f"{_fmt(s)} cm, bez ekstraadrenalne invazije"
+    return ("pT1" if s <= 50 else "pT2"), f"{_fmt(s)} mm, bez ekstraadrenalne invazije"
 
 
 # ------------------------------------------------------------------ thorax
@@ -1360,23 +1358,23 @@ def hn_pn(a, p):
         return "pN0", "Broj limfnih čvorova sa tumorom: 0"
     lat = _one(a, "laterality_of_lymph_node_with_tumor")
     ene = _present(a, "extranodal_extension")
-    s = node_size_cm(a, p)
+    s = node_size_mm(a, p)
     if lat is None or (s is None and not ene):
         return None
-    sz = f", {_fmt(s)} cm" if s is not None else ""
+    sz = f", {_fmt(s)} mm" if s is not None else ""
     if ene:
-        if n == 1 and lat == "ipsilateral" and s is not None and s <= 3:
-            return "pN2a", f"Jedan ipsilateralni čvor ≤ 3 cm sa ENE{sz}"
-        return "pN3b", "ENE (osim jednog ipsilateralnog čvora ≤ 3 cm)"
-    if s is not None and s > 6:
-        return "pN3a", f"Metastaza > 6 cm bez ENE{sz}"
+        if n == 1 and lat == "ipsilateral" and s is not None and s <= 30:
+            return "pN2a", f"Jedan ipsilateralni čvor ≤ 30 mm sa ENE{sz}"
+        return "pN3b", "ENE (osim jednog ipsilateralnog čvora ≤ 30 mm)"
+    if s is not None and s > 60:
+        return "pN3a", f"Metastaza > 60 mm bez ENE{sz}"
     if lat in ("contralateral", "bilateral"):
-        return "pN2c", f"Kontralateralni / bilateralni čvorovi ≤ 6 cm bez ENE{sz}"
+        return "pN2c", f"Kontralateralni / bilateralni čvorovi ≤ 60 mm bez ENE{sz}"
     if n > 1:
-        return "pN2b", f"Multipli ipsilateralni čvorovi ≤ 6 cm bez ENE{sz}"
+        return "pN2b", f"Multipli ipsilateralni čvorovi ≤ 60 mm bez ENE{sz}"
     if s is None:
         return None
-    return ("pN1" if s <= 3 else "pN2a"), f"Jedan ipsilateralni čvor bez ENE{sz}"
+    return ("pN1" if s <= 30 else "pN2a"), f"Jedan ipsilateralni čvor bez ENE{sz}"
 
 
 def hpv_oro_pn(a, p):
@@ -1412,36 +1410,36 @@ def nasopharynx_pn(a, p):
         return None
     if n == 0:
         return "pN0", "Broj limfnih čvorova sa tumorom: 0"
-    s = node_size_cm(a, p)
-    if (s is not None and s > 6) or "level_iv" in _sel(a, "nodal_site_with_tumor"):
-        return "pN3", "Metastaza > 6 cm ili ispod donje ivice krikoidne hrskavice (nivo IV)"
+    s = node_size_mm(a, p)
+    if (s is not None and s > 60) or "level_iv" in _sel(a, "nodal_site_with_tumor"):
+        return "pN3", "Metastaza > 60 mm ili ispod donje ivice krikoidne hrskavice (nivo IV)"
     lat = _one(a, "laterality_of_lymph_node_with_tumor")
     if lat == "bilateral":
-        return "pN2", "Bilateralni cervikalni čvorovi ≤ 6 cm"
+        return "pN2", "Bilateralni cervikalni čvorovi ≤ 60 mm"
     if lat in ("ipsilateral", "contralateral") and s is not None:
-        return "pN1", "Unilateralni cervikalni čvorovi ≤ 6 cm"
+        return "pN1", "Unilateralni cervikalni čvorovi ≤ 60 mm"
     return None
 
 
 def oropharynx_pt(a, p):
-    s = size_cm(a, p)
+    s = size_mm(a, p)
     if s is None:
         return None
-    return _cuts(s, [(2, "pT1"), (4, "pT2"), (None, "pT3")]), \
-        f"Najveća dimenzija {_fmt(s)} cm (pT3 i kod širenja na lingvalnu površinu epiglotisa; pT4 posebno)"
+    return _cuts(s, [(20, "pT1"), (40, "pT2"), (None, "pT3")]), \
+        f"Najveća dimenzija {_fmt(s)} mm (pT3 i kod širenja na lingvalnu površinu epiglotisa; pT4 posebno)"
 
 
 def skin_hn_pt(a, p):
-    s = size_cm(a, p)
+    s = size_mm(a, p)
     d = num(a, p, "tumor_depth_of_invasion")
     if d is not None and d > 6:
         return "pT3", f"Dubina invazije {_fmt(d)} mm (> 6 mm)"
     if s is None:
         return None
-    if s > 4:
-        return "pT3", f"Najveća dimenzija {_fmt(s)} cm (> 4 cm)"
-    return ("pT1" if s <= 2 else "pT2"), \
-        f"Najveća dimenzija {_fmt(s)} cm (pT3 i kod PNI, minorne erozije kosti ili dubine > 6 mm)"
+    if s > 40:
+        return "pT3", f"Najveća dimenzija {_fmt(s)} mm (> 40 mm)"
+    return ("pT1" if s <= 20 else "pT2"), \
+        f"Najveća dimenzija {_fmt(s)} mm (pT3 i kod PNI, minorne erozije kosti ili dubine > 6 mm)"
 
 
 # ------------------------------------------------------------------ skin
@@ -1556,9 +1554,9 @@ def ovary_pn(a, p):
 def ovary_pt(a, p):
     foc = _one(a, "largest_extrapelvic_peritoneal_focus")
     if foc == "macroscopic_2":
-        return "pT3c", "Makroskopske ekstrapelvične peritonealne metastaze > 2 cm"
+        return "pT3c", "Makroskopske ekstrapelvične peritonealne metastaze > 20 mm"
     if foc == "macroscopic":
-        return "pT3b", "Makroskopske ekstrapelvične peritonealne metastaze ≤ 2 cm"
+        return "pT3b", "Makroskopske ekstrapelvične peritonealne metastaze ≤ 20 mm"
     if foc == "microscopic":
         return "pT3a", "Mikroskopsko ekstrapelvično peritonealno zahvatanje"
     org = _sel(a, "any_organ_not_selected_is_either_not_inv")
@@ -1595,12 +1593,12 @@ def vagina_pt(a, p):
         return "pT4", "Invazija sluznice bešike / rektuma ili širenje van male karlice"
     if ext & {"pelvic_sidewall", "vagina_lower_third"}:
         return "pT3", "Širenje do zida karlice i/ili donje trećine vagine"
-    s = size_cm(a, p)
+    s = size_mm(a, p)
     if "paravaginal_tissues" in ext:
-        return (("pT2a" if s <= 2 else "pT2b"), f"Paravaginalna tkiva, {_fmt(s)} cm") if s is not None else \
+        return (("pT2a" if s <= 20 else "pT2b"), f"Paravaginalna tkiva, {_fmt(s)} mm") if s is not None else \
             ("pT2", "Invazija paravaginalnih tkiva")
     if ext & {"confined_to_vaginal_wall_invol", "confined_to_vaginal_wall_invol_2"}:
-        return (("pT1a" if s <= 2 else "pT1b"), f"Ograničen na vaginu, {_fmt(s)} cm") if s is not None else \
+        return (("pT1a" if s <= 20 else "pT1b"), f"Ograničen na vaginu, {_fmt(s)} mm") if s is not None else \
             ("pT1", "Tumor ograničen na vaginu")
     return None
 
@@ -1696,10 +1694,10 @@ def retinoblastoma_pt(a, p):
 def bone_appendicular_pt(a, p):
     if _one(a, "multiple_sites") == "multifocal_tumor_discontinuous":
         return "pT3", "Diskontinuirani tumori na primarnom mestu kosti"
-    s = size_cm(a, p)
+    s = size_mm(a, p)
     if s is None:
         return None
-    return ("pT1" if s <= 8 else "pT2"), f"Najveća dimenzija {_fmt(s)} cm"
+    return ("pT1" if s <= 80 else "pT2"), f"Najveća dimenzija {_fmt(s)} mm"
 
 
 def bone_region(a, p):
@@ -1709,10 +1707,10 @@ def bone_region(a, p):
 
 
 def phyllodes_pt(a, p):
-    s = size_cm(a, p)
+    s = size_mm(a, p)
     if s is None:
         return None
-    return _cuts(s, [(5, "pT1"), (10, "pT2"), (15, "pT3"), (None, "pT4")]), f"Najveća dimenzija {_fmt(s * 10)} mm"
+    return _cuts(s, [(50, "pT1"), (100, "pT2"), (150, "pT3"), (None, "pT4")]), f"Najveća dimenzija {_fmt(s)} mm"
 
 
 def thyroid_pn(a, p):
@@ -1915,12 +1913,12 @@ def _crit_item(cid):
 
 def hypopharynx_pt(a, p):
     c = _crit("crit_hypopharynx", {i: k for i, _, k in CRIT["crit_hypopharynx"][1]})(a, p)
-    s = size_cm(a, p)
-    sc = None if s is None else ("pT1" if s <= 2 else "pT2" if s <= 4 else "pT3")
+    s = size_mm(a, p)
+    sc = None if s is None else ("pT1" if s <= 20 else "pT2" if s <= 40 else "pT3")
     code = _hi(c and c[0], sc)
     if not code:
         return None
-    why = ", ".join(x for x in ((c and "AJCC kriterijumi"), (s is not None and f"veličina {_fmt(s)} cm")) if x)
+    why = ", ".join(x for x in ((c and "AJCC kriterijumi"), (s is not None and f"veličina {_fmt(s)} mm")) if x)
     return code, f"Najviša kategorija: {why}"
 
 
@@ -1976,11 +1974,11 @@ def pelvis_pt(a, p):
         return None
     extra = "extraosseous" in f
     base = "pT1" if seg == "1" and not extra else "pT3" if seg == "2" and extra else "pT2"
-    s = size_cm(a, p)
+    s = size_mm(a, p)
     why = f"{seg} segment(a), {'sa' if extra else 'bez'} ekstraosealnog širenja"
     if s is None:
         return base, why
-    return base + ("a" if s <= 8 else "b"), why + f", {_fmt(s)} cm"
+    return base + ("a" if s <= 80 else "b"), why + f", {_fmt(s)} mm"
 
 
 _BONE_HIGH = ("osteogenic_tumors_low_grade_ce_2", "osteogenic_tumors_parosteal_os_2", "osteogenic_tumors_conventional",
@@ -2034,8 +2032,8 @@ def st_orbit_pt(a, p):
         return "pT3", "Invazija koštanih zidova orbite"
     if e != "none":
         return None
-    s = size_cm(a, p)
-    return None if s is None else (("pT1" if s <= 2 else "pT2"), f"{_fmt(s)} cm, bez invazije kostiju i bulbusa")
+    s = size_mm(a, p)
+    return None if s is None else (("pT1" if s <= 20 else "pT2"), f"{_fmt(s)} mm, bez invazije kostiju i bulbusa")
 
 
 _YESNO = _opts([("no", "Ne"), ("yes", "Da")])
@@ -2344,7 +2342,7 @@ THYMUS_V9 = [("pericardium", "pT2"), ("lung_involved", "pT2"), ("phrenic_nerve",
 
 
 def thymus_pt_v9(a, p):
-    """AJCC Version 9 (used by CAP Thymus 5.0): T1a ≤ 5 cm / T1b > 5 cm irrespective of mediastinal pleura;
+    """AJCC Version 9 (used by CAP Thymus 5.0): T1a ≤ 50 mm / T1b > 50 mm irrespective of mediastinal pleura;
     pericardium, lung or phrenic nerve = T2."""
     r = pt_ranked("site_involved_by_direct_tumor_invasion", THYMUS_V9)(a, p)
     if r:
@@ -2352,10 +2350,10 @@ def thymus_pt_v9(a, p):
     sites = _sel(a, "site_involved_by_direct_tumor_invasion")
     if not sites or not sites <= {"tumor_limited_to_the_thymus", "mediastinal_fat", "mediastinal_pleura"}:
         return None
-    s = size_cm(a, p)
+    s = size_mm(a, p)
     if s is None:
         return "pT1", "Ograničen na timus / medijastinalnu mast ili pleuru (AJCC verzija 9)"
-    return ("pT1a" if s <= 5 else "pT1b"), f"{_fmt(s)} cm, bez invazije perikarda, pluća, freničnog nerva " \
+    return ("pT1a" if s <= 50 else "pT1b"), f"{_fmt(s)} mm, bez invazije perikarda, pluća, freničnog nerva " \
                                            "(AJCC verzija 9: veličina, bez obzira na medijastinalnu pleuru)"
 
 

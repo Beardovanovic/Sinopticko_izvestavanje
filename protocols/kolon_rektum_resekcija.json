@@ -16,7 +16,7 @@
     },
     "B": {
       "title": "Anatomska lokalizacija",
-      "text": "- Protokol obuhvata karcinome kolona i rektuma; ne odnosi se na karcinome apendiksa i neuroendokrine neoplazme niskog gradusa.\n- Desni kolon: cekum i ascendentni kolon; levi kolon: descendentni i sigmoidni kolon.\n- Tumor koji zahvata dva segmenta pripisuje se pretežno zahvaćenom; pri jednakom zahvatanju – „preklapajuća” lezija.\n- Tumor je **rektalni** ako mu je donja ivica < 16 cm od analne ivice ili ako se bilo koji deo nalazi u području snabdevanja gornjom rektalnom arterijom. „Rektosigmoidni” koristiti kada se rektum i sigmoid ne mogu razgraničiti.\n- Prelaz sigmoida u rektum obeležava spajanje tenija; rektum se završava u nivou anorektalnog prstena.\n- Prednja peritonealna refleksija je na granici srednje i donje trećine rektuma (lateralna je više, zadnja još više).\n- Tumori **ispod prednje refleksije** imaju cirkumferentnu (360°) radijalnu marginu; tumori iznad nje mogu imati radijalnu marginu, serozu ili oboje. Uz položaj prema refleksiji poželjno je navesti da li je tumor prednji, bočni ili zadnji."
+      "text": "- Protokol obuhvata karcinome kolona i rektuma; ne odnosi se na karcinome apendiksa i neuroendokrine neoplazme niskog gradusa.\n- Desni kolon: cekum i ascendentni kolon; levi kolon: descendentni i sigmoidni kolon.\n- Tumor koji zahvata dva segmenta pripisuje se pretežno zahvaćenom; pri jednakom zahvatanju – „preklapajuća” lezija.\n- Tumor je **rektalni** ako mu je donja ivica < 160 mm od analne ivice ili ako se bilo koji deo nalazi u području snabdevanja gornjom rektalnom arterijom. „Rektosigmoidni” koristiti kada se rektum i sigmoid ne mogu razgraničiti.\n- Prelaz sigmoida u rektum obeležava spajanje tenija; rektum se završava u nivou anorektalnog prstena.\n- Prednja peritonealna refleksija je na granici srednje i donje trećine rektuma (lateralna je više, zadnja još više).\n- Tumori **ispod prednje refleksije** imaju cirkumferentnu (360°) radijalnu marginu; tumori iznad nje mogu imati radijalnu marginu, serozu ili oboje. Uz položaj prema refleksiji poželjno je navesti da li je tumor prednji, bočni ili zadnji."
     },
     "C": {
       "title": "Histološki tip",
@@ -52,7 +52,7 @@
     },
     "K": {
       "title": "Margine",
-      "text": "- Pre obeležavanja tušem pregledati serozu (naboranost i drugi znaci zahvatanja); seroza **nije hirurška margina**. Obeležene margine navesti u makroskopskom opisu.\n- **Radijalnu marginu** procenjivati gde god segment nije potpuno pokriven peritoneumom – to je adventicijalna margina mekog tkiva najbliža najdubljem delu tumora; u donjem rektumu je cirkumferentna.\n- Radijalna margina je **pozitivna ako je tumor ≤ 1 mm** od obeležene neperitonealizovane površine, negativna ako je > 1 mm.\n- Za intranodalni ili intravaskularni tumor ≤ 1 mm od radijalne margine podaci su ograničeni; lokalni recidiv možda je sličan kao kod negativne margine.\n- Proksimalna i distalna margina uzorkuju se longitudinalnim (normalnim na marginu) ili „en face” presecima.\n- Distalna margina od **2 cm** smatra se adekvatnom kod niske prednje resekcije (kod T1 i T2 može biti dovoljan 1 cm).\n- Kod karcinoma u kolitisu margine procenjivati i na displaziju i aktivnu inflamaciju.\n- Proksimalna, distalna i radijalna/mezenterična margina moraju se navesti za sve resekcije."
+      "text": "- Pre obeležavanja tušem pregledati serozu (naboranost i drugi znaci zahvatanja); seroza **nije hirurška margina**. Obeležene margine navesti u makroskopskom opisu.\n- **Radijalnu marginu** procenjivati gde god segment nije potpuno pokriven peritoneumom – to je adventicijalna margina mekog tkiva najbliža najdubljem delu tumora; u donjem rektumu je cirkumferentna.\n- Radijalna margina je **pozitivna ako je tumor ≤ 1 mm** od obeležene neperitonealizovane površine, negativna ako je > 1 mm.\n- Za intranodalni ili intravaskularni tumor ≤ 1 mm od radijalne margine podaci su ograničeni; lokalni recidiv možda je sličan kao kod negativne margine.\n- Proksimalna i distalna margina uzorkuju se longitudinalnim (normalnim na marginu) ili „en face” presecima.\n- Distalna margina od **20 mm** smatra se adekvatnom kod niske prednje resekcije (kod T1 i T2 može biti dovoljan 10 mm).\n- Kod karcinoma u kolitisu margine procenjivati i na displaziju i aktivnu inflamaciju.\n- Proksimalna, distalna i radijalna/mezenterična margina moraju se navesti za sve resekcije."
     },
     "L": {
       "title": "Tumorski depoziti",
@@ -143,11 +143,11 @@
           {"id": "na", "label": "Nije primenljivo"}
         ]},
         {"id": "tumor_size", "label": "Veličina tumora", "type": "choice", "required": true, "options": [
-          {"id": "exact", "label": "Najveća dimenzija", "input": "number", "unit": "cm"},
+          {"id": "exact", "label": "Najveća dimenzija", "input": "number", "unit": "mm"},
           {"id": "cnd", "label": "Ne može se odrediti (objasniti)", "input": "text"}
         ]},
         {"id": "tumor_size_additional", "label": "Dodatne dimenzije tumora", "type": "text",
-         "hint": "Npr. 3,2 x 2,5 cm", "show_if": {"item": "tumor_size", "in": ["exact"]}},
+         "hint": "Npr. 32 x 25 mm", "show_if": {"item": "tumor_size", "in": ["exact"]}},
         {"id": "multiple_primary", "label": "Multipla primarna mesta", "type": "choice", "options": [
           {"id": "na", "label": "Nije primenljivo"},
           {"id": "present", "label": "Prisutna (navesti; za svako primarno mesto popuniti poseban protokol)", "input": "text"}

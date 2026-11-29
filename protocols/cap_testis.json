@@ -235,10 +235,10 @@
      "options": [
       {
        "id": "greatest_dimension_of_main_tum",
-       "label": "Najveća dimenzija glavne tumorske mase u centimetrima (cm)",
-       "label_en": "Greatest dimension of main tumor mass in Centimeters (cm)",
+       "label": "Najveća dimenzija glavne tumorske mase u milimetrima (mm)",
+       "label_en": "Greatest dimension of main tumor mass in Millimeters (mm)",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "cannot_be_determined",
@@ -250,8 +250,8 @@
     },
     {
      "id": "additional_dimension_of_main_tumor_mass",
-     "label": "Dodatna dimenzija glavne tumorske mase u centimetrima (cm)",
-     "label_en": "Additional Dimension of Main Tumor Mass in Centimeters (cm)",
+     "label": "Dodatna dimenzija glavne tumorske mase u milimetrima (mm)",
+     "label_en": "Additional Dimension of Main Tumor Mass in Millimeters (mm)",
      "type": "text",
      "required": false,
      "show_if": {
@@ -270,8 +270,8 @@
     },
     {
      "id": "greatest_dimension_of_additional_tumor_n",
-     "label": "Najveća dimenzija dodatnog tumorskog čvora u centimetrima (cm)",
-     "label_en": "Greatest Dimension of Additional Tumor Nodule in Centimeters (cm)",
+     "label": "Najveća dimenzija dodatnog tumorskog čvora u milimetrima (mm)",
+     "label_en": "Greatest Dimension of Additional Tumor Nodule in Millimeters (mm)",
      "type": "choice",
      "required": true,
      "options": [
@@ -282,10 +282,10 @@
       },
       {
        "id": "specify_in_centimeters",
-       "label": "Navesti u centimetrima (cm)",
-       "label_en": "Specify in Centimeters (cm)",
+       "label": "Navesti u milimetrima (mm)",
+       "label_en": "Specify in Millimeters (mm)",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "cannot_be_determined",
@@ -943,8 +943,8 @@
     },
     {
      "id": "specify_in_centimeters",
-     "label": "Navesti u centimetrima (cm)",
-     "label_en": "Specify in Centimeters (cm)",
+     "label": "Navesti u milimetrima (mm)",
+     "label_en": "Specify in Millimeters (mm)",
      "type": "choice",
      "required": true,
      "show_if": {
@@ -959,28 +959,28 @@
        "label": "Tačna veličina",
        "label_en": "Exact size",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "at_least",
        "label": "Najmanje (navesti)",
        "label_en": "At least (specify)",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "greater_than",
        "label": "Veće od",
        "label_en": "Greater than",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "less_than",
        "label": "Manje od",
        "label_en": "Less than",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "other",
@@ -1080,8 +1080,8 @@
     },
     {
      "id": "specify_in_centimeters_2",
-     "label": "Navesti u centimetrima (cm)",
-     "label_en": "Specify in Centimeters (cm)",
+     "label": "Navesti u milimetrima (mm)",
+     "label_en": "Specify in Millimeters (mm)",
      "type": "choice",
      "required": true,
      "show_if": {
@@ -1096,28 +1096,28 @@
        "label": "Tačna veličina",
        "label_en": "Exact size",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "at_least",
        "label": "Najmanje (navesti)",
        "label_en": "At least (specify)",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "greater_than",
        "label": "Veće od",
        "label_en": "Greater than",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "less_than",
        "label": "Manje od",
        "label_en": "Less than",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "other",
@@ -1480,14 +1480,14 @@
       },
       {
        "id": "pt1a_tumor_smaller_than_3_cm_i",
-       "label": "pT1a: tumor manji od 3 cm",
-       "label_en": "pT1a: Tumor smaller than 3 cm in size",
+       "label": "pT1a: tumor manji od 30 mm",
+       "label_en": "pT1a: Tumor smaller than 30 mm in size",
        "code": "pT1a"
       },
       {
        "id": "pt1b_tumor_3_cm_or_larger_in_s",
-       "label": "pT1b: tumor 3 cm ili veći",
-       "label_en": "pT1b: Tumor 3 cm or larger in size",
+       "label": "pT1b: tumor 30 mm ili veći",
+       "label_en": "pT1b: Tumor 30 mm or larger in size",
        "code": "pT1b"
       },
       {
@@ -1563,20 +1563,20 @@
       },
       {
        "id": "pn1_metastasis_with_a_lymph_no",
-       "label": "pN1: metastaza sa masom limfnog čvora 2 cm ili manjom u najvećoj dimenziji i najviše pet pozitivnih čvorova, nijedan veći od 2 cm u najvećoj dimenziji",
-       "label_en": "pN1: Metastasis with a lymph node mass 2 cm or smaller in greatest dimension and less than or equal to five nodes positive, none larger than 2 cm in greatest dimension",
+       "label": "pN1: metastaza sa masom limfnog čvora 20 mm ili manjom u najvećoj dimenziji i najviše pet pozitivnih čvorova, nijedan veći od 20 mm u najvećoj dimenziji",
+       "label_en": "pN1: Metastasis with a lymph node mass 20 mm or smaller in greatest dimension and less than or equal to five nodes positive, none larger than 20 mm in greatest dimension",
        "code": "pN1"
       },
       {
        "id": "pn2_metastasis_with_a_lymph_no",
-       "label": "pN2: metastaza sa masom limfnog čvora većom od 2 cm, ali ne većom od 5 cm u najvećoj dimenziji; ili više od pet pozitivnih čvorova, nijedan veći od 5 cm; ili dokaz ekstranodalnog širenja tumora",
-       "label_en": "pN2: Metastasis with a lymph node mass larger than 2 cm but not larger than 5 cm in greatest dimension; or more than five nodes positive, none larger than 5 cm; or evidence of extranodal extension of tumor",
+       "label": "pN2: metastaza sa masom limfnog čvora većom od 20 mm, ali ne većom od 50 mm u najvećoj dimenziji; ili više od pet pozitivnih čvorova, nijedan veći od 50 mm; ili dokaz ekstranodalnog širenja tumora",
+       "label_en": "pN2: Metastasis with a lymph node mass larger than 20 mm but not larger than 50 mm in greatest dimension; or more than five nodes positive, none larger than 50 mm; or evidence of extranodal extension of tumor",
        "code": "pN2"
       },
       {
        "id": "pn3_metastasis_with_a_lymph_no",
-       "label": "pN3: metastaza sa masom limfnog čvora većom od 5 cm u najvećoj dimenziji",
-       "label_en": "pN3: Metastasis with a lymph node mass larger than 5 cm in greatest dimension",
+       "label": "pN3: metastaza sa masom limfnog čvora većom od 50 mm u najvećoj dimenziji",
+       "label_en": "pN3: Metastasis with a lymph node mass larger than 50 mm in greatest dimension",
        "code": "pN3"
       }
      ]

@@ -2900,8 +2900,8 @@
     },
     {
      "id": "size_in_centimeters",
-     "label": "Veličina u centimetrima (cm)",
-     "label_en": "Size in Centimeters (cm)",
+     "label": "Veličina u milimetrima (mm)",
+     "label_en": "Size in Millimeters (mm)",
      "type": "number",
      "required": false,
      "show_if": {
@@ -2910,7 +2910,7 @@
        "vegetations"
       ]
      },
-     "unit": "cm"
+     "unit": "mm"
     },
     {
      "id": "chordae_tendinae",
@@ -2965,10 +2965,10 @@
       },
       {
        "id": "tricuspid_valve_circumference",
-       "label": "Obim trikuspidnog zaliska u centimetrima (cm)",
-       "label_en": "Tricuspid valve circumference in Centimeters (cm)",
+       "label": "Obim trikuspidnog zaliska u milimetrima (mm)",
+       "label_en": "Tricuspid valve circumference in Millimeters (mm)",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "other",
@@ -3050,8 +3050,8 @@
     },
     {
      "id": "size_in_centimeters_2",
-     "label": "Veličina u centimetrima (cm)",
-     "label_en": "Size in Centimeters (cm)",
+     "label": "Veličina u milimetrima (mm)",
+     "label_en": "Size in Millimeters (mm)",
      "type": "number",
      "required": false,
      "show_if": {
@@ -3060,7 +3060,7 @@
        "vegetations"
       ]
      },
-     "unit": "cm"
+     "unit": "mm"
     },
     {
      "id": "annulus_2",
@@ -3076,10 +3076,10 @@
       },
       {
        "id": "pulmonic_valve_circumference_i",
-       "label": "Obim pulmonalnog zaliska u centimetrima (cm)",
-       "label_en": "Pulmonic valve circumference in Centimeters (cm)",
+       "label": "Obim pulmonalnog zaliska u milimetrima (mm)",
+       "label_en": "Pulmonic valve circumference in Millimeters (mm)",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "other",
@@ -3155,8 +3155,8 @@
     },
     {
      "id": "size_in_centimeters_3",
-     "label": "Veličina u centimetrima (cm)",
-     "label_en": "Size in Centimeters (cm)",
+     "label": "Veličina u milimetrima (mm)",
+     "label_en": "Size in Millimeters (mm)",
      "type": "number",
      "required": false,
      "show_if": {
@@ -3165,7 +3165,7 @@
        "vegetations"
       ]
      },
-     "unit": "cm"
+     "unit": "mm"
     },
     {
      "id": "chordae_tendinae_2",
@@ -3220,10 +3220,10 @@
       },
       {
        "id": "mitral_valve_circumference_in",
-       "label": "Obim mitralnog zaliska u centimetrima (cm)",
-       "label_en": "Mitral valve circumference in Centimeters (cm)",
+       "label": "Obim mitralnog zaliska u milimetrima (mm)",
+       "label_en": "Mitral valve circumference in Millimeters (mm)",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "other",
@@ -3305,8 +3305,8 @@
     },
     {
      "id": "size_in_centimeters_4",
-     "label": "Veličina u centimetrima (cm)",
-     "label_en": "Size in Centimeters (cm)",
+     "label": "Veličina u milimetrima (mm)",
+     "label_en": "Size in Millimeters (mm)",
      "type": "number",
      "required": false,
      "show_if": {
@@ -3315,7 +3315,7 @@
        "vegetations"
       ]
      },
-     "unit": "cm"
+     "unit": "mm"
     },
     {
      "id": "annulus_4",
@@ -3331,10 +3331,10 @@
       },
       {
        "id": "aortic_valve_circumference_in",
-       "label": "Obim aortnog zaliska u centimetrima (cm)",
-       "label_en": "Aortic valve circumference in Centimeters (cm)",
+       "label": "Obim aortnog zaliska u milimetrima (mm)",
+       "label_en": "Aortic valve circumference in Millimeters (mm)",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "other",
@@ -3382,10 +3382,10 @@
       },
       {
        "id": "discoloration_size_in_centimet",
-       "label": "Prebojenost – veličina u centimetrima (cm)",
-       "label_en": "Discoloration – size in Centimeters (cm)",
+       "label": "Prebojenost – veličina u milimetrima (mm)",
+       "label_en": "Discoloration – size in Millimeters (mm)",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "hemorrhage",
@@ -3406,10 +3406,10 @@
       },
       {
        "id": "hemorrhage_size_in_centimeters",
-       "label": "Krvarenje – veličina u centimetrima (cm)",
-       "label_en": "Hemorrhage – size in Centimeters (cm)",
+       "label": "Krvarenje – veličina u milimetrima (mm)",
+       "label_en": "Hemorrhage – size in Millimeters (mm)",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "fibrosis",
@@ -3430,10 +3430,10 @@
       },
       {
        "id": "fibrosis_size",
-       "label": "Fibroza – veličina (centimetri)",
-       "label_en": "Fibrosis – size (Centimeters)",
+       "label": "Fibroza – veličina (milimetri)",
+       "label_en": "Fibrosis – size (Millimeters)",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "other",
@@ -3484,29 +3484,29 @@
     },
     {
      "id": "left_ventricular_free_wall_in_centimeter",
-     "label": "Slobodni zid leve komore u centimetrima (cm)",
-     "label_en": "Left Ventricular Free Wall in Centimeters (cm)",
+     "label": "Slobodni zid leve komore u milimetrima (mm)",
+     "label_en": "Left Ventricular Free Wall in Millimeters (mm)",
      "type": "number",
      "required": true,
-     "unit": "cm",
+     "unit": "mm",
      "hint": "obavezno samo ako je primenljivo"
     },
     {
      "id": "right_ventricular_ventricular_free_wall",
-     "label": "Slobodni zid desne komore u centimetrima (cm)",
-     "label_en": "Right Ventricular Ventricular Free Wall in Centimeters (cm)",
+     "label": "Slobodni zid desne komore u milimetrima (mm)",
+     "label_en": "Right Ventricular Ventricular Free Wall in Millimeters (mm)",
      "type": "number",
      "required": true,
-     "unit": "cm",
+     "unit": "mm",
      "hint": "obavezno samo ako je primenljivo"
     },
     {
      "id": "intraventricular_septum_in_centimeters",
-     "label": "Interventrikularni septum u centimetrima (cm)",
-     "label_en": "Intraventricular Septum in Centimeters (cm)",
+     "label": "Interventrikularni septum u milimetrima (mm)",
+     "label_en": "Intraventricular Septum in Millimeters (mm)",
      "type": "number",
      "required": true,
-     "unit": "cm",
+     "unit": "mm",
      "hint": "obavezno samo ako je primenljivo"
     },
     {
@@ -5115,11 +5115,11 @@
     },
     {
      "id": "right_kidney_cortex_thickness_in_centime",
-     "label": "Debljina korteksa desnog bubrega u centimetrima (cm)",
-     "label_en": "Right Kidney Cortex Thickness in Centimeters (cm)",
+     "label": "Debljina korteksa desnog bubrega u milimetrima (mm)",
+     "label_en": "Right Kidney Cortex Thickness in Millimeters (mm)",
      "type": "number",
      "required": true,
-     "unit": "cm",
+     "unit": "mm",
      "hint": "obavezno samo ako je primenljivo"
     },
     {
@@ -5364,11 +5364,11 @@
     },
     {
      "id": "left_kidney_cortex_thickness_in_centimet",
-     "label": "Debljina korteksa levog bubrega u centimetrima (cm)",
-     "label_en": "Left Kidney Cortex Thickness in Centimeters (cm)",
+     "label": "Debljina korteksa levog bubrega u milimetrima (mm)",
+     "label_en": "Left Kidney Cortex Thickness in Millimeters (mm)",
      "type": "number",
      "required": true,
-     "unit": "cm",
+     "unit": "mm",
      "hint": "obavezno samo ako je primenljivo"
     },
     {

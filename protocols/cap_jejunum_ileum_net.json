@@ -265,10 +265,10 @@
      "options": [
       {
        "id": "greatest_dimension_in_centimet",
-       "label": "Najveća dimenzija u centimetrima (cm)",
-       "label_en": "Greatest dimension in Centimeters (cm)",
+       "label": "Najveća dimenzija u milimetrima (mm)",
+       "label_en": "Greatest dimension in Millimeters (mm)",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "cannot_be_determined",
@@ -280,8 +280,8 @@
     },
     {
      "id": "additional_dimension_in_centimeters",
-     "label": "Dodatna dimenzija u centimetrima (cm)",
-     "label_en": "Additional Dimension in Centimeters (cm)",
+     "label": "Dodatna dimenzija u milimetrima (mm)",
+     "label_en": "Additional Dimension in Millimeters (mm)",
      "type": "text",
      "required": false,
      "show_if": {
@@ -452,8 +452,8 @@
     },
     {
      "id": "large_mesenteric_masses",
-     "label": "Velike mezenterične mase (veće od 2 cm)",
-     "label_en": "Large Mesenteric Masses (greater than 2 cm)",
+     "label": "Velike mezenterične mase (veće od 20 mm)",
+     "label_en": "Large Mesenteric Masses (greater than 20 mm)",
      "type": "choice",
      "required": true,
      "note": "G",
@@ -624,8 +624,8 @@
     },
     {
      "id": "specify_in_centimeters",
-     "label": "Navesti u centimetrima (cm)",
-     "label_en": "Specify in Centimeters (cm)",
+     "label": "Navesti u milimetrima (mm)",
+     "label_en": "Specify in Millimeters (mm)",
      "type": "choice",
      "required": true,
      "show_if": {
@@ -637,15 +637,15 @@
      "options": [
       {
        "id": "exact_distance_in_cm",
-       "label": "Tačna udaljenost u cm",
-       "label_en": "Exact distance in cm",
+       "label": "Tačna udaljenost u mm",
+       "label_en": "Exact distance in mm",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "greater_than_1_cm",
-       "label": "Veće od 1 cm",
-       "label_en": "Greater than 1 cm"
+       "label": "Veće od 10 mm",
+       "label_en": "Greater than 10 mm"
       }
      ]
     },
@@ -1012,14 +1012,14 @@
       },
       {
        "id": "pt1_tumor_invades_mucosa_or_su",
-       "label": "pT1: tumor invadira sluznicu ili submukozu i 1 cm je ili manji u najvećoj dimenziji",
-       "label_en": "pT1: Tumor invades mucosa or submucosa, and is less than or equal to 1 cm in greatest dimension",
+       "label": "pT1: tumor invadira sluznicu ili submukozu i 10 mm je ili manji u najvećoj dimenziji",
+       "label_en": "pT1: Tumor invades mucosa or submucosa, and is less than or equal to 10 mm in greatest dimension",
        "code": "pT1"
       },
       {
        "id": "pt2_tumor_invades_muscularis_p",
-       "label": "pT2: tumor invadira muscularis propriju ili je veći od 1 cm u najvećoj dimenziji",
-       "label_en": "pT2: Tumor invades muscularis propria or greater than 1 cm in greatest dimension",
+       "label": "pT2: tumor invadira muscularis propriju ili je veći od 10 mm u najvećoj dimenziji",
+       "label_en": "pT2: Tumor invades muscularis propria or greater than 10 mm in greatest dimension",
        "code": "pT2"
       },
       {
@@ -1089,8 +1089,8 @@
       },
       {
        "id": "pn2_tumor_involvement_of_large",
-       "label": "pN2: zahvatanje velikih mezenteričnih masa (većih od 2 cm) i/ili opsežni nodalni depoziti (12 ili više), naročito oni koji obuhvataju gornje mezenterične krvne sudove",
-       "label_en": "pN2: Tumor involvement of large mesenteric masses (greater than 2 cm) and / or extensive nodal deposits (12 or greater), especially those that encase the superior mesenteric vessels",
+       "label": "pN2: zahvatanje velikih mezenteričnih masa (većih od 20 mm) i/ili opsežni nodalni depoziti (12 ili više), naročito oni koji obuhvataju gornje mezenterične krvne sudove",
+       "label_en": "pN2: Tumor involvement of large mesenteric masses (greater than 20 mm) and / or extensive nodal deposits (12 or greater), especially those that encase the superior mesenteric vessels",
        "code": "pN2"
       }
      ]
@@ -1160,8 +1160,8 @@
       },
       {
        "id": "mesenteric_tumor_deposit_less",
-       "label": "Mezenterični tumorski depozit(i) 2 cm ili manji",
-       "label_en": "Mesenteric tumor deposit(s) less than or equal to 2 cm"
+       "label": "Mezenterični tumorski depozit(i) 20 mm ili manji",
+       "label_en": "Mesenteric tumor deposit(s) less than or equal to 20 mm"
       },
       {
        "id": "intestinal_ischemia_necrosis",

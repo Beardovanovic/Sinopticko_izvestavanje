@@ -412,17 +412,17 @@
      "options": [
       {
        "id": "greatest_dimension_in_centimet",
-       "label": "Najveća dimenzija u centimetrima (cm) (kod više tumora navesti veličinu najvećeg)",
-       "label_en": "Greatest dimension in Centimeters (cm) (specify size of largest tumor if multiple tumors are present)",
+       "label": "Najveća dimenzija u milimetrima (mm) (kod više tumora navesti veličinu najvećeg)",
+       "label_en": "Greatest dimension in Millimeters (mm) (specify size of largest tumor if multiple tumors are present)",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       }
      ]
     },
     {
      "id": "additional_dimension_in_centimeters",
-     "label": "Dodatna dimenzija u centimetrima (cm)",
-     "label_en": "Additional Dimension in Centimeters (cm)",
+     "label": "Dodatna dimenzija u milimetrima (mm)",
+     "label_en": "Additional Dimension in Millimeters (mm)",
      "type": "choice",
      "required": false,
      "show_if": {
@@ -835,8 +835,8 @@
     },
     {
      "id": "specify_in_centimeters",
-     "label": "Navesti u centimetrima (cm)",
-     "label_en": "Specify in Centimeters (cm)",
+     "label": "Navesti u milimetrima (mm)",
+     "label_en": "Specify in Millimeters (mm)",
      "type": "choice",
      "required": true,
      "show_if": {
@@ -848,15 +848,15 @@
      "options": [
       {
        "id": "exact_distance_in_cm",
-       "label": "Tačna udaljenost u cm",
-       "label_en": "Exact distance in cm",
+       "label": "Tačna udaljenost u mm",
+       "label_en": "Exact distance in mm",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "greater_than_1_cm",
-       "label": "Veće od 1 cm",
-       "label_en": "Greater than 1 cm"
+       "label": "Veće od 10 mm",
+       "label_en": "Greater than 10 mm"
       }
      ]
     },
@@ -1241,20 +1241,20 @@
       },
       {
        "id": "pt1_tumor_limited_to_the_pancr",
-       "label": "pT1: tumor ograničen na pankreas, 2 cm ili manji u najvećoj dimenziji",
-       "label_en": "pT1: Tumor limited to the pancreas, less than or equal to 2 cm in greatest dimension",
+       "label": "pT1: tumor ograničen na pankreas, 20 mm ili manji u najvećoj dimenziji",
+       "label_en": "pT1: Tumor limited to the pancreas, less than or equal to 20 mm in greatest dimension",
        "code": "pT1"
       },
       {
        "id": "pt2_tumor_limited_to_the_pancr",
-       "label": "pT2: tumor ograničen na pankreas, veći od 2 cm, ali 4 cm ili manji u najvećoj dimenziji",
-       "label_en": "pT2: Tumor limited to the pancreas, greater than 2 cm but less than or equal to 4 cm in greatest dimension",
+       "label": "pT2: tumor ograničen na pankreas, veći od 20 mm, ali 40 mm ili manji u najvećoj dimenziji",
+       "label_en": "pT2: Tumor limited to the pancreas, greater than 20 mm but less than or equal to 40 mm in greatest dimension",
        "code": "pT2"
       },
       {
        "id": "pt3_tumor_limited_to_the_pancr",
-       "label": "pT3: tumor ograničen na pankreas, veći od 4 cm u najvećoj dimenziji; ili tumor invadira duodenum, Vaterovu ampulu ili holedohus",
-       "label_en": "pT3: Tumor limited to the pancreas, greater than 4 cm in greatest dimension; or tumor invading the duodenum, ampulla of Vater, or common bile duct",
+       "label": "pT3: tumor ograničen na pankreas, veći od 40 mm u najvećoj dimenziji; ili tumor invadira duodenum, Vaterovu ampulu ili holedohus",
+       "label_en": "pT3: Tumor limited to the pancreas, greater than 40 mm in greatest dimension; or tumor invading the duodenum, ampulla of Vater, or common bile duct",
        "code": "pT3"
       },
       {

@@ -206,17 +206,17 @@
      "options": [
       {
        "id": "greatest_gross_dimension_in_ce",
-       "label": "Najveća makroskopska dimenzija (ako postoji masa) u centimetrima (cm)",
-       "label_en": "Greatest gross dimension (if mass) in Centimeters (cm)",
+       "label": "Najveća makroskopska dimenzija (ako postoji masa) u milimetrima (mm)",
+       "label_en": "Greatest gross dimension (if mass) in Millimeters (mm)",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "greatest_microscopic_dimension",
-       "label": "Najveća mikroskopska dimenzija (ako nema mase) u centimetrima (cm)",
-       "label_en": "Greatest microscopic dimension (if no mass) in Centimeters (cm)",
+       "label": "Najveća mikroskopska dimenzija (ako nema mase) u milimetrima (mm)",
+       "label_en": "Greatest microscopic dimension (if no mass) in Millimeters (mm)",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "cannot_be_determined",
@@ -228,8 +228,8 @@
     },
     {
      "id": "additional_dimension_in_centimeters",
-     "label": "Dodatna dimenzija u centimetrima (cm)",
-     "label_en": "Additional Dimension in Centimeters (cm)",
+     "label": "Dodatna dimenzija u milimetrima (mm)",
+     "label_en": "Additional Dimension in Millimeters (mm)",
      "type": "text",
      "required": false,
      "show_if": {
@@ -241,8 +241,8 @@
     },
     {
      "id": "additional_dimension_in_centimeters_2",
-     "label": "Dodatna dimenzija u centimetrima (cm)",
-     "label_en": "Additional Dimension in Centimeters (cm)",
+     "label": "Dodatna dimenzija u milimetrima (mm)",
+     "label_en": "Additional Dimension in Millimeters (mm)",
      "type": "text",
      "required": false,
      "show_if": {

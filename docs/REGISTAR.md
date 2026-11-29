@@ -32,6 +32,11 @@ Electronic Reporting**, verzija 5.1 (januar 2024): HL7 v2.5.1 ORU^R01, profil `V
 3. **Način prenosa** (fajl, SFTP, HTTPS) i da li žele paket (BHS/BTS) ili pojedinačne poruke.
 4. **Jezik** pitanja i odgovora: srpski ili originalni CAP nazivi na engleskom.
 5. Probno slanje u režimu **T** dok registar ne potvrdi prijem.
+6. **Jedinice mera.** Od v0.57 Sinoptik sve dužine beleži u **milimetrima** (pitanje kaže „u milimetrima (mm)”,
+   OBX-5 je broj u mm; OBX-6 jedinica se ne šalje). CAP šabloni iste podatke (npr. najveća dimenzija tumora)
+   definišu u centimetrima, pa registar koji pitanja mapira prema CAP-u očekuje cm. Dogovoriti da li registar
+   prima mm (uz OBX-6 = `mm^millimeter^UCUM`) ili Sinoptik pri izvozu deli sa 10. Izuzetak: dužina tela i
+   telesne mere na obdukciji ostaju u cm.
 
 CAP eCP kodirani format (CKey identifikatori) nije podržan, jer protokoli u Sinoptiku nisu iz CAP eCC kataloga;
 CAP Synoptic Segmented je format koji Volume V predviđa upravo za takve šablone.

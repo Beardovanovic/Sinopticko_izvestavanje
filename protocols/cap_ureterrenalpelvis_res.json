@@ -119,10 +119,10 @@
      "options": [
       {
        "id": "greatest_dimension_in_centimet",
-       "label": "Najveća dimenzija u centimetrima (cm)",
-       "label_en": "Greatest dimension in Centimeters (cm)",
+       "label": "Najveća dimenzija u milimetrima (mm)",
+       "label_en": "Greatest dimension in Millimeters (mm)",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "cannot_be_determined",
@@ -134,8 +134,8 @@
     },
     {
      "id": "additional_dimension_in_centimeters",
-     "label": "Dodatna dimenzija u centimetrima (cm)",
-     "label_en": "Additional Dimension in Centimeters (cm)",
+     "label": "Dodatna dimenzija u milimetrima (mm)",
+     "label_en": "Additional Dimension in Millimeters (mm)",
      "type": "text",
      "required": false,
      "show_if": {
@@ -1130,8 +1130,8 @@
     },
     {
      "id": "specify_in_centimeters",
-     "label": "Navesti u centimetrima (cm)",
-     "label_en": "Specify in Centimeters (cm)",
+     "label": "Navesti u milimetrima (mm)",
+     "label_en": "Specify in Millimeters (mm)",
      "type": "choice",
      "required": true,
      "show_if": {
@@ -1146,28 +1146,28 @@
        "label": "Tačna veličina",
        "label_en": "Exact size",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "at_least",
        "label": "Najmanje (navesti)",
        "label_en": "At least (specify)",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "greater_than",
        "label": "Veće od",
        "label_en": "Greater than",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "less_than",
        "label": "Manje od",
        "label_en": "Less than",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "other",
@@ -1211,8 +1211,8 @@
     },
     {
      "id": "specify_in_centimeters_2",
-     "label": "Navesti u centimetrima (cm)",
-     "label_en": "Specify in Centimeters (cm)",
+     "label": "Navesti u milimetrima (mm)",
+     "label_en": "Specify in Millimeters (mm)",
      "type": "choice",
      "required": true,
      "show_if": {
@@ -1227,28 +1227,28 @@
        "label": "Tačna veličina",
        "label_en": "Exact size",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "at_least",
        "label": "Najmanje (navesti)",
        "label_en": "At least (specify)",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "greater_than",
        "label": "Veće od",
        "label_en": "Greater than",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "less_than",
        "label": "Manje od",
        "label_en": "Less than",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "other",
@@ -1524,14 +1524,14 @@
       },
       {
        "id": "pn1_metastasis_less_than_or_eq",
-       "label": "pN1: metastaza 2 cm ili manja u najvećoj dimenziji, u jednom limfnom čvoru",
-       "label_en": "pN1: Metastasis less than or equal to 2 cm in greatest dimension, in a single lymph node",
+       "label": "pN1: metastaza 20 mm ili manja u najvećoj dimenziji, u jednom limfnom čvoru",
+       "label_en": "pN1: Metastasis less than or equal to 20 mm in greatest dimension, in a single lymph node",
        "code": "pN1"
       },
       {
        "id": "pn2_metastasis_greater_than_2",
-       "label": "pN2: metastaza veća od 2 cm u jednom limfnom čvoru; ili u više limfnih čvorova",
-       "label_en": "pN2: Metastasis greater than 2 cm, in a single lymph node; or multiple lymph nodes",
+       "label": "pN2: metastaza veća od 20 mm u jednom limfnom čvoru; ili u više limfnih čvorova",
+       "label_en": "pN2: Metastasis greater than 20 mm, in a single lymph node; or multiple lymph nodes",
        "code": "pN2"
       }
      ]

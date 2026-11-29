@@ -191,10 +191,10 @@
      "options": [
       {
        "id": "greatest_dimension_in_centimet",
-       "label": "Najveća dimenzija u centimetrima (cm)",
-       "label_en": "Greatest dimension in Centimeters (cm)",
+       "label": "Najveća dimenzija u milimetrima (mm)",
+       "label_en": "Greatest dimension in Millimeters (mm)",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "cannot_be_determined",
@@ -808,8 +808,8 @@
     },
     {
      "id": "specify_in_centimeters",
-     "label": "Navesti u centimetrima (cm)",
-     "label_en": "Specify in Centimeters (cm)",
+     "label": "Navesti u milimetrima (mm)",
+     "label_en": "Specify in Millimeters (mm)",
      "type": "choice",
      "required": true,
      "show_if": {
@@ -824,28 +824,28 @@
        "label": "Tačna veličina",
        "label_en": "Exact size",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "at_least",
        "label": "Najmanje",
        "label_en": "At least",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "greater_than",
        "label": "Veće od",
        "label_en": "Greater than",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "less_than",
        "label": "Manje od",
        "label_en": "Less than",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "other",
@@ -1228,20 +1228,20 @@
       },
       {
        "id": "pn1_tumor_involvement_of_any_o",
-       "label": "pN1: zahvatanje bilo čega od sledećeg: jednostranih cervikalnih limfnih čvorova ili jednostranih ili obostranih retrofaringealnih limfnih čvorova; I sve od sledećeg: 6 cm ili manje u najvećoj dimenziji; iznad kaudalne ivice krikoidne hrskavice; bez uznapredovalog ekstranodalnog širenja",
-       "label_en": "pN1: Tumor involvement of any of the following: Unilateral cervical lymph node(s) or unilateral or bilateral retropharyngeal lymph node(s); AND all of the following: Less than or equal to 6 cm in greatest dimension; and above the caudal border of cricoid cartilage; and without advanced extranodal extension",
+       "label": "pN1: zahvatanje bilo čega od sledećeg: jednostranih cervikalnih limfnih čvorova ili jednostranih ili obostranih retrofaringealnih limfnih čvorova; I sve od sledećeg: 60 mm ili manje u najvećoj dimenziji; iznad kaudalne ivice krikoidne hrskavice; bez uznapredovalog ekstranodalnog širenja",
+       "label_en": "pN1: Tumor involvement of any of the following: Unilateral cervical lymph node(s) or unilateral or bilateral retropharyngeal lymph node(s); AND all of the following: Less than or equal to 60 mm in greatest dimension; and above the caudal border of cricoid cartilage; and without advanced extranodal extension",
        "code": "pN1"
       },
       {
        "id": "pn2_tumor_involvement_of_bilat",
-       "label": "pN2: zahvatanje obostranih cervikalnih limfnih čvorova I sve od sledećeg: 6 cm ili manje u najvećoj dimenziji; iznad kaudalne ivice krikoidne hrskavice; bez uznapredovalog ekstranodalnog širenja",
-       "label_en": "pN2: Tumor involvement of bilateral cervical lymph nodes AND all of the following: Less than or equal to 6 cm in greatest dimension; and above the caudal border of cricoid cartilage; and without advanced extranodal extension",
+       "label": "pN2: zahvatanje obostranih cervikalnih limfnih čvorova I sve od sledećeg: 60 mm ili manje u najvećoj dimenziji; iznad kaudalne ivice krikoidne hrskavice; bez uznapredovalog ekstranodalnog širenja",
+       "label_en": "pN2: Tumor involvement of bilateral cervical lymph nodes AND all of the following: Less than or equal to 60 mm in greatest dimension; and above the caudal border of cricoid cartilage; and without advanced extranodal extension",
        "code": "pN2"
       },
       {
        "id": "pn3_tumor_involvement_of_unila",
-       "label": "pN3: zahvatanje jednostranih ili obostranih cervikalnih limfnih čvorova; I bilo šta od sledećeg: više od 6 cm u najvećoj dimenziji; širenje ispod kaudalne ivice krikoidne hrskavice; uznapredovalo radiološko ekstranodalno širenje sa zahvatanjem susednih mišića, kože i/ili neurovaskularnog snopa",
-       "label_en": "pN3: Tumor involvement of unilateral or bilateral cervical lymph node(s); AND any of the following: Greater than 6 cm in greatest dimension; or extension below the caudal border of cricoid cartilage; or advanced radiologic extranodal extension with involvement of adjacent muscles, skin, and / or neurovascular bundle",
+       "label": "pN3: zahvatanje jednostranih ili obostranih cervikalnih limfnih čvorova; I bilo šta od sledećeg: više od 60 mm u najvećoj dimenziji; širenje ispod kaudalne ivice krikoidne hrskavice; uznapredovalo radiološko ekstranodalno širenje sa zahvatanjem susednih mišića, kože i/ili neurovaskularnog snopa",
+       "label_en": "pN3: Tumor involvement of unilateral or bilateral cervical lymph node(s); AND any of the following: Greater than 60 mm in greatest dimension; or extension below the caudal border of cricoid cartilage; or advanced radiologic extranodal extension with involvement of adjacent muscles, skin, and / or neurovascular bundle",
        "code": "pN3"
       }
      ]

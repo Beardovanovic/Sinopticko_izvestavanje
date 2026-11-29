@@ -200,10 +200,10 @@
      "options": [
       {
        "id": "greatest_dimension_in_centimet",
-       "label": "Najveća dimenzija u centimetrima (cm)",
-       "label_en": "Greatest dimension in Centimeters (cm)",
+       "label": "Najveća dimenzija u milimetrima (mm)",
+       "label_en": "Greatest dimension in Millimeters (mm)",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "cannot_be_determined",
@@ -215,8 +215,8 @@
     },
     {
      "id": "additional_dimension_in_centimeters",
-     "label": "Dodatna dimenzija u centimetrima (cm)",
-     "label_en": "Additional Dimension in Centimeters (cm)",
+     "label": "Dodatna dimenzija u milimetrima (mm)",
+     "label_en": "Additional Dimension in Millimeters (mm)",
      "type": "text",
      "required": false,
      "show_if": {
@@ -228,8 +228,8 @@
     },
     {
      "id": "additional_dimension_in_centimeters_2",
-     "label": "Dodatna dimenzija u centimetrima (cm)",
-     "label_en": "Additional Dimension in Centimeters (cm)",
+     "label": "Dodatna dimenzija u milimetrima (mm)",
+     "label_en": "Additional Dimension in Millimeters (mm)",
      "type": "text",
      "required": false,
      "show_if": {
@@ -481,8 +481,8 @@
     },
     {
      "id": "specify_in_centimeters",
-     "label": "Navesti u centimetrima (cm)",
-     "label_en": "Specify in Centimeters (cm)",
+     "label": "Navesti u milimetrima (mm)",
+     "label_en": "Specify in Millimeters (mm)",
      "type": "choice",
      "required": true,
      "show_if": {
@@ -497,33 +497,33 @@
        "label": "Tačna udaljenost",
        "label_en": "Exact distance",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "greater_than",
        "label": "Veće od",
        "label_en": "Greater than",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "at_least",
        "label": "Najmanje",
        "label_en": "At least",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "less_than",
        "label": "Manje od",
        "label_en": "Less than",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "less_than_1_cm",
-       "label": "Manje od 1 cm",
-       "label_en": "Less than 1 cm"
+       "label": "Manje od 10 mm",
+       "label_en": "Less than 10 mm"
       },
       {
        "id": "other",
@@ -893,13 +893,13 @@
       },
       {
        "id": "stage_ii_and_tumor_size_less_t",
-       "label": "Stadijum II (moraju biti ispunjeni svi uslovi: tumor zahvata nepovoljno mesto (mokraćna bešika / prostata, ekstremitet, parameningealno ili drugo mesto koje nije navedeno u stadijumu I), veličina tumora 5 cm ili manje, bez zahvatanja limfnih čvorova i bez udaljenih metastaza)",
-       "label_en": "Stage II (requires all of the following to be true: Tumor involves unfavorable site (i.e., bladder / prostate, extremity, parameningeal or other site not mentioned in stage I), and; Tumor size less than or equal to 5 cm, and; Tumor involvement of lymph nodes not identified, and; Tumor metastatic to distant site not identified)"
+       "label": "Stadijum II (moraju biti ispunjeni svi uslovi: tumor zahvata nepovoljno mesto (mokraćna bešika / prostata, ekstremitet, parameningealno ili drugo mesto koje nije navedeno u stadijumu I), veličina tumora 50 mm ili manje, bez zahvatanja limfnih čvorova i bez udaljenih metastaza)",
+       "label_en": "Stage II (requires all of the following to be true: Tumor involves unfavorable site (i.e., bladder / prostate, extremity, parameningeal or other site not mentioned in stage I), and; Tumor size less than or equal to 50 mm, and; Tumor involvement of lymph nodes not identified, and; Tumor metastatic to distant site not identified)"
       },
       {
        "id": "stage_iii",
-       "label": "Stadijum III (mora biti ispunjen jedan od uslova: tumor zahvata nepovoljno mesto, 5 cm ili manji je i zahvata regionalne limfne čvorove, bez udaljenih metastaza; ili tumor zahvata nepovoljno mesto i veći je od 5 cm, sa ili bez zahvatanja regionalnih limfnih čvorova, bez udaljenih metastaza)",
-       "label_en": "Stage III (requires that one of the following be true: Tumor involves unfavorable site, is less than or equal to 5 cm, and involves regional lymph nodes, but distant metastases are not identified, or; Tumor involves unfavorable site and is greater than 5 cm, with or without regional lymph node involvement, but distant metastases are not identified)"
+       "label": "Stadijum III (mora biti ispunjen jedan od uslova: tumor zahvata nepovoljno mesto, 50 mm ili manji je i zahvata regionalne limfne čvorove, bez udaljenih metastaza; ili tumor zahvata nepovoljno mesto i veći je od 50 mm, sa ili bez zahvatanja regionalnih limfnih čvorova, bez udaljenih metastaza)",
+       "label_en": "Stage III (requires that one of the following be true: Tumor involves unfavorable site, is less than or equal to 50 mm, and involves regional lymph nodes, but distant metastases are not identified, or; Tumor involves unfavorable site and is greater than 50 mm, with or without regional lymph node involvement, but distant metastases are not identified)"
       },
       {
        "id": "stage_iv",
@@ -923,13 +923,13 @@
      "options": [
       {
        "id": "tumor_involves_unfavorable_sit",
-       "label": "Tumor zahvata nepovoljno mesto, 5 cm ili manji je i zahvata regionalne limfne čvorove, bez udaljenih metastaza",
-       "label_en": "Tumor involves unfavorable site, is less than or equal to 5 cm, and involves regional lymph nodes, but distant metastases are not identified"
+       "label": "Tumor zahvata nepovoljno mesto, 50 mm ili manji je i zahvata regionalne limfne čvorove, bez udaljenih metastaza",
+       "label_en": "Tumor involves unfavorable site, is less than or equal to 50 mm, and involves regional lymph nodes, but distant metastases are not identified"
       },
       {
        "id": "tumor_involves_unfavorable_sit_2",
-       "label": "Tumor zahvata nepovoljno mesto i veći je od 5 cm, sa ili bez zahvatanja regionalnih limfnih čvorova, bez udaljenih metastaza",
-       "label_en": "Tumor involves unfavorable site and is greater than 5 cm, with or without regional lymph node involvement, but distant metastases are not identified"
+       "label": "Tumor zahvata nepovoljno mesto i veći je od 50 mm, sa ili bez zahvatanja regionalnih limfnih čvorova, bez udaljenih metastaza",
+       "label_en": "Tumor involves unfavorable site and is greater than 50 mm, with or without regional lymph node involvement, but distant metastases are not identified"
       }
      ]
     }

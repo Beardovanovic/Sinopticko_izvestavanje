@@ -116,6 +116,8 @@ def group_of(name: str) -> str:
 def _length_unit(it: Item, opt_id: str | None = None, opt_unit: str | None = None) -> str | None:
     if opt_unit:
         return opt_unit
+    if opt_id is None and it.unit:      # v0.57: the template's unit counts (ids still say "centimet" where CAP had cm)
+        return it.unit
     s = f"{opt_id or ''} {it.id} {it.label_en or ''} {it.unit or ''}".lower()
     if "millimet" in s or re.search(r"\(mm\)|\bmm\b", s):
         return "mm"

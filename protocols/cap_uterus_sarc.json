@@ -245,10 +245,10 @@
      "options": [
       {
        "id": "greatest_dimension_in_centimet",
-       "label": "Najveća dimenzija u centimetrima (cm)",
-       "label_en": "Greatest dimension in Centimeters (cm)",
+       "label": "Najveća dimenzija u milimetrima (mm)",
+       "label_en": "Greatest dimension in Millimeters (mm)",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "cannot_be_determined",
@@ -260,8 +260,8 @@
     },
     {
      "id": "additional_dimension_in_centimeters",
-     "label": "Dodatna dimenzija u centimetrima (cm)",
-     "label_en": "Additional Dimension in Centimeters (cm)",
+     "label": "Dodatna dimenzija u milimetrima (mm)",
+     "label_en": "Additional Dimension in Millimeters (mm)",
      "type": "text",
      "required": false,
      "show_if": {
@@ -1278,14 +1278,14 @@
       },
       {
        "id": "pt1a_tumor_5_cm_or_less_in_gre",
-       "label": "pT1a: tumor 5 cm ili manji u najvećoj dimenziji",
-       "label_en": "pT1a: Tumor 5 cm or less in greatest dimension",
+       "label": "pT1a: tumor 50 mm ili manji u najvećoj dimenziji",
+       "label_en": "pT1a: Tumor 50 mm or less in greatest dimension",
        "code": "pT1a"
       },
       {
        "id": "pt1b_tumor_more_than_5_cm",
-       "label": "pT1b: tumor veći od 5 cm",
-       "label_en": "pT1b: Tumor more than 5 cm",
+       "label": "pT1b: tumor veći od 50 mm",
+       "label_en": "pT1b: Tumor more than 50 mm",
        "code": "pT1b"
       },
       {
@@ -1512,13 +1512,13 @@
       },
       {
        "id": "ia_less_than_or_equal_to_5_cm",
-       "label": "IA: 5 cm ili manje",
-       "label_en": "IA: Less than or equal to 5 cm"
+       "label": "IA: 50 mm ili manje",
+       "label_en": "IA: Less than or equal to 50 mm"
       },
       {
        "id": "ib_more_than_5_cm",
-       "label": "IB: više od 5 cm",
-       "label_en": "IB: More than 5 cm"
+       "label": "IB: više od 50 mm",
+       "label_en": "IB: More than 50 mm"
       },
       {
        "id": "ii_tumor_extends_beyond_the_ut",

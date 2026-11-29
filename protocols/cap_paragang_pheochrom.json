@@ -129,10 +129,10 @@
      "options": [
       {
        "id": "greatest_dimension_of_tumor_si",
-       "label": "Najveća dimenzija tumora prema radiološkim nalazima u centimetrima (cm)",
-       "label_en": "Greatest dimension of tumor size from imaging studies in Centimeters (cm)",
+       "label": "Najveća dimenzija tumora prema radiološkim nalazima u milimetrima (mm)",
+       "label_en": "Greatest dimension of tumor size from imaging studies in Millimeters (mm)",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "other",
@@ -149,8 +149,8 @@
     },
     {
      "id": "additional_dimension_of_tumor_size_from",
-     "label": "Dodatna dimenzija tumora prema radiološkim nalazima u centimetrima (cm)",
-     "label_en": "Additional Dimension of Tumor Size from Imaging Studies in Centimeters (cm)",
+     "label": "Dodatna dimenzija tumora prema radiološkim nalazima u milimetrima (mm)",
+     "label_en": "Additional Dimension of Tumor Size from Imaging Studies in Millimeters (mm)",
      "type": "text",
      "required": false,
      "show_if": {
@@ -162,8 +162,8 @@
     },
     {
      "id": "cm",
-     "label": "cm",
-     "label_en": "cm",
+     "label": "mm",
+     "label_en": "mm",
      "type": "header",
      "required": true,
      "show_if": {
@@ -175,8 +175,8 @@
     },
     {
      "id": "greatest_dimension_of_second_dominant_tu",
-     "label": "Najveća dimenzija drugog dominantnog tumora prema radiološkim nalazima u centimetrima (cm)",
-     "label_en": "Greatest Dimension of Second Dominant Tumor from Imaging Studies in Centimeters (cm)",
+     "label": "Najveća dimenzija drugog dominantnog tumora prema radiološkim nalazima u milimetrima (mm)",
+     "label_en": "Greatest Dimension of Second Dominant Tumor from Imaging Studies in Millimeters (mm)",
      "type": "header",
      "required": true,
      "show_if": {
@@ -188,7 +188,7 @@
     },
     {
      "id": "item",
-     "label": "Najveća dimenzija drugog dominantnog tumora prema radiološkim nalazima u centimetrima (cm) (nastavak)",
+     "label": "Najveća dimenzija drugog dominantnog tumora prema radiološkim nalazima u milimetrima (mm) (nastavak)",
      "label_en": "",
      "type": "number",
      "required": true,
@@ -198,7 +198,7 @@
        "greatest_dimension_of_tumor_si"
       ]
      },
-     "unit": "cm",
+     "unit": "mm",
      "hint": "obavezno samo ako je multifokalno"
     }
    ],
@@ -362,10 +362,10 @@
      "options": [
       {
        "id": "greatest_dimension_in_centimet",
-       "label": "Najveća dimenzija u centimetrima (cm)",
-       "label_en": "Greatest dimension in Centimeters (cm)",
+       "label": "Najveća dimenzija u milimetrima (mm)",
+       "label_en": "Greatest dimension in Millimeters (mm)",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "other",
@@ -382,8 +382,8 @@
     },
     {
      "id": "additional_dimension_in_centimeters",
-     "label": "Dodatna dimenzija u centimetrima (cm)",
-     "label_en": "Additional Dimension in Centimeters (cm)",
+     "label": "Dodatna dimenzija u milimetrima (mm)",
+     "label_en": "Additional Dimension in Millimeters (mm)",
      "type": "text",
      "required": false,
      "show_if": {
@@ -395,8 +395,8 @@
     },
     {
      "id": "greatest_dimension_of_second_dominant_tu_2",
-     "label": "Najveća dimenzija drugog dominantnog tumora u centimetrima (cm)",
-     "label_en": "Greatest Dimension of Second Dominant Tumor in Centimeters (cm)",
+     "label": "Najveća dimenzija drugog dominantnog tumora u milimetrima (mm)",
+     "label_en": "Greatest Dimension of Second Dominant Tumor in Millimeters (mm)",
      "type": "number",
      "required": true,
      "show_if": {
@@ -405,7 +405,7 @@
        "greatest_dimension_in_centimet"
       ]
      },
-     "unit": "cm",
+     "unit": "mm",
      "hint": "obavezno samo ako je multifokalno"
     },
     {
@@ -428,7 +428,7 @@
       },
       {
        "id": "micro_pheochromocytoma",
-       "label": "Mikrofeohromocitom (nadbubrežni paragangliom manji od 1 cm)",
+       "label": "Mikrofeohromocitom (nadbubrežni paragangliom manji od 10 mm)",
        "label_en": "Micro-pheochromocytoma (subcentimeter adrenal paraganglioma)"
       },
       {
@@ -572,7 +572,7 @@
       },
       {
        "id": "micro_pheochromocytoma",
-       "label": "Mikrofeohromocitom (nadbubrežni paragangliom manji od 1 cm)",
+       "label": "Mikrofeohromocitom (nadbubrežni paragangliom manji od 10 mm)",
        "label_en": "Micro-pheochromocytoma (subcentimeter adrenal paraganglioma)"
       },
       {
@@ -1270,14 +1270,14 @@
       },
       {
        "id": "pt1_pheochromocytoma_less_than",
-       "label": "pT1: feohromocitom manji od 5 cm u najvećoj dimenziji, bez ekstraadrenalne invazije",
-       "label_en": "pT1: Pheochromocytoma less than 5 cm in greatest dimension, no extra-adrenal invasion",
+       "label": "pT1: feohromocitom manji od 50 mm u najvećoj dimenziji, bez ekstraadrenalne invazije",
+       "label_en": "pT1: Pheochromocytoma less than 50 mm in greatest dimension, no extra-adrenal invasion",
        "code": "pT1"
       },
       {
        "id": "pt2_pheochromocytoma_greater_t",
-       "label": "pT2: feohromocitom 5 cm ili veći ili simpatički paragangliom bilo koje veličine, bez ekstraadrenalne invazije",
-       "label_en": "pT2: Pheochromocytoma greater than or equal to 5 cm or paraganglioma-sympathetic of any size, no extra-adrenal invasion",
+       "label": "pT2: feohromocitom 50 mm ili veći ili simpatički paragangliom bilo koje veličine, bez ekstraadrenalne invazije",
+       "label_en": "pT2: Pheochromocytoma greater than or equal to 50 mm or paraganglioma-sympathetic of any size, no extra-adrenal invasion",
        "code": "pT2"
       },
       {

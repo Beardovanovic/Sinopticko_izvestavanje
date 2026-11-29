@@ -181,8 +181,8 @@
     },
     {
      "id": "maximum_tumor_dimension_in_centimeters",
-     "label": "Maksimalna dimenzija tumora u centimetrima (cm)",
-     "label_en": "Maximum Tumor Dimension in Centimeters (cm)",
+     "label": "Maksimalna dimenzija tumora u milimetrima (mm)",
+     "label_en": "Maximum Tumor Dimension in Millimeters (mm)",
      "type": "choice",
      "required": true,
      "note": "C",
@@ -192,14 +192,14 @@
        "label": "Tačna dimenzija",
        "label_en": "Exact dimension",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "at_least",
        "label": "Najmanje (navesti)",
        "label_en": "At least (specify)",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "cannot_be_determined",
@@ -1384,20 +1384,20 @@
       },
       {
        "id": "pt1_maximum_clinical_tumor_dia",
-       "label": "pT1: maksimalni klinički prečnik tumora 2 cm ili manje",
-       "label_en": "pT1: Maximum clinical tumor diameter less than or equal to 2 cm",
+       "label": "pT1: maksimalni klinički prečnik tumora 20 mm ili manje",
+       "label_en": "pT1: Maximum clinical tumor diameter less than or equal to 20 mm",
        "code": "pT1"
       },
       {
        "id": "pt2_maximum_clinical_tumor_dia",
-       "label": "pT2: maksimalni klinički prečnik tumora veći od 2 cm, ali 5 cm ili manje",
-       "label_en": "pT2: Maximum clinical tumor diameter greater than 2 cm but less than or equal to 5 cm",
+       "label": "pT2: maksimalni klinički prečnik tumora veći od 20 mm, ali 50 mm ili manje",
+       "label_en": "pT2: Maximum clinical tumor diameter greater than 20 mm but less than or equal to 50 mm",
        "code": "pT2"
       },
       {
        "id": "pt3_maximum_clinical_tumor_dia",
-       "label": "pT3: maksimalni klinički prečnik tumora veći od 5 cm",
-       "label_en": "pT3: Maximum clinical tumor diameter greater than 5 cm",
+       "label": "pT3: maksimalni klinički prečnik tumora veći od 50 mm",
+       "label_en": "pT3: Maximum clinical tumor diameter greater than 50 mm",
        "code": "pT3"
       },
       {

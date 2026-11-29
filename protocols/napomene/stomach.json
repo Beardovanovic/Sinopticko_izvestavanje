@@ -5,11 +5,11 @@
  "notes": {
   "A": {
    "title": "Primena protokola",
-   "text": "- Protokol važi za sve karcinome želuca, uključujući:\n  - karcinome **ezofagogastričnog spoja (EGJ)** čiji je centar **> 2 cm** u proksimalnom želucu;\n  - karcinome kardije/proksimalnog želuca **bez zahvatanja EGJ**, čak i ako je centar ≤ 2 cm u proksimalnom želucu.\n- Ne važi za: karcinome koji zahvataju EGJ sa centrom **≤ 2 cm** u želucu (protokol za jednjak), dobro diferentovane NET (protokol za NET želuca), limfome, GIST i sarkome."
+   "text": "- Protokol važi za sve karcinome želuca, uključujući:\n  - karcinome **ezofagogastričnog spoja (EGJ)** čiji je centar **> 20 mm** u proksimalnom želucu;\n  - karcinome kardije/proksimalnog želuca **bez zahvatanja EGJ**, čak i ako je centar ≤ 20 mm u proksimalnom želucu.\n- Ne važi za: karcinome koji zahvataju EGJ sa centrom **≤ 20 mm** u želucu (protokol za jednjak), dobro diferentovane NET (protokol za NET želuca), limfome, GIST i sarkome."
   },
   "B": {
    "title": "Lokalizacija tumora",
-   "text": "- Lokalizaciju opisati prema: regiji (kardija, fundus, telo, antrum, pilorus), krivini (velika, mala) i zidu (prednji, zadnji).\n- **Kardija** je proksimalni deo neposredno ispod dijafragme; zatim fundus i telo; distalni deo je **antrum**; **pilorus** je mišićni prsten između antruma i duodenuma. Mala krivina je medijalna, velika lateralna.\n- **EGJ** je spoj tubularnog jednjaka i želuca, bez obzira na vrstu epitela jednjaka. Tumori EGJ sa centrom ≤ 2 cm u želucu stadijumiraju se kao karcinomi jednjaka."
+   "text": "- Lokalizaciju opisati prema: regiji (kardija, fundus, telo, antrum, pilorus), krivini (velika, mala) i zidu (prednji, zadnji).\n- **Kardija** je proksimalni deo neposredno ispod dijafragme; zatim fundus i telo; distalni deo je **antrum**; **pilorus** je mišićni prsten između antruma i duodenuma. Mala krivina je medijalna, velika lateralna.\n- **EGJ** je spoj tubularnog jednjaka i želuca, bez obzira na vrstu epitela jednjaka. Tumori EGJ sa centrom ≤ 20 mm u želucu stadijumiraju se kao karcinomi jednjaka."
   },
   "C": {
    "title": "Histološki tip",

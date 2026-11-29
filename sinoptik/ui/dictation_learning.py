@@ -224,7 +224,7 @@ class TrainDialog(QDialog):
         lay = QVBoxLayout(self)
         hint = QLabel("Pustite snimak (Reprodukuj) i ispravite tekst tako da bude TAČNO ono što ste izgovorili – i reči "
                       "koje ste kasnije u izveštaju promenili. Takvi tekstovi najviše uče vaš model; deo ostaje kao "
-                      "vaš stalni test. Brojeve pišite ciframa (25 × 6 × 4 cm).")
+                      "vaš stalni test. Brojeve pišite ciframa (250 × 60 × 40 mm).")
         hint.setWordWrap(True)
         lay.addWidget(hint)
         self.stats = QLabel()

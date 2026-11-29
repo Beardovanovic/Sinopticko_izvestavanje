@@ -41,7 +41,7 @@ STAGING_NOTES: dict[str, dict[str, str]] = {
                     "invazija zida rektuma, perianalne kože, potkožnog tkiva ili sfinktera sama "
                     "po sebi nije T4 (isto u oba sistema).")},
     "testis": {
-        "pt": ("AJCC 8 (CAP) deli pT1 seminoma na pT1a (manji od 3 cm) i pT1b (3 cm ili veći); "
+        "pt": ("AJCC 8 (CAP) deli pT1 seminoma na pT1a (manji od 30 mm) i pT1b (30 mm ili veći); "
                "UICC TNM 9 nema ovu podelu – po UICC se navodi pT1."),
         "pm": ("AJCC 8: diskontinuirano zahvatanje semenog konopca smatra se pM1; "
                "UICC TNM 9 ovo pravilo ne navodi."),

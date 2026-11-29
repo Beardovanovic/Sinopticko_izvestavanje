@@ -233,10 +233,10 @@
      "options": [
       {
        "id": "greatest_dimension_in_centimet",
-       "label": "Najveća dimenzija u centimetrima (cm)",
-       "label_en": "Greatest dimension in Centimeters (cm)",
+       "label": "Najveća dimenzija u milimetrima (mm)",
+       "label_en": "Greatest dimension in Millimeters (mm)",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "cannot_be_determined",
@@ -957,8 +957,8 @@
     },
     {
      "id": "specify_in_centimeters",
-     "label": "Navesti u centimetrima (cm)",
-     "label_en": "Specify in Centimeters (cm)",
+     "label": "Navesti u milimetrima (mm)",
+     "label_en": "Specify in Millimeters (mm)",
      "type": "choice",
      "required": true,
      "show_if": {
@@ -973,28 +973,28 @@
        "label": "Tačna veličina",
        "label_en": "Exact size",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "at_least",
        "label": "Najmanje",
        "label_en": "At least",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "greater_than",
        "label": "Veće od",
        "label_en": "Greater than",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "less_than",
        "label": "Manje od",
        "label_en": "Less than",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "other",
@@ -1261,20 +1261,20 @@
       },
       {
        "id": "pt1_tumor_is_less_than_or_equa",
-       "label": "pT1: tumor je 2 cm ili manji u najvećoj dimenziji",
-       "label_en": "pT1: Tumor is less than or equal to 2 cm in greatest dimension",
+       "label": "pT1: tumor je 20 mm ili manji u najvećoj dimenziji",
+       "label_en": "pT1: Tumor is less than or equal to 20 mm in greatest dimension",
        "code": "pT1"
       },
       {
        "id": "pt2_tumor_greater_than_2_cm_bu",
-       "label": "pT2: tumor veći od 2 cm, ali manji od ili jednak 4 cm u najvećoj dimenziji",
-       "label_en": "pT2: Tumor greater than 2 cm but less than or equal to 4 cm in greatest dimension",
+       "label": "pT2: tumor veći od 20 mm, ali manji od ili jednak 40 mm u najvećoj dimenziji",
+       "label_en": "pT2: Tumor greater than 20 mm but less than or equal to 40 mm in greatest dimension",
        "code": "pT2"
       },
       {
        "id": "pt3_tumor_is_greater_than_4_cm",
-       "label": "pT3: tumor veći od 4 cm u najvećoj dimenziji ili širenje na lingvalnu površinu epiglotisa",
-       "label_en": "pT3: Tumor is greater than 4 cm in greatest dimension or extension to lingual surface of epiglottis",
+       "label": "pT3: tumor veći od 40 mm u najvećoj dimenziji ili širenje na lingvalnu površinu epiglotisa",
+       "label_en": "pT3: Tumor is greater than 40 mm in greatest dimension or extension to lingual surface of epiglottis",
        "code": "pT3"
       },
       {

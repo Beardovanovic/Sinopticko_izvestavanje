@@ -16,7 +16,7 @@ from pathlib import Path
 from . import casenum, storage
 from . import variables as V
 
-SCHEMA_VERSION = 15
+SCHEMA_VERSION = 16
 LOCK_STALE_SECONDS = 180       # a lock without heartbeat for 3 minutes is abandoned (crash, network loss)
 
 
@@ -312,6 +312,11 @@ class CaseDB:
             wording.rebuild(self.conn, self.protocols)
         from . import dictation_learn               # v0.51 (schema 14): per-user dictation learning
         dictation_learn.create(self.conn)
+        migrated = {}
+        if version < 16:                             # v0.57 (schema 16): lengths in mm – stored answers x 10, once
+            from . import units
+            with self.conn:
+                migrated = units.migrate(self.conn)
         from . import live, workplace                # v0.52 (schema 15): role of each PC, change counters
         workplace.create(self.conn)
         live.create(self.conn)                       # last: its triggers need every table above
@@ -319,7 +324,7 @@ class CaseDB:
             self.conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
             self.conn.commit()
         self._sync_dictionary()
-        if version < 2:
+        if version < 2 or migrated.get("cases"):     # v0.57: the printed values of the search index in mm
             self.reindex_all()
 
     def reconnect(self) -> None:
