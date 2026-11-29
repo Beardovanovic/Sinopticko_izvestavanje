@@ -1743,7 +1743,7 @@ class LabWindow(QMainWindow):
     def _live_changed(self, areas):
         """v0.52: the Administrator changed the refresh interval or this PC's workplace."""
         from .. import live
-        self._timer.setInterval(live.interval_seconds(self.db) * 1000)
+        self._timer.setInterval(self._live.general_s * 1000)    # v0.59.1: read with the counters, no extra read
         if live.LAB in areas:
             self.reload()
 

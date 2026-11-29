@@ -41,6 +41,34 @@ git switch -c moja-grana origin/release/v0.5
   ne čita, upozorenje (i Administratoru ispod preparata). Nalepnice pročitane pre v0.60 čitaju se treći put same.
 - Red za treće čitanje prima i druge vrste slika (ocr3.register), za tekst sa fotografija makroskopije kasnije.
 
+## v0.59.1 — Brzo osvežavanje između Makroskopije i Makroskopa (2026-11-29)
+
+- **Makroskopija i Makroskop vide izmene jedno drugog za 2 sekunde** (Bojan, 29. nov): računari sa radnim mestom
+  „Makroskopija” i „Makroskop” proveravaju promene na svake 2 s umesto 15 s – makroskopski opis i uzorkovanje
+  tehničara, tablu i naloge laboratorije, nalepnice i kod slučaja, fotografije. Ostali računari ostaju na opštem
+  intervalu.
+- **Oba intervala podešava administrator** u Podešavanja → Radna mesta računara…, odeljak „Osvežavanje”: opšte
+  osvežavanje 2–120 s (podrazumevano 15 s) i „Brzo osvežavanje: Makroskopija i Makroskop” 1–15 s (podrazumevano
+  2 s). Važe za sve računare, bez ponovnog pokretanja: svaki računar preuzme novu vrednost već pri sledećoj
+  proveri (ista provera čita i brojače i oba intervala, jednim kratkim čitanjem).
+- **Provera je i dalje jedno kratko čitanje** male tabele brojača, bez upisa i bez zadržavanja baze; prikaz se
+  ponovo čita samo kada se promenila oblast koju prozor pokazuje. Provera čeka tuđi upis najviše 0,3 s (čuvanje i
+  dalje čeka do 15 s), pa nikada ne zaustavlja prozor.
+- **Spor deljeni folder**: kada provera ne uspe zbog tuđeg upisa ili traje duže od pola brzog intervala, računar
+  sam pređe na opšti interval na 5 minuta, bez ikakvog upozorenja korisniku, pa se vrati na brzi. Svaki takav
+  prelazak se beleži u `%LOCALAPPDATA%\Sinoptik\osvezavanje.log` za proveru na više računara.
+- **Izmereno vreme provera**: svaki uključen računar jednom u minuti upiše prosečno i najduže trajanje svojih
+  provera u poslednjih 10 minuta; administrator ga vidi u koloni „Provera osvežavanja” i ispod podešavanja (za
+  ovaj računar), da proceni koliko nisko sme da ide.
+- **Ništa od kucanja se ne gubi**: otvoren slučaj u kome ništa nije menjano osvežava se kao i do sada, ali kursor
+  ostaje u istom polju i na istom mestu, a obrazac na istoj visini. Dok traje diktiranje, slučaj se ne osvežava
+  sam – kao i kada je tekst izmenjen, pojavljuje se obaveštenje „… je u međuvremenu sačuvao ovaj slučaj” sa
+  „Učitaj sačuvanu verziju” / „Nastavi rad”.
+- **Kada se Sinoptik vrati u prvi plan**, provera se radi odmah, ne čeka sledeći interval (sopstveno čuvanje prozor
+  već prikazuje, a drugi računar ga vidi pri svojoj sledećoj proveri). Provera nove verzije programa ostaje na
+  opštem intervalu (ne na svake 2 s).
+- Šema baze se ne menja (podešavanja i izmerena vremena su u tabeli `settings`).
+
 ## v0.59.0 — Model odeljenja za diktiranje (2026-11-29)
 
 - **Zajednički model odeljenja** (Bojan, 29. nov: dolaze novi specijalizanti): pored ličnog modela svakog korisnika

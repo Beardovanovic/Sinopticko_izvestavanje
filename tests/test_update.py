@@ -813,5 +813,5 @@ def test_watcher_follows_the_live_refresh_tick(windows, protocols, tmp_path, mon
     assert watcher.live is live_ui.shared(db) and not watcher.timer.isActive()
     calls = []
     monkeypatch.setattr(update, "check", lambda *a, **k: calls.append(1))
-    watcher.live.timer.timeout.emit()
+    watcher.live.paced.emit()
     assert calls
