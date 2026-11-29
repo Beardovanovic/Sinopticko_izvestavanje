@@ -93,7 +93,7 @@ _counters: list = []
 def refresh_counters() -> None:
     for c in list(_counters):
         try:
-            c.refresh()
+            c._tick()
         except RuntimeError:                     # its window is gone
             _counters.remove(c)
 
@@ -110,20 +110,34 @@ class DutyCounter(QToolButton):
                         "ne pripadaju nijednom")
         self.clicked.connect(self.open_list)
         self.timer = QTimer(self, interval=REFRESH_MS)
-        self.timer.timeout.connect(self.refresh)
+        self.timer.timeout.connect(self._tick)
         self.timer.start()
-        try:
-            from . import live
-            live.shared(db).changed.connect(self._live)
-        except Exception:
-            pass
+        self._live_hooked = False
         _counters.append(self)
         self.destroyed.connect(lambda *_: self in _counters and _counters.remove(self))
-        QTimer.singleShot(0, self.refresh)
+        QTimer.singleShot(0, self._tick)
+
+    def _hook_live(self) -> None:
+        """The program's live refresh (made by the window after its toolbar), never one of its own."""
+        if self._live_hooked:
+            return
+        try:
+            from . import live
+            r = live._shared.get("refresh")
+            if r is not None and r.db is self.db:
+                r.changed.connect(self._live)
+                self._live_hooked = True
+        except Exception:
+            pass
+
+    def _tick(self) -> None:
+        if self.window().isVisible():            # a closed or hidden window reads nothing
+            self._hook_live()
+            self.refresh()
 
     def _live(self, areas) -> None:
         if not areas or "photos" in set(areas):
-            self.refresh()
+            self._tick()
 
     def _show(self, on: bool) -> None:
         if self.action is not None:

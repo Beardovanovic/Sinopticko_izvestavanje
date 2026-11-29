@@ -1616,11 +1616,12 @@ class LabWindow(QMainWindow):
                            tip="Broj slučaja i makroskopski opis (sa diktiranjem i fotografijama), štampa koda "
                                "slučaja – za ostalo slučaj otvara patolog")
         self.a_gross.setVisible(self.standalone)       # v0.43: the technician's own board only
-        from . import photo_duty                     # v0.59: „Fotografije bez slučaja: N” on the Makroskop
-        self.duty_counter = photo_duty.DutyCounter(self.db, lambda: self.user if self.standalone else None,
-                                                   self._photo_root, self)
-        self.duty_counter.action = tb.addWidget(self.duty_counter)
-        self.duty_counter.action.setVisible(False)
+        self.duty_counter = None                     # v0.59: „Fotografije bez slučaja: N” on the Makroskop
+        if self.standalone:                          # the technician's own board only
+            from . import photo_duty
+            self.duty_counter = photo_duty.DutyCounter(self.db, lambda: self.user, self._photo_root, self)
+            self.duty_counter.action = tb.addWidget(self.duty_counter)
+            self.duty_counter.action.setVisible(False)
         self.a_refresh = act("Osveži", lambda: self.reload(force=True), "F5")
         spacer = QWidget()
         spacer.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
