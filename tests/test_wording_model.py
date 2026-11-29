@@ -92,9 +92,9 @@ def test_rewrite_sees_no_patient_data_and_slots_are_filled_by_the_program(server
         assert secret not in sent, secret
     assert _Fake.seen[0]["grammar"] == wm.GRAMMAR and _Fake.seen[0]["temperature"] <= 0.3
     assert "Hronični kolitis" in sent and "{…}" in sent
-    assert out == "⟦CNT:fragment⟧ sluzokože, najveći dijametar ⟦MERA:cm⟧; slučaj ⟦BROJ_SLUCAJA⟧."
+    assert out == "⟦CNT:fragment⟧ sluzokože, najveći dijametar ⟦MERA:mm⟧; slučaj ⟦BROJ_SLUCAJA⟧."
     text, missing = wording.fill(out, None, {"fragments": 2})
-    assert text == "2 fragmenta sluzokože, najveći dijametar [___ cm]; slučaj [___]." and missing == 2
+    assert text == "2 fragmenta sluzokože, najveći dijametar [___ mm]; slučaj [___]." and missing == 2
 
 
 def test_rewrite_refused_when_the_model_breaks_a_rule(server):

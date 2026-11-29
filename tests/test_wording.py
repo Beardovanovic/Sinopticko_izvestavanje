@@ -56,7 +56,7 @@ def _ago(days):
 def test_mask_leaves_no_number_date_or_case_number():
     m = wording.mask(GROSS_A + " Dva fragmenta i 3 bloka; 0,5 mm; ID 778899.")
     assert not re.search(r"\d", m), m
-    for slot in ("⟦DUZ:cm⟧", "⟦DIM:cm⟧", "⟦MASA:g⟧", "⟦BROJ_SLUCAJA⟧", "⟦DATUM⟧", "⟦CNT:kaseta⟧", "⟦KASETA⟧",
+    for slot in ("⟦DUZ:mm⟧", "⟦DIM:mm⟧", "⟦MASA:g⟧", "⟦BROJ_SLUCAJA⟧", "⟦DATUM⟧", "⟦CNT:kaseta⟧", "⟦KASETA⟧",
                  "⟦CNT:fragment⟧", "⟦CNT:blok⟧", "⟦MERA:mm⟧", "⟦N⟧"):
         assert slot in m, slot
     assert "distalne margine" in m and "isečak debelog creva" in m
@@ -74,10 +74,10 @@ def test_fill_only_from_this_case_and_blank_where_unknown():
     case = {"gross_dimensions": "20 × 5 × 3", "gross_weight": 98.5, "gross_length": 22,
             "gross_cassettes": "A1–A3; B1"}
     text, missing = wording.fill(m, None, case)
-    assert "dužine 22 cm" in text and "dimenzija 20 × 5 × 3 cm" in text and "mase 98,5 g" in text
+    assert "dužine 220 mm" in text and "dimenzija 200 × 50 × 30 mm" in text and "mase 98,5 g" in text
     assert "u 4 kasete" in text
     # the tumour's size is not the specimen's: it stays blank, as do number, date and cassette codes
-    assert "tumor [___ × ___ × ___ cm]" in text and missing == 5
+    assert "tumor [___ × ___ × ___ mm]" in text and missing == 5
     for old in ("25", "120", "1234", "2026", "3,5", "A1"):
         assert old not in text, old
     # nothing known: every slot blank, never a number from the source text
@@ -126,7 +126,7 @@ def test_signing_teaches_and_drafts_follow_the_signer(protocols, tmp_path):
         assert not re.search(r"\d", m)
     new = {"fragments": 2, "diagnosis": ["normal"]}
     mine = wording.drafts(db.conn, "gross", p, new, signer="pat")
-    assert len(mine) == 1 and mine[0].text.startswith("2 fragmenta sluznice, najveći [___ cm]")
+    assert len(mine) == 1 and mine[0].text.startswith("2 fragmenta sluznice, najveći [___ mm]")
     theirs = wording.drafts(db.conn, "gross", p, new, signer="pat2")
     assert theirs[0].text.startswith("Dva sivobela") or theirs[0].text.startswith("2 sivobela")
     dept = wording.drafts(db.conn, "gross", p, new, signer=None)
@@ -206,7 +206,7 @@ def test_draft_log_gets_the_signed_text(protocols, tmp_path):
             {"gross_description": "Tri fragmenta, 0,5 cm, sivi."}, "x", "final", user=pat, expected_rev=c["rev"])
     rows = wording.training_rows(db.conn)
     assert len(rows) == 1 and rows[0]["signer"] == "pat" and rows[0]["source"] == "stats"
-    assert rows[0]["draft"] == "⟦CNT:fragment⟧, ⟦MERA:cm⟧." and rows[0]["final"] == "⟦CNT:fragment⟧, ⟦MERA:cm⟧, sivi."
+    assert rows[0]["draft"] == "⟦CNT:fragment⟧, ⟦MERA:mm⟧." and rows[0]["final"] == "⟦CNT:fragment⟧, ⟦MERA:mm⟧, sivi."
     assert wording.stats(db.conn)["drafts"] == 1
 
 
@@ -294,14 +294,14 @@ def test_dialog_and_insert(qapp, protocols, tmp_path, monkeypatch):
         # the dialog itself
         dlg = wui.SuggestDialog(db, p, w.answers, "gross", pat, None, "")
         assert dlg.f_style.currentText() == "Moj stil" and dlg.months == 12
-        assert dlg.text.toPlainText() == "2 fragmenta, najveći [___ cm]."
+        assert dlg.text.toPlainText() == "2 fragmenta, najveći [___ mm]."
         assert dlg.table.rowCount() == 1 and dlg.b_model.isHidden()       # model off by default
         dlg.f_style.setCurrentIndex(1)
         assert dlg.style is None
         # through the window: accept the proposal
         monkeypatch.setattr(wui.SuggestDialog, "exec", lambda self: (self._accept("replace"), QDialog.Accepted)[1])
         wui.open_for(w, "gross_description")
-        assert w.answers["gross_description"] == "2 fragmenta, najveći [___ cm]."
+        assert w.answers["gross_description"] == "2 fragmenta, najveći [___ mm]."
         w.f_case.setText("701/26")
         w.f_pid.setText("P-1")
         assert w.save("draft") and db.conn.execute("SELECT COUNT(*) FROM wording_log WHERE case_id=?",
