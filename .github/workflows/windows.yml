@@ -95,9 +95,11 @@ jobs:
         env:
           SINOPTIK_TESSERACT: C:\Program Files\Tesseract-OCR\tesseract.exe
         run: |
-          # -n auto: jedan radnik po jezgru; --dist loadfile: svi testovi jednog fajla u istom radniku, istim redom
+          # -n auto: jedan radnik po jezgru; --dist worksteal: slobodan radnik preuzima testove od zauzetog
+          # --durations=25: najsporiji testovi u izveštaju (da se vidi šta usporava)
           # --max-worker-restart=0: test koji visi (čuvar iz conftest.py posle 600 s gasi radnika) ne pokreće se ponovo
-          python -m pytest -q -rs -n auto --dist loadfile --max-worker-restart=0 --junitxml=test-results.xml
+          python -c "import os; print('jezgara:', os.cpu_count())"
+          python -m pytest -q -rfEs -n auto --dist worksteal --max-worker-restart=0 --durations=25 --junitxml=test-results.xml
           # i pali testovi se proveravaju u xml-u: u PowerShell-u izlazni kod pytest-a ne zaustavlja korak sam od sebe
           python -c "import xml.etree.ElementTree as E; s=E.parse('test-results.xml').getroot(); s=s if s.tag=='testsuite' else s[0]; n,f,e,sk=(int(s.get(k,0)) for k in ('tests','failures','errors','skipped')); print(f'{n} testova, {f} palo, {e} gresaka, {sk} preskoceno'); assert f==0 and e==0, 'neki testovi su pali'; assert sk==0, 'neki testovi su preskoceni'; assert n>=97, f'samo {n} testova (ocekivano bar 97)'"
 

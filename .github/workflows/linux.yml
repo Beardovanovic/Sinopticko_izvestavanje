@@ -65,9 +65,11 @@ jobs:
           SINOPTIK_TESSERACT: /usr/bin/tesseract
         run: |
           set +e
-          # -n auto: jedan radnik po jezgru; --dist loadfile: svi testovi jednog fajla u istom radniku, istim redom
+          # -n auto: jedan radnik po jezgru; --dist worksteal: slobodan radnik preuzima testove od zauzetog
+          # --durations=25: najsporiji testovi u izveštaju (da se vidi šta usporava)
           # --max-worker-restart=0: test koji visi (čuvar iz conftest.py posle 600 s gasi radnika) ne pokreće se ponovo
-          python -m pytest -q -rs -n auto --dist loadfile --max-worker-restart=0 --junitxml=test-results.xml
+          python -c "import os; print('jezgara:', os.cpu_count())"
+          python -m pytest -q -rfEs -n auto --dist worksteal --max-worker-restart=0 --durations=25 --junitxml=test-results.xml
           code=$?
           set -e
           echo "pytest izlazni kod: $code"
