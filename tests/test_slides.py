@@ -153,11 +153,14 @@ def test_parse_label_text(lines, expected):
 def test_read_label_turns_upside_down_label():
     def ocr(jpeg, upside_down=False):
         return ["10926/26", "OEXT2"] if upside_down else ["0EXT2", "10926/26"]
-    assert tuple(S.read_label(b"x", ocr)) == ("10926/26", "EXT2", True, "10926/26\nOEXT2")
+    r = S.read_label(b"x", ocr)
+    assert (r.case, r.code, r.rotated, r.text) == ("10926/26", "EXT2", True, "10926/26\nOEXT2")
+    assert tuple(S.read_label(b"x", ocr, str)) == ("10926/26", "EXT2", True, "10926/26\nOEXT2")
 
     def not_confirmed(jpeg, upside_down=False):
         return ["nesto"] if upside_down else ["AB", "10926/26"]
-    assert S.read_label(b"x", not_confirmed)[:3] == ("10926/26", "AB", False)
+    r = S.read_label(b"x", not_confirmed)
+    assert (r.case, r.code, r.rotated) == ("10926/26", "AB", False)
 
 
 def test_codes_cassette_and_ex_tempore():
@@ -251,8 +254,9 @@ def test_index_ocr_manual_wins_and_case_lookup(tmp_path):
         calls.append(jpeg)
         return by_label[jpeg]
 
-    assert S.index_new(idx, root, fake_ocr) == 4 and len(calls) == 4
-    assert S.index_new(idx, root, fake_ocr) == 0 and len(calls) == 4          # each label read once
+    assert S.index_new(idx, root, fake_ocr, second=str) == 4                      # Tesseract agrees (str)
+    assert len(calls) == 3 + 4             # v0.60: the unreadable label is tried in all four turns
+    assert S.index_new(idx, root, fake_ocr, second=str) == 0 and len(calls) == 7   # each label read once
     got = idx.for_case("C-10741/2026")
     assert [(s.folder, s.code, s.source) for s in got] == [(names[0], "000001", "ocr"), (names[1], "000002", "ocr")]
     assert [s.folder for s in idx.unassigned()] == [names[2]]
@@ -301,7 +305,8 @@ def test_ocr_reads_printed_label():
     lines = ocr.read_lines(_jpeg("10741/26\n000001", (1711, 1281)))
     assert S.parse_label_text(lines) == ("10741/26", "000001", False), lines
     turned = _jpeg("10926/26\nOEXT2", (1651, 1291), upside_down=True)          # how .mrxs labels come out
-    assert S.read_label(turned, ocr.read_lines)[:3] == ("10926/26", "EXT2", True)
+    r = S.read_label(turned, ocr.read_lines)
+    assert (r.case, r.code, r.rotated) == ("10926/26", "EXT2", True)
 
 
 def _wait(qapp, cond, timeout=10.0):
@@ -416,7 +421,7 @@ def test_slides_found_in_any_subfolders(tmp_path):
     keys = sorted(S.slide_key(root, p) for p in found)
     assert keys == ["2026/mrxs/10926-26 EXT2", "2026/novembar/slide-2026-11-04T07-06-00-R1-S1", "stari/bilo-sta"]
     idx = S.SlideIndex(sqlite3.connect(":memory:"))
-    assert S.index_new(idx, root, lambda jpeg, upside_down=False: ["10926/26", "0EXT2"]) == 3
+    assert S.index_new(idx, root, lambda jpeg, upside_down=False: ["10926/26", "0EXT2"], second=str) == 3
     assert S.index_new(idx, root, None) == 0                                       # each slide read once
     sl = S.attach_paths(idx.for_case("10926/26"), root)
     assert {s.path for s in sl} == set(found) and all(s.path.is_dir() for s in sl)
@@ -510,9 +515,9 @@ def test_two_engines_agree_differ_or_b_missing():
     assert r.decided() == ("10926/26", "000002", True)
     r = S.read_label(b"x", a, _b({"10926/26": "00926/26", "000002": "0EXT2"}))
     assert r.decided() == (None, None, False)
-    assert S.read_label(b"x", a, None).decided() == ("10926/26", "000002", False)    # Tesseract missing
-    r = S.read_label(b"x", a, lambda line: None)                                    # Tesseract failed
-    assert not r.second and r.decided() == ("10926/26", "000002", False)
+    assert S.read_label(b"x", a, None).decided() == (None, None, False)    # Tesseract missing: not filed (v0.60)
+    r = S.read_label(b"x", a, lambda line: None)                          # Tesseract failed: not filed either
+    assert not r.second and r.decided() == (None, None, False) and r.case == "10926/26"
     r = S.read_label(b"x", a, _b({"10926/26": "O10926/26", "000002": "OEXT2"}))       # normalised both sides
     assert r.decided() == ("10926/26", "000002", True) and r.code_b == "EXT2"
 
@@ -693,7 +698,7 @@ def test_both_engines_agree_whatever_the_spacing():
 def test_stored_readings_are_worked_out_again_on_start():
     conn = sqlite3.connect(":memory:")
     idx = S.SlideIndex(conn)
-    rows = [("slide-2026-11-26T10-00-00-R1-S1", "926/26", "000002", "10 926/26\n000002", None, "ocr"),
+    rows = [("slide-2026-11-26T10-00-00-R1-S1", "926/26", "000002", "10 926/26\n000002", "10926/26\n000002", "ocr"),
             ("slide-2026-11-26T10-01-00-R1-S1", None, None, "10926 /26\n000003", "10926/ 26\n000003", "none"),
             ("slide-2026-11-26T10-02-00-R1-S1", None, None, "EXT 10926/26\n000001", "EXT 10926/26\n000001", "none"),
             ("slide-2026-11-26T10-03-00-R1-S1", "123/26", None, "10926 /26", None, "manual"),
@@ -767,7 +772,7 @@ def test_failed_label_is_tried_again_and_missing_is_kept(tmp_path):
     idx = S.SlideIndex(sqlite3.connect(":memory:"))
     assert S.index_new(idx, root, None) == 2                           # no OCR: both failed …
     assert idx.status()["failed"] == 2
-    assert S.index_new(idx, root, lambda j, upside_down=False: ["10926/26", "000002"]) == 2   # … tried again
+    assert S.index_new(idx, root, lambda j, upside_down=False: ["10926/26", "000002"], second=str) == 2  # again
     assert idx.status() == {"ok": 2, "failed": 0, "missing": 0} and len(idx.for_case("10926/26")) == 2
     import shutil
     shutil.rmtree(a)
@@ -860,9 +865,9 @@ def test_index_copy_is_merged_and_checked(tmp_path, monkeypatch):
     monkeypatch.setenv(localindex.ENV, str(other))
     full = S.SlideIndex(localindex.connect(localindex.SLIDES))
     full.record_read("slide-2026-11-26T08-00-00-R1-S1", S.SlideRead(
-        S.LabelReading("10926/26", "000001", False, "10926/26"), mtime=1.0))
+        S.LabelReading("10926/26", "000001", False, "10926/26", True, "10926/26", "000001", "10926/26"), mtime=1.0))
     full.record_read("slide-2026-11-26T09-00-00-R1-S1", S.SlideRead(
-        S.LabelReading("10927/26", "000001", False, "10927/26"), mtime=1.0))
+        S.LabelReading("10927/26", "000001", False, "10927/26", True, "10927/26", "000001", "10927/26"), mtime=1.0))
     full.conn.close()
     copy = other / localindex.SLIDES
     monkeypatch.setenv(localindex.ENV, str(tmp_path / "ovaj"))

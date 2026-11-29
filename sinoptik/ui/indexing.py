@@ -245,6 +245,7 @@ class IndexingDialog(QDialog):
         self.s_info.setWordWrap(True)
         lay.addWidget(self.s_info)
         lay.addWidget(self._share_box("slides"))
+        lay.addWidget(self._third_box())
         lay.addStretch(1)
         row = QHBoxLayout()
         self.s_now = QPushButton("Indeksiraj nove sada")
@@ -259,6 +260,82 @@ class IndexingDialog(QDialog):
         row.addWidget(self.s_now)
         lay.addLayout(row)
         return w
+
+    # ------------------------------------------------------------ the third reading (v0.60, GLM-OCR)
+    def _third_box(self) -> QWidget:
+        from PySide6.QtWidgets import QComboBox, QGroupBox
+        box = QGroupBox("Treće čitanje nalepnica (GLM-OCR)")
+        lay = QVBoxLayout(box)
+        self.t_info = QLabel()
+        self.t_info.setWordWrap(True)
+        lay.addWidget(self.t_info)
+        row = QHBoxLayout()
+        self.t_label = QLabel("Ovaj računar čita nalepnice modelom:")
+        self.t_choice = QComboBox()
+        self.t_choice.addItem("prema radnom mestu (Skladište i Jak računar: da)", None)
+        self.t_choice.addItem("da", True)
+        self.t_choice.addItem("ne", False)
+        self.t_choice.setToolTip("Model mora da bude u folderu modeli\\ocr (Preuzmi model za nalepnice.bat). Na "
+                                 "grafičkoj kartici čita oko 1 s po nalepnici, na procesoru 10–20 s.")
+        self.t_choice.activated.connect(self._third_choice)
+        row.addWidget(self.t_label)
+        row.addWidget(self.t_choice, 1)
+        lay.addLayout(row)
+        for w in (self.t_label, self.t_choice):           # Administrator only
+            w.setVisible(self.can_admin and self.db is not None)
+        self.refresh_third()
+        return box
+
+    def _third_choice(self, i: int) -> None:
+        from .. import ocr3
+        if not self.can_admin or self.db is None:
+            return
+        ocr3.set_enabled(self.db.conn, ocr3.hostname(), self.t_choice.itemData(i))
+        if self.sharing is not None:
+            self.sharing.tick()
+        self.refresh_third()
+
+    def refresh_third(self) -> None:
+        from .. import ocr3
+        if not hasattr(self, "t_info"):
+            return
+        if self.db is None or self.index is None or not hasattr(self.index, "third_counts"):
+            self.t_info.setText("Nema zajedničke baze: treće čitanje nije dostupno.")
+            return
+        conn = self.db.conn
+        here = ocr3.hostname()
+        choice = ocr3.chosen_pcs(conn).get(here.lower())
+        self.t_choice.blockSignals(True)
+        self.t_choice.setCurrentIndex({None: 0, True: 1, False: 2}[choice])
+        self.t_choice.blockSignals(False)
+        t = self.index.third_counts()
+        q = ocr3.counts(conn)
+        busy = ocr3.workers(conn)
+        ok, why = ocr3.installed()
+        lines = [f"Čeka treće čitanje: <b>{max(t['waiting'], q['waiting'])}</b> nalepnica"
+                 + (f" (sada se čita: {q['reading']})" if q["reading"] else "")
+                 + f" · pročitano: {t['done']} · za proveru: <b>{t['check']}</b>"
+                 + (f" · nalepnica nije orijentisana ili je nečitljiva: <b>{t['unoriented']}</b> (Nerazvrstani)"
+                    if t.get("unoriented") else "")]
+        if busy:
+            lines.append("Čita: " + ", ".join(f"<b>{w.get('host')}</b> ({w.get('device')}, {w.get('done', 0)} "
+                                               "od pokretanja)" for w in busy))
+        elif t["waiting"] or q["waiting"]:
+            lines.append("<span style='color:\x00alarm\x00'><b>Nijedan računar sada ne čita nalepnice modelom "
+                         "GLM-OCR.</b> Preparati se do tada razvrstavaju samo kada se RapidOCR i Tesseract slože; "
+                         "ostali čekaju u Nerazvrstanim. Model se preuzima jednom (Preuzmi model za "
+                         "nalepnice.bat) na Skladištu ili Jakom računaru.</span>")
+        on = ocr3.enabled_here(conn)
+        state = getattr(getattr(self.sharing, "third", None), "state", "") if self.sharing is not None else ""
+        if on and not ok:
+            lines.append(f"<span style='color:\x00alarm\x00'>Ovaj računar ({here}) treba da čita, ali model nije "
+                         f"instaliran: {why}</span>")
+        elif state:
+            lines.append(state)
+        elif ok:
+            lines.append(f"Model na ovom računaru: {why}" + ("" if on else " – ovaj računar nije uključen za čitanje"))
+        text = "<br>".join(lines)
+        theme.bind_html(self.t_info, lambda tk, text=text: text.replace("\x00alarm\x00", tk["alarm"]))
 
     def refresh_slides(self):
         if not self.slide_root or self.index is None:
@@ -307,6 +384,7 @@ class IndexingDialog(QDialog):
             f"Od toga dva čitanja različita: {u['case']} · kalup nesiguran („?”): {u['code']}<br><br>"
             f"Čitanje nalepnica: {ocr.status()}"
             + (f"<br>U spisku, a nema ih više u folderu: {gone}" if gone else ""))
+        self.refresh_third()
 
 
     def _slides_now(self):
@@ -583,6 +661,9 @@ class IndexSharing(QObject):
         self._busy: set[str] = set()
         self._pending: dict[str, tuple] = {}        # kind -> (copy, stamp) waiting to be put in place
         self._local_mtime: dict[str, float] = {}
+        # v0.60: the third reading of slide labels (GLM-OCR) when this computer is switched on for it
+        self.third = X.ThirdReader(win.db, "program", log=lambda text: None,
+                                   root=lambda: X.local_path(self.root("slides")))
         self._pool = QThreadPool(self)
         self._pool.setMaxThreadCount(2)
         self._sig = _ShareSignals()
@@ -626,6 +707,7 @@ class IndexSharing(QObject):
         if self.modes["slides"] == self.X.PUBLISH and self.locks["slides"].held:
             try:
                 self.win.slide_index.sync_manual()          # assignments made on other computers go along
+                self.win.slide_index.sync_third()           # v0.60: GLM-OCR's readings in, new labels out
             except Exception:
                 pass
             c = self.win.slide_index.counts()
@@ -688,6 +770,10 @@ class IndexSharing(QObject):
                 if (asked or time.time() - self.last_pass[key] >= X.PASS_SECONDS) and key not in self._busy:
                     self.last_pass[key] = time.time()
                     self._publish(key, {}, photo_pass=True)
+        try:
+            self.third.tick()
+        except Exception as e:                          # never in the way of indexing
+            self.third.state = f"Treće čitanje nalepnica: {e}"
         self.update_notes()
 
     def _publish(self, key: str, info: dict, photo_pass: bool = False) -> None:
@@ -800,7 +886,26 @@ class IndexSharing(QObject):
             text = f"Indeks: čeka se prvi indeks sa računara {who}; do tada se prikazuje indeks ovog računara"
         if self.errors.get(key):
             return (text + " · " if text else "") + self.errors[key], True
+        if key == "slides":
+            third = self.third_notice()
+            if third:
+                return (text + " · " if text else "") + third, True
         return text, late
+
+    def third_notice(self) -> str:
+        """v0.60, for the Administrator: labels wait for GLM-OCR and no computer reads them (model missing)."""
+        shows = getattr(self.win, "shows", None)
+        if shows is None or not shows("folders"):
+            return ""
+        try:
+            from .. import ocr3
+            waiting = ocr3.counts(self.win.db.conn)["waiting"]
+            if not waiting or ocr3.workers(self.win.db.conn):
+                return ""
+        except Exception:
+            return ""
+        return (f"{waiting} nalepnica čeka treće čitanje (GLM-OCR), a nijedan računar ga ne radi – model nije "
+                "instaliran (Fotografije/Sken → Sken)")
 
     def update_notes(self) -> None:
         for key, panel in (("photos", getattr(self.win, "photo_panel", None)),
@@ -810,5 +915,6 @@ class IndexSharing(QObject):
 
     def stop(self) -> None:
         self.timer.stop()
+        self.third.stop()
         for lock in self.locks.values():
             lock.release()
