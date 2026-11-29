@@ -406,7 +406,7 @@ def test_real_workplace_roles(db, tmp_path, monkeypatch):
 
 
 def test_indexer_puts_labels_in_the_queue_and_takes_the_third_reading(db, tmp_path, monkeypatch):
-    """v0.58: the indexing PC queues every label; a PC with GLM-OCR reads it; the next pass files by 2 of 3."""
+    """v0.60: the indexing PC queues every label; a PC with GLM-OCR reads it; the next pass files by 2 of 3."""
     from test_slides import _slide
     from sinoptik import ocr3
     _pc(monkeypatch, tmp_path, "SKLADISTE")

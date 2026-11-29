@@ -618,7 +618,7 @@ def start_headless() -> None:
 
 
 class ThirdReader:
-    """v0.58: the third reading of slide labels (GLM-OCR, ocr3.py) on this computer. tick() starts the reader in
+    """v0.60: the third reading of slide labels (GLM-OCR, ocr3.py) on this computer. tick() starts the reader in
     the background when this computer is switched on for it (Administrator; by default the Storage PC and the
     strong PC) and the model is in modeli\\ocr, and stops it otherwise; one program per computer reads (the open
     one or the one without a window, whichever came first). `root()` -> the slide folder as seen from here."""
@@ -684,7 +684,7 @@ class Indexer:
         self._engine, self._second, self._engines_ready = ocr_engine, second, ocr_engine is not None
         self._slides = None
         me = weakref.ref(self)                           # no cycle: a dropped Indexer frees its locks at once
-        self.third = ThirdReader(db, who, log, root=lambda: me().root(SLIDES) if me() else None)   # v0.58
+        self.third = ThirdReader(db, who, log, root=lambda: me().root(SLIDES) if me() else None)   # v0.60
         wp = _workplace()
         if wp is not None and hasattr(wp, "load"):       # workplace roles (v0.52) read from the shared database
             try:
@@ -774,7 +774,7 @@ class Indexer:
         index = self._slide_index()
         index.sync_manual()
         n = S.index_new(index, root, self._engine, limit=limit, stop=stop, second=self._second)
-        third = index.sync_third()                       # v0.58: GLM-OCR's readings in, new labels out
+        third = index.sync_third()                       # v0.60: GLM-OCR's readings in, new labels out
         if n >= limit:
             self.last[SLIDES.key] = float("-inf")    # more to read: the next pass follows at once
         c = index.counts()

@@ -175,7 +175,7 @@ class SlidePanel(QWidget):
     count_changed = Signal(int)
     change_folder = Signal()
     show_unassigned = Signal()
-    show_check = Signal()                     # v0.58: the slides marked za proveru
+    show_check = Signal()                     # v0.60: the slides marked za proveru
     can_configure = True          # False: the signed-in user may not change the folder (administrator only)
     reassign = Signal(str)                    # folder name
 
@@ -199,7 +199,7 @@ class SlidePanel(QWidget):
         self.unassigned_btn = QPushButton("Nerazvrstani…")
         self.unassigned_btn.setToolTip("Preparati čiji broj nije pročitan sa nalepnice – dodela slučaju")
         self.unassigned_btn.clicked.connect(self.show_unassigned.emit)
-        self.check_btn = QPushButton("Za proveru…")       # v0.58: shown only when there are such slides
+        self.check_btn = QPushButton("Za proveru…")       # v0.60: shown only when there are such slides
         self.check_btn.setToolTip("Preparati koje su RapidOCR i Tesseract dodelili slučaju, a GLM-OCR je pročitao "
                                   "drugi broj – potvrda ili premeštanje")
         self.check_btn.clicked.connect(self.show_check.emit)
@@ -346,7 +346,7 @@ class SlidePanel(QWidget):
                 theme.set_item_tone(li, "inactive")
                 if sl.readings:
                     li.setToolTip(li.toolTip() + f"\n{sl.readings}")
-            elif sl.check:                                      # v0.58: GLM-OCR read another number
+            elif sl.check:                                      # v0.60: GLM-OCR read another number
                 li.setToolTip(f"{sl.folder}\nZA PROVERU – RapidOCR i Tesseract su pročitali {sl.case_number}, "
                               f"GLM-OCR {sl.case_c}:\n{sl.readings}\nRazmak: pregled nalepnice · desni klik → "
                               "potvrdite slučaj ili dodelite drugom")
@@ -480,7 +480,7 @@ class UnassignedDialog(QDialog):
         self.assign_btn.clicked.connect(self.assign_selected)
         row.addWidget(self.assign_btn)
         lay.addLayout(row)
-        self.orient_btn = QPushButton()                  # v0.58: labels no turn read like a label
+        self.orient_btn = QPushButton()                  # v0.60: labels no turn read like a label
         self.orient_btn.setToolTip("Nalepnice koje ni u jednom položaju (0°, 90°, 180°, 270°) ne daju broj "
                                    "slučaja: okrenite sliku i pročitajte ponovo")
         self.orient_btn.clicked.connect(self.show_unoriented)
@@ -564,7 +564,7 @@ class UnassignedDialog(QDialog):
 
 
 class CheckDialog(UnassignedDialog):
-    """v0.58: slides marked za proveru – filed on the case RapidOCR and Tesseract both read, while GLM-OCR read
+    """v0.60: slides marked za proveru – filed on the case RapidOCR and Tesseract both read, while GLM-OCR read
     another number. „Potvrdi izabrane” keeps each on its case, „Dodeli izabrane” moves them; both clear the mark."""
 
     def __init__(self, *args, **kwargs):
@@ -609,7 +609,7 @@ class CheckDialog(UnassignedDialog):
 
 
 class OrientDialog(UnassignedDialog):
-    """v0.58 (Bojan: the label is turned upright before it is read; a nonsense reading suggests a label that is
+    """v0.60 (Bojan: the label is turned upright before it is read; a nonsense reading suggests a label that is
     not): labels that read like a label in none of the four positions. The label picture is shown as it would be
     read; „Okreni 90°” turns it, „Pročitaj ponovo ovako” reads it in that position with both engines (and later
     GLM-OCR), or the slide is assigned by hand as in Nerazvrstani."""

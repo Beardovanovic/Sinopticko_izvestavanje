@@ -1,4 +1,4 @@
-"""v0.58: the third reading of slide labels (GLM-OCR) and the two-of-three filing rule."""
+"""v0.60: the third reading of slide labels (GLM-OCR) and the two-of-three filing rule."""
 import json
 import os
 import sqlite3
@@ -40,7 +40,7 @@ def test_decide_cassette_two_of_three():
     assert S.decide(("1/26", "000001"), ("1/26", "000007"), ("1/26", "000001")) == ("1/26", "000001", False, False)
     # all three differ: RapidOCR's, unsure
     assert S.decide(("1/26", "000001"), ("1/26", "000007"), ("1/26", "000009")) == ("1/26", "000001", True, False)
-    # as before v0.58 without GLM
+    # as before v0.60 without GLM
     assert S.decide(("1/26", "000001"), ("1/26", None)) == ("1/26", "000001", True, False)
     assert S.decide(("1/26", None), ("1/26", None)) == ("1/26", None, False, False)
 

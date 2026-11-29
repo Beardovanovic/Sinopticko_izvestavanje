@@ -1,4 +1,4 @@
-"""The third reading of slide labels: GLM-OCR, a small offline vision-language OCR model (v0.58).
+"""The third reading of slide labels: GLM-OCR, a small offline vision-language OCR model (v0.60).
 
 Bojan, 29 Nov 2026: "Always make slide label reading go through Rapid than Tesseract than GLM" and "Make both be
 able to index it" (the Storage PC and the strong PC). Every label is read by RapidOCR and Tesseract as before
@@ -531,7 +531,7 @@ class Worker:
             if not jpeg:
                 finish(conn, item, self.host, dev, None, None, "", kind.missing, key)
                 continue
-            if got.angle:                                    # upright before reading (orient.py, v0.58)
+            if got.angle:                                    # upright before reading (orient.py, v0.60)
                 from .orient import turn_jpeg
                 jpeg = turn_jpeg(jpeg, got.angle) or jpeg
             try:

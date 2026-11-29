@@ -261,7 +261,7 @@ class IndexingDialog(QDialog):
         lay.addLayout(row)
         return w
 
-    # ------------------------------------------------------------ the third reading (v0.58, GLM-OCR)
+    # ------------------------------------------------------------ the third reading (v0.60, GLM-OCR)
     def _third_box(self) -> QWidget:
         from PySide6.QtWidgets import QComboBox, QGroupBox
         box = QGroupBox("Treće čitanje nalepnica (GLM-OCR)")
@@ -661,7 +661,7 @@ class IndexSharing(QObject):
         self._busy: set[str] = set()
         self._pending: dict[str, tuple] = {}        # kind -> (copy, stamp) waiting to be put in place
         self._local_mtime: dict[str, float] = {}
-        # v0.58: the third reading of slide labels (GLM-OCR) when this computer is switched on for it
+        # v0.60: the third reading of slide labels (GLM-OCR) when this computer is switched on for it
         self.third = X.ThirdReader(win.db, "program", log=lambda text: None,
                                    root=lambda: X.local_path(self.root("slides")))
         self._pool = QThreadPool(self)
@@ -707,7 +707,7 @@ class IndexSharing(QObject):
         if self.modes["slides"] == self.X.PUBLISH and self.locks["slides"].held:
             try:
                 self.win.slide_index.sync_manual()          # assignments made on other computers go along
-                self.win.slide_index.sync_third()           # v0.58: GLM-OCR's readings in, new labels out
+                self.win.slide_index.sync_third()           # v0.60: GLM-OCR's readings in, new labels out
             except Exception:
                 pass
             c = self.win.slide_index.counts()
@@ -893,7 +893,7 @@ class IndexSharing(QObject):
         return text, late
 
     def third_notice(self) -> str:
-        """v0.58, for the Administrator: labels wait for GLM-OCR and no computer reads them (model missing)."""
+        """v0.60, for the Administrator: labels wait for GLM-OCR and no computer reads them (model missing)."""
         shows = getattr(self.win, "shows", None)
         if shows is None or not shows("folders"):
             return ""

@@ -1,4 +1,4 @@
-"""v0.58 safety fix: a slide is never filed on RapidOCR's reading alone (Tesseract missing or failed)."""
+"""v0.60 safety fix: a slide is never filed on RapidOCR's reading alone (Tesseract missing or failed)."""
 import os
 import sqlite3
 

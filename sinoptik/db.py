@@ -16,7 +16,7 @@ from pathlib import Path
 from . import casenum, storage
 from . import variables as V
 
-SCHEMA_VERSION = 16
+SCHEMA_VERSION = 17           # 17: department dictation model (v0.59)
 LOCK_STALE_SECONDS = 180       # a lock without heartbeat for 3 minutes is abandoned (crash, network loss)
 
 
@@ -310,7 +310,8 @@ class CaseDB:
         self.conn.executescript(wording.SCHEMA)
         if version < 13 and self.protocols:
             wording.rebuild(self.conn, self.protocols)
-        from . import dictation_learn               # v0.51 (schema 14): per-user dictation learning
+        from . import dictation_learn               # v0.51 (schema 14): per-user dictation learning;
+        #                                             v0.59 (schema 17): dictation_clips.dept_round_id (in create)
         dictation_learn.create(self.conn)
         migrated = {}
         if version < 16:                             # v0.57 (schema 16): lengths in mm – stored answers x 10, once
