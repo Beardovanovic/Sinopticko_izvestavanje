@@ -318,6 +318,8 @@ class CaseDB:
             from . import units
             with self.conn:
                 migrated = units.migrate(self.conn)
+        from . import external                       # Spoljašnji materijal: receipts and senders (no schema bump)
+        external.create(self.conn)
         from . import live, workplace                # v0.52 (schema 15): role of each PC, change counters
         workplace.create(self.conn)
         live.create(self.conn)                       # last: its triggers need every table above

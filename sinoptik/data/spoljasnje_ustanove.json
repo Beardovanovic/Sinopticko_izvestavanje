@@ -1,0 +1,739 @@
+{
+ "verzija": "2026-11-29",
+ "opis": "Početni spisak ustanova koje šalju spoljašnji materijal: zdravstvene ustanove na teritoriji AP Vojvodine iz zvanične Uredbe o Planu mreže zdravstvenih ustanova (bez apotekarskih ustanova i bez Instituta za onkologiju Vojvodine, koji materijal prima). Privatne laboratorije nisu na spisku: registar APR nije bio dostupan za proveru. Administrator spisak dopunjuje u programu (Spoljašnji materijal → Ustanove…).",
+ "izvori": [
+  {
+   "id": "S1",
+   "naziv": "Uredba o Planu mreže zdravstvenih ustanova (prečišćen tekst), Tabela teritorijalnog rasporeda, odeljci I–VII (upravni okruzi AP Vojvodine)",
+   "izdavac": "Vlada Republike Srbije; Pravno-informacioni sistem RS (JP Službeni glasnik)",
+   "url": "https://pravno-informacioni-sistem.rs/eli/rep/sgrs/vlada/uredba/2020/5/8/reg",
+   "datum": "Sl. glasnik RS 5/2020 … 73/2026, verzija od 22.08.2026.",
+   "pristupljeno": "2026-11-29"
+  },
+  {
+   "id": "S2",
+   "naziv": "Spisak zdravstvenih ustanova u nadležnosti AP Vojvodine (Klinički centar, Klinike, Instituti, Opšte bolnice, Specijalne bolnice, Zavodi)",
+   "izdavac": "Pokrajinski sekretarijat za zdravstvo AP Vojvodine",
+   "url": "https://web.archive.org/web/20250614094430/https://www.zdravstvo.vojvodina.gov.rs/rs/опште-болнице/",
+   "datum": "arhivske kopije 14.06.2025. i 22.12.2025. (sadržaj menjan 2021, zavodi 2024); samo potvrda unosa iz S1",
+   "pristupljeno": "2026-11-29"
+  }
+ ],
+ "ustanove": [
+  {
+   "naziv": "Univerzitetski klinički centar Vojvodine",
+   "kratko": "UKCV",
+   "mesto": "Novi Sad",
+   "okrug": "Južnobački",
+   "vrsta": "klinicki_centar",
+   "izvor": "S1",
+   "potvrda": [
+    "S2"
+   ]
+  },
+  {
+   "naziv": "Institut za kardiovaskularne bolesti Vojvodine",
+   "kratko": null,
+   "mesto": "Sremska Kamenica",
+   "okrug": "Južnobački",
+   "vrsta": "institut",
+   "izvor": "S1",
+   "potvrda": [
+    "S2"
+   ]
+  },
+  {
+   "naziv": "Institut za plućne bolesti Vojvodine",
+   "kratko": null,
+   "mesto": "Sremska Kamenica",
+   "okrug": "Južnobački",
+   "vrsta": "institut",
+   "izvor": "S1",
+   "potvrda": [
+    "S2"
+   ]
+  },
+  {
+   "naziv": "Institut za zdravstvenu zaštitu dece i omladine Vojvodine",
+   "kratko": null,
+   "mesto": "Novi Sad",
+   "okrug": "Južnobački",
+   "vrsta": "institut",
+   "izvor": "S1",
+   "potvrda": [
+    "S2"
+   ]
+  },
+  {
+   "naziv": "Institut za javno zdravlje Vojvodine",
+   "kratko": null,
+   "mesto": "Novi Sad",
+   "okrug": "Južnobački",
+   "vrsta": "institut",
+   "izvor": "S1",
+   "potvrda": [
+    "S2"
+   ]
+  },
+  {
+   "naziv": "Klinika za dentalnu medicinu Vojvodine",
+   "kratko": null,
+   "mesto": "Novi Sad",
+   "okrug": "Južnobački",
+   "vrsta": "drugo",
+   "izvor": "S1"
+  },
+  {
+   "naziv": "Opšta bolnica Vrbas",
+   "kratko": null,
+   "mesto": "Vrbas",
+   "okrug": "Južnobački",
+   "vrsta": "opsta_bolnica",
+   "izvor": "S1",
+   "potvrda": [
+    "S2"
+   ]
+  },
+  {
+   "naziv": "Specijalna bolnica za reumatske bolesti Novi Sad",
+   "kratko": null,
+   "mesto": "Novi Sad",
+   "okrug": "Južnobački",
+   "vrsta": "specijalna_bolnica",
+   "izvor": "S1",
+   "potvrda": [
+    "S2"
+   ]
+  },
+  {
+   "naziv": "Vojna bolnica Novi Sad",
+   "kratko": null,
+   "mesto": "Novi Sad",
+   "okrug": "Južnobački",
+   "vrsta": "drugo",
+   "izvor": "S1"
+  },
+  {
+   "naziv": "Zavod za transfuziju krvi Vojvodine",
+   "kratko": null,
+   "mesto": "Novi Sad",
+   "okrug": "Južnobački",
+   "vrsta": "zavod",
+   "izvor": "S1",
+   "potvrda": [
+    "S2"
+   ]
+  },
+  {
+   "naziv": "Zavod za antirabičnu zaštitu",
+   "kratko": "Pasterov zavod",
+   "mesto": "Novi Sad",
+   "okrug": "Južnobački",
+   "vrsta": "zavod",
+   "izvor": "S1",
+   "potvrda": [
+    "S2"
+   ]
+  },
+  {
+   "naziv": "Zavod za zdravstvenu zaštitu radnika Novi Sad",
+   "kratko": null,
+   "mesto": "Novi Sad",
+   "okrug": "Južnobački",
+   "vrsta": "zavod",
+   "izvor": "S1"
+  },
+  {
+   "naziv": "Zavod za zdravstvenu zaštitu studenata Novi Sad",
+   "kratko": null,
+   "mesto": "Novi Sad",
+   "okrug": "Južnobački",
+   "vrsta": "zavod",
+   "izvor": "S1"
+  },
+  {
+   "naziv": "Zavod za urgentnu medicinu Novi Sad",
+   "kratko": null,
+   "mesto": "Novi Sad",
+   "okrug": "Južnobački",
+   "vrsta": "zavod",
+   "izvor": "S1"
+  },
+  {
+   "naziv": "Opšta bolnica Subotica",
+   "kratko": null,
+   "mesto": "Subotica",
+   "okrug": "Severnobački",
+   "vrsta": "opsta_bolnica",
+   "izvor": "S1",
+   "potvrda": [
+    "S2"
+   ]
+  },
+  {
+   "naziv": "Zavod za javno zdravlje Subotica",
+   "kratko": null,
+   "mesto": "Subotica",
+   "okrug": "Severnobački",
+   "vrsta": "zavod",
+   "izvor": "S1"
+  },
+  {
+   "naziv": "Opšta bolnica Zrenjanin",
+   "kratko": null,
+   "mesto": "Zrenjanin",
+   "okrug": "Srednjebanatski",
+   "vrsta": "opsta_bolnica",
+   "izvor": "S1",
+   "potvrda": [
+    "S2"
+   ]
+  },
+  {
+   "naziv": "Specijalna bolnica za plućne bolesti Zrenjanin",
+   "kratko": null,
+   "mesto": "Zrenjanin",
+   "okrug": "Srednjebanatski",
+   "vrsta": "specijalna_bolnica",
+   "izvor": "S1",
+   "potvrda": [
+    "S2"
+   ]
+  },
+  {
+   "naziv": "Specijalna bolnica za rehabilitaciju Melenci",
+   "kratko": "Banja Rusanda",
+   "mesto": "Melenci",
+   "okrug": "Srednjebanatski",
+   "vrsta": "specijalna_bolnica",
+   "izvor": "S1",
+   "potvrda": [
+    "S2"
+   ]
+  },
+  {
+   "naziv": "Zavod za javno zdravlje Zrenjanin",
+   "kratko": null,
+   "mesto": "Zrenjanin",
+   "okrug": "Srednjebanatski",
+   "vrsta": "zavod",
+   "izvor": "S1"
+  },
+  {
+   "naziv": "Zdravstveni centar Kikinda",
+   "kratko": "Opšta bolnica Kikinda",
+   "mesto": "Kikinda",
+   "okrug": "Severnobanatski",
+   "vrsta": "opsta_bolnica",
+   "izvor": "S1"
+  },
+  {
+   "naziv": "Opšta bolnica Senta",
+   "kratko": null,
+   "mesto": "Senta",
+   "okrug": "Severnobanatski",
+   "vrsta": "opsta_bolnica",
+   "izvor": "S1",
+   "potvrda": [
+    "S2"
+   ]
+  },
+  {
+   "naziv": "Specijalna bolnica za psihijatrijske bolesti Novi Kneževac",
+   "kratko": null,
+   "mesto": "Novi Kneževac",
+   "okrug": "Severnobanatski",
+   "vrsta": "specijalna_bolnica",
+   "izvor": "S1",
+   "potvrda": [
+    "S2"
+   ]
+  },
+  {
+   "naziv": "Specijalna bolnica za rehabilitaciju Banja Kanjiža",
+   "kratko": "Banja Kanjiža",
+   "mesto": "Kanjiža",
+   "okrug": "Severnobanatski",
+   "vrsta": "specijalna_bolnica",
+   "izvor": "S1",
+   "potvrda": [
+    "S2"
+   ]
+  },
+  {
+   "naziv": "Zavod za javno zdravlje Kikinda",
+   "kratko": null,
+   "mesto": "Kikinda",
+   "okrug": "Severnobanatski",
+   "vrsta": "zavod",
+   "izvor": "S1"
+  },
+  {
+   "naziv": "Opšta bolnica Pančevo",
+   "kratko": null,
+   "mesto": "Pančevo",
+   "okrug": "Južnobanatski",
+   "vrsta": "opsta_bolnica",
+   "izvor": "S1",
+   "potvrda": [
+    "S2"
+   ]
+  },
+  {
+   "naziv": "Opšta bolnica Vršac",
+   "kratko": null,
+   "mesto": "Vršac",
+   "okrug": "Južnobanatski",
+   "vrsta": "opsta_bolnica",
+   "izvor": "S1",
+   "potvrda": [
+    "S2"
+   ]
+  },
+  {
+   "naziv": "Specijalna bolnica za plućne bolesti Bela Crkva",
+   "kratko": null,
+   "mesto": "Bela Crkva",
+   "okrug": "Južnobanatski",
+   "vrsta": "specijalna_bolnica",
+   "izvor": "S1",
+   "potvrda": [
+    "S2"
+   ]
+  },
+  {
+   "naziv": "Specijalna bolnica za psihijatrijske bolesti Vršac",
+   "kratko": null,
+   "mesto": "Vršac",
+   "okrug": "Južnobanatski",
+   "vrsta": "specijalna_bolnica",
+   "izvor": "S1",
+   "potvrda": [
+    "S2"
+   ]
+  },
+  {
+   "naziv": "Specijalna bolnica za psihijatrijske bolesti Kovin",
+   "kratko": null,
+   "mesto": "Kovin",
+   "okrug": "Južnobanatski",
+   "vrsta": "specijalna_bolnica",
+   "izvor": "S1",
+   "potvrda": [
+    "S2"
+   ]
+  },
+  {
+   "naziv": "Zavod za javno zdravlje Pančevo",
+   "kratko": null,
+   "mesto": "Pančevo",
+   "okrug": "Južnobanatski",
+   "vrsta": "zavod",
+   "izvor": "S1"
+  },
+  {
+   "naziv": "Opšta bolnica Sombor",
+   "kratko": null,
+   "mesto": "Sombor",
+   "okrug": "Zapadnobački",
+   "vrsta": "opsta_bolnica",
+   "izvor": "S1",
+   "potvrda": [
+    "S2"
+   ]
+  },
+  {
+   "naziv": "Specijalna bolnica za rehabilitaciju \"Junaković\" Apatin",
+   "kratko": "Banja Junaković",
+   "mesto": "Apatin",
+   "okrug": "Zapadnobački",
+   "vrsta": "specijalna_bolnica",
+   "izvor": "S1",
+   "potvrda": [
+    "S2"
+   ]
+  },
+  {
+   "naziv": "Zavod za javno zdravlje Sombor",
+   "kratko": null,
+   "mesto": "Sombor",
+   "okrug": "Zapadnobački",
+   "vrsta": "zavod",
+   "izvor": "S1"
+  },
+  {
+   "naziv": "Zdravstveni centar Sremska Mitrovica",
+   "kratko": "Opšta bolnica Sremska Mitrovica",
+   "mesto": "Sremska Mitrovica",
+   "okrug": "Sremski",
+   "vrsta": "opsta_bolnica",
+   "izvor": "S1"
+  },
+  {
+   "naziv": "Specijalna bolnica za neurološka i posttraumatska stanja Stari Slankamen",
+   "kratko": null,
+   "mesto": "Stari Slankamen",
+   "okrug": "Sremski",
+   "vrsta": "specijalna_bolnica",
+   "izvor": "S1",
+   "potvrda": [
+    "S2"
+   ]
+  },
+  {
+   "naziv": "Specijalna bolnica za rehabilitaciju Vrdnik",
+   "kratko": "Termal Vrdnik",
+   "mesto": "Vrdnik",
+   "okrug": "Sremski",
+   "vrsta": "specijalna_bolnica",
+   "izvor": "S1",
+   "potvrda": [
+    "S2"
+   ]
+  },
+  {
+   "naziv": "Zavod za javno zdravlje Sremska Mitrovica",
+   "kratko": null,
+   "mesto": "Sremska Mitrovica",
+   "okrug": "Sremski",
+   "vrsta": "zavod",
+   "izvor": "S1"
+  },
+  {
+   "naziv": "Dom zdravlja Bačka Topola",
+   "kratko": null,
+   "mesto": "Bačka Topola",
+   "okrug": "Severnobački",
+   "vrsta": "dom_zdravlja",
+   "izvor": "S1"
+  },
+  {
+   "naziv": "Dom zdravlja Mali Iđoš",
+   "kratko": null,
+   "mesto": "Mali Iđoš",
+   "okrug": "Severnobački",
+   "vrsta": "dom_zdravlja",
+   "izvor": "S1"
+  },
+  {
+   "naziv": "Dom zdravlja Subotica",
+   "kratko": null,
+   "mesto": "Subotica",
+   "okrug": "Severnobački",
+   "vrsta": "dom_zdravlja",
+   "izvor": "S1"
+  },
+  {
+   "naziv": "Dom zdravlja Žitište",
+   "kratko": null,
+   "mesto": "Žitište",
+   "okrug": "Srednjebanatski",
+   "vrsta": "dom_zdravlja",
+   "izvor": "S1"
+  },
+  {
+   "naziv": "Dom zdravlja Zrenjanin",
+   "kratko": null,
+   "mesto": "Zrenjanin",
+   "okrug": "Srednjebanatski",
+   "vrsta": "dom_zdravlja",
+   "izvor": "S1"
+  },
+  {
+   "naziv": "Dom zdravlja Nova Crnja",
+   "kratko": null,
+   "mesto": "Nova Crnja",
+   "okrug": "Srednjebanatski",
+   "vrsta": "dom_zdravlja",
+   "izvor": "S1"
+  },
+  {
+   "naziv": "Dom zdravlja Novi Bečej",
+   "kratko": null,
+   "mesto": "Novi Bečej",
+   "okrug": "Srednjebanatski",
+   "vrsta": "dom_zdravlja",
+   "izvor": "S1"
+  },
+  {
+   "naziv": "Dom zdravlja Sečanj",
+   "kratko": null,
+   "mesto": "Sečanj",
+   "okrug": "Srednjebanatski",
+   "vrsta": "dom_zdravlja",
+   "izvor": "S1"
+  },
+  {
+   "naziv": "Dom zdravlja Ada",
+   "kratko": null,
+   "mesto": "Ada",
+   "okrug": "Severnobanatski",
+   "vrsta": "dom_zdravlja",
+   "izvor": "S1"
+  },
+  {
+   "naziv": "Dom zdravlja Kanjiža",
+   "kratko": null,
+   "mesto": "Kanjiža",
+   "okrug": "Severnobanatski",
+   "vrsta": "dom_zdravlja",
+   "izvor": "S1"
+  },
+  {
+   "naziv": "Dom zdravlja Novi Kneževac",
+   "kratko": null,
+   "mesto": "Novi Kneževac",
+   "okrug": "Severnobanatski",
+   "vrsta": "dom_zdravlja",
+   "izvor": "S1"
+  },
+  {
+   "naziv": "Dom zdravlja Senta",
+   "kratko": null,
+   "mesto": "Senta",
+   "okrug": "Severnobanatski",
+   "vrsta": "dom_zdravlja",
+   "izvor": "S1"
+  },
+  {
+   "naziv": "Dom zdravlja Čoka",
+   "kratko": null,
+   "mesto": "Čoka",
+   "okrug": "Severnobanatski",
+   "vrsta": "dom_zdravlja",
+   "izvor": "S1"
+  },
+  {
+   "naziv": "Dom zdravlja Alibunar",
+   "kratko": null,
+   "mesto": "Alibunar",
+   "okrug": "Južnobanatski",
+   "vrsta": "dom_zdravlja",
+   "izvor": "S1"
+  },
+  {
+   "naziv": "Dom zdravlja Bela Crkva",
+   "kratko": null,
+   "mesto": "Bela Crkva",
+   "okrug": "Južnobanatski",
+   "vrsta": "dom_zdravlja",
+   "izvor": "S1"
+  },
+  {
+   "naziv": "Dom zdravlja Vršac",
+   "kratko": null,
+   "mesto": "Vršac",
+   "okrug": "Južnobanatski",
+   "vrsta": "dom_zdravlja",
+   "izvor": "S1"
+  },
+  {
+   "naziv": "Dom zdravlja Kovačica",
+   "kratko": null,
+   "mesto": "Kovačica",
+   "okrug": "Južnobanatski",
+   "vrsta": "dom_zdravlja",
+   "izvor": "S1"
+  },
+  {
+   "naziv": "Dom zdravlja Kovin",
+   "kratko": null,
+   "mesto": "Kovin",
+   "okrug": "Južnobanatski",
+   "vrsta": "dom_zdravlja",
+   "izvor": "S1"
+  },
+  {
+   "naziv": "Dom zdravlja Opovo",
+   "kratko": null,
+   "mesto": "Opovo",
+   "okrug": "Južnobanatski",
+   "vrsta": "dom_zdravlja",
+   "izvor": "S1"
+  },
+  {
+   "naziv": "Dom zdravlja Pančevo",
+   "kratko": null,
+   "mesto": "Pančevo",
+   "okrug": "Južnobanatski",
+   "vrsta": "dom_zdravlja",
+   "izvor": "S1"
+  },
+  {
+   "naziv": "Dom zdravlja Plandište",
+   "kratko": null,
+   "mesto": "Plandište",
+   "okrug": "Južnobanatski",
+   "vrsta": "dom_zdravlja",
+   "izvor": "S1"
+  },
+  {
+   "naziv": "Dom zdravlja Apatin",
+   "kratko": null,
+   "mesto": "Apatin",
+   "okrug": "Zapadnobački",
+   "vrsta": "dom_zdravlja",
+   "izvor": "S1"
+  },
+  {
+   "naziv": "Dom zdravlja Kula",
+   "kratko": null,
+   "mesto": "Kula",
+   "okrug": "Zapadnobački",
+   "vrsta": "dom_zdravlja",
+   "izvor": "S1"
+  },
+  {
+   "naziv": "Dom zdravlja Odžaci",
+   "kratko": null,
+   "mesto": "Odžaci",
+   "okrug": "Zapadnobački",
+   "vrsta": "dom_zdravlja",
+   "izvor": "S1"
+  },
+  {
+   "naziv": "Dom zdravlja Sombor",
+   "kratko": null,
+   "mesto": "Sombor",
+   "okrug": "Zapadnobački",
+   "vrsta": "dom_zdravlja",
+   "izvor": "S1"
+  },
+  {
+   "naziv": "Dom zdravlja Bač",
+   "kratko": null,
+   "mesto": "Bač",
+   "okrug": "Južnobački",
+   "vrsta": "dom_zdravlja",
+   "izvor": "S1"
+  },
+  {
+   "naziv": "Dom zdravlja Bačka Palanka",
+   "kratko": null,
+   "mesto": "Bačka Palanka",
+   "okrug": "Južnobački",
+   "vrsta": "dom_zdravlja",
+   "izvor": "S1"
+  },
+  {
+   "naziv": "Dom zdravlja Bački Petrovac",
+   "kratko": null,
+   "mesto": "Bački Petrovac",
+   "okrug": "Južnobački",
+   "vrsta": "dom_zdravlja",
+   "izvor": "S1"
+  },
+  {
+   "naziv": "Dom zdravlja Beočin",
+   "kratko": null,
+   "mesto": "Beočin",
+   "okrug": "Južnobački",
+   "vrsta": "dom_zdravlja",
+   "izvor": "S1"
+  },
+  {
+   "naziv": "Dom zdravlja Bečej",
+   "kratko": null,
+   "mesto": "Bečej",
+   "okrug": "Južnobački",
+   "vrsta": "dom_zdravlja",
+   "izvor": "S1"
+  },
+  {
+   "naziv": "Dom zdravlja Vrbas",
+   "kratko": null,
+   "mesto": "Vrbas",
+   "okrug": "Južnobački",
+   "vrsta": "dom_zdravlja",
+   "izvor": "S1"
+  },
+  {
+   "naziv": "Dom zdravlja Žabalj",
+   "kratko": null,
+   "mesto": "Žabalj",
+   "okrug": "Južnobački",
+   "vrsta": "dom_zdravlja",
+   "izvor": "S1"
+  },
+  {
+   "naziv": "Dom zdravlja Novi Sad",
+   "kratko": null,
+   "mesto": "Novi Sad",
+   "okrug": "Južnobački",
+   "vrsta": "dom_zdravlja",
+   "izvor": "S1"
+  },
+  {
+   "naziv": "Dom zdravlja Srbobran",
+   "kratko": null,
+   "mesto": "Srbobran",
+   "okrug": "Južnobački",
+   "vrsta": "dom_zdravlja",
+   "izvor": "S1"
+  },
+  {
+   "naziv": "Dom zdravlja Temerin",
+   "kratko": null,
+   "mesto": "Temerin",
+   "okrug": "Južnobački",
+   "vrsta": "dom_zdravlja",
+   "izvor": "S1"
+  },
+  {
+   "naziv": "Dom zdravlja Titel",
+   "kratko": null,
+   "mesto": "Titel",
+   "okrug": "Južnobački",
+   "vrsta": "dom_zdravlja",
+   "izvor": "S1"
+  },
+  {
+   "naziv": "Dom zdravlja Inđija",
+   "kratko": null,
+   "mesto": "Inđija",
+   "okrug": "Sremski",
+   "vrsta": "dom_zdravlja",
+   "izvor": "S1"
+  },
+  {
+   "naziv": "Dom zdravlja Irig",
+   "kratko": null,
+   "mesto": "Irig",
+   "okrug": "Sremski",
+   "vrsta": "dom_zdravlja",
+   "izvor": "S1"
+  },
+  {
+   "naziv": "Dom zdravlja Pećinci",
+   "kratko": null,
+   "mesto": "Pećinci",
+   "okrug": "Sremski",
+   "vrsta": "dom_zdravlja",
+   "izvor": "S1"
+  },
+  {
+   "naziv": "Dom zdravlja Ruma",
+   "kratko": null,
+   "mesto": "Ruma",
+   "okrug": "Sremski",
+   "vrsta": "dom_zdravlja",
+   "izvor": "S1"
+  },
+  {
+   "naziv": "Dom zdravlja Stara Pazova",
+   "kratko": null,
+   "mesto": "Stara Pazova",
+   "okrug": "Sremski",
+   "vrsta": "dom_zdravlja",
+   "izvor": "S1"
+  },
+  {
+   "naziv": "Dom zdravlja Šid",
+   "kratko": null,
+   "mesto": "Šid",
+   "okrug": "Sremski",
+   "vrsta": "dom_zdravlja",
+   "izvor": "S1"
+  }
+ ]
+}

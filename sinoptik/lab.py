@@ -553,7 +553,7 @@ def analysis_text(order, antibodies: bool = True) -> str:
         abs_ = order.get("antibodies") or []
         if abs_:
             name += ": " + ", ".join(f"{a['n']}. {a['name']}" for a in abs_)
-    elif kind == "sendout" and order.get("request"):
+    elif kind in ("sendout", "external") and order.get("request"):      # external: Konsultacija, Revizija, …
         name += f": {order['request']}"
     return name
 
@@ -620,6 +620,11 @@ def order_html(order) -> str:
         rows.append(("Kalup", f"<span style='font-size:14pt'><b>{e(order['block'])}</b></span>"))
     rows.append(("Analiza", f"<b>{e(analysis_text(order, antibodies=False))}</b>"))
     sendout = order.get("kind") == "sendout"
+    if order.get("external"):                      # Spoljašnji materijal: who sent it, what came
+        from . import external
+        x = order["external"]
+        rows.append(("Ustanova", f"<b>{e(x.get('sender') or '')}</b>"))
+        rows.append(("Primljeno", e(", ".join(p for p in (external.received_text(x), external.marks_text(x)) if p))))
     if sendout:
         rows.append(("Šalje se", f"<b>{e(MATERIAL.get(order.get('material') or '', '–'))}</b>"))
         rows.append(("Odredište", f"<b>{e(order['dest'])}</b>" if order.get("dest") else
@@ -1828,6 +1833,13 @@ class Lab:
                         expired[e["order_id"]] = [list(x) for x in json.loads(e["detail"] or "[]")]
                     except (ValueError, TypeError):
                         pass
+            ext_ids = [r["id"] for r in rows if r["kind"] == "external"]
+            if ext_ids:                                # Spoljašnji materijal: the receipt behind the card
+                from . import external
+                receipts = external.for_orders(self.conn, ext_ids)
+                for r in rows:
+                    if r["id"] in receipts:
+                        r["external"] = receipts[r["id"]]
             devices = {d["id"]: d["name"] for d in self.conn.execute("SELECT id, name FROM lab_devices")}
             for r in rows:
                 r["antibodies"] = abs_.get(r["id"], [])

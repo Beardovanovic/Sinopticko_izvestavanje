@@ -8,6 +8,30 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## vX.Y.Z — Radno mesto „Spoljašnji materijal” (2026-11-29)
+
+- **Novo radno mesto računara „Spoljašnji materijal”** (Bojan, 29. nov): prijem parafinskih kalupa i pločica
+  (FFPE) iz drugih ustanova. Administrator ga dodeljuje računaru (Podešavanja → Radna mesta računara…); tehničar
+  koji se tu prijavi odmah dobija prozor prijema. Na računaru bez uloge prozor se otvara sa table laboratorije
+  („Spoljašnji materijal…”), a administrator ga ima svuda.
+- **Jedan slučaj odjednom, redom**: 1) broj protokola (ručno, kao i svuda: 1234/26 ili 110-114/26; broj koji je
+  već dat spoljašnjem materijalu se odbija, a ako u Sinoptiku već postoji slučaj sa tim brojem, traži se potvrda
+  „Broj je dobar, nastavi”); 2) tek tada vrsta: Konsultacija, Revizija, Drugo mišljenje ili Imunohistohemija;
+  3) broj pločice i broj kalupa kako ih je označila ustanova koja šalje – na ovom radnom mestu upis u jedno polje
+  popunjava i drugo („Isto za pločicu i kalup”, uključeno; i dalje se može menjati), broj primljenih pločica i
+  kalupa i, samo ako postoji, ID pacijenta u našoj bolnici (bez imena); 4) ustanova koja šalje; 5) **„Predato
+  Histolabu”**: upisuje se ko je i kada predao, Histolab dobija žutu karticu na tabli (ustanova, vrsta, koliko je
+  primljeno i oznake) koju preuzima i završava kao svaku drugu, a ekran se prazni za sledeći slučaj. Ispod je
+  spisak današnjeg prijema.
+- **Spisak ustanova**: padajući meni sa pretragom (po delu naziva ili mestu). Početni spisak (80 ustanova: klinički
+  centar, instituti, opšte i specijalne bolnice, zavodi, domovi zdravlja) je iz zvanične Uredbe o Planu mreže
+  zdravstvenih ustanova (Sl. glasnik RS, prečišćen tekst do 73/2026), za upravne okruge AP Vojvodine, uz potvrdu
+  sa spiska Pokrajinskog sekretarijata za zdravstvo; izvor i datum su u `sinoptik/data/spoljasnje_ustanove.json`.
+  Ustanova koje nema na spisku se upiše i ostaje na spisku za sledeći put. Administrator spisak uređuje
+  („Ustanove…”: dodaj, izmeni, isključi, dopuni sa početnog spiska); ništa se ne briše. Privatne laboratorije
+  nisu na početnom spisku (registar APR nije bio dostupan za proveru).
+- Tabele `external_cases` i `external_senders` se prave same pri pokretanju; šema baze se ne menja.
+
 ## v0.60.0 — Nalepnice preparata: treće čitanje (GLM-OCR), dva od tri (2026-11-29)
 
 - **Svaka nalepnica se čita tri puta** (Bojan, 29. nov: „Rapid, pa Tesseract, pa GLM”): RapidOCR i Tesseract kao
