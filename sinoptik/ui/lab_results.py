@@ -25,7 +25,8 @@ STAINING_COLOR = "#c0392b"              # the red notice „U procesu IHC bojenj
 GREY = "#777777"
 SECTION_TITLE = "IMUNOHISTOHEMIJA"
 HINT = ("Redovi dolaze sami kada se imunohistohemija naruči. Otključavaju se kada laboratorija završi i preda "
-        "pločice („Završeno i predato”). U nalazu: jedan red „Imunofenotip: …”.")
+        "pločice („Završeno i predato”). U nalazu: jedan red „Imunofenotip: …”, a kada je naručeno na više "
+        "kalupa, po jedan red za svaki kalup.")
 
 
 def _names(items, most: int = 6) -> str:

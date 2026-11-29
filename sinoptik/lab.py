@@ -1333,6 +1333,38 @@ class Lab:
         self._check(s, block, antibodies, levels, reserve)
         self._sendout(s, dest, material, request)
 
+    def _parts(self, service: dict, parts, levels, reserve) -> list[tuple]:
+        """v0.56 („Dodaj kalup”): one sending of immunohistochemistry for several blocks of a case, each with its
+        own antibodies – [(block, antibodies), …], one order per block. Each part is validated as an order of its
+        own (an error names its block); the same block twice is refused – its antibodies belong in one part."""
+        parts = list(parts or [])
+        if not parts:
+            raise LabError("Upišite broj kalupa.")
+        if len(parts) > 1 and service["kind"] != "antibodies":
+            raise LabError("Više kalupa u jednom slanju ima samo imunohistohemija.")
+        out, seen = [], {}
+        for i, (block, antibodies) in enumerate(parts, 1):
+            name = " ".join((block or "").split())
+            try:
+                checked = self._check(service, block, antibodies, levels, reserve)
+            except LabError as e:
+                if len(parts) == 1:
+                    raise
+                raise LabError(f"Kalup {name or f'br. {i}'}: {e}") from None
+            if checked[0].casefold() in seen:
+                raise LabError(f"Kalup {seen[checked[0].casefold()]} je upisan dva puta. Sva antitela jednog kalupa "
+                               "izaberite na jednom mestu.")
+            seen[checked[0].casefold()] = checked[0]
+            out.append(checked)
+        return out
+
+    def check_many(self, service_id: int, parts, *, levels=None, reserve: str = "") -> None:
+        """check() for a sending of several blocks (v0.56): raises LabError when any part could not go."""
+        s = self.service(service_id)
+        if s is None or not s["active"]:
+            raise LabError("Ova analiza više nije u ponudi laboratorije.")
+        self._parts(s, parts, levels, reserve)
+
     def _write_antibodies(self, order_id: int, picked: list[dict]) -> None:
         self.conn.execute("DELETE FROM lab_order_antibodies WHERE order_id=?", (order_id,))
         self.conn.executemany("INSERT INTO lab_order_antibodies (order_id, n, antibody_id, name) VALUES (?,?,?,?)",
@@ -1356,6 +1388,18 @@ class Lab:
                dest: str = "", material: str = "", request: str = "") -> int:
         """A new order (a pathologist or the administrator) or a proposal (a resident: the laboratory gets it
         only when a pathologist confirms it)."""
+        return self.create_many(case_number=case_number, service_id=service_id, user=user, case_id=case_id,
+                                patient_id=patient_id, organ=organ, pathologist=pathologist,
+                                pathologist_user=pathologist_user, parts=[(block, antibodies)], levels=levels,
+                                reserve=reserve, proposed=proposed, dest=dest, material=material, request=request)[0]
+
+    def create_many(self, *, case_number: str, service_id: int, user, parts, case_id: int | None = None,
+                    patient_id: str = "", organ: str = "", pathologist: str = "", pathologist_user: str | None = None,
+                    levels=None, reserve: str = "", proposed: bool = False,
+                    dest: str = "", material: str = "", request: str = "") -> list[int]:
+        """create() for one or more blocks (v0.56, „Dodaj kalup”): parts = [(block, antibodies), …]. Each block
+        becomes an order of its own – its own card, paper order, stainer, ticks and rows in the report – and all
+        of them are written together or none is. Returns their ids in the order of the parts."""
         self._need(user, "lab_propose" if proposed else "lab_order")
         case_number = (case_number or "").strip()
         if not case_number:
@@ -1363,26 +1407,30 @@ class Lab:
         s = self.service(service_id)
         if s is None or not s["active"]:
             raise LabError("Ova analiza više nije u ponudi laboratorije.")
-        block, picked, levels, reserve = self._check(s, block, antibodies, levels, reserve)
+        checked = self._parts(s, parts, levels, reserve)
         sendout = self._sendout(s, dest, material, request)
         now = _now()
         who = (user.username if user else None, user.display if user else None, now)
+        ids: list[int] = []
         with self.conn:
-            cur = self.conn.execute(
-                "INSERT INTO lab_orders (case_id, patient_id, case_number, pathologist, pathologist_user, organ, block,"
-                " service_id, service, kind, levels, reserve, lab, status,"
-                " proposed_by, proposed_name, proposed_at, ordered_by, ordered_name, ordered_at,"
-                " dest, material, request)"
-                " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                (case_id, (patient_id or "").strip(), case_number, pathologist, pathologist_user, organ, block,
-                 s["id"], s["name"], s["kind"], levels, reserve or None, s["lab"],
-                 "proposed" if proposed else "ordered",
-                 *(who if proposed else (None, None, None)), *((None, None, None) if proposed else who), *sendout))
-            self._write_antibodies(cur.lastrowid, picked)
-            self._log(cur.lastrowid, "predloženo" if proposed else "naručeno", user)
-            if not proposed:                         # a proposal is judged again on the day it is confirmed
-                self._log_expired(cur.lastrowid, picked, user)
-        return cur.lastrowid
+            for block, picked, levels_, reserve_ in checked:
+                cur = self.conn.execute(
+                    "INSERT INTO lab_orders (case_id, patient_id, case_number, pathologist, pathologist_user, organ,"
+                    " block, service_id, service, kind, levels, reserve, lab, status,"
+                    " proposed_by, proposed_name, proposed_at, ordered_by, ordered_name, ordered_at,"
+                    " dest, material, request)"
+                    " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                    (case_id, (patient_id or "").strip(), case_number, pathologist, pathologist_user, organ, block,
+                     s["id"], s["name"], s["kind"], levels_, reserve_ or None, s["lab"],
+                     "proposed" if proposed else "ordered",
+                     *(who if proposed else (None, None, None)), *((None, None, None) if proposed else who),
+                     *sendout))
+                self._write_antibodies(cur.lastrowid, picked)
+                self._log(cur.lastrowid, "predloženo" if proposed else "naručeno", user)
+                if not proposed:                     # a proposal is judged again on the day it is confirmed
+                    self._log_expired(cur.lastrowid, picked, user)
+                ids.append(cur.lastrowid)
+        return ids
 
     def _decides(self, user, order: dict) -> bool:
         """Whether this user decides about a resident's proposal (confirms, changes, rejects it): the administrator,

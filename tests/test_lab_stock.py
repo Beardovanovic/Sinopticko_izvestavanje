@@ -1858,7 +1858,8 @@ def test_strip_orders_pri_kraju_and_an_expired_antibody_after_one_notice(stocked
     assert can_pick(menu_item(p.grid, abs_["HER2"]))
     assert p.note.text() == ("Antitelo koje nije dostupno je sivo u spisku, „(pri kraju)” znači da reagensa ima još "
                              "malo, a antitelo kome je istekao rok može da se naruči uz upozorenje. Kucanjem se "
-                             "spisak sužava, a „+” dodaje sledeće antitelo.")
+                             "spisak sužava, a „+” dodaje sledeće antitelo. „Dodaj kalup” dodaje još jedan kalup "
+                             "ovog slučaja sa njegovim antitelima.")
     p.block.setText("A1")
     p.grid.set_picked([abs_["ER"], abs_["Ki-67"]])
     p.send()

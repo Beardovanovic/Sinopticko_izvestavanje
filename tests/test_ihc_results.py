@@ -128,9 +128,14 @@ def test_report_line_notes():
 
 
 def test_same_antibody_twice_is_named_with_its_block():
+    # v0.56: rows of several blocks give a line per block, so the block is said in the title of each line
     rows = [r("CD3", "pozitivan", intensity="jak", block="A3"), r("cd3", "negativan", block="B1"),
             r("CD20", "negativan", block="B1")]
-    assert I.report_line(rows) == "Imunofenotip: CD3 [A3] pozitivan (jak); cd3 [B1], CD20 negativan."
+    assert I.report_line(rows) == ("Imunofenotip (kalup A3): CD3 pozitivan (jak).\n"
+                                   "Imunofenotip (kalup B1): cd3, CD20 negativan.")
+    # one block (e.g. two orders of the same block): one line, the same name marked as before
+    same = [r("CD3", "pozitivan", intensity="jak", block="A3"), r("CD3", "negativan", block="A3")]
+    assert I.report_line(same) == "Imunofenotip: CD3 [A3] pozitivan (jak); CD3 [A3] negativan."
     # only one of a name: the block is not said
     assert I.report_line(rows[:1]) == "Imunofenotip: CD3 pozitivan (jak)."
 
@@ -344,7 +349,7 @@ def test_same_antibody_ordered_twice_gives_two_rows(lab):
     rows = filled(v["rows"], {})
     rows[0].update(result="pozitivan", intensity="jak")
     rows[1].update(result="negativan")
-    assert I.report_line(rows) == "Imunofenotip: CD3 [A3] pozitivan (jak); CD3 [B1] negativan."
+    assert I.report_line(rows) == "Imunofenotip (kalup A3): CD3 pozitivan (jak).\nImunofenotip (kalup B1): CD3 negativan."
 
 
 def test_values_survive_re_sync(lab):
@@ -363,8 +368,9 @@ def test_values_survive_re_sync(lab):
         ("S100", "", None, "", ""), ("Ki-67", "fokalno", 15, "slab", "")]
     assert v2["orders"] == [oid] and v2["rows"][2]["order"] == later
     assert I.synced(v2, db.lab.for_case(case["case_id"])) == v2             # the same again
-    assert I.report_line(v2["rows"]) == ("Imunofenotip: CK7 pozitivan (jak, membranski), p63 pozitivan "
-                                         "(umeren, 80%); Ki-67 fokalno pozitivan (15%, slab).")
+    assert I.report_line(v2["rows"]) == ("Imunofenotip (kalup A3): CK7 pozitivan (jak, membranski), p63 pozitivan "
+                                         "(umeren, 80%).\nImunofenotip (kalup B2): Ki-67 fokalno pozitivan (15%, "
+                                         "slab).")
 
 
 def test_rows_of_an_order_that_left_stay_only_with_values():
@@ -548,7 +554,7 @@ def test_migration_from_schema_11(lab, protocols, tmp_path, clock):
                      "rows": [r("CK7", "pozitivan", block="A1", note="jak", order=od, n=1),
                               r("CD20", "negativan", block="A1", order=od, n=2),
                               r("Ki-67", "fokalno", block="B2", clone="MIB-1", note="20%")]}
-        assert CS.lines({CS.IHC_KEY: a}) == ["", "Imunofenotip: CD20 negativan."]
+        assert CS.lines({CS.IHC_KEY: a}) == ["", "Imunofenotip (kalup A1): CD20 negativan."]   # v0.56: two blocks
         # the signed report is as it was
         after = db.get(final["case_id"])
         assert after["answers"] == final_before["answers"] and after["answers"][CS.IHC_KEY] == v1_final
