@@ -8,6 +8,34 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.65.0 — Centar za imidžing dijagnostiku: BI-RADS izveštaj i šema dojke (2026-11-29)
+
+- **Novi nivo naloga „Radiolog”** (Bojan, 29. nov): program se otvara samo u prozoru **Centar za imidžing
+  dijagnostiku**. Radiolog vidi sve izveštaje centra i nijedan slučaj patologije. Administrator otvara isti prozor
+  dugmetom **„Imidžing…”** u prozoru za izveštavanje.
+- **Novo radno mesto računara „Imidžing”**: ovde se prijavljuje samo radiolog (i administrator); radiolog na drugim
+  radnim mestima dobija poruku gde da se prijavi.
+- **BI-RADS izveštaj (ACR BI-RADS® v2025)** za mamografiju, ultrazvuk i MR dojki (CEM je prikazan sivo, dodaje se
+  kasnije), redom kao u izveštaju: indikacija, poređenje, tehnika, sastav dojke, nalazi, procena, preporuka.
+  **Svako polje ima svoj komentar**, koji ide u izveštaj u zagradi. Nalaz ima vrstu (masa, kalcifikacije,
+  asimetrija, nemasena lezija / NME, limfni čvor …), položaj (sat, kvadrant, dubina, udaljenost od bradavice u mm),
+  veličinu u tri promera (mm) i svoju kategoriju; „Kopiraj nalaz”, „Ukloni”, „Bez značajnih nalaza (BI-RADS 1)”.
+- **Jedan izveštaj = jedna dojka**: „Izveštaj za drugu dojku” pravi izveštaj druge dojke istog pregleda (isti
+  pacijent, metoda i datum; indikacija, poređenje i tehnika se prepisuju), sa svojim nalazima i kategorijom; dva
+  izveštaja su povezana.
+- **Pre potpisa** program traži sve obavezno (spisak „Nedostaje”, polja označena u obrascu); konačna kategorija ne
+  može biti niža od najsuspektnijeg nalaza. „Finalizuj” traži Sinoptik lozinku. Potpisan izveštaj menja radiolog
+  koji ga je potpisao (do 3 dana) ili administrator, uz razlog; potpisana verzija ostaje u istoriji.
+- **Šema dojke**: pogled spreda kako radiolog gleda pacijenta (desna dojka ima aksilu levo, leva desno), brojčanik,
+  krugovi na 20, 40 i 60 mm, kvadranti GSK/GUK/DSK/DUK, aksila I–III, supraklavikularni i unutrašnji mamarni čvorovi,
+  bočni pogled za dubinu. Oznake su numerisane kao nalazi, oblik po vrsti, boja po kategoriji (svetli i tamni
+  izgled). „Postavi nalaz klikom”: klik upisuje sat, udaljenost i kvadrant izabranog nalaza (za limfni čvor regiju);
+  klik na oznaku bira nalaz. Promena strane prepisuje kvadrant po satu.
+- Štampa izveštaja i PDF (crno na belom); „Kopiraj izveštaj”.
+- **ID pacijenta**: samo cifre, 1 do 999999 – isti broj u patologiji, radiologiji i BirPIS-u; bez imena.
+- Izveštaji su u zajedničkoj bazi u tabelama `imaging_reports` i `imaging_log`, koje se prave pri prvom korišćenju
+  (šema baze ostaje 17).
+
 ## v0.60.0 — Nalepnice preparata: treće čitanje (GLM-OCR), dva od tri (2026-11-29)
 
 - **Svaka nalepnica se čita tri puta** (Bojan, 29. nov: „Rapid, pa Tesseract, pa GLM”): RapidOCR i Tesseract kao
