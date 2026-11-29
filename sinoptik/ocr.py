@@ -6,8 +6,9 @@ version, English tessdata_best model), reads the same line crops once more, one 
 characters a label can have. slides.read_label compares the two readings: a case number both engines read the
 same is accepted, anything else waits in Nerazvrstani for a person.
 
-If Tesseract is missing or does not start, engine A works alone (as before v0.32.2) and Provera i dijagnostika says
-so. Nothing leaves the computer. Handwriting is not reliable: such labels give no case number.
+If Tesseract is missing or does not start, nothing is filed by OCR (v0.60; before, engine A decided alone) and
+Provera i dijagnostika says so. Since v0.60 the label is turned upright first (orient.py) and GLM-OCR reads it a
+third time (ocr3.py). Nothing leaves the computer. Handwriting is not reliable: such labels give no case number.
 
 Both engines stay behind small interfaces (`RapidEngine.read_lines`, `TesseractEngine.read_line`) so one can be
 replaced without touching the rest.
@@ -345,7 +346,7 @@ def _slash(text: str) -> str:
 
 
 def second_engine() -> "callable | None":
-    """`second_reading` when Tesseract works, else None (engine A alone)."""
+    """`second_reading` when Tesseract works, else None (then nothing is filed by OCR, v0.60)."""
     return second_reading if ENGINE_B.available() else None
 
 
@@ -357,7 +358,7 @@ def status() -> str:
         return "nije dostupno (RapidOCR nije instaliran) – preparati se dodeljuju ručno"
     if ok:
         return f"{a} + {b}: dvostruko čitanje (različita čitanja idu u Nerazvrstane)"
-    return f"UPOZORENJE: radi samo {a}, bez drugog čitanja – {b}"
+    return f"UPOZORENJE: radi samo {a}, bez drugog čitanja (preparati idu u Nerazvrstane) – {b}"
 
 
 __all__ = ["Line", "RapidEngine", "TesseractEngine", "available", "read_label_lines", "read_lines",

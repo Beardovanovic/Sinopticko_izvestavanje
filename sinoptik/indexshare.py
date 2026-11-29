@@ -39,6 +39,7 @@ import shutil
 import sqlite3
 import sys
 import time
+import weakref
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -616,6 +617,60 @@ def start_headless() -> None:
     subprocess.Popen(headless_command(), creationflags=flags, close_fds=True)
 
 
+class ThirdReader:
+    """v0.60: the third reading of slide labels (GLM-OCR, ocr3.py) on this computer. tick() starts the reader in
+    the background when this computer is switched on for it (Administrator; by default the Storage PC and the
+    strong PC) and the model is in modeli\\ocr, and stops it otherwise; one program per computer reads (the open
+    one or the one without a window, whichever came first). `root()` -> the slide folder as seen from here."""
+
+    LOCK = type("_Ocr3Kind", (), {"key": "ocr3"})()
+
+    def __init__(self, db, who: str = "program", log=print, root=None):
+        self.db, self.log, self.root = db, log, root
+        self.lock = IndexLock(self.LOCK, who)
+        self.worker = None
+        self.slide_root = None
+        self.state = ""                  # for the indexing window: what this computer does about it
+
+    def _connect(self):
+        from .storage import connect
+        return connect(self.db.path, getattr(self.db, "key", None))
+
+    def tick(self) -> str:
+        from . import ocr3
+        try:
+            on = ocr3.enabled_here(self.db.conn)
+        except Exception:
+            on = False
+        ok, why = ocr3.installed()
+        if not on or not ok:
+            self.stop()
+            self.state = ("" if not on else f"Ovaj računar treba da čita nalepnice modelom {ocr3.ENGINE_NAME}, "
+                          f"ali model nije instaliran: {why} (Preuzmi model za nalepnice.bat)")
+            return self.state
+        if not self.lock.acquire():
+            self.state = f"{ocr3.ENGINE_NAME}: čita ga drugi Sinoptik na ovom računaru ({self.lock.holder()})."
+            return self.state
+        try:                                             # worked out here: the reader's thread has its own DB
+            self.slide_root = self.root() if self.root else None
+        except Exception:
+            pass
+        if self.worker is None or not self.worker.running:
+            self.worker = ocr3.Worker(self._connect, roots=lambda kind: self.slide_root if kind == ocr3.SLIDE
+                                      else None, log=self.log).start()
+            self.log(f"Treće čitanje nalepnica ({ocr3.ENGINE_NAME}, {ocr3.device()}) pokrenuto na {hostname()}.")
+        err = self.worker.last_error
+        self.state = f"Ovaj računar čita nalepnice modelom {ocr3.ENGINE_NAME} ({ocr3.device()}), " \
+                     f"pročitao: {self.worker.done}" + (f" – {err}" if err else "")
+        return self.state
+
+    def stop(self) -> None:
+        if self.worker is not None:
+            self.worker.stop()
+            self.worker = None
+        self.lock.release()
+
+
 class Indexer:
     """The indexing loop of one computer, shared by the program without a window and by tests: a pass over
     the photo folder and over the slide folder every PASS_SECONDS when this computer indexes them, then
@@ -628,6 +683,8 @@ class Indexer:
         self.said: dict[str, str] = {}
         self._engine, self._second, self._engines_ready = ocr_engine, second, ocr_engine is not None
         self._slides = None
+        me = weakref.ref(self)                           # no cycle: a dropped Indexer frees its locks at once
+        self.third = ThirdReader(db, who, log, root=lambda: me().root(SLIDES) if me() else None)   # v0.60
         wp = _workplace()
         if wp is not None and hasattr(wp, "load"):       # workplace roles (v0.52) read from the shared database
             try:
@@ -686,6 +743,9 @@ class Indexer:
             except Exception as e:                       # a share that went away: try again next time
                 done[kind.key] = f"{type(e).__name__}: {e}"
                 self._say(kind.key + "!", f"GREŠKA ({kind.label}): {e}")
+        state = self.third.tick()
+        if state:
+            self._say("ocr3", state.split(", pročitao")[0])
         return done
 
     def photo_pass(self, root: str, stop=None) -> dict:
@@ -714,11 +774,14 @@ class Indexer:
         index = self._slide_index()
         index.sync_manual()
         n = S.index_new(index, root, self._engine, limit=limit, stop=stop, second=self._second)
+        third = index.sync_third()                       # v0.60: GLM-OCR's readings in, new labels out
         if n >= limit:
             self.last[SLIDES.key] = float("-inf")    # more to read: the next pass follows at once
         c = index.counts()
+        t = index.third_counts()
         return {"seconds": round(time.time() - start, 2), "read": n, "slides": c["indexed"], "ocr": c["ocr"],
-                "manual": c["manual"], "unread": c["unread"]}
+                "manual": c["manual"], "unread": c["unread"], "third_waiting": t["waiting"],
+                "third_taken": third.get("taken", 0), "za_proveru": t["check"]}
 
     def run(self, stop=None, interval: float = 15.0) -> int:
         """The loop of Sinoptik.exe --indeksiranje: until the stop file appears or a newer version is out."""
@@ -738,5 +801,6 @@ class Indexer:
                 self.tick()
                 time.sleep(interval)
         finally:
+            self.third.stop()
             for lock in self.locks.values():
                 lock.release()
