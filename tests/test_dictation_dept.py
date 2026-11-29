@@ -428,7 +428,11 @@ def test_settings_dialog_shows_the_comparison_and_the_switch(qapp, db, tmp_path,
     dlg.dept_on.setChecked(False)
     dlg.save()
     assert not dl.department_enabled(db.conn)
-    assert "Isključen" in SettingsDialog(db, admin).dept_state.text()
+    dlg2 = SettingsDialog(db, admin)
+    assert "Isključen" in dlg2.dept_state.text()
+    for d in (dlg, dlg2):
+        d.close()
+        d.deleteLater()
 
 
 def test_sign_in_of_a_new_user_loads_the_department_model(qapp, db, tmp_path, monkeypatch):
@@ -466,3 +470,5 @@ def test_sign_in_of_a_new_user_loads_the_department_model(qapp, db, tmp_path, mo
     assert used[-1] == ("status", "Diktiranje: model odeljenja v1.")
     path, label = used[-2]
     assert path == dm.local_model(D) and (path / "model.bin").is_file() and label == "model odeljenja"
+    w.close()
+    w.deleteLater()
