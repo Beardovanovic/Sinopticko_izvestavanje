@@ -19,7 +19,7 @@ from html import escape as esc
 from pathlib import Path
 
 from PySide6.QtCore import QDate, QEvent, QObject, Qt, QTime, QTimer
-from PySide6.QtGui import QAction, QColor, QKeySequence
+from PySide6.QtGui import QAction, QKeySequence
 from PySide6.QtWidgets import (QAbstractItemView, QApplication, QCheckBox, QComboBox, QDateEdit, QDialog,
                                QDialogButtonBox, QFileDialog, QFormLayout, QFrame, QGridLayout, QGroupBox,
                                QHBoxLayout, QHeaderView,
@@ -32,29 +32,13 @@ from .. import __version__
 from .. import lab as L
 from .. import storage
 from ..auth import AUTO_LOCK_MINUTES, User, ui_visible
+from . import theme
 from .auth_dialogs import ChangePasswordDialog, LoginDialog
 
 REFRESH_MS = 20_000
 DB_AWAY = "Baza trenutno nije dostupna, pa izmena nije sačuvana. Pokušajte ponovo za nekoliko trenutaka."
 LOCKED = "Tabla je zaključana posle neaktivnosti. Kartice se i dalje osvežavaju, a za rad se prijavite."
-STYLE = """
-QFrame#labCard { border: 1px solid #b9c2cc; border-radius: 6px; background: #ffffff; }
-QFrame#labCard[state="ordered"] { background: #fff2a8; border-color: #d9bf45; }
-QFrame#labCard[state="working"] { background: #ffffff; border-color: #9aa7b4; }
-QFrame#labCard[state="sent"] { background: #eaf1fb; border-color: #9db7dd; }
-QFrame#labCard[state="done"] { background: #d9f2dc; border-color: #7fbf8a; }
-QFrame#labCard[state="impossible"] { background: #f1e4e4; border-color: #cfa3a3; }
-QLabel#labColumn { font-size: 12pt; font-weight: 600; color: #1f3a5f; padding: 4px 2px; }
-QLabel#labEmpty { color: #6b7785; font-style: italic; padding: 14px 6px; }
-QLabel#labNumber { font-size: 15pt; font-weight: 600; color: #111; }
-QLabel#labTag { color: #51606f; font-size: 9pt; }
-QLabel#labPatient { color: #222; }
-QLabel#labEta { font-weight: 600; }
-QLabel#labEta[missing="true"] { font-weight: normal; color: #8a4b00; }
-QLabel#labStainer { color: #333; }
-QLabel#labStock { color: #8a4b00; padding: 2px 6px; }
-"""
-WARN = QColor("#8a4b00")                        # pri kraju, a date that is near
+# v0.55: the board's card colours and its other colours are in theme.py (light and dark)
 COLUMNS = (("ordered", "Naručene", "Nema naručenih analiza."),
            ("working", "U radu", "Nijedna kartica nije u radu."),
            ("done", "Završeni preanalitički procesi", "Nema završenih za izabrani dan."))
@@ -150,7 +134,6 @@ class OrderCard(QFrame):
         if order.get("expired"):                    # sent with an antibody past the date of its lot
             expired = QLabel(f"<b>{esc(L.expired_line(order))}</b>")
             expired.setObjectName("labExpired")
-            expired.setStyleSheet(f"color: {WARN.name()}")
             expired.setWordWrap(True)
             lay.addWidget(expired)
 
@@ -809,7 +792,7 @@ class DevicesDialog(PlainDialog):
                                    d.get("note") or "", "da" if d["active"] else "ne")):
                 it = QTableWidgetItem(v)
                 if not d["active"]:
-                    it.setForeground(Qt.gray)
+                    theme.set_item_tone(it, "inactive")
                 self.table.setItem(i, j, it)
         self._selection()
 
@@ -930,7 +913,7 @@ class ServicesDialog(PlainDialog):
                                    "da" if s["active"] else "ne")):
                 it = QTableWidgetItem(v)
                 if not s["active"]:
-                    it.setForeground(Qt.gray)
+                    theme.set_item_tone(it, "inactive")
                 self.table.setItem(i, j, it)
         self._selection()
 
@@ -1105,11 +1088,11 @@ class AntibodiesDialog(PlainDialog):
             for j, v in enumerate(cells):
                 it = QTableWidgetItem(v)
                 if not a["active"]:
-                    it.setForeground(Qt.gray)
+                    theme.set_item_tone(it, "inactive")
                 elif state in ("out", "expired"):              # cannot be ordered / ordered only with a notice
-                    it.setForeground(Qt.darkRed)
+                    theme.set_item_tone(it, "alarm")
                 elif (state == "low" and j < 2) or (j == 5 and left is not None and left <= L.EXPIRY_WARNING_DAYS):
-                    it.setForeground(WARN)
+                    theme.set_item_tone(it, "expired")
                 self.table.setItem(i, j, it)
         on_list = [a for a in self._all if a["active"]]
         found = L.alerts_of(on_list, day)
@@ -1546,7 +1529,7 @@ class ImportAntibodiesDialog(PlainDialog):
             for j, v in enumerate(cells):
                 it = QTableWidgetItem(v)
                 if r["state"] not in ("new", "removed") and not changes:
-                    it.setForeground(Qt.gray)
+                    theme.set_item_tone(it, "inactive")
                 self.table.setItem(i, j, it)
         count = {k: sum(1 for r in checked if r["state"] == k) for k in self.STATES}
         change = sum(1 for r in checked if r["state"] == "listed" and r["update"])
@@ -1575,7 +1558,6 @@ class LabWindow(QMainWindow):
         self._stamp = None
         self._last_eta: dict = {}
         self.scope = "both"
-        self.setStyleSheet(STYLE)
         self.resize(1400, 860)
         self._build()
         self._set_user(user)
@@ -1644,6 +1626,7 @@ class LabWindow(QMainWindow):
         umenu.addAction("Promeni korisnika…", self.sign_in)
         self.a_password = umenu.addAction("Promeni lozinku…", self.change_password)
         umenu.addAction("Zaključaj (Ctrl+L)", self.lock, QKeySequence("Ctrl+L"))
+        theme.add_menu(umenu, lambda: self.user)                 # v0.55: Svetla / Tamna / Kao sistem
         umenu.addSeparator()
         umenu.addAction(f"Sinoptik {__version__}").setEnabled(False)
         self.user_btn.setMenu(umenu)
@@ -1708,6 +1691,8 @@ class LabWindow(QMainWindow):
     def _set_user(self, user: User | None):
         """Whoever works at the board now: his laboratory, his name on what he takes over and finishes."""
         self.user = user
+        if self.standalone and user is not None and theme.started():   # v0.55: the next technician's own look
+            theme.apply_for(user)
         labs = L.user_labs(user)
         self.scope_box.blockSignals(True)
         self.scope_box.clear()

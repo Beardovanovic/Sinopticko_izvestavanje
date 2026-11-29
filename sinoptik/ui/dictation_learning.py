@@ -24,6 +24,7 @@ from .. import dictation
 from .. import dictation_learn as L
 from .. import dictation_models as M
 from ..auth import ui_visible
+from . import theme
 from .dictation import DictationBar
 
 STATUS_TEXT = {"adopted": "usvojen novi model", "kept": "zadržan stari (novi nije bolji)", "skipped": "preskočeno",
@@ -378,7 +379,8 @@ class SettingsDialog(QDialog):
         lay = QVBoxLayout(self)
         self.warning = QLabel()
         self.warning.setWordWrap(True)
-        self.warning.setStyleSheet("color: #b03a2e; font-weight: bold;")
+        theme.set_tone(self.warning, "alarm")
+        self.warning.setStyleSheet("font-weight: bold;")
         lay.addWidget(self.warning)
 
         box = QGroupBox("Snimanje i obuka")

@@ -28,7 +28,8 @@ V8 = {"lab_antibodies": {"low", "clone", "maker", "lot", "expires"}, "lab_order_
       "lab_orders": {"dest", "material", "request", "sent_on", "result_on", "result",       # send-outs
                      "corrected_name", "corrected_at", "result_before"}}                      # and their corrections
 NO_DATA = {"low": 0, "clone": None, "maker": None, "lot": None, "expires": None}
-DARK_RED, GREY, AMBER = "#800000", "#a0a0a4", "#8a4b00"
+from sinoptik.ui import theme as _theme                               # v0.55: colours from the theme (light)
+DARK_RED, GREY, AMBER = (_theme.TOKENS[_theme.LIGHT][k] for k in ("alarm", "inactive", "expired"))
 # a list as a laboratory keeps it in Excel
 FILE = [["Antitelo", "Klon", "Proizvođač", "Lot", "Rok trajanja"],
         ["ER", "SP1", "Roche", "0012", "30.09.2027."],
@@ -1780,8 +1781,8 @@ def test_menu_marks_pri_kraju_and_greys_what_cannot_be_ordered(grids, clock):
     assert [can_pick(menu_item(g, i)) for i in range(1, 7)] == [True, True, False, True, True, True]
     plain = menu_item(g, 1).foreground().color().name()
     assert menu_item(g, 2).foreground().color().name() == plain           # „pri kraju” is not grey
-    assert menu_item(g, 3).foreground().color().name() == "#9aa3ad"       # only „nije dostupno” is grey
-    assert {menu_item(g, i).foreground().color().name() for i in (4, 6)} == {"#8a4b00"}   # warning colour
+    assert menu_item(g, 3).foreground().color().name() == _theme.TOKENS[_theme.LIGHT]["disabled"]   # only „nije dostupno” is grey
+    assert {menu_item(g, i).foreground().color().name() for i in (4, 6)} == {AMBER}   # warning colour
     assert g.SUFFIXES == {"low": " (pri kraju)", "out": " (nije dostupno)", "expired": " (istekao rok)"}
 
 
@@ -2011,7 +2012,7 @@ def test_expired_mark_in_the_doctors_overview(stocked, tmp_path, boxes):
         row = next(i for i, o in enumerate(d._rows) if o["id"] == oid)
         cell = d.table.item(row, 3)
         assert cell.text().endswith(" · Istekao rok: HER2 (25.11.2026.)")
-        assert cell.foreground().color().name() == "#8a4b00"
+        assert cell.foreground().color().name() == AMBER
     finally:
         d.close()
         w.close()

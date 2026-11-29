@@ -389,7 +389,8 @@ def test_card_of_a_send_out_that_waits_for_its_result(lab, boards, said):
     key, card = _card(w, oid)
     assert key == "working" and card.property("state") == "sent"            # its own tint
     assert _card(w, plain)[1].property("state") == "working"
-    assert 'QFrame#labCard[state="sent"]' in LW.STYLE
+    from sinoptik.ui import theme
+    assert 'QFrame#labCard[state="sent"]' in theme.stylesheet(theme.LIGHT)
     texts = _labels(card)
     assert f"Poslato: {dmy(ago(4))} · Mara Marković" in texts and "Čeka se rezultat" in texts
     assert "Šalje se: kalup(i) · Odredište: Institut X" in texts

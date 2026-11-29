@@ -7,6 +7,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QComboBox, QDialog,
                                QPushButton, QTableWidget, QTableWidgetItem, QVBoxLayout)
 
 from ..auth import LAB_ROLE, MIN_PASSWORD, ROLES, USER_LABS, AuthError, User, Users, windows_account
+from . import theme
 
 
 def _pw() -> QLineEdit:
@@ -17,7 +18,7 @@ def _pw() -> QLineEdit:
 
 def _error(label: QLabel, text: str) -> None:
     label.setText(text)
-    label.setStyleSheet("color: #b3261e;")
+    theme.set_tone(label, "alarm")
     label.show()
 
 
@@ -360,7 +361,7 @@ class BackupDialog(QDialog):
         self.folder.setText(f"Folder: {f}" if f else "Folder: <i>nije podešen</i>")
         level, text = self.bm.status()
         self.state.setText(text)
-        self.state.setStyleSheet({"ok": "color:#1e7b34", "warn": "color:#b9530b", "alarm": "color:#b3261e"}[level])
+        theme.set_tone(self.state, level)
         self._items = self.bm.list()
         self.table.setRowCount(len(self._items))
         for i, b in enumerate(self._items):

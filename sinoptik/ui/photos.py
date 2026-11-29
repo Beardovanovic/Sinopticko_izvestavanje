@@ -15,6 +15,7 @@ from PySide6.QtWidgets import (QDialog, QDialogButtonBox, QFileDialog, QFormLayo
 
 from .. import casenum
 from .. import photos as P
+from . import theme
 
 THUMB = 160
 
@@ -70,7 +71,8 @@ class _Job(QRunnable):
 
 def set_note(label: QLabel, text: str, warn: bool = False) -> None:
     label.setText(text)
-    label.setStyleSheet("color: #b00020; font-size: 9pt;" if warn else "")
+    theme.set_tone(label, "alarm" if warn else None)
+    label.setStyleSheet("font-size: 9pt;" if warn else "")
     label.setVisible(bool(text))
 
 

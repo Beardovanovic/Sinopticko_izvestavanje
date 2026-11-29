@@ -9,10 +9,11 @@ from __future__ import annotations
 import time
 
 from PySide6.QtCore import QObject, Qt, QTimer, Signal
-from PySide6.QtGui import QTextCharFormat, QTextCursor, QColor
+from PySide6.QtGui import QTextCharFormat, QTextCursor
 from PySide6.QtWidgets import QHBoxLayout, QLabel, QPlainTextEdit, QToolButton, QWidget
 
 from .. import dictation
+from . import theme
 
 TOGGLE_CLICK = 0.4        # s; kraći pritisak = klik (uključi / isključi), duži = drži dok govoriš
 _STATUS = None
@@ -70,11 +71,7 @@ class DictationBar(QWidget):
         self.button.setToolButtonStyle(Qt.ToolButtonTextOnly)
         self.button.pressed.connect(self._on_pressed)
         self.button.released.connect(self._on_released)
-        self.button.setStyleSheet(
-            "QToolButton#micButton { padding: 4px 10px; border: 1px solid #2e86c1; border-radius: 4px;"
-            " background: #eaf2fb; font-weight: bold; }"
-            "QToolButton#micButton:disabled { border-color: #bbb; background: #f2f2f2; color: #999; }"
-            "QToolButton#micButton[recording=\"true\"] { border-color: #c0392b; background: #fdecea; color: #c0392b; }")
+        # v0.55: its look (normal, disabled, recording) is QToolButton#micButton in theme.py
         lay.addWidget(self.button)
         self.play_btn = QToolButton(text="▶ Reprodukuj")
         self.play_btn.setObjectName("playButton")
@@ -234,7 +231,7 @@ class DictationBar(QWidget):
         cur.setPosition(end, QTextCursor.KeepAnchor)
         fmt = QTextCharFormat()
         if live:
-            fmt.setForeground(QColor("#888888"))
+            fmt.setForeground(theme.color("live_text"))
             fmt.setFontItalic(True)
         ins = dictation.join_text(self._prefix, text)
         cur.insertText(ins, fmt)

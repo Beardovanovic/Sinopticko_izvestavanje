@@ -250,25 +250,31 @@ def test_technician_cannot_work_a_card_of_the_other_laboratory(lab, boards, said
 # ---------------------------------------------------------------- R3: the cards
 def test_style_colours_ordered_yellow_working_white_done_green(lab, boards):
     from PySide6.QtGui import QColor
-    from sinoptik.ui.lab_window import STYLE
+    from sinoptik.ui import theme
     db, u = lab
     a, b, c = _view(db, u), _view(db, u, block="B3"), _view(db, u, block="B4")
     db.lab.take(b, u["his"])
     db.lab.take(c, u["his"])
     db.lab.finish(c, u["his"])
     w = boards(db, u["his"])
-    assert w.styleSheet() == STYLE
+    assert w.styleSheet() == ""                       # v0.55: the card colours are in the program's style (theme)
+    assert 'QFrame#labCard[state="ordered"]' in theme.stylesheet(theme.LIGHT)
     assert [_card(w, x)[1].property("state") for x in (a, b, c)] == ["ordered", "working", "done"]
     assert [_card(w, x)[0] for x in (a, b, c)] == ["ordered", "working", "done"]
 
-    def background(state):
-        m = re.search(r'QFrame#labCard\[state="%s"\]\s*\{[^}]*background:\s*(#[0-9a-fA-F]{6})' % state, STYLE)
+    def background(state, which):
+        style = theme.stylesheet(which)
+        m = re.search(r'QFrame#labCard\[state="%s"\]\s*\{[^}]*background:\s*(#[0-9a-fA-F]{6})' % state, style)
         assert m, state
         return QColor(m.group(1))
-    yellow, white, green = background("ordered"), background("working"), background("done")
+    yellow, white, green = (background(s, theme.LIGHT) for s in ("ordered", "working", "done"))
     assert 40 <= yellow.hsvHue() <= 65 and yellow.hsvSaturation() > 60 and yellow.value() > 200
     assert white.hsvSaturation() < 10 and white.value() > 245
     assert 90 <= green.hsvHue() <= 150 and green.hsvSaturation() > 15 and green.value() > 180
+    yellow, grey, green = (background(s, theme.DARK) for s in ("ordered", "working", "done"))   # dark tints
+    assert 40 <= yellow.hsvHue() <= 65 and yellow.hsvSaturation() > 60 and yellow.value() < 110
+    assert grey.hsvSaturation() < 70 and grey.value() < 70
+    assert 90 <= green.hsvHue() <= 150 and green.hsvSaturation() > 60 and green.value() < 90
 
 
 def test_ordered_card_shows_the_order(lab, boards):
