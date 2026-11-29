@@ -158,6 +158,10 @@ class MainWindow(QMainWindow):
         self._heartbeat_timer.start()
         # v0.52: every 15 s (Administrator setting) what changed in the shared database is redrawn
         self.live = live_ui.attach(self)
+        # v0.59: the case open at the grossing table, and the department database for the photo index
+        from .gross_activity import GrossActivity
+        self.gross_activity = GrossActivity(self)
+        photo_files.use_shared_db(db)
         # a USB scanner in keyboard mode reading a case code opens the case (v0.42)
         self.scan_filter = casecode_ui.ensure_scan_filter()      # one for the program, opens in the active window
 
@@ -1153,6 +1157,7 @@ class MainWindow(QMainWindow):
         live_ui.case_opened(self)
         self.case_id, self.status, self.answers = None, "draft", self._default_answers()
         self.case_row = {}
+        self._gross_shown("")
         if self.user is not None:          # a pathologist's new case is his own; a resident picks the pathologist
             mine = self.user.username if self.user.can("finalize") else None
             self._set_assigned(mine)
@@ -1296,6 +1301,8 @@ class MainWindow(QMainWindow):
             self._drop_lock()
         wording_ui.after_save(self, status)             # v0.50: drafts inserted before the first save
         dictation_ui.after_save(self)                   # v0.51: dictations made before the first save
+        if new:
+            self._gross_shown(self.f_case.text())       # v0.59: the case at the grossing table
         self.dirty = False
         if handed_over:                    # the case now belongs to the colleague: it leaves this user's screen
             self.new_case(ask=False)
@@ -1606,6 +1613,12 @@ class MainWindow(QMainWindow):
         self.right_tabs.setTabText(2, f"Pacijent ({len(rows)})" if rows else "Pacijent")
 
     # ------------------------------------------------------------ grossing photos (v0.30)
+    def _gross_shown(self, case_number: str) -> None:
+        """v0.59: the case now open, for the photos taken at the grossing table (only a Grossing PC records)."""
+        activity = getattr(self, "gross_activity", None)
+        if activity is not None:
+            activity.case_shown(case_number)
+
     def refresh_photos(self):
         # v0.48: the linked regular case also shows the material of its ex tempore case (labelled with that
         # number); the ex tempore case shows only its own
@@ -1921,6 +1934,7 @@ class MainWindow(QMainWindow):
         self.refresh_patient_cases()
         self.refresh_photos()
         self._lab_refresh(reset=not same_case)
+        self._gross_shown(c["case_number"])            # v0.59: the case at the grossing table
 
     def closeEvent(self, e):
         if self._locked or self._confirm_discard():
@@ -1936,6 +1950,7 @@ class MainWindow(QMainWindow):
             board = getattr(self, "_lab_board", None)
             if board is not None:                # the administrator's board never outlives the reporting window
                 board.close()
+            self._gross_shown("")                # v0.59: nothing is open at the grossing table any more
             e.accept()
         else:
             e.ignore()
