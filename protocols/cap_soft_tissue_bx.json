@@ -214,10 +214,10 @@
      "options": [
       {
        "id": "greatest_dimension_in_centimet",
-       "label": "Najveća dimenzija u centimetrima (cm)",
-       "label_en": "Greatest dimension in Centimeters (cm)",
+       "label": "Najveća dimenzija u milimetrima (mm)",
+       "label_en": "Greatest dimension in Millimeters (mm)",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "not_specified",

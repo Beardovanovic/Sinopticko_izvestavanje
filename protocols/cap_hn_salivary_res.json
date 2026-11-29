@@ -821,10 +821,10 @@
      "options": [
       {
        "id": "greatest_dimension_in_centimet",
-       "label": "Najveća dimenzija u centimetrima (cm)",
-       "label_en": "Greatest dimension in Centimeters (cm)",
+       "label": "Najveća dimenzija u milimetrima (mm)",
+       "label_en": "Greatest dimension in Millimeters (mm)",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "cannot_be_determined",
@@ -1987,8 +1987,8 @@
     },
     {
      "id": "specify_in_centimeters",
-     "label": "Navesti u centimetrima (cm)",
-     "label_en": "Specify in Centimeters (cm)",
+     "label": "Navesti u milimetrima (mm)",
+     "label_en": "Specify in Millimeters (mm)",
      "type": "choice",
      "required": true,
      "show_if": {
@@ -2003,28 +2003,28 @@
        "label": "Tačna veličina (navesti)",
        "label_en": "Exact size (specify)",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "at_least",
        "label": "Najmanje",
        "label_en": "At least",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "greater_than",
        "label": "Veće od",
        "label_en": "Greater than",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "less_than",
        "label": "Manje od",
        "label_en": "Less than",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "other",
@@ -2298,20 +2298,20 @@
       },
       {
        "id": "pt1_tumor_is_less_than_or_equa",
-       "label": "pT1: tumor je 2 cm ili manji u najvećoj dimenziji, bez ekstraparenhimskog širenja",
-       "label_en": "pT1: Tumor is less than or equal to 2 cm in greatest dimension without extraparenchymal extension",
+       "label": "pT1: tumor je 20 mm ili manji u najvećoj dimenziji, bez ekstraparenhimskog širenja",
+       "label_en": "pT1: Tumor is less than or equal to 20 mm in greatest dimension without extraparenchymal extension",
        "code": "pT1"
       },
       {
        "id": "pt2_tumor_is_greater_than_2_cm",
-       "label": "pT2: tumor je veći od 2 cm, ali 4 cm ili manji u najvećoj dimenziji, bez ekstraparenhimskog širenja",
-       "label_en": "pT2: Tumor is greater than 2 cm but less than or equal to 4 cm in greatest dimension without extraparenchymal extension",
+       "label": "pT2: tumor je veći od 20 mm, ali 40 mm ili manji u najvećoj dimenziji, bez ekstraparenhimskog širenja",
+       "label_en": "pT2: Tumor is greater than 20 mm but less than or equal to 40 mm in greatest dimension without extraparenchymal extension",
        "code": "pT2"
       },
       {
        "id": "pt3_tumor_is_greater_than_4_cm",
-       "label": "pT3: tumor veći od 4 cm i/ili sa makroskopskim ekstraparenhimskim širenjem (za velike pljuvačne žlezde)",
-       "label_en": "pT3: Tumor is greater than 4 cm and / or gross extraparenchymal extension (for major salivary glands)",
+       "label": "pT3: tumor veći od 40 mm i/ili sa makroskopskim ekstraparenhimskim širenjem (za velike pljuvačne žlezde)",
+       "label_en": "pT3: Tumor is greater than 40 mm and / or gross extraparenchymal extension (for major salivary glands)",
        "code": "pT3"
       },
       {

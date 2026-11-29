@@ -367,10 +367,10 @@
       },
       {
        "id": "greatest_dimension_in_centimet",
-       "label": "Najveća dimenzija u centimetrima (cm)",
-       "label_en": "Greatest dimension in Centimeters (cm)",
+       "label": "Najveća dimenzija u milimetrima (mm)",
+       "label_en": "Greatest dimension in Millimeters (mm)",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "cannot_be_determined",
@@ -382,8 +382,8 @@
     },
     {
      "id": "additional_dimension_in_centimeters",
-     "label": "Dodatna dimenzija u centimetrima (cm)",
-     "label_en": "Additional Dimension in Centimeters (cm)",
+     "label": "Dodatna dimenzija u milimetrima (mm)",
+     "label_en": "Additional Dimension in Millimeters (mm)",
      "type": "text",
      "required": false,
      "show_if": {
@@ -414,10 +414,10 @@
       },
       {
        "id": "greatest_dimension_in_centimet",
-       "label": "Najveća dimenzija u centimetrima (cm)",
-       "label_en": "Greatest dimension in Centimeters (cm)",
+       "label": "Najveća dimenzija u milimetrima (mm)",
+       "label_en": "Greatest dimension in Millimeters (mm)",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "cannot_be_determined",
@@ -429,8 +429,8 @@
     },
     {
      "id": "additional_dimension_in_centimeters_2",
-     "label": "Dodatna dimenzija u centimetrima (cm)",
-     "label_en": "Additional Dimension in Centimeters (cm)",
+     "label": "Dodatna dimenzija u milimetrima (mm)",
+     "label_en": "Additional Dimension in Millimeters (mm)",
      "type": "text",
      "required": false,
      "show_if": {
@@ -474,16 +474,16 @@
     },
     {
      "id": "size_of_in_situ_carcinoma_in_centimeters",
-     "label": "Veličina karcinoma in situ u centimetrima (cm)",
-     "label_en": "Size of In Situ Carcinoma in Centimeters (cm)",
+     "label": "Veličina karcinoma in situ u milimetrima (mm)",
+     "label_en": "Size of In Situ Carcinoma in Millimeters (mm)",
      "type": "text",
      "required": true,
      "hint": "obavezno samo ako je primenljivo"
     },
     {
      "id": "cm",
-     "label": "cm",
-     "label_en": "cm",
+     "label": "mm",
+     "label_en": "mm",
      "type": "header",
      "required": true
     },
@@ -1542,8 +1542,8 @@
     },
     {
      "id": "specify_in_centimeters",
-     "label": "Navesti u centimetrima (cm).",
-     "label_en": "Specify in Centimeters (cm).",
+     "label": "Navesti u milimetrima (mm).",
+     "label_en": "Specify in Millimeters (mm).",
      "type": "choice",
      "required": true,
      "show_if": {
@@ -1558,28 +1558,28 @@
        "label": "Tačna udaljenost",
        "label_en": "Exact distance",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "greater_than",
        "label": "Veće od",
        "label_en": "Greater than",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "at_least",
        "label": "Najmanje",
        "label_en": "At least",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "less_than",
        "label": "Manje od",
        "label_en": "Less than",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "other",
@@ -2478,32 +2478,32 @@
       },
       {
        "id": "ptis_carcinoma_in_situ_or_squa",
-       "label": "pTis: karcinom in situ; ili skvamocelularni karcinom in situ (SCIS); ili adenokarcinom in situ (AIS): adenokarcinom čistog lepidičnog obrasca, 3 cm ili manji u najvećoj dimenziji",
-       "label_en": "pTis: Carcinoma in situ; or Squamous cell carcinoma in situ (SCIS); or Adenocarcinoma in situ (AIS): adenocarcinoma with pure lepidic pattern, less than or equal to 3 cm in greatest dimension",
+       "label": "pTis: karcinom in situ; ili skvamocelularni karcinom in situ (SCIS); ili adenokarcinom in situ (AIS): adenokarcinom čistog lepidičnog obrasca, 30 mm ili manji u najvećoj dimenziji",
+       "label_en": "pTis: Carcinoma in situ; or Squamous cell carcinoma in situ (SCIS); or Adenocarcinoma in situ (AIS): adenocarcinoma with pure lepidic pattern, less than or equal to 30 mm in greatest dimension",
        "code": "pTis"
       },
       {
        "id": "pt1mi_minimally_invasive_adeno",
-       "label": "pT1mi: minimalno invazivni adenokarcinom: adenokarcinom (3 cm ili manji u najvećoj dimenziji) sa pretežno lepidičnim obrascem i invazijom 5 mm ili manje u najvećoj dimenziji",
-       "label_en": "pT1mi: Minimally invasive adenocarcinoma: adenocarcinoma (less than or equal to 3 cm in greatest dimension) with a predominantly lepidic pattern and less than or equal to 5 mm invasion in greatest dimension",
+       "label": "pT1mi: minimalno invazivni adenokarcinom: adenokarcinom (30 mm ili manji u najvećoj dimenziji) sa pretežno lepidičnim obrascem i invazijom 5 mm ili manje u najvećoj dimenziji",
+       "label_en": "pT1mi: Minimally invasive adenocarcinoma: adenocarcinoma (less than or equal to 30 mm in greatest dimension) with a predominantly lepidic pattern and less than or equal to 5 mm invasion in greatest dimension",
        "code": "pT1mi"
       },
       {
        "id": "pt1a_tumor_less_than_or_equal",
-       "label": "pT1a: tumor 1 cm ili manji u najvećoj dimenziji ILI tumor bilo koje veličine čija je invazivna komponenta ograničena na zid bronha i može se širiti proksimalno od glavnog bronha (retki površinski, šireći tumor)",
-       "label_en": "pT1a: Tumor less than or equal to 1 cm in greatest dimension OR Tumor of any size whose invasive component is limited to the bronchial wall and may extend proximal to the main bronchus (this is an uncommon superficial, spreading tumor)",
+       "label": "pT1a: tumor 10 mm ili manji u najvećoj dimenziji ILI tumor bilo koje veličine čija je invazivna komponenta ograničena na zid bronha i može se širiti proksimalno od glavnog bronha (retki površinski, šireći tumor)",
+       "label_en": "pT1a: Tumor less than or equal to 10 mm in greatest dimension OR Tumor of any size whose invasive component is limited to the bronchial wall and may extend proximal to the main bronchus (this is an uncommon superficial, spreading tumor)",
        "code": "pT1a"
       },
       {
        "id": "pt1b_tumor_greater_than_1_cm_b",
-       "label": "pT1b: tumor veći od 1 cm, ali 2 cm ili manji u najvećoj dimenziji",
-       "label_en": "pT1b: Tumor greater than 1 cm but less than or equal to 2 cm in greatest dimension",
+       "label": "pT1b: tumor veći od 10 mm, ali 20 mm ili manji u najvećoj dimenziji",
+       "label_en": "pT1b: Tumor greater than 10 mm but less than or equal to 20 mm in greatest dimension",
        "code": "pT1b"
       },
       {
        "id": "pt1c_tumor_greater_than_2_cm_b",
-       "label": "pT1c: tumor veći od 2 cm, ali 3 cm ili manji u najvećoj dimenziji",
-       "label_en": "pT1c: Tumor greater than 2 cm but less than or equal to 3 cm in greatest dimension",
+       "label": "pT1c: tumor veći od 20 mm, ali 30 mm ili manji u najvećoj dimenziji",
+       "label_en": "pT1c: Tumor greater than 20 mm but less than or equal to 30 mm in greatest dimension",
        "code": "pT1c"
       },
       {
@@ -2514,14 +2514,14 @@
       },
       {
        "id": "pt2a_tumor_greater_than_3_cm_b",
-       "label": "pT2a: tumor veći od 3 cm, ali 4 cm ili manji u najvećoj dimenziji ILI tumor 4 cm ili manji sa jednim ili više od sledećih: invadira visceralnu pleuru; ili invadira susedni režanj; ili zahvata glavni bronh (do karine, ali ne i nju) ili je udružen sa atelektazom ili opstruktivnim pneumonitisom koji se širi do hilusa, zahvatajući deo ili celo plućno krilo",
-       "label_en": "pT2a: Tumor greater than 3 cm but less than or equal to 4 cm in greatest dimension OR Tumor less than or equal to 4 cm in greatest dimension with one or more of the following features: Invades visceral pleura; or Invades an adjacent lobe; or Involves main bronchus (up to but not including the carina) or associated with atelectasis or obstructive pneumonitis, extending to the hilar regions, involving either part of or the entire lung",
+       "label": "pT2a: tumor veći od 30 mm, ali 40 mm ili manji u najvećoj dimenziji ILI tumor 40 mm ili manji sa jednim ili više od sledećih: invadira visceralnu pleuru; ili invadira susedni režanj; ili zahvata glavni bronh (do karine, ali ne i nju) ili je udružen sa atelektazom ili opstruktivnim pneumonitisom koji se širi do hilusa, zahvatajući deo ili celo plućno krilo",
+       "label_en": "pT2a: Tumor greater than 30 mm but less than or equal to 40 mm in greatest dimension OR Tumor less than or equal to 40 mm in greatest dimension with one or more of the following features: Invades visceral pleura; or Invades an adjacent lobe; or Involves main bronchus (up to but not including the carina) or associated with atelectasis or obstructive pneumonitis, extending to the hilar regions, involving either part of or the entire lung",
        "code": "pT2a"
       },
       {
        "id": "pt2b_tumor_greater_than_4_cm_b",
-       "label": "pT2b: tumor veći od 4 cm, ali 5 cm ili manji u najvećoj dimenziji, sa ili bez bilo čega od sledećeg: invadira visceralnu pleuru; ili invadira susedni režanj; ili zahvata glavni bronh (do karine, ali ne i nju) ili je udružen sa atelektazom ili opstruktivnim pneumonitisom koji se širi do hilusa, zahvatajući deo ili celo plućno krilo",
-       "label_en": "pT2b: Tumor greater than 4 cm but less than or equal to 5 cm in greatest dimension with or without any of the following features: Invades visceral pleura; or Invades an adjacent lobe; or Involves main bronchus (up to but not including the carina) or associated with atelectasis or obstructive pneumonitis extending to the hilar regions, involving either part of or the entire lung",
+       "label": "pT2b: tumor veći od 40 mm, ali 50 mm ili manji u najvećoj dimenziji, sa ili bez bilo čega od sledećeg: invadira visceralnu pleuru; ili invadira susedni režanj; ili zahvata glavni bronh (do karine, ali ne i nju) ili je udružen sa atelektazom ili opstruktivnim pneumonitisom koji se širi do hilusa, zahvatajući deo ili celo plućno krilo",
+       "label_en": "pT2b: Tumor greater than 40 mm but less than or equal to 50 mm in greatest dimension with or without any of the following features: Invades visceral pleura; or Invades an adjacent lobe; or Involves main bronchus (up to but not including the carina) or associated with atelectasis or obstructive pneumonitis extending to the hilar regions, involving either part of or the entire lung",
        "code": "pT2b"
       },
       {
@@ -2532,14 +2532,14 @@
       },
       {
        "id": "pt3_tumor_greater_than_5_cm_bu",
-       "label": "pT3: tumor veći od 5 cm, ali 7 cm ili manji u najvećoj dimenziji ILI tumor 7 cm ili manji sa jednim ili više od sledećih: invadira parijetalnu pleuru ili zid grudnog koša; ili invadira perikard, frenični nerv ili venu azigos (iako su u medijastinumu, stepen prodora potreban za njihovu invaziju se ne računa kao T4); ili invadira torakalne nervne korene (T1, T2) ili zvezdasti ganglion; ili odvojeni tumorski čvor(ovi) u istom režnju kao primarni",
-       "label_en": "pT3: Tumor greater than 5 cm but less than or equal to 7 cm in greatest dimension OR Tumor less than or equal to 7 cm with one or more of the following features: Invades parietal pleura or chest wall; or Invades pericardium, phrenic nerve or azygos vein (although these structures lie within the mediastinum, the degree of mediastinal penetration by the tumor needed to invade these structures is not counted as T4); or Invades thoracic nerve roots (i.e., T1, T2) or stellate ganglion; or Separate tumor nodule(s) in the same lobe as the primary",
+       "label": "pT3: tumor veći od 50 mm, ali 70 mm ili manji u najvećoj dimenziji ILI tumor 70 mm ili manji sa jednim ili više od sledećih: invadira parijetalnu pleuru ili zid grudnog koša; ili invadira perikard, frenični nerv ili venu azigos (iako su u medijastinumu, stepen prodora potreban za njihovu invaziju se ne računa kao T4); ili invadira torakalne nervne korene (T1, T2) ili zvezdasti ganglion; ili odvojeni tumorski čvor(ovi) u istom režnju kao primarni",
+       "label_en": "pT3: Tumor greater than 50 mm but less than or equal to 70 mm in greatest dimension OR Tumor less than or equal to 70 mm with one or more of the following features: Invades parietal pleura or chest wall; or Invades pericardium, phrenic nerve or azygos vein (although these structures lie within the mediastinum, the degree of mediastinal penetration by the tumor needed to invade these structures is not counted as T4); or Invades thoracic nerve roots (i.e., T1, T2) or stellate ganglion; or Separate tumor nodule(s) in the same lobe as the primary",
        "code": "pT3"
       },
       {
        "id": "pt4_tumor_greater_than_7_cm_in",
-       "label": "pT4: tumor veći od 7 cm u najvećoj dimenziji ILI tumor bilo koje veličine sa jednim ili više od sledećih: invadira medijastinum (osim struktura navedenih u T3), timus, traheju, karinu, povratni laringealni nerv, vagusni nerv, jednjak ili dijafragmu; ili invadira srce, velike krvne sudove (aorta, gornja / donja šuplja vena, intraperikardne plućne arterije / vene), supraaortne arterije ili brahiocefalične vene; ili invadira subklavijalne krvne sudove, telo pršljena, laminu, kičmeni kanal, vratne nervne korene ili brahijalni pleksus; ili odvojeni tumorski čvor(ovi) u drugom ipsilateralnom režnju od primarnog",
-       "label_en": "pT4: Tumor greater than 7 cm in greatest dimension OR Tumor of any size with one or more of the following features: Invades mediastinum (except structures listed in T3), thymus, trachea, carina, recurrent laryngeal nerve, vagus nerve, esophagus or diaphragm; or Invades heart, great vessels (aorta, superior / inferior vena cava, intrapericardial pulmonary arteries / veins), supra-aortic arteries or brachiocephalic veins; or Invades subclavian vessels, vertebral body, lamina, spinal canal, cervical nerve roots or brachial plexus (i.e., trunks, divisions, cords or terminal nerves); or Separate tumor nodule(s) in a different ipsilateral lobe than that of the primary",
+       "label": "pT4: tumor veći od 70 mm u najvećoj dimenziji ILI tumor bilo koje veličine sa jednim ili više od sledećih: invadira medijastinum (osim struktura navedenih u T3), timus, traheju, karinu, povratni laringealni nerv, vagusni nerv, jednjak ili dijafragmu; ili invadira srce, velike krvne sudove (aorta, gornja / donja šuplja vena, intraperikardne plućne arterije / vene), supraaortne arterije ili brahiocefalične vene; ili invadira subklavijalne krvne sudove, telo pršljena, laminu, kičmeni kanal, vratne nervne korene ili brahijalni pleksus; ili odvojeni tumorski čvor(ovi) u drugom ipsilateralnom režnju od primarnog",
+       "label_en": "pT4: Tumor greater than 70 mm in greatest dimension OR Tumor of any size with one or more of the following features: Invades mediastinum (except structures listed in T3), thymus, trachea, carina, recurrent laryngeal nerve, vagus nerve, esophagus or diaphragm; or Invades heart, great vessels (aorta, superior / inferior vena cava, intrapericardial pulmonary arteries / veins), supra-aortic arteries or brachiocephalic veins; or Invades subclavian vessels, vertebral body, lamina, spinal canal, cervical nerve roots or brachial plexus (i.e., trunks, divisions, cords or terminal nerves); or Separate tumor nodule(s) in a different ipsilateral lobe than that of the primary",
        "code": "pT4"
       }
      ]

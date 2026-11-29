@@ -311,10 +311,10 @@
      "options": [
       {
        "id": "unifocal_invasive_carcinoma_gr",
-       "label": "Unifokalni invazivni karcinom – najveća dimenzija u centimetrima (cm)",
-       "label_en": "Unifocal invasive carcinoma – greatest dimension in Centimeters (cm)",
+       "label": "Unifokalni invazivni karcinom – najveća dimenzija u milimetrima (mm)",
+       "label_en": "Unifocal invasive carcinoma – greatest dimension in Millimeters (mm)",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "unifocal_invasive_carcinoma_ca",
@@ -324,10 +324,10 @@
       },
       {
        "id": "multifocal_invasive_carcinoma",
-       "label": "Multifokalni invazivni karcinom udružen sa intraduktalnim neoplazmama (intraduktalna papilarna mucinozna neoplazma, intraduktalna onkocitna papilarna neoplazma i intraduktalna tubulopapilarna neoplazma) i mucinoznom cističnom neoplazmom – veličina najvećeg žarišta invazivnog karcinoma u centimetrima (cm)",
-       "label_en": "Multifocal invasive carcinoma in association with intraductal neoplasms (intraductal papillary mucinous neoplasm, intraductal oncocytic papillary neoplasm, and intraductal tubulopapillary neoplasm) and mucinous cystic neoplasm – size of the largest focus of invasive carcinoma in Centimeters (cm)",
+       "label": "Multifokalni invazivni karcinom udružen sa intraduktalnim neoplazmama (intraduktalna papilarna mucinozna neoplazma, intraduktalna onkocitna papilarna neoplazma i intraduktalna tubulopapilarna neoplazma) i mucinoznom cističnom neoplazmom – veličina najvećeg žarišta invazivnog karcinoma u milimetrima (mm)",
+       "label_en": "Multifocal invasive carcinoma in association with intraductal neoplasms (intraductal papillary mucinous neoplasm, intraductal oncocytic papillary neoplasm, and intraductal tubulopapillary neoplasm) and mucinous cystic neoplasm – size of the largest focus of invasive carcinoma in Millimeters (mm)",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "multifocal_invasive_carcinoma_2",
@@ -339,8 +339,8 @@
     },
     {
      "id": "additional_dimension_in_centimeters",
-     "label": "Dodatna dimenzija u centimetrima (cm)",
-     "label_en": "Additional Dimension in Centimeters (cm)",
+     "label": "Dodatna dimenzija u milimetrima (mm)",
+     "label_en": "Additional Dimension in Millimeters (mm)",
      "type": "text",
      "required": false,
      "show_if": {
@@ -352,8 +352,8 @@
     },
     {
      "id": "aggregate_size_that_combines_sizes_of_al",
-     "label": "Zbirna veličina svih žarišta invazivnog karcinoma u centimetrima (cm) (navesti, ako je poznato)",
-     "label_en": "Aggregate Size that Combines Sizes of all Foci of Invasive Carcinoma in Centimeters (cm) (specify, if known)",
+     "label": "Zbirna veličina svih žarišta invazivnog karcinoma u milimetrima (mm) (navesti, ako je poznato)",
+     "label_en": "Aggregate Size that Combines Sizes of all Foci of Invasive Carcinoma in Millimeters (mm) (specify, if known)",
      "type": "number",
      "required": true,
      "show_if": {
@@ -362,7 +362,7 @@
        "multifocal_invasive_carcinoma"
       ]
      },
-     "unit": "cm"
+     "unit": "mm"
     },
     {
      "id": "invasive_component_as_a_percentage_of_en",
@@ -783,8 +783,8 @@
     },
     {
      "id": "specify_in_centimeters",
-     "label": "Navesti u centimetrima (cm)",
-     "label_en": "Specify in Centimeters (cm)",
+     "label": "Navesti u milimetrima (mm)",
+     "label_en": "Specify in Millimeters (mm)",
      "type": "choice",
      "required": true,
      "show_if": {
@@ -796,15 +796,15 @@
      "options": [
       {
        "id": "exact_distance_in_cm",
-       "label": "Tačna udaljenost u cm",
-       "label_en": "Exact distance in cm",
+       "label": "Tačna udaljenost u mm",
+       "label_en": "Exact distance in mm",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "greater_than_1_cm",
-       "label": "Veće od 1 cm",
-       "label_en": "Greater than 1 cm"
+       "label": "Veće od 10 mm",
+       "label_en": "Greater than 10 mm"
       }
      ]
     },
@@ -1294,20 +1294,20 @@
       },
       {
        "id": "pt1a_tumor_less_than_or_equal",
-       "label": "pT1a: tumor 0,5 cm ili manji u najvećoj dimenziji",
-       "label_en": "pT1a: Tumor less than or equal to 0.5 cm in greatest dimension",
+       "label": "pT1a: tumor 5 mm ili manji u najvećoj dimenziji",
+       "label_en": "pT1a: Tumor less than or equal to 5 mm in greatest dimension",
        "code": "pT1a"
       },
       {
        "id": "pt1b_tumor_greater_than_0_5_cm",
-       "label": "pT1b: tumor veći od 0,5 cm i manji od 1 cm u najvećoj dimenziji",
-       "label_en": "pT1b: Tumor greater than 0.5 cm and less than 1 cm in greatest dimension",
+       "label": "pT1b: tumor veći od 5 mm i manji od 10 mm u najvećoj dimenziji",
+       "label_en": "pT1b: Tumor greater than 5 mm and less than 10 mm in greatest dimension",
        "code": "pT1b"
       },
       {
        "id": "pt1c_tumor_1_2_cm_in_greatest",
-       "label": "pT1c: tumor 1–2 cm u najvećoj dimenziji",
-       "label_en": "pT1c: Tumor 1-2 cm in greatest dimension",
+       "label": "pT1c: tumor 10–20 mm u najvećoj dimenziji",
+       "label_en": "pT1c: Tumor 10-20 mm in greatest dimension",
        "code": "pT1c"
       },
       {
@@ -1318,14 +1318,14 @@
       },
       {
        "id": "pt2_tumor_greater_than_2_cm_an",
-       "label": "pT2: tumor veći od 2 cm i 4 cm ili manji u najvećoj dimenziji",
-       "label_en": "pT2: Tumor greater than 2 cm and less than or equal to 4 cm in greatest dimension",
+       "label": "pT2: tumor veći od 20 mm i 40 mm ili manji u najvećoj dimenziji",
+       "label_en": "pT2: Tumor greater than 20 mm and less than or equal to 40 mm in greatest dimension",
        "code": "pT2"
       },
       {
        "id": "pt3_tumor_greater_than_4_cm_in",
-       "label": "pT3: tumor veći od 4 cm u najvećoj dimenziji",
-       "label_en": "pT3: Tumor greater than 4 cm in greatest dimension",
+       "label": "pT3: tumor veći od 40 mm u najvećoj dimenziji",
+       "label_en": "pT3: Tumor greater than 40 mm in greatest dimension",
        "code": "pT3"
       },
       {

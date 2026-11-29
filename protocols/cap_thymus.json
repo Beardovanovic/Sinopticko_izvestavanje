@@ -387,10 +387,10 @@
      "options": [
       {
        "id": "greatest_dimension_in_centimet",
-       "label": "Najveća dimenzija u centimetrima (cm)",
-       "label_en": "Greatest dimension in Centimeters (cm)",
+       "label": "Najveća dimenzija u milimetrima (mm)",
+       "label_en": "Greatest dimension in Millimeters (mm)",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "cannot_be_determined",
@@ -402,8 +402,8 @@
     },
     {
      "id": "additional_dimension_in_centimeters",
-     "label": "Dodatna dimenzija u centimetrima (cm)",
-     "label_en": "Additional Dimension in Centimeters (cm)",
+     "label": "Dodatna dimenzija u milimetrima (mm)",
+     "label_en": "Additional Dimension in Millimeters (mm)",
      "type": "text",
      "required": false,
      "show_if": {
@@ -1101,14 +1101,14 @@
       },
       {
        "id": "pt1a_tumor_less_than_or_equal",
-       "label": "pT1a: tumor 5 cm ili manji u najvećoj dimenziji ograničen na timus, sa ili bez inkapsulacije; ili tumor 5 cm ili manji koji direktno invadira samo medijastinalno masno tkivo; ili tumor 5 cm ili manji koji direktno invadira medijastinalnu pleuru, ali ne zahvata druge medijastinalne strukture",
-       "label_en": "pT1a: Tumor less than or equal to 5 cm in greatest dimension limited to the thymus with or without encapsulation; or Tumor less than or equal to 5 cm in greatest dimension that directly invades into the mediastinal fat only; or Tumor less than or equal to 5 cm in greatest dimension that directly invades the mediastinal pleura but does not involve any other mediastinal structure",
+       "label": "pT1a: tumor 50 mm ili manji u najvećoj dimenziji ograničen na timus, sa ili bez inkapsulacije; ili tumor 50 mm ili manji koji direktno invadira samo medijastinalno masno tkivo; ili tumor 50 mm ili manji koji direktno invadira medijastinalnu pleuru, ali ne zahvata druge medijastinalne strukture",
+       "label_en": "pT1a: Tumor less than or equal to 50 mm in greatest dimension limited to the thymus with or without encapsulation; or Tumor less than or equal to 50 mm in greatest dimension that directly invades into the mediastinal fat only; or Tumor less than or equal to 50 mm in greatest dimension that directly invades the mediastinal pleura but does not involve any other mediastinal structure",
        "code": "pT1a"
       },
       {
        "id": "pt1b_tumor_greater_than_5_cm_i",
-       "label": "pT1b: tumor veći od 5 cm u najvećoj dimenziji ograničen na timus, sa ili bez inkapsulacije; ili tumor veći od 5 cm koji direktno invadira samo medijastinalno masno tkivo; ili tumor veći od 5 cm koji direktno invadira medijastinalnu pleuru, ali ne zahvata druge medijastinalne strukture",
-       "label_en": "pT1b: Tumor greater than 5 cm in greatest dimension limited to the thymus with or without encapsulation; or Tumor greater than 5 cm in greatest dimension that directly invades into the mediastinal fat only; or Tumor greater than 5 cm in greatest dimension that directly invades the mediastinal pleura but does not involve any other mediastinal structure",
+       "label": "pT1b: tumor veći od 50 mm u najvećoj dimenziji ograničen na timus, sa ili bez inkapsulacije; ili tumor veći od 50 mm koji direktno invadira samo medijastinalno masno tkivo; ili tumor veći od 50 mm koji direktno invadira medijastinalnu pleuru, ali ne zahvata druge medijastinalne strukture",
+       "label_en": "pT1b: Tumor greater than 50 mm in greatest dimension limited to the thymus with or without encapsulation; or Tumor greater than 50 mm in greatest dimension that directly invades into the mediastinal fat only; or Tumor greater than 50 mm in greatest dimension that directly invades the mediastinal pleura but does not involve any other mediastinal structure",
        "code": "pT1b"
       },
       {

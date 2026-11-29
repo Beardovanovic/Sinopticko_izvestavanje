@@ -108,7 +108,7 @@
           {"id": "cnd", "label": "Ne može se odrediti"}
         ]},
         {"id": "tumor_site", "note": "C", "label": "Lokalizacija tumora", "type": "text",
-         "hint": "Npr. gornji spoljašnji kvadrant, 2 h, 3 cm od bradavice"},
+         "hint": "Npr. gornji spoljašnji kvadrant, 2 h, 30 mm od bradavice"},
         {"id": "histologic_type", "note": "D", "label": "Histološki tip", "type": "choice", "required": true, "options": [
           {"id": "no_residual", "label": "Bez rezidualnog invazivnog karcinoma"},
           {"id": "nst", "label": "Invazivni karcinom bez specijalnog tipa (duktalni)"},

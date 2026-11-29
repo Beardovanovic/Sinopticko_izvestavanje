@@ -8,6 +8,33 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.57.0 — Sve mere u milimetrima (2026-11-29)
+
+- **Sve dužine se unose i štampaju u mm** (Bojan, 29. nov): 276 polja u 74 protokola koja su bila u cm (najveća
+  dimenzija tumora, udaljenosti, veličina limfnog čvora, dužina segmenta, dimenzije preparata u Makroskopskom
+  opisu…), tekstovi opcija (pT/pN definicije: „≤ 2 cm” → „≤ 20 mm”, „Manje od 0,1 cm” → „Manje od 1 mm”) i
+  srpske CAP napomene. Polja koja su već bila u mm (margine, dubina invazije…) se ne menjaju. Identifikatori
+  pitanja ostaju isti.
+- **Kriterijumi stadijuma su isti**, samo izraženi u mm: svi predlozi pT/pN po veličini (pluća, štitasta žlezda,
+  pankreas, GIST i AFIP rizik, meka tkiva, glava i vrat, testis, filodes…) računaju u mm. Provereno poređenjem
+  stare verzije (cm) i nove (×10 mm) na 182.500 slučajnih kombinacija odgovora svih protokola – nijedna razlika;
+  testovi na samim graničnim vrednostima u `tests/test_units_mm.py`.
+- **Šema baze 16**: sačuvani odgovori starih slučajeva (nacrti, potpisani, zamenjene verzije, dodaci) množe se sa
+  10 jednom, pri prvom pokretanju nove verzije (posle rezervne kopije, jedan računar u isto vreme), tako da stari
+  slučaj otvoren ili odštampan pokazuje istu stvarnu veličinu u mm. Popis polja je u `sinoptik/data/cm_to_mm.json`.
+  Tekst potpisanog izveštaja ostaje tačno onakav kakav je potpisan (u cm). Slobodan tekst dimenzija („3 x 2”)
+  pretvara se samo kad je samo brojevi; inače ostaje kako je napisan, uz „cm” kad jedinica nije navedena.
+- **Ostaju u cm**: dužina tela, obim potkolenice i debljina potkožnog masnog tkiva trbuha na obdukciji (telesne
+  mere), zapremine (cm³) u napomenama, raspored koda slučaja na A4 i veličine nalepnica.
+- **Predlog teksta** predlaže mere u mm: naučene rečenice nemaju brojeve, samo oznake (⟦DIM:cm⟧ → ⟦DIM:mm⟧), a
+  lokalni model za prepisivanje dobija uputstvo da mere piše u mm. Stari tekstovi se ne prepisuju.
+- **Diktiranje** ne pretvara jedinice: piše ono što je izgovoreno; početni primer za Whisper je sada u mm.
+- **Ispravka – bubreg**: predlog pT prema veličini (pT1a ≤ 40 mm, pT1b ≤ 70 mm, pT2a ≤ 100 mm, pT2b) sada čita
+  veličinu najvećeg tumora iz pitanja „Kod više tumora dokumentovati veličinu najvećeg” – ranije se za bubreg
+  predlog po veličini nije pojavljivao. Ostaje samo predlog; izabrani pT se ne menja.
+- Izvoz za registar: dogovoriti jedinicu sa registrom (`docs/REGISTAR.md`, tačka 6). `tools/cm_to_mm.py` pretvara
+  šablone (i `tools/capconv/build.py` ga koristi za nove).
+
 ## v0.56.0 — Imunohistohemija na više kalupa u jednom slanju (2026-11-29)
 
 - **„Dodaj kalup”** ispod spiska antitela (levo, ispod „+”) u traci „Dodatna obrada materijala”, kada je izabrana

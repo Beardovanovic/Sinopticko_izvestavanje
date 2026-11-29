@@ -256,10 +256,10 @@
      "options": [
       {
        "id": "greatest_dimension_in_centimet",
-       "label": "Najveća dimenzija u centimetrima (cm)",
-       "label_en": "Greatest dimension in Centimeters (cm)",
+       "label": "Najveća dimenzija u milimetrima (mm)",
+       "label_en": "Greatest dimension in Millimeters (mm)",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "cannot_be_determined",
@@ -271,8 +271,8 @@
     },
     {
      "id": "additional_dimension_in_centimeters",
-     "label": "Dodatna dimenzija u centimetrima (cm)",
-     "label_en": "Additional Dimension in Centimeters (cm)",
+     "label": "Dodatna dimenzija u milimetrima (mm)",
+     "label_en": "Additional Dimension in Millimeters (mm)",
      "type": "text",
      "required": false,
      "show_if": {
@@ -881,14 +881,14 @@
       },
       {
        "id": "pt1_tumor_less_than_or_equal_t",
-       "label": "pT1: tumor 5 cm ili manji u najvećoj dimenziji, bez ekstraadrenalne invazije",
-       "label_en": "pT1: Tumor less than or equal to 5 cm in greatest dimension, no extra-adrenal invasion",
+       "label": "pT1: tumor 50 mm ili manji u najvećoj dimenziji, bez ekstraadrenalne invazije",
+       "label_en": "pT1: Tumor less than or equal to 50 mm in greatest dimension, no extra-adrenal invasion",
        "code": "pT1"
       },
       {
        "id": "pt2_tumor_greater_than_5_cm_no",
-       "label": "pT2: tumor veći od 5 cm, bez ekstraadrenalne invazije",
-       "label_en": "pT2: Tumor greater than 5 cm, no extra-adrenal invasion",
+       "label": "pT2: tumor veći od 50 mm, bez ekstraadrenalne invazije",
+       "label_en": "pT2: Tumor greater than 50 mm, no extra-adrenal invasion",
        "code": "pT2"
       },
       {

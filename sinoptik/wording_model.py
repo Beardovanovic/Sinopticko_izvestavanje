@@ -243,7 +243,7 @@ def messages(fld: str, draft: str, examples: list[str], terms: list[str]) -> lis
         "Ti si pomoćnik patologa u Srbiji. Pišeš isključivo na srpskom jeziku, latinicom, ekavski, stručnim "
         "patološkim jezikom. Ne izmišljaš nalaze: zadržavaš sve što piše u nacrtu i ništa ne dodaješ. "
         "Oznake u vitičastim zagradama, na primer {A}, su podaci koje program sam upisuje: svaku oznaku zadrži "
-        "tačno jednom, nepromenjenu. Ne piši nikakve brojke.")
+        "tačno jednom, nepromenjenu. Ne piši nikakve brojke. Mere se pišu u milimetrima (mm), nikad u centimetrima.")
     parts = [f"Prepiši ovaj {FIELD_WORDS[fld]} tako da bude napisan stilom i rečima kao primeri istog patologa."]
     if examples:
         parts.append("Primeri (ranije potpisani tekstovi; {…} su izostavljeni podaci):\n"

@@ -306,10 +306,10 @@
      "options": [
       {
        "id": "greatest_dimension_in_centimet",
-       "label": "Najveća dimenzija u centimetrima (cm)",
-       "label_en": "Greatest dimension in Centimeters (cm)",
+       "label": "Najveća dimenzija u milimetrima (mm)",
+       "label_en": "Greatest dimension in Millimeters (mm)",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "cannot_be_determined",
@@ -321,8 +321,8 @@
     },
     {
      "id": "additional_dimension_in_centimeters",
-     "label": "Dodatna dimenzija u centimetrima (cm)",
-     "label_en": "Additional Dimension in Centimeters (cm)",
+     "label": "Dodatna dimenzija u milimetrima (mm)",
+     "label_en": "Additional Dimension in Millimeters (mm)",
      "type": "text",
      "required": false,
      "show_if": {
@@ -692,8 +692,8 @@
     },
     {
      "id": "specify_in_centimeters",
-     "label": "Navesti u centimetrima (cm)",
-     "label_en": "Specify in Centimeters (cm)",
+     "label": "Navesti u milimetrima (mm)",
+     "label_en": "Specify in Millimeters (mm)",
      "type": "choice",
      "required": true,
      "show_if": {
@@ -705,15 +705,15 @@
      "options": [
       {
        "id": "exact_distance_in_cm",
-       "label": "Tačna udaljenost u cm",
-       "label_en": "Exact distance in cm",
+       "label": "Tačna udaljenost u mm",
+       "label_en": "Exact distance in mm",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "greater_than_1_cm",
-       "label": "Veće od 1 cm",
-       "label_en": "Greater than 1 cm"
+       "label": "Veće od 10 mm",
+       "label_en": "Greater than 10 mm"
       }
      ]
     },
@@ -1104,14 +1104,14 @@
       },
       {
        "id": "pt1_tumor_invades_the_mucosa_o",
-       "label": "pT1: tumor invadira samo sluznicu ili submukozu i 1 cm je ili manji u najvećoj dimenziji (tumori duodenuma); tumor je 1 cm ili manji u najvećoj dimenziji i ograničen na Odijev sfinkter (ampularni tumori)",
-       "label_en": "pT1: Tumor invades the mucosa or submucosa only, and is less than or equal to 1 cm in greatest dimension (duodenal tumors); tumor is less than or equal to 1 cm in greatest dimension and confined within the sphincter of Oddi (ampullary tumors)",
+       "label": "pT1: tumor invadira samo sluznicu ili submukozu i 10 mm je ili manji u najvećoj dimenziji (tumori duodenuma); tumor je 10 mm ili manji u najvećoj dimenziji i ograničen na Odijev sfinkter (ampularni tumori)",
+       "label_en": "pT1: Tumor invades the mucosa or submucosa only, and is less than or equal to 10 mm in greatest dimension (duodenal tumors); tumor is less than or equal to 10 mm in greatest dimension and confined within the sphincter of Oddi (ampullary tumors)",
        "code": "pT1"
       },
       {
        "id": "pt2_tumor_invades_the_muscular",
-       "label": "pT2: tumor invadira muscularis propriju ili je veći od 1 cm u najvećoj dimenziji (tumori duodenuma); tumor invadira kroz sfinkter u submukozu ili muscularis propriju duodenuma ili je veći od 1 cm u najvećoj dimenziji (ampularni tumori)",
-       "label_en": "pT2: Tumor invades the muscularis propria or is greater than 1 cm in greatest dimension (duodenal tumors); tumor invades through sphincter into duodenal submucosa or muscularis propria, or is greater than 1 cm in greatest dimension (ampullary tumors)",
+       "label": "pT2: tumor invadira muscularis propriju ili je veći od 10 mm u najvećoj dimenziji (tumori duodenuma); tumor invadira kroz sfinkter u submukozu ili muscularis propriju duodenuma ili je veći od 10 mm u najvećoj dimenziji (ampularni tumori)",
+       "label_en": "pT2: Tumor invades the muscularis propria or is greater than 10 mm in greatest dimension (duodenal tumors); tumor invades through sphincter into duodenal submucosa or muscularis propria, or is greater than 10 mm in greatest dimension (ampullary tumors)",
        "code": "pT2"
       },
       {

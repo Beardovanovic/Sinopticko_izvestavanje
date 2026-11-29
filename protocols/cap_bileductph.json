@@ -332,10 +332,10 @@
      "options": [
       {
        "id": "unifocal_invasive_carcinoma_gr",
-       "label": "Unifokalni invazivni karcinom – najveća dimenzija u centimetrima (cm)",
-       "label_en": "Unifocal invasive carcinoma – greatest dimension in Centimeters (cm)",
+       "label": "Unifokalni invazivni karcinom – najveća dimenzija u milimetrima (mm)",
+       "label_en": "Unifocal invasive carcinoma – greatest dimension in Millimeters (mm)",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "unifocal_invasive_carcinoma_ca",
@@ -345,10 +345,10 @@
       },
       {
        "id": "multifocal_invasive_carcinoma",
-       "label": "Multifokalni invazivni karcinom (videti napomenu E) – veličina najvećeg žarišta invazivnog karcinoma u centimetrima (cm)",
-       "label_en": "Multifocal invasive carcinoma (see Note E) – size of the largest focus of invasive carcinoma in Centimeters (cm)",
+       "label": "Multifokalni invazivni karcinom (videti napomenu E) – veličina najvećeg žarišta invazivnog karcinoma u milimetrima (mm)",
+       "label_en": "Multifocal invasive carcinoma (see Note E) – size of the largest focus of invasive carcinoma in Millimeters (mm)",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "multifocal_invasive_carcinoma_2",
@@ -366,8 +366,8 @@
     },
     {
      "id": "aggregate_size_that_combines_sizes_of_al",
-     "label": "Zbirna veličina svih žarišta invazivnog karcinoma u centimetrima (cm) (navesti, ako je poznato)",
-     "label_en": "Aggregate Size that Combines Sizes of all Foci of Invasive Carcinoma in Centimeters (cm) (specify, if known)",
+     "label": "Zbirna veličina svih žarišta invazivnog karcinoma u milimetrima (mm) (navesti, ako je poznato)",
+     "label_en": "Aggregate Size that Combines Sizes of all Foci of Invasive Carcinoma in Millimeters (mm) (specify, if known)",
      "type": "number",
      "required": true,
      "show_if": {
@@ -376,7 +376,7 @@
        "multifocal_invasive_carcinoma"
       ]
      },
-     "unit": "cm"
+     "unit": "mm"
     },
     {
      "id": "invasive_component_as_a_percentage_of_en",
@@ -691,8 +691,8 @@
     },
     {
      "id": "specify_in_centimeters",
-     "label": "Navesti u centimetrima (cm)",
-     "label_en": "Specify in Centimeters (cm)",
+     "label": "Navesti u milimetrima (mm)",
+     "label_en": "Specify in Millimeters (mm)",
      "type": "choice",
      "required": true,
      "show_if": {
@@ -704,15 +704,15 @@
      "options": [
       {
        "id": "exact_distance_in_cm",
-       "label": "Tačna udaljenost u cm",
-       "label_en": "Exact distance in cm",
+       "label": "Tačna udaljenost u mm",
+       "label_en": "Exact distance in mm",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "greater_than_1_cm",
-       "label": "Veće od 1 cm",
-       "label_en": "Greater than 1 cm"
+       "label": "Veće od 10 mm",
+       "label_en": "Greater than 10 mm"
       }
      ]
     },

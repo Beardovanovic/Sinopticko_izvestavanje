@@ -59,27 +59,27 @@
     },
     {
      "id": "prostate_size_in_centimeters",
-     "label": "Veličina prostate u centimetrima (cm)",
-     "label_en": "Prostate Size in Centimeters (cm)",
+     "label": "Veličina prostate u milimetrima (mm)",
+     "label_en": "Prostate Size in Millimeters (mm)",
      "type": "number",
      "required": false,
-     "unit": "cm"
+     "unit": "mm"
     },
     {
      "id": "additional_prostate_dimension_in_centime",
-     "label": "Dodatna dimenzija prostate u centimetrima (cm)",
-     "label_en": "Additional Prostate Dimension in Centimeters (cm)",
+     "label": "Dodatna dimenzija prostate u milimetrima (mm)",
+     "label_en": "Additional Prostate Dimension in Millimeters (mm)",
      "type": "number",
      "required": false,
-     "unit": "cm"
+     "unit": "mm"
     },
     {
      "id": "additional_prostate_dimension_in_centime_2",
-     "label": "Dodatna dimenzija prostate u centimetrima (cm)",
-     "label_en": "Additional Prostate Dimension in Centimeters (cm)",
+     "label": "Dodatna dimenzija prostate u milimetrima (mm)",
+     "label_en": "Additional Prostate Dimension in Millimeters (mm)",
      "type": "number",
      "required": false,
-     "unit": "cm"
+     "unit": "mm"
     }
    ],
    "note": "A"
@@ -1677,8 +1677,8 @@
     },
     {
      "id": "specify_in_centimeters",
-     "label": "Navesti u centimetrima (cm)",
-     "label_en": "Specify in Centimeters (cm)",
+     "label": "Navesti u milimetrima (mm)",
+     "label_en": "Specify in Millimeters (mm)",
      "type": "choice",
      "required": true,
      "show_if": {
@@ -1693,28 +1693,28 @@
        "label": "Tačna veličina",
        "label_en": "Exact size",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "at_least",
        "label": "Najmanje (navesti)",
        "label_en": "At least (specify)",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "greater_than",
        "label": "Veće od",
        "label_en": "Greater than",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "less_than",
        "label": "Manje od",
        "label_en": "Less than",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "other",
@@ -1758,8 +1758,8 @@
     },
     {
      "id": "specify_in_centimeters_2",
-     "label": "Navesti u centimetrima (cm)",
-     "label_en": "Specify in Centimeters (cm)",
+     "label": "Navesti u milimetrima (mm)",
+     "label_en": "Specify in Millimeters (mm)",
      "type": "choice",
      "required": true,
      "show_if": {
@@ -1774,28 +1774,28 @@
        "label": "Tačna veličina",
        "label_en": "Exact size",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "at_least",
        "label": "Najmanje (navesti)",
        "label_en": "At least (specify)",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "greater_than",
        "label": "Veće od",
        "label_en": "Greater than",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "less_than",
        "label": "Manje od",
        "label_en": "Less than",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "other",

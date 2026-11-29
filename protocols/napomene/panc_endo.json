@@ -9,7 +9,7 @@
   },
   "B": {
    "title": "Funkcionalni tip",
-   "text": "- **Funkcionalni** NET luče velike količine hormona u cirkulaciju i obično se nazivaju prema kliničkom sindromu. **Nefunkcionalni** ne daju hormonski sindrom; neki luče hormone bez kliničkih posledica (npr. pankreasni polipeptid). Većina nefunkcionalnih tumora sadrži hormone (imunohistohemijski), ali ih ne izlučuje – zato je imunohistohemija hormona za klasifikaciju **ograničeno korisna**.\n- **Podela (SZO)**:\n  - neuroendokrini mikroadenom pankreasa (< 0,5 cm, nefunkcionalan);\n  - NET pankreasa, nefunkcionalan;\n  - NET pankreasa, funkcionalan: **serotoninski (EC) NET** (karcinoidni sindrom; retko primaran u pankreasu), **gastrinom** (bol, ulkusna bolest, proliv, krvarenje), **glukagonom** (dijabetes, nekrolitički migratorni eritem, stomatitis), **insulinom** (hipoglikemija, neuropsihijatrijske smetnje), **somatostatinom** (dijabetes, steatoreja, ahlorhidrija; redak), **VIPom** – Verner-Morrisonov tumor (vodeni proliv, hipokalijemija, ahlorhidrija), **ACTH-produkujući NET** (Cushingov sindrom);\n  - neuroendokrini karcinom (krupnoćelijski, sitnoćelijski);\n  - mešoviti duktalno-neuroendokrini i acinarno-neuroendokrini karcinom (> 30 % duktalne ili acinarne komponente; za njih koristiti protokol za karcinom pankreasa)."
+   "text": "- **Funkcionalni** NET luče velike količine hormona u cirkulaciju i obično se nazivaju prema kliničkom sindromu. **Nefunkcionalni** ne daju hormonski sindrom; neki luče hormone bez kliničkih posledica (npr. pankreasni polipeptid). Većina nefunkcionalnih tumora sadrži hormone (imunohistohemijski), ali ih ne izlučuje – zato je imunohistohemija hormona za klasifikaciju **ograničeno korisna**.\n- **Podela (SZO)**:\n  - neuroendokrini mikroadenom pankreasa (< 5 mm, nefunkcionalan);\n  - NET pankreasa, nefunkcionalan;\n  - NET pankreasa, funkcionalan: **serotoninski (EC) NET** (karcinoidni sindrom; retko primaran u pankreasu), **gastrinom** (bol, ulkusna bolest, proliv, krvarenje), **glukagonom** (dijabetes, nekrolitički migratorni eritem, stomatitis), **insulinom** (hipoglikemija, neuropsihijatrijske smetnje), **somatostatinom** (dijabetes, steatoreja, ahlorhidrija; redak), **VIPom** – Verner-Morrisonov tumor (vodeni proliv, hipokalijemija, ahlorhidrija), **ACTH-produkujući NET** (Cushingov sindrom);\n  - neuroendokrini karcinom (krupnoćelijski, sitnoćelijski);\n  - mešoviti duktalno-neuroendokrini i acinarno-neuroendokrini karcinom (> 30 % duktalne ili acinarne komponente; za njih koristiti protokol za karcinom pankreasa)."
   },
   "C": {
    "title": "Primena protokola",
@@ -29,7 +29,7 @@
   },
   "G": {
    "title": "Dimenzije tumora",
-   "text": "- Tumori **< 0,5 cm** su neuroendokrini mikroadenomi; za slučajno nađene ne popunjava se sinoptički izveštaj.\n- Veličina **≥ 3,0 cm** korelira sa agresivnim ponašanjem (lokalna i vaskularna invazija, metastaze), kao i sa cističnim izgledom i kalcifikacijama na snimcima. Opsezi veličine lokalizovanih i metastatskih tumora se ipak dosta preklapaju; tumori **> 10 cm** su vrlo verovatno metastatski."
+   "text": "- Tumori **< 5 mm** su neuroendokrini mikroadenomi; za slučajno nađene ne popunjava se sinoptički izveštaj.\n- Veličina **≥ 30 mm** korelira sa agresivnim ponašanjem (lokalna i vaskularna invazija, metastaze), kao i sa cističnim izgledom i kalcifikacijama na snimcima. Opsezi veličine lokalizovanih i metastatskih tumora se ipak dosta preklapaju; tumori **> 100 mm** su vrlo verovatno metastatski."
   },
   "H": {
    "title": "Fokalnost tumora",

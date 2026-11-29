@@ -824,26 +824,26 @@
       },
       {
        "id": "pt1_tumor_5_cm_or_less_in_grea",
-       "label": "pT1: tumor 5 cm ili manji u najvećoj dimenziji",
-       "label_en": "pT1: Tumor 5 cm or less in greatest dimension",
+       "label": "pT1: tumor 50 mm ili manji u najvećoj dimenziji",
+       "label_en": "pT1: Tumor 50 mm or less in greatest dimension",
        "code": "pT1"
       },
       {
        "id": "pt2_tumor_more_than_5_cm_but_n",
-       "label": "pT2: tumor veći od 5 cm, ali ne veći od 10 cm",
-       "label_en": "pT2: Tumor more than 5 cm but not more than 10 cm",
+       "label": "pT2: tumor veći od 50 mm, ali ne veći od 100 mm",
+       "label_en": "pT2: Tumor more than 50 mm but not more than 100 mm",
        "code": "pT2"
       },
       {
        "id": "pt3_tumor_more_than_10_cm_but",
-       "label": "pT3: tumor veći od 10 cm, ali ne veći od 15 cm",
-       "label_en": "pT3: Tumor more than 10 cm but not more than 15 cm",
+       "label": "pT3: tumor veći od 100 mm, ali ne veći od 150 mm",
+       "label_en": "pT3: Tumor more than 100 mm but not more than 150 mm",
        "code": "pT3"
       },
       {
        "id": "pt4_tumor_more_than_15_cm_in_g",
-       "label": "pT4: tumor veći od 15 cm u najvećoj dimenziji",
-       "label_en": "pT4: Tumor more than 15 cm in greatest dimension",
+       "label": "pT4: tumor veći od 150 mm u najvećoj dimenziji",
+       "label_en": "pT4: Tumor more than 150 mm in greatest dimension",
        "code": "pT4"
       }
      ]

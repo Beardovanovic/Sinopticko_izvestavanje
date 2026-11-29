@@ -254,10 +254,10 @@
      "options": [
       {
        "id": "greatest_dimension_in_centimet",
-       "label": "Najveća dimenzija u centimetrima (cm)",
-       "label_en": "Greatest dimension in Centimeters (cm)",
+       "label": "Najveća dimenzija u milimetrima (mm)",
+       "label_en": "Greatest dimension in Millimeters (mm)",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "cannot_be_determined",
@@ -269,8 +269,8 @@
     },
     {
      "id": "additional_dimension_in_centimeters",
-     "label": "Dodatna dimenzija u centimetrima (cm)",
-     "label_en": "Additional Dimension in Centimeters (cm)",
+     "label": "Dodatna dimenzija u milimetrima (mm)",
+     "label_en": "Additional Dimension in Millimeters (mm)",
      "type": "text",
      "required": false,
      "show_if": {
@@ -1304,8 +1304,8 @@
     },
     {
      "id": "specify_in_centimeters",
-     "label": "Navesti u centimetrima (cm)",
-     "label_en": "Specify in Centimeters (cm)",
+     "label": "Navesti u milimetrima (mm)",
+     "label_en": "Specify in Millimeters (mm)",
      "type": "choice",
      "required": true,
      "show_if": {
@@ -1320,14 +1320,14 @@
        "label": "Tačna veličina",
        "label_en": "Exact size",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "at_least",
        "label": "Najmanje",
        "label_en": "At least",
        "input": "number",
-       "unit": "cm"
+       "unit": "mm"
       },
       {
        "id": "other",
@@ -1648,14 +1648,14 @@
       },
       {
        "id": "pt1a_tumor_less_than_or_equal",
-       "label": "pT1a: tumor manji od ili jednak 1 cm u najvećoj dimenziji, ograničen na štitastu žlezdu",
-       "label_en": "pT1a: Tumor less than or equal to 1 cm in greatest dimension, limited to the thyroid.",
+       "label": "pT1a: tumor manji od ili jednak 10 mm u najvećoj dimenziji, ograničen na štitastu žlezdu",
+       "label_en": "pT1a: Tumor less than or equal to 10 mm in greatest dimension, limited to the thyroid.",
        "code": "pT1a"
       },
       {
        "id": "pt1b_tumor_greater_than_1_cm_b",
-       "label": "pT1b: tumor veći od 1 cm, ali manji od ili jednak 2 cm u najvećoj dimenziji, ograničen na štitastu žlezdu",
-       "label_en": "pT1b: Tumor greater than 1 cm but less than or equal to 2 cm in greatest dimension, limited to the thyroid",
+       "label": "pT1b: tumor veći od 10 mm, ali manji od ili jednak 20 mm u najvećoj dimenziji, ograničen na štitastu žlezdu",
+       "label_en": "pT1b: Tumor greater than 10 mm but less than or equal to 20 mm in greatest dimension, limited to the thyroid",
        "code": "pT1b"
       },
       {
@@ -1665,14 +1665,14 @@
       },
       {
        "id": "pt2_tumor_greater_than_2_cm_bu",
-       "label": "pT2: tumor veći od 2 cm, ali manji od ili jednak 4 cm u najvećoj dimenziji, ograničen na štitastu žlezdu",
-       "label_en": "pT2: Tumor greater than 2 cm but less than or equal to 4 cm in greatest dimension, limited to thyroid",
+       "label": "pT2: tumor veći od 20 mm, ali manji od ili jednak 40 mm u najvećoj dimenziji, ograničen na štitastu žlezdu",
+       "label_en": "pT2: Tumor greater than 20 mm but less than or equal to 40 mm in greatest dimension, limited to thyroid",
        "code": "pT2"
       },
       {
        "id": "pt3a_tumor_greater_than_4_cm_l",
-       "label": "pT3a: tumor veći od 4 cm, ograničen na štitastu žlezdu",
-       "label_en": "pT3a: Tumor greater than 4 cm limited to the thyroid",
+       "label": "pT3a: tumor veći od 40 mm, ograničen na štitastu žlezdu",
+       "label_en": "pT3a: Tumor greater than 40 mm limited to the thyroid",
        "code": "pT3a"
       },
       {
@@ -1758,14 +1758,14 @@
       },
       {
        "id": "pt1a_tumor_less_than_or_equal",
-       "label": "pT1a: tumor manji od ili jednak 1 cm u najvećoj dimenziji, ograničen na štitastu žlezdu",
-       "label_en": "pT1a: Tumor less than or equal to 1 cm in greatest dimension, limited to the thyroid.",
+       "label": "pT1a: tumor manji od ili jednak 10 mm u najvećoj dimenziji, ograničen na štitastu žlezdu",
+       "label_en": "pT1a: Tumor less than or equal to 10 mm in greatest dimension, limited to the thyroid.",
        "code": "pT1a"
       },
       {
        "id": "pt1b_tumor_greater_than_1_cm_b",
-       "label": "pT1b: tumor veći od 1 cm, ali manji od ili jednak 2 cm u najvećoj dimenziji, ograničen na štitastu žlezdu",
-       "label_en": "pT1b: Tumor greater than 1 cm but less than or equal to 2 cm in greatest dimension, limited to the thyroid",
+       "label": "pT1b: tumor veći od 10 mm, ali manji od ili jednak 20 mm u najvećoj dimenziji, ograničen na štitastu žlezdu",
+       "label_en": "pT1b: Tumor greater than 10 mm but less than or equal to 20 mm in greatest dimension, limited to the thyroid",
        "code": "pT1b"
       },
       {
@@ -1776,14 +1776,14 @@
       },
       {
        "id": "pt2_tumor_greater_than_2_cm_bu",
-       "label": "pT2: tumor veći od 2 cm, ali manji od ili jednak 4 cm u najvećoj dimenziji, ograničen na štitastu žlezdu",
-       "label_en": "pT2: Tumor greater than 2 cm but less than or equal to 4 cm in greatest dimension, limited to thyroid",
+       "label": "pT2: tumor veći od 20 mm, ali manji od ili jednak 40 mm u najvećoj dimenziji, ograničen na štitastu žlezdu",
+       "label_en": "pT2: Tumor greater than 20 mm but less than or equal to 40 mm in greatest dimension, limited to thyroid",
        "code": "pT2"
       },
       {
        "id": "pt3a_tumor_greater_than_4_cm_i",
-       "label": "pT3a: tumor veći od 4 cm u najvećoj dimenziji, ograničen na štitastu žlezdu",
-       "label_en": "pT3a: Tumor greater than 4 cm in greatest dimension limited to the thyroid",
+       "label": "pT3a: tumor veći od 40 mm u najvećoj dimenziji, ograničen na štitastu žlezdu",
+       "label_en": "pT3a: Tumor greater than 40 mm in greatest dimension limited to the thyroid",
        "code": "pT3a"
       },
       {

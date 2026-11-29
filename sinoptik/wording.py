@@ -151,24 +151,31 @@ def _is_lower(s: str) -> bool:
 # ---------------------------------------------------------------- masking
 def mask(text: str) -> str:
     """The text with every patient-specific value replaced by a typed slot:
-    ⟦BROJ_SLUCAJA⟧ ⟦DATUM⟧ ⟦DIM:cm⟧ ⟦DUZ:cm⟧ (a length) ⟦MASA:g⟧ (a weight) ⟦CNT:fragment⟧ (⟦CNT:kaseta:acc⟧)
-    ⟦MERA:cm⟧ ⟦KASETA⟧ ⟦N⟧. No digit survives (tested). Words for the side (levi/desni) are kept as written – they
+    ⟦BROJ_SLUCAJA⟧ ⟦DATUM⟧ ⟦DIM:mm⟧ ⟦DUZ:mm⟧ (a length) ⟦MASA:g⟧ (a weight) ⟦CNT:fragment⟧ (⟦CNT:kaseta:acc⟧)
+    ⟦MERA:mm⟧ ⟦KASETA⟧ ⟦N⟧ – lengths always as mm (v0.57). No digit survives (tested). Words for the side (levi/desni) are kept as written – they
     often name a margin, not the side of the specimen – and side_warning() checks them against the case."""
     t = (text or "").replace("\r\n", "\n")
     t = _CASE_RE.sub("⟦BROJ_SLUCAJA⟧", t)
     t = _DATE_RE.sub("⟦DATUM⟧", t)
-    t = _DIM_RE.sub(lambda m: f"⟦DIM:{(m.group(1) or _first_unit(m.group(0)) or '').lower()}⟧", t)
+    t = _DIM_RE.sub(lambda m: f"⟦DIM:{_len_unit(m.group(1) or _first_unit(m.group(0)) or '')}⟧", t)
 
     def count(m):
         lemma, case = _FORMS[m.group(2).lower()]
         return f"⟦CNT:{lemma}{':' + case if case else ''}⟧"
     t = _COUNT_RE.sub(count, t)
-    t = _LENGTH_RE.sub(lambda m: f"{m.group(1)}⟦DUZ:{m.group(2).lower()}⟧", t)
+    t = _LENGTH_RE.sub(lambda m: f"{m.group(1)}⟦DUZ:{_len_unit(m.group(2))}⟧", t)
     t = _WEIGHT_RE.sub(lambda m: f"{m.group(1)}⟦MASA:{m.group(2).lower()}⟧", t)
-    t = _MEASURE_RE.sub(lambda m: f"⟦MERA:{m.group(1).lower()}⟧", t)
+    t = _MEASURE_RE.sub(lambda m: f"⟦MERA:{_len_unit(m.group(1))}⟧", t)
     t = _CASSETTE_RE.sub("⟦KASETA⟧", t)
     t = _DIGITS_RE.sub("⟦N⟧", t)
     return t
+
+
+def _len_unit(u: str) -> str:
+    """v0.57: lengths are proposed in mm – a learned „3,5 cm” becomes a ⟦…:mm⟧ slot (the number itself is never
+    kept), so the proposal asks for mm and is filled in mm."""
+    u = (u or "").lower()
+    return "mm" if u == "cm" else u
 
 
 def _first_unit(s: str) -> str | None:
@@ -534,6 +541,8 @@ def fill(masked: str, protocol, answers: dict) -> tuple[str, int]:
         kind, arg = m.group(1), m.group(2) or ""
         parts = arg.split(":")
         unit = parts[0] if parts else ""
+        if kind in ("DIM", "DUZ", "MERA"):
+            unit = _len_unit(unit)              # a slot learned before v0.57 is offered in mm as well
         if kind == "CNT":
             lemma, case = parts[0], (parts[1] if len(parts) > 1 else "")
             n = pieces if lemma in PIECE_NOUNS and n_piece == 1 else \
@@ -547,11 +556,11 @@ def fill(masked: str, protocol, answers: dict) -> tuple[str, int]:
             start = max(masked.rfind(".", 0, m.start()), masked.rfind("\n", 0, m.start())) + 1
             before = masked[start:m.start()].lower()
             if not any(w in before for w in _LESION_WORDS):
-                return dims if re.search(_UNIT + r"\s*$", dims, re.I) else f"{dims} {unit or 'cm'}"
+                return dims if re.search(_UNIT + r"\s*$", dims, re.I) else f"{dims} {unit or 'mm'}"
         elif kind == "DUZ" and length is not None and "DUZ" not in used:
             used.add("DUZ")
             v = float(str(length).replace(",", "."))
-            return f"{_num(v * 10)} mm" if unit == "mm" else f"{_num(v)} cm"
+            return f"{_num(v)} mm"                  # gross_length is entered in mm (v0.57)
         elif kind == "MASA" and weight is not None and "MASA" not in used:
             used.add("MASA")
             v = float(str(weight).replace(",", "."))
