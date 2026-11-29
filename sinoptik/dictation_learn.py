@@ -23,6 +23,12 @@ This module (no Qt, no torch) is the part every dictation PC runs:
                closely, with that text as the target (passages); the strong machine reads them (dictation_train.py).
   status       what is waiting per user and whether a round is overdue (waiting, overdue_warning).
 
+v0.61 (schema 18), Bojan 29 Nov 2026: a shared department model („Model odeljenja”) is trained on the pooled
+labelled audio of all users, so a new user (a new resident) dictates on it from the first day; each user's personal
+model stays trained on that user's audio only. A train clip's audio now waits until BOTH the personal round
+(round_id) and the department round (dept_round_id) used it, unless the Administrator switched the department model
+off (dept_on); test-set audio is never trained on by either.
+
 Encryption: the audio key is derived from the database key (SQLCipher) – whoever can open the database can play its
 audio, nobody else. A database without encryption (single PC) gets a random audio key stored in the database itself.
 """
@@ -71,6 +77,8 @@ S_LOCK = "dict_train_lock"               # a round in progress: 'host|time'
 S_LAST = "dict_last_round"               # time the last round finished without error
 S_PLAIN_KEY = "dict_audio_key"           # only for a database without encryption
 S_NOTICE = "dict_notice:"                # + username: the one-time notice was shown
+S_DEPT_ON = "dict_dept_on"               # '1' (default) | '0': the department model is trained and used (v0.61)
+S_DEPT_EVAL = "dict_dept_eval"           # JSON: the last per-user comparison stock / department / personal (v0.61)
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS dictation_clips (
@@ -95,7 +103,8 @@ CREATE TABLE IF NOT EXISTS dictation_clips (
     audio        TEXT NOT NULL DEFAULT 'ok', -- ok | local (waits on this PC) | deleted | missing
     counted      INTEGER NOT NULL DEFAULT 0, -- its words are in the per-user statistics
     round_id     INTEGER,                    -- the training round that used it
-    deleted_at   TEXT
+    deleted_at   TEXT,
+    dept_round_id INTEGER                    -- v0.61: the department round that used it (or left it out: cap)
 );
 CREATE INDEX IF NOT EXISTS idx_dclips_user ON dictation_clips(username, role, audio);
 CREATE INDEX IF NOT EXISTS idx_dclips_case ON dictation_clips(case_id);
@@ -173,6 +182,8 @@ def _set(conn, key: str, value: str | None) -> None:
 
 def create(conn) -> None:
     conn.executescript(SCHEMA)
+    if "dept_round_id" not in {r[1] for r in conn.execute("PRAGMA table_info(dictation_clips)")}:
+        conn.execute("ALTER TABLE dictation_clips ADD COLUMN dept_round_id INTEGER")   # v0.61 (schema 18)
 
 
 # ---------------------------------------------------------------- settings
@@ -200,6 +211,30 @@ def set_interval(conn, days: int) -> None:
         _set(conn, S_INTERVAL, str(days))
 
 
+def department_enabled(conn) -> bool:
+    """The Administrator's switch for the department model: on (default) it is trained and new users start on it;
+    off it is neither trained nor used, and the audio is deleted after the personal round alone (as in v0.51)."""
+    return _setting(conn, S_DEPT_ON, "1") != "0"
+
+
+def set_department(conn, on: bool) -> None:
+    with conn:
+        _set(conn, S_DEPT_ON, "1" if on else "0")
+
+
+def dept_eval(conn) -> dict:
+    """The last comparison of the models on every user's test set (written by the strong machine)."""
+    try:
+        return json.loads(_setting(conn, S_DEPT_EVAL) or "{}") or {}
+    except ValueError:
+        return {}
+
+
+def set_dept_eval(conn, data: dict) -> None:
+    with conn:
+        _set(conn, S_DEPT_EVAL, json.dumps(data, ensure_ascii=False))
+
+
 def notice_needed(conn, username: str) -> bool:
     return recording_enabled(conn) and _setting(conn, S_NOTICE + username) is None
 
@@ -211,7 +246,8 @@ def acknowledge_notice(conn, username: str) -> None:
 
 NOTICE = ("Vaši diktati se čuvaju da bi program naučio vaš glas i vaše stručne reči.\n\n"
           "• Snimak (FLAC) i tekst se čuvaju šifrovano na serveru, bez broja slučaja i imena u nazivu fajla.\n"
-          "• Snimci se koriste samo za VAŠ model diktata; niko drugi ne uči iz njih.\n"
+          "• Snimci se koriste za VAŠ lični model diktata i, zajedno sa diktatima kolega, za zajednički model "
+          "odeljenja, sa kojim novi korisnici počinju.\n"
           "• Posle obuke snimak se briše; do 20 sati snimaka sa tačnim tekstom ostaje kao vaš stalni test.\n"
           "• Tekst diktata uvek proveravate i ispravljate pre potpisivanja, kao i do sada.\n\n"
           "Snimanje uključuje i isključuje administrator.")
@@ -337,6 +373,7 @@ class Clip:
     role: str | None
     audio: str
     round_id: int | None
+    dept_round_id: int | None = None
 
     @classmethod
     def from_row(cls, r) -> "Clip":
@@ -346,7 +383,7 @@ class Clip:
             segs = []
         return cls(r["id"], r["token"], r["username"], r["case_id"], r["item"], r["created_at"], r["seconds"] or 0.0,
                    r["raw_text"] or "", r["shown_text"], segs, r["signed_text"], r["exact_text"], r["role"],
-                   r["audio"], r["round_id"])
+                   r["audio"], r["round_id"], r.get("dept_round_id"))
 
 
 def _rows(conn, sql: str, args=()) -> list:
@@ -452,6 +489,30 @@ def load_audio(db, c: Clip):
         if p.is_file():
             return decode_flac(decrypt(audio_key(db), p.read_bytes(), c.token))
     raise FileNotFoundError(c.token)
+
+
+def deletable(conn, clip_ids) -> list[int]:
+    """Of the clips, the train clips whose audio is no longer needed: the personal round used them (round_id) and
+    the department round did too (dept_round_id), or the department model is off. Test clips never."""
+    ids = [int(i) for i in clip_ids]
+    if not ids:
+        return []
+    dept = department_enabled(conn)
+    out = []
+    for k in range(0, len(ids), 500):
+        part = ids[k:k + 500]
+        out += [r[0] for r in conn.execute(
+            f"SELECT id FROM dictation_clips WHERE id IN ({','.join('?' * len(part))}) AND role='train' AND"
+            f" round_id IS NOT NULL{'' if not dept else ' AND dept_round_id IS NOT NULL'} AND audio IN ('ok','local')",
+            part)]
+    return sorted(out)
+
+
+def all_deletable(conn) -> list[int]:
+    """Every train clip whose audio waited only for the other round (deleted at the end of a training run)."""
+    ids = [r[0] for r in conn.execute("SELECT id FROM dictation_clips WHERE role='train' AND round_id IS NOT NULL"
+                                      " AND audio IN ('ok','local')")]
+    return deletable(conn, ids)
 
 
 def delete_audio(db, clip_ids) -> int:

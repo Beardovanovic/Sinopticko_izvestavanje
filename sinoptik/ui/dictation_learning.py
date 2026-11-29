@@ -8,6 +8,10 @@ The main window calls:
   after_save(win)            clips dictated before the first save get the case id
   open_training(win)         the window to type the exact dictation
   show_settings(win)         Administrator only (auth.UI_OPTIONS "dictation_learning")
+
+v0.61: the final pass uses the model dictation_models.choose_for() picks – the user's personal model, the shared
+department model („Model odeljenja”, a new user starts on it) or the base model; the Administrator switches the
+department model on and off and sees the comparison per user in „Učenje diktata…”.
 """
 from __future__ import annotations
 
@@ -27,6 +31,9 @@ from ..auth import ui_visible
 from . import theme
 from .dictation import DictationBar
 
+CHOICE_TEXT = {M.PERSONAL: "lični", M.DEPT: "odeljenja", M.BASE: "osnovni"}
+DEPT_NOTE = ("Ispravljeni diktati svih korisnika koriste se i za zajednički model odeljenja; lični model svakog "
+             "korisnika i dalje uči samo iz njegovih diktata.")
 STATUS_TEXT = {"adopted": "usvojen novi model", "kept": "zadržan stari (novi nije bolji)", "skipped": "preskočeno",
                "failed": "greška", "running": "u toku"}
 
@@ -84,28 +91,33 @@ def on_login(win) -> None:
         pass
     root = L.model_dir(db)
     models = dictation.shared_models()
-    local = M.local_model(username)                      # what this PC has already, at once
-    models.use_user_model(local, f"lični model ({username})" if local else "")
+    try:
+        kind, _version = M.choose_for(db.conn, root, username)
+    except Exception:                                    # noqa: BLE001 (share out of reach: what this PC has)
+        kind = M.PERSONAL if M.local_model(username) else M.BASE
+    owner = M.owner(kind, username)
+    local = M.local_model(owner) if owner else None      # what this PC has already, at once
+    models.use_user_model(local, M.label(kind) if local else "")
     bridge = _bridge(win)
 
     def work():
         try:
-            path, msg = M.sync(root, username)
+            path, msg = M.sync(root, owner)
         except Exception as e:                           # noqa: BLE001
-            path, msg = M.local_model(username), f"lični model nije proveren ({e})"
-        bridge.synced.emit((username, path, msg))
-    if M.needs_copy(root, username) or root.is_dir():
+            path, msg = M.local_model(owner), f"{M.label(kind)} nije proveren ({e})"
+        bridge.synced.emit((username, path, msg, kind))
+    if owner and (M.needs_copy(root, owner) or root.is_dir()):
         threading.Thread(target=work, name="dictation-model-sync", daemon=True).start()
     if user is not None and ui_visible(user, "dictation_learning"):
         QTimer.singleShot(1500, lambda: _admin_warning(win))
 
 
 def _synced(win, result) -> None:
-    username, path, msg = result
+    username, path, msg, kind = result
     user = _user(win)
     if not user or user.username != username:
         return
-    dictation.shared_models().use_user_model(path, f"lični model ({username})" if path else "")
+    dictation.shared_models().use_user_model(path, M.label(kind) if path else "")
     if msg and hasattr(win, "statusBar"):
         win.statusBar().showMessage(f"Diktiranje: {msg}.", 6000)
 
@@ -375,7 +387,7 @@ class SettingsDialog(QDialog):
         super().__init__(parent)
         self.db, self.user = db, user
         self.setWindowTitle("Učenje diktata")
-        self.resize(1000, 680)
+        self.resize(1000, 860)
         lay = QVBoxLayout(self)
         self.warning = QLabel()
         self.warning.setWordWrap(True)
@@ -385,7 +397,7 @@ class SettingsDialog(QDialog):
 
         box = QGroupBox("Snimanje i obuka")
         form = QFormLayout(box)
-        self.record = QCheckBox("Čuvaj diktate za učenje (svaki korisnik uči samo iz svojih)")
+        self.record = QCheckBox("Čuvaj diktate za učenje (lični model uči samo iz diktata svog korisnika)")
         self.record.setChecked(L.recording_enabled(db.conn))
         form.addRow(self.record)
         self.interval = QComboBox()
@@ -409,6 +421,36 @@ class SettingsDialog(QDialog):
         row.addWidget(self.round_state, 1)
         form.addRow(row)
         lay.addWidget(box)
+
+        dbox = QGroupBox("Model odeljenja")
+        dl_ = QVBoxLayout(dbox)
+        self.dept_on = QCheckBox("Zajednički model odeljenja (obučava se na diktatima svih korisnika; novi korisnik "
+                                 "diktira njime dok njegov lični model ne bude bolji)")
+        self.dept_on.setChecked(L.department_enabled(db.conn))
+        dl_.addWidget(self.dept_on)
+        note = QLabel(DEPT_NOTE)
+        note.setWordWrap(True)
+        dl_.addWidget(note)
+        self.dept_state = QLabel()
+        self.dept_state.setWordWrap(True)
+        dl_.addWidget(self.dept_state)
+        self.compare = QTableWidget(0, 6)
+        self.compare.setHorizontalHeaderLabels(["Korisnik", "Test (h)", "Osnovni", "Odeljenja", "Lični", "Koristi"])
+        self.compare.setEditTriggers(QAbstractItemView.NoEditTriggers)
+        self.compare.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeToContents)
+        self.compare.horizontalHeader().setStretchLastSection(True)
+        self.compare.setToolTip("Ponderisana greška na test skupu svakog korisnika posle poslednje obuke "
+                                "(manje je bolje).")
+        dl_.addWidget(self.compare)
+        drow = QHBoxLayout()
+        for text, slot in (("Vrati prethodni model odeljenja", self.rollback_dept),
+                           ("Izvezi model odeljenja…", self.export_dept)):
+            b = QPushButton(text)
+            b.clicked.connect(slot)
+            drow.addWidget(b)
+        drow.addStretch()
+        dl_.addLayout(drow)
+        lay.addWidget(dbox, 1)
 
         ubox = QGroupBox("Korisnici")
         ul = QVBoxLayout(ubox)
@@ -471,16 +513,66 @@ class SettingsDialog(QDialog):
                     f"{r['test_h']:.1f}", f"{r['exact_h']:.1f}", f"{r['stored_mb']:,.0f}", model, last]
             for j, v in enumerate(vals):
                 self.users.setItem(i, j, QTableWidgetItem(v))
+        self._refresh_dept()
         rr = conn.execute("SELECT started_at, username, status, train_seconds, test_seconds, wer_before, wer_after,"
                           " message FROM dictation_rounds ORDER BY id DESC LIMIT 100").fetchall()
         self.rounds.setRowCount(len(rr))
         pct = lambda v: f"{v * 100:.1f}%" if v is not None else ""    # noqa: E731
         hrs = lambda v: f"{v / 3600:.1f}" if v else ""                 # noqa: E731
         for i, (st, u, status, tr, te, wb, wa, msg) in enumerate(rr):
+            u = "Model odeljenja" if u == M.DEPARTMENT else u
             vals = [(st or "")[:16].replace("T", " "), u or "", STATUS_TEXT.get(status, status), hrs(tr), hrs(te),
                     pct(wb), pct(wa), msg or ""]
             for j, v in enumerate(vals):
                 self.rounds.setItem(i, j, QTableWidgetItem(v))
+
+    def _refresh_dept(self) -> None:
+        conn, root = self.db.conn, L.model_dir(self.db)
+        cur = conn.execute("SELECT version, wer FROM dictation_models WHERE username=? AND status='current'",
+                           (M.DEPARTMENT,)).fetchone()
+        ev = L.dept_eval(conn)
+        if not L.department_enabled(conn):
+            state = "Isključen: ne obučava se i ne koristi; svako diktira ličnim ili osnovnim modelom."
+        elif cur:
+            state = f"Važi model odeljenja v{cur[0]}" + (f" (prosečna greška {cur[1] * 100:.1f}%)" if cur[1] is not None
+                                                          else "")
+        else:
+            state = "Model odeljenja još ne postoji (nastaje pri sledećoj obuci, kad postoje test snimci)."
+        if ev.get("at"):
+            state += f". Poslednje poređenje: {ev['at'][:16].replace('T', ' ')}"
+        self.dept_state.setText(state)
+        users = ev.get("users") or {}
+        dept_v = M.current(root, M.DEPARTMENT).get("version") if L.department_enabled(conn) else None
+        pct = lambda v: f"{v * 100:.1f}%" if v is not None else "–"    # noqa: E731
+        self.compare.setRowCount(len(users))
+        for i, (u, r) in enumerate(sorted(users.items())):
+            personal = M.current(root, u).get("version")
+            choice = M.choose(personal, dept_v, L.department_enabled(conn), r)
+            dept = pct(r.get("dept"))
+            if r.get("dept_new") is not None:
+                dept += f" (novi {pct(r['dept_new'])}, nije usvojen)"
+            vals = [u, f"{r.get('test_h') or 0:.1f}", pct(r.get("stock")), dept, pct(r.get("personal")),
+                    CHOICE_TEXT.get(choice, choice)]
+            for j, v in enumerate(vals):
+                self.compare.setItem(i, j, QTableWidgetItem(v))
+
+    def rollback_dept(self) -> None:
+        if not self._allowed() or QMessageBox.question(
+                self, "Vrati prethodni model odeljenja", "Svi koji diktiraju modelom odeljenja vraćaju se na njegovu "
+                "prethodnu verziju. Nastaviti?") != QMessageBox.Yes:
+            return
+        try:
+            state = M.rollback(L.model_dir(self.db), M.DEPARTMENT)
+        except (OSError, M.PackageError) as e:
+            QMessageBox.warning(self, "Vrati prethodni model odeljenja", str(e))
+            return
+        M.record_rollback(self.db.conn, M.DEPARTMENT, state)
+        self.refresh()
+        QMessageBox.information(self, "Vrati prethodni model odeljenja", f"Važi model odeljenja v{state['version']} "
+                                "(pri sledećoj prijavi korisnika).")
+
+    def export_dept(self) -> None:
+        self._export(M.DEPARTMENT, f"diktat-odeljenje{M.PACKAGE_EXT}")
 
     def selected_user(self) -> str | None:
         row = self.users.currentRow()
@@ -497,6 +589,7 @@ class SettingsDialog(QDialog):
         if not self._allowed():
             return
         L.set_recording(self.db.conn, self.record.isChecked())
+        L.set_department(self.db.conn, self.dept_on.isChecked())
         L.set_interval(self.db.conn, int(self.interval.currentData()))
         L.set_folders(self.db, self.audio_dir.text(), self.model_dir.text())
         self.accept()
@@ -533,10 +626,11 @@ class SettingsDialog(QDialog):
 
     def export(self) -> None:
         u = self.selected_user()
-        if not u:
-            return
-        path, _ = QFileDialog.getSaveFileName(self, "Izvezi model diktata", f"diktat-{M.safe_name(u)}{M.PACKAGE_EXT}",
-                                              f"Model diktata (*{M.PACKAGE_EXT})")
+        if u:
+            self._export(u, f"diktat-{M.safe_name(u)}{M.PACKAGE_EXT}")
+
+    def _export(self, u: str, name: str) -> None:
+        path, _ = QFileDialog.getSaveFileName(self, "Izvezi model diktata", name, f"Model diktata (*{M.PACKAGE_EXT})")
         if not path:
             return
         try:
@@ -555,6 +649,10 @@ class SettingsDialog(QDialog):
             m = M.import_package(path)
         except (OSError, M.PackageError, ValueError) as e:
             QMessageBox.warning(self, "Uvezi model", f"Paket nije ispravan: {e}")
+            return
+        if m["username"] == M.DEPARTMENT:
+            QMessageBox.information(self, "Uvezi model", f"Model odeljenja v{m['version']} je proveren i važi na ovom "
+                                    "računaru od sledeće prijave (za korisnike koji diktiraju modelom odeljenja).")
             return
         QMessageBox.information(self, "Uvezi model", f"Model v{m['version']} korisnika {m['username']} je proveren i "
                                 "važi na ovom računaru od sledeće prijave tog korisnika.")

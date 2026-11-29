@@ -1,9 +1,23 @@
-# Učenje diktata – model koji uči vaš glas (v0.51)
+# Učenje diktata – model koji uči vaš glas (v0.51) i model odeljenja (v0.61)
 
 Diktiranje (Whisper large-v3, bez interneta) do sada je uvek radilo istim modelom. Od v0.51 Sinoptik čuva
-diktate i iz njih uči **posebno za svakog korisnika**: diktati jednog patologa uče samo njegov model.
+diktate i iz njih uči **posebno za svakog korisnika**: diktati jednog patologa uče samo njegov lični model.
 Diktira se na običnim računarima, a uči na jednom jačem računaru u bolnici; naučeno se samo vraća na
-računare za diktiranje.
+računare za diktiranje. Od v0.61 postoji i **model odeljenja**: jedan zajednički model obučen na ispravljenim
+diktatima svih korisnika, kojim novi korisnik (npr. novi specijalizant) diktira od prvog dana.
+
+## Koji model diktira (v0.61)
+
+Pri prijavi program bira model za konačni prolaz (brzi prikaz uživo ostaje na osnovnom turbo modelu):
+
+1. **lični model**, ako postoji i na test skupu tog korisnika pravi manje grešaka od modela odeljenja
+   (poređenje iz poslednje obuke, sa tim istim verzijama oba modela);
+2. inače **model odeljenja**, ako postoji i administrator ga nije isključio;
+3. inače **osnovni Whisper** (large-v3).
+
+Novi korisnik nema ni lični model ni test skup, pa diktira modelom odeljenja. Lični model i dalje uči **samo** iz
+diktata svog korisnika, na osnovnom modelu (ne nadovezuje se na model odeljenja), pa izbor uvek uzima boljeg od
+ta dva za tog korisnika.
 
 ## Za korisnika
 
@@ -29,6 +43,7 @@ računare za diktiranje.
 | Snimci test skupa (sa tačnim ili potpisanim tekstom) | isto | stalno, do 20 h po korisniku |
 | Whisperov tekst, delovi sa vremenima, potpisan tekst, tačan tekst | šifrovana baza (`dictation_clips`) | stalno (bez glasa) |
 | Lični modeli | `<folder baze>\diktat_modeli\<korisnik>\vNNNN\` | trenutna i prethodna verzija |
+| Model odeljenja (v0.61) | `<folder baze>\diktat_modeli\@odeljenje\vNNNN\` | trenutna i prethodna verzija |
 
 Veza snimka sa korisnikom i slučajem postoji samo u šifrovanoj bazi. Snimak slučaja koji nikada nije
 sačuvan briše se odmah. Kad server nije dostupan, snimak sačeka na računaru
@@ -48,10 +63,28 @@ diktiranje kopiju za korisnike koji se na njemu prijavljuju.
 - Novi model zamenjuje stari **samo ako na test skupu tog korisnika pravi manje grešaka** (težinska stopa grešaka
   iz „Poređenja modela za diktiranje”: brojevi, mere, negacije i strana se računaju 5×). Inače ostaje stari.
 - Prethodna verzija se čuva: **Vrati prethodni model** (jedan korak).
-- Novi korisnik diktira osnovnim modelom dok ne dobije prvi usvojen model. Za obuku je potrebno bar 10 minuta
-  test snimaka.
+- Novi korisnik diktira modelom odeljenja (ako postoji; inače osnovnim modelom) dok njegov lični model ne bude
+  bolji. Za ličnu obuku je potrebno bar 10 minuta test snimaka; diktati korisnika sa manje test snimaka ipak ulaze
+  u obuku modela odeljenja.
 - Iz običnog diktata obuka koristi samo delove koji se sa potpisanim tekstom poklapaju bar 65%; sa
   prekucanim tekstom koristi ceo snimak.
+
+## Model odeljenja (v0.61)
+
+- **Obuka**: u istom zadatku „Obuka diktata”, pre ličnih modela. Isti način kao lični (LoRA na osnovnom modelu
+  whisper-large-v3, nastavlja prethodni adapter odeljenja), ali na snimcima za obuku svih korisnika zajedno.
+  Test snimci se ne koriste ni za jednu obuku.
+- **Granica po korisniku** (da jedan korisnik koji mnogo diktira ne preovlada): po obuci svako daje najviše
+  max(2 h, medijana sati korisnika), a ukupno najviše `[obuka] odeljenje_sati` (40 h; kad je više, svako dobija
+  jednak deo, a ko ima manje daje sve). Prvo idu prekucani diktati, zatim slučajan izbor. Snimci koji ne stanu
+  računaju se kao viđeni (ne čekaju sledeću obuku).
+- **Merenje i usvajanje**: na prvih `[obuka] odeljenje_test_sati` (1 h) test skupa svakog korisnika sa bar 10 minuta
+  testa; novi model se usvaja samo ako je prosečna težinska greška po korisniku manja od prethodnog modela
+  odeljenja (prvi: od osnovnog). Zatim se na istim snimcima mere osnovni model, model odeljenja i lični model
+  svakog korisnika; rezultat vidi administrator i po njemu se bira model pri prijavi.
+- **Brisanje**: snimak za obuku se briše tek kad su ga iskoristile obe obuke (lična i odeljenja). Kad je model
+  odeljenja isključen, briše se posle lične obuke, kao u v0.51. Obuka jednog korisnika (`--korisnik`) ne obučava
+  model odeljenja, pa njeni snimci čekaju sledeću punu obuku.
 
 ## Za administratora (Podešavanja → Učenje diktata…)
 
@@ -64,7 +97,11 @@ diktiranje kopiju za korisnike koji se na njemu prijavljuju.
   prijavi dobije upozorenje sa brojem sati i MB.
 - **Ispravke…**, **Vrati prethodni model**, **Izvezi model…** (jedan fajl `.sinoptik-model` za USB) i
   **Uvezi model na ovaj računar…** (za računar koji ne vidi folder modela; paket se proverava kontrolnim zbirom).
-- **Dnevnik obuke**: svaka obuka po korisniku – sati obuke i testa, greška pre i posle, ishod.
+- **Dnevnik obuke**: svaka obuka po korisniku – sati obuke i testa, greška pre i posle, ishod (i „Model
+  odeljenja”).
+- **Model odeljenja**: uključeno/isključeno (isključen se ne obučava i ne koristi), važeća verzija, tabela po
+  korisniku (greška osnovnog, modela odeljenja i ličnog modela, i koji model korisnik koristi), **Vrati prethodni
+  model odeljenja** i **Izvezi model odeljenja…** (USB; uvoz istim dugmetom „Uvezi model na ovaj računar…”).
 
 ## Računar za obuku (jači računar u bolnici)
 
@@ -92,8 +129,9 @@ spaja sa osnovnim modelom, pretvara u CTranslate2 (int8) i upisuje kao nova verz
 
 Podešavanja u `sinoptik.ini`, odeljak `[obuka]` (nije obavezno): `osnova` (folder osnovnog modela; mora biti isti
 model kojim se diktira, podrazumevano whisper-large-v3), `lora_r` (32), `epohe` (2), `lr` (0.0001), `batch`,
-`test_sati` (0 = ceo test skup), `rad` (radni folder, ~3 GB).
+`test_sati` (0 = ceo test skup), `rad` (radni folder, ~3 GB), `odeljenje_sati` (40), `odeljenje_test_sati` (1).
 
-**Šta još nije isprobano:** prava obuka nije pokrenuta (nema grafičke kartice ni torch-a u razvojnom okruženju);
+**Šta još nije isprobano:** prava obuka (lična i modela odeljenja, uključujući merenje sačuvanih adaptera i
+osnovnog modela bez adaptera) nije pokrenuta (nema grafičke kartice ni torch-a u razvojnom okruženju);
 nepoznato je koliko traje i koliko memorije zaista treba na bolničkom računaru i koliko se greške smanjuju.
 Logika obuke (izbor snimaka, test, usvajanje, brisanje, paketi) proverena je testovima sa zamenskim modelom.
