@@ -244,6 +244,7 @@ class MainWindow(QMainWindow):
         imenu = QMenu(self)
         imenu.addAction("Fotografije…", lambda: self.show_indexing(0))
         imenu.addAction("Sken…", lambda: self.show_indexing(1))
+        imenu.addAction("Predlozi fotografija…", self.show_photo_suggestions)   # v0.59
         ibtn = QToolButton(text="Fotografije/Sken ▾")
         ibtn.setToolTip("Koliko je fotografija i skeniranih preparata indeksirano; ponovno indeksiranje")
         ibtn.setMenu(imenu)
@@ -1730,6 +1731,12 @@ class MainWindow(QMainWindow):
                        can_reread=self.shows("reread_labels"),
                        sharing=getattr(self, "index_sharing", None), can_admin=self.shows("folders")).exec()
         self.slide_panel.reload()
+        self.refresh_photos()
+
+    def show_photo_suggestions(self):
+        """v0.59: photos offered a case by time, active case or burst, and photos whose sources disagree."""
+        from .photo_suggestions import SuggestionsDialog
+        SuggestionsDialog(self._photo_root(), self.db, self.user, parent=self).exec()
         self.refresh_photos()
 
     def show_unassigned_slides(self):

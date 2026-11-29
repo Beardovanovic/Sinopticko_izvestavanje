@@ -442,3 +442,40 @@ def test_code_in_a_photo_files_it_and_its_burst(qapp, tmp_path):
         assert sorted(p.path.name for p in P.find_photos(root, "321/26")[1]) == ["IMG_10.jpg", "IMG_11.jpg"]
     finally:
         P.FolderIndex._by_root.clear()
+
+
+# ---------------------------------------------------------------- the „Predlozi” list
+def test_suggestions_window_confirms_a_whole_burst(qapp, tmp_path):
+    from sinoptik import photo_store as S, photos as P
+    from sinoptik.ui.photo_suggestions import SuggestionsWidget, describe
+    db = _db(tmp_path)
+    root = tmp_path / "Makroskopija"
+    t0 = datetime.fromtimestamp(time.time() - 7200).replace(hour=8, minute=0, second=0, microsecond=0).timestamp()
+    _exif_photo(root / "200-26" / "a.jpg", datetime.fromtimestamp(t0))
+    _exif_photo(root / "kamera" / "IMG_1.jpg", datetime.fromtimestamp(t0 + 900))
+    _exif_photo(root / "kamera" / "IMG_2.jpg", datetime.fromtimestamp(t0 + 960))
+    _exif_photo(root / "202-26" / "b.jpg", datetime.fromtimestamp(t0 + 1800))
+    P.use_shared_db(db)
+    try:
+        P.FolderIndex._by_root.clear()
+        P.FolderIndex.for_root(root).build()
+        w = SuggestionsWidget(str(root), db)
+        assert w.list.count() == 2 and "Predlog: 201/26" in describe(w.rows[0])
+        assert "po vremenu, između 200/26 i 202/26" in w.list.item(0).text()
+        w.list.item(0).setSelected(True)
+        assert {r["rel"] for r in w.targets()} == {"kamera/IMG_1.jpg", "kamera/IMG_2.jpg"}   # ceo niz
+        w.confirm()
+        assert w.list.count() == 0
+        assert S.decisions(db.conn) == {"kamera/IMG_1.jpg": ("confirmed", K(201)),
+                                        "kamera/IMG_2.jpg": ("confirmed", K(201))}
+        P.FolderIndex.for_root(root).reload()
+        assert sorted(p.path.name for p in P.find_photos(root, "201/26")[1]) == ["IMG_1.jpg", "IMG_2.jpg"]
+    finally:
+        P.use_shared_db(None)
+        P.FolderIndex._by_root.clear()
+
+
+def test_conflict_choices():
+    from sinoptik.ui.photo_suggestions import conflict_choices
+    row = {"filed": "10/2026", "conflict": "kod=11/2026;aktivan=12/2026"}
+    assert conflict_choices(row) == ["10/26", "11/26", "12/26"]
