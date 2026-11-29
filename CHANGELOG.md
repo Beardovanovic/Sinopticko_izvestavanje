@@ -26,8 +26,8 @@ git switch -c moja-grana origin/release/v0.5
   položaj nije utvrđen ne razvrstava preparat. Besmisleno čitanje znači da nalepnica verovatno nije dobro
   okrenuta: tada se ostali položaji čitaju još jednom sa oba programa; ako nijedan ne da broj, preparat ide u
   spisak **„Nalepnica nije orijentisana ili je nečitljiva”** (dugme u Nerazvrstanim) sa slikom nalepnice,
-  dugmetom „Okreni 90°” i „Pročitaj ponovo ovako”. Na 102 probne nalepnice u sva četiri položaja (408 slika):
-  nijedna pogrešno razvrstana.
+  dugmetom „Okreni 90°” i „Pročitaj ponovo ovako” (broj pročitan tako je ručna dodela, pa ga vide svi
+  računari). Na 102 probne nalepnice u sva četiri položaja (408 slika): nijedna pogrešno razvrstana.
 - **Bezbednost**: bez Tesseract-a (nije instaliran ili nije uspeo) RapidOCR više ne razvrstava sam. Okrenuta
   nalepnica čiji su broj i „/gg” u dva okvira davala je pogrešan broj (000029 nad /25 12624 → 29/25); takvi
   preparati sada čekaju drugo čitanje.
