@@ -268,12 +268,7 @@ def test_show_and_keys_text():
     assert A.case_keys("110-112/26") == (CaseKey(110, 2026), CaseKey(111, 2026), CaseKey(112, 2026))
 
 
-def test_libdmtx_reads_datamatrix_when_zxing_finds_nothing(qapp, tmp_path, monkeypatch):
-    """v0.59 (Bojan, coordinator): libdmtx is the second DataMatrix reader, tried only when zxing-cpp finds no code."""
-    try:
-        from pylibdmtx import pylibdmtx  # noqa: F401
-    except Exception:
-        pytest.skip("libdmtx is not installed here")
+def _dmtx_photo(tmp_path):
     from PySide6.QtCore import QRectF
     from PySide6.QtGui import QColor
     from sinoptik import datamatrix
@@ -286,13 +281,38 @@ def test_libdmtx_reads_datamatrix_when_zxing_finds_nothing(qapp, tmp_path, monke
             for x, v in enumerate(row):
                 if v:
                     p.fillRect(QRectF(600 + 30 * (x + 2), 500 + 30 * (y + 2), 30, 30), QColor("black"))
-    path = _photo_with(tmp_path, paint)
+    return _photo_with(tmp_path, paint)
+
+
+def _libdmtx_loads():
+    try:
+        from pylibdmtx import pylibdmtx  # noqa: F401
+    except Exception:                    # the package is there but its native library is not (Linux CI)
+        return False
+    return True
+
+
+def test_libdmtx_is_tried_only_when_zxing_finds_nothing(qapp, tmp_path, monkeypatch):
+    """v0.59 (Bojan, coordinator): libdmtx is the second DataMatrix reader, tried only when zxing-cpp finds no code."""
     from sinoptik import casecode as C
+    path = _dmtx_photo(tmp_path)
     called = []
-    real = C.decode_dmtx
+    monkeypatch.setattr(C, "decode_dmtx", lambda gray: called.append(1) or ["777/26-000001"])
+    assert A.read_codes(path) == [K(777)] and called == []          # zxing-cpp read it: libdmtx not asked
     monkeypatch.setattr(C, "decode_zxing", lambda gray: [])
-    monkeypatch.setattr(C, "decode_dmtx", lambda gray: called.append(1) or real(gray))
-    assert A.read_codes(path) == [K(777)] and called == [1]
+    assert A.read_codes(path) == [K(777)] and called == [1]         # zxing-cpp found nothing: libdmtx once
+
+
+def test_libdmtx_reads_the_datamatrix_or_stays_out_of_the_way(qapp, tmp_path, monkeypatch):
+    """With libdmtx's library (the Windows zip: the DLL is inside the pylibdmtx wheel) it reads the code for real.
+    Without it, reading never fails: no code is found and nothing is raised."""
+    from sinoptik import casecode as C
+    path = _dmtx_photo(tmp_path)
+    monkeypatch.setattr(C, "decode_zxing", lambda gray: [])
+    if _libdmtx_loads():
+        assert A.read_codes(path) == [K(777)]
+    else:
+        assert A.read_codes(path) == []
 
 
 # ---------------------------------------------------------------- the department database (schema 17)
