@@ -8,7 +8,7 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
-## v0.61.0 — Fotografije makroskopije se razvrstavaju i bez broja u imenu (2026-11-29)
+## v0.62.0 — Fotografije makroskopije se razvrstavaju i bez broja u imenu (2026-11-29)
 
 - **Pored imena fajla i foldera** (to i dalje važi prvo, kao do sada) Sinoptik fotografiju pripisuje slučaju i
   po drugim tragovima, a svaka fotografija pamti izvor i stanje (razvrstana / predlog / sukob / bez slučaja):

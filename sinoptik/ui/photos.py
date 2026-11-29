@@ -82,7 +82,7 @@ class PhotoPanel(QWidget):
     each labelled „Ex tempore nnnn/yy” (set_case(number, also=...)); its own photos come first."""
     count_changed = Signal(int)
     change_folder = Signal()
-    add_photos = Signal()         # v0.61: „Dodaj fotografije ovom slučaju…” (the window opens the list)
+    add_photos = Signal()         # v0.62: „Dodaj fotografije ovom slučaju…” (the window opens the list)
     can_configure = True          # False: the signed-in user may not change the folder (administrator only)
 
     def __init__(self, parent=None):
@@ -110,7 +110,7 @@ class PhotoPanel(QWidget):
         self.folder_btn = QPushButton("Folder fotografija…")
         self.folder_btn.setToolTip("Promena foldera odakle se čitaju fotografije")
         self.folder_btn.clicked.connect(self.change_folder.emit)
-        self.add_btn = QPushButton("Dodaj fotografije ovom slučaju…")      # v0.61 (Bojan 29 Nov)
+        self.add_btn = QPushButton("Dodaj fotografije ovom slučaju…")      # v0.62 (Bojan 29 Nov)
         self.add_btn.setToolTip("Fotografije sa makroskopije koje nemaju slučaj (ili im je samo predložen): "
                                 "izaberite koje pripadaju ovom slučaju")
         self.add_btn.clicked.connect(self.add_photos.emit)

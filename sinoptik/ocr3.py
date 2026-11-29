@@ -364,7 +364,7 @@ def _tile(name):
     return call
 
 
-# v0.61: pieces of grossing photos with a tag or a label in them (photo_ocr), read the same way
+# v0.62: pieces of grossing photos with a tag or a label in them (photo_ocr), read the same way
 register(Kind("photo_tile", _tile("load"), _tile("parse"), _tile("root"), "fotografija nema deo sa tekstom"))
 
 
@@ -522,7 +522,7 @@ class Worker:
         n = 0
         roots: dict[str, str | None] = {}
         kinds = []
-        for key, kind in KINDS.items():                  # v0.61: a kind whose folder is away here is not taken
+        for key, kind in KINDS.items():                  # v0.62: a kind whose folder is away here is not taken
             if key != SLIDE:                             # (slides keep saying why below)
                 roots[key] = self._root(conn, kind)
                 if not roots[key] or not Path(roots[key]).exists():

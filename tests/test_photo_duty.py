@@ -1,4 +1,4 @@
-"""v0.61 (Bojan 29 Nov 2026): „add option so lab tech on Makroskop or pathologist on Grossing has to add photos to
+"""v0.62 (Bojan 29 Nov 2026): „add option so lab tech on Makroskop or pathologist on Grossing has to add photos to
 the case number” – photos given to a case by hand, and the Administrator's „Obavezno dodeljivanje fotografija”."""
 import os
 import time
@@ -306,7 +306,7 @@ def test_makroskop_board_hands_over_only_after_the_photos(qapp, protocols, db, d
             QApplication.instance().removeEventFilter(f)
 
 
-# ---------------------------------------------------------------- Predlozi in the indexing window (v0.61)
+# ---------------------------------------------------------------- Predlozi in the indexing window (v0.62)
 def test_predlozi_tab_in_the_indexing_window(qapp, db):
     import sqlite3
     from sinoptik import slides as SL

@@ -1,4 +1,4 @@
-"""Grossing photos given to cases by more than their names (v0.61.0).
+"""Grossing photos given to cases by more than their names (v0.62.0).
 
 Until v0.58 a photo belonged to a case only when its file name or one of its folders carried the case number.
 Now every photo gets a case from the strongest evidence there is, with its source and a status:

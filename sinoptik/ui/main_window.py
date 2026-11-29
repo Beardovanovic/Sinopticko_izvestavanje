@@ -159,7 +159,7 @@ class MainWindow(QMainWindow):
         self._heartbeat_timer.start()
         # v0.52: every 15 s (Administrator setting) what changed in the shared database is redrawn
         self.live = live_ui.attach(self)
-        # v0.61: the case open at the grossing table, and the department database for the photo index
+        # v0.62: the case open at the grossing table, and the department database for the photo index
         from .gross_activity import GrossActivity
         self.gross_activity = GrossActivity(self)
         photo_files.use_shared_db(db)
@@ -237,7 +237,7 @@ class MainWindow(QMainWindow):
         pmenu = QMenu(self)                                       # v0.42: case code (QR + bar code) on paper
         pmenu.addAction("Štampaj makroskopski opis…", lambda: casecode_ui.print_gross_dialog(self))
         self.a_slip = pmenu.addAction("Štampaj kod slučaja…", lambda: casecode_ui.print_slip_dialog(self))
-        self.a_tag = pmenu.addAction("Štampaj oznaku za fotografiju…",           # v0.61: beside the specimen
+        self.a_tag = pmenu.addAction("Štampaj oznaku za fotografiju…",           # v0.62: beside the specimen
                                      lambda: casecode_ui.print_photo_tag_dialog(self))
         pbtn = self.print_btn = QToolButton(text="Štampa ▾")       # v0.44: tooltip by level in apply_role
         pbtn.setMenu(pmenu)
@@ -247,13 +247,13 @@ class MainWindow(QMainWindow):
         imenu = QMenu(self)
         imenu.addAction("Fotografije…", lambda: self.show_indexing(0))
         imenu.addAction("Sken…", lambda: self.show_indexing(1))
-        imenu.addAction("Predlozi fotografija…", self.show_photo_suggestions)   # v0.61
+        imenu.addAction("Predlozi fotografija…", self.show_photo_suggestions)   # v0.62
         ibtn = QToolButton(text="Fotografije/Sken ▾")
         ibtn.setToolTip("Koliko je fotografija i skeniranih preparata indeksirano; ponovno indeksiranje")
         ibtn.setMenu(imenu)
         ibtn.setPopupMode(QToolButton.InstantPopup)
         self.a_index = tb.addWidget(ibtn)
-        # v0.61 (Bojan 29 Nov): „Fotografije bez slučaja: N” where the photos must be given to cases
+        # v0.62 (Bojan 29 Nov): „Fotografije bez slučaja: N” where the photos must be given to cases
         self.duty_counter = photo_duty.DutyCounter(self.db, lambda: self.user, self._photo_root, self)
         self.duty_counter.action = tb.addWidget(self.duty_counter)
         self.duty_counter.action.setVisible(False)
@@ -277,7 +277,7 @@ class MainWindow(QMainWindow):
         smenu.addAction("Nerazvrstani preparati…", self.show_unassigned_slides)
         smenu.addAction("Štampači laboratorija…", self.show_lab_printers)
         smenu.addAction("Položaj koda na A4…", lambda: casecode_ui.show_position_dialog(self))   # v0.42
-        smenu.addAction("Veličina oznake za fotografiju…", lambda: casecode_ui.show_tag_module_dialog(self))  # v0.61
+        smenu.addAction("Veličina oznake za fotografiju…", lambda: casecode_ui.show_tag_module_dialog(self))  # v0.62
         self.a_photo_duty = smenu.addAction("Obavezno dodeljivanje fotografija (Makroskop i Makroskopija)")
         self.a_photo_duty.setCheckable(True)
         self.a_photo_duty.setToolTip("Tehničar na Makroskopu i ko radi na računaru za makroskopiju moraju svaku "
@@ -360,7 +360,7 @@ class MainWindow(QMainWindow):
         self.photo_panel.set_root(self._photo_root())
         self.photo_panel.count_changed.connect(self._photo_count)
         self.photo_panel.change_folder.connect(self.choose_photo_folder)
-        self.photo_panel.add_photos.connect(self.add_photos_to_case)       # v0.61
+        self.photo_panel.add_photos.connect(self.add_photos_to_case)       # v0.62
         pbox = QWidget()
         pl = QVBoxLayout(pbox)
         pl.setContentsMargins(4, 4, 4, 4)
@@ -910,7 +910,7 @@ class MainWindow(QMainWindow):
             panel.can_configure = self.shows("folders")
             panel.folder_btn.setVisible(self.shows("folders"))
         self.photo_box.setVisible(self.shows("photos"))           # v0.52: what the workplace of the PC offers
-        self.photo_panel.add_btn.setVisible(self.shows("photo_assign"))      # v0.61
+        self.photo_panel.add_btn.setVisible(self.shows("photo_assign"))      # v0.62
         if hasattr(self, "duty_counter"):
             self.duty_counter.refresh()
         if not self.grossing:
@@ -1324,7 +1324,7 @@ class MainWindow(QMainWindow):
         wording_ui.after_save(self, status)             # v0.50: drafts inserted before the first save
         dictation_ui.after_save(self)                   # v0.51: dictations made before the first save
         if new:
-            self._gross_shown(self.f_case.text())       # v0.61: the case at the grossing table
+            self._gross_shown(self.f_case.text())       # v0.62: the case at the grossing table
         self.dirty = False
         if handed_over:                    # the case now belongs to the colleague: it leaves this user's screen
             self.new_case(ask=False)
@@ -1636,13 +1636,13 @@ class MainWindow(QMainWindow):
 
     # ------------------------------------------------------------ grossing photos (v0.30)
     def _gross_shown(self, case_number: str) -> None:
-        """v0.61: the case now open, for the photos taken at the grossing table (only a Grossing PC records)."""
+        """v0.62: the case now open, for the photos taken at the grossing table (only a Grossing PC records)."""
         activity = getattr(self, "gross_activity", None)
         if activity is not None:
             activity.case_shown(case_number)
 
     def _leave_ok(self, what: str | None = None) -> bool:
-        """v0.61 „Obavezno dodeljivanje fotografija”: on a Makroskop or Grossing PC every open photo is given to
+        """v0.62 „Obavezno dodeljivanje fotografija”: on a Makroskop or Grossing PC every open photo is given to
         a case (or marked as belonging to none) before the user leaves the case or closes the window."""
         number = self.f_case.text().strip()
         what = what or (f"zatvorite slučaj {number}" if number else "zatvorite ovaj slučaj")
@@ -1799,7 +1799,7 @@ class MainWindow(QMainWindow):
         photo_duty.refresh_counters()
 
     def show_photo_suggestions(self):
-        """v0.61: photos offered a case by time, active case or burst, and photos whose sources disagree."""
+        """v0.62: photos offered a case by time, active case or burst, and photos whose sources disagree."""
         from .photo_suggestions import SuggestionsDialog
         SuggestionsDialog(self._photo_root(), self.db, self.user, parent=self).exec()
         photo_duty.refresh_counters()
@@ -1987,7 +1987,7 @@ class MainWindow(QMainWindow):
             QMessageBox.critical(self, "Greška", f"Protokol {c['protocol_id']} nije dostupan.")
             return
         if self.case_id is not None and cid != self.case_id and not self._leave_ok():
-            return                                     # v0.61: photos to give to cases first
+            return                                     # v0.62: photos to give to cases first
         self._drop_lock()
         live_ui.case_opened(self)
         same_case = cid == self.case_id
@@ -2018,11 +2018,11 @@ class MainWindow(QMainWindow):
         self.refresh_patient_cases()
         self.refresh_photos()
         self._lab_refresh(reset=not same_case)
-        self._gross_shown(c["case_number"])            # v0.61: the case at the grossing table
+        self._gross_shown(c["case_number"])            # v0.62: the case at the grossing table
 
     def closeEvent(self, e):
         if not self._locked and not self._leave_ok("zatvorite prozor"):
-            e.ignore()                           # v0.61: photos to give to cases first
+            e.ignore()                           # v0.62: photos to give to cases first
             return
         if self._locked or self._confirm_discard():
             try:
@@ -2037,7 +2037,7 @@ class MainWindow(QMainWindow):
             board = getattr(self, "_lab_board", None)
             if board is not None:                # the administrator's board never outlives the reporting window
                 board.close()
-            self._gross_shown("")                # v0.61: nothing is open at the grossing table any more
+            self._gross_shown("")                # v0.62: nothing is open at the grossing table any more
             e.accept()
         else:
             e.ignore()

@@ -36,7 +36,7 @@ def paint_code(p: QPainter, x: float, y: float, dpmm: float, number: str, kind: 
                ) -> tuple[float, float]:
     """Draws the code with its top-left corner at (x, y) device pixels (dpmm = device pixels per mm) and the number
     in small letters centred beneath it. Returns the size drawn (device pixels). Modules are whole device pixels,
-    so bars keep their exact widths. v0.61: `scale` makes the same code bigger (photo tag), `show_number` False
+    so bars keep their exact widths. v0.62: `scale` makes the same code bigger (photo tag), `show_number` False
     leaves the small number out (the tag prints it large above the code)."""
     p.save()
     p.setRenderHint(QPainter.Antialiasing, False)
@@ -164,7 +164,7 @@ def print_slips(device, number: str, copies: int = 1, cell: tuple[int, int] | No
     return pages
 
 
-# ---------------------------------------------------------------- photo tag (v0.61)
+# ---------------------------------------------------------------- photo tag (v0.62)
 
 def paint_photo_tag(p: QPainter, x: float, y: float, dpmm: float, number: str, kind: str = casecode.DEFAULT_KIND,
                     size: str = casecode.DEFAULT_TAG, module_mm: float | None = None) -> None:
@@ -529,7 +529,7 @@ def show_position_dialog(window) -> None:
 
 
 def show_tag_module_dialog(window) -> None:
-    """v0.61: how big the code of the photo tag is (the QR module in mm; the bar code follows), for all PCs."""
+    """v0.62: how big the code of the photo tag is (the QR module in mm; the bar code follows), for all PCs."""
     if not window._settings_allowed():
         return
     from PySide6.QtWidgets import QInputDialog

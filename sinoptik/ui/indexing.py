@@ -14,7 +14,7 @@ from .. import photos as P
 from .. import slides as S
 from . import theme
 
-PHOTOS, SLIDES, SUGGEST = 0, 1, 2                # SUGGEST: the „Predlozi” tab (v0.61), only with a database
+PHOTOS, SLIDES, SUGGEST = 0, 1, 2                # SUGGEST: the „Predlozi” tab (v0.62), only with a database
 
 
 def _when(ts) -> str:
@@ -93,7 +93,7 @@ class IndexingDialog(QDialog):
         self.tabs = QTabWidget()
         self.tabs.addTab(self._photo_tab(), "Fotografije")
         self.tabs.addTab(self._slide_tab(), "Sken")
-        self.suggestions = None                      # v0.61: made when the tab is first shown
+        self.suggestions = None                      # v0.62: made when the tab is first shown
         if db is not None:
             self.tabs.addTab(QWidget(), "Predlozi")
             self.tabs.setTabToolTip(SUGGEST, "Fotografije makroskopije kojima je slučaj samo predložen (vreme, aktivan "
@@ -170,7 +170,7 @@ class IndexingDialog(QDialog):
                                 "(veličina i vreme svakog fajla), u pozadini.")
         return n
 
-    # ------------------------------------------------------------ Predlozi (v0.61)
+    # ------------------------------------------------------------ Predlozi (v0.62)
     def _tab_shown(self, i: int) -> None:
         if i != SUGGEST or self.db is None:
             return

@@ -1,4 +1,4 @@
-"""„Obavezno dodeljivanje fotografija” (v0.61.0, Bojan 29 Nov 2026: „lab tech on Makroskop or pathologist on
+"""„Obavezno dodeljivanje fotografija” (v0.62.0, Bojan 29 Nov 2026: „lab tech on Makroskop or pathologist on
 Grossing has to add photos to the case number”).
 
 Off by default; the Administrator turns it on (Podešavanja). From that moment every grossing photo that the

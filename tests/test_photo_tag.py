@@ -1,4 +1,4 @@
-"""v0.61 (Bojan 29 Nov 2026): „Oznaka za fotografiju” – a printed tag with the case number and the case code put
+"""v0.62 (Bojan 29 Nov 2026): „Oznaka za fotografiju” – a printed tag with the case number and the case code put
 beside the specimen – and ONE barcode logic for every code Sinoptik prints and reads."""
 import os
 
