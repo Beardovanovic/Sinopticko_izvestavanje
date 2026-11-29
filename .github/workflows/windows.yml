@@ -1,16 +1,34 @@
 # Sinoptik – Windows: testovi sa šifrovanjem i prenosiva (portable) verzija.
-# Na main grani zip prenosive verzije ide u GitHub Release v<verzija> (Releases ne troše kvotu artefakata:
-# zip ima ~300 MB, a kvota artefakata je ~500 MB, pa je drugi zip uvek padao). Artefakt ostaje samo kao
-# dodatak, čuva se 1 dan i njegov neuspeh ne obara proveru.
+#
+# Kada šta radi (štednja Actions minuta: Windows minuti se računaju 2x, ceo posao sa zip-om traje ~27 min):
+#   - PR u nacrtu (draft): ništa ovde; brzi testovi idu na Linux-u (linux.yml).
+#   - PR izašao iz nacrta (ready_for_review) i svako sledeće guranje dok nije nacrt: samo Windows testovi, bez zip-a.
+#   - guranje na main (spajanje PR-a): testovi + prenosiva verzija + GitHub Release v<verzija>.
+#   - ručno pokretanje (Run workflow): testovi; uz "prenosiva" i zip prenosive verzije za izabranu granu,
+#     kao artefakt koji se čuva 3 dana (da se verzija proba na računaru pre spajanja).
+# Na main grani zip ide u GitHub Release v<verzija> (Releases ne troše kvotu artefakata: zip ima ~300 MB).
 name: Windows
 
 on:
   push:
+    branches: [main]
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths-ignore:
+      - "**/*.md"
+      - "docs/**"
   workflow_dispatch:
+    inputs:
+      prenosiva:
+        description: "Napravi i zip prenosive verzije za ovu granu (artefakt, 3 dana)"
+        type: boolean
+        default: false
 
+# Za PR i granu: novo guranje prekida staro pokretanje. Na main-u svako spajanje ima svoju grupu (po commit-u)
+# i ništa se ne prekida, da svaka verzija dobije svoj Release.
 concurrency:
-  group: windows-${{ github.ref }}
-  cancel-in-progress: true
+  group: windows-${{ github.ref == 'refs/heads/main' && github.sha || github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 permissions:
   contents: write   # pravljenje GitHub Release-a i otpremanje zip-a (samo na main)
@@ -24,8 +42,13 @@ env:
 
 jobs:
   test-and-portable:
+    # PR u nacrtu ne troši Windows minute
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     runs-on: windows-latest
     timeout-minutes: 50
+    env:
+      # prenosiva verzija samo na main-u i kada se ručno zatraži
+      PRENOSIVA: ${{ github.event_name == 'push' || inputs.prenosiva == true }}
     steps:
       - uses: actions/checkout@v5
 
@@ -76,9 +99,11 @@ jobs:
       # Artefakt je bez Whisper modela (~4,6 GB; prevelik za skladište artefakata privatnog repozitorijuma).
       # Na računaru: "Preuzmi model za diktiranje.bat" u prenosivoj verziji, ili lokalni build sa modelima.
       - name: Prenosiva verzija (bez modela za diktiranje)
+        if: env.PRENOSIVA == 'true'
         run: python tools/portable/build_portable.py --bez-modela --tesseract-obavezan
 
       - name: Whisper modeli (keš)
+        if: env.PRENOSIVA == 'true'
         id: modeli
         uses: actions/cache@v4
         with:
@@ -86,22 +111,24 @@ jobs:
           key: whisper-large-v3-i-turbo-v1
 
       - name: Preuzimanje Whisper modela
-        if: steps.modeli.outputs.cache-hit != 'true'
+        if: env.PRENOSIVA == 'true' && steps.modeli.outputs.cache-hit != 'true'
         run: python tools/portable/preuzmi_model.py --u build/cache/modeli
 
       - name: Provera prenosive verzije (njenim Python-om, sa diktiranjem i modelima)
+        if: env.PRENOSIVA == 'true'
         env:
           SINOPTIK_MODELI: ${{ github.workspace }}\build\cache\modeli
           SINOPTIK_PROVERA_MODELA: "da"
         run: build\portable\Sinoptik\python\python.exe tools\portable\smoke_test.py
 
       - name: Naziv artefakta
+        if: env.PRENOSIVA == 'true'
         id: name
         shell: bash
         run: echo "artifact=Sinoptik-$(python -c 'import sinoptik; print(sinoptik.__version__)')-portable-win64" >> "$GITHUB_OUTPUT"
 
       - name: GitHub Release v<verzija> (zip prenosive verzije)
-        if: github.ref == 'refs/heads/main'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
@@ -117,12 +144,14 @@ jobs:
           gh release upload "$tag" "$zip" --clobber
           echo "Zip: https://github.com/${GITHUB_REPOSITORY}/releases/tag/$tag"
 
+      # Zip za granu (ručno pokretanje sa "prenosiva"); main ima Release, pa tamo artefakta nema.
       - uses: actions/upload-artifact@v5
+        if: github.event_name == 'workflow_dispatch' && env.PRENOSIVA == 'true'
         continue-on-error: true   # puna kvota artefakata ne sme da obori proveru
         with:
           name: ${{ steps.name.outputs.artifact }}
           path: build/portable/
-          retention-days: 1
+          retention-days: 3
           if-no-files-found: error
 
       - uses: actions/upload-artifact@v5
