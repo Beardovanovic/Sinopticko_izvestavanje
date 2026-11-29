@@ -28,6 +28,7 @@ from PySide6.QtWidgets import (QApplication, QCheckBox, QDialog, QDialogButtonBo
                                QVBoxLayout, QWidget)
 
 from .. import __version__, storage, update
+from . import theme
 
 DRAFT_FILE = "nacrt_pre_azuriranja.json"
 DRAFT_DAYS = 7
@@ -536,7 +537,7 @@ class UpdateWatcher(QObject):
         lay = QHBoxLayout(w)
         lay.setContentsMargins(6, 0, 6, 0)
         lab = QLabel(f"Nova verzija {n.version}: instalira se pri sledećem pokretanju.")
-        lab.setStyleSheet("color: #1f5fbf;")
+        theme.set_tone(lab, "info")
         btn = QPushButton("Ponovo pokreni sada")
         btn.clicked.connect(self.restart_when_free)
         lay.addWidget(lab)

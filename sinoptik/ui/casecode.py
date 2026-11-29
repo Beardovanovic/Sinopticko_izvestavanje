@@ -22,6 +22,7 @@ from PySide6.QtWidgets import (QApplication, QComboBox, QDialog, QDialogButtonBo
                                QMessageBox, QPushButton, QSpinBox, QVBoxLayout, QWidget)
 
 from .. import casecode, code128, qrcode
+from . import theme
 from ..auth import LABEL_PRINT_REFUSED, PRINT_REFUSED, may_print, may_print_labels
 from ..casecode import (BAR_HEIGHT_MM, BAR_MODULE_MM, BAR_QUIET, NUMBER_GAP_MM, NUMBER_MM, QR_MODULE_MM, QR_QUIET,
                         code_size_mm)
@@ -38,7 +39,7 @@ def paint_code(p: QPainter, x: float, y: float, dpmm: float, number: str, kind: 
     p.save()
     p.setRenderHint(QPainter.Antialiasing, False)
     p.setPen(Qt.NoPen)
-    black = QColor(0, 0, 0)
+    black = QColor(0, 0, 0)   # paper
     x0, y0 = int(x), int(y)
     if kind == "qr":
         qr = qrcode.encode(number)
@@ -146,7 +147,7 @@ def print_slips(device, number: str, copies: int = 1, cell: tuple[int, int] | No
                 pages += 1
             i = k % per_page
             sx, sy = e + (i % cols) * w, e + (i // cols) * h
-            pen = QPen(QColor(150, 150, 150))
+            pen = QPen(QColor(150, 150, 150))   # paper
             pen.setStyle(Qt.DashLine)
             pen.setWidthF(max(1.0, 0.2 * d))
             p.setPen(pen)
@@ -243,7 +244,7 @@ def print_gross(device, case_number: str, info: list[tuple[str, str]], text: str
                 device.newPage()
             if with_code:
                 paint_at_cell(p, d, cell, number, kind)
-            p.setPen(QColor(0, 0, 0))
+            p.setPen(QColor(0, 0, 0))   # paper
             for layout, line in lines:
                 line.draw(p, QPointF(0, 0))
             p.setFont(small)
@@ -305,18 +306,18 @@ class GridPicker(QWidget):
         p = QPainter(self)
         m, px = self.MARGIN, self.PX
         pw, ph = casecode.PAGE_W_MM / 10 * px, casecode.PAGE_H_MM / 10 * px
-        p.fillRect(QRectF(m, m, pw, ph), QColor(255, 255, 255))
+        p.fillRect(QRectF(m, m, pw, ph), QColor(255, 255, 255))   # paper
         edge = casecode.EDGE_MM / 10 * px
-        grey = QColor(225, 225, 225)
+        grey = QColor(225, 225, 225)   # paper
         for r in (QRectF(m, m, pw, edge), QRectF(m, m + ph - edge, pw, edge),
                   QRectF(m, m, edge, ph), QRectF(m + pw - edge, m, edge, ph)):
             p.fillRect(r, grey)
-        p.setPen(QPen(QColor(200, 200, 200)))
+        p.setPen(QPen(QColor(200, 200, 200)))   # paper
         for c in range(casecode.GRID_COLS + 1):
             p.drawLine(QPointF(m + c * px, m), QPointF(m + c * px, m + ph))
         for r in range(casecode.GRID_ROWS + 1):
             p.drawLine(QPointF(m, m + r * px), QPointF(m + pw, m + r * px))
-        p.setPen(QPen(QColor(90, 90, 90)))
+        p.setPen(QPen(theme.color("ruler_text")))
         f = QFont()
         f.setPixelSize(9)
         p.setFont(f)
@@ -327,13 +328,13 @@ class GridPicker(QWidget):
         fw, fh = casecode.footprint(self.kind)
         col, row = self.cell
         foot = QRectF(m + col * px, m + row * px, fw * px, fh * px)
-        p.fillRect(foot, QColor(200, 225, 255))
+        p.fillRect(foot, QColor(200, 225, 255))   # paper
         w, h = code_size_mm(casecode.LONGEST, self.kind)
         p.setRenderHint(QPainter.SmoothPixmapTransform, True)
         p.drawImage(QRectF(foot.left(), foot.top(), w / 10 * px, h / 10 * px), self.preview)
-        p.setPen(QPen(QColor(30, 100, 200), 2))
+        p.setPen(QPen(QColor(30, 100, 200), 2))   # paper
         p.drawRect(foot)
-        p.setPen(QPen(QColor(0, 0, 0)))
+        p.setPen(QPen(QColor(0, 0, 0)))   # paper
         p.drawRect(QRectF(m, m, pw, ph))
         p.end()
 

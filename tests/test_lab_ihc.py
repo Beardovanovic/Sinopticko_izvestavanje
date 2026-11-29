@@ -106,12 +106,12 @@ def test_staining_shows_the_red_notice_and_back_to_ordered_takes_it_away(lab, wi
     w.lab_panel.reload()
     assert [r.state for r in _rows(w)] == [IHC.TAKEN] * 2                   # taken, nothing ticked: grey
     assert all(IHC.TAKEN_NOTICE in t for t in _notices(w))
-    assert LR.STAINING_COLOR not in _rows(w)[0].notice.styleSheet()
+    assert _rows(w)[0].notice.property("tone") != LR.STAINING_TONE
     db.lab.set_staining(oid, u["imu"], {1: True})                          # first antibody „na bojenju”
     w.lab_panel.reload(force=True)
     assert [r.state for r in _rows(w)] == [IHC.STAINING, IHC.TAKEN]
     assert IHC.STAINING_NOTICE in _notices(w)[0] and IHC.TAKEN_NOTICE in _notices(w)[1]
-    assert LR.STAINING_COLOR in _rows(w)[0].notice.styleSheet()
+    assert _rows(w)[0].notice.property("tone") == LR.STAINING_TONE
     assert not any(r.result.isEnabled() for r in _rows(w))
     db.lab.give_back(oid, u["imu"])                                        # „Vrati u naručene”
     w.lab_panel.reload()

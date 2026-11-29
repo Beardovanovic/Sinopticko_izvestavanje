@@ -11,6 +11,7 @@ from PySide6.QtWidgets import (
     QVBoxLayout, QWidget,
 )
 
+from . import theme
 from ..engine import CHOICE, EXCLUDED_KEY, MULTI, NUMBER, TEXT, Item, Protocol
 
 DICTATION_ITEMS = ("gross_description",)   # polja sa diktiranjem (Makroskopski opis)
@@ -42,14 +43,16 @@ def _opt_text(o):
     """Option label; an autopsy 'Unremarkable' option also shows what it stands for (in grey)."""
     if not o.define:
         return o.label
-    return f"{escape(o.label)} <span style='color:#777'>({escape(o.define)})</span>"
+    return lambda t: f"{escape(o.label)} <span style='color:{t['muted']}'>({escape(o.define)})</span>"
 
 
 def _option_row(button, text):
     row = QHBoxLayout()
     row.setSpacing(4)
     row.addWidget(button, 0, Qt.AlignTop)
-    lab = _ClickLabel(text, button)
+    lab = _ClickLabel("" if callable(text) else text, button)
+    if callable(text):                       # v0.55: a text with a colour follows „Izgled”
+        theme.bind_html(lab, text)
     row.addWidget(lab, 1)
     return row
 
@@ -89,7 +92,9 @@ class ItemWidget(QFrame):
         lay.setSpacing(3)
 
         head = QHBoxLayout()
-        title = QLabel(item.label + ("  <span style='color:#c0392b'>*</span>" if item.required else ""))
+        title = QLabel()
+        theme.bind_html(title, lambda t: item.label + (f"  <span style='color:{t['required']}'>*</span>"
+                                                       if item.required else ""))
         title.setTextFormat(Qt.RichText)
         title.setWordWrap(True)
         title.setObjectName("itemTitle")

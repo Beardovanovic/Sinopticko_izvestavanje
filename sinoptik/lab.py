@@ -647,7 +647,7 @@ def order_html(order) -> str:
             f"<table width='100%' cellspacing='0' cellpadding='4'>{body}</table><hr>"
             f"<table width='100%' cellpadding='6'><tr><td>{foot[0]}</td><td>{foot[1]}</td></tr>"
             f"<tr><td>{foot[2]}</td><td>{foot[3]}</td></tr></table>"
-            f"<p style='font-size:8pt; color:#555'>Sinoptik · narudžbenica br. {order.get('id', '')}</p>"
+            f"<p style='font-size:8pt; color:#555'>Sinoptik · narudžbenica br. {order.get('id', '')}</p>"   # paper
             f"</body></html>")
 
 
