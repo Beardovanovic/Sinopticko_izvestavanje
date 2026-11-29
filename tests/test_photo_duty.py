@@ -304,3 +304,51 @@ def test_makroskop_board_hands_over_only_after_the_photos(qapp, protocols, db, d
         f = getattr(board, "_activity", None)
         if f is not None:
             QApplication.instance().removeEventFilter(f)
+
+
+# ---------------------------------------------------------------- Predlozi in the indexing window (v0.61)
+def test_predlozi_tab_in_the_indexing_window(qapp, db):
+    import sqlite3
+    from sinoptik import slides as SL
+    from sinoptik.ui.indexing import SUGGEST, IndexingDialog
+    S.publish_pending(db.conn, [_row("k/1.jpg", NOW - 300, PA.SUGGESTED, "77/2026"), _row("k/2.jpg", NOW - 200)])
+    W.set_current(W.GROSSING)
+    pat = db.users.create("pat", "Pat", "pathologist", "lozinka-1234", must_change=False)
+    dlg = IndexingDialog(None, None, SL.SlideIndex(sqlite3.connect(":memory:")), lambda: None, db=db,
+                         tab=SUGGEST, user=pat)
+    try:
+        assert dlg.tabs.count() == 3 and dlg.suggestions is not None
+        assert dlg.tabs.tabText(SUGGEST) == "Predlozi (2)" and dlg.suggestions.may_decide
+        dlg.suggestions.list.item(0).setSelected(True)
+        dlg.suggestions.confirm()
+        dlg.tabs.setCurrentIndex(0)
+        dlg.tabs.setCurrentIndex(SUGGEST)
+        assert dlg.tabs.tabText(SUGGEST) == "Predlozi (1)"
+    finally:
+        dlg.reject()
+    no_db = IndexingDialog(None, None, SL.SlideIndex(sqlite3.connect(":memory:")), lambda: None, tab=SUGGEST)
+    try:
+        assert no_db.tabs.count() == 2 and no_db.tabs.currentIndex() == 0
+    finally:
+        no_db.reject()
+
+
+def test_users_without_the_grossing_right_only_look(qapp, db):
+    from sinoptik.ui.photo_suggestions import SuggestionsWidget
+    S.publish_pending(db.conn, [_row("k/1.jpg", NOW - 300, PA.SUGGESTED, "77/2026")])
+    W.set_current(W.LAB)
+    teh = db.users.create("teh", "Teh", "technician", "lozinka-1234", must_change=False, lab="histo")
+    w = SuggestionsWidget(None, db, teh)
+    assert not w.may_decide and w.b_ok.isHidden() and w.b_no.isHidden() and w.list.count() == 1
+    w.list.item(0).setSelected(True)
+    w.confirm()
+    assert S.decisions(db.conn) == {}
+
+
+def test_indexer_without_a_window_writes_to_the_department_database(db):
+    from sinoptik import indexshare, photos as P
+    try:
+        indexshare.Indexer(db, log=lambda *a: None)
+        assert P._SHARED_DB == (db.path, db.key)
+    finally:
+        P.use_shared_db(None)

@@ -96,6 +96,14 @@ class _Thumbs(QRunnable):
                 self.sig.thumb.emit(self.token, i, img)
 
 
+def _may_assign(user) -> bool:
+    try:
+        from ..auth import ui_visible
+        return bool(ui_visible(user, "photo_assign"))
+    except Exception:
+        return False
+
+
 class SuggestionsWidget(QWidget):
     """The list. `root` = photo folder of this computer (for the thumbnails), `db` = the department database.
     target = an open case: „Dodaj ovom slučaju”; duty = the photos „Obavezno dodeljivanje” asks for."""
@@ -107,6 +115,7 @@ class SuggestionsWidget(QWidget):
         self.root, self.db, self.user = root, db, user
         self.target = target or None
         self.duty = duty
+        self.may_decide = user is None or _may_assign(user)   # permission „gross” (photo_assign); others only look
         self.rows: list[dict] = []
         self._token = 0
         self._pool = QThreadPool(self)
@@ -147,6 +156,12 @@ class SuggestionsWidget(QWidget):
         self.b_reload.clicked.connect(self.reload)
         for w in (self.whole, self.b_here, self.b_ok, self.b_change, self.b_no):
             row.addWidget(w)
+            if not self.may_decide:
+                w.setVisible(False)
+        if not self.may_decide:
+            ro = QLabel("Samo pregled: fotografije slučajevima dodeljuju korisnici koji rade makroskopiju.")
+            ro.setWordWrap(True)
+            row.addWidget(ro, 1)
         row.addStretch(1)
         row.addWidget(self.b_reload)
         lay.addLayout(row)
@@ -245,6 +260,8 @@ class SuggestionsWidget(QWidget):
 
     # ------------------------------------------------------------ decisions
     def _decide(self, rows: list[dict], action: str, number: str | None) -> bool:
+        if not self.may_decide:
+            return False
         try:
             photo_store.decide(self.db.conn, [r["rel"] for r in rows], action, number, self._who())
         except Exception as e:

@@ -48,12 +48,22 @@ git switch -c moja-grana origin/release/v0.5
   fotografiše (papir za jednokratnu upotrebu). Veličina kvadratića koda: Podešavanja → *Veličina oznake za
   fotografiju…* (podrazumevano 1,5 mm na A6; pretpostavka: ceo uzorak na kadru širine oko 40 cm sa najmanje
   4000 tačaka). USB čitač koda otvara slučaj sa oznake isto kao sa lista makroskopije.
+- **Tekst na fotografiji** (broj sa oznake za fotografiju kad kod ne može da se pročita, nalepnica kalupa ili
+  pločice na snimku), samo za fotografije bez broja u imenu i bez pročitanog koda, poslednjih 45 dana, do 60 s
+  po prolazu na računaru koji indeksira fotografije. Ista pravila kao za nalepnice preparata: svaki deo snimka sa
+  tekstom se **prvo okrene uspravno** (orient.py; ništa pročitano sa neorijentisanog dela se ne računa), čitaju
+  ga RapidOCR i Tesseract, a GLM-OCR treći put preko istog zajedničkog reda (računari sa modelom, uspravno, po
+  istom uglu); broj važi kad se slože dva od tri, nikad samo RapidOCR ili samo GLM-OCR. Kad se RapidOCR i
+  Tesseract slože a GLM-OCR pročita drugi broj, fotografija ide osobi. Dva različita broja na istoj fotografiji:
+  osoba. Izvor u listi: „tekst nalepnice”. Ništa ne napušta bolničku mrežu.
+- **Indeksiranje → kartica „Predlozi”** (pored Fotografije i Sken): ista lista kao *Predlozi fotografija…*, sa
+  brojem fotografija koje čekaju. Korisnik bez prava na makroskopiju listu samo gleda.
 - **Jedno čitanje kodova za ceo program** (`casecode.case_of_code`, `casecode.read_image_codes`): kod slučaja,
   oznaka za fotografiju i nalepnice kalupa i pločica čitaju se istim funkcijama. Odštampane nalepnice se ne
   menjaju.
 - **Šema baze 18**: tabele `gross_activity` (aktivan slučaj na makroskopiji), `photo_assign` (odluke ljudi) i `photo_pending` (fotografije bez slučaja, piše ih računar koji indeksira).
   Indeks fotografija na računaru dobija kolone za vreme snimanja (EXIF DateTimeOriginal, inače vreme fajla),
-  pročitane kodove i ishod razvrstavanja; kopija indeksa ih nosi drugim računarima. Kodovi se čitaju za
+  pročitane kodove, pročitan tekst i ishod razvrstavanja; kopija indeksa ih nosi drugim računarima. Kodovi se čitaju za
   fotografije poslednjih 45 dana (do 60 s po prolazu, najnovije prve), stara arhiva se ne čita.
 
 ## v0.60.0 — Nalepnice preparata: treće čitanje (GLM-OCR), dva od tri (2026-11-29)

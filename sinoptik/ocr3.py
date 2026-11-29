@@ -357,6 +357,17 @@ def _slide_root(conn):
 register(Kind(SLIDE, _slide_load, _slide_parse, _slide_root, "preparat nema sliku nalepnice"))
 
 
+def _tile(name):
+    def call(*a):
+        from . import photo_ocr
+        return getattr(photo_ocr, name)(*a)
+    return call
+
+
+# v0.61: pieces of grossing photos with a tag or a label in them (photo_ocr), read the same way
+register(Kind("photo_tile", _tile("load"), _tile("parse"), _tile("root"), "fotografija nema deo sa tekstom"))
+
+
 def read_text(jpeg: bytes, server: "LocalServer | None" = None) -> list[str]:
     """GLM-OCR's text lines on any image or crop of one (JPEG), on this computer. Raises ModelError."""
     return (server or shared_server()).read_lines(jpeg)
@@ -510,7 +521,14 @@ class Worker:
         beat(conn, self.host, dev, self.done, model)
         n = 0
         roots: dict[str, str | None] = {}
-        for got in claim(conn, self.host):
+        kinds = []
+        for key, kind in KINDS.items():                  # v0.61: a kind whose folder is away here is not taken
+            if key != SLIDE:                             # (slides keep saying why below)
+                roots[key] = self._root(conn, kind)
+                if not roots[key] or not Path(roots[key]).exists():
+                    continue
+            kinds.append(key)
+        for got in claim(conn, self.host, kinds=kinds):
             key, item = got
             kind = KINDS.get(key)
             if self._stop.is_set() or kind is None:

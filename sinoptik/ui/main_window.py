@@ -1792,9 +1792,11 @@ class MainWindow(QMainWindow):
         IndexingDialog(self._photo_root(), self._slide_root(), self.slide_index, self.index_slides,
                        db=self.db, tab=tab, parent=self,
                        can_reread=self.shows("reread_labels"),
-                       sharing=getattr(self, "index_sharing", None), can_admin=self.shows("folders")).exec()
+                       sharing=getattr(self, "index_sharing", None), can_admin=self.shows("folders"),
+                       user=self.user).exec()
         self.slide_panel.reload()
         self.refresh_photos()
+        photo_duty.refresh_counters()
 
     def show_photo_suggestions(self):
         """v0.61: photos offered a case by time, active case or burst, and photos whose sources disagree."""

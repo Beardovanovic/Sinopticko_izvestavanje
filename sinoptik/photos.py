@@ -229,10 +229,12 @@ CREATE TABLE IF NOT EXISTS photo_folder (    -- v0.53: folders named for a case,
 # (filed = the cases the photo is shown under; NULL = only its name counts, as before v0.61)
 V59_COLUMNS = (("capture", "REAL"), ("capture_src", "TEXT"), ("codes", "TEXT"), ("status", "TEXT"),
                ("source", "TEXT"), ("filed", "TEXT"), ("suggest", "TEXT"), ("reason", "TEXT"),
-               ("conflict", "TEXT"), ("burst", "INTEGER"))
+               ("conflict", "TEXT"), ("burst", "INTEGER"),
+               ("ocr", "TEXT"), ("ocr_tiles", "TEXT"))      # text on the photo (photo_ocr): agreed case, tiles
 ASSIGN_DAYS = 45                      # photos taken this recently are worked out again after every pass
 CODE_BUDGET = 60.0                    # s per pass for reading printed codes (newest photos first)
 LOOKUP_CODE_BUDGET = 3.0              # … in a pass a photo panel waits for
+TEXT_BUDGET = 60.0                    # s per pass for reading text on photos without a name or a code (photo_ocr)
 NAME_RULES = "3"                      # v0.42.3: number anywhere in the name; a change re-works every photo's name
 BATCH = 500                           # rows written at a time: an interrupted pass keeps what it has done
 
@@ -299,6 +301,16 @@ def add_v59_columns(conn) -> None:
 def _capture(path: str, born: float | None) -> tuple[float, str]:
     from .photo_assign import capture_time
     return capture_time(path, born)
+
+
+def ocr_ready() -> bool:
+    """RapidOCR (and OpenCV) on this computer: text on photos can be read here."""
+    try:
+        import cv2  # noqa: F401
+        from . import ocr
+        return ocr.available()
+    except Exception:
+        return False
 
 
 _SHARED_DB: tuple | None = None          # (path, key) of the department database, see use_shared_db()
@@ -616,12 +628,16 @@ class FolderIndex:
         try:
             since = now - ASSIGN_DAYS * 86400
             read = self._read_codes(conn, stop, since, code_budget)
+            # text on the photo only in a full pass, never while a photo panel waits
+            texts = self._read_text(conn, stop, since, TEXT_BUDGET if code_budget >= CODE_BUDGET else 0.0)
+            self._sync_third(conn)
             intervals, et_cases, decided = shared_evidence(since - 86400, now)
-            rows = conn.execute("SELECT rel, COALESCE(capture, taken), keys, codes FROM photo_file "
+            rows = conn.execute("SELECT rel, COALESCE(capture, taken), keys, codes, ocr FROM photo_file "
                                 "WHERE state != 'missing' AND COALESCE(capture, taken) >= ?", (since,)).fetchall()
             items = [PA.Item(rel, cap or 0.0, name=PA.keys_parse(keys),
                              codes=[PA.keys_parse(c) for c in (codes or "").split(";") if c],
-                             person=decided.get(rel)) for rel, cap, keys, codes in rows]
+                             ocr=PA.keys_parse(ocr), person=decided.get(rel)) for rel, cap, keys, codes, ocr in rows]
+            rows = [r[:4] for r in rows]
             res, info = PA.assign(items, intervals, et_cases, now)
             out = []
             for rel, r in res.items():
@@ -639,7 +655,7 @@ class FolderIndex:
                 for k, v in (("clock_offset", info["offset"]), ("clock_stable", int(info["stable"])),
                              ("clock_anchors", info["anchors"]), ("assigned_at", now)):
                     conn.execute("INSERT OR REPLACE INTO photo_meta VALUES (?, ?)", (k, str(v)))
-            info.update(codes_read=read, photos=len(items))
+            info.update(codes_read=read, texts_read=texts, photos=len(items))
             self.assign_info = info
             self._publish_pending(out, {rel: cap for rel, cap, _k, _c in rows}, res, info, now)
             return info
@@ -690,6 +706,90 @@ class FolderIndex:
                 conn.execute("UPDATE photo_file SET codes = ? WHERE rel = ?", (codes, rel))
             done += 1
         return done
+
+    def _read_text(self, conn, stop, since: float, budget: float) -> int:
+        """v0.61: text on photos with no number in the name and no code read (photo_ocr): each piece that may be
+        a tag or a label is turned upright, then read by RapidOCR and Tesseract; GLM-OCR follows through the
+        queue (_sync_third). Photos older than `since` are not read, as with the codes."""
+        from . import photo_ocr
+        with conn:
+            conn.execute("UPDATE photo_file SET ocr = '' WHERE ocr IS NULL AND COALESCE(capture, taken) < ?",
+                         (since,))
+        if budget <= 0 or not ocr_ready():
+            return 0
+        from . import photo_assign as PA
+        codes_done = "codes = ''" if PA.decoder_available() else "COALESCE(codes, '') = ''"   # no code reader here
+        rows = conn.execute(f"SELECT rel FROM photo_file WHERE ocr IS NULL AND {codes_done} AND COALESCE(keys, '') = ''"
+                            " AND state != 'missing' ORDER BY COALESCE(capture, taken) DESC").fetchall()
+        end, done = time.time() + budget, 0
+        for (rel,) in rows:
+            if time.time() > end or (stop is not None and stop()):
+                break
+            if os.path.splitext(rel)[1].lower() in VIDEO_EXT:
+                found = photo_ocr.PhotoText()
+            else:
+                try:
+                    found = photo_ocr.read_photo(os.path.join(self.root, *rel.split("/")))
+                except Exception:                    # one bad picture never stops the pass
+                    found = photo_ocr.PhotoText()
+            with conn:
+                conn.execute("UPDATE photo_file SET ocr = ?, ocr_tiles = ? WHERE rel = ?",
+                             (photo_ocr.keys_of(found.agreed()), found.dumps(), rel))
+            done += 1
+        return done
+
+    def _sync_third(self, conn) -> dict:
+        """v0.61: GLM-OCR's readings of photo tiles taken in from the shared queue (ocr3, kind photo_tile), then
+        every upright tile not read by it yet put in the queue with its angle. Nothing without the department
+        database. Returns {'taken', 'queued'}."""
+        from . import ocr3, photo_ocr
+        out = {"taken": 0, "queued": 0}
+        shared = _shared_conn()
+        if shared is None:
+            return out
+        try:
+            ocr3.ensure_queue(shared)
+            mine = {rel: photo_ocr.PhotoText.loads(t) for rel, t in conn.execute(
+                "SELECT rel, ocr_tiles FROM photo_file WHERE ocr_tiles IS NOT NULL AND ocr_tiles != '[]' "
+                "AND state != 'missing'")}
+            changed, done = set(), []
+            for it, queued_at, _read_at, _by, _dev, case_c, code_c, _text, _err in \
+                    ocr3.readings_since(shared, "", photo_ocr.KIND):
+                rel, box = photo_ocr.split(it)
+                if rel not in mine:
+                    continue                          # not a photo of this folder: left for its own index
+                for t in mine[rel].tiles:
+                    if tuple(t.box) == box and t.q == queued_at:
+                        t.c = (case_c, code_c)
+                        changed.add(rel)
+                        out["taken"] += 1
+                done.append(it)
+            ocr3.taken(shared, done, photo_ocr.KIND)
+            queue = ocr3.queued(shared, photo_ocr.KIND)
+            todo = []
+            for rel, pt in mine.items():
+                agreed = bool(pt.agreed())
+                for t in pt.tiles:
+                    it = photo_ocr.item(rel, t.box)
+                    if t.angle is None or t.c is not None or (t.q and queue.get(it, (None,))[0] == t.q):
+                        continue
+                    todo.append((it, 2 if agreed else 1, t.angle, rel, t))
+            if todo:
+                stamp = ocr3._utc()
+                ocr3.enqueue(shared, [x[:3] for x in todo], stamp, kind=photo_ocr.KIND)
+                for *_x, rel, t in todo:
+                    t.q = stamp
+                    changed.add(rel)
+                out["queued"] = len(todo)
+            if changed:
+                with conn:
+                    conn.executemany("UPDATE photo_file SET ocr = ?, ocr_tiles = ? WHERE rel = ?",
+                                     [(photo_ocr.keys_of(mine[r].agreed()), mine[r].dumps(), r) for r in changed])
+        except Exception:
+            pass                                      # the database is away or older: next time
+        finally:
+            shared.close()
+        return out
 
     def suggestions(self) -> list[dict]:
         """Photos for the „Predlozi” list: offered a case, or filed with sources that disagree (newest first).
