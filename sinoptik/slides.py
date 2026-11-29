@@ -562,11 +562,14 @@ class LabelReading:
     text_b: str = ""
 
     def decided(self) -> tuple[str | None, str | None, bool]:
-        """(case, code, cassette unsure). Engine A alone decides when B did not run. With both: the case is
-        accepted only when they read the same number; otherwise the slide waits in Nerazvrstani. With the case
-        agreed and the cassette read differently, the slide stays on the case and the cassette is unsure."""
+        """(case, code, cassette unsure). The case is accepted only when both engines read the same number;
+        otherwise the slide waits in Nerazvrstani. With the case agreed and the cassette read differently, the
+        slide stays on the case and the cassette is unsure. v0.58: when engine B did not run (Tesseract missing
+        or failed) nothing is filed on engine A alone: an upside-down label whose number and '/yy' come out as
+        two boxes ('000029' over '/25 12624') is joined into a wrong number ('29/25') that only a second
+        engine catches. Such a slide waits in Nerazvrstani for a person."""
         if not self.second:
-            return self.case, self.code, False
+            return None, None, False
         if self.case is None or self.case != self.case_b:
             return None, None, False
         code = self.code if self.code is not None else self.code_b

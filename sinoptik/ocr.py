@@ -345,7 +345,7 @@ def _slash(text: str) -> str:
 
 
 def second_engine() -> "callable | None":
-    """`second_reading` when Tesseract works, else None (engine A alone)."""
+    """`second_reading` when Tesseract works, else None (then nothing is filed by OCR, v0.58)."""
     return second_reading if ENGINE_B.available() else None
 
 
@@ -357,7 +357,7 @@ def status() -> str:
         return "nije dostupno (RapidOCR nije instaliran) – preparati se dodeljuju ručno"
     if ok:
         return f"{a} + {b}: dvostruko čitanje (različita čitanja idu u Nerazvrstane)"
-    return f"UPOZORENJE: radi samo {a}, bez drugog čitanja – {b}"
+    return f"UPOZORENJE: radi samo {a}, bez drugog čitanja (preparati idu u Nerazvrstane) – {b}"
 
 
 __all__ = ["Line", "RapidEngine", "TesseractEngine", "available", "read_label_lines", "read_lines",

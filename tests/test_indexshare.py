@@ -213,7 +213,7 @@ def test_indexer_loop_photos_and_slides(db, tmp_path, monkeypatch):
         return answers[jpeg]
     settings = Settings(**{X.PHOTOS.local_key: True, X.SLIDES.local_key: True})
     log = []
-    ix = X.Indexer(db, settings, log=log.append, ocr_engine=ocr)
+    ix = X.Indexer(db, settings, log=log.append, ocr_engine=ocr, second=str)   # Tesseract agrees (str)
     done = ix.tick(now=1000.0)
     assert done["photos"]["changed"] and done["slides"]["changed"] and len(calls) == 2
     assert done["slides"]["info"]["ocr"] == 2
