@@ -98,6 +98,10 @@ jobs:
           python -c "import cv2, numpy as np; print('cv2', cv2.__version__, cv2.__file__); ok, b = cv2.imencode('.jpg', np.zeros((8, 8, 3), np.uint8)); print('imencode', ok, 'imdecode', cv2.imdecode(b, 1) is not None)"
           exit 0
 
+      - name: PRIVREMENO probe OCR (ukloniti pre spajanja)
+        continue-on-error: true
+        run: python tools\ci_probe\probe_windows_ocr.py
+
       - name: Testovi (svi, bez preskočenih)
         env:
           SINOPTIK_TESSERACT: C:\Program Files\Tesseract-OCR\tesseract.exe
