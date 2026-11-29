@@ -251,7 +251,7 @@ def test_migration_converts_once(tmp_path, P):
     path = tmp_path / "s.db"
     cid, aid, opt = _old_db(path, P)
     db = CaseDB(path, P)
-    assert db.conn.execute("PRAGMA user_version").fetchone()[0] == 16
+    assert db.conn.execute("PRAGMA user_version").fetchone()[0] == 17
     row = db.conn.execute("SELECT answers, report_text FROM cases WHERE id=?", (cid,)).fetchone()
     a = json.loads(row[0])
     assert a[f"invasive_tumor_size:{opt}"] == "25" and a["gross_dimensions"] == "120 × 80 × 30 mm"

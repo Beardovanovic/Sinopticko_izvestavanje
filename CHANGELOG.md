@@ -8,7 +8,7 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
-## v0.58.0 — Nalepnice preparata: treće čitanje (GLM-OCR), dva od tri (2026-11-29)
+## v0.59.2 — Nalepnice preparata: treće čitanje (GLM-OCR), dva od tri (2026-11-29)
 
 - **Svaka nalepnica se čita tri puta** (Bojan, 29. nov: „Rapid, pa Tesseract, pa GLM”): RapidOCR i Tesseract kao
   do sada (preparat se odmah razvrstava kada pročitaju isti broj), pa u pozadini još jednom model **GLM-OCR**
@@ -38,8 +38,38 @@ git switch -c moja-grana origin/release/v0.5
   zatreba, bez promene šeme): računar uzima po nekoliko nalepnica, zauzeće ističe posle 10 minuta, svako čitanje
   se upisuje jednom. Na grafičkoj kartici oko 1 s po nalepnici, na procesoru 10–20 s, niskim prioritetom.
 - **Bez modela nije tiho**: prozor indeksiranja pokazuje koliko nalepnica čeka i koji računar čita, a kada nijedan
-  ne čita, upozorenje (i Administratoru ispod preparata). Nalepnice pročitane pre v0.58 čitaju se treći put same.
+  ne čita, upozorenje (i Administratoru ispod preparata). Nalepnice pročitane pre v0.59.2 čitaju se treći put same.
 - Red za treće čitanje prima i druge vrste slika (ocr3.register), za tekst sa fotografija makroskopije kasnije.
+
+## v0.59.0 — Model odeljenja za diktiranje (2026-11-29)
+
+- **Zajednički model odeljenja** (Bojan, 29. nov: dolaze novi specijalizanti): pored ličnog modela svakog korisnika
+  računar za obuku pravi i jedan model diktata za celo odeljenje, obučen na ispravljenim diktatima svih korisnika
+  zajedno, tako da zna naše stručne reči i način diktiranja. **Novi korisnik od prvog dana diktira njime**, bez
+  ikakvog podešavanja, dok njegov lični model ne postane bolji.
+- **Koji model diktira** (konačni prolaz; brzi prikaz uživo ostaje na osnovnom turbo modelu): lični model ako
+  postoji i na test skupu tog korisnika pravi manje grešaka od modela odeljenja; inače model odeljenja ako postoji;
+  inače osnovni Whisper. Bira se pri prijavi; u statusnoj traci piše „Diktiranje: model odeljenja vN” ili
+  „lični model vN”.
+- **Lično učenje ostaje odvojeno**: lični model i dalje uči samo iz diktata svog korisnika, na osnovnom modelu
+  (nezavisno od modela odeljenja).
+- **Obuka** (isti zadatak „Obuka diktata”, na 14 dana): prvo model odeljenja, pa lični modeli. Model odeljenja
+  nastavlja svoj LoRA adapter na snimcima za obuku svih korisnika (test snimci nikada). Da jedan korisnik koji
+  mnogo diktira ne preovlada, svako daje najviše max(2 h, medijana korisnika) po obuci, a ukupno najviše 40 h
+  (`[obuka] odeljenje_sati`; ravnomerno kad je više); prvo idu prekucani („tačni”) diktati.
+- **Usvaja se samo bolji**: novi model odeljenja se meri na prvih 1 h test skupa svakog korisnika
+  (`[obuka] odeljenje_test_sati`) i usvaja samo ako je prosečna greška po korisniku manja od prethodnog (prvi:
+  od osnovnog modela); inače ostaje prethodni.
+- **Brisanje snimaka**: snimak za obuku se briše tek kad su ga iskoristile obe obuke (lična i odeljenja); kad je
+  model odeljenja isključen, posle lične kao ranije. Obuka koja padne ne briše ništa.
+- **Administrator** (Podešavanja → Učenje diktata…): novi deo „Model odeljenja” – uključeno/isključeno (isključen
+  se ne obučava i ne koristi), važeća verzija, tabela po korisniku posle svake obuke (greška osnovnog, modela
+  odeljenja i ličnog modela i koji se koristi), „Vrati prethodni model odeljenja”, „Izvezi model odeljenja…”
+  (USB; uvozi se postojećim „Uvezi model na ovaj računar…”). Paket je u `diktat_modeli\@odeljenje\` i stiže na
+  računare za diktiranje kao lični modeli. Obaveštenje o čuvanju diktata pominje i model odeljenja.
+- **Šema baze 17**: kolona `dictation_clips.dept_round_id`.
+- Nije isprobano na pravoj grafičkoj kartici (kao ni lična obuka): logika (izbor snimaka, granica po korisniku,
+  merenje, usvajanje, brisanje, izbor modela, paketi) proverena je testovima sa zamenskim modelom.
 
 ## v0.57.0 — Sve mere u milimetrima (2026-11-29)
 
