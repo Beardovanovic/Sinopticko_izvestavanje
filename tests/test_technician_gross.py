@@ -53,7 +53,7 @@ def test_permission_matrix_of_the_technician(protocols, tmp_path):
     db = CaseDB(tmp_path / "t.db", protocols)
     *_, teh = _users(db)
     assert {a for a in PERMISSIONS if teh.can(a)} == {"lab_work", "lab_catalog", "gross", "gross_only",
-                                                       "gross_any_case", "print_labels", "print"}
+                                                       "gross_any_case", "print_labels", "print", "external"}
     # what the technician may never do in a report
     for a in ("read", "edit", "finalize", "reopen", "reopen_own", "delete", "delete_final", "export", "registry",
               "see_all", "settings", "manage", "search", "lab_order", "lab_propose", "lab_registry"):
