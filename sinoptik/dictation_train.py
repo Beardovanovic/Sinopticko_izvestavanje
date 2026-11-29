@@ -23,7 +23,7 @@ A round, for every user with new labelled audio (dictation_learn.passages of rol
   6. the round finished (adopted or kept): the used train clips get the round's id and their audio is deleted
      (the text pairs stay). A failed round deletes nothing.
 
-v0.61 (schema 18), the department model („Model odeljenja”, Bojan 29 Nov 2026): before the personal rounds, one
+v0.59 (schema 17), the department model („Model odeljenja”, Bojan 29 Nov 2026): before the personal rounds, one
 department round trains the department's own LoRA adapter (same method, on the stock base, continued round after
 round) on the pooled train passages of all users, each user capped (pool_caps: at most max(2 h, the median user's
 hours), the whole pool at most [obuka] odeljenje_sati, 40 h, by equal water-filling; typed exact clips first).
@@ -79,7 +79,7 @@ EFFECTIVE_BATCH = 8                      # batch × gradient accumulation
 GB = 1024 ** 3
 TRAIN_PACKAGES = ("torch", "transformers", "peft", "accelerate")
 PREPARE_BAT = "Pripremi racunar za obuku diktata.bat"
-DEPT_FLOOR_SECONDS = 2 * 3600            # v0.61: a user may always give the department pool this much per cycle
+DEPT_FLOOR_SECONDS = 2 * 3600            # v0.59: a user may always give the department pool this much per cycle
 DEPT = dm.DEPARTMENT
 
 
@@ -495,7 +495,7 @@ class Trainer(Protocol):
     def transcribe(self, adapter_dir: Path | None, examples: Sequence) -> list[str]: ...
 
     def transcribe_saved(self, adapter_dir: Path | None, examples: Sequence) -> list[str]:
-        """v0.61: any saved adapter (a package's), or the bare stock base with None, on the loaded base; does not
+        """v0.59: any saved adapter (a package's), or the bare stock base with None, on the loaded base; does not
         change what train() continues from."""
         ...
 
@@ -953,7 +953,7 @@ def train_user(db, trainer: Trainer, p: UserPlan, plan: DevicePlan, base: Path, 
     return True
 
 
-# ---------------------------------------------------------------- the department model (v0.61)
+# ---------------------------------------------------------------- the department model (v0.59)
 def pool_caps(available: dict[str, float], total_seconds: float = 0.0,
               floor: float | None = None) -> dict[str, float]:
     """Seconds each user may give the department pool this cycle, so one heavy dictator does not dominate: at most

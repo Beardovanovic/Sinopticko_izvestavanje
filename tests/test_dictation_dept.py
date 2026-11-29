@@ -1,4 +1,4 @@
-"""v0.61 (schema 18): the department dictation model („Model odeljenja”), without torch.
+"""v0.59 (schema 17): the department dictation model („Model odeljenja”), without torch.
 
 Bojan, 29 Nov 2026: new residents need a general department model until the system learns their voice. The
 department model is trained on the pooled corrected dictation of all users; a user dictates on the personal model
@@ -154,8 +154,8 @@ def _audio(db, cid):
 
 
 # ---------------------------------------------------------------- schema
-def test_schema_18_adds_the_department_column(db, tmp_path):
-    assert SCHEMA_VERSION == 18 and db.conn.execute("PRAGMA user_version").fetchone()[0] == 18
+def test_schema_17_adds_the_department_column(db, tmp_path):
+    assert SCHEMA_VERSION == 17 and db.conn.execute("PRAGMA user_version").fetchone()[0] == 17
     assert "dept_round_id" in {r[1] for r in db.conn.execute("PRAGMA table_info(dictation_clips)")}
     assert dl.department_enabled(db.conn)                      # on by default
     old = CaseDB(tmp_path / "old" / "sinoptik.db")             # a v0.51 table without the column gets it

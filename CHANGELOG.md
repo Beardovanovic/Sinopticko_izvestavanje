@@ -8,7 +8,7 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
-## v0.61.0 — Model odeljenja za diktiranje (2026-11-29)
+## v0.59.0 — Model odeljenja za diktiranje (2026-11-29)
 
 - **Zajednički model odeljenja** (Bojan, 29. nov: dolaze novi specijalizanti): pored ličnog modela svakog korisnika
   računar za obuku pravi i jedan model diktata za celo odeljenje, obučen na ispravljenim diktatima svih korisnika
@@ -34,7 +34,7 @@ git switch -c moja-grana origin/release/v0.5
   odeljenja i ličnog modela i koji se koristi), „Vrati prethodni model odeljenja”, „Izvezi model odeljenja…”
   (USB; uvozi se postojećim „Uvezi model na ovaj računar…”). Paket je u `diktat_modeli\@odeljenje\` i stiže na
   računare za diktiranje kao lični modeli. Obaveštenje o čuvanju diktata pominje i model odeljenja.
-- **Šema baze 18** (17 je dodela fotografija, v0.59): kolona `dictation_clips.dept_round_id`.
+- **Šema baze 17**: kolona `dictation_clips.dept_round_id`.
 - Nije isprobano na pravoj grafičkoj kartici (kao ni lična obuka): logika (izbor snimaka, granica po korisniku,
   merenje, usvajanje, brisanje, izbor modela, paketi) proverena je testovima sa zamenskim modelom.
 

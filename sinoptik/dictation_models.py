@@ -16,7 +16,7 @@ A PC that cannot reach the folder gets the package as one file (export_package /
 faster-whisper (CTranslate2) cannot load a LoRA adapter at run time, so each package carries a merged model; the
 previous version is kept for a one-step return (rollback). No Qt, no torch.
 
-v0.61: the department model („Model odeljenja”, trained on the pooled audio of all users) is a package like any
+v0.59: the department model („Model odeljenja”, trained on the pooled audio of all users) is a package like any
 other, under the reserved name DEPARTMENT (folder diktat_modeli\\@odeljenje; '@' never comes out of safe_name, so no
 user's folder can be the same). At sign-in choose_for() picks the model of the final pass: the personal model if
 it exists and tested better than the department model on the user's own test set, else the department model if
@@ -244,7 +244,7 @@ def sync(root: Path | None, username: str) -> tuple[Path | None, str]:
     return local_model(username), f"{what} v{v}"
 
 
-# ---------------------------------------------------------------- which model a user dictates on (v0.61)
+# ---------------------------------------------------------------- which model a user dictates on (v0.59)
 def choose(personal: int | None, department: int | None, dept_on: bool, comparison: dict | None) -> str:
     """PERSONAL if the user has a personal model and the last comparison on the user's own test set (made with these
     very versions) found it better than the department model; else DEPT if a department model exists and is on;

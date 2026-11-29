@@ -39,7 +39,7 @@ def _env(tmp_path, monkeypatch):
 def db(tmp_path):
     d = CaseDB(tmp_path / "srv" / "sinoptik.db")
     dl.create(d.conn)
-    dl.set_department(d.conn, False)       # the v0.51 personal rounds alone; v0.61 department: test_dictation_dept.py
+    dl.set_department(d.conn, False)       # the v0.51 personal rounds alone; v0.59 department: test_dictation_dept.py
     yield d
     d.conn.close()
 

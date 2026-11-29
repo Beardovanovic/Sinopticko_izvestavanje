@@ -1,12 +1,12 @@
-# Učenje diktata – model koji uči vaš glas (v0.51) i model odeljenja (v0.61)
+# Učenje diktata – model koji uči vaš glas (v0.51) i model odeljenja (v0.59)
 
 Diktiranje (Whisper large-v3, bez interneta) do sada je uvek radilo istim modelom. Od v0.51 Sinoptik čuva
 diktate i iz njih uči **posebno za svakog korisnika**: diktati jednog patologa uče samo njegov lični model.
 Diktira se na običnim računarima, a uči na jednom jačem računaru u bolnici; naučeno se samo vraća na
-računare za diktiranje. Od v0.61 postoji i **model odeljenja**: jedan zajednički model obučen na ispravljenim
+računare za diktiranje. Od v0.59 postoji i **model odeljenja**: jedan zajednički model obučen na ispravljenim
 diktatima svih korisnika, kojim novi korisnik (npr. novi specijalizant) diktira od prvog dana.
 
-## Koji model diktira (v0.61)
+## Koji model diktira (v0.59)
 
 Pri prijavi program bira model za konačni prolaz (brzi prikaz uživo ostaje na osnovnom turbo modelu):
 
@@ -43,7 +43,7 @@ ta dva za tog korisnika.
 | Snimci test skupa (sa tačnim ili potpisanim tekstom) | isto | stalno, do 20 h po korisniku |
 | Whisperov tekst, delovi sa vremenima, potpisan tekst, tačan tekst | šifrovana baza (`dictation_clips`) | stalno (bez glasa) |
 | Lični modeli | `<folder baze>\diktat_modeli\<korisnik>\vNNNN\` | trenutna i prethodna verzija |
-| Model odeljenja (v0.61) | `<folder baze>\diktat_modeli\@odeljenje\vNNNN\` | trenutna i prethodna verzija |
+| Model odeljenja (v0.59) | `<folder baze>\diktat_modeli\@odeljenje\vNNNN\` | trenutna i prethodna verzija |
 
 Veza snimka sa korisnikom i slučajem postoji samo u šifrovanoj bazi. Snimak slučaja koji nikada nije
 sačuvan briše se odmah. Kad server nije dostupan, snimak sačeka na računaru
@@ -69,7 +69,7 @@ diktiranje kopiju za korisnike koji se na njemu prijavljuju.
 - Iz običnog diktata obuka koristi samo delove koji se sa potpisanim tekstom poklapaju bar 65%; sa
   prekucanim tekstom koristi ceo snimak.
 
-## Model odeljenja (v0.61)
+## Model odeljenja (v0.59)
 
 - **Obuka**: u istom zadatku „Obuka diktata”, pre ličnih modela. Isti način kao lični (LoRA na osnovnom modelu
   whisper-large-v3, nastavlja prethodni adapter odeljenja), ali na snimcima za obuku svih korisnika zajedno.

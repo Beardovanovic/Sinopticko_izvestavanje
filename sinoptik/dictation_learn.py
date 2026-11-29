@@ -23,7 +23,7 @@ This module (no Qt, no torch) is the part every dictation PC runs:
                closely, with that text as the target (passages); the strong machine reads them (dictation_train.py).
   status       what is waiting per user and whether a round is overdue (waiting, overdue_warning).
 
-v0.61 (schema 18), Bojan 29 Nov 2026: a shared department model („Model odeljenja”) is trained on the pooled
+v0.59 (schema 17), Bojan 29 Nov 2026: a shared department model („Model odeljenja”) is trained on the pooled
 labelled audio of all users, so a new user (a new resident) dictates on it from the first day; each user's personal
 model stays trained on that user's audio only. A train clip's audio now waits until BOTH the personal round
 (round_id) and the department round (dept_round_id) used it, unless the Administrator switched the department model
@@ -77,8 +77,8 @@ S_LOCK = "dict_train_lock"               # a round in progress: 'host|time'
 S_LAST = "dict_last_round"               # time the last round finished without error
 S_PLAIN_KEY = "dict_audio_key"           # only for a database without encryption
 S_NOTICE = "dict_notice:"                # + username: the one-time notice was shown
-S_DEPT_ON = "dict_dept_on"               # '1' (default) | '0': the department model is trained and used (v0.61)
-S_DEPT_EVAL = "dict_dept_eval"           # JSON: the last per-user comparison stock / department / personal (v0.61)
+S_DEPT_ON = "dict_dept_on"               # '1' (default) | '0': the department model is trained and used (v0.59)
+S_DEPT_EVAL = "dict_dept_eval"           # JSON: the last per-user comparison stock / department / personal (v0.59)
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS dictation_clips (
@@ -104,7 +104,7 @@ CREATE TABLE IF NOT EXISTS dictation_clips (
     counted      INTEGER NOT NULL DEFAULT 0, -- its words are in the per-user statistics
     round_id     INTEGER,                    -- the training round that used it
     deleted_at   TEXT,
-    dept_round_id INTEGER                    -- v0.61: the department round that used it (or left it out: cap)
+    dept_round_id INTEGER                    -- v0.59: the department round that used it (or left it out: cap)
 );
 CREATE INDEX IF NOT EXISTS idx_dclips_user ON dictation_clips(username, role, audio);
 CREATE INDEX IF NOT EXISTS idx_dclips_case ON dictation_clips(case_id);
@@ -183,7 +183,7 @@ def _set(conn, key: str, value: str | None) -> None:
 def create(conn) -> None:
     conn.executescript(SCHEMA)
     if "dept_round_id" not in {r[1] for r in conn.execute("PRAGMA table_info(dictation_clips)")}:
-        conn.execute("ALTER TABLE dictation_clips ADD COLUMN dept_round_id INTEGER")   # v0.61 (schema 18)
+        conn.execute("ALTER TABLE dictation_clips ADD COLUMN dept_round_id INTEGER")   # v0.59 (schema 17)
 
 
 # ---------------------------------------------------------------- settings

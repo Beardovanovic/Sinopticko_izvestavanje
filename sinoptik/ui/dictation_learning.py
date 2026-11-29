@@ -9,7 +9,7 @@ The main window calls:
   open_training(win)         the window to type the exact dictation
   show_settings(win)         Administrator only (auth.UI_OPTIONS "dictation_learning")
 
-v0.61: the final pass uses the model dictation_models.choose_for() picks – the user's personal model, the shared
+v0.59: the final pass uses the model dictation_models.choose_for() picks – the user's personal model, the shared
 department model („Model odeljenja”, a new user starts on it) or the base model; the Administrator switches the
 department model on and off and sees the comparison per user in „Učenje diktata…”.
 """
