@@ -8,7 +8,7 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
-## v0.63.0 — Radno mesto „Spoljašnji materijal” (2026-11-29)
+## v0.61.0 — Radno mesto „Spoljašnji materijal” (2026-11-29)
 
 - **Novo radno mesto računara „Spoljašnji materijal”** (Bojan, 29. nov): prijem parafinskih kalupa i pločica
   (FFPE) iz drugih ustanova. Administrator ga dodeljuje računaru (Podešavanja → Radna mesta računara…); tehničar
