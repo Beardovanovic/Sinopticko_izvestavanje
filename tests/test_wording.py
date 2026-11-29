@@ -71,7 +71,7 @@ def test_serbian_count_agreement():
 
 def test_fill_only_from_this_case_and_blank_where_unknown():
     m = wording.mask(GROSS_A)
-    case = {"gross_dimensions": "20 × 5 × 3", "gross_weight": 98.5, "gross_length": 22,
+    case = {"gross_dimensions": "200 × 50 × 30", "gross_weight": 98.5, "gross_length": 220,
             "gross_cassettes": "A1–A3; B1"}
     text, missing = wording.fill(m, None, case)
     assert "dužine 220 mm" in text and "dimenzija 200 × 50 × 30 mm" in text and "mase 98,5 g" in text
