@@ -82,7 +82,12 @@ def machine_dir() -> Path:
 
 
 def app_dir() -> Path:
-    return Path(sys.executable).parent if getattr(sys, "frozen", False) else Path(__file__).resolve().parent.parent
+    """The program folder the user has (sinoptik.ini, modeli\\ and other local files beside the program). A version
+    installed by the automatic update runs from <folder>\\verzije\\<v>\\ and still uses that folder (v0.54)."""
+    if getattr(sys, "frozen", False):
+        return Path(sys.executable).parent
+    code = Path(__file__).resolve().parent.parent
+    return code.parent.parent if code.parent.name.lower() == "verzije" else code
 
 
 def config_candidates(data_dir: Path, argv: list[str] | None = None) -> list[Path]:
