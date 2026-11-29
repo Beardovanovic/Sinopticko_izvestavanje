@@ -8,6 +8,23 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.56.0 — Imunohistohemija na više kalupa u jednom slanju (2026-11-29)
+
+- **„Dodaj kalup”** ispod spiska antitela (levo, ispod „+”) u traci „Dodatna obrada materijala”, kada je izabrana
+  Imunohistohemija: dodaje još jedan kalup istog slučaja sa svojim poljem „Kalup” i svojim antitelima (npr. A1:
+  CK7, CK20; B2: Ki-67). Prvi kalup je kao do sada. Kalup dodat greškom uklanja se dugmetom „Ukloni kalup” dok
+  nema nijedno antitelo.
+- **Jedno slanje, narudžbenica po kalupu**: sve se proverava odjednom, upozorenje o isteklom roku antitela dolazi
+  jednom za sve kalupe, pitanje „samo elektronski / i odštampaj” jednom, a u laboratoriju ide po jedna narudžbenica
+  za svaki kalup (upisuju se sve zajedno ili nijedna). Zato svaki kalup ima svoju karticu na tabli, svoje
+  „Na bojenju” oznake, stainer, papirnu narudžbenicu i redove u izveštaju. Isto antitelo može na različite
+  kalupe; u jednom kalupu i dalje ne dva puta. Isti kalup upisan na dva mesta se odbija.
+- Lekar na specijalizaciji na isti način predlaže više kalupa (po jedan predlog za kalup). Izmena predloga je i
+  dalje za jedan kalup.
+- **Izveštaj**: kada je imunohistohemija rađena na više kalupa, red „Imunofenotip” ide za svaki kalup posebno,
+  redom kojim su naručeni: „Imunofenotip (kalup A1): CK7 pozitivan (jak); CK20 negativan.” Sa jednim kalupom red
+  je potpuno isti kao ranije. Potpisani izveštaji se ne menjaju.
+- Nema promene šeme baze (ostaje 15).
 ## v0.55.0 — Tamni izgled programa (2026-11-27)
 
 - **Izgled: Svetla / Tamna / Kao sistem** (Bojan, 27.11.2026): u meniju korisnika (dugme sa imenom, gore desno)

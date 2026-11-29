@@ -337,11 +337,44 @@ def phrase(row: dict, rows: list[dict] | None = None) -> str:
     return f"{_name(row, rows)} {result_word(row['result'])}" + (f" ({', '.join(details)})" if details else "")
 
 
+def _block_key(row: dict) -> str:
+    return " ".join((row.get("block") or "").split()).casefold()
+
+
+def blocks_of(rows) -> list[str]:
+    """The blocks the rows name, each once, in the order they first appear („A1”, „B2”); rows without a block
+    add nothing."""
+    out, seen = [], set()
+    for r in rows or []:
+        k = _block_key(r)
+        if k and k not in seen:
+            seen.add(k)
+            out.append(" ".join(r["block"].split()))
+    return out
+
+
 def report_line(rows) -> str:
     """„Imunofenotip: CK7 pozitivan (jak), p63 pozitivan (umeren, 80%); CD30 fokalno pozitivan (20%, slab);
     CK20, S100 negativan; ER neinterpretabilan.” – only rows with a complete result (a row still being stained
-    says nothing); "" when there is none."""
+    says nothing); "" when there is none.
+
+    v0.56: when the rows name more than one block (IHC ordered on several blocks), one such line per block, in the
+    order the blocks were ordered: „Imunofenotip (kalup A1): …” – lines joined by a line break. One block: the
+    line is exactly as before."""
     rows = [r for r in (clean_row(x) for x in rows or []) if r is not None]
+    blocks = blocks_of(rows)
+    if len(blocks) < 2:
+        return _line(rows, LINE_TITLE)
+    lines = []
+    for b in blocks:
+        line = _line([r for r in rows if _block_key(r) == b.casefold()], f"{LINE_TITLE} (kalup {b})")
+        if line:
+            lines.append(line)
+    rest = _line([r for r in rows if not _block_key(r)], LINE_TITLE)   # a row typed by hand in v0.38
+    return "\n".join(lines + ([rest] if rest else []))
+
+
+def _line(rows: list[dict], title: str) -> str:
     done = [r for r in rows if r["result"] and complete(r)]
     parts = []
     for g in GROUPS:
@@ -359,7 +392,7 @@ def report_line(rows) -> str:
         else:
             bits = [phrase(r, rows) for r in mine]
         parts.append(", ".join(bits))
-    return f"{LINE_TITLE}: {'; '.join(parts)}." if parts else ""
+    return f"{title}: {'; '.join(parts)}." if parts else ""
 
 
 # ---------------------------------------------------------------- signed addenda

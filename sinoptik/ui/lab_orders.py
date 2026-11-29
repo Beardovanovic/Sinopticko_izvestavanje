@@ -14,6 +14,10 @@ Immunohistochemistry (v0.49): every order sent gives rows of the section „Imun
 themselves (lab_results.IhcSection, sinoptik/ihc.py); on a signed report „Imunohistohemija – dodatak…” offers the
 orders that finished after signing as an addendum.
 
+Several blocks (v0.56): „Dodaj kalup” under the antibody menus adds one more block of the same case, with its own
+Kalup field and its own antibodies (BlockSection). One sending then gives one order per block (Lab.create_many),
+so each block keeps its own card, paper order, stainer, ticks and rows in the report.
+
 LabOverviewDialog lists all of one's orders („Laboratorija” in the toolbar), LabRegistryDialog shows the
 laboratory register and exports it to Excel, LabPrintersDialog holds the printers of the laboratories: a Windows
 printer by name, or (v0.40.1) a network printer by IP address and port (sinoptik/netprint.py).
@@ -432,6 +436,7 @@ class AntibodyGrid(QWidget):
     SUFFIXES = {"low": " (pri kraju)", "out": " (nije dostupno)", "expired": " (istekao rok)"}
     MARK = re.compile(r"\s\((?:pri kraju|nije dostupno|istekao rok(?: [0-9.]+)?)\)$")
     added = Signal(QWidget)            # a new menu: whoever scrolls the grid shows it
+    changed = Signal()                 # a menu was added, removed or its text changed
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -584,6 +589,7 @@ class AntibodyGrid(QWidget):
         c.lineEdit().setPlaceholderText("antitelo – izaberite ili kucajte")
         c.lineEdit().editingFinished.connect(lambda c=c: self._settle(c))
         c.lineEdit().returnPressed.connect(lambda c=c: self._enter(c))
+        c.editTextChanged.connect(lambda _t: self.changed.emit())
         self.lay.addWidget(number, n % self.ROWS, 2 * (n // self.ROWS))
         self.lay.addWidget(c, n % self.ROWS, 2 * (n // self.ROWS) + 1)
         self.rows.append((number, c))
@@ -591,6 +597,7 @@ class AntibodyGrid(QWidget):
         if focus:
             c.setFocus()
         self.added.emit(self.tail)
+        self.changed.emit()
         return c
 
     def remove_last(self) -> None:
@@ -604,6 +611,7 @@ class AntibodyGrid(QWidget):
             w.setParent(None)
             w.deleteLater()
         self._place_tail()
+        self.changed.emit()
 
     def _place_tail(self) -> None:
         n = len(self.rows)
@@ -618,6 +626,10 @@ class AntibodyGrid(QWidget):
         while len(self.rows) > 1:
             self.remove_last()
         self._set(self.rows[0][1], None)
+
+    def empty(self) -> bool:
+        """No menu holds anything – not even text that is being typed."""
+        return not any(self._text(c) for _n, c in self.rows)
 
     def picked(self) -> list[int]:
         """Ids of the chosen antibodies in the order of their numbers; empty menus are left out."""
@@ -648,6 +660,60 @@ class AntibodyGrid(QWidget):
                 self._set(c, item)
 
 
+def _antibody_area(grid: "AntibodyGrid") -> QScrollArea:
+    """The menus of a block: they go on to the right in columns of AntibodyGrid.ROWS and scroll sideways."""
+    area = QScrollArea()
+    area.setWidgetResizable(True)
+    area.setFrameShape(QFrame.NoFrame)
+    area.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+    area.setWidget(grid)
+    area.viewport().setAutoFillBackground(False)     # the colour of the strip shows through
+    grid.setAutoFillBackground(False)
+    area.setFixedHeight(AntibodyGrid.ROWS * 30 + 18)
+    grid.added.connect(lambda w: QTimer.singleShot(0, lambda: area.ensureWidgetVisible(w, 12, 0)))
+    return area
+
+
+# ---------------------------------------------------------------- one more block (v0.56)
+class BlockSection(QFrame):
+    """„Dodaj kalup”: one more block of the same immunohistochemistry sending – its Kalup field, its own antibody
+    menus and „Ukloni kalup”, which takes it away again while none of its menus holds an antibody."""
+    remove_requested = Signal(QWidget)
+
+    def __init__(self, antibodies: list[dict], parent=None):
+        super().__init__(parent)
+        self.setObjectName("labBlock")
+        lay = QVBoxLayout(self)
+        lay.setContentsMargins(0, 4, 0, 0)
+        lay.setSpacing(3)
+        head = QHBoxLayout()
+        head.setSpacing(6)
+        self.block = QLineEdit()
+        self.block.setPlaceholderText("npr. B2")
+        self.block.setMaximumWidth(130)
+        self.block.setToolTip("Broj ovog kalupa; antitela ispod idu na njega")
+        self.remove = QToolButton()
+        self.remove.setText("Ukloni kalup")
+        self.remove.clicked.connect(lambda: self.remove_requested.emit(self))
+        head.addWidget(QLabel("Kalup:"))
+        head.addWidget(self.block)
+        head.addWidget(self.remove)
+        head.addStretch(1)
+        lay.addLayout(head)
+        self.grid = AntibodyGrid()
+        self.grid.set_antibodies(antibodies)
+        self.area = _antibody_area(self.grid)
+        lay.addWidget(self.area)
+        self.grid.changed.connect(self._update)
+        self._update()
+
+    def _update(self) -> None:
+        free = self.grid.empty()
+        self.remove.setEnabled(free)
+        self.remove.setToolTip("Uklanja ovaj kalup iz slanja" if free else
+                               "Kalup se uklanja dok nema nijedno antitelo – prvo obrišite njegova antitela")
+
+
 # ---------------------------------------------------------------- the strip under the toolbar
 class LabOrderPanel(QFrame):
     """„Dodatna obrada materijala”. `win` is the reporting window: it gives the open case (lab_case), the
@@ -661,6 +727,7 @@ class LabOrderPanel(QFrame):
         self.case_id: int | None = None
         self.orders: list[dict] = []
         self.editing: dict | None = None             # the proposal that is being changed
+        self.extra: list[BlockSection] = []          # v0.56: the blocks added with „Dodaj kalup”
         self._stamp = None
         self._day = None                             # the day the menus were last read for
         self.proposes = not (self.user is None or self.user.can("lab_order"))
@@ -760,6 +827,31 @@ class LabOrderPanel(QFrame):
         self.grid_area.setWidget(self.grid)
         self.grid.added.connect(self._show_new_menu)
         left.addWidget(self.grid_area)
+        # v0.56: more blocks of the same case, each with its own antibodies; two show, the rest scroll
+        self.blocks_area = QScrollArea()
+        self.blocks_area.setWidgetResizable(True)
+        self.blocks_area.setFrameShape(QFrame.NoFrame)
+        self.blocks_area.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self.blocks_inner = QWidget()
+        self.blocks_lay = QVBoxLayout(self.blocks_inner)
+        self.blocks_lay.setContentsMargins(0, 0, 0, 0)
+        self.blocks_lay.setSpacing(2)
+        self.blocks_lay.addStretch(1)
+        self.blocks_area.setWidget(self.blocks_inner)
+        self.blocks_inner.setAutoFillBackground(False)  # after setWidget, which turns it on
+        self.blocks_area.viewport().setAutoFillBackground(False)
+        self.blocks_area.hide()
+        left.addWidget(self.blocks_area)
+        self.add_block_btn = QPushButton("Dodaj kalup")
+        self.add_block_btn.setObjectName("labSmall")
+        self.add_block_btn.setToolTip("Još jedan kalup ovog slučaja, sa svojim antitelima. Svaki kalup ide u "
+                                      "laboratoriju kao posebna narudžbenica, a šalju se zajedno.")
+        self.add_block_btn.clicked.connect(lambda _=False: self.add_block())
+        add_row = QHBoxLayout()
+        add_row.setContentsMargins(0, 0, 0, 0)
+        add_row.addWidget(self.add_block_btn)
+        add_row.addStretch(1)
+        left.addLayout(add_row)
         self.note = QLabel()
         self.note.setObjectName("hint")
         self.note.setWordWrap(True)
@@ -841,9 +933,69 @@ class LabOrderPanel(QFrame):
 
     def _load_antibodies(self):
         try:
-            self.grid.set_antibodies(self.db.lab.antibodies())
+            antibodies = self.db.lab.antibodies()
         except Exception:  # noqa: BLE001
-            pass
+            return
+        for grid in [self.grid] + [b.grid for b in self.extra]:
+            grid.set_antibodies(antibodies)
+
+    # ------------------------------------------------------------------ more blocks (v0.56)
+    def _blocks_allowed(self) -> bool:
+        s = self.service.currentData()
+        return bool(s and s["kind"] == "antibodies" and self.editing is None
+                    and ui_visible(self.user, "lab_blocks"))
+
+    def add_block(self) -> BlockSection | None:
+        """„Dodaj kalup”: one more block of this case with its own antibody menus."""
+        if not self._blocks_allowed():
+            return None
+        section = BlockSection(self.grid.items, self.blocks_inner)
+        section.remove_requested.connect(self.remove_block)
+        self.blocks_lay.insertWidget(self.blocks_lay.count() - 1, section)
+        self.extra.append(section)
+        self._place_blocks()
+        section.block.setFocus()
+        QTimer.singleShot(0, lambda: self.blocks_area.ensureWidgetVisible(section, 0, 12))
+        return section
+
+    def remove_block(self, section) -> None:
+        """„Ukloni kalup”: only while the block has no antibody (the button says so)."""
+        if section not in self.extra or not section.grid.empty():
+            return
+        self.extra.remove(section)
+        self.blocks_lay.removeWidget(section)
+        section.setParent(None)
+        section.deleteLater()
+        self._place_blocks()
+
+    def _clear_blocks(self) -> None:
+        for section in self.extra:
+            self.blocks_lay.removeWidget(section)
+            section.setParent(None)
+            section.deleteLater()
+        self.extra = []
+        self._place_blocks()
+
+    def _place_blocks(self) -> None:
+        allowed = self._blocks_allowed()
+        self.add_block_btn.setVisible(allowed)
+        shown = allowed and bool(self.extra)
+        self.blocks_area.setVisible(shown)
+        if shown:
+            one = self.extra[0].sizeHint().height() + self.blocks_lay.spacing()
+            self.blocks_area.setFixedHeight(min(len(self.extra), 2) * one + 4)
+
+    def _parts(self) -> list[tuple[str, list[int]]]:
+        """The first block and every block added, each with its chosen antibodies – [(block, ids), …]. A menu
+        that holds no antibody of the list, or one chosen twice, is refused with the block it is in."""
+        parts = [(self.block.text(), self.grid.picked())]
+        for i, section in enumerate(self.extra, 2):
+            try:
+                parts.append((section.block.text(), section.grid.picked()))
+            except L.LabError as e:
+                name = " ".join(section.block.text().split()) or f"br. {i}"
+                raise L.LabError(f"Kalup {name}: {e}") from None
+        return parts
 
     def _service_changed(self, _i=None):
         s = self.service.currentData()
@@ -865,6 +1017,7 @@ class LabOrderPanel(QFrame):
             self._load_antibodies()
             rows = min(AntibodyGrid.ROWS, 4)
             self.grid_area.setFixedHeight(rows * 30 + 18)
+        self._place_blocks()
         if self.editing is not None:
             self.send_btn.setText("Sačuvaj izmenu predloga")
         else:
@@ -877,7 +1030,8 @@ class LabOrderPanel(QFrame):
         self.note.setText(
             "Antitelo koje nije dostupno je sivo u spisku, „(pri kraju)” znači da reagensa ima još malo, a antitelo "
             "kome je istekao rok može da se naruči uz upozorenje. Kucanjem se spisak sužava, a „+” dodaje sledeće "
-            "antitelo." if kind == "antibodies" else
+            "antitelo." + (" „Dodaj kalup” dodaje još jedan kalup ovog slučaja sa njegovim antitelima."
+                           if self._blocks_allowed() else "") if kind == "antibodies" else
             "Dubine su na po 50 µm." if kind == "levels" else
             f"Materijal šalje {L.LABS[s['lab']]} i upisuje kada je poslat i kada je rezultat stigao. Rezultat "
             "zatim vidite ovde i prenosite ga u nalaz." if kind == "sendout" else "")
@@ -927,6 +1081,7 @@ class LabOrderPanel(QFrame):
         self.reserve.clear()
         self.levels.setValue(3)
         self.grid.reset()
+        self._clear_blocks()
         for box in (self.send_blocks, self.send_slides):
             box.setChecked(False)
         for combo in (self.request, self.dest):
@@ -941,7 +1096,8 @@ class LabOrderPanel(QFrame):
         """The order as it is about to go, for the question at sending."""
         names = {a["id"]: a["name"] for a in self.grid.items}
         tidy = lambda v: " ".join((v or "").split())      # noqa: E731
-        order = {"service": s["name"], "kind": s["kind"], "levels": fields["levels"], "reserve": fields["reserve"],
+        order = {"service": s["name"], "kind": s["kind"], "levels": fields.get("levels"),
+                 "reserve": fields.get("reserve", ""),
                  "antibodies": [{"n": i, "name": names.get(a, "?")} for i, a in enumerate(fields["antibodies"], 1)],
                  "request": tidy(fields.get("request")), "material": fields.get("material"),
                  "dest": tidy(fields.get("dest"))}
@@ -952,6 +1108,9 @@ class LabOrderPanel(QFrame):
     def send(self):
         s = self.service.currentData()
         if not s:
+            return
+        if self.extra and self._blocks_allowed():
+            self._send_blocks(s)
             return
         try:
             fields = self._fields(s)
@@ -1000,6 +1159,52 @@ class LabOrderPanel(QFrame):
         self.reset_form()
         self.reload(force=True)
 
+    def _send_blocks(self, s: dict):
+        """v0.56: immunohistochemistry for several blocks at once – one check, one notice about expired
+        antibodies, one question how to send, then one order per block, written together."""
+        try:
+            parts = self._parts()
+        except L.LabError as e:
+            self.desk.warn(str(e))
+            return
+        if not self.desk.run(self.db.lab.check_many, s["id"], parts)[0]:
+            self._reload_lists()
+            return
+        ids = list(dict.fromkeys(a for _b, picked in parts for a in picked))
+        expired = self.desk.expired(ids)
+        if expired is None or not ask_expired(self.win, expired):
+            return
+        info = self.win.lab_case()
+        if info is None:
+            return
+        if self.proposes and not info["pathologist_user"]:
+            self.desk.warn("Izaberite patologa u polju „Patolog” i sačuvajte slučaj. Predlog potvrđuje patolog "
+                           "kome je slučaj dodeljen.")
+            return
+        blocks = [" ".join(b.split()) for b, _p in parts]
+        what = "\n".join(self._summary(s, {"block": b, "antibodies": p}, info["case_number"]) for b, p in parts)
+        choice = "electronic" if self.proposes else self.desk.choice(
+            s["lab"], f"Kalupa: {len(parts)}, svaki ide kao posebna narudžbenica.\n{what}")
+        if choice is None:
+            return
+        done, oids = self.desk.run(
+            self.db.lab.create_many, case_number=info["case_number"], service_id=s["id"], user=self.user,
+            parts=parts, case_id=info["case_id"], patient_id=info["patient_id"], organ=info["organ"],
+            pathologist=info["pathologist"], pathologist_user=info["pathologist_user"], proposed=self.proposes)
+        if not done:
+            self._reload_lists()
+            return
+        printed = choice == "print" and all([self.desk.print(oid) for oid in oids])   # every one is printed
+        if self.proposes:
+            self.desk.say(f"Predlozi za kalupe {', '.join(blocks)} čekaju potvrdu patologa "
+                          f"({info['pathologist'] or 'patolog slučaja'}).")
+        else:
+            self.desk.say(f"Narudžbenice za kalupe {', '.join(blocks)} su poslate u {L.LABS[s['lab']]}"
+                          + (" i odštampane." if printed else "."))
+        self.case_id = info["case_id"]
+        self.reset_form()
+        self.reload(force=True)
+
     def edit(self, order: dict):
         """A proposal back in the form: its maker or the pathologist changes it before it is confirmed."""
         i = next((i for i in range(self.service.count())
@@ -1009,6 +1214,7 @@ class LabOrderPanel(QFrame):
             return
         if not self.toggle.isChecked():
             self.toggle.setChecked(True)
+        self._clear_blocks()                         # a proposal is one block: it is changed on its own
         self.editing = order
         self.service.setCurrentIndex(i)
         self.service.setEnabled(False)

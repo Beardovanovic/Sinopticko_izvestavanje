@@ -114,6 +114,7 @@ UI_OPTIONS = {
     "case_code": ("print_labels",),
     "print": ("print",),                      # the whole „Štampa ▾” button (v0.46.1)
     "lab": ("lab_order", "lab_propose"),
+    "lab_blocks": ("lab_order", "lab_propose"),   # „Dodaj kalup”: one IHC sending for several blocks (v0.56)
     "lab_board": ("lab_work",),
     "lab_registry": ("lab_registry",),
     "settings": ("settings",),

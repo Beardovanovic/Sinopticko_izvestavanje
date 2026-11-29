@@ -196,7 +196,8 @@ def test_same_antibody_ordered_twice_gives_two_rows(lab, windows, said):
     assert (a.base["order"], b.base["order"]) == (first, second)
     _fill(a, "pozitivan", intensity="jak")
     _fill(b, "negativan")
-    assert "Imunofenotip: CD20 [A1] pozitivan (jak); CD20 [B2] negativan." in w.preview.toPlainText()
+    assert ("Imunofenotip (kalup A1): CD20 pozitivan (jak).\nImunofenotip (kalup B2): CD20 negativan."
+            in w.preview.toPlainText())
 
 
 def test_resident_fills_the_rows_of_a_draft(lab, windows, said):
@@ -275,7 +276,8 @@ def test_signing_while_staining_asks_and_leaves_those_antibodies_out(lab, window
     said.question_reply = QMessageBox.Yes
     w.finalize()
     text = db.get(cid)["report_text"]
-    assert db.get(cid)["status"] == "final" and "Imunofenotip: CK7 pozitivan (jak)." in text and "p63" not in text
+    assert db.get(cid)["status"] == "final" and "Imunofenotip (kalup A3): CK7 pozitivan (jak)." in text \
+        and "p63" not in text
     assert db.get(cid)["answers"][CS.IHC_KEY]["orders"] == [done]
 
 
