@@ -31,8 +31,9 @@ git switch -c moja-grana origin/release/v0.5
   ostaje u istom polju i na istom mestu, a obrazac na istoj visini. Dok traje diktiranje, slučaj se ne osvežava
   sam – kao i kada je tekst izmenjen, pojavljuje se obaveštenje „… je u međuvremenu sačuvao ovaj slučaj” sa
   „Učitaj sačuvanu verziju” / „Nastavi rad”.
-- **Odmah posle sopstvenog čuvanja** i kada se Sinoptik vrati u prvi plan, provera se radi odmah, ne čeka sledeći
-  interval. Provera nove verzije programa ostaje na opštem intervalu (ne na svake 2 s).
+- **Kada se Sinoptik vrati u prvi plan**, provera se radi odmah, ne čeka sledeći interval (sopstveno čuvanje prozor
+  već prikazuje, a drugi računar ga vidi pri svojoj sledećoj proveri). Provera nove verzije programa ostaje na
+  opštem intervalu (ne na svake 2 s).
 - Šema baze se ne menja (podešavanja i izmerena vremena su u tabeli `settings`).
 
 ## v0.57.0 — Sve mere u milimetrima (2026-11-29)

@@ -361,6 +361,7 @@ def test_a_clean_case_reloads_without_moving_the_cursor(two_pcs, protocols, wind
     edit.setTextCursor(tc)
     # the offscreen test platform gives no window the keyboard: the field the user clicked into stands for it
     monkeypatch.setattr(live_ui.QApplication, "focusWidget", staticmethod(lambda: edit))
+    monkeypatch.setattr(w, "isActiveWindow", lambda: True)
     colleague_writes("Prvi opis tkiva, dopunjen.")
     w.live.tick()
     new = w.form.widgets["gross_description"].edit
@@ -395,23 +396,20 @@ def test_a_running_dictation_is_never_reloaded(two_pcs, protocols, window):
         bar.state = "idle"
 
 
-def test_own_save_and_coming_to_the_front_check_at_once(two_pcs, protocols, window, qapp):
+def test_coming_to_the_front_checks_at_once(two_pcs, protocols, window):
     from PySide6.QtCore import Qt
     a, b, admin, pat = two_pcs
     w = window(a, admin)
     seen = []
     w.live.changed.connect(lambda areas: seen.append(set(areas)))
-    w.f_case.setText("703/26")
-    w.f_protocol.setCurrentIndex(w.f_protocol.findData(_proto(protocols).id, Qt.UserRole))
-    assert w.save()
-    deadline = time.monotonic() + 2
-    while not seen and time.monotonic() < deadline:
-        qapp.processEvents()
-    assert seen and live.CASES in seen[0]
-    seen.clear()
     b.save(None, _meta("704/26"), _proto(protocols), {}, "t", user=pat)
+    w.live._app_state(Qt.ApplicationActive)           # Sinoptik comes to the front: a check is due in 50 ms ...
+    assert w.live._poke_pending
+    w.live._poked()                                   # ... (run here, without spinning the event loop)
+    assert seen and live.CASES in seen[0] and not w.live._poke_pending
+    w.live.stop()                                     # a stopped check never runs, not even a due one
     w.live._app_state(Qt.ApplicationActive)
-    deadline = time.monotonic() + 2
-    while not seen and time.monotonic() < deadline:
-        qapp.processEvents()
-    assert seen and live.CASES in seen[0]
+    seen.clear()
+    b.save(None, _meta("705/26"), _proto(protocols), {}, "t", user=pat)
+    w.live._poked()
+    assert seen == [] and not w.live.timer.isActive() and not w.live._poke_pending

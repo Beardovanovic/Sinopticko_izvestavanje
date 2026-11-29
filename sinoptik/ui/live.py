@@ -10,6 +10,7 @@ chooses to load that version or keep working (a later save then refuses to overw
 from __future__ import annotations
 
 import time
+import weakref
 from collections import deque
 from datetime import datetime
 from pathlib import Path
@@ -27,9 +28,11 @@ class LiveRefresh(QObject):
     must not run every 2 s on the fast pair, e.g. the update check)."""
     changed = Signal(object)
     paced = Signal()
+    instances: "weakref.WeakSet[LiveRefresh]" = weakref.WeakSet()    # every one made (tests stop them all)
 
     def __init__(self, db, parent=None):
         super().__init__(parent)
+        LiveRefresh.instances.add(self)
         self.db = db
         self.user = None
         self.watch = live.Watch(db)
@@ -44,6 +47,7 @@ class LiveRefresh(QObject):
         self.general_s = live.DEFAULT_SECONDS
         self.fast_s = live.FAST_DEFAULT
         self._poke_pending = False
+        self.stopped = False
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.tick)
         self.apply_interval()
@@ -175,11 +179,17 @@ class LiveRefresh(QObject):
             QTimer.singleShot(delay_ms, self._poked)
 
     def _poked(self) -> None:
-        if self._poke_pending:
+        if self._poke_pending and not self.stopped:
             self.tick()
 
+    def stop(self) -> None:
+        """No more checks from this object (the program closes, a test ends)."""
+        self.stopped = True
+        self._poke_pending = False
+        self.timer.stop()                      # (_poked and _app_state look at stopped)
+
     def _app_state(self, state) -> None:
-        if state == Qt.ApplicationActive:
+        if state == Qt.ApplicationActive and not self.stopped:
             self.poke()
 
 
@@ -377,8 +387,8 @@ def _remember_place(win) -> dict | None:
     form = getattr(win, "form", None)
     place = {"scroll": form.verticalScrollBar().value() if form is not None else None}
     fw = QApplication.focusWidget()
-    if fw is None or not win.isAncestorOf(fw):
-        return place
+    if fw is None or not win.isActiveWindow() or not win.isAncestorOf(fw):
+        return place                           # the user is not typing in this window: nothing to keep
     for name in _META_FIELDS:
         if getattr(win, name, None) is fw:
             place.update(meta=name, cursor=_cursor_of(fw))

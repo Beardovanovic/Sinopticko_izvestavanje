@@ -1297,7 +1297,6 @@ class MainWindow(QMainWindow):
         wording_ui.after_save(self, status)             # v0.50: drafts inserted before the first save
         dictation_ui.after_save(self)                   # v0.51: dictations made before the first save
         self.dirty = False
-        self.live.poke()                                # v0.57.1: this program's other windows see it at once
         if handed_over:                    # the case now belongs to the colleague: it leaves this user's screen
             self.new_case(ask=False)
             self.refresh_case_list()
