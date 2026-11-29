@@ -32,3 +32,7 @@ pyclipper==1.4.0
 PyYAML==6.0.4
 six==1.17.0
 pillow==13.0.0
+# Fotografije makroskopije (v0.59): štampani kod slučaja (Code 128, QR) i DataMatrix nalepnica kalupa na
+# fotografiji: zxing-cpp čita sve tri; libdmtx (pylibdmtx, DLL je u paketu) je drugi čitač samo za DataMatrix.
+zxing-cpp==3.2.0.post1
+pylibdmtx==0.1.10
