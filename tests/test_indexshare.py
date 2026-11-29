@@ -2,6 +2,7 @@
 import json
 import os
 import sqlite3
+import time
 from datetime import datetime, timedelta
 from pathlib import Path
 
@@ -213,7 +214,7 @@ def test_indexer_loop_photos_and_slides(db, tmp_path, monkeypatch):
         return answers[jpeg]
     settings = Settings(**{X.PHOTOS.local_key: True, X.SLIDES.local_key: True})
     log = []
-    ix = X.Indexer(db, settings, log=log.append, ocr_engine=ocr)
+    ix = X.Indexer(db, settings, log=log.append, ocr_engine=ocr, second=str)   # Tesseract agrees (str)
     done = ix.tick(now=1000.0)
     assert done["photos"]["changed"] and done["slides"]["changed"] and len(calls) == 2
     assert done["slides"]["info"]["ocr"] == 2
@@ -402,3 +403,44 @@ def test_real_workplace_roles(db, tmp_path, monkeypatch):
     assert X.mode(db, X.PHOTOS, Settings(), str(root), host="GROSS") == X.PUBLISH
     assert X.mode(db, X.SLIDES, Settings(), str(slides_root), host="STORAGE") == X.PUBLISH
     assert X.mode(db, X.SLIDES, Settings(), str(slides_root), host="GROSS") == X.FOLLOW
+
+
+def test_indexer_puts_labels_in_the_queue_and_takes_the_third_reading(db, tmp_path, monkeypatch):
+    """v0.60: the indexing PC queues every label; a PC with GLM-OCR reads it; the next pass files by 2 of 3."""
+    from test_slides import _slide
+    from sinoptik import ocr3
+    _pc(monkeypatch, tmp_path, "SKLADISTE")
+    slide_root = tmp_path / "skener"
+    names = [f"slide-2026-11-04T07-{m:02d}-00-R1-S1" for m in (6, 12)]
+    for i, n in enumerate(names):
+        _slide(slide_root, n, f"slide {i}")
+    db.set_setting(S.SETTING_KEY, str(slide_root))
+    a = {S.read_image(slide_root / names[0], "LABEL"): ["000029", "/25 12624"],     # upside down, split number
+         S.read_image(slide_root / names[1], "LABEL"): ["555/26", "000001"]}
+    b = {"000029": "620000", "/25 12624": "12624/25", "555/26": "555/26", "000001": "000001"}
+    glm = {k: v for k, v in zip(a, (["12624/25", "000029"], ["565/26", "000001"]))}
+    ix = X.Indexer(db, Settings(**{X.SLIDES.local_key: True}), log=lambda s: None,
+                   ocr_engine=lambda jpeg, upside_down=False: a[jpeg], second=lambda line: b[str(line)])
+    info = ix.tick(now=1000.0)["slides"]["info"]
+    assert info["ocr"] == 1 and info["third_waiting"] == 2                   # 555/26 filed, both wait for GLM
+    assert ocr3.counts(db.conn) == {"waiting": 2, "reading": 0}
+    # this PC is switched on for the third reading and has the model
+    monkeypatch.setattr(ocr3, "installed", lambda root=None: (True, "GLM-OCR (test)"))
+    monkeypatch.setattr(ocr3.LocalServer, "read_lines", lambda self, jpeg, upside_down=False: glm[jpeg])
+    monkeypatch.setattr(ocr3.LocalServer, "stop", lambda self: None)
+    ocr3.set_enabled(db.conn, ocr3.hostname(), True)
+    ix.tick(now=1001.0)
+    end = time.time() + 20
+    while ocr3.counts(db.conn)["waiting"] and time.time() < end:
+        time.sleep(0.1)
+    assert ocr3.counts(db.conn)["waiting"] == 0, (ix.third.state, ix.third.worker and ix.third.worker.last_error)
+    assert "čita nalepnice" in ix.third.state
+    X.request(db, X.REQUEST_KEY.format("slides"))
+    info = ix.tick(now=1002.0)["slides"]["info"]
+    assert info["third_taken"] == 2 and info["third_waiting"] == 0 and info["za_proveru"] == 1
+    idx = ix._slide_index()
+    assert [s.folder for s in idx.for_case("12624/25")] == [names[0]]        # Tesseract + GLM
+    assert [s.folder for s in idx.for_check()] == [names[1]]                 # pair 555/26, GLM 565/26
+    ocr3.set_enabled(db.conn, ocr3.hostname(), False)
+    ix.tick(now=1003.0)
+    assert ix.third.worker is None and not ix.third.lock.held

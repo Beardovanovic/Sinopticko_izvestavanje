@@ -23,6 +23,17 @@ A round, for every user with new labelled audio (dictation_learn.passages of rol
   6. the round finished (adopted or kept): the used train clips get the round's id and their audio is deleted
      (the text pairs stay). A failed round deletes nothing.
 
+v0.59 (schema 17), the department model („Model odeljenja”, Bojan 29 Nov 2026): before the personal rounds, one
+department round trains the department's own LoRA adapter (same method, on the stock base, continued round after
+round) on the pooled train passages of all users, each user capped (pool_caps: at most max(2 h, the median user's
+hours), the whole pool at most [obuka] odeljenje_sati, 40 h, by equal water-filling; typed exact clips first).
+It is scored on the first [obuka] odeljenje_test_sati (1 h) of every user's test set and adopted only if its
+average per user is lower than the previous department model's (or the stock model's for the first one). Then the
+personal rounds run as before (personal models stay on the stock base, independent of the department model), and
+compare_models scores stock / department / personal on each user's subset for the Administrator and for the
+choice of the dictation PCs (dictation_models.choose). A train clip's audio is deleted only when both rounds used
+it (round_id and dept_round_id), or the department model is switched off.
+
 Heavy packages (torch, transformers, peft, accelerate, optional bitsandbytes) are only on the strong machine
 („Pripremi racunar za obuku diktata.bat”); this module imports them lazily (HFTrainer), so the round logic is
 tested with a fake trainer. Exit codes: 0 done / nothing to do / not due / another run holds the lock,
@@ -37,6 +48,7 @@ import math
 import os
 import random
 import shutil
+import statistics
 import sys
 import tempfile
 import time
@@ -67,6 +79,8 @@ EFFECTIVE_BATCH = 8                      # batch × gradient accumulation
 GB = 1024 ** 3
 TRAIN_PACKAGES = ("torch", "transformers", "peft", "accelerate")
 PREPARE_BAT = "Pripremi racunar za obuku diktata.bat"
+DEPT_FLOOR_SECONDS = 2 * 3600            # v0.59: a user may always give the department pool this much per cycle
+DEPT = dm.DEPARTMENT
 
 
 class SetupError(Exception):
@@ -116,6 +130,8 @@ class Settings:
     beams: int = 1                       # [obuka] beam – decoding of the test set (same for old and new)
     test_max_hours: float = 0.0          # [obuka] test_sati – 0: the whole test set (up to 20 h)
     workdir: Path | None = None          # [obuka] rad – folder for the round's temporary files (merged model ~3 GB)
+    dept_hours: float = 40.0             # [obuka] odeljenje_sati – the department pool per cycle (0: no limit)
+    dept_test_hours: float = 1.0         # [obuka] odeljenje_test_sati – each user's test subset for the comparison
 
 
 def _ini(source: Path | None, key: str) -> str | None:
@@ -160,6 +176,8 @@ def load_settings(source: Path | None = None) -> Settings:
     s.beams = max(1, get("beam", int, s.beams))
     s.test_max_hours = max(0.0, get("test_sati", float, 0.0))
     s.workdir = get("rad", folder, None)
+    s.dept_hours = max(0.0, get("odeljenje_sati", float, s.dept_hours))
+    s.dept_test_hours = max(0.05, get("odeljenje_test_sati", float, s.dept_test_hours))
     return s
 
 
@@ -476,6 +494,11 @@ class Trainer(Protocol):
 
     def transcribe(self, adapter_dir: Path | None, examples: Sequence) -> list[str]: ...
 
+    def transcribe_saved(self, adapter_dir: Path | None, examples: Sequence) -> list[str]:
+        """v0.59: any saved adapter (a package's), or the bare stock base with None, on the loaded base; does not
+        change what train() continues from."""
+        ...
+
     def export(self, adapter_dir: Path, out_dir: Path) -> Path: ...
 
     def close(self) -> None: ...
@@ -604,6 +627,22 @@ class HFTrainer:
             raise RuntimeError("stanje pre obuke se meri pre train()")
         if adapter_dir is not None and Path(adapter_dir) != self._trained:
             raise ValueError(f"adapter {adapter_dir} nije upravo obučen")
+        return self._generate(examples)
+
+    def transcribe_saved(self, adapter_dir: Path | None, examples: Sequence) -> list[str]:
+        if adapter_dir is None:
+            with self.model.disable_adapter():               # the stock base: LoRA layers bypassed
+                return self._generate(examples)
+        name, active = "procena", self.model.active_adapter
+        self.model.load_adapter(str(adapter_dir), adapter_name=name, is_trainable=False)
+        try:
+            self.model.set_adapter(name)
+            return self._generate(examples)
+        finally:
+            self.model.set_adapter(active)
+            self.model.delete_adapter(name)
+
+    def _generate(self, examples: Sequence) -> list[str]:
         torch, model = self.torch, self._whisper()
         self.model.eval()
         cuda = self.plan.device == "cuda"
@@ -906,11 +945,255 @@ def train_user(db, trainer: Trainer, p: UserPlan, plan: DevicePlan, base: Path, 
     try:
         ids = sorted({it.clip.id for it in p.train} | set(p.unusable))
         mark_used(conn, ids, rid)
-        n = dl.delete_audio(db, ids)
-        log(f"  obrisano {n} snimaka korišćenih u obuci; test snimci ostaju")
+        n = dl.delete_audio(db, dl.deletable(conn, ids))
+        wait = f", {len(ids) - n} čeka obuku modela odeljenja" if len(ids) > n else ""
+        log(f"  obrisano {n} snimaka korišćenih u obuci{wait}; test snimci ostaju")
     except Exception as e:                                   # noqa: BLE001
         log(f"UPOZORENJE: {u}: snimci posle obuke nisu obrisani: {e}")
     return True
+
+
+# ---------------------------------------------------------------- the department model (v0.59)
+def pool_caps(available: dict[str, float], total_seconds: float = 0.0,
+              floor: float | None = None) -> dict[str, float]:
+    """Seconds each user may give the department pool this cycle, so one heavy dictator does not dominate: at most
+    max(floor, the median of the users' available seconds); if that is more than total_seconds in all, every user
+    gets an equal share of it (water-filling: a user with less than the share gives all, the rest is shared)."""
+    floor = DEPT_FLOOR_SECONDS if floor is None else floor
+    vals = sorted(v for v in available.values() if v > 0)
+    if not vals:
+        return {u: 0.0 for u in available}
+    per = max(floor, statistics.median(vals))
+    if total_seconds and sum(min(v, per) for v in vals) > total_seconds:
+        rest, left, level = total_seconds, len(vals), per
+        for v in vals:
+            share = rest / left
+            if min(v, per) <= share:
+                rest, left = rest - min(v, per), left - 1
+                continue
+            level = share
+            break
+        per = min(per, level)
+    return {u: min(v, per) for u, v in available.items()}
+
+
+@dataclass
+class DeptPlan:
+    train: list[Item] = field(default_factory=list)
+    seen: list[int] = field(default_factory=list)            # clips the round counts as used: taken, capped, unusable
+    evals: dict = field(default_factory=dict)                # user -> test passages of the comparison subset
+    hours: dict = field(default_factory=dict)                # user -> (available s, taken s, cap s)
+    missing: int = 0
+
+    @property
+    def train_seconds(self) -> float:
+        return sum(i.seconds for i in self.train)
+
+    def qualified(self) -> list[str]:
+        """Users whose test subset is long enough to count in the average (like a personal round's minimum)."""
+        return [u for u, ev in self.evals.items() if sum(i.seconds for i in ev) >= dl.TEST_MIN_SECONDS]
+
+
+def plan_department(db, settings: Settings, users: list[str]) -> DeptPlan:
+    """The pooled train passages (train clips the department has not used yet) and every user's test subset.
+    Test clips are never in the pool."""
+    conn, dp = db.conn, DeptPlan()
+    per_user: dict[str, list[Item]] = {}
+    unusable: list[int] = []
+    for u in users:
+        if u == DEPT:
+            continue
+        clips = _clips(conn, "username=? AND role='train' AND audio IN ('ok','local') AND dept_round_id IS NULL",
+                       (u,))
+        items, missing = _items(db, clips)
+        dp.missing += missing
+        per_user[u] = items
+        used = {it.clip.id for it in items}
+        unusable += [c.id for c in clips if c.id not in used and not dl.passages(c)]
+        test_clips = _clips(conn, "username=? AND role='test' AND audio IN ('ok','local')", (u,))
+        ev, m = _items(db, test_clips, settings.dept_test_hours * 3600)
+        dp.missing += m
+        if ev:
+            dp.evals[u] = ev
+    caps = pool_caps({u: sum(i.seconds for i in it) for u, it in per_user.items()}, settings.dept_hours * 3600,
+                     DEPT_FLOOR_SECONDS)
+    for u, items in per_user.items():
+        by_clip: dict[int, list[Item]] = {}
+        for it in items:
+            by_clip.setdefault(it.clip.id, []).append(it)
+        order = list(by_clip)
+        random.Random(f"odeljenje|{u}|{len(order)}").shuffle(order)
+        order.sort(key=lambda cid: not by_clip[cid][0].clip.exact_text)    # typed exact text first (stable)
+        taken, cap = 0.0, caps.get(u, 0.0)
+        for cid in order:
+            secs = sum(i.seconds for i in by_clip[cid])
+            if cap and (taken + secs <= cap + 1e-6 or taken == 0):
+                dp.train += by_clip[cid]
+                taken += secs
+        dp.hours[u] = (sum(i.seconds for i in items), taken, cap)
+        dp.seen += list(by_clip)                             # capped-out clips count as seen: they do not pile up
+    dp.seen = sorted(set(dp.seen) | set(unusable))
+    return dp
+
+
+def mark_dept_used(conn, clip_ids, round_id: int) -> None:
+    with conn:
+        conn.executemany("UPDATE dictation_clips SET dept_round_id=? WHERE id=? AND role='train'",
+                         [(round_id, int(i)) for i in clip_ids])
+
+
+def _split(evals: dict, users: list[str], hyps: list[str]) -> dict[str, dc.Score]:
+    out, k = {}, 0
+    for u in users:
+        n = len(evals[u])
+        out[u] = evaluate([i.text for i in evals[u]], hyps[k:k + n])
+        k += n
+    if k != len(hyps):
+        raise ValueError(f"prepisa {len(hyps)}, a test delova {k}")
+    return out
+
+
+def _avg(scores: dict[str, dc.Score]) -> float:
+    return sum(s.weighted for s in scores.values()) / len(scores) if scores else 1.0
+
+
+@dataclass
+class DeptResult:
+    round_id: int
+    status: str                                          # adopted | kept
+    had_previous: bool
+    old: dict                                            # user -> weighted error of the previous department model
+    new: dict                                            # (or of the stock model, had_previous False)
+    version: int | None = None
+
+
+def skip_department(conn, dp: DeptPlan, host: str, log: Callable[[str], None] = _log) -> None:
+    """No user has enough test audio to judge a department model: nothing is trained, nothing marked."""
+    msg = (f"nijedan korisnik nema bar {_minutes(dl.TEST_MIN_SECONDS)} test snimaka – prekucajte diktate "
+           "(Treniraj naš model)")
+    _insert_round(conn, DEPT, host, "skipped", train_seconds=dp.train_seconds, message=msg)
+    log(f"Model odeljenja: preskočen – {msg}")
+
+
+def train_department(db, trainer: Trainer, dp: DeptPlan, plan: DevicePlan, base: Path, work: Path, host: str,
+                     log: Callable[[str], None] = _log) -> DeptResult | bool | None:
+    """The department round: DeptResult when it finished (adopted or kept), False when it failed, None when it was
+    skipped (no user with enough test audio). Only a finished round marks its clips as seen (dept_round_id)."""
+    conn, root = db.conn, dl.model_dir(db)
+    users = dp.qualified()
+    test_s = sum(i.seconds for u in users for i in dp.evals[u])
+    if not users:
+        skip_department(conn, dp, host, log)
+        return None
+    if not dp.train:                                     # only clips nothing can be learned from: seen, no training
+        rid = _insert_round(conn, DEPT, host, "skipped", train_seconds=0.0, test_seconds=test_s,
+                            message="nema upotrebljivih snimaka za obuku")
+        mark_dept_used(conn, dp.seen, rid)
+        return None
+    rid = _insert_round(conn, DEPT, host, train_seconds=dp.train_seconds, test_seconds=test_s, device=plan.describe())
+    share = ", ".join(f"{u} {_hours(t)}" for u, (_a, t, _c) in sorted(dp.hours.items()) if t)
+    log(f"Model odeljenja: obuka (krug {rid}) – za obuku {_hours(dp.train_seconds)} ({share}); test "
+        f"{_hours(test_s)} ({len(users)} korisnika)")
+    dwork = work / DEPT
+    dwork.mkdir(parents=True, exist_ok=True)
+    t0 = time.monotonic()
+    old = new = None
+    try:
+        evx = Examples(db, [i for u in users for i in dp.evals[u]])
+        prev = previous_adapter(root, DEPT)
+        prev_version = dm.current(root, DEPT).get("version") if prev else None
+        trainer.prepare(base, prev, plan)
+        old = _split(dp.evals, users, trainer.transcribe(None, evx))
+        what = f"model odeljenja v{prev_version}" if prev else "osnovni model"
+        log(f"  pre obuke ({what}): prosečna ponderisana greška {dc.pct(_avg(old))}")
+        adapter = trainer.train(Examples(db, dp.train))
+        new = _split(dp.evals, users, trainer.transcribe(adapter, evx))
+        log(f"  posle obuke: prosečna ponderisana greška {dc.pct(_avg(new))}")
+        used = getattr(trainer, "plan", None) or plan
+        scores = {"wer_before": _avg(old), "wer_after": _avg(new),
+                  "plain_before": sum(s.wer for s in old.values()) / len(old),
+                  "plain_after": sum(s.wer for s in new.values()) / len(new), "device": used.describe()}
+        version = None
+        if _avg(new) < _avg(old):
+            ct2 = trainer.export(adapter, dwork / "model")
+            version = dm.next_version(root, DEPT)
+            info = {"base": base.name, "wer": _avg(new), "plain": scores["plain_after"], "wer_before": _avg(old),
+                    "test_hours": round(test_s / 3600, 3), "train_hours": round(dp.train_seconds / 3600, 3),
+                    "users": len(dp.hours), "device": used.describe(), "round_id": rid,
+                    "continued_from": prev_version}
+            pkg = dm.write_package(root, DEPT, version, ct2, adapter, info)
+            dm.adopt(root, DEPT, version)
+            dm.record_adopted(conn, DEPT, version, dm.read_json(pkg / dm.MANIFEST) or info)
+            msg = f"usvojen model odeljenja v{version}: prosečna greška {dc.pct(_avg(old))} → {dc.pct(_avg(new))}"
+            status = "adopted"
+        else:
+            msg = (f"zadržan postojeći ({what}): nova prosečna greška {dc.pct(_avg(new))} nije manja od "
+                   f"{dc.pct(_avg(old))}")
+            status = "kept"
+        _finish_round(conn, rid, status, version=version, message=msg, **scores)
+        log(f"  {msg} ({(time.monotonic() - t0) / 60:.0f} min)")
+    except Exception as e:                                   # noqa: BLE001 (the personal rounds still run)
+        try:
+            _finish_round(conn, rid, "failed", message=f"greška: {e}"[:1000],
+                          wer_before=_avg(old) if old else None, wer_after=_avg(new) if new else None)
+        except Exception as e2:                              # noqa: BLE001
+            log(f"GREŠKA: krug {rid} nije upisan: {e2}")
+        log(f"GREŠKA: model odeljenja: obuka nije uspela – {e}; snimci se ne brišu")
+        log("  " + "".join(traceback.format_exception(type(e), e, e.__traceback__))[-3000:].replace("\n", "\n  "))
+        return False
+    finally:
+        try:
+            trainer.close()
+        except Exception:                                    # noqa: BLE001
+            pass
+        shutil.rmtree(dwork, ignore_errors=True)
+    mark_dept_used(conn, dp.seen, rid)
+    return DeptResult(rid, status, prev is not None, {u: s.weighted for u, s in old.items()},
+                      {u: s.weighted for u, s in new.items()}, version)
+
+
+def compare_models(db, trainer: Trainer, dp: DeptPlan, res: DeptResult | None, plan: DevicePlan, base: Path,
+                   log: Callable[[str], None] = _log) -> dict:
+    """Stock / department / personal on every user's test subset (scores of the department round are reused);
+    written to the database (dictation_learn.S_DEPT_EVAL) for the Administrator and for choose()."""
+    conn, root = db.conn, dl.model_dir(db)
+    dept_v = dm.current(root, DEPT).get("version")
+    dept_adapter = previous_adapter(root, DEPT)
+    out = {"at": _now(), "round_id": res.round_id if res else None, "dept_version": dept_v,
+           "dept_status": res.status if res else None, "users": {}}
+    trainer.prepare(base, None, plan)
+    try:
+        for u, ev in sorted(dp.evals.items()):
+            ex = Examples(db, ev)
+            refs = ex.texts
+
+            def score(adapter):
+                return evaluate(refs, trainer.transcribe_saved(adapter, ex)).weighted
+            stock = res.old.get(u) if res and not res.had_previous else None
+            stock = score(None) if stock is None else stock
+            if res and u in res.new and res.status == "adopted":
+                dept = res.new[u]
+            elif res and u in res.old and res.had_previous:
+                dept = res.old[u]
+            else:
+                dept = score(dept_adapter) if dept_adapter else None
+            pv = dm.current(root, u).get("version")
+            pa = previous_adapter(root, u)
+            personal = score(pa) if pa else None
+            row = {"test_h": round(ex.seconds / 3600, 3), "stock": stock, "dept": dept,
+                   "dept_new": res.new.get(u) if res and res.status != "adopted" else None,
+                   "dept_version": dept_v, "personal": personal, "personal_version": pv if pa else None}
+            row["choice"] = dm.choose(row["personal_version"], dept_v, True, row)
+            out["users"][u] = row
+            log(f"  {u}: osnovni {dc.pct(stock)}, odeljenje {dc.pct(dept) if dept is not None else '–'}, lični "
+                f"{dc.pct(personal) if personal is not None else '–'} → {dm.label(row['choice'])}")
+    finally:
+        try:
+            trainer.close()
+        except Exception:                                    # noqa: BLE001
+            pass
+    dl.set_dept_eval(conn, out)
+    return out
 
 
 def _dry(db, plans: list[UserPlan], base: Path, device: str, settings: Settings, probe, log) -> int:
@@ -927,6 +1210,17 @@ def _dry(db, plans: list[UserPlan], base: Path, device: str, settings: Settings,
         log(f"Uređaj: {plan_device(device, probe, settings.batch).describe()}")
     except SetupError as e:
         log(f"UPOZORENJE: {e}")
+    if dl.department_enabled(db.conn):
+        dp = plan_department(db, settings, [p.username for p in plans])
+        v = dm.current(root, DEPT).get("version")
+        log(f"Model odeljenja: sada {'v' + str(v) if v else 'nema'}, za obuku {_hours(dp.train_seconds)} od "
+            f"{len(dp.hours)} korisnika (najviše {_hours(settings.dept_hours * 3600)} ukupno), test "
+            f"{len(dp.qualified())} korisnika")
+        for u, (avail, taken, cap) in sorted(dp.hours.items()):
+            if avail:
+                log(f"  {u}: ima {_hours(avail)}, granica {_hours(cap)}, uzima se {_hours(taken)}")
+    else:
+        log("Model odeljenja: isključen")
     for p in plans:
         v = dm.current(root, p.username).get("version")
         what = ("nema novih snimaka za obuku" if not p.train else _skip_message(p) if p.test_short else "biće obučen")
@@ -997,12 +1291,24 @@ def _run_locked(db, make_trainer, base, user, device, settings, probe, log, host
             log(f"{p.username}: preskočen – {msg}")
     todo = [p for p in plans if p.train and not p.test_short]
     failed = 0
-    if todo:
+    dept_on = dl.department_enabled(conn) and not user      # a run for one user leaves the department model
+    dp = plan_department(db, settings, users_with_clips(conn)) if dept_on else None
+    dept_todo = bool(dp and (dp.train or dp.seen))
+    if dept_todo and not dp.qualified():
+        skip_department(conn, dp, host, log)
+        dept_todo = False
+    if dp and dp.missing:
+        log(f"UPOZORENJE: model odeljenja: {dp.missing} snimaka nije nađeno u {dl.audio_dir(db)}")
+    if dept_on and not (dp.train or dp.seen):
+        log("Model odeljenja: nema novih snimaka za obuku")
+    if todo or dept_todo:
         try:
             trainer = make_trainer(work)
             plan = plan_device(device, probe, settings.batch)
         except Exception as e:                               # noqa: BLE001 (SetupError, or torch does not load)
             msg = str(e) if isinstance(e, SetupError) else f"paketi za obuku se ne učitavaju: {e}"
+            if dept_todo:
+                _insert_round(conn, DEPT, host, "failed", train_seconds=dp.train_seconds, message=msg)
             for p in todo:
                 _insert_round(conn, p.username, host, "failed", train_seconds=p.train_seconds,
                               test_seconds=p.test_seconds, message=msg)
@@ -1017,14 +1323,35 @@ def _run_locked(db, make_trainer, base, user, device, settings, probe, log, host
                 last[0] = time.monotonic()
         if hasattr(trainer, "heartbeat"):
             trainer.heartbeat = beat
+        res = None
+        if dept_todo:                                        # department first: its clips then serve both rounds
+            refresh_lock(conn, host)
+            res = train_department(db, trainer, dp, plan, base, work, host, log)
+            failed += res is False
+            res = res or None
+            plan = getattr(trainer, "plan", None) or plan
         for p in todo:
             refresh_lock(conn, host)
             failed += not train_user(db, trainer, p, plan, base, work, host, log)
             plan = getattr(trainer, "plan", None) or plan      # stepped down after out of memory: stays lower
+        if dept_on and dp.evals and (res is not None or todo):
+            refresh_lock(conn, host)
+            log("Poređenje modela na test skupu svakog korisnika (osnovni / odeljenje / lični):")
+            try:
+                compare_models(db, trainer, dp, res, plan, base, log)
+            except Exception as e:                           # noqa: BLE001 (the previous comparison stays)
+                log(f"UPOZORENJE: poređenje modela nije završeno: {e}")
+    try:                                                     # audio that waited only for the other round
+        n = dl.delete_audio(db, dl.all_deletable(conn))
+        if n:
+            log(f"Obrisano još {n} snimaka koje su iskoristile obe obuke")
+    except Exception as e:                                   # noqa: BLE001
+        log(f"UPOZORENJE: snimci posle obuke nisu obrisani: {e}")
     if not failed and not user:
         with conn:
             _put(conn, dl.S_LAST, _now())
-    log(f"Obuka diktata završena: {len(todo)} korisnika obučeno" + (f", {failed} sa greškom" if failed else ""))
+    log(f"Obuka diktata završena: {len(todo)} korisnika obučeno" + (", model odeljenja" if dept_todo else "")
+        + (f", {failed} sa greškom" if failed else ""))
     return 1 if failed else 0
 
 

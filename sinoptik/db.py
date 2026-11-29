@@ -16,7 +16,7 @@ from pathlib import Path
 from . import casenum, storage
 from . import variables as V
 
-SCHEMA_VERSION = 17
+SCHEMA_VERSION = 18           # 17: department dictation model (v0.59); 18: grossing photos to cases (v0.61)
 LOCK_STALE_SECONDS = 180       # a lock without heartbeat for 3 minutes is abandoned (crash, network loss)
 
 
@@ -310,14 +310,15 @@ class CaseDB:
         self.conn.executescript(wording.SCHEMA)
         if version < 13 and self.protocols:
             wording.rebuild(self.conn, self.protocols)
-        from . import dictation_learn               # v0.51 (schema 14): per-user dictation learning
+        from . import dictation_learn               # v0.51 (schema 14): per-user dictation learning;
+        #                                             v0.59 (schema 17): dictation_clips.dept_round_id (in create)
         dictation_learn.create(self.conn)
         migrated = {}
         if version < 16:                             # v0.57 (schema 16): lengths in mm – stored answers x 10, once
             from . import units
             with self.conn:
                 migrated = units.migrate(self.conn)
-        from . import photo_store                    # v0.59 (schema 17): active case at grossing, photo decisions
+        from . import photo_store                    # v0.61 (schema 18): active case at grossing, photo decisions
         photo_store.create(self.conn)
         from . import live, workplace                # v0.52 (schema 15): role of each PC, change counters
         workplace.create(self.conn)

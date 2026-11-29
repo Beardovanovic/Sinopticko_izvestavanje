@@ -8,7 +8,7 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
-## v0.59.0 — Fotografije makroskopije se razvrstavaju i bez broja u imenu (2026-11-29)
+## v0.61.0 — Fotografije makroskopije se razvrstavaju i bez broja u imenu (2026-11-29)
 
 - **Pored imena fajla i foldera** (to i dalje važi prvo, kao do sada) Sinoptik fotografiju pripisuje slučaju i
   po drugim tragovima, a svaka fotografija pamti izvor i stanje (razvrstana / predlog / sukob / bez slučaja):
@@ -51,10 +51,101 @@ git switch -c moja-grana origin/release/v0.5
 - **Jedno čitanje kodova za ceo program** (`casecode.case_of_code`, `casecode.read_image_codes`): kod slučaja,
   oznaka za fotografiju i nalepnice kalupa i pločica čitaju se istim funkcijama. Odštampane nalepnice se ne
   menjaju.
-- **Šema baze 17**: tabele `gross_activity` (aktivan slučaj na makroskopiji) i `photo_assign` (odluke ljudi).
+- **Šema baze 18**: tabele `gross_activity` (aktivan slučaj na makroskopiji), `photo_assign` (odluke ljudi) i `photo_pending` (fotografije bez slučaja, piše ih računar koji indeksira).
   Indeks fotografija na računaru dobija kolone za vreme snimanja (EXIF DateTimeOriginal, inače vreme fajla),
   pročitane kodove i ishod razvrstavanja; kopija indeksa ih nosi drugim računarima. Kodovi se čitaju za
   fotografije poslednjih 45 dana (do 60 s po prolazu, najnovije prve), stara arhiva se ne čita.
+
+## v0.60.0 — Nalepnice preparata: treće čitanje (GLM-OCR), dva od tri (2026-11-29)
+
+- **Svaka nalepnica se čita tri puta** (Bojan, 29. nov: „Rapid, pa Tesseract, pa GLM”): RapidOCR i Tesseract kao
+  do sada (preparat se odmah razvrstava kada pročitaju isti broj), pa u pozadini još jednom model **GLM-OCR**
+  (zai-org, 1,3 milijarde parametara, MIT licenca, radi bez interneta na 127.0.0.1). Na 102 probne nalepnice
+  (29. nov): 98 od 98 štampanih tačno, nijedna pogrešno razvrstana; rukom pisane ostaju za ručnu dodelu.
+- **Pravilo dva od tri**: broj slučaja se upisuje samo kada ga pročitaju bar dva od tri programa. Kada su se
+  RapidOCR i Tesseract složili, a GLM-OCR pročitao drugi broj, preparat ostaje na slučaju ali je **„za proveru”**:
+  vidi se na slučaju (Preparati, „ZA PROVERU”, desni klik → Potvrdi ili Dodeli slučaju …) i u spisku „Za proveru…”
+  pored Nerazvrstanih; oznaka nestaje kada ga neko potvrdi ili premesti. Preparat koji RapidOCR i Tesseract nisu pročitali isto
+  GLM-OCR razvrstava samo ako se slaže sa jednim od njih; sam nikada. Kalup: važi onaj koji su pročitala dva.
+- **Nalepnica se prvo okreće uspravno, pa tek onda čita** (Bojan, 29. nov: „apsolutno pravilo”): za svaku
+  nalepnicu se prvo odredi položaj 0°, 90°, 180° ili 270° – po DataMatrix kodu na nalepnici (kada ga ima), po
+  tekstu (broj slučaja razumne godine u jednom komadu, kalup ispod njega) ili okretanjem – i sva tri programa
+  čitaju istu uspravnu sliku (GLM-OCR dobija sliku okrenutu za upamćeni ugao). Ništa pročitano sa slike čiji
+  položaj nije utvrđen ne razvrstava preparat. Besmisleno čitanje znači da nalepnica verovatno nije dobro
+  okrenuta: tada se ostali položaji čitaju još jednom sa oba programa; ako nijedan ne da broj, preparat ide u
+  spisak **„Nalepnica nije orijentisana ili je nečitljiva”** (dugme u Nerazvrstanim) sa slikom nalepnice,
+  dugmetom „Okreni 90°” i „Pročitaj ponovo ovako” (broj pročitan tako je ručna dodela, pa ga vide svi
+  računari). Na 102 probne nalepnice u sva četiri položaja (408 slika): nijedna pogrešno razvrstana.
+- **Bezbednost**: bez Tesseract-a (nije instaliran ili nije uspeo) RapidOCR više ne razvrstava sam. Okrenuta
+  nalepnica čiji su broj i „/gg” u dva okvira davala je pogrešan broj (000029 nad /25 12624 → 29/25); takvi
+  preparati sada čekaju drugo čitanje.
+- **Gde radi**: model nije u zip-u (~1,5 GB) – „Preuzmi model za nalepnice.bat” ga jednom preuzima u
+  modeli\ocr (sa Nvidia karticom i verziju za karticu); folder se kopira USB-om ili preko deljenog foldera. Čita
+  svaki računar koji ima model i uključen je: podrazumevano Skladište preparata i Jak računar, Administrator menja
+  za svaki računar (Fotografije/Sken → Sken). Posao je zajednički red u bazi (tabela ocr3_queue, pravi se kada
+  zatreba, bez promene šeme): računar uzima po nekoliko nalepnica, zauzeće ističe posle 10 minuta, svako čitanje
+  se upisuje jednom. Na grafičkoj kartici oko 1 s po nalepnici, na procesoru 10–20 s, niskim prioritetom.
+- **Bez modela nije tiho**: prozor indeksiranja pokazuje koliko nalepnica čeka i koji računar čita, a kada nijedan
+  ne čita, upozorenje (i Administratoru ispod preparata). Nalepnice pročitane pre v0.60 čitaju se treći put same.
+- Red za treće čitanje prima i druge vrste slika (ocr3.register), za tekst sa fotografija makroskopije kasnije.
+
+## v0.59.1 — Brzo osvežavanje između Makroskopije i Makroskopa (2026-11-29)
+
+- **Makroskopija i Makroskop vide izmene jedno drugog za 2 sekunde** (Bojan, 29. nov): računari sa radnim mestom
+  „Makroskopija” i „Makroskop” proveravaju promene na svake 2 s umesto 15 s – makroskopski opis i uzorkovanje
+  tehničara, tablu i naloge laboratorije, nalepnice i kod slučaja, fotografije. Ostali računari ostaju na opštem
+  intervalu.
+- **Oba intervala podešava administrator** u Podešavanja → Radna mesta računara…, odeljak „Osvežavanje”: opšte
+  osvežavanje 2–120 s (podrazumevano 15 s) i „Brzo osvežavanje: Makroskopija i Makroskop” 1–15 s (podrazumevano
+  2 s). Važe za sve računare, bez ponovnog pokretanja: svaki računar preuzme novu vrednost već pri sledećoj
+  proveri (ista provera čita i brojače i oba intervala, jednim kratkim čitanjem).
+- **Provera je i dalje jedno kratko čitanje** male tabele brojača, bez upisa i bez zadržavanja baze; prikaz se
+  ponovo čita samo kada se promenila oblast koju prozor pokazuje. Provera čeka tuđi upis najviše 0,3 s (čuvanje i
+  dalje čeka do 15 s), pa nikada ne zaustavlja prozor.
+- **Spor deljeni folder**: kada provera ne uspe zbog tuđeg upisa ili traje duže od pola brzog intervala, računar
+  sam pređe na opšti interval na 5 minuta, bez ikakvog upozorenja korisniku, pa se vrati na brzi. Svaki takav
+  prelazak se beleži u `%LOCALAPPDATA%\Sinoptik\osvezavanje.log` za proveru na više računara.
+- **Izmereno vreme provera**: svaki uključen računar jednom u minuti upiše prosečno i najduže trajanje svojih
+  provera u poslednjih 10 minuta; administrator ga vidi u koloni „Provera osvežavanja” i ispod podešavanja (za
+  ovaj računar), da proceni koliko nisko sme da ide.
+- **Ništa od kucanja se ne gubi**: otvoren slučaj u kome ništa nije menjano osvežava se kao i do sada, ali kursor
+  ostaje u istom polju i na istom mestu, a obrazac na istoj visini. Dok traje diktiranje, slučaj se ne osvežava
+  sam – kao i kada je tekst izmenjen, pojavljuje se obaveštenje „… je u međuvremenu sačuvao ovaj slučaj” sa
+  „Učitaj sačuvanu verziju” / „Nastavi rad”.
+- **Kada se Sinoptik vrati u prvi plan**, provera se radi odmah, ne čeka sledeći interval (sopstveno čuvanje prozor
+  već prikazuje, a drugi računar ga vidi pri svojoj sledećoj proveri). Provera nove verzije programa ostaje na
+  opštem intervalu (ne na svake 2 s).
+- Šema baze se ne menja (podešavanja i izmerena vremena su u tabeli `settings`).
+
+## v0.59.0 — Model odeljenja za diktiranje (2026-11-29)
+
+- **Zajednički model odeljenja** (Bojan, 29. nov: dolaze novi specijalizanti): pored ličnog modela svakog korisnika
+  računar za obuku pravi i jedan model diktata za celo odeljenje, obučen na ispravljenim diktatima svih korisnika
+  zajedno, tako da zna naše stručne reči i način diktiranja. **Novi korisnik od prvog dana diktira njime**, bez
+  ikakvog podešavanja, dok njegov lični model ne postane bolji.
+- **Koji model diktira** (konačni prolaz; brzi prikaz uživo ostaje na osnovnom turbo modelu): lični model ako
+  postoji i na test skupu tog korisnika pravi manje grešaka od modela odeljenja; inače model odeljenja ako postoji;
+  inače osnovni Whisper. Bira se pri prijavi; u statusnoj traci piše „Diktiranje: model odeljenja vN” ili
+  „lični model vN”.
+- **Lično učenje ostaje odvojeno**: lični model i dalje uči samo iz diktata svog korisnika, na osnovnom modelu
+  (nezavisno od modela odeljenja).
+- **Obuka** (isti zadatak „Obuka diktata”, na 14 dana): prvo model odeljenja, pa lični modeli. Model odeljenja
+  nastavlja svoj LoRA adapter na snimcima za obuku svih korisnika (test snimci nikada). Da jedan korisnik koji
+  mnogo diktira ne preovlada, svako daje najviše max(2 h, medijana korisnika) po obuci, a ukupno najviše 40 h
+  (`[obuka] odeljenje_sati`; ravnomerno kad je više); prvo idu prekucani („tačni”) diktati.
+- **Usvaja se samo bolji**: novi model odeljenja se meri na prvih 1 h test skupa svakog korisnika
+  (`[obuka] odeljenje_test_sati`) i usvaja samo ako je prosečna greška po korisniku manja od prethodnog (prvi:
+  od osnovnog modela); inače ostaje prethodni.
+- **Brisanje snimaka**: snimak za obuku se briše tek kad su ga iskoristile obe obuke (lična i odeljenja); kad je
+  model odeljenja isključen, posle lične kao ranije. Obuka koja padne ne briše ništa.
+- **Administrator** (Podešavanja → Učenje diktata…): novi deo „Model odeljenja” – uključeno/isključeno (isključen
+  se ne obučava i ne koristi), važeća verzija, tabela po korisniku posle svake obuke (greška osnovnog, modela
+  odeljenja i ličnog modela i koji se koristi), „Vrati prethodni model odeljenja”, „Izvezi model odeljenja…”
+  (USB; uvozi se postojećim „Uvezi model na ovaj računar…”). Paket je u `diktat_modeli\@odeljenje\` i stiže na
+  računare za diktiranje kao lični modeli. Obaveštenje o čuvanju diktata pominje i model odeljenja.
+- **Šema baze 17**: kolona `dictation_clips.dept_round_id`.
+- Nije isprobano na pravoj grafičkoj kartici (kao ni lična obuka): logika (izbor snimaka, granica po korisniku,
+  merenje, usvajanje, brisanje, izbor modela, paketi) proverena je testovima sa zamenskim modelom.
 
 ## v0.57.0 — Sve mere u milimetrima (2026-11-29)
 

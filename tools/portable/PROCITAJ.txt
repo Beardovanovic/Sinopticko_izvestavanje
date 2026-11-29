@@ -31,6 +31,13 @@ DIKTIRANJE (Makroskopski opis)
   Radi bez interneta, ali su potrebni Whisper modeli u folderu "modeli" (~4,6 GB):
     Preuzmi model za diktiranje.bat   – jednom preuzima modele (potreban je internet; proxy se uzima iz Windows-a)
   ili kopirajte folder "modeli" sa računara na kome su već preuzeti.
+
+NALEPNICE PREPARATA – TREĆE ČITANJE (v0.58)
+  Svaku nalepnicu čitaju RapidOCR i Tesseract, pa još jednom model GLM-OCR; preparat se razvrstava kada se
+  dva od tri čitanja slože. Model nije u zip-u (~1,5 GB), preuzima se jednom na Skladištu preparata i/ili
+  Jakom računaru (sa Nvidia karticom je mnogo brži):
+    Preuzmi model za nalepnice.bat    – u folder modeli\ocr (ili ga kopirajte sa drugog računara)
+  Bez modela preparati se razvrstavaju kada se RapidOCR i Tesseract slože, ostali čekaju u Nerazvrstanim.
   diktiranje_recnik.txt.primer       – dodatne stručne reči; kopirati kao diktiranje_recnik.txt u ovaj folder
   Preuzmi modele za poredjenje.bat  – i modeli doučeni za srpski (~3 GB svaki). Zatim Podešavanja →
                                       Poređenje modela za diktiranje: snimite nekoliko opisa sa tačnim tekstom,

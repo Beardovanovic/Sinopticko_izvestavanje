@@ -1,4 +1,4 @@
-"""v0.59 (Bojan 29 Nov 2026): „add option so lab tech on Makroskop or pathologist on Grossing has to add photos to
+"""v0.61 (Bojan 29 Nov 2026): „add option so lab tech on Makroskop or pathologist on Grossing has to add photos to
 the case number” – photos given to a case by hand, and the Administrator's „Obavezno dodeljivanje fotografija”."""
 import os
 import time

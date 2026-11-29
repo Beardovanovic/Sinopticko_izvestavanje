@@ -1,4 +1,4 @@
-"""The case open at the grossing table (v0.59.0, point B of photo_assign).
+"""The case open at the grossing table (v0.61.0, point B of photo_assign).
 
 On a PC whose workplace role is Makroskopija (sto za uzorkovanje), every case that is opened, or saved for the
 first time, is written to the department database (photo_store.gross_activity) with when it was opened; it ends

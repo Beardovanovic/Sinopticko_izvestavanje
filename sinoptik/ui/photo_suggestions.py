@@ -1,4 +1,4 @@
-"""„Predlozi” – grossing photos Sinoptik could not file on its own (v0.59.0).
+"""„Predlozi” – grossing photos Sinoptik could not file on its own (v0.61.0).
 
 Each photo offered a case (by the active case at the grossing table without a checked camera clock, by time
 between two known numbers, by an ex tempore case opened then, by its burst) or filed with sources that disagree

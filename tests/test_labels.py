@@ -187,8 +187,8 @@ def test_printed_slide_label_reads_like_scanner_labels(app):
         buf = QBuffer(ba)
         buf.open(QIODevice.WriteOnly)
         img.save(buf, "JPG", 92)
-        case, code, flipped, _ = S.read_label(bytes(ba), ocr.read_lines)
-        assert (case, code, flipped) == ("10926/26", lab.code, False)
+        r = S.read_label(bytes(ba), ocr.read_lines)
+        assert (r.case, r.code, r.rotated) == ("10926/26", lab.code, False)
 
 
 # ---------------------------------------------------------------- settings and window

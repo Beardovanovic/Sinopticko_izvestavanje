@@ -1,4 +1,4 @@
-"""Grossing photos given to cases by active case, printed code, bursts and sequence (v0.59.0)."""
+"""Grossing photos given to cases by active case, printed code, bursts and sequence (v0.61.0)."""
 import os
 import struct
 import time
@@ -293,7 +293,7 @@ def _libdmtx_loads():
 
 
 def test_libdmtx_is_tried_only_when_zxing_finds_nothing(qapp, tmp_path, monkeypatch):
-    """v0.59 (Bojan, coordinator): libdmtx is the second DataMatrix reader, tried only when zxing-cpp finds no code."""
+    """v0.61 (Bojan, coordinator): libdmtx is the second DataMatrix reader, tried only when zxing-cpp finds no code."""
     from sinoptik import casecode as C
     path = _dmtx_photo(tmp_path)
     called = []
@@ -315,7 +315,7 @@ def test_libdmtx_reads_the_datamatrix_or_stays_out_of_the_way(qapp, tmp_path, mo
         assert A.read_codes(path) == []
 
 
-# ---------------------------------------------------------------- the department database (schema 17)
+# ---------------------------------------------------------------- the department database (schema 18)
 def _db(tmp_path):
     from sinoptik.db import CaseDB
     from pathlib import Path
@@ -323,11 +323,11 @@ def _db(tmp_path):
     return CaseDB(tmp_path / "s.db", load_all(Path(__file__).resolve().parents[1] / "protocols"))
 
 
-def test_schema_17_tables_and_activity(tmp_path):
+def test_schema_18_tables_and_activity(tmp_path):
     from sinoptik import photo_store as S
     from sinoptik.db import SCHEMA_VERSION
     db = _db(tmp_path)
-    assert SCHEMA_VERSION == 17 and db.conn.execute("PRAGMA user_version").fetchone()[0] == 17
+    assert SCHEMA_VERSION == 18 and db.conn.execute("PRAGMA user_version").fetchone()[0] == 18
     a = S.start(db.conn, "GROSS-1", "100/26", "teh", now=T0)
     assert S.start(db.conn, "GROSS-1", "not a case", "teh", now=T0) is None
     S.seen(db.conn, a, T0 + 300)

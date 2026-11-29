@@ -1,21 +1,30 @@
 """Live refresh (v0.52.0, schema 15): one cheap change counter per area in the shared database.
 
-Every open program asks the database every 15 seconds (Administrator setting) which areas changed and redraws
-only those. The counters are kept by SQL triggers inside the database, so every write of every PC counts,
+Every open program asks the database every 15 seconds (Administrator setting, 2-120 s) which areas changed and
+redraws only those. v0.59.1: the two PCs that work hand in hand – Makroskopija (grossing table) and Makroskop
+(lab board, labels) – ask every 2 s (their own Administrator setting, 1-15 s), so each sees the other's change at
+once; when the share is slow they fall back to the general interval for a while by themselves. The counters are kept by SQL triggers inside the database, so every write of every PC counts,
 whatever part of the program made it; parts that change something outside the database (a published photo or
 slide index, v0.53) call bump(). One check is one short read of a table of a few rows: no lock is held between
 checks and nothing is written.
 """
 from __future__ import annotations
 
-from . import storage
+from . import storage, workplace
 
 CASES, LOCKS, LAB, IHC, PHOTOS, SLIDES, WORKPLACE = (
     "cases", "locks", "lab", "ihc", "photos", "slides", "workplace")
 AREAS = (CASES, LOCKS, LAB, IHC, PHOTOS, SLIDES, WORKPLACE)
 INTERVAL_KEY = "live_refresh_seconds"
 DEFAULT_SECONDS = 15
-MIN_SECONDS, MAX_SECONDS = 5, 300
+MIN_SECONDS, MAX_SECONDS = 2, 120
+# v0.59.1: the fast pair
+FAST_KEY = "live_fast_seconds"
+FAST_DEFAULT = 2
+FAST_MIN, FAST_MAX = 1, 15
+FAST_ROLES = (workplace.GROSSING, workplace.MAKROSKOP)
+TICK_BUSY_MS = 300            # a check waits at most this long for a colleague's write (a save waits 15 s)
+STATS_KEY = "live_ms:"        # + host: what each PC measured, for the Administrator (settings table, once a minute)
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS changes (
@@ -33,7 +42,7 @@ _TRIGGERS = (
     ("ihc_results", IHC, ("INSERT", "UPDATE", "DELETE")),
     ("workplaces", WORKPLACE, ("INSERT", "UPDATE OF role", "DELETE")),
     ("photo_assign", PHOTOS, ("INSERT", "UPDATE", "DELETE")),
-    ("photo_pending", PHOTOS, ("INSERT", "UPDATE", "DELETE")),        # v0.59: the photos not filed (indexing PC)
+    ("photo_pending", PHOTOS, ("INSERT", "UPDATE", "DELETE")),        # v0.61: the photos not filed (indexing PC)
 )
 # a running PC's first row (no role yet) is no change for the others
 _WHEN = {("workplaces", "INSERT"): "NEW.role IS NOT NULL"}
@@ -60,8 +69,40 @@ def create(conn) -> None:
 
 
 def counters(conn) -> dict[str, int]:
-    """The whole check: {area: counter}."""
+    """The counters alone: {area: counter}."""
     return {r[0]: r[1] for r in conn.execute("SELECT area, n FROM changes")}
+
+
+_POLL_SQL = ("SELECT area, n FROM changes UNION ALL "
+             f"SELECT key, value FROM settings WHERE key IN ('{INTERVAL_KEY}', '{FAST_KEY}')")
+
+
+def poll(conn, busy_ms: int | None = TICK_BUSY_MS) -> tuple[dict[str, int], dict[str, str]]:
+    """The whole check, one statement: the counters and the two intervals (so a new interval of the Administrator
+    applies at the next tick without a second read). Outside a transaction and without writing anything; it waits
+    at most busy_ms for a colleague's write, then raises (the caller backs off) instead of holding the window."""
+    restore = None
+    if busy_ms is not None and not conn.in_transaction:
+        try:
+            restore = conn.execute("PRAGMA busy_timeout").fetchone()[0]
+            conn.execute(f"PRAGMA busy_timeout = {int(busy_ms)}")
+        except storage.Errors:
+            restore = None
+    try:
+        rows = conn.execute(_POLL_SQL).fetchall()
+    finally:
+        if restore is not None:
+            try:
+                conn.execute(f"PRAGMA busy_timeout = {int(restore)}")
+            except storage.Errors:
+                pass
+    counts, settings = {}, {}
+    for key, value in rows:
+        if key in (INTERVAL_KEY, FAST_KEY):
+            settings[key] = value
+        else:
+            counts[key] = value
+    return counts, settings
 
 
 def bump(conn, area: str) -> None:
@@ -72,22 +113,93 @@ def bump(conn, area: str) -> None:
         conn.execute(_bump_sql(area))
 
 
+def _clamp(value, default: int, low: int, high: int) -> int:
+    try:
+        v = int(value) if value not in (None, "") else default
+    except (ValueError, TypeError):
+        v = default
+    return max(low, min(high, v))
+
+
+def general_from(settings: dict) -> int:
+    return _clamp(settings.get(INTERVAL_KEY), DEFAULT_SECONDS, MIN_SECONDS, MAX_SECONDS)
+
+
+def fast_from(settings: dict) -> int:
+    return _clamp(settings.get(FAST_KEY), FAST_DEFAULT, FAST_MIN, FAST_MAX)
+
+
 def interval_seconds(db) -> int:
     """The Administrator's interval (settings table, the same for every PC)."""
     try:
-        v = int(db.setting(INTERVAL_KEY) or DEFAULT_SECONDS)
-    except (ValueError, TypeError, *storage.Errors):
-        v = DEFAULT_SECONDS
-    return max(MIN_SECONDS, min(MAX_SECONDS, v))
+        return general_from({INTERVAL_KEY: db.setting(INTERVAL_KEY)})
+    except storage.Errors:
+        return DEFAULT_SECONDS
 
 
-def set_interval(db, seconds: int, user=None) -> int:
+def fast_seconds(db) -> int:
+    """v0.59.1: the interval of the Makroskopija and Makroskop PCs (Administrator, the same for both)."""
+    try:
+        return fast_from({FAST_KEY: db.setting(FAST_KEY)})
+    except storage.Errors:
+        return FAST_DEFAULT
+
+
+def is_fast_role(role: str | None = None) -> bool:
+    """Whether a PC of this workplace role (default: this PC) checks at the fast interval."""
+    return (workplace.current_role() if role is None else role) in FAST_ROLES
+
+
+def _need_admin(user) -> None:
     if user is not None and not user.can("manage"):
         from .auth import AuthError
         raise AuthError("Interval osvežavanja podešava administrator.")
-    seconds = max(MIN_SECONDS, min(MAX_SECONDS, int(seconds)))
+
+
+def set_interval(db, seconds: int, user=None) -> int:
+    _need_admin(user)
+    seconds = _clamp(seconds, DEFAULT_SECONDS, MIN_SECONDS, MAX_SECONDS)
     db.set_setting(INTERVAL_KEY, str(seconds))
     return seconds
+
+
+def set_fast(db, seconds: int, user=None) -> int:
+    _need_admin(user)
+    seconds = _clamp(seconds, FAST_DEFAULT, FAST_MIN, FAST_MAX)
+    db.set_setting(FAST_KEY, str(seconds))
+    return seconds
+
+
+# ---------------------------------------------------------------- what each PC measured (v0.59.1)
+def write_stats(db, stats: dict, host: str | None = None) -> None:
+    """One short write, about once a minute, next to the PC's running row: its check times."""
+    import json
+    db.set_setting(STATS_KEY + (host or storage.hostname()).upper(), json.dumps(stats, ensure_ascii=False))
+
+
+def all_stats(conn) -> dict[str, dict]:
+    """{HOST: stats} of every PC that wrote its check times."""
+    import json
+    out = {}
+    for key, value in conn.execute("SELECT key, value FROM settings WHERE key LIKE ?", (STATS_KEY + "%",)):
+        try:
+            out[key[len(STATS_KEY):]] = json.loads(value)
+        except (TypeError, ValueError):
+            continue
+    return out
+
+
+def stats_text(st: dict | None) -> str:
+    """„prosek 3 ms, najduže 41 ms (2 s)“ – what the Administrator reads next to a PC."""
+    if not st or not st.get("n"):
+        return ""
+    text = f"prosek {st.get('avg_ms', 0):.0f} ms, najduže {st.get('worst_ms', 0):.0f} ms"
+    every = st.get("interval_s")
+    if every:
+        text += f" (na {every} s)"
+    if st.get("backoffs"):
+        text += f", sporo {st['backoffs']}×"
+    return text
 
 
 def case_stamp(conn, case_id: int) -> dict | None:
@@ -104,9 +216,10 @@ class Watch:
     def __init__(self, db):
         self.db = db
         self.last: dict[str, int] | None = None
+        self.settings: dict[str, str] = {}      # the two intervals as the last check read them
 
     def check(self) -> set[str]:
-        now = counters(self.db.conn)
+        now, self.settings = poll(self.db.conn)
         if self.last is None:
             self.last = now
             return set()

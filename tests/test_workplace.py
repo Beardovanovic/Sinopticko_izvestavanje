@@ -188,7 +188,7 @@ def test_upgrade_from_schema_14_adds_the_tables(tmp_path):
     db.conn.commit()
     db.conn.close()
     db = CaseDB(path)
-    assert db.conn.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION == 17
+    assert db.conn.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION == 18
     names = {r[0] for r in db.conn.execute("SELECT name FROM sqlite_master")}
     assert {"workplaces", "changes", "live_cases_insert", "live_case_locks_update", "live_lab_log_insert"} <= names
     assert set(live.counters(db.conn)) == set(live.AREAS)

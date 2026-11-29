@@ -136,7 +136,7 @@ UI_OPTIONS = {
     "photos": ("read", "gross"),              # the grossing photos of the open case
     "slides": ("read",),                      # the scanned slides of the open case
     "indexing": ("read", "gross"),            # „Fotografije/Sken ▾”
-    "photo_assign": ("gross",),               # v0.59: give photos to a case by hand (Predlozi, „Dodaj fotografije…”)
+    "photo_assign": ("gross",),               # v0.61: give photos to a case by hand (Predlozi, „Dodaj fotografije…”)
     "lab_grossing": ("gross",),               # „Makroskopija…” on the technician's board
     "workplaces": ("manage",),                # Podešavanja → „Radna mesta računara…”
 }
