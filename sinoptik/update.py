@@ -748,16 +748,23 @@ def check(folder: Path | None, running: str, running_schema: int, db_schema: int
                   if m.forced else "Nova verzija se instalira pri sledećem pokretanju.")
 
 
-def outdated(cfg, running: str | None = None, code: Path | None = None) -> bool:
+_last_cfg = None      # the settings the starter of this process used (headless), for outdated() without cfg
+
+
+def outdated(cfg=None, running: str | None = None, code: Path | None = None) -> bool:
     """For long-running processes without a window (e.g. indexing): True when another version is installed or
-    published for this PC, so the process should finish its pass and exit; its next start runs the new one."""
+    published for this PC, so the process should finish its pass and exit; its next start runs the new one.
+    Without cfg it uses the settings of this process's starter (headless); without those only the pointer."""
     from . import __version__
+    cfg = cfg if cfg is not None else _last_cfg
     running = running or __version__
     code = Path(code) if code else code_dir()
     root = install_root(code)
     p = read_pointer(root)
     if p and p != running and locate(root, p):
         return True
+    if cfg is None:
+        return False
     try:
         m = read_manifest(update_folder(cfg))
     except UpdateError:
@@ -819,14 +826,18 @@ def prepare(cfg, running: str, code: Path, progress: Progress = _noop, log: Call
 
 
 def headless(cfg, args: list[str], log: Callable[[str], None] = print, running: str | None = None,
-             code: Path | None = None, popen=subprocess.Popen) -> int | None:
-    """The starter for runs without a window (--backup at night on the database PC, --provera): installs and
-    switches like the window does, then runs the right version and returns its exit code; None = go on here."""
+             code: Path | None = None, popen=subprocess.Popen, wait: bool = True) -> int | None:
+    """The starter for runs without a window (--backup at night on the database PC, --provera, --indeksiranje):
+    installs and switches like the window does, then runs the right version and returns its exit code (wait) or
+    0 once it is started (wait=False, long runs such as indexing); None = go on here."""
+    global _last_cfg
     from . import __version__
+    _last_cfg = cfg
     if hop_guard():
         return None
     res = prepare(cfg, running or __version__, Path(code) if code else code_dir(), log=log)
     if res.target is None:
         return None
     log(f"Ažuriranje: pokreće se verzija {res.version}")
-    return spawn(res.target, args, console=True, wait=True, popen=popen)
+    rc = spawn(res.target, args, console=wait, wait=wait, popen=popen)
+    return rc if wait else 0

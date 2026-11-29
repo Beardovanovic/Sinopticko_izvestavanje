@@ -391,6 +391,32 @@ def test_outdated_tells_a_background_process_to_stop(pc):
     assert not update.outdated(pc["cfg"], "0.55.0", pc["root"])
 
 
+def test_indexing_without_a_window_starts_the_new_version_and_does_not_wait(pc, monkeypatch):
+    """v0.53 --indeksiranje runs all day: it asks update.outdated() without settings (indexshare), and the new
+    version is started detached, without a console and without this process waiting for it."""
+    update.publish(make_zip(pc["tmp"], "0.55.0", 14), pc["folder"])
+    calls = []
+
+    class P:
+        def __init__(self, cmd, **kw):
+            calls.append((cmd, kw))
+
+        def wait(self):
+            raise AssertionError("indexing must not wait for the new version")
+
+    monkeypatch.setattr(update, "_last_cfg", None)
+    assert not update.outdated(None, "0.54.0", pc["root"])         # no settings yet: only the pointer counts
+    monkeypatch.setenv(update.NO_HOP, "0.54.0")                     # started by a starter: no hop now...
+    assert update.headless(pc["cfg"], ["--indeksiranje"], log=_quiet, running="0.54.0", code=pc["root"],
+                           popen=P, wait=False) is None
+    assert update.outdated(None, "0.54.0", pc["root"])              # ...but the loop now sees the new version
+    rc = update.headless(pc["cfg"], ["--indeksiranje"], log=_quiet, running="0.54.0", code=pc["root"],
+                         popen=P, wait=False)
+    target = pc["root"] / "verzije" / "0.55.0"
+    assert rc == 0 and calls[0][0] == [str(target / "python" / "pythonw.exe"), str(target / "main.py"),
+                                       "--indeksiranje"]
+
+
 def test_program_folder_is_found_from_a_version_folder(tmp_path, monkeypatch):
     v = tmp_path / "Sinoptik" / "verzije" / "0.55.0"
     monkeypatch.setattr(storage, "__file__", str(v / "sinoptik" / "storage.py"))

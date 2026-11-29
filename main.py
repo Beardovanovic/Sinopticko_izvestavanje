@@ -116,17 +116,45 @@ def network_check() -> int:
     return {netcheck.OK: 0, netcheck.WARN: 1, netcheck.FAIL: 2}[rep.state]
 
 
-def _headless_update(cfg):
-    """v0.54: without a window – install/switch to the published version and run it (its exit code), or None."""
+def _headless_update(cfg, wait: bool = True):
+    """v0.54: without a window – install/switch to the published version and run it (its exit code, or 0 once
+    started when not waiting), or None = go on here."""
     from sinoptik import dblock, update
     seen = set()
     dblock.on_wait = lambda host, since, waited: (host in seen or seen.add(host) or _log(
         f"Čeka se: baza se nadograđuje na računaru {host} (od {since})")) or True
     try:
-        return update.headless(cfg, sys.argv[1:], log=_log)
+        return update.headless(cfg, sys.argv[1:], log=_log, wait=wait)
     except Exception as e:  # noqa: BLE001 - the backup must run even if the update check fails
         _log(f"Ažuriranje: {e}")
         return None
+
+
+def headless_indexing() -> int:
+    """Sinoptik.exe --indeksiranje  (v0.53; started with Windows on the Grossing and Storage PC): indexes the
+    photo and slide folders this PC holds and publishes the index for every PC, with nobody signed in."""
+    from PySide6.QtCore import QSettings
+    from sinoptik.indexshare import Indexer
+    app = QCoreApplication(sys.argv)
+    app.setApplicationName("Sinoptik")
+    app.setOrganizationName("IOV")
+    cfg = storage.load_config(data_dir())
+    rc = _headless_update(cfg, wait=False)       # v0.54: start the published version instead of this one
+    if rc is not None:
+        return rc
+    try:
+        key = storage.read_key(storage.default_key_path(cfg)) if cfg.encrypted else None
+        db = CaseDB(cfg.db_path, load_all(resource_dir() / "protocols"), data_dir(), key=key)
+    except storage.StorageError as e:
+        _log(f"GREŠKA (indeksiranje): {e}")
+        return 2
+    rc = Indexer(db, QSettings(), log=_log).run()
+    from sinoptik import update
+    if not update.outdated(cfg):                 # stopped from Fotografije/Sken: stays stopped
+        return rc
+    del db
+    again = _headless_update(cfg, wait=False)    # it ended because a newer version is out: start that one now
+    return rc if again is None else again
 
 
 def open_database(ddir: Path, protocols: dict):
@@ -182,6 +210,8 @@ def main():
     if "--obuka-diktata" in sys.argv:              # v0.51: per-user dictation models, on the strong PC (no window)
         from sinoptik import dictation_train
         return dictation_train.main(sys.argv[sys.argv.index("--obuka-diktata") + 1:])
+    if "--indeksiranje" in sys.argv:
+        return headless_indexing()
     app = QApplication(sys.argv)
     app.setApplicationName("Sinoptik")
     app.setOrganizationName("IOV")
