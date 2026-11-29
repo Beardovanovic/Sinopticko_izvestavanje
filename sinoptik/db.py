@@ -16,7 +16,7 @@ from pathlib import Path
 from . import casenum, storage
 from . import variables as V
 
-SCHEMA_VERSION = 16
+SCHEMA_VERSION = 17
 LOCK_STALE_SECONDS = 180       # a lock without heartbeat for 3 minutes is abandoned (crash, network loss)
 
 
@@ -317,6 +317,8 @@ class CaseDB:
             from . import units
             with self.conn:
                 migrated = units.migrate(self.conn)
+        from . import photo_store                    # v0.59 (schema 17): active case at grossing, photo decisions
+        photo_store.create(self.conn)
         from . import live, workplace                # v0.52 (schema 15): role of each PC, change counters
         workplace.create(self.conn)
         live.create(self.conn)                       # last: its triggers need every table above

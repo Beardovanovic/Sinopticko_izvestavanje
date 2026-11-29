@@ -292,3 +292,45 @@ def test_libdmtx_reads_datamatrix_when_zxing_finds_nothing(qapp, tmp_path, monke
     monkeypatch.setattr(A, "_zxing", lambda gray: [])
     monkeypatch.setattr(A, "_dmtx", lambda gray: called.append(1) or real(gray))
     assert A.read_codes(path) == [K(777)] and called == [1]
+
+
+# ---------------------------------------------------------------- the department database (schema 17)
+def _db(tmp_path):
+    from sinoptik.db import CaseDB
+    from pathlib import Path
+    from sinoptik.engine import load_all
+    return CaseDB(tmp_path / "s.db", load_all(Path(__file__).resolve().parents[1] / "protocols"))
+
+
+def test_schema_17_tables_and_activity(tmp_path):
+    from sinoptik import photo_store as S
+    from sinoptik.db import SCHEMA_VERSION
+    db = _db(tmp_path)
+    assert SCHEMA_VERSION == 17 and db.conn.execute("PRAGMA user_version").fetchone()[0] == 17
+    a = S.start(db.conn, "GROSS-1", "100/26", "teh", now=T0)
+    assert S.start(db.conn, "GROSS-1", "not a case", "teh", now=T0) is None
+    S.seen(db.conn, a, T0 + 300)
+    b = S.start(db.conn, "GROSS-1", "101/26", "teh", now=T0 + 600)      # the first one ends here
+    ivs = S.intervals(db.conn, since=T0 - 3600, now=T0 + 700)
+    assert [(iv.keys, iv.start, iv.end) for iv in ivs] == [(K(100), T0, T0 + 600), (K(101), T0 + 600, None)]
+    # nobody touched the PC for more than 20 minutes: the open case ends 20 min after the last input
+    ivs = S.intervals(db.conn, since=T0 - 3600, now=T0 + 600 + 3600)
+    assert ivs[1].end == T0 + 600 + A.IDLE_SECONDS
+    S.end(db.conn, b, T0 + 900)
+    assert S.intervals(db.conn, since=T0 - 3600, now=T0 + 7200)[1].end == T0 + 900
+    assert S.intervals(db.conn, since=T0 + 7200, now=T0 + 7200) == []
+
+
+def test_decisions_are_kept_and_bump_live_photos(tmp_path):
+    from sinoptik import live, photo_store as S
+    db = _db(tmp_path)
+    before = live.counters(db.conn)["photos"]
+    S.decide(db.conn, ["2026/a.jpg", "2026/b.jpg"], S.CONFIRMED, "100/26", "dr")
+    S.decide(db.conn, ["2026/c.jpg"], S.REJECTED, None, "dr")
+    assert live.counters(db.conn)["photos"] > before
+    assert S.decisions(db.conn) == {"2026/a.jpg": ("confirmed", K(100)), "2026/b.jpg": ("confirmed", K(100)),
+                                    "2026/c.jpg": ("rejected", ())}
+    with pytest.raises(ValueError):
+        S.decide(db.conn, ["x"], S.CHANGED, "nope", "dr")
+    S.undo(db.conn, ["2026/c.jpg"])
+    assert "2026/c.jpg" not in S.decisions(db.conn)
