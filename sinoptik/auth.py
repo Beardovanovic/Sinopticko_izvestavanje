@@ -82,6 +82,10 @@ PERMISSIONS = {
     "print_labels": {"admin", "technician"},
     # printing (v0.46.1, Bojan 27 Nov 2026): the resident prints nothing – no gross sheet, no laboratory order
     "print": {"admin", "pathologist", "technician"},
+    # slides (v0.62): who gives a scanned slide its case number (Preparati, Nerazvrstani); the technician only on
+    # the Skener PC and only from an order card (scanner_orders.may_assign)
+    "slide_assign": {"admin", "pathologist", "resident"},
+    "scanner_work": {"admin", "pathologist", "resident", "technician"},   # the board „Narudžbenice za skener”
 }
 PRINT_REFUSED = "Lekar na specijalizaciji ne štampa. Štampa patolog (ili tehničar, administrator)."
 # What each level sees (v0.45): an option of the windows -> the permissions of which any one lets the user use it.
@@ -138,6 +142,7 @@ UI_OPTIONS = {
     "indexing": ("read", "gross"),            # „Fotografije/Sken ▾”
     "lab_grossing": ("gross",),               # „Makroskopija…” on the technician's board
     "workplaces": ("manage",),                # Podešavanja → „Radna mesta računara…”
+    "scanner_board": ("scanner_work",),       # v0.62: „Narudžbenice za skener…” (the Skener PC's main window)
 }
 
 

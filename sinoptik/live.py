@@ -12,9 +12,9 @@ from __future__ import annotations
 
 from . import storage, workplace
 
-CASES, LOCKS, LAB, IHC, PHOTOS, SLIDES, WORKPLACE = (
-    "cases", "locks", "lab", "ihc", "photos", "slides", "workplace")
-AREAS = (CASES, LOCKS, LAB, IHC, PHOTOS, SLIDES, WORKPLACE)
+CASES, LOCKS, LAB, IHC, PHOTOS, SLIDES, WORKPLACE, SCANNER = (
+    "cases", "locks", "lab", "ihc", "photos", "slides", "workplace", "scanner")
+AREAS = (CASES, LOCKS, LAB, IHC, PHOTOS, SLIDES, WORKPLACE, SCANNER)   # scanner: scanner_orders.py (v0.62)
 INTERVAL_KEY = "live_refresh_seconds"
 DEFAULT_SECONDS = 15
 MIN_SECONDS, MAX_SECONDS = 2, 120

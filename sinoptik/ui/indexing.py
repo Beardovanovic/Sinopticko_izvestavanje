@@ -708,6 +708,7 @@ class IndexSharing(QObject):
             try:
                 self.win.slide_index.sync_manual()          # assignments made on other computers go along
                 self.win.slide_index.sync_third()           # v0.60: GLM-OCR's readings in, new labels out
+                self.win.slide_index.sync_orders(self.root("slides"))   # v0.62: orders for the Skener workplace
             except Exception:
                 pass
             c = self.win.slide_index.counts()
