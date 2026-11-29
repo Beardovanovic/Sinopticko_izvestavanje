@@ -8,7 +8,7 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
-## v0.59.2 — Nalepnice preparata: treće čitanje (GLM-OCR), dva od tri (2026-11-29)
+## v0.60.0 — Nalepnice preparata: treće čitanje (GLM-OCR), dva od tri (2026-11-29)
 
 - **Svaka nalepnica se čita tri puta** (Bojan, 29. nov: „Rapid, pa Tesseract, pa GLM”): RapidOCR i Tesseract kao
   do sada (preparat se odmah razvrstava kada pročitaju isti broj), pa u pozadini još jednom model **GLM-OCR**
@@ -38,7 +38,7 @@ git switch -c moja-grana origin/release/v0.5
   zatreba, bez promene šeme): računar uzima po nekoliko nalepnica, zauzeće ističe posle 10 minuta, svako čitanje
   se upisuje jednom. Na grafičkoj kartici oko 1 s po nalepnici, na procesoru 10–20 s, niskim prioritetom.
 - **Bez modela nije tiho**: prozor indeksiranja pokazuje koliko nalepnica čeka i koji računar čita, a kada nijedan
-  ne čita, upozorenje (i Administratoru ispod preparata). Nalepnice pročitane pre v0.59.2 čitaju se treći put same.
+  ne čita, upozorenje (i Administratoru ispod preparata). Nalepnice pročitane pre v0.60 čitaju se treći put same.
 - Red za treće čitanje prima i druge vrste slika (ocr3.register), za tekst sa fotografija makroskopije kasnije.
 
 ## v0.59.0 — Model odeljenja za diktiranje (2026-11-29)

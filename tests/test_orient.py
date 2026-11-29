@@ -1,4 +1,4 @@
-"""v0.58: a label is turned upright before it is read (Bojan, 29 Nov 2026)."""
+"""v0.60: a label is turned upright before it is read (Bojan, 29 Nov 2026)."""
 import os
 import sqlite3
 from datetime import date

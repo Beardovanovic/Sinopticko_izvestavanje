@@ -31,7 +31,7 @@ from .mrxs import SlideFormatError
 from .casenum import tidy
 from .photos import CaseKey, parse_case_number
 
-NOT_ORIENTED_TITLE = "Nalepnica nije orijentisana ili je nečitljiva"     # v0.58: the list for a person
+NOT_ORIENTED_TITLE = "Nalepnica nije orijentisana ili je nečitljiva"     # v0.60: the list for a person
 DONE_KEY = "slide_index_done_at"      # shared setting: when the scanner folder was last fully indexed
 SETTING_KEY = "slide_root"            # shared database (all computers); QSettings key of the same name overrides
 VIEWER_KEY = "slideviewer_path"       # QSettings only (this computer); empty = find SlideViewer by itself
@@ -43,13 +43,13 @@ _SECOND_COLS = (("case_a", "TEXT"), ("code_a", "TEXT"), ("case_b", "TEXT"), ("co
                 ("ocr_text_b", "TEXT"), ("code_unsure", "INTEGER NOT NULL DEFAULT 0"),
                 # v0.41, the index file on this computer: the slide's time on the disk and how its reading went
                 ("mtime", "REAL"), ("state", "TEXT NOT NULL DEFAULT 'ok'"), ("reason", "TEXT"))
-# v0.58: the third reading (GLM-OCR, ocr3.py) and what came of it, only in the index file on the computers
+# v0.60: the third reading (GLM-OCR, ocr3.py) and what came of it, only in the index file on the computers
 _THIRD_COLS = (("case_c", "TEXT"), ("code_c", "TEXT"), ("ocr_text_c", "TEXT"),
                ("ocr3_state", "TEXT"),          # waiting | done; NULL = no label reading to check (assigned by hand)
                ("ocr3_queued", "TEXT"),         # when it was put in the shared queue (ocr3_queue.queued_at)
                ("ocr3_by", "TEXT"), ("ocr3_at", "TEXT"),
                ("za_proveru", "INTEGER NOT NULL DEFAULT 0"),   # 1 = RapidOCR and Tesseract agreed, GLM-OCR not
-               # v0.58: the turn that made the label upright before reading, how it was found (orient.py), and
+               # v0.60: the turn that made the label upright before reading, how it was found (orient.py), and
                # 1 = no turn read like a label ("nalepnica nije orijentisana ili je nečitljiva", for a person)
                ("angle", "INTEGER"), ("orient_how", "TEXT"), ("unoriented", "INTEGER NOT NULL DEFAULT 0"))
 _COLS = ("folder, scanned, case_number, code, source, rotated, case_a, code_a, case_b, code_b, code_unsure, "
@@ -564,7 +564,7 @@ def _ext_code(code: str | None) -> str:
 
 def _vote(codes: list[str | None]) -> tuple[str | None, bool]:
     """The cassette of the engines that read the case: one read by two of them wins; else the first one read
-    (RapidOCR's, as before v0.58) and the cassette is unsure when they differ."""
+    (RapidOCR's, as before v0.60) and the cassette is unsure when they differ."""
     known = [k for k in codes if k is not None]
     for k in known:
         if known.count(k) >= 2:
@@ -574,7 +574,7 @@ def _vote(codes: list[str | None]) -> tuple[str | None, bool]:
 
 def decide(a: tuple | None, b: tuple | None = None, c: tuple | None = None
            ) -> tuple[str | None, str | None, bool, bool]:
-    """The filing rule of v0.58, two of three: (case, code, cassette unsure, za proveru) from the (case, code)
+    """The filing rule of v0.60, two of three: (case, code, cassette unsure, za proveru) from the (case, code)
     readings of RapidOCR (a), Tesseract (b) and GLM-OCR (c); None = that engine did not read the label.
 
     - RapidOCR and Tesseract read the same number: filed under it at once (as before). When GLM-OCR then reads
@@ -606,10 +606,10 @@ class LabelReading:
     case_b: str | None = None
     code_b: str | None = None
     text_b: str = ""
-    third: bool = False                         # v0.58: GLM-OCR read it (case_c None = no case number)
+    third: bool = False                         # v0.60: GLM-OCR read it (case_c None = no case number)
     case_c: str | None = None
     code_c: str | None = None
-    angle: int | None = 0                       # v0.58: the turn that made the label upright; None = not found
+    angle: int | None = 0                       # v0.60: the turn that made the label upright; None = not found
     how: str = ""                               # how it was decided (orient.BY_*)
 
     def verdict(self) -> tuple[str | None, str | None, bool, bool]:
@@ -623,7 +623,7 @@ class LabelReading:
     def decided(self) -> tuple[str | None, str | None, bool]:
         """(case, code, cassette unsure). The case is accepted only when both engines read the same number;
         otherwise the slide waits in Nerazvrstani. With the case agreed and the cassette read differently, the
-        slide stays on the case and the cassette is unsure. v0.58: when engine B did not run (Tesseract missing
+        slide stays on the case and the cassette is unsure. v0.60: when engine B did not run (Tesseract missing
         or failed) nothing is filed on engine A alone: an upside-down label whose number and '/yy' come out as
         two boxes ('000029' over '/25 12624') is joined into a wrong number ('29/25') that only a second
         engine catches. Such a slide waits for the third reading (GLM-OCR) or for a person."""
@@ -652,7 +652,7 @@ def read_label(jpeg: bytes, ocr, second=None, angle: int | None = None) -> Label
     """Recognises the label. `ocr(jpeg, upside_down=False) -> lines` (engine A; str or ocr.Line), `second(line) ->
     str | None` (engine B on the same line; None = it failed).
 
-    v0.58 (Bojan: the label is turned upright before it is read): orient.label() finds the turn (0/90/180/270)
+    v0.60 (Bojan: the label is turned upright before it is read): orient.label() finds the turn (0/90/180/270)
     and engine B reads engine A's lines of that turn. When it is not found the reading files nothing
     (LabelReading.angle None). When both engines do not read the same valid number at the found turn (a nonsense
     reading suggests a wrong turn), the other turns are read once by both; one where they agree is taken.
@@ -729,11 +729,11 @@ class Slide:
     case_b: str | None = None
     code_b: str | None = None
     code_unsure: bool = False          # the case was read the same by both, the cassette not
-    case_c: str | None = None          # v0.58: GLM-OCR's reading
+    case_c: str | None = None          # v0.60: GLM-OCR's reading
     code_c: str | None = None
     check: bool = False                # za proveru: RapidOCR and Tesseract agreed, GLM-OCR read another number
     third: str | None = None           # waiting | done | None
-    angle: int | None = None           # v0.58: the turn that made the label upright (None: old or not found)
+    angle: int | None = None           # v0.60: the turn that made the label upright (None: old or not found)
     how: str | None = None
     unoriented: bool = False           # no turn read like a label: for a person (turn and read again)
 
@@ -818,10 +818,10 @@ class SlideIndex:
             for col, kind in _SECOND_COLS:                # v0.32.2: the two engines' readings
                 if col not in cols:
                     conn.execute(f"ALTER TABLE slide_index ADD COLUMN {col} {kind}")
-            for col, kind in _THIRD_COLS:                 # v0.58: the third reading
+            for col, kind in _THIRD_COLS:                 # v0.60: the third reading
                 if col not in cols:
                     conn.execute(f"ALTER TABLE slide_index ADD COLUMN {col} {kind}")
-            if "ocr3_state" not in cols:                  # every label read before v0.58 is read a third time
+            if "ocr3_state" not in cols:                  # every label read before v0.60 is read a third time
                 conn.execute("UPDATE slide_index SET ocr3_state = 'waiting' WHERE source != 'manual' "
                              "AND ocr_text IS NOT NULL")
             if shared is not None:
@@ -943,7 +943,7 @@ class SlideIndex:
             if text_b is not None:
                 cb, kb, _ = parse_label_text(text_b.split("\n"))
                 reading.second, reading.case_b, reading.code_b, reading.text_b = True, cb, kb, text_b
-            if third == "done":                # v0.58: GLM-OCR's reading counts as before
+            if third == "done":                # v0.60: GLM-OCR's reading counts as before
                 reading.third, reading.case_c, reading.code_c = True, case_c, code_c
             c, k, u, chk = reading.verdict()
             new_old = [ca, ka] + ([reading.case_b, reading.code_b] if reading.second else old[2:])
@@ -1010,7 +1010,7 @@ class SlideIndex:
         angle, how, unoriented = (180 if rotated else 0), None, 0
         if reading is not None:
             angle, how, unoriented = reading.angle, reading.how or None, int(reading.angle is None)
-            third = None if unoriented else "waiting"          # v0.58: GLM-OCR reads it again in the background
+            third = None if unoriented else "waiting"          # v0.60: GLM-OCR reads it again in the background
             case_number, code, unsure = reading.decided()
             text, rotated = reading.text, reading.rotated
             a = (reading.case, reading.code)
@@ -1129,7 +1129,7 @@ class SlideIndex:
             "ocr_text_b IS NOT NULL) FROM slide_index").fetchone()
         return {"case": r[0] or 0, "code": r[1] or 0, "both": r[2] or 0}
 
-    # ------------------------------------------------------------ the third reading (v0.58, ocr3.py)
+    # ------------------------------------------------------------ the third reading (v0.60, ocr3.py)
     def record_third(self, folder: str, case: str | None, code: str | None, text: str, by: str | None = None,
                      at: str | None = None) -> tuple | None:
         """GLM-OCR's reading of a label: decided again by two of three. Returns (case, code, unsure, check), or

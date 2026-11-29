@@ -1,4 +1,4 @@
-"""Turning a label upright before it is read (v0.58).
+"""Turning a label upright before it is read (v0.60).
 
 Bojan, 29 Nov 2026: "Absolute rule, label must be oriented in right position before reading. Nonsense reading
 should suggest nonoriented slide label." Every label is brought to 0°, 90°, 180° or 270° first; RapidOCR,

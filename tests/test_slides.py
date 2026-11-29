@@ -255,7 +255,7 @@ def test_index_ocr_manual_wins_and_case_lookup(tmp_path):
         return by_label[jpeg]
 
     assert S.index_new(idx, root, fake_ocr, second=str) == 4                      # Tesseract agrees (str)
-    assert len(calls) == 3 + 4             # v0.58: the unreadable label is tried in all four turns
+    assert len(calls) == 3 + 4             # v0.60: the unreadable label is tried in all four turns
     assert S.index_new(idx, root, fake_ocr, second=str) == 0 and len(calls) == 7   # each label read once
     got = idx.for_case("C-10741/2026")
     assert [(s.folder, s.code, s.source) for s in got] == [(names[0], "000001", "ocr"), (names[1], "000002", "ocr")]
@@ -515,7 +515,7 @@ def test_two_engines_agree_differ_or_b_missing():
     assert r.decided() == ("10926/26", "000002", True)
     r = S.read_label(b"x", a, _b({"10926/26": "00926/26", "000002": "0EXT2"}))
     assert r.decided() == (None, None, False)
-    assert S.read_label(b"x", a, None).decided() == (None, None, False)    # Tesseract missing: not filed (v0.58)
+    assert S.read_label(b"x", a, None).decided() == (None, None, False)    # Tesseract missing: not filed (v0.60)
     r = S.read_label(b"x", a, lambda line: None)                          # Tesseract failed: not filed either
     assert not r.second and r.decided() == (None, None, False) and r.case == "10926/26"
     r = S.read_label(b"x", a, _b({"10926/26": "O10926/26", "000002": "OEXT2"}))       # normalised both sides
