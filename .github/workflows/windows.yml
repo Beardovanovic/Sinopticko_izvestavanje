@@ -108,12 +108,11 @@ jobs:
       - name: PRIVREMENO probe OCR (ukloniti pre spajanja)
         continue-on-error: true
         run: |
-          python tools\ci_probe\probe_windows_ocr.py
-          python tools\ci_probe\probe2.py noqt
-          python tools\ci_probe\probe2.py qt
-          python tools\ci_probe\probe2.py index
-          python -m pytest -q -p no:xdist -p no:cacheprovider tests/test_slides.py::test_index_ocr_manual_wins_and_case_lookup
-          python -m pytest -q -p no:xdist -p no:cacheprovider -x tests/test_slides.py
+          python tools\ci_probe\probe3.py
+          $env:QT_QPA_FONTDIR = "$env:WINDIR\Fonts"; python tools\ci_probe\probe3.py; Remove-Item Env:QT_QPA_FONTDIR
+          $env:QT_QPA_PLATFORM = "offscreen:fontengine=freetype"; python tools\ci_probe\probe3.py
+          $env:QT_QPA_PLATFORM = "minimal"; python tools\ci_probe\probe3.py
+          $env:QT_QPA_PLATFORM = "windows"; python tools\ci_probe\probe3.py
           exit 0
 
       - name: Testovi (svi, bez preskočenih)
