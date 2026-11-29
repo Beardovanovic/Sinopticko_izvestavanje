@@ -20,7 +20,6 @@ touches the photo folder or a database: it reads plain values and returns what e
 from __future__ import annotations
 
 import os
-import re
 import struct
 import time
 from dataclasses import dataclass, field
@@ -180,102 +179,26 @@ def capture_time(path: str, created: float | None = None) -> tuple[float, str]:
 
 
 # ---------------------------------------------------------------- printed codes in the photo
-_CODE_CASE = re.compile(r"(?<!\d)0*(\d{1,6})\s*/\s*(\d{2})(?!\d)")
-CODE_SIDES = (2400, 0)          # read at this longest side first, then at full size (0) when nothing was found
-
+# One reader for every code Sinoptik prints (casecode.read_image_codes): the case code of the grossing sheet,
+# the photo tag beside the specimen, cassette and slide labels.
 
 def code_case(text: str) -> Keys:
-    """The case a decoded code stands for: the case code 'n/yy' (Code 128 or QR on the grossing sheet) or a
-    cassette / slide label 'n/yy-000002[-1]' (DataMatrix). Only a valid case number counts."""
-    from .casenum import check
-    m = _CODE_CASE.search(text or "")
-    if not m:
-        return ()
-    number, _why = check(f"{int(m.group(1))}/{m.group(2)}")
-    return case_keys(number.text()) if number else ()
-
-
-def _gray(img):
-    import numpy as np
-    from PySide6.QtGui import QImage
-    g = img.convertToFormat(QImage.Format_Grayscale8)
-    w, h, bpl = g.width(), g.height(), g.bytesPerLine()
-    return np.frombuffer(bytes(g.constBits()), dtype=np.uint8).reshape(h, bpl)[:, :w].copy()
+    """The case a decoded code stands for (casecode.case_of_code); () when it holds no valid case number."""
+    from .casecode import case_of_code
+    return case_keys(case_of_code(text))
 
 
 def decoder_available() -> bool:
-    try:
-        import zxingcpp  # noqa: F401
-        return True
-    except Exception:
-        return False
+    from .casecode import reader_available
+    return reader_available()
 
 
-def _zxing(gray) -> list[str]:
-    import zxingcpp
-    F = zxingcpp.BarcodeFormat
-    try:
-        found = zxingcpp.read_barcodes(gray, formats=(F.Code128, F.QRCode, F.DataMatrix))
-    except TypeError:                                     # an older zxing-cpp: formats as flags
-        found = zxingcpp.read_barcodes(gray, formats=F.Code128 | F.QRCode | F.DataMatrix)
-    return [r.text for r in found]
-
-
-DMTX_TIMEOUT_MS = 700
-
-
-def _dmtx(gray) -> list[str]:
-    """libdmtx (pylibdmtx), the second reader of DataMatrix only, tried when zxing-cpp finds nothing."""
-    try:
-        from pylibdmtx import pylibdmtx
-    except Exception:                                     # not installed, or its library is missing
-        return []
-    try:
-        h, w = gray.shape[:2]
-        found = pylibdmtx.decode((gray.tobytes(), w, h), timeout=DMTX_TIMEOUT_MS, max_count=4)
-    except Exception:
-        return []
-    return [r.data.decode("latin-1", "replace") for r in found]
-
-
-def read_codes(path: str) -> list[Keys]:
-    """Every case whose printed code can be decoded anywhere in the photo (distinct, in the order found).
-    [] when there is none or the decoder is missing. Reads the photo only."""
-    try:
-        from PySide6.QtCore import QSize
-        from PySide6.QtGui import QImageReader
-    except Exception:
-        return []
-    zx = decoder_available()
-    small = None
-    for side in CODE_SIDES:
-        reader = QImageReader(path)
-        reader.setAutoTransform(True)
-        size = reader.size()
-        if side and size.isValid() and max(size.width(), size.height()) > side:
-            f = side / max(size.width(), size.height())
-            reader.setScaledSize(QSize(max(1, int(size.width() * f)), max(1, int(size.height() * f))))
-        elif side and size.isValid():
-            continue                                      # already small: the full-size reading below does it
-        img = reader.read()
-        if img.isNull():
-            return []
-        gray = _gray(img)
-        small = gray if small is None else small
-        try:
-            texts = _zxing(gray) if zx else []
-        except Exception:
-            texts = []
-        out = _cases(texts)
-        if out:
-            return out
-    return _cases(_dmtx(small)) if small is not None else []
-
-
-def _cases(texts) -> list[Keys]:
+def read_codes(path) -> list[Keys]:
+    """Every case whose printed code is anywhere in the photo (distinct, in the order found)."""
+    from .casecode import read_image_codes
     out: list[Keys] = []
-    for t in texts:
-        keys = code_case(t)
+    for n in read_image_codes(path):
+        keys = case_keys(n)
         if keys and keys not in out:
             out.append(keys)
     return out

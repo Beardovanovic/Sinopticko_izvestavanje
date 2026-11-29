@@ -287,10 +287,11 @@ def test_libdmtx_reads_datamatrix_when_zxing_finds_nothing(qapp, tmp_path, monke
                 if v:
                     p.fillRect(QRectF(600 + 30 * (x + 2), 500 + 30 * (y + 2), 30, 30), QColor("black"))
     path = _photo_with(tmp_path, paint)
+    from sinoptik import casecode as C
     called = []
-    real = A._dmtx
-    monkeypatch.setattr(A, "_zxing", lambda gray: [])
-    monkeypatch.setattr(A, "_dmtx", lambda gray: called.append(1) or real(gray))
+    real = C.decode_dmtx
+    monkeypatch.setattr(C, "decode_zxing", lambda gray: [])
+    monkeypatch.setattr(C, "decode_dmtx", lambda gray: called.append(1) or real(gray))
     assert A.read_codes(path) == [K(777)] and called == [1]
 
 

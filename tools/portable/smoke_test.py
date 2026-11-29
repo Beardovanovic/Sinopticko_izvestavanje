@@ -109,6 +109,20 @@ def main() -> int:
     assert r.second and r.case_b == "10741/26", f"Tesseract nije pročitao broj: {r}"
     print(f"  {ocr.status()}")
 
+    step("kod na fotografiji makroskopije (zxing-cpp, libdmtx) – v0.59")
+    import zxingcpp  # noqa: F401
+    from pylibdmtx import pylibdmtx  # noqa: F401   (OSError ako libdmtx DLL nije u paketu)
+    from sinoptik import casecode, datamatrix
+    from sinoptik.ui.casecode import render_photo_tag
+    assert casecode.read_image_codes(render_photo_tag("10741/26", "qr", "a6")) == ["10741/26"], "oznaka nije pročitana"
+    m = datamatrix.encode("10741/26-000001")
+    g = np.full(((len(m) + 4) * 8, (len(m) + 4) * 8), 255, np.uint8)
+    for y, row in enumerate(m):
+        for x, v in enumerate(row):
+            if v:
+                g[(y + 2) * 8:(y + 3) * 8, (x + 2) * 8:(x + 3) * 8] = 0
+    assert casecode.decode_dmtx(g) == ["10741/26-000001"], "libdmtx nije pročitao DataMatrix"
+
     step("diktiranje (faster-whisper, sounddevice / PortAudio)")
     import faster_whisper  # noqa: F401
     import numpy as np

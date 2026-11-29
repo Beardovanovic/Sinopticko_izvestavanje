@@ -205,3 +205,188 @@ def code_rect_mm(cell: tuple[int, int], number: str = LONGEST, kind: str = DEFAU
     """(x, y, w, h) on the paper in mm of the code of `number` drawn at `cell`."""
     w, h = code_size_mm(number, kind)
     return cell[0] * 10.0, cell[1] * 10.0, w, h
+
+
+# ---------------------------------------------------------------- one reader for every printed code (v0.59)
+# Every code Sinoptik prints carries the case number in one of two forms: the case code 'n/yy' (grossing sheet,
+# cut-out slips, photo tag: Code 128 or QR) and the label payload 'n/yy-000001[-2]' (cassettes and slides:
+# DataMatrix, labels.payload). case_of_code() turns either into the case number; read_image_codes() finds every
+# such code in a picture (a grossing photo): zxing-cpp for all three symbologies, then libdmtx for DataMatrix
+# only when zxing-cpp found nothing.
+_IN_CODE = re.compile(r"(?<!\d)0*(\d{1,6})\s*\S\s*(\d{2})(?!\d)")
+DMTX_TIMEOUT_MS = 700
+IMAGE_SIDES = (2400, 0)      # longest side of the first reading of a photo; 0 = full size, when nothing was found
+
+
+def case_of_code(text: str | None) -> str | None:
+    """'1234/26' (case code, any one separator as a scanner types it) or a label payload '1234/26-000002-1' ->
+    '1234/26'; None when the code holds no valid case number."""
+    t = (text or "").strip()
+    number = parse_scan(t)
+    if number is not None:
+        return number
+    from . import labels
+    p = labels.parse_payload(t)
+    if p is not None:
+        n, _why = casenum.check(p[0])
+        return n.text() if n is not None else None
+    m = _IN_CODE.match(t)
+    if m and m.end() < len(t) and not t[m.end()].isdigit():
+        n, _why = casenum.check(f"{int(m.group(1))}/{m.group(2)}")
+        return n.text() if n is not None else None
+    return None
+
+
+def reader_available() -> bool:
+    try:
+        import zxingcpp  # noqa: F401
+        return True
+    except Exception:
+        return False
+
+
+def gray_array(img):
+    """A QImage as a 2-D uint8 numpy array (what both readers take)."""
+    import numpy as np
+    from PySide6.QtGui import QImage
+    g = img.convertToFormat(QImage.Format_Grayscale8)
+    w, h, bpl = g.width(), g.height(), g.bytesPerLine()
+    return np.frombuffer(bytes(g.constBits()), dtype=np.uint8).reshape(h, bpl)[:, :w].copy()
+
+
+def decode_zxing(gray) -> list[str]:
+    import zxingcpp
+    F = zxingcpp.BarcodeFormat
+    try:
+        found = zxingcpp.read_barcodes(gray, formats=(F.Code128, F.QRCode, F.DataMatrix))
+    except TypeError:                                     # an older zxing-cpp: formats as flags
+        found = zxingcpp.read_barcodes(gray, formats=F.Code128 | F.QRCode | F.DataMatrix)
+    return [r.text for r in found]
+
+
+def decode_dmtx(gray) -> list[str]:
+    """libdmtx (pylibdmtx), the second reader for DataMatrix only."""
+    try:
+        from pylibdmtx import pylibdmtx
+    except Exception:                                     # not installed, or its library is missing
+        return []
+    try:
+        h, w = gray.shape[:2]
+        found = pylibdmtx.decode((gray.tobytes(), w, h), timeout=DMTX_TIMEOUT_MS, max_count=4)
+    except Exception:
+        return []
+    return [r.data.decode("latin-1", "replace") for r in found]
+
+
+def read_image_codes(source) -> list[str]:
+    """Case numbers ('1234/26', distinct, in the order found) of every Sinoptik code in a picture: a file path or
+    a QImage. [] when there is none or no reader is installed. Never writes anything."""
+    try:
+        from PySide6.QtCore import QSize
+        from PySide6.QtGui import QImage, QImageReader
+    except Exception:
+        return []
+    zx = reader_available()
+    first = None
+    for side in IMAGE_SIDES:
+        if isinstance(source, QImage):
+            img = source
+            if side and max(img.width(), img.height()) > side:
+                img = img.scaled(QSize(side, side), Qt_keep(), Qt_smooth())
+            elif side:
+                continue
+        else:
+            reader = QImageReader(str(source))
+            reader.setAutoTransform(True)
+            size = reader.size()
+            if side and size.isValid() and max(size.width(), size.height()) > side:
+                f = side / max(size.width(), size.height())
+                reader.setScaledSize(QSize(max(1, int(size.width() * f)), max(1, int(size.height() * f))))
+            elif side and size.isValid():
+                continue                                  # already small: the full-size reading does it
+            img = reader.read()
+        if img.isNull():
+            return []
+        gray = gray_array(img)
+        first = gray if first is None else first
+        try:
+            out = _numbers(decode_zxing(gray) if zx else [])
+        except Exception:
+            out = []
+        if out:
+            return out
+    return _numbers(decode_dmtx(first)) if first is not None else []
+
+
+def Qt_keep():
+    from PySide6.QtCore import Qt
+    return Qt.KeepAspectRatio
+
+
+def Qt_smooth():
+    from PySide6.QtCore import Qt
+    return Qt.SmoothTransformation
+
+
+def _numbers(texts) -> list[str]:
+    out: list[str] = []
+    for t in texts:
+        n = case_of_code(t)
+        if n and n not in out:
+            out.append(n)
+    return out
+
+
+# ---------------------------------------------------------------- photo tag (v0.59)
+# „Oznaka za fotografiju”: a single-use paper put beside the specimen when it is photographed. Only the case
+# number in large digits (read by eye and by the label readers) and the case code (the same payload and kind as
+# every case code, case_code_kind) – no patient data. Sizes assume the whole specimen fills a frame about 40 cm
+# wide photographed with at least 4000 px across it (10 px/mm; 6 px/mm in the first, smaller reading): a module
+# of 1.5 mm (QR) / 0.6 mm (bar) is then 9 / 3.6 px, above the ~3 px a reader needs. The module is an
+# Administrator setting (TAG_MODULE_KEY, QR module in mm; the bar module follows at 0.4 of it).
+TAG_MODULE_KEY = "photo_tag_module_mm"
+TAG_SIZES = {"a6": ("A6 list (105 × 148 mm)", 105.0, 148.0, 1.5),
+             "a5": ("A5 list (148 × 210 mm)", 148.0, 210.0, 2.0),
+             "label": ("Nalepnica 60 × 40 mm (štampač nalepnica)", 60.0, 40.0, 1.0)}
+DEFAULT_TAG = "a6"
+TAG_MARGIN_MM = 4.0
+TAG_BAR_RATIO = 0.4          # bar module = 0.4 × QR module (0.6 mm on A6)
+TAG_MODULE_MIN, TAG_MODULE_MAX = 0.5, 4.0
+
+
+def tag_module(size: str, setting: str | None = None) -> float:
+    """The QR module (mm) of a tag: the Administrator's setting when it is a number in range, else the size's own."""
+    default = TAG_SIZES.get(size, TAG_SIZES[DEFAULT_TAG])[3]
+    try:
+        v = float(str(setting).replace(",", "."))
+    except (TypeError, ValueError):
+        return default
+    return v if TAG_MODULE_MIN <= v <= TAG_MODULE_MAX else default
+
+
+def tag_layout(number: str, kind: str = DEFAULT_KIND, size: str = DEFAULT_TAG, module_mm: float | None = None
+               ) -> dict:
+    """Where the parts of a tag go, in mm from its top-left corner: {'w', 'h', 'digits': (x, y, w, h),
+    'code': (x, y, w, h), 'scale': the case code's own size × scale}. The module shrinks only when the code
+    would not fit the tag."""
+    from . import code128, qrcode
+    _label, W, H, own = TAG_SIZES.get(size, TAG_SIZES[DEFAULT_TAG])
+    m = module_mm or own
+    inner_w, inner_h = W - 2 * TAG_MARGIN_MM, H - 2 * TAG_MARGIN_MM
+    digits_h = min(inner_h * 0.3, inner_w / (0.62 * max(len(number), 1)))     # Arial digits ~0.55 em wide
+    room_h = inner_h - digits_h - TAG_MARGIN_MM
+    if kind == "qr":
+        modules = len(qrcode.encode(number)) + 2 * QR_QUIET
+        m = min(m, inner_w / modules, room_h / modules)
+        scale = m / QR_MODULE_MM
+        cw = ch = modules * m
+    else:
+        modules = len(code128.modules(number)) + 2 * BAR_QUIET
+        bm = min(m * TAG_BAR_RATIO, inner_w / modules)
+        scale = bm / BAR_MODULE_MM
+        cw = modules * bm
+        ch = min(room_h, BAR_HEIGHT_MM * scale)
+    x = (W - cw) / 2
+    code_y = TAG_MARGIN_MM + digits_h + TAG_MARGIN_MM + max(0.0, (room_h - ch) / 2)
+    return {"w": W, "h": H, "digits": (TAG_MARGIN_MM, TAG_MARGIN_MM, inner_w, digits_h),
+            "code": (x, code_y, cw, ch), "scale": scale}

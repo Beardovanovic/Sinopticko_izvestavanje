@@ -236,6 +236,8 @@ class MainWindow(QMainWindow):
         pmenu = QMenu(self)                                       # v0.42: case code (QR + bar code) on paper
         pmenu.addAction("Štampaj makroskopski opis…", lambda: casecode_ui.print_gross_dialog(self))
         self.a_slip = pmenu.addAction("Štampaj kod slučaja…", lambda: casecode_ui.print_slip_dialog(self))
+        self.a_tag = pmenu.addAction("Štampaj oznaku za fotografiju…",           # v0.59: beside the specimen
+                                     lambda: casecode_ui.print_photo_tag_dialog(self))
         pbtn = self.print_btn = QToolButton(text="Štampa ▾")       # v0.44: tooltip by level in apply_role
         pbtn.setMenu(pmenu)
         pbtn.setPopupMode(QToolButton.InstantPopup)
@@ -270,6 +272,7 @@ class MainWindow(QMainWindow):
         smenu.addAction("Nerazvrstani preparati…", self.show_unassigned_slides)
         smenu.addAction("Štampači laboratorija…", self.show_lab_printers)
         smenu.addAction("Položaj koda na A4…", lambda: casecode_ui.show_position_dialog(self))   # v0.42
+        smenu.addAction("Veličina oznake za fotografiju…", lambda: casecode_ui.show_tag_module_dialog(self))  # v0.59
         self.a_database = smenu.addAction("Baza podataka…", self.show_database)
         self.a_publish = smenu.addAction("Objavi verziju za sve računare…", lambda: update_ui.show_publish(self))  # v0.54
         self.a_users = smenu.addAction("Korisnici…", self.show_users)
@@ -302,7 +305,7 @@ class MainWindow(QMainWindow):
             "reopen": [self.a_reopen], "addendum": [self.a_addendum], "history": [self.a_history],
             "search": [self.a_search], "suggest": [self.a_suggest], "report_view": [self.a_report_btn],
             "copy": [self.a_copy], "export": [self.a_export], "registry": [self.a_registry],
-            "delete": [self.a_delete], "labels": [self.a_labels], "case_code": [self.a_slip],
+            "delete": [self.a_delete], "labels": [self.a_labels], "case_code": [self.a_slip, self.a_tag],
             "print": [self.a_print],
             "lab": [self.a_lab], "lab_board": [self.a_lab_board], "lab_registry": [self.a_lab_registry],
             "settings": [self.a_settings], "users": [self.a_users], "database": [self.a_database, self.a_publish],

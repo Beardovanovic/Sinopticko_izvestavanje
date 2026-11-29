@@ -31,11 +31,13 @@ SLIP_PAD_MM = 3.0            # free space around each code on the sheet of copie
 TEXT_PAD_MM = 3.0            # free space between the code and the text around it
 
 
-def paint_code(p: QPainter, x: float, y: float, dpmm: float, number: str, kind: str = casecode.DEFAULT_KIND
+def paint_code(p: QPainter, x: float, y: float, dpmm: float, number: str, kind: str = casecode.DEFAULT_KIND,
+               scale: float = 1.0, show_number: bool = True, bar_height_mm: float | None = None
                ) -> tuple[float, float]:
     """Draws the code with its top-left corner at (x, y) device pixels (dpmm = device pixels per mm) and the number
     in small letters centred beneath it. Returns the size drawn (device pixels). Modules are whole device pixels,
-    so bars keep their exact widths."""
+    so bars keep their exact widths. v0.59: `scale` makes the same code bigger (photo tag), `show_number` False
+    leaves the small number out (the tag prints it large above the code)."""
     p.save()
     p.setRenderHint(QPainter.Antialiasing, False)
     p.setPen(Qt.NoPen)
@@ -43,7 +45,7 @@ def paint_code(p: QPainter, x: float, y: float, dpmm: float, number: str, kind: 
     x0, y0 = int(x), int(y)
     if kind == "qr":
         qr = qrcode.encode(number)
-        qm = max(1, round(QR_MODULE_MM * dpmm))
+        qm = max(1, round(QR_MODULE_MM * scale * dpmm))
         width = (len(qr) + 2 * QR_QUIET) * qm
         for r, row in enumerate(qr):
             for c, v in enumerate(row):
@@ -52,10 +54,10 @@ def paint_code(p: QPainter, x: float, y: float, dpmm: float, number: str, kind: 
         code_h = width
     else:
         bars = code128.modules(number)
-        bm = max(1, round(BAR_MODULE_MM * dpmm))
+        bm = max(1, round(BAR_MODULE_MM * scale * dpmm))
         width = (len(bars) + 2 * BAR_QUIET) * bm
         bx = x0 + BAR_QUIET * bm
-        code_h = round(BAR_HEIGHT_MM * dpmm)
+        code_h = round((bar_height_mm or BAR_HEIGHT_MM * scale) * dpmm)
         i = 0
         while i < len(bars):                 # one rectangle per bar
             if bars[i]:
@@ -66,6 +68,9 @@ def paint_code(p: QPainter, x: float, y: float, dpmm: float, number: str, kind: 
                 i = j
             else:
                 i += 1
+    if not show_number:
+        p.restore()
+        return width, code_h
     font = QFont("Arial")
     font.setPixelSize(max(1, round(NUMBER_MM * dpmm)))
     p.setFont(font)
@@ -157,6 +162,134 @@ def print_slips(device, number: str, copies: int = 1, cell: tuple[int, int] | No
     finally:
         p.end()
     return pages
+
+
+# ---------------------------------------------------------------- photo tag (v0.59)
+
+def paint_photo_tag(p: QPainter, x: float, y: float, dpmm: float, number: str, kind: str = casecode.DEFAULT_KIND,
+                    size: str = casecode.DEFAULT_TAG, module_mm: float | None = None) -> None:
+    """„Oznaka za fotografiju” with its top-left corner at (x, y) device pixels: the case number in large digits
+    and the case code beneath (casecode.tag_layout). Black on white paper; nothing else is printed."""
+    lay = casecode.tag_layout(number, kind, size, module_mm)
+    black = QColor(0, 0, 0)   # paper
+    p.save()
+    dx, dy, dw, dh = (v * dpmm for v in lay["digits"])
+    font = QFont("Arial")
+    font.setBold(True)
+    font.setPixelSize(max(1, round(dh)))
+    fm = QFontMetricsF(font)
+    if fm.horizontalAdvance(number) > dw:                 # a long number: smaller letters, never cut off
+        font.setPixelSize(max(1, int(font.pixelSize() * dw / fm.horizontalAdvance(number))))
+    p.setFont(font)
+    p.setPen(QPen(black))
+    p.drawText(QRectF(x + dx, y + dy, dw, dh * 1.25), Qt.AlignHCenter | Qt.AlignTop, number)
+    cx, cy, cw, ch = lay["code"]
+    paint_code(p, x + cx * dpmm, y + cy * dpmm, dpmm, number, kind, scale=lay["scale"], show_number=False,
+               bar_height_mm=ch if kind != "qr" else None)
+    p.restore()
+
+
+def render_photo_tag(number: str, kind: str = casecode.DEFAULT_KIND, size: str = casecode.DEFAULT_TAG,
+                     dpmm: float = 12.0, module_mm: float | None = None) -> QImage:
+    """The tag as a picture (preview and tests)."""
+    lay = casecode.tag_layout(number, kind, size, module_mm)
+    img = QImage(round(lay["w"] * dpmm), round(lay["h"] * dpmm), QImage.Format_RGB32)
+    img.fill(QColor(255, 255, 255))   # paper
+    p = QPainter(img)
+    paint_photo_tag(p, 0, 0, dpmm, number, kind, size, module_mm)
+    p.end()
+    return img
+
+
+def print_photo_tags(device, numbers: list[str], kind: str = casecode.DEFAULT_KIND, size: str = casecode.DEFAULT_TAG,
+                     copies: int = 1, module_mm: float | None = None) -> int:
+    """One tag per page (the printer's page set to the tag's size beforehand), `copies` of each number. Returns pages."""
+    d = _dpmm(device)
+    p = QPainter(device)
+    pages = 0
+    try:
+        _paper(p, device)
+        for number in numbers:
+            for _ in range(max(1, copies)):
+                if pages:
+                    device.newPage()
+                paint_photo_tag(p, 0, 0, d, number, kind, size, module_mm)
+                pages += 1
+    finally:
+        p.end()
+    return pages
+
+
+class PhotoTagDialog(QDialog):
+    def __init__(self, numbers: list[str], kind: str, parent=None):
+        super().__init__(parent)
+        self.setWindowTitle("Štampaj oznaku za fotografiju")
+        lay = QVBoxLayout(self)
+        lay.addWidget(QLabel(
+            f"Oznaka sa velikim brojem slučaja i kodom ({casecode.KINDS[kind]}) za <b>{', '.join(numbers)}</b>. "
+            "Stavlja se pored uzorka kada se fotografiše, tako da je broj na fotografiji; Sinoptik ga sam pročita "
+            "i fotografiju razvrsta. Oznaka je papir za jednokratnu upotrebu."))
+        form = QFormLayout()
+        self.size = QComboBox()
+        for key, (label, *_rest) in casecode.TAG_SIZES.items():
+            self.size.addItem(label, key)
+        self.copies = QSpinBox(minimum=1, maximum=20, value=1)
+        form.addRow("Veličina:", self.size)
+        form.addRow("Primeraka po broju:", self.copies)
+        lay.addLayout(form)
+        bb = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
+        bb.button(QDialogButtonBox.Ok).setText("Štampaj…")
+        bb.button(QDialogButtonBox.Cancel).setText("Odustani")
+        bb.accepted.connect(self.accept)
+        bb.rejected.connect(self.reject)
+        lay.addWidget(bb)
+
+
+def tag_numbers(window) -> list[str]:
+    """The numbers to tag: the open case's own (the first of a range, as every case code) and, for a regular case
+    linked to an ex tempore case, that one too (one tag per number)."""
+    out = [n for n in [casecode.content(window.f_case.text())] if n]
+    try:
+        role, other = window.db.et_link(getattr(window, "case_id", None))
+    except Exception:
+        role, other = None, None
+    if role == "main" and other:
+        n = casecode.content(other.get("case_number") or "")
+        if n and n not in out:
+            out.append(n)
+    return out
+
+
+def print_photo_tag_dialog(window) -> None:
+    if not may_print_labels(getattr(window, "user", None)):     # the same rule as every case code and label
+        QMessageBox.warning(window, "Oznaka za fotografiju", LABEL_PRINT_REFUSED)
+        return
+    if not _number_or_warn(window, window.f_case.text()):
+        return
+    numbers = tag_numbers(window)
+    kind, _cell = shared_layout(window.db)
+    d = PhotoTagDialog(numbers, kind, window)
+    if not d.exec():
+        return
+    size = d.size.currentData()
+    try:
+        module = casecode.tag_module(size, window.db.setting(casecode.TAG_MODULE_KEY))
+    except Exception:
+        module = casecode.tag_module(size)
+    from PySide6.QtCore import QSizeF
+    from PySide6.QtGui import QPageLayout, QPageSize
+    from PySide6.QtPrintSupport import QPrintDialog, QPrinter
+    _label, w, h, _own = casecode.TAG_SIZES[size]
+    printer = QPrinter(QPrinter.HighResolution)
+    printer.setPageSize(QPageSize(QSizeF(w, h), QPageSize.Millimeter, "Oznaka za fotografiju",
+                                  QPageSize.ExactMatch))
+    printer.setPageOrientation(QPageLayout.Portrait)
+    dlg = QPrintDialog(printer, window)
+    dlg.setWindowTitle("Štampa oznake za fotografiju")
+    if dlg.exec() != QDialog.Accepted:
+        return
+    print_photo_tags(printer, numbers, kind, size, d.copies.value(), module)
+    window.statusBar().showMessage(f"Oznaka za fotografiju {', '.join(numbers)} je poslata na štampu.", 5000)
 
 
 # ---------------------------------------------------------------- grossing sheet
@@ -393,6 +526,23 @@ class PositionDialog(QDialog):
 def show_position_dialog(window) -> None:
     if window._settings_allowed():
         PositionDialog(window.db, window).exec()
+
+
+def show_tag_module_dialog(window) -> None:
+    """v0.59: how big the code of the photo tag is (the QR module in mm; the bar code follows), for all PCs."""
+    if not window._settings_allowed():
+        return
+    from PySide6.QtWidgets import QInputDialog
+    current = casecode.tag_module(casecode.DEFAULT_TAG, window.db.setting(casecode.TAG_MODULE_KEY))
+    value, ok = QInputDialog.getDouble(
+        window, "Veličina oznake za fotografiju",
+        "Veličina jednog kvadratića QR koda u mm (bar kod: 0,4 od toga).\n"
+        "Veće je lakše pročitati sa fotografije celog uzorka; kod se nikad ne štampa širi od oznake.\n"
+        "Uobičajeno: 1,5 mm (A6), 2 mm (A5), 1 mm (nalepnica).",
+        current, casecode.TAG_MODULE_MIN, casecode.TAG_MODULE_MAX, 1)
+    if ok:
+        window.db.set_setting(casecode.TAG_MODULE_KEY, f"{value:.1f}")
+        window.statusBar().showMessage(f"Oznaka za fotografiju: kvadratić koda {value:.1f} mm.", 5000)
 
 
 # ---------------------------------------------------------------- dialogs (main window)

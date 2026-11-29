@@ -8,6 +8,41 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.59.0 — Fotografije makroskopije se razvrstavaju i bez broja u imenu (2026-11-29)
+
+- **Pored imena fajla i foldera** (to i dalje važi prvo, kao do sada) Sinoptik fotografiju pripisuje slučaju i
+  po drugim tragovima, a svaka fotografija pamti izvor i stanje (razvrstana / predlog / sukob / bez slučaja):
+  - **kod na fotografiji**: štampani kod slučaja (Code 128 ili QR sa lista makroskopije, nova *oznaka za
+    fotografiju*) ili DataMatrix sa nalepnice kalupa bilo gde na snimku, u bilo kom položaju. Čitaju ga zxing-cpp
+    i, samo za DataMatrix kad zxing ništa ne nađe, libdmtx (oba su u prenosivoj verziji). Fotografija sa kodom
+    razvrstava i ostale fotografije istog niza (snimljene jedna za drugom, razmak do 3 min);
+  - **aktivan slučaj**: na računaru sa radnim mestom *Makroskopija* beleži se koji je slučaj otvoren (otvoren ili
+    prvi put sačuvan, bilo koji korisnik), do drugog slučaja, zatvaranja prozora ili 20 min bez unosa na
+    računaru. Fotografija snimljena za to vreme ide tom slučaju – ali samo kad je razlika sata kamere i računara
+    izmerena i stabilna (najmanje 5 fotografija sa poznatim brojem u 14 dana, 90 % se slaže); inače je predlog.
+    Bez podešenih radnih mesta ovo se ne koristi;
+  - **vreme i redosled** (samo predlog): niz bez ikakvog traga između nizova dva poznata broja istog dana, brojevi
+    rastu → predlažu se brojevi između („po vremenu, između 1234/26 i 1236/26”). Ex tempore slučaj otvoren u to
+    vreme (±15 min) predlaže se umesto broja iz niza.
+- **„Fotografije/Sken ▾ → Predlozi fotografija…”**: lista sa sličicom, razlogom i predloženim slučajem; Potvrdi /
+  Promeni… / Odbaci za fotografiju ili ceo niz. Odluka važi odmah na svim računarima i ponovno indeksiranje je ne
+  poništava. Nepotvrđene fotografije se **ne prikazuju u slučaju**. Kad ime kaže jedan broj a kod drugi (*sukob*),
+  fotografija ostaje pod brojem iz imena i stoji u listi dok neko ne izabere. Prava: ko sme da indeksira
+  fotografije (bez novih prava).
+- **Oznaka za fotografiju** („Štampa ▾ → Štampaj oznaku za fotografiju…”, tehničar i administrator, kao kod
+  slučaja): veliki broj slučaja i kod slučaja (isti sadržaj i vrsta koda kao svuda), bez podataka o pacijentu;
+  A6, A5 ili nalepnica 60 × 40 mm; za ex tempore par po jedna za svaki broj. Stavlja se pored uzorka kad se
+  fotografiše (papir za jednokratnu upotrebu). Veličina kvadratića koda: Podešavanja → *Veličina oznake za
+  fotografiju…* (podrazumevano 1,5 mm na A6; pretpostavka: ceo uzorak na kadru širine oko 40 cm sa najmanje
+  4000 tačaka). USB čitač koda otvara slučaj sa oznake isto kao sa lista makroskopije.
+- **Jedno čitanje kodova za ceo program** (`casecode.case_of_code`, `casecode.read_image_codes`): kod slučaja,
+  oznaka za fotografiju i nalepnice kalupa i pločica čitaju se istim funkcijama. Odštampane nalepnice se ne
+  menjaju.
+- **Šema baze 17**: tabele `gross_activity` (aktivan slučaj na makroskopiji) i `photo_assign` (odluke ljudi).
+  Indeks fotografija na računaru dobija kolone za vreme snimanja (EXIF DateTimeOriginal, inače vreme fajla),
+  pročitane kodove i ishod razvrstavanja; kopija indeksa ih nosi drugim računarima. Kodovi se čitaju za
+  fotografije poslednjih 45 dana (do 60 s po prolazu, najnovije prve), stara arhiva se ne čita.
+
 ## v0.57.0 — Sve mere u milimetrima (2026-11-29)
 
 - **Sve dužine se unose i štampaju u mm** (Bojan, 29. nov): 276 polja u 74 protokola koja su bila u cm (najveća
