@@ -8,38 +8,7 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
-## vX.Y.Z — Kartica „Radiologija” u prozoru za izveštavanje (2026-11-29)
-
-- **Nova kartica „Radiologija (n)”** desno u prozoru za izveštavanje, za administratora, patologa i lekara na
-  specijalizaciji (Bojan, 29. nov): **potpisani** BI-RADS izveštaji Centra za imidžing dijagnostiku za ID pacijenta
-  otvorenog slučaja, samo za čitanje – izbor pregleda (metoda, dojka, datum, radiolog, kategorija), uputnice tog
-  izveštaja (biopsija, vremena, hladna ishemija, ko je primio u laboratoriji), šema dojke sa nalazima, tekst
-  izveštaja i dugme **„Kopiraj nalaz radiologa”**. Nacrti radiologa se ne prikazuju; ništa se ovde ne menja.
-- Kartica je na radnim mestima „Patolog” i „Makroskopija”; tehničar i radiolog je ne vide.
-
-## vX.Y.Z — Centar za imidžing dijagnostiku: uputnica za biopsiju, prijem u laboratoriji, praćenje (2026-11-29)
-
-- **Uputnica za biopsiju – patologija** (dugme „Uputnica za biopsiju…”, Ctrl+B, i kartica „Uputnice” u prozoru
-  centra): radiolog (ili administrator) pravi uputnicu za **jedan nalaz** sačuvanog BI-RADS izveštaja. Nalaz,
-  lokalizacija, veličina i kategorija prenose se iz izveštaja; vrsta biopsije (iglena / core, vakuumska, biopsija
-  limfnog čvora, aspiracija tankom iglom, hirurška), navođenje, igla, broj cilindara, kalcifikati na radiografiji
-  uzoraka, klips. **Protokol bira patolog** (šalje se samo predlog; za aspiraciju „Citologija (bez CAP protokola)”).
-- **Broj uputnice IMG-nnnn/gg**, brojanje od 1 svake godine; poništena uputnica zadržava svoj broj.
-- **Vreme uzimanja uzorka i vreme stavljanja u formalin**, sa hladnom ishemijom (do 60 min je u redu, duže je
-  označeno). **Aspiracija tankom iglom** umesto formalina ima broj prolaza, broj razmaza, fiksaciju razmaza, ispirak
-  igle / tečnu citologiju / ćelijski blok i izgled aspirata.
-- **Štampa**: uputnica na A4 sa **bar kodom ID pacijenta (Code 128)** gore desno i **nalepnica za posudu 56 × 30 mm**
-  (bar kod, broj uputnice, strana, nalaz, broj cilindara, vreme); i PDF uputnice. Bez imena pacijenta.
-- **Prijem biopsija** na tabli laboratorije (tehničar i administrator): skenirajte kod pacijenta ili upišite ID (ili
-  broj uputnice), izaberite uputnicu, upišite broj primljenih posuda / cilindara, i **potvrdite svojom lozinkom za
-  prijavu** – zapisuje se ko je i kada primio uzorak. Primljena uputnica se više ne menja.
-- **Praćenje biopsija – samo administrator** (Laboratorija ▾ → „Biopsije iz Centra za imidžing…”): kolone
-  Popunjene – čeka biopsiju / Biopsirane – čeka prijem u laboratoriji / Primljene u laboratoriji (po danu, ili po ID
-  pacijenta / broju uputnice), koraci Popunjeno → Biopsirano → Primljeno u lab. (sledeći koraci se dodaju kasnije),
-  „U formalinu od … · koliko dugo”, poništavanje uputnice i prijema uz razlog, istorija. Radiolozi tablu ne vide.
-- Nove tabele uputnica prave se kada su prvi put potrebne – **bez promene šeme baze** (ostaje 17).
-
-## v0.65.0 — Centar za imidžing dijagnostiku: BI-RADS izveštaj i šema dojke (2026-11-29)
+## v0.65.0 — Centar za imidžing dijagnostiku: BI-RADS izveštaj, šema dojke, uputnica za biopsiju, kartica „Radiologija” (2026-11-29)
 
 - **Novi nivo naloga „Radiolog”** (Bojan, 29. nov): program se otvara samo u prozoru **Centar za imidžing
   dijagnostiku**. Radiolog vidi sve izveštaje centra i nijedan slučaj patologije. Administrator otvara isti prozor
@@ -66,6 +35,38 @@ git switch -c moja-grana origin/release/v0.5
 - **ID pacijenta**: samo cifre, 1 do 999999 – isti broj u patologiji, radiologiji i BirPIS-u; bez imena.
 - Izveštaji su u zajedničkoj bazi u tabelama `imaging_reports` i `imaging_log`, koje se prave pri prvom korišćenju
   (šema baze ostaje 17).
+
+**Uputnica za biopsiju, prijem u laboratoriji, praćenje**
+
+- **Uputnica za biopsiju – patologija** (dugme „Uputnica za biopsiju…”, Ctrl+B, i kartica „Uputnice” u prozoru
+  centra): radiolog (ili administrator) pravi uputnicu za **jedan nalaz** sačuvanog BI-RADS izveštaja. Nalaz,
+  lokalizacija, veličina i kategorija prenose se iz izveštaja; vrsta biopsije (iglena / core, vakuumska, biopsija
+  limfnog čvora, aspiracija tankom iglom, hirurška), navođenje, igla, broj cilindara, kalcifikati na radiografiji
+  uzoraka, klips. **Protokol bira patolog** (šalje se samo predlog; za aspiraciju „Citologija (bez CAP protokola)”).
+- **Broj uputnice IMG-nnnn/gg**, brojanje od 1 svake godine; poništena uputnica zadržava svoj broj.
+- **Vreme uzimanja uzorka i vreme stavljanja u formalin**, sa hladnom ishemijom (do 60 min je u redu, duže je
+  označeno). **Aspiracija tankom iglom** umesto formalina ima broj prolaza, broj razmaza, fiksaciju razmaza, ispirak
+  igle / tečnu citologiju / ćelijski blok i izgled aspirata.
+- **Štampa**: uputnica na A4 sa **bar kodom ID pacijenta (Code 128)** gore desno i **nalepnica za posudu 56 × 30 mm**
+  (bar kod, broj uputnice, strana, nalaz, broj cilindara, vreme); i PDF uputnice. Bez imena pacijenta.
+- **Prijem biopsija** na tabli laboratorije (tehničar i administrator): skenirajte kod pacijenta ili upišite ID (ili
+  broj uputnice), izaberite uputnicu, upišite broj primljenih posuda / cilindara, i **potvrdite svojom lozinkom za
+  prijavu** – zapisuje se ko je i kada primio uzorak. Primljena uputnica se više ne menja.
+- **Praćenje biopsija – samo administrator** (Laboratorija ▾ → „Biopsije iz Centra za imidžing…”): kolone
+  Popunjene – čeka biopsiju / Biopsirane – čeka prijem u laboratoriji / Primljene u laboratoriji (po danu, ili po ID
+  pacijenta / broju uputnice), koraci Popunjeno → Biopsirano → Primljeno u lab. (sledeći koraci se dodaju kasnije),
+  „U formalinu od … · koliko dugo”, poništavanje uputnice i prijema uz razlog, istorija. Radiolozi tablu ne vide.
+
+**Kartica „Radiologija”**
+
+- **Nova kartica „Radiologija (n)”** desno u prozoru za izveštavanje, za administratora, patologa i lekara na
+  specijalizaciji (Bojan, 29. nov): **potpisani** BI-RADS izveštaji Centra za imidžing dijagnostiku za ID pacijenta
+  otvorenog slučaja, samo za čitanje – izbor pregleda (metoda, dojka, datum, radiolog, kategorija), uputnice tog
+  izveštaja (biopsija, vremena, hladna ishemija, ko je primio u laboratoriji), šema dojke sa nalazima, tekst
+  izveštaja i dugme **„Kopiraj nalaz radiologa”**. Nacrti radiologa se ne prikazuju; ništa se ovde ne menja.
+- Kartica je na radnim mestima „Patolog” i „Makroskopija”; tehničar i radiolog je ne vide.
+- Uputnice su u tabelama `imaging_orders` i `imaging_order_log`, koje se takođe prave pri prvom korišćenju – **bez
+  promene šeme baze** (ostaje 17).
 
 ## v0.60.0 — Nalepnice preparata: treće čitanje (GLM-OCR), dva od tri (2026-11-29)
 
