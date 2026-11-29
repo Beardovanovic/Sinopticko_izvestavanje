@@ -54,6 +54,8 @@ jobs:
           python -m pip install --only-binary sqlcipher3-wheels -r "$RUNNER_TEMP/requirements-linux.txt"
           # samo za testove (v0.42): nezavisan čitač QR i Code 128 kodova
           python -m pip install --only-binary :all: zxing-cpp numpy
+          # testovi paralelno na svim jezgrima runner-a (pytest-xdist); samo za CI, nije u prenosivoj verziji
+          python -m pip install pytest-xdist
 
       - name: Šifrovanje dostupno
         run: python -c "from sinoptik import storage; assert storage.cipher_available(), 'sqlcipher3 nije dostupan'; print('sqlcipher3 OK')"
@@ -63,7 +65,9 @@ jobs:
           SINOPTIK_TESSERACT: /usr/bin/tesseract
         run: |
           set +e
-          python -m pytest -q -rs --junitxml=test-results.xml
+          # -n auto: jedan radnik po jezgru; --dist loadfile: svi testovi jednog fajla u istom radniku, istim redom
+          # --max-worker-restart=0: test koji visi (čuvar iz conftest.py posle 600 s gasi radnika) ne pokreće se ponovo
+          python -m pytest -q -rs -n auto --dist loadfile --max-worker-restart=0 --junitxml=test-results.xml
           code=$?
           set -e
           echo "pytest izlazni kod: $code"

@@ -1,5 +1,6 @@
 import faulthandler
 import os
+import sys
 
 import pytest
 
@@ -55,12 +56,38 @@ def _no_idle_lock_left_over():
 
 
 TEST_TIMEOUT_S = int(os.environ.get("SINOPTIK_TEST_TIMEOUT", "600"))
+_watchdog_fd = None      # a copy of the real stderr, taken before any test: pytest captures fd 2 during a test
+
+
+def pytest_configure(config):
+    """The watchdog's stack dump must reach the console, also from a pytest-xdist worker (tests run in
+    parallel in CI): during a test fd 2 is pytest's capture file, which is lost when the process exits."""
+    global _watchdog_fd
+    try:
+        fd = sys.stderr.fileno()
+        if fd == -1:
+            raise ValueError
+    except (AttributeError, ValueError, OSError):     # xdist replaces sys.stderr with a non-file object
+        fd = sys.__stderr__.fileno()
+    _watchdog_fd = os.dup(fd)
+
+
+def pytest_unconfigure(config):
+    global _watchdog_fd
+    if _watchdog_fd is not None:
+        os.close(_watchdog_fd)
+        _watchdog_fd = None
 
 
 @pytest.fixture(autouse=True)
 def _watchdog():
     """v0.59.1: a test that hangs (e.g. a modal dialog nobody closes on Windows) ends the run within
-    TEST_TIMEOUT_S with the stack of every thread printed, instead of holding CI until GitHub's limit."""
-    faulthandler.dump_traceback_later(TEST_TIMEOUT_S, exit=True)
+    TEST_TIMEOUT_S with the stack of every thread printed, instead of holding CI until GitHub's limit.
+    Under pytest-xdist only that worker ends; CI runs with --max-worker-restart=0, so the hung test is not
+    started again and the run fails with it."""
+    if _watchdog_fd is not None:
+        faulthandler.dump_traceback_later(TEST_TIMEOUT_S, exit=True, file=_watchdog_fd)
+    else:
+        faulthandler.dump_traceback_later(TEST_TIMEOUT_S, exit=True)
     yield
     faulthandler.cancel_dump_traceback_later()
