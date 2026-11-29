@@ -15,6 +15,7 @@ from PySide6.QtWidgets import (QDialog, QDialogButtonBox, QFileDialog, QFormLayo
 
 from .. import casenum
 from .. import photos as P
+from . import theme
 
 THUMB = 160
 
@@ -68,6 +69,13 @@ class _Job(QRunnable):
                 self.sig.thumb.emit(self.token, i, img)
 
 
+def set_note(label: QLabel, text: str, warn: bool = False) -> None:
+    label.setText(text)
+    theme.set_tone(label, "alarm" if warn else None)
+    label.setStyleSheet("font-size: 9pt;" if warn else "")
+    label.setVisible(bool(text))
+
+
 class PhotoPanel(QWidget):
     """Shows the photos for one case number. `count_changed(n)` lets the window update the tab title.
     The linked regular case of an ex tempore case also shows the photos filed under the ex tempore number,
@@ -119,11 +127,20 @@ class PhotoPanel(QWidget):
         self.view.itemActivated.connect(self._open_item)
         self.view.itemDoubleClicked.connect(self._open_item)
         lay.addWidget(self.view, 1)
+        self.index_note = QLabel()                # v0.53: whose index this is and from when
+        self.index_note.setWordWrap(True)
+        self.index_note.setObjectName("hint")
+        self.index_note.hide()
+        lay.addWidget(self.index_note)
         self._placeholder = self.style().standardIcon(QStyle.SP_FileIcon)
         self._video = self.style().standardIcon(QStyle.SP_MediaPlay)
         self._show_state()
 
     # ---------------------------------------------------------------- public
+    def set_index_note(self, text: str, warn: bool = False):
+        """v0.53: 'Indeks: GROSSING-PC, 27.11. u 10:42' under the photos ('' hides it)."""
+        set_note(self.index_note, text, warn)
+
     def set_root(self, root: str | None):
         self.root = root or None
         self.reload()

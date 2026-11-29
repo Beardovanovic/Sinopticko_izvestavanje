@@ -221,6 +221,11 @@ class SlidePanel(QWidget):
         self.view.setContextMenuPolicy(Qt.CustomContextMenu)
         self.view.customContextMenuRequested.connect(self._menu)
         lay.addWidget(self.view, 1)
+        self.index_note = QLabel()                # v0.53: whose index this is and from when
+        self.index_note.setWordWrap(True)
+        self.index_note.setObjectName("hint")
+        self.index_note.hide()
+        lay.addWidget(self.index_note)
         self._placeholder = self.style().standardIcon(QStyle.SP_FileIcon)
         self._slides: dict[str, S.Slide] = {}
         self._maybe: set[str] = set()
@@ -241,6 +246,11 @@ class SlidePanel(QWidget):
         dlg = SlidePreviewDialog(sl, self.root, self.viewer, self)
         dlg.show()
         return dlg
+
+    def set_index_note(self, text: str, warn: bool = False):
+        """v0.53: 'Indeks: STORAGE-PC, 27.11. u 10:42' under the slides ('' hides it)."""
+        from .photos import set_note
+        set_note(self.index_note, text, warn)
 
     def set_source(self, index: S.SlideIndex | None, root: str | None):
         self.index, self.root = index, root or None

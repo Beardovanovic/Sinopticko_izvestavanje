@@ -689,8 +689,17 @@ class SlideIndex:
     versions keep reading and writing the shared table as before."""
 
     def __init__(self, conn: sqlite3.Connection, shared: sqlite3.Connection | None = None):
-        self.conn = conn
         self.shared = shared
+        self._setup(conn)
+
+    def reopen(self, conn: sqlite3.Connection) -> None:
+        """v0.53: works on another index file from now on (the copy the indexing computer published was put in
+        place of this computer's file); manual assignments are taken from the shared database again."""
+        self._setup(conn)
+
+    def _setup(self, conn: sqlite3.Connection) -> None:
+        self.conn = conn
+        shared = self.shared
         self._synced = ""
         conn.executescript(SCHEMA)
         cols = {r[1] for r in conn.execute("PRAGMA table_info(slide_index)")}
@@ -707,7 +716,18 @@ class SlideIndex:
             self._normalise_old_rows()
             self._reread_unread()
         if shared is not None:
+            self._shared_table()
             self.sync_manual()
+
+    def _shared_table(self) -> None:
+        """v0.53: the shared table that carries manual assignments between computers, made the way v0.31–v0.40
+        made it when a database never had it (a database started with v0.41 or later); user_version stays."""
+        try:
+            if not self.shared.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'slide_index'"
+                                       ).fetchone():
+                self.shared.executescript(SCHEMA)
+        except sqlite3.Error:
+            pass
 
     # ------------------------------------------------------------ the shared table (v0.41)
     def _fill_from_shared(self) -> None:
