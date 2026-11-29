@@ -84,9 +84,16 @@ jobs:
 
       # Drugo čitanje nalepnica preparata (v0.32.2): Tesseract 5 (UB Mannheim build) za testove i za prenosivu verziju
       - name: Tesseract
+        # Chocolatey ponekad vrati 504 (Gateway Timeout): do tri pokušaja, 30 s razmaka
         run: |
-          choco install tesseract -y --no-progress
-          & "C:\Program Files\Tesseract-OCR\tesseract.exe" --version
+          $exe = "C:\Program Files\Tesseract-OCR\tesseract.exe"
+          foreach ($i in 1..3) {
+            choco install tesseract -y --no-progress
+            if (Test-Path $exe) { break }
+            Write-Host "Tesseract nije instaliran (pokušaj $i), ponovo za 30 s"
+            Start-Sleep -Seconds 30
+          }
+          & $exe --version
 
       - name: Šifrovanje dostupno
         run: python -c "from sinoptik import storage; assert storage.cipher_available(), 'sqlcipher3 nije dostupan'; print('sqlcipher3 OK')"
