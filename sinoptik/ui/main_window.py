@@ -255,6 +255,8 @@ class MainWindow(QMainWindow):
                                 "Broj u zagradi: predlozi lekara na specijalizaciji koji čekaju vašu potvrdu.")
         self.lab_btn.clicked.connect(lambda: self.lab_btn.menu() is None and self.show_lab_orders())
         self.a_lab = tb.addWidget(self.lab_btn)
+        self.a_imaging = act("Imidžing…", self.show_imaging)    # the administrator: Centar za imidžing dijagnostiku
+        self.a_imaging.setToolTip("Centar za imidžing dijagnostiku: BI-RADS izveštaji radiologa")
         self.sep_settings = tb.addSeparator()
         smenu = self.settings_menu = QMenu(self)
         smenu.addAction("Folder sa CAP protokolima (.docx)…", self.choose_cap_folder)
@@ -303,6 +305,7 @@ class MainWindow(QMainWindow):
             "settings": [self.a_settings], "users": [self.a_users], "database": [self.a_database, self.a_publish],
             "dictation_learning": [self.a_dict_learning],
             "indexing": [self.a_index], "workplaces": [self.a_workplaces],                  # v0.52
+            "imaging": [self.a_imaging],
         }
 
     def _build_ui(self):
@@ -1933,6 +1936,10 @@ class MainWindow(QMainWindow):
         self._lab_refresh(reset=not same_case)
 
     def closeEvent(self, e):
+        imaging = getattr(self, "_imaging_win", None)        # an unsaved BI-RADS report of the administrator
+        if imaging is not None and imaging.isVisible() and not imaging.close():
+            e.ignore()
+            return
         if self._locked or self._confirm_discard():
             try:
                 self._drop_lock()
@@ -2076,6 +2083,19 @@ class MainWindow(QMainWindow):
         board.show()
         board.raise_()
         board.activateWindow()
+
+    def show_imaging(self):
+        """The administrator opens the window of the Centar za imidžing dijagnostiku without leaving the reports."""
+        if self.user is not None and not self.user.can("imaging"):
+            return
+        from .imaging_window import ImagingWindow
+        win = getattr(self, "_imaging_win", None)
+        if win is None:
+            win = self._imaging_win = ImagingWindow(self.db, self.user, standalone=False, parent=self)
+        win.refresh_list()
+        win.show()
+        win.raise_()
+        win.activateWindow()
 
     def show_lab_registry(self):
         if not self.can("lab_registry"):

@@ -22,8 +22,8 @@ from datetime import datetime, timedelta, timezone
 
 from . import storage
 
-GROSSING, MAKROSKOP, PATHOLOGIST, LAB, STORAGE, STRONG = (
-    "grossing", "makroskop", "pathologist", "lab", "storage", "strong")
+GROSSING, MAKROSKOP, PATHOLOGIST, LAB, STORAGE, STRONG, IMAGING = (
+    "grossing", "makroskop", "pathologist", "lab", "storage", "strong", "imaging")
 ROLES = {
     GROSSING: "Makroskopija (sto za uzorkovanje)",
     MAKROSKOP: "Makroskop (tabla laboratorije i nalepnice)",
@@ -31,6 +31,7 @@ ROLES = {
     LAB: "Ostali računar laboratorije (samo tabla)",
     STORAGE: "Skladište preparata (indeksira skenove)",
     STRONG: "Jak računar (obuka diktata, model za tekst)",
+    IMAGING: "Imidžing (Centar za imidžing dijagnostiku)",
 }
 ROLE_HINTS = {
     GROSSING: "Diktiranje, fotografije, makroskopski opis, nalepnice i kod slučaja. Ovde je deljeni folder "
@@ -43,6 +44,8 @@ ROLE_HINTS = {
              "niko ne radi za njim (prijavljuje se samo administrator).",
     STRONG: "Obuka diktata (na 14 dana) i model za prepisivanje teksta za računare patologa. Obično niko ne "
             "radi za njim (prijavljuje se samo administrator).",
+    IMAGING: "Računar radiologa: BI-RADS izveštaji centra (jedan izveštaj za jednu dojku) sa šemom dojke. Ovde se "
+             "prijavljuje samo radiolog.",
 }
 NO_ROLE_LABEL = "— bez uloge (sve kao do sada) —"
 
@@ -63,6 +66,7 @@ ROLE_OPTIONS: dict[str, frozenset[str]] = {
     LAB: frozenset({"lab_board", "lab_devices", "lab_stainer", "lab_staining"}),
     STORAGE: frozenset(),
     STRONG: frozenset(),
+    IMAGING: frozenset({"imaging"}),
 }
 NOWHERE: frozenset[str] = frozenset()      # options no workplace role offers (only a PC without a role)
 
@@ -74,6 +78,7 @@ _WORKS_HERE = {
     LAB: {"technician"},
     STORAGE: set(),
     STRONG: set(),
+    IMAGING: {"radiologist"},
 }
 
 ONLINE_SECONDS = 180          # a PC that wrote its row within this time counts as running
@@ -229,7 +234,7 @@ def refusal(user) -> str | None:
     role = current_role()
     if role is None or user is None or _admin(user):
         return None
-    if user.role in _WORKS_HERE[role] or user.role not in ("pathologist", "resident", "technician"):
+    if user.role in _WORKS_HERE[role] or user.role not in ("pathologist", "resident", "technician", "radiologist"):
         return None
     where = ", ".join(ROLES[r].split(" (")[0] for r, levels in _WORKS_HERE.items() if user.role in levels)
     return (f"Ovaj računar ({storage.hostname()}) je radno mesto „{ROLES[role]}” i za vaš nivo naloga ovde nema "

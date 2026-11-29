@@ -65,6 +65,11 @@ TOKENS: dict[str, dict[str, str]] = {
         "diff_missing_text": "#aa0000", "diff_extra_bg": "#ffee99", "diff_extra_text": "#7a4c00",
         # A4 position picker: what is drawn around the paper
         "ruler_text": "#5a5a5a",
+        # breast diagram of the imaging centre (ui/breast_map.py) and its markers, coloured by the BI-RADS category
+        "map_skin": "#fbf3ee", "map_line": "#7a6a62", "map_grid": "#b7aaa2", "map_areola": "#d9a88f",
+        "map_node": "#e9eef5", "map_node_line": "#6d86a8", "map_select": "#1f5fbf",
+        "mk_benign": "#1e7b34", "mk_probably": "#8a6a00", "mk_suspicious": "#b04a06", "mk_malignant": "#b3261e",
+        "mk_known": "#6a3fa0", "mk_none": "#5f6b78", "mk_text": "#ffffff",
     },
     DARK: {
         "window": "#1f2227", "base": "#2a2e35", "alt_base": "#30343c", "button": "#353a42",
@@ -96,6 +101,10 @@ TOKENS: dict[str, dict[str, str]] = {
         "diff_wrong_bg": "#4a2224", "diff_wrong_text": "#ffb4ad", "diff_right_text": "#74d391",
         "diff_missing_text": "#ff8f86", "diff_extra_bg": "#463b12", "diff_extra_text": "#f5d670",
         "ruler_text": "#a3adb9",
+        "map_skin": "#3a312d", "map_line": "#cdb9ae", "map_grid": "#7c6e67", "map_areola": "#8a5a48",
+        "map_node": "#24364d", "map_node_line": "#86a8d6", "map_select": "#86b6ff",
+        "mk_benign": "#4cb866", "mk_probably": "#d1a52a", "mk_suspicious": "#ee8a42", "mk_malignant": "#f0726a",
+        "mk_known": "#b591ee", "mk_none": "#a3adb9", "mk_text": "#111111",
     },
 }
 
@@ -114,12 +123,14 @@ PAIRS = (  # (text, background) pairs that appear together outside the general s
     ("text", "mic_bg"), ("mic_rec_text", "mic_rec_bg"),
     ("diff_wrong_text", "diff_wrong_bg"), ("diff_extra_text", "diff_extra_bg"),
     ("diff_right_text", "base"), ("diff_missing_text", "base"),
-) + tuple((t, f"card{s}_bg") for s in ("", "_ordered", "_working", "_sent", "_done", "_impossible")
+    ("text", "map_skin"), ("muted", "map_skin"), ("text_soft", "map_node"),
+) + tuple(("mk_text", f"mk_{k}") for k in ("benign", "probably", "suspicious", "malignant", "known", "none")) + tuple((t, f"card{s}_bg") for s in ("", "_ordered", "_working", "_sent", "_done", "_impossible")
           for t in ("text", "text_soft", "card_tag", "expired", "accent"))
 VISIBLE_ONLY = (("disabled", "window"), ("disabled", "base"), ("mic_off_text", "mic_off_bg"),
                 ("excluded", "window"), ("excluded", "group_bg"))  # dimmed on purpose: visible (3:1), not AA
 EDGES = (("border", "window"), ("missing_border", "missing_bg"), ("strip_border", "strip_bg"),
-         ("mic_border", "mic_bg"), ("mic_rec_border", "mic_rec_bg"))
+         ("mic_border", "mic_bg"), ("mic_rec_border", "mic_rec_bg"), ("map_line", "map_skin"),
+         ("map_line", "base"), ("map_node_line", "map_node"), ("map_select", "map_skin"))
 
 
 # ------------------------------------------------------------------------------------------------ state
@@ -278,6 +289,14 @@ QToolButton#micButton { padding: 4px 10px; border: 1px solid {mic_border}; borde
 QToolButton#micButton:disabled { border-color: {mic_off_border}; background: {mic_off_bg}; color: {mic_off_text}; }
 QToolButton#micButton[recording="true"] { border-color: {mic_rec_border}; background: {mic_rec_bg};
                                           color: {mic_rec_text}; }
+
+/* imaging centre (imaging_window): the BI-RADS category of a finding and of the report */
+QLabel#biradsBadge { border-radius: 4px; padding: 2px 8px; font-weight: 600; color: {mk_text}; background: {mk_none}; }
+QLabel#biradsBadge[cat="benign"] { background: {mk_benign}; }
+QLabel#biradsBadge[cat="probably"] { background: {mk_probably}; }
+QLabel#biradsBadge[cat="suspicious"] { background: {mk_suspicious}; }
+QLabel#biradsBadge[cat="malignant"] { background: {mk_malignant}; }
+QLabel#biradsBadge[cat="known"] { background: {mk_known}; }
 
 /* meanings for single labels: set_tone(widget, "ok" | "warn" | …) */
 """

@@ -42,14 +42,16 @@ def _retired(db, name="citac"):
 # ---------------------------------------------------------------- rules (no Qt)
 def test_levels_and_permissions(protocols, tmp_path):
     assert ROLES == {"admin": "Administrator", "pathologist": "Patolog", "resident": "Lekar na specijalizaciji",
-                     "technician": "Laboratorijski tehničar"}                   # the fourth level: v0.34
+                     "technician": "Laboratorijski tehničar",                   # the fourth level: v0.34
+                     "radiologist": "Radiolog"}                                 # Centar za imidžing dijagnostiku
     db = CaseDB(tmp_path / "r.db", protocols)
     admin, pat, _pat2, rez = _users(db)
     # the administrator: everything (he orders from the laboratory directly, so he has nothing to propose)
     # (v0.43: the technician's limits and the cases he leaves without a pathologist are not the administrator's
     # – he sees every case anyway)
     assert all(admin.can(a) for a in PERMISSIONS
-               if a not in ("reopen_own", "lab_propose", "gross_only", "gross_any_case", "see_unassigned"))
+               if a not in ("reopen_own", "lab_propose", "gross_only", "gross_any_case", "see_unassigned",
+                            "imaging_reopen_own"))
     can = {a for a in PERMISSIONS if pat.can(a)}
     assert can == {"read", "edit", "finalize", "reopen_own", "delete", "export", "lab_order", "gross",
                    "see_unassigned", "print"}
@@ -491,6 +493,6 @@ def test_account_with_a_retired_level(windows, protocols, tmp_path, qapp):
     assert w.case_list.count() == 0 and not w.a_new.isEnabled() and not w.a_save.isEnabled()
     assert "ukinut" in w.banner.text()
     d = UserEditDialog(db.users, old)
-    assert d.role.count() == 5 and d.role.currentData() == "readonly"       # the four levels and his retired one
-    assert UserEditDialog(db.users, pat).role.count() == 4 and UserEditDialog(db.users).role.count() == 4
+    assert d.role.count() == 6 and d.role.currentData() == "readonly"       # the five levels and his retired one
+    assert UserEditDialog(db.users, pat).role.count() == 5 and UserEditDialog(db.users).role.count() == 5
     assert auth.RETIRED_ROLES["readonly"] in d.role.currentText()
