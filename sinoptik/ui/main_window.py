@@ -250,6 +250,7 @@ class MainWindow(QMainWindow):
         lmenu.addAction("Narudžbenice…", self.show_lab_orders)
         self.a_lab_board = lmenu.addAction("Tabla laboratorije…", self.show_lab_board)
         self.a_lab_registry = lmenu.addAction("Evidencija laboratorije (Excel)…", self.show_lab_registry)
+        self.a_imaging_board = lmenu.addAction("Biopsije iz Centra za imidžing…", self.show_imaging_board)
         self.lab_btn = QToolButton(text="Laboratorija")
         self.lab_btn.setToolTip("Narudžbenice za dodatnu obradu materijala i njihovo stanje u laboratoriji.\n"
                                 "Broj u zagradi: predlozi lekara na specijalizaciji koji čekaju vašu potvrdu.")
@@ -305,7 +306,7 @@ class MainWindow(QMainWindow):
             "settings": [self.a_settings], "users": [self.a_users], "database": [self.a_database, self.a_publish],
             "dictation_learning": [self.a_dict_learning],
             "indexing": [self.a_index], "workplaces": [self.a_workplaces],                  # v0.52
-            "imaging": [self.a_imaging],
+            "imaging": [self.a_imaging], "imaging_board": [self.a_imaging_board],
         }
 
     def _build_ui(self):
@@ -2096,6 +2097,19 @@ class MainWindow(QMainWindow):
         win.show()
         win.raise_()
         win.activateWindow()
+
+    def show_imaging_board(self):
+        """The Administrator's board of the biopsies ordered by the Centar za imidžing dijagnostiku."""
+        if self.user is not None and not self.user.can("imaging_board"):
+            return
+        from .imaging_orders import ImagingBoard
+        board = getattr(self, "_imaging_board", None)
+        if board is None:
+            board = self._imaging_board = ImagingBoard(self.db, self.user, parent=self)
+        board.reload(force=True)
+        board.show()
+        board.raise_()
+        board.activateWindow()
 
     def show_lab_registry(self):
         if not self.can("lab_registry"):

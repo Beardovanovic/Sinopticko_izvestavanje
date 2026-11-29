@@ -577,6 +577,9 @@ class ImagingWindow(QMainWindow):
                             tip=f"Potpisan izveštaj menja radiolog koji ga je potpisao (do {I.REOPEN_DAYS} dana) ili "
                                 "administrator, uz razlog")
         tb.addSeparator()
+        self.a_order = act("Uputnica za biopsiju…", lambda: self.new_order(), "Ctrl+B",
+                           tip="Uputnica patologiji za biopsiju ili citologiju izabranog nalaza (IMG-broj, bar kod "
+                               "ID pacijenta na uputnici i nalepnici za posudu)")
         pmenu = QMenu(self)
         pmenu.addAction("Štampaj izveštaj…", self.print_report)
         pmenu.addAction("Sačuvaj izveštaj kao PDF…", self.save_pdf)
@@ -639,6 +642,7 @@ class ImagingWindow(QMainWindow):
         self.missing_list.itemActivated.connect(self._missing_clicked)
         self.missing_list.itemClicked.connect(self._missing_clicked)
         self.tabs.addTab(self.missing_list, "Nedostaje")
+        self.tabs.addTab(self._build_orders_panel(), "Uputnice")
         self.tabs.setMaximumWidth(560)
         split.addWidget(self.tabs)
         split.setSizes([220, 1060, 500])
@@ -646,6 +650,40 @@ class ImagingWindow(QMainWindow):
         self.setCentralWidget(split)
         self.status_label = QLabel()
         self.statusBar().addWidget(self.status_label, 1)
+
+    def _build_orders_panel(self) -> QWidget:
+        """The biopsy orders of this report (imaging_orders): open one, print the order or the container sticker."""
+        w = QWidget()
+        v = QVBoxLayout(w)
+        v.setContentsMargins(4, 4, 4, 4)
+        self.orders_list = QListWidget()
+        self.orders_list.setWordWrap(True)
+        self.orders_list.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self.orders_list.itemActivated.connect(lambda it: self.open_order(it.data(Qt.UserRole)))
+        self.orders_list.itemDoubleClicked.connect(lambda it: self.open_order(it.data(Qt.UserRole)))
+        v.addWidget(self.orders_list, 1)
+        row = QHBoxLayout()
+        self.order_new_btn = QPushButton("Nova uputnica…")
+        self.order_new_btn.clicked.connect(lambda: self.new_order())
+        self.order_open_btn = QPushButton("Otvori")
+        self.order_open_btn.clicked.connect(lambda: self.open_order(self._current_order()))
+        omenu = QMenu(self)
+        omenu.addAction("Štampaj uputnicu…", lambda: self._print_order("order"))
+        omenu.addAction("Štampaj nalepnicu za posudu…", lambda: self._print_order("label"))
+        omenu.addAction("Sačuvaj uputnicu kao PDF…", lambda: self._print_order("pdf"))
+        self.order_print_btn = QToolButton(text="Štampa ▾")
+        self.order_print_btn.setMenu(omenu)
+        self.order_print_btn.setPopupMode(QToolButton.InstantPopup)
+        for b in (self.order_new_btn, self.order_open_btn, self.order_print_btn):
+            row.addWidget(b)
+        row.addStretch(1)
+        v.addLayout(row)
+        hint = QLabel("Jedna uputnica je jedan nalaz. Praćenje (biopsirano, primljeno u laboratoriji) vidi "
+                      "administrator.")
+        hint.setObjectName("hint")
+        hint.setWordWrap(True)
+        v.addWidget(hint)
+        return w
 
     def _build_header(self) -> QWidget:
         w = QWidget()
@@ -862,6 +900,7 @@ class ImagingWindow(QMainWindow):
         self._apply_status()
         self._refresh()
         self.refresh_list()
+        self.refresh_orders()
 
     def _build_form(self, modality: str):
         form = ReportForm(modality)
@@ -974,6 +1013,8 @@ class ImagingWindow(QMainWindow):
         self.a_reopen.setVisible(final)
         self.a_reopen.setEnabled(final and I.may_reopen(self.user, r))
         self.a_pair.setEnabled(edit or bool(r.get("pair_id")))
+        self.a_order.setEnabled(edit)
+        self.order_new_btn.setEnabled(edit)
         self.place_btn.setEnabled(edit and not final)
         if final:
             when = r.get("finalized_at") or ""
@@ -1175,6 +1216,80 @@ class ImagingWindow(QMainWindow):
             QMessageBox.information(self, "Izveštaj za drugu dojku", DB_AWAY)
             return
         self.load(other)
+
+    # ---------------------------------------------------------------- biopsy orders
+    def _order_store(self):
+        from .. import imaging_orders as O
+        return O.OrderStore(self.db.conn)
+
+    def refresh_orders(self):
+        from .. import imaging_orders as O
+        self.orders_list.clear()
+        rid = self.report.get("id")
+        try:
+            orders = self._order_store().of_report(rid) if rid is not None else []
+        except storage.Errors:
+            orders = []
+        for o in orders:
+            it = QListWidgetItem(f"{o['number']} · {o.get('finding') or ''} · {O.STAGES[o['stage']]}")
+            it.setData(Qt.UserRole, o)
+            if o["stage"] == "cancelled":
+                theme.set_item_tone(it, "muted")
+            self.orders_list.addItem(it)
+        if orders:
+            self.orders_list.setCurrentRow(len(orders) - 1)
+        if not orders:
+            it = QListWidgetItem("Nema uputnica za ovaj izveštaj." if rid is not None else
+                                 "Uputnica se pravi iz sačuvanog izveštaja.")
+            it.setFlags(Qt.NoItemFlags)
+            self.orders_list.addItem(it)
+        live = [o for o in orders if o["stage"] != "cancelled"]
+        self.tabs.setTabText(3, f"Uputnice ({len(live)})" if live else "Uputnice")
+        self.order_open_btn.setEnabled(bool(orders))
+        self.order_print_btn.setEnabled(bool(orders))
+
+    def _current_order(self) -> dict | None:
+        it = self.orders_list.currentItem()
+        return it.data(Qt.UserRole) if it is not None else None
+
+    def new_order(self) -> bool:
+        """„Uputnica za biopsiju…” of the selected finding (the report is saved first)."""
+        from .imaging_orders import OrderDialog
+        if not I.may_edit(self.user) or self._locked:
+            return False
+        if not (self.collect().get("findings") or []):
+            QMessageBox.information(self, "Uputnica za biopsiju", "Uputnica se pravi za nalaz iz izveštaja: prvo "
+                                    "dodajte nalaz (5. Nalazi).")
+            return False
+        if (self.dirty or self.report.get("id") is None) and self.report.get("status") != "final":
+            if not self.save():
+                return False
+        d = OrderDialog(self.db, self.user, self.report, None, self.selected, parent=self)
+        d.exec()
+        self.refresh_orders()
+        if d.saved:
+            self.tabs.setCurrentIndex(3)
+            self.statusBar().showMessage(f"Uputnica {d.order.get('number')} je sačuvana.", 5000)
+        return d.saved
+
+    def open_order(self, order: dict | None):
+        from .imaging_orders import OrderDialog
+        if not order:
+            return
+        fresh = self._order_store().get(order["id"]) or order
+        report = self.store.get(fresh["report_id"]) or self.report
+        OrderDialog(self.db, self.user, report, fresh, parent=self).exec()
+        self.refresh_orders()
+
+    def _print_order(self, what: str):
+        from . import imaging_orders as OU
+        o = self._current_order()
+        if not o:
+            return
+        o = self._order_store().get(o["id"]) or o
+        names = self._names()
+        {"order": lambda: OU.print_order(self, o, names), "label": lambda: OU.print_label(self, o),
+         "pdf": lambda: OU.save_order_pdf(self, o, names)}[what]()
 
     def _html(self) -> str:
         return I.report_html(self.collect(), self._names())

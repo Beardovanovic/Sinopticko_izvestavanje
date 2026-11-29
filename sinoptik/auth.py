@@ -91,6 +91,10 @@ PERMISSIONS = {
     "imaging": {"admin", "radiologist"},
     "imaging_reopen": {"admin"},               # changes a signed BI-RADS report at any time
     "imaging_reopen_own": {"radiologist"},     # own signature, up to REOPEN_DAYS days (may_reopen)
+    # biopsy orders of the centre (imaging_orders.py): written and printed with „imaging”; the laboratory accepts
+    # the sample (the technician's own password); the tracking board is the Administrator's only (Bojan, 29 Nov)
+    "imaging_receive": {"admin", "technician"},
+    "imaging_board": {"admin"},
 }
 PRINT_REFUSED = "Lekar na specijalizaciji ne štampa. Štampa patolog (ili tehničar, administrator)."
 # What each level sees (v0.45): an option of the windows -> the permissions of which any one lets the user use it.
@@ -148,6 +152,8 @@ UI_OPTIONS = {
     "lab_grossing": ("gross",),               # „Makroskopija…” on the technician's board
     "workplaces": ("manage",),                # Podešavanja → „Radna mesta računara…”
     "imaging": ("imaging",),                  # „Imidžing…”: the window of the Centar za imidžing dijagnostiku
+    "imaging_receive": ("imaging_receive",),  # „Prijem biopsija…” on the laboratory board
+    "imaging_board": ("imaging_board",),      # Laboratorija ▾ → „Biopsije iz Centra za imidžing…” (Administrator)
 }
 
 

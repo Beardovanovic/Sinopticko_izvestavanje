@@ -8,6 +8,28 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## vX.Y.Z — Centar za imidžing dijagnostiku: uputnica za biopsiju, prijem u laboratoriji, praćenje (2026-11-29)
+
+- **Uputnica za biopsiju – patologija** (dugme „Uputnica za biopsiju…”, Ctrl+B, i kartica „Uputnice” u prozoru
+  centra): radiolog (ili administrator) pravi uputnicu za **jedan nalaz** sačuvanog BI-RADS izveštaja. Nalaz,
+  lokalizacija, veličina i kategorija prenose se iz izveštaja; vrsta biopsije (iglena / core, vakuumska, biopsija
+  limfnog čvora, aspiracija tankom iglom, hirurška), navođenje, igla, broj cilindara, kalcifikati na radiografiji
+  uzoraka, klips. **Protokol bira patolog** (šalje se samo predlog; za aspiraciju „Citologija (bez CAP protokola)”).
+- **Broj uputnice IMG-nnnn/gg**, brojanje od 1 svake godine; poništena uputnica zadržava svoj broj.
+- **Vreme uzimanja uzorka i vreme stavljanja u formalin**, sa hladnom ishemijom (do 60 min je u redu, duže je
+  označeno). **Aspiracija tankom iglom** umesto formalina ima broj prolaza, broj razmaza, fiksaciju razmaza, ispirak
+  igle / tečnu citologiju / ćelijski blok i izgled aspirata.
+- **Štampa**: uputnica na A4 sa **bar kodom ID pacijenta (Code 128)** gore desno i **nalepnica za posudu 56 × 30 mm**
+  (bar kod, broj uputnice, strana, nalaz, broj cilindara, vreme); i PDF uputnice. Bez imena pacijenta.
+- **Prijem biopsija** na tabli laboratorije (tehničar i administrator): skenirajte kod pacijenta ili upišite ID (ili
+  broj uputnice), izaberite uputnicu, upišite broj primljenih posuda / cilindara, i **potvrdite svojom lozinkom za
+  prijavu** – zapisuje se ko je i kada primio uzorak. Primljena uputnica se više ne menja.
+- **Praćenje biopsija – samo administrator** (Laboratorija ▾ → „Biopsije iz Centra za imidžing…”): kolone
+  Popunjene – čeka biopsiju / Biopsirane – čeka prijem u laboratoriji / Primljene u laboratoriji (po danu, ili po ID
+  pacijenta / broju uputnice), koraci Popunjeno → Biopsirano → Primljeno u lab. (sledeći koraci se dodaju kasnije),
+  „U formalinu od … · koliko dugo”, poništavanje uputnice i prijema uz razlog, istorija. Radiolozi tablu ne vide.
+- Nove tabele uputnica prave se kada su prvi put potrebne – **bez promene šeme baze** (ostaje 17).
+
 ## v0.65.0 — Centar za imidžing dijagnostiku: BI-RADS izveštaj i šema dojke (2026-11-29)
 
 - **Novi nivo naloga „Radiolog”** (Bojan, 29. nov): program se otvara samo u prozoru **Centar za imidžing

@@ -58,12 +58,13 @@ ROLE_OPTIONS: dict[str, frozenset[str]] = {
         "new_case", "save", "wording", "wording_model", "dictation", "dictation_train", "frozen",
         "et_second_number", "labels", "case_code", "print", "photos", "indexing", "lab_grossing"}),
     MAKROSKOP: frozenset({
-        "lab_board", "lab_devices", "lab_stainer", "lab_staining", "lab_grossing", "labels", "case_code", "print"}),
+        "lab_board", "lab_devices", "lab_stainer", "lab_staining", "lab_grossing", "labels", "case_code", "print",
+        "imaging_receive"}),
     PATHOLOGIST: frozenset({
         "new_case", "save", "finalize", "reopen", "addendum", "history", "suggest", "wording", "wording_model",
         "report_view", "frozen", "et_second_number", "copy", "export", "delete", "print", "lab", "lab_blocks",
         "lab_confirm", "ihc_results", "photos", "slides", "indexing"}),
-    LAB: frozenset({"lab_board", "lab_devices", "lab_stainer", "lab_staining"}),
+    LAB: frozenset({"lab_board", "lab_devices", "lab_stainer", "lab_staining", "imaging_receive"}),
     STORAGE: frozenset(),
     STRONG: frozenset(),
     IMAGING: frozenset({"imaging"}),

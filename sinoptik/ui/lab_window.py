@@ -1616,6 +1616,9 @@ class LabWindow(QMainWindow):
                            tip="Broj slučaja i makroskopski opis (sa diktiranjem i fotografijama), štampa koda "
                                "slučaja – za ostalo slučaj otvara patolog")
         self.a_gross.setVisible(self.standalone)       # v0.43: the technician's own board only
+        self.a_biopsies = act("Prijem biopsija…", self.show_biopsy_receipt,
+                              tip="Biopsije i citologija iz Centra za imidžing dijagnostiku: skenirajte kod pacijenta, "
+                                  "potvrdite prijem svojom lozinkom")
         self.a_refresh = act("Osveži", lambda: self.reload(force=True), "F5")
         spacer = QWidget()
         spacer.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
@@ -1714,6 +1717,7 @@ class LabWindow(QMainWindow):
         self.a_antibodies.setVisible(catalog and "imuno" in labs)
         self.a_sendouts.setVisible(catalog and bool(labs))
         self.a_devices.setVisible(ui_visible(user, "lab_devices") and bool(labs))
+        self.a_biopsies.setVisible(ui_visible(user, "imaging_receive"))
         if user is not None:
             self.user_btn.setText(f"{user.display} · {user.level_label} ▾")
         self.a_gross.setVisible(self.standalone and user is not None and ui_visible(user, "lab_grossing"))
@@ -1725,6 +1729,13 @@ class LabWindow(QMainWindow):
         self.last_activity = datetime.now()
         self._title()
         self.reload(force=True)
+
+    def show_biopsy_receipt(self):
+        """„Prijem biopsija…”: samples from the Centar za imidžing dijagnostiku (ui/imaging_orders.py)."""
+        if not self.can_act:
+            return
+        from .imaging_orders import show_receive
+        show_receive(self, self.db, self.user)
 
     def _title(self):
         self.setWindowTitle("Sinoptik – Laboratorija"
