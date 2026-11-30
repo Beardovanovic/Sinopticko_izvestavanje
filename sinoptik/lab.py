@@ -12,6 +12,11 @@ addressed to sees its card. An order is one analysis on one case. Its life: (pro
 Every change of state is a conditional UPDATE (… WHERE status = the state the user saw), so two technicians
 pressing „Preuzmi” at the same moment cannot both take the card; who did what and when is kept in lab_log.
 
+Orders from a paper Uputnica (v0.60.1): a doctor who orders by hand on the paper form leaves the order to the
+laboratory, and its technician enters it on the board („Nova narudžbenica sa uputnice…”, permission lab_paper).
+Such an order is an ordinary order from then on; the technician who entered it is ordered_by, the doctor named on
+the paper is the pathologist on the card, and a lab_log row (PAPER_ACTION) keeps the fact with who entered it.
+
 Send-outs (v0.38): material that goes to a laboratory outside the hospital is the analysis „Spoljna laboratorija”
 (kind sendout) that both laboratories have. Its card takes the same three columns with its own two steps:
 „Poslato” (ordered → working, with the day it left and where to) and „Rezultat stigao” (working → done, with the
@@ -329,6 +334,21 @@ def expired_notice(expired) -> str:
             "laboratorija će videti oznaku.")
 
 
+PAPER_ACTION = "sa uputnice"     # the lab_log row of an order entered by the laboratory from a paper Uputnica (v0.60.1);
+                                 # detail: {"doctor": the name on the paper, "doctor_user": username or null}
+
+
+def paper_line(order) -> str:
+    """„Sa uputnice (dr Petar Petrović) · upisala laboratorija: Mara Marković, 29.11.2026. 21:05”; empty for an
+    order a doctor sent from Sinoptik."""
+    p = order.get("paper")
+    if not p:
+        return ""
+    doctor = p.get("doctor") or order.get("pathologist") or ""
+    return ("Sa uputnice" + (f" ({doctor})" if doctor else "")
+            + f" · upisala laboratorija: {p.get('by') or '?'}" + (f", {fmt_dt(p['at'])}" if p.get("at") else ""))
+
+
 def stock_text(antibody, today_: str | None = None) -> str:
     """The state as the laboratory's list writes it."""
     if not antibody.get("active", 1):
@@ -635,6 +655,8 @@ def order_html(order) -> str:
     who = e(order.get("ordered_name") or "")
     if order.get("proposed_name"):
         who += f" (predložio: {e(order['proposed_name'])})"
+    if order.get("paper"):                          # v0.60.1: the doctor ordered on paper, the laboratory entered it
+        rows.append(("Uputnica", f"<b>{e(paper_line(order))}</b>"))
     rows.append(("Naručeno", f"{fmt_dt(order.get('ordered_at'))}{' · ' + who if who else ''}"))
     body = "".join(f"<tr><td width='24%' valign='top'>{k}:</td><td valign='top'>{v}</td></tr>" for k, v in rows)
     blank = "_" * 26
@@ -658,6 +680,9 @@ def may_cancel(user, order) -> bool:
         return False
     if user is None or user.role == "admin":
         return True
+    if order.get("paper") and order["status"] == "ordered" and user.can("lab_paper") \
+            and user.username == order.get("ordered_by"):
+        return True                                 # v0.60.1: the technician took the paper order wrongly
     if order["status"] == "proposed":
         return user.username == order.get("proposed_by") or user.can("lab_order")
     return user.can("lab_order") and user.username in (order.get("ordered_by"), order.get("pathologist_user"))
@@ -1396,17 +1421,30 @@ class Lab:
     def create_many(self, *, case_number: str, service_id: int, user, parts, case_id: int | None = None,
                     patient_id: str = "", organ: str = "", pathologist: str = "", pathologist_user: str | None = None,
                     levels=None, reserve: str = "", proposed: bool = False,
-                    dest: str = "", material: str = "", request: str = "") -> list[int]:
+                    dest: str = "", material: str = "", request: str = "", paper: bool = False) -> list[int]:
         """create() for one or more blocks (v0.56, „Dodaj kalup”): parts = [(block, antibodies), …]. Each block
         becomes an order of its own – its own card, paper order, stainer, ticks and rows in the report – and all
-        of them are written together or none is. Returns their ids in the order of the parts."""
-        self._need(user, "lab_propose" if proposed else "lab_order")
+        of them are written together or none is. Returns their ids in the order of the parts.
+
+        paper=True (v0.60.1): the laboratory enters an order a doctor wrote on a paper Uputnica – `pathologist` is
+        the doctor named on the paper (required), `pathologist_user` his account when he has one. Only for an
+        analysis of the user's own laboratory; never a proposal."""
+        if paper:
+            self._need(user, "lab_paper")
+            proposed = False
+            pathologist = _line(pathologist, "Lekar koji je naručio")
+            if not pathologist:
+                raise LabError("Upišite lekara koji je naručio na uputnici.")
+        else:
+            self._need(user, "lab_propose" if proposed else "lab_order")
         case_number = (case_number or "").strip()
         if not case_number:
             raise LabError("Slučaj nema broj (PH broj).")
         s = self.service(service_id)
         if s is None or not s["active"]:
             raise LabError("Ova analiza više nije u ponudi laboratorije.")
+        if paper and user is not None and s["lab"] not in user_labs(user):
+            raise LabError(f"Narudžbenicu sa uputnice upisuje {LABS.get(s['lab'], s['lab'])}.")
         checked = self._parts(s, parts, levels, reserve)
         sendout = self._sendout(s, dest, material, request)
         now = _now()
@@ -1427,6 +1465,9 @@ class Lab:
                      *sendout))
                 self._write_antibodies(cur.lastrowid, picked)
                 self._log(cur.lastrowid, "predloženo" if proposed else "naručeno", user)
+                if paper:
+                    self._log(cur.lastrowid, PAPER_ACTION, user, json.dumps(
+                        {"doctor": pathologist, "doctor_user": pathologist_user}, ensure_ascii=False))
                 if not proposed:                     # a proposal is judged again on the day it is confirmed
                     self._log_expired(cur.lastrowid, picked, user)
                 ids.append(cur.lastrowid)
@@ -1819,19 +1860,27 @@ class Lab:
                         f" ({','.join('?' * len(part))}) ORDER BY order_id, n", part):
                     abs_.setdefault(a["order_id"], []).append(dict(a))
             expired: dict[int, list] = {}
+            paper: dict[int, dict] = {}
             for i in range(0, len(ids), 500):
                 part = ids[i:i + 500]
                 for e in self.conn.execute(
-                        "SELECT order_id, detail FROM lab_log WHERE action=? AND order_id IN"
-                        f" ({','.join('?' * len(part))}) ORDER BY id", (EXPIRED_ACTION, *part)):
+                        "SELECT order_id, action, detail, name, at FROM lab_log WHERE action IN (?, ?) AND order_id IN"
+                        f" ({','.join('?' * len(part))}) ORDER BY id", (EXPIRED_ACTION, PAPER_ACTION, *part)):
                     try:
-                        expired[e["order_id"]] = [list(x) for x in json.loads(e["detail"] or "[]")]
-                    except (ValueError, TypeError):
+                        if e["action"] == PAPER_ACTION:
+                            d = json.loads(e["detail"] or "{}")
+                            paper[e["order_id"]] = {"doctor": d.get("doctor") or "",
+                                                    "doctor_user": d.get("doctor_user"), "by": e["name"] or "",
+                                                    "at": e["at"]}
+                        else:
+                            expired[e["order_id"]] = [list(x) for x in json.loads(e["detail"] or "[]")]
+                    except (ValueError, TypeError, AttributeError):
                         pass
             devices = {d["id"]: d["name"] for d in self.conn.execute("SELECT id, name FROM lab_devices")}
             for r in rows:
                 r["antibodies"] = abs_.get(r["id"], [])
                 r["expired"] = expired.get(r["id"], [])
+                r["paper"] = paper.get(r["id"])          # v0.60.1: entered by the laboratory from a paper Uputnica
                 r["stainer_name"] = r.get("stainer") or devices.get(r.get("stainer_id"), "")
                 for a in r["antibodies"]:
                     a["stainer_name"] = a.get("stainer") or devices.get(a.get("stainer_id"), "")
@@ -1949,7 +1998,7 @@ class Lab:
         header = (["ID pacijenta", "PH broj", "Patolog", "Organ", "Kalup"]
                   + [s["name"] + (f" ({LABS[s['lab']]})" if names.count(s["name"].casefold()) > 1 else "")
                      for s in services]
-                  + ["Naručeno", "Naručio", "Predložio", "Slanje", "Laboratorija", "Preuzeo", "Preuzeto", "Predviđeno",
+                  + ["Naručeno", "Naručio", "Predložio", "Sa uputnice", "Slanje", "Laboratorija", "Preuzeo", "Preuzeto", "Predviđeno",
                      "Stainer", "Završio", "Završeno i predato", "Stanje", "Razlog", "Zatvorio", "Zatvoreno"]
                   + list(SENDOUT_COLUMNS) + [a["name"] for a in antibodies] + extra)
         rows = []
@@ -1968,6 +2017,7 @@ class Lab:
                 else:
                     cells.append(1)
             cells += [_dt(o["ordered_at"]), o["ordered_name"] or "", o["proposed_name"] or "",
+                      ((o["paper"] or {}).get("doctor") or o["pathologist"] or "da") if o.get("paper") else "",
                       "elektronski i odštampano" if o["printed_at"] else "elektronski", LABS.get(o["lab"], o["lab"]),
                       o["taken_name"] or "", _dt(o["taken_at"]), eta_text(o, relative=False),
                       stainer_text(o) if o["kind"] == "antibodies" else "", o["done_name"] or "",
