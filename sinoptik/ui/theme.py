@@ -99,6 +99,57 @@ TOKENS: dict[str, dict[str, str]] = {
     },
 }
 
+# ------------------------------------------------------------------------------------------------ workplace looks
+# v0.64.2: a PC whose workplace role has a look of its own shows it to everyone signed in there, in both Svetla and
+# Tamna. Only the surfaces and the accent change (toolbar band, selected rows, primary buttons, focus rings, the
+# underline of the open tab, group titles); every colour that carries a meaning (ok / warn / alarm, order states,
+# lab cards) stays as in TOKENS, so a warning means the same on every PC. Keys missing here come from TOKENS.
+# The extra keys (band_*, primary_*, focus, tab_line) exist only in a workplace look: without one the program is
+# drawn exactly as before.
+WORKPLACE_LOOKS: dict[str, dict[str, dict[str, str]]] = {
+    "scanner": {                         # „Skener”: pink
+        LIGHT: {
+            "window": "#ffe8f4", "base": "#fff6fb", "alt_base": "#fff0f7", "button": "#fad6e7", "group_bg": "#fff2f8",
+            "border": "#e8aac8", "edge": "#ffe8f4",
+            "highlight": "#b0306a", "highlight_text": "#ffffff", "link": "#a3205e",
+            "accent": "#8c1d52",
+            "strip_bg": "#ffeaf5", "strip_border": "#de98bb",
+            "band_bg": "#ad1457", "band_text": "#ffffff", "band_hover": "#8e0f47",
+            "primary_bg": "#c2185b", "primary_text": "#ffffff", "primary_hover": "#ad1457",
+            "focus": "#d81b60", "tab_line": "#d81b60",
+        },
+        DARK: {
+            "window": "#2b1622", "base": "#361d2c", "alt_base": "#3e2233", "button": "#47273a", "group_bg": "#311a27",
+            "border": "#5a3349", "border_strong": "#7a4b66", "edge": "#b08aa0",
+            "highlight": "#a8326a", "highlight_text": "#ffffff", "link": "#ff9cc8",
+            "accent": "#f4a6c8", "tooltip_bg": "#47273a",
+            "strip_bg": "#3a1d2e", "strip_border": "#8a4570", "track_bg": "#361d2c",
+            "band_bg": "#7a1f4b", "band_text": "#ffe6f1", "band_hover": "#952a5e",
+            "primary_bg": "#a8326a", "primary_text": "#ffffff", "primary_hover": "#bd3f7a",
+            "focus": "#f06ba5", "tab_line": "#f06ba5",
+        },
+    },
+}
+LOOK_PAIRS = (("band_text", "band_bg"), ("band_text", "band_hover"), ("primary_text", "primary_bg"),
+              ("primary_text", "primary_hover"))       # checked for AA like PAIRS
+LOOK_EDGES = (("focus", "window"), ("focus", "base"), ("tab_line", "window"))   # visible (3:1)
+LOOK_QSS = """
+QToolBar { background: {band_bg}; border: none; padding: 2px; spacing: 4px; }
+QToolBar QLabel, QToolBar QToolButton { color: {band_text}; }
+QToolBar QToolButton { background: transparent; border: 1px solid transparent; border-radius: 4px; padding: 3px 8px; }
+QToolBar QToolButton:hover { background: {band_hover}; }
+QToolBar QToolButton:pressed, QToolBar QToolButton:checked { background: {band_hover}; border-color: {band_text}; }
+QPushButton[primary="true"], QPushButton:default { background: {primary_bg}; color: {primary_text};
+    border: 1px solid {primary_hover}; border-radius: 4px; padding: 3px 10px; }
+QPushButton[primary="true"] { font-weight: 600; min-width: 64px; }
+QPushButton[primary="true"]:hover, QPushButton:default:hover { background: {primary_hover}; }
+QLineEdit:focus, QPlainTextEdit:focus, QTextEdit:focus, QComboBox:focus, QSpinBox:focus, QListView:focus,
+QListWidget:focus, QTreeView:focus, QTableView:focus { border: 2px solid {focus}; border-radius: 3px; }
+QTabBar::tab:selected { border-bottom: 3px solid {tab_line}; color: {accent}; }
+QMenuBar { background: {band_bg}; color: {band_text}; }
+QMenuBar::item:selected { background: {band_hover}; }
+"""
+
 # Text tokens that carry a meaning, with the surfaces they are shown on: tests/test_theme.py checks WCAG AA (4.5:1)
 # for every pair in both palettes.
 STATUS_TEXT = ("text", "text_soft", "muted", "ok", "warn", "alarm", "staining", "required", "expired", "inactive",
@@ -127,7 +178,7 @@ class _Notifier(QObject):
     changed = Signal(str)                # the scheme now shown: "light" or "dark"
 
 
-_state = {"mode": DEFAULT_MODE, "scheme": LIGHT, "notifier": None, "watching": False}
+_state = {"mode": DEFAULT_MODE, "scheme": LIGHT, "notifier": None, "watching": False, "look": None}
 _bound: dict = {}                        # id(widget) -> (widget, html function) of rich-text labels
 _limit = {"prune_at": 500}
 
@@ -151,12 +202,34 @@ def scheme() -> str:
     return _state["scheme"]
 
 
+def look() -> str | None:
+    """The workplace look on screen (None = the normal one)."""
+    return _state["look"]
+
+
+def set_look(role: str | None) -> bool:
+    """The look of this PC's workplace role (workplace.current_role()); a role without a look of its own: the normal
+    one. Takes effect at the next apply(); returns whether this PC has a look of its own."""
+    new = role if role in WORKPLACE_LOOKS else None
+    if new != _state["look"]:
+        _state["look"] = new
+        _state.pop("shown", None)            # repaint at the next apply()
+    return new is not None
+
+
+def merged(which: str, look_name: str | None = None) -> dict[str, str]:
+    """TOKENS of the scheme with a workplace look on top (look_name None = the one set for this PC)."""
+    name = _state["look"] if look_name is None else look_name
+    over = WORKPLACE_LOOKS.get(name or "", {}).get(which)
+    return {**TOKENS[which], **over} if over else TOKENS[which]
+
+
 def tokens(which: str | None = None) -> dict[str, str]:
-    return TOKENS[which or _state["scheme"]]
+    return merged(which or _state["scheme"])
 
 
 def hex(token: str) -> str:  # noqa: A001 – the name reads well at the call sites: theme.hex("alarm")
-    return TOKENS[_state["scheme"]][token]
+    return tokens()[token]
 
 
 def color(token: str) -> QColor:
@@ -179,7 +252,7 @@ def resolve(m: str) -> str:
 
 # ------------------------------------------------------------------------------------------------ palette, stylesheet
 def palette(which: str) -> QPalette:
-    t = TOKENS[which]
+    t = merged(which)
     p = QPalette()
     c = lambda k: QColor(t[k])  # noqa: E731
     for group in (QPalette.Active, QPalette.Inactive):
@@ -218,7 +291,7 @@ def palette(which: str) -> QPalette:
 
 def stylesheet(which: str) -> str:
     """The whole program's style sheet (before v0.55 in main.py, lab_window.py, lab_orders.py and dictation.py)."""
-    t = TOKENS[which]
+    t = merged(which)
     qss = """
 QWidget { font-size: 10pt; }
 QToolTip { color: {tooltip_text}; background: {tooltip_bg}; border: 1px solid {border_strong}; padding: 3px; }
@@ -285,7 +358,12 @@ QToolButton#micButton[recording="true"] { border-color: {mic_rec_border}; backgr
     for k, v in t.items():
         qss = qss.replace("{" + k + "}", v)
     tones = "".join(f'*[tone="{k}"] {{ color: {t[k]}; }}\n' for k in TONES)
-    return qss + tones
+    extra = ""
+    if "band_bg" in t:                   # a workplace look: its band, primary buttons, focus rings, tab underline
+        extra = LOOK_QSS
+        for k, v in t.items():
+            extra = extra.replace("{" + k + "}", v)
+    return qss + tones + extra
 
 
 TONES = ("ok", "warn", "alarm", "staining", "expired", "inactive", "muted", "info", "suggestion", "required")
@@ -434,7 +512,7 @@ class _Style:
                     except TypeError:        # pragma: no cover – an option type without a copy constructor
                         return opt
                     pal = QPalette(opt.palette)
-                    pal.setColor(QPalette.Window, QColor(TOKENS[DARK]["edge"]))
+                    pal.setColor(QPalette.Window, QColor(merged(DARK)["edge"]))
                     o.palette = pal
                     return o
 
@@ -468,9 +546,9 @@ def apply(m: str | None = None, app=None) -> str:
     if app is None:
         return which
     _watch_system(app)
-    if _state.get("shown") == (id(app), which):      # already on screen: nothing to repaint
+    if _state.get("shown") == (id(app), which, _state["look"]):   # already on screen: nothing to repaint
         return which
-    _state["shown"] = (id(app), which)
+    _state["shown"] = (id(app), which, _state["look"])
     if which == DARK:
         _ensure_style(app)                           # the light look is plain Fusion
     app.setPalette(palette(which))
