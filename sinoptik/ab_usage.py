@@ -16,7 +16,7 @@ No Qt here, so it can be tested on its own.
   the previous period of the same length; the amount left and the time until it runs out at the pace of the last
   3 months; suggestions (flags) when usage rose by more than 10 % or significantly (p < 0.05, one-sided exact
   conditional binomial test of two Poisson counts, the periods' days as exposure).
-- Excel export of a chosen period (export_xlsx). Bojan sends the template to copy; until then a plain layout.
+- Excel export of a chosen period (export_xlsx) in the look of the laboratory's own workbook „Plava sveska”.
 """
 from __future__ import annotations
 
@@ -302,14 +302,16 @@ def stock_moves(conn, antibody_id: int) -> list[dict]:
 
 # ---------------------------------------------------------------- what was used
 def lines(conn, date_from: str | None = None, date_to: str | None = None) -> list[dict]:
-    """Every used slide: {order_id, n, antibody_id, name, area, case_number, block, at (when used), day, ul}.
+    """Every used slide: {order_id, n, antibody_id, name, area, case_number, block, patient_id, pathologist, eta_*
+    (the tura), at (when used), day, ul}.
     ul: the kept volume, else the present setting (None when no volume is set). date_from / date_to: days,
     inclusive."""
     abs_ = {r["id"]: dict(r) for r in conn.execute("SELECT * FROM lab_antibodies")}
     out = []
     for r in conn.execute(
             "SELECT a.order_id, a.n, a.antibody_id, a.name, a.area, a.used_ul, a.staining_at, o.done_at, o.status,"
-            " o.case_number, o.block FROM lab_order_antibodies a JOIN lab_orders o ON o.id = a.order_id"
+            " o.case_number, o.block, o.patient_id, o.pathologist, o.eta_kind, o.eta_round, o.eta_date"
+            " FROM lab_order_antibodies a JOIN lab_orders o ON o.id = a.order_id"
             " WHERE o.kind = 'antibodies' AND (o.status = 'done' OR (o.status = 'working'"
             " AND a.staining_at IS NOT NULL)) ORDER BY COALESCE(a.staining_at, o.done_at), a.order_id, a.n"):
         at = r["staining_at"] or r["done_at"]
@@ -446,6 +448,31 @@ def days_text(days: float | None) -> str:
 
 
 # ---------------------------------------------------------------- Excel
+# The export copies the laboratory's own workbook „Plava sveska” (Bojan, 30 Nov 2026), its look and its options:
+# - a sheet named after the year (two years: „2025-2026”): Datum · ph Broj protokola · ID pacijenta · Antitelo, one
+#   row per slide, grouped by staining run (day + tura) and case. The first row of a run carries the day („30. 11.
+#   2026.”, the second tura „30. 11. 2026. II”), the first row of a case is yellow with the PH number, the further
+#   antibodies of the case follow with only the antibody filled. Antitelo picks from the list „Antitela”. Column E
+#   (the template's free notes) gets the area mark when the slide was not used whole.
+# - „Podaci-količine”: Antitelo, Broj pločica (COUNTIF over the year sheet, so rows the lab adds by hand count too),
+#   ROK (the date of the lot), the doctors (list „Doktori”) and Zalihe (µl left), then the period's slides per area
+#   and the µl used.
+# - „Chart1”: the slides per antibody as columns.
+# What is exported is paper, so its colours are the template's and not themed (sinoptik/ui/theme.py).
+XL_SHEET_DATA = "Podaci-količine"
+XL_HEADER = ["Datum", "ph Broj protokola", "ID pacijenta", "Antitelo"]
+XL_DATA_HEADER = {"A": "Antitelo", "B": "Broj pločica", "C": "ROK", "H": "Zalihe", "I": "Cela pločica",
+                  "J": "2/3 pločice", "K": "1/3 pločice", "L": "Utrošeno (µl)"}
+XL_WIDTHS = {"A": 14.28, "B": 17.85, "C": 37.85, "D": 34.85, "E": 13.41}
+XL_DATA_WIDTHS = {"A": 22.42, "B": 19.41, "C": 10.13, "D": 9.14, "G": 10.41, "H": 25.28, "I": 11.7, "J": 11.13,
+                  "K": 22.28, "L": 11.56}
+XL_COLOURS = {"header": "FF00CCFF", "case": "FFFFFF00", "day": "FFFF0000", "tab_year": "FFFF00FF",   # paper
+              "tab_data": "FFCC99FF", "bar": "4F81BD"}                                                 # paper
+XL_ANTIBODY_FILL = {"ventana her2": "FF008000"}      # paper: an antibody the template always marks (lower case)
+XL_ROMAN = {"1": "", "2": "II", "3": "III", "4": "IV", "5": "V", "6": "VI"}
+XL_FREE_ROWS = 1000                                  # the antibody list reaches this far below the last row
+
+
 def export_name(date_from: str, date_to: str) -> str:
     """„export za period 01.11.2026-30.11.2026.xlsx”."""
     def d(iso):
@@ -453,61 +480,174 @@ def export_name(date_from: str, date_to: str) -> str:
     return f"export za period {d(date_from)}-{d(date_to)}.xlsx"
 
 
+def run_of(line: dict) -> str:
+    """The staining run (tura) of a slide: the round the technician entered for that day, else the first."""
+    if line.get("eta_kind") == "round" and line.get("eta_round") and (line.get("eta_date") or "") == line["day"]:
+        return str(line["eta_round"]).strip()
+    return "1"
+
+
+def run_label(day: str, run: str) -> str:
+    """„30. 11. 2026.” for the first run of a day, „30. 11. 2026. II” for the second (as Plava sveska writes it)."""
+    d = date.fromisoformat(day)
+    text = f"{d.day}. {d.month}. {d.year}."
+    suffix = XL_ROMAN.get(run, run.upper())
+    return f"{text} {suffix}" if suffix else text
+
+
+def _run_key(run: str):
+    return (0, int(run), "") if run.isdigit() else (1, 0, run)
+
+
+def year_sheet(date_from: str, date_to: str) -> str:
+    return date_from[:4] if date_from[:4] == date_to[:4] else f"{date_from[:4]}-{date_to[:4]}"
+
+
 def export_rows(conn, date_from: str, date_to: str) -> dict:
-    """What the export holds: {"summary": (header, rows), "lines": (header, rows)}."""
+    """What the export holds: {"sheet": the year sheet's name, "runs": [{"label", "cases": [{"case_number",
+    "patient_id", "lines": [line, …]}]}], "antibodies": [{"name", "expires", "left", "counts", "ul"}],
+    "doctors": [names]}."""
     used = lines(conn, date_from, date_to)
     every = lines(conn)
-    antibodies = {r["id"]: dict(r) for r in conn.execute("SELECT * FROM lab_antibodies")}
     from .lab import natural_key
-    names = sorted({u["antibody_id"] for u in used} | {i for i, a in antibodies.items() if a["active"]},
-                   key=lambda i: natural_key((antibodies.get(i) or {"name": ""})["name"]))
-    summary = []
-    for i in names:
-        a = antibodies.get(i)
+    runs: dict[tuple, dict] = {}
+    for u in used:                                     # lines() comes in the order the slides were stained
+        run = run_of(u)
+        r = runs.setdefault((u["day"], _run_key(run)), {"label": run_label(u["day"], run), "cases": {}})
+        case = r["cases"].setdefault(u["case_number"], {"case_number": u["case_number"],
+                                                        "patient_id": u.get("patient_id") or "", "lines": []})
+        case["patient_id"] = case["patient_id"] or u.get("patient_id") or ""
+        case["lines"].append(u)
+    out_runs = [{"label": r["label"], "cases": list(r["cases"].values())} for _k, r in sorted(runs.items())]
+    antibodies = {r["id"]: dict(r) for r in conn.execute("SELECT * FROM lab_antibodies")}
+    ids = sorted({u["antibody_id"] for u in used if u["antibody_id"] in antibodies}
+                 | {i for i, a in antibodies.items() if a["active"]},
+                 key=lambda i: natural_key(antibodies[i]["name"]))
+    rows = []
+    for i in ids:
+        a = antibodies[i]
         rs = [u for u in used if u["antibody_id"] == i]
-        counts = {k: sum(1 for u in rs if area_of(u) == k) for k in AREAS}
         vol = sum(u["ul"] for u in rs if u["ul"] is not None)
-        rest = left(conn, a, every) if a else None
-        known = (a or {}).get("whole_ul") is not None
-        summary.append([a["name"] if a else (rs[0]["name"] if rs else "?"), a.get("whole_ul") if a else None,
-                        len(rs), counts["1"], counts["2/3"], counts["1/3"],
-                        round(vol, 1) if known or vol else None, round(rest, 1) if rest is not None else None])
-    sheet1 = (["Antitelo", "µl za celu pločicu", "Pločica", "Cela pločica", "2/3 pločice", "1/3 pločice",
-               "Utrošeno (µl)", "Zaliha sada (µl)"], summary)
-    sheet2 = (["Datum", "PH broj", "Kalup", "Antitelo", "Površina", "µl"],
-              [[datetime.fromisoformat(u["at"]), u["case_number"], u["block"] or "", u["name"],
-                AREAS[area_of(u)], round(u["ul"], 1) if u["ul"] is not None else None] for u in used])
-    return {"summary": sheet1, "lines": sheet2}
+        rest = left(conn, a, every)
+        rows.append({"name": a["name"], "expires": a.get("expires"),
+                     "left": round(rest, 1) if rest is not None else None,
+                     "counts": {k: sum(1 for u in rs if area_of(u) == k) for k in AREAS},
+                     "ul": round(vol, 1) if a.get("whole_ul") is not None or vol else None})
+    known = {r["name"].casefold() for r in rows}
+    for u in used:                                     # a slide of an antibody no longer in the list keeps its name
+        if u["name"].casefold() not in known:
+            known.add(u["name"].casefold())
+            rows.append({"name": u["name"], "expires": None, "left": None,
+                         "counts": {k: sum(1 for v in used if v["name"] == u["name"] and area_of(v) == k)
+                                    for k in AREAS}, "ul": None})
+    doctors = sorted({(u.get("pathologist") or "").strip() for u in used} - {""}, key=natural_key)
+    return {"sheet": year_sheet(date_from, date_to), "runs": out_runs, "antibodies": rows, "doctors": doctors}
 
 
 def export_xlsx(conn, path, date_from: str, date_to: str) -> None:
-    """The export of a period. PLAIN LAYOUT until Bojan's filled template arrives: then this one function copies
-    its style and options, nothing else changes."""
+    """The export of a period, in the look and with the options of Plava sveska (see above)."""
     from openpyxl import Workbook
-    from openpyxl.styles import Font
+    from openpyxl.chart import BarChart, Reference
+    from openpyxl.chart.data_source import AxDataSource, StrRef
+    from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
+    from openpyxl.workbook.defined_name import DefinedName
+    from openpyxl.workbook.properties import CalcProperties
+    from openpyxl.worksheet.datavalidation import DataValidation
     data = export_rows(conn, date_from, date_to)
     wb = Workbook()
+    wb._fonts[0] = Font(name="Arial", sz=10)          # what the lab types later is Arial 10 as well
+    plain, bold = Font(name="Arial", sz=10), Font(name="Arial", sz=10, bold=True)
+    thin = Side(style="thin")
+    box = Border(left=thin, right=thin, top=thin, bottom=thin)
+
+    def fill(colour):
+        return PatternFill("solid", fgColor=colour)
+
+    # ---- the year sheet
     ws = wb.active
-    ws.title = "Potrošnja"
-    ws.append([f"Potrošnja antitela {date_from[8:10]}.{date_from[5:7]}.{date_from[:4]}. – "
-               f"{date_to[8:10]}.{date_to[5:7]}.{date_to[:4]}."])
-    ws["A1"].font = Font(bold=True)
-    header, rows = data["summary"]
-    ws.append(header)
-    for c in ws[2]:
-        c.font = Font(bold=True)
-    for r in rows:
-        ws.append(r)
-    ws2 = wb.create_sheet("Pločice")
-    header, rows = data["lines"]
-    ws2.append(header)
-    for c in ws2[1]:
-        c.font = Font(bold=True)
-    for r in rows:
-        ws2.append(r)
-        ws2.cell(ws2.max_row, 1).number_format = "DD.MM.YYYY HH:MM"
-    for sheet in (ws, ws2):
-        for col in sheet.columns:
-            width = max(len(str(c.value or "")) for c in col[1:] or col)
-            sheet.column_dimensions[col[0].column_letter].width = min(40, max(10, width + 2))
+    ws.title = data["sheet"]
+    for col, text in enumerate(XL_HEADER, 1):
+        c = ws.cell(1, col, text)
+        c.font, c.fill, c.border = bold, fill(XL_COLOURS["header"]), box
+        c.alignment = Alignment(horizontal="center", vertical="center" if col == 4 else "bottom")
+    row = 1
+    for run in data["runs"]:
+        for k, case in enumerate(run["cases"]):
+            for j, line in enumerate(case["lines"]):
+                row += 1
+                d = ws.cell(row, 4, line["name"])
+                d.font, d.border, d.alignment = plain, box, Alignment(horizontal="left")
+                if area_of(line) != DEFAULT_AREA:
+                    ws.cell(row, 5, AREAS[area_of(line)]).font = plain
+                if j:
+                    colour = XL_ANTIBODY_FILL.get(line["name"].strip().casefold())
+                    if colour:
+                        d.fill = fill(colour)
+                    continue
+                a = ws.cell(row, 1, run["label"] if k == 0 else None)
+                a.font = Font(name="Arial", sz=10, bold=True, color=XL_COLOURS["day"])
+                ws.cell(row, 2, case["case_number"]).font = plain
+                ws.cell(row, 3, case["patient_id"] or None).font = plain
+                for col in range(1, 5):
+                    c = ws.cell(row, col)
+                    c.fill, c.border = fill(XL_COLOURS["case"]), box
+                    if col < 4:
+                        c.alignment = Alignment(horizontal="center")
+    for col, width in XL_WIDTHS.items():
+        ws.column_dimensions[col].width = width
+    ws.freeze_panes = "A2"
+    ws.sheet_format.defaultRowHeight = 12.75
+    ws.sheet_properties.tabColor = XL_COLOURS["tab_year"]
+    ws.sheet_view.zoomScale = 110
+    ws.page_setup.orientation, ws.page_setup.paperSize = "landscape", ws.PAPERSIZE_A4
+    pick = DataValidation(type="list", formula1="Antitela", allow_blank=True)
+    pick.add(f"D2:D{row + XL_FREE_ROWS}")
+    ws.add_data_validation(pick)
+
+    # ---- Podaci-količine
+    wd = wb.create_sheet(XL_SHEET_DATA)
+    for col, text in XL_DATA_HEADER.items():
+        c = wd[f"{col}1"]
+        c.value, c.alignment = text, Alignment(horizontal="center")
+        c.font, c.border = (bold, box) if col >= "H" else (plain, Border())
+    quoted = "'" + data["sheet"].replace("'", "''") + "'"
+    for n, ab in enumerate(data["antibodies"], 2):
+        wd.cell(n, 1, ab["name"]).font = plain
+        wd.cell(n, 2, f"=COUNTIF({quoted}!D:D,A{n})").font = plain
+        if ab["expires"]:
+            c = wd.cell(n, 3, date.fromisoformat(ab["expires"][:10]))
+            c.font, c.number_format, c.alignment = plain, "DD.MM.YYYY", Alignment(horizontal="center")
+        values = {"H": ab["left"], "I": ab["counts"]["1"], "J": ab["counts"]["2/3"], "K": ab["counts"]["1/3"],
+                  "L": ab["ul"]}
+        for col, value in values.items():
+            c = wd[f"{col}{n}"]
+            c.value, c.font, c.border, c.alignment = value, plain, box, Alignment(horizontal="center")
+            if col in ("H", "L"):
+                c.number_format = '0" µl"'
+    for n, name in enumerate(data["doctors"], 2):
+        wd.cell(n, 4, name).font = plain
+    last = max(2, len(data["antibodies"]) + 1)
+    for col, width in XL_DATA_WIDTHS.items():
+        wd.column_dimensions[col].width = width
+    wd.sheet_format.defaultRowHeight = 12.75
+    wd.sheet_properties.tabColor = XL_COLOURS["tab_data"]
+    wd.page_setup.paperSize = wd.PAPERSIZE_A4
+    wd.print_area = f"A1:B{last}"
+    sheet = "'" + XL_SHEET_DATA + "'"
+    wb.defined_names["Antitela"] = DefinedName("Antitela", attr_text=f"{sheet}!$A:$A")
+    wb.defined_names["Doktori"] = DefinedName("Doktori", attr_text=f"{sheet}!$D:$D")
+
+    # ---- Chart1: the slides per antibody
+    chart = BarChart()
+    chart.type, chart.grouping = "col", "clustered"
+    chart.title = "Broj pločica"
+    chart.add_data(Reference(wd, min_col=2, min_row=1, max_row=last), titles_from_data=True)
+    chart.series[0].cat = AxDataSource(strRef=StrRef(f=f"{sheet}!$A$2:$A${last}"))     # names, not numbers
+    chart.x_axis.delete = chart.y_axis.delete = False                                  # Excel hides them otherwise
+    chart.series[0].graphicalProperties.solidFill = XL_COLOURS["bar"]
+    chart.series[0].graphicalProperties.line.noFill = True
+    chart.legend.position = "r"
+    wb.create_chartsheet("Chart1", 0).add_chart(chart)
+    wb.active = wb.sheetnames.index(data["sheet"])
+    wb.calculation = CalcProperties(fullCalcOnLoad=True)  # COUNTIF has no stored result: count when opened
     wb.save(str(path))
