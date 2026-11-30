@@ -3,7 +3,8 @@
 # Kada šta radi (štednja Actions minuta: Windows minuti se računaju 2x, ceo posao sa zip-om traje ~27 min):
 #   - PR u nacrtu (draft): ništa ovde; brzi testovi idu na Linux-u (linux.yml).
 #   - PR izašao iz nacrta (ready_for_review) i svako sledeće guranje dok nije nacrt: samo Windows testovi, bez zip-a.
-#     (posao "spreman" pita GitHub da li je PR sada nacrt; podatak iz događaja zna da kasni)
+#     (posao "spreman" pita GitHub da li je PR sada nacrt; podatak iz događaja zna da kasni,
+#      a za guranje + "Ready for review" u istih par sekundi GitHub pravi samo jedno pokretanje)
 #   - guranje na main (spajanje PR-a): testovi + prenosiva verzija + GitHub Release v<verzija>.
 #   - ručno pokretanje (Run workflow): testovi; uz "prenosiva" i zip prenosive verzije za izabranu granu,
 #     kao artefakt koji se čuva 3 dana (da se verzija proba na računaru pre spajanja).
