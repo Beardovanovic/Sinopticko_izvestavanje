@@ -97,7 +97,10 @@ class OrderCard(QFrame):
         lay.setSpacing(3)
 
         top = QHBoxLayout()
-        top.addWidget(QLabel(f"<b>{esc(order.get('pathologist') or 'patolog nije upisan')}</b>"), 1)
+        external = order.get("external")             # Spoljašnji materijal: material from another institution
+        head = order.get("pathologist") or ((external or {}).get("sender") or "Spoljašnji materijal"
+                                            if order["kind"] == "external" else "patolog nije upisan")
+        top.addWidget(QLabel(f"<b>{esc(head)}</b>"), 1)
         tag = QLabel(L.LABS.get(order["lab"], order["lab"]))      # shown when the board shows both laboratories
         tag.setObjectName("labTag")
         tag.setVisible(board.scope == "both")
@@ -112,14 +115,15 @@ class OrderCard(QFrame):
         if order.get("organ"):
             row.addWidget(QLabel(esc(order["organ"])))
         row.addStretch(1)
-        if order.get("block"):
+        if order.get("block") and not external:     # external: the marks are on their own line below
             row.addWidget(QLabel(f"Kalup: <b>{esc(order['block'])}</b>"))
         lay.addLayout(row)
         patient = QLabel(f"ID pacijenta: <b>{esc(order['patient_id'])}</b>" if order.get("patient_id")
                          else "ID pacijenta nije upisan")
         patient.setObjectName("labPatient")
         patient.setTextInteractionFlags(Qt.TextSelectableByMouse)
-        lay.addWidget(patient)
+        if order.get("patient_id") or not external:   # external material often has no patient ID of ours
+            lay.addWidget(patient)
 
         text = esc(L.analysis_text(order, antibodies=False))
         if order["kind"] == "antibodies":
@@ -136,6 +140,14 @@ class OrderCard(QFrame):
             expired.setObjectName("labExpired")
             expired.setWordWrap(True)
             lay.addWidget(expired)
+
+        if external:
+            from .. import external as X
+            got = QLabel(f"Primljeno: <b>{esc(X.received_text(external))}</b>"
+                         + (f" ({esc(X.marks_text(external))})" if X.marks_text(external) else ""))
+            got.setObjectName("labExternal")
+            got.setWordWrap(True)
+            lay.addWidget(got)
 
         if order.get("paper"):                      # v0.60.1: entered by the laboratory from a paper Uputnica
             paper = QLabel(esc(L.paper_line(order)))
@@ -1626,6 +1638,8 @@ class LabWindow(QMainWindow):
                            tip="Broj slučaja i makroskopski opis (sa diktiranjem i fotografijama), štampa koda "
                                "slučaja – za ostalo slučaj otvara patolog")
         self.a_gross.setVisible(self.standalone)       # v0.43: the technician's own board only
+        self.a_external = act("Spoljašnji materijal…", self.show_external,
+                              tip="Prijem parafinskih kalupa i pločica iz drugih ustanova i predaja Histolabu")
         self.duty_counter = None                     # v0.63: „Fotografije bez slučaja: N” on the Makroskop
         if self.standalone:                          # the technician's own board only
             from . import photo_duty
@@ -1734,6 +1748,10 @@ class LabWindow(QMainWindow):
         if user is not None:
             self.user_btn.setText(f"{user.display} · {user.level_label} ▾")
         self.a_gross.setVisible(self.standalone and user is not None and ui_visible(user, "lab_grossing"))
+        self.a_external.setVisible(user is not None and ui_visible(user, "external_material"))
+        ext = getattr(self, "_external_win", None)
+        if ext is not None and (user is None or ext.user is None or ext.user.id != user.id):
+            ext.close()                                # it never works under another name either
         win = getattr(self, "_gross_win", None)
         if win is not None and (user is None or win.user is None or win.user.id != user.id):
             win.close()                                # the grossing window never works under another name
@@ -2074,9 +2092,10 @@ class LabWindow(QMainWindow):
         if self.locked or not self.standalone or self.user is None:
             return
         self.locked = True
-        win = getattr(self, "_gross_win", None)
-        if win is not None and reason:               # the account was switched off or changed
-            win.close()
+        for name in ("_gross_win", "_external_win"):
+            win = getattr(self, name, None)
+            if win is not None and reason:           # the account was switched off or changed
+                win.close()
         self.banner.setText(reason or LOCKED)
         self.banner_box.show()
         for _ in range(6):                           # e.g. the import preview over „Antitela” over the board
@@ -2085,6 +2104,22 @@ class LabWindow(QMainWindow):
                 break
             d.reject()
         self.reload(force=True)
+
+    def show_external(self):
+        """Spoljašnji materijal: the reception window, from the board (the administrator, or a technician on a PC
+        without a role); on its own workplace it is the whole program (main.py)."""
+        if not self.can_act or self.user is None or not ui_visible(self.user, "external_material"):
+            return
+        win = getattr(self, "_external_win", None)
+        if win is None or not win.isVisible() or win.user is not self.user:
+            from .external import ExternalWindow
+            win = ExternalWindow(self.db, self.user, standalone=False)
+            win.setAttribute(Qt.WA_DeleteOnClose)
+            win.destroyed.connect(lambda *_: setattr(self, "_external_win", None))
+            self._external_win = win
+        win.show()
+        win.raise_()
+        win.activateWindow()
 
     def show_grossing(self):
         """v0.43: the reporting window in the grossing mode – the technician writes the Makroskopski opis."""
