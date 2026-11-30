@@ -292,7 +292,7 @@ def file_sha(path: Path) -> str:
 
 
 _CONTENT = {
-    "photo_file": "SELECT rel, size, mtime, keys, note, guess, state FROM photo_file ORDER BY rel",
+    "photo_file": "SELECT * FROM photo_file ORDER BY rel",        # v0.63: what photo_assign made of each photo too
     "photo_folder": "SELECT rel, keys FROM photo_folder ORDER BY rel",
     "slide_index": "SELECT folder, scanned, case_number, code, rotated, source, ocr_text, case_a, code_a, "
                    "case_b, code_b, ocr_text_b, code_unsure, mtime, state, reason FROM slide_index ORDER BY folder",
@@ -685,6 +685,9 @@ class Indexer:
         self._slides = None
         me = weakref.ref(self)                           # no cycle: a dropped Indexer frees its locks at once
         self.third = ThirdReader(db, who, log, root=lambda: me().root(SLIDES) if me() else None)   # v0.60
+        if getattr(db, "path", None) is not None:        # v0.63: open photos and the clock go to the department DB
+            from . import photos as _photos
+            _photos.use_shared_db(db)
         wp = _workplace()
         if wp is not None and hasattr(wp, "load"):       # workplace roles (v0.52) read from the shared database
             try:

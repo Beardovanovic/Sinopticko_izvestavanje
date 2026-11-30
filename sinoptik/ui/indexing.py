@@ -14,7 +14,7 @@ from .. import photos as P
 from .. import slides as S
 from . import theme
 
-PHOTOS, SLIDES = 0, 1
+PHOTOS, SLIDES, SUGGEST = 0, 1, 2                # SUGGEST: the „Predlozi” tab (v0.63), only with a database
 
 
 def _when(ts) -> str:
@@ -75,8 +75,9 @@ class IndexingDialog(QDialog):
 
     def __init__(self, photo_root: str | None, slide_root: str | None, index: S.SlideIndex | None,
                  index_slides, db=None, tab: int = PHOTOS, parent=None, can_reread: bool = True,
-                 sharing: "IndexSharing | None" = None, can_admin: bool = False):
+                 sharing: "IndexSharing | None" = None, can_admin: bool = False, user=None):
         super().__init__(parent)
+        self.user = user
         self.sharing, self.can_admin = sharing, can_admin   # v0.53: indexing once, for every computer
         self.setWindowTitle("Fotografije/Sken – indeksiranje")
         self.resize(720, 520)
@@ -92,7 +93,14 @@ class IndexingDialog(QDialog):
         self.tabs = QTabWidget()
         self.tabs.addTab(self._photo_tab(), "Fotografije")
         self.tabs.addTab(self._slide_tab(), "Sken")
-        self.tabs.setCurrentIndex(tab)
+        self.suggestions = None                      # v0.63: made when the tab is first shown
+        if db is not None:
+            self.tabs.addTab(QWidget(), "Predlozi")
+            self.tabs.setTabToolTip(SUGGEST, "Fotografije makroskopije kojima je slučaj samo predložen (vreme, aktivan "
+                                             "slučaj, niz) ili čiji se izvori ne slažu: potvrđuje ih osoba")
+        self.tabs.currentChanged.connect(self._tab_shown)
+        self.tabs.setCurrentIndex(tab if tab < self.tabs.count() else PHOTOS)
+        self._tab_shown(self.tabs.currentIndex())
         lay = QVBoxLayout(self)
         lay.addWidget(self.tabs, 1)
         from .. import localindex
@@ -161,6 +169,23 @@ class IndexingDialog(QDialog):
                                 f"Uvezeno {n} {what} kojih ovde nije bilo. Sada se sve proverava prema folderu "
                                 "(veličina i vreme svakog fajla), u pozadini.")
         return n
+
+    # ------------------------------------------------------------ Predlozi (v0.63)
+    def _tab_shown(self, i: int) -> None:
+        if i != SUGGEST or self.db is None:
+            return
+        if self.suggestions is None:
+            from .photo_suggestions import SuggestionsWidget
+            self.suggestions = SuggestionsWidget(self.photo_root, self.db, self.user, self)
+            self.tabs.blockSignals(True)
+            self.tabs.removeTab(SUGGEST)
+            self.tabs.insertTab(SUGGEST, self.suggestions, "Predlozi")
+            self.tabs.setCurrentIndex(SUGGEST)
+            self.tabs.blockSignals(False)
+        else:
+            self.suggestions.reload()
+        n = len(self.suggestions.rows)
+        self.tabs.setTabText(SUGGEST, f"Predlozi ({n})" if n else "Predlozi")
 
     # ------------------------------------------------------------ photos
     def _photo_tab(self) -> QWidget:

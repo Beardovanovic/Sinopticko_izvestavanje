@@ -82,6 +82,7 @@ class PhotoPanel(QWidget):
     each labelled „Ex tempore nnnn/yy” (set_case(number, also=...)); its own photos come first."""
     count_changed = Signal(int)
     change_folder = Signal()
+    add_photos = Signal()         # v0.63: „Dodaj fotografije ovom slučaju…” (the window opens the list)
     can_configure = True          # False: the signed-in user may not change the folder (administrator only)
 
     def __init__(self, parent=None):
@@ -109,6 +110,12 @@ class PhotoPanel(QWidget):
         self.folder_btn = QPushButton("Folder fotografija…")
         self.folder_btn.setToolTip("Promena foldera odakle se čitaju fotografije")
         self.folder_btn.clicked.connect(self.change_folder.emit)
+        self.add_btn = QPushButton("Dodaj fotografije ovom slučaju…")      # v0.63 (Bojan 29 Nov)
+        self.add_btn.setToolTip("Fotografije sa makroskopije koje nemaju slučaj (ili im je samo predložen): "
+                                "izaberite koje pripadaju ovom slučaju")
+        self.add_btn.clicked.connect(self.add_photos.emit)
+        self.add_btn.setEnabled(False)
+        self.add_btn.hide()                     # shown by the window where the user may give photos to cases
         lay.addWidget(self.head)                # narrow left column: text on its own line, buttons below
         top = QHBoxLayout()
         top.addWidget(self.reload_btn)
@@ -116,6 +123,7 @@ class PhotoPanel(QWidget):
         top.addWidget(self.open_btn)
         top.addStretch(1)
         lay.addLayout(top)
+        lay.addWidget(self.add_btn)
         self.view = QListWidget()
         self.view.setViewMode(QListView.IconMode)
         self.view.setResizeMode(QListView.Adjust)
@@ -151,6 +159,8 @@ class PhotoPanel(QWidget):
         if (case_number, also) != (self.case_number, self.also):
             self.case_number, self.also = case_number, also
             self.reload()
+        from .. import casenum
+        self.add_btn.setEnabled(casenum.check(self.case_number)[0] is not None)
 
     def reload(self):
         self._token += 1

@@ -548,7 +548,7 @@ def test_migration_from_schema_11(lab, protocols, tmp_path, clock):
     clock["now"] = LATER
     db = CaseDB(path, protocols)
     try:
-        assert db.conn.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION == 17
+        assert db.conn.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION == 18
         a = db.get(draft["case_id"])["answers"][CS.IHC_KEY]
         assert a == {"v": 2, "orders": [],                  # CK7 has no intensity yet: the order is not reported
                      "rows": [r("CK7", "pozitivan", block="A1", note="jak", order=od, n=1),

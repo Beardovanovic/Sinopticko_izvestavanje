@@ -1,0 +1,352 @@
+"""„Predlozi” – grossing photos Sinoptik could not file on its own (v0.63.0).
+
+Each photo offered a case (by the active case at the grossing table without a checked camera clock, by time
+between two known numbers, by an ex tempore case opened then, by its burst) or filed with sources that disagree
+(„sukob”: name says one number, the code another) is listed with a thumbnail, the reason in plain words and the
+offered case. Potvrdi / Promeni… / Odbaci decide for the photo, or for its whole burst („ceo niz”, on by
+default). Decisions go to the department database (photo_store.photo_assign), show at once on every computer
+and are never undone by a new pass. Unconfirmed photos never appear in a case. Nothing is written to the share.
+
+Since Bojan's 29 Nov instruction the list also holds photos with no trace at all, and any of them can be given
+to a case by hand („Dodeli slučaju…”: the number typed or scanned) or marked „Ne pripada nijednom slučaju”.
+The list comes from the department database (photo_store.photo_pending, written by the indexing PC), so it is
+the same on every computer. Two more uses of the same list:
+  * target – „Dodaj fotografije ovom slučaju…” from the photo panel: photos tied to the open case first, one
+    button gives the chosen ones to it;
+  * duty – „Obavezno dodeljivanje fotografija” (Administrator): the Makroskop and Grossing workplaces must
+    resolve every open photo before they leave a case or close the window; their own photos come first.
+"""
+from __future__ import annotations
+
+import time
+from datetime import datetime
+
+from PySide6.QtCore import QObject, QRunnable, QSize, Qt, QThreadPool, Signal
+from PySide6.QtGui import QIcon, QImage, QImageReader, QPixmap
+from PySide6.QtWidgets import (QCheckBox, QDialog, QDialogButtonBox, QHBoxLayout, QInputDialog, QLabel,
+                               QListWidget, QListWidgetItem, QMessageBox, QPushButton, QVBoxLayout, QWidget)
+
+from .. import casecode, casenum, photo_assign as PA, photo_store
+from . import theme
+
+THUMB = 120
+STATUS_LABEL = {PA.SUGGESTED: "predlog", PA.CONFLICT: "sukob", PA.NONE: "bez slučaja"}
+NUMBER_PROMPT = "Broj slučaja (upišite ga ili skenirajte kod slučaja ili nalepnicu, npr. 1234/26):"
+
+
+def keys_label(text: str) -> str:
+    """'201/2026' (index form) -> '201/26'."""
+    return PA.show(PA.keys_parse(text))
+
+
+def describe(row: dict) -> str:
+    """The text of one photo in the list (Serbian)."""
+    when = datetime.fromtimestamp(row["taken"]).strftime("%d.%m.%Y. %H:%M:%S") if row["taken"] else "?"
+    if row["status"] == PA.CONFLICT:
+        head = f"SUKOB – sada pod {keys_label(row['filed'])}"
+    elif row["status"] == PA.NONE or not row["suggest"]:
+        head = "Bez slučaja"
+    else:
+        head = f"Predlog: {keys_label(row['suggest'])}"
+    if row.get("own"):
+        head += " · snimljeno dok je vaš slučaj bio otvoren"
+    reason = row["reason"] or ("nema broja u imenu, koda na fotografiji ni otvorenog slučaja"
+                               if row["status"] == PA.NONE else "")
+    return f"{head}\n{row['rel']}\n{when} · niz {row['burst']}\n{reason}"
+
+
+def number_from(text: str) -> tuple[str | None, str]:
+    """('1234/26', '') from a typed number or a scanned code (case code or label), else (None, the reason)."""
+    number, why = casenum.check(text)
+    if number is not None:
+        return number.text(), ""
+    scanned = casecode.case_of_code(text)
+    return (scanned, "") if scanned else (None, why)
+
+
+def conflict_choices(row: dict) -> list[str]:
+    """For a „sukob”: every case number one of the sources gives ('201/26', …), the filed one first."""
+    out = [keys_label(row["filed"])] if row["filed"] else []
+    for part in (row["conflict"] or "").split(";"):
+        if "=" in part:
+            k = keys_label(part.split("=", 1)[1])
+            if k and k not in out:
+                out.append(k)
+    return out
+
+
+class _Signals(QObject):
+    thumb = Signal(int, int, QImage)
+
+
+class _Thumbs(QRunnable):
+    def __init__(self, token: int, paths: list, sig: _Signals):
+        super().__init__()
+        self.token, self.paths, self.sig = token, paths, sig
+
+    def run(self):
+        for i, path in enumerate(self.paths):
+            r = QImageReader(str(path))
+            r.setAutoTransform(True)
+            size = r.size()
+            if size.isValid():
+                r.setScaledSize(size.scaled(THUMB, THUMB, Qt.KeepAspectRatio))
+            img = r.read()
+            if not img.isNull():
+                self.sig.thumb.emit(self.token, i, img)
+
+
+def _may_assign(user) -> bool:
+    try:
+        from ..auth import ui_visible
+        return bool(ui_visible(user, "photo_assign"))
+    except Exception:
+        return False
+
+
+class SuggestionsWidget(QWidget):
+    """The list. `root` = photo folder of this computer (for the thumbnails), `db` = the department database.
+    target = an open case: „Dodaj ovom slučaju”; duty = the photos „Obavezno dodeljivanje” asks for."""
+    decided = Signal()
+
+    def __init__(self, root: str | None, db, user=None, parent=None, target: str | None = None,
+                 duty: bool = False):
+        super().__init__(parent)
+        self.root, self.db, self.user = root, db, user
+        self.target = target or None
+        self.duty = duty
+        self.may_decide = user is None or _may_assign(user)   # permission „gross” (photo_assign); others only look
+        self.rows: list[dict] = []
+        self._token = 0
+        self._pool = QThreadPool(self)
+        self._pool.setMaxThreadCount(1)
+        self._sig = _Signals(self)
+        self._sig.thumb.connect(self._on_thumb)
+        lay = QVBoxLayout(self)
+        self.head = QLabel()
+        self.head.setWordWrap(True)
+        lay.addWidget(self.head)
+        self.clock = QLabel()
+        self.clock.setWordWrap(True)
+        lay.addWidget(self.clock)
+        self.list = QListWidget()
+        self.list.setIconSize(QSize(THUMB, THUMB))
+        self.list.setSelectionMode(QListWidget.ExtendedSelection)
+        self.list.setWordWrap(True)
+        self.list.itemSelectionChanged.connect(self._update_buttons)
+        lay.addWidget(self.list, 1)
+        row = QHBoxLayout()
+        self.whole = QCheckBox("ceo niz")
+        self.whole.setChecked(True)
+        self.whole.setToolTip("Odluka važi za sve fotografije iz istog niza (snimljene jedna za drugom)")
+        self.b_here = QPushButton(f"Dodaj slučaju {self.target}" if self.target else "Dodaj ovom slučaju")
+        self.b_here.setToolTip("Izabrane fotografije pripadaju slučaju koji je sada otvoren")
+        self.b_here.clicked.connect(self.add_here)
+        self.b_here.setVisible(bool(self.target))
+        self.b_ok = QPushButton("Potvrdi predlog")
+        self.b_ok.setToolTip("Prihvata predloženi slučaj (kod sukoba bira se jedan od brojeva)")
+        self.b_ok.clicked.connect(self.confirm)
+        self.b_change = QPushButton("Dodeli slučaju…")
+        self.b_change.setToolTip("Upišite broj slučaja ili skenirajte kod slučaja ili nalepnicu")
+        self.b_change.clicked.connect(self.change)
+        self.b_no = QPushButton("Ne pripada nijednom slučaju")
+        self.b_no.setToolTip("Fotografija se ne prikazuje ni u jednom slučaju (npr. proba, greška); odluka se pamti")
+        self.b_no.clicked.connect(self.reject)
+        self.b_reload = QPushButton("Osveži")
+        self.b_reload.clicked.connect(self.reload)
+        for w in (self.whole, self.b_here, self.b_ok, self.b_change, self.b_no):
+            row.addWidget(w)
+            if not self.may_decide:
+                w.setVisible(False)
+        if not self.may_decide:
+            ro = QLabel("Samo pregled: fotografije slučajevima dodeljuju korisnici koji rade makroskopiju.")
+            ro.setWordWrap(True)
+            row.addWidget(ro, 1)
+        row.addStretch(1)
+        row.addWidget(self.b_reload)
+        lay.addLayout(row)
+        self.reload()
+
+    # ------------------------------------------------------------ the list
+    def _who(self):
+        return getattr(self.user, "username", None)
+
+    def load_rows(self) -> list[dict]:
+        conn = self.db.conn
+        now = time.time()
+        if self.duty:
+            return photo_store.duty(conn, self._who(), now)
+        rows = photo_store.pending(conn, None, now)
+        photo_store.mark_own(conn, rows, self._who(), now)
+        if self.target:
+            photo_store.tied_to(conn, rows, self.target, now)
+            rows.sort(key=lambda r: (not r["tied"], not r["own"], -r["taken"], r["rel"]))
+        return rows
+
+    def _path(self, rel: str):
+        import os
+        from pathlib import Path
+        return Path(os.path.join(self.root, *rel.split("/"))) if self.root else None
+
+    def reload(self) -> None:
+        try:
+            self.rows = self.load_rows()
+        except Exception:                        # an older database, the network: an empty list, never a crash
+            self.rows = []
+        for r in self.rows:
+            r["path"] = self._path(r["rel"])
+        self._token += 1
+        self.list.clear()
+        n_conf = sum(r["status"] == PA.CONFLICT for r in self.rows)
+        n_own = sum(bool(r.get("own")) for r in self.rows)
+        if not self.rows:
+            self.head.setText("Nema fotografija bez slučaja." if self.duty else
+                              "Nema predloga ni fotografija bez slučaja: svaka fotografija je razvrstana po imenu, "
+                              "kodu ili odluci.")
+        elif self.duty:
+            self.head.setText(f"<b>{len(self.rows)}</b> fotografija još nema slučaj"
+                              + (f" (od toga <b>{n_own}</b> snimljeno dok je vaš slučaj bio otvoren – one su prve)"
+                                 if n_own else "")
+                              + ". Dodelite svaku slučaju ili označite da ne pripada nijednom slučaju.")
+        else:
+            self.head.setText((f"Fotografije za slučaj <b>{self.target}</b>: prve su one koje mu verovatno "
+                               "pripadaju. " if self.target else "")
+                              + f"<b>{len(self.rows)}</b> fotografija čeka odluku"
+                              + (f" (od toga <b>{n_conf}</b> sukob)" if n_conf else "")
+                              + ". Nepotvrđene fotografije se ne prikazuju u slučaju.")
+        self.clock.setText(self._clock_text())
+        for r in self.rows:
+            it = QListWidgetItem(describe(r))
+            if r["status"] == PA.CONFLICT:
+                theme.set_item_tone(it, "alarm")
+            it.setToolTip(str(r["path"] or r["rel"]))
+            self.list.addItem(it)
+        paths = [r["path"] for r in self.rows]
+        if self.rows and all(paths):
+            self._pool.start(_Thumbs(self._token, paths, self._sig))
+        self._update_buttons()
+
+    def _clock_text(self) -> str:
+        c = photo_store.clock(self.db.conn)
+        if not c["anchors"]:
+            return ("Sat kamere: još nije upoređen sa računarom za makroskopiju (potrebne su fotografije sa "
+                    "brojem snimljene dok je slučaj bio otvoren).")
+        minutes = round(c["offset"] / 60)
+        sure = "pouzdano" if c["stable"] else "još nepouzdano – aktivan slučaj samo predlaže"
+        sign = "+" if minutes >= 0 else "−"
+        return (f"Sat kamere: računar je {sign}{abs(minutes)} min u odnosu na kameru ({sure}, "
+                f"{c['anchors']} fotografija za proveru).")
+
+    def _on_thumb(self, token: int, i: int, img: QImage) -> None:
+        if token == self._token and i < self.list.count():
+            self.list.item(i).setIcon(QIcon(QPixmap.fromImage(img)))
+
+    def _update_buttons(self) -> None:
+        chosen = self.selected_rows()
+        for b in (self.b_here, self.b_change, self.b_no):
+            b.setEnabled(bool(chosen))
+        self.b_ok.setEnabled(any(r["status"] != PA.NONE and (r["suggest"] or r["filed"]) for r in chosen))
+
+    def selected_rows(self) -> list[dict]:
+        return [self.rows[self.list.row(it)] for it in self.list.selectedItems()]
+
+    def targets(self) -> list[dict]:
+        """The selected photos, with the rest of their bursts when „ceo niz” is on."""
+        chosen = self.selected_rows()
+        if self.whole.isChecked():
+            bursts = {r["burst"] for r in chosen if r["burst"]}
+            chosen += [r for r in self.rows if r["burst"] in bursts and r not in chosen]
+        return chosen
+
+    # ------------------------------------------------------------ decisions
+    def _decide(self, rows: list[dict], action: str, number: str | None) -> bool:
+        if not self.may_decide:
+            return False
+        try:
+            photo_store.decide(self.db.conn, [r["rel"] for r in rows], action, number, self._who())
+        except Exception as e:
+            QMessageBox.warning(self, "Fotografije", f"Odluka nije sačuvana: {e}")
+            return False
+        self.decided.emit()
+        self.reload()
+        return True
+
+    def confirm(self) -> None:
+        rows = [r for r in self.targets() if r["status"] != PA.NONE]
+        if not rows:
+            return
+        offered = {r["suggest"] for r in rows if r["status"] == PA.SUGGESTED}
+        conflicts = [r for r in rows if r["status"] == PA.CONFLICT]
+        if conflicts or len(offered) != 1:
+            choices = []
+            for r in rows:
+                for c in (conflict_choices(r) if r["status"] == PA.CONFLICT else [keys_label(r["suggest"])]):
+                    if c and c not in choices:
+                        choices.append(c)
+            number, ok = QInputDialog.getItem(self, "Potvrdi", "Kom slučaju pripadaju izabrane fotografije?",
+                                              choices, 0, False)
+            if not ok:
+                return
+        else:
+            number = keys_label(next(iter(offered)))
+        self._decide(rows, photo_store.CONFIRMED, number)
+
+    def ask_number(self) -> str | None:
+        text, ok = QInputDialog.getText(self, "Dodeli slučaju", NUMBER_PROMPT)
+        if not ok:
+            return None
+        number, why = number_from(text)
+        if number is None:
+            QMessageBox.warning(self, "Dodeli slučaju", why)
+        return number
+
+    def change(self) -> None:
+        rows = self.targets()
+        if not rows:
+            return
+        number = self.ask_number()
+        if number:
+            self._decide(rows, photo_store.CHANGED, number)
+
+    def add_here(self) -> None:
+        rows = self.targets()
+        if rows and self.target:
+            self._decide(rows, photo_store.CHANGED, self.target)
+
+    def reject(self) -> None:
+        rows = self.targets()
+        if rows:
+            self._decide(rows, photo_store.REJECTED, None)
+
+
+class SuggestionsDialog(QDialog):
+    def __init__(self, root: str | None, db, user=None, parent=None, target: str | None = None,
+                 duty: bool = False, why: str = ""):
+        super().__init__(parent)
+        self.setWindowTitle("Fotografije bez slučaja" if duty else
+                            f"Dodaj fotografije slučaju {target}" if target else "Predlozi fotografija")
+        self.resize(900, 700)
+        lay = QVBoxLayout(self)
+        if why:
+            note = QLabel(why)
+            note.setWordWrap(True)
+            theme.set_tone(note, "alarm")
+            lay.addWidget(note)
+        self.widget = SuggestionsWidget(root, db, user, self, target=target, duty=duty)
+        lay.addWidget(self.widget)
+        bb = QDialogButtonBox()
+        if duty:
+            self.b_go = bb.addButton("Nastavi", QDialogButtonBox.AcceptRole)
+            bb.addButton("Odustani", QDialogButtonBox.RejectRole)
+            bb.accepted.connect(self.accept)
+            self.widget.decided.connect(self._update_go)
+            self._update_go()
+        else:
+            bb.addButton(QDialogButtonBox.Close)
+        bb.rejected.connect(self.reject)
+        lay.addWidget(bb)
+
+    def _update_go(self) -> None:
+        open_ = len(self.widget.rows)
+        self.b_go.setEnabled(open_ == 0)
+        self.b_go.setToolTip("" if open_ == 0 else f"Još {open_} fotografija nema slučaj.")
