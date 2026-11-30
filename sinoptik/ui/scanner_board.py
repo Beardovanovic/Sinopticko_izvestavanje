@@ -110,6 +110,7 @@ class OrderCard(QFrame):
         self.case_edit.setPlaceholderText("broj slučaja, npr. 10741/26 (ili skenirajte kod)")
         self.case_edit.returnPressed.connect(self.give_number)
         self.assign_btn = QPushButton("Dodeli")
+        self.assign_btn.setProperty("primary", True)  # drawn as the main button where the look has one (Skener)
         self.assign_btn.clicked.connect(self.give_number)
         for w in (self.turn_btn, self.read_btn, self.case_edit, self.assign_btn):
             row.addWidget(w)
