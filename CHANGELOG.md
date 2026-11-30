@@ -29,6 +29,20 @@ git switch -c moja-grana origin/release/v0.5
 - Novo pravo `lab_usage` (tehničar Imunolaba i administrator), opcija `lab_usage` na radnim mestima Makroskop i Ostali
   računar laboratorije. Šema 19: tabela `lab_stock_moves`, nove kolone u `lab_antibodies` i `lab_order_antibodies`.
 
+## v0.60.2 — Iskrena provera na Windows-u, štampač u dijagnostici (2026-11-29)
+
+- **Provera i dijagnostika: štampač koji odbija vezu** se sada tako i prijavljuje („odbija vezu (proverite port)”).
+  Windows ponovo pokušava odbijenu vezu oko 2 s, pa je provera od 2 s govorila „ne odgovara” i za uključen
+  štampač sa pogrešnim portom; sada čeka 4 s.
+- Kada OpenCV ne može da otvori ili okrene sliku nalepnice, to se upisuje u dnevnik (ranije samo „ništa nije
+  pročitano”). Provera prenosive verzije proverava i da njen OpenCV otvara JPEG.
+- Za razvoj (CI): Windows provera je bila zelena i kada testovi padnu (PowerShell nije gledao izlazni kod
+  pytest-a); sada pada. Na Windows-u su zato otkriveni i ispravljeni: Qt bez ekrana (offscreen) nije imao fontove
+  pa su slike nalepnica u testovima bile prazne (testovi sada koriste fontove iz Windows-a i imaju svoju proveru
+  da Qt crta tekst), poređenje UNC putanje deljenog foldera, imena proxy promenljivih (Windows ne razlikuje mala i
+  velika slova) i redosled „najnovije prvo” fotografija (na Windows-u po vremenu nastanka datoteke). Testovi idu
+  paralelno na svim jezgrima (pytest-xdist), Tesseract se instalira sa do tri pokušaja.
+
 ## v0.60.1 — Laboratorija: narudžbenica sa papirne uputnice (2026-11-29)
 
 - **„Nova narudžbenica sa uputnice…”** na tabli Imunolaba i Histolaba (Bojan, 29. nov): kada lekar naruči rukom
