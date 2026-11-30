@@ -71,8 +71,9 @@ def _no_idle_lock_left_over():
                     t.stop()
                 except RuntimeError:          # its C++ object is already gone
                     pass
-        if hasattr(w, "_reload_sources"):     # nor read its database's folder lists into the next test
-            w._reload_sources = lambda: None
+        if hasattr(w, "_reload_sources"):     # nor read its database's folder lists into the next test,
+            w._reload_sources = lambda: None  # nor read the next test's slides when its 3 s start-up pass fires
+            w._indexing_off = True
         try:                                  # nor let its background jobs write the next test's index files
             from PySide6.QtCore import QThreadPool
             for pool in w.findChildren(QThreadPool):

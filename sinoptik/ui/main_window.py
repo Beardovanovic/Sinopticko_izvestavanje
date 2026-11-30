@@ -1817,6 +1817,8 @@ class MainWindow(QMainWindow):
     def index_slides(self):
         """Reads labels of newly scanned slides in the background (each slide once, for all PCs): one folder at a
         time, every folder of the list that this computer indexes (v0.66)."""
+        if getattr(self, "_indexing_off", False):        # a window being shut down (tests: one left open)
+            return
         sharing = getattr(self, "index_sharing", None)
         index = self.slide_index
         queue = self.__dict__.setdefault("_slide_queue", [])
@@ -1832,7 +1834,7 @@ class MainWindow(QMainWindow):
 
     def _next_slide_job(self) -> None:
         queue = self.__dict__.setdefault("_slide_queue", [])
-        if self._index_busy or not queue:
+        if self._index_busy or not queue or getattr(self, "_indexing_off", False):
             return
         src = queue.pop(0)
         index = self.slide_index
