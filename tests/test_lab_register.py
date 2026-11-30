@@ -213,7 +213,7 @@ def test_technician_has_exactly_lab_work_and_lab_catalog(lab):
         # v0.43: and the Makroskopski opis (only that) of any case, from the board
         assert {a for a in PERMISSIONS if u[name].can(a)} == {"lab_work", "lab_catalog", "gross", "gross_only",
                                                               "gross_any_case", "print_labels", "print",
-                                                              "lab_paper", "lab_usage"}, name     # paper Uputnica, antibody usage
+                                                              "lab_paper", "external", "scanner_work", "lab_usage"}, name   # v0.60.1 Uputnica, v0.61.0 Spoljašnji materijal, v0.62 Skener, v0.64 usage
 
 
 def test_user_labs_of_every_account(lab):
