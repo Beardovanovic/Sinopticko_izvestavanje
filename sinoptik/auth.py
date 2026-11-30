@@ -72,6 +72,8 @@ PERMISSIONS = {
     "lab_work": {"admin", "technician"},       # the laboratory board: takes over, predicts, finishes
     "lab_catalog": {"admin", "technician"},    # the lists of analyses and antibodies
     "lab_registry": {"admin"},                 # the register (Excel) and the laboratories' printers
+    # v0.60.1: the laboratory enters an order a doctor wrote by hand on a paper Uputnica (its own laboratory only)
+    "lab_paper": {"admin", "technician"},
     # grossing by the laboratory technician (v0.43)
     "gross": {"admin", "pathologist", "resident", "technician"},   # writes the Makroskopski opis
     "gross_only": {"technician"},              # ... and nothing else of a report (CaseDB.save checks it)
@@ -131,6 +133,7 @@ UI_OPTIONS = {
     "lab_devices": ("lab_catalog",),          # „Aparati…”: stainers and other devices
     "lab_stainer": ("lab_work",),             # „Stainer…” on an IHC card in „U radu”
     "lab_staining": ("lab_work",),            # „Na bojenju…”: a tick per antibody of an IHC card in „U radu” (v0.49)
+    "lab_paper_order": ("lab_paper",),        # „Nova narudžbenica sa uputnice…” on the board (v0.60.1)
     # report form (v0.49)
     "ihc_results": ("lab_order", "lab_propose"),   # the section „Imunohistohemija”: rows of the ordered antibodies
     # workplace role of the PC (v0.52): parts a workplace may leave out (workplace.ROLE_OPTIONS)

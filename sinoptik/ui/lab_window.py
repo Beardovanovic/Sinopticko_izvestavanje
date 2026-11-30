@@ -148,6 +148,13 @@ class OrderCard(QFrame):
             got.setObjectName("labExternal")
             got.setWordWrap(True)
             lay.addWidget(got)
+
+        if order.get("paper"):                      # v0.60.1: entered by the laboratory from a paper Uputnica
+            paper = QLabel(esc(L.paper_line(order)))
+            paper.setObjectName("labPaper")
+            paper.setWordWrap(True)
+            lay.addWidget(paper)
+
         if sendout:
             where = (f"Odredište: <b>{esc(order['dest'])}</b>" if order.get("dest")
                      else "Odredište se upisuje pri slanju")
@@ -248,6 +255,8 @@ class OrderCard(QFrame):
             elif state == "ordered":
                 button("take", "Preuzmi", board.take, "Kartica prelazi u „U radu” sa vašim imenom i vremenom")
                 brow.addStretch(1)
+                if order.get("paper") and L.may_cancel(board.user, order):     # v0.60.1: entered wrongly
+                    more_menu(("Otkaži (pogrešno upisano)…", board.cancel_paper))
             else:
                 button("finish", "Završeno i predato", board.finish,
                        "Kartica prelazi u završene sa vašim imenom i vremenom predaje patologu")
@@ -1621,6 +1630,8 @@ class LabWindow(QMainWindow):
         self.a_sendouts = act("Spoljne laboratorije…", self.show_sendout_lists,
                               tip="Odredišta i analize koje lekari biraju kada se materijal šalje u spoljnu "
                                   "laboratoriju")
+        self.a_paper = act("Nova narudžbenica sa uputnice…", self.show_paper_order, "Ctrl+N",
+                           tip="Lekar je naručio na papirnoj uputnici: laboratorija upisuje narudžbenicu sama")
         self.a_devices = act("Aparati…", self.show_devices,
                              tip="Spisak aparata laboratorije: stainer aparati i drugi")
         self.a_gross = act("Makroskopija…", self.show_grossing, "Ctrl+M",
@@ -1727,6 +1738,7 @@ class LabWindow(QMainWindow):
         self.a_antibodies.setVisible(catalog and "imuno" in labs)
         self.a_sendouts.setVisible(catalog and bool(labs))
         self.a_devices.setVisible(ui_visible(user, "lab_devices") and bool(labs))
+        self.a_paper.setVisible(ui_visible(user, "lab_paper_order") and bool(labs))
         if user is not None:
             self.user_btn.setText(f"{user.display} · {user.level_label} ▾")
         self.a_gross.setVisible(self.standalone and user is not None and ui_visible(user, "lab_grossing"))
@@ -2003,6 +2015,27 @@ class LabWindow(QMainWindow):
                                           "Razlog (patolog ga vidi na slučaju), npr. u kalupu više nema tkiva:")
         if ok:
             self._run(self.db.lab.impossible, order_id, self.user, reason, seen=seen)
+
+    def show_paper_order(self):
+        """v0.60.1: „Nova narudžbenica sa uputnice…”."""
+        if not self.can_act:
+            return
+        from . import lab_paper
+        ids = lab_paper.open_dialog(self)
+        self.reload(force=True)
+        if ids:
+            self.statusBar().showMessage("Narudžbenica sa uputnice je upisana." if len(ids) == 1 else
+                                         f"Upisano je {len(ids)} narudžbenica sa uputnice (po jedna za svaki kalup).",
+                                         8000)
+
+    def cancel_paper(self, order_id: int, seen: dict | None = None):
+        """A paper order the technician entered wrongly: he takes it back while nobody has taken it over."""
+        if not self.can_act:
+            return
+        if QMessageBox.question(self, "Otkaži narudžbenicu",
+                                "Otkazati ovu narudžbenicu sa uputnice? Kartica nestaje iz „Naručene”.") \
+                == QMessageBox.Yes:
+            self._run(self.db.lab.cancel, order_id, self.user)
 
     def show_services(self):
         if self.can_act:
