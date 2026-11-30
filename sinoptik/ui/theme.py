@@ -262,6 +262,7 @@ QLabel#labEta[missing="true"] { font-weight: normal; color: {expired}; }
 QLabel#labStainer { color: {text_soft}; }
 QLabel#labStock { color: {expired}; padding: 2px 6px; }
 QLabel#labExpired { color: {expired}; }
+QLabel#labPaper { font-weight: bold; }
 
 /* laboratory strip under the toolbar (lab_orders) */
 QLabel#labStale { color: {warn}; font-weight: 600; }
