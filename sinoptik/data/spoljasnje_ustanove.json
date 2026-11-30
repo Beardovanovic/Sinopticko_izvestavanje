@@ -1,6 +1,6 @@
 {
- "verzija": "2026-11-29",
- "opis": "Početni spisak ustanova koje šalju spoljašnji materijal: zdravstvene ustanove na teritoriji AP Vojvodine iz zvanične Uredbe o Planu mreže zdravstvenih ustanova (bez apotekarskih ustanova i bez Instituta za onkologiju Vojvodine, koji materijal prima). Privatne laboratorije nisu na spisku: registar APR nije bio dostupan za proveru. Administrator spisak dopunjuje u programu (Spoljašnji materijal → Ustanove…).",
+ "verzija": "2026-11-30",
+ "opis": "Početni spisak ustanova koje šalju spoljašnji materijal: zdravstvene ustanove na teritoriji AP Vojvodine iz zvanične Uredbe o Planu mreže zdravstvenih ustanova (bez apotekarskih ustanova). Privatne laboratorije nisu na spisku: registar APR nije bio dostupan za proveru. Administrator spisak dopunjuje u programu (Spoljašnji materijal → Ustanove…).",
  "izvori": [
   {
    "id": "S1",
@@ -44,6 +44,17 @@
   },
   {
    "naziv": "Institut za plućne bolesti Vojvodine",
+   "kratko": null,
+   "mesto": "Sremska Kamenica",
+   "okrug": "Južnobački",
+   "vrsta": "institut",
+   "izvor": "S1",
+   "potvrda": [
+    "S2"
+   ]
+  },
+  {
+   "naziv": "Institut za onkologiju Vojvodine",
    "kratko": null,
    "mesto": "Sremska Kamenica",
    "okrug": "Južnobački",

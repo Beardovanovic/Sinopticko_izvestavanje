@@ -134,6 +134,8 @@ def test_shipped_data_file_has_sources_for_every_entry():
         assert s.get("naziv") and s.get("url") and s.get("pristupljeno")
     names = [u["naziv"] for u in data["ustanove"]]
     assert len(names) == len({n.casefold() for n in names})
+    assert "Institut za onkologiju Vojvodine" in names            # Bojan 30 Nov: IOV stays on the list
+    assert sum("Univerzitetski klinički centar" in n for n in names) == 1   # UKCV is one sender
     for u in data["ustanove"]:
         assert u["izvor"] in ids and u.get("mesto") and u.get("vrsta") in X.SENDER_KINDS
 

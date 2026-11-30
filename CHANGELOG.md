@@ -23,7 +23,7 @@ git switch -c moja-grana origin/release/v0.5
   Histolabu”**: upisuje se ko je i kada predao, Histolab dobija žutu karticu na tabli (ustanova, vrsta, koliko je
   primljeno i oznake) koju preuzima i završava kao svaku drugu, a ekran se prazni za sledeći slučaj. Ispod je
   spisak današnjeg prijema.
-- **Spisak ustanova**: padajući meni sa pretragom (po delu naziva ili mestu). Početni spisak (80 ustanova: klinički
+- **Spisak ustanova**: padajući meni sa pretragom (po delu naziva ili mestu). Početni spisak (81 ustanova: klinički
   centar, instituti, opšte i specijalne bolnice, zavodi, domovi zdravlja) je iz zvanične Uredbe o Planu mreže
   zdravstvenih ustanova (Sl. glasnik RS, prečišćen tekst do 73/2026), za upravne okruge AP Vojvodine, uz potvrdu
   sa spiska Pokrajinskog sekretarijata za zdravstvo; izvor i datum su u `sinoptik/data/spoljasnje_ustanove.json`.
