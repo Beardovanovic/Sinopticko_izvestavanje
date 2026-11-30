@@ -235,24 +235,72 @@ def test_time_until_empty(lab, monkeypatch):
 
 # ---------------------------------------------------------------- export
 def test_excel_export_of_a_period(lab, tmp_path):
+    """The export copies Plava sveska: year sheet grouped by run and case, Podaci-količine, the chart, the lists."""
     from openpyxl import load_workbook
     db, u = lab
     ab = S.add_antibodies(db, u["imu"])
     U.set_volume(db.lab, ab["ER"], u["imu"], "150")
-    _stained(db, u, ["ER", "PR"], "2026-11-10", areas={1: "2/3"})
+    U.add_stock(db.lab, ab["ER"], u["imu"], "set", "5000")
+    db.conn.execute("UPDATE lab_stock_moves SET at='2026-10-01T08:00:00'")
+    db.conn.execute("UPDATE lab_antibodies SET expires='2027-03-31' WHERE id=?", (ab["ER"],))
+    first = _stained(db, u, ["ER", "PR"], "2026-11-10", areas={1: "2/3"})
+    second = _stained(db, u, ["HER2"], "2026-11-10")
+    late = _stained(db, u, ["Ki-67"], "2026-11-10")
+    db.conn.execute("UPDATE lab_orders SET case_number='88/26', patient_id='0123' WHERE id=?", (second,))
+    db.conn.execute("UPDATE lab_orders SET case_number='99/26', patient_id='', eta_kind='round', eta_round='2',"
+                    " eta_date='2026-11-10' WHERE id=?", (late,))
+    db.conn.execute("UPDATE lab_order_antibodies SET staining_at='2026-11-10T08:00:00' WHERE order_id=?", (late,))
+    db.conn.commit()
     _stained(db, u, ["ER"], "2026-10-10")                                  # outside the period
     path = tmp_path / U.export_name("2026-11-01", "2026-11-30")
     U.export_xlsx(db.conn, path, "2026-11-01", "2026-11-30")
     wb = load_workbook(path)
-    ws = wb["Potrošnja"]
-    header = [c.value for c in ws[2]]
-    rows = {r[0]: dict(zip(header, r)) for r in ws.iter_rows(min_row=3, values_only=True)}
-    assert rows["ER"]["Pločica"] == 1 and rows["ER"]["2/3 pločice"] == 1 and rows["ER"]["Utrošeno (µl)"] == 100
-    assert rows["PR"]["Pločica"] == 1 and rows["PR"]["Utrošeno (µl)"] is None   # no volume set
-    lines = list(wb["Pločice"].iter_rows(min_row=2, values_only=True))
-    assert [(r[1], r[3], r[4], r[5]) for r in lines] == [("77/26", "ER", "2/3 pločice", 100),
-                                                         ("77/26", "PR", "cela pločica", None)]
-    assert isinstance(lines[0][0], datetime)
+    assert wb.sheetnames == ["Chart1", "2026", "Podaci-količine"] and wb.active.title == "2026"
+    ws = wb["2026"]
+    assert [c.value for c in ws[1]][:4] == ["Datum", "ph Broj protokola", "ID pacijenta", "Antitelo"]
+    rows = [[c.value for c in r][:5] for r in ws.iter_rows(min_row=2)]
+    assert rows == [["10. 11. 2026.", "77/26", "0099", "ER", "2/3 pločice"],     # tura 1: first case, both slides
+                    [None, None, None, "PR", None],
+                    [None, "88/26", "0123", "HER2", None],                         # next case, same run
+                    ["10. 11. 2026. II", "99/26", None, "Ki-67", None]]            # tura 2, though stained earlier
+    assert first < second < late
+    head, case, more = ws["A1"], ws["A2"], ws["D3"]
+    assert head.font.b and head.font.name == "Arial" and head.fill.fgColor.rgb == "FF00CCFF"
+    assert case.fill.fgColor.rgb == ws["D2"].fill.fgColor.rgb == "FFFFFF00"
+    assert case.font.b and case.font.color.rgb == "FFFF0000" and ws["B2"].alignment.horizontal == "center"
+    assert more.fill.fill_type is None and more.border.left.style == "thin" and ws["A3"].border.left.style is None
+    assert ws.freeze_panes == "A2" and ws.column_dimensions["C"].width == pytest.approx(37.85)
+    (pick,) = ws.data_validations.dataValidation
+    assert pick.type == "list" and pick.formula1 == "Antitela" and str(pick.sqref).startswith("D2:D")
+    wd = wb["Podaci-količine"]
+    assert [wd[f"{c}1"].value for c in "ABCH"] == ["Antitelo", "Broj pločica", "ROK", "Zalihe"]
+    data = {r[0].value: r for r in wd.iter_rows(min_row=2) if r[0].value}
+    er = data["ER"]
+    assert er[1].value == f"=COUNTIF('2026'!D:D,A{er[0].row})"
+    assert er[2].value.date() == date(2027, 3, 31)
+    assert (er[7].value, er[8].value, er[9].value, er[11].value) == (5000 - 100 - 150, 0, 1, 100)
+    assert data["PR"][11].value is None                                    # no volume set
+    assert wd["D2"].value == "dr Petar Petrović"
+    assert {n: str(d.attr_text) for n, d in wb.defined_names.items()} == {
+        "Antitela": "'Podaci-količine'!$A:$A", "Doktori": "'Podaci-količine'!$D:$D"}
+
+
+def test_export_run_labels_and_special_colour(lab, tmp_path):
+    from openpyxl import load_workbook
+    assert U.run_label("2026-11-30", "1") == "30. 11. 2026." and U.run_label("2026-11-30", "2") == "30. 11. 2026. II"
+    assert U.run_label("2026-01-05", "3") == "5. 1. 2026. III" and U.run_label("2026-01-05", "b") == "5. 1. 2026. B"
+    assert U.year_sheet("2025-12-01", "2026-01-31") == "2025-2026"
+    db, u = lab
+    S.add_antibodies(db, u["imu"])
+    ab = S.add_antibodies(db, u["imu"], ["Ventana HER2"])
+    _stained(db, u, ["ER", "Ventana HER2"], "2026-12-30")
+    _stained(db, u, ["Ventana HER2"], "2027-01-04")
+    path = tmp_path / "x.xlsx"
+    U.export_xlsx(db.conn, path, "2026-12-01", "2027-01-31")
+    ws = load_workbook(path)["2026-2027"]
+    assert ws["D3"].value == "Ventana HER2" and ws["D3"].fill.fgColor.rgb == "FF008000"
+    assert ws["D4"].value == "Ventana HER2" and ws["D4"].fill.fgColor.rgb == "FFFFFF00"   # a case's first row
+    assert [ws["A2"].value, ws["A4"].value] == ["30. 12. 2026.", "4. 1. 2027."] and "Ventana HER2" in ab
 
 
 # ---------------------------------------------------------------- permissions, upgrade

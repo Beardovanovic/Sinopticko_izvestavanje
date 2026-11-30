@@ -8,6 +8,79 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.65.0 — Centar za imidžing dijagnostiku: BI-RADS izveštaj, šema dojke, uputnica za biopsiju, kartica „Radiologija” (2026-11-30)
+
+- **Novi nivo naloga „Radiolog”** (Bojan, 29. nov): program se otvara samo u prozoru **Centar za imidžing
+  dijagnostiku**. Radiolog vidi sve izveštaje centra i nijedan slučaj patologije. Administrator otvara isti prozor
+  dugmetom **„Imidžing…”** u prozoru za izveštavanje.
+- **Novo radno mesto računara „Imidžing”**: ovde se prijavljuje samo radiolog (i administrator); radiolog na drugim
+  radnim mestima dobija poruku gde da se prijavi.
+- **BI-RADS izveštaj (ACR BI-RADS® v2025)** za mamografiju, ultrazvuk i MR dojki (CEM je prikazan sivo, dodaje se
+  kasnije), redom kao u izveštaju: indikacija, poređenje, tehnika, sastav dojke, nalazi, procena, preporuka.
+  **Svako polje ima svoj komentar**, koji ide u izveštaj u zagradi. Nalaz ima vrstu (masa, kalcifikacije,
+  asimetrija, nemasena lezija / NME, limfni čvor …), položaj (sat, kvadrant, dubina, udaljenost od bradavice u mm),
+  veličinu u tri promera (mm) i svoju kategoriju; „Kopiraj nalaz”, „Ukloni”, „Bez značajnih nalaza (BI-RADS 1)”.
+- **Jedan izveštaj = jedna dojka**: „Izveštaj za drugu dojku” pravi izveštaj druge dojke istog pregleda (isti
+  pacijent, metoda i datum; indikacija, poređenje i tehnika se prepisuju), sa svojim nalazima i kategorijom; dva
+  izveštaja su povezana.
+- **Pre potpisa** program traži sve obavezno (spisak „Nedostaje”, polja označena u obrascu); konačna kategorija ne
+  može biti niža od najsuspektnijeg nalaza. „Finalizuj” traži Sinoptik lozinku. Potpisan izveštaj menja radiolog
+  koji ga je potpisao (do 3 dana) ili administrator, uz razlog; potpisana verzija ostaje u istoriji.
+- **Šema dojke**: pogled spreda kako radiolog gleda pacijenta (desna dojka ima aksilu levo, leva desno), brojčanik,
+  krugovi na 20, 40 i 60 mm, kvadranti GSK/GUK/DSK/DUK, aksila I–III, supraklavikularni i unutrašnji mamarni čvorovi,
+  bočni pogled za dubinu. Oznake su numerisane kao nalazi, oblik po vrsti, boja po kategoriji (svetli i tamni
+  izgled). „Postavi nalaz klikom”: klik upisuje sat, udaljenost i kvadrant izabranog nalaza (za limfni čvor regiju);
+  klik na oznaku bira nalaz. Promena strane prepisuje kvadrant po satu.
+- Štampa izveštaja i PDF (crno na belom); „Kopiraj izveštaj”.
+- **ID pacijenta**: samo cifre, 1 do 999999 – isti broj u patologiji, radiologiji i BirPIS-u; bez imena.
+- Izveštaji su u zajedničkoj bazi u tabelama `imaging_reports` i `imaging_log`, koje se prave pri prvom korišćenju
+  (šema baze ostaje 19).
+
+**Uputnica za biopsiju, prijem u laboratoriji, praćenje**
+
+- **Uputnica za biopsiju – patologija** (dugme „Uputnica za biopsiju…”, Ctrl+B, i kartica „Uputnice” u prozoru
+  centra): radiolog (ili administrator) pravi uputnicu za **jedan nalaz** sačuvanog BI-RADS izveštaja. Nalaz,
+  lokalizacija, veličina i kategorija prenose se iz izveštaja; vrsta biopsije (iglena / core, vakuumska, biopsija
+  limfnog čvora, aspiracija tankom iglom, hirurška), navođenje, igla, broj cilindara, kalcifikati na radiografiji
+  uzoraka, klips. **Protokol bira patolog** (šalje se samo predlog; za aspiraciju „Citologija (bez CAP protokola)”).
+- **Broj uputnice IMG-nnnn/gg**, brojanje od 1 svake godine; poništena uputnica zadržava svoj broj.
+- **Vreme uzimanja uzorka i vreme stavljanja u formalin**, sa hladnom ishemijom (do 60 min je u redu, duže je
+  označeno). **Aspiracija tankom iglom** umesto formalina ima broj prolaza, broj razmaza, fiksaciju razmaza, ispirak
+  igle / tečnu citologiju / ćelijski blok i izgled aspirata.
+- **Štampa**: uputnica na A4 sa **bar kodom ID pacijenta (Code 128)** gore desno i **nalepnica za posudu 56 × 30 mm**
+  (bar kod, broj uputnice, strana, nalaz, broj cilindara, vreme); i PDF uputnice. Bez imena pacijenta.
+- **Prijem biopsija** na tabli laboratorije (tehničar i administrator): skenirajte kod pacijenta ili upišite ID (ili
+  broj uputnice), izaberite uputnicu, upišite broj primljenih posuda / cilindara, i **potvrdite svojom lozinkom za
+  prijavu** – zapisuje se ko je i kada primio uzorak. Primljena uputnica se više ne menja.
+- **Praćenje biopsija – samo administrator** (Laboratorija ▾ → „Biopsije iz Centra za imidžing…”): kolone
+  Popunjene – čeka biopsiju / Biopsirane – čeka prijem u laboratoriji / Primljene u laboratoriji (po danu, ili po ID
+  pacijenta / broju uputnice), koraci Popunjeno → Biopsirano → Primljeno u lab. (sledeći koraci se dodaju kasnije),
+  „U formalinu od … · koliko dugo”, poništavanje uputnice i prijema uz razlog, istorija. Radiolozi tablu ne vide.
+
+**Kartica „Radiologija”**
+
+- **Nova kartica „Radiologija (n)”** desno u prozoru za izveštavanje, za administratora, patologa i lekara na
+  specijalizaciji (Bojan, 29. nov): **potpisani** BI-RADS izveštaji Centra za imidžing dijagnostiku za ID pacijenta
+  otvorenog slučaja, samo za čitanje – izbor pregleda (metoda, dojka, datum, radiolog, kategorija), uputnice tog
+  izveštaja (biopsija, vremena, hladna ishemija, ko je primio u laboratoriji), šema dojke sa nalazima, tekst
+  izveštaja i dugme **„Kopiraj nalaz radiologa”**. Nacrti radiologa se ne prikazuju; ništa se ovde ne menja.
+- Kartica je na radnim mestima „Patolog” i „Makroskopija”; tehničar i radiolog je ne vide.
+- Uputnice su u tabelama `imaging_orders` i `imaging_order_log`, koje se takođe prave pri prvom korišćenju – **bez
+  promene šeme baze** (ostaje 19).
+## v0.64.3 — Imunolab: izvoz potrošnje izgleda kao „Plava sveska” (2026-11-30)
+
+- „Izvoz u Excel…” u prozoru „Potrošnja antitela” sada pravi svesku istog izgleda i sa istim mogućnostima kao
+  „Plava sveska” Imunolaba:
+  - list sa imenom godine (period kroz dve godine: „2025-2026”): **Datum · ph Broj protokola · ID pacijenta ·
+    Antitelo**, jedna pločica u redu. Prvi red ture nosi datum („30. 11. 2026.”, druga tura „30. 11. 2026. II”,
+    prema turi koju je laborant upisao za taj dan), prvi red slučaja je žut sa PH brojem i ID pacijenta, ostala
+    antitela slučaja idu ispod. Isti fontovi, boje, okviri, širine kolona i zamrznut prvi red; Ventana HER2 zeleno.
+    Kolona E: površina kada pločica nije cela (2/3 ili 1/3). Antitelo se bira sa liste „Antitela”.
+  - „Podaci-količine”: Antitelo, Broj pločica (COUNTIF, pa broji i redove koje laboratorija doda ručno), ROK (rok
+    lota), lekari (lista „Doktori”), Zalihe (µl preostalo), pa pločice po površini i utrošeni µl u periodu.
+  - „Chart1”: grafikon broja pločica po antitelu.
+- Zlatna boja iz sveske se ne prenosi (Bojan: ostaje za ručno označavanje).
+
 ## v0.64.2 — Roze izgled za računar Skener (2026-11-30)
 
 - **Računar Skener je roze**: na računaru čije je radno mesto „Skener” program je roze za svakoga ko se tu

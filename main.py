@@ -253,6 +253,9 @@ def main():
     elif user.role == "technician":                  # the laboratory environment: the board is the whole program
         from sinoptik.ui.lab_window import LabWindow
         win = LabWindow(db, user, standalone=True, backups=backups)
+    elif user.role == "radiologist":                 # Centar za imidžing dijagnostiku: the BI-RADS window only
+        from sinoptik.ui.imaging_window import ImagingWindow
+        win = ImagingWindow(db, user, standalone=True, backups=backups)
     else:
         win = MainWindow(protocols, db, user, backups, config=cfg)
     win.show()

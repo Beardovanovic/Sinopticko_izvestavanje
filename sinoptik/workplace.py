@@ -26,6 +26,7 @@ from . import storage
 GROSSING, MAKROSKOP, PATHOLOGIST, LAB, STORAGE, STRONG, SCANNER = (
     "grossing", "makroskop", "pathologist", "lab", "storage", "strong", "scanner")
 EXTERNAL = "external"         # Spoljašnji materijal: material from outside the Institute (external.py)
+IMAGING = "imaging"           # Centar za imidžing dijagnostiku: the radiologist (imaging.py)
 ROLES = {
     GROSSING: "Makroskopija (sto za uzorkovanje)",
     MAKROSKOP: "Makroskop (tabla laboratorije i nalepnice)",
@@ -35,6 +36,7 @@ ROLES = {
     STRONG: "Jak računar (obuka diktata, model za tekst)",
     SCANNER: "Skener (narudžbenice za nerazvrstane preparate)",
     EXTERNAL: "Spoljašnji materijal (prijem materijala iz drugih ustanova)",
+    IMAGING: "Imidžing (Centar za imidžing dijagnostiku)",
 }
 ROLE_HINTS = {
     GROSSING: "Diktiranje, fotografije, makroskopski opis, nalepnice i kod slučaja. Ovde je deljeni folder "
@@ -53,6 +55,8 @@ ROLE_HINTS = {
     EXTERNAL: "Prijem parafinskih kalupa i pločica iz drugih ustanova: broj protokola, vrsta (konsultacija, "
               "revizija, drugo mišljenje, imunohistohemija), pločice i kalupi, ustanova koja šalje, pa „Predato "
               "Histolabu”. Radi tehničar.",
+    IMAGING: "Računar radiologa: BI-RADS izveštaji centra (jedan izveštaj za jednu dojku) sa šemom dojke. Ovde se "
+             "prijavljuje samo radiolog.",
 }
 NO_ROLE_LABEL = "— bez uloge (sve kao do sada) —"
 
@@ -63,19 +67,22 @@ NO_ROLE_LABEL = "— bez uloge (sve kao do sada) —"
 ROLE_OPTIONS: dict[str, frozenset[str]] = {
     GROSSING: frozenset({
         "new_case", "save", "wording", "wording_model", "dictation", "dictation_train", "frozen",
-        "et_second_number", "labels", "case_code", "print", "photos", "indexing", "lab_grossing", "photo_assign"}),
+        "et_second_number", "labels", "case_code", "print", "photos", "indexing", "lab_grossing", "photo_assign",
+        "radiology"}),
     MAKROSKOP: frozenset({
         "lab_board", "lab_devices", "lab_stainer", "lab_staining", "lab_paper_order", "lab_usage", "lab_grossing",
-        "labels", "case_code", "print", "photos", "photo_assign"}),   # v0.63 (Bojan 29 Nov): the technician gives photos to cases
+        "labels", "case_code", "print", "photos", "photo_assign", "imaging_receive"}),   # v0.63 (Bojan 29 Nov): the technician gives photos to cases
     PATHOLOGIST: frozenset({
         "new_case", "save", "finalize", "reopen", "addendum", "history", "suggest", "wording", "wording_model",
         "report_view", "frozen", "et_second_number", "copy", "export", "delete", "print", "lab", "lab_blocks",
-        "lab_confirm", "ihc_results", "photos", "slides", "indexing", "photo_assign"}),
-    LAB: frozenset({"lab_board", "lab_devices", "lab_stainer", "lab_staining", "lab_paper_order", "lab_usage"}),
+        "lab_confirm", "ihc_results", "photos", "slides", "indexing", "photo_assign", "radiology"}),
+    LAB: frozenset({"lab_board", "lab_devices", "lab_stainer", "lab_staining", "lab_paper_order", "lab_usage",
+                 "imaging_receive"}),
     STORAGE: frozenset(),
     STRONG: frozenset(),
     SCANNER: frozenset({"scanner_board", "slides", "indexing"}),
     EXTERNAL: frozenset({"external_material"}),
+    IMAGING: frozenset({"imaging"}),
 }
 NOWHERE: frozenset[str] = frozenset()      # options no workplace role offers (only a PC without a role)
 
@@ -89,6 +96,7 @@ _WORKS_HERE = {
     STRONG: set(),
     SCANNER: {"technician", "pathologist", "resident"},
     EXTERNAL: {"technician"},
+    IMAGING: {"radiologist"},
 }
 
 ONLINE_SECONDS = 180          # a PC that wrote its row within this time counts as running
@@ -249,7 +257,7 @@ def refusal(user) -> str | None:
     role = current_role()
     if role is None or user is None or _admin(user):
         return None
-    if user.role in _WORKS_HERE[role] or user.role not in ("pathologist", "resident", "technician"):
+    if user.role in _WORKS_HERE[role] or user.role not in ("pathologist", "resident", "technician", "radiologist"):
         return None
     where = ", ".join(ROLES[r].split(" (")[0] for r, levels in _WORKS_HERE.items() if user.role in levels)
     return (f"Ovaj računar ({storage.hostname()}) je radno mesto „{ROLES[role]}” i za vaš nivo naloga ovde nema "
