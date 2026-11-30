@@ -8,6 +8,21 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.60.1 — Laboratorija: narudžbenica sa papirne uputnice (2026-11-29)
+
+- **„Nova narudžbenica sa uputnice…”** na tabli Imunolaba i Histolaba (Bojan, 29. nov): kada lekar naruči rukom
+  na papirnoj uputnici, laboratorija sama upisuje narudžbenicu – broj slučaja (uobičajena pravila, i broj iz
+  raspona), analizu svoje laboratorije (Imunolab: antitela i kalup sa istim menijima kao kod patologa, uz
+  „Dodaj kalup”; Histolab: sve njegove analize) i lekara koji je naručio (sa spiska korisnika ili upisan rukom).
+- Slučaj koji je već u Sinoptiku daje ID pacijenta, organ i patologa, a narudžbenica se vidi na slučaju kao svaka
+  druga. Slučaj koji nije u Sinoptiku: ID pacijenta se prepisuje sa uputnice, narudžbenica je samo u registru
+  laboratorije. Bez imena pacijenta (v0.32).
+- Kartica, odštampana narudžbenica i registar (kolona „Sa uputnice”) kažu „Sa uputnice (lekar) · upisala
+  laboratorija: tehničar, vreme”. Dalje je to obična narudžbenica: Preuzmi, Završeno i predato, rezultati u nalazu.
+- Tehničar koji je pogrešno upisao narudžbenicu može da je otkaže dok je niko nije preuzeo („Još ▾”).
+- Novo pravo `lab_paper` (tehničar i administrator) i opcija `lab_paper_order` (radna mesta Makroskop i Ostali
+  računar laboratorije). Bez promene šeme baze.
+
 ## v0.60.0 — Nalepnice preparata: treće čitanje (GLM-OCR), dva od tri (2026-11-29)
 
 - **Svaka nalepnica se čita tri puta** (Bojan, 29. nov: „Rapid, pa Tesseract, pa GLM”): RapidOCR i Tesseract kao
