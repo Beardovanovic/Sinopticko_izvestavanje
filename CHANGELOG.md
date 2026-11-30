@@ -8,6 +8,13 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.65.1 — Windows testovi kreću i kada se PR označi „spreman” odmah posle guranja (2026-11-30)
+
+- Samo za proveru koda (CI), program se ne menja. Kada se guranje i „Ready for review” dese u istih nekoliko
+  sekundi, GitHub napravi samo jedno pokretanje, za guranje, a u njemu PR još piše kao nacrt, pa Windows testovi
+  nisu krenuli (30. nov, PR 59 i PR 63). Novi kratki posao „spreman” pita GitHub da li je PR **sada** nacrt.
+  PR u nacrtu i dalje ne troši Windows minute.
+
 ## v0.65.0 — Centar za imidžing dijagnostiku: BI-RADS izveštaj, šema dojke, uputnica za biopsiju, kartica „Radiologija” (2026-11-30)
 
 - **Novi nivo naloga „Radiolog”** (Bojan, 29. nov): program se otvara samo u prozoru **Centar za imidžing
