@@ -55,7 +55,7 @@ def test_levels_and_permissions(protocols, tmp_path):
                    "see_unassigned", "print", "slide_assign", "scanner_work"}
     # no signing, no export, no delete; to the laboratory he only proposes
     assert {a for a in PERMISSIONS if rez.can(a)} == {"read", "edit", "lab_propose", "gross", "see_unassigned",
-                                                      "slide_assign", "scanner_work"}   # v0.62: slides
+                                                      "slide_assign", "scanner_work"}   # v0.63: slides
     assert prepared_line(rez) == "Pripremio: dr Rade Rezident (lekar na specijalizaciji)"
     assert [u.username for u in db.users.signers()] == ["admin", "pat", "pat2"]
 

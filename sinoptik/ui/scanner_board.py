@@ -1,4 +1,4 @@
-"""„Narudžbenice za skener” (v0.62.0): the board of the Skener workplace.
+"""„Narudžbenice za skener” (v0.63.0): the board of the Skener workplace.
 
 One yellow card per newly scanned slide the reading could not file (scanner_orders.py): the label as the reading
 left it, the scan time and the rack position, why it was not filed and what each reader read. The operator at

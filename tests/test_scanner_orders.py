@@ -1,4 +1,4 @@
-"""v0.62: Narudžbenice za skener – an order for every newly scanned slide the reading could not file (Bojan,
+"""v0.63: Narudžbenice za skener – an order for every newly scanned slide the reading could not file (Bojan,
 29 Nov 2026), deleted without a trace when the slide gets its number another way."""
 import os
 import sqlite3

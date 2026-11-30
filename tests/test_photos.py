@@ -388,6 +388,7 @@ def test_photo_pass_is_incremental_newest_first_and_resumable(tmp_path):
         p = _touch(root / f"{100 + i}-26" / "01.jpg")
         os.utime(p, (1e9 + i * 1000, 1e9 + i * 1000))
         paths.append(p)
+        time.sleep(0.05)       # Windows: "newest" is the file's creation time, so they must be created apart
     P.FolderIndex._by_root.clear()
     idx = P.FolderIndex.for_root(root)
     done = iter([False, False])

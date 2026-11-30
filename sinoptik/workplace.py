@@ -59,12 +59,13 @@ ROLE_OPTIONS: dict[str, frozenset[str]] = {
         "new_case", "save", "wording", "wording_model", "dictation", "dictation_train", "frozen",
         "et_second_number", "labels", "case_code", "print", "photos", "indexing", "lab_grossing"}),
     MAKROSKOP: frozenset({
-        "lab_board", "lab_devices", "lab_stainer", "lab_staining", "lab_grossing", "labels", "case_code", "print"}),
+        "lab_board", "lab_devices", "lab_stainer", "lab_staining", "lab_paper_order", "lab_grossing", "labels",
+        "case_code", "print"}),
     PATHOLOGIST: frozenset({
         "new_case", "save", "finalize", "reopen", "addendum", "history", "suggest", "wording", "wording_model",
         "report_view", "frozen", "et_second_number", "copy", "export", "delete", "print", "lab", "lab_blocks",
         "lab_confirm", "ihc_results", "photos", "slides", "indexing"}),
-    LAB: frozenset({"lab_board", "lab_devices", "lab_stainer", "lab_staining"}),
+    LAB: frozenset({"lab_board", "lab_devices", "lab_stainer", "lab_staining", "lab_paper_order"}),
     STORAGE: frozenset(),
     STRONG: frozenset(),
     SCANNER: frozenset({"scanner_board", "slides", "indexing"}),
@@ -217,7 +218,7 @@ def training_pc(conn) -> str | None:
 
 
 def scanner_pc(conn) -> str | None:
-    """The PC at the slide scanner (v0.62): with one on the network, unfiled slides get orders."""
+    """The PC at the slide scanner (v0.63): with one on the network, unfiled slides get orders."""
     return _host_with(conn, SCANNER)
 
 
@@ -254,7 +255,7 @@ def gross_view_only(user=None) -> bool:
 
 
 def opens_scanner_board(user) -> bool:
-    """On the Skener PC everyone but the Administrator works in the board „Narudžbenice za skener” (v0.62)."""
+    """On the Skener PC everyone but the Administrator works in the board „Narudžbenice za skener” (v0.63)."""
     return current_role() == SCANNER and user is not None and not _admin(user)
 
 

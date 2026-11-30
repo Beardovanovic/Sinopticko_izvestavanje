@@ -775,7 +775,7 @@ class Indexer:
         index.sync_manual()
         n = S.index_new(index, root, self._engine, limit=limit, stop=stop, second=self._second)
         third = index.sync_third()                       # v0.60: GLM-OCR's readings in, new labels out
-        orders = index.sync_orders(root)                 # v0.62: orders for the Skener workplace
+        orders = index.sync_orders(root)                 # v0.63: orders for the Skener workplace
         if n >= limit:
             self.last[SLIDES.key] = float("-inf")    # more to read: the next pass follows at once
         c = index.counts()

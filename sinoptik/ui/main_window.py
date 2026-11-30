@@ -240,7 +240,7 @@ class MainWindow(QMainWindow):
         imenu = QMenu(self)
         imenu.addAction("Fotografije…", lambda: self.show_indexing(0))
         imenu.addAction("Sken…", lambda: self.show_indexing(1))
-        self.a_scanner_board = imenu.addAction("Narudžbenice za skener…", self.show_scanner_board)   # v0.62
+        self.a_scanner_board = imenu.addAction("Narudžbenice za skener…", self.show_scanner_board)   # v0.63
         ibtn = QToolButton(text="Fotografije/Sken ▾")
         ibtn.setToolTip("Koliko je fotografija i skeniranih preparata indeksirano; ponovno indeksiranje")
         ibtn.setMenu(imenu)
@@ -304,7 +304,7 @@ class MainWindow(QMainWindow):
             "settings": [self.a_settings], "users": [self.a_users], "database": [self.a_database, self.a_publish],
             "dictation_learning": [self.a_dict_learning],
             "indexing": [self.a_index], "workplaces": [self.a_workplaces],                  # v0.52
-            "scanner_board": [self.a_scanner_board],                                         # v0.62
+            "scanner_board": [self.a_scanner_board],                                         # v0.63
         }
 
     def _build_ui(self):
@@ -2080,7 +2080,7 @@ class MainWindow(QMainWindow):
         board.activateWindow()
 
     def show_scanner_board(self):
-        """v0.62: the board of the Skener workplace (the Administrator looks at it from any computer)."""
+        """v0.63: the board of the Skener workplace (the Administrator looks at it from any computer)."""
         from .scanner_board import ScannerBoard, visible
         if not visible(self.user):
             return
