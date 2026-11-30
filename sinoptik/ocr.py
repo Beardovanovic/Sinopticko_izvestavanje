@@ -15,6 +15,7 @@ replaced without touching the rest.
 """
 from __future__ import annotations
 
+import logging
 import os
 import re
 import shutil
@@ -24,6 +25,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from .casenum import tidy
+
+log = logging.getLogger(__name__)
 
 MIN_SCORE = 0.6           # lines engine A reads with less confidence are ignored
 MAX_SIDE = 1200           # labels are ~1700×1300: smaller is faster and reads as well
@@ -232,10 +235,12 @@ def _image(jpeg: bytes, upside_down: bool):
     try:
         import numpy as np
         import cv2
-    except Exception:
+    except Exception as e:                         # v0.60.2: said in the log, not only "nothing read"
+        log.warning("OpenCV nije dostupan, nalepnica se ne čita: %r", e)
         return None
     img = cv2.imdecode(np.frombuffer(jpeg, np.uint8), cv2.IMREAD_COLOR)
     if img is None:
+        log.warning("OpenCV %s ne otvara sliku nalepnice (%d bajtova)", cv2.__version__, len(jpeg))
         return None
     if upside_down:
         img = cv2.rotate(img, cv2.ROTATE_180)
