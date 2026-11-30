@@ -114,9 +114,12 @@ jobs:
           # --durations=25: najsporiji testovi u izveštaju (da se vidi šta usporava)
           # --max-worker-restart=0: test koji visi (čuvar iz conftest.py posle 600 s gasi radnika) ne pokreće se ponovo
           python -c "import os; print('jezgara:', os.cpu_count())"
-          python -m pytest -q -rfEs -n auto --dist worksteal --max-worker-restart=0 --durations=25 --junitxml=test-results.xml
+          python -m pytest -q -rfEs -n auto --dist worksteal --max-worker-restart=0 --durations=25 -m "not serial" --junitxml=test-results.xml
+          # testovi koji mere brzinu (oznaka serial, npr. provera mrežnog foldera): sami, posle paralelnih,
+          # da opterećenje ostalih radnika i antivirusa ne izgleda kao spor folder (30. nov: 2 puta "upozorenje")
+          python -m pytest -q -rfEs -m serial --junitxml=test-results-serial.xml
           # i pali testovi se proveravaju u xml-u: u PowerShell-u izlazni kod pytest-a ne zaustavlja korak sam od sebe
-          python -c "import xml.etree.ElementTree as E; s=E.parse('test-results.xml').getroot(); s=s if s.tag=='testsuite' else s[0]; n,f,e,sk=(int(s.get(k,0)) for k in ('tests','failures','errors','skipped')); print(f'{n} testova, {f} palo, {e} gresaka, {sk} preskoceno'); assert f==0 and e==0, 'neki testovi su pali'; assert sk==0, 'neki testovi su preskoceni'; assert n>=97, f'samo {n} testova (ocekivano bar 97)'"
+          python tools/ci/check_results.py test-results.xml:97 test-results-serial.xml:1
 
       # Artefakt je bez Whisper modela (~4,6 GB; prevelik za skladište artefakata privatnog repozitorijuma).
       # Na računaru: "Preuzmi model za diktiranje.bat" u prenosivoj verziji, ili lokalni build sa modelima.
@@ -181,6 +184,6 @@ jobs:
         continue-on-error: true
         with:
           name: test-results
-          path: test-results.xml
+          path: test-results*.xml
           retention-days: 1
           if-no-files-found: ignore

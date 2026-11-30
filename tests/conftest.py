@@ -69,6 +69,10 @@ def pytest_configure(config):
     """The watchdog's stack dump must reach the console, also from a pytest-xdist worker (tests run in
     parallel in CI): during a test fd 2 is pytest's capture file, which is lost when the process exits."""
     global _watchdog_fd
+    # 30 Nov 2026: a test marked serial measures speed (disk, SQLite) against the program's own limits; CI runs
+    # these alone after the parallel run (-m "not serial", then -m serial), so the other workers' load does
+    # not count as a slow folder
+    config.addinivalue_line("markers", "serial: measures speed; CI runs it alone, after the parallel tests")
     try:
         fd = sys.stderr.fileno()
         if fd == -1:

@@ -8,6 +8,14 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.64.1 — Za razvoj: provera mrežnog foldera u testovima ide sama (2026-11-30)
+
+- Samo za razvoj (CI), program se ne menja. Test provere mrežnog foldera meri brzinu upisa u SQLite prema
+  granicama programa (medijana ≤ 200 ms, najsporiji ≤ 2 s). Na Windows-u je dva puta javio „upozorenje”
+  jer su ga usporavali testovi koji su paralelno radili na istom računaru. Sada ide sam, posle paralelnih
+  testova; provere u njemu su iste, a kada padne ispiše izveštaj (koja provera i koje vreme).
+  Rezultati testova se proveravaju jednom skriptom za Linux i Windows (`tools/ci/check_results.py`).
+
 ## v0.64.0 — Imunolab: potrošnja antitela, zaliha i predlozi (šema 19)
 
 - **Površina pločice**: u „Na bojenju…” uz svako antitelo bira se koliko pločice pokriva tkivo – **cela pločica**
