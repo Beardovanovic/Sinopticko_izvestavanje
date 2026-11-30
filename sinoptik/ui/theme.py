@@ -100,7 +100,7 @@ TOKENS: dict[str, dict[str, str]] = {
 }
 
 # ------------------------------------------------------------------------------------------------ workplace looks
-# v0.6x: a PC whose workplace role has a look of its own shows it to everyone signed in there, in both Svetla and
+# v0.64.2: a PC whose workplace role has a look of its own shows it to everyone signed in there, in both Svetla and
 # Tamna. Only the surfaces and the accent change (toolbar band, selected rows, primary buttons, focus rings, the
 # underline of the open tab, group titles); every colour that carries a meaning (ok / warn / alarm, order states,
 # lab cards) stays as in TOKENS, so a warning means the same on every PC. Keys missing here come from TOKENS.
