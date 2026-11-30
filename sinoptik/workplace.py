@@ -14,7 +14,8 @@ Stable API for the other parts of the program:
     indexes_photos(), indexes_slides(), has_dictation(), is_training_pc(), serves_model()   – this PC
     photo_indexer(conn), slide_indexer(conn), training_pc(conn), scanner_pc(conn)           – who, on the network
     seen(conn, version, schema, user), pcs(conn), set_state(conn, text)                    – running PCs
-    allows(option, user), refusal(user), gross_view_only(user), opens_scanner_board(user)   – the windows
+    allows(option, user), refusal(user), gross_view_only(user), opens_scanner_board(user),
+    opens_external(user)                                                                     – the windows
 """
 from __future__ import annotations
 
@@ -24,6 +25,7 @@ from . import storage
 
 GROSSING, MAKROSKOP, PATHOLOGIST, LAB, STORAGE, STRONG, SCANNER = (
     "grossing", "makroskop", "pathologist", "lab", "storage", "strong", "scanner")
+EXTERNAL = "external"         # Spoljašnji materijal: material from outside the Institute (external.py)
 ROLES = {
     GROSSING: "Makroskopija (sto za uzorkovanje)",
     MAKROSKOP: "Makroskop (tabla laboratorije i nalepnice)",
@@ -32,6 +34,7 @@ ROLES = {
     STORAGE: "Skladište preparata (indeksira skenove)",
     STRONG: "Jak računar (obuka diktata, model za tekst)",
     SCANNER: "Skener (narudžbenice za nerazvrstane preparate)",
+    EXTERNAL: "Spoljašnji materijal (prijem materijala iz drugih ustanova)",
 }
 ROLE_HINTS = {
     GROSSING: "Diktiranje, fotografije, makroskopski opis, nalepnice i kod slučaja. Ovde je deljeni folder "
@@ -47,6 +50,9 @@ ROLE_HINTS = {
     SCANNER: "Računar kod skenera preparata: tabla „Narudžbenice za skener” – preparat čiju nalepnicu program "
              "nije pročitao se ponovo skenira, okreće i čita ponovo ili mu se upisuje broj – i stanje "
              "indeksiranja preparata.",
+    EXTERNAL: "Prijem parafinskih kalupa i pločica iz drugih ustanova: broj protokola, vrsta (konsultacija, "
+              "revizija, drugo mišljenje, imunohistohemija), pločice i kalupi, ustanova koja šalje, pa „Predato "
+              "Histolabu”. Radi tehničar.",
 }
 NO_ROLE_LABEL = "— bez uloge (sve kao do sada) —"
 
@@ -69,6 +75,7 @@ ROLE_OPTIONS: dict[str, frozenset[str]] = {
     STORAGE: frozenset(),
     STRONG: frozenset(),
     SCANNER: frozenset({"scanner_board", "slides", "indexing"}),
+    EXTERNAL: frozenset({"external_material"}),
 }
 NOWHERE: frozenset[str] = frozenset()      # options no workplace role offers (only a PC without a role)
 
@@ -81,6 +88,7 @@ _WORKS_HERE = {
     STORAGE: set(),
     STRONG: set(),
     SCANNER: {"technician", "pathologist", "resident"},
+    EXTERNAL: {"technician"},
 }
 
 ONLINE_SECONDS = 180          # a PC that wrote its row within this time counts as running
@@ -218,7 +226,7 @@ def training_pc(conn) -> str | None:
 
 
 def scanner_pc(conn) -> str | None:
-    """The PC at the slide scanner (v0.63): with one on the network, unfiled slides get orders."""
+    """The PC at the slide scanner (v0.62): with one on the network, unfiled slides get orders."""
     return _host_with(conn, SCANNER)
 
 
@@ -255,8 +263,13 @@ def gross_view_only(user=None) -> bool:
 
 
 def opens_scanner_board(user) -> bool:
-    """On the Skener PC everyone but the Administrator works in the board „Narudžbenice za skener” (v0.63)."""
+    """On the Skener PC everyone but the Administrator works in the board „Narudžbenice za skener” (v0.62)."""
     return current_role() == SCANNER and user is not None and not _admin(user)
+
+
+def opens_external(user) -> bool:
+    """A technician on the Spoljašnji materijal PC opens straight into its reception window."""
+    return current_role() == EXTERNAL and user is not None and user.can("external") and not _admin(user)
 
 
 def opens_grossing(user) -> bool:

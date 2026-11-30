@@ -1,4 +1,4 @@
-"""Narudžbenice za skener (v0.63.0): an order for the Skener workplace for every newly scanned slide the reading
+"""Narudžbenice za skener (v0.62.0): an order for the Skener workplace for every newly scanned slide the reading
 could not file.
 
 Bojan, 29 Nov 2026: "we are adding one more workplace, and that's Skener. They get an automatic Narudžbenica

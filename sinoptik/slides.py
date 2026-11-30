@@ -476,7 +476,7 @@ def parse_label_text(lines: list[str], join: bool = True) -> tuple[str | None, s
     000001; 0EXT1 = ex tempore / frozen section 1). If the code line comes out *above* the case number and nothing is
     below it, the label image is upside down (upside_down=True)."""
     norm = [tidy(str(line), ocr=True) for line in lines]                     # spaces never matter (v0.42.2)
-    norm = [_EXT_SPACE.sub(r"EXT\1", t) for t in norm]   # v0.63: 'EXT 2', 'EXT 02' = cassette EXT2 (Bojan)
+    norm = [_EXT_SPACE.sub(r"EXT\1", t) for t in norm]   # v0.62: 'EXT 2', 'EXT 02' = cassette EXT2 (Bojan)
     if join:                                     # join=False: as read, for the orientation step (orient.py)
         norm = _join_split_number(norm)
     for i, t in enumerate(norm):
@@ -1058,12 +1058,12 @@ class SlideIndex:
                     self._shared_upsert(folder, st.isoformat() if st else None, case, code, now, user)
             except sqlite3.Error:
                 pass                                  # sent with the next sync_manual()
-            if case:                                  # v0.63: its open order for the scanner goes, silently
+            if case:                                  # v0.62: its open order for the scanner goes, silently
                 from . import scanner_orders
                 scanner_orders.cancel(self.shared, folder)
 
     def sync_orders(self, root=None) -> dict:
-        """v0.63, on the computer that indexes the slides, after sync_third(): orders for the Skener workplace
+        """v0.62, on the computer that indexes the slides, after sync_third(): orders for the Skener workplace
         for new slides that ended unfiled, and open orders of slides that got a number deleted."""
         if self.shared is None:
             return {"created": 0, "cancelled": 0}
