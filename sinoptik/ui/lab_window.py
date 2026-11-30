@@ -198,6 +198,15 @@ class OrderCard(QFrame):
                        f"({esc(order.get('closed_name') or '?')}, {L.fmt_dt(order.get('closed_at'))})")
             w.setWordWrap(True)
             lay.addWidget(w)
+        if order["kind"] == "antibodies" and state in ("working", "done") and ui_visible(board.user, "lab_usage"):
+            from ..ab_usage import AREA_SHORT, area_of            # Potrošnja antitela: how much of each slide
+            marked = [f"{a['name']} {AREA_SHORT[area_of(a)]}" for a in order.get("antibodies") or ()
+                      if area_of(a) != "1"]
+            if marked:
+                ar = QLabel("Površina: " + esc(", ".join(marked)) + " · ostalo cela pločica")
+                ar.setObjectName("labStaining")
+                ar.setWordWrap(True)
+                lay.addWidget(ar)
         if L.staining_text(order):                  # v0.49: which antibodies went into staining
             ticks = QLabel(esc(L.staining_text(order)))
             ticks.setObjectName("labStaining")
@@ -215,6 +224,17 @@ class OrderCard(QFrame):
                 lay.addWidget(st)
 
         self.buttons: dict[str, QPushButton | QToolButton] = {}
+        if state == "done" and order["kind"] == "antibodies" and ui_visible(board.user, "lab_usage"):
+            brow = QHBoxLayout()
+            brow.setContentsMargins(0, 4, 0, 0)
+            b = QPushButton("Površina…")
+            b.setToolTip("Koliko pločice pokriva tkivo (1/3, 2/3, cela) – za potrošnju antitela")
+            b.clicked.connect(lambda _=False: board.edit_areas(order["id"], order))
+            b.setEnabled(board.can_act)
+            self.buttons["areas"] = b
+            brow.addWidget(b)
+            brow.addStretch(1)
+            lay.addLayout(brow)
         if state in ("ordered", "working") or (sendout and state == "done"):
             brow = QHBoxLayout()
             brow.setContentsMargins(0, 4, 0, 0)
@@ -704,9 +724,10 @@ class StainingDialog(QDialog):
     """„Na bojenju” (v0.49): one tick per antibody of an IHC order in work – ticked = it went into staining, and
     the pathologist's report shows that antibody as „U procesu IHC bojenja”."""
 
-    def __init__(self, order: dict, parent=None):
+    def __init__(self, order: dict, parent=None, areas: bool = False):
         super().__init__(parent)
         self.setWindowTitle("Na bojenju")
+        self.area_boxes: dict[int, QComboBox] = {}     # Potrošnja antitela: 1/3 · 2/3 · cela pločica
         lay = QVBoxLayout(self)
         lay.addWidget(QLabel(f"<b>{esc(order['case_number'])}</b>"
                              + (f" · kalup {esc(order['block'])}" if order.get("block") else "")))
@@ -722,7 +743,15 @@ class StainingDialog(QDialog):
             if a.get("staining_at"):
                 c.setToolTip(f"{a.get('staining_name') or '?'}, {L.fmt_dt(a['staining_at'])}")
             c.toggled.connect(self._one)
-            box.addWidget(c)
+            if areas:
+                from .ab_usage import area_box
+                line = QHBoxLayout()
+                line.addWidget(c, 1)
+                self.area_boxes[a["n"]] = area_box(a)
+                line.addWidget(self.area_boxes[a["n"]])
+                box.addLayout(line)
+            else:
+                box.addWidget(c)
             self.ticks[a["n"]] = c
         area = QScrollArea()
         area.setWidgetResizable(True)
@@ -756,6 +785,10 @@ class StainingDialog(QDialog):
 
     def values(self) -> dict:
         return {"lines": {n: c.isChecked() for n, c in self.ticks.items()}}
+
+    def areas(self) -> dict:
+        """{n: "1/3" | "2/3" | "1"} of the lines (empty without the marks)."""
+        return {n: b.currentData() for n, b in self.area_boxes.items()}
 
 
 class DevicesDialog(PlainDialog):
@@ -1632,6 +1665,8 @@ class LabWindow(QMainWindow):
                                   "laboratoriju")
         self.a_paper = act("Nova narudžbenica sa uputnice…", self.show_paper_order, "Ctrl+N",
                            tip="Lekar je naručio na papirnoj uputnici: laboratorija upisuje narudžbenicu sama")
+        self.a_usage = act("Potrošnja antitela…", self.show_usage,
+                           tip="Koliko se antitela troši (1, 3, 6 i 12 meseci), zaliha, predlozi i izvoz u Excel")
         self.a_devices = act("Aparati…", self.show_devices,
                              tip="Spisak aparata laboratorije: stainer aparati i drugi")
         self.a_gross = act("Makroskopija…", self.show_grossing, "Ctrl+M",
@@ -1640,6 +1675,12 @@ class LabWindow(QMainWindow):
         self.a_gross.setVisible(self.standalone)       # v0.43: the technician's own board only
         self.a_external = act("Spoljašnji materijal…", self.show_external,
                               tip="Prijem parafinskih kalupa i pločica iz drugih ustanova i predaja Histolabu")
+        self.duty_counter = None                     # v0.63: „Fotografije bez slučaja: N” on the Makroskop
+        if self.standalone:                          # the technician's own board only
+            from . import photo_duty
+            self.duty_counter = photo_duty.DutyCounter(self.db, lambda: self.user, self._photo_root, self)
+            self.duty_counter.action = tb.addWidget(self.duty_counter)
+            self.duty_counter.action.setVisible(False)
         self.a_refresh = act("Osveži", lambda: self.reload(force=True), "F5")
         spacer = QWidget()
         spacer.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
@@ -1739,6 +1780,7 @@ class LabWindow(QMainWindow):
         self.a_sendouts.setVisible(catalog and bool(labs))
         self.a_devices.setVisible(ui_visible(user, "lab_devices") and bool(labs))
         self.a_paper.setVisible(ui_visible(user, "lab_paper_order") and bool(labs))
+        self.a_usage.setVisible(ui_visible(user, "lab_usage") and "imuno" in labs)
         if user is not None:
             self.user_btn.setText(f"{user.display} · {user.level_label} ▾")
         self.a_gross.setVisible(self.standalone and user is not None and ui_visible(user, "lab_grossing"))
@@ -1754,6 +1796,8 @@ class LabWindow(QMainWindow):
         self.last_activity = datetime.now()
         self._title()
         self.reload(force=True)
+        if getattr(self, "duty_counter", None) is not None:
+            self.duty_counter.refresh()
 
     def _title(self):
         self.setWindowTitle("Sinoptik – Laboratorija"
@@ -1921,7 +1965,24 @@ class LabWindow(QMainWindow):
         o = self._shown(order_id, "working", seen)
         if o is None:
             return
-        self._ask(StainingDialog(o, self), lambda v: self.db.lab.set_staining(order_id, self.user, seen=o, **v))
+        dialog = StainingDialog(o, self, areas=ui_visible(self.user, "lab_usage"))
+
+        def save(v):
+            self.db.lab.set_staining(order_id, self.user, seen=o, **v)
+            if dialog.area_boxes:                     # how much of each slide the tissue covers
+                from .. import ab_usage
+                try:
+                    ab_usage.set_areas(self.db.lab, order_id, self.user, dialog.areas())
+                except ab_usage.UsageError as e:
+                    raise L.LabError(str(e)) from None
+        self._ask(dialog, save)
+
+    def edit_areas(self, order_id: int, seen: dict | None = None):
+        """„Površina…” on a finished IHC card: the marks 1/3 · 2/3 · cela of its slides, changed later."""
+        if not self.can_act:
+            return
+        from . import ab_usage as AU
+        AU.edit_areas(self, order_id)
 
     def show_devices(self):
         if self.can_act:
@@ -2028,6 +2089,13 @@ class LabWindow(QMainWindow):
                                          f"Upisano je {len(ids)} narudžbenica sa uputnice (po jedna za svaki kalup).",
                                          8000)
 
+    def show_usage(self):
+        """„Potrošnja antitela…” (Imunolab)."""
+        if self.can_act:
+            from .ab_usage import UsageDialog
+            UsageDialog(self.db, self.user, self).exec()
+            self.reload(force=True)
+
     def cancel_paper(self, order_id: int, seen: dict | None = None):
         """A paper order the technician entered wrongly: he takes it back while nobody has taken it over."""
         if not self.can_act:
@@ -2131,8 +2199,23 @@ class LabWindow(QMainWindow):
         win.raise_()
         win.activateWindow()
 
+    def _photo_root(self) -> str | None:
+        from PySide6.QtCore import QSettings
+        from . import photo_duty
+        return photo_duty.photo_root(self.db, QSettings("IOV", "Sinoptik"))
+
+    def _photos_resolved(self, what: str) -> bool:
+        """v0.63 „Obavezno dodeljivanje fotografija”: the technician on the Makroskop gives every open photo to a
+        case before handing the board over or closing it."""
+        if self.locked or not self.standalone:
+            return True
+        from . import photo_duty
+        return photo_duty.before_leaving(self, self.db, self.user, self._photo_root(), what)
+
     def sign_in(self):
         """Unlocks the board, or hands it to the next technician under his own name."""
+        if not self._photos_resolved("predate tablu sledećem korisniku"):
+            return
         d = LoginDialog(self.db.users, self, "Laboratorija – prijava")
         if not d.exec():
             return
@@ -2160,6 +2243,9 @@ class LabWindow(QMainWindow):
     def closeEvent(self, e):
         win = getattr(self, "_gross_win", None)
         if win is not None and not win.close():      # unsaved Makroskopski opis: the technician decided to stay
+            e.ignore()
+            return
+        if not self._photos_resolved("zatvorite tablu"):    # v0.63
             e.ignore()
             return
         self._timer.stop()

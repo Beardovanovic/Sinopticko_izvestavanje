@@ -74,6 +74,8 @@ PERMISSIONS = {
     "lab_registry": {"admin"},                 # the register (Excel) and the laboratories' printers
     # v0.60.1: the laboratory enters an order a doctor wrote by hand on a paper Uputnica (its own laboratory only)
     "lab_paper": {"admin", "technician"},
+    # antibody usage, „Potrošnja antitela” (Imunolab technician – lab.user_labs – and the administrator)
+    "lab_usage": {"admin", "technician"},
     # grossing by the laboratory technician (v0.43)
     "gross": {"admin", "pathologist", "resident", "technician"},   # writes the Makroskopski opis
     "gross_only": {"technician"},              # ... and nothing else of a report (CaseDB.save checks it)
@@ -84,6 +86,10 @@ PERMISSIONS = {
     "print_labels": {"admin", "technician"},
     # printing (v0.46.1, Bojan 27 Nov 2026): the resident prints nothing – no gross sheet, no laboratory order
     "print": {"admin", "pathologist", "technician"},
+    # slides (v0.62): who gives a scanned slide its case number (Preparati, Nerazvrstani); the technician only on
+    # the Skener PC and only from an order card (scanner_orders.may_assign)
+    "slide_assign": {"admin", "pathologist", "resident"},
+    "scanner_work": {"admin", "pathologist", "resident", "technician"},   # the board „Narudžbenice za skener”
     # Spoljašnji materijal: receives FFPE material from outside the Institute and hands it to Histolab
     "external": {"admin", "technician"},
 }
@@ -134,6 +140,7 @@ UI_OPTIONS = {
     "lab_stainer": ("lab_work",),             # „Stainer…” on an IHC card in „U radu”
     "lab_staining": ("lab_work",),            # „Na bojenju…”: a tick per antibody of an IHC card in „U radu” (v0.49)
     "lab_paper_order": ("lab_paper",),        # „Nova narudžbenica sa uputnice…” on the board (v0.60.1)
+    "lab_usage": ("lab_usage",),              # „Potrošnja antitela…”, the slide marks 1/3 · 2/3 · cela, stock
     # report form (v0.49)
     "ihc_results": ("lab_order", "lab_propose"),   # the section „Imunohistohemija”: rows of the ordered antibodies
     # workplace role of the PC (v0.52): parts a workplace may leave out (workplace.ROLE_OPTIONS)
@@ -141,8 +148,10 @@ UI_OPTIONS = {
     "photos": ("read", "gross"),              # the grossing photos of the open case
     "slides": ("read",),                      # the scanned slides of the open case
     "indexing": ("read", "gross"),            # „Fotografije/Sken ▾”
+    "photo_assign": ("gross",),               # v0.63: give photos to a case by hand (Predlozi, „Dodaj fotografije…”)
     "lab_grossing": ("gross",),               # „Makroskopija…” on the technician's board
     "workplaces": ("manage",),                # Podešavanja → „Radna mesta računara…”
+    "scanner_board": ("scanner_work",),       # v0.62: „Narudžbenice za skener…” (the Skener PC's main window)
     # Spoljašnji materijal (external.py)
     "external_material": ("external",),       # „Spoljašnji materijal…”: the reception of outside material
     "external_senders": ("manage",),          # „Ustanove…”: the list of senders – administrator only

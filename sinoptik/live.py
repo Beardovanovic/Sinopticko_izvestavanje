@@ -12,9 +12,9 @@ from __future__ import annotations
 
 from . import storage, workplace
 
-CASES, LOCKS, LAB, IHC, PHOTOS, SLIDES, WORKPLACE = (
-    "cases", "locks", "lab", "ihc", "photos", "slides", "workplace")
-AREAS = (CASES, LOCKS, LAB, IHC, PHOTOS, SLIDES, WORKPLACE)
+CASES, LOCKS, LAB, IHC, PHOTOS, SLIDES, WORKPLACE, SCANNER = (
+    "cases", "locks", "lab", "ihc", "photos", "slides", "workplace", "scanner")
+AREAS = (CASES, LOCKS, LAB, IHC, PHOTOS, SLIDES, WORKPLACE, SCANNER)   # scanner: scanner_orders.py (v0.62)
 INTERVAL_KEY = "live_refresh_seconds"
 DEFAULT_SECONDS = 15
 MIN_SECONDS, MAX_SECONDS = 2, 120
@@ -41,6 +41,8 @@ _TRIGGERS = (
     ("lab_log", LAB, ("INSERT",)),
     ("ihc_results", IHC, ("INSERT", "UPDATE", "DELETE")),
     ("workplaces", WORKPLACE, ("INSERT", "UPDATE OF role", "DELETE")),
+    ("photo_assign", PHOTOS, ("INSERT", "UPDATE", "DELETE")),
+    ("photo_pending", PHOTOS, ("INSERT", "UPDATE", "DELETE")),        # v0.63: the photos not filed (indexing PC)
 )
 # a running PC's first row (no role yet) is no change for the others
 _WHEN = {("workplaces", "INSERT"): "NEW.role IS NOT NULL"}

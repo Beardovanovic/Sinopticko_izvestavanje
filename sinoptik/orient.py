@@ -229,7 +229,7 @@ def label(jpeg: bytes, ocr, first_lines: list | None = None) -> Orientation:
 
 
 def picture(jpeg: bytes, judge, ocr_read=None) -> Orientation:
-    """Any other picture read through ocr3 (a tile of a grossing photo, v0.59): the turn at which `judge(angle,
+    """Any other picture read through ocr3 (a tile of a grossing photo, v0.63): the turn at which `judge(angle,
     lines) -> Try` says it reads like what is looked for; RapidOCR reads it by default. The angle found goes to
     ocr3.enqueue([(item, priority, angle)]) so GLM-OCR reads the same upright picture."""
     if ocr_read is None:
