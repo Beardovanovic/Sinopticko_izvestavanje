@@ -67,6 +67,20 @@ git switch -c moja-grana origin/release/v0.5
 - Kartica je na radnim mestima „Patolog” i „Makroskopija”; tehničar i radiolog je ne vide.
 - Uputnice su u tabelama `imaging_orders` i `imaging_order_log`, koje se takođe prave pri prvom korišćenju – **bez
   promene šeme baze** (ostaje 19).
+## v0.64.3 — Imunolab: izvoz potrošnje izgleda kao „Plava sveska” (2026-11-30)
+
+- „Izvoz u Excel…” u prozoru „Potrošnja antitela” sada pravi svesku istog izgleda i sa istim mogućnostima kao
+  „Plava sveska” Imunolaba:
+  - list sa imenom godine (period kroz dve godine: „2025-2026”): **Datum · ph Broj protokola · ID pacijenta ·
+    Antitelo**, jedna pločica u redu. Prvi red ture nosi datum („30. 11. 2026.”, druga tura „30. 11. 2026. II”,
+    prema turi koju je laborant upisao za taj dan), prvi red slučaja je žut sa PH brojem i ID pacijenta, ostala
+    antitela slučaja idu ispod. Isti fontovi, boje, okviri, širine kolona i zamrznut prvi red; Ventana HER2 zeleno.
+    Kolona E: površina kada pločica nije cela (2/3 ili 1/3). Antitelo se bira sa liste „Antitela”.
+  - „Podaci-količine”: Antitelo, Broj pločica (COUNTIF, pa broji i redove koje laboratorija doda ručno), ROK (rok
+    lota), lekari (lista „Doktori”), Zalihe (µl preostalo), pa pločice po površini i utrošeni µl u periodu.
+  - „Chart1”: grafikon broja pločica po antitelu.
+- Zlatna boja iz sveske se ne prenosi (Bojan: ostaje za ručno označavanje).
+
 ## v0.64.2 — Roze izgled za računar Skener (2026-11-30)
 
 - **Računar Skener je roze**: na računaru čije je radno mesto „Skener” program je roze za svakoga ko se tu
