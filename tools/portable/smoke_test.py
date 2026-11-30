@@ -113,7 +113,7 @@ def main() -> int:
     assert r.second and r.case_b == "10741/26", f"Tesseract nije pročitao broj: {r}"
     print(f"  {ocr.status()}")
 
-    step("kod na fotografiji makroskopije (zxing-cpp, libdmtx) – v0.62")
+    step("kod na fotografiji makroskopije (zxing-cpp, libdmtx) – v0.63")
     import zxingcpp  # noqa: F401
     from pylibdmtx import pylibdmtx  # noqa: F401   (OSError ako libdmtx DLL nije u paketu)
     from sinoptik import casecode, datamatrix

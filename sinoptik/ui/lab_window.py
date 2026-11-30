@@ -1626,7 +1626,7 @@ class LabWindow(QMainWindow):
                            tip="Broj slučaja i makroskopski opis (sa diktiranjem i fotografijama), štampa koda "
                                "slučaja – za ostalo slučaj otvara patolog")
         self.a_gross.setVisible(self.standalone)       # v0.43: the technician's own board only
-        self.duty_counter = None                     # v0.62: „Fotografije bez slučaja: N” on the Makroskop
+        self.duty_counter = None                     # v0.63: „Fotografije bez slučaja: N” on the Makroskop
         if self.standalone:                          # the technician's own board only
             from . import photo_duty
             self.duty_counter = photo_duty.DutyCounter(self.db, lambda: self.user, self._photo_root, self)
@@ -2110,7 +2110,7 @@ class LabWindow(QMainWindow):
         return photo_duty.photo_root(self.db, QSettings("IOV", "Sinoptik"))
 
     def _photos_resolved(self, what: str) -> bool:
-        """v0.62 „Obavezno dodeljivanje fotografija”: the technician on the Makroskop gives every open photo to a
+        """v0.63 „Obavezno dodeljivanje fotografija”: the technician on the Makroskop gives every open photo to a
         case before handing the board over or closing it."""
         if self.locked or not self.standalone:
             return True
@@ -2150,7 +2150,7 @@ class LabWindow(QMainWindow):
         if win is not None and not win.close():      # unsaved Makroskopski opis: the technician decided to stay
             e.ignore()
             return
-        if not self._photos_resolved("zatvorite tablu"):    # v0.62
+        if not self._photos_resolved("zatvorite tablu"):    # v0.63
             e.ignore()
             return
         self._timer.stop()

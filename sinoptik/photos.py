@@ -225,8 +225,8 @@ CREATE TABLE IF NOT EXISTS photo_folder (    -- v0.53: folders named for a case,
     keys     TEXT
 );
 """
-# v0.62: when the photo was taken, the printed codes read in it and what photo_assign made of all the evidence
-# (filed = the cases the photo is shown under; NULL = only its name counts, as before v0.62)
+# v0.63: when the photo was taken, the printed codes read in it and what photo_assign made of all the evidence
+# (filed = the cases the photo is shown under; NULL = only its name counts, as before v0.63)
 V59_COLUMNS = (("capture", "REAL"), ("capture_src", "TEXT"), ("codes", "TEXT"), ("status", "TEXT"),
                ("source", "TEXT"), ("filed", "TEXT"), ("suggest", "TEXT"), ("reason", "TEXT"),
                ("conflict", "TEXT"), ("burst", "INTEGER"),
@@ -289,7 +289,7 @@ def _first_visit(path: str, visited: set[str]) -> bool:
 
 
 def add_v59_columns(conn) -> None:
-    """v0.62: the new columns of photo_file in an index file made by an older version (kept as it is)."""
+    """v0.63: the new columns of photo_file in an index file made by an older version (kept as it is)."""
     have = {r[1] for r in conn.execute("PRAGMA table_info(photo_file)")}
     missing = [(n, t) for n, t in V59_COLUMNS if n not in have]
     if missing:
@@ -317,7 +317,7 @@ _SHARED_DB: tuple | None = None          # (path, key) of the department databas
 
 
 def use_shared_db(db) -> None:
-    """v0.62: the department database (a CaseDB) the photo index reads the activity at the Grossing PC and the
+    """v0.63: the department database (a CaseDB) the photo index reads the activity at the Grossing PC and the
     decisions of people from. Each use opens a short connection of its own, so any thread may use it."""
     global _SHARED_DB
     _SHARED_DB = (db.path, db.key) if db is not None else None
@@ -439,7 +439,7 @@ class FolderIndex:
             self.last_pass = 0.0
         files: dict[CaseKey, list[Path]] = {}
         guess, notes, unmatched = set(), {}, {}
-        decided = decisions()                    # v0.62: a person's decision shows at once, on every computer
+        decided = decisions()                    # v0.63: a person's decision shows at once, on every computer
         for rel, keys, note, g, state in rows:
             path = os.path.join(self.root, *rel.split("/"))
             if rel in decided:
@@ -591,7 +591,7 @@ class FolderIndex:
                 conn.execute("INSERT OR REPLACE INTO photo_meta VALUES ('root', ?)", (self.root,))
                 conn.execute("INSERT OR REPLACE INTO photo_meta VALUES ('last_pass', ?)", (str(time.time()),))
             if not self.passive_reader:
-                self.assign(conn, stop, code_budget=code_budget)   # v0.62: active case, codes, bursts, sequence
+                self.assign(conn, stop, code_budget=code_budget)   # v0.63: active case, codes, bursts, sequence
         finally:
             conn.close()
         self._load()
@@ -615,7 +615,7 @@ class FolderIndex:
             return
         threading.Thread(target=self.build, daemon=True).start()
 
-    # ------------------------------------------------------------ v0.62: more than the name
+    # ------------------------------------------------------------ v0.63: more than the name
     def assign(self, conn=None, stop=None, now: float | None = None, code_budget: float = CODE_BUDGET) -> dict:
         """Reads printed codes in photos not read yet (newest first, CODE_BUDGET s at most), then works out every
         photo taken in the last ASSIGN_DAYS with photo_assign: what it is filed under, what it is offered, why.
@@ -665,7 +665,7 @@ class FolderIndex:
 
     @staticmethod
     def _publish_pending(out, taken: dict, res: dict, info: dict, now: float) -> None:
-        """v0.62 (Bojan 29 Nov): the photos not filed go to the department database (photo_store.photo_pending),
+        """v0.63 (Bojan 29 Nov): the photos not filed go to the department database (photo_store.photo_pending),
         so every computer – the Makroskop too – lists them and counts them without an index of its own."""
         from . import photo_assign as PA, photo_store
         conn = _shared_conn()
@@ -708,7 +708,7 @@ class FolderIndex:
         return done
 
     def _read_text(self, conn, stop, since: float, budget: float) -> int:
-        """v0.62: text on photos with no number in the name and no code read (photo_ocr): each piece that may be
+        """v0.63: text on photos with no number in the name and no code read (photo_ocr): each piece that may be
         a tag or a label is turned upright, then read by RapidOCR and Tesseract; GLM-OCR follows through the
         queue (_sync_third). Photos older than `since` are not read, as with the codes."""
         from . import photo_ocr
@@ -739,7 +739,7 @@ class FolderIndex:
         return done
 
     def _sync_third(self, conn) -> dict:
-        """v0.62: GLM-OCR's readings of photo tiles taken in from the shared queue (ocr3, kind photo_tile), then
+        """v0.63: GLM-OCR's readings of photo tiles taken in from the shared queue (ocr3, kind photo_tile), then
         every upright tile not read by it yet put in the queue with its angle. Nothing without the department
         database. Returns {'taken', 'queued'}."""
         from . import ocr3, photo_ocr

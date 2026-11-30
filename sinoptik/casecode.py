@@ -207,7 +207,7 @@ def code_rect_mm(cell: tuple[int, int], number: str = LONGEST, kind: str = DEFAU
     return cell[0] * 10.0, cell[1] * 10.0, w, h
 
 
-# ---------------------------------------------------------------- one reader for every printed code (v0.62)
+# ---------------------------------------------------------------- one reader for every printed code (v0.63)
 # Every code Sinoptik prints carries the case number in one of two forms: the case code 'n/yy' (grossing sheet,
 # cut-out slips, photo tag: Code 128 or QR) and the label payload 'n/yy-000001[-2]' (cassettes and slides:
 # DataMatrix, labels.payload). case_of_code() turns either into the case number; read_image_codes() finds every
@@ -337,7 +337,7 @@ def _numbers(texts) -> list[str]:
     return out
 
 
-# ---------------------------------------------------------------- photo tag (v0.62)
+# ---------------------------------------------------------------- photo tag (v0.63)
 # „Oznaka za fotografiju”: a single-use paper put beside the specimen when it is photographed. Only the case
 # number in large digits (read by eye and by the label readers) and the case code (the same payload and kind as
 # every case code, case_code_kind) – no patient data. Sizes assume the whole specimen fills a frame about 40 cm

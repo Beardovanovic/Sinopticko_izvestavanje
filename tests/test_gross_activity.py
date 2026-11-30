@@ -1,4 +1,4 @@
-"""v0.62: the case open at the grossing table is recorded on a Grossing PC (for photos taken meanwhile)."""
+"""v0.63: the case open at the grossing table is recorded on a Grossing PC (for photos taken meanwhile)."""
 import os
 from pathlib import Path
 

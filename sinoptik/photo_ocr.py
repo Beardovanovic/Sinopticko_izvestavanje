@@ -1,4 +1,4 @@
-"""Text on grossing photos (v0.62.0): the digits of the printed photo tag („Oznaka za fotografiju”) and a cassette
+"""Text on grossing photos (v0.63.0): the digits of the printed photo tag („Oznaka za fotografiju”) and a cassette
 or slide label lying in the picture, read when the photo has no number in its name and no printed code could be
 decoded (a blurred or half-covered code, the tag turned away from the light).
 

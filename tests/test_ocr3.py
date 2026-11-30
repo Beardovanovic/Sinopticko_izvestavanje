@@ -247,7 +247,7 @@ def test_worker_gives_labels_back_when_the_model_fails(tmp_path, monkeypatch):
 
 
 def test_any_kind_of_image_can_use_the_queue(tmp_path):
-    """v0.62 will read label text in tiles of grossing photos through the same queue and model."""
+    """v0.63 will read label text in tiles of grossing photos through the same queue and model."""
     shared = sqlite3.connect(":memory:")
     shared.execute("CREATE TABLE settings (key TEXT PRIMARY KEY, value TEXT)")
     ocr3.register(ocr3.Kind("test_tile", lambda root, item: item.encode(), lambda lines: (lines[0], None),

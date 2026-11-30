@@ -1,4 +1,4 @@
-"""What the department database keeps for giving grossing photos to cases (v0.62.0, schema 18).
+"""What the department database keeps for giving grossing photos to cases (v0.63.0, schema 18).
 
 gross_activity  which case was open on which Grossing PC and when (point B of photo_assign): written by the
                 Grossing PC, read by the computer that indexes the photos.

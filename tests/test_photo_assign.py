@@ -1,4 +1,4 @@
-"""Grossing photos given to cases by active case, printed code, bursts and sequence (v0.62.0)."""
+"""Grossing photos given to cases by active case, printed code, bursts and sequence (v0.63.0)."""
 import os
 import struct
 import time
@@ -293,7 +293,7 @@ def _libdmtx_loads():
 
 
 def test_libdmtx_is_tried_only_when_zxing_finds_nothing(qapp, tmp_path, monkeypatch):
-    """v0.62 (Bojan, coordinator): libdmtx is the second DataMatrix reader, tried only when zxing-cpp finds no code."""
+    """v0.63 (Bojan, coordinator): libdmtx is the second DataMatrix reader, tried only when zxing-cpp finds no code."""
     from sinoptik import casecode as C
     path = _dmtx_photo(tmp_path)
     called = []

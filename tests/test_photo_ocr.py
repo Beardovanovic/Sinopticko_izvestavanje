@@ -1,4 +1,4 @@
-"""Text on grossing photos (v0.62.0): tag digits and labels, turned upright first, two of three readers."""
+"""Text on grossing photos (v0.63.0): tag digits and labels, turned upright first, two of three readers."""
 import os
 import sqlite3
 import time
