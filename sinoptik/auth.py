@@ -21,6 +21,10 @@ the administrator (print_labels, may_print_labels); the windows hide the actions
 What each level sees (v0.45): UI_OPTIONS maps every option of the windows to the permissions it needs; the windows
 show only what the level may use (ui_visible) and keep every check of the functions and the database.
 
+Radiologist (Centar za imidžing dijagnostiku): the program opens only the imaging window (sinoptik/imaging.py,
+ui/imaging_window.py) – BI-RADS reports of the centre, one report per breast; the level sees every report of the centre
+and no pathology case at all. The administrator opens the same window from the reporting window.
+
 Passwords are stored only as salted scrypt hashes (Python standard library). At least 10 characters;
 5 wrong attempts lock the account for 5 minutes; new users and reset passwords must be changed at
 the first sign-in. Windows sign-in: a user linked to a Windows account is signed in without the
@@ -43,8 +47,9 @@ LOCK_MINUTES = 5
 AUTO_LOCK_MINUTES = 15
 
 ROLES = {"admin": "Administrator", "pathologist": "Patolog", "resident": "Lekar na specijalizaciji",
-         "technician": "Laboratorijski tehničar"}
+         "technician": "Laboratorijski tehničar", "radiologist": "Radiolog"}
 LAB_ROLE = "technician"       # this level opens the laboratory environment instead of the reporting one
+RAD_ROLE = "radiologist"      # this level opens the imaging window (Centar za imidžing dijagnostiku) only
 USER_LABS = {"imuno": "Imunolab", "histo": "Histolab", "both": "Imunolab i Histolab"}
 # Levels that are no longer offered (v0.33). An account that still has one can sign in, sees no cases and
 # changes nothing until the administrator gives it one of the levels above.
@@ -92,6 +97,16 @@ PERMISSIONS = {
     "scanner_work": {"admin", "pathologist", "resident", "technician"},   # the board „Narudžbenice za skener”
     # Spoljašnji materijal: receives FFPE material from outside the Institute and hands it to Histolab
     "external": {"admin", "technician"},
+    # Centar za imidžing dijagnostiku: BI-RADS reports – writes, signs and prints them (every report of the centre)
+    "imaging": {"admin", "radiologist"},
+    "imaging_reopen": {"admin"},               # changes a signed BI-RADS report at any time
+    "imaging_reopen_own": {"radiologist"},     # own signature, up to REOPEN_DAYS days (may_reopen)
+    # biopsy orders of the centre (imaging_orders.py): written and printed with „imaging”; the laboratory accepts
+    # the sample (the technician's own password); the tracking board is the Administrator's only (Bojan, 29 Nov)
+    "imaging_receive": {"admin", "technician"},
+    "imaging_board": {"admin"},
+    # „Radiologija” in the reporting window: the signed BI-RADS reports of the case's patient, read only (Bojan)
+    "imaging_view": {"admin", "pathologist", "resident"},
 }
 PRINT_REFUSED = "Lekar na specijalizaciji ne štampa. Štampa patolog (ili tehničar, administrator)."
 # What each level sees (v0.45): an option of the windows -> the permissions of which any one lets the user use it.
@@ -155,6 +170,10 @@ UI_OPTIONS = {
     # Spoljašnji materijal (external.py)
     "external_material": ("external",),       # „Spoljašnji materijal…”: the reception of outside material
     "external_senders": ("manage",),          # „Ustanove…”: the list of senders – administrator only
+    "imaging": ("imaging",),                  # „Imidžing…”: the window of the Centar za imidžing dijagnostiku
+    "imaging_receive": ("imaging_receive",),  # „Prijem biopsija…” on the laboratory board
+    "imaging_board": ("imaging_board",),      # Laboratorija ▾ → „Biopsije iz Centra za imidžing…” (Administrator)
+    "radiology": ("imaging_view",),           # the tab „Radiologija” of the reporting window (read only)
 }
 
 

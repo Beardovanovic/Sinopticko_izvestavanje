@@ -263,11 +263,14 @@ class MainWindow(QMainWindow):
         lmenu.addAction("Narudžbenice…", self.show_lab_orders)
         self.a_lab_board = lmenu.addAction("Tabla laboratorije…", self.show_lab_board)
         self.a_lab_registry = lmenu.addAction("Evidencija laboratorije (Excel)…", self.show_lab_registry)
+        self.a_imaging_board = lmenu.addAction("Biopsije iz Centra za imidžing…", self.show_imaging_board)
         self.lab_btn = QToolButton(text="Laboratorija")
         self.lab_btn.setToolTip("Narudžbenice za dodatnu obradu materijala i njihovo stanje u laboratoriji.\n"
                                 "Broj u zagradi: predlozi lekara na specijalizaciji koji čekaju vašu potvrdu.")
         self.lab_btn.clicked.connect(lambda: self.lab_btn.menu() is None and self.show_lab_orders())
         self.a_lab = tb.addWidget(self.lab_btn)
+        self.a_imaging = act("Imidžing…", self.show_imaging)    # the administrator: Centar za imidžing dijagnostiku
+        self.a_imaging.setToolTip("Centar za imidžing dijagnostiku: BI-RADS izveštaji radiologa")
         self.sep_settings = tb.addSeparator()
         smenu = self.settings_menu = QMenu(self)
         smenu.addAction("Folder sa CAP protokolima (.docx)…", self.choose_cap_folder)
@@ -324,6 +327,7 @@ class MainWindow(QMainWindow):
             "dictation_learning": [self.a_dict_learning],
             "indexing": [self.a_index], "workplaces": [self.a_workplaces],                  # v0.52
             "scanner_board": [self.a_scanner_board],                                         # v0.62
+            "imaging": [self.a_imaging], "imaging_board": [self.a_imaging_board],
         }
 
     def _build_ui(self):
@@ -542,6 +546,9 @@ class MainWindow(QMainWindow):
         il.addWidget(self.iccr_head)
         il.addWidget(self.iccr_list, 1)
         right.addTab(iccr_box, "ICCR")
+        from .radiology_tab import RadiologyPanel      # the imaging centre's signed reports of the patient
+        self.radiology = RadiologyPanel(self.db)
+        right.addTab(self.radiology, "Radiologija")
         self.right_tabs = right
         self._patient_timer = QTimer(self, singleShot=True, interval=500)
         self._patient_timer.timeout.connect(self.refresh_patient_cases)
@@ -912,6 +919,7 @@ class MainWindow(QMainWindow):
             panel.can_configure = self.shows("folders")
             panel.folder_btn.setVisible(self.shows("folders"))
         self.photo_box.setVisible(self.shows("photos"))           # v0.52: what the workplace of the PC offers
+        self.right_tabs.setTabVisible(self.right_tabs.indexOf(self.radiology), self.shows("radiology"))
         self.photo_panel.add_btn.setVisible(self.shows("photo_assign"))      # v0.63
         if hasattr(self, "duty_counter"):
             self.duty_counter.refresh()
@@ -1635,6 +1643,17 @@ class MainWindow(QMainWindow):
                               "a slučaj se ne otvara i ne menja.")
             self.patient_list.addItem(li)
         self.right_tabs.setTabText(2, f"Pacijent ({len(rows)})" if rows else "Pacijent")
+        self.refresh_radiology()
+
+    def refresh_radiology(self):
+        """„Radiologija (n)”: the signed BI-RADS reports of the case's patient ID (read only)."""
+        idx = self.right_tabs.indexOf(self.radiology)
+        if not self.shows("radiology"):
+            self.right_tabs.setTabVisible(idx, False)
+            return
+        self.right_tabs.setTabVisible(idx, True)
+        n = self.radiology.set_patient(self.f_pid.text())
+        self.right_tabs.setTabText(idx, f"Radiologija ({n})" if n else "Radiologija")
 
     # ------------------------------------------------------------ grossing photos (v0.30)
     def _gross_shown(self, case_number: str) -> None:
@@ -2023,6 +2042,10 @@ class MainWindow(QMainWindow):
         self._gross_shown(c["case_number"])            # v0.63: the case at the grossing table
 
     def closeEvent(self, e):
+        imaging = getattr(self, "_imaging_win", None)        # an unsaved BI-RADS report of the administrator
+        if imaging is not None and imaging.isVisible() and not imaging.close():
+            e.ignore()
+            return
         if not self._locked and not self._leave_ok("zatvorite prozor"):
             e.ignore()                           # v0.63: photos to give to cases first
             return
@@ -2181,6 +2204,32 @@ class MainWindow(QMainWindow):
             board = self._scanner_board = ScannerBoard(self.db, self.user, standalone=False, parent=self,
                                                        index=self.slide_index)
         board.reload()
+        board.show()
+        board.raise_()
+        board.activateWindow()
+
+    def show_imaging(self):
+        """The administrator opens the window of the Centar za imidžing dijagnostiku without leaving the reports."""
+        if self.user is not None and not self.user.can("imaging"):
+            return
+        from .imaging_window import ImagingWindow
+        win = getattr(self, "_imaging_win", None)
+        if win is None:
+            win = self._imaging_win = ImagingWindow(self.db, self.user, standalone=False, parent=self)
+        win.refresh_list()
+        win.show()
+        win.raise_()
+        win.activateWindow()
+
+    def show_imaging_board(self):
+        """The Administrator's board of the biopsies ordered by the Centar za imidžing dijagnostiku."""
+        if self.user is not None and not self.user.can("imaging_board"):
+            return
+        from .imaging_orders import ImagingBoard
+        board = getattr(self, "_imaging_board", None)
+        if board is None:
+            board = self._imaging_board = ImagingBoard(self.db, self.user, parent=self)
+        board.reload(force=True)
         board.show()
         board.raise_()
         board.activateWindow()
