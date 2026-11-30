@@ -236,8 +236,9 @@ def test_download_proxy(monkeypatch):
     assert pm.use_proxy() is None and "HTTPS_PROXY" not in os.environ
     assert pm.use_proxy("192.168.10.254:8080") == "http://192.168.10.254:8080"
     assert os.environ["HTTPS_PROXY"] == os.environ["http_proxy"] == "http://192.168.10.254:8080"
-    monkeypatch.delenv("HTTPS_PROXY"); monkeypatch.delenv("HTTP_PROXY")
-    monkeypatch.delenv("https_proxy"); monkeypatch.delenv("http_proxy")
+    for k in ("HTTPS_PROXY", "HTTP_PROXY", "https_proxy", "http_proxy"):   # Windows: names ignore case, one variable
+        monkeypatch.delenv(k, raising=False)
+    assert "HTTPS_PROXY" not in os.environ and "http_proxy" not in os.environ
     monkeypatch.setattr("urllib.request.getproxies", lambda: {"https": "http://proxy.bolnica:3128"})
     assert pm.use_proxy() == "http://proxy.bolnica:3128"       # iz Windows podešavanja
 
