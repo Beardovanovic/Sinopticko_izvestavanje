@@ -332,3 +332,40 @@ def test_the_gross_sheet_prints_in_black_in_the_dark_look(app, tmp_path):
     CC.print_gross(w, "123/26", [("Organ", "debelo crevo")], "Tekst makroskopskog opisa.")
     colours = _pdf_colours(tmp_path / "g.pdf")
     assert colours and all(max(c) <= 0.05 for c in colours), colours
+
+
+# ---------------------------------------------------------------- workplace looks (Skener: pink)
+@pytest.mark.parametrize("which", ["light", "dark"])
+@pytest.mark.parametrize("name", ["scanner"])
+def test_workplace_look_keeps_meanings_and_contrast(name, which):
+    from sinoptik.ui import theme
+    t = theme.merged(which, name)
+    base = theme.TOKENS[which]
+    for k in theme.WORKPLACE_LOOKS[name][which]:
+        assert k not in theme.STATUS_TEXT or k in ("accent", "link"), k     # meanings are never re-coloured
+        assert not k.startswith(("card_", "state_", "diff_", "mic_", "banner")), k
+    for k in ("ok", "warn", "alarm", "expired", "state_ordered", "card_ordered_bg"):
+        assert t[k] == base[k]
+    for txt in theme.STATUS_TEXT:
+        for bg in theme.SURFACES:
+            assert theme.contrast(t[txt], t[bg]) >= 4.5, (txt, bg, theme.contrast(t[txt], t[bg]))
+    for txt, bg in theme.PAIRS + theme.LOOK_PAIRS:
+        assert theme.contrast(t[txt], t[bg]) >= 4.5, (txt, bg)
+    for a, b in theme.LOOK_EDGES:
+        assert theme.contrast(t[a], t[b]) >= 3.0, (a, b)
+
+
+def test_workplace_look_follows_the_role():
+    from PySide6.QtGui import QPalette
+    from sinoptik.ui import theme
+    try:
+        assert not theme.set_look("pathologist") and theme.look() is None
+        assert "band_bg" not in theme.stylesheet(theme.LIGHT)          # the normal look is drawn as before
+        assert theme.set_look("scanner") and theme.look() == "scanner"
+        for which in (theme.LIGHT, theme.DARK):
+            qss = theme.stylesheet(which)
+            assert theme.WORKPLACE_LOOKS["scanner"][which]["band_bg"] in qss
+            assert theme.palette(which).color(QPalette.Highlight).name() == \
+                theme.WORKPLACE_LOOKS["scanner"][which]["highlight"]
+    finally:
+        theme.set_look(None)

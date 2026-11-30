@@ -8,6 +8,16 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.64.2 — Roze izgled za računar Skener (2026-11-30)
+
+- **Računar Skener je roze**: na računaru čije je radno mesto „Skener” program je roze za svakoga ko se tu
+  prijavi, i prozor za prijavu, u svetlom i u tamnom izgledu. Roze su traka sa alatima, glavna dugmad („Dodeli”,
+  „Prijavi se”), izabrani red, okvir polja u koje se kuca i podvlaka otvorene kartice; pozadina je nežno roze
+  (u tamnom izgledu tamno ljubičasto-siva).
+- **Značenja boja ostaju ista**: zelena, narandžasta i crvena upozorenja, stanja narudžbenica i žute kartice
+  izgledaju isto kao na svakom drugom računaru. Sav tekst ima dovoljan kontrast (WCAG AA).
+- Ostali računari izgledaju tačno kao pre.
+
 ## v0.64.1 — Za razvoj: provera mrežnog foldera u testovima ide sama (2026-11-30)
 
 - Samo za razvoj (CI), program se ne menja. Test provere mrežnog foldera meri brzinu upisa u SQLite prema
