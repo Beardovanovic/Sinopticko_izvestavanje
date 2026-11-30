@@ -391,10 +391,11 @@ def overview(conn, months: int, today_: date | None = None, antibodies: list[dic
 
 
 def period_word(months: int, previous: bool = False) -> str:
-    word = "mesec" if months == 1 else "meseca" if months in (2, 3, 4) else "meseci"
-    if previous:
-        return f"prethodn{'i' if months == 1 else 'a' if months in (2, 3, 4) else 'ih'} {months} {word}"
-    return f"poslednj{'i' if months == 1 else 'a' if months in (2, 3, 4) else 'ih'} {months} {word}"
+    """The period after „u”: u poslednjem mesecu / u poslednja 3 meseca / u poslednjih 6 meseci (and prethodn…)."""
+    stem = "prethodn" if previous else "poslednj"
+    if months == 1:
+        return f"{stem}{'om' if previous else 'em'} mesecu"
+    return f"{stem}{'a' if months in (2, 3, 4) else 'ih'} {months} {'meseca' if months in (2, 3, 4) else 'meseci'}"
 
 
 def _slides_word(n: int) -> str:

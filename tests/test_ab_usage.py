@@ -87,6 +87,13 @@ def test_rise_p_is_the_exact_binomial_tail():
     assert U.rise_p(2000, 1800) < 0.001                                  # large counts do not overflow
 
 
+def test_period_words_read_as_serbian():
+    assert [U.period_word(m) for m in (1, 3, 6, 12)] == ["poslednjem mesecu", "poslednja 3 meseca",
+                                                         "poslednjih 6 meseci", "poslednjih 12 meseci"]
+    assert [U.period_word(m, True) for m in (1, 3, 6, 12)] == ["prethodnom mesecu", "prethodna 3 meseca",
+                                                               "prethodnih 6 meseci", "prethodnih 12 meseci"]
+
+
 def test_change_and_periods():
     assert U.change_pct(11, 10) == pytest.approx(10.0)
     assert U.change_pct(5, 0) is None
