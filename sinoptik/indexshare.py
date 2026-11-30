@@ -775,13 +775,15 @@ class Indexer:
         index.sync_manual()
         n = S.index_new(index, root, self._engine, limit=limit, stop=stop, second=self._second)
         third = index.sync_third()                       # v0.60: GLM-OCR's readings in, new labels out
+        orders = index.sync_orders(root)                 # v0.62: orders for the Skener workplace
         if n >= limit:
             self.last[SLIDES.key] = float("-inf")    # more to read: the next pass follows at once
         c = index.counts()
         t = index.third_counts()
         return {"seconds": round(time.time() - start, 2), "read": n, "slides": c["indexed"], "ocr": c["ocr"],
                 "manual": c["manual"], "unread": c["unread"], "third_waiting": t["waiting"],
-                "third_taken": third.get("taken", 0), "za_proveru": t["check"]}
+                "third_taken": third.get("taken", 0), "za_proveru": t["check"],
+                "orders_new": orders.get("created", 0)}
 
     def run(self, stop=None, interval: float = 15.0) -> int:
         """The loop of Sinoptik.exe --indeksiranje: until the stop file appears or a newer version is out."""

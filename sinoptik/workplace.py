@@ -12,9 +12,10 @@ minute, so that the Administrator – and the forced update (v0.54) – can see 
 Stable API for the other parts of the program:
     load(conn, host=None) / current_role() / role_of(conn, host) / set_role(conn, host, role, user)
     indexes_photos(), indexes_slides(), has_dictation(), is_training_pc(), serves_model()   – this PC
-    photo_indexer(conn), slide_indexer(conn), training_pc(conn)                             – who, on the network
+    photo_indexer(conn), slide_indexer(conn), training_pc(conn), scanner_pc(conn)           – who, on the network
     seen(conn, version, schema, user), pcs(conn), set_state(conn, text)                    – running PCs
-    allows(option, user), refusal(user), gross_view_only(user), opens_external(user)        – the windows
+    allows(option, user), refusal(user), gross_view_only(user), opens_scanner_board(user),
+    opens_external(user)                                                                     – the windows
 """
 from __future__ import annotations
 
@@ -22,8 +23,8 @@ from datetime import datetime, timedelta, timezone
 
 from . import storage
 
-GROSSING, MAKROSKOP, PATHOLOGIST, LAB, STORAGE, STRONG = (
-    "grossing", "makroskop", "pathologist", "lab", "storage", "strong")
+GROSSING, MAKROSKOP, PATHOLOGIST, LAB, STORAGE, STRONG, SCANNER = (
+    "grossing", "makroskop", "pathologist", "lab", "storage", "strong", "scanner")
 EXTERNAL = "external"         # Spoljašnji materijal: material from outside the Institute (external.py)
 ROLES = {
     GROSSING: "Makroskopija (sto za uzorkovanje)",
@@ -32,6 +33,7 @@ ROLES = {
     LAB: "Ostali računar laboratorije (samo tabla)",
     STORAGE: "Skladište preparata (indeksira skenove)",
     STRONG: "Jak računar (obuka diktata, model za tekst)",
+    SCANNER: "Skener (narudžbenice za nerazvrstane preparate)",
     EXTERNAL: "Spoljašnji materijal (prijem materijala iz drugih ustanova)",
 }
 ROLE_HINTS = {
@@ -45,6 +47,9 @@ ROLE_HINTS = {
              "niko ne radi za njim (prijavljuje se samo administrator).",
     STRONG: "Obuka diktata (na 14 dana) i model za prepisivanje teksta za računare patologa. Obično niko ne "
             "radi za njim (prijavljuje se samo administrator).",
+    SCANNER: "Računar kod skenera preparata: tabla „Narudžbenice za skener” – preparat čiju nalepnicu program "
+             "nije pročitao se ponovo skenira, okreće i čita ponovo ili mu se upisuje broj – i stanje "
+             "indeksiranja preparata.",
     EXTERNAL: "Prijem parafinskih kalupa i pločica iz drugih ustanova: broj protokola, vrsta (konsultacija, "
               "revizija, drugo mišljenje, imunohistohemija), pločice i kalupi, ustanova koja šalje, pa „Predato "
               "Histolabu”. Radi tehničar.",
@@ -69,6 +74,7 @@ ROLE_OPTIONS: dict[str, frozenset[str]] = {
     LAB: frozenset({"lab_board", "lab_devices", "lab_stainer", "lab_staining", "lab_paper_order"}),
     STORAGE: frozenset(),
     STRONG: frozenset(),
+    SCANNER: frozenset({"scanner_board", "slides", "indexing"}),
     EXTERNAL: frozenset({"external_material"}),
 }
 NOWHERE: frozenset[str] = frozenset()      # options no workplace role offers (only a PC without a role)
@@ -81,6 +87,7 @@ _WORKS_HERE = {
     LAB: {"technician"},
     STORAGE: set(),
     STRONG: set(),
+    SCANNER: {"technician", "pathologist", "resident"},
     EXTERNAL: {"technician"},
 }
 
@@ -218,6 +225,11 @@ def training_pc(conn) -> str | None:
     return _host_with(conn, STRONG)
 
 
+def scanner_pc(conn) -> str | None:
+    """The PC at the slide scanner (v0.62): with one on the network, unfiled slides get orders."""
+    return _host_with(conn, SCANNER)
+
+
 # ---------------------------------------------------------------- what the windows show
 def _admin(user) -> bool:
     return user is not None and user.can("manage")
@@ -248,6 +260,11 @@ def refusal(user) -> str | None:
 def gross_view_only(user=None) -> bool:
     """The Grossing PC shows the form in the Makroskopski opis view only (not for the Administrator)."""
     return current_role() == GROSSING and not _admin(user)
+
+
+def opens_scanner_board(user) -> bool:
+    """On the Skener PC everyone but the Administrator works in the board „Narudžbenice za skener” (v0.62)."""
+    return current_role() == SCANNER and user is not None and not _admin(user)
 
 
 def opens_external(user) -> bool:

@@ -8,6 +8,31 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.62.0 — Radno mesto Skener: narudžbenice za nerazvrstane preparate (2026-11-30)
+
+- **Novo radno mesto „Skener”** (Podešavanja → Radna mesta računara…), za računar kod skenera preparata. Na njemu
+  je ceo program tabla **„Narudžbenice za skener”** sa stanjem indeksiranja preparata (ko indeksira, koliko
+  nalepnica čeka GLM-OCR i ko ih čita); administrator je otvara iz menija Fotografije/Sken.
+- **Narudžbenica se pravi sama** za svaki novo skeniran preparat čiji broj slučaja ni posle sva tri čitanja
+  (RapidOCR, Tesseract, GLM-OCR) nije utvrđen: slika nalepnice, vreme skeniranja i mesto u skeneru, razlog
+  („nalepnica nečitljiva”, „nalepnica nije orijentisana ili je nečitljiva”, „očitavanja se ne slažu”) i šta je
+  koji program pročitao. Pravi je računar koji indeksira preparate, tek kada GLM-OCR pročita nalepnicu (ako
+  nijedan računar ne čita sa GLM-OCR, posle 30 minuta). Jedna narudžbenica po preparatu, nikad dve. Preparat
+  „za proveru” (razvrstan po dva od tri čitanja) ne dobija narudžbenicu. Računaju se samo preparati skenirani
+  pošto je na mreži prvi put postojao računar Skener.
+- **Šta radi operater**: „Okreni 90°” i „Pročitaj ponovo ovako”, upis ili skeniranje broja slučaja i
+  „Dodeli”, „Ponovo skeniran”, ili „Ne može se utvrditi…” sa napomenom (preparat ostaje u Nerazvrstanim za
+  patologa). Broj slučaja sa kartice daju patolog, lekar na specijalizaciji i administrator, a tehničar samo na
+  računaru Skener i samo sa kartice narudžbenice (ne u Preparatima). Završene narudžbenice ostaju u spisku
+  desno.
+- **Samo se poništava**: čim preparat dobije broj na drugi način (patolog ga dodeli u Preparatima ili
+  Nerazvrstanim, novo čitanje ga razvrsta, sken je obrisan), otvorena narudžbenica se briše – bez obaveštenja,
+  bez traga u istoriji i u spisku završenih. Tabla na svakom računaru to vidi pri sledećem osvežavanju.
+- Ništa se ne štampa i na narudžbenici nema podataka o pacijentu.
+- Narudžbenice su deljena tabela u bazi odeljenja koja se pravi pri prvoj upotrebi (bez promene šeme).
+- **Oznaka EXT na nalepnici** (Bojan, 29. nov): broj posle EXT je kaseta ex tempore tog broja, bez obzira na
+  razmake i nule: „1111/26 EXT2”, „EXT 2”, „EXT02” i „0EXT 0002” su sve kaseta EXT2 slučaja 1111/26.
+
 ## v0.61.0 — Radno mesto „Spoljašnji materijal” (2026-11-29)
 
 - **Novo radno mesto računara „Spoljašnji materijal”** (Bojan, 29. nov): prijem parafinskih kalupa i pločica
