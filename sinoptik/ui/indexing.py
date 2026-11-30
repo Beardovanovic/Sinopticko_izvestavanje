@@ -1059,6 +1059,8 @@ class IndexSharing(QObject):
     # ------------------------------------------------------------ results of the workers
     def _fetched(self, slot: str, path, stamp) -> None:
         self._busy.discard(slot)
+        if self._stopped:                       # the window is closing: a late result changes nothing
+            return
         if self.modes.get(slot) == self.X.FOLLOW:
             self._install(slot, path, stamp)
 
@@ -1103,10 +1105,14 @@ class IndexSharing(QObject):
 
     def _failed(self, slot: str, msg: str) -> None:
         self._busy.discard(slot)
+        if self._stopped:                       # the window is closing: a late result changes nothing
+            return
         self.errors[slot] = msg
 
     def _published(self, slot: str, stamp) -> None:
         self._busy.discard(slot)
+        if self._stopped:                       # the window is closing: a late result changes nothing
+            return
         kind = self.kinds.get(slot)
         if kind is None:
             return

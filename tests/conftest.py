@@ -71,6 +71,14 @@ def _no_idle_lock_left_over():
                     t.stop()
                 except RuntimeError:          # its C++ object is already gone
                     pass
+        if hasattr(w, "_reload_sources"):     # nor read its database's folder lists into the next test
+            w._reload_sources = lambda: None
+        try:                                  # nor let its background jobs write the next test's index files
+            from PySide6.QtCore import QThreadPool
+            for pool in w.findChildren(QThreadPool):
+                pool.waitForDone(10_000)
+        except RuntimeError:
+            pass
 
 
 TEST_TIMEOUT_S = int(os.environ.get("SINOPTIK_TEST_TIMEOUT", "600"))
