@@ -8,6 +8,27 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.64.0 — Imunolab: potrošnja antitela, zaliha i predlozi (šema 19)
+
+- **Površina pločice**: u „Na bojenju…” uz svako antitelo bira se koliko pločice pokriva tkivo – **cela pločica**
+  (podrazumevano), **2/3** ili **1/3**; na završenoj kartici menja se dugmetom „Površina…”.
+- **Količina po pločici**: Imunolab (i administrator) upisuje za svako antitelo koliko µl troši cela pločica i koliki
+  deo toga troše 1/3 i 2/3 pločice (sopstveni procenti; dok se ne upišu 33 % i 67 %). Pri „Završeno i predato”
+  svaka pločica zadržava svoju količinu, pa kasnija promena podešavanja ne menja istoriju.
+- **Zaliha**: „Stanje” (prebrojano, ukupno) i „Prijem” (stiglo još), sa napomenom, ko i kada. Preostalo = poslednje
+  stanje + prijemi posle njega − utrošeno posle njega. Stara oznaka dostupno / pri kraju / nije dostupno i rok
+  trajanja ostaju kao do sada.
+- **Prozor „Potrošnja antitela…”** na tabli Imunolaba: za svako antitelo pločice i µl u poslednjih 1, 3, 6 i 12 meseci,
+  poređeno sa prethodnim periodom iste dužine, promena u procentima, p vrednost, zaliha i „dovoljno za” (prema
+  potrošnji u poslednja 3 meseca).
+- **Predlozi**: antitelo se ističe kada je potrošnja porasla za više od 10 % (oba perioda bar 5 pločica) ili
+  statistički značajno, p < 0,05 (jednostrani egzaktni uslovni binomni test dva broja pločica, dani perioda kao
+  izloženost; zajedno bar 10 pločica), uz rečenicu na srpskom.
+- **Izvoz u Excel** izabranog perioda: „export za period dd.mm.gggg-dd.mm.gggg.xlsx” (zbir po antitelu i spisak
+  pločica). Izgled je privremeno jednostavan, dok ne stigne popunjen šablon.
+- Novo pravo `lab_usage` (tehničar Imunolaba i administrator), opcija `lab_usage` na radnim mestima Makroskop i Ostali
+  računar laboratorije. Šema 19: tabela `lab_stock_moves`, nove kolone u `lab_antibodies` i `lab_order_antibodies`.
+
 ## v0.63.0 — Fotografije makroskopije se razvrstavaju i bez broja u imenu (2026-11-29)
 
 - **Pored imena fajla i foldera** (to i dalje važi prvo, kao do sada) Sinoptik fotografiju pripisuje slučaju i

@@ -16,7 +16,8 @@ from pathlib import Path
 from . import casenum, storage
 from . import variables as V
 
-SCHEMA_VERSION = 18           # 17: department dictation model (v0.59); 18: grossing photos to cases (v0.63)
+SCHEMA_VERSION = 19           # 17: department dictation model (v0.59); 18: grossing photos to cases (v0.63);
+                              # 19: antibody usage (v0.64)
 LOCK_STALE_SECONDS = 180       # a lock without heartbeat for 3 minutes is abandoned (crash, network loss)
 
 
@@ -322,6 +323,8 @@ class CaseDB:
         external.create(self.conn)
         from . import photo_store                    # v0.63 (schema 18): active case at grossing, photo decisions
         photo_store.create(self.conn)
+        from . import ab_usage                       # antibody usage: slide marks, volumes, stock moves
+        ab_usage.create(self.conn)
         from . import live, workplace                # v0.52 (schema 15): role of each PC, change counters
         workplace.create(self.conn)
         live.create(self.conn)                       # last: its triggers need every table above

@@ -115,7 +115,7 @@ def test_signing_teaches_and_drafts_follow_the_signer(protocols, tmp_path):
     db = CaseDB(tmp_path / "w.db", protocols)
     admin, pat, pat2, rez, teh = _users(db)
     p = protocols["nt_colon_bx"]
-    assert db.conn.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION == 18
+    assert db.conn.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION == 19
     a1 = {"gross_description": "Tri fragmenta sluznice, najveći 0,4 cm. Kalupisano u jednu kasetu.",
           "micro_description": "Sluznica debelog creva očuvane arhitekture kripti, bez displazije.",
           "diagnosis": ["normal"], "fragments": 3}
@@ -219,7 +219,7 @@ def test_upgrade_learns_from_reports_signed_before(protocols, tmp_path):
                           " DROP TABLE wording_terms; PRAGMA user_version = 12;")
     db.conn.close()
     db2 = CaseDB(tmp_path / "old.db", protocols)
-    assert db2.conn.execute("PRAGMA user_version").fetchone()[0] == 18
+    assert db2.conn.execute("PRAGMA user_version").fetchone()[0] == 19
     assert db2.conn.execute("SELECT masked FROM wording_docs").fetchone()[0] == "Stari opis, ⟦CNT:fragment⟧."
 
 

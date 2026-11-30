@@ -327,7 +327,7 @@ def test_schema_18_tables_and_activity(tmp_path):
     from sinoptik import photo_store as S
     from sinoptik.db import SCHEMA_VERSION
     db = _db(tmp_path)
-    assert SCHEMA_VERSION == 18 and db.conn.execute("PRAGMA user_version").fetchone()[0] == 18
+    assert SCHEMA_VERSION >= 18 and db.conn.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION  # 19: v0.64
     a = S.start(db.conn, "GROSS-1", "100/26", "teh", now=T0)
     assert S.start(db.conn, "GROSS-1", "not a case", "teh", now=T0) is None
     S.seen(db.conn, a, T0 + 300)
