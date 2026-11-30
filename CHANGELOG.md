@@ -8,6 +8,39 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.66.0 — Više foldera fotografija i preparata, svaki sa svojim računarom; crno-belo čitanje nalepnica (2026-11-30)
+
+- **Podešavanja → „Folderi fotografija…” i „Folderi preparata…”** (Administrator, Bojan 29. nov): umesto jednog
+  foldera, spisak foldera. Svaki folder ima **naziv**, **putanju** (može i mrežna, `\\SERVER\Makroskopija`) i
+  **jedan računar koji ga indeksira** – bez računara folder ne može da se doda. Dugmad: Dodaj…, Preimenuj…,
+  Računar…, Gore/Dole, Ukloni…, a kod fotografija i **Glavni folder**.
+- **Folderi koji se preklapaju ne mogu da se dodaju**: jedan unutar drugog, ili isti deljeni folder pod dva naziva
+  (velika/mala slova, kosa crta na kraju, mapirani disk `Z:` i njegov mrežni naziv, `\\SERVER.bolnica.local`,
+  deljeni folder ovog računara i njegov lokalni folder). Fotografije i preparati nikada ne dele folder.
+- **Kolona „Stanje”**: *dostupan*, **nedostupan** (računar ili server je isključen) ili **„indeksiranje kasni (PC …)”**
+  kada računar foldera nije indeksirao folder 7 dana – tada Administrator bira drugi računar (Računar…).
+  Privremeno preuzimanje indeksiranja na 7 dana (v0.53) i kvačica „Ovaj računar indeksira” više ne postoje:
+  računar foldera je jedini koji prolazi kroz folder i objavljuje indeks, ostali ga samo preuzimaju.
+- **Svaki folder ima svoj indeks** (`fotografije-3.db`, `preparati-5.db`) i objavljuje se isto kao do sada u
+  `indeksi` pored baze. Folder koji nije dostupan se preskače i piše se „nedostupan”; iz indeksa se ništa ne briše.
+- **Fotografije, Preparati, Predlozi, Nerazvrstani, Za proveru, tabla Skenera i treće čitanje (GLM-OCR)** rade preko
+  svih foldera. Ista fotografija u dva foldera (isto ime, veličina i vreme) i isti preparat (isto ime i vreme
+  skeniranja) prikazuju se jednom, iz foldera koji je više u spisku. Kada ima više foldera, uz sliku piše iz
+  kog je.
+- **Glavni folder fotografija**: u njega aparat za makroskopiju snima nove fotografije; samo za njega važe aktivan
+  slučaj, nizovi snimaka i sat kamere. Fotografije u ostalim folderima dobijaju slučaj po imenu, kodu ili tekstu.
+- **Uklanjanje je meko**: uklonjen folder se ne prikazuje i niko ga ne indeksira; ako se isti folder doda ponovo,
+  vraća se sa svojim indeksom i svim odlukama.
+- **Prelaz (šema baze 20)**: dosadašnji folder postaje prvi folder spiska („Fotografije”, glavni; „Skener”), sa
+  računarom koji ga je do sada indeksirao (preuzimanje, pa radno mesto, pa računar poslednjeg objavljenog
+  indeksa; ako nijednog nema, računar koji je prvi otvorio novu verziju). Sve dodele, predlozi, narudžbenice
+  Skenera i red za treće čitanje prelaze na taj folder; svaki računar jednom preuzima svoj stari indeks bez
+  ponovnog čitanja. Folder podešen samo na jednom računaru i dalje važi na tom računaru, samo za taj prvi folder.
+- **Crno-belo čitanje nalepnica (Tesseract)**: pored originalnog isečka Tesseract čita i očišćen crno-beli isečak
+  (samo cifre, „/” i EXT). Glas Tesseracta ostaje čitanje originala; samo kada original promaši broj koji je
+  pročitao RapidOCR, a crno-beli isečak pročita baš taj broj, glas je crno-beli. Pravilo dva od tri se ne menja,
+  crno-beli isečak nikada sam ne zavodi broj, a rukom pisane nalepnice ostaju ručne.
+
 ## v0.65.0 — Centar za imidžing dijagnostiku: BI-RADS izveštaj, šema dojke, uputnica za biopsiju, kartica „Radiologija” (2026-11-30)
 
 - **Novi nivo naloga „Radiolog”** (Bojan, 29. nov): program se otvara samo u prozoru **Centar za imidžing

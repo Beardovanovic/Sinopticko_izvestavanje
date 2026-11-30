@@ -51,7 +51,10 @@ _THIRD_COLS = (("case_c", "TEXT"), ("code_c", "TEXT"), ("ocr_text_c", "TEXT"),
                ("za_proveru", "INTEGER NOT NULL DEFAULT 0"),   # 1 = RapidOCR and Tesseract agreed, GLM-OCR not
                # v0.60: the turn that made the label upright before reading, how it was found (orient.py), and
                # 1 = no turn read like a label ("nalepnica nije orijentisana ili je nečitljiva", for a person)
-               ("angle", "INTEGER"), ("orient_how", "TEXT"), ("unoriented", "INTEGER NOT NULL DEFAULT 0"))
+               ("angle", "INTEGER"), ("orient_how", "TEXT"), ("unoriented", "INTEGER NOT NULL DEFAULT 0"),
+               # v0.66: Tesseract's reading of the black-and-white crop, and 1 = it was Tesseract's vote (the
+               # original crop missed RapidOCR's number and the black-and-white one read it)
+               ("ocr_text_bw", "TEXT"), ("b_bw", "INTEGER NOT NULL DEFAULT 0"))
 _COLS = ("folder, scanned, case_number, code, source, rotated, case_a, code_a, case_b, code_b, code_unsure, "
          "case_c, code_c, za_proveru, ocr3_state, angle, orient_how, unoriented")
 
@@ -614,6 +617,8 @@ class LabelReading:
     code_c: str | None = None
     angle: int | None = 0                       # v0.60: the turn that made the label upright; None = not found
     how: str = ""                               # how it was decided (orient.BY_*)
+    text_bw: str = ""                           # v0.66: Tesseract on the black-and-white crop ('' = not run)
+    b_bw: bool = False                          # v0.66: Tesseract's vote came from the black-and-white crop
 
     def verdict(self) -> tuple[str | None, str | None, bool, bool]:
         """(case, code, cassette unsure, za proveru) by the two-of-three rule (decide). Nothing read from a
@@ -651,6 +656,22 @@ def _second(lines: list, second) -> list[str] | None:
     return got if all(g is not None for g in got) else None
 
 
+def _with_bw(case_a: str | None, lines: list, got: list[str] | None, second) -> tuple[list[str] | None, str, bool]:
+    """v0.66, Tesseract only: (Tesseract's vote, text of the black-and-white pass, the vote is that pass). The vote
+    is the original crop's reading; only when it misses RapidOCR's number and the black-and-white crop reads
+    exactly that number is the black-and-white reading the vote. So it can turn a lone Tesseract misread into
+    agreement, but never brings a number of its own: the two-of-three rule (decide) stays as it is."""
+    bw = getattr(second, "bw", None)
+    if bw is None or case_a is None or (got is not None and parse_label_text(got)[0] == case_a):
+        return got, "", False                        # (a failed original reading misses the number too)
+    clean = _second(lines, bw)
+    if clean is None:
+        return got, "", False
+    if parse_label_text(clean)[0] == case_a:
+        return clean, "\n".join(clean), True
+    return got, "\n".join(clean), False
+
+
 def read_label(jpeg: bytes, ocr, second=None, angle: int | None = None) -> LabelReading:
     """Recognises the label. `ocr(jpeg, upside_down=False) -> lines` (engine A; str or ocr.Line), `second(line) ->
     str | None` (engine B on the same line; None = it failed).
@@ -679,7 +700,8 @@ def read_label(jpeg: bytes, ocr, second=None, angle: int | None = None) -> Label
                            angle=found.angle, how=found.how)
     got = _second(lines, second) if found.angle is not None else None
     if got is not None:
-        cb, kb, _ = parse_label_text(got)
+        vote, reading.text_bw, reading.b_bw = _with_bw(case, lines, got, second)
+        cb, kb, _ = parse_label_text(vote)
         reading.second, reading.case_b, reading.code_b, reading.text_b = True, cb, kb, "\n".join(got)
     if angle is None and second is not None and reading.decided()[0] is None:
         for a in O.ANGLES:                           # a nonsense reading: maybe the label is turned otherwise
@@ -697,10 +719,11 @@ def read_label(jpeg: bytes, ocr, second=None, angle: int | None = None) -> Label
             got = _second(t.lines, second)
             if got is None:
                 continue
-            cb, kb, _ = parse_label_text(got)
+            vote, bw_text, used = _with_bw(info["case"], t.lines, got, second)
+            cb, kb, _ = parse_label_text(vote)
             if cb == info["case"]:
                 return LabelReading(info["case"], info["code"], a == 180, "\n".join(str(ln) for ln in t.lines),
-                                    True, cb, kb, "\n".join(got), angle=a, how=O.BY_PAIR)
+                                    True, cb, kb, "\n".join(got), angle=a, how=O.BY_PAIR, text_bw=bw_text, b_bw=used)
     return reading
 
 
@@ -739,6 +762,8 @@ class Slide:
     angle: int | None = None           # v0.60: the turn that made the label upright (None: old or not found)
     how: str | None = None
     unoriented: bool = False           # no turn read like a label: for a person (turn and read again)
+    src: int | None = None             # v0.66: the source folder (sources.py); `folder` is then its gkey
+    where: str = ""                    # v0.66: the source folder's name, shown when there are several
 
     @property
     def other_code(self) -> str | None:
@@ -798,9 +823,28 @@ class SlideIndex:
     correction made on one computer reaches every computer, and it wins over a reading by OCR. Older Sinoptik
     versions keep reading and writing the shared table as before."""
 
-    def __init__(self, conn: sqlite3.Connection, shared: sqlite3.Connection | None = None):
+    def __init__(self, conn: sqlite3.Connection, shared: sqlite3.Connection | None = None, src: int | None = None):
         self.shared = shared
+        # v0.66: the source folder this index is of (sources.py): its id is in front of every key the department
+        # database has of it ('3:slide-…'); None = the one folder of v0.65 (keys as they are)
+        self.src = src
         self._setup(conn)
+
+    # ------------------------------------------------------------ v0.66: keys of the department database
+    def gkey(self, folder: str) -> str:
+        from .sources import gkey
+        return gkey(self.src, folder)
+
+    def own(self, key: str) -> str | None:
+        """The slide folder of a department database key when it is of this index's source folder, else None."""
+        from .sources import split
+        src, rel = split(key)
+        return rel if src == self.src else None
+
+    def _glob(self) -> tuple[str, str]:
+        if self.src is not None:
+            return "folder GLOB ?", f"{int(self.src)}:*"
+        return "folder NOT GLOB ?", "[0-9]*:*"
 
     def reopen(self, conn: sqlite3.Connection) -> None:
         """v0.53: works on another index file from now on (the copy the indexing computer published was put in
@@ -859,7 +903,10 @@ class SlideIndex:
                             "code_unsure") if c in theirs]
         if "folder" not in cols:
             return
-        rows = self.shared.execute(f"SELECT {', '.join(cols)} FROM slide_index").fetchall()
+        where, pat = self._glob()
+        i = cols.index("folder")
+        rows = [r[:i] + (self.own(r[i]),) + r[i + 1:] for r in
+                self.shared.execute(f"SELECT {', '.join(cols)} FROM slide_index WHERE {where}", (pat,)).fetchall()]
         self.conn.executemany(f"INSERT OR IGNORE INTO slide_index ({', '.join(cols)}) "
                               f"VALUES ({', '.join('?' * len(cols))})", rows)
 
@@ -869,15 +916,18 @@ class SlideIndex:
         sent to it. Returns how many were taken over."""
         if self.shared is None:
             return 0
+        where, pat = self._glob()
         try:
             rows = self.shared.execute(
                 "SELECT folder, scanned, case_number, code, updated_at, updated_by FROM slide_index "
-                "WHERE source = 'manual' AND updated_at > ? ORDER BY updated_at", (self._synced,)).fetchall()
+                f"WHERE source = 'manual' AND updated_at > ? AND {where} ORDER BY updated_at",
+                (self._synced, pat)).fetchall()
         except sqlite3.Error:
             return 0
         n = 0
         with self.conn:
-            for folder, scanned, case, code, at, by in rows:
+            for key, scanned, case, code, at, by in rows:
+                folder = self.own(key)
                 mine = self.conn.execute("SELECT source, updated_at FROM slide_index WHERE folder = ?",
                                          (folder,)).fetchone()
                 if mine and mine[0] == "manual" and mine[1] >= at:
@@ -896,9 +946,10 @@ class SlideIndex:
         return n
 
     def _push_manual(self) -> None:
+        where, pat = self._glob()
         try:
-            theirs = {r[0]: r[1] for r in self.shared.execute(
-                "SELECT folder, updated_at FROM slide_index WHERE source = 'manual'")}
+            theirs = {self.own(r[0]): r[1] for r in self.shared.execute(
+                f"SELECT folder, updated_at FROM slide_index WHERE source = 'manual' AND {where}", (pat,))}
             mine = self.conn.execute("SELECT folder, scanned, case_number, code, updated_at, updated_by "
                                      "FROM slide_index WHERE source = 'manual'").fetchall()
             todo = [r for r in mine if theirs.get(r[0], "") < r[4]]
@@ -914,7 +965,7 @@ class SlideIndex:
             "INSERT INTO slide_index (folder, scanned, case_number, code, source, updated_at, updated_by) "
             "VALUES (?,?,?,?,'manual',?,?) ON CONFLICT(folder) DO UPDATE SET case_number=excluded.case_number, "
             "code=excluded.code, source='manual', updated_at=excluded.updated_at, updated_by=excluded.updated_by",
-            (folder, scanned, case, code, at, by))
+            (self.gkey(folder), scanned, case, code, at, by))
 
     def _normalise_old_rows(self) -> None:
         """Rows read by older builds: 0EXT2 -> EXT2, and OCR case numbers outside 1–15000 -> not read."""
@@ -938,13 +989,14 @@ class SlideIndex:
         written. A number the OCR split over two boxes was stored as two lines and needs the admin re-read."""
         rows = self.conn.execute(
             "SELECT folder, case_number, code, ocr_text, ocr_text_b, code_unsure, za_proveru, ocr3_state, "
-            "case_c, code_c, case_a, code_a, case_b, code_b "
+            "case_c, code_c, b_bw, ocr_text_bw, case_a, code_a, case_b, code_b "
             "FROM slide_index WHERE source != 'manual' AND ocr_text IS NOT NULL AND unoriented = 0").fetchall()
-        for folder, case, code, text, text_b, unsure, check, third, case_c, code_c, *old in rows:
+        for folder, case, code, text, text_b, unsure, check, third, case_c, code_c, b_bw, text_bw, *old in rows:
             ca, ka, _ = parse_label_text((text or "").split("\n"))
             reading = LabelReading(ca, ka, False, text or "")
             if text_b is not None:
-                cb, kb, _ = parse_label_text(text_b.split("\n"))
+                vote = text_bw if b_bw and text_bw else text_b     # v0.66: the vote came from black and white
+                cb, kb, _ = parse_label_text(vote.split("\n"))
                 reading.second, reading.case_b, reading.code_b, reading.text_b = True, cb, kb, text_b
             if third == "done":                # v0.60: GLM-OCR's reading counts as before
                 reading.third, reading.case_c, reading.code_c = True, case_c, code_c
@@ -1009,6 +1061,7 @@ class SlideIndex:
         st = scan_time(folder)
         a = b = (None, None)
         text_b, unsure = None, False
+        text_bw, b_bw = None, 0
         third = None
         angle, how, unoriented = (180 if rotated else 0), None, 0
         if reading is not None:
@@ -1019,23 +1072,25 @@ class SlideIndex:
             a = (reading.case, reading.code)
             if reading.second:
                 b, text_b = (reading.case_b, reading.code_b), reading.text_b
+                text_bw, b_bw = reading.text_bw or None, int(bool(reading.b_bw))
         with self.conn:
             self.conn.execute(
                 "INSERT INTO slide_index (folder, scanned, case_number, code, rotated, source, ocr_text, updated_at, "
                 "case_a, code_a, case_b, code_b, ocr_text_b, code_unsure, case_c, code_c, ocr_text_c, ocr3_state, "
-                "ocr3_queued, ocr3_by, ocr3_at, za_proveru, angle, orient_how, unoriented) "
-                "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,NULL,NULL,NULL,?,NULL,NULL,NULL,0,?,?,?) "
+                "ocr3_queued, ocr3_by, ocr3_at, za_proveru, angle, orient_how, unoriented, ocr_text_bw, b_bw) "
+                "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,NULL,NULL,NULL,?,NULL,NULL,NULL,0,?,?,?,?,?) "
                 "ON CONFLICT(folder) DO UPDATE SET case_number=excluded.case_number, "
                 "code=excluded.code, rotated=excluded.rotated, source=excluded.source, ocr_text=excluded.ocr_text, "
                 "updated_at=excluded.updated_at, case_a=excluded.case_a, code_a=excluded.code_a, "
                 "case_b=excluded.case_b, code_b=excluded.code_b, ocr_text_b=excluded.ocr_text_b, "
                 "code_unsure=excluded.code_unsure, case_c=NULL, code_c=NULL, ocr_text_c=NULL, "
                 "ocr3_state=excluded.ocr3_state, ocr3_queued=NULL, ocr3_by=NULL, ocr3_at=NULL, za_proveru=0, "
-                "angle=excluded.angle, orient_how=excluded.orient_how, unoriented=excluded.unoriented "
+                "angle=excluded.angle, orient_how=excluded.orient_how, unoriented=excluded.unoriented, "
+                "ocr_text_bw=excluded.ocr_text_bw, b_bw=excluded.b_bw "
                 "WHERE slide_index.source != 'manual'",
                 (folder, st.isoformat() if st else None, case_number, code, int(bool(rotated)),
                  "ocr" if case_number else "none", text, datetime.now().isoformat(timespec="seconds"),
-                 a[0], a[1], b[0], b[1], text_b, int(bool(unsure)), third, angle, how, unoriented))
+                 a[0], a[1], b[0], b[1], text_b, int(bool(unsure)), third, angle, how, unoriented, text_bw, b_bw))
 
     def assign(self, folder: str, case_number: str | None, code: str | None, user: str | None = None) -> None:
         """Manual assignment (None = back to unassigned); always wins over OCR."""
@@ -1060,7 +1115,7 @@ class SlideIndex:
                 pass                                  # sent with the next sync_manual()
             if case:                                  # v0.62: its open order for the scanner goes, silently
                 from . import scanner_orders
-                scanner_orders.cancel(self.shared, folder)
+                scanner_orders.cancel(self.shared, self.gkey(folder))
 
     def sync_orders(self, root=None) -> dict:
         """v0.62, on the computer that indexes the slides, after sync_third(): orders for the Skener workplace
@@ -1068,7 +1123,7 @@ class SlideIndex:
         if self.shared is None:
             return {"created": 0, "cancelled": 0}
         from . import scanner_orders
-        return scanner_orders.sync(self.shared, self.conn, root)
+        return scanner_orders.sync(self.shared, self.conn, root, src=self.src)
 
     def _rows(self, where: str, args=()) -> list[Slide]:
         rows = self.conn.execute(
@@ -1181,13 +1236,16 @@ class SlideIndex:
             mine = {r[0]: r[1] for r in self.conn.execute(
                 "SELECT folder, ocr3_queued FROM slide_index WHERE ocr3_state = 'waiting' AND source != 'manual'")}
             done = []
-            for folder, queued_at, read_at, read_by, _dev, case_c, code_c, text_c, _err in \
+            for key, queued_at, read_at, read_by, _dev, case_c, code_c, text_c, _err in \
                     ocr3.readings_since(self.shared):
+                folder = self.own(key)
+                if folder is None:
+                    continue                          # v0.66: a slide of another folder, for its own index
                 if folder in mine and mine[folder] == queued_at:
                     self.record_third(folder, case_c, code_c, text_c or "", read_by, read_at)
                     mine.pop(folder)
                     out["taken"] += 1
-                done.append(folder)
+                done.append(key)
             ocr3.taken(self.shared, done)
             queue = ocr3.queued(self.shared)
             todo = []
@@ -1196,11 +1254,11 @@ class SlideIndex:
                 "ELSE 0 END) FROM slide_index WHERE ocr3_state = 'waiting' AND source != 'manual' "
                 "AND state != 'missing' AND unoriented = 0").fetchall()
             for folder, stamp, unread, angle in rows:
-                if stamp is None or queue.get(folder, (None,))[0] != stamp:
+                if stamp is None or queue.get(self.gkey(folder), (None,))[0] != stamp:
                     todo.append((folder, 0 if unread else 1, angle))   # GLM-OCR reads it turned upright too
             if todo:
                 stamp = ocr3._utc()
-                ocr3.enqueue(self.shared, todo, stamp)
+                ocr3.enqueue(self.shared, [(self.gkey(f), p, a) for f, p, a in todo], stamp)
                 with self.conn:
                     self.conn.executemany("UPDATE slide_index SET ocr3_queued = ? WHERE folder = ?",
                                           [(stamp, t[0]) for t in todo])
@@ -1235,6 +1293,186 @@ class SlideIndex:
             f"SELECT {_COLS} FROM slide_index WHERE za_proveru = 1 AND source != 'manual' AND state != 'missing' "
             "ORDER BY scanned, folder").fetchall()
         return [_slide(r) for r in rows][-limit:]
+
+
+class SlideSet:
+    """v0.66: the slide indexes of every source folder in the Administrator's list „Folderi preparata”
+    (sources.py), used as one by the panels and lists. Each folder keeps its own index file (localindex) and its
+    own SlideIndex; the slides handed out carry `folder` = gkey ('3:slide-…'), `src`, `path` and the folder's
+    name, and every call that names a slide is passed to the index of its folder. A slide that is in two
+    folders (same folder name and scan time) is shown once, from the first folder in the list."""
+
+    def __init__(self, shared: sqlite3.Connection | None = None, connect=None):
+        self.shared = shared
+        self._connect = connect
+        self.parts: dict[int, tuple] = {}          # folder id -> (sources.Folder, SlideIndex)
+
+    def _open(self, f):
+        from . import localindex
+        if f.migrated:
+            localindex.adopt_legacy("slides", f.id)
+        name = localindex.file_name("slides", f.id)
+        conn = self._connect(name) if self._connect else localindex.connect(name)
+        try:
+            return SlideIndex(conn, shared=self.shared, src=f.id)
+        except sqlite3.Error:
+            conn.close()
+            raise
+
+    def set_folders(self, folders) -> None:
+        """Opens the indexes of folders new to the list and closes those of folders no longer in it."""
+        keep = {}
+        for f in folders:
+            old = self.parts.get(f.id)
+            if old is not None:
+                keep[f.id] = (f, old[1])
+                continue
+            try:
+                keep[f.id] = (f, self._open(f))
+            except Exception:
+                continue                                # an index file that cannot be opened: shown without it
+        for fid, (_f, idx) in self.parts.items():
+            if fid not in keep:
+                try:
+                    idx.conn.close()
+                except Exception:
+                    pass
+        self.parts = keep
+
+    def folders(self) -> list:
+        return [f for f, _ in self.parts.values()]
+
+    def close(self) -> None:
+        for _f, idx in self.parts.values():
+            try:
+                idx.conn.close()
+            except Exception:
+                pass
+        self.parts = {}
+
+    def index_of(self, src: int | None) -> "SlideIndex | None":
+        got = self.parts.get(src) if src is not None else None
+        return got[1] if got else None
+
+    def folder_of(self, src: int | None):
+        got = self.parts.get(src) if src is not None else None
+        return got[0] if got else None
+
+    def reopen(self, src: int, conn: sqlite3.Connection) -> None:
+        got = self.parts.get(src)
+        if got is not None:
+            got[1].reopen(conn)
+
+    def _route(self, key: str) -> tuple["SlideIndex", str]:
+        from .sources import split
+        src, rel = split(key)
+        idx = self.index_of(src)
+        if idx is None:
+            raise ValueError(f"Preparat {key} nije ni u jednom folderu preparata.")
+        return idx, rel
+
+    def path_of(self, key: str) -> Path | None:
+        from .sources import split
+        src, rel = split(key)
+        f = self.folder_of(src)
+        return Path(f.file(rel)) if f is not None else None
+
+    def _wrap(self, src: int, slides: list[Slide]) -> list[Slide]:
+        from .sources import gkey
+        f = self.folder_of(src)
+        many = len(self.parts) > 1
+        for sl in slides:
+            sl.path = Path(f.file(sl.folder)) if f is not None else None
+            sl.folder, sl.src = gkey(src, sl.folder), src
+            sl.where = f.name if many and f is not None else ""
+        return slides
+
+    def _all(self, call, *args, **kw) -> list[Slide]:
+        from .sources import slide_twin, split
+        out, seen = [], set()
+        for fid, (_f, idx) in self.parts.items():
+            for sl in self._wrap(fid, getattr(idx, call)(*args, **kw)):
+                twin = slide_twin(split(sl.folder)[1], sl.scanned)
+                if twin in seen:
+                    continue
+                seen.add(twin)
+                out.append(sl)
+        return out
+
+    # ------------------------------------------------------------ lists
+    def for_case(self, case_number: str) -> list[Slide]:
+        return sorted(self._all("for_case", case_number), key=_code_order)
+
+    def maybe_for_case(self, case_number: str, assigned: list[Slide] | None = None, minutes: int = 30,
+                       same_day: bool = False) -> list[Slide]:
+        assigned = assigned if assigned is not None else self.for_case(case_number)
+        out = self._all("maybe_for_case", case_number, assigned, minutes, same_day)
+        times = [sl.scanned for sl in assigned if sl.scanned]
+        days = {t.date() for t in times}
+
+        def rank(sl):
+            if sl.scanned is None or not times:
+                return (2, float("inf"), sl.folder)
+            gap = min(abs((sl.scanned - t).total_seconds()) for t in times)
+            return (0 if sl.scanned.date() in days else 1, gap, sl.folder)
+        return sorted(out, key=rank)
+
+    def _by_time(self, call: str, limit: int) -> list[Slide]:
+        out = self._all(call, limit)
+        out.sort(key=lambda sl: (sl.scanned or datetime.min, sl.folder))
+        return out[-limit:]
+
+    def unassigned(self, limit: int = 500) -> list[Slide]:
+        return self._by_time("unassigned", limit)
+
+    def unoriented_slides(self, limit: int = 500) -> list[Slide]:
+        return self._by_time("unoriented_slides", limit)
+
+    def for_check(self, limit: int = 500) -> list[Slide]:
+        return self._by_time("for_check", limit)
+
+    # ------------------------------------------------------------ numbers
+    def _sum(self, call: str) -> dict:
+        out: dict = {}
+        for _f, idx in self.parts.values():
+            for k, v in getattr(idx, call)().items():
+                out[k] = out.get(k, 0) + (v or 0)
+        return out
+
+    def counts(self) -> dict:
+        return self._sum("counts") or {"indexed": 0, "ocr": 0, "manual": 0, "unread": 0}
+
+    def status(self) -> dict:
+        return self._sum("status") or {"ok": 0, "failed": 0, "missing": 0}
+
+    def unsure_counts(self) -> dict:
+        return self._sum("unsure_counts") or {"case": 0, "code": 0, "both": 0}
+
+    def third_counts(self) -> dict:
+        return self._sum("third_counts") or {"waiting": 0, "done": 0, "check": 0, "unoriented": 0}
+
+    def known(self) -> dict[str, tuple]:
+        from .sources import gkey
+        return {gkey(fid, k): v for fid, (_f, idx) in self.parts.items() for k, v in idx.known().items()}
+
+    # ------------------------------------------------------------ changes (passed to the slide's folder)
+    def assign(self, key: str, case_number: str | None, code: str | None, user: str | None = None) -> None:
+        idx, rel = self._route(key)
+        idx.assign(rel, case_number, code, user)
+
+    def record_ocr(self, key: str, *args, **kw) -> None:
+        idx, rel = self._route(key)
+        idx.record_ocr(rel, *args, **kw)
+
+    def record_read(self, key: str, read) -> None:
+        idx, rel = self._route(key)
+        idx.record_read(rel, read)
+
+    def sync_manual(self) -> int:
+        return sum(idx.sync_manual() for _f, idx in self.parts.values())
+
+    def forget_ocr(self) -> int:
+        return sum(idx.forget_ocr() for _f, idx in self.parts.values())
 
 
 def plan(known: dict[str, tuple], listing: list[tuple[Path, float]], root: str | Path) -> tuple[list, list, list]:
@@ -1317,9 +1555,19 @@ def shown_turned(slide: "Slide") -> bool:
     return slide.rotated or (slide.path is not None and is_mrxs(slide.path))
 
 
+def slide_path(root: str | Path | None, folder: str) -> Path | None:
+    """Full path of a slide: v0.66 keys '3:…' name their source folder (sources.py) and are found through it
+    whatever `root` is; a plain folder name is under `root`."""
+    from . import sources
+    if sources.split(folder)[0] is not None:
+        got = sources.path_of(folder, sources.SLIDES)
+        return Path(got) if got else None
+    return Path(root) / folder if root else None
+
+
 def attach_paths(slides: list[Slide], root: str | Path | None) -> list[Slide]:
     for s in slides:
-        s.path = Path(root) / s.folder if root else None
+        s.path = slide_path(root, s.folder)
     return slides
 
 

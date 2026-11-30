@@ -296,12 +296,16 @@ def bursts(items: list[Item], gap: float = BURST_GAP) -> list[list[Item]]:
 
 
 def assign(items: list[Item], intervals: list[Interval], et_cases: list[tuple[Keys, float]] | None = None,
-           now: float | None = None) -> tuple[dict[str, Result], dict]:
+           now: float | None = None, timed: bool = True) -> tuple[dict[str, Result], dict]:
     """What each photo is: ({rel: Result}, {'offset', 'stable', 'anchors'}). `et_cases` = (keys, when it was
     opened, PC time) of ex tempore cases. Everything given is used together: pass the photos of one period
-    (a few weeks) at once."""
+    (a few weeks) at once. v0.66: `timed` False (a photo folder that is not the main one, where the grossing
+    station does not save) – only the name, the printed code and the text on the photo count: no active case,
+    no bursts, no sequence and no camera clock."""
     now = time.time() if now is None else now
     et_cases = et_cases or []
+    if not timed:
+        intervals, et_cases = [], []
     anchors = []
     for it in items:
         k = _strong_keys(it)
@@ -357,6 +361,8 @@ def assign(items: list[Item], intervals: list[Interval], et_cases: list[tuple[Ke
             names = ", ".join(f"{show(iv.keys)} ({iv.host}, od {_hm(iv.start)})" for iv in ivs)
             r.reason = f"aktivan slučaj u vreme snimanja: {names}; {weak}"
 
+    if not timed:
+        return res, info
     # --- bursts: a printed code files its burst, other evidence offers it
     groups = bursts(items)
     for n, group in enumerate(groups, 1):

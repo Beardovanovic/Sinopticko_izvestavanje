@@ -9,9 +9,8 @@ from pathlib import Path
 
 from PySide6.QtCore import QObject, QRunnable, QSize, Qt, QThreadPool, QUrl, Signal
 from PySide6.QtGui import QDesktopServices, QIcon, QImage, QImageReader, QPixmap
-from PySide6.QtWidgets import (QDialog, QDialogButtonBox, QFileDialog, QFormLayout, QHBoxLayout, QLabel,
-                               QLineEdit, QListView, QListWidget, QListWidgetItem, QMessageBox, QPushButton,
-                               QRadioButton, QStyle, QVBoxLayout, QWidget)
+from PySide6.QtWidgets import (QHBoxLayout, QLabel, QListView, QListWidget, QListWidgetItem, QPushButton, QStyle,
+                               QVBoxLayout, QWidget)
 
 from .. import casenum
 from .. import photos as P
@@ -31,8 +30,12 @@ def also_numbers(case_number: str, also: str) -> list[str]:
     return [n for n in casenum.case_numbers(also) if n not in own]
 
 
+UNREACHABLE = "nedostupan"                  # sources.UNREACHABLE
+
+
 class _Signals(QObject):
-    listed = Signal(int, object, object)      # token, folder, [(Photo, label)] – label '' for the own number
+    listed = Signal(int, object, object, object)   # token, folder, [(Photo, label)] (label '' for the own
+    #                                                number), names of photo folders that are „nedostupan” (v0.66)
     thumb = Signal(int, int, QImage)          # token, index, image
 
 
@@ -42,20 +45,26 @@ class _Job(QRunnable):
         self.token, self.root, self.case_number, self.sig, self.also = token, root, case_number, sig, also
 
     def run(self):
-        folder, items = None, []
+        from .. import sources
+        folder, items, away = None, [], []
         seen = set()
+        lists = sources.current(sources.PHOTOS)          # v0.66: every folder of „Folderi fotografija”
         groups = [(n, "") for n in casenum.case_numbers(self.case_number) or [self.case_number]]  # v0.40: a range
         if self.also:                                     # v0.48: then the material of the ex tempore case
             label = et_label(casenum.first_key(self.also))
             groups += [(n, label) for n in also_numbers(self.case_number, self.also)]
         for n, label in groups:
-            f, found = P.find_photos(self.root, n)
+            if lists:
+                f, found, gone = P.find_all(n, lists)
+                away += [g for g in gone if g not in away]
+            else:
+                f, found = P.find_photos(self.root, n)
             folder = folder or f
             for ph in found:
                 if ph.path not in seen:
                     seen.add(ph.path)
                     items.append((ph, label))
-        self.sig.listed.emit(self.token, folder, items)
+        self.sig.listed.emit(self.token, folder, items, away)
         for i, (ph, _label) in enumerate(items):
             if ph.video:
                 continue
@@ -107,8 +116,8 @@ class PhotoPanel(QWidget):
         self.open_btn.clicked.connect(self.open_folder)
         self.reload_btn = QPushButton("Osveži")
         self.reload_btn.clicked.connect(self.reload)
-        self.folder_btn = QPushButton("Folder fotografija…")
-        self.folder_btn.setToolTip("Promena foldera odakle se čitaju fotografije")
+        self.folder_btn = QPushButton("Folderi fotografija…")
+        self.folder_btn.setToolTip("Folderi odakle se čitaju fotografije (Administrator)")
         self.folder_btn.clicked.connect(self.change_folder.emit)
         self.add_btn = QPushButton("Dodaj fotografije ovom slučaju…")      # v0.63 (Bojan 29 Nov)
         self.add_btn.setToolTip("Fotografije sa makroskopije koje nemaju slučaj (ili im je samo predložen): "
@@ -169,7 +178,7 @@ class PhotoPanel(QWidget):
         self.open_btn.setEnabled(False)
         if not self.root:
             self._show_state("Folder makroskopskih fotografija nije podešen "
-                             + ("(Podešavanja → Folder makroskopskih fotografija…)." if self.can_configure
+                             + ("(Podešavanja → Folderi fotografija…)." if self.can_configure
                                 else "– podešava ga administrator."))
             return
         if not self.case_number:
@@ -191,15 +200,21 @@ class PhotoPanel(QWidget):
         self.head.setText(text)
         self.count_changed.emit(n)
 
-    def _on_listed(self, token, folder, items):
+    def _on_listed(self, token, folder, items, away=()):
         if token != self._token:
             return
         self.folder = folder
         self.open_btn.setEnabled(folder is not None)
+        gone = (f" Folder {', '.join(away)} je {UNREACHABLE}: njegove fotografije se sada ne prikazuju."
+                if len(away) == 1 else
+                f" Folderi {', '.join(away)} su nedostupni: njihove fotografije se sada ne prikazuju." if away else "")
         if folder is None:
             et = f" ni za ex tempore {casenum.first_key(self.also)}" if also_numbers(self.case_number, self.also) else ""
-            self._show_state(f"Nema fotografija za {self.case_number}{et} ni u jednom folderu ispod {self.root} "
-                             f"(traži se u svim podfolderima, po imenu slike ili foldera).")
+            from .. import sources
+            where = ("ni u jednom folderu fotografija" if len(sources.current(sources.PHOTOS)) > 1
+                     else f"ni u jednom folderu ispod {self.root}")
+            self._show_state(f"Nema fotografija za {self.case_number}{et} {where} "
+                             f"(traži se u svim podfolderima, po imenu slike ili foldera).{gone}")
             return
         for ph, label in items:
             li = QListWidgetItem(self._video if ph.video else self._placeholder,
@@ -213,7 +228,7 @@ class PhotoPanel(QWidget):
         where = f"u folderu {folder}" + (f" i još {elsewhere} na drugim mestima" if elsewhere else "")
         et = sum(1 for _, label in items if label)
         et_note = f", od toga {et} iz ex tempore {casenum.first_key(self.also)}" if et else ""
-        self._show_state(f"{len(items)} {where}{et_note}{more}" if items else f"Folder {folder} je prazan.",
+        self._show_state((f"{len(items)} {where}{et_note}{more}" if items else f"Folder {folder} je prazan.") + gone,
                          len(items))
 
     def _on_thumb(self, token, i, img):
@@ -222,92 +237,3 @@ class PhotoPanel(QWidget):
 
     def _open_item(self, li):
         QDesktopServices.openUrl(QUrl.fromLocalFile(li.data(Qt.UserRole)))
-
-
-class PhotoFolderDialog(QDialog):
-    """Where photos are read from: one folder for all computers (shared database, administrator) or a
-    different folder only on this computer (e.g. another share, a test folder, a drive letter)."""
-
-    TITLE = "Folder makroskopskih fotografija"
-    PLACEHOLDER = r"\\SERVER\Makroskopija"
-    LAYOUT = ("Izaberite glavni folder (ne folder jedne godine): indeksiraju se svi podfolderi do dna, bilo kako "
-              "da se zovu, a slika pripada slučaju po broju u svom imenu ili u imenu foldera "
-              "(npr. <code>1234-26</code>, <code>dojka 1234-26</code>, <code>1234-1236-26</code>). "
-              "Program samo čita fotografije.")
-
-    def __init__(self, shared: str | None, local: str | None, can_shared: bool, parent=None):
-        super().__init__(parent)
-        self.setWindowTitle(self.TITLE)
-        self.shared, self.local = shared or "", local or ""
-        lay = QVBoxLayout(self)
-        info = QLabel(f"Zajednički folder (svi računari): <b>{self.shared or 'nije podešen'}</b><br>"
-                      f"Samo ovaj računar: <b>{self.local or '–'}</b><br>" + self.LAYOUT)
-        info.setWordWrap(True)
-        lay.addWidget(info)
-        form = QFormLayout()
-        self.path = QLineEdit(self.local or self.shared)
-        self.path.setPlaceholderText(self.PLACEHOLDER)
-        browse = QPushButton("Izaberi…")
-        browse.clicked.connect(self._browse)
-        row = QHBoxLayout()
-        row.addWidget(self.path, 1)
-        row.addWidget(browse)
-        form.addRow("Folder:", row)
-        lay.addLayout(form)
-        self.r_shared = QRadioButton("Za sve računare (čuva se u zajedničkoj bazi)")
-        self.r_local = QRadioButton("Samo za ovaj računar")
-        self.r_shared.setEnabled(can_shared)
-        if not can_shared:
-            self.r_shared.setToolTip("Zajednički folder menja administrator.")
-        (self.r_shared if can_shared and not self.local else self.r_local).setChecked(True)
-        lay.addWidget(self.r_shared)
-        lay.addWidget(self.r_local)
-        self.reset_btn = QPushButton("Ukloni podešavanje za ovaj računar (koristi zajednički folder)")
-        self.reset_btn.setEnabled(bool(self.local))
-        self.reset_btn.clicked.connect(self._reset_local)
-        lay.addWidget(self.reset_btn)
-        bb = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
-        bb.accepted.connect(self._ok)
-        bb.rejected.connect(self.reject)
-        lay.addWidget(bb)
-        self.result_scope: str | None = None        # "shared" | "local" | "reset"
-        self.result_path: str | None = None
-
-    def _browse(self):
-        d = QFileDialog.getExistingDirectory(self, self.TITLE, self.path.text() or "")
-        if d:
-            self.path.setText(str(Path(d)))
-
-    def _reset_local(self):
-        self.result_scope, self.result_path = "reset", None
-        self.accept()
-
-    def _ok(self):
-        path = self.path.text().strip()
-        if not path:
-            QMessageBox.warning(self, self.windowTitle(), "Unesite folder.")
-            return
-        year = P.year_folder(path)
-        if year is not None:
-            ans = QMessageBox.question(
-                self, self.windowTitle(),
-                f"{path} je folder jedne godine: indeksirala bi se samo ta godina.\n"
-                f"Izabrati folder iznad ({year}) da bi se indeksirale sve godine?",
-                QMessageBox.Yes | QMessageBox.No | QMessageBox.Cancel)
-            if ans == QMessageBox.Cancel:
-                return
-            if ans == QMessageBox.Yes:
-                path = str(year)
-                self.path.setText(path)
-        err = P.check_root(path)
-        if err and QMessageBox.question(self, self.windowTitle(),
-                                        f"{err}\nSačuvati ipak (npr. server trenutno nije uključen)?") != QMessageBox.Yes:
-            return
-        shared = self.r_shared.isChecked()
-        if shared and len(path) > 1 and path[1] == ":" and QMessageBox.question(
-                self, self.windowTitle(),
-                f"{path} je lokalni ili mapirani disk. Ostali računari ga možda ne vide pod istim slovom.\n"
-                f"Bolje je pun mrežni naziv ({self.PLACEHOLDER}). Sačuvati ipak?") != QMessageBox.Yes:
-            return
-        self.result_scope, self.result_path = ("shared" if shared else "local"), str(Path(path))
-        self.accept()

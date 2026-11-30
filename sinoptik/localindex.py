@@ -31,6 +31,46 @@ def index_path(name: str) -> Path:
     return index_dir() / name
 
 
+def file_name(kind: str, src: int | None) -> str:
+    """v0.66: the index file of one source folder (sources.py): fotografije-3.db, preparati-4.db. Without a
+    folder (tests, the program before v0.66) the one file of old: fotografije.db, preparati.db."""
+    base = PHOTOS if kind == "photos" else SLIDES
+    return base if src is None else f"{base[:-3]}-{int(src)}.db"
+
+
+def adopt_legacy(kind: str, src: int, root: str | None = None) -> bool:
+    """v0.66, once per computer: the index file of v0.65 (one folder) becomes the file of the folder the schema 20
+    migration made from it, so nothing is read again. A photo index made for another folder (its 'root' differs
+    from `root`) is left alone. True when a file was taken over."""
+    old, new = index_path(file_name(kind, None)), index_path(file_name(kind, src))
+    if new.exists() or not old.exists():
+        return False
+    if kind == "photos" and root:
+        try:
+            con = sqlite3.connect(str(old), timeout=30)
+            try:
+                row = con.execute("SELECT value FROM photo_meta WHERE key = 'root'").fetchone()
+            finally:
+                con.close()
+        except sqlite3.Error:
+            row = None
+        norm = lambda p: os.path.normcase(os.path.normpath(p)).rstrip("\\/")    # noqa: E731
+        if not row or not row[0] or norm(row[0]) != norm(root):
+            return False                                   # not the index of this folder (or not built yet)
+    try:
+        os.replace(old, new)
+    except OSError:
+        return False
+    for suffix in (".json.preuzeto",):                     # the stamp of a published copy goes along
+        stamp = index_dir() / f"{'fotografije' if kind == 'photos' else 'preparati'}{suffix}"
+        if stamp.exists():
+            try:
+                os.replace(stamp, index_dir() / f"{file_name(kind, src)[:-3]}{suffix}")
+            except OSError:
+                pass
+    return True
+
+
 def connect(name: str) -> sqlite3.Connection:
     """A connection to one index file (created on first use)."""
     # the ordinary journal, not WAL: the .db file alone is always complete, so it can simply be copied

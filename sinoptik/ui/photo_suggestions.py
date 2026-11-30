@@ -186,6 +186,10 @@ class SuggestionsWidget(QWidget):
     def _path(self, rel: str):
         import os
         from pathlib import Path
+        from .. import sources
+        if sources.split(rel)[0] is not None:              # v0.66: '3:…' names its photo folder
+            got = sources.path_of(rel, sources.PHOTOS)
+            return Path(got) if got else None
         return Path(os.path.join(self.root, *rel.split("/"))) if self.root else None
 
     def reload(self) -> None:

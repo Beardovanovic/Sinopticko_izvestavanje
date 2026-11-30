@@ -514,18 +514,46 @@ class Worker:
         got = self.roots(kind.key) if self.roots is not None else None
         return got or kind.root(conn)
 
+    @staticmethod
+    def _folder_roots(conn, key: str) -> list[str]:
+        """v0.66: the source folders (sources.py) whose items a kind carries, as this computer reaches them."""
+        from . import sources
+        from .indexshare import local_path
+        kind = sources.SLIDES if key == SLIDE else sources.PHOTOS
+        mem = sources.current(kind)
+        items = mem or sources.folders(conn, kind)
+        return [f.local or local_path(f.path) for f in items]
+
+    def _where(self, conn, kind: Kind, item: str, cache: dict) -> tuple[str | None, str]:
+        """(folder, item under that folder): v0.66 items are '<folder id>:<path>' (sources.gkey); an item without a
+        folder id is under the kind's one folder of old."""
+        from . import sources
+        src, rest = sources.split(item)
+        if src is None:
+            if ("", kind.key) not in cache:
+                cache[("", kind.key)] = self._root(conn, kind)
+            return cache[("", kind.key)], item
+        if src not in cache:
+            f = sources.by_id(src) or sources.get(conn, src)
+            if f is None or f.removed_at:
+                cache[src] = None
+            else:
+                from .indexshare import local_path
+                cache[src] = f.local or local_path(f.path)
+        return cache[src], rest
+
     def step(self, conn) -> int:
         """One batch: claim, read, write. Returns how many items were read."""
         dev = device(self.server.root)
         model = (local_files(self.server.root)[1] or Path("")).name
         beat(conn, self.host, dev, self.done, model)
         n = 0
-        roots: dict[str, str | None] = {}
+        roots: dict = {}
         kinds = []
         for key, kind in KINDS.items():                  # v0.63: a kind whose folder is away here is not taken
             if key != SLIDE:                             # (slides keep saying why below)
-                roots[key] = self._root(conn, kind)
-                if not roots[key] or not Path(roots[key]).exists():
+                places = [self._root(conn, kind)] + self._folder_roots(conn, key)
+                if not any(p and Path(p).exists() for p in places):
                     continue
             kinds.append(key)
         for got in claim(conn, self.host, kinds=kinds):
@@ -534,15 +562,13 @@ class Worker:
             if self._stop.is_set() or kind is None:
                 release(conn, item, self.host, key)
                 continue
-            if key not in roots:
-                roots[key] = self._root(conn, kind)
-            root = roots[key]
+            root, local_item = self._where(conn, kind, item, roots)
             if not root or not Path(root).exists():          # the share is away: give it back, try later
                 release(conn, item, self.host, key)
                 self.last_error = f"Folder {root or '(nije podešen)'} nije dostupan na ovom računaru."
                 continue
             try:
-                jpeg = kind.load(root, item)
+                jpeg = kind.load(root, local_item)
             except (OSError, ValueError) as e:
                 finish(conn, item, self.host, dev, None, None, "", f"slika ne može da se pročita ({e})", key)
                 continue
