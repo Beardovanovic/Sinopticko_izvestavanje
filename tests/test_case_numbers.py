@@ -51,7 +51,7 @@ def test_parse_and_check():
 
 def test_any_number_finds_the_range(env, protocols):
     db, u = env
-    assert db.conn.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION == 17
+    assert db.conn.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION == 19
     r = _save(db, protocols, "110-114/26")
     s = _save(db, protocols, "200/26", pid="HID-2")
     for n in ("110/26", "112/26", "114/26", "0113/2026", "113-26"):

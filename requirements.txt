@@ -8,3 +8,5 @@ sounddevice>=0.5
 cryptography>=42
 pydicom>=3.0
 rapidocr>=3.10
+zxing-cpp>=2.2
+pylibdmtx>=0.1.10

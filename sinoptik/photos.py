@@ -225,6 +225,16 @@ CREATE TABLE IF NOT EXISTS photo_folder (    -- v0.53: folders named for a case,
     keys     TEXT
 );
 """
+# v0.63: when the photo was taken, the printed codes read in it and what photo_assign made of all the evidence
+# (filed = the cases the photo is shown under; NULL = only its name counts, as before v0.63)
+V59_COLUMNS = (("capture", "REAL"), ("capture_src", "TEXT"), ("codes", "TEXT"), ("status", "TEXT"),
+               ("source", "TEXT"), ("filed", "TEXT"), ("suggest", "TEXT"), ("reason", "TEXT"),
+               ("conflict", "TEXT"), ("burst", "INTEGER"),
+               ("ocr", "TEXT"), ("ocr_tiles", "TEXT"))      # text on the photo (photo_ocr): agreed case, tiles
+ASSIGN_DAYS = 45                      # photos taken this recently are worked out again after every pass
+CODE_BUDGET = 60.0                    # s per pass for reading printed codes (newest photos first)
+LOOKUP_CODE_BUDGET = 3.0              # … in a pass a photo panel waits for
+TEXT_BUDGET = 60.0                    # s per pass for reading text on photos without a name or a code (photo_ocr)
 NAME_RULES = "3"                      # v0.42.3: number anywhere in the name; a change re-works every photo's name
 BATCH = 500                           # rows written at a time: an interrupted pass keeps what it has done
 
@@ -278,6 +288,85 @@ def _first_visit(path: str, visited: set[str]) -> bool:
     return True
 
 
+def add_v59_columns(conn) -> None:
+    """v0.63: the new columns of photo_file in an index file made by an older version (kept as it is)."""
+    have = {r[1] for r in conn.execute("PRAGMA table_info(photo_file)")}
+    missing = [(n, t) for n, t in V59_COLUMNS if n not in have]
+    if missing:
+        with conn:
+            for name, typ in missing:
+                conn.execute(f"ALTER TABLE photo_file ADD COLUMN {name} {typ}")
+
+
+def _capture(path: str, born: float | None) -> tuple[float, str]:
+    from .photo_assign import capture_time
+    return capture_time(path, born)
+
+
+def ocr_ready() -> bool:
+    """RapidOCR (and OpenCV) on this computer: text on photos can be read here."""
+    try:
+        import cv2  # noqa: F401
+        from . import ocr
+        return ocr.available()
+    except Exception:
+        return False
+
+
+_SHARED_DB: tuple | None = None          # (path, key) of the department database, see use_shared_db()
+
+
+def use_shared_db(db) -> None:
+    """v0.63: the department database (a CaseDB) the photo index reads the activity at the Grossing PC and the
+    decisions of people from. Each use opens a short connection of its own, so any thread may use it."""
+    global _SHARED_DB
+    _SHARED_DB = (db.path, db.key) if db is not None else None
+
+
+def _shared_conn():
+    if _SHARED_DB is None:
+        return None
+    from . import storage
+    try:
+        return storage.connect(*_SHARED_DB)
+    except Exception:
+        return None
+
+
+def shared_evidence(since: float, now: float) -> tuple[list, list, dict]:
+    """(intervals at the Grossing PC, ex tempore cases, decisions) from the department database; all empty
+    without one. Activity counts only where the workplace roles name a Grossing PC (v0.52)."""
+    conn = _shared_conn()
+    if conn is None:
+        return [], [], {}
+    from . import photo_store
+    try:
+        decided = photo_store.decisions(conn)
+        et = photo_store.ex_tempore_cases(conn, since)
+        try:
+            intervals = photo_store.intervals(conn, since, now)
+        except Exception:
+            intervals = []
+        return intervals, et, decided
+    except Exception:
+        return [], [], {}
+    finally:
+        conn.close()
+
+
+def decisions() -> dict:
+    conn = _shared_conn()
+    if conn is None:
+        return {}
+    from . import photo_store
+    try:
+        return photo_store.decisions(conn)
+    except Exception:
+        return {}
+    finally:
+        conn.close()
+
+
 class FolderIndex:
     """Case number -> every photo under the photo root (all subfolders, any depth) and every folder named for a
     case. Since v0.41 kept in an index file on this computer (localindex.PHOTOS) with each photo's size and
@@ -304,6 +393,8 @@ class FolderIndex:
         # v0.53: True when another computer (or this computer's indexing loop) keeps the index file up to date;
         # looking up a case then never starts a pass of its own
         self.passive = False
+        self.passive_reader = False              # True: never works out assignments (tests of older behaviour)
+        self.assign_info: dict = {}
         self._loaded = self._load()
 
     @classmethod
@@ -319,6 +410,7 @@ class FolderIndex:
         from . import localindex
         conn = localindex.connect(localindex.PHOTOS)
         conn.executescript(PHOTO_SCHEMA)
+        add_v59_columns(conn)
         return conn
 
     def _load(self) -> bool:
@@ -329,7 +421,7 @@ class FolderIndex:
             if meta and os.path.normcase(os.path.normpath(meta[0])) != os.path.normcase(os.path.normpath(self.root)):
                 conn.close()
                 return False                     # made for another folder: the first pass here sorts it out
-            rows = conn.execute("SELECT rel, keys, note, guess, state FROM photo_file "
+            rows = conn.execute("SELECT rel, COALESCE(filed, keys), note, guess, state FROM photo_file "
                                 "WHERE state != 'missing'").fetchall()
             missing = conn.execute("SELECT COUNT(*) FROM photo_file WHERE state = 'missing'").fetchone()[0]
             dirs = conn.execute("SELECT rel, keys FROM photo_folder").fetchall()
@@ -347,9 +439,13 @@ class FolderIndex:
             self.last_pass = 0.0
         files: dict[CaseKey, list[Path]] = {}
         guess, notes, unmatched = set(), {}, {}
+        decided = decisions()                    # v0.63: a person's decision shows at once, on every computer
         for rel, keys, note, g, state in rows:
             path = os.path.join(self.root, *rel.split("/"))
-            if state == "ok":
+            if rel in decided:
+                action, dkeys = decided[rel]
+                keys = "" if action == "rejected" else _keys_text(list(dkeys))
+            if keys:
                 for k in _keys_parse(keys):
                     files.setdefault(k, []).append(Path(path))
                 if g:
@@ -403,14 +499,14 @@ class FolderIndex:
         self.relisted += 1
         return out
 
-    def build(self, progress=None, stop=None) -> None:
+    def build(self, progress=None, stop=None, code_budget: float = None) -> None:
         """One pass. Lists every folder (names, sizes, dates), then works out the photos that are new or changed,
         newest first, writing them to the index file as it goes; `stop()` true ends the pass early (the rest stays
         for the next pass). `progress(folders listed)` is called now and then."""
         with self._build_lock:
-            self._build(progress, stop)
+            self._build(progress, stop, CODE_BUDGET if code_budget is None else code_budget)
 
-    def _build(self, progress, stop) -> None:
+    def _build(self, progress, stop, code_budget: float = CODE_BUDGET) -> None:
         start = time.time()
         found: dict[CaseKey, list[Path]] = {}
         found_rel: list[tuple[str, str]] = []     # (rel, keys) of folders named for a case (v0.53)
@@ -476,8 +572,9 @@ class FolderIndex:
                     break
                 path, mtime, size, born = seen[rel]
                 keys, note, guess = keys_for(rel, path, mtime)
+                capture, capture_src = _capture(path, born)
                 batch.append((rel, size, mtime, born, _keys_text(keys), note, int(guess),
-                              "ok" if keys else "none", start))
+                              "ok" if keys else "none", start, capture, capture_src))
                 worked += 1
                 if len(batch) >= BATCH:
                     self._write(conn, batch)
@@ -493,6 +590,8 @@ class FolderIndex:
                 conn.executemany("INSERT OR REPLACE INTO photo_folder VALUES (?, ?)", found_rel)
                 conn.execute("INSERT OR REPLACE INTO photo_meta VALUES ('root', ?)", (self.root,))
                 conn.execute("INSERT OR REPLACE INTO photo_meta VALUES ('last_pass', ?)", (str(time.time()),))
+            if not self.passive_reader:
+                self.assign(conn, stop, code_budget=code_budget)   # v0.63: active case, codes, bursts, sequence
         finally:
             conn.close()
         self._load()
@@ -507,13 +606,211 @@ class FolderIndex:
     def _write(conn, batch) -> None:
         if batch:
             with conn:
-                conn.executemany("INSERT OR REPLACE INTO photo_file VALUES (?,?,?,?,?,?,?,?,?)", batch)
+                conn.executemany("INSERT OR REPLACE INTO photo_file (rel, size, mtime, taken, keys, note, guess, "
+                                 "state, seen_at, capture, capture_src) VALUES (?,?,?,?,?,?,?,?,?,?,?)", batch)
 
     def build_in_background(self) -> None:
         """A pass in a thread of its own unless one is running (the photo panel keeps using what is known)."""
         if self._build_lock.locked():
             return
         threading.Thread(target=self.build, daemon=True).start()
+
+    # ------------------------------------------------------------ v0.63: more than the name
+    def assign(self, conn=None, stop=None, now: float | None = None, code_budget: float = CODE_BUDGET) -> dict:
+        """Reads printed codes in photos not read yet (newest first, CODE_BUDGET s at most), then works out every
+        photo taken in the last ASSIGN_DAYS with photo_assign: what it is filed under, what it is offered, why.
+        Uses the activity at the Grossing PC and the decisions of people from the department database when
+        use_shared_db() was called. Returns {'offset', 'stable', 'anchors', 'codes_read', 'photos'}."""
+        from . import photo_assign as PA
+        own = conn is None
+        conn = conn or self._connect()
+        now = time.time() if now is None else now
+        try:
+            since = now - ASSIGN_DAYS * 86400
+            read = self._read_codes(conn, stop, since, code_budget)
+            # text on the photo only in a full pass, never while a photo panel waits
+            texts = self._read_text(conn, stop, since, TEXT_BUDGET if code_budget >= CODE_BUDGET else 0.0)
+            self._sync_third(conn)
+            intervals, et_cases, decided = shared_evidence(since - 86400, now)
+            rows = conn.execute("SELECT rel, COALESCE(capture, taken), keys, codes, ocr FROM photo_file "
+                                "WHERE state != 'missing' AND COALESCE(capture, taken) >= ?", (since,)).fetchall()
+            items = [PA.Item(rel, cap or 0.0, name=PA.keys_parse(keys),
+                             codes=[PA.keys_parse(c) for c in (codes or "").split(";") if c],
+                             ocr=PA.keys_parse(ocr), person=decided.get(rel)) for rel, cap, keys, codes, ocr in rows]
+            rows = [r[:4] for r in rows]
+            res, info = PA.assign(items, intervals, et_cases, now)
+            out = []
+            for rel, r in res.items():
+                filed = PA.keys_text(r.keys) if r.status in (PA.FILED, PA.CONFLICT) else ""
+                conflict = ";".join(f"{src}={PA.keys_text(k)}" for src, k in r.conflict)
+                out.append((r.status, r.source, filed, PA.keys_text(r.suggest), r.reason, conflict, r.burst, rel))
+            inside = {r[0] for r in rows}
+            for rel, (action, keys) in decided.items():      # older photos a person decided about
+                if rel not in inside:
+                    out.append((PA.REJECTED if action == "rejected" else PA.FILED, PA.SRC_PERSON,
+                                "" if action == "rejected" else PA.keys_text(keys), "", "", "", 0, rel))
+            with conn:
+                conn.executemany("UPDATE photo_file SET status = ?, source = ?, filed = ?, suggest = ?, reason = ?, "
+                                 "conflict = ?, burst = ? WHERE rel = ?", out)
+                for k, v in (("clock_offset", info["offset"]), ("clock_stable", int(info["stable"])),
+                             ("clock_anchors", info["anchors"]), ("assigned_at", now)):
+                    conn.execute("INSERT OR REPLACE INTO photo_meta VALUES (?, ?)", (k, str(v)))
+            info.update(codes_read=read, texts_read=texts, photos=len(items))
+            self.assign_info = info
+            self._publish_pending(out, {rel: cap for rel, cap, _k, _c in rows}, res, info, now)
+            return info
+        finally:
+            if own:
+                conn.close()
+
+    @staticmethod
+    def _publish_pending(out, taken: dict, res: dict, info: dict, now: float) -> None:
+        """v0.63 (Bojan 29 Nov): the photos not filed go to the department database (photo_store.photo_pending),
+        so every computer – the Makroskop too – lists them and counts them without an index of its own."""
+        from . import photo_assign as PA, photo_store
+        conn = _shared_conn()
+        if conn is None:
+            return
+        rows = []
+        for status, source, filed, suggest, reason, conflict, burst, rel in out:
+            if rel in res and status in (PA.SUGGESTED, PA.CONFLICT, PA.NONE):
+                rows.append((rel, taken.get(rel) or 0.0, status, source, filed, suggest, reason, conflict, burst))
+        try:
+            photo_store.publish_pending(conn, rows)
+            photo_store.publish_clock(conn, info, now)
+        except Exception:
+            pass                                 # an older database or the network: the next pass tries again
+        finally:
+            conn.close()
+
+    def _read_codes(self, conn, stop, since: float, budget: float) -> int:
+        """Codes of photos taken from `since` on; older ones (an archive indexed for the first time) are not read:
+        about 2 s a photo would keep the Grossing PC busy for days."""
+        from . import photo_assign as PA
+        with conn:
+            conn.execute("UPDATE photo_file SET codes = '' WHERE codes IS NULL AND COALESCE(capture, taken) < ?",
+                         (since,))
+        if not PA.decoder_available() or budget <= 0:
+            return 0
+        rows = conn.execute("SELECT rel FROM photo_file WHERE codes IS NULL AND state != 'missing' "
+                            "ORDER BY COALESCE(capture, taken) DESC").fetchall()
+        end, done = time.time() + budget, 0
+        for (rel,) in rows:
+            if time.time() > end or (stop is not None and stop()):
+                break
+            if os.path.splitext(rel)[1].lower() in VIDEO_EXT:
+                codes = ""
+            else:
+                codes = ";".join(PA.keys_text(k) for k in PA.read_codes(os.path.join(self.root, *rel.split("/"))))
+            with conn:
+                conn.execute("UPDATE photo_file SET codes = ? WHERE rel = ?", (codes, rel))
+            done += 1
+        return done
+
+    def _read_text(self, conn, stop, since: float, budget: float) -> int:
+        """v0.63: text on photos with no number in the name and no code read (photo_ocr): each piece that may be
+        a tag or a label is turned upright, then read by RapidOCR and Tesseract; GLM-OCR follows through the
+        queue (_sync_third). Photos older than `since` are not read, as with the codes."""
+        from . import photo_ocr
+        with conn:
+            conn.execute("UPDATE photo_file SET ocr = '' WHERE ocr IS NULL AND COALESCE(capture, taken) < ?",
+                         (since,))
+        if budget <= 0 or not ocr_ready():
+            return 0
+        from . import photo_assign as PA
+        codes_done = "codes = ''" if PA.decoder_available() else "COALESCE(codes, '') = ''"   # no code reader here
+        rows = conn.execute(f"SELECT rel FROM photo_file WHERE ocr IS NULL AND {codes_done} AND COALESCE(keys, '') = ''"
+                            " AND state != 'missing' ORDER BY COALESCE(capture, taken) DESC").fetchall()
+        end, done = time.time() + budget, 0
+        for (rel,) in rows:
+            if time.time() > end or (stop is not None and stop()):
+                break
+            if os.path.splitext(rel)[1].lower() in VIDEO_EXT:
+                found = photo_ocr.PhotoText()
+            else:
+                try:
+                    found = photo_ocr.read_photo(os.path.join(self.root, *rel.split("/")))
+                except Exception:                    # one bad picture never stops the pass
+                    found = photo_ocr.PhotoText()
+            with conn:
+                conn.execute("UPDATE photo_file SET ocr = ?, ocr_tiles = ? WHERE rel = ?",
+                             (photo_ocr.keys_of(found.agreed()), found.dumps(), rel))
+            done += 1
+        return done
+
+    def _sync_third(self, conn) -> dict:
+        """v0.63: GLM-OCR's readings of photo tiles taken in from the shared queue (ocr3, kind photo_tile), then
+        every upright tile not read by it yet put in the queue with its angle. Nothing without the department
+        database. Returns {'taken', 'queued'}."""
+        from . import ocr3, photo_ocr
+        out = {"taken": 0, "queued": 0}
+        shared = _shared_conn()
+        if shared is None:
+            return out
+        try:
+            ocr3.ensure_queue(shared)
+            mine = {rel: photo_ocr.PhotoText.loads(t) for rel, t in conn.execute(
+                "SELECT rel, ocr_tiles FROM photo_file WHERE ocr_tiles IS NOT NULL AND ocr_tiles != '[]' "
+                "AND state != 'missing'")}
+            changed, done = set(), []
+            for it, queued_at, _read_at, _by, _dev, case_c, code_c, _text, _err in \
+                    ocr3.readings_since(shared, "", photo_ocr.KIND):
+                rel, box = photo_ocr.split(it)
+                if rel not in mine:
+                    continue                          # not a photo of this folder: left for its own index
+                for t in mine[rel].tiles:
+                    if tuple(t.box) == box and t.q == queued_at:
+                        t.c = (case_c, code_c)
+                        changed.add(rel)
+                        out["taken"] += 1
+                done.append(it)
+            ocr3.taken(shared, done, photo_ocr.KIND)
+            queue = ocr3.queued(shared, photo_ocr.KIND)
+            todo = []
+            for rel, pt in mine.items():
+                agreed = bool(pt.agreed())
+                for t in pt.tiles:
+                    it = photo_ocr.item(rel, t.box)
+                    if t.angle is None or t.c is not None or (t.q and queue.get(it, (None,))[0] == t.q):
+                        continue
+                    todo.append((it, 2 if agreed else 1, t.angle, rel, t))
+            if todo:
+                stamp = ocr3._utc()
+                ocr3.enqueue(shared, [x[:3] for x in todo], stamp, kind=photo_ocr.KIND)
+                for *_x, rel, t in todo:
+                    t.q = stamp
+                    changed.add(rel)
+                out["queued"] = len(todo)
+            if changed:
+                with conn:
+                    conn.executemany("UPDATE photo_file SET ocr = ?, ocr_tiles = ? WHERE rel = ?",
+                                     [(photo_ocr.keys_of(mine[r].agreed()), mine[r].dumps(), r) for r in changed])
+        except Exception:
+            pass                                      # the database is away or older: next time
+        finally:
+            shared.close()
+        return out
+
+    def suggestions(self) -> list[dict]:
+        """Photos for the „Predlozi” list: offered a case, or filed with sources that disagree (newest first).
+        A decision of a person already taken hides the photo."""
+        try:
+            conn = self._connect()
+            rows = conn.execute("SELECT rel, COALESCE(capture, taken), status, source, filed, suggest, reason, "
+                                "conflict, burst FROM photo_file WHERE state != 'missing' AND status IN "
+                                "('predlog', 'sukob') ORDER BY COALESCE(capture, taken) DESC, rel").fetchall()
+            conn.close()
+        except Exception:
+            return []
+        decided = decisions()
+        out = []
+        for rel, cap, status, source, filed, suggest, reason, conflict, burst in rows:
+            if rel in decided:
+                continue
+            out.append({"rel": rel, "path": Path(os.path.join(self.root, *rel.split("/"))), "taken": cap or 0.0,
+                        "status": status, "source": source, "filed": filed or "", "suggest": suggest or "",
+                        "reason": reason or "", "conflict": conflict or "", "burst": burst or 0})
+        return out
 
     def stats(self) -> dict:
         """Numbers for the 'Indeksiranje' window (from the last pass)."""
@@ -541,7 +838,7 @@ class FolderIndex:
             if self._loaded and not self.built:
                 self.build_in_background()
             else:
-                self.build()
+                self.build(code_budget=LOOKUP_CODE_BUDGET)      # someone waits for the photos of a case
         return list(self.folders.get(key, [])), list(self.files.get(key, []))
 
     def guessed(self, path: str | Path) -> bool:

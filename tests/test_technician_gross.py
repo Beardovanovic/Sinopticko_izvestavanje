@@ -54,7 +54,7 @@ def test_permission_matrix_of_the_technician(protocols, tmp_path):
     *_, teh = _users(db)
     assert {a for a in PERMISSIONS if teh.can(a)} == {"lab_work", "lab_catalog", "gross", "gross_only",
                                                        "gross_any_case", "print_labels", "print", "lab_paper",   # v0.60.1
-                                                       "external", "scanner_work"}   # v0.61.0 Spoljašnji materijal; v0.62 Skener
+                                                       "external", "scanner_work", "lab_usage"}   # v0.61.0 Spoljašnji materijal; v0.62 Skener; v0.64
     # what the technician may never do in a report
     for a in ("read", "edit", "finalize", "reopen", "reopen_own", "delete", "delete_final", "export", "registry",
               "see_all", "settings", "manage", "search", "lab_order", "lab_propose", "lab_registry"):

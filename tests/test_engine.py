@@ -1145,6 +1145,7 @@ def test_v25_naaccr_vol_v(tmp_path):
     assert all(naaccr._template(P[k])[1] for k in P)
 
 
+@pytest.mark.serial            # times SQLite writes against the 200 ms / 2 s limits: not while other tests load the PC
 def test_v26_network_check(tmp_path):
     import threading
     from sinoptik import netcheck
@@ -1173,8 +1174,8 @@ def test_v26_network_check(tmp_path):
     [t.start() for t in ts]
     [t.join() for t in ts]
     for rep in reps:
-        assert rep.state == netcheck.OK
-        assert any(c.name == "Istovremeni rad" and "još 1" in c.detail for c in rep.checks)
+        assert rep.state == netcheck.OK, rep.text()
+        assert any(c.name == "Istovremeni rad" and "još 1" in c.detail for c in rep.checks), rep.text()
     p = netcheck.save(r, tmp_path)
     assert p.read_text(encoding="utf-8").startswith("Sinoptik ")
 

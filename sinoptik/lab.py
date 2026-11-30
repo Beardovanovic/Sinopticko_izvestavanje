@@ -705,6 +705,8 @@ class Lab:
         self.conn.executescript(SCHEMA)
         from . import ihc_store                     # v0.49: the results the pathologist writes per antibody line
         ihc_store.create(self.conn)
+        from . import ab_usage                      # antibody usage: slide marks, volumes, stock moves
+        ab_usage.create(self.conn)
         for table, column, kind in V8_COLUMNS + V10_COLUMNS + V12_COLUMNS:
             if column not in {r[1] for r in self.conn.execute(f"PRAGMA table_info({table})")}:
                 self.conn.execute(f"ALTER TABLE {table} ADD COLUMN {column} {kind}")
@@ -1732,6 +1734,8 @@ class Lab:
                 " WHERE order_id=?", (order_id,))
             self.conn.execute("UPDATE lab_orders SET stainer=(SELECT d.name FROM lab_devices d WHERE"
                               " d.id=lab_orders.stainer_id) WHERE id=?", (order_id,))
+            from . import ab_usage                  # each slide keeps its volume (Potrošnja antitela)
+            ab_usage.freeze(self.conn, order_id)
             self._log(order_id, "završeno i predato", user)
 
     def impossible(self, order_id: int, user, reason: str, seen: dict | None = None) -> None:
@@ -1860,7 +1864,7 @@ class Lab:
                 part = ids[i:i + 500]
                 for a in self.conn.execute(
                         "SELECT order_id, n, antibody_id, name, clone, lot, stainer_id, stainer, staining_by,"
-                        " staining_name, staining_at FROM lab_order_antibodies"
+                        " staining_name, staining_at, area, used_ul FROM lab_order_antibodies"
                         " WHERE order_id IN"
                         f" ({','.join('?' * len(part))}) ORDER BY order_id, n", part):
                     abs_.setdefault(a["order_id"], []).append(dict(a))
