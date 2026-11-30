@@ -14,7 +14,7 @@ Stable API for the other parts of the program:
     indexes_photos(), indexes_slides(), has_dictation(), is_training_pc(), serves_model()   – this PC
     photo_indexer(conn), slide_indexer(conn), training_pc(conn)                             – who, on the network
     seen(conn, version, schema, user), pcs(conn), set_state(conn, text)                    – running PCs
-    allows(option, user), refusal(user), gross_view_only(user)                              – the windows
+    allows(option, user), refusal(user), gross_view_only(user), opens_external(user)        – the windows
 """
 from __future__ import annotations
 
@@ -24,6 +24,7 @@ from . import storage
 
 GROSSING, MAKROSKOP, PATHOLOGIST, LAB, STORAGE, STRONG = (
     "grossing", "makroskop", "pathologist", "lab", "storage", "strong")
+EXTERNAL = "external"         # Spoljašnji materijal: material from outside the Institute (external.py)
 ROLES = {
     GROSSING: "Makroskopija (sto za uzorkovanje)",
     MAKROSKOP: "Makroskop (tabla laboratorije i nalepnice)",
@@ -31,6 +32,7 @@ ROLES = {
     LAB: "Ostali računar laboratorije (samo tabla)",
     STORAGE: "Skladište preparata (indeksira skenove)",
     STRONG: "Jak računar (obuka diktata, model za tekst)",
+    EXTERNAL: "Spoljašnji materijal (prijem materijala iz drugih ustanova)",
 }
 ROLE_HINTS = {
     GROSSING: "Diktiranje, fotografije, makroskopski opis, nalepnice i kod slučaja. Ovde je deljeni folder "
@@ -43,6 +45,9 @@ ROLE_HINTS = {
              "niko ne radi za njim (prijavljuje se samo administrator).",
     STRONG: "Obuka diktata (na 14 dana) i model za prepisivanje teksta za računare patologa. Obično niko ne "
             "radi za njim (prijavljuje se samo administrator).",
+    EXTERNAL: "Prijem parafinskih kalupa i pločica iz drugih ustanova: broj protokola, vrsta (konsultacija, "
+              "revizija, drugo mišljenje, imunohistohemija), pločice i kalupi, ustanova koja šalje, pa „Predato "
+              "Histolabu”. Radi tehničar.",
 }
 NO_ROLE_LABEL = "— bez uloge (sve kao do sada) —"
 
@@ -64,6 +69,7 @@ ROLE_OPTIONS: dict[str, frozenset[str]] = {
     LAB: frozenset({"lab_board", "lab_devices", "lab_stainer", "lab_staining", "lab_paper_order"}),
     STORAGE: frozenset(),
     STRONG: frozenset(),
+    EXTERNAL: frozenset({"external_material"}),
 }
 NOWHERE: frozenset[str] = frozenset()      # options no workplace role offers (only a PC without a role)
 
@@ -75,6 +81,7 @@ _WORKS_HERE = {
     LAB: {"technician"},
     STORAGE: set(),
     STRONG: set(),
+    EXTERNAL: {"technician"},
 }
 
 ONLINE_SECONDS = 180          # a PC that wrote its row within this time counts as running
@@ -241,6 +248,11 @@ def refusal(user) -> str | None:
 def gross_view_only(user=None) -> bool:
     """The Grossing PC shows the form in the Makroskopski opis view only (not for the Administrator)."""
     return current_role() == GROSSING and not _admin(user)
+
+
+def opens_external(user) -> bool:
+    """A technician on the Spoljašnji materijal PC opens straight into its reception window."""
+    return current_role() == EXTERNAL and user is not None and user.can("external") and not _admin(user)
 
 
 def opens_grossing(user) -> bool:
