@@ -3,6 +3,7 @@
 # Kada šta radi (štednja Actions minuta: Windows minuti se računaju 2x, ceo posao sa zip-om traje ~27 min):
 #   - PR u nacrtu (draft): ništa ovde; brzi testovi idu na Linux-u (linux.yml).
 #   - PR izašao iz nacrta (ready_for_review) i svako sledeće guranje dok nije nacrt: samo Windows testovi, bez zip-a.
+#     (posao "spreman" pita GitHub da li je PR sada nacrt; podatak iz događaja zna da kasni)
 #   - guranje na main (spajanje PR-a): testovi + prenosiva verzija + GitHub Release v<verzija>.
 #   - ručno pokretanje (Run workflow): testovi; uz "prenosiva" i zip prenosive verzije za izabranu granu,
 #     kao artefakt koji se čuva 3 dana (da se verzija proba na računaru pre spajanja).
@@ -31,7 +32,8 @@ concurrency:
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 permissions:
-  contents: write   # pravljenje GitHub Release-a i otpremanje zip-a (samo na main)
+  contents: write        # pravljenje GitHub Release-a i otpremanje zip-a (samo na main)
+  pull-requests: read    # posao "spreman": da li je PR sada nacrt
 
 env:
   PYTHONUTF8: "1"
@@ -41,9 +43,35 @@ env:
   PYTHON_VERSION: "3.14"
 
 jobs:
+  # PR u nacrtu ne troši Windows minute. Pitamo GitHub kakav je PR SADA, ne šta piše u događaju:
+  # kada se guranje i "Ready for review" dese u istih nekoliko sekundi, GitHub napravi samo jedno
+  # pokretanje, za guranje, a u njegovom događaju PR je još nacrt (30. nov, PR 59 i 63: Windows nije krenuo).
+  spreman:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      windows: ${{ steps.nacrt.outputs.windows }}
+    steps:
+      - id: nacrt
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DOGADJAJ: ${{ github.event_name }}
+          RADNJA: ${{ github.event.action }}
+          NACRT_U_DOGADJAJU: ${{ github.event.pull_request.draft }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          if [ "$DOGADJAJ" != "pull_request" ]; then
+            echo "windows=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          # nacrt u događaju: sačekaj malo, "Ready for review" često stiže odmah posle guranja
+          if [ "$NACRT_U_DOGADJAJU" = "true" ]; then sleep 20; fi
+          nacrt=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq .draft) || nacrt="$NACRT_U_DOGADJAJU"
+          echo "PR #$PR, radnja $RADNJA: nacrt u događaju $NACRT_U_DOGADJAJU, sada $nacrt"
+          if [ "$nacrt" = "false" ]; then echo "windows=true"; else echo "windows=false"; fi >> "$GITHUB_OUTPUT"
+
   test-and-portable:
-    # PR u nacrtu ne troši Windows minute
-    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
+    needs: spreman
+    if: needs.spreman.outputs.windows == 'true'
     runs-on: windows-latest
     timeout-minutes: 50
     env:
