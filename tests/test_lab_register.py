@@ -79,7 +79,8 @@ def second(lab, protocols):
 
 
 # an antibody as it is added: nothing known about its reagent yet (v0.38)
-NO_STOCK_DATA = {"low": 0, "clone": None, "maker": None, "lot": None, "expires": None}
+NO_STOCK_DATA = {"low": 0, "clone": None, "maker": None, "lot": None, "expires": None,
+                 "whole_ul": None, "pct_third": None, "pct_two_thirds": None}     # + antibody usage
 
 
 def _state(db) -> tuple:
@@ -213,7 +214,8 @@ def test_technician_has_exactly_lab_work_and_lab_catalog(lab):
         # imaging centre are accepted at the board
         assert {a for a in PERMISSIONS if u[name].can(a)} == {"lab_work", "lab_catalog", "gross", "gross_only",
                                                               "gross_any_case", "print_labels", "print",
-                                                              "imaging_receive"}, name
+                                                              "lab_paper", "external", "scanner_work", "lab_usage",
+                                                              "imaging_receive"}, name   # v0.60.1 Uputnica, v0.61.0 Spoljašnji materijal, v0.62 Skener, v0.64 usage
 
 
 def test_user_labs_of_every_account(lab):

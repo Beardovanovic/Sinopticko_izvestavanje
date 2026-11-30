@@ -21,8 +21,11 @@ open to other kinds of pictures read through ocr3 (tiles of grossing photos).
 """
 from __future__ import annotations
 
+import logging
 from dataclasses import dataclass, field
 from datetime import date
+
+log = logging.getLogger(__name__)
 
 ANGLES = (0, 90, 180, 270)            # clockwise turns that make the picture upright
 MIN_SCORE = 0.8                       # RapidOCR's confidence a deciding reading must reach
@@ -84,7 +87,8 @@ def turn_jpeg(jpeg: bytes, angle: int) -> bytes | None:
             return None
         ok, enc = cv2.imencode(".jpg", turn_image(img, angle), [cv2.IMWRITE_JPEG_QUALITY, 95])
         return enc.tobytes() if ok else None
-    except Exception:
+    except Exception as e:                         # v0.60.2: a broken OpenCV is said in the log
+        log.warning("Slika ne može da se okrene za %d°: %r", angle, e)
         return None
 
 
@@ -225,7 +229,7 @@ def label(jpeg: bytes, ocr, first_lines: list | None = None) -> Orientation:
 
 
 def picture(jpeg: bytes, judge, ocr_read=None) -> Orientation:
-    """Any other picture read through ocr3 (a tile of a grossing photo, v0.59): the turn at which `judge(angle,
+    """Any other picture read through ocr3 (a tile of a grossing photo, v0.63): the turn at which `judge(angle,
     lines) -> Try` says it reads like what is looked for; RapidOCR reads it by default. The angle found goes to
     ocr3.enqueue([(item, priority, angle)]) so GLM-OCR reads the same upright picture."""
     if ocr_read is None:

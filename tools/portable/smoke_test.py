@@ -95,6 +95,10 @@ def main() -> int:
     img = np.full((240, 640, 3), 230, np.uint8)
     cv2.putText(img, "10741/26", (40, 150), cv2.FONT_HERSHEY_SIMPLEX, 3, (20, 20, 20), 6)
     ok, jpg = cv2.imencode(".jpg", img)
+    assert ok, f"OpenCV {cv2.__version__} ne pravi JPEG"
+    back = cv2.imdecode(np.frombuffer(jpg.tobytes(), np.uint8), cv2.IMREAD_COLOR)     # v0.60.2
+    assert back is not None and back.shape == img.shape, f"OpenCV {cv2.__version__} ne otvara JPEG"
+    print(f"  OpenCV {cv2.__version__}: JPEG se pravi i otvara")
     lines = ocr.read_lines(jpg.tobytes())
     assert any("10741/26" in t.replace(" ", "") for t in lines), f"OCR nije pročitao broj: {lines}"
     import rapidocr  # noqa: F401                      # v0.32.2: RapidOCR 3 (PP-OCRv6), ne stari rapidocr_onnxruntime
@@ -108,6 +112,20 @@ def main() -> int:
     r = slides.read_label(jpg.tobytes(), ocr.read_label_lines, ocr.second_engine())
     assert r.second and r.case_b == "10741/26", f"Tesseract nije pročitao broj: {r}"
     print(f"  {ocr.status()}")
+
+    step("kod na fotografiji makroskopije (zxing-cpp, libdmtx) – v0.63")
+    import zxingcpp  # noqa: F401
+    from pylibdmtx import pylibdmtx  # noqa: F401   (OSError ako libdmtx DLL nije u paketu)
+    from sinoptik import casecode, datamatrix
+    from sinoptik.ui.casecode import render_photo_tag
+    assert casecode.read_image_codes(render_photo_tag("10741/26", "qr", "a6")) == ["10741/26"], "oznaka nije pročitana"
+    m = datamatrix.encode("10741/26-000001")
+    g = np.full(((len(m) + 4) * 8, (len(m) + 4) * 8), 255, np.uint8)
+    for y, row in enumerate(m):
+        for x, v in enumerate(row):
+            if v:
+                g[(y + 2) * 8:(y + 3) * 8, (x + 2) * 8:(x + 3) * 8] = 0
+    assert casecode.decode_dmtx(g) == ["10741/26-000001"], "libdmtx nije pročitao DataMatrix"
 
     step("diktiranje (faster-whisper, sounddevice / PortAudio)")
     import faster_whisper  # noqa: F401

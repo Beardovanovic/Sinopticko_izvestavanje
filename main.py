@@ -228,6 +228,8 @@ def main():
     from sinoptik import workplace
     from sinoptik.ui.auth_dialogs import sign_in
     workplace.load(db.conn)                          # v0.52: the workplace role of this PC (shared database)
+    if theme.set_look(workplace.current_role()):     # the Skener PC is pink for everyone, sign-in window too
+        theme.apply()
     windows = True
     while True:
         user = sign_in(db.users, db, windows=windows)
@@ -240,7 +242,13 @@ def main():
         windows = False
     theme.apply_for(user)                            # v0.55: this user's own look on this computer
     backups = BackupManager(db, active=cfg.server)
-    if workplace.opens_grossing(user):               # the technician at the Grossing PC: the Makroskopija window
+    if workplace.opens_scanner_board(user):          # v0.62: at the Skener PC the board of its orders is the program
+        from sinoptik.ui.scanner_board import ScannerBoard
+        win = ScannerBoard(db, user, standalone=True)
+    elif workplace.opens_external(user):             # the technician at the Spoljašnji materijal PC: its reception
+        from sinoptik.ui.external import ExternalWindow
+        win = ExternalWindow(db, user, standalone=True, backups=backups)
+    elif workplace.opens_grossing(user):             # the technician at the Grossing PC: the Makroskopija window
         win = MainWindow(protocols, db, user, backups, config=cfg)
     elif user.role == "technician":                  # the laboratory environment: the board is the whole program
         from sinoptik.ui.lab_window import LabWindow

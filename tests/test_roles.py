@@ -54,10 +54,10 @@ def test_levels_and_permissions(protocols, tmp_path):
                             "imaging_reopen_own"))
     can = {a for a in PERMISSIONS if pat.can(a)}
     assert can == {"read", "edit", "finalize", "reopen_own", "delete", "export", "lab_order", "gross",
-                   "see_unassigned", "print", "imaging_view"}   # imaging_view: the signed BI-RADS reports, read only
+                   "see_unassigned", "print", "slide_assign", "scanner_work", "imaging_view"}
     # no signing, no export, no delete; to the laboratory he only proposes
     assert {a for a in PERMISSIONS if rez.can(a)} == {"read", "edit", "lab_propose", "gross", "see_unassigned",
-                                                      "imaging_view"}
+                                                      "slide_assign", "scanner_work", "imaging_view"}   # v0.62: slides
     assert prepared_line(rez) == "Pripremio: dr Rade Rezident (lekar na specijalizaciji)"
     assert [u.username for u in db.users.signers()] == ["admin", "pat", "pat2"]
 

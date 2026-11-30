@@ -1,7 +1,14 @@
 import faulthandler
 import os
+import sys
 
 import pytest
+
+# Windows: Qt's offscreen platform (QT_QPA_PLATFORM=offscreen, CI) finds no fonts of its own and draws every
+# character as the same empty box, so label pictures painted by the tests were all alike and unreadable
+# (v0.60.2). It reads fonts from QT_QPA_FONTDIR: the Windows fonts folder. Set before any QApplication exists.
+if sys.platform == "win32" and os.environ.get("QT_QPA_PLATFORM", "").startswith("offscreen"):
+    os.environ.setdefault("QT_QPA_FONTDIR", os.path.join(os.environ.get("WINDIR", r"C:\Windows"), "Fonts"))
 
 
 @pytest.fixture(autouse=True)
@@ -55,12 +62,42 @@ def _no_idle_lock_left_over():
 
 
 TEST_TIMEOUT_S = int(os.environ.get("SINOPTIK_TEST_TIMEOUT", "600"))
+_watchdog_fd = None      # a copy of the real stderr, taken before any test: pytest captures fd 2 during a test
+
+
+def pytest_configure(config):
+    """The watchdog's stack dump must reach the console, also from a pytest-xdist worker (tests run in
+    parallel in CI): during a test fd 2 is pytest's capture file, which is lost when the process exits."""
+    global _watchdog_fd
+    # 30 Nov 2026: a test marked serial measures speed (disk, SQLite) against the program's own limits; CI runs
+    # these alone after the parallel run (-m "not serial", then -m serial), so the other workers' load does
+    # not count as a slow folder
+    config.addinivalue_line("markers", "serial: measures speed; CI runs it alone, after the parallel tests")
+    try:
+        fd = sys.stderr.fileno()
+        if fd == -1:
+            raise ValueError
+    except (AttributeError, ValueError, OSError):     # xdist replaces sys.stderr with a non-file object
+        fd = sys.__stderr__.fileno()
+    _watchdog_fd = os.dup(fd)
+
+
+def pytest_unconfigure(config):
+    global _watchdog_fd
+    if _watchdog_fd is not None:
+        os.close(_watchdog_fd)
+        _watchdog_fd = None
 
 
 @pytest.fixture(autouse=True)
 def _watchdog():
     """v0.59.1: a test that hangs (e.g. a modal dialog nobody closes on Windows) ends the run within
-    TEST_TIMEOUT_S with the stack of every thread printed, instead of holding CI until GitHub's limit."""
-    faulthandler.dump_traceback_later(TEST_TIMEOUT_S, exit=True)
+    TEST_TIMEOUT_S with the stack of every thread printed, instead of holding CI until GitHub's limit.
+    Under pytest-xdist only that worker ends; CI runs with --max-worker-restart=0, so the hung test is not
+    started again and the run fails with it."""
+    if _watchdog_fd is not None:
+        faulthandler.dump_traceback_later(TEST_TIMEOUT_S, exit=True, file=_watchdog_fd)
+    else:
+        faulthandler.dump_traceback_later(TEST_TIMEOUT_S, exit=True)
     yield
     faulthandler.cancel_dump_traceback_later()

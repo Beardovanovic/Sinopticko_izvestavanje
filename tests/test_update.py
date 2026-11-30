@@ -287,7 +287,8 @@ def test_local_database_only_gets_no_updates(pc):
 def test_ini_setting_names_the_update_folder(pc, monkeypatch):
     monkeypatch.setattr(storage, "ini_value", lambda s, k: r"\\SERVER\azur" if (s, k) == ("azuriranje", "folder")
                         else None)
-    assert str(update.update_folder(pc["cfg"])).endswith("azur")
+    # Windows: \\SERVER\azur is the root of a share, so str() of the Path ends with a backslash; compare paths
+    assert update.update_folder(pc["cfg"]) == Path(r"\\SERVER\azur")
 
 
 def test_source_checkout_is_never_updated(pc, tmp_path):

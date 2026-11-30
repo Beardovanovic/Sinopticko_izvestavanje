@@ -54,6 +54,8 @@ jobs:
           python -m pip install --only-binary sqlcipher3-wheels -r "$RUNNER_TEMP/requirements-linux.txt"
           # samo za testove (v0.42): nezavisan čitač QR i Code 128 kodova
           python -m pip install --only-binary :all: zxing-cpp numpy
+          # testovi paralelno na svim jezgrima runner-a (pytest-xdist); samo za CI, nije u prenosivoj verziji
+          python -m pip install pytest-xdist
 
       - name: Šifrovanje dostupno
         run: python -c "from sinoptik import storage; assert storage.cipher_available(), 'sqlcipher3 nije dostupan'; print('sqlcipher3 OK')"
@@ -63,41 +65,32 @@ jobs:
           SINOPTIK_TESSERACT: /usr/bin/tesseract
         run: |
           set +e
-          python -m pytest -q -rs --junitxml=test-results.xml
+          # -n auto: jedan radnik po jezgru; --dist worksteal: slobodan radnik preuzima testove od zauzetog
+          # --durations=25: najsporiji testovi u izveštaju (da se vidi šta usporava)
+          # --max-worker-restart=0: test koji visi (čuvar iz conftest.py posle 600 s gasi radnika) ne pokreće se ponovo
+          python -c "import os; print('jezgara:', os.cpu_count())"
+          python -m pytest -q -rfEs -n auto --dist worksteal --max-worker-restart=0 --durations=25 -m "not serial" --junitxml=test-results.xml
           code=$?
+          # testovi koji mere brzinu (oznaka serial, npr. provera mrežnog foldera): sami, posle paralelnih,
+          # da opterećenje ostalih radnika ne izgleda kao spor folder
+          python -m pytest -q -rfEs -m serial --junitxml=test-results-serial.xml
+          code2=$?
           set -e
-          echo "pytest izlazni kod: $code"
+          echo "pytest izlazni kod: $code, $code2"
           # 0 = sve u redu; 1 = pali testovi (vidi se i u xml-u); >=128 = signal pri izlasku (segfault posle testova)
-          if [ "$code" -ne 0 ] && [ "$code" -ne 1 ] && [ "$code" -lt 128 ]; then
-            echo "::error::pytest nije završio testove (izlazni kod $code)"
-            exit 1
-          fi
-          python - <<'EOF'
-          import sys
-          import xml.etree.ElementTree as E
-          try:
-              s = E.parse("test-results.xml").getroot()
-          except (OSError, E.ParseError) as e:
-              print(f"::error::nema ispravnog test-results.xml ({e})")
-              sys.exit(1)
-          s = s if s.tag == "testsuite" else s[0]
-          n, f, err, sk = (int(s.get(k, 0)) for k in ("tests", "failures", "errors", "skipped"))
-          print(f"{n} testova, {f} palo, {err} gresaka, {sk} preskoceno")
-          ok = True
-          if f or err:
-              print(f"::error::{f} palih testova i {err} gresaka"); ok = False
-          if sk:
-              print(f"::error::{sk} testova je preskoceno"); ok = False
-          if n < 97:
-              print(f"::error::samo {n} testova (ocekivano bar 97)"); ok = False
-          sys.exit(0 if ok else 1)
-          EOF
+          for c in $code $code2; do
+            if [ "$c" -ne 0 ] && [ "$c" -ne 1 ] && [ "$c" -lt 128 ]; then
+              echo "::error::pytest nije završio testove (izlazni kod $c)"
+              exit 1
+            fi
+          done
+          python tools/ci/check_results.py test-results.xml:97 test-results-serial.xml:1
 
       - uses: actions/upload-artifact@v5
         if: failure()
         continue-on-error: true
         with:
           name: test-results-linux
-          path: test-results.xml
+          path: test-results*.xml
           retention-days: 1
           if-no-files-found: ignore

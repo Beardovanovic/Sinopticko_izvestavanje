@@ -140,6 +140,11 @@ def test_folder_names():
     (["10741/26 000002"], ("10741/26", "000002", False)),
     (["10926/26", "OEXT2"], ("10926/26", "EXT2", False)),     # ex tempore 2: 0 or letter O in front dropped
     (["0EXT2", "10926/26"], ("10926/26", "EXT2", True)),      # label image upside down
+    (["1111/26", "EXT 2"], ("1111/26", "EXT2", False)),       # v0.62: OCR put a space in: still cassette EXT 2
+    (["1111/26 EXT 02"], ("1111/26", "EXT2", False)),
+    (["1111/26", "0EXT    0002"], ("1111/26", "EXT2", False)),  # any spaces, any zeros (Bojan, 29 Nov)
+    (["1111/26", "EXT0002"], ("1111/26", "EXT2", False)),
+    (["EXT 123/26"], ("123/26", "EXT", False)),               # … but never eats the case number
     (["x", "07/26"], ("7/26", None, False)),
     (["10741/26"], ("10741/26", None, False)),
     (["hut", "894413"], (None, None, False)),                  # handwriting read without the '/': never guessed

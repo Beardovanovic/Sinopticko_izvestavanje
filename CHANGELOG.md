@@ -8,7 +8,7 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
-## v0.65.0 — Centar za imidžing dijagnostiku: BI-RADS izveštaj, šema dojke, uputnica za biopsiju, kartica „Radiologija” (2026-11-29)
+## v0.65.0 — Centar za imidžing dijagnostiku: BI-RADS izveštaj, šema dojke, uputnica za biopsiju, kartica „Radiologija” (2026-11-30)
 
 - **Novi nivo naloga „Radiolog”** (Bojan, 29. nov): program se otvara samo u prozoru **Centar za imidžing
   dijagnostiku**. Radiolog vidi sve izveštaje centra i nijedan slučaj patologije. Administrator otvara isti prozor
@@ -34,7 +34,7 @@ git switch -c moja-grana origin/release/v0.5
 - Štampa izveštaja i PDF (crno na belom); „Kopiraj izveštaj”.
 - **ID pacijenta**: samo cifre, 1 do 999999 – isti broj u patologiji, radiologiji i BirPIS-u; bez imena.
 - Izveštaji su u zajedničkoj bazi u tabelama `imaging_reports` i `imaging_log`, koje se prave pri prvom korišćenju
-  (šema baze ostaje 17).
+  (šema baze ostaje 19).
 
 **Uputnica za biopsiju, prijem u laboratoriji, praćenje**
 
@@ -66,7 +66,181 @@ git switch -c moja-grana origin/release/v0.5
   izveštaja i dugme **„Kopiraj nalaz radiologa”**. Nacrti radiologa se ne prikazuju; ništa se ovde ne menja.
 - Kartica je na radnim mestima „Patolog” i „Makroskopija”; tehničar i radiolog je ne vide.
 - Uputnice su u tabelama `imaging_orders` i `imaging_order_log`, koje se takođe prave pri prvom korišćenju – **bez
-  promene šeme baze** (ostaje 17).
+  promene šeme baze** (ostaje 19).
+## v0.64.2 — Roze izgled za računar Skener (2026-11-30)
+
+- **Računar Skener je roze**: na računaru čije je radno mesto „Skener” program je roze za svakoga ko se tu
+  prijavi, i prozor za prijavu, u svetlom i u tamnom izgledu. Roze su traka sa alatima, glavna dugmad („Dodeli”,
+  „Prijavi se”), izabrani red, okvir polja u koje se kuca i podvlaka otvorene kartice; pozadina je nežno roze
+  (u tamnom izgledu tamno ljubičasto-siva).
+- **Značenja boja ostaju ista**: zelena, narandžasta i crvena upozorenja, stanja narudžbenica i žute kartice
+  izgledaju isto kao na svakom drugom računaru. Sav tekst ima dovoljan kontrast (WCAG AA).
+- Ostali računari izgledaju tačno kao pre.
+
+## v0.64.1 — Za razvoj: provera mrežnog foldera u testovima ide sama (2026-11-30)
+
+- Samo za razvoj (CI), program se ne menja. Test provere mrežnog foldera meri brzinu upisa u SQLite prema
+  granicama programa (medijana ≤ 200 ms, najsporiji ≤ 2 s). Na Windows-u je dva puta javio „upozorenje”
+  jer su ga usporavali testovi koji su paralelno radili na istom računaru. Sada ide sam, posle paralelnih
+  testova; provere u njemu su iste, a kada padne ispiše izveštaj (koja provera i koje vreme).
+  Rezultati testova se proveravaju jednom skriptom za Linux i Windows (`tools/ci/check_results.py`).
+
+## v0.64.0 — Imunolab: potrošnja antitela, zaliha i predlozi (šema 19)
+
+- **Površina pločice**: u „Na bojenju…” uz svako antitelo bira se koliko pločice pokriva tkivo – **cela pločica**
+  (podrazumevano), **2/3** ili **1/3**; na završenoj kartici menja se dugmetom „Površina…”.
+- **Količina po pločici**: Imunolab (i administrator) upisuje za svako antitelo koliko µl troši cela pločica i koliki
+  deo toga troše 1/3 i 2/3 pločice (sopstveni procenti; dok se ne upišu 33 % i 67 %). Pri „Završeno i predato”
+  svaka pločica zadržava svoju količinu, pa kasnija promena podešavanja ne menja istoriju.
+- **Zaliha**: „Stanje” (prebrojano, ukupno) i „Prijem” (stiglo još), sa napomenom, ko i kada. Preostalo = poslednje
+  stanje + prijemi posle njega − utrošeno posle njega. Stara oznaka dostupno / pri kraju / nije dostupno i rok
+  trajanja ostaju kao do sada.
+- **Prozor „Potrošnja antitela…”** na tabli Imunolaba: za svako antitelo pločice i µl u poslednjih 1, 3, 6 i 12 meseci,
+  poređeno sa prethodnim periodom iste dužine, promena u procentima, p vrednost, zaliha i „dovoljno za” (prema
+  potrošnji u poslednja 3 meseca).
+- **Predlozi**: antitelo se ističe kada je potrošnja porasla za više od 10 % (oba perioda bar 5 pločica) ili
+  statistički značajno, p < 0,05 (jednostrani egzaktni uslovni binomni test dva broja pločica, dani perioda kao
+  izloženost; zajedno bar 10 pločica), uz rečenicu na srpskom.
+- **Izvoz u Excel** izabranog perioda: „export za period dd.mm.gggg-dd.mm.gggg.xlsx” (zbir po antitelu i spisak
+  pločica). Izgled je privremeno jednostavan, dok ne stigne popunjen šablon.
+- Novo pravo `lab_usage` (tehničar Imunolaba i administrator), opcija `lab_usage` na radnim mestima Makroskop i Ostali
+  računar laboratorije. Šema 19: tabela `lab_stock_moves`, nove kolone u `lab_antibodies` i `lab_order_antibodies`.
+
+## v0.63.0 — Fotografije makroskopije se razvrstavaju i bez broja u imenu (2026-11-29)
+
+- **Pored imena fajla i foldera** (to i dalje važi prvo, kao do sada) Sinoptik fotografiju pripisuje slučaju i
+  po drugim tragovima, a svaka fotografija pamti izvor i stanje (razvrstana / predlog / sukob / bez slučaja):
+  - **kod na fotografiji**: štampani kod slučaja (Code 128 ili QR sa lista makroskopije, nova *oznaka za
+    fotografiju*) ili DataMatrix sa nalepnice kalupa bilo gde na snimku, u bilo kom položaju. Čitaju ga zxing-cpp
+    i, samo za DataMatrix kad zxing ništa ne nađe, libdmtx (oba su u prenosivoj verziji). Fotografija sa kodom
+    razvrstava i ostale fotografije istog niza (snimljene jedna za drugom, razmak do 3 min);
+  - **aktivan slučaj**: na računaru sa radnim mestom *Makroskopija* beleži se koji je slučaj otvoren (otvoren ili
+    prvi put sačuvan, bilo koji korisnik), do drugog slučaja, zatvaranja prozora ili 20 min bez unosa na
+    računaru. Fotografija snimljena za to vreme ide tom slučaju – ali samo kad je razlika sata kamere i računara
+    izmerena i stabilna (najmanje 5 fotografija sa poznatim brojem u 14 dana, 90 % se slaže); inače je predlog.
+    Bez podešenih radnih mesta ovo se ne koristi;
+  - **vreme i redosled** (samo predlog): niz bez ikakvog traga između nizova dva poznata broja istog dana, brojevi
+    rastu → predlažu se brojevi između („po vremenu, između 1234/26 i 1236/26”). Ex tempore slučaj otvoren u to
+    vreme (±15 min) predlaže se umesto broja iz niza.
+- **„Fotografije/Sken ▾ → Predlozi fotografija…”**: lista sa sličicom, razlogom i predloženim slučajem; Potvrdi /
+  Dodeli slučaju… / Ne pripada nijednom slučaju za fotografiju ili ceo niz. Odluka važi odmah na svim računarima i ponovno indeksiranje je ne
+  poništava. Nepotvrđene fotografije se **ne prikazuju u slučaju**. Kad ime kaže jedan broj a kod drugi (*sukob*),
+  fotografija ostaje pod brojem iz imena i stoji u listi dok neko ne izabere. Prava: ko sme da indeksira
+  fotografije (bez novih prava).
+- **Dodela fotografija slučaju ručno** (Bojan 29. nov): lista sada sadrži i fotografije bez ikakvog traga.
+  *Dodeli slučaju…* (broj se upiše ili skenira kod slučaja ili nalepnica) i *Ne pripada nijednom slučaju* za
+  fotografiju ili ceo niz; u panelu fotografija otvorenog slučaja *Dodaj fotografije ovom slučaju…* (prve su one
+  koje mu verovatno pripadaju). Lista je u zajedničkoj bazi (piše je računar koji indeksira fotografije), pa je
+  ista na svakom računaru, i na Makroskopu. Pravo: ko piše makroskopski opis (patolog, specijalizant, tehničar,
+  administrator), na radnim mestima Makroskopija, Makroskop i Patolog; radno mesto Makroskop sada prikazuje i
+  fotografije.
+- **Obavezno dodeljivanje fotografija** (Podešavanja, administrator; podrazumevano isključeno): od uključivanja
+  svaka fotografija bez slučaja (najviše 45 dana unazad) obaveza je radnih mesta **Makroskop** i **Makroskopija**.
+  Tamo dugme *Fotografije bez slučaja: N* otvara listu, a pre prelaska na drugi slučaj, novog slučaja,
+  zatvaranja prozora ili predaje table sledećem tehničaru prozor traži da se sve dodele ili označe da ne
+  pripadaju nijednom slučaju (prve su fotografije snimljene dok je slučaj tog korisnika bio otvoren).
+  *Odustani* ostavlja slučaj otvoren. Prinudno ponovno pokretanje zbog nove verzije se nikad ne zaustavlja.
+- **Oznaka za fotografiju** („Štampa ▾ → Štampaj oznaku za fotografiju…”, tehničar i administrator, kao kod
+  slučaja): veliki broj slučaja i kod slučaja (isti sadržaj i vrsta koda kao svuda), bez podataka o pacijentu;
+  A6, A5 ili nalepnica 60 × 40 mm; za ex tempore par po jedna za svaki broj. Stavlja se pored uzorka kad se
+  fotografiše (papir za jednokratnu upotrebu). Veličina kvadratića koda: Podešavanja → *Veličina oznake za
+  fotografiju…* (podrazumevano 1,5 mm na A6; pretpostavka: ceo uzorak na kadru širine oko 40 cm sa najmanje
+  4000 tačaka). USB čitač koda otvara slučaj sa oznake isto kao sa lista makroskopije.
+- **Tekst na fotografiji** (broj sa oznake za fotografiju kad kod ne može da se pročita, nalepnica kalupa ili
+  pločice na snimku), samo za fotografije bez broja u imenu i bez pročitanog koda, poslednjih 45 dana, do 60 s
+  po prolazu na računaru koji indeksira fotografije. Ista pravila kao za nalepnice preparata: svaki deo snimka sa
+  tekstom se **prvo okrene uspravno** (orient.py; ništa pročitano sa neorijentisanog dela se ne računa), čitaju
+  ga RapidOCR i Tesseract, a GLM-OCR treći put preko istog zajedničkog reda (računari sa modelom, uspravno, po
+  istom uglu); broj važi kad se slože dva od tri, nikad samo RapidOCR ili samo GLM-OCR. Kad se RapidOCR i
+  Tesseract slože a GLM-OCR pročita drugi broj, fotografija ide osobi. Dva različita broja na istoj fotografiji:
+  osoba. Izvor u listi: „tekst nalepnice”. Ništa ne napušta bolničku mrežu.
+- **Indeksiranje → kartica „Predlozi”** (pored Fotografije i Sken): ista lista kao *Predlozi fotografija…*, sa
+  brojem fotografija koje čekaju. Korisnik bez prava na makroskopiju listu samo gleda.
+- **Jedno čitanje kodova za ceo program** (`casecode.case_of_code`, `casecode.read_image_codes`): kod slučaja,
+  oznaka za fotografiju i nalepnice kalupa i pločica čitaju se istim funkcijama. Odštampane nalepnice se ne
+  menjaju.
+- **Šema baze 18**: tabele `gross_activity` (aktivan slučaj na makroskopiji), `photo_assign` (odluke ljudi) i `photo_pending` (fotografije bez slučaja, piše ih računar koji indeksira).
+  Indeks fotografija na računaru dobija kolone za vreme snimanja (EXIF DateTimeOriginal, inače vreme fajla),
+  pročitane kodove, pročitan tekst i ishod razvrstavanja; kopija indeksa ih nosi drugim računarima. Kodovi se čitaju za
+  fotografije poslednjih 45 dana (do 60 s po prolazu, najnovije prve), stara arhiva se ne čita.
+
+## v0.62.0 — Radno mesto Skener: narudžbenice za nerazvrstane preparate (2026-11-30)
+
+- **Novo radno mesto „Skener”** (Podešavanja → Radna mesta računara…), za računar kod skenera preparata. Na njemu
+  je ceo program tabla **„Narudžbenice za skener”** sa stanjem indeksiranja preparata (ko indeksira, koliko
+  nalepnica čeka GLM-OCR i ko ih čita); administrator je otvara iz menija Fotografije/Sken.
+- **Narudžbenica se pravi sama** za svaki novo skeniran preparat čiji broj slučaja ni posle sva tri čitanja
+  (RapidOCR, Tesseract, GLM-OCR) nije utvrđen: slika nalepnice, vreme skeniranja i mesto u skeneru, razlog
+  („nalepnica nečitljiva”, „nalepnica nije orijentisana ili je nečitljiva”, „očitavanja se ne slažu”) i šta je
+  koji program pročitao. Pravi je računar koji indeksira preparate, tek kada GLM-OCR pročita nalepnicu (ako
+  nijedan računar ne čita sa GLM-OCR, posle 30 minuta). Jedna narudžbenica po preparatu, nikad dve. Preparat
+  „za proveru” (razvrstan po dva od tri čitanja) ne dobija narudžbenicu. Računaju se samo preparati skenirani
+  pošto je na mreži prvi put postojao računar Skener.
+- **Šta radi operater**: „Okreni 90°” i „Pročitaj ponovo ovako”, upis ili skeniranje broja slučaja i
+  „Dodeli”, „Ponovo skeniran”, ili „Ne može se utvrditi…” sa napomenom (preparat ostaje u Nerazvrstanim za
+  patologa). Broj slučaja sa kartice daju patolog, lekar na specijalizaciji i administrator, a tehničar samo na
+  računaru Skener i samo sa kartice narudžbenice (ne u Preparatima). Završene narudžbenice ostaju u spisku
+  desno.
+- **Samo se poništava**: čim preparat dobije broj na drugi način (patolog ga dodeli u Preparatima ili
+  Nerazvrstanim, novo čitanje ga razvrsta, sken je obrisan), otvorena narudžbenica se briše – bez obaveštenja,
+  bez traga u istoriji i u spisku završenih. Tabla na svakom računaru to vidi pri sledećem osvežavanju.
+- Ništa se ne štampa i na narudžbenici nema podataka o pacijentu.
+- Narudžbenice su deljena tabela u bazi odeljenja koja se pravi pri prvoj upotrebi (bez promene šeme).
+- **Oznaka EXT na nalepnici** (Bojan, 29. nov): broj posle EXT je kaseta ex tempore tog broja, bez obzira na
+  razmake i nule: „1111/26 EXT2”, „EXT 2”, „EXT02” i „0EXT 0002” su sve kaseta EXT2 slučaja 1111/26.
+
+## v0.61.0 — Radno mesto „Spoljašnji materijal” (2026-11-29)
+
+- **Novo radno mesto računara „Spoljašnji materijal”** (Bojan, 29. nov): prijem parafinskih kalupa i pločica
+  (FFPE) iz drugih ustanova. Administrator ga dodeljuje računaru (Podešavanja → Radna mesta računara…); tehničar
+  koji se tu prijavi odmah dobija prozor prijema. Na računaru bez uloge prozor se otvara sa table laboratorije
+  („Spoljašnji materijal…”), a administrator ga ima svuda.
+- **Jedan slučaj odjednom, redom**: 1) broj protokola (ručno, kao i svuda: 1234/26 ili 110-114/26; broj koji je
+  već dat spoljašnjem materijalu se odbija, a ako u Sinoptiku već postoji slučaj sa tim brojem, traži se potvrda
+  „Broj je dobar, nastavi”); 2) tek tada vrsta: Konsultacija, Revizija, Drugo mišljenje ili Imunohistohemija;
+  3) broj pločice i broj kalupa kako ih je označila ustanova koja šalje – na ovom radnom mestu upis u jedno polje
+  popunjava i drugo („Isto za pločicu i kalup”, uključeno; i dalje se može menjati), broj primljenih pločica i
+  kalupa i, samo ako postoji, ID pacijenta u našoj bolnici (bez imena); 4) ustanova koja šalje; 5) **„Predato
+  Histolabu”**: upisuje se ko je i kada predao, Histolab dobija žutu karticu na tabli (ustanova, vrsta, koliko je
+  primljeno i oznake) koju preuzima i završava kao svaku drugu, a ekran se prazni za sledeći slučaj. Ispod je
+  spisak današnjeg prijema.
+- **Spisak ustanova**: padajući meni sa pretragom (po delu naziva ili mestu). Početni spisak (81 ustanova: klinički
+  centar, instituti, opšte i specijalne bolnice, zavodi, domovi zdravlja) je iz zvanične Uredbe o Planu mreže
+  zdravstvenih ustanova (Sl. glasnik RS, prečišćen tekst do 73/2026), za upravne okruge AP Vojvodine, uz potvrdu
+  sa spiska Pokrajinskog sekretarijata za zdravstvo; izvor i datum su u `sinoptik/data/spoljasnje_ustanove.json`.
+  Ustanova koje nema na spisku se upiše i ostaje na spisku za sledeći put. Administrator spisak uređuje
+  („Ustanove…”: dodaj, izmeni, isključi, dopuni sa početnog spiska); ništa se ne briše. Privatne laboratorije
+  nisu na početnom spisku (registar APR nije bio dostupan za proveru).
+- Tabele `external_cases` i `external_senders` se prave same pri pokretanju; šema baze se ne menja.
+
+## v0.60.2 — Iskrena provera na Windows-u, štampač u dijagnostici (2026-11-29)
+
+- **Provera i dijagnostika: štampač koji odbija vezu** se sada tako i prijavljuje („odbija vezu (proverite port)”).
+  Windows ponovo pokušava odbijenu vezu oko 2 s, pa je provera od 2 s govorila „ne odgovara” i za uključen
+  štampač sa pogrešnim portom; sada čeka 4 s.
+- Kada OpenCV ne može da otvori ili okrene sliku nalepnice, to se upisuje u dnevnik (ranije samo „ništa nije
+  pročitano”). Provera prenosive verzije proverava i da njen OpenCV otvara JPEG.
+- Za razvoj (CI): Windows provera je bila zelena i kada testovi padnu (PowerShell nije gledao izlazni kod
+  pytest-a); sada pada. Na Windows-u su zato otkriveni i ispravljeni: Qt bez ekrana (offscreen) nije imao fontove
+  pa su slike nalepnica u testovima bile prazne (testovi sada koriste fontove iz Windows-a i imaju svoju proveru
+  da Qt crta tekst), poređenje UNC putanje deljenog foldera, imena proxy promenljivih (Windows ne razlikuje mala i
+  velika slova) i redosled „najnovije prvo” fotografija (na Windows-u po vremenu nastanka datoteke). Testovi idu
+  paralelno na svim jezgrima (pytest-xdist), Tesseract se instalira sa do tri pokušaja.
+
+## v0.60.1 — Laboratorija: narudžbenica sa papirne uputnice (2026-11-29)
+
+- **„Nova narudžbenica sa uputnice…”** na tabli Imunolaba i Histolaba (Bojan, 29. nov): kada lekar naruči rukom
+  na papirnoj uputnici, laboratorija sama upisuje narudžbenicu – broj slučaja (uobičajena pravila, i broj iz
+  raspona), analizu svoje laboratorije (Imunolab: antitela i kalup sa istim menijima kao kod patologa, uz
+  „Dodaj kalup”; Histolab: sve njegove analize) i lekara koji je naručio (sa spiska korisnika ili upisan rukom).
+- Slučaj koji je već u Sinoptiku daje ID pacijenta, organ i patologa, a narudžbenica se vidi na slučaju kao svaka
+  druga. Slučaj koji nije u Sinoptiku: ID pacijenta se prepisuje sa uputnice, narudžbenica je samo u registru
+  laboratorije. Bez imena pacijenta (v0.32).
+- Kartica, odštampana narudžbenica i registar (kolona „Sa uputnice”) kažu „Sa uputnice (lekar) · upisala
+  laboratorija: tehničar, vreme”. Dalje je to obična narudžbenica: Preuzmi, Završeno i predato, rezultati u nalazu.
+- Tehničar koji je pogrešno upisao narudžbenicu može da je otkaže dok je niko nije preuzeo („Još ▾”).
+- Novo pravo `lab_paper` (tehničar i administrator) i opcija `lab_paper_order` (radna mesta Makroskop i Ostali
+  računar laboratorije). Bez promene šeme baze.
 
 ## v0.60.0 — Nalepnice preparata: treće čitanje (GLM-OCR), dva od tri (2026-11-29)
 

@@ -79,22 +79,47 @@ jobs:
           python -m pip install --only-binary sqlcipher3-wheels -r requirements.txt
           # samo za testove (v0.42): nezavisan čitač QR i Code 128 kodova; nije u prenosivoj verziji
           python -m pip install --only-binary :all: zxing-cpp numpy
+          # testovi paralelno na svim jezgrima runner-a (pytest-xdist); samo za CI, nije u prenosivoj verziji
+          python -m pip install pytest-xdist
 
       # Drugo čitanje nalepnica preparata (v0.32.2): Tesseract 5 (UB Mannheim build) za testove i za prenosivu verziju
       - name: Tesseract
+        # Chocolatey ponekad vrati 504 (Gateway Timeout): do tri pokušaja, 30 s razmaka
         run: |
-          choco install tesseract -y --no-progress
-          & "C:\Program Files\Tesseract-OCR\tesseract.exe" --version
+          $exe = "C:\Program Files\Tesseract-OCR\tesseract.exe"
+          foreach ($i in 1..3) {
+            choco install tesseract -y --no-progress
+            if (Test-Path $exe) { break }
+            Write-Host "Tesseract nije instaliran (pokušaj $i), ponovo za 30 s"
+            Start-Sleep -Seconds 30
+          }
+          & $exe --version
 
       - name: Šifrovanje dostupno
         run: python -c "from sinoptik import storage; assert storage.cipher_available(), 'sqlcipher3 nije dostupan'; print('sqlcipher3 OK')"
+
+      - name: OpenCV (čitanje slika za OCR i okretanje nalepnica)
+        # samo ispis: ako OpenCV ne radi, padaju testovi tests/test_opencv.py sa jasnom porukom
+        run: |
+          python -m pip list 2>$null | Select-String -Pattern "opencv|numpy|rapidocr|onnxruntime"
+          python -c "import cv2, numpy as np; print('cv2', cv2.__version__, cv2.__file__); ok, b = cv2.imencode('.jpg', np.zeros((8, 8, 3), np.uint8)); print('imencode', ok, 'imdecode', cv2.imdecode(b, 1) is not None)"
+          exit 0
 
       - name: Testovi (svi, bez preskočenih)
         env:
           SINOPTIK_TESSERACT: C:\Program Files\Tesseract-OCR\tesseract.exe
         run: |
-          python -m pytest -q -rs --junitxml=test-results.xml
-          python -c "import xml.etree.ElementTree as E; s=E.parse('test-results.xml').getroot(); s=s if s.tag=='testsuite' else s[0]; n,sk=int(s.get('tests')),int(s.get('skipped')); print(f'{n} testova, {sk} preskoceno'); assert sk==0, 'neki testovi su preskoceni'; assert n>=97, f'samo {n} testova (ocekivano bar 97)'"
+          # paralelno je brže i na Windows-u (29. nov, isti testovi sa fontovima): 863 s sa 4 radnika, 1265 s jedan po jedan
+          # -n auto: jedan radnik po jezgru; --dist worksteal: slobodan radnik preuzima testove od zauzetog
+          # --durations=25: najsporiji testovi u izveštaju (da se vidi šta usporava)
+          # --max-worker-restart=0: test koji visi (čuvar iz conftest.py posle 600 s gasi radnika) ne pokreće se ponovo
+          python -c "import os; print('jezgara:', os.cpu_count())"
+          python -m pytest -q -rfEs -n auto --dist worksteal --max-worker-restart=0 --durations=25 -m "not serial" --junitxml=test-results.xml
+          # testovi koji mere brzinu (oznaka serial, npr. provera mrežnog foldera): sami, posle paralelnih,
+          # da opterećenje ostalih radnika i antivirusa ne izgleda kao spor folder (30. nov: 2 puta "upozorenje")
+          python -m pytest -q -rfEs -m serial --junitxml=test-results-serial.xml
+          # i pali testovi se proveravaju u xml-u: u PowerShell-u izlazni kod pytest-a ne zaustavlja korak sam od sebe
+          python tools/ci/check_results.py test-results.xml:97 test-results-serial.xml:1
 
       # Artefakt je bez Whisper modela (~4,6 GB; prevelik za skladište artefakata privatnog repozitorijuma).
       # Na računaru: "Preuzmi model za diktiranje.bat" u prenosivoj verziji, ili lokalni build sa modelima.
@@ -159,6 +184,6 @@ jobs:
         continue-on-error: true
         with:
           name: test-results
-          path: test-results.xml
+          path: test-results*.xml
           retention-days: 1
           if-no-files-found: ignore
