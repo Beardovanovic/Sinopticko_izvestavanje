@@ -230,7 +230,8 @@ CREATE TABLE IF NOT EXISTS photo_folder (    -- v0.53: folders named for a case,
 V59_COLUMNS = (("capture", "REAL"), ("capture_src", "TEXT"), ("codes", "TEXT"), ("status", "TEXT"),
                ("source", "TEXT"), ("filed", "TEXT"), ("suggest", "TEXT"), ("reason", "TEXT"),
                ("conflict", "TEXT"), ("burst", "INTEGER"),
-               ("ocr", "TEXT"), ("ocr_tiles", "TEXT"))      # text on the photo (photo_ocr): agreed case, tiles
+               ("ocr", "TEXT"), ("ocr_tiles", "TEXT"),      # text on the photo (photo_ocr): agreed case, tiles
+               ("organ_warn", "INTEGER"), ("organ_reason", "TEXT"))   # organ check (organ_check.check_index)
 ASSIGN_DAYS = 45                      # photos taken this recently are worked out again after every pass
 CODE_BUDGET = 60.0                    # s per pass for reading printed codes (newest photos first)
 LOOKUP_CODE_BUDGET = 3.0              # … in a pass a photo panel waits for
@@ -410,6 +411,8 @@ class FolderIndex:
         self.files: dict[CaseKey, list[Path]] = {}
         self.year_guess: set[str] = set()        # normcase paths whose year came from the photo's date
         self.notes: dict[str, str] = {}          # normcase path -> 'iz opsega 1234-1237/26', 'nejasan opseg …'
+        self.organ: dict[str, str] = {}          # normcase path -> „Ne liči na fotografiju dojke, proveriti …”
+        self.organ_info = None                   # organ_check.CheckResult of the last check here
         self.built = 0.0
         self.seconds = 0.0                       # how long the last pass took
         self.dirs = 0                            # folders gone through in the last pass
@@ -467,7 +470,7 @@ class FolderIndex:
             if meta and os.path.normcase(os.path.normpath(meta[0])) != os.path.normcase(os.path.normpath(self.root)):
                 conn.close()
                 return False                     # made for another folder: the first pass here sorts it out
-            rows = conn.execute("SELECT rel, COALESCE(filed, keys), note, guess, state FROM photo_file "
+            rows = conn.execute("SELECT rel, COALESCE(filed, keys), note, guess, state, organ_reason FROM photo_file "
                                 "WHERE state != 'missing'").fetchall()
             missing = conn.execute("SELECT COUNT(*) FROM photo_file WHERE state = 'missing'").fetchone()[0]
             dirs = conn.execute("SELECT rel, keys FROM photo_folder").fetchall()
@@ -484,13 +487,15 @@ class FolderIndex:
         except ValueError:
             self.last_pass = 0.0
         files: dict[CaseKey, list[Path]] = {}
-        guess, notes, unmatched = set(), {}, {}
+        guess, notes, unmatched, organ = set(), {}, {}, {}
         decided = decisions(self.src)            # v0.63: a person's decision shows at once, on every computer
-        for rel, keys, note, g, state in rows:
+        for rel, keys, note, g, state, organ_reason in rows:
             path = os.path.join(self.root, *rel.split("/"))
             if rel in decided:
                 action, dkeys = decided[rel]
                 keys = "" if action == "rejected" else _keys_text(list(dkeys))
+            elif organ_reason:                   # organ check: a person's decision ends the warning
+                organ[os.path.normcase(path)] = organ_reason
             if keys:
                 for k in _keys_parse(keys):
                     files.setdefault(k, []).append(Path(path))
@@ -503,6 +508,7 @@ class FolderIndex:
                 unmatched[d] = unmatched.get(d, 0) + 1
         with self._data_lock:
             self.files, self.year_guess, self.notes, self.unmatched = files, guess, notes, unmatched
+            self.organ = organ
             self.counts["indexed"], self.counts["missing"] = len(rows), missing
             if folders or not self.built:
                 self.folders = folders
@@ -642,6 +648,8 @@ class FolderIndex:
                 conn.execute("INSERT OR REPLACE INTO photo_meta VALUES ('last_pass', ?)", (str(time.time()),))
             if not self.passive_reader:
                 self.assign(conn, stop, code_budget=code_budget)   # v0.63: active case, codes, bursts, sequence
+                if code_budget >= CODE_BUDGET:           # a full pass, never while a photo panel waits
+                    self.check_organs(conn, stop)
         finally:
             conn.close()
         self._load()
@@ -711,6 +719,33 @@ class FolderIndex:
             self._publish_pending(out, {rel: cap for rel, cap, _k, _c in rows}, res, info, now)
             return info
         finally:
+            if own:
+                conn.close()
+
+    organ_embedder = None                        # tests: a stand-in for organ_check.Embedder (a callable)
+
+    def check_organs(self, conn=None, stop=None, now: float | None = None):
+        """Organ check of the photos of the last 45 days that are filed or offered (organ_check.check_index): the
+        two columns of the index file and the list for „Predlozi”. Needs the department database; off without the
+        classifier, the ONNX file or the Administrator's tick. Never stops a pass: any error leaves it for the next.
+        Returns the organ_check.CheckResult, or None."""
+        if _SHARED_DB is None:
+            return None
+        shared = _shared_conn()
+        if shared is None:
+            return None
+        own = conn is None
+        conn = conn or self._connect()
+        try:
+            from . import organ_check as OC, photo_store
+            decided = _own(photo_store.decisions(shared), self.src)
+            self.organ_info = OC.check_index(conn, shared, _SHARED_DB[0], self.src, self.root, decided, stop, now,
+                                             embedder_factory=self.organ_embedder)
+            return self.organ_info
+        except Exception:
+            return None
+        finally:
+            shared.close()
             if own:
                 conn.close()
 
@@ -906,6 +941,10 @@ class FolderIndex:
     def note(self, path: str | Path) -> str:
         return self.notes.get(os.path.normcase(str(path)), "")
 
+    def organ_note(self, path: str | Path) -> str:
+        """The organ check's warning of a photo ('' = none)."""
+        return self.organ.get(os.path.normcase(str(path)), "")
+
 
 @dataclass
 class Photo:
@@ -919,6 +958,7 @@ class Photo:
     note: str = ""             # 'iz opsega 1234-1237/26' when the name or folder is a range of cases
     size: int = 0              # v0.66: with name and time it tells a copy in a second folder (shown once)
     where: str = ""            # v0.66: name of the source folder, shown when there are several
+    organ: str = ""            # organ check: „Ne liči na fotografiju dojke, proveriti …” ('' = none)
 
     @property
     def taken(self) -> str:
@@ -1018,7 +1058,8 @@ def find_photos(root: str | Path | None, case_number: str, index: "FolderIndex |
                 shown.add(os.path.normcase(e.path))
                 st = e.stat()
                 photos.append(Photo(Path(e.path), part or sub_part, seq, label, st.st_mtime,
-                                    video=ext in VIDEO_EXT, note=index.note(e.path), size=st.st_size))
+                                    video=ext in VIDEO_EXT, note=index.note(e.path), size=st.st_size,
+                                    organ=index.organ_note(e.path)))
             except OSError:
                 continue
 
@@ -1038,7 +1079,8 @@ def find_photos(root: str | Path | None, case_number: str, index: "FolderIndex |
             shown.add(os.path.normcase(str(f)))
             st = f.stat()
             photos.append(Photo(f, part, seq, label, st.st_mtime, video=ext in VIDEO_EXT,
-                                year_guess=index.guessed(f), note=index.note(f), size=st.st_size))
+                                year_guess=index.guessed(f), note=index.note(f), size=st.st_size,
+                                organ=index.organ_note(f)))
         except OSError:
             continue
     folder = folders[0] if folders else loose[0].parent
