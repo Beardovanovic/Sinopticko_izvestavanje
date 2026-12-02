@@ -369,3 +369,15 @@ def test_workplace_look_follows_the_role():
                 theme.WORKPLACE_LOOKS["scanner"][which]["highlight"]
     finally:
         theme.set_look(None)
+
+
+def test_card_in_work_is_a_gradient_from_ordered_yellow_to_done_green():
+    """Bojan, 2 Dec 2026: the „U radu” card goes from the yellow of „Naručene” to the green of „Završeni”."""
+    from sinoptik.ui import theme
+    for which in (theme.LIGHT, theme.DARK):
+        t = theme.TOKENS[which]
+        qss = " ".join(theme.stylesheet(which).split())
+        rule = qss[qss.index('QFrame#labCard[state="working"]'):]
+        rule = rule[:rule.index("}")]
+        assert "qlineargradient(x1:0, y1:0, x2:1, y2:0" in rule, which
+        assert f"stop:0 {t['card_ordered_bg']}" in rule and f"stop:1 {t['card_done_bg']}" in rule, which

@@ -335,7 +335,11 @@ QLabel#codeBox { padding: 12px; border: 1px solid {border_strong}; background: {
 /* laboratory board (lab_window) */
 QFrame#labCard { border: 1px solid {card_border}; border-radius: 6px; background: {card_bg}; }
 QFrame#labCard[state="ordered"] { background: {card_ordered_bg}; border-color: {card_ordered_border}; }
-QFrame#labCard[state="working"] { background: {card_working_bg}; border-color: {card_working_border}; }
+/* „U radu” (Bojan 2 Dec: "From yellow to green colour blending of already existing colors", the gradient): from the
+   yellow of „Naručene” on the left to the green of „Završeni” on the right */
+QFrame#labCard[state="working"] { background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 {card_ordered_bg},
+                                                              stop:1 {card_done_bg});
+                                  border-color: {card_working_border}; }
 QFrame#labCard[state="sent"] { background: {card_sent_bg}; border-color: {card_sent_border}; }
 QFrame#labCard[state="done"] { background: {card_done_bg}; border-color: {card_done_border}; }
 QFrame#labCard[state="impossible"] { background: {card_impossible_bg}; border-color: {card_impossible_border}; }

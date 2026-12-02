@@ -8,6 +8,12 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.68.1 — kartice „U radu” prelaze iz žute u zelenu (2026-12-02)
+
+- **Izgled:** svaka kartica u koloni „U radu” na tabli Histolaba i Imunolaba sada ima prelaz boje sleva nadesno, od
+  žute boje kolone „Naručene” do zelene boje kolone „Završeni” (iste boje teme, svetla i tamna). Hitne kartice ostaju
+  crvene, a „Nije moguće” sive (v0.68.0).
+
 ## v0.68.0 — „Hitno”: hitne narudžbenice su crvene i na vrhu svih spiskova; „Nije moguće” je sivo (2026-12-02)
 
 - **Novo:** narudžbenica može da bude **hitna**. Oznaku stavlja samo **patolog ili administrator**: polje „Hitno” pored

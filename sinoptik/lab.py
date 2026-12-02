@@ -1679,7 +1679,7 @@ class Lab:
 
     # ---------------------------------------------------------------- orders: the laboratory's side
     def take(self, order_id: int, user) -> None:
-        """„Preuzmi”: the yellow card becomes white, with the time and the technician who took it."""
+        """„Preuzmi”: the card goes to „U radu” (yellow to green), with the time and the technician."""
         if self._mine(order_id, user)["kind"] == "sendout":
             raise LabError("Za slanje u spoljnu laboratoriju upišite „Poslato”.")
         with self.conn:
