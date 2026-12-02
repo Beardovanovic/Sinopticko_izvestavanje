@@ -49,8 +49,10 @@ EDITION_EU = "EU-TIRADS (ETA 2017)"
 EDITION_ACR = "ACR TI-RADS (2017)"
 TITLE = "Nuklearna medicina"
 
-# permissions (auth.PERMISSIONS gets them with the window, part NM-2)
-PERM_EDIT, PERM_REOPEN, PERM_REOPEN_OWN = "nm_report", "nm_reopen", "nm_reopen_own"
+# permissions (auth.PERMISSIONS gets them with the window, part NM-2). Bojan, 2 Dec 2026: specialists and residents
+# work there; a resident writes drafts (nm_report) but only a specialist or the administrator signs (nm_sign).
+PERM_EDIT, PERM_SIGN = "nm_report", "nm_sign"
+PERM_REOPEN, PERM_REOPEN_OWN = "nm_reopen", "nm_reopen_own"
 REOPEN_DAYS = 3
 
 SYSTEMS = {"both": "EU-TIRADS i ACR TI-RADS", "eu": "EU-TIRADS", "acr": "ACR TI-RADS"}
@@ -992,6 +994,10 @@ def may_edit(user) -> bool:
     return user is None or user.can(PERM_EDIT)
 
 
+def may_sign(user) -> bool:
+    return user is None or user.can(PERM_SIGN)
+
+
 def may_reopen(user, report: dict, now: datetime | None = None) -> bool:
     """A signed report back to a draft: the administrator always; the doctor who signed it, for REOPEN_DAYS days."""
     if report.get("status") != "final":
@@ -1125,8 +1131,9 @@ class NmStore:
 
     def finalize(self, report: dict, user=None, names: dict | None = None) -> dict:
         """Saves and signs: the report must be complete (missing()); the signer becomes the doctor."""
-        if not may_edit(user):
-            raise ThyroidError("Nalaz potpisuje lekar nuklearne medicine (ili administrator).")
+        if not may_sign(user):
+            raise ThyroidError("Nalaz potpisuje specijalista nuklearne medicine (ili administrator); "
+                               "specijalizant piše nacrt.")
         gaps = missing(report)
         if gaps:
             raise ThyroidError("Nedostaje: " + "; ".join(t for _k, t in gaps[:6]) + ("…" if len(gaps) > 6 else ""))

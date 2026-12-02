@@ -27,14 +27,15 @@ def store(db):
     return T.NmStore(db.conn)
 
 
-def _user(name="nm", perms=(T.PERM_EDIT, T.PERM_REOPEN_OWN)):
+def _user(name="nm", perms=(T.PERM_EDIT, T.PERM_SIGN, T.PERM_REOPEN_OWN)):
     return SimpleNamespace(username=name, can=lambda action: action in perms)
 
 
-ADMIN = _user("admin", (T.PERM_EDIT, T.PERM_REOPEN, T.PERM_REOPEN_OWN))
+ADMIN = _user("admin", (T.PERM_EDIT, T.PERM_SIGN, T.PERM_REOPEN, T.PERM_REOPEN_OWN))
 DOC = _user("nm")
 DOC2 = _user("nm2")
 TECH = _user("teh", ())
+RESIDENT = _user("spec", (T.PERM_EDIT,))
 
 
 def _nod(**values) -> dict:
@@ -481,3 +482,16 @@ def test_reopen_rules(store):
 
 def test_may_edit():
     assert T.may_edit(None) and T.may_edit(DOC) and not T.may_edit(TECH)
+    assert T.may_sign(None) and T.may_sign(DOC) and T.may_sign(ADMIN) and not T.may_sign(RESIDENT)
+
+
+def test_a_resident_writes_the_draft_and_a_specialist_signs_it(store):
+    """Bojan, 2 Dec 2026: specialists and residents work at Nuklearna medicina; a resident cannot sign alone."""
+    draft = store.save(_complete(), RESIDENT)
+    assert draft["created_by"] == "spec" and draft["status"] == "draft"
+    with pytest.raises(T.ThyroidError, match="specijalista"):
+        store.finalize(draft, RESIDENT)
+    assert store.get(draft["id"])["status"] == "draft"
+    signed = store.finalize(draft, DOC)
+    assert signed["status"] == "final" and signed["finalized_by"] == "nm" and signed["doctor"] == "nm"
+    assert not T.may_reopen(RESIDENT, signed)
