@@ -162,7 +162,7 @@ def test_meanings_stay_apart(which):
     for a, b in (("ok", "alarm"), ("ok", "warn"), ("staining", "inactive"), ("expired", "text"), ("alarm", "text"),
                  ("inactive", "text"), ("required", "text"), ("disabled", "text")):
         assert far(a, b, 50), (a, b)
-    cards = ["card_bg", "card_ordered_bg", "card_sent_bg", "card_done_bg", "card_impossible_bg"]
+    cards = ["card_bg", "card_ordered_bg", "card_sent_bg", "card_done_bg", "card_impossible_bg", "card_hitno_bg"]
     assert all(far(a, b, 18) for i, a in enumerate(cards) for b in cards[i + 1:])
 
 

@@ -29,9 +29,11 @@ from PySide6.QtWidgets import (QAbstractItemView, QApplication, QCheckBox, QComb
                                QTimeEdit, QToolBar, QToolButton, QVBoxLayout, QWidget)
 
 from .. import __version__
+from .. import hitno as H
 from .. import lab as L
 from .. import storage
 from ..auth import AUTO_LOCK_MINUTES, User, ui_visible
+from . import hitno as hitno_ui
 from . import theme
 from .auth_dialogs import ChangePasswordDialog, LoginDialog
 
@@ -92,11 +94,14 @@ class OrderCard(QFrame):
         state = order["status"]
         sendout = order["kind"] == "sendout"         # material for an outside laboratory: its own two steps
         self.setProperty("state", "sent" if sendout and state == "working" else state)
+        self.setProperty("hitno", H.is_on(order) and state in L.OPEN)    # schema 21: the open urgent card is red
         lay = QVBoxLayout(self)
         lay.setContentsMargins(10, 8, 10, 8)
         lay.setSpacing(3)
 
         top = QHBoxLayout()
+        if H.is_on(order):                           # schema 21: the red mark (a finished card keeps it, not red)
+            top.addWidget(hitno_ui.badge())
         external = order.get("external")             # Spoljašnji materijal: material from another institution
         head = order.get("pathologist") or ((external or {}).get("sender") or "Spoljašnji materijal"
                                             if order["kind"] == "external" else "patolog nije upisan")
@@ -248,7 +253,15 @@ class OrderCard(QFrame):
                 brow.addWidget(b)
                 return b
 
+            if hitno_ui.may_switch(board.db.lab, board.user, order):  # a pathologist or the administrator
+                switch = (H.UNSET_TEXT if H.is_on(order) else H.SET_TEXT, board.switch_hitno)
+            else:
+                switch = None
+
             def more_menu(*actions):
+                actions = tuple(a for a in (*actions, switch) if a)
+                if not actions:
+                    return
                 more = QToolButton(text="Još ▾")
                 menu = QMenu(more)
                 for text, slot in actions:
@@ -277,6 +290,8 @@ class OrderCard(QFrame):
                 brow.addStretch(1)
                 if order.get("paper") and L.may_cancel(board.user, order):     # v0.60.1: entered wrongly
                     more_menu(("Otkaži (pogrešno upisano)…", board.cancel_paper))
+                else:
+                    more_menu()
             else:
                 button("finish", "Završeno i predato", board.finish,
                        "Kartica prelazi u završene sa vašim imenom i vremenom predaje patologu")
@@ -2076,6 +2091,13 @@ class LabWindow(QMainWindow):
         if self.can_act:
             SendoutListsDialog(self.db, self.user, self.scope, self).exec()
             self.reload(force=True)
+
+    def switch_hitno(self, order_id: int, seen: dict | None = None):
+        """„Označi kao hitno” / „Ukloni oznaku hitno” (schema 21): the opposite of what the card shows."""
+        on = not H.is_on(seen or {})
+        if self._run(self.db.lab.set_hitno, order_id, self.user, on):
+            self.statusBar().showMessage("Narudžbenica je označena kao hitna." if on else
+                                         "Oznaka „Hitno” je uklonjena.", 6000)
 
     def give_back(self, order_id: int, seen: dict | None = None):
         self._run(self.db.lab.give_back, order_id, self.user, seen=seen)

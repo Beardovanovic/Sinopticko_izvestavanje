@@ -8,6 +8,23 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.68.0 — „Hitno”: hitne narudžbenice su crvene i na vrhu svih spiskova; „Nije moguće” je sivo (2026-12-02)
+
+- **Novo:** narudžbenica može da bude **hitna**. Oznaku stavlja samo **patolog ili administrator**: polje „Hitno” pored
+  dugmeta za slanje u traci „Dodatna obrada materijala”, a kasnije na svakoj otvorenoj narudžbenici (i onoj koju je
+  laboratorija upisala sa papirne uputnice, i predlogu specijalizanta): desni klik na red narudžbenice slučaja, dugme
+  „Označi kao hitno / Ukloni oznaku hitno” u prozoru „Laboratorija”, ili „Još ▾” na kartici table. Svaka promena se
+  upisuje u istoriju narudžbenice (ko i kada). Specijalizanti i tehničari oznaku vide, ali je ne menjaju.
+- **Svi koji dobijaju narudžbenice vide je crvenu i na vrhu:** otvorena hitna kartica na tabli Histolaba i Imunolaba je
+  crvena, sa oznakom **HITNO**, i stoji na vrhu svoje kolone (Naručene, U radu, Završeni); isto u prozoru
+  „Laboratorija” (kolona „Hitno” je prva) i u narudžbenicama slučaja. Unutar hitnih i ostalih redosled ostaje kao
+  do sada. Završena narudžbenica zadržava oznaku, ali više ne ide na vrh i nije crvena. Odštampana narudžbenica
+  počinje rečju HITNO.
+- **Crveno je samo za „Hitno”:** kartice „Nije moguće” su sada **sive** (svetli i tamni izgled).
+- Promena baze: **šema 21** (kolona `hitno` u narudžbenicama laboratorije, Centra za imidžing, Skenera i
+  Spoljašnjeg materijala). Oznaka na karticama Skenera, Centra za imidžing i Spoljašnjeg materijala dolazi u
+  sledećem delu.
+
 ## v0.67.0 — Provera organa na fotografijama, deo 1: obuka i tabela rezultata (2026-12-02)
 
 - **Novo, samo za administratora:** Podešavanja → Provera organa na fotografijama… Program uči kako izgledaju organi

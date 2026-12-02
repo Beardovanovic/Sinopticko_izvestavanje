@@ -387,7 +387,8 @@ CREATE TABLE IF NOT EXISTS imaging_orders (
     received_count INTEGER, received_note TEXT,
     cancelled_by   TEXT, cancelled_at TEXT, cancel_reason TEXT,
     updated_by     TEXT, updated_at TEXT,
-    version        INTEGER NOT NULL DEFAULT 1
+    version        INTEGER NOT NULL DEFAULT 1,
+    hitno          INTEGER NOT NULL DEFAULT 0     -- schema 21: urgent (hitno.py), on top of every list
 );
 CREATE UNIQUE INDEX IF NOT EXISTS imaging_orders_number ON imaging_orders (year, seq);
 CREATE INDEX IF NOT EXISTS imaging_orders_patient ON imaging_orders (patient_id);
