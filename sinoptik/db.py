@@ -552,7 +552,10 @@ class CaseDB:
         return r[0] if r else None
 
     def reopen(self, case_id: int, user=None, reason: str = "") -> None:
+        from . import order_links               # B2: the released report stays visible to the centres
+        order_links.ensure(self.conn)
         with self.conn:
+            order_links.keep_released(self.conn, case_id, user, reason)
             self.conn.execute("UPDATE cases SET status='draft', updated_at=?, rev=rev+1 WHERE id=?", (_now(), case_id))
             self.conn.execute("INSERT INTO audit (case_id, at, action, user, reason) VALUES (?,?,?,?,?)",
                               (case_id, _now(), "reopen", user.username if user else None, reason))
@@ -862,7 +865,10 @@ class CaseDB:
     def delete(self, case_id: int, user=None) -> None:
         if self.lock_holder(case_id, user):
             raise ConflictError(self._conflict_reason(case_id, user))
+        from . import order_links
+        order_links.ensure(self.conn)
         with self.conn:
+            order_links.case_deleted(self.conn, case_id)     # B2: its orders wait for a case with the number again
             self.conn.execute("DELETE FROM case_locks WHERE case_id=?", (case_id,))
             self.conn.execute("DELETE FROM addenda WHERE case_id=?", (case_id,))
             self.conn.execute("DELETE FROM report_versions WHERE case_id=?", (case_id,))

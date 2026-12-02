@@ -25,6 +25,15 @@ Stable API:
     check_link(conn, source, order_id, case_number) / unlink(conn, source, order_id, user, reason)
     resolve(conn, case_id, case_number) / case_of(conn, source, order_id) / links_of_case(conn, case_id, number)
     link_line(conn, case_id, case_number) / order_case_text(conn, source, order_id)
+    B2: signed_report(conn, source, order_id) / keep_released(conn, case_id, user, reason) /
+    suggested_protocol(order)
+
+B2 (coordinator, 2 Dec 2026, after Bojan: "Nuklearna medicina sees our whole report when we Finalizuj report" and
+"Forward same change to coordinator for Radiology and breast biopsies"): the centre that wrote the order sees the
+SIGNED pathology report of the case linked to that order – the report with every signed addendum – read only, and
+never a draft. While an amendment is written the last signed version stays visible; a report reopened to be
+completed (CaseDB.reopen) is kept in released_reports first, so a released result never disappears. Other cases of
+the patient stay hidden.
 """
 from __future__ import annotations
 
@@ -58,6 +67,15 @@ CREATE TABLE IF NOT EXISTS order_cases (
     PRIMARY KEY (source, order_id)         -- one order -> one case; a case may answer several orders
 );
 CREATE INDEX IF NOT EXISTS order_cases_case ON order_cases (case_id);
+CREATE TABLE IF NOT EXISTS released_reports (   -- B2: a signed report as released, kept when the case is reopened
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    case_id     INTEGER NOT NULL,
+    version     INTEGER,
+    report_text TEXT NOT NULL,                  -- the signed report with its signed addenda (CaseDB.full_report)
+    signed_by   TEXT, signed_at TEXT,
+    kept_at     TEXT NOT NULL, kept_by TEXT, reason TEXT
+);
+CREATE INDEX IF NOT EXISTS released_reports_case ON released_reports (case_id);
 """
 
 
@@ -66,8 +84,10 @@ class LinkError(Exception):
 
 
 def ensure(conn) -> None:
-    """Makes the table on first use (executescript commits, so it runs only while the table is missing)."""
-    if conn.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='order_cases'").fetchone() is None:
+    """Makes the tables on first use (executescript commits, so it runs only while one is missing)."""
+    have = {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table' AND name IN "
+                                       "('order_cases', 'released_reports')")}
+    if len(have) < 2:
         conn.executescript(SCHEMA)
 
 
@@ -289,3 +309,124 @@ def _order_log(conn, source: str, order_id: int, user, action: str, reason: str)
     if source == IMG:
         conn.execute("INSERT INTO imaging_order_log (order_id, at, user, action, reason) VALUES (?,?,?,?,?)",
                      (order_id, _now(), _who(user), action, reason))
+
+
+# ---------------------------------------------------------------- B2: the signed report back at the centre
+# imaging_orders.PROTOCOLS (the radiologist's suggestion, kept as text) -> the protocol a new case starts with
+SUGGESTED = {
+    "Dojka – invazivni karcinom (biopsija)": "breast_invasive_bx",
+    "Dojka – DCIS (biopsija)": "breast_dcis_bx",
+    "Limfni čvor (netumorski obrazac)": "nt_lymph_node",
+}
+
+
+def suggested_protocol(order: dict | None) -> str | None:
+    """„Otvori slučaj po uputnici”: the protocol a new case starts with (the pathologist may change it within what
+    the order allows). A breast tissue biopsy without a suggestion starts as an invasive carcinoma biopsy."""
+    if order is None:
+        return None
+    pid = SUGGESTED.get((order.get("answers") or {}).get("o_protocol") or "")
+    allowed = allowed_for_order(IMG, order)
+    if allowed is None:
+        return pid
+    return pid if pid in allowed else "breast_invasive_bx"
+
+
+def keep_released(conn, case_id: int, user=None, reason: str = "") -> None:
+    """CaseDB.reopen calls it before a signed case becomes a draft again: the report as released (with its signed
+    addenda) is kept, so the centres go on seeing it until the case is signed again. Inside the caller's
+    transaction."""
+    from .db import compose_report
+    ensure(conn)
+    c = conn.execute("SELECT status, version, report_text, finalized_by, finalized_at FROM cases WHERE id=?",
+                     (case_id,)).fetchone()
+    if c is None or c["status"] != "final":
+        return
+    conn.execute("INSERT INTO released_reports (case_id, version, report_text, signed_by, signed_at, kept_at, "
+                 "kept_by, reason) VALUES (?,?,?,?,?,?,?,?)",
+                 (case_id, c["version"], compose_report(c["report_text"], _addenda(conn, case_id)),
+                  c["finalized_by"], c["finalized_at"], _now(), _who(user), (reason or "").strip() or None))
+
+
+def case_deleted(conn, case_id: int) -> None:
+    """CaseDB.delete (inside its transaction): links to the case wait for a case with their number again."""
+    conn.execute("UPDATE order_cases SET case_id=NULL WHERE case_id=?", (case_id,))
+    conn.execute("DELETE FROM released_reports WHERE case_id=?", (case_id,))
+
+
+def _addenda(conn, case_id: int, until: str | None = None) -> list[dict]:
+    rows = [dict(r) for r in conn.execute("SELECT * FROM addenda WHERE case_id=? ORDER BY n", (case_id,))]
+    return [a for a in rows if until is None or (a.get("created_at") or "") <= until]
+
+
+def _date(iso: str | None) -> str:
+    iso = iso or ""
+    return f"{iso[8:10]}.{iso[5:7]}.{iso[:4]}." if len(iso) >= 10 else ""
+
+
+def _earlier(conn, case_id: int) -> list[dict]:
+    """The signed versions replaced by an amended report (report_versions), each with the addenda signed before it
+    was replaced: {version, text, signed_by, signed_at, reason, replaced_at}, oldest first."""
+    from .db import compose_report
+    out = []
+    for v in conn.execute("SELECT * FROM report_versions WHERE case_id=? ORDER BY version", (case_id,)):
+        out.append({"version": v["version"], "signed_by": v["signed_by"], "signed_at": v["signed_at"],
+                    "reason": v["reason"], "replaced_at": v["replaced_at"],
+                    "text": compose_report(v["report_text"], _addenda(conn, case_id, v["replaced_at"]))})
+    return out
+
+
+def signed_report(conn, source: str, order_id: int) -> dict:
+    """What the centre that wrote the order sees of the pathology report (read only):
+
+    state  'none'      the order is not linked to a case;
+           'waiting'   linked to a PH number whose case is not saved yet;
+           'work'      the case exists, nothing signed yet – only the stage, never draft text;
+           'final'     signed: text = the report with every signed addendum;
+           'changing'  being amended or completed after signing: text = the last signed version;
+    line   one line for the order list („Patologija: potpisano 05.12.2026., PH 11234/26”);
+    text, case_number, version, signed_by, signed_at, earlier (replaced signed versions, oldest first)."""
+    from .db import compose_report
+    out = {"state": "none", "line": "Patologija: uputnica nije povezana sa slučajem", "text": "", "case_number": "",
+           "version": None, "signed_by": None, "signed_at": None, "earlier": [], "note": ""}
+    link_row = case_of(conn, source, order_id)
+    if link_row is None:
+        return out
+    out["case_number"] = link_row.get("case_number") or ""
+    if link_row.get("case_id") is None:
+        out.update(state="waiting", line=f"Patologija: čeka slučaj PH {out['case_number']}")
+        return out
+    cid = link_row["case_id"]
+    c = conn.execute("SELECT * FROM cases WHERE id=?", (cid,)).fetchone()
+    if c is None:
+        out.update(state="waiting", line=f"Patologija: čeka slučaj PH {out['case_number']}")
+        return out
+    out["case_number"] = c["case_number"] or out["case_number"]
+    earlier = _earlier(conn, cid)
+    out["earlier"] = earlier
+    ph = f"PH {out['case_number']}"
+    if c["status"] == "final":
+        out.update(state="final", text=compose_report(c["report_text"], _addenda(conn, cid)), version=c["version"],
+                   signed_by=c["finalized_by"], signed_at=c["finalized_at"],
+                   line=f"Patologija: potpisano {_date(c['finalized_at'])}, {ph}"
+                        + (f" · izmenjen izveštaj (verzija {c['version']})" if (c["version"] or 1) > 1 else ""))
+        if (c["version"] or 1) > 1 and c["amend_reason"]:
+            out["note"] = f"Izmenjen izveštaj (verzija {c['version']}), razlog: {c['amend_reason']}"
+        return out
+    # a draft: the newest signed text released before it – a kept reopened report or a replaced version
+    kept = conn.execute("SELECT * FROM released_reports WHERE case_id=? ORDER BY id DESC LIMIT 1", (cid,)).fetchone()
+    last_v = earlier[-1] if earlier else None
+    if kept is not None and (last_v is None or (kept["kept_at"] or "") >= (last_v["replaced_at"] or "")):
+        out.update(state="changing", text=kept["report_text"], version=kept["version"], signed_by=kept["signed_by"],
+                   signed_at=kept["signed_at"], note="Izveštaj se dopunjuje – nova verzija će biti prikazana po "
+                                                     "potpisivanju. Prikazan je poslednji potpisani izveštaj.",
+                   line=f"Patologija: potpisano {_date(kept['signed_at'])}, {ph} · izveštaj se dopunjuje")
+        return out
+    if last_v is not None:
+        out.update(state="changing", text=last_v["text"], version=last_v["version"], signed_by=last_v["signed_by"],
+                   signed_at=last_v["signed_at"], note="Izveštaj se menja – nova verzija će biti prikazana po "
+                                                       "potpisivanju. Prikazan je poslednji potpisani izveštaj.",
+                   line=f"Patologija: potpisano {_date(last_v['signed_at'])}, {ph} · izveštaj se menja")
+        return out
+    out.update(state="work", line=f"Patologija: {ph} · u radu (izveštaj još nije potpisan)")
+    return out

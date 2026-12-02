@@ -683,7 +683,19 @@ class ImagingWindow(QMainWindow):
         hint.setObjectName("hint")
         hint.setWordWrap(True)
         v.addWidget(hint)
+        # B2: the signed pathology report of the case linked to the order chosen (read only, never a draft)
+        from ..auth import ui_visible
+        from .pathology_panel import PathologyPanel
+        self.pathology = PathologyPanel(self.db, names=self._names())
+        self.show_pathology = ui_visible(self.user, "imaging_pathology")
+        self.pathology.setVisible(self.show_pathology)
+        self.orders_list.currentItemChanged.connect(lambda *_a: self._order_picked())
+        v.addWidget(self.pathology, 2)
         return w
+
+    def _order_picked(self):
+        if self.show_pathology:
+            self.pathology.set_order(self._current_order())
 
     def _build_header(self) -> QWidget:
         w = QWidget()
@@ -826,6 +838,8 @@ class ImagingWindow(QMainWindow):
             return
         if stamp != self._stamp:
             self.refresh_list()
+        if self.show_pathology:
+            self.pathology.refresh()                    # B2: a report signed meanwhile appears within 20 s
 
     def _list_open(self, item):
         rid = item.data(Qt.UserRole)
@@ -1230,8 +1244,16 @@ class ImagingWindow(QMainWindow):
             orders = self._order_store().of_report(rid) if rid is not None else []
         except storage.Errors:
             orders = []
+        from .. import order_links as L
+        show_path = self.show_pathology
         for o in orders:
-            it = QListWidgetItem(f"{o['number']} · {o.get('finding') or ''} · {O.STAGES[o['stage']]}")
+            text = f"{o['number']} · {o.get('finding') or ''} · {O.STAGES[o['stage']]}"
+            if show_path and o["stage"] != "cancelled":
+                try:
+                    text += "\n" + L.signed_report(self.db.conn, L.IMG, o["id"])["line"]
+                except storage.Errors:
+                    pass
+            it = QListWidgetItem(text)
             it.setData(Qt.UserRole, o)
             if o["stage"] == "cancelled":
                 theme.set_item_tone(it, "muted")
@@ -1243,6 +1265,7 @@ class ImagingWindow(QMainWindow):
                                  "Uputnica se pravi iz sačuvanog izveštaja.")
             it.setFlags(Qt.NoItemFlags)
             self.orders_list.addItem(it)
+        self._order_picked()
         live = [o for o in orders if o["stage"] != "cancelled"]
         self.tabs.setTabText(3, f"Uputnice ({len(live)})" if live else "Uputnice")
         self.order_open_btn.setEnabled(bool(orders))

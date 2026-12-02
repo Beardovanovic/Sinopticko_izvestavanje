@@ -559,6 +559,7 @@ class MainWindow(QMainWindow):
         from .radiology_tab import RadiologyPanel      # the imaging centre's signed reports of the patient
         self.radiology = RadiologyPanel(self.db, user=self.user)
         self.radiology.linked.connect(self._apply_order_links)
+        self.radiology.open_order.connect(self.open_from_order)     # B2: „Novi slučaj po uputnici”
         right.addTab(self.radiology, "Radiologija")
         self.right_tabs = right
         self._patient_timer = QTimer(self, singleShot=True, interval=500)
@@ -1202,6 +1203,7 @@ class MainWindow(QMainWindow):
         if ask and not self._confirm_discard():
             return
         self._drop_lock()
+        self.from_order = None                         # B2: a new case started from an imaging order
         dictation_ui.leave_case(self)                  # v0.51: dictations of a case that was never saved
         live_ui.case_opened(self)
         self.case_id, self.status, self.answers = None, "draft", self._default_answers()
@@ -1323,6 +1325,9 @@ class MainWindow(QMainWindow):
             meta["et_stage"] = stage
         text = self._with_pair(self.protocol.render_text(self.answers, meta))
         new = self.case_id is None
+        if not self._order_link_ok(meta["case_number"]):
+            self.status = self.case_row.get("status", "draft")
+            return False
         try:
             self.case_id = self.db.save(self.case_id, meta, self.protocol, self.answers, text, status,
                                         user=self.user, expected_rev=self.case_row.get("rev"))
@@ -1351,6 +1356,7 @@ class MainWindow(QMainWindow):
                                        "rev", "version", "amend_reason", "et_stage")})
         if self.user is not None and self.case_row.get("assigned_to") != self.f_assign.currentData():
             self._set_assigned(self.case_row.get("assigned_to"))   # a technician's new case: „nedodeljen” (v0.48)
+        self._link_from_order()
         if new and status != "final":
             self._take_lock()
         elif status == "final":
@@ -1380,6 +1386,67 @@ class MainWindow(QMainWindow):
     # ------------------------------------------------------ protocol picker
     CATEGORY_ORDER = CATEGORY_ORDER
 
+    def open_from_order(self, order: dict) -> bool:
+        """B2 „Novi slučaj po uputnici”: a new case with the order's patient ID and suggested protocol; the order is
+        linked to it at the first save (once the PH number is written)."""
+        from .. import order_links
+        if self.case_id is not None or self.dirty:
+            self.new_case(ask=True)
+            if self.case_id is not None or self.dirty:
+                return False                           # the user stayed with the open case
+        pid = order_links.suggested_protocol(order)
+        if pid in self.protocols and pid != self.f_protocol.currentData(Qt.UserRole):
+            self.f_protocol.setCurrentIndex(self.f_protocol.findData(pid, Qt.UserRole))
+            self._protocol_changed(0)
+        self.f_pid.setText(order.get("patient_id") or "")
+        self.from_order = order
+        self.refresh_patient_cases()
+        self._apply_order_links()
+        self.f_case.setFocus()
+        self.statusBar().showMessage(f"Novi slučaj po uputnici {order.get('number')}: upišite broj slučaja (PH); "
+                                     "uputnica se povezuje pri čuvanju.", 8000)
+        return True
+
+    def _order_link_ok(self, case_number: str) -> bool:
+        """Before the save of a case started from an order: the order may still be linked to that number, with this
+        protocol (the save is refused otherwise, with the reason)."""
+        from .. import order_links
+        o = getattr(self, "from_order", None)
+        if o is None:
+            return True
+        mine = order_links.allowed_for_order(order_links.IMG, o)
+        why = None
+        if mine is not None and self.protocol.id not in mine:
+            why = (f"Slučaj po uputnici {o.get('number')} može imati samo: {order_links.WHAT_ALLOWED.get(mine, '')}. "
+                   "Izaberite takav protokol.")
+        else:
+            try:
+                order_links.check_link(self.db.conn, order_links.IMG, o["id"], case_number)
+            except order_links.LinkError as e:
+                why = str(e)
+            except (storage.StorageError, *storage.Errors):
+                why = None                             # the save itself says the database is away
+        if why:
+            QMessageBox.warning(self, "Uputnica", why)
+            return False
+        return True
+
+    def _link_from_order(self) -> None:
+        from .. import order_links
+        o = getattr(self, "from_order", None)
+        if o is None or self.case_id is None:
+            return
+        try:
+            order_links.link(self.db.conn, order_links.IMG, o["id"], self.f_case.text(), self.user)
+        except order_links.LinkError as e:
+            QMessageBox.warning(self, "Uputnica", f"Slučaj je sačuvan, ali uputnica nije povezana: {e}")
+        except (storage.StorageError, *storage.Errors):
+            QMessageBox.information(self, "Uputnica", "Slučaj je sačuvan; baza nije bila dostupna za vezu sa "
+                                    "uputnicom – povežite je iz kartice Radiologija.")
+        else:
+            self.from_order = None
+            self.refresh_radiology()
+
     def _apply_order_links(self) -> None:
         """B1: a case answering an order of a centre may have only the protocols the order allows – the others are
         greyed in the protocol list, and a line under the number names the order (CaseDB.save refuses the rest)."""
@@ -1392,6 +1459,14 @@ class MainWindow(QMainWindow):
             line = order_links.link_line(self.db.conn, self.case_id, self.f_case.text())
         except (storage.StorageError, *storage.Errors):
             allowed, line = None, ""
+        o = getattr(self, "from_order", None)
+        if o is not None:                              # B2: the order this new case answers, linked at the save
+            mine = order_links.allowed_for_order(order_links.IMG, o)
+            if mine is not None:
+                allowed = mine if allowed is None else allowed & mine
+            line = (f"Uputnica {o.get('number')} · {order_links.SOURCES[order_links.IMG]} · "
+                    + (order_links.WHAT_ALLOWED.get(mine, "") if mine else "protokol po izboru patologa")
+                    + " · povezuje se pri čuvanju") + (f"\n{line}" if line else "")
         model = self.f_protocol.model()
         for i in range(model.rowCount()):
             it = model.item(i)
@@ -2131,6 +2206,7 @@ class MainWindow(QMainWindow):
         if self.case_id is not None and cid != self.case_id and not self._leave_ok():
             return                                     # v0.63: photos to give to cases first
         self._drop_lock()
+        self.from_order = None
         live_ui.case_opened(self)
         same_case = cid == self.case_id
         if not same_case:
