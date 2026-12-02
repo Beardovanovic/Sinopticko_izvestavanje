@@ -381,13 +381,39 @@ def test_preprocess_and_missing_model(tmp_path):
     assert OC.open_image(tmp_path / "nema.jpg") is None and OC.open_image(tmp_path / "a.heic") is None
 
 
-@pytest.mark.skipif(not OC.model_path().is_file(), reason="DINOv2 model is not on this PC")
-def test_real_model_gives_unit_vectors(tmp_path):
+def test_embedder_takes_the_cls_token_and_skips_unreadable_photos(tmp_path, monkeypatch):
+    """No test is skipped in CI, so the session is a stand-in shaped like DINOv2's (last_hidden_state only);
+    on a PC that has the real file it is checked as well."""
     from PIL import Image
     p = tmp_path / "a.jpg"
     Image.new("RGB", (1200, 800), (180, 80, 70)).save(p)
-    v = OC.Embedder().embed_files([p, tmp_path / "nema.jpg"])
-    assert v[0].shape == (OC.EMBED_DIM,) and abs(float(np.linalg.norm(v[0])) - 1) < 1e-4 and v[1] is None
+    if OC.model_path().is_file():
+        real = OC.Embedder().embed_files([p, tmp_path / "nema.jpg"])
+        assert real[0].shape == (OC.EMBED_DIM,) and abs(float(np.linalg.norm(real[0])) - 1) < 1e-4
+        assert real[1] is None
+    import onnxruntime as ort
+    seen = {}
+
+    class Session:
+        def __init__(self, path, opts=None, providers=None):
+            seen["path"] = path
+
+        def get_inputs(self):
+            class I:
+                name = "pixel_values"
+            return [I()]
+
+        def run(self, _names, feed):
+            x = feed["pixel_values"]
+            seen["shape"] = x.shape
+            out = np.zeros((x.shape[0], 257, OC.EMBED_DIM), dtype=np.float32)
+            out[:, 0, 0] = 3.0                                     # the CLS token
+            out[:, 1:, 1] = 9.0                                    # patch tokens must not count
+            return [out]
+    monkeypatch.setattr(ort, "InferenceSession", Session)
+    v = OC.Embedder(tmp_path / "m.onnx").embed_files([p, tmp_path / "nema.jpg", p])
+    assert seen["shape"] == (2, 3, 224, 224) and seen["path"] == str(tmp_path / "m.onnx")
+    assert v[1] is None and np.allclose(v[0], np.eye(OC.EMBED_DIM)[0]) and np.allclose(v[2], v[0])
 
 
 def test_download_tool_points_at_the_pinned_file(tmp_path, monkeypatch):
