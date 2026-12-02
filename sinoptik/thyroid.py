@@ -1,0 +1,1164 @@
+"""Nuklearna medicina: ultrasound of the thyroid with EU-TIRADS and ACR TI-RADS (no Qt here, tested on its own).
+
+Bojan, 2 Dec 2026: "Add a workplace Nuklearna medicina and make EU-TIRADS and ACR-TIRADS forms like you did for
+BIRADS with graphical options and descriptions and recommendations". Design: /mnt/project-files/nuklearna-medicina/
+ulazi.md (accepted by the coordinator the same evening). This module is the first part (NM-1): the form, the
+calculation and the store. The window, the order to the laboratory and the link to the Bethesda thyroid cytology
+come in later parts.
+
+- One report is one examination of the whole thyroid (both lobes and the isthmus), with any number of nodules and
+  cervical lymph nodes. Every field has its own comment, as in the BI-RADS form (imaging.py).
+- One set of ticks per nodule feeds both systems. ACR TI-RADS points and level and the EU-TIRADS category are
+  calculated; the doctor confirms them, and changes one only with a written reason (both values stay in the log).
+- Sources: Russ et al., Eur Thyroid J 2017;6:225-237 (EU17: categories, high-risk features, FNA above 20/15/10 mm);
+  Durante et al., Eur Thyroid J 2023;12:e230067 (ETA23: follow-up of nodules not punctured, doubtful high-risk
+  features -> 4, FNA regardless of category with a suspicious lymph node or extrathyroidal extension);
+  Tessler et al., J Am Coll Radiol 2017;14:587-595 (ACR17: points, TR1-TR5, FNA and follow-up at 25/15/10 and
+  15/10/5 mm, at most two nodules punctured and four followed, growth); Leenhardt et al., Eur Thyroid J
+  2013;2:147-159 (ETA13: lymph node normal / indeterminate / suspicious).
+- Bojan, 2 Dec 20:41 Belgrade: "Don't add ROM and don't add MKB codes" – no malignancy-risk percentage and no
+  diagnosis code anywhere in the form, the recommendations or the report.
+
+The reports live in the shared database in the tables nm_reports and nm_log, made when first needed (like the
+imaging centre), so no schema version is needed. Privacy (v0.32): only the hospital patient ID, never a name.
+All lengths in mm (v0.57).
+
+Option values are stored as stable ids (labels may still be reworded): see Opt, label_of() and id_of().
+
+Stable API:
+    NmStore(conn): list(search, limit) / get(id) / of_patient(pid) / save(report, user) / finalize(report, user)
+                   / reopen(id, user, reason) / log(id) / stamp()
+    blank(...) / new_nodule(n) / new_node(n) / nodules_from(previous, n0)
+    acr_points(values) / acr_level(total) / eu_category(values) / node_class(values) / growth(prev, now)
+    taller_suggestion(size) / volume_ml(dims) / recommend_eu(...) / recommend_acr(...) / acr_selection(report)
+    evaluate(report) / missing(report) / report_text(report, names)
+"""
+from __future__ import annotations
+
+import json
+import math
+import re
+from dataclasses import dataclass
+from datetime import date, datetime, timedelta
+from html import escape
+
+from .imaging import PATIENT_ID_RULE, ImagingError, date_label, number, valid_patient_id  # noqa: F401
+from .imaging import patient_id as _patient_id
+
+EDITION_EU = "EU-TIRADS (ETA 2017)"
+EDITION_ACR = "ACR TI-RADS (2017)"
+TITLE = "Nuklearna medicina"
+
+# permissions (auth.PERMISSIONS gets them with the window, part NM-2)
+PERM_EDIT, PERM_REOPEN, PERM_REOPEN_OWN = "nm_report", "nm_reopen", "nm_reopen_own"
+REOPEN_DAYS = 3
+
+SYSTEMS = {"both": "EU-TIRADS i ACR TI-RADS", "eu": "EU-TIRADS", "acr": "ACR TI-RADS"}
+
+
+class ThyroidError(Exception):
+    pass
+
+
+class ConflictError(ThyroidError):
+    """Someone saved the report since it was opened."""
+
+
+def patient_id(text) -> str:
+    """The hospital patient ID, 1 to 999999 (the same rule as pathology and the imaging centre)."""
+    try:
+        return _patient_id(text)
+    except ImagingError as e:
+        raise ThyroidError(str(e)) from None
+
+
+# ------------------------------------------------------------------------------------------------ fields
+@dataclass(frozen=True)
+class Opt:
+    id: str
+    label: str
+    acr: int | None = None        # ACR TI-RADS points of the option (None: not scored)
+
+
+@dataclass(frozen=True)
+class TField:
+    key: str
+    label: str
+    kind: str                     # radio | check | combo | text | mm | mm3 | num
+    options: tuple = ()           # Opt
+    hint: str = ""                # the short description under the label (definition from the sources)
+
+
+def _o(*rows) -> tuple:
+    return tuple(Opt(*r) for r in rows)
+
+
+# ---------------------------------------------------------------- the nodule: scored features (ACR17 Fig. 1)
+COMPOSITION = TField("composition", "Sastav", "radio", _o(
+    ("pure_cyst", "Čista (anehogena) cista", 0),
+    ("almost_cystic", "Skoro potpuno cističan", 0),
+    ("spongiform_entire", "Spongiforman – ceo čvor", 0),
+    ("spongiform_mostly", "Spongiforman – pretežno (> 50 %)", 0),
+    ("mixed_solid", "Mešovit, pretežno solidan", 1),
+    ("mixed_cystic", "Mešovit, pretežno cističan", 1),
+    ("solid", "Solidan ili skoro potpuno solidan", 2),
+    ("undetermined", "Ne može se odrediti (kalcifikacija)", 2)),
+    "Spongiforman: sitni cistični prostori u > 50 % čvora (ACR) ili u celom čvoru (EU-TIRADS 2).")
+ECHOGENICITY = TField("echogenicity", "Ehogenost (najtamniji deo solidne komponente)", "radio", _o(
+    ("anechoic", "Anehogen", 0),
+    ("hyperechoic", "Hiperehogen", 1),
+    ("isoechoic", "Izoehogen", 1),
+    ("mild_hypo", "Blago hipoehogen", 2),
+    ("marked_hypo", "Izrazito hipoehogen (tamniji od pretiroidnih mišića)", 3),
+    ("undetermined", "Ne može se odrediti", 1)),
+    "U odnosu na okolni parenhim; izrazito hipoehogen = tamniji od pretiroidnih mišića.")
+SHAPE = TField("shape", "Oblik", "radio", _o(
+    ("oval", "Ovalan, širi nego viši", 0),
+    ("round", "Okrugao", 0),
+    ("taller", "Viši nego širi", 3),
+    ("irregular", "Nepravilan", 0)),
+    "Viši nego širi: anteroposteriorni promer veći od transverzalnog, na poprečnom preseku.")
+MARGIN = TField("margin", "Ivica", "radio", _o(
+    ("smooth", "Glatka", 0),
+    ("ill_defined", "Nejasna (loše ograničena)", 0),
+    ("lobulated", "Režnjevita (mikrolobulirana)", 2),
+    ("irregular", "Nepravilna (spikulisana, uglasta)", 2),
+    ("ete", "Ekstratireoidno širenje", 3),
+    ("undetermined", "Ne može se odrediti", 0)),
+    "Nejasna ivica ne menja kategoriju; režnjevita i nepravilna su obeležja visokog rizika.")
+FOCI = TField("foci", "Ehogeni fokusi (sve što postoji)", "check", _o(
+    ("none", "Bez", 0),
+    ("comet", "Veliki artefakti repa komete", 0),
+    ("macro", "Makrokalcifikacije", 1),
+    ("rim", "Periferne (rubne) kalcifikacije", 2),
+    ("punctate", "Tačkasti ehogeni fokusi (mikrokalcifikacije)", 3)),
+    "Veliki rep komete (> 1 mm, u cističnom delu) govori za benignu promenu.")
+SCORED = (COMPOSITION, ECHOGENICITY, SHAPE, MARGIN, FOCI)
+
+# ---------------------------------------------------------------- the nodule: place, size and what is not scored
+LOBES = _o(("right", "Desni režanj"), ("left", "Levi režanj"), ("isthmus", "Istmus"))
+THIRDS = _o(("upper", "Gornja trećina"), ("middle", "Srednja trećina"), ("lower", "Donja trećina"))
+CHANGE = _o(("new", "Novo"), ("larger", "Povećan"), ("stable", "Stabilan"), ("smaller", "Smanjen"),
+            ("not_compared", "Nije poređeno"))
+NODULE_PLACE = (
+    TField("lobe", "Režanj", "radio", LOBES),
+    TField("third", "Trećina režnja", "radio", THIRDS),
+    TField("position", "Položaj (po potrebi)", "check", _o(("medial", "Medijalno"), ("lateral", "Lateralno"),
+                                                         ("anterior", "Prednje"), ("posterior", "Zadnje"))),
+    TField("size_mm", "Veličina: transverzalni × AP × longitudinalni", "mm3", hint="Sa halom, ako postoji (ACR)."),
+)
+NODULE_OTHER = (
+    TField("hr_uncertain", "Obeležje visokog rizika nije sigurno", "check",
+           _o(("yes", "Da – u nedoumici kategorija EU-TIRADS 4 (ETA 2023)"))),
+    TField("echotexture", "Ehostruktura", "radio", _o(("homogeneous", "Homogena"), ("heterogeneous", "Heterogena"))),
+    TField("halo", "Halo", "radio", _o(("none", "Bez haloa"), ("thin", "Tanak halo"), ("thick", "Debeo halo"),
+                                       ("incomplete", "Nepotpun halo"))),
+    TField("vascularity", "Vaskularizacija", "radio", _o(
+        ("type1", "Tip I – bez protoka"), ("type2", "Tip II – perinodularni i/ili slab intranodularni"),
+        ("type3", "Tip III – izražen intranodularni"), ("not_done", "Doppler nije rađen"))),
+    TField("elasticity", "Elastografija", "radio", _o(("soft", "Meko"), ("intermediate", "Srednje"), ("hard", "Tvrdo"),
+                                                      ("not_done", "Nije rađena"))),
+    TField("scintigraphy", "Scintigrafija", "radio", _o(("hot", "Topao (vruć) čvor"), ("cold", "Hladan čvor"),
+                                                        ("indeterminate", "Neodređeno"), ("not_done", "Nije rađena"))),
+    TField("trachea", "Naleže na traheju ili traheoezofagealni žleb", "radio", _o(("no", "Ne"), ("yes", "Da"))),
+    TField("change", "Promena u odnosu na prethodni", "radio", CHANGE),
+    TField("prev_size_mm", "Prethodna veličina", "mm3"),
+    TField("prev_date", "Datum prethodnog pregleda", "text"),
+)
+NODULE_FIELDS = NODULE_PLACE + SCORED + NODULE_OTHER
+
+# ---------------------------------------------------------------- cervical lymph nodes (ETA13, ETA23, ACR17)
+LEVELS = _o(("I", "Nivo I (submentalni / submandibularni)"), ("II", "Nivo II (gornji jugularni)"),
+            ("III", "Nivo III (srednji jugularni)"), ("IV", "Nivo IV (donji jugularni)"),
+            ("V", "Nivo V (zadnji trougao)"), ("VI", "Nivo VI (centralni prostor)"))
+NODE_FEATURES = TField("node_features", "Izgled limfnog čvora", "check", _o(
+    ("hilum", "Očuvan masni hilus"), ("no_hilum", "Odsutan hilus"), ("round", "Okrugao oblik (D/K < 2)"),
+    ("micro", "Mikrokalcifikacije"), ("cystic", "Delimično cističan izgled"),
+    ("peripheral", "Periferna ili difuzno pojačana vaskularizacija"),
+    ("thyroid_like", "Hiperehogeno tkivo nalik tiroidnom"), ("central", "Pojačana centralna vaskularizacija")))
+NODE_CLASSES = {"normal": "Normalan", "indeterminate": "Neodređen", "suspicious": "Suspektan"}
+NODE_FIELDS = (
+    TField("level", "Nivo", "radio", LEVELS),
+    TField("side", "Strana", "radio", _o(("right", "Desno"), ("left", "Levo"), ("central", "Centralno"))),
+    TField("size_mm", "Veličina (tri promera)", "mm3"),
+    NODE_FEATURES,
+    TField("node_class", "Procena limfnog čvora", "radio",
+           tuple(Opt(k, v) for k, v in NODE_CLASSES.items())),
+)
+
+# ---------------------------------------------------------------- the whole examination
+INDICATION = (
+    TField("indication", "Indikacija", "combo", _o(
+        ("palpable", "Palpabilan čvor"), ("incidental", "Slučajno otkriven čvor (drugi pregled)"),
+        ("follow_up", "Kontrola poznatog čvora"), ("goitre", "Uvećana štitasta žlezda / struma"),
+        ("function", "Poremećaj funkcije štitaste žlezde"), ("treatment", "Pre ili posle lečenja"),
+        ("other", "Drugo (navesti)"))),
+    TField("history", "Anamneza", "check", _o(
+        ("family", "Karcinom štitaste žlezde u porodici"), ("irradiation", "Zračenje vrata u detinjstvu"),
+        ("surgery", "Ranija operacija štitaste žlezde ili vrata"), ("prior_fna", "Raniji nalaz punkcije"))),
+    TField("clinical", "Klinički podaci", "text"),
+)
+COMPARISON = (
+    TField("cmp", "Poređenje s prethodnim pregledom", "radio", _o(
+        ("none", "Nema prethodnih pregleda"), ("compared", "Upoređeno s prethodnim"),
+        ("unavailable", "Prethodni nalazi traženi, nisu dostupni"))),
+    TField("cmp_date", "Datum i mesto prethodnog pregleda", "text"),
+)
+TECHNIQUE = (
+    TField("device", "Aparat i sonda", "text"),
+    TField("limits", "Otežavajuće okolnosti pregleda", "text"),
+)
+GLAND = (
+    TField("lobe_r_mm", "Desni režanj: transverzalni × AP × longitudinalni", "mm3"),
+    TField("lobe_l_mm", "Levi režanj: transverzalni × AP × longitudinalni", "mm3"),
+    TField("isthmus_mm", "Istmus (AP debljina)", "mm"),
+    TField("gland_echo", "Ehogenost parenhima", "radio", _o(("normal", "Normalna"), ("hypo", "Snižena"),
+                                                           ("heterogeneous", "Heterogena"))),
+    TField("gland_vasc", "Vaskularizacija parenhima", "radio", _o(
+        ("normal", "Normalna"), ("increased", "Pojačana"), ("decreased", "Snižena"), ("not_done", "Nije rađeno"))),
+    TField("retrosternal", "Retrosternalno širenje", "radio", _o(("no", "Ne"), ("yes", "Da"))),
+    TField("trachea_dev", "Devijacija traheje", "radio", _o(("no", "Ne"), ("yes", "Da"))),
+)
+CONCLUSION = (
+    TField("conclusion", "Zaključak", "text"),
+)
+SECTIONS = (("indication", "1. Indikacija", INDICATION), ("comparison", "2. Poređenje", COMPARISON),
+            ("technique", "3. Tehnika", TECHNIQUE), ("gland", "4. Štitasta žlezda", GLAND),
+            ("conclusion", "7. Zaključak", CONCLUSION))
+
+ALL_FIELDS = {f.key: f for _k, _t, fs in SECTIONS for f in fs}
+NODULE_BY_KEY = {f.key: f for f in NODULE_FIELDS}
+NODE_BY_KEY = {f.key: f for f in NODE_FIELDS}
+
+
+def label_of(field: TField, value) -> str:
+    """The label of an option id ('' for nothing); a check field gives its labels joined with ', '."""
+    by = {o.id: o.label for o in field.options}
+    if isinstance(value, (list, tuple)):
+        return ", ".join(by.get(v, str(v)) for v in value if v)
+    return by.get(value, "" if value in (None, "") else str(value))
+
+
+def id_of(field: TField, label: str) -> str | None:
+    return next((o.id for o in field.options if o.label == label), None)
+
+
+# ------------------------------------------------------------------------------------------------ categories
+EU_LABELS = {1: "Normalan nalaz (bez čvorova)", 2: "Benigan", 3: "Nizak rizik", 4: "Srednji rizik",
+             5: "Visok rizik"}
+ACR_LABELS = {1: "Benigan", 2: "Nije suspektan", 3: "Blago suspektan", 4: "Umereno suspektan",
+              5: "Visoko suspektan"}
+GAP_TEXT = "1 bod – ACR TI-RADS ne navodi nivo: izaberite TR1 ili TR2"
+# colour groups of the badges and markers (theme tokens mk_*, the same groups as BI-RADS)
+_GROUP = {1: "benign", 2: "benign", 3: "probably", 4: "suspicious", 5: "malignant"}
+
+
+def eu_text(cat: int | None) -> str:
+    return f"EU-TIRADS {cat} – {EU_LABELS[cat]}" if cat in EU_LABELS else ""
+
+
+def acr_text(level: int | None) -> str:
+    return f"TR{level} – {ACR_LABELS[level]}" if level in ACR_LABELS else ""
+
+
+def group(cat: int | None) -> str:
+    """The colour group of an EU category or a TR level: benign, probably, suspicious, malignant, none."""
+    return _GROUP.get(cat, "none")
+
+
+# ------------------------------------------------------------------------------------------------ small helpers
+def _filled(v) -> bool:
+    if isinstance(v, (list, tuple)):
+        return any(str(x).strip() for x in v)
+    return v is not None and str(v).strip() != ""
+
+
+def dims(v) -> list[float | None]:
+    """[transverse, AP, longitudinal] in mm from a mm3 value (missing ones None)."""
+    out = [number(x) for x in list(v or [])[:3]]
+    return out + [None] * (3 - len(out))
+
+
+def max_mm(v) -> float | None:
+    d = [x for x in dims(v) if x is not None]
+    return max(d) if d else None
+
+
+def volume_ml(v) -> float | None:
+    """Ellipsoid volume π/6 · a · b · c, from mm to ml (one decimal); None unless all three are given."""
+    a, b, c = dims(v)
+    if None in (a, b, c):
+        return None
+    return round(math.pi / 6 * a * b * c / 1000, 1)
+
+
+def _num(x: float) -> str:
+    return (f"{x:.1f}".rstrip("0").rstrip(".")).replace(".", ",")
+
+
+def size_text(v) -> str:
+    d = [x for x in dims(v) if x is not None]
+    return " × ".join(_num(x) for x in d) + " mm" if d else ""
+
+
+def taller_suggestion(size) -> tuple[bool, float] | None:
+    """(taller than wide, AP/T ratio) from the measurements, or None without both; the doctor confirms the shape."""
+    t, ap, _l = dims(size)
+    if not t or ap is None:
+        return None
+    ratio = round(ap / t, 2)
+    return ratio > 1, ratio
+
+
+def growth(prev, now) -> bool | None:
+    """ACR17 / ETA23: ≥ 20 % in at least two diameters with at least 2 mm more, or the volume ≥ 50 % larger.
+    None when there is not enough to compare."""
+    p, n = dims(prev), dims(now)
+    pairs = [(a, b) for a, b in zip(p, n) if a is not None and b is not None]
+    if len(pairs) < 2:
+        return None
+    grown = sum(1 for a, b in pairs if b - a >= 2 and (a == 0 or (b - a) / a >= 0.2))
+    if grown >= 2:
+        return True
+    vp, vn = volume_ml(prev), volume_ml(now)
+    return bool(vp and vn is not None and vn >= vp * 1.5)
+
+
+# ------------------------------------------------------------------------------------------------ ACR TI-RADS
+def _points(field: TField, value) -> int | None:
+    return next((o.acr for o in field.options if o.id == value), None)
+
+
+def acr_points(values: dict) -> tuple[int | None, dict, list[str]]:
+    """(total, points per group, the groups still missing). A spongiform nodule scores 0 and its other groups are
+    not counted (ACR17: "Do not add further points for other categories")."""
+    v = values or {}
+    comp = v.get("composition")
+    if comp in ("spongiform_entire", "spongiform_mostly"):
+        return 0, {"composition": 0}, []
+    parts: dict = {}
+    gaps = []
+    for f in (COMPOSITION, ECHOGENICITY, SHAPE, MARGIN):
+        p = _points(f, v.get(f.key))
+        if p is None:
+            gaps.append(f.label)
+        else:
+            parts[f.key] = p
+    foci = [x for x in (v.get("foci") or []) if x]
+    if not foci:
+        gaps.append(FOCI.label)
+    else:
+        parts["foci"] = sum(_points(FOCI, x) or 0 for x in dict.fromkeys(foci))
+    if gaps:
+        return None, parts, gaps
+    return sum(parts.values()), parts, []
+
+
+def acr_level(total: int | None) -> int | None:
+    """0 -> TR1, 2 -> TR2, 3 -> TR3, 4-6 -> TR4, 7 or more -> TR5; 1 point has no level in ACR17 (None)."""
+    if total is None or total == 1:
+        return None
+    if total == 0:
+        return 1
+    if total == 2:
+        return 2
+    if total == 3:
+        return 3
+    return 4 if total <= 6 else 5
+
+
+def acr_sum_text(values: dict) -> str:
+    """'ACR TI-RADS: 2 + 3 + 0 + 0 + 0 = 5 boda → TR4 – Umereno suspektan' (the live line of the card)."""
+    total, parts, gaps = acr_points(values)
+    if gaps:
+        return "ACR TI-RADS: nedostaje " + ", ".join(g.lower() for g in gaps)
+    if str((values or {}).get("composition") or "").startswith("spongiform"):
+        sums = "spongiforman, ostale grupe se ne boduju: 0"
+    else:
+        sums = " + ".join(str(parts[k]) for k in ("composition", "echogenicity", "shape", "margin", "foci")) \
+            + f" = {total}"
+    level = acr_level(total)
+    return f"ACR TI-RADS: {sums} {bodova(total)} → " + (acr_text(level) if level else GAP_TEXT)
+
+
+def bodova(n: int | None) -> str:
+    if n is None:
+        return "bodova"
+    if n % 10 == 1 and n % 100 != 11:
+        return "bod"
+    if n % 10 in (2, 3, 4) and n % 100 not in (12, 13, 14):
+        return "boda"
+    return "bodova"
+
+
+# ------------------------------------------------------------------------------------------------ EU-TIRADS
+SOLID = ("solid", "mixed_solid", "undetermined")     # marked hypoechogenicity counts as high risk only here (EU17)
+
+
+def high_risk(values: dict) -> list[str]:
+    """The EU-TIRADS high-risk features of the nodule (EU17 R5): non-oval shape, irregular margins,
+    microcalcifications, marked hypoechogenicity of a solid nodule. Round counts as non-oval (coordinator,
+    2 Dec 2026, literal R5 text)."""
+    v = values or {}
+    out = []
+    if v.get("shape") in ("taller", "irregular", "round"):
+        out.append({"taller": "viši nego širi", "irregular": "nepravilan oblik", "round": "okrugao (nije ovalan)"}
+                   [v["shape"]])
+    if v.get("margin") in ("lobulated", "irregular"):
+        out.append("režnjevita ivica" if v["margin"] == "lobulated" else "nepravilna ivica")
+    if "punctate" in (v.get("foci") or []) and v.get("composition") not in ("pure_cyst", "spongiform_entire"):
+        out.append("mikrokalcifikacije")
+    if v.get("echogenicity") == "marked_hypo" and v.get("composition") in SOLID:
+        out.append("izrazito hipoehogen")
+    return out
+
+
+def eu_category(values: dict) -> tuple[int | None, list[str]]:
+    """(category 2-5 or None, the reasons). None when it cannot be calculated: the reason says what to fill."""
+    v = values or {}
+    hr = high_risk(v)
+    uncertain = "yes" in (v.get("hr_uncertain") or [])
+    if hr:
+        if uncertain:
+            return 4, hr + ["obeležje visokog rizika nije sigurno (ETA 2023)"]
+        return 5, hr
+    comp, echo = v.get("composition"), v.get("echogenicity")
+    if comp in ("pure_cyst", "spongiform_entire"):
+        return 2, ["čista cista" if comp == "pure_cyst" else "ceo čvor spongiforman"]
+    if not _filled(comp) or not _filled(echo):
+        return None, ["upišite sastav i ehogenost"]
+    if echo == "mild_hypo":
+        return 4, ["blago hipoehogen"]
+    if echo == "marked_hypo":
+        return 4, ["izrazito hipoehogen, ali nije solidan"]
+    if echo in ("isoechoic", "hyperechoic"):
+        return 3, ["izoehogen" if echo == "isoechoic" else "hiperehogen"]
+    if echo == "anechoic":
+        return 3, ["anehogen, ali nije čista cista"]
+    return None, ["ehogenost se ne može odrediti: izaberite kategoriju"]
+
+
+def eu_line(values: dict) -> str:
+    cat, why = eu_category(values)
+    return (f"{eu_text(cat)} ({', '.join(why)})" if cat else f"EU-TIRADS: {', '.join(why)}")
+
+
+# ------------------------------------------------------------------------------------------------ lymph nodes
+def node_class(values: dict) -> tuple[str | None, list[str]]:
+    """ETA13: suspicious with microcalcifications, cystic parts, peripheral or diffuse vascularity or thyroid-like
+    tissue; indeterminate without a hilum and with a round shape, a short axis ≥ 8 mm (level II) or ≥ 5 mm (levels
+    III, IV) or central vascularity; normal with the hilum and nothing suspicious. None: the doctor decides."""
+    v = values or {}
+    feats = set(v.get("node_features") or [])
+    names = {o.id: o.label.lower() for o in NODE_FEATURES.options}
+    susp = [names[k] for k in ("micro", "cystic", "peripheral", "thyroid_like") if k in feats]
+    if susp:
+        return "suspicious", susp
+    d = [x for x in dims(v.get("size_mm")) if x is not None]
+    short = min(d) if d else None
+    rnd = "round" in feats or (len(d) >= 2 and short and max(d) / short < 2)
+    if "no_hilum" in feats:
+        why = []
+        if rnd:
+            why.append("okrugao oblik")
+        limit = {"II": 8, "III": 5, "IV": 5}.get(v.get("level"))
+        if short is not None and limit and short >= limit:
+            why.append(f"kratka osa {_num(short)} mm")
+        if "central" in feats:
+            why.append("pojačana centralna vaskularizacija")
+        if why:
+            return "indeterminate", ["odsutan hilus"] + why
+        return None, ["odsutan hilus bez drugih znakova: procenite"]
+    if "hilum" in feats:
+        return "normal", ["očuvan hilus"]
+    return None, ["označite hilus i izgled"]
+
+
+def node_final(node: dict) -> str | None:
+    v = node.get("values") or {}
+    return v.get("node_class") or node_class(v)[0]
+
+
+def suspicious_nodes(report: dict) -> list[dict]:
+    return [x for x in report.get("nodes") or [] if node_final(x) == "suspicious"]
+
+
+# ------------------------------------------------------------------------------------------------ recommendations
+FNA, FOLLOW, NONE, NOTE = "fna", "follow", "none", "note"
+
+
+def _mm(x: float) -> str:
+    return f"{_num(x)} mm"
+
+
+def recommend_eu(values: dict, cat: int | None, nodes_suspicious: bool = False) -> list[tuple[str, str]]:
+    """EU17 + ETA23: [(kind, text)]. FNA above 20 / 15 / 10 mm (strictly greater) for 3 / 4 / 5."""
+    v = values or {}
+    size = max_mm(v.get("size_mm"))
+    out: list[tuple[str, str]] = []
+    if cat is None:
+        return out
+    if v.get("scintigraphy") == "hot":
+        out.append((NONE, "Scintigrafski topao čvor: punkcija se ne radi."))
+    elif cat == 2:
+        out.append((NONE, "Punkcija nije indikovana (osim terapijske, kod kompresivnih tegoba)."))
+        if size is not None:
+            out.append((FOLLOW, "Kontrolni ultrazvuk za 3–5 godina.") if size > 10
+                       else (NONE, "Dalje praćenje nije potrebno."))
+    elif size is None:
+        out.append((NOTE, "Upišite veličinu čvora za preporuku."))
+    else:
+        limit = {3: 20, 4: 15, 5: 10}[cat]
+        if size > limit:
+            out.append((FNA, f"Indikovana punkcija (FNA): čvor je veći od {limit} mm."))
+        elif cat == 3:
+            out.append((FOLLOW, "Kontrolni ultrazvuk za 3–5 godina.") if size > 10
+                       else (NONE, "Dalje praćenje nije potrebno."))
+        elif cat == 4:
+            out.append((FOLLOW, "Kontrolni ultrazvuk za godinu dana."))
+        else:
+            out.append((FOLLOW, "Aktivno praćenje (ultrazvuk na 6–12 meseci) ili punkcija, po dogovoru s pacijentom."))
+            if nodes_suspicious or v.get("margin") == "ete":
+                out.append((FNA, "Punkciju razmotriti: suspektan limfni čvor ili sumnja na ekstratireoidno širenje."))
+    if v.get("scintigraphy") != "hot" and not any(k == FNA for k, _t in out):
+        if v.get("margin") == "ete":
+            out.append((FNA, "Sumnja na ekstratireoidno širenje: punkcija bez obzira na kategoriju."))
+        elif nodes_suspicious:
+            out.append((FNA, "Suspektan limfni čvor: punkcija limfnog čvora i najsuspektnijeg čvora."))
+    return out
+
+
+ACR_FNA = {3: 25, 4: 15, 5: 10}
+ACR_FOLLOW = {3: (15, "Kontrolni ultrazvuk posle 1, 3 i 5 godina."),
+              4: (10, "Kontrolni ultrazvuk posle 1, 2, 3 i 5 godina."),
+              5: (5, "Kontrolni ultrazvuk jednom godišnje, do 5 godina.")}
+
+
+def acr_need(level: int | None, size: float | None) -> str | None:
+    """'fna', 'follow', 'none' by ACR17 (≥ thresholds), None without a level or a size."""
+    if level is None:
+        return None
+    if level in (1, 2):
+        return NONE
+    if size is None:
+        return None
+    if size >= ACR_FNA[level]:
+        return FNA
+    return FOLLOW if size >= ACR_FOLLOW[level][0] else NONE
+
+
+def recommend_acr(values: dict, level: int | None, selection: str | None = None,
+                  nodes_suspicious: bool = False) -> list[tuple[str, str]]:
+    """ACR17: [(kind, text)]. selection from acr_selection(): 'fna_extra' / 'follow_extra' when more than two
+    nodules meet the FNA criteria or more than four the follow-up ones."""
+    v = values or {}
+    size = max_mm(v.get("size_mm"))
+    need = acr_need(level, size)
+    out: list[tuple[str, str]] = []
+    if level is None:
+        return out
+    if need is None:
+        out.append((NOTE, "Upišite veličinu čvora za preporuku."))
+    elif need == NONE:
+        out.append((NONE, "Punkcija nije potrebna." if level in (1, 2) else "Punkcija i praćenje nisu potrebni."))
+    elif need == FNA:
+        if selection == "fna_extra":
+            out.append((NOTE, ("Ispunjava kriterijum za punkciju, ali ACR TI-RADS preporučuje punkciju najviše "
+                               "dva čvora s najviše bodova.")))
+        else:
+            out.append((FNA, f"Indikovana punkcija (FNA): čvor ≥ {ACR_FNA[level]} mm."))
+    else:
+        if selection == "follow_extra":
+            out.append((NOTE, ("Ispunjava kriterijum za praćenje, ali ACR TI-RADS preporučuje praćenje najviše "
+                               "četiri čvora s najviše bodova.")))
+        else:
+            out.append((FOLLOW, ACR_FOLLOW[level][1]))
+        if level == 5 and size is not None and size < 10:
+            out.append((NOTE, "Čvor 5–9 mm: punkcija može biti opravdana (mikrokarcinom)."
+                       + (" Čvor naleže na traheju ili traheoezofagealni žleb." if v.get("trachea") == "yes" else "")))
+    if nodes_suspicious:
+        out.append((FNA, "Suspektan limfni čvor: punkcija limfnog čvora (uz najviše dva čvora po ACR TI-RADS)."))
+    return out
+
+
+def acr_selection(report: dict) -> dict:
+    """{nodule n: 'fna' | 'fna_extra' | 'follow' | 'follow_extra'}: at most two nodules punctured and four followed,
+    those with the most points (ACR17: size is not the first criterion; a tie goes to the larger nodule)."""
+    rows = []
+    for f in report.get("nodules") or []:
+        v = f.get("values") or {}
+        total, _p, _g = acr_points(v)
+        level = acr_final(f)
+        need = acr_need(level, max_mm(v.get("size_mm")))
+        if need in (FNA, FOLLOW):
+            rows.append((need, -(total or 0), -(max_mm(v.get("size_mm")) or 0), f.get("n")))
+    out = {}
+    for need, cap in ((FNA, 2), (FOLLOW, 4)):
+        ranked = sorted(r for r in rows if r[0] == need)
+        for i, r in enumerate(ranked):
+            out[r[3]] = need if i < cap else f"{need}_extra"
+    return out
+
+
+# ------------------------------------------------------------------------------------------------ a report
+def blank(patient: str = "", exam_date: str | None = None, doctor: str = "", systems: str = "both") -> dict:
+    return {"id": None, "patient_id": patient, "exam_date": exam_date or date.today().isoformat(), "doctor": doctor,
+            "status": "draft", "systems": systems, "answers": {}, "comments": {}, "nodules": [], "nodes": [],
+            "no_nodules": False, "report_text": None, "eu_max": None, "acr_max": None, "version": 0}
+
+
+def new_nodule(n: int) -> dict:
+    """final_eu / final_acr: the doctor's category (None = the calculated one); eu_reason / acr_reason: why it was
+    changed; rec: the recommendation lines chosen for the report."""
+    return {"n": n, "values": {}, "comments": {}, "final_eu": None, "final_acr": None, "eu_reason": "",
+            "acr_reason": "", "rec": []}
+
+
+def new_node(n: int) -> dict:
+    return {"n": n, "values": {}, "comments": {}}
+
+
+def renumber(items: list[dict]) -> list[dict]:
+    for i, x in enumerate(items, 1):
+        x["n"] = i
+    return items
+
+
+def nodules_from(previous: dict, exam_date: str | None = None) -> list[dict]:
+    """„Preuzmi čvorove iz prethodnog pregleda”: the same numbers and places; the old size becomes the previous size
+    (for growth); the features, categories and recommendation are described anew."""
+    out = []
+    for f in previous.get("nodules") or []:
+        v = f.get("values") or {}
+        nf = new_nodule(f.get("n") or len(out) + 1)
+        nf["values"] = {k: v[k] for k in ("lobe", "third", "position") if k in v}
+        if _filled(v.get("size_mm")):
+            nf["values"]["prev_size_mm"] = list(v["size_mm"])
+            nf["values"]["prev_date"] = date_label(previous.get("exam_date"))
+        out.append(nf)
+    return renumber(out)
+
+
+def uses(report: dict, system: str) -> bool:
+    return report.get("systems", "both") in ("both", system)
+
+
+def eu_final(f: dict) -> int | None:
+    return f.get("final_eu") or eu_category(f.get("values") or {})[0]
+
+
+def acr_final(f: dict) -> int | None:
+    return f.get("final_acr") or acr_level(acr_points(f.get("values") or {})[0])
+
+
+def evaluate(report: dict) -> dict:
+    """Everything the window shows per nodule: {n: {eu_calc, eu_why, eu, acr_total, acr_parts, acr_calc, acr,
+    rec_eu, rec_acr, growth, taller}} plus 'eu_max', 'acr_max'."""
+    out: dict = {}
+    nodes_bad = bool(suspicious_nodes(report))
+    sel = acr_selection(report)
+    eu_max = acr_max = None
+    for f in report.get("nodules") or []:
+        v = f.get("values") or {}
+        ec, why = eu_category(v)
+        total, parts, _g = acr_points(v)
+        ac = acr_level(total)
+        e, a = eu_final(f), acr_final(f)
+        out[f.get("n")] = {
+            "eu_calc": ec, "eu_why": why, "eu": e, "acr_total": total, "acr_parts": parts, "acr_calc": ac, "acr": a,
+            "rec_eu": recommend_eu(v, e, nodes_bad) if uses(report, "eu") else [],
+            "rec_acr": recommend_acr(v, a, sel.get(f.get("n")), nodes_bad) if uses(report, "acr") else [],
+            "growth": growth(v.get("prev_size_mm"), v.get("size_mm")), "taller": taller_suggestion(v.get("size_mm"))}
+        if uses(report, "eu") and e and (eu_max is None or e > eu_max):
+            eu_max = e
+        if uses(report, "acr") and a and (acr_max is None or a > acr_max):
+            acr_max = a
+    if uses(report, "eu") and report.get("no_nodules") and not report.get("nodules"):
+        eu_max = 1
+    out["eu_max"], out["acr_max"] = eu_max, acr_max
+    return out
+
+
+def default_rec(report: dict, n: int) -> list[str]:
+    """The recommendation lines pre-ticked for nodule n (the doctor keeps, removes or adds)."""
+    ev = evaluate(report).get(n) or {}
+    lines = []
+    for sys_name, recs in (("EU-TIRADS", ev.get("rec_eu") or []), ("ACR TI-RADS", ev.get("rec_acr") or [])):
+        for kind, text in recs:
+            if kind != NOTE or "mikrokarcinom" in text:
+                lines.append(f"{sys_name}: {text}")
+    return lines
+
+
+def missing(report: dict) -> list[tuple[str, str]]:
+    """What must be filled before signing: (key or 'n<n>.<key>' / 'l<n>.<key>', text)."""
+    out = []
+    a = report.get("answers") or {}
+    if not valid_patient_id(report.get("patient_id")):
+        out.append(("patient_id", "ID pacijenta (broj od 1 do 999999)"))
+    try:
+        date.fromisoformat(report.get("exam_date") or "")
+    except ValueError:
+        out.append(("exam_date", "Datum pregleda"))
+    if report.get("systems", "both") not in SYSTEMS:
+        out.append(("systems", "Sistem u izveštaju"))
+    if not _filled(a.get("indication")):
+        out.append(("indication", "Indikacija"))
+    if not _filled(a.get("cmp")):
+        out.append(("cmp", "Poređenje s prethodnim pregledom"))
+    nodules = report.get("nodules") or []
+    if not nodules and not report.get("no_nodules"):
+        out.append(("nodules", "Čvorovi: dodajte čvor ili označite „Bez čvorova”"))
+    for f in nodules:
+        v, n = f.get("values") or {}, f.get("n")
+        if not _filled(v.get("lobe")):
+            out.append((f"n{n}.lobe", f"Čvor {n}: režanj"))
+        elif v["lobe"] != "isthmus" and not _filled(v.get("third")):
+            out.append((f"n{n}.third", f"Čvor {n}: trećina režnja"))
+        if None in dims(v.get("size_mm")):
+            out.append((f"n{n}.size_mm", f"Čvor {n}: tri promera u mm"))
+        for fld in SCORED:
+            if not _filled(v.get(fld.key)):
+                out.append((f"n{n}.{fld.key}", f"Čvor {n}: {fld.label.split(' (')[0].lower()}"))
+        if "none" in (v.get("foci") or []) and len([x for x in v.get("foci") or [] if x]) > 1:
+            out.append((f"n{n}.foci", f"Čvor {n}: „Bez” ehogenih fokusa ne ide uz druge fokuse"))
+        if uses(report, "eu"):
+            calc = eu_category(v)[0]
+            fin = eu_final(f)
+            if fin is None:
+                out.append((f"n{n}.final_eu", f"Čvor {n}: kategorija EU-TIRADS"))
+            elif f.get("final_eu") and calc is not None and f["final_eu"] != calc \
+                    and not (f.get("eu_reason") or "").strip():
+                out.append((f"n{n}.eu_reason", f"Čvor {n}: razlog promene EU-TIRADS {calc} u {f['final_eu']}"))
+        if uses(report, "acr"):
+            total = acr_points(v)[0]
+            calc = acr_level(total)
+            fin = acr_final(f)
+            if fin is None:
+                out.append((f"n{n}.final_acr", f"Čvor {n}: " + (GAP_TEXT if total == 1 else "nivo ACR TI-RADS")))
+            elif total == 1 and fin not in (1, 2):
+                out.append((f"n{n}.final_acr", f"Čvor {n}: {GAP_TEXT}"))
+            elif f.get("final_acr") and calc is not None and f["final_acr"] != calc \
+                    and not (f.get("acr_reason") or "").strip():
+                out.append((f"n{n}.acr_reason", f"Čvor {n}: razlog promene TR{calc} u TR{f['final_acr']}"))
+        if not _filled(f.get("rec")):
+            out.append((f"n{n}.rec", f"Čvor {n}: preporuka"))
+    for x in report.get("nodes") or []:
+        v, n = x.get("values") or {}, x.get("n")
+        if not _filled(v.get("level")):
+            out.append((f"l{n}.level", f"Limfni čvor {n}: nivo"))
+        if node_final(x) is None:
+            out.append((f"l{n}.node_class", f"Limfni čvor {n}: procena (normalan, neodređen, suspektan)"))
+    return out
+
+
+# ------------------------------------------------------------------------------------------------ the report text
+def _lc(s: str) -> str:
+    s = str(s or "")
+    return s[0].lower() + s[1:] if len(s) > 1 and s[0].isupper() and s[1].islower() else s
+
+
+def _with_comment(text: str, comment: str | None) -> str:
+    c = (comment or "").strip()
+    if not c:
+        return text
+    return f"{text} ({c})" if text else f"({c})"
+
+
+def _val(field: TField, v) -> str:
+    if field.kind in ("radio", "check", "combo"):
+        return _lc(label_of(field, v)) if field.kind != "check" else \
+            ", ".join(_lc(label_of(field, x)) for x in (v or []) if x)
+    if field.kind == "mm3":
+        return size_text(v)
+    if field.kind == "mm":
+        return f"{_num(number(v))} mm" if number(v) is not None else ""
+    return str(v or "").strip()
+
+
+def _pairs(fields, values: dict, comments: dict, skip=(), bare=()) -> list[str]:
+    """'label: value (comment)' per filled field; the fields in bare give only the value (the line names them)."""
+    out = []
+    for f in fields:
+        if f.key in skip:
+            continue
+        val, com = _val(f, values.get(f.key)), comments.get(f.key)
+        if val or (com or "").strip():
+            text = _with_comment(val, com)
+            out.append(text if f.key in bare else f"{_lc(f.label.split(':')[0].split(' (')[0])}: {text}")
+    return out
+
+
+def place_text(v: dict) -> str:
+    lobe = label_of(NODULE_PLACE[0], v.get("lobe"))
+    parts = [lobe] if lobe else []
+    if v.get("lobe") != "isthmus" and _filled(v.get("third")):
+        parts.append(_lc(label_of(NODULE_PLACE[1], v["third"])))
+    if _filled(v.get("position")):
+        parts.append(_lc(label_of(NODULE_PLACE[2], v["position"])))
+    return ", ".join(parts)
+
+
+def nodule_text(report: dict, f: dict, ev: dict | None = None) -> list[str]:
+    """„Čvor 1 – desni režanj, donja trećina: 18 × 12 × 10 mm (1,1 ml). Solidan …” and its categories."""
+    v, c = f.get("values") or {}, f.get("comments") or {}
+    ev = ev if ev is not None else evaluate(report).get(f.get("n"), {})
+    head = f"Čvor {f.get('n')} – {_with_comment(place_text(v), c.get('lobe'))}"
+    size = size_text(v.get("size_mm"))
+    if size:
+        vol = volume_ml(v.get("size_mm"))
+        head += f": {_with_comment(size + (f' ({_num(vol)} ml)' if vol is not None else ''), c.get('size_mm'))}"
+    feats = [f"{_lc(fl.label.split(' (')[0])}: {_with_comment(_val(fl, v.get(fl.key)), c.get(fl.key))}"
+             for fl in SCORED if _filled(v.get(fl.key))]
+    lines = [head + "."]
+    if feats:
+        text = "; ".join(x for x in feats if x)
+        lines.append(text[0].upper() + text[1:] + ".")
+    other = _pairs(NODULE_OTHER, v, c, skip=("hr_uncertain", "prev_size_mm", "prev_date"))
+    if _filled(v.get("prev_size_mm")):
+        prev = size_text(v["prev_size_mm"])
+        g = ev.get("growth")
+        other.append(f"prethodno {prev}" + (f" ({v['prev_date']})" if _filled(v.get("prev_date")) else "")
+                     + ("; značajan rast" if g else ""))
+    if other:
+        text = "; ".join(other)
+        lines.append(text[0].upper() + text[1:] + ".")
+    if uses(report, "eu") and ev.get("eu"):
+        t = f"  {eu_text(ev['eu'])}"
+        if f.get("final_eu") and ev.get("eu_calc") and f["final_eu"] != ev["eu_calc"]:
+            t += f" (izračunato EU-TIRADS {ev['eu_calc']}; promenjeno: {(f.get('eu_reason') or '').strip()})"
+        elif ev.get("eu_why"):
+            t += f" ({', '.join(ev['eu_why'])})"
+        lines.append(t + ".")
+    if uses(report, "acr") and ev.get("acr"):
+        t = f"  ACR TI-RADS {acr_text(ev['acr'])}"
+        total, parts = ev.get("acr_total"), ev.get("acr_parts") or {}
+        if total is not None:
+            if str(v.get("composition") or "").startswith("spongiform"):
+                t += " (spongiforman: 0 bodova)"
+            else:
+                t += " (" + " + ".join(str(parts[k]) for k in ("composition", "echogenicity", "shape", "margin",
+                                                               "foci")) + f" = {total} {bodova(total)})"
+        if f.get("final_acr") and ev.get("acr_calc") and f["final_acr"] != ev["acr_calc"]:
+            t += f"; izračunato TR{ev['acr_calc']}, promenjeno: {(f.get('acr_reason') or '').strip()}"
+        lines.append(t + ".")
+    if _filled(f.get("rec")):
+        lines.append("  Preporuka: " + " ".join(r.strip().rstrip(".") + "." for r in f["rec"] if r.strip()))
+    return lines
+
+
+def node_text(x: dict) -> str:
+    v, c = x.get("values") or {}, x.get("comments") or {}
+    lvl = next((o.label for o in LEVELS if o.id == v.get("level")), "")
+    side = {"right": "desno", "left": "levo", "central": "centralno"}.get(v.get("side"), "")
+    parts = [p for p in (lvl, side) if p]
+    text = f"Limfni čvor {x.get('n')} – {_with_comment(', '.join(parts), c.get('level'))}"
+    size = size_text(v.get("size_mm"))
+    if size:
+        text += f": {_with_comment(size, c.get('size_mm'))}"
+    feats = _val(NODE_FEATURES, v.get("node_features"))
+    if feats or (c.get("node_features") or "").strip():
+        text += f"; {_with_comment(feats, c.get('node_features'))}"
+    cls = node_final(x)
+    if cls:
+        text += f". {_with_comment(NODE_CLASSES[cls], c.get('node_class'))}"
+    return text + "."
+
+
+def heading(report: dict) -> str:
+    return f"ULTRAZVUK ŠTITASTE ŽLEZDE – {SYSTEMS.get(report.get('systems', 'both'), '')}".rstrip(" –")
+
+
+def _gland_lines(a: dict, c: dict) -> list[str]:
+    out = []
+    lobes = []
+    for key, name in (("lobe_r_mm", "desni režanj"), ("lobe_l_mm", "levi režanj")):
+        s = size_text(a.get(key))
+        if s:
+            vol = volume_ml(a.get(key))
+            lobes.append(_with_comment(f"{name} {s}" + (f" ({_num(vol)} ml)" if vol is not None else ""), c.get(key)))
+    vols = [volume_ml(a.get(k)) for k in ("lobe_r_mm", "lobe_l_mm")]
+    if lobes:
+        text = ", ".join(lobes)
+        if None not in vols:
+            text += f"; ukupno {_num(round(sum(vols), 1))} ml"
+        out.append(text[0].upper() + text[1:] + ".")
+    rest = _pairs(GLAND[2:], a, c)
+    if rest:
+        text = "; ".join(rest)
+        out.append(text[0].upper() + text[1:] + ".")
+    return out
+
+
+def report_text(report: dict, names: dict | None = None) -> str:
+    """The report as plain text (shown, copied, stored at the signature). names: username -> display name.
+    No malignancy-risk percentage and no code (Bojan, 2 Dec 2026)."""
+    names = names or {}
+    a, c = report.get("answers") or {}, report.get("comments") or {}
+    who = report.get("finalized_by") or report.get("doctor") or ""
+    lines = [heading(report),
+             (f"ID pacijenta: {report.get('patient_id') or '—'}      "
+              f"Datum pregleda: {date_label(report.get('exam_date'))}"),
+             f"Lekar: {names.get(who, who) or '—'}", ""]
+    ind = _pairs(INDICATION, a, c, bare=("indication",))
+    if ind:
+        lines.append("Indikacija: " + "; ".join(ind) + ".")
+    cmp = _pairs(COMPARISON, a, c, bare=("cmp",))
+    if cmp:
+        lines.append("Poređenje: " + "; ".join(cmp) + ".")
+    tech = _pairs(TECHNIQUE, a, c)
+    if tech:
+        lines.append("Tehnika: " + "; ".join(tech) + ".")
+    lines += _gland_lines(a, c)
+    lines.append("")
+    ev = evaluate(report)
+    nodules = report.get("nodules") or []
+    if nodules:
+        for f in nodules:
+            lines += nodule_text(report, f, ev.get(f.get("n")))
+    elif report.get("no_nodules"):
+        lines.append("Bez čvorova." + (f" {eu_text(1)}." if uses(report, "eu") else ""))
+    nodes = report.get("nodes") or []
+    if nodes:
+        lines.append("")
+        lines += [node_text(x) for x in nodes]
+    lines.append("")
+    summary = []
+    if uses(report, "eu") and ev.get("eu_max"):
+        summary.append(f"najviša kategorija EU-TIRADS {ev['eu_max']}")
+    if uses(report, "acr") and ev.get("acr_max"):
+        summary.append(f"najviši nivo ACR TI-RADS TR{ev['acr_max']}")
+    concl = _with_comment(str(a.get("conclusion") or "").strip(), c.get("conclusion"))
+    if concl or summary:
+        tail = "; ".join(summary) + "." if summary else ""
+        tail = tail[:1].upper() + tail[1:] if concl else tail
+        text = (concl.rstrip(".") + ". " if concl else "") + tail
+        lines.append("ZAKLJUČAK: " + text[0].upper() + text[1:])
+    text = "\n".join(lines).rstrip() + "\n"
+    if report.get("status") == "final" and report.get("finalized_at"):
+        at = datetime.fromisoformat(report["finalized_at"])
+        text += f"\nElektronski potpisao: {names.get(who, who)}, {at:%d.%m.%Y. %H:%M}\n"
+    return text
+
+
+def report_html(report: dict, names: dict | None = None) -> str:
+    """The page for the printer and the PDF: black on white, like every printed page of the program."""
+    text = report.get("report_text") if report.get("status") == "final" and report.get("report_text") \
+        else report_text(report, names)
+    lines = text.splitlines()
+    title, rest = (lines[0], lines[1:]) if lines else ("", [])
+    draft = "" if report.get("status") == "final" else "<p><b>NACRT – izveštaj nije potpisan</b></p>"
+    body = "".join(f"<p>{escape(x)}</p>" if x.strip() else "<p>&nbsp;</p>" for x in rest)
+    return f"<html><body><p>{escape(TITLE)}</p><h3>{escape(title)}</h3>{draft}{body}</body></html>"
+
+
+# ------------------------------------------------------------------------------------------------ the database
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS nm_reports (
+    id           INTEGER PRIMARY KEY AUTOINCREMENT,
+    patient_id   TEXT NOT NULL,                 -- hospital patient ID, 1-999999 (never a name)
+    exam_date    TEXT NOT NULL,                 -- ISO date of the examination
+    doctor       TEXT,                          -- username of the doctor reporting it
+    status       TEXT NOT NULL DEFAULT 'draft', -- draft | final
+    systems      TEXT NOT NULL DEFAULT 'both',  -- both | eu | acr
+    eu_max       INTEGER,                       -- the highest EU-TIRADS category of the report (1-5)
+    acr_max      INTEGER,                       -- the highest ACR TI-RADS level (1-5 = TR1-TR5)
+    data         TEXT NOT NULL,                 -- JSON: answers, comments, nodules, nodes, no_nodules
+    report_text  TEXT,                          -- the signed text
+    created_by   TEXT, created_at TEXT, updated_by TEXT, updated_at TEXT,
+    finalized_by TEXT, finalized_at TEXT,
+    version      INTEGER NOT NULL DEFAULT 1     -- every save adds one (a save over a newer version is refused)
+);
+CREATE INDEX IF NOT EXISTS nm_reports_patient ON nm_reports (patient_id);
+CREATE INDEX IF NOT EXISTS nm_reports_date ON nm_reports (exam_date);
+CREATE TABLE IF NOT EXISTS nm_log (
+    id        INTEGER PRIMARY KEY AUTOINCREMENT,
+    report_id INTEGER NOT NULL,
+    at        TEXT NOT NULL,
+    user      TEXT,
+    action    TEXT NOT NULL,                    -- created | saved | finalized | reopened
+    reason    TEXT,
+    snapshot  TEXT                              -- the report as it was after the action (JSON)
+);
+CREATE INDEX IF NOT EXISTS nm_log_report ON nm_log (report_id);
+"""
+
+
+def _now() -> str:
+    return datetime.now().replace(microsecond=0).isoformat()
+
+
+def may_edit(user) -> bool:
+    return user is None or user.can(PERM_EDIT)
+
+
+def may_reopen(user, report: dict, now: datetime | None = None) -> bool:
+    """A signed report back to a draft: the administrator always; the doctor who signed it, for REOPEN_DAYS days."""
+    if report.get("status") != "final":
+        return False
+    if user is None or user.can(PERM_REOPEN):
+        return True
+    if not user.can(PERM_REOPEN_OWN) or report.get("finalized_by") != user.username:
+        return False
+    try:
+        limit = datetime.fromisoformat(report.get("finalized_at") or "") + timedelta(days=REOPEN_DAYS)
+    except ValueError:
+        return False
+    return (now or datetime.now()) <= limit
+
+
+def _stamped(report: dict) -> dict:
+    """The nodules with what was calculated at this save (eu_calc, acr_points, acr_calc), so the log keeps the
+    calculated value beside the doctor's own."""
+    ev = evaluate(report)
+    nodules = []
+    for f in renumber(list(report.get("nodules") or [])):
+        e = ev.get(f["n"]) or {}
+        nodules.append(dict(f, eu_calc=e.get("eu_calc"), acr_points=e.get("acr_total"), acr_calc=e.get("acr_calc")))
+    return {"answers": report.get("answers") or {}, "comments": report.get("comments") or {}, "nodules": nodules,
+            "nodes": renumber(list(report.get("nodes") or [])), "no_nodules": bool(report.get("no_nodules"))}
+
+
+class NmStore:
+    def __init__(self, conn):
+        self.conn = conn
+        conn.executescript(SCHEMA)
+
+    # ---------------------------------------------------------------- reading
+    def _row(self, r) -> dict | None:
+        if r is None:
+            return None
+        d = dict(r)
+        try:
+            data = json.loads(d.pop("data") or "{}")
+        except ValueError:
+            data = {}
+        for k in ("answers", "comments"):
+            d[k] = data.get(k) or {}
+        d["nodules"] = data.get("nodules") or []
+        d["nodes"] = data.get("nodes") or []
+        d["no_nodules"] = bool(data.get("no_nodules"))
+        return d
+
+    def get(self, report_id: int) -> dict | None:
+        return self._row(self.conn.execute("SELECT * FROM nm_reports WHERE id=?", (report_id,)).fetchone())
+
+    def list(self, search: str = "", limit: int = 300) -> list[dict]:
+        """The newest examinations first; search = a patient ID (or its start)."""
+        s = re.sub(r"\D", "", search or "")
+        sql = ("SELECT id, patient_id, exam_date, doctor, status, systems, eu_max, acr_max, updated_at "
+               "FROM nm_reports")
+        args: list = []
+        if s:
+            sql += " WHERE patient_id LIKE ?"
+            args.append(f"{int(s)}%" if s.strip("0") else s + "%")
+        sql += " ORDER BY exam_date DESC, id DESC LIMIT ?"
+        args.append(limit)
+        return [dict(r) for r in self.conn.execute(sql, args)]
+
+    def of_patient(self, patient: str) -> list[dict]:
+        rows = self.conn.execute("SELECT * FROM nm_reports WHERE patient_id=? ORDER BY exam_date DESC, id DESC",
+                                 (patient_id(patient),))
+        return [self._row(r) for r in rows]
+
+    def stamp(self) -> tuple:
+        return tuple(self.conn.execute("SELECT COUNT(*), MAX(updated_at), MAX(id) FROM nm_reports").fetchone())
+
+    def log(self, report_id: int) -> list[dict]:
+        return [dict(r) for r in self.conn.execute(
+            "SELECT at, user, action, reason, snapshot FROM nm_log WHERE report_id=? ORDER BY id", (report_id,))]
+
+    # ---------------------------------------------------------------- writing
+    def _log(self, report_id: int, user, action: str, reason: str | None = None) -> None:
+        snap = self.get(report_id)
+        self.conn.execute("INSERT INTO nm_log (report_id, at, user, action, reason, snapshot) VALUES (?,?,?,?,?,?)",
+                          (report_id, _now(), getattr(user, "username", None), action, reason,
+                           json.dumps(snap, ensure_ascii=False, default=str)))
+
+    @staticmethod
+    def _check(report: dict) -> tuple[str, str, str]:
+        pid = patient_id(report.get("patient_id"))
+        try:
+            day = date.fromisoformat(report.get("exam_date") or "").isoformat()
+        except ValueError:
+            raise ThyroidError("Unesite datum pregleda.") from None
+        systems = report.get("systems") or "both"
+        if systems not in SYSTEMS:
+            raise ThyroidError("Izaberite sistem: EU-TIRADS, ACR TI-RADS ili oba.")
+        return pid, day, systems
+
+    def save(self, report: dict, user=None) -> dict:
+        """A draft: new (id None) or over the version that was opened. Returns the stored report."""
+        if not may_edit(user):
+            raise ThyroidError("Nalaz ultrazvuka štitaste žlezde piše lekar nuklearne medicine (ili administrator).")
+        pid, day, systems = self._check(report)
+        data = _stamped(report)
+        ev = evaluate(dict(report, systems=systems))
+        now, who = _now(), getattr(user, "username", None)
+        doctor = report.get("doctor") or who
+        blob = json.dumps(data, ensure_ascii=False)
+        with self.conn:
+            if report.get("id") is None:
+                cur = self.conn.execute(
+                    "INSERT INTO nm_reports (patient_id, exam_date, doctor, status, systems, eu_max, acr_max, data,"
+                    " created_by, created_at, updated_by, updated_at, version)"
+                    " VALUES (?,?,?,'draft',?,?,?,?,?,?,?,?,1)",
+                    (pid, day, doctor, systems, ev["eu_max"], ev["acr_max"], blob, who, now, who, now))
+                rid = cur.lastrowid
+                self._log(rid, user, "created")
+            else:
+                rid = report["id"]
+                old = self.get(rid)
+                if old is None:
+                    raise ThyroidError("Nalaz više ne postoji.")
+                if old["status"] == "final":
+                    raise ConflictError("Nalaz je u međuvremenu potpisan – izmene nisu sačuvane.")
+                if old["version"] != report.get("version"):
+                    raise ConflictError(f"Nalaz je u međuvremenu sačuvao {old.get('updated_by') or 'drugi korisnik'}"
+                                        f" ({old.get('updated_at') or ''}) – vaše izmene nisu sačuvane.")
+                self.conn.execute(
+                    "UPDATE nm_reports SET patient_id=?, exam_date=?, doctor=?, systems=?, eu_max=?, acr_max=?,"
+                    " data=?, updated_by=?, updated_at=?, version=version+1 WHERE id=?",
+                    (pid, day, doctor, systems, ev["eu_max"], ev["acr_max"], blob, who, now, rid))
+                self._log(rid, user, "saved")
+        return self.get(rid)
+
+    def finalize(self, report: dict, user=None, names: dict | None = None) -> dict:
+        """Saves and signs: the report must be complete (missing()); the signer becomes the doctor."""
+        if not may_edit(user):
+            raise ThyroidError("Nalaz potpisuje lekar nuklearne medicine (ili administrator).")
+        gaps = missing(report)
+        if gaps:
+            raise ThyroidError("Nedostaje: " + "; ".join(t for _k, t in gaps[:6]) + ("…" if len(gaps) > 6 else ""))
+        who = getattr(user, "username", None)
+        stored = self.save(dict(report, doctor=who or report.get("doctor")), user)
+        now = _now()
+        stored.update(status="final", finalized_by=who, finalized_at=now)
+        text = report_text(stored, names)
+        with self.conn:
+            cur = self.conn.execute("UPDATE nm_reports SET status='final', finalized_by=?, finalized_at=?,"
+                                    " report_text=?,"
+                                    " updated_by=?, updated_at=?, version=version+1 WHERE id=? AND version=?",
+                                    (who, now, text, who, now, stored["id"], stored["version"]))
+            if cur.rowcount != 1:
+                raise ConflictError("Nalaz je u međuvremenu promenjen – potpis nije sačuvan.")
+            self._log(stored["id"], user, "finalized")
+        return self.get(stored["id"])
+
+    def reopen(self, report_id: int, user=None, reason: str = "") -> dict:
+        """A signed report back to a draft (may_reopen); the signed text stays in nm_log."""
+        r = self.get(report_id)
+        if r is None:
+            raise ThyroidError("Nalaz više ne postoji.")
+        if not may_reopen(user, r):
+            raise ThyroidError(f"Potpisan nalaz menja lekar koji ga je potpisao (do {REOPEN_DAYS} dana) ili "
+                               "administrator.")
+        if not reason.strip():
+            raise ThyroidError("Navedite razlog izmene potpisanog nalaza.")
+        who = getattr(user, "username", None)
+        with self.conn:
+            self.conn.execute("UPDATE nm_reports SET status='draft', finalized_by=NULL, finalized_at=NULL,"
+                              " report_text=NULL, updated_by=?, updated_at=?, version=version+1 WHERE id=?",
+                              (who, _now(), report_id))
+            self._log(report_id, user, "reopened", reason.strip())
+        return self.get(report_id)
