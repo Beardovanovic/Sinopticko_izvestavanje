@@ -40,6 +40,7 @@ from .lab_results import IhcSection, ihc_ready
 from .. import ihc as IHC
 from . import wording as wording_ui
 from . import dictation_learning as dictation_ui
+from . import organ_check as organ_ui
 from . import live as live_ui
 from . import photo_duty
 from .. import workplace
@@ -298,6 +299,8 @@ class MainWindow(QMainWindow):
         smenu.addAction("Poređenje modela za diktiranje…", self.show_dictation_compare)
         smenu.addAction("Predlog teksta (učenje, model)…", lambda: wording_ui.show_settings(self))   # v0.50
         self.a_dict_learning = smenu.addAction("Učenje diktata…", lambda: dictation_ui.show_settings(self))   # v0.51
+        self.a_organ_check = smenu.addAction("Provera organa na fotografijama…",                       # v0.67
+                                             lambda: organ_ui.show_settings(self))
         sbtn = QToolButton(text="Podešavanja ▾")
         sbtn.setMenu(smenu)
         sbtn.setPopupMode(QToolButton.InstantPopup)
@@ -325,7 +328,7 @@ class MainWindow(QMainWindow):
             "print": [self.a_print],
             "lab": [self.a_lab], "lab_board": [self.a_lab_board], "lab_registry": [self.a_lab_registry],
             "settings": [self.a_settings], "users": [self.a_users], "database": [self.a_database, self.a_publish],
-            "dictation_learning": [self.a_dict_learning],
+            "dictation_learning": [self.a_dict_learning], "organ_check": [self.a_organ_check],
             "indexing": [self.a_index], "workplaces": [self.a_workplaces],                  # v0.52
             "scanner_board": [self.a_scanner_board],                                         # v0.62
             "imaging": [self.a_imaging], "imaging_board": [self.a_imaging_board],

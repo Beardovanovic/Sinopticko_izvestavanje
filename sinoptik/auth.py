@@ -128,6 +128,7 @@ UI_OPTIONS = {
     "wording_settings": ("settings",),
     "dictation_train": ("gross",),            # v0.51: „Treniraj…” next to the dictation – everyone who dictates
     "dictation_learning": ("settings",),      # „Učenje diktata…”: recording, schedule, models – administrator only        # learning, MKB-10 list, the model – administrator only (Bojan, 27 Nov)
+    "organ_check": ("settings",),             # v0.67: „Provera organa na fotografijama…” – administrator only
     "report_view": ("edit",),                 # „Prikaz u izveštaju ▾”
     "frozen": ("edit", "gross_only"),         # the „Ex tempore” box (v0.48: the technician marks a new case too)
     "et_second_number": ("edit", "gross_only"),   # „Dodeli broj za redovnu obradu…” – whoever starts a new case
