@@ -264,11 +264,69 @@ def decode_zxing(gray) -> list[str]:
     return [r.text for r in found]
 
 
-def decode_dmtx(gray) -> list[str]:
-    """libdmtx (pylibdmtx), the second reader for DataMatrix only."""
+class _LooseVersion:
+    """Enough of distutils' LooseVersion for pylibdmtx: it only compares libdmtx's version with '0.7.5'."""
+
+    def __init__(self, text):
+        self.parts = tuple(int(p) if p.isdigit() else p for p in re.findall(r"\d+|[a-z]+", str(text).lower()))
+
+    def _key(self, other):
+        other = other if isinstance(other, _LooseVersion) else _LooseVersion(other)
+        return [(0, p) if isinstance(p, int) else (1, p) for p in self.parts], \
+            [(0, p) if isinstance(p, int) else (1, p) for p in other.parts]
+
+    def __lt__(self, other):
+        a, b = self._key(other)
+        return a < b
+
+    def __eq__(self, other):
+        a, b = self._key(other)
+        return a == b
+
+    def __le__(self, other):
+        return self < other or self == other
+
+    def __gt__(self, other):
+        return not self <= other
+
+    def __ge__(self, other):
+        return not self < other
+
+
+def ensure_distutils_version() -> None:
+    """pylibdmtx 0.1.10 imports distutils.version.LooseVersion. distutils left Python in 3.12, and the zip's own
+    Python has no setuptools to stand in for it, so libdmtx was silently off in v0.63.0-v0.65.1 (the zip's check
+    caught it). Put a small distutils.version in place only when the real one is missing."""
+    import sys
+    import types
+    try:
+        from distutils.version import LooseVersion  # noqa: F401
+        return
+    except Exception:
+        pass
+    pkg = types.ModuleType("distutils")
+    pkg.__path__ = []
+    ver = types.ModuleType("distutils.version")
+    ver.LooseVersion = _LooseVersion
+    pkg.version = ver
+    sys.modules["distutils"] = pkg
+    sys.modules["distutils.version"] = ver
+
+
+def load_dmtx():
+    """The pylibdmtx module, or None when it or libdmtx's library is missing."""
+    ensure_distutils_version()
     try:
         from pylibdmtx import pylibdmtx
     except Exception:                                     # not installed, or its library is missing
+        return None
+    return pylibdmtx
+
+
+def decode_dmtx(gray) -> list[str]:
+    """libdmtx (pylibdmtx), the second reader for DataMatrix only."""
+    pylibdmtx = load_dmtx()
+    if pylibdmtx is None:
         return []
     try:
         h, w = gray.shape[:2]
