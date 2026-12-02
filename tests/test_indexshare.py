@@ -196,7 +196,18 @@ def test_slide_index_published_with_manual_assignments(db, tmp_path, monkeypatch
 
 
 # ---------------------------------------------------------------- the indexing loop
+def _folders(db):
+    """v0.66: the folders the schema 20 migration makes from the one setting of v0.65 (sources.py), in memory."""
+    from sinoptik import sources
+    with db.conn:
+        sources.migrate(db.conn)
+    sources.load(db.conn)
+    return {k: (sources.current(k) or [None])[0] for k in sources.KINDS}
+
+
 def test_indexer_loop_photos_and_slides(db, tmp_path, monkeypatch):
+    """v0.66: one pass and one published index per source folder, by the folder's own computer only."""
+    from sinoptik import sources
     from test_slides import _slide
     _pc(monkeypatch, tmp_path, "GROSS")
     photo_root, slide_root = tmp_path / "foto", tmp_path / "skener"
@@ -212,49 +223,69 @@ def test_indexer_loop_photos_and_slides(db, tmp_path, monkeypatch):
     def ocr(jpeg, upside_down=False):
         calls.append(1)
         return answers[jpeg]
-    settings = Settings(**{X.PHOTOS.local_key: True, X.SLIDES.local_key: True})
     log = []
-    ix = X.Indexer(db, settings, log=log.append, ocr_engine=ocr, second=str)   # Tesseract agrees (str)
+    ix = X.Indexer(db, Settings(), log=log.append, ocr_engine=ocr, second=str)   # Tesseract agrees (str)
     done = ix.tick(now=1000.0)
-    assert done["photos"]["changed"] and done["slides"]["changed"] and len(calls) == 2
-    assert done["slides"]["info"]["ocr"] == 2
+    f = {k: sources.current(k)[0] for k in sources.KINDS}       # migrated; this PC upgraded first, so it indexes
+    assert f["photos"].indexer == f["slides"].indexer == "GROSS" and f["photos"].main
+    ph, sl = f"photos-{f['photos'].id}", f"slides-{f['slides'].id}"
+    assert done[ph]["changed"] and done[sl]["changed"] and len(calls) == 2
+    assert done[sl]["info"]["ocr"] == 2
+    folder = X.publish_dir(db)
+    assert {p.name for p in folder.iterdir()} == {f"fotografije-{f['photos'].id}.db",
+                                                  f"fotografije-{f['photos'].id}.json",
+                                                  f"preparati-{f['slides'].id}.db", f"preparati-{f['slides'].id}.json"}
     assert ix.tick(now=1010.0) == {}                                          # not due yet
     # a request from another PC makes a pass at once; nothing new = nothing published again
-    X.request(db, X.REQUEST_KEY.format("photos"))
+    X.request(db, X.REQUEST_KEY.format(ph))
     again = ix.tick(now=1020.0)
-    assert set(again) == {"photos"} and not again["photos"]["changed"]
+    assert set(again) == {ph} and not again[ph]["changed"]
     assert ix.tick(now=1030.0) == {}                                          # each request once
-    # an Administrator on another PC asks for every label to be read again
-    X.request(db, X.REREAD_KEY)
+    # an Administrator on another PC asks for every label of that folder to be read again
+    X.request(db, f"{X.REREAD_KEY}_{f['slides'].id}")
     ix.tick(now=1040.0)
     assert len(calls) == 4 and any("ponovo" in line for line in log)
     # the open program on this PC cannot index at the same time
-    gui = X.IndexLock(X.PHOTOS, "program")
+    gui = X.IndexLock(X.for_folder(f["photos"]), "program")
     assert not gui.acquire() and gui.holder() == "bez prozora"
-    ix.locks["photos"].release()
-    assert gui.acquire() and ix.tick(now=2000.0).get("photos") is None
+    ix.locks[ph].release()
+    assert gui.acquire() and ix.tick(now=2000.0).get(ph) is None
     gui.release()
-    # this PC stops indexing: nothing more from it
-    settings.remove(X.PHOTOS.local_key)
-    settings.remove(X.SLIDES.local_key)
+    # a folder that cannot be reached is skipped and keeps its index
+    monkeypatch.setattr(sources, "reachable", lambda folder, timeout=3.0, now=None: folder.kind != "photos")
+    done = ix.tick(now=2500.0)
+    assert done[ph] == sources.UNREACHABLE and any(sources.UNREACHABLE in line for line in log)
+    assert X.read_stamp(folder, X.for_folder(f["photos"]))["rows"] == 4
+    monkeypatch.undo()
+    _pc(monkeypatch, tmp_path, "GROSS")
+    # the Administrator gives both folders to another computer: nothing more from this one
+    sources.set_indexer(db.conn, f["photos"].id, "STORAGE")
+    sources.set_indexer(db.conn, f["slides"].id, "STORAGE")
     assert ix.tick(now=3000.0) == {}
-    assert not ix.locks["photos"].held
+    assert not ix.locks[ph].held and any("STORAGE" in line for line in log)
 
 
-def test_indexer_does_not_publish_beside_another_pc(db, tmp_path, monkeypatch):
+def test_only_the_folders_computer_publishes(db, tmp_path, monkeypatch):
+    """v0.66: no tick on a second PC and no takeover: the computer the Administrator chose for the folder is the
+    only one that walks it and publishes; another computer only after the Administrator gives it the folder."""
+    from sinoptik import sources
     _pc(monkeypatch, tmp_path, "GROSS")
     root = tmp_path / "foto"
     _photos(root)
     db.set_setting(P.SETTING_KEY, str(root))
-    X.Indexer(db, Settings(**{X.PHOTOS.local_key: True}), log=lambda s: None).tick(now=1.0)
+    X.Indexer(db, Settings(), log=lambda s: None).tick(now=1.0)
+    f = sources.current(sources.PHOTOS)[0]
+    slot = f"photos-{f.id}"
     _pc(monkeypatch, tmp_path, "PATOLOG-2")                                   # ticked by mistake on a 2nd PC
     log = []
     done = X.Indexer(db, Settings(**{X.PHOTOS.local_key: True}), log=log.append).tick(now=1.0)
-    assert "photos" not in done and any("GROSS" in line for line in log)
-    assert X.read_stamp(X.publish_dir(db), X.PHOTOS)["host"] == "GROSS"
-    X.set_takeover(db, X.PHOTOS, "PATOLOG-2")                                 # unless it took over
+    assert slot not in done and any("GROSS" in line for line in log)
+    assert X.read_stamp(X.publish_dir(db), X.for_folder(f))["host"] == "GROSS"
+    X.set_takeover(db, X.PHOTOS, "PATOLOG-2")                                 # an old takeover counts no more
+    assert slot not in X.Indexer(db, Settings(), log=log.append).tick(now=1.0)
+    sources.set_indexer(db.conn, f.id, "PATOLOG-2")                           # the Administrator's choice
     done = X.Indexer(db, Settings(), log=log.append).tick(now=1.0)
-    assert done["photos"]["host"] == "PATOLOG-2"
+    assert done[slot]["host"] == "PATOLOG-2"
 
 
 def test_indexer_stops_on_stop_file_and_new_version(db, tmp_path, monkeypatch):
@@ -288,12 +319,15 @@ def test_main_window_follows_published_index(qapp, db, tmp_path, monkeypatch):
     _slide(slide_root, name, "10741/26\n000001")
     db.set_setting(P.SETTING_KEY, str(photo_root))
     db.set_setting(S.SETTING_KEY, str(slide_root))
-    pub = S.SlideIndex(localindex.connect(localindex.SLIDES), shared=db.conn)
+    f = _folders(db)
+    pub = S.SlideIndex(localindex.connect(localindex.file_name("slides", f["slides"].id)), shared=db.conn,
+                       src=f["slides"].id)
     pub.record_ocr(name, "10741/26", "000001", "")
     pub.conn.close()
-    P.FolderIndex.for_root(str(photo_root)).build()
-    X.publish(db, X.PHOTOS, str(photo_root))
-    X.publish(db, X.SLIDES, str(slide_root))
+    P.FolderIndex.for_folder(f["photos"]).build()
+    X.publish(db, X.for_folder(f["photos"]), str(photo_root))
+    X.publish(db, X.for_folder(f["slides"]), str(slide_root))
+    ph, sl = f"photos-{f['photos'].id}", f"slides-{f['slides'].id}"
 
     _pc(monkeypatch, tmp_path, "PATOLOG-1")
     started = []
@@ -305,23 +339,25 @@ def test_main_window_follows_published_index(qapp, db, tmp_path, monkeypatch):
     sharing.tick()
     sharing._pool.waitForDone(10_000)
     qapp.processEvents()
-    assert sharing.modes == {"photos": X.FOLLOW, "slides": X.FOLLOW}
-    assert sharing.followers["slides"].have and sharing.followers["photos"].have
+    assert sharing.modes == {ph: X.FOLLOW, sl: X.FOLLOW}
+    assert sharing.followers[sl].have and sharing.followers[ph].have
     w.index_slides()
     assert started == []                                                     # labels are not read here
     w.f_case.setText("10741/26")
     w.refresh_photos()
     assert w.slide_panel.view.count() == 1
     assert "GROSS" in w.slide_panel.index_note.text() and not w.slide_panel.index_note.isHidden()
-    assert P.FolderIndex.for_root(w._photo_root()).passive
+    from sinoptik import sources
+    assert P.FolderIndex.for_folder(sources.current("photos")[0]).passive
     w.dirty = False
     sharing.stop()
-    w.slide_index.conn.close()
+    w.slide_index.close()
     w.close()
 
 
 def test_main_window_publishes_and_indexing_window(qapp, db, tmp_path, monkeypatch):
     from PySide6.QtCore import QSettings
+    from sinoptik import sources
     from sinoptik.engine import load_all
     from sinoptik.ui.indexing import IndexingDialog
     from sinoptik.ui.main_window import MainWindow
@@ -331,37 +367,44 @@ def test_main_window_publishes_and_indexing_window(qapp, db, tmp_path, monkeypat
     db.set_setting(P.SETTING_KEY, str(photo_root))
     w = MainWindow(load_all(Path(__file__).resolve().parents[1] / "protocols"), db)
     w.settings = QSettings(str(tmp_path / "gross.ini"), QSettings.IniFormat)
-    X.set_this_pc_indexes(X.PHOTOS, w.settings, True)
+    f = sources.current(sources.PHOTOS)[0]                  # migrated by the window; this PC upgraded first
+    slot = f"photos-{f.id}"
     sharing = w.index_sharing
     sharing.timer.stop()
     sharing.tick()
     sharing._pool.waitForDone(10_000)
     qapp.processEvents()
-    assert sharing.modes["photos"] == X.PUBLISH and sharing.locks["photos"].held
-    stamp = X.read_stamp(X.publish_dir(db), X.PHOTOS)
+    assert sharing.modes[slot] == X.PUBLISH and sharing.locks[slot].held
+    stamp = X.read_stamp(X.publish_dir(db), X.for_folder(f))
     assert stamp["host"] == "GROSS" and stamp["rows"] == 4 and stamp["info"]["photos"] == 4
     assert "ovaj računar" in w.photo_panel.index_note.text()
     dlg = IndexingDialog(w._photo_root(), w._slide_root(), w.slide_index, w.index_slides, db=db, parent=w,
                          sharing=sharing, can_admin=True)
-    info, here, take, end = dlg._share["photos"]
-    assert "Ovaj računar (GROSS) indeksira fotografije" in info.text() and here.isChecked()
-    assert not dlg.h_btn.isHidden()                                          # may start without a window
-    monkeypatch.setattr("sinoptik.ui.indexing.QMessageBox.question", lambda *a, **k: 0x00004000)   # Yes
-    _pc(monkeypatch, tmp_path, "PATOLOG-2")
-    dlg._take("photos", True)
-    assert X.takeover(db, X.PHOTOS)[0] == "PATOLOG-2"
-    _pc(monkeypatch, tmp_path, "GROSS")
+    info, here = dlg._share["photos"]
+    assert "Ovaj računar (GROSS) indeksira folder „Fotografije” za sve računare" in info.text()
+    assert here.isHidden()                                   # no tick and no takeover: the Administrator's list
+    assert not dlg.h_btn.isHidden()                          # may start without a window
+    # the Administrator gives the folder to another computer
+    sources.set_indexer(db.conn, f.id, "PATOLOG-2")
     sharing.tick()
-    assert sharing.modes["photos"] == X.FOLLOW and not sharing.locks["photos"].held
+    assert sharing.modes[slot] == X.FOLLOW and not sharing.locks[slot].held
+    dlg.chosen["photos"] = sources.current(sources.PHOTOS)[0]
     dlg._refresh_share("photos")
-    assert "Privremeno indeksira računar <b>PATOLOG-2</b>" in info.text() and not end.isHidden()
-    dlg._take("photos", False)
-    assert X.takeover(db, X.PHOTOS) is None and sharing.modes["photos"] == X.PUBLISH
+    assert "indeksira računar <b>PATOLOG-2</b>" in info.text() and "kasni" not in info.text()
+    # PATOLOG-2 has not indexed it for 7 days: the Administrator sees it
+    old = (datetime.now() - timedelta(days=8)).isoformat(timespec="seconds")
+    p = X.publish_dir(db) / X.for_folder(f).stamp
+    st = json.loads(p.read_text())
+    st["checked_at"] = st["published_at"] = old
+    p.write_text(json.dumps(st))
+    sharing.stamps[slot] = None
+    dlg._refresh_share("photos")
+    assert "indeksiranje kasni (PC PATOLOG-2)" in info.text()
     dlg.done(0)
     w.dirty = False
     sharing.stop()
     sharing._pool.waitForDone(10_000)
-    w.slide_index.conn.close()
+    w.slide_index.close() if hasattr(w.slide_index, "close") else w.slide_index.conn.close()
     w.close()
 
 
@@ -419,9 +462,13 @@ def test_indexer_puts_labels_in_the_queue_and_takes_the_third_reading(db, tmp_pa
          S.read_image(slide_root / names[1], "LABEL"): ["555/26", "000001"]}
     b = {"000029": "620000", "/25 12624": "12624/25", "555/26": "555/26", "000001": "000001"}
     glm = {k: v for k, v in zip(a, (["12624/25", "000029"], ["565/26", "000001"]))}
-    ix = X.Indexer(db, Settings(**{X.SLIDES.local_key: True}), log=lambda s: None,
+    ix = X.Indexer(db, Settings(), log=lambda s: None,
                    ocr_engine=lambda jpeg, upside_down=False: a[jpeg], second=lambda line: b[str(line)])
-    info = ix.tick(now=1000.0)["slides"]["info"]
+    done = ix.tick(now=1000.0)
+    from sinoptik import sources
+    f = sources.current(sources.SLIDES)[0]
+    slot = f"slides-{f.id}"
+    info = done[slot]["info"]
     assert info["ocr"] == 1 and info["third_waiting"] == 2                   # 555/26 filed, both wait for GLM
     assert ocr3.counts(db.conn) == {"waiting": 2, "reading": 0}
     # this PC is switched on for the third reading and has the model
@@ -435,10 +482,10 @@ def test_indexer_puts_labels_in_the_queue_and_takes_the_third_reading(db, tmp_pa
         time.sleep(0.1)
     assert ocr3.counts(db.conn)["waiting"] == 0, (ix.third.state, ix.third.worker and ix.third.worker.last_error)
     assert "čita nalepnice" in ix.third.state
-    X.request(db, X.REQUEST_KEY.format("slides"))
-    info = ix.tick(now=1002.0)["slides"]["info"]
+    X.request(db, X.REQUEST_KEY.format(slot))
+    info = ix.tick(now=1002.0)[slot]["info"]
     assert info["third_taken"] == 2 and info["third_waiting"] == 0 and info["za_proveru"] == 1
-    idx = ix._slide_index()
+    idx = ix._slide_index(X.for_folder(f))
     assert [s.folder for s in idx.for_case("12624/25")] == [names[0]]        # Tesseract + GLM
     assert [s.folder for s in idx.for_check()] == [names[1]]                 # pair 555/26, GLM 565/26
     ocr3.set_enabled(db.conn, ocr3.hostname(), False)

@@ -295,7 +295,7 @@ class _LooseVersion:
 
 def ensure_distutils_version() -> None:
     """pylibdmtx 0.1.10 imports distutils.version.LooseVersion. distutils left Python in 3.12, and the zip's own
-    Python has no setuptools to stand in for it, so libdmtx was silently off in v0.63.0-v0.65.1 (the zip's check
+    Python has no setuptools to stand in for it, so libdmtx was silently off in v0.63.0-v0.66.0 (the zip's check
     caught it). Put a small distutils.version in place only when the real one is missing."""
     import sys
     import types

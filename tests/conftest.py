@@ -18,6 +18,16 @@ def _local_index_dir(tmp_path, monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def _no_source_folders_left_over():
+    """v0.66: the lists of photo and slide folders are kept in memory for the whole process (sources.py); every
+    test starts with none loaded, and with no cached answer whether a folder can be reached."""
+    from sinoptik import sources
+    sources.reset()
+    yield
+    sources.reset()
+
+
+@pytest.fixture(autouse=True)
 def _no_workplace_role():
     """v0.52: the workplace role of "this PC" is process-wide; every test starts on a PC without a role and
     with no live refresh left over from an earlier test."""
@@ -52,13 +62,24 @@ def _no_idle_lock_left_over():
     if app is None:
         return
     for w in app.topLevelWidgets():
-        for name in ("_lock_timer", "_idle"):
+        # v0.66: also the indexing of a main window left open, which would otherwise index (and take over the
+        # index files of) the next test's folders
+        for name in ("_lock_timer", "_idle", "_index_timer", "index_sharing"):
             t = getattr(w, name, None)
             if t is not None and hasattr(t, "stop"):
                 try:
                     t.stop()
                 except RuntimeError:          # its C++ object is already gone
                     pass
+        if hasattr(w, "_reload_sources"):     # nor read its database's folder lists into the next test,
+            w._reload_sources = lambda: None  # nor read the next test's slides when its 3 s start-up pass fires
+            w._indexing_off = True
+        try:                                  # nor let its background jobs write the next test's index files
+            from PySide6.QtCore import QThreadPool
+            for pool in w.findChildren(QThreadPool):
+                pool.waitForDone(10_000)
+        except RuntimeError:
+            pass
 
 
 TEST_TIMEOUT_S = int(os.environ.get("SINOPTIK_TEST_TIMEOUT", "600"))

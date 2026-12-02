@@ -265,11 +265,29 @@ class ScannerBoard(QMainWindow):
     def index(self) -> S.SlideIndex:
         if self._index is None:
             from .. import localindex
-            self._index = S.SlideIndex(localindex.connect(localindex.SLIDES), shared=self.db.conn)
+            got = self._folders()
+            if got:                                   # v0.66: one index per slide folder
+                self._index = S.SlideSet(shared=self.db.conn)
+                self._index.set_folders(got)
+            else:
+                self._index = S.SlideIndex(localindex.connect(localindex.SLIDES), shared=self.db.conn)
         return self._index
 
+    def _folders(self) -> list:
+        from .. import sources
+        try:
+            if not sources.current(sources.SLIDES):
+                sources.load(self.db.conn, QSettings("IOV", "Sinoptik"))
+            return sources.current(sources.SLIDES)
+        except Exception:
+            return []
+
     def slide_root(self) -> str | None:
-        """The scanner folder: this computer's own setting wins over the department's (as in the main window)."""
+        """The first slide folder (v0.66; each slide carries its own); before the lists this computer's own
+        setting wins over the department's (as in the main window)."""
+        got = self._folders()
+        if got:
+            return got[0].where
         try:
             from ..indexshare import local_path
             return local_path(QSettings("IOV", "Sinoptik").value(S.SETTING_KEY, "")
@@ -314,11 +332,16 @@ class ScannerBoard(QMainWindow):
 
     def _status(self, conn, n_open: int) -> None:
         parts = [f"Otvorenih narudžbenica: <b>{n_open}</b>"]
-        host = workplace.slide_indexer(conn)
+        folders = self._folders()
+        host = None if folders else workplace.slide_indexer(conn)
+        for f in folders:                              # v0.66: every slide folder has its own computer
+            pc = next((p for p in workplace.pcs(conn) if p["host"].lower() == (f.indexer or "").lower()), None)
+            parts.append(f"{esc(f.name)}: indeksira {esc(f.indexer or '?')}"
+                         + ("" if pc and pc.get("online") else " (trenutno ne radi)"))
         if host:
             pc = next((p for p in workplace.pcs(conn) if p["host"].lower() == host.lower()), None)
             parts.append(f"indeksira {esc(host)}" + ("" if pc and pc.get("online") else " (trenutno ne radi)"))
-        else:
+        elif not folders:
             parts.append("nijedan računar nije Skladište preparata (indeksiranje)")
         try:
             waiting = ocr3.counts(conn, ocr3.SLIDE).get("waiting", 0)

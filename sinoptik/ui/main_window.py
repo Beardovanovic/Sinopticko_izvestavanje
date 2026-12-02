@@ -27,9 +27,9 @@ from .labels import open_label_dialog
 from . import casecode as casecode_ui
 from . import theme
 from .notes import NotePanel
-from .photos import PhotoFolderDialog, PhotoPanel
+from .photos import PhotoPanel
 from .. import photos as photo_files
-from .slides import IndexJob, SlideFolderDialog, SlidePanel, UnassignedDialog, ask_reassign, _IndexSignals
+from .slides import IndexJob, SlidePanel, UnassignedDialog, ask_reassign, _IndexSignals
 from .. import slides as slide_files
 from .. import frozen as frozen_pairs
 from .. import lab as lab_register
@@ -141,6 +141,7 @@ class MainWindow(QMainWindow):
 
         self.setWindowTitle("Sinoptik – sinoptičko izveštavanje u patologiji tumora")
         self.resize(1500, 900)
+        self._load_sources()                          # v0.66: the photo and slide folders of the department
         self._build_toolbar()
         self._build_ui()
         self.refresh_case_list()
@@ -275,8 +276,8 @@ class MainWindow(QMainWindow):
         smenu = self.settings_menu = QMenu(self)
         smenu.addAction("Folder sa CAP protokolima (.docx)…", self.choose_cap_folder)
         smenu.addAction("Rezervne kopije…", self.show_backups)
-        smenu.addAction("Folder makroskopskih fotografija…", self.choose_photo_folder)
-        smenu.addAction("Folder skeniranih preparata…", self.choose_slide_folder)
+        smenu.addAction("Folderi fotografija…", self.choose_photo_folder)       # v0.66: several folders
+        smenu.addAction("Folderi preparata…", self.choose_slide_folder)
         smenu.addAction("Program za preparate (SlideViewer)…", self.choose_slide_viewer)
         smenu.addAction("Nerazvrstani preparati…", self.show_unassigned_slides)
         smenu.addAction("Štampači laboratorija…", self.show_lab_printers)
@@ -554,7 +555,7 @@ class MainWindow(QMainWindow):
         self._patient_timer.timeout.connect(self.refresh_patient_cases)
         self._patient_timer.timeout.connect(self.refresh_photos)
         # right third: tabs on top, scanned slides of the open case in the lower half – v0.31
-        self.slide_index = self._open_slide_index()
+        self._update_slide_index()                     # v0.66: one index per slide folder (or the single one)
         self.slide_panel = SlidePanel()
         self.slide_panel.can_configure = self.shows("folders")
         self.slide_panel.viewer = self.settings.value(slide_files.VIEWER_KEY, "") or None
@@ -1695,10 +1696,13 @@ class MainWindow(QMainWindow):
             "Obavezno dodeljivanje fotografija je isključeno.", 10_000)
 
     def _reload_photo_index(self) -> None:
+        from .. import sources
         root = self._photo_root()
-        if root:
+        folders = sources.current(sources.PHOTOS)              # v0.66: every photo folder of the list
+        for idx in ([photo_files.FolderIndex.for_folder(f) for f in folders] if folders else
+                    [photo_files.FolderIndex.for_root(root)] if root else []):
             try:
-                photo_files.FolderIndex.for_root(root).reload()     # decisions show in the panel at once
+                idx.reload()                                   # decisions show in the panel at once
             except Exception:
                 pass
         self.refresh_photos()
@@ -1716,71 +1720,136 @@ class MainWindow(QMainWindow):
     def _photo_count(self, n: int):
         self.photo_title.setText(f"<b>Fotografije ({n})</b>" if n else "<b>Fotografije</b>")
 
+    # ------------------------------------------------------------ source folders (v0.66)
+    def _load_sources(self) -> None:
+        """The lists „Folderi fotografija” / „Folderi preparata” into memory; a folder still set the v0.65 way
+        (one setting) becomes the first folder of its list."""
+        from .. import sources
+        try:
+            with self.db.conn:
+                sources.migrate(self.db.conn)
+        except Exception:
+            pass
+        try:
+            sources.load(self.db.conn, self.settings)
+        except Exception:
+            pass
+
+    def _reload_sources(self) -> None:
+        """The lists again, with this computer's own folder setting as it is now (it applies to the migrated
+        folder only)."""
+        from .. import sources
+        try:
+            sources.load(self.db.conn, self.settings)
+        except Exception:
+            pass
+
+    def _sources_changed(self) -> None:
+        """A folder was added, removed, renamed or given to another computer (here or on another PC)."""
+        self.photo_panel.set_root(self._photo_root())
+        if hasattr(self, "slide_panel"):
+            self._update_slide_index()
+            self.slide_panel.set_source(self.slide_index, self._slide_root())
+
     def _photo_root(self) -> str | None:
-        """Folder on this computer (if set) wins over the department folder in the shared database."""
+        """The main photo folder (v0.66, Folderi fotografija); before the lists: the folder on this computer (if
+        set) wins over the department folder in the shared database."""
+        from .. import sources
+        self._reload_sources()
+        main = sources.main_folder(sources.current(sources.PHOTOS))
+        if main is not None:
+            return main.where
         from ..indexshare import local_path            # v0.53: a folder of this very PC is read from its disk
         return local_path(self.settings.value(photo_files.SETTING_KEY, "") or self.db.setting(photo_files.SETTING_KEY))
+
+    def _source_dialog(self, kind: str) -> None:
+        from .. import sources
+        from .source_folders import SourceFoldersDialog
+        dlg = SourceFoldersDialog(self.db, kind, self.user, parent=self, sharing=getattr(self, "index_sharing", None))
+        dlg.exec()
+        if dlg.changed:
+            sources.load(self.db.conn, self.settings)
+            self._sources_changed()
+            if kind == sources.SLIDES:
+                self.index_slides()
 
     def choose_photo_folder(self):
         if not self._settings_allowed():
             return
-        dlg = PhotoFolderDialog(self.db.setting(photo_files.SETTING_KEY), self.settings.value(photo_files.SETTING_KEY, ""),
-                                can_shared=self.user is None or self.user.can("manage"), parent=self)
-        if dlg.exec() != PhotoFolderDialog.Accepted or not dlg.result_scope:
-            return
-        if dlg.result_scope == "shared":
-            self.db.set_setting(photo_files.SETTING_KEY, dlg.result_path)
-            self.settings.remove(photo_files.SETTING_KEY)
-            msg = f"Folder fotografija za sve računare: {dlg.result_path}"
-        elif dlg.result_scope == "local":
-            self.settings.setValue(photo_files.SETTING_KEY, dlg.result_path)
-            msg = f"Folder fotografija na ovom računaru: {dlg.result_path}"
-        else:
-            self.settings.remove(photo_files.SETTING_KEY)
-            msg = "Koristi se zajednički folder fotografija."
-        self.photo_panel.set_root(self._photo_root())
-        self.statusBar().showMessage(msg, 5000)
+        from .. import sources
+        self._source_dialog(sources.PHOTOS)
 
     # ------------------------------------------------------------ scanned slides (v0.31)
     def _slide_count(self, n: int):
         self.slide_title.setText(f"<b>Preparati ({n})</b>" if n else "<b>Preparati</b>")
 
     def _slide_root(self) -> str | None:
-        """Folder on this computer (if set) wins over the department folder in the shared database."""
+        """The first slide folder (v0.66, Folderi preparata): the panels only ask whether there is one; each
+        slide carries its own folder. Before the lists: this computer's folder, else the department folder."""
+        from .. import sources
+        self._reload_sources()
+        got = sources.current(sources.SLIDES)
+        if got:
+            return got[0].where
         from ..indexshare import local_path
         return local_path(self.settings.value(slide_files.SETTING_KEY, "") or self.db.setting(slide_files.SETTING_KEY))
 
     def choose_slide_folder(self):
         if not self._settings_allowed():
             return
-        dlg = SlideFolderDialog(self.db.setting(slide_files.SETTING_KEY), self.settings.value(slide_files.SETTING_KEY, ""),
-                                can_shared=self.user is None or self.user.can("manage"), parent=self)
-        if dlg.exec() != SlideFolderDialog.Accepted or not dlg.result_scope:
-            return
-        if dlg.result_scope == "shared":
-            self.db.set_setting(slide_files.SETTING_KEY, dlg.result_path)
-            self.settings.remove(slide_files.SETTING_KEY)
-            msg = f"Folder preparata za sve računare: {dlg.result_path}"
-        elif dlg.result_scope == "local":
-            self.settings.setValue(slide_files.SETTING_KEY, dlg.result_path)
-            msg = f"Folder preparata na ovom računaru: {dlg.result_path}"
-        else:
-            self.settings.remove(slide_files.SETTING_KEY)
-            msg = "Koristi se zajednički folder preparata."
-        self.slide_panel.set_source(self.slide_index, self._slide_root())
-        self.index_slides()
-        self.statusBar().showMessage(msg, 5000)
+        from .. import sources
+        self._source_dialog(sources.SLIDES)
+
+    def _update_slide_index(self) -> None:
+        """One index per slide folder (SlideSet) once there is a list; the single index of v0.65 before."""
+        from .. import sources
+        got = sources.current(sources.SLIDES)
+        index = getattr(self, "slide_index", None)
+        if got:
+            if not isinstance(index, slide_files.SlideSet):
+                self.slide_index = slide_files.SlideSet(shared=self.db.conn)
+            self.slide_index.set_folders(got)
+        elif index is None or isinstance(index, slide_files.SlideSet):
+            self.slide_index = self._open_slide_index()
+        self._slide_queue = [s for s in getattr(self, "_slide_queue", []) if s is None or
+                             any(f.id == s for f in got)]
 
     def index_slides(self):
-        """Reads labels of newly scanned slides in the background (each slide once, for all PCs)."""
-        root = self._slide_root()
-        if not root or self._index_busy:
+        """Reads labels of newly scanned slides in the background (each slide once, for all PCs): one folder at a
+        time, every folder of the list that this computer indexes (v0.66)."""
+        if getattr(self, "_indexing_off", False):        # a window being shut down (tests: one left open)
             return
         sharing = getattr(self, "index_sharing", None)
-        if sharing is not None and not sharing.may_index_slides():
-            return                                       # v0.53: another PC (or Sinoptik without a window) reads them
-        self._index_busy = True
-        self._index_pool.start(IndexJob(root, self.slide_index.known(), self._index_sig))
+        index = self.slide_index
+        queue = self.__dict__.setdefault("_slide_queue", [])
+        if isinstance(index, slide_files.SlideSet):
+            for f in index.folders():
+                slot = f"slides-{f.id}"
+                if f.id not in queue and (sharing is None or sharing.may_index_slides(slot)):
+                    queue.append(f.id)
+        elif self._slide_root() and None not in queue:
+            if sharing is None or sharing.may_index_slides():
+                queue.append(None)
+        self._next_slide_job()
+
+    def _next_slide_job(self) -> None:
+        queue = self.__dict__.setdefault("_slide_queue", [])
+        if self._index_busy or not queue or getattr(self, "_indexing_off", False):
+            return
+        src = queue.pop(0)
+        index = self.slide_index
+        if src is None:
+            root, known = self._slide_root(), index.known()
+        else:
+            f, part = index.folder_of(src), index.index_of(src)
+            if f is None or part is None:
+                self._next_slide_job()
+                return
+            root, known = f.where, part.known()
+        if not root:
+            return
+        self._index_busy, self._index_src = True, src
+        self._index_pool.start(IndexJob(root, known, self._index_sig, src=src))
 
     def _open_slide_index(self):
         """The slide index file on this computer (v0.41), filled from and sharing manual assignments with the
@@ -1792,21 +1861,28 @@ class MainWindow(QMainWindow):
             return slide_files.SlideIndex(self.db.conn)
 
     def _slide_found(self, folder, read):
-        self.slide_index.record_read(folder, read)
+        try:
+            self.slide_index.record_read(folder, read)
+        except ValueError:                     # v0.66: its folder was taken out of the list during the pass
+            pass
 
     def _slide_index_done(self, n, err):
         self._index_busy = False
+        src = getattr(self, "_index_src", None)
         if not err and getattr(self, "index_sharing", None) is not None:
-            self.index_sharing.slide_pass_done(n)           # v0.53: publish for the other PCs
+            self.index_sharing.slide_pass_done(n, src)      # v0.53: publish for the other PCs
         if not err and n < 200:                # nothing left to read: everything in the folder is indexed
             try:
                 self.db.set_setting(slide_files.DONE_KEY, datetime.now().isoformat(timespec="seconds"))
             except Exception:
                 pass
+        queue = self.__dict__.setdefault("_slide_queue", [])
         if n:
             self.slide_panel.reload()
-            if n >= 200:                       # first run over an old archive: continue in small steps
-                QTimer.singleShot(1000, self.index_slides)
+            if n >= 200 and src not in queue:  # first run over an old archive: continue in small steps
+                queue.append(src)
+        if queue:
+            QTimer.singleShot(1000, self._next_slide_job)
 
     def show_indexing(self, tab: int = 0):
         from .indexing import IndexingDialog

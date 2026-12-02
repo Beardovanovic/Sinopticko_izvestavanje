@@ -32,7 +32,7 @@ CREATE TABLE IF NOT EXISTS gross_activity (
 );
 CREATE INDEX IF NOT EXISTS idx_gross_activity_time ON gross_activity(started_at);
 CREATE TABLE IF NOT EXISTS photo_assign (
-    rel         TEXT PRIMARY KEY,       -- path under the photo folder, '/' separated (as in the index file)
+    rel         TEXT PRIMARY KEY,       -- '<folder id>:<path under the photo folder>' (v0.66, sources.gkey)
     case_number TEXT,                   -- NULL with action 'rejected'
     action      TEXT NOT NULL,          -- confirmed | changed | rejected
     by_user     TEXT,
@@ -186,11 +186,14 @@ def user_intervals(conn, user: str | None, since: float, now: float | None = Non
 
 
 # ---------------------------------------------------------------- photos not filed (written by the indexing PC)
-def publish_pending(conn, rows: list[tuple]) -> bool:
+def publish_pending(conn, rows: list[tuple], src: int | None = None) -> bool:
     """Puts the photos not filed (tuples in PENDING_COLUMNS order) in place of the earlier list; writes nothing
-    when the list is the same (no needless refresh on every PC). True when it changed."""
+    when the list is the same (no needless refresh on every PC). True when it changed. v0.66: only the rows of
+    photo folder `src` ('<src>:…' keys) are replaced – every folder has its own indexing PC."""
+    from .sources import split
     new = {r[0]: tuple(r) for r in rows}
-    old = {r[0]: tuple(r) for r in conn.execute(f"SELECT {', '.join(PENDING_COLUMNS)} FROM photo_pending")}
+    old = {r[0]: tuple(r) for r in conn.execute(f"SELECT {', '.join(PENDING_COLUMNS)} FROM photo_pending")
+           if split(r[0])[0] == src}
     if new == old:
         return False
     with conn:
@@ -245,10 +248,11 @@ def pending(conn, since: float | None = None, now: float | None = None) -> list[
     except Exception:
         return []
     decided = decisions(conn)
+    from .sources import hidden
     out = []
     for r in rows:
-        if r[0] in decided:
-            continue
+        if r[0] in decided or hidden(r[0]):
+            continue                                 # decided, or its folder was removed from the list (v0.66)
         d = dict(zip(PENDING_COLUMNS, r))
         for k in ("source", "filed", "suggest", "reason", "conflict"):
             d[k] = d[k] or ""

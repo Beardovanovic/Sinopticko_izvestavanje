@@ -313,6 +313,11 @@ def ocr_ready() -> bool:
         return False
 
 
+def localindex_file(src: int | None) -> str:
+    from . import localindex
+    return localindex.file_name("photos", src)
+
+
 _SHARED_DB: tuple | None = None          # (path, key) of the department database, see use_shared_db()
 
 
@@ -354,17 +359,30 @@ def shared_evidence(since: float, now: float) -> tuple[list, list, dict]:
         conn.close()
 
 
-def decisions() -> dict:
+def decisions(src: int | None = None) -> dict:
+    """{path under the folder: (action, keys)} of what people decided about the photos of folder `src`
+    (v0.66: the department database names them '<folder id>:<path>'; without a folder, the keys as they are)."""
     conn = _shared_conn()
     if conn is None:
         return {}
     from . import photo_store
     try:
-        return photo_store.decisions(conn)
+        return _own(photo_store.decisions(conn), src)
     except Exception:
         return {}
     finally:
         conn.close()
+
+
+def _own(keyed: dict, src: int | None) -> dict:
+    """The entries of folder `src` with their folder taken off the key (src None: entries without a folder)."""
+    from .sources import split
+    out = {}
+    for key, value in keyed.items():
+        s, rel = split(key)
+        if s == src:
+            out[rel] = value
+    return out
 
 
 class FolderIndex:
@@ -376,8 +394,18 @@ class FolderIndex:
     _lock = threading.Lock()
     _by_root: dict[str, "FolderIndex"] = {}
 
-    def __init__(self, root: str | Path):
+    def __init__(self, root: str | Path, src: int | None = None, main: bool = True, migrated: bool = False,
+                 name: str = ""):
         self.root = str(root)
+        # v0.66: the source folder (sources.py) – its own index file, its id in front of every key of the
+        # department database; None = the one folder of v0.65 (tests). Only the main folder is where the grossing
+        # station saves: the active case, bursts and the camera clock count only there.
+        self.src, self.main, self.name = src, main, name
+        self.file = localindex_file(src)
+        if src is not None and migrated:
+            from . import localindex
+            localindex.adopt_legacy("photos", src, self.root)
+        self.unreachable = False                 # the last pass could not read the folder itself (nedostupan)
         self.folders: dict[CaseKey, list[Path]] = {}
         self.files: dict[CaseKey, list[Path]] = {}
         self.year_guess: set[str] = set()        # normcase paths whose year came from the photo's date
@@ -405,10 +433,28 @@ class FolderIndex:
                 idx = cls._by_root[str(root)] = cls(root)
             return idx
 
+    @classmethod
+    def for_folder(cls, folder) -> "FolderIndex":
+        """v0.66: the index of one source folder (sources.Folder); made again when its path here changed."""
+        key = f"#{folder.id}"
+        with cls._lock:
+            idx = cls._by_root.get(key)
+            if idx is None or os.path.normcase(idx.root) != os.path.normcase(folder.where):
+                passive = idx.passive if idx is not None else False
+                idx = cls._by_root[key] = cls(folder.where, folder.id, folder.main, folder.migrated, folder.name)
+                idx.passive = passive
+            else:
+                idx.main, idx.name = folder.main, folder.name
+            return idx
+
+    def gkey(self, rel: str) -> str:
+        from .sources import gkey
+        return gkey(self.src, rel)
+
     # ------------------------------------------------------------ the index file
     def _connect(self):
         from . import localindex
-        conn = localindex.connect(localindex.PHOTOS)
+        conn = localindex.connect(self.file)
         conn.executescript(PHOTO_SCHEMA)
         add_v59_columns(conn)
         return conn
@@ -439,7 +485,7 @@ class FolderIndex:
             self.last_pass = 0.0
         files: dict[CaseKey, list[Path]] = {}
         guess, notes, unmatched = set(), {}, {}
-        decided = decisions()                    # v0.63: a person's decision shows at once, on every computer
+        decided = decisions(self.src)            # v0.63: a person's decision shows at once, on every computer
         for rel, keys, note, g, state in rows:
             path = os.path.join(self.root, *rel.split("/"))
             if rel in decided:
@@ -545,9 +591,13 @@ class FolderIndex:
         self.unreadable = [f for f in failed if f]
         if progress is not None:
             progress(listed[0])
-        if "" in failed:                          # the folder itself cannot be read: keep the index as it is
-            with self._data_lock:
-                self.files, self.folders, self.built, self.seconds = {}, {}, time.time(), time.time() - start
+        self.unreachable = "" in failed
+        if self.src is not None:
+            from . import sources
+            sources.note_reach(self.src, not self.unreachable)
+        if self.unreachable:                      # v0.66: the folder itself cannot be read (its PC is off):
+            with self._data_lock:                 # „nedostupan” – the index stays as it is, nothing is removed
+                self.built, self.seconds = time.time(), time.time() - start
             return
         conn = self._connect()
         try:
@@ -632,13 +682,14 @@ class FolderIndex:
             texts = self._read_text(conn, stop, since, TEXT_BUDGET if code_budget >= CODE_BUDGET else 0.0)
             self._sync_third(conn)
             intervals, et_cases, decided = shared_evidence(since - 86400, now)
+            decided = _own(decided, self.src)        # v0.66: the decisions about this folder's photos
             rows = conn.execute("SELECT rel, COALESCE(capture, taken), keys, codes, ocr FROM photo_file "
                                 "WHERE state != 'missing' AND COALESCE(capture, taken) >= ?", (since,)).fetchall()
             items = [PA.Item(rel, cap or 0.0, name=PA.keys_parse(keys),
                              codes=[PA.keys_parse(c) for c in (codes or "").split(";") if c],
                              ocr=PA.keys_parse(ocr), person=decided.get(rel)) for rel, cap, keys, codes, ocr in rows]
             rows = [r[:4] for r in rows]
-            res, info = PA.assign(items, intervals, et_cases, now)
+            res, info = PA.assign(items, intervals, et_cases, now, timed=self.main)
             out = []
             for rel, r in res.items():
                 filed = PA.keys_text(r.keys) if r.status in (PA.FILED, PA.CONFLICT) else ""
@@ -663,10 +714,10 @@ class FolderIndex:
             if own:
                 conn.close()
 
-    @staticmethod
-    def _publish_pending(out, taken: dict, res: dict, info: dict, now: float) -> None:
+    def _publish_pending(self, out, taken: dict, res: dict, info: dict, now: float) -> None:
         """v0.63 (Bojan 29 Nov): the photos not filed go to the department database (photo_store.photo_pending),
-        so every computer – the Makroskop too – lists them and counts them without an index of its own."""
+        so every computer – the Makroskop too – lists them and counts them without an index of its own.
+        v0.66: each folder replaces only its own rows; only the main folder sets the camera clock."""
         from . import photo_assign as PA, photo_store
         conn = _shared_conn()
         if conn is None:
@@ -674,10 +725,12 @@ class FolderIndex:
         rows = []
         for status, source, filed, suggest, reason, conflict, burst, rel in out:
             if rel in res and status in (PA.SUGGESTED, PA.CONFLICT, PA.NONE):
-                rows.append((rel, taken.get(rel) or 0.0, status, source, filed, suggest, reason, conflict, burst))
+                rows.append((self.gkey(rel), taken.get(rel) or 0.0, status, source, filed, suggest, reason,
+                             conflict, burst))
         try:
-            photo_store.publish_pending(conn, rows)
-            photo_store.publish_clock(conn, info, now)
+            photo_store.publish_pending(conn, rows, src=self.src)
+            if self.main:
+                photo_store.publish_clock(conn, info, now)
         except Exception:
             pass                                 # an older database or the network: the next pass tries again
         finally:
@@ -701,7 +754,7 @@ class FolderIndex:
             if os.path.splitext(rel)[1].lower() in VIDEO_EXT:
                 codes = ""
             else:
-                codes = ";".join(PA.keys_text(k) for k in PA.read_codes(os.path.join(self.root, *rel.split("/"))))
+                codes = ";".join(PA.keys_text(k) for k in PA.read_codes(self.path(rel)))
             with conn:
                 conn.execute("UPDATE photo_file SET codes = ? WHERE rel = ?", (codes, rel))
             done += 1
@@ -729,7 +782,7 @@ class FolderIndex:
                 found = photo_ocr.PhotoText()
             else:
                 try:
-                    found = photo_ocr.read_photo(os.path.join(self.root, *rel.split("/")))
+                    found = photo_ocr.read_photo(self.path(rel))
                 except Exception:                    # one bad picture never stops the pass
                     found = photo_ocr.PhotoText()
             with conn:
@@ -755,8 +808,10 @@ class FolderIndex:
             changed, done = set(), []
             for it, queued_at, _read_at, _by, _dev, case_c, code_c, _text, _err in \
                     ocr3.readings_since(shared, "", photo_ocr.KIND):
-                rel, box = photo_ocr.split(it)
-                if rel not in mine:
+                key, box = photo_ocr.split(it)
+                from .sources import split as _split
+                s, rel = _split(key)
+                if s != self.src or rel not in mine:
                     continue                          # not a photo of this folder: left for its own index
                 for t in mine[rel].tiles:
                     if tuple(t.box) == box and t.q == queued_at:
@@ -770,7 +825,7 @@ class FolderIndex:
             for rel, pt in mine.items():
                 agreed = bool(pt.agreed())
                 for t in pt.tiles:
-                    it = photo_ocr.item(rel, t.box)
+                    it = photo_ocr.item(self.gkey(rel), t.box)
                     if t.angle is None or t.c is not None or (t.q and queue.get(it, (None,))[0] == t.q):
                         continue
                     todo.append((it, 2 if agreed else 1, t.angle, rel, t))
@@ -802,12 +857,12 @@ class FolderIndex:
             conn.close()
         except Exception:
             return []
-        decided = decisions()
+        decided = decisions(self.src)
         out = []
         for rel, cap, status, source, filed, suggest, reason, conflict, burst in rows:
             if rel in decided:
                 continue
-            out.append({"rel": rel, "path": Path(os.path.join(self.root, *rel.split("/"))), "taken": cap or 0.0,
+            out.append({"rel": self.gkey(rel), "path": Path(self.path(rel)), "taken": cap or 0.0,
                         "status": status, "source": source, "filed": filed or "", "suggest": suggest or "",
                         "reason": reason or "", "conflict": conflict or "", "burst": burst or 0})
         return out
@@ -824,7 +879,8 @@ class FolderIndex:
                 "relisted": self.relisted, "unmatched": n_bad, "indexed": self.counts["indexed"],
                 "pending": self.counts["pending"], "missing": self.counts["missing"],
                 "worked": self.counts["worked"], "found": known + n_bad,
-                "unreadable": list(getattr(self, "unreadable", [])),
+                "unreadable": list(getattr(self, "unreadable", [])), "unreachable": self.unreachable,
+                "src": self.src, "name": self.name, "root": self.root,
                 "unmatched_dirs": sorted(self.unmatched.items(), key=lambda kv: -kv[1]),
                 "percent": 100.0 * known / (known + n_bad) if known + n_bad else 100.0}
 
@@ -840,6 +896,9 @@ class FolderIndex:
             else:
                 self.build(code_budget=LOOKUP_CODE_BUDGET)      # someone waits for the photos of a case
         return list(self.folders.get(key, [])), list(self.files.get(key, []))
+
+    def path(self, rel: str) -> str:
+        return os.path.join(self.root, *rel.split("/"))
 
     def guessed(self, path: str | Path) -> bool:
         return os.path.normcase(str(path)) in self.year_guess
@@ -858,6 +917,8 @@ class Photo:
     video: bool = False
     year_guess: bool = False   # the case number had no year: the year is the photo's (v0.39.2)
     note: str = ""             # 'iz opsega 1234-1237/26' when the name or folder is a range of cases
+    size: int = 0              # v0.66: with name and time it tells a copy in a second folder (shown once)
+    where: str = ""            # v0.66: name of the source folder, shown when there are several
 
     @property
     def taken(self) -> str:
@@ -868,7 +929,8 @@ class Photo:
         bits = [f"Deo {self.part}" if self.part else "", f"{self.seq:02d}" if self.seq is not None else "",
                 self.label.replace("_", " ")]
         head = " · ".join(b for b in bits if b) or self.path.stem
-        extra = [b for b in (self.note, "godina iz datuma" if self.year_guess else "") if b]
+        extra = [b for b in (self.note, "godina iz datuma" if self.year_guess else "",
+                             f"folder {self.where}" if self.where else "") if b]
         return f"{head}\n{self.taken}" + "".join(f"\n{b}" for b in extra)
 
 
@@ -898,7 +960,8 @@ def _part_sort(p: Photo):
     return (part, p.seq if p.seq is not None else 10 ** 6, p.mtime, p.path.name.lower())
 
 
-def find_photos(root: str | Path | None, case_number: str) -> tuple[Path | None, list[Photo]]:
+def find_photos(root: str | Path | None, case_number: str, index: "FolderIndex | None" = None
+                ) -> tuple[Path | None, list[Photo]]:
     """(first case folder or None, photos sorted by part, number, time). Photos of every folder named for the
     case are shown together (1234-26, C-1234-26, 1234_26 dojka …, anywhere under the root), and so are photos
     whose own name starts with the case number wherever they lie (see FolderIndex).
@@ -917,7 +980,7 @@ def find_photos(root: str | Path | None, case_number: str) -> tuple[Path | None,
                 break
         except OSError:
             continue
-    index = FolderIndex.for_root(root)
+    index = index or FolderIndex.for_root(root)
     others, loose = index.lookup(key, INDEX_MAX_AGE if folders else INDEX_MISS_AGE)
     seen = {os.path.normcase(str(f)) for f in folders}
     for f in others:
@@ -953,8 +1016,9 @@ def find_photos(root: str | Path | None, case_number: str) -> tuple[Path | None,
                 if other and key not in other:
                     continue                      # named for another case: shown there
                 shown.add(os.path.normcase(e.path))
-                photos.append(Photo(Path(e.path), part or sub_part, seq, label, e.stat().st_mtime,
-                                    video=ext in VIDEO_EXT, note=index.note(e.path)))
+                st = e.stat()
+                photos.append(Photo(Path(e.path), part or sub_part, seq, label, st.st_mtime,
+                                    video=ext in VIDEO_EXT, note=index.note(e.path), size=st.st_size))
             except OSError:
                 continue
 
@@ -972,13 +1036,49 @@ def find_photos(root: str | Path | None, case_number: str) -> tuple[Path | None,
             if not part:                          # deeper in a case folder: the folder below it is the part
                 part = _part_from_folder(f, folders)
             shown.add(os.path.normcase(str(f)))
-            photos.append(Photo(f, part, seq, label, f.stat().st_mtime, video=ext in VIDEO_EXT,
-                                year_guess=index.guessed(f), note=index.note(f)))
+            st = f.stat()
+            photos.append(Photo(f, part, seq, label, st.st_mtime, video=ext in VIDEO_EXT,
+                                year_guess=index.guessed(f), note=index.note(f), size=st.st_size))
         except OSError:
             continue
     folder = folders[0] if folders else loose[0].parent
     photos.sort(key=_part_sort)
     return folder, photos
+
+
+def find_all(case_number: str, folders=None) -> tuple[Path | None, list[Photo], list[str]]:
+    """v0.66: photos of a case from every photo folder in the Administrator's lists (sources.py): (first case
+    folder or None, photos, names of the folders that could not be reached – „nedostupan”). A photo that is in
+    two folders (same name, size and time) is shown once, from the first folder in the list. A folder that
+    cannot be reached is skipped at once (its computer is off), so the others still show."""
+    from . import sources
+    items = sources.current(sources.PHOTOS) if folders is None else list(folders)
+    first, out, away, seen = None, [], [], set()
+    many = len(items) > 1
+    for f in items:
+        if not sources.reachable(f):
+            away.append(f.name)
+            continue
+        idx = FolderIndex.for_folder(f)
+        try:
+            folder, photos = find_photos(f.where, case_number, index=idx)
+        except OSError:
+            away.append(f.name)
+            continue
+        if idx.unreachable:
+            away.append(f.name)
+        if first is None and folder is not None:
+            first = folder
+        for ph in photos:
+            twin = sources.photo_twin(ph.path.name, ph.size, ph.mtime)
+            if twin in seen:
+                continue                                 # the same photo in an earlier folder
+            seen.add(twin)
+            if many:
+                ph.where = f.name
+            out.append(ph)
+    out.sort(key=_part_sort)
+    return first, out[:MAX_FILES * max(1, len(items))], away
 
 
 def _part_from_folder(f: Path, folders: list[Path]) -> str:

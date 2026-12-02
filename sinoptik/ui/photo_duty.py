@@ -65,8 +65,12 @@ def restarting() -> bool:
 
 def photo_root(db, settings=None) -> str | None:
     """The photo folder as this PC reads it (for thumbnails): its own setting wins over the department one."""
-    from .. import photos
+    from .. import photos, sources
     from ..indexshare import local_path
+    sources.ensure(getattr(db, "conn", None), settings)
+    main = sources.main_folder(sources.current(sources.PHOTOS))     # v0.66: the main folder of the list
+    if main is not None:
+        return main.where
     own = settings.value(photos.SETTING_KEY, "") if settings is not None else ""
     return local_path(own or db.setting(photos.SETTING_KEY))
 

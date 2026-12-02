@@ -8,16 +8,49 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
-## v0.65.2 — Ponovo se pravi zip prenosive verzije; libdmtx radi u zip-u (2026-12-02)
+## v0.66.1 — Ponovo se pravi zip prenosive verzije; libdmtx radi u zip-u (2026-12-02)
 
-- **Zip i GitHub Release od v0.63.0 do v0.65.1 nisu napravljeni**: provera gotove prenosive verzije je padala,
+- **Zip i GitHub Release od v0.63.0 do v0.66.0 nisu napravljeni**: provera gotove prenosive verzije je padala,
   pa je poslednji zip ostao v0.62.0. Uzrok: pylibdmtx (drugi čitač DataMatrix koda na fotografijama makroskopije,
   v0.63) traži modul `distutils`, koga u Python-u nema od verzije 3.12, a Python u zip-u nema ni setuptools koji
   ga zamenjuje. U programu iz zip-a libdmtx bi zato bio tiho isključen (čitao bi samo zxing-cpp).
 - Sinoptik sada sam postavlja malu zamenu za `distutils.version` kada ga nema; pravi `distutils` se ne dira.
   Provera zip-a i dalje traži da libdmtx zaista pročita DataMatrix. Novi test proverava zamenu bez `distutils`.
-- Ova verzija donosi u zip i sve iz v0.63.0–v0.65.1 (fotografije po kodu, Potrošnja antitela, roze Skener,
-  izvoz u izgledu Plave sveske, Centar za imidžing dijagnostiku).
+- Ova verzija donosi u zip i sve iz v0.63.0–v0.66.0 (fotografije po kodu, Potrošnja antitela, roze Skener,
+  izvoz u izgledu Plave sveske, Centar za imidžing dijagnostiku, više foldera fotografija i preparata).
+
+## v0.66.0 — Više foldera fotografija i preparata, svaki sa svojim računarom; crno-belo čitanje nalepnica (2026-11-30)
+
+- **Podešavanja → „Folderi fotografija…” i „Folderi preparata…”** (Administrator, Bojan 29. nov): umesto jednog
+  foldera, spisak foldera. Svaki folder ima **naziv**, **putanju** (može i mrežna, `\\SERVER\Makroskopija`) i
+  **jedan računar koji ga indeksira** – bez računara folder ne može da se doda. Dugmad: Dodaj…, Preimenuj…,
+  Računar…, Gore/Dole, Ukloni…, a kod fotografija i **Glavni folder**.
+- **Folderi koji se preklapaju ne mogu da se dodaju**: jedan unutar drugog, ili isti deljeni folder pod dva naziva
+  (velika/mala slova, kosa crta na kraju, mapirani disk `Z:` i njegov mrežni naziv, `\\SERVER.bolnica.local`,
+  deljeni folder ovog računara i njegov lokalni folder). Fotografije i preparati nikada ne dele folder.
+- **Kolona „Stanje”**: *dostupan*, **nedostupan** (računar ili server je isključen) ili **„indeksiranje kasni (PC …)”**
+  kada računar foldera nije indeksirao folder 7 dana – tada Administrator bira drugi računar (Računar…).
+  Privremeno preuzimanje indeksiranja na 7 dana (v0.53) i kvačica „Ovaj računar indeksira” više ne postoje:
+  računar foldera je jedini koji prolazi kroz folder i objavljuje indeks, ostali ga samo preuzimaju.
+- **Svaki folder ima svoj indeks** (`fotografije-3.db`, `preparati-5.db`) i objavljuje se isto kao do sada u
+  `indeksi` pored baze. Folder koji nije dostupan se preskače i piše se „nedostupan”; iz indeksa se ništa ne briše.
+- **Fotografije, Preparati, Predlozi, Nerazvrstani, Za proveru, tabla Skenera i treće čitanje (GLM-OCR)** rade preko
+  svih foldera. Ista fotografija u dva foldera (isto ime, veličina i vreme) i isti preparat (isto ime i vreme
+  skeniranja) prikazuju se jednom, iz foldera koji je više u spisku. Kada ima više foldera, uz sliku piše iz
+  kog je.
+- **Glavni folder fotografija**: u njega aparat za makroskopiju snima nove fotografije; samo za njega važe aktivan
+  slučaj, nizovi snimaka i sat kamere. Fotografije u ostalim folderima dobijaju slučaj po imenu, kodu ili tekstu.
+- **Uklanjanje je meko**: uklonjen folder se ne prikazuje i niko ga ne indeksira; ako se isti folder doda ponovo,
+  vraća se sa svojim indeksom i svim odlukama.
+- **Prelaz (šema baze 20)**: dosadašnji folder postaje prvi folder spiska („Fotografije”, glavni; „Skener”), sa
+  računarom koji ga je do sada indeksirao (preuzimanje, pa radno mesto, pa računar poslednjeg objavljenog
+  indeksa; ako nijednog nema, računar koji je prvi otvorio novu verziju). Sve dodele, predlozi, narudžbenice
+  Skenera i red za treće čitanje prelaze na taj folder; svaki računar jednom preuzima svoj stari indeks bez
+  ponovnog čitanja. Folder podešen samo na jednom računaru i dalje važi na tom računaru, samo za taj prvi folder.
+- **Crno-belo čitanje nalepnica (Tesseract)**: pored originalnog isečka Tesseract čita i očišćen crno-beli isečak
+  (samo cifre, „/” i EXT). Glas Tesseracta ostaje čitanje originala; samo kada original promaši broj koji je
+  pročitao RapidOCR, a crno-beli isečak pročita baš taj broj, glas je crno-beli. Pravilo dva od tri se ne menja,
+  crno-beli isečak nikada sam ne zavodi broj, a rukom pisane nalepnice ostaju ručne.
 
 ## v0.65.1 — Windows testovi kreću i kada se PR označi „spreman” odmah posle guranja (2026-11-30)
 

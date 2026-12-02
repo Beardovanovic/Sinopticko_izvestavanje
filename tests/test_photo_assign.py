@@ -290,8 +290,8 @@ def _libdmtx_loads():
 
 
 def test_pylibdmtx_imports_without_distutils(monkeypatch):
-    """v0.65.2: pylibdmtx 0.1.10 imports distutils.version.LooseVersion; distutils left Python in 3.12 and the
-    zip's Python has no setuptools, so libdmtx was silently off (v0.63.0-v0.65.1). The small stand-in compares
+    """v0.66.1: pylibdmtx 0.1.10 imports distutils.version.LooseVersion; distutils left Python in 3.12 and the
+    zip's Python has no setuptools, so libdmtx was silently off (v0.63.0-v0.66.0). The small stand-in compares
     versions the way pylibdmtx needs, and the real distutils is left alone when it is there."""
     import sys
     from sinoptik import casecode as C

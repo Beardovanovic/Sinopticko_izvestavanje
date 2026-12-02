@@ -22,7 +22,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QDialog, QDialogButtonBox, QFo
 from .. import casenum, ocr
 from .. import slides as S
 from . import theme
-from .photos import PhotoFolderDialog, also_numbers, et_label
+from .photos import also_numbers, et_label
 
 THUMB_W, THUMB_H = 96, 264          # the whole glass stands upright (about 1 : 2,8), label readable
 BIG_THUMB_W, BIG_THUMB_H = 140, 385  # unassigned list: the label must be readable by eye
@@ -207,7 +207,7 @@ class SlidePanel(QWidget):
         self.reload_btn = QPushButton("Osveži")
         self.reload_btn.clicked.connect(self.reload)
         self.folder_btn = QPushButton("Folder…")
-        self.folder_btn.setToolTip("Folder skenera sa preparatima")
+        self.folder_btn.setToolTip("Folderi preparata (Administrator)")
         self.folder_btn.clicked.connect(self.change_folder.emit)
         top = QHBoxLayout()
         top.addWidget(self.head, 1)
@@ -287,7 +287,7 @@ class SlidePanel(QWidget):
         self._count_check()
         if not self.root:
             self._state("Folder skeniranih preparata nije podešen "
-                        + ("(Podešavanja → Folder skeniranih preparata…)." if self.can_configure
+                        + ("(Podešavanja → Folderi preparata…)." if self.can_configure
                            else "– podešava ga administrator."))
             return
         if self.index is None:
@@ -394,7 +394,7 @@ class SlidePanel(QWidget):
 
     def _open_item(self, li):
         if self.root:
-            open_in_viewer(self, Path(self.root) / li.data(Qt.UserRole), self.viewer)
+            open_in_viewer(self, S.slide_path(self.root, li.data(Qt.UserRole)), self.viewer)
 
     def _menu(self, pos):
         li = self.view.itemAt(pos)
@@ -459,7 +459,7 @@ class UnassignedDialog(QDialog):
         self.view = _ThumbList(size=(BIG_THUMB_W, BIG_THUMB_H))
         self.view.setSelectionMode(QAbstractItemView.ExtendedSelection)
         self.view.itemDoubleClicked.connect(
-            lambda li: open_in_viewer(self, Path(self.root) / li.data(Qt.UserRole), self.viewer))
+            lambda li: open_in_viewer(self, S.slide_path(self.root, li.data(Qt.UserRole)), self.viewer))
         self.view.setContextMenuPolicy(Qt.CustomContextMenu)
         self.view.customContextMenuRequested.connect(self._menu)
         QShortcut(QKeySequence(Qt.Key_Space), self.view,
@@ -544,7 +544,7 @@ class UnassignedDialog(QDialog):
         m = QMenu(self)
         m.addAction("Pregled preparata…", lambda: self.preview(li))
         m.addAction("Otvori u SlideViewer-u",
-                    lambda: open_in_viewer(self, Path(self.root) / li.data(Qt.UserRole), self.viewer))
+                    lambda: open_in_viewer(self, S.slide_path(self.root, li.data(Qt.UserRole)), self.viewer))
         m.exec(self.view.viewport().mapToGlobal(pos))
 
     def assign_selected(self) -> int:
@@ -663,7 +663,7 @@ class OrientDialog(UnassignedDialog):
     def _label(self, folder: str) -> bytes | None:
         if folder not in self._labels:
             try:
-                self._labels[folder] = S.read_image(Path(self.root) / folder, "LABEL")
+                self._labels[folder] = S.read_image(S.slide_path(self.root, folder), "LABEL")
             except (OSError, S.SlideFormatError):
                 self._labels[folder] = None
         return self._labels[folder]
@@ -744,9 +744,14 @@ class IndexJob(QRunnable):
     are new, changed or failed last time, newest first, at most `limit` per pass (the main window starts the
     next one). The main thread writes the results (one DB connection); `known` is SlideIndex.known()."""
 
-    def __init__(self, root: str, known: dict, sig: _IndexSignals, limit: int = 200):
+    def __init__(self, root: str, known: dict, sig: _IndexSignals, limit: int = 200, src: int | None = None):
         super().__init__()
         self.root, self.known, self.sig, self.limit = root, known, sig, limit
+        self.src = src                               # v0.66: the source folder; keys go out as '3:<folder>'
+
+    def _key(self, rel: str) -> str:
+        from .. import sources
+        return sources.gkey(self.src, rel) if self.src is not None else rel
 
     def run(self):
         try:
@@ -756,14 +761,14 @@ class IndexJob(QRunnable):
             self.sig.done.emit(0, str(e))
             return
         if touch or (missing and complete):
-            self.sig.found.emit("", S.SlideRead(touch=touch, missing=missing if complete else []))
+            self.sig.found.emit(self._key(""), S.SlideRead(touch=touch, missing=missing if complete else []))
         n = 0
         second = ocr.second_engine()                  # Tesseract, or None: RapidOCR decides alone
         engine = ocr.read_label_lines if ocr.available() else None
         for p, mtime in todo[:self.limit]:
             read = S.read_slide(p, engine, second)
             read.mtime = mtime
-            self.sig.found.emit(S.slide_key(self.root, p), read)
+            self.sig.found.emit(self._key(S.slide_key(self.root, p)), read)
             n += 1
         self.sig.done.emit(n, "")
 
@@ -869,7 +874,7 @@ class SlidePreviewDialog(QDialog):
         super().__init__(parent)
         self.setAttribute(Qt.WA_DeleteOnClose)
         self.slide, self.root, self.viewer = slide, root, viewer
-        self.slide_dir = Path(root) / slide.folder
+        self.slide_dir = slide.path or S.slide_path(root, slide.folder)
         title = " · ".join(x for x in (slide.case_number, S.describe_code(slide.code)) if x) or "nerazvrstan"
         self.setWindowTitle(f"Pregled preparata – {title}")
         self.resize(1100, 760)
@@ -964,10 +969,3 @@ class SlidePreviewDialog(QDialog):
         except (RuntimeError, TypeError):
             pass
         super().closeEvent(e)
-
-
-class SlideFolderDialog(PhotoFolderDialog):
-    TITLE = "Folder skeniranih preparata"
-    PLACEHOLDER = r"\\SKENER\DICOM\Root directory"
-    LAYOUT = ("Folder skenera u kome je po jedan folder za svaki preparat "
-              "(<code>slide-2026-11-04T07-06-34-R1-S1</code>, DICOM ili .mrxs). Program samo čita preparate.")
