@@ -8,6 +8,17 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.66.1 — Ponovo se pravi zip prenosive verzije; libdmtx radi u zip-u (2026-12-02)
+
+- **Zip i GitHub Release od v0.63.0 do v0.66.0 nisu napravljeni**: provera gotove prenosive verzije je padala,
+  pa je poslednji zip ostao v0.62.0. Uzrok: pylibdmtx (drugi čitač DataMatrix koda na fotografijama makroskopije,
+  v0.63) traži modul `distutils`, koga u Python-u nema od verzije 3.12, a Python u zip-u nema ni setuptools koji
+  ga zamenjuje. U programu iz zip-a libdmtx bi zato bio tiho isključen (čitao bi samo zxing-cpp).
+- Sinoptik sada sam postavlja malu zamenu za `distutils.version` kada ga nema; pravi `distutils` se ne dira.
+  Provera zip-a i dalje traži da libdmtx zaista pročita DataMatrix. Novi test proverava zamenu bez `distutils`.
+- Ova verzija donosi u zip i sve iz v0.63.0–v0.66.0 (fotografije po kodu, Potrošnja antitela, roze Skener,
+  izvoz u izgledu Plave sveske, Centar za imidžing dijagnostiku, više foldera fotografija i preparata).
+
 ## v0.66.0 — Više foldera fotografija i preparata, svaki sa svojim računarom; crno-belo čitanje nalepnica (2026-11-30)
 
 - **Podešavanja → „Folderi fotografija…” i „Folderi preparata…”** (Administrator, Bojan 29. nov): umesto jednog

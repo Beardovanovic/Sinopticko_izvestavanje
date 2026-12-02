@@ -285,11 +285,26 @@ def _dmtx_photo(tmp_path):
 
 
 def _libdmtx_loads():
-    try:
-        from pylibdmtx import pylibdmtx  # noqa: F401
-    except Exception:                    # the package is there but its native library is not (Linux CI)
-        return False
-    return True
+    from sinoptik import casecode as C
+    return C.load_dmtx() is not None     # None: the package is there but its native library is not (Linux CI)
+
+
+def test_pylibdmtx_imports_without_distutils(monkeypatch):
+    """v0.66.1: pylibdmtx 0.1.10 imports distutils.version.LooseVersion; distutils left Python in 3.12 and the
+    zip's Python has no setuptools, so libdmtx was silently off (v0.63.0-v0.66.0). The small stand-in compares
+    versions the way pylibdmtx needs, and the real distutils is left alone when it is there."""
+    import sys
+    from sinoptik import casecode as C
+    monkeypatch.setitem(sys.modules, "distutils", None)          # as in the zip: no distutils at all
+    monkeypatch.setitem(sys.modules, "distutils.version", None)
+    C.ensure_distutils_version()
+    from distutils.version import LooseVersion
+    assert LooseVersion("0.7.4") < LooseVersion("0.7.5") and not LooseVersion("0.7.5") < LooseVersion("0.7.5")
+    assert LooseVersion("0.7.10") >= LooseVersion("0.7.5") and LooseVersion("0.7.5") == "0.7.5"
+    assert LooseVersion("1.0") > "0.7.5" and LooseVersion("0.7") < "0.7.5"
+    real = sys.modules["distutils.version"]
+    C.ensure_distutils_version()                                 # already importable: nothing is replaced
+    assert sys.modules["distutils.version"] is real
 
 
 def test_libdmtx_is_tried_only_when_zxing_finds_nothing(qapp, tmp_path, monkeypatch):

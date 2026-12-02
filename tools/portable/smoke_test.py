@@ -115,8 +115,9 @@ def main() -> int:
 
     step("kod na fotografiji makroskopije (zxing-cpp, libdmtx) – v0.63")
     import zxingcpp  # noqa: F401
-    from pylibdmtx import pylibdmtx  # noqa: F401   (OSError ako libdmtx DLL nije u paketu)
     from sinoptik import casecode, datamatrix
+    casecode.ensure_distutils_version()                 # pylibdmtx traži distutils, kog nema od Python-a 3.12
+    from pylibdmtx import pylibdmtx  # noqa: F401   (OSError ako libdmtx DLL nije u paketu)
     from sinoptik.ui.casecode import render_photo_tag
     assert casecode.read_image_codes(render_photo_tag("10741/26", "qr", "a6")) == ["10741/26"], "oznaka nije pročitana"
     m = datamatrix.encode("10741/26-000001")
