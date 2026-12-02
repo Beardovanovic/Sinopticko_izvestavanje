@@ -475,6 +475,10 @@ class CaseDB:
                                  status)
         if why:                                # v0.43: the laboratory technician writes only the Makroskopski opis
             raise AuthError(why)
+        from . import order_links               # B1: a case answering an order of a centre has a fixed set of protocols
+        why = order_links.protocol_error(self.conn, case_id, meta.get("case_number"), protocol.id)
+        if why:
+            raise AuthError(why)
         if user is not None and user.can("gross_only") and case_id is None and not meta.get("assigned_to"):
             meta = {**meta, "assigned_to": UNASSIGNED}     # every pathologist sees it until one takes it
         now = _now()
@@ -514,6 +518,7 @@ class CaseDB:
                 self.protocols[protocol.id] = protocol
             self._index_case(case_id, protocol.id, answers, {**data, "report_text": report_text})
             self._set_numbers(case_id, data["case_number"])
+            order_links.resolve(self.conn, case_id, data["case_number"])     # links waiting for this PH number
             self._share_gross(case_id, protocol, answers, uname, now)     # v0.48: ex tempore + regular case
             if status == "final":                  # v0.50: what the signed text teaches the suggestions
                 from . import wording

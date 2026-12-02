@@ -315,6 +315,9 @@ class OrderDialog(QDialog):
         self.rows["o_fixative_other"].setVisible(not fna and other)
         if fna and self.rows["o_protocol"].value() == O.PROTOCOL_DEFAULT:
             self.rows["o_protocol"].set_value(O.PROTOCOL_CYTOLOGY)
+        elif not fna and self.rows["o_protocol"].value() not in O.protocols_for(o):
+            self.rows["o_protocol"].set_value(O.PROTOCOL_DEFAULT)      # B1: no cytology / node template on a breast core
+            o = self.collect()
         text, tone = O.cold_ischaemia_text(o)
         self.ci.setVisible(not fna)
         self.ci.setText(text)
@@ -586,25 +589,32 @@ class ReceiveDialog(QDialog):
         g2.addWidget(QLabel("Napomena:"), 1, 0)
         self.note = QLineEdit()
         g2.addWidget(self.note, 1, 1)
-        g2.addWidget(QLabel("Primio (tehničar):"), 2, 0)
+        g2.addWidget(QLabel("Broj slučaja (PH), ako je dodeljen:"), 2, 0)
+        self.case_number = QLineEdit(placeholderText="npr. 11234/26")
+        self.case_number.setFixedWidth(200)
+        self.case_number.setToolTip("Uputnica se povezuje sa slučajem tog broja; ako slučaj još nije unet, veza čeka "
+                                    "prvo čuvanje slučaja. Biopsija dojke se izveštava samo po CAP protokolima "
+                                    "biopsije dojke.")
+        g2.addWidget(self.case_number, 2, 1, Qt.AlignLeft)
+        g2.addWidget(QLabel("Primio (tehničar):"), 3, 0)
         self.who = QComboBox()
         self.who.setMinimumWidth(280)
         for u in receivers(db):
             self.who.addItem(f"{u.display} – {u.level_label}", u.username)
         if user is not None:
             self.who.setCurrentIndex(max(0, self.who.findData(user.username)))
-        g2.addWidget(self.who, 2, 1, Qt.AlignLeft)
-        g2.addWidget(QLabel("Lozinka za prijavu:"), 3, 0)
+        g2.addWidget(self.who, 3, 1, Qt.AlignLeft)
+        g2.addWidget(QLabel("Lozinka za prijavu:"), 4, 0)
         self.password = QLineEdit(echoMode=QLineEdit.Password)
         self.password.setFixedWidth(200)
         self.password.returnPressed.connect(self.confirm)
-        g2.addWidget(self.password, 3, 1, Qt.AlignLeft)
+        g2.addWidget(self.password, 4, 1, Qt.AlignLeft)
         self.result = QLabel()
         self.result.setWordWrap(True)
-        g2.addWidget(self.result, 4, 1)
+        g2.addWidget(self.result, 5, 1)
         v.addLayout(g2)
-        note = QLabel("Prijem se beleži sa vremenom i imenom tehničara. Sledeći korak (npr. dodela PH broja) dodaje "
-                      "se kasnije.")
+        note = QLabel("Prijem se beleži sa vremenom i imenom tehničara. Upisan broj slučaja (PH) povezuje uputnicu sa "
+                      "slučajem; može se povezati i kasnije, iz prozora za izveštavanje.")
         note.setObjectName("hint")
         note.setWordWrap(True)
         v.addWidget(note)
@@ -679,7 +689,7 @@ class ReceiveDialog(QDialog):
             return
         try:
             got = self.store.receive(o["id"], self.db.users, self.who.currentData() or "", self.password.text(),
-                                     self.count.value(), self.note.text())
+                                     self.count.value(), self.note.text(), self.case_number.text())
         except I.ImagingError as e:
             self._say(str(e), "alarm")
             self.password.selectAll()
@@ -689,10 +699,15 @@ class ReceiveDialog(QDialog):
             return
         self.received.append(got)
         who = self.names.get(got["received_by"], got["received_by"])
+        link = ""
+        if self.case_number.text().strip():
+            from .. import order_links as L
+            link = f" Uputnica je {L.order_case_text(self.db.conn, L.IMG, got['id'])}."
         self._say(f"Lozinka potvrđena: {who}. Primljeno po uputnici {got['number']} "
-                  f"({got['received_count']}), {O.when(got['received_at'])}.", "ok")
+                  f"({got['received_count']}), {O.when(got['received_at'])}.{link}", "ok")
         self.password.clear()
         self.note.clear()
+        self.case_number.clear()
         self.find(keep_message=True)
 
 

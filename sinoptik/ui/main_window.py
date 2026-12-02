@@ -394,6 +394,7 @@ class MainWindow(QMainWindow):
         self.f_case.setToolTip("Broj patohistološkog protokola: 1234/26, ili za više materijala istog pacijenta "
                                "raspon 110-114/26.\nBilo koji broj raspona (110/26, 112/26, 114/26) otvara isti slučaj.")
         self.f_case.editingFinished.connect(self._recall_case)
+        self.f_case.editingFinished.connect(self._apply_order_links)
         self.f_case.setMinimumWidth(120)
         self.f_pid = QLineEdit(placeholderText="Hospitalni ID pacijenta")
         self.f_pid.setToolTip("Hospitalni ID pacijenta iz bolničkog informacionog sistema. Sinoptik ne čuva ime i "
@@ -454,6 +455,11 @@ class MainWindow(QMainWindow):
         row1.addWidget(self.f_search)
         row1.addWidget(self.f_protocol, 1)
         meta.addRow("Broj slučaja:", row1)
+        self.l_links = QLabel()            # B1: „Uputnica IMG-0042/26 · Centar za imidžing … · samo CAP …”
+        self.l_links.setObjectName("labTag")
+        self.l_links.setWordWrap(True)
+        self.l_links.hide()
+        meta.addRow("", self.l_links)
         meta.addRow("ID pacijenta:", self.f_pid)
         self.f_view = QComboBox()
         self.f_view.addItem("Ceo protokol", "all")
@@ -552,6 +558,7 @@ class MainWindow(QMainWindow):
         right.addTab(iccr_box, "ICCR")
         from .radiology_tab import RadiologyPanel      # the imaging centre's signed reports of the patient
         self.radiology = RadiologyPanel(self.db, user=self.user)
+        self.radiology.linked.connect(self._apply_order_links)
         right.addTab(self.radiology, "Radiologija")
         self.right_tabs = right
         self._patient_timer = QTimer(self, singleShot=True, interval=500)
@@ -1042,6 +1049,7 @@ class MainWindow(QMainWindow):
         self.a_suggest.setEnabled(editable)
         self.report_btn.setEnabled(editable)
         self.a_reopen.setEnabled(final and self.can("reopen"))
+        self._apply_order_links()
         self.a_addendum.setEnabled(final and self.case_id is not None and self.can("finalize"))
         self.a_history.setEnabled(self.case_id is not None)
         self.takeover_btn.setVisible(locked and self.user is not None and self.shows("takeover"))
@@ -1372,6 +1380,27 @@ class MainWindow(QMainWindow):
     # ------------------------------------------------------ protocol picker
     CATEGORY_ORDER = CATEGORY_ORDER
 
+    def _apply_order_links(self) -> None:
+        """B1: a case answering an order of a centre may have only the protocols the order allows – the others are
+        greyed in the protocol list, and a line under the number names the order (CaseDB.save refuses the rest)."""
+        lab = getattr(self, "l_links", None)
+        if lab is None:
+            return
+        from .. import order_links
+        try:
+            allowed, _lim = order_links.allowed_for_case(self.db.conn, self.case_id, self.f_case.text())
+            line = order_links.link_line(self.db.conn, self.case_id, self.f_case.text())
+        except (storage.StorageError, *storage.Errors):
+            allowed, line = None, ""
+        model = self.f_protocol.model()
+        for i in range(model.rowCount()):
+            it = model.item(i)
+            pid = it.data(Qt.UserRole)
+            if pid is not None:
+                it.setEnabled(allowed is None or pid in allowed)
+        lab.setText(line)
+        lab.setVisible(bool(line))
+
     def _fill_protocols(self):
         from PySide6.QtGui import QFont, QStandardItem, QStandardItemModel
         model = QStandardItemModel(self)
@@ -1668,6 +1697,7 @@ class MainWindow(QMainWindow):
             self.right_tabs.setTabVisible(idx, False)
             return
         self.right_tabs.setTabVisible(idx, True)
+        self.radiology.case_ref = (self.case_id, self.f_case.text())
         n = self.radiology.set_patient(self.f_pid.text())
         self.right_tabs.setTabText(idx, f"Radiologija ({n})" if n else "Radiologija")
 
