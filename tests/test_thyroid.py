@@ -47,7 +47,7 @@ def _nod(**values) -> dict:
 
 def _complete(patient="104242", systems="both", **nod) -> dict:
     r = T.blank(patient, "2026-12-02", "nm", systems)
-    r["answers"] = {"indication": "palpable", "cmp": "none", "lobe_r_mm": ["18", "16", "48"],
+    r["answers"] = {"age_years": "52", "indication": "palpable", "cmp": "none", "lobe_r_mm": ["18", "16", "48"],
                     "lobe_l_mm": ["15", "14", "45"], "gland_echo": "normal", "conclusion": "Solitarni čvor desno"}
     r["comments"] = {"indication": "pacijentkinja napipala"}
     f = T.new_nodule(1)
@@ -323,12 +323,48 @@ def test_store_keeps_eu_as_the_default_system(store):
     assert saved["systems"] == "eu" and saved["acr_max"] == 4
 
 
+def test_children_get_the_note_and_the_paediatric_lines_instead_of_adult_thresholds():
+    """Bojan, 2 Dec 2026: children too, per the ETA and ATA paediatric guidelines; coordinator's design (3.6)."""
+    adult = _complete(systems="eu")
+    adult["answers"]["age_years"] = "18"                 # ETA: 18 is an adult (until Bojan says otherwise)
+    assert not T.is_child(adult) and T.evaluate(adult)[1]["rec_eu"]
+    child = _complete(systems="both")
+    child["answers"]["age_years"] = "14"
+    assert T.is_child(child) and T.age_of(child) == 14
+    ev = T.evaluate(child)
+    assert ev["child"] is True and ev[1]["eu"] == 5 and ev[1]["acr"] == 4           # still calculated
+    assert ev[1]["rec_eu"] == [] and ev[1]["rec_acr"] == [] and ev[1]["fna_differs"] is False
+    assert T.default_rec(child, 1) == []
+    child["nodules"][0]["rec"] = []
+    assert ("n1.rec", "Čvor 1: preporuka") in T.missing(child)
+    child["nodules"][0]["rec"] = [T.PAED_LINES["P1"], T.PAED_LINES["P4"]]
+    child["answers"]["history"] = ["irradiation", "syndrome"]
+    assert T.missing(child) == []
+    text = T.report_text(child)
+    lines = text.splitlines()
+    assert "Starost: 14 god." in lines[1] and lines[4] == T.PAED_NOTE
+    assert "  EU-TIRADS 5 – Visok rizik – opis karakteristika, sistem nije validiran kod dece" in text
+    assert "ACR TI-RADS TR4 – Umereno suspektan – opis karakteristika" in text
+    assert "zračenje vrata u detinjstvu, sindrom predispozicije" in text
+    assert "Preporuka: Čvor sa suspektnim ultrazvučnim karakteristikama: preporučuje se FNA" in text
+    assert "veći od 10 mm" not in text and "≥ 15 mm" not in text
+    assert "Indikacija: palpabilan čvor (pacijentkinja napipala); anamneza:" in text
+    assert set(T.PAED_LINES) == {f"P{i}" for i in range(1, 10)} and T.PAED_ATA_ONLY <= set(T.PAED_LINES)
+    assert "ponovljena FNA posle 6 meseci" in T.PAED_LINES["P8"]                     # ETA wording by default
+    for t in [T.PAED_NOTE, *T.PAED_LINES.values()]:
+        assert not re.search(r"\d\s*%", t) and not re.search(r"\b[A-Z]\d\d(\.\d)?\b", t)
+    for bad in ("", "abc", "-1", "12.5", "130"):
+        child["answers"]["age_years"] = bad
+        assert ("age_years", "Starost pacijenta (navršene godine)") in T.missing(child)
+        assert not T.is_child(child)
+
+
 def test_missing_lists_what_must_be_filled():
     assert T.missing(_complete()) == []
     r = T.blank("")
     r["exam_date"] = ""
     keys = [k for k, _t in T.missing(r)]
-    assert keys == ["patient_id", "exam_date", "indication", "cmp", "nodules"]
+    assert keys == ["patient_id", "exam_date", "age_years", "indication", "cmp", "nodules"]
     r = _complete()
     f = r["nodules"][0]
     f["values"].pop("third")

@@ -194,6 +194,8 @@ NODE_FIELDS = (
 
 # ---------------------------------------------------------------- the whole examination
 INDICATION = (
+    TField("age_years", "Starost pacijenta (navršene godine)", "num",
+           hint="Mlađi od 18 godina: pravila za decu (ETA 2022), bez graničnih veličina za odrasle."),
     TField("indication", "Indikacija", "combo", _o(
         ("palpable", "Palpabilan čvor"), ("incidental", "Slučajno otkriven čvor (drugi pregled)"),
         ("follow_up", "Kontrola poznatog čvora"), ("goitre", "Uvećana štitasta žlezda / struma"),
@@ -201,7 +203,8 @@ INDICATION = (
         ("other", "Drugo (navesti)"))),
     TField("history", "Anamneza", "check", _o(
         ("family", "Karcinom štitaste žlezde u porodici"), ("irradiation", "Zračenje vrata u detinjstvu"),
-        ("surgery", "Ranija operacija štitaste žlezde ili vrata"), ("prior_fna", "Raniji nalaz punkcije"))),
+        ("surgery", "Ranija operacija štitaste žlezde ili vrata"), ("prior_fna", "Raniji nalaz punkcije"),
+        ("syndrome", "Sindrom predispozicije (npr. PTEN, DICER1, FAP, Karni kompleks)"))),
     TField("clinical", "Klinički podaci", "text"),
 )
 COMPARISON = (
@@ -606,6 +609,54 @@ def acr_selection(report: dict) -> dict:
     return out
 
 
+# ------------------------------------------------------------------------------------------------ children
+# Bojan, 2 Dec 2026: children are examined too ("check ETA and ATA pediatric guidelines"). Coordinator's design the
+# same evening (ulazi.md 3.6): under 18 at the examination (ETA 2022 definition) the categories are calculated only as
+# a description of the features, labelled as not validated in children; no adult size-threshold line is offered or
+# pre-ticked; the doctor ticks the lines below. Sources: Lebbink et al., Eur Thyroid J 2022;11:e220146 (ETA22-PED);
+# Francis et al., Thyroid 2015;25:716-759 (ATA15-PED); quotes in izvori-tirads.md, section C. Lines resting only on
+# ATA15-PED (PAED_ATA_ONLY) wait for a check of the quotes against the original before they are merged.
+CHILD_AGE = 18
+CHILD_TAG = "opis karakteristika, sistem nije validiran kod dece"
+PAED_NOTE = ("Pacijent je mlađi od 18 godina. Sistemi EU-TIRADS i ACR TI-RADS razvijeni su za odrasle i nisu "
+             "validirani kod dece; granične veličine čvora za FNA koje važe za odrasle ne primenjuju se na isti način. "
+             "Kategorija služi za sistematski opis ultrazvučnih karakteristika, a indikacija za FNA se postavlja na "
+             "osnovu ultrazvučnih karakteristika i kliničkog konteksta, a ne samo veličine čvora. Preporučuje se "
+             "zbrinjavanje u multidisciplinarnom timu sa iskustvom u lečenju dece.")
+PAED_LINES = {
+    "P1": "Čvor sa suspektnim ultrazvučnim karakteristikama: preporučuje se FNA pod kontrolom ultrazvuka; veličina "
+          "čvora sama po sebi nije odlučujući kriterijum.",
+    "P2": "Čvor bez suspektnih ultrazvučnih karakteristika: o FNA odlučiti individualno, uzimajući u obzir klinički "
+          "kontekst (zračenje vrata u anamnezi, porodična anamneza karcinoma štitaste žlezde, sindrom predispozicije).",
+    "P3": "Značajan rast čvora ili promena ultrazvučnih karakteristika tokom praćenja: indikovana je (ponovljena) FNA.",
+    "P4": "Preporučuje se kompletan ultrazvučni pregled vrata (svi nivoi). Suspektni lateralni limfni čvor vrata: "
+          "preporučuje se FNA limfnog čvora; može se razmotriti određivanje tireoglobulina u ispirku igle.",
+    "P5": "Hiperfunkcionalni (autonomni) čvor kod deteta: preporučuje se razmatranje hirurškog lečenja umesto samog "
+          "praćenja; izbor između operacije i radiojodne terapije donosi se zajednički sa pacijentom i roditeljima. "
+          "Preoperativna FNA nije potrebna ako se čvor hirurški uklanja.",
+    "P6": "Difuzno izmenjena žlezda sa mikrokalcifikacijama: razmotriti difuzno infiltrativni oblik papilarnog "
+          "karcinoma i FNA.",
+    "P7": "Benigna citologija: kontrolni ultrazvuk za 6–12 meseci, a zatim, ako je nalaz stabilan, na 12–24 meseca "
+          "tokom najmanje 5 godina; ponoviti FNA ako se pojave suspektne karakteristike ili čvor nastavi da raste.",
+    # ETA wording until Bojan says which policy the department follows (coordinator, 2 Dec)
+    "P8": "Neodređena citologija (Bethesda III ili IV): ponovljena FNA posle 6 meseci, a zatim dalji postupak "
+          "dogovoriti na multidisciplinarnom konzilijumu.",
+    "P9": "Nedijagnostički uzorak (Bethesda I): ponovljena FNA moguća je najranije posle 3 meseca.",
+}
+PAED_ATA_ONLY = frozenset({"P6", "P9"})      # and the last sentence of P5
+
+
+def age_of(report: dict) -> int | None:
+    n = number((report.get("answers") or {}).get("age_years"))
+    return int(n) if n is not None and n >= 0 and n == int(n) else None
+
+
+def is_child(report: dict) -> bool:
+    """Under 18 at the examination (ETA 2022). An unknown age is not a child, and missing() asks for it."""
+    age = age_of(report)
+    return age is not None and age < CHILD_AGE
+
+
 # ------------------------------------------------------------------------------------------------ a report
 def blank(patient: str = "", exam_date: str | None = None, doctor: str = "", systems: str = DEFAULT_SYSTEMS) -> dict:
     return {"id": None, "patient_id": patient, "exam_date": exam_date or date.today().isoformat(), "doctor": doctor,
@@ -661,8 +712,10 @@ def acr_final(f: dict) -> int | None:
 def evaluate(report: dict) -> dict:
     """Everything the window shows per nodule: {n: {eu_calc, eu_why, eu, acr_total, acr_parts, acr_calc, acr,
     rec_eu, rec_acr, fna_differs, growth, taller}} plus 'eu_max', 'acr_max'. Both systems are always calculated,
-    whatever the report prints (uses())."""
+    whatever the report prints (uses()). Under 18 (is_child) the categories are still calculated, as a description
+    of the features, but no adult recommendation is given; out['child'] says so."""
     out: dict = {}
+    child = is_child(report)
     nodes_bad = bool(suspicious_nodes(report))
     sel = acr_selection(report)
     eu_max = acr_max = None
@@ -674,8 +727,9 @@ def evaluate(report: dict) -> dict:
         e, a = eu_final(f), acr_final(f)
         out[f.get("n")] = {
             "eu_calc": ec, "eu_why": why, "eu": e, "acr_total": total, "acr_parts": parts, "acr_calc": ac, "acr": a,
-            "rec_eu": (rec_eu := recommend_eu(v, e, nodes_bad)),
-            "rec_acr": (rec_acr := recommend_acr(v, a, sel.get(f.get("n")), nodes_bad)),
+            # a child: the adult size-threshold lines are not offered (the doctor ticks the PAED_LINES)
+            "rec_eu": (rec_eu := [] if child else recommend_eu(v, e, nodes_bad)),
+            "rec_acr": (rec_acr := [] if child else recommend_acr(v, a, sel.get(f.get("n")), nodes_bad)),
             "fna_differs": fna_differs(rec_eu, rec_acr),
             "growth": growth(v.get("prev_size_mm"), v.get("size_mm")), "taller": taller_suggestion(v.get("size_mm"))}
         if e and (eu_max is None or e > eu_max):
@@ -684,7 +738,7 @@ def evaluate(report: dict) -> dict:
             acr_max = a
     if report.get("no_nodules") and not report.get("nodules"):
         eu_max = 1
-    out["eu_max"], out["acr_max"] = eu_max, acr_max
+    out["eu_max"], out["acr_max"], out["child"] = eu_max, acr_max, child
     return out
 
 
@@ -697,7 +751,7 @@ def fna_differs(rec_eu: list, rec_acr: list) -> bool:
 
 def default_rec(report: dict, n: int) -> list[str]:
     """The recommendation lines pre-ticked for nodule n: those of the systems the report prints (the doctor keeps,
-    removes or adds, also lines of the other system shown on screen)."""
+    removes or adds, also lines of the other system shown on screen). Nothing for a child (coordinator, 2 Dec)."""
     ev = evaluate(report).get(n) or {}
     lines = []
     for sys_key, sys_name, recs in (("eu", "EU-TIRADS", ev.get("rec_eu") or []),
@@ -722,6 +776,9 @@ def missing(report: dict) -> list[tuple[str, str]]:
         out.append(("exam_date", "Datum pregleda"))
     if report.get("systems", DEFAULT_SYSTEMS) not in SYSTEMS:
         out.append(("systems", "Sistem u izveštaju"))
+    age = number(a.get("age_years"))
+    if age is None or age < 0 or age > 120 or age != int(age):
+        out.append(("age_years", "Starost pacijenta (navršene godine)"))
     if not _filled(a.get("indication")):
         out.append(("indication", "Indikacija"))
     if not _filled(a.get("cmp")):
@@ -843,15 +900,16 @@ def nodule_text(report: dict, f: dict, ev: dict | None = None) -> list[str]:
     if other:
         text = "; ".join(other)
         lines.append(text[0].upper() + text[1:] + ".")
+    child_tag = f" – {CHILD_TAG}" if is_child(report) else ""
     if uses(report, "eu") and ev.get("eu"):
-        t = f"  {eu_text(ev['eu'])}"
+        t = f"  {eu_text(ev['eu'])}{child_tag}"
         if f.get("final_eu") and ev.get("eu_calc") and f["final_eu"] != ev["eu_calc"]:
             t += f" (izračunato EU-TIRADS {ev['eu_calc']}; promenjeno: {(f.get('eu_reason') or '').strip()})"
         elif ev.get("eu_why"):
             t += f" ({', '.join(ev['eu_why'])})"
         lines.append(t + ".")
     if uses(report, "acr") and ev.get("acr"):
-        t = f"  ACR TI-RADS {acr_text(ev['acr'])}"
+        t = f"  ACR TI-RADS {acr_text(ev['acr'])}{child_tag}"
         total, parts = ev.get("acr_total"), ev.get("acr_parts") or {}
         if total is not None:
             if str(v.get("composition") or "").startswith("spongiform"):
@@ -918,9 +976,13 @@ def report_text(report: dict, names: dict | None = None) -> str:
     who = report.get("finalized_by") or report.get("doctor") or ""
     lines = [heading(report),
              (f"ID pacijenta: {report.get('patient_id') or '—'}      "
-              f"Datum pregleda: {date_label(report.get('exam_date'))}"),
+              f"Datum pregleda: {date_label(report.get('exam_date'))}"
+              + (f"      Starost: {int(number(a['age_years']))} god." if number(a.get("age_years")) is not None
+                 else "")),
              f"Lekar: {names.get(who, who) or '—'}", ""]
-    ind = _pairs(INDICATION, a, c, bare=("indication",))
+    if is_child(report):
+        lines += [PAED_NOTE, ""]
+    ind = _pairs(INDICATION, a, c, skip=("age_years",), bare=("indication",))
     if ind:
         lines.append("Indikacija: " + "; ".join(ind) + ".")
     cmp = _pairs(COMPARISON, a, c, bare=("cmp",))
