@@ -883,7 +883,8 @@ class MainWindow(QMainWindow):
             self.form.deleteLater()
         self.form = ProtocolForm(self.protocol, self.answers)
         self.form.changed.connect(self._form_changed)
-        self.ihc_section = IhcSection()               # v0.49: one row per ordered antibody, after the protocol
+        self.form.set_numbers(casenum.case_numbers(self.f_case.text()))   # a range: one Makroskopski opis per number
+        self.ihc_section = IhcSection()              # v0.49: one row per ordered antibody, after the protocol
         self.ihc_section.changed.connect(self._ihc_changed)
         self.form.add_section(self.ihc_section, before=case_sections.CODE_SECTION_IDS)
         self.form.noteRequested.connect(self.show_note)
@@ -1139,6 +1140,8 @@ class MainWindow(QMainWindow):
 
     def _meta_changed(self):
         self.dirty = True
+        if getattr(self, "form", None) is not None:          # a range: one Makroskopski opis per number
+            self.form.set_numbers(casenum.case_numbers(self.f_case.text()))
         if hasattr(self, "f_pair"):
             self._sync_pair()
         self._update_title()
@@ -1253,6 +1256,13 @@ class MainWindow(QMainWindow):
             self.f_case.setText(number.text())
             self.f_case.blockSignals(False)
             meta["case_number"] = number.text()
+        from .. import gross                    # a number left out of the range must not take its gross text along
+        why = gross.parts_error(self.answers, number.keys(), meta["case_number"])
+        if why:
+            QMessageBox.warning(self, "Broj slučaja", why)
+            self.f_case.setFocus()
+            return False
+        gross.trim_parts(self.answers, number.keys())
         matches = self.db.numbered_cases(meta["case_number"], exclude=self.case_id)
         partial = [r for r in matches if not r["exact"]]
         if partial:                     # no two cases share a number, unless it is exactly the same number

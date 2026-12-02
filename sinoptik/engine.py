@@ -296,10 +296,49 @@ class Protocol:
             lines += [""] + sign
         return "\n".join(lines).strip() + "\n"
 
+    def gross_range_lines(self, answers: dict, numbers: list[str], include_excluded: bool = False) -> list[str]:
+        """The section „Makroskopski opis” of a range case (11123-11128/26): Fiksacija, then the box of every
+        number one after another, each under its number, then who grossed (gross.py). A number with nothing entered
+        is left out. Items switched off in the report are switched off in every box."""
+        from . import gross
+        sec = next((s for s in self.sections if s.id == gross.SECTION_ID), None)
+        if sec is None or not self.is_visible(sec, answers):
+            return []
+        excluded = set() if include_excluded else excluded_items(answers)
+        own = gross.part_ids(self)
+        first = next((i for i, it in enumerate(sec.items) if it.id in own), len(sec.items))
+
+        def line(it, ans):
+            if it.id in excluded or not self.is_visible(it, ans):
+                return None
+            value = format_value(it, ans)
+            if value is None:
+                return None
+            if "\n" in value:
+                value = "\n    " + value.replace("\n", "\n    ")
+            return f"{it.report_label or _report_label(it)}{it.report_sep}{value}"
+
+        def block(items, ans):
+            return [ln for ln in (line(it, ans) for it in items) if ln is not None]
+
+        before = block([it for it in sec.items[:first] if it.id not in own], answers)
+        after = block([it for it in sec.items[first:] if it.id not in own], answers)
+        boxes = [answers] + gross.parts(answers)[:len(numbers) - 1]
+        out = list(before)
+        for num, ans in zip(numbers, boxes):
+            rows = block([it for it in sec.items if it.id in own], ans)
+            if rows:
+                out += ([""] if out else []) + [num] + rows
+        if after:
+            out += ([""] if out else []) + after
+        return out
+
     def render_text(self, answers: dict, meta: dict | None = None) -> str:
         meta = meta or {}
         if case_sections.frozen_active(answers):
             return self._render_frozen(answers, meta)
+        from . import gross
+        numbers = gross.range_numbers(self, meta.get("case_number"))   # a range: one Makroskopski opis per number
         lines = [self.report_title.upper(),
                  f"Prema: {self.source}" + (f"; {self.staging}" if self.staging else "")]
         if meta.get("amended"):                      # amended report (v0.20): reason + replaced version
@@ -309,8 +348,15 @@ class Protocol:
             if meta.get(key):
                 lines.append(f"{label}: {meta[key]}")
         current = None
+        rows = self.render_items(answers)
+        if numbers:                                  # the section comes first in every protocol (gross.apply)
+            body = self.gross_range_lines(answers, numbers)
+            title = next(s.title for s in self.sections if s.id == gross.SECTION_ID)
+            if body:
+                lines += ["", title.upper(), *body]
+            rows = [r for r in rows if r["section_id"] != gross.SECTION_ID]
         ihc = case_sections.ihc_lines(answers)       # v0.49: right after the protocol, before the codes sections
-        for row in self.render_items(answers):
+        for row in rows:
             if ihc and row.get("section_id") in case_sections.CODE_SECTION_IDS:
                 lines += ["", *ihc]
                 ihc = []
