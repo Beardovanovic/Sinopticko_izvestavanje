@@ -8,6 +8,19 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.69.0 — raspon brojeva: poseban „Makroskopski opis” za svaki broj (2026-12-02)
+
+- **Novo:** kada je broj slučaja raspon (npr. `11123-11128/26`), deo „Makroskopski opis” se ponavlja za svaki broj u
+  rasponu, a iznad svakog okvira automatski stoji njegov broj (`11123/26`, `11124/26`, …). „Fiksacija” i „Uradio/la”
+  unose se jednom za ceo raspon.
+- **Izveštaj i list makroskopije:** makroskopski opisi se štampaju jedan za drugim, svaki ispod svog broja. Slučajevi sa
+  jednim brojem i ex tempore izgledaju kao ranije.
+- **Postojeći slučajevi sa rasponom:** dosadašnji makroskopski opis ostaje u okviru prvog broja.
+- **Sužavanje raspona:** ako se iz raspona izbaci broj čiji makroskopski opis je već unet, program ne čuva slučaj i
+  javlja koji je to broj; prvo vratite broj u raspon ili obrišite taj opis.
+- Laborant i dalje može da unosi makroskopiju za sve brojeve iz raspona. Diktiranje, predlozi teksta, kalupi, nalepnice
+  i narudžbenice po broju dolaze u sledećim verzijama.
+
 ## v0.68.1 — kartice „U radu” prelaze iz žute u zelenu (2026-12-02)
 
 - **Izgled:** svaka kartica u koloni „U radu” na tabli Histolaba i Imunolaba sada ima prelaz boje sleva nadesno, od

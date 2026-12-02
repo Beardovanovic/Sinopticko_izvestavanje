@@ -296,7 +296,7 @@ def print_photo_tag_dialog(window) -> None:
 
 def gross_sheet_text(window) -> str:
     from .. import gross
-    return "\n".join(gross.gross_lines(window.protocol, window.answers))
+    return "\n".join(gross.gross_lines(window.protocol, window.answers, window.f_case.text()))
 
 
 def body_rect(dpmm: float) -> QRectF:
