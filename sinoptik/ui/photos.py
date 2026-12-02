@@ -12,9 +12,11 @@ from PySide6.QtGui import QDesktopServices, QIcon, QImage, QImageReader, QPixmap
 from PySide6.QtWidgets import (QHBoxLayout, QLabel, QListView, QListWidget, QListWidgetItem, QPushButton, QStyle,
                                QVBoxLayout, QWidget)
 
-from .. import casenum
+from .. import casenum, opening
 from .. import photos as P
 from . import theme
+
+_OPENED = opening.RecentOpens()       # v0.66.3: one double click used to open the photo twice
 
 THUMB = 160
 
@@ -141,8 +143,7 @@ class PhotoPanel(QWidget):
         self.view.setGridSize(QSize(THUMB + 24, THUMB + 48))
         self.view.setWordWrap(True)
         self.view.setSpacing(4)
-        self.view.itemActivated.connect(self._open_item)
-        self.view.itemDoubleClicked.connect(self._open_item)
+        self.view.itemActivated.connect(self._open_item)     # a double click sends this too (only once: v0.66.3)
         lay.addWidget(self.view, 1)
         self.index_note = QLabel()                # v0.53: whose index this is and from when
         self.index_note.setWordWrap(True)
@@ -236,4 +237,6 @@ class PhotoPanel(QWidget):
             self.view.item(i).setIcon(QIcon(QPixmap.fromImage(img)))
 
     def _open_item(self, li):
-        QDesktopServices.openUrl(QUrl.fromLocalFile(li.data(Qt.UserRole)))
+        path = li.data(Qt.UserRole)
+        if _OPENED.first(path):                  # v0.66.3: the same photo is not opened twice within 2 s
+            QDesktopServices.openUrl(QUrl.fromLocalFile(path))

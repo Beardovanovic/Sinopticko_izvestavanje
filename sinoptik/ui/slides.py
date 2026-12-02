@@ -9,6 +9,7 @@ scanner folder; thumbnails are kept only on this computer.
 from __future__ import annotations
 
 import hashlib
+import time
 from pathlib import Path
 
 from PySide6.QtCore import (QObject, QProcess, QRunnable, QSize, QStandardPaths, Qt, QThreadPool, QUrl,
@@ -19,7 +20,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QDialog, QDialogButtonBox, QFo
                                QListView, QListWidget, QListWidgetItem, QMenu, QMessageBox, QPushButton,
                                QSplitter, QStyle, QTabWidget, QVBoxLayout, QWidget)
 
-from .. import casenum, ocr
+from .. import casenum, ocr, opening
 from .. import slides as S
 from . import theme
 from .photos import also_numbers, et_label
@@ -139,13 +140,24 @@ class _ThumbJob(QRunnable):
                 self.sig.thumb.emit(self.token, i, img)
 
 
+_OPENED = opening.RecentOpens()       # v0.66.3: one double click used to start SlideViewer twice
+
+
 def open_in_viewer(parent, slide_dir: Path, configured: str | None) -> bool:
     """Opens the slide (the .mrxs file, or the DICOM slide folder) in SlideViewer; without SlideViewer, the
-    folder in Windows Explorer."""
+    folder in Windows Explorer. The same slide asked for again within opening.GUARD_SECONDS is not started a
+    second time; the time from the click to SlideViewer's start goes to the log (opening.py)."""
+    start = time.perf_counter()
+    if not _OPENED.first(slide_dir):
+        opening.log(f"SlideViewer: {Path(slide_dir).name} – ponovljen zahtev u {opening.GUARD_SECONDS:g} s, "
+                    "nije pokrenut drugi put")
+        return True
     exe = S.find_slideviewer(configured)
     if exe is not None:
-        ok = QProcess.startDetached(str(exe), [str(S.viewer_target(slide_dir))])
+        target = S.viewer_target(slide_dir)
+        ok = QProcess.startDetached(str(exe), [str(target)])
         if (ok[0] if isinstance(ok, tuple) else ok):
+            opening.log(f"SlideViewer: {target.name} pokrenut za {opening.ms_since(start)} ms od klika")
             return True
     if QDesktopServices.openUrl(QUrl.fromLocalFile(str(slide_dir))):
         return True
@@ -223,8 +235,7 @@ class SlidePanel(QWidget):
         self.gap.hide()
         lay.addWidget(self.gap)
         self.view = _ThumbList()
-        self.view.itemActivated.connect(self._open_item)
-        self.view.itemDoubleClicked.connect(self._open_item)
+        self.view.itemActivated.connect(self._open_item)     # a double click sends this too (only once: v0.66.3)
         self.view.setContextMenuPolicy(Qt.CustomContextMenu)
         self.view.customContextMenuRequested.connect(self._menu)
         lay.addWidget(self.view, 1)
@@ -458,7 +469,7 @@ class UnassignedDialog(QDialog):
         lay.addWidget(self.info)
         self.view = _ThumbList(size=(BIG_THUMB_W, BIG_THUMB_H))
         self.view.setSelectionMode(QAbstractItemView.ExtendedSelection)
-        self.view.itemDoubleClicked.connect(
+        self.view.itemActivated.connect(                     # double click and Enter (v0.66.3: was double click)
             lambda li: open_in_viewer(self, S.slide_path(self.root, li.data(Qt.UserRole)), self.viewer))
         self.view.setContextMenuPolicy(Qt.CustomContextMenu)
         self.view.customContextMenuRequested.connect(self._menu)
