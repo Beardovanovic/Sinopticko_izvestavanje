@@ -248,7 +248,7 @@ def test_technician_cannot_work_a_card_of_the_other_laboratory(lab, boards, said
 
 
 # ---------------------------------------------------------------- R3: the cards
-def test_style_colours_ordered_yellow_working_white_done_green(lab, boards):
+def test_style_colours_ordered_yellow_working_yellow_to_green_done_green(lab, boards):
     from PySide6.QtGui import QColor
     from sinoptik.ui import theme
     db, u = lab
@@ -267,13 +267,15 @@ def test_style_colours_ordered_yellow_working_white_done_green(lab, boards):
         m = re.search(r'QFrame#labCard\[state="%s"\]\s*\{[^}]*background:\s*(#[0-9a-fA-F]{6})' % state, style)
         assert m, state
         return QColor(m.group(1))
-    yellow, white, green = (background(s, theme.LIGHT) for s in ("ordered", "working", "done"))
+    yellow, green = (background(s, theme.LIGHT) for s in ("ordered", "done"))
     assert 40 <= yellow.hsvHue() <= 65 and yellow.hsvSaturation() > 60 and yellow.value() > 200
-    assert white.hsvSaturation() < 10 and white.value() > 245
     assert 90 <= green.hsvHue() <= 150 and green.hsvSaturation() > 15 and green.value() > 180
-    yellow, grey, green = (background(s, theme.DARK) for s in ("ordered", "working", "done"))   # dark tints
+    # Bojan, 2 Dec 2026: „U radu” goes from that yellow to that green (test_theme checks the gradient's stops)
+    for which in (theme.LIGHT, theme.DARK):
+        assert re.search(r'QFrame#labCard\[state="working"\]\s*\{\s*background:\s*qlineargradient',
+                         theme.stylesheet(which)), which
+    yellow, green = (background(s, theme.DARK) for s in ("ordered", "done"))   # dark tints
     assert 40 <= yellow.hsvHue() <= 65 and yellow.hsvSaturation() > 60 and yellow.value() < 110
-    assert grey.hsvSaturation() < 70 and grey.value() < 70
     assert 90 <= green.hsvHue() <= 150 and green.hsvSaturation() > 60 and green.value() < 90
 
 
