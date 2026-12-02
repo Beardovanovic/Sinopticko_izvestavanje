@@ -190,6 +190,9 @@ def main():
     if "--obuka-diktata" in sys.argv:              # v0.51: per-user dictation models, on the strong PC (no window)
         from sinoptik import dictation_train
         return dictation_train.main(sys.argv[sys.argv.index("--obuka-diktata") + 1:])
+    if "--obuka-organa" in sys.argv:               # organ check, part 3: scheduled retraining on the strong PC
+        from sinoptik import organ_train
+        return organ_train.main(sys.argv[sys.argv.index("--obuka-organa") + 1:])
     if "--indeksiranje" in sys.argv:
         return headless_indexing()
     app = QApplication(sys.argv)
