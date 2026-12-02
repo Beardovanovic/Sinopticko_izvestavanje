@@ -551,7 +551,7 @@ class MainWindow(QMainWindow):
         il.addWidget(self.iccr_list, 1)
         right.addTab(iccr_box, "ICCR")
         from .radiology_tab import RadiologyPanel      # the imaging centre's signed reports of the patient
-        self.radiology = RadiologyPanel(self.db)
+        self.radiology = RadiologyPanel(self.db, user=self.user)
         right.addTab(self.radiology, "Radiologija")
         self.right_tabs = right
         self._patient_timer = QTimer(self, singleShot=True, interval=500)
@@ -914,6 +914,8 @@ class MainWindow(QMainWindow):
         if user is not ...:
             self.user = user
             self.slide_panel.user = user.username if user else None
+            self.radiology.user = user                  # Hitno part B: the action in „Radiologija”
+            self.radiology._hitno_menu()
         self.grossing = self.user is not None and self.user.can("gross_only")
         for option, actions in self._role_options.items():
             for a in actions:
