@@ -8,6 +8,17 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.66.3 — Preparat se otvara u SlideViewer-u jednom po dvokliku; vreme pokretanja u dnevniku (2026-12-02)
+
+- **Jedan dvoklik je pokretao SlideViewer dva puta** na istom preparatu (lista Preparati), pa su oba čitala isti
+  preparat sa računara za skladište u isto vreme. Qt na jedan dvoklik šalje dva signala, a oba su bila povezana.
+  Isto je bilo sa fotografijama (otvarale su se dva puta) i sa uputnicama u Centru za imidžing (posle zatvaranja
+  uputnica se otvarala još jednom). Sada liste otvaraju samo na jedan signal (dvoklik i Enter), a isti preparat ili
+  fotografija se ne pokreće ponovo u roku od 2 sekunde, kako god da je zatražen (lista, meni, prozor pregleda).
+- Svako otvaranje preparata upisuje u `C:\ProgramData\Sinoptik\sinoptik.log` koliko je trajalo od klika do
+  pokretanja SlideViewer-a (samo ime datoteke preparata), da bi se sporo otvaranje moglo izmeriti.
+- Bez promene baze (šema ostaje 20) i izgleda programa.
+
 ## v0.66.2 — PR koji menja pakete pravi i proverava zip pre spajanja (2026-12-02)
 
 - Samo za proveru koda (CI), program se ne menja. Zip prenosive verzije i njegova provera (Python iz zip-a) do sada
