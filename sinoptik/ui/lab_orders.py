@@ -32,16 +32,18 @@ from PySide6.QtCore import QDate, Qt, QTimer, Signal
 from PySide6.QtGui import QFont, QStandardItem, QStandardItemModel, QTextDocument
 from PySide6.QtWidgets import (QAbstractItemView, QApplication, QCheckBox, QComboBox, QCompleter, QDateEdit, QDialog, QFileDialog,
                                QFormLayout, QFrame, QGridLayout, QGroupBox, QHBoxLayout, QHeaderView, QInputDialog,
-                               QLabel, QLineEdit, QMessageBox, QPlainTextEdit, QPushButton, QScrollArea,
+                               QLabel, QLineEdit, QMenu, QMessageBox, QPlainTextEdit, QPushButton, QScrollArea,
                                QSizePolicy, QSpinBox, QTableWidget, QTableWidgetItem, QToolButton, QVBoxLayout,
                                QWidget)
 
 from .. import case_sections as CS
+from .. import hitno as H
 from .. import lab as L
 from .. import netprint as NP
 from .. import storage
 from ..auth import PRINT_REFUSED, may_print, sees_case, ui_visible
 from .. import ihc as IHC
+from . import hitno as hitno_ui
 from . import theme
 from .lab_results import IhcAddendumDialog
 from .lab_window import DB_AWAY, PlainDialog, ResultDialog
@@ -388,6 +390,14 @@ class LabDesk:
         if not self.run(self.db.lab.cancel, order["id"], self.user)[0]:
             return False
         self.say("Otkazano.")
+        return True
+
+    def switch_hitno(self, order: dict) -> bool:
+        """„Označi kao hitno” / „Ukloni oznaku hitno” (schema 21): no question – it is undone with the same click."""
+        on = not H.is_on(order)
+        if not self.run(self.db.lab.set_hitno, order["id"], self.user, on)[0]:
+            return False
+        self.say("Narudžbenica je označena kao hitna." if on else "Oznaka „Hitno” je uklonjena.")
         return True
 
     def result(self, order: dict, correcting: bool = False) -> bool:
@@ -785,6 +795,8 @@ class LabOrderPanel(QFrame):
         self.reserve = QLineEdit()
         self.reserve.setPlaceholderText("nnnn/yy")
         self.reserve.setMaximumWidth(130)
+        self.hitno = hitno_ui.checkbox()            # schema 21: urgent – red HITNO, on top of every list
+        self.hitno.setVisible(hitno_ui.may_set(self.user))       # Bojan: only a pathologist marks it
         self.send_btn = QPushButton()
         self.send_btn.setObjectName("labSend")
         self.send_btn.clicked.connect(self.send)
@@ -792,7 +804,7 @@ class LabOrderPanel(QFrame):
         self.back_btn.clicked.connect(self.stop_editing)
         self.back_btn.hide()
         for w in (self.service, self.block_label, self.block, self.levels_label, self.levels, self.reserve_label,
-                  self.reserve, self.send_btn, self.back_btn):
+                  self.reserve, self.hitno, self.send_btn, self.back_btn):
             row.addWidget(w)
         row.addStretch(1)
         left.addLayout(row)
@@ -1080,6 +1092,7 @@ class LabOrderPanel(QFrame):
         self.block.clear()
         self.reserve.clear()
         self.levels.setValue(3)
+        self.hitno.setChecked(False)
         self.grid.reset()
         self._clear_blocks()
         for box in (self.send_blocks, self.send_slides):
@@ -1101,8 +1114,9 @@ class LabOrderPanel(QFrame):
                  "antibodies": [{"n": i, "name": names.get(a, "?")} for i, a in enumerate(fields["antibodies"], 1)],
                  "request": tidy(fields.get("request")), "material": fields.get("material"),
                  "dest": tidy(fields.get("dest"))}
-        return order_summary(case_number, L.analysis_text(order), tidy(fields["block"]),
+        text = order_summary(case_number, L.analysis_text(order), tidy(fields["block"]),
                              L.sendout_text(order) if s["kind"] == "sendout" else "")
+        return f"{H.BADGE}\n{text}" if self.hitno.isChecked() else text
 
     # ------------------------------------------------------------------ sending
     def send(self):
@@ -1125,7 +1139,7 @@ class LabOrderPanel(QFrame):
             return
         if self.editing is not None:
             done = self.desk.run(self.db.lab.update_proposal, self.editing["id"], self.user,
-                                 expected_rev=self.editing.get("rev"), **fields)[0]
+                                 expected_rev=self.editing.get("rev"), hitno=self.hitno.isChecked(), **fields)[0]
             if done:
                 self.desk.say("Predlog je izmenjen.")
             self.reset_form()
@@ -1146,7 +1160,7 @@ class LabOrderPanel(QFrame):
             self.db.lab.create, case_number=info["case_number"], service_id=s["id"], user=self.user,
             case_id=info["case_id"], patient_id=info["patient_id"], organ=info["organ"],
             pathologist=info["pathologist"], pathologist_user=info["pathologist_user"], proposed=self.proposes,
-            **fields)
+            hitno=self.hitno.isChecked(), **fields)
         if not done:
             self._reload_lists()
             return
@@ -1185,12 +1199,14 @@ class LabOrderPanel(QFrame):
         what = "\n".join(self._summary(s, {"block": b, "antibodies": p}, info["case_number"]) for b, p in parts)
         choice = "electronic" if self.proposes else self.desk.choice(
             s["lab"], f"Kalupa: {len(parts)}, svaki ide kao posebna narudžbenica.\n{what}")
+        # (each summary line already starts with HITNO when the box is ticked)
         if choice is None:
             return
         done, oids = self.desk.run(
             self.db.lab.create_many, case_number=info["case_number"], service_id=s["id"], user=self.user,
             parts=parts, case_id=info["case_id"], patient_id=info["patient_id"], organ=info["organ"],
-            pathologist=info["pathologist"], pathologist_user=info["pathologist_user"], proposed=self.proposes)
+            pathologist=info["pathologist"], pathologist_user=info["pathologist_user"], proposed=self.proposes,
+            hitno=self.hitno.isChecked())
         if not done:
             self._reload_lists()
             return
@@ -1221,6 +1237,7 @@ class LabOrderPanel(QFrame):
         self.block.setText(order.get("block") or "")
         self.levels.setValue(order.get("levels") or 3)
         self.reserve.setText(order.get("reserve") or "")
+        self.hitno.setChecked(H.is_on(order))
         self._service_changed()
         if order["kind"] == "antibodies":
             self.grid.set_picked(order.get("antibodies") or [])
@@ -1341,7 +1358,15 @@ class LabOrderPanel(QFrame):
         text.setTextInteractionFlags(Qt.TextSelectableByMouse)
         text.setToolTip(L.analysis_text(o) + (f"\n{L.expired_line(o)}" if o.get("expired") else "")
                         + (f"\n\n{result}" if result else ""))
+        if H.is_on(o):                               # schema 21: the red mark before the text
+            h.addWidget(hitno_ui.badge(), 0, Qt.AlignTop)
         h.addWidget(text, 1)
+        if hitno_ui.may_switch(self.db.lab, self.user, o):
+            # „Označi kao hitno” / „Ukloni oznaku hitno”: a right click on the row (a pathologist, the administrator)
+            for target in (w, text):
+                target.setContextMenuPolicy(Qt.CustomContextMenu)
+                target.customContextMenuRequested.connect(
+                    lambda pos, order=o, at=target: self._hitno_menu(order, at.mapToGlobal(pos)))
 
         def button(label, slot, tip=""):
             b = QPushButton(label)
@@ -1380,6 +1405,15 @@ class LabOrderPanel(QFrame):
             if self._records(o):
                 button("Ispravi…", self._correct, "Ako su rezultat ili datum pogrešno upisani")
         return w
+
+    def _hitno_menu(self, o: dict, where) -> None:
+        menu = QMenu(self)
+        menu.addAction(H.UNSET_TEXT if H.is_on(o) else H.SET_TEXT, lambda: self._switch_hitno(o))
+        menu.exec(where)
+
+    def _switch_hitno(self, o: dict) -> None:
+        if self.desk.switch_hitno(o):
+            self.reload(force=True)
 
     def _records(self, o: dict) -> bool:
         """Whether the signed-in doctor writes down the result of this send-out (the pathologist of the case)."""
@@ -1591,7 +1625,8 @@ def _antibody_tail(o: dict) -> str:
 # ---------------------------------------------------------------- „Laboratorija” in the toolbar
 class LabOverviewDialog(PlainDialog):
     """All orders of the signed-in doctor (the administrator: of everyone), the open ones first."""
-    COLUMNS = ("PH broj", "ID pacijenta", "Laboratorija", "Analiza", "Kalup", "Stanje", "Naručio")
+    COLUMNS = ("PH broj", "ID pacijenta", "Laboratorija", "Analiza", "Kalup", "Stanje", "Naručio", "Hitno")
+    HITNO_COLUMN = 7                         # schema 21: shown first (moved in the header), its index stays the last
 
     def __init__(self, win):
         super().__init__(win)
@@ -1629,6 +1664,7 @@ class LabOverviewDialog(PlainDialog):
         for c in range(len(self.COLUMNS)):
             hh.setSectionResizeMode(c, QHeaderView.ResizeToContents)
         hh.setSectionResizeMode(3, QHeaderView.Stretch)
+        hh.moveSection(self.HITNO_COLUMN, 0)
         self.table.itemSelectionChanged.connect(self._selection)
         self.table.doubleClicked.connect(lambda _i: self.open_case())
         lay.addWidget(self.table, 1)
@@ -1641,10 +1677,14 @@ class LabOverviewDialog(PlainDialog):
         self.b_reject.clicked.connect(lambda: self._act(self.desk.reject))
         self.b_cancel = QPushButton("Otkaži")
         self.b_cancel.clicked.connect(lambda: self._act(self.desk.cancel))
-        for b in (self.b_open, self.b_confirm, self.b_reject, self.b_cancel):
+        self.b_hitno = QPushButton(H.SET_TEXT)      # schema 21: a pathologist or the administrator
+        self.b_hitno.setToolTip(H.TIP)
+        self.b_hitno.clicked.connect(lambda: self._act(self.desk.switch_hitno))
+        for b in (self.b_open, self.b_confirm, self.b_reject, self.b_cancel, self.b_hitno):
             row.addWidget(b)
         for b in (self.b_confirm, self.b_reject):             # v0.45: a resident only proposes
             b.setVisible(ui_visible(self.user, "lab_confirm"))
+        self.b_hitno.setVisible(hitno_ui.may_set(self.user))  # schema 21: a pathologist or the administrator
         row.addStretch(1)
         close = QPushButton("Zatvori")
         close.clicked.connect(self.reject)
@@ -1682,9 +1722,11 @@ class LabOverviewDialog(PlainDialog):
         for i, o in enumerate(self._rows):
             cells = (o["case_number"], o["patient_id"] or "", L.LABS.get(o["lab"], o["lab"]),
                      L.analysis_text(o) + (f" · {L.expired_line(o)}" if o.get("expired") else ""),
-                     o["block"] or "", L.state_text(o), o["ordered_name"] or o["proposed_name"] or "")
+                     o["block"] or "", L.state_text(o), o["ordered_name"] or o["proposed_name"] or "", "")
             for j, v in enumerate(cells):
                 it = QTableWidgetItem(v)
+                if j == self.HITNO_COLUMN:
+                    hitno_ui.mark_item(it, H.is_on(o))
                 if j == 5:
                     theme.set_item_tone(it, STATE_TONE.get(o["status"], "text"))
                 if j == 3:
@@ -1713,6 +1755,8 @@ class LabOverviewDialog(PlainDialog):
         self.b_confirm.setEnabled(proposal)
         self.b_reject.setEnabled(proposal)
         self.b_cancel.setEnabled(bool(o) and L.may_cancel(u, o))
+        self.b_hitno.setText(H.UNSET_TEXT if o and H.is_on(o) else H.SET_TEXT)
+        self.b_hitno.setEnabled(bool(o) and hitno_ui.may_switch(self.db.lab, u, o))
 
     def _act(self, action):
         o = self._selected()

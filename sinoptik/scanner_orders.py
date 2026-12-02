@@ -54,7 +54,8 @@ CREATE TABLE IF NOT EXISTS scanner_orders (
     done_at     TEXT,
     how         TEXT,                      -- RESCANNED | TYPED | REREAD | CANNOT
     case_number TEXT,                      -- the number the operator gave (TYPED, REREAD)
-    note        TEXT
+    note        TEXT,
+    hitno       INTEGER NOT NULL DEFAULT 0  -- schema 21: urgent (hitno.py), on top of the board
 );
 CREATE INDEX IF NOT EXISTS idx_scanner_orders_state ON scanner_orders(state, created_at);
 """
