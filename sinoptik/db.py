@@ -16,8 +16,9 @@ from pathlib import Path
 from . import casenum, storage
 from . import variables as V
 
-SCHEMA_VERSION = 20           # 17: department dictation model (v0.59); 18: grossing photos to cases (v0.63);
-                              # 19: antibody usage (v0.64); 20: several photo and slide folders (v0.66)
+SCHEMA_VERSION = 21           # 17: department dictation model (v0.59); 18: grossing photos to cases (v0.63);
+                              # 19: antibody usage (v0.64); 20: several photo and slide folders (v0.66);
+                              # 21: „Hitno” on every table of orders (hitno.py)
 LOCK_STALE_SECONDS = 180       # a lock without heartbeat for 3 minutes is abandoned (crash, network loss)
 
 
@@ -332,6 +333,8 @@ class CaseDB:
         if version < 20:
             with self.conn:
                 sources.migrate(self.conn)
+        from . import hitno                          # schema 21: „Hitno” on every table of orders that exists
+        hitno.add_columns(self.conn)
         live.create(self.conn)                       # last: its triggers need every table above
         if version < SCHEMA_VERSION:
             self.conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
@@ -646,7 +649,8 @@ class CaseDB:
         before = json.loads(r["answers"] or "{}")
         section = {it.id for sec in other_p.sections if sec.id == gross.SECTION_ID for it in sec.items}
         after = {k: v for k, v in before.items() if k not in section}
-        after.update(gross.kept(answers, other_p))
+        # a range starting at N+1 shares only its first number's box with the ex tempore case (a single number)
+        after.update({k: v for k, v in gross.kept(answers, other_p).items() if k != gross.PARTS_KEY})
         if after == before:
             return
         if r["status"] == "final" and not r["is_et"]:

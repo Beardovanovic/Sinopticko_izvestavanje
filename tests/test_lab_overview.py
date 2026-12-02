@@ -231,9 +231,9 @@ def test_columns_and_state_of_a_card_in_work(lab, tmp_path, ui, made, monkeypatc
     db.lab.set_eta(view, u["his"], day=tomorrow, time="14:30")
     d = overview(db, u["pat"], tmp_path, made)
     assert [d.table.horizontalHeaderItem(i).text() for i in range(d.table.columnCount())] == \
-        ["PH broj", "ID pacijenta", "Laboratorija", "Analiza", "Kalup", "Stanje", "Naručio"]
+        ["PH broj", "ID pacijenta", "Laboratorija", "Analiza", "Kalup", "Stanje", "Naručio", "Hitno"]
     assert cells(d, row_of(d, ihc)) == ["1234/26", "0012345", "Imunolab", "Imunohistohemija: 1. ER, 2. PR", "A3",
-                                        "naručeno 26.11. 10:15", "dr Petar Petrović"]
+                                        "naručeno 26.11. 10:15", "dr Petar Petrović", ""]
     state = cells(d, row_of(d, view))[5]
     assert state == "u radu (Hana Histić, od 26.11. 10:15) · predviđeno: sutra u 14:30"
     assert cells(d, row_of(d, view))[2] == "Histolab"

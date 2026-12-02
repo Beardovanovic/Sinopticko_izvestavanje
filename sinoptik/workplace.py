@@ -75,12 +75,12 @@ ROLE_OPTIONS: dict[str, frozenset[str]] = {
     PATHOLOGIST: frozenset({
         "new_case", "save", "finalize", "reopen", "addendum", "history", "suggest", "wording", "wording_model",
         "report_view", "frozen", "et_second_number", "copy", "export", "delete", "print", "lab", "lab_blocks",
-        "lab_confirm", "ihc_results", "photos", "slides", "indexing", "photo_assign", "radiology"}),
+        "lab_confirm", "lab_hitno", "ihc_results", "photos", "slides", "indexing", "photo_assign", "radiology"}),
     LAB: frozenset({"lab_board", "lab_devices", "lab_stainer", "lab_staining", "lab_paper_order", "lab_usage",
                  "imaging_receive"}),
     STORAGE: frozenset(),
     STRONG: frozenset(),
-    SCANNER: frozenset({"scanner_board", "slides", "indexing"}),
+    SCANNER: frozenset({"scanner_board", "slides", "indexing", "lab_hitno"}),   # Hitno part B: pathologists mark cards
     EXTERNAL: frozenset({"external_material"}),
     IMAGING: frozenset({"imaging"}),
 }

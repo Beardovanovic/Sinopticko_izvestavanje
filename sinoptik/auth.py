@@ -151,6 +151,7 @@ UI_OPTIONS = {
     # dialogs
     "reread_labels": ("manage",),             # Fotografije/Sken → „Pročitaj ponovo sve nalepnice…”
     "lab_confirm": ("lab_order",),            # overview of orders → „Potvrdi i pošalji”, „Odbij”
+    "lab_hitno": ("lab_order",),              # schema 21: „Hitno” – only a pathologist or the administrator sets it
     # laboratory board (v0.47)
     "lab_devices": ("lab_catalog",),          # „Aparati…”: stainers and other devices
     "lab_stainer": ("lab_work",),             # „Stainer…” on an IHC card in „U radu”
@@ -290,7 +291,7 @@ def gross_change_error(user: User | None, protocol, old: dict | None, meta: dict
         return "Laboratorijski tehničar ne potpisuje izveštaj."
     if not gross.applies(protocol):
         return "Ovaj protokol nema makroskopski opis."
-    allowed = gross.gross_ids(protocol)
+    allowed = gross.gross_ids(protocol) | {gross.PARTS_KEY}      # a range: the boxes of the further numbers
     if old is None:
         extra = [k for k, v in answers.items() if v and not k.startswith("_") and k not in allowed]
         return f"Tehničar unosi samo makroskopski opis ({', '.join(sorted(extra)[:3])})." if extra else None

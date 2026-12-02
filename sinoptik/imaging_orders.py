@@ -27,6 +27,7 @@ import re
 import sqlite3
 from datetime import date, datetime, timedelta
 
+from . import hitno as H
 from . import imaging as I
 
 ORDER_PREFIX = "IMG"
@@ -387,7 +388,8 @@ CREATE TABLE IF NOT EXISTS imaging_orders (
     received_count INTEGER, received_note TEXT,
     cancelled_by   TEXT, cancelled_at TEXT, cancel_reason TEXT,
     updated_by     TEXT, updated_at TEXT,
-    version        INTEGER NOT NULL DEFAULT 1
+    version        INTEGER NOT NULL DEFAULT 1,
+    hitno          INTEGER NOT NULL DEFAULT 0     -- schema 21: urgent (hitno.py), on top of every list
 );
 CREATE UNIQUE INDEX IF NOT EXISTS imaging_orders_number ON imaging_orders (year, seq);
 CREATE INDEX IF NOT EXISTS imaging_orders_patient ON imaging_orders (patient_id);
@@ -415,6 +417,17 @@ def may_order(user) -> bool:
 
 def may_receive(user) -> bool:
     return user is None or user.can("imaging_receive")
+
+
+# Hitno, part B (schema 21): an open order whose sample the laboratory has not received yet may be marked urgent – by
+# a pathologist or the Administrator only (hitno.may_set). In mixed lists only those still waiting go up.
+_WAITING = "status = 'open' AND received_at IS NULL"
+_URGENT = H.order_sql(only_when=_WAITING)
+HITNO_REFUSED = "Oznaku „Hitno” stavlja i skida samo patolog ili administrator."
+
+
+def may_switch_hitno(user, order: dict) -> bool:
+    return order.get("stage") in ("ordered", "biopsied") and H.may_set(user)
 
 
 class OrderStore:
@@ -449,14 +462,15 @@ class OrderStore:
         return self._row(self.conn.execute("SELECT * FROM imaging_orders WHERE year=? AND seq=?", p).fetchone())
 
     def of_report(self, report_id: int) -> list[dict]:
-        rows = self.conn.execute("SELECT * FROM imaging_orders WHERE report_id=? ORDER BY year, seq", (report_id,))
+        rows = self.conn.execute(f"SELECT * FROM imaging_orders WHERE report_id=? ORDER BY {_URGENT}, year, seq",
+                                 (report_id,))
         return [self._row(r) for r in rows]
 
     def of_patient(self, patient, open_only: bool = False) -> list[dict]:
         sql = "SELECT * FROM imaging_orders WHERE patient_id=?"
         if open_only:
             sql += " AND status='open' AND received_at IS NULL"
-        rows = self.conn.execute(sql + " ORDER BY year DESC, seq DESC", (I.patient_id(patient),))
+        rows = self.conn.execute(sql + f" ORDER BY {_URGENT}, year DESC, seq DESC", (I.patient_id(patient),))
         return [self._row(r) for r in rows]
 
     def board(self, day: date | None = None, search: str = "") -> dict[str, list[dict]]:
@@ -464,7 +478,7 @@ class OrderStore:
         the received ones of `day` (today), or of one patient / one order number whatever the day."""
         out: dict[str, list[dict]] = {"ordered": [], "biopsied": [], "received": []}
         for r in self.conn.execute("SELECT * FROM imaging_orders WHERE status='open' AND received_at IS NULL "
-                                   "ORDER BY year, seq"):
+                                   f"ORDER BY {H.order_sql()}, year, seq"):
             o = self._row(r)
             out[o["stage"]].append(o)
         s = (search or "").strip()
@@ -622,6 +636,27 @@ class OrderStore:
                               (who, now, reason.strip(), who, now, order_id))
             self._log(order_id, user, "cancelled", reason.strip())
         return self.get(order_id)
+
+    def set_hitno(self, order_id: int, user, on: bool) -> bool:
+        """Switches the mark of an order still waiting for the laboratory; written to the order's log with who and
+        when. Returns whether it changed (False: it already was so)."""
+        o = self.get(order_id)
+        if o is None:
+            raise OrderError("Uputnica više ne postoji.")
+        if o["stage"] not in ("ordered", "biopsied"):
+            raise OrderError("Uputnica više ne čeka laboratoriju – uzorak je primljen ili je uputnica poništena.")
+        if not H.may_set(user):
+            raise OrderError(HITNO_REFUSED)
+        if bool(o.get(H.COLUMN)) == bool(on):
+            return False
+        who, now = getattr(user, "username", None), _now()
+        with self.conn:
+            cur = self.conn.execute(f"UPDATE imaging_orders SET hitno=?, updated_by=?, updated_at=?, version=version+1"
+                                    f" WHERE id=? AND {_WAITING}", (1 if on else 0, who, now, order_id))
+            if cur.rowcount != 1:
+                raise OrderError("Uzorak je u međuvremenu primljen ili je uputnica poništena.")
+            self._log(order_id, user, H.ON_ACTION if on else H.OFF_ACTION)
+        return True
 
     def undo_receive(self, order_id: int, user=None, reason: str = "") -> dict:
         """The Administrator only: a receipt noted on the wrong order goes back (the log keeps it)."""

@@ -33,6 +33,7 @@ from html import escape as _esc
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
+from . import hitno as H
 from .storage import IntegrityErrors
 
 LABS = {"imuno": "Imunolab", "histo": "Histolab"}
@@ -44,6 +45,8 @@ STATUS = {"proposed": "predlog – čeka patologa", "ordered": "naručeno", "wor
           "done": "završeno i predato", "impossible": "nije moguće", "cancelled": "otkazano",
           "rejected": "predlog odbijen"}
 OPEN = ("proposed", "ordered", "working")
+_OPEN_SQL = "status IN ('proposed', 'ordered', 'working')"
+HITNO_REFUSED = "Oznaku „Hitno” stavlja i skida samo patolog ili administrator."
 MAX_NAME = 60                 # a longer text is a sentence, not the name of an antibody
 MAX_ANTIBODIES = 100          # in one order; the list of antibodies itself has no limit
 MAX_LEVELS = 50
@@ -132,7 +135,8 @@ CREATE TABLE IF NOT EXISTS lab_orders (
     result           TEXT,                 -- send-out: the result in short
     corrected_name   TEXT,                 -- send-out: who corrected the result last …
     corrected_at     TEXT,                 --           … and when
-    result_before    TEXT                  -- send-out: [[day, result], …] as it read before each correction
+    result_before    TEXT,                 -- send-out: [[day, result], …] as it read before each correction
+    hitno            INTEGER NOT NULL DEFAULT 0    -- schema 21: urgent (hitno.py), on top of every list
 );
 CREATE INDEX IF NOT EXISTS idx_lab_orders_status ON lab_orders(status, lab);
 CREATE INDEX IF NOT EXISTS idx_lab_orders_case ON lab_orders(case_id);
@@ -667,7 +671,9 @@ def order_html(order) -> str:
     blank = "_" * 26
     foot = ((f"Poslao: {blank}", f"Datum: {blank}", f"Rezultat stigao: {blank}", f"Upisao: {blank}") if sendout else
             (f"Preuzeo: {blank}", f"Vreme: {blank}", f"Završio i predao: {blank}", f"Vreme: {blank}"))
-    return (f"<html><body style='font-family: Segoe UI, Arial, sans-serif; font-size:11pt'>"
+    urgent = (f"<p align='center' style='margin:0'><span style='font-size:22pt'><b>{H.BADGE}</b></span></p>"
+              if order.get(H.COLUMN) else "")    # schema 21: printed black, the first thing on the paper
+    return (f"<html><body style='font-family: Segoe UI, Arial, sans-serif; font-size:11pt'>{urgent}"
             f"<table width='100%'><tr><td><span style='font-size:13pt'><b>Narudžbenica za dodatnu obradu "
             f"materijala</b></span></td><td align='right'><span style='font-size:13pt'><b>"
             f"{e(LABS.get(order.get('lab'), order.get('lab') or ''))}</b></span></td></tr></table><hr>"
@@ -1417,25 +1423,29 @@ class Lab:
     def create(self, *, case_number: str, service_id: int, user, case_id: int | None = None, patient_id: str = "",
                organ: str = "", pathologist: str = "", pathologist_user: str | None = None, block: str = "",
                antibodies=(), levels=None, reserve: str = "", proposed: bool = False,
-               dest: str = "", material: str = "", request: str = "") -> int:
+               dest: str = "", material: str = "", request: str = "", hitno: bool = False) -> int:
         """A new order (a pathologist or the administrator) or a proposal (a resident: the laboratory gets it
         only when a pathologist confirms it)."""
         return self.create_many(case_number=case_number, service_id=service_id, user=user, case_id=case_id,
                                 patient_id=patient_id, organ=organ, pathologist=pathologist,
                                 pathologist_user=pathologist_user, parts=[(block, antibodies)], levels=levels,
-                                reserve=reserve, proposed=proposed, dest=dest, material=material, request=request)[0]
+                                reserve=reserve, proposed=proposed, dest=dest, material=material, request=request,
+                                hitno=hitno)[0]
 
     def create_many(self, *, case_number: str, service_id: int, user, parts, case_id: int | None = None,
                     patient_id: str = "", organ: str = "", pathologist: str = "", pathologist_user: str | None = None,
                     levels=None, reserve: str = "", proposed: bool = False,
-                    dest: str = "", material: str = "", request: str = "", paper: bool = False) -> list[int]:
+                    dest: str = "", material: str = "", request: str = "", paper: bool = False,
+                    hitno: bool = False) -> list[int]:
         """create() for one or more blocks (v0.56, „Dodaj kalup”): parts = [(block, antibodies), …]. Each block
         becomes an order of its own – its own card, paper order, stainer, ticks and rows in the report – and all
         of them are written together or none is. Returns their ids in the order of the parts.
 
         paper=True (v0.60.1): the laboratory enters an order a doctor wrote on a paper Uputnica – `pathologist` is
         the doctor named on the paper (required), `pathologist_user` his account when he has one. Only for an
-        analysis of the user's own laboratory; never a proposal."""
+        analysis of the user's own laboratory; never a proposal.
+
+        hitno (schema 21): the order is urgent – a red HITNO mark, on top of every list (hitno.py)."""
         if paper:
             self._need(user, "lab_paper")
             proposed = False
@@ -1444,6 +1454,8 @@ class Lab:
                 raise LabError("Upišite lekara koji je naručio na uputnici.")
         else:
             self._need(user, "lab_propose" if proposed else "lab_order")
+        if hitno and not H.may_set(user):            # Bojan: only a pathologist marks an order „Hitno”
+            raise LabError(HITNO_REFUSED)
         case_number = (case_number or "").strip()
         if not case_number:
             raise LabError("Slučaj nema broj (PH broj).")
@@ -1463,15 +1475,17 @@ class Lab:
                     "INSERT INTO lab_orders (case_id, patient_id, case_number, pathologist, pathologist_user, organ,"
                     " block, service_id, service, kind, levels, reserve, lab, status,"
                     " proposed_by, proposed_name, proposed_at, ordered_by, ordered_name, ordered_at,"
-                    " dest, material, request)"
-                    " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                    " dest, material, request, hitno)"
+                    " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                     (case_id, (patient_id or "").strip(), case_number, pathologist, pathologist_user, organ, block,
                      s["id"], s["name"], s["kind"], levels_, reserve_ or None, s["lab"],
                      "proposed" if proposed else "ordered",
                      *(who if proposed else (None, None, None)), *((None, None, None) if proposed else who),
-                     *sendout))
+                     *sendout, 1 if hitno else 0))
                 self._write_antibodies(cur.lastrowid, picked)
                 self._log(cur.lastrowid, "predloženo" if proposed else "naručeno", user)
+                if hitno:
+                    self._log(cur.lastrowid, H.ON_ACTION, user, "pri naručivanju")
                 if paper:
                     self._log(cur.lastrowid, PAPER_ACTION, user, json.dumps(
                         {"doctor": pathologist, "doctor_user": pathologist_user}, ensure_ascii=False))
@@ -1498,10 +1512,11 @@ class Lab:
 
     def update_proposal(self, order_id: int, user, *, block: str = "", antibodies=(), levels=None,
                         reserve: str = "", expected_rev: int | None = None,
-                        dest: str = "", material: str = "", request: str = "") -> None:
+                        dest: str = "", material: str = "", request: str = "", hitno: bool | None = None) -> None:
         """A proposal can still be changed – by the resident who made it or by the pathologist before he
         confirms it. The analysis itself stays; for another analysis the proposal is rejected and a new one made.
-        expected_rev: the revision the user was looking at (see confirm)."""
+        expected_rev: the revision the user was looking at (see confirm). hitno: the mark as the form shows it
+        (None = unchanged)."""
         o = self.get(order_id)
         if o is None:
             raise LabConflict("Predlog više ne postoji.")
@@ -1511,13 +1526,17 @@ class Lab:
         block, picked, levels, reserve = self._check(s, block, antibodies, levels, reserve)
         sendout = self._sendout(s, dest, material, request)
         with self.conn:
+            urgent = bool(o.get(H.COLUMN)) if hitno is None or not H.may_set(user) else bool(hitno)
             cur = self.conn.execute("UPDATE lab_orders SET block=?, levels=?, reserve=?, dest=?, material=?, request=?,"
-                                    " rev=rev+1 WHERE id=? AND status='proposed' AND (? IS NULL OR rev=?)",
-                                    (block, levels, reserve or None, *sendout, order_id, expected_rev, expected_rev))
+                                    " hitno=?, rev=rev+1 WHERE id=? AND status='proposed' AND (? IS NULL OR rev=?)",
+                                    (block, levels, reserve or None, *sendout, 1 if urgent else 0, order_id,
+                                     expected_rev, expected_rev))
             if cur.rowcount == 0:
                 raise LabConflict(self._changed(order_id))
             self._write_antibodies(order_id, picked)
             self._log(order_id, "predlog izmenjen", user)
+            if urgent != bool(o.get(H.COLUMN)):
+                self._log(order_id, H.ON_ACTION if urgent else H.OFF_ACTION, user)
 
     def confirm(self, order_id: int, user, pathologist: str = "", pathologist_user: str | None = None,
                 expected_rev: int | None = None) -> None:
@@ -1568,6 +1587,33 @@ class Lab:
                 and not self._decides(user, o)):
             raise LabError("Predlog povlači onaj ko ga je napravio ili patolog slučaja.")
         self._close(order_id, user, "cancelled", ("proposed", "ordered"), "", "otkazano")
+
+    @staticmethod
+    def may_switch_hitno(user, order: dict) -> bool:
+        """„Označi kao hitno” / „Ukloni oznaku hitno” (schema 21): while the order is open, by any pathologist or the
+        Administrator – whoever made the order (a paper Uputnica, a resident's proposal, Spoljašnji materijal)."""
+        return order["status"] in OPEN and H.may_set(user)
+
+    def set_hitno(self, order_id: int, user, on: bool) -> bool:
+        """Switches the mark of an open order; written to the order's log with who and when. Returns whether it
+        changed (False: it already was so)."""
+        o = self.get(order_id)
+        if o is None:
+            raise LabConflict("Narudžbenica više ne postoji.")
+        if o["status"] not in OPEN:
+            raise LabConflict(f"Narudžbenica je u međuvremenu zatvorena – sada je: {state_text(o)}.")
+        if not self.may_switch_hitno(user, o):
+            raise LabError(HITNO_REFUSED)
+        if bool(o.get(H.COLUMN)) == bool(on):
+            return False
+        with self.conn:
+            cur = self.conn.execute(
+                f"UPDATE lab_orders SET hitno=?, rev=rev+1 WHERE id=? AND status IN ({','.join('?' * len(OPEN))})",
+                (1 if on else 0, order_id, *OPEN))
+            if cur.rowcount == 0:
+                raise LabConflict(self._changed(order_id))
+            self._log(order_id, H.ON_ACTION if on else H.OFF_ACTION, user)
+        return True
 
     def _close(self, order_id: int, user, status: str, when: tuple, reason: str, action: str,
                expected_rev: int | None = None, held: tuple[str, list] = ("", [])) -> None:
@@ -1633,7 +1679,7 @@ class Lab:
 
     # ---------------------------------------------------------------- orders: the laboratory's side
     def take(self, order_id: int, user) -> None:
-        """„Preuzmi”: the yellow card becomes white, with the time and the technician who took it."""
+        """„Preuzmi”: the card goes to „U radu” (yellow to green), with the time and the technician."""
         if self._mine(order_id, user)["kind"] == "sendout":
             raise LabError("Za slanje u spoljnu laboratoriju upišite „Poslato”.")
         with self.conn:
@@ -1911,8 +1957,9 @@ class Lab:
         if case_id is None:
             return []
         return self._rows(
-            "SELECT * FROM lab_orders WHERE case_id=? ORDER BY CASE status WHEN 'proposed' THEN 0 WHEN 'working'"
-            " THEN 1 WHEN 'ordered' THEN 2 ELSE 3 END, id DESC", (case_id,))
+            f"SELECT * FROM lab_orders WHERE case_id=? ORDER BY {H.order_sql(only_when=_OPEN_SQL)},"
+            " CASE status WHEN 'proposed' THEN 0 WHEN 'working' THEN 1 WHEN 'ordered' THEN 2 ELSE 3 END, id DESC",
+            (case_id,))
 
     def overview(self, user, own: tuple[str, list] = ("", []), open_only: bool = False,
                  limit: int = 1000) -> list[dict]:
@@ -1931,7 +1978,8 @@ class Lab:
         return self._rows(
             "SELECT o.* FROM lab_orders o LEFT JOIN cases c ON c.id = o.case_id"
             + (" WHERE " + " AND ".join(where) if where else "")
-            + " ORDER BY CASE o.status WHEN 'proposed' THEN 0 WHEN 'working' THEN 1 WHEN 'ordered' THEN 2 ELSE 3 END,"
+            + f" ORDER BY {H.order_sql('o.', _OPEN_SQL.replace('status', 'o.status'))},"
+              " CASE o.status WHEN 'proposed' THEN 0 WHEN 'working' THEN 1 WHEN 'ordered' THEN 2 ELSE 3 END,"
               " o.id DESC LIMIT ?", (*args, limit))
 
     def waiting(self, user, own: tuple[str, list] = ("", [])) -> int:
@@ -1957,7 +2005,7 @@ class Lab:
         # in „U radu” the send-outs that wait for a result (for weeks) come after the cards that are in work
         for key, order in (("ordered", "ordered_at"), ("working", "kind = 'sendout', taken_at")):
             out[key] = self._rows(f"SELECT * FROM lab_orders WHERE status=? AND lab IN ({mark})"
-                                  f" ORDER BY {order}, id LIMIT ?", (key, *labs, limit))
+                                  f" ORDER BY {H.order_sql()}, {order}, id LIMIT ?", (key, *labs, limit))
             total[key] = len(out[key]) if len(out[key]) < limit else self.conn.execute(
                 f"SELECT COUNT(*) FROM lab_orders WHERE status=? AND lab IN ({mark})", (key, *labs)).fetchone()[0]
         closed = "COALESCE(done_at, closed_at)"
@@ -1970,20 +2018,21 @@ class Lab:
             # look-alike numbers cannot push this case out; only the cards that are shown are then read whole
             ids = [r[0] for r in self.conn.execute(
                 f"SELECT id, case_number, patient_id FROM lab_orders WHERE {closed_in}"
-                f" AND (case_number LIKE ? OR patient_id = ?) ORDER BY {closed} DESC, id DESC",
+                f" AND (case_number LIKE ? OR patient_id = ?) ORDER BY {H.order_sql()}, {closed} DESC, id DESC",
                 (*labs, f"%{whole.group(1)}/{whole.group(2)}%", text))
                    if r[2] == text or same.search(r[1] or "")]
             total["done"] = len(ids)
             ids = ids[:limit]
             done = self._rows(f"SELECT * FROM lab_orders WHERE id IN ({','.join('?' * len(ids))})"
-                              f" ORDER BY {closed} DESC, id DESC", ids) if ids else []
+                              f" ORDER BY {H.order_sql()}, {closed} DESC, id DESC", ids) if ids else []
         else:
             if text:
                 cond, args = "(case_number LIKE ? OR patient_id = ?)", [f"%{text}%", text]
             else:
                 cond, args = f"substr({closed}, 1, 10) = ?", [done_day or date.today().isoformat()]
             where = f"{closed_in} AND {cond}"
-            done = self._rows(f"SELECT * FROM lab_orders WHERE {where} ORDER BY {closed} DESC, id DESC LIMIT ?",
+            done = self._rows(f"SELECT * FROM lab_orders WHERE {where} ORDER BY {H.order_sql()}, {closed} DESC, id DESC"
+                              " LIMIT ?",
                               (*labs, *args, limit))
             total["done"] = len(done) if len(done) < limit else self.conn.execute(
                 f"SELECT COUNT(*) FROM lab_orders WHERE {where}", (*labs, *args)).fetchone()[0]

@@ -24,6 +24,53 @@ git switch -c moja-grana origin/release/v0.5
 - Računaru koji indeksira fotografije treba isti model (`Preuzmi model za proveru organa.bat`); bez modela,
   klasifikatora ili uključene grupe provera se ne radi. Najviše oko 20 s provere po prolazu indeksiranja.
 - Bez promene baze (šema ostaje 20): dve nove kolone samo u lokalnom indeksu fotografija i jedno podešavanje.
+## v0.70.0 — „Hitno” i na Skeneru, u Centru za imidžing i u Spoljašnjem materijalu (2026-12-02)
+
+- **Skener:** patolog ili administrator na kartici narudžbenice za skener ima dugme „Označi kao hitno / Ukloni oznaku
+  hitno” (i kada je prijavljen na računaru Skener). Hitna kartica je crvena, sa oznakom **HITNO**, i stoji na vrhu
+  table na svakom računaru Skener. Ko je i kada promenio oznaku, upisuje se.
+- **Centar za imidžing dijagnostiku:** uputnica za biopsiju koja još čeka laboratoriju može da bude hitna. Označava je
+  administrator („Još ▾” na kartici table „Praćenje biopsija”) ili patolog (dugme „Hitno ▾” u kartici „Radiologija”
+  slučaja). Hitna uputnica je crvena i na vrhu table, a u „Prijemu biopsija” laboratorije stoji prva, sa oznakom
+  HITNO. Promena se upisuje u istoriju uputnice.
+- **Spoljašnji materijal:** spisak danas primljenih slučajeva ima kolonu „Hitno” (prva) i stavlja na vrh slučaj čiju
+  je karticu u Histolabu patolog označio kao hitnu, dok je kartica otvorena. Oznaka se uvek čita sa kartice.
+
+## v0.69.0 — raspon brojeva: poseban „Makroskopski opis” za svaki broj (2026-12-02)
+
+- **Novo:** kada je broj slučaja raspon (npr. `11123-11128/26`), deo „Makroskopski opis” se ponavlja za svaki broj u
+  rasponu, a iznad svakog okvira automatski stoji njegov broj (`11123/26`, `11124/26`, …). „Fiksacija” i „Uradio/la”
+  unose se jednom za ceo raspon.
+- **Izveštaj i list makroskopije:** makroskopski opisi se štampaju jedan za drugim, svaki ispod svog broja. Slučajevi sa
+  jednim brojem i ex tempore izgledaju kao ranije.
+- **Postojeći slučajevi sa rasponom:** dosadašnji makroskopski opis ostaje u okviru prvog broja.
+- **Sužavanje raspona:** ako se iz raspona izbaci broj čiji makroskopski opis je već unet, program ne čuva slučaj i
+  javlja koji je to broj; prvo vratite broj u raspon ili obrišite taj opis.
+- Laborant i dalje može da unosi makroskopiju za sve brojeve iz raspona. Diktiranje, predlozi teksta, kalupi, nalepnice
+  i narudžbenice po broju dolaze u sledećim verzijama.
+
+## v0.68.1 — kartice „U radu” prelaze iz žute u zelenu (2026-12-02)
+
+- **Izgled:** svaka kartica u koloni „U radu” na tabli Histolaba i Imunolaba sada ima prelaz boje sleva nadesno, od
+  žute boje kolone „Naručene” do zelene boje kolone „Završeni” (iste boje teme, svetla i tamna). Hitne kartice ostaju
+  crvene, a „Nije moguće” sive (v0.68.0).
+
+## v0.68.0 — „Hitno”: hitne narudžbenice su crvene i na vrhu svih spiskova; „Nije moguće” je sivo (2026-12-02)
+
+- **Novo:** narudžbenica može da bude **hitna**. Oznaku stavlja samo **patolog ili administrator**: polje „Hitno” pored
+  dugmeta za slanje u traci „Dodatna obrada materijala”, a kasnije na svakoj otvorenoj narudžbenici (i onoj koju je
+  laboratorija upisala sa papirne uputnice, i predlogu specijalizanta): desni klik na red narudžbenice slučaja, dugme
+  „Označi kao hitno / Ukloni oznaku hitno” u prozoru „Laboratorija”, ili „Još ▾” na kartici table. Svaka promena se
+  upisuje u istoriju narudžbenice (ko i kada). Specijalizanti i tehničari oznaku vide, ali je ne menjaju.
+- **Svi koji dobijaju narudžbenice vide je crvenu i na vrhu:** otvorena hitna kartica na tabli Histolaba i Imunolaba je
+  crvena, sa oznakom **HITNO**, i stoji na vrhu svoje kolone (Naručene, U radu, Završeni); isto u prozoru
+  „Laboratorija” (kolona „Hitno” je prva) i u narudžbenicama slučaja. Unutar hitnih i ostalih redosled ostaje kao
+  do sada. Završena narudžbenica zadržava oznaku, ali više ne ide na vrh i nije crvena. Odštampana narudžbenica
+  počinje rečju HITNO.
+- **Crveno je samo za „Hitno”:** kartice „Nije moguće” su sada **sive** (svetli i tamni izgled).
+- Promena baze: **šema 21** (kolona `hitno` u narudžbenicama laboratorije, Centra za imidžing, Skenera i
+  Spoljašnjeg materijala). Oznaka na karticama Skenera, Centra za imidžing i Spoljašnjeg materijala dolazi u
+  sledećem delu.
 
 ## v0.67.0 — Provera organa na fotografijama, deo 1: obuka i tabela rezultata (2026-12-02)
 
