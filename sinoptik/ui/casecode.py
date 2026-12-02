@@ -227,7 +227,7 @@ class PhotoTagDialog(QDialog):
         lay = QVBoxLayout(self)
         lay.addWidget(QLabel(
             f"Oznaka sa velikim brojem slučaja i kodom ({casecode.KINDS[kind]}) za <b>{', '.join(numbers)}</b>. "
-            "Stavlja se pored uzorka kada se fotografiše, tako da je broj na fotografiji; Sinoptik ga sam pročita "
+            "Stavlja se pored uzorka kada se fotografiše, tako da je broj na fotografiji; BRPIS ga sam pročita "
             "i fotografiju razvrsta. Oznaka je papir za jednokratnu upotrebu."))
         form = QFormLayout()
         self.size = QComboBox()

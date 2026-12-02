@@ -6,7 +6,7 @@ from datetime import datetime
 
 from . import case_sections
 
-APP_NAME = "SINOPTIK"
+APP_NAME = "BRPIS"
 
 
 def to_json(protocol, answers: dict, meta: dict) -> str:

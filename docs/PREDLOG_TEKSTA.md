@@ -1,6 +1,6 @@
 # Predlog teksta iz potpisanih izveštaja (v0.50)
 
-Sinoptik uči iz izveštaja koje je patolog potpisao i predlaže **Makroskopski opis**, a na netumorskim
+BRPIS uči iz izveštaja koje je patolog potpisao i predlaže **Makroskopski opis**, a na netumorskim
 šablonima i **Mikroskopski opis**, rečima koje taj patolog obično koristi. Podaci iz protokola (dimenzije,
 masa, dužina, broj fragmenata, broj kaseta) upisuju se sami. Sve radi bez interneta, u bolničkoj mreži.
 

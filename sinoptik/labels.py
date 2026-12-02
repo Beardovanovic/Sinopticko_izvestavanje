@@ -348,8 +348,8 @@ def write_pdf(labels: list[Label], tpl: Template, path: str | Path) -> Path:
     path.parent.mkdir(parents=True, exist_ok=True)
     w = QPdfWriter(str(path))
     w.setResolution(600)
-    w.setTitle("Sinoptik nalepnice")
-    w.setCreator("Sinoptik")
+    w.setTitle("BRPIS nalepnice")
+    w.setCreator("BRPIS")
     layout = _page_size(tpl)
     w.setPageLayout(layout)
     _paint_pages(w, labels, tpl, w.newPage)
@@ -363,7 +363,7 @@ def print_windows(labels: list[Label], tpl: Template, printer_name: str) -> None
     pr = QPrinter(QPrinter.HighResolution)
     if printer_name:
         pr.setPrinterName(printer_name)
-    pr.setDocName("Sinoptik nalepnice")
+    pr.setDocName("BRPIS nalepnice")
     pr.setFullPage(True)
     layout = _page_size(tpl)
     pr.setPageLayout(layout)
@@ -428,7 +428,7 @@ class PrintError(RuntimeError):
     pass
 
 
-def send_raw_windows(data: bytes, printer_name: str, doc_name: str = "Sinoptik nalepnice") -> None:
+def send_raw_windows(data: bytes, printer_name: str, doc_name: str = "BRPIS nalepnice") -> None:
     """Bytes to a Windows printer as they are (RAW), the way Zebra printers take ZPL."""
     if sys.platform != "win32":
         raise PrintError("Slanje ZPL-a preko Windows štampača radi samo na Windowsu")
