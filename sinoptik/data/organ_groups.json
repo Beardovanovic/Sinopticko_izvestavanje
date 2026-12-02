@@ -1,0 +1,256 @@
+{
+ "format": 1,
+ "about": "Grube grupe organa za proveru fotografija makroskopije (v0.67). Ključ protokola je 'id' iz protocols/*.json. 'ostalo' se uči kao jedna grupa i nikad se ne proverava; 'izostavljeno' (biopsije, biomarkeri, obdukcija, hematologija) se ne koristi ni za učenje. Protokol koga nema u ovoj datoteci se izostavlja.",
+ "groups": [
+  {
+   "key": "dojka",
+   "label": "dojka",
+   "genitive": "dojke",
+   "protocols": [
+    "breast_invasive_res",
+    "breast_dcis",
+    "breast_phyllodes"
+   ]
+  },
+  {
+   "key": "kolon",
+   "label": "debelo crevo i rektum",
+   "genitive": "debelog creva i rektuma",
+   "protocols": [
+    "colorectal_res",
+    "colorectal_net",
+    "anus"
+   ]
+  },
+  {
+   "key": "apendiks",
+   "label": "slepo crevo (apendiks)",
+   "genitive": "slepog creva (apendiksa)",
+   "protocols": [
+    "appendix",
+    "appendix_net",
+    "nt_appendix"
+   ]
+  },
+  {
+   "key": "zeludac",
+   "label": "želudac",
+   "genitive": "želuca",
+   "protocols": [
+    "stomach",
+    "stomach_net"
+   ]
+  },
+  {
+   "key": "jednjak",
+   "label": "jednjak",
+   "genitive": "jednjaka",
+   "protocols": [
+    "esophagus"
+   ]
+  },
+  {
+   "key": "tanko_crevo",
+   "label": "tanko crevo",
+   "genitive": "tankog creva",
+   "protocols": [
+    "small_int",
+    "jejunum_ileum_net"
+   ]
+  },
+  {
+   "key": "pankreas",
+   "label": "pankreas / Whipple",
+   "genitive": "pankreasa (Whipple)",
+   "protocols": [
+    "panc_exo",
+    "panc_endo",
+    "ampulla",
+    "duodamp_net",
+    "bileductde"
+   ]
+  },
+  {
+   "key": "jetra",
+   "label": "jetra",
+   "genitive": "jetre",
+   "protocols": [
+    "liver_hcc",
+    "liver_hepatoblastoma",
+    "bileductih"
+   ]
+  },
+  {
+   "key": "zucna_kesa",
+   "label": "žučna kesa",
+   "genitive": "žučne kese",
+   "protocols": [
+    "gallbladder",
+    "nt_gallbladder",
+    "bileductph"
+   ]
+  },
+  {
+   "key": "bubreg",
+   "label": "bubreg",
+   "genitive": "bubrega",
+   "protocols": [
+    "kidney",
+    "kidney_wilms",
+    "ureterrenalpelvis_res"
+   ]
+  },
+  {
+   "key": "besika",
+   "label": "mokraćna bešika",
+   "genitive": "mokraćne bešike",
+   "protocols": [
+    "bladder",
+    "urethra"
+   ]
+  },
+  {
+   "key": "prostata",
+   "label": "prostata",
+   "genitive": "prostate",
+   "protocols": [
+    "prostate"
+   ]
+  },
+  {
+   "key": "testis",
+   "label": "testis",
+   "genitive": "testisa",
+   "protocols": [
+    "testis"
+   ]
+  },
+  {
+   "key": "materica",
+   "label": "materica i grlić",
+   "genitive": "materice i grlića",
+   "protocols": [
+    "uterus",
+    "uterus_sarc",
+    "cervix"
+   ]
+  },
+  {
+   "key": "jajnik",
+   "label": "jajnik / jajovod",
+   "genitive": "jajnika / jajovoda",
+   "protocols": [
+    "ovary_ft_perit"
+   ]
+  },
+  {
+   "key": "stitasta",
+   "label": "štitasta žlezda",
+   "genitive": "štitaste žlezde",
+   "protocols": [
+    "thyroid"
+   ]
+  },
+  {
+   "key": "pluca",
+   "label": "pluća",
+   "genitive": "pluća",
+   "protocols": [
+    "lung"
+   ]
+  },
+  {
+   "key": "koza",
+   "label": "koža",
+   "genitive": "kože",
+   "protocols": [
+    "hn_skin_cutaneous",
+    "skin_inv_melanoma_res",
+    "skin_merkel",
+    "nt_skin"
+   ]
+  }
+ ],
+ "other": {
+  "key": "ostalo",
+  "label": "ostalo",
+  "protocols": [
+   "adrenal",
+   "bone",
+   "centralnervoussystem_bx_res",
+   "exgonad_gct",
+   "gist",
+   "hn_hpv_assoc_oropharynx_res",
+   "hn_hpv_ind_oropharynx_hypopharynx",
+   "hn_larynx",
+   "hn_mucosalmelanoma_res",
+   "hn_nasal",
+   "hn_nasopharynx_res",
+   "hn_oral",
+   "hn_salivary_res",
+   "neuroblastoma",
+   "paragang_pheochrom",
+   "penis",
+   "pituitary_net",
+   "pleurapericard",
+   "pnet_ewing",
+   "retinoblastoma",
+   "rhabdomyosarcoma",
+   "soft_tissue",
+   "testis_rpl",
+   "thymus",
+   "trophoblast",
+   "tumor",
+   "uvea_mel",
+   "vagina",
+   "vulva"
+  ]
+ },
+ "left_out": [
+  "anus_bx_tde",
+  "autopsy_adult",
+  "autopsy_adult_cns",
+  "bladder_bx_turbt",
+  "bone_bx",
+  "breast_bmk",
+  "breast_dcis_bx",
+  "breast_invasive_bx",
+  "cervix_bx",
+  "colorectal_bmk",
+  "colorectal_bx",
+  "cp_biomarker_thyroid_2016_v1001",
+  "cp_gastric_her2biomarker17_1001",
+  "cp_skin_melanoma_15biomarker_1002",
+  "dna_mmr_bmk",
+  "exgonad_gct_bx",
+  "gist_bmk",
+  "gist_bx",
+  "gynecologic_bmk",
+  "heme_lymphoid_bx_res",
+  "heme_myeloid_mixed_amb_bx_res",
+  "heme_plasmacell_immuno_bx_res",
+  "hn_bmk",
+  "ihc_bmk",
+  "kidney_bx",
+  "kidney_wilms_bx",
+  "liver_hepatoblastoma_bx",
+  "lung_bmk",
+  "neuroblastoma_bx",
+  "nt_cervix_bx",
+  "nt_colon_bx",
+  "nt_endometrium",
+  "nt_lymph_node",
+  "nt_prostate_bx",
+  "nt_stomach_bx",
+  "pnet_ewing_bx",
+  "prostate_needle_case_bx",
+  "prostate_needle_specimen_bx",
+  "prostate_turp",
+  "rhabdomyosarcoma_bx",
+  "skin_inv_melanoma_bx",
+  "soft_tissue_bx",
+  "tumor_bx",
+  "ureterrenalpelvis_bx",
+  "urethra_bx"
+ ]
+}

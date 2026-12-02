@@ -78,6 +78,8 @@ PORTABLE_FILES = ["Sinoptik.bat", "Sinoptik (sa konzolom).bat", "provera_mreze.b
                   "preuzmi_model.py", "preuzmi_model_predloga.py",
                   # v0.60: GLM-OCR, treće čitanje nalepnica preparata (modeli\ocr, nije u zip-u)
                   "Preuzmi model za nalepnice.bat", "preuzmi_model_nalepnica.py",
+                  # v0.67: DINOv2-small za proveru organa na fotografijama (modeli\organi, nije u zip-u)
+                  "Preuzmi model za proveru organa.bat", "preuzmi_model_organa.py",
                   # v0.51: obuka modela diktata na jačem računaru (torch & co. instalira pripremi_obuku.py tamo)
                   "Obuka diktata.bat", "Zakazi obuku diktata.bat", "Pripremi racunar za obuku diktata.bat",
                   "pripremi_obuku.py"]
