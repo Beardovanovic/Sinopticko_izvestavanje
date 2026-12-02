@@ -53,7 +53,9 @@ TOKENS: dict[str, dict[str, str]] = {
         "card_working_bg": "#ffffff", "card_working_border": "#9aa7b4",
         "card_sent_bg": "#eaf1fb", "card_sent_border": "#9db7dd",
         "card_done_bg": "#d9f2dc", "card_done_border": "#7fbf8a",
-        "card_impossible_bg": "#f1e4e4", "card_impossible_border": "#cfa3a3",
+        # schema 21: red is only for „Hitno” (the pale red „Nije moguće” had until then); „Nije moguće” is grey
+        "card_hitno_bg": "#f1e4e4", "card_hitno_border": "#cfa3a3",
+        "card_impossible_bg": "#dcdcdc", "card_impossible_border": "#999999",
         "card_tag": "#51606f",
         # dictation button
         "mic_border": "#2e86c1", "mic_bg": "#eaf2fb",
@@ -92,7 +94,8 @@ TOKENS: dict[str, dict[str, str]] = {
         "card_working_bg": "#272b32", "card_working_border": "#6f7a88",
         "card_sent_bg": "#1c2e4a", "card_sent_border": "#4d6e9c",
         "card_done_bg": "#1a3522", "card_done_border": "#4f9a5e",
-        "card_impossible_bg": "#3b2426", "card_impossible_border": "#9a5a5c",
+        "card_hitno_bg": "#3b2426", "card_hitno_border": "#9a5a5c",
+        "card_impossible_bg": "#353a42", "card_impossible_border": "#59606a",
         "card_tag": "#aab4bf",
         "mic_border": "#4a90d0", "mic_bg": "#1e2a3a",
         "mic_off_border": "#4a4f57", "mic_off_bg": "#2a2d33", "mic_off_text": "#7c838d",
@@ -336,6 +339,7 @@ QFrame#labCard[state="working"] { background: {card_working_bg}; border-color: {
 QFrame#labCard[state="sent"] { background: {card_sent_bg}; border-color: {card_sent_border}; }
 QFrame#labCard[state="done"] { background: {card_done_bg}; border-color: {card_done_border}; }
 QFrame#labCard[state="impossible"] { background: {card_impossible_bg}; border-color: {card_impossible_border}; }
+QFrame#labCard[hitno="true"] { background: {card_hitno_bg}; border: 2px solid {card_hitno_border}; }
 QLabel#labColumn { font-size: 12pt; font-weight: 600; color: {accent}; padding: 4px 2px; }
 QLabel#labEmpty { color: {muted}; font-style: italic; padding: 14px 6px; }
 QLabel#labNumber { font-size: 15pt; font-weight: 600; color: {text}; }
@@ -347,6 +351,12 @@ QLabel#labStainer { color: {text_soft}; }
 QLabel#labStock { color: {expired}; padding: 2px 6px; }
 QLabel#labExpired { color: {expired}; }
 QLabel#labPaper { font-weight: bold; }
+
+/* „Hitno” (schema 21, ui/hitno.py): the red mark of an urgent order on every card and row (an open urgent card is
+   red as a whole, see labCard[hitno] above; „Nije moguće” cards are grey, so red means only Hitno) */
+QLabel#hitnoBadge { color: {alarm}; font-weight: bold; border: 1px solid {alarm}; border-radius: 3px;
+                    padding: 0px 5px; }
+QCheckBox#hitnoBox { color: {alarm}; font-weight: bold; }
 
 /* laboratory strip under the toolbar (lab_orders) */
 QLabel#labStale { color: {warn}; font-weight: 600; }

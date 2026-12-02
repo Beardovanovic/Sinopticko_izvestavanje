@@ -74,7 +74,8 @@ CREATE TABLE IF NOT EXISTS external_cases (
     handed_by    TEXT,                   -- „Predato Histolabu”: who …
     handed_name  TEXT,
     handed_at    TEXT,                   -- … and when (local time)
-    order_id     INTEGER                 -- the Histolab card (lab_orders.id)
+    order_id     INTEGER,                -- the Histolab card (lab_orders.id)
+    hitno        INTEGER NOT NULL DEFAULT 0    -- schema 21: urgent (hitno.py), on top of every list
 );
 CREATE INDEX IF NOT EXISTS idx_external_cases_number ON external_cases(year, first, last);
 CREATE INDEX IF NOT EXISTS idx_external_cases_day ON external_cases(handed_at);
