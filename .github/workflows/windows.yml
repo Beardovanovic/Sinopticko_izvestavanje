@@ -2,7 +2,9 @@
 #
 # Kada šta radi (štednja Actions minuta: Windows minuti se računaju 2x, ceo posao sa zip-om traje ~27 min):
 #   - PR u nacrtu (draft): ništa ovde; brzi testovi idu na Linux-u (linux.yml).
-#   - PR izašao iz nacrta (ready_for_review) i svako sledeće guranje dok nije nacrt: samo Windows testovi, bez zip-a.
+#   - PR izašao iz nacrta (ready_for_review) i svako sledeće guranje dok nije nacrt: samo Windows testovi, bez zip-a;
+#     ALI ako PR menja pakete ili prenosivu verziju (requirements*.txt, tools/portable/, provera Python-a, ovaj fajl),
+#     pravi se i zip i proverava njegovim Python-om (2. dec: v0.63.0-v0.66.0 bez zip-a, greška se videla tek na main-u).
 #     (posao "spreman" pita GitHub da li je PR sada nacrt; podatak iz događaja zna da kasni,
 #      a za guranje + "Ready for review" u istih par sekundi GitHub pravi samo jedno pokretanje)
 #   - guranje na main (spajanje PR-a): testovi + prenosiva verzija + GitHub Release v<verzija>.
@@ -52,6 +54,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       windows: ${{ steps.nacrt.outputs.windows }}
+      prenosiva: ${{ steps.paketi.outputs.prenosiva }}
     steps:
       - id: nacrt
         env:
@@ -70,14 +73,35 @@ jobs:
           echo "PR #$PR, radnja $RADNJA: nacrt u događaju $NACRT_U_DOGADJAJU, sada $nacrt"
           if [ "$nacrt" = "false" ]; then echo "windows=true"; else echo "windows=false"; fi >> "$GITHUB_OUTPUT"
 
+      # PR koji menja pakete ili prenosivu verziju pravi i proverava zip (provera radi samo u zip-ovom Python-u)
+      - id: paketi
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DOGADJAJ: ${{ github.event_name }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          if [ "$DOGADJAJ" != "pull_request" ]; then echo "prenosiva=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          : > fajlovi.txt
+          for strana in $(seq 1 30); do
+            gh api "repos/$GITHUB_REPOSITORY/pulls/$PR/files?per_page=100&page=$strana" --jq '.[].filename' > strana.txt
+            cat strana.txt >> fajlovi.txt
+            [ "$(wc -l < strana.txt)" -lt 100 ] && break
+          done
+          echo "PR #$PR menja $(wc -l < fajlovi.txt) fajlova"
+          if grep -E '(^|/)requirements[^/]*\.txt$|^tools/portable/|^tools/check_python\.py$|^tools/pick_python\.bat$|^\.github/workflows/windows\.yml$' fajlovi.txt; then
+            echo "prenosiva=true" >> "$GITHUB_OUTPUT"; echo "-> pravi se i proverava zip"
+          else
+            echo "prenosiva=false" >> "$GITHUB_OUTPUT"
+          fi
+
   test-and-portable:
     needs: spreman
     if: needs.spreman.outputs.windows == 'true'
     runs-on: windows-latest
     timeout-minutes: 50
     env:
-      # prenosiva verzija samo na main-u i kada se ručno zatraži
-      PRENOSIVA: ${{ github.event_name == 'push' || inputs.prenosiva == true }}
+      # prenosiva verzija na main-u, kada se ručno zatraži i kada PR menja pakete ili prenosivu verziju
+      PRENOSIVA: ${{ github.event_name == 'push' || inputs.prenosiva == true || needs.spreman.outputs.prenosiva == 'true' }}
     steps:
       - uses: actions/checkout@v5
 

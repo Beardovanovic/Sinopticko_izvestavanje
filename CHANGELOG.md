@@ -8,6 +8,13 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.66.2 — PR koji menja pakete pravi i proverava zip pre spajanja (2026-12-02)
+
+- Samo za proveru koda (CI), program se ne menja. Zip prenosive verzije i njegova provera (Python iz zip-a) do sada
+  su se radili tek na `main`-u, posle spajanja, pa se greška iz v0.63.0 (pylibdmtx bez `distutils`) videla tek
+  posle sedam verzija. Sada PR koji menja `requirements*.txt`, `tools/portable/`, proveru verzije Python-a ili
+  `.github/workflows/windows.yml` na Windows-u pravi i proverava zip pre kartice za spajanje (bez artefakta).
+
 ## v0.66.1 — Ponovo se pravi zip prenosive verzije; libdmtx radi u zip-u (2026-12-02)
 
 - **Zip i GitHub Release od v0.63.0 do v0.66.0 nisu napravljeni**: provera gotove prenosive verzije je padala,
