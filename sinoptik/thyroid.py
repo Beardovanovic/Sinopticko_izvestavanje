@@ -56,6 +56,10 @@ PERM_REOPEN, PERM_REOPEN_OWN = "nm_reopen", "nm_reopen_own"
 REOPEN_DAYS = 3
 
 SYSTEMS = {"both": "EU-TIRADS i ACR TI-RADS", "eu": "EU-TIRADS", "acr": "ACR TI-RADS"}
+# Bojan, 2 Dec 2026: the department reports EU-TIRADS only. The report prints the systems of the per-report setting
+# (default "eu"); ACR TI-RADS is still calculated from the same ticks and shown on screen beside it, and when the
+# two disagree on FNA the doctor sees both and ticks the final recommendation, which is what prints.
+DEFAULT_SYSTEMS = "eu"
 
 
 class ThyroidError(Exception):
@@ -603,7 +607,7 @@ def acr_selection(report: dict) -> dict:
 
 
 # ------------------------------------------------------------------------------------------------ a report
-def blank(patient: str = "", exam_date: str | None = None, doctor: str = "", systems: str = "both") -> dict:
+def blank(patient: str = "", exam_date: str | None = None, doctor: str = "", systems: str = DEFAULT_SYSTEMS) -> dict:
     return {"id": None, "patient_id": patient, "exam_date": exam_date or date.today().isoformat(), "doctor": doctor,
             "status": "draft", "systems": systems, "answers": {}, "comments": {}, "nodules": [], "nodes": [],
             "no_nodules": False, "report_text": None, "eu_max": None, "acr_max": None, "version": 0}
@@ -642,7 +646,8 @@ def nodules_from(previous: dict, exam_date: str | None = None) -> list[dict]:
 
 
 def uses(report: dict, system: str) -> bool:
-    return report.get("systems", "both") in ("both", system)
+    """Whether the report PRINTS this system (both are always calculated and shown on screen)."""
+    return report.get("systems", DEFAULT_SYSTEMS) in ("both", system)
 
 
 def eu_final(f: dict) -> int | None:
@@ -655,7 +660,8 @@ def acr_final(f: dict) -> int | None:
 
 def evaluate(report: dict) -> dict:
     """Everything the window shows per nodule: {n: {eu_calc, eu_why, eu, acr_total, acr_parts, acr_calc, acr,
-    rec_eu, rec_acr, growth, taller}} plus 'eu_max', 'acr_max'."""
+    rec_eu, rec_acr, fna_differs, growth, taller}} plus 'eu_max', 'acr_max'. Both systems are always calculated,
+    whatever the report prints (uses())."""
     out: dict = {}
     nodes_bad = bool(suspicious_nodes(report))
     sel = acr_selection(report)
@@ -668,24 +674,36 @@ def evaluate(report: dict) -> dict:
         e, a = eu_final(f), acr_final(f)
         out[f.get("n")] = {
             "eu_calc": ec, "eu_why": why, "eu": e, "acr_total": total, "acr_parts": parts, "acr_calc": ac, "acr": a,
-            "rec_eu": recommend_eu(v, e, nodes_bad) if uses(report, "eu") else [],
-            "rec_acr": recommend_acr(v, a, sel.get(f.get("n")), nodes_bad) if uses(report, "acr") else [],
+            "rec_eu": (rec_eu := recommend_eu(v, e, nodes_bad)),
+            "rec_acr": (rec_acr := recommend_acr(v, a, sel.get(f.get("n")), nodes_bad)),
+            "fna_differs": fna_differs(rec_eu, rec_acr),
             "growth": growth(v.get("prev_size_mm"), v.get("size_mm")), "taller": taller_suggestion(v.get("size_mm"))}
-        if uses(report, "eu") and e and (eu_max is None or e > eu_max):
+        if e and (eu_max is None or e > eu_max):
             eu_max = e
-        if uses(report, "acr") and a and (acr_max is None or a > acr_max):
+        if a and (acr_max is None or a > acr_max):
             acr_max = a
-    if uses(report, "eu") and report.get("no_nodules") and not report.get("nodules"):
+    if report.get("no_nodules") and not report.get("nodules"):
         eu_max = 1
     out["eu_max"], out["acr_max"] = eu_max, acr_max
     return out
 
 
+def fna_differs(rec_eu: list, rec_acr: list) -> bool:
+    """True when one system recommends FNA and the other does not (the window then shows both side by side)."""
+    if not rec_eu or not rec_acr:
+        return False
+    return any(k == FNA for k, _t in rec_eu) != any(k == FNA for k, _t in rec_acr)
+
+
 def default_rec(report: dict, n: int) -> list[str]:
-    """The recommendation lines pre-ticked for nodule n (the doctor keeps, removes or adds)."""
+    """The recommendation lines pre-ticked for nodule n: those of the systems the report prints (the doctor keeps,
+    removes or adds, also lines of the other system shown on screen)."""
     ev = evaluate(report).get(n) or {}
     lines = []
-    for sys_name, recs in (("EU-TIRADS", ev.get("rec_eu") or []), ("ACR TI-RADS", ev.get("rec_acr") or [])):
+    for sys_key, sys_name, recs in (("eu", "EU-TIRADS", ev.get("rec_eu") or []),
+                                    ("acr", "ACR TI-RADS", ev.get("rec_acr") or [])):
+        if not uses(report, sys_key):
+            continue
         for kind, text in recs:
             if kind != NOTE or "mikrokarcinom" in text:
                 lines.append(f"{sys_name}: {text}")
@@ -702,7 +720,7 @@ def missing(report: dict) -> list[tuple[str, str]]:
         date.fromisoformat(report.get("exam_date") or "")
     except ValueError:
         out.append(("exam_date", "Datum pregleda"))
-    if report.get("systems", "both") not in SYSTEMS:
+    if report.get("systems", DEFAULT_SYSTEMS) not in SYSTEMS:
         out.append(("systems", "Sistem u izveštaju"))
     if not _filled(a.get("indication")):
         out.append(("indication", "Indikacija"))
@@ -868,7 +886,7 @@ def node_text(x: dict) -> str:
 
 
 def heading(report: dict) -> str:
-    return f"ULTRAZVUK ŠTITASTE ŽLEZDE – {SYSTEMS.get(report.get('systems', 'both'), '')}".rstrip(" –")
+    return f"ULTRAZVUK ŠTITASTE ŽLEZDE – {SYSTEMS.get(report.get('systems', DEFAULT_SYSTEMS), '')}".rstrip(" –")
 
 
 def _gland_lines(a: dict, c: dict) -> list[str]:
@@ -962,7 +980,7 @@ CREATE TABLE IF NOT EXISTS nm_reports (
     exam_date    TEXT NOT NULL,                 -- ISO date of the examination
     doctor       TEXT,                          -- username of the doctor reporting it
     status       TEXT NOT NULL DEFAULT 'draft', -- draft | final
-    systems      TEXT NOT NULL DEFAULT 'both',  -- both | eu | acr
+    systems      TEXT NOT NULL DEFAULT 'eu',    -- what the report prints: eu | acr | both
     eu_max       INTEGER,                       -- the highest EU-TIRADS category of the report (1-5)
     acr_max      INTEGER,                       -- the highest ACR TI-RADS level (1-5 = TR1-TR5)
     data         TEXT NOT NULL,                 -- JSON: answers, comments, nodules, nodes, no_nodules
@@ -1088,7 +1106,7 @@ class NmStore:
             day = date.fromisoformat(report.get("exam_date") or "").isoformat()
         except ValueError:
             raise ThyroidError("Unesite datum pregleda.") from None
-        systems = report.get("systems") or "both"
+        systems = report.get("systems") or DEFAULT_SYSTEMS
         if systems not in SYSTEMS:
             raise ThyroidError("Izaberite sistem: EU-TIRADS, ACR TI-RADS ili oba.")
         return pid, day, systems

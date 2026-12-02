@@ -45,8 +45,8 @@ def _nod(**values) -> dict:
     return v
 
 
-def _complete(patient="104242", **nod) -> dict:
-    r = T.blank(patient, "2026-12-02", "nm")
+def _complete(patient="104242", systems="both", **nod) -> dict:
+    r = T.blank(patient, "2026-12-02", "nm", systems)
     r["answers"] = {"indication": "palpable", "cmp": "none", "lobe_r_mm": ["18", "16", "48"],
                     "lobe_l_mm": ["15", "14", "45"], "gland_echo": "normal", "conclusion": "Solitarni čvor desno"}
     r["comments"] = {"indication": "pacijentkinja napipala"}
@@ -282,8 +282,8 @@ def test_evaluate_gives_both_systems_and_the_maxima():
     assert ev["eu_max"] == 5 and ev["acr_max"] == 4
     assert ev[1]["taller"] == (False, 0.67) and ev[1]["growth"] is None
     only_eu = dict(r, systems="eu")
-    ev = T.evaluate(only_eu)
-    assert ev["acr_max"] is None and ev[1]["rec_acr"] == []
+    ev = T.evaluate(only_eu)                       # ACR is still calculated and shown on screen
+    assert ev["acr_max"] == 4 and ev[1]["rec_acr"][0][0] == T.FNA and ev[1]["fna_differs"] is False
     none = T.blank("5", "2026-12-02")
     none["no_nodules"] = True
     assert T.evaluate(none)["eu_max"] == 1 and T.evaluate(none)["acr_max"] is None
@@ -294,6 +294,33 @@ def test_default_recommendation_is_pre_ticked_from_both_systems():
     rec = r["nodules"][0]["rec"]
     assert rec == ["EU-TIRADS: Indikovana punkcija (FNA): čvor je veći od 10 mm.",
                    "ACR TI-RADS: Indikovana punkcija (FNA): čvor ≥ 15 mm."]
+
+
+def test_the_department_reports_eu_tirads_only_by_default():
+    """Bojan, 2 Dec 2026: EU-TIRADS only on the report; ACR on screen; the doctor ticks the final recommendation."""
+    assert T.blank()["systems"] == T.DEFAULT_SYSTEMS == "eu"
+    r = _complete(systems="eu")
+    assert r["nodules"][0]["rec"] == ["EU-TIRADS: Indikovana punkcija (FNA): čvor je veći od 10 mm."]
+    text = T.report_text(r)
+    assert text.splitlines()[0] == "ULTRAZVUK ŠTITASTE ŽLEZDE – EU-TIRADS"
+    assert "EU-TIRADS 5 – Visok rizik" in text and "ACR" not in text and "TR4" not in text
+    assert T.missing(r) == []
+    f = r["nodules"][0]
+    f["values"]["size_mm"] = ["12", "9", "8"]          # EU 5 > 10 mm: FNA; ACR TR4 12 mm: follow-up only
+    ev = T.evaluate(r)[1]
+    assert ev["fna_differs"] is True and ev["rec_acr"][0][0] == T.FOLLOW
+    f["rec"] = ["Kontrolni ultrazvuk za godinu dana."]   # the doctor's final choice is what prints
+    assert "  Preporuka: Kontrolni ultrazvuk za godinu dana." in T.report_text(r)
+    gap = _complete(systems="eu")
+    gap["nodules"][0]["values"].update(composition="mixed_cystic", echogenicity="anechoic")   # ACR 1 point
+    assert not [k for k, _t in T.missing(gap) if "acr" in k]
+
+
+def test_store_keeps_eu_as_the_default_system(store):
+    r = _complete(systems="eu")
+    r.pop("systems")
+    saved = store.save(r, DOC)
+    assert saved["systems"] == "eu" and saved["acr_max"] == 4
 
 
 def test_missing_lists_what_must_be_filled():
