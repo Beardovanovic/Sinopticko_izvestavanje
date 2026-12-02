@@ -8,6 +8,23 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.67.0 — Provera organa na fotografijama, deo 1: obuka i tabela rezultata (2026-12-02)
+
+- **Novo, samo za administratora:** Podešavanja → Provera organa na fotografijama… Program uči kako izgledaju organi
+  na fotografijama makroskopije iz vaše arhive: svaka fotografija dodeljena slučaju sa poznatim protokolom (po imenu,
+  kodu, aktivnom slučaju ili potvrdi osobe) je primer, niko ništa ne označava ručno. 18 grubih grupa organa (dojka,
+  debelo crevo i rektum, … koža) i „ostalo”; biopsije, biomarkeri, obdukcije i hematologija se ne koriste.
+- Uči na 80 % slučajeva, a proverava na ostalih 20 % (celi slučajevi, uvek isti). Tabela po grupi: slučajeva,
+  fotografija, tačnost, lažna upozorenja, prepoznaje pogrešne, uključena da/ne. Grupa se uključuje tek sa najmanje 50
+  slučajeva i 150 fotografija i ako bi lažno upozorila na najviše 2 % svojih fotografija; grupe sa premalo podataka
+  ostaju isključene dok se ne skupi dovoljno fotografija.
+- **U ovoj verziji nema upozorenja** („ne liči na …” dolazi u delu 2, u Predlozima i na kartici fotografija slučaja).
+- Obuka radi na Jakom računaru. Model slike DINOv2-small (~89 MB) nije u zip-u: „Preuzmi model za proveru
+  organa.bat” ga preuzima jednom u `modeli\organi` i proverava kontrolni zbir. Bez modela provera je isključena.
+- Klasifikator se čuva pored baze (`modeli\organi\organi.json`, sa kontrolnim zbirom); „Uvezi klasifikator…” i
+  „Sačuvaj kopiju…” za USB. Fotografije ne napuštaju bolničku mrežu; obuka je potpuno lokalna.
+- Bez promene baze (šema ostaje 20). Novi paketi nisu potrebni (onnxruntime, Pillow i numpy su već u zip-u).
+
 ## v0.66.3 — Preparat se otvara u SlideViewer-u jednom po dvokliku; vreme pokretanja u dnevniku (2026-12-02)
 
 - **Jedan dvoklik je pokretao SlideViewer dva puta** na istom preparatu (lista Preparati), pa su oba čitala isti

@@ -177,6 +177,19 @@ def main() -> int:
     assert dl.decrypt(b"k" * 32, blob, "probni") == flac
     assert abs(len(dl.decode_flac(flac)) - len(tone)) < 10, "FLAC se ne čita nazad"
 
+    step("provera organa na fotografijama (onnxruntime, Pillow, numpy) – v0.67")
+    from PIL import Image
+    from sinoptik import organ_check as oc
+    from sinoptik.ui.organ_check import OrganCheckDialog  # noqa: F401
+    groups = oc.load_groups()
+    assert len(groups.order) == 18, f"grupa organa: {len(groups.order)}"
+    x = oc.preprocess(Image.new("RGB", (640, 480), (180, 90, 80)))
+    assert x.shape == (3, oc.CROP, oc.CROP), x.shape
+    import onnxruntime  # noqa: F401
+    ok, why = oc.model_ready()
+    print(f"  {'model je tu: ' if ok else ''}{why}")      # nije u zip-u: bez modela je provera isključena
+    assert (bundle / "preuzmi_model_organa.py").is_file(), "nema preuzmi_model_organa.py"
+
     step("main.py --provera (kao provera_mreze.bat)")
     with tempfile.TemporaryDirectory() as tmp:
         env = dict(os.environ, APPDATA=tmp, PROGRAMDATA=tmp)

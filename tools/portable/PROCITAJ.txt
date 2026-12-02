@@ -43,6 +43,13 @@ NALEPNICE PREPARATA – TREĆE ČITANJE (v0.58)
                                       Poređenje modela za diktiranje: snimite nekoliko opisa sa tačnim tekstom,
                                       program pokaže koji model najmanje greši i taj se koristi.
 
+PROVERA ORGANA NA FOTOGRAFIJAMA (v0.67, za sada samo obuka)
+  Program uči kako izgledaju organi na fotografijama makroskopije iz arhive (fotografije dodeljene slučajevima
+  sa poznatim protokolom) i pokazuje tabelu po grupi organa: Podešavanja -> Provera organa na fotografijama...
+  (samo administrator). Obuka radi na Jakom računaru; model slike nije u zip-u (~89 MB):
+    Preuzmi model za proveru organa.bat  – u folder modeli\organi (ili ga kopirajte sa drugog računara)
+  Fotografije ne napuštaju bolničku mrežu. Upozorenja „ne liči na ...” dolaze u sledećoj verziji.
+
 PODACI
   Baza slučajeva i podešavanja NISU u ovom folderu: %APPDATA%\IOV\Sinoptik\ (ili deljeni folder iz
   sinoptik.ini). Novu verziju zato možete raspakovati u novi folder; stari folder obrisati tek kada nova
