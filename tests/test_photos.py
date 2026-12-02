@@ -141,27 +141,27 @@ def test_photo_setting_lives_in_shared_db(tmp_path):
     assert CaseDB(tmp_path / "s.db").setting(P.SETTING_KEY) == r"\\SERVER\Makroskopija"
 
 
-def test_photo_folder_dialog(qapp, tmp_path, monkeypatch):
-    from PySide6.QtWidgets import QMessageBox
-    from sinoptik.ui.photos import PhotoFolderDialog
+def test_new_photo_folder_dialog(qapp, tmp_path, monkeypatch):
+    """v0.66: a new folder of „Folderi fotografija” needs its name, its path and the computer that indexes it."""
+    from PySide6.QtWidgets import QDialog, QMessageBox
+    from sinoptik import sources
+    from sinoptik.ui.source_folders import FolderEditDialog
     asked = []                           # on Windows tmp_path is C:\… → drive-letter warning; never a modal box in tests
     monkeypatch.setattr(QMessageBox, "question", lambda *a, **k: asked.append(a[2]) or QMessageBox.Yes)
     monkeypatch.setattr(QMessageBox, "warning", lambda *a, **k: asked.append(a[2]))
-    d = PhotoFolderDialog(r"\\SERVER\Makroskopija", "", can_shared=True)
-    assert d.r_shared.isChecked() and not d.reset_btn.isEnabled()
+    d = FolderEditDialog(sources.PHOTOS, ["GROSSING-PC", "STORAGE-PC"])
+    d.name.setText("Makroskopija")
     d.path.setText(str(tmp_path))
+    d._ok()                              # no computer yet: refused
+    assert d.result() != QDialog.Accepted and "računar" in asked[-1]
+    d.host.setCurrentText("GROSSING-PC")
     d._ok()
-    assert (d.result_scope, d.result_path) == ("shared", str(tmp_path))
-    d = PhotoFolderDialog(r"\\SERVER\Makroskopija", str(tmp_path), can_shared=False)   # not an administrator
-    assert not d.r_shared.isEnabled() and d.r_local.isChecked() and d.reset_btn.isEnabled()
-    d._ok()
-    assert d.result_scope == "local"
-    d._reset_local()
-    assert d.result_scope == "reset"
-    d = PhotoFolderDialog("", "", can_shared=True)
-    d.path.setText("X:\\Makroskopija")
+    assert d.result() == QDialog.Accepted and d.values() == ("Makroskopija", str(tmp_path), "GROSSING-PC")
+    d = FolderEditDialog(sources.PHOTOS, ["GROSSING-PC"], name="Stari", path="X:\\Makroskopija")
+    d.host.setCurrentText("GROSSING-PC")
     d._ok()                              # missing folder and drive letter: both asked, answered yes
-    assert d.result_scope == "shared" and any("ne postoji" in q for q in asked) and any("mapirani" in q for q in asked)
+    assert d.result() == QDialog.Accepted
+    assert any("ne postoji" in q for q in asked) and any("mapirani" in q for q in asked)
 
 
 def test_main_window_photos_left_and_local_folder_wins(qapp, tmp_path):

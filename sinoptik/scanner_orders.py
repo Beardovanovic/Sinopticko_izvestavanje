@@ -158,10 +158,13 @@ def _label(root, folder: str, angle) -> bytes | None:
 
 
 # ---------------------------------------------------------------- on the computer that indexes the slides
-def sync(shared, local, root=None, now: datetime | None = None) -> dict:
+def sync(shared, local, root=None, now: datetime | None = None, src: int | None = None) -> dict:
     """After a slide pass and sync_third(): new orders for slides that ended unfiled, open orders of slides that
     got a number (or whose scan is gone) deleted. `shared` the department database, `local` this computer's
-    slide index connection, `root` the scanner folder (for the label picture). Returns {'created', 'cancelled'}."""
+    slide index connection, `root` the scanner folder (for the label picture). Returns {'created', 'cancelled'}.
+    v0.66: `src` = the source folder of that index (sources.py); orders name slides by gkey ('3:slide-…'), and a
+    slide already ordered from another folder (the same folder name and scan time) gets no second order."""
+    from .sources import gkey, slide_twin, split
     out = {"created": 0, "cancelled": 0}
     now = now or datetime.now(timezone.utc)
     try:
@@ -169,26 +172,30 @@ def sync(shared, local, root=None, now: datetime | None = None) -> dict:
         since = switched_on(shared, now)
         if since is None:
             return out
-        out["cancelled"] = _cancel_filed(shared, local)
+        out["cancelled"] = _cancel_filed(shared, local, src)
         from . import ocr3
         reader = bool(ocr3.workers(shared, now))
         late = (now - timedelta(minutes=GRACE_MINUTES)).astimezone().replace(tzinfo=None).isoformat(
             timespec="seconds")
-        have = {r[0] for r in shared.execute("SELECT folder FROM scanner_orders")}
+        orders = shared.execute("SELECT folder, scanned FROM scanner_orders").fetchall()
+        have = {r[0] for r in orders}
+        twins = {slide_twin(split(f)[1], sc) for f, sc in orders}
         rows = local.execute(
             "SELECT folder, scanned, updated_at, case_a, case_b, case_c, unoriented, ocr3_state, angle, rotated "
             "FROM slide_index WHERE case_number IS NULL AND source != 'manual' AND state != 'missing' "
             "AND COALESCE(scanned, updated_at) >= ?", (_local(since),)).fetchall()
-        assigned = _assigned_elsewhere(shared, [r[0] for r in rows if r[0] not in have])
+        assigned = _assigned_elsewhere(shared, [gkey(src, r[0]) for r in rows if gkey(src, r[0]) not in have])
         new = []
         for folder, scanned, updated, a, b, c, unoriented, third, angle, rotated in rows:
-            if folder in have or folder in assigned:
+            key = gkey(src, folder)
+            if key in have or key in assigned or slide_twin(folder, scanned) in twins:
                 continue
             if third == "waiting" and (reader or (updated or "") > late):
                 continue                   # the third reading is still to come
             if angle is None:
                 angle = 180 if rotated else 0
-            new.append((folder, scanned, _utc(now), reason(a, b, c, bool(unoriented)),
+            twins.add(slide_twin(folder, scanned))
+            new.append((key, scanned, _utc(now), reason(a, b, c, bool(unoriented)),
                         json.dumps({"a": a, "b": b, "c": c}), _label(root, folder, angle)))
         if new:
             with shared:
@@ -216,16 +223,20 @@ def _assigned_elsewhere(shared, folders: list[str]) -> set[str]:
     return out
 
 
-def _cancel_filed(shared, local) -> int:
-    """Open orders whose slide has a case number now (any route) or whose scan is gone: deleted, silently."""
-    open_ = [r[0] for r in shared.execute("SELECT folder FROM scanner_orders WHERE state = 'open'")]
+def _cancel_filed(shared, local, src: int | None = None) -> int:
+    """Open orders whose slide has a case number now (any route) or whose scan is gone: deleted, silently.
+    v0.66: only the orders of this index's source folder."""
+    from .sources import split
+    open_ = [r[0] for r in shared.execute("SELECT folder FROM scanner_orders WHERE state = 'open'")
+             if split(r[0])[0] == src]
     if not open_:
         return 0
     gone = set(_assigned_elsewhere(shared, open_))
-    for folder in open_:
+    for key in open_:
+        folder = split(key)[1]
         r = local.execute("SELECT case_number, state FROM slide_index WHERE folder = ?", (folder,)).fetchone()
         if r is not None and (r[0] or r[1] == "missing"):
-            gone.add(folder)
+            gone.add(key)
     gone = sorted(gone)
     if gone:
         with shared:

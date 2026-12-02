@@ -350,8 +350,76 @@ def _slash(text: str) -> str:
     return text
 
 
+# ---------------------------------------------------------------- v0.66: black and white, Tesseract only
+BW_CHARS = "0123456789/EXT"                # the only characters printed on a label line (Bojan, 29 Nov 2026)
+
+
+def clean_crop(crop):
+    """A line crop as black characters on white (v0.66, Bojan's black-and-white question of 29 Nov 2026):
+    uneven light and stains flattened, then only blobs of a character's height and shape are kept – bits of
+    the DataMatrix or bar code, ruled lines, the label's edge and specks go white. None when it cannot be done
+    (no character-sized blob). Measured on 102 labels: it only stopped Tesseract's lone misreads, and it wipes
+    out handwriting – so it is an extra pass for Tesseract and never replaces the original crop."""
+    try:
+        import cv2
+        import numpy as np
+    except Exception:
+        return None
+    if crop is None or getattr(crop, "size", 0) == 0:
+        return None
+    g = cv2.cvtColor(crop, cv2.COLOR_BGR2GRAY) if crop.ndim == 3 else crop
+    f = max(1.0, 64 / max(1, g.shape[0]))
+    g = cv2.resize(g, None, fx=f, fy=f, interpolation=cv2.INTER_CUBIC)
+    h, w = g.shape
+    k = max(31, (h * 2) | 1)
+    bg = cv2.medianBlur(g, min(k, 255))
+    norm = cv2.divide(g, bg, scale=255)
+    _, bw = cv2.threshold(norm, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)
+    if bw.mean() / 255 > 0.5:                                  # light text on dark
+        bw = 255 - bw
+    n, lab, st, _ = cv2.connectedComponentsWithStats(bw, 8)
+    comps = [(i, *st[i]) for i in range(1, n)]
+    tall = [c[4] for c in comps if 0.3 * h <= c[4] <= 0.98 * h and c[3] <= 1.6 * c[4]]
+    if not tall:
+        return None
+    ch = float(np.median(tall))
+    keep = np.zeros(n, bool)
+    for i, x, y, cw, chh, area in comps:
+        fill = area / max(1, cw * chh)
+        edge = y <= 0 or y + chh >= h or x <= 0 or x + cw >= w           # a neighbour line, the label's edge
+        glyph = 0.55 * ch <= chh <= 1.5 * ch and cw <= 4 * chh and fill >= 0.08
+        slash = 0.55 * ch <= chh <= 1.6 * ch and cw <= 0.9 * chh            # the thin '/'
+        if (glyph or slash) and not edge:
+            keep[i] = True
+    out = np.where(keep[lab], 0, 255).astype(np.uint8)
+    if not (out < 128).any():
+        return None
+    return cv2.cvtColor(out, cv2.COLOR_GRAY2BGR)
+
+
+def second_reading_bw(line) -> str | None:
+    """Tesseract on the black-and-white crop of a line engine A found, only digits, '/' and E, X, T. '' = nothing
+    read or nothing left after cleaning; None = Tesseract is not available."""
+    if not ENGINE_B.available():
+        return None
+    clean = clean_crop(getattr(line, "crop", None))
+    if clean is None:
+        return ""
+    got = ENGINE_B.read_line(clean, BW_CHARS)
+    if got is None:
+        return None
+    text = tidy(str(line), ocr=True)
+    if "/" in text or "-" in text or _valid_case(text) or bool(_CASE_NO_SLASH.fullmatch(text)):
+        got = _slash(tidy(got, ocr=True))
+    return got
+
+
+second_reading.bw = second_reading_bw       # read_label (slides.py) uses it as a tiebreak helper only
+
+
 def second_engine() -> "callable | None":
-    """`second_reading` when Tesseract works, else None (then nothing is filed by OCR, v0.60)."""
+    """`second_reading` when Tesseract works, else None (then nothing is filed by OCR, v0.60). Its attribute
+    `bw` is the black-and-white pass of v0.66."""
     return second_reading if ENGINE_B.available() else None
 
 

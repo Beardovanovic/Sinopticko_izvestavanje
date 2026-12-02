@@ -65,6 +65,17 @@ class Kind:
     local_key: str      # QSettings: this computer indexes it (until workplace roles, v0.52)
     label: str          # for messages: 'fotografije' / 'preparate'
     tables: tuple[str, ...]
+    src: int | None = None   # v0.66: the source folder (sources.py); None = the one folder of v0.53 – v0.65
+    name: str = ""           # v0.66: the folder's name, for messages
+
+    @property
+    def photos(self) -> bool:
+        return self.key == "photos"
+
+    @property
+    def slot(self) -> str:
+        """'photos' / 'slides', or 'photos-3' for one source folder: names its lock and its requests."""
+        return self.key if self.src is None else f"{self.key}-{self.src}"
 
 
 PHOTOS = Kind("photos", localindex.PHOTOS, "fotografije.json", "photo_root", "indeksiranje/fotografije",
@@ -72,6 +83,15 @@ PHOTOS = Kind("photos", localindex.PHOTOS, "fotografije.json", "photo_root", "in
 SLIDES = Kind("slides", localindex.SLIDES, "preparati.json", "slide_root", "indeksiranje/preparati",
               "preparate", ("slide_index",))
 KINDS = {k.key: k for k in (PHOTOS, SLIDES)}
+
+
+def for_folder(folder) -> Kind:
+    """v0.66: the index of one source folder (sources.Folder): its own file and stamp, published the same way."""
+    from dataclasses import replace
+    base = KINDS[folder.kind]
+    stem = localindex.file_name(folder.kind, folder.id)[:-3]
+    return replace(base, file=f"{stem}.db", stamp=f"{stem}.json", src=folder.id, name=folder.name,
+                   label=f"{base.label} ({folder.name})")
 
 TAKEOVER_KEY = "index_takeover_{}"    # shared setting: 'HOST|2026-12-04T10:00:00'
 REQUEST_KEY = "index_request_{}"      # shared setting: a pass asked for from another computer (time)
@@ -90,7 +110,7 @@ def _app_version() -> str:
 
 
 def _rules(kind: Kind) -> str:
-    if kind is PHOTOS:
+    if kind.photos:
         from .photos import NAME_RULES
         return NAME_RULES
     from .slides import LABEL_RULES
@@ -164,7 +184,7 @@ def named_indexer(db, kind: Kind) -> str | None:
     """The computer the workplace roles (v0.52) name as the one indexing `kind`, or None (no roles yet, or
     no computer has that role). A computer without a role is never the indexer."""
     wp = _workplace()
-    fn = getattr(wp, "photo_indexer" if kind is PHOTOS else "slide_indexer", None) if wp else None
+    fn = getattr(wp, "photo_indexer" if kind.photos else "slide_indexer", None) if wp else None
     if fn is None or db is None or getattr(db, "conn", None) is None:
         return None
     try:
@@ -213,7 +233,18 @@ def set_takeover(db, kind: Kind, host: str | None, days: int = TAKEOVER_DAYS) ->
         db.set_setting(TAKEOVER_KEY.format(kind.key), None)
 
 
+def folder_indexer(db, kind: Kind) -> str | None:
+    """v0.66: the computer the Administrator chose for the folder (sources.py)."""
+    from . import sources
+    f = sources.by_id(kind.src)
+    if f is None and db is not None and getattr(db, "conn", None) is not None:
+        f = sources.get(db.conn, kind.src)
+    return f.indexer if f is not None else None
+
+
 def should_publish(db, kind: Kind, settings=None, host: str | None = None) -> bool:
+    if kind.src is not None:                      # v0.66: only the folder's own computer, nothing else decides
+        return same_host(folder_indexer(db, kind), host or hostname())
     t = takeover(db, kind)
     if t is not None:
         return same_host(t[0], host or hostname())
@@ -239,6 +270,8 @@ def mode(db, kind: Kind, settings, root: str | None, host: str | None = None) ->
         return OWN
     if should_publish(db, kind, settings, host):
         return PUBLISH
+    if kind.src is not None:                      # v0.66: every folder has its computer; the others follow it
+        return FOLLOW
     stamp = read_stamp(publish_dir(db), kind)
     if stamp:
         same = norm_root(stamp.get("share_root")) in (norm_root(root), norm_root(local_path(root)))
@@ -326,7 +359,7 @@ def snapshot(kind: Kind, dst: Path, share_root: str | None, src: Path | None = N
     target = sqlite3.connect(str(dst))
     try:
         source.backup(target)
-        if kind is PHOTOS:
+        if kind.photos:
             from .photos import PHOTO_SCHEMA
             target.executescript(PHOTO_SCHEMA)
             if share_root:
@@ -394,6 +427,30 @@ def _bump(db, kind: Kind) -> None:
         pass
 
 
+def late(db, folder, now: datetime | None = None, days: int | None = None) -> str | None:
+    """v0.66, for the Administrator: 'indeksiranje kasni (PC …)' when the folder's computer has not indexed it
+    (its published stamp was not checked) for LATE_DAYS days; None while it is on time."""
+    from . import sources
+    days = sources.LATE_DAYS if days is None else days
+    now = now or datetime.now()
+    st = read_stamp(publish_dir(db), for_folder(folder))
+    when = None
+    if st:
+        try:
+            when = datetime.fromisoformat(st.get("checked_at") or st.get("published_at") or "")
+        except ValueError:
+            when = None
+    if when is None and db is not None:
+        try:
+            row = db.conn.execute("SELECT created_at FROM source_folders WHERE id = ?", (folder.id,)).fetchone()
+            when = datetime.fromisoformat(row[0]) if row and row[0] else None
+        except Exception:
+            when = None
+    if when is None or now - when >= timedelta(days=days):
+        return f"indeksiranje kasni (PC {folder.indexer or '?'})"
+    return None
+
+
 def another_publisher(folder: Path | None, kind: Kind, host: str | None = None) -> str | None:
     """Name of another computer that published `kind` recently: two computers must not both publish."""
     st = read_stamp(folder, kind)
@@ -458,7 +515,7 @@ class Follower:
         """Puts the checked copy in place of this computer's index file (nobody may hold it open). `root` = the
         photo folder as this computer reaches it, written into the copy (a computer that holds the folder
         itself reaches it by its own path)."""
-        if root and self.kind is PHOTOS:
+        if root and self.kind.photos:
             con = sqlite3.connect(str(new))
             try:
                 with con:
@@ -481,7 +538,7 @@ class IndexLock:
 
     def __init__(self, kind: Kind, who: str = "program"):
         self.kind, self.who = kind, who
-        self.path = localindex.index_dir() / f"{kind.key}.lock"
+        self.path = localindex.index_dir() / f"{getattr(kind, 'slot', kind.key)}.lock"
         self._fh = None
 
     @property
@@ -673,16 +730,19 @@ class ThirdReader:
 
 class Indexer:
     """The indexing loop of one computer, shared by the program without a window and by tests: a pass over
-    the photo folder and over the slide folder every PASS_SECONDS when this computer indexes them, then
-    publishing. The open program does the same with its own background threads (ui/indexing.py)."""
+    every source folder this computer indexes (sources.py, v0.66: the Administrator chose it for the folder)
+    every PASS_SECONDS, each followed by publishing that folder's index. A folder that cannot be reached is
+    skipped („nedostupan”) and its index stays as it is. The open program does the same with its own background
+    threads (ui/indexing.py)."""
 
     def __init__(self, db, settings=None, log=print, ocr_engine=None, second=None, who: str = "bez prozora"):
         self.db, self.settings, self.log = db, settings, log
-        self.locks = {k: IndexLock(KINDS[k], who) for k in KINDS}
-        self.last = {k: float("-inf") for k in KINDS}    # the first look always makes a pass
+        self.who = who
+        self.locks: dict[str, IndexLock] = {}
+        self.last: dict[str, float] = {}                # slot -> time of the last pass (none = due at once)
         self.said: dict[str, str] = {}
         self._engine, self._second, self._engines_ready = ocr_engine, second, ocr_engine is not None
-        self._slides = None
+        self._slides: dict = {}                          # folder id (None: the old single folder) -> SlideIndex
         me = weakref.ref(self)                           # no cycle: a dropped Indexer frees its locks at once
         self.third = ThirdReader(db, who, log, root=lambda: me().root(SLIDES) if me() else None)   # v0.60
         if getattr(db, "path", None) is not None:        # v0.63: open photos and the clock go to the department DB
@@ -701,72 +761,119 @@ class Indexer:
             self.log(text)
 
     def root(self, kind: Kind) -> str | None:
+        """The folder of `kind` as this computer reads it (the first source folder of that kind for the old
+        single-folder kinds; the folder itself for a folder's kind)."""
+        from . import sources
+        if kind.src is not None:
+            f = sources.by_id(kind.src)
+            return f.where if f is not None else None
+        got = sources.current(kind.key)
+        if got:
+            return got[0].where
         own = self.settings.value(kind.root_key, "") if self.settings is not None else ""
         return local_path(own or shared_root(self.db, kind))
 
+    def kinds(self) -> list[Kind]:
+        """One kind per source folder in the lists; reads the lists from the department database again."""
+        from . import sources
+        try:
+            with self.db.conn:                           # a folder still set the v0.65 way becomes the first one
+                sources.migrate(self.db.conn)
+        except Exception:
+            pass
+        try:
+            sources.load(self.db.conn, self.settings)
+        except Exception:
+            pass
+        return [for_folder(f) for k in sources.KINDS for f in sources.current(k)]
+
+    def _lock(self, kind: Kind) -> IndexLock:
+        if kind.slot not in self.locks:
+            self.locks[kind.slot] = IndexLock(kind, self.who)
+        return self.locks[kind.slot]
+
     def tick(self, now: float | None = None) -> dict:
-        """One look: runs the passes that are due. Returns {kind: stamp or message} of what it did."""
+        """One look: runs the passes that are due. Returns {slot: stamp or message} of what it did."""
+        from . import sources
         now = time.time() if now is None else now
         done = {}
-        for kind in (PHOTOS, SLIDES):
+        kinds = self.kinds()
+        slots = {k.slot for k in kinds}
+        for slot, lock in list(self.locks.items()):     # a folder taken out of the lists, or given to another PC
+            if slot not in slots:
+                lock.release()
+        if not kinds:
+            self._say("folders", "Nijedan folder fotografija ni preparata nije podešen (Administrator).")
+        for kind in kinds:
             if not should_publish(self.db, kind, self.settings):
-                self.locks[kind.key].release()
-                self._say(kind.key, f"Ovaj računar ne indeksira {kind.label} za druge računare.")
+                self._lock(kind).release()
+                self._say(kind.slot, f"Ovaj računar ne indeksira {kind.label}: indeksira ih "
+                                     f"{folder_indexer(self.db, kind) or '?'}.")
                 continue
             root = self.root(kind)
             if not root:
-                self._say(kind.key, f"Folder za {kind.label} nije podešen.")
                 continue
-            if not self.locks[kind.key].acquire():
-                self._say(kind.key, f"{kind.label}: indeksira ih program koji je već otvoren na ovom računaru.")
+            if not self._lock(kind).acquire():
+                self._say(kind.slot, f"{kind.label}: indeksira ih program koji je već otvoren na ovom računaru.")
                 continue
-            asked = take_request(self.db, self.settings, REQUEST_KEY.format(kind.key))
-            if kind is SLIDES and take_request(self.db, self.settings, REREAD_KEY):
-                n = self._slide_index().forget_ocr()
-                self.log(f"Preparati: {n} nalepnica se čita ponovo (zatraženo sa drugog računara).")
+            asked = take_request(self.db, self.settings, REQUEST_KEY.format(kind.slot))
+            if kind.key == "slides" and take_request(self.db, self.settings, f"{REREAD_KEY}_{kind.src}"):
+                n = self._slide_index(kind).forget_ocr()
+                self.log(f"{kind.label}: {n} nalepnica se čita ponovo (zatraženo sa drugog računara).")
                 asked = True
-            if not asked and now - self.last[kind.key] < PASS_SECONDS:
+            if not asked and now - self.last.get(kind.slot, float("-inf")) < PASS_SECONDS:
                 continue
-            self.last[kind.key] = now
-            t = takeover(self.db, kind)
-            other = None if t else another_publisher(publish_dir(self.db), kind)   # a takeover wins
+            self.last[kind.slot] = now
+            f = sources.by_id(kind.src)
+            if f is not None and not sources.reachable(f):
+                self._say(kind.slot + "!", f"{kind.label}: folder {root} je {sources.UNREACHABLE}; "
+                                            "indeks ostaje kakav je.")
+                done[kind.slot] = sources.UNREACHABLE
+                continue
             try:
-                if kind is PHOTOS:
-                    info = self.photo_pass(root)
-                else:
-                    info = self.slide_pass(root)
-                if other:
-                    self._say(kind.key + "!", f"{kind.label}: objavljuje i računar {other}; ovaj ne objavljuje.")
-                    continue
-                stamp = publish(self.db, kind, shared_root(self.db, kind), info)
-                done[kind.key] = stamp
+                info = self.photo_pass(root, kind=kind) if kind.photos else self.slide_pass(root, kind=kind)
+                if info.get("unreachable"):
+                    self._say(kind.slot + "!", f"{kind.label}: folder {root} je {sources.UNREACHABLE}; "
+                                                "indeks ostaje kakav je.")
+                stamp = publish(self.db, kind, f.path if f is not None else shared_root(self.db, kind), info)
+                done[kind.slot] = stamp
                 if stamp.get("changed"):
                     self.log(f"Objavljen indeks za {kind.label}: {stamp.get('rows')} redova, "
                              f"{info.get('seconds', 0):.1f} s.")
             except Exception as e:                       # a share that went away: try again next time
-                done[kind.key] = f"{type(e).__name__}: {e}"
-                self._say(kind.key + "!", f"GREŠKA ({kind.label}): {e}")
+                done[kind.slot] = f"{type(e).__name__}: {e}"
+                self._say(kind.slot + "!", f"GREŠKA ({kind.label}): {e}")
         state = self.third.tick()
         if state:
             self._say("ocr3", state.split(", pročitao")[0])
         return done
 
-    def photo_pass(self, root: str, stop=None) -> dict:
+    def photo_pass(self, root: str, stop=None, kind: Kind | None = None) -> dict:
+        from . import sources
         from .photos import FolderIndex
-        idx = FolderIndex.for_root(root)
+        f = sources.by_id(kind.src) if kind is not None and kind.src is not None else None
+        idx = FolderIndex.for_folder(f) if f is not None else FolderIndex.for_root(root)
         idx.passive = True
         idx.build(stop=stop)
         st = idx.stats()
         return {"seconds": round(st["seconds"], 2), "folders": st["dirs"], "photos": st["found"],
-                "cases": st["cases"], "pending": st["pending"], "unreadable": len(st["unreadable"])}
+                "cases": st["cases"], "pending": st["pending"], "unreadable": len(st["unreadable"]),
+                "unreachable": bool(st.get("unreachable"))}
 
-    def _slide_index(self):
-        if self._slides is None:
+    def _slide_index(self, kind: Kind | None = None):
+        src = kind.src if kind is not None else None
+        if src not in self._slides:
             from .slides import SlideIndex
-            self._slides = SlideIndex(localindex.connect(localindex.SLIDES), shared=self.db.conn)
-        return self._slides
+            if src is not None:
+                from . import sources
+                f = sources.by_id(src)
+                if f is not None and f.migrated:
+                    localindex.adopt_legacy("slides", src)
+            self._slides[src] = SlideIndex(localindex.connect(localindex.file_name("slides", src)),
+                                           shared=self.db.conn, src=src)
+        return self._slides[src]
 
-    def slide_pass(self, root: str, stop=None, limit: int = 200) -> dict:
+    def slide_pass(self, root: str, stop=None, limit: int = 200, kind: Kind | None = None) -> dict:
         from . import slides as S
         if not self._engines_ready:
             from . import ocr
@@ -774,13 +881,13 @@ class Indexer:
             self._second = ocr.second_engine()
             self._engines_ready = True
         start = time.time()
-        index = self._slide_index()
+        index = self._slide_index(kind)
         index.sync_manual()
         n = S.index_new(index, root, self._engine, limit=limit, stop=stop, second=self._second)
         third = index.sync_third()                       # v0.60: GLM-OCR's readings in, new labels out
         orders = index.sync_orders(root)                 # v0.62: orders for the Skener workplace
         if n >= limit:
-            self.last[SLIDES.key] = float("-inf")    # more to read: the next pass follows at once
+            self.last[(kind or SLIDES).slot] = float("-inf")    # more to read: the next pass follows at once
         c = index.counts()
         t = index.third_counts()
         return {"seconds": round(time.time() - start, 2), "read": n, "slides": c["indexed"], "ocr": c["ocr"],
