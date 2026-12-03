@@ -75,7 +75,7 @@ CREATE TABLE IF NOT EXISTS external_cases (
     handed_name  TEXT,
     handed_at    TEXT,                   -- … and when (local time)
     order_id     INTEGER,                -- the Histolab card (lab_orders.id)
-    hitno        INTEGER NOT NULL DEFAULT 0    -- schema 21: urgent (hitno.py), on top of every list
+    hitno        INTEGER NOT NULL DEFAULT 0    -- schema 21; unused: the mark lives on the Histolab card (of_day)
 );
 CREATE INDEX IF NOT EXISTS idx_external_cases_number ON external_cases(year, first, last);
 CREATE INDEX IF NOT EXISTS idx_external_cases_day ON external_cases(handed_at);
@@ -268,7 +268,7 @@ def check_number(conn, text: str) -> tuple[casenum.CaseNo | None, str, str]:
         return None, (f"Broj {b['case_number']} je već dat spoljašnjem materijalu ({KINDS.get(b['kind'], b['kind'])}, "
                       f"{b['sender']}, predato {fmt_dt(b['handed_at'])}). Proverite broj."), ""
     cases = _cases_with(conn, k)
-    warn = (f"U Sinoptiku već postoji slučaj sa brojem {', '.join(cases)}. Da li je broj dobar?" if cases else "")
+    warn = (f"U BRPIS-u već postoji slučaj sa brojem {', '.join(cases)}. Da li je broj dobar?" if cases else "")
     return k, "", warn
 
 
@@ -353,11 +353,28 @@ def get(conn, receipt_id: int) -> dict | None:
     return dict(r) if r else None
 
 
+URGENT = "urgent"    # of_day: the receipt's Histolab card is open and marked „Hitno” (lab_orders.hitno)
+
+
 def of_day(conn, day: str | None = None) -> list[dict]:
-    """The receipts handed over on that day (today when None), newest first."""
+    """The receipts handed over on that day (today when None), newest first – those whose Histolab card is open and
+    marked „Hitno” (Hitno part B) on top, with r[URGENT] true. The mark is read from the card every time, never
+    copied, so the two cannot drift apart."""
     day = day or date.today().isoformat()
-    return [dict(r) for r in conn.execute(
-        "SELECT * FROM external_cases WHERE substr(handed_at, 1, 10)=? ORDER BY handed_at DESC, id DESC", (day,))]
+    try:
+        rows = conn.execute(
+            "SELECT e.*, COALESCE(o.hitno = 1 AND o.status IN ('proposed', 'ordered', 'working'), 0) AS urgent "
+            "FROM external_cases e LEFT JOIN lab_orders o ON o.id = e.order_id "
+            "WHERE substr(e.handed_at, 1, 10)=? ORDER BY urgent DESC, e.handed_at DESC, e.id DESC", (day,)).fetchall()
+    except Exception:  # noqa: BLE001 - no lab_orders table (an old copy of the database)
+        rows = conn.execute("SELECT *, 0 AS urgent FROM external_cases WHERE substr(handed_at, 1, 10)=? "
+                            "ORDER BY handed_at DESC, id DESC", (day,)).fetchall()
+    out = []
+    for r in rows:
+        d = dict(r)
+        d[URGENT] = bool(d.get(URGENT))
+        out.append(d)
+    return out
 
 
 def for_orders(conn, order_ids) -> dict[int, dict]:

@@ -8,6 +8,45 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.71.0 — Novo ime: BRPIS – Patološki informacioni sistem (2026-12-03)
+
+- **Program se sada zove BRPIS – Patološki informacioni sistem.** Od alata za sinoptičke nalaze o tumorima postao je
+  informacioni sistem celog odeljenja (prijem, makroskopija, laboratorije, preparati i fotografije, Centar za
+  imidžing, nalazi). Novo ime je u naslovima svih prozora, u prijavi i potpisu („BRPIS lozinka”), u meniju sa
+  imenom korisnika („BRPIS 0.x – Patološki informacioni sistem”), u porukama, na odštampanoj narudžbenici
+  („BRPIS · narudžbenica br.”), u nalepnicama (PDF i ime posla štampe), u izveštaju provere baze i u PROCITAJ.txt.
+- **Netumorski nalazi:** red „Prema:” na novim nalazima glasi „BRPIS – šablon za netumorski nalaz”. Već potpisani
+  nalazi se ne menjaju.
+- **Izvoz HL7 / registar:** pošiljalac (MSH-3, BHS-3) je `BRPIS` umesto `SINOPTIK`.
+- **Ništa se ne menja na računarima:** folder programa, `Sinoptik.bat`, `sinoptik.ini`, `C:\ProgramData\Sinoptik\`,
+  `%APPDATA%\IOV\Sinoptik\`, deljeni folder baze, kopije, zakazani zadaci i ime zip-a u folderu za ažuriranje
+  ostaju ista, jer ih čita program koji je na svakom računaru. Ažuriranje radi kao i do sada.
+- Bez promene baze.
+## v0.70.0 — „Hitno” i na Skeneru, u Centru za imidžing i u Spoljašnjem materijalu (2026-12-02)
+
+- **Skener:** patolog ili administrator na kartici narudžbenice za skener ima dugme „Označi kao hitno / Ukloni oznaku
+  hitno” (i kada je prijavljen na računaru Skener). Hitna kartica je crvena, sa oznakom **HITNO**, i stoji na vrhu
+  table na svakom računaru Skener. Ko je i kada promenio oznaku, upisuje se.
+- **Centar za imidžing dijagnostiku:** uputnica za biopsiju koja još čeka laboratoriju može da bude hitna. Označava je
+  administrator („Još ▾” na kartici table „Praćenje biopsija”) ili patolog (dugme „Hitno ▾” u kartici „Radiologija”
+  slučaja). Hitna uputnica je crvena i na vrhu table, a u „Prijemu biopsija” laboratorije stoji prva, sa oznakom
+  HITNO. Promena se upisuje u istoriju uputnice.
+- **Spoljašnji materijal:** spisak danas primljenih slučajeva ima kolonu „Hitno” (prva) i stavlja na vrh slučaj čiju
+  je karticu u Histolabu patolog označio kao hitnu, dok je kartica otvorena. Oznaka se uvek čita sa kartice.
+
+## v0.69.0 — raspon brojeva: poseban „Makroskopski opis” za svaki broj (2026-12-02)
+
+- **Novo:** kada je broj slučaja raspon (npr. `11123-11128/26`), deo „Makroskopski opis” se ponavlja za svaki broj u
+  rasponu, a iznad svakog okvira automatski stoji njegov broj (`11123/26`, `11124/26`, …). „Fiksacija” i „Uradio/la”
+  unose se jednom za ceo raspon.
+- **Izveštaj i list makroskopije:** makroskopski opisi se štampaju jedan za drugim, svaki ispod svog broja. Slučajevi sa
+  jednim brojem i ex tempore izgledaju kao ranije.
+- **Postojeći slučajevi sa rasponom:** dosadašnji makroskopski opis ostaje u okviru prvog broja.
+- **Sužavanje raspona:** ako se iz raspona izbaci broj čiji makroskopski opis je već unet, program ne čuva slučaj i
+  javlja koji je to broj; prvo vratite broj u raspon ili obrišite taj opis.
+- Laborant i dalje može da unosi makroskopiju za sve brojeve iz raspona. Diktiranje, predlozi teksta, kalupi, nalepnice
+  i narudžbenice po broju dolaze u sledećim verzijama.
+
 ## v0.68.1 — kartice „U radu” prelaze iz žute u zelenu (2026-12-02)
 
 - **Izgled:** svaka kartica u koloni „U radu” na tabli Histolaba i Imunolaba sada ima prelaz boje sleva nadesno, od

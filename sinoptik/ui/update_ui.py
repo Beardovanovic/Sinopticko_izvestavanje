@@ -77,7 +77,7 @@ def run_with_progress(parent, title: str, fn, show_at_once: bool = True, gate=No
         state["finished"] = True
 
     dlg = QProgressDialog(title, None, 0, 1000, parent)
-    dlg.setWindowTitle("Sinoptik")
+    dlg.setWindowTitle("BRPIS")
     dlg.setWindowModality(Qt.ApplicationModal)
     dlg.setMinimumDuration(0)
     dlg.setCancelButton(None)
@@ -131,7 +131,7 @@ def starter(app, ddir: Path, argv: list[str] | None = None) -> int | None:
         gate["version"] = version
 
     try:
-        res = run_with_progress(None, "Instalira se nova verzija Sinoptika (jednom, oko jednog minuta)…",
+        res = run_with_progress(None, "Instalira se nova verzija BRPIS-a (jednom, oko jednog minuta)…",
                                 lambda progress: update.prepare(cfg, __version__, code, progress, log=_log,
                                                                 on_install=on_install),
                                 show_at_once=False, gate=gate)
@@ -205,7 +205,7 @@ def install_db_wait() -> None:
         dlg = state.get("dlg")
         if dlg is None:
             dlg = QProgressDialog("", "Odustani", 0, 0)
-            dlg.setWindowTitle("Sinoptik – nadogradnja baze")
+            dlg.setWindowTitle("BRPIS – nadogradnja baze")
             dlg.setWindowModality(Qt.ApplicationModal)
             dlg.setMinimumDuration(0)
             dlg.show()
@@ -399,9 +399,9 @@ class ForcedUpdateNotice(QDialog):
         self.watcher = watcher
         self.notice = notice
         self.remaining = seconds
-        self.setWindowTitle("Sinoptik – nova verzija")
+        self.setWindowTitle("BRPIS – nova verzija")
         lay = QVBoxLayout(self)
-        head = (f"Objavljena je verzija {notice.version} programa Sinoptik." if notice.version
+        head = (f"Objavljena je verzija {notice.version} programa BRPIS." if notice.version
                 else "Program mora ponovo da se pokrene.")
         self.head = QLabel(f"<b>{head}</b><br>{notice.reason}")
         self.head.setWordWrap(True)
@@ -622,7 +622,7 @@ def offer_publish(parent, db, cfg) -> bool:
     settings.setValue("update/offered", __version__)
     published = f"objavljena je verzija {m.version}" if m else "nijedna verzija još nije objavljena"
     if QMessageBox.question(parent, "Objaviti novu verziju?",
-                            f"Na ovom računaru je Sinoptik {__version__}, a za ostale računare {published}.\n\n"
+                            f"Na ovom računaru je BRPIS {__version__}, a za ostale računare {published}.\n\n"
                             f"Objaviti verziju {__version__} za sve računare sada?") != QMessageBox.Yes:
         return False
     PublishDialog(db, cfg, parent, this_version=True).exec()
@@ -693,7 +693,7 @@ class PublishDialog(QDialog):
             err = str(e)
         m = self.manifest
         self.schema = db_schema(self.db) if self.db is not None else None
-        lines = [f"Ovaj računar: Sinoptik {__version__} (šema baze {_schema()}); baza je na šemi "
+        lines = [f"Ovaj računar: BRPIS {__version__} (šema baze {_schema()}); baza je na šemi "
                  f"{self.schema if self.schema is not None else '?'}."]
         if m:
             when = m.date.replace("T", " ")
@@ -729,7 +729,7 @@ class PublishDialog(QDialog):
         self.refresh()
 
     def choose_zip(self):
-        f, _ = QFileDialog.getOpenFileName(self, "Prenosiva verzija Sinoptika", self.zip_path.text(),
+        f, _ = QFileDialog.getOpenFileName(self, "Prenosiva verzija BRPIS-a", self.zip_path.text(),
                                            "Zip (*.zip)")
         if f:
             self.zip_path.setText(f)

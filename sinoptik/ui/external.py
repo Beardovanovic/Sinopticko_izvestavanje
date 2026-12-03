@@ -27,12 +27,14 @@ from .. import __version__
 from .. import external as X
 from .. import storage
 from ..auth import AUTO_LOCK_MINUTES, AuthError, User, ui_visible
+from . import hitno as hitno_ui
 from . import theme
 from .auth_dialogs import ChangePasswordDialog, LoginDialog
 
 LOCKED = "Prijem je zaključan posle neaktivnosti. Za rad se prijavite."
 DB_AWAY = "Baza trenutno nije dostupna, pa ništa nije sačuvano. Pokušajte ponovo za nekoliko trenutaka."
-TODAY_COLUMNS = ("Vreme", "Broj", "Vrsta", "Ustanova", "Primljeno", "Oznake", "Predao")
+TODAY_COLUMNS = ("Vreme", "Broj", "Vrsta", "Ustanova", "Primljeno", "Oznake", "Predao", "Hitno")
+HITNO_COLUMN = 7      # Hitno part B: shown first; the mark of the Histolab card (external.of_day)
 
 
 class _Activity(QObject):
@@ -77,7 +79,7 @@ class ExternalWindow(QMainWindow):
 
     # ------------------------------------------------------------------ UI
     def _build(self):
-        self.setWindowTitle("Sinoptik – Spoljašnji materijal")
+        self.setWindowTitle("BRPIS – Spoljašnji materijal")
         tb = QToolBar("Spoljašnji materijal")
         tb.setMovable(False)
         tb.setToolButtonStyle(Qt.ToolButtonTextOnly)
@@ -100,7 +102,7 @@ class ExternalWindow(QMainWindow):
         umenu.addAction("Zaključaj (Ctrl+L)", self.lock, QKeySequence("Ctrl+L"))
         theme.add_menu(umenu, lambda: self.user)
         umenu.addSeparator()
-        umenu.addAction(f"Sinoptik {__version__}").setEnabled(False)
+        umenu.addAction(f"BRPIS {__version__} – Patološki informacioni sistem").setEnabled(False)
         self.user_btn.setMenu(umenu)
         self.a_user = tb.addWidget(self.user_btn)
 
@@ -244,6 +246,7 @@ class ExternalWindow(QMainWindow):
         for i in range(len(TODAY_COLUMNS)):
             hh.setSectionResizeMode(i, QHeaderView.ResizeToContents)
         hh.setSectionResizeMode(3, QHeaderView.Stretch)
+        hh.moveSection(HITNO_COLUMN, 0)
         outer.addWidget(self.today, 1)
         self.today_empty = QLabel("Danas još nije primljen spoljašnji materijal.")
         self.today_empty.setObjectName("hint")
@@ -425,6 +428,9 @@ class ExternalWindow(QMainWindow):
                      r["sender"], X.received_text(r), X.marks_text(r), r.get("handed_name") or r.get("handed_by") or "")
             for c, v in enumerate(cells):
                 self.today.setItem(i, c, QTableWidgetItem(v))
+            mark = QTableWidgetItem()
+            hitno_ui.mark_item(mark, r.get(X.URGENT))
+            self.today.setItem(i, HITNO_COLUMN, mark)
         self.today.setVisible(bool(rows))
         self.today_empty.setVisible(not rows)
 

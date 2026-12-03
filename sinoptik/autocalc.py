@@ -1911,7 +1911,7 @@ _CRIT_PLACE = {   # protocol -> [(helper id, insert before / target item)]
 def _crit_item(cid):
     label, rows = CRIT[cid]
     return {"id": cid, "label": label, "type": "multi", "options": _opts((i, l) for i, l, _ in rows),
-            "hint": "Pomoćno polje Sinoptika: označiti sve što važi; predlaže se najviša pT kategorija"}
+            "hint": "Pomoćno polje BRPIS-a: označiti sve što važi; predlaže se najviša pT kategorija"}
 
 
 def hypopharynx_pt(a, p):
@@ -2043,7 +2043,7 @@ _YESNO = _opts([("no", "Ne"), ("yes", "Da")])
 EXTRA_V12 = {
     "uvea_mel": [("iris", [
         {"id": "iris_extent", "label": "Melanom irisa – proširenost", "type": "choice",
-         "hint": "Pomoćno polje Sinoptika, samo za melanom irisa (pT iz AJCC 8)",
+         "hint": "Pomoćno polje BRPIS-a, samo za melanom irisa (pT iz AJCC 8)",
          "options": _opts([("iris", "Ograničen na iris"), ("ciliary_body", "Širi se na cilijarno telo"),
                            ("ciliary_body_choroid", "Širi se na cilijarno telo i horioideju")])},
         {"id": "iris_clock_hours", "label": "Melanom irisa – veličina u satima kazaljke", "type": "number",
@@ -2436,7 +2436,7 @@ _GLEASON_OPTS = [{"id": "3", "label": "3"}, {"id": "4", "label": "4"}, {"id": "5
 def _gleason_items(before):
     return before, [
         {"id": "gleason_primary", "label": "Gleason – primarni (dominantni) obrazac", "type": "choice",
-         "options": _GLEASON_OPTS, "hint": "Pomoćno polje Sinoptika za izračunavanje ISUP gradusne grupe"},
+         "options": _GLEASON_OPTS, "hint": "Pomoćno polje BRPIS-a za izračunavanje ISUP gradusne grupe"},
         {"id": "gleason_secondary", "label": "Gleason – sekundarni (najviši drugi) obrazac", "type": "choice",
          "options": _GLEASON_OPTS},
     ]
@@ -2449,7 +2449,7 @@ EXTRA_ITEMS = {
     "prostate_needle_case_bx": [_gleason_items("highest_grade")],
     "soft_tissue": [("histologic_grade", [{
         "id": "fnclcc_differentiation", "label": "FNCLCC – skor diferencijacije tumora", "type": "choice",
-        "hint": "Pomoćno polje Sinoptika za FNCLCC gradus (mitoze i nekroza se uzimaju iz polja ispod)",
+        "hint": "Pomoćno polje BRPIS-a za FNCLCC gradus (mitoze i nekroza se uzimaju iz polja ispod)",
         "options": [{"id": "1", "label": "1 – sarkom koji veoma liči na normalno adultno mezenhimno tkivo"},
                     {"id": "2", "label": "2 – sarkom sa sigurnim histološkim tipom"},
                     {"id": "3", "label": "3 – embrionalni / nediferentovani sarkom, sarkom nesigurnog tipa"}]}])],
