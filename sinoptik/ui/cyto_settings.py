@@ -22,7 +22,7 @@ class CytologySettingsDialog(QDialog):
         lay.addWidget(info)
         self.boxes = {}
         for key, text in ((cyto.ROM_KEY, "Prikaži rizik maligniteta i preporuku u citološkim nalazima"),
-                          (cyto.ICD10_KEY, "Predloži i štampaj MKB-10 / SNOMED CT šifre u citološkim nalazima")):
+                          (cyto.ICD10_KEY, "Predloži i štampaj MKB-10 šifre u citološkim nalazima")):
             box = QCheckBox(text)
             box.setChecked((db.setting(key, "0") or "0") == "1")
             box.toggled.connect(lambda on, k=key: cyto.set_enabled(self.db, k, on, self.protocols))

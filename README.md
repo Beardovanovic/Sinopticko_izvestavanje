@@ -2,7 +2,7 @@
 
 BRPIS je patološki informacioni sistem odeljenja patologije: od prijema materijala i makroskopije, preko
 laboratorije (histologija, imunohistohemija, spoljne laboratorije, zalihe antitela), skeniranja preparata i
-fotografija, do nalaza patologa sa CAP protokolima, šiframa MKB-10/SNOMED i elektronskim potpisom. Radi na lokalnoj
+fotografija, do nalaza patologa sa CAP protokolima, šiframa MKB-10 i elektronskim potpisom. Radi na lokalnoj
 mreži bolnice; podaci i slike ne izlaze iz bolnice. Interfejs i izveštaji su na srpskom jeziku (latinica).
 
 *English:* BRPIS – Pathology Information System for a hospital pathology department: specimen intake, grossing,
@@ -515,7 +515,7 @@ uzorku (postupak, broj prolaza i razmaza, zapremina i izgled tečnosti, preparat
 
 Nalaz **ne sadrži rizik maligniteta ni MKB-10 šifre** (odluka 2. decembra 2026). Vrednosti postoje u programu i
 administrator može da ih uključi za sve računare (dve zajedničke postavke, podrazumevano isključene:
-`cyto_print_rom` – rizik maligniteta i preporuka, `cyto_suggest_icd10` – sekcija „Šifre (MKB-10 / SNOMED CT)”);
+`cyto_print_rom` – rizik maligniteta i preporuka, `cyto_suggest_icd10` – sekcija „Šifre (MKB-10)”);
 drugi računari vide promenu pri sledećem pokretanju.
 
 ## ICCR setovi podataka

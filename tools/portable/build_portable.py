@@ -80,6 +80,8 @@ PORTABLE_FILES = ["Sinoptik.bat", "Sinoptik (sa konzolom).bat", "provera_mreze.b
                   "Preuzmi model za nalepnice.bat", "preuzmi_model_nalepnica.py",
                   # v0.67: DINOv2-small za proveru organa na fotografijama (modeli\organi, nije u zip-u)
                   "Preuzmi model za proveru organa.bat", "preuzmi_model_organa.py",
+                  # provera organa, deo 3: zakazana obuka na Jakom računaru (--obuka-organa --ako-treba)
+                  "Zakazi obuku provere organa.bat",
                   # v0.51: obuka modela diktata na jačem računaru (torch & co. instalira pripremi_obuku.py tamo)
                   "Obuka diktata.bat", "Zakazi obuku diktata.bat", "Pripremi racunar za obuku diktata.bat",
                   "pripremi_obuku.py"]
