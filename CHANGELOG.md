@@ -8,6 +8,19 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.75.0 — Nuklearna medicina, deo 1: EU-TIRADS i ACR TI-RADS (proračun i čuvanje) (2026-12-03)
+
+- **Prvi deo novog radnog mesta Nuklearna medicina** (ultrazvuk štitaste žlezde): obrazac, proračun i čuvanje
+  nalaza, bez prozora (prozor, uput za laboratoriju i veza sa citologijom štitaste žlezde dolaze u sledećim delovima).
+- Jedan nalaz je jedan pregled cele štitaste žlezde, sa bilo kojim brojem čvorova i limfnih čvorova vrata. Jedan
+  skup oznaka po čvoru daje oba sistema: **ACR TI-RADS** (bodovi, TR1–TR5) i **EU-TIRADS** (kategorija 1–5), sa
+  preporukama za punkciju i kontrolu prema EU-TIRADS 2017, ETA 2023 i ACR TI-RADS 2017. Lekar potvrđuje kategoriju,
+  a menja je samo uz pisani razlog (obe vrednosti ostaju u dnevniku).
+- Suspektan limfni čvor daje jednu preporuku na nivou nalaza: punkcija limfnog čvora i najsuspektnijeg čvora.
+- Deca (mlađi od 18 godina): napomena i preporuke prema smernicama ETA 2022 i ATA 2015, bez pragova za odrasle.
+- **Bez rizika maligniteta i bez MKB-10 šifara** (Bojan, 2. decembar). Samo ID pacijenta iz bolnice, bez imena.
+- Bez promene baze: tabele `nm_reports` i `nm_log` se prave pri prvoj upotrebi.
+
 ## v0.74.0 — Provera organa na fotografijama, deo 3: automatska ponovna obuka (2026-12-03)
 
 - **Automatska obuka na Jakom računaru:** „Zakazi obuku provere organa.bat” (jednom, kao administrator) pravi zadatak
