@@ -108,6 +108,8 @@ Podaci se čuvaju lokalno u `%APPDATA%\IOV\Sinoptik\sinoptik.db` (SQLite). Imena
   od v0.38 i zalihe reagenasa (klon, lot i rok trajanja antitela, upozorenje pre isteka roka), slanje materijala
   u spoljne laboratorije i rezultati imunohistohemije u nalazu (od v0.49 po jedno polje za svako naručeno antitelo
   i jedan red „Imunofenotip: …”) – vidi [Laboratorija](#laboratorija).
+- **Citološki nalazi** (grupa „Citologija”): šabloni prema sistemima za izveštavanje u citologiji, sa izborom
+  kategorije kao u sinoptičkim protokolima – vidi [Citologija](#citologija).
 
 ## Struktura
 
@@ -498,6 +500,23 @@ i ostale izračunate vrednosti („Primeni sve predloge”):
   mogu pretraživati i izvoziti (osnova za izvoz u registar za rak).
 
 Tabela se pravi skriptom `tools/icdo/build_icdo.py` (izvori i pravila su opisani u skripti).
+
+## Citologija
+
+Grupa **Citologija** u izboru protokola sadrži šablone za citološke nalaze. Svaki šablon prati jedan sistem za
+izveštavanje: dijagnostička kategorija (obavezno, rimski broj ispred naziva bliskog knjizi), podkategorije koje se
+pojavljuju samo uz svoju kategoriju, adekvatnost uzorka, dodatne analize i komentar. Na početku je kratak
+**Makroskopski opis** (fiksacija razmaza, oznaka na posudi, opis primljenog uzorka, ko je primio), a podaci o
+uzorku (postupak, broj prolaza i razmaza, zapremina i izgled tečnosti, preparati) su u sekciji „Preparat”.
+
+- **Štitasta žlezda** – The Bethesda System for Reporting Thyroid Cytopathology, 3. izdanje (2023), kategorije I–VI.
+- **Serozne tečnosti** (pleuralna, peritonealna, perikardna tečnost, ispirak) – Međunarodni sistem za izveštavanje
+  citologije seroznih tečnosti (2020): ND, NFM, AUS, SFM, MAL.
+
+Nalaz **ne sadrži rizik maligniteta ni MKB-10 šifre** (odluka 2. decembra 2026). Vrednosti postoje u programu i
+administrator može da ih uključi za sve računare (dve zajedničke postavke, podrazumevano isključene:
+`cyto_print_rom` – rizik maligniteta i preporuka, `cyto_suggest_icd10` – sekcija „Šifre (MKB-10 / SNOMED CT)”);
+drugi računari vide promenu pri sledećem pokretanju.
 
 ## ICCR setovi podataka
 
