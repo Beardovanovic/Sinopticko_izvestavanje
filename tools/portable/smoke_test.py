@@ -189,6 +189,8 @@ def main() -> int:
     ok, why = oc.model_ready()
     print(f"  {'model je tu: ' if ok else ''}{why}")      # nije u zip-u: bez modela je provera isključena
     assert (bundle / "preuzmi_model_organa.py").is_file(), "nema preuzmi_model_organa.py"
+    from sinoptik import organ_train  # noqa: F401  (deo 3: --obuka-organa iz zakazanog zadatka)
+    assert (bundle / "Zakazi obuku provere organa.bat").is_file(), "nema Zakazi obuku provere organa.bat"
 
     step("main.py --provera (kao provera_mreze.bat)")
     with tempfile.TemporaryDirectory() as tmp:

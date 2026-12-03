@@ -8,6 +8,19 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.74.0 — Provera organa na fotografijama, deo 3: automatska ponovna obuka (2026-12-03)
+
+- **Automatska obuka na Jakom računaru:** „Zakazi obuku provere organa.bat” (jednom, kao administrator) pravi zadatak
+  „Sinoptik\Obuka provere organa” koji svako veče u 23:30 (posle obuke diktata u 22:00) obučava kada je na redu. U
+  prozoru Provera organa: samo ručno / jednom nedeljno / na 14 dana (podrazumevano) / jednom mesečno, i „Zatraži obuku
+  na Jakom računaru” sa bilo kog računara administratora. Dnevnik: `C:\ProgramData\Sinoptik\obuka_provere_organa.log`.
+- Ponovna obuka ne može da pogorša proveru: svaka grupa ponovo prolazi ista pravila (dovoljno slučajeva i fotografija,
+  najviše 2 % lažnih upozorenja); grupa koja više ne prolazi se isključi. Dnevnik i prozor kažu koje su grupe
+  uključene ili isključene u odnosu na prethodni klasifikator.
+- Prethodni klasifikator se čuva (`modeli\organi\organi.prethodni.json`); „Vrati prethodni klasifikator” ga vraća
+  (i isto dugme vraća taj korak). Obuka koja ne uspe ili se prekine ostavlja klasifikator kakav je bio.
+- Bez promene baze: samo podešavanja (`organ_check_interval_days`, `organ_check_last`, `organ_check_request`).
+
 ## v0.73.2 — SNOMED CT uklonjen iz programa (2026-12-03)
 
 - **SNOMED CT više nije u programu.** Srbija nije članica SNOMED International-a, pa bi puna upotreba tražila
@@ -24,6 +37,7 @@ git switch -c moja-grana origin/release/v0.5
 - Originalni engleski naziv knjige u redu „Prema:” ostaje „The Bethesda System for Reporting Thyroid
   Cytopathology”. Već potpisani nalazi se ne menjaju.
 - Bez promene baze.
+
 ## v0.73.0 — Citološki nalazi: štitasta žlezda (Bethesda 2023) i serozne tečnosti (2026-12-03)
 
 - **Nova grupa „Citologija”** u izboru protokola, sa prva dva šablona: **štitasta žlezda** (The Bethesda System for
@@ -38,6 +52,7 @@ git switch -c moja-grana origin/release/v0.5
   putevi, meka tkiva, ostale tečnosti) i veza seroznih tečnosti sa ginekološkim protokolima dolaze u sledećim
   verzijama.
 - Bez promene baze.
+
 ## v0.72.0 — Provera organa na fotografijama, deo 2: upozorenja (2026-12-03)
 
 - **Upozorenja:** posle svakog indeksiranja računar koji indeksira fotografije proverava fotografije iz poslednjih

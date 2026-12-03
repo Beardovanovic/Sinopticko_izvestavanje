@@ -62,6 +62,7 @@ BATCH = 8
 # ---------------------------------------------------------------- the classifier (shared, next to the database)
 CLASSIFIER_DIR = ("modeli", "organi")
 CLASSIFIER_FILE = "organi.json"
+PREVIOUS_FILE = "organi.prethodni.json"              # part 3: the classifier before the last one (one step back)
 KIND = "sinoptik-provera-organa"
 FORMAT = 1
 CACHE_FILE = "organi.db"
@@ -598,6 +599,64 @@ def classifier_path(db_or_folder) -> Path:
     return classifier_dir(db_or_folder) / CLASSIFIER_FILE
 
 
+def previous_path(db_or_folder) -> Path:
+    return classifier_dir(db_or_folder) / PREVIOUS_FILE
+
+
+def replace_classifier(db_or_folder, payload: dict) -> Path:
+    """Puts a new classifier in place, keeping the current one (when it is a good file) as the one-step backup
+    („Vrati prethodni klasifikator”). Returns the path of the new file."""
+    target = classifier_path(db_or_folder)
+    try:
+        old = read_classifier(target) if target.is_file() else None
+    except OrganCheckError:
+        old = None                                    # a damaged file is not worth going back to
+    if old is not None and old != payload:
+        write_classifier(previous_path(db_or_folder), old)
+    write_classifier(target, payload)
+    return target
+
+
+def previous(db_or_folder) -> dict | None:
+    p = previous_path(db_or_folder)
+    if not p.is_file():
+        return None
+    try:
+        return read_classifier(p)
+    except OrganCheckError:
+        return None
+
+
+def restore_previous(db_or_folder) -> dict:
+    """„Vrati prethodni klasifikator”: the backup becomes the classifier and the current one the backup (so the
+    step can be undone the same way). OrganCheckError when there is no good backup."""
+    back = previous(db_or_folder)
+    if back is None:
+        raise OrganCheckError("Nema prethodnog klasifikatora.")
+    replace_classifier(db_or_folder, back)
+    return back
+
+
+def group_changes(before: dict | None, after: dict | None, groups: Groups | None = None) -> dict:
+    """{'on': [labels switched on], 'off': [labels switched off]} from one classifier to the next."""
+    groups = groups or load_groups()
+    a = set((before or {}).get("enabled") or ())
+    b = set((after or {}).get("enabled") or ())
+    order = list(groups.order)
+    key = lambda k: order.index(k) if k in order else len(order)   # noqa: E731
+    return {"on": [groups.label(k) for k in sorted(b - a, key=key)],
+            "off": [groups.label(k) for k in sorted(a - b, key=key)]}
+
+
+def changes_text(ch: dict) -> str:
+    bits = []
+    if ch.get("on"):
+        bits.append("uključene: " + ", ".join(ch["on"]))
+    if ch.get("off"):
+        bits.append("isključene (više ne prolaze proveru): " + ", ".join(ch["off"]))
+    return "; ".join(bits) if bits else "nijedna grupa nije promenila stanje"
+
+
 def _canonical(payload: dict) -> bytes:
     return json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
 
@@ -668,9 +727,10 @@ def current(db) -> dict | None:
 
 
 def import_classifier(db, source: Path) -> dict:
-    """„Uvezi klasifikator…” (USB): checks the file and puts it in place of the shared one."""
+    """„Uvezi klasifikator…” (USB): checks the file and puts it in place of the shared one (the old one is kept as
+    the one-step backup)."""
     payload = read_classifier(Path(source))
-    write_classifier(classifier_path(db), payload)
+    replace_classifier(db, payload)
     return payload
 
 
@@ -693,6 +753,7 @@ class Training:
     seconds: float
     collected: Collected
     exported: Path | None = None
+    changes: dict = field(default_factory=dict)   # group_changes() against the classifier it replaced
 
 
 def train(db, embedder=None, cache: EmbeddingCache | None = None, progress=None, stop=None, user=None,
@@ -746,16 +807,22 @@ def train(db, embedder=None, cache: EmbeddingCache | None = None, progress=None,
     progress(total, total, "Učim i proveravam…")
     X = np.array([vecs[s.key] for s in used]) if used else np.zeros((0, EMBED_DIM))
     model, results = evaluate(X, [s.group for s in used], [s.case for s in used], groups)
-    payload, exported = None, None
+    payload, exported, changes = None, None, {}
     if model is not None:
         when = (now or datetime.now()).isoformat(timespec="seconds")
+        try:
+            before = current(db)
+        except Exception:
+            before = None
         payload = payload_of(model, results, {
             "created_at": when, "by": getattr(user, "username", None), "host": storage.hostname(),
             "version": __version__, "photos": len(used), "skipped": col.skipped,
-            "seconds": round(time.time() - t0, 1)})
-        exported = classifier_path(db)
-        write_classifier(exported, payload)
-    return Training(results, payload, len(used), new, unreadable, time.time() - t0, col, exported)
+            "seconds": round(time.time() - t0, 1), "auto": user is None})
+        # every group passed the same gates again (evaluate): one that no longer passes is off in the new file
+        changes = group_changes(before, payload, groups)
+        payload["changes"] = changes
+        exported = replace_classifier(db, payload)
+    return Training(results, payload, len(used), new, unreadable, time.time() - t0, col, exported, changes)
 
 
 def results_of(payload: dict | None) -> list:
