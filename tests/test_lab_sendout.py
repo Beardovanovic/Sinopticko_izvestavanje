@@ -32,7 +32,10 @@ NOT_ALLOWED = "Ovo nije dozvoljeno za vaš nivo naloga."
 OTHER_LAB = "Ova kartica je upućena drugoj laboratoriji."
 NOT_A_SENDOUT = "Ova kartica nije slanje u spoljnu laboratoriju."
 WHO_RECORDS = "Rezultat upisuje laboratorija koja je materijal poslala, patolog slučaja ili administrator."
-TODAY = date.today().isoformat()
+def today() -> str:
+    """Today at the moment of the call, never at import: a run that crosses midnight must not compare
+    yesterday's date with the one the program stores."""
+    return date.today().isoformat()
 
 
 def ago(days: int) -> str:
@@ -392,17 +395,20 @@ def test_poslato_moves_the_card_to_work_with_the_day_the_destination_and_the_sen
     rev, before = db.lab.get(oid)["rev"], clock["now"].isoformat()
     db.lab.send_out(oid, u["imu"])
     o = db.lab.get(oid)
-    assert (o["status"], o["sent_on"], o["dest"]) == ("working", TODAY, "Institut X")
+    assert (o["status"], o["sent_on"], o["dest"]) == ("working", today(), "Institut X")
     assert (o["taken_by"], o["taken_name"]) == ("imu", "Mara Marković")
     assert before < o["taken_at"] <= clock["now"].isoformat()              # stamped now, whatever day was sent
     assert o["rev"] == rev + 1 and o["eta_kind"] is None and o["result"] is None
     last = db.lab.history(oid)[-1]
-    assert (last["action"], last["name"], last["detail"]) == ("poslato", "Mara Marković", f"Institut X, {dmy(TODAY)}")
+    assert (last["action"], last["name"], last["detail"]) == ("poslato", "Mara Marković", f"Institut X, {dmy(today())}")
 
 
-@pytest.mark.parametrize("typed, stored", [("", TODAY), ("   ", TODAY), (ago(0), TODAY), (ago(3), ago(3)),
-                                           (dmy(ago(40)), ago(40)), (ago(1) + "T10:00:00", ago(1))])
+# Dates in parameters are made when the test runs (lambdas), not when the file is collected (midnight, v0.71.1)
+@pytest.mark.parametrize("typed, stored", [
+    (lambda: "", today), (lambda: "   ", today), (lambda: ago(0), today), (lambda: ago(3), lambda: ago(3)),
+    (lambda: dmy(ago(40)), lambda: ago(40)), (lambda: ago(1) + "T10:00:00", lambda: ago(1))])
 def test_poslato_takes_today_or_an_earlier_day(lab, typed, stored):
+    typed, stored = typed(), stored()
     db, u = lab
     oid = send(db, u["pat"])
     db.lab.send_out(oid, u["imu"], day=typed, dest="Institut X")
@@ -410,11 +416,12 @@ def test_poslato_takes_today_or_an_earlier_day(lab, typed, stored):
 
 
 @pytest.mark.parametrize("typed, message", [
-    (ago(-1), "Datum slanja ne može da bude u budućnosti."),
-    (ago(-400), "Datum slanja ne može da bude u budućnosti."),
-    ("juče", "Datum „juče” nije prepoznat. Upišite ga kao dan.mesec.godina, npr. 31.03.2027."),
+    (lambda: ago(-1), "Datum slanja ne može da bude u budućnosti."),
+    (lambda: ago(-400), "Datum slanja ne može da bude u budućnosti."),
+    (lambda: "juče", "Datum „juče” nije prepoznat. Upišite ga kao dan.mesec.godina, npr. 31.03.2027."),
 ])
 def test_poslato_refuses_a_later_day_and_what_is_no_day(lab, typed, message):
+    typed = typed()
     db, u = lab
     oid = send(db, u["pat"])
     assert refused(db.lab.send_out, oid, u["imu"], day=typed, dest="Institut X") == message
@@ -433,7 +440,7 @@ def test_poslato_needs_a_destination_the_doctors_or_the_laboratorys(lab):
     assert db.lab.get(blank)["dest"] == "Zavod Y"
     db.lab.send_out(named, u["imu"], dest="KCS – Molekularna patologija")     # not where the doctor wrote
     assert db.lab.get(named)["dest"] == "KCS – Molekularna patologija"
-    assert db.lab.history(named)[-1]["detail"] == f"KCS – Molekularna patologija, {dmy(TODAY)}"
+    assert db.lab.history(named)[-1]["detail"] == f"KCS – Molekularna patologija, {dmy(today())}"
 
 
 @pytest.mark.parametrize("who, message", [("his", OTHER_LAB), ("pat", NOT_ALLOWED), ("rez", NOT_ALLOWED)])
@@ -468,7 +475,7 @@ def test_a_send_out_has_no_preuzmi_no_predicted_time_and_no_zavrseno(lab):
     oid = send(db, u["pat"])
     assert refused(db.lab.take, oid, u["imu"]) == "Za slanje u spoljnu laboratoriju upišite „Poslato”."
     db.lab.send_out(oid, u["imu"], dest="Institut X")
-    assert refused(db.lab.set_eta, oid, u["imu"], day=TODAY, time="14:30") == \
+    assert refused(db.lab.set_eta, oid, u["imu"], day=today(), time="14:30") == \
         "Za slanje u spoljnu laboratoriju se ne upisuje predviđeno vreme."
     assert refused(db.lab.finish, oid, u["imu"]) == "Za slanje u spoljnu laboratoriju upišite „Rezultat stigao”."
     o = db.lab.get(oid)
@@ -482,13 +489,13 @@ def test_rezultat_stigao_closes_the_card_with_the_day_the_text_and_who_wrote_it(
     rev, before = db.lab.get(oid)["rev"], clock["now"].isoformat()
     db.lab.result_arrived(oid, u["oba"], result="EGFR: nije detektovana mutacija")
     o = db.lab.get(oid)
-    assert (o["status"], o["result_on"], o["result"]) == ("done", TODAY, "EGFR: nije detektovana mutacija")
+    assert (o["status"], o["result_on"], o["result"]) == ("done", today(), "EGFR: nije detektovana mutacija")
     assert (o["done_by"], o["done_name"]) == ("oba", "Olga Obe")
     assert before < o["done_at"] <= clock["now"].isoformat()
-    assert (o["taken_by"], o["sent_on"], o["rev"]) == ("imu", TODAY, rev + 1)      # who sent it stays written
+    assert (o["taken_by"], o["sent_on"], o["rev"]) == ("imu", today(), rev + 1)      # who sent it stays written
     last = db.lab.history(oid)[-1]
     assert (last["action"], last["name"], last["detail"]) == (
-        "rezultat stigao", "Olga Obe", f"{dmy(TODAY)}: EGFR: nije detektovana mutacija")
+        "rezultat stigao", "Olga Obe", f"{dmy(today())}: EGFR: nije detektovana mutacija")
 
 
 @pytest.mark.parametrize("who", ["imu", "oba", "admin", "pat"])
@@ -610,7 +617,7 @@ def test_correction_changes_text_and_day_and_the_log_keeps_the_old_ones(lab):
     assert (new["done_by"], new["done_at"]) == (o["done_by"], o["done_at"])       # who first wrote it, and when
     last = db.lab.history(oid)[-1]
     assert (last["action"], last["name"]) == ("rezultat ispravljen", "dr Petar Petrović")
-    assert last["detail"] == f"{dmy(TODAY)}: detektovana mutacija → {dmy(ago(2))}: nije detektovana mutacija"
+    assert last["detail"] == f"{dmy(today())}: detektovana mutacija → {dmy(ago(2))}: nije detektovana mutacija"
 
 
 def test_correction_without_a_day_keeps_the_day_and_without_a_change_changes_nothing(lab):
@@ -626,18 +633,20 @@ def test_correction_without_a_day_keeps_the_day_and_without_a_change_changes_not
 
 
 @pytest.mark.parametrize("fields, message", [
-    ({"result": ""}, "Upišite rezultat koji je stigao."),
-    ({"result": "x" * 1001}, "Rezultat može da ima najviše 1000 znakova (upisano je 1001). Upišite ga ukratko."),
-    ({"result": "novo", "day": ago(-1)}, "Datum rezultata ne može da bude u budućnosti."),
-    ({"result": "novo", "day": ago(10)},
-     f"Datum rezultata ne može da bude pre dana kada je materijal poslat ({dmy(ago(9))})."),
+    (lambda: {"result": ""}, lambda: "Upišite rezultat koji je stigao."),
+    (lambda: {"result": "x" * 1001},
+     lambda: "Rezultat može da ima najviše 1000 znakova (upisano je 1001). Upišite ga ukratko."),
+    (lambda: {"result": "novo", "day": ago(-1)}, lambda: "Datum rezultata ne može da bude u budućnosti."),
+    (lambda: {"result": "novo", "day": ago(10)},
+     lambda: f"Datum rezultata ne može da bude pre dana kada je materijal poslat ({dmy(ago(9))})."),
 ])
 def test_correction_is_checked_as_the_result_itself(lab, fields, message):
+    fields, message = fields(), message()
     db, u = lab
     oid = answered(db, u, day=ago(9), result="staro")
     stamp = db.lab.stamp()
     assert refused(db.lab.correct_result, oid, u["imu"], **fields) == message
-    assert (db.lab.get(oid)["result"], db.lab.get(oid)["result_on"], db.lab.stamp()) == ("staro", TODAY, stamp)
+    assert (db.lab.get(oid)["result"], db.lab.get(oid)["result_on"], db.lab.stamp()) == ("staro", today(), stamp)
 
 
 @pytest.mark.parametrize("who", ["his", "pat2", "rez"])
@@ -672,21 +681,21 @@ def test_correction_is_remembered_on_the_order(lab, clock):
     db.lab.correct_result(oid, u["oba"], day=ago(2), result="nije detektovana mutacija")
     o = db.lab.get(oid)
     assert o["corrected_name"] == "Olga Obe" and o["done_name"] == "Mara Marković"
-    assert o["corrected_at"][:10] == TODAY and o["done_at"] < o["corrected_at"] <= clock["now"].isoformat()
-    assert L.earlier_results(o) == [(TODAY, "detektovana mutacija")]
-    assert L.corrected_text(o) == f"ispravljeno {dmy(TODAY)} (Olga Obe)"
-    assert L.corrected_text(o, " · ") == f" · ispravljeno {dmy(TODAY)} (Olga Obe)"
-    assert L.state_text(o) == f"rezultat stigao {dmy(ago(2))} (Mara Marković) · ispravljeno {dmy(TODAY)} (Olga Obe)"
+    assert o["corrected_at"][:10] == today() and o["done_at"] < o["corrected_at"] <= clock["now"].isoformat()
+    assert L.earlier_results(o) == [(today(), "detektovana mutacija")]
+    assert L.corrected_text(o) == f"ispravljeno {dmy(today())} (Olga Obe)"
+    assert L.corrected_text(o, " · ") == f" · ispravljeno {dmy(today())} (Olga Obe)"
+    assert L.state_text(o) == f"rezultat stigao {dmy(ago(2))} (Mara Marković) · ispravljeno {dmy(today())} (Olga Obe)"
     assert L.status_text(o) == "rezultat stigao"
     head = "EGFR – Institut X (kalup A3), rezultat od "
     assert L.sendout_report_line(o) == f"{head}{dmy(ago(2))}: nije detektovana mutacija"
-    assert L.earlier_report_lines(o) == [f"{head}{dmy(TODAY)}: detektovana mutacija"]
+    assert L.earlier_report_lines(o) == [f"{head}{dmy(today())}: detektovana mutacija"]
     # corrected once more, by the pathologist: both earlier texts are kept, the oldest first
     db.lab.correct_result(oid, u["pat"], result="nije detektovana mutacija (ex 18–21)")
     o = db.lab.get(oid)
     assert o["corrected_name"] == "dr Petar Petrović"
-    assert L.earlier_results(o) == [(TODAY, "detektovana mutacija"), (ago(2), "nije detektovana mutacija")]
-    assert L.earlier_report_lines(o) == [f"{head}{dmy(TODAY)}: detektovana mutacija",
+    assert L.earlier_results(o) == [(today(), "detektovana mutacija"), (ago(2), "nije detektovana mutacija")]
+    assert L.earlier_report_lines(o) == [f"{head}{dmy(today())}: detektovana mutacija",
                                          f"{head}{dmy(ago(2))}: nije detektovana mutacija"]
 
 
@@ -696,7 +705,7 @@ def test_correction_that_changes_nothing_is_not_remembered(lab):
     assert db.lab.correct_result(oid, u["imu"], result=" tekst ") is False
     o = db.lab.get(oid)
     assert (o["corrected_name"], o["corrected_at"], o["result_before"]) == (None, None, None)
-    assert L.state_text(o) == f"rezultat stigao {dmy(TODAY)} (Mara Marković)"
+    assert L.state_text(o) == f"rezultat stigao {dmy(today())} (Mara Marković)"
     assert refused(db.lab.correct_result, oid, u["imu"], result="") == "Upišite rezultat koji je stigao."
     assert db.lab.get(oid)["corrected_at"] is None                         # a refused correction neither
 
@@ -708,7 +717,7 @@ def test_earlier_lines_leave_out_the_line_that_is_offered_now(lab):
         db.lab.correct_result(oid, u["imu"], result=text)
     o = db.lab.get(oid)
     assert [t for _day, t in L.earlier_results(o)] == ["prvi", "drugi", "prvi", "drugi"]
-    head = f"EGFR – Institut X (kalup A3), rezultat od {dmy(TODAY)}: "
+    head = f"EGFR – Institut X (kalup A3), rezultat od {dmy(today())}: "
     assert L.sendout_report_line(o) == head + "prvi" and L.earlier_report_lines(o) == [head + "drugi"]
 
 
@@ -737,7 +746,7 @@ def test_vrati_u_narucene_after_poslato_clears_the_day_and_the_sender(lab):
     assert db.lab.history(oid)[-1]["action"] == "vraćeno u naručene"
     assert [c["id"] for c in db.lab.board("imuno")["ordered"]] == [oid]
     db.lab.send_out(oid, u["imu"])                                         # the destination is known by now
-    assert (db.lab.get(oid)["sent_on"], db.lab.get(oid)["dest"]) == (TODAY, "Institut X")
+    assert (db.lab.get(oid)["sent_on"], db.lab.get(oid)["dest"]) == (today(), "Institut X")
 
 
 def test_nije_moguce_before_and_after_poslato(lab):
@@ -843,10 +852,10 @@ def test_board_keeps_the_send_outs_that_wait_after_the_cards_in_work(lab):
     assert [o["id"] for o in b["working"]] == [plain1, plain2, first, second]
     assert [o["id"] for o in b["ordered"]] == [waiting]
     assert b["total"] == {"ordered": 1, "working": 4, "done": 0}
-    db.lab.result_arrived(first, u["imu"], day=TODAY, result="bez mutacije")
-    b = db.lab.board("imuno", done_day=TODAY)
+    db.lab.result_arrived(first, u["imu"], day=today(), result="bez mutacije")
+    b = db.lab.board("imuno", done_day=today())
     assert [o["id"] for o in b["working"]] == [plain1, plain2, second] and [o["id"] for o in b["done"]] == [first]
-    assert db.lab.board("histo", done_day=TODAY) == {"ordered": [], "working": [], "done": [],
+    assert db.lab.board("histo", done_day=today()) == {"ordered": [], "working": [], "done": [],
                                                     "total": {"ordered": 0, "working": 0, "done": 0}}
 
 
@@ -854,7 +863,7 @@ def test_board_shows_the_result_on_the_day_it_was_written_down(lab, clock):
     db, u = lab
     oid = sent(db, u, day=ago(20))
     db.lab.result_arrived(oid, u["imu"], day=ago(3), result="bez mutacije")     # arrived three days ago, typed today
-    assert [o["id"] for o in db.lab.board("imuno", done_day=TODAY)["done"]] == [oid]
+    assert [o["id"] for o in db.lab.board("imuno", done_day=today())["done"]] == [oid]
     assert db.lab.board("imuno", done_day=ago(3))["done"] == []
     assert [o["id"] for o in db.lab.board("imuno", done_number="77/26")["done"]] == [oid]
 
@@ -866,7 +875,7 @@ def test_orders_of_a_case_and_the_doctors_overview_carry_the_send_out(lab):
     waiting = sent(db, u, case)
     mine = db.lab.for_case(case["case_id"])
     assert [o["id"] for o in mine] == [waiting, oid]                       # what is open comes first
-    assert mine[1]["result"] == "bez mutacije" and mine[0]["sent_on"] == TODAY
+    assert mine[1]["result"] == "bez mutacije" and mine[0]["sent_on"] == today()
     open_only = db.lab.overview(u["pat"], db._own(u["pat"], "c."), open_only=True)
     assert [o["id"] for o in open_only] == [waiting]                       # waiting for the answer is still open
     assert {o["id"] for o in db.lab.overview(u["pat"], db._own(u["pat"], "c."))} == {waiting, oid}

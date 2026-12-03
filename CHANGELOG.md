@@ -8,7 +8,7 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
-## vX.Y.Z — Citološki nalazi: štitasta žlezda (Bethesda 2023) i serozne tečnosti (2026-12-03)
+## v0.73.0 — Citološki nalazi: štitasta žlezda (Bethesda 2023) i serozne tečnosti (2026-12-03)
 
 - **Nova grupa „Citologija”** u izboru protokola, sa prva dva šablona: **štitasta žlezda** (The Bethesda System for
   Reporting Thyroid Cytopathology, 3. izdanje, 2023, kategorije I–VI) i **serozne tečnosti** (Međunarodni sistem za
@@ -22,6 +22,30 @@ git switch -c moja-grana origin/release/v0.5
   putevi, meka tkiva, ostale tečnosti) i veza seroznih tečnosti sa ginekološkim protokolima dolaze u sledećim
   verzijama.
 - Bez promene baze.
+## v0.72.0 — Provera organa na fotografijama, deo 2: upozorenja (2026-12-03)
+
+- **Upozorenja:** posle svakog indeksiranja računar koji indeksira fotografije proverava fotografije iz poslednjih
+  45 dana koje su dodeljene slučaju ili mu predložene, ali samo za grupe organa koje je obuka uključila. Fotografija
+  koja ne liči na organ svog slučaja dobija upozorenje „Ne liči na fotografiju dojke, proveriti (više liči na:
+  debelo crevo i rektum)”.
+- Upozorenje se vidi na dva mesta: u **Predlozima fotografija** (crveno; „Potvrdi slučaj” ostavlja fotografiju u
+  slučaju i gasi upozorenje, „Dodeli slučaju…” i „Ne pripada nijednom slučaju” kao i do sada) i na kartici
+  **Fotografije** slučaja (crveno, sa tekstom ispod fotografije).
+- Program samo upozorava: nijednu fotografiju ne premešta, ne skida sa slučaja i ništa ne piše u folder fotografija.
+  Fotografija o kojoj je osoba već odlučila više se ne proverava. Obavezno dodeljivanje fotografija ne broji upozorenja.
+- Administrator u prozoru Provera organa može da isključi upozorenja za sve računare („Prikazuj upozorenja …”,
+  uključeno ako se ne promeni).
+- Računaru koji indeksira fotografije treba isti model (`Preuzmi model za proveru organa.bat`); bez modela,
+  klasifikatora ili uključene grupe provera se ne radi. Najviše oko 20 s provere po prolazu indeksiranja.
+- Bez promene baze (šema ostaje 20): dve nove kolone samo u lokalnom indeksu fotografija i jedno podešavanje.
+## v0.71.1 — Ispravka testova koji padaju kad prođu ponoć (2026-12-03)
+
+- **Samo testovi, program se ne menja.** Testovi slanja materijala na stranu (`test_lab_sendout.py`,
+  `test_lab_sendout_ui.py`) računali su „danas” jednom, pri učitavanju fajla. Kada je pokretanje prešlo ponoć,
+  test je poredio jučerašnji datum sa današnjim koji program upiše i padao. Sada se datum računa u trenutku
+  kada se test izvršava. Ostali testovi provereni, nijedan drugi nema isti obrazac.
+- Bez promene baze.
+
 ## v0.71.0 — Novo ime: BRPIS – Patološki informacioni sistem (2026-12-03)
 
 - **Program se sada zove BRPIS – Patološki informacioni sistem.** Od alata za sinoptičke nalaze o tumorima postao je

@@ -2,6 +2,7 @@
 
 The folder is listed and thumbnails are made in a background thread, so a slow share never freezes the window.
 Double click opens the photo in the Windows viewer. Nothing is written to the share.
+Organ check (part 2): a photo that does not look like the organ of the case is red, with the warning under it.
 """
 from __future__ import annotations
 
@@ -218,19 +219,26 @@ class PhotoPanel(QWidget):
                              f"(traži se u svim podfolderima, po imenu slike ili foldera).{gone}")
             return
         for ph, label in items:
+            caption = f"{label}\n{ph.caption}" if label else ph.caption
+            organ = getattr(ph, "organ", "")
             li = QListWidgetItem(self._video if ph.video else self._placeholder,
-                                 f"{label}\n{ph.caption}" if label else ph.caption)
+                                 f"{caption}\n{organ}" if organ else caption)
             li.setData(Qt.UserRole, str(ph.path))
             li.setData(Qt.UserRole + 1, label)
-            li.setToolTip((f"{label}\n" if label else "") + f"{ph.path}\n{ph.taken}")
+            li.setToolTip((f"{label}\n" if label else "") + f"{ph.path}\n{ph.taken}"
+                          + (f"\n{organ} (Predlozi fotografija: Potvrdi slučaj ili Dodeli slučaju…)" if organ else ""))
+            if organ:
+                theme.set_item_tone(li, "alarm")
             self.view.addItem(li)
         more = " (prikazano prvih %d)" % P.MAX_FILES if len(items) >= P.MAX_FILES else ""
         elsewhere = sum(1 for ph, _ in items if Path(folder) not in ph.path.parents)
         where = f"u folderu {folder}" + (f" i još {elsewhere} na drugim mestima" if elsewhere else "")
         et = sum(1 for _, label in items if label)
         et_note = f", od toga {et} iz ex tempore {casenum.first_key(self.also)}" if et else ""
-        self._show_state((f"{len(items)} {where}{et_note}{more}" if items else f"Folder {folder} je prazan.") + gone,
-                         len(items))
+        n_organ = sum(1 for ph, _ in items if getattr(ph, "organ", ""))
+        organ_note = (f". {n_organ} ne liči na organ ovog slučaja – proveriti (crveno)" if n_organ else "")
+        self._show_state((f"{len(items)} {where}{et_note}{more}{organ_note}" if items
+                          else f"Folder {folder} je prazan.") + gone, len(items))
 
     def _on_thumb(self, token, i, img):
         if token == self._token and i < self.view.count():

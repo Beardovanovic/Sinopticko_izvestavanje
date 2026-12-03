@@ -37,7 +37,13 @@ from sinoptik.ui.lab_window import DB_AWAY  # noqa: E402
 SEND = ("imuno", L.SENDOUT)
 HSEND = ("histo", L.SENDOUT)
 SEEDED = ["EGFR", "HER2 FISH", "Konsultacija", "KRAS"]            # as the lists show them: natural order
-TODAY = date.today().isoformat()
+
+
+def today() -> str:
+    """Today at the moment of the call, never at import (a run that crosses midnight, v0.71.1)."""
+    return date.today().isoformat()
+
+
 LOCKED_NOW = "Tabla je zaključana, pa izmena nije sačuvana. Prijavite se i ponovite."
 CHANGED = "Narudžbenica je u međuvremenu promenjena – sada je: "
 CARD_CHANGED = "Kartica je u međuvremenu promenjena – sada je: "
@@ -422,8 +428,8 @@ def test_card_says_that_a_result_was_corrected(lab, boards, said):
     db.lab.correct_result(fixed, u["oba"], result="nije detektovana mutacija")
     w = boards(db, u["imu"])
     texts = _labels(_card(w, fixed)[1])
-    arrived = f"Rezultat stigao: {dmy(TODAY)} · upisao: Mara Marković"
-    corrected = f"Ispravljeno: {dmy(TODAY)} · Olga Obe"
+    arrived = f"Rezultat stigao: {dmy(today())} · upisao: Mara Marković"
+    corrected = f"Ispravljeno: {dmy(today())} · Olga Obe"
     assert texts[texts.index(arrived) + 1] == corrected                     # right under who wrote it first
     assert "nije detektovana mutacija" in texts and "detektovana mutacija" not in texts
     assert not any(t.startswith("Ispravljeno") for t in _labels(_card(w, plain)[1]))
@@ -473,10 +479,10 @@ def test_dialog_poslato_without_a_destination_from_the_doctor(lab, made):
     db, u = lab
     d = LW.SentDialog(db.lab.get(send(db, u["pat"], material="both")), ["Institut X", "Zavod Y"])
     made.append(d)
-    today = qdate(TODAY)
+    qtoday = qdate(today())
     assert d.windowTitle() == "Poslato u spoljnu laboratoriju"
     assert "77/26 · Spoljna laboratorija: EGFR · kalup A3 · šalje se: kalup(i) i pločice" in _labels(d)
-    assert d.day.date() == today and d.day.maximumDate() == today
+    assert d.day.date() == qtoday and d.day.maximumDate() == qtoday
     assert _items(d.dest) == ["Institut X", "Zavod Y"]
     assert d.dest.currentText() == "" and d.dest.lineEdit().maxLength() == 120
     assert d.note.text() == "Lekar nije upisao odredište – upišite ga ili izaberite sa spiska."
@@ -487,9 +493,9 @@ def test_dialog_poslato_without_a_destination_from_the_doctor(lab, made):
     assert d.result() == 0 and d.note.text() == "Upišite kome se materijal šalje."
     d.dest.setEditText("Zavod Y")
     assert d.note.text() == ""                                              # the remark goes as soon as he types
-    d.day.setDate(today.addDays(1))
-    assert d.day.date() == today                                            # never a later day
-    d.day.setDate(today.addDays(-3))
+    d.day.setDate(qtoday.addDays(1))
+    assert d.day.date() == qtoday                                            # never a later day
+    d.day.setDate(qtoday.addDays(-3))
     d._ok()
     assert d.result() == 1 and d.values() == {"day": ago(3), "dest": "Zavod Y"}
 
@@ -500,7 +506,7 @@ def test_dialog_poslato_with_the_doctors_destination(lab, made):
     made.append(d)
     assert d.dest.currentText() == "KCS – Molekularna patologija" and d.note.text() == ""    # not on the list: kept
     d._ok()
-    assert d.result() == 1 and d.values() == {"day": TODAY, "dest": "KCS – Molekularna patologija"}
+    assert d.result() == 1 and d.values() == {"day": today(), "dest": "KCS – Molekularna patologija"}
     listed = LW.SentDialog(db.lab.get(send(db, u["pat"], dest="Zavod Y")), ["Institut X", "Zavod Y"])
     made.append(listed)
     assert listed.dest.currentText() == "Zavod Y" and listed.values()["dest"] == "Zavod Y"
@@ -512,11 +518,11 @@ def test_dialog_rezultat_stigao(lab, made):
     db, u = lab
     d = LW.ResultDialog(db.lab.get(sent(db, u, day=ago(5), material="slides")))
     made.append(d)
-    today = qdate(TODAY)
+    qtoday = qdate(today())
     assert d.windowTitle() == "Rezultat spoljne laboratorije"
     assert ("77/26 · Spoljna laboratorija: EGFR · kalup A3 · šalje se: pločice\n"
             f"Poslato: {dmy(ago(5))} – Institut X") in _labels(d)
-    assert d.day.date() == today and d.day.maximumDate() == today and d.day.minimumDate() == qdate(ago(5))
+    assert d.day.date() == qtoday and d.day.maximumDate() == qtoday and d.day.minimumDate() == qdate(ago(5))
     assert d.text.toPlainText() == ""
     assert d.note.text() == ("Patolog vidi rezultat na slučaju i može da ga prenese u nalaz. Znakova: 0 od najviše "
                              "1000.")
@@ -524,9 +530,9 @@ def test_dialog_rezultat_stigao(lab, made):
     assert d.result() == 0 and d.note.text() == "Upišite rezultat koji je stigao."
     d.text.setPlainText("  EGFR: bez mutacije \n")
     assert d.note.text().endswith("Znakova: 18 od najviše 1000.")
-    d.day.setDate(today.addDays(-9))
+    d.day.setDate(qtoday.addDays(-9))
     assert d.day.date() == qdate(ago(5))                                    # never before the material was sent
-    d.day.setDate(today.addDays(-2))
+    d.day.setDate(qtoday.addDays(-2))
     d._ok()
     assert d.result() == 1 and d.values() == {"day": ago(2), "result": "  EGFR: bez mutacije \n"}
 
@@ -619,7 +625,7 @@ def test_poslato_from_the_card(lab, boards, said, monkeypatch):
     _card(w, oid)[1].buttons["sent"].click()
     assert len(opened) == 1 and _items(opened[0].dest) == ["Institut X"]    # the list of this laboratory
     o = db.lab.get(oid)
-    assert (o["status"], o["sent_on"], o["dest"], o["taken_by"]) == ("working", TODAY, "Institut X", "imu")
+    assert (o["status"], o["sent_on"], o["dest"], o["taken_by"]) == ("working", today(), "Institut X", "imu")
     key, card = _card(w, oid)
     assert key == "working" and card.property("state") == "sent" and list(card.buttons) == ["result", "more"]
     assert said.messages() == []
@@ -847,7 +853,7 @@ def test_ispravi_rezultat_from_the_card(lab, boards, said, monkeypatch):
     assert (last["action"], last["name"]) == ("rezultat ispravljen", "Mara Marković") and said.messages() == []
     key, card = _card(w, oid)
     assert key == "done" and "nije detektovana mutacija" in _labels(card)
-    assert f"Ispravljeno: {dmy(TODAY)} · Mara Marković" in _labels(card)
+    assert f"Ispravljeno: {dmy(today())} · Mara Marković" in _labels(card)
 
 
 def test_ispravi_rezultat_when_a_colleague_corrected_it_meanwhile(lab, boards, said, monkeypatch):
@@ -1166,7 +1172,7 @@ def test_pathologist_writes_the_result_from_the_strip(lab, strips, said, monkeyp
     assert opened[0].day.minimumDate() == qdate(ago(3))
     o = db.lab.get(oid)
     assert (o["status"], o["result"], o["result_on"], o["done_by"], o["done_name"]) == (
-        "done", "EGFR: bez mutacije", TODAY, "pat", "dr Petar Petrović")
+        "done", "EGFR: bez mutacije", today(), "pat", "dr Petar Petrović")
     assert p.win.statusBar().currentMessage() == "Rezultat je upisan. U nalaz ga prenosite dugmetom „U nalaz…”."
     assert _buttons(_row_of(p, oid)) == ["U nalaz…", "Ispravi…"] and said.messages() == []
     assert p.win.answers == {} and not p.win.dirty                          # the report is the next step, his own
@@ -1300,7 +1306,7 @@ def test_row_says_that_a_result_was_corrected(lab, strips, said):
     p.reload()
     row = _row_of(p, oid)
     assert _row_text(row).split("\n")[1:] == [
-        f"rezultat stigao {dmy(TODAY)} (Mara Marković) · ispravljeno {dmy(TODAY)} (Mara Marković)",
+        f"rezultat stigao {dmy(today())} (Mara Marković) · ispravljeno {dmy(today())} (Mara Marković)",
         "nije detektovana mutacija"]
     assert _marks(row) == []                                                # the report has nothing of this result
     assert _buttons(row) == ["U nalaz…", "Ispravi…"] and said.messages() == []
@@ -1423,7 +1429,7 @@ def test_u_nalaz_puts_the_result_into_the_section_of_an_unsigned_report(lab, str
     p = strips(db, u["pat"], case)
     w = p.win
     line = L.sendout_report_line(db.lab.get(oid))
-    assert line == f"EGFR – Institut X (kalup A3), rezultat od {dmy(TODAY)}: EGFR: bez mutacije"
+    assert line == f"EGFR – Institut X (kalup A3), rezultat od {dmy(today())}: EGFR: bez mutacije"
     assert p.section_btn.isHidden()
     opened = script(monkeypatch, LO.ReportSectionDialog, lambda d: d.ok.click())
     _click(_row_of(p, oid), "U nalaz…")
@@ -1450,7 +1456,7 @@ def test_u_nalaz_adds_the_next_result_after_what_the_pathologist_wrote(lab, stri
     p = strips(db, u["pat"], case)
     w = p.win
     line1, line2 = (L.sendout_report_line(db.lab.get(i)) for i in (first, second))
-    assert line2 == (f"KRAS – Institut X (pločice kalupa B1), rezultat od {dmy(TODAY)}:\n"
+    assert line2 == (f"KRAS – Institut X (pločice kalupa B1), rezultat od {dmy(today())}:\n"
                      "    divlji tip\n    metoda: PCR")
 
     def edited(d):                                                          # the text is his to change
@@ -1600,7 +1606,7 @@ def test_overview_shows_a_send_out_and_its_result(lab, tmp_path, said, made):
         f"poslato {dmy(ago(2))} – Institut X (Mara Marković) · čeka se rezultat")
     assert d.table.item(rows[out], 5).toolTip() == ""
     assert d.table.item(rows[done], 3).text() == "Spoljna laboratorija: KRAS"
-    assert d.table.item(rows[done], 5).text() == f"rezultat stigao {dmy(TODAY)} (Mara Marković)"
+    assert d.table.item(rows[done], 5).text() == f"rezultat stigao {dmy(today())} (Mara Marković)"
     assert d.table.item(rows[done], 5).toolTip() == "divlji tip\nmetoda: PCR"     # the result itself
     d.table.selectRow(rows[out])
     assert d.b_open.isEnabled() and not d.b_cancel.isEnabled()              # it left: nothing to cancel
@@ -1616,8 +1622,8 @@ def test_overview_says_that_a_result_was_corrected(lab, tmp_path, said, made):
     made.extend([w, d])
     d.open_only.setChecked(False)
     [row] = [i for i, o in enumerate(d._rows) if o["id"] == done]
-    assert d.table.item(row, 5).text() == (f"rezultat stigao {dmy(TODAY)} (Mara Marković) · "
-                                           f"ispravljeno {dmy(TODAY)} (Olga Obe)")
+    assert d.table.item(row, 5).text() == (f"rezultat stigao {dmy(today())} (Mara Marković) · "
+                                           f"ispravljeno {dmy(today())} (Olga Obe)")
     assert d.table.item(row, 5).toolTip() == "novo"
 
 
@@ -1789,9 +1795,9 @@ def test_send_out_from_the_order_to_the_signed_report_and_its_addendum(lab, wind
     _click(_row_of(p, oid), "Rezultat stigao…")
     board.reload()
     key, card = _card(board, oid)
-    assert key == "done" and f"Rezultat stigao: {dmy(TODAY)} · upisao: dr Petar Petrović" in _labels(card)
+    assert key == "done" and f"Rezultat stigao: {dmy(today())} · upisao: dr Petar Petrović" in _labels(card)
     # „U nalaz…”: the section of the report that is not signed yet
-    line = f"EGFR – Institut X (pločice kalupa A3), rezultat od {dmy(TODAY)}: EGFR: bez mutacije"
+    line = f"EGFR – Institut X (pločice kalupa A3), rezultat od {dmy(today())}: EGFR: bez mutacije"
     opened = script(monkeypatch, LO.ReportSectionDialog, lambda d: d.ok.click())
     _click(_row_of(p, oid), "U nalaz…")
     assert opened[0].edit.toPlainText() == line and w.answers[CS.SENDOUT_KEY] == line and w.dirty
