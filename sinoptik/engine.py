@@ -228,7 +228,7 @@ class Protocol:
         """Structured list of reported elements (used by text, JSON and HL7).
         Items the pathologist switched off ("u izveštaju") are skipped unless
         include_excluded=True; their data is always kept in `answers`.
-        numbers (a range case, v0.80): the Makroskopski opis items of every number's box, each row with its
+        numbers (a range case, v0.82): the Makroskopski opis items of every number's box, each row with its
         "number" – the first number's rows where they are, the further numbers' boxes right after them."""
         excluded = excluded_items(answers)
         rows = []
@@ -335,7 +335,7 @@ class Protocol:
         """The section „Makroskopski opis” of a range case (11123-11128/26): Fiksacija, then the box of every
         number one after another, each under its number, then who grossed (gross.py). A number with nothing entered
         is left out. Items switched off in the report are switched off in every box. only=i: just the box of the
-        i-th number (0 = the first) between the lines written once (its own grossing sheet, v0.80)."""
+        i-th number (0 = the first) between the lines written once (its own grossing sheet, v0.82)."""
         from . import gross
         sec = next((s for s in self.sections if s.id == gross.SECTION_ID), None)
         if sec is None or not self.is_visible(sec, answers):

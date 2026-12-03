@@ -706,7 +706,7 @@ def passage_seconds(c: Clip) -> float:
 def on_signed(conn, case_id: int, answers: dict) -> int:
     """Called by CaseDB.save when a case is signed: every clip of the case gets the signed text of its field
     (a re-signed case: the newest text). A clip of a further number's box of a range case has the item
-    "gross_description#3" and gets that box's text (v0.80). Returns how many clips were labelled."""
+    "gross_description#3" and gets that box's text (v0.82). Returns how many clips were labelled."""
     from . import gross
     rows = conn.execute("SELECT id, item FROM dictation_clips WHERE case_id=?", (case_id,)).fetchall()
     now = _now()

@@ -173,7 +173,7 @@ BOX_SEP = "#"                        # "gross_description#3" = that item in the 
 
 def box_key(item_id: str, pos: int) -> str:
     """The key of an item in the box at place `pos` of a range (1 = the first number, the normal answer); used for
-    dictation clips and „Predlog…” of a further number's box (v0.80)."""
+    dictation clips and „Predlog…” of a further number's box (v0.82)."""
     return item_id if pos <= 1 else f"{item_id}{BOX_SEP}{pos}"
 
 
@@ -276,7 +276,7 @@ def gross_lines(protocol, answers: dict, case_number: str = "") -> list[str]:
 
 def gross_sheets(protocol, answers: dict, case_number: str = "") -> list[tuple[str, list[str]]]:
     """The grossing sheets to print, as (number, lines): one sheet for a single number; for a range one sheet per
-    number (v0.80), each with that number's box between what is written once for the whole range (Fiksacija,
+    number (v0.82), each with that number's box between what is written once for the whole range (Fiksacija,
     Uradio/la) and the protocol's own grossing elements, so that every sheet goes with its own container."""
     numbers = range_numbers(protocol, case_number)
     if not numbers:

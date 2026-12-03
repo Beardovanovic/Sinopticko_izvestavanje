@@ -275,7 +275,7 @@ def learn_case(conn, protocols: dict, case_id: int) -> int:
     for fld, item_id in FIELDS.items():
         grp = (r["et_case"] or r["id"]) if fld == "gross" else r["id"]
         conn.execute(f"DELETE FROM wording_docs WHERE (grp=? OR case_id=?) AND {_FIELD_SQL}", (grp, r["id"], fld, fld))
-        # a range case (v0.80): the gross text of every number's box is a text of its own ("gross#3")
+        # a range case (v0.82): the gross text of every number's box is a text of its own ("gross#3")
         for pos, _num, box in (gross.boxes(answers) if fld == "gross" else [(1, "", answers)]):
             text = box.get(item_id)
             if not isinstance(text, str) or not text.strip():
@@ -296,7 +296,7 @@ def learn_case(conn, protocols: dict, case_id: int) -> int:
     return n
 
 
-# a field of a further number's box of a range case is stored as "gross#3" (v0.80): taken with "gross" everywhere
+# a field of a further number's box of a range case is stored as "gross#3" (v0.82): taken with "gross" everywhere
 _FIELD_SQL = "(field=? OR field LIKE ? || '#%')"
 
 

@@ -82,7 +82,7 @@ class ItemWidget(QFrame):
 
     def __init__(self, item: Item, answers: dict, parent=None, box: int = 1):
         """box > 1: the item in the box of the range's box-th number (Makroskopski opis per number), bound to that
-        number's dict; dictation and „Predlog…” there too (v0.80) under the key "item#box" (gross.box_key), and
+        number's dict; dictation and „Predlog…” there too (v0.82) under the key "item#box" (gross.box_key), and
         „u izveštaju” is set once, in the first number's box."""
         super().__init__(parent)
         self.item = item
@@ -631,7 +631,7 @@ class ProtocolForm(QScrollArea):
         return [*self.widgets.values(), *self.part_widgets]
 
     def widget_for(self, key: str):
-        """The widget of an item by its box key: "gross_description" or "gross_description#3" (v0.80)."""
+        """The widget of an item by its box key: "gross_description" or "gross_description#3" (v0.82)."""
         return self.widgets.get(key) or next((w for w in self.part_widgets if w.key == key), None)
 
     def _apply_tools(self, w) -> None:

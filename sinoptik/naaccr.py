@@ -76,7 +76,7 @@ def _template(protocol) -> tuple[str, str]:
 
 def _rows(protocol, answers: dict, language: str, case_number: str = "") -> list[tuple[str, str, str]]:
     """(section, question, answer) of everything printed in the report, in the chosen language. A range case
-    (v0.80): the Makroskopski opis of every number, its section named with the number."""
+    (v0.82): the Makroskopski opis of every number, its section named with the number."""
     numbers = gross.range_numbers(protocol, case_number)
     if language != "en":
         return [(r["section"] + (f" {r['number']}" if r.get("number") else ""), r["label"], r["value"])

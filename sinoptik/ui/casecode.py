@@ -300,7 +300,7 @@ def gross_sheet_text(window) -> str:
 
 
 def gross_sheet_texts(window) -> list[tuple[str, str]]:
-    """(number, text) of every sheet: one for a single number, one per number of a range (v0.80)."""
+    """(number, text) of every sheet: one for a single number, one per number of a range (v0.82)."""
     from .. import gross
     return [(num, "\n".join(lines))
             for num, lines in gross.gross_sheets(window.protocol, window.answers, window.f_case.text())]
@@ -363,7 +363,7 @@ def print_gross(device, case_number: str, info: list[tuple[str, str]], text: str
 def print_gross_sheets(device, sheets: list[tuple[str, str]], info: list[tuple[str, str]],
                        cell: tuple[int, int] | None = None, kind: str = casecode.DEFAULT_KIND,
                        with_code: bool = True, whole: str = "") -> int:
-    """Several Makroskopski opis sheets in one print job (v0.80: one per number of a range, each with the code of
+    """Several Makroskopski opis sheets in one print job (v0.82: one per number of a range, each with the code of
     its own number and „Broj slučaja” that number; whole = the range, named beside it). Every sheet starts on a new
     page and counts its own pages. Returns the number of pages printed."""
     cell = cell or casecode.default_cell(kind)

@@ -1,4 +1,4 @@
-"""Range cases, part 2 (v0.80): every number's Makroskopski opis box has its own dictation and „Predlog…”, the
+"""Range cases, part 2 (v0.82): every number's Makroskopski opis box has its own dictation and „Predlog…”, the
 signed text of every box is learned, every number gets its own grossing sheet with its own code, and the
 exports carry every box.
 

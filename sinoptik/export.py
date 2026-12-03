@@ -30,7 +30,7 @@ def to_json(protocol, answers: dict, meta: dict) -> str:
 
 
 def _numbers(protocol, meta: dict) -> list[str]:
-    """A range case (11123-11128/26): its numbers, for the Makroskopski opis of every number (v0.80)."""
+    """A range case (11123-11128/26): its numbers, for the Makroskopski opis of every number (v0.82)."""
     return gross.range_numbers(protocol, meta.get("case_number"))
 
 
