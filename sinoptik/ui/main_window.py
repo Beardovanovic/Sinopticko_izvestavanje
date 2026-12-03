@@ -273,6 +273,8 @@ class MainWindow(QMainWindow):
         self.a_lab = tb.addWidget(self.lab_btn)
         self.a_imaging = act("Imidžing…", self.show_imaging)    # the administrator: Centar za imidžing dijagnostiku
         self.a_imaging.setToolTip("Centar za imidžing dijagnostiku: BI-RADS izveštaji radiologa")
+        self.a_nuclear = act("Nuklearna medicina…", self.show_nuclear)     # NM-2: the administrator
+        self.a_nuclear.setToolTip("Nuklearna medicina: ultrazvuk štitaste žlezde (EU-TIRADS, ACR TI-RADS)")
         self.sep_settings = tb.addSeparator()
         smenu = self.settings_menu = QMenu(self)
         smenu.addAction("Folder sa CAP protokolima (.docx)…", self.choose_cap_folder)
@@ -332,6 +334,7 @@ class MainWindow(QMainWindow):
             "indexing": [self.a_index], "workplaces": [self.a_workplaces],                  # v0.52
             "scanner_board": [self.a_scanner_board],                                         # v0.62
             "imaging": [self.a_imaging], "imaging_board": [self.a_imaging_board],
+            "nuclear_admin": [self.a_nuclear],                                              # NM-2
         }
 
     def _build_ui(self):
@@ -2295,6 +2298,19 @@ class MainWindow(QMainWindow):
         win = getattr(self, "_imaging_win", None)
         if win is None:
             win = self._imaging_win = ImagingWindow(self.db, self.user, standalone=False, parent=self)
+        win.refresh_list()
+        win.show()
+        win.raise_()
+        win.activateWindow()
+
+    def show_nuclear(self):
+        """The administrator opens the Nuklearna medicina window without leaving the reports (NM-2)."""
+        if self.user is not None and not self.user.can("nm_reopen"):
+            return
+        from .thyroid_window import ThyroidWindow
+        win = getattr(self, "_nuclear_win", None)
+        if win is None:
+            win = self._nuclear_win = ThyroidWindow(self.db, self.user, standalone=False, parent=self)
         win.refresh_list()
         win.show()
         win.raise_()
