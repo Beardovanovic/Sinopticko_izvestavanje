@@ -8,6 +8,14 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.83.0 — Raspon brojeva, deo 3: broj iz raspona na narudžbenicama laboratorije (2026-12-04)
+
+- **Narudžbenica za slučaj sa rasponom** (npr. 11123-11128/26) bira **broj** na koji se odnosi: u traci
+  „Dodatna obrada materijala”, na papirnoj uputnici i na nalepnici; podrazumevan je prvi broj.
+- **Kalup je jedinstven po broju**: A1 broja 11123/26 i A1 broja 11124/26 su različiti kalupi.
+- Broj se vidi na kartici laboratorije, u pretrazi table i u imunohistohemiji („A1 (11124/26)”).
+- **Šema baze 22** (kolona lab_orders.num); starija baza se sama dopunjuje pri pokretanju.
+
 ## v0.82.0 — Raspon brojeva, deo 2: diktiranje, Predlog i makroskopski list po broju (2026-12-03)
 
 - **Svaki broj raspona** (npr. 11123-11128/26) ima u Makroskopskom opisu svoje polje sa **diktiranjem** i

@@ -19,7 +19,7 @@ from . import variables as V
 SCHEMA_VERSION = 22           # 17: department dictation model (v0.59); 18: grossing photos to cases (v0.63);
                               # 19: antibody usage (v0.64); 20: several photo and slide folders (v0.66);
                               # 21: „Hitno” on every table of orders (hitno.py);
-                              # 22: lab_orders.num, the number of a range case an order is for
+                              # 22: lab_orders.num, the number of a range case an order is for (v0.83)
 LOCK_STALE_SECONDS = 180       # a lock without heartbeat for 3 minutes is abandoned (crash, network loss)
 
 
