@@ -79,7 +79,7 @@ class ExternalWindow(QMainWindow):
 
     # ------------------------------------------------------------------ UI
     def _build(self):
-        self.setWindowTitle("Sinoptik – Spoljašnji materijal")
+        self.setWindowTitle("BRPIS – Spoljašnji materijal")
         tb = QToolBar("Spoljašnji materijal")
         tb.setMovable(False)
         tb.setToolButtonStyle(Qt.ToolButtonTextOnly)
@@ -102,7 +102,7 @@ class ExternalWindow(QMainWindow):
         umenu.addAction("Zaključaj (Ctrl+L)", self.lock, QKeySequence("Ctrl+L"))
         theme.add_menu(umenu, lambda: self.user)
         umenu.addSeparator()
-        umenu.addAction(f"Sinoptik {__version__}").setEnabled(False)
+        umenu.addAction(f"BRPIS {__version__} – Patološki informacioni sistem").setEnabled(False)
         self.user_btn.setMenu(umenu)
         self.a_user = tb.addWidget(self.user_btn)
 

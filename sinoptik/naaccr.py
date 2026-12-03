@@ -128,7 +128,7 @@ def build_message(db, case_id: int, protocols: dict, settings: Settings | None =
     interpreter = f"&{_esc(signer.display if signer else (c.get('pathologist') or ''))}"
     obs, done = _ts(c.get("created_at"), False), _ts(c.get("finalized_at"))
     lang = "en^English^ISO639" if s.language == "en" else "sr^Serbian^ISO639"
-    msh = ["MSH", "^~\\&", "SINOPTIK^^L", f"{fac}^{fac_id}^L" if fac_id else fac, _esc(s.receiving_app),
+    msh = ["MSH", "^~\\&", "BRPIS^^L", f"{fac}^{fac_id}^L" if fac_id else fac, _esc(s.receiving_app),
            _esc(s.receiving_facility), now, "", "ORU^R01^ORU_R01", _esc(ctrl), s.processing or "T", "2.5.1",
            "", "", "", "", "SRB", "UNICODE UTF-8", lang, "", PROFILE]
     pid_auth = f"{fac}&{fac_id}&L" if fac_id else fac
@@ -175,7 +175,7 @@ def build_batch(db, case_ids: list[int], protocols: dict, settings: Settings | N
         except ExportError as e:
             skipped.append(str(e))
     fac = _esc(s.facility_name)
-    bhs = "|".join(["BHS", "^~\\&", "SINOPTIK^^L", fac, _esc(s.receiving_app), _esc(s.receiving_facility), now,
+    bhs = "|".join(["BHS", "^~\\&", "BRPIS^^L", fac, _esc(s.receiving_app), _esc(s.receiving_facility), now,
                     "", "", "", f"B{now}"])
     batch = bhs + "\r" + "".join(msgs) + f"BTS|{len(msgs)}\r"
     return batch, done, skipped

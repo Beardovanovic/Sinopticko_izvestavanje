@@ -2,7 +2,7 @@
  "id": "nt_prostate_bx",
  "title": "Biopsija prostate bez karcinoma",
  "report_title": "Patohistološki nalaz: biopsija prostate bez karcinoma",
- "source": "Sinoptik – šablon za netumorski nalaz",
+ "source": "BRPIS – šablon za netumorski nalaz",
  "version": "1.1.0",
  "staging": "",
  "summary": null,
