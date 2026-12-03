@@ -8,6 +8,14 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.73.2 — SNOMED CT uklonjen iz programa (2026-12-03)
+
+- **SNOMED CT više nije u programu.** Srbija nije članica SNOMED International-a, pa bi puna upotreba tražila
+  godišnju licencu. Uklonjene su sve SNOMED šifre (77) iz netumorskih šablona, polje „SNOMED CT” iz sekcije šifara
+  (sada „Šifre (MKB-10)”) i provera SNOMED identifikatora. **MKB-10 šifre i tekstovi dijagnoza ostaju isti.**
+- Stari slučajevi: SNOMED vrednost sačuvana u ranijim verzijama ostaje u bazi netaknuta, ali se više ne prikazuje,
+  ne štampa i ne izvozi (JSON, HL7); takav slučaj se otvara i čuva kao i ranije.
+- Bez promene baze.
 ## v0.73.0 — Citološki nalazi: štitasta žlezda (Bethesda 2023) i serozne tečnosti (2026-12-03)
 
 - **Nova grupa „Citologija”** u izboru protokola, sa prva dva šablona: **štitasta žlezda** (The Bethesda System for
