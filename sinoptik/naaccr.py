@@ -22,6 +22,7 @@ import re
 from dataclasses import dataclass, replace
 from datetime import datetime
 
+from . import gross
 from .engine import HEADER, excluded_items, format_value
 from .export import _esc
 
@@ -73,29 +74,51 @@ def _template(protocol) -> tuple[str, str]:
     return src or protocol.title, protocol.version or ""
 
 
-def _rows(protocol, answers: dict, language: str) -> list[tuple[str, str, str]]:
-    """(section, question, answer) of everything printed in the report, in the chosen language."""
+def _rows(protocol, answers: dict, language: str, case_number: str = "") -> list[tuple[str, str, str]]:
+    """(section, question, answer) of everything printed in the report, in the chosen language. A range case
+    (v0.80): the Makroskopski opis of every number, its section named with the number."""
+    numbers = gross.range_numbers(protocol, case_number)
     if language != "en":
-        return [(r["section"], r["label"], r["value"]) for r in protocol.render_items(answers)]
+        return [(r["section"] + (f" {r['number']}" if r.get("number") else ""), r["label"], r["value"])
+                for r in protocol.render_items(answers, numbers=numbers)]
     out = []
     excluded = excluded_items(answers)
+    own = gross.part_ids(protocol) if numbers else set()
+
+    def en_row(sec, it, ans, suffix=""):
+        en = replace(it, options=[replace(o, label=o.label_en or o.label) for o in it.options])
+        value = format_value(en, ans)
+        if value is not None:
+            out.append((sec.title + suffix, it.label_en or it.label, value))
+
+    def further():                                       # the boxes of numbers 2..N, after the first box
+        gsec = next(x for x in protocol.sections if x.id == gross.SECTION_ID)
+        for num, part in zip(numbers[1:], gross.parts(answers)):
+            for pit in gsec.items:
+                if pit.id in own and pit.id not in excluded and pit.type != HEADER and protocol.is_visible(pit, part):
+                    en_row(gsec, pit, part, f" {num}")
+
+    pending, in_gross = bool(own), False
     for sec, it in protocol.visible_items(answers):
+        if pending and in_gross and (sec.id != gross.SECTION_ID or it.id in gross.ONCE_IDS[1:]):
+            further()
+            pending = False
+        in_gross = sec.id == gross.SECTION_ID
         if it.type == HEADER or it.id in excluded:
             continue
-        en = replace(it, options=[replace(o, label=o.label_en or o.label) for o in it.options])
-        value = format_value(en, answers)
-        if value is not None:
-            out.append((sec.title, it.label_en or it.label, value))
+        en_row(sec, it, answers, f" {numbers[0]}" if in_gross and it.id in own else "")
+    if pending and in_gross:
+        further()
     return out
 
 
-def _synoptic_obx(protocol, answers: dict, language: str, status: str) -> list[str]:
+def _synoptic_obx(protocol, answers: dict, language: str, status: str, case_number: str = "") -> list[str]:
     name, version = _template(protocol)
     segs = [f"OBX|1|TX|60573-3^Report template source^LN||CAP Synoptic Segmented||||||{status}",
             f"OBX|2|TX|60572-5^Report template ID^LN||{_esc(name)}||||||{status}",
             f"OBX|3|TX|60574-1^Report template version ID^LN||{_esc(version)}||||||{status}"]
     n, sec_no, current = 3, 0, None
-    for section, question, answer in _rows(protocol, answers, language):
+    for section, question, answer in _rows(protocol, answers, language, case_number):
         if section != current:
             current, sec_no = section, sec_no + 1
             n += 1
@@ -150,7 +173,7 @@ def build_message(db, case_id: int, protocols: dict, settings: Settings | None =
         segs.append(obr(k, "60567-5", "Comprehensive pathology report panel"))
         k += 1
     segs.append(obr(k, "60568-3", "Synoptic report"))
-    segs += _synoptic_obx(p, c["answers"], s.language, status)
+    segs += _synoptic_obx(p, c["answers"], s.language, status, c["case_number"] or "")
     for a in addenda:
         k += 1
         if a.get("kind") == "biomarker" and a.get("answers") and a.get("protocol_id") in protocols:

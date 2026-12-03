@@ -38,6 +38,8 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from pathlib import Path
 
+from . import gross
+
 FIELDS = {"gross": "gross_description", "micro": "micro_description"}
 FIELD_LABELS = {"gross": "Makroskopski opis", "micro": "Mikroskopski opis"}
 ITEM_FIELD = {v: k for k, v in FIELDS.items()}
@@ -272,23 +274,38 @@ def learn_case(conn, protocols: dict, case_id: int) -> int:
     n = 0
     for fld, item_id in FIELDS.items():
         grp = (r["et_case"] or r["id"]) if fld == "gross" else r["id"]
-        conn.execute("DELETE FROM wording_docs WHERE (grp=? OR case_id=?) AND field=?", (grp, r["id"], fld))
-        text = answers.get(item_id)
-        if not isinstance(text, str) or not text.strip():
-            continue
-        masked = mask(text)
-        feats = features(protocol, answers, fld)
-        cur = conn.execute(
-            "INSERT INTO wording_docs (case_id, grp, field, protocol_id, feats, signer, signed_at, masked)"
-            " VALUES (?,?,?,?,?,?,?,?)",
-            (r["id"], grp, fld, r["protocol_id"], json.dumps(feats, ensure_ascii=False), r["finalized_by"],
-             signed_at, masked))
-        conn.executemany("INSERT INTO wording_sents (doc_id, pos, skeleton, text) VALUES (?,?,?,?)",
-                         [(cur.lastrowid, i, skeleton(s), s) for i, s in enumerate(sentences(masked))])
-        conn.execute("UPDATE wording_log SET final=?, signed_at=?, signer=?, feats=? WHERE case_id=? AND field=?"
-                     " AND final IS NULL", (masked, signed_at, r["finalized_by"], json.dumps(feats), r["id"], fld))
-        n += 1
+        conn.execute(f"DELETE FROM wording_docs WHERE (grp=? OR case_id=?) AND {_FIELD_SQL}", (grp, r["id"], fld, fld))
+        # a range case (v0.80): the gross text of every number's box is a text of its own ("gross#3")
+        for pos, _num, box in (gross.boxes(answers) if fld == "gross" else [(1, "", answers)]):
+            text = box.get(item_id)
+            if not isinstance(text, str) or not text.strip():
+                continue
+            key = box_field(fld, pos)
+            masked = mask(text)
+            feats = features(protocol, gross.box_view(answers, pos), fld)
+            cur = conn.execute(
+                "INSERT INTO wording_docs (case_id, grp, field, protocol_id, feats, signer, signed_at, masked)"
+                " VALUES (?,?,?,?,?,?,?,?)",
+                (r["id"], grp, key, r["protocol_id"], json.dumps(feats, ensure_ascii=False), r["finalized_by"],
+                 signed_at, masked))
+            conn.executemany("INSERT INTO wording_sents (doc_id, pos, skeleton, text) VALUES (?,?,?,?)",
+                             [(cur.lastrowid, i, skeleton(s), s) for i, s in enumerate(sentences(masked))])
+            conn.execute("UPDATE wording_log SET final=?, signed_at=?, signer=?, feats=? WHERE case_id=? AND field=?"
+                         " AND final IS NULL", (masked, signed_at, r["finalized_by"], json.dumps(feats), r["id"], key))
+            n += 1
     return n
+
+
+# a field of a further number's box of a range case is stored as "gross#3" (v0.80): taken with "gross" everywhere
+_FIELD_SQL = "(field=? OR field LIKE ? || '#%')"
+
+
+def box_field(fld: str, pos: int) -> str:
+    return fld if pos <= 1 else f"{fld}{gross.BOX_SEP}{pos}"
+
+
+def base_field(key: str) -> str:
+    return key.split(gross.BOX_SEP, 1)[0]
 
 
 def forget_case(conn, case_id: int) -> None:
@@ -370,8 +387,9 @@ class Draft:
 
 
 def _docs(conn, fld: str, protocol_id: str | None, signer: str | None, since: str):
-    sql = "SELECT id, protocol_id, feats, signer, signed_at, masked FROM wording_docs WHERE field=? AND signed_at>=?"
-    args: list = [fld, since]
+    sql = f"SELECT id, protocol_id, feats, signer, signed_at, masked FROM wording_docs WHERE {_FIELD_SQL}" \
+          " AND signed_at>=?"
+    args: list = [fld, fld, since]
     if protocol_id:
         sql += " AND protocol_id=?"
         args.append(protocol_id)
@@ -438,8 +456,8 @@ def phrases(conn, fld: str, protocol_id: str | None, signer: str | None = None, 
     now = now or datetime.now()
     cuts = {m: cutoff(m, now) for m in PERIODS}
     sql = ("SELECT s.skeleton, s.text, d.signed_at, d.signer, d.id FROM wording_sents s"
-           " JOIN wording_docs d ON d.id = s.doc_id WHERE d.field=? AND d.signed_at>=?")
-    args: list = [fld, cuts[max(PERIODS)]]
+           " JOIN wording_docs d ON d.id = s.doc_id WHERE (d.field=? OR d.field LIKE ? || '#%') AND d.signed_at>=?")
+    args: list = [fld, fld, cuts[max(PERIODS)]]
     if protocol_id:
         sql += " AND d.protocol_id=?"
         args.append(protocol_id)
@@ -604,9 +622,10 @@ def unfilled_fields(protocol, answers: dict) -> list[str]:
     """Labels of the fields in which a „[___ …]” mark from a proposal is still left (the report is not signed so)."""
     out = []
     for fld, item_id in FIELDS.items():
-        v = (answers or {}).get(item_id)
-        if isinstance(v, str) and BLANK_MARK in v:
-            out.append(FIELD_LABELS[fld])
+        for pos, num, box in (gross.boxes(answers) if fld == "gross" else [(1, "", answers or {})]):
+            v = box.get(item_id)
+            if isinstance(v, str) and BLANK_MARK in v:
+                out.append(FIELD_LABELS[fld] + (f" ({num})" if pos > 1 and num else ""))
     return out
 
 

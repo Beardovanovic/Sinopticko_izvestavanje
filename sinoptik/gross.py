@@ -168,6 +168,52 @@ def trim_parts(answers: dict, numbers: list[str]) -> None:
         del answers[PARTS_KEY]
 
 
+BOX_SEP = "#"                        # "gross_description#3" = that item in the box of the range's 3rd number
+
+
+def box_key(item_id: str, pos: int) -> str:
+    """The key of an item in the box at place `pos` of a range (1 = the first number, the normal answer); used for
+    dictation clips and „Predlog…” of a further number's box (v0.80)."""
+    return item_id if pos <= 1 else f"{item_id}{BOX_SEP}{pos}"
+
+
+def split_box_key(key: str) -> tuple[str, int]:
+    item_id, _, pos = key.partition(BOX_SEP)
+    return item_id, int(pos) if pos.isdigit() and int(pos) > 1 else 1
+
+
+def box_answers(answers: dict | None, pos: int) -> dict | None:
+    """The dict a box at place `pos` writes to: the answers themselves for 1, else that number's dict (or None)."""
+    if pos <= 1:
+        return answers
+    ps = parts(answers)
+    return ps[pos - 2] if pos - 2 < len(ps) else None
+
+
+def box_value(answers: dict | None, key: str):
+    """The answer of an item in a box, by its box_key (a key without '#' is the normal answer)."""
+    item_id, pos = split_box_key(key)
+    box = box_answers(answers, pos)
+    return box.get(item_id) if box is not None else None
+
+
+def boxes(answers: dict | None) -> list[tuple[int, str, dict]]:
+    """(place, number or "", answers) of every box: the first number's box (the answers), then numbers 2..N."""
+    out = [(1, "", answers or {})]
+    out += [(i + 2, p.get("num") or "", p) for i, p in enumerate(parts(answers))]
+    return out
+
+
+def box_view(answers: dict, pos: int) -> dict:
+    """The case's answers as seen from the box at `pos`: the box's own values over the case's (for filling slots
+    of a proposal from that number's dimensions, pieces …)."""
+    box = box_answers(answers, pos)
+    if pos <= 1 or box is None:
+        return answers
+    return {**{k: v for k, v in answers.items() if k != PARTS_KEY},
+            **{k: v for k, v in box.items() if k != "num"}}
+
+
 def kept(answers: dict | None, protocol) -> dict:
     """What a case keeps of its Makroskopski opis when another protocol is chosen for it (v0.43): the answers of
     the shared section (fixation, label, pieces, dimensions, description, cassette key, who grossed …) that the
@@ -224,20 +270,45 @@ def gross_lines(protocol, answers: dict, case_number: str = "") -> list[str]:
     numbers = range_numbers(protocol, case_number)
     lines: list[str] = []
     if numbers:
-        body = protocol.gross_range_lines(answers, numbers, include_excluded=True)
-        title = next(sec.title for sec in protocol.sections if sec.id == SECTION_ID)
-        lines = [title.upper(), *body] if body else []
+        lines = _section_lines(protocol, protocol.gross_range_lines(answers, numbers, include_excluded=True))
+    return lines + _other_lines(protocol, answers, bool(numbers), bool(lines))
+
+
+def gross_sheets(protocol, answers: dict, case_number: str = "") -> list[tuple[str, list[str]]]:
+    """The grossing sheets to print, as (number, lines): one sheet for a single number; for a range one sheet per
+    number (v0.80), each with that number's box between what is written once for the whole range (Fiksacija,
+    Uradio/la) and the protocol's own grossing elements, so that every sheet goes with its own container."""
+    numbers = range_numbers(protocol, case_number)
+    if not numbers:
+        return [(case_number, gross_lines(protocol, answers, case_number))]
+    out = []
+    for i, num in enumerate(numbers):
+        sec = _section_lines(protocol, protocol.gross_range_lines(answers, numbers, include_excluded=True, only=i))
+        out.append((num, sec + _other_lines(protocol, answers, True, bool(sec))))
+    return out
+
+
+def _section_lines(protocol, body: list[str]) -> list[str]:
+    if not body:
+        return []
+    title = next(sec.title for sec in protocol.sections if sec.id == SECTION_ID)
+    return [title.upper(), *body]
+
+
+def _other_lines(protocol, answers: dict, skip_section: bool, after: bool) -> list[str]:
+    """The answered items of the gross view by section (the gross section itself left out when skip_section)."""
     if applies(protocol):
         ids = gross_ids(protocol)
     else:
         ids = {it.id for sec in protocol.sections if sec.id == SECTION_ID for it in sec.items}
+    lines: list[str] = []
     current = None
     for row in protocol.render_items(answers, include_excluded=True):
-        if row["item_id"] not in ids or (numbers and row["section_id"] == SECTION_ID):
+        if row["item_id"] not in ids or (skip_section and row["section_id"] == SECTION_ID):
             continue
         if row["section"] != current:
             current = row["section"]
-            if lines:
+            if lines or after:
                 lines.append("")
             lines.append(current.upper())
         value = row["value"]

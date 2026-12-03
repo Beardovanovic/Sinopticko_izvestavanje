@@ -16,7 +16,7 @@ from PySide6.QtWidgets import (
     QTabWidget, QVBoxLayout, QWidget,
 )
 
-from .. import wording
+from .. import gross, wording
 from ..auth import AuthError, ui_visible
 from .. import wording_model as wm
 
@@ -268,18 +268,20 @@ class SuggestDialog(QDialog):
 # ---------------------------------------------------------------- the main window's side
 def open_for(win, item_id: str) -> None:
     """„Predlog…” clicked next to a field of the open case (MainWindow)."""
-    fld = wording.ITEM_FIELD.get(item_id)
-    w = win.form.widgets.get(item_id) if win.form is not None else None
+    base, pos = gross.split_box_key(item_id)          # a range: "gross_description#3" = the 3rd number's box
+    fld = wording.ITEM_FIELD.get(base)
+    w = win.form.widget_for(item_id) if win.form is not None else None
     if fld is None or w is None or getattr(w, "edit", None) is None:
         return
     current = w.edit.toPlainText()
-    dlg = SuggestDialog(win.db, win.protocol, win.answers, fld, win.user, win.f_assign.currentData(), current, win)
+    dlg = SuggestDialog(win.db, win.protocol, gross.box_view(win.answers, pos), fld, win.user,
+                        win.f_assign.currentData(), current, win)
     if dlg.exec() != QDialog.Accepted or not dlg.result_text:
         return
     text = dlg.result_text if dlg.mode == "replace" or not current.strip() else \
         current.rstrip() + ("\n" if "\n" in current else " ") + dlg.result_text
     w.edit.setPlainText(text)
-    entry = (fld, win.protocol.id, win.user.username if win.user else None, dlg.style, dlg.months, dlg.source,
+    entry = (wording.box_field(fld, pos), win.protocol.id, win.user.username if win.user else None, dlg.style, dlg.months, dlg.source,
              dlg.result_text)
     if win.case_id is not None:
         wording.log_draft(win.db.conn, win.case_id, *entry)

@@ -223,10 +223,13 @@ class Protocol:
         return answer == suggested
 
     # -------------------------------------------------------------- rendering
-    def render_items(self, answers: dict, include_excluded: bool = False) -> list[dict]:
+    def render_items(self, answers: dict, include_excluded: bool = False,
+                     numbers: list[str] | None = None) -> list[dict]:
         """Structured list of reported elements (used by text, JSON and HL7).
         Items the pathologist switched off ("u izveštaju") are skipped unless
-        include_excluded=True; their data is always kept in `answers`."""
+        include_excluded=True; their data is always kept in `answers`.
+        numbers (a range case, v0.80): the Makroskopski opis items of every number's box, each row with its
+        "number" – the first number's rows where they are, the further numbers' boxes right after them."""
         excluded = excluded_items(answers)
         rows = []
         for sec, it in self.visible_items(answers):
@@ -235,12 +238,43 @@ class Protocol:
             value = format_value(it, answers)
             if value is None:
                 continue
-            rows.append({"section": sec.title, "section_id": sec.id, "item_id": it.id,
-                         "label": it.report_label or _report_label(it), "value": value,
-                         "raw": answers.get(it.id), "type": it.type, "sep": it.report_sep,
-                         "note": (self.check(it, answers) or (None, None))[1],
-                         "in_report": it.id not in excluded})
+            rows.append(self._row(sec, it, answers, excluded))
+        if numbers and len(numbers) > 1:
+            rows = self._range_rows(rows, answers, numbers, excluded, include_excluded)
         return rows
+
+    def _row(self, sec, it, answers: dict, excluded) -> dict:
+        return {"section": sec.title, "section_id": sec.id, "item_id": it.id,
+                "label": it.report_label or _report_label(it), "value": format_value(it, answers),
+                "raw": answers.get(it.id), "type": it.type, "sep": it.report_sep,
+                "note": (self.check(it, answers) or (None, None))[1],
+                "in_report": it.id not in excluded}
+
+    def _range_rows(self, rows: list[dict], answers: dict, numbers: list[str], excluded, include_excluded) -> list:
+        from . import gross
+        own = gross.part_ids(self)
+        sec = next((s for s in self.sections if s.id == gross.SECTION_ID), None)
+        if sec is None or not own or not self.is_visible(sec, answers):
+            return rows
+        at = None
+        for i, r in enumerate(rows):
+            if r["section_id"] == gross.SECTION_ID and r["item_id"] in own:
+                r["number"] = numbers[0]
+                at = i + 1
+        if at is None:                       # nothing in the first box: after the section's lines written once
+            at = next((i for i, r in enumerate(rows) if r["section_id"] == gross.SECTION_ID
+                       and r["item_id"] in gross.ONCE_IDS[1:]), None)
+            if at is None:
+                at = max((i + 1 for i, r in enumerate(rows) if r["section_id"] == gross.SECTION_ID), default=0)
+        extra = []
+        for num, part in zip(numbers[1:], gross.parts(answers)):
+            for it in sec.items:
+                if it.id not in own or (it.id in excluded and not include_excluded) or not self.is_visible(it, part):
+                    continue
+                if format_value(it, part) is None:
+                    continue
+                extra.append({**self._row(sec, it, part, excluded), "number": num})
+        return rows[:at] + extra + rows[at:]
 
     def check(self, it: Item, answers: dict):
         """(warning for the form, note for the report) or None."""
@@ -296,10 +330,12 @@ class Protocol:
             lines += [""] + sign
         return "\n".join(lines).strip() + "\n"
 
-    def gross_range_lines(self, answers: dict, numbers: list[str], include_excluded: bool = False) -> list[str]:
+    def gross_range_lines(self, answers: dict, numbers: list[str], include_excluded: bool = False,
+                          only: int | None = None) -> list[str]:
         """The section „Makroskopski opis” of a range case (11123-11128/26): Fiksacija, then the box of every
         number one after another, each under its number, then who grossed (gross.py). A number with nothing entered
-        is left out. Items switched off in the report are switched off in every box."""
+        is left out. Items switched off in the report are switched off in every box. only=i: just the box of the
+        i-th number (0 = the first) between the lines written once (its own grossing sheet, v0.80)."""
         from . import gross
         sec = next((s for s in self.sections if s.id == gross.SECTION_ID), None)
         if sec is None or not self.is_visible(sec, answers):
@@ -325,7 +361,9 @@ class Protocol:
         after = block([it for it in sec.items[first:] if it.id not in own], answers)
         boxes = [answers] + gross.parts(answers)[:len(numbers) - 1]
         out = list(before)
-        for num, ans in zip(numbers, boxes):
+        for i, (num, ans) in enumerate(zip(numbers, boxes)):
+            if only is not None and i != only:
+                continue
             rows = block([it for it in sec.items if it.id in own], ans)
             if rows:
                 out += ([""] if out else []) + [num] + rows

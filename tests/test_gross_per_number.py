@@ -203,9 +203,9 @@ def test_form_shows_one_box_per_number_headed_with_its_number(qapp, colon):
     assert form.part_blocks == [] and _heads(form) == []
     form.set_numbers(["11123/26", "11124/26", "11125/26"])
     assert len(form.part_blocks) == 2 and _heads(form) == ["11123/26", "11124/26", "11125/26"]
-    # the further boxes write into their own dict; no dictation, no „Predlog…”, no „u izveštaju” there
+    # the further boxes write into their own dict; dictation and „Predlog…” there too (v0.80), no „u izveštaju”
     w = next(x for x in form.part_blocks[0]._items if x.item.id == "gross_description")
-    assert getattr(w, "dictation", None) is None and getattr(w, "wording_btn", None) is None
+    assert w.dictation is not None and w.wording_btn is not None and w.key == "gross_description#2"
     assert w.in_report.isHidden()
     seen = []
     form.changed.connect(lambda: seen.append(1))
