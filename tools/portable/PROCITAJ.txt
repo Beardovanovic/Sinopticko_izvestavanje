@@ -57,6 +57,10 @@ PROVERA ORGANA NA FOTOGRAFIJAMA
   iz poslednjih 45 dana za uključene grupe; i njemu treba isti model (pokrenite isti .bat i na njemu).
   Fotografija koja ne liči na organ svog slučaja je crvena u Predlozima fotografija i na kartici Fotografije
   slučaja („Ne liči na fotografiju ..., proveriti”). Program samo upozorava, ništa ne premešta.
+  Ponovna obuka: Zakazi obuku provere organa.bat (jednom, kao administrator, na Jakom računaru) pravi zadatak
+  koji svako veče u 23:30 obučava kada je na redu (u prozoru: samo ručno / 7 / 14 / 30 dana). Grupa koja više
+  ne prolazi proveru se sama isključi; prethodni klasifikator se čuva („Vrati prethodni klasifikator”).
+  Dnevnik: C:\ProgramData\Sinoptik\obuka_provere_organa.log
   Fotografije ne napuštaju bolničku mrežu.
 
 PODACI

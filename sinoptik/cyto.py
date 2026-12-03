@@ -13,7 +13,7 @@ The texts are short Serbian paraphrases, not quotations from the books.
 Bojan, 2 Dec 2026: no risk of malignancy and no MKB-10 codes in the cytology reports. The data stays here and
 in the templates, behind two shared Administrator settings that are OFF unless an Administrator turns them on:
 ROM_KEY shows the section „Rizik maligniteta i preporuka” (and its suggestion), ICD10_KEY shows the section
-„Šifre (MKB-10 / SNOMED CT)”. A hidden section is neither suggested, required nor printed.
+„Šifre (MKB-10)”. A hidden section is neither suggested, required nor printed.
 """
 from __future__ import annotations
 
@@ -24,7 +24,7 @@ CATEGORY_ITEM = "category"
 
 # protocol id -> (name of the system for the line, {category option id: (ROM or None, management)})
 ROM: dict[str, tuple[str, dict[str, tuple[str | None, str]]]] = {
-    "cy_thyroid": ("Bethesda 2023, odrasli", {
+    "cy_thyroid": ("Betezda 2023, odrasli", {
         "i": ("13 % (5–20 %)", "ponoviti punkciju pod kontrolom ultrazvuka"),
         "ii": ("4 % (2–7 %)", "kliničko i ultrazvučno praćenje"),
         "iii": ("22 % (13–30 %)", "ponovna punkcija, molekularno testiranje, dijagnostička lobektomija ili praćenje"),
@@ -39,7 +39,7 @@ ROM: dict[str, tuple[str, dict[str, tuple[str | None, str]]]] = {
         "sfm": ("82 %", "postupak kao kod malignog nalaza, uz potvrdu dodatnim analizama"),
         "mal": ("99 %", "nalaz je dovoljan za početak lečenja"),
     }),
-    "cy_cervix": ("Bethesda, uz smernice ASCCP 2019", {
+    "cy_cervix": ("Betezda, uz smernice ASCCP 2019", {
         "unsat": (None, "ponoviti test za 2–4 meseca"),
         "nilm": (None, "redovan skrining prema nacionalnom programu"),
         "asc_us": (None, "HPV test; dalji postupak prema riziku"),
@@ -53,7 +53,7 @@ ROM: dict[str, tuple[str, dict[str, tuple[str | None, str]]]] = {
         "adenoca": (None, "kolposkopija i biopsija; obrada prema poreklu"),
         "other_malignant": (None, "histološka potvrda i dalja obrada"),
     }),
-    "cy_anal": ("Bethesda, uz smernice IANS 2024", {
+    "cy_anal": ("Betezda, uz smernice IANS 2024", {
         "unsat": (None, "ponoviti uzorak"),
         "nilm": (None, "skrining prema riziku"),
         "asc_us": (None, "anoskopija visoke rezolucije (HRA) ili postupak prema HPV testu"),
@@ -161,7 +161,7 @@ SUGGESTERS = {"cyto_rom": suggest_rom}
 
 # ---------------------------------------------------------------- Administrator settings (shared by all PCs)
 ROM_KEY = "cyto_print_rom"            # "1": risk of malignancy and recommendation offered and printed
-ICD10_KEY = "cyto_suggest_icd10"      # "1": MKB-10 / SNOMED CT section offered and printed
+ICD10_KEY = "cyto_suggest_icd10"      # "1": MKB-10 section offered and printed
 ENABLED = {ROM_KEY: False, ICD10_KEY: False}
 SECTIONS = {ROM_KEY: "rom_sec", ICD10_KEY: nt_codes.SECTION_ID}
 OFF = {"any": []}                     # a condition that never holds: the section is hidden
