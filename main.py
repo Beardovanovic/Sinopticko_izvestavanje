@@ -228,6 +228,8 @@ def main():
     if db is None:
         return 1
     cfg = db.config
+    from sinoptik import cyto
+    cyto.load_settings(db, protocols)              # cytology: ROM / MKB-10 shown only if the Administrator turned them on
     from sinoptik import workplace
     from sinoptik.ui.auth_dialogs import sign_in
     workplace.load(db.conn)                          # v0.52: the workplace role of this PC (shared database)
