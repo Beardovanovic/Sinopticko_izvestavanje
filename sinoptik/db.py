@@ -192,7 +192,7 @@ class NewerSchemaError(storage.StorageError):
     def __init__(self, found: int, known: int):
         self.found, self.known = found, known
         super().__init__(f"Baza je napravljena novijom verzijom programa (šema {found}, ovaj program zna do {known})."
-                         " Instalirajte najnoviji Sinoptik na ovom računaru.")
+                         " Instalirajte najnoviji BRPIS na ovom računaru.")
 
 
 class CaseDB:
@@ -649,7 +649,8 @@ class CaseDB:
         before = json.loads(r["answers"] or "{}")
         section = {it.id for sec in other_p.sections if sec.id == gross.SECTION_ID for it in sec.items}
         after = {k: v for k, v in before.items() if k not in section}
-        after.update(gross.kept(answers, other_p))
+        # a range starting at N+1 shares only its first number's box with the ex tempore case (a single number)
+        after.update({k: v for k, v in gross.kept(answers, other_p).items() if k != gross.PARTS_KEY})
         if after == before:
             return
         if r["status"] == "final" and not r["is_et"]:

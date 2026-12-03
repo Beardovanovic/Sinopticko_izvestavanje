@@ -84,7 +84,7 @@ ROLE_OPTIONS: dict[str, frozenset[str]] = {
                  "imaging_receive"}),
     STORAGE: frozenset(),
     STRONG: frozenset(),
-    SCANNER: frozenset({"scanner_board", "slides", "indexing"}),
+    SCANNER: frozenset({"scanner_board", "slides", "indexing", "lab_hitno"}),   # Hitno part B: pathologists mark cards
     EXTERNAL: frozenset({"external_material"}),
     IMAGING: frozenset({"imaging"}),
     NUCLEAR: frozenset({"nuclear", "nm_print"}),

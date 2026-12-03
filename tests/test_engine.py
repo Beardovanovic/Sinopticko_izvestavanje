@@ -129,7 +129,7 @@ def test_exports_and_db(protocols, tmp_path):
     meta = {"case_number": "H-2026|1", "patient": "Petar Petrović", "patient_id": "123", "pathologist": "Dr X",
             "status": "final"}
     hl7 = export.to_hl7(p, BREAST, meta)
-    assert hl7.startswith("MSH|^~\\&|SINOPTIK")
+    assert hl7.startswith("MSH|^~\\&|BRPIS")
     assert "H-2026\\F\\1" in hl7  # escaped pipe
     assert "OBX|" in hl7
     js = export.to_json(p, BREAST, meta)
@@ -1177,7 +1177,7 @@ def test_v26_network_check(tmp_path):
         assert rep.state == netcheck.OK, rep.text()
         assert any(c.name == "Istovremeni rad" and "još 1" in c.detail for c in rep.checks), rep.text()
     p = netcheck.save(r, tmp_path)
-    assert p.read_text(encoding="utf-8").startswith("Sinoptik ")
+    assert p.read_text(encoding="utf-8").startswith("BRPIS ")
 
 
 def test_v27_reviewed_icdo_codes_and_oropharynx_groups():

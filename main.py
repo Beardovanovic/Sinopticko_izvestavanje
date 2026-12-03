@@ -1,4 +1,7 @@
-"""Sinoptik – synoptic reporting for tumour pathology (CAP-based, Serbian)."""
+"""BRPIS – Pathology Information System for a hospital pathology department (Serbian UI).
+
+The Python package keeps its old name `sinoptik`: the starter in the base folder of every PC never updates
+and reads sinoptik/ from each new zip (see sinoptik/update.py)."""
 import sys
 from pathlib import Path
 

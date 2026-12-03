@@ -6,6 +6,12 @@ of the form shows that section plus the protocol's own elements recorded at the 
 "Preparat" section and tumour site / focality / size / number of tumours / macroscopic findings / mesorectum /
 prostate weight – with their follow-up questions. They are the same answers as in the full protocol, so what
 is entered at grossing flows straight into the synoptic report.
+
+A range of protocol numbers (11123-11128/26, Bojan 2 Dec 2026): every number is its own container, so the case
+gets one Makroskopski opis per number, each headed with its number. The first number's box is the section's own
+answers (so a range case saved before keeps its text there and a single number is unchanged); numbers 2..N are
+kept in answers[PARTS_KEY], one dict per number in the order of the range, each with its number under "num".
+Fiksacija and „Makroskopski opis uradio/la” (ONCE_IDS) and the protocol's own grossing elements stay once.
 """
 from __future__ import annotations
 
@@ -18,6 +24,8 @@ GROSS_PREFIXES = (
     "greatest_dimension_of_dominant_nodule", "additional_dimension_of_dominant_nodule",
 )
 GROSS_SECTION_TITLES = ("Preparat",)
+PARTS_KEY = "_gross_parts"          # numbers 2..N of a range: [{"num": "11124/26", item id: answer, …}, …]
+ONCE_IDS = ("gross_fixative", "gross_by")   # written once for the whole range
 
 
 def applies(protocol) -> bool:
@@ -57,6 +65,83 @@ def apply(protocol, Item, Section, Option) -> None:
     protocol.sections.insert(0, Section(id=SECTION_ID, title="Makroskopski opis", items=_items(protocol, Item, Option)))
 
 
+def part_items(protocol) -> list:
+    """Items of the section „Makroskopski opis” that every number of a range has its own of, in their order."""
+    return [it for sec in protocol.sections if sec.id == SECTION_ID for it in sec.items if it.id not in ONCE_IDS]
+
+
+def part_ids(protocol) -> set[str]:
+    return {it.id for it in part_items(protocol)}
+
+
+def _base(key: str) -> str:
+    return key.split(":", 1)[0]          # 'gross_fixative:other' is the text typed into an option of the item
+
+
+def _filled(v) -> bool:
+    return v not in (None, "", [], {})
+
+
+def parts(answers: dict | None) -> list[dict]:
+    """The boxes of numbers 2..N as kept (a list of dicts; anything else counts as none)."""
+    v = (answers or {}).get(PARTS_KEY)
+    return [p for p in v if isinstance(p, dict)] if isinstance(v, list) else []
+
+
+def part_filled(part: dict | None) -> bool:
+    return any(k != "num" and _filled(v) for k, v in (part or {}).items())
+
+
+def range_numbers(protocol, case_number: str | None) -> list[str]:
+    """Every number of the case as 'n/yy' when it is a range and the protocol has a Makroskopski opis; else []."""
+    from . import casenum
+    if not any(sec.id == SECTION_ID for sec in protocol.sections):
+        return []
+    nums = casenum.case_numbers(case_number or "")
+    return nums if len(nums) > 1 else []
+
+
+def sync_parts(answers: dict, numbers: list[str]) -> list[dict]:
+    """The boxes of numbers 2..N for the form, in place in `answers`: one more empty box for every new number,
+    each box marked with the number at its place (a corrected range keeps the texts by place). Boxes past the end of
+    a shorter range are left as they are (saving refuses while one of them has text, see parts_error)."""
+    want = max(0, len(numbers) - 1)
+    have = answers.get(PARTS_KEY)
+    if not isinstance(have, list):
+        if not want:
+            return []
+        have = answers[PARTS_KEY] = []
+    for i, p in enumerate(have):
+        if not isinstance(p, dict):
+            have[i] = {}
+    while len(have) < want:
+        have.append({})
+    for i in range(want):
+        have[i]["num"] = numbers[i + 1]
+    return have[:want]
+
+
+def parts_error(answers: dict, numbers: list[str], case_number: str) -> str:
+    """Why the case may not be saved with this number: a box of a number that is no longer in the range still has
+    text (Bojan's rule: refuse, naming the number); "" otherwise."""
+    lost = [p for p in parts(answers)[max(0, len(numbers) - 1):] if part_filled(p)]
+    if not lost:
+        return ""
+    names = ", ".join(p.get("num") or "?" for p in lost)
+    return (f"Makroskopski opis je unet za broj {names}, a taj broj više nije u broju slučaja {case_number}. "
+            "Vratite broj u raspon ili prvo obrišite taj makroskopski opis.")
+
+
+def trim_parts(answers: dict, numbers: list[str]) -> None:
+    """Before saving: only the boxes of numbers 2..N of the range stay (in place, the form keeps editing them)."""
+    have = answers.get(PARTS_KEY)
+    if not isinstance(have, list):
+        return
+    del have[max(0, len(numbers) - 1):]
+    if not have:
+        del answers[PARTS_KEY]
+
+
 def kept(answers: dict | None, protocol) -> dict:
     """What a case keeps of its Makroskopski opis when another protocol is chosen for it (v0.43): the answers of
     the shared section (fixation, label, pieces, dimensions, description, cassette key, who grossed …) that the
@@ -65,7 +150,13 @@ def kept(answers: dict | None, protocol) -> dict:
     if not applies(protocol):
         return {}
     ids = {it.id for sec in protocol.sections if sec.id == SECTION_ID for it in sec.items}
-    return {k: v for k, v in (answers or {}).items() if k in ids and v not in (None, "", [], {})}
+    out = {k: v for k, v in (answers or {}).items() if k in ids and v not in (None, "", [], {})}
+    own = part_ids(protocol)             # a range: the boxes of numbers 2..N, with what the new protocol has too
+    boxes = [{"num": p.get("num"), **{k: v for k, v in p.items() if _base(k) in own and _filled(v)}}
+             for p in parts(answers)]
+    if any(part_filled(b) for b in boxes):
+        out[PARTS_KEY] = boxes
+    return out
 
 
 def gross_ids(protocol) -> set[str]:
@@ -100,17 +191,23 @@ def _refs(cond) -> list[str]:
     return out
 
 
-def gross_lines(protocol, answers: dict) -> list[str]:
+def gross_lines(protocol, answers: dict, case_number: str = "") -> list[str]:
     """What „Štampaj makroskopski opis” prints (v0.42): every answered item of the "Makroskopski opis" view
-    (also those switched off in the report – the sheet goes with the material, not to the patient), by section."""
+    (also those switched off in the report – the sheet goes with the material, not to the patient), by section.
+    A range (case_number 11123-11128/26): the section's boxes one after another, each under its number."""
+    numbers = range_numbers(protocol, case_number)
+    lines: list[str] = []
+    if numbers:
+        body = protocol.gross_range_lines(answers, numbers, include_excluded=True)
+        title = next(sec.title for sec in protocol.sections if sec.id == SECTION_ID)
+        lines = [title.upper(), *body] if body else []
     if applies(protocol):
         ids = gross_ids(protocol)
     else:
         ids = {it.id for sec in protocol.sections if sec.id == SECTION_ID for it in sec.items}
-    lines: list[str] = []
     current = None
     for row in protocol.render_items(answers, include_excluded=True):
-        if row["item_id"] not in ids:
+        if row["item_id"] not in ids or (numbers and row["section_id"] == SECTION_ID):
             continue
         if row["section"] != current:
             current = row["section"]

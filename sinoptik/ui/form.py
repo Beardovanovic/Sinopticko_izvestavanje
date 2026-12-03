@@ -12,6 +12,7 @@ from PySide6.QtWidgets import (
 )
 
 from . import theme
+from .. import gross
 from ..engine import CHOICE, EXCLUDED_KEY, MULTI, NUMBER, TEXT, Item, Protocol
 
 DICTATION_ITEMS = ("gross_description",)   # polja sa diktiranjem (Makroskopski opis)
@@ -79,11 +80,14 @@ class ItemWidget(QFrame):
     dictationCaptured = Signal(str, object)    # v0.51: item id, the final dictation pass (for learning)
     trainRequested = Signal()                  # v0.51: „Treniraj…”
 
-    def __init__(self, item: Item, answers: dict, parent=None):
+    def __init__(self, item: Item, answers: dict, parent=None, tools: bool = True):
+        """tools=False: the box of a further number of a range (Makroskopski opis per number) – no dictation and
+        no „Predlog…” there yet, and „u izveštaju” is set once, in the first number's box."""
         super().__init__(parent)
         self.item = item
         self.answers = answers
         self._loading = False
+        self._tools = tools
         self.inputs: dict[str, QLineEdit] = {}
         self.setObjectName("item")
 
@@ -131,6 +135,8 @@ class ItemWidget(QFrame):
         body = QVBoxLayout()
         body.setContentsMargins(14, 0, 0, 0)
         lay.addLayout(body)
+        if not tools:
+            self.in_report.hide()
         if item.type == "header":
             title.setObjectName("subHeader")
             self.in_report.hide()
@@ -255,14 +261,16 @@ class ItemWidget(QFrame):
             self.edit = QPlainTextEdit()
             self.edit.setFixedHeight(64)
             self.edit.textChanged.connect(self._on_change)
-            if self.item.id in DICTATION_ITEMS:          # mikrofon iznad polja (v0.28)
+            if self.item.id in DICTATION_ITEMS and self._tools:      # mikrofon iznad polja (v0.28)
                 from .dictation import DictationBar
                 self.edit.setFixedHeight(150)
                 self.dictation = DictationBar(self.edit, self)
                 self.dictation.captured.connect(lambda d: self.dictationCaptured.emit(self.item.id, d))
                 self.dictation.trainRequested.connect(self.trainRequested)
                 body.addWidget(self.dictation)
-            if self.item.id in WORDING_ITEMS:            # v0.50: proposal from the signed texts
+            if not self._tools and self.item.id == "gross_description":
+                self.edit.setFixedHeight(120)
+            if self.item.id in WORDING_ITEMS and self._tools:        # v0.50: proposal from the signed texts
                 self.wording_btn = QToolButton(text="✎ Predlog…")
                 self.wording_btn.setObjectName("wordingButton")
                 self.wording_btn.setToolTip("Predlog teksta iz potpisanih izveštaja (vaš stil ili odeljenje)")
@@ -345,8 +353,9 @@ class ItemWidget(QFrame):
         it, a = self.item, self.answers
         val = a.get(it.id)
         excluded = it.id in (a.get(EXCLUDED_KEY) or [])
-        self.in_report.setChecked(not excluded)
-        self._style_excluded(excluded)
+        if self._tools:                  # a further number's box: „u izveštaju” of the first box counts
+            self.in_report.setChecked(not excluded)
+            self._style_excluded(excluded)
         if it.type == "header":
             self._loading = False
             return
@@ -454,11 +463,26 @@ class ProtocolForm(QScrollArea):
         self.widgets: dict[str, ItemWidget] = {}
         self.boxes = []
         self.filter: set[str] | None = None        # v0.23: only these items (e.g. the gross view)
+        # a range of numbers (11123-11128/26): one Makroskopski opis per number, each under its number (set_numbers)
+        own = gross.part_ids(protocol)
+        self._numbers: list[str] = []
+        self._gross_layout = None
+        self._first_head = None
+        self.part_blocks: list[QWidget] = []
+        self.part_widgets: list[ItemWidget] = []
+        self._read_only = False
         for sec in protocol.sections:
             box = QGroupBox(sec.title.upper().replace("PTNM", "pTNM"))
             bl = QVBoxLayout(box)
             bl.setSpacing(2)
+            if sec.id == gross.SECTION_ID and own:
+                self._gross_layout = bl
+                self._first_head = QLabel()
+                self._first_head.setObjectName("subHeader")
+                self._first_head.hide()
             for it in sec.items:
+                if self._first_head is not None and it.id in own and bl.indexOf(self._first_head) < 0:
+                    bl.addWidget(self._first_head)
                 w = ItemWidget(it, answers)
                 w.changed.connect(self._changed)
                 w.noteRequested.connect(self.noteRequested)
@@ -481,11 +505,58 @@ class ProtocolForm(QScrollArea):
         self.refresh()
         self.changed.emit()
 
+    def set_numbers(self, numbers) -> None:
+        """The numbers of the case: for a range one more box of the Makroskopski opis for every number after the
+        first, each headed with its number, bound to its dict in answers (gross.sync_parts). One number: none."""
+        numbers = list(numbers or [])
+        if self._gross_layout is None or numbers == self._numbers:
+            return
+        self._numbers = numbers
+        shown = gross.sync_parts(self.answers, numbers)
+        for blk in self.part_blocks:
+            blk.setParent(None)
+            blk.deleteLater()
+        self.part_blocks, self.part_widgets = [], []
+        self._first_head.setText(numbers[0] if len(numbers) > 1 else "")
+        self._first_head.setVisible(len(numbers) > 1)
+        once_after = [self.widgets[i] for i in gross.ONCE_IDS if i in self.widgets
+                      and self._gross_layout.indexOf(self.widgets[i]) > self._gross_layout.indexOf(self._first_head)]
+        at = min((self._gross_layout.indexOf(w) for w in once_after), default=self._gross_layout.count())
+        items = gross.part_items(self.protocol)
+        for i, part in enumerate(shown):
+            blk = QWidget()
+            bl = QVBoxLayout(blk)
+            bl.setContentsMargins(0, 8, 0, 0)
+            bl.setSpacing(2)
+            head = QLabel(numbers[i + 1])
+            head.setObjectName("subHeader")
+            bl.addWidget(head)
+            blk._items = []
+            for it in items:
+                w = ItemWidget(it, part, tools=False)
+                w.changed.connect(self._changed)
+                w.noteRequested.connect(self.noteRequested)
+                w.load()
+                w.setEnabled(not self._read_only)
+                bl.addWidget(w)
+                blk._items.append(w)
+                self.part_widgets.append(w)
+            self._gross_layout.insertWidget(at + i, blk)
+            self.part_blocks.append(blk)
+        self.refresh()
+
     def refresh(self):
         p, a = self.protocol, self.answers
         missing = {it.id for it in p.missing_required(a)}
         sugg = p.suggestions(a)
         warns = p.warnings(a)
+        for blk in self.part_blocks:                 # the boxes of further numbers follow the first box's items
+            any_visible = False
+            for w in blk._items:
+                vis = p.is_visible(w.item, a) and (self.filter is None or w.item.id in self.filter)
+                w.setVisible(vis)
+                any_visible |= vis
+            blk.setVisible(any_visible)
         for sec, box in self.boxes:
             sec_visible = p.is_visible(sec, a)
             any_visible = False
@@ -578,5 +649,6 @@ class ProtocolForm(QScrollArea):
         return [w.dictation for w in self.widgets.values() if getattr(w, "dictation", None) is not None]
 
     def set_read_only(self, ro: bool):
-        for w in self.widgets.values():
+        self._read_only = ro
+        for w in [*self.widgets.values(), *self.part_widgets]:
             w.setEnabled(not ro)

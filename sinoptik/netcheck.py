@@ -53,7 +53,7 @@ class Report:
         return FAIL if FAIL in s else WARN if WARN in s else OK
 
     def text(self) -> str:
-        lines = [f"Sinoptik {__version__} – provera zajedničke baze i dijagnostika",
+        lines = [f"BRPIS {__version__} – provera zajedničke baze i dijagnostika",
                  f"Računar: {self.host}   Vreme: {self.started:%d.%m.%Y. %H:%M:%S}",
                  f"Folder: {self.folder}", "",
                  {OK: "REZULTAT: sve provere su prošle.",
