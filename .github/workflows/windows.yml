@@ -98,7 +98,7 @@ jobs:
     needs: spreman
     if: needs.spreman.outputs.windows == 'true'
     runs-on: windows-latest
-    timeout-minutes: 50
+    timeout-minutes: 75   # testovi 29-32 min na običnom runner-u; 3. dec PR 85 prekinut na 50 min na sporom runner-u
     env:
       # prenosiva verzija na main-u, kada se ručno zatraži i kada PR menja pakete ili prenosivu verziju
       PRENOSIVA: ${{ github.event_name == 'push' || inputs.prenosiva == true || needs.spreman.outputs.prenosiva == 'true' }}
