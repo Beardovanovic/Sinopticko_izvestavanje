@@ -182,80 +182,67 @@
       {
        "id": "nevus",
        "label": "Melanocitni nevus",
-       "icd10": "D22.9",
-       "snomed": "400010006"
+       "icd10": "D22.9"
       },
       {
        "id": "dysplastic_nevus",
        "label": "Displastični nevus",
-       "icd10": "D22.9",
-       "snomed": "254818000"
+       "icd10": "D22.9"
       },
       {
        "id": "seb_k",
        "label": "Seboroična keratoza",
-       "icd10": "L82",
-       "snomed": "394726009"
+       "icd10": "L82"
       },
       {
        "id": "actinic",
        "label": "Aktinična keratoza",
-       "icd10": "L57.0",
-       "snomed": "201101007"
+       "icd10": "L57.0"
       },
       {
        "id": "epidermoid",
        "label": "Epidermalna (infundibularna) cista",
-       "icd10": "L72.0",
-       "snomed": "419603000"
+       "icd10": "L72.0"
       },
       {
        "id": "trichilemmal",
        "label": "Trihilemalna cista",
-       "icd10": "L72.1",
-       "snomed": "254677004"
+       "icd10": "L72.1"
       },
       {
        "id": "dermatofibroma",
        "label": "Dermatofibrom",
-       "icd10": "D23.9",
-       "snomed": "427186000"
+       "icd10": "D23.9"
       },
       {
        "id": "acrochordon",
        "label": "Fibroepitelni polip (akrohordon)",
-       "icd10": "L91.8",
-       "snomed": "201091002"
+       "icd10": "L91.8"
       },
       {
        "id": "verruca",
        "label": "Veruka (verruca vulgaris)",
-       "icd10": "B07",
-       "snomed": "57019003"
+       "icd10": "B07"
       },
       {
        "id": "pyogenic",
        "label": "Piogeni granulom (lobularni kapilarni hemangiom)",
-       "icd10": "L98.0",
-       "snomed": "39629007"
+       "icd10": "L98.0"
       },
       {
        "id": "lipoma",
        "label": "Lipom",
-       "icd10": "D17.9",
-       "snomed": "93163002"
+       "icd10": "D17.9"
       },
       {
        "id": "dermatitis",
        "label": "Dermatitis (spongiozni / psoriaziformni / lihenoidni)",
-       "icd10": "L30.9",
-       "snomed": "703938007"
+       "icd10": "L30.9"
       },
       {
        "id": "psoriasis",
        "label": "Psorijaza",
-       "icd10": "L40.9",
-       "snomed": "9014002"
+       "icd10": "L40.9"
       },
       {
        "id": "other",

@@ -75,13 +75,11 @@
      "options": [
       {
        "id": "proliferative",
-       "label": "Proliferativni endometrijum",
-       "snomed": "46371004"
+       "label": "Proliferativni endometrijum"
       },
       {
        "id": "secretory",
-       "label": "Sekretorni endometrijum",
-       "snomed": "37266000"
+       "label": "Sekretorni endometrijum"
       },
       {
        "id": "menstrual",
@@ -90,14 +88,12 @@
       {
        "id": "atrophic",
        "label": "Atrofični endometrijum",
-       "icd10": "N85.8",
-       "snomed": "301455002"
+       "icd10": "N85.8"
       },
       {
        "id": "disordered",
        "label": "Neuredni proliferativni endometrijum",
-       "icd10": "N85.8",
-       "snomed": "405286004"
+       "icd10": "N85.8"
       },
       {
        "id": "breakdown",
@@ -111,32 +107,27 @@
       {
        "id": "hyperplasia",
        "label": "Hiperplazija endometrijuma bez atipije",
-       "icd10": "N85.0",
-       "snomed": "237072009"
+       "icd10": "N85.0"
       },
       {
        "id": "atypical",
        "label": "Atipična hiperplazija / EIN",
-       "icd10": "N85.1",
-       "snomed": "277158007"
+       "icd10": "N85.1"
       },
       {
        "id": "polyp",
        "label": "Polip endometrijuma",
-       "icd10": "N84.0",
-       "snomed": "1237359009"
+       "icd10": "N84.0"
       },
       {
        "id": "endometritis",
        "label": "Hronični endometritis",
-       "icd10": "N71.1",
-       "snomed": "63922003"
+       "icd10": "N71.1"
       },
       {
        "id": "poc",
        "label": "Ostaci trudnoće (horionske resice / decidua)",
-       "icd10": "O06.9",
-       "snomed": "371374003"
+       "icd10": "O06.9"
       },
       {
        "id": "insufficient",
