@@ -36,8 +36,10 @@ from pathlib import Path
 from . import hitno as H
 from .storage import IntegrityErrors
 
-LABS = {"imuno": "Imunolab", "histo": "Histolab"}
-LAB_CHOICES = {"imuno": "Imunolab", "histo": "Histolab", "both": "Imunolab i Histolab"}
+LABS = {"imuno": "Imunolab", "histo": "Histolab", "cyto": "Citologija"}     # cyto: the cytology bench (cyto_bench.py)
+LAB_CHOICES = {"imuno": "Imunolab", "histo": "Histolab", "both": "Imunolab i Histolab", "cyto": "Citologija"}
+BOTH = ("imuno", "histo")     # a technician's "both" (and the board's scope "both"): Imunolab and Histolab
+ALL = "all"                   # the board's scope of the administrator: every laboratory
 # what the doctor enters with the analysis
 KINDS = {"plain": "kalup", "antibodies": "kalup i antitela", "levels": "kalup i broj nivoa",
          "reserve": "broj slučaja (rezerva)", "sendout": "kalup, šta se šalje, odredište i traženu analizu"}
@@ -536,14 +538,17 @@ def natural_key(name: str):
 
 
 def user_labs(user) -> tuple[str, ...]:
-    """Laboratories whose board the user works on: a technician his own (or both), the administrator both."""
+    """Laboratories whose board the user works on: a technician his own (or Imunolab and Histolab), the
+    administrator every one."""
     if user is None:
         return tuple(LABS)
     if not user.can("lab_work"):
         return ()
     lab = getattr(user, "lab", "") or ""
-    if user.role == "admin" or lab == "both":
+    if user.role == "admin":
         return tuple(LABS)
+    if lab == "both":
+        return BOTH
     return (lab,) if lab in LABS else ()
 
 
@@ -577,7 +582,7 @@ def analysis_text(order, antibodies: bool = True) -> str:
         abs_ = order.get("antibodies") or []
         if abs_:
             name += ": " + ", ".join(f"{a['n']}. {a['name']}" for a in abs_)
-    elif kind in ("sendout", "external") and order.get("request"):      # external: Konsultacija, Revizija, …
+    elif kind in ("sendout", "external", "cytology") and order.get("request"):   # external: Konsultacija, …
         name += f": {order['request']}"
     return name
 
@@ -724,8 +729,9 @@ class Lab:
                 "INSERT INTO lab_services (lab, name, kind, sort) VALUES (?,?,?,?)",
                 [(lab, name, kind, n * 10) for n, (lab, name, kind) in enumerate(SEED_SERVICES, 1)])
         # v8: every laboratory gets „Spoljna laboratorija” (last in its part of the doctor's menu) and a short
-        # list of what is usually asked for. A database of v0.34 gets them at its upgrade, once.
-        for lab in LABS:
+        # list of what is usually asked for. A database of v0.34 gets them at its upgrade, once. The cytology bench
+        # (cyto_bench.py) receives samples and sends nothing out; its analyses are the ones it adds itself.
+        for lab in BOTH:
             row = self.conn.execute("SELECT id, kind FROM lab_services WHERE lab=? AND name=?",
                                     (lab, SENDOUT)).fetchone()
             if row is None:
@@ -759,7 +765,7 @@ class Lab:
 
     # ---------------------------------------------------------------- analyses the laboratories offer
     def services(self, lab: str | None = None, active_only: bool = True) -> list[dict]:
-        """lab: imuno | histo → what that laboratory does; None or both → everything (Imunolab first)."""
+        """lab: imuno | histo | cyto → what that laboratory does; None or both → everything (Imunolab first)."""
         where, args = [], []
         if active_only:
             where.append("active=1")
@@ -767,7 +773,7 @@ class Lab:
             where.append("lab=?")
             args.append(lab)
         rows = self.conn.execute("SELECT * FROM lab_services" + (" WHERE " + " AND ".join(where) if where else "")
-                                 + " ORDER BY CASE lab WHEN 'imuno' THEN 0 ELSE 1 END, sort, id", args)
+                                 + " ORDER BY CASE lab WHEN 'imuno' THEN 0 WHEN 'histo' THEN 1 ELSE 2 END, sort, id", args)
         return [dict(r) for r in rows]
 
     def service(self, service_id: int) -> dict | None:
@@ -1994,11 +2000,11 @@ class Lab:
     def board(self, lab: str = "both", done_day: str | None = None, done_number: str = "",
               limit: int = 300) -> dict:
         """The laboratory's three columns: {"ordered": [...], "working": [...], "done": [...], "total": {...}}.
-        lab: imuno | histo | both. The right column holds what was finished on done_day (today when None), or –
+        lab: imuno | histo | cyto, both (Imunolab and Histolab) or all. The right column holds what was finished on done_day (today when None), or –
         when a PH number or a patient ID is given – the finished orders of that case or patient of any day.
         A column shows at most `limit` cards (the oldest open ones, the last finished ones); "total" says how
         many there are, so that the board can tell when some are not shown."""
-        labs = tuple(LABS) if lab not in LABS else (lab,)
+        labs = (lab,) if lab in LABS else BOTH if lab == "both" else tuple(LABS)
         mark = ",".join("?" * len(labs))
         out: dict = {}
         total: dict[str, int] = {}

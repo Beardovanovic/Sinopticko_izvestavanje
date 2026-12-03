@@ -58,8 +58,9 @@ def _refresh_ms(db) -> int:
         return live.interval_seconds(db) * 1000
     except Exception:  # noqa: BLE001 - a test double without settings
         return REFRESH_MS
-PRINTER_KEYS = {"imuno": "lab_printer_imuno", "histo": "lab_printer_histo"}    # db.setting and QSettings
-IN_LAB = {"imuno": "u Imunolabu", "histo": "u Histolabu"}
+PRINTER_KEYS = {"imuno": "lab_printer_imuno", "histo": "lab_printer_histo",       # db.setting and QSettings
+                "cyto": "lab_printer_cyto"}
+IN_LAB = {"imuno": "u Imunolabu", "histo": "u Histolabu", "cyto": "u Citologiji"}
 STATE_TONE = {k: f"state_{k}" for k in ("proposed", "ordered", "working", "done", "impossible", "rejected",
                                         "cancelled")}            # v0.55: theme tokens (light and dark)
 STATE_SHORT = (("proposed", "čeka potvrdu patologa"), ("ordered", "naručeno"), ("working", "u radu"),
