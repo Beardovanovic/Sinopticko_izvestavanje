@@ -5,7 +5,11 @@ Centar za imidžing dijagnostiku, the biopsy orders of the report chosen, the br
 
 Hitno (part B, schema 21): a biopsy order still waiting for the laboratory shows HITNO when it is urgent, and a
 pathologist or the Administrator marks or unmarks it here („Hitno ▾”); the laboratory's reception list and the
-Administrator's board then show it red and on top."""
+Administrator's board then show it red and on top.
+
+B1 (Bojan, 2 Dec 2026: breast biopsies from radiology only on the CAP breast biopsy protocols): every order line says
+whether it is linked to a case, and „Poveži sa ovim slučajem ▾” links an order to the case open in the window
+(order_links; the case's protocol must be one the order allows)."""
 from __future__ import annotations
 
 from PySide6.QtCore import Qt, Signal
@@ -16,6 +20,7 @@ from PySide6.QtWidgets import (QComboBox, QHBoxLayout, QLabel, QMenu, QMessageBo
 from .. import hitno as H
 from .. import imaging as I
 from .. import imaging_orders as O
+from .. import order_links as L
 from .. import storage
 from . import hitno as hitno_ui
 from .breast_map import LEGEND, SHAPES, BreastMap
@@ -34,7 +39,7 @@ def report_title(r: dict, names: dict) -> str:
 WAITING = ("ordered", "biopsied")      # stages in which the laboratory has not received the sample yet
 
 
-def order_summary(o: dict, names: dict) -> str:
+def order_summary(o: dict, names: dict, link: str = "") -> str:
     a = o.get("answers") or {}
     proc = a.get("o_procedure") or ""
     if a.get("o_needle"):
@@ -56,16 +61,20 @@ def order_summary(o: dict, names: dict) -> str:
         times.append(f"primio/la {names.get(rb, rb)} {O.when(o['received_at'], year=False)}")
     else:
         times.append("još nije primljeno u laboratoriji")
+    if link:
+        times.append(link)
     return first + "\n" + " · ".join(times)
 
 
 class RadiologyPanel(QWidget):
     """set_patient(pid) shows the signed reports of that patient; count tells the tab title."""
     counted = Signal(int)
+    linked = Signal()                          # an order was linked to the open case (the window re-checks protocols)
 
     def __init__(self, db, parent=None, user=None):
         super().__init__(parent)
         self.db, self.user = db, user          # user: the Hitno action (MainWindow.apply_role sets it)
+        self.case_ref: tuple = (None, "")      # (case id, PH number) of the case open in the window (B1)
         self.pid = ""
         self.reports: list[dict] = []
         self.names: dict = {}
@@ -93,6 +102,14 @@ class RadiologyPanel(QWidget):
         self.hitno_menu = QMenu(self.hitno_btn)
         self.hitno_btn.setMenu(self.hitno_menu)
         hrow.addWidget(self.hitno_btn)
+        self.link_btn = QToolButton(text="Poveži sa ovim slučajem ▾")
+        self.link_btn.setToolTip("Uputnica se povezuje sa slučajem otvorenim u prozoru; slučaj tada može imati samo "
+                                 "protokole koje uputnica dozvoljava (biopsija dojke: CAP protokoli biopsije dojke).")
+        self.link_btn.setPopupMode(QToolButton.InstantPopup)
+        self.link_menu = QMenu(self.link_btn)
+        self.link_btn.setMenu(self.link_menu)
+        hrow.addWidget(self.link_btn)
+        self.link_btn.hide()
         hrow.addStretch(1)
         v.addLayout(hrow)
         self.hitno_btn.hide()
@@ -171,6 +188,7 @@ class RadiologyPanel(QWidget):
             self.orders.hide()
             self._orders = []
             self._hitno_menu()
+            self._link_menu()
             self.map.set_points([], None)
             return
         self.map.set_side(r["side"])
@@ -180,10 +198,39 @@ class RadiologyPanel(QWidget):
             orders = [o for o in O.OrderStore(self.db.conn).of_report(r["id"]) if o["stage"] != "cancelled"]
         except storage.Errors:
             orders = []
-        self.orders.setText("\n".join(order_summary(o, self.names) for o in orders))
+        try:
+            links = {o["id"]: L.order_case_text(self.db.conn, L.IMG, o["id"]) for o in orders}
+        except storage.Errors:
+            links = {}
+        self.orders.setText("\n".join(order_summary(o, self.names, links.get(o["id"], "")) for o in orders))
         self.orders.setVisible(bool(orders))
         self._orders = orders
+        self._links = links
         self._hitno_menu()
+        self._link_menu()
+
+    def _link_menu(self) -> None:
+        """„Poveži sa ovim slučajem ▾”: the orders not linked yet, for whoever edits cases, once the case has a number."""
+        self.link_menu.clear()
+        number = (self.case_ref[1] or "").strip()
+        free = [o for o in self._orders if getattr(self, "_links", {}).get(o["id"]) == "nije povezano sa slučajem"]
+        for o in free:
+            self.link_menu.addAction(f"Uputnica {o['number']} → slučaj {number}", lambda o=o: self.link_order(o))
+        may = self.user is None or self.user.can("edit")
+        self.link_btn.setVisible(bool(free) and bool(number) and may)
+
+    def link_order(self, o: dict) -> bool:
+        try:
+            L.link(self.db.conn, L.IMG, o["id"], self.case_ref[1], self.user)
+        except L.LinkError as e:
+            QMessageBox.warning(self, "Radiologija", str(e))
+            return False
+        except storage.Errors:
+            QMessageBox.information(self, "Radiologija", "Baza trenutno nije dostupna, pa veza nije sačuvana.")
+            return False
+        self._show()
+        self.linked.emit()
+        return True
 
     def _hitno_menu(self) -> None:
         """„Hitno ▾”: one entry per order still waiting for the laboratory (a pathologist or the Administrator)."""
