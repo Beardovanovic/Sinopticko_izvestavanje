@@ -128,7 +128,8 @@ class Protocol:
         from .staging_notes import note_for
         from .who_notes import who_note_for
         autocalc.apply(p, Item, Option)
-        from . import cyto, gross, icdo, nt_codes
+        from . import cyto, cyto_link, gross, icdo, nt_codes
+        cyto_link.apply(p)
         icdo.apply(p, Item, Section)
         nt_codes.apply(p, Item, Section)
         cyto.apply(p)                              # cytology: ROM / codes sections off unless the Administrator turns them on
