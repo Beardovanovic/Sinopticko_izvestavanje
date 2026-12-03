@@ -635,9 +635,9 @@ PAED_LINES = {
     "P7": "Benigna citologija: kontrolni ultrazvuk za 6–12 meseci, a zatim, ako je nalaz stabilan, na 12–24 meseca "
           "tokom najmanje 5 godina; ponoviti FNA ako se pojave suspektne karakteristike ili čvor nastavi da raste.",
     # ETA wording until Bojan says which policy the department follows (coordinator, 2 Dec)
-    "P8": "Neodređena citologija (Bethesda III ili IV): ponovljena FNA posle 6 meseci, a zatim dalji postupak "
+    "P8": "Neodređena citologija (Betezda III ili IV): ponovljena FNA posle 6 meseci, a zatim dalji postupak "
           "dogovoriti na multidisciplinarnom konzilijumu.",
-    "P9": "Nedijagnostički uzorak (Bethesda I): ponovljena FNA moguća je najranije posle 3 meseca.",
+    "P9": "Nedijagnostički uzorak (Betezda I): ponovljena FNA moguća je najranije posle 3 meseca.",
 }
 PAED_ATA_ONLY = frozenset({"P6", "P9"})      # and the last sentence of P5
 
