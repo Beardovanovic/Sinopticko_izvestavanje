@@ -238,8 +238,12 @@ def dropped_lines_of(value_) -> list[list[int]]:
 
 # ---------------------------------------------------------------- the rows follow the orders
 def order_lines(order: dict) -> list[dict]:
-    """The rows one immunohistochemistry order gives, values empty: its block and each antibody line."""
-    return [{"order": order["id"], "n": a["n"], "block": _cell(order.get("block")), "antibody": _cell(a.get("name")),
+    """The rows one immunohistochemistry order gives, values empty: its block and each antibody line. The block of
+    a range case's order names its number too (schema 22): „A1 (11124/26)”."""
+    block, num = _cell(order.get("block")), _cell(order.get("num"))
+    if num:
+        block = f"{block} ({num})" if block else num
+    return [{"order": order["id"], "n": a["n"], "block": block, "antibody": _cell(a.get("name")),
              "clone": _cell(a.get("clone")), "result": "", "percent": None, "intensity": "", "note": ""}
             for a in sorted(order.get("antibodies") or [], key=lambda a: a.get("n") or 0) if _cell(a.get("name"))]
 

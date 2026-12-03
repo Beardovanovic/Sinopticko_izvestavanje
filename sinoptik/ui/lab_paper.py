@@ -23,7 +23,7 @@ from .. import lab as L
 from .. import storage
 from ..auth import UNASSIGNED, ui_visible
 from ..db import organ_name
-from .lab_orders import AntibodyGrid, BlockSection, _antibody_area, ask_expired
+from .lab_orders import AntibodyGrid, BlockSection, _antibody_area, ask_expired, fill_num_combo, num_combo
 from .lab_window import DB_AWAY, PlainDialog
 
 TITLE = "Narudžbenica sa uputnice"
@@ -84,6 +84,7 @@ class PaperOrderDialog(PlainDialog):
         self._case_timer = QTimer(self, singleShot=True, interval=300)
         self._case_timer.timeout.connect(self._look_up)
         self.number.textChanged.connect(lambda _t: self._case_timer.start())
+        self.number.textChanged.connect(lambda _t: self._numbers_changed())
         self.number.editingFinished.connect(self._look_up)
         form.addRow("Broj slučaja (PH):", self.number)
         self.case_note = QLabel()
@@ -116,6 +117,8 @@ class PaperOrderDialog(PlainDialog):
         lay.addLayout(form)
 
         row = QHBoxLayout()
+        self.num_label = QLabel("Broj:")              # schema 22: a range case – the number the block is from
+        self.num = num_combo()
         self.block_label = QLabel("Kalup:")
         self.block = QLineEdit()
         self.block.setPlaceholderText("npr. A3")
@@ -128,7 +131,8 @@ class PaperOrderDialog(PlainDialog):
         self.reserve = QLineEdit()
         self.reserve.setPlaceholderText("nnnn/yy")
         self.reserve.setMaximumWidth(130)
-        for w in (self.block_label, self.block, self.levels_label, self.levels, self.reserve_label, self.reserve):
+        for w in (self.num_label, self.num, self.block_label, self.block, self.levels_label, self.levels,
+                  self.reserve_label, self.reserve):
             row.addWidget(w)
         row.addStretch(1)
         lay.addLayout(row)
@@ -247,10 +251,35 @@ class PaperOrderDialog(PlainDialog):
     def _blocks_allowed(self) -> bool:
         return self._kind() == "antibodies"
 
+    def numbers(self) -> list[str]:
+        """The numbers of the typed case when it is a range (11123-11128/26); [] for one number."""
+        return L.range_numbers(self.number.text()) if hasattr(self, "number") else []
+
+    def _numbers_changed(self) -> None:
+        if not hasattr(self, "num"):
+            return
+        nums = self.numbers()
+        fill_num_combo(self.num, nums)
+        for section in self.extra:
+            section.set_numbers(nums)
+        self._service_changed()
+
+    def _num_of(self, combo) -> str:
+        return (combo.currentData() or "") if self.numbers() else ""
+
+    def _part_nums(self) -> list[str]:
+        """The number of a range case of the first block and of every block added (schema 22)."""
+        return [self._num_of(self.num)] + [self._num_of(section.num) for section in self.extra]
+
     def _service_changed(self, _i=None):
         kind = self._kind()
         for w in (self.block_label, self.block):
             w.setVisible(kind in ("plain", "antibodies", "levels", "sendout"))
+        nums = self.numbers()
+        if self.num.count() != (len(nums) + 1 if nums else 0):
+            fill_num_combo(self.num, nums)
+        for w in (self.num_label, self.num):           # every order of a range case names its number
+            w.setVisible(bool(nums) and kind is not None)
         for w in (self.levels_label, self.levels):
             w.setVisible(kind == "levels")
         for w in (self.reserve_label, self.reserve):
@@ -284,6 +313,7 @@ class PaperOrderDialog(PlainDialog):
         if not self._blocks_allowed():
             return None
         section = BlockSection(self.grid.items, self.blocks_inner)
+        section.set_numbers(self.numbers())
         section.remove_requested.connect(self.remove_block)
         self.blocks_lay.insertWidget(self.blocks_lay.count() - 1, section)
         self.extra.append(section)
@@ -361,16 +391,19 @@ class PaperOrderDialog(PlainDialog):
         case = self.case or {"case_id": None, "case_number": k.text(), "patient_id": self.patient.text().strip(),
                              "organ": "", "pathologist": "", "pathologist_user": None}
         doctor_user = doctor_user if doctor_user is not None else case["pathologist_user"]
+        nums = self._part_nums()
         try:
-            self.db.lab.check_many(s["id"], parts, levels=fields["levels"], reserve=fields["reserve"]) \
+            self.db.lab.check_many(s["id"], parts, levels=fields["levels"], reserve=fields["reserve"],
+                                   case_number=case["case_number"], nums=nums) \
                 if kind == "antibodies" else self.db.lab.check(
-                    s["id"], block=parts[0][0], antibodies=parts[0][1], **fields)
+                    s["id"], block=parts[0][0], antibodies=parts[0][1], case_number=case["case_number"],
+                    num=nums[0], **fields)
             if not ask_expired(self, expired):
                 return
             self.ids = self.db.lab.create_many(
                 case_number=case["case_number"], service_id=s["id"], user=self.user, parts=parts,
                 case_id=case["case_id"], patient_id=case["patient_id"], organ=case["organ"], pathologist=doctor,
-                pathologist_user=doctor_user, paper=True, **fields)
+                pathologist_user=doctor_user, paper=True, nums=nums, **fields)
         except L.LabError as e:
             QMessageBox.warning(self, TITLE, str(e))
             return
