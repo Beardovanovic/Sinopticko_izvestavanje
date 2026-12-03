@@ -8,6 +8,15 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.82.0 — Raspon brojeva, deo 2: diktiranje, Predlog i makroskopski list po broju (2026-12-03)
+
+- **Svaki broj raspona** (npr. 11123-11128/26) ima u Makroskopskom opisu svoje polje sa **diktiranjem** i
+  **„✎ Predlog…”**. Slučaj sa jednim brojem ostaje isti.
+- **Učenje**: diktat i potpisani tekst svakog polja uče se posebno, za svoj broj (bez promene šeme).
+- **„Štampaj makroskopski opis…”**: za raspon po jedan list za svaki broj, u jednoj štampi, svaki sa kodom svog
+  broja; Fiksacija, Uradio/la i elementi protokola na svakom listu.
+- **Izvoz** (JSON, HL7, NAACCR): makroskopski opis svakog broja, sa njegovim brojem.
+
 ## v0.81.0 — Nuklearna medicina, deo 2c: limfni čvorovi, šema, štampa i PDF, deca (2026-12-03)
 
 - **Limfni čvorovi vrata**: nivo, strana, veličina i izgled sa sličicama; procena se računa po ETA 2013 (lekar može

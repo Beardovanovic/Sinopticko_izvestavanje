@@ -80,14 +80,17 @@ class ItemWidget(QFrame):
     dictationCaptured = Signal(str, object)    # v0.51: item id, the final dictation pass (for learning)
     trainRequested = Signal()                  # v0.51: „Treniraj…”
 
-    def __init__(self, item: Item, answers: dict, parent=None, tools: bool = True):
-        """tools=False: the box of a further number of a range (Makroskopski opis per number) – no dictation and
-        no „Predlog…” there yet, and „u izveštaju” is set once, in the first number's box."""
+    def __init__(self, item: Item, answers: dict, parent=None, box: int = 1):
+        """box > 1: the item in the box of the range's box-th number (Makroskopski opis per number), bound to that
+        number's dict; dictation and „Predlog…” there too (v0.82) under the key "item#box" (gross.box_key), and
+        „u izveštaju” is set once, in the first number's box."""
         super().__init__(parent)
         self.item = item
         self.answers = answers
+        self.box = box
+        self.key = gross.box_key(item.id, box)
         self._loading = False
-        self._tools = tools
+        self._first = box <= 1
         self.inputs: dict[str, QLineEdit] = {}
         self.setObjectName("item")
 
@@ -135,7 +138,7 @@ class ItemWidget(QFrame):
         body = QVBoxLayout()
         body.setContentsMargins(14, 0, 0, 0)
         lay.addLayout(body)
-        if not tools:
+        if not self._first:
             self.in_report.hide()
         if item.type == "header":
             title.setObjectName("subHeader")
@@ -261,21 +264,19 @@ class ItemWidget(QFrame):
             self.edit = QPlainTextEdit()
             self.edit.setFixedHeight(64)
             self.edit.textChanged.connect(self._on_change)
-            if self.item.id in DICTATION_ITEMS and self._tools:      # mikrofon iznad polja (v0.28)
+            if self.item.id in DICTATION_ITEMS:                       # mikrofon iznad polja (v0.28)
                 from .dictation import DictationBar
-                self.edit.setFixedHeight(150)
+                self.edit.setFixedHeight(150 if self._first else 120)
                 self.dictation = DictationBar(self.edit, self)
-                self.dictation.captured.connect(lambda d: self.dictationCaptured.emit(self.item.id, d))
+                self.dictation.captured.connect(lambda d: self.dictationCaptured.emit(self.key, d))
                 self.dictation.trainRequested.connect(self.trainRequested)
                 body.addWidget(self.dictation)
-            if not self._tools and self.item.id == "gross_description":
-                self.edit.setFixedHeight(120)
-            if self.item.id in WORDING_ITEMS and self._tools:        # v0.50: proposal from the signed texts
+            if self.item.id in WORDING_ITEMS:                         # v0.50: proposal from the signed texts
                 self.wording_btn = QToolButton(text="✎ Predlog…")
                 self.wording_btn.setObjectName("wordingButton")
                 self.wording_btn.setToolTip("Predlog teksta iz potpisanih izveštaja (vaš stil ili odeljenje)")
                 self.wording_btn.setCursor(Qt.PointingHandCursor)
-                self.wording_btn.clicked.connect(lambda: self.wordingRequested.emit(self.item.id))
+                self.wording_btn.clicked.connect(lambda: self.wordingRequested.emit(self.key))
                 if getattr(self, "dictation", None) is not None:
                     self.dictation.layout().addWidget(self.wording_btn)
                 else:
@@ -353,7 +354,7 @@ class ItemWidget(QFrame):
         it, a = self.item, self.answers
         val = a.get(it.id)
         excluded = it.id in (a.get(EXCLUDED_KEY) or [])
-        if self._tools:                  # a further number's box: „u izveštaju” of the first box counts
+        if self._first:                  # a further number's box: „u izveštaju” of the first box counts
             self.in_report.setChecked(not excluded)
             self._style_excluded(excluded)
         if it.type == "header":
@@ -471,6 +472,7 @@ class ProtocolForm(QScrollArea):
         self.part_blocks: list[QWidget] = []
         self.part_widgets: list[ItemWidget] = []
         self._read_only = False
+        self._wording_on = self._training_on = self._dictation_on = None   # as last set (set_*_visible)
         for sec in protocol.sections:
             box = QGroupBox(sec.title.upper().replace("PTNM", "pTNM"))
             bl = QVBoxLayout(box)
@@ -533,10 +535,14 @@ class ProtocolForm(QScrollArea):
             bl.addWidget(head)
             blk._items = []
             for it in items:
-                w = ItemWidget(it, part, tools=False)
+                w = ItemWidget(it, part, box=i + 2)
                 w.changed.connect(self._changed)
                 w.noteRequested.connect(self.noteRequested)
+                w.wordingRequested.connect(self.wordingRequested)
+                w.dictationCaptured.connect(self.dictationCaptured)
+                w.trainRequested.connect(self.trainRequested)
                 w.load()
+                self._apply_tools(w)
                 w.setEnabled(not self._read_only)
                 bl.addWidget(w)
                 blk._items.append(w)
@@ -621,15 +627,35 @@ class ProtocolForm(QScrollArea):
             self.ensureWidgetVisible(w, 0, 120)
             w.setFocus()
 
+    def _all(self) -> list:
+        return [*self.widgets.values(), *self.part_widgets]
+
+    def widget_for(self, key: str):
+        """The widget of an item by its box key: "gross_description" or "gross_description#3" (v0.82)."""
+        return self.widgets.get(key) or next((w for w in self.part_widgets if w.key == key), None)
+
+    def _apply_tools(self, w) -> None:
+        """The boxes of further numbers show the tools as set for the first box (set_*_visible)."""
+        if getattr(w, "wording_btn", None) is not None and self._wording_on is not None:
+            w.wording_btn.setVisible(self._wording_on)
+        bar = getattr(w, "dictation", None)
+        if bar is not None:
+            if self._training_on is not None:
+                bar.train_btn.setVisible(self._training_on)
+            if self._dictation_on is not None:
+                self._dictation_parts(bar, self._dictation_on)
+
     def set_wording_visible(self, on: bool):
         """„Predlog…” buttons only for the levels that may use them (v0.50)."""
-        for w in self.widgets.values():
+        self._wording_on = on
+        for w in self._all():
             if getattr(w, "wording_btn", None) is not None:
                 w.wording_btn.setVisible(on)
 
     def set_training_visible(self, on: bool):
         """„Treniraj…” next to the dictation (v0.51): users whose dictations are kept for learning."""
-        for w in self.widgets.values():
+        self._training_on = on
+        for w in self._all():
             bar = getattr(w, "dictation", None)
             if bar is not None:
                 bar.train_btn.setVisible(on)
@@ -637,16 +663,21 @@ class ProtocolForm(QScrollArea):
     def set_dictation_visible(self, on: bool):
         """v0.52: „🎤 Diktiraj” and „▶ Reprodukuj” only on a PC that dictates (workplace role); „✎ Predlog…”,
         which sits in the same row, stays."""
-        for w in self.widgets.values():
+        self._dictation_on = on
+        for w in self._all():
             bar = getattr(w, "dictation", None)
             if bar is not None:
-                for part in (bar.button, bar.play_btn, bar.label):
-                    part.setVisible(on)
-                if not on:
-                    bar.train_btn.setVisible(False)
+                self._dictation_parts(bar, on)
+
+    @staticmethod
+    def _dictation_parts(bar, on: bool) -> None:
+        for part in (bar.button, bar.play_btn, bar.label):
+            part.setVisible(on)
+        if not on:
+            bar.train_btn.setVisible(False)
 
     def dictation_bars(self) -> list:
-        return [w.dictation for w in self.widgets.values() if getattr(w, "dictation", None) is not None]
+        return [w.dictation for w in self._all() if getattr(w, "dictation", None) is not None]
 
     def set_read_only(self, ro: bool):
         self._read_only = ro
