@@ -21,6 +21,23 @@ git switch -c moja-grana origin/release/v0.5
   (i isto dugme vraća taj korak). Obuka koja ne uspe ili se prekine ostavlja klasifikator kakav je bio.
 - Bez promene baze: samo podešavanja (`organ_check_interval_days`, `organ_check_last`, `organ_check_request`).
 
+## v0.73.2 — SNOMED CT uklonjen iz programa (2026-12-03)
+
+- **SNOMED CT više nije u programu.** Srbija nije članica SNOMED International-a, pa bi puna upotreba tražila
+  godišnju licencu. Uklonjene su sve SNOMED šifre (77) iz netumorskih šablona, polje „SNOMED CT” iz sekcije šifara
+  (sada „Šifre (MKB-10)”) i provera SNOMED identifikatora. **MKB-10 šifre i tekstovi dijagnoza ostaju isti.**
+- Stari slučajevi: SNOMED vrednost sačuvana u ranijim verzijama ostaje u bazi netaknuta, ali se više ne prikazuje,
+  ne štampa i ne izvozi (JSON, HL7); takav slučaj se otvara i čuva kao i ranije.
+- Bez promene baze.
+## v0.73.1 — „Betezda” umesto „Bethesda” (2026-12-03)
+
+- U citološkom šablonu za štitastu žlezdu piše **Betezda**: naziv šablona u izboru protokola, naslov nalaza
+  („CITOLOŠKI NALAZ: ŠTITASTA ŽLEZDA (BETEZDA 2023)”), naslovi sekcija i red sa rizikom maligniteta (kada ga
+  administrator uključi). Isto i u napomeni uz biopsiju debelog creva („po Betezda kriterijumima”).
+- Originalni engleski naziv knjige u redu „Prema:” ostaje „The Bethesda System for Reporting Thyroid
+  Cytopathology”. Već potpisani nalazi se ne menjaju.
+- Bez promene baze.
+
 ## v0.73.0 — Citološki nalazi: štitasta žlezda (Bethesda 2023) i serozne tečnosti (2026-12-03)
 
 - **Nova grupa „Citologija”** u izboru protokola, sa prva dva šablona: **štitasta žlezda** (The Bethesda System for

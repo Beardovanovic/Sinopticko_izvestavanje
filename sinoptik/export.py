@@ -4,7 +4,7 @@ from __future__ import annotations
 import json
 from datetime import datetime
 
-from . import case_sections
+from . import case_sections, nt_codes
 
 APP_NAME = "BRPIS"
 
@@ -17,14 +17,22 @@ def to_json(protocol, answers: dict, meta: dict) -> str:
         "protocol": {"id": protocol.id, "title": protocol.title, "source": protocol.source,
                      "version": protocol.version, "staging": protocol.staging},
         "elements": protocol.render_items(answers, include_excluded=True),  # all data, flagged in_report
-        "answers": answers,
+        "answers": _shown(answers),
         **case_sections.export(answers),             # v0.38: results of the laboratory, by name
         "report_text": _full_text(protocol, answers, meta),
         "version": meta.get("version", 1),
-        "addenda": [{k: a.get(k) for k in ("n", "kind", "protocol_id", "answers", "text", "created_at", "signed_by",
-                                           "signature")} for a in meta.get("addenda") or []],
+        "addenda": [{k: _shown(a.get(k)) if k == "answers" else a.get(k)
+                     for k in ("n", "kind", "protocol_id", "answers", "text", "created_at", "signed_by", "signature")}
+                    for a in meta.get("addenda") or []],
     }
     return json.dumps(doc, ensure_ascii=False, indent=2)
+
+
+def _shown(answers):
+    """Answers without the keys of removed features that older versions saved (v0.73.2: SNOMED CT)."""
+    if not isinstance(answers, dict):
+        return answers
+    return {k: v for k, v in answers.items() if k not in nt_codes.STORED_ONLY}
 
 
 def _full_text(protocol, answers: dict, meta: dict) -> str:
