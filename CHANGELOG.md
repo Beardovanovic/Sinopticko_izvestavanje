@@ -8,7 +8,7 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
-## vX.Y.Z — Provera organa na fotografijama, deo 2: upozorenja (2026-12-02)
+## v0.72.0 — Provera organa na fotografijama, deo 2: upozorenja (2026-12-03)
 
 - **Upozorenja:** posle svakog indeksiranja računar koji indeksira fotografije proverava fotografije iz poslednjih
   45 dana koje su dodeljene slučaju ili mu predložene, ali samo za grupe organa koje je obuka uključila. Fotografija
