@@ -86,32 +86,27 @@
       {
        "id": "acute",
        "label": "Akutni flegmonozni (supurativni) apendicitis",
-       "icd10": "K35.8",
-       "snomed": "85189001"
+       "icd10": "K35.8"
       },
       {
        "id": "gangrenous",
        "label": "Akutni gangrenozni apendicitis",
-       "icd10": "K35.8",
-       "snomed": "85189001"
+       "icd10": "K35.8"
       },
       {
        "id": "perforated",
        "label": "Akutni apendicitis sa perforacijom i peritonitisom",
-       "icd10": "K35.3",
-       "snomed": "286967008"
+       "icd10": "K35.3"
       },
       {
        "id": "abscess",
        "label": "Akutni apendicitis sa periapendikularnim apscesom",
-       "icd10": "K35.3",
-       "snomed": "62224002"
+       "icd10": "K35.3"
       },
       {
        "id": "early",
        "label": "Rani (kataralni) akutni apendicitis",
-       "icd10": "K35.8",
-       "snomed": "85189001"
+       "icd10": "K35.8"
       },
       {
        "id": "periappendicitis",
@@ -121,20 +116,17 @@
       {
        "id": "fibrous_obliteration",
        "label": "Fibrozna obliteracija lumena",
-       "icd10": "K38.8",
-       "snomed": "54422002"
+       "icd10": "K38.8"
       },
       {
        "id": "chronic",
        "label": "Hronični apendicitis",
-       "icd10": "K36",
-       "snomed": "58997001"
+       "icd10": "K36"
       },
       {
        "id": "enterobius",
        "label": "Enterobius vermicularis u lumenu",
-       "icd10": "B80",
-       "snomed": "266162007"
+       "icd10": "B80"
       },
       {
        "id": "normal",

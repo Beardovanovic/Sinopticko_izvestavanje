@@ -5,6 +5,9 @@ table of the last training on any PC (it is read from the classifier file next t
 strong PC (workplace STRONG) when the DINOv2 model is there.
 Part 2: the indexing PC warns about photos of the switched-on groups in „Predlozi” and on the case's photo tab;
 the tick „Prikazuj upozorenja” (shared setting organ_check_enabled, on by default) turns that off everywhere.
+Part 3: „Automatska obuka” (organ_train: manual only / 7 / 14 / 30 days, the task „Zakazi obuku provere
+organa.bat” on the strong PC), „Zatraži obuku na Jakom računaru” from any PC, which groups the last training
+switched on or off, and „Vrati prethodni klasifikator” (one step back).
 """
 from __future__ import annotations
 
@@ -13,10 +16,11 @@ from datetime import datetime
 from pathlib import Path
 
 from PySide6.QtCore import QObject, Qt, Signal
-from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QDialog, QFileDialog, QHBoxLayout, QHeaderView, QLabel,
+from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QComboBox, QDialog, QFileDialog, QHBoxLayout, QHeaderView, QLabel,
                                QMessageBox, QProgressBar, QPushButton, QTableWidget, QTableWidgetItem, QVBoxLayout)
 
 from .. import organ_check as OC
+from .. import organ_train as OT
 from .. import workplace
 from ..auth import ui_visible
 from . import theme
@@ -129,6 +133,24 @@ class OrganCheckDialog(QDialog):
             self.warn_box.setChecked(True)
         self.warn_box.toggled.connect(self._set_warnings)
         lay.addWidget(self.warn_box)
+        auto = QHBoxLayout()
+        auto.addWidget(QLabel("Automatska obuka na Jakom računaru:"))
+        self.interval = QComboBox()
+        for days, text in OT.INTERVALS.items():
+            self.interval.addItem(text, days)
+        try:
+            self.interval.setCurrentIndex(self.interval.findData(OT.interval_days(self.db.conn)))
+        except Exception:
+            self.interval.setCurrentIndex(self.interval.findData(OT.DEFAULT_INTERVAL))
+        self.interval.setToolTip(f"Zadatak „{OT.TASK_NAME}” (pravi ga „{OT.SCHEDULE_BAT}” na Jakom računaru) "
+                                 "svako veče u 23:30 obučava kada je na redu")
+        self.interval.currentIndexChanged.connect(self._set_interval)
+        auto.addWidget(self.interval)
+        auto.addStretch(1)
+        lay.addLayout(auto)
+        self.auto_note = QLabel()
+        self.auto_note.setWordWrap(True)
+        lay.addWidget(self.auto_note)
         self.here = QLabel()
         self.here.setWordWrap(True)
         lay.addWidget(self.here)
@@ -146,7 +168,16 @@ class OrganCheckDialog(QDialog):
         self.stop_btn.setEnabled(False)
         self.stop_btn.clicked.connect(self._stop.set)
         row.addWidget(self.stop_btn)
+        self.request_btn = QPushButton("Zatraži obuku na Jakom računaru")
+        self.request_btn.setToolTip("Jaki računar obučava pri sledećem zakazanom pokretanju (23:30)")
+        self.request_btn.clicked.connect(self.ask_training)
+        row.addWidget(self.request_btn)
         row.addStretch(1)
+        self.back_btn = QPushButton("Vrati prethodni klasifikator")
+        self.back_btn.setToolTip("Klasifikator pre poslednje obuke ili uvoza (jedan korak nazad; isto dugme vraća i "
+                                 "ovaj korak)")
+        self.back_btn.clicked.connect(self.go_back)
+        row.addWidget(self.back_btn)
         self.import_btn = QPushButton("Uvezi klasifikator…")
         self.import_btn.setToolTip("Klasifikator donet na USB-u sa Jakog računara (organi.json)")
         self.import_btn.clicked.connect(self.import_)
@@ -171,9 +202,12 @@ class OrganCheckDialog(QDialog):
             except ValueError:
                 pass
             on = payload.get("enabled", [])
-            self.last.setText(f"Poslednja obuka: {when}, računar {payload.get('host') or '?'}, "
+            how = "automatska" if payload.get("auto") else "ručna"
+            changes = payload.get("changes")
+            self.last.setText(f"Poslednja obuka: {when} ({how}), računar {payload.get('host') or '?'}, "
                               f"{payload.get('photos', 0)} fotografija; uključeno grupa: {len(on)} od "
-                              f"{len([r for r in payload.get('results', []) if r.get('key') != OC.OTHER])}.")
+                              f"{len([r for r in payload.get('results', []) if r.get('key') != OC.OTHER])}."
+                              + (f" Promene u odnosu na prethodni: {OC.changes_text(changes)}." if changes else ""))
             skipped = skipped if skipped is not None else payload.get("skipped", {})
         else:
             self.last.setText("Obuka još nije rađena (nema klasifikatora pored baze).")
@@ -184,11 +218,57 @@ class OrganCheckDialog(QDialog):
         else:
             self.skipped.setText("")
         self.export_btn.setEnabled(payload is not None)
+        self.back_btn.setEnabled(OC.previous(self.db) is not None)
+        self._auto_note()
         can, why = can_train_here()
         busy = self._thread is not None and self._thread.is_alive()
         self.train_btn.setEnabled(can and not busy)
         self.here.setText(why)
         theme.set_tone(self.here, "warn" if why else None)
+
+    def _auto_note(self) -> None:
+        conn = self.db.conn
+        try:
+            asked = OT.requested(conn)
+            late = OT.overdue_warning(conn)
+            last = OT.last_training(conn)
+        except Exception:
+            asked, late, last = None, None, None
+        bits = []
+        if asked:
+            bits.append(f"Obuka je zatražena ({asked.partition('|')[2] or '?'}): Jaki računar je radi u 23:30.")
+        if late:
+            bits.append(late)
+        elif last:
+            bits.append(f"Poslednja obuka zakazanim zadatkom ili zahtevom: {last:%d.%m.%Y. %H:%M}.")
+        self.auto_note.setText(" ".join(bits))
+        theme.set_tone(self.auto_note, "warn" if late else None)
+        self.request_btn.setEnabled(not asked)
+
+    def _set_interval(self) -> None:
+        try:
+            OT.set_interval(self.db.conn, int(self.interval.currentData()))
+        except Exception as e:
+            QMessageBox.warning(self, TITLE, f"Podešavanje nije sačuvano: {e}")
+        self._auto_note()
+
+    def ask_training(self) -> None:
+        try:
+            OT.request(self.db.conn, getattr(self.user, "username", None))
+        except Exception as e:
+            QMessageBox.warning(self, TITLE, f"Zahtev nije sačuvan: {e}")
+            return
+        self._auto_note()
+
+    def go_back(self) -> None:
+        try:
+            payload = OC.restore_previous(self.db)
+        except (OSError, OC.OrganCheckError) as e:
+            QMessageBox.warning(self, TITLE, str(e))
+            return
+        self.state.setText("Vraćen je prethodni klasifikator (važi posle sledećeg indeksiranja).")
+        theme.set_tone(self.state, None)
+        self.refresh(payload)
 
     def _set_warnings(self, on: bool) -> None:
         try:
@@ -271,7 +351,8 @@ class OrganCheckDialog(QDialog):
             return
         on = len(out.payload.get("enabled", []))
         self.state.setText(f"Obuka je završena za {out.seconds / 60:.1f} min: {out.photos} fotografija "
-                           f"({out.embedded} novih), uključeno grupa: {on}. Klasifikator: {out.exported}")
+                           f"({out.embedded} novih), uključeno grupa: {on}. Promene: "
+                           f"{OC.changes_text(out.changes)}. Klasifikator: {out.exported}")
         self.refresh(out.payload)
 
     def _failed(self, why: str) -> None:

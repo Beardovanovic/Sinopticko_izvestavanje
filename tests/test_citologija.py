@@ -44,7 +44,7 @@ def test_templates_load(protocols):
     for pid in CY:
         p = protocols[pid]
         assert pid.startswith("cy_") and p.kind == "Citologija"
-        assert p.sections[-1].id == nt_codes.SECTION_ID           # MKB-10 / SNOMED section as in nt_ templates
+        assert p.sections[-1].id == nt_codes.SECTION_ID           # MKB-10 section as in nt_ templates
         assert not any(s.id == "icd_codes" for s in p.sections)    # no ICD-O section
         cat = p.item(cyto.CATEGORY_ITEM)
         assert cat.type == CHOICE and cat.required
@@ -71,7 +71,7 @@ def test_rom_and_codes_off_by_default(protocols):
         assert p.item("rom_note") and p.item("icd10")               # the data stays in the template
     t = protocols["cy_thyroid"]
     answers = {"category": "vi", "sub_vi": "ptc", "rom_note": "Rizik maligniteta: 97 %", "icd10": "C73"}
-    assert not {"rom_note", "icd10", "snomed"} & set(t.suggestions(answers))
+    assert not {"rom_note", "icd10"} & set(t.suggestions(answers))
     assert cyto.suggest_rom({"category": "vi"}, t) is None
     text = t.render_text(answers)
     assert "Rizik" not in text and "C73" not in text and "MKB" not in text
@@ -119,7 +119,7 @@ def test_rom_suggestion_follows_category(protocols, switched_on):
     p = protocols["cy_thyroid"]
     assert "rom_note" not in p.suggestions({})
     text, _ = p.suggestions({"category": "iii"})["rom_note"]
-    assert text == ("Rizik maligniteta (Bethesda 2023, odrasli): 22 % (13–30 %). Preporuka: Ponovna punkcija, "
+    assert text == ("Rizik maligniteta (Betezda 2023, odrasli): 22 % (13–30 %). Preporuka: Ponovna punkcija, "
                     "molekularno testiranje, dijagnostička lobektomija ili praćenje.")
     assert "99 %" in protocols["cy_serous"].suggestions({"category": "mal"})["rom_note"][0]
 
@@ -154,8 +154,6 @@ def test_all_codes_well_formed(protocols):
             for o in it.options:
                 if o.icd10:
                     assert nt_codes.ICD10_RE.match(o.icd10), (pid, it.id, o.id)
-                if o.snomed:
-                    assert nt_codes.verhoeff_ok(o.snomed), (pid, it.id, o.id)
 
 
 def test_codes_follow_site_in_other_templates(protocols):
@@ -208,3 +206,14 @@ def test_cytology_gross_section(protocols):
         assert [i.id for i in p.sections[0].items] == ["gross_fixative", "gross_label", "gross_description", "gross_by"]
     text = protocols["cy_serous"].render_text({"gross_fixative": "fresh", "gross_description": "250 mL bistre tečnosti"})
     assert "MAKROSKOPSKI OPIS" in text and "Nefiksirano (sveža tečnost)" in text and "250 mL" in text
+
+
+def test_betezda_spelling_on_screen_and_in_print():
+    """Bojan, 3 Dec 2026: "Betezda" in every Serbian text; only the English book title in "source" keeps "Bethesda"."""
+    import json
+    for pid in CY:
+        data = json.loads((ROOT / "protocols" / f"{pid}.json").read_text(encoding="utf-8"))
+        data.pop("source", None)
+        assert "Bethesda" not in json.dumps(data, ensure_ascii=False), pid
+    assert not any("Bethesda" in system for system, _ in cyto.ROM.values())
+    assert "Bethesda" not in (ROOT / "protocols" / "napomene" / "colorectal_bx.json").read_text(encoding="utf-8")

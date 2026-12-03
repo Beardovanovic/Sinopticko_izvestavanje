@@ -114,20 +114,17 @@
       {
        "id": "lsil",
        "label": "LSIL (CIN 1)",
-       "icd10": "N87.0",
-       "snomed": "285836003"
+       "icd10": "N87.0"
       },
       {
        "id": "hsil_cin2",
        "label": "HSIL (CIN 2)",
-       "icd10": "N87.1",
-       "snomed": "285838002"
+       "icd10": "N87.1"
       },
       {
        "id": "hsil_cin3",
        "label": "HSIL (CIN 3)",
-       "icd10": "D06.9",
-       "snomed": "92564006"
+       "icd10": "D06.9"
       },
       {
        "id": "ais",
@@ -175,20 +172,17 @@
       {
        "id": "cervicitis",
        "label": "Hronični cervicitis",
-       "icd10": "N72",
-       "snomed": "56728002"
+       "icd10": "N72"
       },
       {
        "id": "polyp",
        "label": "Endocervikalni polip",
-       "icd10": "N84.1",
-       "snomed": "8220004"
+       "icd10": "N84.1"
       },
       {
        "id": "condyloma",
        "label": "Kondilom",
-       "icd10": "A63.0",
-       "snomed": "419266001"
+       "icd10": "A63.0"
       },
       {
        "id": "metaplasia",
