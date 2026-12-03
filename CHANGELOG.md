@@ -8,6 +8,18 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.79.0 — Nuklearna medicina, deo 2a: sličice, crteži štitaste žlezde i vrata (2026-12-03)
+
+- **Gradivni delovi prozora Nuklearne medicine** (sam prozor dolazi u sledećem delu): male sopstvene sličice uz svaku
+  opciju obrasca (sastav, ehogenost, oblik, ivica, ehogeni fokusi, limfni čvor), nacrtane iz boja teme, bez slika i
+  bez ičega preuzetog iz ACR ili EU-TIRADS tablica.
+- Crtež štitaste žlezde spreda (desni režanj pacijenta levo, istmus, trećine režnja): klik postavlja čvor, oznake su
+  numerisane, veličine po najvećem prečniku i obojene po kategoriji sistema koji se štampa. Crtež vrata sa nivoima
+  limfnih čvorova I–VI na obe strane. Poprečni presek čvora (širina i AP) pokazuje proveru „viši nego širi“.
+- Štampa: preporuka sistema koji se ne štampa (npr. ACR linija na izveštaju samo sa EU-TIRADS) štampa se bez oznake
+  sistema, a sačuvana linija oznaku zadržava. Štampaju samo specijalista i administrator (specijalizant ne štampa).
+- Nove boje teme za sličice (svetla i tamna tema), sa proverom kontrasta.
+
 ## v0.78.0 — Potpisan izveštaj patologije vidljiv u Centru za imidžing dijagnostiku (2026-12-03)
 
 - **Centar za imidžing dijagnostiku vidi ceo potpisan izveštaj patologije** slučaja povezanog sa njegovom uputnicom
