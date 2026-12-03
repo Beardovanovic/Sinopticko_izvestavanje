@@ -10,6 +10,8 @@ Sadržaj:  Sinoptik/
             modeli/            Whisper modeli za diktiranje (~4,6 GB; bez njih: --bez-modela)
             tesseract/         drugo čitanje nalepnica preparata (v0.32.2): tesseract.exe + DLL-ovi, tessdata/eng
                                (tessdata_best), LICENCA.txt; bez njega program čita samo RapidOCR-om
+            licence/           tekstovi licenci tuđih delova programa + SADRZAJ.txt (tools/portable/licence_paketa.py);
+                               samo fajlovi, u programu se ne prikazuju
 
     python tools/portable/build_portable.py                    Python kojim je pokrenut (Windows, 3.11–3.14)
     python tools/portable/build_portable.py --python 3.14.2    zadata verzija (može i sa Linux-a)
@@ -37,6 +39,8 @@ ROOT = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "tools"))
 import check_python  # noqa: E402
+sys.path.insert(0, str(HERE))
+import licence_paketa  # noqa: E402
 
 EMBED_URL = "https://www.python.org/ftp/python/{v}/python-{v}-embed-amd64.zip"
 TESSDATA_URL = "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/eng.traineddata"
@@ -251,6 +255,9 @@ def main(argv=None) -> int:
             subprocess.run([sys.executable, str(HERE / "preuzmi_model.py"), "--u", str(src)]
                            + (["--proxy", proxy] if proxy else []), check=True)
         copy_models(out, src)
+    for warning in licence_paketa.write(out, site, full, version):
+        print(f"UPOZORENJE (licence): {warning}")
+    print(f"Licence: {len(list((out / 'licence').rglob('*')))} fajlova u licence\\")
     if sys.version_info[:2] == ver:            # .pyc samo kada se pravi istim Python-om (brži prvi start)
         compileall.compile_dir(out, quiet=1, workers=0)
     print(f"Folder: {out} ({size_mb(out):.0f} MB)")

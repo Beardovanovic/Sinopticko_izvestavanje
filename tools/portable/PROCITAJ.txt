@@ -80,3 +80,7 @@ AŽURIRANJE (v0.54)
 
 Šifrovanje baze (SQLCipher) je uključeno u ovu verziju; Python je 3.14 (paket za šifrovanje još nema
 verziju za Python 3.15).
+
+LICENCE
+  Folder "licence" – tekstovi licenci delova programa koje su napisali drugi (Qt, FFmpeg, Python i ostali
+  paketi, modeli). Spisak: licence\SADRZAJ.txt. U programu se ne prikazuju.
