@@ -40,8 +40,12 @@ GUIDANCE = ["Ultrazvuk", "Stereotaksija (DM)", "Tomosinteza", "MR"]
 NEEDLES = ["14 G", "16 G", "18 G", "21 G", "22 G", "25 G", "VAB 7 G", "VAB 9 G", "VAB 11 G"]
 PROTOCOL_DEFAULT = "Bira patolog (predlog: dojka – biopsija)"
 PROTOCOL_CYTOLOGY = "Citologija (bez CAP protokola)"
+PROTOCOL_LN = "Limfni čvor (netumorski obrazac)"
 PROTOCOLS = [PROTOCOL_DEFAULT, PROTOCOL_CYTOLOGY, "Dojka – invazivni karcinom (biopsija)", "Dojka – DCIS (biopsija)",
-             "Limfni čvor (netumorski obrazac)"]
+             PROTOCOL_LN]
+# B1 (Bojan, 2 Dec 2026): a breast tissue biopsy is reported only on a CAP breast biopsy protocol, a lymph node core
+# also on a lymph node template, a breast FNA as before (order_links.allowed_for_order holds the same rule for cases)
+PROTOCOLS_BREAST = (PROTOCOL_DEFAULT, PROTOCOLS[2], PROTOCOLS[3])
 FORMALIN = "10 % puferisani formalin"
 COLD_ISCHAEMIA_MAX = 60       # minutes from taking the sample to formalin (ASCO/CAP breast guideline: within 1 h)
 
@@ -238,6 +242,16 @@ def clinical_default(report: dict, f: dict) -> str:
     return f"{m.label if m else ''}: {text}".strip(": ")
 
 
+def protocols_for(order: dict) -> tuple:
+    """The protocol suggestions this kind of biopsy may carry."""
+    proc = (order.get("answers") or {}).get("o_procedure")
+    if proc == FNA:
+        return tuple(PROTOCOLS)
+    if proc == PROCEDURES[2]:                  # lymph node core
+        return PROTOCOLS_BREAST + (PROTOCOL_LN,)
+    return PROTOCOLS_BREAST
+
+
 def order_missing(order: dict) -> list[tuple[str, str]]:
     """What the order must have before it is saved: (key, text)."""
     a = order.get("answers") or {}
@@ -266,6 +280,9 @@ def order_missing(order: dict) -> list[tuple[str, str]]:
             out.append(("o_fixative_other", "Navedite fiksativ"))
     if not I._filled(a.get("o_protocol")):
         out.append(("o_protocol", "Protokol patologije"))
+    elif a.get("o_protocol") not in protocols_for(order):
+        out.append(("o_protocol", ("Protokol patologije ne odgovara vrsti biopsije (biopsija dojke: samo CAP "
+                                   "protokoli biopsije dojke; limfni čvor: i obrazac limfnog čvora)")))
     t, fx = _dt(order.get("taken_at")), _dt(order.get("formalin_at"))
     if order.get("taken_at") and t is None:
         out.append(("taken_at", "Vreme uzimanja uzorka"))
@@ -584,9 +601,13 @@ class OrderStore:
             self._log(oid, user, "saved")
         return self.get(oid)
 
-    def receive(self, order_id: int, users, username: str, password: str, count: int, note: str = "") -> dict:
+    def receive(self, order_id: int, users, username: str, password: str, count: int, note: str = "",
+                case_number: str = "") -> dict:
         """The laboratory accepts the sample: the technician (or the administrator) confirms with their own
-        Sinoptik password (users.authenticate counts failed attempts and locks, as at sign-in)."""
+        Sinoptik password (users.authenticate counts failed attempts and locks, as at sign-in). case_number (B1):
+        the PH number given to the sample – the order is linked to that case (order_links), checked before anything
+        is written."""
+        from . import order_links as L
         from .auth import AuthError
         o = self.get(order_id)
         if o is None:
@@ -604,6 +625,12 @@ class OrderStore:
             raise OrderError(str(e)) from None
         if not may_receive(tech):
             raise OrderError("Biopsiju prima laboratorijski tehničar (ili administrator).")
+        number = (case_number or "").strip()
+        if number:
+            try:
+                L.check_link(self.conn, L.IMG, order_id, number)
+            except L.LinkError as e:
+                raise OrderError(str(e)) from None
         now = _now()
         with self.conn:
             cur = self.conn.execute("UPDATE imaging_orders SET received_by=?, received_at=?, received_count=?, "
@@ -614,6 +641,8 @@ class OrderStore:
             if cur.rowcount != 1:
                 raise OrderError("Uzorak je u međuvremenu primljen ili je uputnica poništena.")
             self._log(order_id, tech, "received", (note or "").strip() or None)
+        if number:
+            L.link(self.conn, L.IMG, order_id, number, tech)
         return self.get(order_id)
 
     def cancel(self, order_id: int, user=None, reason: str = "") -> dict:

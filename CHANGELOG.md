@@ -8,6 +8,19 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.77.0 — Veza uputnice sa slučajem: biopsije dojke samo po CAP protokolima biopsije dojke (2026-12-03)
+
+- **Uputnica Centra za imidžing dijagnostiku se povezuje sa slučajem koji na nju odgovara.** Veza se pravi na
+  prijemu u laboratoriji (upisan broj slučaja PH; ako slučaj još nije unet, veza čeka prvo čuvanje slučaja sa tim
+  brojem) ili iz prozora za izveštavanje, u kartici Radiologija („Poveži sa ovim slučajem ▾”).
+- **Biopsija dojke (core, vakuum, hirurška) se izveštava samo po dva CAP protokola biopsije dojke** (Bojan,
+  2. decembar). Core limfnog čvora: CAP protokoli biopsije dojke ili obrazac limfnog čvora. Punkcija (FNA) dojke za
+  sada bez ograničenja, dok šablon citologije dojke (Yokohama) ne bude u programu.
+- Ograničenje važi pri svakom čuvanju slučaja, u svakom prozoru i na svakom računaru: slučaj povezan sa takvom
+  uputnicom ne može da se sačuva sa drugim protokolom. Slučaj sa više uputnica mora da odgovara svakoj od njih.
+- Na uputnici se predlog protokola patologije za biopsiju dojke ograničava na iste protokole.
+- Bez promene baze: tabela `order_cases` se pravi pri prvoj upotrebi.
+
 ## v0.76.0 — Nalepnice preparata: šest čitanja (original i crno-belo) (2026-12-03)
 
 - **Sva tri programa čitaju i originalnu i crno-belu sliku nalepnice** (RapidOCR, Tesseract i GLM-OCR): šest čitanja
