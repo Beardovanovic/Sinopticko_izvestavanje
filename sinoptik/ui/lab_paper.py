@@ -27,7 +27,7 @@ from .lab_orders import AntibodyGrid, BlockSection, _antibody_area, ask_expired
 from .lab_window import DB_AWAY, PlainDialog
 
 TITLE = "Narudžbenica sa uputnice"
-NO_CASE = ("Slučaj sa ovim brojem nije u Sinoptiku. Narudžbenica se vodi samo u laboratoriji – ID pacijenta "
+NO_CASE = ("Slučaj sa ovim brojem nije u BRPIS-u. Narudžbenica se vodi samo u laboratoriji – ID pacijenta "
            "prepišite sa uputnice.")
 
 
@@ -92,7 +92,7 @@ class PaperOrderDialog(PlainDialog):
         form.addRow("", self.case_note)
         self.patient = QLineEdit()
         self.patient.setMaximumWidth(200)
-        self.patient.setToolTip("ID pacijenta bolnice (bez imena). Kada je slučaj u Sinoptiku, uzima se sa slučaja.")
+        self.patient.setToolTip("ID pacijenta bolnice (bez imena). Kada je slučaj u BRPIS-u, uzima se sa slučaja.")
         form.addRow("ID pacijenta:", self.patient)
         self.doctor = QComboBox()
         self.doctor.setEditable(True)
@@ -201,7 +201,7 @@ class PaperOrderDialog(PlainDialog):
         before, self.case = self.case, case
         if case:
             bits = [f"<b>{esc(case['case_number'])}</b>", esc(case["organ"]), esc(case["pathologist"])]
-            self.case_note.setText("Slučaj u Sinoptiku: " + " · ".join(b for b in bits if b))
+            self.case_note.setText("Slučaj u BRPIS-u: " + " · ".join(b for b in bits if b))
             self.patient.setText(case["patient_id"])
             self.patient.setReadOnly(True)
             if not self.doctor.currentText().strip() and case["pathologist"]:

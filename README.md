@@ -1,10 +1,17 @@
-# Sinoptik
+# BRPIS – Patološki informacioni sistem
 
-Desktop aplikacija za sinoptičko izveštavanje u patologiji tumora, zasnovana na
-protokolima College of American Pathologists (CAP). Interfejs i izveštaji su na
-srpskom jeziku (latinica).
+BRPIS je patološki informacioni sistem odeljenja patologije: od prijema materijala i makroskopije, preko
+laboratorije (histologija, imunohistohemija, spoljne laboratorije, zalihe antitela), skeniranja preparata i
+fotografija, do nalaza patologa sa CAP protokolima, šiframa MKB-10/SNOMED i elektronskim potpisom. Radi na lokalnoj
+mreži bolnice; podaci i slike ne izlaze iz bolnice. Interfejs i izveštaji su na srpskom jeziku (latinica).
 
-**Verzija 0.38.0** — pregled promena po verzijama: [CHANGELOG.md](CHANGELOG.md).
+*English:* BRPIS – Pathology Information System for a hospital pathology department: specimen intake, grossing,
+histology and IHC lab, slide scanning and photos, imaging-centre orders and CAP-based pathology reports. Windows,
+Serbian UI, runs on the hospital's local network only.
+
+Program se ranije zvao **Sinoptik**. Interna imena ostaju stara, jer ih čita program koji je na svakom računaru
+(paket `sinoptik/`, `sinoptik.ini`, `C:\ProgramData\Sinoptik\`, `%APPDATA%\IOV\Sinoptik\`, ime zip-a u folderu
+za ažuriranje, zakazani zadaci). Pregled promena po verzijama: [CHANGELOG.md](CHANGELOG.md).
 
 Aplikacija sadrži **107 protokola** – ceo aktuelni CAP katalog (resekcije, biopsije, biomarker šabloni i obdukcija).
 
@@ -124,10 +131,10 @@ tests/                       automatski testovi (pytest)
 
 ## Korisnici i rezervne kopije
 
-**Prijava.** Pri prvom pokretanju pravi se nalog administratora. Svaki korisnik ima svoju Sinoptik lozinku
+**Prijava.** Pri prvom pokretanju pravi se nalog administratora. Svaki korisnik ima svoju BRPIS lozinku
 (najmanje 10 znakova; 5 pogrešnih pokušaja zaključava nalog na 5 minuta; nova i resetovana lozinka mora se promeniti
 pri prvoj prijavi). Korisnik povezan sa Windows nalogom prijavljuje se automatski (može se isključiti u
-Podešavanja → Korisnici), ali se za potpis uvek traži Sinoptik lozinka. Posle 15 minuta neaktivnosti program se
+Podešavanja → Korisnici), ali se za potpis uvek traži BRPIS lozinka. Posle 15 minuta neaktivnosti program se
 zaključava (ili Ctrl+L); otvoreni slučaj ostaje kakav je.
 
 **Nivoi naloga** (od v0.33, laboratorijski tehničar od v0.34; određuje ih administrator u Podešavanja → Korisnici):
@@ -308,7 +315,7 @@ se zadaje u milimetrima (podrazumevano 26 × 12 mm za kasetice, 25 × 25 mm za p
 
 ## Laboratorija
 
-Od v0.34 Sinoptik ima dva radna okruženja. **Izveštavanje** je prozor sa nalazima, koji posle prijave dobijaju
+Od v0.34 BRPIS ima dva radna okruženja. **Izveštavanje** je prozor sa nalazima, koji posle prijave dobijaju
 administrator, patolog i lekar na specijalizaciji. **Laboratorija** je tabla koju posle prijave dobija
 laboratorijski tehničar. Povezuje ih narudžbenica za dodatnu obradu materijala: jedna narudžbenica je jedna
 analiza za jedan slučaj.

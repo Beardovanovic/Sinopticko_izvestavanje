@@ -140,7 +140,7 @@ class MainWindow(QMainWindow):
         # v0.43: the laboratory technician – opened from the board, only the Makroskopski opis of the case
         self.grossing = user is not None and user.can("gross_only")
 
-        self.setWindowTitle("Sinoptik – sinoptičko izveštavanje u patologiji tumora")
+        self.setWindowTitle("BRPIS – Patološki informacioni sistem")
         self.resize(1500, 900)
         self._load_sources()                          # v0.66: the photo and slide folders of the department
         self._build_toolbar()
@@ -312,7 +312,7 @@ class MainWindow(QMainWindow):
             umenu.addAction("Zaključaj (Ctrl+L)", self.lock, QKeySequence("Ctrl+L"))
             self.theme_menu = theme.add_menu(umenu, lambda: self.user)     # v0.55: Svetla / Tamna / Kao sistem
             umenu.addSeparator()         # the version used to be visible only in the diagnostics (now administrator only)
-            umenu.addAction(f"Sinoptik {__version__}").setEnabled(False)
+            umenu.addAction(f"BRPIS {__version__} – Patološki informacioni sistem").setEnabled(False)
             ubtn = QToolButton(text=f"{self.user.display} · {self.user.role_label} ▾")
             ubtn.setMenu(umenu)
             ubtn.setPopupMode(QToolButton.InstantPopup)
@@ -396,7 +396,7 @@ class MainWindow(QMainWindow):
         self.f_case.editingFinished.connect(self._recall_case)
         self.f_case.setMinimumWidth(120)
         self.f_pid = QLineEdit(placeholderText="Hospitalni ID pacijenta")
-        self.f_pid.setToolTip("Hospitalni ID pacijenta iz bolničkog informacionog sistema. Sinoptik ne čuva ime i "
+        self.f_pid.setToolTip("Hospitalni ID pacijenta iz bolničkog informacionog sistema. BRPIS ne čuva ime i "
                               "prezime pacijenta ni broj istorije bolesti / hospitalizacije.")
         self.f_path = QLineEdit(self.user.display if self.user else self.settings.value("pathologist", ""))
         # with users the field is a pick list (v0.33): the pathologist the case is assigned to sees it in his
@@ -551,7 +551,7 @@ class MainWindow(QMainWindow):
         il.addWidget(self.iccr_list, 1)
         right.addTab(iccr_box, "ICCR")
         from .radiology_tab import RadiologyPanel      # the imaging centre's signed reports of the patient
-        self.radiology = RadiologyPanel(self.db)
+        self.radiology = RadiologyPanel(self.db, user=self.user)
         right.addTab(self.radiology, "Radiologija")
         self.right_tabs = right
         self._patient_timer = QTimer(self, singleShot=True, interval=500)
@@ -883,7 +883,8 @@ class MainWindow(QMainWindow):
             self.form.deleteLater()
         self.form = ProtocolForm(self.protocol, self.answers)
         self.form.changed.connect(self._form_changed)
-        self.ihc_section = IhcSection()               # v0.49: one row per ordered antibody, after the protocol
+        self.form.set_numbers(casenum.case_numbers(self.f_case.text()))   # a range: one Makroskopski opis per number
+        self.ihc_section = IhcSection()              # v0.49: one row per ordered antibody, after the protocol
         self.ihc_section.changed.connect(self._ihc_changed)
         self.form.add_section(self.ihc_section, before=case_sections.CODE_SECTION_IDS)
         self.form.noteRequested.connect(self.show_note)
@@ -914,6 +915,8 @@ class MainWindow(QMainWindow):
         if user is not ...:
             self.user = user
             self.slide_panel.user = user.username if user else None
+            self.radiology.user = user                  # Hitno part B: the action in „Radiologija”
+            self.radiology._hitno_menu()
         self.grossing = self.user is not None and self.user.can("gross_only")
         for option, actions in self._role_options.items():
             for a in actions:
@@ -1099,7 +1102,7 @@ class MainWindow(QMainWindow):
         if role == "main" and other and self.f_case.text().strip():     # v0.48: the regular case shows both
             name = frozen_pairs.both_numbers(name, other["case_number"])
         mode = "makroskopija – " if getattr(self, "grossing", False) else ""
-        self.setWindowTitle(f"Sinoptik – {mode}{name}{' *' if self.dirty else ''}")
+        self.setWindowTitle(f"BRPIS – {mode}{name}{' *' if self.dirty else ''}")
 
     def _form_changed(self):
         if (self.user is not None and not self.answers.get("gross_by") and self.form is not None
@@ -1137,6 +1140,8 @@ class MainWindow(QMainWindow):
 
     def _meta_changed(self):
         self.dirty = True
+        if getattr(self, "form", None) is not None:          # a range: one Makroskopski opis per number
+            self.form.set_numbers(casenum.case_numbers(self.f_case.text()))
         if hasattr(self, "f_pair"):
             self._sync_pair()
         self._update_title()
@@ -1251,6 +1256,13 @@ class MainWindow(QMainWindow):
             self.f_case.setText(number.text())
             self.f_case.blockSignals(False)
             meta["case_number"] = number.text()
+        from .. import gross                    # a number left out of the range must not take its gross text along
+        why = gross.parts_error(self.answers, number.keys(), meta["case_number"])
+        if why:
+            QMessageBox.warning(self, "Broj slučaja", why)
+            self.f_case.setFocus()
+            return False
+        gross.trim_parts(self.answers, number.keys())
         matches = self.db.numbered_cases(meta["case_number"], exclude=self.case_id)
         partial = [r for r in matches if not r["exact"]]
         if partial:                     # no two cases share a number, unless it is exactly the same number

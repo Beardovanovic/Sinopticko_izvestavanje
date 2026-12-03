@@ -8,6 +8,9 @@
 - ReceiveDialog: „Prijem biopsije iz Centra za imidžing dijagnostiku” on the laboratory board – the technician scans
   or types the patient ID, picks the order and confirms with their own Sinoptik password.
 - ImagingBoard: the Administrator's tracking board (Popunjeno → Biopsirano → Primljeno u lab.; more steps later).
+- Hitno (part B, schema 21): an order still waiting for the laboratory can be marked urgent by the Administrator
+  (Još ▾ on the card) or a pathologist (the „Radiologija” tab of the case). It is red with HITNO and on top of the
+  board and of the reception list, so the technicians who receive it see it.
 """
 from __future__ import annotations
 
@@ -21,9 +24,11 @@ from PySide6.QtWidgets import (QCheckBox, QComboBox, QDateEdit, QDateTimeEdit, Q
                                QScrollArea, QSpinBox, QToolBar, QToolButton, QVBoxLayout, QWidget)
 
 from .. import casecode, storage
+from .. import hitno as H
 from .. import imaging as I
 from .. import imaging_orders as O
 from ..auth import ui_visible
+from . import hitno as hitno_ui
 from . import theme
 from .casecode import paint_code
 
@@ -540,7 +545,7 @@ def _order_line(o: dict) -> str:
     fx = O.in_formalin_text(o)
     if fx:
         what.append(fx[0].lower() + fx[1:])
-    return f"{o.get('number')} · " + " · ".join(w for w in what if w)
+    return (f"{H.BADGE} · " if H.is_on(o) else "") + f"{o.get('number')} · " + " · ".join(w for w in what if w)
 
 
 class ReceiveDialog(QDialog):
@@ -633,7 +638,10 @@ class ReceiveDialog(QDialog):
         for o in orders:
             it = QListWidgetItem(_order_line(o))
             it.setData(Qt.UserRole, o)
-            if not o.get("taken_at"):
+            if H.is_on(o):
+                theme.set_item_tone(it, H.TONE)
+                it.setToolTip(H.TIP)
+            elif not o.get("taken_at"):
                 theme.set_item_tone(it, "muted")
             self.list.addItem(it)
         if orders:
@@ -716,9 +724,16 @@ class OrderCard(QFrame):
         self.order, self.board = o, board
         self.setObjectName("labCard")
         self.setProperty("state", CARD_STATE.get(o["stage"], "ordered"))
+        waiting = o["stage"] in ("ordered", "biopsied")
+        self.setProperty("hitno", H.is_on(o) and waiting)
         v = QVBoxLayout(self)
         v.setSpacing(2)
         names = board.names
+        if H.is_on(o):
+            mark = QHBoxLayout()
+            mark.addWidget(hitno_ui.badge())
+            mark.addStretch(1)
+            v.addLayout(mark)
 
         def line(text, obj):
             lab = QLabel(text)
@@ -763,6 +778,9 @@ class OrderCard(QFrame):
         m = QMenu(more)
         m.addAction("Štampaj uputnicu…", lambda: print_order(board, self.order, board.names))
         m.addAction("Štampaj nalepnicu za posudu…", lambda: print_label(board, self.order))
+        if waiting and hitno_ui.may_set(board.user):
+            m.addAction(H.UNSET_TEXT if H.is_on(o) else H.SET_TEXT,
+                        lambda: board.switch_hitno(self.order, not H.is_on(self.order)))
         if o["stage"] in ("ordered", "biopsied"):
             m.addAction("Poništi uputnicu…", lambda: board.cancel(self.order))
         if o["stage"] == "received":
@@ -820,7 +838,7 @@ class ImagingBoard(QMainWindow):
         self.store = O.OrderStore(db.conn)
         self.names = names_of(db)
         self._stamp = None
-        self.setWindowTitle(f"Sinoptik – {BOARD_TITLE}")
+        self.setWindowTitle(f"BRPIS – {BOARD_TITLE}")
         tb = QToolBar(BOARD_TITLE)
         tb.setMovable(False)
         tb.setToolButtonStyle(Qt.ToolButtonTextOnly)
@@ -904,6 +922,18 @@ class ImagingBoard(QMainWindow):
             QMessageBox.information(self, "Poništi uputnicu", DB_AWAY)
         self.reload(force=True)
 
+    def switch_hitno(self, o: dict, on: bool) -> bool:
+        try:
+            changed = self.store.set_hitno(o["id"], self.user, on)
+        except I.ImagingError as e:
+            QMessageBox.warning(self, BOARD_TITLE, str(e))
+            changed = False
+        except storage.Errors:
+            QMessageBox.information(self, BOARD_TITLE, DB_AWAY)
+            changed = False
+        self.reload(force=True)
+        return changed
+
     def undo_receive(self, o: dict):
         reason, ok = QInputDialog.getText(self, "Poništi prijem",
                                           f"Prijem po uputnici {o['number']} se vraća. Razlog:")
@@ -919,7 +949,8 @@ class ImagingBoard(QMainWindow):
 
     def history(self, o: dict):
         acts = {"created": "napravljena", "saved": "sačuvana", "received": "primljeno u laboratoriji",
-                "cancelled": "poništena", "receipt_undone": "prijem poništen"}
+                "cancelled": "poništena", "receipt_undone": "prijem poništen",
+                H.ON_ACTION: "označena kao hitna", H.OFF_ACTION: "uklonjena oznaka hitno"}
         rows = self.store.log(o["id"])
         text = "\n".join(f"{O.when(r['at'])}  {self.names.get(r['user'], r['user'] or '')}: "
                          f"{acts.get(r['action'], r['action'])}" + (f" – {r['reason']}" if r.get("reason") else "")

@@ -29,6 +29,8 @@ import sqlite3
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+from . import hitno as H
+
 GRACE_MINUTES = 30                     # without a third reader: how long a slide waits before its order
 SINCE_KEY = "scanner_orders_since"     # shared setting: when the orders were switched on (UTC)
 LABEL_SIDE = 480                       # px: the label picture kept with the order
@@ -58,6 +60,13 @@ CREATE TABLE IF NOT EXISTS scanner_orders (
     hitno       INTEGER NOT NULL DEFAULT 0  -- schema 21: urgent (hitno.py), on top of the board
 );
 CREATE INDEX IF NOT EXISTS idx_scanner_orders_state ON scanner_orders(state, created_at);
+CREATE TABLE IF NOT EXISTS scanner_order_log (   -- Hitno, part B: who switched the mark, and when
+    id      INTEGER PRIMARY KEY AUTOINCREMENT,
+    folder  TEXT NOT NULL,
+    at      TEXT NOT NULL,                     -- UTC
+    user    TEXT,
+    action  TEXT NOT NULL                      -- hitno.ON_ACTION | hitno.OFF_ACTION
+);
 """
 
 
@@ -281,7 +290,7 @@ def _rows(conn, where: str, args=(), order: str = "created_at") -> list[dict]:
 
 
 def open_orders(conn) -> list[dict]:
-    return _rows(conn, "state = 'open'", order="COALESCE(scanned, created_at), folder")
+    return _rows(conn, "state = 'open'", order=f"{H.order_sql()}, COALESCE(scanned, created_at), folder")
 
 
 def finished(conn, limit: int = 200) -> list[dict]:
@@ -325,6 +334,37 @@ def finish(conn, folder: str, user: str | None, how: str, case_number: str | Non
         raise OrderGone("Ova narudžbenica više nije otvorena: preparat je u međuvremenu dobio broj ili ju je "
                         "završio neko drugi.")
     _bump(conn)
+
+
+HITNO_REFUSED = "Oznaku „Hitno” stavlja i skida samo patolog ili administrator."
+
+
+def set_hitno(conn, folder: str, user, on: bool) -> bool:
+    """Hitno, part B: a pathologist or the Administrator switches the mark of an open order; the urgent cards stand
+    on top of the board of every Skener computer (live area „scanner”). Who and when go to scanner_order_log.
+    Returns whether it changed (False: it already was so)."""
+    if not H.may_set(user):
+        raise ValueError(HITNO_REFUSED)
+    ensure(conn)
+    with conn:
+        row = conn.execute("SELECT hitno FROM scanner_orders WHERE folder = ? AND state = 'open'", (folder,)).fetchone()
+        if row is None:
+            raise OrderGone("Ova narudžbenica više nije otvorena: preparat je u međuvremenu dobio broj ili ju je "
+                            "završio neko drugi.")
+        if bool(row[0]) == bool(on):
+            return False
+        conn.execute("UPDATE scanner_orders SET hitno = ? WHERE folder = ? AND state = 'open'",
+                     (1 if on else 0, folder))
+        conn.execute("INSERT INTO scanner_order_log (folder, at, user, action) VALUES (?, ?, ?, ?)",
+                     (folder, _utc(), getattr(user, "username", None), H.ON_ACTION if on else H.OFF_ACTION))
+    _bump(conn)
+    return True
+
+
+def hitno_log(conn, folder: str) -> list[dict]:
+    ensure(conn)
+    return [{"at": r[0], "user": r[1], "action": r[2]} for r in conn.execute(
+        "SELECT at, user, action FROM scanner_order_log WHERE folder = ? ORDER BY id", (folder,))]
 
 
 def may_assign(user) -> bool:

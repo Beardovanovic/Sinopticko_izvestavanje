@@ -205,7 +205,7 @@ def test_histolab_technician_sees_only_histolab_cards(lab, boards):
     assert w.scope == "histo"
     assert set(_ids(w, "ordered")) == {histo_view, levels} and imuno_view not in _ids(w, "ordered")
     assert not w.a_scope.isVisible()
-    assert w.windowTitle() == "Sinoptik – Laboratorija (Histolab)" and _plain(w.lab_label.text()) == "Histolab"
+    assert w.windowTitle() == "BRPIS – Laboratorija (Histolab)" and _plain(w.lab_label.text()) == "Histolab"
 
 
 @pytest.mark.parametrize("who", ["oba", "admin"])

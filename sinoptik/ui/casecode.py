@@ -227,7 +227,7 @@ class PhotoTagDialog(QDialog):
         lay = QVBoxLayout(self)
         lay.addWidget(QLabel(
             f"Oznaka sa velikim brojem slučaja i kodom ({casecode.KINDS[kind]}) za <b>{', '.join(numbers)}</b>. "
-            "Stavlja se pored uzorka kada se fotografiše, tako da je broj na fotografiji; Sinoptik ga sam pročita "
+            "Stavlja se pored uzorka kada se fotografiše, tako da je broj na fotografiji; BRPIS ga sam pročita "
             "i fotografiju razvrsta. Oznaka je papir za jednokratnu upotrebu."))
         form = QFormLayout()
         self.size = QComboBox()
@@ -296,7 +296,7 @@ def print_photo_tag_dialog(window) -> None:
 
 def gross_sheet_text(window) -> str:
     from .. import gross
-    return "\n".join(gross.gross_lines(window.protocol, window.answers))
+    return "\n".join(gross.gross_lines(window.protocol, window.answers, window.f_case.text()))
 
 
 def body_rect(dpmm: float) -> QRectF:
