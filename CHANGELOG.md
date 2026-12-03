@@ -8,6 +8,14 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.73.1 — „Betezda” umesto „Bethesda” (2026-12-03)
+
+- U citološkom šablonu za štitastu žlezdu piše **Betezda**: naziv šablona u izboru protokola, naslov nalaza
+  („CITOLOŠKI NALAZ: ŠTITASTA ŽLEZDA (BETEZDA 2023)”), naslovi sekcija i red sa rizikom maligniteta (kada ga
+  administrator uključi). Isto i u napomeni uz biopsiju debelog creva („po Betezda kriterijumima”).
+- Originalni engleski naziv knjige u redu „Prema:” ostaje „The Bethesda System for Reporting Thyroid
+  Cytopathology”. Već potpisani nalazi se ne menjaju.
+- Bez promene baze.
 ## v0.73.0 — Citološki nalazi: štitasta žlezda (Bethesda 2023) i serozne tečnosti (2026-12-03)
 
 - **Nova grupa „Citologija”** u izboru protokola, sa prva dva šablona: **štitasta žlezda** (The Bethesda System for
