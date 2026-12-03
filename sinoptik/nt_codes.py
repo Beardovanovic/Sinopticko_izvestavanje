@@ -21,6 +21,7 @@ import re
 
 SECTION_ID = "nt_codes"
 CATEGORY = "Netumorski nalazi"
+CATEGORIES = (CATEGORY, "Citologija")    # cytology templates (cy_*.json) carry codes the same way
 ITEMS = ("icd10", "snomed")
 ICD10_RE = re.compile(r"^[A-Z]\d\d(\.\d{1,2})?$")
 SCTID_RE = re.compile(r"^\d{6,18}$")
@@ -28,7 +29,7 @@ SPLIT_RE = re.compile(r"[,;\s]+")
 
 
 def applies(protocol) -> bool:
-    return protocol.category == CATEGORY
+    return protocol.category in CATEGORIES
 
 
 def _selected(it, answers: dict) -> list[str]:

@@ -1,7 +1,7 @@
-"""Organ check of grossing photos (v0.67.0, part 1 of 3: training and the results table).
+"""Organ check of grossing photos (v0.67.0 part 1: training and the results table; part 2: the warnings).
 
 The question it answers: does a photo filed to a case look like the organ of that case? A breast case with a
-photo that clearly looks like colon gets the warning „ne liči na dojku, proveriti” (part 2). It only ever warns:
+photo that clearly looks like colon gets the warning „Ne liči na fotografiju dojke, proveriti” (part 2). It only ever warns:
 nothing here files, moves or un-files a photo, and nothing here touches the photo folder.
 
 How it works
@@ -26,7 +26,8 @@ How it works
    checked as well („Uvezi klasifikator…”).
 
 Photos never leave the hospital network: there is no upload anywhere and training is fully local.
-No schema change: everything is in files (the index files are only read).
+No schema change: training only reads the index files; the check (part 2) writes two columns of the local index
+file and one settings row per photo folder.
 """
 from __future__ import annotations
 
@@ -238,7 +239,7 @@ class Embedder:
 # ================================================================ the embedding cache (strong PC only)
 class EmbeddingCache:
     """%LOCALAPPDATA%\\Sinoptik\\indeks\\organi.db: one vector per photo (1.5 KB), valid while the photo's size and
-    time and the model stay the same. Only on the PC that trains."""
+    time and the model stay the same. On the PC that trains, and (part 2) on the indexing PC for the check."""
 
     def __init__(self, path: Path | None = None):
         if path is None:
@@ -771,3 +772,260 @@ def results_of(payload: dict | None) -> list:
 
 def percent(x: float | None) -> str:
     return "—" if x is None or (isinstance(x, float) and math.isnan(x)) else f"{100 * x:.1f} %".replace(".", ",")
+
+
+# ================================================================ part 2 (v0.68+): the check after each indexing pass
+# The indexing PC checks the photos of the last CHECK_DAYS that are filed to a case or offered one, against the
+# organ group of that case. Two places show the result:
+#   * the photo's own row of the index file (photo_file.organ_warn / organ_reason): the index copy goes to every PC,
+#     so the case's „Fotografije” tab marks the photo;
+#   * one settings row per photo folder in the department database (WARN_KEY), a short list of the warned photos,
+#     read by „Predlozi” on every PC. Only the indexing PC writes it. People's decisions stay in photo_assign
+#     (photo_store.decide), which the indexing PC only reads: a decided photo is never checked again, so a
+#     rewrite of the list can never undo a decision. The list holds photo paths and case numbers only.
+ENABLED_KEY = "organ_check_enabled"            # '0' = the Administrator turned the warnings off (default on)
+WARN_KEY = "organ_check_warnings"              # + ':<folder id>' (photo folders of v0.66)
+WARN_STATUS = "organ"                          # the kind of row in „Predlozi”
+CHECK_DAYS = 45                                # = photos.ASSIGN_DAYS
+CHECK_BUDGET = 20.0                            # s of embedding per pass (about 250 photos); the rest next pass
+CHECK_THREADS = 2                              # the Grossing PC is also a workplace: onnxruntime gets two cores
+
+
+def warnings_enabled(conn) -> bool:
+    try:
+        row = conn.execute("SELECT value FROM settings WHERE key = ?", (ENABLED_KEY,)).fetchone()
+    except Exception:
+        return True
+    return not (row and (row[0] or "").strip() == "0")
+
+
+def set_warnings_enabled(conn, on: bool) -> None:
+    with conn:
+        conn.execute("INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)", (ENABLED_KEY, "1" if on else "0"))
+
+
+def warn_key(src: int | None) -> str:
+    return WARN_KEY if src is None else f"{WARN_KEY}:{int(src)}"
+
+
+def warning_text(groups: Groups, own: str, best: str | None) -> str:
+    """„Ne liči na fotografiju dojke, proveriti (više liči na: debelo crevo i rektum)”."""
+    text = f"Ne liči na fotografiju {groups.genitive.get(own, groups.label(own))}, proveriti"
+    if best and best != OTHER:
+        text += f" (više liči na: {groups.label(best)})"
+    return text
+
+
+class _CheckState:
+    """What one process keeps between passes: the ONNX session (loaded once) and the classifier (read again only
+    when its file changes)."""
+
+    def __init__(self):
+        self.embedder = None
+        self.embedder_path = None
+        self.classifier_stamp = None
+        self.payload = None
+        self.model = None
+        self.groups = None
+
+    def classifier(self, path: Path):
+        try:
+            st = path.stat()
+        except OSError:
+            self.classifier_stamp, self.payload, self.model = None, None, None
+            return None, None
+        stamp = (str(path), st.st_size, st.st_mtime)
+        if stamp != self.classifier_stamp:
+            try:
+                self.payload = read_classifier(path)
+                self.model = load_model(self.payload)
+            except Exception:
+                self.payload, self.model = None, None
+            self.classifier_stamp = stamp
+        return self.payload, self.model
+
+    def get_embedder(self, factory=None):
+        if factory is not None:
+            return factory()
+        p = model_path()
+        if self.embedder is None or self.embedder_path != p:
+            self.embedder = Embedder(p, threads=CHECK_THREADS)
+            self.embedder_path = p
+        return self.embedder
+
+
+_STATE = _CheckState()
+
+
+@dataclass
+class CheckResult:
+    checked: int = 0              # photos with a verdict (embedding known) in this pass
+    warned: int = 0
+    embedded: int = 0             # embedded in this pass
+    waiting: int = 0              # candidates left for the next pass (budget)
+    off: str = ""                 # why the check did not run ('' = it ran)
+
+
+def _clear(conn, shared, src) -> None:
+    with conn:
+        conn.execute("UPDATE photo_file SET organ_warn = NULL, organ_reason = NULL "
+                     "WHERE organ_warn IS NOT NULL OR organ_reason IS NOT NULL")
+    publish_warnings(shared, src, [])
+
+
+def check_index(conn, shared, db_folder, src: int | None, root: str, decided: dict, stop=None,
+                now: float | None = None, budget: float = CHECK_BUDGET, embedder_factory=None,
+                cache: "EmbeddingCache | None" = None, state: _CheckState | None = None) -> CheckResult:
+    """The check of one photo folder's index file (`conn`, the local photo_file) after its pass.
+    shared: a connection to the department database; db_folder: the database's folder (the classifier is there);
+    decided: photo_store.decisions() of this folder, keyed by the path under the folder (never checked).
+    Off – the columns cleared and the list emptied – when the Administrator turned it off, when there is no
+    classifier or no group is on, or when this PC has no ONNX file."""
+    import numpy as np
+    from . import photo_assign as PA
+    from .sources import gkey
+    state = state or _STATE
+    now = time.time() if now is None else now
+    res = CheckResult()
+    if not warnings_enabled(shared):
+        res.off = "isključena"
+    payload, model = state.classifier(classifier_path(db_folder)) if not res.off else (None, None)
+    enabled = set((payload or {}).get("enabled") or ())
+    if not res.off and (payload is None or not enabled):
+        res.off = "nema klasifikatora" if payload is None else "nijedna grupa nije uključena"
+    if not res.off and embedder_factory is None and not model_ready()[0]:
+        res.off = "nema modela na ovom računaru"
+    if res.off:
+        _clear(conn, shared, src)
+        return res
+    groups = state.groups = state.groups or load_groups()
+    cases = case_groups(shared, groups)
+    classes = list(model.classes)
+    since = now - CHECK_DAYS * 86400
+    rows = conn.execute("SELECT rel, size, mtime, COALESCE(capture, taken), status, filed, suggest, burst "
+                        "FROM photo_file WHERE state != 'missing' AND status IN (?, ?) "
+                        "AND COALESCE(capture, taken) >= ? ORDER BY COALESCE(capture, taken) DESC, rel",
+                        (PA.FILED, PA.SUGGESTED, since)).fetchall()
+    cands = []                                   # (rel, size, mtime, taken, status, keys text, own group, burst)
+    for rel, size, mtime, taken, status, filed, suggest, burst in rows:
+        ext = os.path.splitext(rel)[1].lower()
+        if rel in decided or ext in VIDEO_EXT or ext in UNREADABLE_EXT:
+            continue
+        keys = filed if status == PA.FILED else suggest
+        nums = _keys(keys)
+        hits = {cases.get(k) for k in nums}
+        if not nums or None in hits or len({h[0] for h in hits}) != 1:
+            continue
+        own = next(iter(hits))[1]
+        if own is None or own not in enabled or own not in classes:
+            continue
+        cands.append((rel, int(size or 0), float(mtime or 0.0), float(taken or 0.0), status, keys, own, burst or 0))
+    own_cache = cache is None
+    cache = cache or EmbeddingCache()
+    verdicts: dict[str, tuple] = {}
+    try:
+        vecs, todo = {}, []
+        for c in cands:
+            v = cache.get(gkey(src, c[0]), c[1], c[2])
+            if v is None:
+                todo.append(c)
+            else:
+                vecs[c[0]] = v
+        start, embedder = time.time(), None
+        for i in range(0, len(todo), BATCH):
+            if (stop is not None and stop()) or time.time() - start > budget:
+                res.waiting = len(todo) - i
+                break
+            chunk = todo[i:i + BATCH]
+            embedder = embedder or state.get_embedder(embedder_factory)
+            out = embedder.embed_files([os.path.join(root, *c[0].split("/")) for c in chunk])
+            put = []
+            for c, v in zip(chunk, out):
+                if v is not None:
+                    vecs[c[0]] = v
+                    put.append((gkey(src, c[0]), c[1], c[2], v))
+            cache.put_many(put)
+            res.embedded += len(put)
+        known = [c for c in cands if c[0] in vecs]
+        if known:
+            P = model.proba(np.stack([vecs[c[0]] for c in known]))
+            for c, p in zip(known, P):
+                warn, best = warns(dict(zip(classes, (float(x) for x in p))), c[6])
+                verdicts[c[0]] = (c, warn, best)
+    finally:
+        if own_cache:
+            cache.close()
+    res.checked = len(verdicts)
+    out_rows, listed = [], []
+    for rel, (c, warn, best) in verdicts.items():
+        text = warning_text(groups, c[6], best) if warn else ""
+        out_rows.append((1 if warn else 0, text or None, rel))
+        if warn:
+            res.warned += 1
+            listed.append({"rel": gkey(src, rel), "taken": c[3], "status": c[4], "case": c[5], "own": c[6],
+                           "best": best or "", "reason": text, "burst": c[7]})
+    with conn:                                   # a photo no longer a candidate loses its old verdict
+        conn.execute("UPDATE photo_file SET organ_warn = NULL, organ_reason = NULL WHERE organ_warn IS NOT NULL")
+        conn.executemany("UPDATE photo_file SET organ_warn = ?, organ_reason = ? WHERE rel = ?", out_rows)
+    publish_warnings(shared, src, listed)
+    return res
+
+
+def publish_warnings(shared, src: int | None, rows: list[dict]) -> bool:
+    """The warned photos of folder `src` to the department database (one settings row); written only when the
+    list changed. True when it changed."""
+    if shared is None:
+        return False
+    rows = sorted(rows, key=lambda r: (-r["taken"], r["rel"]))
+    value = json.dumps({"format": 1, "rows": rows}, ensure_ascii=False, sort_keys=True) if rows else ""
+    key = warn_key(src)
+    try:
+        old = shared.execute("SELECT value FROM settings WHERE key = ?", (key,)).fetchone()
+        if (old[0] if old else "") == value or (old is None and not value):
+            return False
+        with shared:
+            shared.execute("INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)", (key, value))
+        return True
+    except Exception:
+        return False
+
+
+def warnings(conn, now: float | None = None) -> list[dict]:
+    """Every warned photo of every folder for „Predlozi” (newest first), as rows shaped like
+    photo_store.pending(): rel, taken, status (WARN_STATUS for a filed photo, 'predlog' for an offered one),
+    source, filed, suggest, reason, conflict, burst, plus 'organ' (the warning). Photos a person decided about
+    since the indexing PC wrote the list, photos of a folder that was removed, and photos older than CHECK_DAYS
+    are left out. [] when the Administrator turned the check off."""
+    from . import photo_store
+    from .sources import hidden
+    now = time.time() if now is None else now
+    if not warnings_enabled(conn):
+        return []
+    try:
+        values = conn.execute("SELECT value FROM settings WHERE key = ? OR key LIKE ?",
+                              (WARN_KEY, WARN_KEY + ":%")).fetchall()
+    except Exception:
+        return []
+    decided = photo_store.decisions(conn)
+    since = now - CHECK_DAYS * 86400
+    out, seen = [], set()
+    for (value,) in values:
+        try:
+            rows = json.loads(value or "{}").get("rows") or []
+        except (ValueError, AttributeError):
+            continue
+        for r in rows:
+            try:
+                rel, taken = str(r["rel"]), float(r.get("taken") or 0.0)
+            except (KeyError, TypeError, ValueError):
+                continue
+            if rel in seen or rel in decided or hidden(rel) or taken < since:
+                continue
+            seen.add(rel)
+            filed = r.get("status") == "filed"
+            out.append({"rel": rel, "taken": taken, "status": WARN_STATUS if filed else "predlog",
+                        "source": "", "filed": r.get("case", "") if filed else "",
+                        "suggest": "" if filed else r.get("case", ""), "reason": "", "conflict": "",
+                        "burst": int(r.get("burst") or 0), "organ": str(r.get("reason") or "")})
+    out.sort(key=lambda r: (-r["taken"], r["rel"]))
+    return out

@@ -25,7 +25,7 @@ CHOICE, MULTI, TEXT, NUMBER, HEADER = "choice", "multi", "text", "number", "head
 CATEGORY_ORDER = ["Dojka", "Gastrointestinalni trakt", "Ginekologija", "Kosti i meka tkiva",
                   "Genitourinarni trakt", "Grudni koš", "Glava i vrat", "Koža", "Endokrini sistem",
                   "Centralni nervni sistem", "Hematologija", "Oko", "Pedijatrija", "Opšti", "Netumorski nalazi",
-                  "Obdukcija"]
+                  "Citologija", "Obdukcija"]
 
 
 @dataclass
@@ -129,9 +129,10 @@ class Protocol:
         from .staging_notes import note_for
         from .who_notes import who_note_for
         autocalc.apply(p, Item, Option)
-        from . import gross, icdo, nt_codes
+        from . import cyto, gross, icdo, nt_codes
         icdo.apply(p, Item, Section)
         nt_codes.apply(p, Item, Section)
+        cyto.apply(p)                              # cytology: ROM / codes sections off unless the Administrator turns them on
         gross.apply(p, Item, Section, Option)
         for it in p.items():
             it.staging_note = it.staging_note or note_for(p.id, it.id)
