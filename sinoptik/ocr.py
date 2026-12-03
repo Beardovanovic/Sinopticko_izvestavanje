@@ -4,7 +4,8 @@ Engine A, RapidOCR (PP-OCRv6 ONNX models inside the `rapidocr` package, run by o
 uses), finds the text lines on the label and reads them. Engine B, Tesseract 5 (tesseract/ folder of the portable
 version, English tessdata_best model), reads the same line crops once more, one line at a time, with only the
 characters a label can have. slides.read_label compares the two readings: a case number both engines read the
-same is accepted, anything else waits in Nerazvrstani for a person.
+same is accepted, anything else waits in Nerazvrstani for a person. Since vSIX (Bojan, 2 Dec 2026) every engine also
+reads the black-and-white picture of the label (bw_picture) and six readings decide (slides.consensus).
 
 If Tesseract is missing or does not start, nothing is filed by OCR (v0.60; before, engine A decided alone) and
 Provera i dijagnostika says so. Since v0.60 the label is turned upright first (orient.py) and GLM-OCR reads it a
@@ -414,7 +415,67 @@ def second_reading_bw(line) -> str | None:
     return got
 
 
-second_reading.bw = second_reading_bw       # read_label (slides.py) uses it as a tiebreak helper only
+second_reading.bw = second_reading_bw       # read_label (slides.py): Tesseract's black-and-white reading
+
+
+# ---------------------------------------------------------------- six readings: the black-and-white label picture
+BW_GAP = 0.6                               # blank space between the stacked lines, × the line height
+
+
+def bw_picture(lines):
+    """The black-and-white picture of a label (Bojan, 2 Dec 2026: every engine reads the original AND the
+    black-and-white image): each line engine A found on the upright label cleaned by clean_crop (the v0.66
+    preprocessing), stacked top to bottom on white in the label's order. RapidOCR and GLM-OCR read this picture;
+    Tesseract reads the same cleaned line crops one by one. None when no line gives a cleaned crop (handwriting,
+    an empty label): the black-and-white readings are then empty."""
+    try:
+        import numpy as np
+    except Exception:
+        return None
+    crops = [c for c in (clean_crop(getattr(ln, "crop", None)) for ln in lines or ()) if c is not None]
+    if not crops:
+        return None
+    h = max(c.shape[0] for c in crops)
+    gap = max(8, int(h * BW_GAP))
+    width = max(c.shape[1] for c in crops) + 2 * gap
+    height = sum(c.shape[0] for c in crops) + gap * (len(crops) + 1)
+    out = np.full((height, width, 3), 255, np.uint8)
+    y = gap
+    for c in crops:
+        out[y:y + c.shape[0], gap:gap + c.shape[1]] = c
+        y += c.shape[0] + gap
+    return out
+
+
+def rapid_bw_lines(lines) -> list[Line]:
+    """Engine A (RapidOCR) on the black-and-white picture made from the lines it found on the original label.
+    [] = no picture or nothing read."""
+    if not ENGINE_A.available():
+        return []
+    img = bw_picture(lines)
+    if img is None:
+        return []
+    try:
+        return ENGINE_A.read_lines(img)
+    except Exception:
+        return []
+
+
+read_label_lines.bw = rapid_bw_lines        # read_label (slides.py, six=True): RapidOCR's black-and-white reading
+
+
+def bw_label_jpeg(jpeg: bytes) -> bytes | None:
+    """The black-and-white picture of an upright label as JPEG, for GLM-OCR (ocr3.py): engine A finds the lines on
+    this computer, the same way as on the indexing computer. None when it cannot be made."""
+    img = bw_picture(read_label_lines(jpeg))
+    if img is None:
+        return None
+    try:
+        import cv2
+        ok, enc = cv2.imencode(".jpg", img, [cv2.IMWRITE_JPEG_QUALITY, 95])
+    except Exception:
+        return None
+    return enc.tobytes() if ok else None
 
 
 def second_engine() -> "callable | None":
@@ -435,4 +496,5 @@ def status() -> str:
 
 
 __all__ = ["Line", "RapidEngine", "TesseractEngine", "available", "read_label_lines", "read_lines",
-           "second_reading", "second_engine", "same_line_groups", "status"]
+           "second_reading", "second_engine", "same_line_groups", "status", "bw_picture", "rapid_bw_lines",
+           "bw_label_jpeg"]

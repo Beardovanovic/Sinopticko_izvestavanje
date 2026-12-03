@@ -16,6 +16,10 @@ that was switched off holds nothing up), reads the label from the shared slide f
 the indexing computer takes the readings into its index and publishes it. With the CUDA build of llama.cpp the
 model runs on the graphics card (-ngl 99), otherwise on the processor, at low priority.
 
+vSIX (Bojan, 2 Dec 2026): GLM-OCR reads every slide label twice, the original and its black-and-white picture
+(ocr.bw_label_jpeg), and the six readings of the three engines decide (slides.consensus). The worker does both in
+one claim, after the two fast engines, under the same settings of where and when it runs.
+
 Nothing leaves the hospital network: the model runs on 127.0.0.1 of the computer that reads.
 """
 from __future__ import annotations
@@ -64,11 +68,15 @@ CREATE TABLE IF NOT EXISTS ocr3_queue (
     text_c      TEXT,
     error       TEXT,
     angle       INTEGER NOT NULL DEFAULT 0,-- the turn that makes the picture upright (orient.py), done before reading
+    case_c_bw   TEXT,                      -- vSIX: the reading of the black-and-white picture (kinds with one)
+    code_c_bw   TEXT,
+    text_c_bw   TEXT,                      -- NULL = not read (an older version read the item)
     PRIMARY KEY (kind, item)
 );
 CREATE INDEX IF NOT EXISTS ocr3_queue_waiting ON ocr3_queue (read_at, priority, queued_at);
 """
 SLIDE = "slide"
+_BW_COLS = ("case_c_bw", "code_c_bw", "text_c_bw")    # vSIX: added to a queue made by an older version
 
 
 class ModelError(Exception):
@@ -326,6 +334,7 @@ class Kind:
     parse: object
     root: object
     missing: str = "nema slike"
+    bw: object = None                    # vSIX: (upright JPEG) -> its black-and-white picture (JPEG) | None
 
 
 KINDS: dict[str, Kind] = {}
@@ -354,7 +363,13 @@ def _slide_root(conn):
     return indexshare.local_path(_setting(conn, "slide_root"))
 
 
-register(Kind(SLIDE, _slide_load, _slide_parse, _slide_root, "preparat nema sliku nalepnice"))
+def _slide_bw(jpeg):
+    from . import ocr
+    return ocr.bw_label_jpeg(jpeg)
+
+
+# vSIX (Bojan, 2 Dec 2026): GLM-OCR reads every slide label twice – the original and its black-and-white picture
+register(Kind(SLIDE, _slide_load, _slide_parse, _slide_root, "preparat nema sliku nalepnice", _slide_bw))
 
 
 def _tile(name):
@@ -388,6 +403,12 @@ def shared_server() -> "LocalServer":
 
 def ensure_queue(conn) -> None:
     conn.executescript(QUEUE)
+    cols = {r[1] for r in conn.execute("PRAGMA table_info(ocr3_queue)")}
+    missing = [c for c in _BW_COLS if c not in cols]
+    if missing:
+        with conn:
+            for c in missing:
+                conn.execute(f"ALTER TABLE ocr3_queue ADD COLUMN {c} TEXT")
 
 
 def enqueue(conn, items: list[tuple], now: str | None = None, kind: str = SLIDE) -> int:
@@ -446,13 +467,15 @@ class Claimed(tuple):
 
 
 def finish(conn, item: str, host: str, dev: str, case: str | None, code: str | None, text: str,
-           error: str | None = None, kind: str = SLIDE) -> None:
-    """The reading, written once: only by the computer that holds the claim."""
+           error: str | None = None, kind: str = SLIDE, bw: tuple | None = None) -> None:
+    """The reading, written once: only by the computer that holds the claim. `bw` (case, code, text): vSIX, the
+    reading of the black-and-white picture."""
+    bw = tuple(bw) if bw is not None else (None, None, None)
     with conn:
         conn.execute("UPDATE ocr3_queue SET read_at = ?, read_by = ?, device = ?, case_c = ?, code_c = ?, "
-                     "text_c = ?, error = ?, claimed_by = NULL, claimed_at = NULL "
-                     "WHERE kind = ? AND item = ? AND claimed_by = ?",
-                     (_utc(), host, dev, case, code, text, error, kind, item, host))
+                     "text_c = ?, error = ?, claimed_by = NULL, claimed_at = NULL, case_c_bw = ?, code_c_bw = ?, "
+                     "text_c_bw = ? WHERE kind = ? AND item = ? AND claimed_by = ?",
+                     (_utc(), host, dev, case, code, text, error, *bw, kind, item, host))
 
 
 def release(conn, item: str, host: str, kind: str = SLIDE) -> None:
@@ -462,11 +485,15 @@ def release(conn, item: str, host: str, kind: str = SLIDE) -> None:
                      "WHERE kind = ? AND item = ? AND claimed_by = ?", (kind, item, host))
 
 
-def readings_since(conn, since: str = "", kind: str = SLIDE) -> list[tuple]:
-    """(item, queued_at, read_at, read_by, device, case_c, code_c, text_c, error) read after `since`."""
+def readings_since(conn, since: str = "", kind: str = SLIDE, bw: bool = False) -> list[tuple]:
+    """(item, queued_at, read_at, read_by, device, case_c, code_c, text_c, error) read after `since`; with `bw`
+    (vSIX) followed by case_c_bw, code_c_bw, text_c_bw."""
+    extra = ", case_c_bw, code_c_bw, text_c_bw" if bw else ""
     try:
-        return conn.execute("SELECT item, queued_at, read_at, read_by, device, case_c, code_c, text_c, error "
-                            "FROM ocr3_queue WHERE kind = ? AND read_at IS NOT NULL AND read_at >= ? "
+        if bw:
+            ensure_queue(conn)
+        return conn.execute("SELECT item, queued_at, read_at, read_by, device, case_c, code_c, text_c, error"
+                            f"{extra} FROM ocr3_queue WHERE kind = ? AND read_at IS NOT NULL AND read_at >= ? "
                             "ORDER BY read_at", (kind, since)).fetchall()
     except sqlite3.Error:
         return []
@@ -580,12 +607,20 @@ class Worker:
                 jpeg = turn_jpeg(jpeg, got.angle) or jpeg
             try:
                 lines = self.read_lines(jpeg)
+                bw = None
+                if kind.bw is not None:                      # vSIX: then its black-and-white picture
+                    try:
+                        picture = kind.bw(jpeg)
+                    except Exception:
+                        picture = None
+                    got = self.read_lines(picture) if picture else []
+                    bw = (*kind.parse(got), "\n".join(got)) if got else (None, None, "")
             except ModelError as e:
                 release(conn, item, self.host, key)
                 self.last_error = str(e)
                 raise
             case, code = kind.parse(lines)
-            finish(conn, item, self.host, dev, case, code, "\n".join(lines), None, key)
+            finish(conn, item, self.host, dev, case, code, "\n".join(lines), None, key, bw)
             n += 1
             self.done += 1
         if n:

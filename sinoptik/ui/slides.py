@@ -212,7 +212,7 @@ class SlidePanel(QWidget):
         self.unassigned_btn.setToolTip("Preparati čiji broj nije pročitan sa nalepnice – dodela slučaju")
         self.unassigned_btn.clicked.connect(self.show_unassigned.emit)
         self.check_btn = QPushButton("Za proveru…")       # v0.60: shown only when there are such slides
-        self.check_btn.setToolTip("Preparati koje su RapidOCR i Tesseract dodelili slučaju, a GLM-OCR je pročitao "
+        self.check_btn.setToolTip("Preparati dodeljeni slučaju po većini čitanja, a jedan program je pročitao "
                                   "drugi broj – potvrda ili premeštanje")
         self.check_btn.clicked.connect(self.show_check.emit)
         self.check_btn.hide()
@@ -357,9 +357,9 @@ class SlidePanel(QWidget):
                 theme.set_item_tone(li, "inactive")
                 if sl.readings:
                     li.setToolTip(li.toolTip() + f"\n{sl.readings}")
-            elif sl.check:                                      # v0.60: GLM-OCR read another number
-                li.setToolTip(f"{sl.folder}\nZA PROVERU – RapidOCR i Tesseract su pročitali {sl.case_number}, "
-                              f"GLM-OCR {sl.case_c}:\n{sl.readings}\nRazmak: pregled nalepnice · desni klik → "
+            elif sl.check:                                      # v0.60: another engine read another number
+                li.setToolTip(f"{sl.folder}\nZA PROVERU – prihvaćen je {sl.case_number}, a jedno čitanje je dalo "
+                              f"{sl.other_case}:\n{sl.readings}\nRazmak: pregled nalepnice · desni klik → "
                               "potvrdite slučaj ili dodelite drugom")
                 theme.set_item_tone(li, "warn")
             elif sl.code_unsure:
@@ -422,11 +422,13 @@ class SlidePanel(QWidget):
         if sl is not None and sl.check and sl.source != "manual" and self.index is not None:
             m.addAction(f"Potvrdi: pripada slučaju {sl.case_number}",
                         lambda: self._confirm_code(folder, sl.code))
-            if sl.case_c:
-                m.addAction(f"Dodeli slučaju {sl.case_c} (pročitao GLM-OCR)",
-                            lambda: self._move(folder, sl.case_c, sl.code_c or sl.code))
+            other = sl.other_case
+            if other:
+                k = sl.code_c if other == sl.case_c else sl.code_c_bw if other == sl.case_c_bw else None
+                m.addAction(f"Dodeli slučaju {other} (" + ("pročitao GLM-OCR" if not sl.six else "drugo čitanje") + ")",
+                            lambda: self._move(folder, other, k or sl.code))
         if sl is not None and sl.code_unsure and self.index is not None:
-            for code in dict.fromkeys(c for c in (sl.code_a, sl.code_b, sl.code_c) if c):
+            for code in dict.fromkeys(c for c in sl.codes if c):
                 m.addAction(f"Kalup je: {S.describe_code(code)}",
                             lambda c=code: self._confirm_code(folder, c))
         m.addAction("Dodeli drugom slučaju…", lambda: self.reassign.emit(folder))
@@ -510,7 +512,10 @@ class UnassignedDialog(QDialog):
         self._slides = {sl.folder: sl for sl in slides}
         for sl in slides:
             reads = sl.readings
-            text = sl.caption + (f"\nA: {sl.case_a or '–'} · B: {sl.case_b or '–'}" if reads else "")
+            if sl.six and sl.best:                            # vSIX: the best candidate first
+                text = sl.caption + f"\nNajverovatnije: {sl.best} (proverite nalepnicu)"
+            else:
+                text = sl.caption + (f"\nA: {sl.case_a or '–'} · B: {sl.case_b or '–'}" if reads else "")
             if sl.unoriented:
                 text = "NIJE ORIJENTISANA ILI NEČITLJIVA\n" + text
             li = QListWidgetItem(self.style().standardIcon(QStyle.SP_FileIcon), text)
@@ -553,10 +558,18 @@ class UnassignedDialog(QDialog):
         if li is None:
             return
         m = QMenu(self)
+        sl = self._slides.get(li.data(Qt.UserRole))
+        if sl is not None and sl.six and sl.best and type(self) is UnassignedDialog:   # vSIX: best candidate first
+            m.addAction(f"Dodeli slučaju {sl.best} (najviše čitanja)", lambda: self._assign_best(sl))
         m.addAction("Pregled preparata…", lambda: self.preview(li))
         m.addAction("Otvori u SlideViewer-u",
                     lambda: open_in_viewer(self, S.slide_path(self.root, li.data(Qt.UserRole)), self.viewer))
         m.exec(self.view.viewport().mapToGlobal(pos))
+
+    def _assign_best(self, sl) -> None:
+        """vSIX: a person confirms the best candidate of a nesigurno slide (nothing is filed without a person)."""
+        self.index.assign(sl.folder, sl.best, next((k for k in sl.codes if k), None), self.user)
+        self.reload()
 
     def assign_selected(self) -> int:
         items = sorted(self.view.selectedItems(), key=lambda li: li.data(Qt.UserRole))   # scan order
@@ -597,11 +610,11 @@ class CheckDialog(UnassignedDialog):
         self._slides = {sl.folder: sl for sl in slides}
         for sl in slides:
             li = QListWidgetItem(self.style().standardIcon(QStyle.SP_FileIcon),
-                                 f"{sl.case_number} ili {sl.case_c}?\n" + sl.caption.split("\n", 1)[-1])
+                                 f"{sl.case_number} ili {sl.other_case}?\n" + sl.caption.split("\n", 1)[-1])
             li.setData(Qt.UserRole, sl.folder)
             li.setToolTip(f"{sl.folder}\n{sl.readings}\nRazmak ili desni klik: pregled")
             self.view.addItem(li)
-        self.info.setText(f"{len(slides)} preparata: RapidOCR i Tesseract su pročitali jedan broj, GLM-OCR drugi. "
+        self.info.setText(f"{len(slides)} preparata: većina čitanja daje jedan broj, jedan program je pročitao drugi. "
                           "Pogledajte nalepnicu (razmak), pa „Potvrdi izabrane” (ostaju na slučaju) ili upišite "
                           "drugi broj i „Dodeli izabrane”." if slides else "Nema preparata za proveru.")
         if slides:
@@ -720,14 +733,15 @@ class OrientDialog(UnassignedDialog):
             if not ocr.available():
                 QMessageBox.information(self, self.windowTitle(), "Čitanje nalepnica nije instalirano.")
                 return None
-            reading = S.read_label(data, ocr.read_label_lines, ocr.second_engine(), angle=angle)
+            reading = S.read_label(data, ocr.read_label_lines, ocr.second_engine(), angle=angle, six=True)
         self.index.record_ocr(folder, None, None, "", False, reading)
         case, code = reading.decided()[:2]
         if case is not None:          # a person turned it and saw the number read: every computer gets it
             self.index.assign(folder, case, code, self.user)
         if case is None:
             QMessageBox.information(self, self.windowTitle(),
-                                    "Ni u ovom položaju RapidOCR i Tesseract nisu pročitali isti broj slučaja. "
+                                    "Ni u ovom položaju čitanja (RapidOCR i Tesseract, original i crno-belo) ne daju "
+                                    "isti broj slučaja. "
                                     "Preparat je u Nerazvrstanim (upišite broj ručno); GLM-OCR ga čita još jednom.")
         self.reload()
         return case

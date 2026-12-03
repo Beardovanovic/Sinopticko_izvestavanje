@@ -55,8 +55,15 @@ _THIRD_COLS = (("case_c", "TEXT"), ("code_c", "TEXT"), ("ocr_text_c", "TEXT"),
                # v0.66: Tesseract's reading of the black-and-white crop, and 1 = it was Tesseract's vote (the
                # original crop missed RapidOCR's number and the black-and-white one read it)
                ("ocr_text_bw", "TEXT"), ("b_bw", "INTEGER NOT NULL DEFAULT 0"))
+# vSIX: every engine also reads the black-and-white picture (six readings). six = 1: the label was read so and is
+# decided by consensus(); its RapidOCR and Tesseract black-and-white readings ('' text = read, nothing found) and
+# GLM-OCR's (NULL text = not read yet). Tesseract's black-and-white text stays in ocr_text_bw.
+_SIX_COLS = (("six", "INTEGER NOT NULL DEFAULT 0"), ("case_a_bw", "TEXT"), ("code_a_bw", "TEXT"),
+             ("ocr_text_a_bw", "TEXT"), ("case_b_bw", "TEXT"), ("code_b_bw", "TEXT"), ("case_c_bw", "TEXT"),
+             ("code_c_bw", "TEXT"), ("ocr_text_c_bw", "TEXT"))
 _COLS = ("folder, scanned, case_number, code, source, rotated, case_a, code_a, case_b, code_b, code_unsure, "
-         "case_c, code_c, za_proveru, ocr3_state, angle, orient_how, unoriented")
+         "case_c, code_c, za_proveru, ocr3_state, angle, orient_how, unoriented, six, case_a_bw, code_a_bw, "
+         "case_b_bw, code_b_bw, case_c_bw, code_c_bw, ocr_text_b IS NOT NULL, ocr_text_c_bw IS NOT NULL")
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS slide_meta (key TEXT PRIMARY KEY, value TEXT);
@@ -601,6 +608,95 @@ def decide(a: tuple | None, b: tuple | None = None, c: tuple | None = None
     return c[0], code, unsure, False
 
 
+# vSIX (Bojan, 2 Dec 2026): every engine reads the original label AND its black-and-white picture, six readings decide
+ENGINES = ("RapidOCR", "Tesseract", "GLM-OCR")
+ORIGINAL, BW = "original", "c-b"                    # the two pictures; 'c-b' = crno-belo (black and white)
+
+
+@dataclass
+class Verdict:
+    """What the six readings give (consensus). `case` None = nesigurno: the slide waits for a person, `best` (the
+    candidate offered first) with `engines` and `count` (how many engines and readings support it)."""
+    case: str | None
+    code: str | None = None
+    unsure: bool = False                 # the cassette: supporting readings do not agree on it
+    check: bool = False                  # za proveru: an engine read only another valid number
+    best: str | None = None
+    engines: int = 0
+    count: int = 0
+    other: str | None = None             # the other number behind za proveru (or the runner-up when nesigurno)
+
+    def tuple(self) -> tuple[str | None, str | None, bool, bool]:
+        return self.case, self.code, self.unsure, self.check
+
+
+def _code_vote(codes: list[str | None]) -> tuple[str | None, bool]:
+    """The cassette among the readings that support the accepted case: the one read most often; sure only when it
+    was read at least twice and more often than any other cassette (a reading without one does not contradict)."""
+    known = [k for k in codes if k is not None]
+    if not known:
+        return None, False
+    tally: dict[str, int] = {}
+    for k in known:
+        tally[k] = tally.get(k, 0) + 1
+    order = sorted(tally, key=lambda k: -tally[k])                 # stable: the first one read wins a tie
+    top = order[0]
+    sure = tally[top] >= 2 and all(tally[k] < tally[top] for k in order[1:])
+    if len(order) == 1 and len(known) == len(codes):
+        sure = True                                                # every supporting reading has the same one
+    return top, not sure
+
+
+def consensus(readings) -> Verdict:
+    """The filing rule of vSIX. `readings`: (engine, picture, case, code) of each reading taken – RapidOCR, Tesseract
+    and GLM-OCR, each on the original and on the black-and-white picture; case None = nothing valid read.
+
+    Candidates are compared first by how many DIFFERENT engines read them (on either picture), then by how many
+    readings. A number is accepted when it is read by at least two engines and beats every other candidate on that
+    order. Two readings by one engine (original + black and white) are never enough. Anything else is nesigurno
+    (no number with two engines, or two numbers equal on engines and readings): the slide waits for a person with
+    the best candidate offered first. Accepted, and some engine read another valid number on each of its pictures:
+    za proveru, as when GLM-OCR disagreed with the pair before (a lone misread on one picture is not). The
+    coordinator's refinement of 3 Dec 2026."""
+    support: dict[str, list] = {}
+    taken: dict[str, list] = {}                     # engine -> the numbers of each of its readings (None = empty)
+    for engine, _pic, case, code in readings:
+        taken.setdefault(engine, []).append(case)
+        if case is None:
+            continue
+        support.setdefault(case, []).append((engine, code))
+    if not support:
+        return Verdict(None)
+
+    def rank(case):
+        return len({e for e, _ in support[case]}), len(support[case])
+    order = sorted(support, key=lambda c: rank(c), reverse=True)    # stable: first read wins a full tie
+    top = order[0]
+    engines, count = rank(top)
+    runner = order[1] if len(order) > 1 else None
+    if engines < 2 or (runner is not None and rank(runner) == rank(top)):
+        return Verdict(None, best=top, engines=engines, count=count, other=runner)
+    code, unsure = _code_vote([k for _, k in support[top]])
+    # za proveru: an engine whose every reading taken (both pictures; one when an older computer read only the
+    # original) is a valid number other than the accepted one
+    dissent = [e for e, got in taken.items() if all(c is not None and c != top for c in got)]
+    other = None
+    if dissent:
+        other = next(c for c in order[1:] if any(e in dissent for e, _ in support[c]))
+    return Verdict(top, code, unsure, bool(dissent), top, engines, count, other)
+
+
+def settled(reading: "LabelReading") -> tuple[str | None, str | None, bool, bool]:
+    """(case, code, unsure, check) of a vSIX label once GLM-OCR has read it: by all readings (consensus), except that a
+    number accepted on the first pass (RapidOCR and Tesseract, both pictures) is never changed or taken away by
+    GLM-OCR's readings – the slide stays on it and is marked za proveru (coordinator, 3 Dec 2026)."""
+    now = reading.judged()
+    first = consensus([r for r in reading.readings() if r[0] != ENGINES[2]]) if reading.angle is not None else Verdict(None)
+    if first.case is not None and now.case != first.case:
+        return first.case, first.code, first.unsure, True
+    return now.tuple()
+
+
 @dataclass
 class LabelReading:
     """Both engines' readings of one label (v0.32.2). `second` False = engine B did not run (missing, failed)."""
@@ -619,14 +715,49 @@ class LabelReading:
     how: str = ""                               # how it was decided (orient.BY_*)
     text_bw: str = ""                           # v0.66: Tesseract on the black-and-white crop ('' = not run)
     b_bw: bool = False                          # v0.66: Tesseract's vote came from the black-and-white crop
+    six: bool = False                           # vSIX: every engine reads the black-and-white picture too
+    case_a_bw: str | None = None                # vSIX: RapidOCR on the black-and-white picture
+    code_a_bw: str | None = None
+    text_a_bw: str = ""
+    case_b_bw: str | None = None                # vSIX: Tesseract on the black-and-white crops (text in text_bw)
+    code_b_bw: str | None = None
+    third_bw: bool = False                      # vSIX: GLM-OCR read the black-and-white picture
+    case_c_bw: str | None = None
+    code_c_bw: str | None = None
+    text_c_bw: str = ""
+    text_c: str = ""
+
+    def readings(self) -> list[tuple]:
+        """vSIX: (engine, picture, case, code) of every reading taken (consensus); an engine that did not run gives none."""
+        a, b, c = ENGINES
+        out = [(a, ORIGINAL, self.case, self.code)]
+        if self.six:
+            out.append((a, BW, self.case_a_bw, self.code_a_bw))
+        if self.second:
+            out.append((b, ORIGINAL, self.case_b, self.code_b))
+            if self.six:
+                out.append((b, BW, self.case_b_bw, self.code_b_bw))
+        if self.third:
+            out.append((c, ORIGINAL, self.case_c, self.code_c))
+        if self.third_bw:
+            out.append((c, BW, self.case_c_bw, self.code_c_bw))
+        return out
+
+    def judged(self) -> Verdict:
+        """vSIX: the six readings' Verdict (the two-of-three rule gives one too, for labels read before)."""
+        if self.angle is None:
+            return Verdict(None)
+        if self.six:
+            return consensus(self.readings())
+        c, k, u, chk = decide((self.case, self.code), (self.case_b, self.code_b) if self.second else None,
+                              (self.case_c, self.code_c) if self.third else None)
+        return Verdict(c, k, u, chk, c, other=self.case_c if chk else None)
 
     def verdict(self) -> tuple[str | None, str | None, bool, bool]:
-        """(case, code, cassette unsure, za proveru) by the two-of-three rule (decide). Nothing read from a
-        label whose upright position was not established counts (Bojan, 29 Nov 2026)."""
-        if self.angle is None:
-            return None, None, False, False
-        return decide((self.case, self.code), (self.case_b, self.code_b) if self.second else None,
-                      (self.case_c, self.code_c) if self.third else None)
+        """(case, code, cassette unsure, za proveru): by the six readings (consensus) since vSIX, by two of three
+        (decide) for labels read before. Nothing read from a label whose upright position was not established
+        counts (Bojan, 29 Nov 2026)."""
+        return self.judged().tuple()
 
     def decided(self) -> tuple[str | None, str | None, bool]:
         """(case, code, cassette unsure). The case is accepted only when both engines read the same number;
@@ -672,7 +803,34 @@ def _with_bw(case_a: str | None, lines: list, got: list[str] | None, second) -> 
     return got, "\n".join(clean), False
 
 
-def read_label(jpeg: bytes, ocr, second=None, angle: int | None = None) -> LabelReading:
+def _parse_lines(lines) -> tuple[str | None, str | None]:
+    return parse_label_text([str(ln) for ln in lines])[:2]
+
+
+def _fill_six(reading: LabelReading, lines: list, ocr, second) -> LabelReading:
+    """vSIX: the black-and-white readings of the label at its upright turn – RapidOCR on the black-and-white picture
+    (`ocr.bw(lines)`) and Tesseract on the black-and-white crops (`second.bw`). GLM-OCR reads both pictures later
+    in the background (ocr3.py). An engine missing here gives an empty reading, never a guess."""
+    reading.six = True
+    bw_a = getattr(ocr, "bw", None)
+    got = []
+    if bw_a is not None and lines:
+        try:
+            got = list(bw_a(lines) or [])
+        except Exception:
+            got = []
+    reading.case_a_bw, reading.code_a_bw = _parse_lines(got)
+    reading.text_a_bw = "\n".join(str(ln) for ln in got)
+    bw_b = getattr(second, "bw", None) if reading.second else None
+    clean = _second(lines, bw_b) if bw_b is not None else None
+    if clean is not None:
+        reading.case_b_bw, reading.code_b_bw = _parse_lines(clean)
+        reading.text_bw = "\n".join(clean)
+    reading.b_bw = False
+    return reading
+
+
+def read_label(jpeg: bytes, ocr, second=None, angle: int | None = None, six: bool = False) -> LabelReading:
     """Recognises the label. `ocr(jpeg, upside_down=False) -> lines` (engine A; str or ocr.Line), `second(line) ->
     str | None` (engine B on the same line; None = it failed).
 
@@ -680,7 +838,11 @@ def read_label(jpeg: bytes, ocr, second=None, angle: int | None = None) -> Label
     and engine B reads engine A's lines of that turn. When it is not found the reading files nothing
     (LabelReading.angle None). When both engines do not read the same valid number at the found turn (a nonsense
     reading suggests a wrong turn), the other turns are read once by both; one where they agree is taken.
-    `angle`: the turn a person chose (the label is read only so)."""
+    `angle`: the turn a person chose (the label is read only so).
+
+    `six` (slide labels since vSIX): RapidOCR and Tesseract also read the black-and-white picture (_fill_six) and the
+    four readings decide by consensus(); GLM-OCR's two follow in the background. Without it (grossing photo tiles)
+    the v0.66 rule stays: Tesseract's black-and-white crop only as a tiebreak."""
     from . import orient as O
     if angle is not None:
         if angle % 360 == 0:
@@ -700,9 +862,11 @@ def read_label(jpeg: bytes, ocr, second=None, angle: int | None = None) -> Label
                            angle=found.angle, how=found.how)
     got = _second(lines, second) if found.angle is not None else None
     if got is not None:
-        vote, reading.text_bw, reading.b_bw = _with_bw(case, lines, got, second)
+        vote, reading.text_bw, reading.b_bw = _with_bw(case, lines, got, second) if not six else (got, "", False)
         cb, kb, _ = parse_label_text(vote)
         reading.second, reading.case_b, reading.code_b, reading.text_b = True, cb, kb, "\n".join(got)
+    if six and found.angle is not None:
+        _fill_six(reading, lines, ocr, second)
     if angle is None and second is not None and reading.decided()[0] is None:
         for a in O.ANGLES:                           # a nonsense reading: maybe the label is turned otherwise
             if a == found.angle:
@@ -718,6 +882,13 @@ def read_label(jpeg: bytes, ocr, second=None, angle: int | None = None) -> Label
                 continue
             got = _second(t.lines, second)
             if got is None:
+                continue
+            if six:
+                cb, kb, _ = parse_label_text(got)
+                other = LabelReading(info["case"], info["code"], a == 180, "\n".join(str(ln) for ln in t.lines),
+                                     True, cb, kb, "\n".join(got), angle=a, how=O.BY_PAIR)
+                if _fill_six(other, t.lines, ocr, second).decided()[0] is not None:
+                    return other
                 continue
             vote, bw_text, used = _with_bw(info["case"], t.lines, got, second)
             cb, kb, _ = parse_label_text(vote)
@@ -764,21 +935,70 @@ class Slide:
     unoriented: bool = False           # no turn read like a label: for a person (turn and read again)
     src: int | None = None             # v0.66: the source folder (sources.py); `folder` is then its gkey
     where: str = ""                    # v0.66: the source folder's name, shown when there are several
+    six: bool = False                  # vSIX: read six ways (each engine on the original and black and white)
+    case_a_bw: str | None = None
+    code_a_bw: str | None = None
+    case_b_bw: str | None = None
+    code_b_bw: str | None = None
+    case_c_bw: str | None = None
+    code_c_bw: str | None = None
+    has_b: bool = True                 # Tesseract ran (vSIX rows: its readings count)
+    has_c_bw: bool = False             # GLM-OCR's black-and-white reading is in
+
+    def label_reading(self) -> LabelReading:
+        """The stored readings as a LabelReading (for its Verdict: the best candidate, the other number)."""
+        return LabelReading(self.case_a, self.code_a, self.rotated, "", self.has_b, self.case_b, self.code_b,
+                            third=self.third == "done", case_c=self.case_c, code_c=self.code_c,
+                            angle=0 if not self.unoriented else None, six=self.six, case_a_bw=self.case_a_bw,
+                            code_a_bw=self.code_a_bw, case_b_bw=self.case_b_bw, code_b_bw=self.code_b_bw,
+                            third_bw=self.third == "done" and self.has_c_bw, case_c_bw=self.case_c_bw,
+                            code_c_bw=self.code_c_bw)
+
+    @property
+    def best(self) -> str | None:
+        """vSIX: the number offered first when the slide waits for a person (most engines, then most readings)."""
+        if self.source == "manual":
+            return None
+        return self.label_reading().judged().best
+
+    @property
+    def other_case(self) -> str | None:
+        """The other number behind za proveru (GLM-OCR's before vSIX)."""
+        if not self.six:
+            return self.case_c
+        return self.label_reading().judged().other
 
     @property
     def other_code(self) -> str | None:
         """The cassette another engine read, when they differ."""
         if not self.code_unsure:
             return None
-        return next((k for k in (self.code_a, self.code_b, self.code_c) if k is not None and k != self.code), None)
+        return next((k for k in self.codes if k is not None and k != self.code), None)
+
+    @property
+    def codes(self) -> tuple:
+        """Every cassette an engine read (vSIX: on both pictures)."""
+        return (self.code_a, self.code_b, self.code_c, self.code_a_bw, self.code_b_bw, self.code_c_bw)
 
     @property
     def readings(self) -> str:
         """'RapidOCR: 10926/26 EXT2 · Tesseract: 10928/26 EXT2' – empty when there is nothing to compare."""
-        if self.source == "manual" or (self.case_a is None and self.case_b is None and self.code_b is None):
+        if self.source == "manual" or (self.case_a is None and self.case_b is None and self.code_b is None
+                                       and not (self.six and (self.case_a_bw or self.case_b_bw))):
             return ""
         def one(case, code):
             return " ".join(x for x in (case or "nije pročitan", describe_code(code)) if x)
+        if self.six:                       # vSIX: 'RapidOCR: 10926/26 Kalup 2 (c-b: 10926/26 Kalup 2)'
+            def both(case, code, case_bw, code_bw):
+                return f"{one(case, code)} (c-b: {one(case_bw, code_bw)})"
+            text = (f"RapidOCR: {both(self.case_a, self.code_a, self.case_a_bw, self.code_a_bw)} · Tesseract: "
+                    f"{both(self.case_b, self.code_b, self.case_b_bw, self.code_b_bw)}")
+            if self.third == "done":
+                text += (f" · GLM-OCR: {both(self.case_c, self.code_c, self.case_c_bw, self.code_c_bw)}"
+                         if self.has_c_bw else f" · GLM-OCR: {one(self.case_c, self.code_c)}")
+            elif self.third == "waiting":
+                text += " · GLM-OCR: čeka"
+            return text
         text = f"RapidOCR: {one(self.case_a, self.code_a)} · Tesseract: {one(self.case_b, self.code_b)}"
         if self.third == "done":
             text += f" · GLM-OCR: {one(self.case_c, self.code_c)}"
@@ -797,7 +1017,7 @@ class Slide:
             bits.append(f"{describe_code(self.other_code)}?")
         bits.append(slot(self.folder) or self.folder)
         if self.check and self.source != "manual":
-            bits.insert(0, f"ZA PROVERU (GLM-OCR: {self.case_c})")
+            bits.insert(0, f"ZA PROVERU ({'GLM-OCR: ' if not self.six else 'drugo čitanje: '}{self.other_case})")
         when = self.scanned.strftime("%d.%m.%Y. %H:%M") if self.scanned else ""
         return " · ".join(bits) + (f"\n{when}" if when else "")
 
@@ -865,7 +1085,7 @@ class SlideIndex:
             for col, kind in _SECOND_COLS:                # v0.32.2: the two engines' readings
                 if col not in cols:
                     conn.execute(f"ALTER TABLE slide_index ADD COLUMN {col} {kind}")
-            for col, kind in _THIRD_COLS:                 # v0.60: the third reading
+            for col, kind in _THIRD_COLS + _SIX_COLS:     # v0.60: the third reading; vSIX: six readings
                 if col not in cols:
                     conn.execute(f"ALTER TABLE slide_index ADD COLUMN {col} {kind}")
             if "ocr3_state" not in cols:                  # every label read before v0.60 is read a third time
@@ -989,18 +1209,30 @@ class SlideIndex:
         written. A number the OCR split over two boxes was stored as two lines and needs the admin re-read."""
         rows = self.conn.execute(
             "SELECT folder, case_number, code, ocr_text, ocr_text_b, code_unsure, za_proveru, ocr3_state, "
-            "case_c, code_c, b_bw, ocr_text_bw, case_a, code_a, case_b, code_b "
+            "case_c, code_c, b_bw, ocr_text_bw, six, ocr_text_a_bw, ocr_text_c, ocr_text_c_bw, "
+            "case_a, code_a, case_b, code_b "
             "FROM slide_index WHERE source != 'manual' AND ocr_text IS NOT NULL AND unoriented = 0").fetchall()
-        for folder, case, code, text, text_b, unsure, check, third, case_c, code_c, b_bw, text_bw, *old in rows:
+        for (folder, case, code, text, text_b, unsure, check, third, case_c, code_c, b_bw, text_bw, six, text_a_bw,
+             text_c, text_c_bw, *old) in rows:
             ca, ka, _ = parse_label_text((text or "").split("\n"))
             reading = LabelReading(ca, ka, False, text or "")
             if text_b is not None:
-                vote = text_bw if b_bw and text_bw else text_b     # v0.66: the vote came from black and white
+                vote = text_bw if b_bw and text_bw and not six else text_b   # v0.66: the vote came from b/w
                 cb, kb, _ = parse_label_text(vote.split("\n"))
                 reading.second, reading.case_b, reading.code_b, reading.text_b = True, cb, kb, text_b
             if third == "done":                # v0.60: GLM-OCR's reading counts as before
                 reading.third, reading.case_c, reading.code_c = True, case_c, code_c
-            c, k, u, chk = reading.verdict()
+            if six:                            # vSIX: every reading is worked out again from its stored text
+                reading.six = True
+                reading.case_a_bw, reading.code_a_bw = _parse_lines((text_a_bw or "").split("\n"))
+                if reading.second:
+                    reading.case_b_bw, reading.code_b_bw = _parse_lines((text_bw or "").split("\n"))
+                if third == "done":
+                    reading.case_c, reading.code_c = _parse_lines((text_c or "").split("\n"))
+                    if text_c_bw is not None:
+                        reading.third_bw = True
+                        reading.case_c_bw, reading.code_c_bw = _parse_lines(text_c_bw.split("\n"))
+            c, k, u, chk = settled(reading) if six and third == "done" else reading.verdict()
             new_old = [ca, ka] + ([reading.case_b, reading.code_b] if reading.second else old[2:])
             if c is None or ((c, k, int(bool(u)), int(bool(chk))) == (case, code, unsure, check or 0)
                              and new_old == list(old)):
@@ -1062,6 +1294,7 @@ class SlideIndex:
         a = b = (None, None)
         text_b, unsure = None, False
         text_bw, b_bw = None, 0
+        six = (0, None, None, None, None, None)
         third = None
         angle, how, unoriented = (180 if rotated else 0), None, 0
         if reading is not None:
@@ -1073,12 +1306,19 @@ class SlideIndex:
             if reading.second:
                 b, text_b = (reading.case_b, reading.code_b), reading.text_b
                 text_bw, b_bw = reading.text_bw or None, int(bool(reading.b_bw))
+            if reading.six:                                    # vSIX: the black-and-white readings
+                six = (1, reading.case_a_bw, reading.code_a_bw, reading.text_a_bw or "",
+                       reading.case_b_bw, reading.code_b_bw)
+                if reading.second and text_bw is None:
+                    text_bw = ""                               # Tesseract read it: nothing found
         with self.conn:
             self.conn.execute(
                 "INSERT INTO slide_index (folder, scanned, case_number, code, rotated, source, ocr_text, updated_at, "
                 "case_a, code_a, case_b, code_b, ocr_text_b, code_unsure, case_c, code_c, ocr_text_c, ocr3_state, "
-                "ocr3_queued, ocr3_by, ocr3_at, za_proveru, angle, orient_how, unoriented, ocr_text_bw, b_bw) "
-                "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,NULL,NULL,NULL,?,NULL,NULL,NULL,0,?,?,?,?,?) "
+                "ocr3_queued, ocr3_by, ocr3_at, za_proveru, angle, orient_how, unoriented, ocr_text_bw, b_bw, "
+                "six, case_a_bw, code_a_bw, ocr_text_a_bw, case_b_bw, code_b_bw, case_c_bw, code_c_bw, ocr_text_c_bw) "
+                "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,NULL,NULL,NULL,?,NULL,NULL,NULL,0,?,?,?,?,?,?,?,?,?,?,?,"
+                "NULL,NULL,NULL) "
                 "ON CONFLICT(folder) DO UPDATE SET case_number=excluded.case_number, "
                 "code=excluded.code, rotated=excluded.rotated, source=excluded.source, ocr_text=excluded.ocr_text, "
                 "updated_at=excluded.updated_at, case_a=excluded.case_a, code_a=excluded.code_a, "
@@ -1086,11 +1326,15 @@ class SlideIndex:
                 "code_unsure=excluded.code_unsure, case_c=NULL, code_c=NULL, ocr_text_c=NULL, "
                 "ocr3_state=excluded.ocr3_state, ocr3_queued=NULL, ocr3_by=NULL, ocr3_at=NULL, za_proveru=0, "
                 "angle=excluded.angle, orient_how=excluded.orient_how, unoriented=excluded.unoriented, "
-                "ocr_text_bw=excluded.ocr_text_bw, b_bw=excluded.b_bw "
+                "ocr_text_bw=excluded.ocr_text_bw, b_bw=excluded.b_bw, six=excluded.six, "
+                "case_a_bw=excluded.case_a_bw, code_a_bw=excluded.code_a_bw, ocr_text_a_bw=excluded.ocr_text_a_bw, "
+                "case_b_bw=excluded.case_b_bw, code_b_bw=excluded.code_b_bw, case_c_bw=NULL, code_c_bw=NULL, "
+                "ocr_text_c_bw=NULL "
                 "WHERE slide_index.source != 'manual'",
                 (folder, st.isoformat() if st else None, case_number, code, int(bool(rotated)),
                  "ocr" if case_number else "none", text, datetime.now().isoformat(timespec="seconds"),
-                 a[0], a[1], b[0], b[1], text_b, int(bool(unsure)), third, angle, how, unoriented, text_bw, b_bw))
+                 a[0], a[1], b[0], b[1], text_b, int(bool(unsure)), third, angle, how, unoriented, text_bw, b_bw,
+                 *six))
 
     def assign(self, folder: str, case_number: str | None, code: str | None, user: str | None = None) -> None:
         """Manual assignment (None = back to unassigned); always wins over OCR."""
@@ -1200,26 +1444,41 @@ class SlideIndex:
 
     # ------------------------------------------------------------ the third reading (v0.60, ocr3.py)
     def record_third(self, folder: str, case: str | None, code: str | None, text: str, by: str | None = None,
-                     at: str | None = None) -> tuple | None:
-        """GLM-OCR's reading of a label: decided again by two of three. Returns (case, code, unsure, check), or
-        None when the slide was assigned by hand meanwhile (a person's decision is never changed)."""
+                     at: str | None = None, bw: tuple | None = None) -> tuple | None:
+        """GLM-OCR's reading of a label: decided again. Returns (case, code, unsure, check), or None when the slide was
+        assigned by hand meanwhile (a person's decision is never changed). Labels read before vSIX: two of three.
+        vSIX labels: `bw` (case, code, text) is GLM-OCR's reading of the black-and-white picture (None = an older
+        computer read only the original) and all readings decide (consensus). A slide filed on the first pass
+        (RapidOCR and Tesseract) is never moved by GLM-OCR: when the six readings say otherwise it stays on its
+        case and is marked za proveru (coordinator, 3 Dec 2026)."""
         row = self.conn.execute(
-            "SELECT case_a, code_a, case_b, code_b, ocr_text, ocr_text_b, source FROM slide_index WHERE folder = ?",
-            (folder,)).fetchone()
+            "SELECT case_a, code_a, case_b, code_b, ocr_text, ocr_text_b, source, six, case_a_bw, code_a_bw, "
+            "case_b_bw, code_b_bw, angle, unoriented FROM slide_index WHERE folder = ?", (folder,)).fetchone()
         if row is None or row[6] == "manual":
             return None
-        case_a, code_a, case_b, code_b, text, text_b, _ = row
+        case_a, code_a, case_b, code_b, text, text_b, _, six, *rest = row
         if text and case_a is None and code_a is None:        # read before v0.32.2 kept the engines apart
             case_a, code_a, _ = parse_label_text(text.split("\n"))
-        verdict = decide((case_a, code_a), (case_b, code_b) if text_b is not None else None, (case, code))
+        bw_c = (None, None, None)
+        if six:
+            reading = LabelReading(case_a, code_a, False, text or "", text_b is not None, case_b, code_b,
+                                   angle=0, six=True, case_a_bw=rest[0], code_a_bw=rest[1], case_b_bw=rest[2],
+                                   code_b_bw=rest[3])
+            reading.third, reading.case_c, reading.code_c = True, case, code
+            if bw is not None:
+                bw_c = (bw[0], bw[1], bw[2] or "")
+                reading.third_bw, reading.case_c_bw, reading.code_c_bw = True, bw[0], bw[1]
+            verdict = settled(reading)
+        else:
+            verdict = decide((case_a, code_a), (case_b, code_b) if text_b is not None else None, (case, code))
         c, k, unsure, check = verdict
         with self.conn:
             self.conn.execute(
                 "UPDATE slide_index SET case_number = ?, code = ?, code_unsure = ?, za_proveru = ?, source = ?, "
-                "case_c = ?, code_c = ?, ocr_text_c = ?, ocr3_state = 'done', ocr3_by = ?, ocr3_at = ? "
-                "WHERE folder = ? AND source != 'manual'",
+                "case_c = ?, code_c = ?, ocr_text_c = ?, ocr3_state = 'done', ocr3_by = ?, ocr3_at = ?, "
+                "case_c_bw = ?, code_c_bw = ?, ocr_text_c_bw = ? WHERE folder = ? AND source != 'manual'",
                 (c, k, int(bool(unsure)), int(bool(check)), "ocr" if c else "none", case, code, text, by,
-                 at or datetime.now().isoformat(timespec="seconds"), folder))
+                 at or datetime.now().isoformat(timespec="seconds"), *bw_c, folder))
         return verdict
 
     def sync_third(self) -> dict:
@@ -1236,13 +1495,15 @@ class SlideIndex:
             mine = {r[0]: r[1] for r in self.conn.execute(
                 "SELECT folder, ocr3_queued FROM slide_index WHERE ocr3_state = 'waiting' AND source != 'manual'")}
             done = []
-            for key, queued_at, read_at, read_by, _dev, case_c, code_c, text_c, _err in \
-                    ocr3.readings_since(self.shared):
+            for key, queued_at, read_at, read_by, _dev, case_c, code_c, text_c, _err, *bw in \
+                    ocr3.readings_since(self.shared, bw=True):
                 folder = self.own(key)
                 if folder is None:
                     continue                          # v0.66: a slide of another folder, for its own index
                 if folder in mine and mine[folder] == queued_at:
-                    self.record_third(folder, case_c, code_c, text_c or "", read_by, read_at)
+                    # vSIX: GLM-OCR's black-and-white reading (text NULL = a computer of an older version read it)
+                    self.record_third(folder, case_c, code_c, text_c or "", read_by, read_at,
+                                      tuple(bw) if bw and bw[2] is not None else None)
                     mine.pop(folder)
                     out["taken"] += 1
                 done.append(key)
@@ -1531,7 +1792,9 @@ def missing_numbers(slides: list[Slide]) -> dict[str, tuple[list[int], list[int]
 
 def _slide(r) -> Slide:
     return Slide(r[0], None, datetime.fromisoformat(r[1]) if r[1] else None, r[2], r[3], r[4], bool(r[5]),
-                 r[6], r[7], r[8], r[9], bool(r[10]), r[11], r[12], bool(r[13]), r[14], r[15], r[16], bool(r[17]))
+                 r[6], r[7], r[8], r[9], bool(r[10]), r[11], r[12], bool(r[13]), r[14], r[15], r[16], bool(r[17]),
+                 six=bool(r[18]), case_a_bw=r[19], code_a_bw=r[20], case_b_bw=r[21], code_b_bw=r[22],
+                 case_c_bw=r[23], code_c_bw=r[24], has_b=bool(r[25]), has_c_bw=bool(r[26]))
 
 
 def _one_off(a: str, b: str) -> bool:
@@ -1582,7 +1845,7 @@ def read_slide(p: Path, ocr, second=None) -> SlideRead:
     if not label:
         return SlideRead(reason="preparat nema sliku nalepnice")
     try:
-        return SlideRead(read_label(label, ocr, second))
+        return SlideRead(read_label(label, ocr, second, six=True))
     except Exception as e:
         return SlideRead(reason=f"greška pri čitanju ({e})")
 

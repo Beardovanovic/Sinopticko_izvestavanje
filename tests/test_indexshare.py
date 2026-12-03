@@ -473,7 +473,11 @@ def test_indexer_puts_labels_in_the_queue_and_takes_the_third_reading(db, tmp_pa
     assert ocr3.counts(db.conn) == {"waiting": 2, "reading": 0}
     # this PC is switched on for the third reading and has the model
     monkeypatch.setattr(ocr3, "installed", lambda root=None: (True, "GLM-OCR (test)"))
-    monkeypatch.setattr(ocr3.LocalServer, "read_lines", lambda self, jpeg, upside_down=False: glm[jpeg])
+    # vSIX: the model also reads each label's black-and-white picture (here it reads the same on it)
+    from sinoptik import ocr
+    monkeypatch.setattr(ocr, "bw_label_jpeg", lambda jpeg: b"BW" + jpeg)
+    monkeypatch.setattr(ocr3.LocalServer, "read_lines",
+                        lambda self, jpeg, upside_down=False: glm[jpeg[2:] if jpeg[:2] == b"BW" else jpeg])
     monkeypatch.setattr(ocr3.LocalServer, "stop", lambda self: None)
     ocr3.set_enabled(db.conn, ocr3.hostname(), True)
     ix.tick(now=1001.0)
