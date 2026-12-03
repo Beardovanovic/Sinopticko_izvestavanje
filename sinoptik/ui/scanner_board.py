@@ -185,8 +185,8 @@ class OrderCard(QFrame):
         self.read_case, self.read_code = case, code
         if case is None:
             theme.set_tone(self.result, "warn")
-            self.result.setText("Ni u ovom položaju RapidOCR i Tesseract nisu pročitali isti broj. Okrenite "
-                                "nalepnicu ili upišite broj.")
+            self.result.setText("Ni u ovom položaju čitanja (RapidOCR i Tesseract, original i crno-belo) ne daju "
+                                "isti broj. Okrenite nalepnicu ili upišite broj.")
             return None
         theme.set_tone(self.result, "ok")
         self.result.setText(f"Pročitano: <b>{esc(case)}</b>" + (f", kalup {esc(code)}" if code else "")
@@ -329,7 +329,7 @@ class ScannerBoard(QMainWindow):
         from .. import ocr
         if not ocr.available():
             return None
-        return S.read_label(jpeg, ocr.read_label_lines, ocr.second_engine(), angle=angle)
+        return S.read_label(jpeg, ocr.read_label_lines, ocr.second_engine(), angle=angle, six=True)
 
     def reload(self) -> None:
         conn = self.db.conn
