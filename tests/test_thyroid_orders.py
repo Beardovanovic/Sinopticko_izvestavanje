@@ -260,3 +260,101 @@ def test_permissions_and_workplace():
     assert PERMISSIONS[N.PERM_ORDER] == {"admin", "nuclear"}
     assert UI_OPTIONS["nm_order"] == (N.PERM_ORDER,)
     assert "nm_order" in W.ROLE_OPTIONS[W.NUCLEAR]
+
+
+# ---------------------------------------------------------------- the window (NM-3)
+@pytest.fixture
+def qapp():
+    from PySide6.QtWidgets import QApplication
+    return QApplication.instance() or QApplication([])
+
+
+@pytest.fixture
+def quiet(monkeypatch):
+    from PySide6.QtWidgets import QMessageBox
+    said = []
+    monkeypatch.setattr(QMessageBox, "question", staticmethod(lambda *a, **k: QMessageBox.Yes))
+    monkeypatch.setattr(QMessageBox, "warning", staticmethod(lambda *a, **k: said.append(("warning", a[2]))))
+    monkeypatch.setattr(QMessageBox, "information", staticmethod(lambda *a, **k: said.append(("info", a[2]))))
+    return said
+
+
+def test_order_dialog_saves_a_new_order_and_shows_the_stage_on_the_card(db, qapp, quiet, monkeypatch):
+    import sinoptik.ui.thyroid_orders as UO
+    from sinoptik.ui.thyroid_window import ThyroidWindow
+    u = _users(db)
+    r = _report(db, u)
+    rez = ThyroidWindow(db, u["res"], standalone=False)
+    rez.open_report(r["id"])
+    assert rez.form.cards[0].fna_btn.isHidden()                       # a resident does not order
+    w = ThyroidWindow(db, u["nm"], standalone=False)
+    w.open_report(r["id"])
+    card = w.form.cards[0]
+    assert not card.fna_btn.isHidden() and card.orders_line.isHidden()
+    made = []
+
+    def fake_exec(dlg):
+        made.append(dlg)
+        assert dlg.nodule.currentData() == 1 and not dlg.save_btn.isEnabled()      # needle and smears missing
+        assert dlg.hitno.isHidden()                                   # only a pathologist or the Administrator
+        dlg.rows["o_needle"].set_value("25 G")
+        dlg.rows["o_smears"].set_value(4)
+        dlg._changed()
+        assert dlg.save_btn.isEnabled()
+        printed = []
+        monkeypatch.setattr(UO, "print_order", lambda *a, **k: printed.append("A4") or True)
+        monkeypatch.setattr(UO, "print_label", lambda *a, **k: printed.append("label") or True)
+        assert dlg.save(print_after=True)
+        assert printed == ["A4", "label"]
+        return 1
+    monkeypatch.setattr(UO.NmOrderDialog, "exec", fake_exec)
+    w.order_fna(1)
+    o = made[0].order
+    assert o["number"].startswith("NM-") and o["nodule_n"] == 1 and o["answers"]["o_smears"] == 4
+    assert not card.orders_line.isHidden()
+    assert card.orders_line.text() == f"{o['number']} · Popunjeno – čeka punkciju"
+    # the same nodule again: the open order is shown, not a new one
+    monkeypatch.setattr(UO.NmOrderDialog, "exec", lambda dlg: made.append(dlg) or 0)
+    w.order_fna(1)
+    assert made[-1].order["id"] == o["id"] and not made[-1].cancel_btn.isHidden()
+    s = N.NmOrderStore(db.conn)
+    s.receive(o["id"], db.users, "teh", PW, 4, case_number="900/26")
+    w._load_orders()
+    assert card.orders_line.text() == (f"{o['number']} · Primljeno u laboratoriji · Patologija: čeka slučaj PH "
+                                       "900/26")
+    for x in (w, rez):
+        x.dirty = False
+        x.close()
+        x.deleteLater()
+
+
+def test_an_unsaved_report_is_saved_before_the_order(db, qapp, quiet, monkeypatch):
+    import sinoptik.ui.thyroid_orders as UO
+    from sinoptik.ui.thyroid_window import ThyroidWindow
+    from tests.test_thyroid_window import _fill
+    u = _users(db)
+    w = ThyroidWindow(db, u["nm"], standalone=False)
+    _fill(w)
+    assert w.report.get("id") is None and w.dirty
+    seen = []
+    monkeypatch.setattr(UO.NmOrderDialog, "exec", lambda dlg: seen.append(dlg.report["id"]) or 0)
+    w.order_fna(1)
+    assert seen and seen[0] == w.report["id"] and not w.dirty
+    w.close()
+    w.deleteLater()
+
+
+def test_paper_paints_and_pdf(db, qapp):
+    import sinoptik.ui.thyroid_orders as UO
+    u = _users(db)
+    s, _r, o = _order(db, u)
+    a = s.save(o, u["nm"])
+    pdf = UO.order_pdf(a, {"nm": "dr Nina Nuklearna"})
+    assert pdf.startswith(b"%PDF")
+    from PySide6.QtGui import QImage, QPainter
+    img = QImage(560, 300, QImage.Format_RGB32)
+    img.fill(0xFFFFFF)
+    p = QPainter(img)
+    UO.paint_label(p, 10.0, a)
+    p.end()
+    assert any(img.pixel(x, y) != 0xFFFFFFFF for x in range(0, 560, 4) for y in range(0, 300, 4))
