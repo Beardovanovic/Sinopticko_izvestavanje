@@ -656,7 +656,7 @@ def install_startup() -> Path:
     line = "start \"\" " + " ".join(f'"{c}"' if not c.startswith("--") else c for c in cmd)
     path = startup_file()
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(f"@echo off\r\nrem Sinoptik: indeksiranje fotografija i preparata za sve racunare\r\n{line}\r\n",
+    path.write_text(f"@echo off\r\nrem BRPIS: indeksiranje fotografija i preparata za sve racunare\r\n{line}\r\n",
                     encoding="ascii", errors="replace")
     return path
 
@@ -706,7 +706,7 @@ class ThirdReader:
                           f"ali model nije instaliran: {why} (Preuzmi model za nalepnice.bat)")
             return self.state
         if not self.lock.acquire():
-            self.state = f"{ocr3.ENGINE_NAME}: čita ga drugi Sinoptik na ovom računaru ({self.lock.holder()})."
+            self.state = f"{ocr3.ENGINE_NAME}: čita ga drugi BRPIS na ovom računaru ({self.lock.holder()})."
             return self.state
         try:                                             # worked out here: the reader's thread has its own DB
             self.slide_root = self.root() if self.root else None
@@ -898,7 +898,7 @@ class Indexer:
     def run(self, stop=None, interval: float = 15.0) -> int:
         """The loop of Sinoptik.exe --indeksiranje: until the stop file appears or a newer version is out."""
         stop_file().unlink(missing_ok=True)
-        self.log(f"Indeksiranje bez prozora pokrenuto na {hostname()} (Sinoptik {_app_version()}).")
+        self.log(f"Indeksiranje bez prozora pokrenuto na {hostname()} (BRPIS {_app_version()}).")
         try:
             while True:
                 if stop is not None and stop():

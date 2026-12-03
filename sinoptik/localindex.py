@@ -108,7 +108,7 @@ def import_copy(source: str | Path, name: str, tables: tuple[str, ...]) -> int:
         _carry_rules(conn)
         conn.execute("DETACH DATABASE kopija")
     except sqlite3.DatabaseError as e:
-        raise ValueError(f"Fajl {source.name} nije kopija indeksa Sinoptika ({e}).") from e
+        raise ValueError(f"Fajl {source.name} nije kopija indeksa BRPIS-a ({e}).") from e
     finally:
         conn.close()
     return added

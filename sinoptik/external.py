@@ -268,7 +268,7 @@ def check_number(conn, text: str) -> tuple[casenum.CaseNo | None, str, str]:
         return None, (f"Broj {b['case_number']} je već dat spoljašnjem materijalu ({KINDS.get(b['kind'], b['kind'])}, "
                       f"{b['sender']}, predato {fmt_dt(b['handed_at'])}). Proverite broj."), ""
     cases = _cases_with(conn, k)
-    warn = (f"U Sinoptiku već postoji slučaj sa brojem {', '.join(cases)}. Da li je broj dobar?" if cases else "")
+    warn = (f"U BRPIS-u već postoji slučaj sa brojem {', '.join(cases)}. Da li je broj dobar?" if cases else "")
     return k, "", warn
 
 

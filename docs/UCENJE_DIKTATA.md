@@ -1,6 +1,6 @@
 # Učenje diktata – model koji uči vaš glas (v0.51) i model odeljenja (v0.59)
 
-Diktiranje (Whisper large-v3, bez interneta) do sada je uvek radilo istim modelom. Od v0.51 Sinoptik čuva
+Diktiranje (Whisper large-v3, bez interneta) do sada je uvek radilo istim modelom. Od v0.51 BRPIS čuva
 diktate i iz njih uči **posebno za svakog korisnika**: diktati jednog patologa uče samo njegov lični model.
 Diktira se na običnim računarima, a uči na jednom jačem računaru u bolnici; naučeno se samo vraća na
 računare za diktiranje. Od v0.59 postoji i **model odeljenja**: jedan zajednički model obučen na ispravljenim

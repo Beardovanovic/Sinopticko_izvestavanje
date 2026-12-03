@@ -1,4 +1,4 @@
-; Sinoptik – primer podešavanja baze (v0.19)
+; BRPIS – primer podešavanja baze (v0.19)
 ; Preimenujte u sinoptik.ini i stavite u %PROGRAMDATA%\Sinoptik\ (važi za sve korisnike računara)
 ; ili pored Sinoptik.exe. Najlakše je podesiti iz programa: prvo pokretanje -> "Zajednička baza",
 ; ili Podešavanja -> Baza podataka (administrator).

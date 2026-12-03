@@ -838,7 +838,7 @@ class ImagingBoard(QMainWindow):
         self.store = O.OrderStore(db.conn)
         self.names = names_of(db)
         self._stamp = None
-        self.setWindowTitle(f"Sinoptik – {BOARD_TITLE}")
+        self.setWindowTitle(f"BRPIS – {BOARD_TITLE}")
         tb = QToolBar(BOARD_TITLE)
         tb.setMovable(False)
         tb.setToolButtonStyle(Qt.ToolButtonTextOnly)

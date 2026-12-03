@@ -95,9 +95,9 @@ def shown(value: str | None) -> str:
     return f"{'[' + host + ']' if ':' in host else host}:{port}"
 
 
-def pjl_pdf(pdf: bytes, job: str = "Sinoptik") -> bytes:
+def pjl_pdf(pdf: bytes, job: str = "BRPIS") -> bytes:
     """A PDF as one PJL job for the printer's raw port."""
-    job = re.sub(r'[^A-Za-z0-9 _.-]', "_", job)[:40] or "Sinoptik"
+    job = re.sub(r'[^A-Za-z0-9 _.-]', "_", job)[:40] or "BRPIS"
     head = (UEL + b"@PJL\r\n" + f'@PJL JOB NAME="{job}"\r\n'.encode("ascii") + b"@PJL ENTER LANGUAGE=PDF\r\n")
     tail = UEL + b"@PJL\r\n" + f'@PJL EOJ NAME="{job}"\r\n'.encode("ascii") + UEL
     return head + pdf + tail
@@ -131,7 +131,7 @@ def send_raw(host: str, port: int, data: bytes, timeout: float = TIMEOUT) -> Non
         raise PrintError(_why(e, host, port)) from e
 
 
-def send(value: str, pdf: bytes, job: str = "Sinoptik", timeout: float = TIMEOUT) -> None:
+def send(value: str, pdf: bytes, job: str = "BRPIS", timeout: float = TIMEOUT) -> None:
     """A rendered PDF to the network printer `value` ("tcp://host:port"). The one place where the way of sending
     is chosen: now PDF in PJL on the raw port."""
     p = parse(value)

@@ -154,7 +154,7 @@ def html_to_pdf(html: str) -> bytes:
     return data
 
 
-def print_html(html: str, name: str = "", printer=None, job: str = "Sinoptik") -> None:
+def print_html(html: str, name: str = "", printer=None, job: str = "BRPIS") -> None:
     """Prints on the printer `name` (a Windows printer, or a network printer "tcp://host:port"); tests pass a
     prepared QPrinter that writes a PDF file."""
     if printer is None and NP.is_network(name):
@@ -2024,7 +2024,7 @@ class LabPrintersDialog(QDialog):
             QMessageBox.information(self, self.windowTitle(), "Prvo upišite IP adresu štampača." if self.network(lab)
                                     else "Prvo upišite ili izaberite štampač.")
             return
-        html = (f"<html><body style='font-family: Segoe UI, Arial; font-size:12pt'><h2>Sinoptik – probna strana</h2>"
+        html = (f"<html><body style='font-family: Segoe UI, Arial; font-size:12pt'><h2>BRPIS – probna strana</h2>"
                 f"<p>Laboratorija: <b>{esc(L.LABS[lab])}</b><br>Štampač: <b>{esc(NP.shown(name))}</b>"
                 + (" (mrežni, IP adresa i port)" if NP.is_network(name) else "")
                 + f"<br>Datum: {date.today():%d.%m.%Y.}</p><p>Na ovaj štampač stižu narudžbenice za dodatnu obradu "

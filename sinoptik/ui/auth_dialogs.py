@@ -27,7 +27,7 @@ class FirstAdminDialog(QDialog):
     def __init__(self, users: Users, parent=None):
         super().__init__(parent)
         self.users, self.user = users, None
-        self.setWindowTitle("Sinoptik – prvi administrator")
+        self.setWindowTitle("BRPIS – prvi administrator")
         lay = QVBoxLayout(self)
         lay.addWidget(QLabel("Nema korisnika. Napravite nalog administratora (može da dodaje korisnike, "
                              "vraća rezervne kopije i briše slučajeve)."))
@@ -65,7 +65,7 @@ class LoginDialog(QDialog):
     def __init__(self, users: Users, parent=None, title="Prijava", locked_user: User | None = None):
         super().__init__(parent)
         self.users, self.user = users, None
-        self.setWindowTitle(f"Sinoptik – {title}")
+        self.setWindowTitle(f"BRPIS – {title}")
         lay = QVBoxLayout(self)
         if locked_user:
             lay.addWidget(QLabel(f"Program je zaključan posle neaktivnosti.\nKorisnik: <b>{locked_user.display}</b>"))
@@ -138,7 +138,7 @@ def confirm_password(parent, users: Users, user: User, purpose: str) -> bool:
     """Signing: the Sinoptik password is always asked, also after Windows sign-in."""
     while True:
         pw, ok = QInputDialog.getText(parent, "Elektronski potpis",
-                                      f"{purpose}\n\nKorisnik: {user.display}\nUnesite svoju Sinoptik lozinku:",
+                                      f"{purpose}\n\nKorisnik: {user.display}\nUnesite svoju BRPIS lozinku:",
                                       QLineEdit.Password)
         if not ok:
             return False

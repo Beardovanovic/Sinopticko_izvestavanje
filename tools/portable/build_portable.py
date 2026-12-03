@@ -42,13 +42,13 @@ EMBED_URL = "https://www.python.org/ftp/python/{v}/python-{v}-embed-amd64.zip"
 TESSDATA_URL = "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/eng.traineddata"
 TESS_LICENSE_URL = "https://raw.githubusercontent.com/tesseract-ocr/tesseract/main/LICENSE"
 TESS_DEFAULT = Path(r"C:\Program Files\Tesseract-OCR")
-TESS_NOTE = """Tesseract OCR (drugo čitanje nalepnica preparata u Sinoptiku, v0.32.2)
+TESS_NOTE = """Tesseract OCR (drugo čitanje nalepnica preparata u BRPIS-u, v0.32.2)
 
 tesseract.exe i DLL-ovi su iz Windows build-a Tesseract-a 5 (UB Mannheim, https://github.com/UB-Mannheim/tesseract),
 model tessdata/eng.traineddata je iz https://github.com/tesseract-ocr/tessdata_best.
 Tesseract i modeli su pod licencom Apache 2.0 (tekst ispod). Biblioteke u DLL-ovima (Leptonica, libpng, libjpeg,
 libtiff, zlib, libwebp, libarchive, ICU …) imaju svoje slobodne licence (BSD/MIT/zlib i slične).
-Sinoptik ga pokreće samo lokalno; ništa se ne šalje van računara.
+BRPIS ga pokreće samo lokalno; ništa se ne šalje van računara.
 
 """
 
