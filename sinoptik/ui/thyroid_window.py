@@ -866,7 +866,7 @@ class ThyroidWindow(QMainWindow):
         self._locked = False
         self._stamp = None
         self.last_activity = datetime.now()
-        self.setWindowTitle(f"Sinoptik – {TITLE}")
+        self.setWindowTitle(f"BRPIS – {TITLE}")
         self.resize(1700, 980)
         self._build_toolbar()
         self._build_ui()
@@ -908,7 +908,7 @@ class ThyroidWindow(QMainWindow):
         self.a_new = act("Novi pregled", lambda: self.new_exam(), "Ctrl+N")
         self.a_save = act("Sačuvaj", lambda: self.save(), "Ctrl+S")
         self.a_final = act("Finalizuj", self.finalize, "Ctrl+Shift+F",
-                           tip="Potpisuje nalaz (traži se vaša Sinoptik lozinka); potpisuje specijalista, "
+                           tip="Potpisuje nalaz (traži se vaša BRPIS lozinka); potpisuje specijalista, "
                                "specijalizant piše nacrt")
         self.a_reopen = act("Izmeni nalaz", self.reopen,
                             tip=f"Potpisan nalaz menja lekar koji ga je potpisao (do {T.REOPEN_DAYS} dana) ili "
@@ -932,7 +932,7 @@ class ThyroidWindow(QMainWindow):
             umenu.addAction("Zaključaj (Ctrl+L)", self.lock, QKeySequence("Ctrl+L"))
             theme.add_menu(umenu, lambda: self.user)
             umenu.addSeparator()
-            umenu.addAction(f"Sinoptik {__version__}").setEnabled(False)
+            umenu.addAction(f"BRPIS {__version__} – Patološki informacioni sistem").setEnabled(False)
             ubtn = QToolButton(text=f"{self.user.display} · {self.user.role_label} ▾")
             ubtn.setMenu(umenu)
             ubtn.setPopupMode(QToolButton.InstantPopup)
