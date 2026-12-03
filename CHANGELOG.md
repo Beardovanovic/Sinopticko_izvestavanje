@@ -8,6 +8,76 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.80.0 — Nuklearna medicina, deo 2b: nivo naloga, radno mesto i prozor (2026-12-03)
+
+- **Novi nivo naloga „Lekar nuklearne medicine”** i nova uloga računara **Nuklearna medicina (ultrazvuk štitaste
+  žlezde)**. Lekar nuklearne medicine posle prijave dobija samo prozor Nuklearne medicine; specijalizant ga dobija
+  na računaru sa tom ulogom. Administrator ga otvara iz prozora za izveštaje („Nuklearna medicina…”).
+- Prozor je kao BI-RADS prozor: levo pregledi (pretraga po ID pacijenta), u sredini izveštaj (ID pacijenta, datum,
+  lekar, sistem koji se štampa) i obrazac čvorova, svako polje sa svojim komentarom, svaka opcija sa sličicom i ACR
+  bodovima; desno tekst izveštaja i šta još nedostaje.
+- Specijalizant piše nacrt, potpisuje samo specijalista ili administrator; specijalizant ne štampa. Izveštaj
+  štampa EU-TIRADS, ACR TI-RADS se računa i prikazuje pored. Bez procenta rizika i bez MKB šifre.
+- Limfni čvorovi vrata, crteži, štampa i PDF, delovi obrasca za decu i preuzimanje čvorova iz prethodnog pregleda
+  dolaze u sledećem delu.
+
+## v0.79.0 — Nuklearna medicina, deo 2a: sličice, crteži štitaste žlezde i vrata (2026-12-03)
+
+- **Gradivni delovi prozora Nuklearne medicine** (sam prozor dolazi u sledećem delu): male sopstvene sličice uz svaku
+  opciju obrasca (sastav, ehogenost, oblik, ivica, ehogeni fokusi, limfni čvor), nacrtane iz boja teme, bez slika i
+  bez ičega preuzetog iz ACR ili EU-TIRADS tablica.
+- Crtež štitaste žlezde spreda (desni režanj pacijenta levo, istmus, trećine režnja): klik postavlja čvor, oznake su
+  numerisane, veličine po najvećem prečniku i obojene po kategoriji sistema koji se štampa. Crtež vrata sa nivoima
+  limfnih čvorova I–VI na obe strane. Poprečni presek čvora (širina i AP) pokazuje proveru „viši nego širi“.
+- Štampa: preporuka sistema koji se ne štampa (npr. ACR linija na izveštaju samo sa EU-TIRADS) štampa se bez oznake
+  sistema, a sačuvana linija oznaku zadržava. Štampaju samo specijalista i administrator (specijalizant ne štampa).
+- Nove boje teme za sličice (svetla i tamna tema), sa proverom kontrasta.
+
+## v0.78.0 — Potpisan izveštaj patologije vidljiv u Centru za imidžing dijagnostiku (2026-12-03)
+
+- **Centar za imidžing dijagnostiku vidi ceo potpisan izveštaj patologije** slučaja povezanog sa njegovom uputnicom
+  (Bojan, 2. decembar: „vidi naš ceo izveštaj kada uradimo Finalizuj”). Pod uputnicom je deo „Patologija – potpisan
+  izveštaj (samo čitanje)”, sa svim potpisanim dodacima i dugmetom za kopiranje teksta. Nacrt se nikada ne prikazuje;
+  dok se izveštaj ne potpiše, piše zašto ga još nema. Ostali slučajevi pacijenta ostaju skriveni.
+- Dok se izveštaj menja, vidi se poslednja potpisana verzija. Izveštaj otvoren radi dopune se pre toga čuva (tabela
+  `released_reports`), pa objavljen rezultat nikada ne nestaje; „Ranije verzije ▾” pokazuje zamenjene potpisane verzije.
+- Vide ga radiolog i administrator (opcija „Patologija” u prozoru Centra za imidžing dijagnostiku).
+- **„Novi slučaj po uputnici ▾”** u kartici Radiologija: novi slučaj počinje protokolom koji je predložio radiolog
+  (biopsija dojke bez predloga počinje kao biopsija invazivnog karcinoma) i povezuje se sa uputnicom pri čuvanju.
+- Bez promene baze: tabela `released_reports` se pravi pri prvoj upotrebi.
+
+## v0.77.0 — Veza uputnice sa slučajem: biopsije dojke samo po CAP protokolima biopsije dojke (2026-12-03)
+
+- **Uputnica Centra za imidžing dijagnostiku se povezuje sa slučajem koji na nju odgovara.** Veza se pravi na
+  prijemu u laboratoriji (upisan broj slučaja PH; ako slučaj još nije unet, veza čeka prvo čuvanje slučaja sa tim
+  brojem) ili iz prozora za izveštavanje, u kartici Radiologija („Poveži sa ovim slučajem ▾”).
+- **Biopsija dojke (core, vakuum, hirurška) se izveštava samo po dva CAP protokola biopsije dojke** (Bojan,
+  2. decembar). Core limfnog čvora: CAP protokoli biopsije dojke ili obrazac limfnog čvora. Punkcija (FNA) dojke za
+  sada bez ograničenja, dok šablon citologije dojke (Yokohama) ne bude u programu.
+- Ograničenje važi pri svakom čuvanju slučaja, u svakom prozoru i na svakom računaru: slučaj povezan sa takvom
+  uputnicom ne može da se sačuva sa drugim protokolom. Slučaj sa više uputnica mora da odgovara svakoj od njih.
+- Na uputnici se predlog protokola patologije za biopsiju dojke ograničava na iste protokole.
+- Bez promene baze: tabela `order_cases` se pravi pri prvoj upotrebi.
+
+## v0.76.0 — Nalepnice preparata: šest čitanja (original i crno-belo) (2026-12-03)
+
+- **Sva tri programa čitaju i originalnu i crno-belu sliku nalepnice** (RapidOCR, Tesseract i GLM-OCR): šest čitanja
+  po nalepnici. Crno-bela slika je ista obrada kao od v0.66 (redovi nalepnice očišćeni od mrlja, koda i ivica),
+  sada je čitaju sva tri programa, ne samo Tesseract.
+- **Novo pravilo odluke:** broj se prihvata kada ga pročitaju bar dva različita programa i kada je ispred svakog
+  drugog broja – prvo po broju programa koji su ga pročitali, pa po broju čitanja. Dva čitanja istog programa
+  (original + crno-belo) nikad nisu dovoljna. Neodlučeno (nijedan broj sa dva programa, ili dva broja jednaka) ide u
+  Nerazvrstane; desni klik nudi prvo najverovatniji broj („Dodeli slučaju … (najviše čitanja)”), a dodeljuje ga osoba.
+- RapidOCR i Tesseract čitaju odmah (četiri čitanja; preparat se razvrstava ako to pravilo već prođe), GLM-OCR čita
+  obe slike kasnije u pozadini, kao i do sada, sa istim podešavanjima gde i kada radi. **Preparat razvrstan posle
+  prva četiri čitanja GLM-OCR nikad ne premešta**; ako se šest čitanja ne slaže, preparat ostaje na slučaju sa
+  oznakom ZA PROVERU (kada je jedan program na obe slike pročitao drugi broj).
+- Svih šest čitanja se vidi u opisu preparata: „RapidOCR: 10926/26 Kalup 2 (c-b: 10926/26 Kalup 2) · …”.
+- Ranije pročitane nalepnice se ne čitaju ponovo (ostaju po pravilu dva od tri); nove nalepnice i „Pročitaj ponovo”
+  dobijaju šest čitanja. Isečci sa fotografija makroskopije ostaju na pravilu dva od tri.
+- Izmereno na 102 probne nalepnice: brza čitanja 0,8 s → 1,3 s po nalepnici; 98/98 štampanih tačno, 0 pogrešnih.
+- Bez promene baze: nove kolone u lokalnom indeksu preparata i u redu čekanja GLM-OCR dodaju se same.
+
 ## v0.75.0 — Nuklearna medicina, deo 1: EU-TIRADS i ACR TI-RADS (proračun i čuvanje) (2026-12-03)
 
 - **Prvi deo novog radnog mesta Nuklearna medicina** (ultrazvuk štitaste žlezde): obrazac, proračun i čuvanje

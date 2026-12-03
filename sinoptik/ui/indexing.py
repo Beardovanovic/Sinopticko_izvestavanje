@@ -412,7 +412,8 @@ class IndexingDialog(QDialog):
                                                "od pokretanja)" for w in busy))
         elif t["waiting"] or q["waiting"]:
             lines.append("<span style='color:\x00alarm\x00'><b>Nijedan računar sada ne čita nalepnice modelom "
-                         "GLM-OCR.</b> Preparati se do tada razvrstavaju samo kada se RapidOCR i Tesseract slože; "
+                         "GLM-OCR.</b> Preparati se do tada razvrstavaju samo po čitanjima programa RapidOCR i "
+                         "Tesseract (original i crno-belo), kada se oba slože; "
                          "ostali čekaju u Nerazvrstanim. Model se preuzima jednom (Preuzmi model za "
                          "nalepnice.bat) na Skladištu ili Jakom računaru.</span>")
         on = ocr3.enabled_here(conn)

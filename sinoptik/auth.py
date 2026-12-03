@@ -109,6 +109,8 @@ PERMISSIONS = {
     "imaging_board": {"admin"},
     # „Radiologija” in the reporting window: the signed BI-RADS reports of the case's patient, read only (Bojan)
     "imaging_view": {"admin", "pathologist", "resident"},
+    # B2 (Bojan, 2 Dec 2026): the centre sees the SIGNED pathology report of the cases linked to its own orders
+    "imaging_pathology_view": {"admin", "radiologist"},
     # Nuklearna medicina (thyroid.py, NM-2; Bojan, 2 Dec 2026): specialists and residents work there; a resident writes
     # drafts but only a specialist (or the administrator) signs, and residents print nothing. A resident has the
     # window only on a PC whose workplace role is Nuklearna medicina (workplace.ROLE_OPTIONS).
@@ -186,6 +188,7 @@ UI_OPTIONS = {
     "imaging_receive": ("imaging_receive",),  # „Prijem biopsija…” on the laboratory board
     "imaging_board": ("imaging_board",),      # Laboratorija ▾ → „Biopsije iz Centra za imidžing…” (Administrator)
     "radiology": ("imaging_view",),           # the tab „Radiologija” of the reporting window (read only)
+    "imaging_pathology": ("imaging_pathology_view",),   # B2: „Patologija” under the order in the imaging window
     "nuclear": ("nm_report",),                # NM-2: the Nuklearna medicina window (thyroid ultrasound, TI-RADS)
     "nm_print": ("nm_print",),                # its „Štampa ▾”
     "nuclear_admin": ("nm_reopen",),          # „Nuklearna medicina…” in the reporting window (the Administrator)
