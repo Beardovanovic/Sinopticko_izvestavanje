@@ -91,9 +91,6 @@
    },
    "icd10": {
     "K50.1": "K50.0"
-   },
-   "snomed": {
-    "7620006": "196977009"
    }
   }
  ],
@@ -188,38 +185,32 @@
       {
        "id": "hyperplastic",
        "label": "Hiperplastični polip (nazubljena lezija)",
-       "icd10": "K63.5",
-       "snomed": "1344661002"
+       "icd10": "K63.5"
       },
       {
        "id": "ssl",
        "label": "Sesilna nazubljena lezija (SSL)",
-       "icd10": "K63.5",
-       "snomed": "1230009008"
+       "icd10": "K63.5"
       },
       {
        "id": "tsa",
        "label": "Tradicionalni nazubljeni adenom",
-       "icd10": "D12.6",
-       "snomed": "449855005"
+       "icd10": "D12.6"
       },
       {
        "id": "tubular",
        "label": "Tubularni adenom",
-       "icd10": "D12.6",
-       "snomed": "444898006"
+       "icd10": "D12.6"
       },
       {
        "id": "tubulovillous",
        "label": "Tubulovilozni adenom",
-       "icd10": "D12.6",
-       "snomed": "1344660001"
+       "icd10": "D12.6"
       },
       {
        "id": "villous",
        "label": "Vilozni adenom",
-       "icd10": "D12.6",
-       "snomed": "309084001"
+       "icd10": "D12.6"
       },
       {
        "id": "inflammatory",
@@ -330,14 +321,12 @@
       {
        "id": "uc",
        "label": "Hronični kolitis, odgovara ulceroznom kolitisu",
-       "icd10": "K51.9",
-       "snomed": "64766004"
+       "icd10": "K51.9"
       },
       {
        "id": "crohn",
        "label": "Hronični kolitis/ileitis, odgovara Kronovoj bolesti",
-       "icd10": "K50.1",
-       "snomed": "7620006"
+       "icd10": "K50.1"
       },
       {
        "id": "ibd_unclass",
@@ -347,44 +336,37 @@
       {
        "id": "chronic_nonspecific",
        "label": "Hronični nespecifični kolitis",
-       "icd10": "K52.9",
-       "snomed": "711497006"
+       "icd10": "K52.9"
       },
       {
        "id": "acute_infectious",
        "label": "Akutni samoograničavajući (infektivni) kolitis",
-       "icd10": "A09.9",
-       "snomed": "39341005"
+       "icd10": "A09.9"
       },
       {
        "id": "collagenous",
        "label": "Mikroskopski kolitis, kolageni",
-       "icd10": "K52.8",
-       "snomed": "19311003"
+       "icd10": "K52.8"
       },
       {
        "id": "lymphocytic",
        "label": "Mikroskopski kolitis, limfocitni",
-       "icd10": "K52.8",
-       "snomed": "1187071008"
+       "icd10": "K52.8"
       },
       {
        "id": "ischaemic",
        "label": "Ishemijski kolitis",
-       "icd10": "K55.9",
-       "snomed": "30588004"
+       "icd10": "K55.9"
       },
       {
        "id": "melanosis",
        "label": "Melanoza kolona",
-       "icd10": "K63.8",
-       "snomed": "11256005"
+       "icd10": "K63.8"
       },
       {
        "id": "srus",
        "label": "Solitarni ulkus rektuma",
-       "icd10": "K62.6",
-       "snomed": "716685003"
+       "icd10": "K62.6"
       },
       {
        "id": "other",

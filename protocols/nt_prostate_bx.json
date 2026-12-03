@@ -60,14 +60,12 @@
       {
        "id": "bph",
        "label": "Nodularna (benigna) hiperplazija prostate",
-       "icd10": "N40",
-       "snomed": "266569009"
+       "icd10": "N40"
       },
       {
        "id": "prostatitis",
        "label": "Hronični prostatitis",
-       "icd10": "N41.1",
-       "snomed": "19905009"
+       "icd10": "N41.1"
       },
       {
        "id": "granulomatous",
@@ -77,14 +75,12 @@
       {
        "id": "atrophy",
        "label": "Atrofija / postatrofična hiperplazija",
-       "icd10": "N42.8",
-       "snomed": "29524003"
+       "icd10": "N42.8"
       },
       {
        "id": "hgpin",
        "label": "PIN visokog stepena (HGPIN)",
-       "icd10": "N42.8",
-       "snomed": "446711009"
+       "icd10": "N42.8"
       },
       {
        "id": "asap",

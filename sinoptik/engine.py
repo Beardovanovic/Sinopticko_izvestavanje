@@ -40,7 +40,6 @@ class Option:
     define: str | None = None     # what the option stands for (autopsy "Unremarkable" = …), printed in the report
     define_en: str | None = None
     icd10: str | None = None      # MKB-10 code this answer stands for (non-tumour templates, see nt_codes.py)
-    snomed: str | None = None     # SNOMED CT concept id (International Edition, IPS free set where possible)
 
 
 @dataclass
