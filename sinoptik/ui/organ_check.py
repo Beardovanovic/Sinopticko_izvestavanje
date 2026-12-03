@@ -2,8 +2,9 @@
 
 Podešavanja → Provera organa na fotografijama… (Administrator only, auth.UI_OPTIONS "organ_check"). It shows the
 table of the last training on any PC (it is read from the classifier file next to the database) and trains on the
-strong PC (workplace STRONG) when the DINOv2 model is there. In this version nothing is warned about anywhere:
-the table is for seeing how well the check does on the real archive first (Bojan, 2 Dec 2026).
+strong PC (workplace STRONG) when the DINOv2 model is there.
+Part 2: the indexing PC warns about photos of the switched-on groups in „Predlozi” and on the case's photo tab;
+the tick „Prikazuj upozorenja” (shared setting organ_check_enabled, on by default) turns that off everywhere.
 """
 from __future__ import annotations
 
@@ -12,7 +13,7 @@ from datetime import datetime
 from pathlib import Path
 
 from PySide6.QtCore import QObject, Qt, Signal
-from PySide6.QtWidgets import (QAbstractItemView, QDialog, QFileDialog, QHBoxLayout, QHeaderView, QLabel,
+from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QDialog, QFileDialog, QHBoxLayout, QHeaderView, QLabel,
                                QMessageBox, QProgressBar, QPushButton, QTableWidget, QTableWidgetItem, QVBoxLayout)
 
 from .. import organ_check as OC
@@ -25,7 +26,11 @@ ADMIN_ONLY = "Proveru organa podešava i obučava samo administrator."
 INTRO = ("Program uči kako izgledaju organi na fotografijama makroskopije iz vaše arhive: svaka fotografija "
          "dodeljena slučaju sa poznatim protokolom je primer, niko ništa ne označava ručno. Uči na 80 % slučajeva, a "
          "proverava na ostalih 20 % (celi slučajevi). Fotografije ne napuštaju bolničku mrežu.\n"
-         "U ovoj verziji program samo uči i pokazuje rezultate; upozorenja „ne liči na …” još ne prikazuje.")
+         "Posle svakog indeksiranja računar koji indeksira fotografije (treba mu i model) proverava fotografije "
+         "iz poslednjih 45 dana za uključene grupe. Fotografija koja ne liči na organ svog slučaja dobija "
+         "upozorenje „Ne liči na fotografiju …, proveriti” u Predlozima fotografija i na kartici Fotografije "
+         "slučaja. Program samo upozorava: nijednu fotografiju ne premešta niti joj menja slučaj.")
+WARN_TICK = "Prikazuj upozorenja „ne liči na organ” (Predlozi fotografija i kartica Fotografije)"
 RULES = (f"Grupa se uključuje tek sa najmanje {OC.MIN_CASES} slučajeva i {OC.MIN_PHOTOS} fotografija, i samo ako bi na "
          f"slučajevima za proveru lažno upozorila na najviše {OC.MAX_FALSE_ALARM * 100:.0f} % svojih fotografija, a "
          f"prepoznala bar {OC.MIN_CATCH * 100:.0f} % tuđih fotografija dodeljenih njoj greškom. Grupe sa premalo "
@@ -115,6 +120,15 @@ class OrganCheckDialog(QDialog):
         theme.set_tone(self.skipped, "muted")
         lay.addWidget(self.skipped)
 
+        self.warn_box = QCheckBox(WARN_TICK)
+        self.warn_box.setToolTip("Važi za sve računare. Isključeno: provera se ne radi i upozorenja se ne "
+                                 "prikazuju; obuka i tabela ostaju.")
+        try:
+            self.warn_box.setChecked(OC.warnings_enabled(self.db.conn))
+        except Exception:
+            self.warn_box.setChecked(True)
+        self.warn_box.toggled.connect(self._set_warnings)
+        lay.addWidget(self.warn_box)
         self.here = QLabel()
         self.here.setWordWrap(True)
         lay.addWidget(self.here)
@@ -175,6 +189,16 @@ class OrganCheckDialog(QDialog):
         self.train_btn.setEnabled(can and not busy)
         self.here.setText(why)
         theme.set_tone(self.here, "warn" if why else None)
+
+    def _set_warnings(self, on: bool) -> None:
+        try:
+            OC.set_warnings_enabled(self.db.conn, on)
+        except Exception as e:
+            QMessageBox.warning(self, TITLE, f"Podešavanje nije sačuvano: {e}")
+            return
+        self.state.setText("Upozorenja su uključena: pojaviće se posle sledećeg indeksiranja." if on else
+                           "Upozorenja su isključena na svim računarima.")
+        theme.set_tone(self.state, None)
 
     def _empty_rows(self) -> list:
         g = OC.load_groups()

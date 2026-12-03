@@ -1,0 +1,591 @@
+{
+ "id": "cy_serous",
+ "title": "Serozne tečnosti – citologija (Međunarodni sistem, 2020)",
+ "report_title": "Citološki nalaz: serozna tečnost (Međunarodni sistem, 2020)",
+ "source": "The International System for Reporting Serous Fluid Cytopathology (IAC/ASC), 1. izdanje (2020)",
+ "version": "1.0.0",
+ "staging": "",
+ "summary": null,
+ "category": "Citologija",
+ "kind": "Citologija",
+ "notes": {
+  "A": {
+   "title": "Adekvatnost (Međunarodni sistem)",
+   "text": "- Preporučeni volumen je 75–100 mL; manji volumen se ne odbija ako je ćelijski sastav dovoljan, ali manje od 50 mL može biti nedovoljno da se isključi malignitet.\n- Mezotelne ćelije **nisu** uslov adekvatnosti.\n- Kod nedijagnostičkog nalaza navesti razlog."
+  },
+  "B": {
+   "title": "Kategorije, rizik maligniteta i preporuke (Međunarodni sistem, 2020)",
+   "text": "| Kategorija | Rizik maligniteta | Uobičajen postupak |\n|---|---|---|\n| ND Nedijagnostički | 17 % | ponoviti uzorkovanje ako je klinički indikovano |\n| NFM Negativno na malignitet | 21 % | kliničko praćenje |\n| AUS Atipija neodređenog značaja | 66 % | praćenje ili ponovno uzorkovanje, uz dodatne analize |\n| SFM Suspektno na malignitet | 82 % | postupak kao kod malignog nalaza, potvrda dodatnim analizama |\n| MAL Maligno | 99 % | nalaz je dovoljan za početak lečenja |\n\nAUS i SFM mogu se izdati kao preliminarni nalaz dok se čekaju dodatne analize. Imunopanel treba da ima najmanje dva epitelna i dva mezotelna markera; kod sumnje na mezoteliom dodati BAP1 i MTAP."
+  },
+  "C": {
+   "title": "Serozne neoplazme niskog gradusa",
+   "text": "Ćelije seroznog graničnog tumora ili seroznog karcinoma niskog gradusa u peritonealnoj tečnosti ili ispirku razvrstavaju se u **AUS**, uz uputu na hirurški materijal. U CAP protokolu za jajnik to odgovara odgovoru „Atipično – prisutne neoplastične ćelije (serozna neoplazma, niskog gradusa)”."
+  }
+ },
+ "code_rules": [
+  {
+   "if": {
+    "item": "specimen_site",
+    "in": [
+     "pleural_right",
+     "pleural_left"
+    ]
+   },
+   "icd10": {
+    "C45.9": "C45.0",
+    "C79.8": "C78.2",
+    "R89.6": "R84.6"
+   }
+  },
+  {
+   "if": {
+    "item": "specimen_site",
+    "in": [
+     "peritoneal",
+     "peritoneal_washing",
+     "pelvic_washing"
+    ]
+   },
+   "icd10": {
+    "C45.9": "C45.1",
+    "C79.8": "C78.6",
+    "R89.6": "R85.6"
+   }
+  },
+  {
+   "if": {
+    "item": "specimen_site",
+    "in": [
+     "pericardial"
+    ]
+   },
+   "icd10": {
+    "C45.9": "C45.2"
+   }
+  }
+ ],
+ "sections": [
+  {
+   "id": "clinical",
+   "title": "Klinički podaci",
+   "items": [
+    {
+     "id": "clinical_data",
+     "label": "Klinički podaci i uputna dijagnoza",
+     "type": "text"
+    },
+    {
+     "id": "known_primary",
+     "label": "Poznati primarni tumor / prethodna dijagnoza",
+     "type": "text"
+    }
+   ]
+  },
+  {
+   "id": "specimen",
+   "title": "Preparat",
+   "items": [
+    {
+     "id": "specimen_site",
+     "label": "Vrsta uzorka",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "pleural_right",
+       "label": "Pleuralna tečnost, desno"
+      },
+      {
+       "id": "pleural_left",
+       "label": "Pleuralna tečnost, levo"
+      },
+      {
+       "id": "peritoneal",
+       "label": "Peritonealna (ascitna) tečnost"
+      },
+      {
+       "id": "pericardial",
+       "label": "Perikardna tečnost"
+      },
+      {
+       "id": "peritoneal_washing",
+       "label": "Peritonealni ispirak"
+      },
+      {
+       "id": "pelvic_washing",
+       "label": "Karlični ispirak"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "volume",
+     "label": "Dostavljeni volumen",
+     "type": "number",
+     "hint": "preporučeno 75–100 mL; manje od 50 mL može biti nedovoljno",
+     "unit": "mL"
+    },
+    {
+     "id": "appearance",
+     "label": "Izgled tečnosti",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "clear",
+       "label": "Bistra, svetložuta"
+      },
+      {
+       "id": "cloudy",
+       "label": "Mutna"
+      },
+      {
+       "id": "bloody",
+       "label": "Hemoragična"
+      },
+      {
+       "id": "chylous",
+       "label": "Hilozna"
+      },
+      {
+       "id": "purulent",
+       "label": "Gnojna"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "smears",
+     "label": "Broj preparata (pločica)",
+     "type": "number"
+    },
+    {
+     "id": "preparations",
+     "label": "Preparati",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "conventional",
+       "label": "Konvencionalni razmaz"
+      },
+      {
+       "id": "lbc",
+       "label": "Tečna citologija (LBC)"
+      },
+      {
+       "id": "cytospin",
+       "label": "Citospin"
+      },
+      {
+       "id": "cell_block",
+       "label": "Ćelijski blok"
+      },
+      {
+       "id": "needle_rinse",
+       "label": "Ispirak igle"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "input": "text"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "adequacy_sec",
+   "title": "Adekvatnost uzorka",
+   "items": [
+    {
+     "id": "adequacy",
+     "label": "Adekvatnost uzorka",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "adequate",
+       "label": "Adekvatan"
+      },
+      {
+       "id": "limited",
+       "label": "Adekvatan, ograničen (navesti razlog)",
+       "input": "text"
+      },
+      {
+       "id": "inadequate",
+       "label": "Neadekvatan (navesti razlog)",
+       "input": "text"
+      }
+     ],
+     "hint": "neadekvatan uzorak se razvrstava u kategoriju „Nedijagnostički”",
+     "note": "A"
+    }
+   ]
+  },
+  {
+   "id": "diagnosis",
+   "title": "Dijagnostička kategorija (Međunarodni sistem, 2020)",
+   "items": [
+    {
+     "id": "category",
+     "label": "Dijagnostička kategorija",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "nd",
+       "label": "Nedijagnostički (ND)"
+      },
+      {
+       "id": "nfm",
+       "label": "Negativno na malignitet (NFM)"
+      },
+      {
+       "id": "aus",
+       "label": "Atipija neodređenog značaja (AUS)",
+       "icd10": "R89.6"
+      },
+      {
+       "id": "sfm",
+       "label": "Suspektno na malignitet (SFM)",
+       "icd10": "R89.6"
+      },
+      {
+       "id": "mal",
+       "label": "Maligno (MAL)"
+      }
+     ],
+     "note": "B"
+    },
+    {
+     "id": "sub_nd",
+     "label": "Razlog",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "acellular",
+       "label": "Acelularan ili oskudno ćelijski uzorak"
+      },
+      {
+       "id": "degenerated",
+       "label": "Degenerisane ili loše očuvane ćelije"
+      },
+      {
+       "id": "obscured",
+       "label": "Zaklonjeno krvlju ili inflamacijom"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "input": "text"
+      }
+     ],
+     "show_if": {
+      "item": "category",
+      "in": [
+       "nd"
+      ]
+     }
+    },
+    {
+     "id": "sub_nfm",
+     "label": "Nalaz",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "reactive_meso",
+       "label": "Reaktivne mezotelne ćelije"
+      },
+      {
+       "id": "lymphocytic",
+       "label": "Limfocitni izliv"
+      },
+      {
+       "id": "neutrophilic",
+       "label": "Neutrofilni (gnojni) izliv"
+      },
+      {
+       "id": "eosinophilic",
+       "label": "Eozinofilni izliv"
+      },
+      {
+       "id": "histiocytes",
+       "label": "Histiociti / makrofagi"
+      },
+      {
+       "id": "hemorrhagic",
+       "label": "Hemoragični izliv"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "input": "text"
+      }
+     ],
+     "show_if": {
+      "item": "category",
+      "in": [
+       "nfm"
+      ]
+     }
+    },
+    {
+     "id": "sub_aus",
+     "label": "Vrsta atipije",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "low_grade_serous",
+       "label": "Ćelije serozne neoplazme niskog gradusa (videti hirurški materijal)"
+      },
+      {
+       "id": "atypical_meso",
+       "label": "Atipične mezotelne ćelije"
+      },
+      {
+       "id": "atypical_epithelial",
+       "label": "Atipične ćelije epitelnog izgleda"
+      },
+      {
+       "id": "atypical_lymphoid",
+       "label": "Atipične limfoidne ćelije"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "input": "text"
+      }
+     ],
+     "show_if": {
+      "item": "category",
+      "in": [
+       "aus"
+      ]
+     },
+     "note": "C"
+    },
+    {
+     "id": "sub_sfm",
+     "label": "Suspektno na",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "carcinoma",
+       "label": "Metastatski karcinom"
+      },
+      {
+       "id": "mesothelioma",
+       "label": "Mezoteliom"
+      },
+      {
+       "id": "lymphoma",
+       "label": "Limfom"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "input": "text"
+      }
+     ],
+     "show_if": {
+      "item": "category",
+      "in": [
+       "sfm"
+      ]
+     }
+    },
+    {
+     "id": "mal_type",
+     "label": "Maligni tumor",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "primary",
+       "label": "Primarni (MAL-P)"
+      },
+      {
+       "id": "secondary",
+       "label": "Sekundarni (MAL-S)"
+      }
+     ],
+     "show_if": {
+      "item": "category",
+      "in": [
+       "mal"
+      ]
+     }
+    },
+    {
+     "id": "mal_primary",
+     "label": "Primarni maligni tumor",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "mesothelioma",
+       "label": "Mezoteliom",
+       "icd10": "C45.9"
+      },
+      {
+       "id": "pel",
+       "label": "Primarni efuzioni limfom"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "input": "text"
+      }
+     ],
+     "show_if": {
+      "item": "mal_type",
+      "in": [
+       "primary"
+      ]
+     }
+    },
+    {
+     "id": "mal_secondary",
+     "label": "Sekundarni maligni tumor",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "adenocarcinoma",
+       "label": "Metastatski adenokarcinom",
+       "icd10": "C79.8"
+      },
+      {
+       "id": "scc",
+       "label": "Metastatski planocelularni karcinom",
+       "icd10": "C79.8"
+      },
+      {
+       "id": "neuroendocrine",
+       "label": "Metastatski neuroendokrini karcinom",
+       "icd10": "C79.8"
+      },
+      {
+       "id": "melanoma",
+       "label": "Metastatski melanom",
+       "icd10": "C79.8"
+      },
+      {
+       "id": "lymphoma",
+       "label": "Limfom / leukemija"
+      },
+      {
+       "id": "germ_cell",
+       "label": "Tumor germinativnih ćelija",
+       "icd10": "C79.8"
+      },
+      {
+       "id": "sarcoma",
+       "label": "Sarkom",
+       "icd10": "C79.8"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "input": "text"
+      }
+     ],
+     "show_if": {
+      "item": "mal_type",
+      "in": [
+       "secondary"
+      ]
+     }
+    },
+    {
+     "id": "probable_primary",
+     "label": "Verovatno primarno sedište",
+     "type": "text",
+     "show_if": {
+      "item": "mal_type",
+      "in": [
+       "secondary"
+      ]
+     },
+     "hint": "prema morfologiji i imunocitohemiji"
+    },
+    {
+     "id": "micro_description",
+     "label": "Mikroskopski opis",
+     "type": "text"
+    }
+   ]
+  },
+  {
+   "id": "ancillary_sec",
+   "title": "Dodatne analize",
+   "items": [
+    {
+     "id": "ancillary",
+     "label": "Dodatne analize",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "icc",
+       "label": "Imunocitohemija na ćelijskom bloku (navesti markere i rezultat)",
+       "input": "text"
+      },
+      {
+       "id": "flow",
+       "label": "Protočna citometrija (navesti)",
+       "input": "text"
+      },
+      {
+       "id": "molecular",
+       "label": "Molekularno testiranje (navesti)",
+       "input": "text"
+      },
+      {
+       "id": "not_done",
+       "label": "Nisu rađene"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rom_sec",
+   "title": "Rizik maligniteta i preporuka",
+   "items": [
+    {
+     "id": "rom_note",
+     "label": "Rizik maligniteta i preporuka",
+     "type": "text",
+     "suggest": "cyto_rom",
+     "hint": "predlog prema dijagnostičkoj kategoriji; može se izmeniti ili isključiti iz izveštaja"
+    }
+   ]
+  },
+  {
+   "id": "comment_sec",
+   "title": "Komentar",
+   "items": [
+    {
+     "id": "comment",
+     "label": "Komentar",
+     "type": "text"
+    }
+   ]
+  }
+ ]
+}
