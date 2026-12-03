@@ -501,7 +501,9 @@ def _mm(x: float) -> str:
 
 
 def recommend_eu(values: dict, cat: int | None, nodes_suspicious: bool = False) -> list[tuple[str, str]]:
-    """EU17 + ETA23: [(kind, text)]. FNA above 20 / 15 / 10 mm (strictly greater) for 3 / 4 / 5."""
+    """EU17 + ETA23: [(kind, text)]. FNA above 20 / 15 / 10 mm (strictly greater) for 3 / 4 / 5. A suspicious
+    lymph node is one recommendation for the whole report (node_recs), not a line under every nodule; here it only
+    turns the active surveillance of a small EU-TIRADS 5 nodule into „consider FNA”."""
     v = values or {}
     size = max_mm(v.get("size_mm"))
     out: list[tuple[str, str]] = []
@@ -529,11 +531,8 @@ def recommend_eu(values: dict, cat: int | None, nodes_suspicious: bool = False) 
             out.append((FOLLOW, "Aktivno praćenje (ultrazvuk na 6–12 meseci) ili punkcija, po dogovoru s pacijentom."))
             if nodes_suspicious or v.get("margin") == "ete":
                 out.append((FNA, "Punkciju razmotriti: suspektan limfni čvor ili sumnja na ekstratireoidno širenje."))
-    if v.get("scintigraphy") != "hot" and not any(k == FNA for k, _t in out):
-        if v.get("margin") == "ete":
-            out.append((FNA, "Sumnja na ekstratireoidno širenje: punkcija bez obzira na kategoriju."))
-        elif nodes_suspicious:
-            out.append((FNA, "Suspektan limfni čvor: punkcija limfnog čvora i najsuspektnijeg čvora."))
+    if v.get("scintigraphy") != "hot" and not any(k == FNA for k, _t in out) and v.get("margin") == "ete":
+        out.append((FNA, "Sumnja na ekstratireoidno širenje: punkcija bez obzira na kategoriju."))
     return out
 
 
@@ -556,8 +555,7 @@ def acr_need(level: int | None, size: float | None) -> str | None:
     return FOLLOW if size >= ACR_FOLLOW[level][0] else NONE
 
 
-def recommend_acr(values: dict, level: int | None, selection: str | None = None,
-                  nodes_suspicious: bool = False) -> list[tuple[str, str]]:
+def recommend_acr(values: dict, level: int | None, selection: str | None = None) -> list[tuple[str, str]]:
     """ACR17: [(kind, text)]. selection from acr_selection(): 'fna_extra' / 'follow_extra' when more than two
     nodules meet the FNA criteria or more than four the follow-up ones."""
     v = values or {}
@@ -585,8 +583,6 @@ def recommend_acr(values: dict, level: int | None, selection: str | None = None,
         if level == 5 and size is not None and size < 10:
             out.append((NOTE, "Čvor 5–9 mm: punkcija može biti opravdana (mikrokarcinom)."
                        + (" Čvor naleže na traheju ili traheoezofagealni žleb." if v.get("trachea") == "yes" else "")))
-    if nodes_suspicious:
-        out.append((FNA, "Suspektan limfni čvor: punkcija limfnog čvora (uz najviše dva čvora po ACR TI-RADS)."))
     return out
 
 
@@ -661,7 +657,8 @@ def is_child(report: dict) -> bool:
 def blank(patient: str = "", exam_date: str | None = None, doctor: str = "", systems: str = DEFAULT_SYSTEMS) -> dict:
     return {"id": None, "patient_id": patient, "exam_date": exam_date or date.today().isoformat(), "doctor": doctor,
             "status": "draft", "systems": systems, "answers": {}, "comments": {}, "nodules": [], "nodes": [],
-            "no_nodules": False, "report_text": None, "eu_max": None, "acr_max": None, "version": 0}
+            "no_nodules": False, "node_rec": [], "node_rec_auto": True, "report_text": None, "eu_max": None,
+            "acr_max": None, "version": 0}
 
 
 def new_nodule(n: int) -> dict:
@@ -729,7 +726,7 @@ def evaluate(report: dict) -> dict:
             "eu_calc": ec, "eu_why": why, "eu": e, "acr_total": total, "acr_parts": parts, "acr_calc": ac, "acr": a,
             # a child: the adult size-threshold lines are not offered (the doctor ticks the PAED_LINES)
             "rec_eu": (rec_eu := [] if child else recommend_eu(v, e, nodes_bad)),
-            "rec_acr": (rec_acr := [] if child else recommend_acr(v, a, sel.get(f.get("n")), nodes_bad)),
+            "rec_acr": (rec_acr := [] if child else recommend_acr(v, a, sel.get(f.get("n")))),
             "fna_differs": fna_differs(rec_eu, rec_acr),
             "growth": growth(v.get("prev_size_mm"), v.get("size_mm")), "taller": taller_suggestion(v.get("size_mm"))}
         if e and (eu_max is None or e > eu_max):
@@ -739,6 +736,7 @@ def evaluate(report: dict) -> dict:
     if report.get("no_nodules") and not report.get("nodules"):
         eu_max = 1
     out["eu_max"], out["acr_max"], out["child"] = eu_max, acr_max, child
+    out["node_rec"] = node_recs(report)
     return out
 
 
@@ -747,6 +745,42 @@ def fna_differs(rec_eu: list, rec_acr: list) -> bool:
     if not rec_eu or not rec_acr:
         return False
     return any(k == FNA for k, _t in rec_eu) != any(k == FNA for k, _t in rec_acr)
+
+
+def target_nodule(report: dict) -> dict | None:
+    """The most suspicious nodule: the highest category of the system the report prints (EU-TIRADS when it prints
+    both), ties broken by the largest diameter; None without a categorised nodule."""
+    key_cat = eu_final if uses(report, "eu") else acr_final
+    best, best_key = None, None
+    for f in report.get("nodules") or []:
+        cat = key_cat(f)
+        if cat is None:
+            continue
+        k = (cat, max_mm((f.get("values") or {}).get("size_mm")) or 0)
+        if best_key is None or k > best_key:
+            best, best_key = f, k
+    return best
+
+
+def node_recs(report: dict) -> list[str]:
+    """Coordinator, 3 Dec 2026: a suspicious lymph node is ONE recommendation of the report (ETA 2023, ACR 2017),
+    in the lymph node part, naming the most suspicious nodule; never a line under each nodule. Nothing for a child
+    (the paediatric line P4 covers the neck)."""
+    if not suspicious_nodes(report) or is_child(report):
+        return []
+    f = target_nodule(report)
+    if f is None:
+        return ["Suspektan limfni čvor: punkcija limfnog čvora."]
+    cat = f"EU-TIRADS {eu_final(f)}" if uses(report, "eu") else f"TR{acr_final(f)}"
+    return [f"Suspektan limfni čvor: punkcija limfnog čvora i najsuspektnijeg čvora (čvor {f.get('n')}, {cat})."]
+
+
+def node_rec_chosen(report: dict) -> list[str]:
+    """The lymph node recommendation that goes into the report: node_recs() until the doctor changes the ticks
+    (node_rec_auto False), then the lines the doctor kept (node_rec)."""
+    if report.get("node_rec_auto", True):
+        return node_recs(report)
+    return [x for x in report.get("node_rec") or [] if str(x).strip()]
 
 
 def default_rec(report: dict, n: int) -> list[str]:
@@ -1004,6 +1038,9 @@ def report_text(report: dict, names: dict | None = None) -> str:
     if nodes:
         lines.append("")
         lines += [node_text(x) for x in nodes]
+        chosen = node_rec_chosen(report)
+        if chosen:
+            lines.append("Preporuka: " + " ".join(chosen))
     lines.append("")
     summary = []
     if uses(report, "eu") and ev.get("eu_max"):
@@ -1102,7 +1139,8 @@ def _stamped(report: dict) -> dict:
         e = ev.get(f["n"]) or {}
         nodules.append(dict(f, eu_calc=e.get("eu_calc"), acr_points=e.get("acr_total"), acr_calc=e.get("acr_calc")))
     return {"answers": report.get("answers") or {}, "comments": report.get("comments") or {}, "nodules": nodules,
-            "nodes": renumber(list(report.get("nodes") or [])), "no_nodules": bool(report.get("no_nodules"))}
+            "nodes": renumber(list(report.get("nodes") or [])), "no_nodules": bool(report.get("no_nodules")),
+            "node_rec": list(report.get("node_rec") or []), "node_rec_auto": report.get("node_rec_auto", True) is not False}
 
 
 class NmStore:
@@ -1124,6 +1162,8 @@ class NmStore:
         d["nodules"] = data.get("nodules") or []
         d["nodes"] = data.get("nodes") or []
         d["no_nodules"] = bool(data.get("no_nodules"))
+        d["node_rec"] = list(data.get("node_rec") or [])
+        d["node_rec_auto"] = data.get("node_rec_auto", True) is not False
         return d
 
     def get(self, report_id: int) -> dict | None:

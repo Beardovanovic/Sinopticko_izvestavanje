@@ -188,6 +188,45 @@ def test_lymph_node_class():
 
 
 # ---------------------------------------------------------------- recommendations
+def test_a_suspicious_lymph_node_is_one_recommendation_naming_the_most_suspicious_nodule(store):
+    """Coordinator, 3 Dec 2026: once, in the lymph node part, pre-ticked once, naming the nodule with the highest
+    category (ties: the largest); never under each nodule, never under a benign nodule."""
+    r = _complete(systems="eu")
+    assert T.node_recs(r) == [] and "limfnog čvora" not in T.report_text(r)      # the node is normal
+    r["nodes"][0]["values"]["node_features"] = ["no_hilum", "micro"]               # now suspicious
+    benign = T.new_nodule(2)
+    benign["values"] = _nod(composition="spongiform_entire", lobe="left", third="upper", size_mm=["30", "20", "20"])
+    same = T.new_nodule(3)                     # EU 5 like nodule 1 but larger: the tie goes to the larger one
+    same["values"] = _nod(echogenicity="marked_hypo", lobe="left", third="lower", size_mm=["25", "12", "10"])
+    r["nodules"] += [benign, same]
+    for f in r["nodules"]:
+        f["rec"] = T.default_rec(r, f["n"])
+    line = "Suspektan limfni čvor: punkcija limfnog čvora i najsuspektnijeg čvora (čvor 3, EU-TIRADS 5)."
+    assert T.node_recs(r) == [line] and T.evaluate(r)["node_rec"] == [line]
+    assert not any("limfn" in x for f in r["nodules"] for x in f["rec"])          # not under any nodule
+    for n in (1, 2, 3):
+        ev = T.evaluate(r)[n]
+        assert not any("limfni čvor" in t.lower() and "punkcija limfnog" in t for _k, t in ev["rec_eu"] + ev["rec_acr"])
+    text = T.report_text(r)
+    assert text.count("punkcija limfnog čvora") == 1
+    node_part = text.split("Limfni čvor 1 –")[1]
+    assert node_part.splitlines()[1] == "Preporuka: " + line
+    # the doctor unticks it: nothing prints; kept with the report
+    r["node_rec_auto"], r["node_rec"] = False, []
+    assert "punkcija limfnog čvora" not in T.report_text(r)
+    stored = store.save(r, DOC)
+    assert stored["node_rec_auto"] is False and stored["node_rec"] == []
+    stored["node_rec"] = [line]
+    assert store.save(stored, DOC)["node_rec"] == [line]
+    # ACR-only report: the ACR level names it; no categorised nodule: the node alone; a child: P4 instead
+    acr = dict(r, systems="acr", node_rec_auto=True)
+    assert T.node_recs(acr)[0].endswith(f"(čvor {T.target_nodule(acr)['n']}, TR{T.acr_final(T.target_nodule(acr))}).")
+    assert T.node_recs(dict(r, nodules=[], no_nodules=True)) == ["Suspektan limfni čvor: punkcija limfnog čvora."]
+    child = dict(r, answers=dict(r["answers"], age_years="12"))
+    assert T.node_recs(child) == []
+    assert T.blank()["node_rec"] == [] and T.blank()["node_rec_auto"] is True
+
+
 def _kinds(recs):
     return [k for k, _t in recs]
 
@@ -209,8 +248,9 @@ def test_eu_category_2_hot_nodule_node_and_ete():
     assert _kinds(T.recommend_eu({"size_mm": ["8", "5", "5"]}, 2)) == [T.NONE, T.NONE]
     hot = T.recommend_eu({"size_mm": ["30", "20", "20"], "scintigraphy": "hot"}, 4, nodes_suspicious=True)
     assert _kinds(hot) == [T.NONE] and "topao" in hot[0][1]
+    # a suspicious lymph node adds no line under the nodule (it is one line of the report: node_recs)
     node = T.recommend_eu({"size_mm": ["8", "5", "5"]}, 3, nodes_suspicious=True)
-    assert _kinds(node) == [T.NONE, T.FNA] and "limfni čvor" in node[1][1].lower()
+    assert _kinds(node) == [T.NONE] and "limfni" not in node[0][1].lower()
     ete = T.recommend_eu({"size_mm": ["8", "5", "5"], "margin": "ete"}, 4)
     assert ete[-1][0] == T.FNA and "bez obzira na kategoriju" in ete[-1][1]
     small5 = T.recommend_eu({"size_mm": ["8", "5", "5"]}, 5, nodes_suspicious=True)
