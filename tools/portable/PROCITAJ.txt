@@ -1,5 +1,10 @@
-﻿SINOPTIK – PRENOSIVA VERZIJA (bez instalacije)
-==============================================
+﻿BRPIS – PATOLOŠKI INFORMACIONI SISTEM, PRENOSIVA VERZIJA (bez instalacije)
+==========================================================================
+
+BRPIS je patološki informacioni sistem odeljenja patologije: od prijema materijala i makroskopije, preko
+laboratorije, skeniranja preparata i fotografija, do nalaza patologa sa CAP protokolima i elektronskim potpisom.
+Radi na lokalnoj mreži bolnice; podaci i slike ne izlaze iz bolnice. (Program se ranije zvao Sinoptik; imena
+fajlova i foldera kao Sinoptik.bat, sinoptik.ini i C:\ProgramData\Sinoptik\ ostaju ista.)
 
 Ovaj folder sadrži ceo program: Python i svi potrebni paketi su u podfolderu "python".
 Na računaru ne treba ništa instalirati. Folder se može kopirati (npr. na Desktop ili na D:\Sinoptik)

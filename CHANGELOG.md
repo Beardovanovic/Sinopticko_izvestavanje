@@ -8,6 +8,20 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.71.0 — Novo ime: BRPIS – Patološki informacioni sistem (2026-12-03)
+
+- **Program se sada zove BRPIS – Patološki informacioni sistem.** Od alata za sinoptičke nalaze o tumorima postao je
+  informacioni sistem celog odeljenja (prijem, makroskopija, laboratorije, preparati i fotografije, Centar za
+  imidžing, nalazi). Novo ime je u naslovima svih prozora, u prijavi i potpisu („BRPIS lozinka”), u meniju sa
+  imenom korisnika („BRPIS 0.x – Patološki informacioni sistem”), u porukama, na odštampanoj narudžbenici
+  („BRPIS · narudžbenica br.”), u nalepnicama (PDF i ime posla štampe), u izveštaju provere baze i u PROCITAJ.txt.
+- **Netumorski nalazi:** red „Prema:” na novim nalazima glasi „BRPIS – šablon za netumorski nalaz”. Već potpisani
+  nalazi se ne menjaju.
+- **Izvoz HL7 / registar:** pošiljalac (MSH-3, BHS-3) je `BRPIS` umesto `SINOPTIK`.
+- **Ništa se ne menja na računarima:** folder programa, `Sinoptik.bat`, `sinoptik.ini`, `C:\ProgramData\Sinoptik\`,
+  `%APPDATA%\IOV\Sinoptik\`, deljeni folder baze, kopije, zakazani zadaci i ime zip-a u folderu za ažuriranje
+  ostaju ista, jer ih čita program koji je na svakom računaru. Ažuriranje radi kao i do sada.
+- Bez promene baze.
 ## v0.70.0 — „Hitno” i na Skeneru, u Centru za imidžing i u Spoljašnjem materijalu (2026-12-02)
 
 - **Skener:** patolog ili administrator na kartici narudžbenice za skener ima dugme „Označi kao hitno / Ukloni oznaku

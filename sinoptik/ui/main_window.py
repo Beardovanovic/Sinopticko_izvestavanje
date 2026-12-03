@@ -140,7 +140,7 @@ class MainWindow(QMainWindow):
         # v0.43: the laboratory technician – opened from the board, only the Makroskopski opis of the case
         self.grossing = user is not None and user.can("gross_only")
 
-        self.setWindowTitle("Sinoptik – sinoptičko izveštavanje u patologiji tumora")
+        self.setWindowTitle("BRPIS – Patološki informacioni sistem")
         self.resize(1500, 900)
         self._load_sources()                          # v0.66: the photo and slide folders of the department
         self._build_toolbar()
@@ -312,7 +312,7 @@ class MainWindow(QMainWindow):
             umenu.addAction("Zaključaj (Ctrl+L)", self.lock, QKeySequence("Ctrl+L"))
             self.theme_menu = theme.add_menu(umenu, lambda: self.user)     # v0.55: Svetla / Tamna / Kao sistem
             umenu.addSeparator()         # the version used to be visible only in the diagnostics (now administrator only)
-            umenu.addAction(f"Sinoptik {__version__}").setEnabled(False)
+            umenu.addAction(f"BRPIS {__version__} – Patološki informacioni sistem").setEnabled(False)
             ubtn = QToolButton(text=f"{self.user.display} · {self.user.role_label} ▾")
             ubtn.setMenu(umenu)
             ubtn.setPopupMode(QToolButton.InstantPopup)
@@ -397,7 +397,7 @@ class MainWindow(QMainWindow):
         self.f_case.editingFinished.connect(self._apply_order_links)
         self.f_case.setMinimumWidth(120)
         self.f_pid = QLineEdit(placeholderText="Hospitalni ID pacijenta")
-        self.f_pid.setToolTip("Hospitalni ID pacijenta iz bolničkog informacionog sistema. Sinoptik ne čuva ime i "
+        self.f_pid.setToolTip("Hospitalni ID pacijenta iz bolničkog informacionog sistema. BRPIS ne čuva ime i "
                               "prezime pacijenta ni broj istorije bolesti / hospitalizacije.")
         self.f_path = QLineEdit(self.user.display if self.user else self.settings.value("pathologist", ""))
         # with users the field is a pick list (v0.33): the pathologist the case is assigned to sees it in his
@@ -1110,7 +1110,7 @@ class MainWindow(QMainWindow):
         if role == "main" and other and self.f_case.text().strip():     # v0.48: the regular case shows both
             name = frozen_pairs.both_numbers(name, other["case_number"])
         mode = "makroskopija – " if getattr(self, "grossing", False) else ""
-        self.setWindowTitle(f"Sinoptik – {mode}{name}{' *' if self.dirty else ''}")
+        self.setWindowTitle(f"BRPIS – {mode}{name}{' *' if self.dirty else ''}")
 
     def _form_changed(self):
         if (self.user is not None and not self.answers.get("gross_by") and self.form is not None

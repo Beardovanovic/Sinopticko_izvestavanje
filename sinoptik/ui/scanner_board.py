@@ -228,7 +228,7 @@ class ScannerBoard(QMainWindow):
         self.db, self.user, self.standalone = db, user, standalone
         self._index, self._read = index, read
         self.cards: dict[str, OrderCard] = {}
-        self.setWindowTitle(f"{TITLE} – Sinoptik")
+        self.setWindowTitle(f"{TITLE} – BRPIS")
         self.resize(1200, 800)
         self._build()
         self.reload()
