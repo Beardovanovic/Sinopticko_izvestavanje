@@ -298,7 +298,7 @@ def _prefix(names: list[str]) -> str:
     for c in cands:
         if c + "main.py" in names:
             return c
-    raise UpdateError("Ovo nije prenosiva verzija Sinoptika (u zip-u nema main.py i sinoptik/).")
+    raise UpdateError("Ovo nije prenosiva verzija BRPIS-a (u zip-u nema main.py i sinoptik/).")
 
 
 def inspect_zip(path: Path, full_check: bool = False) -> ZipInfo:
@@ -310,7 +310,7 @@ def inspect_zip(path: Path, full_check: bool = False) -> ZipInfo:
             have = set(names)
             for r in REQUIRED:
                 if prefix + r not in have and not any(n.startswith(prefix + r + "/") for n in names):
-                    raise UpdateError(f"U zip-u nema {r} – to nije cela prenosiva verzija Sinoptika.")
+                    raise UpdateError(f"U zip-u nema {r} – to nije cela prenosiva verzija BRPIS-a.")
             init = z.read(prefix + "sinoptik/__init__.py").decode("utf-8", "replace")
             dbsrc = z.read(prefix + "sinoptik/db.py").decode("utf-8", "replace")
             if full_check:
@@ -638,7 +638,7 @@ def install(m: Manifest, folder: Path, root: Path, progress: Progress = _noop) -
                                     encoding="utf-8")
             target = vd / m.version
             if target.exists() and not _trash(target):
-                raise UpdateError(f"Stari nepotpuni folder {target} je zauzet – zatvorite Sinoptik i pokušajte ponovo.")
+                raise UpdateError(f"Stari nepotpuni folder {target} je zauzet – zatvorite BRPIS i pokušajte ponovo.")
             os.replace(tmp, target)
         except OSError as e:
             raise UpdateError(f"Instalacija nove verzije nije uspela ({e}).") from None

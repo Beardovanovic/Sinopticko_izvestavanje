@@ -192,7 +192,7 @@ class NewerSchemaError(storage.StorageError):
     def __init__(self, found: int, known: int):
         self.found, self.known = found, known
         super().__init__(f"Baza je napravljena novijom verzijom programa (šema {found}, ovaj program zna do {known})."
-                         " Instalirajte najnoviji Sinoptik na ovom računaru.")
+                         " Instalirajte najnoviji BRPIS na ovom računaru.")
 
 
 class CaseDB:

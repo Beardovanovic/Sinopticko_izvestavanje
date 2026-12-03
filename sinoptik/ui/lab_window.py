@@ -1711,7 +1711,7 @@ class LabWindow(QMainWindow):
         umenu.addAction("Zaključaj (Ctrl+L)", self.lock, QKeySequence("Ctrl+L"))
         theme.add_menu(umenu, lambda: self.user)                 # v0.55: Svetla / Tamna / Kao sistem
         umenu.addSeparator()
-        umenu.addAction(f"Sinoptik {__version__}").setEnabled(False)
+        umenu.addAction(f"BRPIS {__version__} – Patološki informacioni sistem").setEnabled(False)
         self.user_btn.setMenu(umenu)
         self.a_user = tb.addWidget(self.user_btn)
         self.a_user.setVisible(self.standalone and self.user is not None)
@@ -1826,7 +1826,7 @@ class LabWindow(QMainWindow):
         show_receive(self, self.db, self.user)
 
     def _title(self):
-        self.setWindowTitle("Sinoptik – Laboratorija"
+        self.setWindowTitle("BRPIS – Laboratorija"
                             + (f" ({L.LABS[self.scope]})" if self.scope in L.LABS else ""))
 
     def _scope_picked(self, _i=None):

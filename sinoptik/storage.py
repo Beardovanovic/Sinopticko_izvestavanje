@@ -125,7 +125,7 @@ def save_config(cfg: Config, target: Path | None = None) -> Path:
         try:
             t.parent.mkdir(parents=True, exist_ok=True)
             with open(t, "w", encoding="utf-8") as fh:
-                fh.write("; Sinoptik – podešavanje baze (v0.19)\n")
+                fh.write("; BRPIS – podešavanje baze (v0.19)\n")
                 cp.write(fh)
             cfg.source = t
             return t
@@ -165,7 +165,7 @@ def set_ini_value(section: str, key: str, value: str) -> Path:
     err: OSError | None = None
     for t in targets:
         try:
-            lines = t.read_text(encoding="utf-8").splitlines() if t.is_file() else ["; Sinoptik – podešavanja"]
+            lines = t.read_text(encoding="utf-8").splitlines() if t.is_file() else ["; BRPIS – podešavanja"]
             out, in_sec, done, seen = [], False, False, False
             for line in lines:
                 st = line.strip()

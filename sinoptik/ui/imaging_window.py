@@ -527,7 +527,7 @@ class ImagingWindow(QMainWindow):
         self._locked = False
         self._stamp = None
         self.last_activity = datetime.now()
-        self.setWindowTitle(f"Sinoptik – {TITLE}")
+        self.setWindowTitle(f"BRPIS – {TITLE}")
         self.resize(1700, 980)
         self._build_toolbar()
         self._build_ui()
@@ -572,7 +572,7 @@ class ImagingWindow(QMainWindow):
                               "metoda, datum; indikacija, poređenje i tehnika se prepisuju)")
         self.a_save = act("Sačuvaj", lambda: self.save(), "Ctrl+S")
         self.a_final = act("Finalizuj", self.finalize, "Ctrl+Shift+F",
-                           tip="Potpisuje izveštaj (traži se vaša Sinoptik lozinka)")
+                           tip="Potpisuje izveštaj (traži se vaša BRPIS lozinka)")
         self.a_reopen = act("Izmeni izveštaj", self.reopen,
                             tip=f"Potpisan izveštaj menja radiolog koji ga je potpisao (do {I.REOPEN_DAYS} dana) ili "
                                 "administrator, uz razlog")
@@ -597,7 +597,7 @@ class ImagingWindow(QMainWindow):
             umenu.addAction("Zaključaj (Ctrl+L)", self.lock, QKeySequence("Ctrl+L"))
             theme.add_menu(umenu, lambda: self.user)            # Svetla / Tamna / Kao sistem
             umenu.addSeparator()
-            umenu.addAction(f"Sinoptik {__version__}").setEnabled(False)
+            umenu.addAction(f"BRPIS {__version__} – Patološki informacioni sistem").setEnabled(False)
             ubtn = QToolButton(text=f"{self.user.display} · {self.user.role_label} ▾")
             ubtn.setMenu(umenu)
             ubtn.setPopupMode(QToolButton.InstantPopup)

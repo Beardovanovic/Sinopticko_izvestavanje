@@ -310,7 +310,7 @@ def encrypt(key: bytes, data: bytes, token: str) -> bytes:
 def decrypt(key: bytes, blob: bytes, token: str) -> bytes:
     from cryptography.hazmat.primitives.ciphers.aead import AESGCM
     if not blob.startswith(FILE_MAGIC):
-        raise ValueError("nije šifrovani snimak Sinoptika")
+        raise ValueError("nije šifrovani snimak BRPIS-a")
     n = len(FILE_MAGIC)
     return AESGCM(key).decrypt(blob[n:n + 12], blob[n + 12:], token.encode())
 
