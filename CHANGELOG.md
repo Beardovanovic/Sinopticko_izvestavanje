@@ -8,6 +8,20 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## vX.Y.Z — Citološki nalazi: štitasta žlezda (Bethesda 2023) i serozne tečnosti (2026-12-03)
+
+- **Nova grupa „Citologija”** u izboru protokola, sa prva dva šablona: **štitasta žlezda** (The Bethesda System for
+  Reporting Thyroid Cytopathology, 3. izdanje, 2023, kategorije I–VI) i **serozne tečnosti** (Međunarodni sistem za
+  izveštavanje citologije seroznih tečnosti, 2020: ND, NFM, AUS, SFM, MAL). Kategorija je obavezna; podkategorije se
+  pojavljuju samo uz svoju kategoriju, kao pitanja u sinoptičkim protokolima.
+- **Makroskopski opis za citologiju:** fiksacija razmaza (na vazduhu, alkohol, sprej, tečni medijum, sveža tečnost),
+  oznaka na posudi, opis primljenog uzorka i ko je primio. Podaci o uzorku su u sekciji „Preparat”.
+- **Bez rizika maligniteta i bez MKB-10 šifara u nalazu.** Vrednosti su u programu, iza dve zajedničke postavke
+  administratora koje su podrazumevano isključene.
+- Ostali citološki sistemi (cerviks i anus, urin, pljuvačne žlezde, dojka, limfni čvor, pluća, pankreas i žučni
+  putevi, meka tkiva, ostale tečnosti) i veza seroznih tečnosti sa ginekološkim protokolima dolaze u sledećim
+  verzijama.
+- Bez promene baze.
 ## v0.71.0 — Novo ime: BRPIS – Patološki informacioni sistem (2026-12-03)
 
 - **Program se sada zove BRPIS – Patološki informacioni sistem.** Od alata za sinoptičke nalaze o tumorima postao je
