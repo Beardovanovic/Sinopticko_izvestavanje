@@ -335,6 +335,8 @@ class CaseDB:
                 sources.migrate(self.conn)
         from . import hitno                          # schema 21: „Hitno” on every table of orders that exists
         hitno.add_columns(self.conn)
+        from . import communications                 # „Saopšteno”: who was told a result (no schema bump)
+        communications.create(self.conn)
         live.create(self.conn)                       # last: its triggers need every table above
         if version < SCHEMA_VERSION:
             self.conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")

@@ -43,6 +43,8 @@ _TRIGGERS = (
     ("workplaces", WORKPLACE, ("INSERT", "UPDATE OF role", "DELETE")),
     ("photo_assign", PHOTOS, ("INSERT", "UPDATE", "DELETE")),
     ("photo_pending", PHOTOS, ("INSERT", "UPDATE", "DELETE")),        # v0.63: the photos not filed (indexing PC)
+    ("case_communications", CASES, ("INSERT", "UPDATE", "DELETE")),   # „Saopšteno” (communications.py)
+    ("case_comm_flags", CASES, ("INSERT", "UPDATE", "DELETE")),
 )
 # a running PC's first row (no role yet) is no change for the others
 _WHEN = {("workplaces", "INSERT"): "NEW.role IS NOT NULL"}

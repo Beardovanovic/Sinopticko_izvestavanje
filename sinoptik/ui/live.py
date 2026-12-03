@@ -302,6 +302,10 @@ def on_changed(win, areas: set[str]) -> None:
             win.refresh_case_list()
             if live.CASES in areas and win.f_pid.text().strip():
                 win.refresh_patient_cases()
+            if live.CASES in areas:                    # „Saopšteno”: a record or the flag from another PC
+                from . import communications as comm_ui
+                if comm_ui.refresh(win) and win.case_id is not None:
+                    win.update_preview()
         if areas & {live.LAB, live.IHC} and getattr(win, "lab_panel", None) is not None:
             win.lab_panel.reload()                 # reads again only when the register changed
             win.refresh_ihc()
