@@ -13,7 +13,7 @@ The texts are short Serbian paraphrases, not quotations from the books.
 Bojan, 2 Dec 2026: no risk of malignancy and no MKB-10 codes in the cytology reports. The data stays here and
 in the templates, behind two shared Administrator settings that are OFF unless an Administrator turns them on:
 ROM_KEY shows the section „Rizik maligniteta i preporuka” (and its suggestion), ICD10_KEY shows the section
-„Šifre (MKB-10 / SNOMED CT)”. A hidden section is neither suggested, required nor printed.
+„Šifre (MKB-10)”. A hidden section is neither suggested, required nor printed.
 """
 from __future__ import annotations
 
@@ -161,7 +161,7 @@ SUGGESTERS = {"cyto_rom": suggest_rom}
 
 # ---------------------------------------------------------------- Administrator settings (shared by all PCs)
 ROM_KEY = "cyto_print_rom"            # "1": risk of malignancy and recommendation offered and printed
-ICD10_KEY = "cyto_suggest_icd10"      # "1": MKB-10 / SNOMED CT section offered and printed
+ICD10_KEY = "cyto_suggest_icd10"      # "1": MKB-10 section offered and printed
 ENABLED = {ROM_KEY: False, ICD10_KEY: False}
 SECTIONS = {ROM_KEY: "rom_sec", ICD10_KEY: nt_codes.SECTION_ID}
 OFF = {"any": []}                     # a condition that never holds: the section is hidden

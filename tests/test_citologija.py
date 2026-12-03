@@ -44,7 +44,7 @@ def test_templates_load(protocols):
     for pid in CY:
         p = protocols[pid]
         assert pid.startswith("cy_") and p.kind == "Citologija"
-        assert p.sections[-1].id == nt_codes.SECTION_ID           # MKB-10 / SNOMED section as in nt_ templates
+        assert p.sections[-1].id == nt_codes.SECTION_ID           # MKB-10 section as in nt_ templates
         assert not any(s.id == "icd_codes" for s in p.sections)    # no ICD-O section
         cat = p.item(cyto.CATEGORY_ITEM)
         assert cat.type == CHOICE and cat.required
@@ -71,7 +71,7 @@ def test_rom_and_codes_off_by_default(protocols):
         assert p.item("rom_note") and p.item("icd10")               # the data stays in the template
     t = protocols["cy_thyroid"]
     answers = {"category": "vi", "sub_vi": "ptc", "rom_note": "Rizik maligniteta: 97 %", "icd10": "C73"}
-    assert not {"rom_note", "icd10", "snomed"} & set(t.suggestions(answers))
+    assert not {"rom_note", "icd10"} & set(t.suggestions(answers))
     assert cyto.suggest_rom({"category": "vi"}, t) is None
     text = t.render_text(answers)
     assert "Rizik" not in text and "C73" not in text and "MKB" not in text
@@ -154,8 +154,6 @@ def test_all_codes_well_formed(protocols):
             for o in it.options:
                 if o.icd10:
                     assert nt_codes.ICD10_RE.match(o.icd10), (pid, it.id, o.id)
-                if o.snomed:
-                    assert nt_codes.verhoeff_ok(o.snomed), (pid, it.id, o.id)
 
 
 def test_codes_follow_site_in_other_templates(protocols):

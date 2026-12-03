@@ -20,10 +20,6 @@
    "icd10": {
     "K81.1": "K80.1",
     "K81.0": "K80.0"
-   },
-   "snomed": {
-    "20824003": "95559000",
-    "65275009": "59771005"
    }
   }
  ],
@@ -100,44 +96,37 @@
       {
        "id": "chronic",
        "label": "Hronični holecistitis",
-       "icd10": "K81.1",
-       "snomed": "20824003"
+       "icd10": "K81.1"
       },
       {
        "id": "acute",
        "label": "Akutni holecistitis (i akutizacija hroničnog)",
-       "icd10": "K81.0",
-       "snomed": "65275009"
+       "icd10": "K81.0"
       },
       {
        "id": "gangrenous",
        "label": "Gangrenozni holecistitis / empijem",
-       "icd10": "K81.0",
-       "snomed": "65275009"
+       "icd10": "K81.0"
       },
       {
        "id": "xanthogranulomatous",
        "label": "Ksantogranulomatozni holecistitis",
-       "icd10": "K81.1",
-       "snomed": "448286002"
+       "icd10": "K81.1"
       },
       {
        "id": "cholesterolosis",
        "label": "Holesteroloza",
-       "icd10": "K82.4",
-       "snomed": "61565001"
+       "icd10": "K82.4"
       },
       {
        "id": "adenomyomatosis",
        "label": "Adenomiomatoza",
-       "icd10": "K82.8",
-       "snomed": "721723003"
+       "icd10": "K82.8"
       },
       {
        "id": "lithiasis_only",
        "label": "Holelitijaza bez zapaljenja",
-       "icd10": "K80.2",
-       "snomed": "722869007"
+       "icd10": "K80.2"
       },
       {
        "id": "normal",
