@@ -1,0 +1,322 @@
+{
+ "id": "cy_other_fluid",
+ "title": "Druge tečnosti i likvor – citologija",
+ "report_title": "Citološki nalaz: tečnost (likvor, sinovijalna, cistična …)",
+ "source": "BRPIS – opšti citološki šablon (pet kategorija prema Međunarodnom sistemu za serozne tečnosti)",
+ "version": "1.0.0",
+ "staging": "",
+ "summary": null,
+ "category": "Citologija",
+ "kind": "Citologija",
+ "notes": {
+  "B": {
+   "title": "Napomena o sistemu",
+   "text": "Za likvor i druge tečnosti ne postoji međunarodni sistem izveštavanja. Šablon koristi pet kategorija po uzoru na Međunarodni sistem za serozne tečnosti; u izveštaju se daje samo preporuka, bez rizika maligniteta."
+  }
+ },
+ "code_rules": [
+  {
+   "if": {
+    "item": "specimen_site",
+    "in": [
+     "csf"
+    ]
+   },
+   "icd10": {
+    "R89.6": "R83.6",
+    "C79.8": "C79.3"
+   }
+  }
+ ],
+ "sections": [
+  {
+   "id": "clinical",
+   "title": "Klinički podaci",
+   "items": [
+    {
+     "id": "clinical_data",
+     "label": "Klinički podaci i uputna dijagnoza",
+     "type": "text"
+    },
+    {
+     "id": "known_primary",
+     "label": "Poznati primarni tumor / prethodna dijagnoza",
+     "type": "text"
+    }
+   ]
+  },
+  {
+   "id": "specimen",
+   "title": "Preparat",
+   "items": [
+    {
+     "id": "specimen_site",
+     "label": "Vrsta uzorka",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "csf",
+       "label": "Likvor"
+      },
+      {
+       "id": "synovial",
+       "label": "Sinovijalna tečnost"
+      },
+      {
+       "id": "cyst",
+       "label": "Sadržaj ciste (navesti)",
+       "input": "text"
+      },
+      {
+       "id": "bal_other",
+       "label": "Ispirak (navesti)",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "volume",
+     "label": "Dostavljeni volumen",
+     "type": "number",
+     "unit": "mL"
+    },
+    {
+     "id": "appearance",
+     "label": "Izgled tečnosti",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "clear",
+       "label": "Bistra"
+      },
+      {
+       "id": "cloudy",
+       "label": "Mutna"
+      },
+      {
+       "id": "bloody",
+       "label": "Hemoragična"
+      },
+      {
+       "id": "xanthochromic",
+       "label": "Ksantohromna"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "smears",
+     "label": "Broj preparata (pločica)",
+     "type": "number"
+    },
+    {
+     "id": "preparations",
+     "label": "Preparati",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "conventional",
+       "label": "Konvencionalni razmaz"
+      },
+      {
+       "id": "lbc",
+       "label": "Tečna citologija (LBC)"
+      },
+      {
+       "id": "cytospin",
+       "label": "Citospin"
+      },
+      {
+       "id": "cell_block",
+       "label": "Ćelijski blok"
+      },
+      {
+       "id": "needle_rinse",
+       "label": "Ispirak igle"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "input": "text"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "adequacy_sec",
+   "title": "Adekvatnost uzorka",
+   "items": [
+    {
+     "id": "adequacy",
+     "label": "Adekvatnost uzorka",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "adequate",
+       "label": "Adekvatan"
+      },
+      {
+       "id": "limited",
+       "label": "Adekvatan, ograničen (navesti razlog)",
+       "input": "text"
+      },
+      {
+       "id": "inadequate",
+       "label": "Neadekvatan (navesti razlog)",
+       "input": "text"
+      }
+     ],
+     "hint": "neadekvatan uzorak se razvrstava u kategoriju „Nedijagnostički”"
+    }
+   ]
+  },
+  {
+   "id": "diagnosis",
+   "title": "Dijagnostička kategorija",
+   "items": [
+    {
+     "id": "category",
+     "label": "Dijagnostička kategorija",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "nd",
+       "label": "Nedijagnostički"
+      },
+      {
+       "id": "negative",
+       "label": "Negativno na malignitet"
+      },
+      {
+       "id": "atypical",
+       "label": "Atipično",
+       "icd10": "R89.6"
+      },
+      {
+       "id": "suspicious",
+       "label": "Suspektno na malignitet",
+       "icd10": "R89.6"
+      },
+      {
+       "id": "malignant",
+       "label": "Maligno"
+      }
+     ],
+     "note": "B"
+    },
+    {
+     "id": "sub_malignant",
+     "label": "Vrsta malignog tumora",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "carcinoma",
+       "label": "Metastatski karcinom (navesti)",
+       "input": "text",
+       "icd10": "C79.8"
+      },
+      {
+       "id": "lymphoma_leukemia",
+       "label": "Limfom / leukemija (navesti)",
+       "input": "text"
+      },
+      {
+       "id": "melanoma",
+       "label": "Metastatski melanom",
+       "icd10": "C79.8"
+      },
+      {
+       "id": "primary_cns",
+       "label": "Primarni tumor CNS (navesti)",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "input": "text"
+      }
+     ],
+     "show_if": {
+      "item": "category",
+      "in": [
+       "malignant"
+      ]
+     }
+    },
+    {
+     "id": "micro_description",
+     "label": "Mikroskopski opis",
+     "type": "text"
+    }
+   ]
+  },
+  {
+   "id": "ancillary_sec",
+   "title": "Dodatne analize",
+   "items": [
+    {
+     "id": "ancillary",
+     "label": "Dodatne analize",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "icc",
+       "label": "Imunocitohemija (navesti)",
+       "input": "text"
+      },
+      {
+       "id": "flow",
+       "label": "Protočna citometrija (navesti)",
+       "input": "text"
+      },
+      {
+       "id": "not_done",
+       "label": "Nisu rađene"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rom_sec",
+   "title": "Rizik maligniteta i preporuka",
+   "items": [
+    {
+     "id": "rom_note",
+     "label": "Rizik maligniteta i preporuka",
+     "type": "text",
+     "suggest": "cyto_rom",
+     "hint": "predlog prema dijagnostičkoj kategoriji; može se izmeniti ili isključiti iz izveštaja"
+    }
+   ]
+  },
+  {
+   "id": "comment_sec",
+   "title": "Komentar",
+   "items": [
+    {
+     "id": "comment",
+     "label": "Komentar",
+     "type": "text"
+    }
+   ]
+  }
+ ]
+}
