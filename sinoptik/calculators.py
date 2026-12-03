@@ -714,7 +714,7 @@ from . import icdo as _icdo  # noqa: E402  (v0.22 – ICD-O-3 / ICD-10 codes)
 SUGGESTERS.update(_icdo.SUGGESTERS)
 CHECKS.update(_icdo.CHECKS)
 
-from . import nt_codes as _nt  # noqa: E402  (v0.36 – MKB-10 / SNOMED CT for non-tumour templates)
+from . import nt_codes as _nt  # noqa: E402  (v0.36 – MKB-10 for non-tumour templates)
 SUGGESTERS.update(_nt.SUGGESTERS)
 CHECKS.update(_nt.CHECKS)
 
