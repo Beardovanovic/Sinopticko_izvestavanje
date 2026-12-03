@@ -8,6 +8,18 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.81.0 — Nuklearna medicina, deo 2c: limfni čvorovi, šema, štampa i PDF, deca (2026-12-03)
+
+- **Limfni čvorovi vrata**: nivo, strana, veličina i izgled sa sličicama; procena se računa po ETA 2013 (lekar može
+  izabrati drugu). Suspektan limfni čvor daje jednu preporuku (punkcija limfnog čvora i najsuspektnijeg čvora).
+- **Kartica „Šema”**: crtež štitaste žlezde i crtež vrata; „Postavi klikom” postavlja izabrani čvor (režanj, trećina)
+  ili limfni čvor (nivo, strana), klik na oznaku ga bira, „Prikaži na šemi” na svakoj kartici; poprečni presek čvora.
+- **Štampa i PDF** za specijalistu i administratora (specijalizant ih ne vidi).
+- **Deca (mlađi od 18 godina)**: napomena na vrhu, kategorije samo kao opis, preporuke P1–P9 za štikliranje, ništa
+  unapred štiklirano.
+- **„Preuzmi čvorove iz prethodnog pregleda”**: isti brojevi i mesta iz poslednjeg potpisanog izveštaja pacijenta,
+  prethodna veličina za procenu rasta; obeležja se opisuju iznova.
+
 ## v0.80.0 — Nuklearna medicina, deo 2b: nivo naloga, radno mesto i prozor (2026-12-03)
 
 - **Novi nivo naloga „Lekar nuklearne medicine”** i nova uloga računara **Nuklearna medicina (ultrazvuk štitaste
