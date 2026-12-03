@@ -12,6 +12,11 @@ gets one Makroskopski opis per number, each headed with its number. The first nu
 answers (so a range case saved before keeps its text there and a single number is unchanged); numbers 2..N are
 kept in answers[PARTS_KEY], one dict per number in the order of the range, each with its number under "num".
 Fiksacija and „Makroskopski opis uradio/la” (ONCE_IDS) and the protocol's own grossing elements stay once.
+
+Cytology (kind "Citologija", protocols/cy_*.json): a short Makroskopski opis – fixation of the smears, the label
+on the container, a description of what arrived and who received it. The sample details of each reporting
+system (procedure, volume, appearance, smears, preparations) are in the template's own "Preparat" section,
+which the Makroskopski opis view shows as for tissue.
 """
 from __future__ import annotations
 
@@ -28,11 +33,32 @@ PARTS_KEY = "_gross_parts"          # numbers 2..N of a range: [{"num": "11124/2
 ONCE_IDS = ("gross_fixative", "gross_by")   # written once for the whole range
 
 
+KINDS = ("Resekcija", "Biopsija", "Citologija")
+
+
 def applies(protocol) -> bool:
-    return protocol.kind in ("Resekcija", "Biopsija")
+    return protocol.kind in KINDS
+
+
+def _cytology_items(Item, Option) -> list:
+    return [
+        Item(id="gross_fixative", label="Fiksacija", type="choice", options=[
+            Option(id="air_dried", label="Osušeno na vazduhu"),
+            Option(id="alcohol", label="Alkohol 95 %"),
+            Option(id="spray", label="Citofiksativ u spreju"),
+            Option(id="lbc", label="Tečni medijum (tečna citologija)"),
+            Option(id="fresh", label="Nefiksirano (sveža tečnost)"),
+            Option(id="other", label="Drugo (navesti)", input="text")]),
+        Item(id="gross_label", label="Oznaka na posudi / uputu", type="text"),
+        Item(id="gross_description", label="Opis primljenog uzorka", type="text",
+             hint="npr. 4 razmaza, 2 osušena na vazduhu i 2 u alkoholu; 250 mL bistre žute tečnosti"),
+        Item(id="gross_by", label="Makroskopski opis uradio/la", type="text"),
+    ]
 
 
 def _items(protocol, Item, Option) -> list:
+    if protocol.kind == "Citologija":
+        return _cytology_items(Item, Option)
     resection = protocol.kind == "Resekcija"
     out = [
         Item(id="gross_fixative", label="Fiksacija", type="choice", options=[

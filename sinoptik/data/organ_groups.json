@@ -221,6 +221,8 @@
   "cp_biomarker_thyroid_2016_v1001",
   "cp_gastric_her2biomarker17_1001",
   "cp_skin_melanoma_15biomarker_1002",
+  "cy_serous",
+  "cy_thyroid",
   "dna_mmr_bmk",
   "exgonad_gct_bx",
   "gist_bmk",

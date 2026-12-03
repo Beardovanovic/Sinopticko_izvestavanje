@@ -7,6 +7,9 @@ offered case. Potvrdi / Promeni… / Odbaci decide for the photo, or for its who
 default). Decisions go to the department database (photo_store.photo_assign), show at once on every computer
 and are never undone by a new pass. Unconfirmed photos never appear in a case. Nothing is written to the share.
 
+Organ check (part 2): a photo filed to a case whose organ it does not look like („Ne liči na fotografiju dojke,
+proveriti”, organ_check.warnings) is listed too, red; Potvrdi keeps it in its case and ends the warning.
+
 Since Bojan's 29 Nov instruction the list also holds photos with no trace at all, and any of them can be given
 to a case by hand („Dodeli slučaju…”: the number typed or scanned) or marked „Ne pripada nijednom slučaju”.
 The list comes from the department database (photo_store.photo_pending, written by the indexing PC), so it is
@@ -26,11 +29,12 @@ from PySide6.QtGui import QIcon, QImage, QImageReader, QPixmap
 from PySide6.QtWidgets import (QCheckBox, QDialog, QDialogButtonBox, QHBoxLayout, QInputDialog, QLabel,
                                QListWidget, QListWidgetItem, QMessageBox, QPushButton, QVBoxLayout, QWidget)
 
-from .. import casecode, casenum, photo_assign as PA, photo_store
+from .. import casecode, casenum, organ_check as OC, photo_assign as PA, photo_store
 from . import theme
 
 THUMB = 120
-STATUS_LABEL = {PA.SUGGESTED: "predlog", PA.CONFLICT: "sukob", PA.NONE: "bez slučaja"}
+ORGAN = OC.WARN_STATUS                  # a filed photo the organ check warns about
+STATUS_LABEL = {PA.SUGGESTED: "predlog", PA.CONFLICT: "sukob", PA.NONE: "bez slučaja", ORGAN: "provera organa"}
 NUMBER_PROMPT = "Broj slučaja (upišite ga ili skenirajte kod slučaja ili nalepnicu, npr. 1234/26):"
 
 
@@ -42,7 +46,9 @@ def keys_label(text: str) -> str:
 def describe(row: dict) -> str:
     """The text of one photo in the list (Serbian)."""
     when = datetime.fromtimestamp(row["taken"]).strftime("%d.%m.%Y. %H:%M:%S") if row["taken"] else "?"
-    if row["status"] == PA.CONFLICT:
+    if row["status"] == ORGAN:
+        head = f"PROVERITI ORGAN – sada pod {keys_label(row['filed'])}"
+    elif row["status"] == PA.CONFLICT:
         head = f"SUKOB – sada pod {keys_label(row['filed'])}"
     elif row["status"] == PA.NONE or not row["suggest"]:
         head = "Bez slučaja"
@@ -52,7 +58,28 @@ def describe(row: dict) -> str:
         head += " · snimljeno dok je vaš slučaj bio otvoren"
     reason = row["reason"] or ("nema broja u imenu, koda na fotografiji ni otvorenog slučaja"
                                if row["status"] == PA.NONE else "")
-    return f"{head}\n{row['rel']}\n{when} · niz {row['burst']}\n{reason}"
+    organ = row.get("organ") or ""
+    if organ and reason:
+        reason = f"{organ}\n{reason}"
+    return f"{head}\n{row['rel']}\n{when} · niz {row['burst']}\n{reason or organ}"
+
+
+def offered(row: dict) -> str:
+    """The case Potvrdi gives a photo: the offered one, or for an organ warning the case it is filed to."""
+    return row["filed"] if row["status"] == ORGAN else row["suggest"]
+
+
+def add_organ_rows(rows: list[dict], warned: list[dict]) -> list[dict]:
+    """The organ check's warnings joined to the list: an offered photo gets the warning on its own row, a filed
+    photo gets a row of its own. Newest first, as the list."""
+    by_rel = {r["rel"]: r for r in rows}
+    for w in warned:
+        if w["rel"] in by_rel:
+            by_rel[w["rel"]]["organ"] = w["organ"]
+        elif w["status"] == ORGAN:
+            rows.append(w)
+    rows.sort(key=lambda r: (-r["taken"], r["rel"]))
+    return rows
 
 
 def number_from(text: str) -> tuple[str | None, str]:
@@ -177,6 +204,13 @@ class SuggestionsWidget(QWidget):
         if self.duty:
             return photo_store.duty(conn, self._who(), now)
         rows = photo_store.pending(conn, None, now)
+        try:
+            warned = OC.warnings(conn, now)
+        except Exception:
+            warned = []
+        if self.target:                          # „Dodaj ovom slučaju”: photos without a case only
+            warned = [w for w in warned if w["status"] != ORGAN]
+        rows = add_organ_rows(rows, warned)
         photo_store.mark_own(conn, rows, self._who(), now)
         if self.target:
             photo_store.tied_to(conn, rows, self.target, now)
@@ -202,6 +236,7 @@ class SuggestionsWidget(QWidget):
         self._token += 1
         self.list.clear()
         n_conf = sum(r["status"] == PA.CONFLICT for r in self.rows)
+        n_organ = sum(bool(r.get("organ")) for r in self.rows)
         n_own = sum(bool(r.get("own")) for r in self.rows)
         if not self.rows:
             self.head.setText("Nema fotografija bez slučaja." if self.duty else
@@ -217,11 +252,12 @@ class SuggestionsWidget(QWidget):
                                "pripadaju. " if self.target else "")
                               + f"<b>{len(self.rows)}</b> fotografija čeka odluku"
                               + (f" (od toga <b>{n_conf}</b> sukob)" if n_conf else "")
+                              + (f"; <b>{n_organ}</b> ne liči na organ svog slučaja – proveriti" if n_organ else "")
                               + ". Nepotvrđene fotografije se ne prikazuju u slučaju.")
         self.clock.setText(self._clock_text())
         for r in self.rows:
             it = QListWidgetItem(describe(r))
-            if r["status"] == PA.CONFLICT:
+            if r["status"] == PA.CONFLICT or r.get("organ"):
                 theme.set_item_tone(it, "alarm")
             it.setToolTip(str(r["path"] or r["rel"]))
             self.list.addItem(it)
@@ -250,6 +286,11 @@ class SuggestionsWidget(QWidget):
         for b in (self.b_here, self.b_change, self.b_no):
             b.setEnabled(bool(chosen))
         self.b_ok.setEnabled(any(r["status"] != PA.NONE and (r["suggest"] or r["filed"]) for r in chosen))
+        organ = any(r["status"] == ORGAN for r in chosen)
+        self.b_ok.setText("Potvrdi slučaj" if organ and all(r["status"] == ORGAN for r in chosen)
+                          else "Potvrdi predlog")
+        self.b_ok.setToolTip("Fotografija ostaje u svom slučaju; upozorenje o organu se više ne prikazuje"
+                             if organ else "Prihvata predloženi slučaj (kod sukoba bira se jedan od brojeva)")
 
     def selected_rows(self) -> list[dict]:
         return [self.rows[self.list.row(it)] for it in self.list.selectedItems()]
@@ -279,12 +320,12 @@ class SuggestionsWidget(QWidget):
         rows = [r for r in self.targets() if r["status"] != PA.NONE]
         if not rows:
             return
-        offered = {r["suggest"] for r in rows if r["status"] == PA.SUGGESTED}
+        cases = {offered(r) for r in rows if r["status"] in (PA.SUGGESTED, ORGAN)}
         conflicts = [r for r in rows if r["status"] == PA.CONFLICT]
-        if conflicts or len(offered) != 1:
+        if conflicts or len(cases) != 1:
             choices = []
             for r in rows:
-                for c in (conflict_choices(r) if r["status"] == PA.CONFLICT else [keys_label(r["suggest"])]):
+                for c in (conflict_choices(r) if r["status"] == PA.CONFLICT else [keys_label(offered(r))]):
                     if c and c not in choices:
                         choices.append(c)
             number, ok = QInputDialog.getItem(self, "Potvrdi", "Kom slučaju pripadaju izabrane fotografije?",
@@ -292,7 +333,7 @@ class SuggestionsWidget(QWidget):
             if not ok:
                 return
         else:
-            number = keys_label(next(iter(offered)))
+            number = keys_label(next(iter(cases)))
         self._decide(rows, photo_store.CONFIRMED, number)
 
     def ask_number(self) -> str | None:
