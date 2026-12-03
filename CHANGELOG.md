@@ -17,6 +17,18 @@ git switch -c moja-grana origin/release/v0.5
   preuzimaju posebno, njihove licence i skupove podataka. Licence iz samih Python paketa kopiraju se u
   `licence\paketi\`, a `licence\SADRZAJ.txt` (pravi se pri svakom build-u) navodi deo programa, verziju, licencu i
   fajl. U programu se ništa ne prikazuje (bez ekrana „Izvori i licence”). Provera prenosive verzije proverava folder.
+## v0.80.0 — Nuklearna medicina, deo 2b: nivo naloga, radno mesto i prozor (2026-12-03)
+
+- **Novi nivo naloga „Lekar nuklearne medicine”** i nova uloga računara **Nuklearna medicina (ultrazvuk štitaste
+  žlezde)**. Lekar nuklearne medicine posle prijave dobija samo prozor Nuklearne medicine; specijalizant ga dobija
+  na računaru sa tom ulogom. Administrator ga otvara iz prozora za izveštaje („Nuklearna medicina…”).
+- Prozor je kao BI-RADS prozor: levo pregledi (pretraga po ID pacijenta), u sredini izveštaj (ID pacijenta, datum,
+  lekar, sistem koji se štampa) i obrazac čvorova, svako polje sa svojim komentarom, svaka opcija sa sličicom i ACR
+  bodovima; desno tekst izveštaja i šta još nedostaje.
+- Specijalizant piše nacrt, potpisuje samo specijalista ili administrator; specijalizant ne štampa. Izveštaj
+  štampa EU-TIRADS, ACR TI-RADS se računa i prikazuje pored. Bez procenta rizika i bez MKB šifre.
+- Limfni čvorovi vrata, crteži, štampa i PDF, delovi obrasca za decu i preuzimanje čvorova iz prethodnog pregleda
+  dolaze u sledećem delu.
 
 ## v0.79.0 — Nuklearna medicina, deo 2a: sličice, crteži štitaste žlezde i vrata (2026-12-03)
 

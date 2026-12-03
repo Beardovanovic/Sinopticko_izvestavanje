@@ -1,0 +1,1196 @@
+"""The Nuklearna medicina window: ultrasound of the thyroid with EU-TIRADS and ACR TI-RADS (NM-2).
+
+Bojan, 2 Dec 2026: "make EU-TIRADS and ACR-TIRADS forms like you did for BIRADS with graphical options and
+descriptions and recommendations". The doctor's whole program (standalone=True; level „nuclear”, and a resident on a
+PC whose workplace role is Nuklearna medicina); the administrator opens it from the reporting window. Same frame as
+the BI-RADS window: on the left the examinations (searched by the patient ID), in the middle the report – patient ID,
+date, doctor, the system printed – and its form, every field with its own comment and every scored option with its
+pictogram and ACR points; on the right the report text and what is still missing. Pure rules in thyroid.py (NM-1).
+Part NM-2b: the window core with the nodules. The cervical lymph nodes, the thyroid and neck diagrams, print and PDF,
+the paediatric form parts and taking over the nodules of the previous examination follow in NM-2c.
+
+Decisions (Bojan's cards and the coordinator, 2 Dec 2026): a resident writes drafts, only a specialist or the
+Administrator signs, and residents print nothing; the report prints EU-TIRADS (per report: EU, ACR or both), ACR
+TI-RADS is calculated and shown beside it; when the two disagree on FNA the doctor ticks the final recommendation
+(an ACR line on an EU-only report prints without its prefix); no malignancy-risk percentage and no MKB code.
+"""
+from __future__ import annotations
+
+from datetime import date, datetime
+
+from PySide6.QtCore import QDate, QEvent, QObject, QRegularExpression, Qt, QTimer, Signal
+from PySide6.QtGui import QAction, QDoubleValidator, QFont, QGuiApplication, QKeySequence, QRegularExpressionValidator
+from PySide6.QtWidgets import (QApplication, QButtonGroup, QCheckBox, QComboBox, QDateEdit, QFrame, QGridLayout, QGroupBox, QHBoxLayout, QInputDialog, QLabel, QLineEdit,
+                               QListWidget, QListWidgetItem, QMainWindow, QMenu, QMessageBox, QPlainTextEdit,
+                               QPushButton, QRadioButton, QScrollArea, QSizePolicy, QSplitter, QTabWidget, QToolBar,
+                               QToolButton, QVBoxLayout, QWidget)
+
+from .. import __version__, storage
+from .. import thyroid as T
+from ..auth import AUTO_LOCK_MINUTES, User
+from . import theme, tirads_icons
+from .auth_dialogs import ChangePasswordDialog, LoginDialog, confirm_password
+
+TITLE = T.TITLE
+CHOOSE = "— izaberite —"
+LABEL_W, COMMENT_W = 210, 160
+LIST_REFRESH_MS = 20_000
+DB_AWAY = "Baza trenutno nije dostupna, pa izmena nije sačuvana. Pokušajte ponovo za nekoliko trenutaka."
+STATUS = {"draft": "Nacrt", "final": "Potpisan"}
+EU_BADGE, ACR_BADGE = "EU", "TR"
+
+
+def _cols(options) -> int:
+    longest = max((len(o.label) for o in options), default=10)
+    return 1 if longest > 34 else 2 if longest > 18 else 3
+
+
+def set_badge(lab: QLabel, prefix: str, cat: int | None) -> None:
+    lab.setText(f"{prefix} {cat}" if cat else f"{prefix} –")
+    group = T.group(cat)
+    if lab.property("cat") != group:
+        lab.setProperty("cat", group)
+        lab.style().unpolish(lab)
+        lab.style().polish(lab)
+
+
+def _badge(prefix: str) -> QLabel:
+    lab = QLabel(f"{prefix} –")
+    lab.setObjectName("biradsBadge")
+    lab.setProperty("cat", "none")
+    return lab
+
+
+# ------------------------------------------------------------------------------------------------ one field
+class Choices(QWidget):
+    """Radio buttons (a second click clears) or check boxes over thyroid.Opt; the value is the option id (a list of
+    ids for a check field). With a pictogram field the option shows its drawing, and its ACR points when scored."""
+    changed = Signal()
+
+    def __init__(self, field: T.TField, parent=None):
+        super().__init__(parent)
+        self.field = field
+        self.multi = field.kind == "check"
+        g = QGridLayout(self)
+        g.setContentsMargins(0, 0, 0, 0)
+        g.setHorizontalSpacing(14)
+        g.setVerticalSpacing(2)
+        n = _cols(field.options)
+        self.buttons: dict[str, QCheckBox | QRadioButton] = {}
+        group = QButtonGroup(self)
+        group.setExclusive(False)
+        scored = field in T.SCORED
+        for i, o in enumerate(field.options):
+            text = o.label + (f"   +{o.acr}" if scored and o.acr is not None else "")
+            b = QCheckBox(text) if self.multi else QRadioButton(text)
+            ic = tirads_icons.icon(field.key, o.id)
+            if ic is not None:
+                b.setIcon(ic)
+                b.setIconSize(tirads_icons.pixmap(field.key, o.id).size())
+            if scored:
+                b.setToolTip(f"ACR TI-RADS: {o.acr} {T.bodova(o.acr)}")
+            group.addButton(b)
+            self.buttons[o.id] = b
+            g.addWidget(b, i // n, i % n)
+            b.toggled.connect(lambda on, oid=o.id: self._toggled(oid, on))
+        g.setColumnStretch(n, 1)
+
+    def _toggled(self, oid, on):
+        if on and not self.multi:
+            for k, b in self.buttons.items():
+                if k != oid and b.isChecked():
+                    b.blockSignals(True)
+                    b.setChecked(False)
+                    b.blockSignals(False)
+        self.changed.emit()
+
+    def value(self):
+        chosen = [k for k, b in self.buttons.items() if b.isChecked()]
+        return chosen if self.multi else (chosen[0] if chosen else "")
+
+    def set_value(self, v):
+        want = set(v or []) if self.multi else {v} if v else set()
+        for k, b in self.buttons.items():
+            b.blockSignals(True)
+            b.setChecked(k in want)
+            b.blockSignals(False)
+
+
+class FieldRow(QFrame):
+    """Label (with the short definition) | value | comment; marked when missing (theme: QFrame#item[missing])."""
+    changed = Signal()
+
+    def __init__(self, field: T.TField, parent=None):
+        super().__init__(parent)
+        self.field = field
+        self.setObjectName("item")
+        lay = QHBoxLayout(self)
+        lay.setContentsMargins(4, 2, 4, 2)
+        lay.setSpacing(10)
+        lv = QVBoxLayout()
+        lv.setSpacing(0)
+        lab = QLabel(field.label)
+        lab.setObjectName("itemTitle")
+        lab.setWordWrap(True)
+        lab.setFixedWidth(LABEL_W)
+        lv.addWidget(lab)
+        if field.hint:
+            h = QLabel(field.hint)
+            h.setObjectName("hint")
+            h.setWordWrap(True)
+            h.setFixedWidth(LABEL_W)
+            lv.addWidget(h)
+        lv.addStretch(1)
+        lay.addLayout(lv)
+        self.edits: list = []
+        self.widget = self._make()
+        lay.addWidget(self.widget, 1)
+        self.extra = QLabel()                    # e.g. „Prema merama: viši nego širi (AP/T = 1,2)”
+        self.extra.setObjectName("hint")
+        self.extra.hide()
+        self.comment = QLineEdit(placeholderText="komentar…")
+        self.comment.setFixedWidth(COMMENT_W)
+        self.comment.setToolTip(f"Komentar uz „{field.label}” (ide u izveštaj u zagradi)")
+        self.comment.textEdited.connect(lambda _t: self.changed.emit())
+        lay.addWidget(self.comment, 0, Qt.AlignTop)
+
+    def _make(self) -> QWidget:
+        f = self.field
+        if f.kind in ("radio", "check"):
+            box = QWidget()
+            v = QVBoxLayout(box)
+            v.setContentsMargins(0, 0, 0, 0)
+            w = Choices(f)
+            w.changed.connect(self.changed)
+            self.choices = w
+            v.addWidget(w)
+            return box
+        w = QWidget()
+        lay = QHBoxLayout(w)
+        lay.setContentsMargins(0, 0, 0, 0)
+        if f.kind == "combo":
+            c = QComboBox()
+            c.addItem(CHOOSE, "")
+            for o in f.options:
+                c.addItem(o.label, o.id)
+            c.setMinimumWidth(300)
+            c.currentIndexChanged.connect(lambda _i: self.changed.emit())
+            self.edits = [c]
+            lay.addWidget(c)
+            lay.addStretch(1)
+        elif f.kind == "text":
+            e = QLineEdit()
+            e.textEdited.connect(lambda _t: self.changed.emit())
+            self.edits = [e]
+            lay.addWidget(e)
+        elif f.kind in ("mm", "mm3"):
+            for i in range(1 if f.kind == "mm" else 3):
+                e = QLineEdit(placeholderText="mm")
+                e.setValidator(QDoubleValidator(0, 999, 1))
+                e.setFixedWidth(64)
+                e.textEdited.connect(lambda _t: self.changed.emit())
+                self.edits.append(e)
+                lay.addWidget(e)
+                if f.kind == "mm3" and i < 2:
+                    lay.addWidget(QLabel("×"))
+            lay.addWidget(QLabel("mm"))
+            lay.addStretch(1)
+        elif f.kind == "num":
+            e = QLineEdit(placeholderText="god.")
+            e.setValidator(QRegularExpressionValidator(QRegularExpression(r"\d{0,3}")))
+            e.setFixedWidth(64)
+            e.textEdited.connect(lambda _t: self.changed.emit())
+            self.edits = [e]
+            lay.addWidget(e)
+            lay.addStretch(1)
+        return w
+
+    def add_extra(self):
+        self.widget.layout().addWidget(self.extra)
+
+    def value(self):
+        k = self.field.kind
+        if k in ("radio", "check"):
+            return self.choices.value()
+        if k == "combo":
+            return self.edits[0].currentData() or ""
+        if k == "mm3":
+            vals = [e.text().strip().replace(",", ".") for e in self.edits]
+            return vals if any(vals) else []
+        return self.edits[0].text().strip().replace(",", ".") if k == "mm" else self.edits[0].text().strip()
+
+    def set_value(self, v):
+        k = self.field.kind
+        for e in self.edits:
+            e.blockSignals(True)
+        try:
+            if k in ("radio", "check"):
+                self.choices.set_value(v)
+            elif k == "combo":
+                c = self.edits[0]
+                c.setCurrentIndex(max(0, c.findData(v or "")))
+            elif k == "mm3":
+                vals = list(v or []) + ["", "", ""]
+                for e, x in zip(self.edits, vals):
+                    e.setText(str(x))
+            else:
+                self.edits[0].setText("" if v is None else str(v))
+        finally:
+            for e in self.edits:
+                e.blockSignals(False)
+
+    def set_comment(self, text):
+        self.comment.setText(text or "")
+
+    def set_missing(self, on: bool):
+        if bool(self.property("missing")) != on:
+            self.setProperty("missing", on)
+            self.style().unpolish(self)
+            self.style().polish(self)
+
+
+def _sub(text: str) -> QLabel:
+    lab = QLabel(text)
+    lab.setObjectName("subHeader")
+    return lab
+
+
+def _collect_rows(rows: dict) -> tuple[dict, dict]:
+    vals, coms = {}, {}
+    for k, row in rows.items():
+        val = row.value()
+        if val not in ("", [], None):
+            vals[k] = val
+        if row.comment.text().strip():
+            coms[k] = row.comment.text().strip()
+    return vals, coms
+
+
+class _ClickLabel(QLabel):
+    def __init__(self, text, box: QCheckBox):
+        super().__init__(text)
+        self.box = box
+
+    def mousePressEvent(self, e):
+        if self.box.isEnabled() and e.button() == Qt.LeftButton:
+            self.box.toggle()
+        super().mousePressEvent(e)
+
+
+def rec_line(text: str) -> tuple[QWidget, QCheckBox]:
+    """A recommendation sentence to tick: a check box with a wrapping label (a long line must not widen the form;
+    a QCheckBox never wraps). A click on the text ticks too."""
+    w = QWidget()
+    lay = QHBoxLayout(w)
+    lay.setContentsMargins(0, 0, 0, 0)
+    lay.setSpacing(6)
+    b = QCheckBox()
+    b.setAccessibleName(text)
+    b.setToolTip(text)
+    lab = _ClickLabel(text, b)
+    lab.setWordWrap(True)
+    lab.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
+    lay.addWidget(b, 0, Qt.AlignTop)
+    lay.addWidget(lab, 1)
+    b.label = lab
+    return w, b
+
+
+# ------------------------------------------------------------------------------------------------ one nodule
+class NoduleCard(QGroupBox):
+    """One nodule: place and size, the five scored features (one set of ticks for both systems), what is not scored,
+    the live ACR sum and EU category, the doctor's categories (changed only with a reason) and the recommendation
+    lines to tick (the printed system's lines pre-ticked)."""
+    changed = Signal()
+    remove = Signal(object)
+
+    def __init__(self, nodule: dict, parent=None):
+        super().__init__(parent)
+        self.nodule = nodule
+        self.report: dict = {}
+        self.rows: dict[str, FieldRow] = {}
+        self.rec_boxes: list[QCheckBox] = []
+        self._filling = False
+        v = QVBoxLayout(self)
+        head = QHBoxLayout()
+        self.toggle = QToolButton(text="▾")
+        self.toggle.setAutoRaise(True)
+        self.toggle.setToolTip("Sklopi / otvori čvor")
+        self.toggle.clicked.connect(lambda: self.set_open(not self.body.isVisible()))
+        head.addWidget(self.toggle)
+        self.eu_badge, self.acr_badge = _badge(EU_BADGE), _badge(ACR_BADGE)
+        head.addWidget(self.eu_badge)
+        head.addWidget(self.acr_badge)
+        self.summary = QLabel()
+        self.summary.setObjectName("hint")
+        head.addWidget(self.summary, 1)
+        b = QPushButton("Ukloni")
+        b.setObjectName("labSmall")
+        b.setToolTip("Ukloni ovaj čvor iz nalaza")
+        b.clicked.connect(lambda _c=False: self.remove.emit(self))
+        head.addWidget(b)
+        v.addLayout(head)
+        self.body = QWidget()
+        bl = QVBoxLayout(self.body)
+        bl.setContentsMargins(0, 0, 0, 0)
+        bl.setSpacing(2)
+        vals, coms = nodule.setdefault("values", {}), nodule.setdefault("comments", {})
+        for title, fields in (("Lokalizacija i veličina", T.NODULE_PLACE), ("Bodovana obeležja", T.SCORED),
+                              ("Ostalo", T.NODULE_OTHER)):
+            bl.addWidget(_sub(title))
+            for f in fields:
+                row = FieldRow(f)
+                row.set_value(vals.get(f.key))
+                row.set_comment(coms.get(f.key))
+                row.changed.connect(self._row_changed)
+                self.rows[f.key] = row
+                bl.addWidget(row)
+        self.rows["shape"].add_extra()
+        bl.addWidget(_sub("Kategorija"))
+        self.acr_line = QLabel()
+        self.acr_line.setWordWrap(True)
+        self.eu_line = QLabel()
+        self.eu_line.setWordWrap(True)
+        bl.addWidget(self.eu_line)
+        bl.addWidget(self.acr_line)
+        g = QGridLayout()
+        g.addWidget(QLabel("EU-TIRADS (lekar):"), 0, 0)
+        self.eu_pick = QComboBox()
+        self.eu_pick.addItem("kao izračunato", None)
+        for k in (2, 3, 4, 5):
+            self.eu_pick.addItem(T.eu_text(k), k)
+        self.eu_pick.currentIndexChanged.connect(self._pick_changed)
+        g.addWidget(self.eu_pick, 0, 1)
+        self.eu_reason = QLineEdit(placeholderText="razlog promene izračunate kategorije")
+        self.eu_reason.textEdited.connect(lambda _t: self._pick_changed())
+        g.addWidget(self.eu_reason, 0, 2)
+        g.addWidget(QLabel("ACR TI-RADS (lekar):"), 1, 0)
+        self.acr_pick = QComboBox()
+        self.acr_pick.addItem("kao izračunato", None)
+        for k in (1, 2, 3, 4, 5):
+            self.acr_pick.addItem(T.acr_text(k), k)
+        self.acr_pick.currentIndexChanged.connect(self._pick_changed)
+        g.addWidget(self.acr_pick, 1, 1)
+        self.acr_reason = QLineEdit(placeholderText="razlog promene izračunatog nivoa")
+        self.acr_reason.textEdited.connect(lambda _t: self._pick_changed())
+        g.addWidget(self.acr_reason, 1, 2)
+        g.setColumnStretch(2, 1)
+        bl.addLayout(g)
+        bl.addWidget(_sub("Preporuka (štiklirane rečenice idu u nalaz)"))
+        self.differs = QLabel()
+        self.differs.setObjectName("banner")
+        self.differs.setWordWrap(True)
+        self.differs.hide()
+        bl.addWidget(self.differs)
+        self.rec_box = QVBoxLayout()
+        self.rec_box.setSpacing(1)
+        bl.addLayout(self.rec_box)
+        orow = QHBoxLayout()
+        orow.addWidget(QLabel("Druga preporuka:"))
+        self.rec_other = QLineEdit()
+        self.rec_other.textEdited.connect(lambda _t: self._rec_changed())
+        orow.addWidget(self.rec_other, 1)
+        bl.addLayout(orow)
+        v.addWidget(self.body)
+        self._load_picks()
+
+    # ---------------------------------------------------------------- state
+    def _load_picks(self):
+        f = self.nodule
+        for combo, key in ((self.eu_pick, "final_eu"), (self.acr_pick, "final_acr")):
+            combo.blockSignals(True)
+            combo.setCurrentIndex(max(0, combo.findData(f.get(key))))
+            combo.blockSignals(False)
+        self.eu_reason.setText(f.get("eu_reason") or "")
+        self.acr_reason.setText(f.get("acr_reason") or "")
+
+    def _row_changed(self):
+        self.collect()
+        self.changed.emit()
+
+    def _pick_changed(self, *_a):
+        self.nodule["final_eu"] = self.eu_pick.currentData()
+        self.nodule["final_acr"] = self.acr_pick.currentData()
+        self.nodule["eu_reason"] = self.eu_reason.text().strip()
+        self.nodule["acr_reason"] = self.acr_reason.text().strip()
+        self.changed.emit()
+
+    def _rec_changed(self):
+        if self._filling:
+            return
+        self.nodule["rec_auto"] = False
+        self.nodule["rec"] = [b.property("line") for b in self.rec_boxes if b.isChecked()] + (
+            [self.rec_other.text().strip()] if self.rec_other.text().strip() else [])
+        self.changed.emit()
+
+    def collect(self) -> dict:
+        self.nodule["values"], self.nodule["comments"] = _collect_rows(self.rows)
+        return self.nodule
+
+    # ---------------------------------------------------------------- the live part
+    def refresh(self, report: dict, ev: dict, child: bool):
+        """Badges, the ACR sum and EU line, the taller-than-wide suggestion, the recommendation lines."""
+        self.report = report
+        f, v = self.nodule, self.nodule.get("values") or {}
+        self.setTitle(f"Čvor {f.get('n')}")
+        set_badge(self.eu_badge, EU_BADGE, ev.get("eu"))
+        set_badge(self.acr_badge, ACR_BADGE, ev.get("acr"))
+        self.summary.setText(", ".join(x for x in (T.place_text(v), T.size_text(v.get("size_mm"))) if x))
+        self.eu_line.setText(T.eu_line(v) + ("" if T.uses(report, "eu") else "  (ne štampa se)"))
+        self.acr_line.setText(T.acr_sum_text(v) + ("" if T.uses(report, "acr") else "  (prikaz, ne štampa se)"))
+        sug = ev.get("taller")
+        if sug is not None and sug[0] and v.get("shape") != "taller":
+            self.rows["shape"].extra.setText(f"Prema merama: viši nego širi (AP/T = {T._num(sug[1])}) – potvrdite oblik.")
+            self.rows["shape"].extra.show()
+        else:
+            self.rows["shape"].extra.hide()
+        if ev.get("fna_differs"):
+            self.differs.setText("Sistemi se razlikuju oko punkcije. Na ekranu su obe preporuke; štiklirajte konačnu "
+                                 "preporuku – štampa se samo ona.")
+            self.differs.show()
+        else:
+            self.differs.hide()
+        self._fill_recs(report, ev, child)
+
+    def _offered(self, ev: dict, child: bool) -> list[tuple[str, str]]:
+        """(line as stored, line as shown) of every recommendation the doctor may tick."""
+        out = []
+        for name, recs in (("EU-TIRADS", ev.get("rec_eu") or []), ("ACR TI-RADS", ev.get("rec_acr") or [])):
+            for kind, text in recs:
+                if kind != T.NOTE or "mikrokarcinom" in text:
+                    out.append((f"{name}: {text}", f"{name}: {text}"))
+                else:
+                    out.append((None, f"{name}: {text}"))              # a note: shown, not ticked
+        return out
+
+    def _fill_recs(self, report: dict, ev: dict, child: bool):
+        f = self.nodule
+        offered = self._offered(ev, child)
+        if f.get("rec_auto", True) and not child:
+            f["rec"] = T.default_rec(report, f.get("n"))
+        chosen = list(f.get("rec") or [])
+        lines = [x for x, _s in offered if x]
+        key = (tuple(s for _x, s in offered), tuple(chosen))
+        if getattr(self, "_rec_key", None) == key:
+            return
+        self._rec_key = key
+        self._filling = True
+        try:
+            while self.rec_box.count():
+                old = self.rec_box.takeAt(0).widget()
+                if old is not None:
+                    old.hide()                         # not drawn at its old place until Qt deletes it
+                    old.setParent(None)
+                    old.deleteLater()
+            self.rec_boxes = []
+            for line, shown in offered:
+                if line is None:
+                    lab = QLabel(shown)
+                    lab.setObjectName("hint")
+                    lab.setWordWrap(True)
+                    lab.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
+                    self.rec_box.addWidget(lab)
+                    continue
+                row, b = rec_line(shown)
+                b.setProperty("line", line)
+                b.setChecked(line in chosen)
+                b.toggled.connect(lambda _on: self._rec_changed())
+                self.rec_boxes.append(b)
+                self.rec_box.addWidget(row)
+            other = [x for x in chosen if x not in lines]
+            self.rec_other.setText(other[0] if other else "")
+        finally:
+            self._filling = False
+
+    def set_open(self, on: bool):
+        self.body.setVisible(on)
+        self.toggle.setText("▾" if on else "▸")
+
+    def set_values(self, **values):
+        for k, val in values.items():
+            if k in self.rows:
+                self.rows[k].set_value(val)
+        self.collect()
+        self.changed.emit()
+
+    def set_missing(self, keys: set[str]):
+        for k, row in self.rows.items():
+            row.set_missing(k in keys)
+        for w, k in ((self.eu_pick, "final_eu"), (self.acr_pick, "final_acr"), (self.eu_reason, "eu_reason"),
+                     (self.acr_reason, "acr_reason")):
+            theme.set_tone(w, "alarm" if k in keys else None)
+
+
+# ------------------------------------------------------------------------------------------------ the form
+class ReportForm(QWidget):
+    changed = Signal()
+    selected = Signal(int)
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.rows: dict[str, FieldRow] = {}
+        self.cards: list[NoduleCard] = []
+        v = QVBoxLayout(self)
+        v.setSpacing(10)
+        for key, title, fields in T.SECTIONS[:4]:
+            v.addWidget(self._group(title, fields))
+        nb = QGroupBox("5. Čvorovi")
+        nl = QVBoxLayout(nb)
+        self.cards_box = QVBoxLayout()
+        nl.addLayout(self.cards_box)
+        row = QHBoxLayout()
+        self.add_btn = QPushButton("+ Dodaj čvor")
+        self.add_btn.clicked.connect(lambda: self.add_nodule())
+        self.no_nodules = QCheckBox("Bez čvorova")
+        self.no_nodules.toggled.connect(self._no_nodules)
+        for w in (self.add_btn, self.no_nodules):
+            row.addWidget(w)
+        row.addStretch(1)
+        nl.addLayout(row)
+        self.nodules_group = nb
+        v.addWidget(nb)
+        for key, title, fields in T.SECTIONS[4:]:
+            v.addWidget(self._group("6. Zaključak" if key == "conclusion" else title, fields))  # lymph nodes: NM-2c
+        v.addStretch(1)
+
+    def _group(self, title, fields) -> QGroupBox:
+        g = QGroupBox(title)
+        lay = QVBoxLayout(g)
+        lay.setSpacing(2)
+        for f in fields:
+            row = FieldRow(f)
+            row.changed.connect(self.changed)
+            self.rows[f.key] = row
+            lay.addWidget(row)
+        return g
+
+    def _no_nodules(self, on: bool):
+        if on and self.cards:
+            self.no_nodules.blockSignals(True)
+            self.no_nodules.setChecked(False)
+            self.no_nodules.blockSignals(False)
+            QMessageBox.information(self, "Čvorovi", "Nalaz ima čvorove: prvo ih uklonite.")
+            return
+        self.changed.emit()
+
+    # ---------------------------------------------------------------- nodules
+    def _card(self, nodule: dict) -> NoduleCard:
+        card = NoduleCard(nodule)
+        card.changed.connect(self.changed)
+        card.remove.connect(self.remove_nodule)
+        self.cards.append(card)
+        self.cards_box.addWidget(card)
+        return card
+
+    def add_nodule(self, values: dict | None = None) -> NoduleCard:
+        if self.no_nodules.isChecked():
+            self.no_nodules.setChecked(False)
+        f = T.new_nodule(len(self.cards) + 1)
+        f["values"] = dict(values or {})
+        for c in self.cards:
+            c.set_open(False)
+        card = self._card(f)
+        self.changed.emit()
+        self.selected.emit(f["n"])
+        return card
+
+    def remove_nodule(self, card: NoduleCard):
+        if QMessageBox.question(self, "Ukloni čvor", f"Ukloniti čvor {card.nodule['n']} iz nalaza?") != QMessageBox.Yes:
+            return
+        self.cards.remove(card)
+        card.setParent(None)
+        card.deleteLater()
+        T.renumber([c.nodule for c in self.cards])
+        self.changed.emit()
+
+    def card(self, n: int | None) -> NoduleCard | None:
+        return next((c for c in self.cards if c.nodule.get("n") == n), None)
+
+    def set_nodules(self, nodules: list[dict]):
+        for card in self.cards:
+            card.setParent(None)
+            card.deleteLater()
+        self.cards = []
+        for f in T.renumber([dict(x) for x in nodules]):
+            self._card(f).set_open(len(nodules) <= 2)
+
+    # ---------------------------------------------------------------- load / collect
+    def load(self, report: dict):
+        a, c = report.get("answers") or {}, report.get("comments") or {}
+        for k, row in self.rows.items():
+            row.set_value(a.get(k))
+            row.set_comment(c.get(k))
+        self.set_nodules(report.get("nodules") or [])
+        self.no_nodules.blockSignals(True)
+        self.no_nodules.setChecked(bool(report.get("no_nodules")) and not self.cards)
+        self.no_nodules.blockSignals(False)
+
+    def collect(self, report: dict) -> dict:
+        report["answers"], report["comments"] = _collect_rows(self.rows)
+        report["nodules"] = [c.collect() for c in self.cards]
+        report["no_nodules"] = self.no_nodules.isChecked() and not self.cards
+        return report
+
+    def refresh(self, report: dict):
+        ev = T.evaluate(report)
+        child = ev.get("child")
+        for c in self.cards:
+            c.refresh(report, ev.get(c.nodule.get("n")) or {}, bool(child))
+
+    def set_read_only(self, ro: bool):
+        for w in self.findChildren(QWidget):
+            if isinstance(w, (QLineEdit, QComboBox, QCheckBox, QRadioButton, QPushButton)):
+                w.setEnabled(not ro)
+        for c in self.cards:
+            c.toggle.setEnabled(True)
+
+    def mark_missing(self, keys: set[str]):
+        for k, row in self.rows.items():
+            row.set_missing(k in keys)
+        for c in self.cards:
+            n = c.nodule.get("n")
+            c.set_missing({k.split(".", 1)[1] for k in keys if k.startswith(f"n{n}.")})
+
+
+# ------------------------------------------------------------------------------------------------ the window
+class _Activity(QObject):
+    def __init__(self, window):
+        super().__init__(window)
+        self.window = window
+
+    def eventFilter(self, obj, ev):
+        if ev.type() in (QEvent.KeyPress, QEvent.MouseButtonPress, QEvent.Wheel):
+            self.window.last_activity = datetime.now()
+        return False
+
+
+class ThyroidWindow(QMainWindow):
+    def __init__(self, db, user: User | None, standalone: bool = True, parent=None, backups=None):
+        super().__init__(parent)
+        if parent is not None:
+            self.setWindowFlag(Qt.Window, True)
+        self.db, self.user, self.standalone, self.backups = db, user, standalone, backups
+        self.store = T.NmStore(db.conn)
+        self.report: dict = T.blank()
+        self.form: ReportForm | None = None
+        self.dirty = False
+        self.selected: int | None = None
+        self._loading = False
+        self._locked = False
+        self._stamp = None
+        self.last_activity = datetime.now()
+        self.setWindowTitle(f"BRPIS – {TITLE}")
+        self.resize(1700, 980)
+        self._build_toolbar()
+        self._build_ui()
+        self.refresh_list()
+        self.new_exam(ask=False)
+        self._list_timer = QTimer(self, interval=LIST_REFRESH_MS)
+        self._list_timer.timeout.connect(self._tick)
+        self._list_timer.start()
+        if standalone:
+            from . import live as live_ui
+            self._live = live_ui.shared(db)
+            self._live.set_user(user)
+        if standalone and user is not None:
+            self._activity = _Activity(self)
+            QApplication.instance().installEventFilter(self._activity)
+            self._idle = QTimer(self, interval=30_000)
+            self._idle.timeout.connect(self._check_idle)
+            self._idle.start()
+
+    # ---------------------------------------------------------------- building
+    def _build_toolbar(self):
+        tb = QToolBar(TITLE)
+        tb.setMovable(False)
+        tb.setToolButtonStyle(Qt.ToolButtonTextOnly)
+        self.addToolBar(tb)
+        title = QLabel(f" {TITLE} ")
+        title.setObjectName("itemTitle")
+        tb.addWidget(title)
+        tb.addSeparator()
+
+        def act(text, slot, shortcut=None, tip=""):
+            a = QAction(text, self)
+            a.triggered.connect(slot)
+            if shortcut:
+                a.setShortcut(QKeySequence(shortcut))
+            a.setToolTip(tip or (f"{text} ({shortcut})" if shortcut else text))
+            tb.addAction(a)
+            return a
+        self.a_new = act("Novi pregled", lambda: self.new_exam(), "Ctrl+N")
+        self.a_save = act("Sačuvaj", lambda: self.save(), "Ctrl+S")
+        self.a_final = act("Finalizuj", self.finalize, "Ctrl+Shift+F",
+                           tip="Potpisuje nalaz (traži se vaša BRPIS lozinka); potpisuje specijalista, "
+                               "specijalizant piše nacrt")
+        self.a_reopen = act("Izmeni nalaz", self.reopen,
+                            tip=f"Potpisan nalaz menja lekar koji ga je potpisao (do {T.REOPEN_DAYS} dana) ili "
+                                "administrator, uz razlog")
+        tb.addSeparator()
+        self.a_copy = act("Kopiraj nalaz", self.copy_report, "Ctrl+Shift+C")
+        spacer = QWidget()
+        spacer.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
+        tb.addWidget(spacer)
+        if self.user is not None and self.standalone:
+            umenu = QMenu(self)
+            umenu.addAction("Promeni lozinku…", self.change_password)
+            umenu.addAction("Zaključaj (Ctrl+L)", self.lock, QKeySequence("Ctrl+L"))
+            theme.add_menu(umenu, lambda: self.user)
+            umenu.addSeparator()
+            umenu.addAction(f"BRPIS {__version__} – Patološki informacioni sistem").setEnabled(False)
+            ubtn = QToolButton(text=f"{self.user.display} · {self.user.role_label} ▾")
+            ubtn.setMenu(umenu)
+            ubtn.setPopupMode(QToolButton.InstantPopup)
+            tb.addWidget(ubtn)
+        self.toolbar = tb
+
+    def _build_ui(self):
+        split = QSplitter()
+        left = QWidget()
+        lv = QVBoxLayout(left)
+        lv.setContentsMargins(0, 0, 0, 0)
+        lt = QLabel("Pregledi")
+        lt.setObjectName("itemTitle")
+        lv.addWidget(lt)
+        self.search = QLineEdit(placeholderText="Traži: ID pacijenta…")
+        self.search.setClearButtonEnabled(True)
+        self.search.textChanged.connect(lambda _t: self.refresh_list())
+        lv.addWidget(self.search)
+        self.list = QListWidget()
+        self.list.itemActivated.connect(self._list_open)
+        self.list.itemClicked.connect(self._list_open)
+        lv.addWidget(self.list, 1)
+        left.setMaximumWidth(260)
+        split.addWidget(left)
+        mid = QWidget()
+        mv = QVBoxLayout(mid)
+        mv.setContentsMargins(0, 0, 0, 0)
+        mv.addWidget(self._build_header())
+        self.scroll = QScrollArea()
+        self.scroll.setWidgetResizable(True)
+        mv.addWidget(self.scroll, 1)
+        split.addWidget(mid)
+        self.tabs = QTabWidget()
+        self.text = QPlainTextEdit(readOnly=True)
+        self.text.setFont(QFont("Consolas", 9))
+        self.tabs.addTab(self.text, "Nalaz")
+        self.missing_list = QListWidget()
+        self.missing_list.itemActivated.connect(self._missing_clicked)
+        self.missing_list.itemClicked.connect(self._missing_clicked)
+        self.tabs.addTab(self.missing_list, "Nedostaje")
+        self.tabs.setMaximumWidth(560)
+        split.addWidget(self.tabs)
+        split.setSizes([220, 1060, 500])
+        split.setStretchFactor(1, 1)
+        self.setCentralWidget(split)
+        self.status_label = QLabel()
+        self.statusBar().addWidget(self.status_label, 1)
+        self.form = ReportForm()
+        self.form.changed.connect(self._changed)
+        self.form.selected.connect(self.select_nodule)
+        self.scroll.setWidget(self.form)
+
+    def _build_header(self) -> QWidget:
+        w = QWidget()
+        g = QGridLayout(w)
+        g.addWidget(QLabel("ID pacijenta:"), 0, 0)
+        self.f_patient = QLineEdit(placeholderText="1–999999")
+        self.f_patient.setValidator(QRegularExpressionValidator(QRegularExpression(r"\d{0,6}")))
+        self.f_patient.setToolTip(T.PATIENT_ID_RULE)
+        self.f_patient.textEdited.connect(lambda _t: self._changed())
+        g.addWidget(self.f_patient, 0, 1)
+        g.addWidget(QLabel("Datum pregleda:"), 0, 2)
+        self.f_date = QDateEdit(QDate.currentDate())
+        self.f_date.setCalendarPopup(True)
+        self.f_date.setDisplayFormat("dd.MM.yyyy.")
+        self.f_date.dateChanged.connect(lambda _d: self._changed())
+        g.addWidget(self.f_date, 0, 3)
+        g.addWidget(QLabel("Lekar:"), 1, 0)
+        self.f_doctor = QComboBox()
+        self.f_doctor.currentIndexChanged.connect(lambda _i: self._changed())
+        g.addWidget(self.f_doctor, 1, 1)
+        g.addWidget(QLabel("Sistem u nalazu:"), 1, 2)
+        self.f_systems = QComboBox()
+        for k, label in T.SYSTEMS.items():
+            self.f_systems.addItem(label, k)
+        self.f_systems.setToolTip("Šta se štampa. Oba sistema se uvek računaju i prikazuju na ekranu; odeljenje "
+                                  "izveštava EU-TIRADS.")
+        self.f_systems.currentIndexChanged.connect(lambda _i: self._changed())
+        g.addWidget(self.f_systems, 1, 3)
+        g.setColumnStretch(1, 1)
+        g.setColumnStretch(3, 1)
+        self.state_banner = QLabel()
+        self.state_banner.setObjectName("banner")
+        self.state_banner.setWordWrap(True)
+        self.state_banner.hide()
+        g.addWidget(self.state_banner, 2, 0, 1, 4)
+        return w
+
+    # ---------------------------------------------------------------- the list
+    def _names(self) -> dict:
+        try:
+            return {u.username: u.display for u in self.db.users.all()}
+        except storage.Errors:
+            return {}
+
+    def refresh_list(self):
+        try:
+            rows = self.store.list(self.search.text())
+            self._stamp = self.store.stamp()
+        except storage.Errors:
+            self.status_label.setText("Baza trenutno nije dostupna – spisak pregleda se ne osvežava.")
+            return
+        current = self.report.get("id")
+        self.list.blockSignals(True)
+        self.list.clear()
+        for r in rows:
+            cats = " · ".join(x for x in (f"EU {r['eu_max']}" if r.get("eu_max") else "",
+                                          f"TR{r['acr_max']}" if r.get("acr_max") else "") if x) or "—"
+            it = QListWidgetItem(f"{r['patient_id']} · {T.date_label(r['exam_date'])}\n{cats} · "
+                                 f"{STATUS.get(r['status'], r['status'])}")
+            it.setData(Qt.UserRole, r["id"])
+            if r["status"] != "final":
+                theme.set_item_tone(it, "info")
+            self.list.addItem(it)
+            if r["id"] == current:
+                self.list.setCurrentItem(it)
+        if not rows:
+            it = QListWidgetItem("Nema pregleda." if not self.search.text() else "Nema pregleda za ovaj ID.")
+            it.setFlags(Qt.NoItemFlags)
+            self.list.addItem(it)
+        self.list.blockSignals(False)
+
+    def _tick(self):
+        if QApplication.activeModalWidget() is not None:
+            return
+        self._check_account()
+        try:
+            stamp = self.store.stamp()
+        except storage.Errors:
+            return
+        if stamp != self._stamp:
+            self.refresh_list()
+
+    def _list_open(self, item):
+        rid = item.data(Qt.UserRole)
+        if rid is None or rid == self.report.get("id"):
+            return
+        if self._confirm_discard():
+            self.open_report(rid)
+        else:
+            self.refresh_list()
+
+    # ---------------------------------------------------------------- one report
+    def _doctors(self) -> list[User]:
+        try:
+            return [u for u in self.db.users.all() if u.active and u.role in ("nuclear", "resident")
+                    and (u.role == "nuclear" or u.username == getattr(self.user, "username", None))]
+        except storage.Errors:
+            return []
+
+    def _fill_doctors(self, username: str | None):
+        self.f_doctor.blockSignals(True)
+        self.f_doctor.clear()
+        for u in self._doctors():
+            self.f_doctor.addItem(u.display, u.username)
+        if username and self.f_doctor.findData(username) < 0:
+            self.f_doctor.addItem(self._names().get(username, username), username)
+        if self.f_doctor.count() == 0:
+            self.f_doctor.addItem("—", "")
+        self.f_doctor.setCurrentIndex(max(0, self.f_doctor.findData(username or "")))
+        self.f_doctor.blockSignals(False)
+
+    def new_exam(self, ask: bool = True):
+        if ask and not self._confirm_discard():
+            return
+        me = self.user.username if self.user is not None and self.user.can(T.PERM_EDIT) \
+            and self.user.role != "admin" else ""
+        self.load(T.blank("", date.today().isoformat(), me))
+        self.f_patient.setFocus()
+
+    def open_report(self, report_id: int):
+        try:
+            r = self.store.get(report_id)
+        except storage.Errors:
+            QMessageBox.information(self, TITLE, DB_AWAY)
+            return
+        if r is None:
+            QMessageBox.information(self, TITLE, "Nalaz više ne postoji.")
+            self.refresh_list()
+            return
+        self.load(r)
+
+    def load(self, report: dict):
+        self._loading = True
+        try:
+            self.report = report
+            self.f_patient.setText(report.get("patient_id") or "")
+            try:
+                d = date.fromisoformat(report.get("exam_date") or "")
+                self.f_date.setDate(QDate(d.year, d.month, d.day))
+            except ValueError:
+                self.f_date.setDate(QDate.currentDate())
+            self._fill_doctors(report.get("doctor"))
+            self.f_systems.setCurrentIndex(max(0, self.f_systems.findData(report.get("systems") or T.DEFAULT_SYSTEMS)))
+            self.form.load(report)
+            self.selected = (report.get("nodules") or [{}])[0].get("n")
+        finally:
+            self._loading = False
+        self.dirty = False
+        self._apply_status()
+        self._refresh()
+        self.refresh_list()
+
+    def collect(self) -> dict:
+        r = self.report
+        r["patient_id"] = self.f_patient.text().strip()
+        d = self.f_date.date()
+        r["exam_date"] = date(d.year(), d.month(), d.day()).isoformat()
+        r["doctor"] = self.f_doctor.currentData() or ""
+        r["systems"] = self.f_systems.currentData() or T.DEFAULT_SYSTEMS
+        self.form.collect(r)
+        return r
+
+    def _changed(self):
+        if self._loading:
+            return
+        self.dirty = True
+        self._refresh()
+
+    def _refresh(self):
+        """Cards, text, what is missing, the diagrams and the status line – after every change."""
+        r = self.collect()
+        self.form.refresh(r)
+        self.form.collect(r)                         # the recommendation lines pre-ticked just now
+        names = self._names()
+        shown = r.get("report_text") if r.get("status") == "final" and r.get("report_text") else T.report_text(r, names)
+        if self.text.toPlainText() != shown:
+            self.text.setPlainText(shown)
+        gaps = T.missing(r) if r.get("status") != "final" else []
+        self.missing_list.clear()
+        for key, text in gaps:
+            it = QListWidgetItem(text)
+            it.setData(Qt.UserRole, key)
+            self.missing_list.addItem(it)
+        if not gaps:
+            it = QListWidgetItem("Sve obavezno je popunjeno." if r.get("status") != "final" else "Nalaz je potpisan.")
+            it.setFlags(Qt.NoItemFlags)
+            self.missing_list.addItem(it)
+        self.tabs.setTabText(self.tabs.indexOf(self.missing_list), f"Nedostaje ({len(gaps)})" if gaps else "Nedostaje")
+        self.form.mark_missing({k for k, _t in gaps})
+        self.status_label.setText(f"Nedostaje obaveznih elemenata: {len(gaps)}   Status: "
+                                  f"{STATUS.get(r.get('status'), '')}" + ("   (izmene nisu sačuvane)" if self.dirty
+                                                                           else ""))
+
+    def _apply_status(self):
+        r = self.report
+        final = r.get("status") == "final"
+        edit = T.may_edit(self.user) and not self._locked
+        for w in (self.f_patient, self.f_date, self.f_doctor, self.f_systems):
+            w.setEnabled(edit and not final)
+        self.form.set_read_only(final or not edit)
+        self.a_new.setEnabled(edit)
+        self.a_save.setEnabled(edit and not final)
+        self.a_final.setEnabled(edit and not final and T.may_sign(self.user))
+        self.a_final.setVisible(T.may_sign(self.user))
+        self.a_reopen.setVisible(final)
+        self.a_reopen.setEnabled(final and T.may_reopen(self.user, r))
+        if final:
+            when = r.get("finalized_at") or ""
+            try:
+                when = f"{datetime.fromisoformat(when):%d.%m.%Y. %H:%M}"
+            except ValueError:
+                pass
+            self.state_banner.setText(f"Potpisan nalaz ({self._names().get(r.get('finalized_by'), r.get('finalized_by'))}"
+                                      f", {when}) – samo za čitanje.")
+            self.state_banner.show()
+        elif not T.may_sign(self.user) and edit:
+            self.state_banner.setText("Specijalizant piše nacrt; nalaz potpisuje specijalista nuklearne medicine.")
+            self.state_banner.show()
+        else:
+            self.state_banner.hide()
+
+    # ---------------------------------------------------------------- moving in the form
+    def _show_in_form(self, widget, x: int = 0, y: int = 40):
+        """Scroll the form to a widget after the layout has caught up (a card just opened has no geometry yet)."""
+        def go():
+            try:
+                self.scroll.ensureWidgetVisible(widget, x, y)
+            except RuntimeError:                   # the card was removed meanwhile
+                pass
+        if widget is not None:
+            QTimer.singleShot(0, self, go)
+
+    def select_nodule(self, n: int | None):
+        self.selected = n
+        card = self.form.card(n)
+        if card is not None:
+            card.set_open(True)
+            self._show_in_form(card, 0, 40)
+        self._refresh()
+
+    def _missing_clicked(self, item):
+        key = item.data(Qt.UserRole)
+        if not key:
+            return
+        if key[0] == "n" and "." in key:
+            try:
+                n = int(key[1:].split(".", 1)[0])
+            except ValueError:
+                return
+            card = self.form.card(n)
+            if card is not None:
+                card.set_open(True)
+                row = card.rows.get(key.split(".", 1)[1])
+                self._show_in_form(row or card, 0, 60)
+            return
+        row = self.form.rows.get(key)
+        target = row or {"nodules": self.form.nodules_group}.get(key)
+        if target is not None:
+            self._show_in_form(target, 0, 60)
+        if key == "patient_id":
+            self.f_patient.setFocus()
+
+    # ---------------------------------------------------------------- actions
+    def _confirm_discard(self) -> bool:
+        if not self.dirty or self.report.get("status") == "final":
+            return True
+        b = QMessageBox.question(self, TITLE, "Nalaz ima nesačuvane izmene. Sačuvati ih?",
+                                 QMessageBox.Save | QMessageBox.Discard | QMessageBox.Cancel)
+        if b == QMessageBox.Save:
+            return self.save()
+        return b == QMessageBox.Discard
+
+    def save(self, quiet: bool = False) -> bool:
+        if not T.may_edit(self.user) or self._locked or self.report.get("status") == "final":
+            return False
+        r = self.collect()
+        try:
+            stored = self.store.save(r, self.user)
+        except T.ConflictError as e:
+            self._conflict(str(e))
+            return False
+        except T.ThyroidError as e:
+            if not quiet:
+                QMessageBox.warning(self, "Sačuvaj", str(e))
+            return False
+        except storage.Errors:
+            if not quiet:
+                QMessageBox.information(self, "Sačuvaj", DB_AWAY)
+            return False
+        sel = self.selected
+        self.load(stored)
+        if sel:
+            self.select_nodule(sel)
+        self.statusBar().showMessage("Nalaz je sačuvan.", 4000)
+        return True
+
+    def _conflict(self, reason: str):
+        box = QMessageBox(QMessageBox.Warning, "Izmene nisu sačuvane", reason, parent=self)
+        box.setInformativeText("Vaš tekst nalaza možete kopirati i otvoriti aktuelnu verziju.")
+        copy = box.addButton("Kopiraj moj nalaz", QMessageBox.AcceptRole)
+        reload_ = box.addButton("Otvori aktuelnu verziju", QMessageBox.DestructiveRole)
+        box.addButton("Zatvori", QMessageBox.RejectRole)
+        box.exec()
+        if box.clickedButton() is copy:
+            QGuiApplication.clipboard().setText(self.text.toPlainText())
+        elif box.clickedButton() is reload_ and self.report.get("id") is not None:
+            self.dirty = False
+            self.open_report(self.report["id"])
+
+    def finalize(self):
+        if not T.may_sign(self.user) or self.report.get("status") == "final":
+            return
+        r = self.collect()
+        gaps = T.missing(r)
+        if gaps:
+            self.tabs.setCurrentWidget(self.missing_list)
+            QMessageBox.warning(self, "Finalizuj", "Nalaz nije potpun. Nedostaje:\n• "
+                                + "\n• ".join(t for _k, t in gaps[:12]))
+            return
+        if self.user is not None and not confirm_password(self, self.db.users, self.user,
+                                                          "Potpisivanje nalaza ultrazvuka štitaste žlezde"):
+            return
+        try:
+            stored = self.store.finalize(r, self.user, self._names())
+        except T.ConflictError as e:
+            self._conflict(str(e))
+            return
+        except T.ThyroidError as e:
+            QMessageBox.warning(self, "Finalizuj", str(e))
+            return
+        except storage.Errors:
+            QMessageBox.information(self, "Finalizuj", DB_AWAY)
+            return
+        self.load(stored)
+        self.statusBar().showMessage("Nalaz je potpisan.", 5000)
+
+    def reopen(self):
+        r = self.report
+        if r.get("id") is None or not T.may_reopen(self.user, r):
+            return
+        reason, ok = QInputDialog.getText(self, "Izmeni nalaz", "Razlog izmene potpisanog nalaza:")
+        if not ok:
+            return
+        try:
+            self.load(self.store.reopen(r["id"], self.user, reason))
+        except T.ThyroidError as e:
+            QMessageBox.warning(self, "Izmeni nalaz", str(e))
+        except storage.Errors:
+            QMessageBox.information(self, "Izmeni nalaz", DB_AWAY)
+
+    def copy_report(self):
+        QGuiApplication.clipboard().setText(self.text.toPlainText())
+        self.statusBar().showMessage("Nalaz je kopiran u clipboard.", 4000)
+
+    # ---------------------------------------------------------------- who works here
+    def change_password(self):
+        if self.user is not None and ChangePasswordDialog(self.db.users, self.user, self).exec():
+            self.statusBar().showMessage("Lozinka je promenjena.", 4000)
+
+    def _check_idle(self):
+        if not self._locked and (datetime.now() - self.last_activity).total_seconds() > AUTO_LOCK_MINUTES * 60:
+            self.lock()
+
+    def _check_account(self):
+        if not self.standalone or self.user is None or self._locked:
+            return
+        try:
+            now = self.db.users.by_id(self.user.id)
+        except storage.Errors:
+            return
+        if now is None or not now.active or now.role != self.user.role:
+            if self.dirty:
+                self.save(quiet=True)
+            QMessageBox.information(self, TITLE, "Nalog pod kojim je prozor otvoren je isključen ili izmenjen. "
+                                                 "Program se zatvara.")
+            self.dirty = False
+            self.close()
+
+    def lock(self):
+        if self._locked or self.user is None or not self.standalone:
+            return
+        self._locked = True
+        d = LoginDialog(self.db.users, self, "Zaključano", locked_user=self.user)
+        ok = d.exec()
+        self._locked = False
+        self.last_activity = datetime.now()
+        if not ok:
+            if self.dirty:
+                self.save(quiet=True)
+            self.dirty = False
+            self._locked = True
+            self.close()
+
+    def closeEvent(self, e):
+        watcher = getattr(self, "_update_watcher", None)
+        if self.dirty and self.report.get("status") != "final":
+            if watcher is not None and watcher.restarting or self._locked:
+                self.save(quiet=True)
+            elif not self._confirm_discard():
+                e.ignore()
+                return
+        self._list_timer.stop()
+        if getattr(self, "_activity", None) is not None:
+            QApplication.instance().removeEventFilter(self._activity)
+        super().closeEvent(e)
