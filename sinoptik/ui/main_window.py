@@ -47,6 +47,7 @@ from .. import workplace
 from . import update_ui
 from .. import communications as comm
 from . import communications as comm_ui
+from . import et_agreement as et_ui
 
 STATUS_LABEL = {"draft": "nacrt", "final": "finalizovan"}
 
@@ -291,6 +292,7 @@ class MainWindow(QMainWindow):
         smenu.addAction("Položaj koda na A4…", lambda: casecode_ui.show_position_dialog(self))   # v0.42
         smenu.addAction("Veličina oznake za fotografiju…", lambda: casecode_ui.show_tag_module_dialog(self))  # v0.63
         smenu.addAction("Saopštenja nalaza…", lambda: comm_ui.show_admin(self))   # who was told a result (Excel)
+        smenu.addAction("Ex tempore – saglasnost…", lambda: et_ui.show_admin(self))   # 1b: counts, Excel
         self.a_photo_duty = smenu.addAction("Obavezno dodeljivanje fotografija (Makroskop i Makroskopija)")
         self.a_photo_duty.setCheckable(True)
         self.a_photo_duty.setToolTip("Tehničar na Makroskopu i ko radi na računaru za makroskopiju moraju svaku "
@@ -468,6 +470,7 @@ class MainWindow(QMainWindow):
         self.l_links.setWordWrap(True)
         self.l_links.hide()
         meta.addRow("", self.l_links)
+        et_ui.build(self, row1, meta)                  # 1b: „Bez daljeg materijala”, the line of the agreement
         meta.addRow("ID pacijenta:", self.f_pid)
         self.f_view = QComboBox()
         self.f_view.addItem("Ceo protokol", "all")
@@ -1116,6 +1119,7 @@ class MainWindow(QMainWindow):
         self._update_title()
         self.refresh_ihc()                         # v0.49: rows open only while the report can be changed
         comm_ui.refresh(self)                      # „Saopšteno”: flag, action and tab of the case
+        et_ui.refresh(self)                        # 1b: ex tempore versus the final diagnosis
 
     def _update_title(self):
         name = self.f_case.text().strip() or "novi slučaj"
@@ -1608,6 +1612,8 @@ class MainWindow(QMainWindow):
                 return
         if (self.user is None or self.can("finalize")) and not comm_ui.sign_reminder(self):
             return                                   # a flagged case with no record: reminds, never blocks
+        if (self.user is None or self.can("finalize")) and not et_ui.sign_check(self):
+            return                                   # 1b: the agreement of the ex tempore, a required choice
         if self.user is not None:
             if not self.can("finalize"):
                 QMessageBox.information(self, "Finalizacija", "Izveštaj finalizuje (potpisuje) patolog.")
@@ -1624,6 +1630,7 @@ class MainWindow(QMainWindow):
         if self.save("final"):
             self.copy_report(silent=True)
             self.statusBar().showMessage("Finalizovano i potpisano. Izveštaj je kopiran u clipboard.", 5000)
+            et_ui.after_signed(self)                 # 1b: the agreement judged before the signature
             comm_ui.after_signed(self, was_frozen)   # ex tempore: offer the record of who was told
 
     def apply_suggestions(self):

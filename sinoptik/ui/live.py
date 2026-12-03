@@ -306,6 +306,8 @@ def on_changed(win, areas: set[str]) -> None:
                 from . import communications as comm_ui
                 if comm_ui.refresh(win) and win.case_id is not None:
                     win.update_preview()
+                from . import et_agreement as et_ui    # 1b: the agreement judged on another PC
+                et_ui.refresh(win)
         if areas & {live.LAB, live.IHC} and getattr(win, "lab_panel", None) is not None:
             win.lab_panel.reload()                 # reads again only when the register changed
             win.refresh_ihc()
