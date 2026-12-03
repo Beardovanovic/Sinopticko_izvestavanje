@@ -9,7 +9,10 @@ Administrator's board then show it red and on top.
 
 B1 (Bojan, 2 Dec 2026: breast biopsies from radiology only on the CAP breast biopsy protocols): every order line says
 whether it is linked to a case, and „Poveži sa ovim slučajem ▾” links an order to the case open in the window
-(order_links; the case's protocol must be one the order allows)."""
+(order_links; the case's protocol must be one the order allows).
+
+B2: „Novi slučaj po uputnici ▾” starts a new case from an order not linked yet – the patient ID and the suggested
+protocol are filled in and the order is linked at the first save (MainWindow.open_from_order)."""
 from __future__ import annotations
 
 from PySide6.QtCore import Qt, Signal
@@ -70,6 +73,7 @@ class RadiologyPanel(QWidget):
     """set_patient(pid) shows the signed reports of that patient; count tells the tab title."""
     counted = Signal(int)
     linked = Signal()                          # an order was linked to the open case (the window re-checks protocols)
+    open_order = Signal(dict)                  # B2: „Novi slučaj po uputnici” (the window starts the case)
 
     def __init__(self, db, parent=None, user=None):
         super().__init__(parent)
@@ -110,6 +114,14 @@ class RadiologyPanel(QWidget):
         self.link_btn.setMenu(self.link_menu)
         hrow.addWidget(self.link_btn)
         self.link_btn.hide()
+        self.new_btn = QToolButton(text="Novi slučaj po uputnici ▾")
+        self.new_btn.setToolTip("Novi slučaj sa ID pacijenta i predloženim protokolom uputnice; uputnica se povezuje "
+                                "sa slučajem pri prvom čuvanju.")
+        self.new_btn.setPopupMode(QToolButton.InstantPopup)
+        self.new_menu = QMenu(self.new_btn)
+        self.new_btn.setMenu(self.new_menu)
+        hrow.addWidget(self.new_btn)
+        self.new_btn.hide()
         hrow.addStretch(1)
         v.addLayout(hrow)
         self.hitno_btn.hide()
@@ -218,6 +230,11 @@ class RadiologyPanel(QWidget):
             self.link_menu.addAction(f"Uputnica {o['number']} → slučaj {number}", lambda o=o: self.link_order(o))
         may = self.user is None or self.user.can("edit")
         self.link_btn.setVisible(bool(free) and bool(number) and may)
+        self.new_menu.clear()
+        for o in free:
+            self.new_menu.addAction(f"Uputnica {o['number']}: {o.get('finding') or ''}".rstrip(": "),
+                                    lambda o=o: self.open_order.emit(o))
+        self.new_btn.setVisible(bool(free) and may)
 
     def link_order(self, o: dict) -> bool:
         try:

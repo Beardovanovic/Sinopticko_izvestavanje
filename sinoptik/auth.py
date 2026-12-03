@@ -107,6 +107,8 @@ PERMISSIONS = {
     "imaging_board": {"admin"},
     # „Radiologija” in the reporting window: the signed BI-RADS reports of the case's patient, read only (Bojan)
     "imaging_view": {"admin", "pathologist", "resident"},
+    # B2 (Bojan, 2 Dec 2026): the centre sees the SIGNED pathology report of the cases linked to its own orders
+    "imaging_pathology_view": {"admin", "radiologist"},
 }
 PRINT_REFUSED = "Lekar na specijalizaciji ne štampa. Štampa patolog (ili tehničar, administrator)."
 # What each level sees (v0.45): an option of the windows -> the permissions of which any one lets the user use it.
@@ -176,6 +178,7 @@ UI_OPTIONS = {
     "imaging_receive": ("imaging_receive",),  # „Prijem biopsija…” on the laboratory board
     "imaging_board": ("imaging_board",),      # Laboratorija ▾ → „Biopsije iz Centra za imidžing…” (Administrator)
     "radiology": ("imaging_view",),           # the tab „Radiologija” of the reporting window (read only)
+    "imaging_pathology": ("imaging_pathology_view",),   # B2: „Patologija” under the order in the imaging window
 }
 
 

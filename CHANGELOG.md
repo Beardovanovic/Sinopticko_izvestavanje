@@ -8,6 +8,19 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.78.0 — Potpisan izveštaj patologije vidljiv u Centru za imidžing dijagnostiku (2026-12-03)
+
+- **Centar za imidžing dijagnostiku vidi ceo potpisan izveštaj patologije** slučaja povezanog sa njegovom uputnicom
+  (Bojan, 2. decembar: „vidi naš ceo izveštaj kada uradimo Finalizuj”). Pod uputnicom je deo „Patologija – potpisan
+  izveštaj (samo čitanje)”, sa svim potpisanim dodacima i dugmetom za kopiranje teksta. Nacrt se nikada ne prikazuje;
+  dok se izveštaj ne potpiše, piše zašto ga još nema. Ostali slučajevi pacijenta ostaju skriveni.
+- Dok se izveštaj menja, vidi se poslednja potpisana verzija. Izveštaj otvoren radi dopune se pre toga čuva (tabela
+  `released_reports`), pa objavljen rezultat nikada ne nestaje; „Ranije verzije ▾” pokazuje zamenjene potpisane verzije.
+- Vide ga radiolog i administrator (opcija „Patologija” u prozoru Centra za imidžing dijagnostiku).
+- **„Novi slučaj po uputnici ▾”** u kartici Radiologija: novi slučaj počinje protokolom koji je predložio radiolog
+  (biopsija dojke bez predloga počinje kao biopsija invazivnog karcinoma) i povezuje se sa uputnicom pri čuvanju.
+- Bez promene baze: tabela `released_reports` se pravi pri prvoj upotrebi.
+
 ## v0.77.0 — Veza uputnice sa slučajem: biopsije dojke samo po CAP protokolima biopsije dojke (2026-12-03)
 
 - **Uputnica Centra za imidžing dijagnostiku se povezuje sa slučajem koji na nju odgovara.** Veza se pravi na
