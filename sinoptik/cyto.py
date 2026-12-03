@@ -24,7 +24,7 @@ CATEGORY_ITEM = "category"
 
 # protocol id -> (name of the system for the line, {category option id: (ROM or None, management)})
 ROM: dict[str, tuple[str, dict[str, tuple[str | None, str]]]] = {
-    "cy_thyroid": ("Bethesda 2023, odrasli", {
+    "cy_thyroid": ("Betezda 2023, odrasli", {
         "i": ("13 % (5–20 %)", "ponoviti punkciju pod kontrolom ultrazvuka"),
         "ii": ("4 % (2–7 %)", "kliničko i ultrazvučno praćenje"),
         "iii": ("22 % (13–30 %)", "ponovna punkcija, molekularno testiranje, dijagnostička lobektomija ili praćenje"),
@@ -39,7 +39,7 @@ ROM: dict[str, tuple[str, dict[str, tuple[str | None, str]]]] = {
         "sfm": ("82 %", "postupak kao kod malignog nalaza, uz potvrdu dodatnim analizama"),
         "mal": ("99 %", "nalaz je dovoljan za početak lečenja"),
     }),
-    "cy_cervix": ("Bethesda, uz smernice ASCCP 2019", {
+    "cy_cervix": ("Betezda, uz smernice ASCCP 2019", {
         "unsat": (None, "ponoviti test za 2–4 meseca"),
         "nilm": (None, "redovan skrining prema nacionalnom programu"),
         "asc_us": (None, "HPV test; dalji postupak prema riziku"),
@@ -53,7 +53,7 @@ ROM: dict[str, tuple[str, dict[str, tuple[str | None, str]]]] = {
         "adenoca": (None, "kolposkopija i biopsija; obrada prema poreklu"),
         "other_malignant": (None, "histološka potvrda i dalja obrada"),
     }),
-    "cy_anal": ("Bethesda, uz smernice IANS 2024", {
+    "cy_anal": ("Betezda, uz smernice IANS 2024", {
         "unsat": (None, "ponoviti uzorak"),
         "nilm": (None, "skrining prema riziku"),
         "asc_us": (None, "anoskopija visoke rezolucije (HRA) ili postupak prema HPV testu"),

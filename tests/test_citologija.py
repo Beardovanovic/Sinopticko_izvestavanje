@@ -119,7 +119,7 @@ def test_rom_suggestion_follows_category(protocols, switched_on):
     p = protocols["cy_thyroid"]
     assert "rom_note" not in p.suggestions({})
     text, _ = p.suggestions({"category": "iii"})["rom_note"]
-    assert text == ("Rizik maligniteta (Bethesda 2023, odrasli): 22 % (13–30 %). Preporuka: Ponovna punkcija, "
+    assert text == ("Rizik maligniteta (Betezda 2023, odrasli): 22 % (13–30 %). Preporuka: Ponovna punkcija, "
                     "molekularno testiranje, dijagnostička lobektomija ili praćenje.")
     assert "99 %" in protocols["cy_serous"].suggestions({"category": "mal"})["rom_note"][0]
 
@@ -206,3 +206,14 @@ def test_cytology_gross_section(protocols):
         assert [i.id for i in p.sections[0].items] == ["gross_fixative", "gross_label", "gross_description", "gross_by"]
     text = protocols["cy_serous"].render_text({"gross_fixative": "fresh", "gross_description": "250 mL bistre tečnosti"})
     assert "MAKROSKOPSKI OPIS" in text and "Nefiksirano (sveža tečnost)" in text and "250 mL" in text
+
+
+def test_betezda_spelling_on_screen_and_in_print():
+    """Bojan, 3 Dec 2026: "Betezda" in every Serbian text; only the English book title in "source" keeps "Bethesda"."""
+    import json
+    for pid in CY:
+        data = json.loads((ROOT / "protocols" / f"{pid}.json").read_text(encoding="utf-8"))
+        data.pop("source", None)
+        assert "Bethesda" not in json.dumps(data, ensure_ascii=False), pid
+    assert not any("Bethesda" in system for system, _ in cyto.ROM.values())
+    assert "Bethesda" not in (ROOT / "protocols" / "napomene" / "colorectal_bx.json").read_text(encoding="utf-8")
