@@ -9,6 +9,9 @@ without a notice. Finished orders are listed on the right; nothing here is print
 
 On the Skener PC this board is the whole program for everyone but the Administrator, who opens it from
 Fotografije/Sken in the reporting window.
+
+Hitno (part B, schema 21): a pathologist or the Administrator marks a card „Označi kao hitno”; it turns red with
+HITNO and stands on top of the board of every Skener computer (scanner_orders.set_hitno). Others see the mark.
 """
 from __future__ import annotations
 
@@ -22,9 +25,11 @@ from PySide6.QtWidgets import (QFrame, QHBoxLayout, QInputDialog, QLabel, QLineE
                                QWidget)
 
 from .. import live, ocr3, storage, workplace
+from .. import hitno as H
 from .. import scanner_orders as O
 from .. import slides as S
 from ..auth import ui_visible
+from . import hitno as hitno_ui
 from . import theme
 
 TITLE = "Narudžbenice za skener"
@@ -89,6 +94,8 @@ class OrderCard(QFrame):
         number.setObjectName("labNumber")
         top.addWidget(number)
         top.addWidget(QLabel(f"skeniran {esc(_when(order.get('scanned')) or '?')}"))
+        self.badge = hitno_ui.badge()
+        top.addWidget(self.badge)
         top.addStretch(1)
         col.addLayout(top)
         name = QLabel(esc(self.folder))
@@ -122,14 +129,35 @@ class OrderCard(QFrame):
         self.cannot_btn = QPushButton("Ne može se utvrditi…")
         self.cannot_btn.setToolTip("Preparat ostaje u Nerazvrstanim za patologa; upišite zašto")
         self.cannot_btn.clicked.connect(self.cannot)
+        self.hitno_btn = QPushButton(H.SET_TEXT)
+        self.hitno_btn.setToolTip(H.TIP)
+        self.hitno_btn.clicked.connect(self.switch_hitno)
+        self.hitno_btn.setVisible(hitno_ui.may_set(board.user))
         row2.addWidget(self.rescan_btn)
         row2.addWidget(self.cannot_btn)
         row2.addStretch(1)
+        row2.addWidget(self.hitno_btn)
         col.addLayout(row2)
         lay.addLayout(col, 1)
         assign = O.may_assign(board.user)
         for w in (self.read_btn, self.case_edit, self.assign_btn):
             w.setVisible(assign)
+        self.show_hitno(order)
+
+    # ------------------------------------------------------------ Hitno
+    def show_hitno(self, order: dict) -> None:
+        """Red card with HITNO, or the usual yellow one; the button says what a click does."""
+        on = H.is_on(order)
+        self.order[H.COLUMN] = order.get(H.COLUMN)
+        self.badge.setVisible(on)
+        self.hitno_btn.setText(H.UNSET_TEXT if on else H.SET_TEXT)
+        if bool(self.property("hitno")) != on:
+            self.setProperty("hitno", on)
+            self.style().unpolish(self)
+            self.style().polish(self)
+
+    def switch_hitno(self) -> bool:
+        return self.board.switch_hitno(self.folder, not H.is_on(self.order))
 
     # ------------------------------------------------------------ the label
     def _show_picture(self):
@@ -200,7 +228,7 @@ class ScannerBoard(QMainWindow):
         self.db, self.user, self.standalone = db, user, standalone
         self._index, self._read = index, read
         self.cards: dict[str, OrderCard] = {}
-        self.setWindowTitle(f"{TITLE} – Sinoptik")
+        self.setWindowTitle(f"{TITLE} – BRPIS")
         self.resize(1200, 800)
         self._build()
         self.reload()
@@ -318,10 +346,17 @@ class ScannerBoard(QMainWindow):
             if o["folder"] not in self.cards:          # a card being worked on is not rebuilt
                 card = self.cards[o["folder"]] = OrderCard(o, self)
                 self.list_lay.insertWidget(self.list_lay.count() - 1, card)
+            else:
+                self.cards[o["folder"]].show_hitno(o)  # only its mark follows (Hitno, part B)
         for folder in [f for f in self.cards if f not in seen]:
             card = self.cards.pop(folder)              # finished, or the slide got its number: gone silently
             card.setParent(None)
             card.deleteLater()
+        for i, o in enumerate(orders):                 # the order of the list: urgent first (open_orders)
+            card = self.cards[o["folder"]]
+            if self.list_lay.indexOf(card) != i:
+                self.list_lay.removeWidget(card)
+                self.list_lay.insertWidget(i, card)
         self.empty.setVisible(not orders)
         self.scroll.setVisible(bool(orders))
         self.done_view.clear()
@@ -380,6 +415,21 @@ class ScannerBoard(QMainWindow):
             return False
         self.reload()
         return True
+
+    def switch_hitno(self, folder: str, on: bool) -> bool:
+        try:
+            changed = O.set_hitno(self.db.conn, folder, self.user, on)
+        except O.OrderGone as e:
+            QMessageBox.information(self, TITLE, str(e))
+            changed = False
+        except ValueError as e:
+            QMessageBox.warning(self, TITLE, str(e))
+            return False
+        except storage.Errors:
+            QMessageBox.information(self, TITLE, DB_AWAY)
+            return False
+        self.reload()
+        return changed
 
     def show_unassigned(self):
         from .slides import UnassignedDialog

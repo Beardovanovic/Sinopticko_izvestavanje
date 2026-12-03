@@ -1,16 +1,23 @@
 """„Radiologija” in the reporting window (Bojan, 29 Nov 2026: the administrator, the pathologist and the resident see
 the radiologist's result and the diagram). Read only: the signed BI-RADS reports of the case's patient ID from the
 Centar za imidžing dijagnostiku, the biopsy orders of the report chosen, the breast diagram and the text, with
-„Kopiraj nalaz radiologa”. Drafts of the radiologists are never shown; nothing here changes a report."""
+„Kopiraj nalaz radiologa”. Drafts of the radiologists are never shown; nothing here changes a report.
+
+Hitno (part B, schema 21): a biopsy order still waiting for the laboratory shows HITNO when it is urgent, and a
+pathologist or the Administrator marks or unmarks it here („Hitno ▾”); the laboratory's reception list and the
+Administrator's board then show it red and on top."""
 from __future__ import annotations
 
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtGui import QFont, QGuiApplication
-from PySide6.QtWidgets import QComboBox, QHBoxLayout, QLabel, QPlainTextEdit, QPushButton, QVBoxLayout, QWidget
+from PySide6.QtWidgets import (QComboBox, QHBoxLayout, QLabel, QMenu, QMessageBox, QPlainTextEdit, QPushButton,
+                               QToolButton, QVBoxLayout, QWidget)
 
+from .. import hitno as H
 from .. import imaging as I
 from .. import imaging_orders as O
 from .. import storage
+from . import hitno as hitno_ui
 from .breast_map import LEGEND, SHAPES, BreastMap
 
 
@@ -24,6 +31,9 @@ def report_title(r: dict, names: dict) -> str:
             + (f" · BI-RADS {cat}" if cat else ""))
 
 
+WAITING = ("ordered", "biopsied")      # stages in which the laboratory has not received the sample yet
+
+
 def order_summary(o: dict, names: dict) -> str:
     a = o.get("answers") or {}
     proc = a.get("o_procedure") or ""
@@ -31,7 +41,8 @@ def order_summary(o: dict, names: dict) -> str:
         proc += f" {a['o_needle']}"
     if a.get("o_cores") and not O.is_fna(o):
         proc += f", {a['o_cores']} cilindara"
-    first = f"Uputnica {o['number']}: {o.get('finding') or ''} · {proc}".rstrip(" ·")
+    first = (f"{H.BADGE} · " if H.is_on(o) and o.get("stage") in WAITING else "") \
+        + f"Uputnica {o['number']}: {o.get('finding') or ''} · {proc}".rstrip(" ·")
     times = []
     if o.get("taken_at"):
         times.append(f"uzeto {O.when(o['taken_at'], year=False)}")
@@ -52,9 +63,9 @@ class RadiologyPanel(QWidget):
     """set_patient(pid) shows the signed reports of that patient; count tells the tab title."""
     counted = Signal(int)
 
-    def __init__(self, db, parent=None):
+    def __init__(self, db, parent=None, user=None):
         super().__init__(parent)
-        self.db = db
+        self.db, self.user = db, user          # user: the Hitno action (MainWindow.apply_role sets it)
         self.pid = ""
         self.reports: list[dict] = []
         self.names: dict = {}
@@ -75,6 +86,17 @@ class RadiologyPanel(QWidget):
         self.orders.setWordWrap(True)
         self.orders.setTextInteractionFlags(Qt.TextSelectableByMouse)
         v.addWidget(self.orders)
+        hrow = QHBoxLayout()
+        self.hitno_btn = QToolButton(text=f"{H.LABEL} ▾")
+        self.hitno_btn.setToolTip(H.TIP)
+        self.hitno_btn.setPopupMode(QToolButton.InstantPopup)
+        self.hitno_menu = QMenu(self.hitno_btn)
+        self.hitno_btn.setMenu(self.hitno_menu)
+        hrow.addWidget(self.hitno_btn)
+        hrow.addStretch(1)
+        v.addLayout(hrow)
+        self.hitno_btn.hide()
+        self._orders: list[dict] = []
         self.map = BreastMap("R")
         self.map.setMinimumSize(280, 340)
         self.map.picked.connect(self._picked)
@@ -147,6 +169,8 @@ class RadiologyPanel(QWidget):
             self.text.clear()
             self.orders.clear()
             self.orders.hide()
+            self._orders = []
+            self._hitno_menu()
             self.map.set_points([], None)
             return
         self.map.set_side(r["side"])
@@ -158,6 +182,29 @@ class RadiologyPanel(QWidget):
             orders = []
         self.orders.setText("\n".join(order_summary(o, self.names) for o in orders))
         self.orders.setVisible(bool(orders))
+        self._orders = orders
+        self._hitno_menu()
+
+    def _hitno_menu(self) -> None:
+        """„Hitno ▾”: one entry per order still waiting for the laboratory (a pathologist or the Administrator)."""
+        self.hitno_menu.clear()
+        waiting = [o for o in self._orders if o.get("stage") in WAITING]
+        for o in waiting:
+            text = f"{H.UNSET_TEXT if H.is_on(o) else H.SET_TEXT}: uputnica {o['number']}"
+            self.hitno_menu.addAction(text, lambda o=o: self.switch_hitno(o, not H.is_on(o)))
+        self.hitno_btn.setVisible(bool(waiting) and hitno_ui.may_set(self.user))
+
+    def switch_hitno(self, o: dict, on: bool) -> bool:
+        try:
+            changed = O.OrderStore(self.db.conn).set_hitno(o["id"], self.user, on)
+        except I.ImagingError as e:
+            QMessageBox.warning(self, "Radiologija", str(e))
+            changed = False
+        except storage.Errors:
+            QMessageBox.information(self, "Radiologija", "Baza trenutno nije dostupna, pa izmena nije sačuvana.")
+            changed = False
+        self._show()
+        return changed
 
     def _picked(self, n: int):
         r = self.current()

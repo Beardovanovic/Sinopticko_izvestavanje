@@ -1,4 +1,4 @@
-# Sinoptik – zajednička baza i pilot (v0.26)
+# BRPIS – zajednička baza i pilot (v0.26)
 
 Uputstvo za IT službu bolnice i administratora programa. Baza slučajeva je jedna datoteka (`sinoptik.db`)
 na posebnom računaru odeljenja („server”), u deljenom folderu. Svi računari za izveštavanje rade sa njom
@@ -67,7 +67,7 @@ prijavu problema.
 
 ## 3. Administrator: računar sa bazom
 
-1. Raspakovati Sinoptik (npr. `C:\Sinoptik`) i pokrenuti `Sinoptik.exe`.
+1. Raspakovati BRPIS (npr. `C:\Sinoptik`) i pokrenuti `Sinoptik.exe`.
 2. Prvo pokretanje → „Nova baza samo na ovom računaru” → napraviti nalog administratora.
    *Ako već postoji baza iz probnog rada* (npr. starija verzija programa na računaru patologa): zatvoriti stari
    program, kopirati njegovu `sinoptik.db` (`%APPDATA%\IOV\Sinoptik\`) na računar sa bazom, u
@@ -98,7 +98,7 @@ prijavu problema.
 
 ## 4. Radne stanice
 
-1. Raspakovati Sinoptik i pokrenuti `Sinoptik.exe`.
+1. Raspakovati BRPIS i pokrenuti `Sinoptik.exe`.
 2. Prvo pokretanje → **„Zajednička baza odeljenja”** → `\\SERVER\Sinoptik\sinoptik.db`.
 3. Upisati **kod za oporavak ključa** (jednom po računaru; ključ se čuva zaštićen samo za taj računar).
 4. Prijava korisničkim imenom i lozinkom (ili Windows nalogom, ako je uključeno).
@@ -160,7 +160,7 @@ se i tada upisuje jednom na svakom računaru.
 **Beleženje:** za svaki problem – datum, vreme, računar, korisnik, broj slučaja, šta se desilo
 (snimak ekrana ako je moguće). Ne beležiti imena pacijenata.
 
-**Dnevnik pilota** (tabela „Sinoptik – dnevnik problema u pilotu”, kod administratora programa) ima četiri lista:
+**Dnevnik pilota** (tabela „BRPIS – dnevnik problema u pilotu”, kod administratora programa) ima četiri lista:
 
 | List | Šta se upisuje | Ko upisuje |
 |---|---|---|
@@ -194,7 +194,7 @@ noćna kopija uspešna svih radnih dana; korisnici nemaju blokirajućih primedbi
 
 ## 6b. Makroskopske fotografije (stanica Hiplaas DFB800)
 
-Fotografije sa makroskopske stanice čuvaju se u deljenom folderu; Sinoptik ih samo **čita** i prikazuje u
+Fotografije sa makroskopske stanice čuvaju se u deljenom folderu; BRPIS ih samo **čita** i prikazuje u
 panelu **Fotografije** (levo, ispod liste slučajeva) za otvoreni slučaj. Ništa ne kopira, ne menja i ne briše na tom folderu.
 
 **Raspored foldera** – jedan folder po slučaju, grupisano po godini:
@@ -210,7 +210,7 @@ panelu **Fotografije** (levo, ispod liste slučajeva) za otvoreni slučaj. Ništ
 ```
 
 - Folder = broj slučaja, kosa crta zamenjena crticom: `1234/26` → `1234-26`, bez slovnog prefiksa
-  (i kad je u Sinoptiku unet `C-1234/26`, folder je `1234-26`). Godina iz nastavka `/26`.
+  (i kad je u BRPIS-u unet `C-1234/26`, folder je `1234-26`). Godina iz nastavka `/26`.
 - Datoteka = `<slučaj>_<deo>_<redni broj>[_reč].jpg`; deo (1, 2, …) se izostavlja kod jednog uzorka
   (`1234-26_01.jpg`). Reč je opciona (`presek`, `blokovi`). Fotografije sa drugim imenom (npr. ime koje daje
   kamera) se i dalje prikazuju, samo bez dela; dozvoljen je i podfolder po delu (`1234-26\2\…`).
@@ -225,7 +225,7 @@ panelu **Fotografije** (levo, ispod liste slučajeva) za otvoreni slučaj. Ništ
    fotografija posebno od kopija baze (veličina: ~12 000 slučajeva godišnje).
 4. Na stanici Hiplaas podesiti čuvanje u `\\SERVER\Makroskopija\<godina>\<broj slučaja>\` sa imenom
    `<broj slučaja>_<deo>_<redni broj>`; broj slučaja se unosi ili očitava bar-kodom. Ako softver stanice ne
-   može da napravi taj raspored, javiti – Sinoptik prihvata i `\\SERVER\Makroskopija\<broj slučaja>\` (bez godine).
+   može da napravi taj raspored, javiti – BRPIS prihvata i `\\SERVER\Makroskopija\<broj slučaja>\` (bez godine).
 
 **Administrator:** Podešavanja → **Folder makroskopskih fotografija…** (ili dugme „Folder fotografija…” u
 panelu) → `\\SERVER\Makroskopija` (pun mrežni naziv, ne mapirano slovo), „Za sve računare”. Čuva se u
@@ -233,13 +233,13 @@ zajedničkoj bazi. Na pojedinačnom računaru može se izabrati drugi folder „
 share ili probni folder); to podešavanje ima prednost dok se ne ukloni. Od v0.33 folder menja samo
 administrator (i za sve računare i za jedan); ostali korisnici nemaju dugme za promenu foldera.
 
-**Provera u pilotu:** na stanici fotografisati probni slučaj, otvoriti ga u Sinoptiku na drugom računaru –
+**Provera u pilotu:** na stanici fotografisati probni slučaj, otvoriti ga u BRPIS-u na drugom računaru –
 panel *Fotografije (n)* pokazuje sve snimke po delovima; dvoklik otvara fotografiju u Windows pregledaču.
 
 ## 6c. Skenirani preparati (skener Pannoramic 250, 3DHISTECH)
 
 Skener čuva svaki preparat kao folder u jednom velikom folderu, sa imenom samo po vremenu skeniranja i mestu u
-skeneru, bez broja slučaja. Sinoptik čita oba formata koja skener pravi:
+skeneru, bez broja slučaja. BRPIS čita oba formata koja skener pravi:
 
 ```
 F:\DICOM\Root directory\
@@ -251,36 +251,36 @@ F:\DICOM\Root directory\
   slide-2026-11-04T07-06-34-R1-S1\   Slidedat.ini, Index.dat, Data0000.dat …   (.mrxs)
 ```
 
-Broj slučaja je samo **odštampan na nalepnici** stakla (gore `10741/26`, dole kalup `000001`). Sinoptik zato
+Broj slučaja je samo **odštampan na nalepnici** stakla (gore `10741/26`, dole kalup `000001`). BRPIS zato
 čita samo sliku nalepnice (DICOM datoteka `2` ili jedna mala slika iz .mrxs, ~400 KB – nikad sam preparat), prepoznaje odštampani broj (OCR, na
 računaru, bez interneta) i pamti „preparat → slučaj, kalup” u zajedničkoj bazi, tako da se svaka nalepnica
 čita samo jednom za sve računare. Novi preparati se uzimaju na svaka 2 minuta. Nalepnica .mrxs preparata je u
-datoteci okrenuta naglavačke; Sinoptik to prepoznaje i sličicu prikazuje uspravno. Dvoklik SlideViewer-u daje
+datoteci okrenuta naglavačke; BRPIS to prepoznaje i sličicu prikazuje uspravno. Dvoklik SlideViewer-u daje
 `.mrxs` datoteku, a kod DICOM-a folder preparata.
 
 - Panel **Preparati** (desna trećina, dole) pokazuje preparate otvorenog slučaja po kalupima; sličica je uspravna:
   nalepnica (uvek okrenuta da se čita) iznad obrađenog skena tkiva, pa se pogrešna dodela odmah vidi. Preparati se
   traže i u svim podfolderima izabranog foldera, kako god da se zovu. Dvoklik otvara preparat u SlideViewer-u; desni klik → „Dodeli
-  drugom slučaju…”. Razmak (ili desni klik → „Pregled preparata…”) otvara pregled u samom Sinoptiku: obrađen
+  drugom slučaju…”. Razmak (ili desni klik → „Pregled preparata…”) otvara pregled u samom BRPIS-u: obrađen
   sken na malom uvećanju (kartica „Sken”), celo staklo, uvećana nalepnica i tkivo, i podaci skenera (objektiv, rezolucija, površina, trajanje) – korisno i za
   rukom pisane nalepnice u nerazvrstanim.
 - Nalepnica koja se ne pročita (rukom pisana, razmazana, bez `/`) ide u **Nerazvrstani preparati**
   (dugme u panelu ili Podešavanja): izabrati jedan ili više uzastopnih preparata, upisati broj slučaja (i prvi
   kalup) → „Dodeli izabrane”. Ručna dodela uvek ima prednost nad OCR-om.
-- Na nalepnici nikad ime pacijenta – slika nalepnice se vidi u Sinoptiku, a sličice se čuvaju samo lokalno
+- Na nalepnici nikad ime pacijenta – slika nalepnice se vidi u BRPIS-u, a sličice se čuvaju samo lokalno
   (`%LOCALAPPDATA%\Sinoptik\cache\preparati`).
 
 **IT:**
 1. Folder skenera (`F:\DICOM\Root directory` na računaru skenera) podeliti na mreži kao share, samo *Read* za
    grupu `Sinoptik korisnici`. Skener ostaje jedini koji piše u folder.
-2. Mreža: Sinoptik čita samo nalepnice (~400 KB po preparatu), SlideViewer ceo preparat (stotine MB) – za
+2. Mreža: BRPIS čita samo nalepnice (~400 KB po preparatu), SlideViewer ceo preparat (stotine MB) – za
    pregled preko mreže potreban je bar 1 Gb/s do računara skenera ili servera.
 
 **Administrator:** Podešavanja → **Folder skeniranih preparata…** → `\\SKENER\DICOM\Root directory` (pun mrežni
 naziv), „Za sve računare”. **Program za preparate (SlideViewer)…** – podrazumevano se SlideViewer nalazi sam u
 Program Files\3DHISTECH; drugi put se bira samo za taj računar.
 
-**Provera u pilotu:** skenirati nekoliko preparata jednog slučaja, posle 2–3 minuta otvoriti slučaj u Sinoptiku
+**Provera u pilotu:** skenirati nekoliko preparata jednog slučaja, posle 2–3 minuta otvoriti slučaj u BRPIS-u
 – panel *Preparati (n)* pokazuje ih po kalupima; dvoklik otvara u SlideViewer-u. Pogledati i listu
 Nerazvrstanih i zapisati u dnevnik pilota koliko nalepnica OCR nije pročitao.
 
@@ -347,6 +347,6 @@ koju je laboratorija vratila („Vrati u naručene”) ili zatvorila kao „Nije
 
 - SQLite u deljenom folderu je predviđen za malo odeljenje (do ~10 istovremenih korisnika). Za više korisnika
   ili više odeljenja potreban je pravi server baze (kasnija faza).
-- Bazu ne otvarati drugim programima dok Sinoptik radi.
+- Bazu ne otvarati drugim programima dok BRPIS radi.
 - Nedeljni izvoz čitljivih izveštaja (`izvestaji\` u folderu kopija) **nije šifrovan** – namerno, da bi
   izveštaji bili čitljivi i bez programa. Zato folder kopija mora imati stroge dozvole (tačka 2.5).

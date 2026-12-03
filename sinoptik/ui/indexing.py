@@ -189,7 +189,7 @@ class IndexingDialog(QDialog):
         from PySide6.QtWidgets import QFileDialog
         from .. import localindex
         if not path:
-            path, _ = QFileDialog.getOpenFileName(self, "Kopija indeksa", "", "Indeks Sinoptika (*.db)")
+            path, _ = QFileDialog.getOpenFileName(self, "Kopija indeksa", "", "Indeks BRPIS-a (*.db)")
         if not path:
             return None
         import sqlite3
@@ -561,7 +561,7 @@ class IndexingDialog(QDialog):
                          f"(<b>{self.photo_root if key == 'photos' else self.slide_root}</b>) i objavljuje indeks u "
                          f"<b>{st.folder}</b>.")
             if holder:
-                lines.append("Indeksira ga Sinoptik bez prozora na ovom računaru (pokrenut sa Windowsom).")
+                lines.append("Indeksira ga BRPIS bez prozora na ovom računaru (pokrenut sa Windowsom).")
         elif m == X.FOLLOW:
             lines.append(f"Ovaj računar ne prolazi kroz folder: preuzima indeks koji objavljuje računar "
                          f"<b>{(stamp or {}).get('host', '?')}</b>.")
@@ -575,7 +575,7 @@ class IndexingDialog(QDialog):
             note, late = stamp_note(stamp, mine=m == X.PUBLISH)
             pinfo = stamp.get("info") or {}
             extra = f" Poslednji prolaz trajao {pinfo['seconds']:.1f} s." if pinfo.get("seconds") is not None else ""
-            ver = f" (Sinoptik {stamp.get('app')}, pravila {stamp.get('rules')})"
+            ver = f" (BRPIS {stamp.get('app')}, pravila {stamp.get('rules')})"
             lines.append((f"<span style='color:\x00alarm\x00'>{note}</span>" if late else note) + ver + "." + extra)
         if st.errors.get(slot):
             lines.append(f"<span style='color:\x00alarm\x00'>{st.errors[slot]}</span>")
@@ -604,7 +604,7 @@ class IndexingDialog(QDialog):
             lines.append(f"<b>Ovaj računar ({X.hostname()}) indeksira folder „{kind.name}” za sve računare</b> "
                          f"(<b>{f.where if f else ''}</b>) i objavljuje indeks u <b>{st.folder}</b>.")
             if st.locks[slot].holder():
-                lines.append("Indeksira ga Sinoptik bez prozora na ovom računaru (pokrenut sa Windowsom).")
+                lines.append("Indeksira ga BRPIS bez prozora na ovom računaru (pokrenut sa Windowsom).")
         else:
             lines.append(f"Folder „{kind.name}” indeksira računar <b>{who}</b>; ovaj računar ne prolazi kroz folder, "
                          "samo preuzima objavljeni indeks.")
@@ -613,7 +613,7 @@ class IndexingDialog(QDialog):
             note, late = stamp_note(stamp, mine=m == X.PUBLISH)
             pinfo = stamp.get("info") or {}
             extra = f" Poslednji prolaz trajao {pinfo['seconds']:.1f} s." if pinfo.get("seconds") is not None else ""
-            ver = f" (Sinoptik {stamp.get('app')}, pravila {stamp.get('rules')})"
+            ver = f" (BRPIS {stamp.get('app')}, pravila {stamp.get('rules')})"
             lines.append((f"<span style='color:\x00alarm\x00'>{note}</span>" if late else note) + ver + "." + extra)
         if self.can_admin and f is not None:
             try:
@@ -664,7 +664,7 @@ class IndexingDialog(QDialog):
         publishes = self.sharing is not None and "publish" in self.sharing.modes.values()
         on = X.startup_file().exists()
         self.h_btn.setText("Ne pokreći sa Windowsom" if on else "Indeksiraj i bez prijave (sa Windowsom)")
-        self.h_btn.setToolTip("Sinoptik bez prozora indeksira i kada niko nije prijavljen u program; pokreće se "
+        self.h_btn.setToolTip("BRPIS bez prozora indeksira i kada niko nije prijavljen u program; pokreće se "
                               "kada se Windows pokrene (fascikla Startup).")
         self.h_btn.setVisible(self.can_admin and (publishes or on))
         self.h_info.setText("Indeksiranje bez prozora: <b>pokreće se sa Windowsom</b>" if on and self.can_admin

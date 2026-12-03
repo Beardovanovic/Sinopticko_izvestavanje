@@ -122,7 +122,7 @@ class FirstRunDialog(QDialog):
     def __init__(self, data_dir: Path, parent=None):
         super().__init__(parent)
         self.data_dir = Path(data_dir)
-        self.setWindowTitle("Sinoptik – prvo pokretanje")
+        self.setWindowTitle("BRPIS – prvo pokretanje")
         self.config: storage.Config | None = None
         self.key: bytes | None = None
         lay = QVBoxLayout(self)
@@ -149,7 +149,7 @@ class FirstRunDialog(QDialog):
         self.resize(620, 0)
 
     def _browse(self):
-        f, _ = QFileDialog.getOpenFileName(self, "Zajednička baza", self.path.text() or "", "Sinoptik baza (*.db)")
+        f, _ = QFileDialog.getOpenFileName(self, "Zajednička baza", self.path.text() or "", "BRPIS baza (*.db)")
         if f:
             self.path.setText(str(Path(f)))
 
@@ -224,7 +224,7 @@ class DatabaseDialog(QDialog):
             storage.write_key(storage.default_key_path(cfg), key)
         storage.save_config(cfg)
         self.restart_needed = True
-        QMessageBox.information(self, "Baza podataka", msg + "\n\nSinoptik će se sada zatvoriti – pokrenite ga ponovo.")
+        QMessageBox.information(self, "Baza podataka", msg + "\n\nBRPIS će se sada zatvoriti – pokrenite ga ponovo.")
         self.accept()
 
     # ---------------------------------------------------------------- actions
@@ -289,7 +289,7 @@ class DatabaseDialog(QDialog):
             RecoveryCodeDialog(storage.recovery_code(self.db.key), self, confirm=False).exec()
 
     def connect_other(self):
-        f, _ = QFileDialog.getOpenFileName(self, "Baza", str(self.cfg.db_path.parent), "Sinoptik baza (*.db)")
+        f, _ = QFileDialog.getOpenFileName(self, "Baza", str(self.cfg.db_path.parent), "BRPIS baza (*.db)")
         if not f:
             return
         p = Path(f)

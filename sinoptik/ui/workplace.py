@@ -65,10 +65,10 @@ class WorkplacesDialog(QDialog):
         row = QHBoxLayout()
         add = QPushButton("Dodaj računar…")
         add.setToolTip("Unesite ime računara (Windows: Podešavanja → Sistem → O računaru) da mu dodelite radno "
-                       "mesto pre prvog pokretanja Sinoptika na njemu")
+                       "mesto pre prvog pokretanja BRPIS-a na njemu")
         add.clicked.connect(self.add_pc)
         self.remove_btn = QPushButton("Ukloni iz spiska")
-        self.remove_btn.setToolTip("Računar koji se više ne koristi; ako ponovo pokrene Sinoptik, vratiće se bez uloge")
+        self.remove_btn.setToolTip("Računar koji se više ne koristi; ako ponovo pokrene BRPIS, vratiće se bez uloge")
         self.remove_btn.clicked.connect(self.remove_pc)
         refresh = QPushButton("Osveži")
         refresh.clicked.connect(self.reload)
@@ -84,7 +84,7 @@ class WorkplacesDialog(QDialog):
         self.interval.setRange(live.MIN_SECONDS, live.MAX_SECONDS)
         self.interval.setSuffix(" s")
         self.interval.setValue(live.interval_seconds(db))
-        self.interval.setToolTip("Koliko često svaki otvoren Sinoptik proverava da li je neko nešto promenio "
+        self.interval.setToolTip("Koliko često svaki otvoren BRPIS proverava da li je neko nešto promenio "
                                  f"(podrazumevano {live.DEFAULT_SECONDS} s, od {live.MIN_SECONDS} do "
                                  f"{live.MAX_SECONDS} s). Jedna provera je jedno kratko čitanje.")
         grid.addWidget(self.interval, 0, 1)
