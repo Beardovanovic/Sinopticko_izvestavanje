@@ -106,7 +106,9 @@ def test_new_database_has_the_column_on_every_table_of_orders(lab):
     db, _u = lab
     from sinoptik import external, scanner_orders
     from sinoptik.imaging_orders import OrderStore
+    from sinoptik.thyroid_orders import NmOrderStore
     OrderStore(db.conn)
+    NmOrderStore(db.conn)
     scanner_orders.ensure(db.conn)
     external.create(db.conn)
     assert SCHEMA_VERSION == 21
@@ -121,7 +123,9 @@ def test_upgrade_from_schema_20_adds_the_column_and_keeps_the_orders(base, proto
     db, u = S.fresh(base, tmp_path, protocols)
     from sinoptik import external, scanner_orders
     from sinoptik.imaging_orders import OrderStore
+    from sinoptik.thyroid_orders import NmOrderStore
     OrderStore(db.conn)
+    NmOrderStore(db.conn)
     scanner_orders.ensure(db.conn)
     external.create(db.conn)
     oid = _view(db, u["pat"], "A1")

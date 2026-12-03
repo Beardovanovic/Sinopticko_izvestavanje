@@ -21,7 +21,7 @@ from __future__ import annotations
 
 COLUMN = "hitno"
 COLUMN_DEF = "INTEGER NOT NULL DEFAULT 0"
-TABLES = ("lab_orders", "imaging_orders", "scanner_orders", "external_cases")
+TABLES = ("lab_orders", "imaging_orders", "scanner_orders", "external_cases", "nm_orders")
 
 LABEL = "Hitno"                      # the check box in every form that makes an order
 BADGE = "HITNO"                      # the mark on a card, a row and the printed order

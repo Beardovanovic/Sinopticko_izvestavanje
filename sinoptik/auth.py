@@ -119,6 +119,7 @@ PERMISSIONS = {
     "nm_reopen": {"admin"},                    # changes a signed thyroid report at any time
     "nm_reopen_own": {"nuclear"},              # own signature, up to thyroid.REOPEN_DAYS days
     "nm_print": {"admin", "nuclear"},
+    "nm_order": {"admin", "nuclear"},          # NM-3: the FNA order goes with the smears on paper (no resident)
 }
 PRINT_REFUSED = "Lekar na specijalizaciji ne štampa. Štampa patolog (ili tehničar, administrator)."
 # What each level sees (v0.45): an option of the windows -> the permissions of which any one lets the user use it.
@@ -191,6 +192,7 @@ UI_OPTIONS = {
     "imaging_pathology": ("imaging_pathology_view",),   # B2: „Patologija” under the order in the imaging window
     "nuclear": ("nm_report",),                # NM-2: the Nuklearna medicina window (thyroid ultrasound, TI-RADS)
     "nm_print": ("nm_print",),                # its „Štampa ▾”
+    "nm_order": ("nm_order",),                # NM-3: „Uputnica za punkciju (FNA)…” on a nodule card
     "nuclear_admin": ("nm_reopen",),          # „Nuklearna medicina…” in the reporting window (the Administrator)
 }
 
