@@ -5,14 +5,14 @@ descriptions and recommendations". The doctor's whole program (standalone=True; 
 PC whose workplace role is Nuklearna medicina); the administrator opens it from the reporting window. Same frame as
 the BI-RADS window: on the left the examinations (searched by the patient ID), in the middle the report – patient ID,
 date, doctor, the system printed – and its form, every field with its own comment and every scored option with its
-pictogram and ACR points; on the right the report text and what is still missing. Pure rules in thyroid.py (NM-1).
-Part NM-2b: the window core with the nodules. The cervical lymph nodes, the thyroid and neck diagrams, print and PDF,
-the paediatric form parts and taking over the nodules of the previous examination follow in NM-2c.
+pictogram and ACR points; on the right the thyroid and neck diagrams, the transverse view of the selected nodule, the
+report text and what is still missing. Pure rules in thyroid.py (NM-1).
 
 Decisions (Bojan's cards and the coordinator, 2 Dec 2026): a resident writes drafts, only a specialist or the
 Administrator signs, and residents print nothing; the report prints EU-TIRADS (per report: EU, ACR or both), ACR
 TI-RADS is calculated and shown beside it; when the two disagree on FNA the doctor ticks the final recommendation
-(an ACR line on an EU-only report prints without its prefix); no malignancy-risk percentage and no MKB code.
+(an ACR line on an EU-only report prints without its prefix); no malignancy-risk percentage and no MKB code; under
+18 the paediatric note and the lines P1-P9 instead of adult size thresholds.
 """
 from __future__ import annotations
 
@@ -20,16 +20,18 @@ from datetime import date, datetime
 
 from PySide6.QtCore import QDate, QEvent, QObject, QRegularExpression, Qt, QTimer, Signal
 from PySide6.QtGui import QAction, QDoubleValidator, QFont, QGuiApplication, QKeySequence, QRegularExpressionValidator
-from PySide6.QtWidgets import (QApplication, QButtonGroup, QCheckBox, QComboBox, QDateEdit, QFrame, QGridLayout, QGroupBox, QHBoxLayout, QInputDialog, QLabel, QLineEdit,
+from PySide6.QtWidgets import (QApplication, QButtonGroup, QCheckBox, QComboBox, QDateEdit, QDialog, QFileDialog,
+                               QFrame, QGridLayout, QGroupBox, QHBoxLayout, QInputDialog, QLabel, QLineEdit,
                                QListWidget, QListWidgetItem, QMainWindow, QMenu, QMessageBox, QPlainTextEdit,
                                QPushButton, QRadioButton, QScrollArea, QSizePolicy, QSplitter, QTabWidget, QToolBar,
                                QToolButton, QVBoxLayout, QWidget)
 
 from .. import __version__, storage
 from .. import thyroid as T
-from ..auth import AUTO_LOCK_MINUTES, User
+from ..auth import AUTO_LOCK_MINUTES, User, ui_visible
 from . import theme, tirads_icons
 from .auth_dialogs import ChangePasswordDialog, LoginDialog, confirm_password
+from .thyroid_map import ThyroidMap, TransverseView, gland_point, node_point
 
 TITLE = T.TITLE
 CHOOSE = "— izaberite —"
@@ -300,9 +302,10 @@ def rec_line(text: str) -> tuple[QWidget, QCheckBox]:
 class NoduleCard(QGroupBox):
     """One nodule: place and size, the five scored features (one set of ticks for both systems), what is not scored,
     the live ACR sum and EU category, the doctor's categories (changed only with a reason) and the recommendation
-    lines to tick (the printed system's lines pre-ticked)."""
+    lines to tick (the printed system's lines pre-ticked; under 18 the paediatric lines)."""
     changed = Signal()
     remove = Signal(object)
+    show_on_map = Signal(object)
 
     def __init__(self, nodule: dict, parent=None):
         super().__init__(parent)
@@ -324,11 +327,15 @@ class NoduleCard(QGroupBox):
         self.summary = QLabel()
         self.summary.setObjectName("hint")
         head.addWidget(self.summary, 1)
-        b = QPushButton("Ukloni")
-        b.setObjectName("labSmall")
-        b.setToolTip("Ukloni ovaj čvor iz nalaza")
-        b.clicked.connect(lambda _c=False: self.remove.emit(self))
-        head.addWidget(b)
+        for text, sig, tip in (("Prikaži na šemi", self.show_on_map, "Označi ovaj čvor na šemi štitaste žlezde"),
+                               ("Ukloni", self.remove, "Ukloni ovaj čvor iz nalaza")):
+            b = QPushButton(text)
+            b.setObjectName("labSmall")
+            b.setToolTip(tip)
+            b.clicked.connect(lambda _c=False, s=sig: s.emit(self))
+            head.addWidget(b)
+            if sig is self.show_on_map:
+                self.map_btn = b
         v.addLayout(head)
         self.body = QWidget()
         bl = QVBoxLayout(self.body)
@@ -436,8 +443,9 @@ class NoduleCard(QGroupBox):
         set_badge(self.eu_badge, EU_BADGE, ev.get("eu"))
         set_badge(self.acr_badge, ACR_BADGE, ev.get("acr"))
         self.summary.setText(", ".join(x for x in (T.place_text(v), T.size_text(v.get("size_mm"))) if x))
-        self.eu_line.setText(T.eu_line(v) + ("" if T.uses(report, "eu") else "  (ne štampa se)"))
-        self.acr_line.setText(T.acr_sum_text(v) + ("" if T.uses(report, "acr") else "  (prikaz, ne štampa se)"))
+        tag = f" – {T.CHILD_TAG}" if child else ""
+        self.eu_line.setText(T.eu_line(v) + tag + ("" if T.uses(report, "eu") else "  (ne štampa se)"))
+        self.acr_line.setText(T.acr_sum_text(v) + tag + ("" if T.uses(report, "acr") else "  (prikaz, ne štampa se)"))
         sug = ev.get("taller")
         if sug is not None and sug[0] and v.get("shape") != "taller":
             self.rows["shape"].extra.setText(f"Prema merama: viši nego širi (AP/T = {T._num(sug[1])}) – potvrdite oblik.")
@@ -454,6 +462,8 @@ class NoduleCard(QGroupBox):
 
     def _offered(self, ev: dict, child: bool) -> list[tuple[str, str]]:
         """(line as stored, line as shown) of every recommendation the doctor may tick."""
+        if child:
+            return [(T.PAED_LINES[k], f"{k}. {T.PAED_LINES[k]}") for k in T.PAED_LINES]
         out = []
         for name, recs in (("EU-TIRADS", ev.get("rec_eu") or []), ("ACR TI-RADS", ev.get("rec_acr") or [])):
             for kind, text in recs:
@@ -521,17 +531,91 @@ class NoduleCard(QGroupBox):
             theme.set_tone(w, "alarm" if k in keys else None)
 
 
+class NodeCard(QGroupBox):
+    """One cervical lymph node: level, side, size, its appearance and the assessment (calculated, the doctor may
+    choose another)."""
+    changed = Signal()
+    remove = Signal(object)
+    show_on_map = Signal(object)
+
+    def __init__(self, node: dict, parent=None):
+        super().__init__(parent)
+        self.node = node
+        self.rows: dict[str, FieldRow] = {}
+        v = QVBoxLayout(self)
+        head = QHBoxLayout()
+        self.badge = QLabel()
+        self.badge.setObjectName("biradsBadge")
+        head.addWidget(self.badge)
+        self.summary = QLabel()
+        self.summary.setObjectName("hint")
+        head.addWidget(self.summary, 1)
+        for text, sig in (("Prikaži na šemi", self.show_on_map), ("Ukloni", self.remove)):
+            b = QPushButton(text)
+            b.setObjectName("labSmall")
+            b.clicked.connect(lambda _c=False, s=sig: s.emit(self))
+            head.addWidget(b)
+        v.addLayout(head)
+        vals, coms = node.setdefault("values", {}), node.setdefault("comments", {})
+        for f in T.NODE_FIELDS:
+            row = FieldRow(f)
+            row.set_value(vals.get(f.key))
+            row.set_comment(coms.get(f.key))
+            row.changed.connect(self._row_changed)
+            self.rows[f.key] = row
+            v.addWidget(row)
+        self.calc = QLabel()
+        self.calc.setObjectName("hint")
+        self.calc.setWordWrap(True)
+        v.addWidget(self.calc)
+
+    def _row_changed(self):
+        self.collect()
+        self.changed.emit()
+
+    def collect(self) -> dict:
+        self.node["values"], self.node["comments"] = _collect_rows(self.rows)
+        return self.node
+
+    def refresh(self):
+        v = self.node.get("values") or {}
+        self.setTitle(f"Limfni čvor {self.node.get('n')}")
+        cls = T.node_final(self.node)
+        self.badge.setText(T.NODE_CLASSES.get(cls, "procena –"))
+        grp = {"normal": "benign", "indeterminate": "probably", "suspicious": "malignant"}.get(cls, "none")
+        if self.badge.property("cat") != grp:
+            self.badge.setProperty("cat", grp)
+            self.badge.style().unpolish(self.badge)
+            self.badge.style().polish(self.badge)
+        calc, why = T.node_class(v)
+        self.calc.setText(f"Izračunato (ETA 2013): {T.NODE_CLASSES.get(calc, '—')} – {', '.join(why)}")
+        lvl = next((o.label for o in T.LEVELS if o.id == v.get("level")), "")
+        self.summary.setText(", ".join(x for x in (lvl, T.size_text(v.get("size_mm"))) if x))
+
+    def set_missing(self, keys: set[str]):
+        for k, row in self.rows.items():
+            row.set_missing(k in keys)
+
+
 # ------------------------------------------------------------------------------------------------ the form
 class ReportForm(QWidget):
     changed = Signal()
     selected = Signal(int)
+    node_selected = Signal(int)
+    previous = Signal()
 
     def __init__(self, parent=None):
         super().__init__(parent)
         self.rows: dict[str, FieldRow] = {}
         self.cards: list[NoduleCard] = []
+        self.node_cards: list[NodeCard] = []
         v = QVBoxLayout(self)
         v.setSpacing(10)
+        self.paed = QLabel(T.PAED_NOTE)
+        self.paed.setObjectName("banner")
+        self.paed.setWordWrap(True)
+        self.paed.hide()
+        v.addWidget(self.paed)
         for key, title, fields in T.SECTIONS[:4]:
             v.addWidget(self._group(title, fields))
         nb = QGroupBox("5. Čvorovi")
@@ -541,16 +625,40 @@ class ReportForm(QWidget):
         row = QHBoxLayout()
         self.add_btn = QPushButton("+ Dodaj čvor")
         self.add_btn.clicked.connect(lambda: self.add_nodule())
+        self.prev_btn = QPushButton("Preuzmi čvorove iz prethodnog pregleda")
+        self.prev_btn.setToolTip("Isti brojevi i mesta; prethodna veličina za procenu rasta. Obeležja se opisuju iznova.")
+        self.prev_btn.clicked.connect(self.previous)
         self.no_nodules = QCheckBox("Bez čvorova")
         self.no_nodules.toggled.connect(self._no_nodules)
-        for w in (self.add_btn, self.no_nodules):
+        for w in (self.add_btn, self.prev_btn, self.no_nodules):
             row.addWidget(w)
         row.addStretch(1)
         nl.addLayout(row)
         self.nodules_group = nb
         v.addWidget(nb)
+        lb = QGroupBox("6. Limfni čvorovi vrata")
+        ll = QVBoxLayout(lb)
+        self.nodes_box = QVBoxLayout()
+        ll.addLayout(self.nodes_box)
+        # a suspicious lymph node: ONE recommendation of the report, naming the most suspicious nodule (coordinator,
+        # 3 Dec 2026), pre-ticked once; the doctor may untick it
+        self.node_rec_title = _sub("Preporuka (limfni čvorovi)")
+        self.node_rec_title.hide()
+        ll.addWidget(self.node_rec_title)
+        self.node_rec_box = QVBoxLayout()
+        self.node_rec_box.setSpacing(1)
+        ll.addLayout(self.node_rec_box)
+        self.node_rec_boxes: list[QCheckBox] = []
+        self.node_rec_auto, self.node_rec, self._node_rec_key = True, [], None
+        self.add_node_btn = QPushButton("+ Dodaj limfni čvor")
+        self.add_node_btn.clicked.connect(lambda: self.add_node())
+        lr = QHBoxLayout()
+        lr.addWidget(self.add_node_btn)
+        lr.addStretch(1)
+        ll.addLayout(lr)
+        v.addWidget(lb)
         for key, title, fields in T.SECTIONS[4:]:
-            v.addWidget(self._group("6. Zaključak" if key == "conclusion" else title, fields))  # lymph nodes: NM-2c
+            v.addWidget(self._group(title, fields))
         v.addStretch(1)
 
     def _group(self, title, fields) -> QGroupBox:
@@ -564,6 +672,33 @@ class ReportForm(QWidget):
             lay.addWidget(row)
         return g
 
+    def _node_rec_changed(self):
+        self.node_rec_auto = False
+        self.node_rec = [b.property("line") for b in self.node_rec_boxes if b.isChecked()]
+        self.changed.emit()
+
+    def _fill_node_rec(self, report: dict):
+        chosen = T.node_rec_chosen(report)
+        offered = T.node_recs(report) + [x for x in chosen if x not in T.node_recs(report)]
+        key = (tuple(offered), tuple(chosen))
+        if key == self._node_rec_key:
+            return
+        self._node_rec_key = key
+        for b in self.node_rec_boxes:
+            row = b.parentWidget()
+            row.hide()
+            row.setParent(None)
+            row.deleteLater()
+        self.node_rec_boxes = []
+        for line in offered:
+            row, b = rec_line(line)
+            b.setProperty("line", line)
+            b.setChecked(line in chosen)
+            b.toggled.connect(lambda _on: self._node_rec_changed())
+            self.node_rec_boxes.append(b)
+            self.node_rec_box.addWidget(row)
+        self.node_rec_title.setVisible(bool(offered))
+
     def _no_nodules(self, on: bool):
         if on and self.cards:
             self.no_nodules.blockSignals(True)
@@ -573,11 +708,12 @@ class ReportForm(QWidget):
             return
         self.changed.emit()
 
-    # ---------------------------------------------------------------- nodules
+    # ---------------------------------------------------------------- nodules and nodes
     def _card(self, nodule: dict) -> NoduleCard:
         card = NoduleCard(nodule)
         card.changed.connect(self.changed)
         card.remove.connect(self.remove_nodule)
+        card.show_on_map.connect(lambda c: self.selected.emit(c.nodule["n"]))
         self.cards.append(card)
         self.cards_box.addWidget(card)
         return card
@@ -603,8 +739,38 @@ class ReportForm(QWidget):
         T.renumber([c.nodule for c in self.cards])
         self.changed.emit()
 
+    def _node_card(self, node: dict) -> NodeCard:
+        card = NodeCard(node)
+        card.changed.connect(self.changed)
+        card.remove.connect(self.remove_node)
+        card.show_on_map.connect(lambda c: self.node_selected.emit(c.node["n"]))
+        self.node_cards.append(card)
+        self.nodes_box.addWidget(card)
+        return card
+
+    def add_node(self, values: dict | None = None) -> NodeCard:
+        x = T.new_node(len(self.node_cards) + 1)
+        x["values"] = dict(values or {})
+        card = self._node_card(x)
+        self.changed.emit()
+        self.node_selected.emit(x["n"])
+        return card
+
+    def remove_node(self, card: NodeCard):
+        if QMessageBox.question(self, "Ukloni limfni čvor", f"Ukloniti limfni čvor {card.node['n']}?") \
+                != QMessageBox.Yes:
+            return
+        self.node_cards.remove(card)
+        card.setParent(None)
+        card.deleteLater()
+        T.renumber([c.node for c in self.node_cards])
+        self.changed.emit()
+
     def card(self, n: int | None) -> NoduleCard | None:
         return next((c for c in self.cards if c.nodule.get("n") == n), None)
+
+    def node_card(self, n: int | None) -> NodeCard | None:
+        return next((c for c in self.node_cards if c.node.get("n") == n), None)
 
     def set_nodules(self, nodules: list[dict]):
         for card in self.cards:
@@ -621,21 +787,37 @@ class ReportForm(QWidget):
             row.set_value(a.get(k))
             row.set_comment(c.get(k))
         self.set_nodules(report.get("nodules") or [])
+        for card in self.node_cards:
+            card.setParent(None)
+            card.deleteLater()
+        self.node_cards = []
+        for x in T.renumber([dict(x) for x in report.get("nodes") or []]):
+            self._node_card(x)
         self.no_nodules.blockSignals(True)
         self.no_nodules.setChecked(bool(report.get("no_nodules")) and not self.cards)
         self.no_nodules.blockSignals(False)
+        self.node_rec_auto = report.get("node_rec_auto", True) is not False
+        self.node_rec = list(report.get("node_rec") or [])
+        self._node_rec_key = None
 
     def collect(self, report: dict) -> dict:
         report["answers"], report["comments"] = _collect_rows(self.rows)
         report["nodules"] = [c.collect() for c in self.cards]
+        report["nodes"] = [c.collect() for c in self.node_cards]
         report["no_nodules"] = self.no_nodules.isChecked() and not self.cards
+        report["node_rec_auto"] = self.node_rec_auto
+        report["node_rec"] = list(self.node_rec) if not self.node_rec_auto else T.node_recs(report)
         return report
 
     def refresh(self, report: dict):
         ev = T.evaluate(report)
         child = ev.get("child")
+        self.paed.setVisible(bool(child))
         for c in self.cards:
             c.refresh(report, ev.get(c.nodule.get("n")) or {}, bool(child))
+        for c in self.node_cards:
+            c.refresh()
+        self._fill_node_rec(report)
 
     def set_read_only(self, ro: bool):
         for w in self.findChildren(QWidget):
@@ -643,6 +825,7 @@ class ReportForm(QWidget):
                 w.setEnabled(not ro)
         for c in self.cards:
             c.toggle.setEnabled(True)
+            c.map_btn.setEnabled(True)
 
     def mark_missing(self, keys: set[str]):
         for k, row in self.rows.items():
@@ -650,6 +833,9 @@ class ReportForm(QWidget):
         for c in self.cards:
             n = c.nodule.get("n")
             c.set_missing({k.split(".", 1)[1] for k in keys if k.startswith(f"n{n}.")})
+        for c in self.node_cards:
+            n = c.node.get("n")
+            c.set_missing({k.split(".", 1)[1] for k in keys if k.startswith(f"l{n}.")})
 
 
 # ------------------------------------------------------------------------------------------------ the window
@@ -675,6 +861,7 @@ class ThyroidWindow(QMainWindow):
         self.form: ReportForm | None = None
         self.dirty = False
         self.selected: int | None = None
+        self.selected_node: int | None = None
         self._loading = False
         self._locked = False
         self._stamp = None
@@ -727,6 +914,14 @@ class ThyroidWindow(QMainWindow):
                             tip=f"Potpisan nalaz menja lekar koji ga je potpisao (do {T.REOPEN_DAYS} dana) ili "
                                 "administrator, uz razlog")
         tb.addSeparator()
+        pmenu = QMenu(self)
+        pmenu.addAction("Štampaj nalaz…", self.print_report)
+        pmenu.addAction("Sačuvaj nalaz kao PDF…", self.save_pdf)
+        self.print_btn = QToolButton(text="Štampa ▾")
+        self.print_btn.setMenu(pmenu)
+        self.print_btn.setPopupMode(QToolButton.InstantPopup)
+        self.a_print = tb.addWidget(self.print_btn)
+        self.a_print.setVisible(ui_visible(self.user, "nm_print"))         # residents print nothing
         self.a_copy = act("Kopiraj nalaz", self.copy_report, "Ctrl+Shift+C")
         spacer = QWidget()
         spacer.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
@@ -771,6 +966,8 @@ class ThyroidWindow(QMainWindow):
         mv.addWidget(self.scroll, 1)
         split.addWidget(mid)
         self.tabs = QTabWidget()
+        self.map_panel = self._build_map_panel()
+        self.tabs.addTab(self.map_panel, "Šema")
         self.text = QPlainTextEdit(readOnly=True)
         self.text.setFont(QFont("Consolas", 9))
         self.tabs.addTab(self.text, "Nalaz")
@@ -788,6 +985,8 @@ class ThyroidWindow(QMainWindow):
         self.form = ReportForm()
         self.form.changed.connect(self._changed)
         self.form.selected.connect(self.select_nodule)
+        self.form.node_selected.connect(self.select_node)
+        self.form.previous.connect(self.take_previous)
         self.scroll.setWidget(self.form)
 
     def _build_header(self) -> QWidget:
@@ -824,6 +1023,47 @@ class ThyroidWindow(QMainWindow):
         self.state_banner.setWordWrap(True)
         self.state_banner.hide()
         g.addWidget(self.state_banner, 2, 0, 1, 4)
+        return w
+
+    def _build_map_panel(self) -> QWidget:
+        w = QWidget()
+        v = QVBoxLayout(w)
+        v.setContentsMargins(4, 4, 4, 4)
+        top = QHBoxLayout()
+        self.place_btn = QPushButton("Postavi klikom")
+        self.place_btn.setCheckable(True)
+        self.place_btn.setToolTip("Klik na šemu upisuje režanj i trećinu izabranog čvora (na šemi vrata: nivo i "
+                                  "stranu limfnog čvora); klik na oznaku bira čvor")
+        self.place_btn.toggled.connect(self._placing)
+        top.addWidget(self.place_btn)
+        top.addStretch(1)
+        v.addLayout(top)
+        self.map_tabs = QTabWidget()
+        self.map = ThyroidMap("gland")
+        self.map.placed.connect(self._map_placed)
+        self.map.picked.connect(self.select_nodule)
+        self.neck = ThyroidMap("neck")
+        self.neck.placed.connect(self._neck_placed)
+        self.neck.picked.connect(self.select_node)
+        self.map_tabs.addTab(self.map, "Štitasta žlezda")
+        self.map_tabs.addTab(self.neck, "Limfni čvorovi vrata")
+        self.map_tabs.currentChanged.connect(lambda _i: self._placing(self.place_btn.isChecked()))
+        v.addWidget(self.map_tabs, 3)
+        self.transverse = TransverseView()
+        v.addWidget(self.transverse, 1)
+        leg = QHBoxLayout()
+        for k in (2, 3, 4, 5):
+            sw = QLabel(f"EU {k}")
+            sw.setObjectName("biradsBadge")
+            sw.setProperty("cat", T.group(k))
+            leg.addWidget(sw)
+        leg.addStretch(1)
+        v.addLayout(leg)
+        hint = QLabel("Šema je pogled spreda: desni režanj pacijenta je levo. Krug = čvor (veličina prema najvećem "
+                      "promeru), prsten = cista; boja prema kategoriji sistema koji se štampa.")
+        hint.setObjectName("hint")
+        hint.setWordWrap(True)
+        v.addWidget(hint)
         return w
 
     # ---------------------------------------------------------------- the list
@@ -934,6 +1174,7 @@ class ThyroidWindow(QMainWindow):
             self.f_systems.setCurrentIndex(max(0, self.f_systems.findData(report.get("systems") or T.DEFAULT_SYSTEMS)))
             self.form.load(report)
             self.selected = (report.get("nodules") or [{}])[0].get("n")
+            self.selected_node = None
         finally:
             self._loading = False
         self.dirty = False
@@ -978,6 +1219,10 @@ class ThyroidWindow(QMainWindow):
             self.missing_list.addItem(it)
         self.tabs.setTabText(self.tabs.indexOf(self.missing_list), f"Nedostaje ({len(gaps)})" if gaps else "Nedostaje")
         self.form.mark_missing({k for k, _t in gaps})
+        self.map.set_points([gland_point(r, f) for f in r.get("nodules") or []], self.selected)
+        self.neck.set_points([node_point(x) for x in r.get("nodes") or []], self.selected_node)
+        sel = next((f for f in r.get("nodules") or [] if f.get("n") == self.selected), None)
+        self.transverse.set_nodule(self.selected if sel else None, (sel or {}).get("values", {}).get("size_mm"))
         self.status_label.setText(f"Nedostaje obaveznih elemenata: {len(gaps)}   Status: "
                                   f"{STATUS.get(r.get('status'), '')}" + ("   (izmene nisu sačuvane)" if self.dirty
                                                                            else ""))
@@ -995,6 +1240,7 @@ class ThyroidWindow(QMainWindow):
         self.a_final.setVisible(T.may_sign(self.user))
         self.a_reopen.setVisible(final)
         self.a_reopen.setEnabled(final and T.may_reopen(self.user, r))
+        self.place_btn.setEnabled(edit and not final)
         if final:
             when = r.get("finalized_at") or ""
             try:
@@ -1009,8 +1255,10 @@ class ThyroidWindow(QMainWindow):
             self.state_banner.show()
         else:
             self.state_banner.hide()
+        if final and self.place_btn.isChecked():
+            self.place_btn.setChecked(False)
 
-    # ---------------------------------------------------------------- moving in the form
+    # ---------------------------------------------------------------- the diagrams
     def _show_in_form(self, widget, x: int = 0, y: int = 40):
         """Scroll the form to a widget after the layout has caught up (a card just opened has no geometry yet)."""
         def go():
@@ -1027,20 +1275,59 @@ class ThyroidWindow(QMainWindow):
         if card is not None:
             card.set_open(True)
             self._show_in_form(card, 0, 40)
+        self.tabs.setCurrentWidget(self.map_panel)
+        self.map_tabs.setCurrentIndex(0)
         self._refresh()
+
+    def select_node(self, n: int | None):
+        self.selected_node = n
+        card = self.form.node_card(n)
+        if card is not None:
+            self._show_in_form(card, 0, 40)
+        self.tabs.setCurrentWidget(self.map_panel)
+        self.map_tabs.setCurrentIndex(1)
+        self._refresh()
+
+    def _placing(self, on: bool):
+        self.map.set_placing(on and self.map_tabs.currentIndex() == 0)
+        self.neck.set_placing(on and self.map_tabs.currentIndex() == 1)
+
+    def _map_placed(self, lobe: str, third: str):
+        if self.report.get("status") == "final":
+            return
+        card = self.form.card(self.selected)
+        if card is None:
+            card = self.form.add_nodule()
+        card.set_values(lobe=lobe, third=third if lobe != "isthmus" else "")
+        self.selected = card.nodule["n"]
+        self._show_in_form(card, 0, 40)
+        self._refresh()
+
+    def _neck_placed(self, level: str, side: str):
+        if self.report.get("status") == "final":
+            return
+        card = self.form.node_card(self.selected_node)
+        if card is None:
+            card = self.form.add_node()
+        for k, val in (("level", level), ("side", side)):
+            card.rows[k].set_value(val)
+        card.collect()
+        self.selected_node = card.node["n"]
+        self._changed()
 
     def _missing_clicked(self, item):
         key = item.data(Qt.UserRole)
         if not key:
             return
-        if key[0] == "n" and "." in key:
+        if key[0] in "nl" and "." in key:
             try:
                 n = int(key[1:].split(".", 1)[0])
             except ValueError:
                 return
-            card = self.form.card(n)
+            card = self.form.card(n) if key[0] == "n" else self.form.node_card(n)
             if card is not None:
-                card.set_open(True)
+                if key[0] == "n":
+                    card.set_open(True)
                 row = card.rows.get(key.split(".", 1)[1])
                 self._show_in_form(row or card, 0, 60)
             return
@@ -1050,6 +1337,25 @@ class ThyroidWindow(QMainWindow):
             self._show_in_form(target, 0, 60)
         if key == "patient_id":
             self.f_patient.setFocus()
+
+    def take_previous(self):
+        """„Preuzmi čvorove iz prethodnog pregleda” of the same patient (the newest signed one before this)."""
+        r = self.collect()
+        try:
+            prev = [x for x in self.store.of_patient(r.get("patient_id")) if x.get("id") != r.get("id")
+                    and x.get("status") == "final" and (x.get("exam_date") or "") <= r.get("exam_date", "")]
+        except (T.ThyroidError, *storage.Errors):
+            prev = []
+        if not prev:
+            QMessageBox.information(self, TITLE, "Za ovog pacijenta nema ranijeg potpisanog nalaza.")
+            return
+        if self.form.cards and QMessageBox.question(
+                self, TITLE, "Zameniti čvorove ovog nalaza čvorovima iz prethodnog pregleda?") != QMessageBox.Yes:
+            return
+        self.form.no_nodules.setChecked(False)
+        self.form.set_nodules(T.nodules_from(prev[0], r.get("exam_date")))
+        self.statusBar().showMessage(f"Preuzeti čvorovi iz pregleda {T.date_label(prev[0]['exam_date'])}.", 6000)
+        self._changed()
 
     # ---------------------------------------------------------------- actions
     def _confirm_discard(self) -> bool:
@@ -1138,6 +1444,40 @@ class ThyroidWindow(QMainWindow):
             QMessageBox.warning(self, "Izmeni nalaz", str(e))
         except storage.Errors:
             QMessageBox.information(self, "Izmeni nalaz", DB_AWAY)
+
+    def _html(self) -> str:
+        return T.report_html(self.collect(), self._names())
+
+    def print_report(self):
+        from PySide6.QtGui import QPageSize
+        from PySide6.QtPrintSupport import QPrintDialog, QPrinter
+
+        from .lab_orders import _document
+        if not T.may_print(self.user):
+            return
+        printer = QPrinter(QPrinter.HighResolution)
+        printer.setPageSize(QPageSize(QPageSize.A4))
+        dlg = QPrintDialog(printer, self)
+        dlg.setWindowTitle("Štampaj nalaz ultrazvuka štitaste žlezde")
+        if dlg.exec() == QDialog.Accepted:
+            _document(self._html()).print_(printer)
+
+    def save_pdf(self):
+        from .lab_orders import html_to_pdf
+        if not T.may_print(self.user):
+            return
+        r = self.collect()
+        name = f"Stitasta zlezda {r.get('patient_id') or 'nalaz'} {r.get('exam_date')}.pdf"
+        path, _ = QFileDialog.getSaveFileName(self, "Sačuvaj nalaz kao PDF", name, "PDF (*.pdf)")
+        if not path:
+            return
+        try:
+            with open(path, "wb") as f:
+                f.write(html_to_pdf(self._html()))
+        except Exception as e:  # noqa: BLE001 - say what went wrong with the file
+            QMessageBox.warning(self, "PDF", f"PDF nije sačuvan: {e}")
+            return
+        self.statusBar().showMessage(f"Sačuvano: {path}", 6000)
 
     def copy_report(self):
         QGuiApplication.clipboard().setText(self.text.toPlainText())
