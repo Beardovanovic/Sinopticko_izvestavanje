@@ -24,6 +24,14 @@ git switch -c moja-grana origin/release/v0.5
 - Računaru koji indeksira fotografije treba isti model (`Preuzmi model za proveru organa.bat`); bez modela,
   klasifikatora ili uključene grupe provera se ne radi. Najviše oko 20 s provere po prolazu indeksiranja.
 - Bez promene baze (šema ostaje 20): dve nove kolone samo u lokalnom indeksu fotografija i jedno podešavanje.
+## v0.71.1 — Ispravka testova koji padaju kad prođu ponoć (2026-12-03)
+
+- **Samo testovi, program se ne menja.** Testovi slanja materijala na stranu (`test_lab_sendout.py`,
+  `test_lab_sendout_ui.py`) računali su „danas” jednom, pri učitavanju fajla. Kada je pokretanje prešlo ponoć,
+  test je poredio jučerašnji datum sa današnjim koji program upiše i padao. Sada se datum računa u trenutku
+  kada se test izvršava. Ostali testovi provereni, nijedan drugi nema isti obrazac.
+- Bez promene baze.
+
 ## v0.71.0 — Novo ime: BRPIS – Patološki informacioni sistem (2026-12-03)
 
 - **Program se sada zove BRPIS – Patološki informacioni sistem.** Od alata za sinoptičke nalaze o tumorima postao je
