@@ -16,7 +16,7 @@ that was switched off holds nothing up), reads the label from the shared slide f
 the indexing computer takes the readings into its index and publishes it. With the CUDA build of llama.cpp the
 model runs on the graphics card (-ngl 99), otherwise on the processor, at low priority.
 
-vSIX (Bojan, 2 Dec 2026): GLM-OCR reads every slide label twice, the original and its black-and-white picture
+v0.76 (Bojan, 2 Dec 2026): GLM-OCR reads every slide label twice, the original and its black-and-white picture
 (ocr.bw_label_jpeg), and the six readings of the three engines decide (slides.consensus). The worker does both in
 one claim, after the two fast engines, under the same settings of where and when it runs.
 
@@ -68,7 +68,7 @@ CREATE TABLE IF NOT EXISTS ocr3_queue (
     text_c      TEXT,
     error       TEXT,
     angle       INTEGER NOT NULL DEFAULT 0,-- the turn that makes the picture upright (orient.py), done before reading
-    case_c_bw   TEXT,                      -- vSIX: the reading of the black-and-white picture (kinds with one)
+    case_c_bw   TEXT,                      -- v0.76: the reading of the black-and-white picture (kinds with one)
     code_c_bw   TEXT,
     text_c_bw   TEXT,                      -- NULL = not read (an older version read the item)
     PRIMARY KEY (kind, item)
@@ -76,7 +76,7 @@ CREATE TABLE IF NOT EXISTS ocr3_queue (
 CREATE INDEX IF NOT EXISTS ocr3_queue_waiting ON ocr3_queue (read_at, priority, queued_at);
 """
 SLIDE = "slide"
-_BW_COLS = ("case_c_bw", "code_c_bw", "text_c_bw")    # vSIX: added to a queue made by an older version
+_BW_COLS = ("case_c_bw", "code_c_bw", "text_c_bw")    # v0.76: added to a queue made by an older version
 
 
 class ModelError(Exception):
@@ -334,7 +334,7 @@ class Kind:
     parse: object
     root: object
     missing: str = "nema slike"
-    bw: object = None                    # vSIX: (upright JPEG) -> its black-and-white picture (JPEG) | None
+    bw: object = None                    # v0.76: (upright JPEG) -> its black-and-white picture (JPEG) | None
 
 
 KINDS: dict[str, Kind] = {}
@@ -368,7 +368,7 @@ def _slide_bw(jpeg):
     return ocr.bw_label_jpeg(jpeg)
 
 
-# vSIX (Bojan, 2 Dec 2026): GLM-OCR reads every slide label twice – the original and its black-and-white picture
+# v0.76 (Bojan, 2 Dec 2026): GLM-OCR reads every slide label twice – the original and its black-and-white picture
 register(Kind(SLIDE, _slide_load, _slide_parse, _slide_root, "preparat nema sliku nalepnice", _slide_bw))
 
 
@@ -468,7 +468,7 @@ class Claimed(tuple):
 
 def finish(conn, item: str, host: str, dev: str, case: str | None, code: str | None, text: str,
            error: str | None = None, kind: str = SLIDE, bw: tuple | None = None) -> None:
-    """The reading, written once: only by the computer that holds the claim. `bw` (case, code, text): vSIX, the
+    """The reading, written once: only by the computer that holds the claim. `bw` (case, code, text): v0.76, the
     reading of the black-and-white picture."""
     bw = tuple(bw) if bw is not None else (None, None, None)
     with conn:
@@ -487,7 +487,7 @@ def release(conn, item: str, host: str, kind: str = SLIDE) -> None:
 
 def readings_since(conn, since: str = "", kind: str = SLIDE, bw: bool = False) -> list[tuple]:
     """(item, queued_at, read_at, read_by, device, case_c, code_c, text_c, error) read after `since`; with `bw`
-    (vSIX) followed by case_c_bw, code_c_bw, text_c_bw."""
+    (v0.76) followed by case_c_bw, code_c_bw, text_c_bw."""
     extra = ", case_c_bw, code_c_bw, text_c_bw" if bw else ""
     try:
         if bw:
@@ -608,7 +608,7 @@ class Worker:
             try:
                 lines = self.read_lines(jpeg)
                 bw = None
-                if kind.bw is not None:                      # vSIX: then its black-and-white picture
+                if kind.bw is not None:                      # v0.76: then its black-and-white picture
                     try:
                         picture = kind.bw(jpeg)
                     except Exception:

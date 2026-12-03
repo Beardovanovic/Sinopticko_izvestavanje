@@ -512,7 +512,7 @@ class UnassignedDialog(QDialog):
         self._slides = {sl.folder: sl for sl in slides}
         for sl in slides:
             reads = sl.readings
-            if sl.six and sl.best:                            # vSIX: the best candidate first
+            if sl.six and sl.best:                            # v0.76: the best candidate first
                 text = sl.caption + f"\nNajverovatnije: {sl.best} (proverite nalepnicu)"
             else:
                 text = sl.caption + (f"\nA: {sl.case_a or '–'} · B: {sl.case_b or '–'}" if reads else "")
@@ -559,7 +559,7 @@ class UnassignedDialog(QDialog):
             return
         m = QMenu(self)
         sl = self._slides.get(li.data(Qt.UserRole))
-        if sl is not None and sl.six and sl.best and type(self) is UnassignedDialog:   # vSIX: best candidate first
+        if sl is not None and sl.six and sl.best and type(self) is UnassignedDialog:   # v0.76: best candidate first
             m.addAction(f"Dodeli slučaju {sl.best} (najviše čitanja)", lambda: self._assign_best(sl))
         m.addAction("Pregled preparata…", lambda: self.preview(li))
         m.addAction("Otvori u SlideViewer-u",
@@ -567,7 +567,7 @@ class UnassignedDialog(QDialog):
         m.exec(self.view.viewport().mapToGlobal(pos))
 
     def _assign_best(self, sl) -> None:
-        """vSIX: a person confirms the best candidate of a nesigurno slide (nothing is filed without a person)."""
+        """v0.76: a person confirms the best candidate of a nesigurno slide (nothing is filed without a person)."""
         self.index.assign(sl.folder, sl.best, next((k for k in sl.codes if k), None), self.user)
         self.reload()
 

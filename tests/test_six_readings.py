@@ -1,4 +1,4 @@
-"""vSIX (Bojan, 2 Dec 2026): RapidOCR, Tesseract and GLM-OCR each read the original label AND its black-and-white
+"""v0.76 (Bojan, 2 Dec 2026): RapidOCR, Tesseract and GLM-OCR each read the original label AND its black-and-white
 picture; the six readings decide (slides.consensus), engines counting before readings (coordinator, 3 Dec 2026)."""
 import os
 import sqlite3
@@ -40,7 +40,7 @@ def test_nothing_valid_read():
 
 
 def test_engines_count_before_readings():
-    # RapidOCR + Tesseract once each against GLM-OCR on both pictures: the pair wins, za proveru (as before vSIX)
+    # RapidOCR + Tesseract once each against GLM-OCR on both pictures: the pair wins, za proveru (as before v0.76)
     v = _c((R, O, "1/26", None), (T, O, "1/26", None), (G, O, "7/26", None), (G, B, "7/26", None))
     assert v.case == "1/26" and v.check and v.other == "7/26"
     # three engines once each beat two engines with more readings

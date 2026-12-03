@@ -4,7 +4,7 @@ Engine A, RapidOCR (PP-OCRv6 ONNX models inside the `rapidocr` package, run by o
 uses), finds the text lines on the label and reads them. Engine B, Tesseract 5 (tesseract/ folder of the portable
 version, English tessdata_best model), reads the same line crops once more, one line at a time, with only the
 characters a label can have. slides.read_label compares the two readings: a case number both engines read the
-same is accepted, anything else waits in Nerazvrstani for a person. Since vSIX (Bojan, 2 Dec 2026) every engine also
+same is accepted, anything else waits in Nerazvrstani for a person. Since v0.76 (Bojan, 2 Dec 2026) every engine also
 reads the black-and-white picture of the label (bw_picture) and six readings decide (slides.consensus).
 
 If Tesseract is missing or does not start, nothing is filed by OCR (v0.60; before, engine A decided alone) and

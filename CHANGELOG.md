@@ -8,6 +8,25 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.76.0 — Nalepnice preparata: šest čitanja (original i crno-belo) (2026-12-03)
+
+- **Sva tri programa čitaju i originalnu i crno-belu sliku nalepnice** (RapidOCR, Tesseract i GLM-OCR): šest čitanja
+  po nalepnici. Crno-bela slika je ista obrada kao od v0.66 (redovi nalepnice očišćeni od mrlja, koda i ivica),
+  sada je čitaju sva tri programa, ne samo Tesseract.
+- **Novo pravilo odluke:** broj se prihvata kada ga pročitaju bar dva različita programa i kada je ispred svakog
+  drugog broja – prvo po broju programa koji su ga pročitali, pa po broju čitanja. Dva čitanja istog programa
+  (original + crno-belo) nikad nisu dovoljna. Neodlučeno (nijedan broj sa dva programa, ili dva broja jednaka) ide u
+  Nerazvrstane; desni klik nudi prvo najverovatniji broj („Dodeli slučaju … (najviše čitanja)”), a dodeljuje ga osoba.
+- RapidOCR i Tesseract čitaju odmah (četiri čitanja; preparat se razvrstava ako to pravilo već prođe), GLM-OCR čita
+  obe slike kasnije u pozadini, kao i do sada, sa istim podešavanjima gde i kada radi. **Preparat razvrstan posle
+  prva četiri čitanja GLM-OCR nikad ne premešta**; ako se šest čitanja ne slaže, preparat ostaje na slučaju sa
+  oznakom ZA PROVERU (kada je jedan program na obe slike pročitao drugi broj).
+- Svih šest čitanja se vidi u opisu preparata: „RapidOCR: 10926/26 Kalup 2 (c-b: 10926/26 Kalup 2) · …”.
+- Ranije pročitane nalepnice se ne čitaju ponovo (ostaju po pravilu dva od tri); nove nalepnice i „Pročitaj ponovo”
+  dobijaju šest čitanja. Isečci sa fotografija makroskopije ostaju na pravilu dva od tri.
+- Izmereno na 102 probne nalepnice: brza čitanja 0,8 s → 1,3 s po nalepnici; 98/98 štampanih tačno, 0 pogrešnih.
+- Bez promene baze: nove kolone u lokalnom indeksu preparata i u redu čekanja GLM-OCR dodaju se same.
+
 ## v0.75.0 — Nuklearna medicina, deo 1: EU-TIRADS i ACR TI-RADS (proračun i čuvanje) (2026-12-03)
 
 - **Prvi deo novog radnog mesta Nuklearna medicina** (ultrazvuk štitaste žlezde): obrazac, proračun i čuvanje
