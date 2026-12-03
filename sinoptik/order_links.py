@@ -54,7 +54,7 @@ FNA = "Aspiracija tankom iglom (citologija)"
 WHAT_ALLOWED = {
     BREAST_BX: "samo CAP protokoli biopsije dojke (invazivni karcinom ili DCIS)",
     BREAST_BX | LYMPH_NODE: "CAP protokoli biopsije dojke ili obrazac limfnog čvora",
-    THYROID_CYTOLOGY: "samo Bethesda citologija štitaste žlezde",
+    THYROID_CYTOLOGY: "samo Betezda citologija štitaste žlezde",
 }
 
 SCHEMA = """
