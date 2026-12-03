@@ -102,7 +102,7 @@ def qapp():
     return QApplication.instance() or QApplication([])
 
 
-def _wait(qapp, cond, timeout=10):
+def _wait(qapp, cond, timeout=30):     # returns as soon as cond holds; 30 s for a slow Windows runner
     end = time.time() + timeout
     while time.time() < end:
         qapp.processEvents()
