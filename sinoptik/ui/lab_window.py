@@ -225,6 +225,19 @@ class OrderCard(QFrame):
                                                                      if a.get("staining_at") else "nije započeto")
                                         for a in order["antibodies"]))
             lay.addWidget(ticks)
+        if order["kind"] == "antibodies" and state in ("working", "done"):     # 3a: a run's control failed
+            from .. import ihc_runs                  # order["qc"]: put on by the board's reload
+            runs_ = order.get("qc") or {}
+            names = {a["n"]: a["name"] for a in order.get("antibodies") or ()}
+            again = [names[n] for n, st in sorted(runs_.items()) if st == ihc_runs.FAILED and n in names]
+            going = [names[n] for n, st in sorted(runs_.items()) if st == ihc_runs.REPEATING and n in names]
+            if again or going:
+                qc = QLabel(" · ".join(([f"Ponoviti: {esc(', '.join(again))} (kontrola nije prošla)"] if again else [])
+                                       + ([f"Ponavlja se: {esc(', '.join(going))}"] if going else [])))
+                qc.setObjectName("labStaining")
+                qc.setWordWrap(True)
+                qc.setToolTip("Kontrole bojenja… na traci table")
+                lay.addWidget(qc)
         if order["kind"] == "antibodies" and state in ("working", "done"):     # v0.47: internal to the laboratory
             stainer = L.stainer_text(order)
             if stainer or state == "working":
@@ -1730,6 +1743,8 @@ class LabWindow(QMainWindow):
                            tip="Lekar je naručio na papirnoj uputnici: laboratorija upisuje narudžbenicu sama")
         self.a_usage = act("Potrošnja antitela…", self.show_usage,
                            tip="Koliko se antitela troši (1, 3, 6 i 12 meseci), zaliha, predlozi i izvoz u Excel")
+        self.a_controls = act("Kontrole bojenja…", self.show_controls,
+                              tip="Ture bojenja i kontrole za ER, PR, HER2 i PD-L1, pločice za ponavljanje, lot")
         self.a_devices = act("Aparati…", self.show_devices,
                              tip="Spisak aparata laboratorije: stainer aparati i drugi")
         self.a_gross = act("Makroskopija…", self.show_grossing, "Ctrl+M",
@@ -1855,6 +1870,7 @@ class LabWindow(QMainWindow):
         self.a_devices.setVisible(ui_visible(user, "lab_devices") and bool(labs))
         self.a_paper.setVisible(ui_visible(user, "lab_paper_order") and bool(labs))
         self.a_usage.setVisible(ui_visible(user, "lab_usage") and "imuno" in labs)
+        self.a_controls.setVisible(ui_visible(user, "lab_usage") and "imuno" in labs)     # 3a: Imunolab
         self.a_biopsies.setVisible(ui_visible(user, "imaging_receive"))
         self.a_cyto.setVisible(CB.LAB in labs and (user is None or user.can("lab_work")))
         self.a_nm.setVisible(self.a_cyto.isVisible())        # NM-3: only the cytology bench receives NM smears
@@ -1962,6 +1978,14 @@ class LabWindow(QMainWindow):
             if not force and stamp == self._stamp:
                 return
             data = self.db.lab.board(self.scope, done_day=day, done_number=number)
+            from .. import ihc_runs                   # 3a: the controls of the runs, on the cards they concern
+            qc = ihc_runs.states(self.db.conn, [o["id"] for k in ("working", "done") for o in data[k]
+                                                if o["kind"] == "antibodies"])
+            for k in ("working", "done"):
+                for o in data[k]:
+                    mine = {n: st for (oid, n), st in qc.items() if oid == o["id"]}
+                    if mine:
+                        o["qc"] = mine
             stock = L.alerts_text(self.db.lab.stock_alerts()) if self._shows_imuno() else ""
             self._stamp = stamp
         except Exception as e:  # noqa: BLE001 - the share is away for a moment: try again at the next tick
@@ -2219,6 +2243,13 @@ class LabWindow(QMainWindow):
         if self.can_act:
             from .ab_usage import UsageDialog
             UsageDialog(self.db, self.user, self).exec()
+            self.reload(force=True)
+
+    def show_controls(self):
+        """„Kontrole bojenja…” (Imunolab, 3a)."""
+        if self.can_act:
+            from .ihc_runs import ControlsDialog
+            ControlsDialog(self.db, self.user, self).exec()
             self.reload(force=True)
 
     def cancel_paper(self, order_id: int, seen: dict | None = None):

@@ -125,6 +125,12 @@ class IhcRow(QFrame):
         self.notice.setObjectName("ihcNotice")
         self.notice.setWordWrap(True)
         lay.addWidget(self.notice)
+        self.qc = None                               # 3a: the control of the run that stained this slide
+        self.qc_label = QLabel()
+        self.qc_label.setObjectName("ihcNotice")
+        self.qc_label.setWordWrap(True)
+        self.qc_label.hide()
+        lay.addWidget(self.qc_label)
         self.result.currentIndexChanged.connect(self._result_changed)
         self.percent.valueChanged.connect(self._edited)
         self.intensity.currentIndexChanged.connect(self._edited)
@@ -156,6 +162,17 @@ class IhcRow(QFrame):
     def set_state(self, state: str, reason: str = "", editable: bool = True) -> None:
         self.state, self.reason, self.editable = state, reason, editable
         self._apply()
+
+    def set_qc(self, state: str | None) -> None:
+        """3a: „kontrola nije prošla – ponavlja se” and the like under the row (never blocks, never printed). That
+        nothing is judged yet is said only once the result can be written."""
+        from .. import ihc_runs
+        self.qc = state
+        show = state in (ihc_runs.FAILED, ihc_runs.REPEATING) or (
+            state == ihc_runs.PENDING and IHC.unlocked(getattr(self, "state", IHC.ORDERED)))
+        self.qc_label.setText(f"Kontrola bojenja: {ihc_runs.STATE_TEXT[state]}" if show else "")
+        theme.set_tone(self.qc_label, "alarm" if state != ihc_runs.PENDING else "warn")
+        self.qc_label.setVisible(show)
 
     def _result_changed(self, *_):
         self._apply()
@@ -215,8 +232,9 @@ class IhcRows(QWidget):
     def _key(self, r: dict):
         return IHC.key(r) or ("hand", r.get("antibody"), r.get("block"))
 
-    def set_rows(self, rows: list[dict], states: dict, editable: bool) -> None:
-        """The rows as they are now. A row that is already shown keeps its widget (and the focus in it)."""
+    def set_rows(self, rows: list[dict], states: dict, editable: bool, qc: dict | None = None) -> None:
+        """The rows as they are now. A row that is already shown keeps its widget (and the focus in it).
+        qc: 3a, {(order id, n): state of the run's control}."""
         keys = [self._key(r) for r in rows]
         if keys != [self._key(w.base) for w in self.widgets]:
             for w in self.widgets:
@@ -233,6 +251,7 @@ class IhcRows(QWidget):
                 w.load(r)
             st = states.get(r.get("order"), {}) if IHC.key(r) else {}
             w.set_state(IHC.row_state(r, states), st.get("reason", ""), editable)
+            w.set_qc((qc or {}).get((r.get("order"), r.get("n"))) if IHC.key(r) else None)
 
     def rows(self) -> list[dict]:
         return [w.value() for w in self.widgets]
@@ -265,8 +284,20 @@ class IhcSection(QGroupBox):
         self.hide()
 
     def set_rows(self, rows: list[dict], states: dict, editable: bool, visible: bool = True) -> None:
-        self.list.set_rows(rows, states, editable)
+        self.list.set_rows(rows, states, editable, self._qc(rows))
         self.setVisible(bool(rows) and visible)
+
+    def _qc(self, rows: list[dict]) -> dict:
+        """3a: the control states of the slides of these rows, from the window's database."""
+        db = getattr(self.window(), "db", None)
+        ids = [r.get("order") for r in rows if IHC.key(r)]
+        if db is None or not ids:
+            return {}
+        from .. import ihc_runs, storage
+        try:
+            return ihc_runs.states(db.conn, ids)
+        except storage.Errors:
+            return {}
 
     def rows(self) -> list[dict]:
         return self.list.rows()
