@@ -149,6 +149,9 @@ class OrderCard(QFrame):
             expired.setObjectName("labExpired")
             expired.setWordWrap(True)
             lay.addWidget(expired)
+        if order.get("lot_warn"):                   # L2: stained with a lot that is not verified (put on by reload)
+            from . import lot_checks as lot_ui
+            lot_ui.card_line(lay, order)
 
         if external:
             from .. import external as X
@@ -773,6 +776,9 @@ class StainingDialog(QDialog):
                 box.addLayout(line)
             else:
                 box.addWidget(c)
+            if order.get("lot_lines", {}).get(a["n"]):     # L2: the lot in use is not verified (never blocks)
+                from . import lot_checks as lot_ui
+                lot_ui.staining_line(box, order["lot_lines"][a["n"]])
             self.ticks[a["n"]] = c
         area = QScrollArea()
         area.setWidgetResizable(True)
@@ -1732,6 +1738,8 @@ class LabWindow(QMainWindow):
                            tip="Koliko se antitela troši (1, 3, 6 i 12 meseci), zaliha, predlozi i izvoz u Excel")
         self.a_devices = act("Aparati…", self.show_devices,
                              tip="Spisak aparata laboratorije: stainer aparati i drugi")
+        self.a_lots = act("Verifikacija lotova…", self.show_lot_checks,
+                          tip="Novi lot antitela se proverava pre upotrebe: zapis verifikacije i potvrda patologa")
         self.a_gross = act("Makroskopija…", self.show_grossing, "Ctrl+M",
                            tip="Broj slučaja i makroskopski opis (sa diktiranjem i fotografijama), štampa koda "
                                "slučaja – za ostalo slučaj otvara patolog")
@@ -1795,6 +1803,8 @@ class LabWindow(QMainWindow):
         self.stock_line.linkActivated.connect(lambda _href: self.show_antibodies(alerts_only=True))
         self.stock_line.hide()
         outer.addWidget(self.stock_line)
+        from . import lot_checks as lot_ui       # L2: „Verifikacija lotova: 2 lota čekaju” (Imunolab)
+        self.lot_line = lot_ui.board_line(self, outer)
         cols = QHBoxLayout()
         cols.setSpacing(4)
         self.columns: dict[str, Column] = {}
@@ -1853,6 +1863,7 @@ class LabWindow(QMainWindow):
         self.a_antibodies.setVisible(catalog and "imuno" in labs)
         self.a_sendouts.setVisible(catalog and any(k in L.BOTH for k in labs))
         self.a_devices.setVisible(ui_visible(user, "lab_devices") and bool(labs))
+        self.a_lots.setVisible(catalog and "imuno" in labs)                 # L2: Imunolab and the Administrator
         self.a_paper.setVisible(ui_visible(user, "lab_paper_order") and bool(labs))
         self.a_usage.setVisible(ui_visible(user, "lab_usage") and "imuno" in labs)
         self.a_biopsies.setVisible(ui_visible(user, "imaging_receive"))
@@ -1963,6 +1974,8 @@ class LabWindow(QMainWindow):
                 return
             data = self.db.lab.board(self.scope, done_day=day, done_number=number)
             stock = L.alerts_text(self.db.lab.stock_alerts()) if self._shows_imuno() else ""
+            from . import lot_checks as lot_ui       # L2: lines stained with a lot that is not verified
+            lot_ui.annotate(self.db.conn, data)
             self._stamp = stamp
         except Exception as e:  # noqa: BLE001 - the share is away for a moment: try again at the next tick
             self.statusBar().showMessage(f"Baza trenutno nije dostupna: {e}", REFRESH_MS)
@@ -1975,6 +1988,7 @@ class LabWindow(QMainWindow):
         self.stock_line.setText(esc(stock) + (' – <a href="#antitela">prikaži</a>' if self.can_act else "")
                                 if stock else "")
         self.stock_line.setVisible(bool(stock))
+        lot_ui.update_board_line(self)
         self.done_day.setEnabled(not number)
         self.done_today.setEnabled(not number and day != today.isoformat())
         for key, col in self.columns.items():
@@ -2083,7 +2097,9 @@ class LabWindow(QMainWindow):
         o = self._shown(order_id, "working", seen)
         if o is None:
             return
-        dialog = StainingDialog(o, self, areas=ui_visible(self.user, "lab_usage"))
+        from . import lot_checks as lot_ui           # L2: the warning under a line whose lot is not verified
+        dialog = StainingDialog({**o, "lot_lines": lot_ui.line_warnings(self.db.conn, o)}, self,
+                                areas=ui_visible(self.user, "lab_usage"))
 
         def save(v):
             self.db.lab.set_staining(order_id, self.user, seen=o, **v)
@@ -2105,6 +2121,13 @@ class LabWindow(QMainWindow):
     def show_devices(self):
         if self.can_act:
             DevicesDialog(self.db, self.user, self).exec()
+            self.reload(force=True)
+
+    def show_lot_checks(self):
+        """„Verifikacija lotova…” (L2): Imunolab enters records, the Administrator also the rules and Excel."""
+        if self.can_act:
+            from .lot_checks import LotChecksDialog
+            LotChecksDialog(self.db, self.user, self).exec()
             self.reload(force=True)
 
     # ------------------------------------------------------------------ material for an outside laboratory

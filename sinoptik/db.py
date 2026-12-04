@@ -323,6 +323,8 @@ class CaseDB:
                 migrated = units.migrate(self.conn)
         from . import external                       # Spoljašnji materijal: receipts and senders (no schema bump)
         external.create(self.conn)
+        from . import lot_checks                     # L2: verification of new antibody lots (no schema bump)
+        lot_checks.create(self.conn)
         from . import photo_store                    # v0.63 (schema 18): active case at grossing, photo decisions
         photo_store.create(self.conn)
         from . import ab_usage                       # antibody usage: slide marks, volumes, stock moves

@@ -1313,6 +1313,9 @@ class Lab:
         self.conn.execute(f"UPDATE lab_antibodies SET {', '.join(k + '=?' for k in changed)} WHERE id=?",
                           (*[v or None for v in changed.values()], old["id"]))
         now = {**old, **changed}
+        if changed.get("lot"):                      # L2: a lot this antibody never had starts „Nije verifikovan”
+            from . import lot_checks
+            lot_checks.seen(self.conn, old["id"], changed["lot"])
         if "lot" in changed or "expires" in changed:
             self._log(None, "antitelo: novi lot" if changed.get("lot") else "antitelo: lot obrisan"
                       if "lot" in changed else "antitelo: rok trajanja izmenjen", user,
