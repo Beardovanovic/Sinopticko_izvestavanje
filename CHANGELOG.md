@@ -8,6 +8,14 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.85.0 — Raspon brojeva, deo 4: fotografije i preparati po broju (2026-12-04)
+
+- **Fotografije i preparati slučaja sa rasponom** (npr. 11123-11128/26) prikazani su pod svakim brojem: naslov
+  broja iznad sličica, brojevi raspona u zaglavlju. Starije fotografije bez broja stoje pod **„Ceo raspon”**.
+- **PC za makroskopiju**: dok je otvoreno polje opisa jednog broja, nova fotografija sa stola ide samo tom broju.
+- Bez promene šeme baze slučajeva (broj se beleži samo u bazi fotografija odeljenja, sama se dopunjuje).
+- Test „Hitno” više ne pada kada se pokrene preko ponoći (dan zamrznut za ceo test).
+
 ## v0.84.0 — Citologija: treća laboratorija (2026-12-04)
 
 - **Nova laboratorija „Citologija”** pored Imunolaba i Histolaba: nalog tehničara citologije, sopstvena tabla sa
