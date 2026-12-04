@@ -8,6 +8,12 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.86.1 — Windows provera sme da traje 90 minuta (2026-12-04)
+
+- GitHub Actions (Windows): posao sa testovima, prenosivom verzijom i proverom zip-a sme da traje **90 minuta**
+  (bilo 50). Na sporom runner-u testovi traju i 46 minuta, pa je provera v0.86.0 prekinuta tokom provere zip-a
+  i Release je čekao ponovno pokretanje. Program se ne menja.
+
 ## v0.86.0 — Nuklearna medicina, deo 3: uputnica za punkciju (FNA) i prijem na Citologiji (2026-12-04)
 
 - **„Uputnica za punkciju (FNA)…”** na kartici čvora u prozoru Nuklearne medicine (specijalista i administrator;
