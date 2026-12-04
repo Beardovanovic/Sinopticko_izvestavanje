@@ -8,6 +8,18 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.89.0 — Nuklearna medicina, deo 4: Betezda citologija štitaste žlezde po uputnici (2026-12-04)
+
+- Kartica **„Nuklearna medicina”** desno u prozoru za izveštavanje: uputnice za punkciju pacijenta i potpisani
+  nalazi štitaste žlezde sa dijagramom (patolog i administrator; kao „Radiologija”). **„Novi slučaj po uputnici”**
+  otvara slučaj **Štitasta žlezda – citologija (Betezda 2023)** sa brojem (PH) upisanim pri prijemu na Citologiji
+  i popunjava vrstu uzorka (punkcija pod ultrazvukom ili palpacijom), režanj, najveći prečnik, nalaz ultrazvuka i
+  kliničke podatke. Nikad procenat rizika (ROM) ni MKB-10 šifru.
+- U prozoru Nuklearne medicine: faza slučaja pod karticom čvora, **kategorija Betezda** kao oznaka na kartici čvora
+  i u spisku pregleda, a posle potpisa (Finalizuj) ceo potpisani nalaz u kartici **„Citologija”** (samo za čitanje).
+  Pre potpisa se nalaz ne vidi.
+- Bez ROM-a i bez MKB šifara.
+
 ## v0.88.1 — Tekstovi licenci u prenosivoj verziji (2026-12-04)
 
 - **Folder `licence\` u zip-u**: tekstovi licenci delova programa koje su napisali drugi, preuzeti od samih autora
