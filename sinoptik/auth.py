@@ -84,6 +84,7 @@ PERMISSIONS = {
     "lab_paper": {"admin", "technician"},
     # antibody usage, „Potrošnja antitela” (Imunolab technician – lab.user_labs – and the administrator)
     "lab_usage": {"admin", "technician"},
+    "chem_manage": {"admin"},                  # L13: edits the chemicals register (chemicals.py; also named users)
     # grossing by the laboratory technician (v0.43)
     "gross": {"admin", "pathologist", "resident", "technician"},   # writes the Makroskopski opis
     "gross_only": {"technician"},              # ... and nothing else of a report (CaseDB.save checks it)
