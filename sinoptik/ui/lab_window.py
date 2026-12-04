@@ -1732,6 +1732,8 @@ class LabWindow(QMainWindow):
                            tip="Koliko se antitela troši (1, 3, 6 i 12 meseci), zaliha, predlozi i izvoz u Excel")
         self.a_devices = act("Aparati…", self.show_devices,
                              tip="Spisak aparata laboratorije: stainer aparati i drugi")
+        from . import reagent_rotation as rotation_ui    # L8: „Rotacija reagenasa (n)…”, its counter
+        rotation_ui.install(self, tb, after=self.a_devices)
         self.a_gross = act("Makroskopija…", self.show_grossing, "Ctrl+M",
                            tip="Broj slučaja i makroskopski opis (sa diktiranjem i fotografijama), štampa koda "
                                "slučaja – za ostalo slučaj otvara patolog")
