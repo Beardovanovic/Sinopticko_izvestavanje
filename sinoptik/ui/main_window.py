@@ -320,6 +320,8 @@ class MainWindow(QMainWindow):
             umenu.addAction("Promeni lozinku…", self.change_password)
             umenu.addAction("Zaključaj (Ctrl+L)", self.lock, QKeySequence("Ctrl+L"))
             self.theme_menu = theme.add_menu(umenu, lambda: self.user)     # v0.55: Svetla / Tamna / Kao sistem
+            from . import pedal as pedal_ui                                # P13: „Nožna pedala…” (dictation)
+            pedal_ui.add_menu(umenu, self)
             umenu.addSeparator()         # the version used to be visible only in the diagnostics (now administrator only)
             umenu.addAction(f"BRPIS {__version__} – Patološki informacioni sistem").setEnabled(False)
             ubtn = QToolButton(text=f"{self.user.display} · {self.user.role_label} ▾")

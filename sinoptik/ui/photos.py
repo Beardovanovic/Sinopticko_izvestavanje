@@ -269,6 +269,8 @@ class PhotoPanel(QWidget):
         per_note = f" ({', '.join(f'{k}: {v}' for k, v in per.items())})" if per else ""
         self._show_state((f"{len(items)} {where}{per_note}{et_note}{more}{organ_note}" if items
                           else f"Folder {folder} je prazan.") + gone, len(items))
+        from . import photo_draw as draw_ui     # P13: „✎” in front of the photos that have a drawing
+        draw_ui.mark_drawn(self)
 
     def _on_thumb(self, token, i, img):
         if token == self._token and i < self.view.count():
@@ -277,4 +279,6 @@ class PhotoPanel(QWidget):
     def _open_item(self, li):
         path = li.data(Qt.UserRole)
         if _OPENED.first(path):                  # v0.66.3: the same photo is not opened twice within 2 s
-            QDesktopServices.openUrl(QUrl.fromLocalFile(path))
+            from . import photo_draw as draw_ui  # P13: pictures open in BRPIS with the drawing; videos in Windows
+            if not draw_ui.open_photo(self, path, self.case_number):
+                QDesktopServices.openUrl(QUrl.fromLocalFile(path))
