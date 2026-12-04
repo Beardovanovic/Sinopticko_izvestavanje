@@ -5,14 +5,20 @@ first time, is written to the department database (photo_store.gross_activity) w
 when another case or a new blank case is opened, when the window closes, or 20 minutes after the last input on
 the PC (keyboard or mouse anywhere on the computer, so photographing in the camera's own program counts too).
 Any user counts (a pathologist grossing there as well). A PC without that role records nothing.
+
+Range PR 4: in a range case (11123-11128/26) every number has its own Makroskopski opis box. The box last worked
+in (the keyboard focus entering one of its fields) is the number at the table: a new stretch of activity starts
+with that number, so the photos taken meanwhile go to that number only, not to the whole range. Before any box is
+used they go to every number, as before.
 """
 from __future__ import annotations
 
 import time
 
 from PySide6.QtCore import QObject, QTimer
+from PySide6.QtWidgets import QApplication
 
-from .. import photo_store, workplace
+from .. import gross, photo_store, workplace
 
 CHECK_MS = 60_000
 
@@ -41,10 +47,14 @@ class GrossActivity(QObject):
         self.window = window
         self.row_id: int | None = None
         self.case_number = ""
+        self.num = ""                           # range PR 4: the number of the range whose box is in use
         self._written = 0.0
         self.timer = QTimer(self, interval=check_ms)
         self.timer.timeout.connect(self.tick)
         self.timer.start()
+        app = QApplication.instance()
+        if app is not None:
+            app.focusChanged.connect(self._focus)
 
     @staticmethod
     def records() -> bool:
@@ -68,7 +78,51 @@ class GrossActivity(QObject):
         except Exception:                      # the network went away: photos still have their other evidence
             self.row_id = None
         self.case_number = number if self.row_id is not None else ""
+        self.num = ""
         self._written = time.time()
+
+    def box_used(self, num: str) -> None:
+        """The box of this number of the open range case is in use now: from now on the photos go to it."""
+        if self.row_id is None or not num or num == self.num:
+            return
+        user = getattr(self.window, "user", None)
+        try:
+            row = photo_store.start(self._conn(), self.window.db.host, self.case_number,
+                                    user.username if user is not None else None, num=num)
+        except Exception:                      # the network went away: the stretch of the whole case goes on
+            return
+        if row is not None:
+            self.row_id, self.num = row, num
+            self._written = time.time()
+
+    def box_of(self, widget) -> str:
+        """The number of the range whose Makroskopski opis box holds this widget; "" for anything else (a field
+        written once for the whole range, another section, another window)."""
+        from .form import ItemWidget
+        form = getattr(self.window, "form", None)
+        protocol = getattr(form, "protocol", None)
+        if widget is None or protocol is None or not self.case_number:
+            return ""
+        w = widget
+        while w is not None and not isinstance(w, ItemWidget):
+            w = w.parentWidget()
+        if w is None or not form.isAncestorOf(w):
+            return ""
+        item_id, pos = gross.split_box_key(w.key)
+        if item_id not in gross.part_ids(protocol):
+            return ""
+        numbers = gross.range_numbers(protocol, self.case_number)
+        return numbers[pos - 1] if pos <= len(numbers) else ""
+
+    def _focus(self, _old, new) -> None:
+        if self.row_id is None:
+            return
+        try:
+            num = self.box_of(new)
+        except RuntimeError:                   # a widget already deleted
+            return
+        if num:
+            self.box_used(num)
 
     def last_input(self) -> float:
         own = getattr(self.window, "last_activity", None)
@@ -97,4 +151,4 @@ class GrossActivity(QObject):
             photo_store.end(self._conn(), self.row_id)
         except Exception:
             pass
-        self.row_id, self.case_number = None, ""
+        self.row_id, self.case_number, self.num = None, "", ""

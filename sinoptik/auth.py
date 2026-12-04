@@ -52,7 +52,8 @@ ROLES = {"admin": "Administrator", "pathologist": "Patolog", "resident": "Lekar 
 LAB_ROLE = "technician"       # this level opens the laboratory environment instead of the reporting one
 RAD_ROLE = "radiologist"      # this level opens the imaging window (Centar za imidžing dijagnostiku) only
 NM_ROLE = "nuclear"           # this level opens the Nuklearna medicina window (thyroid ultrasound) only
-USER_LABS = {"imuno": "Imunolab", "histo": "Histolab", "both": "Imunolab i Histolab"}
+USER_LABS = {"imuno": "Imunolab", "histo": "Histolab", "both": "Imunolab i Histolab",
+             "cyto": "Citologija"}           # cyto: the cytology bench (3 Dec 2026, cyto_bench.py)
 # Levels that are no longer offered (v0.33). An account that still has one can sign in, sees no cases and
 # changes nothing until the administrator gives it one of the levels above.
 RETIRED_ROLES = {"readonly": "Samo čitanje (ukinuto)"}
@@ -241,7 +242,7 @@ class User:
     windows_account: str
     active: bool
     must_change: bool
-    lab: str = ""                 # laboratory technician: imuno | histo | both
+    lab: str = ""                 # laboratory technician: imuno | histo | both | cyto
 
     @property
     def display(self) -> str:
@@ -415,7 +416,7 @@ class Users:
         if role != LAB_ROLE:
             return None
         if lab not in USER_LABS:
-            raise AuthError("Izaberite laboratoriju tehničara: Imunolab, Histolab ili obe.")
+            raise AuthError("Izaberite laboratoriju tehničara: Imunolab, Histolab, obe ili Citologija.")
         return lab
 
     def count(self) -> int:

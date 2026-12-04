@@ -45,8 +45,8 @@ class AreaDialog(QDialog):
         super().__init__(parent)
         self.setWindowTitle("Površina pločica")
         lay = QVBoxLayout(self)
-        lay.addWidget(QLabel(f"<b>{order['case_number']}</b>" + (f" · kalup {order['block']}" if order.get("block")
-                                                                 else "")))
+        where = L.place_text(order)
+        lay.addWidget(QLabel(f"<b>{order['case_number']}</b>" + (f" · {where}" if where else "")))
         form = QFormLayout()
         self.boxes = {}
         for a in order["antibodies"]:

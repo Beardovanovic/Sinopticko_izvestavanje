@@ -643,6 +643,9 @@ class OrderStore:
             self._log(order_id, tech, "received", (note or "").strip() or None)
         if number:
             L.link(self.conn, L.IMG, order_id, number, tech)
+            if is_fna(o):            # the cytology bench (cyto_bench.py): the smears go to its „Primljeno”
+                from . import cyto_bench
+                cyto_bench.from_imaging_order(self.conn, o, tech, number, count, note)
         return self.get(order_id)
 
     def cancel(self, order_id: int, user=None, reason: str = "") -> dict:
