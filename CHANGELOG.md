@@ -8,6 +8,19 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.90.0 — Podsetnici: dodatne analize koje dijagnoza traži (2026-12-04)
+
+- Traka **„Podsetnik”** iznad obrasca: kada odgovori u obrascu ispune pravilo (npr. karcinom kolona → MMR,
+  karcinom dojke → ER, PR, HER2, Ki-67, karcinom želuca → HER2, orofarinks → p16), lekar vidi šta se preporučuje i
+  izvor preporuke. Dugmad: **„Naruči”** (popunjava traku „Dodatna obrada materijala” imunohistohemijom i antitelima
+  panela; narudžbenica se šalje kao i do sada), **„Već urađeno”** i **„Nije potrebno”** (kratak razlog).
+- Pre prikaza se gledaju narudžbenice ovog slučaja i drugih slučajeva istog pacijenta: ako je analiza već
+  naručena ili urađena (npr. na ranijoj biopsiji), podsetnik to kaže („već urađeno na <PH broj>”) i ne traži klik.
+- Pri potpisu: neodgovoreni podsetnici u jednom upozorenju; **nikad ne blokiraju** potpis.
+- Administrator (Podešavanja ▸ Podsetnici…): svako pravilo uključeno ili isključeno za odeljenje i paneli antitela
+  (MMR = MLH1, PMS2, MSH2, MSH6 itd.). Pravila su u `sinoptik/data/podsetnici.json`.
+- Nove tabele (`ab_panels`, `case_reminders`) prave se same pri pokretanju; verzija šeme baze se ne menja.
+
 ## v0.89.0 — Nuklearna medicina, deo 4: Betezda citologija štitaste žlezde po uputnici (2026-12-04)
 
 - Kartica **„Nuklearna medicina”** desno u prozoru za izveštavanje: uputnice za punkciju pacijenta i potpisani
