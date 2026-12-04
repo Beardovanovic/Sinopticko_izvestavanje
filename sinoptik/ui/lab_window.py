@@ -310,6 +310,8 @@ class OrderCard(QFrame):
                 brow.addStretch(1)
                 more_menu(back, cannot)
             lay.addLayout(brow)
+        from . import nonconformance as nc_ui         # L5: „Neusaglašenost…” on the card (ui/nonconformance.py)
+        nc_ui.attach_card(self, board)
 
     def set_can_act(self, on: bool) -> None:
         for b in self.buttons.values():
@@ -1738,6 +1740,8 @@ class LabWindow(QMainWindow):
         self.a_gross.setVisible(self.standalone)       # v0.43: the technician's own board only
         self.a_external = act("Spoljašnji materijal…", self.show_external,
                               tip="Prijem parafinskih kalupa i pločica iz drugih ustanova i predaja Histolabu")
+        from . import nonconformance as nc_ui         # L5: „Neusaglašenosti…” (the Administrator: open count)
+        nc_ui.install_board(self, tb)
         self.duty_counter = None                     # v0.63: „Fotografije bez slučaja: N” on the Makroskop
         if self.standalone:                          # the technician's own board only
             from . import photo_duty
@@ -1930,6 +1934,8 @@ class LabWindow(QMainWindow):
     def _tick(self):
         self._check_account()
         self.reload()
+        from . import nonconformance as nc_ui         # L5: the open count follows other PCs at every tick
+        nc_ui.update_board(self)
 
     def _live_changed(self, areas):
         """v0.52: the Administrator changed the refresh interval or this PC's workplace."""
@@ -1993,6 +1999,8 @@ class LabWindow(QMainWindow):
                         "obrađuju.")
             col.set_orders(data[key], self, suffix, total=total, empty=empty, more=more)
         self.statusBar().showMessage(f"Osveženo u {datetime.now():%H:%M:%S}")
+        from . import nonconformance as nc_ui         # L5: shown to whoever works here now, the open count
+        nc_ui.update_board(self)
 
     def _db_away(self):
         """Another computer is writing, or the share dropped for a moment: nothing was changed."""

@@ -90,6 +90,11 @@ ROLE_OPTIONS: dict[str, frozenset[str]] = {
     NUCLEAR: frozenset({"nuclear", "nm_print", "nm_order"}),
 }
 NOWHERE: frozenset[str] = frozenset()      # options no workplace role offers (only a PC without a role)
+# L5 Neusaglašenosti (nonconformance.py): recorded where the laboratory works – the board, the grossing table, the
+# reception of outside material
+for _role, _more in ((GROSSING, {"nonconformance"}), (MAKROSKOP, {"nonconformance"}),
+                     (LAB, {"nonconformance"}), (EXTERNAL, {"nonconformance"})):
+    ROLE_OPTIONS[_role] = ROLE_OPTIONS[_role] | _more
 
 # Which levels have any work on a PC of the role (sign-in refuses the others, with the reason)
 _WORKS_HERE = {

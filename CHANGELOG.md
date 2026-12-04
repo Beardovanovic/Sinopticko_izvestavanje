@@ -8,6 +8,24 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## vX.Y.Z — Neusaglašenosti: evidencija grešaka u procesu rada laboratorije (verzija po dodeli)
+
+- Nova evidencija **Neusaglašenosti** (L5): vrsta, gde se desilo (Imunolab, Histolab, Citologija, Makroskopija,
+  Prijem materijala, Spoljašnji materijal, Drugo), PH broj, blok i pločica (bez imena pacijenta i matičnog broja),
+  kratak opis i šta je odmah preduzeto; kasnije uzrok i korektivna mera; status otvoreno / zatvoreno; ko je upisao i
+  kada, ko je zatvorio i kada.
+- Brz upis tamo gde se radi: **desni klik na karticu** table laboratorije, dugme **„Upiši kao neusaglašenost…”** na
+  kartici „Nije moguće” (razlog se prepisuje), **„Neusaglašenost…”** u prozoru makroskopije i u prijemu
+  spoljašnjeg materijala. Polja su popunjena iz onoga na čemu se radi; klik na vrstu odmah upisuje (dva klika).
+  Upis nikada ne zaustavlja rad.
+- **„Neusaglašenosti…”** na tabli laboratorije (administrator vidi broj otvorenih) i u meniju Laboratorija:
+  filteri po periodu, vrsti, mestu i statusu, otvorene prve; tehničar vidi svoje radno mesto i zajednička mesta,
+  administrator sve. Uzrok i korektivnu meru upisuje laboratorija, zatvara administrator.
+- Statistika po vrsti, po mestu i po mesecima za izabranu vrstu, izvoz u Excel (spisak i zbirovi). Nikakva
+  statistika po osobi – ovo je evidencija grešaka u procesu, ne ocena rada.
+- Spisak vrsta uređuje administrator (dodaj, preimenuj, obavezan razlog, van upotrebe, redosled). Bez promene šeme
+  baze (nove tabele `nonconformances` i `nc_kinds`).
+
 ## v0.88.0 — Ex tempore i definitivna dijagnoza: ocena saglasnosti (2026-12-04)
 
 - Pri potpisu redovnog slučaja povezanog sa ex tempore slučajem patolog bira ocenu: **Saglasno** (jedan klik,
