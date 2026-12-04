@@ -33,6 +33,7 @@ from .. import cyto_bench as CB
 from .. import hitno as H
 from .. import lab as L
 from .. import storage
+from .. import supplies as SUP                 # L7: stock of every consumable
 from ..auth import AUTO_LOCK_MINUTES, User, ui_visible
 from . import hitno as hitno_ui
 from . import theme
@@ -1730,6 +1731,9 @@ class LabWindow(QMainWindow):
                            tip="Lekar je naručio na papirnoj uputnici: laboratorija upisuje narudžbenicu sama")
         self.a_usage = act("Potrošnja antitela…", self.show_usage,
                            tip="Koliko se antitela troši (1, 3, 6 i 12 meseci), zaliha, predlozi i izvoz u Excel")
+        self.a_supplies = act("Zalihe…", self.show_supplies,          # L7: stock of every consumable
+                              tip="Zalihe potrošnog materijala: prijem, utrošak, otpis, popis; ispod minimuma i "
+                                  "rok trajanja; izvoz i predlog narudžbine u Excel")
         self.a_devices = act("Aparati…", self.show_devices,
                              tip="Spisak aparata laboratorije: stainer aparati i drugi")
         self.a_gross = act("Makroskopija…", self.show_grossing, "Ctrl+M",
@@ -1855,6 +1859,7 @@ class LabWindow(QMainWindow):
         self.a_devices.setVisible(ui_visible(user, "lab_devices") and bool(labs))
         self.a_paper.setVisible(ui_visible(user, "lab_paper_order") and bool(labs))
         self.a_usage.setVisible(ui_visible(user, "lab_usage") and "imuno" in labs)
+        self.a_supplies.setVisible(SUP.may_book(user) and bool(labs))       # L7
         self.a_biopsies.setVisible(ui_visible(user, "imaging_receive"))
         self.a_cyto.setVisible(CB.LAB in labs and (user is None or user.can("lab_work")))
         self.a_nm.setVisible(self.a_cyto.isVisible())        # NM-3: only the cytology bench receives NM smears
@@ -1963,6 +1968,7 @@ class LabWindow(QMainWindow):
                 return
             data = self.db.lab.board(self.scope, done_day=day, done_number=number)
             stock = L.alerts_text(self.db.lab.stock_alerts()) if self._shows_imuno() else ""
+            supplies_n = SUP.count(self.db.conn) if self.a_supplies.isVisible() else 0     # L7
             self._stamp = stamp
         except Exception as e:  # noqa: BLE001 - the share is away for a moment: try again at the next tick
             self.statusBar().showMessage(f"Baza trenutno nije dostupna: {e}", REFRESH_MS)
@@ -1972,6 +1978,7 @@ class LabWindow(QMainWindow):
                 pass
             return
         self.stock_text = stock
+        self.a_supplies.setText(f"Zalihe ({supplies_n})…" if supplies_n else "Zalihe…")     # L7
         self.stock_line.setText(esc(stock) + (' – <a href="#antitela">prikaži</a>' if self.can_act else "")
                                 if stock else "")
         self.stock_line.setVisible(bool(stock))
@@ -2213,6 +2220,13 @@ class LabWindow(QMainWindow):
             self.statusBar().showMessage("Narudžbenica sa uputnice je upisana." if len(ids) == 1 else
                                          f"Upisano je {len(ids)} narudžbenica sa uputnice (po jedna za svaki kalup).",
                                          8000)
+
+    def show_supplies(self):
+        """„Zalihe…” (L7): the stock of every consumable."""
+        if self.can_act:
+            from .supplies import SuppliesDialog
+            SuppliesDialog(self.db, self.user, self).exec()
+            self.reload(force=True)
 
     def show_usage(self):
         """„Potrošnja antitela…” (Imunolab)."""
