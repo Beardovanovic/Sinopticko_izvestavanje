@@ -87,7 +87,7 @@ ROLE_OPTIONS: dict[str, frozenset[str]] = {
     SCANNER: frozenset({"scanner_board", "slides", "indexing", "lab_hitno"}),   # Hitno part B: pathologists mark cards
     EXTERNAL: frozenset({"external_material"}),
     IMAGING: frozenset({"imaging", "imaging_pathology"}),
-    NUCLEAR: frozenset({"nuclear", "nm_print"}),
+    NUCLEAR: frozenset({"nuclear", "nm_print", "nm_order"}),
 }
 NOWHERE: frozenset[str] = frozenset()      # options no workplace role offers (only a PC without a role)
 

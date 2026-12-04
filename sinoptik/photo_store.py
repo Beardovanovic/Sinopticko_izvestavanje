@@ -28,7 +28,9 @@ CREATE TABLE IF NOT EXISTS gross_activity (
     user        TEXT,
     started_at  REAL NOT NULL,
     seen_at     REAL NOT NULL,          -- last input on the PC while the case was open
-    ended_at    REAL                    -- NULL: still open (or the program stopped; seen_at + idle then ends it)
+    ended_at    REAL,                   -- NULL: still open (or the program stopped; seen_at + idle then ends it)
+    num         TEXT                    -- range PR 4: the number of a range whose box was in use ('11124/26');
+                                        -- NULL = the whole case (one number, or no box of a range used yet)
 );
 CREATE INDEX IF NOT EXISTS idx_gross_activity_time ON gross_activity(started_at);
 CREATE TABLE IF NOT EXISTS photo_assign (
@@ -61,19 +63,36 @@ PENDING_COLUMNS = ("rel", "taken", "status", "source", "filed", "suggest", "reas
 
 def create(conn) -> None:
     conn.executescript(SCHEMA)
+    cols = {r[1] for r in conn.execute("PRAGMA table_info(gross_activity)")}
+    if "num" not in cols:                   # a department database from before range PR 4
+        conn.execute("ALTER TABLE gross_activity ADD COLUMN num TEXT")
+        conn.commit()
+
+
+def activity_keys(case_number: str | None, num: str | None) -> PA.Keys:
+    """The cases a stretch of grossing gives its photos to: the number of the range whose box was in use, when it is
+    one of the case's numbers; else every number of the case (as before range PR 4)."""
+    keys = PA.case_keys(case_number)
+    if num:
+        own = PA.case_keys(num)
+        if len(own) == 1 and own[0] in keys:
+            return own
+    return keys
 
 
 # ---------------------------------------------------------------- activity at the Grossing PC
-def start(conn, host: str, case_number: str, user: str | None, now: float | None = None) -> int | None:
+def start(conn, host: str, case_number: str, user: str | None, now: float | None = None,
+          num: str | None = None) -> int | None:
     """A case is open on this Grossing PC from now: ends whatever else was open there. Returns the row id,
-    None for something that is not a case number."""
+    None for something that is not a case number. num: range PR 4 – the number of a range case whose box is in
+    use (its photos go to that number only)."""
     if not PA.case_keys(case_number):
         return None
     now = time.time() if now is None else now
     with conn:
         conn.execute("UPDATE gross_activity SET ended_at = ? WHERE host = ? AND ended_at IS NULL", (now, host))
-        cur = conn.execute("INSERT INTO gross_activity (host, case_number, user, started_at, seen_at) "
-                           "VALUES (?,?,?,?,?)", (host, case_number, user, now, now))
+        cur = conn.execute("INSERT INTO gross_activity (host, case_number, user, started_at, seen_at, num) "
+                           "VALUES (?,?,?,?,?,?)", (host, case_number, user, now, now, num or None))
     return cur.lastrowid
 
 
@@ -96,10 +115,10 @@ def intervals(conn, since: float, now: float | None = None) -> list[PA.Interval]
     last input on the PC (a program that was closed by force, or a case left open overnight)."""
     now = time.time() if now is None else now
     out = []
-    for host, case_number, s, seen_at, e in conn.execute(
-            "SELECT host, case_number, started_at, seen_at, ended_at FROM gross_activity "
+    for host, case_number, s, seen_at, e, num in conn.execute(
+            "SELECT host, case_number, started_at, seen_at, ended_at, num FROM gross_activity "
             "WHERE COALESCE(ended_at, seen_at + ?) >= ? ORDER BY started_at", (PA.IDLE_SECONDS, since)):
-        keys = PA.case_keys(case_number)
+        keys = activity_keys(case_number, num)
         if not keys:
             continue
         idle_end = seen_at + PA.IDLE_SECONDS
@@ -173,12 +192,12 @@ def user_intervals(conn, user: str | None, since: float, now: float | None = Non
     if not user:
         return []
     now = time.time() if now is None else now
-    rows = conn.execute("SELECT host, case_number, started_at, seen_at, ended_at FROM gross_activity "
+    rows = conn.execute("SELECT host, case_number, started_at, seen_at, ended_at, num FROM gross_activity "
                         "WHERE user = ? AND COALESCE(ended_at, seen_at + ?) >= ? ORDER BY started_at",
                         (user, PA.IDLE_SECONDS, since)).fetchall()
     out = []
-    for host, number, s, seen_at, e in rows:
-        keys = PA.case_keys(number)
+    for host, number, s, seen_at, e, num in rows:
+        keys = activity_keys(number, num)
         if keys:
             end_ = min(e if e is not None else now, seen_at + PA.IDLE_SECONDS)
             out.append(PA.Interval(keys, host, s, end_))

@@ -8,6 +8,59 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.86.0 — Nuklearna medicina, deo 3: uputnica za punkciju (FNA) i prijem na Citologiji (2026-12-04)
+
+- **„Uputnica za punkciju (FNA)…”** na kartici čvora u prozoru Nuklearne medicine (specijalista i administrator;
+  specijalizant ne): broj **NM-nnnn/yy** po godini, vođenje, igla, broj prolaza, razmazi i fiksacija, ispirak /
+  tečna citologija / ćelijski blok, izgled aspirata, vreme punkcije i klinički podaci preuzeti iz čvora (oba
+  sistema, bez procenta rizika). Protokol patologije je stalan: **Štitasta žlezda – citologija (Betezda 2023)**.
+- **Štampa**: A4 uputnica sa bar kodom ID pacijenta i nalepnica 56 × 30 mm za kutiju sa razmazima; PDF.
+- Pod karticom čvora: faza uputnice (Popunjeno – čeka punkciju, Punktirano – čeka prijem, Primljeno) i šta
+  citologija ima. **Hitno** stavlja i skida samo patolog ili administrator.
+- **Prijem samo na Citologiji**: „Prijem razmaza NM…” na tabli Citologije – skeniran ID ili broj NM-…, broj
+  razmaza, **broj slučaja (PH)** i lozinka tehničara. Uputnica se povezuje sa slučajem (slučaj sme biti samo
+  Betezda citologija štitaste žlezde), a razmazi dobijaju karticu u „Primljeno”. Administrator može poništiti
+  pogrešan prijem (i vezu).
+- Bez ROM-a i bez MKB šifara.
+
+## v0.85.0 — Raspon brojeva, deo 4: fotografije i preparati po broju (2026-12-04)
+
+- **Fotografije i preparati slučaja sa rasponom** (npr. 11123-11128/26) prikazani su pod svakim brojem: naslov
+  broja iznad sličica, brojevi raspona u zaglavlju. Starije fotografije bez broja stoje pod **„Ceo raspon”**.
+- **PC za makroskopiju**: dok je otvoreno polje opisa jednog broja, nova fotografija sa stola ide samo tom broju.
+- Bez promene šeme baze slučajeva (broj se beleži samo u bazi fotografija odeljenja, sama se dopunjuje).
+- Test „Hitno” više ne pada kada se pokrene preko ponoći (dan zamrznut za ceo test).
+
+## v0.84.0 — Citologija: treća laboratorija (2026-12-04)
+
+- **Nova laboratorija „Citologija”** pored Imunolaba i Histolaba: nalog tehničara citologije, sopstvena tabla sa
+  kolonama **Primljeno**, **Bojenje – u radu** i **Predato patologu** (iste kartice i dugmad kao u drugim
+  laboratorijama). Administrator ima izbor „Sve laboratorije”; tehničar „Imunolab i Histolab” ne vidi citologiju.
+- **„Prijem citološkog uzorka…”** na tabli: PH broj, odakle (Nuklearna medicina, Centar za imidžing dijagnostiku,
+  drugo odeljenje), materijal, broj razmaza, broj uputnice – kartica odmah ide u „Primljeno”.
+- **Aspiracija tankom iglom iz Centra za imidžing dijagnostiku**, primljena na „Prijem biopsija…” sa PH brojem,
+  sama dobija karticu u Citologiji; hitna uputnica daje hitnu karticu.
+- Analize za lekare (npr. ćelijski blok) laboratorija dodaje sama u „Analize…”; na narudžbenici i kartici takve
+  analize piše **„Razmaz”** umesto „Kalup”.
+- Bez promene šeme baze.
+
+## v0.83.0 — Raspon brojeva, deo 3: broj iz raspona na narudžbenicama laboratorije (2026-12-04)
+
+- **Narudžbenica za slučaj sa rasponom** (npr. 11123-11128/26) bira **broj** na koji se odnosi: u traci
+  „Dodatna obrada materijala”, na papirnoj uputnici i na nalepnici; podrazumevan je prvi broj.
+- **Kalup je jedinstven po broju**: A1 broja 11123/26 i A1 broja 11124/26 su različiti kalupi.
+- Broj se vidi na kartici laboratorije, u pretrazi table i u imunohistohemiji („A1 (11124/26)”).
+- **Šema baze 22** (kolona lab_orders.num); starija baza se sama dopunjuje pri pokretanju.
+
+## v0.82.0 — Raspon brojeva, deo 2: diktiranje, Predlog i makroskopski list po broju (2026-12-03)
+
+- **Svaki broj raspona** (npr. 11123-11128/26) ima u Makroskopskom opisu svoje polje sa **diktiranjem** i
+  **„✎ Predlog…”**. Slučaj sa jednim brojem ostaje isti.
+- **Učenje**: diktat i potpisani tekst svakog polja uče se posebno, za svoj broj (bez promene šeme).
+- **„Štampaj makroskopski opis…”**: za raspon po jedan list za svaki broj, u jednoj štampi, svaki sa kodom svog
+  broja; Fiksacija, Uradio/la i elementi protokola na svakom listu.
+- **Izvoz** (JSON, HL7, NAACCR): makroskopski opis svakog broja, sa njegovim brojem.
+
 ## v0.81.0 — Nuklearna medicina, deo 2c: limfni čvorovi, šema, štampa i PDF, deca (2026-12-03)
 
 - **Limfni čvorovi vrata**: nivo, strana, veličina i izgled sa sličicama; procena se računa po ETA 2013 (lekar može

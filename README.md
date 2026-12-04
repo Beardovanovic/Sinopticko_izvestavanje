@@ -332,6 +332,14 @@ Svaka analiza pripada jednoj laboratoriji i njene kartice vidi samo ta laborator
 „Kalup(i) na uvid” i „Prekalupljivanje” su zato u meniju lekara po dve stavke: „Imunolab · Kalup(i) na uvid” i
 „Histolab · Kalup(i) na uvid”, i isto za prekalupljivanje.
 
+**Citologija** (od v0.84.0) je treća laboratorija: prima citološke uzorke i na početku nema analiza ni spoljnu
+laboratoriju (svoje analize, npr. ćelijski blok, dodaje u „Analize…”; na njihovoj narudžbenici piše „Razmaz”
+umesto „Kalup”). Uzorak dobija karticu na dva načina: aspiracija tankom iglom iz Centra za imidžing dijagnostiku
+primljena na „Prijem biopsija…” sa PH brojem, ili „Prijem citološkog uzorka…” na tabli Citologije (razmazi iz
+Nuklearne medicine i drugi uzorci: PH broj, odakle, materijal, broj razmaza, broj uputnice). Kolone njene table su
+**Primljeno**, **Bojenje – u radu** i **Predato patologu**. Nalog tehničara dobija laboratoriju „Citologija”;
+„Imunolab i Histolab” je ne uključuje, a administrator bira i „Sve laboratorije”.
+
 ### Lekar: „Dodatna obrada materijala”
 
 Traka odmah ispod trake alata, iznad obrasca (klik na naslov je skuplja i širi).
