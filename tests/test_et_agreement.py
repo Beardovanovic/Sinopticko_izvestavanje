@@ -50,7 +50,7 @@ def _pair(db, protocols, number="800/26", user=None):
 # ---------------------------------------------------------------- the core (no Qt)
 def test_table_without_a_new_schema_number(env):
     db, _ = env
-    assert db.conn.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION == 21
+    assert db.conn.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION == 22
     names = {r[0] for r in db.conn.execute("SELECT name FROM sqlite_master")}
     assert "et_agreement" in names and "live_et_agreement_insert" in names
 
