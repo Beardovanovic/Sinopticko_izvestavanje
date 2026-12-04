@@ -47,6 +47,7 @@ from .. import workplace
 from . import update_ui
 from .. import communications as comm
 from . import communications as comm_ui
+from . import worklists as wl_ui
 from . import et_agreement as et_ui
 
 STATUS_LABEL = {"draft": "nacrt", "final": "finalizovan"}
@@ -197,6 +198,8 @@ class MainWindow(QMainWindow):
         self.a_addendum.setToolTip("Dodatak potpisanom izveštaju (naknadni nalazi); izveštaj ostaje nepromenjen")
         self.a_comm = act(comm.BUTTON, lambda: comm_ui.record(self))      # „Saopšteno”: who was told the result
         self.a_comm.setToolTip(comm.BUTTON_TIP)
+        self.a_hold = act(wl_ui.ACTION, lambda: wl_ui.toggle_hold(self))     # „Na čekanju” (worklists.py)
+        self.a_hold.setToolTip(wl_ui.ACTION_TIP)
         self.a_history = act("Istorija", self.show_history)
         self.a_search = act("Pretraga", self.show_search, "Ctrl+F")
         self.a_suggest = act("Primeni sve predloge", self.apply_suggestions, "Ctrl+Shift+P")
@@ -292,6 +295,7 @@ class MainWindow(QMainWindow):
         smenu.addAction("Položaj koda na A4…", lambda: casecode_ui.show_position_dialog(self))   # v0.42
         smenu.addAction("Veličina oznake za fotografiju…", lambda: casecode_ui.show_tag_module_dialog(self))  # v0.63
         smenu.addAction("Saopštenja nalaza…", lambda: comm_ui.show_admin(self))   # who was told a result (Excel)
+        smenu.addAction(wl_ui.SETTINGS_ACTION, lambda: wl_ui.show_reasons(self))  # reasons of „Na čekanju”
         smenu.addAction("Ex tempore – saglasnost…", lambda: et_ui.show_admin(self))   # 1b: counts, Excel
         self.a_photo_duty = smenu.addAction("Obavezno dodeljivanje fotografija (Makroskop i Makroskopija)")
         self.a_photo_duty.setCheckable(True)
@@ -372,6 +376,7 @@ class MainWindow(QMainWindow):
         self.case_list.itemClicked.connect(self._open_from_list)
         ll.setContentsMargins(4, 4, 4, 0)
         ll.addWidget(QLabel("<b>Slučajevi</b>"))
+        wl_ui.build_strip(self, ll)                     # „Radne liste” (worklists.py)
         ll.addWidget(self.search)
         ll.addWidget(self.case_list, 1)
         # left third: cases on top (1/3), grossing photos of the open case below (2/3) – v0.30
@@ -458,6 +463,7 @@ class MainWindow(QMainWindow):
         row1.addWidget(self.f_case)
         row1.addWidget(self.f_frozen)
         row1.addWidget(self.f_pair)
+        wl_ui.build_badge(self, row1)                   # NA ČEKANJU: reason
         row1.addWidget(self.et_done_btn)
         row1.addWidget(self.et_second_btn)
         self.l_protocol = QLabel("Protokol:")
@@ -1119,6 +1125,7 @@ class MainWindow(QMainWindow):
         self._update_title()
         self.refresh_ihc()                         # v0.49: rows open only while the report can be changed
         comm_ui.refresh(self)                      # „Saopšteno”: flag, action and tab of the case
+        wl_ui.refresh_case(self)                   # „Na čekanju”: badge and action of the case
         et_ui.refresh(self)                        # 1b: ex tempore versus the final diagnosis
 
     def _update_title(self):
@@ -2191,7 +2198,7 @@ class MainWindow(QMainWindow):
         self.case_list.setUpdatesEnabled(False)
         self.case_list.clear()
         locks = self.db.locks()
-        for c in self.db.quick_search(self.search.text(), user=self.user):     # own cases; administrator: all
+        for c in wl_ui.rows(self):         # own cases (administrator: all), narrowed by the chosen worklist
             p = self.protocols.get(c["protocol_id"])
             pname = p.title.split("–")[0].strip() if p else c["protocol_id"]
             mark = "✔" if c["status"] == "final" else "✎"
@@ -2200,8 +2207,9 @@ class MainWindow(QMainWindow):
                                                       and lk["host"] == self.db.host):
                 mark = "🔒"
             number, note = list_label(c)                 # v0.48: both numbers of a linked case, ET stage
-            li = QListWidgetItem(f"{mark} {number}  ·  {c['patient_id'] or ''}\n    {pname}, {c['updated_at'][:10]}"
-                                 + (f"  ·  {note}" if note else ""))
+            li = QListWidgetItem(f"{mark}{wl_ui.list_mark(self, c)} {number}  ·  {c['patient_id'] or ''}\n"
+                                 f"    {pname}, {c['updated_at'][:10]}"
+                                 + (f"  ·  {note}" if note else "") + wl_ui.list_note(self, c))
             li.setData(Qt.UserRole, c["id"])
             self.case_list.addItem(li)
             if c["id"] == self.case_id:
