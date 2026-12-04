@@ -31,6 +31,14 @@ def main() -> int:
                  "preuzmi_model_predloga.py", "UCENJE_DIKTATA.md"):
         assert (bundle / name).is_file(), f"nedostaje {name}"
 
+    step("licence (folder licence, bez prikaza u programu)")
+    lic = bundle / "licence"
+    for name in ("SADRZAJ.txt", "MODELI.txt", "LGPL-3.0.txt", "GPL-3.0.txt", "x264-COPYING.txt",
+                 "NVIDIA-cuDNN-License.txt", "SQLCipher-LICENSE.md", "OpenSSL-LICENSE.txt", "Python-LICENSE.txt"):
+        assert (lic / name).is_file() and (lic / name).stat().st_size > 500, f"nedostaje licence/{name}"
+    index = (lic / "SADRZAJ.txt").read_text(encoding="utf-8-sig")
+    assert "PySide6-Essentials" in index and "x264" in index, "SADRZAJ.txt licenci nije potpun"
+
     step("paketi i Sinoptik iz prenosive verzije")
     import docx  # noqa: F401
     import openpyxl  # noqa: F401
