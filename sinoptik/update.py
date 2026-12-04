@@ -61,7 +61,6 @@ CHUNK = 1 << 20
 LOCK_STALE_S = 15 * 60
 NO_HOP = "SINOPTIK_POKRENUTA_VERZIJA"          # set for a program the starter started: it does not start another
 ZIP_NAME = "Sinoptik-{v}-portable-win64.zip"
-ZIP_FOLDER = "BRPIS/"       # folder inside the zip (Sinoptik/ in older zips); found by content, so any name works
 ZIP_RE = re.compile(r"^Sinoptik-[\w.]+-portable-win64\.zip$", re.I)
 # Never part of an update: models stay where the workplace needs them, local settings and files stay.
 SKIP_TOP = {"modeli", VERSIONS_DIR, "sinoptik.ini", "diktiranje_recnik.txt", "diktiranje_uzorci", "build", "dist"}
@@ -290,7 +289,7 @@ def _trash(d: Path) -> bool:
 class ZipInfo:
     version: str
     schema: int
-    prefix: str                      # "BRPIS/", "Sinoptik/" (older zips) or "" – the folder inside the zip
+    prefix: str                      # "Sinoptik/" or "" – the folder inside the zip
     size: int
 
 
@@ -361,7 +360,7 @@ def extract(zip_path: Path, prefix: str, dest: Path, progress: Progress = _noop)
 
 
 def pack_folder(code: Path, out_zip: Path, progress: Progress = _noop) -> ZipInfo:
-    """Zip of the running version's own folder (for "Objavi ovu verziju"), as the build makes it: BRPIS/..."""
+    """Zip of the running version's own folder (for "Objavi ovu verziju"), as the build makes it: Sinoptik/..."""
     code = Path(code)
     if not is_portable(code):
         raise UpdateError("Ova kopija programa nije prenosiva verzija (nema python\\ pored main.py) – izaberite zip.")
@@ -376,7 +375,7 @@ def pack_folder(code: Path, out_zip: Path, progress: Progress = _noop) -> ZipInf
     done = 0
     with zipfile.ZipFile(part, "w", zipfile.ZIP_DEFLATED, compresslevel=6) as z:
         for f in files:
-            z.write(f, ZIP_FOLDER + f.relative_to(code).as_posix())
+            z.write(f, "Sinoptik/" + f.relative_to(code).as_posix())
             done += f.stat().st_size
             progress(done, total, "Pakovanje")
     os.replace(part, out_zip)
