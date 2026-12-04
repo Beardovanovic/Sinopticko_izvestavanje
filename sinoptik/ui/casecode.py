@@ -699,16 +699,20 @@ class ScanFilter(QObject):
         win = app.activeWindow()
         if self.window is not None:
             ok = win is self.window
-        else:
-            ok = win is not None and hasattr(win, "open_scanned")
+        else:       # P9: also the laboratory board and the Skener board (scan_open.install sets scan_kind)
+            ok = win is not None and (hasattr(win, "open_scanned") or bool(getattr(win, "scan_kind", "")))
+        focus = app.focusWidget()
+        if focus is not None and focus.property("takesScans"):   # P9: a field that wants the scanned text itself
+            return False
         return (ok and app.activeModalWidget() is None and app.activePopupWidget() is None
-                and not getattr(win, "_locked", False))
+                and not getattr(win, "_locked", False) and not getattr(win, "locked", False))
 
     def _deliver(self, number: str, ask: bool, win) -> None:
         if self.on_scan is not None:
             self.on_scan(number, ask)
-        elif win is not None and hasattr(win, "open_scanned"):
-            win.open_scanned(number, ask)
+        elif win is not None and (hasattr(win, "open_scanned") or getattr(win, "scan_kind", "")):
+            from . import scan_open                       # P9: a label opens its case, block or slide
+            scan_open.deliver(win, number, ask)
 
     def _give_back(self, keys) -> None:
         if not keys:

@@ -1755,6 +1755,8 @@ class LabWindow(QMainWindow):
                           tip="Citološki uzorci bez uputnice Nuklearne medicine (drugo odeljenje, Centar za imidžing "
                               "dijagnostiku): kartica ide u „Primljeno” na tabli Citologije")
         self.a_refresh = act("Osveži", lambda: self.reload(force=True), "F5")
+        from . import scan_open as scan_open_ui      # P9: a scanned label marks its cards (Ctrl+K)
+        scan_open_ui.install(self, "lab")
         spacer = QWidget()
         spacer.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
         tb.addWidget(spacer)
@@ -1816,6 +1818,7 @@ class LabWindow(QMainWindow):
         self.done_today.clicked.connect(lambda: self.done_day.setDate(QDate.currentDate()))
         self.done_number = QLineEdit(placeholderText="ili PH broj / ID pacijenta")
         self.done_number.setClearButtonEnabled(True)
+        self.done_number.setProperty("takesScans", True)     # P9: a scan here fills the filter
         self.done_number.setToolTip("Završene kartice jednog slučaja (PH broj, npr. 1234/26) ili jednog pacijenta "
                                     "(ID pacijenta), bez obzira na dan")
         self._number_timer = QTimer(self, singleShot=True, interval=350)

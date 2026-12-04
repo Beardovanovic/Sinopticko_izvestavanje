@@ -315,6 +315,8 @@ class MainWindow(QMainWindow):
         sbtn.setPopupMode(QToolButton.InstantPopup)
         self.a_settings = tb.addWidget(sbtn)
         self.toolbar, self.export_menu = tb, xmenu
+        from . import scan_open as scan_open_ui      # P9: „Skeniraj ili upiši broj” (Ctrl+K), label scans
+        scan_open_ui.install(self, "main")
         if self.user is not None:
             umenu = QMenu(self)
             umenu.addAction("Promeni lozinku…", self.change_password)
