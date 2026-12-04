@@ -220,7 +220,7 @@ def test_technician_has_exactly_lab_work_and_lab_catalog(lab):
 
 def test_user_labs_of_every_account(lab):
     _db, u = lab
-    assert L.user_labs(u["admin"]) == ("imuno", "histo")
+    assert L.user_labs(u["admin"]) == ("imuno", "histo", "cyto")        # cytology bench (3 Dec 2026)
     assert L.user_labs(u["imu"]) == ("imuno",)
     assert L.user_labs(u["his"]) == ("histo",)
     assert L.user_labs(u["oba"]) == ("imuno", "histo")
