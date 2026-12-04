@@ -39,6 +39,7 @@ from .lab_orders import LabOrderPanel
 from .lab_results import IhcSection, ihc_ready
 from .. import ihc as IHC
 from . import wording as wording_ui
+from . import phrases as phrases_ui
 from . import dictation_learning as dictation_ui
 from . import organ_check as organ_ui
 from . import live as live_ui
@@ -307,6 +308,7 @@ class MainWindow(QMainWindow):
         smenu.addAction("Provera i dijagnostika…", self.show_diagnostics)
         smenu.addAction("Poređenje modela za diktiranje…", self.show_dictation_compare)
         smenu.addAction("Predlog teksta (učenje, model)…", lambda: wording_ui.show_settings(self))   # v0.50
+        smenu.addAction("Biblioteka fraza…", lambda: phrases_ui.show_library(self))   # P18: shared phrases
         self.a_dict_learning = smenu.addAction("Učenje diktata…", lambda: dictation_ui.show_settings(self))   # v0.51
         self.a_organ_check = smenu.addAction("Provera organa na fotografijama…",                       # v0.67
                                              lambda: organ_ui.show_settings(self))
