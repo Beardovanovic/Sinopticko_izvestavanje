@@ -340,6 +340,8 @@ class CaseDB:
         for table, col, typ in V22_COLUMNS:
             if col not in {r[1] for r in self.conn.execute(f"PRAGMA table_info({table})")}:
                 self.conn.execute(f"ALTER TABLE {table} ADD COLUMN {col} {typ}")
+        from . import rfzo                           # RFZO 4a: codes, mapping, „uneto u BIRPIS” (no bump)
+        rfzo.create(self.conn)
         live.create(self.conn)                       # last: its triggers need every table above
         if version < SCHEMA_VERSION:
             self.conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")

@@ -195,6 +195,8 @@ UI_OPTIONS = {
     "nm_print": ("nm_print",),                # its „Štampa ▾”
     "nm_order": ("nm_order",),                # NM-3: „Uputnica za punkciju (FNA)…” on a nodule card
     "nuclear_admin": ("nm_reopen",),          # „Nuklearna medicina…” in the reporting window (the Administrator)
+    "rfzo_sheet": ("lab_work",),              # RFZO 4a: „RFZO usluge…” – the code sheet for BIRPIS
+    "rfzo_admin": ("manage",),                # „RFZO šifre…”: codes per workplace and per event (Administrator)
 }
 
 

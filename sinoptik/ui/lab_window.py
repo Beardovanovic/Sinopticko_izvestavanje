@@ -1730,6 +1730,8 @@ class LabWindow(QMainWindow):
                            tip="Lekar je naručio na papirnoj uputnici: laboratorija upisuje narudžbenicu sama")
         self.a_usage = act("Potrošnja antitela…", self.show_usage,
                            tip="Koliko se antitela troši (1, 3, 6 i 12 meseci), zaliha, predlozi i izvoz u Excel")
+        self.a_rfzo = act("RFZO usluge…", self.show_rfzo,
+                          tip="RFZO šifre po broju slučaja i ID-u pacijenta za unos u BIRPIS, izvoz u Excel i štampa")
         self.a_devices = act("Aparati…", self.show_devices,
                              tip="Spisak aparata laboratorije: stainer aparati i drugi")
         self.a_gross = act("Makroskopija…", self.show_grossing, "Ctrl+M",
@@ -1855,6 +1857,7 @@ class LabWindow(QMainWindow):
         self.a_devices.setVisible(ui_visible(user, "lab_devices") and bool(labs))
         self.a_paper.setVisible(ui_visible(user, "lab_paper_order") and bool(labs))
         self.a_usage.setVisible(ui_visible(user, "lab_usage") and "imuno" in labs)
+        self.a_rfzo.setVisible(ui_visible(user, "rfzo_sheet"))
         self.a_biopsies.setVisible(ui_visible(user, "imaging_receive"))
         self.a_cyto.setVisible(CB.LAB in labs and (user is None or user.can("lab_work")))
         self.a_nm.setVisible(self.a_cyto.isVisible())        # NM-3: only the cytology bench receives NM smears
@@ -2213,6 +2216,12 @@ class LabWindow(QMainWindow):
             self.statusBar().showMessage("Narudžbenica sa uputnice je upisana." if len(ids) == 1 else
                                          f"Upisano je {len(ids)} narudžbenica sa uputnice (po jedna za svaki kalup).",
                                          8000)
+
+    def show_rfzo(self):
+        """„RFZO usluge…”: the RFZO code sheet for BIRPIS (rfzo.py, part 4a)."""
+        if self.can_act:
+            from .rfzo import SheetDialog
+            SheetDialog(self.db, self.user, self).exec()
 
     def show_usage(self):
         """„Potrošnja antitela…” (Imunolab)."""
