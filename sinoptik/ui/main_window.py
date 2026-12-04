@@ -41,6 +41,7 @@ from .. import ihc as IHC
 from . import wording as wording_ui
 from . import dictation_learning as dictation_ui
 from . import organ_check as organ_ui
+from . import fragments as fragments_ui
 from . import live as live_ui
 from . import photo_duty
 from .. import workplace
@@ -310,6 +311,7 @@ class MainWindow(QMainWindow):
         self.a_dict_learning = smenu.addAction("Učenje diktata…", lambda: dictation_ui.show_settings(self))   # v0.51
         self.a_organ_check = smenu.addAction("Provera organa na fotografijama…",                       # v0.67
                                              lambda: organ_ui.show_settings(self))
+        smenu.addAction("Broj fragmenata na preparatima…", lambda: fragments_ui.show_settings(self))   # I2
         sbtn = QToolButton(text="Podešavanja ▾")
         sbtn.setMenu(smenu)
         sbtn.setPopupMode(QToolButton.InstantPopup)
@@ -590,6 +592,7 @@ class MainWindow(QMainWindow):
         self.slide_panel.show_check.connect(self.show_check_slides)          # v0.60: GLM-OCR disagreed
         self.slide_panel.reassign.connect(self._reassign_slide)
         self.slide_panel.user = self.user.username if self.user else None
+        self.slide_panel.gross_answers = lambda: getattr(self, "answers", None)    # I2: fragment count badge
         self._index_sig = _IndexSignals(self)
         self._index_sig.found.connect(self._slide_found)
         self._index_sig.done.connect(self._slide_index_done)
