@@ -8,6 +8,18 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.88.0 — Ex tempore i definitivna dijagnoza: ocena saglasnosti (2026-12-04)
+
+- Pri potpisu redovnog slučaja povezanog sa ex tempore slučajem patolog bira ocenu: **Saglasno** (jedan klik,
+  unapred izabrano), **Odloženo**, **Manja razlika** ili **Veća razlika** (za razlike je obavezan razlog).
+  „Odustani od potpisa” vraća slučaj bez potpisa. Ocena se upisuje tek kad je slučaj potpisan.
+- Ex tempore bez redovne obrade zatvara se dugmetom **„Bez daljeg materijala”**; ako materijal ipak dobije redovan
+  broj, ocena pri potpisu tog slučaja zamenjuje zatvaranje.
+- Ocena se vidi na oba slučaja; svaki upis ide u istoriju izmena oba slučaja. Nalaz se ne potpisuje ponovo.
+- Administrator (Podešavanja ▸ Ex tempore – saglasnost…): spisak za period, zbir po ocenama i izvoz u Excel
+  (list „Zbir”). Zapis je za kvalitet rada odeljenja (akreditacija), nije drugo mišljenje.
+- Bez promene šeme baze (nova tabela se pravi sama).
+
 ## v0.87.0 — „Saopšteno”: kome je, kada i kako saopšten nalaz (2026-12-04)
 
 - **„Saopšteno…”** na traci alata i kartica **„Saopšteno (n)”** desno: patolog ili specijalizant upisuje kome je
