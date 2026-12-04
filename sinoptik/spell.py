@@ -15,7 +15,8 @@ never flagged. The dictionaries load once per program run in a background thread
 is underlined, so start-up and typing never wait. The windows only read answers that are known already (cached); a
 word not seen before is looked up by the engine in a second background thread (request), which then calls
 on_checked so that the window underlines it. Suggestions run in a worker thread with a time
-limit (SUGGEST_SECONDS) because the engine can be slow on a rare word.
+limit (SUGGEST_SECONDS) because the engine can be slow on a rare word; quick suggestions from the department's list
+and our own lists (edit distance, quick_suggest) come first and need no engine.
 
 The department list is made at every start with CREATE TABLE IF NOT EXISTS (no schema number of its own). No Qt here.
 """
@@ -44,7 +45,8 @@ DICTIONARIES = ("sr-Latn", "en_US")
 MEDICAL_FILE = "medicinski.txt"
 ENABLED_KEY = "spell_check_enabled"          # Administrator's master switch (settings table), on by default
 USER_KEY = "spell_check"                     # QSettings, per user and computer, on by default
-SUGGEST_SECONDS = 1.5
+SUGGEST_SECONDS = 4.0                        # the engine's suggestions: the menu shows them when they come, up to this
+QUICK_DISTANCE = 2                           # edit distance of the quick suggestions from our own lists
 MAX_SUGGESTIONS = 7
 MAX_WORD = 60
 TITLE = "Rečnik odeljenja"
@@ -288,6 +290,8 @@ class Checker:
         self._wake = threading.Event()
         self._worker: threading.Thread | None = None
         self.on_checked = None                    # called from the lookup thread when new answers are in
+        self._index: dict[int, list] = {}         # quick_suggest: words by length
+        self._index_key = None
         self.error: str | None = None
         self.load_seconds: float | None = None
         self._dept_stamp = None
@@ -317,6 +321,7 @@ class Checker:
             self.own |= own
             self.dicts = dicts
             self._cache.clear()
+        self._quick_index()                       # ready before the first right-click
         self.load_seconds = time.perf_counter() - t
         self._ready.set()
 
@@ -433,6 +438,50 @@ class Checker:
         """(start, length, word) of the wrong words of a text (only the answers known now; see known)."""
         return [(s, n, w) for s, n, w in words(text) if self.known(w) is False]
 
+    def quick_suggest(self, word: str, limit: int = MAX_SUGGESTIONS) -> list[str]:
+        """Words of the department's list and our own lists within QUICK_DISTANCE edits (fast, no engine)."""
+        f = fold(word)
+        letters = set(f)
+        buckets = self._quick_index()
+        found = []
+        for n in range(len(f) - QUICK_DISTANCE, len(f) + QUICK_DISTANCE + 1):
+            for cand, chars in buckets.get(n, ()):
+                # each edit changes at most two kinds of letter: a cheap test before the real distance
+                if len(letters ^ chars) <= 2 * QUICK_DISTANCE and cand != f:
+                    d = distance(f, cand, QUICK_DISTANCE)
+                    if d <= QUICK_DISTANCE:
+                        found.append((d, cand))
+        found.sort()
+        return [_like(word, c) for _, c in found[:limit]]
+
+    def _quick_index(self) -> dict[int, list]:
+        """Our own and the department's words by length, with their letters (made again when the lists change)."""
+        key = (len(self.own), len(self.dept), self._dept_stamp)
+        if self._index_key != key:
+            with self._lock:
+                pool = self.dept | self.own
+            index: dict[int, list] = {}
+            for w in pool:
+                if checkable(w):
+                    index.setdefault(len(w), []).append((w, frozenset(w)))
+            self._index, self._index_key = index, key
+        return self._index
+
+    def suggest_async(self, word: str, callback) -> None:
+        """The engine's suggestions in its worker thread; callback(list) is called from there when they are in
+        (the window decides how long to wait)."""
+        if not self.active:
+            callback([])
+            return
+
+        def run():
+            try:
+                out = self._suggest(word)
+            except Exception:  # noqa: BLE001
+                out = []
+            callback(out)
+        self._pool.submit(run)
+
     def suggest(self, word: str, timeout: float = SUGGEST_SECONDS) -> list[str]:
         """Up to MAX_SUGGESTIONS corrections, or [] when there are none in time (the engine keeps working in its own
         thread and the next word waits until it is done)."""
@@ -460,6 +509,30 @@ class Checker:
             except Exception:  # noqa: BLE001
                 continue
         return out
+
+
+def distance(a: str, b: str, limit: int = QUICK_DISTANCE) -> int:
+    """Edit distance with transpositions (optimal string alignment); stops early above limit (returns limit + 1)."""
+    if abs(len(a) - len(b)) > limit:
+        return limit + 1
+    prev2 = None
+    prev = list(range(len(b) + 1))
+    for i in range(1, len(a) + 1):
+        cur = [i] + [0] * len(b)
+        for j in range(1, len(b) + 1):
+            cost = a[i - 1] != b[j - 1]
+            cur[j] = min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost)
+            if prev2 is not None and i > 1 and j > 1 and a[i - 1] == b[j - 2] and a[i - 2] == b[j - 1]:
+                cur[j] = min(cur[j], prev2[j - 2] + 1)
+        if min(cur) > limit:
+            return limit + 1
+        prev2, prev = prev, cur
+    return prev[-1]
+
+
+def _like(word: str, cand: str) -> str:
+    """A suggestion with the capital of the word it replaces."""
+    return cand[:1].upper() + cand[1:] if word[:1].isupper() else cand
 
 
 _CHECKER: Checker | None = None

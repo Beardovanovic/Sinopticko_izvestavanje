@@ -175,8 +175,14 @@ def main() -> int:
     print(f"  učitano za {time.monotonic() - t:.1f} s, memorija +{_memory_mb() - before:.0f} MB")
     bad = [w for _, _, w in chk.misspelled("Invazivni karcinom dojke, the tumour, karcinmo.")]
     assert bad == ["karcinmo"], bad
+    chk.own.add("karcinom")                             # kao reč iz šablona: brzi predlog, bez motora
     t = time.monotonic()
-    print(f"  predlozi za 'karcinmo': {chk.suggest('karcinmo')} ({time.monotonic() - t:.1f} s)")
+    quick = chk.quick_suggest("karcinmo")
+    print(f"  brzi predlozi (naše liste) za 'karcinmo': {quick} ({(time.monotonic() - t) * 1000:.0f} ms)")
+    assert "karcinom" in quick, quick
+    t = time.monotonic()
+    print(f"  predlozi rečnika za 'karcinmo': {chk.suggest('karcinmo')} ({time.monotonic() - t:.1f} s, "
+          f"granica {spell.SUGGEST_SECONDS:.0f} s)")
     chk = None
 
     step("diktiranje (faster-whisper, sounddevice / PortAudio)")

@@ -33,6 +33,8 @@ USER_ACTION = "Provera pravopisa"
 ADD_ACTION = "Dodaj u rečnik"
 IGNORE_ACTION = "Zanemari"
 NO_SUGGESTIONS = "(nema predloga)"
+SEARCHING = "Tražim predloge…"
+SUGGEST_WAIT_MS = int(S.SUGGEST_SECONDS * 1000)   # the engine's suggestions are shown if they come within this
 ADMIN_ACTION = f"{S.TITLE}…"
 
 _state = {"master": True, "pc": True, "user": True, "db": None, "user_obj": None, "settings": None}
@@ -183,8 +185,56 @@ def word_at(edit, pos) -> tuple[QTextCursor, str] | None:
     return None
 
 
+class _Suggestions(QObject):
+    """Fills the engine's suggestions into an open menu when they arrive (the menu never waits for them)."""
+    arrived = Signal(object)
+
+    def __init__(self, menu, edit, sel, word, shown):
+        super().__init__(menu)
+        self.menu, self.edit, self.sel, self.word, self.shown = menu, edit, sel, word, list(shown)
+        self.placeholder = None
+        self.finished = False
+        self.arrived.connect(self._fill, Qt.QueuedConnection)
+        self.timer = QTimer(self, singleShot=True, interval=SUGGEST_WAIT_MS)
+        self.timer.timeout.connect(lambda: self._fill([]))
+
+    def start(self, placeholder) -> None:
+        self.placeholder = placeholder
+        self.timer.start()
+        S.checker().suggest_async(self.word, self.arrived.emit)
+
+    def _fill(self, found) -> None:
+        if self.finished:
+            return
+        self.finished = True
+        self.timer.stop()
+        try:
+            new = [s for s in found if s not in self.shown][:max(0, S.MAX_SUGGESTIONS - len(self.shown))]
+            for s in new:
+                a = _suggestion_action(self.menu, s, self.sel, self.edit)
+                self.menu.insertAction(self.placeholder, a)
+            self.shown += new
+            if self.shown:
+                self.menu.removeAction(self.placeholder)
+            else:
+                self.placeholder.setText(NO_SUGGESTIONS)
+        except RuntimeError:                  # the menu was closed meanwhile
+            pass
+
+
+def _suggestion_action(menu, text, sel, edit):
+    from PySide6.QtGui import QAction
+    a = QAction(text, menu)
+    a.triggered.connect(lambda _=False, s=text, sel=sel, e=edit: _replace(e, sel, s))
+    f = a.font()
+    f.setBold(True)
+    a.setFont(f)
+    return a
+
+
 def build_menu(edit, pos) -> QMenu:
-    """Suggestions, „Dodaj u rečnik”, „Zanemari” (for a misspelled word), then the usual menu and the user's switch."""
+    """Suggestions, „Dodaj u rečnik”, „Zanemari” (for a misspelled word), then the usual menu and the user's switch.
+    The menu opens at once: quick suggestions from our own lists first, the engine's are filled in when they come."""
     menu = edit.createStandardContextMenu(edit.mapToGlobal(pos)) if hasattr(edit, "createStandardContextMenu") \
         else QMenu(edit)
     first = menu.actions()[0] if menu.actions() else None
@@ -193,18 +243,13 @@ def build_menu(edit, pos) -> QMenu:
     if hit is not None and c.active and c.known(hit[1]) is False:
         sel, word = hit
         mine = []
-        suggestions = c.suggest(word)
-        for s in suggestions:
-            a = menu.addAction(s)
-            a.triggered.connect(lambda _=False, s=s, sel=sel, e=edit: _replace(e, sel, s))
-            f = a.font()
-            f.setBold(True)
-            a.setFont(f)
-            mine.append(a)
-        if not suggestions:
-            a = menu.addAction(NO_SUGGESTIONS)
-            a.setEnabled(False)
-            mine.append(a)
+        quick = c.quick_suggest(word)
+        for s in quick:
+            mine.append(_suggestion_action(menu, s, sel, edit))
+        placeholder = menu.addAction(SEARCHING)
+        placeholder.setEnabled(False)
+        mine.append(placeholder)
+        menu._suggestions = _Suggestions(menu, edit, sel, word, quick)
         if _state["db"] is not None:
             a = menu.addAction(ADD_ACTION)
             a.setToolTip("Reč postaje ispravna za celo odeljenje")
@@ -221,6 +266,7 @@ def build_menu(edit, pos) -> QMenu:
             menu.insertActions(first, mine)
         else:
             menu.addActions(mine)
+        menu._suggestions.start(placeholder)
     if _state["master"] and _state.get("pc", True):
         menu.addSeparator()
         toggle = menu.addAction(USER_ACTION)

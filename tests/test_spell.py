@@ -173,6 +173,23 @@ def test_suggestions_keep_the_time_limit():
     assert slow.suggest("x", timeout=2) == ["y"]
 
 
+def test_quick_suggestions_from_our_own_lists_come_first(db):
+    assert S.distance("karcinmo", "karcinom") == 1                # a transposition is one edit
+    assert S.distance("polip", "polipi") == 1 and S.distance("abc", "xyzw") == 3
+    c = _checker(FakeDict(set()))
+    c.own |= {"mukoepidermoidni", "karcinom"}
+    S.add_word(db.conn, "submukoza")
+    c.refresh_department(db.conn)
+    assert c.quick_suggest("submukzoa") == ["submukoza"]
+    assert c.quick_suggest("Karcinmo")[0] == "Karcinom"            # the capital of the word it replaces
+    assert c.quick_suggest("qqqqqqqq") == []
+    got = []
+    done = threading.Event()
+    c.dicts = [FakeDict(set(), {"x": ["y", "z"]})]
+    c.suggest_async("x", lambda found: (got.extend(found), done.set()))
+    assert done.wait(10) and got == ["y", "z"]
+
+
 # ---------------------------------------------------------------- the real dictionaries (spylls)
 @pytest.fixture(scope="module")
 def real(protocols):
@@ -285,32 +302,57 @@ def test_context_menu_suggestions_add_and_ignore(ui, qapp, db):
     edit = QPlainTextEdit()
     edit.resize(400, 200)
     U.attach(edit)
-    edit.setPlainText("Tumor je karcinmo i polipp.")
-    assert _wait(qapp, lambda: _underlined(edit) == ["karcinmo", "polipp"])
+    edit.setPlainText("Tumor je karcinmo i kvrzlj.")
+    assert _wait(qapp, lambda: _underlined(edit) == ["karcinmo", "kvrzlj"])
 
     def pos_of(word):
         from PySide6.QtGui import QTextCursor
         cur = QTextCursor(edit.document())
         cur.setPosition(edit.toPlainText().index(word) + 2)
         return edit.cursorRect(cur).center()
+    t = time.perf_counter()
     menu = U.build_menu(edit, pos_of("karcinmo"))
+    assert time.perf_counter() - t < 1                           # opens at once, never waits for the engine
+    assert [a.text() for a in menu.actions()][:3] == [U.SEARCHING, U.ADD_ACTION, U.IGNORE_ACTION]
+    assert _wait(qapp, lambda: U.SEARCHING not in [a.text() for a in menu.actions()])
     texts = [a.text() for a in menu.actions()]
-    assert texts[:3] == ["karcinom", U.ADD_ACTION, U.IGNORE_ACTION]
+    assert texts[:3] == ["karcinom", U.ADD_ACTION, U.IGNORE_ACTION]   # filled in when it came
     assert texts[-1] == U.USER_ACTION
     menu.actions()[0].trigger()                                  # the suggestion replaces the word
-    assert edit.toPlainText() == "Tumor je karcinom i polipp."
-    menu = U.build_menu(edit, pos_of("polipp"))
+    assert edit.toPlainText() == "Tumor je karcinom i kvrzlj."
+    menu = U.build_menu(edit, pos_of("kvrzlj"))
+    assert _wait(qapp, lambda: U.SEARCHING not in [a.text() for a in menu.actions()])
     assert [a.text() for a in menu.actions()][:3] == [U.NO_SUGGESTIONS, U.ADD_ACTION, U.IGNORE_ACTION]
     next(a for a in menu.actions() if a.text() == U.ADD_ACTION).trigger()
-    assert [r["word"] for r in S.dept_words(db.conn)] == ["polipp"]
+    assert [r["word"] for r in S.dept_words(db.conn)] == ["kvrzlj"]
     assert _wait(qapp, lambda: _underlined(edit) == [])
     edit.setPlainText("Tumor je zzzreč.")
     assert _wait(qapp, lambda: _underlined(edit) == ["zzzreč"])
     menu = U.build_menu(edit, pos_of("zzzreč"))
     next(a for a in menu.actions() if a.text() == U.IGNORE_ACTION).trigger()
-    assert _underlined(edit) == [] and S.dept_words(db.conn)[0]["word"] == "polipp"   # ignored, not added
+    assert _underlined(edit) == [] and S.dept_words(db.conn)[0]["word"] == "kvrzlj"   # ignored, not added
     menu = U.build_menu(edit, pos_of("Tumor"))                   # a right word: only the usual menu + the switch
     assert U.ADD_ACTION not in [a.text() for a in menu.actions()]
+
+
+def test_slow_engine_suggestions_give_up_after_the_limit(ui, qapp, monkeypatch):
+    from PySide6.QtWidgets import QPlainTextEdit
+    U, c, d = ui
+    monkeypatch.setattr(U, "SUGGEST_WAIT_MS", 200)
+    c.dicts = [FakeDict({"tumor"}, {"zxqvw": ["zxqvv"]}, slow=1.5)]
+    c.own.add("zxqvy")
+    edit = QPlainTextEdit()
+    U.attach(edit)
+    edit.setPlainText("zxqvw")
+    assert _wait(qapp, lambda: _underlined(edit) == ["zxqvw"])
+    menu = U.build_menu(edit, edit.cursorRect().center())
+    texts = [a.text() for a in menu.actions()]
+    assert texts[:2] == ["zxqvy", U.SEARCHING]                  # the quick one at once, the engine's later
+    assert _wait(qapp, lambda: U.SEARCHING not in [a.text() for a in menu.actions()], timeout=1.2)
+    assert [a.text() for a in menu.actions()][:2] == ["zxqvy", U.ADD_ACTION]   # no wait past the limit
+    time.sleep(1.6)
+    qapp.processEvents()
+    assert [a.text() for a in menu.actions()][:2] == ["zxqvy", U.ADD_ACTION]   # a late answer changes nothing
 
 
 def test_user_switch_and_master_switch(ui, qapp, db):
