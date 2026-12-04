@@ -27,7 +27,9 @@ from PySide6.QtWidgets import (QApplication, QButtonGroup, QCheckBox, QComboBox,
                                QToolButton, QVBoxLayout, QWidget)
 
 from .. import __version__, storage
+from .. import order_links as L
 from .. import thyroid as T
+from .. import thyroid_orders as N
 from ..auth import AUTO_LOCK_MINUTES, User, ui_visible
 from . import theme, tirads_icons
 from .auth_dialogs import ChangePasswordDialog, LoginDialog, confirm_password
@@ -306,6 +308,7 @@ class NoduleCard(QGroupBox):
     changed = Signal()
     remove = Signal(object)
     show_on_map = Signal(object)
+    fna = Signal(object)                 # NM-3: „Uputnica za punkciju (FNA)…”
 
     def __init__(self, nodule: dict, parent=None):
         super().__init__(parent)
@@ -336,7 +339,18 @@ class NoduleCard(QGroupBox):
             head.addWidget(b)
             if sig is self.show_on_map:
                 self.map_btn = b
+        self.fna_btn = QPushButton("Uputnica za punkciju (FNA)…")
+        self.fna_btn.setObjectName("labSmall")
+        self.fna_btn.setToolTip("Uputnica za citološku analizu ovog čvora (Betezda); nalaz se prvo čuva")
+        self.fna_btn.clicked.connect(lambda: self.fna.emit(self))
+        self.fna_btn.hide()
+        head.insertWidget(head.count() - 1, self.fna_btn)
         v.addLayout(head)
+        self.orders_line = QLabel()          # NM-3: the orders of this nodule and the pathology stage
+        self.orders_line.setObjectName("hint")
+        self.orders_line.setWordWrap(True)
+        self.orders_line.hide()
+        v.addWidget(self.orders_line)
         self.body = QWidget()
         bl = QVBoxLayout(self.body)
         bl.setContentsMargins(0, 0, 0, 0)
@@ -512,6 +526,10 @@ class NoduleCard(QGroupBox):
         finally:
             self._filling = False
 
+    def set_orders(self, lines: list[str]):
+        self.orders_line.setText("\n".join(lines))
+        self.orders_line.setVisible(bool(lines))
+
     def set_open(self, on: bool):
         self.body.setVisible(on)
         self.toggle.setText("▾" if on else "▸")
@@ -603,12 +621,14 @@ class ReportForm(QWidget):
     selected = Signal(int)
     node_selected = Signal(int)
     previous = Signal()
+    fna = Signal(int)                    # NM-3: an FNA order for nodule n
 
     def __init__(self, parent=None):
         super().__init__(parent)
         self.rows: dict[str, FieldRow] = {}
         self.cards: list[NoduleCard] = []
         self.node_cards: list[NodeCard] = []
+        self._fna_allowed = False
         v = QVBoxLayout(self)
         v.setSpacing(10)
         self.paed = QLabel(T.PAED_NOTE)
@@ -714,6 +734,8 @@ class ReportForm(QWidget):
         card.changed.connect(self.changed)
         card.remove.connect(self.remove_nodule)
         card.show_on_map.connect(lambda c: self.selected.emit(c.nodule["n"]))
+        card.fna.connect(lambda c: self.fna.emit(c.nodule["n"]))
+        card.fna_btn.setVisible(self._fna_allowed)
         self.cards.append(card)
         self.cards_box.addWidget(card)
         return card
@@ -765,6 +787,16 @@ class ReportForm(QWidget):
         card.deleteLater()
         T.renumber([c.node for c in self.node_cards])
         self.changed.emit()
+
+    def set_fna_allowed(self, on: bool):
+        self._fna_allowed = on
+        for c in self.cards:
+            c.fna_btn.setVisible(on)
+
+    def set_orders(self, lines: dict):
+        """{nodule n: [lines]} under each nodule card."""
+        for c in self.cards:
+            c.set_orders(lines.get(c.nodule.get("n")) or [])
 
     def card(self, n: int | None) -> NoduleCard | None:
         return next((c for c in self.cards if c.nodule.get("n") == n), None)
@@ -826,6 +858,7 @@ class ReportForm(QWidget):
         for c in self.cards:
             c.toggle.setEnabled(True)
             c.map_btn.setEnabled(True)
+            c.fna_btn.setEnabled(True)          # NM-3: a signed report is ordered from too
 
     def mark_missing(self, keys: set[str]):
         for k, row in self.rows.items():
@@ -987,6 +1020,8 @@ class ThyroidWindow(QMainWindow):
         self.form.selected.connect(self.select_nodule)
         self.form.node_selected.connect(self.select_node)
         self.form.previous.connect(self.take_previous)
+        self.form.fna.connect(self.order_fna)
+        self.form.set_fna_allowed(N.may_order(self.user) and ui_visible(self.user, "nm_order"))
         self.scroll.setWidget(self.form)
 
     def _build_header(self) -> QWidget:
@@ -1180,7 +1215,47 @@ class ThyroidWindow(QMainWindow):
         self.dirty = False
         self._apply_status()
         self._refresh()
+        self._load_orders()
         self.refresh_list()
+
+    # ---------------------------------------------------------------- NM-3: the FNA orders of the report
+    def _load_orders(self):
+        """Under each nodule card: its orders with their stage and what pathology has („Patologija: …”)."""
+        lines: dict = {}
+        rid = self.report.get("id")
+        if rid is not None:
+            try:
+                for o in N.NmOrderStore(self.db.conn).of_report(rid):
+                    text = N.stage_line(o)
+                    if o["stage"] == "received":
+                        text += " · " + L.signed_report(self.db.conn, L.NM, o["id"])["line"]
+                    lines.setdefault(o.get("nodule_n"), []).append(text)
+            except storage.Errors:
+                lines = {}
+        self.form.set_orders(lines)
+
+    def order_fna(self, n: int):
+        """„Uputnica za punkciju (FNA)…” on a nodule card: the report is saved first (the order needs it), then the
+        order dialog; an open order of the same nodule is shown instead of a new one."""
+        if not N.may_order(self.user):
+            return
+        if self.report.get("status") != "final" and (self.report.get("id") is None or self.dirty):
+            if not self.save():
+                return
+        if self.report.get("id") is None:
+            return
+        from .thyroid_orders import NmOrderDialog
+        try:
+            store = N.NmOrderStore(self.db.conn)
+            report = self.store.get(self.report["id"])
+            mine = [o for o in store.of_report(self.report["id"]) if o.get("nodule_n") == n
+                    and o["stage"] in ("ordered", "punctured")]
+        except storage.Errors:
+            QMessageBox.information(self, TITLE, DB_AWAY)
+            return
+        dlg = NmOrderDialog(self.db, self.user, report, order=mine[0] if mine else None, n=n, parent=self)
+        dlg.exec()
+        self._load_orders()
 
     def collect(self) -> dict:
         r = self.report

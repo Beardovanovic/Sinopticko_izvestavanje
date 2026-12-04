@@ -8,6 +8,21 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.86.0 — Nuklearna medicina, deo 3: uputnica za punkciju (FNA) i prijem na Citologiji (2026-12-04)
+
+- **„Uputnica za punkciju (FNA)…”** na kartici čvora u prozoru Nuklearne medicine (specijalista i administrator;
+  specijalizant ne): broj **NM-nnnn/yy** po godini, vođenje, igla, broj prolaza, razmazi i fiksacija, ispirak /
+  tečna citologija / ćelijski blok, izgled aspirata, vreme punkcije i klinički podaci preuzeti iz čvora (oba
+  sistema, bez procenta rizika). Protokol patologije je stalan: **Štitasta žlezda – citologija (Betezda 2023)**.
+- **Štampa**: A4 uputnica sa bar kodom ID pacijenta i nalepnica 56 × 30 mm za kutiju sa razmazima; PDF.
+- Pod karticom čvora: faza uputnice (Popunjeno – čeka punkciju, Punktirano – čeka prijem, Primljeno) i šta
+  citologija ima. **Hitno** stavlja i skida samo patolog ili administrator.
+- **Prijem samo na Citologiji**: „Prijem razmaza NM…” na tabli Citologije – skeniran ID ili broj NM-…, broj
+  razmaza, **broj slučaja (PH)** i lozinka tehničara. Uputnica se povezuje sa slučajem (slučaj sme biti samo
+  Betezda citologija štitaste žlezde), a razmazi dobijaju karticu u „Primljeno”. Administrator može poništiti
+  pogrešan prijem (i vezu).
+- Bez ROM-a i bez MKB šifara.
+
 ## v0.85.0 — Raspon brojeva, deo 4: fotografije i preparati po broju (2026-12-04)
 
 - **Fotografije i preparati slučaja sa rasponom** (npr. 11123-11128/26) prikazani su pod svakim brojem: naslov
