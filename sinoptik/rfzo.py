@@ -330,6 +330,13 @@ def lines(conn, events_list: list[dict] | None = None) -> list[dict]:
     return out
 
 
+def number_key(case_number: str) -> tuple:
+    """77/26 before 701/26: by year and number, text that is no case number last."""
+    from .casenum import parse
+    k = parse(case_number or "")
+    return (0, k.year, k.first, k.last, "") if k else (1, 0, 0, 0, case_number or "")
+
+
 def _totals(items) -> dict:
     t: dict[str, int] = {}
     for x in items:
@@ -360,7 +367,7 @@ def sheet(conn, workplace: str, date_from: str, date_to: str) -> list[dict]:
     for x in all_lines:
         totals_all.setdefault(x["case_number"], []).append(x)
     out = []
-    for c in sorted(cases.values(), key=lambda c: (c["day"], c["case_number"])):
+    for c in sorted(cases.values(), key=lambda c: (c["day"], number_key(c["case_number"]))):
         t = _totals(c["items"])
         e = done.get(c["case_number"])
         out.append(dict(case_number=c["case_number"], patient_id=c["patient_id"], day=c["day"],

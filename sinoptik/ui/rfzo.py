@@ -6,9 +6,9 @@ from datetime import date
 from pathlib import Path
 
 from PySide6.QtCore import QDate, Qt
-from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QDateEdit, QDialog, QDialogButtonBox, QFileDialog,
-                               QFormLayout, QHBoxLayout, QHeaderView, QInputDialog, QLabel, QLineEdit, QListWidget,
-                               QListWidgetItem, QMessageBox, QPushButton, QTableWidget, QTableWidgetItem,
+from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QComboBox, QDateEdit, QDialog, QDialogButtonBox,
+                               QFileDialog, QFormLayout, QHBoxLayout, QHeaderView, QInputDialog, QLabel, QLineEdit,
+                               QListWidget, QListWidgetItem, QMessageBox, QPushButton, QTableWidget, QTableWidgetItem,
                                QTabWidget, QVBoxLayout, QWidget)
 
 from .. import lab as L
@@ -93,9 +93,13 @@ class SheetDialog(PlainDialog):
         self.b_export.clicked.connect(lambda: self.export())
         self.b_print = QPushButton("Štampa…")
         self.b_print.clicked.connect(self.print_sheet)
+        self.b_paste = QPushButton("RFZO unos…")
+        self.b_paste.setToolTip("Mali prozor iznad BIRPIS-a: šifre i količine jedna po jedna na klipbordu, svaka "
+                                "nalepljena u BIRPIS se sklanja sa liste (4a-2)")
+        self.b_paste.clicked.connect(lambda: self.open_paste())
         close = QPushButton("Zatvori")
         close.clicked.connect(self.accept)
-        for b in (self.b_mark, self.b_fix, self.b_export, self.b_print):
+        for b in (self.b_paste, self.b_mark, self.b_fix, self.b_export, self.b_print):
             buttons.addWidget(b)
         buttons.addStretch(1)
         buttons.addWidget(close)
@@ -176,6 +180,16 @@ class SheetDialog(PlainDialog):
             QMessageBox.warning(self, R.TITLE, f"Datoteka nije sačuvana: {e}")
             return None
         return path
+
+    def open_paste(self, **kw):
+        """„RFZO unos”: the panel stays open on top of BIRPIS after this window closes."""
+        from .rfzo_unos import PastePanel
+        panel = PastePanel(self.db, self.user, self.wp.currentData(), *self.period(), parent=self.parentWidget(),
+                           **kw)
+        panel.setAttribute(Qt.WA_DeleteOnClose)
+        panel.show()
+        self.accept()
+        return panel
 
     def html(self) -> str:
         return R.sheet_html(self.db.conn, self.wp.currentData(), *self.period())
@@ -277,12 +291,47 @@ class AdminDialog(QDialog):
         b_edit.clicked.connect(lambda: self.edit_event())
         v.addWidget(b_edit, 0, Qt.AlignLeft)
         tabs.addTab(page2, "Šifre događaja")
+        # -- BIRPIS (4a-2, „RFZO unos”)
+        from .. import rfzo_unos as RU
+        cfg = RU.settings(db.conn)
+        page3 = QWidget()
+        f = QFormLayout(page3)
+        self.birpis_title = QLineEdit(cfg["title"])
+        self.birpis_exe = QLineEdit(cfg["exe"])
+        self.birpis_exe.setPlaceholderText("nije obavezno, npr. birpis.exe")
+        self.qty_step = QCheckBox("Posle šifre se lepi i količina (BIRPIS ima polje za količinu)")
+        self.qty_step.setChecked(cfg["quantity"])
+        f.addRow("Naslov prozora BIRPIS-a sadrži:", self.birpis_title)
+        f.addRow("Program BIRPIS-a:", self.birpis_exe)
+        f.addRow(self.qty_step)
+        hint = QLabel("Šifra se skida sa liste u „RFZO unos” samo kada je nalepljena u prozor čiji naslov sadrži ovaj "
+                      "tekst (velika i mala slova svejedno) ili koji pripada ovom programu.")
+        hint.setObjectName("hint")
+        hint.setWordWrap(True)
+        f.addRow(hint)
+        b_birpis = QPushButton("Sačuvaj")
+        b_birpis.clicked.connect(lambda: self.save_birpis())
+        f.addRow(b_birpis)
+        tabs.addTab(page3, "BIRPIS")
         close = QPushButton("Zatvori")
         close.clicked.connect(self.accept)
         lay.addWidget(close, 0, Qt.AlignRight)
         self.names = R.code_names(db.conn)
         self._load_workplaces()
         self._load_events()
+
+    def save_birpis(self) -> bool:
+        from .. import rfzo_unos as RU
+        try:
+            RU.save_settings(self.db.conn, self.user, self.birpis_title.text(), self.birpis_exe.text(),
+                             self.qty_step.isChecked())
+        except (AuthError, R.RfzoError) as e:
+            QMessageBox.warning(self, ADMIN_TITLE, str(e))
+            return False
+        except storage.Errors:
+            QMessageBox.information(self, ADMIN_TITLE, DB_AWAY)
+            return False
+        return True
 
     def _load_workplaces(self, select: str | None = None):
         self.wps = R.workplaces(self.db.conn)
