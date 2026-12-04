@@ -14,6 +14,32 @@ from pathlib import Path
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")      # bez ekrana (CI)
 
 
+def _memory_mb() -> float:
+    """Radni skup procesa (Windows) ili RSS (Linux), u MB."""
+    if sys.platform == "win32":
+        import ctypes
+        from ctypes import wintypes
+
+        class PMC(ctypes.Structure):
+            _fields_ = [("cb", wintypes.DWORD), ("PageFaultCount", wintypes.DWORD),
+                        ("PeakWorkingSetSize", ctypes.c_size_t), ("WorkingSetSize", ctypes.c_size_t),
+                        ("QuotaPeakPagedPoolUsage", ctypes.c_size_t), ("QuotaPagedPoolUsage", ctypes.c_size_t),
+                        ("QuotaPeakNonPagedPoolUsage", ctypes.c_size_t), ("QuotaNonPagedPoolUsage", ctypes.c_size_t),
+                        ("PagefileUsage", ctypes.c_size_t), ("PeakPagefileUsage", ctypes.c_size_t)]
+        pmc = PMC()
+        pmc.cb = ctypes.sizeof(PMC)
+        k32 = ctypes.WinDLL("kernel32")
+        k32.GetCurrentProcess.restype = wintypes.HANDLE
+        psapi = ctypes.WinDLL("psapi")
+        psapi.GetProcessMemoryInfo.argtypes = [wintypes.HANDLE, ctypes.POINTER(PMC), wintypes.DWORD]
+        psapi.GetProcessMemoryInfo(k32.GetCurrentProcess(), ctypes.byref(pmc), pmc.cb)
+        return pmc.WorkingSetSize / 1e6
+    try:
+        return int(Path("/proc/self/statm").read_text().split()[1]) * os.sysconf("SC_PAGE_SIZE") / 1e6
+    except (OSError, ValueError):
+        return 0.0
+
+
 def step(name):
     print(f"- {name}", flush=True)
 
@@ -135,6 +161,23 @@ def main() -> int:
             if v:
                 g[(y + 2) * 8:(y + 3) * 8, (x + 2) * 8:(x + 3) * 8] = 0
     assert casecode.decode_dmtx(g) == ["10741/26-000001"], "libdmtx nije pročitao DataMatrix"
+
+    step("provera pravopisa (spylls, rečnici sr-Latn i en_US) – P16")
+    import time
+    from sinoptik import spell
+    assert spell._engine() is not None                 # spylls iz sinoptik\vendor
+    before = _memory_mb()
+    t = time.monotonic()
+    chk = spell.Checker()
+    chk.start({})
+    assert chk.wait(300), "rečnici se nisu učitali za 5 min"
+    assert chk.error is None and len(chk.dicts) == 2, chk.error
+    print(f"  učitano za {time.monotonic() - t:.1f} s, memorija +{_memory_mb() - before:.0f} MB")
+    bad = [w for _, _, w in chk.misspelled("Invazivni karcinom dojke, the tumour, karcinmo.")]
+    assert bad == ["karcinmo"], bad
+    t = time.monotonic()
+    print(f"  predlozi za 'karcinmo': {chk.suggest('karcinmo')} ({time.monotonic() - t:.1f} s)")
+    chk = None
 
     step("diktiranje (faster-whisper, sounddevice / PortAudio)")
     import faster_whisper  # noqa: F401

@@ -37,6 +37,7 @@ TOKENS: dict[str, dict[str, str]] = {
         # meanings (text colours)
         "ok": "#1e7b34", "warn": "#a84a08", "alarm": "#b3261e", "staining": "#c0392b", "required": "#c0392b",
         "expired": "#8a4b00", "inactive": "#616d7a", "info": "#1f5fbf", "suggestion": "#1e6b3a",
+        "spell": "#d0312d",               # P16: wavy underline of a misspelled word
         "note_link": "#2a5d9f", "excluded": "#7a838d",
         # laboratory order states
         "state_proposed": "#8a4b00", "state_ordered": "#5c5200", "state_working": "#1f5fbf",
@@ -88,6 +89,7 @@ TOKENS: dict[str, dict[str, str]] = {
         "accent": "#a5c8f0",
         "ok": "#62cc7d", "warn": "#f2a35c", "alarm": "#ff7d74", "staining": "#ff6f63", "required": "#ff7d74",
         "expired": "#e8bb5a", "inactive": "#98a2ae", "info": "#86b6ff", "suggestion": "#74d391",
+        "spell": "#ff6b63",
         "note_link": "#86b6ff", "excluded": "#868f99",
         "state_proposed": "#e8bb5a", "state_ordered": "#dcd06a", "state_working": "#86b6ff",
         "state_done": "#62cc7d", "state_impossible": "#ff7d74", "state_rejected": "#ff7d74",

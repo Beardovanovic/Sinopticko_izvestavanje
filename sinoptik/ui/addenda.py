@@ -54,6 +54,8 @@ class AddendumDialog(QDialog):
         self.edit.setFont(_mono())
         self.edit.setPlaceholderText("Tekst dodatka…")
         self.edit.setPlainText(text)
+        from .spell import attach as spell_check
+        spell_check(self.edit)                                        # P16: offline spell check
         self.stack.addWidget(self.edit)
         bm = QSplitter(Qt.Horizontal)
         self.scroll = QScrollArea()

@@ -264,6 +264,8 @@ class ItemWidget(QFrame):
             self.edit = QPlainTextEdit()
             self.edit.setFixedHeight(64)
             self.edit.textChanged.connect(self._on_change)
+            from .spell import attach as spell_check
+            spell_check(self.edit)                                    # P16: offline spell check
             if self.item.id in DICTATION_ITEMS:                       # mikrofon iznad polja (v0.28)
                 from .dictation import DictationBar
                 self.edit.setFixedHeight(150 if self._first else 120)

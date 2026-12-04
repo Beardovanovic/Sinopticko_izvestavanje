@@ -1,0 +1,44 @@
+# BRPIS – latinski i medicinski izrazi koje provera pravopisa ne podvlači (deo programa BRPIS, ne tuđ rečnik).
+# Jedna ili više reči po redu; „#” počinje komentar. Velika/mala slova nisu bitna.
+# Reči iz šablona, termini diktiranja i diktiranje_recnik.txt dodaju se sami; ovde je ono što u njima nema.
+in situ, in toto, in vivo, in vitro, ex tempore, per se, et, cum, sine, vs, cca, etc, status, post, ante, sub, supra
+lege artis, ad, de, novo, de novo, sui generis, l, cito, pro, primum, secundum, tertium
+adenocarcinoma, carcinoma, sarcoma, lymphoma, melanoma, mesothelioma, glioma, glioblastoma, blastoma, seminoma
+adenoma, fibroma, lipoma, leiomyoma, leiomyosarcoma, liposarcoma, rhabdomyosarcoma, angiosarcoma, chondrosarcoma
+osteosarcoma, hemangioma, haemangioma, papilloma, neuroma, schwannoma, neurofibroma, meningioma, thymoma, insulinoma
+gastrinoma, pheochromocytoma, paraganglioma, nephroblastoma, neuroblastoma, retinoblastoma, hepatoblastoma
+myeloma, plasmacytoma, leukemia, leukaemia, carcinoid, carcinosarcoma, cholangiocarcinoma, hepatocarcinoma
+mucinosum, mucinosa, mucinous, adenosquamous, squamous, planocellulare, planocellularis, basocellulare
+basocellularis, intraductale, intraductal, lobulare, lobular, ductale, ductal, invasivum, invasive, papillare
+papillary, folliculare, follicular, medullare, medullary, anaplasticum, anaplastic, clarocellulare, serous
+serosum, endometrioid, endometrioides, urothelial, urotheliale, neuroendocrine, neuroendocrinum, signet, ring
+anulare, solidum, cribriforme, cribriform, tubulare, tubular, villosum, villous, tubulovillosum, tubulovillous
+serrated, sessile, polypus, polypi, polyposis, dysplasia, displasia, hyperplasia, metaplasia, neoplasia, anaplasia
+atypia, necrosis, nekroza, fibrosis, sclerosis, hyalinosis, calcificatio, calcinosis, inflammatio, gastritis
+colitis, enteritis, appendicitis, cholecystitis, cervicitis, endometritis, hepatitis, pancreatitis, thyreoiditis
+thyroiditis, lymphadenitis, dermatitis, vasculitis, granuloma, granulomatosa, abscessus, ulcus, erosio, cystis
+cysta, cystadenoma, cystadenocarcinoma, fibroadenoma, phyllodes, hamartoma, teratoma, dysgerminoma, choriocarcinoma
+mola, hydatidosa, endometriosis, adenomyosis, leiomyomatosis, keratosis, seborrhoica, seborrheic, actinica
+actinic, naevus, nevus, naevi, nevi, dysplasticus, compound, junctional, intradermal, Spitz, Reed, Clark, Breslow
+Gleason, Nottingham, Fuhrman, Elston, Ellis, Bloom, Richardson, Ki, Kikuchi, Helicobacter, pylori, Hashimoto
+Crohn, Barrett, Paget, Bowen, Merkel, Ewing, Wilms, Hodgkin, Burkitt, Kaposi, Reinke, Schiller, Sydney, Vienna
+Bethesda, Betezda, Milan, Paris, Yokohama, Banff, Lauren, Ming, Borrmann, Siewert, Dukes, Astler, Coller, Haggitt
+Kikuchi, Clavien, Mandard, Ryan, Becker, Pinto, Chevallier, Sataloff, Miller, Payne, RCB, Symmans
+mucosa, submucosa, muscularis, propria, serosa, subserosa, adventitia, lamina, epithelium, stroma, parenchyma
+cortex, medulla, capsula, hilus, hilum, lumen, crypta, glandula, ductus, acinus, lobulus, follicul, folliculus
+cervix, corpus, fundus, antrum, pylorus, cardia, duodenum, jejunum, ileum, caecum, cecum, colon, sigma, sigmoideum
+rectum, anus, appendix, vesica, fellea, hepar, pancreas, lien, ren, renes, pelvis, ureter, urethra, prostata
+testis, epididymis, ovarium, ovaria, tuba, uterina, uterus, vagina, vulva, mamma, mammae, thyreoidea, thyroidea
+parathyreoidea, glandula, parotis, submandibularis, larynx, pharynx, tonsilla, oesophagus, esophagus, ventriculus
+pulmo, pulmones, bronchus, bronchi, pleura, pericardium, peritoneum, omentum, mesenterium, lymphonodus
+lymphonodi, nodus, nodi, cutis, subcutis, epidermis, dermis, os, ossa, cartilago, meninges, cerebrum, cerebellum
+dexter, dextra, dextrum, sinister, sinistra, sinistrum, bilateralis, lateralis, medialis, proximalis, distalis
+anterior, posterior, superior, inferior, cranialis, caudalis, ventralis, dorsalis, profundus, superficialis
+biopsia, biopsy, excisio, excision, resectio, resection, ectomia, mastectomia, lumpectomia, quadrantectomia
+colectomia, hemicolectomia, gastrectomia, prostatectomia, nephrectomia, hysterectomia, adnexectomia, thyreoidectomia
+lobectomia, pneumonectomia, cholecystectomia, appendectomia, conisatio, konizacija, LEEP, LLETZ, TURP, TURBT
+immunohistochemistry, imunohistohemija, imunohistohemijski, histohemija, histochemistry, cytology, citologija
+cytokeratin, citokeratin, vimentin, desmin, actin, synaptophysin, sinaptofizin, chromogranin, hromogranin, calretinin
+mamaglobin, mammaglobin, mismatch, repair, microsatellite, instability, ultralow, low, equivocal, positive, negative
+nuclear, nuklearni, cytoplasmic, citoplazmatski, membranous, membranski, score, staining, intensity, clone, klon
+margin, margins, tumor, tumour, lymphovascular, perineural, invasion, extranodal, extension, budding, deposit
