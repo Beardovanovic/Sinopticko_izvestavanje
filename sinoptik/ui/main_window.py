@@ -49,6 +49,7 @@ from .. import communications as comm
 from . import communications as comm_ui
 from . import et_agreement as et_ui
 from . import reminders as rem_ui
+from . import fixation as fix_ui
 
 STATUS_LABEL = {"draft": "nacrt", "final": "finalizovan"}
 
@@ -513,6 +514,7 @@ class MainWindow(QMainWindow):
         self.live_notice = live_ui.Notice()        # v0.52: a colleague saved the open case meanwhile
         cl.addWidget(self.live_notice)
         rem_ui.build(self, cl)                     # „Podsetnici”: further analyses the diagnosis calls for
+        fix_ui.build(self, cl)                     # P6: fixation times of a breast specimen
         # form (top) + explanatory notes (bottom half, opened on demand)
         self.center_split = QSplitter(Qt.Vertical)
         holder = QWidget()
@@ -662,6 +664,9 @@ class MainWindow(QMainWindow):
                                                 f"{at[8:10]}.{at[5:7]}.{at[:4]}.)" if at else "") + ".")
         if self.case_id is not None:
             m["addenda"] = self.db.addenda(self.case_id)
+        fixation = fix_ui.line(self)                # P6: part of the signed report text (empty when times are missing)
+        if fixation:
+            m["fixation"] = fixation
         return m
 
     def report_text(self, meta: dict | None = None) -> str:
@@ -1189,6 +1194,7 @@ class MainWindow(QMainWindow):
 
     def update_preview(self):
         p = self.protocol
+        fix_ui.refresh(self)                        # P6: before the report text, which holds its sentence
         self.preview.setPlainText(self.report_text())
         missing = p.missing_required(self.answers)
         self.missing_list.clear()
@@ -1388,6 +1394,7 @@ class MainWindow(QMainWindow):
         if self.user is not None and self.case_row.get("assigned_to") != self.f_assign.currentData():
             self._set_assigned(self.case_row.get("assigned_to"))   # a technician's new case: „nedodeljen” (v0.48)
         self._link_from_order()
+        fix_ui.after_save(self, status, meta)          # P6: times written before the first save; the signed sentence
         if new and status != "final":
             self._take_lock()
         elif status == "final":
