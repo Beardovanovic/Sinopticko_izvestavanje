@@ -48,6 +48,7 @@ from . import update_ui
 from .. import communications as comm
 from . import communications as comm_ui
 from . import et_agreement as et_ui
+from . import amendments as amend_ui
 
 STATUS_LABEL = {"draft": "nacrt", "final": "finalizovan"}
 
@@ -293,6 +294,7 @@ class MainWindow(QMainWindow):
         smenu.addAction("Veličina oznake za fotografiju…", lambda: casecode_ui.show_tag_module_dialog(self))  # v0.63
         smenu.addAction("Saopštenja nalaza…", lambda: comm_ui.show_admin(self))   # who was told a result (Excel)
         smenu.addAction("Ex tempore – saglasnost…", lambda: et_ui.show_admin(self))   # 1b: counts, Excel
+        smenu.addAction("Izmenjeni izveštaji…", lambda: amend_ui.show_admin(self))   # P4: counts per kind, Excel
         self.a_photo_duty = smenu.addAction("Obavezno dodeljivanje fotografija (Makroskop i Makroskopija)")
         self.a_photo_duty.setCheckable(True)
         self.a_photo_duty.setToolTip("Tehničar na Makroskopu i ko radi na računaru za makroskopiju moraju svaku "
@@ -649,6 +651,7 @@ class MainWindow(QMainWindow):
                             f"{self.case_row.get('amend_reason') or prev.get('reason', '')}. Zamenjuje verziju "
                             f"{version - 1}" + (f" (potpisao {who.display if who else prev.get('signed_by')}, "
                                                 f"{at[8:10]}.{at[5:7]}.{at[:4]}.)" if at else "") + ".")
+            m["amended"] = amend_ui.amended_line(self, m["amended"])   # P4: kind of change, previous diagnosis
         if self.case_id is not None:
             m["addenda"] = self.db.addenda(self.case_id)
         return m
@@ -1614,6 +1617,8 @@ class MainWindow(QMainWindow):
             return                                   # a flagged case with no record: reminds, never blocks
         if (self.user is None or self.can("finalize")) and not et_ui.sign_check(self):
             return                                   # 1b: the agreement of the ex tempore, a required choice
+        if (self.user is None or self.can("finalize")) and not amend_ui.sign_check(self):
+            return                                   # P4: the kind of change of an amended report, a required choice
         if self.user is not None:
             if not self.can("finalize"):
                 QMessageBox.information(self, "Finalizacija", "Izveštaj finalizuje (potpisuje) patolog.")
@@ -1631,6 +1636,7 @@ class MainWindow(QMainWindow):
             self.copy_report(silent=True)
             self.statusBar().showMessage("Finalizovano i potpisano. Izveštaj je kopiran u clipboard.", 5000)
             et_ui.after_signed(self)                 # 1b: the agreement judged before the signature
+            amend_ui.after_signed(self)              # P4: the kind of change chosen before the signature
             comm_ui.after_signed(self, was_frozen)   # ex tempore: offer the record of who was told
 
     def apply_suggestions(self):
