@@ -109,8 +109,8 @@ def test_new_database_has_the_column_on_every_table_of_orders(lab):
     OrderStore(db.conn)
     scanner_orders.ensure(db.conn)
     external.create(db.conn)
-    assert SCHEMA_VERSION == 21
-    assert db.conn.execute("PRAGMA user_version").fetchone()[0] == 21
+    assert SCHEMA_VERSION == 22
+    assert db.conn.execute("PRAGMA user_version").fetchone()[0] == 22
     for table in H.TABLES:
         cols = {r[1]: r for r in db.conn.execute(f"PRAGMA table_info({table})")}
         assert H.COLUMN in cols, table
@@ -132,7 +132,7 @@ def test_upgrade_from_schema_20_adds_the_column_and_keeps_the_orders(base, proto
     db.conn.close()
     db = CaseDB(tmp_path / "lab.db", protocols)
     try:
-        assert db.conn.execute("PRAGMA user_version").fetchone()[0] == 21
+        assert db.conn.execute("PRAGMA user_version").fetchone()[0] == 22
         for table in H.TABLES:
             assert H.COLUMN in {r[1] for r in db.conn.execute(f"PRAGMA table_info({table})")}, table
         o = db.lab.get(oid)
