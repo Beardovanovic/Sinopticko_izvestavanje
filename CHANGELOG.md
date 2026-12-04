@@ -8,6 +8,26 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## vX.Y.Z — Procedure (SOP): verzije i potvrda čitanja potpisom (2026-12-04)
+
+- **„Procedure (N)”** na traci alata prozora koji program otvori: N je broj procedura čiju važeću verziju korisnik
+  još treba da pročita i potpiše (dugme je upozoravajuće boje dok je N veće od nule). Kad prozor ima dugme
+  „Pomoć ▾”, i u njegovom meniju je „Procedure (SOP)…”. Broj se osvežava sam, i kad se verzija doda ili potpiše na
+  drugom računaru.
+- Procedura ima šifru, naziv i oblast (prijem, makroskopija, histologija, IHH, citologija, ex tempore, bezbednost,
+  opšte) i verzije. Verzija ima broj, datum „važi od”, dokument (PDF ili DOCX, čuva se u bazi odeljenja, šifrovan
+  zajedno sa bazom), kratko „šta je novo” i publiku koja mora da je pročita (izabrani nivoi naloga i/ili radna mesta
+  računara; ništa izabrano = svi).
+- Procedure i verzije dodaje samo administrator. Nova verzija čini prethodnu **„zamenjenom”**; starije verzije
+  ostaju u arhivi i uvek se mogu otvoriti, a ništa se ne menja i ne briše (to odbija i sama baza).
+- Korisnik otvara dokument (privremena kopija, samo za čitanje, u programu računara za PDF/DOCX), pa pritiska
+  **„Pročitao/la sam i razumeo/la”** i ponovo unosi svoju BRPIS lozinku; upisuju se korisnik, verzija i vreme.
+- Administrator vidi za svaku verziju ko je potpisao, a ko nije („Ko je potpisao…”), za svakog korisnika šta nije
+  potpisao („Po korisnicima…”) i sve to izvozi u Excel.
+- Posle prijave nemodalni prozorčić navodi procedure za potpis („Otvori procedure” / „Kasnije”); ništa ne sprečava
+  rad ni potpisivanje nalaza. Nema podataka o pacijentima.
+- Bez promene šeme baze (nove tabele se prave same).
+
 ## v0.88.1 — Tekstovi licenci u prenosivoj verziji (2026-12-04)
 
 - **Folder `licence\` u zip-u**: tekstovi licenci delova programa koje su napisali drugi, preuzeti od samih autora
