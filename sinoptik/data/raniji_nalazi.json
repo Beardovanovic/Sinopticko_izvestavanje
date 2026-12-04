@@ -1,0 +1,164 @@
+{
+  "_opis": "Raniji nalazi pacijenta: pravila poređenja sa ranijim potpisanim slučajevima istog pacijenta (isti hospitalni ID). Polje (fields) kaže kako se iz odgovora protokola, dodatka (biomarkeri) ili reda imunohistohemije dobija klasa vrednosti; pravilo (rules) kaže koji se protokoli porede (a sa b), u kom roku (dana) i da li je uključeno podrazumevano. Neslaganje = skupovi klasa sadašnjeg i ranijeg slučaja nemaju ništa zajedničko. Odgovor koji nije u mapi (npr. 'ne može se odrediti') se ne poredi. Administrator uključuje i isključuje pravila u programu.",
+  "version": 1,
+  "diagnosis_items": ["histologic_type", "histologic_tumor_types_and_subtypes", "diagnosis", "category", "other_findings"],
+  "grade_items": ["overall_grade", "histologic_grade", "grade", "nuclear_grade"],
+  "side_field": "strana",
+  "fields": {
+    "strana": {
+      "label": "Strana",
+      "classes": {"R": "desno", "L": "levo"},
+      "sources": [
+        {"protocols": ["breast_invasive_bx", "breast_dcis_bx", "breast_dcis"], "item": "specimen_laterality",
+         "map": {"right": "R", "left": "L"}},
+        {"protocols": ["breast_invasive_res"], "item": "laterality", "map": {"right": "R", "left": "L"}},
+        {"protocols": ["cy_thyroid", "thyroid"], "item": "specimen_site", "map": {"right_lobe": "R", "left_lobe": "L"}},
+        {"protocols": ["thyroid"], "item": "tumor_site", "map": {"right_lobe": "R", "left_lobe": "L"}}
+      ]
+    },
+    "dojka_tip": {
+      "label": "Histološki tip",
+      "classes": {"nst": "invazivni karcinom bez specijalnog tipa", "ilc": "invazivni lobularni karcinom",
+                  "mixed": "mešoviti histološki tipovi", "tubular": "tubularni karcinom",
+                  "cribriform": "invazivni kribriformni karcinom", "mucinous": "mucinozni karcinom",
+                  "micropapillary": "invazivni mikropapilarni karcinom", "apocrine": "invazivni apokrini karcinom",
+                  "metaplastic": "metaplastični karcinom", "solid_papillary": "invazivni solidni papilarni karcinom",
+                  "adenoid_cystic": "adenoidni cistični karcinom", "secretory": "sekretorni karcinom"},
+      "sources": [
+        {"protocols": ["breast_invasive_bx"], "item": "histologic_type",
+         "map": {"invasive_carcinoma_of_no_speci": "nst", "invasive_carcinoma_of_no_speci_2": "nst",
+                 "invasive_lobular_carcinoma_cla": "ilc", "invasive_lobular_carcinoma_var": "ilc",
+                 "mixed_histologic_types": "mixed", "tubular_carcinoma_features_of": "tubular",
+                 "invasive_cribriform_carcinoma": "cribriform", "mucinous_carcinoma_features_of": "mucinous",
+                 "invasive_micropapillary_carcin": "micropapillary", "invasive_apocrine_carcinoma": "apocrine",
+                 "invasive_solid_papillary_carci": "solid_papillary", "adenoid_cystic_carcinoma_class": "adenoid_cystic",
+                 "secretory_carcinoma": "secretory"},
+         "prefix": {"metaplastic_carcinoma_": "metaplastic"}},
+        {"protocols": ["breast_invasive_res"], "item": "histologic_type",
+         "map": {"nst": "nst", "nst_pattern": "nst", "ilc_classic": "ilc", "ilc_variant": "ilc", "mixed": "mixed",
+                 "tubular": "tubular", "cribriform": "cribriform", "mucinous": "mucinous",
+                 "micropapillary": "micropapillary", "apocrine": "apocrine", "solid_papillary": "solid_papillary",
+                 "adenoid_cystic": "adenoid_cystic", "secretory": "secretory"},
+         "prefix": {"meta_": "metaplastic"}}
+      ]
+    },
+    "dojka_gradus": {
+      "label": "Histološki gradus",
+      "classes": {"1": "gradus 1", "2": "gradus 2", "3": "gradus 3"},
+      "sources": [
+        {"protocols": ["breast_invasive_bx"], "item": "overall_grade",
+         "map": {"grade_1": "1", "grade_2": "2", "grade_3": "3"}},
+        {"protocols": ["breast_invasive_res"], "item": "overall_grade", "map": {"g1": "1", "g2": "2", "g3": "3"}}
+      ]
+    },
+    "dcis_gradus": {
+      "label": "Nuklearni gradus DCIS",
+      "classes": {"1": "gradus I (nizak)", "2": "gradus II (intermedijarni)", "3": "gradus III (visok)"},
+      "sources": [
+        {"protocols": ["breast_dcis_bx", "breast_dcis"], "item": "nuclear_grade",
+         "map": {"grade_i": "1", "grade_ii": "2", "grade_iii": "3"}}
+      ]
+    },
+    "er": {
+      "label": "ER",
+      "classes": {"neg": "negativan (<1%)", "low": "nisko pozitivan (1–10%)", "pos": "pozitivan (>10%)"},
+      "sources": [
+        {"protocols": ["breast_invasive_res"], "item": "er_percent", "bands": [[0.99, "neg"], [10, "low"], [null, "pos"]]},
+        {"protocols": ["breast_bmk"], "item": "percentage_of_cells_with_nuclear_positiv",
+         "bands": [[0.99, "neg"], [10, "low"], [null, "pos"]]},
+        {"protocols": ["breast_bmk", "breast_dcis"], "item": "estrogen_receptor_status",
+         "map": {"positive": "pos", "low_positive": "low", "negative": "neg"}},
+        {"ihc": "^\\s*(er|esr1?|estrogen\\w*)\\b", "bands": [[0.99, "neg"], [10, "low"], [null, "pos"]],
+         "negative": ["neg"], "positive": ["low", "pos"]}
+      ]
+    },
+    "pr": {
+      "label": "PR",
+      "classes": {"neg": "negativan (<1%)", "low": "nisko pozitivan (1–10%)", "pos": "pozitivan (>10%)"},
+      "sources": [
+        {"protocols": ["breast_invasive_res"], "item": "pr_percent", "bands": [[0.99, "neg"], [10, "low"], [null, "pos"]]},
+        {"protocols": ["breast_bmk"], "item": "percentage_of_cells_with_nuclear_positiv_2",
+         "bands": [[0.99, "neg"], [10, "low"], [null, "pos"]]},
+        {"protocols": ["breast_bmk", "breast_dcis"], "item": "progesterone_receptor_status",
+         "map": {"positive": ["low", "pos"], "negative": "neg"}},
+        {"ihc": "^\\s*(pr|pgr|progesteron\\w*)\\b", "bands": [[0.99, "neg"], [10, "low"], [null, "pos"]],
+         "negative": ["neg"], "positive": ["low", "pos"]}
+      ]
+    },
+    "her2": {
+      "label": "HER2 (IHH skor)",
+      "classes": {"0": "skor 0", "0+": "skor 0+ (HER2-ultralow)", "low": "skor 1+ ili 2+ (HER2-low)", "pos": "skor 3+"},
+      "sources": [
+        {"protocols": ["breast_invasive_res"], "item": "her2_ihc",
+         "map": {"0": "0", "0plus": "0+", "1plus": "low", "2plus": "low", "3plus": "pos"}},
+        {"protocols": ["breast_bmk"], "item": "her2_by_immunohistochemistry_status",
+         "map": {"negative_no_membrane_staining": "0", "negative_other": "0", "negative_membrane_staining_tha": "0+",
+                 "negative_other_2": "0+", "negative_incomplete_membrane_s": "low", "negative_other_3": "low"},
+         "prefix": {"equivocal_": "low", "positive_": "pos"}}
+      ]
+    },
+    "ki67": {
+      "label": "Ki-67",
+      "classes": {"low": "nizak (≤5%)", "mid": "srednji (6–29%)", "high": "visok (≥30%)"},
+      "sources": [
+        {"protocols": ["breast_invasive_res"], "item": "ki67", "bands": [[5, "low"], [29.99, "mid"], [null, "high"]]},
+        {"protocols": ["breast_bmk"], "item": "ki_67_proliferative_index",
+         "bands": [[5, "low"], [29.99, "mid"], [null, "high"]]},
+        {"ihc": "(ki[\\s-]?67|mib[\\s-]?1)", "bands": [[5, "low"], [29.99, "mid"], [null, "high"]], "negative": ["low"]}
+      ]
+    },
+    "malignitet": {
+      "label": "Maligno / bez maligniteta",
+      "classes": {"maligno": "maligno", "benigno": "bez maligniteta"},
+      "sources": [
+        {"protocols": ["colorectal_bx", "colorectal_res", "colorectal_net", "prostate_needle_case_bx",
+                       "prostate_needle_specimen_bx", "prostate", "prostate_turp", "cervix", "cervix_bx", "uterus",
+                       "uterus_sarc", "skin_inv_melanoma_bx", "skin_inv_melanoma_res", "skin_merkel",
+                       "hn_skin_cutaneous", "stomach", "stomach_net", "gallbladder", "appendix", "appendix_net"],
+         "fixed": "maligno"},
+        {"protocols": ["nt_colon_bx", "nt_prostate_bx", "nt_cervix_bx", "nt_endometrium", "nt_skin", "nt_stomach_bx",
+                       "nt_gallbladder", "nt_appendix"], "fixed": "benigno"},
+        {"protocols": ["cy_thyroid"], "item": "category", "map": {"ii": "benigno", "vi": "maligno"}},
+        {"protocols": ["thyroid"], "item": "histologic_tumor_types_and_subtypes",
+         "prefix": {"malignant_follicular_cell_deri": "maligno", "c_cell_derived_thyroid_carcino": "maligno",
+                    "mixed_medullary_and_follicular": "maligno", "salivary_gland_type_carcinomas": "maligno"}}
+      ]
+    }
+  },
+  "rules": [
+    {"id": "dojka_tip", "label": "Dojka – histološki tip (biopsija i resekcija)", "field": "dojka_tip",
+     "a": ["breast_invasive_bx"], "b": ["breast_invasive_res"], "days": 365, "on": true},
+    {"id": "dojka_gradus", "label": "Dojka – histološki gradus (biopsija i resekcija)", "field": "dojka_gradus",
+     "a": ["breast_invasive_bx"], "b": ["breast_invasive_res"], "days": 365, "on": true},
+    {"id": "dojka_er", "label": "Dojka – ER (biopsija i resekcija)", "field": "er",
+     "a": ["breast_invasive_bx"], "b": ["breast_invasive_res"], "days": 365, "on": true},
+    {"id": "dojka_pr", "label": "Dojka – PR (biopsija i resekcija)", "field": "pr",
+     "a": ["breast_invasive_bx"], "b": ["breast_invasive_res"], "days": 365, "on": true},
+    {"id": "dojka_her2", "label": "Dojka – HER2 (biopsija i resekcija)", "field": "her2",
+     "a": ["breast_invasive_bx"], "b": ["breast_invasive_res"], "days": 365, "on": true},
+    {"id": "dojka_ki67", "label": "Dojka – Ki-67 (biopsija i resekcija)", "field": "ki67",
+     "a": ["breast_invasive_bx"], "b": ["breast_invasive_res"], "days": 365, "on": true},
+    {"id": "dcis_gradus", "label": "Dojka – nuklearni gradus DCIS (biopsija i resekcija)", "field": "dcis_gradus",
+     "a": ["breast_dcis_bx"], "b": ["breast_dcis"], "days": 365, "on": true},
+    {"id": "stitasta_citologija", "label": "Štitasta žlezda – citologija (Betezda II/VI) i histologija",
+     "field": "malignitet", "a": ["cy_thyroid"], "b": ["thyroid"], "days": 365, "on": true},
+    {"id": "kolon_malignitet", "label": "Kolon i rektum – maligno / bez maligniteta", "field": "malignitet",
+     "a": ["colorectal_bx", "colorectal_res", "colorectal_net", "nt_colon_bx"], "days": 180, "on": true},
+    {"id": "prostata_malignitet", "label": "Prostata – maligno / bez maligniteta", "field": "malignitet",
+     "a": ["prostate_needle_case_bx", "prostate_needle_specimen_bx", "prostate", "prostate_turp", "nt_prostate_bx"],
+     "days": 180, "on": true},
+    {"id": "grlic_malignitet", "label": "Grlić materice – maligno / bez maligniteta", "field": "malignitet",
+     "a": ["cervix", "cervix_bx", "nt_cervix_bx"], "days": 180, "on": true},
+    {"id": "endometrijum_malignitet", "label": "Endometrijum / materica – maligno / bez maligniteta",
+     "field": "malignitet", "a": ["uterus", "uterus_sarc", "nt_endometrium"], "days": 180, "on": true},
+    {"id": "koza_malignitet", "label": "Koža – maligno / bez maligniteta (različite promene su česte)",
+     "field": "malignitet", "a": ["skin_inv_melanoma_bx", "skin_inv_melanoma_res", "skin_merkel", "hn_skin_cutaneous",
+                                  "nt_skin"], "days": 180, "on": false},
+    {"id": "zeludac_malignitet", "label": "Želudac – maligno / bez maligniteta", "field": "malignitet",
+     "a": ["stomach", "stomach_net", "nt_stomach_bx"], "days": 180, "on": false},
+    {"id": "zucna_kesa_malignitet", "label": "Žučna kesa – maligno / bez maligniteta", "field": "malignitet",
+     "a": ["gallbladder", "nt_gallbladder"], "days": 180, "on": false},
+    {"id": "apendiks_malignitet", "label": "Apendiks – maligno / bez maligniteta", "field": "malignitet",
+     "a": ["appendix", "appendix_net", "nt_appendix"], "days": 180, "on": false}
+  ]
+}
