@@ -230,19 +230,19 @@ def printer_diagnostics(db, settings) -> list[tuple[str, str]]:
     return out
 
 
-def order_summary(case_number: str, analysis: str, block: str = "", more: str = "") -> str:
+def order_summary(case_number: str, analysis: str, block: str = "", more: str = "", num: str = "") -> str:
     """What is about to be sent, confirmed or cancelled – in the question the doctor answers. more: what else
-    the order says (a send-out: what is sent and where)."""
+    the order says (a send-out: what is sent and where); num: the number of a range case it is for."""
     if len(analysis) > 320:                          # 100 antibodies do not fit a question
         analysis = analysis[:320].rsplit(",", 1)[0] + " …"
-    return (f"Slučaj {case_number or '?'} · {analysis}" + (f" · kalup {block}" if block else "")
-            + (f" · {more}" if more else ""))
+    return (f"Slučaj {case_number or '?'} · {analysis}" + (f" · broj {num}" if num else "")
+            + (f" · kalup {block}" if block else "") + (f" · {more}" if more else ""))
 
 
 def order_line(order: dict) -> str:
     """An order that is in the register, in the question about it (confirm, reject, cancel)."""
     return order_summary(order["case_number"], L.analysis_text(order), order.get("block") or "",
-                         L.sendout_text(order) if order.get("kind") == "sendout" else "")
+                         L.sendout_text(order) if order.get("kind") == "sendout" else "", order.get("num") or "")
 
 
 def short_text(text: str, most: int = 160) -> str:
@@ -686,6 +686,27 @@ def _antibody_area(grid: "AntibodyGrid") -> QScrollArea:
 
 
 # ---------------------------------------------------------------- one more block (v0.56)
+def num_combo() -> QComboBox:
+    """„Broj”: which number of a range case (11123-11128/26) the block is from (schema 22); shown only then."""
+    c = QComboBox()
+    c.setToolTip("Broj iz raspona kome ovaj kalup pripada")
+    c.setMinimumWidth(110)
+    return c
+
+
+def fill_num_combo(combo: QComboBox, numbers: list[str]) -> None:
+    """The range's numbers, the choice kept when it is still one of them; the first entry asks for a choice."""
+    keep = combo.currentData()
+    combo.blockSignals(True)
+    combo.clear()
+    if numbers:
+        combo.addItem("izaberite broj…", "")
+        for n in numbers:
+            combo.addItem(n, n)
+        combo.setCurrentIndex(max(0, combo.findData(keep)) if keep else 0)
+    combo.blockSignals(False)
+
+
 class BlockSection(QFrame):
     """„Dodaj kalup”: one more block of the same immunohistochemistry sending – its Kalup field, its own antibody
     menus and „Ukloni kalup”, which takes it away again while none of its menus holds an antibody."""
@@ -706,6 +727,10 @@ class BlockSection(QFrame):
         self.remove = QToolButton()
         self.remove.setText("Ukloni kalup")
         self.remove.clicked.connect(lambda: self.remove_requested.emit(self))
+        self.num_label = QLabel("Broj:")
+        self.num = num_combo()
+        head.addWidget(self.num_label)
+        head.addWidget(self.num)
         head.addWidget(QLabel("Kalup:"))
         head.addWidget(self.block)
         head.addWidget(self.remove)
@@ -717,6 +742,11 @@ class BlockSection(QFrame):
         lay.addWidget(self.area)
         self.grid.changed.connect(self._update)
         self._update()
+
+    def set_numbers(self, numbers: list[str]) -> None:
+        fill_num_combo(self.num, numbers)
+        for w in (self.num_label, self.num):
+            w.setVisible(bool(numbers))
 
     def _update(self) -> None:
         free = self.grid.empty()
@@ -746,6 +776,8 @@ class LabOrderPanel(QFrame):
         self._build()
         self._load_services()
         self._service_changed()
+        if hasattr(win, "f_case"):                   # a range typed or corrected: its numbers in „Broj”
+            win.f_case.textChanged.connect(lambda *_: self._numbers_changed())
         self._timer = QTimer(self, interval=_refresh_ms(self.db))
         self._timer.timeout.connect(self.refresh)
         self._timer.start()
@@ -783,6 +815,8 @@ class LabOrderPanel(QFrame):
         self.service.setToolTip("Sve analize koje laboratorije nude. Ime laboratorije ispred analize kaže kome "
                                 "narudžbenica ide.")
         self.service.currentIndexChanged.connect(self._service_changed)
+        self.num_label = QLabel("Broj:")              # schema 22: a range case – the number the block is from
+        self.num = num_combo()
         self.block_label = QLabel("Kalup:")
         self.block = QLineEdit()
         self.block.setPlaceholderText("npr. A3")
@@ -804,7 +838,8 @@ class LabOrderPanel(QFrame):
         self.back_btn = QPushButton("Odustani")
         self.back_btn.clicked.connect(self.stop_editing)
         self.back_btn.hide()
-        for w in (self.service, self.block_label, self.block, self.levels_label, self.levels, self.reserve_label,
+        for w in (self.service, self.num_label, self.num, self.block_label, self.block, self.levels_label,
+                  self.levels, self.reserve_label,
                   self.reserve, self.hitno, self.send_btn, self.back_btn):
             row.addWidget(w)
         row.addStretch(1)
@@ -963,6 +998,7 @@ class LabOrderPanel(QFrame):
         if not self._blocks_allowed():
             return None
         section = BlockSection(self.grid.items, self.blocks_inner)
+        section.set_numbers(self.numbers())
         section.remove_requested.connect(self.remove_block)
         self.blocks_lay.insertWidget(self.blocks_lay.count() - 1, section)
         self.extra.append(section)
@@ -1002,7 +1038,7 @@ class LabOrderPanel(QFrame):
         """The first block and every block added, each with its chosen antibodies – [(block, ids), …]. A menu
         that holds no antibody of the list, or one chosen twice, is refused with the block it is in."""
         parts = [(self.block.text(), self.grid.picked())]
-        for i, section in enumerate(self.extra, 2):
+        for i, section in enumerate(self.extra, 2):     # (their numbers: _part_nums)
             try:
                 parts.append((section.block.text(), section.grid.picked()))
             except L.LabError as e:
@@ -1010,12 +1046,35 @@ class LabOrderPanel(QFrame):
                 raise L.LabError(f"Kalup {name}: {e}") from None
         return parts
 
+    def numbers(self) -> list[str]:
+        """The numbers of the open case when it is a range (11123-11128/26); [] for one number."""
+        return L.range_numbers(self.win.f_case.text()) if hasattr(self.win, "f_case") else []
+
+    def _numbers_changed(self) -> None:
+        nums = self.numbers()
+        fill_num_combo(self.num, nums)
+        for section in self.extra:
+            section.set_numbers(nums)
+        self._service_changed()
+
+    def _num_of(self, combo: QComboBox) -> str:
+        return (combo.currentData() or "") if self.numbers() else ""
+
+    def _part_nums(self) -> list[str]:
+        """The number of a range case of the first block and of every block added (schema 22)."""
+        return [self._num_of(self.num)] + [self._num_of(section.num) for section in self.extra]
+
     def _service_changed(self, _i=None):
         s = self.service.currentData()
         kind = s["kind"] if s else None
         block = kind in ("plain", "antibodies", "levels", "sendout")
         for w in (self.block_label, self.block):
             w.setVisible(block)
+        nums = self.numbers()
+        if self.num.count() != (len(nums) + 1 if nums else 0):
+            fill_num_combo(self.num, nums)
+        for w in (self.num_label, self.num):           # every order of a range case names its number
+            w.setVisible(bool(nums) and kind is not None)
         self.sendout_row.setVisible(kind == "sendout")
         if kind == "sendout":
             self._load_sendout_lists()
@@ -1077,7 +1136,7 @@ class LabOrderPanel(QFrame):
 
     def _fields(self, s: dict) -> dict:
         kind = s["kind"]
-        fields = {"block": self.block.text() if kind != "reserve" else "",
+        fields = {"block": self.block.text() if kind != "reserve" else "", "num": self._num_of(self.num),
                   "antibodies": self.grid.picked() if kind == "antibodies" else (),
                   "levels": self.levels.value() if kind == "levels" else None,
                   "reserve": self.reserve.text() if kind == "reserve" else ""}
@@ -1091,6 +1150,7 @@ class LabOrderPanel(QFrame):
         self.back_btn.hide()
         self.service.setEnabled(True)
         self.block.clear()
+        self.num.setCurrentIndex(0)
         self.reserve.clear()
         self.levels.setValue(3)
         self.hitno.setChecked(False)
@@ -1116,7 +1176,7 @@ class LabOrderPanel(QFrame):
                  "request": tidy(fields.get("request")), "material": fields.get("material"),
                  "dest": tidy(fields.get("dest"))}
         text = order_summary(case_number, L.analysis_text(order), tidy(fields["block"]),
-                             L.sendout_text(order) if s["kind"] == "sendout" else "")
+                             L.sendout_text(order) if s["kind"] == "sendout" else "", fields.get("num") or "")
         return f"{H.BADGE}\n{text}" if self.hitno.isChecked() else text
 
     # ------------------------------------------------------------------ sending
@@ -1132,7 +1192,7 @@ class LabOrderPanel(QFrame):
         except L.LabError as e:                      # e.g. text in a menu that is not an antibody of the list
             self.desk.warn(str(e))
             return
-        if not self.desk.run(self.db.lab.check, s["id"], **fields)[0]:
+        if not self.desk.run(self.db.lab.check, s["id"], case_number=self.win.f_case.text(), **fields)[0]:
             self._reload_lists()                     # an antibody ran out or left the list a moment ago
             return
         expired = self.desk.expired(fields["antibodies"] or [])
@@ -1182,7 +1242,9 @@ class LabOrderPanel(QFrame):
         except L.LabError as e:
             self.desk.warn(str(e))
             return
-        if not self.desk.run(self.db.lab.check_many, s["id"], parts)[0]:
+        nums = self._part_nums()
+        if not self.desk.run(self.db.lab.check_many, s["id"], parts, case_number=self.win.f_case.text(),
+                             nums=nums)[0]:
             self._reload_lists()
             return
         ids = list(dict.fromkeys(a for _b, picked in parts for a in picked))
@@ -1197,7 +1259,8 @@ class LabOrderPanel(QFrame):
                            "kome je slučaj dodeljen.")
             return
         blocks = [" ".join(b.split()) for b, _p in parts]
-        what = "\n".join(self._summary(s, {"block": b, "antibodies": p}, info["case_number"]) for b, p in parts)
+        what = "\n".join(self._summary(s, {"block": b, "antibodies": p, "num": n}, info["case_number"])
+                         for (b, p), n in zip(parts, nums))
         choice = "electronic" if self.proposes else self.desk.choice(
             s["lab"], f"Kalupa: {len(parts)}, svaki ide kao posebna narudžbenica.\n{what}")
         # (each summary line already starts with HITNO when the box is ticked)
@@ -1207,7 +1270,7 @@ class LabOrderPanel(QFrame):
             self.db.lab.create_many, case_number=info["case_number"], service_id=s["id"], user=self.user,
             parts=parts, case_id=info["case_id"], patient_id=info["patient_id"], organ=info["organ"],
             pathologist=info["pathologist"], pathologist_user=info["pathologist_user"], proposed=self.proposes,
-            hitno=self.hitno.isChecked())
+            hitno=self.hitno.isChecked(), nums=nums)
         if not done:
             self._reload_lists()
             return
@@ -1236,6 +1299,8 @@ class LabOrderPanel(QFrame):
         self.service.setCurrentIndex(i)
         self.service.setEnabled(False)
         self.block.setText(order.get("block") or "")
+        fill_num_combo(self.num, self.numbers())
+        self.num.setCurrentIndex(max(0, self.num.findData(order.get("num") or "")))
         self.levels.setValue(order.get("levels") or 3)
         self.reserve.setText(order.get("reserve") or "")
         self.hitno.setChecked(H.is_on(order))
@@ -1343,7 +1408,7 @@ class LabOrderPanel(QFrame):
         h = QHBoxLayout(w)
         h.setContentsMargins(0, 0, 0, 0)
         h.setSpacing(4)
-        block = f" · kalup {esc(o['block'])}" if o.get("block") else ""
+        block = f" · {L.place_text(o, esc)}" if L.place_text(o) else ""
         sendout = o["kind"] == "sendout"
         tail = (f" · {L.sendout_text(o)}" if L.sendout_text(o) else "") if sendout else _antibody_tail(o)
         result = (o.get("result") or "") if sendout and o["status"] == "done" else ""
@@ -1723,7 +1788,7 @@ class LabOverviewDialog(PlainDialog):
         for i, o in enumerate(self._rows):
             cells = (o["case_number"], o["patient_id"] or "", L.LABS.get(o["lab"], o["lab"]),
                      L.analysis_text(o) + (f" · {L.expired_line(o)}" if o.get("expired") else ""),
-                     o["block"] or "", L.state_text(o), o["ordered_name"] or o["proposed_name"] or "", "")
+                     L.block_cell(o), L.state_text(o), o["ordered_name"] or o["proposed_name"] or "", "")
             for j, v in enumerate(cells):
                 it = QTableWidgetItem(v)
                 if j == self.HITNO_COLUMN:

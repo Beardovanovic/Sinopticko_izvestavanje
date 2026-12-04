@@ -72,6 +72,9 @@ TOKENS: dict[str, dict[str, str]] = {
         "map_node": "#e9eef5", "map_node_line": "#6d86a8", "map_select": "#1f5fbf",
         "mk_benign": "#1e7b34", "mk_probably": "#8a6a00", "mk_suspicious": "#b04a06", "mk_malignant": "#b3261e",
         "mk_known": "#6a3fa0", "mk_none": "#5f6b78", "mk_text": "#ffffff",
+        # NM-2 pictograms of the thyroid form (ui/tirads_icons.py): grey levels of an ultrasound picture
+        "ic_tissue": "#a9a9a9", "ic_muscle": "#6f6f6f", "ic_dark": "#1c1c1c", "ic_bright": "#f4f4f4",
+        "ic_line": "#3d3d3d",
     },
     DARK: {
         "window": "#1f2227", "base": "#2a2e35", "alt_base": "#30343c", "button": "#353a42",
@@ -108,6 +111,8 @@ TOKENS: dict[str, dict[str, str]] = {
         "map_node": "#24364d", "map_node_line": "#86a8d6", "map_select": "#86b6ff",
         "mk_benign": "#4cb866", "mk_probably": "#d1a52a", "mk_suspicious": "#ee8a42", "mk_malignant": "#f0726a",
         "mk_known": "#b591ee", "mk_none": "#a3adb9", "mk_text": "#111111",
+        "ic_tissue": "#8c8c8c", "ic_muscle": "#555555", "ic_dark": "#0b0b0b", "ic_bright": "#f2f2f2",
+        "ic_line": "#d2d2d2",
     },
 }
 
@@ -184,7 +189,8 @@ VISIBLE_ONLY = (("disabled", "window"), ("disabled", "base"), ("mic_off_text", "
                 ("excluded", "window"), ("excluded", "group_bg"))  # dimmed on purpose: visible (3:1), not AA
 EDGES = (("border", "window"), ("missing_border", "missing_bg"), ("strip_border", "strip_bg"),
          ("mic_border", "mic_bg"), ("mic_rec_border", "mic_rec_bg"), ("map_line", "map_skin"),
-         ("map_line", "base"), ("map_node_line", "map_node"), ("map_select", "map_skin"))
+         ("map_line", "base"), ("map_node_line", "map_node"), ("map_select", "map_skin"), ("ic_line", "base"),
+         ("ic_bright", "ic_tissue"), ("ic_tissue", "ic_dark"))
 
 
 # ------------------------------------------------------------------------------------------------ state

@@ -53,6 +53,7 @@ TITLE = "Nuklearna medicina"
 # work there; a resident writes drafts (nm_report) but only a specialist or the administrator signs (nm_sign).
 PERM_EDIT, PERM_SIGN = "nm_report", "nm_sign"
 PERM_REOPEN, PERM_REOPEN_OWN = "nm_reopen", "nm_reopen_own"
+PERM_PRINT = "nm_print"           # residents print nothing (as everywhere in the program)
 REOPEN_DAYS = 3
 
 SYSTEMS = {"both": "EU-TIRADS i ACR TI-RADS", "eu": "EU-TIRADS", "acr": "ACR TI-RADS"}
@@ -955,8 +956,22 @@ def nodule_text(report: dict, f: dict, ev: dict | None = None) -> list[str]:
             t += f"; izračunato TR{ev['acr_calc']}, promenjeno: {(f.get('acr_reason') or '').strip()}"
         lines.append(t + ".")
     if _filled(f.get("rec")):
-        lines.append("  Preporuka: " + " ".join(r.strip().rstrip(".") + "." for r in f["rec"] if r.strip()))
+        lines.append("  Preporuka: " + " ".join(rec_print(report, r).rstrip(".") + "." for r in f["rec"] if r.strip()))
     return lines
+
+
+REC_PREFIX = {"eu": "EU-TIRADS: ", "acr": "ACR TI-RADS: "}
+
+
+def rec_print(report: dict, line: str) -> str:
+    """A ticked recommendation line as printed (coordinator, 2 Dec 2026): a line of a system the report does not print
+    (e.g. an ACR line ticked on an EU-only report) loses its system prefix; the stored line keeps it, so the record
+    still says where the line came from."""
+    line = line.strip()
+    for key, prefix in REC_PREFIX.items():
+        if line.startswith(prefix) and not uses(report, key):
+            return line[len(prefix):]
+    return line
 
 
 def node_text(x: dict) -> str:
@@ -1067,7 +1082,8 @@ def report_html(report: dict, names: dict | None = None) -> str:
     lines = text.splitlines()
     title, rest = (lines[0], lines[1:]) if lines else ("", [])
     draft = "" if report.get("status") == "final" else "<p><b>NACRT – izveštaj nije potpisan</b></p>"
-    body = "".join(f"<p>{escape(x)}</p>" if x.strip() else "<p>&nbsp;</p>" for x in rest)
+    # runs of spaces kept (the header line: ID, date and age in columns)
+    body = "".join(f"<p>{escape(x).replace('  ', '&nbsp; ')}</p>" if x.strip() else "<p>&nbsp;</p>" for x in rest)
     return f"<html><body><p>{escape(TITLE)}</p><h3>{escape(title)}</h3>{draft}{body}</body></html>"
 
 
@@ -1113,6 +1129,10 @@ def may_edit(user) -> bool:
 
 def may_sign(user) -> bool:
     return user is None or user.can(PERM_SIGN)
+
+
+def may_print(user) -> bool:
+    return user is None or user.can(PERM_PRINT)
 
 
 def may_reopen(user, report: dict, now: datetime | None = None) -> bool:

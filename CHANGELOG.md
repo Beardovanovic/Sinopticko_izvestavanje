@@ -8,6 +8,60 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.83.0 — Raspon brojeva, deo 3: broj iz raspona na narudžbenicama laboratorije (2026-12-04)
+
+- **Narudžbenica za slučaj sa rasponom** (npr. 11123-11128/26) bira **broj** na koji se odnosi: u traci
+  „Dodatna obrada materijala”, na papirnoj uputnici i na nalepnici; podrazumevan je prvi broj.
+- **Kalup je jedinstven po broju**: A1 broja 11123/26 i A1 broja 11124/26 su različiti kalupi.
+- Broj se vidi na kartici laboratorije, u pretrazi table i u imunohistohemiji („A1 (11124/26)”).
+- **Šema baze 22** (kolona lab_orders.num); starija baza se sama dopunjuje pri pokretanju.
+
+## v0.82.0 — Raspon brojeva, deo 2: diktiranje, Predlog i makroskopski list po broju (2026-12-03)
+
+- **Svaki broj raspona** (npr. 11123-11128/26) ima u Makroskopskom opisu svoje polje sa **diktiranjem** i
+  **„✎ Predlog…”**. Slučaj sa jednim brojem ostaje isti.
+- **Učenje**: diktat i potpisani tekst svakog polja uče se posebno, za svoj broj (bez promene šeme).
+- **„Štampaj makroskopski opis…”**: za raspon po jedan list za svaki broj, u jednoj štampi, svaki sa kodom svog
+  broja; Fiksacija, Uradio/la i elementi protokola na svakom listu.
+- **Izvoz** (JSON, HL7, NAACCR): makroskopski opis svakog broja, sa njegovim brojem.
+
+## v0.81.0 — Nuklearna medicina, deo 2c: limfni čvorovi, šema, štampa i PDF, deca (2026-12-03)
+
+- **Limfni čvorovi vrata**: nivo, strana, veličina i izgled sa sličicama; procena se računa po ETA 2013 (lekar može
+  izabrati drugu). Suspektan limfni čvor daje jednu preporuku (punkcija limfnog čvora i najsuspektnijeg čvora).
+- **Kartica „Šema”**: crtež štitaste žlezde i crtež vrata; „Postavi klikom” postavlja izabrani čvor (režanj, trećina)
+  ili limfni čvor (nivo, strana), klik na oznaku ga bira, „Prikaži na šemi” na svakoj kartici; poprečni presek čvora.
+- **Štampa i PDF** za specijalistu i administratora (specijalizant ih ne vidi).
+- **Deca (mlađi od 18 godina)**: napomena na vrhu, kategorije samo kao opis, preporuke P1–P9 za štikliranje, ništa
+  unapred štiklirano.
+- **„Preuzmi čvorove iz prethodnog pregleda”**: isti brojevi i mesta iz poslednjeg potpisanog izveštaja pacijenta,
+  prethodna veličina za procenu rasta; obeležja se opisuju iznova.
+
+## v0.80.0 — Nuklearna medicina, deo 2b: nivo naloga, radno mesto i prozor (2026-12-03)
+
+- **Novi nivo naloga „Lekar nuklearne medicine”** i nova uloga računara **Nuklearna medicina (ultrazvuk štitaste
+  žlezde)**. Lekar nuklearne medicine posle prijave dobija samo prozor Nuklearne medicine; specijalizant ga dobija
+  na računaru sa tom ulogom. Administrator ga otvara iz prozora za izveštaje („Nuklearna medicina…”).
+- Prozor je kao BI-RADS prozor: levo pregledi (pretraga po ID pacijenta), u sredini izveštaj (ID pacijenta, datum,
+  lekar, sistem koji se štampa) i obrazac čvorova, svako polje sa svojim komentarom, svaka opcija sa sličicom i ACR
+  bodovima; desno tekst izveštaja i šta još nedostaje.
+- Specijalizant piše nacrt, potpisuje samo specijalista ili administrator; specijalizant ne štampa. Izveštaj
+  štampa EU-TIRADS, ACR TI-RADS se računa i prikazuje pored. Bez procenta rizika i bez MKB šifre.
+- Limfni čvorovi vrata, crteži, štampa i PDF, delovi obrasca za decu i preuzimanje čvorova iz prethodnog pregleda
+  dolaze u sledećem delu.
+
+## v0.79.0 — Nuklearna medicina, deo 2a: sličice, crteži štitaste žlezde i vrata (2026-12-03)
+
+- **Gradivni delovi prozora Nuklearne medicine** (sam prozor dolazi u sledećem delu): male sopstvene sličice uz svaku
+  opciju obrasca (sastav, ehogenost, oblik, ivica, ehogeni fokusi, limfni čvor), nacrtane iz boja teme, bez slika i
+  bez ičega preuzetog iz ACR ili EU-TIRADS tablica.
+- Crtež štitaste žlezde spreda (desni režanj pacijenta levo, istmus, trećine režnja): klik postavlja čvor, oznake su
+  numerisane, veličine po najvećem prečniku i obojene po kategoriji sistema koji se štampa. Crtež vrata sa nivoima
+  limfnih čvorova I–VI na obe strane. Poprečni presek čvora (širina i AP) pokazuje proveru „viši nego širi“.
+- Štampa: preporuka sistema koji se ne štampa (npr. ACR linija na izveštaju samo sa EU-TIRADS) štampa se bez oznake
+  sistema, a sačuvana linija oznaku zadržava. Štampaju samo specijalista i administrator (specijalizant ne štampa).
+- Nove boje teme za sličice (svetla i tamna tema), sa proverom kontrasta.
+
 ## v0.78.0 — Potpisan izveštaj patologije vidljiv u Centru za imidžing dijagnostiku (2026-12-03)
 
 - **Centar za imidžing dijagnostiku vidi ceo potpisan izveštaj patologije** slučaja povezanog sa njegovom uputnicom

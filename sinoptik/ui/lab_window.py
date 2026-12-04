@@ -122,6 +122,8 @@ class OrderCard(QFrame):
         if order.get("organ"):
             row.addWidget(QLabel(esc(order["organ"])))
         row.addStretch(1)
+        if order.get("num"):                         # a range case: the number the block is from (schema 22)
+            row.addWidget(QLabel(f"Broj: <b>{esc(order['num'])}</b>"))
         if order.get("block") and not external:     # external: the marks are on their own line below
             row.addWidget(QLabel(f"Kalup: <b>{esc(order['block'])}</b>"))
         lay.addLayout(row)
@@ -389,7 +391,7 @@ class EtaDialog(QDialog):
         today = date.today()
         lay = QVBoxLayout(self)
         lay.addWidget(QLabel(f"<b>{esc(order['case_number'])}</b> · {esc(L.analysis_text(order, antibodies=False))}"
-                             + (f" · kalup {esc(order['block'])}" if order.get("block") else "")))
+                             + (f" · {L.place_text(order, esc)}" if L.place_text(order) else "")))
         self.ihc = order["kind"] == "antibodies"
         if self.ihc:
             form = QFormLayout()
@@ -462,7 +464,7 @@ class EtaDialog(QDialog):
 def _sendout_head(order: dict) -> str:
     """The send-out a dialog is about, in one line."""
     return (f"<b>{esc(order['case_number'])}</b> · {esc(L.analysis_text(order))}"
-            + (f" · kalup {esc(order['block'])}" if order.get("block") else "")
+            + (f" · {L.place_text(order, esc)}" if L.place_text(order) else "")
             + f" · šalje se: {esc(L.MATERIAL.get(order.get('material') or '', '?'))}")
 
 
@@ -681,7 +683,7 @@ class StainerDialog(QDialog):
         self.order = order
         lay = QVBoxLayout(self)
         lay.addWidget(QLabel(f"<b>{esc(order['case_number'])}</b> · {esc(L.analysis_text(order, antibodies=False))}"
-                             + (f" · kalup {esc(order['block'])}" if order.get("block") else "")))
+                             + (f" · {L.place_text(order, esc)}" if L.place_text(order) else "")))
         # the active stainers, and the one already written down even if it was taken off the list meanwhile
         choices = [(d["id"], d["name"] + (f" ({d['model']})" if d.get("model") else "")) for d in stainers]
         have = {i for i, _ in choices}
@@ -749,7 +751,7 @@ class StainingDialog(QDialog):
         self.area_boxes: dict[int, QComboBox] = {}     # Potrošnja antitela: 1/3 · 2/3 · cela pločica
         lay = QVBoxLayout(self)
         lay.addWidget(QLabel(f"<b>{esc(order['case_number'])}</b>"
-                             + (f" · kalup {esc(order['block'])}" if order.get("block") else "")))
+                             + (f" · {L.place_text(order, esc)}" if L.place_text(order) else "")))
         self.all = QCheckBox("Sva antitela")
         lay.addWidget(self.all)
         inner = QWidget()

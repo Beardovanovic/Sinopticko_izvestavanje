@@ -4,7 +4,7 @@ from __future__ import annotations
 import json
 from datetime import datetime
 
-from . import case_sections, nt_codes
+from . import case_sections, gross, nt_codes
 
 APP_NAME = "BRPIS"
 
@@ -16,7 +16,8 @@ def to_json(protocol, answers: dict, meta: dict) -> str:
         "case": {k: meta.get(k, "") for k in ("case_number", "patient_id", "pathologist", "status")},
         "protocol": {"id": protocol.id, "title": protocol.title, "source": protocol.source,
                      "version": protocol.version, "staging": protocol.staging},
-        "elements": protocol.render_items(answers, include_excluded=True),  # all data, flagged in_report
+        "elements": protocol.render_items(answers, include_excluded=True,           # all data, flagged in_report;
+                                          numbers=_numbers(protocol, meta)),  # a range: every number's box
         "answers": _shown(answers),
         **case_sections.export(answers),             # v0.38: results of the laboratory, by name
         "report_text": _full_text(protocol, answers, meta),
@@ -26,6 +27,11 @@ def to_json(protocol, answers: dict, meta: dict) -> str:
                     for a in meta.get("addenda") or []],
     }
     return json.dumps(doc, ensure_ascii=False, indent=2)
+
+
+def _numbers(protocol, meta: dict) -> list[str]:
+    """A range case (11123-11128/26): its numbers, for the Makroskopski opis of every number (v0.82)."""
+    return gross.range_numbers(protocol, meta.get("case_number"))
 
 
 def _shown(answers):
@@ -58,13 +64,14 @@ def to_hl7(protocol, answers: dict, meta: dict, facility: str = "IOV-PATOLOGIJA"
         f"{_esc(meta.get('pathologist', ''))}||||||{ts}||SP|{status}",
     ]
     n = 1
-    for row in protocol.render_items(answers):
+    for row in protocol.render_items(answers, numbers=_numbers(protocol, meta)):
         vt = "NM" if row["type"] == "number" else "ST"
         obs_id = f"{_esc(row['item_id'])}^{_esc(row['label'])}^L"
         value = row["value"]
         if vt == "NM":
             value = str(row["raw"]).replace(",", ".")
-        segs.append(f"OBX|{n}|{vt}|{obs_id}|{_esc(row['section'])}|{_esc(value)}||||||{status}")
+        sub = row["section"] + (f" {row['number']}" if row.get("number") else "")   # a range: which number
+        segs.append(f"OBX|{n}|{vt}|{obs_id}|{_esc(sub)}|{_esc(value)}||||||{status}")
         n += 1
     # v0.49: immunohistochemistry – one observation per antibody with a result, the sub-ID is its place in the list
     from . import ihc

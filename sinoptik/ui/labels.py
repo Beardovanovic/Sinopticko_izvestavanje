@@ -21,6 +21,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QComboBox, QDialog,
                                QListWidget, QListWidgetItem, QMessageBox, QPushButton, QSpinBox, QTableWidget,
                                QTableWidgetItem, QTabWidget, QVBoxLayout, QWidget)
 
+from .. import lab as LAB
 from .. import labels as L
 from ..auth import LABEL_PRINT_REFUSED, may_print_labels
 
@@ -34,7 +35,7 @@ def _settings() -> QSettings:
 
 class LabelDialog(QDialog):
     def __init__(self, parent=None, case_number: str = "", cassettes=None, slides=None, kind: str | None = None,
-                 settings: QSettings | None = None, stains=None, user=None):
+                 settings: QSettings | None = None, stains=None, user=None, num: str = ""):
         super().__init__(parent)
         self.user = user
         self.setWindowTitle("Štampa nalepnica")
@@ -52,6 +53,11 @@ class LabelDialog(QDialog):
         self.case = QLineEdit(case_number or "")
         self.case.setPlaceholderText("npr. 10926/26")
         self.case.setMaximumWidth(160)
+        # schema 22: a range case (11123-11128/26) – the labels carry the one number the blocks belong to
+        self.num_label = QLabel("Broj:", self)
+        self.num = QComboBox(self)
+        self.num.setToolTip("Broj iz raspona kome kalupi pripadaju – on se štampa na nalepnici")
+        self._fill_numbers(num)
 
         # what to print
         self.tabs = QTabWidget()
@@ -167,6 +173,8 @@ class LabelDialog(QDialog):
         top = QHBoxLayout()
         top.addWidget(QLabel("Broj slučaja:"))
         top.addWidget(self.case)
+        top.addWidget(self.num_label)
+        top.addWidget(self.num)
         top.addStretch(1)
         left = QVBoxLayout()
         left.addWidget(self.tabs, 1)
@@ -191,7 +199,9 @@ class LabelDialog(QDialog):
         self.tabs.setCurrentIndex(KINDS.index(kind) if kind in KINDS else (1 if slides and not cassettes else 0))
         self._show_output()
         self.tabs.currentChanged.connect(lambda _: self._show_output())
+        self.case.textChanged.connect(lambda *_: self._fill_numbers())
         self.case.textChanged.connect(self._later)
+        self.num.currentIndexChanged.connect(self._later)
         self.cassettes.textChanged.connect(self._later)
         self.table.itemChanged.connect(self._later)
         for w in (self.driver, self.dpi, self.printer):
@@ -270,10 +280,36 @@ class LabelDialog(QDialog):
     def kind(self) -> str:
         return KINDS[self.tabs.currentIndex()]
 
+    def _fill_numbers(self, keep: str = "") -> None:
+        """„Broj” lists the numbers of a range case and is hidden for a case of one number."""
+        numbers = LAB.range_numbers(self.case.text())
+        keep = keep or self.num.currentData() or ""
+        self.num.blockSignals(True)
+        self.num.clear()
+        if numbers:
+            self.num.addItem("izaberite broj…", "")
+            for n in numbers:
+                self.num.addItem(n, n)
+            self.num.setCurrentIndex(max(0, self.num.findData(keep)) if keep else 0)
+        self.num.blockSignals(False)
+        for w in (self.num_label, self.num):
+            w.setVisible(bool(numbers))
+
+    def label_case(self) -> str:
+        """The number printed on the labels: the case's, or for a range the number picked in „Broj”."""
+        text = self.case.text()
+        if not LAB.range_numbers(text):
+            return text
+        num = self.num.currentData() or ""
+        if not num:
+            raise ValueError(f"Slučaj {text.strip()} ima više brojeva: izaberite broj iz raspona kome kalupi "
+                             "pripadaju.")
+        return num
+
     def labels(self) -> list[L.Label]:
         if self.kind() == L.CASSETTE:
-            return L.cassette_labels(self.case.text(), L.parse_cassettes(self.cassettes.text()))
-        return L.slide_labels(self.case.text(), self.slide_specs())
+            return L.cassette_labels(self.label_case(), L.parse_cassettes(self.cassettes.text()))
+        return L.slide_labels(self.label_case(), self.slide_specs())
 
     def _later(self, *_):
         self._timer.start()
@@ -420,17 +456,18 @@ class LabelDialog(QDialog):
 
 
 def open_label_dialog(parent=None, case_number: str = "", cassettes=None, slides=None, kind: str | None = None,
-                      stains=None, user=None) -> LabelDialog | None:
+                      stains=None, user=None, num: str = "") -> LabelDialog | None:
     """Opens the window (modeless) and returns it; None, with a warning, for a user who may not print labels
     (`user` defaults to the parent window's user). `cassettes`: list of '1', '1-5', 'EXT1' …; `slides`: list of
-    labels.SlideSpec; `stains`: extra names for the stain list (for example the laboratory's antibodies)."""
+    labels.SlideSpec; `stains`: extra names for the stain list (for example the laboratory's antibodies); `num`: for a
+    range case, the number the blocks belong to (schema 22)."""
     if user is None:
         user = getattr(parent, "user", None)
     if not may_print_labels(user):
         QMessageBox.warning(parent, "Štampa nalepnica", LABEL_PRINT_REFUSED)
         return None
     names = list(L.DEFAULT_STAINS) + [s for s in (stains or []) if s not in L.DEFAULT_STAINS]
-    dlg = LabelDialog(parent, case_number, cassettes, slides, kind, stains=names, user=user)
+    dlg = LabelDialog(parent, case_number, cassettes, slides, kind, stains=names, user=user, num=num)
     dlg.setAttribute(Qt.WA_DeleteOnClose)
     dlg.show()
     return dlg
