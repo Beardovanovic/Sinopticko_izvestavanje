@@ -344,6 +344,8 @@ class CaseDB:
         communications.create(self.conn)
         from . import et_agreement                   # 1b: ex tempore versus the final diagnosis (no schema bump)
         et_agreement.create(self.conn)
+        from . import template_versions              # P14: versions of the templates, per case (no schema bump)
+        template_versions.create(self.conn)
         live.create(self.conn)                       # last: its triggers need every table above
         if version < SCHEMA_VERSION:
             self.conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
@@ -523,6 +525,8 @@ class CaseDB:
             if status == "final":                  # whoever signs is the pathologist of the case
                 self.conn.execute("UPDATE cases SET finalized_by=?, assigned_to=COALESCE(?, assigned_to) WHERE id=?",
                                   (uname, uname, case_id))
+            from . import template_versions          # P14: the template version started / signed with
+            template_versions.record(self.conn, case_id, protocol, status, now)
             if protocol.id not in self.protocols:
                 self.protocols[protocol.id] = protocol
             self._index_case(case_id, protocol.id, answers, {**data, "report_text": report_text})
