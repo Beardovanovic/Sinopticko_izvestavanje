@@ -17,6 +17,7 @@ import pytest
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 import lab_support as S  # noqa: E402
+from PySide6.QtCore import QDate  # noqa: E402
 from PySide6.QtWidgets import QLabel  # noqa: E402
 from sinoptik import hitno as H  # noqa: E402
 from sinoptik import lab as L  # noqa: E402
@@ -40,13 +41,30 @@ def base(protocols, tmp_path_factory):
 @pytest.fixture
 def clock(monkeypatch):
     """sinoptik.lab._now: today from 08:00 on, one minute later at every call (the order of the cards is the
-    order in which they were made)."""
-    state = {"t": datetime.combine(date.today(), time(8, 0))}
+    order in which they were made). The day is frozen for the whole test – for the register and for the board's
+    „Završeno” column alike – so a run that crosses midnight UTC does not move the column to the next day while
+    the cards were finished on the day the test began."""
+    day = date.today()
+    state = {"t": datetime.combine(day, time(8, 0))}
 
     def now():
         state["t"] += timedelta(minutes=1)
         return state["t"].isoformat(timespec="seconds")
+
+    class FrozenDate(date):
+        @classmethod
+        def today(cls):
+            return cls(day.year, day.month, day.day)
+
+    class FrozenQDate(QDate):
+        @staticmethod
+        def currentDate():
+            return QDate(day.year, day.month, day.day)
+    from sinoptik.ui import lab_window as LW
     monkeypatch.setattr(L, "_now", now)
+    monkeypatch.setattr(L, "date", FrozenDate)
+    monkeypatch.setattr(LW, "date", FrozenDate)
+    monkeypatch.setattr(LW, "QDate", FrozenQDate)
     return state
 
 
@@ -106,11 +124,13 @@ def test_new_database_has_the_column_on_every_table_of_orders(lab):
     db, _u = lab
     from sinoptik import external, scanner_orders
     from sinoptik.imaging_orders import OrderStore
+    from sinoptik.thyroid_orders import NmOrderStore
     OrderStore(db.conn)
+    NmOrderStore(db.conn)
     scanner_orders.ensure(db.conn)
     external.create(db.conn)
-    assert SCHEMA_VERSION == 21
-    assert db.conn.execute("PRAGMA user_version").fetchone()[0] == 21
+    assert SCHEMA_VERSION == 22
+    assert db.conn.execute("PRAGMA user_version").fetchone()[0] == 22
     for table in H.TABLES:
         cols = {r[1]: r for r in db.conn.execute(f"PRAGMA table_info({table})")}
         assert H.COLUMN in cols, table
@@ -121,7 +141,9 @@ def test_upgrade_from_schema_20_adds_the_column_and_keeps_the_orders(base, proto
     db, u = S.fresh(base, tmp_path, protocols)
     from sinoptik import external, scanner_orders
     from sinoptik.imaging_orders import OrderStore
+    from sinoptik.thyroid_orders import NmOrderStore
     OrderStore(db.conn)
+    NmOrderStore(db.conn)
     scanner_orders.ensure(db.conn)
     external.create(db.conn)
     oid = _view(db, u["pat"], "A1")
@@ -132,7 +154,7 @@ def test_upgrade_from_schema_20_adds_the_column_and_keeps_the_orders(base, proto
     db.conn.close()
     db = CaseDB(tmp_path / "lab.db", protocols)
     try:
-        assert db.conn.execute("PRAGMA user_version").fetchone()[0] == 21
+        assert db.conn.execute("PRAGMA user_version").fetchone()[0] == 22
         for table in H.TABLES:
             assert H.COLUMN in {r[1] for r in db.conn.execute(f"PRAGMA table_info({table})")}, table
         o = db.lab.get(oid)

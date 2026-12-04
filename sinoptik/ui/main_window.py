@@ -45,6 +45,8 @@ from . import live as live_ui
 from . import photo_duty
 from .. import workplace
 from . import update_ui
+from .. import communications as comm
+from . import communications as comm_ui
 
 STATUS_LABEL = {"draft": "nacrt", "final": "finalizovan"}
 
@@ -192,6 +194,8 @@ class MainWindow(QMainWindow):
                                  "uz navedeni razlog")
         self.a_addendum = act("Dodatak", self.add_addendum)
         self.a_addendum.setToolTip("Dodatak potpisanom izveštaju (naknadni nalazi); izveštaj ostaje nepromenjen")
+        self.a_comm = act(comm.BUTTON, lambda: comm_ui.record(self))      # „Saopšteno”: who was told the result
+        self.a_comm.setToolTip(comm.BUTTON_TIP)
         self.a_history = act("Istorija", self.show_history)
         self.a_search = act("Pretraga", self.show_search, "Ctrl+F")
         self.a_suggest = act("Primeni sve predloge", self.apply_suggestions, "Ctrl+Shift+P")
@@ -286,6 +290,7 @@ class MainWindow(QMainWindow):
         smenu.addAction("Štampači laboratorija…", self.show_lab_printers)
         smenu.addAction("Položaj koda na A4…", lambda: casecode_ui.show_position_dialog(self))   # v0.42
         smenu.addAction("Veličina oznake za fotografiju…", lambda: casecode_ui.show_tag_module_dialog(self))  # v0.63
+        smenu.addAction("Saopštenja nalaza…", lambda: comm_ui.show_admin(self))   # who was told a result (Excel)
         self.a_photo_duty = smenu.addAction("Obavezno dodeljivanje fotografija (Makroskop i Makroskopija)")
         self.a_photo_duty.setCheckable(True)
         self.a_photo_duty.setToolTip("Tehničar na Makroskopu i ko radi na računaru za makroskopiju moraju svaku "
@@ -477,6 +482,7 @@ class MainWindow(QMainWindow):
         self.l_view = QLabel("Prikaz:")
         prow.addWidget(self.l_view)
         prow.addWidget(self.f_view)
+        comm_ui.build_flag(self, prow)                 # „Hitan ili neočekivan nalaz” (communications.py)
         meta.addRow("Patolog:", prow)
         cl.addLayout(meta)
         self.banner = QLabel()
@@ -564,6 +570,7 @@ class MainWindow(QMainWindow):
         self.radiology.linked.connect(self._apply_order_links)
         self.radiology.open_order.connect(self.open_from_order)     # B2: „Novi slučaj po uputnici”
         right.addTab(self.radiology, "Radiologija")
+        comm_ui.build_tab(self, right)                 # „Saopšteno (n)”: who was told the result, when and how
         self.right_tabs = right
         self._patient_timer = QTimer(self, singleShot=True, interval=500)
         self._patient_timer.timeout.connect(self.refresh_patient_cases)
@@ -646,8 +653,9 @@ class MainWindow(QMainWindow):
     def report_text(self, meta: dict | None = None) -> str:
         """The report as released: protocol text plus signed addenda."""
         meta = meta or self.meta()
-        return compose_report(self._with_pair(self.protocol.render_text(self.answers, meta)),
+        text = compose_report(self._with_pair(self.protocol.render_text(self.answers, meta)),
                               meta.get("addenda") or [])
+        return comm.with_report_line(text, self.db.conn, self.case_id)     # „Nalaz saopšten: …” (not stored)
 
     # ---------------------------------------------------- ex tempore: stage and the linked regular case (v0.48)
     def _et_link(self) -> tuple[str | None, dict | None]:
@@ -1107,6 +1115,7 @@ class MainWindow(QMainWindow):
             self.banner.hide()
         self._update_title()
         self.refresh_ihc()                         # v0.49: rows open only while the report can be changed
+        comm_ui.refresh(self)                      # „Saopšteno”: flag, action and tab of the case
 
     def _update_title(self):
         name = self.f_case.text().strip() or "novi slučaj"
@@ -1597,6 +1606,8 @@ class MainWindow(QMainWindow):
             if r != QMessageBox.Yes:
                 self.right_tabs.setCurrentIndex(1)
                 return
+        if (self.user is None or self.can("finalize")) and not comm_ui.sign_reminder(self):
+            return                                   # a flagged case with no record: reminds, never blocks
         if self.user is not None:
             if not self.can("finalize"):
                 QMessageBox.information(self, "Finalizacija", "Izveštaj finalizuje (potpisuje) patolog.")
@@ -1609,9 +1620,11 @@ class MainWindow(QMainWindow):
             self.f_path.blockSignals(False)
             self._set_assigned(self.user.username)
             self.case_row["signature"] = signature_line(self.user)
+        was_frozen = case_sections.frozen_active(self.answers)
         if self.save("final"):
             self.copy_report(silent=True)
             self.statusBar().showMessage("Finalizovano i potpisano. Izveštaj je kopiran u clipboard.", 5000)
+            comm_ui.after_signed(self, was_frozen)   # ex tempore: offer the record of who was told
 
     def apply_suggestions(self):
         applied, conflicts = self.form.apply_all_suggestions()

@@ -1,8 +1,9 @@
 """The Nuklearna medicina window (NM-2): EU-TIRADS and ACR TI-RADS forms with pictograms, the thyroid and neck
-recommendations to tick, a resident's draft signed by a specialist (NM-2b; the diagrams, print and the paediatric
-form parts come in NM-2c).
+recommendations to tick, a resident's draft signed by a specialist (NM-2b); the cervical lymph nodes, the diagrams,
+print and PDF, the paediatric form parts and the nodules of the previous examination (NM-2c).
 Bojan, 2 Dec 2026, and the coordinator's decisions of the same night."""
 import os
+from datetime import date
 from pathlib import Path
 
 import pytest
@@ -282,12 +283,132 @@ def test_a_conflict_overwrites_nothing(db, made, monkeypatch):
     assert T.NmStore(db.conn).get(w.report["id"])["answers"]["clinical"] == "drugi tekst"
 
 
-def test_no_half_shown_lymph_node_part(db, made):
-    """NM-2b: the window has the nodules; the cervical lymph nodes come whole in NM-2c."""
+# ---------------------------------------------------------------- NM-2c: lymph nodes, print, diagrams, children, previous exam
+def test_print_and_pdf_only_for_a_specialist(db, made, monkeypatch, tmp_path):
+    import sinoptik.ui.thyroid_window as TW
+    u = _users(db)
+    rez = made(u["rez"])
+    assert not rez.a_print.isVisible()                                   # residents print nothing
+    _fill(rez)
+    asked = []
+    monkeypatch.setattr(TW.QFileDialog, "getSaveFileName", staticmethod(lambda *a, **k: asked.append(1) or ("", "")))
+    rez.save_pdf()
+    assert not asked
+    w = made(u["nm"])
+    assert w.a_print.isVisible()
+    _fill(w)
+    html = w._html()
+    assert "ULTRAZVUK ŠTITASTE ŽLEZDE – EU-TIRADS" in html and "104242" in html and "NACRT" in html
+    out = tmp_path / "nalaz.pdf"
+    monkeypatch.setattr(TW.QFileDialog, "getSaveFileName", staticmethod(lambda *a, **k: (str(out), "PDF")))
+    w.save_pdf()
+    assert out.read_bytes().startswith(b"%PDF")
+
+
+def test_the_diagrams_place_nodules_and_lymph_nodes(db, made):
+    u = _users(db)
+    w = made(u["nm"])
+    _fill(w)
+    assert w.map.points and w.map.points[0]["lobe"] == "right"
+    assert w.transverse.ratio_text() == "Čvor 1: AP/T = 0,8"
+    w.place_btn.setChecked(True)
+    assert w.map.placing and not w.neck.placing
+    w.selected = None
+    w._map_placed("left", "lower")                                       # a click places a new nodule
+    assert len(w.form.cards) == 2 and w.form.cards[1].nodule["values"]["lobe"] == "left"
+    assert w.form.cards[1].nodule["values"]["third"] == "lower"
+    w._map_placed("isthmus", "")                                         # the selected nodule moves to the isthmus
+    assert w.form.cards[1].nodule["values"]["lobe"] == "isthmus" and not w.form.cards[1].nodule["values"].get("third")
+    w.map_tabs.setCurrentIndex(1)
+    assert w.neck.placing and not w.map.placing
+    w.selected_node = None
+    w._neck_placed("III", "right")
+    assert len(w.form.node_cards) == 1 and w.form.node_cards[0].node["values"] == {"level": "III", "side": "right"}
+    assert w.neck.points[0]["level"] == "III"
+    w.select_nodule(1)
+    assert w.tabs.currentWidget() is w.map_panel and w.map_tabs.currentIndex() == 0
+    assert w.selected == 1
+
+
+def test_a_child_gets_the_paediatric_note_and_lines(db, made):
+    u = _users(db)
+    w = made(u["nm"])
+    card = _fill(w, age="12")
+    assert not w.form.paed.isHidden() and T.CHILD_TAG in card.eu_line.text()
+    offered = [b.property("line") for b in card.rec_boxes]
+    assert offered == list(T.PAED_LINES.values())
+    assert not any(b.isChecked() for b in card.rec_boxes)                # nothing pre-ticked for a child
+    card.rec_boxes[0].setChecked(True)
+    w._changed()
+    assert T.PAED_LINES["P1"] in w.text.toPlainText() and T.PAED_NOTE in w.text.toPlainText()
+    # the long paediatric sentences wrap: a recommendation line never makes the form wider
+    assert all(b.parentWidget().minimumSizeHint().width() < 120 for b in card.rec_boxes)
+    w.form.rows["age_years"].set_value("0")                               # an infant: 0 is a valid age
+    w._changed()
+    assert not w.form.paed.isHidden()
+    w.form.rows["age_years"].set_value("18")                              # 18: adult rules
+    w._changed()
+    assert w.form.paed.isHidden() and T.CHILD_TAG not in card.eu_line.text()
+
+
+def test_nodules_of_the_previous_examination(db, made, monkeypatch, quiet):
+    import sinoptik.ui.thyroid_window as TW
+    u = _users(db)
+    w = made(u["nm"])
+    _fill(w)
+    w.form.previous.emit()                                               # no earlier signed report yet
+    assert quiet[-1][0] == "info" and len(w.form.cards) == 1
+    monkeypatch.setattr(TW, "confirm_password", lambda *a, **k: True)
+    w.finalize()
+    w.new_exam()
+    w.f_patient.setText("104242")
+    w._changed()
+    w.form.previous.emit()
+    assert len(w.form.cards) == 1
+    v = w.form.cards[0].nodule["values"]
+    assert v["lobe"] == "right" and v["prev_size_mm"] == ["12", "10", "14"] and "composition" not in v
+    assert v["prev_date"] == T.date_label(date.today().isoformat())
+
+
+def test_the_lymph_node_part(db, made):
     from PySide6.QtWidgets import QGroupBox
     u = _users(db)
     w = made(u["nm"])
     titles = [g.title() for g in w.form.findChildren(QGroupBox)]
-    assert "5. Čvorovi" in titles and "6. Zaključak" in titles
-    assert not any("Limfni" in t for t in titles)
+    assert "6. Limfni čvorovi vrata" in titles and "7. Zaključak" in titles
+    card = w.form.add_node()
+    card.rows["level"].set_value("II")
+    card.rows["size_mm"].set_value(["12", "9", "8"])
+    card.rows["node_features"].set_value(["no_hilum"])
+    card.collect()
+    w._changed()
+    assert card.badge.text() == "Neodređen" and "ETA 2013" in card.calc.text()
+    assert "Limfni čvor 1 – Nivo II" in w.text.toPlainText()
+    w.form.remove_node(card)
+    assert not w.form.node_cards
 
+
+def test_a_suspicious_lymph_node_gives_one_recommendation_in_the_node_part(db, made):
+    u = _users(db)
+    w = made(u["nm"])
+    card = _fill(w)
+    w.form.add_nodule().set_values(lobe="left", third="lower", size_mm=["30", "20", "20"],
+                                   composition="spongiform_entire", echogenicity="isoechoic", shape="oval",
+                                   margin="smooth", foci=["none"])
+    node = w.form.add_node()
+    for k, v in (("level", "III"), ("side", "right"), ("node_features", ["no_hilum", "micro"])):
+        node.rows[k].set_value(v)
+    node.collect()
+    w._changed()
+    line = "Suspektan limfni čvor: punkcija limfnog čvora i najsuspektnijeg čvora (čvor 1, EU-TIRADS 4)."
+    assert [b.property("line") for b in w.form.node_rec_boxes] == [line]
+    assert w.form.node_rec_boxes[0].isChecked() and not w.form.node_rec_title.isHidden()
+    assert not any("limfnog" in b.property("line") for c in w.form.cards for b in c.rec_boxes)
+    text = w.text.toPlainText()
+    assert text.count("punkcija limfnog čvora") == 1 and "Preporuka: " + line in text
+    w.form.node_rec_boxes[0].setChecked(False)                              # the doctor unticks it
+    w._changed()
+    assert "punkcija limfnog čvora" not in w.text.toPlainText()
+    assert w.save() and w.report["node_rec_auto"] is False and w.report["node_rec"] == []
+    assert not w.form.node_rec_boxes[0].isChecked()                        # kept after saving
+    assert card.nodule["n"] == 1

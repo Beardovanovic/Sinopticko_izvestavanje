@@ -16,9 +16,10 @@ from pathlib import Path
 from . import casenum, storage
 from . import variables as V
 
-SCHEMA_VERSION = 21           # 17: department dictation model (v0.59); 18: grossing photos to cases (v0.63);
+SCHEMA_VERSION = 22           # 17: department dictation model (v0.59); 18: grossing photos to cases (v0.63);
                               # 19: antibody usage (v0.64); 20: several photo and slide folders (v0.66);
-                              # 21: „Hitno” on every table of orders (hitno.py)
+                              # 21: „Hitno” on every table of orders (hitno.py);
+                              # 22: lab_orders.num, the number of a range case an order is for (v0.83)
 LOCK_STALE_SECONDS = 180       # a lock without heartbeat for 3 minutes is abandoned (crash, network loss)
 
 
@@ -335,6 +336,12 @@ class CaseDB:
                 sources.migrate(self.conn)
         from . import hitno                          # schema 21: „Hitno” on every table of orders that exists
         hitno.add_columns(self.conn)
+        from .lab import V22_COLUMNS                 # schema 22: the number of a range case on its lab orders
+        for table, col, typ in V22_COLUMNS:
+            if col not in {r[1] for r in self.conn.execute(f"PRAGMA table_info({table})")}:
+                self.conn.execute(f"ALTER TABLE {table} ADD COLUMN {col} {typ}")
+        from . import communications                 # „Saopšteno”: who was told a result (no schema bump)
+        communications.create(self.conn)
         live.create(self.conn)                       # last: its triggers need every table above
         if version < SCHEMA_VERSION:
             self.conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
