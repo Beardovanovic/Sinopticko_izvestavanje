@@ -8,7 +8,7 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
-## Sledeća verzija — Tekstovi licenci u prenosivoj verziji (2026-12-03)
+## v0.88.1 — Tekstovi licenci u prenosivoj verziji (2026-12-04)
 
 - **Folder `licence\` u zip-u**: tekstovi licenci delova programa koje su napisali drugi, preuzeti od samih autora
   bez izmena: Qt (LGPL-3.0, GPL-2.0, GPL-3.0), Mesa llvmpipe, FFmpeg i biblioteke u paketu av (x264, x265, dav1d,
