@@ -26,6 +26,15 @@ git switch -c moja-grana origin/release/v0.5
 - Spisak vrsta uređuje administrator (dodaj, preimenuj, obavezan razlog, van upotrebe, redosled). Bez promene šeme
   baze (nove tabele `nonconformances` i `nc_kinds`).
 
+## v0.88.1 — Tekstovi licenci u prenosivoj verziji (2026-12-04)
+
+- **Folder `licence\` u zip-u**: tekstovi licenci delova programa koje su napisali drugi, preuzeti od samih autora
+  bez izmena: Qt (LGPL-3.0, GPL-2.0, GPL-3.0), Mesa llvmpipe, FFmpeg i biblioteke u paketu av (x264, x265, dav1d,
+  Opus, libvpx, SVT-AV1, libvmaf, libvpl, libwebp, zlib, GCC runtime, winpthreads), CTranslate2 sa NVIDIA cuDNN i
+  Intel OpenMP, SQLCipher, SQLite, OpenSSL, tokenizers, FlatBuffers i Python. `MODELI.txt` navodi modele koji se
+  preuzimaju posebno, njihove licence i skupove podataka. Licence iz samih Python paketa kopiraju se u
+  `licence\paketi\`, a `licence\SADRZAJ.txt` (pravi se pri svakom build-u) navodi deo programa, verziju, licencu i
+  fajl. U programu se ništa ne prikazuje (bez ekrana „Izvori i licence”). Provera prenosive verzije proverava folder.
 ## v0.88.0 — Ex tempore i definitivna dijagnoza: ocena saglasnosti (2026-12-04)
 
 - Pri potpisu redovnog slučaja povezanog sa ex tempore slučajem patolog bira ocenu: **Saglasno** (jedan klik,
