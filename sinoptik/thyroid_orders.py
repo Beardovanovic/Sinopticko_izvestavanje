@@ -11,8 +11,9 @@ exclusively". Design: /mnt/project-files/nuklearna-medicina/ulazi.md, section 4.
 - The pathology protocol is fixed: the Bethesda thyroid cytology template (cy_thyroid), not a choice; the case the
   order is linked to may have only that protocol (order_links, source NM).
 - Stages: Popunjeno -> Punktirano (the time of the aspiration is written) -> Primljeno u laboratoriji, or Poništeno.
-  The technician who accepts the smears confirms with their own sign-in password and may type the PH number of the
-  case – the order is then linked to it (order_links). The reception itself is on the cytology bench (part CB).
+  The technician of the cytology bench who accepts the smears confirms with their own sign-in password and types the
+  PH number of the case – the order is linked to it (order_links) and the smears get their card in „Primljeno” on
+  the Citologija board (cyto_bench.receive, source "nm"). Only the cytology bench receives them.
 - „Hitno” (hitno.py): the table carries the column from the start; only a pathologist or the Administrator sets it.
 - Bojan, 2 Dec 20:41 Belgrade: "Don't add ROM and don't add MKB codes" – none on the order either.
 
@@ -328,7 +329,10 @@ def may_order(user) -> bool:
 
 
 def may_receive(user) -> bool:
-    return user is None or user.can("imaging_receive")
+    """Only the cytology bench receives the smears (coordinator, 3 Dec 2026): a laboratory technician of the bench
+    „Citologija” (or of every bench) and the Administrator (cyto_bench.may_receive)."""
+    from . import cyto_bench
+    return user is None or cyto_bench.may_receive(user)
 
 
 _WAITING = "status = 'open' AND received_at IS NULL"
@@ -473,10 +477,12 @@ class NmOrderStore:
 
     def receive(self, order_id: int, users, username: str, password: str, smears: int, note: str = "",
                 case_number: str = "") -> dict:
-        """The laboratory accepts the smears: the technician (or the administrator) confirms with their own sign-in
-        password (users.authenticate counts failed attempts and locks, as at sign-in). case_number: the PH number
-        given to the sample – the order is linked to that case (order_links, only cy_thyroid), checked before
-        anything is written."""
+        """The cytology bench accepts the smears: its technician (or the administrator) confirms with their own
+        sign-in password (users.authenticate counts failed attempts and locks, as at sign-in). case_number: the PH
+        number given to the sample (required) – the order is linked to that case (order_links, only cy_thyroid),
+        checked before anything is written – and the smears get their card in „Primljeno” on the Citologija board
+        (cyto_bench.receive, source "nm")."""
+        from . import cyto_bench
         from . import order_links as L
         from .auth import AuthError
         o = self.get(order_id)
@@ -493,13 +499,14 @@ class NmOrderStore:
         except AuthError as e:
             raise OrderError(str(e)) from None
         if not may_receive(tech):
-            raise OrderError("Razmaze prima laboratorijski tehničar (ili administrator).")
+            raise OrderError("Razmaze prima laboratorijski tehničar citologije (ili administrator).")
         number = (case_number or "").strip()
-        if number:
-            try:
-                L.check_link(self.conn, L.NM, order_id, number)
-            except L.LinkError as e:
-                raise OrderError(str(e)) from None
+        if not number:
+            raise OrderError("Upišite broj slučaja (PH) koji razmazi dobijaju.")
+        try:
+            L.check_link(self.conn, L.NM, order_id, number)
+        except L.LinkError as e:
+            raise OrderError(str(e)) from None
         now = _now()
         with self.conn:
             cur = self.conn.execute("UPDATE nm_orders SET received_by=?, received_at=?, received_count=?, "
@@ -510,8 +517,10 @@ class NmOrderStore:
             if cur.rowcount != 1:
                 raise OrderError("Razmazi su u međuvremenu primljeni ili je uputnica poništena.")
             self._log(order_id, tech, "received", (note or "").strip() or None)
-        if number:
-            L.link(self.conn, L.NM, order_id, number, tech)
+        L.link(self.conn, L.NM, order_id, number, tech)
+        cyto_bench.receive(self.conn, tech, number=number, source="nm", material="smears", smears=int(smears),
+                           patient_id=str(o.get("patient_id") or ""), order_ref=o["number"],
+                           note=(note or "").strip(), hitno=H.is_on(o), check_user=False)
         return self.get(order_id)
 
     def cancel(self, order_id: int, user=None, reason: str = "") -> dict:
@@ -571,4 +580,6 @@ class NmOrderStore:
                               "received_note=NULL, updated_by=?, updated_at=?, version=version+1 WHERE id=?",
                               (who, now, order_id))
             self._log(order_id, user, "receipt_undone", reason.strip())
+        from . import order_links as L
+        L.unlink(self.conn, L.NM, order_id, user, reason)     # the PH number went with the wrong order too
         return self.get(order_id)

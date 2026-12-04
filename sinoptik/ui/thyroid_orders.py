@@ -6,16 +6,18 @@
 - paint_order / paint_label and the print functions: the A4 order with the patient ID as a Code 128 bar code at the
   top right, and the 56 × 30 mm sticker for the smear box (paper: black on white, never themed). The page helpers
   are the imaging centre's (ui/imaging_orders.py), so both orders look alike.
+- NmReceiveDialog / show_receive: the cytology bench accepts the smears (only there), with the PH number; the order
+  is linked to the case and the smears get their card on the Citologija board (thyroid_orders.NmOrderStore.receive).
 """
 from __future__ import annotations
 
 from datetime import datetime
 
-from PySide6.QtCore import QRectF, Qt
-from PySide6.QtGui import QColor, QFontMetricsF, QPainter
-from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QFileDialog, QGroupBox, QHBoxLayout, QInputDialog,
-                               QLabel, QMenu, QMessageBox, QPlainTextEdit, QPushButton, QScrollArea, QToolButton,
-                               QVBoxLayout, QWidget)
+from PySide6.QtCore import QRectF, QRegularExpression, Qt, QTimer
+from PySide6.QtGui import QColor, QFontMetricsF, QPainter, QRegularExpressionValidator
+from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QFileDialog, QGridLayout, QGroupBox, QHBoxLayout,
+                               QInputDialog, QLabel, QLineEdit, QListWidget, QListWidgetItem, QMenu, QMessageBox,
+                               QPlainTextEdit, QPushButton, QScrollArea, QSpinBox, QToolButton, QVBoxLayout, QWidget)
 
 from .. import casecode, storage
 from .. import hitno as H
@@ -384,3 +386,197 @@ def save_order_pdf(parent, order: dict, names: dict | None = None) -> None:
             f.write(order_pdf(order, names))
     except Exception as e:  # noqa: BLE001 - say what went wrong with the file
         QMessageBox.warning(parent, "PDF", f"PDF nije sačuvan: {e}")
+
+
+# ---------------------------------------------------------------------------------------------- the reception
+RECEIVE_TITLE = "Prijem razmaza Nuklearne medicine"
+
+
+def receivers(db) -> list:
+    """Who may accept the smears: the active technicians of the cytology bench first, then the administrators."""
+    try:
+        users = [u for u in db.users.all() if u.active and N.may_receive(u)]
+    except storage.Errors:
+        return []
+    return sorted(users, key=lambda u: (u.role != "technician", u.display.lower()))
+
+
+def receive_line(o: dict) -> str:
+    """„HITNO · NM-0042/26 · Čvor 1 – desni režanj … · 25 G, 4 razmaza · punktirano 03.12. 10:15”."""
+    a = o.get("answers") or {}
+    what = [o.get("nodule") or f"čvor {o.get('nodule_n')}"]
+    proc = " ".join(x for x in (a.get("o_needle") or "", f"{a['o_smears']} razmaza" if a.get("o_smears") else "") if x)
+    if proc:
+        what.append(proc)
+    what.append(f"punktirano {N.when(o['taken_at'], year=False)}" if o.get("taken_at")
+                else "još nije upisano vreme punkcije")
+    head = (f"{H.BADGE} · " if H.is_on(o) else "") + f"{o['number']} · ID {o.get('patient_id')}"
+    return head + "\n" + " · ".join(w for w in what if w)
+
+
+class NmReceiveDialog(QDialog):
+    """The cytology bench accepts the smears of an FNA order of Nuklearna medicina (coordinator, 3 Dec 2026: only
+    there): patient ID (scanned or typed) or the order number NM-…, the order, how many smears came, the PH number
+    the sample gets, a note, who and the sign-in password. The order is linked to the PH number (only the Betezda
+    thyroid cytology template) and the smears get their card in „Primljeno” on the Citologija board."""
+
+    def __init__(self, db, user, parent=None):
+        super().__init__(parent)
+        self.db, self.user = db, user
+        self.store = N.NmOrderStore(db.conn)
+        self.names = names_of(db)
+        self.received: list[dict] = []
+        self.setWindowTitle(RECEIVE_TITLE)
+        v = QVBoxLayout(self)
+        g = QGridLayout()
+        g.addWidget(QLabel("Skenirajte kod pacijenta ili upišite ID (ili broj uputnice NM-…):"), 0, 0)
+        self.pid = QLineEdit()
+        self.pid.setValidator(QRegularExpressionValidator(QRegularExpression(r"(\d{0,6}|[Nn][Mm][-\s\d/]{0,9})")))
+        self.pid.setClearButtonEnabled(True)
+        self._find_timer = QTimer(self, singleShot=True, interval=300)
+        self._find_timer.timeout.connect(self.find)
+        self.pid.returnPressed.connect(self.find)
+        self.pid.textChanged.connect(lambda _t: self._find_timer.start())
+        g.addWidget(self.pid, 0, 1)
+        v.addLayout(g)
+        v.addWidget(QLabel("Uputnice koje čekaju prijem (hitne na vrhu):"))
+        self.list = QListWidget()
+        self.list.setMinimumHeight(120)
+        self.list.setWordWrap(True)
+        self.list.currentItemChanged.connect(lambda *_a: self._picked())
+        v.addWidget(self.list)
+        g2 = QGridLayout()
+        g2.addWidget(QLabel("Broj razmaza primljeno:"), 0, 0)
+        self.count = QSpinBox(minimum=0, maximum=100)
+        self.count.setFixedWidth(80)
+        g2.addWidget(self.count, 0, 1, Qt.AlignLeft)
+        g2.addWidget(QLabel("Broj slučaja (PH):"), 1, 0)
+        self.case_number = QLineEdit(placeholderText="npr. 11234/26")
+        self.case_number.setFixedWidth(200)
+        self.case_number.setToolTip("Uputnica se povezuje sa slučajem tog broja (samo Betezda citologija štitaste "
+                                    "žlezde); ako slučaj još nije unet, veza čeka prvo čuvanje slučaja.")
+        g2.addWidget(self.case_number, 1, 1, Qt.AlignLeft)
+        g2.addWidget(QLabel("Napomena:"), 2, 0)
+        self.note = QLineEdit()
+        g2.addWidget(self.note, 2, 1)
+        g2.addWidget(QLabel("Primio (tehničar):"), 3, 0)
+        self.who = QComboBox()
+        self.who.setMinimumWidth(280)
+        for u in receivers(db):
+            self.who.addItem(f"{u.display} – {u.level_label}", u.username)
+        if user is not None:
+            self.who.setCurrentIndex(max(0, self.who.findData(user.username)))
+        g2.addWidget(self.who, 3, 1, Qt.AlignLeft)
+        g2.addWidget(QLabel("Lozinka za prijavu:"), 4, 0)
+        self.password = QLineEdit(echoMode=QLineEdit.Password)
+        self.password.setFixedWidth(200)
+        self.password.returnPressed.connect(self.confirm)
+        g2.addWidget(self.password, 4, 1, Qt.AlignLeft)
+        self.result = QLabel()
+        self.result.setWordWrap(True)
+        g2.addWidget(self.result, 5, 1)
+        v.addLayout(g2)
+        hint = QLabel("Prijem se beleži sa vremenom i imenom tehničara; kartica razmaza ide u „Primljeno” na tabli "
+                      "Citologije. Bez ROM-a i bez MKB šifre.")
+        hint.setObjectName("hint")
+        hint.setWordWrap(True)
+        v.addWidget(hint)
+        bb = QHBoxLayout()
+        bb.addStretch(1)
+        self.ok = QPushButton("Potvrdi prijem")
+        self.ok.setDefault(True)
+        self.ok.clicked.connect(self.confirm)
+        bb.addWidget(self.ok)
+        close = QPushButton("Zatvori")
+        close.clicked.connect(self.accept)
+        bb.addWidget(close)
+        v.addLayout(bb)
+        self.resize(860, 480)
+        self.find()
+
+    def find(self, keep_message: bool = False):
+        self._find_timer.stop()
+        text = self.pid.text().strip()
+        self.list.clear()
+        try:
+            if N.parse_number(text):
+                o = self.store.by_number(text)
+                orders = [o] if o is not None and o["stage"] in ("ordered", "punctured") else []
+            elif text:
+                try:
+                    orders = self.store.of_patient(T.patient_id(text), open_only=True)
+                except T.ThyroidError:
+                    orders = []
+            else:
+                orders = self.store.waiting()
+        except storage.Errors:
+            self._say(DB_AWAY, "alarm")
+            return
+        for o in orders:
+            it = QListWidgetItem(receive_line(o))
+            it.setData(Qt.UserRole, o)
+            if H.is_on(o):
+                theme.set_item_tone(it, H.TONE)
+                it.setToolTip(H.TIP)
+            elif not o.get("taken_at"):
+                theme.set_item_tone(it, "muted")
+            self.list.addItem(it)
+        if orders:
+            self.list.setCurrentRow(next((i for i, o in enumerate(orders) if o.get("taken_at")), 0))
+            if not keep_message:
+                self._say("", None)
+        elif text and not keep_message:
+            self._say("Nema uputnice Nuklearne medicine koja čeka prijem za ovaj ID ili broj.", "warn")
+        self._picked()
+
+    def _say(self, text: str, tone):
+        self.result.setText(text)
+        theme.set_tone(self.result, tone)
+
+    def current(self) -> dict | None:
+        it = self.list.currentItem()
+        return it.data(Qt.UserRole) if it is not None else None
+
+    def _picked(self):
+        o = self.current()
+        self.ok.setEnabled(o is not None)
+        if o is not None:
+            self.count.setValue(int((o.get("answers") or {}).get("o_smears") or 1))
+
+    def confirm(self) -> bool:
+        o = self.current()
+        if o is None:
+            return False
+        if not o.get("taken_at") and QMessageBox.question(
+                self, RECEIVE_TITLE, f"Na uputnici {o['number']} lekar još nije upisao vreme punkcije.\n"
+                                     "Primiti razmaze ipak?") != QMessageBox.Yes:
+            return False
+        try:
+            got = self.store.receive(o["id"], self.db.users, self.who.currentData() or "", self.password.text(),
+                                     self.count.value(), self.note.text(), self.case_number.text())
+        except T.ThyroidError as e:
+            self._say(str(e), "alarm")
+            self.password.selectAll()
+            return False
+        except storage.Errors:
+            self._say(DB_AWAY, "alarm")
+            return False
+        self.received.append(got)
+        who = self.names.get(got["received_by"], got["received_by"])
+        from .. import order_links as L
+        self._say(f"Lozinka potvrđena: {who}. Primljeno po uputnici {got['number']} ({got['received_count']} "
+                  f"razmaza), {N.when(got['received_at'])}. Uputnica je {L.order_case_text(self.db.conn, L.NM, got['id'])}"
+                  "; kartica je u „Primljeno” na tabli Citologije.", "ok")
+        self.password.clear()
+        self.note.clear()
+        self.case_number.clear()
+        self.find(keep_message=True)
+        return True
+
+
+def show_receive(parent, db, user) -> list[dict]:
+    if not N.may_receive(user):
+        return []
+    d = NmReceiveDialog(db, user, parent)
+    d.exec()
+    return d.received

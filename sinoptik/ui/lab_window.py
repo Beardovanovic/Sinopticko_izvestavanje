@@ -1747,9 +1747,13 @@ class LabWindow(QMainWindow):
         self.a_biopsies = act("Prijem biopsija…", self.show_biopsy_receipt,
                               tip="Biopsije i citologija iz Centra za imidžing dijagnostiku: skenirajte kod pacijenta, "
                                   "potvrdite prijem svojom lozinkom")
+        self.a_nm = act("Prijem razmaza NM…", self.show_nm_receipt,
+                        tip="Razmazi po uputnici Nuklearne medicine (NM-…): skenirajte kod pacijenta, upišite broj "
+                            "slučaja (PH) i potvrdite prijem svojom lozinkom; kartica ide u „Primljeno” na tabli "
+                            "Citologije")
         self.a_cyto = act("Prijem citološkog uzorka…", self.show_cyto_receipt,
-                          tip="Razmazi iz Nuklearne medicine i drugi citološki uzorci: kartica ide u „Primljeno” "
-                              "na tabli Citologije")
+                          tip="Citološki uzorci bez uputnice Nuklearne medicine (drugo odeljenje, Centar za imidžing "
+                              "dijagnostiku): kartica ide u „Primljeno” na tabli Citologije")
         self.a_refresh = act("Osveži", lambda: self.reload(force=True), "F5")
         spacer = QWidget()
         spacer.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
@@ -1853,6 +1857,7 @@ class LabWindow(QMainWindow):
         self.a_usage.setVisible(ui_visible(user, "lab_usage") and "imuno" in labs)
         self.a_biopsies.setVisible(ui_visible(user, "imaging_receive"))
         self.a_cyto.setVisible(CB.LAB in labs and (user is None or user.can("lab_work")))
+        self.a_nm.setVisible(self.a_cyto.isVisible())        # NM-3: only the cytology bench receives NM smears
         if user is not None:
             self.user_btn.setText(f"{user.display} · {user.level_label} ▾")
         self.a_gross.setVisible(self.standalone and user is not None and ui_visible(user, "lab_grossing"))
@@ -1886,6 +1891,18 @@ class LabWindow(QMainWindow):
                 self.reload(force=True)
                 self.statusBar().showMessage(f"Citološki uzorak {d.values()['number']} je primljen.", REFRESH_MS)
                 return
+
+    def show_nm_receipt(self):
+        """NM-3 „Prijem razmaza NM…”: the smears of an FNA order of Nuklearna medicina (ui/thyroid_orders.py)."""
+        if not self.can_act:
+            return
+        from .thyroid_orders import show_receive
+        if show_receive(self, self.db, self.user):
+            if self.scope not in (CB.LAB, L.ALL) and CB.LAB in L.user_labs(self.user):
+                self.scope = CB.LAB                      # the technician sees the cards where they went
+                self.scope_box.setCurrentIndex(max(0, self.scope_box.findData(self.scope)))
+                self._title()
+            self.reload(force=True)
 
     def _cyto_receive(self, v: dict) -> int:
         try:

@@ -43,7 +43,8 @@ def _users(db):
             "nm": u.create("nm", "Nina Nuklearna", "nuclear", PW, title="dr", must_change=False),
             "res": u.create("res", "Sava Specijalizant", "resident", PW, title="dr", must_change=False),
             "pat": u.create("pat", "Petar Patolog", "pathologist", PW, title="dr", must_change=False),
-            "teh": u.create("teh", "Tea Tehničar", "technician", PW, must_change=False, lab="histo")}
+            "teh": u.create("teh", "Tea Tehničar", "technician", PW, must_change=False, lab="cyto"),
+            "histo": u.create("histo", "Hana Histolab", "technician", PW, must_change=False, lab="histo")}
 
 
 def _report(db, u, **nod):
@@ -228,14 +229,37 @@ def test_cancel_and_undo_receive(db):
     with pytest.raises(N.OrderError, match="poništena"):
         s.receive(a["id"], db.users, "teh", PW, 4)
     b = s.save(dict(o), u["nm"])
-    s.receive(b["id"], db.users, "teh", PW, 3)
+    s.receive(b["id"], db.users, "teh", PW, 3, case_number="778/26")
+    assert L.case_of(db.conn, L.NM, b["id"]) is not None
     with pytest.raises(N.OrderError, match="ne poništava"):
         s.cancel(b["id"], u["nm"], "kasno")
     with pytest.raises(N.OrderError, match="samo administrator"):
         s.undo_receive(b["id"], u["nm"], "pogrešna uputnica")
     back = s.undo_receive(b["id"], u["admin"], "pogrešna uputnica")
     assert back["stage"] == "ordered" and back["received_by"] is None
-    assert s.log(b["id"])[-1]["action"] == "receipt_undone"
+    assert [x["action"] for x in s.log(b["id"])][-2:] == ["receipt_undone", "unlinked"]
+    assert L.case_of(db.conn, L.NM, b["id"]) is None
+
+
+def test_only_the_cytology_bench_receives_and_the_smears_get_a_card(db):
+    from sinoptik import cyto_bench as CB
+    u = _users(db)
+    s, _r, o = _order(db, u)
+    a = s.save(o, u["nm"])
+    with pytest.raises(N.OrderError, match="tehničar citologije"):
+        s.receive(a["id"], db.users, "histo", PW, 4, case_number="779/26")
+    with pytest.raises(N.OrderError, match="broj slučaja"):
+        s.receive(a["id"], db.users, "teh", PW, 4)
+    assert s.get(a["id"])["received_at"] is None and L.case_of(db.conn, L.NM, a["id"]) is None
+    assert N.may_receive(u["admin"]) and N.may_receive(u["teh"]) and not N.may_receive(u["histo"])
+    s.set_hitno(a["id"], u["pat"], True)
+    s.receive(a["id"], db.users, "teh", PW, 4, note="desni režanj", case_number="779/26")
+    cards = [dict(r) for r in db.conn.execute("SELECT * FROM lab_orders WHERE lab=?", (CB.LAB,))]
+    assert len(cards) == 1
+    card = cards[0]
+    assert card["case_number"] == "779/26" and card["kind"] == CB.ORDER_KIND and card["status"] == "ordered"
+    assert card["patient_id"] == "104242" and card["hitno"] == 1 and card["ordered_by"] == "teh"
+    assert card["request"] == f"Nuklearna medicina · razmazi, 4 razmaza · {a['number']} · desni režanj"
 
 
 def test_paper_lines_and_sticker(db):
@@ -358,3 +382,38 @@ def test_paper_paints_and_pdf(db, qapp):
     UO.paint_label(p, 10.0, a)
     p.end()
     assert any(img.pixel(x, y) != 0xFFFFFFFF for x in range(0, 560, 4) for y in range(0, 300, 4))
+
+
+def test_cytology_bench_reception_dialog(db, qapp, quiet):
+    from sinoptik import cyto_bench as CB
+    from sinoptik.ui.lab_window import LabWindow
+    from sinoptik.ui.thyroid_orders import NmReceiveDialog
+    u = _users(db)
+    s, _r, o = _order(db, u)
+    a = s.save(dict(o, taken_at="2026-12-03T10:15:00"), u["nm"])
+    lab = LabWindow(db, u["teh"], standalone=False)
+    histo = LabWindow(db, u["histo"], standalone=False)
+    try:
+        assert lab.a_nm.isVisible() and not histo.a_nm.isVisible()
+    finally:
+        lab.deleteLater()
+        histo.deleteLater()
+    d = NmReceiveDialog(db, u["teh"])
+    try:
+        assert d.list.count() == 1 and d.current()["id"] == a["id"] and d.count.value() == 4    # all waiting ones
+        assert d.who.currentData() == "teh" and "histo" not in [d.who.itemData(i) for i in range(d.who.count())]
+        d.pid.setText("104243")
+        d.find()
+        assert d.list.count() == 0 and not d.ok.isEnabled()
+        d.pid.setText(a["number"])
+        d.find()
+        assert d.list.count() == 1
+        d.password.setText(PW)
+        assert not d.confirm() and "broj slučaja" in d.result.text()
+        d.password.setText(PW)
+        d.case_number.setText("780/26")
+        assert d.confirm() and d.received[0]["id"] == a["id"]
+        assert "čeka slučaj 780/26" in d.result.text() and d.list.count() == 0
+        assert db.conn.execute("SELECT COUNT(*) FROM lab_orders WHERE lab=?", (CB.LAB,)).fetchone()[0] == 1
+    finally:
+        d.deleteLater()
