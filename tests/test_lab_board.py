@@ -217,8 +217,12 @@ def test_both_laboratories_get_the_menu_and_can_switch(lab, boards, who):
     w = boards(db, u[who], standalone=(who != "admin"))
     box = w.scope_box
     assert w.a_scope.isVisible()
-    assert [box.itemText(i) for i in range(box.count())] == ["Imunolab", "Histolab", "Obe laboratorije"]
-    assert box.currentData() == "both" and w.scope == "both"
+    # cytology bench (3 Dec 2026): the administrator has it as well, and „Sve laboratorije” for all three
+    together = "both" if who == "oba" else L.ALL
+    assert [box.itemText(i) for i in range(box.count())] == (
+        ["Imunolab", "Histolab", "Obe laboratorije"] if who == "oba" else
+        ["Imunolab", "Histolab", "Citologija", "Sve laboratorije"])
+    assert box.currentData() == together and w.scope == together
     assert set(_ids(w, "ordered")) == {ihc, histo_view}
     # with both laboratories shown every card says which laboratory it is for
     tags = {c.order["id"]: c.findChild(QLabel, "labTag") for c in w.columns["ordered"].cards}
@@ -232,7 +236,7 @@ def test_both_laboratories_get_the_menu_and_can_switch(lab, boards, who):
     box.setCurrentIndex(box.findData("imuno"))
     box.activated.emit(box.currentIndex())
     assert _ids(w, "ordered") == [ihc]
-    box.setCurrentIndex(box.findData("both"))
+    box.setCurrentIndex(box.findData(together))
     box.activated.emit(box.currentIndex())
     assert set(_ids(w, "ordered")) == {ihc, histo_view}
 
@@ -1458,7 +1462,7 @@ def test_account_dialog_asks_the_laboratory_only_of_a_technician(lab, qapp):
     d.role.setCurrentIndex(d.role.findData("technician"))
     assert not d.lab.isHidden() and not d.lab_label.isHidden()
     assert d.title.text() == ""                                           # a technician is not „dr” by default
-    assert [d.lab.itemData(i) for i in range(d.lab.count())] == ["imuno", "histo", "both"]
+    assert [d.lab.itemData(i) for i in range(d.lab.count())] == ["imuno", "histo", "both", "cyto"]
     d.role.setCurrentIndex(d.role.findData("resident"))
     assert d.lab.isHidden() and d.title.text() == "dr"
     e = UserEditDialog(db.users, u["his"])                                # an existing technician
@@ -1535,7 +1539,7 @@ def test_administrator_opens_the_board_from_the_reporting_window(lab, main_windo
     assert len(boards_) == 1
     board = boards_[0]
     assert board.standalone is False and board.isVisible() and board.user.username == "admin"
-    assert board.scope == "both" and _ids(board, "ordered") == [oid]
+    assert board.scope == L.ALL and _ids(board, "ordered") == [oid]       # cytology bench: the admin sees all three
     w.show_lab_board()                                                    # the same board again
     assert w.findChildren(LabWindow) == [board]
     S.close_window(w)

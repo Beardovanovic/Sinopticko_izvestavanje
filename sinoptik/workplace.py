@@ -27,6 +27,7 @@ GROSSING, MAKROSKOP, PATHOLOGIST, LAB, STORAGE, STRONG, SCANNER = (
     "grossing", "makroskop", "pathologist", "lab", "storage", "strong", "scanner")
 EXTERNAL = "external"         # Spoljašnji materijal: material from outside the Institute (external.py)
 IMAGING = "imaging"           # Centar za imidžing dijagnostiku: the radiologist (imaging.py)
+NUCLEAR = "nuclear"           # Nuklearna medicina: thyroid ultrasound with EU-TIRADS / ACR TI-RADS (thyroid.py)
 ROLES = {
     GROSSING: "Makroskopija (sto za uzorkovanje)",
     MAKROSKOP: "Makroskop (tabla laboratorije i nalepnice)",
@@ -37,6 +38,7 @@ ROLES = {
     SCANNER: "Skener (narudžbenice za nerazvrstane preparate)",
     EXTERNAL: "Spoljašnji materijal (prijem materijala iz drugih ustanova)",
     IMAGING: "Imidžing (Centar za imidžing dijagnostiku)",
+    NUCLEAR: "Nuklearna medicina (ultrazvuk štitaste žlezde)",
 }
 ROLE_HINTS = {
     GROSSING: "Diktiranje, fotografije, makroskopski opis, nalepnice i kod slučaja. Ovde je deljeni folder "
@@ -57,6 +59,8 @@ ROLE_HINTS = {
               "Histolabu”. Radi tehničar.",
     IMAGING: "Računar radiologa: BI-RADS izveštaji centra (jedan izveštaj za jednu dojku) sa šemom dojke. Ovde se "
              "prijavljuje samo radiolog.",
+    NUCLEAR: "Računar nuklearne medicine: ultrazvuk štitaste žlezde sa EU-TIRADS i ACR TI-RADS, šema štitaste žlezde "
+             "i vrata. Rade specijalista (piše i potpisuje) i specijalizant (piše nacrt, ne štampa).",
 }
 NO_ROLE_LABEL = "— bez uloge (sve kao do sada) —"
 
@@ -83,6 +87,7 @@ ROLE_OPTIONS: dict[str, frozenset[str]] = {
     SCANNER: frozenset({"scanner_board", "slides", "indexing", "lab_hitno"}),   # Hitno part B: pathologists mark cards
     EXTERNAL: frozenset({"external_material"}),
     IMAGING: frozenset({"imaging", "imaging_pathology"}),
+    NUCLEAR: frozenset({"nuclear", "nm_print", "nm_order"}),
 }
 NOWHERE: frozenset[str] = frozenset()      # options no workplace role offers (only a PC without a role)
 
@@ -97,6 +102,7 @@ _WORKS_HERE = {
     SCANNER: {"technician", "pathologist", "resident"},
     EXTERNAL: {"technician"},
     IMAGING: {"radiologist"},
+    NUCLEAR: {"nuclear", "resident"},
 }
 
 ONLINE_SECONDS = 180          # a PC that wrote its row within this time counts as running
@@ -257,7 +263,8 @@ def refusal(user) -> str | None:
     role = current_role()
     if role is None or user is None or _admin(user):
         return None
-    if user.role in _WORKS_HERE[role] or user.role not in ("pathologist", "resident", "technician", "radiologist"):
+    if user.role in _WORKS_HERE[role] or user.role not in ("pathologist", "resident", "technician", "radiologist",
+                                                                    "nuclear"):
         return None
     where = ", ".join(ROLES[r].split(" (")[0] for r, levels in _WORKS_HERE.items() if user.role in levels)
     return (f"Ovaj računar ({storage.hostname()}) je radno mesto „{ROLES[role]}” i za vaš nivo naloga ovde nema "
@@ -278,6 +285,14 @@ def opens_scanner_board(user) -> bool:
 def opens_external(user) -> bool:
     """A technician on the Spoljašnji materijal PC opens straight into its reception window."""
     return current_role() == EXTERNAL and user is not None and user.can("external") and not _admin(user)
+
+
+def opens_nuclear(user) -> bool:
+    """The Nuklearna medicina window is the whole program of its doctor (level „nuclear”), and of a resident signed in
+    on a PC whose role is Nuklearna medicina (NM-2)."""
+    if user is None or _admin(user):
+        return False
+    return user.role == "nuclear" or (current_role() == NUCLEAR and user.role == "resident")
 
 
 def opens_grossing(user) -> bool:

@@ -398,7 +398,8 @@ def _remember_place(win) -> dict | None:
             place.update(meta=name, cursor=_cursor_of(fw))
             return place
     if form is not None and form.isAncestorOf(fw):
-        for key, w in getattr(form, "widgets", {}).items():
+        boxes = [(w.key, w) for w in getattr(form, "part_widgets", [])]     # a range: the further numbers' boxes
+        for key, w in [*getattr(form, "widgets", {}).items(), *boxes]:
             if w is fw or w.isAncestorOf(fw):
                 fields = _editables(w)
                 place.update(item=key, index=fields.index(fw) if fw in fields else 0, cursor=_cursor_of(fw))
@@ -413,7 +414,7 @@ def _restore_place(win, place: dict | None) -> None:
     if place.get("meta"):
         target = getattr(win, place["meta"], None)
     elif place.get("item") is not None and getattr(win, "form", None) is not None:
-        w = win.form.widgets.get(place["item"])
+        w = win.form.widget_for(place["item"])
         fields = _editables(w) if w is not None else []
         if fields:
             target = fields[min(place["index"], len(fields) - 1)]

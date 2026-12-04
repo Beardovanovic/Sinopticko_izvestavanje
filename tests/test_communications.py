@@ -50,7 +50,7 @@ def _ago(minutes: int) -> str:
 # ---------------------------------------------------------------- the core (no Qt)
 def test_tables_exist_without_a_new_schema_number(env):
     db, _ = env
-    assert db.conn.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION == 21
+    assert db.conn.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION == 22
     tables = {r[0] for r in db.conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
     assert {"case_communications", "case_comm_flags"} <= tables
     triggers = {r[0] for r in db.conn.execute("SELECT name FROM sqlite_master WHERE type='trigger'")}

@@ -10,7 +10,7 @@ nuklearna-medicina/ulazi.md, section 5 (B1), with the coordinator's decisions of
   heme_lymphoid_bx_res) (Bojan, card 9);
 - a breast FNA -> no restriction yet; it goes to the Yokohama breast cytology template once that template is on main
   (Bojan, card 10);
-- Nuklearna medicina (source 'nm', later parts) -> only the Bethesda thyroid cytology template (cy_thyroid).
+- Nuklearna medicina (source 'nm', thyroid_orders.py, NM-3) -> only the Bethesda thyroid cytology template (cy_thyroid).
 
 One order answers one case; one case (also a range case) may answer several orders: its protocol must then be allowed
 by every one of them. A link is made at the laboratory's reception (the PH number typed there; the case may not
@@ -104,7 +104,10 @@ def _order(conn, source: str, order_id: int) -> dict | None:
     if source == IMG:
         from .imaging_orders import OrderStore
         return OrderStore(conn).get(order_id)
-    return None                            # Nuklearna medicina orders come with part NM-3
+    if source == NM:
+        from .thyroid_orders import NmOrderStore
+        return NmOrderStore(conn).get(order_id)
+    return None
 
 
 def allowed_for_order(source: str, order: dict | None) -> frozenset | None:
@@ -306,8 +309,9 @@ def resolve(conn, case_id: int, case_number: str | None) -> int:
 
 
 def _order_log(conn, source: str, order_id: int, user, action: str, reason: str) -> None:
-    if source == IMG:
-        conn.execute("INSERT INTO imaging_order_log (order_id, at, user, action, reason) VALUES (?,?,?,?,?)",
+    table = {IMG: "imaging_order_log", NM: "nm_order_log"}.get(source)
+    if table:
+        conn.execute(f"INSERT INTO {table} (order_id, at, user, action, reason) VALUES (?,?,?,?,?)",
                      (order_id, _now(), _who(user), action, reason))
 
 

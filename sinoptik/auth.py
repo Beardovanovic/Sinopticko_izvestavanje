@@ -47,10 +47,13 @@ LOCK_MINUTES = 5
 AUTO_LOCK_MINUTES = 15
 
 ROLES = {"admin": "Administrator", "pathologist": "Patolog", "resident": "Lekar na specijalizaciji",
-         "technician": "Laboratorijski tehničar", "radiologist": "Radiolog"}
+         "technician": "Laboratorijski tehničar", "radiologist": "Radiolog",
+         "nuclear": "Lekar nuklearne medicine"}                  # NM-2: Nuklearna medicina (thyroid.py)
 LAB_ROLE = "technician"       # this level opens the laboratory environment instead of the reporting one
 RAD_ROLE = "radiologist"      # this level opens the imaging window (Centar za imidžing dijagnostiku) only
-USER_LABS = {"imuno": "Imunolab", "histo": "Histolab", "both": "Imunolab i Histolab"}
+NM_ROLE = "nuclear"           # this level opens the Nuklearna medicina window (thyroid ultrasound) only
+USER_LABS = {"imuno": "Imunolab", "histo": "Histolab", "both": "Imunolab i Histolab",
+             "cyto": "Citologija"}           # cyto: the cytology bench (3 Dec 2026, cyto_bench.py)
 # Levels that are no longer offered (v0.33). An account that still has one can sign in, sees no cases and
 # changes nothing until the administrator gives it one of the levels above.
 RETIRED_ROLES = {"readonly": "Samo čitanje (ukinuto)"}
@@ -109,6 +112,15 @@ PERMISSIONS = {
     "imaging_view": {"admin", "pathologist", "resident"},
     # B2 (Bojan, 2 Dec 2026): the centre sees the SIGNED pathology report of the cases linked to its own orders
     "imaging_pathology_view": {"admin", "radiologist"},
+    # Nuklearna medicina (thyroid.py, NM-2; Bojan, 2 Dec 2026): specialists and residents work there; a resident writes
+    # drafts but only a specialist (or the administrator) signs, and residents print nothing. A resident has the
+    # window only on a PC whose workplace role is Nuklearna medicina (workplace.ROLE_OPTIONS).
+    "nm_report": {"admin", "nuclear", "resident"},
+    "nm_sign": {"admin", "nuclear"},
+    "nm_reopen": {"admin"},                    # changes a signed thyroid report at any time
+    "nm_reopen_own": {"nuclear"},              # own signature, up to thyroid.REOPEN_DAYS days
+    "nm_print": {"admin", "nuclear"},
+    "nm_order": {"admin", "nuclear"},          # NM-3: the FNA order goes with the smears on paper (no resident)
 }
 PRINT_REFUSED = "Lekar na specijalizaciji ne štampa. Štampa patolog (ili tehničar, administrator)."
 # What each level sees (v0.45): an option of the windows -> the permissions of which any one lets the user use it.
@@ -179,6 +191,10 @@ UI_OPTIONS = {
     "imaging_board": ("imaging_board",),      # Laboratorija ▾ → „Biopsije iz Centra za imidžing…” (Administrator)
     "radiology": ("imaging_view",),           # the tab „Radiologija” of the reporting window (read only)
     "imaging_pathology": ("imaging_pathology_view",),   # B2: „Patologija” under the order in the imaging window
+    "nuclear": ("nm_report",),                # NM-2: the Nuklearna medicina window (thyroid ultrasound, TI-RADS)
+    "nm_print": ("nm_print",),                # its „Štampa ▾”
+    "nm_order": ("nm_order",),                # NM-3: „Uputnica za punkciju (FNA)…” on a nodule card
+    "nuclear_admin": ("nm_reopen",),          # „Nuklearna medicina…” in the reporting window (the Administrator)
 }
 
 
@@ -226,7 +242,7 @@ class User:
     windows_account: str
     active: bool
     must_change: bool
-    lab: str = ""                 # laboratory technician: imuno | histo | both
+    lab: str = ""                 # laboratory technician: imuno | histo | both | cyto
 
     @property
     def display(self) -> str:
@@ -400,7 +416,7 @@ class Users:
         if role != LAB_ROLE:
             return None
         if lab not in USER_LABS:
-            raise AuthError("Izaberite laboratoriju tehničara: Imunolab, Histolab ili obe.")
+            raise AuthError("Izaberite laboratoriju tehničara: Imunolab, Histolab, obe ili Citologija.")
         return lab
 
     def count(self) -> int:

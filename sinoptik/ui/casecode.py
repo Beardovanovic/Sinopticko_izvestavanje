@@ -299,6 +299,13 @@ def gross_sheet_text(window) -> str:
     return "\n".join(gross.gross_lines(window.protocol, window.answers, window.f_case.text()))
 
 
+def gross_sheet_texts(window) -> list[tuple[str, str]]:
+    """(number, text) of every sheet: one for a single number, one per number of a range (v0.82)."""
+    from .. import gross
+    return [(num, "\n".join(lines))
+            for num, lines in gross.gross_sheets(window.protocol, window.answers, window.f_case.text())]
+
+
 def body_rect(dpmm: float) -> QRectF:
     """Where the text of the sheet goes (paper coordinates): inside the 1 cm band, above the footer."""
     e = casecode.EDGE_MM
@@ -350,12 +357,17 @@ def print_gross(device, case_number: str, info: list[tuple[str, str]], text: str
     """The Makroskopski opis sheet: the code at its cell on every page; title, case data and the text flow around
     it, over as many pages as needed; a footer with the case and page. Returns the number of pages.
     with_code=False (v0.44: a user who may not print codes): the same sheet without the code, text over the page."""
-    number = casecode.content(case_number)
+    return print_gross_sheets(device, [(case_number, text)], info, cell, kind, with_code)
+
+
+def print_gross_sheets(device, sheets: list[tuple[str, str]], info: list[tuple[str, str]],
+                       cell: tuple[int, int] | None = None, kind: str = casecode.DEFAULT_KIND,
+                       with_code: bool = True, whole: str = "") -> int:
+    """Several Makroskopski opis sheets in one print job (v0.82: one per number of a range, each with the code of
+    its own number and „Broj slučaja” that number; whole = the range, named beside it). Every sheet starts on a new
+    page and counts its own pages. Returns the number of pages printed."""
     cell = cell or casecode.default_cell(kind)
     d = _dpmm(device)
-    x, y, w, h = casecode.code_rect_mm(cell, number, kind)
-    pad = TEXT_PAD_MM
-    reserved = QRectF((x - pad) * d, (y - pad) * d, (w + 2 * pad) * d, (h + 2 * pad) * d) if with_code else QRectF()
     body = body_rect(d)
     title = QFont("Arial")
     title.setBold(True)
@@ -364,28 +376,40 @@ def print_gross(device, case_number: str, info: list[tuple[str, str]], text: str
     small.setPixelSize(max(1, round(3.5 * d)))
     normal = QFont("Arial")
     normal.setPixelSize(max(1, round(3.9 * d)))          # ~11 pt
-    paras = [("MAKROSKOPSKI OPIS", title)]
-    paras += [(f"{label}: {value}", small) for label, value in info if value]
-    paras.append(("", small))
-    paras += [(ln, normal) for ln in (text or "(Makroskopski opis nije unet.)").split("\n")]
-    pages = flow_lines(paras, body, reserved, device)
+    jobs = []
+    for case_number, text in sheets:
+        number = casecode.content(case_number)
+        x, y, w, h = casecode.code_rect_mm(cell, number, kind)
+        pad = TEXT_PAD_MM
+        reserved = QRectF((x - pad) * d, (y - pad) * d, (w + 2 * pad) * d, (h + 2 * pad) * d) if with_code \
+            else QRectF()
+        shown = case_number + (f" (raspon {whole})" if whole and whole != case_number else "")
+        rows = [(label, shown if label == "Broj slučaja" else value) for label, value in info]
+        paras = [("MAKROSKOPSKI OPIS", title)]
+        paras += [(f"{label}: {value}", small) for label, value in rows if value]
+        paras.append(("", small))
+        paras += [(ln, normal) for ln in (text or "(Makroskopski opis nije unet.)").split("\n")]
+        jobs.append((case_number, number, flow_lines(paras, body, reserved, device)))
+    total = 0
     p = QPainter(device)
     try:
         _paper(p, device)
-        for n, lines in enumerate(pages):
-            if n:
-                device.newPage()
-            if with_code:
-                paint_at_cell(p, d, cell, number, kind)
-            p.setPen(QColor(0, 0, 0))   # paper
-            for layout, line in lines:
-                line.draw(p, QPointF(0, 0))
-            p.setFont(small)
-            p.drawText(QRectF(body.left(), body.bottom() + 2 * d, body.width(), 5 * d),
-                       Qt.AlignRight | Qt.AlignVCenter, f"{case_number} · strana {n + 1}/{len(pages)}")
+        for case_number, number, pages in jobs:
+            for n, lines in enumerate(pages):
+                if total:
+                    device.newPage()
+                total += 1
+                if with_code:
+                    paint_at_cell(p, d, cell, number, kind)
+                p.setPen(QColor(0, 0, 0))   # paper
+                for layout, line in lines:
+                    line.draw(p, QPointF(0, 0))
+                p.setFont(small)
+                p.drawText(QRectF(body.left(), body.bottom() + 2 * d, body.width(), 5 * d),
+                           Qt.AlignRight | Qt.AlignVCenter, f"{case_number} · strana {n + 1}/{len(pages)}")
     finally:
         p.end()
-    return len(pages)
+    return total
 
 
 # ---------------------------------------------------------------- kind and position on A4 (Podešavanja)
@@ -609,8 +633,8 @@ def print_gross_dialog(window) -> None:
     case_number = window.f_case.text().strip()
     if not _number_or_warn(window, case_number):
         return
-    text = gross_sheet_text(window)
-    if not text.strip():
+    sheets = gross_sheet_texts(window)
+    if not any(text.strip() for _num, text in sheets):
         if QMessageBox.question(window, "Makroskopski opis",
                                 "Makroskopski opis ovog slučaja još nije unet. Štampati list samo sa kodom?") \
                 != QMessageBox.Yes:
@@ -623,8 +647,13 @@ def print_gross_dialog(window) -> None:
             ("Odštampano", datetime.now().strftime("%d.%m.%Y. %H:%M"))]
     kind, cell = shared_layout(window.db)
     # v0.44: the code only for the technician and the administrator; the others get the sheet without it
-    print_gross(printer, case_number, info, text, cell, kind, with_code=may_print_labels(getattr(window, "user", None)))
-    window.statusBar().showMessage(f"Makroskopski opis {case_number} je poslat na štampu.", 5000)
+    with_code = may_print_labels(getattr(window, "user", None))
+    if len(sheets) == 1:
+        print_gross(printer, case_number, info, sheets[0][1], cell, kind, with_code=with_code)
+    else:                                   # a range: one sheet per number, each with its own code
+        print_gross_sheets(printer, sheets, info, cell, kind, with_code=with_code, whole=case_number)
+    more = f" ({len(sheets)} lista, po jedan za svaki broj)" if len(sheets) > 1 else ""
+    window.statusBar().showMessage(f"Makroskopski opis {case_number} je poslat na štampu{more}.", 5000)
 
 
 # ---------------------------------------------------------------- scanner

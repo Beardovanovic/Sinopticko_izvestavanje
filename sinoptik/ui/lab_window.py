@@ -29,6 +29,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QApplication, QCheckBox, QComb
                                QTimeEdit, QToolBar, QToolButton, QVBoxLayout, QWidget)
 
 from .. import __version__
+from .. import cyto_bench as CB
 from .. import hitno as H
 from .. import lab as L
 from .. import storage
@@ -104,11 +105,12 @@ class OrderCard(QFrame):
             top.addWidget(hitno_ui.badge())
         external = order.get("external")             # Spoljašnji materijal: material from another institution
         head = order.get("pathologist") or ((external or {}).get("sender") or "Spoljašnji materijal"
-                                            if order["kind"] == "external" else "patolog nije upisan")
+                                            if order["kind"] == "external" else "Citološki uzorak"
+                                            if order["kind"] == CB.ORDER_KIND else "patolog nije upisan")
         top.addWidget(QLabel(f"<b>{esc(head)}</b>"), 1)
         tag = QLabel(L.LABS.get(order["lab"], order["lab"]))      # shown when the board shows both laboratories
         tag.setObjectName("labTag")
-        tag.setVisible(board.scope == "both")
+        tag.setVisible(board.scope not in L.LABS)
         top.addWidget(tag)
         lay.addLayout(top)
 
@@ -120,8 +122,10 @@ class OrderCard(QFrame):
         if order.get("organ"):
             row.addWidget(QLabel(esc(order["organ"])))
         row.addStretch(1)
+        if order.get("num"):                         # a range case: the number the block is from (schema 22)
+            row.addWidget(QLabel(f"Broj: <b>{esc(order['num'])}</b>"))
         if order.get("block") and not external:     # external: the marks are on their own line below
-            row.addWidget(QLabel(f"Kalup: <b>{esc(order['block'])}</b>"))
+            row.addWidget(QLabel(f"{CB.block_word(order.get('lab'))}: <b>{esc(order['block'])}</b>"))
         lay.addLayout(row)
         patient = QLabel(f"ID pacijenta: <b>{esc(order['patient_id'])}</b>" if order.get("patient_id")
                          else "ID pacijenta nije upisan")
@@ -167,7 +171,8 @@ class OrderCard(QFrame):
             out.setWordWrap(True)
             lay.addWidget(out)
         printed = " · odštampano" if order.get("printed_at") else ""
-        lay.addWidget(QLabel(f"Naručeno: {L.fmt_dt(order.get('ordered_at'))}{printed}"))
+        came = "Primljeno" if order["kind"] == CB.ORDER_KIND else "Naručeno"       # the cytology bench receives
+        lay.addWidget(QLabel(f"{came}: {L.fmt_dt(order.get('ordered_at'))}{printed}"))
         if sendout:
             if order.get("sent_on"):
                 lay.addWidget(QLabel(f"Poslato: <b>{L.fmt_date(order['sent_on'])}</b> · "
@@ -371,7 +376,8 @@ class Column(QWidget):
         self.cards = cards
         self.note.setText(more if orders else (empty or self.empty))
         self.note.setVisible(not orders or bool(more))
-        self.head.setText(f"{self.title}{suffix} ({len(orders) if total is None else total})")
+        title = CB.COLUMN_TITLES.get(self.key, self.title) if board.scope == CB.LAB else self.title
+        self.head.setText(f"{title}{suffix} ({len(orders) if total is None else total})")
 
 
 class EtaDialog(QDialog):
@@ -385,7 +391,7 @@ class EtaDialog(QDialog):
         today = date.today()
         lay = QVBoxLayout(self)
         lay.addWidget(QLabel(f"<b>{esc(order['case_number'])}</b> · {esc(L.analysis_text(order, antibodies=False))}"
-                             + (f" · kalup {esc(order['block'])}" if order.get("block") else "")))
+                             + (f" · {L.place_text(order, esc)}" if L.place_text(order) else "")))
         self.ihc = order["kind"] == "antibodies"
         if self.ihc:
             form = QFormLayout()
@@ -458,7 +464,7 @@ class EtaDialog(QDialog):
 def _sendout_head(order: dict) -> str:
     """The send-out a dialog is about, in one line."""
     return (f"<b>{esc(order['case_number'])}</b> · {esc(L.analysis_text(order))}"
-            + (f" · kalup {esc(order['block'])}" if order.get("block") else "")
+            + (f" · {L.place_text(order, esc)}" if L.place_text(order) else "")
             + f" · šalje se: {esc(L.MATERIAL.get(order.get('material') or '', '?'))}")
 
 
@@ -587,7 +593,7 @@ class SendoutListsDialog(PlainDialog):
         self.setWindowTitle("Spoljne laboratorije")
         self.resize(720, 440)
         lay = QVBoxLayout(self)
-        labs = L.user_labs(user)
+        labs = tuple(k for k in L.user_labs(user) if k in L.BOTH)     # the cytology bench sends nothing out
         top = QHBoxLayout()
         self.lab = QComboBox()
         for k in labs:
@@ -677,7 +683,7 @@ class StainerDialog(QDialog):
         self.order = order
         lay = QVBoxLayout(self)
         lay.addWidget(QLabel(f"<b>{esc(order['case_number'])}</b> · {esc(L.analysis_text(order, antibodies=False))}"
-                             + (f" · kalup {esc(order['block'])}" if order.get("block") else "")))
+                             + (f" · {L.place_text(order, esc)}" if L.place_text(order) else "")))
         # the active stainers, and the one already written down even if it was taken off the list meanwhile
         choices = [(d["id"], d["name"] + (f" ({d['model']})" if d.get("model") else "")) for d in stainers]
         have = {i for i, _ in choices}
@@ -745,7 +751,7 @@ class StainingDialog(QDialog):
         self.area_boxes: dict[int, QComboBox] = {}     # Potrošnja antitela: 1/3 · 2/3 · cela pločica
         lay = QVBoxLayout(self)
         lay.addWidget(QLabel(f"<b>{esc(order['case_number'])}</b>"
-                             + (f" · kalup {esc(order['block'])}" if order.get("block") else "")))
+                             + (f" · {L.place_text(order, esc)}" if L.place_text(order) else "")))
         self.all = QCheckBox("Sva antitela")
         lay.addWidget(self.all)
         inner = QWidget()
@@ -1614,6 +1620,48 @@ class ImportAntibodiesDialog(PlainDialog):
         self.ok.setEnabled(bool(add or change))
 
 
+class CytoReceiptDialog(QDialog):
+    """„Prijem citološkog uzorka”: PH broj, odakle, šta i koliko razmaza – the card goes to „Primljeno”."""
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setWindowTitle("Prijem citološkog uzorka")
+        f = QFormLayout(self)
+        self.number = QLineEdit(placeholderText="npr. 1234/26")
+        self.patient = QLineEdit(placeholderText="ID pacijenta u bolnici (nije obavezno)")
+        self.source = QComboBox()
+        for k, v in CB.SOURCES.items():
+            self.source.addItem(v, k)
+        self.material = QComboBox()
+        for k, v in CB.MATERIALS.items():
+            self.material.addItem(v, k)
+        self.smears = QSpinBox()
+        self.smears.setRange(0, CB.MAX_SMEARS)
+        self.smears.setValue(1)
+        self.order_ref = QLineEdit(placeholderText="npr. NM-12/26 (nije obavezno)")
+        self.note = QLineEdit(placeholderText="nije obavezno")
+        for w in (self.order_ref, self.note):
+            w.setMaxLength(CB.MAX_TEXT)
+        self.patient.setMaxLength(CB.MAX_PATIENT_ID)
+        f.addRow("PH broj", self.number)
+        f.addRow("ID pacijenta", self.patient)
+        f.addRow("Odakle", self.source)
+        f.addRow("Materijal", self.material)
+        f.addRow("Broj razmaza", self.smears)
+        f.addRow("Broj uputnice", self.order_ref)
+        f.addRow("Napomena", self.note)
+        bb = QDialogButtonBox(QDialogButtonBox.Cancel)
+        bb.addButton("Primljeno", QDialogButtonBox.AcceptRole)
+        bb.accepted.connect(self.accept)
+        bb.rejected.connect(self.reject)
+        f.addRow(bb)
+
+    def values(self) -> dict:
+        return {"number": self.number.text(), "patient_id": self.patient.text(),
+                "source": self.source.currentData(), "material": self.material.currentData(),
+                "smears": self.smears.value(), "order_ref": self.order_ref.text(), "note": self.note.text()}
+
+
 class LabWindow(QMainWindow):
     """The board. standalone=True: the program was opened by a laboratory technician (the only window);
     False: the administrator opened the board from the reporting window."""
@@ -1699,6 +1747,13 @@ class LabWindow(QMainWindow):
         self.a_biopsies = act("Prijem biopsija…", self.show_biopsy_receipt,
                               tip="Biopsije i citologija iz Centra za imidžing dijagnostiku: skenirajte kod pacijenta, "
                                   "potvrdite prijem svojom lozinkom")
+        self.a_nm = act("Prijem razmaza NM…", self.show_nm_receipt,
+                        tip="Razmazi po uputnici Nuklearne medicine (NM-…): skenirajte kod pacijenta, upišite broj "
+                            "slučaja (PH) i potvrdite prijem svojom lozinkom; kartica ide u „Primljeno” na tabli "
+                            "Citologije")
+        self.a_cyto = act("Prijem citološkog uzorka…", self.show_cyto_receipt,
+                          tip="Citološki uzorci bez uputnice Nuklearne medicine (drugo odeljenje, Centar za imidžing "
+                              "dijagnostiku): kartica ide u „Primljeno” na tabli Citologije")
         self.a_refresh = act("Osveži", lambda: self.reload(force=True), "F5")
         spacer = QWidget()
         spacer.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
@@ -1781,10 +1836,11 @@ class LabWindow(QMainWindow):
         self.scope_box.clear()
         for k in labs:
             self.scope_box.addItem(L.LABS[k], k)
+        together = "both" if set(labs) == set(L.BOTH) else L.ALL      # cyto bench: the administrator sees all three
         if len(labs) > 1:
-            self.scope_box.addItem("Obe laboratorije", "both")
+            self.scope_box.addItem("Obe laboratorije" if together == "both" else "Sve laboratorije", together)
         if len(labs) > 1 and self.scope not in labs:
-            self.scope = "both"
+            self.scope = together
         elif len(labs) == 1:
             self.scope = labs[0]
         self.scope_box.setCurrentIndex(max(0, self.scope_box.findData(self.scope)))
@@ -1795,11 +1851,13 @@ class LabWindow(QMainWindow):
         catalog = user is None or user.can("lab_catalog")
         self.a_services.setVisible(catalog)
         self.a_antibodies.setVisible(catalog and "imuno" in labs)
-        self.a_sendouts.setVisible(catalog and bool(labs))
+        self.a_sendouts.setVisible(catalog and any(k in L.BOTH for k in labs))
         self.a_devices.setVisible(ui_visible(user, "lab_devices") and bool(labs))
         self.a_paper.setVisible(ui_visible(user, "lab_paper_order") and bool(labs))
         self.a_usage.setVisible(ui_visible(user, "lab_usage") and "imuno" in labs)
         self.a_biopsies.setVisible(ui_visible(user, "imaging_receive"))
+        self.a_cyto.setVisible(CB.LAB in labs and (user is None or user.can("lab_work")))
+        self.a_nm.setVisible(self.a_cyto.isVisible())        # NM-3: only the cytology bench receives NM smears
         if user is not None:
             self.user_btn.setText(f"{user.display} · {user.level_label} ▾")
         self.a_gross.setVisible(self.standalone and user is not None and ui_visible(user, "lab_grossing"))
@@ -1818,6 +1876,40 @@ class LabWindow(QMainWindow):
         if getattr(self, "duty_counter", None) is not None:
             self.duty_counter.refresh()
 
+    def show_cyto_receipt(self):
+        """„Prijem citološkog uzorka…”: a sample for the cytology bench (cyto_bench.py)."""
+        if not self.can_act:
+            return
+        d = CytoReceiptDialog(self)
+        while d.exec():
+            ok, oid = guarded(self, "Citologija", self._cyto_receive, d.values())
+            if ok:
+                if self.scope not in (CB.LAB, L.ALL) and CB.LAB in L.user_labs(self.user):
+                    self.scope = CB.LAB                  # the technician sees the card where it went
+                    self.scope_box.setCurrentIndex(max(0, self.scope_box.findData(self.scope)))
+                    self._title()
+                self.reload(force=True)
+                self.statusBar().showMessage(f"Citološki uzorak {d.values()['number']} je primljen.", REFRESH_MS)
+                return
+
+    def show_nm_receipt(self):
+        """NM-3 „Prijem razmaza NM…”: the smears of an FNA order of Nuklearna medicina (ui/thyroid_orders.py)."""
+        if not self.can_act:
+            return
+        from .thyroid_orders import show_receive
+        if show_receive(self, self.db, self.user):
+            if self.scope not in (CB.LAB, L.ALL) and CB.LAB in L.user_labs(self.user):
+                self.scope = CB.LAB                      # the technician sees the cards where they went
+                self.scope_box.setCurrentIndex(max(0, self.scope_box.findData(self.scope)))
+                self._title()
+            self.reload(force=True)
+
+    def _cyto_receive(self, v: dict) -> int:
+        try:
+            return CB.receive(self.db.conn, self.user, **v)
+        except CB.CytoError as e:
+            raise L.LabError(str(e)) from None
+
     def show_biopsy_receipt(self):
         """„Prijem biopsija…”: samples from the Centar za imidžing dijagnostiku (ui/imaging_orders.py)."""
         if not self.can_act:
@@ -1830,7 +1922,7 @@ class LabWindow(QMainWindow):
                             + (f" ({L.LABS[self.scope]})" if self.scope in L.LABS else ""))
 
     def _scope_picked(self, _i=None):
-        self.scope = self.scope_box.currentData() or "both"
+        self.scope = self.scope_box.currentData() or L.ALL
         self._title()
         self.reload(force=True)
 
@@ -2145,7 +2237,7 @@ class LabWindow(QMainWindow):
 
     def _shows_imuno(self) -> bool:
         """The board shows the Imunolab, whose reagents the line „Reagensi: …” is about."""
-        return self.scope in ("imuno", "both") and "imuno" in L.user_labs(self.user)
+        return self.scope in ("imuno", "both", L.ALL) and "imuno" in L.user_labs(self.user)
 
     def show_antibodies(self, alerts_only: bool = False):
         """„Antitela…”; alerts_only: opened from the line „Reagensi: …”, with only what needs a look."""
