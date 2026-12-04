@@ -8,7 +8,9 @@ the laboratory technician in the grossing mode gets none.
 
     ihc         Čeka imunohistohemiju        an open IHC order of the case (also after signing, e.g. for an addendum)
     old_drafts  Nacrti stariji od N dana     unsigned, created more than N days ago; N per user (default 7)
-    hitno       Hitno                        an open laboratory order of the case marked Hitno (hitno.py)
+    hitno       Hitno                        an open laboratory order of the case marked Hitno (hitno.py), or an open
+                                             scanner order marked Hitno whose slide label reads as one of the case's
+                                             PH numbers (scanner_hitno_pairs)
     sendout     Čeka spoljašnju konsultaciju an open send-out order (material sent to a laboratory outside)
     held        Na čekanju                   an open hold (below)
     mine        Moji slučajevi               unsigned cases assigned to me, or entered by me and not assigned yet
@@ -47,7 +49,8 @@ BUILTINS = {
 TIPS = {
     "ihc": "Slučajevi sa otvorenom narudžbenicom za imunohistohemiju (predlog, naručeno ili u radu).",
     "old_drafts": "Nepotpisani slučajevi uneti pre više od zadatog broja dana (broj dana menjate u meniju ⋯).",
-    "hitno": "Slučajevi sa otvorenom narudžbenicom laboratoriji označenom kao Hitno.",
+    "hitno": "Slučajevi sa otvorenom narudžbenicom laboratoriji označenom kao Hitno, ili sa hitnom narudžbenicom za "
+             "skener čija nalepnica preparata glasi na broj slučaja.",
     "sendout": "Slučajevi čiji je materijal poslat u spoljnu laboratoriju, a rezultat još nije stigao.",
     "held": "Slučajevi stavljeni „Na čekanju” (razlog se vidi u listi i na slučaju).",
     "mine": "Nepotpisani slučajevi dodeljeni vama (lekaru na specijalizaciji: koje ste pripremili ili uneli).",
@@ -183,7 +186,13 @@ def condition(key: str, db, user) -> tuple[str, list]:
         return (f"c.id IN (SELECT case_id FROM lab_orders WHERE kind = 'antibodies' AND {_OPEN_ORDER}"
                 " AND case_id IS NOT NULL)"), []
     if key == "hitno":
-        return f"c.id IN (SELECT case_id FROM lab_orders WHERE hitno = 1 AND {_OPEN_ORDER} AND case_id IS NOT NULL)", []
+        sql = f"c.id IN (SELECT case_id FROM lab_orders WHERE hitno = 1 AND {_OPEN_ORDER} AND case_id IS NOT NULL)"
+        pairs = scanner_hitno_pairs(db.conn)
+        if not pairs:
+            return sql, []
+        nums = " OR ".join(["(year = ? AND num = ?)"] * len(pairs))
+        return (f"({sql} OR c.id IN (SELECT case_id FROM case_nums WHERE {nums}))",
+                [v for pair in pairs for v in pair])
     if key == "sendout":
         return (f"c.id IN (SELECT case_id FROM lab_orders WHERE kind = 'sendout' AND {_OPEN_ORDER}"
                 " AND case_id IS NOT NULL)"), []
@@ -200,6 +209,34 @@ def condition(key: str, db, user) -> tuple[str, list]:
         return ("(c.status <> 'final' AND (c.assigned_to = ? OR (c.assigned_to IS NULL AND c.created_by = ?)))",
                 [user.username] * 2)
     raise WorklistError(f"Nepoznata radna lista: {key}")
+
+
+def scanner_hitno_pairs(conn) -> list[tuple[int, int]]:
+    """(year, number) of every PH number an open urgent scanner order points to. An open order (scanner_orders.py)
+    is a slide whose label the reading could not file, so its number is not known for sure: the order stores what
+    each engine read (readings {"a", "b", "c"}). Bojan, 4 Dec 2026: slides carry the protocol number of their
+    cassettes from grossing – so every number read on the label counts (when the readings disagree, the order shows
+    on each candidate case: better than missing an urgent slide). An order nobody could read matches no case."""
+    from . import casenum
+    try:
+        found = conn.execute("SELECT readings, case_number FROM scanner_orders WHERE state = 'open' AND hitno = 1"
+                             ).fetchall()
+    except storage.Errors:                  # the table is made on first use of the Skener board
+        return []
+    out: set[tuple[int, int]] = set()
+    for readings, number in found:
+        try:
+            texts = list((json.loads(readings or "{}") or {}).values())
+        except (TypeError, ValueError, AttributeError):
+            texts = []
+        for text in [*texts, number]:
+            if not isinstance(text, str) or not text.strip():
+                continue
+            k = casenum.parse(casenum.tidy(text, ocr=True))
+            if k is None or k.last < k.first or k.last - k.first + 1 > casenum.MAX_RANGE:
+                continue
+            out.update((k.year, n) for n in k.numbers())
+    return sorted(out)
 
 
 def _own(db, user) -> tuple[str, list]:

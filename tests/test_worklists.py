@@ -497,3 +497,53 @@ def test_hold_from_another_pc_shows_on_the_open_case(window, env, protocols):
     w.show()
     live_ui.on_changed(w, {live.CASES})
     assert not w.hold_badge.isHidden() and "čeka konsultaciju" in w.hold_badge.text()
+
+
+def _scanner_order(db, folder, readings, hitno=1, state="open", number=None):
+    import json
+    from sinoptik import scanner_orders as SO
+    SO.ensure(db.conn)
+    db.conn.execute("INSERT INTO scanner_orders (folder, created_at, reason, readings, state, hitno, case_number)"
+                    " VALUES (?,?,?,?,?,?,?)", (folder, "2026-12-04T10:00:00Z", SO.DISAGREE, json.dumps(readings),
+                                                state, hitno, number))
+    db.conn.commit()
+
+
+def test_hitno_counts_urgent_scanner_orders_by_the_label_reading(env, protocols):
+    """Bojan, 4 Dec 2026: slides carry the protocol number of their cassettes, so an urgent scanner order belongs to
+    the case whose number its label reads as."""
+    db, u = env
+    one = _case(db, protocols, "1234/26", user=u["pat"])
+    rng = _case(db, protocols, "110-114/26", user=u["pat"])
+    a = _case(db, protocols, "300/26", user=u["pat"])
+    b = _case(db, protocols, "301/26", user=u["pat"])
+    _case(db, protocols, "500/26", user=u["pat"])
+    _case(db, protocols, "600/26", user=u["pat"])
+    assert W.scanner_hitno_pairs(db.conn) == []                     # no scanner table yet: nothing, no error
+    _scanner_order(db, "1:s1", {"a": "1234 _ 26", "b": None, "c": None})          # OCR spelling, tidied
+    _scanner_order(db, "1:s2", {"a": None, "b": "112/26", "c": None})             # a number inside a range
+    _scanner_order(db, "1:s3", {"a": "300/26", "b": "301/26", "c": None})         # readings disagree: both
+    _scanner_order(db, "1:s4", {"a": "500/26", "b": None, "c": None}, hitno=0)    # not urgent
+    _scanner_order(db, "1:s5", {"a": "600/26", "b": None, "c": None}, state="done", number="600/26")   # finished
+    _scanner_order(db, "1:s6", {"a": None, "b": None, "c": None})                 # nobody read it: no case
+    _scanner_order(db, "1:s7", {"a": "nečitko", "b": "99999999/26", "c": None})   # no PH number in it
+    assert (2026, 112) in W.scanner_hitno_pairs(db.conn)
+    assert _numbers(W.rows(db, u["pat"], {"base": "hitno"})) == ["110-114/26", "1234/26", "300/26", "301/26"]
+    assert W.counts(db, u["pat"])["hitno"] == 4
+    assert W.counts(db, u["pat2"])["hitno"] == 0                    # still only the user's own cases
+    lab = _case(db, protocols, "700/26", user=u["pat"])
+    _order(db, lab, kind="levels", hitno=1)                         # together with the lab's urgent orders
+    assert W.counts(db, u["pat"])["hitno"] == 5
+    assert one and rng and a and b
+
+
+def test_scanner_change_refreshes_counts(window, env, protocols):
+    db, u = env
+    _case(db, protocols, "800/26", user=u["pat"])
+    w = window(db, u["pat"])
+    assert "Hitno (0)" in _items(w)
+    _scanner_order(db, "1:s9", {"a": "800/26", "b": None, "c": None})
+    from sinoptik.ui import live as live_ui
+    w.show()
+    live_ui.on_changed(w, {live.SCANNER})
+    assert "Hitno (1)" in _items(w)
