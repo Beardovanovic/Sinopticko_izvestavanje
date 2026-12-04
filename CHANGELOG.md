@@ -8,6 +8,19 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.87.0 — „Saopšteno”: kome je, kada i kako saopšten nalaz (2026-12-04)
+
+- **„Saopšteno…”** na traci alata i kartica **„Saopšteno (n)”** desno: patolog ili specijalizant upisuje kome je
+  nalaz saopšten (ime i uloga, padajući spisak najčešćih), način (telefon, lično, drugo), vreme, da li je
+  ponovljeno („read-back”) i da li je osoba dobijena. Vrste: hitan, neočekivan, ex tempore, drugo. Zapisi se ne
+  menjaju i ne brišu; svaki upis ide u istoriju izmena. Revizija nalaza se ne menja.
+- Oznaka **„Hitan/neočekivan nalaz”** na slučaju: pri potpisu takvog slučaja bez saopštenja program pita
+  „Upiši saopštenje / Potpiši bez toga / Odustani” (nikad ne blokira). Posle potpisa ex tempore nalaza nudi upis.
+- U pregledu i kopiranom nalazu (ne u bazi) red **„Nalaz saopšten: kome, datum i vreme, način”** – administrator
+  ga uključuje i bira vrste (Podešavanja ▸ Saopštenja nalaza…).
+- Administrator: spisak saopštenja za period i izvoz u Excel.
+- Bez promene šeme baze (nove tabele se prave same).
+
 ## v0.86.1 — Windows provera sme da traje 90 minuta (2026-12-04)
 
 - GitHub Actions (Windows): posao sa testovima, prenosivom verzijom i proverom zip-a sme da traje **90 minuta**
