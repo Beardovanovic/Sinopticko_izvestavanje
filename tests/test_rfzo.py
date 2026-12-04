@@ -112,7 +112,7 @@ def test_histolab_services(lab, protocols):
     _done(db, u["his"], S.order(db, u["pat"], S.LEVELS, case=case, block="A1", levels=3))
     _done(db, u["his"], S.order(db, u["pat"], ("histo", S.BLOCK_VIEW), case=case, block="A1"))
     rows = R.sheet(db.conn, "histolab", db_day(), db_day())
-    assert _codes(rows, "500/26") == {"L025620": 3, "L026534": 3}
+    assert _codes(rows, "500/26") == {"L025620": 3}       # 4b: level slides count through their printed labels
 
 
 def test_ex_tempore_and_external(lab):
@@ -209,9 +209,10 @@ def test_period_and_export(lab, tmp_path):
     R.export_xlsx(db.conn, path, "imunolab", "2026-11-01", db_day())
     from openpyxl import load_workbook
     ws = load_workbook(path).active
-    assert [c.value for c in ws[2]] == list(R.HEADER)
-    assert [ws.cell(r, 2).value for r in (3, 4)] == ["77/26", "700/26"]
-    assert ws.cell(3, 4).value == "L029587" and ws.cell(3, 6).value == 1
+    assert ws.cell(2, 1).value.startswith("Kalupi i pločice")             # 4b: from which day the counts are full
+    assert [c.value for c in ws[3]] == list(R.HEADER)
+    assert [ws.cell(r, 2).value for r in (4, 5)] == ["77/26", "700/26"]
+    assert ws.cell(4, 4).value == "L029587" and ws.cell(4, 6).value == 1
     html = R.sheet_html(db.conn, "imunolab", "2026-11-01", db_day())
     assert "700/26" in html and "L029587" in html
 

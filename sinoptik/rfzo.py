@@ -13,7 +13,14 @@ come from today (the coordinator's design of 2 Dec 2026, all of it editable by t
   - an ex tempore case: L026542 once;
   - Spoljašnji materijal: Revizija L010888, Konsultacija and Drugo mišljenje L026567 with blocks, L026559 with
     slides only; Imunohistohemija nothing (its antibody lines count).
-Blocks and HE slides per block, the organ „Pregled” codes and cytology come in parts 4b and 4c.
+Part 4b (v0.96): blocks and slides are counted from the labels printed in BRPIS (label_prints, written when
+„Štampaj” in the label window succeeds; a reprint of the same label counts once): every cassette L025555
+(Makroskopija; EXT cassettes no code, the ex tempore case has its own), every HE slide L026534 and every special
+stain its code (Histolab; Giemsa, Gomori and Retikulin only once the Administrator gives them one; a slide named after
+an antibody counts through its IHC line). The labels are the only source of HE and stain slides, so the „n nivoa”
+and „nastaviti niz” orders have no code of their own unless the Administrator gives them one. Labels printed before
+4b was installed are not counted; the sheet says from which day the counts are complete.
+The organ „Pregled” codes and cytology come in part 4c.
 
 RFZO workplaces are where the work is done (Makroskopija, Histolab, Imunolab, …), an Administrator's list, not the
 workplace roles of the PCs. Each workplace ticks the codes it uses; a line goes to the workplace of its event when
@@ -55,6 +62,12 @@ EXTERNAL = {"ext:revizija": ("Spoljašnji materijal: Revizija", "L010888"),
             "ext:drugo_misljenje:plocice": ("Spoljašnji materijal: Drugo mišljenje (samo pločice)", "L026559"),
             "ext:ihc": ("Spoljašnji materijal: Imunohistohemija", "")}
 ET_KEY = "et"
+# 4b: printed labels
+BLOCK_KEY, EXT_BLOCK_KEY, HE_KEY = "blk", "blk:ext", "slide:he"
+BLOCK_CODE = "L025555"                # podela biopsijskog materijala i izrada parafinskog kalupa
+STAIN_CODES = {"kongo": "L029660", "ziehl-neelsen": "L029710", "elastika": "L029728", "pas": "L029744",
+               "grocott": "L029751", "alcian": "L029785", "pas-d": "L029785", "perls": "L029793",
+               "masson": "L029827", "vangieson": "L029827"}     # Giemsa, Gomori, Retikulin: the Administrator
 NO_CODE_KINDS = ("reserve", "sendout", "external", "cytology", "antibodies")   # services without a code of their own
 # the starting ticks of each workplace (code prefixes or single codes; the Administrator changes them freely)
 START_TICKS = {
@@ -96,6 +109,18 @@ CREATE TABLE IF NOT EXISTS rfzo_map (                 -- a BRPIS event -> its co
     set_by TEXT,
     set_at TEXT
 );
+CREATE TABLE IF NOT EXISTS label_prints (             -- 4b: every label printed in BRPIS, once
+    number  TEXT NOT NULL,                            -- the PH number on the label (one number of a range)
+    kind    TEXT NOT NULL,                            -- kasetica | plocica (labels.CASSETTE / SLIDE)
+    code    TEXT NOT NULL,                            -- 000001 | EXT1
+    slide   INTEGER NOT NULL DEFAULT 0,               -- slide number of that cassette; 0 = cassette label
+    stain   TEXT NOT NULL DEFAULT '',
+    by_user TEXT,
+    host    TEXT,
+    at      TEXT NOT NULL,                            -- the first print
+    UNIQUE (number, kind, code, slide, stain)
+);
+CREATE INDEX IF NOT EXISTS idx_label_prints_at ON label_prints(at);
 CREATE TABLE IF NOT EXISTS rfzo_entered (             -- „uneto u BIRPIS”
     workplace   TEXT NOT NULL,
     case_number TEXT NOT NULL,
@@ -205,6 +230,37 @@ def set_ticks(conn, user, workplace: str, chosen) -> None:
                          [(workplace, c) for c in sorted(set(chosen)) if c in known])
 
 
+# ---------------------------------------------------------------- printed labels (4b)
+def record_labels(conn, user, labels, host: str | None = None) -> int:
+    """After a successful print: each label once (a reprint changes nothing). Returns how many were new."""
+    from . import labels as LB
+    from .storage import hostname
+    host = host or hostname()
+    now, before = _now(), conn.total_changes
+    with conn:
+        conn.executemany(
+            "INSERT OR IGNORE INTO label_prints (number, kind, code, slide, stain, by_user, host, at)"
+            " VALUES (?,?,?,?,?,?,?,?)",
+            [(lb.case_number, lb.kind, lb.code, lb.slide if lb.kind == LB.SLIDE else 0,
+              (lb.stain or "").strip() if lb.kind == LB.SLIDE else "", user.username if user else None, host, now)
+             for lb in labels])
+    return conn.total_changes - before
+
+
+def labels_since(conn) -> str | None:
+    """The day of the first label recorded on this database (YYYY-MM-DD): counts of blocks and slides are complete
+    from that day on."""
+    r = conn.execute("SELECT MIN(at) FROM label_prints").fetchone()
+    return r[0][:10] if r and r[0] else None
+
+
+def since_text(conn) -> str:
+    day = labels_since(conn)
+    if day is None:
+        return "Kalupi i pločice se broje od prve nalepnice odštampane u BRPIS-u (do sada nijedna)."
+    return f"Kalupi i pločice su potpuni od {_d(day)} (prva nalepnica odštampana u BRPIS-u)."
+
+
 # ---------------------------------------------------------------- the mapping
 def default_for(key: str, kind: str = "plain") -> tuple[str, str]:
     """(code, unit) a BRPIS event has until the Administrator changes it."""
@@ -220,10 +276,13 @@ def default_for(key: str, kind: str = "plain") -> tuple[str, str]:
             return "", "order"
         if "prekalup" in name:
             return RECUT_CODE, "block"
-        if kind == "levels":
-            return HE_CODE, "level"
-        if "nastavitiniz" in name:
-            return HE_CODE, "order"
+        return "", ("level" if kind == "levels" else "order")      # 4b: their slides count through the labels
+    if key == BLOCK_KEY:
+        return BLOCK_CODE, "order"
+    if key == HE_KEY:
+        return HE_CODE, "order"
+    if key.startswith("stain:"):
+        return STAIN_CODES.get(key[6:], ""), "order"
     return "", "order"
 
 
@@ -261,6 +320,19 @@ def event_rows(conn) -> list[dict]:
             continue
         out.append(dict(key=f"svc:{lab}:{_norm(name)}", label=f"{LABS.get(lab, lab)}: {name}", kind=kind,
                         workplace=LAB_WORKPLACE.get(lab, "histolab"), unit_free=kind in ("plain", "levels")))
+    out += [dict(key=BLOCK_KEY, label="Kalup (odštampana nalepnica kasetice)", kind="plain",
+                 workplace="makroskopija", unit_free=False),
+            dict(key=EXT_BLOCK_KEY, label="Ex tempore kalup (EXT)", kind="plain", workplace="makroskopija",
+                 unit_free=False),
+            dict(key=HE_KEY, label="Pločica HE", kind="plain", workplace="histolab", unit_free=False)]
+    from .labels import DEFAULT_STAINS
+    stains = {_norm(s): s for s in DEFAULT_STAINS if s != "HE"}
+    abs_ = {_norm(r[0]) for r in conn.execute("SELECT name FROM lab_antibodies")}
+    for (st,) in conn.execute("SELECT DISTINCT stain FROM label_prints WHERE stain != ''"):
+        if _norm(st) not in abs_ and _norm(st) != "he":
+            stains.setdefault(_norm(st), st)
+    out += [dict(key=f"stain:{k}", label=f"Pločica: {v}", kind="plain", workplace="histolab", unit_free=False)
+            for k, v in sorted(stains.items(), key=lambda kv: kv[1].lower())]
     for (name,) in conn.execute("SELECT name FROM lab_antibodies WHERE active=1 ORDER BY name COLLATE NOCASE"):
         out.append(dict(key=f"ab:{_norm(name)}", label=f"Antitelo: {name}", kind="plain", workplace="imunolab",
                         unit_free=False))
@@ -294,6 +366,7 @@ def events(conn) -> list[dict]:
             continue
         out.append(dict(base, key=f"svc:{lab}:{_norm(service)}", kind=kind, workplace=LAB_WORKPLACE.get(lab, "histolab"),
                         units=dict(order=1, block=blocks_in(block), level=max(1, levels or 1)), what=service))
+    out += _label_events(conn)
     for number, pid, day in conn.execute("SELECT case_number, patient_id, substr(created_at, 1, 10) FROM cases"
                                          " WHERE et_stage IS NOT NULL"):
         out.append(dict(day=day, case_number=number, patient_id=pid or "", key=ET_KEY, kind="plain",
@@ -305,6 +378,36 @@ def events(conn) -> list[dict]:
         out.append(dict(day=day, case_number=number, patient_id=pid or "", key=key, kind="plain",
                         units=dict(order=1, block=1, level=1), workplace="spoljasnji",
                         what=EXTERNAL.get(key, (key, ""))[0]))
+    return out
+
+
+def _patient_ids(conn) -> dict:
+    """PH number (each number of a range too) -> hospital patient ID of its case."""
+    out = {}
+    for year, num, pid in conn.execute("SELECT n.year, n.num, c.patient_id FROM case_nums n JOIN cases c"
+                                       " ON c.id = n.case_id"):
+        out[f"{num}/{year % 100:02d}"] = pid or ""
+    return out
+
+
+def _label_events(conn) -> list[dict]:
+    from . import labels as LB
+    abs_ = {_norm(r[0]) for r in conn.execute("SELECT name FROM lab_antibodies")}
+    pids = None
+    out = []
+    for number, kind, code, stain, day in conn.execute(
+            "SELECT number, kind, code, stain, substr(at, 1, 10) FROM label_prints"):
+        if kind == LB.CASSETTE:
+            key, wp, what = (EXT_BLOCK_KEY if code.upper().startswith("EXT") else BLOCK_KEY), "makroskopija", "Kalup"
+        else:
+            n = _norm(stain)
+            if not n or n in abs_:
+                continue                                  # an antibody: its IHC line counts
+            key, wp, what = (HE_KEY if n == "he" else f"stain:{n}"), "histolab", f"Pločica {stain}"
+        if pids is None:
+            pids = _patient_ids(conn)
+        out.append(dict(day=day, case_number=number, patient_id=pids.get(number, ""), key=key, kind="plain",
+                        units=dict(order=1, block=1, level=1), workplace=wp, what=what))
     return out
 
 
@@ -455,9 +558,10 @@ def export_xlsx(conn, path, workplace: str, date_from: str, date_to: str) -> Non
     ws = wb.active
     ws.title = "RFZO usluge"
     ws.append([f"RFZO usluge – {wp}, {_d(date_from)}" + (f" – {_d(date_to)}" if date_to != date_from else "")])
+    ws.append([since_text(conn)])
     ws["A1"].font = Font(bold=True)
     ws.append(list(HEADER))
-    for cell in ws[2]:
+    for cell in ws[3]:
         cell.font = Font(bold=True)
     for row in flat(sheet(conn, workplace, date_from, date_to)):
         ws.append(list(row))
@@ -480,4 +584,5 @@ def sheet_html(conn, workplace: str, date_from: str, date_to: str) -> str:
     body = "".join("<tr>" + "".join(f"<td>{_esc(str(v))}</td>" for v in row) + "</tr>"
                    for row in flat(sheet(conn, workplace, date_from, date_to)))
     return (f"<h3>RFZO usluge – {_esc(wp)}, {_esc(period)}</h3>"
-            f"<table border='1' cellspacing='0' cellpadding='3'><tr>{head}</tr>{body}</table>")
+            f"<table border='1' cellspacing='0' cellpadding='3'><tr>{head}</tr>{body}</table>"
+            f"<p>{_esc(since_text(conn))}</p>")

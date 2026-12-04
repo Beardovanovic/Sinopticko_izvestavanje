@@ -77,11 +77,16 @@ class SheetDialog(PlainDialog):
         self.fixes = _table(("PH broj", "ID pacijenta", "Šifra", "Naziv usluge", "Uneto", "Sada", "Uneto kada"))
         self.fixes.horizontalHeader().setSectionResizeMode(3, QHeaderView.Stretch)
         lay.addWidget(self.fixes, 1)
-        note = QLabel("Šifre se računaju iz završenih narudžbenica laboratorije, ex tempore slučajeva i spoljašnjeg "
-                      "materijala, bez cena. Prikazuju se samo šifre koje su označene za ovo radno mesto.")
+        note = QLabel("Šifre se računaju iz završenih narudžbenica laboratorije, odštampanih nalepnica kasetica i "
+                      "pločica, ex tempore slučajeva i spoljašnjeg materijala, bez cena. Prikazuju se samo šifre koje "
+                      "su označene za ovo radno mesto.")
         note.setObjectName("hint")
         note.setWordWrap(True)
         lay.addWidget(note)
+        self.since = QLabel()                         # 4b: from which day blocks and slides are complete
+        self.since.setObjectName("hint")
+        self.since.setWordWrap(True)
+        lay.addWidget(self.since)
         buttons = QHBoxLayout()
         self.b_mark = QPushButton("Označi kao uneto u BIRPIS")
         self.b_mark.setToolTip("Svi slučajevi sa liste; kasnija promena se pojavljuje među ispravkama")
@@ -132,6 +137,7 @@ class SheetDialog(PlainDialog):
             for j, v in enumerate((f["case_number"], f["patient_id"] or "", f["code"], f["name"], f["was"], f["now"],
                                    f"{f['entered_at'].replace('T', ' ')} · {f['entered_name'] or ''}")):
                 self.fixes.setItem(i, j, QTableWidgetItem(str(v)))
+        self.since.setText(R.since_text(self.db.conn))
         self.fix_label.setVisible(bool(self.fix_rows))
         self.fixes.setVisible(bool(self.fix_rows))
         self.b_fix.setVisible(bool(self.fix_rows))
