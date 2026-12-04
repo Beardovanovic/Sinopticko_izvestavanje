@@ -336,6 +336,10 @@ class SlidePanel(QWidget):
                                 and sl.case_number not in nums and sl.case_number not in et_norm], self.root)
         if gaps:
             self._show_gaps(gaps, len(maybe))
+        rng = len(nums) > 1                                    # range PR 4: slides under each number, in order
+        if rng:
+            place = {S.normalise_case(n): i for i, n in enumerate(nums)}
+            slides.sort(key=lambda sl: place.get(sl.case_number, len(nums)))     # stable: kalup order kept
         shown = slides + maybe + et_slides                    # the own number first
         self._slides = {sl.folder: sl for sl in shown}
         self._maybe = {sl.folder for sl in maybe}
@@ -371,10 +375,18 @@ class SlidePanel(QWidget):
                 how = "dodeljen ručno" if sl.source == "manual" else "broj pročitan sa nalepnice"
                 li.setToolTip(f"{sl.folder}\n{how}\nDvoklik: otvara u SlideViewer-u · razmak: pregled · "
                               "desni klik: pregled, drugi slučaj")
+            if rng and sl.folder not in self._et and not is_maybe and sl.case_number:
+                li.setText(f"{sl.case_number}\n{li.text()}")        # range PR 4: which number of the range
+                li.setToolTip(f"Broj {sl.case_number}\n{li.toolTip()}")
             self.view.addItem(li)
         extra = f", još {len(maybe)} možda (sa „?”, proverite nalepnicu)" if maybe else ""
         et_extra = f", {len(et_slides)} iz ex tempore {casenum.first_key(self.also)}" if et_slides else ""
-        self._state(f"{len(slides)} za slučaj {case}{et_extra}{extra}" if shown else
+        per: dict[str, int] = {}
+        for sl in slides if rng else ():
+            per[sl.case_number] = per.get(sl.case_number, 0) + 1
+        own = (f"{len(slides)} za slučaj {self.case_number} ({', '.join(f'{k}: {v}' for k, v in per.items())})"
+               if per else f"{len(slides)} za slučaj {case}")
+        self._state(f"{own}{et_extra}{extra}" if shown else
                     "Nema skeniranih preparata za ovaj slučaj (još nisu skenirani ili su među nerazvrstanim).",
                     len(slides) + len(et_slides))
         if shown:

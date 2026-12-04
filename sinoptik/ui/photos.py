@@ -27,6 +27,23 @@ def et_label(number: str) -> str:
     return f"Ex tempore {number}"
 
 
+WHOLE_RANGE = "Ceo raspon"
+
+
+def range_label(found_under: list[str], numbers: list[str]) -> str:
+    """Range PR 4: the number(s) of a range case a photo is filed under, shown above it – „11124/26”; a photo
+    filed to every number (taken before range PR 4, or before any box was used) is „Ceo raspon”."""
+    if len(numbers) < 2 or not found_under:
+        return ""
+    if len(found_under) == len(numbers) and len(numbers) > 2:
+        return WHOLE_RANGE
+    return ", ".join(found_under)
+
+
+def is_et(label: str) -> bool:
+    return label.startswith(et_label(""))
+
+
 def also_numbers(case_number: str, also: str) -> list[str]:
     """Numbers of `also` (the ex tempore number of the linked case) that the case itself does not hold."""
     own = set(casenum.case_numbers(case_number))
@@ -50,9 +67,10 @@ class _Job(QRunnable):
     def run(self):
         from .. import sources
         folder, items, away = None, [], []
-        seen = set()
+        seen, under = set(), {}
         lists = sources.current(sources.PHOTOS)          # v0.66: every folder of „Folderi fotografija”
-        groups = [(n, "") for n in casenum.case_numbers(self.case_number) or [self.case_number]]  # v0.40: a range
+        numbers = casenum.case_numbers(self.case_number)
+        groups = [(n, "") for n in numbers or [self.case_number]]  # v0.40: a range
         if self.also:                                     # v0.48: then the material of the ex tempore case
             label = et_label(casenum.first_key(self.also))
             groups += [(n, label) for n in also_numbers(self.case_number, self.also)]
@@ -64,9 +82,16 @@ class _Job(QRunnable):
                 f, found = P.find_photos(self.root, n)
             folder = folder or f
             for ph in found:
+                if not label:
+                    under.setdefault(ph.path, []).append(n)
                 if ph.path not in seen:
                     seen.add(ph.path)
                     items.append((ph, label))
+        if len(numbers) > 1:                              # range PR 4: each photo says which number it is of
+            items = [(ph, label or range_label(under.get(ph.path, []), numbers)) for ph, label in items]
+            place = {n: i for i, n in enumerate(numbers)}
+            items.sort(key=lambda it: (is_et(it[1]), it[1] == WHOLE_RANGE,
+                                       place.get(it[1].split(",")[0], len(numbers))))   # by number, stable
         self.sig.listed.emit(self.token, folder, items, away)
         for i, (ph, _label) in enumerate(items):
             if ph.video:
@@ -233,11 +258,16 @@ class PhotoPanel(QWidget):
         more = " (prikazano prvih %d)" % P.MAX_FILES if len(items) >= P.MAX_FILES else ""
         elsewhere = sum(1 for ph, _ in items if Path(folder) not in ph.path.parents)
         where = f"u folderu {folder}" + (f" i još {elsewhere} na drugim mestima" if elsewhere else "")
-        et = sum(1 for _, label in items if label)
+        et = sum(1 for _, label in items if is_et(label))
         et_note = f", od toga {et} iz ex tempore {casenum.first_key(self.also)}" if et else ""
         n_organ = sum(1 for ph, _ in items if getattr(ph, "organ", ""))
         organ_note = (f". {n_organ} ne liči na organ ovog slučaja – proveriti (crveno)" if n_organ else "")
-        self._show_state((f"{len(items)} {where}{et_note}{more}{organ_note}" if items
+        per: dict[str, int] = {}                    # range PR 4: how many under each number
+        for _, label in items:
+            if label and not is_et(label):
+                per[label] = per.get(label, 0) + 1
+        per_note = f" ({', '.join(f'{k}: {v}' for k, v in per.items())})" if per else ""
+        self._show_state((f"{len(items)} {where}{per_note}{et_note}{more}{organ_note}" if items
                           else f"Folder {folder} je prazan.") + gone, len(items))
 
     def _on_thumb(self, token, i, img):
