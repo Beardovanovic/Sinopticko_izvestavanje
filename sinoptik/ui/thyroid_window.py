@@ -29,6 +29,7 @@ from PySide6.QtWidgets import (QApplication, QButtonGroup, QCheckBox, QComboBox,
 from .. import __version__, storage
 from .. import order_links as L
 from .. import thyroid as T
+from .. import thyroid_cytology as C
 from .. import thyroid_orders as N
 from ..auth import AUTO_LOCK_MINUTES, User, ui_visible
 from . import theme, tirads_icons
@@ -351,6 +352,12 @@ class NoduleCard(QGroupBox):
         self.orders_line.setWordWrap(True)
         self.orders_line.hide()
         v.addWidget(self.orders_line)
+        self.bt_box = QWidget()              # NM-4: the Betezda category of each signed cytology of this nodule
+        self.bt_row = QHBoxLayout(self.bt_box)
+        self.bt_row.setContentsMargins(0, 0, 0, 0)
+        self.bt_row.addStretch(1)
+        self.bt_box.hide()
+        v.addWidget(self.bt_box)
         self.body = QWidget()
         bl = QVBoxLayout(self.body)
         bl.setContentsMargins(0, 0, 0, 0)
@@ -529,6 +536,20 @@ class NoduleCard(QGroupBox):
     def set_orders(self, lines: list[str]):
         self.orders_line.setText("\n".join(lines))
         self.orders_line.setVisible(bool(lines))
+
+    def set_results(self, results: list[dict]):
+        """NM-4: one badge per signed cytology („Betezda IV – Folikularna neoplazma”), coloured by its group."""
+        while self.bt_row.count() > 1:
+            w = self.bt_row.takeAt(0).widget()
+            if w is not None:
+                w.deleteLater()
+        for res in results:
+            lab = QLabel(C.bethesda_text(res))
+            lab.setObjectName("bethesdaBadge")
+            lab.setProperty("cat", C.bethesda_group(res))
+            lab.setToolTip("Potpisan citološki nalaz (Betezda 2023) slučaja povezanog sa uputnicom ovog čvora")
+            self.bt_row.insertWidget(self.bt_row.count() - 1, lab)
+        self.bt_box.setVisible(bool(results))
 
     def set_open(self, on: bool):
         self.body.setVisible(on)
@@ -793,10 +814,11 @@ class ReportForm(QWidget):
         for c in self.cards:
             c.fna_btn.setVisible(on)
 
-    def set_orders(self, lines: dict):
-        """{nodule n: [lines]} under each nodule card."""
+    def set_orders(self, lines: dict, results: dict | None = None):
+        """{nodule n: [lines]} under each nodule card; NM-4: {nodule n: [Betezda results]} as badges."""
         for c in self.cards:
             c.set_orders(lines.get(c.nodule.get("n")) or [])
+            c.set_results((results or {}).get(c.nodule.get("n")) or [])
 
     def card(self, n: int | None) -> NoduleCard | None:
         return next((c for c in self.cards if c.nodule.get("n") == n), None)
@@ -898,6 +920,7 @@ class ThyroidWindow(QMainWindow):
         self._loading = False
         self._locked = False
         self._stamp = None
+        self._cyto_stamp = None                     # NM-4: the signed cytology of the department's orders
         self.last_activity = datetime.now()
         self.setWindowTitle(f"BRPIS – {TITLE}")
         self.resize(1700, 980)
@@ -1008,6 +1031,9 @@ class ThyroidWindow(QMainWindow):
         self.missing_list.itemActivated.connect(self._missing_clicked)
         self.missing_list.itemClicked.connect(self._missing_clicked)
         self.tabs.addTab(self.missing_list, "Nedostaje")
+        self.cyto_tab = self._build_cyto_tab()
+        self.tabs.addTab(self.cyto_tab, "Citologija")
+        self.tabs.setTabVisible(self.tabs.indexOf(self.cyto_tab), self._sees_cytology())
         self.tabs.setMaximumWidth(560)
         split.addWidget(self.tabs)
         split.setSizes([220, 1060, 500])
@@ -1023,6 +1049,51 @@ class ThyroidWindow(QMainWindow):
         self.form.fna.connect(self.order_fna)
         self.form.set_fna_allowed(N.may_order(self.user) and ui_visible(self.user, "nm_order"))
         self.scroll.setWidget(self.form)
+
+    def _sees_cytology(self) -> bool:
+        return C.may_view_cytology(self.user) and ui_visible(self.user, "nm_cytology")
+
+    def _build_cyto_tab(self) -> QWidget:
+        """NM-4 „Citologija”: the signed Betezda report of the case linked to an FNA order of this examination."""
+        from .pathology_panel import PathologyPanel
+        w = QWidget()
+        v = QVBoxLayout(w)
+        v.setContentsMargins(4, 4, 4, 4)
+        row = QHBoxLayout()
+        row.addWidget(QLabel("Uputnica:"))
+        self.cyto_pick = QComboBox()
+        self.cyto_pick.currentIndexChanged.connect(self._cyto_picked)
+        row.addWidget(self.cyto_pick, 1)
+        v.addLayout(row)
+        self.cyto_panel = PathologyPanel(self.db, L.NM, self._names(),
+                                         title="Citologija – potpisan izveštaj (samo čitanje)")
+        v.addWidget(self.cyto_panel, 1)
+        self._cyto_orders: list[dict] = []
+        return w
+
+    def _fill_cyto_pick(self, orders: list[dict]):
+        """The orders of the report in the picker of „Citologija”; the one shown stays chosen."""
+        keep = self.cyto_pick.currentData()
+        self._cyto_orders = [o for o in orders if o["stage"] != "cancelled"]
+        self.cyto_pick.blockSignals(True)
+        self.cyto_pick.clear()
+        for o in self._cyto_orders:
+            self.cyto_pick.addItem(f"{o['number']} · čvor {o.get('nodule_n')} · {N.STAGES.get(o['stage'], '')}",
+                                   o["id"])
+        i = self.cyto_pick.findData(keep) if keep is not None else -1
+        self.cyto_pick.setCurrentIndex(i if i >= 0 else (0 if self._cyto_orders else -1))
+        self.cyto_pick.blockSignals(False)
+        self.cyto_pick.setEnabled(bool(self._cyto_orders))
+        self._cyto_picked()
+
+    def _cyto_picked(self, _i=None):
+        i = self.cyto_pick.currentIndex()
+        o = self._cyto_orders[i] if 0 <= i < len(self._cyto_orders) else None
+        if o is not None or self.cyto_panel.order is not None:
+            self.cyto_panel.set_order(o)
+        if o is None:
+            self.cyto_panel.line.setText("Za ovaj pregled nema uputnica za punkciju." if self.report.get("id")
+                                         else "Sačuvajte nalaz; uputnice za punkciju su pri čvorovima.")
 
     def _build_header(self) -> QWidget:
         w = QWidget()
@@ -1116,11 +1187,19 @@ class ThyroidWindow(QMainWindow):
             self.status_label.setText("Baza trenutno nije dostupna – spisak pregleda se ne osvežava.")
             return
         current = self.report.get("id")
+        bt: dict = {}
+        if self._sees_cytology():
+            try:
+                self._cyto_stamp = C.stamp(self.db.conn)
+                bt = C.results_of_reports(self.db.conn, [r["id"] for r in rows])
+            except storage.Errors:
+                bt = {}
         self.list.blockSignals(True)
         self.list.clear()
         for r in rows:
             cats = " · ".join(x for x in (f"EU {r['eu_max']}" if r.get("eu_max") else "",
-                                          f"TR{r['acr_max']}" if r.get("acr_max") else "") if x) or "—"
+                                          f"TR{r['acr_max']}" if r.get("acr_max") else "",
+                                          ", ".join(f"Betezda {b['roman']}" for b in bt.get(r["id"], []))) if x) or "—"
             it = QListWidgetItem(f"{r['patient_id']} · {T.date_label(r['exam_date'])}\n{cats} · "
                                  f"{STATUS.get(r['status'], r['status'])}")
             it.setData(Qt.UserRole, r["id"])
@@ -1143,8 +1222,16 @@ class ThyroidWindow(QMainWindow):
             stamp = self.store.stamp()
         except storage.Errors:
             return
-        if stamp != self._stamp:
+        cyto = None
+        if self._sees_cytology():                   # NM-4: a case signed meanwhile shows its Betezda category
+            try:
+                cyto = C.stamp(self.db.conn)
+            except storage.Errors:
+                cyto = self._cyto_stamp
+        if stamp != self._stamp or cyto != self._cyto_stamp:
             self.refresh_list()
+        if cyto is not None and self.report.get("id") is not None:
+            self._load_orders()
 
     def _list_open(self, item):
         rid = item.data(Qt.UserRole)
@@ -1220,19 +1307,30 @@ class ThyroidWindow(QMainWindow):
 
     # ---------------------------------------------------------------- NM-3: the FNA orders of the report
     def _load_orders(self):
-        """Under each nodule card: its orders with their stage and what pathology has („Patologija: …”)."""
+        """Under each nodule card: its orders with their stage and what cytology has („Citologija u radu …”), and
+        NM-4: the Betezda badge of each signed case; the picker of „Citologija”."""
         lines: dict = {}
+        results: dict = {}
+        orders: list[dict] = []
         rid = self.report.get("id")
+        sees = self._sees_cytology()
         if rid is not None:
             try:
-                for o in N.NmOrderStore(self.db.conn).of_report(rid):
+                orders = N.NmOrderStore(self.db.conn).of_report(rid)
+                for o in orders:
                     text = N.stage_line(o)
-                    if o["stage"] == "received":
-                        text += " · " + L.signed_report(self.db.conn, L.NM, o["id"])["line"]
+                    if o["stage"] != "cancelled" and sees:
+                        info = C.cytology(self.db.conn, o["id"])
+                        if info["cyto_line"]:
+                            text += " · " + info["cyto_line"]
+                        if info["bethesda"]:
+                            results.setdefault(o.get("nodule_n"), []).append(info["bethesda"])
                     lines.setdefault(o.get("nodule_n"), []).append(text)
             except storage.Errors:
-                lines = {}
-        self.form.set_orders(lines)
+                lines, results, orders = {}, {}, []
+        self.form.set_orders(lines, results)
+        if sees:
+            self._fill_cyto_pick(orders)
 
     def order_fna(self, n: int):
         """„Uputnica za punkciju (FNA)…” on a nodule card: the report is saved first (the order needs it), then the
@@ -1346,6 +1444,10 @@ class ThyroidWindow(QMainWindow):
 
     def select_nodule(self, n: int | None):
         self.selected = n
+        for i, o in enumerate(getattr(self, "_cyto_orders", [])):     # NM-4: „Citologija” follows the nodule
+            if o.get("nodule_n") == n:
+                self.cyto_pick.setCurrentIndex(i)
+                break
         card = self.form.card(n)
         if card is not None:
             card.set_open(True)

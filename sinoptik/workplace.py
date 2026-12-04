@@ -72,14 +72,15 @@ ROLE_OPTIONS: dict[str, frozenset[str]] = {
     GROSSING: frozenset({
         "new_case", "save", "wording", "wording_model", "dictation", "dictation_train", "frozen",
         "et_second_number", "labels", "case_code", "print", "photos", "indexing", "lab_grossing", "photo_assign",
-        "radiology"}),
+        "radiology", "nuclear_tab"}),
     MAKROSKOP: frozenset({
         "lab_board", "lab_devices", "lab_stainer", "lab_staining", "lab_paper_order", "lab_usage", "lab_grossing",
         "labels", "case_code", "print", "photos", "photo_assign", "imaging_receive"}),   # v0.63 (Bojan 29 Nov): the technician gives photos to cases
     PATHOLOGIST: frozenset({
         "new_case", "save", "finalize", "reopen", "addendum", "history", "suggest", "wording", "wording_model",
         "report_view", "frozen", "et_second_number", "copy", "export", "delete", "print", "lab", "lab_blocks",
-        "lab_confirm", "lab_hitno", "ihc_results", "photos", "slides", "indexing", "photo_assign", "radiology"}),
+        "lab_confirm", "lab_hitno", "ihc_results", "photos", "slides", "indexing", "photo_assign", "radiology",
+        "nuclear_tab"}),
     LAB: frozenset({"lab_board", "lab_devices", "lab_stainer", "lab_staining", "lab_paper_order", "lab_usage",
                  "imaging_receive"}),
     STORAGE: frozenset(),
@@ -87,7 +88,7 @@ ROLE_OPTIONS: dict[str, frozenset[str]] = {
     SCANNER: frozenset({"scanner_board", "slides", "indexing", "lab_hitno"}),   # Hitno part B: pathologists mark cards
     EXTERNAL: frozenset({"external_material"}),
     IMAGING: frozenset({"imaging", "imaging_pathology"}),
-    NUCLEAR: frozenset({"nuclear", "nm_print", "nm_order"}),
+    NUCLEAR: frozenset({"nuclear", "nm_print", "nm_order", "nm_cytology"}),
 }
 NOWHERE: frozenset[str] = frozenset()      # options no workplace role offers (only a PC without a role)
 
