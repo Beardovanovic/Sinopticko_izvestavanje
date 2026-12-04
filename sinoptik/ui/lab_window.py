@@ -1732,6 +1732,8 @@ class LabWindow(QMainWindow):
                            tip="Koliko se antitela troši (1, 3, 6 i 12 meseci), zaliha, predlozi i izvoz u Excel")
         self.a_devices = act("Aparati…", self.show_devices,
                              tip="Spisak aparata laboratorije: stainer aparati i drugi")
+        from . import eqa as eqa_ui                   # L9: „EQA…” with its quiet counter (ui/eqa.py)
+        eqa_ui.install(self, tb)
         self.a_gross = act("Makroskopija…", self.show_grossing, "Ctrl+M",
                            tip="Broj slučaja i makroskopski opis (sa diktiranjem i fotografijama), štampa koda "
                                "slučaja – za ostalo slučaj otvara patolog")
@@ -1853,6 +1855,8 @@ class LabWindow(QMainWindow):
         self.a_antibodies.setVisible(catalog and "imuno" in labs)
         self.a_sendouts.setVisible(catalog and any(k in L.BOTH for k in labs))
         self.a_devices.setVisible(ui_visible(user, "lab_devices") and bool(labs))
+        from . import eqa as eqa_ui                   # L9: whoever works here reads the EQA register
+        eqa_ui.update_board(self)
         self.a_paper.setVisible(ui_visible(user, "lab_paper_order") and bool(labs))
         self.a_usage.setVisible(ui_visible(user, "lab_usage") and "imuno" in labs)
         self.a_biopsies.setVisible(ui_visible(user, "imaging_receive"))

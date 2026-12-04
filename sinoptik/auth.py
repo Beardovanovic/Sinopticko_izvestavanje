@@ -84,6 +84,7 @@ PERMISSIONS = {
     "lab_paper": {"admin", "technician"},
     # antibody usage, „Potrošnja antitela” (Imunolab technician – lab.user_labs – and the administrator)
     "lab_usage": {"admin", "technician"},
+    "eqa_manage": {"admin"},                   # L9: the EQA register (eqa.py; also the users the Admin names)
     # grossing by the laboratory technician (v0.43)
     "gross": {"admin", "pathologist", "resident", "technician"},   # writes the Makroskopski opis
     "gross_only": {"technician"},              # ... and nothing else of a report (CaseDB.save checks it)
