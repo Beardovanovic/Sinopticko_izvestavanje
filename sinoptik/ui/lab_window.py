@@ -1754,6 +1754,8 @@ class LabWindow(QMainWindow):
         self.a_cyto = act("Prijem citološkog uzorka…", self.show_cyto_receipt,
                           tip="Citološki uzorci bez uputnice Nuklearne medicine (drugo odeljenje, Centar za imidžing "
                               "dijagnostiku): kartica ide u „Primljeno” na tabli Citologije")
+        from . import temp_log as temp_ui               # L4: „Temperature…” and its badge (ui/temp_log.py)
+        temp_ui.install(self, tb)
         self.a_refresh = act("Osveži", lambda: self.reload(force=True), "F5")
         spacer = QWidget()
         spacer.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
@@ -1958,7 +1960,9 @@ class LabWindow(QMainWindow):
                 force = True
             number = self.done_number.text().strip()
             day = self.done_day.date().toString(Qt.ISODate)
-            stamp = (self.db.lab.stamp(), self.scope, day, number, self.locked)
+            from .. import temp_log
+            stamp = (self.db.lab.stamp(), self.scope, day, number, self.locked, temp_log.stamp(self.db.conn),
+                     getattr(self.user, "id", None))
             if not force and stamp == self._stamp:
                 return
             data = self.db.lab.board(self.scope, done_day=day, done_number=number)
@@ -1971,6 +1975,8 @@ class LabWindow(QMainWindow):
             except Exception:  # noqa: BLE001
                 pass
             return
+        from . import temp_log as temp_ui
+        temp_ui.update_board(self)                    # L4: „Temperature: N nije upisano”
         self.stock_text = stock
         self.stock_line.setText(esc(stock) + (' – <a href="#antitela">prikaži</a>' if self.can_act else "")
                                 if stock else "")

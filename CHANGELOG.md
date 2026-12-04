@@ -8,6 +8,21 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## vX.Y.Z — Temperature: dnevni upis temperatura u laboratoriji (verzija po dodeli)
+
+- **„Temperature…”** na tabli laboratorije: jedan prozor sa današnjim mernim mestima radnog mesta korisnika
+  (frižideri, zamrzivači, termostat za parafin, vodeno kupatilo, prostorije) i po jednim poljem za broj. Vreme i
+  korisnik se čuvaju sami. Današnje merenje može da se ispravi; prethodna vrednost ostaje zapisana.
+- Vrednost van dozvoljenog opsega se boji bojom upozorenja i traži kratku **„Preduzeta mera”** (spisak koji uređuje
+  administrator, ili slobodan tekst). Ništa drugo ne blokira.
+- Na traci table **„Temperature: N nije upisano”** dok današnja merenja nisu upisana (bez iskačućih prozora).
+- Administrator: **„Merna mesta…”** – naziv ili aparat sa spiska „Aparati…”, vrsta, radno mesto (Histolab,
+  Imunolab, Citologija, Makroskopija), dozvoljeni opseg u °C (za prostoriju i vlažnost u %), merenje radnim danima,
+  svaki dan ili jednom nedeljno, povlačenje iz upotrebe. Merenje pamti opseg koji je tada važio.
+- **Mesečni list** po mernom mestu ili po radnom mestu: dani i vrednosti, redovi van opsega sa merom, dani bez
+  upisa, ispravke; štampa, PDF, izvoz u Excel i potpis **„Pregledao/la”** (administrator).
+- Bez promene šeme baze (nove tabele se prave same).
+
 ## v0.88.0 — Ex tempore i definitivna dijagnoza: ocena saglasnosti (2026-12-04)
 
 - Pri potpisu redovnog slučaja povezanog sa ex tempore slučajem patolog bira ocenu: **Saglasno** (jedan klik,
