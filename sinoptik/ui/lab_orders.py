@@ -58,6 +58,15 @@ def _refresh_ms(db) -> int:
         return live.interval_seconds(db) * 1000
     except Exception:  # noqa: BLE001 - a test double without settings
         return REFRESH_MS
+def _block_word(label: QLabel, field: QLineEdit, service: dict | None) -> None:
+    """The block field of the order form names a smear for an analysis of the cytology bench (cyto_bench.py)."""
+    from .. import cyto_bench as CB
+    lab = (service or {}).get("lab")
+    label.setText(CB.block_word(lab) + ":")
+    field.setPlaceholderText("npr. R1" if lab == CB.LAB else "npr. A3")
+    field.setToolTip(CB.BLOCK_HINT.get(lab, "Broj kalupa, ili više njih (npr. A1, A2)"))
+
+
 PRINTER_KEYS = {"imuno": "lab_printer_imuno", "histo": "lab_printer_histo",       # db.setting and QSettings
                 "cyto": "lab_printer_cyto"}
 IN_LAB = {"imuno": "u Imunolabu", "histo": "u Histolabu", "cyto": "u Citologiji"}
@@ -1070,6 +1079,7 @@ class LabOrderPanel(QFrame):
         block = kind in ("plain", "antibodies", "levels", "sendout")
         for w in (self.block_label, self.block):
             w.setVisible(block)
+        _block_word(self.block_label, self.block, s)          # „Razmaz” for an analysis of the cytology bench
         nums = self.numbers()
         if self.num.count() != (len(nums) + 1 if nums else 0):
             fill_num_combo(self.num, nums)

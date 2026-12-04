@@ -8,6 +8,19 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.84.0 — Citologija: treća laboratorija (2026-12-04)
+
+- **Nova laboratorija „Citologija”** pored Imunolaba i Histolaba: nalog tehničara citologije, sopstvena tabla sa
+  kolonama **Primljeno**, **Bojenje – u radu** i **Predato patologu** (iste kartice i dugmad kao u drugim
+  laboratorijama). Administrator ima izbor „Sve laboratorije”; tehničar „Imunolab i Histolab” ne vidi citologiju.
+- **„Prijem citološkog uzorka…”** na tabli: PH broj, odakle (Nuklearna medicina, Centar za imidžing dijagnostiku,
+  drugo odeljenje), materijal, broj razmaza, broj uputnice – kartica odmah ide u „Primljeno”.
+- **Aspiracija tankom iglom iz Centra za imidžing dijagnostiku**, primljena na „Prijem biopsija…” sa PH brojem,
+  sama dobija karticu u Citologiji; hitna uputnica daje hitnu karticu.
+- Analize za lekare (npr. ćelijski blok) laboratorija dodaje sama u „Analize…”; na narudžbenici i kartici takve
+  analize piše **„Razmaz”** umesto „Kalup”.
+- Bez promene šeme baze.
+
 ## v0.83.0 — Raspon brojeva, deo 3: broj iz raspona na narudžbenicama laboratorije (2026-12-04)
 
 - **Narudžbenica za slučaj sa rasponom** (npr. 11123-11128/26) bira **broj** na koji se odnosi: u traci

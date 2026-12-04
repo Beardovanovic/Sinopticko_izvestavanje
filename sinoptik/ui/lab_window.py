@@ -125,7 +125,7 @@ class OrderCard(QFrame):
         if order.get("num"):                         # a range case: the number the block is from (schema 22)
             row.addWidget(QLabel(f"Broj: <b>{esc(order['num'])}</b>"))
         if order.get("block") and not external:     # external: the marks are on their own line below
-            row.addWidget(QLabel(f"Kalup: <b>{esc(order['block'])}</b>"))
+            row.addWidget(QLabel(f"{CB.block_word(order.get('lab'))}: <b>{esc(order['block'])}</b>"))
         lay.addLayout(row)
         patient = QLabel(f"ID pacijenta: <b>{esc(order['patient_id'])}</b>" if order.get("patient_id")
                          else "ID pacijenta nije upisan")

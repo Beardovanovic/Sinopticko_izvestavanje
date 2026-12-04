@@ -1393,8 +1393,8 @@ class Lab:
             levels = None
         else:
             reserve = ""
-            if not block:
-                raise LabError("Upišite broj kalupa.")
+            if not block:                           # the cytology bench: a smear, not a block
+                raise LabError("Upišite oznaku razmaza." if service.get("lab") == "cyto" else "Upišite broj kalupa.")
         if kind == "levels":
             try:
                 levels = int(levels)

@@ -275,6 +275,8 @@ class PaperOrderDialog(PlainDialog):
         kind = self._kind()
         for w in (self.block_label, self.block):
             w.setVisible(kind in ("plain", "antibodies", "levels", "sendout"))
+        from .lab_orders import _block_word
+        _block_word(self.block_label, self.block, self.service.currentData())   # „Razmaz” on the cytology bench
         nums = self.numbers()
         if self.num.count() != (len(nums) + 1 if nums else 0):
             fill_num_combo(self.num, nums)

@@ -306,3 +306,64 @@ def test_receipt_dialog(lab, qapp, monkeypatch):
 def test_printer_keys_cover_every_laboratory():
     from sinoptik.ui import lab_orders as LO
     assert set(LO.PRINTER_KEYS) == set(L.LABS) == set(LO.IN_LAB)
+
+
+# ---------------------------------------------------------------- „Razmaz” instead of „Kalup” (v0.84.0)
+def test_block_word():
+    assert CB.block_word("cyto") == "Razmaz"
+    assert [CB.block_word(x) for x in ("imuno", "histo", None, "")] == ["Kalup"] * 4
+
+
+def test_order_form_names_a_smear_for_a_cytology_analysis(lab, qapp, tmp_path):
+    db, u = lab
+    from sinoptik.ui.lab_orders import LabOrderPanel
+    sid = db.lab.add_service("Ćelijski blok", "plain", "cyto", u["cit"])
+    case = S.new_case(db, u["pat"])
+    w = S.fake_window(db, u["pat"], tmp_path, case)
+    p = LabOrderPanel(w)
+    w.setCentralWidget(p)
+    try:
+        p.set_case(case["case_id"])
+
+        def pick(lab_, name):
+            p.service.setCurrentIndex(next(i for i in range(p.service.count())
+                                           if (p.service.itemData(i) or {}).get("lab") == lab_
+                                           and p.service.itemData(i)["name"] == name))
+        pick("cyto", "Ćelijski blok")
+        assert p.block_label.text() == "Razmaz:" and p.block.placeholderText() == "npr. R1"
+        assert not p.block.isHidden()
+        pick(*S.LEVELS)
+        assert p.block_label.text() == "Kalup:" and p.block.placeholderText() == "npr. A3"
+    finally:
+        p._timer.stop()
+        w.close()
+    with pytest.raises(L.LabError, match="oznaku razmaza"):
+        db.lab.create(service_id=sid, user=u["pat"], **case)
+    with pytest.raises(L.LabError, match="broj kalupa"):
+        db.lab.create(service_id=S.services(db)[S.LEVELS], user=u["pat"], levels=2, **case)
+
+
+def test_paper_order_names_a_smear_on_the_cytology_bench(lab, qapp):
+    db, u = lab
+    from sinoptik.ui.lab_paper import PaperOrderDialog
+    db.lab.add_service("Dodatno bojenje razmaza", "plain", "cyto", u["cit"])
+    d = PaperOrderDialog(db, u["cit"], "cyto")
+    try:
+        i = next(i for i in range(d.service.count()) if (d.service.itemData(i) or {}).get("lab") == "cyto")
+        d.service.setCurrentIndex(i)
+        assert d.block_label.text() == "Razmaz:"
+    finally:
+        d.close()
+
+
+def test_card_of_a_cytology_analysis_names_the_smear(lab, qapp):
+    db, u = lab
+    from PySide6.QtWidgets import QLabel
+    sid = db.lab.add_service("Ćelijski blok", "plain", "cyto", u["cit"])
+    db.lab.create(service_id=sid, user=u["pat"], block="R2", **S.new_case(db, u["pat"]))
+    w = _window(db, u["cit"], qapp)
+    try:
+        texts = " ".join(lbl.text() for lbl in w.columns["ordered"].cards[0].findChildren(QLabel))
+        assert "Razmaz: <b>R2</b>" in texts and "Kalup:" not in texts
+    finally:
+        w.close()

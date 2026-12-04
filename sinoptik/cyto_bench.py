@@ -45,6 +45,14 @@ MAX_SMEARS = 100
 MAX_TEXT = 120                        # the order number, a short note
 MAX_PATIENT_ID = 40
 RECEIVED_ACTION = "citološki uzorak primljen"
+# an analysis the doctors order from the bench names a smear where the other laboratories name a block (kalup)
+BLOCK_WORD = {LAB: "Razmaz"}
+BLOCK_HINT = {LAB: "Oznaka razmaza, ili više njih (npr. R1, R2)"}
+
+
+def block_word(lab: str | None) -> str:
+    """„Kalup” on the order form and the card – „Razmaz” for an analysis of the cytology bench."""
+    return BLOCK_WORD.get(lab or "", "Kalup")
 
 
 class CytoError(Exception):
