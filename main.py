@@ -271,6 +271,8 @@ def main():
         win = MainWindow(protocols, db, user, backups, config=cfg)
     win.show()
     update_ui.after_start(win, db, user, cfg, ddir)   # v0.54: drafts back, the 15 s check, offer to publish
+    from sinoptik.ui import board as board_ui
+    board_ui.install(win, db, user)                  # „Oglasna tabla (N)”, the box of must-read notices
     return app.exec()
 
 

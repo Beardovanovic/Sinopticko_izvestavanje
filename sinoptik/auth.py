@@ -121,6 +121,7 @@ PERMISSIONS = {
     "nm_reopen_own": {"nuclear"},              # own signature, up to thyroid.REOPEN_DAYS days
     "nm_print": {"admin", "nuclear"},
     "nm_order": {"admin", "nuclear"},          # NM-3: the FNA order goes with the smears on paper (no resident)
+    "board_post": {"admin"},                   # „Oglasna tabla”: posts, withdraws and corrects notices (board.py)
 }
 PRINT_REFUSED = "Lekar na specijalizaciji ne štampa. Štampa patolog (ili tehničar, administrator)."
 # What each level sees (v0.45): an option of the windows -> the permissions of which any one lets the user use it.
@@ -195,6 +196,7 @@ UI_OPTIONS = {
     "nm_print": ("nm_print",),                # its „Štampa ▾”
     "nm_order": ("nm_order",),                # NM-3: „Uputnica za punkciju (FNA)…” on a nodule card
     "nuclear_admin": ("nm_reopen",),          # „Nuklearna medicina…” in the reporting window (the Administrator)
+    "board_post": ("board_post",),            # „Oglasna tabla”: „Novo obaveštenje…” (everyone reads)
 }
 
 

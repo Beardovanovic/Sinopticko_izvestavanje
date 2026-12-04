@@ -8,6 +8,22 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## vX.Y.Z — Oglasna tabla: obaveštenja odeljenja sa potvrdom čitanja (2026-12-04)
+
+- **„Oglasna tabla (N)”** na traci alata prozora koji program otvori: N je broj nepročitanih obaveštenja; dugme je
+  upozoravajuće boje dok je među njima neko obavezno. Kad prozor ima dugme „Pomoć ▾”, i u njegovom meniju je
+  „Oglasna tabla…”. Broj se osvežava sam (i kad se obaveštenje objavi ili pročita na drugom računaru).
+- Obaveštenje ima naslov, tekst, autora, vreme, publiku (svi, ili izabrani nivoi naloga i/ili radna mesta računara),
+  rok „Važi do” (nije obavezan) i oznaku **„Obavezno pročitati”**. Piše administrator; čita svako kome je namenjeno.
+- **„Pročitao/la sam”** upisuje ko je i kada pročitao. Autor i administrator vide ko je pročitao, a ko nije
+  („Ko je pročitao…”), sa izvozom u Excel.
+- Posle prijave nemodalni prozorčić navodi nepročitana obavezna obaveštenja („Otvori oglasnu tablu” / „Kasnije”);
+  ništa ne sprečava rad ni potpis.
+- Obaveštenje se posle objave ne menja: autor ga **povlači** (ostaje u arhivi, sa razlogom) ili objavljuje
+  **ispravku**, koja povlači staro. Povučena i istekla obaveštenja ostaju u arhivi i ne broje se kao nepročitana.
+- Arhiva sa pretragom po reči i filterima Nepročitana / Obavezno pročitati / Moja. U uređivaču stoji napomena da se
+  ne upisuju ime pacijenta ni broj istorije, samo PH broj.
+- Bez promene šeme baze (nove tabele se prave same).
 ## v0.88.1 — Tekstovi licenci u prenosivoj verziji (2026-12-04)
 
 - **Folder `licence\` u zip-u**: tekstovi licenci delova programa koje su napisali drugi, preuzeti od samih autora
