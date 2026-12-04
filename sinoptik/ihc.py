@@ -51,6 +51,16 @@ INTENSITIES = (
     ("slab", "Slab", "slab"),
     ("mozaican", "Mozaičan", "mozaičan"),
 )
+# HER2-ultralow (Bojan 4 Dec 2026): an optional HER2 score on the HER2 row of a breast case – never required, the
+# result fields stay as they are. (code, shown in the report form, words in the report)
+HER2_SCORES = (
+    ("0", "0 (bez bojenja)", "skor 0, bez bojenja"),
+    ("ultralow", "0 ultranizak (HER2-ultralow)", "skor 0, ultranizak – HER2-ultralow"),
+    ("1+", "1+", "skor 1+"),
+    ("2+", "2+", "skor 2+"),
+    ("3+", "3+", "skor 3+"),
+)
+HER2_NAME = re.compile(r"(?<![a-z0-9])(her[\s-]?2|c-?erb-?b-?2|erbb2|4b5|herceptest)(?![a-z0-9])", re.I)
 LINE_TITLE = "Imunofenotip"
 MAX_NOTE = 80                       # e.g. „membranski”, „nuklearno, heterogeno”
 MAX_CELL = 60                       # kalup, antitelo, klon
@@ -108,6 +118,27 @@ def intensity_word(code) -> str:
     return next((i[2] for i in INTENSITIES if i[0] == code), "")
 
 
+def is_her2(antibody) -> bool:
+    """Whether an antibody line is HER2 („HER2”, „HER-2/neu”, „c-erbB-2”, „4B5” …)."""
+    return bool(HER2_NAME.search(str(antibody or "")))
+
+
+def is_breast(protocol) -> bool:
+    """Whether the HER2 row of this protocol's case offers the HER2 score (breast protocols only)."""
+    if protocol is None:
+        return False
+    pid = str(getattr(protocol, "id", protocol) or "")
+    return pid.startswith(("breast_", "dojka")) or getattr(protocol, "category", None) == "Dojka"
+
+
+def her2_score_label(code) -> str:
+    return next((h[1] for h in HER2_SCORES if h[0] == code), "")
+
+
+def her2_score_word(code) -> str:
+    return next((h[2] for h in HER2_SCORES if h[0] == code), "")
+
+
 # ---------------------------------------------------------------- one row
 def _cell(value, most: int = MAX_CELL) -> str:
     return " ".join(str(value or "").split())[:most]
@@ -138,6 +169,8 @@ def clean_row(row) -> dict | None:
         out["percent"] = p
     if needs_intensity(out["result"]) and any(i[0] == row.get("intensity") for i in INTENSITIES):
         out["intensity"] = row["intensity"]
+    if is_her2(out["antibody"]) and any(h[0] == row.get("her2_score") for h in HER2_SCORES):
+        out["her2_score"] = row["her2_score"]          # only a HER2 line keeps a score (never written elsewhere)
     for k in ("order", "n"):
         v = row.get(k)
         if isinstance(v, int) and not isinstance(v, bool):
@@ -154,7 +187,8 @@ def key(row: dict):
 
 
 def has_values(row: dict) -> bool:
-    return bool(row.get("result") or row.get("percent") or row.get("intensity") or row.get("note"))
+    return bool(row.get("result") or row.get("percent") or row.get("intensity") or row.get("note")
+                or row.get("her2_score"))
 
 
 def missing(row: dict) -> list[str]:
@@ -272,6 +306,8 @@ def rows_for(value_, orders) -> list[dict]:
             old = have.get(key(r))
             if old is not None:
                 r = {**r, **{k: old[k] for k in ("result", "percent", "intensity", "note")}}
+                if old.get("her2_score"):
+                    r["her2_score"] = old["her2_score"]
                 if not r["clone"]:
                     r["clone"] = old["clone"]
             out.append(r)
@@ -337,7 +373,7 @@ def phrase(row: dict, rows: list[dict] | None = None) -> str:
     pct = f"{row['percent']}%" if row.get("percent") else ""
     inten = intensity_word(row.get("intensity"))
     details = [pct, inten] if g == "partial" else [inten, pct]
-    details = [d for d in details + [row.get("note") or ""] if d]
+    details = [d for d in details + [her2_score_word(row.get("her2_score")), row.get("note") or ""] if d]
     return f"{_name(row, rows)} {result_word(row['result'])}" + (f" ({', '.join(details)})" if details else "")
 
 
@@ -389,10 +425,10 @@ def _line(rows: list[dict], title: str) -> str:
             # negative / uninterpretable: names without a note go together, „CK20, S100 negativan”
             by_word: dict[str, list[str]] = {}
             for r in mine:
-                if not r["note"]:
+                if not r["note"] and not r.get("her2_score"):
                     by_word.setdefault(result_word(r["result"]), []).append(_name(r, rows))
             bits = [f"{', '.join(names)} {word}" for word, names in by_word.items()]
-            bits += [phrase(r, rows) for r in mine if r["note"]]
+            bits += [phrase(r, rows) for r in mine if r["note"] or r.get("her2_score")]
         else:
             bits = [phrase(r, rows) for r in mine]
         parts.append(", ".join(bits))
@@ -471,4 +507,6 @@ def export_rows(rows) -> list[dict]:
                     "group": group_of(r["result"]), "percent": r["percent"],
                     "intensity": r["intensity"] or None, "intensity_text": intensity_word(r["intensity"]),
                     "note": r["note"], "text": phrase(r, rows) if r["result"] and complete(r) else ""})
+        if r.get("her2_score"):                          # HER2-ultralow (4 Dec 2026): only a row that has one
+            out[-1]["her2_score"] = r["her2_score"]
     return out

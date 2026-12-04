@@ -1762,6 +1762,13 @@ class LabOverviewDialog(PlainDialog):
             b.setVisible(ui_visible(self.user, "lab_confirm"))
         self.b_hitno.setVisible(hitno_ui.may_set(self.user))  # schema 21: a pathologist or the administrator
         row.addStretch(1)
+        # „Stope pozitivnosti…” (positivity.py): the Administrator and pathologists – the button „Laboratorija” of a
+        # pathologist stays one click to this window
+        self.b_positivity = QPushButton("Stope pozitivnosti…")
+        self.b_positivity.setToolTip("Stope pozitivnosti IHH markera u potpisanim slučajevima (pokazatelj kvaliteta)")
+        self.b_positivity.clicked.connect(self._positivity)
+        self.b_positivity.setVisible(ui_visible(self.user, "positivity"))
+        row.addWidget(self.b_positivity)
         close = QPushButton("Zatvori")
         close.clicked.connect(self.reject)
         row.addWidget(close)
@@ -1770,6 +1777,11 @@ class LabOverviewDialog(PlainDialog):
         self._timer.timeout.connect(self.reload)
         self._timer.start()
         self.reload(force=True)
+
+    def _positivity(self):
+        """„Stope pozitivnosti…” over this window (it is modal, so the new one is too)."""
+        from .positivity import PositivityDialog
+        PositivityDialog(self.db, self.user, getattr(self.win, "protocols", None), self).exec()
 
     def reload(self, force: bool = False):
         try:
