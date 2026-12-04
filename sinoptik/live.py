@@ -46,6 +46,9 @@ _TRIGGERS = (
     ("case_communications", CASES, ("INSERT", "UPDATE", "DELETE")),   # „Saopšteno” (communications.py)
     ("case_comm_flags", CASES, ("INSERT", "UPDATE", "DELETE")),
     ("et_agreement", CASES, ("INSERT", "UPDATE", "DELETE")),          # 1b: et_agreement.py
+    ("chem_items", LAB, ("INSERT", "UPDATE", "DELETE")),              # L13: chemicals register (chemicals.py)
+    ("chem_sds", LAB, ("INSERT", "DELETE")),
+    ("chem_moves", LAB, ("INSERT",)),
 )
 # a running PC's first row (no role yet) is no change for the others
 _WHEN = {("workplaces", "INSERT"): "NEW.role IS NOT NULL"}

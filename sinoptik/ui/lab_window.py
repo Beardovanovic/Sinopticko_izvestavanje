@@ -1754,6 +1754,8 @@ class LabWindow(QMainWindow):
         self.a_cyto = act("Prijem citološkog uzorka…", self.show_cyto_receipt,
                           tip="Citološki uzorci bez uputnice Nuklearne medicine (drugo odeljenje, Centar za imidžing "
                               "dijagnostiku): kartica ide u „Primljeno” na tabli Citologije")
+        from . import chemicals as chem_ui            # L13: „Hemikalije…” with its quiet counter (ui/chemicals.py)
+        chem_ui.install(self, tb)
         self.a_refresh = act("Osveži", lambda: self.reload(force=True), "F5")
         spacer = QWidget()
         spacer.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
@@ -1858,6 +1860,8 @@ class LabWindow(QMainWindow):
         self.a_biopsies.setVisible(ui_visible(user, "imaging_receive"))
         self.a_cyto.setVisible(CB.LAB in labs and (user is None or user.can("lab_work")))
         self.a_nm.setVisible(self.a_cyto.isVisible())        # NM-3: only the cytology bench receives NM smears
+        from . import chemicals as chem_ui            # L13: whoever works here reads the chemicals register
+        chem_ui.update_board(self)
         if user is not None:
             self.user_btn.setText(f"{user.display} · {user.level_label} ▾")
         self.a_gross.setVisible(self.standalone and user is not None and ui_visible(user, "lab_grossing"))
