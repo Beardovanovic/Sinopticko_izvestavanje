@@ -331,7 +331,7 @@ def test_label_dialog_books_only_printed_labels(lab, qapp, tmp_path):
     dlg = LU.LabelDialog(parent, "12/26", ["1-4"], None, LB.CASSETTE, settings=settings, user=u["imu"])
     try:
         out = dlg.current_output()
-        out.driver, out.path = "pdf", str(tmp_path / "n.pdf")
+        out.driver, out.path = "zpl_file", str(tmp_path / "n.zpl")      # a real print driver (no PDF since v0.99.0)
         dlg.current_output = lambda: out
         dlg.print_labels()
         assert Z.quantity(db.conn, cas) == -4
