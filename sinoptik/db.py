@@ -352,6 +352,8 @@ class CaseDB:
         rfzo.create(self.conn)
         from . import board                          # „Oglasna tabla”: notices and read receipts (no schema bump)
         board.create(self.conn)
+        from . import positivity                     # „Stope pozitivnosti”: the Administrator's settings (no bump)
+        positivity.create(self.conn)
         live.create(self.conn)                       # last: its triggers need every table above
         if version < SCHEMA_VERSION:
             self.conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")

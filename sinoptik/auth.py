@@ -84,6 +84,8 @@ PERMISSIONS = {
     "lab_paper": {"admin", "technician"},
     # antibody usage, „Potrošnja antitela” (Imunolab technician – lab.user_labs – and the administrator)
     "lab_usage": {"admin", "technician"},
+    # „Stope pozitivnosti…” (positivity.py): IHC marker positivity rates of signed cases, no counts per person
+    "positivity": {"admin", "pathologist"},
     # grossing by the laboratory technician (v0.43)
     "gross": {"admin", "pathologist", "resident", "technician"},   # writes the Makroskopski opis
     "gross_only": {"technician"},              # ... and nothing else of a report (CaseDB.save checks it)
@@ -174,6 +176,7 @@ UI_OPTIONS = {
     "lab_staining": ("lab_work",),            # „Na bojenju…”: a tick per antibody of an IHC card in „U radu” (v0.49)
     "lab_paper_order": ("lab_paper",),        # „Nova narudžbenica sa uputnice…” on the board (v0.60.1)
     "lab_usage": ("lab_usage",),              # „Potrošnja antitela…”, the slide marks 1/3 · 2/3 · cela, stock
+    "positivity": ("positivity",),            # Laboratorija ▾ → „Stope pozitivnosti…” (positivity.py)
     # report form (v0.49)
     "ihc_results": ("lab_order", "lab_propose"),   # the section „Imunohistohemija”: rows of the ordered antibodies
     # workplace role of the PC (v0.52): parts a workplace may leave out (workplace.ROLE_OPTIONS)
