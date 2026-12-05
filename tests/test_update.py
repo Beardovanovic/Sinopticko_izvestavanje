@@ -698,18 +698,16 @@ def test_run_with_progress_returns_the_result_or_the_error(qapp):
 
 
 def test_starter_installs_then_starts_the_new_version(qapp, pc, monkeypatch):
-    from sinoptik import __version__
     from sinoptik.ui import update_ui
-    nxt = ".".join(str(x) for x in (update.vkey(__version__)[0], update.vkey(__version__)[1] + 1, 0))
-    update.publish(make_zip(pc["tmp"], nxt, 14), pc["folder"])
+    update.publish(make_zip(pc["tmp"], "9.99.0", 14), pc["folder"])
     monkeypatch.setattr(update, "code_dir", lambda: pc["root"])
     monkeypatch.setattr(storage, "load_config", lambda d, argv=None: pc["cfg"])
     started = []
     monkeypatch.setattr(update, "spawn", lambda target, args, **kw: started.append((target, args)))
     monkeypatch.delenv(update.NO_HOP, raising=False)
     assert update_ui.starter(qapp, pc["tmp"], ["--x"]) == 0
-    assert started == [(pc["root"] / "verzije" / nxt, ["--x"])]
-    monkeypatch.setenv(update.NO_HOP, nxt)
+    assert started == [(pc["root"] / "verzije" / "9.99.0", ["--x"])]
+    monkeypatch.setenv(update.NO_HOP, "9.99.0")
     assert update_ui.starter(qapp, pc["tmp"], []) is None and len(started) == 1
 
 

@@ -670,7 +670,6 @@ class ImagingWindow(QMainWindow):
         omenu = QMenu(self)
         omenu.addAction("Štampaj uputnicu…", lambda: self._print_order("order"))
         omenu.addAction("Štampaj nalepnicu za posudu…", lambda: self._print_order("label"))
-        omenu.addAction("Sačuvaj uputnicu kao PDF…", lambda: self._print_order("pdf"))
         self.order_print_btn = QToolButton(text="Štampa ▾")
         self.order_print_btn.setMenu(omenu)
         self.order_print_btn.setPopupMode(QToolButton.InstantPopup)
@@ -1311,8 +1310,7 @@ class ImagingWindow(QMainWindow):
             return
         o = self._order_store().get(o["id"]) or o
         names = self._names()
-        {"order": lambda: OU.print_order(self, o, names), "label": lambda: OU.print_label(self, o),
-         "pdf": lambda: OU.save_order_pdf(self, o, names)}[what]()
+        {"order": lambda: OU.print_order(self, o, names), "label": lambda: OU.print_label(self, o)}[what]()
 
     def _html(self) -> str:
         return I.report_html(self.collect(), self._names())

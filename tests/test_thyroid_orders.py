@@ -341,6 +341,7 @@ def test_order_dialog_saves_a_new_order_and_shows_the_stage_on_the_card(db, qapp
     monkeypatch.setattr(UO.NmOrderDialog, "exec", lambda dlg: made.append(dlg) or 0)
     w.order_fna(1)
     assert made[-1].order["id"] == o["id"] and not made[-1].cancel_btn.isHidden()
+    assert [a.text() for a in made[-1].pmenu.actions()] == ["Štampaj uputnicu…", "Štampaj nalepnicu za razmaze…"]
     s = N.NmOrderStore(db.conn)
     s.receive(o["id"], db.users, "teh", PW, 4, case_number="900/26")
     w._load_orders()
@@ -368,13 +369,12 @@ def test_an_unsaved_report_is_saved_before_the_order(db, qapp, quiet, monkeypatc
     w.deleteLater()
 
 
-def test_paper_paints_and_pdf(db, qapp):
+def test_paper_paints_and_no_pdf(db, qapp):
     import sinoptik.ui.thyroid_orders as UO
     u = _users(db)
     s, _r, o = _order(db, u)
     a = s.save(o, u["nm"])
-    pdf = UO.order_pdf(a, {"nm": "dr Nina Nuklearna"})
-    assert pdf.startswith(b"%PDF")
+    assert not hasattr(UO, "order_pdf") and not hasattr(UO, "save_order_pdf")   # no PDF of the order (5 Dec 2026)
     from PySide6.QtGui import QImage, QPainter
     img = QImage(560, 300, QImage.Format_RGB32)
     img.fill(0xFFFFFF)

@@ -70,14 +70,14 @@ NO_ROLE_LABEL = "— bez uloge (sve kao do sada) —"
 # it), so a new option never appears on, or disappears from, a workplace by accident.
 ROLE_OPTIONS: dict[str, frozenset[str]] = {
     GROSSING: frozenset({
-        "new_case", "save", "wording", "wording_model", "dictation", "dictation_train", "frozen",
+        "new_case", "save", "wording", "wording_model", "phrases", "dictation", "dictation_train", "frozen",
         "et_second_number", "labels", "case_code", "print", "photos", "indexing", "lab_grossing", "photo_assign",
         "radiology", "nuclear_tab"}),
     MAKROSKOP: frozenset({
         "lab_board", "lab_devices", "lab_stainer", "lab_staining", "lab_paper_order", "lab_usage", "lab_grossing",
         "labels", "case_code", "print", "photos", "photo_assign", "imaging_receive", "rfzo_sheet"}),   # v0.63 (Bojan 29 Nov): the technician gives photos to cases
     PATHOLOGIST: frozenset({
-        "new_case", "save", "finalize", "reopen", "addendum", "history", "suggest", "wording", "wording_model",
+        "new_case", "save", "finalize", "reopen", "addendum", "history", "suggest", "wording", "wording_model", "phrases",
         "report_view", "frozen", "et_second_number", "copy", "export", "delete", "print", "lab", "lab_blocks",
         "lab_confirm", "lab_hitno", "ihc_results", "photos", "slides", "indexing", "photo_assign", "radiology",
         "nuclear_tab", "positivity"}),
