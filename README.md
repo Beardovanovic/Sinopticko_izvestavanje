@@ -529,6 +529,9 @@ U CAP protokolima jajnika/jajovoda/peritoneuma, materice i sarkoma materice dugm
 pitanja o peritonealnoj tečnosti uzima rezultat citološkog nalaza seroznih tečnosti istog pacijenta kao predlog;
 polje se menja tek kada ga patolog prihvati.
 
+Punkcija dojke (FNA) sa uputnice centra za snimanje povezuje se samo sa šablonom **Citologija dojke**; „Otvori
+slučaj po uputnici” odmah bira taj šablon. Slučaj koji je ranije povezan sa drugim šablonom ostaje kako jeste.
+
 **Korelacija citologija – histologija.** Pri potpisu histološkog slučaja BRPIS nudi potpisane citološke nalaze istog
 pacijenta (samo po ID-u pacijenta) i istog organa, potpisane najviše 12 meseci pre otvaranja slučaja (spisak organa:
 `sinoptik/data/cyto_histo.json`; serozne i druge tečnosti se ne uparuju same). Patolog bira Saglasno, Manja razlika,
