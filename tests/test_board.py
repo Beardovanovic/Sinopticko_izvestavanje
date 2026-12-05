@@ -425,3 +425,18 @@ def test_editor_shows_the_privacy_hint_and_prefills_a_correction(env, qapp, ui):
     d.everyone.setChecked(True)
     assert d.values()["places"] == []
     d.close()
+
+
+def test_entry_in_the_real_help_menu_of_bug_reports(env, qapp, ui):
+    from sinoptik.ui import bugreport as bugreport_ui
+    db, u = env
+    w = _main(qapp)
+    w.user = u["pat"]
+    help_btn = bugreport_ui.attach(w, db, lambda: u["pat"])
+    btn = ui.install(w, db, box=False)
+    texts = [a.text() for a in help_btn.menu_.actions()]
+    assert texts.index(B.MENU_TEXT) < texts.index(help_btn.a_report.text())     # before „Prijavi grešku…”
+    _post(db, u["admin"])
+    ui.refresh_all()
+    assert btn.help_action.text() == "Oglasna tabla (1)…"
+    w.close()
