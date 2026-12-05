@@ -35,7 +35,8 @@ PLACES = {**LABS, "gross": "Makroskopija", "intake": "Prijem materijala", "exter
 PLACES_SHARED = ("gross", "intake", "external", "other")     # seen by every laboratory user
 STATUS = {"open": "otvoreno", "closed": "zatvoreno"}
 SOURCES = {"general": "Laboratorija", "card": "kartica na tabli", "impossible": "„Nije moguće” na kartici",
-           "run_control": "kontrola bojenja", "gross": "Makroskopija", "external": "Spoljašnji materijal"}
+           "run_control": "kontrola bojenja", "gross": "Makroskopija", "external": "Spoljašnji materijal",
+           "processor": "Procesor tkiva", "chem": "Hemikalije"}     # L8 rotation log, L13 chemicals register
 # the kinds the list starts with: (name, reason required)
 SEED_KINDS = (
     ("Ponovno sečenje", True),

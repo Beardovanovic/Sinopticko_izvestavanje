@@ -460,3 +460,13 @@ def test_settings_window(lab, ui, no_nc):
     s.people.item(names.index("oba")).setCheckState(Qt.Checked)
     s.accept()
     assert C.warn_days(db.conn) == 14 and C.sds_years(db.conn) == 5 and C.managers(db.conn) == ["oba"]
+
+
+def test_nonconformance_from_the_register_keeps_its_source(lab):
+    """„Hemikalije” is a source of the non-conformance log (v0.105.0): the register's spill keeps it."""
+    from sinoptik import nonconformance as N
+    db, u = lab
+    kid = next(k["id"] for k in N.kinds(db.conn) if k["active"])
+    r = N.get(db.conn, N.record(db.conn, u["imu"], kid, C.NC_PLACE, description="Prosut ksilol",
+                                source=C.NC_SOURCE))
+    assert r["source"] == C.NC_SOURCE == "chem" and N.SOURCES[C.NC_SOURCE] == "Hemikalije"

@@ -334,3 +334,13 @@ def test_administrator_adds_a_processor_and_stations(lab, qapp, monkeypatch):
     s = R.stations(db.conn, did)[0]
     assert (s["number"], s["reagent"], s["max_days"], s["max_runs"]) == (1, "Formalin 10%", 7, None)
     d.close()
+
+
+def test_nonconformance_from_the_rotation_log_keeps_its_source(lab):
+    """„Procesor tkiva” is a source of the non-conformance log (v0.105.0), so a record opened here keeps it."""
+    from sinoptik import nonconformance as N
+    db, u = lab
+    kid = next(k["id"] for k in N.kinds(db.conn) if k["active"])
+    r = N.get(db.conn, N.record(db.conn, u["his"], kid, "histo", description="Ksilol zamenjen kasno",
+                                source="processor"))
+    assert r["source"] == "processor" and N.SOURCES["processor"] == "Procesor tkiva"
