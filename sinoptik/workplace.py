@@ -75,14 +75,14 @@ ROLE_OPTIONS: dict[str, frozenset[str]] = {
         "radiology", "nuclear_tab"}),
     MAKROSKOP: frozenset({
         "lab_board", "lab_devices", "lab_stainer", "lab_staining", "lab_paper_order", "lab_usage", "lab_grossing",
-        "labels", "case_code", "print", "photos", "photo_assign", "imaging_receive"}),   # v0.63 (Bojan 29 Nov): the technician gives photos to cases
+        "labels", "case_code", "print", "photos", "photo_assign", "imaging_receive", "rfzo_sheet"}),   # v0.63 (Bojan 29 Nov): the technician gives photos to cases
     PATHOLOGIST: frozenset({
         "new_case", "save", "finalize", "reopen", "addendum", "history", "suggest", "wording", "wording_model", "phrases",
         "report_view", "frozen", "et_second_number", "copy", "export", "delete", "print", "lab", "lab_blocks",
         "lab_confirm", "lab_hitno", "ihc_results", "photos", "slides", "indexing", "photo_assign", "radiology",
         "nuclear_tab"}),
     LAB: frozenset({"lab_board", "lab_devices", "lab_stainer", "lab_staining", "lab_paper_order", "lab_usage",
-                 "imaging_receive"}),
+                 "imaging_receive", "rfzo_sheet"}),
     STORAGE: frozenset(),
     STRONG: frozenset(),
     SCANNER: frozenset({"scanner_board", "slides", "indexing", "lab_hitno"}),   # Hitno part B: pathologists mark cards

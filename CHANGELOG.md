@@ -35,6 +35,19 @@ git switch -c moja-grana origin/release/v0.5
 - „Moje prijave grešaka…” za korisnika; administrator: „Prijave grešaka…” sa statusom, napomenom i izvozom.
 
 Bez promene šeme baze (ostaje 22; nove tabele se same prave).
+## v0.94.0 — RFZO usluge: šifre po radnim mestima i lista za unos u BIRPIS (2026-12-05)
+
+- Novi prozor **„RFZO usluge…”** (Laboratorija; tehničar i administrator): za izabrano radno mesto i dan ili period,
+  po PH broju i ID-u pacijenta, RFZO L-šifre i količine za unos u BIRPIS. Bez cena. Izvoz u Excel i štampa.
+- Šifre se računaju iz onoga što BRPIS već beleži: svaka linija antitela završene IHC narudžbenice (ER, PR, HER2,
+  PD-L1, Ki-67, ALK, ROS1 i četiri MMR antitela L025179, ostala L029587), Prekalupljivanje L025620 po kalupu,
+  ex tempore L026542, spoljašnji materijal (Revizija L010888, Konsultacija i Drugo mišljenje L026567 sa kalupima,
+  L026559 samo sa pločicama).
+- **„Označi kao uneto u BIRPIS”** pamti ko je i kada uneo šifre slučaja; kasnija promena (novo antitelo, otkazana
+  narudžbenica) pojavljuje se među **ispravkama**.
+- Administrator u **Podešavanja → „RFZO šifre…”** bira koje šifre koristi svako radno mesto (Makroskopija,
+  Histolab, Imunolab, Citologija, Ex tempore, Spoljašnji materijal, Obdukcije i nova koja doda) i menja šifru svakog
+  događaja. Spisak od 361 šifre je RFZO cenovnik laboratorijskih usluga, oblast X, bez cena.
 
 ## v0.93.1 — Nuklearna medicina: kod dece obe preporuke za Betezda III/IV (2026-12-05)
 

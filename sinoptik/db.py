@@ -348,6 +348,8 @@ class CaseDB:
         et_agreement.create(self.conn)
         from . import reminders                      # 2: „Podsetnici” and the antibody panels (no schema bump)
         reminders.create(self.conn)
+        from . import rfzo                           # RFZO 4a: codes, mapping, „uneto u BIRPIS” (no bump)
+        rfzo.create(self.conn)
         from . import worklists                      # „Radne liste” and „Na čekanju” (no schema bump)
         worklists.create(self.conn)
         from . import phrases                        # Biblioteka fraza: own and shared phrases (no schema bump)
