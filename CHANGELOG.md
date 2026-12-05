@@ -8,6 +8,15 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.93.1 — Nuklearna medicina: kod dece obe preporuke za Betezda III/IV (2026-12-05)
+
+- Kod pacijenta mlađeg od 18 godina red preporuke **„Neodređena citologija (Betezda III ili IV)”** sada daje obe
+  preporuke, jednu ispod druge, svaku sa izvorom: **prema ETA (2022)** ponovljena FNA posle 6 meseci, a ako je nalaz
+  ponovo neodređen, dalji postupak dogovoriti na multidisciplinarnom konzilijumu; **prema ATA (2015)** kod većine
+  čvorova prednost ima hirurgija (lobektomija sa istmusektomijom) u odnosu na ponovljenu FNA. Isto u spisku za
+  štikliranje, u tekstu izveštaja, na štampi i u PDF-u. Nema podešavanja koje bira jednu od njih.
+- Punoletstvo ostaje od navršenih 18 godina. Kod odraslih se ništa ne menja.
+
 ## v0.93.0 — BRPIS i u imenu foldera u zip-u (2026-12-05)
 
 - Folder **u zip-u** prenosive verzije sada se zove **BRPIS** (ranije Sinoptik). Ime samog zip fajla ostaje
