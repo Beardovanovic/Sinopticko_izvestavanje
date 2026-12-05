@@ -353,7 +353,7 @@ def test_photo_list_opens_pictures_here_and_videos_in_windows(lab, ui, folder, q
         panel.view.addItem(it)
         panel._open_item(it)
     assert opened_here == [(str(photo), ["A1", "B1", "B2"])]
-    assert opened_windows == [str(video)]
+    assert [Path(x) for x in opened_windows] == [video]          # Qt gives „/” on Windows too
     D.save(db.conn, u["pat"], D.photo_key(photo), [LINE])
     PD.mark_drawn(panel)
     assert panel.view.item(0).text().startswith(PD.DRAWN_MARK) and not panel.view.item(1).text().startswith("✎")
