@@ -22,6 +22,9 @@ git switch -c moja-grana origin/release/v0.5
 - **„Preuzmi iz citologije”** u CAP protokolima jajnika/jajovoda/peritoneuma, materice i sarkoma materice: dugme
   pored pitanja o peritonealnoj tečnosti (ispirku) uzima rezultat citološkog nalaza seroznih tečnosti istog
   pacijenta i nudi ga kao predlog. Polje se menja tek kada ga patolog prihvati; ništa se ne upisuje samo.
+- **Nuklearna medicina, deca, Betezda III/IV:** preporuke prema ETA (2022) i prema ATA (2015) su sada dva
+  odvojena reda za štikliranje; lekar bira jednu ili obe (ništa nije unapred štiklirano). Obe zajedno se štampaju
+  kao u v0.93.1, naslov jednom i dva reda ispod. Nalazi sačuvani u v0.93.1 ostaju kakvi su.
 - Bez promene baze.
 
 ## v0.93.1 — Nuklearna medicina: kod dece obe preporuke za Betezda III/IV (2026-12-05)
