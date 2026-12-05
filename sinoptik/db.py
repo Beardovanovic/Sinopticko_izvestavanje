@@ -354,6 +354,8 @@ class CaseDB:
         rfzo.create(self.conn)
         from . import template_versions              # P14: versions of the templates, per case (no schema bump)
         template_versions.create(self.conn)
+        from . import eqa                            # L9: external quality assessment register (no schema bump)
+        eqa.create(self.conn)
         live.create(self.conn)                       # last: its triggers need every table above
         if version < SCHEMA_VERSION:
             self.conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")

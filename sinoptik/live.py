@@ -51,6 +51,9 @@ _TRIGGERS = (
     ("sop_procedures", SOP, ("INSERT",)), ("sop_versions", SOP, ("INSERT", "UPDATE")),   # sop.py
     ("sop_signs", SOP, ("INSERT",)),
     ("lab_run_controls", IHC, ("INSERT", "UPDATE", "DELETE")),        # 3a: the pathologist's control warnings
+    ("eqa_schemes", LAB, ("INSERT", "UPDATE", "DELETE")),             # L9: EQA register (eqa.py)
+    ("eqa_rounds", LAB, ("INSERT", "UPDATE", "DELETE")),
+    ("eqa_documents", LAB, ("INSERT", "DELETE")),
 )
 # a running PC's first row (no role yet) is no change for the others
 _WHEN = {("workplaces", "INSERT"): "NEW.role IS NOT NULL"}
