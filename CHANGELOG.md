@@ -8,7 +8,9 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
-## vX.Y.Z — Procedure (SOP): verzije i potvrda čitanja potpisom (2026-12-04)
+## v0.114.0 — Procedure (SOP) sa potpisom, verzije šablona i spoljašnja kontrola kvaliteta (EQA) (2026-12-05)
+
+### Procedure (SOP): verzije i potvrda čitanja potpisom
 
 - **„Procedure (N)”** na traci alata prozora koji program otvori: N je broj procedura čiju važeću verziju korisnik
   još treba da pročita i potpiše (dugme je upozoravajuće boje dok je N veće od nule). Kad prozor ima dugme
@@ -26,7 +28,34 @@ git switch -c moja-grana origin/release/v0.5
   potpisao („Po korisnicima…”) i sve to izvozi u Excel.
 - Posle prijave nemodalni prozorčić navodi procedure za potpis („Otvori procedure” / „Kasnije”); ništa ne sprečava
   rad ni potpisivanje nalaza. Nema podataka o pacijentima.
+
+### Verzije šablona: verzija svakog šablona i slučaja, potpisan izveštaj se ne menja
+
+- Svaki šablon izveštaja dobija svoju verziju (izdanje iz šablona i otisak njegovog sadržaja: naslovi, odeljci,
+  pitanja, odgovori, tekst, jedinice, šifre). BRPIS sam beleži svaku novu verziju (kada je prvi put viđena, verzija
+  programa, računar) i čuva je, pa se bilo koje dve verzije mogu uporediti.
+- Za svaki slučaj se pamti verzija šablona na početku rada i pri potpisu. Kad se otvori nepotpisan slučaj čiji je
+  šablon u međuvremenu izmenjen, prikazuje se tiha napomena „Šablon je izmenjen od početka rada…” i dugme
+  „Šta je promenjeno…”; ništa se ne briše i ništa ne sprečava rad.
+- Pregled i „Kopiraj” potpisanog slučaja koriste sačuvan potpisan tekst kad se šablon promenio posle potpisa.
+- Podešavanja ▸ „Verzije šablona…” (administrator): važeća verzija po šablonu, nepotpisani slučajevi na starijoj
+  verziji, poređenje dve verzije i izvoz u Excel. U štampanom i kopiranom izveštaju nema novog teksta.
+
+### Spoljašnja kontrola kvaliteta (EQA): registar šema i kola
+
+- **„EQA…”** na traci table laboratorije (pored „Aparati…”); piše „EQA (N)…” kad N neposlatih kola ima rok u
+  narednim danima (podešava administrator, podrazumevano 14) ili je rok prošao.
+- Šeme (unapred upisano 9 čestih: NordiQC, UK NEQAS, QuIP, ESP, EMQN, GenQA, nacionalna šema – neaktivne dok ih
+  administrator ne uključi) i kola: šifra kola, marker ili tema, datumi prijema, roka, slanja i rezultata, ocena
+  (optimalno, dobro, granično, nezadovoljavajuće, bez ocene), komentar ocenjivača, protokol (antitelo, klon,
+  razblaženje, platforma), odgovorna osoba i dokumenti.
+- Kolo sa ocenom granično ili nezadovoljavajuće zatvara se tek sa uzrokom i korektivnom merom. Istorija promena
+  se ne menja i ne briše.
+- Registar sa filterima, spiskom kola kojima ističe rok, zbirom po godini i markeru i izvozom u Excel. Uređuju
+  administrator i tehničari koje on odredi; nema podataka o pacijentima.
+
 - Bez promene šeme baze (nove tabele se prave same).
+
 ## v0.94.0 — RFZO usluge: šifre po radnim mestima i lista za unos u BIRPIS (2026-12-05)
 
 - Novi prozor **„RFZO usluge…”** (Laboratorija; tehničar i administrator): za izabrano radno mesto i dan ili period,
