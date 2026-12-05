@@ -76,6 +76,7 @@ S_REQUEST = "dict_train_request"         # „Obuči model diktata” pressed: '
 S_LOCK = "dict_train_lock"               # a round in progress: 'host|time'
 S_LAST = "dict_last_round"               # time the last round finished without error
 S_PLAIN_KEY = "dict_audio_key"           # only for a database without encryption
+S_PREV_KEYS = "dict_audio_keys_prev"     # JSON [hex]: earlier audio keys, read only (serverdb.py, a re-keyed database)
 S_NOTICE = "dict_notice:"                # + username: the one-time notice was shown
 S_DEPT_ON = "dict_dept_on"               # '1' (default) | '0': the department model is trained and used (v0.59)
 S_DEPT_EVAL = "dict_dept_eval"           # JSON: the last per-user comparison stock / department / personal (v0.59)
@@ -292,13 +293,53 @@ def audio_key(db) -> bytes:
     """32 bytes. From the SQLCipher key (HMAC, so the database key itself is never used twice); a plain database
     gets a random key kept in its settings."""
     if getattr(db, "key", None):
-        return hmac.new(db.key, b"sinoptik-diktati-v1", hashlib.sha256).digest()
+        return key_for(db.key)
     k = _setting(db.conn, S_PLAIN_KEY)
     if not k:
         k = secrets.token_hex(32)
         with db.conn:
             _set(db.conn, S_PLAIN_KEY, k)
     return bytes.fromhex(k)
+
+
+def key_for(db_key: bytes | None) -> bytes | None:
+    """The audio key an encrypted database with this SQLCipher key gives (None for a plain database)."""
+    return hmac.new(db_key, b"sinoptik-diktati-v1", hashlib.sha256).digest() if db_key else None
+
+
+def audio_keys(db) -> list[bytes]:
+    """The key new audio is written with, then the keys older audio may still be under (server database step,
+    serverdb.py): the plain database's key kept in its settings after the database was encrypted, and any earlier
+    keys. Read only – nothing new is ever written with a fallback key."""
+    keys = [audio_key(db)]
+    extra = []
+    if getattr(db, "key", None):
+        k = _setting(db.conn, S_PLAIN_KEY)
+        if k:
+            extra.append(k)
+    try:
+        extra += json.loads(_setting(db.conn, S_PREV_KEYS) or "[]")
+    except ValueError:
+        pass
+    for k in extra:
+        try:
+            b = bytes.fromhex(k)
+        except (TypeError, ValueError):
+            continue
+        if b not in keys:
+            keys.append(b)
+    return keys
+
+
+def decrypt_any(keys: list[bytes], blob: bytes, token: str) -> tuple[bytes, bytes]:
+    """(plain data, the key that opened it) – tries the keys in order; ValueError when none does."""
+    from cryptography.exceptions import InvalidTag
+    for k in keys:
+        try:
+            return decrypt(k, blob, token), k
+        except InvalidTag:
+            continue
+    raise ValueError("snimak nije moguće otvoriti nijednim ključem baze")
 
 
 def encrypt(key: bytes, data: bytes, token: str) -> bytes:
@@ -463,15 +504,23 @@ def flush_local(db) -> int:
     if not src_dir.is_dir():
         return 0
     moved = 0
+    keys = audio_keys(db)
     for r in db.conn.execute("SELECT id, token FROM dictation_clips WHERE audio='local'").fetchall():
         src = clip_path(src_dir, r[1])
         if not src.is_file():
             continue
         dst = clip_path(audio_dir(db), r[1])
         try:
+            data = src.read_bytes()
+            try:
+                plain, used = decrypt_any(keys, data, r[1])
+                if used != keys[0]:                      # waited here while the database was encrypted: new key
+                    data = encrypt(keys[0], plain, r[1])
+            except ValueError:
+                pass                                     # moved as it is; load_audio says so if it is unreadable
             dst.parent.mkdir(parents=True, exist_ok=True)
             tmp = dst.with_suffix(".tmp")
-            tmp.write_bytes(src.read_bytes())
+            tmp.write_bytes(data)
             os.replace(tmp, dst)
             src.unlink()
         except OSError:
@@ -487,7 +536,7 @@ def load_audio(db, c: Clip):
     for folder in (audio_dir(db), local_dir() / PENDING_DIR):
         p = clip_path(folder, c.token)
         if p.is_file():
-            return decode_flac(decrypt(audio_key(db), p.read_bytes(), c.token))
+            return decode_flac(decrypt_any(audio_keys(db), p.read_bytes(), c.token)[0])
     raise FileNotFoundError(c.token)
 
 

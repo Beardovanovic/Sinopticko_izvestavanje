@@ -53,6 +53,7 @@ from . import worklists as wl_ui
 from . import et_agreement as et_ui
 from . import reminders as rem_ui
 from . import amendments as amend_ui
+from . import server_setup as server_ui
 
 STATUS_LABEL = {"draft": "nacrt", "final": "finalizovan"}
 
@@ -310,6 +311,7 @@ class MainWindow(QMainWindow):
         self.a_photo_duty.setChecked(photo_duty.required(self.db))
         self.a_photo_duty.toggled.connect(self.set_photo_duty)
         self.a_database = smenu.addAction("Baza podataka…", self.show_database)
+        self.a_server_setup = smenu.addAction("Podešavanje servera…", lambda: server_ui.show_setup(self))
         self.a_publish = smenu.addAction("Objavi verziju za sve računare…", lambda: update_ui.show_publish(self))  # v0.54
         self.a_users = smenu.addAction("Korisnici…", self.show_users)
         self.a_workplaces = smenu.addAction("Radna mesta računara…", self.show_workplaces)     # v0.52
