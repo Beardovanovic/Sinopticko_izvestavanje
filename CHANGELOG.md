@@ -8,6 +8,29 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.117.0 — Rotacija reagenasa, provera pravopisa, crtanje na fotografijama i registar hemikalija (2026-12-05)
+
+- **Rotacija reagenasa procesora** („Rotacija reagenasa…”, administrator i Histolab): stanice svakog procesora
+  tkiva (aparat sa stanicama iz „Aparati…”), granice po broju ciklusa, kaseta ili dana, dnevnik ciklusa i zamena koji
+  se ne briše (otkazivanje je novi red), predlog rotacije po grupi stanica (prva se baca, ostale se pomeraju napred,
+  poslednja je sveža), broj kaseta dana iz odštampanih nalepnica i izvoz u Excel.
+- **Provera pravopisa bez interneta**: talasasto podvlačenje pogrešno napisanih reči u dugim poljima slobodnog
+  teksta, u dodatku i u rezultatu ex tempore analize; desni klik daje predloge (prvo iz naših lista, zatim iz rečnika,
+  meni se otvara odmah), „Dodaj u rečnik” (za celo odeljenje) i „Zanemari”. Rečnici: srpski latinica (LibreOffice,
+  MPL-2.0) i engleski (SCOWL), uz reči šablona, spisak latinskih i medicinskih izraza i rečnik diktiranja. Tri
+  prekidača: administrator (za sve), ovaj računar (za slabiji računar) i korisnik („Provera pravopisa” u meniju
+  korisnika). Rečnici (oko 250 MB memorije) se učitavaju tek kad korisnik prvi put uđe u proveravano polje.
+  Podešavanja → **„Rečnik odeljenja…”**: pregled, uklanjanje, uvoz i izvoz Excel-a. Ništa ne izlazi sa računara.
+- **Crtanje na fotografijama makroskopije**: dvoklik na fotografiju otvara prozor za crtanje (linija, strelica,
+  slobodna linija, pravougaonik, elipsa, tekst, oznaka kasete, lenjir u mm sa razmerom); crtež se čuva odvojeno od
+  fotografije (fajl fotografije se nikad ne menja), „Sačuvaj kopiju sa crtežom…”.
+- **Nožna pedala** („Nožna pedala…” u meniju korisnika, po računaru, isključena dok se ne podesi): jedan naučeni
+  taster pokreće i zaustavlja diktiranje. Nije isprobano sa pravom pedalom.
+- **Registar opasnih hemikalija** („Hemikalije…”, Laboratorija): hemikalije sa CAS brojem, GHS piktogramima, H i P
+  oznakama (zvanični tekstovi Pravilnika), bezbednosni listovi (PDF) sa starošću, prijem, otvaranje, utrošak i
+  predaja otpada (kategorije iz Kataloga otpada), lotovi i rokovi, brojač onoga što traži pažnju, izvoz u Excel.
+  Merodavan je bezbednosni list dobavljača.
+
 ## v0.94.0 — RFZO usluge: šifre po radnim mestima i lista za unos u BIRPIS (2026-12-05)
 
 - Novi prozor **„RFZO usluge…”** (Laboratorija; tehničar i administrator): za izabrano radno mesto i dan ili period,
