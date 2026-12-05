@@ -53,6 +53,8 @@ git switch -c moja-grana origin/release/v0.5
   se ne menja i ne briše.
 - Registar sa filterima, spiskom kola kojima ističe rok, zbirom po godini i markeru i izvozom u Excel. Uređuju
   administrator i tehničari koje on odredi; nema podataka o pacijentima.
+- Neusaglašenost otvorena iz kola EQA upisuje se sa izvorom **„EQA”**; spisak neusaglašenosti dobija filter
+  „Izvor:” (stari upisi ostaju kakvi su bili).
 
 - Bez promene šeme baze (nove tabele se prave same).
 ## v0.105.0 — Laboratorija: temperature, verifikacija lotova antitela i neusaglašenosti (2026-12-05)

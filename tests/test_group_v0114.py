@@ -126,3 +126,49 @@ def test_an_edited_template_registers_as_a_new_version(env, protocols):
     # the other templates did not get a new version
     others = db.conn.execute("SELECT COUNT(*) FROM template_versions WHERE protocol_id != ?", (PROTO,)).fetchone()[0]
     assert others == len(protocols) - 1
+
+
+# ---------------------------------------------------------------- EQA findings in the non-conformance log
+def test_a_non_conformance_from_the_eqa_register_shows_and_filters_as_eqa(protocols, tmp_path):
+    """EQA (L9) opens the non-conformance entry (L5) with source „eqa”: it is kept as EQA (not „Laboratorija”), the
+    list filters by it and the record says where it came from; older records and other sources are untouched."""
+    import lab_support as S
+    from PySide6.QtWidgets import QApplication, QLabel
+    from sinoptik import eqa as E
+    from sinoptik import nonconformance as N
+    from sinoptik.ui import nonconformance as UI
+    QApplication.instance() or QApplication([])
+    db, u = S.fresh(S.template(tmp_path / "base.db", protocols), tmp_path, protocols)
+    try:
+        assert N.SOURCES[E.NC_SOURCE] == "EQA"
+        kind = N.kinds(db.conn)[0]
+
+        def exec_(d):                                   # the user picks the first kind and saves
+            d.kind_buttons[kind["id"]].click()
+            return d.result()
+        old_exec = UI.EntryDialog.exec
+        UI.EntryDialog.exec = exec_
+        try:
+            nid = UI.open_entry(None, db, u["admin"], place="imuno", source=E.NC_SOURCE,
+                                description="EQA NordiQC, kolo Run 76\nmarker/tema: HER2")
+        finally:
+            UI.EntryDialog.exec = old_exec
+        assert nid and N.get(db.conn, nid)["source"] == "eqa"
+        plain = N.record(db.conn, u["admin"], kind["id"], "histo", description="staro")
+        db.conn.execute("UPDATE nonconformances SET source = NULL WHERE id = ?", (plain,))   # an old record
+        db.conn.commit()
+        assert [r["id"] for r in N.query(db.conn, u["admin"], source="eqa")] == [nid]
+        assert [r["id"] for r in N.query(db.conn, u["admin"], source="general")] == [plain]
+        assert {r["id"] for r in N.query(db.conn, u["admin"])} == {nid, plain}
+        d = UI.ListDialog(db, u["admin"])
+        assert d.table.rowCount() == 2
+        d.source.setCurrentIndex(d.source.findData("eqa"))
+        assert d.table.rowCount() == 1
+        d.source.setCurrentIndex(0)
+        assert d.table.rowCount() == 2
+        d.close()
+        detail = UI.DetailDialog(db, u["admin"], N.get(db.conn, nid))
+        assert any("(EQA)" in lab.text() for lab in detail.findChildren(QLabel))
+        detail.close()
+    finally:
+        db.conn.close()
