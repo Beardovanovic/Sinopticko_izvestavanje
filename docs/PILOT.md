@@ -96,6 +96,37 @@ prijavu problema.
 9. Stara nešifrovana datoteka je preimenovana u `sinoptik_premestena_<datum>.db` – kada je sve provereno,
    obrisati je trajno.
 
+## 3a. Podešavanje servera – pregled koraka
+
+**Podešavanja → Podešavanje servera…** (administrator) prikazuje sve korake iz tačaka 2–3 sa stanjem sada (✔ urađeno,
+⚠ upozorenje, ✖ treba uraditi): baza u deljenom folderu, šifrovanje, kod za oporavak odštampan i zaključan (dva
+primerka, jedan zapečaćen kod uprave ili IT-a; dugme „Odštampaj kod…”), rezervne kopije na drugom disku, noćni Windows
+zadatak, drugi folder za kopije, provera mreže i da li je nadogradnja baze u toku. Svako dugme otvara postojeći prozor
+za taj korak.
+
+- **Premeštanje i šifrovanje** prenose i ono što je pored baze: snimke diktata (`diktati\`, ponovo šifrovane novim
+  ključem i proverene pre nego što se baza premesti; ako nešto ne prođe, baza ostaje kakva je bila), model provere
+  organa (`modeli\organi\`) i modele diktata (`diktat_modeli\`). `indeksi\` i `azuriranje\` se ne prenose (prave
+  se ponovo). Folder koji je ručno podešen u programu ostaje gde jeste.
+- Stara nešifrovana datoteka `sinoptik_premestena_<datum>.db` i stari folderi ostaju **14 dana**, pa ih BRPIS sam
+  briše pri pokretanju administratora na tom računaru (zapis u `sinoptik.log`). Datum piše u poruci posle premeštanja.
+- Kopije pre nadogradnje (`sinoptik_pre-vNN_<datum>.db` pored baze): čuvaju se najnovije 3, a nijedna mlađa od 14 dana
+  se ne briše.
+- **Drugi folder za kopije** (Rezervne kopije → „Drugi folder…”, preporuka: deljeni folder na drugom računaru): posle
+  svake proverene kopije BRPIS je kopira i tamo i proverava. Ako ne uspe, rad se nastavlja, a administrator dobija
+  upozorenje pri sledećem pokretanju (i red `UPOZORENJE` u logu noćne kopije).
+- **Čitljivi izveštaji:** kod šifrovane baze nedeljni izvoz svih potpisanih izveštaja ide samo šifrovan, u rezervnu
+  kopiju (`izvestaji.sifrovano` u .zip-u). Nešifrovan izvoz je samo ručna radnja administratora (Rezervne kopije →
+  „Izvezi čitljive izveštaje…”, uz upozorenje). Nešifrovana baza radi kao ranije.
+- **Vraćanje na novom računaru:** prvo pokretanje → „Vrati bazu iz rezervne kopije” → izabrati .zip, upisati kod za
+  oporavak, izabrati gde je baza. Na računaru sa bazom: Rezervne kopije → „Vrati iz datoteke…”. Postojeća baza se
+  uvek prvo sačuva kao kopija.
+- **BitLocker** na disku servera i diska sa kopijama (IT) štiti i snimke, modele i kopije, ne samo bazu.
+
+**Nadogradnje baze (pravilo za razvoj):** promene šeme su samo dodavanje (nove tabele, nove kolone sa podrazumevanom
+vrednošću), bez brisanja i preimenovanja. Računar koji još radi staru verziju dok drugi nadograđuje bazu i dalje piše u
+nju do prinudnog restarta (v0.54), pa stara verzija mora da radi i sa novom šemom.
+
 ## 4. Radne stanice
 
 1. Raspakovati BRPIS i pokrenuti `Sinoptik.exe`.

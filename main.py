@@ -64,6 +64,9 @@ def scheduled_backup() -> int:
         rec = bm.run("scheduled")
         bm.export_reports()
         _log(f"OK {rec['file']} ({rec['cases']} slučajeva)")
+        if bm.mirror_problem():                  # server step: the second folder failed – warned, never blocks
+            _log(f"UPOZORENJE: kopija nije prebačena u drugi folder {bm.mirror_folder}: "
+                 f"{bm.mirror_problem().partition('|')[2]}")
         return 0
     except BackupError as e:
         _log(f"GREŠKA: {e}")
@@ -250,6 +253,8 @@ def main():
         windows = False
     theme.apply_for(user)                            # v0.55: this user's own look on this computer
     backups = BackupManager(db, active=cfg.server)
+    from sinoptik.ui import server_setup             # server step: 14-day cleanup after a move, second backup folder
+    server_setup.on_admin_start(db, user, backups, log=_log)
     if workplace.opens_scanner_board(user):          # v0.62: at the Skener PC the board of its orders is the program
         from sinoptik.ui.scanner_board import ScannerBoard
         win = ScannerBoard(db, user, standalone=True)

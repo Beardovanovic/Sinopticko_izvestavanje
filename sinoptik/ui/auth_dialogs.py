@@ -333,6 +333,15 @@ class BackupDialog(QDialog):
             b.clicked.connect(self.choose)
             row.addWidget(b)
         lay.addLayout(row)
+        row = QHBoxLayout()                              # server step G5: the second folder (another PC)
+        self.mirror = QLabel()
+        self.mirror.setWordWrap(True)
+        row.addWidget(self.mirror, 1)
+        if user.can("manage"):
+            b = QPushButton("Drugi folder…")
+            b.clicked.connect(self.choose_mirror)
+            row.addWidget(b)
+        lay.addLayout(row)
         self.state = QLabel()
         lay.addWidget(self.state)
         self.table = QTableWidget(0, 3)
@@ -349,6 +358,12 @@ class BackupDialog(QDialog):
             r = QPushButton("Vrati izabranu kopiju…")
             r.clicked.connect(self.restore)
             row.addWidget(r)
+            r = QPushButton("Vrati iz datoteke…")                  # server step G6: any zip, recovery code
+            r.clicked.connect(self.restore_file)
+            row.addWidget(r)
+            r = QPushButton("Izvezi čitljive izveštaje…")           # G2: plain text only as the Admin's own act
+            r.clicked.connect(self.export_plain)
+            row.addWidget(r)
         row.addStretch()
         close = QPushButton("Zatvori")
         close.clicked.connect(self.accept)
@@ -359,6 +374,11 @@ class BackupDialog(QDialog):
     def refresh(self):
         f = self.bm.folder
         self.folder.setText(f"Folder: {f}" if f else "Folder: <i>nije podešen</i>")
+        m, problem = self.bm.mirror_folder, self.bm.mirror_problem()
+        self.mirror.setText(f"Drugi folder: {m}" + (f" – poslednje kopiranje nije uspelo: {problem.partition('|')[2]}"
+                                                     if problem else "") if m else
+                            "Drugi folder: <i>nije podešen</i> (preporuka: deljeni folder na drugom računaru)")
+        theme.set_tone(self.mirror, "alarm" if problem else None)
         level, text = self.bm.status()
         self.state.setText(text)
         theme.set_tone(self.state, level)
@@ -380,6 +400,44 @@ class BackupDialog(QDialog):
         except BackupError as e:
             QMessageBox.warning(self, "Rezervne kopije", str(e))
         self.refresh()
+
+    def choose_mirror(self):
+        from ..backup import BackupError
+        path = QFileDialog.getExistingDirectory(self, "Drugi folder za kopije (npr. deljeni folder na drugom "
+                                                      "računaru); Otkaži = bez drugog foldera",
+                                                str(self.bm.mirror_folder or ""))
+        if not path and self.bm.mirror_folder and QMessageBox.question(
+                self, "Rezervne kopije", "Ukloniti drugi folder za kopije?") == QMessageBox.Yes:
+            self.bm.set_mirror(None)
+        elif path:
+            try:
+                self.bm.set_mirror(path)
+            except BackupError as e:
+                QMessageBox.warning(self, "Rezervne kopije", str(e))
+        self.refresh()
+
+    def restore_file(self):
+        from .server_setup import restore_from_file
+        if restore_from_file(self, self.bm) is not None:
+            self.restored = True
+        self.refresh()
+
+    def export_plain(self):
+        if QMessageBox.warning(
+                self, "Čitljivi izveštaji",
+                "Svi potpisani izveštaji, sa šiframa pacijenata, biće upisani kao NEŠIFROVAN tekst u folder koji "
+                "izaberete. Taj folder čuvajte kao i bazu (pristup samo ovlašćenima) i obrišite ga kada više nije "
+                "potreban.\n\nNastaviti?", QMessageBox.Yes | QMessageBox.No, QMessageBox.No) != QMessageBox.Yes:
+            return
+        path = QFileDialog.getExistingDirectory(self, "Folder za čitljive izveštaje")
+        if not path:
+            return
+        try:
+            out = self.bm.export_reports_plain(path)
+        except OSError as e:
+            QMessageBox.warning(self, "Čitljivi izveštaji", str(e))
+            return
+        QMessageBox.information(self, "Čitljivi izveštaji", f"Izveštaji su upisani u {out}.")
 
     def backup_now(self):
         from ..backup import BackupError

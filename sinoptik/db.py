@@ -246,6 +246,8 @@ class CaseDB:
         version = self.conn.execute("PRAGMA user_version").fetchone()[0]
         if version < SCHEMA_VERSION and backup_first and self.count():
             self.backup(f"pre-v{SCHEMA_VERSION}")
+            from . import serverdb                   # the newest 3 pre-upgrade copies stay, none younger than 14 days
+            serverdb.prune_pre_upgrade(self.path)
         if version < 2:
             self.conn.executescript(SCHEMA_V2)
         if version < 3:
