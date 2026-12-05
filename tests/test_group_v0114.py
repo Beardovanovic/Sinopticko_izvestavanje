@@ -29,8 +29,8 @@ def protocols():
 @pytest.fixture()
 def env(protocols, tmp_path):
     db = CaseDB(tmp_path / "g.db", dict(protocols))
-    mk = lambda n, full, role: db.users.create(n, full, role, "lozinka-1234", title="dr", must_change=False)  # noqa: E731
-    return db, {"pat": mk("pat", "Petar Patolog", "pathologist")}
+    pat = db.users.create("pat", "Petar Patolog", "pathologist", "lozinka-1234", title="dr", must_change=False)
+    return db, {"pat": pat}
 
 
 def reworded(p):
