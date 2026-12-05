@@ -344,7 +344,7 @@ def test_order_dialog_saves_a_new_order_and_shows_the_stage_on_the_card(db, qapp
     s = N.NmOrderStore(db.conn)
     s.receive(o["id"], db.users, "teh", PW, 4, case_number="900/26")
     w._load_orders()
-    assert card.orders_line.text() == (f"{o['number']} · Primljeno u laboratoriji · Patologija: čeka slučaj PH "
+    assert card.orders_line.text() == (f"{o['number']} · Primljeno u laboratoriji · Citologija: čeka slučaj PH "
                                        "900/26")
     for x in (w, rez):
         x.dirty = False

@@ -8,6 +8,76 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.91.0 — Imunohistohemija: ture bojenja i kontrole (2026-12-05)
+
+- **„Kontrole bojenja…”** na tabli Imunolaba: **tura bojenja** = dan + stainer + tura; pločice ulaze u turu na
+  „Na bojenju…”, a klon i lot antitela se u tom trenutku pamte uz pločicu.
+- **Kontrole samo za ER, PR, HER2 i PD-L1**: pozitivna i negativna kontrola, kontrolno tkivo i komentar;
+  dugme **„Sve kontrole u redu”**.
+- **Neuspela kontrola**: „Ponoviti” na kartici i u prozoru; „Na bojenju ponovo” vezuje novu turu za staru.
+- Patolog vidi stanje kontrole na redu imunohistohemije (samo na ekranu, nikada ne blokira potpisivanje).
+- Izvoz u Excel: „Kontrole bojenja” i „Pločice po lotu”; pretraga po lotu.
+- Bez promene šeme baze (nove tabele se same prave).
+
+## v0.90.0 — Podsetnici: dodatne analize koje dijagnoza traži (2026-12-04)
+
+- Traka **„Podsetnik”** iznad obrasca: kada odgovori u obrascu ispune pravilo (npr. karcinom kolona → MMR,
+  karcinom dojke → ER, PR, HER2, Ki-67, karcinom želuca → HER2, orofarinks → p16), lekar vidi šta se preporučuje i
+  izvor preporuke. Dugmad: **„Naruči”** (popunjava traku „Dodatna obrada materijala” imunohistohemijom i antitelima
+  panela; narudžbenica se šalje kao i do sada), **„Već urađeno”** i **„Nije potrebno”** (kratak razlog).
+- Pre prikaza se gledaju narudžbenice ovog slučaja i drugih slučajeva istog pacijenta: ako je analiza već
+  naručena ili urađena (npr. na ranijoj biopsiji), podsetnik to kaže („već urađeno na <PH broj>”) i ne traži klik.
+- Pri potpisu: neodgovoreni podsetnici u jednom upozorenju; **nikad ne blokiraju** potpis.
+- Administrator (Podešavanja ▸ Podsetnici…): svako pravilo uključeno ili isključeno za odeljenje i paneli antitela
+  (MMR = MLH1, PMS2, MSH2, MSH6 itd.). Pravila su u `sinoptik/data/podsetnici.json`.
+- Nove tabele (`ab_panels`, `case_reminders`) prave se same pri pokretanju; verzija šeme baze se ne menja.
+
+## v0.89.0 — Nuklearna medicina, deo 4: Betezda citologija štitaste žlezde po uputnici (2026-12-04)
+
+- Kartica **„Nuklearna medicina”** desno u prozoru za izveštavanje: uputnice za punkciju pacijenta i potpisani
+  nalazi štitaste žlezde sa dijagramom (patolog i administrator; kao „Radiologija”). **„Novi slučaj po uputnici”**
+  otvara slučaj **Štitasta žlezda – citologija (Betezda 2023)** sa brojem (PH) upisanim pri prijemu na Citologiji
+  i popunjava vrstu uzorka (punkcija pod ultrazvukom ili palpacijom), režanj, najveći prečnik, nalaz ultrazvuka i
+  kliničke podatke. Nikad procenat rizika (ROM) ni MKB-10 šifru.
+- U prozoru Nuklearne medicine: faza slučaja pod karticom čvora, **kategorija Betezda** kao oznaka na kartici čvora
+  i u spisku pregleda, a posle potpisa (Finalizuj) ceo potpisani nalaz u kartici **„Citologija”** (samo za čitanje).
+  Pre potpisa se nalaz ne vidi.
+- Bez ROM-a i bez MKB šifara.
+
+## v0.88.1 — Tekstovi licenci u prenosivoj verziji (2026-12-04)
+
+- **Folder `licence\` u zip-u**: tekstovi licenci delova programa koje su napisali drugi, preuzeti od samih autora
+  bez izmena: Qt (LGPL-3.0, GPL-2.0, GPL-3.0), Mesa llvmpipe, FFmpeg i biblioteke u paketu av (x264, x265, dav1d,
+  Opus, libvpx, SVT-AV1, libvmaf, libvpl, libwebp, zlib, GCC runtime, winpthreads), CTranslate2 sa NVIDIA cuDNN i
+  Intel OpenMP, SQLCipher, SQLite, OpenSSL, tokenizers, FlatBuffers i Python. `MODELI.txt` navodi modele koji se
+  preuzimaju posebno, njihove licence i skupove podataka. Licence iz samih Python paketa kopiraju se u
+  `licence\paketi\`, a `licence\SADRZAJ.txt` (pravi se pri svakom build-u) navodi deo programa, verziju, licencu i
+  fajl. U programu se ništa ne prikazuje (bez ekrana „Izvori i licence”). Provera prenosive verzije proverava folder.
+## v0.88.0 — Ex tempore i definitivna dijagnoza: ocena saglasnosti (2026-12-04)
+
+- Pri potpisu redovnog slučaja povezanog sa ex tempore slučajem patolog bira ocenu: **Saglasno** (jedan klik,
+  unapred izabrano), **Odloženo**, **Manja razlika** ili **Veća razlika** (za razlike je obavezan razlog).
+  „Odustani od potpisa” vraća slučaj bez potpisa. Ocena se upisuje tek kad je slučaj potpisan.
+- Ex tempore bez redovne obrade zatvara se dugmetom **„Bez daljeg materijala”**; ako materijal ipak dobije redovan
+  broj, ocena pri potpisu tog slučaja zamenjuje zatvaranje.
+- Ocena se vidi na oba slučaja; svaki upis ide u istoriju izmena oba slučaja. Nalaz se ne potpisuje ponovo.
+- Administrator (Podešavanja ▸ Ex tempore – saglasnost…): spisak za period, zbir po ocenama i izvoz u Excel
+  (list „Zbir”). Zapis je za kvalitet rada odeljenja (akreditacija), nije drugo mišljenje.
+- Bez promene šeme baze (nova tabela se pravi sama).
+
+## v0.87.0 — „Saopšteno”: kome je, kada i kako saopšten nalaz (2026-12-04)
+
+- **„Saopšteno…”** na traci alata i kartica **„Saopšteno (n)”** desno: patolog ili specijalizant upisuje kome je
+  nalaz saopšten (ime i uloga, padajući spisak najčešćih), način (telefon, lično, drugo), vreme, da li je
+  ponovljeno („read-back”) i da li je osoba dobijena. Vrste: hitan, neočekivan, ex tempore, drugo. Zapisi se ne
+  menjaju i ne brišu; svaki upis ide u istoriju izmena. Revizija nalaza se ne menja.
+- Oznaka **„Hitan/neočekivan nalaz”** na slučaju: pri potpisu takvog slučaja bez saopštenja program pita
+  „Upiši saopštenje / Potpiši bez toga / Odustani” (nikad ne blokira). Posle potpisa ex tempore nalaza nudi upis.
+- U pregledu i kopiranom nalazu (ne u bazi) red **„Nalaz saopšten: kome, datum i vreme, način”** – administrator
+  ga uključuje i bira vrste (Podešavanja ▸ Saopštenja nalaza…).
+- Administrator: spisak saopštenja za period i izvoz u Excel.
+- Bez promene šeme baze (nove tabele se prave same).
+
 ## v0.86.1 — Windows provera sme da traje 90 minuta (2026-12-04)
 
 - GitHub Actions (Windows): posao sa testovima, prenosivom verzijom i proverom zip-a sme da traje **90 minuta**
