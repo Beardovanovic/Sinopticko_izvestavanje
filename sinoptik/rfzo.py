@@ -20,7 +20,8 @@ stain its code (Histolab; Giemsa, Gomori and Retikulin only once the Administrat
 an antibody counts through its IHC line). The labels are the only source of HE and stain slides, so the „n nivoa”
 and „nastaviti niz” orders have no code of their own unless the Administrator gives them one. Labels printed before
 4b was installed are not counted; the sheet says from which day the counts are complete.
-The organ „Pregled” codes and cytology come in part 4c.
+Part 4c (v0.102): the „Pregled” code of every PH number, picked from all codes with suggestions
+(rfzo_pregled.py); they go to the RFZO workplace „Patohistološki pregled”, the cytology ones to Citologija.
 
 RFZO workplaces are where the work is done (Makroskopija, Histolab, Imunolab, …), an Administrator's list, not the
 workplace roles of the PCs. Each workplace ticks the codes it uses; a line goes to the workplace of its event when
@@ -40,11 +41,12 @@ from pathlib import Path
 DATA_FILE = Path(__file__).resolve().parent / "data" / "rfzo_sifre.json"
 SEED_KEY = "rfzo_codes_seed"          # settings: the version of the data file loaded last
 TICKS_KEY = "rfzo_ticks_seeded"       # settings: the starting ticks were made once (the Administrator's after that)
+TICKS_4C_KEY = "rfzo_ticks_4c"        # settings: 4c – the Pregled codes ticked for „Patohistološki pregled” once
 TITLE = "RFZO usluge"
 
 WORKPLACES = (("makroskopija", "Makroskopija"), ("histolab", "Histolab"), ("imunolab", "Imunolab"),
               ("citologija", "Citologija"), ("ex_tempore", "Ex tempore"), ("spoljasnji", "Spoljašnji materijal"),
-              ("obdukcije", "Obdukcije"))
+              ("obdukcije", "Obdukcije"), ("pregled", "Patohistološki pregled"))
 LAB_WORKPLACE = {"imuno": "imunolab", "histo": "histolab", "cyto": "citologija"}
 UNITS = {"order": "jednom po narudžbenici", "block": "po kalupu", "level": "po nivou"}
 
@@ -159,7 +161,9 @@ def load_data() -> dict:
 
 def create(conn) -> None:
     """Tables, the code list from the data file (again when the file changed) and the starting ticks (once)."""
+    from . import rfzo_pregled as P
     conn.executescript(SCHEMA)
+    conn.executescript(P.SCHEMA)
     data = load_data()
     version = data.get("verzija", "")
     seen = conn.execute("SELECT value FROM settings WHERE key=?", (SEED_KEY,)).fetchone()
@@ -185,6 +189,10 @@ def create(conn) -> None:
                 conn.execute("INSERT OR IGNORE INTO rfzo_workplace_codes SELECT ?, code FROM rfzo_codes WHERE grp=?",
                              (wp, grp))
             conn.execute("INSERT OR REPLACE INTO settings (key, value) VALUES (?, '1')", (TICKS_KEY,))
+        if conn.execute("SELECT 1 FROM settings WHERE key=?", (TICKS_4C_KEY,)).fetchone() is None:
+            conn.execute("INSERT OR IGNORE INTO rfzo_workplace_codes SELECT ?, code FROM rfzo_codes WHERE grp LIKE ?",
+                         (P.WORKPLACE, P.HISTO_GROUP + "%"))
+            conn.execute("INSERT OR REPLACE INTO settings (key, value) VALUES (?, '1')", (TICKS_4C_KEY,))
 
 
 def codes(conn) -> list[dict]:
@@ -367,6 +375,9 @@ def events(conn) -> list[dict]:
         out.append(dict(base, key=f"svc:{lab}:{_norm(service)}", kind=kind, workplace=LAB_WORKPLACE.get(lab, "histolab"),
                         units=dict(order=1, block=blocks_in(block), level=max(1, levels or 1)), what=service))
     out += _label_events(conn)
+    from . import rfzo_pregled
+    if conn.execute("SELECT 1 FROM rfzo_pregled WHERE removed_at IS NULL LIMIT 1").fetchone():
+        out += rfzo_pregled.events(conn, _patient_ids(conn))
     for number, pid, day in conn.execute("SELECT case_number, patient_id, substr(created_at, 1, 10) FROM cases"
                                          " WHERE et_stage IS NOT NULL"):
         out.append(dict(day=day, case_number=number, patient_id=pid or "", key=ET_KEY, kind="plain",
@@ -424,7 +435,7 @@ def lines(conn, events_list: list[dict] | None = None) -> list[dict]:
         wps.sort(key=order.index)
     out = []
     for e in events_list:
-        code, unit = code_for(conn, e["key"], e["kind"], stored)
+        code, unit = (e["code"], "order") if e.get("code") else code_for(conn, e["key"], e["kind"], stored)
         wps = ticked.get(code) if code else None
         if not wps:
             continue
@@ -463,8 +474,9 @@ def sheet(conn, workplace: str, date_from: str, date_to: str) -> list[dict]:
     for x in all_lines:
         if date_from <= (x["day"] or "") <= date_to:
             c = cases.setdefault(x["case_number"], dict(case_number=x["case_number"], patient_id=x["patient_id"],
-                                                        day=x["day"], items=[]))
+                                                        day=x["day"], items=[], range=""))
             c["day"] = min(c["day"], x["day"])
+            c["range"] = c["range"] or x.get("range", "")
             c["items"].append(x)
     totals_all: dict[str, list] = {}
     for x in all_lines:
@@ -473,7 +485,7 @@ def sheet(conn, workplace: str, date_from: str, date_to: str) -> list[dict]:
     for c in sorted(cases.values(), key=lambda c: (c["day"], number_key(c["case_number"]))):
         t = _totals(c["items"])
         e = done.get(c["case_number"])
-        out.append(dict(case_number=c["case_number"], patient_id=c["patient_id"], day=c["day"],
+        out.append(dict(case_number=c["case_number"], patient_id=c["patient_id"], day=c["day"], range=c["range"],
                         codes=[dict(code=k, name=names.get(k, ""), count=v) for k, v in sorted(t.items())],
                         entered=e, changed=bool(e) and e["codes"] != _totals(totals_all[c["case_number"]])))
     return out
@@ -538,7 +550,8 @@ def flat(rows: list[dict]) -> list[tuple]:
         if r["entered"]:
             mark = f"uneto {_d(r['entered']['at'][:10])}" + (" – ima ispravku" if r["changed"] else "")
         for c in r["codes"]:
-            out.append((_d(r["day"]), r["case_number"], r["patient_id"], c["code"], c["name"], c["count"], mark))
+            number = r["case_number"] + (f" (raspon {r['range']})" if r.get("range") else "")
+            out.append((_d(r["day"]), number, r["patient_id"], c["code"], c["name"], c["count"], mark))
     return out
 
 
