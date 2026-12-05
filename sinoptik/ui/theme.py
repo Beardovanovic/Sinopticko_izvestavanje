@@ -79,6 +79,9 @@ TOKENS: dict[str, dict[str, str]] = {
         # NM-4: the Betezda badge of a signed thyroid cytology (I and III grey-blue, II green, IV and V orange, VI red)
         "bt_unsure": "#4f6d8a", "bt_benign": "#1e7b34", "bt_suspicious": "#b04a06", "bt_malignant": "#b3261e",
         "bt_none": "#5f6b78", "bt_text": "#ffffff",
+        # P13 drawing on grossing photos (ui/photo_draw.py): the same in both looks – a photo is never themed
+        "draw_red": "#e53935", "draw_yellow": "#fdd835", "draw_green": "#43a047", "draw_blue": "#1e88e5",
+        "draw_white": "#ffffff", "draw_halo": "#000000",
     },
     DARK: {
         "window": "#1f2227", "base": "#2a2e35", "alt_base": "#30343c", "button": "#353a42",
@@ -120,6 +123,8 @@ TOKENS: dict[str, dict[str, str]] = {
         "ic_line": "#d2d2d2",
         "bt_unsure": "#8fb0d0", "bt_benign": "#4cb866", "bt_suspicious": "#ee8a42", "bt_malignant": "#f0726a",
         "bt_none": "#a3adb9", "bt_text": "#111111",
+        "draw_red": "#e53935", "draw_yellow": "#fdd835", "draw_green": "#43a047", "draw_blue": "#1e88e5",
+        "draw_white": "#ffffff", "draw_halo": "#000000",
     },
 }
 
