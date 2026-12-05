@@ -163,6 +163,20 @@ def links_of_case(conn, case_id: int | None, case_number: str | None = None) -> 
     return rows
 
 
+def _fna_before_rule(conn, link: dict, case_id: int | None) -> bool:
+    """Task B (coordinator, 5 Dec 2026): an existing case is never blocked by the breast cytology rule. A breast FNA
+    linked before the rule to a case saved with another protocol keeps that case as it was (save, sign, reopen as
+    before, no warning). Every link made from now on already needs cy_breast (check_link), and a link that still waits
+    for its number makes the first save cy_breast, so the rule holds for them."""
+    if link["source"] != IMG or link["order"] is None or allowed_for_order(IMG, link["order"]) != BREAST_CYTOLOGY:
+        return False
+    cid = link.get("case_id") if link.get("case_id") is not None else case_id
+    if cid is None:
+        return False
+    row = conn.execute("SELECT protocol_id FROM cases WHERE id=?", (cid,)).fetchone()
+    return row is not None and row[0] not in BREAST_CYTOLOGY
+
+
 def allowed_for_case(conn, case_id: int | None, case_number: str | None = None) -> tuple[frozenset | None, list]:
     """(the protocols the case may have – every linked order must allow them – or None for no restriction, the
     links that restrict it)."""
@@ -170,6 +184,8 @@ def allowed_for_case(conn, case_id: int | None, case_number: str | None = None) 
     limiting = []
     for r in links_of_case(conn, case_id, case_number):
         if r["order"] is not None and r["order"].get("status") == "cancelled":
+            continue
+        if _fna_before_rule(conn, r, case_id):
             continue
         a = allowed_for_order(r["source"], r["order"])
         if a is None:

@@ -182,6 +182,23 @@ def test_fna_only_on_breast_cytology_and_cancelled_orders_stop_counting(db, prot
         L.link(db.conn, L.IMG, core["id"], "13200/26", u["pat"])
 
 
+def test_an_fna_linked_before_the_rule_never_blocks_its_case(db, protocols):
+    """Coordinator, 5 Dec 2026: an existing case is never blocked from saving by the breast cytology rule."""
+    u = _users(db)
+    _s, _core, _node, fna = _orders(db, u)
+    cid = _case(db, protocols, "13500/26", protocol="breast_invasive_bx", user=u["pat"])
+    L.ensure(db.conn)
+    with db.conn:                       # a link as v0.97.0 made it: an FNA had no restriction then
+        db.conn.execute("INSERT INTO order_cases (source, order_id, case_number, case_id, linked_by, linked_at) "
+                        "VALUES (?,?,?,?,?,?)", (L.IMG, fna["id"], "13500/26", cid, "pat", "2026-12-04T10:00:00"))
+    assert L.allowed_for_case(db.conn, cid, "13500/26") == (None, [])
+    assert L.protocol_error(db.conn, cid, "13500/26", "breast_dcis_bx") is None
+    assert L.link_line(db.conn, cid, "13500/26").endswith("protokol po izboru patologa")
+    _case(db, protocols, "13500/26", protocol="breast_invasive_bx", user=u["pat"], case_id=cid)    # saves as before
+    _case(db, protocols, "13500/26", protocol="breast_dcis_bx", user=u["pat"], case_id=cid)
+    assert len(L.links_of_case(db.conn, cid, "13500/26")) == 1                                      # the link stays
+
+
 def test_one_order_one_case_and_only_the_admin_unlinks(db, protocols):
     u = _users(db)
     s, core, _node, _fna = _orders(db, u)
