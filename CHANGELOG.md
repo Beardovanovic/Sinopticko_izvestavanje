@@ -60,6 +60,35 @@ git switch -c moja-grana origin/release/v0.5
 Bez promene šeme baze: nove tabele (`temp_points`, `temp_readings`, `temp_signoffs`, `ab_lot_checks`,
 `nonconformances`, `nc_kinds`) prave se same pri pokretanju.
 
+## v0.95.0 — RFZO unos u BIRPIS jedna po jedna i kalupi i pločice iz odštampanih nalepnica (2026-12-05)
+
+- **„RFZO unos”** (dugme u prozoru „RFZO usluge…”): mali prozor koji stoji iznad BIRPIS-a. Za svaki slučaj stavlja
+  na klipbord šifru, pa količinu, pa sledeću šifru; tehničar u BIRPIS-u samo ponavlja Ctrl+V. Šifra se skida sa liste
+  tek kada je zaista nalepljena u prozor BIRPIS-a; nalepljena negde drugde ostaje, a prozor to kaže. „Preskoči”,
+  „Vrati poslednju” i F8 („Kopiraj sledeću”). Kada je lista slučaja prazna, slučaj se označava kao uneto u BIRPIS.
+  Administrator u „RFZO šifre…” → „BIRPIS” upisuje tekst iz naslova prozora BIRPIS-a (podrazumevano „BIRPIS”),
+  po želji i ime programa, i bira da li se posle šifre lepi i količina.
+- **Kalupi i pločice iz odštampanih nalepnica:** svaka kasetica odštampana u BRPIS-u daje L025555 (Makroskopija),
+  svaka HE pločica L026534 i svako specijalno bojenje svoju šifru (Histolab). Ponovna štampa iste nalepnice se ne
+  broji dva puta. Nalepnice odštampane pre ove verzije se ne broje; lista kaže od kog dana su brojevi potpuni.
+- Narudžbenice „n nivoa” i „nastaviti niz” više nemaju svoju šifru (pločice se broje preko nalepnica), osim ako im
+  administrator ne da šifru.
+
+## v0.94.0 — RFZO usluge: šifre po radnim mestima i lista za unos u BIRPIS (2026-12-05)
+
+- Novi prozor **„RFZO usluge…”** (Laboratorija; tehničar i administrator): za izabrano radno mesto i dan ili period,
+  po PH broju i ID-u pacijenta, RFZO L-šifre i količine za unos u BIRPIS. Bez cena. Izvoz u Excel i štampa.
+- Šifre se računaju iz onoga što BRPIS već beleži: svaka linija antitela završene IHC narudžbenice (ER, PR, HER2,
+  PD-L1, Ki-67, ALK, ROS1 i četiri MMR antitela L025179, ostala L029587), Prekalupljivanje L025620 po kalupu,
+  ex tempore L026542, spoljašnji materijal (Revizija L010888, Konsultacija i Drugo mišljenje L026567 sa kalupima,
+  L026559 samo sa pločicama).
+- **„Označi kao uneto u BIRPIS”** pamti ko je i kada uneo šifre slučaja; kasnija promena (novo antitelo, otkazana
+  narudžbenica) pojavljuje se među **ispravkama**.
+- Administrator u **Podešavanja → „RFZO šifre…”** bira koje šifre koristi svako radno mesto (Makroskopija,
+  Histolab, Imunolab, Citologija, Ex tempore, Spoljašnji materijal, Obdukcije i nova koja doda) i menja šifru svakog
+  događaja. Spisak od 361 šifre je RFZO cenovnik laboratorijskih usluga, oblast X, bez cena.
+
+
 ## v0.93.1 — Nuklearna medicina: kod dece obe preporuke za Betezda III/IV (2026-12-05)
 
 - Kod pacijenta mlađeg od 18 godina red preporuke **„Neodređena citologija (Betezda III ili IV)”** sada daje obe

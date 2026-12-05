@@ -199,6 +199,8 @@ UI_OPTIONS = {
     "nm_cytology": ("nm_cytology_view",),     # NM-4: the tab „Citologija” of the Nuklearna medicina window
     "nuclear_tab": ("imaging_view",),         # NM-4: the tab „Nuklearna medicina” of the reporting window (read only)
     "nuclear_admin": ("nm_reopen",),          # „Nuklearna medicina…” in the reporting window (the Administrator)
+    "rfzo_sheet": ("lab_work",),              # RFZO 4a: „RFZO usluge…” – the code sheet for BIRPIS
+    "rfzo_admin": ("manage",),                # „RFZO šifre…”: codes per workplace and per event (Administrator)
 }
 
 

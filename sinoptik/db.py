@@ -350,6 +350,8 @@ class CaseDB:
         et_agreement.create(self.conn)
         from . import reminders                      # 2: „Podsetnici” and the antibody panels (no schema bump)
         reminders.create(self.conn)
+        from . import rfzo                           # RFZO 4a: codes, mapping, „uneto u BIRPIS” (no bump)
+        rfzo.create(self.conn)
         from . import temp_log                       # L4: temperature log of the laboratories (no schema bump)
         temp_log.create(self.conn)
         from . import nonconformance                 # L5: Neusaglašenosti, the laboratory's log (no schema bump)

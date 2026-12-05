@@ -273,6 +273,7 @@ class MainWindow(QMainWindow):
         self.a_lab_board = lmenu.addAction("Tabla laboratorije…", self.show_lab_board)
         self.a_lab_registry = lmenu.addAction("Evidencija laboratorije (Excel)…", self.show_lab_registry)
         self.a_imaging_board = lmenu.addAction("Biopsije iz Centra za imidžing…", self.show_imaging_board)
+        self.a_rfzo = lmenu.addAction("RFZO usluge…", self.show_rfzo)              # RFZO 4a: code sheet for BIRPIS
         self.a_lot_checks = lmenu.addAction("Verifikacija lotova…", self.show_lot_checks)    # L2: confirm
         self.lab_btn = QToolButton(text="Laboratorija")
         self.lab_btn.setToolTip("Narudžbenice za dodatnu obradu materijala i njihovo stanje u laboratoriji.\n"
@@ -307,6 +308,7 @@ class MainWindow(QMainWindow):
         self.a_publish = smenu.addAction("Objavi verziju za sve računare…", lambda: update_ui.show_publish(self))  # v0.54
         self.a_users = smenu.addAction("Korisnici…", self.show_users)
         self.a_workplaces = smenu.addAction("Radna mesta računara…", self.show_workplaces)     # v0.52
+        self.a_rfzo_admin = smenu.addAction("RFZO šifre…", self.show_rfzo_admin)      # RFZO 4a: codes per workplace
         smenu.addSeparator()
         smenu.addAction("Provera i dijagnostika…", self.show_diagnostics)
         smenu.addAction("Poređenje modela za diktiranje…", self.show_dictation_compare)
@@ -346,6 +348,7 @@ class MainWindow(QMainWindow):
             "scanner_board": [self.a_scanner_board],                                         # v0.62
             "imaging": [self.a_imaging], "imaging_board": [self.a_imaging_board],
             "nuclear_admin": [self.a_nuclear],                                              # NM-2
+            "rfzo_sheet": [self.a_rfzo], "rfzo_admin": [self.a_rfzo_admin],                 # RFZO 4a
         }
         nc_ui.install_main(self)                       # L5: Neusaglašenosti (Laboratorija ▾, grossing window)
 
@@ -2533,6 +2536,14 @@ class MainWindow(QMainWindow):
             return
         from .lab_orders import LabRegistryDialog
         LabRegistryDialog(self.db, self).exec()
+
+    def show_rfzo(self):
+        from . import rfzo as rfzo_ui
+        rfzo_ui.show_sheet(self, self.db, self.user)
+
+    def show_rfzo_admin(self):
+        from . import rfzo as rfzo_ui
+        rfzo_ui.show_admin(self, self.db, self.user)
 
     def show_lot_checks(self):
         """„Verifikacija lotova…” (L2): a pathologist or the Administrator confirms what Imunolab entered."""
