@@ -8,6 +8,22 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.97.0 — Citologija: svi preostali citološki šabloni i veza sa ginekološkim protokolima (2026-12-05)
+
+- Grupa **„Citologija”** u izboru protokola sada ima svih 12 šablona. Novih 10:
+  - **grlić materice** i **anus** (Betezda sistem 2014: NILM, ASC-US, ASC-H, LSIL, HSIL, karcinom; kod grlića i
+    glandularne kategorije AGC, AIS, adenokarcinom);
+  - **urin** (Pariski sistem 2022), **pljuvačne žlezde** (Milanski sistem 2023, I–VI sa IVA/IVB);
+  - **dojka** (Jokohama sistem 2020) i **limfni čvor, slezina i timus** (SZO 2024);
+  - **pluća** i **pankreas i žučni putevi** (SZO 2022), **meka tkiva** (SZO 2026);
+  - **druge tečnosti i likvor** (nedijagnostički, negativno, atipično, suspektno, maligno).
+- Kao i do sada: kategorija je obavezna, podkategorije se pojavljuju samo uz svoju kategoriju, nalaz ne sadrži
+  rizik maligniteta ni MKB-10 šifre (dve postavke administratora ostaju podrazumevano isključene).
+- **„Preuzmi iz citologije”** u CAP protokolima jajnika/jajovoda/peritoneuma, materice i sarkoma materice: dugme
+  pored pitanja o peritonealnoj tečnosti (ispirku) uzima rezultat citološkog nalaza seroznih tečnosti istog
+  pacijenta i nudi ga kao predlog. Polje se menja tek kada ga patolog prihvati; ništa se ne upisuje samo.
+- Bez promene baze.
+
 ## v0.93.1 — Nuklearna medicina: kod dece obe preporuke za Betezda III/IV (2026-12-05)
 
 - Kod pacijenta mlađeg od 18 godina red preporuke **„Neodređena citologija (Betezda III ili IV)”** sada daje obe
