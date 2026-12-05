@@ -1,0 +1,396 @@
+{
+ "id": "cy_lung",
+ "title": "Pluća – citologija (SZO 2022)",
+ "report_title": "Citološki nalaz: pluća i respiratorni trakt (SZO 2022)",
+ "source": "WHO Reporting System for Lung Cytopathology, 1. izdanje (2022)",
+ "version": "1.0.0",
+ "staging": "",
+ "summary": null,
+ "category": "Citologija",
+ "kind": "Citologija",
+ "notes": {
+  "A": {
+   "title": "Adekvatnost (SZO 2022)",
+   "text": "- Univerzalni kriterijumi ne postoje. Orijentaciono: sputum sa alveolarnim makrofagima; EBUS limfni čvor sa mnogo limfocita ili ćelijama lezije.\n- Preporučuje se brza procena na licu mesta (ROSE).\n- Uzorak sa samo normalnim ćelijama može se izdati kao Benigno, uz napomenu o korelaciji."
+  },
+  "B": {
+   "title": "Kategorije i preporuke (SZO 2022)",
+   "text": "- Nedijagnostički: korelacija sa kliničkim nalazom i imidžingom, multidisciplinarni sastanak, ponovno uzorkovanje.\n- Benigno: korelacija; praćenje imidžingom; ponovno uzorkovanje ako se ne slaže.\n- Atipično: ponovna punkcija uz ROSE ili core biopsija.\n- Suspektno: ponovna punkcija ili biopsija pre lečenja.\n- Maligno: tipizacija tumora i prediktivni biomarkeri.\n\nObjavljeni rizici maligniteta se razlikuju među izvorima, pa se u izveštaju daje samo preporuka."
+  }
+ },
+ "code_rules": [],
+ "sections": [
+  {
+   "id": "clinical",
+   "title": "Klinički podaci",
+   "items": [
+    {
+     "id": "clinical_data",
+     "label": "Klinički podaci i uputna dijagnoza",
+     "type": "text"
+    },
+    {
+     "id": "imaging_finding",
+     "label": "Nalaz imidžinga",
+     "type": "text",
+     "hint": "npr. CT: periferna promena 28 mm u desnom gornjem režnju"
+    }
+   ]
+  },
+  {
+   "id": "specimen",
+   "title": "Preparat",
+   "items": [
+    {
+     "id": "procedure",
+     "label": "Vrsta uzorka",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "sputum",
+       "label": "Sputum"
+      },
+      {
+       "id": "bronchial_wash",
+       "label": "Bronhijalni lavat"
+      },
+      {
+       "id": "bronchial_brush",
+       "label": "Bronhijalno četkanje"
+      },
+      {
+       "id": "bal",
+       "label": "Bronhoalveolarni lavat (BAL)"
+      },
+      {
+       "id": "ebus",
+       "label": "EBUS-TBNA"
+      },
+      {
+       "id": "eus",
+       "label": "EUS-FNA"
+      },
+      {
+       "id": "ttna",
+       "label": "Transtorakalna aspiracija tankom iglom"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "specimen_site",
+     "label": "Lokalizacija",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "right",
+       "label": "Desno plućno krilo (navesti režanj)",
+       "input": "text"
+      },
+      {
+       "id": "left",
+       "label": "Levo plućno krilo (navesti režanj)",
+       "input": "text"
+      },
+      {
+       "id": "lymph_node",
+       "label": "Limfni čvor (stanica)",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "lesion_size",
+     "label": "Najveća dimenzija promene",
+     "type": "number",
+     "unit": "mm"
+    },
+    {
+     "id": "passes",
+     "label": "Broj prolaza (punkcija)",
+     "type": "number"
+    },
+    {
+     "id": "smears",
+     "label": "Broj razmaza (pločica)",
+     "type": "number"
+    },
+    {
+     "id": "preparations",
+     "label": "Preparati",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "conventional",
+       "label": "Konvencionalni razmaz"
+      },
+      {
+       "id": "lbc",
+       "label": "Tečna citologija (LBC)"
+      },
+      {
+       "id": "cytospin",
+       "label": "Citospin"
+      },
+      {
+       "id": "cell_block",
+       "label": "Ćelijski blok"
+      },
+      {
+       "id": "needle_rinse",
+       "label": "Ispirak igle"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "rose",
+     "label": "Brza procena na licu mesta (ROSE)",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "yes",
+       "label": "Da"
+      },
+      {
+       "id": "no",
+       "label": "Ne"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "adequacy_sec",
+   "title": "Adekvatnost uzorka",
+   "items": [
+    {
+     "id": "adequacy",
+     "label": "Adekvatnost uzorka",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "adequate",
+       "label": "Adekvatan"
+      },
+      {
+       "id": "limited",
+       "label": "Adekvatan, ograničen (navesti razlog)",
+       "input": "text"
+      },
+      {
+       "id": "inadequate",
+       "label": "Neadekvatan (navesti razlog)",
+       "input": "text"
+      }
+     ],
+     "hint": "neadekvatan uzorak se razvrstava u kategoriju „Nedijagnostički”",
+     "note": "A"
+    }
+   ]
+  },
+  {
+   "id": "diagnosis",
+   "title": "Dijagnostička kategorija (SZO 2022)",
+   "items": [
+    {
+     "id": "category",
+     "label": "Dijagnostička kategorija",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "nd",
+       "label": "Nedijagnostički (insuficijentan / neadekvatan)"
+      },
+      {
+       "id": "benign",
+       "label": "Benigno"
+      },
+      {
+       "id": "atypical",
+       "label": "Atipično",
+       "icd10": "R84.6"
+      },
+      {
+       "id": "suspicious",
+       "label": "Suspektno na malignitet",
+       "icd10": "R84.6"
+      },
+      {
+       "id": "malignant",
+       "label": "Maligno"
+      }
+     ],
+     "note": "B"
+    },
+    {
+     "id": "sub_benign",
+     "label": "Nalaz",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "normal",
+       "label": "Samo normalne ćelije respiratornog trakta"
+      },
+      {
+       "id": "inflammatory",
+       "label": "Inflamacija / infekcija (navesti)",
+       "input": "text"
+      },
+      {
+       "id": "granulomatous",
+       "label": "Granulomatozna inflamacija"
+      },
+      {
+       "id": "hamartoma",
+       "label": "Hamartom"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "input": "text"
+      }
+     ],
+     "show_if": {
+      "item": "category",
+      "in": [
+       "benign"
+      ]
+     }
+    },
+    {
+     "id": "sub_malignant",
+     "label": "Vrsta malignog tumora",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "adeno",
+       "label": "Adenokarcinom",
+       "icd10": "C34.9"
+      },
+      {
+       "id": "scc",
+       "label": "Planocelularni karcinom",
+       "icd10": "C34.9"
+      },
+      {
+       "id": "nsclc_nos",
+       "label": "Nesitnoćelijski karcinom, bez dalje specifikacije (NSCLC-NOS)",
+       "icd10": "C34.9"
+      },
+      {
+       "id": "small_cell",
+       "label": "Sitnoćelijski karcinom",
+       "icd10": "C34.9"
+      },
+      {
+       "id": "carcinoid",
+       "label": "Karcinoidni tumor",
+       "icd10": "C34.9"
+      },
+      {
+       "id": "metastatic",
+       "label": "Metastatski tumor (navesti)",
+       "input": "text",
+       "icd10": "C78.0"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "input": "text"
+      }
+     ],
+     "show_if": {
+      "item": "category",
+      "in": [
+       "malignant"
+      ]
+     }
+    },
+    {
+     "id": "micro_description",
+     "label": "Mikroskopski opis",
+     "type": "text"
+    }
+   ]
+  },
+  {
+   "id": "ancillary_sec",
+   "title": "Dodatne analize",
+   "items": [
+    {
+     "id": "ancillary",
+     "label": "Dodatne analize",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "icc",
+       "label": "Imunocitohemija (navesti)",
+       "input": "text"
+      },
+      {
+       "id": "predictive",
+       "label": "Prediktivni biomarkeri (EGFR, ALK, ROS1, PD-L1 …) (navesti)",
+       "input": "text"
+      },
+      {
+       "id": "molecular",
+       "label": "Molekularno testiranje (navesti)",
+       "input": "text"
+      },
+      {
+       "id": "not_done",
+       "label": "Nisu rađene"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rom_sec",
+   "title": "Rizik maligniteta i preporuka",
+   "items": [
+    {
+     "id": "rom_note",
+     "label": "Rizik maligniteta i preporuka",
+     "type": "text",
+     "suggest": "cyto_rom",
+     "hint": "predlog prema dijagnostičkoj kategoriji; može se izmeniti ili isključiti iz izveštaja"
+    }
+   ]
+  },
+  {
+   "id": "comment_sec",
+   "title": "Komentar",
+   "items": [
+    {
+     "id": "comment",
+     "label": "Komentar",
+     "type": "text"
+    }
+   ]
+  }
+ ]
+}
