@@ -427,7 +427,19 @@ class LabelDialog(QDialog):
             QMessageBox.warning(self, "Štampa nalepnica", str(e))
             return
         L.save_output(self.settings, self.kind(), out)
-        self.status.setText(msg)
+        self.status.setText(msg + self._record(labels))
+
+    def _record(self, labels) -> str:
+        """RFZO 4b: the printed labels are the count of blocks and slides (a reprint counts once)."""
+        db = getattr(self.parent(), "db", None)
+        if db is None:
+            return ""
+        from .. import rfzo, storage
+        try:
+            rfzo.record_labels(db.conn, self.user, labels)
+        except storage.Errors:
+            return " Baza nije bila dostupna: ove nalepnice nisu upisane u RFZO usluge."
+        return ""
 
 
 def open_label_dialog(parent=None, case_number: str = "", cassettes=None, slides=None, kind: str | None = None,
