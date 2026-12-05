@@ -327,6 +327,8 @@ class CaseDB:
         photo_store.create(self.conn)
         from . import ab_usage                       # antibody usage: slide marks, volumes, stock moves
         ab_usage.create(self.conn)
+        from . import ihc_runs                       # 3a: IHC runs and their controls (no schema bump)
+        ihc_runs.create(self.conn)
         from . import live, workplace                # v0.52 (schema 15): role of each PC, change counters
         workplace.create(self.conn)
         from . import sources                        # v0.66 (schema 20): several photo and slide folders
@@ -346,6 +348,10 @@ class CaseDB:
         et_agreement.create(self.conn)
         from . import reagent_rotation               # L8: tissue processor reagent rotation (no schema bump)
         reagent_rotation.create(self.conn)
+        from . import reminders                      # 2: „Podsetnici” and the antibody panels (no schema bump)
+        reminders.create(self.conn)
+        from . import rfzo                           # RFZO 4a: codes, mapping, „uneto u BIRPIS” (no bump)
+        rfzo.create(self.conn)
         live.create(self.conn)                       # last: its triggers need every table above
         if version < SCHEMA_VERSION:
             self.conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")

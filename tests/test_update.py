@@ -34,8 +34,10 @@ def make_tree(d: Path, version: str, schema: int = 13, filler: int = 0) -> Path:
     return d
 
 
-def make_zip(tmp: Path, version: str, schema: int = 13, filler: int = 0, models: bool = True) -> Path:
-    build = tmp / f"build-{version}-{schema}" / "Sinoptik"
+def make_zip(tmp: Path, version: str, schema: int = 13, filler: int = 0, models: bool = True,
+             folder: str = "Sinoptik") -> Path:
+    """folder: the folder inside the zip – "Sinoptik" in older zips, "BRPIS" in the build since the R2 rename."""
+    build = tmp / f"build-{version}-{schema}" / folder
     make_tree(build, version, schema, filler)
     if models:
         (build / "modeli" / "whisper").mkdir(parents=True, exist_ok=True)
@@ -180,11 +182,30 @@ def test_pack_the_running_folder_without_models_and_local_files(pc):
     out = pc["tmp"] / "pack" / "Sinoptik-0.54.0-portable-win64.zip"
     info = update.pack_folder(root, out)
     names = zipfile.ZipFile(out).namelist()
-    assert info.version == "0.54.0" and "Sinoptik/main.py" in names and "Sinoptik/python/pythonw.exe" in names
-    assert not [n for n in names if n.startswith(("Sinoptik/modeli", "Sinoptik/verzije", "Sinoptik/sinoptik.ini"))]
+    assert update.ZIP_FOLDER == "BRPIS/" and info.prefix == "BRPIS/"           # same folder as the build makes
+    assert info.version == "0.54.0" and "BRPIS/main.py" in names and "BRPIS/python/pythonw.exe" in names
+    assert not [n for n in names if n.startswith(("BRPIS/modeli", "BRPIS/verzije", "BRPIS/sinoptik.ini"))]
 
 
 # ---------------------------------------------------------------- the starter on a PC
+def test_a_zip_with_the_brpis_folder_installs_like_the_old_sinoptik_folder(pc):
+    """R2: the build now puts BRPIS/ inside the zip (the zip FILE keeps its Sinoptik-… name). The starter finds the
+    folder by its content (sinoptik/__init__.py beside main.py) – the same _prefix/extract code since v0.54.0 – so
+    every installed base folder accepts it and unpacks it without the folder name."""
+    z = make_zip(pc["tmp"], "0.55.0", 14, folder="BRPIS")
+    assert z.name == "Sinoptik-0.55.0-portable-win64.zip" and update.ZIP_RE.match(z.name)
+    info = update.inspect_zip(z, full_check=True)
+    assert (info.version, info.schema, info.prefix) == ("0.55.0", 14, "BRPIS/")
+    update.publish(z, pc["folder"])
+    assert update.read_manifest(pc["folder"]).file == "Sinoptik-0.55.0-portable-win64.zip"
+    res = update.prepare(pc["cfg"], "0.54.0", pc["root"], log=_quiet)
+    target = pc["root"] / "verzije" / "0.55.0"
+    assert res.target == target and res.installing and res.error is None
+    assert (target / "main.py").is_file() and (target / "python" / "pythonw.exe").is_file()
+    assert not (target / "BRPIS").exists() and not (target / "modeli").exists()
+    assert update.folder_version(target) == "0.55.0" and update.read_pointer(pc["root"]) == "0.55.0"
+
+
 def test_base_version_installs_the_published_one(pc):
     update.publish(make_zip(pc["tmp"], "0.55.0", 14), pc["folder"])
     res = update.prepare(pc["cfg"], "0.54.0", pc["root"], log=_quiet)
