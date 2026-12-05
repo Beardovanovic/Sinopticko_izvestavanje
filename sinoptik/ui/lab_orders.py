@@ -776,6 +776,7 @@ class LabOrderPanel(QFrame):
         self.desk = LabDesk(win)
         self.case_id: int | None = None
         self.orders: list[dict] = []
+        self.qc: dict = {}                          # 3b: (order id, 0) → the control of a Histolab special stain
         self.editing: dict | None = None             # the proposal that is being changed
         self.extra: list[BlockSection] = []          # v0.56: the blocks added with „Dodaj kalup”
         self._stamp = None
@@ -1353,6 +1354,9 @@ class LabOrderPanel(QFrame):
             if not force and stamp == self._stamp and day == self._day:
                 return
             self.orders = self.db.lab.for_case(self.case_id)
+            from .. import ihc_runs                  # 3b: the controls of the special stains of this case
+            self.qc = ihc_runs.states(self.db.conn, [o["id"] for o in self.orders
+                                                     if o["lab"] == ihc_runs.HISTO and o["kind"] == "plain"])
             # the laboratory may have changed its analyses or antibodies – or a lot expired at midnight
             lists_changed = stamp != self._stamp or day != self._day
             self._stamp, self._day = stamp, day
@@ -1423,11 +1427,17 @@ class LabOrderPanel(QFrame):
         tail = (f" · {L.sendout_text(o)}" if L.sendout_text(o) else "") if sendout else _antibody_tail(o)
         result = (o.get("result") or "") if sendout and o["status"] == "done" else ""
         expired = L.expired_line(o)
+        from .. import ihc_runs                      # 3b: „kontrola nije prošla – ponoviti” and the like
+        qc = self.qc.get((o["id"], ihc_runs.STAIN_LINE))
+        if qc == ihc_runs.OK or (qc == ihc_runs.PENDING and o["status"] != "done"):
+            qc = None
+        qc_text = f"Kontrola bojenja: {ihc_runs.STATE_TEXT[qc]}" if qc else ""
         text = QLabel()
         theme.bind_html(text, lambda t: (
             f"{esc(L.LABS.get(o['lab'], o['lab']))} · <b>{esc(L.analysis_text(o, antibodies=False))}</b>"
             f"{block}{esc(tail)}"
             + (f"<br><span style='color:{t[EXPIRED_TONE]}'>{esc(expired)}</span>" if expired else "")
+            + (f"<br><span style='color:{t[EXPIRED_TONE]}'>{esc(qc_text)}</span>" if qc_text else "")
             + f"<br><span style='color:{t[STATE_TONE.get(o['status'], 'text')]}'>"
             f"{esc(L.state_text(o))}</span>" + (f"<br>{esc(short_text(result))}" if result else "")))
         text.setWordWrap(True)

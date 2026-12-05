@@ -1860,7 +1860,8 @@ class Lab:
 
     def finish(self, order_id: int, user, seen: dict | None = None) -> None:
         """„Završeno i predato”: the card becomes green, with who finished it and when it was handed over."""
-        if self._mine(order_id, user)["kind"] == "sendout":
+        o = self._mine(order_id, user)
+        if o["kind"] == "sendout":
             raise LabError("Za slanje u spoljnu laboratoriju upišite „Rezultat stigao”.")
         held, held_args = self._held(seen)
         with self.conn:
@@ -1881,6 +1882,8 @@ class Lab:
                               " d.id=lab_orders.stainer_id) WHERE id=?", (order_id,))
             from . import ab_usage                  # each slide keeps its volume (Potrošnja antitela)
             ab_usage.freeze(self.conn, order_id)
+            from . import ihc_runs                  # 3b: a Histolab special stain joins today's run
+            ihc_runs.stain_done(self.conn, o, user)
             self._log(order_id, "završeno i predato", user)
 
     def impossible(self, order_id: int, user, reason: str, seen: dict | None = None) -> None:

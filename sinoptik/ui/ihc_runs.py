@@ -1,5 +1,6 @@
-"""„Kontrole bojenja…” on the Imunolab board (3a): the staining runs and their controls, the slides to stain again
-and which slides a lot stained. The logic is in sinoptik/ihc_runs.py."""
+"""„Kontrole bojenja…” on the laboratory board: the staining runs and their controls, the slides to stain again.
+Imunolab (3a): also which slides a lot stained. Histolab (3b, 3c): the special stains and the daily HE control of
+each stainer. The logic is in sinoptik/ihc_runs.py."""
 from __future__ import annotations
 
 from datetime import date, timedelta
@@ -19,6 +20,13 @@ from .lab_window import DB_AWAY, PlainDialog
 
 TITLE = "Kontrole bojenja"
 TICKS = (("—", None), ("u redu", True), ("nije u redu", False))
+HINTS = {R.IMUNO: "Kontrola se upisuje za ER, PR, HER2 i PD-L1: jedna kontrolna pločica po turi bojenja. Tura je "
+                  "dan + stainer + tura; pločice u nju idu iz „Na bojenju…”.",
+         R.HISTO: "Specijalna bojenja: jedna kontrolna pločica po bojenju u turi. Pločica ulazi u današnju turu "
+                  "kada je kartica „Završeno i predato”. Koja bojenja imaju kontrolu određuje administrator "
+                  "(Analize…). HE: jedna kontrola dnevno za svaki stainer."}
+EMPTY = {R.IMUNO: "Nema tura bojenja sa ER, PR, HER2 ili PD-L1 u ovom periodu.",
+         R.HISTO: "Nema tura specijalnih bojenja u ovom periodu."}
 STATE_TONE = {R.OK: "ok", R.FAILED: "alarm", R.PENDING: "warn", R.REPEATING: "warn"}
 
 
@@ -48,7 +56,7 @@ class RunBox(QGroupBox):
     """One run: a row per controlled antibody (positive, negative, tissue, comment) and its two buttons."""
 
     def __init__(self, dialog, run: dict):
-        super().__init__(R.run_label(run))
+        super().__init__(R.run_label(run) + (" · specijalna bojenja" if run.get("lab") == R.HISTO else ""))
         self.dialog, self.run = dialog, run
         lay = QVBoxLayout(self)
         state = QLabel(R.STATE_TEXT[run["state"]] if run["state"] else "")
@@ -56,7 +64,8 @@ class RunBox(QGroupBox):
         lay.addWidget(state)
         self.state_label = state
         grid = QGridLayout()
-        for col, head in enumerate(("Antitelo", "Pozitivna", "Negativna", "Kontrolno tkivo / kalup", "Komentar", "")):
+        first = "Bojenje" if run.get("lab") == R.HISTO else "Antitelo"
+        for col, head in enumerate((first, "Pozitivna", "Negativna", "Kontrolno tkivo / kalup", "Komentar", "")):
             grid.addWidget(QLabel(f"<b>{head}</b>"), 0, col)
         self.rows = []
         for i, c in enumerate(run["controls"], 1):
@@ -103,13 +112,24 @@ class RunBox(QGroupBox):
 
 
 class ControlsDialog(PlainDialog):
-    def __init__(self, db, user, parent=None):
+    def __init__(self, db, user, parent=None, lab: str | None = None):
         super().__init__(parent)
         self.db, self.user = db, user
+        self.labs = [k for k in (R.IMUNO, R.HISTO) if k in L.user_labs(user)] or [R.IMUNO]
+        self.lab = lab if lab in self.labs else self.labs[0]
         self.setWindowTitle(TITLE)
         self.resize(980, 680)
         lay = QVBoxLayout(self)
         top = QHBoxLayout()
+        self.lab_box = QComboBox()
+        for k in self.labs:
+            self.lab_box.addItem(L.LABS[k], k)
+        self.lab_box.setCurrentIndex(self.lab_box.findData(self.lab))
+        self.lab_box.currentIndexChanged.connect(self._lab_changed)
+        self.lab_label = QLabel("Laboratorija:")
+        for w in (self.lab_label, self.lab_box):
+            w.setVisible(len(self.labs) > 1)
+            top.addWidget(w)
         today = date.today()
         self.date_from = QDateEdit(_qdate(today - timedelta(days=R.DAYS_SHOWN)))
         self.date_to = QDateEdit(_qdate(today))
@@ -123,8 +143,8 @@ class ControlsDialog(PlainDialog):
         top.addWidget(self.date_to)
         top.addStretch(1)
         lay.addLayout(top)
-        hint = QLabel("Kontrola se upisuje za ER, PR, HER2 i PD-L1: jedna kontrolna pločica po turi bojenja. Tura je "
-                      "dan + stainer + tura; pločice u nju idu iz „Na bojenju…”.")
+        hint = QLabel(HINTS[self.lab])
+        self.hint = hint
         hint.setObjectName("hint")
         hint.setWordWrap(True)
         lay.addWidget(hint)
@@ -185,6 +205,7 @@ class ControlsDialog(PlainDialog):
         self.lot_note = QLabel()
         ll.addWidget(self.lot_note)
         self.tabs.addTab(lot, "Pločice po lotu")
+        self.tabs.addTab(self._he_tab(), "HE kontrola")
         bb = QDialogButtonBox()
         self.export_btn = bb.addButton("Izvoz u Excel…", QDialogButtonBox.ActionRole)
         self.export_btn.clicked.connect(self.export)
@@ -192,6 +213,44 @@ class ControlsDialog(PlainDialog):
         bb.rejected.connect(self.reject)
         lay.addWidget(bb)
         self.boxes: list[RunBox] = []
+        self.he_rows: list[tuple] = []
+        self._lab_changed()
+
+    def _he_tab(self) -> QWidget:
+        """3c: today's HE control of each stainer, and the ticks of the period."""
+        he = QWidget()
+        hl = QVBoxLayout(he)
+        hl.addWidget(QLabel("<b>Danas</b>"))
+        self.he_box = QWidget()
+        self.he_grid = QGridLayout(self.he_box)
+        self.he_grid.setContentsMargins(0, 0, 0, 0)
+        hl.addWidget(self.he_box)
+        row = QHBoxLayout()
+        row.addStretch(1)
+        self.he_ok_all = QPushButton("Sve HE kontrole u redu")
+        self.he_ok_all.setToolTip("Svi stainer aparati čija HE kontrola danas još nije upisana: u redu")
+        self.he_ok_all.clicked.connect(self.he_all_ok)
+        self.he_save = QPushButton("Sačuvaj HE kontrolu")
+        self.he_save.clicked.connect(self.he_store)
+        row.addWidget(self.he_ok_all)
+        row.addWidget(self.he_save)
+        hl.addLayout(row)
+        hl.addWidget(QLabel("<b>Ranije</b>"))
+        self.he_table = QTableWidget(0, 5)
+        self.he_table.setHorizontalHeaderLabels(["Datum", "Stainer", "HE kontrola", "Komentar", "Upisao/la"])
+        self.he_table.horizontalHeader().setSectionResizeMode(3, QHeaderView.Stretch)
+        self.he_table.setEditTriggers(QAbstractItemView.NoEditTriggers)
+        self.he_table.verticalHeader().setVisible(False)
+        hl.addWidget(self.he_table, 1)
+        return he
+
+    def _lab_changed(self, *_):
+        self.lab = self.lab_box.currentData() or self.lab
+        self.hint.setText(HINTS[self.lab])
+        self.tabs.setTabVisible(2, self.lab == R.IMUNO)        # the lots are the antibodies'
+        self.tabs.setTabVisible(3, self.lab == R.HISTO)        # HE is stained in Histolab
+        if self.tabs.currentIndex() in (2, 3) and not self.tabs.isTabVisible(self.tabs.currentIndex()):
+            self.tabs.setCurrentIndex(0)
         self.reload()
 
     # ---------------------------------------------------------------- helpers
@@ -212,9 +271,11 @@ class ControlsDialog(PlainDialog):
     # ---------------------------------------------------------------- reading
     def reload(self) -> None:
         try:
-            runs = R.runs(self.db.conn, *self.period())
-            waiting = R.to_repeat(self.db.conn)
+            runs = R.runs(self.db.conn, *self.period(), lab=self.lab)
+            waiting = R.to_repeat(self.db.conn, self.lab)
             stainers = self.db.lab.devices("stainer")
+            he = R.he_today(self.db.conn) if self.lab == R.HISTO else []
+            he_past = R.he_history(self.db.conn, *self.period()) if self.lab == R.HISTO else []
         except storage.Errors:
             QMessageBox.information(self, TITLE, DB_AWAY)
             return
@@ -229,7 +290,7 @@ class ControlsDialog(PlainDialog):
             self.boxes.append(box)
             self.runs_lay.addWidget(box)
         rest = len(runs) - len(with_controls)
-        note = QLabel(("Nema tura bojenja sa ER, PR, HER2 ili PD-L1 u ovom periodu." if not with_controls else "")
+        note = QLabel((EMPTY[self.lab] if not with_controls else "")
                       + (f" Tura bez antitela sa kontrolom: {rest}." if rest else ""))
         note.setObjectName("hint")
         self.runs_lay.addWidget(note)
@@ -252,6 +313,54 @@ class ControlsDialog(PlainDialog):
             self.stainer.addItem(d["name"], d["id"])
         self.stainer.setCurrentIndex(max(0, self.stainer.findData(keep)))
         self.repeat_btn.setEnabled(bool(waiting))
+        self._fill_he(he, he_past)
+
+    def _fill_he(self, today: list[dict], past: list[dict]) -> None:
+        while self.he_grid.count():
+            item = self.he_grid.takeAt(0)
+            if item.widget() is not None:
+                item.widget().deleteLater()
+        self.he_rows = []
+        for col, head in enumerate(("Stainer", "HE kontrola", "Komentar", "")):
+            self.he_grid.addWidget(QLabel(f"<b>{head}</b>"), 0, col)
+        for i, x in enumerate(today, 1):
+            tick = tick_box(None if x["ok"] is None else bool(x["ok"]))
+            comment = QLineEdit(x.get("comment") or "")
+            comment.setMaxLength(R.MAX_TEXT)
+            who = QLabel(f"{esc(x['by_name'] or '')}, {L.fmt_dt(x['at'])}" if x.get("at") else "")
+            who.setObjectName("hint")
+            for col, w in enumerate((QLabel(esc(x["stainer"])), tick, comment, who)):
+                self.he_grid.addWidget(w, i, col)
+            self.he_rows.append((x, tick, comment))
+        waiting = sum(1 for x in today if x["ok"] is None)
+        self.tabs.setTabText(3, f"HE kontrola ({waiting} čeka)" if waiting else "HE kontrola")
+        self.he_ok_all.setEnabled(bool(waiting))
+        self.he_table.setRowCount(len(past))
+        for i, x in enumerate(past):
+            for col, text in enumerate((R._day(x["day"]), x["stainer"], R._tick(bool(x["ok"])), x.get("comment") or "",
+                                        f"{x.get('by_name') or ''}, {L.fmt_dt(x['at'])}")):
+                item = QTableWidgetItem(text)
+                if col == 2:
+                    theme.set_item_tone(item, "ok" if x["ok"] else "alarm")
+                self.he_table.setItem(i, col, item)
+
+    def he_store(self) -> None:
+        def write():
+            for x, tick, comment in self.he_rows:
+                ok, text = tick.currentData(), comment.text().strip()
+                before = (None if x["ok"] is None else bool(x["ok"]), x.get("comment") or "")
+                if ok is not None and (ok, text) != before:
+                    R.he_mark(self.db.conn, x["stainer_id"], ok, self.user, comment=text)
+        if self.guard(write):
+            self.reload()
+
+    def he_all_ok(self) -> None:
+        def write():
+            for x, _tick, comment in self.he_rows:
+                if x["ok"] is None:
+                    R.he_mark(self.db.conn, x["stainer_id"], True, self.user, comment=comment.text().strip())
+        if self.guard(write):
+            self.reload()
 
     def selected_repeats(self) -> list[int]:
         rows = sorted({i.row() for i in self.repeat_table.selectedIndexes()}) or range(self.repeat_table.rowCount())
@@ -261,7 +370,7 @@ class ControlsDialog(PlainDialog):
     def repeat(self) -> None:
         ids = self.selected_repeats()
         if self.guard(R.repeat, self.db.conn, ids, self.user, stainer_id=self.stainer.currentData(),
-                      tura=self.tura.currentText()):
+                      tura=self.tura.currentText(), lab=self.lab):
             self.reload()
 
     def find_lot(self) -> None:
@@ -281,12 +390,13 @@ class ControlsDialog(PlainDialog):
 
     def export(self) -> None:
         a, b = self.period()
-        name = f"kontrole bojenja {a[8:10]}.{a[5:7]}.{a[:4]}-{b[8:10]}.{b[5:7]}.{b[:4]}.xlsx"
+        name = (f"kontrole bojenja{' histolab' if self.lab == R.HISTO else ''} "
+                f"{a[8:10]}.{a[5:7]}.{a[:4]}-{b[8:10]}.{b[5:7]}.{b[:4]}.xlsx")
         path, _ = QFileDialog.getSaveFileName(self, "Izvoz u Excel", name, "Excel (*.xlsx)")
         if not path:
             return
         try:
-            R.export_xlsx(self.db.conn, path, a, b)
+            R.export_xlsx(self.db.conn, path, a, b, self.lab)
         except storage.Errors:
             QMessageBox.information(self, TITLE, DB_AWAY)
             return
