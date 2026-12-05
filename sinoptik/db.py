@@ -354,6 +354,8 @@ class CaseDB:
         board.create(self.conn)
         from . import positivity                     # „Stope pozitivnosti”: the Administrator's settings (no bump)
         positivity.create(self.conn)
+        from . import fixation                       # P6: fixation times of breast specimens (no schema bump)
+        fixation.create(self.conn)
         live.create(self.conn)                       # last: its triggers need every table above
         if version < SCHEMA_VERSION:
             self.conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")

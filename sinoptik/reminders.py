@@ -31,7 +31,9 @@ from . import storage
 
 DATA_FILE = Path(__file__).with_name("data") / "podsetnici.json"
 OFF_KEY = "podsetnici_iskljuceni"        # settings: ids of the rules the Administrator switched off, comma separated
+ON_KEY = "podsetnici_ukljuceni"          # settings: ids of rules shipped off („ukljuceno”: false) he switched on
 SEEDED_KEY = "ab_panels_seeded"          # settings: the starting panels were written once
+SEEDED_KEY_2 = "ab_panels_seeded_2"      # settings: the panels of the second group of rules were written once
 OUTCOMES = {"naruceno": "Naručeno", "vec_uradjeno": "Već urađeno", "nije_potrebno": "Nije potrebno"}
 CLOSED_STATUSES = ("cancelled", "rejected", "impossible")
 MAX_REASON = 200
@@ -41,6 +43,14 @@ SEED_PANELS = (
     ("Endometrijum", ("MLH1", "PMS2", "MSH2", "MSH6", "p53", "ER")),
     ("HER2", ("HER2",)),
     ("p16", ("p16",)),
+)
+SEED_PANELS_2 = (                        # the second group of rules (shipped off); added once, also to older bases
+    ("ER", ("ER",)),
+    ("PD-L1", ("PD-L1",)),
+    ("ALK i ROS1", ("ALK", "ROS1")),
+    ("Želudac MMR i PD-L1", ("MLH1", "PMS2", "MSH2", "MSH6", "PD-L1")),
+    ("BRAF V600E", ("BRAF V600E",)),
+    ("Ki-67", ("Ki-67",)),
 )
 
 SCHEMA = """
@@ -80,6 +90,12 @@ def create(conn) -> None:
                 conn.execute("INSERT OR IGNORE INTO ab_panels (name, antibodies, sort) VALUES (?,?,?)",
                              (name, "\n".join(abs_), i))
             conn.execute("INSERT OR REPLACE INTO settings (key, value) VALUES (?,?)", (SEEDED_KEY, "1"))
+    if _setting(conn, SEEDED_KEY_2) is None:
+        with conn:
+            for i, (name, abs_) in enumerate(SEED_PANELS_2, start=len(SEED_PANELS)):
+                conn.execute("INSERT OR IGNORE INTO ab_panels (name, antibodies, sort) VALUES (?,?,?)",
+                             (name, "\n".join(abs_), i))
+            conn.execute("INSERT OR REPLACE INTO settings (key, value) VALUES (?,?)", (SEEDED_KEY_2, "1"))
 
 
 def _setting(conn, key: str) -> str | None:
@@ -115,19 +131,32 @@ def rule(rule_id: str, rules: list[dict] | None = None) -> dict | None:
     return next((r for r in (rules if rules is not None else load_rules()) if r["id"] == rule_id), None)
 
 
+def _ids(conn, key: str) -> set[str]:
+    return {x for x in (_setting(conn, key) or "").split(",") if x}
+
+
 def switched_off(conn) -> set[str]:
-    return {x for x in (_setting(conn, OFF_KEY) or "").split(",") if x}
+    return _ids(conn, OFF_KEY)
+
+
+def switched_on(conn) -> set[str]:
+    return _ids(conn, ON_KEY)
 
 
 def set_rule_on(conn, rule_id: str, on: bool) -> None:
-    off = switched_off(conn)
-    off.discard(rule_id) if on else off.add(rule_id)
+    """The Administrator's switch; it wins over the rule's shipped state („ukljuceno”)."""
+    off, on_ = switched_off(conn), switched_on(conn)
+    (off.discard, off.add)[not on](rule_id)
+    (on_.discard, on_.add)[bool(on)](rule_id)
     with conn:
         conn.execute("INSERT OR REPLACE INTO settings (key, value) VALUES (?,?)", (OFF_KEY, ",".join(sorted(off))))
+        conn.execute("INSERT OR REPLACE INTO settings (key, value) VALUES (?,?)", (ON_KEY, ",".join(sorted(on_))))
 
 
 def is_on(conn, r: dict) -> bool:
-    return bool(r.get("ukljuceno", True)) and r["id"] not in switched_off(conn)
+    if r["id"] in switched_off(conn):
+        return False
+    return r["id"] in switched_on(conn) or bool(r.get("ukljuceno", True))
 
 
 def selected(answers: dict, item_id: str) -> list[str]:
