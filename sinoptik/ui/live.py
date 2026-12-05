@@ -308,9 +308,14 @@ def on_changed(win, areas: set[str]) -> None:
                     win.update_preview()
                 from . import et_agreement as et_ui    # 1b: the agreement judged on another PC
                 et_ui.refresh(win)
+                from . import worklists as wl_ui       # „Na čekanju” set or released on another PC
+                wl_ui.refresh_case(win)
         if areas & {live.LAB, live.IHC} and getattr(win, "lab_panel", None) is not None:
             win.lab_panel.reload()                 # reads again only when the register changed
             win.refresh_ihc()
+        if areas & {live.LAB, live.IHC, live.SCANNER} and not areas & {live.CASES, live.LOCKS}:
+            from . import worklists as wl_ui       # „Radne liste”: the counts of the lists that follow orders
+            wl_ui.on_lab_changed(win)
         if live.LAB in areas:                          # L2: „Verifikacija lotova (n)…” for the pathologist
             from . import lot_checks as lot_ui
             lot_ui.refresh_menu(win)
