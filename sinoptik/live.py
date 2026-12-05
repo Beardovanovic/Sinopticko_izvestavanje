@@ -15,7 +15,8 @@ from . import storage, workplace
 CASES, LOCKS, LAB, IHC, PHOTOS, SLIDES, WORKPLACE, SCANNER = (
     "cases", "locks", "lab", "ihc", "photos", "slides", "workplace", "scanner")
 PHRASES = "phrases"                                                   # Biblioteka fraza (phrases.py)
-AREAS = (CASES, LOCKS, LAB, IHC, PHOTOS, SLIDES, WORKPLACE, SCANNER, PHRASES)   # scanner: scanner_orders.py (v0.62)
+BUGS = "bugs"                                                          # „Prijavi grešku…” (bugreport.py)
+AREAS = (CASES, LOCKS, LAB, IHC, PHOTOS, SLIDES, WORKPLACE, SCANNER, PHRASES, BUGS)   # scanner: scanner_orders.py
 INTERVAL_KEY = "live_refresh_seconds"
 DEFAULT_SECONDS = 15
 MIN_SECONDS, MAX_SECONDS = 2, 120
@@ -52,6 +53,7 @@ _TRIGGERS = (
     ("lab_run_controls", IHC, ("INSERT", "UPDATE", "DELETE")),        # 3a: the pathologist's control warnings
     ("case_holds", CASES, ("INSERT", "UPDATE", "DELETE")),            # „Na čekanju” (worklists.py)
     ("phrases", PHRASES, ("INSERT", "UPDATE OF " + ", ".join(_PHRASE_COLUMNS), "DELETE")),   # not „uses”
+    ("bug_reports", BUGS, ("INSERT", "UPDATE", "DELETE")),            # bugreport.py: the Administrator's count
 )
 # a running PC's first row (no role yet) is no change for the others
 _WHEN = {("workplaces", "INSERT"): "NEW.role IS NOT NULL"}
