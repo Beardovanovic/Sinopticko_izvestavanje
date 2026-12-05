@@ -190,6 +190,7 @@ class SlidePanel(QWidget):
     show_check = Signal()                     # v0.60: the slides marked za proveru
     can_configure = True          # False: the signed-in user may not change the folder (administrator only)
     reassign = Signal(str)                    # folder name
+    gross_answers = None          # I2: callable -> the open case's answers (Makroskopski opis), set by the main window
 
     def __init__(self, parent=None, cache_dir: Path | None = None):
         super().__init__(parent)
@@ -248,6 +249,7 @@ class SlidePanel(QWidget):
         self._slides: dict[str, S.Slide] = {}
         self._maybe: set[str] = set()
         self._et: set[str] = set()              # folders shown under the ex tempore number (v0.48)
+        self._badges: dict = {}                  # I2: folder -> fragments.Badge
         self.user: str | None = None            # who assigns slides here (set by the main window)
         QShortcut(QKeySequence(Qt.Key_Space), self.view, self._preview_current, context=Qt.WidgetShortcut)
         self.reload()
@@ -262,6 +264,7 @@ class SlidePanel(QWidget):
         if sl is None or not self.root:
             return None
         dlg = SlidePreviewDialog(sl, self.root, self.viewer, self)
+        dlg.fragment_badge = getattr(self, "_badges", {}).get(sl.folder)     # I2
         dlg.show()
         return dlg
 
@@ -341,6 +344,7 @@ class SlidePanel(QWidget):
             place = {S.normalise_case(n): i for i, n in enumerate(nums)}
             slides.sort(key=lambda sl: place.get(sl.case_number, len(nums)))     # stable: kalup order kept
         shown = slides + maybe + et_slides                    # the own number first
+        self._badges = self._fragment_badges(slides)          # I2: pieces on the slide vs. the gross description
         self._slides = {sl.folder: sl for sl in shown}
         self._maybe = {sl.folder for sl in maybe}
         self._et = {sl.folder for sl in et_slides}
@@ -378,6 +382,14 @@ class SlidePanel(QWidget):
             if rng and sl.folder not in self._et and not is_maybe and sl.case_number:
                 li.setText(f"{sl.case_number}\n{li.text()}")        # range PR 4: which number of the range
                 li.setToolTip(f"Broj {sl.case_number}\n{li.toolTip()}")
+            badge = self._badges.get(sl.folder)
+            if badge is not None:
+                if badge.text:
+                    li.setText(f"{li.text()}\n{badge.text}")
+                if badge.tip:
+                    li.setToolTip(f"{li.toolTip()}\n{badge.tip}")
+                if badge.warn:
+                    theme.set_item_tone(li, "warn")
             self.view.addItem(li)
         extra = f", još {len(maybe)} možda (sa „?”, proverite nalepnicu)" if maybe else ""
         et_extra = f", {len(et_slides)} iz ex tempore {casenum.first_key(self.also)}" if et_slides else ""
@@ -391,6 +403,23 @@ class SlidePanel(QWidget):
                     len(slides) + len(et_slides))
         if shown:
             self._pool.start(_ThumbJob(self._token, shown, self.cache_dir, self._sig))
+
+    def _fragment_badges(self, slides: list) -> dict:
+        """I2: folder -> fragments.Badge of the case's own slides that were counted ({} when off or not counted)."""
+        conn = getattr(self.index, "shared", None) or getattr(self.index, "conn", None)
+        if conn is None or not slides:
+            return {}
+        answers = None
+        if callable(self.gross_answers):
+            try:
+                answers = self.gross_answers()
+            except Exception:
+                answers = None
+        try:
+            from .. import fragments
+            return fragments.badges(conn, slides, answers, self.case_number)
+        except Exception:
+            return {}
 
     def _state(self, text, n=0):
         self.head.setText(text)
@@ -911,6 +940,7 @@ class SlidePreviewDialog(QDialog):
         super().__init__(parent)
         self.setAttribute(Qt.WA_DeleteOnClose)
         self.slide, self.root, self.viewer = slide, root, viewer
+        self.fragment_badge = None            # I2: fragments.Badge, set by the slide panel
         self.slide_dir = slide.path or S.slide_path(root, slide.folder)
         title = " · ".join(x for x in (slide.case_number, S.describe_code(slide.code)) if x) or "nerazvrstan"
         self.setWindowTitle(f"Pregled preparata – {title}")
@@ -986,6 +1016,13 @@ class SlidePreviewDialog(QDialog):
             self.form.addRow("Slučaj", QLabel(self.slide.case_number))
         if self.slide.code:
             self.form.addRow("Kalup", QLabel(S.describe_code(self.slide.code)))
+        b = self.fragment_badge
+        if b is not None and (b.text or b.tip):            # I2: pieces of tissue on the slide
+            v = QLabel(b.tip or b.text)
+            v.setWordWrap(True)
+            if b.warn:
+                theme.set_tone(v, "warn")
+            self.form.addRow("Fragmenti", v)
         for label, value in rows:
             v = QLabel(value)
             v.setWordWrap(True)
