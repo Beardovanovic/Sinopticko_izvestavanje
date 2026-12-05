@@ -195,9 +195,9 @@ def test_cancel_a_run_appends_and_deletes_nothing(lab):
 
 def test_cassettes_suggestion_only_when_labels_are_recorded(lab):
     db, u = lab
-    assert R.cassettes_suggestion(db.conn) is None                        # the program does not know: nothing
-    with db.conn:
-        db.conn.execute("CREATE TABLE label_prints (number TEXT, kind TEXT, code TEXT, slide INTEGER, stain TEXT,"
+    assert R.cassettes_suggestion(db.conn) is None                        # no labels (or no table): nothing
+    with db.conn:                                                         # the table is RFZO 4b's (v0.95.0)
+        db.conn.execute("CREATE TABLE IF NOT EXISTS label_prints (number TEXT, kind TEXT, code TEXT, slide INTEGER, stain TEXT,"
                         " by_user TEXT, host TEXT, at TEXT)")
         today = date.today().isoformat()
         db.conn.executemany("INSERT INTO label_prints VALUES (?,?,?,0,'',NULL,NULL,?)",
