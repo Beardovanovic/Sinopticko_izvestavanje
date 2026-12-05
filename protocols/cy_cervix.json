@@ -1,0 +1,608 @@
+{
+ "id": "cy_cervix",
+ "title": "Grlić materice – citologija (Betezda 2014)",
+ "report_title": "Citološki nalaz: grlić materice (Betezda)",
+ "source": "The Bethesda System for Reporting Cervical Cytology, 3. izdanje (2015)",
+ "version": "1.0.0",
+ "staging": "",
+ "summary": null,
+ "category": "Citologija",
+ "kind": "Citologija",
+ "notes": {
+  "A": {
+   "title": "Adekvatnost (Betezda 2014)",
+   "text": "- Konvencionalni razmaz: približno 8.000–12.000 dobro očuvanih skvamoznih ćelija; tečna citologija: najmanje 5.000.\n- Kod atrofije, posle zračenja ili histerektomije može se prihvatiti i manje (više od 2.000).\n- Više od 75 % zaklonjenih ćelija: nezadovoljavajući; 50–75 %: navesti ograničavajući faktor.\n- Svaki uzorak sa abnormalnim ćelijama je zadovoljavajući.\n- Navesti da li je prisutna endocervikalna / transformaciona zona."
+  },
+  "B": {
+   "title": "Interpretacija i preporuke",
+   "text": "- Navodi se najznačajnija interpretacija; ostale se dodaju u komentar.\n- Dalji postupak se ne određuje samo po kategoriji nego po riziku (ASCCP 2019), uz HPV test i raniji nalaz.\n- LSIL obuhvata HPV promene i blagu displaziju (CIN 1); HSIL umerenu i tešku displaziju (CIN 2, CIN 3, karcinom in situ)."
+  }
+ },
+ "code_rules": [],
+ "sections": [
+  {
+   "id": "clinical",
+   "title": "Klinički podaci",
+   "items": [
+    {
+     "id": "clinical_data",
+     "label": "Klinički podaci i uputna dijagnoza",
+     "type": "text"
+    },
+    {
+     "id": "lmp",
+     "label": "Poslednja menstruacija / menopauza / trudnoća",
+     "type": "text"
+    },
+    {
+     "id": "history",
+     "label": "Anamneza",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "prior_abnormal",
+       "label": "Raniji abnormalan PAPA test"
+      },
+      {
+       "id": "hpv_pos",
+       "label": "Raniji pozitivan HPV test"
+      },
+      {
+       "id": "iud",
+       "label": "Intrauterini uložak"
+      },
+      {
+       "id": "hormones",
+       "label": "Hormonska terapija"
+      },
+      {
+       "id": "radiation",
+       "label": "Zračna terapija"
+      },
+      {
+       "id": "hysterectomy",
+       "label": "Histerektomija"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "input": "text"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "specimen",
+   "title": "Preparat",
+   "items": [
+    {
+     "id": "procedure",
+     "label": "Vrsta uzorka",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "conventional",
+       "label": "Konvencionalni razmaz (PAPA)"
+      },
+      {
+       "id": "lbc",
+       "label": "Tečna citologija (LBC)"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "sampled",
+     "label": "Uzorkovano",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "ecto",
+       "label": "Ektocerviks"
+      },
+      {
+       "id": "endo",
+       "label": "Endocerviks"
+      },
+      {
+       "id": "vagina",
+       "label": "Vagina (vaginalni batrljak)"
+      }
+     ]
+    },
+    {
+     "id": "smears",
+     "label": "Broj razmaza (pločica)",
+     "type": "number"
+    }
+   ]
+  },
+  {
+   "id": "adequacy_sec",
+   "title": "Adekvatnost uzorka",
+   "items": [
+    {
+     "id": "adequacy",
+     "label": "Adekvatnost uzorka",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "satisfactory",
+       "label": "Zadovoljavajući za procenu"
+      },
+      {
+       "id": "unsat_rejected",
+       "label": "Nezadovoljavajući – uzorak odbijen / nije obrađen (navesti razlog)",
+       "input": "text"
+      },
+      {
+       "id": "unsat_examined",
+       "label": "Nezadovoljavajući – obrađen i pregledan, ali nedovoljan (navesti razlog)",
+       "input": "text"
+      }
+     ],
+     "note": "A"
+    },
+    {
+     "id": "tz_component",
+     "label": "Endocervikalna / transformaciona zona",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "present",
+       "label": "Prisutna"
+      },
+      {
+       "id": "absent",
+       "label": "Odsutna"
+      }
+     ],
+     "show_if": {
+      "item": "adequacy",
+      "in": [
+       "satisfactory"
+      ]
+     }
+    },
+    {
+     "id": "quality",
+     "label": "Ograničavajući faktori",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "blood",
+       "label": "Delimično zaklonjeno krvlju"
+      },
+      {
+       "id": "inflammation",
+       "label": "Delimično zaklonjeno inflamacijom"
+      },
+      {
+       "id": "drying",
+       "label": "Artefakt sušenja"
+      },
+      {
+       "id": "thick",
+       "label": "Debeli delovi razmaza"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "input": "text"
+      }
+     ],
+     "show_if": {
+      "item": "adequacy",
+      "in": [
+       "satisfactory"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "diagnosis",
+   "title": "Interpretacija (Betezda)",
+   "items": [
+    {
+     "id": "category",
+     "label": "Dijagnostička kategorija",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "unsat",
+       "label": "Nezadovoljavajući uzorak (nije moguće proceniti)"
+      },
+      {
+       "id": "nilm",
+       "label": "Negativno na intraepitelnu leziju ili malignitet (NILM)"
+      },
+      {
+       "id": "asc_us",
+       "label": "Atipične skvamozne ćelije neodređenog značaja (ASC-US)",
+       "icd10": "R87.6"
+      },
+      {
+       "id": "asc_h",
+       "label": "Atipične skvamozne ćelije, ne može se isključiti HSIL (ASC-H)",
+       "icd10": "R87.6"
+      },
+      {
+       "id": "lsil",
+       "label": "Skvamozna intraepitelna lezija niskog stepena (LSIL)",
+       "icd10": "R87.6"
+      },
+      {
+       "id": "hsil",
+       "label": "Skvamozna intraepitelna lezija visokog stepena (HSIL)",
+       "icd10": "R87.6"
+      },
+      {
+       "id": "scc",
+       "label": "Planocelularni karcinom",
+       "icd10": "C53.9"
+      },
+      {
+       "id": "agc_nos",
+       "label": "Atipične glandularne ćelije (AGC), bez dalje specifikacije",
+       "icd10": "R87.6"
+      },
+      {
+       "id": "agc_fn",
+       "label": "Atipične glandularne ćelije, verovatno neoplastične",
+       "icd10": "R87.6"
+      },
+      {
+       "id": "ais",
+       "label": "Endocervikalni adenokarcinom in situ (AIS)",
+       "icd10": "D06.0"
+      },
+      {
+       "id": "adenoca",
+       "label": "Adenokarcinom"
+      },
+      {
+       "id": "other_malignant",
+       "label": "Druga maligna neoplazma (navesti)",
+       "input": "text"
+      }
+     ],
+     "note": "B"
+    },
+    {
+     "id": "organisms",
+     "label": "Mikroorganizmi",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "trichomonas",
+       "label": "Trichomonas vaginalis",
+       "icd10": "A59.0"
+      },
+      {
+       "id": "candida",
+       "label": "Gljivice morfološki u skladu sa Candida spp.",
+       "icd10": "B37.3"
+      },
+      {
+       "id": "bv",
+       "label": "Promena flore koja ukazuje na bakterijsku vaginozu"
+      },
+      {
+       "id": "actinomyces",
+       "label": "Bakterije morfološki u skladu sa Actinomyces spp."
+      },
+      {
+       "id": "hsv",
+       "label": "Ćelijske promene u skladu sa herpes simplex virusom",
+       "icd10": "A60.0"
+      },
+      {
+       "id": "cmv",
+       "label": "Ćelijske promene u skladu sa citomegalovirusom"
+      }
+     ],
+     "show_if": {
+      "item": "category",
+      "in": [
+       "nilm"
+      ]
+     }
+    },
+    {
+     "id": "reactive",
+     "label": "Reaktivne i druge nenoplastične promene",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "inflammation",
+       "label": "Reaktivne promene uz inflamaciju (uklj. reparaciju)"
+      },
+      {
+       "id": "lymphocytic",
+       "label": "Limfocitni (folikularni) cervicitis"
+      },
+      {
+       "id": "radiation",
+       "label": "Promene posle zračenja"
+      },
+      {
+       "id": "iud",
+       "label": "Promene uz intrauterini uložak"
+      },
+      {
+       "id": "post_hyst_glandular",
+       "label": "Glandularne ćelije posle histerektomije"
+      },
+      {
+       "id": "atrophy",
+       "label": "Atrofija"
+      },
+      {
+       "id": "metaplasia",
+       "label": "Skvamozna metaplazija"
+      },
+      {
+       "id": "keratotic",
+       "label": "Keratotične promene"
+      },
+      {
+       "id": "tubal",
+       "label": "Tubarna metaplazija"
+      },
+      {
+       "id": "pregnancy",
+       "label": "Promene u trudnoći"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "input": "text"
+      }
+     ],
+     "show_if": {
+      "item": "category",
+      "in": [
+       "nilm"
+      ]
+     }
+    },
+    {
+     "id": "endometrial_45",
+     "label": "Endometrijalne ćelije kod žene od 45 godina ili starije",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "present",
+       "label": "Prisutne (negativno na SIL)"
+      }
+     ],
+     "show_if": {
+      "item": "category",
+      "in": [
+       "nilm"
+      ]
+     }
+    },
+    {
+     "id": "hsil_invasion",
+     "label": "Odlike suspektne na invaziju",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "yes",
+       "label": "Prisutne"
+      },
+      {
+       "id": "no",
+       "label": "Nisu prisutne"
+      }
+     ],
+     "show_if": {
+      "item": "category",
+      "in": [
+       "hsil"
+      ]
+     }
+    },
+    {
+     "id": "agc_nos_type",
+     "label": "Poreklo atipičnih glandularnih ćelija",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "endocervical",
+       "label": "Endocervikalne"
+      },
+      {
+       "id": "endometrial",
+       "label": "Endometrijalne"
+      },
+      {
+       "id": "glandular",
+       "label": "Glandularne (poreklo nije određeno)"
+      }
+     ],
+     "show_if": {
+      "item": "category",
+      "in": [
+       "agc_nos"
+      ]
+     }
+    },
+    {
+     "id": "agc_fn_type",
+     "label": "Poreklo atipičnih glandularnih ćelija",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "endocervical",
+       "label": "Endocervikalne"
+      },
+      {
+       "id": "glandular",
+       "label": "Glandularne (poreklo nije određeno)"
+      }
+     ],
+     "show_if": {
+      "item": "category",
+      "in": [
+       "agc_fn"
+      ]
+     }
+    },
+    {
+     "id": "adenoca_type",
+     "label": "Vrsta adenokarcinoma",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "endocervical",
+       "label": "Endocervikalni",
+       "icd10": "C53.9"
+      },
+      {
+       "id": "endometrial",
+       "label": "Endometrijalni",
+       "icd10": "C54.1"
+      },
+      {
+       "id": "extrauterine",
+       "label": "Ekstrauterini",
+       "icd10": "C79.8"
+      },
+      {
+       "id": "nos",
+       "label": "Bez dalje specifikacije"
+      }
+     ],
+     "show_if": {
+      "item": "category",
+      "in": [
+       "adenoca"
+      ]
+     }
+    },
+    {
+     "id": "micro_description",
+     "label": "Mikroskopski opis",
+     "type": "text"
+    }
+   ]
+  },
+  {
+   "id": "ancillary_sec",
+   "title": "Dodatne analize",
+   "items": [
+    {
+     "id": "hpv",
+     "label": "HPV test",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "negative",
+       "label": "hrHPV negativan"
+      },
+      {
+       "id": "positive",
+       "label": "hrHPV pozitivan"
+      },
+      {
+       "id": "hpv16",
+       "label": "HPV 16 pozitivan"
+      },
+      {
+       "id": "hpv18",
+       "label": "HPV 18 (ili 18/45) pozitivan"
+      },
+      {
+       "id": "other_hr",
+       "label": "Drugi visokorizični tipovi pozitivni"
+      },
+      {
+       "id": "not_done",
+       "label": "Nije rađen"
+      }
+     ]
+    },
+    {
+     "id": "hpv_method",
+     "label": "Metoda HPV testa",
+     "type": "text",
+     "show_if": {
+      "item": "hpv",
+      "not_in": [
+       "not_done"
+      ]
+     }
+    },
+    {
+     "id": "ancillary",
+     "label": "Druge analize",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "p16_ki67",
+       "label": "p16/Ki-67 dvojno bojenje (navesti)",
+       "input": "text"
+      },
+      {
+       "id": "automated",
+       "label": "Automatizovani pregled (navesti uređaj)",
+       "input": "text"
+      },
+      {
+       "id": "not_done",
+       "label": "Nisu rađene"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rom_sec",
+   "title": "Preporuka",
+   "items": [
+    {
+     "id": "rom_note",
+     "label": "Preporuka",
+     "type": "text",
+     "suggest": "cyto_rom",
+     "hint": "predlog prema interpretaciji; konačan postupak prema riziku (ASCCP 2019)"
+    }
+   ]
+  },
+  {
+   "id": "comment_sec",
+   "title": "Komentar",
+   "items": [
+    {
+     "id": "comment",
+     "label": "Komentar (edukativna napomena)",
+     "type": "text"
+    }
+   ]
+  }
+ ]
+}

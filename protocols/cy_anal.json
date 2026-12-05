@@ -1,0 +1,278 @@
+{
+ "id": "cy_anal",
+ "title": "Anus – citologija (Betezda)",
+ "report_title": "Citološki nalaz: anus (Betezda)",
+ "source": "The Bethesda System for Reporting Cervical Cytology, 3. izdanje (2015), poglavlje o analnoj citologiji",
+ "version": "1.0.0",
+ "staging": "",
+ "summary": null,
+ "category": "Citologija",
+ "kind": "Citologija",
+ "notes": {
+  "A": {
+   "title": "Adekvatnost analnog uzorka",
+   "text": "- Orijentaciono 2.000–3.000 jedarnih skvamoznih ćelija (tečna citologija: približno 1–2 ćelije po vidnom polju velikog uveličanja).\n- Navesti prisustvo komponente analne transformacione zone.\n- Glandularne kategorije cerviksa se ne koriste."
+  },
+  "B": {
+   "title": "Preporuke",
+   "text": "Abnormalan nalaz (ASC-US i više) se upućuje na anoskopiju visoke rezolucije (HRA) prema smernicama za skrining analnog karcinoma (IANS 2024)."
+  }
+ },
+ "code_rules": [],
+ "sections": [
+  {
+   "id": "clinical",
+   "title": "Klinički podaci",
+   "items": [
+    {
+     "id": "clinical_data",
+     "label": "Klinički podaci i uputna dijagnoza",
+     "type": "text"
+    },
+    {
+     "id": "history",
+     "label": "Anamneza",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "hiv",
+       "label": "HIV pozitivan"
+      },
+      {
+       "id": "transplant",
+       "label": "Imunosupresija / transplantacija"
+      },
+      {
+       "id": "prior_hsil",
+       "label": "Ranija HSIL (cerviks, vulva, anus)"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "input": "text"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "specimen",
+   "title": "Preparat",
+   "items": [
+    {
+     "id": "procedure",
+     "label": "Vrsta uzorka",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "lbc",
+       "label": "Tečna citologija (LBC)"
+      },
+      {
+       "id": "conventional",
+       "label": "Konvencionalni razmaz"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "smears",
+     "label": "Broj razmaza (pločica)",
+     "type": "number"
+    }
+   ]
+  },
+  {
+   "id": "adequacy_sec",
+   "title": "Adekvatnost uzorka",
+   "items": [
+    {
+     "id": "adequacy",
+     "label": "Adekvatnost uzorka",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "satisfactory",
+       "label": "Zadovoljavajući za procenu"
+      },
+      {
+       "id": "unsat",
+       "label": "Nezadovoljavajući (navesti razlog)",
+       "input": "text"
+      }
+     ],
+     "note": "A"
+    },
+    {
+     "id": "tz_component",
+     "label": "Komponenta analne transformacione zone",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "present",
+       "label": "Prisutna (rektalne cilindrične ili skvamozne metaplastične ćelije)"
+      },
+      {
+       "id": "absent",
+       "label": "Odsutna"
+      }
+     ],
+     "show_if": {
+      "item": "adequacy",
+      "in": [
+       "satisfactory"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "diagnosis",
+   "title": "Interpretacija (Betezda)",
+   "items": [
+    {
+     "id": "category",
+     "label": "Dijagnostička kategorija",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "unsat",
+       "label": "Nezadovoljavajući uzorak (nije moguće proceniti)"
+      },
+      {
+       "id": "nilm",
+       "label": "Negativno na intraepitelnu leziju ili malignitet (NILM)"
+      },
+      {
+       "id": "asc_us",
+       "label": "Atipične skvamozne ćelije neodređenog značaja (ASC-US)",
+       "icd10": "R85.6"
+      },
+      {
+       "id": "asc_h",
+       "label": "Atipične skvamozne ćelije, ne može se isključiti HSIL (ASC-H)",
+       "icd10": "R85.6"
+      },
+      {
+       "id": "lsil",
+       "label": "Skvamozna intraepitelna lezija niskog stepena (LSIL)",
+       "icd10": "R85.6"
+      },
+      {
+       "id": "hsil",
+       "label": "Skvamozna intraepitelna lezija visokog stepena (HSIL)",
+       "icd10": "R85.6"
+      },
+      {
+       "id": "scc",
+       "label": "Planocelularni karcinom",
+       "icd10": "C21.1"
+      },
+      {
+       "id": "other_malignant",
+       "label": "Druga maligna neoplazma (navesti)",
+       "input": "text"
+      }
+     ],
+     "note": "B"
+    },
+    {
+     "id": "organisms",
+     "label": "Mikroorganizmi",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "candida",
+       "label": "Gljivice morfološki u skladu sa Candida spp."
+      },
+      {
+       "id": "hsv",
+       "label": "Ćelijske promene u skladu sa herpes simplex virusom",
+       "icd10": "A60.1"
+      },
+      {
+       "id": "other_org",
+       "label": "Drugo (navesti)",
+       "input": "text"
+      }
+     ],
+     "show_if": {
+      "item": "category",
+      "in": [
+       "nilm"
+      ]
+     }
+    },
+    {
+     "id": "micro_description",
+     "label": "Mikroskopski opis",
+     "type": "text"
+    }
+   ]
+  },
+  {
+   "id": "ancillary_sec",
+   "title": "Dodatne analize",
+   "items": [
+    {
+     "id": "hpv",
+     "label": "HPV test",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "negative",
+       "label": "hrHPV negativan"
+      },
+      {
+       "id": "positive",
+       "label": "hrHPV pozitivan"
+      },
+      {
+       "id": "hpv16",
+       "label": "HPV 16 pozitivan"
+      },
+      {
+       "id": "not_done",
+       "label": "Nije rađen"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rom_sec",
+   "title": "Preporuka",
+   "items": [
+    {
+     "id": "rom_note",
+     "label": "Preporuka",
+     "type": "text",
+     "suggest": "cyto_rom",
+     "hint": "predlog prema interpretaciji"
+    }
+   ]
+  },
+  {
+   "id": "comment_sec",
+   "title": "Komentar",
+   "items": [
+    {
+     "id": "comment",
+     "label": "Komentar",
+     "type": "text"
+    }
+   ]
+  }
+ ]
+}
