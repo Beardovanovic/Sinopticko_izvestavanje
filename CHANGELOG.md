@@ -8,7 +8,7 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
-## v0.102.0 — Broj fragmenata na preparatu i izmenjeni izveštaj „Prethodno izvešteno kao” (2026-12-05)
+## v0.102.0 — Broj fragmenata na preparatu, izmenjeni izveštaj „Prethodno izvešteno kao” i RFZO šifra pregleda (2026-12-05)
 
 **Broj fragmenata na preparatu (I2)**
 - Računar koji indeksira preparate prebroji komade tkiva na skenu male uvećanja svakog novog preparata (nikad puna
@@ -31,7 +31,16 @@ git switch -c moja-grana origin/release/v0.5
 - Administrator: **Podešavanja ▸ Izmenjeni izveštaji…** (period, zbir po vrsti, izvoz u Excel, isključivanje reda
   „Prethodno izvešteno kao”). Dodaci su nepromenjeni.
 
-Bez promene šeme (nove tabele slide_fragments i report_amendments, CREATE TABLE IF NOT EXISTS).
+**RFZO šifra pregleda (4c)**
+- Traka **„RFZO pregled”** ispod zaglavlja slučaja: jedna ili više šifara pregleda za svaki PH broj („Potvrdi
+  predlog”, „Dodaj šifru…”, „Ukloni ▾”). Izbor iz svih 361 RFZO šifre, pretraga po bilo kojoj reči ili delu reči bez
+  obzira na velika slova i kvačice; predlozi (★) iz šablona, procedure, mesta i vrste uzorka, oznake na posudi,
+  makroskopskog opisa i ranijih izbora za isti šablon. Raspon brojeva: red za ceo raspon unosi se jednom.
+- Šifre pregleda ulaze u list „RFZO usluge” i u „RFZO unos” (šifra + količina); list pokazuje brojeve „bez šifre
+  pregleda”, dvoklik otvara izbor. Novo RFZO radno mesto „Patohistološki pregled”; citološke šifre ostaju Citologiji.
+- Administrator: kartica „Predlozi pregleda” (reči za organe, šabloni, dodela šifara). Ništa ne blokira potpis.
+
+Bez promene šeme (nove tabele slide_fragments, report_amendments i rfzo_pregled, CREATE TABLE IF NOT EXISTS).
 
 ## v0.95.0 — RFZO unos u BIRPIS jedna po jedna i kalupi i pločice iz odštampanih nalepnica (2026-12-05)
 
