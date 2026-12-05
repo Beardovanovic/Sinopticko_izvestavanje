@@ -346,6 +346,8 @@ class CaseDB:
         communications.create(self.conn)
         from . import et_agreement                   # 1b: ex tempore versus the final diagnosis (no schema bump)
         et_agreement.create(self.conn)
+        from . import cyto_histo                     # cytology versus histology (no schema bump)
+        cyto_histo.create(self.conn)
         from . import reminders                      # 2: „Podsetnici” and the antibody panels (no schema bump)
         reminders.create(self.conn)
         from . import rfzo                           # RFZO 4a: codes, mapping, „uneto u BIRPIS” (no bump)

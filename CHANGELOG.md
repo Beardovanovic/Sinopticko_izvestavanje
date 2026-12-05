@@ -8,6 +8,23 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.120.0 — Punkcija dojke samo u citologiju dojke, korelacija citologija – histologija (2026-12-05)
+
+**Punkcija dojke sa uputnice centra za snimanje**
+- Uputnica za punkciju dojke (FNA) povezuje se samo sa šablonom **Citologija dojke** (Jokohama sistem); „Otvori
+  slučaj po uputnici” odmah bira taj šablon, a centar za snimanje na uputnici za FNA ne nudi drugi protokol.
+- Slučaj koji je pre ove verzije povezan sa uputnicom za FNA, a ima drugi šablon, nikad se ne blokira.
+
+**Korelacija citologija – histologija**
+- Pri potpisu histološkog slučaja BRPIS nudi potpisane citološke nalaze istog pacijenta (samo po ID-u pacijenta) i
+  istog organa, potpisane najviše 12 meseci pre otvaranja slučaja. Spisak organa je u `sinoptik/data/cyto_histo.json`;
+  serozne i druge tečnosti se ne uparuju same.
+- Ocene: Saglasno, Manja razlika, Veća razlika, Nije uporedivo; za razlike je razlog obavezan. Ništa nije unapred
+  izabrano.
+- „Kasnije” potpisuje bez ocene i par ostaje „Čeka”; ocenjuje se pri sledećem potpisu ili dugmetom „Oceni
+  korelaciju…” na slučaju. Red sa ocenom vidi se na oba slučaja i ne štampa se.
+- Administrator: Podešavanja → „Citologija – histologija…” (spisak sa ukupnim brojem i izvoz u Excel).
+- Bez promene šeme (ostaje 22).
 ## v0.102.0 — Broj fragmenata na preparatu, izmenjeni izveštaj „Prethodno izvešteno kao” i RFZO šifra pregleda (2026-12-05)
 
 **Broj fragmenata na preparatu (I2)**
