@@ -56,12 +56,13 @@ def _order(db, u, cid, number, pid, names, user="pat"):
 # ---------------------------------------------------------------- rules (no Qt)
 def test_shipped_rules_point_at_real_protocols_items_and_options(protocols):
     rules = R.load_rules()
-    assert {r["id"] for r in rules} == {"crc_mmr", "endometrium_mmr_p53_er", "breast_er_pr_her2_ki67", "gastric_her2",
-                                        "oropharynx_p16", "gastritis_hp"}
-    panels = {name for name, _ in R.SEED_PANELS}
+    first = {"crc_mmr", "endometrium_mmr_p53_er", "breast_er_pr_her2_ki67", "gastric_her2", "oropharynx_p16",
+             "gastritis_hp"}
+    assert first < {r["id"] for r in rules} and len(rules) == len({r["id"] for r in rules}) == 18
+    panels = {name for name, _ in R.SEED_PANELS + R.SEED_PANELS_2}
     for r in rules:
         assert r.get("panel") in panels or r.get("analiza"), r["id"]
-        assert r["izvor"] and r["jacina"] and r["ukljuceno"] is True
+        assert r["izvor"] and r["jacina"] and r["ukljuceno"] is (r["id"] in first)    # the second group ships off
         for t in r["okidaci"]:
             p = protocols[t["protokol"]]
             items = {it.id: it for sec in p.sections for it in sec.items}
@@ -79,12 +80,56 @@ def test_triggers():
     assert hit("breast_invasive_res", {"histologic_type": "nst"}) == ["breast_er_pr_her2_ki67"]
     assert hit("esophagus", {"histologic_type": "adenocarcinoma", "tumor_site": "mid_esophagus_not_otherwise_sp"}) == []
     assert hit("esophagus", {"histologic_type": "adenocarcinoma", "tumor_site": "esophagogastric_junction"}) == \
-        ["gastric_her2"]
+        ["gastric_her2", "gastric_mmr_pdl1"]
     g = {"diagnosis": ["chronic_active"], "hp": "not_identified"}
     assert hit("nt_stomach_bx", g) == ["gastritis_hp"]                         # method not filled in
     assert hit("nt_stomach_bx", {**g, "hp_method": ["he"]}) == ["gastritis_hp"]
     assert hit("nt_stomach_bx", {**g, "hp_method": ["he", "giemsa"]}) == []
     assert hit("nt_stomach_bx", {**g, "hp": "present"}) == []
+
+
+def test_second_group_of_rules():
+    hit = lambda proto, a: [r["id"] for r in R.triggered(proto, a)]
+    assert hit("breast_bmk", {"her2_by_immunohistochemistry_status": "equivocal_weak_to_moderate_com"}) == \
+        ["breast_her2_ish"]
+    assert hit("breast_bmk", {"her2_by_immunohistochemistry_status": "positive_circumferential_membr"}) == []
+    assert hit("breast_dcis_bx", {"histologic_type": ["ductal_carcinoma_in_situ"]}) == ["dcis_er"]
+    assert hit("lung", {"histologic_type": "invasive_acinar_adenocarcinoma"}) == ["lung_pdl1", "lung_alk_ros1"]
+    assert hit("lung", {"histologic_type": "invasive_squamous_cell_carcino"}) == ["lung_pdl1"]
+    assert hit("lung", {"histologic_type": "adenocarcinoma_in_situ_non_muc"}) == []
+    assert hit("stomach", {"histologic_type": "adenocarcinoma"}) == ["gastric_her2", "gastric_mmr_pdl1"]
+    assert hit("uterus", {"histologic_type": "serous_carcinoma"}) == ["endometrium_mmr_p53_er",
+                                                                       "endometrium_serous_her2"]
+    assert hit("skin_inv_melanoma_res", {"pt_category": "pt2a_melanoma_greater_than_1_0"}) == []
+    assert hit("skin_inv_melanoma_res", {"pt_category": "pt4b_melanoma_greater_than_4_0"}) == ["melanoma_braf"]
+    assert hit("skin_inv_melanoma_res", {"regional_lymph_node_status": "regional_lymph_nodes_present_t"}) == \
+        ["melanoma_braf"]
+    assert hit("panc_endo", {"histologic_type_and_grade": "g2_well_differentiated_neuroen"}) == ["net_ki67"]
+    assert hit("ovary_ft_perit", {"histologic_type": ["high_grade_serous_carcinoma"]}) == ["ovary_hgsc_brca"]
+    assert hit("ovary_ft_perit", {"histologic_type": ["clear_cell_carcinoma"]}) == ["ovary_mmr"]
+    assert hit("gist_bx", {"histologic_type": "gastrointestinal_stromal_tumor_4"}) == []     # SDH-deficient
+    assert hit("gist", {"histologic_type": "gastrointestinal_stromal_tumor"}) == ["gist_kit_pdgfra"]
+    assert hit("thyroid", {"histologic_tumor_types_and_subtypes": "malignant_follicular_cell_deri_38"}) == \
+        ["thyroid_anaplastic_braf"]
+
+
+def test_rules_shipped_off_wait_for_the_administrator(env, protocols):
+    db, u = env
+    lung = R.rule("lung_pdl1")
+    assert not R.is_on(db.conn, lung) and R.is_on(db.conn, R.rule("crc_mmr"))
+    a = {"histologic_type": "invasive_acinar_adenocarcinoma"}
+    cid = _case(db, protocols, "800/26", "P-20", proto="lung", answers=a)
+    assert R.states(db.conn, cid, "P-20", "lung", a) == []
+    R.set_rule_on(db.conn, "lung_pdl1", True)
+    assert R.is_on(db.conn, lung) and R.switched_on(db.conn) == {"lung_pdl1"}
+    assert [s["rule"]["id"] for s in R.states(db.conn, cid, "P-20", "lung", a)] == ["lung_pdl1"]
+    R.set_rule_on(db.conn, "lung_pdl1", False)
+    assert not R.is_on(db.conn, lung) and R.switched_on(db.conn) == set()
+    assert R.panel_antibodies(db.conn, "ALK i ROS1") == ["ALK", "ROS1"]          # the second panels are seeded
+    db.conn.execute("DELETE FROM ab_panels WHERE name='PD-L1'")
+    db.conn.execute("DELETE FROM settings WHERE key=?", (R.SEEDED_KEY_2,))    # an older base: added once more
+    R.create(db.conn)
+    assert R.panel_antibodies(db.conn, "PD-L1") == ["PD-L1"] and R.panel_antibodies(db.conn, "MMR")
 
 
 def test_tables_panels_and_switches(env):
@@ -290,7 +335,7 @@ def test_administrator_window(window, env):
     from sinoptik.ui import reminders as UI
     w = window(db, u["admin"])
     d = UI.RemindersDialog(db, w)
-    assert d.rules.rowCount() == 6
+    assert d.rules.rowCount() == len(R.load_rules())
     first = d.rules.item(0, 0)
     first.setCheckState(Qt.Unchecked)
     assert first.data(Qt.UserRole) in R.switched_off(db.conn)

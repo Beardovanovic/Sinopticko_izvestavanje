@@ -12,10 +12,12 @@ No colours here.
 from __future__ import annotations
 
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import (QAbstractItemView, QDialog, QFrame, QHBoxLayout, QInputDialog, QLabel, QLineEdit,
-                               QListWidget, QListWidgetItem, QMessageBox, QPlainTextEdit, QPushButton, QSplitter,
-                               QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget, QHeaderView)
+from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QDialog, QDoubleSpinBox, QFrame, QHBoxLayout,
+                               QInputDialog, QLabel, QLineEdit, QListWidget, QListWidgetItem, QMessageBox,
+                               QPlainTextEdit, QPushButton, QSplitter, QSpinBox, QTableWidget, QTableWidgetItem,
+                               QVBoxLayout, QWidget, QHeaderView)
 
+from .. import fixation as F
 from .. import reminders as R
 from .. import storage
 
@@ -37,7 +39,17 @@ class ReminderStrip(QFrame):
         self.lay.setContentsMargins(6, 3, 6, 3)
         self.lay.setSpacing(2)
         self.rows: dict[str, QWidget] = {}
+        self.note = QLabel()                                      # P6: the fixation times of a breast specimen
+        self.note.setObjectName("suggestion")
+        self.note.setWordWrap(True)
+        self.note.hide()
+        self.lay.addWidget(self.note)
         self.hide()
+
+    def set_note(self, text: str) -> None:
+        self.note.setText(f"Podsetnik: {text}" if text else "")
+        self.note.setVisible(bool(text))
+        self.setVisible(bool(self.rows) or bool(text))
 
     def fill(self, sts: list[dict], may_answer: bool) -> None:
         shown = [s for s in sts if not s["own"] and (s["before"] or not s["outcome"])]
@@ -73,9 +85,9 @@ class ReminderStrip(QFrame):
                     b.clicked.connect(slot)
                     hl.addWidget(b)
                     row.buttons[name] = b
-            self.lay.addWidget(row)
+            self.lay.insertWidget(self.lay.indexOf(self.note), row)
             self.rows[r["id"]] = row
-        self.setVisible(bool(self.rows))
+        self.setVisible(bool(self.rows) or self.note.isVisibleTo(self))
 
 
 def build(win, layout) -> ReminderStrip:
@@ -98,6 +110,8 @@ def refresh(win) -> list[dict]:
     strip = getattr(win, "reminder_strip", None)
     if strip is None or win.form is None:
         return []
+    from . import fixation as fix_ui
+    strip.set_note(fix_ui.reminder(win))                         # P6: also at the grossing table
     if not allowed(win) or win.status == "final":
         strip.fill([], False)
         return []
@@ -182,10 +196,14 @@ def sign_warning(win) -> bool:
     """Before the signature: True = go on signing."""
     if not allowed(win):
         return True
-    open_ = R.unanswered(current(win))
-    if not open_:
+    from . import fixation as fix_ui
+    items = [R.suggestion(win.db.conn, s["rule"]) for s in R.unanswered(current(win))]
+    fix = fix_ui.reminder(win)                                   # P6: missing or out-of-range fixation times
+    if fix:
+        items.append(fix)
+    if not items:
         return True
-    names = "\n• ".join(R.suggestion(win.db.conn, s["rule"]) for s in open_)
+    names = "\n• ".join(items)
     return QMessageBox.warning(win, "Podsetnici", f"Na podsetnik nije odgovoreno:\n• {names}\n\nPotpisati ipak?",
                                QMessageBox.Yes | QMessageBox.No, QMessageBox.No) == QMessageBox.Yes
 
@@ -235,6 +253,7 @@ class RemindersDialog(QDialog):
         bl.addLayout(prow)
         split.addWidget(bottom)
         lay.addWidget(split, 1)
+        lay.addLayout(self._fixation_row())                       # P6: fixation times of breast specimens
         close = QPushButton("Zatvori")
         close.clicked.connect(self.accept)
         crow = QHBoxLayout()
@@ -243,6 +262,38 @@ class RemindersDialog(QDialog):
         lay.addLayout(crow)
         self.resize(900, 650)
         self.load()
+
+    def _fixation_row(self) -> QHBoxLayout:
+        lim = F.limits(self.db.conn)
+        row = QHBoxLayout()
+        self.f_on = QCheckBox("Fiksacija tkiva dojke (ER, PR, HER2): hladna ishemija do")
+        self.f_on.setChecked(lim["on"])
+        self.f_ci = QSpinBox()
+        self.f_ci.setRange(1, 24 * 60)
+        self.f_ci.setSuffix(" min")
+        self.f_ci.setValue(int(lim["ci_max"]))
+        self.f_min, self.f_max = QDoubleSpinBox(), QDoubleSpinBox()
+        for w, v in ((self.f_min, lim["fix_min"]), (self.f_max, lim["fix_max"])):
+            w.setRange(0, 24 * 30)
+            w.setDecimals(1)
+            w.setSuffix(" h")
+            w.setValue(v)
+        save = QPushButton("Sačuvaj")
+        save.clicked.connect(self.save_fixation)
+        self.f_note = QLabel()
+        for w in (self.f_on, self.f_ci, QLabel("; fiksacija od"), self.f_min, QLabel("do"), self.f_max, save,
+                  self.f_note):
+            row.addWidget(w)
+        row.addStretch(1)
+        return row
+
+    def save_fixation(self) -> None:
+        try:
+            F.set_limits(self.db.conn, self.f_on.isChecked(), self.f_ci.value(), self.f_min.value(), self.f_max.value())
+        except ValueError as e:
+            QMessageBox.warning(self, "Fiksacija", str(e))
+            return
+        self.f_note.setText("Sačuvano.")
 
     def load(self) -> None:
         rules = R.load_rules()
@@ -312,4 +363,6 @@ def show_admin(win) -> None:
     if not win._settings_allowed():
         return
     RemindersDialog(win.db, win).exec()
-    refresh(win)
+    if getattr(win, "_fix", None):
+        win._fix["key"] = None                                    # the fixation limits are read again
+    win.update_preview() if win.form is not None else refresh(win)
