@@ -236,13 +236,14 @@ def describe(rec: dict | None) -> str:
 
 
 def for_case(conn, case_id: int | None) -> list[dict]:
-    """The records of a case as either side, with the other case's number ('other_number') and side ('side')."""
+    """The records of a case as either side, with the other case's number ('other_number') and side ('side').
+    Pair order (by case), never the time of judging, which made the order depend on the clock."""
     if case_id is None:
         return []
     rows = conn.execute(
         "SELECT x.*, h.case_number AS histo_number, c.case_number AS cyto_number FROM cyto_histo x"
         " LEFT JOIN cases h ON h.id = x.histo_case LEFT JOIN cases c ON c.id = x.cyto_case"
-        " WHERE x.histo_case=? OR x.cyto_case=? ORDER BY x.at, x.id", (case_id, case_id)).fetchall()
+        " WHERE x.histo_case=? OR x.cyto_case=? ORDER BY x.histo_case, x.cyto_case", (case_id, case_id)).fetchall()
     out = []
     for r in rows:
         d = dict(r)
