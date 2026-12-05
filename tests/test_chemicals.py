@@ -309,11 +309,13 @@ def ui(qapp, monkeypatch):
 
 @pytest.fixture
 def no_nc(monkeypatch):
-    """The build without the non-conformance log (main today)."""
+    """The build without the non-conformance log (the log is on main since v0.105.0, so hide it fully)."""
+    import sinoptik.ui as ui_pkg
     monkeypatch.setitem(sys.modules, "sinoptik.ui.nonconformance", None)
+    monkeypatch.delattr(ui_pkg, "nonconformance", raising=False)      # an earlier test may have imported it
 
 
-def test_board_action_and_its_quiet_counter(lab, ui, no_nc):
+def test_board_action_and_its_quiet_counter(lab, ui):          # the board needs the log (main since v0.105.0)
     from sinoptik.ui import chemicals as CU
     from sinoptik.ui.lab_window import LabWindow
     db, u = lab
