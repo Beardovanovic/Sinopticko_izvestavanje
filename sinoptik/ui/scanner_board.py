@@ -116,6 +116,7 @@ class OrderCard(QFrame):
         self.case_edit = QLineEdit()
         self.case_edit.setPlaceholderText("broj slučaja, npr. 10741/26 (ili skenirajte kod)")
         self.case_edit.returnPressed.connect(self.give_number)
+        self.case_edit.setProperty("takesScans", True)   # P9: a scan while typing here fills this field
         self.assign_btn = QPushButton("Dodeli")
         self.assign_btn.setProperty("primary", True)  # drawn as the main button where the look has one (Skener)
         self.assign_btn.clicked.connect(self.give_number)
@@ -261,6 +262,8 @@ class ScannerBoard(QMainWindow):
         a.setShortcut(QKeySequence("F5"))
         a.triggered.connect(self.reload)
         tb.addAction(a)
+        from . import scan_open as scan_open_ui      # P9: a scanned label marks its card, never assigns (Ctrl+K)
+        scan_open_ui.install(self, "skener")
 
         split = QSplitter()
         left = QWidget()

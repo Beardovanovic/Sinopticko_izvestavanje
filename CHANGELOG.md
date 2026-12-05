@@ -8,6 +8,45 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.111.0 — Skeniranje nalepnice otvara slučaj, raniji nalazi pri potpisu, zalihe potrošnog materijala (2026-12-05)
+
+Tri već testirane novine u jednoj verziji.
+
+**Skeniranje nalepnice kasetice ili pločice (P9)**
+- Kod sa nalepnice kasetice ili pločice (DataMatrix, štampa se od v0.37: broj slučaja, kalup i pločica) sada
+  otvara slučaj čitačem u režimu tastature, bez klika u neko polje. Nalepnice se ne menjaju; stare nalepnice
+  rade odmah.
+- Polje **„Skeniraj ili upiši broj”** desno u statusnoj traci prozora za izveštavanje, table laboratorije i
+  table Skenera; **Ctrl+K** stavlja kursor u njega, Enter otvara (npr. 1234/26, 1234/26-2 = kalup 2).
+- **Izveštavanje:** slučaj se otvara kao kad se upiše broj (ista prava, pitanje posle skorašnjeg rada,
+  nesačuvane izmene se čuvaju), pa se u listi **Preparati** izabere preparat skeniranog kalupa.
+  **Makroskopija:** kursor ide na red tog kalupa u „Ključ kaseta”. **Tabla laboratorije i Citologija:**
+  kartice tog slučaja i kalupa se uokvire i prikažu. **Skener:** uokviri se narudžbenica čije čitanje nalepnice
+  ima taj broj; skeniranje nikad ne dodeljuje broj.
+- Nepoznat kod ili slučaj koji korisnik ne može da otvori: samo jedan red „Nije pronađen slučaj za …”.
+- Kod slučaja sa lista makroskopije radi kao do sada (v0.42).
+
+**Raniji nalazi pri potpisu (P12)**
+- Ispod „ID pacijenta” traka sa ranijim **potpisanim** slučajevima istog pacijenta (samo po ID-u pacijenta
+  bolnice): PH broj, datum, protokol, dijagnoza; klik ih prikazuje samo za čitanje u kartici „Pacijent”.
+  Tehničari je ne vide.
+- Pri potpisu, posle saglasnosti ex tempore: vrednosti koje se ne slažu sa ranijim slučajem istog organa ili
+  mesta (dojka biopsija/resekcija: tip, gradus, ER, PR, HER2, Ki-67; DCIS nuklearni gradus; citologija štitaste
+  žlezde Betezda II/VI prema histologiji; benigno/maligno na istom mestu) navode se jednom; patolog može da
+  štiklira „Provereno” sa kratkom napomenom. Potpis se nikad ne blokira.
+- Administrator: Podešavanja → „Raniji nalazi – provereno…”: zapisi perioda sa izvozom u Excel i svako pravilo
+  uključeno ili isključeno.
+
+**Zalihe potrošnog materijala (L7)**
+- Na tabli laboratorije **„Zalihe…”**: sav potrošni materijal, ne samo antitela – kategorija, jedinica, minimum,
+  dobavljač, kataloški broj, mesto, lot i rok. Prijem, utrošak, otpis i popis; svako kretanje pamti ko i kada.
+  Rad laboratorije se nikad ne blokira kad nečega nema.
+- Spisak **„Ispod minimuma / ističe uskoro”** (rok koji podešava Administrator, podrazumevano 30 dana), uz
+  upozorenja za antitela; brojač „Zalihe (N)…”. Izvoz zaliha i predlog narudžbine u Excel.
+- Automatsko skidanje sa zaliha (IHC pločice, nalepnice poslate na štampač) je prekidač Administratora,
+  podrazumevano isključen. Početni spisak: 12 kategorija i 41 stavka, sa količinom nula.
+
+Nema promene šeme baze (ostaje 22).
 ## v0.99.0 — Radne liste i „Na čekanju”, Biblioteka fraza, Prijavi grešku, bez PDF-a na štampi (2026-12-05)
 
 **Radne liste i status „Na čekanju”**

@@ -33,6 +33,7 @@ from .. import cyto_bench as CB
 from .. import hitno as H
 from .. import lab as L
 from .. import storage
+from .. import supplies as SUP                 # L7: stock of every consumable
 from ..auth import AUTO_LOCK_MINUTES, User, ui_visible
 from . import hitno as hitno_ui
 from . import theme
@@ -1781,6 +1782,9 @@ class LabWindow(QMainWindow):
         self.a_controls = act("Kontrole bojenja…", self.show_controls,
                               tip="Ture bojenja i kontrole (Imunolab: ER, PR, HER2 i PD-L1; Histolab: specijalna "
                                   "bojenja i dnevna HE kontrola), pločice za ponavljanje")
+        self.a_supplies = act("Zalihe…", self.show_supplies,          # L7: stock of every consumable
+                              tip="Zalihe potrošnog materijala: prijem, utrošak, otpis, popis; ispod minimuma i "
+                                  "rok trajanja; izvoz i predlog narudžbine u Excel")
         self.a_rfzo = act("RFZO usluge…", self.show_rfzo,
                           tip="RFZO šifre po broju slučaja i ID-u pacijenta za unos u BIRPIS, izvoz u Excel i štampa")
         self.a_devices = act("Aparati…", self.show_devices,
@@ -1808,6 +1812,8 @@ class LabWindow(QMainWindow):
                           tip="Citološki uzorci bez uputnice Nuklearne medicine (drugo odeljenje, Centar za imidžing "
                               "dijagnostiku): kartica ide u „Primljeno” na tabli Citologije")
         self.a_refresh = act("Osveži", lambda: self.reload(force=True), "F5")
+        from . import scan_open as scan_open_ui      # P9: a scanned label marks its cards (Ctrl+K)
+        scan_open_ui.install(self, "lab")
         spacer = QWidget()
         spacer.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
         tb.addWidget(spacer)
@@ -1869,6 +1875,7 @@ class LabWindow(QMainWindow):
         self.done_today.clicked.connect(lambda: self.done_day.setDate(QDate.currentDate()))
         self.done_number = QLineEdit(placeholderText="ili PH broj / ID pacijenta")
         self.done_number.setClearButtonEnabled(True)
+        self.done_number.setProperty("takesScans", True)     # P9: a scan here fills the filter
         self.done_number.setToolTip("Završene kartice jednog slučaja (PH broj, npr. 1234/26) ili jednog pacijenta "
                                     "(ID pacijenta), bez obzira na dan")
         self._number_timer = QTimer(self, singleShot=True, interval=350)
@@ -1909,6 +1916,7 @@ class LabWindow(QMainWindow):
         self.a_paper.setVisible(ui_visible(user, "lab_paper_order") and bool(labs))
         self.a_usage.setVisible(ui_visible(user, "lab_usage") and "imuno" in labs)
         self.a_controls.setVisible(ui_visible(user, "lab_usage") and bool(labs))   # 3a Imunolab, 3b/3c Histolab
+        self.a_supplies.setVisible(SUP.may_book(user) and bool(labs))       # L7
         self.a_rfzo.setVisible(ui_visible(user, "rfzo_sheet"))
         self.a_biopsies.setVisible(ui_visible(user, "imaging_receive"))
         self.a_cyto.setVisible(CB.LAB in labs and (user is None or user.can("lab_work")))
@@ -2027,6 +2035,7 @@ class LabWindow(QMainWindow):
                     if mine:
                         o["qc"] = mine
             stock = L.alerts_text(self.db.lab.stock_alerts()) if self._shows_imuno() else ""
+            supplies_n = SUP.count(self.db.conn) if self.a_supplies.isVisible() else 0     # L7
             self._stamp = stamp
         except Exception as e:  # noqa: BLE001 - the share is away for a moment: try again at the next tick
             self.statusBar().showMessage(f"Baza trenutno nije dostupna: {e}", REFRESH_MS)
@@ -2036,6 +2045,7 @@ class LabWindow(QMainWindow):
                 pass
             return
         self.stock_text = stock
+        self.a_supplies.setText(f"Zalihe ({supplies_n})…" if supplies_n else "Zalihe…")     # L7
         self.stock_line.setText(esc(stock) + (' – <a href="#antitela">prikaži</a>' if self.can_act else "")
                                 if stock else "")
         self.stock_line.setVisible(bool(stock))
@@ -2278,6 +2288,12 @@ class LabWindow(QMainWindow):
                                          f"Upisano je {len(ids)} narudžbenica sa uputnice (po jedna za svaki kalup).",
                                          8000)
 
+    def show_supplies(self):
+        """„Zalihe…” (L7): the stock of every consumable."""
+        if self.can_act:
+            from .supplies import SuppliesDialog
+            SuppliesDialog(self.db, self.user, self).exec()
+            self.reload(force=True)
     def show_rfzo(self):
         """„RFZO usluge…”: the RFZO code sheet for BIRPIS (rfzo.py, part 4a)."""
         if self.can_act:
