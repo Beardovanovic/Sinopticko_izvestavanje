@@ -143,6 +143,8 @@ UI_OPTIONS = {
     "wording": ("edit", "gross_only"),      # v0.50: „Predlog…” next to Makroskopski / Mikroskopski opis
     "wording_model": ("edit", "gross_only"),  # „Prepiši mojim stilom”, once the administrator has set the model up
     "wording_settings": ("settings",),
+    "phrases": ("edit", "gross_only"),        # Biblioteka fraza: the tab „Fraze” of „Predlog…”; own phrases: edit only
+    "phrases_admin": ("manage",),             # Podešavanja → „Biblioteka fraza…”: approve, edit, retire, Excel
     "dictation_train": ("gross",),            # v0.51: „Treniraj…” next to the dictation – everyone who dictates
     "dictation_learning": ("settings",),      # „Učenje diktata…”: recording, schedule, models – administrator only        # learning, MKB-10 list, the model – administrator only (Bojan, 27 Nov)
     "organ_check": ("settings",),             # v0.67: „Provera organa na fotografijama…” – administrator only

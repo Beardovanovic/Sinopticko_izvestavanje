@@ -1,12 +1,12 @@
 """Case code on paper and from a USB scanner (v0.42; one code with a small number, v0.42.1).
 
-Printing: „Štampa ▾” → „Štampaj makroskopski opis…” (the grossing sheet that travels with the slides, the code on
-every page) and „Štampaj kod slučaja…” (only the code; one copy, or several on an A4 sheet to cut out). Both go
-through the standard Windows print dialog, so any office printer and plain paper will do. One code is printed: a
+Printing: „Štampa ▾” → „Štampaj kod slučaja…” (only the code; one copy, or several on an A4 sheet to cut out) and
+„Štampaj oznaku za fotografiju…”. Both go through the standard Windows print dialog, so any office printer and plain paper will do. One code is printed: a
 Code 128 barcode (default) or a QR code, with the number nnnnn/yy in small letters beneath it.
 
 Kind and place are chosen in Podešavanja → Položaj koda na A4… (PositionDialog, shared by all computers): the code
-is always at the same place of the sheet, measured from the edge of the paper; the text of the sheet flows around it.
+is always at the same place of the sheet, measured from the edge of the paper.
+The printed grossing sheet („Štampaj makroskopski opis…”) was removed (Bojan, 5 Dec 2026).
 
 Reading: ScanFilter watches the keyboard of the whole program and recognises a keyboard-mode scanner by its
 speed (sinoptik.casecode.ScanDetector); the scanned characters never reach the field that has focus.
@@ -14,21 +14,18 @@ speed (sinoptik.casecode.ScanDetector); the scanned characters never reach the f
 from __future__ import annotations
 
 import time
-from datetime import datetime
-
 from PySide6.QtCore import QEvent, QObject, QPointF, QRectF, Qt, QTimer, Signal
-from PySide6.QtGui import QColor, QFont, QFontMetricsF, QImage, QKeyEvent, QPainter, QPen, QTextLayout, QTextOption
+from PySide6.QtGui import QColor, QFont, QFontMetricsF, QImage, QKeyEvent, QPainter, QPen
 from PySide6.QtWidgets import (QApplication, QComboBox, QDialog, QDialogButtonBox, QFormLayout, QLabel,
                                QMessageBox, QPushButton, QSpinBox, QVBoxLayout, QWidget)
 
 from .. import casecode, code128, qrcode
 from . import theme
-from ..auth import LABEL_PRINT_REFUSED, PRINT_REFUSED, may_print, may_print_labels
+from ..auth import LABEL_PRINT_REFUSED, may_print_labels
 from ..casecode import (BAR_HEIGHT_MM, BAR_MODULE_MM, BAR_QUIET, NUMBER_GAP_MM, NUMBER_MM, QR_MODULE_MM, QR_QUIET,
                         code_size_mm)
 
 SLIP_PAD_MM = 3.0            # free space around each code on the sheet of copies
-TEXT_PAD_MM = 3.0            # free space between the code and the text around it
 
 
 def paint_code(p: QPainter, x: float, y: float, dpmm: float, number: str, kind: str = casecode.DEFAULT_KIND,
@@ -292,126 +289,6 @@ def print_photo_tag_dialog(window) -> None:
     window.statusBar().showMessage(f"Oznaka za fotografiju {', '.join(numbers)} je poslata na štampu.", 5000)
 
 
-# ---------------------------------------------------------------- grossing sheet
-
-def gross_sheet_text(window) -> str:
-    from .. import gross
-    return "\n".join(gross.gross_lines(window.protocol, window.answers, window.f_case.text()))
-
-
-def gross_sheet_texts(window) -> list[tuple[str, str]]:
-    """(number, text) of every sheet: one for a single number, one per number of a range (v0.82)."""
-    from .. import gross
-    return [(num, "\n".join(lines))
-            for num, lines in gross.gross_sheets(window.protocol, window.answers, window.f_case.text())]
-
-
-def body_rect(dpmm: float) -> QRectF:
-    """Where the text of the sheet goes (paper coordinates): inside the 1 cm band, above the footer."""
-    e = casecode.EDGE_MM
-    return QRectF(e * dpmm, e * dpmm, (casecode.PAGE_W_MM - 2 * e) * dpmm, (casecode.PAGE_H_MM - 2 * e - 8) * dpmm)
-
-
-def flow_lines(paragraphs: list[tuple[str, QFont]], body: QRectF, reserved: QRectF, device) -> list[list]:
-    """Lays the text out line by line around `reserved` (the code with some free space): a line that would cross
-    it gets the wider free part beside it. Returns per page a list of (layout, line) already positioned."""
-    pages: list[list] = [[]]
-    y = body.top()
-    left = QRectF(body.left(), 0, max(0.0, reserved.left() - body.left()), 0)
-    right = QRectF(reserved.right(), 0, max(0.0, body.right() - reserved.right()), 0)
-    beside = left if left.width() >= right.width() else right
-    for text, font in paragraphs:
-        fm = QFontMetricsF(font, device)
-        lh = fm.lineSpacing()
-        layout = QTextLayout(text, font, device)
-        opt = QTextOption()
-        opt.setWrapMode(QTextOption.WrapAtWordBoundaryOrAnywhere)
-        layout.setTextOption(opt)
-        layout.beginLayout()
-        while True:
-            line = layout.createLine()
-            if not line.isValid():
-                break
-            while True:
-                if y + lh > body.bottom():
-                    pages.append([])
-                    y = body.top()
-                if y < reserved.bottom() and y + lh > reserved.top():      # this line is level with the code
-                    if beside.width() < 20 * fm.averageCharWidth():           # no room beside it: go below
-                        y = reserved.bottom()
-                        continue
-                    x, width = beside.left(), beside.width()
-                else:
-                    x, width = body.left(), body.width()
-                break
-            line.setLineWidth(width)
-            line.setPosition(QPointF(x, y))
-            pages[-1].append((layout, line))
-            y += lh
-        layout.endLayout()
-    return pages
-
-
-def print_gross(device, case_number: str, info: list[tuple[str, str]], text: str,
-                cell: tuple[int, int] | None = None, kind: str = casecode.DEFAULT_KIND, with_code: bool = True) -> int:
-    """The Makroskopski opis sheet: the code at its cell on every page; title, case data and the text flow around
-    it, over as many pages as needed; a footer with the case and page. Returns the number of pages.
-    with_code=False (v0.44: a user who may not print codes): the same sheet without the code, text over the page."""
-    return print_gross_sheets(device, [(case_number, text)], info, cell, kind, with_code)
-
-
-def print_gross_sheets(device, sheets: list[tuple[str, str]], info: list[tuple[str, str]],
-                       cell: tuple[int, int] | None = None, kind: str = casecode.DEFAULT_KIND,
-                       with_code: bool = True, whole: str = "") -> int:
-    """Several Makroskopski opis sheets in one print job (v0.82: one per number of a range, each with the code of
-    its own number and „Broj slučaja” that number; whole = the range, named beside it). Every sheet starts on a new
-    page and counts its own pages. Returns the number of pages printed."""
-    cell = cell or casecode.default_cell(kind)
-    d = _dpmm(device)
-    body = body_rect(d)
-    title = QFont("Arial")
-    title.setBold(True)
-    title.setPixelSize(max(1, round(5 * d)))
-    small = QFont("Arial")
-    small.setPixelSize(max(1, round(3.5 * d)))
-    normal = QFont("Arial")
-    normal.setPixelSize(max(1, round(3.9 * d)))          # ~11 pt
-    jobs = []
-    for case_number, text in sheets:
-        number = casecode.content(case_number)
-        x, y, w, h = casecode.code_rect_mm(cell, number, kind)
-        pad = TEXT_PAD_MM
-        reserved = QRectF((x - pad) * d, (y - pad) * d, (w + 2 * pad) * d, (h + 2 * pad) * d) if with_code \
-            else QRectF()
-        shown = case_number + (f" (raspon {whole})" if whole and whole != case_number else "")
-        rows = [(label, shown if label == "Broj slučaja" else value) for label, value in info]
-        paras = [("MAKROSKOPSKI OPIS", title)]
-        paras += [(f"{label}: {value}", small) for label, value in rows if value]
-        paras.append(("", small))
-        paras += [(ln, normal) for ln in (text or "(Makroskopski opis nije unet.)").split("\n")]
-        jobs.append((case_number, number, flow_lines(paras, body, reserved, device)))
-    total = 0
-    p = QPainter(device)
-    try:
-        _paper(p, device)
-        for case_number, number, pages in jobs:
-            for n, lines in enumerate(pages):
-                if total:
-                    device.newPage()
-                total += 1
-                if with_code:
-                    paint_at_cell(p, d, cell, number, kind)
-                p.setPen(QColor(0, 0, 0))   # paper
-                for layout, line in lines:
-                    line.draw(p, QPointF(0, 0))
-                p.setFont(small)
-                p.drawText(QRectF(body.left(), body.bottom() + 2 * d, body.width(), 5 * d),
-                           Qt.AlignRight | Qt.AlignVCenter, f"{case_number} · strana {n + 1}/{len(pages)}")
-    finally:
-        p.end()
-    return total
-
-
 # ---------------------------------------------------------------- kind and position on A4 (Podešavanja)
 
 class GridPicker(QWidget):
@@ -505,7 +382,7 @@ class PositionDialog(QDialog):
         self.setWindowTitle("Kod slučaja na A4")
         kind, cell = shared_layout(db)
         lay = QVBoxLayout(self)
-        lay.addWidget(QLabel("Kod slučaja se na svakom listu (makroskopski opis, jedan kod slučaja) štampa na istom "
+        lay.addWidget(QLabel("Jedan kod slučaja se na A4 listu štampa uvek na istom "
                              "mestu, sa brojem sitnim slovima ispod.<br>Kliknite polje gornjeg levog ugla koda; polja "
                              "su centimetri od ivice papira. Važi za sve računare."))
         form = QFormLayout()
@@ -624,36 +501,6 @@ def print_slip_dialog(window) -> None:
     if printer is not None:
         print_slips(printer, number, d.copies.value(), cell, kind)
         window.statusBar().showMessage(f"Kod slučaja {number} je poslat na štampu.", 5000)
-
-
-def print_gross_dialog(window) -> None:
-    if not may_print(getattr(window, "user", None)):            # v0.46.1: the resident prints nothing
-        QMessageBox.warning(window, "Makroskopski opis", PRINT_REFUSED)
-        return
-    case_number = window.f_case.text().strip()
-    if not _number_or_warn(window, case_number):
-        return
-    sheets = gross_sheet_texts(window)
-    if not any(text.strip() for _num, text in sheets):
-        if QMessageBox.question(window, "Makroskopski opis",
-                                "Makroskopski opis ovog slučaja još nije unet. Štampati list samo sa kodom?") \
-                != QMessageBox.Yes:
-            return
-    printer = _printer(window, "Štampa makroskopskog opisa")
-    if printer is None:
-        return
-    info = [("Broj slučaja", case_number), ("ID pacijenta", window.f_pid.text().strip()),
-            ("Protokol", getattr(window.protocol, "title", "")),
-            ("Odštampano", datetime.now().strftime("%d.%m.%Y. %H:%M"))]
-    kind, cell = shared_layout(window.db)
-    # v0.44: the code only for the technician and the administrator; the others get the sheet without it
-    with_code = may_print_labels(getattr(window, "user", None))
-    if len(sheets) == 1:
-        print_gross(printer, case_number, info, sheets[0][1], cell, kind, with_code=with_code)
-    else:                                   # a range: one sheet per number, each with its own code
-        print_gross_sheets(printer, sheets, info, cell, kind, with_code=with_code, whole=case_number)
-    more = f" ({len(sheets)} lista, po jedan za svaki broj)" if len(sheets) > 1 else ""
-    window.statusBar().showMessage(f"Makroskopski opis {case_number} je poslat na štampu{more}.", 5000)
 
 
 # ---------------------------------------------------------------- scanner

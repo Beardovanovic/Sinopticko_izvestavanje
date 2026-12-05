@@ -1,0 +1,32 @@
+{
+ "format": 1,
+ "about": "Biblioteka fraza: grupe organa za fraze. Osnova su grupe iz organ_groups.json (provera fotografija); ovde se dodaju protokoli koje ta datoteka izostavlja (biopsije, citologija), da bi i oni imali svoju grupu fraza. Protokol u grupi 'ostalo' ili bez grupe nema frazu grupe organa (samo Moje i Odeljenje). organ_groups.json se ne menja zbog fraza.",
+ "extra_groups": [
+  {"key": "citologija", "label": "citologija"}
+ ],
+ "protocols": {
+  "anus_bx_tde": "kolon",
+  "colorectal_bx": "kolon",
+  "nt_colon_bx": "kolon",
+  "breast_invasive_bx": "dojka",
+  "breast_dcis_bx": "dojka",
+  "nt_stomach_bx": "zeludac",
+  "prostate_needle_case_bx": "prostata",
+  "prostate_needle_specimen_bx": "prostata",
+  "prostate_turp": "prostata",
+  "nt_prostate_bx": "prostata",
+  "cervix_bx": "materica",
+  "nt_cervix_bx": "materica",
+  "nt_endometrium": "materica",
+  "kidney_bx": "bubreg",
+  "kidney_wilms_bx": "bubreg",
+  "ureterrenalpelvis_bx": "bubreg",
+  "bladder_bx_turbt": "besika",
+  "urethra_bx": "besika",
+  "skin_inv_melanoma_bx": "koza",
+  "liver_hepatoblastoma_bx": "jetra"
+ },
+ "prefixes": {
+  "cy_": "citologija"
+ }
+}
