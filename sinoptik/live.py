@@ -40,6 +40,7 @@ _TRIGGERS = (
     ("case_locks", LOCKS, ("INSERT", "DELETE", "UPDATE OF username, host")),
     ("lab_log", LAB, ("INSERT",)),
     ("ihc_results", IHC, ("INSERT", "UPDATE", "DELETE")),
+    ("ab_lot_checks", LAB, ("INSERT", "UPDATE", "DELETE")),          # L2: lot verification (lot_checks.py)
     ("workplaces", WORKPLACE, ("INSERT", "UPDATE OF role", "DELETE")),
     ("photo_assign", PHOTOS, ("INSERT", "UPDATE", "DELETE")),
     ("photo_pending", PHOTOS, ("INSERT", "UPDATE", "DELETE")),        # v0.63: the photos not filed (indexing PC)

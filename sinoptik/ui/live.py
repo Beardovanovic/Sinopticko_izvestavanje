@@ -311,6 +311,9 @@ def on_changed(win, areas: set[str]) -> None:
         if areas & {live.LAB, live.IHC} and getattr(win, "lab_panel", None) is not None:
             win.lab_panel.reload()                 # reads again only when the register changed
             win.refresh_ihc()
+        if live.LAB in areas:                          # L2: „Verifikacija lotova (n)…” for the pathologist
+            from . import lot_checks as lot_ui
+            lot_ui.refresh_menu(win)
         if live.PHOTOS in areas:
             win.photo_panel.reload()
         if live.SLIDES in areas:

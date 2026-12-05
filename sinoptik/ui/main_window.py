@@ -272,6 +272,7 @@ class MainWindow(QMainWindow):
         self.a_lab_board = lmenu.addAction("Tabla laboratorije…", self.show_lab_board)
         self.a_lab_registry = lmenu.addAction("Evidencija laboratorije (Excel)…", self.show_lab_registry)
         self.a_imaging_board = lmenu.addAction("Biopsije iz Centra za imidžing…", self.show_imaging_board)
+        self.a_lot_checks = lmenu.addAction("Verifikacija lotova…", self.show_lot_checks)    # L2: confirm
         self.lab_btn = QToolButton(text="Laboratorija")
         self.lab_btn.setToolTip("Narudžbenice za dodatnu obradu materijala i njihovo stanje u laboratoriji.\n"
                                 "Broj u zagradi: predlozi lekara na specijalizaciji koji čekaju vašu potvrdu.")
@@ -971,6 +972,10 @@ class MainWindow(QMainWindow):
             "Makroskopski opis za papir koji ide uz preparate (kod slučaja štampa laboratorijski tehničar)")
         if self.grossing:
             self._apply_grossing_mode()
+        from . import lot_checks as lot_ui        # L2: a pathologist or the Administrator confirms lot verifications
+        self.a_lot_checks.setVisible(False)
+        self._lot_menu_set = False
+        lot_ui.refresh_menu(self)
         # „Laboratorija”: a menu when there is more than „Narudžbenice…” to choose from, else a plain button
         many = sum(a.isVisible() for a in self.lab_menu.actions()) > 1
         self.lab_btn.setMenu(self.lab_menu if many else None)
@@ -2374,6 +2379,8 @@ class MainWindow(QMainWindow):
         visible = (self.form.filter is None and not getattr(self, "grossing", False) and self.shows("ihc_results")
                    and not case_sections.frozen_active(self.answers))
         section.set_rows(rows, states, self.report_editable(), visible)
+        from . import lot_checks as lot_ui          # L2: „lot nije verifikovan” under a row (never blocks)
+        lot_ui.mark_section(section, self.db, panel.orders if panel is not None else [])
 
     def _ihc_changed(self) -> None:
         """A result typed in the section goes into the answers of the case (saved with Ctrl+S)."""
@@ -2524,6 +2531,16 @@ class MainWindow(QMainWindow):
             return
         from .lab_orders import LabRegistryDialog
         LabRegistryDialog(self.db, self).exec()
+
+    def show_lot_checks(self):
+        """„Verifikacija lotova…” (L2): a pathologist or the Administrator confirms what Imunolab entered."""
+        from .. import lot_checks
+        if not lot_checks.may_confirm(self.user):
+            return
+        from .lot_checks import LotChecksDialog
+        LotChecksDialog(self.db, self.user, self).exec()
+        from . import lot_checks as lot_ui
+        lot_ui.refresh_menu(self)
 
     def show_lab_printers(self):
         if not self._settings_allowed():
