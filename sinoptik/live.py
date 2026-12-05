@@ -14,7 +14,9 @@ from . import storage, workplace
 
 CASES, LOCKS, LAB, IHC, PHOTOS, SLIDES, WORKPLACE, SCANNER = (
     "cases", "locks", "lab", "ihc", "photos", "slides", "workplace", "scanner")
-AREAS = (CASES, LOCKS, LAB, IHC, PHOTOS, SLIDES, WORKPLACE, SCANNER)   # scanner: scanner_orders.py (v0.62)
+PHRASES = "phrases"                                                   # Biblioteka fraza (phrases.py)
+BUGS = "bugs"                                                          # „Prijavi grešku…” (bugreport.py)
+AREAS = (CASES, LOCKS, LAB, IHC, PHOTOS, SLIDES, WORKPLACE, SCANNER, PHRASES, BUGS)   # scanner: scanner_orders.py
 INTERVAL_KEY = "live_refresh_seconds"
 DEFAULT_SECONDS = 15
 MIN_SECONDS, MAX_SECONDS = 2, 120
@@ -33,6 +35,8 @@ CREATE TABLE IF NOT EXISTS changes (
     at   TEXT
 );
 """
+_PHRASE_COLUMNS = ("scope", "organ_group", "protocol_id", "field", "name", "text", "proposed_scope", "rejected_at",
+                   "retired", "sort_order")         # = phrases.LIVE_COLUMNS (a test checks it)
 # table -> (area, events). case_locks: taking and releasing a lock, never the heartbeat that keeps it alive.
 _TRIGGERS = (
     ("cases", CASES, ("INSERT", "UPDATE", "DELETE")),
@@ -51,6 +55,9 @@ _TRIGGERS = (
     ("chem_items", LAB, ("INSERT", "UPDATE", "DELETE")),              # L13: chemicals register (chemicals.py)
     ("chem_sds", LAB, ("INSERT", "DELETE")),
     ("chem_moves", LAB, ("INSERT",)),
+    ("case_holds", CASES, ("INSERT", "UPDATE", "DELETE")),            # „Na čekanju” (worklists.py)
+    ("phrases", PHRASES, ("INSERT", "UPDATE OF " + ", ".join(_PHRASE_COLUMNS), "DELETE")),   # not „uses”
+    ("bug_reports", BUGS, ("INSERT", "UPDATE", "DELETE")),            # bugreport.py: the Administrator's count
 )
 # a running PC's first row (no role yet) is no change for the others
 _WHEN = {("workplaces", "INSERT"): "NEW.role IS NOT NULL"}

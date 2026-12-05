@@ -358,6 +358,12 @@ class CaseDB:
         photo_draw.create(self.conn)
         from . import chemicals                      # L13: register of hazardous chemicals (no schema bump)
         chemicals.create(self.conn)
+        from . import worklists                      # „Radne liste” and „Na čekanju” (no schema bump)
+        worklists.create(self.conn)
+        from . import phrases                        # Biblioteka fraza: own and shared phrases (no schema bump)
+        phrases.create(self.conn)
+        from . import bugreport                      # „Prijavi grešku…”: reports and pictures (no schema bump)
+        bugreport.create(self.conn)
         live.create(self.conn)                       # last: its triggers need every table above
         if version < SCHEMA_VERSION:
             self.conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")

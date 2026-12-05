@@ -379,6 +379,7 @@ QLabel#labPaper { font-weight: bold; }
 QLabel#hitnoBadge { color: {alarm}; font-weight: bold; border: 1px solid {alarm}; border-radius: 3px;
                     padding: 0px 5px; }
 QCheckBox#hitnoBox { color: {alarm}; font-weight: bold; }
+QLabel#holdBadge { color: {warn}; font-weight: bold; border: 1px solid {warn}; border-radius: 3px; padding: 0px 5px; }
 
 /* laboratory strip under the toolbar (lab_orders) */
 QLabel#labStale { color: {warn}; font-weight: 600; }

@@ -269,6 +269,8 @@ def main():
         win = ImagingWindow(db, user, standalone=True, backups=backups)
     else:
         win = MainWindow(protocols, db, user, backups, config=cfg)
+    from sinoptik.ui import bugreport as bugreport_ui
+    bugreport_ui.install(win, db, user)             # „Pomoć ▾” → „Prijavi grešku…”, Ctrl+Shift+G in every window
     win.show()
     update_ui.after_start(win, db, user, cfg, ddir)   # v0.54: drafts back, the 15 s check, offer to publish
     return app.exec()
