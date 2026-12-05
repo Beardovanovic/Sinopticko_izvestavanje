@@ -75,6 +75,9 @@ TOKENS: dict[str, dict[str, str]] = {
         # NM-2 pictograms of the thyroid form (ui/tirads_icons.py): grey levels of an ultrasound picture
         "ic_tissue": "#a9a9a9", "ic_muscle": "#6f6f6f", "ic_dark": "#1c1c1c", "ic_bright": "#f4f4f4",
         "ic_line": "#3d3d3d",
+        # NM-4: the Betezda badge of a signed thyroid cytology (I and III grey-blue, II green, IV and V orange, VI red)
+        "bt_unsure": "#4f6d8a", "bt_benign": "#1e7b34", "bt_suspicious": "#b04a06", "bt_malignant": "#b3261e",
+        "bt_none": "#5f6b78", "bt_text": "#ffffff",
     },
     DARK: {
         "window": "#1f2227", "base": "#2a2e35", "alt_base": "#30343c", "button": "#353a42",
@@ -113,6 +116,8 @@ TOKENS: dict[str, dict[str, str]] = {
         "mk_known": "#b591ee", "mk_none": "#a3adb9", "mk_text": "#111111",
         "ic_tissue": "#8c8c8c", "ic_muscle": "#555555", "ic_dark": "#0b0b0b", "ic_bright": "#f2f2f2",
         "ic_line": "#d2d2d2",
+        "bt_unsure": "#8fb0d0", "bt_benign": "#4cb866", "bt_suspicious": "#ee8a42", "bt_malignant": "#f0726a",
+        "bt_none": "#a3adb9", "bt_text": "#111111",
     },
 }
 
@@ -392,6 +397,11 @@ QLabel#biradsBadge[cat="probably"] { background: {mk_probably}; }
 QLabel#biradsBadge[cat="suspicious"] { background: {mk_suspicious}; }
 QLabel#biradsBadge[cat="malignant"] { background: {mk_malignant}; }
 QLabel#biradsBadge[cat="known"] { background: {mk_known}; }
+QLabel#bethesdaBadge { border-radius: 4px; padding: 2px 8px; font-weight: 600; color: {bt_text}; background: {bt_none}; }
+QLabel#bethesdaBadge[cat="unsure"] { background: {bt_unsure}; }
+QLabel#bethesdaBadge[cat="benign"] { background: {bt_benign}; }
+QLabel#bethesdaBadge[cat="suspicious"] { background: {bt_suspicious}; }
+QLabel#bethesdaBadge[cat="malignant"] { background: {bt_malignant}; }
 
 /* meanings for single labels: set_tone(widget, "ok" | "warn" | …) */
 """

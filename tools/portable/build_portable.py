@@ -1,6 +1,6 @@
-"""Sinoptik – pravi prenosivu (portable) verziju za Windows: folder + zip, bez instalacije.
+"""BRPIS – pravi prenosivu (portable) verziju za Windows: folder + zip, bez instalacije.
 
-Sadržaj:  Sinoptik/
+Sadržaj:  BRPIS/            (folder u zip-u; u starijim verzijama Sinoptik/; ime zip fajla ostaje Sinoptik-…)
             python/            Windows "embeddable" Python + paketi (tools/portable/requirements.txt)
             sinoptik/, protocols/, main.py
             Sinoptik.bat, Sinoptik (sa konzolom).bat, provera_mreze.bat, server_task.bat
@@ -10,6 +10,8 @@ Sadržaj:  Sinoptik/
             modeli/            Whisper modeli za diktiranje (~4,6 GB; bez njih: --bez-modela)
             tesseract/         drugo čitanje nalepnica preparata (v0.32.2): tesseract.exe + DLL-ovi, tessdata/eng
                                (tessdata_best), LICENCA.txt; bez njega program čita samo RapidOCR-om
+            licence/           tekstovi licenci tuđih delova programa + SADRZAJ.txt (tools/portable/licence_paketa.py);
+                               samo fajlovi, u programu se ne prikazuju
 
     python tools/portable/build_portable.py                    Python kojim je pokrenut (Windows, 3.11–3.14)
     python tools/portable/build_portable.py --python 3.14.2    zadata verzija (može i sa Linux-a)
@@ -20,7 +22,7 @@ Sadržaj:  Sinoptik/
 
 Modeli se preuzimaju jednom u build/cache/modeli (tools/portable/preuzmi_model.py) i kopiraju u paket.
 
-Rezultat: build/portable/Sinoptik/ i dist/Sinoptik-<verzija>-portable-win64.zip
+Rezultat: build/portable/BRPIS/ i dist/Sinoptik-<verzija>-portable-win64.zip
 """
 import argparse
 import compileall
@@ -37,6 +39,8 @@ ROOT = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "tools"))
 import check_python  # noqa: E402
+sys.path.insert(0, str(HERE))
+import licence_paketa  # noqa: E402
 
 EMBED_URL = "https://www.python.org/ftp/python/{v}/python-{v}-embed-amd64.zip"
 TESSDATA_URL = "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/eng.traineddata"
@@ -72,6 +76,9 @@ APP_FILES = {"main.py": "main.py", "docs/PILOT.md": "PILOT.md", "docs/REGISTAR.m
              "docs/UCENJE_DIKTATA.md": "UCENJE_DIKTATA.md",
              "tools/sinoptik.ini.primer": "sinoptik.ini.primer",
              "tools/diktiranje_recnik.txt.primer": "diktiranje_recnik.txt.primer"}
+# Folder u zip-u. Starter na računarima (sinoptik/update.py, od v0.54.0) nalazi ga po sadržaju, ne po imenu;
+# ime ZIP FAJLA (Sinoptik-<verzija>-portable-win64.zip) proverava i zato ostaje.
+ZIP_FOLDER = "BRPIS"
 PORTABLE_FILES = ["Sinoptik.bat", "Sinoptik (sa konzolom).bat", "provera_mreze.bat", "server_task.bat",
                   "PROCITAJ.txt", "Preuzmi model za diktiranje.bat", "Preuzmi modele za poredjenje.bat",
                   "Test diktiranja (paketno).bat", "Preuzmi model za predlog teksta.bat",
@@ -231,10 +238,10 @@ def main(argv=None) -> int:
         return 1
 
     version = app_version()
-    out = Path(a.out) / "Sinoptik"
+    out = Path(a.out) / ZIP_FOLDER
     shutil.rmtree(out, ignore_errors=True)
     out.mkdir(parents=True)
-    print(f"Sinoptik {version}, Python {full} -> {out}")
+    print(f"BRPIS {version}, Python {full} -> {out}")
 
     setup_python(out / "python", get_embed_zip(full, a.embed_zip, ROOT / "build" / "cache"), ver)
     site = out / "python" / "Lib" / "site-packages"
@@ -251,6 +258,9 @@ def main(argv=None) -> int:
             subprocess.run([sys.executable, str(HERE / "preuzmi_model.py"), "--u", str(src)]
                            + (["--proxy", proxy] if proxy else []), check=True)
         copy_models(out, src)
+    for warning in licence_paketa.write(out, site, full, version):
+        print(f"UPOZORENJE (licence): {warning}")
+    print(f"Licence: {len(list((out / 'licence').rglob('*')))} fajlova u licence\\")
     if sys.version_info[:2] == ver:            # .pyc samo kada se pravi istim Python-om (brži prvi start)
         compileall.compile_dir(out, quiet=1, workers=0)
     print(f"Folder: {out} ({size_mb(out):.0f} MB)")

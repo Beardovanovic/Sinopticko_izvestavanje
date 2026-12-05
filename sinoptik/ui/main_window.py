@@ -49,6 +49,7 @@ from .. import communications as comm
 from . import communications as comm_ui
 from . import worklists as wl_ui
 from . import et_agreement as et_ui
+from . import reminders as rem_ui
 
 STATUS_LABEL = {"draft": "nacrt", "final": "finalizovan"}
 
@@ -297,6 +298,7 @@ class MainWindow(QMainWindow):
         smenu.addAction("Saopštenja nalaza…", lambda: comm_ui.show_admin(self))   # who was told a result (Excel)
         smenu.addAction(wl_ui.SETTINGS_ACTION, lambda: wl_ui.show_reasons(self))  # reasons of „Na čekanju”
         smenu.addAction("Ex tempore – saglasnost…", lambda: et_ui.show_admin(self))   # 1b: counts, Excel
+        smenu.addAction("Podsetnici…", lambda: rem_ui.show_admin(self))   # 2: rules on/off, antibody panels
         self.a_photo_duty = smenu.addAction("Obavezno dodeljivanje fotografija (Makroskop i Makroskopija)")
         self.a_photo_duty.setCheckable(True)
         self.a_photo_duty.setToolTip("Tehničar na Makroskopu i ko radi na računaru za makroskopiju moraju svaku "
@@ -513,6 +515,7 @@ class MainWindow(QMainWindow):
         cl.addWidget(self.banner_box)
         self.live_notice = live_ui.Notice()        # v0.52: a colleague saved the open case meanwhile
         cl.addWidget(self.live_notice)
+        rem_ui.build(self, cl)                     # „Podsetnici”: further analyses the diagnosis calls for
         # form (top) + explanatory notes (bottom half, opened on demand)
         self.center_split = QSplitter(Qt.Vertical)
         holder = QWidget()
@@ -579,6 +582,11 @@ class MainWindow(QMainWindow):
         self.radiology.linked.connect(self._apply_order_links)
         self.radiology.open_order.connect(self.open_from_order)     # B2: „Novi slučaj po uputnici”
         right.addTab(self.radiology, "Radiologija")
+        from .nm_tab import NuclearPanel               # NM-4: the signed thyroid reports of Nuklearna medicina
+        self.nuclear = NuclearPanel(self.db, user=self.user)
+        self.nuclear.linked.connect(self._apply_order_links)
+        self.nuclear.open_order.connect(self.open_from_order)
+        right.addTab(self.nuclear, "Nuklearna medicina")
         comm_ui.build_tab(self, right)                 # „Saopšteno (n)”: who was told the result, when and how
         self.right_tabs = right
         self._patient_timer = QTimer(self, singleShot=True, interval=500)
@@ -945,6 +953,8 @@ class MainWindow(QMainWindow):
             self.slide_panel.user = user.username if user else None
             self.radiology.user = user                  # Hitno part B: the action in „Radiologija”
             self.radiology._hitno_menu()
+            self.nuclear.user = user                    # NM-4: who may link or start a case from an order
+            self.nuclear._menus()
         self.grossing = self.user is not None and self.user.can("gross_only")
         for option, actions in self._role_options.items():
             for a in actions:
@@ -955,6 +965,7 @@ class MainWindow(QMainWindow):
             panel.folder_btn.setVisible(self.shows("folders"))
         self.photo_box.setVisible(self.shows("photos"))           # v0.52: what the workplace of the PC offers
         self.right_tabs.setTabVisible(self.right_tabs.indexOf(self.radiology), self.shows("radiology"))
+        self.right_tabs.setTabVisible(self.right_tabs.indexOf(self.nuclear), self.shows("nuclear_tab"))
         self.photo_panel.add_btn.setVisible(self.shows("photo_assign"))      # v0.63
         if hasattr(self, "duty_counter"):
             self.duty_counter.refresh()
@@ -1197,6 +1208,7 @@ class MainWindow(QMainWindow):
         if n_ex:
             msg += f"    Isključeno iz izveštaja: {n_ex}"
         self.statusBar().showMessage(f"{msg}    Status: {STATUS_LABEL[self.status]}")
+        rem_ui.refresh(self)
 
     def show_note(self, key: str):
         first_open = self.note_panel.isHidden()
@@ -1411,23 +1423,44 @@ class MainWindow(QMainWindow):
 
     def open_from_order(self, order: dict) -> bool:
         """B2 „Novi slučaj po uputnici”: a new case with the order's patient ID and suggested protocol; the order is
-        linked to it at the first save (once the PH number is written)."""
+        linked to it at the first save (once the PH number is written). NM-4: an order of Nuklearna medicina
+        (order['_source'] == 'nm') starts a Betezda thyroid cytology case with five fields filled in from the
+        order and its nodule, and the PH number the laboratory gave at the reception."""
         from .. import order_links
         if self.case_id is not None or self.dirty:
             self.new_case(ask=True)
             if self.case_id is not None or self.dirty:
                 return False                           # the user stayed with the open case
-        pid = order_links.suggested_protocol(order)
+        source = order.get("_source") or order_links.IMG
+        start = {"protocol": None, "answers": {}, "case_number": ""}
+        if source == order_links.NM:
+            from .. import thyroid_cytology
+            try:
+                start = thyroid_cytology.order_start(self.db.conn, order)
+            except (storage.StorageError, *storage.Errors):
+                start = {"protocol": thyroid_cytology.NM_PROTOCOL, "answers": thyroid_cytology.prefill(order),
+                         "case_number": ""}
+            pid = start["protocol"]
+        else:
+            pid = order_links.suggested_protocol(order)
         if pid in self.protocols and pid != self.f_protocol.currentData(Qt.UserRole):
             self.f_protocol.setCurrentIndex(self.f_protocol.findData(pid, Qt.UserRole))
             self._protocol_changed(0)
+        if start["answers"] and pid in self.protocols:
+            self.answers.update(start["answers"])
+            self._set_form()
+            self.dirty = True
         self.f_pid.setText(order.get("patient_id") or "")
+        if start["case_number"]:
+            self.f_case.setText(start["case_number"])
         self.from_order = order
         self.refresh_patient_cases()
         self._apply_order_links()
         self.f_case.setFocus()
-        self.statusBar().showMessage(f"Novi slučaj po uputnici {order.get('number')}: upišite broj slučaja (PH); "
-                                     "uputnica se povezuje pri čuvanju.", 8000)
+        self.statusBar().showMessage(f"Novi slučaj po uputnici {order.get('number')}: "
+                                     + ("proverite broj slučaja (PH)" if start["case_number"]
+                                        else "upišite broj slučaja (PH)") + "; uputnica se povezuje pri čuvanju.",
+                                     8000)
         return True
 
     def _order_link_ok(self, case_number: str) -> bool:
@@ -1437,14 +1470,15 @@ class MainWindow(QMainWindow):
         o = getattr(self, "from_order", None)
         if o is None:
             return True
-        mine = order_links.allowed_for_order(order_links.IMG, o)
+        source = o.get("_source") or order_links.IMG
+        mine = order_links.allowed_for_order(source, o)
         why = None
         if mine is not None and self.protocol.id not in mine:
             why = (f"Slučaj po uputnici {o.get('number')} može imati samo: {order_links.WHAT_ALLOWED.get(mine, '')}. "
                    "Izaberite takav protokol.")
         else:
             try:
-                order_links.check_link(self.db.conn, order_links.IMG, o["id"], case_number)
+                order_links.check_link(self.db.conn, source, o["id"], case_number)
             except order_links.LinkError as e:
                 why = str(e)
             except (storage.StorageError, *storage.Errors):
@@ -1460,12 +1494,14 @@ class MainWindow(QMainWindow):
         if o is None or self.case_id is None:
             return
         try:
-            order_links.link(self.db.conn, order_links.IMG, o["id"], self.f_case.text(), self.user)
+            order_links.link(self.db.conn, o.get("_source") or order_links.IMG, o["id"], self.f_case.text(),
+                             self.user)
         except order_links.LinkError as e:
             QMessageBox.warning(self, "Uputnica", f"Slučaj je sačuvan, ali uputnica nije povezana: {e}")
         except (storage.StorageError, *storage.Errors):
+            tab = "Nuklearna medicina" if o.get("_source") == order_links.NM else "Radiologija"
             QMessageBox.information(self, "Uputnica", "Slučaj je sačuvan; baza nije bila dostupna za vezu sa "
-                                    "uputnicom – povežite je iz kartice Radiologija.")
+                                    f"uputnicom – povežite je iz kartice {tab}.")
         else:
             self.from_order = None
             self.refresh_radiology()
@@ -1484,10 +1520,11 @@ class MainWindow(QMainWindow):
             allowed, line = None, ""
         o = getattr(self, "from_order", None)
         if o is not None:                              # B2: the order this new case answers, linked at the save
-            mine = order_links.allowed_for_order(order_links.IMG, o)
+            source = o.get("_source") or order_links.IMG
+            mine = order_links.allowed_for_order(source, o)
             if mine is not None:
                 allowed = mine if allowed is None else allowed & mine
-            line = (f"Uputnica {o.get('number')} · {order_links.SOURCES[order_links.IMG]} · "
+            line = (f"Uputnica {o.get('number')} · {order_links.SOURCES[source]} · "
                     + (order_links.WHAT_ALLOWED.get(mine, "") if mine else "protokol po izboru patologa")
                     + " · povezuje se pri čuvanju") + (f"\n{line}" if line else "")
         model = self.f_protocol.model()
@@ -1621,6 +1658,8 @@ class MainWindow(QMainWindow):
             return                                   # a flagged case with no record: reminds, never blocks
         if (self.user is None or self.can("finalize")) and not et_ui.sign_check(self):
             return                                   # 1b: the agreement of the ex tempore, a required choice
+        if (self.user is None or self.can("finalize")) and not rem_ui.sign_warning(self):
+            return                                   # 2: unanswered reminders – a warning, never a block
         if self.user is not None:
             if not self.can("finalize"):
                 QMessageBox.information(self, "Finalizacija", "Izveštaj finalizuje (potpisuje) patolog.")
@@ -1796,7 +1835,9 @@ class MainWindow(QMainWindow):
         self.refresh_radiology()
 
     def refresh_radiology(self):
-        """„Radiologija (n)”: the signed BI-RADS reports of the case's patient ID (read only)."""
+        """„Radiologija (n)”: the signed BI-RADS reports of the case's patient ID (read only); NM-4: the same for
+        „Nuklearna medicina (n)”."""
+        self.refresh_nuclear()
         idx = self.right_tabs.indexOf(self.radiology)
         if not self.shows("radiology"):
             self.right_tabs.setTabVisible(idx, False)
@@ -1805,6 +1846,17 @@ class MainWindow(QMainWindow):
         self.radiology.case_ref = (self.case_id, self.f_case.text())
         n = self.radiology.set_patient(self.f_pid.text())
         self.right_tabs.setTabText(idx, f"Radiologija ({n})" if n else "Radiologija")
+
+    def refresh_nuclear(self):
+        """NM-4 „Nuklearna medicina (n)”: the signed thyroid ultrasound reports of the case's patient ID."""
+        idx = self.right_tabs.indexOf(self.nuclear)
+        if not self.shows("nuclear_tab"):
+            self.right_tabs.setTabVisible(idx, False)
+            return
+        self.right_tabs.setTabVisible(idx, True)
+        self.nuclear.case_ref = (self.case_id, self.f_case.text())
+        n = self.nuclear.set_patient(self.f_pid.text())
+        self.right_tabs.setTabText(idx, f"Nuklearna medicina ({n})" if n else "Nuklearna medicina")
 
     # ------------------------------------------------------------ grossing photos (v0.30)
     def _gross_shown(self, case_number: str) -> None:
