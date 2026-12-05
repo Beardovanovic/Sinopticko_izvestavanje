@@ -8,6 +8,17 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.91.0 — Imunohistohemija: ture bojenja i kontrole (2026-12-05)
+
+- **„Kontrole bojenja…”** na tabli Imunolaba: **tura bojenja** = dan + stainer + tura; pločice ulaze u turu na
+  „Na bojenju…”, a klon i lot antitela se u tom trenutku pamte uz pločicu.
+- **Kontrole samo za ER, PR, HER2 i PD-L1**: pozitivna i negativna kontrola, kontrolno tkivo i komentar;
+  dugme **„Sve kontrole u redu”**.
+- **Neuspela kontrola**: „Ponoviti” na kartici i u prozoru; „Na bojenju ponovo” vezuje novu turu za staru.
+- Patolog vidi stanje kontrole na redu imunohistohemije (samo na ekranu, nikada ne blokira potpisivanje).
+- Izvoz u Excel: „Kontrole bojenja” i „Pločice po lotu”; pretraga po lotu.
+- Bez promene šeme baze (nove tabele se same prave).
+
 ## v0.90.0 — Podsetnici: dodatne analize koje dijagnoza traži (2026-12-04)
 
 - Traka **„Podsetnik”** iznad obrasca: kada odgovori u obrascu ispune pravilo (npr. karcinom kolona → MMR,
