@@ -497,6 +497,9 @@ class MainWindow(QMainWindow):
         comm_ui.build_flag(self, prow)                 # „Hitan ili neočekivan nalaz” (communications.py)
         meta.addRow("Patolog:", prow)
         cl.addLayout(meta)
+        from .rfzo_pregled import CaseStrip         # 4c: the RFZO Pregled code(s) of the open case
+        self.rfzo_strip = CaseStrip(self)
+        cl.addWidget(self.rfzo_strip)
         self.banner = QLabel()
         self.banner.setObjectName("banner")
         self.banner.setWordWrap(True)
@@ -2441,6 +2444,8 @@ class MainWindow(QMainWindow):
         """The strip follows the open case. reset: clear what was entered in it (another case was opened)."""
         if getattr(self, "lab_panel", None) is not None:
             self.lab_panel.set_case(self.case_id, reset)
+        if getattr(self, "rfzo_strip", None) is not None:
+            self.rfzo_strip.set_case(self.case_id)
 
     def _update_lab_count(self):
         """„Laboratorija (2)”: proposals that wait for this pathologist to confirm them."""

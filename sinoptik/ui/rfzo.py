@@ -77,6 +77,12 @@ class SheetDialog(PlainDialog):
         self.fixes = _table(("PH broj", "ID pacijenta", "Šifra", "Naziv usluge", "Uneto", "Sada", "Uneto kada"))
         self.fixes.horizontalHeader().setSectionResizeMode(3, QHeaderView.Stretch)
         lay.addWidget(self.fixes, 1)
+        self.miss_label = QLabel("<b>Bez šifre pregleda</b> – dvoklik otvara izbor šifre (4c)")
+        lay.addWidget(self.miss_label)
+        self.missing = _table(("PH broj", "ID pacijenta", "Šablon"))
+        self.missing.horizontalHeader().setSectionResizeMode(2, QHeaderView.Stretch)
+        self.missing.doubleClicked.connect(lambda _i: self.pick_missing())
+        lay.addWidget(self.missing, 1)
         note = QLabel("Šifre se računaju iz završenih narudžbenica laboratorije, odštampanih nalepnica kasetica i "
                       "pločica, ex tempore slučajeva i spoljašnjeg materijala, bez cena. Prikazuju se samo šifre koje "
                       "su označene za ovo radno mesto.")
@@ -109,7 +115,7 @@ class SheetDialog(PlainDialog):
         buttons.addStretch(1)
         buttons.addWidget(close)
         lay.addLayout(buttons)
-        self.rows, self.fix_rows = [], []
+        self.rows, self.fix_rows, self.miss_rows = [], [], []
         self.reload()
 
     def period(self) -> tuple[str, str]:
@@ -121,6 +127,8 @@ class SheetDialog(PlainDialog):
         try:
             self.rows = R.sheet(self.db.conn, wp, *self.period())
             self.fix_rows = R.corrections(self.db.conn, wp)
+            from .. import rfzo_pregled as P
+            self.miss_rows = P.missing(self.db.conn, *self.period()) if wp == P.WORKPLACE else []
         except storage.Errors:
             QMessageBox.information(self, R.TITLE, DB_AWAY)
             return
@@ -137,11 +145,35 @@ class SheetDialog(PlainDialog):
             for j, v in enumerate((f["case_number"], f["patient_id"] or "", f["code"], f["name"], f["was"], f["now"],
                                    f"{f['entered_at'].replace('T', ' ')} · {f['entered_name'] or ''}")):
                 self.fixes.setItem(i, j, QTableWidgetItem(str(v)))
+        self.missing.setRowCount(len(self.miss_rows))
+        for i, m in enumerate(self.miss_rows):
+            number = m["num"] + (f" ({m['case_number']})" if m["case_number"] != m["num"] else "")
+            for j, v in enumerate((number, m["patient_id"], m["protocol_id"])):
+                self.missing.setItem(i, j, QTableWidgetItem(v))
+        self.miss_label.setVisible(bool(self.miss_rows))
+        self.missing.setVisible(bool(self.miss_rows))
         self.since.setText(R.since_text(self.db.conn))
         self.fix_label.setVisible(bool(self.fix_rows))
         self.fixes.setVisible(bool(self.fix_rows))
         self.b_fix.setVisible(bool(self.fix_rows))
         self.b_mark.setEnabled(any(not r["entered"] or r["changed"] for r in self.rows))
+
+    def pick_missing(self, code: str | None = None) -> bool:
+        """4c: the Pregled code of the chosen number „bez šifre pregleda” (code: picked without the dialog)."""
+        from .rfzo_pregled import PickDialog, context_of
+        rows = sorted({i.row() for i in self.missing.selectedIndexes()})
+        if not rows or rows[0] >= len(self.miss_rows):
+            return False
+        m = self.miss_rows[rows[0]]
+        try:
+            case = self.db.get(m["case_id"])
+        except storage.Errors:
+            QMessageBox.information(self, R.TITLE, DB_AWAY)
+            return False
+        d = PickDialog(self.db, self.user, m["case_number"], context_of(self.db, case, m["num"]), m["num"], self)
+        ok = d.save(code) is not None if code else bool(d.exec())
+        self.reload()
+        return ok
 
     def _mark(self, numbers) -> bool:
         try:
@@ -319,6 +351,9 @@ class AdminDialog(QDialog):
         b_birpis.clicked.connect(lambda: self.save_birpis())
         f.addRow(b_birpis)
         tabs.addTab(page3, "BIRPIS")
+        from .rfzo_pregled import SuggestionsTab           # 4c
+        self.suggestions = SuggestionsTab(db, user)
+        tabs.addTab(self.suggestions, "Predlozi pregleda")
         close = QPushButton("Zatvori")
         close.clicked.connect(self.accept)
         lay.addWidget(close, 0, Qt.AlignRight)
