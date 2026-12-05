@@ -8,6 +8,16 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.93.0 — BRPIS i u imenu foldera u zip-u (2026-12-05)
+
+- Folder **u zip-u** prenosive verzije sada se zove **BRPIS** (ranije Sinoptik). Ime samog zip fajla ostaje
+  `Sinoptik-<verzija>-portable-win64.zip`, pa svi računari i dalje sami primaju nove verzije (starter folder u
+  zip-u nalazi po sadržaju, ne po imenu).
+- **Ko raspakuje zip ručno:** novi folder se zove BRPIS; iz starog foldera se prenose isti fajlovi kao i do sada
+  (modeli\, sinoptik.ini, diktiranje_recnik.txt, diktiranje_uzorci\). Postojeći folder (npr. Desktop\Sinoptik),
+  prečica, Sinoptik.bat i zakazani zadaci ostaju kako jesu.
+- „Objavi ovu verziju” pakuje u isti folder BRPIS. GitHub Release se zove **„BRPIS <verzija>”**.
+
 ## v0.92.0 — Histolab: kontrole specijalnih bojenja i dnevna HE kontrola (2026-12-05)
 
 - **„Kontrole bojenja…”** sada ima i Histolab: specijalna bojenja (npr. PAS, Giemsa) idu u turu bojenja kada
