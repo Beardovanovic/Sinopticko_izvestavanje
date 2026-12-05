@@ -1121,6 +1121,9 @@ class Lab:
             self.conn.executemany(
                 "UPDATE lab_order_antibodies SET staining_by=NULL, staining_name=NULL, staining_at=NULL"
                 " WHERE order_id=? AND n=?", [(order_id, n) for n in off])
+            from . import ihc_runs                  # 3a: the slides join today's run of their stainer and tura
+            ihc_runs.lines_on(self.conn, o, on, user)
+            ihc_runs.lines_off(self.conn, order_id, off)
             parts = []
             if on:
                 parts.append(", ".join(known[n]["name"] for n in sorted(on)))
@@ -1849,6 +1852,10 @@ class Lab:
                 raise LabConflict(self._changed(order_id))
             self.conn.execute("UPDATE lab_order_antibodies SET stainer_id=NULL, staining_by=NULL, staining_name=NULL,"
                               " staining_at=NULL WHERE order_id=?", (order_id,))
+            from . import ihc_runs                  # 3a: out of their runs while no control is judged
+            ihc_runs.lines_off(self.conn, order_id,
+                               [r[0] for r in self.conn.execute("SELECT n FROM lab_order_antibodies WHERE order_id=?",
+                                                                (order_id,))])
             self._log(order_id, "vraćeno u naručene", user)
 
     def finish(self, order_id: int, user, seen: dict | None = None) -> None:
