@@ -739,7 +739,7 @@
      "options": [
       {
        "id": "negative_no_membrane_staining",
-       "label": "Negativan (skor 0) – membransko bojenje nije detektovano (0 / odsustvo membranskog bojenja)",
+       "label": "Negativan (skor 0 – bez bojenja) – membransko bojenje nije detektovano (0 / odsustvo membranskog bojenja)",
        "label_en": "Negative (Score 0) – no membrane staining detected (0 / absent membrane staining)"
       },
       {
@@ -750,12 +750,12 @@
       },
       {
        "id": "negative_membrane_staining_tha",
-       "label": "Negativan (skor 0+) – nekompletno membransko bojenje koje je slabo / jedva vidljivo i u 10% ili manje tumorskih ćelija (0+ / sa membranskim bojenjem)",
+       "label": "Negativan (skor 0, ultranizak – HER2-ultralow) – nekompletno membransko bojenje koje je slabo / jedva vidljivo i u 10% ili manje tumorskih ćelija (0+ / sa membranskim bojenjem)",
        "label_en": "Negative (Score 0+) – membrane staining that is incomplete and is faint / barely perceptible and in less than or equal to 10% of tumor cells (0+ / with membrane staining)"
       },
       {
        "id": "negative_other_2",
-       "label": "Negativan (skor 0+) – drugo (navesti)",
+       "label": "Negativan (skor 0, ultranizak – HER2-ultralow) – drugo (navesti)",
        "label_en": "Negative (Score 0+) – other (specify)",
        "input": "text"
       },

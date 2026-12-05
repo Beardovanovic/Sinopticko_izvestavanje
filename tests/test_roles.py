@@ -55,7 +55,8 @@ def test_levels_and_permissions(protocols, tmp_path):
                             "imaging_reopen_own", "nm_reopen_own"))
     can = {a for a in PERMISSIONS if pat.can(a)}
     assert can == {"read", "edit", "finalize", "reopen_own", "delete", "export", "lab_order", "gross",
-                   "see_unassigned", "print", "slide_assign", "scanner_work", "imaging_view"}
+                   "see_unassigned", "print", "slide_assign", "scanner_work", "imaging_view",
+                   "positivity"}      # „Stope pozitivnosti…” (positivity.py)
     # no signing, no export, no delete; to the laboratory he only proposes
     assert {a for a in PERMISSIONS if rez.can(a)} == {"read", "edit", "lab_propose", "gross", "see_unassigned",
                                                       "slide_assign", "scanner_work", "imaging_view",   # v0.62: slides

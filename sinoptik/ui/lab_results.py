@@ -72,6 +72,12 @@ def ihc_ready(win) -> bool:
                                 QMessageBox.Yes | QMessageBox.No, QMessageBox.No) == QMessageBox.Yes
 
 
+def _breast_case(widget) -> bool:
+    """Whether the open case of the reporting window is a breast case (its HER2 row offers the HER2 score)."""
+    win = widget.window() if widget is not None else None
+    return IHC.is_breast(getattr(win, "protocol", None))
+
+
 class IhcRow(QFrame):
     """One antibody: what was ordered, the result fields and, under them, the state of the order."""
     changed = Signal()
@@ -114,7 +120,15 @@ class IhcRow(QFrame):
         self.note.setMaxLength(IHC.MAX_NOTE)
         self.note.setPlaceholderText("napomena, npr. membranski")
         self.note.setToolTip(f"Kratka napomena (obrazac bojenja), nije obavezna; najviše {IHC.MAX_NOTE} znakova")
-        for w, stretch in ((self.result, 0), (self.percent, 0), (self.intensity, 0), (self.note, 2)):
+        # HER2-ultralow (4 Dec 2026): the HER2 row of a breast case has an optional HER2 score
+        self.her2 = QComboBox()
+        self.her2.addItem("— HER2 skor —", "")
+        for code, label, _w in IHC.HER2_SCORES:
+            self.her2.addItem(label, code)
+        self.her2.setToolTip("HER2 skor (nije obavezan): 0 bez bojenja, 0 ultranizak (HER2-ultralow = nepotpuno, "
+                             "slabo membransko bojenje u ≤ 10% ćelija), 1+, 2+, 3+")
+        self.breast = False
+        for w, stretch in ((self.result, 0), (self.percent, 0), (self.intensity, 0), (self.her2, 0), (self.note, 2)):
             top.addWidget(w, stretch)
         for w in (self.percent, self.intensity):     # a hidden field keeps its place: the columns stay in line
             policy = w.sizePolicy()
@@ -135,6 +149,7 @@ class IhcRow(QFrame):
         self.percent.valueChanged.connect(self._edited)
         self.intensity.currentIndexChanged.connect(self._edited)
         self.note.textEdited.connect(self._edited)
+        self.her2.currentIndexChanged.connect(self._edited)
         self.state, self.editable = IHC.ORDERED, False
         self.load(row)
 
@@ -147,13 +162,26 @@ class IhcRow(QFrame):
         self.intensity.setCurrentIndex(max(0, self.intensity.findData(row.get("intensity") or "")))
         if self.note.text() != (row.get("note") or ""):
             self.note.setText(row.get("note") or "")
+        self.her2.setCurrentIndex(max(0, self.her2.findData(row.get("her2_score") or "")))
         self._loading = False
         self._apply()
 
     def value(self) -> dict:
         out = {**self.base, "result": self.result.currentData() or "", "percent": self.percent.value() or None,
                "intensity": self.intensity.currentData() or "", "note": self.note.text()}
+        out.pop("her2_score", None)
+        if self.shows_her2() and self.her2.currentData():
+            out["her2_score"] = self.her2.currentData()
         return IHC.clean_row(out) or out
+
+    def shows_her2(self) -> bool:
+        """The HER2 score is offered on the HER2 row of a breast case (and kept where a case already has one)."""
+        return IHC.is_her2(self.base.get("antibody")) and (self.breast or bool(self.base.get("her2_score")))
+
+    def set_breast(self, breast: bool) -> None:
+        if breast != self.breast:
+            self.breast = breast
+            self._apply()
 
     def missing(self) -> list[str]:
         return IHC.missing(self.value()) if IHC.unlocked(self.state) else []
@@ -193,6 +221,8 @@ class IhcRow(QFrame):
         self.intensity.setVisible(IHC.needs_intensity(code) or not code)
         self.intensity.setEnabled(open_ and IHC.needs_intensity(code))
         self.note.setEnabled(open_)
+        self.her2.setVisible(self.shows_her2())
+        self.her2.setEnabled(open_)
         self.percent.setToolTip("Procenat obojenih ćelija (1–100): " + {"required": "obavezan",
                                                                         "optional": "nije obavezan"}.get(rule or "", "—"))
         state = getattr(self, "state", IHC.ORDERED)
@@ -228,6 +258,7 @@ class IhcRows(QWidget):
         self.lay.setContentsMargins(0, 0, 0, 0)
         self.lay.setSpacing(2)
         self.widgets: list[IhcRow] = []
+        self.breast = False
 
     def _key(self, r: dict):
         return IHC.key(r) or ("hand", r.get("antibody"), r.get("block"))
@@ -243,10 +274,12 @@ class IhcRows(QWidget):
             self.widgets = []
             for r in rows:
                 w = IhcRow(r, self)
+                w.set_breast(self.breast)
                 w.changed.connect(self.changed)
                 self.lay.addWidget(w)
                 self.widgets.append(w)
         for w, r in zip(self.widgets, rows):
+            w.set_breast(self.breast)
             if w.value() != (IHC.clean_row(r) or r):
                 w.load(r)
             st = states.get(r.get("order"), {}) if IHC.key(r) else {}
@@ -284,6 +317,7 @@ class IhcSection(QGroupBox):
         self.hide()
 
     def set_rows(self, rows: list[dict], states: dict, editable: bool, visible: bool = True) -> None:
+        self.list.breast = _breast_case(self)
         self.list.set_rows(rows, states, editable, self._qc(rows))
         self.setVisible(bool(rows) and visible)
 
@@ -327,6 +361,7 @@ class IhcAddendumDialog(QDialog):
         hint.setWordWrap(True)
         lay.addWidget(hint)
         self.list = IhcRows(self)
+        self.list.breast = _breast_case(parent)
         self.list.set_rows(rows, {}, True)
         for w in self.list.widgets:
             w.set_state(IHC.DONE, "", True)
