@@ -15,7 +15,7 @@ from datetime import datetime
 
 from PySide6.QtCore import QRectF, QRegularExpression, Qt, QTimer
 from PySide6.QtGui import QColor, QFontMetricsF, QPainter, QRegularExpressionValidator
-from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QFileDialog, QGridLayout, QGroupBox, QHBoxLayout,
+from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QGridLayout, QGroupBox, QHBoxLayout,
                                QInputDialog, QLabel, QLineEdit, QListWidget, QListWidgetItem, QMenu, QMessageBox,
                                QPlainTextEdit, QPushButton, QScrollArea, QSpinBox, QToolButton, QVBoxLayout, QWidget)
 
@@ -114,7 +114,6 @@ class NmOrderDialog(QDialog):
         self.pmenu = QMenu(self)
         self.pmenu.addAction("Štampaj uputnicu…", lambda: print_order(self, self.order, self.names))
         self.pmenu.addAction("Štampaj nalepnicu za razmaze…", lambda: print_label(self, self.order))
-        self.pmenu.addAction("Sačuvaj uputnicu kao PDF…", lambda: save_order_pdf(self, self.order, self.names))
         self.print_btn = QToolButton(text="Štampa ▾")
         self.print_btn.setMenu(self.pmenu)
         self.print_btn.setPopupMode(QToolButton.InstantPopup)
@@ -347,45 +346,6 @@ def print_label(parent, order: dict) -> bool:
     finally:
         p.end()
     return True
-
-
-def order_pdf(order: dict, names: dict | None = None) -> bytes:
-    """The order as an A4 PDF (the sticker is not in it)."""
-    import os
-    import tempfile
-    from PySide6.QtPrintSupport import QPrinter
-    fd, path = tempfile.mkstemp(prefix="brpis-nm-", suffix=".pdf")
-    os.close(fd)
-    try:
-        printer = _printer()
-        printer.setOutputFormat(QPrinter.PdfFormat)
-        printer.setOutputFileName(path)
-        p = QPainter(printer)
-        try:
-            paint_order(p, _dpmm(printer), order, names)
-        finally:
-            p.end()
-        with open(path, "rb") as f:
-            return f.read()
-    finally:
-        try:
-            os.remove(path)
-        except OSError:
-            pass
-
-
-def save_order_pdf(parent, order: dict, names: dict | None = None) -> None:
-    if not order.get("id"):
-        return
-    name = f"Uputnica {order.get('number', '').replace('/', '-')}.pdf"
-    path, _ = QFileDialog.getSaveFileName(parent, "Sačuvaj uputnicu kao PDF", name, "PDF (*.pdf)")
-    if not path:
-        return
-    try:
-        with open(path, "wb") as f:
-            f.write(order_pdf(order, names))
-    except Exception as e:  # noqa: BLE001 - say what went wrong with the file
-        QMessageBox.warning(parent, "PDF", f"PDF nije sačuvan: {e}")
 
 
 # ---------------------------------------------------------------------------------------------- the reception

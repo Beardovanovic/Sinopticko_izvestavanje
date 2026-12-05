@@ -247,7 +247,6 @@ class MainWindow(QMainWindow):
         self.a_delete = act("Obriši slučaj", self.delete_case)
         self.a_labels = act("Nalepnice", lambda: open_label_dialog(self, self.f_case.text().strip()))  # v0.37
         pmenu = QMenu(self)                                       # v0.42: case code (QR + bar code) on paper
-        pmenu.addAction("Štampaj makroskopski opis…", lambda: casecode_ui.print_gross_dialog(self))
         self.a_slip = pmenu.addAction("Štampaj kod slučaja…", lambda: casecode_ui.print_slip_dialog(self))
         self.a_tag = pmenu.addAction("Štampaj oznaku za fotografiju…",           # v0.63: beside the specimen
                                      lambda: casecode_ui.print_photo_tag_dialog(self))
@@ -976,10 +975,9 @@ class MainWindow(QMainWindow):
             self.duty_counter.refresh()
         if not self.grossing:
             self.slide_box.setVisible(self.shows("slides"))
-        self.print_btn.setToolTip(
-            "Makroskopski opis sa kodom slučaja za papir koji ide uz preparate, ili samo kod slučaja"
-            if self.shows("case_code") else
-            "Makroskopski opis za papir koji ide uz preparate (kod slučaja štampa laboratorijski tehničar)")
+        # 5 Dec 2026: the printed grossing sheet was removed; „Štampa ▾” is hidden when none of its entries is shown
+        self.print_btn.setToolTip("Kod slučaja (bar kod ili QR) i oznaka za fotografiju")
+        self.a_print.setVisible(self.shows("print") and any(a.isVisible() for a in self.print_btn.menu().actions()))
         if self.grossing:
             self._apply_grossing_mode()
         # „Laboratorija”: a menu when there is more than „Narudžbenice…” to choose from, else a plain button

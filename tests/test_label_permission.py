@@ -91,14 +91,14 @@ def test_dialogs_refuse_other_levels(window, protocols, tmp_path, monkeypatch, r
     assert not printed and "laboratorijski tehničar" in w.warned[-1]
     assert UL.open_label_dialog(w, "1234/26") is None            # the user comes from the parent window
     assert UL.open_label_dialog(None, "1234/26", user=users[role]) is None
-    # the dialog itself refuses printing and saving the PDF for such a user
+    # the dialog itself refuses printing for such a user
     from PySide6.QtCore import QSettings
     d = UL.LabelDialog(None, "1234/26", cassettes=["1"], settings=QSettings(str(tmp_path / "d.ini"),
                        QSettings.IniFormat), user=users[role])
-    d.driver.setCurrentIndex(d.driver.findData("pdf"))
-    d.path.setText(str(tmp_path / "x.pdf"))
+    d.driver.setCurrentIndex(d.driver.findData("zpl_file"))
+    d.path.setText(str(tmp_path / "x.zpl"))
     d.print_labels()
-    assert not (tmp_path / "x.pdf").exists() and "laboratorijski tehničar" in d.status.text()
+    assert not (tmp_path / "x.zpl").exists() and "laboratorijski tehničar" in d.status.text()
     d.close()
 
 
@@ -128,41 +128,20 @@ def test_allowed_levels_print(window, protocols, tmp_path, monkeypatch, role):
     assert d is not None and d.user is users[role]
     from PySide6.QtCore import QSettings
     d.settings = QSettings(str(tmp_path / "d.ini"), QSettings.IniFormat)
-    d.driver.setCurrentIndex(d.driver.findData("pdf"))
-    d.path.setText(str(tmp_path / "ok.pdf"))
+    d.driver.setCurrentIndex(d.driver.findData("zpl_file"))
+    d.path.setText(str(tmp_path / "ok.zpl"))
     d.print_labels()
-    assert (tmp_path / "ok.pdf").exists()
+    assert (tmp_path / "ok.zpl").exists()
     d.close()
 
 
-@pytest.mark.parametrize("role,with_code", [("pathologist", False), ("technician", True),   # resident: v0.46.1 no print
-                                            ("admin", True)])
-def test_gross_sheet_carries_the_code_only_for_technician_and_admin(window, protocols, tmp_path, monkeypatch,
-                                                                    role, with_code):
-    from sinoptik.ui import casecode as U
+@pytest.mark.parametrize("role,shown", [("pathologist", False), ("technician", True), ("admin", True)])
+def test_print_button_only_where_it_has_entries(window, protocols, tmp_path, role, shown):
+    """5 Dec 2026: the printed grossing sheet was removed; „Štampa ▾” keeps only the case code and the photo tag
+    (technician and administrator), so for the others it is hidden instead of opening an empty menu."""
     db = CaseDB(tmp_path / "g.db", protocols)
     w = window(db, _users(db)[role])
-    w.f_case.setText("1234/26")
-    got = []
-    monkeypatch.setattr(U, "_printer", lambda *a: object())
-    monkeypatch.setattr(U, "print_gross", lambda *a, **k: got.append(k.get("with_code", True)) or 1)
-    U.print_gross_dialog(w)
-    assert got == [with_code]
-
-
-def test_gross_sheet_without_code_paints_no_code(qapp, tmp_path, monkeypatch):
-    from PySide6.QtGui import QPageSize, QPdfWriter
-    from sinoptik.ui import casecode as U
-    painted = []
-    real = U.paint_at_cell
-    monkeypatch.setattr(U, "paint_at_cell", lambda *a, **k: painted.append(1) or real(*a, **k))
-
-    def writer(name):
-        wr = QPdfWriter(str(tmp_path / name))
-        wr.setPageSize(QPageSize(QPageSize.A4))
-        wr.setResolution(300)
-        return wr
-    assert U.print_gross(writer("c.pdf"), "1234/26", [("Broj slučaja", "1234/26")], "Opis") == 1
-    assert painted == [1]
-    assert U.print_gross(writer("n.pdf"), "1234/26", [("Broj slučaja", "1234/26")], "Opis", with_code=False) == 1
-    assert painted == [1] and (tmp_path / "n.pdf").read_bytes().startswith(b"%PDF")
+    texts = [a.text() for a in w.print_btn.menu().actions()]
+    assert not any("akroskopski" in t for t in texts)
+    assert w.a_print.isVisible() is shown
+    assert any(a.isVisible() for a in w.print_btn.menu().actions()) is shown
