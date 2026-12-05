@@ -1,0 +1,475 @@
+{
+ "id": "cy_pancreatobiliary",
+ "title": "Pankreas i žučni putevi – citologija (SZO 2022)",
+ "report_title": "Citološki nalaz: pankreas i žučni putevi (SZO 2022)",
+ "source": "WHO Reporting System for Pancreaticobiliary Cytopathology, 1. izdanje (2022)",
+ "version": "1.0.0",
+ "staging": "",
+ "summary": null,
+ "category": "Citologija",
+ "kind": "Citologija",
+ "notes": {
+  "A": {
+   "title": "Adekvatnost (SZO 2022)",
+   "text": "- Minimalni broj ćelija ne postoji; uzorak se tumači uz imidžing i analizu cistične tečnosti.\n- Nedijagnostički su npr. samo krv, samo gastrointestinalna kontaminacija, samo normalan pankreas kada je ciljana masa, acelularna solidna lezija ili acelularna nemucinozna cista.\n- Kod četkanja žučnih puteva uzeti u obzir stent, kamen ili primarni sklerozirajući holangitis."
+  },
+  "B": {
+   "title": "Kategorije, rizik maligniteta i preporuke (SZO 2022)",
+   "text": "| Kategorija | Rizik maligniteta | Uobičajen postupak |\n|---|---|---|\n| Nedijagnostički | 5–25 % | ponovno uzorkovanje uz korelaciju sa imidžingom |\n| Benigno | 0–15 % | praćenje prema kliničkom nalazu i imidžingu |\n| Atipično | 0–14 % (četkanje 25–77 %) | ponovno uzorkovanje ili dalja obrada |\n| PaN-low | 5–20 % | praćenje prema smernicama za cistične lezije |\n| PaN-high | 60–95 % | razmotriti hiruršku resekciju |\n| Suspektno na malignitet | 80–100 % | potvrda ili lečenje prema multidisciplinarnoj odluci |\n| Maligno | 97–100 % | lečenje; tipizacija i dodatne analize |\n"
+  }
+ },
+ "code_rules": [
+  {
+   "if": {
+    "item": "procedure",
+    "in": [
+     "bile_brush"
+    ]
+   },
+   "icd10": {
+    "C25.9": "C24.0",
+    "D13.6": "D13.5",
+    "D01.7": "D01.5"
+   }
+  }
+ ],
+ "sections": [
+  {
+   "id": "clinical",
+   "title": "Klinički podaci",
+   "items": [
+    {
+     "id": "clinical_data",
+     "label": "Klinički podaci i uputna dijagnoza",
+     "type": "text"
+    },
+    {
+     "id": "imaging_finding",
+     "label": "Nalaz imidžinga",
+     "type": "text",
+     "hint": "npr. EUS: cistična lezija 32 mm u telu pankreasa, komunikacija sa kanalom"
+    }
+   ]
+  },
+  {
+   "id": "specimen",
+   "title": "Preparat",
+   "items": [
+    {
+     "id": "procedure",
+     "label": "Vrsta uzorka",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "eus_solid",
+       "label": "EUS-FNA solidne lezije"
+      },
+      {
+       "id": "eus_cyst",
+       "label": "EUS-FNA cistične lezije"
+      },
+      {
+       "id": "bile_brush",
+       "label": "Četkanje žučnih puteva (ERCP)"
+      },
+      {
+       "id": "eus_fnb",
+       "label": "EUS-FNB"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "specimen_site",
+     "label": "Lokalizacija",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "head",
+       "label": "Glava pankreasa"
+      },
+      {
+       "id": "body",
+       "label": "Telo pankreasa"
+      },
+      {
+       "id": "tail",
+       "label": "Rep pankreasa"
+      },
+      {
+       "id": "bile_duct",
+       "label": "Žučni vod (navesti)",
+       "input": "text"
+      },
+      {
+       "id": "ampulla",
+       "label": "Ampula"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "lesion_size",
+     "label": "Najveća dimenzija promene",
+     "type": "number",
+     "unit": "mm"
+    },
+    {
+     "id": "passes",
+     "label": "Broj prolaza (punkcija)",
+     "type": "number"
+    },
+    {
+     "id": "smears",
+     "label": "Broj razmaza (pločica)",
+     "type": "number"
+    },
+    {
+     "id": "preparations",
+     "label": "Preparati",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "conventional",
+       "label": "Konvencionalni razmaz"
+      },
+      {
+       "id": "lbc",
+       "label": "Tečna citologija (LBC)"
+      },
+      {
+       "id": "cytospin",
+       "label": "Citospin"
+      },
+      {
+       "id": "cell_block",
+       "label": "Ćelijski blok"
+      },
+      {
+       "id": "needle_rinse",
+       "label": "Ispirak igle"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "rose",
+     "label": "Brza procena na licu mesta (ROSE)",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "yes",
+       "label": "Da"
+      },
+      {
+       "id": "no",
+       "label": "Ne"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "adequacy_sec",
+   "title": "Adekvatnost uzorka",
+   "items": [
+    {
+     "id": "adequacy",
+     "label": "Adekvatnost uzorka",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "adequate",
+       "label": "Adekvatan"
+      },
+      {
+       "id": "limited",
+       "label": "Adekvatan, ograničen (navesti razlog)",
+       "input": "text"
+      },
+      {
+       "id": "inadequate",
+       "label": "Neadekvatan (navesti razlog)",
+       "input": "text"
+      }
+     ],
+     "hint": "neadekvatan uzorak se razvrstava u kategoriju „Nedijagnostički”",
+     "note": "A"
+    }
+   ]
+  },
+  {
+   "id": "diagnosis",
+   "title": "Dijagnostička kategorija (SZO 2022)",
+   "items": [
+    {
+     "id": "category",
+     "label": "Dijagnostička kategorija",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "nd",
+       "label": "Nedijagnostički (insuficijentan / neadekvatan)"
+      },
+      {
+       "id": "benign",
+       "label": "Benigno (negativno na malignitet)"
+      },
+      {
+       "id": "atypical",
+       "label": "Atipično",
+       "icd10": "R85.6"
+      },
+      {
+       "id": "pan_low",
+       "label": "Pankreatobilijarna neoplazma, niskog rizika / gradusa (PaN-low)",
+       "icd10": "D13.6"
+      },
+      {
+       "id": "pan_high",
+       "label": "Pankreatobilijarna neoplazma, visokog rizika / gradusa (PaN-high)",
+       "icd10": "D01.7"
+      },
+      {
+       "id": "suspicious",
+       "label": "Suspektno na malignitet",
+       "icd10": "R85.6"
+      },
+      {
+       "id": "malignant",
+       "label": "Maligno"
+      }
+     ],
+     "note": "B"
+    },
+    {
+     "id": "sub_benign",
+     "label": "Nalaz",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "pancreatitis",
+       "label": "Pankreatitis (uklj. autoimuni)",
+       "icd10": "K86.1"
+      },
+      {
+       "id": "pseudocyst",
+       "label": "Pseudocista",
+       "icd10": "K86.3"
+      },
+      {
+       "id": "serous",
+       "label": "Serozni cistadenom",
+       "icd10": "D13.6"
+      },
+      {
+       "id": "lymphoepithelial",
+       "label": "Limfoepitelna cista"
+      },
+      {
+       "id": "splenule",
+       "label": "Akcesorna slezina"
+      },
+      {
+       "id": "normal",
+       "label": "Normalan pankreas"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "input": "text"
+      }
+     ],
+     "show_if": {
+      "item": "category",
+      "in": [
+       "benign"
+      ]
+     }
+    },
+    {
+     "id": "sub_pan",
+     "label": "Vrsta neoplazme",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "ipmn",
+       "label": "Intraduktalna papilarna mucinozna neoplazma (IPMN)"
+      },
+      {
+       "id": "mcn",
+       "label": "Mucinozna cistična neoplazma (MCN)"
+      },
+      {
+       "id": "mucinous_nos",
+       "label": "Neoplastična mucinozna cista, bez dalje specifikacije"
+      },
+      {
+       "id": "panin_bilin",
+       "label": "PanIN / BilIN"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "input": "text"
+      }
+     ],
+     "show_if": {
+      "item": "category",
+      "in": [
+       "pan_low",
+       "pan_high"
+      ]
+     }
+    },
+    {
+     "id": "sub_malignant",
+     "label": "Vrsta malignog tumora",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "pdac",
+       "label": "Duktalni adenokarcinom",
+       "icd10": "C25.9"
+      },
+      {
+       "id": "cholangio",
+       "label": "Holangiokarcinom",
+       "icd10": "C24.0"
+      },
+      {
+       "id": "acinar",
+       "label": "Karcinom acinusnih ćelija",
+       "icd10": "C25.9"
+      },
+      {
+       "id": "pannet",
+       "label": "Neuroendokrini tumor pankreasa (navesti gradus)",
+       "input": "text",
+       "icd10": "C25.4"
+      },
+      {
+       "id": "nec",
+       "label": "Neuroendokrini karcinom",
+       "icd10": "C25.4"
+      },
+      {
+       "id": "spn",
+       "label": "Solidna pseudopapilarna neoplazma",
+       "icd10": "C25.9"
+      },
+      {
+       "id": "lymphoma",
+       "label": "Limfom"
+      },
+      {
+       "id": "metastatic",
+       "label": "Metastatski tumor (navesti)",
+       "input": "text",
+       "icd10": "C78.8"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "input": "text"
+      }
+     ],
+     "show_if": {
+      "item": "category",
+      "in": [
+       "malignant"
+      ]
+     }
+    },
+    {
+     "id": "micro_description",
+     "label": "Mikroskopski opis",
+     "type": "text"
+    }
+   ]
+  },
+  {
+   "id": "ancillary_sec",
+   "title": "Dodatne analize",
+   "items": [
+    {
+     "id": "ancillary",
+     "label": "Dodatne analize",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "cea",
+       "label": "CEA u cističnoj tečnosti (navesti)",
+       "input": "text"
+      },
+      {
+       "id": "amylase",
+       "label": "Amilaza u cističnoj tečnosti (navesti)",
+       "input": "text"
+      },
+      {
+       "id": "icc",
+       "label": "Imunocitohemija (navesti)",
+       "input": "text"
+      },
+      {
+       "id": "kras_gnas",
+       "label": "KRAS / GNAS i drugo molekularno (navesti)",
+       "input": "text"
+      },
+      {
+       "id": "not_done",
+       "label": "Nisu rađene"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rom_sec",
+   "title": "Rizik maligniteta i preporuka",
+   "items": [
+    {
+     "id": "rom_note",
+     "label": "Rizik maligniteta i preporuka",
+     "type": "text",
+     "suggest": "cyto_rom",
+     "hint": "predlog prema dijagnostičkoj kategoriji; može se izmeniti ili isključiti iz izveštaja"
+    }
+   ]
+  },
+  {
+   "id": "comment_sec",
+   "title": "Komentar",
+   "items": [
+    {
+     "id": "comment",
+     "label": "Komentar",
+     "type": "text"
+    }
+   ]
+  }
+ ]
+}
