@@ -341,12 +341,20 @@ def test_a_child_gets_the_paediatric_note_and_lines(db, made):
     card.rec_boxes[0].setChecked(True)
     w._changed()
     assert T.PAED_LINES["P1"] in w.text.toPlainText() and T.PAED_NOTE in w.text.toPlainText()
-    p8 = card.rec_boxes[list(T.PAED_LINES).index("P8")]                 # Betezda III/IV: both suggestions, one under
-    assert p8.label.text().splitlines()[1:] == ["– " + T.PAED_P8_ETA, "– " + T.PAED_P8_ATA]      # the other
-    p8.setChecked(True)
+    keys = list(T.PAED_LINES)                                            # Betezda III/IV: ETA and ATA, one or both
+    eta, ata = card.rec_boxes[keys.index("P8a")], card.rec_boxes[keys.index("P8b")]
+    assert not eta.isChecked() and not ata.isChecked()
+    ata.setChecked(True)
     w._changed()
     shown = w.text.toPlainText()
-    assert T.PAED_P8_ETA in shown and T.PAED_P8_ATA in shown
+    assert T.PAED_LINES["P8b"] in shown and T.PAED_P8_ETA not in shown
+    eta = card.rec_boxes[keys.index("P8a")]                               # the list is rebuilt after a tick
+    assert not eta.isChecked() and card.rec_boxes[keys.index("P8b")].isChecked()
+    eta.setChecked(True)
+    w._changed()
+    shown = w.text.toPlainText()
+    assert "– " + T.PAED_P8_ETA in shown and "– " + T.PAED_P8_ATA in shown
+    assert shown.index(T.PAED_P8_ETA) < shown.index(T.PAED_P8_ATA)
     # the long paediatric sentences wrap: a recommendation line never makes the form wider
     assert all(b.parentWidget().minimumSizeHint().width() < 120 for b in card.rec_boxes)
     w.form.rows["age_years"].set_value("0")                               # an infant: 0 is a valid age

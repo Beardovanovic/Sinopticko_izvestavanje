@@ -12,7 +12,7 @@ from PySide6.QtWidgets import (
 )
 
 from . import theme
-from .. import gross
+from .. import cyto_link, gross
 from ..engine import CHOICE, EXCLUDED_KEY, MULTI, NUMBER, TEXT, Item, Protocol
 
 DICTATION_ITEMS = ("gross_description",)   # polja sa diktiranjem (Makroskopski opis)
@@ -501,9 +501,60 @@ class ProtocolForm(QScrollArea):
         self.inner_lay = lay
         self.extras: list[QWidget] = []              # v0.49: sections of the case (Imunohistohemija)
         self.setWidget(inner)
+        self.case_lookup = self._window_cases        # serous fluid cytology of the same patient (cyto_link)
+        for it in protocol.items():
+            if cyto_link.is_target(protocol.id, it.id):
+                self._add_cytology_link(self.widgets[it.id])
         for w in self.widgets.values():
             w.load()
         self.refresh()
+
+    # ------------------------------------------------ serous fluid cytology -> CAP gyn fluid field
+    def _add_cytology_link(self, w: "ItemWidget") -> None:
+        row = QWidget()
+        rl = QHBoxLayout(row)
+        rl.setContentsMargins(14, 2, 0, 0)
+        btn = QToolButton(text="Preuzmi iz citologije")
+        btn.setObjectName("cytologyLink")
+        btn.setToolTip("Predlog odgovora iz citološkog nalaza serozne tečnosti (peritonealna tečnost ili ispirak) "
+                       "istog pacijenta; primenjuje se tek kada ga prihvatite")
+        btn.clicked.connect(self.take_cytology)
+        self.cyto_status = QLabel()
+        self.cyto_status.setObjectName("hint")
+        self.cyto_status.setWordWrap(True)
+        rl.addWidget(btn)
+        rl.addWidget(self.cyto_status, 1)
+        w.layout().insertWidget(w.layout().indexOf(w.sugg), row)
+        self.cyto_button = btn
+
+    def _window_cases(self) -> list[dict]:
+        """Other cases of the patient of the open case, newest first, with their answers. Read from the main
+        window (db, patient ID field, open case, user); an empty list when the form is shown elsewhere."""
+        win = self.window()
+        db, f_pid = getattr(win, "db", None), getattr(win, "f_pid", None)
+        pid = f_pid.text().strip() if f_pid is not None else ""
+        if db is None or not pid:
+            return []
+        rows = db.patient_cases(pid, getattr(win, "case_id", None), user=getattr(win, "user", None))
+        out = []
+        for r in rows:
+            if r.get("protocol_id") == cyto_link.SEROUS:
+                full = db.get(r["id"]) or {}
+                out.append({**r, "answers": full.get("answers") or {}})
+        return out
+
+    def take_cytology(self) -> bool:
+        """Stores the patient's newest peritoneal serous fluid cytology under cyto_link.FLUID_KEY, so that the
+        fluid field shows it as a suggestion. Nothing is answered here."""
+        case = cyto_link.peritoneal_case(self.case_lookup())
+        if not case:
+            self.cyto_status.setText("Nema citološkog nalaza peritonealne tečnosti ili ispirka za ovog pacijenta.")
+            return False
+        self.answers[cyto_link.FLUID_KEY] = cyto_link.record(case)
+        self.cyto_status.setText(f"Preuzet citološki nalaz {case.get('case_number') or ''}; "
+                                 "predlog je ispod polja.")
+        self._changed()
+        return True
 
     def _changed(self):
         self.refresh()

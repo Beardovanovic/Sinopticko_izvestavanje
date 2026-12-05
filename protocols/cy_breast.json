@@ -1,0 +1,416 @@
+{
+ "id": "cy_breast",
+ "title": "Dojka – citologija (Jokohama sistem 2020)",
+ "report_title": "Citološki nalaz: dojka (Jokohama sistem 2020)",
+ "source": "The International Academy of Cytology Yokohama System for Reporting Breast Fine Needle Aspiration Biopsy Cytopathology (2020)",
+ "version": "1.0.0",
+ "staging": "",
+ "summary": null,
+ "category": "Citologija",
+ "kind": "Citologija",
+ "notes": {
+  "A": {
+   "title": "Adekvatnost i trostruki test",
+   "text": "- Nalaz se tumači zajedno sa kliničkim nalazom i imidžingom (trostruki test).\n- Uzorak sa atipičnim ili sumnjivim ćelijama se ne proglašava nedijagnostičkim."
+  },
+  "B": {
+   "title": "Kategorije, rizik maligniteta i preporuke (Jokohama sistem)",
+   "text": "| Kategorija | Rizik maligniteta | Uobičajen postupak |\n|---|---|---|\n| Nedijagnostički | 10–28 % | korelacija; ponovna punkcija ili iglena (core) biopsija |\n| Benigno | 1–3 % | kod benignog trostrukog testa redovno praćenje |\n| Atipično | približno 17–23 % | iglena (core) biopsija, ponovna punkcija ili kratkoročno praćenje |\n| Suspektno na malignitet | približno 79–92 % | obavezna histološka potvrda (core biopsija) |\n| Maligno | 99–100 % | core biopsija za potvrdu i biomarkere pre lečenja |\n\nRasponi su iz meta-analiza posle objavljivanja sistema."
+  }
+ },
+ "code_rules": [],
+ "sections": [
+  {
+   "id": "clinical",
+   "title": "Klinički podaci",
+   "items": [
+    {
+     "id": "clinical_data",
+     "label": "Klinički podaci i uputna dijagnoza",
+     "type": "text"
+    },
+    {
+     "id": "imaging_finding",
+     "label": "Nalaz imidžinga (BI-RADS)",
+     "type": "text",
+     "hint": "npr. ultrazvuk BI-RADS 4b, 14 mm"
+    }
+   ]
+  },
+  {
+   "id": "specimen",
+   "title": "Preparat",
+   "items": [
+    {
+     "id": "procedure",
+     "label": "Vrsta uzorka",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "fna_us",
+       "label": "Aspiracija tankom iglom pod kontrolom ultrazvuka"
+      },
+      {
+       "id": "fna_palp",
+       "label": "Aspiracija tankom iglom, palpatorno"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "specimen_site",
+     "label": "Strana",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "right",
+       "label": "Desna dojka"
+      },
+      {
+       "id": "left",
+       "label": "Leva dojka"
+      },
+      {
+       "id": "axilla_right",
+       "label": "Aksila, desno"
+      },
+      {
+       "id": "axilla_left",
+       "label": "Aksila, levo"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "lesion_size",
+     "label": "Najveća dimenzija promene",
+     "type": "number",
+     "unit": "mm"
+    },
+    {
+     "id": "clock",
+     "label": "Kvadrant / pozicija (sati) i udaljenost od bradavice",
+     "type": "text",
+     "hint": "npr. 10 h, 30 mm od bradavice"
+    },
+    {
+     "id": "passes",
+     "label": "Broj prolaza (punkcija)",
+     "type": "number"
+    },
+    {
+     "id": "smears",
+     "label": "Broj razmaza (pločica)",
+     "type": "number"
+    },
+    {
+     "id": "preparations",
+     "label": "Preparati",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "conventional",
+       "label": "Konvencionalni razmaz"
+      },
+      {
+       "id": "lbc",
+       "label": "Tečna citologija (LBC)"
+      },
+      {
+       "id": "cytospin",
+       "label": "Citospin"
+      },
+      {
+       "id": "cell_block",
+       "label": "Ćelijski blok"
+      },
+      {
+       "id": "needle_rinse",
+       "label": "Ispirak igle"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "rose",
+     "label": "Brza procena na licu mesta (ROSE)",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "yes",
+       "label": "Da"
+      },
+      {
+       "id": "no",
+       "label": "Ne"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "adequacy_sec",
+   "title": "Adekvatnost uzorka",
+   "items": [
+    {
+     "id": "adequacy",
+     "label": "Adekvatnost uzorka",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "adequate",
+       "label": "Adekvatan"
+      },
+      {
+       "id": "limited",
+       "label": "Adekvatan, ograničen (navesti razlog)",
+       "input": "text"
+      },
+      {
+       "id": "inadequate",
+       "label": "Neadekvatan (navesti razlog)",
+       "input": "text"
+      }
+     ],
+     "hint": "neadekvatan uzorak se razvrstava u kategoriju „Nedijagnostički”",
+     "note": "A"
+    }
+   ]
+  },
+  {
+   "id": "diagnosis",
+   "title": "Dijagnostička kategorija (Jokohama sistem)",
+   "items": [
+    {
+     "id": "category",
+     "label": "Dijagnostička kategorija",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "insufficient",
+       "label": "Nedijagnostički (insuficijentan / neadekvatan)"
+      },
+      {
+       "id": "benign",
+       "label": "Benigno"
+      },
+      {
+       "id": "atypical",
+       "label": "Atipično",
+       "icd10": "R89.6"
+      },
+      {
+       "id": "suspicious",
+       "label": "Suspektno na malignitet",
+       "icd10": "R89.6"
+      },
+      {
+       "id": "malignant",
+       "label": "Maligno"
+      }
+     ],
+     "note": "B"
+    },
+    {
+     "id": "sub_benign",
+     "label": "Nalaz",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "fibroadenoma",
+       "label": "Fibroadenom",
+       "icd10": "D24"
+      },
+      {
+       "id": "fibrocystic",
+       "label": "Fibrocistične promene",
+       "icd10": "N60.1"
+      },
+      {
+       "id": "cyst",
+       "label": "Cista",
+       "icd10": "N60.0"
+      },
+      {
+       "id": "fat_necrosis",
+       "label": "Masna nekroza",
+       "icd10": "N64.1"
+      },
+      {
+       "id": "mastitis",
+       "label": "Mastitis / apsces",
+       "icd10": "N61"
+      },
+      {
+       "id": "lymph_node",
+       "label": "Reaktivni limfni čvor"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "input": "text"
+      }
+     ],
+     "show_if": {
+      "item": "category",
+      "in": [
+       "benign"
+      ]
+     }
+    },
+    {
+     "id": "sub_atypical",
+     "label": "Atipija",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "proliferative",
+       "label": "Proliferativna epitelna lezija sa atipijom"
+      },
+      {
+       "id": "papillary",
+       "label": "Papilarna lezija"
+      },
+      {
+       "id": "fibroepithelial",
+       "label": "Fibroepitelna lezija (fibroadenom ili filodes)"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "input": "text"
+      }
+     ],
+     "show_if": {
+      "item": "category",
+      "in": [
+       "atypical"
+      ]
+     }
+    },
+    {
+     "id": "sub_malignant",
+     "label": "Vrsta malignog tumora",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "nst",
+       "label": "Invazivni karcinom, nespecijalni tip",
+       "icd10": "C50.9"
+      },
+      {
+       "id": "lobular",
+       "label": "Lobularni karcinom",
+       "icd10": "C50.9"
+      },
+      {
+       "id": "mucinous",
+       "label": "Mucinozni karcinom",
+       "icd10": "C50.9"
+      },
+      {
+       "id": "metastatic",
+       "label": "Metastatski tumor (navesti)",
+       "input": "text",
+       "icd10": "C79.8"
+      },
+      {
+       "id": "lymphoma",
+       "label": "Limfom (navesti)",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "input": "text"
+      }
+     ],
+     "show_if": {
+      "item": "category",
+      "in": [
+       "malignant"
+      ]
+     }
+    },
+    {
+     "id": "micro_description",
+     "label": "Mikroskopski opis",
+     "type": "text"
+    }
+   ]
+  },
+  {
+   "id": "ancillary_sec",
+   "title": "Dodatne analize",
+   "items": [
+    {
+     "id": "ancillary",
+     "label": "Dodatne analize",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "icc",
+       "label": "Imunocitohemija (navesti)",
+       "input": "text"
+      },
+      {
+       "id": "receptors",
+       "label": "ER / PR / HER2 na ćelijskom bloku (navesti)",
+       "input": "text"
+      },
+      {
+       "id": "not_done",
+       "label": "Nisu rađene"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rom_sec",
+   "title": "Rizik maligniteta i preporuka",
+   "items": [
+    {
+     "id": "rom_note",
+     "label": "Rizik maligniteta i preporuka",
+     "type": "text",
+     "suggest": "cyto_rom",
+     "hint": "predlog prema dijagnostičkoj kategoriji; može se izmeniti ili isključiti iz izveštaja"
+    }
+   ]
+  },
+  {
+   "id": "comment_sec",
+   "title": "Komentar",
+   "items": [
+    {
+     "id": "comment",
+     "label": "Komentar",
+     "type": "text"
+    }
+   ]
+  }
+ ]
+}
