@@ -122,7 +122,7 @@ def test_modules_are_whole_printer_dots():
             assert abs(mm * dpmm - round(mm * dpmm)) < 0.01
 
 
-def test_slips_and_gross_sheet_pages(qapp, tmp_path):
+def test_slip_pages(qapp, tmp_path):
     from PySide6.QtGui import QPageSize, QPdfWriter
     from sinoptik.ui import casecode as U
 
@@ -138,20 +138,8 @@ def test_slips_and_gross_sheet_pages(qapp, tmp_path):
         assert U.print_slips(writer("1.pdf"), "1234/26", 1, (3, 4), kind) == 1
         assert U.print_slips(writer("n.pdf"), "1234/26", cols * rows, None, kind) == 1
         assert U.print_slips(writer("m.pdf"), "1234/26", cols * rows + 1, None, kind) == 2
-    assert U.print_gross(writer("g.pdf"), "110-114/26", [("Broj slučaja", "110-114/26")], "Opis: kratak") == 1
-    long = "\n".join(f"Red {i}: preparat dužine 12 cm sa tumorom" for i in range(200))
-    assert U.print_gross(writer("l.pdf"), "1234/26", [], long) >= 3
-    assert (tmp_path / "g.pdf").read_bytes().startswith(b"%PDF")
-
-
-def test_gross_lines(qapp):
-    from sinoptik import gross
-    from sinoptik.engine import load_all
-    p = load_all(ROOT / "protocols")["stomach"]
-    lines = gross.gross_lines(p, {"gross_dimensions": "25 × 6 × 4", "gross_description": "ulcerozni tumor"})
-    assert lines[0] == "MAKROSKOPSKI OPIS"
-    assert any("ulcerozni tumor" in ln for ln in lines) and any("25 × 6 × 4" in ln for ln in lines)
-    assert gross.gross_lines(p, {}) == []
+    # the printed grossing sheet was removed (Bojan, 5 Dec 2026)
+    assert not hasattr(U, "print_gross") and not hasattr(U, "print_gross_dialog")
 
 
 # ---------------------------------------------------------------- scan detection (no Qt)
@@ -436,37 +424,6 @@ def test_code_lands_on_its_cell(qapp):
     assert abs(tl.x / dpmm - (30 + q)) < 1.5 and abs(tl.y / dpmm - (200 + q)) < 1.5
     b = res["Code128"].position.top_left
     assert abs(b.x / dpmm - (120 + 10 * C.BAR_MODULE_MM)) < 1.5 and 50 - 0.5 < b.y / dpmm < 50 + C.BAR_HEIGHT_MM
-
-
-def test_text_flows_around_the_code(qapp, tmp_path):
-    from PySide6.QtCore import QRectF
-    from PySide6.QtGui import QFont, QPageSize, QPdfWriter
-    from sinoptik.ui import casecode as U
-    w = QPdfWriter(str(tmp_path / "f.pdf"))
-    w.setPageSize(QPageSize(QPageSize.A4))
-    w.setResolution(300)
-    d = 300 / 25.4
-    font = QFont("Arial")
-    font.setPixelSize(round(3.9 * d))
-    paras = [(" ".join(["preparat dužine 12 cm sa ulceroznim tumorom"] * 6), font) for _ in range(120)]
-    body = U.body_rect(d)
-    for cell in [(12, 1), (1, 1), (6, 14), (12, 26), (1, 26)]:
-        x, y, cw, ch = C.code_rect_mm(cell)
-        reserved = QRectF(x * d, y * d, cw * d, ch * d)
-        pad = U.TEXT_PAD_MM * d
-        pages = U.flow_lines(paras, body, reserved.adjusted(-pad, -pad, pad, pad), w)
-        assert len(pages) >= 2
-        for lines in pages:
-            assert lines
-            for _layout, line in lines:
-                r = QRectF(line.position().x(), line.position().y(), line.naturalTextWidth(), line.height())
-                assert not r.intersects(reserved), cell
-                assert body.adjusted(-1, -1, 1, 1).contains(r) or r.width() == 0, cell
-        # nothing is lost: every paragraph's text is laid out
-        n = sum(1 for lines in pages for _ in lines)
-        assert n >= len(paras)
-    long = "\n".join(f"Red {i}: preparat" for i in range(150))
-    assert U.print_gross(w, "1234/26", [("Broj slučaja", "1234/26")], long, (6, 14)) >= 2
 
 
 def test_position_dialog_saves_for_all_computers(qapp, tmp_path):

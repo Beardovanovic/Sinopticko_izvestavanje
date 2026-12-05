@@ -322,18 +322,6 @@ def test_labels_and_case_code_stay_black_on_white_in_the_dark_look(app):
     assert darkest < 20                                             # the code and the text in black
 
 
-def test_the_gross_sheet_prints_in_black_in_the_dark_look(app, tmp_path):
-    from PySide6.QtGui import QPdfWriter
-    from sinoptik.ui import casecode as CC
-    from sinoptik.ui import theme
-    theme.apply(theme.DARK)
-    w = QPdfWriter(str(tmp_path / "g.pdf"))
-    w.setResolution(300)
-    CC.print_gross(w, "123/26", [("Organ", "debelo crevo")], "Tekst makroskopskog opisa.")
-    colours = _pdf_colours(tmp_path / "g.pdf")
-    assert colours and all(max(c) <= 0.05 for c in colours), colours
-
-
 # ---------------------------------------------------------------- workplace looks (Skener: pink)
 @pytest.mark.parametrize("which", ["light", "dark"])
 @pytest.mark.parametrize("name", ["scanner"])

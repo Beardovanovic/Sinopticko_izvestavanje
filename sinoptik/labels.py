@@ -12,13 +12,15 @@ separator, and the letters used do not move between the US and Serbian layouts (
 No patient name, patient ID or admission number is printed (see search-and-privacy in the project notes).
 
 Printers are not known yet, so output goes through small drivers chosen per label kind and per computer:
-    windows   – any printer with a Windows driver (QPrinter, one label = one page of the label's size)
-    pdf       – a PDF file of the same pages (trial runs, or a printer that takes PDF)
+    windows   – any printer with a Windows driver (QPrinter, one label = one page of the label's size); the default
     zpl_raw   – ZPL sent RAW through the Windows spooler (Zebra and compatible label printers)
     zpl_net   – ZPL sent over the network to port 9100
     zpl_file  – ZPL written to a file
     folder    – one text file per job in a folder watched by the printer's own program (cassette printers
                 usually work that way; the exact columns are set once the model is known)
+
+Labels are never saved as PDF (Bojan, 5 Dec 2026): the „PDF datoteka (proba)” driver and „Sačuvaj kao PDF…” were
+removed; a computer whose saved setting was the PDF driver gets the Windows printer driver (load_output).
 """
 from __future__ import annotations
 
@@ -194,7 +196,6 @@ DEFAULT_TEMPLATES = {
 
 DRIVERS = {
     "windows": "Windows štampač (drajver)",
-    "pdf": "PDF datoteka (proba)",
     "zpl_raw": "ZPL na Windows štampač (Zebra i slični)",
     "zpl_net": "ZPL preko mreže (IP, port 9100)",
     "zpl_file": "ZPL datoteka",
@@ -204,15 +205,15 @@ DRIVERS = {
 
 @dataclass
 class Output:
-    driver: str = "pdf"
+    driver: str = "windows"
     printer: str = ""                    # Windows printer name (windows, zpl_raw)
     host: str = ""                       # zpl_net
     port: int = 9100
-    path: str = ""                       # pdf / zpl_file: file; folder: folder
+    path: str = ""                       # zpl_file: file; folder: folder
     template: Template = field(default_factory=lambda: replace(DEFAULT_TEMPLATES[SLIDE]))
 
 
-# ---------------------------------------------------------------- drawing (any QPaintDevice: printer, PDF, image)
+# ---------------------------------------------------------------- drawing (any QPaintDevice: printer, image)
 
 def _fit_font(painter, family: str, bold: bool, text: str, max_w: float, max_h: float):
     from PySide6.QtGui import QFont, QFontMetricsF
@@ -340,20 +341,6 @@ def _page_size(tpl: Template):
     size = QPageSize(QSizeF(tpl.width_mm, tpl.height_mm), QPageSize.Millimeter, "Nalepnica",
                      QPageSize.ExactMatch)
     return QPageLayout(size, QPageLayout.Portrait, QMarginsF(0, 0, 0, 0), QPageLayout.Millimeter)
-
-
-def write_pdf(labels: list[Label], tpl: Template, path: str | Path) -> Path:
-    from PySide6.QtGui import QPdfWriter
-    path = Path(path)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    w = QPdfWriter(str(path))
-    w.setResolution(600)
-    w.setTitle("BRPIS nalepnice")
-    w.setCreator("BRPIS")
-    layout = _page_size(tpl)
-    w.setPageLayout(layout)
-    _paint_pages(w, labels, tpl, w.newPage)
-    return path
 
 
 def print_windows(labels: list[Label], tpl: Template, printer_name: str) -> None:
@@ -499,11 +486,6 @@ def send(labels: list[Label], out: Output) -> str:
     if out.driver == "windows":
         print_windows(labels, tpl, out.printer)
         return f"Poslato {n} nalepnica na štampač {out.printer or '(podrazumevani)'}"
-    if out.driver == "pdf":
-        if not out.path:
-            raise PrintError("Izaberite gde se čuva PDF")
-        p = write_pdf(labels, tpl, out.path)
-        return f"Sačuvano {n} nalepnica u {p}"
     if out.driver in ("zpl_raw", "zpl_net", "zpl_file"):
         data = zpl(labels, tpl).encode("utf-8")
         if out.driver == "zpl_raw":
@@ -540,8 +522,8 @@ def load_output(settings, kind: str) -> Output:
     tpl = Template(val("width_mm", d.width_mm, float), val("height_mm", d.height_mm, float),
                    val("margin_mm", d.margin_mm, float), val("barcode", d.barcode, bool),
                    val("dpi", d.dpi, int), val("rotate", d.rotate, int))
-    drv = val("driver", "pdf", str)
-    return Output(drv if drv in DRIVERS else "pdf", val("printer", "", str), val("host", "", str),
+    drv = val("driver", "windows", str)       # the removed PDF driver (or anything unknown): the Windows printer
+    return Output(drv if drv in DRIVERS else "windows", val("printer", "", str), val("host", "", str),
                   val("port", 9100, int), val("path", "", str), tpl)
 
 

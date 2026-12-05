@@ -147,7 +147,7 @@ def test_send_network():
 def test_send_errors(tmp_path):
     labs = L.cassette_labels("1/26", ["1"])
     with pytest.raises(L.PrintError):
-        L.send([], L.Output("pdf", path=str(tmp_path / "x.pdf")))
+        L.send([], L.Output("windows"))
     with pytest.raises(L.PrintError):
         L.send(labs, L.Output("zpl_net", host=""))
     with pytest.raises(L.PrintError):
@@ -157,9 +157,9 @@ def test_send_errors(tmp_path):
     assert (tmp_path / "a.zpl").read_text("utf-8").startswith("^XA")
 
 
-# ---------------------------------------------------------------- drawing, PDF, OCR of the printed label
+# ---------------------------------------------------------------- drawing, pages, OCR of the printed label
 
-def test_render_and_pdf(app, tmp_path):
+def test_render_and_pages(app, tmp_path):
     labs = L.cassette_labels("10926/26", ["1", "2", "EXT1"])
     img = L.render_image(labs[0], L.DEFAULT_TEMPLATES[L.CASSETTE], 12)
     assert (img.width(), img.height()) == (312, 144)
@@ -167,10 +167,31 @@ def test_render_and_pdf(app, tmp_path):
     dark = sum(1 for x in range(0, img.width(), 3) for y in range(0, img.height(), 3)
                if img.pixelColor(x, y).lightness() < 100)
     assert dark > 50
-    p = L.send(labs, L.Output("pdf", path=str(tmp_path / "n.pdf"), template=L.DEFAULT_TEMPLATES[L.CASSETTE]))
-    data = (tmp_path / "n.pdf").read_bytes()
-    assert data.startswith(b"%PDF") and "Sačuvano 3" in p
+    # one label = one page of the label's size: the pages as the Windows printer gets them (_paint_pages), written
+    # here by the test into a file only to count them (labels are never saved as PDF by the program, 5 Dec 2026)
+    from PySide6.QtGui import QPdfWriter
+    tpl = L.DEFAULT_TEMPLATES[L.CASSETTE]
+    w = QPdfWriter(str(tmp_path / "pages.pdf"))
+    w.setResolution(300)
+    w.setPageLayout(L._page_size(tpl))
+    L._paint_pages(w, labs, tpl, w.newPage)
+    del w
+    data = (tmp_path / "pages.pdf").read_bytes()
     assert data.count(b"/Type /Page") - data.count(b"/Type /Pages") == 3
+
+
+def test_no_pdf_driver_and_old_pdf_setting_falls_back_to_windows(app, tmp_path):
+    from PySide6.QtCore import QSettings
+    assert "pdf" not in L.DRIVERS and L.Output().driver == "windows" and not hasattr(L, "write_pdf")
+    qs = QSettings(str(tmp_path / "old.ini"), QSettings.IniFormat)
+    qs.setValue(f"labels/{L.CASSETTE}/driver", "pdf")                 # a PC set up before 5 Dec 2026
+    qs.setValue(f"labels/{L.CASSETTE}/path", str(tmp_path / "n.pdf"))
+    qs.sync()
+    out = L.load_output(QSettings(str(tmp_path / "old.ini"), QSettings.IniFormat), L.CASSETTE)
+    assert out.driver == "windows" and out.printer == ""
+    with pytest.raises(L.PrintError):
+        L.send(L.cassette_labels("1/26", ["1"]), L.Output("pdf", path=str(tmp_path / "x.pdf")))
+    assert not (tmp_path / "x.pdf").exists()
 
 
 def test_printed_slide_label_reads_like_scanner_labels(app):
@@ -202,11 +223,12 @@ def test_settings_round_trip(app, tmp_path):
     back = L.load_output(QSettings(str(tmp_path / "s.ini"), QSettings.IniFormat), L.CASSETTE)
     assert back == out
     fresh = L.load_output(qs, L.SLIDE)
-    assert fresh.driver == "pdf" and fresh.template == L.DEFAULT_TEMPLATES[L.SLIDE]
+    assert fresh.driver == "windows" and fresh.template == L.DEFAULT_TEMPLATES[L.SLIDE]
 
 
 def test_dialog(app, tmp_path):
     from PySide6.QtCore import QSettings
+    from PySide6.QtWidgets import QPushButton
     from sinoptik.ui.labels import LabelDialog
     qs = QSettings(str(tmp_path / "d.ini"), QSettings.IniFormat)
     d = LabelDialog(None, "10926/26", cassettes=["1-3", "EXT1"], settings=qs)
@@ -222,12 +244,15 @@ def test_dialog(app, tmp_path):
     d.refresh()
     assert [(x.code, x.stain) for x in d.labels()] == [("000001", "HE"), ("000002", "HE"), ("000003", "HE"),
                                                        ("EXT1", "HE")]
-    # PDF kao način štampe: podešavanje se pamti za pločice
-    d.driver.setCurrentIndex(d.driver.findData("pdf"))
-    d.path.setText(str(tmp_path / "pl.pdf"))
+    # no PDF: neither a driver nor a button (Bojan, 5 Dec 2026)
+    assert d.driver.findData("pdf") == -1 and not hasattr(d, "b_pdf")
+    assert not [b for b in d.findChildren(QPushButton) if "PDF" in b.text()]
+    # ZPL u datoteku kao način štampe: podešavanje se pamti za pločice
+    d.driver.setCurrentIndex(d.driver.findData("zpl_file"))
+    d.path.setText(str(tmp_path / "pl.zpl"))
     d.print_labels()
-    assert (tmp_path / "pl.pdf").exists() and "Sačuvano 4" in d.status.text()
-    assert L.load_output(qs, L.SLIDE).path == str(tmp_path / "pl.pdf")
+    assert (tmp_path / "pl.zpl").exists() and "Sačuvano 4" in d.status.text()
+    assert L.load_output(qs, L.SLIDE).path == str(tmp_path / "pl.zpl")
     d.close()
 
     s = LabelDialog(None, "5/26", slides=[L.SlideSpec("000002", "Ki-67", 2, "N1")], settings=qs)

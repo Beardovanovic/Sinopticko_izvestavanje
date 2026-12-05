@@ -42,6 +42,57 @@ git switch -c moja-grana origin/release/v0.5
 
 Bez promene šeme (nove tabele slide_fragments, report_amendments i rfzo_pregled, CREATE TABLE IF NOT EXISTS).
 
+## v0.99.0 — Radne liste i „Na čekanju”, Biblioteka fraza, Prijavi grešku, bez PDF-a na štampi (2026-12-05)
+
+**Radne liste i status „Na čekanju”**
+- Iznad liste slučajeva **„Radne liste:”** sa brojem slučajeva u svakoj: Čeka imunohistohemiju, Nacrti stariji od
+  N dana (svaki korisnik bira svoj N, podrazumevano 7), Hitno (otvorene hitne narudžbenice laboratoriji i hitne
+  narudžbenice za skener čija nalepnica glasi na broj slučaja), Čeka spoljašnju konsultaciju, Na čekanju, Moji
+  slučajevi. Liste uvek ostaju u okviru slučajeva koje korisnik inače vidi.
+- Meni **⋯**: „Sačuvaj kao radnu listu…” (izabrana lista + tekst pretrage), Preimenuj, Obriši. Sačuvane liste vidi
+  samo onaj ko ih je napravio.
+- **„Na čekanju…”** u traci alata: patolog, lekar na specijalizaciji i administrator stavljaju sačuvan, nepotpisan
+  slučaj na čekanje uz razlog sa spiska (za „drugo” obavezna napomena) i skidaju ga. Oznaka NA ČEKANJU pored broja
+  slučaja i ⏸ u listi; istorija se čuva. Potpisivanje nikad nije blokirano: slučaj se pri potpisu sam skida sa
+  čekanja („automatski pri potpisivanju”). Administrator uređuje razloge u Podešavanja → „Razlozi za „Na čekanju”…”.
+
+**Biblioteka fraza**
+- Sopstvene i zajedničke fraze (Moje, Grupa organa, Odeljenje) u Makroskopskom i Mikroskopskom opisu: kartica
+  „Fraze” u „✎ Predlog…”, umetanje na mesto kursora, desni klik „Sačuvaj kao frazu…”.
+- Predloge za grupu organa i odeljenje odobrava administrator (Podešavanja → „Biblioteka fraza…”); uvoz i izvoz u
+  Excel.
+
+**Prijavi grešku**
+- **Pomoć ▾** u svakom prozoru i **Ctrl+Shift+G**: „Prijavi grešku…” sa opisom, slikom prozora (može se isključiti)
+  i podacima koje program sam dodaje (verzija, radno mesto, korisnik, računar, vreme, poslednji redovi dnevnika).
+  Ništa se ne šalje van bolnice; slika ostaje u bazi odeljenja.
+- „Moje prijave grešaka…” za korisnika; administrator: „Prijave grešaka…” sa statusom, napomenom i izvozom.
+
+**Štampa**
+- Nalepnice, uputnica za biopsiju (imidžing) i uputnica za FNA (nuklearna medicina) više se ne čuvaju kao PDF;
+  uklonjeno „Štampaj makroskopski opis…”; „Štampa ▾” se ne prikazuje kada nema stavki.
+
+Bez promene šeme baze (ostaje 22; nove tabele se same prave).
+
+## v0.97.0 — Citologija: svi preostali citološki šabloni i veza sa ginekološkim protokolima (2026-12-05)
+
+- Grupa **„Citologija”** u izboru protokola sada ima svih 12 šablona. Novih 10:
+  - **grlić materice** i **anus** (Betezda sistem 2014: NILM, ASC-US, ASC-H, LSIL, HSIL, karcinom; kod grlića i
+    glandularne kategorije AGC, AIS, adenokarcinom);
+  - **urin** (Pariski sistem 2022), **pljuvačne žlezde** (Milanski sistem 2023, I–VI sa IVA/IVB);
+  - **dojka** (Jokohama sistem 2020) i **limfni čvor, slezina i timus** (SZO 2024);
+  - **pluća** i **pankreas i žučni putevi** (SZO 2022), **meka tkiva** (SZO 2026);
+  - **druge tečnosti i likvor** (nedijagnostički, negativno, atipično, suspektno, maligno).
+- Kao i do sada: kategorija je obavezna, podkategorije se pojavljuju samo uz svoju kategoriju, nalaz ne sadrži
+  rizik maligniteta ni MKB-10 šifre (dve postavke administratora ostaju podrazumevano isključene).
+- **„Preuzmi iz citologije”** u CAP protokolima jajnika/jajovoda/peritoneuma, materice i sarkoma materice: dugme
+  pored pitanja o peritonealnoj tečnosti (ispirku) uzima rezultat citološkog nalaza seroznih tečnosti istog
+  pacijenta i nudi ga kao predlog. Polje se menja tek kada ga patolog prihvati; ništa se ne upisuje samo.
+- **Nuklearna medicina, deca, Betezda III/IV:** preporuke prema ETA (2022) i prema ATA (2015) su sada dva
+  odvojena reda za štikliranje; lekar bira jednu ili obe (ništa nije unapred štiklirano). Obe zajedno se štampaju
+  kao u v0.93.1, naslov jednom i dva reda ispod. Nalazi sačuvani u v0.93.1 ostaju kakvi su.
+- Bez promene baze.
+
 ## v0.95.0 — RFZO unos u BIRPIS jedna po jedna i kalupi i pločice iz odštampanih nalepnica (2026-12-05)
 
 - **„RFZO unos”** (dugme u prozoru „RFZO usluge…”): mali prozor koji stoji iznad BIRPIS-a. Za svaki slučaj stavlja

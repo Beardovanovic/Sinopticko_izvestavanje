@@ -1,0 +1,483 @@
+{
+ "id": "cy_salivary",
+ "title": "Pljuvačne žlezde – citologija (Milanski sistem 2023)",
+ "report_title": "Citološki nalaz: pljuvačna žlezda (Milanski sistem 2023)",
+ "source": "The Milan System for Reporting Salivary Gland Cytopathology, 2. izdanje (2023)",
+ "version": "1.0.0",
+ "staging": "",
+ "summary": null,
+ "category": "Citologija",
+ "kind": "Citologija",
+ "notes": {
+  "A": {
+   "title": "Adekvatnost (Milanski sistem)",
+   "text": "- Ne postoji minimalni broj ćelija; uzorak je adekvatan kada objašnjava kliničku i ultrazvučnu promenu.\n- Uzorak sa atipijom ili neoplazmom se ne proglašava nedijagnostičkim."
+  },
+  "B": {
+   "title": "Kategorije, rizik maligniteta i preporuke (Milanski sistem 2023)",
+   "text": "| Kategorija | Rizik maligniteta | Uobičajen postupak |\n|---|---|---|\n| I Nedijagnostički | 15 % | klinička i radiološka korelacija, ponovna punkcija pod ultrazvukom |\n| II Nenoplastično | 11 % | kliničko praćenje i imidžing |\n| III AUS | 30 % | ponovna punkcija ili operacija |\n| IVA Neoplazma: benigna | manje od 3 % | operacija ili kliničko praćenje |\n| IVB SUMP | 35 % | operacija (konzervativna) ili dalja obrada |\n| V Suspektno na malignitet | 83 % | operacija |\n| VI Maligno | više od 98 % | operacija; navesti gradus kada je moguće |\n"
+  }
+ },
+ "code_rules": [
+  {
+   "if": {
+    "item": "specimen_site",
+    "in": [
+     "parotid_right",
+     "parotid_left"
+    ]
+   },
+   "icd10": {
+    "D11.9": "D11.0",
+    "C08.9": "C07"
+   }
+  },
+  {
+   "if": {
+    "item": "specimen_site",
+    "in": [
+     "submandibular_right",
+     "submandibular_left"
+    ]
+   },
+   "icd10": {
+    "D11.9": "D11.7",
+    "C08.9": "C08.0"
+   }
+  },
+  {
+   "if": {
+    "item": "specimen_site",
+    "in": [
+     "minor"
+    ]
+   },
+   "icd10": {
+    "D11.9": "D10.3",
+    "C08.9": "C06.9"
+   }
+  }
+ ],
+ "sections": [
+  {
+   "id": "clinical",
+   "title": "Klinički podaci",
+   "items": [
+    {
+     "id": "clinical_data",
+     "label": "Klinički podaci i uputna dijagnoza",
+     "type": "text"
+    },
+    {
+     "id": "imaging_finding",
+     "label": "Nalaz imidžinga",
+     "type": "text",
+     "hint": "npr. ultrazvuk: dobro ograničena hipoehogena promena 22 mm"
+    }
+   ]
+  },
+  {
+   "id": "specimen",
+   "title": "Preparat",
+   "items": [
+    {
+     "id": "procedure",
+     "label": "Vrsta uzorka",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "fna_us",
+       "label": "Aspiracija tankom iglom pod kontrolom ultrazvuka"
+      },
+      {
+       "id": "fna_palp",
+       "label": "Aspiracija tankom iglom, palpatorno"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "specimen_site",
+     "label": "Žlezda",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "parotid_right",
+       "label": "Parotidna žlezda, desno"
+      },
+      {
+       "id": "parotid_left",
+       "label": "Parotidna žlezda, leva"
+      },
+      {
+       "id": "submandibular_right",
+       "label": "Submandibularna žlezda, desno"
+      },
+      {
+       "id": "submandibular_left",
+       "label": "Submandibularna žlezda, leva"
+      },
+      {
+       "id": "minor",
+       "label": "Mala pljuvačna žlezda (navesti)"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "lesion_size",
+     "label": "Najveća dimenzija promene",
+     "type": "number",
+     "unit": "mm"
+    },
+    {
+     "id": "passes",
+     "label": "Broj prolaza (punkcija)",
+     "type": "number"
+    },
+    {
+     "id": "smears",
+     "label": "Broj razmaza (pločica)",
+     "type": "number"
+    },
+    {
+     "id": "preparations",
+     "label": "Preparati",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "conventional",
+       "label": "Konvencionalni razmaz"
+      },
+      {
+       "id": "lbc",
+       "label": "Tečna citologija (LBC)"
+      },
+      {
+       "id": "cytospin",
+       "label": "Citospin"
+      },
+      {
+       "id": "cell_block",
+       "label": "Ćelijski blok"
+      },
+      {
+       "id": "needle_rinse",
+       "label": "Ispirak igle"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "rose",
+     "label": "Brza procena na licu mesta (ROSE)",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "yes",
+       "label": "Da"
+      },
+      {
+       "id": "no",
+       "label": "Ne"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "adequacy_sec",
+   "title": "Adekvatnost uzorka",
+   "items": [
+    {
+     "id": "adequacy",
+     "label": "Adekvatnost uzorka",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "adequate",
+       "label": "Adekvatan"
+      },
+      {
+       "id": "limited",
+       "label": "Adekvatan, ograničen (navesti razlog)",
+       "input": "text"
+      },
+      {
+       "id": "inadequate",
+       "label": "Neadekvatan (navesti razlog)",
+       "input": "text"
+      }
+     ],
+     "hint": "neadekvatan uzorak se razvrstava u kategoriju „Nedijagnostički”",
+     "note": "A"
+    }
+   ]
+  },
+  {
+   "id": "diagnosis",
+   "title": "Dijagnostička kategorija (Milanski sistem 2023)",
+   "items": [
+    {
+     "id": "category",
+     "label": "Dijagnostička kategorija",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "i",
+       "label": "I – Nedijagnostički"
+      },
+      {
+       "id": "ii",
+       "label": "II – Nenoplastično"
+      },
+      {
+       "id": "iii",
+       "label": "III – Atipija neodređenog značaja (AUS)",
+       "icd10": "R89.6"
+      },
+      {
+       "id": "iva",
+       "label": "IVA – Neoplazma: benigna",
+       "icd10": "D11.9"
+      },
+      {
+       "id": "ivb",
+       "label": "IVB – Neoplazma: pljuvačne žlezde neizvesnog malignog potencijala (SUMP)",
+       "icd10": "D37.0"
+      },
+      {
+       "id": "v",
+       "label": "V – Suspektno na malignitet",
+       "icd10": "R89.6"
+      },
+      {
+       "id": "vi",
+       "label": "VI – Maligno",
+       "icd10": "C08.9"
+      }
+     ],
+     "note": "B"
+    },
+    {
+     "id": "sub_ii",
+     "label": "Nalaz",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "sialadenitis",
+       "label": "Sijaloadenitis (akutni / hronični)",
+       "icd10": "K11.2"
+      },
+      {
+       "id": "cyst",
+       "label": "Nenoplastična cista",
+       "icd10": "K11.6"
+      },
+      {
+       "id": "lymph_node",
+       "label": "Reaktivni intraparotidni limfni čvor"
+      },
+      {
+       "id": "sialadenosis",
+       "label": "Sijaloadenoza",
+       "icd10": "K11.8"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "input": "text"
+      }
+     ],
+     "show_if": {
+      "item": "category",
+      "in": [
+       "ii"
+      ]
+     }
+    },
+    {
+     "id": "sub_iva",
+     "label": "Vrsta benigne neoplazme",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "pa",
+       "label": "Pleomorfni adenom"
+      },
+      {
+       "id": "warthin",
+       "label": "Warthinov tumor"
+      },
+      {
+       "id": "lipoma",
+       "label": "Lipom"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "input": "text"
+      }
+     ],
+     "show_if": {
+      "item": "category",
+      "in": [
+       "iva"
+      ]
+     }
+    },
+    {
+     "id": "sub_ivb",
+     "label": "Obrazac (SUMP)",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "basaloid",
+       "label": "Ćelijska bazaloidna neoplazma"
+      },
+      {
+       "id": "oncocytic",
+       "label": "Ćelijska onkocitna / onkocitoidna neoplazma"
+      },
+      {
+       "id": "clear",
+       "label": "Ćelijska neoplazma svetlih ćelija"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "input": "text"
+      }
+     ],
+     "show_if": {
+      "item": "category",
+      "in": [
+       "ivb"
+      ]
+     }
+    },
+    {
+     "id": "vi_grade",
+     "label": "Gradus",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "low",
+       "label": "Niskog gradusa"
+      },
+      {
+       "id": "high",
+       "label": "Visokog gradusa"
+      },
+      {
+       "id": "nd",
+       "label": "Ne može se odrediti"
+      }
+     ],
+     "show_if": {
+      "item": "category",
+      "in": [
+       "vi"
+      ]
+     }
+    },
+    {
+     "id": "vi_type",
+     "label": "Vrsta malignog tumora",
+     "type": "text",
+     "show_if": {
+      "item": "category",
+      "in": [
+       "vi"
+      ]
+     },
+     "hint": "npr. mukoepidermoidni karcinom, adenoidno-cistični karcinom, karcinom acinusnih ćelija"
+    },
+    {
+     "id": "micro_description",
+     "label": "Mikroskopski opis",
+     "type": "text"
+    }
+   ]
+  },
+  {
+   "id": "ancillary_sec",
+   "title": "Dodatne analize",
+   "items": [
+    {
+     "id": "ancillary",
+     "label": "Dodatne analize",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "icc",
+       "label": "Imunocitohemija (navesti)",
+       "input": "text"
+      },
+      {
+       "id": "fish",
+       "label": "FISH (PLAG1, HMGA2, MYB, NR4A3, MAML2 …) (navesti)",
+       "input": "text"
+      },
+      {
+       "id": "molecular",
+       "label": "Molekularno testiranje (navesti)",
+       "input": "text"
+      },
+      {
+       "id": "not_done",
+       "label": "Nisu rađene"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rom_sec",
+   "title": "Rizik maligniteta i preporuka",
+   "items": [
+    {
+     "id": "rom_note",
+     "label": "Rizik maligniteta i preporuka",
+     "type": "text",
+     "suggest": "cyto_rom",
+     "hint": "predlog prema dijagnostičkoj kategoriji; može se izmeniti ili isključiti iz izveštaja"
+    }
+   ]
+  },
+  {
+   "id": "comment_sec",
+   "title": "Komentar",
+   "items": [
+    {
+     "id": "comment",
+     "label": "Komentar",
+     "type": "text"
+    }
+   ]
+  }
+ ]
+}
