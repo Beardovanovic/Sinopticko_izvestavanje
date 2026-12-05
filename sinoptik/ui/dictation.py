@@ -203,6 +203,21 @@ class DictationBar(QWidget):
         else:
             self.label.setText("Govorite… tekst se pojavljuje u polju.")
 
+    def toggle(self) -> bool:
+        """P13 foot pedal: one press starts (as a short click), the next one ends. False when nothing happened."""
+        if not (self.button.isEnabled() and self.button.isVisible()):
+            return False
+        if self.state == "idle":
+            self._on_pressed()
+            if self.state == "recording":
+                self._toggle_mode = True
+                self.button.setText("⏹ Završi diktiranje")
+            return self.state == "recording"
+        if self.state == "recording":
+            self.stop()
+            return True
+        return False
+
     def stop(self):
         if self.state != "recording":
             return

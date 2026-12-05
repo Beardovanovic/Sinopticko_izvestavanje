@@ -1,0 +1,1229 @@
+{
+ "note": "Registar hemikalija (L13). Piktogrami, H i P oznake: zvanični tekst Pravilnika o klasifikaciji, pakovanju, obeležavanju i oglašavanju hemikalije i određenog proizvoda u skladu sa GHS (Sl. glasnik RS 105/2013, 52/2017, 21/2019, 40/2023, 91/2025; Prilog 3, 4 i 5). Kategorije otpada: Katalog otpada, Pravilnik o kategorijama, ispitivanju i klasifikaciji otpada (Prilog 1, Sl. glasnik RS 39/2021). Početni spisak: samo naziv i CAS broj (CAS proveren, izvori u cas_sources); piktograme, reč upozorenja i H/P oznake upisuje administrator prema bezbednosnom listu dobavljača, koji je merodavan.",
+ "pictograms": [
+  {
+   "code": "GHS01",
+   "name": "bomba koja eksplodira"
+  },
+  {
+   "code": "GHS02",
+   "name": "plamen"
+  },
+  {
+   "code": "GHS03",
+   "name": "plamen preko kruga"
+  },
+  {
+   "code": "GHS04",
+   "name": "cilindar za gas"
+  },
+  {
+   "code": "GHS05",
+   "name": "korozija"
+  },
+  {
+   "code": "GHS06",
+   "name": "lobanja i ukrštene kosti"
+  },
+  {
+   "code": "GHS07",
+   "name": "znak uzvika"
+  },
+  {
+   "code": "GHS08",
+   "name": "opasnost po zdravlje ljudi"
+  },
+  {
+   "code": "GHS09",
+   "name": "životna sredina"
+  }
+ ],
+ "hazard": [
+  {
+   "code": "H200",
+   "text": "Nestabilan eksploziv"
+  },
+  {
+   "code": "H201",
+   "text": "Eksploziv, opasnost od masovne eksplozije"
+  },
+  {
+   "code": "H202",
+   "text": "Eksploziv, ozbiljna opasnost od izbacivanja projektila"
+  },
+  {
+   "code": "H203",
+   "text": "Eksploziv, opasnost od požara, udarnog talasa ili izbacivanja projektila"
+  },
+  {
+   "code": "H204",
+   "text": "Opasnost od požara ili izbacivanja projektila"
+  },
+  {
+   "code": "H205",
+   "text": "Može masovno eksplodirati u požaru"
+  },
+  {
+   "code": "H206",
+   "text": "Opasnost od požara, udarnog talasa ili izbacivanja projektila, povećan rizik od eksplozije ako je smanjen udeo desenzibilizirajućeg agensa"
+  },
+  {
+   "code": "H207",
+   "text": "Opasnost od požara ili izbacivanja projektila, povećan rizik od eksplozije ako je smanjen udeo desenzibilizirajućeg agensa"
+  },
+  {
+   "code": "H208",
+   "text": "Opasnost od požara, povećan rizik od eksplozije ako je smanjen udeo desenzibilizirajućeg agensa"
+  },
+  {
+   "code": "H220",
+   "text": "Veoma zapaljiv gas"
+  },
+  {
+   "code": "H221",
+   "text": "Zapaljiv gas"
+  },
+  {
+   "code": "H222",
+   "text": "Veoma zapaljiv aerosol"
+  },
+  {
+   "code": "H223",
+   "text": "Zapaljiv aerosol"
+  },
+  {
+   "code": "H224",
+   "text": "Veoma lako zapaljiva tečnost i para"
+  },
+  {
+   "code": "H225",
+   "text": "Lako zapaljiva tečnost i para"
+  },
+  {
+   "code": "H226",
+   "text": "Zapaljiva tečnost i para"
+  },
+  {
+   "code": "H228",
+   "text": "Zapaljiva čvrsta supstanca ili smeša"
+  },
+  {
+   "code": "H229",
+   "text": "Posuda pod pritiskom: može se rasprsnuti, ako se zagreva"
+  },
+  {
+   "code": "H230",
+   "text": "Može da reaguje eksplozivno čak i u odsustvu vazduha"
+  },
+  {
+   "code": "H231",
+   "text": "Može da reaguje eksplozivno čak i u odsustvu vazduha pri povišenom pritisku i/ili temperaturi"
+  },
+  {
+   "code": "H232",
+   "text": "Može se spontano zapaliti ako je izložen vazduhu"
+  },
+  {
+   "code": "H240",
+   "text": "Zagrevanje može da dovede do eksplozije"
+  },
+  {
+   "code": "H241",
+   "text": "Zagrevanje može da dovede do požara ili eksplozije"
+  },
+  {
+   "code": "H242",
+   "text": "Zagrevanje može da dovede do požara"
+  },
+  {
+   "code": "H250",
+   "text": "Spontano počinje da gori u kontaktu sa vazduhom"
+  },
+  {
+   "code": "H251",
+   "text": "Dolazi do samozagrevanja; može da se zapali"
+  },
+  {
+   "code": "H252",
+   "text": "U velikoj količini dolazi do samozagrevanja; može da se zapali"
+  },
+  {
+   "code": "H260",
+   "text": "U kontaktu sa vodom oslobađa zapaljive gasove koji se spontano pale"
+  },
+  {
+   "code": "H261",
+   "text": "U kontaktu sa vodom oslobađa zapaljive gasove"
+  },
+  {
+   "code": "H270",
+   "text": "Može da izazove ili podstakne vatru; oksidujuće sredstvo"
+  },
+  {
+   "code": "H271",
+   "text": "Može da izazove požar ili eksploziju; jako oksidujuće sredstvo"
+  },
+  {
+   "code": "H272",
+   "text": "Može da pospeši požar; oksidujuće sredstvo"
+  },
+  {
+   "code": "H280",
+   "text": "Sadrži gas pod pritiskom, može da eksplodira ako se izlaže toploti"
+  },
+  {
+   "code": "H281",
+   "text": "Sadrži rashlađeni tečni gas, može da izazove promrzline ili povrede"
+  },
+  {
+   "code": "H290",
+   "text": "Može biti korozivno za metale"
+  },
+  {
+   "code": "H300",
+   "text": "Smrtonosno ako se proguta"
+  },
+  {
+   "code": "H301",
+   "text": "Toksično ako se proguta"
+  },
+  {
+   "code": "H302",
+   "text": "Štetno ako se proguta"
+  },
+  {
+   "code": "H304",
+   "text": "Može izazvati smrt ako se proguta i dospe do disajnih puteva"
+  },
+  {
+   "code": "H310",
+   "text": "Smrtonosno u kontaktu sa kožom"
+  },
+  {
+   "code": "H311",
+   "text": "Toksično u kontaktu sa kožom"
+  },
+  {
+   "code": "H312",
+   "text": "Štetno u kontaktu sa kožom"
+  },
+  {
+   "code": "H314",
+   "text": "Izaziva teške opekotine kože i oštećenje oka"
+  },
+  {
+   "code": "H315",
+   "text": "Izaziva iritaciju kože"
+  },
+  {
+   "code": "H317",
+   "text": "Može da izazove alergijske reakcije na koži"
+  },
+  {
+   "code": "H318",
+   "text": "Dovodi do teškog oštećenja oka"
+  },
+  {
+   "code": "H319",
+   "text": "Dovodi do jake iritacije oka"
+  },
+  {
+   "code": "H330",
+   "text": "Smrtonosno ako se udiše"
+  },
+  {
+   "code": "H331",
+   "text": "Toksično ako se udiše"
+  },
+  {
+   "code": "H332",
+   "text": "Štetno ako se udiše"
+  },
+  {
+   "code": "H334",
+   "text": "Ako se udiše može da dovede do pojave alergijskih reakcija, astme ili problema sa disanjem"
+  },
+  {
+   "code": "H335",
+   "text": "Može da izazove iritaciju respiratornih organa"
+  },
+  {
+   "code": "H336",
+   "text": "Može da izazove pospanost i nesvesticu"
+  },
+  {
+   "code": "H340",
+   "text": "Može da dovede do genetskih defekata (navesti put izlaganja ukoliko je sa sigurnošću utvrđeno da drugi putevi izlaganja ne dovode do opasnosti)"
+  },
+  {
+   "code": "H341",
+   "text": "Sumnja se da može da dovede do genetskih defekata (navesti put izlaganja ukoliko je sa sigurnošću utvrđeno da drugi putevi izlaganja ne dovode do opasnosti)"
+  },
+  {
+   "code": "H350",
+   "text": "Može da dovede do pojave karcinoma (navesti put izlaganja ukoliko je sa sigurnošću utvrđeno da drugi putevi izlaganja ne dovode do opasnosti)"
+  },
+  {
+   "code": "H351",
+   "text": "Sumnja se da može da dovede do pojave karcinoma (navesti put izlaganja ukoliko je sa sigurnošću utvrđeno da drugi putevi izlaganja ne dovode do opasnosti)"
+  },
+  {
+   "code": "H360",
+   "text": "Može štetno da utiče na plodnost ili na plod (navesti posebne efekte ako su poznati) (navesti put izlaganja ukoliko je sa sigurnošću utvrđeno da drugi putevi izlaganja ne dovode do opasnosti)"
+  },
+  {
+   "code": "H361",
+   "text": "Sumnja se da može štetno da utiče na plodnost ili na plod (navesti posebne efekte ako su poznati) (navesti put izlaganja ukoliko je sa sigurnošću utvrđeno da drugi putevi izlaganja ne dovode do opasnosti)"
+  },
+  {
+   "code": "H362",
+   "text": "Može da ima štetno dejstvo na odojčad"
+  },
+  {
+   "code": "H370",
+   "text": "Dovodi do oštećenja organa (navesti sve organe koje supstanca oštećuje, ukoliko je poznato) (navesti put izlaganja ukoliko je sa sigurnošću utvrđeno da drugi putevi izlaganja ne dovode do opasnosti)"
+  },
+  {
+   "code": "H371",
+   "text": "Može da dovede do oštećenja organa (navesti sve organe koje supstanca može da ošteti, ukoliko je poznato) (navesti put izlaganja ukoliko je sa sigurnošću utvrđeno da drugi putevi izlaganja ne dovode do opasnosti)"
+  },
+  {
+   "code": "H372",
+   "text": "Dovodi do oštećenja organa (navesti sve organe koje supstanca oštećuje, ukoliko je poznato) usled dugotrajnog ili višekratnog izlaganja (navesti put izlaganja ukoliko je sa sigurnošću utvrđeno da drugi putevi izlaganja ne dovode do opasnosti)"
+  },
+  {
+   "code": "H373",
+   "text": "Može da dovede do oštećenja organa (navesti sve organe koje supstanca može da ošteti, ukoliko je poznato) usled dugotrajnog ili višekratnog izlaganja (navesti put izlaganja ukoliko je sa sigurnošću utvrđeno da drugi putevi izlaganja ne dovode do opasnosti)"
+  },
+  {
+   "code": "EUH380",
+   "text": "Može izazvati endokrini poremećaj kod ljudi"
+  },
+  {
+   "code": "EUH381",
+   "text": "Sumnja se da izaziva endokrini poremećaj kod ljudi"
+  },
+  {
+   "code": "H300+H310",
+   "text": "Smrtonosno ako se proguta ili u kontaktu sa kožom"
+  },
+  {
+   "code": "H300+H330",
+   "text": "Smrtonosno ako se proguta ili ako se udiše"
+  },
+  {
+   "code": "H310+H330",
+   "text": "Smrtonosno u kontaktu sa kožom ili ako se udiše"
+  },
+  {
+   "code": "H300+H310+H330",
+   "text": "Smrtonosno ako se proguta, u kontaktu sa kožom ili ako se udiše"
+  },
+  {
+   "code": "H301+H311",
+   "text": "Toksično ako se proguta ili u kontaktu sa kožom"
+  },
+  {
+   "code": "H301+H331",
+   "text": "Toksično ako se proguta ili ako se udiše"
+  },
+  {
+   "code": "H311+H331",
+   "text": "Toksično u kontaktu sa kožom ili ako se udiše"
+  },
+  {
+   "code": "H301+H311+H331",
+   "text": "Toksično ako se proguta, u kontaktu sa kožom ili ako se udiše"
+  },
+  {
+   "code": "H302+H312",
+   "text": "Štetno ako se proguta ili u kontaktu sa kožom"
+  },
+  {
+   "code": "H302+H332",
+   "text": "Štetno ako se proguta ili ako se udiše"
+  },
+  {
+   "code": "H312+H332",
+   "text": "Štetno u kontaktu sa kožom ili ako se udiše"
+  },
+  {
+   "code": "H302+H312+H332",
+   "text": "Štetno ako se proguta, u kontaktu sa kožom ili ako se udiše"
+  },
+  {
+   "code": "H400",
+   "text": "Veoma toksično po živi svet u vodi"
+  },
+  {
+   "code": "H410",
+   "text": "Veoma toksično po živi svet u vodi sa dugotrajnim posledicama"
+  },
+  {
+   "code": "H411",
+   "text": "Toksično po živi svet u vodi sa dugotrajnim posledicama"
+  },
+  {
+   "code": "H412",
+   "text": "Štetno za živi svet u vodi sa dugotrajnim posledicama"
+  },
+  {
+   "code": "H413",
+   "text": "Može da dovede do dugotrajnih štetnih posledica po živi svet u vodi"
+  },
+  {
+   "code": "H420",
+   "text": "Šteti javnom zdravlju i životnoj sredini tako što oštećuje ozon u gornjoj atmosferi"
+  },
+  {
+   "code": "EUH430",
+   "text": "Može izazvati endokrini poremećaj u životnoj sredini"
+  },
+  {
+   "code": "EUH431",
+   "text": "Sumnja se da izaziva endokrini poremećaj u životnoj sredini"
+  },
+  {
+   "code": "EUH440",
+   "text": "Akumulira se u životnoj sredini i živim organizmima, uključujući ljude"
+  },
+  {
+   "code": "EUH441",
+   "text": "Veoma se akumulira u životnoj sredini i živim organizmima, uključujući ljude"
+  },
+  {
+   "code": "EUH450",
+   "text": "Može izazvati dugotrajnu i difuznu kontaminaciju vodnih resursa"
+  },
+  {
+   "code": "EUH451",
+   "text": "Može izazvati veoma dugotrajnu i difuznu kontaminaciju vodnih resursa"
+  },
+  {
+   "code": "EUH014",
+   "text": "Reaguje burno sa vodom."
+  },
+  {
+   "code": "EUH018",
+   "text": "Pri upotrebi, može da obrazuje zapaljivu/eksplozivnu smešu para-vazduh."
+  },
+  {
+   "code": "EUH019",
+   "text": "Može da obrazuje eksplozivne perokside."
+  },
+  {
+   "code": "EUH044",
+   "text": "Rizik od eksplozije ako se zagreva u zatvorenom prostoru."
+  },
+  {
+   "code": "EUH029",
+   "text": "U kontaktu sa vodom oslobađa toksičan gas."
+  },
+  {
+   "code": "EUH031",
+   "text": "U kontaktu sa kiselinama oslobađa toksičan gas."
+  },
+  {
+   "code": "EUH032",
+   "text": "U kontaktu sa kiselinama oslobađa veoma toksičan gas."
+  },
+  {
+   "code": "EUH066",
+   "text": "Višekratno izlaganje može da izazove sušenje ili pucanje kože."
+  },
+  {
+   "code": "EUH070",
+   "text": "Toksično u kontaktu sa očima."
+  },
+  {
+   "code": "EUH071",
+   "text": "Korozivno za respiratorne organe."
+  },
+  {
+   "code": "EUH201",
+   "text": "Sadrži olovo. Ne sme se koristiti na površinama predmeta koje bi dete moglo da stavi u usta."
+  },
+  {
+   "code": "EUH201A",
+   "text": "Pažnja! Sadrži olovo."
+  },
+  {
+   "code": "EUH202",
+   "text": "Cijanoakrilat. Opasnost. Trenutno lepi kožu i oči. Čuvati van domašaja dece."
+  },
+  {
+   "code": "EUH203",
+   "text": "Sadrži hrom(VI). Može da izazove alergijsku reakciju."
+  },
+  {
+   "code": "EUH204",
+   "text": "Sadrži izocijanate. Može da izazove alergijsku reakciju."
+  },
+  {
+   "code": "EUH205",
+   "text": "Sadrži epoksi-sastojke. Može da izazove alergijsku reakciju."
+  },
+  {
+   "code": "EUH206",
+   "text": "Pažnja! Ne koristiti zajedno s drugim proizvodima. Može da oslobodi opasan gas (hlor)."
+  },
+  {
+   "code": "EUH207",
+   "text": "Pažnja! Sadrži kadmijum. Pri upotrebi nastaje opasan dim. Videti uputstva koja je naveo proizvođač. Postupati prema uputstvu o merama bezbednosti."
+  },
+  {
+   "code": "EUH208",
+   "text": "Sadrži (hemijski naziv supstance koja izaziva senzibilizaciju). Može da izazove alergijsku reakciju."
+  },
+  {
+   "code": "EUH209",
+   "text": "Može da postane lako zapaljivo prilikom upotrebe."
+  },
+  {
+   "code": "EUH209A",
+   "text": "Može da postane zapaljivo prilikom upotrebe."
+  },
+  {
+   "code": "EUH210",
+   "text": "Bezbednosni list dostupan na zahtev."
+  },
+  {
+   "code": "EUH211",
+   "text": "Pažnja! Opasne respirabilne kapljice mogu nastati pri raspršivanju. Ne udisati sprej ili maglu."
+  },
+  {
+   "code": "EUH212",
+   "text": "Pažnja! Opasna respirabilna prašina može nastati pri korišćenju. Ne udisati prašinu."
+  },
+  {
+   "code": "EUH401",
+   "text": "Pridržavati se uputstva za upotrebu da bi se izbegli rizici po zdravlje ljudi i životnu sredinu."
+  }
+ ],
+ "precaution": [
+  {
+   "code": "P101",
+   "text": "Ako je potreban medicinski savet, sa sobom poneti ambalažu ili etiketu proizvoda."
+  },
+  {
+   "code": "P102",
+   "text": "Čuvati van domašaja dece."
+  },
+  {
+   "code": "P103",
+   "text": "Pročitati pažljivo i pratiti sva uputstva."
+  },
+  {
+   "code": "P201",
+   "text": "Pribaviti posebna uputstva pre upotrebe."
+  },
+  {
+   "code": "P202",
+   "text": "Ne rukovati proizvodom dok se prethodno ne pročitaju i razumeju sve bezbednosne mere predostrožnosti."
+  },
+  {
+   "code": "P210",
+   "text": "Držati dalje od toplote, vrućih površina, varnica, otvorenog plamena i drugih izvora paljenja. Zabranjeno pušenje."
+  },
+  {
+   "code": "P211",
+   "text": "Ne prskati na otvoren plamen ili drugi izvor paljenja."
+  },
+  {
+   "code": "P212",
+   "text": "Izbegavati zagrevanje u ograničenom zatvorenom prostoru ili smanjenje udela desenzibilizirajućeg agensa"
+  },
+  {
+   "code": "P220",
+   "text": "Čuvati dalje od odeće i drugih zapaljivih materijala."
+  },
+  {
+   "code": "P222",
+   "text": "Ne dozvoliti kontakt sa vazduhom."
+  },
+  {
+   "code": "P223",
+   "text": "Ne dozvoliti kontakt sa vodom."
+  },
+  {
+   "code": "P230",
+   "text": "Držati nakvašeno sa..."
+  },
+  {
+   "code": "P231",
+   "text": "Rukovati i skladištiti sadržaj pod inertnim gasom."
+  },
+  {
+   "code": "P232",
+   "text": "Zaštititi od vlage."
+  },
+  {
+   "code": "P233",
+   "text": "Držati posudu čvrsto zatvorenu."
+  },
+  {
+   "code": "P234",
+   "text": "Čuvati samo u originalnoj ambalaži."
+  },
+  {
+   "code": "P235",
+   "text": "Čuvati na hladnom."
+  },
+  {
+   "code": "P240",
+   "text": "Uzemljen i pričvršćen kontejner i oprema za prijem."
+  },
+  {
+   "code": "P241",
+   "text": "Koristiti opremu [elektro / ventilacionu / za osvetljenje /...] koja ne može da izazove eksploziju."
+  },
+  {
+   "code": "P242",
+   "text": "Koristiti alat koji ne varniči."
+  },
+  {
+   "code": "P243",
+   "text": "Preduzeti mere za sprečavanje statičkog pražnjenja."
+  },
+  {
+   "code": "P244",
+   "text": "Sprečiti kontakt ventila i opreme sa mastima i uljima."
+  },
+  {
+   "code": "P250",
+   "text": "Ne izlagati drobljenju/ udaru/trenju…"
+  },
+  {
+   "code": "P251",
+   "text": "Ne probijati, niti paliti, čak ni nakon upotrebe."
+  },
+  {
+   "code": "P260",
+   "text": "Ne udisati prašinu / dim / gas / maglu / paru / sprej"
+  },
+  {
+   "code": "P261",
+   "text": "Izbegavati udisanje prašine/dima/gasa/magle/para/spreja."
+  },
+  {
+   "code": "P262",
+   "text": "Ne dozvoliti kontakt sa očima, kožom ili odećom."
+  },
+  {
+   "code": "P263",
+   "text": "Izbegavati kontakt za vreme trudnoće i tokom dojenja."
+  },
+  {
+   "code": "P264",
+   "text": "Oprati... detaljno nakon rukovanja."
+  },
+  {
+   "code": "P270",
+   "text": "Ne jesti, ne piti i ne pušiti prilikom rukovanja ovim proizvodom."
+  },
+  {
+   "code": "P271",
+   "text": "Koristiti samo na otvorenom ili u dobro provetrenom prostoru."
+  },
+  {
+   "code": "P272",
+   "text": "Nije dozvoljeno nositi kontaminirano radno odelo van radnog mesta."
+  },
+  {
+   "code": "P273",
+   "text": "Izbegavati ispuštanje / oslobađanje u životnu sredinu."
+  },
+  {
+   "code": "P280",
+   "text": "Nositi zaštitne rukavice/ zaštitnu odeću/ zaštitu za oči/ zaštitu za lice/ zaštitu za sluh/..."
+  },
+  {
+   "code": "P282",
+   "text": "Nositi rukavice koje štite od hladnoće i zaštitu za lice ili oči."
+  },
+  {
+   "code": "P283",
+   "text": "Nositi vatrootpornu odeću ili odeću sa retardantom plamena."
+  },
+  {
+   "code": "P284",
+   "text": "[U slučaju neadekvatne ventilacije] nositi zaštitu za respiratorne organe."
+  },
+  {
+   "code": "P231+P232",
+   "text": "Rukovati i skladištiti sadržaj pod inertnim gasom/….. Zaštititi od vlage."
+  },
+  {
+   "code": "P301",
+   "text": "AKO SE PROGUTA:"
+  },
+  {
+   "code": "P302",
+   "text": "AKO DOSPE NA KOŽU:"
+  },
+  {
+   "code": "P303",
+   "text": "AKO DOSPE NA KOŽU (ili kosu):"
+  },
+  {
+   "code": "P304",
+   "text": "AKO SE UDAHNE:"
+  },
+  {
+   "code": "P305",
+   "text": "AKO DOSPE U OČI:"
+  },
+  {
+   "code": "P306",
+   "text": "AKO DOSPE NA ODEĆU:"
+  },
+  {
+   "code": "P308",
+   "text": "U SLUČAJU izlaganja ili zabrinutosti:"
+  },
+  {
+   "code": "P310",
+   "text": "Odmah pozvati CENTAR ZA KONTROLU TROVANJA /lekara/..."
+  },
+  {
+   "code": "P311",
+   "text": "Pozvati CENTAR ZA KONTROLU TROVANJA /lekara/..."
+  },
+  {
+   "code": "P312",
+   "text": "Pozvati CENTAR ZA KONTROLU TROVANJA /lekara/... ako se osećate loše."
+  },
+  {
+   "code": "P313",
+   "text": "Potražiti medicinski savet/ posmatranje."
+  },
+  {
+   "code": "P314",
+   "text": "Potražiti medicinski savet/ posmatranje, ako se ne osećate dobro."
+  },
+  {
+   "code": "P315",
+   "text": "Hitno potražiti medicinski savet/ posmatranje."
+  },
+  {
+   "code": "P320",
+   "text": "Specifično lečenje je hitno (videti... na ovoj etiketi)."
+  },
+  {
+   "code": "P321",
+   "text": "Specifično lečenje (videti... na ovoj etiketi)."
+  },
+  {
+   "code": "P330",
+   "text": "Isprati usta."
+  },
+  {
+   "code": "P331",
+   "text": "Ne izazivati povraćanje."
+  },
+  {
+   "code": "P332",
+   "text": "U slučaju iritacije kože:"
+  },
+  {
+   "code": "P333",
+   "text": "Ako dođe do iritacije kože ili osipa:"
+  },
+  {
+   "code": "P334",
+   "text": "Potopiti u hladnu vodu [ili umotati u vlažne zavoje]."
+  },
+  {
+   "code": "P335",
+   "text": "Odstraniti čestice sa kože."
+  },
+  {
+   "code": "P336",
+   "text": "Otopiti smrznute delove mlakom vodom. Ne trljati povređene površine."
+  },
+  {
+   "code": "P337",
+   "text": "Ako iritacija oka ne prolazi:"
+  },
+  {
+   "code": "P338",
+   "text": "Ukloniti kontaktna sočiva, ukoliko postoje i ukoliko je to moguće učiniti. Nastaviti sa ispiranjem."
+  },
+  {
+   "code": "P340",
+   "text": "Izneti osobu na svež vazduh i staviti u položaj koji olakšava disanje."
+  },
+  {
+   "code": "P342",
+   "text": "Ako osećate smetnje pri disanju:"
+  },
+  {
+   "code": "P351",
+   "text": "Pažljivo ispirati vodom nekoliko minuta."
+  },
+  {
+   "code": "P352",
+   "text": "Isprati sa dosta vode.̸..."
+  },
+  {
+   "code": "P353",
+   "text": "Isprati kožu vodom [ili se istuširati]."
+  },
+  {
+   "code": "P360",
+   "text": "Hitno isprati kontaminiranu odeću i kožu sa dosta vode pre skidanja odeće."
+  },
+  {
+   "code": "P361",
+   "text": "Odmah skinuti svu kontaminiranu odeću."
+  },
+  {
+   "code": "P362",
+   "text": "Skinuti svu kontaminiranu odeću."
+  },
+  {
+   "code": "P363",
+   "text": "Oprati kontaminiranu odeću pre ponovne upotrebe."
+  },
+  {
+   "code": "P364",
+   "text": "I oprati pre ponovne upotrebe."
+  },
+  {
+   "code": "P370",
+   "text": "U slučaju požara:"
+  },
+  {
+   "code": "P371",
+   "text": "U slučaju velikog požara i velikih količina:"
+  },
+  {
+   "code": "P372",
+   "text": "Rizik od eksplozije."
+  },
+  {
+   "code": "P373",
+   "text": "Ne gasiti požar kada vatra zahvati eksplozive."
+  },
+  {
+   "code": "P375",
+   "text": "Gasiti požar iz daljine zbog rizika od eksplozije."
+  },
+  {
+   "code": "P376",
+   "text": "Zaustaviti curenje, ako je to moguće učiniti na bezbedan način."
+  },
+  {
+   "code": "P377",
+   "text": "Požar zbog curenja gasa: Ne gasiti, ako nije moguće bezbedno zaustaviti curenje."
+  },
+  {
+   "code": "P378",
+   "text": "Koristiti... za gašenje."
+  },
+  {
+   "code": "P380",
+   "text": "Evakuisati oblast."
+  },
+  {
+   "code": "P381",
+   "text": "U slučaju curenja, ukloniti sve izvore paljenja."
+  },
+  {
+   "code": "P390",
+   "text": "Sakupiti/ ukloniti prosuti sadržaj radi sprečavanja materijalne štete."
+  },
+  {
+   "code": "P391",
+   "text": "Sakupiti prosuti sadržaj."
+  },
+  {
+   "code": "P301+P310",
+   "text": "AKO SE PROGUTA: Hitno pozvati CENTAR ZA KONTROLU TROVANJA/lekara/..."
+  },
+  {
+   "code": "P301+P312",
+   "text": "AKO SE PROGUTA: Pozvati CENTAR ZA KONTROLU TROVANJA/lekara/... ako se osećate loše."
+  },
+  {
+   "code": "P302+P334",
+   "text": "AKO DOSPE NA KOŽU: Potopiti u hladnu vodu ili zamotati u vlažne zavoje."
+  },
+  {
+   "code": "P302+P352",
+   "text": "AKO DOSPE NA KOŽU: Isprati sa dosta vode/..."
+  },
+  {
+   "code": "P304+P340",
+   "text": "AKO SE UDAHNE: Izneti osobu na svež vazduh i staviti je u položaj koji olakšava disanje."
+  },
+  {
+   "code": "P306+P360",
+   "text": "AKO DOSPE NA ODEĆU: Hitno isprati kontaminiranu odeću i kožu sa dosta vode pre skidanja odeće."
+  },
+  {
+   "code": "P308+P311",
+   "text": "U SLUČAJU izlaganja ili zabrinutosti: Pozvati CENTAR ZA KONTROLU TROVANJA/lekara/..."
+  },
+  {
+   "code": "P308+P313",
+   "text": "U SLUČAJU izlaganja ili zabrinutosti: Potražiti medicinski savet/ posmatranje."
+  },
+  {
+   "code": "P332+P313",
+   "text": "Ako dođe do iritacije kože: Potražiti medicinski savet / posmatranje."
+  },
+  {
+   "code": "P333+P313",
+   "text": "Ako dođe do iritacije kože ili osipa: Potražiti medicinski savet/ posmatranje."
+  },
+  {
+   "code": "P336+P315",
+   "text": "Otopiti smrznute delove mlakom vodom. Ne trljati zahvaćenu površinu. Hitno potražiti medicinski savet/ posmatranje."
+  },
+  {
+   "code": "P337+P313",
+   "text": "Ako iritacija oka ne prolazi: potražiti medicinski savet/ posmatranje."
+  },
+  {
+   "code": "P342+P311",
+   "text": "Ako imate respiratorne smetnje: Pozvati CENTAR ZA KONTROLU TROVANJA/lekara/..."
+  },
+  {
+   "code": "P361+P364",
+   "text": "Odmah skinuti svu kontaminiranu odeću i oprati je pre ponovne upotrebe."
+  },
+  {
+   "code": "P362+P364",
+   "text": "Skinuti kontaminiranu odeću i oprati je pre ponovne upotrebe."
+  },
+  {
+   "code": "P370+P376",
+   "text": "U slučaju požara: Zaustaviti curenje, ako je to moguće učiniti na bezbedan način."
+  },
+  {
+   "code": "P370+P378",
+   "text": "U slučaju požara: koristiti... za gašenje."
+  },
+  {
+   "code": "P301+P330+P331",
+   "text": "AKO SE PROGUTA: Isprati usta. Ne izazivati povraćanje."
+  },
+  {
+   "code": "P302+P335+P334",
+   "text": "AKO DOSPE NA KOŽU: Ukloniti rastresite čestice sa kože. Potopiti u hladnu vodu [ili umotati u vlažne zavoje]."
+  },
+  {
+   "code": "P303+P361+P353",
+   "text": "AKO DOSPE NA KOŽU (ili kosu): Odmah skinuti svu kontaminiranu odeću. Isprati kožu vodom [ili istuširati se]."
+  },
+  {
+   "code": "P305+P351+P338",
+   "text": "AKO DOSPE U OČI: Pažljivo ispirati vodom nekoliko minuta. Ukloniti kontaktna sočiva, ukoliko postoje i ukoliko je to moguće učiniti. Nastaviti sa ispiranjem."
+  },
+  {
+   "code": "P370+P380+P375",
+   "text": "U slučaju požara: Evakuisati oblast. Gasiti požar iz daljine zbog rizika od eksplozije."
+  },
+  {
+   "code": "P371+P380+P375",
+   "text": "U slučaju velikog požara i velikih količina: Evakuisati oblast. Gasiti požar iz daljine zbog rizika od eksplozije."
+  },
+  {
+   "code": "P370+P372+P380+P373",
+   "text": "U slučaju požara: Rizik od eksplozije. Evakuisati oblast. Ne gasiti požar kada zahvati eksplozive."
+  },
+  {
+   "code": "P370+P380+P375+[P378]",
+   "text": "U slučaju požara: Evakuisati oblast. Gasiti požar iz daljine zbog rizika od eksplozije. [Koristiti... za gašenje.]"
+  },
+  {
+   "code": "P401",
+   "text": "Skladištiti u skladu sa …"
+  },
+  {
+   "code": "P402",
+   "text": "Skladištiti na suvom mestu."
+  },
+  {
+   "code": "P403",
+   "text": "Skladištiti na mestu sa dobrom ventilacijom."
+  },
+  {
+   "code": "P404",
+   "text": "Skladištiti u zatvorenoj ambalaži."
+  },
+  {
+   "code": "P405",
+   "text": "Skladištiti pod ključem."
+  },
+  {
+   "code": "P406",
+   "text": "Skladištiti u ambalaži otpornoj na koroziju /... ambalaži sa unutrašnjim slojem otpornim na koroziju."
+  },
+  {
+   "code": "P407",
+   "text": "Održavati vazdušni prostor između gomila ili paleta."
+  },
+  {
+   "code": "P410",
+   "text": "Zaštititi od sunčeve svetlosti."
+  },
+  {
+   "code": "P411",
+   "text": "Skladištiti na temperaturama koje ne prelaze …°C /…°F."
+  },
+  {
+   "code": "P412",
+   "text": "Ne izlagati temperaturama višim od 50°C / 122°F"
+  },
+  {
+   "code": "P413",
+   "text": "Količine u rasutom stanju čija je masa veća od … kg/... lbs skladištiti na temperaturama koje ne prelaze …°C /…°F"
+  },
+  {
+   "code": "P420",
+   "text": "Skladištiti odvojeno."
+  },
+  {
+   "code": "P402+P404",
+   "text": "Skladištiti na suvom mestu. Čuvati u zatvorenoj ambalaži."
+  },
+  {
+   "code": "P403+P233",
+   "text": "Skladištiti na dobro provetrenom mestu. Držati ambalažu čvrsto zatvorenom."
+  },
+  {
+   "code": "P403+P235",
+   "text": "Skladištiti na dobro provetrenom mestu. Držati na hladnom."
+  },
+  {
+   "code": "P410+P403",
+   "text": "Zaštititi od sunčeve svetlosti. Skladištiti na mestu sa dobrom ventilacijom."
+  },
+  {
+   "code": "P410+P412",
+   "text": "Zaštititi od sunčeve svetlosti. Ne izlagati temperaturama višim od 50°C / 122°F"
+  },
+  {
+   "code": "P501",
+   "text": "Odlaganje sadržaja / ambalaže u / na..."
+  },
+  {
+   "code": "P502",
+   "text": "Obratiti se proizvođaču ili snabdevaču za informaciju o povraćaju ili reciklaži."
+  },
+  {
+   "code": "P503",
+   "text": "Obratiti se proizvođaču/ snabdevaču/… za informacije o odlaganju/ povraćaju/ reciklaži"
+  }
+ ],
+ "waste": [
+  {
+   "code": "18 01 06*",
+   "name": "hemikalije koje se sastoje od ili sadrže opasne supstance"
+  },
+  {
+   "code": "18 01 07",
+   "name": "hemikalije drugačije od onih navedenih u 18 01 06"
+  },
+  {
+   "code": "16 05 06*",
+   "name": "laboratorijske hemikalije koje se sastoje ili sadrže opasne supstance, uključujući smeše laboratorijskih hemikalija"
+  },
+  {
+   "code": "14 06 03*",
+   "name": "ostali rastvarači i smeše rastvarača"
+  },
+  {
+   "code": "07 07 04*",
+   "name": "ostali organski rastvarači, tečnosti za pranje i matične tečnosti"
+  },
+  {
+   "code": "06 01 06*",
+   "name": "ostale kiseline"
+  },
+  {
+   "code": "06 02 05*",
+   "name": "ostale baze"
+  },
+  {
+   "code": "15 01 10*",
+   "name": "ambalaža koja sadrži ostatke opasnih supstanci ili je kontaminirana opasnim supstancama"
+  },
+  {
+   "code": "drugo",
+   "name": ""
+  }
+ ],
+ "units": [
+  "L",
+  "mL",
+  "kg",
+  "g",
+  "kom"
+ ],
+ "starter": [
+  {
+   "name": "Formalin 10% puferisan (4% formaldehid)",
+   "cas": "50-00-0",
+   "unit": "L"
+  },
+  {
+   "name": "Formaldehid 37% (koncentrovani formalin)",
+   "cas": "50-00-0",
+   "unit": "L"
+  },
+  {
+   "name": "Ksilol",
+   "cas": "1330-20-7",
+   "unit": "L"
+  },
+  {
+   "name": "Etanol (apsolutni i razblaženja)",
+   "cas": "64-17-5",
+   "unit": "L"
+  },
+  {
+   "name": "Izopropanol (2-propanol)",
+   "cas": "67-63-0",
+   "unit": "L"
+  },
+  {
+   "name": "Metanol",
+   "cas": "67-56-1",
+   "unit": "L"
+  },
+  {
+   "name": "Aceton",
+   "cas": "67-64-1",
+   "unit": "L"
+  },
+  {
+   "name": "Hlorovodonična kiselina 37%",
+   "cas": "7647-01-0",
+   "unit": "L"
+  },
+  {
+   "name": "Azotna kiselina 65%",
+   "cas": "7697-37-2",
+   "unit": "L"
+  },
+  {
+   "name": "Mravlja kiselina 85%",
+   "cas": "64-18-6",
+   "unit": "L"
+  },
+  {
+   "name": "Sirćetna kiselina (glacijalna)",
+   "cas": "64-19-7",
+   "unit": "L"
+  },
+  {
+   "name": "Vodonik-peroksid 30%",
+   "cas": "7722-84-1",
+   "unit": "L"
+  },
+  {
+   "name": "DAB (3,3'-diaminobenzidin tetrahidrohlorid)",
+   "cas": "7411-49-6",
+   "unit": "g"
+  },
+  {
+   "name": "Srebro-nitrat",
+   "cas": "7761-88-8",
+   "unit": "g"
+  },
+  {
+   "name": "Natrijum-hidroksid",
+   "cas": "1310-73-2",
+   "unit": "kg"
+  }
+ ],
+ "sources": [
+  {
+   "what": "hazard, precaution, pictograms",
+   "url": "https://www.paragraf.rs/propisi/pravilnik-klasifikaciji-pakovanju-obelezavanju-oglasavanju-hemikalije-odredjenog-proizvoda-3.html",
+   "title": "Pravilnik o klasifikaciji, pakovanju, obeležavanju i oglašavanju hemikalije i određenog proizvoda u skladu sa Globalno harmonizovanim sistemom za klasifikaciju i obeležavanje UN (\"Sl. glasnik RS\", br. 105/2013, 52/2017, 21/2019, 40/2023 i 91/2025) - paragraf.rs, page 3 (Prilog 2 to Prilog 7)",
+   "note": "Latin script, consolidated text incl. 91/2025. Hazard statements = Prilog 4 (Deo 1 sections 1.1-1.3 incl. combined H and EUH380/381/430/431/440/441/450/451; Deo 2 EUH014-EUH071; Deo 3 EUH201-EUH401). Precautionary statements = Prilog 5, Tabele 1-5, column \"Oznaka\" + second column. Pictogram names = Prilog 3 headings \"Piktogram opasnosti: ...\". Processing done mechanically (no wording changes): markdown escapes removed; in Prilog 4 the trailing parenthetical class/category reference was split off into \"classification\" (full line kept in \"source_line\"); surrounding quotation marks removed from EUH texts in Deo 2/3 (EUH401 has no closing quote in source); \"EUH 014\"-style codes written without the space; table line breaks (<br>) replaced by a single space; combined P codes normalised to \"Pxxx + Pyyy\". Source typos kept verbatim in text: the code printed \"N208\" in the source is given as code \"H208\" (code_as_printed: \"N208\"); H206/H207/H208/H232 have no colon after the code in the source; P353 text contains a stray combining character (\"vode.̸...\") exactly as on the page. The list contains no P203/P265/P316-P319 because this rulebook version does not list them."
+  },
+  {
+   "what": "waste",
+   "url": "https://www.paragraf.rs/propisi/pravilnik-kategorijama-ispitivanju-klasifikaciji-otpada.html",
+   "title": "Pravilnik o kategorijama, ispitivanju i klasifikaciji otpada (\"Sl. glasnik RS\", br. 56/2010, 93/2019, 39/2021 i 65/2024) - paragraf.rs",
+   "note": "Latin script. Prilog 1 - Katalog otpada (as published in Sl. glasnik RS 39/2021). Names copied from the second table column; markdown escape before * removed."
+  }
+ ],
+ "cas_sources": [
+  {
+   "name": "formaldehyde",
+   "cas": "50-00-0",
+   "url": "https://webbook.nist.gov/cgi/cbook.cgi?ID=50-00-0&Units=SI"
+  },
+  {
+   "name": "xylene (mixed isomers)",
+   "cas": "1330-20-7",
+   "url": "https://webbook.nist.gov/cgi/cbook.cgi?ID=1330-20-7&Units=SI"
+  },
+  {
+   "name": "ethanol",
+   "cas": "64-17-5",
+   "url": "https://webbook.nist.gov/cgi/cbook.cgi?ID=64-17-5&Units=SI"
+  },
+  {
+   "name": "2-propanol",
+   "cas": "67-63-0",
+   "url": "https://webbook.nist.gov/cgi/cbook.cgi?ID=67-63-0&Units=SI"
+  },
+  {
+   "name": "methanol",
+   "cas": "67-56-1",
+   "url": "https://webbook.nist.gov/cgi/cbook.cgi?ID=67-56-1&Units=SI"
+  },
+  {
+   "name": "acetone",
+   "cas": "67-64-1",
+   "url": "https://webbook.nist.gov/cgi/cbook.cgi?ID=67-64-1&Units=SI"
+  },
+  {
+   "name": "hydrochloric acid / hydrogen chloride",
+   "cas": "7647-01-0",
+   "url": "https://webbook.nist.gov/cgi/cbook.cgi?ID=7647-01-0&Units=SI"
+  },
+  {
+   "name": "nitric acid",
+   "cas": "7697-37-2",
+   "url": "https://webbook.nist.gov/cgi/cbook.cgi?ID=7697-37-2&Units=SI"
+  },
+  {
+   "name": "formic acid",
+   "cas": "64-18-6",
+   "url": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/284,176,784,23892,24470,14798/xrefs/RN/JSON"
+  },
+  {
+   "name": "acetic acid",
+   "cas": "64-19-7",
+   "url": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/284,176,784,23892,24470,14798/xrefs/RN/JSON"
+  },
+  {
+   "name": "hydrogen peroxide",
+   "cas": "7722-84-1",
+   "url": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/284,176,784,23892,24470,14798/xrefs/RN/JSON"
+  },
+  {
+   "name": "3,3'-diaminobenzidine tetrahydrochloride",
+   "cas": "7411-49-6",
+   "url": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/284,176,784,23892,24470,14798/xrefs/RN/JSON"
+  },
+  {
+   "name": "silver nitrate",
+   "cas": "7761-88-8",
+   "url": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/284,176,784,23892,24470,14798/xrefs/RN/JSON"
+  },
+  {
+   "name": "sodium hydroxide",
+   "cas": "1310-73-2",
+   "url": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/284,176,784,23892,24470,14798/xrefs/RN/JSON"
+  }
+ ]
+}
