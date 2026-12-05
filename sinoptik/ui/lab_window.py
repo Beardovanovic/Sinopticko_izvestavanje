@@ -149,6 +149,9 @@ class OrderCard(QFrame):
             expired.setObjectName("labExpired")
             expired.setWordWrap(True)
             lay.addWidget(expired)
+        if order.get("lot_warn"):                   # L2: stained with a lot that is not verified (put on by reload)
+            from . import lot_checks as lot_ui
+            lot_ui.card_line(lay, order)
 
         if external:
             from .. import external as X
@@ -325,6 +328,8 @@ class OrderCard(QFrame):
                 brow.addStretch(1)
                 more_menu(back, cannot)
             lay.addLayout(brow)
+        from . import nonconformance as nc_ui         # L5: „Neusaglašenost…” on the card (ui/nonconformance.py)
+        nc_ui.attach_card(self, board)
 
     def set_can_act(self, on: bool) -> None:
         for b in self.buttons.values():
@@ -788,6 +793,9 @@ class StainingDialog(QDialog):
                 box.addLayout(line)
             else:
                 box.addWidget(c)
+            if order.get("lot_lines", {}).get(a["n"]):     # L2: the lot in use is not verified (never blocks)
+                from . import lot_checks as lot_ui
+                lot_ui.staining_line(box, order["lot_lines"][a["n"]])
             self.ticks[a["n"]] = c
         area = QScrollArea()
         area.setWidgetResizable(True)
@@ -1787,12 +1795,16 @@ class LabWindow(QMainWindow):
                              tip="Spisak aparata laboratorije: stainer aparati i drugi")
         from . import reagent_rotation as rotation_ui    # L8: „Rotacija reagenasa (n)…”, its counter
         rotation_ui.install(self, tb, after=self.a_devices)
+        self.a_lots = act("Verifikacija lotova…", self.show_lot_checks,
+                          tip="Novi lot antitela se proverava pre upotrebe: zapis verifikacije i potvrda patologa")
         self.a_gross = act("Makroskopija…", self.show_grossing, "Ctrl+M",
                            tip="Broj slučaja i makroskopski opis (sa diktiranjem i fotografijama), štampa koda "
                                "slučaja – za ostalo slučaj otvara patolog")
         self.a_gross.setVisible(self.standalone)       # v0.43: the technician's own board only
         self.a_external = act("Spoljašnji materijal…", self.show_external,
                               tip="Prijem parafinskih kalupa i pločica iz drugih ustanova i predaja Histolabu")
+        from . import nonconformance as nc_ui         # L5: „Neusaglašenosti…” (the Administrator: open count)
+        nc_ui.install_board(self, tb)
         self.duty_counter = None                     # v0.63: „Fotografije bez slučaja: N” on the Makroskop
         if self.standalone:                          # the technician's own board only
             from . import photo_duty
@@ -1811,6 +1823,8 @@ class LabWindow(QMainWindow):
                               "dijagnostiku): kartica ide u „Primljeno” na tabli Citologije")
         from . import chemicals as chem_ui            # L13: „Hemikalije…” with its quiet counter (ui/chemicals.py)
         chem_ui.install(self, tb)
+        from . import temp_log as temp_ui               # L4: „Temperature…” and its badge (ui/temp_log.py)
+        temp_ui.install(self, tb)
         self.a_refresh = act("Osveži", lambda: self.reload(force=True), "F5")
         spacer = QWidget()
         spacer.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
@@ -1852,6 +1866,8 @@ class LabWindow(QMainWindow):
         self.stock_line.linkActivated.connect(lambda _href: self.show_antibodies(alerts_only=True))
         self.stock_line.hide()
         outer.addWidget(self.stock_line)
+        from . import lot_checks as lot_ui       # L2: „Verifikacija lotova: 2 lota čekaju” (Imunolab)
+        self.lot_line = lot_ui.board_line(self, outer)
         cols = QHBoxLayout()
         cols.setSpacing(4)
         self.columns: dict[str, Column] = {}
@@ -1910,6 +1926,7 @@ class LabWindow(QMainWindow):
         self.a_antibodies.setVisible(catalog and "imuno" in labs)
         self.a_sendouts.setVisible(catalog and any(k in L.BOTH for k in labs))
         self.a_devices.setVisible(ui_visible(user, "lab_devices") and bool(labs))
+        self.a_lots.setVisible(catalog and "imuno" in labs)                 # L2: Imunolab and the Administrator
         self.a_paper.setVisible(ui_visible(user, "lab_paper_order") and bool(labs))
         self.a_usage.setVisible(ui_visible(user, "lab_usage") and "imuno" in labs)
         self.a_controls.setVisible(ui_visible(user, "lab_usage") and bool(labs))   # 3a Imunolab, 3b/3c Histolab
@@ -1991,6 +2008,8 @@ class LabWindow(QMainWindow):
     def _tick(self):
         self._check_account()
         self.reload()
+        from . import nonconformance as nc_ui         # L5: the open count follows other PCs at every tick
+        nc_ui.update_board(self)
 
     def _live_changed(self, areas):
         """v0.52: the Administrator changed the refresh interval or this PC's workplace."""
@@ -2019,7 +2038,9 @@ class LabWindow(QMainWindow):
                 force = True
             number = self.done_number.text().strip()
             day = self.done_day.date().toString(Qt.ISODate)
-            stamp = (self.db.lab.stamp(), self.scope, day, number, self.locked)
+            from .. import temp_log
+            stamp = (self.db.lab.stamp(), self.scope, day, number, self.locked, temp_log.stamp(self.db.conn),
+                     getattr(self.user, "id", None))
             if not force and stamp == self._stamp:
                 return
             data = self.db.lab.board(self.scope, done_day=day, done_number=number)
@@ -2033,6 +2054,8 @@ class LabWindow(QMainWindow):
                     if mine:
                         o["qc"] = mine
             stock = L.alerts_text(self.db.lab.stock_alerts()) if self._shows_imuno() else ""
+            from . import lot_checks as lot_ui       # L2: lines stained with a lot that is not verified
+            lot_ui.annotate(self.db.conn, data)
             self._stamp = stamp
         except Exception as e:  # noqa: BLE001 - the share is away for a moment: try again at the next tick
             self.statusBar().showMessage(f"Baza trenutno nije dostupna: {e}", REFRESH_MS)
@@ -2041,10 +2064,13 @@ class LabWindow(QMainWindow):
             except Exception:  # noqa: BLE001
                 pass
             return
+        from . import temp_log as temp_ui
+        temp_ui.update_board(self)                    # L4: „Temperature: N nije upisano”
         self.stock_text = stock
         self.stock_line.setText(esc(stock) + (' – <a href="#antitela">prikaži</a>' if self.can_act else "")
                                 if stock else "")
         self.stock_line.setVisible(bool(stock))
+        lot_ui.update_board_line(self)
         self.done_day.setEnabled(not number)
         self.done_today.setEnabled(not number and day != today.isoformat())
         for key, col in self.columns.items():
@@ -2063,6 +2089,8 @@ class LabWindow(QMainWindow):
                         "obrađuju.")
             col.set_orders(data[key], self, suffix, total=total, empty=empty, more=more)
         self.statusBar().showMessage(f"Osveženo u {datetime.now():%H:%M:%S}")
+        from . import nonconformance as nc_ui         # L5: shown to whoever works here now, the open count
+        nc_ui.update_board(self)
 
     def _db_away(self):
         """Another computer is writing, or the share dropped for a moment: nothing was changed."""
@@ -2153,7 +2181,9 @@ class LabWindow(QMainWindow):
         o = self._shown(order_id, "working", seen)
         if o is None:
             return
-        dialog = StainingDialog(o, self, areas=ui_visible(self.user, "lab_usage"))
+        from . import lot_checks as lot_ui           # L2: the warning under a line whose lot is not verified
+        dialog = StainingDialog({**o, "lot_lines": lot_ui.line_warnings(self.db.conn, o)}, self,
+                                areas=ui_visible(self.user, "lab_usage"))
 
         def save(v):
             self.db.lab.set_staining(order_id, self.user, seen=o, **v)
@@ -2175,6 +2205,13 @@ class LabWindow(QMainWindow):
     def show_devices(self):
         if self.can_act:
             DevicesDialog(self.db, self.user, self).exec()
+            self.reload(force=True)
+
+    def show_lot_checks(self):
+        """„Verifikacija lotova…” (L2): Imunolab enters records, the Administrator also the rules and Excel."""
+        if self.can_act:
+            from .lot_checks import LotChecksDialog
+            LotChecksDialog(self.db, self.user, self).exec()
             self.reload(force=True)
 
     # ------------------------------------------------------------------ material for an outside laboratory
