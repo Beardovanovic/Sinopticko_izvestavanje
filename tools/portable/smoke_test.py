@@ -1,6 +1,6 @@
 """Provera gotove prenosive verzije, pokrenuta NJENIM Python-om (CI, ili ručno posle build-a):
 
-    build\\portable\\Sinoptik\\python\\python.exe tools\\portable\\smoke_test.py
+    build\\portable\\BRPIS\\python\\python.exe tools\\portable\\smoke_test.py
 
 Proverava da su na mestu Python, paketi (posle skraćivanja Qt-a), šifrovanje, protokoli i glavni prozor, i da
 radi "--provera" kao iz provera_mreze.bat. Izlaz 0 = sve u redu.
