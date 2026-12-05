@@ -1,0 +1,77 @@
+{
+  "verzija": 1,
+  "napomena": "Podsetnici na dodatne analize prema dijagnozi (BRPIS, deo 2). Okidač: protokol i odgovori (id opcija) obrasca; svi uslovi moraju da važe. Predlog: panel antitela (tabela panela, menja Administrator) ili analiza laboratorije po delu imena. Administrator uključuje i isključuje svaki podsetnik u prozoru Podsetnici.",
+  "pravila": [
+    {
+      "id": "crc_mmr",
+      "naziv": "MMR (MLH1, PMS2, MSH2, MSH6)",
+      "okidaci": [
+        {"protokol": "colorectal_res", "uslovi": [{"stavka": "histologic_type", "bilo_koja": ["adeno", "mucinous", "poorly_cohesive", "signet", "medullary", "serrated", "micropapillary", "adenoma_like", "adenosquamous", "undifferentiated", "minen"]}]},
+        {"protokol": "colorectal_bx", "uslovi": [{"stavka": "histologic_type", "bilo_koja": ["adenocarcinoma", "mucinous_adenocarcinoma", "signet_ring_cell_carcinoma", "medullary_adenocarcinoma", "serrated_adenocarcinoma", "micropapillary_carcinoma", "adenoma_like_adenocarcinoma", "adenosquamous_carcinoma", "undifferentiated_carcinoma", "mixed_neuroendocrine_non_neuro"]}]}
+      ],
+      "panel": "MMR",
+      "jacina": "jaka",
+      "izvor": "CAP, NCCN: univerzalni skrining Lynch sindroma kod kolorektalnog karcinoma",
+      "ukljuceno": true
+    },
+    {
+      "id": "endometrium_mmr_p53_er",
+      "naziv": "MMR, p53 i ER",
+      "okidaci": [
+        {"protokol": "uterus", "uslovi": [{"stavka": "histologic_type", "bilo_koja": ["endometrioid_carcinoma", "serous_carcinoma", "clear_cell_carcinoma", "dedifferentiated_carcinoma", "undifferentiated_carcinoma", "carcinosarcoma", "mesonephric_like_adenocarcinom", "gastric_type_carcinoma", "mixed_carcinoma"]}]}
+      ],
+      "panel": "Endometrijum",
+      "jacina": "jaka",
+      "izvor": "WHO 2020, ESGO/ESTRO/ESP 2021: molekularna klasifikacija karcinoma endometrijuma",
+      "ukljuceno": true
+    },
+    {
+      "id": "breast_er_pr_her2_ki67",
+      "naziv": "ER, PR, HER2 i Ki-67",
+      "okidaci": [
+        {"protokol": "breast_invasive_res", "uslovi": [{"stavka": "histologic_type", "nijedna": ["no_residual"]}]},
+        {"protokol": "breast_invasive_bx", "uslovi": [{"stavka": "histologic_type"}]}
+      ],
+      "panel": "Dojka",
+      "jacina": "jaka",
+      "izvor": "ASCO/CAP: ER, PR i HER2 kod svakog invazivnog karcinoma dojke",
+      "ukljuceno": true
+    },
+    {
+      "id": "gastric_her2",
+      "naziv": "HER2",
+      "okidaci": [
+        {"protokol": "stomach", "uslovi": [{"stavka": "histologic_type", "bilo_koja": ["adenocarcinoma", "hepatoid_adenocarcinoma", "micropapillary_adenocarcinoma", "mixed_adenocarcinoma_neuroendo"]}]},
+        {"protokol": "esophagus", "uslovi": [{"stavka": "histologic_type", "bilo_koja": ["adenocarcinoma"]}, {"stavka": "tumor_site", "bilo_koja": ["esophagogastric_junction", "proximal_stomach_cardia"]}]}
+      ],
+      "panel": "HER2",
+      "jacina": "jaka",
+      "izvor": "CAP/ASCP/ASCO: HER2 kod adenokarcinoma želuca i ezofagogastričnog spoja",
+      "ukljuceno": true
+    },
+    {
+      "id": "oropharynx_p16",
+      "naziv": "p16",
+      "okidaci": [
+        {"protokol": "hn_hpv_assoc_oropharynx_res", "uslovi": [{"stavka": "histologic_type"}]},
+        {"protokol": "hn_hpv_ind_oropharynx_hypopharynx", "uslovi": [{"stavka": "tumor_site", "bilo_koja": ["oropharynx"]}, {"stavka": "histologic_type", "bilo_koja": ["oropharynx"]}]}
+      ],
+      "panel": "p16",
+      "jacina": "jaka",
+      "izvor": "CAP: p16 kao zamena za HPV kod skvamocelularnog karcinoma orofarinksa",
+      "ukljuceno": true
+    },
+    {
+      "id": "gastritis_hp",
+      "naziv": "bojenje na H. pylori (Giemsa)",
+      "okidaci": [
+        {"protokol": "nt_stomach_bx", "uslovi": [{"stavka": "diagnosis", "bilo_koja": ["chronic_active", "chronic_inactive", "atrophic"]}, {"stavka": "hp", "bilo_koja": ["not_identified"]}, {"stavka": "hp_method", "nijedna": ["giemsa", "ihc"], "i_bez_odgovora": true}]}
+      ],
+      "analiza": ["giemsa", "pylori"],
+      "antitelo": ["H. pylori", "Helicobacter pylori"],
+      "jacina": "jaka",
+      "izvor": "Uvećana Sidnejska klasifikacija: dodatno bojenje kada H. pylori nije viđen na HE",
+      "ukljuceno": true
+    }
+  ]
+}
