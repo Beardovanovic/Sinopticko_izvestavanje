@@ -129,7 +129,8 @@ def test_suggested_protocol_of_a_new_case():
     assert L.suggested_protocol(o("Iglena biopsija (core)", O.PROTOCOL_DEFAULT)) == "breast_invasive_bx"
     assert L.suggested_protocol(o("Iglena biopsija (core)", O.PROTOCOLS[3])) == "breast_dcis_bx"
     assert L.suggested_protocol(o(O.PROCEDURES[2], O.PROTOCOL_LN)) == "nt_lymph_node"
-    assert L.suggested_protocol(o(O.FNA, O.PROTOCOL_CYTOLOGY)) is None
+    assert L.suggested_protocol(o(O.FNA, O.PROTOCOL_CYTOLOGY)) == "cy_breast"
+    assert L.suggested_protocol(o(O.FNA, O.PROTOCOL_DEFAULT)) == "cy_breast"     # an older FNA order
     assert L.suggested_protocol(None) is None
     assert set(L.SUGGESTED) <= set(O.PROTOCOLS)
 
