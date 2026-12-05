@@ -352,6 +352,8 @@ class CaseDB:
         reminders.create(self.conn)
         from . import rfzo                           # RFZO 4a: codes, mapping, „uneto u BIRPIS” (no bump)
         rfzo.create(self.conn)
+        from . import spell                          # P16: the department's spell check word list (no schema bump)
+        spell.create(self.conn)
         live.create(self.conn)                       # last: its triggers need every table above
         if version < SCHEMA_VERSION:
             self.conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")

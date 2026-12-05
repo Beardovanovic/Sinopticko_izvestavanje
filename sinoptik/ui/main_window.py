@@ -49,6 +49,7 @@ from .. import communications as comm
 from . import communications as comm_ui
 from . import et_agreement as et_ui
 from . import reminders as rem_ui
+from . import spell as spell_ui
 
 STATUS_LABEL = {"draft": "nacrt", "final": "finalizovan"}
 
@@ -296,6 +297,7 @@ class MainWindow(QMainWindow):
         smenu.addAction("Saopštenja nalaza…", lambda: comm_ui.show_admin(self))   # who was told a result (Excel)
         smenu.addAction("Ex tempore – saglasnost…", lambda: et_ui.show_admin(self))   # 1b: counts, Excel
         smenu.addAction("Podsetnici…", lambda: rem_ui.show_admin(self))   # 2: rules on/off, antibody panels
+        smenu.addAction(spell_ui.ADMIN_ACTION, lambda: spell_ui.show_admin(self))   # P16: department's word list
         self.a_photo_duty = smenu.addAction("Obavezno dodeljivanje fotografija (Makroskop i Makroskopija)")
         self.a_photo_duty.setCheckable(True)
         self.a_photo_duty.setToolTip("Tehničar na Makroskopu i ko radi na računaru za makroskopiju moraju svaku "
@@ -324,6 +326,7 @@ class MainWindow(QMainWindow):
             umenu.addAction("Promeni lozinku…", self.change_password)
             umenu.addAction("Zaključaj (Ctrl+L)", self.lock, QKeySequence("Ctrl+L"))
             self.theme_menu = theme.add_menu(umenu, lambda: self.user)     # v0.55: Svetla / Tamna / Kao sistem
+            spell_ui.install(self, umenu)                                  # P16: „Provera pravopisa” (per user)
             umenu.addSeparator()         # the version used to be visible only in the diagnostics (now administrator only)
             umenu.addAction(f"BRPIS {__version__} – Patološki informacioni sistem").setEnabled(False)
             ubtn = QToolButton(text=f"{self.user.display} · {self.user.role_label} ▾")
@@ -534,6 +537,7 @@ class MainWindow(QMainWindow):
         self.f_frozen_text.setMinimumHeight(110)
         self._loading_frozen = False
         self.f_frozen_text.textChanged.connect(self._frozen_text_changed)
+        spell_ui.attach(self.f_frozen_text)                          # P16: offline spell check
         fl.addWidget(self.f_frozen_text)
         self.frozen_box.hide()
         cl.addWidget(self.frozen_box)
