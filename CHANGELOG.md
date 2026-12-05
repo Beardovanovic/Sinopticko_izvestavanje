@@ -8,7 +8,7 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
-## v0.99.0 — Radne liste i „Na čekanju”, Biblioteka fraza, Prijavi grešku (2026-12-05)
+## v0.99.0 — Radne liste i „Na čekanju”, Biblioteka fraza, Prijavi grešku, bez PDF-a na štampi (2026-12-05)
 
 **Radne liste i status „Na čekanju”**
 - Iznad liste slučajeva **„Radne liste:”** sa brojem slučajeva u svakoj: Čeka imunohistohemiju, Nacrti stariji od
@@ -33,6 +33,10 @@ git switch -c moja-grana origin/release/v0.5
   i podacima koje program sam dodaje (verzija, radno mesto, korisnik, računar, vreme, poslednji redovi dnevnika).
   Ništa se ne šalje van bolnice; slika ostaje u bazi odeljenja.
 - „Moje prijave grešaka…” za korisnika; administrator: „Prijave grešaka…” sa statusom, napomenom i izvozom.
+
+**Štampa**
+- Nalepnice, uputnica za biopsiju (imidžing) i uputnica za FNA (nuklearna medicina) više se ne čuvaju kao PDF;
+  uklonjeno „Štampaj makroskopski opis…”; „Štampa ▾” se ne prikazuje kada nema stavki.
 
 Bez promene šeme baze (ostaje 22; nove tabele se same prave).
 
