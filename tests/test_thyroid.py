@@ -390,13 +390,40 @@ def test_children_get_the_note_and_the_paediatric_lines_instead_of_adult_thresho
     assert "veći od 10 mm" not in text and "≥ 15 mm" not in text
     assert "Indikacija: palpabilan čvor (pacijentkinja napipala); anamneza:" in text
     assert set(T.PAED_LINES) == {f"P{i}" for i in range(1, 10)} and T.PAED_ATA_ONLY <= set(T.PAED_LINES)
-    assert "ponovljena FNA posle 6 meseci" in T.PAED_LINES["P8"]                     # ETA wording by default
+    # Bojan, 5 Dec 2026: Betezda III/IV in a child shows BOTH suggestions, ETA first, each with its source
+    p8 = T.PAED_LINES["P8"].splitlines()
+    assert len(p8) == 3 and "Betezda III ili IV" in p8[0]
+    assert p8[1].startswith("– prema ETA (2022): ponovljena FNA posle 6 meseci")
+    assert p8[2].startswith("– prema ATA (2015):") and "hirurgija (lobektomija sa istmusektomijom)" in p8[2]
+    assert T.CHILD_AGE == 18 and not T.is_child({"answers": {"age_years": "18"}})        # adult from the 18th birthday
+    assert T.is_child({"answers": {"age_years": "17"}})
     for t in [T.PAED_NOTE, *T.PAED_LINES.values()]:
         assert not re.search(r"\d\s*%", t) and not re.search(r"\b[A-Z]\d\d(\.\d)?\b", t)
     for bad in ("", "abc", "-1", "12.5", "130"):
         child["answers"]["age_years"] = bad
         assert ("age_years", "Starost pacijenta (navršene godine)") in T.missing(child)
         assert not T.is_child(child)
+
+
+def test_the_paediatric_betezda_iii_iv_line_prints_both_suggestions_one_under_the_other():
+    child = _complete(systems="both")
+    child["answers"]["age_years"] = "15"
+    child["answers"]["history"] = ["irradiation"]
+    child["nodules"][0]["rec"] = [T.PAED_LINES["P1"], T.PAED_LINES["P8"]]
+    lines = T.report_text(child).splitlines()
+    i = next(n for n, x in enumerate(lines) if x.startswith("  Preporuka: "))
+    assert lines[i] == "  Preporuka: " + T.PAED_LINES["P1"]
+    assert lines[i + 1] == "    Neodređena citologija (Betezda III ili IV) – preporuke smernica za decu se razlikuju:"
+    assert lines[i + 2] == "    – " + T.PAED_P8_ETA and lines[i + 3] == "    – " + T.PAED_P8_ATA
+    html = T.report_html(child)
+    assert T.PAED_P8_ETA in html and T.PAED_P8_ATA in html                    # the print and the PDF
+    assert html.index("prema ETA (2022)") < html.index("prema ATA (2015)")
+    child["nodules"][0]["rec"] = [T.PAED_LINES["P8"]]                          # P8 alone: the rows still follow
+    lines = T.report_text(child).splitlines()
+    i = lines.index("  Preporuka:")
+    assert lines[i + 2] == "    – " + T.PAED_P8_ETA and lines[i + 3] == "    – " + T.PAED_P8_ATA
+    adult = _complete(systems="both")                                          # adults unchanged
+    assert "prema ETA (2022)" not in T.report_text(adult) and "prema ATA" not in T.report_text(adult)
 
 
 def test_missing_lists_what_must_be_filled():

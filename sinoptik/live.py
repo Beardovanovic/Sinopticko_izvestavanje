@@ -48,6 +48,7 @@ _TRIGGERS = (
     ("case_communications", CASES, ("INSERT", "UPDATE", "DELETE")),   # „Saopšteno” (communications.py)
     ("case_comm_flags", CASES, ("INSERT", "UPDATE", "DELETE")),
     ("et_agreement", CASES, ("INSERT", "UPDATE", "DELETE")),          # 1b: et_agreement.py
+    ("lab_run_controls", IHC, ("INSERT", "UPDATE", "DELETE")),        # 3a: the pathologist's control warnings
     ("board_notices", BOARD, ("INSERT", "UPDATE", "DELETE")),         # „Oglasna tabla” (board.py)
     ("board_reads", BOARD, ("INSERT", "UPDATE", "DELETE")),
 )

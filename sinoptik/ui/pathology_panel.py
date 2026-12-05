@@ -4,8 +4,8 @@ Bojan, 2 Dec 2026: "Nuklearna medicina sees our whole report when we Finalizuj r
 imidžing dijagnostiku. The panel shows what order_links.signed_report gives: the signed report with every signed
 addendum, the last signed version while the case is amended or completed, and only the stage while nothing is signed
 – never draft text, never other cases of the patient. „Kopiraj”, „Štampaj…” and the earlier signed versions.
-The imaging window shows it under the order list (permission imaging_pathology_view); Nuklearna medicina uses the
-same panel in a later part.
+The imaging window shows it under the order list (permission imaging_pathology_view); Nuklearna medicina shows it
+in its tab „Citologija” (NM-4, permission nm_cytology_view).
 """
 from __future__ import annotations
 
@@ -40,8 +40,8 @@ def _date(iso: str | None) -> str:
 class PathologyPanel(QGroupBox):
     """set_order(order) shows the pathology report of that order; refresh() rereads it (the window's list timer)."""
 
-    def __init__(self, db, source: str = L.IMG, names: dict | None = None, parent=None):
-        super().__init__("Patologija – potpisan izveštaj (samo čitanje)", parent)
+    def __init__(self, db, source: str = L.IMG, names: dict | None = None, parent=None, title: str = ""):
+        super().__init__(title or "Patologija – potpisan izveštaj (samo čitanje)", parent)
         self.db, self.source = db, source
         self.names = names or {}
         self.order: dict | None = None
