@@ -128,6 +128,84 @@ def test_an_edited_template_registers_as_a_new_version(env, protocols):
     assert others == len(protocols) - 1
 
 
+# ---------------------------------------------------------------- v0.108.0: breast fixation sentence, HER2 0 labels
+HER2_OLD = (("(skor 0 – bez bojenja)", "(skor 0)"), ("(skor 0, ultranizak – HER2-ultralow)", "(skor 0+)"))
+
+
+def before_her2_edit(p):
+    """The breast template as it was before v0.108.0 renamed the two HER2 0 labels (HER2-ultralow)."""
+    q = copy.deepcopy(p)
+    n = 0
+    for s in q.sections:
+        for it in s.items:
+            for o in getattr(it, "options", None) or ():
+                for new, was in HER2_OLD:
+                    if new in o.label:
+                        o.label = o.label.replace(new, was)
+                        n += 1
+    assert n >= 2
+    return q
+
+
+def test_fixation_sentence_survives_a_template_change_after_signing(window, env, protocols):
+    """P6 puts the fixation sentence into the signed text (meta['fixation']); after the template changes, the stored
+    signed text is shown and copied, sentence included, and the Administrator's new limits change nothing."""
+    from datetime import datetime, timedelta
+    from sinoptik import fixation as F
+    db, u = env
+    current = dict(protocols)
+    w = window(db, u["pat"], current)
+    cid = db.save(None, {"case_number": "31/26", "patient_id": "P-8"}, protocols[PROTO], dict(BREAST), "",
+                  "draft", user=u["pat"])
+    t0 = (datetime.now() - timedelta(days=3)).replace(hour=9, minute=0, second=0, microsecond=0)
+    at = (lambda m: (t0 + timedelta(minutes=m)).isoformat(timespec="minutes"))
+    F.save_times(db.conn, cid, {"removed_at": at(0), "formalin_in": at(30), "formalin_out": at(30 + 24 * 60)}, u["pat"])
+    w.open_case(cid)
+    w.update_preview()
+    assert "Hladna ishemija: 30 min" in w.report_text()
+    w.finalize()
+    c = db.get(cid)
+    assert c["status"] == "final" and "Hladna ishemija: 30 min" in c["report_text"]
+    assert F.saved(db.conn, cid)["signed_line"].startswith("Hladna ishemija: 30 min")
+    signed = c["report_text"]
+    current[PROTO] = reworded(protocols[PROTO])
+    F.set_limits(db.conn, True, 20, 6, 72)          # cold ischaemia 30 min would now be out of range
+    w.open_case(cid)
+    w.update_preview()
+    shown = w.report_text()
+    assert shown.rstrip("\n") == signed.rstrip("\n")
+    assert "Hladna ishemija: 30 min" in shown and "Van preporučenog opsega" not in shown
+    assert "(nova formulacija)" not in shown and "Hladna ishemija: 30 min" in w.preview.toPlainText()
+
+
+def test_the_her2_0_label_edit_registers_new_versions_and_keeps_signed_text(window, env, protocols):
+    """v0.108.0 renamed the HER2 0 labels in the two breast templates: both register as new versions (no other
+    template does), and a case signed before shows „skor 0+” as signed, not the new label."""
+    db, u = env
+    old = dict(protocols)
+    for pid in ("breast_bmk", PROTO):
+        old[pid] = before_her2_edit(protocols[pid])
+    T.register_quietly(db, old)
+    answers = {**BREAST, "her2_ihc": "0plus"}
+    text = old[PROTO].render_text(answers, {})
+    assert "Negativan (skor 0+)" in text and "HER2-ultralow" not in text
+    cid = db.save(None, {"case_number": "32/26", "patient_id": "P-7"}, old[PROTO], answers, text, "final",
+                  user=u["pat"])
+    T.register_quietly(db, protocols)                # the program updated to v0.108.0 or later
+    for pid in ("breast_bmk", PROTO):
+        rows = db.conn.execute("SELECT hash FROM template_versions WHERE protocol_id=?", (pid,)).fetchall()
+        assert {r["hash"] for r in rows} == {T.current_hash(old[pid]), T.current_hash(protocols[pid])}
+    others = db.conn.execute("SELECT COUNT(*) FROM template_versions WHERE protocol_id NOT IN (?, ?)",
+                             ("breast_bmk", PROTO)).fetchone()[0]
+    assert others == len(protocols) - 2
+    assert T.signed_text_needed(db.conn, cid, protocols[PROTO]) is not None
+    w = window(db, u["pat"], dict(protocols))
+    w.open_case(cid)
+    shown = w.report_text()
+    assert "Negativan (skor 0+)" in shown and "HER2-ultralow" not in shown
+    assert "HER2-ultralow" in protocols[PROTO].render_text(answers, {})      # a new case gets the new label
+
+
 # ---------------------------------------------------------------- EQA findings in the non-conformance log
 def test_a_non_conformance_from_the_eqa_register_shows_and_filters_as_eqa(protocols, tmp_path):
     """EQA (L9) opens the non-conformance entry (L5) with source „eqa”: it is kept as EQA (not „Laboratorija”), the

@@ -415,6 +415,8 @@ class Protocol:
             s = calculators.SUMMARIES[self.summary](self, answers)
             if s:
                 lines += ["", s]
+        if meta.get("fixation"):                     # P6: cold ischaemia and fixation of a breast specimen
+            lines += ["", meta["fixation"]]
         sign = [meta[k] for k in ("prepared", "signature") if meta.get(k)]
         if sign:
             lines += [""] + sign

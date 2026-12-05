@@ -17,6 +17,8 @@ CASES, LOCKS, LAB, IHC, PHOTOS, SLIDES, WORKPLACE, SCANNER = (
 PHRASES = "phrases"                                                   # Biblioteka fraza (phrases.py)
 BUGS = "bugs"                                                          # „Prijavi grešku…” (bugreport.py)
 AREAS = (CASES, LOCKS, LAB, IHC, PHOTOS, SLIDES, WORKPLACE, SCANNER, PHRASES, BUGS)   # scanner: scanner_orders.py
+BOARD = "board"                                                        # „Oglasna tabla” (board.py)
+AREAS += (BOARD,)
 SOP = "sop"                                                            # „Procedure (SOP)” (sop.py)
 AREAS += (SOP,)
 INTERVAL_KEY = "live_refresh_seconds"
@@ -67,6 +69,9 @@ _TRIGGERS = (
     ("temp_signoffs", LAB, ("INSERT", "UPDATE", "DELETE")),
     ("nonconformances", LAB, ("INSERT", "UPDATE", "DELETE")),         # L5: Neusaglašenosti (nonconformance.py)
     ("nc_kinds", LAB, ("INSERT", "UPDATE", "DELETE")),
+    ("board_notices", BOARD, ("INSERT", "UPDATE", "DELETE")),         # „Oglasna tabla” (board.py)
+    ("board_reads", BOARD, ("INSERT", "UPDATE", "DELETE")),
+    ("positivity_settings", CASES, ("INSERT", "UPDATE", "DELETE")),   # „Stope pozitivnosti” (positivity.py)
 )
 # a running PC's first row (no role yet) is no change for the others
 _WHEN = {("workplaces", "INSERT"): "NEW.role IS NOT NULL"}
