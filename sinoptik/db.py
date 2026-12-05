@@ -352,6 +352,8 @@ class CaseDB:
         reminders.create(self.conn)
         from . import temp_log                       # L4: temperature log of the laboratories (no schema bump)
         temp_log.create(self.conn)
+        from . import nonconformance                 # L5: Neusaglašenosti, the laboratory's log (no schema bump)
+        nonconformance.create(self.conn)
         live.create(self.conn)                       # last: its triggers need every table above
         if version < SCHEMA_VERSION:
             self.conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")

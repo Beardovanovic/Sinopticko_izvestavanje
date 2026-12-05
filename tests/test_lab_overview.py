@@ -743,7 +743,8 @@ def test_window_of_the_administrator(lab, windows, ui, monkeypatch):
     assert w.a_lab.isVisible() and w.lab_btn.text().startswith("Laboratorija")
     assert _menu_texts(w) == ["Narudžbenice…", "Tabla laboratorije…", "Evidencija laboratorije (Excel)…",
                               "Biopsije iz Centra za imidžing…",          # the imaging centre's biopsies
-                              "Verifikacija lotova…"]                     # L2: confirms new antibody lots
+                              "Verifikacija lotova…",                     # L2: confirms new antibody lots
+                              "Neusaglašenosti…"]                         # L5: the laboratory's process errors
     w.show_lab_registry()
     w.show_lab_printers()
     assert opened == ["registry", "printers"]

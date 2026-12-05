@@ -8,7 +8,9 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
-## vX.Y.Z — Temperature: dnevni upis temperatura u laboratoriji (verzija po dodeli)
+## v0.105.0 — Laboratorija: temperature, verifikacija lotova antitela i neusaglašenosti (2026-12-05)
+
+### Temperature (L4)
 
 - **„Temperature…”** na tabli laboratorije: jedan prozor sa današnjim mernim mestima radnog mesta korisnika
   (frižideri, zamrzivači, termostat za parafin, vodeno kupatilo, prostorije) i po jednim poljem za broj. Vreme i
@@ -21,7 +23,42 @@ git switch -c moja-grana origin/release/v0.5
   svaki dan ili jednom nedeljno, povlačenje iz upotrebe. Merenje pamti opseg koji je tada važio.
 - **Mesečni list** po mernom mestu ili po radnom mestu: dani i vrednosti, redovi van opsega sa merom, dani bez
   upisa, ispravke; štampa, PDF, izvoz u Excel i potpis **„Pregledao/la”** (administrator).
-- Bez promene šeme baze (nove tabele se prave same).
+
+### Verifikacija lotova antitela (L2)
+
+- Novi lot antitela (Podaci antitela, uvoz iz Excela ili novo polje „Novi lot” pri prijemu u „Potrošnja antitela”)
+  počinje kao **„Nije verifikovan”**; lotovi koji su već bili u upotrebi kada ova verzija prvi put otvori bazu su
+  **„Ranije u upotrebi”** (bez upozorenja).
+- Zapis po lotu: datum, kontrolno tkivo / blok, poređenje sa prethodnim lotom (da/ne), rezultat (zadovoljava / ne
+  zadovoljava), razblaženje i protokol, ko je radio, komentar. Upisuje Imunolab ili administrator → **„Čeka
+  potvrdu”**; potvrđuje patolog ili administrator koji nije upisao → **„Verifikovan”**. „Ne zadovoljava” →
+  **„Ne koristiti”** odmah.
+- Administrator za svako antitelo bira „Zahteva verifikaciju lota” (podrazumevano uključeno za sva).
+- Upozorenja, nikad ne blokiraju: redovi u „Na bojenju…”, IHC kartica, **„Verifikacija lotova: n”** na tabli
+  Imunolaba, red ispod reda imunohistohemije kod patologa. Patolog u meniju Laboratorija vidi **„Verifikacija
+  lotova (n)…”** samo dok nešto čeka njega.
+- Prozor **„Verifikacija lotova…”**: spisak za period i izvoz u Excel (red po lotu, pločice obojene njime i koliko
+  pre potvrde).
+
+### Neusaglašenosti (L5)
+
+- Nova evidencija **Neusaglašenosti** (L5): vrsta, gde se desilo (Imunolab, Histolab, Citologija, Makroskopija,
+  Prijem materijala, Spoljašnji materijal, Drugo), PH broj, blok i pločica (bez imena pacijenta i matičnog broja),
+  kratak opis i šta je odmah preduzeto; kasnije uzrok i korektivna mera; status otvoreno / zatvoreno; ko je upisao i
+  kada, ko je zatvorio i kada.
+- Brz upis tamo gde se radi: **desni klik na karticu** table laboratorije, dugme **„Upiši kao neusaglašenost…”** na
+  kartici „Nije moguće” (razlog se prepisuje), **„Neusaglašenost…”** u prozoru makroskopije i u prijemu
+  spoljašnjeg materijala. Polja su popunjena iz onoga na čemu se radi; klik na vrstu odmah upisuje (dva klika).
+  Upis nikada ne zaustavlja rad.
+- **„Neusaglašenosti…”** na tabli laboratorije (administrator vidi broj otvorenih) i u meniju Laboratorija:
+  filteri po periodu, vrsti, mestu i statusu, otvorene prve; tehničar vidi svoje radno mesto i zajednička mesta,
+  administrator sve. Uzrok i korektivnu meru upisuje laboratorija, zatvara administrator.
+- Statistika po vrsti, po mestu i po mesecima za izabranu vrstu, izvoz u Excel (spisak i zbirovi). Nikakva
+  statistika po osobi – ovo je evidencija grešaka u procesu, ne ocena rada.
+- Spisak vrsta uređuje administrator (dodaj, preimenuj, obavezan razlog, van upotrebe, redosled).
+
+Bez promene šeme baze: nove tabele (`temp_points`, `temp_readings`, `temp_signoffs`, `ab_lot_checks`,
+`nonconformances`, `nc_kinds`) prave se same pri pokretanju.
 
 ## v0.93.1 — Nuklearna medicina: kod dece obe preporuke za Betezda III/IV (2026-12-05)
 

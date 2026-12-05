@@ -49,6 +49,7 @@ from .. import communications as comm
 from . import communications as comm_ui
 from . import et_agreement as et_ui
 from . import reminders as rem_ui
+from . import nonconformance as nc_ui
 
 STATUS_LABEL = {"draft": "nacrt", "final": "finalizovan"}
 
@@ -346,6 +347,7 @@ class MainWindow(QMainWindow):
             "imaging": [self.a_imaging], "imaging_board": [self.a_imaging_board],
             "nuclear_admin": [self.a_nuclear],                                              # NM-2
         }
+        nc_ui.install_main(self)                       # L5: Neusaglašenosti (Laboratorija ▾, grossing window)
 
     def _build_ui(self):
         split = QSplitter()
