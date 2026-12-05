@@ -47,6 +47,7 @@ _TRIGGERS = (
     ("case_comm_flags", CASES, ("INSERT", "UPDATE", "DELETE")),
     ("et_agreement", CASES, ("INSERT", "UPDATE", "DELETE")),          # 1b: et_agreement.py
     ("lab_run_controls", IHC, ("INSERT", "UPDATE", "DELETE")),        # 3a: the pathologist's control warnings
+    ("prior_checks", CASES, ("INSERT", "UPDATE", "DELETE")),          # P12: raniji_nalazi.py
 )
 # a running PC's first row (no role yet) is no change for the others
 _WHEN = {("workplaces", "INSERT"): "NEW.role IS NOT NULL"}

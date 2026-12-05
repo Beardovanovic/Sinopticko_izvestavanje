@@ -49,6 +49,7 @@ from .. import communications as comm
 from . import communications as comm_ui
 from . import et_agreement as et_ui
 from . import reminders as rem_ui
+from . import raniji_nalazi as prior_ui
 
 STATUS_LABEL = {"draft": "nacrt", "final": "finalizovan"}
 
@@ -295,6 +296,7 @@ class MainWindow(QMainWindow):
         smenu.addAction("Saopštenja nalaza…", lambda: comm_ui.show_admin(self))   # who was told a result (Excel)
         smenu.addAction("Ex tempore – saglasnost…", lambda: et_ui.show_admin(self))   # 1b: counts, Excel
         smenu.addAction("Podsetnici…", lambda: rem_ui.show_admin(self))   # 2: rules on/off, antibody panels
+        smenu.addAction("Raniji nalazi – provereno…", lambda: prior_ui.show_admin(self))   # P12: Excel, rules
         self.a_photo_duty = smenu.addAction("Obavezno dodeljivanje fotografija (Makroskop i Makroskopija)")
         self.a_photo_duty.setCheckable(True)
         self.a_photo_duty.setToolTip("Tehničar na Makroskopu i ko radi na računaru za makroskopiju moraju svaku "
@@ -476,6 +478,7 @@ class MainWindow(QMainWindow):
         meta.addRow("", self.l_links)
         et_ui.build(self, row1, meta)                  # 1b: „Bez daljeg materijala”, the line of the agreement
         meta.addRow("ID pacijenta:", self.f_pid)
+        prior_ui.build(self, meta)                     # P12: the patient's earlier signed cases (strip)
         self.f_view = QComboBox()
         self.f_view.addItem("Ceo protokol", "all")
         self.f_view.addItem("Makroskopski opis", "gross")
@@ -1655,6 +1658,8 @@ class MainWindow(QMainWindow):
             return                                   # 1b: the agreement of the ex tempore, a required choice
         if (self.user is None or self.can("finalize")) and not rem_ui.sign_warning(self):
             return                                   # 2: unanswered reminders – a warning, never a block
+        if (self.user is None or self.can("finalize")) and not prior_ui.sign_check(self):
+            return                                   # P12: disagreements with earlier results, never blocking
         if self.user is not None:
             if not self.can("finalize"):
                 QMessageBox.information(self, "Finalizacija", "Izveštaj finalizuje (potpisuje) patolog.")
@@ -1672,6 +1677,7 @@ class MainWindow(QMainWindow):
             self.copy_report(silent=True)
             self.statusBar().showMessage("Finalizovano i potpisano. Izveštaj je kopiran u clipboard.", 5000)
             et_ui.after_signed(self)                 # 1b: the agreement judged before the signature
+            prior_ui.after_signed(self)              # P12: „Provereno” marks of a case saved by the signature
             comm_ui.after_signed(self, was_frozen)   # ex tempore: offer the record of who was told
 
     def apply_suggestions(self):
@@ -1827,6 +1833,7 @@ class MainWindow(QMainWindow):
                               "a slučaj se ne otvara i ne menja.")
             self.patient_list.addItem(li)
         self.right_tabs.setTabText(2, f"Pacijent ({len(rows)})" if rows else "Pacijent")
+        prior_ui.refresh(self)                         # P12: the strip of earlier signed cases
         self.refresh_radiology()
 
     def refresh_radiology(self):
