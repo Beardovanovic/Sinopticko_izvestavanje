@@ -121,6 +121,7 @@ PERMISSIONS = {
     "nm_reopen_own": {"nuclear"},              # own signature, up to thyroid.REOPEN_DAYS days
     "nm_print": {"admin", "nuclear"},
     "nm_order": {"admin", "nuclear"},          # NM-3: the FNA order goes with the smears on paper (no resident)
+    "nm_cytology_view": {"admin", "nuclear"},  # NM-4: the signed cytology of the department's own orders, read only
 }
 PRINT_REFUSED = "Lekar na specijalizaciji ne štampa. Štampa patolog (ili tehničar, administrator)."
 # What each level sees (v0.45): an option of the windows -> the permissions of which any one lets the user use it.
@@ -194,7 +195,11 @@ UI_OPTIONS = {
     "nuclear": ("nm_report",),                # NM-2: the Nuklearna medicina window (thyroid ultrasound, TI-RADS)
     "nm_print": ("nm_print",),                # its „Štampa ▾”
     "nm_order": ("nm_order",),                # NM-3: „Uputnica za punkciju (FNA)…” on a nodule card
+    "nm_cytology": ("nm_cytology_view",),     # NM-4: the tab „Citologija” of the Nuklearna medicina window
+    "nuclear_tab": ("imaging_view",),         # NM-4: the tab „Nuklearna medicina” of the reporting window (read only)
     "nuclear_admin": ("nm_reopen",),          # „Nuklearna medicina…” in the reporting window (the Administrator)
+    "rfzo_sheet": ("lab_work",),              # RFZO 4a: „RFZO usluge…” – the code sheet for BIRPIS
+    "rfzo_admin": ("manage",),                # „RFZO šifre…”: codes per workplace and per event (Administrator)
 }
 
 

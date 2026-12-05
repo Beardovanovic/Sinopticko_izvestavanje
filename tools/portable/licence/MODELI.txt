@@ -1,0 +1,37 @@
+BRPIS – MODELI KOJI SE PREUZIMAJU POSEBNO I SKUPOVI PODATAKA NA KOJIMA SU UČENI
+================================================================================
+
+Ovi modeli nisu u zip-u. Na računare ih preuzimaju pomoćni .bat fajlovi (u folder modeli\) ili se kopiraju
+sa računara na kome su već preuzeti. Licenca je ona koju autor navodi na kartici modela na Hugging Face-u
+(provereno 3. 12. 2026). Tekstovi: Apache-2.0.txt, Whisper-LICENSE.txt (MIT), llama.cpp-LICENSE.txt (MIT).
+
+DIKTIRANJE (Preuzmi model za diktiranje.bat, Preuzmi modele za poredjenje.bat)
+  Systran/faster-whisper-large-v3              MIT          pretvoren iz openai/whisper-large-v3 (Apache-2.0)
+  mobiuslabsgmbh/faster-whisper-large-v3-turbo MIT          pretvoren iz openai/whisper-large-v3-turbo (MIT)
+  Sagicc/faster-whisper-large-v3-sr            MIT          doučen za srpski
+  Sagicc/faster-whisper-large-sr-v2            MIT          doučen za srpski
+  Sagicc/whisper-large-v3-sr-cmb               Apache-2.0   doučen za srpski (osnova openai/whisper-large-v3)
+  GoranS/whisper-large-v3-turbo-hr-parla       Apache-2.0   doučen za hrvatski (osnova openai/whisper-large-v3)
+  Whisper (OpenAI), kod i modeli: https://github.com/openai/whisper – Whisper-LICENSE.txt
+
+  Skupovi podataka na kojima su srpski i hrvatski modeli doučeni (navode ih autori modela):
+    Common Voice (Mozilla Foundation)          CC0 1.0
+    FLEURS (Google)                            CC BY 4.0
+    ParlaSpeech-RS                             CC BY 4.0
+    Južne vesti                                CC BY-SA 4.0
+    ParlaSpeech-HR                             CC BY-SA 4.0
+
+TREĆE ČITANJE NALEPNICA PREPARATA (Preuzmi model za nalepnice.bat)
+  ggml-org/GLM-OCR-GGUF                        MIT          pretvoren iz zai-org/GLM-OCR (MIT)
+  llama.cpp (llama-server.exe sa DLL-ovima)    MIT          https://github.com/ggml-org/llama.cpp – llama.cpp-LICENSE.txt
+
+PROVERA ORGANA NA FOTOGRAFIJAMA (Preuzmi model za proveru organa.bat)
+  onnx-community/dinov2-small                  Apache-2.0   izvezen iz facebook/dinov2-small (Apache-2.0)
+
+PREDLOG TEKSTA „Prepiši mojim stilom” (Preuzmi model za predlog teksta.bat)
+  unsloth/gemma-4-E4B-it-GGUF (podrazumevani) Apache-2.0   pretvoren iz google/gemma-4-E4B-it (Apache-2.0)
+  Qwen/Qwen3.5-4B-GGUF (drugi model)           Apache-2.0   prema kartici modela Qwen/Qwen3.5-4B
+
+MODELI U SAMIM PAKETIMA (u zip-u su)
+  RapidOCR PP-OCRv6 (prvo čitanje nalepnica)   licence modela: paketi\rapidocr-*\MODEL_LICENSES.md
+  Tesseract tessdata_best/eng (drugo čitanje)   Apache-2.0: tesseract\LICENCA.txt
