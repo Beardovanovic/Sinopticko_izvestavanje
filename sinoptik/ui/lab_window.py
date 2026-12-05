@@ -225,6 +225,21 @@ class OrderCard(QFrame):
                                                                      if a.get("staining_at") else "nije započeto")
                                         for a in order["antibodies"]))
             lay.addWidget(ticks)
+        if order["kind"] in ("antibodies", "plain") and state in ("working", "done"):   # 3a/3b: a control failed
+            from .. import ihc_runs                  # order["qc"]: put on by the board's reload
+            runs_ = order.get("qc") or {}
+            names = {a["n"]: a["name"] for a in order.get("antibodies") or ()}
+            if order["kind"] == "plain":             # 3b: a Histolab special stain is one slide, line 0
+                names = {ihc_runs.STAIN_LINE: L.analysis_text(order, antibodies=False)}
+            again = [names[n] for n, st in sorted(runs_.items()) if st == ihc_runs.FAILED and n in names]
+            going = [names[n] for n, st in sorted(runs_.items()) if st == ihc_runs.REPEATING and n in names]
+            if again or going:
+                qc = QLabel(" · ".join(([f"Ponoviti: {esc(', '.join(again))} (kontrola nije prošla)"] if again else [])
+                                       + ([f"Ponavlja se: {esc(', '.join(going))}"] if going else [])))
+                qc.setObjectName("labStaining")
+                qc.setWordWrap(True)
+                qc.setToolTip("Kontrole bojenja… na traci table")
+                lay.addWidget(qc)
         if order["kind"] == "antibodies" and state in ("working", "done"):     # v0.47: internal to the laboratory
             stainer = L.stainer_text(order)
             if stainer or state == "working":
@@ -951,13 +966,14 @@ class ServicesDialog(PlainDialog):
         self.setWindowTitle("Analize koje laboratorije nude lekarima")
         self.resize(760, 420)
         lay = QVBoxLayout(self)
-        self.table = QTableWidget(0, 4)
-        self.table.setHorizontalHeaderLabels(["Analiza", "Laboratorija", "Lekar upisuje", "U ponudi"])
+        self.table = QTableWidget(0, 5)
+        self.table.setHorizontalHeaderLabels(["Analiza", "Laboratorija", "Lekar upisuje", "U ponudi",
+                                              "Kontrola bojenja"])
         self.table.setSelectionBehavior(QAbstractItemView.SelectRows)
         self.table.setSelectionMode(QAbstractItemView.SingleSelection)
         self.table.setEditTriggers(QAbstractItemView.NoEditTriggers)
         self.table.horizontalHeader().setSectionResizeMode(0, QHeaderView.Stretch)
-        for c in (1, 2, 3):
+        for c in (1, 2, 3, 4):
             self.table.horizontalHeader().setSectionResizeMode(c, QHeaderView.ResizeToContents)
         self.table.itemSelectionChanged.connect(self._selection)
         lay.addWidget(self.table, 1)
@@ -966,8 +982,15 @@ class ServicesDialog(PlainDialog):
         add.clicked.connect(self.add)
         self.toggle_btn = QPushButton("Ukloni iz ponude")
         self.toggle_btn.clicked.connect(self.toggle)
+        # 3b: which Histolab special stains get a control slide – the administrator decides, for every PC
+        self.control_btn = QPushButton("Isključi kontrolu bojenja")
+        self.control_btn.setToolTip("Specijalno bojenje Histolaba: da li uz njega ide kontrolna pločica (Kontrole "
+                                    "bojenja…)")
+        self.control_btn.clicked.connect(self.toggle_control)
+        self.control_btn.setVisible(user is None or user.role == "admin")
         row.addWidget(add)
         row.addWidget(self.toggle_btn)
+        row.addWidget(self.control_btn)
         row.addStretch(1)
         close = QPushButton("Zatvori")
         close.clicked.connect(self.accept)
@@ -980,11 +1003,17 @@ class ServicesDialog(PlainDialog):
         ok, rows = guarded(self, self.windowTitle(), self.db.lab.services, active_only=False)
         if not ok:
             return
+        from .. import ihc_runs
         self._rows = rows
+        ok, off = guarded(self, self.windowTitle(), ihc_runs.stains_off, self.db.conn)
+        off = off if ok else set()
         self.table.setRowCount(len(self._rows))
         for i, s in enumerate(self._rows):
+            s["stain"] = ihc_runs.is_stain(s)
+            s["control"] = s["stain"] and s["id"] not in off
             for j, v in enumerate((s["name"], L.LABS.get(s["lab"], s["lab"]), L.KINDS.get(s["kind"], s["kind"]),
-                                   "da" if s["active"] else "ne")):
+                                   "da" if s["active"] else "ne",
+                                   ("da" if s["control"] else "ne") if s["stain"] else "")):
                 it = QTableWidgetItem(v)
                 if not s["active"]:
                     theme.set_item_tone(it, "inactive")
@@ -1001,6 +1030,9 @@ class ServicesDialog(PlainDialog):
         self.toggle_btn.setEnabled(mine)
         self.toggle_btn.setText("Vrati u ponudu" if s and not s["active"] else "Ukloni iz ponude")
         self.toggle_btn.setToolTip("" if mine or not s else "Ovu analizu radi druga laboratorija.")
+        self.control_btn.setEnabled(bool(s) and s.get("stain", False))
+        self.control_btn.setText("Uključi kontrolu bojenja" if s and s.get("stain") and not s.get("control")
+                                 else "Isključi kontrolu bojenja")
 
     def add(self):
         d = NewServiceDialog(L.user_labs(self.user), self.current_lab, self)
@@ -1016,6 +1048,22 @@ class ServicesDialog(PlainDialog):
             return
         guarded(self, self.windowTitle(), self.db.lab.set_service_active, s["id"], not s["active"], self.user)
         self.refresh()
+
+    def toggle_control(self):
+        """3b: the administrator switches a special stain's control slide on or off."""
+        from .. import ihc_runs
+        s = self._selected()
+        if not s or not s.get("stain"):
+            return
+        row = self.table.currentRow()
+        try:
+            ihc_runs.set_stain_control(self.db.conn, s["id"], not s["control"], self.user)
+        except ihc_runs.RunError as e:
+            QMessageBox.warning(self, self.windowTitle(), str(e))
+        except storage.Errors:
+            QMessageBox.information(self, self.windowTitle(), DB_AWAY)
+        self.refresh()
+        self.table.selectRow(row)
 
 
 class NewServiceDialog(QDialog):
@@ -1730,6 +1778,9 @@ class LabWindow(QMainWindow):
                            tip="Lekar je naručio na papirnoj uputnici: laboratorija upisuje narudžbenicu sama")
         self.a_usage = act("Potrošnja antitela…", self.show_usage,
                            tip="Koliko se antitela troši (1, 3, 6 i 12 meseci), zaliha, predlozi i izvoz u Excel")
+        self.a_controls = act("Kontrole bojenja…", self.show_controls,
+                              tip="Ture bojenja i kontrole (Imunolab: ER, PR, HER2 i PD-L1; Histolab: specijalna "
+                                  "bojenja i dnevna HE kontrola), pločice za ponavljanje")
         self.a_devices = act("Aparati…", self.show_devices,
                              tip="Spisak aparata laboratorije: stainer aparati i drugi")
         self.a_gross = act("Makroskopija…", self.show_grossing, "Ctrl+M",
@@ -1858,6 +1909,7 @@ class LabWindow(QMainWindow):
         self.a_devices.setVisible(ui_visible(user, "lab_devices") and bool(labs))
         self.a_paper.setVisible(ui_visible(user, "lab_paper_order") and bool(labs))
         self.a_usage.setVisible(ui_visible(user, "lab_usage") and "imuno" in labs)
+        self.a_controls.setVisible(ui_visible(user, "lab_usage") and bool(labs))   # 3a Imunolab, 3b/3c Histolab
         self.a_biopsies.setVisible(ui_visible(user, "imaging_receive"))
         self.a_cyto.setVisible(CB.LAB in labs and (user is None or user.can("lab_work")))
         self.a_nm.setVisible(self.a_cyto.isVisible())        # NM-3: only the cytology bench receives NM smears
@@ -1965,6 +2017,15 @@ class LabWindow(QMainWindow):
             if not force and stamp == self._stamp:
                 return
             data = self.db.lab.board(self.scope, done_day=day, done_number=number)
+            from .. import ihc_runs                   # 3a: the controls of the runs, on the cards they concern
+            qc = ihc_runs.states(self.db.conn, [o["id"] for k in ("working", "done") for o in data[k]
+                                                if o["kind"] == "antibodies"
+                                                or (o["kind"] == "plain" and o["lab"] == ihc_runs.HISTO)])
+            for k in ("working", "done"):
+                for o in data[k]:
+                    mine = {n: st for (oid, n), st in qc.items() if oid == o["id"]}
+                    if mine:
+                        o["qc"] = mine
             stock = L.alerts_text(self.db.lab.stock_alerts()) if self._shows_imuno() else ""
             self._stamp = stamp
         except Exception as e:  # noqa: BLE001 - the share is away for a moment: try again at the next tick
@@ -2222,6 +2283,13 @@ class LabWindow(QMainWindow):
         if self.can_act:
             from .ab_usage import UsageDialog
             UsageDialog(self.db, self.user, self).exec()
+            self.reload(force=True)
+
+    def show_controls(self):
+        """„Kontrole bojenja…” (Imunolab 3a; Histolab 3b, 3c) – of the laboratory the board shows."""
+        if self.can_act:
+            from .ihc_runs import ControlsDialog
+            ControlsDialog(self.db, self.user, self, lab=self.scope).exec()
             self.reload(force=True)
 
     def cancel_paper(self, order_id: int, seen: dict | None = None):

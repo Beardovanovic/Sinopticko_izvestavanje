@@ -8,6 +8,70 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.93.1 — Nuklearna medicina: kod dece obe preporuke za Betezda III/IV (2026-12-05)
+
+- Kod pacijenta mlađeg od 18 godina red preporuke **„Neodređena citologija (Betezda III ili IV)”** sada daje obe
+  preporuke, jednu ispod druge, svaku sa izvorom: **prema ETA (2022)** ponovljena FNA posle 6 meseci, a ako je nalaz
+  ponovo neodređen, dalji postupak dogovoriti na multidisciplinarnom konzilijumu; **prema ATA (2015)** kod većine
+  čvorova prednost ima hirurgija (lobektomija sa istmusektomijom) u odnosu na ponovljenu FNA. Isto u spisku za
+  štikliranje, u tekstu izveštaja, na štampi i u PDF-u. Nema podešavanja koje bira jednu od njih.
+- Punoletstvo ostaje od navršenih 18 godina. Kod odraslih se ništa ne menja.
+
+## v0.93.0 — BRPIS i u imenu foldera u zip-u (2026-12-05)
+
+- Folder **u zip-u** prenosive verzije sada se zove **BRPIS** (ranije Sinoptik). Ime samog zip fajla ostaje
+  `Sinoptik-<verzija>-portable-win64.zip`, pa svi računari i dalje sami primaju nove verzije (starter folder u
+  zip-u nalazi po sadržaju, ne po imenu).
+- **Ko raspakuje zip ručno:** novi folder se zove BRPIS; iz starog foldera se prenose isti fajlovi kao i do sada
+  (modeli\, sinoptik.ini, diktiranje_recnik.txt, diktiranje_uzorci\). Postojeći folder (npr. Desktop\Sinoptik),
+  prečica, Sinoptik.bat i zakazani zadaci ostaju kako jesu.
+- „Objavi ovu verziju” pakuje u isti folder BRPIS. GitHub Release se zove **„BRPIS <verzija>”**.
+
+## v0.92.0 — Histolab: kontrole specijalnih bojenja i dnevna HE kontrola (2026-12-05)
+
+- **„Kontrole bojenja…”** sada ima i Histolab: specijalna bojenja (npr. PAS, Giemsa) idu u turu bojenja kada
+  se završe; kontrola po bojenju (pozitivna, negativna, komentar), „Ponoviti” na kartici kada kontrola ne prođe.
+- Administrator u „Analize…” uključuje ili isključuje kontrolu za svako bojenje (kolona „Kontrola bojenja”).
+- **Kartica „HE kontrola”**: dnevna HE kontrola po stainer aparatu (u redu / nije u redu, komentar), istorija
+  i izvoz u Excel. Tehničar koji ima obe laboratorije bira laboratoriju u prozoru.
+- Bez promene šeme baze (nove tabele se same prave).
+
+## v0.91.0 — Imunohistohemija: ture bojenja i kontrole (2026-12-05)
+
+- **„Kontrole bojenja…”** na tabli Imunolaba: **tura bojenja** = dan + stainer + tura; pločice ulaze u turu na
+  „Na bojenju…”, a klon i lot antitela se u tom trenutku pamte uz pločicu.
+- **Kontrole samo za ER, PR, HER2 i PD-L1**: pozitivna i negativna kontrola, kontrolno tkivo i komentar;
+  dugme **„Sve kontrole u redu”**.
+- **Neuspela kontrola**: „Ponoviti” na kartici i u prozoru; „Na bojenju ponovo” vezuje novu turu za staru.
+- Patolog vidi stanje kontrole na redu imunohistohemije (samo na ekranu, nikada ne blokira potpisivanje).
+- Izvoz u Excel: „Kontrole bojenja” i „Pločice po lotu”; pretraga po lotu.
+- Bez promene šeme baze (nove tabele se same prave).
+
+## v0.90.0 — Podsetnici: dodatne analize koje dijagnoza traži (2026-12-04)
+
+- Traka **„Podsetnik”** iznad obrasca: kada odgovori u obrascu ispune pravilo (npr. karcinom kolona → MMR,
+  karcinom dojke → ER, PR, HER2, Ki-67, karcinom želuca → HER2, orofarinks → p16), lekar vidi šta se preporučuje i
+  izvor preporuke. Dugmad: **„Naruči”** (popunjava traku „Dodatna obrada materijala” imunohistohemijom i antitelima
+  panela; narudžbenica se šalje kao i do sada), **„Već urađeno”** i **„Nije potrebno”** (kratak razlog).
+- Pre prikaza se gledaju narudžbenice ovog slučaja i drugih slučajeva istog pacijenta: ako je analiza već
+  naručena ili urađena (npr. na ranijoj biopsiji), podsetnik to kaže („već urađeno na <PH broj>”) i ne traži klik.
+- Pri potpisu: neodgovoreni podsetnici u jednom upozorenju; **nikad ne blokiraju** potpis.
+- Administrator (Podešavanja ▸ Podsetnici…): svako pravilo uključeno ili isključeno za odeljenje i paneli antitela
+  (MMR = MLH1, PMS2, MSH2, MSH6 itd.). Pravila su u `sinoptik/data/podsetnici.json`.
+- Nove tabele (`ab_panels`, `case_reminders`) prave se same pri pokretanju; verzija šeme baze se ne menja.
+
+## v0.89.0 — Nuklearna medicina, deo 4: Betezda citologija štitaste žlezde po uputnici (2026-12-04)
+
+- Kartica **„Nuklearna medicina”** desno u prozoru za izveštavanje: uputnice za punkciju pacijenta i potpisani
+  nalazi štitaste žlezde sa dijagramom (patolog i administrator; kao „Radiologija”). **„Novi slučaj po uputnici”**
+  otvara slučaj **Štitasta žlezda – citologija (Betezda 2023)** sa brojem (PH) upisanim pri prijemu na Citologiji
+  i popunjava vrstu uzorka (punkcija pod ultrazvukom ili palpacijom), režanj, najveći prečnik, nalaz ultrazvuka i
+  kliničke podatke. Nikad procenat rizika (ROM) ni MKB-10 šifru.
+- U prozoru Nuklearne medicine: faza slučaja pod karticom čvora, **kategorija Betezda** kao oznaka na kartici čvora
+  i u spisku pregleda, a posle potpisa (Finalizuj) ceo potpisani nalaz u kartici **„Citologija”** (samo za čitanje).
+  Pre potpisa se nalaz ne vidi.
+- Bez ROM-a i bez MKB šifara.
+
 ## v0.88.1 — Tekstovi licenci u prenosivoj verziji (2026-12-04)
 
 - **Folder `licence\` u zip-u**: tekstovi licenci delova programa koje su napisali drugi, preuzeti od samih autora
