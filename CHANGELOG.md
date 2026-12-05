@@ -67,6 +67,40 @@ git switch -c moja-grana origin/release/v0.5
   kad je vreme van granica.
 
 - Bez promene šeme baze (šema ostaje 22; nove tabele se prave same).
+## v0.102.0 — Broj fragmenata na preparatu, izmenjeni izveštaj „Prethodno izvešteno kao” i RFZO šifra pregleda (2026-12-05)
+
+**Broj fragmenata na preparatu (I2)**
+- Računar koji indeksira preparate prebroji komade tkiva na skenu male uvećanja svakog novog preparata (nikad puna
+  rezolucija, jedan preparat odjednom). Broj se poredi sa makroskopskim opisom: po kalupu iz „Ključ kaseta”
+  („1 – 3 fragmenta”, „K2: 2 isečka”, A1…An), inače „Broj delova tkiva” ili jedan jasan broj u opisu kad broj ima
+  jedan kalup; raspon brojeva koristi opis svog broja.
+- Ispod preparata u „Preparati” i u pregledu preparata: **„Fragmenti: opis 3, preparat 2”**, u boji upozorenja samo
+  kad je na preparatu manje fragmenata nego u opisu. Umnožak (više preseka) je u redu, više je samo informacija.
+  Nejasan opis („multipli”, „nekoliko”, „do 3”), ex tempore i nesiguran kalup se ne porede. Ništa se ne blokira.
+- Administrator: **Podešavanja ▸ Broj fragmenata na preparatima…** (uključeno, najmanji fragment u mm², upozorenje i
+  kad je više, stari preparati, ponovno brojanje). Broje se preparati skenirani od prvog dana brojanja.
+
+**Izmenjeni izveštaj (P4)**
+- Potpis izmenjene verzije koja se razlikuje od poslednje potpisane traži **vrstu izmene**: Izmena dijagnoze,
+  Ispravka podataka, Dopuna, Ispravka teksta (za prve dve obavezan kratak razlog). „Odustani od potpisa” ostavlja
+  slučaj nepotpisan.
+- Izveštaj pod redom „IZMENJENI IZVEŠTAJ” štampa „Vrsta izmene: … · datum · potpisnik”, a za izmenu dijagnoze
+  **„Prethodno izvešteno kao: …”** iz sačuvane prethodne verzije (inače „Izmenjeni delovi: …”). Isti tekst vide
+  centar za imidžing i Nuklearna medicina.
+- Administrator: **Podešavanja ▸ Izmenjeni izveštaji…** (period, zbir po vrsti, izvoz u Excel, isključivanje reda
+  „Prethodno izvešteno kao”). Dodaci su nepromenjeni.
+
+**RFZO šifra pregleda (4c)**
+- Traka **„RFZO pregled”** ispod zaglavlja slučaja: jedna ili više šifara pregleda za svaki PH broj („Potvrdi
+  predlog”, „Dodaj šifru…”, „Ukloni ▾”). Izbor iz svih 361 RFZO šifre, pretraga po bilo kojoj reči ili delu reči bez
+  obzira na velika slova i kvačice; predlozi (★) iz šablona, procedure, mesta i vrste uzorka, oznake na posudi,
+  makroskopskog opisa i ranijih izbora za isti šablon. Raspon brojeva: red za ceo raspon unosi se jednom.
+- Šifre pregleda ulaze u list „RFZO usluge” i u „RFZO unos” (šifra + količina); list pokazuje brojeve „bez šifre
+  pregleda”, dvoklik otvara izbor. Novo RFZO radno mesto „Patohistološki pregled”; citološke šifre ostaju Citologiji.
+- Administrator: kartica „Predlozi pregleda” (reči za organe, šabloni, dodela šifara). Ništa ne blokira potpis.
+
+Bez promene šeme (nove tabele slide_fragments, report_amendments i rfzo_pregled, CREATE TABLE IF NOT EXISTS).
+
 ## v0.99.0 — Radne liste i „Na čekanju”, Biblioteka fraza, Prijavi grešku, bez PDF-a na štampi (2026-12-05)
 
 **Radne liste i status „Na čekanju”**

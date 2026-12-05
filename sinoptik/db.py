@@ -356,6 +356,8 @@ class CaseDB:
         phrases.create(self.conn)
         from . import bugreport                      # „Prijavi grešku…”: reports and pictures (no schema bump)
         bugreport.create(self.conn)
+        from . import amendments                     # P4: the kind of change of an amended report (no schema bump)
+        amendments.create(self.conn)
         from . import board                          # „Oglasna tabla”: notices and read receipts (no schema bump)
         board.create(self.conn)
         from . import positivity                     # „Stope pozitivnosti”: the Administrator's settings (no bump)
