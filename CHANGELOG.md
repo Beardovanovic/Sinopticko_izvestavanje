@@ -8,6 +8,15 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.92.0 — Histolab: kontrole specijalnih bojenja i dnevna HE kontrola (2026-12-05)
+
+- **„Kontrole bojenja…”** sada ima i Histolab: specijalna bojenja (npr. PAS, Giemsa) idu u turu bojenja kada
+  se završe; kontrola po bojenju (pozitivna, negativna, komentar), „Ponoviti” na kartici kada kontrola ne prođe.
+- Administrator u „Analize…” uključuje ili isključuje kontrolu za svako bojenje (kolona „Kontrola bojenja”).
+- **Kartica „HE kontrola”**: dnevna HE kontrola po stainer aparatu (u redu / nije u redu, komentar), istorija
+  i izvoz u Excel. Tehničar koji ima obe laboratorije bira laboratoriju u prozoru.
+- Bez promene šeme baze (nove tabele se same prave).
+
 ## v0.91.0 — Imunohistohemija: ture bojenja i kontrole (2026-12-05)
 
 - **„Kontrole bojenja…”** na tabli Imunolaba: **tura bojenja** = dan + stainer + tura; pločice ulaze u turu na
