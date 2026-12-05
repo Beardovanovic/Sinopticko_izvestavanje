@@ -35,6 +35,7 @@ git switch -c moja-grana origin/release/v0.5
 - „Moje prijave grešaka…” za korisnika; administrator: „Prijave grešaka…” sa statusom, napomenom i izvozom.
 
 Bez promene šeme baze (ostaje 22; nove tabele se same prave).
+
 ## v0.94.0 — RFZO usluge: šifre po radnim mestima i lista za unos u BIRPIS (2026-12-05)
 
 - Novi prozor **„RFZO usluge…”** (Laboratorija; tehničar i administrator): za izabrano radno mesto i dan ili period,
