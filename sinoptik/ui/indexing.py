@@ -795,6 +795,8 @@ class IndexSharing(QObject):
         # v0.60: the third reading of slide labels (GLM-OCR) when this computer is switched on for it
         self.third = X.ThirdReader(win.db, "program", log=lambda text: None,
                                    root=lambda: X.local_path(self.root("slides")))
+        from .. import fragments                    # I2: pieces of tissue on the slides this computer indexes
+        self.fragments = fragments.Counter(self.third._connect, X.hostname())
         self._pool = QThreadPool(self)
         self._pool.setMaxThreadCount(2)
         self._sig = _ShareSignals()
@@ -944,6 +946,7 @@ class IndexSharing(QObject):
         X, db = self.X, self.win.db
         self._reload_sources()
         from .. import sources
+        counted = []                                    # I2: (folder id, root) of the slide folders indexed here
         for slot in self._slots():
             kind, f = self.kinds[slot], self.sources[slot]
             root = self.root(slot)
@@ -983,6 +986,7 @@ class IndexSharing(QObject):
                 if self.errors.get(slot, "").endswith("indeks ostaje kakav je"):
                     self.errors.pop(slot, None)
                 if not kind.photos:
+                    counted.append((kind.src, X.local_path(root)))
                     reread = X.REREAD_KEY if kind.src is None else f"{X.REREAD_KEY}_{kind.src}"
                     if X.take_request(db, self.win.settings, reread):
                         part = self._slide_part(kind.src)
@@ -1002,6 +1006,10 @@ class IndexSharing(QObject):
             self.third.tick()
         except Exception as e:                          # never in the way of indexing
             self.third.state = f"Treće čitanje nalepnica: {e}"
+        try:
+            self.fragments.tick(counted)
+        except Exception:                               # never in the way of indexing
+            pass
         self.update_notes()
 
     def _slide_part(self, src):
@@ -1201,5 +1209,6 @@ class IndexSharing(QObject):
         self._stopped = True
         self.timer.stop()
         self.third.stop()
+        self.fragments.stop()
         for lock in self.locks.values():
             lock.release()
