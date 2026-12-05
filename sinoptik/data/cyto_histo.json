@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "about": "Korelacija citologija – histologija: koji histološki protokoli odgovaraju kom citološkom šablonu (isti organ). Ključ je 'id' šablona iz protocols/cy_*.json, vrednost su 'id' histoloških protokola. Serozne i druge tečnosti se ne uparuju same (cy_serous ima vezu sa ginekološkim protokolima, cyto_link.py).",
+  "map": {
+    "cy_thyroid": ["thyroid"],
+    "cy_breast": ["breast_invasive_bx", "breast_dcis_bx", "breast_invasive_res", "breast_dcis", "breast_phyllodes"],
+    "cy_cervix": ["cervix", "cervix_bx", "nt_cervix_bx", "uterus", "nt_endometrium", "vagina"],
+    "cy_anal": ["anus", "anus_bx_tde"],
+    "cy_urine": ["bladder", "bladder_bx_turbt", "ureterrenalpelvis_bx", "ureterrenalpelvis_res", "urethra", "urethra_bx"],
+    "cy_salivary": ["hn_salivary_res"],
+    "cy_lymph_node": ["nt_lymph_node", "heme_lymphoid_bx_res", "heme_plasmacell_immuno_bx_res", "heme_myeloid_mixed_amb_bx_res"],
+    "cy_lung": ["lung", "pleurapericard"],
+    "cy_pancreatobiliary": ["panc_exo", "panc_endo", "ampulla", "bileductde", "bileductih", "bileductph", "gallbladder", "nt_gallbladder", "duodamp_net"],
+    "cy_soft_tissue": ["soft_tissue", "soft_tissue_bx", "gist", "gist_bx", "rhabdomyosarcoma", "rhabdomyosarcoma_bx", "pnet_ewing", "pnet_ewing_bx"]
+  },
+  "never": ["cy_serous", "cy_other_fluid"]
+}
