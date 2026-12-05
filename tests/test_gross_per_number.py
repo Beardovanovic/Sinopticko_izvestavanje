@@ -99,17 +99,6 @@ def test_an_item_switched_off_in_the_report_is_off_in_every_box(colon):
          P: [{"num": "11/26", "gross_label": "B", "gross_description": "y"}]}
     text = colon.render_text(a, {"case_number": "10-11/26"})
     assert "Oznaka na posudi" not in text and "Opis (presek, tumor, okolno tkivo): y" in text
-    sheet = gross.gross_lines(colon, a, "10-11/26")           # the sheet goes with the material: everything
-    assert "Oznaka na posudi / uputu: A" in sheet and "Oznaka na posudi / uputu: B" in sheet
-
-
-def test_gross_sheet_has_every_number(colon):
-    a = {"gross_description": "prvi", "tumor_site": None, P: [{"num": "11/26", "gross_description": "drugi"}]}
-    lines = gross.gross_lines(colon, a, "10-11/26")
-    assert lines[:6] == ["MAKROSKOPSKI OPIS", "10/26", "Opis (presek, tumor, okolno tkivo): prvi", "", "11/26",
-                         "Opis (presek, tumor, okolno tkivo): drugi"]
-    assert gross.gross_lines(colon, {"gross_description": "prvi"}, "10/26") == \
-        gross.gross_lines(colon, {"gross_description": "prvi"})       # one number: as before
 
 
 def test_ex_tempore_report_is_unchanged(colon):

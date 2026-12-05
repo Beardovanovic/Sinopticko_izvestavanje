@@ -305,6 +305,7 @@ def test_received_order_is_read_only(db, qapp):
     o = s.receive(o["id"], db.users, "teh", PW, 4)
     d = OrderDialog(db, u["rad"], r, o)
     try:
+        assert [a.text() for a in d.pmenu.actions()] == ["Štampaj uputnicu…", "Štampaj nalepnicu za posudu…"]
         assert d.save_btn.isHidden() and d.cancel_btn.isHidden() and not d.finding.isEnabled()
         assert "Laboratorija je primila uzorak (Tea Tehničar" in d.state.text()
     finally:
@@ -337,8 +338,7 @@ def test_paper_has_the_patient_id_bar_code(db, qapp):
     p.end()
     assert dark(label, 2 * dpmm, 2 * dpmm, 40 * dpmm, 15 * dpmm) > 100
     assert dark(label, 2 * dpmm, 21 * dpmm, 50 * dpmm, 29 * dpmm) > 10
-    pdf = OU.order_pdf(o, OU.names_of(db))
-    assert pdf.startswith(b"%PDF")
+    assert not hasattr(OU, "order_pdf") and not hasattr(OU, "save_order_pdf")   # no PDF of the order (5 Dec 2026)
 
 
 def test_receive_dialog_with_the_password(db, qapp, monkeypatch):

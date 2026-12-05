@@ -286,6 +286,8 @@ class ItemWidget(QFrame):
                     body.addLayout(row)
                 if self.item.id != "gross_description":
                     self.edit.setFixedHeight(120)
+                from .phrases import attach_menu                      # P18: „Sačuvaj kao frazu…” (right click)
+                attach_menu(self)
         else:
             self.edit = QLineEdit()
             self.edit.textChanged.connect(self._on_change)

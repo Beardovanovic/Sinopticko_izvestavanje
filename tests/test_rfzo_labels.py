@@ -111,10 +111,10 @@ def test_label_window_records_what_it_printed(lab, qapp, tmp_path):
     parent.db = db
     qs = QSettings(str(tmp_path / "d.ini"), QSettings.IniFormat)
     d = UL.LabelDialog(parent, "830/26", cassettes=["1-2"], settings=qs, user=u["his"])
-    d.driver.setCurrentIndex(d.driver.findData("pdf"))
-    d.path.setText(str(tmp_path / "k.pdf"))
+    d.driver.setCurrentIndex(d.driver.findData("zpl_file"))         # no PDF driver since 5 Dec 2026 (PR 127)
+    d.path.setText(str(tmp_path / "k.zpl"))
     d.print_labels()
-    assert (tmp_path / "k.pdf").exists()
+    assert (tmp_path / "k.zpl").exists()
     assert db.conn.execute("SELECT COUNT(*) FROM label_prints WHERE number='830/26'").fetchone()[0] == 2
     d.print_labels()                                                 # printed again: still two blocks
     assert db.conn.execute("SELECT COUNT(*) FROM label_prints WHERE number='830/26'").fetchone()[0] == 2
