@@ -48,6 +48,9 @@ _TRIGGERS = (
     ("et_agreement", CASES, ("INSERT", "UPDATE", "DELETE")),          # 1b: et_agreement.py
     ("lab_run_controls", IHC, ("INSERT", "UPDATE", "DELETE")),        # 3a: the pathologist's control warnings
     ("photo_drawings", PHOTOS, ("INSERT", "UPDATE", "DELETE")),       # P13: drawings on photos (photo_draw.py)
+    ("chem_items", LAB, ("INSERT", "UPDATE", "DELETE")),              # L13: chemicals register (chemicals.py)
+    ("chem_sds", LAB, ("INSERT", "DELETE")),
+    ("chem_moves", LAB, ("INSERT",)),
 )
 # a running PC's first row (no role yet) is no change for the others
 _WHEN = {("workplaces", "INSERT"): "NEW.role IS NOT NULL"}

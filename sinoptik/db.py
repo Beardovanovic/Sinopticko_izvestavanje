@@ -356,6 +356,8 @@ class CaseDB:
         spell.create(self.conn)
         from . import photo_draw                     # P13: drawing on grossing photos (no schema bump)
         photo_draw.create(self.conn)
+        from . import chemicals                      # L13: register of hazardous chemicals (no schema bump)
+        chemicals.create(self.conn)
         live.create(self.conn)                       # last: its triggers need every table above
         if version < SCHEMA_VERSION:
             self.conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
