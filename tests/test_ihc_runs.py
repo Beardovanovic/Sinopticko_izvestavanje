@@ -298,7 +298,7 @@ def test_board_has_the_window_for_imunolab_and_the_card_says_ponoviti(lab, qapp,
             QApplication.instance().removeEventFilter(f)
     his = LabWindow(db, u["his"], standalone=True)
     try:
-        assert his.a_controls.isVisible() is False
+        assert his.a_controls.isVisible()                           # 3b/3c: Histolab has its own controls
     finally:
         his.close()
         f = getattr(his, "_activity", None)
