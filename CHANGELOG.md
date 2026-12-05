@@ -33,6 +33,20 @@ git switch -c moja-grana origin/release/v0.5
 
 Bez promene šeme (nove tabele slide_fragments i report_amendments, CREATE TABLE IF NOT EXISTS).
 
+## v0.95.0 — RFZO unos u BIRPIS jedna po jedna i kalupi i pločice iz odštampanih nalepnica (2026-12-05)
+
+- **„RFZO unos”** (dugme u prozoru „RFZO usluge…”): mali prozor koji stoji iznad BIRPIS-a. Za svaki slučaj stavlja
+  na klipbord šifru, pa količinu, pa sledeću šifru; tehničar u BIRPIS-u samo ponavlja Ctrl+V. Šifra se skida sa liste
+  tek kada je zaista nalepljena u prozor BIRPIS-a; nalepljena negde drugde ostaje, a prozor to kaže. „Preskoči”,
+  „Vrati poslednju” i F8 („Kopiraj sledeću”). Kada je lista slučaja prazna, slučaj se označava kao uneto u BIRPIS.
+  Administrator u „RFZO šifre…” → „BIRPIS” upisuje tekst iz naslova prozora BIRPIS-a (podrazumevano „BIRPIS”),
+  po želji i ime programa, i bira da li se posle šifre lepi i količina.
+- **Kalupi i pločice iz odštampanih nalepnica:** svaka kasetica odštampana u BRPIS-u daje L025555 (Makroskopija),
+  svaka HE pločica L026534 i svako specijalno bojenje svoju šifru (Histolab). Ponovna štampa iste nalepnice se ne
+  broji dva puta. Nalepnice odštampane pre ove verzije se ne broje; lista kaže od kog dana su brojevi potpuni.
+- Narudžbenice „n nivoa” i „nastaviti niz” više nemaju svoju šifru (pločice se broje preko nalepnica), osim ako im
+  administrator ne da šifru.
+
 ## v0.94.0 — RFZO usluge: šifre po radnim mestima i lista za unos u BIRPIS (2026-12-05)
 
 - Novi prozor **„RFZO usluge…”** (Laboratorija; tehničar i administrator): za izabrano radno mesto i dan ili period,
