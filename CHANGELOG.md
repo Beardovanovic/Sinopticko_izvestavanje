@@ -35,6 +35,65 @@ git switch -c moja-grana origin/release/v0.5
   kopije na drugom disku, noćni zadatak, drugi folder, provera mreže, nadogradnja u toku) sa stanjem sada; dugme
   „Odštampaj kod…” i dugmad koja otvaraju postojeće prozore. Uputstvo: `docs/PILOT.md`, odeljak 3a.
 
+## v0.108.0 — Oglasna tabla, stope pozitivnosti sa HER2-ultralow, podsetnici (druga grupa) i fiksacija tkiva dojke (2026-12-05)
+
+### Oglasna tabla: obaveštenja odeljenja sa potvrdom čitanja
+
+- **„Oglasna tabla (N)”** na traci alata prozora koji program otvori: N je broj nepročitanih obaveštenja; dugme je
+  upozoravajuće boje dok je među njima neko obavezno. Kad prozor ima dugme „Pomoć ▾”, i u njegovom meniju je
+  „Oglasna tabla…”. Broj se osvežava sam (i kad se obaveštenje objavi ili pročita na drugom računaru).
+- Obaveštenje ima naslov, tekst, autora, vreme, publiku (svi, ili izabrani nivoi naloga i/ili radna mesta računara),
+  rok „Važi do” (nije obavezan) i oznaku **„Obavezno pročitati”**. Piše administrator; čita svako kome je namenjeno.
+- **„Pročitao/la sam”** upisuje ko je i kada pročitao. Autor i administrator vide ko je pročitao, a ko nije
+  („Ko je pročitao…”), sa izvozom u Excel.
+- Posle prijave nemodalni prozorčić navodi nepročitana obavezna obaveštenja („Otvori oglasnu tablu” / „Kasnije”);
+  ništa ne sprečava rad ni potpis.
+- Obaveštenje se posle objave ne menja: autor ga **povlači** (ostaje u arhivi, sa razlogom) ili objavljuje
+  **ispravku**, koja povlači staro. Povučena i istekla obaveštenja ostaju u arhivi i ne broje se kao nepročitana.
+- Arhiva sa pretragom po reči i filterima Nepročitana / Obavezno pročitati / Moja. U uređivaču stoji napomena da se
+  ne upisuju ime pacijenta ni broj istorije, samo PH broj.
+
+### Stope pozitivnosti IHH markera i HER2-ultralow
+
+- **„Stope pozitivnosti…”** (dugme u prozoru narudžbenica Laboratorije; administrator i patolozi): udeo pozitivnih
+  rezultata prediktivnih i prognostičkih markera, samo za potpisane slučajeve. Rezultat se uzima iz odgovora
+  protokola (i dodataka sa biomarkerima), pa iz redova imunohistohemije po nazivu antitela; jedan rezultat po slučaju
+  i markeru, odgovor protokola ima prednost.
+- Markeri: ER i PR, Ki-67 u opsezima od 5 % (dojka, NET, limfomi), gradus NET, MMR (svaki protein i bilo koji
+  gubitak), HER2 (dojka, želudac, ostalo; kategorije low, ultralow, pozitivan), PD-L1 TPS i CPS, ALK, ROS1, pan-TRK,
+  BRAF V600E, klaudin 18.2, FRα, c-MET, CD20, CD30, SSTR2, ER/PR endometrijum, p53, p16, MYC+BCL2, IDH1, H3 K27M,
+  ATRX, BAP1, SDHB, INI1.
+- Filteri: period (mesec, kvartal, godina, po izboru) i lokalizacija ili protokol; trend za 12 perioda; izvoz u Excel
+  (Pregled, Kategorije, Trend). Nema brojeva po osobi.
+- Administrator uključuje i isključuje markere (podrazumevano svi), zadaje očekivani opseg (period van opsega se samo
+  označi) i dodatne nazive antitela.
+- **HER2-ultralow**: u protokolima dojke „0+” se sada zove „Negativan (skor 0, ultranizak – HER2-ultralow)”, a obična
+  0 „… bez bojenja” (stari sačuvani odgovori se čitaju isto). Red HER2 u „Imunofenotipu” slučaja dojke dobija
+  neobavezan HER2 skor (0, 0 ultranizak, 1+, 2+, 3+) koji se štampa u redu izveštaja.
+
+### Podsetnici, druga grupa
+
+- 12 novih pravila u `sinoptik/data/podsetnici.json`, sva **isporučena isključena**; administrator uključuje svako
+  posebno (Podešavanja ▸ Podsetnici…): HER2 IHH granični → ISH; DCIS → ER; NSCLC → PD-L1; neskvamozni NSCLC → ALK i
+  ROS1; adenokarcinom želuca / ezofagogastričnog spoja → MMR i PD-L1; serozni karcinom ili karcinosarkom endometrijuma
+  → HER2; melanom ≥ pT3b ili pozitivni limfni čvorovi → BRAF V600E; NET (želudac, pankreas, duodenum/ampula,
+  jejunum/ileum, apendiks, kolorektum) → Ki-67; HGSC jajnika → BRCA; endometrioidni / svetloćelijski karcinom jajnika
+  → MMR; GIST (nije SDH-deficijentan) → PDGFRA/KIT; anaplastični karcinom štitaste žlezde → BRAF V600E.
+- Šest novih panela antitela upisuje se jednom.
+
+### Fiksacija tkiva dojke (ASCO/CAP)
+
+- Protokoli dojke (biopsija i resekcija invazivnog karcinoma, DCIS, biomarkeri): polje iznad obrasca za vreme
+  vađenja tkiva, stavljanja u formalin i vađenja iz formalina („Sada” za svako); upisuje svako ko sme da menja slučaj
+  (i tehničar na makroskopiji). Prva dva vremena dolaze iz povezane uputnice Centra za imidžing dok se ne upišu u
+  slučaju.
+- Hladna ishemija (do 60 min) i trajanje fiksacije (6–72 h) prema ASCO/CAP; administrator uključuje proveru i menja
+  granice. Vreme koje nedostaje, nije ispravno ili je van granica: red u traci podsetnika i rečenica u upozorenju pri
+  potpisu; potpis se nikad ne sprečava.
+- Rečenica o fiksaciji je deo potpisanog izveštaja samo kad su upisana sva tri vremena; napomena o ER/PR/HER2 samo
+  kad je vreme van granica.
+
+- Bez promene šeme baze (šema ostaje 22; nove tabele se prave same).
 ## v0.105.0 — Laboratorija: temperature, verifikacija lotova antitela i neusaglašenosti (2026-12-05)
 
 ### Temperature (L4)
