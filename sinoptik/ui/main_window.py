@@ -52,6 +52,7 @@ from . import communications as comm_ui
 from . import worklists as wl_ui
 from . import et_agreement as et_ui
 from . import reminders as rem_ui
+from . import template_versions as tv_ui
 from . import amendments as amend_ui
 
 STATUS_LABEL = {"draft": "nacrt", "final": "finalizovan"}
@@ -302,6 +303,7 @@ class MainWindow(QMainWindow):
         smenu.addAction(wl_ui.SETTINGS_ACTION, lambda: wl_ui.show_reasons(self))  # reasons of „Na čekanju”
         smenu.addAction("Ex tempore – saglasnost…", lambda: et_ui.show_admin(self))   # 1b: counts, Excel
         smenu.addAction("Podsetnici…", lambda: rem_ui.show_admin(self))   # 2: rules on/off, antibody panels
+        smenu.addAction("Verzije šablona…", lambda: tv_ui.show_admin(self))   # P14: versions, diff, Excel
         smenu.addAction("Izmenjeni izveštaji…", lambda: amend_ui.show_admin(self))   # P4: counts per kind, Excel
         self.a_photo_duty = smenu.addAction("Obavezno dodeljivanje fotografija (Makroskop i Makroskopija)")
         self.a_photo_duty.setCheckable(True)
@@ -487,6 +489,7 @@ class MainWindow(QMainWindow):
         self.l_links.hide()
         meta.addRow("", self.l_links)
         et_ui.build(self, row1, meta)                  # 1b: „Bez daljeg materijala”, the line of the agreement
+        tv_ui.build(self, meta)                        # P14: „Šablon je izmenjen od početka rada (…)”
         meta.addRow("ID pacijenta:", self.f_pid)
         self.f_view = QComboBox()
         self.f_view.addItem("Ceo protokol", "all")
@@ -683,8 +686,8 @@ class MainWindow(QMainWindow):
     def report_text(self, meta: dict | None = None) -> str:
         """The report as released: protocol text plus signed addenda."""
         meta = meta or self.meta()
-        text = compose_report(self._with_pair(self.protocol.render_text(self.answers, meta)),
-                              meta.get("addenda") or [])
+        body = tv_ui.signed_text(self) or self._with_pair(self.protocol.render_text(self.answers, meta))  # P14
+        text = compose_report(body, meta.get("addenda") or [])
         return comm.with_report_line(text, self.db.conn, self.case_id)     # „Nalaz saopšten: …” (not stored)
 
     # ---------------------------------------------------- ex tempore: stage and the linked regular case (v0.48)
@@ -1150,6 +1153,7 @@ class MainWindow(QMainWindow):
         comm_ui.refresh(self)                      # „Saopšteno”: flag, action and tab of the case
         wl_ui.refresh_case(self)                   # „Na čekanju”: badge and action of the case
         et_ui.refresh(self)                        # 1b: ex tempore versus the final diagnosis
+        tv_ui.refresh(self)                        # P14: the template changed since the case was started
 
     def _update_title(self):
         name = self.f_case.text().strip() or "novi slučaj"
