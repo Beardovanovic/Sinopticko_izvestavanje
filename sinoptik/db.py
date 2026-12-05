@@ -344,6 +344,8 @@ class CaseDB:
         communications.create(self.conn)
         from . import et_agreement                   # 1b: ex tempore versus the final diagnosis (no schema bump)
         et_agreement.create(self.conn)
+        from . import reminders                      # 2: „Podsetnici” and the antibody panels (no schema bump)
+        reminders.create(self.conn)
         live.create(self.conn)                       # last: its triggers need every table above
         if version < SCHEMA_VERSION:
             self.conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")

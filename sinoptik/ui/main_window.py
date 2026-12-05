@@ -48,6 +48,7 @@ from . import update_ui
 from .. import communications as comm
 from . import communications as comm_ui
 from . import et_agreement as et_ui
+from . import reminders as rem_ui
 
 STATUS_LABEL = {"draft": "nacrt", "final": "finalizovan"}
 
@@ -293,6 +294,7 @@ class MainWindow(QMainWindow):
         smenu.addAction("Veličina oznake za fotografiju…", lambda: casecode_ui.show_tag_module_dialog(self))  # v0.63
         smenu.addAction("Saopštenja nalaza…", lambda: comm_ui.show_admin(self))   # who was told a result (Excel)
         smenu.addAction("Ex tempore – saglasnost…", lambda: et_ui.show_admin(self))   # 1b: counts, Excel
+        smenu.addAction("Podsetnici…", lambda: rem_ui.show_admin(self))   # 2: rules on/off, antibody panels
         self.a_photo_duty = smenu.addAction("Obavezno dodeljivanje fotografija (Makroskop i Makroskopija)")
         self.a_photo_duty.setCheckable(True)
         self.a_photo_duty.setToolTip("Tehničar na Makroskopu i ko radi na računaru za makroskopiju moraju svaku "
@@ -507,6 +509,7 @@ class MainWindow(QMainWindow):
         cl.addWidget(self.banner_box)
         self.live_notice = live_ui.Notice()        # v0.52: a colleague saved the open case meanwhile
         cl.addWidget(self.live_notice)
+        rem_ui.build(self, cl)                     # „Podsetnici”: further analyses the diagnosis calls for
         # form (top) + explanatory notes (bottom half, opened on demand)
         self.center_split = QSplitter(Qt.Vertical)
         holder = QWidget()
@@ -1198,6 +1201,7 @@ class MainWindow(QMainWindow):
         if n_ex:
             msg += f"    Isključeno iz izveštaja: {n_ex}"
         self.statusBar().showMessage(f"{msg}    Status: {STATUS_LABEL[self.status]}")
+        rem_ui.refresh(self)
 
     def show_note(self, key: str):
         first_open = self.note_panel.isHidden()
@@ -1647,6 +1651,8 @@ class MainWindow(QMainWindow):
             return                                   # a flagged case with no record: reminds, never blocks
         if (self.user is None or self.can("finalize")) and not et_ui.sign_check(self):
             return                                   # 1b: the agreement of the ex tempore, a required choice
+        if (self.user is None or self.can("finalize")) and not rem_ui.sign_warning(self):
+            return                                   # 2: unanswered reminders – a warning, never a block
         if self.user is not None:
             if not self.can("finalize"):
                 QMessageBox.information(self, "Finalizacija", "Izveštaj finalizuje (potpisuje) patolog.")
