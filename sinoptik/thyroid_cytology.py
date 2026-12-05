@@ -1,0 +1,199 @@
+"""Nuklearna medicina and the Betezda thyroid cytology case of its FNA order (no Qt here, tested on its own).
+
+Design: /mnt/project-files/nuklearna-medicina/ulazi.md, section 4.2 (steps 4-6), part NM-4:
+
+- The case linked to an order of Nuklearna medicina may only be the Betezda thyroid cytology template (cy_thyroid);
+  the guard is order_links (source NM), the same code as for the imaging centre.
+- A case opened from the order starts filled in (prefill): the kind of sample from the guidance, the lobe of the
+  nodule, its largest diameter, the ultrasound line (both systems, no risk percentage) and the order's clinical text.
+  Only these five fields of the template are written; never the risk of malignancy and never an MKB-10 code
+  (Bojan, 2 Dec 2026 20:41: "Don't add ROM and don't add MKB codes").
+- Back at Nuklearna medicina (Bojan, 2 Dec 20:45: "Nuklearna medicina sees our whole report when we Finalizuj report"):
+  for each order the stage of the case and, once the case is signed, the Betezda category as a badge and the whole
+  signed report with its signed addenda (order_links.signed_report), read only. Nothing before signing; while the
+  case is amended the last signed text stays. Only the case linked to the department's own order is read, by its
+  id – never other cases of the patient (permission nm_cytology_view).
+- In the pathology reporting window the tab „Nuklearna medicina” shows the signed thyroid reports of the case's
+  patient ID and their orders (thyroid.NmStore, thyroid_orders.NmOrderStore; permission imaging_view, as
+  „Radiologija”).
+
+Stable API:
+    prefill(order, report) / finding_line(report, f) / cytology(conn, order_id) / cytology_line(info)
+    bethesda_text(result) / bethesda_group(result) / results_of_reports(conn, report_ids) / stamp(conn)
+    signed_of_patient(conn, pid) / orders_for_case(conn, report_id) / may_view_cytology(user) / may_view_nm(user)
+    order_start(conn, order) / NM_PROTOCOL
+"""
+from __future__ import annotations
+
+import json
+
+from . import cyto
+from . import order_links as L
+from . import thyroid as T
+from . import thyroid_orders as N
+
+NM_PROTOCOL = N.PROTOCOL_ID                    # cy_thyroid
+PERM_CYTOLOGY = "nm_cytology_view"             # Nuklearna medicina reads the signed cytology of its own orders
+PERM_NM_VIEW = "imaging_view"                  # the pathologist reads the signed thyroid reports of the patient, as he
+                                               # reads the BI-RADS reports of the imaging centre („Radiologija”)
+
+# the order's answers / the nodule -> the ids of protocols/cy_thyroid.json (stable, the cytology thread, 2 Dec)
+CY_PROCEDURE = {"Ultrazvuk": "fna_us", "Palpacija": "fna_palp"}
+CY_SITE = {"right": "right_lobe", "left": "left_lobe", "isthmus": "isthmus"}
+PREFILLED = ("procedure", "specimen_site", "nodule_size", "imaging_finding", "clinical_data")
+
+# the colour group of the Betezda badge (theme tokens bt_*): I and III grey-blue, II green, IV and V orange, VI red
+BETHESDA_GROUP = {"i": "unsure", "iii": "unsure", "ii": "benign", "iv": "suspicious", "v": "suspicious",
+                  "vi": "malignant"}
+
+
+def may_view_cytology(user) -> bool:
+    return user is None or user.can(PERM_CYTOLOGY)
+
+
+def may_view_nm(user) -> bool:
+    return user is None or user.can(PERM_NM_VIEW)
+
+
+# ---------------------------------------------------------------- the case opened from the order
+def _num(x: float) -> str:
+    return f"{x:g}"                             # the form keeps numbers with a decimal point: "18", "18.5"
+
+
+def finding_line(report: dict, f: dict) -> str:
+    """„EU-TIRADS 4, ACR TI-RADS TR4 (5 bodova); čvor 2, desni režanj, donja trećina, 18 × 12 × 10 mm”."""
+    v = f.get("values") or {}
+    where = ", ".join(p for p in (f"čvor {f.get('n')}", T._lc(T.place_text(v)), T.size_text(v.get("size_mm"))) if p)
+    return "; ".join(p for p in (", ".join(N._cats(report, f)), where) if p)
+
+
+def prefill(order: dict, report: dict | None = None) -> dict:
+    """The answers a cy_thyroid case opened from this order starts with (only PREFILLED keys, only what is known)."""
+    a = order.get("answers") or {}
+    out: dict = {}
+    proc = CY_PROCEDURE.get(a.get("o_guidance") or "")
+    if proc:
+        out["procedure"] = proc
+    f = N._nodule(report, order.get("nodule_n")) if report else None
+    if f is not None:
+        v = f.get("values") or {}
+        site = CY_SITE.get(v.get("lobe") or "")
+        if site:
+            out["specimen_site"] = site
+        mm = T.max_mm(v.get("size_mm"))
+        if mm:
+            out["nodule_size"] = _num(mm)
+        line = finding_line(report, f)
+        if line:
+            out["imaging_finding"] = line
+    clinical = (a.get("o_clinical") or "").strip()
+    if clinical:
+        out["clinical_data"] = clinical
+    return out
+
+
+def order_start(conn, order: dict) -> dict:
+    """What „Novi slučaj po uputnici” needs: {protocol, answers, case_number} – the number when the laboratory
+    already linked the order to one at the reception (the case is not saved yet)."""
+    report = None
+    if order.get("report_id") is not None:
+        report = T.NmStore(conn).get(order["report_id"])
+    link = L.case_of(conn, L.NM, order["id"]) if order.get("id") is not None else None
+    number = (link.get("case_number") or "") if link and link.get("case_id") is None else ""
+    return {"protocol": NM_PROTOCOL, "answers": prefill(order, report), "case_number": number}
+
+
+# ---------------------------------------------------------------- the result back at Nuklearna medicina
+def bethesda_text(result: dict | None) -> str:
+    """„Betezda IV – Folikularna neoplazma”."""
+    return f"Betezda {result['roman']} – {result['label']}" if result else ""
+
+
+def bethesda_group(result: dict | None) -> str:
+    return BETHESDA_GROUP.get((result or {}).get("category"), "none")
+
+
+def _answers(conn, order_id: int) -> dict:
+    r = conn.execute("SELECT c.answers FROM order_cases o JOIN cases c ON c.id = o.case_id "
+                     "WHERE o.source=? AND o.order_id=?", (L.NM, order_id)).fetchone()
+    try:
+        return json.loads(r[0]) if r and r[0] else {}
+    except (TypeError, ValueError):
+        return {}
+
+
+def cytology(conn, order_id: int) -> dict:
+    """order_links.signed_report of the order, plus 'bethesda' (only for a signed case: the category of the signed
+    answers) and 'cyto_line' (the line under the nodule card)."""
+    info = L.signed_report(conn, L.NM, order_id)
+    info["bethesda"] = cyto.bethesda_result(_answers(conn, order_id)) if info["state"] == "final" else None
+    info["cyto_line"] = cytology_line(info)
+    return info
+
+
+def cytology_line(info: dict) -> str:
+    """„Betezda IV – Folikularna neoplazma · potpisano 05.12.2026. · PH 11234/26” / „Citologija u radu (PH …)”."""
+    state, ph = info.get("state"), info.get("case_number") or ""
+    if state == "final":
+        head = bethesda_text(info.get("bethesda")) or "Citologija potpisana"
+        return f"{head} · potpisano {L._date(info.get('signed_at'))} · PH {ph}"
+    if state == "work":
+        return f"Citologija u radu (PH {ph})"
+    if state == "waiting":
+        return f"Citologija: čeka slučaj PH {ph}"
+    if state == "changing":
+        return (info.get("line") or "").replace("Patologija:", "Citologija:", 1)
+    return ""
+
+
+def results_of_reports(conn, report_ids) -> dict[int, list[dict]]:
+    """{report id: [the Betezda results of its signed cytology cases]} for the list of examinations (one query)."""
+    ids = [int(i) for i in report_ids if i is not None]
+    if not ids:
+        return {}
+    N.NmOrderStore(conn)                      # makes the tables when first used
+    L.ensure(conn)
+    out: dict[int, list[dict]] = {}
+    for i in range(0, len(ids), 500):
+        part = ids[i:i + 500]
+        rows = conn.execute(
+            "SELECT o.report_id, c.answers FROM nm_orders o JOIN order_cases l ON l.source=? AND l.order_id=o.id "
+            "JOIN cases c ON c.id=l.case_id WHERE c.status='final' AND o.status!='cancelled' AND o.report_id IN "
+            f"({','.join('?' * len(part))}) ORDER BY o.report_id, o.nodule_n, o.id", (L.NM, *part)).fetchall()
+        for rid, answers in rows:
+            try:
+                res = cyto.bethesda_result(json.loads(answers or "{}"))
+            except (TypeError, ValueError):
+                res = None
+            if res:
+                out.setdefault(rid, []).append(res)
+    return out
+
+
+def stamp(conn) -> tuple:
+    """Changes when a case linked to an order of Nuklearna medicina is signed, amended or reopened (the window's
+    list timer rereads the Betezda results then)."""
+    L.ensure(conn)
+    return tuple(conn.execute("SELECT COUNT(*), MAX(c.updated_at), MAX(c.finalized_at) FROM order_cases l JOIN cases c "
+                              "ON c.id=l.case_id WHERE l.source=? AND c.status='final'", (L.NM,)).fetchone())
+
+
+# ---------------------------------------------------------------- the pathologist's tab
+def signed_of_patient(conn, pid: str) -> list[dict]:
+    """The signed thyroid ultrasound reports of the patient, newest first (drafts are never shown)."""
+    return [r for r in T.NmStore(conn).of_patient(pid) if r.get("status") == "final"]
+
+
+def orders_for_case(conn, report_id: int) -> list[dict]:
+    """The orders of a report the pathologist sees (not the cancelled ones), each with 'link' (order_case_text)
+    and 'free' (no case saved for it yet: „Novi slučaj po uputnici” may start one)."""
+    out = []
+    for o in N.NmOrderStore(conn).of_report(report_id):
+        if o.get("stage") == "cancelled":
+            continue
+        row = L.case_of(conn, L.NM, o["id"])
+        o["link"] = L.order_case_text(conn, L.NM, o["id"])
+        o["free"] = row is None or row.get("case_id") is None
+        o["unlinked"] = row is None
+        out.append(o)
+    return out

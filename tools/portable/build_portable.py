@@ -1,6 +1,6 @@
-"""Sinoptik – pravi prenosivu (portable) verziju za Windows: folder + zip, bez instalacije.
+"""BRPIS – pravi prenosivu (portable) verziju za Windows: folder + zip, bez instalacije.
 
-Sadržaj:  Sinoptik/
+Sadržaj:  BRPIS/            (folder u zip-u; u starijim verzijama Sinoptik/; ime zip fajla ostaje Sinoptik-…)
             python/            Windows "embeddable" Python + paketi (tools/portable/requirements.txt)
             sinoptik/, protocols/, main.py
             Sinoptik.bat, Sinoptik (sa konzolom).bat, provera_mreze.bat, server_task.bat
@@ -22,7 +22,7 @@ Sadržaj:  Sinoptik/
 
 Modeli se preuzimaju jednom u build/cache/modeli (tools/portable/preuzmi_model.py) i kopiraju u paket.
 
-Rezultat: build/portable/Sinoptik/ i dist/Sinoptik-<verzija>-portable-win64.zip
+Rezultat: build/portable/BRPIS/ i dist/Sinoptik-<verzija>-portable-win64.zip
 """
 import argparse
 import compileall
@@ -76,6 +76,9 @@ APP_FILES = {"main.py": "main.py", "docs/PILOT.md": "PILOT.md", "docs/REGISTAR.m
              "docs/UCENJE_DIKTATA.md": "UCENJE_DIKTATA.md",
              "tools/sinoptik.ini.primer": "sinoptik.ini.primer",
              "tools/diktiranje_recnik.txt.primer": "diktiranje_recnik.txt.primer"}
+# Folder u zip-u. Starter na računarima (sinoptik/update.py, od v0.54.0) nalazi ga po sadržaju, ne po imenu;
+# ime ZIP FAJLA (Sinoptik-<verzija>-portable-win64.zip) proverava i zato ostaje.
+ZIP_FOLDER = "BRPIS"
 PORTABLE_FILES = ["Sinoptik.bat", "Sinoptik (sa konzolom).bat", "provera_mreze.bat", "server_task.bat",
                   "PROCITAJ.txt", "Preuzmi model za diktiranje.bat", "Preuzmi modele za poredjenje.bat",
                   "Test diktiranja (paketno).bat", "Preuzmi model za predlog teksta.bat",
@@ -235,10 +238,10 @@ def main(argv=None) -> int:
         return 1
 
     version = app_version()
-    out = Path(a.out) / "Sinoptik"
+    out = Path(a.out) / ZIP_FOLDER
     shutil.rmtree(out, ignore_errors=True)
     out.mkdir(parents=True)
-    print(f"Sinoptik {version}, Python {full} -> {out}")
+    print(f"BRPIS {version}, Python {full} -> {out}")
 
     setup_python(out / "python", get_embed_zip(full, a.embed_zip, ROOT / "build" / "cache"), ver)
     site = out / "python" / "Lib" / "site-packages"
