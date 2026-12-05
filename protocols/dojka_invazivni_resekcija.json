@@ -609,8 +609,8 @@
         ]},
         {"id": "her2_ihc", "label": "HER2 status (imunohistohemija)", "type": "choice", "required": true,
          "show_if": {"item": "biomarkers_done", "in": ["her2_ihc"]}, "options": [
-          {"id": "0", "label": "Negativan (skor 0)"},
-          {"id": "0plus", "label": "Negativan (skor 0+)"},
+          {"id": "0", "label": "Negativan (skor 0 – bez bojenja)"},
+          {"id": "0plus", "label": "Negativan (skor 0, ultranizak – HER2-ultralow)"},
           {"id": "1plus", "label": "Negativan (skor 1+)"},
           {"id": "2plus", "label": "Granični (skor 2+)"},
           {"id": "3plus", "label": "Pozitivan (skor 3+)"},

@@ -84,6 +84,8 @@ PERMISSIONS = {
     "lab_paper": {"admin", "technician"},
     # antibody usage, „Potrošnja antitela” (Imunolab technician – lab.user_labs – and the administrator)
     "lab_usage": {"admin", "technician"},
+    # „Stope pozitivnosti…” (positivity.py): IHC marker positivity rates of signed cases, no counts per person
+    "positivity": {"admin", "pathologist"},
     # grossing by the laboratory technician (v0.43)
     "gross": {"admin", "pathologist", "resident", "technician"},   # writes the Makroskopski opis
     "gross_only": {"technician"},              # ... and nothing else of a report (CaseDB.save checks it)
@@ -122,6 +124,7 @@ PERMISSIONS = {
     "nm_print": {"admin", "nuclear"},
     "nm_order": {"admin", "nuclear"},          # NM-3: the FNA order goes with the smears on paper (no resident)
     "nm_cytology_view": {"admin", "nuclear"},  # NM-4: the signed cytology of the department's own orders, read only
+    "board_post": {"admin"},                   # „Oglasna tabla”: posts, withdraws and corrects notices (board.py)
 }
 PRINT_REFUSED = "Lekar na specijalizaciji ne štampa. Štampa patolog (ili tehničar, administrator)."
 # What each level sees (v0.45): an option of the windows -> the permissions of which any one lets the user use it.
@@ -176,6 +179,7 @@ UI_OPTIONS = {
     "lab_paper_order": ("lab_paper",),        # „Nova narudžbenica sa uputnice…” on the board (v0.60.1)
     "lab_usage": ("lab_usage",),              # „Potrošnja antitela…”, the slide marks 1/3 · 2/3 · cela, stock
     "nonconformance": ("lab_work",),          # L5: „Neusaglašenost…” / „Neusaglašenosti…” (nonconformance.py)
+    "positivity": ("positivity",),            # Laboratorija ▾ → „Stope pozitivnosti…” (positivity.py)
     # report form (v0.49)
     "ihc_results": ("lab_order", "lab_propose"),   # the section „Imunohistohemija”: rows of the ordered antibodies
     # workplace role of the PC (v0.52): parts a workplace may leave out (workplace.ROLE_OPTIONS)
@@ -203,6 +207,7 @@ UI_OPTIONS = {
     "nuclear_admin": ("nm_reopen",),          # „Nuklearna medicina…” in the reporting window (the Administrator)
     "rfzo_sheet": ("lab_work",),              # RFZO 4a: „RFZO usluge…” – the code sheet for BIRPIS
     "rfzo_admin": ("manage",),                # „RFZO šifre…”: codes per workplace and per event (Administrator)
+    "board_post": ("board_post",),            # „Oglasna tabla”: „Novo obaveštenje…” (everyone reads)
 }
 
 
