@@ -26,7 +26,7 @@ TOOLBAR = {"new_case": "a_new", "save": "a_save", "finalize": "a_final", "reopen
 EXPECTED = {
     "admin": set(TOOLBAR),
     "pathologist": {"new_case", "save", "finalize", "reopen", "addendum", "history", "suggest", "report_view",
-                    "copy", "export", "delete", "print", "lab"},
+                    "copy", "export", "delete", "lab"},      # 5 Dec 2026: „Štampa ▾” had only the grossing sheet
     "resident": {"new_case", "save", "history", "suggest", "report_view", "copy", "lab"},
     "technician": {"new_case", "save", "labels", "case_code", "print"},
 }
@@ -88,7 +88,10 @@ def test_each_level_sees_what_it_may_use(window, protocols, tmp_path, role):
     assert _shown(w) == EXPECTED[role]
     if role != "technician":                         # the Makroskopija window has its own layout (v0.43)
         for option in TOOLBAR:
-            assert getattr(w, TOOLBAR[option]).isVisible() is ui_visible(w.user, option), option
+            want = ui_visible(w.user, option)
+            if option == "print":                    # 5 Dec 2026: „Štampa ▾” holds only the case code entries now
+                want = want and ui_visible(w.user, "case_code")
+            assert getattr(w, TOOLBAR[option]).isVisible() is want, option
     assert w.photo_panel.folder_btn.isVisibleTo(w.photo_panel) is (role == "admin")
     assert w.slide_panel.folder_btn.isVisibleTo(w.slide_panel) is (role == "admin")
 
@@ -169,8 +172,6 @@ def test_resident_prints_nothing(window, protocols, tmp_path, monkeypatch):
     w = window(db, users["resident"])
     assert not w.a_print.isVisible()
     w.f_case.setText("1234/26")
-    U.print_gross_dialog(w)
-    assert warned and "specijalizaciji" in warned[-1]
     monkeypatch.setattr(LabDesk, "warn", lambda self, text, title="": warned.append(text))
     monkeypatch.setattr(db.lab, "get", lambda *a: pytest.fail("the order is not even read"))
     assert LabDesk(w).print(1) is False and "specijalizaciji" in warned[-1]
