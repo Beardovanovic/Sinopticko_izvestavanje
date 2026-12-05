@@ -146,7 +146,8 @@ class PastePanel(QWidget):
             self.case_label.setText("Nema slučajeva za unos.")
         else:
             pid = f" · ID {q.patient_id}" if q.patient_id else ""
-            self.case_label.setText(f"Slučaj {self.index + 1} od {n}: <b>{q.case_number}</b>{pid}")
+            rng = f" (raspon {q.range})" if q.range else ""
+            self.case_label.setText(f"Slučaj {self.index + 1} od {n}: <b>{q.case_number}</b>{rng}{pid}")
         self.todo.clear()
         for i, s in enumerate(q.todo if q else []):
             item = QListWidgetItem(("▶ " if i == 0 else "   ") + s.label())

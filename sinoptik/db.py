@@ -358,6 +358,8 @@ class CaseDB:
         phrases.create(self.conn)
         from . import bugreport                      # „Prijavi grešku…”: reports and pictures (no schema bump)
         bugreport.create(self.conn)
+        from . import amendments                     # P4: the kind of change of an amended report (no schema bump)
+        amendments.create(self.conn)
         from . import temp_log                       # L4: temperature log of the laboratories (no schema bump)
         temp_log.create(self.conn)
         from . import nonconformance                 # L5: Neusaglašenosti, the laboratory's log (no schema bump)

@@ -42,6 +42,7 @@ from . import wording as wording_ui
 from . import phrases as phrases_ui
 from . import dictation_learning as dictation_ui
 from . import organ_check as organ_ui
+from . import fragments as fragments_ui
 from . import live as live_ui
 from . import photo_duty
 from .. import workplace
@@ -51,6 +52,7 @@ from . import communications as comm_ui
 from . import worklists as wl_ui
 from . import et_agreement as et_ui
 from . import reminders as rem_ui
+from . import amendments as amend_ui
 from . import nonconformance as nc_ui
 
 STATUS_LABEL = {"draft": "nacrt", "final": "finalizovan"}
@@ -302,6 +304,7 @@ class MainWindow(QMainWindow):
         smenu.addAction(wl_ui.SETTINGS_ACTION, lambda: wl_ui.show_reasons(self))  # reasons of „Na čekanju”
         smenu.addAction("Ex tempore – saglasnost…", lambda: et_ui.show_admin(self))   # 1b: counts, Excel
         smenu.addAction("Podsetnici…", lambda: rem_ui.show_admin(self))   # 2: rules on/off, antibody panels
+        smenu.addAction("Izmenjeni izveštaji…", lambda: amend_ui.show_admin(self))   # P4: counts per kind, Excel
         self.a_photo_duty = smenu.addAction("Obavezno dodeljivanje fotografija (Makroskop i Makroskopija)")
         self.a_photo_duty.setCheckable(True)
         self.a_photo_duty.setToolTip("Tehničar na Makroskopu i ko radi na računaru za makroskopiju moraju svaku "
@@ -321,6 +324,7 @@ class MainWindow(QMainWindow):
         self.a_dict_learning = smenu.addAction("Učenje diktata…", lambda: dictation_ui.show_settings(self))   # v0.51
         self.a_organ_check = smenu.addAction("Provera organa na fotografijama…",                       # v0.67
                                              lambda: organ_ui.show_settings(self))
+        smenu.addAction("Broj fragmenata na preparatima…", lambda: fragments_ui.show_settings(self))   # I2
         sbtn = QToolButton(text="Podešavanja ▾")
         sbtn.setMenu(smenu)
         sbtn.setPopupMode(QToolButton.InstantPopup)
@@ -503,6 +507,9 @@ class MainWindow(QMainWindow):
         comm_ui.build_flag(self, prow)                 # „Hitan ili neočekivan nalaz” (communications.py)
         meta.addRow("Patolog:", prow)
         cl.addLayout(meta)
+        from .rfzo_pregled import CaseStrip         # 4c: the RFZO Pregled code(s) of the open case
+        self.rfzo_strip = CaseStrip(self)
+        cl.addWidget(self.rfzo_strip)
         self.banner = QLabel()
         self.banner.setObjectName("banner")
         self.banner.setWordWrap(True)
@@ -611,6 +618,7 @@ class MainWindow(QMainWindow):
         self.slide_panel.show_check.connect(self.show_check_slides)          # v0.60: GLM-OCR disagreed
         self.slide_panel.reassign.connect(self._reassign_slide)
         self.slide_panel.user = self.user.username if self.user else None
+        self.slide_panel.gross_answers = lambda: getattr(self, "answers", None)    # I2: fragment count badge
         self._index_sig = _IndexSignals(self)
         self._index_sig.found.connect(self._slide_found)
         self._index_sig.done.connect(self._slide_index_done)
@@ -670,6 +678,7 @@ class MainWindow(QMainWindow):
                             f"{self.case_row.get('amend_reason') or prev.get('reason', '')}. Zamenjuje verziju "
                             f"{version - 1}" + (f" (potpisao {who.display if who else prev.get('signed_by')}, "
                                                 f"{at[8:10]}.{at[5:7]}.{at[:4]}.)" if at else "") + ".")
+            m["amended"] = amend_ui.amended_line(self, m["amended"])   # P4: kind of change, previous diagnosis
         if self.case_id is not None:
             m["addenda"] = self.db.addenda(self.case_id)
         return m
@@ -1670,6 +1679,8 @@ class MainWindow(QMainWindow):
             return                                   # 1b: the agreement of the ex tempore, a required choice
         if (self.user is None or self.can("finalize")) and not rem_ui.sign_warning(self):
             return                                   # 2: unanswered reminders – a warning, never a block
+        if (self.user is None or self.can("finalize")) and not amend_ui.sign_check(self):
+            return                                   # P4: the kind of change of an amended report, a required choice
         if self.user is not None:
             if not self.can("finalize"):
                 QMessageBox.information(self, "Finalizacija", "Izveštaj finalizuje (potpisuje) patolog.")
@@ -1687,6 +1698,7 @@ class MainWindow(QMainWindow):
             self.copy_report(silent=True)
             self.statusBar().showMessage("Finalizovano i potpisano. Izveštaj je kopiran u clipboard.", 5000)
             et_ui.after_signed(self)                 # 1b: the agreement judged before the signature
+            amend_ui.after_signed(self)              # P4: the kind of change chosen before the signature
             comm_ui.after_signed(self, was_frozen)   # ex tempore: offer the record of who was told
 
     def apply_suggestions(self):
@@ -2449,6 +2461,8 @@ class MainWindow(QMainWindow):
         """The strip follows the open case. reset: clear what was entered in it (another case was opened)."""
         if getattr(self, "lab_panel", None) is not None:
             self.lab_panel.set_case(self.case_id, reset)
+        if getattr(self, "rfzo_strip", None) is not None:
+            self.rfzo_strip.set_case(self.case_id)
 
     def _update_lab_count(self):
         """„Laboratorija (2)”: proposals that wait for this pathologist to confirm them."""
