@@ -434,7 +434,19 @@ class LabelDialog(QDialog):
             return
         L.save_output(self.settings, self.kind(), out)
         _book_supplies(self, labels)                 # L7: stock of linked consumables (Admin switch, off by default)
-        self.status.setText(msg)
+        self.status.setText(msg + self._record(labels))
+
+    def _record(self, labels) -> str:
+        """RFZO 4b: the printed labels are the count of blocks and slides (a reprint counts once)."""
+        db = getattr(self.parent(), "db", None)
+        if db is None:
+            return ""
+        from .. import rfzo, storage
+        try:
+            rfzo.record_labels(db.conn, self.user, labels)
+        except storage.Errors:
+            return " Baza nije bila dostupna: ove nalepnice nisu upisane u RFZO usluge."
+        return ""
 
     def save_pdf(self):
         if self._refused():
