@@ -720,3 +720,6 @@ CHECKS.update(_nt.CHECKS)
 
 from . import cyto as _cyto  # noqa: E402  (cytology templates: risk of malignancy and management)
 SUGGESTERS.update(_cyto.SUGGESTERS)
+
+from . import cyto_link as _cyto_link  # noqa: E402  (serous fluid cytology -> CAP gyn fluid field)
+SUGGESTERS.update(_cyto_link.SUGGESTERS)

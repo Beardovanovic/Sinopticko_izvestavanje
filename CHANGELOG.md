@@ -67,6 +67,25 @@ git switch -c moja-grana origin/release/v0.5
   kad je vreme van granica.
 
 - Bez promene šeme baze (šema ostaje 22; nove tabele se prave same).
+## v0.97.0 — Citologija: svi preostali citološki šabloni i veza sa ginekološkim protokolima (2026-12-05)
+
+- Grupa **„Citologija”** u izboru protokola sada ima svih 12 šablona. Novih 10:
+  - **grlić materice** i **anus** (Betezda sistem 2014: NILM, ASC-US, ASC-H, LSIL, HSIL, karcinom; kod grlića i
+    glandularne kategorije AGC, AIS, adenokarcinom);
+  - **urin** (Pariski sistem 2022), **pljuvačne žlezde** (Milanski sistem 2023, I–VI sa IVA/IVB);
+  - **dojka** (Jokohama sistem 2020) i **limfni čvor, slezina i timus** (SZO 2024);
+  - **pluća** i **pankreas i žučni putevi** (SZO 2022), **meka tkiva** (SZO 2026);
+  - **druge tečnosti i likvor** (nedijagnostički, negativno, atipično, suspektno, maligno).
+- Kao i do sada: kategorija je obavezna, podkategorije se pojavljuju samo uz svoju kategoriju, nalaz ne sadrži
+  rizik maligniteta ni MKB-10 šifre (dve postavke administratora ostaju podrazumevano isključene).
+- **„Preuzmi iz citologije”** u CAP protokolima jajnika/jajovoda/peritoneuma, materice i sarkoma materice: dugme
+  pored pitanja o peritonealnoj tečnosti (ispirku) uzima rezultat citološkog nalaza seroznih tečnosti istog
+  pacijenta i nudi ga kao predlog. Polje se menja tek kada ga patolog prihvati; ništa se ne upisuje samo.
+- **Nuklearna medicina, deca, Betezda III/IV:** preporuke prema ETA (2022) i prema ATA (2015) su sada dva
+  odvojena reda za štikliranje; lekar bira jednu ili obe (ništa nije unapred štiklirano). Obe zajedno se štampaju
+  kao u v0.93.1, naslov jednom i dva reda ispod. Nalazi sačuvani u v0.93.1 ostaju kakvi su.
+- Bez promene baze.
+
 ## v0.95.0 — RFZO unos u BIRPIS jedna po jedna i kalupi i pločice iz odštampanih nalepnica (2026-12-05)
 
 - **„RFZO unos”** (dugme u prozoru „RFZO usluge…”): mali prozor koji stoji iznad BIRPIS-a. Za svaki slučaj stavlja
