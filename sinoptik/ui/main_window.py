@@ -49,6 +49,7 @@ from . import update_ui
 from .. import communications as comm
 from . import communications as comm_ui
 from . import worklists as wl_ui
+from . import cyto_histo as ch_ui
 from . import et_agreement as et_ui
 from . import reminders as rem_ui
 
@@ -299,6 +300,7 @@ class MainWindow(QMainWindow):
         smenu.addAction("Saopštenja nalaza…", lambda: comm_ui.show_admin(self))   # who was told a result (Excel)
         smenu.addAction(wl_ui.SETTINGS_ACTION, lambda: wl_ui.show_reasons(self))  # reasons of „Na čekanju”
         smenu.addAction("Ex tempore – saglasnost…", lambda: et_ui.show_admin(self))   # 1b: counts, Excel
+        smenu.addAction("Citologija – histologija…", lambda: ch_ui.show_admin(self))   # correlation, Excel
         smenu.addAction("Podsetnici…", lambda: rem_ui.show_admin(self))   # 2: rules on/off, antibody panels
         self.a_photo_duty = smenu.addAction("Obavezno dodeljivanje fotografija (Makroskop i Makroskopija)")
         self.a_photo_duty.setCheckable(True)
@@ -483,6 +485,7 @@ class MainWindow(QMainWindow):
         self.l_links.hide()
         meta.addRow("", self.l_links)
         et_ui.build(self, row1, meta)                  # 1b: „Bez daljeg materijala”, the line of the agreement
+        ch_ui.build(self, meta)                        # cytology versus histology: the line of the correlation
         meta.addRow("ID pacijenta:", self.f_pid)
         self.f_view = QComboBox()
         self.f_view.addItem("Ceo protokol", "all")
@@ -1141,6 +1144,7 @@ class MainWindow(QMainWindow):
         comm_ui.refresh(self)                      # „Saopšteno”: flag, action and tab of the case
         wl_ui.refresh_case(self)                   # „Na čekanju”: badge and action of the case
         et_ui.refresh(self)                        # 1b: ex tempore versus the final diagnosis
+        ch_ui.refresh(self)                        # cytology versus histology
 
     def _update_title(self):
         name = self.f_case.text().strip() or "novi slučaj"
@@ -1663,6 +1667,8 @@ class MainWindow(QMainWindow):
             return                                   # 1b: the agreement of the ex tempore, a required choice
         if (self.user is None or self.can("finalize")) and not rem_ui.sign_warning(self):
             return                                   # 2: unanswered reminders – a warning, never a block
+        if (self.user is None or self.can("finalize")) and not ch_ui.sign_check(self):
+            return                                   # cytology versus histology: „Kasnije” never blocks
         if self.user is not None:
             if not self.can("finalize"):
                 QMessageBox.information(self, "Finalizacija", "Izveštaj finalizuje (potpisuje) patolog.")
@@ -1680,6 +1686,7 @@ class MainWindow(QMainWindow):
             self.copy_report(silent=True)
             self.statusBar().showMessage("Finalizovano i potpisano. Izveštaj je kopiran u clipboard.", 5000)
             et_ui.after_signed(self)                 # 1b: the agreement judged before the signature
+            ch_ui.after_signed(self)                 # cytology versus histology, judged before the signature
             comm_ui.after_signed(self, was_frozen)   # ex tempore: offer the record of who was told
 
     def apply_suggestions(self):
