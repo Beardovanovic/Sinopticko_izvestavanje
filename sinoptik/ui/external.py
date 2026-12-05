@@ -90,6 +90,8 @@ class ExternalWindow(QMainWindow):
         self.a_senders = tb.addAction("Ustanove…", self.show_senders)
         self.a_senders.setToolTip("Spisak laboratorija, bolnica i klinika koje šalju materijal (administrator)")
         self.a_refresh = tb.addAction("Osveži", self.reload_today)
+        from . import nonconformance as nc_ui         # L5: „Neusaglašenost…” for the material being received
+        nc_ui.install_external(self, tb)
         self.a_refresh.setShortcut(QKeySequence("F5"))
         spacer = QWidget()
         spacer.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)

@@ -46,6 +46,7 @@ _TRIGGERS = (
     ("case_locks", LOCKS, ("INSERT", "DELETE", "UPDATE OF username, host")),
     ("lab_log", LAB, ("INSERT",)),
     ("ihc_results", IHC, ("INSERT", "UPDATE", "DELETE")),
+    ("ab_lot_checks", LAB, ("INSERT", "UPDATE", "DELETE")),          # L2: lot verification (lot_checks.py)
     ("workplaces", WORKPLACE, ("INSERT", "UPDATE OF role", "DELETE")),
     ("photo_assign", PHOTOS, ("INSERT", "UPDATE", "DELETE")),
     ("photo_pending", PHOTOS, ("INSERT", "UPDATE", "DELETE")),        # v0.63: the photos not filed (indexing PC)
@@ -56,6 +57,11 @@ _TRIGGERS = (
     ("case_holds", CASES, ("INSERT", "UPDATE", "DELETE")),            # „Na čekanju” (worklists.py)
     ("phrases", PHRASES, ("INSERT", "UPDATE OF " + ", ".join(_PHRASE_COLUMNS), "DELETE")),   # not „uses”
     ("bug_reports", BUGS, ("INSERT", "UPDATE", "DELETE")),            # bugreport.py: the Administrator's count
+    ("temp_points", LAB, ("INSERT", "UPDATE", "DELETE")),             # L4: temperature log (temp_log.py)
+    ("temp_readings", LAB, ("INSERT", "UPDATE", "DELETE")),
+    ("temp_signoffs", LAB, ("INSERT", "UPDATE", "DELETE")),
+    ("nonconformances", LAB, ("INSERT", "UPDATE", "DELETE")),         # L5: Neusaglašenosti (nonconformance.py)
+    ("nc_kinds", LAB, ("INSERT", "UPDATE", "DELETE")),
     ("board_notices", BOARD, ("INSERT", "UPDATE", "DELETE")),         # „Oglasna tabla” (board.py)
     ("board_reads", BOARD, ("INSERT", "UPDATE", "DELETE")),
     ("positivity_settings", CASES, ("INSERT", "UPDATE", "DELETE")),   # „Stope pozitivnosti” (positivity.py)

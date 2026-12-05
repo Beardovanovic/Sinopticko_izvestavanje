@@ -136,6 +136,18 @@ class StockDialog(QDialog):
         self.note = QLineEdit()
         self.note.setPlaceholderText("npr. nova bočica, lot …")
         form.addRow("Napomena:", self.note)
+        self.lot = QLineEdit()                   # L2: a receipt with a new lot – it then needs verification
+        self.lot.setMaxLength(L.MAX_DETAIL)
+        self.lot.setPlaceholderText(f"sada: {antibody['lot']}" if antibody.get("lot") else "nije obavezno")
+        self.lot.setToolTip("Ako je stigao novi lot: upišite ga – zamenjuje lot u upotrebi i čeka verifikaciju")
+        form.addRow("Novi lot:", self.lot)
+        self.expires = QLineEdit()
+        self.expires.setPlaceholderText("rok novog lota, npr. 31.03.2028.")
+        form.addRow("Rok trajanja novog lota:", self.expires)
+        self.add.toggled.connect(self.lot.setEnabled)
+        self.add.toggled.connect(self.expires.setEnabled)
+        self.lot.setEnabled(self.add.isChecked())
+        self.expires.setEnabled(self.add.isChecked())
         lay.addLayout(form)
         bb = QDialogButtonBox()
         bb.addButton("Sačuvaj", QDialogButtonBox.AcceptRole).setDefault(True)
@@ -147,6 +159,12 @@ class StockDialog(QDialog):
     def values(self) -> dict:
         return {"kind": "add" if self.add.isChecked() else "set", "amount": self.amount.text(),
                 "note": self.note.text()}
+
+    def new_lot(self) -> tuple[str, str]:
+        """(lot, rok) of a receipt with a new lot; ("", "") when none was typed."""
+        if not self.add.isChecked():
+            return "", ""
+        return " ".join(self.lot.text().split()), self.expires.text().strip()
 
 
 class PeriodDialog(QDialog):
@@ -314,8 +332,19 @@ class UsageDialog(PlainDialog):
     def edit_stock(self):
         a = self._antibody()
         if a:
-            self._ask(StockDialog(a, U.left(self.db.conn, a), self),
-                      lambda v: U.add_stock(self.db.lab, a["id"], self.user, **v))
+            dialog = StockDialog(a, U.left(self.db.conn, a), self)
+
+            def save(v):
+                U.parse_amount(v["amount"], "Količina", allow_zero=(v["kind"] == "set"))    # before the lot
+                lot, expires = dialog.new_lot()
+                if lot and lot != (a.get("lot") or ""):      # L2: the new lot replaces the one in use
+                    try:
+                        self.db.lab.set_antibody_details(a["id"], self.user, clone=a.get("clone") or "",
+                                                         maker=a.get("maker") or "", lot=lot, expires=expires)
+                    except L.LabError as e:
+                        raise U.UsageError(str(e)) from None
+                U.add_stock(self.db.lab, a["id"], self.user, **v)
+            self._ask(dialog, save)
 
     def export(self, path: str | None = None, period: tuple[str, str] | None = None) -> str | None:
         if period is None:

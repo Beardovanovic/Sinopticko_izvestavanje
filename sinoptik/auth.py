@@ -178,6 +178,7 @@ UI_OPTIONS = {
     "lab_staining": ("lab_work",),            # „Na bojenju…”: a tick per antibody of an IHC card in „U radu” (v0.49)
     "lab_paper_order": ("lab_paper",),        # „Nova narudžbenica sa uputnice…” on the board (v0.60.1)
     "lab_usage": ("lab_usage",),              # „Potrošnja antitela…”, the slide marks 1/3 · 2/3 · cela, stock
+    "nonconformance": ("lab_work",),          # L5: „Neusaglašenost…” / „Neusaglašenosti…” (nonconformance.py)
     "positivity": ("positivity",),            # Laboratorija ▾ → „Stope pozitivnosti…” (positivity.py)
     # report form (v0.49)
     "ihc_results": ("lab_order", "lab_propose"),   # the section „Imunohistohemija”: rows of the ordered antibodies
