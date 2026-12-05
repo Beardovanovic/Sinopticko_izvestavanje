@@ -286,9 +286,13 @@ def test_underline_comes_after_the_background_answer(ui, qapp):
     edit = QPlainTextEdit()
     U.attach(edit)
     edit.setPlainText("Tumor je karcinmo.\nThe tumor is veliki.")
+    changed = []
+    edit.textChanged.connect(lambda: changed.append(1))
     qapp.processEvents()
     assert _underlined(edit) == []                              # typing never waits for the engine
     assert _wait(qapp, lambda: _underlined(edit) == ["karcinmo"])
+    U.rehighlight_all()
+    assert changed == []                    # underlining is not a text change (it would mark the case unsaved)
     assert threading.get_ident() not in d.threads
     edit.setReadOnly(True)                                       # a signed report shown read only: nothing
     edit.document().setPlainText("karcinmo")
@@ -455,6 +459,9 @@ def test_reporting_window_hooks(qapp, protocols, db, monkeypatch, tmp_path):
         w._protocol_changed(0)
         edits = [e for e in w.form.findChildren(QPlainTextEdit)]
         assert edits and all(hasattr(e, "_spell") for e in edits)   # long free text only: no option list
+        w.dirty = False
+        U.rehighlight_all()
+        assert not w.dirty                                           # redoing the underline changes nothing
     finally:
         w.dirty = False
         w.close()

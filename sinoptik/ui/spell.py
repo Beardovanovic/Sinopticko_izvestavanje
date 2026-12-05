@@ -79,7 +79,7 @@ def _alive(obj) -> bool:
 def rehighlight_all() -> None:
     for h in list(_live):
         if _alive(h):
-            h.rehighlight()
+            h.quiet(h.rehighlight)
 
 
 def _answers_in() -> None:
@@ -133,6 +133,17 @@ class SpellHighlighter(QSyntaxHighlighter):
             c.on_checked = _get_bridge().checked.emit
             c.request(ask)
 
+    def quiet(self, redo, *args) -> None:
+        """Underlining again changes no text, but Qt reports it as a text change: the field's textChanged would
+        mark the open case as changed (unsaved). The field stays silent while the underline is redone."""
+        edit = self._edit()
+        old = edit.blockSignals(True) if edit is not None else None
+        try:
+            redo(*args)
+        finally:
+            if edit is not None:
+                edit.blockSignals(old)
+
     def answers_in(self) -> None:
         """Underlines again only the paragraphs that were waiting (the rest of the text is not touched)."""
         if not self._blocks or S.checker().pending():
@@ -142,7 +153,7 @@ class SpellHighlighter(QSyntaxHighlighter):
         for n in sorted(blocks):
             block = doc.findBlockByNumber(n)
             if block.isValid():
-                self.rehighlightBlock(block)
+                self.quiet(self.rehighlightBlock, block)
 
 
 class _FocusLoader(QObject):
