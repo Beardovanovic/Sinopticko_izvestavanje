@@ -356,6 +356,8 @@ class CaseDB:
         phrases.create(self.conn)
         from . import bugreport                      # „Prijavi grešku…”: reports and pictures (no schema bump)
         bugreport.create(self.conn)
+        from . import amendments                     # P4: the kind of change of an amended report (no schema bump)
+        amendments.create(self.conn)
         live.create(self.conn)                       # last: its triggers need every table above
         if version < SCHEMA_VERSION:
             self.conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
