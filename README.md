@@ -519,6 +519,15 @@ uzorku (postupak, broj prolaza i razmaza, zapremina i izgled tečnosti, preparat
 - **Štitasta žlezda** – The Bethesda System for Reporting Thyroid Cytopathology, 3. izdanje (2023), kategorije I–VI.
 - **Serozne tečnosti** (pleuralna, peritonealna, perikardna tečnost, ispirak) – Međunarodni sistem za izveštavanje
   citologije seroznih tečnosti (2020): ND, NFM, AUS, SFM, MAL.
+- **Grlić materice** i **anus** – Betezda sistem (2014).
+- **Urin** – Pariski sistem (2022). **Pljuvačne žlezde** – Milanski sistem (2023).
+- **Dojka** – Jokohama sistem (2020). **Limfni čvor, slezina i timus** – SZO (2024).
+- **Pluća** i **pankreas i žučni putevi** – SZO (2022). **Meka tkiva** – SZO (2026).
+- **Druge tečnosti i likvor** – opšti šablon sa pet kategorija.
+
+U CAP protokolima jajnika/jajovoda/peritoneuma, materice i sarkoma materice dugme **„Preuzmi iz citologije”** pored
+pitanja o peritonealnoj tečnosti uzima rezultat citološkog nalaza seroznih tečnosti istog pacijenta kao predlog;
+polje se menja tek kada ga patolog prihvati.
 
 Nalaz **ne sadrži rizik maligniteta ni MKB-10 šifre** (odluka 2. decembra 2026). Vrednosti postoje u programu i
 administrator može da ih uključi za sve računare (dve zajedničke postavke, podrazumevano isključene:

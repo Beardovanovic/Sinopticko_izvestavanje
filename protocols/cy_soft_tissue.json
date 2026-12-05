@@ -1,0 +1,416 @@
+{
+ "id": "cy_soft_tissue",
+ "title": "Meka tkiva – citologija (SZO 2026)",
+ "report_title": "Citološki nalaz: meka tkiva (SZO 2026)",
+ "source": "WHO Reporting System for Soft Tissue Cytopathology, 1. izdanje (2026)",
+ "version": "1.0.0",
+ "staging": "",
+ "summary": null,
+ "category": "Citologija",
+ "kind": "Citologija",
+ "notes": {
+  "A": {
+   "title": "Adekvatnost i opis",
+   "text": "- Opisati celularnost, obrazac, odlike jedra i citoplazme, matriks u pozadini i mitoze.\n- Nalaz se tumači uz sedište, veličinu, dubinu i raniji malignitet."
+  },
+  "B": {
+   "title": "Kategorije i preporuke (SZO 2026)",
+   "text": "- Nedijagnostički: ponovna punkcija uz ROSE ili core biopsija.\n- Benigno: kliničko i radiološko praćenje.\n- Atipično: korelacija, ponovna punkcija ili core biopsija, dodatne analize.\n- STNUMP: multidisciplinarni sastanak, core biopsija; duboke ili rastuće promene ekscizija.\n- Suspektno: imunocitohemija i molekularno, biopsija ili ekscizija.\n- Maligno: upućivanje onkologu.\n\nObjavljeni rizici maligniteta su iz radova pre izlaska knjige i nisu usklađeni, pa se u izveštaju daje samo preporuka."
+  }
+ },
+ "code_rules": [],
+ "sections": [
+  {
+   "id": "clinical",
+   "title": "Klinički podaci",
+   "items": [
+    {
+     "id": "clinical_data",
+     "label": "Klinički podaci i uputna dijagnoza",
+     "type": "text"
+    },
+    {
+     "id": "imaging_finding",
+     "label": "Nalaz imidžinga",
+     "type": "text",
+     "hint": "npr. MR: duboka promena 60 mm u butini"
+    }
+   ]
+  },
+  {
+   "id": "specimen",
+   "title": "Preparat",
+   "items": [
+    {
+     "id": "procedure",
+     "label": "Vrsta uzorka",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "fna_us",
+       "label": "Aspiracija tankom iglom pod kontrolom ultrazvuka"
+      },
+      {
+       "id": "fna_palp",
+       "label": "Aspiracija tankom iglom, palpatorno"
+      },
+      {
+       "id": "ct",
+       "label": "Aspiracija pod kontrolom CT"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "specimen_site",
+     "label": "Lokalizacija",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "extremity",
+       "label": "Ekstremitet (navesti)",
+       "input": "text"
+      },
+      {
+       "id": "trunk",
+       "label": "Trup (navesti)",
+       "input": "text"
+      },
+      {
+       "id": "retroperitoneum",
+       "label": "Retroperitoneum"
+      },
+      {
+       "id": "head_neck",
+       "label": "Glava i vrat (navesti)",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "lesion_size",
+     "label": "Najveća dimenzija promene",
+     "type": "number",
+     "unit": "mm"
+    },
+    {
+     "id": "depth",
+     "label": "Dubina",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "superficial",
+       "label": "Površinska (iznad fascije)"
+      },
+      {
+       "id": "deep",
+       "label": "Duboka (ispod fascije)"
+      }
+     ]
+    },
+    {
+     "id": "passes",
+     "label": "Broj prolaza (punkcija)",
+     "type": "number"
+    },
+    {
+     "id": "smears",
+     "label": "Broj razmaza (pločica)",
+     "type": "number"
+    },
+    {
+     "id": "preparations",
+     "label": "Preparati",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "conventional",
+       "label": "Konvencionalni razmaz"
+      },
+      {
+       "id": "lbc",
+       "label": "Tečna citologija (LBC)"
+      },
+      {
+       "id": "cytospin",
+       "label": "Citospin"
+      },
+      {
+       "id": "cell_block",
+       "label": "Ćelijski blok"
+      },
+      {
+       "id": "needle_rinse",
+       "label": "Ispirak igle"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "rose",
+     "label": "Brza procena na licu mesta (ROSE)",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "yes",
+       "label": "Da"
+      },
+      {
+       "id": "no",
+       "label": "Ne"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "adequacy_sec",
+   "title": "Adekvatnost uzorka",
+   "items": [
+    {
+     "id": "adequacy",
+     "label": "Adekvatnost uzorka",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "adequate",
+       "label": "Adekvatan"
+      },
+      {
+       "id": "limited",
+       "label": "Adekvatan, ograničen (navesti razlog)",
+       "input": "text"
+      },
+      {
+       "id": "inadequate",
+       "label": "Neadekvatan (navesti razlog)",
+       "input": "text"
+      }
+     ],
+     "hint": "neadekvatan uzorak se razvrstava u kategoriju „Nedijagnostički”",
+     "note": "A"
+    }
+   ]
+  },
+  {
+   "id": "diagnosis",
+   "title": "Dijagnostička kategorija (SZO 2026)",
+   "items": [
+    {
+     "id": "category",
+     "label": "Dijagnostička kategorija",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "nd",
+       "label": "Nedijagnostički (insuficijentan / neadekvatan)"
+      },
+      {
+       "id": "benign",
+       "label": "Benigno"
+      },
+      {
+       "id": "atypical",
+       "label": "Atipično",
+       "icd10": "R89.6"
+      },
+      {
+       "id": "stnump",
+       "label": "Neoplazma mekih tkiva neizvesnog malignog potencijala (STNUMP)",
+       "icd10": "D48.1"
+      },
+      {
+       "id": "suspicious",
+       "label": "Suspektno na malignitet",
+       "icd10": "R89.6"
+      },
+      {
+       "id": "malignant",
+       "label": "Maligno"
+      }
+     ],
+     "note": "B"
+    },
+    {
+     "id": "sub_benign",
+     "label": "Nalaz",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "lipoma",
+       "label": "Lipom",
+       "icd10": "D17.9"
+      },
+      {
+       "id": "schwannoma",
+       "label": "Švanom"
+      },
+      {
+       "id": "nodular_fasciitis",
+       "label": "Nodularni fasciitis"
+      },
+      {
+       "id": "reactive",
+       "label": "Reaktivna / inflamatorna promena"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "input": "text"
+      }
+     ],
+     "show_if": {
+      "item": "category",
+      "in": [
+       "benign"
+      ]
+     }
+    },
+    {
+     "id": "sub_malignant",
+     "label": "Vrsta malignog tumora",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "sarcoma",
+       "label": "Sarkom (navesti tip)",
+       "input": "text",
+       "icd10": "C49.9"
+      },
+      {
+       "id": "metastatic",
+       "label": "Metastatski karcinom ili melanom (navesti)",
+       "input": "text",
+       "icd10": "C79.8"
+      },
+      {
+       "id": "lymphoma",
+       "label": "Limfom"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "input": "text"
+      }
+     ],
+     "show_if": {
+      "item": "category",
+      "in": [
+       "malignant"
+      ]
+     }
+    },
+    {
+     "id": "malignant_grade",
+     "label": "Gradus",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "low",
+       "label": "Niskog gradusa"
+      },
+      {
+       "id": "high",
+       "label": "Visokog gradusa"
+      },
+      {
+       "id": "nd",
+       "label": "Ne može se odrediti"
+      }
+     ],
+     "show_if": {
+      "item": "category",
+      "in": [
+       "malignant"
+      ]
+     }
+    },
+    {
+     "id": "micro_description",
+     "label": "Mikroskopski opis",
+     "type": "text"
+    }
+   ]
+  },
+  {
+   "id": "ancillary_sec",
+   "title": "Dodatne analize",
+   "items": [
+    {
+     "id": "ancillary",
+     "label": "Dodatne analize",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "icc",
+       "label": "Imunocitohemija (navesti)",
+       "input": "text"
+      },
+      {
+       "id": "fish",
+       "label": "FISH (navesti)",
+       "input": "text"
+      },
+      {
+       "id": "ngs",
+       "label": "NGS (navesti)",
+       "input": "text"
+      },
+      {
+       "id": "not_done",
+       "label": "Nisu rađene"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rom_sec",
+   "title": "Rizik maligniteta i preporuka",
+   "items": [
+    {
+     "id": "rom_note",
+     "label": "Rizik maligniteta i preporuka",
+     "type": "text",
+     "suggest": "cyto_rom",
+     "hint": "predlog prema dijagnostičkoj kategoriji; može se izmeniti ili isključiti iz izveštaja"
+    }
+   ]
+  },
+  {
+   "id": "comment_sec",
+   "title": "Komentar",
+   "items": [
+    {
+     "id": "comment",
+     "label": "Komentar",
+     "type": "text"
+    }
+   ]
+  }
+ ]
+}

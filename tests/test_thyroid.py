@@ -389,12 +389,14 @@ def test_children_get_the_note_and_the_paediatric_lines_instead_of_adult_thresho
     assert "Preporuka: Čvor sa suspektnim ultrazvučnim karakteristikama: preporučuje se FNA" in text
     assert "veći od 10 mm" not in text and "≥ 15 mm" not in text
     assert "Indikacija: palpabilan čvor (pacijentkinja napipala); anamneza:" in text
-    assert set(T.PAED_LINES) == {f"P{i}" for i in range(1, 10)} and T.PAED_ATA_ONLY <= set(T.PAED_LINES)
-    # Bojan, 5 Dec 2026: Betezda III/IV in a child shows BOTH suggestions, ETA first, each with its source
-    p8 = T.PAED_LINES["P8"].splitlines()
-    assert len(p8) == 3 and "Betezda III ili IV" in p8[0]
-    assert p8[1].startswith("– prema ETA (2022): ponovljena FNA posle 6 meseci")
-    assert p8[2].startswith("– prema ATA (2015):") and "hirurgija (lobektomija sa istmusektomijom)" in p8[2]
+    assert set(T.PAED_LINES) == {"P1", "P2", "P3", "P4", "P5", "P6", "P7", "P8a", "P8b", "P9"}
+    assert T.PAED_ATA_ONLY <= set(T.PAED_LINES)
+    # Bojan, 5 Dec 2026: Betezda III/IV in a child – ETA and ATA as two lines to tick, one or both, each with its source
+    assert T.PAED_LINES["P8a"] == "Neodređena citologija (Betezda III ili IV), " + T.PAED_P8_ETA
+    assert T.PAED_LINES["P8b"] == "Neodređena citologija (Betezda III ili IV), " + T.PAED_P8_ATA
+    assert T.PAED_P8_ETA.startswith("prema ETA (2022): ponovljena FNA posle 6 meseci")
+    assert T.PAED_P8_ATA.startswith("prema ATA (2015):") and "hirurgija (lobektomija sa istmusektomijom)" in T.PAED_P8_ATA
+    assert list(T.PAED_LINES).index("P8a") + 1 == list(T.PAED_LINES).index("P8b")       # ETA first
     assert T.CHILD_AGE == 18 and not T.is_child({"answers": {"age_years": "18"}})        # adult from the 18th birthday
     assert T.is_child({"answers": {"age_years": "17"}})
     for t in [T.PAED_NOTE, *T.PAED_LINES.values()]:
@@ -405,20 +407,34 @@ def test_children_get_the_note_and_the_paediatric_lines_instead_of_adult_thresho
         assert not T.is_child(child)
 
 
-def test_the_paediatric_betezda_iii_iv_line_prints_both_suggestions_one_under_the_other():
+def test_the_paediatric_betezda_iii_iv_lines_print_one_or_both():
     child = _complete(systems="both")
     child["answers"]["age_years"] = "15"
     child["answers"]["history"] = ["irradiation"]
-    child["nodules"][0]["rec"] = [T.PAED_LINES["P1"], T.PAED_LINES["P8"]]
-    lines = T.report_text(child).splitlines()
-    i = next(n for n, x in enumerate(lines) if x.startswith("  Preporuka: "))
-    assert lines[i] == "  Preporuka: " + T.PAED_LINES["P1"]
-    assert lines[i + 1] == "    Neodređena citologija (Betezda III ili IV) – preporuke smernica za decu se razlikuju:"
-    assert lines[i + 2] == "    – " + T.PAED_P8_ETA and lines[i + 3] == "    – " + T.PAED_P8_ATA
+    head = "Neodređena citologija (Betezda III ili IV)"
+
+    def recs(*keys):
+        child["nodules"][0]["rec"] = [T.PAED_LINES[k] for k in keys]
+        lines = T.report_text(child).splitlines()
+        i = next(n for n, x in enumerate(lines) if x.startswith("  Preporuka:"))
+        return lines[i:i + 4]
+
+    # both ticked: the heading once, the two rows under it, ETA first (as in v0.93.1)
+    got = recs("P1", "P8a", "P8b")
+    assert got == ["  Preporuka: " + T.PAED_LINES["P1"],
+                   f"    {head} – preporuke smernica za decu se razlikuju:",
+                   "    – " + T.PAED_P8_ETA, "    – " + T.PAED_P8_ATA]
+    assert recs("P8b", "P8a")[2:] == ["    – " + T.PAED_P8_ETA, "    – " + T.PAED_P8_ATA]   # order of ticks no matter
     html = T.report_html(child)
-    assert T.PAED_P8_ETA in html and T.PAED_P8_ATA in html                    # the print and the PDF
-    assert html.index("prema ETA (2022)") < html.index("prema ATA (2015)")
-    child["nodules"][0]["rec"] = [T.PAED_LINES["P8"]]                          # P8 alone: the rows still follow
+    assert html.index("prema ETA (2022)") < html.index("prema ATA (2015)")                   # the print and the PDF
+    # one ticked: one ordinary line, the other advice nowhere
+    got = recs("P8a")
+    assert got[0] == "  Preporuka: " + T.PAED_LINES["P8a"] and "prema ATA" not in T.report_text(child)
+    got = recs("P1", "P8b")
+    assert got[0] == "  Preporuka: " + T.PAED_LINES["P1"] + " " + T.PAED_LINES["P8b"]
+    assert "prema ETA" not in T.report_text(child)
+    # a report saved with v0.93.1 keeps its stored three-row line
+    child["nodules"][0]["rec"] = [T.PAED_P8]
     lines = T.report_text(child).splitlines()
     i = lines.index("  Preporuka:")
     assert lines[i + 2] == "    – " + T.PAED_P8_ETA and lines[i + 3] == "    – " + T.PAED_P8_ATA
