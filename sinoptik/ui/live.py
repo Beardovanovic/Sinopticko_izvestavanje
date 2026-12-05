@@ -318,6 +318,9 @@ def on_changed(win, areas: set[str]) -> None:
         if areas & {live.LAB, live.IHC, live.SCANNER} and not areas & {live.CASES, live.LOCKS}:
             from . import worklists as wl_ui       # „Radne liste”: the counts of the lists that follow orders
             wl_ui.on_lab_changed(win)
+        if live.LAB in areas:                          # L2: „Verifikacija lotova (n)…” for the pathologist
+            from . import lot_checks as lot_ui
+            lot_ui.refresh_menu(win)
         if live.PHOTOS in areas:
             win.photo_panel.reload()
         if live.SLIDES in areas:

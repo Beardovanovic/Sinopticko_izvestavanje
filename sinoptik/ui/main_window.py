@@ -54,6 +54,7 @@ from . import cyto_histo as ch_ui
 from . import et_agreement as et_ui
 from . import reminders as rem_ui
 from . import amendments as amend_ui
+from . import nonconformance as nc_ui
 
 STATUS_LABEL = {"draft": "nacrt", "final": "finalizovan"}
 
@@ -279,6 +280,7 @@ class MainWindow(QMainWindow):
         self.a_lab_registry = lmenu.addAction("Evidencija laboratorije (Excel)…", self.show_lab_registry)
         self.a_imaging_board = lmenu.addAction("Biopsije iz Centra za imidžing…", self.show_imaging_board)
         self.a_rfzo = lmenu.addAction("RFZO usluge…", self.show_rfzo)              # RFZO 4a: code sheet for BIRPIS
+        self.a_lot_checks = lmenu.addAction("Verifikacija lotova…", self.show_lot_checks)    # L2: confirm
         self.lab_btn = QToolButton(text="Laboratorija")
         self.lab_btn.setToolTip("Narudžbenice za dodatnu obradu materijala i njihovo stanje u laboratoriji.\n"
                                 "Broj u zagradi: predlozi lekara na specijalizaciji koji čekaju vašu potvrdu.")
@@ -359,6 +361,7 @@ class MainWindow(QMainWindow):
             "nuclear_admin": [self.a_nuclear],                                              # NM-2
             "rfzo_sheet": [self.a_rfzo], "rfzo_admin": [self.a_rfzo_admin],                 # RFZO 4a
         }
+        nc_ui.install_main(self)                       # L5: Neusaglašenosti (Laboratorija ▾, grossing window)
 
     def _build_ui(self):
         split = QSplitter()
@@ -992,6 +995,10 @@ class MainWindow(QMainWindow):
         self.a_print.setVisible(self.shows("print") and any(a.isVisible() for a in self.print_btn.menu().actions()))
         if self.grossing:
             self._apply_grossing_mode()
+        from . import lot_checks as lot_ui        # L2: a pathologist or the Administrator confirms lot verifications
+        self.a_lot_checks.setVisible(False)
+        self._lot_menu_set = False
+        lot_ui.refresh_menu(self)
         # „Laboratorija”: a menu when there is more than „Narudžbenice…” to choose from, else a plain button
         many = sum(a.isVisible() for a in self.lab_menu.actions()) > 1
         self.lab_btn.setMenu(self.lab_menu if many else None)
@@ -2404,6 +2411,8 @@ class MainWindow(QMainWindow):
         visible = (self.form.filter is None and not getattr(self, "grossing", False) and self.shows("ihc_results")
                    and not case_sections.frozen_active(self.answers))
         section.set_rows(rows, states, self.report_editable(), visible)
+        from . import lot_checks as lot_ui          # L2: „lot nije verifikovan” under a row (never blocks)
+        lot_ui.mark_section(section, self.db, panel.orders if panel is not None else [])
 
     def _ihc_changed(self) -> None:
         """A result typed in the section goes into the answers of the case (saved with Ctrl+S)."""
@@ -2564,6 +2573,16 @@ class MainWindow(QMainWindow):
     def show_rfzo_admin(self):
         from . import rfzo as rfzo_ui
         rfzo_ui.show_admin(self, self.db, self.user)
+
+    def show_lot_checks(self):
+        """„Verifikacija lotova…” (L2): a pathologist or the Administrator confirms what Imunolab entered."""
+        from .. import lot_checks
+        if not lot_checks.may_confirm(self.user):
+            return
+        from .lot_checks import LotChecksDialog
+        LotChecksDialog(self.db, self.user, self).exec()
+        from . import lot_checks as lot_ui
+        lot_ui.refresh_menu(self)
 
     def show_lab_printers(self):
         if not self._settings_allowed():

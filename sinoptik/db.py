@@ -323,6 +323,8 @@ class CaseDB:
                 migrated = units.migrate(self.conn)
         from . import external                       # Spoljašnji materijal: receipts and senders (no schema bump)
         external.create(self.conn)
+        from . import lot_checks                     # L2: verification of new antibody lots (no schema bump)
+        lot_checks.create(self.conn)
         from . import photo_store                    # v0.63 (schema 18): active case at grossing, photo decisions
         photo_store.create(self.conn)
         from . import ab_usage                       # antibody usage: slide marks, volumes, stock moves
@@ -360,6 +362,10 @@ class CaseDB:
         bugreport.create(self.conn)
         from . import amendments                     # P4: the kind of change of an amended report (no schema bump)
         amendments.create(self.conn)
+        from . import temp_log                       # L4: temperature log of the laboratories (no schema bump)
+        temp_log.create(self.conn)
+        from . import nonconformance                 # L5: Neusaglašenosti, the laboratory's log (no schema bump)
+        nonconformance.create(self.conn)
         live.create(self.conn)                       # last: its triggers need every table above
         if version < SCHEMA_VERSION:
             self.conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
