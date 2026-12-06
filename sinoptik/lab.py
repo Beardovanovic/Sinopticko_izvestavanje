@@ -82,6 +82,13 @@ SEED_SERVICES = (
     ("histo", "Doneti rezervu nnnn/yy i spremiti kasetice", "reserve"),
 )
 
+# The board's finished column of one day (Lab.board) reads only that day's cards, not every finished card. The
+# expression and the condition are the board's own, word for word, so that SQLite takes this index for them.
+SCHEMA_INDEXES = """
+CREATE INDEX IF NOT EXISTS idx_lab_orders_closed ON lab_orders(substr(COALESCE(done_at, closed_at), 1, 10))
+    WHERE status IN ('done', 'impossible');
+"""
+
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS lab_services (
     id         INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -778,8 +785,13 @@ class Lab:
 
     def __init__(self, conn: sqlite3.Connection):
         self.conn = conn
+        self._done_ids: tuple | None = None         # board(): (key, ids) of the last search by a whole PH number
 
     # ---------------------------------------------------------------- set-up
+    def create_indexes(self) -> None:
+        """Indexes added without a schema bump: made at every start, a no-op once they exist."""
+        self.conn.executescript(SCHEMA_INDEXES)
+
     def create_tables(self, seed: bool = False) -> None:
         """Makes the tables of a new database and brings the tables of an older one (schema 7) up to date."""
         self.conn.executescript(SCHEMA)
@@ -791,6 +803,7 @@ class Lab:
             if column not in {r[1] for r in self.conn.execute(f"PRAGMA table_info({table})")}:
                 self.conn.execute(f"ALTER TABLE {table} ADD COLUMN {column} {kind}")
         self.conn.commit()
+        self.create_indexes()
         if not seed:
             return
         if not self.conn.execute("SELECT 1 FROM lab_services LIMIT 1").fetchone():
@@ -2122,12 +2135,19 @@ class Lab:
             same = re.compile(rf"(?<!\d)0*{whole.group(1)}/{whole.group(2)}(?!\d)")
             # every card that holds the number is looked at (three short columns), so that newer cards of the
             # look-alike numbers cannot push this case out; only the cards that are shown are then read whole
-            ids = [r[0] for r in self.conn.execute(
-                f"SELECT id, case_number, patient_id, num FROM lab_orders WHERE {closed_in}"
-                f" AND (case_number LIKE ? OR num LIKE ? OR patient_id = ?)"     # schema 22: a number of a range
-                f" ORDER BY {H.order_sql()}, {closed} DESC, id DESC",
-                (*labs, f"%{whole.group(1)}/{whole.group(2)}%", f"%{whole.group(1)}/{whole.group(2)}%", text))
-                   if r[2] == text or same.search(r[1] or "") or same.search(r[3] or "")]
+            # that look reads every finished card, so its answer is kept until something changes in the register
+            # (stamp): the board reloads for other reasons too (the temperatures, a forced reload)
+            key = (self.stamp(), labs, text)
+            if self._done_ids is not None and self._done_ids[0] == key:
+                ids = self._done_ids[1]
+            else:
+                ids = [r[0] for r in self.conn.execute(
+                    f"SELECT id, case_number, patient_id, num FROM lab_orders WHERE {closed_in}"
+                    f" AND (case_number LIKE ? OR num LIKE ? OR patient_id = ?)"     # schema 22: a number of a range
+                    f" ORDER BY {H.order_sql()}, {closed} DESC, id DESC",
+                    (*labs, f"%{whole.group(1)}/{whole.group(2)}%", f"%{whole.group(1)}/{whole.group(2)}%", text))
+                       if r[2] == text or same.search(r[1] or "") or same.search(r[3] or "")]
+                self._done_ids = (key, ids)
             total["done"] = len(ids)
             ids = ids[:limit]
             done = self._rows(f"SELECT * FROM lab_orders WHERE id IN ({','.join('?' * len(ids))})"

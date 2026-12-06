@@ -1125,6 +1125,7 @@ CREATE TABLE IF NOT EXISTS nm_reports (
 );
 CREATE INDEX IF NOT EXISTS nm_reports_patient ON nm_reports (patient_id);
 CREATE INDEX IF NOT EXISTS nm_reports_date ON nm_reports (exam_date);
+CREATE INDEX IF NOT EXISTS nm_reports_updated ON nm_reports (updated_at);    -- stamp(): MAX without a scan
 CREATE TABLE IF NOT EXISTS nm_log (
     id        INTEGER PRIMARY KEY AUTOINCREMENT,
     report_id INTEGER NOT NULL,

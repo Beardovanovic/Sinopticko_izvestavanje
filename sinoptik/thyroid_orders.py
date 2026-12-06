@@ -307,6 +307,7 @@ CREATE TABLE IF NOT EXISTS nm_orders (
 CREATE UNIQUE INDEX IF NOT EXISTS nm_orders_number ON nm_orders (year, seq);
 CREATE INDEX IF NOT EXISTS nm_orders_patient ON nm_orders (patient_id);
 CREATE INDEX IF NOT EXISTS nm_orders_report ON nm_orders (report_id);
+CREATE INDEX IF NOT EXISTS nm_orders_updated ON nm_orders (updated_at);    -- stamp(): MAX without a scan
 CREATE TABLE IF NOT EXISTS nm_order_log (
     id        INTEGER PRIMARY KEY AUTOINCREMENT,
     order_id  INTEGER NOT NULL,
@@ -349,6 +350,8 @@ class NmOrderStore:
         self.conn = conn
         if conn.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='nm_order_log'").fetchone() is None:
             conn.executescript(SCHEMA)          # commits, so only while the tables are missing
+        # tables of an older version: the stamp's index (a no-op once it exists, so nothing is written then)
+        conn.execute("CREATE INDEX IF NOT EXISTS nm_orders_updated ON nm_orders (updated_at)")
         self.reports = T.NmStore(conn)
 
     # ---------------------------------------------------------------- reading

@@ -769,6 +769,7 @@ CREATE TABLE IF NOT EXISTS imaging_reports (
 );
 CREATE INDEX IF NOT EXISTS imaging_reports_patient ON imaging_reports (patient_id);
 CREATE INDEX IF NOT EXISTS imaging_reports_date ON imaging_reports (exam_date);
+CREATE INDEX IF NOT EXISTS imaging_reports_updated ON imaging_reports (updated_at);  -- stamp(): MAX without a scan
 CREATE TABLE IF NOT EXISTS imaging_log (
     id        INTEGER PRIMARY KEY AUTOINCREMENT,
     report_id INTEGER NOT NULL,
