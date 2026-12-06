@@ -10,6 +10,8 @@
 #   - guranje na main (spajanje PR-a): testovi + prenosiva verzija + GitHub Release v<verzija>.
 #   - ručno pokretanje (Run workflow): testovi; uz "prenosiva" i zip prenosive verzije za izabranu granu,
 #     kao artefakt koji se čuva 3 dana (da se verzija proba na računaru pre spajanja).
+# Testovi (v0.120.2): posao "testovi" u 4 dela na 4 runner-a istovremeno; posao "test-and-portable" posle njih
+# proverava da je svaki test pokrenut tačno jednom, pa pravi prenosivu verziju i Release (kada treba).
 # Na main grani zip ide u GitHub Release v<verzija> (Releases ne troše kvotu artefakata: zip ima ~300 MB).
 name: Windows
 
@@ -94,17 +96,19 @@ jobs:
             echo "prenosiva=false" >> "$GITHUB_OUTPUT"
           fi
 
-  test-and-portable:
+  # 6. dec v0.120.2: Windows testovi u 4 dela, svaki na svom runner-u, istovremeno (tools/ci/shard.py: po fajlovima,
+  # uvek isti delovi). Ceo paket na jednom runner-u je trajao 34-120 min: disk runner-a uspori kad se dugo piše
+  # (v0.120.1: isti testovi 33,5 min na jednom runner-u, 89,6 na drugom). Svaki deo piše četvrtinu.
+  testovi:
     needs: spreman
     if: needs.spreman.outputs.windows == 'true'
     runs-on: windows-latest
-    # testovi + zip + provera zip-a: ~30 min na običnom runner-u, do ~60 na sporom (4. dec v0.86.0: testovi 46 min,
-    # 50 min istekla tokom provere zip-a, Release nije napravljen; 3. dec PR 85 prekinut na 95%)
-    # 6. dec v0.111.1: 150 min (bilo 90); na main-u za v0.108.0 sami testovi 81 min (2890 + 2), v0.105.0 ukupno ~79 min
-    timeout-minutes: 150
-    env:
-      # prenosiva verzija na main-u, kada se ručno zatraži i kada PR menja pakete ili prenosivu verziju
-      PRENOSIVA: ${{ github.event_name == 'push' || inputs.prenosiva == true || needs.spreman.outputs.prenosiva == 'true' }}
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        deo: [1, 2, 3, 4]
+    name: testovi (${{ matrix.deo }}/4)
     steps:
       - uses: actions/checkout@v5
 
@@ -115,19 +119,6 @@ jobs:
           cache-dependency-path: |
             requirements.txt
             tools/portable/requirements.txt
-
-      - name: Provera verzije Python-a (sqlcipher3-wheels)
-        run: python tools/check_python.py
-
-      - name: Provera same provere (Python 3.15 mora biti odbijen)
-        shell: bash
-        run: |
-          if python tools/check_python.py --version 3.15; then
-            echo "::error::check_python.py je prihvatio Python 3.15 - proveriti TESTED i pick_python.bat"
-            exit 1
-          fi
-          grep -q "for %%v in (3.14 3.13 3.12 3.11)" tools/pick_python.bat \
-            || { echo "::error::opseg u tools/pick_python.bat se ne slaze sa tools/check_python.py"; exit 1; }
 
       - name: Instalacija paketa
         run: |
@@ -161,27 +152,127 @@ jobs:
           python -c "import cv2, numpy as np; print('cv2', cv2.__version__, cv2.__file__); ok, b = cv2.imencode('.jpg', np.zeros((8, 8, 3), np.uint8)); print('imencode', ok, 'imdecode', cv2.imdecode(b, 1) is not None)"
           exit 0
 
-      - name: Testovi (svi, bez preskočenih)
+      - name: Testovi (deo ${{ matrix.deo }} od 4, bez preskočenih)
         env:
           SINOPTIK_TESSERACT: C:\Program Files\Tesseract-OCR\tesseract.exe
-          # 6. dec v0.120.1: privremeni fajlovi testova (tmp_path, SQLite baze) na disku D: runner-a, ne na C:.
-          # Na C: je svaki SQLite commit ~13 ms, na D: ~0,7 ms (merenje na runner-u); isti 262 testa: 11,8 min na C:,
-          # 3,2 min na D:. Windows Defender tu nije uzrok: na runner-u je već isključen (izuzeci C:\ i D:\).
-          # pytest bira svoj folder (pytest-of-...) preko TEMP/TMP, kao i tempfile u programu.
+          # v0.120.1: privremeni fajlovi testova (tmp_path, SQLite baze) na disku D: runner-a, ne na C:.
+          # Na C: je svaki SQLite commit 17-42 ms, na D: ~1 ms (merenje na runner-ima 6. dec); isti 262 testa:
+          # 11,8 min na C:, 3,2-6,5 min na D:. Dev Drive (VHDX) je sporiji od D:. Windows Defender nije uzrok:
+          # na runner-u je već isključen (izuzeci C:\ i D:\). pytest bira svoj folder preko TEMP/TMP.
           TEMP: ${{ runner.temp }}
           TMP: ${{ runner.temp }}
+          DEO: ${{ matrix.deo }}
         run: |
           # paralelno je brže i na Windows-u (29. nov, isti testovi sa fontovima): 863 s sa 4 radnika, 1265 s jedan po jedan
           # -n auto: jedan radnik po jezgru; --dist worksteal: slobodan radnik preuzima testove od zauzetog
           # --durations=25: najsporiji testovi u izveštaju (da se vidi šta usporava)
           # --max-worker-restart=0: test koji visi (čuvar iz conftest.py posle 600 s gasi radnika) ne pokreće se ponovo
           python -c "import os, tempfile; print('jezgara:', os.cpu_count(), '| privremeni folder:', tempfile.gettempdir())"
-          python -m pytest -q -rfEs -n auto --dist worksteal --max-worker-restart=0 --durations=25 -m "not serial" --junitxml=test-results.xml
-          # testovi koji mere brzinu (oznaka serial, npr. provera mrežnog foldera): sami, posle paralelnih,
-          # da opterećenje ostalih radnika i antivirusa ne izgleda kao spor folder (30. nov: 2 puta "upozorenje")
-          python -m pytest -q -rfEs -m serial --junitxml=test-results-serial.xml
+          $fajlovi = @(python tools/ci/shard.py 4 $env:DEO)
+          if ($LASTEXITCODE -ne 0 -or $fajlovi.Count -eq 0) { Write-Host "::error::nema fajlova za deo $env:DEO"; exit 1 }
+          Write-Host "deo $env:DEO od 4: $($fajlovi.Count) fajlova"
+          python -m pytest -q -rfEs -n auto --dist worksteal --max-worker-restart=0 --durations=25 -m "not serial" --junitxml=test-results-$env:DEO.xml $fajlovi
+          $provera = @("test-results-$env:DEO.xml:1")
+          if ($env:DEO -eq "1") {
+            # testovi koji mere brzinu (oznaka serial, npr. provera mrežnog foldera): svi u delu 1, sami, posle
+            # paralelnih, da opterećenje ostalih radnika ne izgleda kao spor folder (30. nov: 2 puta "upozorenje")
+            python -m pytest -q -rfEs -m serial --junitxml=test-results-serial.xml
+            # spisak svih testova: test-and-portable proverava da su delovi zajedno pokrenuli svaki tačno jednom
+            python -m pytest --collect-only -q -p no:cacheprovider > prikupljeni-testovi.txt
+            if ($LASTEXITCODE -ne 0) { Get-Content prikupljeni-testovi.txt | Select-Object -Last 30; Write-Host "::error::prikupljanje testova nije uspelo"; exit 1 }
+            $provera += "test-results-serial.xml:1"
+          }
           # i pali testovi se proveravaju u xml-u: u PowerShell-u izlazni kod pytest-a ne zaustavlja korak sam od sebe
-          python tools/ci/check_results.py test-results.xml:97 test-results-serial.xml:1
+          python tools/ci/check_results.py @provera
+
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: test-results-${{ matrix.deo }}
+          path: |
+            test-results*.xml
+            prikupljeni-testovi.txt
+          retention-days: 1
+          if-no-files-found: ignore
+
+  # Posle svih delova testova: provera da je svaki test pokrenut tačno jednom, pa prenosiva verzija i Release.
+  # Ime posla ostaje test-and-portable (provere PR-a ga traže po imenu); zelen je samo kad su zeleni svi delovi.
+  test-and-portable:
+    needs: [spreman, testovi]
+    # i kada neki deo testova padne: tada ovaj posao pada (crven), ne ostaje "preskočen"
+    if: ${{ !cancelled() && needs.spreman.outputs.windows == 'true' }}
+    runs-on: windows-latest
+    # testovi su u poslu "testovi"; ovde: provera delova + zip + provera zip-a (~5 min, do ~15 na sporom runner-u)
+    # 6. dec v0.120.2: 240 min (bilo 150) kao sigurnosna rezerva, i za ceo tok sa testovima (Bojan/koordinator)
+    timeout-minutes: 240
+    env:
+      # prenosiva verzija na main-u, kada se ručno zatraži i kada PR menja pakete ili prenosivu verziju
+      PRENOSIVA: ${{ github.event_name == 'push' || inputs.prenosiva == true || needs.spreman.outputs.prenosiva == 'true' }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            tools/portable/requirements.txt
+
+      - name: Delovi testova zeleni
+        if: needs.testovi.result != 'success'
+        shell: bash
+        run: |
+          echo "::error::delovi testova nisu svi prošli (rezultat: ${{ needs.testovi.result }}); vidi poslove 'testovi (n/4)'"
+          exit 1
+
+      - uses: actions/download-artifact@v5
+        with:
+          pattern: test-results-*
+          path: rezultati
+          merge-multiple: true
+
+      - name: Svi delovi testova (svaki test tačno jednom, 0 palih, 0 preskočenih)
+        shell: bash
+        run: |
+          ls -l rezultati
+          python tools/ci/check_results.py rezultati/test-results-1.xml:1 rezultati/test-results-2.xml:1 \
+            rezultati/test-results-3.xml:1 rezultati/test-results-4.xml:1 rezultati/test-results-serial.xml:1
+          python tools/ci/check_shards.py rezultati/prikupljeni-testovi.txt rezultati/test-results-1.xml \
+            rezultati/test-results-2.xml rezultati/test-results-3.xml rezultati/test-results-4.xml \
+            rezultati/test-results-serial.xml
+
+      - name: Provera verzije Python-a (sqlcipher3-wheels)
+        run: python tools/check_python.py
+
+      - name: Provera same provere (Python 3.15 mora biti odbijen)
+        shell: bash
+        run: |
+          if python tools/check_python.py --version 3.15; then
+            echo "::error::check_python.py je prihvatio Python 3.15 - proveriti TESTED i pick_python.bat"
+            exit 1
+          fi
+          grep -q "for %%v in (3.14 3.13 3.12 3.11)" tools/pick_python.bat \
+            || { echo "::error::opseg u tools/pick_python.bat se ne slaze sa tools/check_python.py"; exit 1; }
+
+      - name: Instalacija paketa
+        if: env.PRENOSIVA == 'true'
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install --only-binary sqlcipher3-wheels -r requirements.txt
+
+      - name: Tesseract
+        if: env.PRENOSIVA == 'true'
+        # Chocolatey ponekad vrati 504 (Gateway Timeout): do tri pokušaja, 30 s razmaka
+        run: |
+          $exe = "C:\Program Files\Tesseract-OCR\tesseract.exe"
+          foreach ($i in 1..3) {
+            choco install tesseract -y --no-progress
+            if (Test-Path $exe) { break }
+            Write-Host "Tesseract nije instaliran (pokušaj $i), ponovo za 30 s"
+            Start-Sleep -Seconds 30
+          }
+          & $exe --version
 
       # Artefakt je bez Whisper modela (~4,6 GB; prevelik za skladište artefakata privatnog repozitorijuma).
       # Na računaru: "Preuzmi model za diktiranje.bat" u prenosivoj verziji, ili lokalni build sa modelima.
@@ -241,12 +332,3 @@ jobs:
           path: build/portable/
           retention-days: 3
           if-no-files-found: error
-
-      - uses: actions/upload-artifact@v5
-        if: always()
-        continue-on-error: true
-        with:
-          name: test-results
-          path: test-results*.xml
-          retention-days: 1
-          if-no-files-found: ignore

@@ -35,6 +35,13 @@ git switch -c moja-grana origin/release/v0.5
   kopije na drugom disku, noćni zadatak, drugi folder, provera mreže, nadogradnja u toku) sa stanjem sada; dugme
   „Odštampaj kod…” i dugmad koja otvaraju postojeće prozore. Uputstvo: `docs/PILOT.md`, odeljak 3a.
 
+## v0.120.2 — Windows testovi na GitHub-u u četiri dela istovremeno (2026-12-06)
+
+- GitHub Actions (Windows): testovi se dele po fajlovima u 4 dela koji rade istovremeno, svaki na svom runner-u;
+  posle njih se proverava da je svaki test pokrenut tačno jednom, pa se pravi i proverava zip. Cela Windows provera
+  sa zip-om trajala je 30,5 minuta (ranije samo testovi 90 do 120 minuta: disk runner-a uspori kad se dugo piše).
+- Posao sa zip-om sme da traje 240 minuta (bilo 150). Program se ne menja.
+
 ## v0.120.1 — Brži Windows testovi na GitHub-u (2026-12-06)
 
 - GitHub Actions (Windows): privremeni fajlovi testova (test baze, SQLite) idu na disk D: runner-a umesto na C:.
