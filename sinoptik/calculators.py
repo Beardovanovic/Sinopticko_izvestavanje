@@ -525,7 +525,7 @@ def _descriptors_breast(protocol, a):
     pr = {"positive": "PR+", "negative": "PR−"}.get(a.get("pr"))
     x += [v for v in (er, pr) if v]
     ihc, ish = a.get("her2_ihc"), a.get("her2_ish")
-    her2 = {"0": "HER2 0", "0plus": "HER2 0+", "1plus": "HER2 1+", "3plus": "HER2 3+"}.get(ihc)
+    her2 = {"0": "HER2 0", "0plus": "HER2-ultralow", "1plus": "HER2 1+", "3plus": "HER2 3+"}.get(ihc)
     if ihc == "2plus":
         her2 = "HER2 2+/ISH+" if ish == "positive" else "HER2 2+/ISH−" if ish == "negative" else "HER2 2+"
     if her2:
@@ -720,3 +720,6 @@ CHECKS.update(_nt.CHECKS)
 
 from . import cyto as _cyto  # noqa: E402  (cytology templates: risk of malignancy and management)
 SUGGESTERS.update(_cyto.SUGGESTERS)
+
+from . import cyto_link as _cyto_link  # noqa: E402  (serous fluid cytology -> CAP gyn fluid field)
+SUGGESTERS.update(_cyto_link.SUGGESTERS)

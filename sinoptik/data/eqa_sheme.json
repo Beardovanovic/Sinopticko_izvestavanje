@@ -1,0 +1,18 @@
+{
+  "_napomena": "Početni spisak čestih organizatora spoljašnje kontrole kvaliteta (EQA). Upisuje se jednom, nijedna šema nije u upotrebi dok je administrator ne uključi. Kontakt i detalje upisuje laboratorija.",
+  "schemes": [
+    {"name": "NordiQC – imunohistohemija", "provider": "NordiQC (Danska)", "area": "ihh"},
+    {"name": "UK NEQAS ICC & ISH", "provider": "UK NEQAS (Velika Britanija)", "area": "ihh",
+     "notes": "Imunohistohemija i in situ hibridizacija (npr. HER2, ER/PR, PD-L1)"},
+    {"name": "UK NEQAS Cellular Pathology Technique", "provider": "UK NEQAS (Velika Britanija)", "area": "he",
+     "notes": "HE i specijalna bojenja"},
+    {"name": "UK NEQAS – citologija", "provider": "UK NEQAS (Velika Britanija)", "area": "cyto"},
+    {"name": "QuIP – imunohistohemija", "provider": "QuIP (Nemačka)", "area": "ihh"},
+    {"name": "ESP EQA – molekularna patologija", "provider": "European Society of Pathology", "area": "mol",
+     "notes": "Npr. biomarkeri karcinoma pluća i kolorektuma"},
+    {"name": "EMQN", "provider": "EMQN", "area": "mol"},
+    {"name": "GenQA", "provider": "GenQA", "area": "mol"},
+    {"name": "Nacionalna šema", "provider": "", "area": "other",
+     "notes": "Upišite naziv i organizatora nacionalne šeme"}
+  ]
+}

@@ -355,6 +355,7 @@ QFrame#labCard[state="sent"] { background: {card_sent_bg}; border-color: {card_s
 QFrame#labCard[state="done"] { background: {card_done_bg}; border-color: {card_done_border}; }
 QFrame#labCard[state="impossible"] { background: {card_impossible_bg}; border-color: {card_impossible_border}; }
 QFrame#labCard[hitno="true"] { background: {card_hitno_bg}; border: 2px solid {card_hitno_border}; }
+QFrame#labCard[found="true"] { border: 3px solid {map_select}; }   /* P9: the card of a scanned label */
 QLabel#labColumn { font-size: 12pt; font-weight: 600; color: {accent}; padding: 4px 2px; }
 QLabel#labEmpty { color: {muted}; font-style: italic; padding: 14px 6px; }
 QLabel#labNumber { font-size: 15pt; font-weight: 600; color: {text}; }
@@ -372,6 +373,7 @@ QLabel#labPaper { font-weight: bold; }
 QLabel#hitnoBadge { color: {alarm}; font-weight: bold; border: 1px solid {alarm}; border-radius: 3px;
                     padding: 0px 5px; }
 QCheckBox#hitnoBox { color: {alarm}; font-weight: bold; }
+QLabel#holdBadge { color: {warn}; font-weight: bold; border: 1px solid {warn}; border-radius: 3px; padding: 0px 5px; }
 
 /* laboratory strip under the toolbar (lab_orders) */
 QLabel#labStale { color: {warn}; font-weight: 600; }

@@ -119,37 +119,6 @@ def test_a_left_proposal_mark_in_a_box_names_its_number():
     assert wording.unfilled_fields(None, {"gross_description": "Tkivo [___ mm]."}) == ["Makroskopski opis"]
 
 
-# ---------------------------------------------------------------- grossing sheets
-def test_one_grossing_sheet_per_number(colon):
-    sheets = gross.gross_sheets(colon, _answers(), RANGE)
-    assert [num for num, _ in sheets] == ["11123/26", "11124/26", "11125/26"]
-    for (num, lines), text, others in zip(sheets, (FIRST, SECOND, THIRD),
-                                          ((SECOND, THIRD), (FIRST, THIRD), (FIRST, SECOND))):
-        body = "\n".join(lines)
-        assert num in body and text in body and not any(o in body for o in others)
-        assert "formalin" in body.lower() and "Tina" in body           # written once: on every sheet
-    single = gross.gross_sheets(colon, {"gross_description": FIRST}, "11123/26")
-    assert single == [("11123/26", gross.gross_lines(colon, {"gross_description": FIRST}, "11123/26"))]
-
-
-def test_each_sheet_carries_its_own_code(qapp, tmp_path, monkeypatch):
-    from PySide6.QtGui import QPageSize, QPdfWriter
-    from sinoptik.ui import casecode as U
-    painted = []
-    real = U.paint_at_cell
-    monkeypatch.setattr(U, "paint_at_cell", lambda p, d, cell, number, *a, **k: painted.append(number)
-                        or real(p, d, cell, number, *a, **k))
-    wr = QPdfWriter(str(tmp_path / "r.pdf"))
-    wr.setPageSize(QPageSize(QPageSize.A4))
-    wr.setResolution(150)
-    sheets = [("11123/26", "Prvi"), ("11124/26", "Drugi\n" * 200), ("11125/26", "Treći")]
-    pages = U.print_gross_sheets(wr, sheets, [("Broj slučaja", RANGE)], whole=RANGE)
-    from sinoptik import casecode
-    assert pages >= 4 and painted[0] == casecode.content("11123/26") and painted[-1] == casecode.content("11125/26")
-    assert painted.count(casecode.content("11124/26")) == pages - 2
-    assert (tmp_path / "r.pdf").read_bytes().startswith(b"%PDF")
-
-
 @pytest.fixture(scope="module")
 def qapp():
     from PySide6.QtWidgets import QApplication

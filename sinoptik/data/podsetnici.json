@@ -1,0 +1,218 @@
+{
+  "verzija": 2,
+  "napomena": "Podsetnici na dodatne analize prema dijagnozi (BRPIS, deo 2). Okidač: protokol i odgovori (id opcija) obrasca; svi uslovi moraju da važe. Predlog: panel antitela (tabela panela, menja Administrator) ili analiza laboratorije po delu imena. Administrator uključuje i isključuje svaki podsetnik u prozoru Podsetnici. Pravila sa \"ukljuceno\": false su isporučena isključena; Administrator ih uključuje.",
+  "pravila": [
+    {
+      "id": "crc_mmr",
+      "naziv": "MMR (MLH1, PMS2, MSH2, MSH6)",
+      "okidaci": [
+        {"protokol": "colorectal_res", "uslovi": [{"stavka": "histologic_type", "bilo_koja": ["adeno", "mucinous", "poorly_cohesive", "signet", "medullary", "serrated", "micropapillary", "adenoma_like", "adenosquamous", "undifferentiated", "minen"]}]},
+        {"protokol": "colorectal_bx", "uslovi": [{"stavka": "histologic_type", "bilo_koja": ["adenocarcinoma", "mucinous_adenocarcinoma", "signet_ring_cell_carcinoma", "medullary_adenocarcinoma", "serrated_adenocarcinoma", "micropapillary_carcinoma", "adenoma_like_adenocarcinoma", "adenosquamous_carcinoma", "undifferentiated_carcinoma", "mixed_neuroendocrine_non_neuro"]}]}
+      ],
+      "panel": "MMR",
+      "jacina": "jaka",
+      "izvor": "CAP, NCCN: univerzalni skrining Lynch sindroma kod kolorektalnog karcinoma",
+      "ukljuceno": true
+    },
+    {
+      "id": "endometrium_mmr_p53_er",
+      "naziv": "MMR, p53 i ER",
+      "okidaci": [
+        {"protokol": "uterus", "uslovi": [{"stavka": "histologic_type", "bilo_koja": ["endometrioid_carcinoma", "serous_carcinoma", "clear_cell_carcinoma", "dedifferentiated_carcinoma", "undifferentiated_carcinoma", "carcinosarcoma", "mesonephric_like_adenocarcinom", "gastric_type_carcinoma", "mixed_carcinoma"]}]}
+      ],
+      "panel": "Endometrijum",
+      "jacina": "jaka",
+      "izvor": "WHO 2020, ESGO/ESTRO/ESP 2021: molekularna klasifikacija karcinoma endometrijuma",
+      "ukljuceno": true
+    },
+    {
+      "id": "breast_er_pr_her2_ki67",
+      "naziv": "ER, PR, HER2 i Ki-67",
+      "okidaci": [
+        {"protokol": "breast_invasive_res", "uslovi": [{"stavka": "histologic_type", "nijedna": ["no_residual"]}]},
+        {"protokol": "breast_invasive_bx", "uslovi": [{"stavka": "histologic_type"}]}
+      ],
+      "panel": "Dojka",
+      "jacina": "jaka",
+      "izvor": "ASCO/CAP: ER, PR i HER2 kod svakog invazivnog karcinoma dojke",
+      "ukljuceno": true
+    },
+    {
+      "id": "gastric_her2",
+      "naziv": "HER2",
+      "okidaci": [
+        {"protokol": "stomach", "uslovi": [{"stavka": "histologic_type", "bilo_koja": ["adenocarcinoma", "hepatoid_adenocarcinoma", "micropapillary_adenocarcinoma", "mixed_adenocarcinoma_neuroendo"]}]},
+        {"protokol": "esophagus", "uslovi": [{"stavka": "histologic_type", "bilo_koja": ["adenocarcinoma"]}, {"stavka": "tumor_site", "bilo_koja": ["esophagogastric_junction", "proximal_stomach_cardia"]}]}
+      ],
+      "panel": "HER2",
+      "jacina": "jaka",
+      "izvor": "CAP/ASCP/ASCO: HER2 kod adenokarcinoma želuca i ezofagogastričnog spoja",
+      "ukljuceno": true
+    },
+    {
+      "id": "oropharynx_p16",
+      "naziv": "p16",
+      "okidaci": [
+        {"protokol": "hn_hpv_assoc_oropharynx_res", "uslovi": [{"stavka": "histologic_type"}]},
+        {"protokol": "hn_hpv_ind_oropharynx_hypopharynx", "uslovi": [{"stavka": "tumor_site", "bilo_koja": ["oropharynx"]}, {"stavka": "histologic_type", "bilo_koja": ["oropharynx"]}]}
+      ],
+      "panel": "p16",
+      "jacina": "jaka",
+      "izvor": "CAP: p16 kao zamena za HPV kod skvamocelularnog karcinoma orofarinksa",
+      "ukljuceno": true
+    },
+    {
+      "id": "gastritis_hp",
+      "naziv": "bojenje na H. pylori (Giemsa)",
+      "okidaci": [
+        {"protokol": "nt_stomach_bx", "uslovi": [{"stavka": "diagnosis", "bilo_koja": ["chronic_active", "chronic_inactive", "atrophic"]}, {"stavka": "hp", "bilo_koja": ["not_identified"]}, {"stavka": "hp_method", "nijedna": ["giemsa", "ihc"], "i_bez_odgovora": true}]}
+      ],
+      "analiza": ["giemsa", "pylori"],
+      "antitelo": ["H. pylori", "Helicobacter pylori"],
+      "jacina": "jaka",
+      "izvor": "Uvećana Sidnejska klasifikacija: dodatno bojenje kada H. pylori nije viđen na HE",
+      "ukljuceno": true
+    },
+    {
+      "id": "breast_her2_ish",
+      "naziv": "HER2 in situ hibridizacija (ISH)",
+      "okidaci": [
+        {"protokol": "breast_bmk", "uslovi": [{"stavka": "her2_by_immunohistochemistry_status", "bilo_koja": ["equivocal_weak_to_moderate_com", "equivocal_moderate_to_intense", "equivocal_less_than_or_equal_t", "equivocal_abundant_cytoplasmic", "equivocal_other"]}]}
+      ],
+      "analiza": ["ish"],
+      "jacina": "jaka",
+      "izvor": "ASCO/CAP HER2 2018, potvrđeno 2023: HER2 IHH 2+ (granično) zahteva ISH",
+      "ukljuceno": false
+    },
+    {
+      "id": "dcis_er",
+      "naziv": "ER",
+      "okidaci": [
+        {"protokol": "breast_dcis", "uslovi": [{"stavka": "histologic_type", "bilo_koja": ["ductal_carcinoma_in_situ", "solid_papillary_carcinoma_in_s"]}]},
+        {"protokol": "breast_dcis_bx", "uslovi": [{"stavka": "histologic_type", "bilo_koja": ["ductal_carcinoma_in_situ", "solid_papillary_carcinoma_in_s"]}]}
+      ],
+      "panel": "ER",
+      "jacina": "preporuka",
+      "izvor": "ASCO/CAP ER/PR 2020: ER se preporučuje kod DCIS (endokrina terapija)",
+      "ukljuceno": false
+    },
+    {
+      "id": "lung_pdl1",
+      "naziv": "PD-L1 (TPS)",
+      "okidaci": [
+        {"protokol": "lung", "uslovi": [{"stavka": "histologic_type", "bilo_koja": ["invasive_lepidic_adenocarcinom", "invasive_acinar_adenocarcinoma", "invasive_papillary_adenocarcin", "invasive_micropapillary_adenoc", "invasive_solid_adenocarcinoma", "invasive_mucinous_adenocarcino", "mixed_invasive_mucinous_and_no", "colloid_adenocarcinoma", "fetal_adenocarcinoma", "enteric_type_adenocarcinoma", "adenosquamous_carcinoma", "large_cell_carcinoma", "pleomorphic_carcinoma", "non_small_cell_carcinoma_subty", "invasive_squamous_cell_carcino", "invasive_squamous_cell_carcino_2", "invasive_squamous_cell_carcino_3", "lymphoepithelial_carcinoma"]}]}
+      ],
+      "panel": "PD-L1",
+      "jacina": "jaka",
+      "izvor": "ESMO 2023 (nesitnoćelijski karcinom pluća bez onkogenog pokretača): PD-L1 kod svakog novog NSCLC",
+      "ukljuceno": false
+    },
+    {
+      "id": "lung_alk_ros1",
+      "naziv": "ALK i ROS1",
+      "okidaci": [
+        {"protokol": "lung", "uslovi": [{"stavka": "histologic_type", "bilo_koja": ["invasive_lepidic_adenocarcinom", "invasive_acinar_adenocarcinoma", "invasive_papillary_adenocarcin", "invasive_micropapillary_adenoc", "invasive_solid_adenocarcinoma", "invasive_mucinous_adenocarcino", "mixed_invasive_mucinous_and_no", "colloid_adenocarcinoma", "fetal_adenocarcinoma", "enteric_type_adenocarcinoma", "adenosquamous_carcinoma", "large_cell_carcinoma", "pleomorphic_carcinoma", "non_small_cell_carcinoma_subty"]}]}
+      ],
+      "panel": "ALK i ROS1",
+      "jacina": "preporuka",
+      "izvor": "CAP/IASLC/AMP 2018: ALK IHH ravnopravna sa FISH; ROS1 IHH kao skrining (pozitivan nalaz potvrditi NGS/FISH)",
+      "ukljuceno": false
+    },
+    {
+      "id": "gastric_mmr_pdl1",
+      "naziv": "MMR i PD-L1",
+      "okidaci": [
+        {"protokol": "stomach", "uslovi": [{"stavka": "histologic_type", "bilo_koja": ["adenocarcinoma", "hepatoid_adenocarcinoma", "carcinoma_with_lymphoid_stroma", "micropapillary_adenocarcinoma", "mixed_adenocarcinoma_neuroendo"]}]},
+        {"protokol": "esophagus", "uslovi": [{"stavka": "histologic_type", "bilo_koja": ["adenocarcinoma"]}, {"stavka": "tumor_site", "bilo_koja": ["esophagogastric_junction", "proximal_stomach_cardia"]}]}
+      ],
+      "panel": "Želudac MMR i PD-L1",
+      "jacina": "jaka",
+      "izvor": "ESMO 2026 i ASCO 2026 (želudac i EGJ): MMR/MSI pri prvoj dijagnozi; PD-L1 CPS kod uznapredovale bolesti",
+      "ukljuceno": false
+    },
+    {
+      "id": "endometrium_serous_her2",
+      "naziv": "HER2 (serozni karcinom i karcinosarkom)",
+      "okidaci": [
+        {"protokol": "uterus", "uslovi": [{"stavka": "histologic_type", "bilo_koja": ["serous_carcinoma", "carcinosarcoma"]}]}
+      ],
+      "panel": "HER2",
+      "jacina": "preporuka",
+      "izvor": "ESGO–ESTRO–ESP 2025; NCCN: HER2 kod seroznog karcinoma i karcinosarkoma endometrijuma",
+      "ukljuceno": false
+    },
+    {
+      "id": "melanoma_braf",
+      "naziv": "BRAF V600",
+      "okidaci": [
+        {"protokol": "skin_inv_melanoma_res", "uslovi": [{"stavka": "pt_category", "bilo_koja": ["pt3b_melanoma_greater_than_2_0", "pt4a_melanoma_greater_than_4_0", "pt4b_melanoma_greater_than_4_0", "pt4"]}]},
+        {"protokol": "skin_inv_melanoma_res", "uslovi": [{"stavka": "regional_lymph_node_status", "bilo_koja": ["regional_lymph_nodes_present_t"]}]}
+      ],
+      "panel": "BRAF V600E",
+      "jacina": "jaka",
+      "izvor": "ESMO kožni melanom 2024: BRAF V600 obavezno u stadijumu III–IV, razmotriti u IIB–IIC",
+      "ukljuceno": false
+    },
+    {
+      "id": "net_ki67",
+      "naziv": "Ki-67 (gradus NET)",
+      "okidaci": [
+        {"protokol": "stomach_net", "uslovi": [{"stavka": "histologic_type_and_grade", "bilo_koja": ["g1_well_differentiated_neuroen", "g2_well_differentiated_neuroen", "g3_well_differentiated_neuroen", "gx_grade_cannot_be_assessed"]}]},
+        {"protokol": "panc_endo", "uslovi": [{"stavka": "histologic_type_and_grade", "bilo_koja": ["g1_well_differentiated_neuroen", "g2_well_differentiated_neuroen", "g3_well_differentiated_neuroen", "gx_grade_cannot_be_assessed"]}]},
+        {"protokol": "colorectal_net", "uslovi": [{"stavka": "histologic_type_and_grade", "bilo_koja": ["g1_well_differentiated_neuroen", "g2_well_differentiated_neuroen", "g3_well_differentiated_neuroen", "gx_grade_cannot_be_assessed"]}]},
+        {"protokol": "appendix_net", "uslovi": [{"stavka": "histologic_type_and_grade", "bilo_koja": ["g1_well_differentiated_neuroen", "g2_well_differentiated_neuroen", "g3_well_differentiated_neuroen", "gx_grade_cannot_be_assessed"]}]},
+        {"protokol": "jejunum_ileum_net", "uslovi": [{"stavka": "histologic_type_and_grade", "bilo_koja": ["g1_well_differentiated_neuroen", "g2_well_differentiated_neuroen", "g3_well_differentiated_neuroen", "gx_grade_cannot_be_assessed"]}]},
+        {"protokol": "duodamp_net", "uslovi": [{"stavka": "histologic_type_and_grade", "bilo_koja": ["g1_well_differentiated_neuroen", "g2_well_differentiated_neuroen", "g3_well_differentiated_neuroen", "gx_grade_cannot_be_assessed"]}]}
+      ],
+      "panel": "Ki-67",
+      "jacina": "jaka",
+      "izvor": "WHO 2019/2022: gradus neuroendokrinog tumora po Ki-67 indeksu i mitozama",
+      "ukljuceno": false
+    },
+    {
+      "id": "ovary_hgsc_brca",
+      "naziv": "BRCA1/2 (tumor)",
+      "okidaci": [
+        {"protokol": "ovary_ft_perit", "uslovi": [{"stavka": "histologic_type", "bilo_koja": ["high_grade_serous_carcinoma"]}]}
+      ],
+      "analiza": ["brca"],
+      "jacina": "jaka",
+      "izvor": "ESGO–ESMO–ESP 2023: BRCA1/2 tumora pri dijagnozi seroznog karcinoma visokog gradusa",
+      "ukljuceno": false
+    },
+    {
+      "id": "ovary_mmr",
+      "naziv": "MMR (endometrioidni i svetloćelijski karcinom jajnika)",
+      "okidaci": [
+        {"protokol": "ovary_ft_perit", "uslovi": [{"stavka": "histologic_type", "bilo_koja": ["endometrioid_carcinoma", "endometrioid_carcinoma_seromuc", "clear_cell_carcinoma"]}]}
+      ],
+      "panel": "MMR",
+      "jacina": "preporuka",
+      "izvor": "ESGO–ESMO–ESP 2023: MMR (skrining Lynch sindroma) kod endometrioidnog i svetloćelijskog karcinoma",
+      "ukljuceno": false
+    },
+    {
+      "id": "gist_kit_pdgfra",
+      "naziv": "KIT i PDGFRA mutacije",
+      "okidaci": [
+        {"protokol": "gist", "uslovi": [{"stavka": "histologic_type", "bilo_koja": ["gastrointestinal_stromal_tumor", "gastrointestinal_stromal_tumor_2", "gastrointestinal_stromal_tumor_3", "gastrointestinal_stromal_tumor_5"]}]},
+        {"protokol": "gist_bx", "uslovi": [{"stavka": "histologic_type", "bilo_koja": ["gastrointestinal_stromal_tumor", "gastrointestinal_stromal_tumor_2", "gastrointestinal_stromal_tumor_3", "gastrointestinal_stromal_tumor_5"]}]}
+      ],
+      "analiza": ["pdgfra"],
+      "jacina": "jaka",
+      "izvor": "ESMO–EURACAN–GENTURIS 2022: analiza mutacija KIT i PDGFRA je standard",
+      "ukljuceno": false
+    },
+    {
+      "id": "thyroid_anaplastic_braf",
+      "naziv": "BRAF V600E – hitno (anaplastični karcinom)",
+      "okidaci": [
+        {"protokol": "thyroid", "uslovi": [{"stavka": "histologic_tumor_types_and_subtypes", "bilo_koja": ["malignant_follicular_cell_deri_38", "malignant_follicular_cell_deri_39", "malignant_follicular_cell_deri_40", "malignant_follicular_cell_deri_41"]}]}
+      ],
+      "panel": "BRAF V600E",
+      "jacina": "jaka",
+      "izvor": "ATA 2021 (anaplastični karcinom): hitno BRAF V600E IHH, terapija se menja u roku od nekoliko dana",
+      "ukljuceno": false
+    }
+  ]
+}

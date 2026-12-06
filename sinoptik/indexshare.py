@@ -745,6 +745,8 @@ class Indexer:
         self._slides: dict = {}                          # folder id (None: the old single folder) -> SlideIndex
         me = weakref.ref(self)                           # no cycle: a dropped Indexer frees its locks at once
         self.third = ThirdReader(db, who, log, root=lambda: me().root(SLIDES) if me() else None)   # v0.60
+        from . import fragments                          # I2: pieces of tissue on the slides this computer indexes
+        self.fragments = fragments.Counter(self.third._connect, hostname(), log)
         if getattr(db, "path", None) is not None:        # v0.63: open photos and the clock go to the department DB
             from . import photos as _photos
             _photos.use_shared_db(db)
@@ -799,6 +801,7 @@ class Indexer:
         done = {}
         kinds = self.kinds()
         slots = {k.slot for k in kinds}
+        counted = []                                     # I2: (folder id, root) of the slide folders indexed here
         for slot, lock in list(self.locks.items()):     # a folder taken out of the lists, or given to another PC
             if slot not in slots:
                 lock.release()
@@ -816,6 +819,8 @@ class Indexer:
             if not self._lock(kind).acquire():
                 self._say(kind.slot, f"{kind.label}: indeksira ih program koji je već otvoren na ovom računaru.")
                 continue
+            if not kind.photos:
+                counted.append((kind.src, root))
             asked = take_request(self.db, self.settings, REQUEST_KEY.format(kind.slot))
             if kind.key == "slides" and take_request(self.db, self.settings, f"{REREAD_KEY}_{kind.src}"):
                 n = self._slide_index(kind).forget_ocr()
@@ -846,6 +851,10 @@ class Indexer:
         state = self.third.tick()
         if state:
             self._say("ocr3", state.split(", pročitao")[0])
+        try:
+            self.fragments.tick(counted)
+        except Exception as e:                           # never in the way of indexing
+            self._say("fragments!", f"Brojanje fragmenata: {e}")
         return done
 
     def photo_pass(self, root: str, stop=None, kind: Kind | None = None) -> dict:
@@ -914,5 +923,6 @@ class Indexer:
                 time.sleep(interval)
         finally:
             self.third.stop()
+            self.fragments.stop()
             for lock in self.locks.values():
                 lock.release()

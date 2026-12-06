@@ -21,7 +21,7 @@ from dataclasses import dataclass, field
 from . import casenum
 
 MAX_GAP = 0.060              # s between two keys of a scanner burst (scanners: ~2-20 ms, hands: > 60 ms)
-MAX_LEN = 12                 # characters before Enter: '15000/26' has 8, leading zeros allowed
+MAX_LEN = 24                 # characters before Enter: '15000/26' has 8; a slide label '15000/26-000012-3' 17 (P9)
 IDLE_SECONDS = 60            # Bojan's rule: no input for a minute -> open at once, else ask
 
 _SCAN_RE = re.compile(r"([0-9]{1,8})([^0-9])([0-9]{2})")
@@ -85,7 +85,7 @@ class ScanDetector:
             return False
         if enter:
             raw = "".join(k.text for k in self.held)
-            number = parse_scan(raw)
+            number = parse_scan(raw) or label_scan(raw)          # P9: cassette and slide labels too
             if number is not None:
                 self.held = []
                 self.scanned = number
@@ -111,10 +111,30 @@ class ScanDetector:
 
 
 _PREFIX_RE = re.compile(r"[0-9]{1,8}([^0-9][0-9]{0,2})?")
+# P9: the start of a cassette/slide label payload '10926/26-000001-2' / '10926/26-EXT1' (labels.payload), with the
+# separators a scanner types on any keyboard layout (never letters or digits)
+_SEP = r"[^0-9A-Za-z]{1,3}"
+_LABEL_PREFIX_RE = re.compile(r"[0-9]{1,8}[^0-9][0-9]{2}" + _SEP
+                              + r"(?:0*(?:[Ee](?:[Xx](?:[Tt][0-9]{0,6})?)?|[0-9]{1,6})"
+                              + r"(?:(?<=[0-9])" + _SEP + r"[0-9]{0,3})?)?")
 
 
 def _could_be_scan(raw: str) -> bool:
-    return bool(_PREFIX_RE.fullmatch(raw))
+    return bool(_PREFIX_RE.fullmatch(raw) or _LABEL_PREFIX_RE.fullmatch(raw))
+
+
+def label_scan(raw: str) -> str | None:
+    """A cassette or slide label as a scanner typed it -> its payload as printed ('10926/26-000001-2'); None when
+    it is not one of ours or its case number is not valid (P9)."""
+    from . import labels
+    p = labels.parse_payload(raw)
+    if p is None:
+        return None
+    number, _why = casenum.check(p[0])
+    if number is None:
+        return None
+    out = f"{number.text()}-{p[1]}"
+    return f"{out}-{p[2]}" if p[2] else out
 
 
 # ---------------------------------------------------------------- the printed code and its place on A4 (v0.42)

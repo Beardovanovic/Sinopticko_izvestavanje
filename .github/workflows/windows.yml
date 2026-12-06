@@ -1,4 +1,4 @@
-# Sinoptik – Windows: testovi sa šifrovanjem i prenosiva (portable) verzija.
+# BRPIS – Windows: testovi sa šifrovanjem i prenosiva (portable) verzija.
 #
 # Kada šta radi (štednja Actions minuta: Windows minuti se računaju 2x, ceo posao sa zip-om traje ~27 min):
 #   - PR u nacrtu (draft): ništa ovde; brzi testovi idu na Linux-u (linux.yml).
@@ -100,7 +100,8 @@ jobs:
     runs-on: windows-latest
     # testovi + zip + provera zip-a: ~30 min na običnom runner-u, do ~60 na sporom (4. dec v0.86.0: testovi 46 min,
     # 50 min istekla tokom provere zip-a, Release nije napravljen; 3. dec PR 85 prekinut na 95%)
-    timeout-minutes: 90
+    # 6. dec v0.111.1: 150 min (bilo 90); na main-u za v0.108.0 sami testovi 81 min (2890 + 2), v0.105.0 ukupno ~79 min
+    timeout-minutes: 150
     env:
       # prenosiva verzija na main-u, kada se ručno zatraži i kada PR menja pakete ili prenosivu verziju
       PRENOSIVA: ${{ github.event_name == 'push' || inputs.prenosiva == true || needs.spreman.outputs.prenosiva == 'true' }}
@@ -199,7 +200,7 @@ jobs:
         env:
           SINOPTIK_MODELI: ${{ github.workspace }}\build\cache\modeli
           SINOPTIK_PROVERA_MODELA: "da"
-        run: build\portable\Sinoptik\python\python.exe tools\portable\smoke_test.py
+        run: build\portable\BRPIS\python\python.exe tools\portable\smoke_test.py
 
       - name: Naziv artefakta
         if: env.PRENOSIVA == 'true'
@@ -218,8 +219,9 @@ jobs:
           zip="dist/${{ steps.name.outputs.artifact }}.zip"   # napravio build_portable.py, pre provere
           ls -l "$zip"
           if ! gh release view "$tag" > /dev/null 2>&1; then
-            gh release create "$tag" --target "$GITHUB_SHA" --title "Sinoptik $ver" \
-              --notes "Prenosiva verzija za Windows (bez modela za diktiranje). Izmene: CHANGELOG.md."
+            # ime zip FAJLA ostaje Sinoptik-<verzija>-portable-win64.zip (proverava ga starter na računarima)
+            gh release create "$tag" --target "$GITHUB_SHA" --title "BRPIS $ver" \
+              --notes "BRPIS – Patološki informacioni sistem. Prenosiva verzija za Windows (bez modela za diktiranje). Izmene: CHANGELOG.md. Ko raspakuje zip ručno: folder u zip-u se sada zove BRPIS (ranije Sinoptik), a iz starog foldera se prenose isti fajlovi kao i do sada."
           fi
           gh release upload "$tag" "$zip" --clobber
           echo "Zip: https://github.com/${GITHUB_REPOSITORY}/releases/tag/$tag"

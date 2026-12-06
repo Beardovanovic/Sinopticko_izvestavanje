@@ -1121,6 +1121,9 @@ class Lab:
             self.conn.executemany(
                 "UPDATE lab_order_antibodies SET staining_by=NULL, staining_name=NULL, staining_at=NULL"
                 " WHERE order_id=? AND n=?", [(order_id, n) for n in off])
+            from . import ihc_runs                  # 3a: the slides join today's run of their stainer and tura
+            ihc_runs.lines_on(self.conn, o, on, user)
+            ihc_runs.lines_off(self.conn, order_id, off)
             parts = []
             if on:
                 parts.append(", ".join(known[n]["name"] for n in sorted(on)))
@@ -1313,6 +1316,9 @@ class Lab:
         self.conn.execute(f"UPDATE lab_antibodies SET {', '.join(k + '=?' for k in changed)} WHERE id=?",
                           (*[v or None for v in changed.values()], old["id"]))
         now = {**old, **changed}
+        if changed.get("lot"):                      # L2: a lot this antibody never had starts „Nije verifikovan”
+            from . import lot_checks
+            lot_checks.seen(self.conn, old["id"], changed["lot"])
         if "lot" in changed or "expires" in changed:
             self._log(None, "antitelo: novi lot" if changed.get("lot") else "antitelo: lot obrisan"
                       if "lot" in changed else "antitelo: rok trajanja izmenjen", user,
@@ -1849,11 +1855,16 @@ class Lab:
                 raise LabConflict(self._changed(order_id))
             self.conn.execute("UPDATE lab_order_antibodies SET stainer_id=NULL, staining_by=NULL, staining_name=NULL,"
                               " staining_at=NULL WHERE order_id=?", (order_id,))
+            from . import ihc_runs                  # 3a: out of their runs while no control is judged
+            ihc_runs.lines_off(self.conn, order_id,
+                               [r[0] for r in self.conn.execute("SELECT n FROM lab_order_antibodies WHERE order_id=?",
+                                                                (order_id,))])
             self._log(order_id, "vraćeno u naručene", user)
 
     def finish(self, order_id: int, user, seen: dict | None = None) -> None:
         """„Završeno i predato”: the card becomes green, with who finished it and when it was handed over."""
-        if self._mine(order_id, user)["kind"] == "sendout":
+        o = self._mine(order_id, user)
+        if o["kind"] == "sendout":
             raise LabError("Za slanje u spoljnu laboratoriju upišite „Rezultat stigao”.")
         held, held_args = self._held(seen)
         with self.conn:
@@ -1874,6 +1885,8 @@ class Lab:
                               " d.id=lab_orders.stainer_id) WHERE id=?", (order_id,))
             from . import ab_usage                  # each slide keeps its volume (Potrošnja antitela)
             ab_usage.freeze(self.conn, order_id)
+            from . import ihc_runs                  # 3b: a Histolab special stain joins today's run
+            ihc_runs.stain_done(self.conn, o, user)
             self._log(order_id, "završeno i predato", user)
 
     def impossible(self, order_id: int, user, reason: str, seen: dict | None = None) -> None:

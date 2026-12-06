@@ -323,10 +323,14 @@ class CaseDB:
                 migrated = units.migrate(self.conn)
         from . import external                       # Spoljašnji materijal: receipts and senders (no schema bump)
         external.create(self.conn)
+        from . import lot_checks                     # L2: verification of new antibody lots (no schema bump)
+        lot_checks.create(self.conn)
         from . import photo_store                    # v0.63 (schema 18): active case at grossing, photo decisions
         photo_store.create(self.conn)
         from . import ab_usage                       # antibody usage: slide marks, volumes, stock moves
         ab_usage.create(self.conn)
+        from . import ihc_runs                       # 3a: IHC runs and their controls (no schema bump)
+        ihc_runs.create(self.conn)
         from . import live, workplace                # v0.52 (schema 15): role of each PC, change counters
         workplace.create(self.conn)
         from . import sources                        # v0.66 (schema 20): several photo and slide folders
@@ -344,6 +348,38 @@ class CaseDB:
         communications.create(self.conn)
         from . import et_agreement                   # 1b: ex tempore versus the final diagnosis (no schema bump)
         et_agreement.create(self.conn)
+        from . import sop                            # „Procedure (SOP)”: versions and read-and-sign (no schema bump)
+        sop.create(self.conn)
+        from . import reminders                      # 2: „Podsetnici” and the antibody panels (no schema bump)
+        reminders.create(self.conn)
+        from . import raniji_nalazi                  # P12: „Provereno” of a disagreement with earlier results
+        raniji_nalazi.create(self.conn)
+        from . import supplies                       # L7: stock of every consumable (no schema bump)
+        supplies.create(self.conn)
+        from . import rfzo                           # RFZO 4a: codes, mapping, „uneto u BIRPIS” (no bump)
+        rfzo.create(self.conn)
+        from . import template_versions              # P14: versions of the templates, per case (no schema bump)
+        template_versions.create(self.conn)
+        from . import eqa                            # L9: external quality assessment register (no schema bump)
+        eqa.create(self.conn)
+        from . import worklists                      # „Radne liste” and „Na čekanju” (no schema bump)
+        worklists.create(self.conn)
+        from . import phrases                        # Biblioteka fraza: own and shared phrases (no schema bump)
+        phrases.create(self.conn)
+        from . import bugreport                      # „Prijavi grešku…”: reports and pictures (no schema bump)
+        bugreport.create(self.conn)
+        from . import amendments                     # P4: the kind of change of an amended report (no schema bump)
+        amendments.create(self.conn)
+        from . import temp_log                       # L4: temperature log of the laboratories (no schema bump)
+        temp_log.create(self.conn)
+        from . import nonconformance                 # L5: Neusaglašenosti, the laboratory's log (no schema bump)
+        nonconformance.create(self.conn)
+        from . import board                          # „Oglasna tabla”: notices and read receipts (no schema bump)
+        board.create(self.conn)
+        from . import positivity                     # „Stope pozitivnosti”: the Administrator's settings (no bump)
+        positivity.create(self.conn)
+        from . import fixation                       # P6: fixation times of breast specimens (no schema bump)
+        fixation.create(self.conn)
         from . import chemicals                      # L13: register of hazardous chemicals (no schema bump)
         chemicals.create(self.conn)
         live.create(self.conn)                       # last: its triggers need every table above
@@ -525,6 +561,8 @@ class CaseDB:
             if status == "final":                  # whoever signs is the pathologist of the case
                 self.conn.execute("UPDATE cases SET finalized_by=?, assigned_to=COALESCE(?, assigned_to) WHERE id=?",
                                   (uname, uname, case_id))
+            from . import template_versions          # P14: the template version started / signed with
+            template_versions.record(self.conn, case_id, protocol, status, now)
             if protocol.id not in self.protocols:
                 self.protocols[protocol.id] = protocol
             self._index_case(case_id, protocol.id, answers, {**data, "report_text": report_text})
