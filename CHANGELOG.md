@@ -35,6 +35,55 @@ git switch -c moja-grana origin/release/v0.5
   kopije na drugom disku, noćni zadatak, drugi folder, provera mreže, nadogradnja u toku) sa stanjem sada; dugme
   „Odštampaj kod…” i dugmad koja otvaraju postojeće prozore. Uputstvo: `docs/PILOT.md`, odeljak 3a.
 
+## v0.114.0 — Procedure (SOP) sa potpisom, verzije šablona i spoljašnja kontrola kvaliteta (EQA) (2026-12-06)
+
+### Procedure (SOP): verzije i potvrda čitanja potpisom
+
+- **„Procedure (N)”** na traci alata prozora koji program otvori: N je broj procedura čiju važeću verziju korisnik
+  još treba da pročita i potpiše (dugme je upozoravajuće boje dok je N veće od nule). Kad prozor ima dugme
+  „Pomoć ▾”, i u njegovom meniju je „Procedure (SOP)…”. Broj se osvežava sam, i kad se verzija doda ili potpiše na
+  drugom računaru.
+- Procedura ima šifru, naziv i oblast (prijem, makroskopija, histologija, IHH, citologija, ex tempore, bezbednost,
+  opšte) i verzije. Verzija ima broj, datum „važi od”, dokument (PDF ili DOCX, čuva se u bazi odeljenja, šifrovan
+  zajedno sa bazom), kratko „šta je novo” i publiku koja mora da je pročita (izabrani nivoi naloga i/ili radna mesta
+  računara; ništa izabrano = svi).
+- Procedure i verzije dodaje samo administrator. Nova verzija čini prethodnu **„zamenjenom”**; starije verzije
+  ostaju u arhivi i uvek se mogu otvoriti, a ništa se ne menja i ne briše (to odbija i sama baza).
+- Korisnik otvara dokument (privremena kopija, samo za čitanje, u programu računara za PDF/DOCX), pa pritiska
+  **„Pročitao/la sam i razumeo/la”** i ponovo unosi svoju BRPIS lozinku; upisuju se korisnik, verzija i vreme.
+- Administrator vidi za svaku verziju ko je potpisao, a ko nije („Ko je potpisao…”), za svakog korisnika šta nije
+  potpisao („Po korisnicima…”) i sve to izvozi u Excel.
+- Posle prijave nemodalni prozorčić navodi procedure za potpis („Otvori procedure” / „Kasnije”); ništa ne sprečava
+  rad ni potpisivanje nalaza. Nema podataka o pacijentima.
+
+### Verzije šablona: verzija svakog šablona i slučaja, potpisan izveštaj se ne menja
+
+- Svaki šablon izveštaja dobija svoju verziju (izdanje iz šablona i otisak njegovog sadržaja: naslovi, odeljci,
+  pitanja, odgovori, tekst, jedinice, šifre). BRPIS sam beleži svaku novu verziju (kada je prvi put viđena, verzija
+  programa, računar) i čuva je, pa se bilo koje dve verzije mogu uporediti.
+- Za svaki slučaj se pamti verzija šablona na početku rada i pri potpisu. Kad se otvori nepotpisan slučaj čiji je
+  šablon u međuvremenu izmenjen, prikazuje se tiha napomena „Šablon je izmenjen od početka rada…” i dugme
+  „Šta je promenjeno…”; ništa se ne briše i ništa ne sprečava rad.
+- Pregled i „Kopiraj” potpisanog slučaja koriste sačuvan potpisan tekst kad se šablon promenio posle potpisa.
+- Podešavanja ▸ „Verzije šablona…” (administrator): važeća verzija po šablonu, nepotpisani slučajevi na starijoj
+  verziji, poređenje dve verzije i izvoz u Excel. U štampanom i kopiranom izveštaju nema novog teksta.
+
+### Spoljašnja kontrola kvaliteta (EQA): registar šema i kola
+
+- **„EQA…”** na traci table laboratorije (pored „Aparati…”); piše „EQA (N)…” kad N neposlatih kola ima rok u
+  narednim danima (podešava administrator, podrazumevano 14) ili je rok prošao.
+- Šeme (unapred upisano 9 čestih: NordiQC, UK NEQAS, QuIP, ESP, EMQN, GenQA, nacionalna šema – neaktivne dok ih
+  administrator ne uključi) i kola: šifra kola, marker ili tema, datumi prijema, roka, slanja i rezultata, ocena
+  (optimalno, dobro, granično, nezadovoljavajuće, bez ocene), komentar ocenjivača, protokol (antitelo, klon,
+  razblaženje, platforma), odgovorna osoba i dokumenti.
+- Kolo sa ocenom granično ili nezadovoljavajuće zatvara se tek sa uzrokom i korektivnom merom. Istorija promena
+  se ne menja i ne briše.
+- Registar sa filterima, spiskom kola kojima ističe rok, zbirom po godini i markeru i izvozom u Excel. Uređuju
+  administrator i tehničari koje on odredi; nema podataka o pacijentima.
+- Neusaglašenost otvorena iz kola EQA upisuje se sa izvorom **„EQA”**; spisak neusaglašenosti dobija filter
+  „Izvor:” (stari upisi ostaju kakvi su bili).
+
+- Bez promene šeme baze (nove tabele se prave same).
 ## v0.111.1 — Windows provera sme da traje 150 minuta (2026-12-06)
 
 - GitHub Actions (Windows): posao sa testovima, prenosivom verzijom i proverom zip-a sme da traje **150 minuta**

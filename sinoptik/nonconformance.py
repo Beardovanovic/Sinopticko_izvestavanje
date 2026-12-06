@@ -35,7 +35,8 @@ PLACES = {**LABS, "gross": "Makroskopija", "intake": "Prijem materijala", "exter
 PLACES_SHARED = ("gross", "intake", "external", "other")     # seen by every laboratory user
 STATUS = {"open": "otvoreno", "closed": "zatvoreno"}
 SOURCES = {"general": "Laboratorija", "card": "kartica na tabli", "impossible": "„Nije moguće” na kartici",
-           "run_control": "kontrola bojenja", "gross": "Makroskopija", "external": "Spoljašnji materijal"}
+           "run_control": "kontrola bojenja", "gross": "Makroskopija", "external": "Spoljašnji materijal",
+           "eqa": "EQA"}
 # the kinds the list starts with: (name, reason required)
 SEED_KINDS = (
     ("Ponovno sečenje", True),
@@ -328,7 +329,7 @@ def reopen(conn, user, nc_id: int) -> None:
 
 # ---------------------------------------------------------------- the list
 def query(conn, user, date_from: str | None = None, date_to: str | None = None, kind_id: int | None = None,
-          place: str | None = None, status: str | None = None) -> list[dict]:
+          place: str | None = None, status: str | None = None, source: str | None = None) -> list[dict]:
     """The records the user sees, recorded between the two dates (inclusive, 'YYYY-MM-DD'; None = no limit):
     open ones first, then the newest."""
     where, args = [], []
@@ -347,6 +348,9 @@ def query(conn, user, date_from: str | None = None, date_to: str | None = None, 
     if status in STATUS:
         where.append("n.status = ?")
         args.append(status)
+    if source in SOURCES:
+        where.append("COALESCE(n.source, 'general') = ?")
+        args.append(source)
     if not is_admin(user):
         seen = places_seen(user)
         if not seen:
