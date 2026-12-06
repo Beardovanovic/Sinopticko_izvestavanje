@@ -58,6 +58,7 @@ _TRIGGERS = (
     ("chem_items", LAB, ("INSERT", "UPDATE", "DELETE")),              # L13: chemicals register (chemicals.py)
     ("chem_sds", LAB, ("INSERT", "DELETE")),
     ("chem_moves", LAB, ("INSERT",)),
+    ("prior_checks", CASES, ("INSERT", "UPDATE", "DELETE")),          # P12: raniji_nalazi.py
     ("case_holds", CASES, ("INSERT", "UPDATE", "DELETE")),            # „Na čekanju” (worklists.py)
     ("phrases", PHRASES, ("INSERT", "UPDATE OF " + ", ".join(_PHRASE_COLUMNS), "DELETE")),   # not „uses”
     ("bug_reports", BUGS, ("INSERT", "UPDATE", "DELETE")),            # bugreport.py: the Administrator's count

@@ -53,6 +53,7 @@ from . import worklists as wl_ui
 from . import et_agreement as et_ui
 from . import reminders as rem_ui
 from . import spell as spell_ui
+from . import raniji_nalazi as prior_ui
 from . import amendments as amend_ui
 from . import nonconformance as nc_ui
 from . import fixation as fix_ui
@@ -307,6 +308,7 @@ class MainWindow(QMainWindow):
         smenu.addAction("Ex tempore – saglasnost…", lambda: et_ui.show_admin(self))   # 1b: counts, Excel
         smenu.addAction("Podsetnici…", lambda: rem_ui.show_admin(self))   # 2: rules on/off, antibody panels
         smenu.addAction(spell_ui.ADMIN_ACTION, lambda: spell_ui.show_admin(self))   # P16: department's word list
+        smenu.addAction("Raniji nalazi – provereno…", lambda: prior_ui.show_admin(self))   # P12: Excel, rules
         smenu.addAction("Izmenjeni izveštaji…", lambda: amend_ui.show_admin(self))   # P4: counts per kind, Excel
         self.a_photo_duty = smenu.addAction("Obavezno dodeljivanje fotografija (Makroskop i Makroskopija)")
         self.a_photo_duty.setCheckable(True)
@@ -333,6 +335,8 @@ class MainWindow(QMainWindow):
         sbtn.setPopupMode(QToolButton.InstantPopup)
         self.a_settings = tb.addWidget(sbtn)
         self.toolbar, self.export_menu = tb, xmenu
+        from . import scan_open as scan_open_ui      # P9: „Skeniraj ili upiši broj” (Ctrl+K), label scans
+        scan_open_ui.install(self, "main")
         if self.user is not None:
             umenu = QMenu(self)
             umenu.addAction("Promeni lozinku…", self.change_password)
@@ -497,6 +501,7 @@ class MainWindow(QMainWindow):
         meta.addRow("", self.l_links)
         et_ui.build(self, row1, meta)                  # 1b: „Bez daljeg materijala”, the line of the agreement
         meta.addRow("ID pacijenta:", self.f_pid)
+        prior_ui.build(self, meta)                     # P12: the patient's earlier signed cases (strip)
         self.f_view = QComboBox()
         self.f_view.addItem("Ceo protokol", "all")
         self.f_view.addItem("Makroskopski opis", "gross")
@@ -1692,6 +1697,8 @@ class MainWindow(QMainWindow):
             return                                   # 1b: the agreement of the ex tempore, a required choice
         if (self.user is None or self.can("finalize")) and not rem_ui.sign_warning(self):
             return                                   # 2: unanswered reminders – a warning, never a block
+        if (self.user is None or self.can("finalize")) and not prior_ui.sign_check(self):
+            return                                   # P12: disagreements with earlier results, never blocking
         if (self.user is None or self.can("finalize")) and not amend_ui.sign_check(self):
             return                                   # P4: the kind of change of an amended report, a required choice
         if self.user is not None:
@@ -1711,6 +1718,7 @@ class MainWindow(QMainWindow):
             self.copy_report(silent=True)
             self.statusBar().showMessage("Finalizovano i potpisano. Izveštaj je kopiran u clipboard.", 5000)
             et_ui.after_signed(self)                 # 1b: the agreement judged before the signature
+            prior_ui.after_signed(self)              # P12: „Provereno” marks of a case saved by the signature
             amend_ui.after_signed(self)              # P4: the kind of change chosen before the signature
             comm_ui.after_signed(self, was_frozen)   # ex tempore: offer the record of who was told
 
@@ -1867,6 +1875,7 @@ class MainWindow(QMainWindow):
                               "a slučaj se ne otvara i ne menja.")
             self.patient_list.addItem(li)
         self.right_tabs.setTabText(2, f"Pacijent ({len(rows)})" if rows else "Pacijent")
+        prior_ui.refresh(self)                         # P12: the strip of earlier signed cases
         self.refresh_radiology()
 
     def refresh_radiology(self):
