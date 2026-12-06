@@ -191,8 +191,10 @@ def test_sheet_opens_the_panel_and_admin_tab(lab, qapp):
 
 
 @pytest.mark.serial                                   # the system clipboard is shared by the parallel test workers
-def test_real_clipboard_asks_only_when_pasted(lab, qapp):
+def test_real_clipboard_asks_only_when_pasted(lab, qapp, monkeypatch):
     from sinoptik.ui import rfzo_unos as P
+    # no window of BRPIS is active (an earlier test's window could be): the paste comes from the program in front
+    monkeypatch.setattr(P.QApplication, "activeWindow", staticmethod(lambda: None))
     db, u = lab
     _ihc(db, u, ("CD3",))
     w = P.PastePanel(db, u["imu"], "imunolab", TODAY, TODAY, foreground=lambda: ("BIRPIS", "birpis.exe"))
