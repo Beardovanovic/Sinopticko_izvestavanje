@@ -109,7 +109,7 @@ jobs:
           EOF
 
       - name: Inno Setup
-        # Chocolatey ponekad vrati 504 (Gateway Timeout): do tri pokušaja. SerbianLatin.isl traži Inno Setup 6.5+.
+        # Chocolatey ponekad vrati 504 (Gateway Timeout): do tri pokušaja. SerbianLatin.isl traži Inno Setup 6.5+ (choco daje najnoviji).
         run: |
           $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
           foreach ($i in 1..3) {
@@ -119,9 +119,10 @@ jobs:
             Start-Sleep -Seconds 30
           }
           if (-not (Test-Path $iscc)) { Write-Host "::error::nema $iscc"; exit 1 }
-          $v = (Get-Item $iscc).VersionInfo.ProductVersion
-          Write-Host "Inno Setup $v"
-          if ([version]($v -replace '[^0-9.].*$', '') -lt [version]"6.5") { Write-Host "::error::treba Inno Setup 6.5 ili noviji"; exit 1 }
+          # ISCC.exe nema broj verzije u svojstvima fajla (0.0.0.0): verzija je u prvim redovima ispisa;
+          # stariji Inno Setup ne bi preveo SerbianLatin.isl, pa bi pao korak "Pravljenje .exe"
+          & $iscc /? 2>&1 | Select-Object -First 3
+          $global:LASTEXITCODE = 0     # "/?" ne vraća 0
           "ISCC=$iscc" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
 
       - name: Pravljenje .exe
