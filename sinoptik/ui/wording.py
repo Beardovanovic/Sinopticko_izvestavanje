@@ -4,6 +4,7 @@ The dialog proposes a text for the field from the signed texts of the chosen sty
 period (6, 12, 24 months), shows the most used sentences with their counts, and – where the local model is set up –
 offers „Prepiši mojim stilom”. Nothing goes into the report until the user clicks „Zameni tekst” or „Dodaj na
 kraj”; then it is ordinary text in the field. The logic is in sinoptik/wording.py and sinoptik/wording_model.py.
+The tab „Fraze” (Biblioteka fraza, ui/phrases.py) offers the saved phrases; one goes in at the field's cursor.
 """
 from __future__ import annotations
 
@@ -37,7 +38,7 @@ class SuggestDialog(QDialog):
     """Proposal for one field of the open case."""
 
     def __init__(self, db, protocol, answers: dict, fld: str, user, assigned_to: str | None,
-                 current: str = "", parent=None, model_cfg: dict | None = None):
+                 current: str = "", parent=None, model_cfg: dict | None = None, selected: str = ""):
         super().__init__(parent)
         self.db, self.protocol, self.answers, self.fld, self.user = db, protocol, answers, fld, user
         self.owner = wording.style_owner(user, assigned_to)
@@ -47,6 +48,7 @@ class SuggestDialog(QDialog):
         self.source = "stats"
         self.result_text = ""
         self.mode = "replace"
+        self.phrase_id: int | None = None          # mode "cursor": the phrase put in at the field's cursor
         self.model_cfg = model_cfg if model_cfg is not None else wm.config(db)
         self.setWindowTitle(f"Predlog teksta – {wording.FIELD_LABELS[fld]}")
         self.resize(820, 620)
@@ -124,6 +126,13 @@ class SuggestDialog(QDialog):
         self.table.cellDoubleClicked.connect(self._add_phrase)
         p2.addWidget(self.table, 1)
         self.tabs.addTab(page2, "Najčešće formulacije")
+        # -- Biblioteka fraza: own and shared phrases
+        self.phrases = None
+        if ui_visible(user, "phrases"):
+            from .phrases import PhrasesTab
+            self.phrases = PhrasesTab(db, user, protocol, fld, selected, self)
+            self.phrases.insertRequested.connect(self._insert_phrase)
+            self.tabs.addTab(self.phrases, "Fraze")
 
         bb = QDialogButtonBox()
         self.b_replace = bb.addButton("Zameni tekst", QDialogButtonBox.AcceptRole)
@@ -142,7 +151,10 @@ class SuggestDialog(QDialog):
         self.bridge.failed.connect(self._model_failed)
         self.f_style.currentIndexChanged.connect(self.refresh)
         self.f_period.currentIndexChanged.connect(self.refresh)
+        self.tabs.currentChanged.connect(self._tab_changed)
         self.refresh()
+        if self.phrases is not None and not self.items and self.phrases.count():
+            self.tabs.setCurrentWidget(self.phrases)      # nothing signed yet to propose, but phrases exist
 
     # ------------------------------------------------------------ data
     @property
@@ -255,6 +267,18 @@ class SuggestDialog(QDialog):
         self.b_model.setEnabled(True)
         QMessageBox.information(self, "Prepiši mojim stilom", why)
 
+    def _tab_changed(self, _i: int):
+        """„Zameni tekst” / „Dodaj na kraj” belong to the proposal; a phrase goes in at the cursor."""
+        on_phrases = self.phrases is not None and self.tabs.currentWidget() is self.phrases
+        self.b_replace.setVisible(not on_phrases)
+        self.b_append.setVisible(not on_phrases)
+
+    def _insert_phrase(self, pid: int, text: str):
+        self.mode = "cursor"
+        self.phrase_id = pid
+        self.result_text = text
+        self.accept()
+
     # ------------------------------------------------------------ result
     def _accept(self, mode: str):
         t = self.text.toPlainText().strip()
@@ -274,9 +298,18 @@ def open_for(win, item_id: str) -> None:
     if fld is None or w is None or getattr(w, "edit", None) is None:
         return
     current = w.edit.toPlainText()
+    sel = w.edit.textCursor().selectedText().replace("\u2029", "\n")
     dlg = SuggestDialog(win.db, win.protocol, gross.box_view(win.answers, pos), fld, win.user,
-                        win.f_assign.currentData(), current, win)
+                        win.f_assign.currentData(), current, win, selected=sel)
     if dlg.exec() != QDialog.Accepted or not dlg.result_text:
+        return
+    if dlg.mode == "cursor":                          # Biblioteka fraza: at the cursor, nothing overwritten
+        from .. import phrases
+        from .phrases import insert_into
+        insert_into(w.edit, dlg.result_text)
+        if dlg.phrase_id is not None:
+            phrases.note_use(win.db.conn, dlg.phrase_id)
+        win.statusBar().showMessage("Fraza je umetnuta na mesto kursora.", 5000)
         return
     text = dlg.result_text if dlg.mode == "replace" or not current.strip() else \
         current.rstrip() + ("\n" if "\n" in current else " ") + dlg.result_text

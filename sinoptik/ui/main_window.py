@@ -39,15 +39,24 @@ from .lab_orders import LabOrderPanel
 from .lab_results import IhcSection, ihc_ready
 from .. import ihc as IHC
 from . import wording as wording_ui
+from . import phrases as phrases_ui
 from . import dictation_learning as dictation_ui
 from . import organ_check as organ_ui
+from . import fragments as fragments_ui
 from . import live as live_ui
 from . import photo_duty
 from .. import workplace
 from . import update_ui
 from .. import communications as comm
 from . import communications as comm_ui
+from . import worklists as wl_ui
 from . import et_agreement as et_ui
+from . import reminders as rem_ui
+from . import raniji_nalazi as prior_ui
+from . import template_versions as tv_ui
+from . import amendments as amend_ui
+from . import nonconformance as nc_ui
+from . import fixation as fix_ui
 
 STATUS_LABEL = {"draft": "nacrt", "final": "finalizovan"}
 
@@ -197,6 +206,8 @@ class MainWindow(QMainWindow):
         self.a_addendum.setToolTip("Dodatak potpisanom izveštaju (naknadni nalazi); izveštaj ostaje nepromenjen")
         self.a_comm = act(comm.BUTTON, lambda: comm_ui.record(self))      # „Saopšteno”: who was told the result
         self.a_comm.setToolTip(comm.BUTTON_TIP)
+        self.a_hold = act(wl_ui.ACTION, lambda: wl_ui.toggle_hold(self))     # „Na čekanju” (worklists.py)
+        self.a_hold.setToolTip(wl_ui.ACTION_TIP)
         self.a_history = act("Istorija", self.show_history)
         self.a_search = act("Pretraga", self.show_search, "Ctrl+F")
         self.a_suggest = act("Primeni sve predloge", self.apply_suggestions, "Ctrl+Shift+P")
@@ -242,7 +253,6 @@ class MainWindow(QMainWindow):
         self.a_delete = act("Obriši slučaj", self.delete_case)
         self.a_labels = act("Nalepnice", lambda: open_label_dialog(self, self.f_case.text().strip()))  # v0.37
         pmenu = QMenu(self)                                       # v0.42: case code (QR + bar code) on paper
-        pmenu.addAction("Štampaj makroskopski opis…", lambda: casecode_ui.print_gross_dialog(self))
         self.a_slip = pmenu.addAction("Štampaj kod slučaja…", lambda: casecode_ui.print_slip_dialog(self))
         self.a_tag = pmenu.addAction("Štampaj oznaku za fotografiju…",           # v0.63: beside the specimen
                                      lambda: casecode_ui.print_photo_tag_dialog(self))
@@ -271,6 +281,8 @@ class MainWindow(QMainWindow):
         self.a_lab_board = lmenu.addAction("Tabla laboratorije…", self.show_lab_board)
         self.a_lab_registry = lmenu.addAction("Evidencija laboratorije (Excel)…", self.show_lab_registry)
         self.a_imaging_board = lmenu.addAction("Biopsije iz Centra za imidžing…", self.show_imaging_board)
+        self.a_rfzo = lmenu.addAction("RFZO usluge…", self.show_rfzo)              # RFZO 4a: code sheet for BIRPIS
+        self.a_lot_checks = lmenu.addAction("Verifikacija lotova…", self.show_lot_checks)    # L2: confirm
         self.lab_btn = QToolButton(text="Laboratorija")
         self.lab_btn.setToolTip("Narudžbenice za dodatnu obradu materijala i njihovo stanje u laboratoriji.\n"
                                 "Broj u zagradi: predlozi lekara na specijalizaciji koji čekaju vašu potvrdu.")
@@ -292,7 +304,12 @@ class MainWindow(QMainWindow):
         smenu.addAction("Položaj koda na A4…", lambda: casecode_ui.show_position_dialog(self))   # v0.42
         smenu.addAction("Veličina oznake za fotografiju…", lambda: casecode_ui.show_tag_module_dialog(self))  # v0.63
         smenu.addAction("Saopštenja nalaza…", lambda: comm_ui.show_admin(self))   # who was told a result (Excel)
+        smenu.addAction(wl_ui.SETTINGS_ACTION, lambda: wl_ui.show_reasons(self))  # reasons of „Na čekanju”
         smenu.addAction("Ex tempore – saglasnost…", lambda: et_ui.show_admin(self))   # 1b: counts, Excel
+        smenu.addAction("Podsetnici…", lambda: rem_ui.show_admin(self))   # 2: rules on/off, antibody panels
+        smenu.addAction("Raniji nalazi – provereno…", lambda: prior_ui.show_admin(self))   # P12: Excel, rules
+        smenu.addAction("Verzije šablona…", lambda: tv_ui.show_admin(self))   # P14: versions, diff, Excel
+        smenu.addAction("Izmenjeni izveštaji…", lambda: amend_ui.show_admin(self))   # P4: counts per kind, Excel
         self.a_photo_duty = smenu.addAction("Obavezno dodeljivanje fotografija (Makroskop i Makroskopija)")
         self.a_photo_duty.setCheckable(True)
         self.a_photo_duty.setToolTip("Tehničar na Makroskopu i ko radi na računaru za makroskopiju moraju svaku "
@@ -303,18 +320,23 @@ class MainWindow(QMainWindow):
         self.a_publish = smenu.addAction("Objavi verziju za sve računare…", lambda: update_ui.show_publish(self))  # v0.54
         self.a_users = smenu.addAction("Korisnici…", self.show_users)
         self.a_workplaces = smenu.addAction("Radna mesta računara…", self.show_workplaces)     # v0.52
+        self.a_rfzo_admin = smenu.addAction("RFZO šifre…", self.show_rfzo_admin)      # RFZO 4a: codes per workplace
         smenu.addSeparator()
         smenu.addAction("Provera i dijagnostika…", self.show_diagnostics)
         smenu.addAction("Poređenje modela za diktiranje…", self.show_dictation_compare)
         smenu.addAction("Predlog teksta (učenje, model)…", lambda: wording_ui.show_settings(self))   # v0.50
+        smenu.addAction("Biblioteka fraza…", lambda: phrases_ui.show_library(self))   # P18: shared phrases
         self.a_dict_learning = smenu.addAction("Učenje diktata…", lambda: dictation_ui.show_settings(self))   # v0.51
         self.a_organ_check = smenu.addAction("Provera organa na fotografijama…",                       # v0.67
                                              lambda: organ_ui.show_settings(self))
+        smenu.addAction("Broj fragmenata na preparatima…", lambda: fragments_ui.show_settings(self))   # I2
         sbtn = QToolButton(text="Podešavanja ▾")
         sbtn.setMenu(smenu)
         sbtn.setPopupMode(QToolButton.InstantPopup)
         self.a_settings = tb.addWidget(sbtn)
         self.toolbar, self.export_menu = tb, xmenu
+        from . import scan_open as scan_open_ui      # P9: „Skeniraj ili upiši broj” (Ctrl+K), label scans
+        scan_open_ui.install(self, "main")
         if self.user is not None:
             umenu = QMenu(self)
             umenu.addAction("Promeni lozinku…", self.change_password)
@@ -344,7 +366,9 @@ class MainWindow(QMainWindow):
             "scanner_board": [self.a_scanner_board],                                         # v0.62
             "imaging": [self.a_imaging], "imaging_board": [self.a_imaging_board],
             "nuclear_admin": [self.a_nuclear],                                              # NM-2
+            "rfzo_sheet": [self.a_rfzo], "rfzo_admin": [self.a_rfzo_admin],                 # RFZO 4a
         }
+        nc_ui.install_main(self)                       # L5: Neusaglašenosti (Laboratorija ▾, grossing window)
 
     def _build_ui(self):
         split = QSplitter()
@@ -374,6 +398,7 @@ class MainWindow(QMainWindow):
         self.case_list.itemClicked.connect(self._open_from_list)
         ll.setContentsMargins(4, 4, 4, 0)
         ll.addWidget(QLabel("<b>Slučajevi</b>"))
+        wl_ui.build_strip(self, ll)                     # „Radne liste” (worklists.py)
         ll.addWidget(self.search)
         ll.addWidget(self.case_list, 1)
         # left third: cases on top (1/3), grossing photos of the open case below (2/3) – v0.30
@@ -460,6 +485,7 @@ class MainWindow(QMainWindow):
         row1.addWidget(self.f_case)
         row1.addWidget(self.f_frozen)
         row1.addWidget(self.f_pair)
+        wl_ui.build_badge(self, row1)                   # NA ČEKANJU: reason
         row1.addWidget(self.et_done_btn)
         row1.addWidget(self.et_second_btn)
         self.l_protocol = QLabel("Protokol:")
@@ -473,7 +499,9 @@ class MainWindow(QMainWindow):
         self.l_links.hide()
         meta.addRow("", self.l_links)
         et_ui.build(self, row1, meta)                  # 1b: „Bez daljeg materijala”, the line of the agreement
+        tv_ui.build(self, meta)                        # P14: „Šablon je izmenjen od početka rada (…)”
         meta.addRow("ID pacijenta:", self.f_pid)
+        prior_ui.build(self, meta)                     # P12: the patient's earlier signed cases (strip)
         self.f_view = QComboBox()
         self.f_view.addItem("Ceo protokol", "all")
         self.f_view.addItem("Makroskopski opis", "gross")
@@ -490,6 +518,9 @@ class MainWindow(QMainWindow):
         comm_ui.build_flag(self, prow)                 # „Hitan ili neočekivan nalaz” (communications.py)
         meta.addRow("Patolog:", prow)
         cl.addLayout(meta)
+        from .rfzo_pregled import CaseStrip         # 4c: the RFZO Pregled code(s) of the open case
+        self.rfzo_strip = CaseStrip(self)
+        cl.addWidget(self.rfzo_strip)
         self.banner = QLabel()
         self.banner.setObjectName("banner")
         self.banner.setWordWrap(True)
@@ -509,6 +540,8 @@ class MainWindow(QMainWindow):
         cl.addWidget(self.banner_box)
         self.live_notice = live_ui.Notice()        # v0.52: a colleague saved the open case meanwhile
         cl.addWidget(self.live_notice)
+        rem_ui.build(self, cl)                     # „Podsetnici”: further analyses the diagnosis calls for
+        fix_ui.build(self, cl)                     # P6: fixation times of a breast specimen
         # form (top) + explanatory notes (bottom half, opened on demand)
         self.center_split = QSplitter(Qt.Vertical)
         holder = QWidget()
@@ -597,6 +630,7 @@ class MainWindow(QMainWindow):
         self.slide_panel.show_check.connect(self.show_check_slides)          # v0.60: GLM-OCR disagreed
         self.slide_panel.reassign.connect(self._reassign_slide)
         self.slide_panel.user = self.user.username if self.user else None
+        self.slide_panel.gross_answers = lambda: getattr(self, "answers", None)    # I2: fragment count badge
         self._index_sig = _IndexSignals(self)
         self._index_sig.found.connect(self._slide_found)
         self._index_sig.done.connect(self._slide_index_done)
@@ -656,15 +690,19 @@ class MainWindow(QMainWindow):
                             f"{self.case_row.get('amend_reason') or prev.get('reason', '')}. Zamenjuje verziju "
                             f"{version - 1}" + (f" (potpisao {who.display if who else prev.get('signed_by')}, "
                                                 f"{at[8:10]}.{at[5:7]}.{at[:4]}.)" if at else "") + ".")
+            m["amended"] = amend_ui.amended_line(self, m["amended"])   # P4: kind of change, previous diagnosis
         if self.case_id is not None:
             m["addenda"] = self.db.addenda(self.case_id)
+        fixation = fix_ui.line(self)                # P6: part of the signed report text (empty when times are missing)
+        if fixation:
+            m["fixation"] = fixation
         return m
 
     def report_text(self, meta: dict | None = None) -> str:
         """The report as released: protocol text plus signed addenda."""
         meta = meta or self.meta()
-        text = compose_report(self._with_pair(self.protocol.render_text(self.answers, meta)),
-                              meta.get("addenda") or [])
+        body = tv_ui.signed_text(self) or self._with_pair(self.protocol.render_text(self.answers, meta))  # P14
+        text = compose_report(body, meta.get("addenda") or [])
         return comm.with_report_line(text, self.db.conn, self.case_id)     # „Nalaz saopšten: …” (not stored)
 
     # ---------------------------------------------------- ex tempore: stage and the linked regular case (v0.48)
@@ -964,12 +1002,15 @@ class MainWindow(QMainWindow):
             self.duty_counter.refresh()
         if not self.grossing:
             self.slide_box.setVisible(self.shows("slides"))
-        self.print_btn.setToolTip(
-            "Makroskopski opis sa kodom slučaja za papir koji ide uz preparate, ili samo kod slučaja"
-            if self.shows("case_code") else
-            "Makroskopski opis za papir koji ide uz preparate (kod slučaja štampa laboratorijski tehničar)")
+        # 5 Dec 2026: the printed grossing sheet was removed; „Štampa ▾” is hidden when none of its entries is shown
+        self.print_btn.setToolTip("Kod slučaja (bar kod ili QR) i oznaka za fotografiju")
+        self.a_print.setVisible(self.shows("print") and any(a.isVisible() for a in self.print_btn.menu().actions()))
         if self.grossing:
             self._apply_grossing_mode()
+        from . import lot_checks as lot_ui        # L2: a pathologist or the Administrator confirms lot verifications
+        self.a_lot_checks.setVisible(False)
+        self._lot_menu_set = False
+        lot_ui.refresh_menu(self)
         # „Laboratorija”: a menu when there is more than „Narudžbenice…” to choose from, else a plain button
         many = sum(a.isVisible() for a in self.lab_menu.actions()) > 1
         self.lab_btn.setMenu(self.lab_menu if many else None)
@@ -1129,7 +1170,9 @@ class MainWindow(QMainWindow):
         self._update_title()
         self.refresh_ihc()                         # v0.49: rows open only while the report can be changed
         comm_ui.refresh(self)                      # „Saopšteno”: flag, action and tab of the case
+        wl_ui.refresh_case(self)                   # „Na čekanju”: badge and action of the case
         et_ui.refresh(self)                        # 1b: ex tempore versus the final diagnosis
+        tv_ui.refresh(self)                        # P14: the template changed since the case was started
 
     def _update_title(self):
         name = self.f_case.text().strip() or "novi slučaj"
@@ -1185,6 +1228,7 @@ class MainWindow(QMainWindow):
 
     def update_preview(self):
         p = self.protocol
+        fix_ui.refresh(self)                        # P6: before the report text, which holds its sentence
         self.preview.setPlainText(self.report_text())
         missing = p.missing_required(self.answers)
         self.missing_list.clear()
@@ -1200,6 +1244,7 @@ class MainWindow(QMainWindow):
         if n_ex:
             msg += f"    Isključeno iz izveštaja: {n_ex}"
         self.statusBar().showMessage(f"{msg}    Status: {STATUS_LABEL[self.status]}")
+        rem_ui.refresh(self)
 
     def show_note(self, key: str):
         first_open = self.note_panel.isHidden()
@@ -1383,6 +1428,7 @@ class MainWindow(QMainWindow):
         if self.user is not None and self.case_row.get("assigned_to") != self.f_assign.currentData():
             self._set_assigned(self.case_row.get("assigned_to"))   # a technician's new case: „nedodeljen” (v0.48)
         self._link_from_order()
+        fix_ui.after_save(self, status, meta)          # P6: times written before the first save; the signed sentence
         if new and status != "final":
             self._take_lock()
         elif status == "final":
@@ -1649,6 +1695,12 @@ class MainWindow(QMainWindow):
             return                                   # a flagged case with no record: reminds, never blocks
         if (self.user is None or self.can("finalize")) and not et_ui.sign_check(self):
             return                                   # 1b: the agreement of the ex tempore, a required choice
+        if (self.user is None or self.can("finalize")) and not rem_ui.sign_warning(self):
+            return                                   # 2: unanswered reminders – a warning, never a block
+        if (self.user is None or self.can("finalize")) and not prior_ui.sign_check(self):
+            return                                   # P12: disagreements with earlier results, never blocking
+        if (self.user is None or self.can("finalize")) and not amend_ui.sign_check(self):
+            return                                   # P4: the kind of change of an amended report, a required choice
         if self.user is not None:
             if not self.can("finalize"):
                 QMessageBox.information(self, "Finalizacija", "Izveštaj finalizuje (potpisuje) patolog.")
@@ -1666,6 +1718,8 @@ class MainWindow(QMainWindow):
             self.copy_report(silent=True)
             self.statusBar().showMessage("Finalizovano i potpisano. Izveštaj je kopiran u clipboard.", 5000)
             et_ui.after_signed(self)                 # 1b: the agreement judged before the signature
+            prior_ui.after_signed(self)              # P12: „Provereno” marks of a case saved by the signature
+            amend_ui.after_signed(self)              # P4: the kind of change chosen before the signature
             comm_ui.after_signed(self, was_frozen)   # ex tempore: offer the record of who was told
 
     def apply_suggestions(self):
@@ -1821,6 +1875,7 @@ class MainWindow(QMainWindow):
                               "a slučaj se ne otvara i ne menja.")
             self.patient_list.addItem(li)
         self.right_tabs.setTabText(2, f"Pacijent ({len(rows)})" if rows else "Pacijent")
+        prior_ui.refresh(self)                         # P12: the strip of earlier signed cases
         self.refresh_radiology()
 
     def refresh_radiology(self):
@@ -2239,7 +2294,7 @@ class MainWindow(QMainWindow):
         self.case_list.setUpdatesEnabled(False)
         self.case_list.clear()
         locks = self.db.locks()
-        for c in self.db.quick_search(self.search.text(), user=self.user):     # own cases; administrator: all
+        for c in wl_ui.rows(self):         # own cases (administrator: all), narrowed by the chosen worklist
             p = self.protocols.get(c["protocol_id"])
             pname = p.title.split("–")[0].strip() if p else c["protocol_id"]
             mark = "✔" if c["status"] == "final" else "✎"
@@ -2248,8 +2303,9 @@ class MainWindow(QMainWindow):
                                                       and lk["host"] == self.db.host):
                 mark = "🔒"
             number, note = list_label(c)                 # v0.48: both numbers of a linked case, ET stage
-            li = QListWidgetItem(f"{mark} {number}  ·  {c['patient_id'] or ''}\n    {pname}, {c['updated_at'][:10]}"
-                                 + (f"  ·  {note}" if note else ""))
+            li = QListWidgetItem(f"{mark}{wl_ui.list_mark(self, c)} {number}  ·  {c['patient_id'] or ''}\n"
+                                 f"    {pname}, {c['updated_at'][:10]}"
+                                 + (f"  ·  {note}" if note else "") + wl_ui.list_note(self, c))
             li.setData(Qt.UserRole, c["id"])
             self.case_list.addItem(li)
             if c["id"] == self.case_id:
@@ -2370,6 +2426,8 @@ class MainWindow(QMainWindow):
         visible = (self.form.filter is None and not getattr(self, "grossing", False) and self.shows("ihc_results")
                    and not case_sections.frozen_active(self.answers))
         section.set_rows(rows, states, self.report_editable(), visible)
+        from . import lot_checks as lot_ui          # L2: „lot nije verifikovan” under a row (never blocks)
+        lot_ui.mark_section(section, self.db, panel.orders if panel is not None else [])
 
     def _ihc_changed(self) -> None:
         """A result typed in the section goes into the answers of the case (saved with Ctrl+S)."""
@@ -2425,6 +2483,8 @@ class MainWindow(QMainWindow):
         """The strip follows the open case. reset: clear what was entered in it (another case was opened)."""
         if getattr(self, "lab_panel", None) is not None:
             self.lab_panel.set_case(self.case_id, reset)
+        if getattr(self, "rfzo_strip", None) is not None:
+            self.rfzo_strip.set_case(self.case_id)
 
     def _update_lab_count(self):
         """„Laboratorija (2)”: proposals that wait for this pathologist to confirm them."""
@@ -2520,6 +2580,24 @@ class MainWindow(QMainWindow):
             return
         from .lab_orders import LabRegistryDialog
         LabRegistryDialog(self.db, self).exec()
+
+    def show_rfzo(self):
+        from . import rfzo as rfzo_ui
+        rfzo_ui.show_sheet(self, self.db, self.user)
+
+    def show_rfzo_admin(self):
+        from . import rfzo as rfzo_ui
+        rfzo_ui.show_admin(self, self.db, self.user)
+
+    def show_lot_checks(self):
+        """„Verifikacija lotova…” (L2): a pathologist or the Administrator confirms what Imunolab entered."""
+        from .. import lot_checks
+        if not lot_checks.may_confirm(self.user):
+            return
+        from .lot_checks import LotChecksDialog
+        LotChecksDialog(self.db, self.user, self).exec()
+        from . import lot_checks as lot_ui
+        lot_ui.refresh_menu(self)
 
     def show_lab_printers(self):
         if not self._settings_allowed():

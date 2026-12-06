@@ -14,7 +14,13 @@ from . import storage, workplace
 
 CASES, LOCKS, LAB, IHC, PHOTOS, SLIDES, WORKPLACE, SCANNER = (
     "cases", "locks", "lab", "ihc", "photos", "slides", "workplace", "scanner")
-AREAS = (CASES, LOCKS, LAB, IHC, PHOTOS, SLIDES, WORKPLACE, SCANNER)   # scanner: scanner_orders.py (v0.62)
+PHRASES = "phrases"                                                   # Biblioteka fraza (phrases.py)
+BUGS = "bugs"                                                          # „Prijavi grešku…” (bugreport.py)
+AREAS = (CASES, LOCKS, LAB, IHC, PHOTOS, SLIDES, WORKPLACE, SCANNER, PHRASES, BUGS)   # scanner: scanner_orders.py
+BOARD = "board"                                                        # „Oglasna tabla” (board.py)
+AREAS += (BOARD,)
+SOP = "sop"                                                            # „Procedure (SOP)” (sop.py)
+AREAS += (SOP,)
 INTERVAL_KEY = "live_refresh_seconds"
 DEFAULT_SECONDS = 15
 MIN_SECONDS, MAX_SECONDS = 2, 120
@@ -33,6 +39,8 @@ CREATE TABLE IF NOT EXISTS changes (
     at   TEXT
 );
 """
+_PHRASE_COLUMNS = ("scope", "organ_group", "protocol_id", "field", "name", "text", "proposed_scope", "rejected_at",
+                   "retired", "sort_order")         # = phrases.LIVE_COLUMNS (a test checks it)
 # table -> (area, events). case_locks: taking and releasing a lock, never the heartbeat that keeps it alive.
 _TRIGGERS = (
     ("cases", CASES, ("INSERT", "UPDATE", "DELETE")),
@@ -40,12 +48,31 @@ _TRIGGERS = (
     ("case_locks", LOCKS, ("INSERT", "DELETE", "UPDATE OF username, host")),
     ("lab_log", LAB, ("INSERT",)),
     ("ihc_results", IHC, ("INSERT", "UPDATE", "DELETE")),
+    ("ab_lot_checks", LAB, ("INSERT", "UPDATE", "DELETE")),          # L2: lot verification (lot_checks.py)
     ("workplaces", WORKPLACE, ("INSERT", "UPDATE OF role", "DELETE")),
     ("photo_assign", PHOTOS, ("INSERT", "UPDATE", "DELETE")),
     ("photo_pending", PHOTOS, ("INSERT", "UPDATE", "DELETE")),        # v0.63: the photos not filed (indexing PC)
     ("case_communications", CASES, ("INSERT", "UPDATE", "DELETE")),   # „Saopšteno” (communications.py)
     ("case_comm_flags", CASES, ("INSERT", "UPDATE", "DELETE")),
     ("et_agreement", CASES, ("INSERT", "UPDATE", "DELETE")),          # 1b: et_agreement.py
+    ("sop_procedures", SOP, ("INSERT",)), ("sop_versions", SOP, ("INSERT", "UPDATE")),   # sop.py
+    ("sop_signs", SOP, ("INSERT",)),
+    ("lab_run_controls", IHC, ("INSERT", "UPDATE", "DELETE")),        # 3a: the pathologist's control warnings
+    ("prior_checks", CASES, ("INSERT", "UPDATE", "DELETE")),          # P12: raniji_nalazi.py
+    ("eqa_schemes", LAB, ("INSERT", "UPDATE", "DELETE")),             # L9: EQA register (eqa.py)
+    ("eqa_rounds", LAB, ("INSERT", "UPDATE", "DELETE")),
+    ("eqa_documents", LAB, ("INSERT", "DELETE")),
+    ("case_holds", CASES, ("INSERT", "UPDATE", "DELETE")),            # „Na čekanju” (worklists.py)
+    ("phrases", PHRASES, ("INSERT", "UPDATE OF " + ", ".join(_PHRASE_COLUMNS), "DELETE")),   # not „uses”
+    ("bug_reports", BUGS, ("INSERT", "UPDATE", "DELETE")),            # bugreport.py: the Administrator's count
+    ("temp_points", LAB, ("INSERT", "UPDATE", "DELETE")),             # L4: temperature log (temp_log.py)
+    ("temp_readings", LAB, ("INSERT", "UPDATE", "DELETE")),
+    ("temp_signoffs", LAB, ("INSERT", "UPDATE", "DELETE")),
+    ("nonconformances", LAB, ("INSERT", "UPDATE", "DELETE")),         # L5: Neusaglašenosti (nonconformance.py)
+    ("nc_kinds", LAB, ("INSERT", "UPDATE", "DELETE")),
+    ("board_notices", BOARD, ("INSERT", "UPDATE", "DELETE")),         # „Oglasna tabla” (board.py)
+    ("board_reads", BOARD, ("INSERT", "UPDATE", "DELETE")),
+    ("positivity_settings", CASES, ("INSERT", "UPDATE", "DELETE")),   # „Stope pozitivnosti” (positivity.py)
     ("photo_drawings", PHOTOS, ("INSERT", "UPDATE", "DELETE")),       # P13: drawings on photos (photo_draw.py)
 )
 # a running PC's first row (no role yet) is no change for the others

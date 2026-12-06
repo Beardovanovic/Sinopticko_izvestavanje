@@ -33,6 +33,7 @@ from .. import cyto_bench as CB
 from .. import hitno as H
 from .. import lab as L
 from .. import storage
+from .. import supplies as SUP                 # L7: stock of every consumable
 from ..auth import AUTO_LOCK_MINUTES, User, ui_visible
 from . import hitno as hitno_ui
 from . import theme
@@ -149,6 +150,9 @@ class OrderCard(QFrame):
             expired.setObjectName("labExpired")
             expired.setWordWrap(True)
             lay.addWidget(expired)
+        if order.get("lot_warn"):                   # L2: stained with a lot that is not verified (put on by reload)
+            from . import lot_checks as lot_ui
+            lot_ui.card_line(lay, order)
 
         if external:
             from .. import external as X
@@ -225,6 +229,21 @@ class OrderCard(QFrame):
                                                                      if a.get("staining_at") else "nije započeto")
                                         for a in order["antibodies"]))
             lay.addWidget(ticks)
+        if order["kind"] in ("antibodies", "plain") and state in ("working", "done"):   # 3a/3b: a control failed
+            from .. import ihc_runs                  # order["qc"]: put on by the board's reload
+            runs_ = order.get("qc") or {}
+            names = {a["n"]: a["name"] for a in order.get("antibodies") or ()}
+            if order["kind"] == "plain":             # 3b: a Histolab special stain is one slide, line 0
+                names = {ihc_runs.STAIN_LINE: L.analysis_text(order, antibodies=False)}
+            again = [names[n] for n, st in sorted(runs_.items()) if st == ihc_runs.FAILED and n in names]
+            going = [names[n] for n, st in sorted(runs_.items()) if st == ihc_runs.REPEATING and n in names]
+            if again or going:
+                qc = QLabel(" · ".join(([f"Ponoviti: {esc(', '.join(again))} (kontrola nije prošla)"] if again else [])
+                                       + ([f"Ponavlja se: {esc(', '.join(going))}"] if going else [])))
+                qc.setObjectName("labStaining")
+                qc.setWordWrap(True)
+                qc.setToolTip("Kontrole bojenja… na traci table")
+                lay.addWidget(qc)
         if order["kind"] == "antibodies" and state in ("working", "done"):     # v0.47: internal to the laboratory
             stainer = L.stainer_text(order)
             if stainer or state == "working":
@@ -310,6 +329,8 @@ class OrderCard(QFrame):
                 brow.addStretch(1)
                 more_menu(back, cannot)
             lay.addLayout(brow)
+        from . import nonconformance as nc_ui         # L5: „Neusaglašenost…” on the card (ui/nonconformance.py)
+        nc_ui.attach_card(self, board)
 
     def set_can_act(self, on: bool) -> None:
         for b in self.buttons.values():
@@ -773,6 +794,9 @@ class StainingDialog(QDialog):
                 box.addLayout(line)
             else:
                 box.addWidget(c)
+            if order.get("lot_lines", {}).get(a["n"]):     # L2: the lot in use is not verified (never blocks)
+                from . import lot_checks as lot_ui
+                lot_ui.staining_line(box, order["lot_lines"][a["n"]])
             self.ticks[a["n"]] = c
         area = QScrollArea()
         area.setWidgetResizable(True)
@@ -951,13 +975,14 @@ class ServicesDialog(PlainDialog):
         self.setWindowTitle("Analize koje laboratorije nude lekarima")
         self.resize(760, 420)
         lay = QVBoxLayout(self)
-        self.table = QTableWidget(0, 4)
-        self.table.setHorizontalHeaderLabels(["Analiza", "Laboratorija", "Lekar upisuje", "U ponudi"])
+        self.table = QTableWidget(0, 5)
+        self.table.setHorizontalHeaderLabels(["Analiza", "Laboratorija", "Lekar upisuje", "U ponudi",
+                                              "Kontrola bojenja"])
         self.table.setSelectionBehavior(QAbstractItemView.SelectRows)
         self.table.setSelectionMode(QAbstractItemView.SingleSelection)
         self.table.setEditTriggers(QAbstractItemView.NoEditTriggers)
         self.table.horizontalHeader().setSectionResizeMode(0, QHeaderView.Stretch)
-        for c in (1, 2, 3):
+        for c in (1, 2, 3, 4):
             self.table.horizontalHeader().setSectionResizeMode(c, QHeaderView.ResizeToContents)
         self.table.itemSelectionChanged.connect(self._selection)
         lay.addWidget(self.table, 1)
@@ -966,8 +991,15 @@ class ServicesDialog(PlainDialog):
         add.clicked.connect(self.add)
         self.toggle_btn = QPushButton("Ukloni iz ponude")
         self.toggle_btn.clicked.connect(self.toggle)
+        # 3b: which Histolab special stains get a control slide – the administrator decides, for every PC
+        self.control_btn = QPushButton("Isključi kontrolu bojenja")
+        self.control_btn.setToolTip("Specijalno bojenje Histolaba: da li uz njega ide kontrolna pločica (Kontrole "
+                                    "bojenja…)")
+        self.control_btn.clicked.connect(self.toggle_control)
+        self.control_btn.setVisible(user is None or user.role == "admin")
         row.addWidget(add)
         row.addWidget(self.toggle_btn)
+        row.addWidget(self.control_btn)
         row.addStretch(1)
         close = QPushButton("Zatvori")
         close.clicked.connect(self.accept)
@@ -980,11 +1012,17 @@ class ServicesDialog(PlainDialog):
         ok, rows = guarded(self, self.windowTitle(), self.db.lab.services, active_only=False)
         if not ok:
             return
+        from .. import ihc_runs
         self._rows = rows
+        ok, off = guarded(self, self.windowTitle(), ihc_runs.stains_off, self.db.conn)
+        off = off if ok else set()
         self.table.setRowCount(len(self._rows))
         for i, s in enumerate(self._rows):
+            s["stain"] = ihc_runs.is_stain(s)
+            s["control"] = s["stain"] and s["id"] not in off
             for j, v in enumerate((s["name"], L.LABS.get(s["lab"], s["lab"]), L.KINDS.get(s["kind"], s["kind"]),
-                                   "da" if s["active"] else "ne")):
+                                   "da" if s["active"] else "ne",
+                                   ("da" if s["control"] else "ne") if s["stain"] else "")):
                 it = QTableWidgetItem(v)
                 if not s["active"]:
                     theme.set_item_tone(it, "inactive")
@@ -1001,6 +1039,9 @@ class ServicesDialog(PlainDialog):
         self.toggle_btn.setEnabled(mine)
         self.toggle_btn.setText("Vrati u ponudu" if s and not s["active"] else "Ukloni iz ponude")
         self.toggle_btn.setToolTip("" if mine or not s else "Ovu analizu radi druga laboratorija.")
+        self.control_btn.setEnabled(bool(s) and s.get("stain", False))
+        self.control_btn.setText("Uključi kontrolu bojenja" if s and s.get("stain") and not s.get("control")
+                                 else "Isključi kontrolu bojenja")
 
     def add(self):
         d = NewServiceDialog(L.user_labs(self.user), self.current_lab, self)
@@ -1016,6 +1057,22 @@ class ServicesDialog(PlainDialog):
             return
         guarded(self, self.windowTitle(), self.db.lab.set_service_active, s["id"], not s["active"], self.user)
         self.refresh()
+
+    def toggle_control(self):
+        """3b: the administrator switches a special stain's control slide on or off."""
+        from .. import ihc_runs
+        s = self._selected()
+        if not s or not s.get("stain"):
+            return
+        row = self.table.currentRow()
+        try:
+            ihc_runs.set_stain_control(self.db.conn, s["id"], not s["control"], self.user)
+        except ihc_runs.RunError as e:
+            QMessageBox.warning(self, self.windowTitle(), str(e))
+        except storage.Errors:
+            QMessageBox.information(self, self.windowTitle(), DB_AWAY)
+        self.refresh()
+        self.table.selectRow(row)
 
 
 class NewServiceDialog(QDialog):
@@ -1730,14 +1787,28 @@ class LabWindow(QMainWindow):
                            tip="Lekar je naručio na papirnoj uputnici: laboratorija upisuje narudžbenicu sama")
         self.a_usage = act("Potrošnja antitela…", self.show_usage,
                            tip="Koliko se antitela troši (1, 3, 6 i 12 meseci), zaliha, predlozi i izvoz u Excel")
+        self.a_controls = act("Kontrole bojenja…", self.show_controls,
+                              tip="Ture bojenja i kontrole (Imunolab: ER, PR, HER2 i PD-L1; Histolab: specijalna "
+                                  "bojenja i dnevna HE kontrola), pločice za ponavljanje")
+        self.a_supplies = act("Zalihe…", self.show_supplies,          # L7: stock of every consumable
+                              tip="Zalihe potrošnog materijala: prijem, utrošak, otpis, popis; ispod minimuma i "
+                                  "rok trajanja; izvoz i predlog narudžbine u Excel")
+        self.a_rfzo = act("RFZO usluge…", self.show_rfzo,
+                          tip="RFZO šifre po broju slučaja i ID-u pacijenta za unos u BIRPIS, izvoz u Excel i štampa")
         self.a_devices = act("Aparati…", self.show_devices,
                              tip="Spisak aparata laboratorije: stainer aparati i drugi")
+        from . import eqa as eqa_ui                   # L9: „EQA…” with its quiet counter (ui/eqa.py)
+        eqa_ui.install(self, tb)
+        self.a_lots = act("Verifikacija lotova…", self.show_lot_checks,
+                          tip="Novi lot antitela se proverava pre upotrebe: zapis verifikacije i potvrda patologa")
         self.a_gross = act("Makroskopija…", self.show_grossing, "Ctrl+M",
                            tip="Broj slučaja i makroskopski opis (sa diktiranjem i fotografijama), štampa koda "
                                "slučaja – za ostalo slučaj otvara patolog")
         self.a_gross.setVisible(self.standalone)       # v0.43: the technician's own board only
         self.a_external = act("Spoljašnji materijal…", self.show_external,
                               tip="Prijem parafinskih kalupa i pločica iz drugih ustanova i predaja Histolabu")
+        from . import nonconformance as nc_ui         # L5: „Neusaglašenosti…” (the Administrator: open count)
+        nc_ui.install_board(self, tb)
         self.duty_counter = None                     # v0.63: „Fotografije bez slučaja: N” on the Makroskop
         if self.standalone:                          # the technician's own board only
             from . import photo_duty
@@ -1754,7 +1825,11 @@ class LabWindow(QMainWindow):
         self.a_cyto = act("Prijem citološkog uzorka…", self.show_cyto_receipt,
                           tip="Citološki uzorci bez uputnice Nuklearne medicine (drugo odeljenje, Centar za imidžing "
                               "dijagnostiku): kartica ide u „Primljeno” na tabli Citologije")
+        from . import temp_log as temp_ui               # L4: „Temperature…” and its badge (ui/temp_log.py)
+        temp_ui.install(self, tb)
         self.a_refresh = act("Osveži", lambda: self.reload(force=True), "F5")
+        from . import scan_open as scan_open_ui      # P9: a scanned label marks its cards (Ctrl+K)
+        scan_open_ui.install(self, "lab")
         spacer = QWidget()
         spacer.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
         tb.addWidget(spacer)
@@ -1795,6 +1870,8 @@ class LabWindow(QMainWindow):
         self.stock_line.linkActivated.connect(lambda _href: self.show_antibodies(alerts_only=True))
         self.stock_line.hide()
         outer.addWidget(self.stock_line)
+        from . import lot_checks as lot_ui       # L2: „Verifikacija lotova: 2 lota čekaju” (Imunolab)
+        self.lot_line = lot_ui.board_line(self, outer)
         cols = QHBoxLayout()
         cols.setSpacing(4)
         self.columns: dict[str, Column] = {}
@@ -1816,6 +1893,7 @@ class LabWindow(QMainWindow):
         self.done_today.clicked.connect(lambda: self.done_day.setDate(QDate.currentDate()))
         self.done_number = QLineEdit(placeholderText="ili PH broj / ID pacijenta")
         self.done_number.setClearButtonEnabled(True)
+        self.done_number.setProperty("takesScans", True)     # P9: a scan here fills the filter
         self.done_number.setToolTip("Završene kartice jednog slučaja (PH broj, npr. 1234/26) ili jednog pacijenta "
                                     "(ID pacijenta), bez obzira na dan")
         self._number_timer = QTimer(self, singleShot=True, interval=350)
@@ -1853,8 +1931,14 @@ class LabWindow(QMainWindow):
         self.a_antibodies.setVisible(catalog and "imuno" in labs)
         self.a_sendouts.setVisible(catalog and any(k in L.BOTH for k in labs))
         self.a_devices.setVisible(ui_visible(user, "lab_devices") and bool(labs))
+        from . import eqa as eqa_ui                   # L9: whoever works here reads the EQA register
+        eqa_ui.update_board(self)
+        self.a_lots.setVisible(catalog and "imuno" in labs)                 # L2: Imunolab and the Administrator
         self.a_paper.setVisible(ui_visible(user, "lab_paper_order") and bool(labs))
         self.a_usage.setVisible(ui_visible(user, "lab_usage") and "imuno" in labs)
+        self.a_controls.setVisible(ui_visible(user, "lab_usage") and bool(labs))   # 3a Imunolab, 3b/3c Histolab
+        self.a_supplies.setVisible(SUP.may_book(user) and bool(labs))       # L7
+        self.a_rfzo.setVisible(ui_visible(user, "rfzo_sheet"))
         self.a_biopsies.setVisible(ui_visible(user, "imaging_receive"))
         self.a_cyto.setVisible(CB.LAB in labs and (user is None or user.can("lab_work")))
         self.a_nm.setVisible(self.a_cyto.isVisible())        # NM-3: only the cytology bench receives NM smears
@@ -1930,6 +2014,8 @@ class LabWindow(QMainWindow):
     def _tick(self):
         self._check_account()
         self.reload()
+        from . import nonconformance as nc_ui         # L5: the open count follows other PCs at every tick
+        nc_ui.update_board(self)
 
     def _live_changed(self, areas):
         """v0.52: the Administrator changed the refresh interval or this PC's workplace."""
@@ -1958,11 +2044,25 @@ class LabWindow(QMainWindow):
                 force = True
             number = self.done_number.text().strip()
             day = self.done_day.date().toString(Qt.ISODate)
-            stamp = (self.db.lab.stamp(), self.scope, day, number, self.locked)
+            from .. import temp_log
+            stamp = (self.db.lab.stamp(), self.scope, day, number, self.locked, temp_log.stamp(self.db.conn),
+                     getattr(self.user, "id", None))
             if not force and stamp == self._stamp:
                 return
             data = self.db.lab.board(self.scope, done_day=day, done_number=number)
+            from .. import ihc_runs                   # 3a: the controls of the runs, on the cards they concern
+            qc = ihc_runs.states(self.db.conn, [o["id"] for k in ("working", "done") for o in data[k]
+                                                if o["kind"] == "antibodies"
+                                                or (o["kind"] == "plain" and o["lab"] == ihc_runs.HISTO)])
+            for k in ("working", "done"):
+                for o in data[k]:
+                    mine = {n: st for (oid, n), st in qc.items() if oid == o["id"]}
+                    if mine:
+                        o["qc"] = mine
             stock = L.alerts_text(self.db.lab.stock_alerts()) if self._shows_imuno() else ""
+            supplies_n = SUP.count(self.db.conn) if self.a_supplies.isVisible() else 0     # L7
+            from . import lot_checks as lot_ui       # L2: lines stained with a lot that is not verified
+            lot_ui.annotate(self.db.conn, data)
             self._stamp = stamp
         except Exception as e:  # noqa: BLE001 - the share is away for a moment: try again at the next tick
             self.statusBar().showMessage(f"Baza trenutno nije dostupna: {e}", REFRESH_MS)
@@ -1971,10 +2071,14 @@ class LabWindow(QMainWindow):
             except Exception:  # noqa: BLE001
                 pass
             return
+        from . import temp_log as temp_ui
+        temp_ui.update_board(self)                    # L4: „Temperature: N nije upisano”
         self.stock_text = stock
+        self.a_supplies.setText(f"Zalihe ({supplies_n})…" if supplies_n else "Zalihe…")     # L7
         self.stock_line.setText(esc(stock) + (' – <a href="#antitela">prikaži</a>' if self.can_act else "")
                                 if stock else "")
         self.stock_line.setVisible(bool(stock))
+        lot_ui.update_board_line(self)
         self.done_day.setEnabled(not number)
         self.done_today.setEnabled(not number and day != today.isoformat())
         for key, col in self.columns.items():
@@ -1993,6 +2097,8 @@ class LabWindow(QMainWindow):
                         "obrađuju.")
             col.set_orders(data[key], self, suffix, total=total, empty=empty, more=more)
         self.statusBar().showMessage(f"Osveženo u {datetime.now():%H:%M:%S}")
+        from . import nonconformance as nc_ui         # L5: shown to whoever works here now, the open count
+        nc_ui.update_board(self)
 
     def _db_away(self):
         """Another computer is writing, or the share dropped for a moment: nothing was changed."""
@@ -2083,7 +2189,9 @@ class LabWindow(QMainWindow):
         o = self._shown(order_id, "working", seen)
         if o is None:
             return
-        dialog = StainingDialog(o, self, areas=ui_visible(self.user, "lab_usage"))
+        from . import lot_checks as lot_ui           # L2: the warning under a line whose lot is not verified
+        dialog = StainingDialog({**o, "lot_lines": lot_ui.line_warnings(self.db.conn, o)}, self,
+                                areas=ui_visible(self.user, "lab_usage"))
 
         def save(v):
             self.db.lab.set_staining(order_id, self.user, seen=o, **v)
@@ -2105,6 +2213,13 @@ class LabWindow(QMainWindow):
     def show_devices(self):
         if self.can_act:
             DevicesDialog(self.db, self.user, self).exec()
+            self.reload(force=True)
+
+    def show_lot_checks(self):
+        """„Verifikacija lotova…” (L2): Imunolab enters records, the Administrator also the rules and Excel."""
+        if self.can_act:
+            from .lot_checks import LotChecksDialog
+            LotChecksDialog(self.db, self.user, self).exec()
             self.reload(force=True)
 
     # ------------------------------------------------------------------ material for an outside laboratory
@@ -2214,11 +2329,30 @@ class LabWindow(QMainWindow):
                                          f"Upisano je {len(ids)} narudžbenica sa uputnice (po jedna za svaki kalup).",
                                          8000)
 
+    def show_supplies(self):
+        """„Zalihe…” (L7): the stock of every consumable."""
+        if self.can_act:
+            from .supplies import SuppliesDialog
+            SuppliesDialog(self.db, self.user, self).exec()
+            self.reload(force=True)
+    def show_rfzo(self):
+        """„RFZO usluge…”: the RFZO code sheet for BIRPIS (rfzo.py, part 4a)."""
+        if self.can_act:
+            from .rfzo import SheetDialog
+            SheetDialog(self.db, self.user, self).exec()
+
     def show_usage(self):
         """„Potrošnja antitela…” (Imunolab)."""
         if self.can_act:
             from .ab_usage import UsageDialog
             UsageDialog(self.db, self.user, self).exec()
+            self.reload(force=True)
+
+    def show_controls(self):
+        """„Kontrole bojenja…” (Imunolab 3a; Histolab 3b, 3c) – of the laboratory the board shows."""
+        if self.can_act:
+            from .ihc_runs import ControlsDialog
+            ControlsDialog(self.db, self.user, self, lab=self.scope).exec()
             self.reload(force=True)
 
     def cancel_paper(self, order_id: int, seen: dict | None = None):

@@ -613,13 +613,24 @@ def acr_selection(report: dict) -> dict:
 # pre-ticked; the doctor ticks the lines below. Sources: Lebbink et al., Eur Thyroid J 2022;11:e220146 (ETA22-PED);
 # Francis et al., Thyroid 2015;25:716-759 (ATA15-PED); quotes in izvori-tirads.md, section C. Lines resting only on
 # ATA15-PED (PAED_ATA_ONLY) wait for a check of the quotes against the original before they are merged.
-CHILD_AGE = 18
+CHILD_AGE = 18                 # Bojan, 5 Dec 2026: adult from the 18th birthday in Serbian law and medicine
 CHILD_TAG = "opis karakteristika, sistem nije validiran kod dece"
 PAED_NOTE = ("Pacijent je mlađi od 18 godina. Sistemi EU-TIRADS i ACR TI-RADS razvijeni su za odrasle i nisu "
              "validirani kod dece; granične veličine čvora za FNA koje važe za odrasle ne primenjuju se na isti način. "
              "Kategorija služi za sistematski opis ultrazvučnih karakteristika, a indikacija za FNA se postavlja na "
              "osnovu ultrazvučnih karakteristika i kliničkog konteksta, a ne samo veličine čvora. Preporučuje se "
              "zbrinjavanje u multidisciplinarnom timu sa iskustvom u lečenju dece.")
+PAED_P8_ETA = ("prema ETA (2022): ponovljena FNA posle 6 meseci; ako je nalaz ponovo neodređen, dalji postupak "
+               "dogovoriti na multidisciplinarnom konzilijumu (npr. molekularno snimanje ili dijagnostička hirurgija).")
+PAED_P8_ATA = ("prema ATA (2015): kod većine čvorova prednost ima hirurgija (lobektomija sa istmusektomijom) u odnosu "
+               "na ponovljenu FNA.")
+PAED_P8_HEAD = "Neodređena citologija (Betezda III ili IV)"
+# Bojan, 5 Dec 2026 16:30: "Change so that you can show recommendations one or both" – two lines to tick, nothing
+# pre-ticked; ticked together they print as PAED_P8 (the heading once, the two rows under it, as in v0.93.1)
+PAED_P8A = f"{PAED_P8_HEAD}, {PAED_P8_ETA}"
+PAED_P8B = f"{PAED_P8_HEAD}, {PAED_P8_ATA}"
+PAED_P8 = (f"{PAED_P8_HEAD} – preporuke smernica za decu se razlikuju:\n"
+           f"– {PAED_P8_ETA}\n– {PAED_P8_ATA}")          # also the stored line of reports saved with v0.93.1
 PAED_LINES = {
     "P1": "Čvor sa suspektnim ultrazvučnim karakteristikama: preporučuje se FNA pod kontrolom ultrazvuka; veličina "
           "čvora sama po sebi nije odlučujući kriterijum.",
@@ -635,12 +646,13 @@ PAED_LINES = {
           "karcinoma i FNA.",
     "P7": "Benigna citologija: kontrolni ultrazvuk za 6–12 meseci, a zatim, ako je nalaz stabilan, na 12–24 meseca "
           "tokom najmanje 5 godina; ponoviti FNA ako se pojave suspektne karakteristike ili čvor nastavi da raste.",
-    # ETA wording until Bojan says which policy the department follows (coordinator, 2 Dec)
-    "P8": "Neodređena citologija (Betezda III ili IV): ponovljena FNA posle 6 meseci, a zatim dalji postupak "
-          "dogovoriti na multidisciplinarnom konzilijumu.",
+    # Bojan, 5 Dec 2026: "For Betezda III/IV show both suggestions", then "one or both" – the two guidelines differ
+    # (izvori-tirads.md, section C g); each line names its source and the doctor ticks one or both
+    "P8a": PAED_P8A,
+    "P8b": PAED_P8B,
     "P9": "Nedijagnostički uzorak (Betezda I): ponovljena FNA moguća je najranije posle 3 meseca.",
 }
-PAED_ATA_ONLY = frozenset({"P6", "P9"})      # and the last sentence of P5
+PAED_ATA_ONLY = frozenset({"P6", "P8b", "P9"})      # and the last sentence of P5 and P8b
 
 
 def age_of(report: dict) -> int | None:
@@ -956,7 +968,14 @@ def nodule_text(report: dict, f: dict, ev: dict | None = None) -> list[str]:
             t += f"; izračunato TR{ev['acr_calc']}, promenjeno: {(f.get('acr_reason') or '').strip()}"
         lines.append(t + ".")
     if _filled(f.get("rec")):
-        lines.append("  Preporuka: " + " ".join(rec_print(report, r).rstrip(".") + "." for r in f["rec"] if r.strip()))
+        recs = [rec_print(report, r) for r in f["rec"] if r.strip()]
+        if PAED_P8A in recs and PAED_P8B in recs:      # both Betezda III/IV lines: the heading once, two rows
+            recs[recs.index(PAED_P8A)] = PAED_P8
+            recs.remove(PAED_P8B)
+        one = [r for r in recs if "\n" not in r]      # a line of several rows (P8) prints one row under the other
+        lines.append("  Preporuka: " + " ".join(r.rstrip(".") + "." for r in one) if one else "  Preporuka:")
+        for r in (r for r in recs if "\n" in r):
+            lines.extend("    " + row.strip() for row in r.splitlines() if row.strip())
     return lines
 
 

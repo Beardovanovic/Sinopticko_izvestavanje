@@ -1,0 +1,70 @@
+{
+  "_opis": "Početni spisak kategorija i uobičajenog potrošnog materijala laboratorije (L7, zalihe). Upisuje se jednom, u bazu koja još nema nijednu kategoriju; količine i minimumi su nula. Administrator posle menja, dodaje i uklanja stavke u programu. Nijedna stavka nije unapred vezana za automatsko skidanje sa zalihe: vezu bira administrator.",
+  "categories": [
+    {"name": "Kasete", "items": [
+      {"name": "Kasete za tkivo", "unit": "kom"},
+      {"name": "Biopsijske kasete (fina mrežica)", "unit": "kom"},
+      {"name": "Sunđerići za biopsije", "unit": "kom"}
+    ]},
+    {"name": "Pločice i pokrovna stakla", "items": [
+      {"name": "Predmetna stakla", "unit": "kom"},
+      {"name": "Adhezivna (pozitivno naelektrisana) predmetna stakla", "unit": "kom"},
+      {"name": "Pokrovna stakla", "unit": "kom"}
+    ]},
+    {"name": "Noževi i sečivo", "items": [
+      {"name": "Mikrotomski noževi (sečiva)", "unit": "kom"},
+      {"name": "Skalpeli i sečiva za makroskopiju", "unit": "kom"}
+    ]},
+    {"name": "Parafin i kalupi", "items": [
+      {"name": "Parafin", "unit": "kg"},
+      {"name": "Metalni kalupi", "unit": "kom"}
+    ]},
+    {"name": "Fiksativi", "items": [
+      {"name": "Formalin 10 % (puferovan)", "unit": "l"},
+      {"name": "Formaldehid 37 %", "unit": "l"}
+    ]},
+    {"name": "Alkoholi i rastvarači", "items": [
+      {"name": "Etanol apsolutni", "unit": "l"},
+      {"name": "Etanol 96 %", "unit": "l"},
+      {"name": "Ksilol", "unit": "l"},
+      {"name": "Zamena za ksilol", "unit": "l"},
+      {"name": "Izopropanol", "unit": "l"}
+    ]},
+    {"name": "Boje – HE", "items": [
+      {"name": "Hematoksilin", "unit": "l"},
+      {"name": "Eozin", "unit": "l"}
+    ]},
+    {"name": "Boje – specijalna bojenja", "items": [
+      {"name": "PAS komplet", "unit": "kom"},
+      {"name": "Giemsa", "unit": "l"},
+      {"name": "Trihrom po Massonu", "unit": "kom"},
+      {"name": "Retikulin", "unit": "kom"},
+      {"name": "Kongo crveno", "unit": "kom"},
+      {"name": "Perls (gvožđe)", "unit": "kom"},
+      {"name": "Alcian plavo", "unit": "kom"},
+      {"name": "Ziehl-Neelsen", "unit": "kom"},
+      {"name": "Papanicolaou boje", "unit": "l"}
+    ]},
+    {"name": "Detekcioni kitovi i puferi", "items": [
+      {"name": "Detekcioni kit za IHC", "unit": "test"},
+      {"name": "Pufer za demaskiranje antigena", "unit": "l"},
+      {"name": "Pufer za ispiranje", "unit": "l"},
+      {"name": "Medijum za pokrivanje", "unit": "ml"}
+    ]},
+    {"name": "Nalepnice i ribboni", "items": [
+      {"name": "Nalepnice za pločice", "unit": "kom"},
+      {"name": "Ribbon za štampač nalepnica", "unit": "kom"},
+      {"name": "Nalepnice za posude i uputnice", "unit": "kom"}
+    ]},
+    {"name": "Posude", "items": [
+      {"name": "Posude za uzorke sa formalinom", "unit": "kom"},
+      {"name": "Posude za uzorke, prazne", "unit": "kom"},
+      {"name": "Epruvete za citologiju", "unit": "kom"}
+    ]},
+    {"name": "Zaštitna oprema", "items": [
+      {"name": "Rukavice nitrilne", "unit": "pak"},
+      {"name": "Maske", "unit": "kom"},
+      {"name": "Mantili za jednokratnu upotrebu", "unit": "kom"}
+    ]}
+  ]
+}

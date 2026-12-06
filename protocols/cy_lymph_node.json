@@ -1,0 +1,393 @@
+{
+ "id": "cy_lymph_node",
+ "title": "Limfni čvor, slezina i timus – citologija (SZO 2024)",
+ "report_title": "Citološki nalaz: limfni čvor, slezina i timus (SZO 2024)",
+ "source": "WHO Reporting System for Lymph Node, Spleen, and Thymus Cytopathology, 1. izdanje (2024)",
+ "version": "1.0.0",
+ "staging": "",
+ "summary": null,
+ "category": "Citologija",
+ "kind": "Citologija",
+ "notes": {
+  "A": {
+   "title": "Adekvatnost (SZO 2024)",
+   "text": "- Ne postoji minimalni broj limfocita; uzorak je adekvatan kada pokazuje proces koji odgovara kliničkom nalazu i imidžingu.\n- Oskudan uzorak sa atipičnim ili sumnjivim ćelijama razvrstava se u Atipično ili Suspektno, ne u Nedijagnostički; nedijagnostički nalaz se nikada ne izdaje kao negativan."
+  },
+  "B": {
+   "title": "Kategorije, rizik maligniteta i preporuke (limfni čvor, SZO 2024)",
+   "text": "| Kategorija | Rizik maligniteta | Uobičajen postupak |\n|---|---|---|\n| Nedijagnostički | 34 % (17–67 %) | ponovna punkcija uz ROSE i dodatne analize, ili core biopsija |\n| Benigno | 5 % (2–16 %) | kliničko praćenje ako se slaže sa kliničkim nalazom |\n| Atipično | 65 % (29–77 %) | ponovna punkcija uz protočnu citometriju, core biopsija ili ekscizija |\n| Suspektno na malignitet | 93 % (88–100 %) | core biopsija ili ekscizija prema suspektnom entitetu |\n| Maligno | 100 % (98–100 %) | dodatni materijal za klasifikaciju (ćelijski blok, protočna, molekularno) |\n\nZa slezinu i timus rizik maligniteta nije utvrđen."
+  }
+ },
+ "code_rules": [],
+ "sections": [
+  {
+   "id": "clinical",
+   "title": "Klinički podaci",
+   "items": [
+    {
+     "id": "clinical_data",
+     "label": "Klinički podaci i uputna dijagnoza",
+     "type": "text"
+    },
+    {
+     "id": "imaging_finding",
+     "label": "Nalaz imidžinga",
+     "type": "text",
+     "hint": "npr. ultrazvuk: okrugao limfni čvor 25 mm bez hilusa"
+    }
+   ]
+  },
+  {
+   "id": "specimen",
+   "title": "Preparat",
+   "items": [
+    {
+     "id": "procedure",
+     "label": "Vrsta uzorka",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "fna_us",
+       "label": "Aspiracija tankom iglom pod kontrolom ultrazvuka"
+      },
+      {
+       "id": "fna_palp",
+       "label": "Aspiracija tankom iglom, palpatorno"
+      },
+      {
+       "id": "ebus",
+       "label": "EBUS-TBNA"
+      },
+      {
+       "id": "eus",
+       "label": "EUS-FNA"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "specimen_site",
+     "label": "Organ",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "lymph_node",
+       "label": "Limfni čvor (navesti regiju)",
+       "input": "text"
+      },
+      {
+       "id": "spleen",
+       "label": "Slezina"
+      },
+      {
+       "id": "thymus",
+       "label": "Timus / prednji medijastinum"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "lesion_size",
+     "label": "Najveća dimenzija promene",
+     "type": "number",
+     "unit": "mm"
+    },
+    {
+     "id": "passes",
+     "label": "Broj prolaza (punkcija)",
+     "type": "number"
+    },
+    {
+     "id": "smears",
+     "label": "Broj razmaza (pločica)",
+     "type": "number"
+    },
+    {
+     "id": "preparations",
+     "label": "Preparati",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "conventional",
+       "label": "Konvencionalni razmaz"
+      },
+      {
+       "id": "lbc",
+       "label": "Tečna citologija (LBC)"
+      },
+      {
+       "id": "cytospin",
+       "label": "Citospin"
+      },
+      {
+       "id": "cell_block",
+       "label": "Ćelijski blok"
+      },
+      {
+       "id": "needle_rinse",
+       "label": "Ispirak igle"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "rose",
+     "label": "Brza procena na licu mesta (ROSE)",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "yes",
+       "label": "Da"
+      },
+      {
+       "id": "no",
+       "label": "Ne"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "adequacy_sec",
+   "title": "Adekvatnost uzorka",
+   "items": [
+    {
+     "id": "adequacy",
+     "label": "Adekvatnost uzorka",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "adequate",
+       "label": "Adekvatan"
+      },
+      {
+       "id": "limited",
+       "label": "Adekvatan, ograničen (navesti razlog)",
+       "input": "text"
+      },
+      {
+       "id": "inadequate",
+       "label": "Neadekvatan (navesti razlog)",
+       "input": "text"
+      }
+     ],
+     "hint": "neadekvatan uzorak se razvrstava u kategoriju „Nedijagnostički”",
+     "note": "A"
+    }
+   ]
+  },
+  {
+   "id": "diagnosis",
+   "title": "Dijagnostička kategorija (SZO 2024)",
+   "items": [
+    {
+     "id": "category",
+     "label": "Dijagnostička kategorija",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "nd",
+       "label": "Nedijagnostički (insuficijentan / neadekvatan)"
+      },
+      {
+       "id": "benign",
+       "label": "Benigno"
+      },
+      {
+       "id": "atypical",
+       "label": "Atipično",
+       "icd10": "R89.6"
+      },
+      {
+       "id": "suspicious",
+       "label": "Suspektno na malignitet",
+       "icd10": "R89.6"
+      },
+      {
+       "id": "malignant",
+       "label": "Maligno"
+      }
+     ],
+     "note": "B"
+    },
+    {
+     "id": "sub_benign",
+     "label": "Nalaz",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "reactive",
+       "label": "Reaktivna limfadenopatija (folikularna hiperplazija, histiocitoza …)",
+       "icd10": "I88.9"
+      },
+      {
+       "id": "granulomatous",
+       "label": "Granulomatozni limfadenitis"
+      },
+      {
+       "id": "acute",
+       "label": "Akutni (gnojni) limfadenitis"
+      },
+      {
+       "id": "necrosis",
+       "label": "Nekroza"
+      },
+      {
+       "id": "vascular",
+       "label": "Vaskularna lezija slezine"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "input": "text"
+      }
+     ],
+     "show_if": {
+      "item": "category",
+      "in": [
+       "benign"
+      ]
+     }
+    },
+    {
+     "id": "sub_malignant",
+     "label": "Vrsta malignog tumora",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "metastasis",
+       "label": "Metastatski tumor (navesti)",
+       "input": "text",
+       "icd10": "C77.9"
+      },
+      {
+       "id": "nhl_small",
+       "label": "Ne-Hodgkin limfom, sitne ili srednje ćelije (navesti)",
+       "input": "text",
+       "icd10": "C85.9"
+      },
+      {
+       "id": "nhl_large",
+       "label": "Ne-Hodgkin limfom, krupne / blastne ćelije (navesti)",
+       "input": "text",
+       "icd10": "C85.9"
+      },
+      {
+       "id": "hodgkin",
+       "label": "Hodgkinov limfom",
+       "icd10": "C81.9"
+      },
+      {
+       "id": "histiocytic",
+       "label": "Histiocitna ili dendritična neoplazma (navesti)",
+       "input": "text"
+      },
+      {
+       "id": "thymic",
+       "label": "Timom ili karcinom timusa (navesti)",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "input": "text"
+      }
+     ],
+     "show_if": {
+      "item": "category",
+      "in": [
+       "malignant"
+      ]
+     }
+    },
+    {
+     "id": "micro_description",
+     "label": "Mikroskopski opis",
+     "type": "text"
+    }
+   ]
+  },
+  {
+   "id": "ancillary_sec",
+   "title": "Dodatne analize",
+   "items": [
+    {
+     "id": "ancillary",
+     "label": "Dodatne analize",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "flow",
+       "label": "Protočna citometrija (navesti)",
+       "input": "text"
+      },
+      {
+       "id": "icc",
+       "label": "Imunocitohemija (navesti)",
+       "input": "text"
+      },
+      {
+       "id": "fish",
+       "label": "FISH (navesti)",
+       "input": "text"
+      },
+      {
+       "id": "molecular",
+       "label": "Molekularno testiranje (navesti)",
+       "input": "text"
+      },
+      {
+       "id": "not_done",
+       "label": "Nisu rađene"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rom_sec",
+   "title": "Rizik maligniteta i preporuka",
+   "items": [
+    {
+     "id": "rom_note",
+     "label": "Rizik maligniteta i preporuka",
+     "type": "text",
+     "suggest": "cyto_rom",
+     "hint": "predlog prema dijagnostičkoj kategoriji; može se izmeniti ili isključiti iz izveštaja"
+    }
+   ]
+  },
+  {
+   "id": "comment_sec",
+   "title": "Komentar",
+   "items": [
+    {
+     "id": "comment",
+     "label": "Komentar",
+     "type": "text"
+    }
+   ]
+  }
+ ]
+}

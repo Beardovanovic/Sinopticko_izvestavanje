@@ -123,7 +123,7 @@ sinoptik/lab.py              evidencija laboratorije: analize, antitela, narudž
 sinoptik/storage.py          gde je baza (sinoptik.ini), šifrovanje (SQLCipher), ključ
 sinoptik/backup.py           rezervne kopije
 sinoptik/export.py           JSON i HL7
-sinoptik/labels.py           nalepnice za kasetice i pločice, štampa (Windows, PDF, ZPL, folder)
+sinoptik/labels.py           nalepnice za kasetice i pločice, štampa (Windows, ZPL, folder)
 sinoptik/datamatrix.py       DataMatrix kod za nalepnice (bez dodatnih paketa)
 sinoptik/ui/                 PySide6 (Qt) interfejs (lab_window.py: tabla laboratorije; lab_orders.py: narudžbenice kod lekara)
 protocols/*.json             definicije protokola (cap_*.json = automatski konvertovani)
@@ -253,10 +253,9 @@ izveštaja.
 
 ### Kod slučaja: štampa i skener
 
-**Štampa ▾ → Štampaj makroskopski opis…** štampa list sa makroskopskim opisom i kodom slučaja (papir koji ide uz
-preparate); **Štampaj kod slučaja…** štampa samo kod, jedan ili više na A4 za sečenje. Kod slučaja i nalepnice štampaju
-samo laboratorijski tehničar i administrator (v0.44); patolog i lekar na specijalizaciji dobijaju list
-makroskopskog opisa bez koda. Kod nosi samo broj slučaja
+**Štampa ▾ → Štampaj kod slučaja…** štampa samo kod, jedan ili više na A4 za sečenje (list sa makroskopskim opisom
+se više ne štampa, od 5. decembra 2026). Kod slučaja i nalepnice štampaju samo laboratorijski tehničar i
+administrator (v0.44); ostali ne vide „Štampa ▾”. Kod nosi samo broj slučaja
 (nnnnn/yy, za raspon prvi broj), sa brojem sitno ispod, i staje u 4 × 2 cm; dovoljni su običan papir i bilo koji
 štampač. Vrstu koda (bar kod ili QR kod) i mesto na listu bira administrator u **Podešavanja → Položaj koda na
 A4…** (polja od 1 cm, klik na gornji levi ugao koda; isto za sve računare i štampače; podrazumevano gore desno).
@@ -310,7 +309,7 @@ brojevima (`10926/26-000001`, druga pločica tog kalupa `10926/26-000001-2`). Im
 istorije se ne štampaju.
 
 Štampač se podešava u istom prozoru, posebno za kasetice i posebno za pločice, i pamti se na tom računaru:
-običan Windows štampač (jedna nalepnica = jedna strana veličine nalepnice), PDF datoteka (proba bez štampača),
+običan Windows štampač (jedna nalepnica = jedna strana veličine nalepnice; podrazumevano),
 ZPL za Zebra i slične štampače (preko Windows štampača ili mreže, port 9100) ili datoteka u folderu koji prati
 program štampača kasetica (kolone `vrsta;slucaj;kalup;oznaka;plocica;bojenje;napomena;kod`). Veličina nalepnice
 se zadaje u milimetrima (podrazumevano 26 × 12 mm za kasetice, 25 × 25 mm za pločice).
@@ -520,6 +519,15 @@ uzorku (postupak, broj prolaza i razmaza, zapremina i izgled tečnosti, preparat
 - **Štitasta žlezda** – The Bethesda System for Reporting Thyroid Cytopathology, 3. izdanje (2023), kategorije I–VI.
 - **Serozne tečnosti** (pleuralna, peritonealna, perikardna tečnost, ispirak) – Međunarodni sistem za izveštavanje
   citologije seroznih tečnosti (2020): ND, NFM, AUS, SFM, MAL.
+- **Grlić materice** i **anus** – Betezda sistem (2014).
+- **Urin** – Pariski sistem (2022). **Pljuvačne žlezde** – Milanski sistem (2023).
+- **Dojka** – Jokohama sistem (2020). **Limfni čvor, slezina i timus** – SZO (2024).
+- **Pluća** i **pankreas i žučni putevi** – SZO (2022). **Meka tkiva** – SZO (2026).
+- **Druge tečnosti i likvor** – opšti šablon sa pet kategorija.
+
+U CAP protokolima jajnika/jajovoda/peritoneuma, materice i sarkoma materice dugme **„Preuzmi iz citologije”** pored
+pitanja o peritonealnoj tečnosti uzima rezultat citološkog nalaza seroznih tečnosti istog pacijenta kao predlog;
+polje se menja tek kada ga patolog prihvati.
 
 Nalaz **ne sadrži rizik maligniteta ni MKB-10 šifre** (odluka 2. decembra 2026). Vrednosti postoje u programu i
 administrator može da ih uključi za sve računare (dve zajedničke postavke, podrazumevano isključene:

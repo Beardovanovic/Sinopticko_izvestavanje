@@ -1,0 +1,445 @@
+{
+ "id": "cy_urine",
+ "title": "Urin – citologija (Pariski sistem 2022)",
+ "report_title": "Citološki nalaz: urin (Pariski sistem 2022)",
+ "source": "The Paris System for Reporting Urinary Cytology, 2. izdanje (2022)",
+ "version": "1.0.0",
+ "staging": "",
+ "summary": null,
+ "category": "Citologija",
+ "kind": "Citologija",
+ "notes": {
+  "A": {
+   "title": "Adekvatnost (Pariski sistem 2022)",
+   "text": "- Spontani urin: najbolje više od 30 mL (preporuke zavise od metode pripreme).\n- Instrumentalni uzorak: orijentaciono 20 dobro očuvanih urotelnih ćelija na 10 vidnih polja velikog uveličanja; 10–20 ćelija: adekvatan, ograničen.\n- Uzorak sa atipijom (AUC i više) je uvek adekvatan."
+  },
+  "B": {
+   "title": "Kategorije i preporuke (Pariski sistem 2022)",
+   "text": "- Rizik se u 2. izdanju izražava kao rizik **urotelnog karcinoma visokog gradusa** (ROHM); objavljeni rasponi su široki, pa se u izveštaju daje samo preporuka.\n- AUC: odnos jedro/citoplazma 0,5–0,7 i jedna od odlika (hiperhromazija, nepravilna membrana, grub hromatin). SHGUC: odnos najmanje 0,7 i dve odlike, malo ćelija. HGUC: isto, mnogo ćelija."
+  },
+  "C": {
+   "title": "Neoplazma niskog gradusa",
+   "text": "Kategorija LGUN više ne postoji: takav nalaz se izdaje kao NHGUC, uz komentar."
+  }
+ },
+ "code_rules": [
+  {
+   "if": {
+    "item": "procedure",
+    "in": [
+     "upper_wash",
+     "upper_brush"
+    ]
+   },
+   "icd10": {
+    "C67.9": "C68.9"
+   }
+  }
+ ],
+ "sections": [
+  {
+   "id": "clinical",
+   "title": "Klinički podaci",
+   "items": [
+    {
+     "id": "clinical_data",
+     "label": "Klinički podaci i uputna dijagnoza",
+     "type": "text"
+    },
+    {
+     "id": "history",
+     "label": "Anamneza",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "prior_uc",
+       "label": "Raniji urotelni karcinom"
+      },
+      {
+       "id": "bcg",
+       "label": "Intravezikalna BCG terapija"
+      },
+      {
+       "id": "chemo",
+       "label": "Intravezikalna hemioterapija"
+      },
+      {
+       "id": "radiation",
+       "label": "Zračna terapija"
+      },
+      {
+       "id": "stones",
+       "label": "Kamen"
+      },
+      {
+       "id": "hematuria",
+       "label": "Hematurija"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "input": "text"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "specimen",
+   "title": "Preparat",
+   "items": [
+    {
+     "id": "procedure",
+     "label": "Vrsta uzorka",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "voided",
+       "label": "Spontano izmokren urin"
+      },
+      {
+       "id": "catheter",
+       "label": "Urin uzet kateterom"
+      },
+      {
+       "id": "bladder_wash",
+       "label": "Ispirak mokraćne bešike"
+      },
+      {
+       "id": "upper_wash",
+       "label": "Ispirak gornjeg urinarnog trakta"
+      },
+      {
+       "id": "upper_brush",
+       "label": "Četkanje gornjeg urinarnog trakta"
+      },
+      {
+       "id": "conduit",
+       "label": "Urin iz ilealnog konduita / neobešike"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "side",
+     "label": "Strana",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "right",
+       "label": "Desno"
+      },
+      {
+       "id": "left",
+       "label": "Levo"
+      }
+     ],
+     "show_if": {
+      "item": "procedure",
+      "in": [
+       "upper_wash",
+       "upper_brush"
+      ]
+     }
+    },
+    {
+     "id": "volume",
+     "label": "Dostavljeni volumen",
+     "type": "number",
+     "unit": "mL"
+    },
+    {
+     "id": "appearance",
+     "label": "Izgled",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "clear",
+       "label": "Bistar"
+      },
+      {
+       "id": "cloudy",
+       "label": "Mutan"
+      },
+      {
+       "id": "bloody",
+       "label": "Krvav"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "smears",
+     "label": "Broj preparata (pločica)",
+     "type": "number"
+    },
+    {
+     "id": "preparations",
+     "label": "Preparati",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "conventional",
+       "label": "Konvencionalni razmaz"
+      },
+      {
+       "id": "lbc",
+       "label": "Tečna citologija (LBC)"
+      },
+      {
+       "id": "cytospin",
+       "label": "Citospin"
+      },
+      {
+       "id": "cell_block",
+       "label": "Ćelijski blok"
+      },
+      {
+       "id": "needle_rinse",
+       "label": "Ispirak igle"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "input": "text"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "adequacy_sec",
+   "title": "Adekvatnost uzorka",
+   "items": [
+    {
+     "id": "adequacy",
+     "label": "Adekvatnost uzorka",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "adequate",
+       "label": "Adekvatan"
+      },
+      {
+       "id": "limited",
+       "label": "Adekvatan, ograničen (navesti razlog)",
+       "input": "text"
+      },
+      {
+       "id": "inadequate",
+       "label": "Neadekvatan (navesti razlog)",
+       "input": "text"
+      }
+     ],
+     "hint": "neadekvatan uzorak se razvrstava u kategoriju „Nedijagnostički”",
+     "note": "A"
+    }
+   ]
+  },
+  {
+   "id": "diagnosis",
+   "title": "Dijagnostička kategorija (Pariski sistem 2022)",
+   "items": [
+    {
+     "id": "category",
+     "label": "Dijagnostička kategorija",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "nd",
+       "label": "Nedijagnostički / nezadovoljavajući"
+      },
+      {
+       "id": "nhguc",
+       "label": "Negativno na urotelni karcinom visokog gradusa (NHGUC)"
+      },
+      {
+       "id": "auc",
+       "label": "Atipične urotelne ćelije (AUC)",
+       "icd10": "R82.8"
+      },
+      {
+       "id": "shguc",
+       "label": "Suspektno na urotelni karcinom visokog gradusa (SHGUC)",
+       "icd10": "R82.8"
+      },
+      {
+       "id": "hguc",
+       "label": "Urotelni karcinom visokog gradusa (HGUC)",
+       "icd10": "C67.9"
+      },
+      {
+       "id": "other_malignant",
+       "label": "Druge maligne neoplazme"
+      }
+     ],
+     "note": "B"
+    },
+    {
+     "id": "sub_nhguc",
+     "label": "Nalaz",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "benign",
+       "label": "Benigne urotelne ćelije"
+      },
+      {
+       "id": "reactive",
+       "label": "Reaktivne urotelne ćelije"
+      },
+      {
+       "id": "polyoma",
+       "label": "Promene uzrokovane poliomavirusom (decoy ćelije)"
+      },
+      {
+       "id": "treatment",
+       "label": "Promene posle terapije"
+      },
+      {
+       "id": "stone",
+       "label": "Promene uz kamen"
+      },
+      {
+       "id": "lgun",
+       "label": "Odlike koje odgovaraju urotelnoj neoplazmi niskog gradusa (LGUN)"
+      },
+      {
+       "id": "squamous",
+       "label": "Benigne skvamozne ćelije"
+      },
+      {
+       "id": "glandular",
+       "label": "Benigne glandularne ćelije"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "input": "text"
+      }
+     ],
+     "show_if": {
+      "item": "category",
+      "in": [
+       "nhguc"
+      ]
+     },
+     "note": "C"
+    },
+    {
+     "id": "sub_other_malignant",
+     "label": "Vrsta",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "primary_scc",
+       "label": "Planocelularni karcinom",
+       "icd10": "C67.9"
+      },
+      {
+       "id": "primary_adeno",
+       "label": "Adenokarcinom",
+       "icd10": "C67.9"
+      },
+      {
+       "id": "small_cell",
+       "label": "Sitnoćelijski karcinom",
+       "icd10": "C67.9"
+      },
+      {
+       "id": "metastatic",
+       "label": "Metastatski tumor / direktno širenje (navesti)",
+       "input": "text",
+       "icd10": "C79.1"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "input": "text"
+      }
+     ],
+     "show_if": {
+      "item": "category",
+      "in": [
+       "other_malignant"
+      ]
+     }
+    },
+    {
+     "id": "micro_description",
+     "label": "Mikroskopski opis",
+     "type": "text"
+    }
+   ]
+  },
+  {
+   "id": "ancillary_sec",
+   "title": "Dodatne analize",
+   "items": [
+    {
+     "id": "ancillary",
+     "label": "Dodatne analize",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "urovysion",
+       "label": "UroVysion FISH (navesti)",
+       "input": "text"
+      },
+      {
+       "id": "icc",
+       "label": "Imunocitohemija (navesti)",
+       "input": "text"
+      },
+      {
+       "id": "not_done",
+       "label": "Nisu rađene"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rom_sec",
+   "title": "Rizik maligniteta i preporuka",
+   "items": [
+    {
+     "id": "rom_note",
+     "label": "Rizik maligniteta i preporuka",
+     "type": "text",
+     "suggest": "cyto_rom",
+     "hint": "predlog prema dijagnostičkoj kategoriji; može se izmeniti ili isključiti iz izveštaja"
+    }
+   ]
+  },
+  {
+   "id": "comment_sec",
+   "title": "Komentar",
+   "items": [
+    {
+     "id": "comment",
+     "label": "Komentar",
+     "type": "text"
+    }
+   ]
+  }
+ ]
+}

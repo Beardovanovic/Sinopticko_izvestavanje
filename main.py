@@ -233,6 +233,9 @@ def main():
     cfg = db.config
     from sinoptik import cyto
     cyto.load_settings(db, protocols)              # cytology: ROM / MKB-10 shown only if the Administrator turned them on
+    from PySide6.QtCore import QTimer
+    from sinoptik import template_versions         # P14: new template versions into the registry, behind the sign-in
+    QTimer.singleShot(0, lambda: template_versions.register_quietly(db, protocols))
     from sinoptik import workplace
     from sinoptik.ui.auth_dialogs import sign_in
     workplace.load(db.conn)                          # v0.52: the workplace role of this PC (shared database)
@@ -269,8 +272,14 @@ def main():
         win = ImagingWindow(db, user, standalone=True, backups=backups)
     else:
         win = MainWindow(protocols, db, user, backups, config=cfg)
+    from sinoptik.ui import bugreport as bugreport_ui
+    bugreport_ui.install(win, db, user)             # „Pomoć ▾” → „Prijavi grešku…”, Ctrl+Shift+G in every window
     win.show()
     update_ui.after_start(win, db, user, cfg, ddir)   # v0.54: drafts back, the 15 s check, offer to publish
+    from sinoptik.ui import board as board_ui
+    board_ui.install(win, db, user)                  # „Oglasna tabla (N)”, the box of must-read notices
+    from sinoptik.ui import sop as sop_ui
+    sop_ui.install(win, db, user)                    # „Procedure (N)”, the box of procedures still to be signed
     return app.exec()
 
 

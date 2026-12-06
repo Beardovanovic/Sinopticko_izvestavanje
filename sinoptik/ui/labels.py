@@ -7,7 +7,7 @@ when cassettes are prepared or extra sections are cut):
     open_label_dialog(parent, "10926/26", slides=[SlideSpec("000002", "Ki-67", 1)])      # slide labels
 
 Only the laboratory technician and the administrator print labels (v0.44, auth.may_print_labels): the window
-refuses to open for anyone else, and printing or saving the PDF is refused too.
+refuses to open for anyone else, and printing is refused too. Labels are never saved as PDF (Bojan, 5 Dec 2026).
 
 The printer settings belong to the computer (QSettings), one set for cassettes and one for slides, because the
 two are usually different printers.
@@ -165,8 +165,6 @@ class LabelDialog(QDialog):
         self.b_print = QPushButton("Štampaj")
         self.b_print.setDefault(True)
         self.b_print.clicked.connect(self.print_labels)
-        self.b_pdf = QPushButton("Sačuvaj kao PDF…")
-        self.b_pdf.clicked.connect(self.save_pdf)
         close = QPushButton("Zatvori")
         close.clicked.connect(self.reject)
 
@@ -188,7 +186,6 @@ class LabelDialog(QDialog):
         body.addLayout(right, 6)
         buttons = QHBoxLayout()
         buttons.addWidget(self.status, 1)
-        buttons.addWidget(self.b_pdf)
         buttons.addWidget(self.b_print)
         buttons.addWidget(close)
         lay = QVBoxLayout(self)
@@ -323,7 +320,6 @@ class LabelDialog(QDialog):
             self.count.setText("")
             self.status.setText(str(e))
             self.b_print.setEnabled(False)
-            self.b_pdf.setEnabled(False)
             return
         tpl = self.current_output().template
         k = 190 / max(tpl.width_mm, tpl.height_mm)
@@ -335,7 +331,6 @@ class LabelDialog(QDialog):
         self.count.setText(f"{len(labels)} nalepnica{more}")
         self.status.setText("" if labels else "Nema nalepnica za štampu")
         self.b_print.setEnabled(bool(labels))
-        self.b_pdf.setEnabled(bool(labels))
 
     # ---------------------------------------------------------------- printer settings
 
@@ -374,7 +369,7 @@ class LabelDialog(QDialog):
         show = {
             "printer": d in ("windows", "zpl_raw"),
             "host": d == "zpl_net",
-            "path": d in ("pdf", "zpl_file", "folder"),
+            "path": d in ("zpl_file", "folder"),
             "dpi": d.startswith("zpl"),
         }
         for key, widgets in (("printer", (self.l_printer, self.printer)),
@@ -407,8 +402,7 @@ class LabelDialog(QDialog):
         if d == "folder":
             p = QFileDialog.getExistingDirectory(self, "Folder programa štampača", self.path.text())
         else:
-            flt = "PDF (*.pdf)" if d == "pdf" else "ZPL (*.zpl *.txt)"
-            p, _ = QFileDialog.getSaveFileName(self, "Datoteka", self.path.text(), flt)
+            p, _ = QFileDialog.getSaveFileName(self, "Datoteka", self.path.text(), "ZPL (*.zpl *.txt)")
         if p:
             self.path.setText(p)
 
@@ -433,26 +427,33 @@ class LabelDialog(QDialog):
             QMessageBox.warning(self, "Štampa nalepnica", str(e))
             return
         L.save_output(self.settings, self.kind(), out)
-        self.status.setText(msg)
+        _book_supplies(self, labels)                 # L7: stock of linked consumables (Admin switch, off by default)
+        self.status.setText(msg + self._record(labels))
 
-    def save_pdf(self):
-        if self._refused():
-            return
+    def _record(self, labels) -> str:
+        """RFZO 4b: the printed labels are the count of blocks and slides (a reprint counts once)."""
+        db = getattr(self.parent(), "db", None)
+        if db is None:
+            return ""
+        from .. import rfzo, storage
         try:
-            labels = self.labels()
-        except ValueError as e:
-            self.status.setText(str(e))
-            return
-        name = f"nalepnice_{labels[0].case_number.replace('/', '-')}_{self.kind()}.pdf" if labels else "nalepnice.pdf"
-        p, _ = QFileDialog.getSaveFileName(self, "Sačuvaj nalepnice kao PDF", name, "PDF (*.pdf)")
-        if not p:
-            return
-        try:
-            L.write_pdf(labels, self.current_output().template, p)
-        except (L.PrintError, OSError) as e:
-            QMessageBox.warning(self, "Štampa nalepnica", str(e))
-            return
-        self.status.setText(f"Sačuvano {len(labels)} nalepnica u {p}")
+            rfzo.record_labels(db.conn, self.user, labels)
+        except storage.Errors:
+            return " Baza nije bila dostupna: ove nalepnice nisu upisane u RFZO usluge."
+        return ""
+
+
+def _book_supplies(dialog, labels) -> None:
+    """L7 (supplies.book_labels): labels that went to a printer take the items the Administrator linked to them
+    off the stock, when the automatic deduction is on. Never stops a print: a busy database only skips it."""
+    db = getattr(dialog.parent(), "db", None)
+    if db is None:
+        return
+    from .. import storage, supplies
+    try:
+        supplies.book_labels(db.conn, dialog.user, labels)
+    except storage.Errors:
+        pass
 
 
 def open_label_dialog(parent=None, case_number: str = "", cassettes=None, slides=None, kind: str | None = None,

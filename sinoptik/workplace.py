@@ -70,19 +70,19 @@ NO_ROLE_LABEL = "— bez uloge (sve kao do sada) —"
 # it), so a new option never appears on, or disappears from, a workplace by accident.
 ROLE_OPTIONS: dict[str, frozenset[str]] = {
     GROSSING: frozenset({
-        "new_case", "save", "wording", "wording_model", "dictation", "dictation_train", "frozen",
+        "new_case", "save", "wording", "wording_model", "phrases", "dictation", "dictation_train", "frozen",
         "et_second_number", "labels", "case_code", "print", "photos", "indexing", "lab_grossing", "photo_assign",
         "radiology", "nuclear_tab"}),
     MAKROSKOP: frozenset({
         "lab_board", "lab_devices", "lab_stainer", "lab_staining", "lab_paper_order", "lab_usage", "lab_grossing",
-        "labels", "case_code", "print", "photos", "photo_assign", "imaging_receive"}),   # v0.63 (Bojan 29 Nov): the technician gives photos to cases
+        "labels", "case_code", "print", "photos", "photo_assign", "imaging_receive", "rfzo_sheet"}),   # v0.63 (Bojan 29 Nov): the technician gives photos to cases
     PATHOLOGIST: frozenset({
-        "new_case", "save", "finalize", "reopen", "addendum", "history", "suggest", "wording", "wording_model",
+        "new_case", "save", "finalize", "reopen", "addendum", "history", "suggest", "wording", "wording_model", "phrases",
         "report_view", "frozen", "et_second_number", "copy", "export", "delete", "print", "lab", "lab_blocks",
         "lab_confirm", "lab_hitno", "ihc_results", "photos", "slides", "indexing", "photo_assign", "radiology",
-        "nuclear_tab"}),
+        "nuclear_tab", "positivity"}),
     LAB: frozenset({"lab_board", "lab_devices", "lab_stainer", "lab_staining", "lab_paper_order", "lab_usage",
-                 "imaging_receive"}),
+                 "imaging_receive", "rfzo_sheet"}),
     STORAGE: frozenset(),
     STRONG: frozenset(),
     SCANNER: frozenset({"scanner_board", "slides", "indexing", "lab_hitno"}),   # Hitno part B: pathologists mark cards
@@ -91,6 +91,11 @@ ROLE_OPTIONS: dict[str, frozenset[str]] = {
     NUCLEAR: frozenset({"nuclear", "nm_print", "nm_order", "nm_cytology"}),
 }
 NOWHERE: frozenset[str] = frozenset()      # options no workplace role offers (only a PC without a role)
+# L5 Neusaglašenosti (nonconformance.py): recorded where the laboratory works – the board, the grossing table, the
+# reception of outside material
+for _role, _more in ((GROSSING, {"nonconformance"}), (MAKROSKOP, {"nonconformance"}),
+                     (LAB, {"nonconformance"}), (EXTERNAL, {"nonconformance"})):
+    ROLE_OPTIONS[_role] = ROLE_OPTIONS[_role] | _more
 
 # Which levels have any work on a PC of the role (sign-in refuses the others, with the reason)
 _WORKS_HERE = {
