@@ -58,6 +58,10 @@ _TRIGGERS = (
     ("sop_procedures", SOP, ("INSERT",)), ("sop_versions", SOP, ("INSERT", "UPDATE")),   # sop.py
     ("sop_signs", SOP, ("INSERT",)),
     ("lab_run_controls", IHC, ("INSERT", "UPDATE", "DELETE")),        # 3a: the pathologist's control warnings
+    ("photo_drawings", PHOTOS, ("INSERT", "UPDATE", "DELETE")),       # P13: drawings on photos (photo_draw.py)
+    ("chem_items", LAB, ("INSERT", "UPDATE", "DELETE")),              # L13: chemicals register (chemicals.py)
+    ("chem_sds", LAB, ("INSERT", "DELETE")),
+    ("chem_moves", LAB, ("INSERT",)),
     ("prior_checks", CASES, ("INSERT", "UPDATE", "DELETE")),          # P12: raniji_nalazi.py
     ("eqa_schemes", LAB, ("INSERT", "UPDATE", "DELETE")),             # L9: EQA register (eqa.py)
     ("eqa_rounds", LAB, ("INSERT", "UPDATE", "DELETE")),
