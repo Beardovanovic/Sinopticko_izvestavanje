@@ -1,2 +1,3 @@
 *.bat text eol=crlf
 tools/portable/PROCITAJ.txt text eol=crlf
+tools/exe/*.isl -text
