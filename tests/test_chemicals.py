@@ -307,12 +307,6 @@ def ui(qapp, monkeypatch):
     return said, reply
 
 
-@pytest.fixture
-def no_nc(monkeypatch):
-    """The build without the non-conformance log (main today)."""
-    monkeypatch.setitem(sys.modules, "sinoptik.ui.nonconformance", None)
-
-
 def test_board_action_and_its_quiet_counter(lab, ui):
     from sinoptik.ui import chemicals as CU
     from sinoptik.ui.lab_window import LabWindow
@@ -329,7 +323,7 @@ def test_board_action_and_its_quiet_counter(lab, ui):
         w.close()
 
 
-def test_register_tabs_and_booking(lab, ui, no_nc):
+def test_register_tabs_and_booking(lab, ui):
     from sinoptik.ui import chemicals as CU
     said, reply = ui
     db, u = lab
@@ -337,7 +331,7 @@ def test_register_tabs_and_booking(lab, ui, no_nc):
     C.book(db.conn, u["imu"], xid, "prijem", qty=5, lot="L-9", expiry=_day(5))
     d = CU.ChemDialog(db, u["admin"])
     assert d.reg.rowCount() == 1 and d.b_new.isVisibleTo(d) and d.b_settings.isVisibleTo(d)
-    assert not d.b_incident.isVisibleTo(d)                                      # no non-conformance log
+    assert d.b_incident.isVisibleTo(d)                                          # the non-conformance log is here
     assert d.warn_line.text().startswith("Za proveru: uskoro ističe: 1; bez bezbednosnog lista: 1; iznad")
     assert "iznad najveće količine" in d.reg.item(0, 8).text() and d.reg.item(0, 4).text() == "5 L"
     d.f_all.setChecked(True)
@@ -375,7 +369,7 @@ def test_register_tabs_and_booking(lab, ui, no_nc):
     t.close()
 
 
-def test_item_window_saves_codes_and_sds(lab, ui, no_nc, tmp_path):
+def test_item_window_saves_codes_and_sds(lab, ui, tmp_path):
     from PySide6.QtCore import Qt
     from PySide6.QtWidgets import QDialog
     from sinoptik.ui import chemicals as CU
@@ -458,7 +452,7 @@ def test_spill_with_the_real_non_conformance_log(lab, ui):
     d.incident()                                      # the entry window opens (and is closed unsaved here)
 
 
-def test_settings_window(lab, ui, no_nc):
+def test_settings_window(lab, ui):
     from PySide6.QtCore import Qt
     from sinoptik.ui import chemicals as CU
     db, u = lab
