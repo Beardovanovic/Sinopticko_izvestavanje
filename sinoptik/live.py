@@ -57,6 +57,7 @@ _TRIGGERS = (
     ("et_agreement", CASES, ("INSERT", "UPDATE", "DELETE")),          # 1b: et_agreement.py
     ("sop_procedures", SOP, ("INSERT",)), ("sop_versions", SOP, ("INSERT", "UPDATE")),   # sop.py
     ("sop_signs", SOP, ("INSERT",)),
+    ("cyto_histo", CASES, ("INSERT", "UPDATE", "DELETE")),            # cyto_histo.py: cytology vs histology
     ("lab_run_controls", IHC, ("INSERT", "UPDATE", "DELETE")),        # 3a: the pathologist's control warnings
     ("photo_drawings", PHOTOS, ("INSERT", "UPDATE", "DELETE")),       # P13: drawings on photos (photo_draw.py)
     ("chem_items", LAB, ("INSERT", "UPDATE", "DELETE")),              # L13: chemicals register (chemicals.py)

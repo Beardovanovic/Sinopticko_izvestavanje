@@ -354,6 +354,8 @@ class CaseDB:
         reagent_rotation.create(self.conn)
         from . import sop                            # „Procedure (SOP)”: versions and read-and-sign (no schema bump)
         sop.create(self.conn)
+        from . import cyto_histo                     # cytology versus histology (no schema bump)
+        cyto_histo.create(self.conn)
         from . import reminders                      # 2: „Podsetnici” and the antibody panels (no schema bump)
         reminders.create(self.conn)
         from . import raniji_nalazi                  # P12: „Provereno” of a disagreement with earlier results

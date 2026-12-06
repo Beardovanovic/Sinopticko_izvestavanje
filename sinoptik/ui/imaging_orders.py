@@ -312,8 +312,8 @@ class OrderDialog(QDialog):
         self.formalin.setVisible(not fna)
         other = (o["answers"].get("o_fixative") or "") not in ("", O.FORMALIN)
         self.rows["o_fixative_other"].setVisible(not fna and other)
-        if fna and self.rows["o_protocol"].value() == O.PROTOCOL_DEFAULT:
-            self.rows["o_protocol"].set_value(O.PROTOCOL_CYTOLOGY)
+        if fna and self.rows["o_protocol"].value() != O.PROTOCOL_CYTOLOGY:
+            self.rows["o_protocol"].set_value(O.PROTOCOL_CYTOLOGY)       # task B: an FNA only on breast cytology
         elif not fna and self.rows["o_protocol"].value() not in O.protocols_for(o):
             self.rows["o_protocol"].set_value(O.PROTOCOL_DEFAULT)      # B1: no cytology / node template on a breast core
             o = self.collect()

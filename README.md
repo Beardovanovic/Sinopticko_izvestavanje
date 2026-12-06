@@ -529,6 +529,17 @@ U CAP protokolima jajnika/jajovoda/peritoneuma, materice i sarkoma materice dugm
 pitanja o peritonealnoj tečnosti uzima rezultat citološkog nalaza seroznih tečnosti istog pacijenta kao predlog;
 polje se menja tek kada ga patolog prihvati.
 
+Punkcija dojke (FNA) sa uputnice centra za snimanje povezuje se samo sa šablonom **Citologija dojke**; „Otvori
+slučaj po uputnici” odmah bira taj šablon. Slučaj koji je ranije povezan sa drugim šablonom ostaje kako jeste.
+
+**Korelacija citologija – histologija.** Pri potpisu histološkog slučaja BRPIS nudi potpisane citološke nalaze istog
+pacijenta (samo po ID-u pacijenta) i istog organa, potpisane najviše 12 meseci pre otvaranja slučaja (spisak organa:
+`sinoptik/data/cyto_histo.json`; serozne i druge tečnosti se ne uparuju same). Patolog bira Saglasno, Manja razlika,
+Veća razlika ili Nije uporedivo (razlog je obavezan za razlike); ništa nije unapred izabrano. „Kasnije” potpisuje bez
+ocene i par ostaje „Čeka”, a ocenjuje se pri sledećem potpisu ili dugmetom „Oceni korelaciju…” na slučaju. Red sa
+ocenom se vidi na oba slučaja, ne štampa se. Administrator: Podešavanja → „Citologija – histologija…” (spisak i
+Excel).
+
 Nalaz **ne sadrži rizik maligniteta ni MKB-10 šifre** (odluka 2. decembra 2026). Vrednosti postoje u programu i
 administrator može da ih uključi za sve računare (dve zajedničke postavke, podrazumevano isključene:
 `cyto_print_rom` – rizik maligniteta i preporuka, `cyto_suggest_icd10` – sekcija „Šifre (MKB-10)”);

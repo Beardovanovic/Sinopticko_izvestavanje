@@ -8,8 +8,8 @@ nuklearna-medicina/ulazi.md, section 5 (B1), with the coordinator's decisions of
 - a breast tissue biopsy (core, vacuum, surgical) -> only the two CAP breast biopsy protocols;
 - a lymph node core -> the two CAP breast biopsy protocols or a lymph node template (nt_lymph_node,
   heme_lymphoid_bx_res) (Bojan, card 9);
-- a breast FNA -> no restriction yet; it goes to the Yokohama breast cytology template once that template is on main
-  (Bojan, card 10);
+- a breast FNA -> only the Yokohama breast cytology template (cy_breast) (Bojan, card 10; coded once that template
+  reached main in v0.97.0, coordinator 5 Dec 2026, task B);
 - Nuklearna medicina (source 'nm', thyroid_orders.py, NM-3) -> only the Bethesda thyroid cytology template (cy_thyroid).
 
 One order answers one case; one case (also a range case) may answer several orders: its protocol must then be allowed
@@ -47,6 +47,7 @@ SOURCES = {IMG: "Centar za imidžing dijagnostiku", NM: "Nuklearna medicina"}
 BREAST_BX = frozenset({"breast_invasive_bx", "breast_dcis_bx"})
 LYMPH_NODE = frozenset({"nt_lymph_node", "heme_lymphoid_bx_res"})
 THYROID_CYTOLOGY = frozenset({"cy_thyroid"})
+BREAST_CYTOLOGY = frozenset({"cy_breast"})
 # imaging_orders.PROCEDURES (kept as text there): what each kind of biopsy may be reported on
 LN_CORE = "Biopsija limfnog čvora (core)"
 FNA = "Aspiracija tankom iglom (citologija)"
@@ -55,6 +56,7 @@ WHAT_ALLOWED = {
     BREAST_BX: "samo CAP protokoli biopsije dojke (invazivni karcinom ili DCIS)",
     BREAST_BX | LYMPH_NODE: "CAP protokoli biopsije dojke ili obrazac limfnog čvora",
     THYROID_CYTOLOGY: "samo Betezda citologija štitaste žlezde",
+    BREAST_CYTOLOGY: "samo citologija dojke (Jokohama sistem)",
 }
 
 SCHEMA = """
@@ -111,15 +113,14 @@ def _order(conn, source: str, order_id: int) -> dict | None:
 
 
 def allowed_for_order(source: str, order: dict | None) -> frozenset | None:
-    """The protocol ids a case answering this order may have; None = no restriction (a breast FNA until the breast
-    cytology template is on main)."""
+    """The protocol ids a case answering this order may have; None = no restriction (an order of another source)."""
     if source == NM:
         return THYROID_CYTOLOGY
     if source != IMG or order is None:
         return None
     proc = (order.get("answers") or {}).get("o_procedure")
     if proc == FNA:
-        return None
+        return BREAST_CYTOLOGY
     if proc == LN_CORE:
         return BREAST_BX | LYMPH_NODE
     return BREAST_BX
@@ -162,6 +163,20 @@ def links_of_case(conn, case_id: int | None, case_number: str | None = None) -> 
     return rows
 
 
+def _fna_before_rule(conn, link: dict, case_id: int | None) -> bool:
+    """Task B (coordinator, 5 Dec 2026): an existing case is never blocked by the breast cytology rule. A breast FNA
+    linked before the rule to a case saved with another protocol keeps that case as it was (save, sign, reopen as
+    before, no warning). Every link made from now on already needs cy_breast (check_link), and a link that still waits
+    for its number makes the first save cy_breast, so the rule holds for them."""
+    if link["source"] != IMG or link["order"] is None or allowed_for_order(IMG, link["order"]) != BREAST_CYTOLOGY:
+        return False
+    cid = link.get("case_id") if link.get("case_id") is not None else case_id
+    if cid is None:
+        return False
+    row = conn.execute("SELECT protocol_id FROM cases WHERE id=?", (cid,)).fetchone()
+    return row is not None and row[0] not in BREAST_CYTOLOGY
+
+
 def allowed_for_case(conn, case_id: int | None, case_number: str | None = None) -> tuple[frozenset | None, list]:
     """(the protocols the case may have – every linked order must allow them – or None for no restriction, the
     links that restrict it)."""
@@ -169,6 +184,8 @@ def allowed_for_case(conn, case_id: int | None, case_number: str | None = None) 
     limiting = []
     for r in links_of_case(conn, case_id, case_number):
         if r["order"] is not None and r["order"].get("status") == "cancelled":
+            continue
+        if _fna_before_rule(conn, r, case_id):
             continue
         a = allowed_for_order(r["source"], r["order"])
         if a is None:
@@ -321,19 +338,23 @@ SUGGESTED = {
     "Dojka – invazivni karcinom (biopsija)": "breast_invasive_bx",
     "Dojka – DCIS (biopsija)": "breast_dcis_bx",
     "Limfni čvor (netumorski obrazac)": "nt_lymph_node",
+    "Citologija (bez CAP protokola)": "cy_breast",          # imaging_orders.PROTOCOL_CYTOLOGY, chosen with an FNA
 }
 
 
 def suggested_protocol(order: dict | None) -> str | None:
     """„Otvori slučaj po uputnici”: the protocol a new case starts with (the pathologist may change it within what
-    the order allows). A breast tissue biopsy without a suggestion starts as an invasive carcinoma biopsy."""
+    the order allows). A breast tissue biopsy without a suggestion starts as an invasive carcinoma biopsy, a breast
+    FNA always as the breast cytology template."""
     if order is None:
         return None
     pid = SUGGESTED.get((order.get("answers") or {}).get("o_protocol") or "")
     allowed = allowed_for_order(IMG, order)
     if allowed is None:
         return pid
-    return pid if pid in allowed else "breast_invasive_bx"
+    if pid in allowed:
+        return pid
+    return "cy_breast" if allowed == BREAST_CYTOLOGY else "breast_invasive_bx"
 
 
 def keep_released(conn, case_id: int, user=None, reason: str = "") -> None:

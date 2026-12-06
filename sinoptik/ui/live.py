@@ -308,6 +308,8 @@ def on_changed(win, areas: set[str]) -> None:
                     win.update_preview()
                 from . import et_agreement as et_ui    # 1b: the agreement judged on another PC
                 et_ui.refresh(win)
+                from . import cyto_histo as ch_ui      # the correlation judged on another PC
+                ch_ui.refresh(win)
                 from . import worklists as wl_ui       # „Na čekanju” set or released on another PC
                 wl_ui.refresh_case(win)
         if areas & {live.LAB, live.IHC} and getattr(win, "lab_panel", None) is not None:

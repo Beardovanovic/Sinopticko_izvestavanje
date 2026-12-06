@@ -50,6 +50,7 @@ from . import update_ui
 from .. import communications as comm
 from . import communications as comm_ui
 from . import worklists as wl_ui
+from . import cyto_histo as ch_ui
 from . import et_agreement as et_ui
 from . import reminders as rem_ui
 from . import spell as spell_ui
@@ -308,6 +309,7 @@ class MainWindow(QMainWindow):
         smenu.addAction("Saopštenja nalaza…", lambda: comm_ui.show_admin(self))   # who was told a result (Excel)
         smenu.addAction(wl_ui.SETTINGS_ACTION, lambda: wl_ui.show_reasons(self))  # reasons of „Na čekanju”
         smenu.addAction("Ex tempore – saglasnost…", lambda: et_ui.show_admin(self))   # 1b: counts, Excel
+        smenu.addAction("Citologija – histologija…", lambda: ch_ui.show_admin(self))   # correlation, Excel
         smenu.addAction("Podsetnici…", lambda: rem_ui.show_admin(self))   # 2: rules on/off, antibody panels
         smenu.addAction(spell_ui.ADMIN_ACTION, lambda: spell_ui.show_admin(self))   # P16: department's word list
         smenu.addAction("Raniji nalazi – provereno…", lambda: prior_ui.show_admin(self))   # P12: Excel, rules
@@ -505,6 +507,7 @@ class MainWindow(QMainWindow):
         meta.addRow("", self.l_links)
         et_ui.build(self, row1, meta)                  # 1b: „Bez daljeg materijala”, the line of the agreement
         tv_ui.build(self, meta)                        # P14: „Šablon je izmenjen od početka rada (…)”
+        ch_ui.build(self, meta)                        # cytology versus histology: the line of the correlation
         meta.addRow("ID pacijenta:", self.f_pid)
         prior_ui.build(self, meta)                     # P12: the patient's earlier signed cases (strip)
         self.f_view = QComboBox()
@@ -1179,6 +1182,7 @@ class MainWindow(QMainWindow):
         wl_ui.refresh_case(self)                   # „Na čekanju”: badge and action of the case
         et_ui.refresh(self)                        # 1b: ex tempore versus the final diagnosis
         tv_ui.refresh(self)                        # P14: the template changed since the case was started
+        ch_ui.refresh(self)                        # cytology versus histology
 
     def _update_title(self):
         name = self.f_case.text().strip() or "novi slučaj"
@@ -1707,6 +1711,8 @@ class MainWindow(QMainWindow):
             return                                   # P12: disagreements with earlier results, never blocking
         if (self.user is None or self.can("finalize")) and not amend_ui.sign_check(self):
             return                                   # P4: the kind of change of an amended report, a required choice
+        if (self.user is None or self.can("finalize")) and not ch_ui.sign_check(self):
+            return                                   # cytology versus histology: „Kasnije” never blocks
         if self.user is not None:
             if not self.can("finalize"):
                 QMessageBox.information(self, "Finalizacija", "Izveštaj finalizuje (potpisuje) patolog.")
@@ -1726,6 +1732,7 @@ class MainWindow(QMainWindow):
             et_ui.after_signed(self)                 # 1b: the agreement judged before the signature
             prior_ui.after_signed(self)              # P12: „Provereno” marks of a case saved by the signature
             amend_ui.after_signed(self)              # P4: the kind of change chosen before the signature
+            ch_ui.after_signed(self)                 # cytology versus histology, judged before the signature
             comm_ui.after_signed(self, was_frozen)   # ex tempore: offer the record of who was told
 
     def apply_suggestions(self):

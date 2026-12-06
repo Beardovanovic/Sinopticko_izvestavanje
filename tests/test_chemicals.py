@@ -307,18 +307,11 @@ def ui(qapp, monkeypatch):
     return said, reply
 
 
-@pytest.fixture
-def no_nc(monkeypatch):
-    """The build without the non-conformance log (the log is on main since v0.105.0, so hide it fully)."""
-    import sinoptik.ui as ui_pkg
-    monkeypatch.setitem(sys.modules, "sinoptik.ui.nonconformance", None)
-    monkeypatch.delattr(ui_pkg, "nonconformance", raising=False)      # an earlier test may have imported it
-
-
 def test_board_action_and_its_quiet_counter(lab, ui):          # the board needs the log (main since v0.105.0)
     from sinoptik.ui import chemicals as CU
     from sinoptik.ui.lab_window import LabWindow
     db, u = lab
+    assert CU.nc_open_entry() is not None          # the non-conformance log is in every build since v0.105.0
     w = LabWindow(db, u["imu"], standalone=False)
     try:
         assert w.a_chem.isVisible() and w.a_chem.text() == "Hemikalije…" and w.chem_timer.isActive()
@@ -331,7 +324,7 @@ def test_board_action_and_its_quiet_counter(lab, ui):          # the board needs
         w.close()
 
 
-def test_register_tabs_and_booking(lab, ui, no_nc):
+def test_register_tabs_and_booking(lab, ui):
     from sinoptik.ui import chemicals as CU
     said, reply = ui
     db, u = lab
@@ -339,7 +332,7 @@ def test_register_tabs_and_booking(lab, ui, no_nc):
     C.book(db.conn, u["imu"], xid, "prijem", qty=5, lot="L-9", expiry=_day(5))
     d = CU.ChemDialog(db, u["admin"])
     assert d.reg.rowCount() == 1 and d.b_new.isVisibleTo(d) and d.b_settings.isVisibleTo(d)
-    assert not d.b_incident.isVisibleTo(d)                                      # no non-conformance log
+    assert d.b_incident.isVisibleTo(d)                     # the non-conformance log is present (since v0.105.0)
     assert d.warn_line.text().startswith("Za proveru: uskoro ističe: 1; bez bezbednosnog lista: 1; iznad")
     assert "iznad najveće količine" in d.reg.item(0, 8).text() and d.reg.item(0, 4).text() == "5 L"
     d.f_all.setChecked(True)
@@ -377,7 +370,7 @@ def test_register_tabs_and_booking(lab, ui, no_nc):
     t.close()
 
 
-def test_item_window_saves_codes_and_sds(lab, ui, no_nc, tmp_path):
+def test_item_window_saves_codes_and_sds(lab, ui, tmp_path):
     from PySide6.QtCore import Qt
     from PySide6.QtWidgets import QDialog
     from sinoptik.ui import chemicals as CU
@@ -448,7 +441,7 @@ def test_spill_button_only_when_the_module_is_present(lab, ui, monkeypatch):
     assert calls == [{"place": "other", "description": C.nc_description(C.item(db.conn, xid)), "source": "chem"}]
 
 
-def test_settings_window(lab, ui, no_nc):
+def test_settings_window(lab, ui):
     from PySide6.QtCore import Qt
     from sinoptik.ui import chemicals as CU
     db, u = lab

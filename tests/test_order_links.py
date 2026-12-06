@@ -2,7 +2,7 @@
 answers on the cards the same evening): an order of the Centar za imidžing dijagnostiku is linked to the pathology case
 that answers it – at the laboratory's reception or from the reporting window – and the case may then have only the
 protocols the order allows. A breast tissue biopsy: the two CAP breast biopsy protocols; a lymph node core: those or a
-lymph node template; a breast FNA: no restriction until the breast cytology template is on main."""
+lymph node template; a breast FNA: only the breast cytology template cy_breast (task B, 5 Dec 2026)."""
 import os
 from pathlib import Path
 
@@ -64,13 +64,13 @@ def test_allowed_protocols_per_kind_of_biopsy(db):
     assert L.allowed_for_order(L.IMG, core) == {"breast_invasive_bx", "breast_dcis_bx"}
     assert L.allowed_for_order(L.IMG, node) == {"breast_invasive_bx", "breast_dcis_bx", "nt_lymph_node",
                                                 "heme_lymphoid_bx_res"}
-    assert L.allowed_for_order(L.IMG, fna) is None                    # until the breast cytology template (C5)
+    assert L.allowed_for_order(L.IMG, fna) == {"cy_breast"}          # task B: breast cytology only
     assert L.allowed_for_order(L.NM, {}) == {"cy_thyroid"}
     assert L.LN_CORE == O.PROCEDURES[2] and L.FNA == O.FNA
 
 
 def test_every_allowed_protocol_exists(protocols):
-    for pid in L.BREAST_BX | L.LYMPH_NODE:
+    for pid in L.BREAST_BX | L.LYMPH_NODE | L.BREAST_CYTOLOGY | L.THYROID_CYTOLOGY:
         assert pid in protocols, pid
 
 
@@ -85,7 +85,9 @@ def test_order_suggestion_must_fit_the_kind_of_biopsy(db):
     assert "o_protocol" in {k for k, _t in O.order_missing(core)}
     node["answers"]["o_protocol"] = O.PROTOCOL_LN
     assert s.save(node, u["rad"])["answers"]["o_protocol"] == O.PROTOCOL_LN
-    assert O.protocols_for(fna) == tuple(O.PROTOCOLS)
+    assert O.protocols_for(fna) == (O.PROTOCOL_CYTOLOGY,)
+    fna["answers"]["o_protocol"] = O.PROTOCOLS[3]                    # an FNA cannot ask for a CAP biopsy protocol
+    assert "o_protocol" in {k for k, _t in O.order_missing(fna)}
 
 
 # ---------------------------------------------------------------- linking
@@ -149,29 +151,52 @@ def test_a_case_with_several_orders_takes_only_what_all_allow(db, protocols):
         L.link(db.conn, L.IMG, core["id"], "12000/26", u["pat"])          # a breast core needs a CAP breast protocol
     _case(db, protocols, "12000/26", protocol="breast_invasive_bx", user=u["pat"], case_id=cid)
     L.link(db.conn, L.IMG, core["id"], "12000/26", u["pat"])
-    L.link(db.conn, L.IMG, fna["id"], "12000/26", u["pat"])                # no restriction of its own
+    with pytest.raises(L.LinkError, match="nijedan zajednički protokol"):
+        L.link(db.conn, L.IMG, fna["id"], "12000/26", u["pat"])            # an FNA: breast cytology, never a CAP bx
     allowed, lim = L.allowed_for_case(db.conn, cid, "12000/26")
     assert allowed == L.BREAST_BX and {r["label"] for r in lim} == {core["number"], node["number"]}
-    assert len(L.links_of_case(db.conn, cid, "12000/26")) == 3
+    assert len(L.links_of_case(db.conn, cid, "12000/26")) == 2
     assert L.link_line(db.conn, cid, "12000/26").startswith("Uputnice ")
     with pytest.raises(AuthError):
         _case(db, protocols, "12000/26", protocol="nt_lymph_node", user=u["pat"], case_id=cid)
 
 
-def test_fna_alone_does_not_restrict_and_cancelled_orders_stop_counting(db, protocols):
+def test_fna_only_on_breast_cytology_and_cancelled_orders_stop_counting(db, protocols):
     u = _users(db)
     s, core, _node, fna = _orders(db, u)
     cid = _case(db, protocols, "13000/26", protocol="stomach", user=u["pat"])
+    with pytest.raises(L.LinkError, match="citologija dojke"):
+        L.link(db.conn, L.IMG, fna["id"], "13000/26", u["pat"])
+    _case(db, protocols, "13000/26", protocol="cy_breast", user=u["pat"], case_id=cid)
     L.link(db.conn, L.IMG, fna["id"], "13000/26", u["pat"])
-    assert L.allowed_for_case(db.conn, cid, "13000/26")[0] is None
-    assert L.link_line(db.conn, cid, "13000/26").endswith("protokol po izboru patologa")
-    _case(db, protocols, "13000/26", protocol="colon_bx" if "colon_bx" in protocols else "stomach", user=u["pat"],
-          case_id=cid)
+    assert L.allowed_for_case(db.conn, cid, "13000/26")[0] == {"cy_breast"}
+    assert L.link_line(db.conn, cid, "13000/26").endswith("samo citologija dojke (Jokohama sistem)")
+    assert "citologija dojke" in L.protocol_error(db.conn, cid, "13000/26", "breast_invasive_bx")
+    with pytest.raises(AuthError):
+        _case(db, protocols, "13000/26", protocol="stomach", user=u["pat"], case_id=cid)
+    _case(db, protocols, "13050/26", protocol="stomach", user=u["pat"])          # a case without links: as before
     L.link(db.conn, L.IMG, core["id"], "13100/26", u["pat"])
     s.cancel(core["id"], u["rad"], "pogrešan nalaz")
     assert L.allowed_for_case(db.conn, None, "13100/26")[0] is None
     with pytest.raises(L.LinkError, match="poništena"):
         L.link(db.conn, L.IMG, core["id"], "13200/26", u["pat"])
+
+
+def test_an_fna_linked_before_the_rule_never_blocks_its_case(db, protocols):
+    """Coordinator, 5 Dec 2026: an existing case is never blocked from saving by the breast cytology rule."""
+    u = _users(db)
+    _s, _core, _node, fna = _orders(db, u)
+    cid = _case(db, protocols, "13500/26", protocol="breast_invasive_bx", user=u["pat"])
+    L.ensure(db.conn)
+    with db.conn:                       # a link as v0.97.0 made it: an FNA had no restriction then
+        db.conn.execute("INSERT INTO order_cases (source, order_id, case_number, case_id, linked_by, linked_at) "
+                        "VALUES (?,?,?,?,?,?)", (L.IMG, fna["id"], "13500/26", cid, "pat", "2026-12-04T10:00:00"))
+    assert L.allowed_for_case(db.conn, cid, "13500/26") == (None, [])
+    assert L.protocol_error(db.conn, cid, "13500/26", "breast_dcis_bx") is None
+    assert L.link_line(db.conn, cid, "13500/26").endswith("protokol po izboru patologa")
+    _case(db, protocols, "13500/26", protocol="breast_invasive_bx", user=u["pat"], case_id=cid)    # saves as before
+    _case(db, protocols, "13500/26", protocol="breast_dcis_bx", user=u["pat"], case_id=cid)
+    assert len(L.links_of_case(db.conn, cid, "13500/26")) == 1                                      # the link stays
 
 
 def test_one_order_one_case_and_only_the_admin_unlinks(db, protocols):
