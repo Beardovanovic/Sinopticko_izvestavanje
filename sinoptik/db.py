@@ -350,6 +350,8 @@ class CaseDB:
         et_agreement.create(self.conn)
         from . import reagent_rotation               # L8: tissue processor reagent rotation (no schema bump)
         reagent_rotation.create(self.conn)
+        from . import sop                            # „Procedure (SOP)”: versions and read-and-sign (no schema bump)
+        sop.create(self.conn)
         from . import reminders                      # 2: „Podsetnici” and the antibody panels (no schema bump)
         reminders.create(self.conn)
         from . import raniji_nalazi                  # P12: „Provereno” of a disagreement with earlier results
@@ -364,6 +366,10 @@ class CaseDB:
         photo_draw.create(self.conn)
         from . import chemicals                      # L13: register of hazardous chemicals (no schema bump)
         chemicals.create(self.conn)
+        from . import template_versions              # P14: versions of the templates, per case (no schema bump)
+        template_versions.create(self.conn)
+        from . import eqa                            # L9: external quality assessment register (no schema bump)
+        eqa.create(self.conn)
         from . import worklists                      # „Radne liste” and „Na čekanju” (no schema bump)
         worklists.create(self.conn)
         from . import phrases                        # Biblioteka fraza: own and shared phrases (no schema bump)
@@ -561,6 +567,8 @@ class CaseDB:
             if status == "final":                  # whoever signs is the pathologist of the case
                 self.conn.execute("UPDATE cases SET finalized_by=?, assigned_to=COALESCE(?, assigned_to) WHERE id=?",
                                   (uname, uname, case_id))
+            from . import template_versions          # P14: the template version started / signed with
+            template_versions.record(self.conn, case_id, protocol, status, now)
             if protocol.id not in self.protocols:
                 self.protocols[protocol.id] = protocol
             self._index_case(case_id, protocol.id, answers, {**data, "report_text": report_text})

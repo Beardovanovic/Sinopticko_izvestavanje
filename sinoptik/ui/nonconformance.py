@@ -447,8 +447,12 @@ class ListDialog(_Plain):
         self.status = QComboBox()
         for text, key in (("Svi statusi", None), ("Otvoreno", "open"), ("Zatvoreno", "closed")):
             self.status.addItem(text, key)
+        self.source = QComboBox()
+        self.source.addItem("Svi izvori", None)
+        for key, text in N.SOURCES.items():
+            self.source.addItem(text, key)
         for label, w in (("Od:", self.date_from), ("Do:", self.date_to), ("Vrsta:", self.kind),
-                         ("Mesto:", self.place), ("Status:", self.status)):
+                         ("Mesto:", self.place), ("Status:", self.status), ("Izvor:", self.source)):
             filters.addWidget(QLabel(label))
             filters.addWidget(w)
         filters.addStretch(1)
@@ -520,7 +524,7 @@ class ListDialog(_Plain):
         lay.addLayout(row)
         self.recs: list[dict] = []
         self._fill_kinds()
-        for w in (self.kind, self.place, self.status, self.month_kind):
+        for w in (self.kind, self.place, self.status, self.source, self.month_kind):
             w.currentIndexChanged.connect(lambda _i: self.refresh())
         for w in (self.date_from, self.date_to):
             w.dateChanged.connect(lambda _d: self.refresh())
@@ -572,7 +576,7 @@ class ListDialog(_Plain):
         cur = self.selected()
         try:
             self.recs = N.query(self.db.conn, self.user, first, last, self.kind.currentData(),
-                                self.place.currentData(), self.status.currentData())
+                                self.place.currentData(), self.status.currentData(), self.source.currentData())
         except storage.Errors:
             self.summary.setText("Baza trenutno nije dostupna – pokušajte ponovo.")
             return
