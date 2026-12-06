@@ -3,7 +3,7 @@
 Formalin, xylene, alcohols, acids, stains: what the laboratory keeps, how dangerous it is, where it stands, whether
 its safety data sheet (bezbednosni list, BL) is there and current, how much came in and went out, and how much was
 handed over as hazardous waste. This register is about hazard, the safety data sheet and waste; the quantities of
-consumables in general are another register („Zalihe…”, draft PR 112), and nothing here depends on it.
+consumables in general are another register („Zalihe…”, supplies.py), and nothing here depends on it.
 
     chem_items     a chemical: name, CAS number, signal word, GHS pictograms and H / P statements (codes from the
                    fixed list in data/hemikalije.json), storage place and conditions, the largest quantity kept and
@@ -61,7 +61,7 @@ MIN_SDS_YEARS, MAX_SDS_YEARS = 1, 10
 MANAGERS_KEY = "chem_managers"       # settings: usernames (one per line) who edit the register besides the Admin
 SEEDED_KEY = "chem_seeded"           # settings: "1" once the starter list was inserted (never again)
 PERMISSION = "chem_manage"
-NC_PLACE = "other"                   # nonconformance.PLACES (draft PR 106): a spill is not a bench's work
+NC_PLACE = "other"                   # nonconformance.PLACES: a spill is not a bench's work
 NC_SOURCE = "chem"
 
 MAX_SHORT = 120

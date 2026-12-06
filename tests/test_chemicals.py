@@ -313,7 +313,7 @@ def no_nc(monkeypatch):
     monkeypatch.setitem(sys.modules, "sinoptik.ui.nonconformance", None)
 
 
-def test_board_action_and_its_quiet_counter(lab, ui, no_nc):
+def test_board_action_and_its_quiet_counter(lab, ui):
     from sinoptik.ui import chemicals as CU
     from sinoptik.ui.lab_window import LabWindow
     db, u = lab
@@ -444,6 +444,18 @@ def test_spill_button_only_when_the_module_is_present(lab, ui, monkeypatch):
     d.reg.selectRow(0)
     d.incident()
     assert calls == [{"place": "other", "description": C.nc_description(C.item(db.conn, xid)), "source": "chem"}]
+
+
+def test_spill_with_the_real_non_conformance_log(lab, ui):
+    from sinoptik import nonconformance as N
+    from sinoptik.ui import chemicals as CU
+    db, u = lab
+    assert CU.nc_open_entry() is not None and N.SOURCES[C.NC_SOURCE] == "Hemikalije" and C.NC_PLACE in N.PLACES
+    _xylene(db, u)
+    d = CU.ChemDialog(db, u["imu"])
+    assert d.b_incident.isVisibleTo(d)
+    d.reg.selectRow(0)
+    d.incident()                                      # the entry window opens (and is closed unsaved here)
 
 
 def test_settings_window(lab, ui, no_nc):

@@ -36,7 +36,7 @@ PLACES_SHARED = ("gross", "intake", "external", "other")     # seen by every lab
 STATUS = {"open": "otvoreno", "closed": "zatvoreno"}
 SOURCES = {"general": "Laboratorija", "card": "kartica na tabli", "impossible": "„Nije moguće” na kartici",
            "run_control": "kontrola bojenja", "gross": "Makroskopija", "external": "Spoljašnji materijal",
-           "eqa": "EQA"}
+           "eqa": "EQA", "chem": "Hemikalije"}
 # the kinds the list starts with: (name, reason required)
 SEED_KINDS = (
     ("Ponovno sečenje", True),

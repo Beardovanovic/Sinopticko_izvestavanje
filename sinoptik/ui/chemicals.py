@@ -6,7 +6,7 @@
 - The register (ChemDialog), in tabs: „Registar” (the chemicals and what each needs), „Količine po mestu”,
   „Rok trajanja” (lots), „Bezbednosni listovi”, „Otpad” (a period, with its own Excel export) and „Kretanja” (every
   movement, with „Poništi unos…”). Buttons for the selected chemical: „Prijem…”, „Otvoreno…”, „Utrošeno…”,
-  „Predato kao otpad…” and – only when the non-conformance log (ui/nonconformance.py, draft PR 106) is part of this
+  „Predato kao otpad…” and – only when the non-conformance log (ui/nonconformance.py) is part of this
   build – „Prosipanje / izlaganje…”, which opens a prefilled non-conformance entry.
 - A chemical (ItemDialog): data, GHS pictograms and H / P statements from the fixed list, safety data sheets (PDF in
   the database, with the issue date), its movements and the history of changes. Read only for whoever does not edit
@@ -49,7 +49,7 @@ def guarded(parent, title: str, fn, *args, **kw) -> tuple[bool, object]:
 def nc_open_entry():
     """ui.nonconformance.open_entry when the non-conformance log is part of this build, else None."""
     try:
-        from . import nonconformance as nc_ui  # noqa: PLC0415 - optional module (draft PR 106)
+        from . import nonconformance as nc_ui  # noqa: PLC0415 - guarded: the button needs it
     except ImportError:
         return None
     fn = getattr(nc_ui, "open_entry", None)
