@@ -238,6 +238,7 @@ def relocate(db, dst: Path, dst_key: bytes | None, progress=None) -> MoveResult:
                 progress(f"Kopira se {s.name}…")
             _carry_tree(s, d, created, progress)
         conn.close()
+        left_before = set(src.parent.glob(f"{src.stem}_premestena_*.db"))
         if progress:
             progress("Baza se kopira i proverava…")
         if in_place:
@@ -263,7 +264,8 @@ def relocate(db, dst: Path, dst_key: bytes | None, progress=None) -> MoveResult:
     # the database is in its new place: the staged audio takes the final names (old keys stay readable meanwhile)
     for staged, final in pairs:
         os.replace(staged, final)
-    old_copy = max(src.parent.glob(f"{src.stem}_premestena_*.db"), key=lambda p: p.name, default=None)
+    new_left = set(src.parent.glob(f"{src.stem}_premestena_*.db")) - left_before
+    old_copy = max(new_left, key=lambda p: p.stat().st_mtime_ns, default=None)    # the one this move left
     until = _now() + timedelta(days=MOVED_KEEP_DAYS)
     folders = [str(s) for s, _ in carry]
     if not same_folder and not audio_set and src_audio.is_dir():

@@ -168,12 +168,23 @@ def test_moving_an_encrypted_database_to_a_plain_one_keeps_the_audio(tmp_path, p
     key = storage.new_key()
     db = CaseDB(tmp_path / "pc" / "sinoptik.db", protocols)
     _admin(db)
-    serverdb.relocate(db, db.path, key)
+    first = serverdb.relocate(db, db.path, key)
     enc = CaseDB(db.path, protocols, key=key)
     clip_id = _clip(enc)
-    serverdb.relocate(enc, tmp_path / "plain" / "sinoptik.db", None)
+    second = serverdb.relocate(enc, tmp_path / "plain" / "sinoptik.db", None)
     plain = CaseDB(tmp_path / "plain" / "sinoptik.db", protocols)
     assert len(L.load_audio(plain, L.clip(plain.conn, clip_id))) > 0
+    # two moves from the same folder (often in the same minute): each leaves its own copy, none replaced
+    assert first.old_copy and second.old_copy and first.old_copy != second.old_copy
+    assert storage.is_plain_sqlite(first.old_copy) and not storage.is_plain_sqlite(second.old_copy)
+
+
+def test_the_name_for_a_moved_original_never_takes_an_existing_file(tmp_path):
+    old = tmp_path / "sinoptik.db"
+    taken = storage.moved_name(old)
+    taken.write_bytes(b"1")
+    nxt = storage.moved_name(old)
+    assert nxt != taken and nxt.name.startswith(taken.stem) and nxt.name.endswith("_2.db")
 
 
 def test_move_refuses_an_existing_target_before_copying_anything(tmp_path, protocols):

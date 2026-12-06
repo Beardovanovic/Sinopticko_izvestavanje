@@ -372,8 +372,21 @@ def move_database(src: Path, src_key: bytes | None, dst: Path, dst_key: bytes | 
         s.close()
     os.replace(tmp, dst)
     old = Path(src)
-    old.rename(old.with_name(f"{old.stem}_premestena_{datetime.now():%Y-%m-%d_%H%M}.db"))
+    old.rename(moved_name(old))
     return n
+
+
+def moved_name(old: Path) -> Path:
+    """Free name for the original left behind by a move: *_premestena_<date>_<time>.db, with _2, _3, …
+    when an earlier move from the same folder in the same minute already took it (Windows refuses to
+    rename onto an existing file, and elsewhere it would silently replace that earlier copy)."""
+    old = Path(old)
+    base = f"{old.stem}_premestena_{datetime.now():%Y-%m-%d_%H%M}"
+    cand, i = old.with_name(base + ".db"), 1
+    while cand.exists():
+        i += 1
+        cand = old.with_name(f"{base}_{i}.db")
+    return cand
 
 
 def disk_free_mb(path: Path) -> int:
