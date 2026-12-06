@@ -52,6 +52,7 @@ from . import communications as comm_ui
 from . import worklists as wl_ui
 from . import et_agreement as et_ui
 from . import reminders as rem_ui
+from . import spell as spell_ui
 from . import raniji_nalazi as prior_ui
 from . import template_versions as tv_ui
 from . import amendments as amend_ui
@@ -307,6 +308,7 @@ class MainWindow(QMainWindow):
         smenu.addAction(wl_ui.SETTINGS_ACTION, lambda: wl_ui.show_reasons(self))  # reasons of „Na čekanju”
         smenu.addAction("Ex tempore – saglasnost…", lambda: et_ui.show_admin(self))   # 1b: counts, Excel
         smenu.addAction("Podsetnici…", lambda: rem_ui.show_admin(self))   # 2: rules on/off, antibody panels
+        smenu.addAction(spell_ui.ADMIN_ACTION, lambda: spell_ui.show_admin(self))   # P16: department's word list
         smenu.addAction("Raniji nalazi – provereno…", lambda: prior_ui.show_admin(self))   # P12: Excel, rules
         smenu.addAction("Verzije šablona…", lambda: tv_ui.show_admin(self))   # P14: versions, diff, Excel
         smenu.addAction("Izmenjeni izveštaji…", lambda: amend_ui.show_admin(self))   # P4: counts per kind, Excel
@@ -342,6 +344,9 @@ class MainWindow(QMainWindow):
             umenu.addAction("Promeni lozinku…", self.change_password)
             umenu.addAction("Zaključaj (Ctrl+L)", self.lock, QKeySequence("Ctrl+L"))
             self.theme_menu = theme.add_menu(umenu, lambda: self.user)     # v0.55: Svetla / Tamna / Kao sistem
+            spell_ui.install(self, umenu)                                  # P16: „Provera pravopisa” (per user)
+            from . import pedal as pedal_ui                                # P13: „Nožna pedala…” (dictation)
+            pedal_ui.add_menu(umenu, self)
             umenu.addSeparator()         # the version used to be visible only in the diagnostics (now administrator only)
             umenu.addAction(f"BRPIS {__version__} – Patološki informacioni sistem").setEnabled(False)
             ubtn = QToolButton(text=f"{self.user.display} · {self.user.role_label} ▾")
@@ -561,6 +566,7 @@ class MainWindow(QMainWindow):
         self.f_frozen_text.setMinimumHeight(110)
         self._loading_frozen = False
         self.f_frozen_text.textChanged.connect(self._frozen_text_changed)
+        spell_ui.attach(self.f_frozen_text)                          # P16: offline spell check
         fl.addWidget(self.f_frozen_text)
         self.frozen_box.hide()
         cl.addWidget(self.frozen_box)

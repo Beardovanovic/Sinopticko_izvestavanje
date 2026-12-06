@@ -229,6 +229,11 @@ def test_grossing_puts_the_cursor_on_the_cassette_line(win, qapp):
     w.show()
     QTest.qWaitForWindowExposed(w)
     box.edit.setPlainText("1 – rub\n2 – tumor\n3 – limfni čvorovi")
+    # the typing's own preview refresh (150 ms timer) is done now, as it is long before a real scan: left
+    # pending, it overwrites the scan's status line whenever the events below take longer than 150 ms (e.g. the
+    # spell check dictionaries start loading when the cursor enters the field)
+    w._preview_timer.stop()
+    w.update_preview()
     w.grossing = True
     U.deliver(w, "1234/26-000002", ask=False)
     qapp.processEvents()
