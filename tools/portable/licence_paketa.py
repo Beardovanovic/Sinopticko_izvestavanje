@@ -34,6 +34,7 @@ class Komponenta:
     files: tuple[str, ...]                      # u tools/portable/licence/
     source: str                                 # odakle su tekstovi
     covers: tuple[str, ...] = field(default=())  # paketi čiju licencu ovaj unos daje (paket je ne nosi)
+    where: str | None = None                    # deo koji nije u Python paketu (npr. rečnici u sinoptik\data)
 
 
 _GPL = ("LGPL-3.0.txt", "GPL-3.0.txt", "GPL-2.0.txt")
@@ -96,6 +97,23 @@ KOMPONENTE = (
                "https://github.com/huggingface/tokenizers/blob/main/LICENSE", covers=("tokenizers",)),
     Komponenta("FlatBuffers", "flatbuffers", "Apache-2.0", ("flatbuffers-LICENSE.txt",),
                "https://github.com/google/flatbuffers/blob/master/LICENSE", covers=("flatbuffers",)),
+    Komponenta("spylls 0.1.7 (čitač Hunspell rečnika; provera pravopisa)", None,
+               "MPL-2.0 (LICENSE u paketu i u repozitorijumu; stara PyPI oznaka „MIT” ne odgovara tekstu licence). "
+               "Fajlovi su neizmenjeni, sa svojim LICENSE", ("MPL-2.0.txt",),
+               "https://github.com/zverok/spylls/blob/master/LICENSE (isto kao LICENSE u "
+               "spylls-0.1.7-py2.py3-none-any.whl sa PyPI-ja)",
+               where="sinoptik\\vendor\\spylls"),
+    Komponenta("Rečnik srpskog jezika, latinica (sr-Latn.aff, sr-Latn.dic; provera pravopisa)", None,
+               "MPL-2.0 (autor Milutin Smiljanić nudi izbor LGPL-3.0+ / MPL-2.0+ / GPL-3.0+; BRPIS ga koristi pod "
+               "MPL-2.0). Fajlovi su neizmenjeni; autorov README je sinoptik\\data\\spell\\README_sr.txt",
+               ("MPL-2.0.txt",), "https://github.com/LibreOffice/dictionaries/tree/master/sr (README.txt; tekst "
+               "MPL-2.0 iz https://github.com/LibreOffice/core/blob/master/COPYING.MPL)",
+               where="sinoptik\\data\\spell (iz LibreOffice dictionaries, sr)"),
+    Komponenta("Rečnik engleskog jezika en_US (en_US.aff, en_US.dic; provera pravopisa)", None,
+               "SCOWL licenca (dozvoljava upotrebu, kopiranje i distribuciju uz napomenu o autorskim pravima). "
+               "Fajlovi su neizmenjeni", ("SCOWL-en_US-README.txt",),
+               "https://github.com/LibreOffice/dictionaries/blob/master/en/README_en_US.txt",
+               where="sinoptik\\data\\spell (iz LibreOffice dictionaries, en)"),
     Komponenta("Python (embeddable, folder python)", None, "PSF-2.0", ("Python-LICENSE.txt",),
                "https://github.com/python/cpython/blob/3.14/LICENSE"),
 )
@@ -188,8 +206,8 @@ def write(out: Path, site: Path, python_version: str, app_version: str) -> list[
              "", "",
              "1. DELOVI UGRAĐENI U PAKETE, ČIJI TEKST LICENCE PAKET NE NOSI", "-" * 72]
     for k in KOMPONENTE:
-        where = f"Python {python_version}" if k.package is None else f"paket {k.package} " \
-            f"{versions.get(norm(k.package), '(nije instaliran)')}"
+        where = k.where or (f"Python {python_version}" if k.package is None else f"paket {k.package} "
+                            f"{versions.get(norm(k.package), '(nije instaliran)')}")
         lines += ["", k.name, f"    u: {where}", f"    licenca: {k.licence}",
                   f"    tekst: {', '.join(k.files)}", f"    izvor teksta: {k.source}"]
     lines += ["", "", "2. TESSERACT (drugo čitanje nalepnica preparata)", "-" * 72, ""]

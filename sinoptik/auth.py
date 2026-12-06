@@ -84,6 +84,7 @@ PERMISSIONS = {
     "lab_paper": {"admin", "technician"},
     # antibody usage, „Potrošnja antitela” (Imunolab technician – lab.user_labs – and the administrator)
     "lab_usage": {"admin", "technician"},
+    "chem_manage": {"admin"},                  # L13: edits the chemicals register (chemicals.py; also named users)
     # „Stope pozitivnosti…” (positivity.py): IHC marker positivity rates of signed cases, no counts per person
     "positivity": {"admin", "pathologist"},
     "eqa_manage": {"admin"},                   # L9: the EQA register (eqa.py; also the users the Admin names)

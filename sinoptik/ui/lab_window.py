@@ -1797,6 +1797,8 @@ class LabWindow(QMainWindow):
                           tip="RFZO šifre po broju slučaja i ID-u pacijenta za unos u BIRPIS, izvoz u Excel i štampa")
         self.a_devices = act("Aparati…", self.show_devices,
                              tip="Spisak aparata laboratorije: stainer aparati i drugi")
+        from . import reagent_rotation as rotation_ui    # L8: „Rotacija reagenasa (n)…”, its counter
+        rotation_ui.install(self, tb, after=self.a_devices)
         from . import eqa as eqa_ui                   # L9: „EQA…” with its quiet counter (ui/eqa.py)
         eqa_ui.install(self, tb)
         self.a_lots = act("Verifikacija lotova…", self.show_lot_checks,
@@ -1825,6 +1827,8 @@ class LabWindow(QMainWindow):
         self.a_cyto = act("Prijem citološkog uzorka…", self.show_cyto_receipt,
                           tip="Citološki uzorci bez uputnice Nuklearne medicine (drugo odeljenje, Centar za imidžing "
                               "dijagnostiku): kartica ide u „Primljeno” na tabli Citologije")
+        from . import chemicals as chem_ui            # L13: „Hemikalije…” with its quiet counter (ui/chemicals.py)
+        chem_ui.install(self, tb)
         from . import temp_log as temp_ui               # L4: „Temperature…” and its badge (ui/temp_log.py)
         temp_ui.install(self, tb)
         self.a_refresh = act("Osveži", lambda: self.reload(force=True), "F5")
@@ -1942,6 +1946,8 @@ class LabWindow(QMainWindow):
         self.a_biopsies.setVisible(ui_visible(user, "imaging_receive"))
         self.a_cyto.setVisible(CB.LAB in labs and (user is None or user.can("lab_work")))
         self.a_nm.setVisible(self.a_cyto.isVisible())        # NM-3: only the cytology bench receives NM smears
+        from . import chemicals as chem_ui            # L13: whoever works here reads the chemicals register
+        chem_ui.update_board(self)
         if user is not None:
             self.user_btn.setText(f"{user.display} · {user.level_label} ▾")
         self.a_gross.setVisible(self.standalone and user is not None and ui_visible(user, "lab_grossing"))
