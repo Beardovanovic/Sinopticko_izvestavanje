@@ -42,6 +42,7 @@ from . import wording as wording_ui
 from . import phrases as phrases_ui
 from . import dictation_learning as dictation_ui
 from . import organ_check as organ_ui
+from . import fragments as fragments_ui
 from . import live as live_ui
 from . import photo_duty
 from .. import workplace
@@ -52,6 +53,9 @@ from . import worklists as wl_ui
 from . import et_agreement as et_ui
 from . import reminders as rem_ui
 from . import raniji_nalazi as prior_ui
+from . import amendments as amend_ui
+from . import nonconformance as nc_ui
+from . import fixation as fix_ui
 
 STATUS_LABEL = {"draft": "nacrt", "final": "finalizovan"}
 
@@ -277,6 +281,7 @@ class MainWindow(QMainWindow):
         self.a_lab_registry = lmenu.addAction("Evidencija laboratorije (Excel)…", self.show_lab_registry)
         self.a_imaging_board = lmenu.addAction("Biopsije iz Centra za imidžing…", self.show_imaging_board)
         self.a_rfzo = lmenu.addAction("RFZO usluge…", self.show_rfzo)              # RFZO 4a: code sheet for BIRPIS
+        self.a_lot_checks = lmenu.addAction("Verifikacija lotova…", self.show_lot_checks)    # L2: confirm
         self.lab_btn = QToolButton(text="Laboratorija")
         self.lab_btn.setToolTip("Narudžbenice za dodatnu obradu materijala i njihovo stanje u laboratoriji.\n"
                                 "Broj u zagradi: predlozi lekara na specijalizaciji koji čekaju vašu potvrdu.")
@@ -302,6 +307,7 @@ class MainWindow(QMainWindow):
         smenu.addAction("Ex tempore – saglasnost…", lambda: et_ui.show_admin(self))   # 1b: counts, Excel
         smenu.addAction("Podsetnici…", lambda: rem_ui.show_admin(self))   # 2: rules on/off, antibody panels
         smenu.addAction("Raniji nalazi – provereno…", lambda: prior_ui.show_admin(self))   # P12: Excel, rules
+        smenu.addAction("Izmenjeni izveštaji…", lambda: amend_ui.show_admin(self))   # P4: counts per kind, Excel
         self.a_photo_duty = smenu.addAction("Obavezno dodeljivanje fotografija (Makroskop i Makroskopija)")
         self.a_photo_duty.setCheckable(True)
         self.a_photo_duty.setToolTip("Tehničar na Makroskopu i ko radi na računaru za makroskopiju moraju svaku "
@@ -321,6 +327,7 @@ class MainWindow(QMainWindow):
         self.a_dict_learning = smenu.addAction("Učenje diktata…", lambda: dictation_ui.show_settings(self))   # v0.51
         self.a_organ_check = smenu.addAction("Provera organa na fotografijama…",                       # v0.67
                                              lambda: organ_ui.show_settings(self))
+        smenu.addAction("Broj fragmenata na preparatima…", lambda: fragments_ui.show_settings(self))   # I2
         sbtn = QToolButton(text="Podešavanja ▾")
         sbtn.setMenu(smenu)
         sbtn.setPopupMode(QToolButton.InstantPopup)
@@ -357,6 +364,7 @@ class MainWindow(QMainWindow):
             "nuclear_admin": [self.a_nuclear],                                              # NM-2
             "rfzo_sheet": [self.a_rfzo], "rfzo_admin": [self.a_rfzo_admin],                 # RFZO 4a
         }
+        nc_ui.install_main(self)                       # L5: Neusaglašenosti (Laboratorija ▾, grossing window)
 
     def _build_ui(self):
         split = QSplitter()
@@ -505,6 +513,9 @@ class MainWindow(QMainWindow):
         comm_ui.build_flag(self, prow)                 # „Hitan ili neočekivan nalaz” (communications.py)
         meta.addRow("Patolog:", prow)
         cl.addLayout(meta)
+        from .rfzo_pregled import CaseStrip         # 4c: the RFZO Pregled code(s) of the open case
+        self.rfzo_strip = CaseStrip(self)
+        cl.addWidget(self.rfzo_strip)
         self.banner = QLabel()
         self.banner.setObjectName("banner")
         self.banner.setWordWrap(True)
@@ -525,6 +536,7 @@ class MainWindow(QMainWindow):
         self.live_notice = live_ui.Notice()        # v0.52: a colleague saved the open case meanwhile
         cl.addWidget(self.live_notice)
         rem_ui.build(self, cl)                     # „Podsetnici”: further analyses the diagnosis calls for
+        fix_ui.build(self, cl)                     # P6: fixation times of a breast specimen
         # form (top) + explanatory notes (bottom half, opened on demand)
         self.center_split = QSplitter(Qt.Vertical)
         holder = QWidget()
@@ -613,6 +625,7 @@ class MainWindow(QMainWindow):
         self.slide_panel.show_check.connect(self.show_check_slides)          # v0.60: GLM-OCR disagreed
         self.slide_panel.reassign.connect(self._reassign_slide)
         self.slide_panel.user = self.user.username if self.user else None
+        self.slide_panel.gross_answers = lambda: getattr(self, "answers", None)    # I2: fragment count badge
         self._index_sig = _IndexSignals(self)
         self._index_sig.found.connect(self._slide_found)
         self._index_sig.done.connect(self._slide_index_done)
@@ -672,8 +685,12 @@ class MainWindow(QMainWindow):
                             f"{self.case_row.get('amend_reason') or prev.get('reason', '')}. Zamenjuje verziju "
                             f"{version - 1}" + (f" (potpisao {who.display if who else prev.get('signed_by')}, "
                                                 f"{at[8:10]}.{at[5:7]}.{at[:4]}.)" if at else "") + ".")
+            m["amended"] = amend_ui.amended_line(self, m["amended"])   # P4: kind of change, previous diagnosis
         if self.case_id is not None:
             m["addenda"] = self.db.addenda(self.case_id)
+        fixation = fix_ui.line(self)                # P6: part of the signed report text (empty when times are missing)
+        if fixation:
+            m["fixation"] = fixation
         return m
 
     def report_text(self, meta: dict | None = None) -> str:
@@ -985,6 +1002,10 @@ class MainWindow(QMainWindow):
         self.a_print.setVisible(self.shows("print") and any(a.isVisible() for a in self.print_btn.menu().actions()))
         if self.grossing:
             self._apply_grossing_mode()
+        from . import lot_checks as lot_ui        # L2: a pathologist or the Administrator confirms lot verifications
+        self.a_lot_checks.setVisible(False)
+        self._lot_menu_set = False
+        lot_ui.refresh_menu(self)
         # „Laboratorija”: a menu when there is more than „Narudžbenice…” to choose from, else a plain button
         many = sum(a.isVisible() for a in self.lab_menu.actions()) > 1
         self.lab_btn.setMenu(self.lab_menu if many else None)
@@ -1201,6 +1222,7 @@ class MainWindow(QMainWindow):
 
     def update_preview(self):
         p = self.protocol
+        fix_ui.refresh(self)                        # P6: before the report text, which holds its sentence
         self.preview.setPlainText(self.report_text())
         missing = p.missing_required(self.answers)
         self.missing_list.clear()
@@ -1400,6 +1422,7 @@ class MainWindow(QMainWindow):
         if self.user is not None and self.case_row.get("assigned_to") != self.f_assign.currentData():
             self._set_assigned(self.case_row.get("assigned_to"))   # a technician's new case: „nedodeljen” (v0.48)
         self._link_from_order()
+        fix_ui.after_save(self, status, meta)          # P6: times written before the first save; the signed sentence
         if new and status != "final":
             self._take_lock()
         elif status == "final":
@@ -1670,6 +1693,8 @@ class MainWindow(QMainWindow):
             return                                   # 2: unanswered reminders – a warning, never a block
         if (self.user is None or self.can("finalize")) and not prior_ui.sign_check(self):
             return                                   # P12: disagreements with earlier results, never blocking
+        if (self.user is None or self.can("finalize")) and not amend_ui.sign_check(self):
+            return                                   # P4: the kind of change of an amended report, a required choice
         if self.user is not None:
             if not self.can("finalize"):
                 QMessageBox.information(self, "Finalizacija", "Izveštaj finalizuje (potpisuje) patolog.")
@@ -1688,6 +1713,7 @@ class MainWindow(QMainWindow):
             self.statusBar().showMessage("Finalizovano i potpisano. Izveštaj je kopiran u clipboard.", 5000)
             et_ui.after_signed(self)                 # 1b: the agreement judged before the signature
             prior_ui.after_signed(self)              # P12: „Provereno” marks of a case saved by the signature
+            amend_ui.after_signed(self)              # P4: the kind of change chosen before the signature
             comm_ui.after_signed(self, was_frozen)   # ex tempore: offer the record of who was told
 
     def apply_suggestions(self):
@@ -2394,6 +2420,8 @@ class MainWindow(QMainWindow):
         visible = (self.form.filter is None and not getattr(self, "grossing", False) and self.shows("ihc_results")
                    and not case_sections.frozen_active(self.answers))
         section.set_rows(rows, states, self.report_editable(), visible)
+        from . import lot_checks as lot_ui          # L2: „lot nije verifikovan” under a row (never blocks)
+        lot_ui.mark_section(section, self.db, panel.orders if panel is not None else [])
 
     def _ihc_changed(self) -> None:
         """A result typed in the section goes into the answers of the case (saved with Ctrl+S)."""
@@ -2449,6 +2477,8 @@ class MainWindow(QMainWindow):
         """The strip follows the open case. reset: clear what was entered in it (another case was opened)."""
         if getattr(self, "lab_panel", None) is not None:
             self.lab_panel.set_case(self.case_id, reset)
+        if getattr(self, "rfzo_strip", None) is not None:
+            self.rfzo_strip.set_case(self.case_id)
 
     def _update_lab_count(self):
         """„Laboratorija (2)”: proposals that wait for this pathologist to confirm them."""
@@ -2552,6 +2582,16 @@ class MainWindow(QMainWindow):
     def show_rfzo_admin(self):
         from . import rfzo as rfzo_ui
         rfzo_ui.show_admin(self, self.db, self.user)
+
+    def show_lot_checks(self):
+        """„Verifikacija lotova…” (L2): a pathologist or the Administrator confirms what Imunolab entered."""
+        from .. import lot_checks
+        if not lot_checks.may_confirm(self.user):
+            return
+        from .lot_checks import LotChecksDialog
+        LotChecksDialog(self.db, self.user, self).exec()
+        from . import lot_checks as lot_ui
+        lot_ui.refresh_menu(self)
 
     def show_lab_printers(self):
         if not self._settings_allowed():

@@ -47,6 +47,152 @@ Tri već testirane novine u jednoj verziji.
   podrazumevano isključen. Početni spisak: 12 kategorija i 41 stavka, sa količinom nula.
 
 Nema promene šeme baze (ostaje 22).
+## v0.108.0 — Oglasna tabla, stope pozitivnosti sa HER2-ultralow, podsetnici (druga grupa) i fiksacija tkiva dojke (2026-12-05)
+
+### Oglasna tabla: obaveštenja odeljenja sa potvrdom čitanja
+
+- **„Oglasna tabla (N)”** na traci alata prozora koji program otvori: N je broj nepročitanih obaveštenja; dugme je
+  upozoravajuće boje dok je među njima neko obavezno. Kad prozor ima dugme „Pomoć ▾”, i u njegovom meniju je
+  „Oglasna tabla…”. Broj se osvežava sam (i kad se obaveštenje objavi ili pročita na drugom računaru).
+- Obaveštenje ima naslov, tekst, autora, vreme, publiku (svi, ili izabrani nivoi naloga i/ili radna mesta računara),
+  rok „Važi do” (nije obavezan) i oznaku **„Obavezno pročitati”**. Piše administrator; čita svako kome je namenjeno.
+- **„Pročitao/la sam”** upisuje ko je i kada pročitao. Autor i administrator vide ko je pročitao, a ko nije
+  („Ko je pročitao…”), sa izvozom u Excel.
+- Posle prijave nemodalni prozorčić navodi nepročitana obavezna obaveštenja („Otvori oglasnu tablu” / „Kasnije”);
+  ništa ne sprečava rad ni potpis.
+- Obaveštenje se posle objave ne menja: autor ga **povlači** (ostaje u arhivi, sa razlogom) ili objavljuje
+  **ispravku**, koja povlači staro. Povučena i istekla obaveštenja ostaju u arhivi i ne broje se kao nepročitana.
+- Arhiva sa pretragom po reči i filterima Nepročitana / Obavezno pročitati / Moja. U uređivaču stoji napomena da se
+  ne upisuju ime pacijenta ni broj istorije, samo PH broj.
+
+### Stope pozitivnosti IHH markera i HER2-ultralow
+
+- **„Stope pozitivnosti…”** (dugme u prozoru narudžbenica Laboratorije; administrator i patolozi): udeo pozitivnih
+  rezultata prediktivnih i prognostičkih markera, samo za potpisane slučajeve. Rezultat se uzima iz odgovora
+  protokola (i dodataka sa biomarkerima), pa iz redova imunohistohemije po nazivu antitela; jedan rezultat po slučaju
+  i markeru, odgovor protokola ima prednost.
+- Markeri: ER i PR, Ki-67 u opsezima od 5 % (dojka, NET, limfomi), gradus NET, MMR (svaki protein i bilo koji
+  gubitak), HER2 (dojka, želudac, ostalo; kategorije low, ultralow, pozitivan), PD-L1 TPS i CPS, ALK, ROS1, pan-TRK,
+  BRAF V600E, klaudin 18.2, FRα, c-MET, CD20, CD30, SSTR2, ER/PR endometrijum, p53, p16, MYC+BCL2, IDH1, H3 K27M,
+  ATRX, BAP1, SDHB, INI1.
+- Filteri: period (mesec, kvartal, godina, po izboru) i lokalizacija ili protokol; trend za 12 perioda; izvoz u Excel
+  (Pregled, Kategorije, Trend). Nema brojeva po osobi.
+- Administrator uključuje i isključuje markere (podrazumevano svi), zadaje očekivani opseg (period van opsega se samo
+  označi) i dodatne nazive antitela.
+- **HER2-ultralow**: u protokolima dojke „0+” se sada zove „Negativan (skor 0, ultranizak – HER2-ultralow)”, a obična
+  0 „… bez bojenja” (stari sačuvani odgovori se čitaju isto). Red HER2 u „Imunofenotipu” slučaja dojke dobija
+  neobavezan HER2 skor (0, 0 ultranizak, 1+, 2+, 3+) koji se štampa u redu izveštaja.
+
+### Podsetnici, druga grupa
+
+- 12 novih pravila u `sinoptik/data/podsetnici.json`, sva **isporučena isključena**; administrator uključuje svako
+  posebno (Podešavanja ▸ Podsetnici…): HER2 IHH granični → ISH; DCIS → ER; NSCLC → PD-L1; neskvamozni NSCLC → ALK i
+  ROS1; adenokarcinom želuca / ezofagogastričnog spoja → MMR i PD-L1; serozni karcinom ili karcinosarkom endometrijuma
+  → HER2; melanom ≥ pT3b ili pozitivni limfni čvorovi → BRAF V600E; NET (želudac, pankreas, duodenum/ampula,
+  jejunum/ileum, apendiks, kolorektum) → Ki-67; HGSC jajnika → BRCA; endometrioidni / svetloćelijski karcinom jajnika
+  → MMR; GIST (nije SDH-deficijentan) → PDGFRA/KIT; anaplastični karcinom štitaste žlezde → BRAF V600E.
+- Šest novih panela antitela upisuje se jednom.
+
+### Fiksacija tkiva dojke (ASCO/CAP)
+
+- Protokoli dojke (biopsija i resekcija invazivnog karcinoma, DCIS, biomarkeri): polje iznad obrasca za vreme
+  vađenja tkiva, stavljanja u formalin i vađenja iz formalina („Sada” za svako); upisuje svako ko sme da menja slučaj
+  (i tehničar na makroskopiji). Prva dva vremena dolaze iz povezane uputnice Centra za imidžing dok se ne upišu u
+  slučaju.
+- Hladna ishemija (do 60 min) i trajanje fiksacije (6–72 h) prema ASCO/CAP; administrator uključuje proveru i menja
+  granice. Vreme koje nedostaje, nije ispravno ili je van granica: red u traci podsetnika i rečenica u upozorenju pri
+  potpisu; potpis se nikad ne sprečava.
+- Rečenica o fiksaciji je deo potpisanog izveštaja samo kad su upisana sva tri vremena; napomena o ER/PR/HER2 samo
+  kad je vreme van granica.
+
+- Bez promene šeme baze (šema ostaje 22; nove tabele se prave same).
+## v0.105.0 — Laboratorija: temperature, verifikacija lotova antitela i neusaglašenosti (2026-12-05)
+
+### Temperature (L4)
+
+- **„Temperature…”** na tabli laboratorije: jedan prozor sa današnjim mernim mestima radnog mesta korisnika
+  (frižideri, zamrzivači, termostat za parafin, vodeno kupatilo, prostorije) i po jednim poljem za broj. Vreme i
+  korisnik se čuvaju sami. Današnje merenje može da se ispravi; prethodna vrednost ostaje zapisana.
+- Vrednost van dozvoljenog opsega se boji bojom upozorenja i traži kratku **„Preduzeta mera”** (spisak koji uređuje
+  administrator, ili slobodan tekst). Ništa drugo ne blokira.
+- Na traci table **„Temperature: N nije upisano”** dok današnja merenja nisu upisana (bez iskačućih prozora).
+- Administrator: **„Merna mesta…”** – naziv ili aparat sa spiska „Aparati…”, vrsta, radno mesto (Histolab,
+  Imunolab, Citologija, Makroskopija), dozvoljeni opseg u °C (za prostoriju i vlažnost u %), merenje radnim danima,
+  svaki dan ili jednom nedeljno, povlačenje iz upotrebe. Merenje pamti opseg koji je tada važio.
+- **Mesečni list** po mernom mestu ili po radnom mestu: dani i vrednosti, redovi van opsega sa merom, dani bez
+  upisa, ispravke; štampa, PDF, izvoz u Excel i potpis **„Pregledao/la”** (administrator).
+
+### Verifikacija lotova antitela (L2)
+
+- Novi lot antitela (Podaci antitela, uvoz iz Excela ili novo polje „Novi lot” pri prijemu u „Potrošnja antitela”)
+  počinje kao **„Nije verifikovan”**; lotovi koji su već bili u upotrebi kada ova verzija prvi put otvori bazu su
+  **„Ranije u upotrebi”** (bez upozorenja).
+- Zapis po lotu: datum, kontrolno tkivo / blok, poređenje sa prethodnim lotom (da/ne), rezultat (zadovoljava / ne
+  zadovoljava), razblaženje i protokol, ko je radio, komentar. Upisuje Imunolab ili administrator → **„Čeka
+  potvrdu”**; potvrđuje patolog ili administrator koji nije upisao → **„Verifikovan”**. „Ne zadovoljava” →
+  **„Ne koristiti”** odmah.
+- Administrator za svako antitelo bira „Zahteva verifikaciju lota” (podrazumevano uključeno za sva).
+- Upozorenja, nikad ne blokiraju: redovi u „Na bojenju…”, IHC kartica, **„Verifikacija lotova: n”** na tabli
+  Imunolaba, red ispod reda imunohistohemije kod patologa. Patolog u meniju Laboratorija vidi **„Verifikacija
+  lotova (n)…”** samo dok nešto čeka njega.
+- Prozor **„Verifikacija lotova…”**: spisak za period i izvoz u Excel (red po lotu, pločice obojene njime i koliko
+  pre potvrde).
+
+### Neusaglašenosti (L5)
+
+- Nova evidencija **Neusaglašenosti** (L5): vrsta, gde se desilo (Imunolab, Histolab, Citologija, Makroskopija,
+  Prijem materijala, Spoljašnji materijal, Drugo), PH broj, blok i pločica (bez imena pacijenta i matičnog broja),
+  kratak opis i šta je odmah preduzeto; kasnije uzrok i korektivna mera; status otvoreno / zatvoreno; ko je upisao i
+  kada, ko je zatvorio i kada.
+- Brz upis tamo gde se radi: **desni klik na karticu** table laboratorije, dugme **„Upiši kao neusaglašenost…”** na
+  kartici „Nije moguće” (razlog se prepisuje), **„Neusaglašenost…”** u prozoru makroskopije i u prijemu
+  spoljašnjeg materijala. Polja su popunjena iz onoga na čemu se radi; klik na vrstu odmah upisuje (dva klika).
+  Upis nikada ne zaustavlja rad.
+- **„Neusaglašenosti…”** na tabli laboratorije (administrator vidi broj otvorenih) i u meniju Laboratorija:
+  filteri po periodu, vrsti, mestu i statusu, otvorene prve; tehničar vidi svoje radno mesto i zajednička mesta,
+  administrator sve. Uzrok i korektivnu meru upisuje laboratorija, zatvara administrator.
+- Statistika po vrsti, po mestu i po mesecima za izabranu vrstu, izvoz u Excel (spisak i zbirovi). Nikakva
+  statistika po osobi – ovo je evidencija grešaka u procesu, ne ocena rada.
+- Spisak vrsta uređuje administrator (dodaj, preimenuj, obavezan razlog, van upotrebe, redosled).
+
+Bez promene šeme baze: nove tabele (`temp_points`, `temp_readings`, `temp_signoffs`, `ab_lot_checks`,
+`nonconformances`, `nc_kinds`) prave se same pri pokretanju.
+
+## v0.102.0 — Broj fragmenata na preparatu, izmenjeni izveštaj „Prethodno izvešteno kao” i RFZO šifra pregleda (2026-12-05)
+
+**Broj fragmenata na preparatu (I2)**
+- Računar koji indeksira preparate prebroji komade tkiva na skenu male uvećanja svakog novog preparata (nikad puna
+  rezolucija, jedan preparat odjednom). Broj se poredi sa makroskopskim opisom: po kalupu iz „Ključ kaseta”
+  („1 – 3 fragmenta”, „K2: 2 isečka”, A1…An), inače „Broj delova tkiva” ili jedan jasan broj u opisu kad broj ima
+  jedan kalup; raspon brojeva koristi opis svog broja.
+- Ispod preparata u „Preparati” i u pregledu preparata: **„Fragmenti: opis 3, preparat 2”**, u boji upozorenja samo
+  kad je na preparatu manje fragmenata nego u opisu. Umnožak (više preseka) je u redu, više je samo informacija.
+  Nejasan opis („multipli”, „nekoliko”, „do 3”), ex tempore i nesiguran kalup se ne porede. Ništa se ne blokira.
+- Administrator: **Podešavanja ▸ Broj fragmenata na preparatima…** (uključeno, najmanji fragment u mm², upozorenje i
+  kad je više, stari preparati, ponovno brojanje). Broje se preparati skenirani od prvog dana brojanja.
+
+**Izmenjeni izveštaj (P4)**
+- Potpis izmenjene verzije koja se razlikuje od poslednje potpisane traži **vrstu izmene**: Izmena dijagnoze,
+  Ispravka podataka, Dopuna, Ispravka teksta (za prve dve obavezan kratak razlog). „Odustani od potpisa” ostavlja
+  slučaj nepotpisan.
+- Izveštaj pod redom „IZMENJENI IZVEŠTAJ” štampa „Vrsta izmene: … · datum · potpisnik”, a za izmenu dijagnoze
+  **„Prethodno izvešteno kao: …”** iz sačuvane prethodne verzije (inače „Izmenjeni delovi: …”). Isti tekst vide
+  centar za imidžing i Nuklearna medicina.
+- Administrator: **Podešavanja ▸ Izmenjeni izveštaji…** (period, zbir po vrsti, izvoz u Excel, isključivanje reda
+  „Prethodno izvešteno kao”). Dodaci su nepromenjeni.
+
+**RFZO šifra pregleda (4c)**
+- Traka **„RFZO pregled”** ispod zaglavlja slučaja: jedna ili više šifara pregleda za svaki PH broj („Potvrdi
+  predlog”, „Dodaj šifru…”, „Ukloni ▾”). Izbor iz svih 361 RFZO šifre, pretraga po bilo kojoj reči ili delu reči bez
+  obzira na velika slova i kvačice; predlozi (★) iz šablona, procedure, mesta i vrste uzorka, oznake na posudi,
+  makroskopskog opisa i ranijih izbora za isti šablon. Raspon brojeva: red za ceo raspon unosi se jednom.
+- Šifre pregleda ulaze u list „RFZO usluge” i u „RFZO unos” (šifra + količina); list pokazuje brojeve „bez šifre
+  pregleda”, dvoklik otvara izbor. Novo RFZO radno mesto „Patohistološki pregled”; citološke šifre ostaju Citologiji.
+- Administrator: kartica „Predlozi pregleda” (reči za organe, šabloni, dodela šifara). Ništa ne blokira potpis.
+
+Bez promene šeme (nove tabele slide_fragments, report_amendments i rfzo_pregled, CREATE TABLE IF NOT EXISTS).
+
+
 ## v0.99.0 — Radne liste i „Na čekanju”, Biblioteka fraza, Prijavi grešku, bez PDF-a na štampi (2026-12-05)
 
 **Radne liste i status „Na čekanju”**
@@ -79,6 +225,7 @@ Nema promene šeme baze (ostaje 22).
 
 Bez promene šeme baze (ostaje 22; nove tabele se same prave).
 
+
 ## v0.97.0 — Citologija: svi preostali citološki šabloni i veza sa ginekološkim protokolima (2026-12-05)
 
 - Grupa **„Citologija”** u izboru protokola sada ima svih 12 šablona. Novih 10:
@@ -97,6 +244,7 @@ Bez promene šeme baze (ostaje 22; nove tabele se same prave).
   odvojena reda za štikliranje; lekar bira jednu ili obe (ništa nije unapred štiklirano). Obe zajedno se štampaju
   kao u v0.93.1, naslov jednom i dva reda ispod. Nalazi sačuvani u v0.93.1 ostaju kakvi su.
 - Bez promene baze.
+
 
 ## v0.95.0 — RFZO unos u BIRPIS jedna po jedna i kalupi i pločice iz odštampanih nalepnica (2026-12-05)
 
@@ -125,6 +273,7 @@ Bez promene šeme baze (ostaje 22; nove tabele se same prave).
 - Administrator u **Podešavanja → „RFZO šifre…”** bira koje šifre koristi svako radno mesto (Makroskopija,
   Histolab, Imunolab, Citologija, Ex tempore, Spoljašnji materijal, Obdukcije i nova koja doda) i menja šifru svakog
   događaja. Spisak od 361 šifre je RFZO cenovnik laboratorijskih usluga, oblast X, bez cena.
+
 
 ## v0.93.1 — Nuklearna medicina: kod dece obe preporuke za Betezda III/IV (2026-12-05)
 
@@ -199,6 +348,7 @@ Bez promene šeme baze (ostaje 22; nove tabele se same prave).
   preuzimaju posebno, njihove licence i skupove podataka. Licence iz samih Python paketa kopiraju se u
   `licence\paketi\`, a `licence\SADRZAJ.txt` (pravi se pri svakom build-u) navodi deo programa, verziju, licencu i
   fajl. U programu se ništa ne prikazuje (bez ekrana „Izvori i licence”). Provera prenosive verzije proverava folder.
+
 ## v0.88.0 — Ex tempore i definitivna dijagnoza: ocena saglasnosti (2026-12-04)
 
 - Pri potpisu redovnog slučaja povezanog sa ex tempore slučajem patolog bira ocenu: **Saglasno** (jedan klik,
