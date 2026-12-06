@@ -123,8 +123,12 @@ def test_correction_pastes_only_what_was_added(lab):
 
 
 # ---------------------------------------------------------------- the panel
-def test_panel_pastes_into_birpis_only(lab, qapp):
+def test_panel_pastes_into_birpis_only(lab, qapp, monkeypatch):
     from sinoptik.ui import rfzo_unos as P
+    # what the panel sees as BRPIS's own active window is set by the test: a window an earlier test on the same
+    # worker left active would make every paste below count as "BRPIS itself" (flaky, 6 Dec 2026)
+    active = {"window": None}
+    monkeypatch.setattr(P.QApplication, "activeWindow", staticmethod(lambda: active["window"]))
     db, u = lab
     _ihc(db, u, ("ER", "CD3"))
     _ihc(db, u, ("CK7",), number="701/26")
@@ -136,6 +140,11 @@ def test_panel_pastes_into_birpis_only(lab, qapp):
     assert w.todo.count() == 4 and w.todo.item(0).text().startswith("▶ L025179")
     w.copy_next()
     assert isinstance(clip.mime, P.DelayedText) and clip.mime.formats() == ["text/plain"]
+    # BRPIS itself in front (its own paste, or a clipboard history tool): nothing is counted, nothing is said
+    active["window"] = w
+    assert clip.paste() == "L025179"
+    assert w.queue.next.text() == "L025179" and not w.queue.done and "nalepite u BIRPIS" in w.status.text()
+    active["window"] = None
     # pasted into another program: the line stays
     front.update(title="Beležnica", exe="notepad.exe")
     assert clip.paste() == "L025179"
