@@ -19,6 +19,8 @@ BUGS = "bugs"                                                          # „Prij
 AREAS = (CASES, LOCKS, LAB, IHC, PHOTOS, SLIDES, WORKPLACE, SCANNER, PHRASES, BUGS)   # scanner: scanner_orders.py
 BOARD = "board"                                                        # „Oglasna tabla” (board.py)
 AREAS += (BOARD,)
+SOP = "sop"                                                            # „Procedure (SOP)” (sop.py)
+AREAS += (SOP,)
 INTERVAL_KEY = "live_refresh_seconds"
 DEFAULT_SECONDS = 15
 MIN_SECONDS, MAX_SECONDS = 2, 120
@@ -53,8 +55,13 @@ _TRIGGERS = (
     ("case_communications", CASES, ("INSERT", "UPDATE", "DELETE")),   # „Saopšteno” (communications.py)
     ("case_comm_flags", CASES, ("INSERT", "UPDATE", "DELETE")),
     ("et_agreement", CASES, ("INSERT", "UPDATE", "DELETE")),          # 1b: et_agreement.py
+    ("sop_procedures", SOP, ("INSERT",)), ("sop_versions", SOP, ("INSERT", "UPDATE")),   # sop.py
+    ("sop_signs", SOP, ("INSERT",)),
     ("lab_run_controls", IHC, ("INSERT", "UPDATE", "DELETE")),        # 3a: the pathologist's control warnings
     ("prior_checks", CASES, ("INSERT", "UPDATE", "DELETE")),          # P12: raniji_nalazi.py
+    ("eqa_schemes", LAB, ("INSERT", "UPDATE", "DELETE")),             # L9: EQA register (eqa.py)
+    ("eqa_rounds", LAB, ("INSERT", "UPDATE", "DELETE")),
+    ("eqa_documents", LAB, ("INSERT", "DELETE")),
     ("case_holds", CASES, ("INSERT", "UPDATE", "DELETE")),            # „Na čekanju” (worklists.py)
     ("phrases", PHRASES, ("INSERT", "UPDATE OF " + ", ".join(_PHRASE_COLUMNS), "DELETE")),   # not „uses”
     ("bug_reports", BUGS, ("INSERT", "UPDATE", "DELETE")),            # bugreport.py: the Administrator's count

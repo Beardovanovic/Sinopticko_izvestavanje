@@ -1797,6 +1797,8 @@ class LabWindow(QMainWindow):
                           tip="RFZO šifre po broju slučaja i ID-u pacijenta za unos u BIRPIS, izvoz u Excel i štampa")
         self.a_devices = act("Aparati…", self.show_devices,
                              tip="Spisak aparata laboratorije: stainer aparati i drugi")
+        from . import eqa as eqa_ui                   # L9: „EQA…” with its quiet counter (ui/eqa.py)
+        eqa_ui.install(self, tb)
         self.a_lots = act("Verifikacija lotova…", self.show_lot_checks,
                           tip="Novi lot antitela se proverava pre upotrebe: zapis verifikacije i potvrda patologa")
         self.a_gross = act("Makroskopija…", self.show_grossing, "Ctrl+M",
@@ -1929,6 +1931,8 @@ class LabWindow(QMainWindow):
         self.a_antibodies.setVisible(catalog and "imuno" in labs)
         self.a_sendouts.setVisible(catalog and any(k in L.BOTH for k in labs))
         self.a_devices.setVisible(ui_visible(user, "lab_devices") and bool(labs))
+        from . import eqa as eqa_ui                   # L9: whoever works here reads the EQA register
+        eqa_ui.update_board(self)
         self.a_lots.setVisible(catalog and "imuno" in labs)                 # L2: Imunolab and the Administrator
         self.a_paper.setVisible(ui_visible(user, "lab_paper_order") and bool(labs))
         self.a_usage.setVisible(ui_visible(user, "lab_usage") and "imuno" in labs)
