@@ -13,12 +13,23 @@
 - Encrypted database (v0.19): copies are encrypted with the same key; restoring needs that key.
 - Shared database (v0.19): only the PC marked as server (`active=True`) makes backups; the others only
   show the status, which they read from the shared `backups` table.
+- Server step (coordinator design 5 Dec 2026): an encrypted database never writes the readable export as plain
+  text – once a week it goes into that day's backup zip as `izvestaji.sifrovano` (AES-GCM, a key derived from the
+  database key, checked after writing); a plain export is only the Administrator's own action
+  (`export_reports_plain`). An optional second folder (setting "backup_mirror_dir", e.g. a share on another PC) gets
+  a checked copy of every good backup; a failure is kept in "backup_mirror_error" for the Administrator's next start
+  and never stops the backup itself.
 """
 from __future__ import annotations
 
+import hashlib
+import hmac
+import io
 import json
 import os
 import re
+import secrets
+import shutil
 import tempfile
 import zipfile
 from datetime import datetime, timedelta
@@ -30,6 +41,10 @@ KEEP_DAYS, KEEP_WEEKS, KEEP_MONTHS = 14, 8, 12
 WARN_HOURS, ALARM_DAYS = 48, 7
 LOCK_MINUTES = 30
 NAME = re.compile(r"^sinoptik_(\d{4}-\d{2}-\d{2})_(\d{4})(?:_[\w-]+)?\.zip$")
+MIRROR_KEY, MIRROR_ERROR_KEY = "backup_mirror_dir", "backup_mirror_error"
+REPORTS_MEMBER = "izvestaji.sifrovano"   # the weekly readable export of an encrypted database, inside the zip
+REPORTS_MAGIC = b"BRIZ1"
+EXPORT_DAYS = 7
 
 
 class BackupError(Exception):
@@ -111,9 +126,11 @@ class BackupManager:
         if not self._acquire(holder):
             raise BackupError("Rezervnu kopiju upravo pravi drugi računar.")
         try:
-            return self._run(folder, kind)
+            rec = self._run(folder, kind)
         finally:
             self._release()
+        self.mirror(Path(rec["file"]))
+        return rec
 
     def _run(self, folder: Path, kind: str) -> dict:
         at = _now()
@@ -133,9 +150,18 @@ class BackupManager:
             except (storage.StorageError, *storage.Errors) as e:
                 raise BackupError(f"Kopiranje baze nije uspelo: {e}") from e
             ok, msg, copied = verify_file(raw, live_cases, self.db.key)
+            reports = self._encrypted_reports() if ok else None
             if ok:
                 with zipfile.ZipFile(zpath, "w", zipfile.ZIP_DEFLATED) as z:
                     z.write(raw, "sinoptik.db")
+                    if reports is not None:
+                        z.writestr(REPORTS_MEMBER, reports)
+                if reports is not None:
+                    try:                                 # read back from the disk before it counts as this week's
+                        read_report_export(zpath, self.db.key)
+                        self.db.set_setting("last_report_export", _now().isoformat())
+                    except BackupError as e:
+                        msg = f"ok; nedeljni izvoz izveštaja nije prošao proveru ({e})"
                 size = zpath.stat().st_size
         rec = dict(at=at.isoformat(), file=str(zpath) if ok else "", size=size, cases=live_cases, ok=int(ok),
                    kind=kind, message=msg)
@@ -147,8 +173,8 @@ class BackupManager:
         self.prune()
         return rec
 
-    def list(self) -> list[dict]:
-        folder = self.folder
+    def list(self, folder: Path | None = None) -> list[dict]:
+        folder = folder or self.folder
         if not folder or not folder.is_dir():
             return []
         out = []
@@ -162,11 +188,11 @@ class BackupManager:
         return out
 
     # ------------------------------------------------------------ retention
-    def prune(self, today: datetime | None = None) -> list[Path]:
+    def prune(self, today: datetime | None = None, folder: Path | None = None) -> list[Path]:
         """Keep the newest copy of each day (14 days), week (8 weeks), month (12 months) and year (always);
         copies made before a restore or upgrade are kept as well. Returns the deleted files."""
         today = today or _now()
-        items = [(b["at"], b["file"]) for b in self.list()]
+        items = [(b["at"], b["file"]) for b in self.list(folder)]
         keep: set[Path] = {f for _, f in items if "_pre-" in f.name}
         for span, key in ((timedelta(days=KEEP_DAYS), lambda d: d.date()),
                           (timedelta(weeks=KEEP_WEEKS), lambda d: d.isocalendar()[:2]),
@@ -191,19 +217,33 @@ class BackupManager:
         return deleted
 
     # ------------------------------------------------------------ restore
-    def restore(self, zpath: str | Path) -> int:
+    def restore(self, zpath: str | Path, key: bytes | None = None) -> int:
         """Replace the live database with a backup (administrator only, checked by the caller).
-        The current database is backed up first. Returns the number of cases restored."""
+        The current database is backed up first (into the backup folder, or beside the database when no folder is
+        set). key: the key of an encrypted copy typed as the recovery code (default: the open database's key).
+        Returns the number of cases restored."""
         zpath = Path(zpath)
+        if key is not None and self.db.key is not None and key != self.db.key:
+            raise BackupError("Kopija je šifrovana drugim ključem nego trenutna baza – vratite je na računaru bez "
+                              "baze (prvo pokretanje → „Vrati bazu iz rezervne kopije”).")
         with tempfile.TemporaryDirectory() as tmp:
-            with zipfile.ZipFile(zpath) as z:
-                z.extract("sinoptik.db", tmp)
+            try:
+                with zipfile.ZipFile(zpath) as z:
+                    z.extract("sinoptik.db", tmp)
+            except (OSError, KeyError, zipfile.BadZipFile) as e:
+                raise BackupError(f"Datoteka nije rezervna kopija BRPIS-a ({e}).") from None
             src_path = Path(tmp) / "sinoptik.db"
-            src_key = None if storage.is_plain_sqlite(src_path) else self.db.key
+            plain = storage.is_plain_sqlite(src_path)
+            src_key = None if plain else (key or self.db.key)
+            if not plain and src_key is None:
+                raise BackupError("Kopija je šifrovana – potreban je kod za oporavak ključa.")
             ok, msg, n = verify_file(src_path, None, src_key)
             if not ok:
                 raise BackupError(f"Izabrana kopija nije ispravna: {msg}")
-            self.run(kind="pre-restore")
+            if self.folder:
+                self.run(kind="pre-restore")
+            else:
+                self.db.backup("pre-restore")
             src = storage.connect(src_path, src_key)
             if (src_key is None) != (self.db.key is None):      # plain copy into encrypted DB or vice versa
                 conv = Path(tmp) / "konvertovana.db"
@@ -217,28 +257,155 @@ class BackupManager:
         return n
 
     # ------------------------------------------------------------ readable export
-    def export_reports(self, force: bool = False) -> Path | None:
-        """Once a week: every finalized report as .txt plus one JSON file, readable without Sinoptik."""
-        folder = self.folder
-        if not folder:
-            return None
-        last = self.db.setting("last_report_export")
-        if not force and last and _now() - datetime.fromisoformat(last) < timedelta(days=7):
-            return None
-        y, w, _ = _now().isocalendar()
-        out = folder / "izvestaji" / f"{y}-W{w:02d}"
-        out.mkdir(parents=True, exist_ok=True)
+    def _report_files(self) -> list[tuple[str, bytes]]:
         rows = [dict(r) for r in self.db.conn.execute(
             "SELECT id, case_number, patient_id, pathologist, protocol_id, protocol_version, finalized_at,"
             " finalized_by, report_text, answers FROM cases WHERE status='final' ORDER BY id")]
+        out = []
         for r in rows:
             safe = re.sub(r"[^\w.-]+", "-", r["case_number"] or str(r["id"]))
             r["report_text"] = self.db.full_report(r["id"])          # with signed addenda (v0.20)
-            (out / f"{safe}_{r['id']}.txt").write_text(r["report_text"] or "", encoding="utf-8")
+            out.append((f"{safe}_{r['id']}.txt", (r["report_text"] or "").encode("utf-8")))
             r["answers"] = json.loads(r["answers"])
-        (out / "svi_finalizovani.json").write_text(json.dumps(rows, ensure_ascii=False, indent=1), encoding="utf-8")
+        out.append(("svi_finalizovani.json", json.dumps(rows, ensure_ascii=False, indent=1).encode("utf-8")))
+        return out
+
+    def _export_due(self) -> bool:
+        last = self.db.setting("last_report_export")
+        return not last or _now() - datetime.fromisoformat(last) >= timedelta(days=EXPORT_DAYS)
+
+    def _encrypted_reports(self) -> bytes | None:
+        """An encrypted database, once a week: the readable export as one encrypted blob for the backup zip."""
+        if self.db.key is None or not self._export_due():
+            return None
+        buf = io.BytesIO()
+        y, w, _ = _now().isocalendar()
+        with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+            for name, data in self._report_files():
+                z.writestr(f"{y}-W{w:02d}/{name}", data)
+        nonce = secrets.token_bytes(12)
+        from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+        return REPORTS_MAGIC + nonce + AESGCM(_reports_key(self.db.key)).encrypt(nonce, buf.getvalue(), REPORTS_MAGIC)
+
+    def export_reports(self, force: bool = False) -> Path | None:
+        """Once a week: every finalized report as .txt plus one JSON file, readable without Sinoptik. An encrypted
+        database writes nothing here (its export goes into the backup zip, see _run); see export_reports_plain."""
+        folder = self.folder
+        if not folder or self.db.key is not None:
+            return None
+        if not force and not self._export_due():
+            return None
+        y, w, _ = _now().isocalendar()
+        out = folder / "izvestaji" / f"{y}-W{w:02d}"
+        self._write_reports(out)
         self.db.set_setting("last_report_export", _now().isoformat())
         return out
+
+    def export_reports_plain(self, target: str | Path) -> Path:
+        """The Administrator's own action (with a warning in the window): the readable export as plain text into a
+        folder of his choice, also for an encrypted database. Does not count as the weekly export."""
+        out = Path(target) / f"izvestaji_{_now():%Y-%m-%d_%H%M}"
+        self._write_reports(out)
+        return out
+
+    def _write_reports(self, out: Path) -> None:
+        out.mkdir(parents=True, exist_ok=True)
+        for name, data in self._report_files():
+            (out / name).write_bytes(data)
+
+    # ------------------------------------------------------------ second folder (server step)
+    @property
+    def mirror_folder(self) -> Path | None:
+        d = self.db.setting(MIRROR_KEY)
+        return Path(d) if d else None
+
+    def set_mirror(self, path: str | Path | None) -> None:
+        if not path:
+            self.db.set_setting(MIRROR_KEY, None)
+            self.db.set_setting(MIRROR_ERROR_KEY, None)
+            return
+        p = Path(path)
+        for other in (self.folder, self.db.path.parent):
+            if other is not None and _same(p, other):
+                raise BackupError("Drugi folder mora biti drugačiji od foldera kopija i foldera baze "
+                                  "(najbolje deljeni folder na drugom računaru).")
+        self.db.set_setting(MIRROR_KEY, str(p))
+        self.db.set_setting(MIRROR_ERROR_KEY, None)
+
+    def mirror_problem(self) -> str | None:
+        """'time|message' of the last failed copy to the second folder, None when the last one was good."""
+        return self.db.setting(MIRROR_ERROR_KEY) if self.mirror_folder else None
+
+    def mirror(self, zpath: Path) -> bool | None:
+        """Copies a verified backup to the second folder and checks the copy (sha256 and an intact zip). Never
+        raises: a failure is noted for the Administrator. None when no second folder is set."""
+        target = self.mirror_folder
+        if not target:
+            return None
+        try:
+            target.mkdir(parents=True, exist_ok=True)
+            dst = target / zpath.name
+            part = dst.with_name(dst.name + ".kopira")
+            shutil.copyfile(zpath, part)
+            if _sha(part) != _sha(zpath):
+                raise OSError("kopija se razlikuje od originala")
+            with zipfile.ZipFile(part) as z:
+                bad = z.testzip()
+            if bad is not None:
+                raise OSError(f"oštećen deo {bad}")
+            os.replace(part, dst)
+            self.prune(folder=target)
+        except (OSError, zipfile.BadZipFile) as e:
+            try:
+                part.unlink()
+            except (OSError, UnboundLocalError):
+                pass
+            self.db.set_setting(MIRROR_ERROR_KEY, f"{_now().isoformat()}|{e}")
+            return False
+        self.db.set_setting(MIRROR_ERROR_KEY, None)
+        return True
+
+
+def _same(a: Path, b: Path) -> bool:
+    try:
+        return Path(a).resolve() == Path(b).resolve()
+    except OSError:
+        return str(a).rstrip("\\/").lower() == str(b).rstrip("\\/").lower()
+
+
+def _sha(path: Path) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as fh:
+        while chunk := fh.read(1 << 20):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def _reports_key(db_key: bytes) -> bytes:
+    return hmac.new(db_key, b"sinoptik-izvestaji-v1", hashlib.sha256).digest()
+
+
+def read_report_export(zpath: str | Path, db_key: bytes) -> bytes:
+    """The weekly readable export inside a backup zip of an encrypted database, decrypted: a zip of .txt and .json.
+    Needs the database key (the recovery code). BackupError when it is missing or does not open."""
+    try:
+        with zipfile.ZipFile(zpath) as z:
+            blob = z.read(REPORTS_MEMBER)
+    except (OSError, KeyError, zipfile.BadZipFile) as e:
+        raise BackupError(f"u kopiji nema izvoza izveštaja ({e})") from None
+    if not blob.startswith(REPORTS_MAGIC):
+        raise BackupError("izvoz izveštaja nije ispravan")
+    n = len(REPORTS_MAGIC)
+    from cryptography.exceptions import InvalidTag
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+    try:
+        data = AESGCM(_reports_key(db_key)).decrypt(blob[n:n + 12], blob[n + 12:], REPORTS_MAGIC)
+    except InvalidTag:
+        raise BackupError("izvoz izveštaja ne može da se otvori ovim ključem") from None
+    with zipfile.ZipFile(io.BytesIO(data)) as z:
+        if z.testzip() is not None:
+            raise BackupError("izvoz izveštaja je oštećen")
+    return data
 
 
 def verify_file(path: Path, expected_cases: int | None, key: bytes | None = None) -> tuple[bool, str, int]:

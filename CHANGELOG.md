@@ -8,6 +8,33 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.121.0 — Server baze: šifrovanje čuva snimke diktata, druga kopija, vraćanje sa kodom, „Podešavanje servera…” (2026-12-06)
+
+**Premeštanje i šifrovanje baze**
+- „Premesti bazu u deljeni folder” i „Šifruj bazu” sada prenose i ono što je pored baze: snimke diktata (ponovo
+  šifrovane novim ključem i proverene **pre** nego što se baza premesti – ako nešto ne prođe, sve ostaje kakvo je
+  bilo), model provere organa (`modeli\organi\`) i modele diktata (`diktat_modeli\`). Ranije su posle šifrovanja
+  postojeći snimci diktata postajali nečitljivi. Snimak koji je čekao na drugom računaru otvara se i čuva novim
+  ključem kad stigne na server.
+- Stara nešifrovana datoteka `*_premestena_*.db` i stari folderi brišu se sami posle **14 dana**, pri pokretanju
+  administratora na tom računaru (zapis u logu); datum piše u poruci posle premeštanja.
+- Kopije pred nadogradnju pored baze: ostaju najnovije 3, nijedna mlađa od 14 dana se ne briše.
+
+**Rezervne kopije**
+- **Drugi folder za kopije** (Rezervne kopije → „Drugi folder…”, npr. deljeni folder na drugom računaru): svaka
+  proverena kopija se kopira i tamo i proverava. Neuspeh ne zaustavlja rad – administrator dobija upozorenje pri
+  sledećem pokretanju, a noćna kopija red `UPOZORENJE` u logu.
+- Šifrovana baza više ne piše nedeljni izvoz izveštaja kao običan tekst: izvoz ide šifrovan u rezervnu kopiju
+  (`izvestaji.sifrovano`). Nešifrovan izvoz je samo ručna radnja administratora („Izvezi čitljive izveštaje…”, uz
+  upozorenje). Nešifrovana baza radi kao ranije.
+- **Vraćanje sa kodom za oporavak:** prvo pokretanje → „Vrati bazu iz rezervne kopije” (novi ili zamenjen računar),
+  a za administratora „Vrati iz datoteke…” (bilo koji .zip, npr. sa USB-a). Postojeća baza se uvek prvo sačuva.
+
+**Podešavanje servera**
+- Podešavanja → **„Podešavanje servera…”**: svi koraci (baza na serveru, šifrovanje, kod odštampan i zaključan,
+  kopije na drugom disku, noćni zadatak, drugi folder, provera mreže, nadogradnja u toku) sa stanjem sada; dugme
+  „Odštampaj kod…” i dugmad koja otvaraju postojeće prozore. Uputstvo: `docs/PILOT.md`, odeljak 3a.
+
 ## v0.120.2 — Windows testovi na GitHub-u u četiri dela istovremeno (2026-12-06)
 
 - GitHub Actions (Windows): testovi se dele po fajlovima u 4 dela koji rade istovremeno, svaki na svom runner-u;

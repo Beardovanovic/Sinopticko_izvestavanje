@@ -129,6 +129,7 @@ class FirstRunDialog(QDialog):
         lay.addWidget(QLabel("<b>Gde se čuvaju slučajevi?</b>"))
         self.local = QRadioButton("Nova baza samo na ovom računaru (rad jednog korisnika, probni rad)")
         self.shared = QRadioButton("Zajednička baza odeljenja u deljenom folderu (podesio administrator)")
+        self.restore = QRadioButton("Vrati bazu iz rezervne kopije (novi ili zamenjen računar; kod za oporavak)")
         self.local.setChecked(True)
         lay.addWidget(self.local)
         lay.addWidget(self.shared)
@@ -142,6 +143,7 @@ class FirstRunDialog(QDialog):
         for w in (self.path, browse):
             w.setEnabled(False)
             self.shared.toggled.connect(w.setEnabled)
+        lay.addWidget(self.restore)
         bb = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
         bb.accepted.connect(self._ok)
         bb.rejected.connect(self.reject)
@@ -157,6 +159,13 @@ class FirstRunDialog(QDialog):
         if self.local.isChecked():
             self.config = storage.Config(self.data_dir / "sinoptik.db")
             self.accept()
+            return
+        if self.restore.isChecked():                   # server step G6
+            from .server_setup import restore_on_fresh_pc
+            got = restore_on_fresh_pc(self, self.data_dir)
+            if got is not None:
+                self.config, self.key = got
+                self.accept()
             return
         p = Path(self.path.text().strip())
         if not p.is_file():
@@ -245,19 +254,16 @@ class DatabaseDialog(QDialog):
         if enc and key is None:
             return
         dst = Path(folder) / "sinoptik.db"
-        src, src_key = self.db.path, self.db.key
-        self.db.conn.close()
         try:
-            n = storage.move_database(src, src_key, dst, key)
-        except storage.StorageError as e:
+            res = self._relocate(dst, key)
+        except Exception as e:                       # noqa: BLE001 - nothing was changed
             QMessageBox.critical(self, "Premeštanje", f"{e}\n\nBaza je ostala na starom mestu.")
             self.restart_needed = True
             self.accept()
             return
         cfg = storage.Config(dst, encrypted=key is not None, server=server, key_path=self.cfg.key_path,
                              source=self.cfg.source)
-        self._finish(cfg, key, f"Baza je premeštena ({n} slučajeva): {dst}\nStara datoteka je preimenovana u "
-                               "*_premestena_*.db – kada proverite da sve radi, obrišite je trajno.")
+        self._finish(cfg, key, f"Baza je premeštena ({res.cases} slučajeva): {dst}" + self._moved_note(res))
 
     def encrypt_here(self):
         if not storage.cipher_available():
@@ -268,21 +274,41 @@ class DatabaseDialog(QDialog):
         if key is None:
             return
         path = self.db.path
-        tmp = path.with_name(path.stem + "_sifrovana.db")
-        self.db.conn.close()
         try:
-            n = storage.move_database(path, None, tmp, key)
-            tmp.replace(path)
-        except (storage.StorageError, OSError) as e:
-            QMessageBox.critical(self, "Šifrovanje", str(e))
+            res = self._relocate(path, key)
+        except Exception as e:                       # noqa: BLE001 - nothing was changed
+            QMessageBox.critical(self, "Šifrovanje", f"{e}\n\nBaza je ostala kakva je bila.")
             self.restart_needed = True
             self.accept()
             return
         cfg = storage.Config(path, encrypted=True, server=self.cfg.server, key_path=self.cfg.key_path,
                              source=self.cfg.source)
-        self._finish(cfg, key, f"Baza je šifrovana ({n} slučajeva). Nešifrovana kopija je preimenovana u "
-                               "*_premestena_*.db – obrišite je trajno kada proverite da sve radi. Postojeće "
-                               "rezervne kopije ostaju nešifrovane; obrišite ih kada nastanu nove.")
+        self._finish(cfg, key, f"Baza je šifrovana ({res.cases} slučajeva)." + self._moved_note(res)
+                     + "\nPostojeće rezervne kopije ostaju nešifrovane; obrišite ih kada nastanu nove.")
+
+    def _relocate(self, dst: Path, key: bytes | None):
+        """Server step G1: the database with its dictation audio (re-encrypted, checked) and models (serverdb.py)."""
+        from PySide6.QtWidgets import QApplication
+        from .. import serverdb
+        status = QLabel(self)
+        self.layout().addWidget(status)
+
+        def progress(text):
+            status.setText(text)
+            QApplication.processEvents()
+        return serverdb.relocate(self.db, dst, key, progress=progress)
+
+    @staticmethod
+    def _moved_note(res) -> str:
+        parts = []
+        if res.clips:
+            parts.append(f"Snimci diktata: {res.clips} (provereni pod novim ključem).")
+        if res.old_copy is not None:
+            parts.append(f"Stara datoteka je preimenovana u {res.old_copy.name}; BRPIS je briše sam "
+                         f"{res.until:%d.%m.%Y.} (pri prvom pokretanju administratora na ovom računaru).")
+        if res.folders:
+            parts.append("Prekopirani folderi ostaju na starom mestu do istog datuma.")
+        return ("\n" + "\n".join(parts)) if parts else ""
 
     def show_code(self):
         if self._password("Prikaz ključa baze."):
