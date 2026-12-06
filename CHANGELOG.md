@@ -12,7 +12,10 @@ git switch -c moja-grana origin/release/v0.5
 
 - GitHub Actions (Windows): posao sa testovima, prenosivom verzijom i proverom zip-a sme da traje **150 minuta**
   (bilo 90). Na main-u za v0.108.0 sami testovi su trajali 81 minut, pa bi sledeće verzije, sa još testova,
-  bile prekinute pre zip-a. Program se ne menja.
+  bile prekinute pre zip-a.
+- Testovi: prozori koje test ostavi otvorene skrivaju se odmah posle testa i brišu kad prođe 20 sekundi. Do sada
+  su ostajali do kraja rada (do 2.676 prozora i 173.000 elemenata po radniku), pa je svaki sledeći test bio sporiji.
+  Program se ne menja.
 
 ## v0.108.0 — Oglasna tabla, stope pozitivnosti sa HER2-ultralow, podsetnici (druga grupa) i fiksacija tkiva dojke (2026-12-05)
 
