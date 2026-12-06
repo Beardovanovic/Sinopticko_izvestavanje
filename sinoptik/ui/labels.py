@@ -427,6 +427,7 @@ class LabelDialog(QDialog):
             QMessageBox.warning(self, "Štampa nalepnica", str(e))
             return
         L.save_output(self.settings, self.kind(), out)
+        _book_supplies(self, labels)                 # L7: stock of linked consumables (Admin switch, off by default)
         self.status.setText(msg + self._record(labels))
 
     def _record(self, labels) -> str:
@@ -440,6 +441,19 @@ class LabelDialog(QDialog):
         except storage.Errors:
             return " Baza nije bila dostupna: ove nalepnice nisu upisane u RFZO usluge."
         return ""
+
+
+def _book_supplies(dialog, labels) -> None:
+    """L7 (supplies.book_labels): labels that went to a printer take the items the Administrator linked to them
+    off the stock, when the automatic deduction is on. Never stops a print: a busy database only skips it."""
+    db = getattr(dialog.parent(), "db", None)
+    if db is None:
+        return
+    from .. import storage, supplies
+    try:
+        supplies.book_labels(db.conn, dialog.user, labels)
+    except storage.Errors:
+        pass
 
 
 def open_label_dialog(parent=None, case_number: str = "", cassettes=None, slides=None, kind: str | None = None,
