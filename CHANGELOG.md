@@ -8,7 +8,7 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
-## v0.114.0 — Procedure (SOP) sa potpisom, verzije šablona i spoljašnja kontrola kvaliteta (EQA) (2026-12-05)
+## v0.114.0 — Procedure (SOP) sa potpisom, verzije šablona i spoljašnja kontrola kvaliteta (EQA) (2026-12-06)
 
 ### Procedure (SOP): verzije i potvrda čitanja potpisom
 
