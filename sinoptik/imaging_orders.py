@@ -44,7 +44,8 @@ PROTOCOL_LN = "Limfni čvor (netumorski obrazac)"
 PROTOCOLS = [PROTOCOL_DEFAULT, PROTOCOL_CYTOLOGY, "Dojka – invazivni karcinom (biopsija)", "Dojka – DCIS (biopsija)",
              PROTOCOL_LN]
 # B1 (Bojan, 2 Dec 2026): a breast tissue biopsy is reported only on a CAP breast biopsy protocol, a lymph node core
-# also on a lymph node template, a breast FNA as before (order_links.allowed_for_order holds the same rule for cases)
+# also on a lymph node template, a breast FNA only on the breast cytology template cy_breast (task B, 5 Dec 2026;
+# order_links.allowed_for_order holds the same rule for cases)
 PROTOCOLS_BREAST = (PROTOCOL_DEFAULT, PROTOCOLS[2], PROTOCOLS[3])
 FORMALIN = "10 % puferisani formalin"
 COLD_ISCHAEMIA_MAX = 60       # minutes from taking the sample to formalin (ASCO/CAP breast guideline: within 1 h)
@@ -246,7 +247,7 @@ def protocols_for(order: dict) -> tuple:
     """The protocol suggestions this kind of biopsy may carry."""
     proc = (order.get("answers") or {}).get("o_procedure")
     if proc == FNA:
-        return tuple(PROTOCOLS)
+        return (PROTOCOL_CYTOLOGY,)
     if proc == PROCEDURES[2]:                  # lymph node core
         return PROTOCOLS_BREAST + (PROTOCOL_LN,)
     return PROTOCOLS_BREAST
@@ -282,7 +283,7 @@ def order_missing(order: dict) -> list[tuple[str, str]]:
         out.append(("o_protocol", "Protokol patologije"))
     elif a.get("o_protocol") not in protocols_for(order):
         out.append(("o_protocol", ("Protokol patologije ne odgovara vrsti biopsije (biopsija dojke: samo CAP "
-                                   "protokoli biopsije dojke; limfni čvor: i obrazac limfnog čvora)")))
+                                   "protokoli biopsije dojke; limfni čvor: i obrazac limfnog čvora; FNA: citologija)")))
     t, fx = _dt(order.get("taken_at")), _dt(order.get("formalin_at"))
     if order.get("taken_at") and t is None:
         out.append(("taken_at", "Vreme uzimanja uzorka"))
