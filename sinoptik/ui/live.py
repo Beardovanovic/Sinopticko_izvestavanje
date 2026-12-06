@@ -321,8 +321,8 @@ def on_changed(win, areas: set[str]) -> None:
         if live.LAB in areas:                          # L2: „Verifikacija lotova (n)…” for the pathologist
             from . import lot_checks as lot_ui
             lot_ui.refresh_menu(win)
-        if live.PHOTOS in areas:
-            win.photo_panel.reload()
+        if live.PHOTOS in areas:                       # only new or changed photos are fetched (review finding 3)
+            win.photo_panel.refresh()
         if live.SLIDES in areas:
             win.slide_panel.reload()
         if live.WORKPLACE in areas:
