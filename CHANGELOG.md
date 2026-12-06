@@ -24,6 +24,19 @@ git switch -c moja-grana origin/release/v0.5
 - Indeksi se prave sami pri prvom pokretanju ove verzije (na bazi od 60.000 slučajeva jednom pročita oko 660 MB);
   bez promene šeme baze. Izgled i rad programa se ne menjaju.
 
+## v0.122.1 — Program za instalaciju (.exe) za završenu verziju, na zahtev (2026-12-06)
+
+- Kada se neka verzija proglasi **završenom**, u njen Release se pored zip-a može dodati
+  `BRPIS-<verzija>-setup-win64.exe`: GitHub → Actions → „Windows .exe” → polje „verzija”. Obične verzije i dalje imaju
+  samo zip; zip, njegovo ime i folder `BRPIS\` u njemu se ne menjaju.
+- `.exe` se pravi od već objavljenog zip-a te verzije (isti fajlovi, bez modela za diktiranje) i pre otpremanja se na
+  GitHub-u proba: instalacija, provera instalirane verzije, nadogradnja preko istog foldera, deinstalacija.
+- Na računaru: bez administratorskih prava, folder `C:\BRPIS` ili stari folder programa. Ostaju `modeli\`,
+  `sinoptik.ini`, `diktiranje_recnik.txt`, `diktiranje_uzorci\` i `verzije\`; baza, ključ, dnevnici i indeksi su van
+  foldera programa i ne diraju se. Otvoren BRPIS se ne gasi (traži se da se zatvori). Prečica BRPIS na Desktop-u i u
+  Start meniju. Nije potpisan: SmartScreen → „Više informacija” → „Ipak pokreni”. Uputstvo: `tools/exe/README.md`.
+- Program se ne menja.
+
 ## v0.122.0 — Uvoz stare lokalne baze u bazu odeljenja (2026-12-06)
 
 - **Podešavanje servera… → „Uvezi lokalnu bazu…”** (administrator): slučajevi sa računara koji su pre zajedničke baze
