@@ -58,6 +58,7 @@ _TRIGGERS = (
     ("sop_procedures", SOP, ("INSERT",)), ("sop_versions", SOP, ("INSERT", "UPDATE")),   # sop.py
     ("sop_signs", SOP, ("INSERT",)),
     ("lab_run_controls", IHC, ("INSERT", "UPDATE", "DELETE")),        # 3a: the pathologist's control warnings
+    ("prior_checks", CASES, ("INSERT", "UPDATE", "DELETE")),          # P12: raniji_nalazi.py
     ("eqa_schemes", LAB, ("INSERT", "UPDATE", "DELETE")),             # L9: EQA register (eqa.py)
     ("eqa_rounds", LAB, ("INSERT", "UPDATE", "DELETE")),
     ("eqa_documents", LAB, ("INSERT", "DELETE")),

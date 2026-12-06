@@ -352,6 +352,10 @@ class CaseDB:
         sop.create(self.conn)
         from . import reminders                      # 2: „Podsetnici” and the antibody panels (no schema bump)
         reminders.create(self.conn)
+        from . import raniji_nalazi                  # P12: „Provereno” of a disagreement with earlier results
+        raniji_nalazi.create(self.conn)
+        from . import supplies                       # L7: stock of every consumable (no schema bump)
+        supplies.create(self.conn)
         from . import rfzo                           # RFZO 4a: codes, mapping, „uneto u BIRPIS” (no bump)
         rfzo.create(self.conn)
         from . import template_versions              # P14: versions of the templates, per case (no schema bump)
