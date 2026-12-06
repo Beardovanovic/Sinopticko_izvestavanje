@@ -8,6 +8,22 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.122.0 — Uvoz stare lokalne baze u bazu odeljenja (2026-12-06)
+
+- **Podešavanje servera… → „Uvezi lokalnu bazu…”** (administrator): slučajevi sa računara koji su pre zajedničke baze
+  radili svaki na svojoj prenose se u bazu odeljenja. Šifrovana stara baza otvara se ključem odeljenja, ključem pored
+  nje ili svojim kodom za oporavak.
+- Prvo **provera**: koliko slučajeva je novih, koliko ih već postoji isto (preskaču se) i koliko ih je u sukobu (isti
+  broj sa drugačijim sadržajem ili broj unutar raspona). Ništa se ne upisuje dok se ne pritisne „Uvezi”.
+- Na „Uvezi”: proverena rezervna kopija baze odeljenja, pa samo novi slučajevi sa svim zapisima (verzije izveštaja,
+  dopune, istorija, nalozi laboratorije sa antitelima i rezultatima IHC, saopštenja, zadržavanja, RFZO, nalepnice,
+  crteži na fotografijama), svaki slučaj u celosti ili nikako. Slučajevi u sukobu se ne upisuju ni ne menjaju – spisak
+  („Sačuvaj spisak sukoba…”) se rešava ručno.
+- Autor bez naloga dobija isključen nalog; postojeći nalozi se ne menjaju. Podešavanja, zalihe, registri, snimci
+  diktata i uputi imidžinga/nuklearne medicine se ne uvoze (provera ih navodi).
+- Stara datoteka se ne menja (radi se na privremenoj kopiji, i nadogradnja starije baze); ponovni uvoz ne menja ništa.
+  Bez promene šeme baze. Uputstvo: `docs/PILOT.md`, odeljak 3a.
+
 ## v0.121.0 — Server baze: šifrovanje čuva snimke diktata, druga kopija, vraćanje sa kodom, „Podešavanje servera…” (2026-12-06)
 
 **Premeštanje i šifrovanje baze**

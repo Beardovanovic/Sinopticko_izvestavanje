@@ -122,6 +122,17 @@ za taj korak.
   oporavak, izabrati gde je baza. Na računaru sa bazom: Rezervne kopije → „Vrati iz datoteke…”. Postojeća baza se
   uvek prvo sačuva kao kopija.
 - **BitLocker** na disku servera i diska sa kopijama (IT) štiti i snimke, modele i kopije, ne samo bazu.
+- **Uvoz stare lokalne baze** (dugme „Uvezi lokalnu bazu…”, administrator): kada su računari pre zajedničke baze radili
+  svaki na svojoj, slučajevi se prenose u bazu odeljenja jedan po jedan računar. Izabere se stara `sinoptik.db` (ako je
+  šifrovana: ključ te baze ili njen kod za oporavak). Prvo se uvek prikaže **provera**: koliko je slučajeva novih, koliko
+  ih već postoji isto u bazi odeljenja (preskaču se) i koliko ih je **u sukobu** (isti broj, drugačiji sadržaj, ili broj
+  koji se preklapa sa rasponom) – ti se nikad ne upisuju ni ne menjaju; spisak se sačuva („Sačuvaj spisak sukoba…”) i
+  rešava ručno. Tek na „Uvezi” BRPIS napravi proverenu rezervnu kopiju baze odeljenja i uveze samo nove slučajeve sa
+  svim njihovim zapisima (verzije izveštaja, dopune, istorija, nalozi laboratorije sa antitelima i rezultatima IHC,
+  saopštenja, zadržavanja, RFZO, nalepnice). Autori koji nemaju nalog dobijaju **isključen** nalog (da se zna ko je
+  potpisao); postojeći nalozi se ne menjaju. Ne uvoze se podešavanja, zalihe, registri (temperature, hemikalije, EQA,
+  SOP…), snimci diktata ni uputi imidžinga/nuklearne medicine – provera ih navodi. Stara datoteka se ne menja (radi se
+  na privremenoj kopiji); ponovni uvoz iste baze ne menja ništa.
 
 **Nadogradnje baze (pravilo za razvoj):** promene šeme su samo dodavanje (nove tabele, nove kolone sa podrazumevanom
 vrednošću), bez brisanja i preimenovanja. Računar koji još radi staru verziju dok drugi nadograđuje bazu i dalje piše u

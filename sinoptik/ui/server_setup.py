@@ -1,15 +1,27 @@
-"""Server step (coordinator design, 5 Dec 2026): „Podešavanje servera…”, „Vrati iz rezervne kopije…” and what an
-Administrator's session does at start. The logic is in sinoptik/serverdb.py and backup.py; this is only the window."""
+"""Server step (coordinator design, 5 Dec 2026): „Podešavanje servera…”, „Vrati iz rezervne kopije…”, „Uvezi lokalnu
+bazu…” (G7, 6 Dec 2026) and what an Administrator's session does at start. The logic is in sinoptik/serverdb.py,
+backup.py and dbmerge.py; this is only the window."""
 from __future__ import annotations
 
 import os
 from pathlib import Path
 
 from PySide6.QtCore import QTimer
-from PySide6.QtWidgets import (QDialog, QDialogButtonBox, QFileDialog, QGridLayout, QHBoxLayout, QLabel, QMessageBox,
-                               QPushButton, QVBoxLayout)
+from PySide6.QtWidgets import (
+    QApplication,
+    QDialog,
+    QDialogButtonBox,
+    QFileDialog,
+    QGridLayout,
+    QHBoxLayout,
+    QLabel,
+    QMessageBox,
+    QPlainTextEdit,
+    QPushButton,
+    QVBoxLayout,
+)
 
-from .. import serverdb, storage
+from .. import dbmerge, serverdb, storage
 from . import theme
 
 ICON = {serverdb.OK: "✔", serverdb.WARN: "⚠", serverdb.TODO: "✖", serverdb.INFO: "•"}
@@ -139,6 +151,132 @@ def restore_from_file(parent, backups) -> int | None:
     return n
 
 
+# ================================================================ G7: cases from an old local database
+def _open_source(parent, db, path: Path):
+    """dbmerge.Source of the old database: its own key is tried (the department's key, a key file beside it),
+    then the recovery code is asked until it opens. None when the Administrator gives up."""
+    from .storage_dialogs import KeyEntryDialog
+    keys = dbmerge.candidate_keys(db, path) if dbmerge.needs_key(path) else [None]
+    for key in keys:
+        try:
+            return dbmerge.Source(path, key, db.protocols, target=db)
+        except storage.StorageError:
+            continue
+        except dbmerge.MergeError as e:
+            QMessageBox.warning(parent, "Uvoz lokalne baze", str(e))
+            return None
+    message = "Stara lokalna baza je šifrovana drugim ključem – kod služi samo za ovaj uvoz."
+    while True:
+        d = KeyEntryDialog(path, parent, message)
+        if not d.exec():
+            return None
+        try:
+            return dbmerge.Source(path, d.key, db.protocols, target=db)
+        except storage.StorageError as e:
+            message = str(e)
+        except dbmerge.MergeError as e:
+            QMessageBox.warning(parent, "Uvoz lokalne baze", str(e))
+            return None
+
+
+def save_conflicts(parent, plan) -> Path | None:
+    f, _ = QFileDialog.getSaveFileName(parent, "Spisak slučajeva u sukobu", "slucajevi_u_sukobu.txt",
+                                       "Tekst (*.txt)")
+    if not f:
+        return None
+    Path(f).write_text(dbmerge.conflicts_text(plan), encoding="utf-8")
+    return Path(f)
+
+
+class ImportDialog(QDialog):
+    """The dry run of an import: what would come in, what is skipped, what is in conflict. Nothing is written
+    until „Uvezi” is pressed."""
+
+    def __init__(self, parent, db, user, src, backups=None):
+        super().__init__(parent)
+        self.db, self.user, self.src, self.backups = db, user, src, backups
+        self.result = None
+        self.setWindowTitle("Uvoz lokalne baze – provera")
+        self.resize(720, 420)
+        lay = QVBoxLayout(self)
+        lay.addWidget(QLabel("<b>Provera pre uvoza</b> – ništa još nije upisano. Uvoze se samo novi slučajevi; "
+                             "slučajevi u sukobu se ne menjaju i rešavaju se ručno."))
+        self.text = QPlainTextEdit(readOnly=True)
+        lay.addWidget(self.text)
+        self.status = QLabel()
+        lay.addWidget(self.status)
+        row = QHBoxLayout()
+        self.b_conflicts = QPushButton("Sačuvaj spisak sukoba…")
+        self.b_conflicts.clicked.connect(lambda: save_conflicts(self, self.plan))
+        row.addWidget(self.b_conflicts)
+        row.addStretch()
+        self.b_import = QPushButton()
+        self.b_import.clicked.connect(self._import)
+        row.addWidget(self.b_import)
+        close = QPushButton("Zatvori")
+        close.clicked.connect(self.reject)
+        row.addWidget(close)
+        lay.addLayout(row)
+        self._show(dbmerge.make_plan(db, src))
+
+    def _show(self, plan) -> None:
+        self.plan = plan
+        self.text.setPlainText(plan.summary() + ("\n\nU sukobu:\n" + "\n".join(f"  {c.number} – {c.reason}"
+                                                                              for c in plan.conflicts)
+                                                 if plan.conflicts else ""))
+        self.b_conflicts.setEnabled(bool(plan.conflicts))
+        self.b_import.setText(f"Uvezi {len(plan.new)} novih slučajeva")
+        self.b_import.setEnabled(bool(plan.new))
+
+    def _progress(self, text: str) -> None:
+        self.status.setText(text)
+        QApplication.processEvents()
+
+    def _import(self) -> None:
+        if QMessageBox.question(self, "Uvoz lokalne baze",
+                                f"Uvesti {len(self.plan.new)} novih slučajeva u bazu odeljenja?\n"
+                                "Baza odeljenja se prvo čuva kao rezervna kopija.") != QMessageBox.Yes:
+            return
+        self.b_import.setEnabled(False)
+        try:
+            res = dbmerge.run(self.db, self.src, self.user, self.backups, progress=self._progress)
+        except Exception as e:                       # noqa: BLE001 - shown to the Administrator, nothing half-done
+            self.status.setText("")
+            QMessageBox.warning(self, "Uvoz lokalne baze", f"Uvoz nije završen: {e}\n\nSlučajevi uvezeni pre "
+                                "greške ostaju; ponovni uvoz nastavlja od preostalih.")
+            self._show(dbmerge.make_plan(self.db, self.src))
+            return
+        self.result = res
+        msg = f"Uvezeno slučajeva: {res.imported}. Preskočeno (već u bazi): {res.skipped}."
+        if res.users_created:
+            msg += f"\nIsključeni nalozi za autore: {', '.join(res.users_created)}."
+        if res.backup:
+            msg += f"\nKopija pre uvoza: {res.backup.name}."
+        if res.conflicts:
+            msg += f"\n\nU sukobu (nisu uvezeni): {len(res.conflicts)} – sačuvajte spisak i rešite ih ručno."
+        self.status.setText("")
+        QMessageBox.information(self, "Uvoz lokalne baze", msg)
+        self._show(dbmerge.make_plan(self.db, self.src))
+
+
+def import_local(parent, db, user, backups=None):
+    """„Uvezi lokalnu bazu…”: pick the old database, dry run, then import on confirmation. The Result or None."""
+    if user is None or not user.can("manage"):
+        return None
+    f, _ = QFileDialog.getOpenFileName(parent, "Stara lokalna baza BRPIS-a", "", "Baza (*.db);;Sve datoteke (*)")
+    if not f:
+        return None
+    src = _open_source(parent, db, Path(f))
+    if src is None:
+        return None
+    try:
+        d = ImportDialog(parent, db, user, src, backups)
+        d.exec()
+        return d.result
+    finally:
+        src.close()
+
+
 # ================================================================ recovery code on paper
 def print_code(parent, code: str) -> bool:
     from PySide6.QtGui import QTextDocument
@@ -194,6 +332,10 @@ class ServerSetupDialog(QDialog):
         restore = QPushButton("Vrati iz rezervne kopije…")
         restore.clicked.connect(self._restore)
         row.addWidget(restore)
+        merge = QPushButton("Uvezi lokalnu bazu…")
+        merge.setToolTip("Slučajevi iz stare lokalne baze jednog računara – prvo provera, zatim uvoz samo novih.")
+        merge.clicked.connect(self._import_local)
+        row.addWidget(merge)
         row.addStretch()
         bb = QDialogButtonBox(QDialogButtonBox.Close)
         bb.rejected.connect(self.reject)
@@ -268,6 +410,15 @@ class ServerSetupDialog(QDialog):
             return
         if restore_from_file(self, backups) is not None and hasattr(self.win, "refresh_case_list"):
             self.win.refresh_case_list()
+        self.refresh()
+
+
+    def _import_local(self):
+        self.timer.stop()
+        res = import_local(self, self.db, self.user, getattr(self.win, "backups", None))
+        if res is not None and res.imported and hasattr(self.win, "refresh_case_list"):
+            self.win.refresh_case_list()
+        self.timer.start()
         self.refresh()
 
 
