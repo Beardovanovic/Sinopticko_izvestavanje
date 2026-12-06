@@ -164,12 +164,18 @@ jobs:
       - name: Testovi (svi, bez preskočenih)
         env:
           SINOPTIK_TESSERACT: C:\Program Files\Tesseract-OCR\tesseract.exe
+          # 6. dec v0.120.1: privremeni fajlovi testova (tmp_path, SQLite baze) na disku D: runner-a, ne na C:.
+          # Na C: je svaki SQLite commit ~13 ms, na D: ~0,7 ms (merenje na runner-u); isti 262 testa: 11,8 min na C:,
+          # 3,2 min na D:. Windows Defender tu nije uzrok: na runner-u je već isključen (izuzeci C:\ i D:\).
+          # pytest bira svoj folder (pytest-of-...) preko TEMP/TMP, kao i tempfile u programu.
+          TEMP: ${{ runner.temp }}
+          TMP: ${{ runner.temp }}
         run: |
           # paralelno je brže i na Windows-u (29. nov, isti testovi sa fontovima): 863 s sa 4 radnika, 1265 s jedan po jedan
           # -n auto: jedan radnik po jezgru; --dist worksteal: slobodan radnik preuzima testove od zauzetog
           # --durations=25: najsporiji testovi u izveštaju (da se vidi šta usporava)
           # --max-worker-restart=0: test koji visi (čuvar iz conftest.py posle 600 s gasi radnika) ne pokreće se ponovo
-          python -c "import os; print('jezgara:', os.cpu_count())"
+          python -c "import os, tempfile; print('jezgara:', os.cpu_count(), '| privremeni folder:', tempfile.gettempdir())"
           python -m pytest -q -rfEs -n auto --dist worksteal --max-worker-restart=0 --durations=25 -m "not serial" --junitxml=test-results.xml
           # testovi koji mere brzinu (oznaka serial, npr. provera mrežnog foldera): sami, posle paralelnih,
           # da opterećenje ostalih radnika i antivirusa ne izgleda kao spor folder (30. nov: 2 puta "upozorenje")
