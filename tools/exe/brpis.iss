@@ -115,7 +115,8 @@ begin
       P := Procs.ItemIndex(I);
       if not VarIsNull(P.ExecutablePath) then
       begin
-        Path := Lowercase(P.ExecutablePath);
+        Path := P.ExecutablePath;      { Variant -> String, pa tek onda Lowercase }
+        Path := Lowercase(Path);
         if Pos(Prefix, Path) = 1 then
         begin
           Result := True;
