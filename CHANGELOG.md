@@ -8,6 +8,12 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.111.1 — Windows provera sme da traje 150 minuta (2026-12-06)
+
+- GitHub Actions (Windows): posao sa testovima, prenosivom verzijom i proverom zip-a sme da traje **150 minuta**
+  (bilo 90). Na main-u za v0.108.0 sami testovi su trajali 81 minut, pa bi sledeće verzije, sa još testova,
+  bile prekinute pre zip-a. Program se ne menja.
+
 ## v0.108.0 — Oglasna tabla, stope pozitivnosti sa HER2-ultralow, podsetnici (druga grupa) i fiksacija tkiva dojke (2026-12-05)
 
 ### Oglasna tabla: obaveštenja odeljenja sa potvrdom čitanja
