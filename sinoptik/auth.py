@@ -86,6 +86,7 @@ PERMISSIONS = {
     "lab_usage": {"admin", "technician"},
     # „Stope pozitivnosti…” (positivity.py): IHC marker positivity rates of signed cases, no counts per person
     "positivity": {"admin", "pathologist"},
+    "eqa_manage": {"admin"},                   # L9: the EQA register (eqa.py; also the users the Admin names)
     # grossing by the laboratory technician (v0.43)
     "gross": {"admin", "pathologist", "resident", "technician"},   # writes the Makroskopski opis
     "gross_only": {"technician"},              # ... and nothing else of a report (CaseDB.save checks it)
@@ -123,6 +124,7 @@ PERMISSIONS = {
     "nm_reopen_own": {"nuclear"},              # own signature, up to thyroid.REOPEN_DAYS days
     "nm_print": {"admin", "nuclear"},
     "nm_order": {"admin", "nuclear"},          # NM-3: the FNA order goes with the smears on paper (no resident)
+    "sop_manage": {"admin"},                   # „Procedure (SOP)”: adds procedures and versions (sop.py)
     "nm_cytology_view": {"admin", "nuclear"},  # NM-4: the signed cytology of the department's own orders, read only
     "board_post": {"admin"},                   # „Oglasna tabla”: posts, withdraws and corrects notices (board.py)
 }
@@ -205,6 +207,7 @@ UI_OPTIONS = {
     "nm_cytology": ("nm_cytology_view",),     # NM-4: the tab „Citologija” of the Nuklearna medicina window
     "nuclear_tab": ("imaging_view",),         # NM-4: the tab „Nuklearna medicina” of the reporting window (read only)
     "nuclear_admin": ("nm_reopen",),          # „Nuklearna medicina…” in the reporting window (the Administrator)
+    "sop_manage": ("sop_manage",),            # „Procedure (SOP)”: „Nova procedura…”, „Nova verzija…” (all read)
     "rfzo_sheet": ("lab_work",),              # RFZO 4a: „RFZO usluge…” – the code sheet for BIRPIS
     "rfzo_admin": ("manage",),                # „RFZO šifre…”: codes per workplace and per event (Administrator)
     "board_post": ("board_post",),            # „Oglasna tabla”: „Novo obaveštenje…” (everyone reads)
