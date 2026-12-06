@@ -100,7 +100,8 @@ jobs:
     runs-on: windows-latest
     # testovi + zip + provera zip-a: ~30 min na običnom runner-u, do ~60 na sporom (4. dec v0.86.0: testovi 46 min,
     # 50 min istekla tokom provere zip-a, Release nije napravljen; 3. dec PR 85 prekinut na 95%)
-    timeout-minutes: 90
+    # 6. dec v0.111.1: 150 min (bilo 90); na main-u za v0.108.0 sami testovi 81 min (2890 + 2), v0.105.0 ukupno ~79 min
+    timeout-minutes: 150
     env:
       # prenosiva verzija na main-u, kada se ručno zatraži i kada PR menja pakete ili prenosivu verziju
       PRENOSIVA: ${{ github.event_name == 'push' || inputs.prenosiva == true || needs.spreman.outputs.prenosiva == 'true' }}
