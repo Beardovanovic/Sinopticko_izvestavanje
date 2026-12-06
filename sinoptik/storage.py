@@ -303,9 +303,43 @@ def connect(path: str | Path, key: bytes | None = None, readonly: bool = False):
     return conn
 
 
-def copy_database(src_conn, dst: Path, key: bytes | None = None) -> None:
+STEP_RESTARTS = 3          # PR B: a stepped copy that started over this many times is finished in one step
+STEP_SLEEP = 0.05          # s between two steps: another computer's save gets in here
+
+
+class _StartedOver(Exception):
+    pass
+
+
+def backup_into(src_conn, out, pages: int | None = None, restarts: int = STEP_RESTARTS, sleep: float = STEP_SLEEP) -> int:
+    """SQLite's online backup of src_conn into out. With `pages` (PR B, the backup in a worker thread) it copies that
+    many pages per step and lets other computers write between the steps, instead of holding the read lock for the
+    whole copy. SQLite starts a stepped copy over whenever another connection writes; after `restarts` of those it
+    finishes in one step, as before PR B. Either way the result is a complete, consistent copy. Returns how many
+    times the stepped copy started over."""
+    if not pages:
+        src_conn.backup(out)
+        return 0
+    seen = {"left": None, "over": 0}
+
+    def progress(status, remaining, total):
+        if seen["left"] is not None and remaining > seen["left"]:
+            seen["over"] += 1
+            if seen["over"] > restarts:
+                raise _StartedOver()
+        seen["left"] = remaining
+
+    try:
+        src_conn.backup(out, pages=pages, progress=progress, sleep=sleep)
+    except _StartedOver:
+        src_conn.backup(out)                           # one step: holds the read lock for the copy, as before
+    return seen["over"]
+
+
+def copy_database(src_conn, dst: Path, key: bytes | None = None, pages: int | None = None) -> None:
     """Consistent copy of an open database to dst, encrypted with key (or plain when key is None).
-    Works across plain/encrypted (sqlcipher_export) – the online backup API needs the same page format."""
+    Works across plain/encrypted (sqlcipher_export) – the online backup API needs the same page format.
+    pages: copy in steps of that many pages (backup_into)."""
     dst = Path(dst)
     if dst.exists():
         dst.unlink()
@@ -313,7 +347,7 @@ def copy_database(src_conn, dst: Path, key: bytes | None = None) -> None:
     if (key is None) == plain_src:                     # same format: online backup API
         out = connect(dst, key)
         with out:
-            src_conn.backup(out)
+            backup_into(src_conn, out, pages)
         out.close()
         return
     if _cipher is None:
@@ -322,7 +356,7 @@ def copy_database(src_conn, dst: Path, key: bytes | None = None) -> None:
         tmp = dst.with_name(dst.name + ".plain.tmp")
         snap = sqlite3.connect(str(tmp))
         with snap:
-            src_conn.backup(snap)
+            backup_into(src_conn, snap, pages)
         snap.close()
         c = _cipher.connect(str(tmp))
         ver = c.execute("PRAGMA user_version").fetchone()[0]

@@ -30,6 +30,12 @@ from .casenum import tidy
 log = logging.getLogger(__name__)
 
 MIN_SCORE = 0.6           # lines engine A reads with less confidence are ignored
+# PR B (speed review, 6 Dec 2026): rapidocr's own default is every processor core (intra_op_num_threads -1), which
+# on the Storage PC competes with the file sharing that serves the scanned slides. Two threads read a label a bit
+# more slowly; the 2-minute indexing rhythm still empties the backlog.
+RAPID_PARAMS = {"Global.log_level": "error",
+                "EngineConfig.onnxruntime.intra_op_num_threads": 2,
+                "EngineConfig.onnxruntime.inter_op_num_threads": 1}
 MAX_SIDE = 1200           # labels are ~1700×1300: smaller is faster and reads as well
 APP_DIR = Path(__file__).resolve().parents[1]           # Sinoptik/ (portable) or the repository
 CASE_CHARS = "0123456789/-"
@@ -87,7 +93,7 @@ class RapidEngine:
     def _load(self):
         try:
             from rapidocr import RapidOCR
-            self._engine, self._kind = RapidOCR(params={"Global.log_level": "error"}), "v3"
+            self._engine, self._kind = RapidOCR(params=RAPID_PARAMS), "v3"
         except ImportError:
             from rapidocr_onnxruntime import RapidOCR
             self._engine, self._kind = RapidOCR(), "v1"
@@ -167,9 +173,9 @@ class TesseractEngine:
         self._lock = threading.Lock()
 
     def _run(self, args: list[str], data: bytes | None = None, timeout: float = 15) -> subprocess.CompletedProcess:
-        flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)                # no console window flashing on Windows
+        from .background import low_priority_flags  # no console window; below normal priority, as GLM-OCR
         return subprocess.run([str(self.exe), *args], input=data, capture_output=True, timeout=timeout,
-                              creationflags=flags)
+                              creationflags=low_priority_flags())
 
     def check(self) -> tuple[bool, str]:
         """(works, description), worked out once: the program starts and has the English model."""

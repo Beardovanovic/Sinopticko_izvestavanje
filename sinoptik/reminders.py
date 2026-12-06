@@ -314,10 +314,18 @@ def unanswered(sts: list[dict]) -> list[dict]:
     return [s for s in sts if not answered(s)]
 
 
-def remember(conn, case_id: int | None, sts: list[dict]) -> None:
-    """Writes what the strip showed: the first time a reminder is shown, and an order found by the lookback."""
+def remember(conn, case_id: int | None, sts: list[dict], written: set | None = None) -> None:
+    """Writes what the strip showed: the first time a reminder is shown, and an order found by the lookback.
+    `written` (PR B): the (case, rule) pairs already written while this case is open, kept by the window, so a
+    pause in typing does not open a write transaction on the shared database every time; nothing is written when
+    there is nothing new."""
     if case_id is None or not sts:
         return
+    new = [s for s in sts if written is None or (case_id, s["rule"]["id"]) not in written
+           or ((s["own"] or s["before"]) and not s["outcome"])]
+    if not new:
+        return
+    sts = new
     now = _now()
     with conn:
         for s in sts:
@@ -329,6 +337,8 @@ def remember(conn, case_id: int | None, sts: list[dict]) -> None:
                              ("naruceno" if s["own"] else "vec_uradjeno", s["found_on"], s["order_id"], now, case_id,
                               s["rule"]["id"]))
                 s["outcome"] = "naruceno" if s["own"] else "vec_uradjeno"
+    if written is not None:
+        written.update((case_id, s["rule"]["id"]) for s in sts)
 
 
 def answer(conn, case_id: int, rule_id: str, outcome: str, user=None, reason: str = "") -> None:

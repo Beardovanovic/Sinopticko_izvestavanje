@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import time
 
-from PySide6.QtCore import QObject, Qt, QTimer, Signal
+from PySide6.QtCore import QEvent, QObject, Qt, QTimer, Signal
 from PySide6.QtGui import QTextCharFormat, QTextCursor
 from PySide6.QtWidgets import QHBoxLayout, QLabel, QPlainTextEdit, QToolButton, QWidget
 
@@ -99,7 +99,9 @@ class DictationBar(QWidget):
                                    "Govor se prepisuje na ovom računaru (bez interneta).")
             if self.models is None:
                 self.models = dictation.shared_models()
-            self.models.start()                    # učitavanje u pozadini, pre prvog pritiska
+            # PR B: the models load in the background on the first focus of the field or the first press, not
+            # when the form is built (about 2.5 GB in memory on every PC that opens a case with a gross section)
+            self.edit.installEventFilter(self)
             self.label.setText("")
         else:
             self.button.setEnabled(False)
@@ -107,6 +109,16 @@ class DictationBar(QWidget):
             self.label.setText(st.message)
         self._wait = QTimer(self, interval=500, timeout=self._poll_loading)
         self._sync_play()
+
+    def eventFilter(self, obj, event):
+        if obj is self.edit and event.type() == QEvent.FocusIn and self.button.isEnabled():
+            self.load_models()
+        return False
+
+    def load_models(self) -> None:
+        """Starts loading the dictation models in the background (nothing when they are loaded or loading)."""
+        if self.models is not None and hasattr(self.models, "start"):
+            self.models.start()
 
     # ------------------------------------------------------------ playback (v0.51)
     def _audio(self):
@@ -175,6 +187,7 @@ class DictationBar(QWidget):
         if self._play_timer.isActive():
             dictation.stop_playback()
             self._play_done()
+        self.load_models()                       # first press: load now; the recording does not wait for it
         self.edit.setFocus()
         cur = self.edit.textCursor()
         if cur.hasSelection():                   # izabrani tekst se zamenjuje diktiranim
