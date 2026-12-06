@@ -359,16 +359,11 @@ def ui(qapp, monkeypatch):
     return said, reply
 
 
-@pytest.fixture
-def no_nc(monkeypatch):
-    """The build without the non-conformance log (main today)."""
-    monkeypatch.setitem(sys.modules, "sinoptik.ui.nonconformance", None)
-
-
-def test_board_action_and_its_quiet_counter(lab, ui, no_nc):
+def test_board_action_and_its_quiet_counter(lab, ui):
     from sinoptik.ui import eqa as EU
     from sinoptik.ui.lab_window import LabWindow
     db, u = lab
+    assert EU.nc_open_entry() is not None          # the non-conformance log is in every build since v0.105.0
     sid = _scheme(db, u)
     w = LabWindow(db, u["imu"], standalone=False)
     try:
@@ -383,7 +378,7 @@ def test_board_action_and_its_quiet_counter(lab, ui, no_nc):
         w.close()
 
 
-def test_register_lists_filters_and_reads_only_for_a_technician(lab, ui, no_nc):
+def test_register_lists_filters_and_reads_only_for_a_technician(lab, ui):
     from sinoptik.ui import eqa as EU
     db, u = lab
     nq = _scheme(db, u)
@@ -406,7 +401,7 @@ def test_register_lists_filters_and_reads_only_for_a_technician(lab, ui, no_nc):
     t.close()
 
 
-def test_export_from_the_register(lab, ui, no_nc, tmp_path):
+def test_export_from_the_register(lab, ui, tmp_path):
     from sinoptik.ui import eqa as EU
     db, u = lab
     nq = _scheme(db, u)
@@ -419,7 +414,7 @@ def test_export_from_the_register(lab, ui, no_nc, tmp_path):
     assert said[-1][0] == "information"
 
 
-def test_round_window_saves_closes_and_asks_for_cause(lab, ui, no_nc):
+def test_round_window_saves_closes_and_asks_for_cause(lab, ui):
     from sinoptik.ui import eqa as EU
     db, u = lab
     said, _ = ui
@@ -452,7 +447,7 @@ def test_round_window_saves_closes_and_asks_for_cause(lab, ui, no_nc):
     assert not ro.b_doc_add.isEnabled() and "samo pregled" in ro.state.text()
 
 
-def test_round_window_documents(lab, ui, no_nc, tmp_path, monkeypatch):
+def test_round_window_documents(lab, ui, tmp_path, monkeypatch):
     from PySide6.QtGui import QDesktopServices
     from sinoptik.ui import eqa as EU
     db, u = lab
@@ -506,7 +501,7 @@ def test_non_conformance_button_only_when_the_module_is_present(lab, ui, monkeyp
     assert not EU.RoundDialog(db, u["his"], rid).b_nc.isVisibleTo(rd)
 
 
-def test_schemes_and_settings_windows(lab, ui, no_nc):
+def test_schemes_and_settings_windows(lab, ui):
     from PySide6.QtCore import Qt
     from sinoptik.ui import eqa as EU
     db, u = lab
