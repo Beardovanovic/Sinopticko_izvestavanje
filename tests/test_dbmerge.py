@@ -81,6 +81,11 @@ def test_dry_run_sorts_cases_into_new_identical_and_conflicting_and_writes_nothi
     _final(local, lu["pat"], "21/26")                                # inside the range 20-22/26 on the server
     _final(local, lu["pat"], "30/26")                                # new
     _final(local, lu["pat"], "31-32/26")                             # new range
+    # an identical case is a copy of the same signed case, so it carries the same sign-out time (on a slow PC the
+    # two _final calls above can fall in different seconds)
+    signed = shared.conn.execute("SELECT finalized_at FROM cases WHERE case_number='10/26'").fetchone()[0]
+    with local.conn:
+        local.conn.execute("UPDATE cases SET finalized_at=? WHERE case_number='10/26'", (signed,))
     path = _close(local)
     before_src, before_dst = _sha(path), shared.count()
     plan = _plan(shared, path)
