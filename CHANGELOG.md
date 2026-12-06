@@ -8,7 +8,7 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
-## v0.111.0 — Skeniranje nalepnice otvara slučaj, raniji nalazi pri potpisu, zalihe potrošnog materijala (2026-12-05)
+## v0.111.0 — Skeniranje nalepnice otvara slučaj, raniji nalazi pri potpisu, zalihe potrošnog materijala (2026-12-06)
 
 Tri već testirane novine u jednoj verziji.
 
