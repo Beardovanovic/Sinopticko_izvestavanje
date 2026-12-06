@@ -80,6 +80,59 @@ def _no_idle_lock_left_over():
                 pool.waitForDone(10_000)
         except RuntimeError:
             pass
+    _delete_windows_left_open(app)
+
+
+WINDOW_AGE_S = 20        # a window left open is deleted once it is this old (its own short timers have fired)
+_left_open: dict = {}    # id -> (when first seen after a test, window)
+
+
+def _delete_windows_left_open(app):
+    """v0.111.1: the windows a test leaves open are deleted a little later. They used to stay for the rest of
+    the worker's run (6 Dec 2026: 1,870 to 2,676 windows and up to 173,000 widgets per pytest-xdist worker at
+    the end), and every later test paid for them: the loop above walks each one, and a theme change restyles
+    them all. The Windows test step grew from 34 to 81 min while the tests grew by 13 %.
+
+    Not at once: a window starts timers of its own without a context object (QTimer.singleShot(3000,
+    self.index_slides) and the like, up to 3 s), which would then fire on a deleted window during a later test.
+    So a window is hidden at once (a later test never finds an earlier test's window active) and deleted once it
+    is WINDOW_AGE_S old, right after the events are processed, which fires those timers on the window while it
+    still exists, as it always happened.
+
+    Windows are hidden and deleted, not closed: close() would run closeEvent, which may ask about unsaved
+    work in a modal dialog nobody answers. Only parentless windows are deleted; a dialog or popup with a
+    parent goes with it. A widget that must outlive its test sets the property "keep_after_test"."""
+    import time
+    from PySide6.QtCore import QCoreApplication, QEvent
+    from PySide6.QtWidgets import QApplication
+    now = time.monotonic()
+    for w in app.topLevelWidgets():
+        try:
+            if w.parentWidget() is None and not w.property("keep_after_test"):
+                _left_open.setdefault(id(w), (now, w))
+                w.hide()                      # at once: no window of an earlier test is the active one
+        except RuntimeError:                  # its C++ object is already gone
+            pass
+    active = app.activeWindow()
+    if active is not None and not active.isVisible():
+        # hiding the active window hands activation to another one, which the loop then hid as well: no
+        # window of an earlier test may stay "active" (a paste into another program is told apart by that);
+        # Qt 6 has no other way to clear it than this deprecated call
+        import warnings
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", DeprecationWarning)
+            QApplication.setActiveWindow(None)
+    old = [k for k, (seen, _w) in _left_open.items() if now - seen >= WINDOW_AGE_S]
+    if not old:
+        return
+    app.processEvents()
+    for k in old:
+        _seen, w = _left_open.pop(k)
+        try:
+            w.deleteLater()
+        except RuntimeError:
+            pass
+    QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
 
 
 TEST_TIMEOUT_S = int(os.environ.get("SINOPTIK_TEST_TIMEOUT", "600"))

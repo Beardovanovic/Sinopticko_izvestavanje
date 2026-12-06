@@ -25,6 +25,15 @@ git switch -c moja-grana origin/release/v0.5
   korelaciju…” na slučaju. Red sa ocenom vidi se na oba slučaja i ne štampa se.
 - Administrator: Podešavanja → „Citologija – histologija…” (spisak sa ukupnim brojem i izvoz u Excel).
 - Bez promene šeme (ostaje 22).
+## v0.111.1 — Windows provera sme da traje 150 minuta (2026-12-06)
+
+- GitHub Actions (Windows): posao sa testovima, prenosivom verzijom i proverom zip-a sme da traje **150 minuta**
+  (bilo 90). Na main-u za v0.108.0 sami testovi su trajali 81 minut, pa bi sledeće verzije, sa još testova,
+  bile prekinute pre zip-a.
+- Testovi: prozori koje test ostavi otvorene skrivaju se odmah posle testa i brišu kad prođe 20 sekundi. Do sada
+  su ostajali do kraja rada (do 2.676 prozora i 173.000 elemenata po radniku), pa je svaki sledeći test bio sporiji.
+  Program se ne menja.
+
 ## v0.111.0 — Skeniranje nalepnice otvara slučaj, raniji nalazi pri potpisu, zalihe potrošnog materijala (2026-12-06)
 
 Tri već testirane novine u jednoj verziji.
@@ -64,6 +73,7 @@ Tri već testirane novine u jednoj verziji.
   podrazumevano isključen. Početni spisak: 12 kategorija i 41 stavka, sa količinom nula.
 
 Nema promene šeme baze (ostaje 22).
+
 ## v0.108.0 — Oglasna tabla, stope pozitivnosti sa HER2-ultralow, podsetnici (druga grupa) i fiksacija tkiva dojke (2026-12-05)
 
 ### Oglasna tabla: obaveštenja odeljenja sa potvrdom čitanja
