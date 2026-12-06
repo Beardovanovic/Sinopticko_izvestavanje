@@ -1,0 +1,241 @@
+# BRPIS – program za instalaciju (.exe) za ZAVRŠENU verziju, samo na zahtev (Bojan, 6. dec 2026:
+# "Add windows .exe when I say it's finished version"). Običan tok (windows.yml: testovi, zip, Release) se ne menja.
+#
+#   - ručno pokretanje (Run workflow, polje "verzija", npr. 0.122.0): uzima zip iz Release-a v<verzija>, pravi
+#     BRPIS-<verzija>-setup-win64.exe (Inno Setup, tools/exe/brpis.iss), instalira ga tiho na runner-u, proverava
+#     instaliranu verziju (smoke_test.py te verzije), nadogradnju preko starog foldera i deinstalaciju, pa tek onda
+#     dodaje .exe u isti Release, pored zip-a.
+#   - PR koji menja ovaj fajl ili tools/exe/: ista proba od zip-a najnovijeg Release-a, ali se NIŠTA ne dodaje ni u
+#     jedan Release (ni artefakt: ~250 MB).
+# Iz cloud-a (gh api): gh api -X POST repos/<vlasnik>/<repo>/actions/workflows/exe.yml/dispatches -f ref=main -f 'inputs[verzija]=0.122.0'
+name: Windows .exe
+
+on:
+  workflow_dispatch:
+    inputs:
+      verzija:
+        description: "Završena verzija (npr. 0.122.0): .exe se dodaje u njen Release, pored zip-a"
+        required: true
+        type: string
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - ".github/workflows/exe.yml"
+      - "tools/exe/**"
+
+concurrency:
+  group: exe-${{ inputs.verzija || github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: write        # samo ručno pokretanje dodaje .exe u Release; PR ne otprema ništa
+
+env:
+  PYTHONUTF8: "1"
+  QT_QPA_PLATFORM: offscreen
+
+jobs:
+  exe:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Verzija i zip iz Release-a
+        id: rel
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DOGADJAJ: ${{ github.event_name }}
+          ZADATA: ${{ inputs.verzija }}
+        run: |
+          set -euo pipefail
+          if [ "$DOGADJAJ" = "workflow_dispatch" ]; then
+            ver="${ZADATA#v}"
+            if ! [[ "$ver" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+              echo "::error::verzija mora izgledati kao 0.122.0 (zadato: '$ZADATA')"; exit 1
+            fi
+            tag="v$ver"
+            echo "Završena verzija $ver: .exe ide u Release $tag"
+          else
+            tag=$(gh release view --json tagName --jq .tagName)
+            ver="${tag#v}"
+            echo "Proba na PR-u od najnovijeg Release-a $tag (ništa se ne otprema)"
+          fi
+          zip="Sinoptik-$ver-portable-win64.zip"
+          if ! gh release view "$tag" --json assets --jq '.assets[].name' > imena.txt; then
+            echo "::error::nema Release-a $tag"; exit 1
+          fi
+          cat imena.txt
+          if ! grep -qx "$zip" imena.txt; then
+            echo "::error::Release $tag još nema $zip (sačekati da Windows posao na main-u završi zip)"; exit 1
+          fi
+          mkdir -p build/exe
+          gh release download "$tag" --pattern "$zip" --dir build/exe
+          ls -l build/exe
+          # smoke_test.py IZ TE VERZIJE (proverava fajlove koje ta verzija ima)
+          git fetch --depth=1 origin "refs/tags/$tag:refs/tags/$tag"
+          git show "$tag:tools/portable/smoke_test.py" > build/exe/smoke_test.py
+          {
+            echo "ver=$ver"
+            echo "tag=$tag"
+            echo "zip=build/exe/$zip"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Raspakivanje zip-a
+        id: src
+        shell: bash
+        env:
+          ZIP: ${{ steps.rel.outputs.zip }}
+        run: |
+          set -euo pipefail
+          python - "$ZIP" <<'EOF'
+          import os, sys, zipfile
+          from pathlib import Path
+          z = zipfile.ZipFile(sys.argv[1])
+          bad = z.testzip()
+          assert bad is None, f"oštećen fajl u zip-u: {bad}"
+          tops = {n.split("/")[0] for n in z.namelist()}
+          assert len(tops) == 1, f"zip treba da ima jedan folder, ima: {sorted(tops)[:5]}"
+          z.extractall("build/exe/zip")
+          top = Path("build/exe/zip", tops.pop())
+          for need in ("main.py", "python/pythonw.exe", "python/python.exe", "sinoptik/__init__.py", "Sinoptik.bat"):
+              assert (top / need).is_file(), f"nema {need} u zip-u"
+          for never in ("modeli", "sinoptik.ini", "verzije"):
+              assert not (top / never).exists(), f"{never} ne sme biti u zip-u"
+          print("folder u zip-u:", top.name)
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
+              fh.write(f"dir={top.resolve()}\n")
+          EOF
+
+      - name: Inno Setup
+        # Chocolatey ponekad vrati 504 (Gateway Timeout): do tri pokušaja. SerbianLatin.isl traži Inno Setup 6.5+.
+        run: |
+          $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+          foreach ($i in 1..3) {
+            choco upgrade innosetup -y --no-progress
+            if ($LASTEXITCODE -eq 0 -and (Test-Path $iscc)) { break }
+            Write-Host "Inno Setup nije instaliran (pokušaj $i), ponovo za 30 s"
+            Start-Sleep -Seconds 30
+          }
+          if (-not (Test-Path $iscc)) { Write-Host "::error::nema $iscc"; exit 1 }
+          $v = (Get-Item $iscc).VersionInfo.ProductVersion
+          Write-Host "Inno Setup $v"
+          if ([version]($v -replace '[^0-9.].*$', '') -lt [version]"6.5") { Write-Host "::error::treba Inno Setup 6.5 ili noviji"; exit 1 }
+          "ISCC=$iscc" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Pravljenje .exe
+        id: exe
+        env:
+          VER: ${{ steps.rel.outputs.ver }}
+          SRC: ${{ steps.src.outputs.dir }}
+        run: |
+          $out = Join-Path $env:GITHUB_WORKSPACE "build\exe\izlaz"
+          & $env:ISCC /Q "/DAppVer=$env:VER" "/DSrc=$env:SRC" "/DOutDir=$out" tools\exe\brpis.iss
+          if ($LASTEXITCODE -ne 0) { Write-Host "::error::ISCC nije uspeo ($LASTEXITCODE)"; exit 1 }
+          $exe = Join-Path $out "BRPIS-$env:VER-setup-win64.exe"
+          if (-not (Test-Path $exe)) { Write-Host "::error::nema $exe"; exit 1 }
+          $mb = [math]::Round((Get-Item $exe).Length / 1MB, 1)
+          $zipmb = [math]::Round((Get-Item "${{ steps.rel.outputs.zip }}").Length / 1MB, 1)
+          Write-Host "$exe : $mb MB (zip: $zipmb MB)"
+          if ((Get-Item $exe).Length -ge 2GB) { Write-Host "::error::.exe je veći od 2 GB (granica za Release)"; exit 1 }
+          "exe=$exe" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+
+      - name: Proba na runner-u (instalacija, provera, nadogradnja, deinstalacija)
+        env:
+          EXE: ${{ steps.exe.outputs.exe }}
+          VER: ${{ steps.rel.outputs.ver }}
+          SINOPTIK_PROVERA_MODELA: ""
+        run: |
+          $ErrorActionPreference = "Stop"
+          function Fail($m) { Write-Host "::error::$m"; exit 1 }
+          function Install($dir, $log) {
+            $p = Start-Process -FilePath $env:EXE -Wait -PassThru -ArgumentList @(
+              "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/CURRENTUSER", "/DIR=`"$dir`"", "/LOG=`"$log`"")
+            if ($p.ExitCode -ne 0) { Get-Content $log -Tail 40; Fail "instalacija je vratila $($p.ExitCode)" }
+          }
+          $dir = Join-Path $env:RUNNER_TEMP "BRPIS proba"
+          $logs = Join-Path $env:RUNNER_TEMP "exe-logovi"
+          New-Item -ItemType Directory -Force $logs | Out-Null
+
+          # podaci van foldera programa (baza, ključ, dnevnici, indeksi): instalacija ih ne sme dirati
+          $outside = @("$env:APPDATA\IOV\Sinoptik\exe-proba.txt", "$env:LOCALAPPDATA\Sinoptik\exe-proba.txt")
+          foreach ($f in $outside) { New-Item -ItemType File -Force $f -Value "proba" | Out-Null }
+
+          Write-Host "1) nova instalacija u '$dir'"
+          Install $dir "$logs\1-instalacija.log"
+          foreach ($f in @("main.py", "python\pythonw.exe", "sinoptik\__init__.py", "Sinoptik.bat", "unins000.exe")) {
+            if (-not (Test-Path (Join-Path $dir $f))) { Fail "posle instalacije nema $f" }
+          }
+          $lnk = Join-Path ([Environment]::GetFolderPath("Desktop")) "BRPIS.lnk"
+          if (-not (Test-Path $lnk)) { Fail "nema prečice na Desktop-u ($lnk)" }
+          $sc = (New-Object -ComObject WScript.Shell).CreateShortcut($lnk)
+          Write-Host "prečica: $($sc.TargetPath) $($sc.Arguments)"
+          if ($sc.TargetPath -notlike "*\python\pythonw.exe" -or $sc.Arguments -notlike "*main.py*") { Fail "prečica ne pokreće BRPIS" }
+          $v = & "$dir\python\python.exe" -c "import sinoptik; print(sinoptik.__version__)"
+          if ($v -ne $env:VER) { Fail "instalirana verzija je '$v', očekivano $env:VER" }
+
+          Write-Host "2) provera instalirane verzije njenim Python-om (smoke_test.py verzije $env:VER)"
+          & "$dir\python\python.exe" build\exe\smoke_test.py
+          if ($LASTEXITCODE -ne 0) { Fail "provera instalirane verzije nije prošla" }
+
+          Write-Host "3) nadogradnja preko istog foldera: podaci korisnika ostaju, stari delovi programa nestaju"
+          $keep = @("sinoptik.ini", "diktiranje_recnik.txt", "modeli\proba\model.bin", "diktiranje_uzorci\uzorak.txt", "verzije\trenutna.txt")
+          foreach ($f in $keep) { New-Item -ItemType File -Force (Join-Path $dir $f) -Value "korisnik" | Out-Null }
+          New-Item -ItemType File -Force (Join-Path $dir "sinoptik\stari_modul.py") -Value "#" | Out-Null
+          New-Item -ItemType File -Force (Join-Path $dir "python\Lib\site-packages\stari_paket.py") -Value "#" | Out-Null
+          Install $dir "$logs\3-nadogradnja.log"
+          foreach ($f in $keep) {
+            $p = Join-Path $dir $f
+            if (-not (Test-Path $p) -or (Get-Content $p -Raw) -ne "korisnik") { Fail "nadogradnja je dirala $f" }
+          }
+          foreach ($f in @("sinoptik\stari_modul.py", "python\Lib\site-packages\stari_paket.py")) {
+            if (Test-Path (Join-Path $dir $f)) { Fail "posle nadogradnje je ostao stari $f" }
+          }
+          if (-not (Test-Path "$dir\main.py")) { Fail "posle nadogradnje nema main.py" }
+
+          Write-Host "4) folder koji nije prazan i nije folder programa se odbija"
+          $strani = Join-Path $env:RUNNER_TEMP "strani folder"
+          New-Item -ItemType File -Force (Join-Path $strani "python\tudje.txt") -Value "tuđe" | Out-Null
+          $p = Start-Process -FilePath $env:EXE -Wait -PassThru -ArgumentList @(
+            "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/CURRENTUSER", "/DIR=`"$strani`"", "/LOG=`"$logs\4-strani.log`"")
+          if ($p.ExitCode -eq 0) { Fail "instalacija u tuđi folder nije odbijena" }
+          if (-not (Test-Path (Join-Path $strani "python\tudje.txt"))) { Fail "instalacija je dirala tuđi folder" }
+          Write-Host "   odbijeno (izlaz $($p.ExitCode)), tuđi fajl netaknut"
+
+          Write-Host "5) deinstalacija: briše program, ostavlja podatke korisnika"
+          $p = Start-Process -FilePath (Join-Path $dir "unins000.exe") -Wait -PassThru -ArgumentList @(
+            "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/LOG=`"$logs\5-deinstalacija.log`"")
+          # deinstalacija se kopira u TEMP i radi odatle: čeka se dok ne nestane unins000.exe
+          foreach ($i in 1..60) { if (-not (Test-Path (Join-Path $dir "unins000.exe"))) { break }; Start-Sleep -Seconds 2 }
+          foreach ($f in @("main.py", "unins000.exe", "python", "sinoptik", "protocols")) {
+            if (Test-Path (Join-Path $dir $f)) { Fail "posle deinstalacije je ostao $f" }
+          }
+          foreach ($f in $keep) { if (-not (Test-Path (Join-Path $dir $f))) { Fail "deinstalacija je obrisala $f" } }
+          if (Test-Path $lnk) { Fail "posle deinstalacije je ostala prečica na Desktop-u" }
+          foreach ($f in $outside) { if (-not (Test-Path $f)) { Fail "dirano van foldera programa: $f" } }
+          Write-Host "OK: instalacija, provera, nadogradnja, odbijanje tuđeg foldera i deinstalacija rade."
+
+      - name: Logovi instalacije
+        if: always()
+        shell: bash
+        run: |
+          for f in "$RUNNER_TEMP"/exe-logovi/*.log; do [ -f "$f" ] && { echo "== $f"; tail -n 25 "$f"; }; done; true
+
+      - name: Dodavanje .exe u Release (samo ručno pokretanje)
+        if: github.event_name == 'workflow_dispatch'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.rel.outputs.tag }}
+          EXE: ${{ steps.exe.outputs.exe }}
+        run: |
+          set -euo pipefail
+          gh release upload "$TAG" "$EXE" --clobber
+          gh release view "$TAG" --json assets --jq '.assets[] | "\(.name)  \(.size)"'
+          echo "Release: https://github.com/${GITHUB_REPOSITORY}/releases/tag/$TAG"
+
+      - name: Proba na PR-u – ništa nije otpremljeno
+        if: github.event_name == 'pull_request'
+        shell: bash
+        run: echo "Proba od ${{ steps.rel.outputs.tag }} je prošla; .exe NIJE dodat ni u jedan Release."
