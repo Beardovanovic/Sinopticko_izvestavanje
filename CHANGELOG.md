@@ -35,6 +35,12 @@ git switch -c moja-grana origin/release/v0.5
   kopije na drugom disku, noćni zadatak, drugi folder, provera mreže, nadogradnja u toku) sa stanjem sada; dugme
   „Odštampaj kod…” i dugmad koja otvaraju postojeće prozore. Uputstvo: `docs/PILOT.md`, odeljak 3a.
 
+## v0.120.1 — Brži Windows testovi na GitHub-u (2026-12-06)
+
+- GitHub Actions (Windows): privremeni fajlovi testova (test baze, SQLite) idu na disk D: runner-a umesto na C:.
+  Na C: je svaki upis u bazu bio oko 18 puta sporiji, pa su Windows testovi za v0.117.0 trajali 116 minuta
+  (na Linux-u 6). Isti 262 testa: 11,8 minuta na C:, 3,2 minuta na D:. Program se ne menja.
+
 ## v0.120.0 — Punkcija dojke samo u citologiju dojke, korelacija citologija – histologija (2026-12-06)
 
 **Punkcija dojke sa uputnice centra za snimanje**
