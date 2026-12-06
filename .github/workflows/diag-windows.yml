@@ -1,0 +1,61 @@
+# PRIVREMENO (CI nit, 6. dec 2026): merenje brzine diskova na više Windows runner-a. Briše se pre spajanja.
+name: Diag Windows
+
+on:
+  push:
+    branches: [claude/project-thread-hw4pru]
+
+env:
+  PYTHONUTF8: "1"
+  QT_QPA_PLATFORM: offscreen
+  PYTHON_VERSION: "3.14"
+
+jobs:
+  diag:
+    strategy:
+      fail-fast: false
+      matrix:
+        uzorak: [1, 2, 3]
+    runs-on: windows-latest
+    timeout-minutes: 75
+    env:
+      SUBSET: tests/test_engine.py tests/test_label_permission.py tests/test_amendments.py tests/test_workplace.py tests/test_live_refresh.py tests/test_technician_gross.py tests/test_gross_activity.py
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - name: Paketi
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install --only-binary sqlcipher3-wheels -r requirements.txt
+          python -m pip install --only-binary :all: zxing-cpp numpy
+          python -m pip install pytest-xdist
+      - name: Hardver
+        run: |
+          Get-CimInstance Win32_Processor | Select-Object Name,NumberOfCores,NumberOfLogicalProcessors | Format-List
+          Get-PhysicalDisk | Select-Object FriendlyName,MediaType,BusType,Size | Format-Table -AutoSize
+          Get-Volume | Where-Object DriveLetter | Select-Object DriveLetter,FileSystem,Size,SizeRemaining | Format-Table -AutoSize
+      - name: Virtuelni diskovi (R na D:, S na C:)
+        run: |
+          .github/diag/devdrive.ps1 -Vhd D:\dd.vhdx -Letter R
+          .github/diag/devdrive.ps1 -Vhd C:\dd.vhdx -Letter S
+      - name: Bench
+        run: python .github/diag/bench.py "$env:TEMP\bench" "D:\a\_temp\bench" "R:\tmp\bench" "S:\tmp\bench"
+      - name: "Podskup, TEMP na D"
+        run: python -m pytest -q -n auto --dist worksteal --durations=5 -p no:cacheprovider -m "not serial" --basetemp=D:\a\_temp\pt $env:SUBSET.Split(' ')
+      - name: "Podskup, TEMP na R (VHDX na D)"
+        env:
+          TEMP: R:\tmp
+          TMP: R:\tmp
+        run: python -m pytest -q -n auto --dist worksteal --durations=5 -p no:cacheprovider -m "not serial" $env:SUBSET.Split(' ')
+      - name: "Podskup, TEMP na S (VHDX na C)"
+        env:
+          TEMP: S:\tmp
+          TMP: S:\tmp
+        run: python -m pytest -q -n auto --dist worksteal --durations=5 -p no:cacheprovider -m "not serial" $env:SUBSET.Split(' ')
+      - name: Bench ponovo
+        if: always()
+        run: python .github/diag/bench.py "$env:TEMP\bench3" "D:\a\_temp\bench3" "R:\tmp\bench3" "S:\tmp\bench3"
