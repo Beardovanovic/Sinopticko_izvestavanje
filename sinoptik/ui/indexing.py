@@ -709,10 +709,12 @@ class _FetchJob(QRunnable):
 class _PublishJob(QRunnable):
     """A photo pass (photos only) and publishing, in a worker: nothing here touches the main window."""
 
-    def __init__(self, kind, root, share_root, folder, sig, info=None, photo_pass=False, publish=True, source=None):
+    def __init__(self, kind, root, share_root, folder, sig, info=None, photo_pass=False, publish=True, source=None,
+                 force=False, hold=False):
         super().__init__()
         self.kind, self.root, self.share_root, self.folder, self.sig = kind, root, share_root, folder, sig
         self.info, self.photo_pass, self.publish, self.source = info or {}, photo_pass, publish, source
+        self.force, self.hold = force, hold         # v0.122.4: indexshare.publish
 
     def run(self):
         from .. import indexshare as X
@@ -730,7 +732,8 @@ class _PublishJob(QRunnable):
             if not self.publish:                      # another computer publishes: only this one's own index
                 self.sig.published.emit(self.kind.slot, {"changed": True, "local": True, "info": info})
                 return
-            stamp = X.publish(None, self.kind, self.share_root, info, folder=self.folder, bump=False)
+            stamp = X.publish(None, self.kind, self.share_root, info, folder=self.folder, bump=False,
+                              force=self.force, hold=self.hold)
             self.sig.published.emit(self.kind.slot, stamp)
         except Exception as e:
             self.sig.published.emit(self.kind.slot, f"{type(e).__name__}: {e}")
@@ -787,6 +790,7 @@ class IndexSharing(QObject):
         self.kinds: dict[str, object] = {}          # slot -> indexshare.Kind
         self.sources: dict[str, object] = {}        # slot -> sources.Folder (None: the old single folder)
         self._busy: set[str] = set()
+        self._asked: set[str] = set()               # v0.122.4: slide passes asked for: published at once
         self._pending: dict[str, tuple] = {}        # slot -> (copy, stamp) waiting to be put in place
         self._local_mtime: dict[str, float] = {}
         self._signature = None
@@ -901,8 +905,10 @@ class IndexSharing(QObject):
             except Exception:
                 pass
             c = part.counts()
+            asked = slot in self._asked
+            self._asked.discard(slot)
             self._publish(slot, {"read": n, "slides": c["indexed"], "ocr": c["ocr"], "manual": c["manual"],
-                                 "unread": c["unread"]})
+                                 "unread": c["unread"]}, hold=bool(n) and not asked)   # n: a scan batch comes in
 
     def ask_pass(self, key: str, slot: str | None = None) -> bool:
         """'Index again now' on a computer that does not index: asks the indexing computer of the folder (`slot`)
@@ -985,23 +991,30 @@ class IndexSharing(QObject):
                     continue
                 if self.errors.get(slot, "").endswith("indeks ostaje kakav je"):
                     self.errors.pop(slot, None)
+                again = X.take_request(db, self.win.settings, X.REPUBLISH_KEY.format(slot))   # v0.122.4
                 if not kind.photos:
                     counted.append((kind.src, X.local_path(root)))
                     reread = X.REREAD_KEY if kind.src is None else f"{X.REREAD_KEY}_{kind.src}"
+                    if again:                              # another computer found the published file broken
+                        self._publish(slot, {}, force=True)
                     if X.take_request(db, self.win.settings, reread):
                         part = self._slide_part(kind.src)
                         if part is not None:
                             part.forget_ocr()
+                        self._asked.add(slot)
                         self.win.index_slides()
                     elif X.take_request(db, self.win.settings, X.REQUEST_KEY.format(slot)):
+                        self._asked.add(slot)
                         self.win.index_slides()
-                    elif not self.stamps[slot] or not X.same_host(self.stamps[slot].get("host"), X.hostname()):
+                    elif not again and (not self.stamps[slot]
+                                        or not X.same_host(self.stamps[slot].get("host"), X.hostname())):
                         self._publish(slot, {})            # first publishing from this computer
                     continue
                 asked = X.take_request(db, self.win.settings, X.REQUEST_KEY.format(slot))
-                if (asked or time.time() - self.last_pass[slot] >= X.PASS_SECONDS) and slot not in self._busy:
+                if (asked or again or time.time() - self.last_pass[slot] >= X.PASS_SECONDS) \
+                        and slot not in self._busy:
                     self.last_pass[slot] = time.time()
-                    self._publish(slot, {}, photo_pass=True)
+                    self._publish(slot, {}, photo_pass=True, force=again)
         try:
             self.third.tick()
         except Exception as e:                          # never in the way of indexing
@@ -1022,7 +1035,8 @@ class IndexSharing(QObject):
         f = self.sources.get(slot)
         return f.path if f is not None else self.X.shared_root(self.win.db, self.kinds[slot])
 
-    def _publish(self, slot: str, info: dict, photo_pass: bool = False) -> None:
+    def _publish(self, slot: str, info: dict, photo_pass: bool = False, force: bool = False,
+                 hold: bool = False) -> None:
         X = self.X
         if slot in self._busy:
             return
@@ -1036,7 +1050,8 @@ class IndexSharing(QObject):
             return
         self._busy.add(slot)
         self._pool.start(_PublishJob(kind, self.root(slot), self._share_root(slot), self.folder, self._sig, info,
-                                     photo_pass, publish=not other, source=self.sources.get(slot)))
+                                     photo_pass, publish=not other, source=self.sources.get(slot),
+                                     force=force, hold=hold))
 
     def _watch_local(self, slot: str) -> None:
         """This computer's index file changed (written by the program without a window): show it."""
@@ -1117,6 +1132,12 @@ class IndexSharing(QObject):
         if self._stopped:                       # the window is closing: a late result changes nothing
             return
         self.errors[slot] = msg
+        fol = self.followers.get(slot)
+        if fol is not None and fol.broken():    # v0.122.4: the published file itself is broken: publish it again
+            try:
+                fol.ask_republish(self.win.db)
+            except Exception:                   # the database is away: asked again after the next two checks
+                pass
 
     def _published(self, slot: str, stamp) -> None:
         self._busy.discard(slot)

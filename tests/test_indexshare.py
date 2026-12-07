@@ -495,3 +495,301 @@ def test_indexer_puts_labels_in_the_queue_and_takes_the_third_reading(db, tmp_pa
     ocr3.set_enabled(db.conn, ocr3.hostname(), False)
     ix.tick(now=1003.0)
     assert ix.third.worker is None and not ix.third.lock.held
+
+
+# ---------------------------------------------------------------- v0.122.4: less traffic when publishing
+def _slide_names(*minutes):
+    return [f"slide-2026-11-04T07-{m:02d}-00-R1-S1" for m in minutes]
+
+
+def _add_slides(names, case="10741/26"):
+    mine = S.SlideIndex(localindex.connect(localindex.SLIDES))
+    for i, n in enumerate(names):
+        mine.record_ocr(n, case, f"{i + 1:06d}", "")
+    mine.conn.close()
+
+
+def _age_stamp(db, kind, seconds):
+    """The stamp says the index was published `seconds` ago (the clock moved on)."""
+    p = X.publish_dir(db) / kind.stamp
+    st = json.loads(p.read_text())
+    st["published_at"] = (datetime.now() - timedelta(seconds=seconds)).isoformat(timespec="seconds")
+    p.write_text(json.dumps(st))
+
+
+def test_unchanged_index_is_neither_copied_nor_hashed(db, tmp_path, monkeypatch):
+    _pc(monkeypatch, tmp_path, "STORAGE")
+    _add_slides(_slide_names(6, 12))
+    first = X.publish(db, X.SLIDES, str(tmp_path / "skener"))
+    assert first["changed"] and first["rows"] == 2
+    snaps, hashes = [], []
+    real_snapshot, real_sha = X.snapshot, X.file_sha
+    monkeypatch.setattr(X, "snapshot", lambda *a, **k: snaps.append(1) or real_snapshot(*a, **k))
+    monkeypatch.setattr(X, "file_sha", lambda p: hashes.append(p) or real_sha(p))
+    for _ in range(3):                                   # passes that read nothing and touched nothing
+        again = X.publish(db, X.SLIDES, str(tmp_path / "skener"), {"read": 0})
+        assert not again["changed"] and again["sha256"] == first["sha256"]
+    assert snaps == [] and hashes == []
+    assert X.read_stamp(X.publish_dir(db), X.SLIDES)["info"] == {"read": 0}    # the stamp still shows the pass
+    _add_slides(_slide_names(15))                        # a new slide: copied, hashed once, published
+    third = X.publish(db, X.SLIDES, str(tmp_path / "skener"))
+    assert third["changed"] and third["rows"] == 3 and len(snaps) == 1
+    assert len(hashes) == 1                              # the copy only: the published file is not read back
+    assert X.file_sha(X.publish_dir(db) / X.SLIDES.file) == third["sha256"]
+    # a write that changes nothing the other computers see: one copy and hash, nothing published
+    con = localindex.connect(localindex.SLIDES)
+    with con:
+        con.execute("UPDATE slide_index SET updated_by = 'x'")
+    con.close()
+    fourth = X.publish(db, X.SLIDES, str(tmp_path / "skener"))
+    assert not fourth["changed"] and len(snaps) == 2
+    X.publish(db, X.SLIDES, str(tmp_path / "skener"))
+    assert len(snaps) == 2                               # and then not even that
+    # the published file went away: published again although the index did not change
+    (X.publish_dir(db) / X.SLIDES.file).unlink()
+    assert X.publish(db, X.SLIDES, str(tmp_path / "skener"))["changed"]
+
+
+def test_fingerprint_follows_every_write(tmp_path, monkeypatch):
+    monkeypatch.setenv(localindex.ENV, str(tmp_path / "ix"))
+    _add_slides(_slide_names(6))
+    path = localindex.index_path(localindex.SLIDES)
+    one = X.fingerprint(path)
+    assert one is not None and X.fingerprint(path) == one
+    _add_slides(_slide_names(12))
+    assert X.fingerprint(path) != one
+    Path(f"{path}-journal").write_bytes(b"")             # a write under way: never taken as unchanged
+    assert X.fingerprint(path) is None
+    assert X.fingerprint(tmp_path / "nema.db") is None
+
+
+def test_scan_batch_published_at_most_every_ten_minutes(db, tmp_path, monkeypatch):
+    _pc(monkeypatch, tmp_path, "STORAGE")
+    root = str(tmp_path / "skener")
+    _add_slides(_slide_names(1))
+    first = X.publish(db, X.SLIDES, root, {"read": 1}, hold=True)      # the first slide after a quiet time
+    assert first["changed"]
+    _add_slides(_slide_names(1, 2))                      # the batch goes on
+    held = X.publish(db, X.SLIDES, root, {"read": 1}, hold=True)
+    assert held["held"] and not held["changed"] and held["sha256"] == first["sha256"]
+    assert X.read_stamp(X.publish_dir(db), X.SLIDES)["checked_at"]    # the stamp still says it is alive
+    _age_stamp(db, X.SLIDES, X.BATCH_SECONDS + 5)        # ten minutes since the last one: published now
+    _add_slides(_slide_names(1, 2, 3))
+    ten = X.publish(db, X.SLIDES, root, {"read": 1}, hold=True)
+    assert ten["changed"] and ten["rows"] == 3
+    _add_slides(_slide_names(1, 2, 3, 4))
+    assert X.publish(db, X.SLIDES, root, {"read": 1}, hold=True)["held"]
+    over = X.publish(db, X.SLIDES, root, {"read": 0})    # a pass with nothing new: the batch is over
+    assert over["changed"] and over["rows"] == 4
+    _add_slides(_slide_names(1, 2, 3, 4, 5))
+    assert X.publish(db, X.SLIDES, root, {"read": 1}, hold=True, force=True)["changed"]   # force wins
+
+
+def test_indexer_publishes_a_scan_batch_when_it_is_over(db, tmp_path, monkeypatch):
+    """The program without a window: a pass that read new labels keeps them back while it published less than ten
+    minutes ago; the next pass that reads nothing publishes them, without anyone doing anything."""
+    from sinoptik import sources
+    from test_slides import _slide
+    _pc(monkeypatch, tmp_path, "STORAGE")
+    slide_root = tmp_path / "skener"
+    names = _slide_names(6, 12, 15)
+    _slide(slide_root, names[0], "slide 0")
+    db.set_setting(S.SETTING_KEY, str(slide_root))
+    answers = {}
+
+    def ocr(jpeg, upside_down=False):
+        return answers[jpeg]
+
+    def scan(i):
+        _slide(slide_root, names[i], f"slide {i}")
+        answers[S.read_image(slide_root / names[i], "LABEL")] = ["10741/26", f"00000{i + 1}"]
+    answers[S.read_image(slide_root / names[0], "LABEL")] = ["10741/26", "000001"]
+    ix = X.Indexer(db, Settings(), log=lambda *a: None, ocr_engine=ocr, second=str)
+    done = ix.tick(now=1000.0)
+    f = sources.current("slides")[0]
+    sl, kind = f"slides-{f.id}", X.for_folder(f)
+    assert done[sl]["changed"] and done[sl]["rows"] == 1
+    scan(1)
+    done = ix.tick(now=1000.0 + X.PASS_SECONDS)
+    assert done[sl]["held"] and done[sl]["info"]["read"] == 1
+    assert X.read_stamp(X.publish_dir(db), kind)["rows"] == 1
+    done = ix.tick(now=1000.0 + 2 * X.PASS_SECONDS)                    # nothing new: the batch is over
+    assert done[sl]["changed"] and done[sl]["rows"] == 2
+    # a pass asked for from another computer is published at once, also with new labels
+    scan(2)
+    X.request(db, X.REQUEST_KEY.format(sl))
+    done = ix.tick(now=1000.0 + 2 * X.PASS_SECONDS + 10)
+    assert done[sl]["changed"] and done[sl]["rows"] == 3
+
+
+def test_broken_published_copy_is_refused_and_published_again(db, tmp_path, monkeypatch):
+    """The published copy is no longer read back after the upload: a truncated or damaged published file must be
+    refused by every other computer, which keeps its index, and the indexing computer publishes it again."""
+    from sinoptik import sources
+    from test_slides import _slide
+    _pc(monkeypatch, tmp_path, "STORAGE")
+    slide_root = tmp_path / "skener"
+    names = _slide_names(6, 12)
+    _slide(slide_root, names[0], "slide 0")
+    db.set_setting(S.SETTING_KEY, str(slide_root))
+    answers = {S.read_image(slide_root / names[0], "LABEL"): ["10741/26", "000001"]}
+    ix = X.Indexer(db, Settings(), log=lambda *a: None, ocr_engine=lambda j, upside_down=False: answers[j],
+                   second=str)
+    ix.tick(now=1000.0)
+    f = sources.current("slides")[0]
+    sl, kind = f"slides-{f.id}", X.for_folder(f)
+    folder = X.publish_dir(db)
+
+    _pc(monkeypatch, tmp_path, "PATOLOG-1")
+    fol = X.Follower(kind, folder)
+    first = fol.check()
+    fol.install(fol.fetch(first), first)
+    local = localindex.index_path(kind.file)
+    before = local.read_bytes()
+
+    def mine():
+        con = sqlite3.connect(str(local))
+        try:
+            return [r[0] for r in con.execute("SELECT folder FROM slide_index ORDER BY folder")]
+        finally:
+            con.close()
+    assert mine() == [names[0]]
+
+    _pc(monkeypatch, tmp_path, "STORAGE")
+    _slide(slide_root, names[1], "slide 1")
+    answers[S.read_image(slide_root / names[1], "LABEL")] = ["10741/26", "000002"]
+    assert ix.tick(now=1000.0 + X.PASS_SECONDS)[sl]["held"]                     # a scan batch: kept back
+    second = ix.tick(now=1000.0 + 2 * X.PASS_SECONDS)[sl]                         # until it is over
+    assert second["changed"] and second["rows"] == 2
+    published = folder / kind.file
+    good = published.read_bytes()
+
+    _pc(monkeypatch, tmp_path, "PATOLOG-1")
+    for broken in (good[: len(good) // 2],                                      # cut short
+                   good[:100] + bytes(b ^ 0xFF for b in good[100:164]) + good[164:]):   # damaged, same size
+        published.write_bytes(broken)
+        fol = X.Follower(kind, folder)
+        new = fol.check()
+        assert new is not None and new["sha256"] == second["sha256"]
+        with pytest.raises(OSError):
+            fol.fetch(new)
+        assert not (localindex.index_dir() / f"{kind.file}.novi").exists()
+        assert local.read_bytes() == before and mine() == [names[0]]              # the old index stays
+        assert fol.have["sha256"] == first["sha256"] and not fol.broken()
+        with pytest.raises(OSError):                                             # the same stamp twice
+            fol.fetch(fol.check())
+        assert fol.broken()
+    fol.ask_republish(db)
+    assert not fol.broken() and db.setting(X.REPUBLISH_KEY.format(sl))
+
+    _pc(monkeypatch, tmp_path, "STORAGE")                                        # its next look, not yet due
+    again = ix.tick(now=1000.0 + 2 * X.PASS_SECONDS + 15)[sl]
+    assert again["changed"] and X.file_sha(published) == again["sha256"]
+    assert ix.tick(now=1000.0 + 2 * X.PASS_SECONDS + 30) == {}                   # each request once
+
+    _pc(monkeypatch, tmp_path, "PATOLOG-1")
+    new = fol.check()
+    fol.install(fol.fetch(new), new)
+    assert mine() == names and fol.bad is None
+
+
+def test_cut_short_upload_never_replaces_the_published_index(db, tmp_path, monkeypatch):
+    _pc(monkeypatch, tmp_path, "STORAGE")
+    _add_slides(_slide_names(6))
+    first = X.publish(db, X.SLIDES, str(tmp_path / "skener"))
+    published = X.publish_dir(db) / X.SLIDES.file
+    _add_slides(_slide_names(6, 12))
+    real = X.shutil.copyfile
+
+    def cut(src, dst):
+        real(src, dst)
+        with open(dst, "r+b") as fh:
+            fh.truncate(1000)
+    monkeypatch.setattr(X.shutil, "copyfile", cut)
+    with pytest.raises(OSError):
+        X.publish(db, X.SLIDES, str(tmp_path / "skener"))
+    assert X.file_sha(published) == first["sha256"] == X.read_stamp(X.publish_dir(db), X.SLIDES)["sha256"]
+    assert sorted(p.name for p in X.publish_dir(db).iterdir()) == ["preparati.db", "preparati.json"]
+    monkeypatch.setattr(X.shutil, "copyfile", real)
+    assert X.publish(db, X.SLIDES, str(tmp_path / "skener"))["rows"] == 2                # tried again next pass
+
+
+def test_organ_training_uses_only_a_published_copy_that_matches_its_stamp(db, tmp_path, monkeypatch):
+    from sinoptik import organ_check
+    _pc(monkeypatch, tmp_path, "GROSS")
+    root = tmp_path / "foto"
+    _photos(root)
+    db.set_setting(P.SETTING_KEY, str(root))
+    f = _folders(db)["photos"]
+    P.FolderIndex.for_folder(f).build()
+    X.publish(db, X.for_folder(f), str(root))
+    published = X.publish_dir(db) / X.for_folder(f).file
+    _pc(monkeypatch, tmp_path, "JAKI-PC")
+    own = localindex.index_path(X.for_folder(f).file)
+    own.parent.mkdir(parents=True, exist_ok=True)
+    own.write_bytes(b"")
+    os.utime(own, (time.time() - 3600, time.time() - 3600))   # older than the published copy, which wins
+    assert organ_check.photo_folders(db)[0][2] == published
+    data = published.read_bytes()
+    published.write_bytes(data[:100] + bytes(b ^ 0xFF for b in data[100:164]) + data[164:])
+    assert organ_check.photo_folders(db)[0][2] == own
+
+
+def test_open_program_holds_a_scan_batch_and_publishes_again_on_request(qapp, db, tmp_path, monkeypatch):
+    """The open program on the Storage PC: the same ten-minute rule after its own slide passes, a pass asked for
+    from another computer at once, and a new publishing when a computer found the published file broken."""
+    from PySide6.QtCore import QSettings
+    from sinoptik import sources
+    from sinoptik.engine import load_all
+    from sinoptik.ui.main_window import MainWindow
+    _pc(monkeypatch, tmp_path, "STORAGE")
+    slide_root = tmp_path / "skener"
+    slide_root.mkdir()
+    db.set_setting(S.SETTING_KEY, str(slide_root))
+    monkeypatch.setattr("sinoptik.ui.main_window.IndexJob", lambda *a, **k: None)
+    w = MainWindow(load_all(Path(__file__).resolve().parents[1] / "protocols"), db)
+    w.settings = QSettings(str(tmp_path / "storage.ini"), QSettings.IniFormat)
+    f = sources.current(sources.SLIDES)[0]
+    slot, kind = f"slides-{f.id}", X.for_folder(f)
+    sharing = w.index_sharing
+    sharing.timer.stop()
+
+    def settle():
+        sharing._pool.waitForDone(10_000)
+        qapp.processEvents()
+        return X.read_stamp(X.publish_dir(db), kind)
+    sharing.tick()
+    first = settle()
+    assert sharing.modes[slot] == X.PUBLISH and first["host"] == "STORAGE"
+    part = w.slide_index.index_of(f.id)
+    names = _slide_names(6, 12, 15)
+    part.record_ocr(names[0], "10741/26", "000001", "")
+    sharing.slide_pass_done(1, f.id)                                    # a scan batch: kept back
+    assert settle()["sha256"] == first["sha256"]
+    sharing.slide_pass_done(0, f.id)                                    # nothing new: published at once
+    over = settle()
+    assert over["sha256"] != first["sha256"] and over["rows"] == 1
+    part.record_ocr(names[1], "10741/26", "000002", "")
+    X.request(db, X.REQUEST_KEY.format(slot))                           # asked for from another computer
+    sharing.tick()
+    sharing.slide_pass_done(1, f.id)
+    assert settle()["rows"] == 2
+    # a computer found the published file broken twice: published again at the next look
+    fol = X.Follower(kind, X.publish_dir(db))
+    fol.bad = (over["sha256"], 2)
+    sharing.followers[slot] = fol
+    sharing._failed(slot, "indeks je upravo objavljen ponovo")
+    assert db.setting(X.REPUBLISH_KEY.format(slot)) and fol.bad is None
+    before = settle()
+    published = X.publish_dir(db) / kind.file
+    data = published.read_bytes()                                       # damaged, same size: only the request
+    published.write_bytes(data[:100] + bytes(b ^ 0xFF for b in data[100:164]) + data[164:])   # finds it
+    sharing.tick()
+    again = settle()
+    assert again["published_at"] >= before["published_at"] and again["sha256"] == before["sha256"]
+    assert X.file_sha(X.publish_dir(db) / kind.file) == again["sha256"]
+    w.dirty = False
+    sharing.stop()
+    sharing._pool.waitForDone(10_000)
+    w.slide_index.close() if hasattr(w.slide_index, "close") else w.slide_index.conn.close()
+    w.close()

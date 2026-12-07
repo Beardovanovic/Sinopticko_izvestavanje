@@ -416,17 +416,30 @@ def collect(conn, folders: list[tuple], groups: Groups, decisions: dict | None =
 
 def photo_folders(db) -> list[tuple]:
     """(id, path here, index file) of every photo source folder: the copy published next to the database when it
-    is there (the indexing PC writes it after every pass), else this PC's own index file."""
+    is there (the indexing PC writes it after every pass) and matches its stamp, else this PC's own index file."""
     from . import indexshare, localindex, sources
     items = sources.current(sources.PHOTOS) or sources.folders(db.conn, sources.PHOTOS)
     pub = indexshare.publish_dir(db)
     out = []
     for f in items:
         name = localindex.file_name("photos", f.id)
-        cands = [p for p in ((pub / name) if pub else None, localindex.index_path(name)) if p and p.is_file()]
+        published = (pub / name) if pub and _published_ok(pub, f, pub / name) else None
+        cands = [p for p in (published, localindex.index_path(name)) if p and p.is_file()]
         best = max(cands, key=lambda p: p.stat().st_mtime) if cands else None
         out.append((f.id, f.where, best))
     return out
+
+
+def _published_ok(pub, folder, path) -> bool:
+    """v0.122.4: the published copy is not read back when it is written, so it is used only when its checksum is
+    the one in its stamp (the same check every computer makes before it takes a copy)."""
+    from . import indexshare
+    try:
+        st = indexshare.read_stamp(pub, indexshare.for_folder(folder))
+        return bool(st) and path.is_file() and path.stat().st_size == st.get("size") \
+            and indexshare.file_sha(path) == st.get("sha256")
+    except (OSError, KeyError, AttributeError):
+        return False
 
 
 # ================================================================ the split and the classifier
