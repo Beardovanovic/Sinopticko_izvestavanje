@@ -131,6 +131,9 @@ def headless_indexing() -> int:
     except storage.StorageError as e:
         _log(f"GREŠKA (indeksiranje): {e}")
         return 2
+    from sinoptik import background            # PR B: lower CPU, disk and memory priority; never a pause
+    if background.process_background():
+        _log("Indeksiranje radi u pozadinskom režimu (niži prioritet procesora i diska).")
     rc = Indexer(db, QSettings(), log=_log).run()
     from sinoptik import update
     if not update.outdated(cfg):                 # stopped from Fotografije/Sken: stays stopped

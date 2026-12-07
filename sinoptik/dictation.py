@@ -48,6 +48,8 @@ LANGUAGE = "sr"
 LIVE_INTERVAL = 0.5                    # s između dva prikaza uživo; na slabijem računaru čim prethodni završi
 LIVE_MIN_AUDIO = 0.3                   # s novog zvuka pre sledećeg prikaza uživo
 LIVE_WINDOW = 15.0                     # s; duži snimak se uživo prepisuje u delovima (kraći prozor = brži prikaz)
+IDLE_UNLOAD = 20 * 60                  # s bez diktiranja posle kojih se oba modela izbacuju iz memorije (PR B)
+IDLE_CHECK = 60.0                      # s između dve provere da li su modeli dugo neiskorišćeni
 WORDLIST_FILE = "diktiranje_recnik.txt"
 PROMPT_MAX_CHARS = 600                 # Whisper uzima ~224 tokena prompta; srpska reč je 2–4 tokena
 
@@ -248,11 +250,18 @@ def cuda_available() -> bool:
         return False
 
 
-def load_whisper(path: Path, device: str | None = None):
+def cpu_threads(live: bool = False) -> int:
+    """Niti procesora za jedan model: konačni prolaz sva jezgra osim jednog; prikaz uživo (PR B) pola jezgara,
+    jer se ponavlja svakih pola sekunde dok patolog govori i inače drži procesor skoro na 100 %."""
+    cores = os.cpu_count() or 4
+    return max(1, cores // 2) if live else max(1, cores - 1)
+
+
+def load_whisper(path: Path, device: str | None = None, threads: int | None = None):
     """(WhisperModel, uređaj). Grafička kartica: int8_float16 (~1,5 GB za large-v3 umesto ~3 GB; radi i na
     slabijim karticama); ako ne uspe (memorija, CUDA biblioteke) ili kartice nema: procesor, int8."""
     from faster_whisper import WhisperModel
-    threads = max(1, (os.cpu_count() or 4) - 1)
+    threads = threads or cpu_threads()
     if device in (None, "cuda") and cuda_available():
         try:
             return WhisperModel(str(path), device="cuda", compute_type="int8_float16", cpu_threads=threads), "cuda"
@@ -263,9 +272,14 @@ def load_whisper(path: Path, device: str | None = None):
 
 
 class Models:
-    """Učitani modeli (jednom po programu, u pozadini). Na grafičkoj kartici (CUDA) int8_float16, inače int8 na procesoru."""
+    """Učitani modeli (jednom po programu, u pozadini). Na grafičkoj kartici (CUDA) int8_float16, inače int8 na procesoru.
 
-    def __init__(self, root: Path | None = None, final_name: str | None = None):
+    PR B (6 Dec 2026): modeli se učitavaju tek kad patolog uđe u polje sa diktiranjem ili pritisne „Diktiraj”
+    (start()), ne kad se otvori obrazac, i izbacuju se iz memorije posle IDLE_UNLOAD sekundi bez diktiranja
+    (unload_if_idle); sledeće diktiranje ih učita ponovo, a snimanje za to vreme teče (Session čeka ready)."""
+
+    def __init__(self, root: Path | None = None, final_name: str | None = None, clock=time.monotonic,
+                 idle_unload: float | None = None):
         self.root, self.final_name = root, final_name
         self.live = self.final = None
         self.error: str | None = None
@@ -276,6 +290,11 @@ class Models:
         self.user_final: Path | None = None     # v0.51: the signed-in user's own model (dictation_models.sync)
         self.final_label = ""
         self._live_path: Path | None = None
+        self.clock = clock
+        self.idle_unload = IDLE_UNLOAD if idle_unload is None else idle_unload
+        self.last_used = clock()
+        self.sessions = 0                       # diktiranja u toku (snimanje ili konačni prolaz)
+        self._watch: threading.Thread | None = None
 
     def use_user_model(self, path: Path | None, label: str = "") -> None:
         """Final pass on the user's own model (None: the base model); reloads in the background if it changed."""
@@ -296,10 +315,58 @@ class Models:
             return self.user_final
         return final_p
 
+    def touch(self) -> None:
+        self.last_used = self.clock()
+
+    @property
+    def loaded(self) -> bool:
+        return self.final is not None or self.live is not None
+
     def start(self) -> None:
+        self.touch()
         if not self._started:
             self._started = True
             threading.Thread(target=self._load, name="whisper-load", daemon=True).start()
+            if self.idle_unload and (self._watch is None or not self._watch.is_alive()):
+                self._watch = threading.Thread(target=self._watch_idle, name="whisper-idle", daemon=True)
+                self._watch.start()
+
+    def session_started(self) -> None:
+        self.sessions += 1
+        self.touch()
+
+    def session_ended(self) -> None:
+        self.sessions = max(0, self.sessions - 1)
+        self.touch()
+
+    def unload_if_idle(self, now: float | None = None) -> bool:
+        """Both models out of memory when nobody dictated for idle_unload seconds. True when it unloaded. Never
+        while a model is loading, a dictation is running or a transcription holds the lock."""
+        now = self.clock() if now is None else now
+        if not self._started or not self.ready.is_set() or self.sessions or not self.idle_unload:
+            return False
+        if now - self.last_used < self.idle_unload:
+            return False
+        if not self._lock.acquire(blocking=False):
+            return False
+        try:
+            if self.sessions or self.clock() - self.last_used < self.idle_unload:
+                return False
+            self.final = self.live = None
+            self._live_path = None
+            self.ready.clear()
+            self._started = False
+        finally:
+            self._lock.release()
+        import gc
+        gc.collect()
+        return True
+
+    def _watch_idle(self) -> None:
+        while self._started:
+            time.sleep(min(IDLE_CHECK, max(1.0, self.idle_unload / 4)))
+            if self.unload_if_idle():
+                return
 
     def _load(self) -> None:
         try:
@@ -314,7 +381,8 @@ class Models:
             self.final, self.device = load_whisper(final_p)
             try:
                 if not keep_live:
-                    self.live = self.final if live_p == final_p else load_whisper(live_p, self.device)[0]
+                    self.live = self.final if live_p == final_p else \
+                        load_whisper(live_p, self.device, cpu_threads(live=True))[0]
                     self._live_path = live_p
             except Exception:                                # noqa: BLE001 (oba ne staju na karticu)
                 self._load_cpu()
@@ -324,6 +392,7 @@ class Models:
             self.ready.set()
 
     def transcribe(self, audio, final: bool, prompt: str) -> str:
+        self.touch()
         with self._lock:
             try:
                 return self._transcribe(audio, final, prompt)
@@ -340,7 +409,7 @@ class Models:
         self.final = self.live = None
         self._live_path = live_p
         self.final, _ = load_whisper(final_p, "cpu")
-        self.live = self.final if live_p == final_p else load_whisper(live_p, "cpu")[0]
+        self.live = self.final if live_p == final_p else load_whisper(live_p, "cpu", cpu_threads(live=True))[0]
         self.device = "cpu"
 
     def _transcribe(self, audio, final: bool, prompt: str) -> str:
@@ -348,6 +417,7 @@ class Models:
 
     def transcribe_segments(self, audio, prompt: str) -> tuple[str, list]:
         """Final pass with the segments and their times (v0.51: what the learning stores)."""
+        self.touch()
         with self._lock:
             try:
                 return run_whisper_segments(self.final, audio, prompt)
@@ -471,6 +541,7 @@ class Session:
         self.raw_text = ""                   # v0.51: Whisper's final text before the learned corrections
         self.segments: list = []
         self.final_audio = None
+        self._counted = False                # PR B: Models.sessions holds the models in memory while this runs
 
     # audio
     def _callback(self, indata, frames, t, st):            # nit PortAudio-a
@@ -484,14 +555,34 @@ class Session:
         with self._lock:
             return np.concatenate(self._chunks) if self._chunks else np.zeros(0, dtype="float32")
 
+    def _begin(self) -> None:
+        if hasattr(self.models, "start"):    # PR B: models load on the first dictation; recording starts at once
+            self.models.start()
+        if hasattr(self.models, "session_started"):
+            self.models.session_started()
+            self._counted = True
+
+    def _end(self) -> None:
+        if self._counted:
+            self._counted = False
+            self.models.session_ended()
+
     def start(self) -> None:
+        self._begin()
+        try:
+            self._start_stream()
+        except Exception:
+            self._end()
+            raise
+        threading.Thread(target=self._live_loop, name="whisper-live", daemon=True).start()
+
+    def _start_stream(self) -> None:
         if self._stream_factory:
             self._stream = self._stream_factory(self._callback)
         else:
             self._stream, self._rate = open_input(self._callback)
         self._recording.set()
         self._stream.start()
-        threading.Thread(target=self._live_loop, name="whisper-live", daemon=True).start()
 
     def stop(self) -> None:
         """Kraj snimanja; konačni prolaz u pozadini, rezultat preko on_final."""
@@ -507,6 +598,7 @@ class Session:
     def cancel(self) -> None:
         """Prekid bez konačnog prolaza (greška)."""
         self._recording.clear()
+        self._end()
         try:
             if self._stream is not None:
                 self._stream.stop()
@@ -543,6 +635,12 @@ class Session:
                 self._committed, self._window_start = full, len(audio)
 
     def _final(self) -> None:
+        try:
+            self._final_pass()
+        finally:
+            self._end()
+
+    def _final_pass(self) -> None:
         self.models.ready.wait()
         if self.models.error:
             self.on_error(self.models.error)

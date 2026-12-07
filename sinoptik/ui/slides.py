@@ -20,7 +20,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QDialog, QDialogButtonBox, QFo
                                QListView, QListWidget, QListWidgetItem, QMenu, QMessageBox, QPushButton,
                                QSplitter, QStyle, QTabWidget, QVBoxLayout, QWidget)
 
-from .. import casenum, ocr, opening
+from .. import background, casenum, ocr, opening
 from .. import slides as S
 from . import theme
 from .photos import also_numbers, et_label
@@ -829,13 +829,19 @@ class IndexJob(QRunnable):
         if touch or (missing and complete):
             self.sig.found.emit(self._key(""), S.SlideRead(touch=touch, missing=missing if complete else []))
         n = 0
+        times: list[float] = []
         second = ocr.second_engine()                  # Tesseract, or None: RapidOCR decides alone
         engine = ocr.read_label_lines if ocr.available() else None
-        for p, mtime in todo[:self.limit]:
-            read = S.read_slide(p, engine, second)
-            read.mtime = mtime
-            self.sig.found.emit(self._key(S.slide_key(self.root, p)), read)
-            n += 1
+        with background.thread_background():          # PR B: the file sharing of the slides goes first
+            for p, mtime in todo[:self.limit]:
+                t0 = time.perf_counter()
+                read = S.read_slide(p, engine, second)
+                times.append(time.perf_counter() - t0)
+                read.mtime = mtime
+                self.sig.found.emit(self._key(S.slide_key(self.root, p)), read)
+                n += 1
+        if times:                                     # how long a slide takes, in sinoptik.log on this computer
+            opening.log(background.slide_times_line("program", len(times), sum(times), max(times)))
         self.sig.done.emit(n, "")
 
 
