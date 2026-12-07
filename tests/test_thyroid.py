@@ -569,7 +569,7 @@ def test_previous_nodules_are_copied_for_growth():
     nodules = T.nodules_from(prev)
     v = nodules[0]["values"]
     assert v == {"lobe": "right", "third": "lower", "position": ["medial"], "prev_size_mm": ["18", "12", "10"],
-                 "prev_date": "02.12.2026."}
+                 "prev_date": "02.12.2026.", "prev_eu": "5", "prev_acr": "4"}      # v0.123.0: the previous categories
     assert nodules[0]["final_eu"] is None and nodules[0]["rec"] == []
     now = _complete()
     now["nodules"][0]["values"].update(prev_size_mm=["10", "8", "10"], prev_date="01.06.2026.")

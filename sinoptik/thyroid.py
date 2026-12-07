@@ -85,6 +85,7 @@ class Opt:
     id: str
     label: str
     acr: int | None = None        # ACR TI-RADS points of the option (None: not scored)
+    legacy: bool = False          # kept only so old reports read as before; the form shows it only when it is set
 
 
 @dataclass(frozen=True)
@@ -134,8 +135,9 @@ MARGIN = TField("margin", "Ivica", "radio", _o(
     ("ill_defined", "Nejasna (loše ograničena)", 0),
     ("lobulated", "Režnjevita (mikrolobulirana)", 2),
     ("irregular", "Nepravilna (spikulisana, uglasta)", 2),
-    ("ete", "Ekstratireoidno širenje", 3),
-    ("undetermined", "Ne može se odrediti", 0)),
+    ("undetermined", "Ne može se odrediti", 0),
+    # before v0.123.0 ETE was a margin option; now it has its own field (ETE below), the old value reads as before
+    ("ete", "Ekstratireoidno širenje", 3, True)),
     "Nejasna ivica ne menja kategoriju; režnjevita i nepravilna su obeležja visokog rizika. Prekinute rubne "
     "kalcifikacije s protruzijom mekog tkiva = režnjevita ivica (ACR).")
 FOCI = TField("foci", "Ehogeni fokusi (sve što postoji)", "check", _o(
@@ -159,7 +161,13 @@ NODULE_PLACE = (
                                                          ("anterior", "Prednje"), ("posterior", "Zadnje"))),
     TField("size_mm", "Veličina: transverzalni × AP × longitudinalni", "mm3", hint="Sa halom, ako postoji (ACR)."),
 )
+ETE_OPTS = _o(("no", "Ne"), ("suspected", "Sumnja – izbočenje, prekid ili naleganje na kapsulu"),
+              ("obvious", "Očigledna invazija okolnih struktura"))
+ETE = TField("ete", "Ekstratireoidno širenje", "radio", ETE_OPTS,
+             "Opisati ga u nalazu (EU-TIRADS); punkcija bez obzira na kategoriju. ACR TI-RADS: ivica 3 boda; minimalno "
+             "širenje prijavljivati s oprezom.")
 NODULE_OTHER = (
+    ETE,
     TField("hr_uncertain", "Obeležje visokog rizika nije sigurno", "check",
            _o(("yes", "Da – u nedoumici kategorija EU-TIRADS 4 (ETA 2023)"))),
     TField("echotexture", "Ehostruktura", "radio", _o(("homogeneous", "Homogena"), ("heterogeneous", "Heterogena"))),
@@ -169,13 +177,20 @@ NODULE_OTHER = (
         ("type1", "Tip I – bez protoka"), ("type2", "Tip II – perinodularni i/ili slab intranodularni"),
         ("type3", "Tip III – izražen intranodularni"), ("not_done", "Doppler nije rađen"))),
     TField("elasticity", "Elastografija", "radio", _o(("soft", "Meko"), ("intermediate", "Srednje"), ("hard", "Tvrdo"),
-                                                      ("not_done", "Nije rađena"))),
+                                                      ("not_done", "Nije rađena")),
+           "Nepouzdana kod čvora > 30 mm, s makrokalcifikacijama, cističnog, dubokog ili u istmusu i kod spojenih "
+           "čvorova (EU-TIRADS)."),
     TField("scintigraphy", "Scintigrafija", "radio", _o(("hot", "Topao (vruć) čvor"), ("cold", "Hladan čvor"),
                                                         ("indeterminate", "Neodređeno"), ("not_done", "Nije rađena"))),
     TField("trachea", "Naleže na traheju ili traheoezofagealni žleb", "radio", _o(("no", "Ne"), ("yes", "Da"))),
+    TField("measurable", "Može se ponovljivo meriti na kontrolama", "radio", _o(("yes", "Da"), ("no", "Ne")),
+           "ACR TI-RADS: navesti kod čvora TR5 od 5–9 mm."),
     TField("change", "Promena u odnosu na prethodni", "radio", CHANGE),
     TField("prev_size_mm", "Prethodna veličina", "mm3"),
     TField("prev_date", "Datum prethodnog pregleda", "text"),
+    TField("prev_eu", "Prethodna kategorija EU-TIRADS", "num"),
+    TField("prev_acr", "Prethodni nivo ACR TI-RADS (TR)", "num",
+           "ACR TI-RADS: ako je nivo sada viši, sledeći ultrazvuk za godinu dana."),
 )
 NODULE_FIELDS = NODULE_PLACE + SCORED + NODULE_OTHER
 
@@ -233,6 +248,9 @@ GLAND = (
         ("normal", "Normalna"), ("increased", "Pojačana"), ("decreased", "Snižena"), ("not_done", "Nije rađeno"))),
     TField("retrosternal", "Retrosternalno širenje", "radio", _o(("no", "Ne"), ("yes", "Da"))),
     TField("trachea_dev", "Devijacija traheje", "radio", _o(("no", "Ne"), ("yes", "Da"))),
+    TField("thyroglossal", "Tireoglosalni kanal", "radio", _o(("normal", "Bez promena"),
+                                                              ("changed", "Promena (opisati u komentaru)"),
+                                                              ("not_seen", "Nije pregledan"))),
 )
 CONCLUSION = (
     TField("conclusion", "Zaključak", "text"),
@@ -279,6 +297,18 @@ def acr_text(level: int | None) -> str:
 def group(cat: int | None) -> str:
     """The colour group of an EU category or a TR level: benign, probably, suspicious, malignant, none."""
     return _GROUP.get(cat, "none")
+
+
+# ------------------------------------------------------------------------------------------------ rules version
+# v0.123.0 (Bojan, 7 Dec 2026: "implement all from acr and EU tirads") changed three calculations from the same ticks:
+# an entirely calcified nodule is EU-TIRADS 3, punctate foci in a mostly spongiform nodule are not microcalcifications,
+# a lymph node with a hilum but round is left to the doctor. A report signed before (no "rules" in its data) keeps the
+# old calculation: NmStore._row marks its nodules and lymph nodes with "_rules": 1, so nothing signed ever changes.
+RULES = 2
+
+
+def _new_rules(v: dict | None) -> bool:
+    return int((v or {}).get("_rules") or RULES) >= 2
 
 
 # ------------------------------------------------------------------------------------------------ small helpers
@@ -372,7 +402,8 @@ def _points(field: TField, value) -> int | None:
 
 def acr_points(values: dict) -> tuple[int | None, dict, list[str]]:
     """(total, points per group, the groups still missing). A spongiform nodule scores 0 and its other groups are
-    not counted (ACR17: "Do not add further points for other categories")."""
+    not counted (ACR17: "Do not add further points for other categories"). Extrathyroidal extension (its own field
+    since v0.123.0, before a margin option) gives the margin 3 points."""
     v = values or {}
     comp = v.get("composition")
     if comp in ("spongiform_entire", "spongiform_mostly"):
@@ -385,6 +416,8 @@ def acr_points(values: dict) -> tuple[int | None, dict, list[str]]:
             gaps.append(f.label)
         else:
             parts[f.key] = p
+    if "margin" in parts and v.get("ete") in ("suspected", "obvious"):
+        parts["margin"] = 3                  # ACR17 picks one margin; extrathyroidal extension is the highest (3)
     foci = [x for x in (v.get("foci") or []) if x]
     if not foci:
         gaps.append(FOCI.label)
@@ -436,6 +469,12 @@ def bodova(n: int | None) -> str:
 SOLID = ("solid", "mixed_solid", "undetermined")     # marked hypoechogenicity counts as high risk only here (EU17)
 
 
+def ete_of(values: dict) -> bool:
+    """Extrathyroidal extension suspected or obvious: the ETE field, or the margin option of reports before v0.123.0."""
+    v = values or {}
+    return v.get("ete") in ("suspected", "obvious") or v.get("margin") == "ete"
+
+
 def high_risk(values: dict) -> list[str]:
     """The EU-TIRADS high-risk features of the nodule (EU17 R5): non-oval shape, irregular margins,
     microcalcifications, marked hypoechogenicity of a solid nodule. Round counts as non-oval (coordinator,
@@ -447,7 +486,10 @@ def high_risk(values: dict) -> list[str]:
                     "round": "okrugao (nije ovalan)"}[v["shape"]])
     if v.get("margin") in ("lobulated", "irregular"):
         out.append("režnjevita ivica" if v["margin"] == "lobulated" else "nepravilna ivica")
-    if "punctate" in (v.get("foci") or []) and v.get("composition") not in ("pure_cyst", "spongiform_entire"):
+    # punctate foci in a spongiform nodule are the back walls of tiny cysts (ACR17: "not suspicious"; EU17: back-wall
+    # enhancement of a microcystic area "suggestive of benignity") – also in a mostly spongiform one since v0.123.0
+    not_micro = ("pure_cyst", "spongiform_entire") + (("spongiform_mostly",) if _new_rules(v) else ())
+    if "punctate" in (v.get("foci") or []) and v.get("composition") not in not_micro:
         out.append("mikrokalcifikacije")
     if v.get("echogenicity") == "marked_hypo" and v.get("composition") in SOLID:
         out.append("izrazito hipoehogen")
@@ -474,7 +516,7 @@ def eu_category(values: dict) -> tuple[int | None, list[str]]:
         return 4, ["izrazito hipoehogen, ali nije solidan"]
     if echo in ("isoechoic", "hyperechoic"):
         return 3, ["izoehogen" if echo == "isoechoic" else "hiperehogen"]
-    if comp == "undetermined" and echo == "undetermined" and "macro" in (v.get("foci") or []):
+    if comp == "undetermined" and echo == "undetermined" and "macro" in (v.get("foci") or []) and _new_rules(v):
         # EU17: "Isolated macrocalcification, occupying an entirely calcified nodule: low risk"
         return 3, ["potpuno kalcifikovan čvor (makrokalcifikacija)"]
     if echo == "anechoic":
@@ -485,6 +527,40 @@ def eu_category(values: dict) -> tuple[int | None, list[str]]:
 def eu_line(values: dict) -> str:
     cat, why = eu_category(values)
     return (f"{eu_text(cat)} ({', '.join(why)})" if cat else f"EU-TIRADS: {', '.join(why)}")
+
+
+def eu4_modifiers(values: dict) -> tuple[list[str], list[str]]:
+    """EU17, intermediate risk (not scored, the category stays): lower the risk "thin halo, a partially cystic
+    composition, comet-tail artifacts, peripheral vascularity, and low stiffness"; raise it "a thick halo, predominantly
+    central vascularity, and high stiffness" (the discontinuous rim has no option on the form). Vascularity: EU17
+    type II (perinodular) read as peripheral, type III (marked intranodular) as central. Shown on screen only."""
+    v = values or {}
+    lower, higher = [], []
+    if v.get("halo") == "thin":
+        lower.append("tanak halo")
+    if v.get("composition") in ("almost_cystic", "spongiform_mostly", "mixed_solid", "mixed_cystic"):
+        lower.append("delimično cističan sastav")
+    if "comet" in (v.get("foci") or []):
+        lower.append("artefakti repa komete")
+    if v.get("vascularity") == "type2":
+        lower.append("periferna vaskularizacija (tip II)")
+    if v.get("elasticity") == "soft":
+        lower.append("meko na elastografiji")
+    if v.get("halo") == "thick":
+        higher.append("debeo halo")
+    if v.get("vascularity") == "type3":
+        higher.append("pretežno centralna vaskularizacija (tip III)")
+    if v.get("elasticity") == "hard":
+        higher.append("tvrdo na elastografiji")
+    return lower, higher
+
+
+def eu4_note(values: dict) -> str:
+    """The on-screen line under an EU-TIRADS 4 nodule ('' without a modifier); never printed."""
+    lower, higher = eu4_modifiers(values)
+    parts = ([f"manji rizik – {', '.join(lower)}"] if lower else []) + \
+        ([f"veći rizik – {', '.join(higher)}"] if higher else [])
+    return f"Uz EU-TIRADS 4 (kategorija se ne menja; EU-TIRADS 2017): {'; '.join(parts)}." if parts else ""
 
 
 # ------------------------------------------------------------------------------------------------ lymph nodes
@@ -514,8 +590,15 @@ def node_class(values: dict) -> tuple[str | None, list[str]]:
             return "indeterminate", ["odsutan hilus"] + why
         return None, ["odsutan hilus bez drugih znakova: procenite"]
     if "hilum" in feats:
+        # ETA13 normal: "Hilum preserved. / Ovoid shape and normal size." – round with a hilum: the doctor decides
+        if rnd and _new_rules(v):
+            return None, ["očuvan hilus, ali okrugao oblik: procenite"]
         return "normal", ["očuvan hilus"]
     return None, ["označite hilus i izgled"]
+
+
+NODES_CLEAR = "Nivoi II–VI pregledani, bez suspektnih limfnih čvorova"
+NODES_CLEAR_TEXT = "Limfni čvorovi vrata: nivoi II–VI obostrano bez suspektnih limfnih čvorova."
 
 
 def node_final(node: dict) -> str | None:
@@ -567,9 +650,9 @@ def recommend_eu(values: dict, cat: int | None, nodes_suspicious: bool = False) 
             # intensity of follow-up."
             out.append((FOLLOW, "Aktivno praćenje (ultrazvuk na 6–12 meseci) ili punkcija, po dogovoru s pacijentom. "
                                 "Ako posle 2 godine nema promena, kontrole mogu biti ređe."))
-            if nodes_suspicious or v.get("margin") == "ete":
+            if nodes_suspicious or ete_of(v):
                 out.append((FNA, "Punkciju razmotriti: suspektan limfni čvor ili sumnja na ekstratireoidno širenje."))
-    if v.get("scintigraphy") != "hot" and not any(k == FNA for k, _t in out) and v.get("margin") == "ete":
+    if v.get("scintigraphy") != "hot" and not any(k == FNA for k, _t in out) and ete_of(v):
         out.append((FNA, "Sumnja na ekstratireoidno širenje: punkcija bez obzira na kategoriju."))
     return out
 
@@ -620,7 +703,16 @@ def recommend_acr(values: dict, level: int | None, selection: str | None = None)
             out.append((FOLLOW, ACR_FOLLOW[level][1]))
         if level == 5 and size is not None and size < 10:
             out.append((NOTE, "Čvor 5–9 mm: punkcija može biti opravdana (mikrokarcinom)."
-                       + (" Čvor naleže na traheju ili traheoezofagealni žleb." if v.get("trachea") == "yes" else "")))
+                       + (" Čvor naleže na traheju ili traheoezofagealni žleb." if v.get("trachea") == "yes" else "")
+                       + {"yes": " Čvor se može ponovljivo meriti na kontrolama.",
+                          "no": " Čvor se ne može ponovljivo meriti na kontrolama."}.get(v.get("measurable"), "")))
+    prev = _int(v.get("prev_acr"))
+    if prev is not None and level > prev and need in (NONE, FOLLOW):
+        # ACR17: "If a nodule's ACR TI-RADS level increases on follow-up, the next sonogram should be done in 1 year,
+        # regardless of its initial level."
+        out = [x for x in out if x[0] != NONE]
+        out.append((FOLLOW, f"Nivo ACR TI-RADS je viši nego na prethodnom pregledu (TR{prev} → TR{level}): "
+                            "sledeći ultrazvuk za godinu dana."))
     return out
 
 
@@ -707,8 +799,8 @@ def is_child(report: dict) -> bool:
 def blank(patient: str = "", exam_date: str | None = None, doctor: str = "", systems: str = DEFAULT_SYSTEMS) -> dict:
     return {"id": None, "patient_id": patient, "exam_date": exam_date or date.today().isoformat(), "doctor": doctor,
             "status": "draft", "systems": systems, "answers": {}, "comments": {}, "nodules": [], "nodes": [],
-            "no_nodules": False, "node_rec": [], "node_rec_auto": True, "report_text": None, "eu_max": None,
-            "acr_max": None, "version": 0}
+            "no_nodules": False, "node_rec": [], "node_rec_auto": True, "nodes_clear": False, "report_text": None,
+            "eu_max": None, "acr_max": None, "version": 0, "rules": RULES}
 
 
 def new_nodule(n: int) -> dict:
@@ -730,7 +822,8 @@ def renumber(items: list[dict]) -> list[dict]:
 
 def nodules_from(previous: dict, exam_date: str | None = None) -> list[dict]:
     """„Preuzmi čvorove iz prethodnog pregleda”: the same numbers and places; the old size becomes the previous size
-    (for growth); the features, categories and recommendation are described anew."""
+    (for growth) and the old final categories the previous categories; the features, categories and recommendation
+    are described anew."""
     out = []
     for f in previous.get("nodules") or []:
         v = f.get("values") or {}
@@ -739,6 +832,10 @@ def nodules_from(previous: dict, exam_date: str | None = None) -> list[dict]:
         if _filled(v.get("size_mm")):
             nf["values"]["prev_size_mm"] = list(v["size_mm"])
             nf["values"]["prev_date"] = date_label(previous.get("exam_date"))
+        # the previous final categories (ACR17: a level raised on follow-up -> the next scan in 1 year)
+        for key, cat in (("prev_eu", eu_final(f)), ("prev_acr", acr_final(f))):
+            if cat:
+                nf["values"][key] = str(cat)
         out.append(nf)
     return renumber(out)
 
@@ -911,6 +1008,11 @@ def missing(report: dict) -> list[tuple[str, str]]:
                 out.append((f"n{n}.acr_reason", f"Čvor {n}: razlog promene TR{calc} u TR{f['final_acr']}"))
         if not _filled(f.get("rec")):
             out.append((f"n{n}.rec", f"Čvor {n}: preporuka"))
+    if not is_child(report) and not report.get("nodes") and not report.get("nodes_clear") \
+            and any((eu_final(f) or 0) >= 4 for f in nodules):
+        # EU17 R6: "US assessment of the lymph nodes is … mandatory for intermediate- and high-risk ones"
+        out.append(("nodes", "Limfni čvorovi vrata: uz čvor EU-TIRADS 4 ili 5 pregled je obavezan – dodajte limfni "
+                             f"čvor ili označite „{NODES_CLEAR}”"))
     for x in report.get("nodes") or []:
         v, n = x.get("values") or {}, x.get("n")
         if not _filled(v.get("level")):
@@ -957,6 +1059,11 @@ def _pairs(fields, values: dict, comments: dict, skip=(), bare=()) -> list[str]:
     return out
 
 
+def _int(x) -> int | None:
+    n = number(x)
+    return int(n) if n is not None and n == int(n) and 1 <= n <= 5 else None
+
+
 def place_text(v: dict) -> str:
     lobe = label_of(NODULE_PLACE[0], v.get("lobe"))
     parts = [lobe] if lobe else []
@@ -982,12 +1089,17 @@ def nodule_text(report: dict, f: dict, ev: dict | None = None) -> list[str]:
     if feats:
         text = "; ".join(x for x in feats if x)
         lines.append(text[0].upper() + text[1:] + ".")
-    other = _pairs(NODULE_OTHER, v, c, skip=("hr_uncertain", "prev_size_mm", "prev_date"))
+    other = _pairs(NODULE_OTHER, v, c, skip=("hr_uncertain", "prev_size_mm", "prev_date", "prev_eu", "prev_acr"))
+    prev_cats = [t for sys_key, t in (("eu", f"EU-TIRADS {_int(v.get('prev_eu'))}"),
+                                      ("acr", f"TR{_int(v.get('prev_acr'))}"))
+                 if uses(report, sys_key) and _int(v.get(f"prev_{sys_key}"))]
     if _filled(v.get("prev_size_mm")):
         prev = size_text(v["prev_size_mm"])
         g = ev.get("growth")
         other.append(f"prethodno {prev}" + (f" ({v['prev_date']})" if _filled(v.get("prev_date")) else "")
-                     + ("; značajan rast" if g else ""))
+                     + "".join(f", {t}" for t in prev_cats) + ("; značajan rast" if g else ""))
+    elif prev_cats:
+        other.append("prethodno " + ", ".join(prev_cats))
     if other:
         text = "; ".join(other)
         lines.append(text[0].upper() + text[1:] + ".")
@@ -1119,6 +1231,8 @@ def report_text(report: dict, names: dict | None = None) -> str:
         chosen = node_rec_chosen(report)
         if chosen:
             lines.append("Preporuka: " + " ".join(chosen))
+    elif report.get("nodes_clear"):
+        lines += ["", NODES_CLEAR_TEXT]
     lines.append("")
     summary = []
     if uses(report, "eu") and ev.get("eu_max"):
@@ -1224,7 +1338,8 @@ def _stamped(report: dict) -> dict:
         nodules.append(dict(f, eu_calc=e.get("eu_calc"), acr_points=e.get("acr_total"), acr_calc=e.get("acr_calc")))
     return {"answers": report.get("answers") or {}, "comments": report.get("comments") or {}, "nodules": nodules,
             "nodes": renumber(list(report.get("nodes") or [])), "no_nodules": bool(report.get("no_nodules")),
-            "node_rec": list(report.get("node_rec") or []), "node_rec_auto": report.get("node_rec_auto", True) is not False}
+            "node_rec": list(report.get("node_rec") or []), "node_rec_auto": report.get("node_rec_auto", True) is not False,
+            "nodes_clear": bool(report.get("nodes_clear")), "rules": RULES}
 
 
 class NmStore:
@@ -1248,6 +1363,12 @@ class NmStore:
         d["no_nodules"] = bool(data.get("no_nodules"))
         d["node_rec"] = list(data.get("node_rec") or [])
         d["node_rec_auto"] = data.get("node_rec_auto", True) is not False
+        d["nodes_clear"] = bool(data.get("nodes_clear"))
+        d["rules"] = data.get("rules")
+        if d.get("status") == "final" and not d["rules"]:
+            # signed before v0.123.0: calculated exactly as when it was signed (see RULES)
+            for x in d["nodules"] + d["nodes"]:
+                x["values"] = dict(x.get("values") or {}, _rules=1)
         return d
 
     def get(self, report_id: int) -> dict | None:

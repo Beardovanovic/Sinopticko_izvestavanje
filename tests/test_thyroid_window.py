@@ -85,6 +85,7 @@ def _fill(w, patient="104242", age="45"):
     card = f.add_nodule()
     card.set_values(lobe="right", third="upper", size_mm=["12", "10", "14"], composition="solid",
                     echogenicity="mild_hypo", shape="oval", margin="smooth", foci=["none"])
+    f.nodes_clear.setChecked(True)          # v0.123.0: an EU-TIRADS 4 nodule needs the neck examined (EU17 R6)
     w._changed()
     return card
 
@@ -401,6 +402,43 @@ def test_the_shape_row_suggests_taller_than_long_for_eu_only(db, made):
     assert extra.isHidden()
     assert card.eu_badge.text() == "EU 5" and card.acr_badge.text() == "TR 4"    # ACR: 2 + 2 + 0 + 0 + 0
     assert "oblik: viši nego duži" in w.text.toPlainText()
+
+
+def test_v0123_rules_on_the_form(db, made, monkeypatch):
+    """Coordinator's decisions of 7 Dec 2026 (P1, P4, P5, P7): the ETE field, the old margin option shown only when a
+    report has it, the EU-TIRADS 4 modifiers and the Betezda advice on screen, the neck tick."""
+    import sinoptik.ui.thyroid_window as TW
+    u = _users(db)
+    w = made(u["nm"])
+    card = _fill(w)
+    old_ete = card.rows["margin"].choices.buttons["ete"]
+    assert old_ete.isHidden() and "ete" in card.rows                     # the new field; the old option hidden
+    card.set_values(ete="suspected", halo="thick", vascularity="type2")
+    w._changed()
+    assert card.acr_line.text().startswith("ACR TI-RADS: 2 + 2 + 0 + 3 + 0 = 7")
+    assert not card.eu4_line.isHidden() and "veći rizik – debeo halo" in card.eu4_line.text()
+    assert "manji rizik – periferna vaskularizacija (tip II)" in card.eu4_line.text()
+    assert "Uz EU-TIRADS 4" not in w.text.toPlainText()                  # on screen only
+    card.rows["margin"].set_value("ete")                                 # a report saved before v0.123.0
+    assert not old_ete.isHidden()
+    # Betezda advice under the badge (adult, EU-TIRADS 5 + benign)
+    card.set_values(margin="irregular")
+    w._changed()
+    card.set_results([{"category": "ii", "roman": "II", "label": "Benigno"}])
+    assert not card.bt_note.isHidden() and "u roku od 3 meseca" in card.bt_note.text()
+    card.set_results([])
+    assert card.bt_note.isHidden()
+    # the neck tick: printed; unticked when a lymph node is added; missing without it for EU-TIRADS 4/5
+    assert w.form.nodes_clear.isChecked() and T.NODES_CLEAR_TEXT in w.text.toPlainText()
+    w.form.nodes_clear.setChecked(False)
+    w._changed()
+    assert "nodes" in [k for k, _t in T.missing(w.collect())]
+    w.form.nodes_clear.setChecked(True)
+    w.form.add_node()
+    assert not w.form.nodes_clear.isChecked()
+    monkeypatch.setattr(TW.QMessageBox, "information", staticmethod(lambda *a, **k: None))
+    w.form.nodes_clear.setChecked(True)                                  # refused while a node card exists
+    assert not w.form.nodes_clear.isChecked()
 
 
 def test_the_lymph_node_part(db, made):
