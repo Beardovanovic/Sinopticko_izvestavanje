@@ -5,7 +5,8 @@ ACR chart or the EU-TIRADS figures (both copyrighted; design ulazi.md 3.4):
 - Sastav: an empty dark circle (cyst), a circle of small bubbles (spongiform), half and half (mixed), a filled
   circle (solid), a circle hidden by a shadow (cannot be judged);
 - Ehogenost: the nodule on a grey "thyroid" with a darker "muscle" band above it – the reference the definitions use;
-- Oblik: wide ellipse, circle, tall ellipse with the beam arrow, irregular blob;
+- Oblik: wide ellipse, circle, tall ellipse with the beam arrow, tall ellipse over the long axis (taller than long),
+  irregular blob;
 - Ivica: clean edge, dashed edge, bumps, spikes, a nodule breaking the capsule line;
 - Ehogeni fokusi: comet tail, coarse spot with a shadow, a bright rim, tiny dots;
 - Limfni čvor: bean with a bright hilum, without it, round, with dots, with a cyst, with rim vessels.
@@ -121,6 +122,12 @@ def _shape(p: QPainter, oid: str) -> None:
         p.drawLine(QPointF(4, 3), QPointF(4, 25))          # the ultrasound beam, top to bottom
         p.drawLine(QPointF(4, 25), QPointF(2, 21))
         p.drawLine(QPointF(4, 25), QPointF(6, 21))
+    elif oid == "taller_long":                             # the longitudinal section: taller than its length
+        p.drawEllipse(QRectF(8, 3, 13, 19))
+        p.setPen(QPen(_c("ic_line"), 1.2))
+        p.drawLine(QPointF(4, 25), QPointF(24, 25))        # the long axis of the lobe, left to right
+        p.drawLine(QPointF(4, 25), QPointF(7, 23))
+        p.drawLine(QPointF(24, 25), QPointF(21, 23))
     else:
         path = QPainterPath()
         pts = [(4, 12), (9, 4), (15, 8), (22, 5), (25, 14), (20, 19), (23, 25), (13, 22), (6, 24), (7, 17)]

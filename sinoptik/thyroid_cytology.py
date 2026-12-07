@@ -19,7 +19,7 @@ Design: /mnt/project-files/nuklearna-medicina/ulazi.md, section 4.2 (steps 4-6),
 
 Stable API:
     prefill(order, report) / finding_line(report, f) / cytology(conn, order_id) / cytology_line(info)
-    bethesda_text(result) / bethesda_group(result) / results_of_reports(conn, report_ids) / stamp(conn)
+    bethesda_text(result) / bethesda_group(result) / management_note(report, nodule, result) / results_of_reports(conn, report_ids) / stamp(conn)
     signed_of_patient(conn, pid) / orders_for_case(conn, report_id) / may_view_cytology(user) / may_view_nm(user)
     order_start(conn, order) / NM_PROTOCOL
 """
@@ -111,6 +111,33 @@ def bethesda_text(result: dict | None) -> str:
 
 def bethesda_group(result: dict | None) -> str:
     return BETHESDA_GROUP.get((result or {}).get("category"), "none")
+
+
+def management_note(report: dict, nodule: dict, result: dict | None) -> str:
+    """The on-screen line under the Betezda badge of a nodule at Nuklearna medicina (never printed; adults only –
+    children keep the paediatric lines P7-P9). Coordinator, 7 Dec 2026 (P4), each line naming its source:
+    EU17 "In case of a first benign cytological result, FNA should be repeated within 3 months"; ETA23 repeat FNA "in
+    case of a first non-diagnostic sample (excluding the solitary cyst), a Bethesda class III cytology"; ETA23 Table 1
+    Bethesda IV "All nodules, regardless of EU-TIRADS class: offer surgery; molecular testing if available", V and VI
+    "recommend surgery". No risk percentage, no code."""
+    if not result or T.is_child(report):
+        return ""
+    cat, roman = result.get("category"), result.get("roman") or ""
+    if cat == "i":
+        return "Betezda I (nedijagnostički uzorak): ponoviti punkciju, osim kod solitarne ciste (ETA 2023)."
+    if cat == "ii":
+        if T.eu_final(nodule or {}) == 5:
+            return ("EU-TIRADS 5 i benigna citologija (Betezda II): ponoviti punkciju u roku od 3 meseca "
+                    "(EU-TIRADS 2017; ETA 2023).")
+        return ""
+    if cat == "iii":
+        return "Betezda III: ponoviti punkciju (ETA 2023)."
+    if cat == "iv":
+        return ("Betezda IV: bez obzira na kategoriju EU-TIRADS ponuditi operaciju; molekularno testiranje ako je "
+                "dostupno (ETA 2023).")
+    if cat in ("v", "vi"):
+        return f"Betezda {roman}: preporučuje se operacija (ETA 2023)."
+    return ""
 
 
 def _answers(conn, order_id: int) -> dict:

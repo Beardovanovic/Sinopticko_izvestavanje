@@ -98,6 +98,8 @@ class Choices(QWidget):
             group.addButton(b)
             self.buttons[o.id] = b
             g.addWidget(b, i // n, i % n)
+            if o.legacy:
+                b.hide()                         # an old value only: shown when a report has it (set_value)
             b.toggled.connect(lambda on, oid=o.id: self._toggled(oid, on))
         g.setColumnStretch(n, 1)
 
@@ -116,10 +118,13 @@ class Choices(QWidget):
 
     def set_value(self, v):
         want = set(v or []) if self.multi else {v} if v else set()
+        legacy = {o.id for o in self.field.options if o.legacy}
         for k, b in self.buttons.items():
             b.blockSignals(True)
             b.setChecked(k in want)
             b.blockSignals(False)
+            if k in legacy:
+                b.setVisible(k in want)
 
 
 class FieldRow(QFrame):
@@ -153,6 +158,7 @@ class FieldRow(QFrame):
         lay.addWidget(self.widget, 1)
         self.extra = QLabel()                    # e.g. „Prema merama: viši nego širi (AP/T = 1,2)”
         self.extra.setObjectName("hint")
+        self.extra.setWordWrap(True)
         self.extra.hide()
         self.comment = QLineEdit(placeholderText="komentar…")
         self.comment.setFixedWidth(COMMENT_W)
@@ -253,6 +259,11 @@ class FieldRow(QFrame):
             self.setProperty("missing", on)
             self.style().unpolish(self)
             self.style().polish(self)
+
+
+MULTI_HINT = ("Koje čvorove opisati (EU-TIRADS): visokog rizika bez obzira na veličinu, srednjeg rizika > 5 mm, niskog "
+              "rizika > 10 mm; kod više čvorova najmanje 3 najvažnija. ETA 2023: kod više od 3 čvora u režnju najveći i "
+              "oni sa suspektnim obeležjima.")
 
 
 def _sub(text: str) -> QLabel:
@@ -359,6 +370,11 @@ class NoduleCard(QGroupBox):
         self.bt_row.addStretch(1)
         self.bt_box.hide()
         v.addWidget(self.bt_box)
+        self.bt_note = QLabel()                  # P4: what the sources advise after this Betezda result (not printed)
+        self.bt_note.setObjectName("hint")
+        self.bt_note.setWordWrap(True)
+        self.bt_note.hide()
+        v.addWidget(self.bt_note)
         self.body = QWidget()
         bl = QVBoxLayout(self.body)
         bl.setContentsMargins(0, 0, 0, 0)
@@ -381,6 +397,11 @@ class NoduleCard(QGroupBox):
         self.eu_line = QLabel()
         self.eu_line.setWordWrap(True)
         bl.addWidget(self.eu_line)
+        self.eu4_line = QLabel()                 # P7: EU-TIRADS 4 risk modifiers (on screen only, category unchanged)
+        self.eu4_line.setObjectName("hint")
+        self.eu4_line.setWordWrap(True)
+        self.eu4_line.hide()
+        bl.addWidget(self.eu4_line)
         bl.addWidget(self.acr_line)
         g = QGridLayout()
         g.addWidget(QLabel("EU-TIRADS (lekar):"), 0, 0)
@@ -453,12 +474,14 @@ class NoduleCard(QGroupBox):
         self.changed.emit()
 
     def collect(self) -> dict:
+        hidden = {k: x for k, x in (self.nodule.get("values") or {}).items() if k.startswith("_")}
         self.nodule["values"], self.nodule["comments"] = _collect_rows(self.rows)
+        self.nodule["values"].update(hidden)     # e.g. "_rules" of a report signed before v0.123.0
         return self.nodule
 
     # ---------------------------------------------------------------- the live part
     def refresh(self, report: dict, ev: dict, child: bool):
-        """Badges, the ACR sum and EU line, the taller-than-wide suggestion, the recommendation lines."""
+        """Badges, the ACR sum and EU line, the taller-than-wide / taller-than-long suggestion, the recommendations."""
         self.report = report
         f, v = self.nodule, self.nodule.get("values") or {}
         self.setTitle(f"Čvor {f.get('n')}")
@@ -468,9 +491,12 @@ class NoduleCard(QGroupBox):
         tag = f" – {T.CHILD_TAG}" if child else ""
         self.eu_line.setText(T.eu_line(v) + tag + ("" if T.uses(report, "eu") else "  (ne štampa se)"))
         self.acr_line.setText(T.acr_sum_text(v) + tag + ("" if T.uses(report, "acr") else "  (prikaz, ne štampa se)"))
-        sug = ev.get("taller")
-        if sug is not None and sug[0] and v.get("shape") != "taller":
-            self.rows["shape"].extra.setText(f"Prema merama: viši nego širi (AP/T = {T._num(sug[1])}) – potvrdite oblik.")
+        note = T.eu4_note(v) if ev.get("eu") == 4 else ""
+        self.eu4_line.setText(note)
+        self.eu4_line.setVisible(bool(note))
+        sug = T.shape_suggestion(v)              # AP/T for both systems, AP/L for EU-TIRADS only
+        if sug:
+            self.rows["shape"].extra.setText(sug)
             self.rows["shape"].extra.show()
         else:
             self.rows["shape"].extra.hide()
@@ -551,6 +577,10 @@ class NoduleCard(QGroupBox):
             lab.setToolTip("Potpisan citološki nalaz (Betezda 2023) slučaja povezanog sa uputnicom ovog čvora")
             self.bt_row.insertWidget(self.bt_row.count() - 1, lab)
         self.bt_box.setVisible(bool(results))
+        report = getattr(self, "report", None) or {}
+        notes = [x for x in dict.fromkeys(C.management_note(report, self.nodule, res) for res in results) if x]
+        self.bt_note.setText("\n".join(notes))
+        self.bt_note.setVisible(bool(notes))
 
     def set_open(self, on: bool):
         self.body.setVisible(on)
@@ -614,7 +644,9 @@ class NodeCard(QGroupBox):
         self.changed.emit()
 
     def collect(self) -> dict:
+        hidden = {k: x for k, x in (self.node.get("values") or {}).items() if k.startswith("_")}
         self.node["values"], self.node["comments"] = _collect_rows(self.rows)
+        self.node["values"].update(hidden)
         return self.node
 
     def refresh(self):
@@ -662,6 +694,10 @@ class ReportForm(QWidget):
             v.addWidget(self._group(title, fields))
         nb = QGroupBox("5. Čvorovi")
         nl = QVBoxLayout(nb)
+        multi = QLabel(MULTI_HINT)               # P12: which nodules to describe (EU17, ETA23 Table 2)
+        multi.setObjectName("hint")
+        multi.setWordWrap(True)
+        nl.addWidget(multi)
         self.cards_box = QVBoxLayout()
         nl.addLayout(self.cards_box)
         row = QHBoxLayout()
@@ -694,10 +730,16 @@ class ReportForm(QWidget):
         self.node_rec_auto, self.node_rec, self._node_rec_key = True, [], None
         self.add_node_btn = QPushButton("+ Dodaj limfni čvor")
         self.add_node_btn.clicked.connect(lambda: self.add_node())
+        self.nodes_clear = QCheckBox(T.NODES_CLEAR)          # P5: the neck examined, nothing suspicious (EU17 R6)
+        self.nodes_clear.setToolTip("Štampa se: „" + T.NODES_CLEAR_TEXT + "” Uz čvor EU-TIRADS 4 ili 5 pregled "
+                                    "limfnih čvorova je obavezan (EU-TIRADS 2017).")
+        self.nodes_clear.toggled.connect(self._nodes_clear)
         lr = QHBoxLayout()
         lr.addWidget(self.add_node_btn)
+        lr.addWidget(self.nodes_clear)
         lr.addStretch(1)
         ll.addLayout(lr)
+        self.nodes_group = lb
         v.addWidget(lb)
         for key, title, fields in T.SECTIONS[4:]:
             v.addWidget(self._group(title, fields))
@@ -750,6 +792,15 @@ class ReportForm(QWidget):
             return
         self.changed.emit()
 
+    def _nodes_clear(self, on: bool):
+        if on and self.node_cards:
+            self.nodes_clear.blockSignals(True)
+            self.nodes_clear.setChecked(False)
+            self.nodes_clear.blockSignals(False)
+            QMessageBox.information(self, "Limfni čvorovi", "Nalaz ima limfne čvorove: prvo ih uklonite.")
+            return
+        self.changed.emit()
+
     # ---------------------------------------------------------------- nodules and nodes
     def _card(self, nodule: dict) -> NoduleCard:
         card = NoduleCard(nodule)
@@ -793,6 +844,8 @@ class ReportForm(QWidget):
         return card
 
     def add_node(self, values: dict | None = None) -> NodeCard:
+        if self.nodes_clear.isChecked():
+            self.nodes_clear.setChecked(False)
         x = T.new_node(len(self.node_cards) + 1)
         x["values"] = dict(values or {})
         card = self._node_card(x)
@@ -851,6 +904,9 @@ class ReportForm(QWidget):
         self.no_nodules.blockSignals(True)
         self.no_nodules.setChecked(bool(report.get("no_nodules")) and not self.cards)
         self.no_nodules.blockSignals(False)
+        self.nodes_clear.blockSignals(True)
+        self.nodes_clear.setChecked(bool(report.get("nodes_clear")) and not self.node_cards)
+        self.nodes_clear.blockSignals(False)
         self.node_rec_auto = report.get("node_rec_auto", True) is not False
         self.node_rec = list(report.get("node_rec") or [])
         self._node_rec_key = None
@@ -860,6 +916,7 @@ class ReportForm(QWidget):
         report["nodules"] = [c.collect() for c in self.cards]
         report["nodes"] = [c.collect() for c in self.node_cards]
         report["no_nodules"] = self.no_nodules.isChecked() and not self.cards
+        report["nodes_clear"] = self.nodes_clear.isChecked() and not self.node_cards
         report["node_rec_auto"] = self.node_rec_auto
         report["node_rec"] = list(self.node_rec) if not self.node_rec_auto else T.node_recs(report)
         return report
@@ -1510,7 +1567,7 @@ class ThyroidWindow(QMainWindow):
                 self._show_in_form(row or card, 0, 60)
             return
         row = self.form.rows.get(key)
-        target = row or {"nodules": self.form.nodules_group}.get(key)
+        target = row or {"nodules": self.form.nodules_group, "nodes": self.form.nodes_group}.get(key)
         if target is not None:
             self._show_in_form(target, 0, 60)
         if key == "patient_id":
