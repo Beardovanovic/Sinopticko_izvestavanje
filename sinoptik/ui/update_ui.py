@@ -470,6 +470,12 @@ class UpdateWatcher(QObject):
         self._stamp = None
         self._manifest = None
         self.restarting = False
+        self._ahead_tried: set[str] = set()       # finding 9: one background install per version per session
+        self._ahead_stop = threading.Event()
+        self._ahead_thread: threading.Thread | None = None
+        app = QApplication.instance()
+        if app is not None:
+            app.aboutToQuit.connect(self.stop_ahead)
         self.timer = QTimer(self, interval=interval_ms)
         self.timer.timeout.connect(self.check)
         self.live = None
@@ -515,6 +521,8 @@ class UpdateWatcher(QObject):
                          m=self._read())
         if n is None:
             return None
+        if not n.forced:
+            self.install_ahead(n.version)
         if self.notice is not None and (self.notice.version, self.notice.forced) == (n.version, n.forced) and (
                 self.forced_dialog is not None or self.polite_widget is not None):
             return n
@@ -529,6 +537,37 @@ class UpdateWatcher(QObject):
         else:
             self._show_polite(n)
         return n
+
+    def install_ahead(self, version: str | None, run=update.install_ahead) -> bool:
+        """A newly published version that is not forced is installed now, in the background at low priority, so
+        the next start only switches (finding 9 of the speed review). It never switches or restarts this session,
+        a failure is only logged (the next start installs the usual way), and it is tried once per version."""
+        if (not version or self.restarting or self.folder is None or version in self._ahead_tried
+                or (self.notice is not None and self.notice.forced)
+                or (self._ahead_thread is not None and self._ahead_thread.is_alive())):
+            return False
+        self._ahead_tried.add(version)
+        m = self._manifest if self._manifest is not None and self._manifest.version == version else None
+        folder, stop = self.folder, self._ahead_stop
+
+        def work():
+            from .. import background
+            try:
+                with background.thread_background():
+                    run(folder, __version__, _schema(), m=m, cancel=stop.is_set, log=_log)
+            except Exception as e:  # noqa: BLE001 - never in the way of the running program
+                _log(f"Ažuriranje unapred: {e!r}")
+
+        self._ahead_thread = threading.Thread(target=work, name="BRPIS-instalacija-unapred", daemon=True)
+        self._ahead_thread.start()
+        return True
+
+    def stop_ahead(self, wait_s: float = 3.0) -> None:
+        """Stops a background install (restart, program end); it leaves only .part names."""
+        self._ahead_stop.set()
+        t = self._ahead_thread
+        if t is not None and t.is_alive():
+            t.join(wait_s)
 
     def _show_polite(self, n: update.Notice):
         self._hide_polite()
@@ -564,6 +603,7 @@ class UpdateWatcher(QObject):
     def restart(self, spawn=restart_program) -> bool:
         """Drafts, a new start through the starter, then this program ends (no window may ask questions)."""
         self.restarting = True
+        self.stop_ahead()
         self._state(f"ponovo se pokreće za verziju {self.notice.version}" if self.notice and self.notice.version
                     else "ponovo se pokreće")
         app = QApplication.instance()
