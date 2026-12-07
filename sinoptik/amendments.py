@@ -26,7 +26,7 @@ from __future__ import annotations
 import json
 from datetime import datetime
 
-from . import case_sections, storage
+from . import audit_store, case_sections, storage
 
 KINDS = {"dijagnoza": "Izmena dijagnoze", "podaci": "Ispravka podataka", "dopuna": "Dopuna",
          "tekst": "Ispravka teksta"}
@@ -245,9 +245,9 @@ def record(conn, case_id: int, to_version: int, kind: str, reason: str = "", sec
         if reason:
             conn.execute("UPDATE cases SET amend_reason=? WHERE id=? AND version=?", (reason, case_id, to_version))
         conn.execute("INSERT INTO audit (case_id, at, action, snapshot, user, reason) VALUES (?,?,?,?,?,?)",
-                     (case_id, at, "vrsta izmene", "\n".join(block_lines(
+                     (case_id, at, "vrsta izmene", audit_store.pack("\n".join(block_lines(
                          {"kind": kind, "at": at, "by_name": by_name, "sections": list(sections),
-                          "previous": list(previous)})), user.username if user else None, reason or None))
+                          "previous": list(previous)}))), user.username if user else None, reason or None))
         return conn.execute("SELECT id FROM report_amendments WHERE case_id=? AND to_version=?",
                             (case_id, to_version)).fetchone()[0]
 

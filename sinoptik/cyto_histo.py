@@ -30,7 +30,7 @@ import json
 from datetime import datetime, timedelta
 from pathlib import Path
 
-from . import storage
+from . import audit_store, storage
 
 CATEGORIES = {"saglasno": "Saglasno", "manja": "Manja razlika", "veca": "Veća razlika",
               "neuporedivo": "Nije uporedivo (drugo mesto ili lezija)", "ceka": "Čeka"}
@@ -184,7 +184,8 @@ def check(category: str, reason: str = "") -> str:
 def _audit(conn, case_ids, text: str, user) -> None:
     for cid in case_ids:
         conn.execute("INSERT INTO audit (case_id, at, action, snapshot, user) VALUES (?,?,?,?,?)",
-                     (cid, _now(), "korelacija citologija-histologija", text, user.username if user else None))
+                     (cid, _now(), "korelacija citologija-histologija", audit_store.pack(text),
+                      user.username if user else None))
 
 
 def _write(conn, histo_case: int, cyto_case: int, category: str, reason: str, user, host) -> None:
