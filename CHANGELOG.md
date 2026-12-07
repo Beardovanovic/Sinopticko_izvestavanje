@@ -8,6 +8,19 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.122.9 — Brže otvaranje obrasca slučaja (2026-12-07)
+
+- **Sledeći slučaj istog protokola otvara se odmah**: obrazac koji je već napravljen koristi se ponovo, umesto da
+  se pravi iz početka. Pre učitavanja novog slučaja svako polje se vraća tačno u stanje novog obrasca (odgovori,
+  brojevi raspona, imunohistohemija, prikaz, zaključano ili ne, predlozi, upozorenja, oznake, diktat, poništavanje
+  izmena, pomeranje i kursor), tako da ništa od prethodnog pacijenta ne može ostati. Na probnom računaru: dojka
+  (breast_bmk) 1,5 s → 0,13 s, obdukcija (autopsy_adult) 5,0 s → 0,3 s. Čuvaju se obrasci poslednja tri protokola,
+  pa je i povratak na prethodni protokol oko tri puta brži.
+- **I prvo otvaranje je oko 35 % brže**: jedan filter događaja za ceo program umesto posebnih za zaključavanje
+  posle neaktivnosti, nožnu pedalu, skener koda slučaja i Ctrl+Shift+G (rade isto kao do sada).
+- Obrazac sa diktatom u toku se ne koristi ponovo, a ako ponovna upotreba iz bilo kog razloga ne uspe, pravi se nov
+  obrazac kao ranije i to se upisuje u sinoptik.log. Bez promene šeme baze.
+
 ## v0.122.8 — Ažuriranje na računarima u dva dela (2026-12-07)
 
 - **Nova verzija se na računaru raspakuje oko deset puta manje**: Python i Tesseract (oko 765 MB od 791 MB) se na
