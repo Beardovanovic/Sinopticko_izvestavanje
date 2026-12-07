@@ -6,6 +6,8 @@ from PySide6.QtGui import QFont
 from PySide6.QtWidgets import (QDialog, QDialogButtonBox, QLabel, QListWidget, QListWidgetItem, QMessageBox,
                                QPlainTextEdit, QSplitter, QVBoxLayout)
 
+from .. import audit_store
+
 
 def _date(iso: str | None) -> str:
     return f"{iso[8:10]}.{iso[5:7]}.{iso[:4]}. {iso[11:16]}" if iso and len(iso) >= 16 else (iso or "")
@@ -166,9 +168,12 @@ class HistoryDialog(QDialog):
         for a in db.addenda(case_id):
             add(f"Dodatak {a['n']} – {_date(a['created_at'])}\n  {names.get(a['signed_by'], a['signed_by'])}",
                 f"{a['text']}\n\n{a['signature']}")
-        audit = db.conn.execute("SELECT at, action, user, reason FROM audit WHERE case_id=? ORDER BY id", (case_id,))
+        # audit_store.rows reads old (plain) and new (compressed) snapshots alike; a row whose snapshot cannot be
+        # read is still listed, with its date and user, marked unreadable (and logged), never left out
         lines = [f"{_date(r['at'])}  {r['action']:<14} {names.get(r['user'], r['user'] or '')}"
-                 + (f"  – {r['reason']}" if r["reason"] else "") for r in audit]
+                 + (f"  – {r['reason']}" if r["reason"] else "")
+                 + ("" if r["readable"] else f"  [{audit_store.UNREADABLE}]")
+                 for r in audit_store.rows(db.conn, case_id)]
         add("Dnevnik promena (audit)", "\n".join(lines))
         self.list.currentItemChanged.connect(lambda li, _p=None: li and self.view.setPlainText(li.data(Qt.UserRole)))
         self.list.setCurrentRow(self.list.count() - 2 - len(db.addenda(case_id)) if self.list.count() > 1 else 0)

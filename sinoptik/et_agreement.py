@@ -23,7 +23,7 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from . import case_sections, storage
+from . import audit_store, case_sections, storage
 
 CATEGORIES = {"saglasno": "Saglasno", "odlozeno": "Odloženo", "manja": "Manja razlika", "veca": "Veća razlika",
               "bez_materijala": "Bez daljeg materijala"}
@@ -127,7 +127,8 @@ def _audit(conn, case_ids, text: str, user) -> None:
     for cid in case_ids:
         if cid is not None:
             conn.execute("INSERT INTO audit (case_id, at, action, snapshot, user) VALUES (?,?,?,?,?)",
-                         (cid, _now(), "ex tempore saglasnost", text, user.username if user else None))
+                         (cid, _now(), "ex tempore saglasnost", audit_store.pack(text),
+                          user.username if user else None))
 
 
 def _write(conn, et_case: int, linked_case: int | None, category: str, reason: str, user, host) -> int:
