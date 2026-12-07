@@ -30,6 +30,25 @@ returns also for a version inside ``verzije``.
 
 Every program that runs (main.py) starts the version the pointer names, so Sinoptik.bat, the scheduled backup
 task and every other starter keep working unchanged.
+
+Two-part install (v0.122.x, finding 9 of the speed review): between versions only the program itself changes
+(sinoptik\\, protocols\\, about 26 MB); python\\ and tesseract\\ (the "runtime", about 765 MB) stay the same. The
+runtime is unpacked once per PC into
+
+    <program folder>\\verzije\\_runtime\\<key>\\       python\\, tesseract\\ and .runtime_ok (the list of files and sizes)
+
+where <key> is a hash over the name, CRC and size of every runtime file in the zip except the .pyc and RECORD files (read
+from the zip's own directory, no unpacking). Each version folder then gets ordinary python\\ and tesseract\\
+folders whose files are hard links to that one copy (no file data written, no administrator rights; a link
+survives moving the program folder, and deleting a version folder removes only its own links); the .pyc files are
+unpacked per version (with pip's RECORD lists, which change every build), so Python never writes into the shared
+copy. Before every reuse the runtime is checked
+against its list (every file there, same size); a runtime that fails is unpacked again. Where links are not
+possible (not NTFS, link limit, ...) the version is unpacked in full as before. To every older starter a linked
+version looks exactly like a complete folder. Cleanup removes a runtime only when no kept version uses it.
+
+A running version also installs a newly published (not forced) version ahead, in the background at low priority,
+so the next start only switches (install_ahead; sinoptik/ui/update_ui.py starts it).
 """
 from __future__ import annotations
 
@@ -38,6 +57,7 @@ import json
 import os
 import re
 import shutil
+import socket
 import subprocess
 import sys
 import time
@@ -57,6 +77,9 @@ DEFAULT_FOLDER = "azuriranje"
 DOWNLOAD_DIR = "_preuzimanje"
 TRASH_PREFIX = "_brisanje_"
 PART = ".part"
+RUNTIME_DIR = "_runtime"                       # verzije\\_runtime\\<key>\\ – python\\ and tesseract\\ shared by versions
+RUNTIME_TOPS = ("python", "tesseract")
+RUNTIME_MARK = ".runtime_ok"
 CHUNK = 1 << 20
 LOCK_STALE_S = 15 * 60
 NO_HOP = "SINOPTIK_POKRENUTA_VERZIJA"          # set for a program the starter started: it does not start another
@@ -73,6 +96,10 @@ Progress = Callable[[int, int, str], None]          # (done, total, what) – to
 
 class UpdateError(Exception):
     pass
+
+
+class UpdateCancelled(UpdateError):
+    """The background install was stopped (the program ends or restarts); nothing half-installed stays."""
 
 
 def _noop(_done: int, _total: int, _what: str) -> None:
@@ -335,10 +362,19 @@ def _safe_rel(rel: str) -> str:
     return "/".join(parts)
 
 
-def extract(zip_path: Path, prefix: str, dest: Path, progress: Progress = _noop) -> None:
-    """Unpacks the version into dest (models, sinoptik.ini and the other local files are left out)."""
+def _per_version(rel: str) -> bool:
+    """Files that differ between two builds of the same runtime and are never shared: the .pyc files (Python
+    rewrites them) and pip's RECORD lists (they hold the hash of a launcher the build deletes, new each build)."""
+    return rel.endswith((".pyc", ".dist-info/RECORD")) or "/__pycache__/" in f"/{rel}"
+
+
+def extract(zip_path: Path, prefix: str, dest: Path, progress: Progress = _noop,
+            keep: Callable[[str], bool] | None = None) -> int:
+    """Unpacks the version into dest (models, sinoptik.ini and the other local files are left out); keep(rel) picks
+    the files (None = all). Returns the bytes written."""
     with zipfile.ZipFile(zip_path) as z:
-        members = [i for i in z.infolist() if i.filename.startswith(prefix) and i.filename != prefix]
+        members = [i for i in z.infolist() if i.filename.startswith(prefix) and i.filename != prefix
+                   and (keep is None or keep(i.filename[len(prefix):]))]
         total = sum(i.file_size for i in members)
         done = 0
         for info in members:
@@ -358,6 +394,7 @@ def extract(zip_path: Path, prefix: str, dest: Path, progress: Progress = _noop)
                     fo.write(b)
                     done += len(b)
                     progress(done, total, "Raspakivanje")
+    return done
 
 
 def pack_folder(code: Path, out_zip: Path, progress: Progress = _noop) -> ZipInfo:
@@ -481,6 +518,186 @@ def can_go_back(m: Manifest | None, db_schema: int | None) -> bool:
     return bool(m and m.previous and (db_schema is None or m.previous.schema >= db_schema))
 
 
+# ---------------------------------------------------------------- the shared runtime (python\, tesseract\)
+def _runtime_file(rel: str) -> bool:
+    """A file that lives once in verzije\\_runtime\\<key>\\ and is hard-linked into each version (not the .pyc and
+    RECORD files)."""
+    return rel.split("/", 1)[0] in RUNTIME_TOPS and not _per_version(rel)
+
+
+def runtime_files(zip_path: Path, prefix: str) -> dict[str, tuple[int, int]]:
+    """{relative name: (CRC, size)} of the runtime files of a version's zip, from the zip's directory only."""
+    out = {}
+    try:
+        with zipfile.ZipFile(zip_path) as z:
+            for i in z.infolist():
+                if i.is_dir() or not i.filename.startswith(prefix):
+                    continue
+                rel = _safe_rel(i.filename[len(prefix):])
+                if _runtime_file(rel):
+                    out[rel] = (i.CRC, i.file_size)
+    except (zipfile.BadZipFile, zipfile.LargeZipFile, OSError, EOFError, ValueError) as e:
+        raise UpdateError(f"Zip nije ispravan ili nije ceo ({e}).") from None
+    return out
+
+
+def runtime_key(files: dict[str, tuple[int, int]]) -> str | None:
+    """Changes exactly when a runtime file changes (name, CRC or size); None for a zip without python\\."""
+    if not any(r.startswith("python/") for r in files):
+        return None
+    text = "\n".join(f"{r}\0{c:08x}\0{n}" for r, (c, n) in sorted(files.items()))
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()[:20]
+
+
+def runtime_dir(root: Path, key: str) -> Path:
+    return versions_dir(root) / RUNTIME_DIR / key
+
+
+def runtime_ok(rdir: Path, key: str | None = None) -> bool:
+    """The completion marker is there and every file it lists is there with its size (a cut unpacking, a deleted
+    or a changed file fails)."""
+    try:
+        d = json.loads((Path(rdir) / RUNTIME_MARK).read_text(encoding="utf-8"))
+        files = d["files"]
+        if (key is not None and d.get("key") != key) or not files or d.get("count") != len(files):
+            return False
+        return all(os.stat(Path(rdir) / rel).st_size == size for rel, size in files.items())
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return False
+
+
+def install_runtime(zip_path: Path, prefix: str, files: dict[str, tuple[int, int]], key: str, root: Path,
+                    progress: Progress = _noop) -> tuple[Path, int]:
+    """The checked runtime for key: reused when it passes runtime_ok, otherwise (missing, cut, changed) unpacked
+    again under a temporary name and renamed when complete. Returns (folder, bytes written)."""
+    base = versions_dir(root) / RUNTIME_DIR
+    rdir = base / key
+    if runtime_ok(rdir, key):
+        return rdir, 0
+    base.mkdir(parents=True, exist_ok=True)
+    if rdir.exists() and not _trash(rdir):
+        raise UpdateError(f"Zajednički deo programa {rdir} nije ispravan, a zauzet je.")
+    tmp = base / (key + PART)
+    _remove(tmp)
+    try:
+        written = extract(zip_path, prefix, tmp, progress, keep=_runtime_file)
+        sizes = {rel: n for rel, (_c, n) in files.items()}
+        for rel, n in sizes.items():
+            if os.stat(tmp / rel).st_size != n:
+                raise UpdateError(f"Posle raspakivanja {rel} nije cel.")
+        (tmp / RUNTIME_MARK).write_text(json.dumps({"key": key, "count": len(sizes), "bytes": sum(sizes.values()),
+                                                    "date": datetime.now().isoformat(timespec="seconds"),
+                                                    "files": sizes}), encoding="utf-8")
+        os.replace(tmp, rdir)
+    except BaseException:
+        _remove(tmp)
+        raise
+    return rdir, written
+
+
+def link_runtime(rdir: Path, dest: Path, rels, link=None) -> int:
+    """Hard links of the runtime files into a version folder; OSError when this disk cannot link (not NTFS, the
+    1023-link limit, another volume)."""
+    link = link or os.link
+    made: set[Path] = set()
+    n = 0
+    for rel in rels:
+        out = Path(dest) / rel
+        if out.parent not in made:
+            out.parent.mkdir(parents=True, exist_ok=True)
+            made.add(out.parent)
+        link(Path(rdir) / rel, out)
+        n += 1
+    return n
+
+
+def _check_linked(rdir: Path, dest: Path, rels: list[str]) -> None:
+    """The version really starts from the links: python.exe, pythonw.exe and a Tesseract file are the runtime's own
+    files, and every file is there with its size."""
+    probe = [r for r in ("python/python.exe", "python/pythonw.exe", "tesseract/tesseract.exe") if r in rels]
+    probe += [r for r in rels if r.startswith("tesseract/")][:1]
+    for rel in probe:
+        if not os.path.samefile(Path(dest) / rel, Path(rdir) / rel):
+            raise UpdateError(f"{rel} u verziji nije veza na zajednički deo.")
+    for rel in rels:
+        if os.stat(Path(dest) / rel).st_size != os.stat(Path(rdir) / rel).st_size:
+            raise UpdateError(f"{rel} u verziji nije ceo.")
+
+
+def _install_linked(zip_path: Path, prefix: str, root: Path, tmp: Path, progress: Progress,
+                    log: Callable[[str], None]) -> tuple[str | None, int]:
+    """The version folder tmp from the shared runtime: the program and the .pyc files unpacked, the runtime linked.
+    (None, 0) when the zip has no runtime or this PC cannot link (tmp is then empty: unpack in full)."""
+    files = runtime_files(zip_path, prefix)
+    key = runtime_key(files)
+    if key is None:
+        return None, 0
+    try:
+        rdir, written = install_runtime(zip_path, prefix, files, key, root, progress)
+        written += extract(zip_path, prefix, tmp, progress, keep=lambda rel: not _runtime_file(rel))
+        rels = sorted(files)
+        link_runtime(rdir, tmp, rels)
+        _check_linked(rdir, tmp, rels)
+        return key, written
+    except UpdateCancelled:
+        raise
+    except (OSError, UpdateError) as e:
+        log(f"Ažuriranje: zajednički deo programa se ne može koristiti ({e}); verzija se raspakuje cela.")
+        _remove(tmp)
+        return None, 0
+
+
+def runtimes_in_use(root: Path) -> set[str]:
+    """Keys of the runtimes that a version folder on this PC uses (its marker says so, or its python.exe is a link
+    to that runtime's file)."""
+    vd = versions_dir(root)
+    rbase = vd / RUNTIME_DIR
+    try:
+        keys = [p.name for p in rbase.iterdir() if p.is_dir() and not p.name.endswith(PART)
+                and not p.name.startswith(TRASH_PREFIX)]
+        dirs = [p for p in vd.iterdir() if p.is_dir() and p.name not in (RUNTIME_DIR, DOWNLOAD_DIR)
+                and not p.name.startswith(TRASH_PREFIX)]
+    except OSError:
+        return set()
+    used = set()
+    for d in dirs:
+        try:
+            k = json.loads((d / MARK).read_text(encoding="utf-8")).get("runtime")
+        except (OSError, ValueError, AttributeError):
+            k = None
+        if k:
+            used.add(k)
+        for k2 in keys:
+            if k2 in used:
+                continue
+            for rel in ("python/python.exe", "python/pythonw.exe"):
+                try:
+                    if os.path.samefile(d / rel, rbase / k2 / rel):
+                        used.add(k2)
+                        break
+                except OSError:
+                    pass
+    return used
+
+
+def prune_runtimes(root: Path) -> list[str]:
+    """Removes the runtimes that no version on this PC uses; nothing while an installation runs."""
+    rbase = versions_dir(root) / RUNTIME_DIR
+    if not rbase.is_dir():
+        return []
+    gone = []
+    try:
+        with InstallLock(root):
+            used = runtimes_in_use(root)
+            for p in list(rbase.iterdir()):
+                if p.is_dir() and p.name not in used and not p.name.endswith(PART) \
+                        and not p.name.startswith(TRASH_PREFIX) and _trash(p):
+                    gone.append(p.name)
+    except (UpdateError, OSError):
+        pass
+    return gone
+
+
 # ---------------------------------------------------------------- this PC
 def versions_dir(root: Path) -> Path:
     return Path(root) / VERSIONS_DIR
@@ -505,7 +722,8 @@ def write_pointer(root: Path, version: str, name: str = POINTER) -> None:
 
 def installed(root: Path, version: str) -> Path | None:
     d = versions_dir(root) / version
-    return d if (d / MARK).is_file() and (d / "main.py").is_file() and folder_version(d) == version else None
+    return d if (d / MARK).is_file() and (d / "main.py").is_file() and (d / "python" / "pythonw.exe").is_file() \
+        and folder_version(d) == version else None
 
 
 def locate(root: Path, version: str | None) -> Path | None:
@@ -551,6 +769,60 @@ def plan(root: Path, running: str, m: Manifest | None) -> Plan:
     return Plan("run", running, manifest=m)
 
 
+def _pid_alive(pid: int) -> bool:
+    if pid <= 0:
+        return False
+    if os.name == "nt":
+        try:
+            import ctypes
+            k = ctypes.WinDLL("kernel32", use_last_error=True)
+            k.OpenProcess.restype = ctypes.c_void_p
+            k.OpenProcess.argtypes = (ctypes.c_ulong, ctypes.c_int, ctypes.c_ulong)
+            k.GetExitCodeProcess.argtypes = (ctypes.c_void_p, ctypes.POINTER(ctypes.c_ulong))
+            k.CloseHandle.argtypes = (ctypes.c_void_p,)
+            h = k.OpenProcess(0x1000, False, pid)          # PROCESS_QUERY_LIMITED_INFORMATION
+            if not h:
+                return ctypes.get_last_error() == 5        # ERROR_ACCESS_DENIED: it exists
+            try:
+                code = ctypes.c_ulong()
+                return bool(k.GetExitCodeProcess(h, ctypes.byref(code))) and code.value == 259    # STILL_ACTIVE
+            finally:
+                k.CloseHandle(h)
+        except Exception:  # noqa: BLE001 - unknown: count it as running (the age decides)
+            return True
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    except OSError:
+        return True
+    return True
+
+
+def _this_pc() -> str:
+    return re.sub(r"\s+", "_", os.environ.get("COMPUTERNAME") or socket.gethostname() or "?").lower()
+
+
+def lock_active(root: Path) -> bool:
+    """An installation runs in this program folder: the lock is younger than LOCK_STALE_S and, when it was taken on
+    this PC, the program that took it still runs (a program that ended or restarted in the middle leaves a lock
+    nobody holds). A lock from another PC (program folder on a share) or from an older version, which wrote no PC
+    name, keeps the 15-minute rule: its process number means nothing here."""
+    p = versions_dir(root) / LOCK
+    try:
+        age = time.time() - p.stat().st_mtime
+        text = p.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return False
+    if age >= LOCK_STALE_S:
+        return False
+    parts = text.split()
+    if len(parts) < 4 or not parts[0].isdigit() or parts[3].lower() != _this_pc():
+        return True
+    pid = int(parts[0])
+    return pid == os.getpid() or _pid_alive(pid)
+
+
 class InstallLock:
     """One installation at a time in a program folder (Sinoptik started twice, or with the nightly task)."""
 
@@ -563,14 +835,10 @@ class InstallLock:
         for _ in range(2):
             try:
                 self.fd = os.open(self.path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
-                os.write(self.fd, f"{os.getpid()} {datetime.now():%Y-%m-%d %H:%M:%S}".encode())
+                os.write(self.fd, f"{os.getpid()} {datetime.now():%Y-%m-%d %H:%M:%S} {_this_pc()}".encode())
                 return self
             except FileExistsError:
-                try:
-                    age = time.time() - self.path.stat().st_mtime
-                except OSError:
-                    continue
-                if age < LOCK_STALE_S:
+                if lock_active(self.path.parent.parent):
                     raise UpdateError("Nova verzija se već instalira na ovom računaru – sačekajte minut.") from None
                 _remove(self.path)              # left by a program that was switched off in the middle
         raise UpdateError("Instalacija nije mogla da počne (zaključavanje).")
@@ -582,19 +850,34 @@ class InstallLock:
         return False
 
 
-def cleanup(root: Path) -> None:
-    """Throws away what an interrupted installation left (.part folders, folders marked for deletion)."""
+def cleanup(root: Path, held: bool = False) -> None:
+    """Throws away what an interrupted installation left (.part folders, folders marked for deletion), also in the
+    shared runtime folder; nothing while another installation runs (held = this caller holds the lock)."""
     d = versions_dir(root)
-    if not d.is_dir():
+    if not d.is_dir() or (not held and lock_active(root)):
         return
-    for p in d.iterdir():
-        if p.name.startswith(TRASH_PREFIX) or (p.is_dir() and p.name.endswith(PART)):
-            _remove(p)
+    for base in (d, d / RUNTIME_DIR):
+        try:
+            entries = list(base.iterdir())
+        except OSError:
+            continue
+        for p in entries:
+            if p.name.startswith(TRASH_PREFIX) or (p.is_dir() and p.name.endswith(PART)):
+                _remove(p)
 
 
-def install(m: Manifest, folder: Path, root: Path, progress: Progress = _noop) -> Path:
-    """Copies, checks and unpacks the published version into verzije\\<v>\\; the pointer is not changed here."""
+def install(m: Manifest, folder: Path, root: Path, progress: Progress = _noop,
+            cancel: Callable[[], bool] | None = None, log: Callable[[str], None] = _noop) -> Path:
+    """Copies, checks and unpacks the published version into verzije\\<v>\\ (the runtime shared and linked where
+    this PC can, see the top of this file); the pointer is not changed here. cancel() true stops it (UpdateCancelled)
+    and leaves only .part names, which the next start throws away."""
     root, folder = Path(root), Path(folder)
+
+    def prog(done: int, total: int, what: str) -> None:
+        if cancel is not None and cancel():
+            raise UpdateCancelled("Instalacija je prekinuta.")
+        progress(done, total, what)
+
     vd = versions_dir(root)
     try:
         vd.mkdir(parents=True, exist_ok=True)
@@ -605,37 +888,41 @@ def install(m: Manifest, folder: Path, root: Path, progress: Progress = _noop) -
         hit = installed(root, m.version)
         if hit:
             return hit
-        cleanup(root)
+        cleanup(root, held=True)
         dl = vd / DOWNLOAD_DIR
         dl.mkdir(exist_ok=True)
         local = dl / m.file
+        tmp = vd / (m.version + PART)
         try:
-            if not (local.is_file() and local.stat().st_size == m.size and sha256_file(local) == m.sha256):
+            if not (local.is_file() and local.stat().st_size == m.size and sha256_file(local, prog) == m.sha256):
                 part = dl / (m.file + PART)
                 try:
-                    copy_file(folder / m.file, part, progress, "Kopiranje sa servera")
+                    copy_file(folder / m.file, part, prog, "Kopiranje sa servera")
                 except OSError as e:
+                    _remove(part)
                     raise UpdateError(f"Kopiranje nove verzije sa servera nije uspelo ({e}).") from None
                 if part.stat().st_size != m.size:
                     _remove(part)
                     raise UpdateError("Kopija nove verzije nije cela (prekid mreže?) – pokušaće se ponovo.")
-                if sha256_file(part, progress, "Provera kopije") != m.sha256:
+                if sha256_file(part, prog, "Provera kopije") != m.sha256:
                     _remove(part)
                     raise UpdateError("Kontrolni zbir kopije se ne slaže sa objavom – pokušaće se ponovo.")
                 os.replace(part, local)
             info = inspect_zip(local)
             if info.version != m.version:
                 raise UpdateError(f"Zip sadrži verziju {info.version}, a objavljena je {m.version}.")
-            tmp = vd / (m.version + PART)
             _remove(tmp)
-            extract(local, info.prefix, tmp, progress)
+            key, written = _install_linked(local, info.prefix, root, tmp, prog, log)
+            if key is None:
+                written = extract(local, info.prefix, tmp, prog)
             for r in REQUIRED:
                 if not (tmp / r).exists():
                     raise UpdateError(f"Posle raspakivanja nedostaje {r}.")
             if folder_version(tmp) != m.version:
                 raise UpdateError("Raspakovana verzija se ne slaže sa objavom.")
             (tmp / MARK).write_text(json.dumps({"version": m.version, "sha256": m.sha256,
-                                                "date": datetime.now().isoformat(timespec="seconds")}),
+                                                "date": datetime.now().isoformat(timespec="seconds"),
+                                                "runtime": key, "written": written}),
                                     encoding="utf-8")
             target = vd / m.version
             if target.exists() and not _trash(target):
@@ -671,6 +958,7 @@ def prune(root: Path, keep: set[str]) -> list[str]:
             continue
         if _trash(p):
             gone.append(p.name)
+    prune_runtimes(root)
     return gone
 
 
@@ -773,6 +1061,39 @@ def outdated(cfg=None, running: str | None = None, code: Path | None = None) -> 
     return bool(m and m.version != running and (newer(m.version, running) or m.back))
 
 
+def install_ahead(folder: Path | None, running: str, running_schema: int, code: Path | None = None,
+                  m: Manifest | None = None, cancel: Callable[[], bool] | None = None,
+                  log: Callable[[str], None] = print) -> Path | None:
+    """For a running program: a newly published version that is not forced (same database schema, newer, not a
+    step back) is installed now, never switched to, so the next start only switches. None when there is nothing to
+    do or it did not work (logged only; the next start installs it the usual way)."""
+    code = Path(code) if code else code_dir()
+    if folder is None or not is_portable(code):
+        return None
+    try:
+        m = m if m is not None else read_manifest(folder)
+    except UpdateError:
+        return None
+    if m is None or m.back or m.forced or m.schema != running_schema or not newer(m.version, running):
+        return None
+    root = install_root(code)
+    if installed(root, m.version):
+        return None
+    try:
+        target = install(m, folder, root, cancel=cancel, log=log)
+    except UpdateCancelled:
+        log(f"Ažuriranje unapred na {m.version}: prekinuto (program se zatvara).")
+        return None
+    except UpdateError as e:
+        log(f"Ažuriranje unapred na {m.version} nije uspelo: {e}")
+        return None
+    except Exception as e:  # noqa: BLE001 - never in the way of the running program
+        log(f"Ažuriranje unapred na {m.version} nije uspelo: {e!r}")
+        return None
+    log(f"Ažuriranje: verzija {m.version} je unapred instalirana (pokreće se pri sledećem pokretanju)")
+    return target
+
+
 # ---------------------------------------------------------------- the starter
 @dataclass
 class Prepared:
@@ -809,7 +1130,7 @@ def prepare(cfg, running: str, code: Path, progress: Progress = _noop, log: Call
         if on_install:
             on_install(p.version)
         try:
-            target = install(p.manifest, folder, root, progress)
+            target = install(p.manifest, folder, root, progress, log=log)
         except UpdateError as e:
             res.error = str(e)
             log(f"Ažuriranje na {p.version} nije uspelo: {e}")

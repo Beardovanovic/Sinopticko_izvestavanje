@@ -263,7 +263,7 @@ def test_interrupted_unpacking_leaves_only_a_part_folder(pc, monkeypatch):
     update.publish(make_zip(pc["tmp"], "0.55.0", 14), pc["folder"])
     real = update.extract
 
-    def half(zip_path, prefix, dest, progress=update._noop):
+    def half(zip_path, prefix, dest, progress=update._noop, keep=None):
         (dest / "sinoptik").mkdir(parents=True)
         (dest / "sinoptik" / "__init__.py").write_text('__version__ = "0.55.0"\n')
         raise OSError("Disk je pun")
