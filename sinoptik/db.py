@@ -13,7 +13,7 @@ import shutil
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import casenum, storage
+from . import audit_store, casenum, storage
 from . import variables as V
 
 SCHEMA_VERSION = 22           # 17: department dictation model (v0.59); 18: grossing photos to cases (v0.63);
@@ -594,7 +594,8 @@ class CaseDB:
                 from . import dictation_learn       # v0.51: the signed text labels the case's dictations
                 dictation_learn.on_signed(self.conn, case_id, answers)
             self.conn.execute("INSERT INTO audit (case_id, at, action, snapshot, user) VALUES (?,?,?,?,?)",
-                              (case_id, now, "finalize" if status == "final" else "save", blob, uname))
+                              (case_id, now, "finalize" if status == "final" else "save", audit_store.pack(blob),
+                               uname))
             from . import ihc_store                 # v0.49: the results per antibody line, with their history
             ihc_store.write(self.conn, case_id, answers.get("_ihc"), user, "report", at=now)
             # the laboratory's orders of this case follow a corrected PH number, patient ID, organ or pathologist
@@ -737,7 +738,8 @@ class CaseDB:
                           (blob, now, uname, r["id"]))
         self._index_case(r["id"], r["protocol_id"], after, dict(r))
         self.conn.execute("INSERT INTO audit (case_id, at, action, snapshot, user, reason) VALUES (?,?,?,?,?,?)",
-                          (r["id"], now, "gross_shared", blob, uname, f"makroskopski opis iz slučaja {case_id}"))
+                          (r["id"], now, "gross_shared", audit_store.pack(blob), uname,
+                           f"makroskopski opis iz slučaja {case_id}"))
 
     def create_linked_case(self, et_case_id: int, number: str, protocol, user=None) -> int:
         """„Dodeli broj za redovnu obradu…”: a new regular draft case with `number` (nnnn+1/yy of the ex tempore,
@@ -802,7 +804,8 @@ class CaseDB:
                  _now(), user.username if user else "", signature))
             self.conn.execute("UPDATE cases SET rev=rev+1 WHERE id=?", (case_id,))
             self.conn.execute("INSERT INTO audit (case_id, at, action, snapshot, user) VALUES (?,?,?,?,?)",
-                              (case_id, _now(), f"addendum {n}", text, user.username if user else None))
+                              (case_id, _now(), f"addendum {n}", audit_store.pack(text),
+                               user.username if user else None))
             from . import ihc_store                 # v0.49: results of immunohistochemistry the addendum gives
             ihc_store.write(self.conn, case_id, (answers or {}).get("_ihc"), user, "addendum")
             c = self.conn.execute("SELECT * FROM cases WHERE id=?", (case_id,)).fetchone()
