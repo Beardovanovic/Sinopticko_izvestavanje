@@ -775,6 +775,10 @@ def _pid_alive(pid: int) -> bool:
         try:
             import ctypes
             k = ctypes.WinDLL("kernel32", use_last_error=True)
+            k.OpenProcess.restype = ctypes.c_void_p
+            k.OpenProcess.argtypes = (ctypes.c_ulong, ctypes.c_int, ctypes.c_ulong)
+            k.GetExitCodeProcess.argtypes = (ctypes.c_void_p, ctypes.POINTER(ctypes.c_ulong))
+            k.CloseHandle.argtypes = (ctypes.c_void_p,)
             h = k.OpenProcess(0x1000, False, pid)          # PROCESS_QUERY_LIMITED_INFORMATION
             if not h:
                 return ctypes.get_last_error() == 5        # ERROR_ACCESS_DENIED: it exists
