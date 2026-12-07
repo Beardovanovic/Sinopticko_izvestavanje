@@ -971,7 +971,11 @@ class Indexer:
         start = time.time()
         index = self._slide_index(kind)
         index.sync_manual()
-        n = S.index_new(index, root, self._engine, limit=limit, stop=stop, second=self._second)
+        times: list[float] = []
+        n = S.index_new(index, root, self._engine, limit=limit, stop=stop, second=self._second, times=times)
+        if times:                                        # PR B: how long a slide takes, seen in sinoptik.log
+            from .background import slide_times_line
+            self.log(slide_times_line(self.who, len(times), sum(times), max(times)))
         third = index.sync_third()                       # v0.60: GLM-OCR's readings in, new labels out
         orders = index.sync_orders(root)                 # v0.62: orders for the Skener workplace
         if n >= limit:

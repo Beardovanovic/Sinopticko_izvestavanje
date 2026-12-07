@@ -22,6 +22,7 @@ from __future__ import annotations
 import os
 import re
 import sqlite3
+import time
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
@@ -1850,10 +1851,12 @@ def read_slide(p: Path, ocr, second=None) -> SlideRead:
         return SlideRead(reason=f"greška pri čitanju ({e})")
 
 
-def index_new(index: SlideIndex, root: str | Path, ocr, limit: int | None = None, stop=None, second=None) -> int:
+def index_new(index: SlideIndex, root: str | Path, ocr, limit: int | None = None, stop=None, second=None,
+              times: list | None = None) -> int:
     """One pass over the whole scanner folder: reads the labels of slides that are new, changed or failed last
     time (newest first), notes the rest and marks slides that are gone as missing. `ocr(jpeg_bytes,
-    upside_down=False) -> list[str]` returns text lines. Returns how many labels were read."""
+    upside_down=False) -> list[str]` returns text lines. Returns how many labels were read; `times` (a list)
+    gets the seconds each slide took (PR B: the log line per pass)."""
     listing, complete = list_slides(root)
     todo, touch, missing = index.todo(listing, root)
     index.record_read("", SlideRead(touch=touch, missing=missing if complete else []))
@@ -1861,7 +1864,10 @@ def index_new(index: SlideIndex, root: str | Path, ocr, limit: int | None = None
     for p, mtime in todo[:limit] if limit else todo:
         if stop is not None and stop():
             break
+        t0 = time.perf_counter()
         read = read_slide(p, ocr, second)
+        if times is not None:
+            times.append(time.perf_counter() - t0)
         read.mtime = mtime
         index.record_read(slide_key(root, p), read)
         n += 1
