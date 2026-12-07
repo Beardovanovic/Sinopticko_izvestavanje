@@ -32,6 +32,7 @@ from .. import thyroid as T
 from .. import thyroid_cytology as C
 from .. import thyroid_orders as N
 from ..auth import AUTO_LOCK_MINUTES, User, ui_visible
+from . import appfilter
 from . import theme, tirads_icons
 from .auth_dialogs import ChangePasswordDialog, LoginDialog, confirm_password
 from .thyroid_map import ThyroidMap, TransverseView, gland_point, node_point
@@ -994,7 +995,7 @@ class ThyroidWindow(QMainWindow):
             self._live.set_user(user)
         if standalone and user is not None:
             self._activity = _Activity(self)
-            QApplication.instance().installEventFilter(self._activity)
+            appfilter.install(self._activity, appfilter.ACTIVITY)   # one filter for the program (finding 5)
             self._idle = QTimer(self, interval=30_000)
             self._idle.timeout.connect(self._check_idle)
             self._idle.start()

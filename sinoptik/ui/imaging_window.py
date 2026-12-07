@@ -21,6 +21,7 @@ from PySide6.QtWidgets import (QApplication, QButtonGroup, QCheckBox, QComboBox,
 from .. import __version__, storage
 from .. import imaging as I
 from ..auth import AUTO_LOCK_MINUTES, User
+from . import appfilter
 from . import theme
 from .auth_dialogs import ChangePasswordDialog, LoginDialog, confirm_password
 from .breast_map import LEGEND, SHAPES, BreastMap
@@ -542,7 +543,7 @@ class ImagingWindow(QMainWindow):
             self._live.set_user(user)
         if standalone and user is not None:
             self._activity = _Activity(self)
-            QApplication.instance().installEventFilter(self._activity)
+            appfilter.install(self._activity, appfilter.ACTIVITY)   # one filter for the program (finding 5)
             self._idle = QTimer(self, interval=30_000)
             self._idle.timeout.connect(self._check_idle)
             self._idle.start()

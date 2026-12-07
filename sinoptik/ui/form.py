@@ -1,13 +1,14 @@
 """Dynamic form built from a Protocol definition."""
 from __future__ import annotations
 
+import itertools
 from html import escape
 
 from PySide6.QtCore import Qt, Signal, QRegularExpression
 from PySide6.QtGui import QRegularExpressionValidator
 from PySide6.QtWidgets import (
     QButtonGroup, QCheckBox, QComboBox, QFrame, QGroupBox, QHBoxLayout, QLabel,
-    QLineEdit, QPlainTextEdit, QPushButton, QRadioButton, QScrollArea, QToolButton,
+    QApplication, QLineEdit, QPlainTextEdit, QPushButton, QRadioButton, QScrollArea, QToolButton,
     QVBoxLayout, QWidget,
 )
 
@@ -20,6 +21,16 @@ WORDING_ITEMS = ("gross_description", "micro_description")   # „Predlog…” 
 COMBO_THRESHOLD = 8           # choices with more options use a drop-down
 _NUM_RE = QRegularExpression(r"^\d{0,5}([.,]\d{0,2})?$")
 _INT_RE = QRegularExpression(r"^\d{0,5}$")
+# Optimisation review, finding 5: the main window loads the next case of the same protocol into the form it already
+# has (ProtocolForm.reuse) instead of building a new one. A protocol listed here is always built anew; the reason
+# is kept with it (tests/test_form_reuse.py checks every other protocol: reused form = new form, widget by widget).
+NO_REUSE: dict[str, str] = {}
+_GENERATION = itertools.count(1)     # one number per case loaded into a form (fixation.py tells loads apart by it)
+
+
+def _repolish(w) -> None:
+    w.style().unpolish(w)
+    w.style().polish(w)
 
 
 class _ClickLabel(QLabel):
@@ -395,6 +406,48 @@ class ItemWidget(QFrame):
         finally:
             self._loading = False
 
+    def reset(self, answers: dict) -> None:
+        """Back to the state of a newly built widget, now bound to `answers` (form reuse, finding 5); load() then
+        fills in the new case exactly as in a new widget. Values themselves are all written again by load()."""
+        self.answers = answers
+        self.in_report.blockSignals(True)           # silently: its toggle would write into the new case's answers
+        self.in_report.setChecked(True)
+        self.in_report.blockSignals(False)
+        if not self._first and self._title.property("excluded") is not None:   # the first box: load() sets it
+            self._title.setProperty("excluded", None)
+            _repolish(self._title)
+        self._suggested = None
+        self.sugg.hide()
+        self.sugg_label.clear()
+        if self.sugg_label.property("conflict") is not None:
+            self.sugg_label.setProperty("conflict", None)
+            _repolish(self.sugg_label)
+        self.warn.hide()
+        self.warn.clear()
+        if self.property("missing") is not None:
+            self.setProperty("missing", None)
+            _repolish(self)
+        if not self.isEnabled():
+            self.setEnabled(True)
+        if getattr(self, "wording_btn", None) is not None:
+            self.wording_btn.setVisible(True)
+        bar = getattr(self, "dictation", None)
+        if bar is not None:
+            bar.reset()
+        edit = getattr(self, "edit", None)
+        if isinstance(edit, QPlainTextEdit):
+            spell = getattr(edit, "_spell", None)
+            if spell is not None:
+                spell.forget()
+            edit.setReadOnly(False)
+
+    def scroll_home(self) -> None:
+        """Text fields scrolled to the start, as in a new widget (after load())."""
+        edit = getattr(self, "edit", None)
+        if isinstance(edit, QPlainTextEdit):
+            edit.verticalScrollBar().setValue(0)
+            edit.horizontalScrollBar().setValue(0)
+
     def _clear(self):
         if self.combo is not None:
             self.combo.setCurrentIndex(0)
@@ -504,12 +557,64 @@ class ProtocolForm(QScrollArea):
         self.extras: list[QWidget] = []              # v0.49: sections of the case (Imunohistohemija)
         self.setWidget(inner)
         self.case_lookup = self._window_cases        # serous fluid cytology of the same patient (cyto_link)
+        self.cyto_status = None
+        self.generation = next(_GENERATION)
+        self.shape = None                            # what the main window built it for (main_window._form_shape)
         for it in protocol.items():
             if cyto_link.is_target(protocol.id, it.id):
                 self._add_cytology_link(self.widgets[it.id])
         for w in self.widgets.values():
             w.load()
         self.refresh()
+
+    # ------------------------------------------------ reuse for the next case (optimisation review, finding 5)
+    def busy(self) -> bool:
+        """A dictation is being recorded, transcribed or played back in the form: it is not reused (as before, a
+        new form is built and this one goes away)."""
+        return any(bar.busy() for bar in self.dictation_bars())
+
+    def reusable(self) -> bool:
+        return self.protocol.id not in NO_REUSE and not self.busy()
+
+    def reuse(self, answers: dict) -> None:
+        """Loads another case into this form instead of building a new one. First every widget goes back to the
+        state of a newly built form (no range boxes, no sections of the case, no filter, editable, no
+        suggestions, warnings or marks, no dictation, empty undo history, scrolled to the top, no focus), so that
+        nothing of the previous case can stay; then the answers are loaded exactly as the constructor loads them.
+        tests/test_form_reuse.py compares the result with a new form for every protocol."""
+        if not self.reusable():
+            raise RuntimeError(f"obrazac {self.protocol.id} se ne koristi ponovo")
+        fw = QApplication.focusWidget()
+        if fw is not None and self.isAncestorOf(fw):
+            fw.clearFocus()
+        self.answers = answers
+        for blk in self.part_blocks:
+            blk.setParent(None)
+            blk.deleteLater()
+        self.part_blocks, self.part_widgets = [], []
+        self._numbers = []
+        if self._first_head is not None:
+            self._first_head.clear()
+            self._first_head.hide()
+        for w in self.extras:
+            w.setParent(None)
+            w.deleteLater()
+        self.extras = []
+        self.filter = None
+        self._read_only = False
+        self._wording_on = self._training_on = self._dictation_on = None
+        self.case_lookup = self._window_cases
+        if self.cyto_status is not None:
+            self.cyto_status.clear()
+        for w in self.widgets.values():
+            w.reset(answers)
+        for w in self.widgets.values():
+            w.load()
+            w.scroll_home()
+        self.refresh()
+        self.verticalScrollBar().setValue(0)
+        self.horizontalScrollBar().setValue(0)
+        self.generation = next(_GENERATION)
 
     # ------------------------------------------------ serous fluid cytology -> CAP gyn fluid field
     def _add_cytology_link(self, w: "ItemWidget") -> None:

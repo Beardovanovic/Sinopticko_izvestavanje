@@ -101,6 +101,12 @@ class SpellHighlighter(QSyntaxHighlighter):
         _live.add(self)
         _get_bridge()
 
+    def forget(self) -> None:
+        """Nothing waiting from the field's earlier text (its form is reused for another case, finding 5)."""
+        self._timer.stop()
+        self._ask = {}
+        self._blocks = set()
+
     def _checks(self) -> bool:
         edit = self._edit()
         return is_on() and edit is not None and not edit.isReadOnly()

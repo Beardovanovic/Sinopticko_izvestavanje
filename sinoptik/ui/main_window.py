@@ -25,6 +25,7 @@ from ..engine import CATEGORY_ORDER, EXCLUDED_KEY, Protocol
 from .form import ProtocolForm
 from .labels import open_label_dialog
 from . import casecode as casecode_ui
+from . import appfilter
 from . import theme
 from .notes import NotePanel
 from .photos import PhotoPanel
@@ -153,6 +154,7 @@ class MainWindow(QMainWindow):
         self.answers: dict = {}
         self.dirty = False
         self.form: ProtocolForm | None = None
+        self._spare_forms: list[ProtocolForm] = []    # finding 5: forms put away for a later case of their protocol
         # v0.43: the laboratory technician – opened from the board, only the Makroskopski opis of the case
         self.grossing = user is not None and user.can("gross_only")
 
@@ -166,7 +168,8 @@ class MainWindow(QMainWindow):
         self.new_case(ask=False)
         self._build_status_widgets()
         if self.user is not None:
-            QApplication.instance().installEventFilter(_ActivityFilter(self))
+            self._activity_filter = _ActivityFilter(self)
+            appfilter.install(self._activity_filter, appfilter.ACTIVITY)   # one filter for the program
             self._lock_timer = QTimer(self, interval=30_000)
             self._lock_timer.timeout.connect(self._check_idle)
             self._lock_timer.start()
@@ -960,27 +963,93 @@ class MainWindow(QMainWindow):
         if self._confirm_discard():
             self.open_case(other["id"])
 
+    # ------------------------------------------------------------ the form of the case (finding 5: reused)
+    FORM_CACHE = 3                 # forms kept for the next case: the current one and two more protocols
+
+    def _form_shape(self) -> tuple:
+        """What a form is built for: protocol and its template version, the signed-in user and level, the
+        workplace role of the PC and whether the case can be edited. A form is reused only for the same."""
+        p, u = self.protocol, self.user
+        return (p.id, p.version, getattr(u, "username", None), getattr(u, "role", None), workplace.current_role(),
+                self._editable())
+
+    def _editable(self) -> bool:
+        final = self.status == "final"
+        locked = self.lock_holder is not None and not final
+        return not final and not locked and self.can("edit")
+
+    def _spare_form(self, shape) -> ProtocolForm | None:
+        """The form of the same protocol and shape, if one is kept and free: the open one or one put away."""
+        spares = self._spare_forms
+        for f in [self.form, *reversed(spares)]:
+            if f is not None and f.protocol is self.protocol and f.shape == shape and f.reusable():
+                if f in spares:
+                    spares.remove(f)
+                return f
+        return None
+
+    def _put_away(self, form: ProtocolForm) -> None:
+        """The form leaves the window; it is kept for a later case of its protocol (the last FORM_CACHE - 1) or,
+        when it cannot be reused, it goes away as before."""
+        self.form_holder.removeWidget(form)
+        form.setParent(None)
+        form.hide()                    # explicitly: a show still queued from the layout must not open it as a window
+        spares = self._spare_forms
+        if not form.reusable():
+            form.deleteLater()
+            return
+        spares.append(form)
+        while len(spares) > self.FORM_CACHE - 1:
+            spares.pop(0).deleteLater()
+
+    def _discard_form(self, form: ProtocolForm) -> None:
+        if self.form_holder.indexOf(form) >= 0:
+            self.form_holder.removeWidget(form)
+        form.setParent(None)
+        form.deleteLater()
+
+    def _new_form(self) -> ProtocolForm:
+        form = ProtocolForm(self.protocol, self.answers)
+        form.changed.connect(self._form_changed)
+        form.noteRequested.connect(self.show_note)
+        form.wordingRequested.connect(lambda item_id: wording_ui.open_for(self, item_id))   # v0.50
+        form.dictationCaptured.connect(lambda item_id, d: dictation_ui.on_captured(self, item_id, d))   # v0.51
+        form.trainRequested.connect(lambda: dictation_ui.open_training(self))
+        return form
+
     def _set_form(self):
-        if self.form is not None:
-            self.form.setParent(None)
-            self.form.deleteLater()
-        self.form = ProtocolForm(self.protocol, self.answers)
-        self.form.changed.connect(self._form_changed)
+        shape = self._form_shape()
+        form = self._spare_form(shape)
+        if self.form is not None and self.form is not form:
+            self._put_away(self.form)
+        if form is not None:
+            try:
+                form.reuse(self.answers)           # the next case into the form it already has (finding 5)
+            except Exception:                      # noqa: BLE001 - never a half-reset form: build it anew
+                import traceback
+                from .. import opening
+                opening.log("GREŠKA (obrazac se ne može ponovo koristiti, pravi se nov): "
+                            + traceback.format_exc()[-1500:])
+                self._discard_form(form)
+                form = None
+        if form is None:
+            form = self._new_form()
+        form.shape = shape
+        self.form = form
         self.form.set_numbers(casenum.case_numbers(self.f_case.text()))   # a range: one Makroskopski opis per number
         self.ihc_section = IhcSection()              # v0.49: one row per ordered antibody, after the protocol
         self.ihc_section.changed.connect(self._ihc_changed)
         self.form.add_section(self.ihc_section, before=case_sections.CODE_SECTION_IDS)
-        self.form.noteRequested.connect(self.show_note)
-        self.form.wordingRequested.connect(lambda item_id: wording_ui.open_for(self, item_id))   # v0.50
         self.form.set_wording_visible(self.shows("wording"))
-        self.form.dictationCaptured.connect(lambda item_id, d: dictation_ui.on_captured(self, item_id, d))   # v0.51
-        self.form.trainRequested.connect(lambda: dictation_ui.open_training(self))
         self.form.set_training_visible(dictation_ui.DictationBar.TRAIN_VISIBLE)
         self.form.set_dictation_visible(self.shows("dictation"))     # v0.52: only where the PC dictates
         self.note_panel.set_protocol(self.protocol, self.settings.value("cap_folder", ""))
         self.note_panel.hide()
         self._sync_ext_menu()
-        self.form_holder.addWidget(self.form)
+        if self.form_holder.indexOf(self.form) < 0:
+            self.form_holder.addWidget(self.form)
+            if self.form.testAttribute(Qt.WA_WState_ExplicitShowHide) and self.form.isHidden():
+                self.form.show()                    # a kept form (_put_away hid it); a new one shows by itself
         self._apply_frozen_mode()                  # v0.39: also applies the view
         self._apply_status()
         self.update_preview()
@@ -1111,7 +1180,7 @@ class MainWindow(QMainWindow):
     def _apply_status(self):
         final = self.status == "final"
         locked = self.lock_holder is not None and not final
-        editable = not final and not locked and self.can("edit")
+        editable = self._editable()
         if self.form:
             self.form.set_read_only(not editable)
         # v0.43: number, patient, protocol and pathologist of an existing case are the pathologist's
@@ -2420,6 +2489,9 @@ class MainWindow(QMainWindow):
             if board is not None:                # the administrator's board never outlives the reporting window
                 board.close()
             self._gross_shown("")                # v0.63: nothing is open at the grossing table any more
+            for f in self._spare_forms:          # finding 5: the forms kept for later cases go with the window
+                f.deleteLater()
+            self._spare_forms = []
             e.accept()
         else:
             e.ignore()
