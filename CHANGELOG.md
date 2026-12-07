@@ -8,6 +8,34 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.123.0 — Sva pravila ACR TI-RADS i EU-TIRADS (2026-12-07)
+
+Nuklearna medicina, ultrazvuk štitaste žlezde: dodato sve što izvori (EU-TIRADS 2017, ETA 2023, ETA 2013,
+ACR TI-RADS 2017) definišu, a program do sada nije imao. Bez procenata rizika i bez šifara MKB-10, kao i do sada.
+
+- **Oblik „Viši nego duži”**: kada je AP promer veći od longitudinalnog (AP/L > 1), red „Oblik” predlaže
+  „Viši nego duži” – obeležje visokog rizika samo za EU-TIRADS; ACR TI-RADS ga ne boduje (boduje samo „Viši nego
+  širi” na poprečnom preseku). Predlog „Viši nego širi” (AP/T > 1) ima prednost. Ništa se ne štiklira samo; šema
+  poprečnog preseka pokazuje i AP/L.
+- **Ekstratireoidno širenje je posebno polje** (Ne / Sumnja – izbočenje, prekid ili naleganje na kapsulu /
+  Očigledna invazija): nepravilna ivica uz širenje ostaje obeležje visokog rizika za EU-TIRADS, ACR boduje ivicu 3,
+  punkcija se preporučuje bez obzira na kategoriju. Stari nalazi sa „Ekstratireoidno širenje” kao ivicom čitaju se
+  kao ranije.
+- **Prethodne kategorije**: „Preuzmi čvorove iz prethodnog pregleda” prenosi i prethodnu kategoriju EU-TIRADS i
+  nivo ACR TI-RADS; ako je nivo ACR sada viši: „sledeći ultrazvuk za godinu dana” (ACR).
+- **Novo u obrascu**: „Može se ponovljivo meriti na kontrolama” (čvor TR5 od 5–9 mm), „Tireoglosalni kanal”,
+  oznaka „Nivoi II–VI pregledani, bez suspektnih limfnih čvorova” – uz čvor EU-TIRADS 4 ili 5 kod odraslih pregled
+  limfnih čvorova je obavezan (lista „Nedostaje” ga traži).
+- **Samo na ekranu**: savet posle potpisane citologije pod oznakom Betezda (npr. EU-TIRADS 5 i benigna citologija:
+  ponoviti punkciju u roku od 3 meseca), uz svaki red izvor; obeležja koja kod EU-TIRADS 4 smanjuju ili povećavaju
+  rizik (kategorija se ne menja). Ne štampa se.
+- **Dopune izračuna**: potpuno kalcifikovan čvor (makrokalcifikacija) = EU-TIRADS 3; tačkasti fokusi u pretežno
+  spongiformnom čvoru nisu mikrokalcifikacije; limfni čvor sa hilusom, ali okrugao, procenjuje lekar; preporuka za
+  suspektan limfni čvor navodi „citologija i tireoglobulin iz ispirka igle”; mali čvor EU-TIRADS 5: posle 2 godine
+  bez promena kontrole mogu biti ređe. Nova objašnjenja uz ivicu, ehogenost, elastografiju i izbor čvorova za opis.
+- **Potpisani nalazi se ne menjaju**: nalaz potpisan pre ove verzije zadržava svoj izračun i tekst. Bez promene
+  šeme baze.
+
 ## v0.122.9 — Brže otvaranje obrasca slučaja (2026-12-07)
 
 - **Sledeći slučaj istog protokola otvara se odmah**: obrazac koji je već napravljen koristi se ponovo, umesto da
