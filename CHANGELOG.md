@@ -8,6 +8,23 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.122.8 — Ažuriranje na računarima u dva dela (2026-12-07)
+
+- **Nova verzija se na računaru raspakuje oko deset puta manje**: Python i Tesseract (oko 765 MB od 791 MB) se na
+  svakom računaru raspakuju samo jednom, u `verzije\_runtime\`, a svaka sledeća verzija sa istim delovima ih
+  koristi preko čvrstih veza (hard link) i raspakuje samo sam program. Na pravim zip-ovima v0.122.3 i v0.122.4:
+  druga verzija upisuje 73 MB umesto 791 MB, raspakivanje traje 0,9 s umesto 5,5 s, a dve verzije na disku zauzimaju
+  865 MB umesto 1.583 MB. Zip na GitHub-u i na serveru je isti kao do sada; računar ga i dalje kopira i proverava ceo.
+- **Bezbedno kao i do sada**: zajednički deo se pre svake upotrebe proverava (svi fajlovi, iste veličine) i raspakuje
+  ponovo ako nešto fali ili je promenjeno; gde veze nisu moguće (npr. disk koji nije NTFS), verzija se raspakuje cela
+  kao ranije. Prelazak na novu verziju i vraćanje na prethodnu rade isto; starije verzije programa i `Sinoptik.bat`
+  vide potpun folder. Brisanje stare verzije nikad ne dira zajednički deo; deo koji nijedna verzija više ne koristi
+  se briše.
+- **Nova verzija se priprema unapred**: kada administrator objavi novu verziju (bez prinudnog prelaska), program koji
+  radi je tiho instalira u pozadini, sa niskim prioritetom, pa sledeće pokretanje samo pređe na nju. Prinudni
+  prelazak radi kao i do sada.
+- Prekinuta instalacija (program zatvoren usred kopiranja) više ne blokira sledeću instalaciju 15 minuta.
+
 ## v0.122.7 — Manji dnevnik promena slučajeva (2026-12-07)
 
 - **Dnevnik promena (audit) zauzima oko tri puta manje mesta**: svako čuvanje slučaja upisuje u dnevnik ceo sadržaj
