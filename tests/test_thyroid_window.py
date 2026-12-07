@@ -413,9 +413,12 @@ def test_v0123_rules_on_the_form(db, made, monkeypatch):
     card = _fill(w)
     old_ete = card.rows["margin"].choices.buttons["ete"]
     assert old_ete.isHidden() and "ete" in card.rows                     # the new field; the old option hidden
-    card.set_values(ete="suspected", halo="thick", vascularity="type2")
+    card.set_values(ete="obvious", halo="thick", vascularity="type2")
     w._changed()
     assert card.acr_line.text().startswith("ACR TI-RADS: 2 + 2 + 0 + 3 + 0 = 7")
+    card.set_values(ete="suspected")                                    # v0.125.0 (RD1): only obvious ETE scores 3
+    w._changed()
+    assert card.acr_line.text().startswith("ACR TI-RADS: 2 + 2 + 0 + 0 + 0 = 4")
     assert not card.eu4_line.isHidden() and "veći rizik – debeo halo" in card.eu4_line.text()
     assert "manji rizik – periferna vaskularizacija (tip II)" in card.eu4_line.text()
     assert "Uz EU-TIRADS 4" not in w.text.toPlainText()                  # on screen only

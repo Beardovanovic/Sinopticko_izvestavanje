@@ -52,9 +52,12 @@ def _report(nodules, nodes=(), age="52", systems="eu", **extra) -> dict:
 
 # ---------------------------------------------------------------- P1: extrathyroidal extension
 def test_ete_is_its_own_field_and_keeps_the_eu_margin_feature():
-    v = _nod(margin="irregular", ete="suspected")
+    v = _nod(margin="irregular", ete="obvious")
     total, parts, _g = T.acr_points(v)
     assert parts["margin"] == 3 and total == 2 + 1 + 0 + 3 + 0                 # ACR picks one margin: ETE (3)
+    # v0.125.0 (RD1): a suspected ETE keeps the margin's own ACR points; signed under rules 2 it scored 3
+    assert T.acr_points(dict(v, ete="suspected"))[1]["margin"] == 2
+    assert T.acr_points(dict(v, ete="suspected", _rules=2))[1]["margin"] == 3
     assert T.eu_category(v) == (5, ["nepravilna ivica"])                      # the EU high-risk margin stays
     recs = T.recommend_eu(dict(v, size_mm=["8", "5", "5"]), 5)
     assert recs[-1][0] == T.FNA and "ekstratireoidno" in recs[-1][1]
