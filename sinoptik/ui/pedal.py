@@ -16,6 +16,8 @@ from PySide6.QtGui import QKeySequence
 from PySide6.QtWidgets import (QApplication, QCheckBox, QDialog, QDialogButtonBox, QFormLayout, QLabel, QMessageBox,
                                QPushButton, QVBoxLayout)
 
+from . import appfilter
+
 TITLE = "Nožna pedala"
 MENU_TEXT = "Nožna pedala…"
 ON_KEY = "pedala/ukljucena"
@@ -151,7 +153,7 @@ def install(app=None) -> PedalFilter | None:
         return None
     if _FILTER is None:
         _FILTER = PedalFilter()
-        app.installEventFilter(_FILTER)
+        appfilter.install(_FILTER, (QEvent.KeyPress, QEvent.KeyRelease, QEvent.ShortcutOverride), app)
     return _FILTER
 
 
@@ -159,7 +161,7 @@ def uninstall(app=None) -> None:
     global _FILTER
     app = app or QApplication.instance()
     if app is not None and _FILTER is not None:
-        app.removeEventFilter(_FILTER)
+        appfilter.uninstall(_FILTER)
     _FILTER = None
 
 

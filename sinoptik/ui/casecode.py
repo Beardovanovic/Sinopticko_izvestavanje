@@ -20,6 +20,7 @@ from PySide6.QtWidgets import (QApplication, QComboBox, QDialog, QDialogButtonBo
                                QMessageBox, QPushButton, QSpinBox, QVBoxLayout, QWidget)
 
 from .. import casecode, code128, qrcode
+from . import appfilter
 from . import theme
 from ..auth import LABEL_PRINT_REFUSED, may_print_labels
 from ..casecode import (BAR_HEIGHT_MM, BAR_MODULE_MM, BAR_QUIET, NUMBER_GAP_MM, NUMBER_MM, QR_MODULE_MM, QR_QUIET,
@@ -510,7 +511,7 @@ def ensure_scan_filter() -> "ScanFilter":
     global _FILTER
     if _FILTER is None:
         _FILTER = ScanFilter()
-        QApplication.instance().installEventFilter(_FILTER)
+        appfilter.install(_FILTER, (QEvent.KeyPress, QEvent.MouseButtonPress, QEvent.Wheel))   # finding 5
     return _FILTER
 
 

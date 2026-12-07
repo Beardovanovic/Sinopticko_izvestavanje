@@ -365,7 +365,7 @@ def test_a_clean_case_reloads_without_moving_the_cursor(two_pcs, protocols, wind
     colleague_writes("Prvi opis tkiva, dopunjen.")
     w.live.tick()
     new = w.form.widgets["gross_description"].edit
-    assert new is not edit and new.toPlainText() == "Prvi opis tkiva, dopunjen."
+    assert new.toPlainText() == "Prvi opis tkiva, dopunjen."      # v0.122.7: the same form, the new case loaded
     assert w.focusWidget() is new and new.textCursor().position() == 5
     assert not w.dirty and not w.live_notice.isVisible()
     monkeypatch.setattr(live_ui.QApplication, "focusWidget", staticmethod(lambda: w.f_case))

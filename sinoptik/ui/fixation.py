@@ -147,7 +147,8 @@ def refresh(win) -> dict | None:
         win._fix = None
         box.hide()
         return None
-    key = (id(win.form), win.case_id, win.protocol.id, win.f_case.text().strip(), win.status)
+    key = (getattr(win.form, "generation", id(win.form)), win.case_id,   # one per case loaded (finding 5)
+           win.protocol.id, win.f_case.text().strip(), win.status)
     st = getattr(win, "_fix", None)
     if st is None or st["key"] != key:
         keep = st["pending"] if st and st["key"] and st["key"][0] == key[0] and win.case_id is None else {}
