@@ -8,6 +8,12 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.122.6 — Ispravljen test sličica fotografija (2026-12-07)
+
+- Samo test, bez promene programa: test sličica makroskopskih fotografija iz v0.122.5 je na sporom Windows računaru
+  nastavljao pre nego što su sličice stigle (smatrao je ikonu „fajl” sličicom), pa je jednom pao i zip za v0.122.5
+  nije napravljen. Test sada čeka pravu sličicu fotografije. v0.122.6 ima isti program kao v0.122.5.
+
 ## v0.122.5 — Sličice makroskopskih fotografija na ovom računaru (2026-12-07)
 
 - **Sličice fotografija se čuvaju na ovom računaru**: fotografija koja je jednom prikazana više se ne preuzima sa
