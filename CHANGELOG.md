@@ -8,6 +8,19 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.122.5 — Sličice makroskopskih fotografija na ovom računaru (2026-12-07)
+
+- **Sličice fotografija se čuvaju na ovom računaru**: fotografija koja je jednom prikazana više se ne preuzima sa
+  deljenog foldera kada se slučaj ponovo otvori (ni posle ponovnog pokretanja programa, ni na „Osveži”). Zamenjena ili
+  izmenjena fotografija (druga veličina ili vreme) sama dobija novu sličicu. Sličice su u lokalnom kešu programa
+  (pored sličica preparata), imena fajlova nisu brojevi slučajeva; ništa se ne piše na deljeni folder.
+- **Promena fotografija na drugom računaru**: spisak fotografija otvorenog slučaja ostaje na ekranu (i izabrana
+  fotografija i položaj), preuzimaju se samo nove ili izmenjene fotografije, a uklonjene nestaju. Kada se promena ne
+  tiče otvorenog slučaja, spisak se ne dira. Dodele, upozorenja provere organa i oznaka crteža „✎” vide se odmah.
+- Pregled fotografije u punoj veličini i dalje otvara originalni fajl.
+- Keš ne raste bez granice: pri pokretanju se brišu sličice koje nisu korišćene 90 dana, a ako ih je i dalje više od
+  200 MB, brišu se najstarije dok ne ostane 150 MB. Bez promene šeme baze.
+
 ## v0.122.4 — Manje mrežnog saobraćaja pri objavljivanju indeksa preparata (2026-12-07)
 
 - **Prolaz bez promena**: kada prolaz indeksiranja ništa ne promeni u fajlu indeksa, računar koji indeksira više ne
