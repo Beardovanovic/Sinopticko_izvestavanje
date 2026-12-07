@@ -32,7 +32,7 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from . import storage
+from . import audit_store, storage
 
 KINDS = {"hitan": "Hitan nalaz", "neocekivan": "Značajan neočekivan nalaz", "ex_tempore": "Ex tempore rezultat",
          "drugo": "Drugo"}
@@ -107,7 +107,7 @@ def _clean(text, limit: int) -> str:
 
 def _audit(conn, case_id: int, action: str, text: str, user) -> None:
     conn.execute("INSERT INTO audit (case_id, at, action, snapshot, user) VALUES (?,?,?,?,?)",
-                 (case_id, _now(), action, text, user.username if user else None))
+                 (case_id, _now(), action, audit_store.pack(text), user.username if user else None))
 
 
 # ---------------------------------------------------------------- records

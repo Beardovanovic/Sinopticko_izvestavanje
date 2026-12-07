@@ -27,7 +27,7 @@ import re
 from datetime import datetime
 from pathlib import Path
 
-from . import storage
+from . import audit_store, storage
 
 DATA_FILE = Path(__file__).with_name("data") / "podsetnici.json"
 OFF_KEY = "podsetnici_iskljuceni"        # settings: ids of the rules the Administrator switched off, comma separated
@@ -358,8 +358,8 @@ def answer(conn, case_id: int, rule_id: str, outcome: str, user=None, reason: st
                      " rule_id=?", (outcome, reason or None, user.username if user else None,
                                     user.display if user else None, now, case_id, rule_id))
         conn.execute("INSERT INTO audit (case_id, at, action, snapshot, user) VALUES (?,?,?,?,?)",
-                     (case_id, now, f"podsetnik {rule_id}: {OUTCOMES[outcome].lower()}", reason or None,
-                      user.username if user else None))
+                     (case_id, now, f"podsetnik {rule_id}: {OUTCOMES[outcome].lower()}",
+                      audit_store.pack(reason or None), user.username if user else None))
 
 
 def service_for(conn, r: dict) -> dict | None:

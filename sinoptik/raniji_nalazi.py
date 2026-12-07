@@ -30,7 +30,7 @@ from datetime import date, datetime
 from functools import lru_cache
 from pathlib import Path
 
-from . import storage
+from . import audit_store, storage
 
 DATA_FILE = Path(__file__).resolve().parent / "data" / "raniji_nalazi.json"
 RULES_KEY = "raniji_nalazi_pravila"        # settings: {"rule id": true | false} – the Administrator's choices
@@ -380,7 +380,7 @@ def mark(conn, case_id: int, d: dict, note: str = "", user=None, host: str | Non
              user.display if user else None, _now(), host if host is not None else storage.hostname()))
         conn.execute("INSERT INTO audit (case_id, at, action, snapshot, user) VALUES (?,?,?,?,?)",
                      (case_id, _now(), "raniji nalazi provereno",
-                      line_text(d) + (f" – {clean_note(note)}" if clean_note(note) else ""),
+                      audit_store.pack(line_text(d) + (f" – {clean_note(note)}" if clean_note(note) else "")),
                       user.username if user else None))
         r = conn.execute("SELECT id FROM prior_checks WHERE case_id=? AND prior_case=? AND rule_id=? AND now_key=?"
                          " AND prior_key=?", (case_id, d["prior_id"], d["rule_id"], d["now_key"], d["prior_key"]))
