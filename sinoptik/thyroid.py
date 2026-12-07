@@ -30,7 +30,7 @@ Stable API:
                    / reopen(id, user, reason) / log(id) / stamp()
     blank(...) / new_nodule(n) / new_node(n) / nodules_from(previous, n0)
     acr_points(values) / acr_level(total) / eu_category(values) / node_class(values) / growth(prev, now)
-    taller_suggestion(size) / volume_ml(dims) / recommend_eu(...) / recommend_acr(...) / acr_selection(report)
+    taller_suggestion(size) / longer_suggestion(size) / shape_suggestion(values) / volume_ml(dims) / recommend_eu(...) / recommend_acr(...) / acr_selection(report)
     evaluate(report) / missing(report) / report_text(report, names)
 """
 from __future__ import annotations
@@ -118,13 +118,17 @@ ECHOGENICITY = TField("echogenicity", "Ehogenost (najtamniji deo solidne kompone
     ("mild_hypo", "Blago hipoehogen", 2),
     ("marked_hypo", "Izrazito hipoehogen (tamniji od pretiroidnih mišića)", 3),
     ("undetermined", "Ne može se odrediti", 1)),
-    "U odnosu na okolni parenhim; izrazito hipoehogen = tamniji od pretiroidnih mišića.")
+    "U odnosu na okolni parenhim; izrazito hipoehogen = tamniji od pretiroidnih mišića. Kod hipoehogenog "
+    "parenhima (npr. Hašimoto) u odnosu na submandibularnu pljuvačnu žlezdu (EU-TIRADS).")
 SHAPE = TField("shape", "Oblik", "radio", _o(
     ("oval", "Ovalan, širi nego viši", 0),
     ("round", "Okrugao", 0),
     ("taller", "Viši nego širi", 3),
+    ("taller_long", "Viši nego duži", 0),
     ("irregular", "Nepravilan", 0)),
-    "Viši nego širi: anteroposteriorni promer veći od transverzalnog, na poprečnom preseku.")
+    "Viši nego širi: AP promer veći od transverzalnog, na poprečnom preseku (ACR 3 boda, EU visok rizik). "
+    "Viši nego duži: AP promer veći od longitudinalnog, na uzdužnom preseku – samo EU-TIRADS (visok rizik), "
+    "ACR TI-RADS ga ne boduje.")
 MARGIN = TField("margin", "Ivica", "radio", _o(
     ("smooth", "Glatka", 0),
     ("ill_defined", "Nejasna (loše ograničena)", 0),
@@ -132,7 +136,8 @@ MARGIN = TField("margin", "Ivica", "radio", _o(
     ("irregular", "Nepravilna (spikulisana, uglasta)", 2),
     ("ete", "Ekstratireoidno širenje", 3),
     ("undetermined", "Ne može se odrediti", 0)),
-    "Nejasna ivica ne menja kategoriju; režnjevita i nepravilna su obeležja visokog rizika.")
+    "Nejasna ivica ne menja kategoriju; režnjevita i nepravilna su obeležja visokog rizika. Prekinute rubne "
+    "kalcifikacije s protruzijom mekog tkiva = režnjevita ivica (ACR).")
 FOCI = TField("foci", "Ehogeni fokusi (sve što postoji)", "check", _o(
     ("none", "Bez", 0),
     ("comet", "Veliki artefakti repa komete", 0),
@@ -320,6 +325,32 @@ def taller_suggestion(size) -> tuple[bool, float] | None:
     return ratio > 1, ratio
 
 
+def longer_suggestion(size) -> tuple[bool, float] | None:
+    """(taller than long, AP/L ratio) from the measurements, or None without both. EU17 lexicon: "Taller than long:
+    the ratio of the anteroposterior-to-longitudinal diameter is >1" – a non-oval shape, high risk in EU-TIRADS only;
+    ACR TI-RADS scores the shape on the transverse image alone (ACR17), so AP/L never adds ACR points."""
+    _t, ap, ln = dims(size)
+    if not ln or ap is None:
+        return None
+    ratio = round(ap / ln, 2)
+    return ratio > 1, ratio
+
+
+def shape_suggestion(values: dict) -> str | None:
+    """The line under the shape row: what the measurements suggest and the doctor has not ticked yet (nothing is set
+    by itself). AP/T > 1 suggests „Viši nego širi” (both systems); otherwise AP/L > 1 suggests „Viši nego duži”, which
+    counts for EU-TIRADS only. T/L is used by neither system and is not suggested."""
+    v = values or {}
+    shape, size = v.get("shape"), v.get("size_mm")
+    tw, tl = taller_suggestion(size), longer_suggestion(size)
+    if tw and tw[0] and shape != "taller":
+        return f"Prema merama: viši nego širi (AP/T = {_num(tw[1])}) – potvrdite oblik."
+    if tl and tl[0] and shape not in ("taller", "taller_long"):
+        return (f"Prema merama: viši nego duži (AP/L = {_num(tl[1])}) – obeležje visokog rizika samo za EU-TIRADS; "
+                "potvrdite oblik „Viši nego duži”. ACR TI-RADS ga ne boduje.")
+    return None
+
+
 def growth(prev, now) -> bool | None:
     """ACR17 / ETA23: ≥ 20 % in at least two diameters with at least 2 mm more, or the volume ≥ 50 % larger.
     None when there is not enough to compare."""
@@ -408,12 +439,12 @@ SOLID = ("solid", "mixed_solid", "undetermined")     # marked hypoechogenicity c
 def high_risk(values: dict) -> list[str]:
     """The EU-TIRADS high-risk features of the nodule (EU17 R5): non-oval shape, irregular margins,
     microcalcifications, marked hypoechogenicity of a solid nodule. Round counts as non-oval (coordinator,
-    2 Dec 2026, literal R5 text)."""
+    2 Dec 2026, literal R5 text); so does taller than long (EU17 lexicon: AP/L > 1; Bojan, 7 Dec 2026)."""
     v = values or {}
     out = []
-    if v.get("shape") in ("taller", "irregular", "round"):
-        out.append({"taller": "viši nego širi", "irregular": "nepravilan oblik", "round": "okrugao (nije ovalan)"}
-                   [v["shape"]])
+    if v.get("shape") in ("taller", "taller_long", "irregular", "round"):
+        out.append({"taller": "viši nego širi", "taller_long": "viši nego duži", "irregular": "nepravilan oblik",
+                    "round": "okrugao (nije ovalan)"}[v["shape"]])
     if v.get("margin") in ("lobulated", "irregular"):
         out.append("režnjevita ivica" if v["margin"] == "lobulated" else "nepravilna ivica")
     if "punctate" in (v.get("foci") or []) and v.get("composition") not in ("pure_cyst", "spongiform_entire"):
@@ -443,6 +474,9 @@ def eu_category(values: dict) -> tuple[int | None, list[str]]:
         return 4, ["izrazito hipoehogen, ali nije solidan"]
     if echo in ("isoechoic", "hyperechoic"):
         return 3, ["izoehogen" if echo == "isoechoic" else "hiperehogen"]
+    if comp == "undetermined" and echo == "undetermined" and "macro" in (v.get("foci") or []):
+        # EU17: "Isolated macrocalcification, occupying an entirely calcified nodule: low risk"
+        return 3, ["potpuno kalcifikovan čvor (makrokalcifikacija)"]
     if echo == "anechoic":
         return 3, ["anehogen, ali nije čista cista"]
     return None, ["ehogenost se ne može odrediti: izaberite kategoriju"]
@@ -529,7 +563,10 @@ def recommend_eu(values: dict, cat: int | None, nodes_suspicious: bool = False) 
         elif cat == 4:
             out.append((FOLLOW, "Kontrolni ultrazvuk za godinu dana."))
         else:
-            out.append((FOLLOW, "Aktivno praćenje (ultrazvuk na 6–12 meseci) ili punkcija, po dogovoru s pacijentom."))
+            # ETA23 Table 1 footnote e: "If no changes are observed after 2 years, one may consider decreasing the
+            # intensity of follow-up."
+            out.append((FOLLOW, "Aktivno praćenje (ultrazvuk na 6–12 meseci) ili punkcija, po dogovoru s pacijentom. "
+                                "Ako posle 2 godine nema promena, kontrole mogu biti ređe."))
             if nodes_suspicious or v.get("margin") == "ete":
                 out.append((FNA, "Punkciju razmotriti: suspektan limfni čvor ili sumnja na ekstratireoidno širenje."))
     if v.get("scintigraphy") != "hot" and not any(k == FNA for k, _t in out) and v.get("margin") == "ete":
@@ -721,7 +758,7 @@ def acr_final(f: dict) -> int | None:
 
 def evaluate(report: dict) -> dict:
     """Everything the window shows per nodule: {n: {eu_calc, eu_why, eu, acr_total, acr_parts, acr_calc, acr,
-    rec_eu, rec_acr, fna_differs, growth, taller}} plus 'eu_max', 'acr_max'. Both systems are always calculated,
+    rec_eu, rec_acr, fna_differs, growth, taller, longer}} plus 'eu_max', 'acr_max'. Both systems are always calculated,
     whatever the report prints (uses()). Under 18 (is_child) the categories are still calculated, as a description
     of the features, but no adult recommendation is given; out['child'] says so."""
     out: dict = {}
@@ -741,7 +778,8 @@ def evaluate(report: dict) -> dict:
             "rec_eu": (rec_eu := [] if child else recommend_eu(v, e, nodes_bad)),
             "rec_acr": (rec_acr := [] if child else recommend_acr(v, a, sel.get(f.get("n")))),
             "fna_differs": fna_differs(rec_eu, rec_acr),
-            "growth": growth(v.get("prev_size_mm"), v.get("size_mm")), "taller": taller_suggestion(v.get("size_mm"))}
+            "growth": growth(v.get("prev_size_mm"), v.get("size_mm")), "taller": taller_suggestion(v.get("size_mm")),
+            "longer": longer_suggestion(v.get("size_mm"))}
         if e and (eu_max is None or e > eu_max):
             eu_max = e
         if a and (acr_max is None or a > acr_max):
@@ -775,6 +813,11 @@ def target_nodule(report: dict) -> dict | None:
     return best
 
 
+# EU17 R6: lymph node FNA "for cytological analysis and thyroglobulin or calcitonin washouts"; ETA13 R12: "FNA
+# cytology and FNA-Tg" (design ulazi.md 2.5)
+NODE_FNA = "(citologija i tireoglobulin iz ispirka igle)"
+
+
 def node_recs(report: dict) -> list[str]:
     """Coordinator, 3 Dec 2026: a suspicious lymph node is ONE recommendation of the report (ETA 2023, ACR 2017),
     in the lymph node part, naming the most suspicious nodule; never a line under each nodule. Nothing for a child
@@ -783,9 +826,10 @@ def node_recs(report: dict) -> list[str]:
         return []
     f = target_nodule(report)
     if f is None:
-        return ["Suspektan limfni čvor: punkcija limfnog čvora."]
+        return [f"Suspektan limfni čvor: punkcija limfnog čvora {NODE_FNA}."]
     cat = f"EU-TIRADS {eu_final(f)}" if uses(report, "eu") else f"TR{acr_final(f)}"
-    return [f"Suspektan limfni čvor: punkcija limfnog čvora i najsuspektnijeg čvora (čvor {f.get('n')}, {cat})."]
+    return [f"Suspektan limfni čvor: punkcija limfnog čvora {NODE_FNA} i najsuspektnijeg čvora "
+            f"(čvor {f.get('n')}, {cat})."]
 
 
 def node_rec_chosen(report: dict) -> list[str]:

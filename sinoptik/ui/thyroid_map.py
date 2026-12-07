@@ -240,7 +240,11 @@ class TransverseView(QWidget):
         if s is None:
             return "Poprečni presek: upišite transverzalni i AP promer." if self.n else "Izaberite čvor."
         taller, ratio = s
-        return f"Čvor {self.n}: AP/T = {T._num(ratio)}" + (" – viši nego širi" if taller else "")
+        text = f"Čvor {self.n}: AP/T = {T._num(ratio)}" + (" – viši nego širi" if taller else "")
+        lg = T.longer_suggestion(self.size_mm)
+        if lg and lg[0] and not taller:          # AP/L > 1: taller than long, EU-TIRADS only (EU17 lexicon)
+            text += f" · AP/L = {T._num(lg[1])} – viši nego duži (EU-TIRADS)"
+        return text
 
     def paintEvent(self, _e):
         p = QPainter(self)
@@ -264,7 +268,8 @@ class TransverseView(QWidget):
             cx, cy = box.center().x(), box.center().y()
             p.drawText(QRectF(cx - w / 2, cy + 2, w, 16), Qt.AlignCenter, f"T {T._num(t)} mm")
             p.drawText(QRectF(cx + 6, cy - h / 2, 90, 16), Qt.AlignLeft | Qt.AlignVCenter, f"AP {T._num(ap)} mm")
-        taller = (T.taller_suggestion(self.size_mm) or (False, 0))[0]
+        taller = (T.taller_suggestion(self.size_mm) or (False, 0))[0] \
+            or (T.longer_suggestion(self.size_mm) or (False, 0))[0]
         p.setPen(theme.color("warn") if taller else theme.color("text"))
         p.drawText(QRectF(0, self.height() - text_h - 2, self.width(), text_h), Qt.AlignCenter, self.ratio_text())
         p.end()

@@ -152,6 +152,7 @@ class FieldRow(QFrame):
         lay.addWidget(self.widget, 1)
         self.extra = QLabel()                    # e.g. „Prema merama: viši nego širi (AP/T = 1,2)”
         self.extra.setObjectName("hint")
+        self.extra.setWordWrap(True)
         self.extra.hide()
         self.comment = QLineEdit(placeholderText="komentar…")
         self.comment.setFixedWidth(COMMENT_W)
@@ -457,7 +458,7 @@ class NoduleCard(QGroupBox):
 
     # ---------------------------------------------------------------- the live part
     def refresh(self, report: dict, ev: dict, child: bool):
-        """Badges, the ACR sum and EU line, the taller-than-wide suggestion, the recommendation lines."""
+        """Badges, the ACR sum and EU line, the taller-than-wide / taller-than-long suggestion, the recommendations."""
         self.report = report
         f, v = self.nodule, self.nodule.get("values") or {}
         self.setTitle(f"Čvor {f.get('n')}")
@@ -467,9 +468,9 @@ class NoduleCard(QGroupBox):
         tag = f" – {T.CHILD_TAG}" if child else ""
         self.eu_line.setText(T.eu_line(v) + tag + ("" if T.uses(report, "eu") else "  (ne štampa se)"))
         self.acr_line.setText(T.acr_sum_text(v) + tag + ("" if T.uses(report, "acr") else "  (prikaz, ne štampa se)"))
-        sug = ev.get("taller")
-        if sug is not None and sug[0] and v.get("shape") != "taller":
-            self.rows["shape"].extra.setText(f"Prema merama: viši nego širi (AP/T = {T._num(sug[1])}) – potvrdite oblik.")
+        sug = T.shape_suggestion(v)              # AP/T for both systems, AP/L for EU-TIRADS only
+        if sug:
+            self.rows["shape"].extra.setText(sug)
             self.rows["shape"].extra.show()
         else:
             self.rows["shape"].extra.hide()

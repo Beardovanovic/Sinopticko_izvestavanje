@@ -173,6 +173,54 @@ def test_size_volume_growth_and_taller_suggestion():
 
 
 # ---------------------------------------------------------------- lymph nodes (ETA13)
+def test_taller_than_long_is_suggested_for_eu_tirads_only():
+    """Bojan, 7 Dec 2026 ("implement all from acr and EU tirads"): EU17 lexicon – non-oval shape is taller than wide
+    (AP/T > 1) or taller than long (AP/L > 1); ACR17 scores only taller-than-wide on the transverse image."""
+    assert T.longer_suggestion(["8", "12", "10"]) == (True, 1.2)
+    assert T.longer_suggestion(["8", "9", "10"]) == (False, 0.9)
+    assert T.longer_suggestion(["8", "9"]) is None and T.longer_suggestion(["8", "", "10"]) is None
+    # AP > L but AP < T: the suggestion is „viši nego duži”, EU only, nothing is set by itself
+    v = _nod(size_mm=["14", "12", "10"])
+    line = T.shape_suggestion(v)
+    assert line.startswith("Prema merama: viši nego duži (AP/L = 1,2)") and "samo za EU-TIRADS" in line
+    assert "ACR TI-RADS ga ne boduje" in line and v["shape"] == "oval"
+    # AP > T: taller than wide wins (both systems), also when AP > L too
+    assert T.shape_suggestion(_nod(size_mm=["10", "12", "9"])) == "Prema merama: viši nego širi (AP/T = 1,2) – " \
+        "potvrdite oblik."
+    assert T.shape_suggestion(_nod(shape="taller_long", size_mm=["10", "12", "9"])).startswith(
+        "Prema merama: viši nego širi")
+    # once ticked, or with an oval nodule, nothing; T/L is used by neither system
+    assert T.shape_suggestion(_nod(shape="taller_long", size_mm=["14", "12", "10"])) is None
+    assert T.shape_suggestion(_nod(shape="taller", size_mm=["14", "12", "10"])) is None
+    assert T.shape_suggestion(_nod(size_mm=["30", "8", "10"])) is None          # T/L = 3: nothing
+    assert T.shape_suggestion(_nod(size_mm=["14", "12"])) is None
+    # ticked: EU-TIRADS 5 (high-risk feature), ACR shape 0 points
+    tl = _nod(shape="taller_long", size_mm=["14", "12", "10"])
+    assert T.eu_category(tl) == (5, ["viši nego duži"])
+    total, parts, _g = T.acr_points(tl)
+    assert parts["shape"] == 0 and total == 2 + 1 and T.acr_level(total) == 3
+    assert T.acr_points(_nod(shape="taller"))[1]["shape"] == 3
+    assert T.label_of(T.SHAPE, "taller_long") == "Viši nego duži"
+    ev = T.evaluate({"nodules": [dict(T.new_nodule(1), values=tl)]})[1]
+    assert ev["longer"] == (True, 1.2) and ev["eu"] == 5 and ev["acr"] == 3
+
+
+def test_an_entirely_calcified_nodule_is_low_risk_in_eu_tirads():
+    """EU17: "Isolated macrocalcification, occupying an entirely calcified nodule: low risk"."""
+    v = _nod(composition="undetermined", echogenicity="undetermined", foci=["macro"])
+    assert T.eu_category(v) == (3, ["potpuno kalcifikovan čvor (makrokalcifikacija)"])
+    assert T.eu_category(dict(v, foci=["rim"]))[0] is None                       # not stated: the doctor decides
+    assert T.eu_category(dict(v, shape="taller"))[0] == 5                        # a high-risk feature still wins
+    assert T.acr_points(v)[0] == 2 + 1 + 0 + 0 + 1                               # ACR17: 2 + 1 for the shadow
+
+
+def test_small_eu_tirads_5_follow_up_may_be_less_frequent_after_two_years():
+    """ETA23 Table 1 footnote e: "If no changes are observed after 2 years, one may consider decreasing the
+    intensity of follow-up"."""
+    recs = T.recommend_eu({"size_mm": ["8", "5", "5"]}, 5)
+    assert recs[0][0] == T.FOLLOW and "Ako posle 2 godine nema promena, kontrole mogu biti ređe." in recs[0][1]
+
+
 def test_lymph_node_class():
     assert T.node_class({"node_features": ["hilum"]}) == ("normal", ["očuvan hilus"])
     assert T.node_class({"node_features": ["hilum", "micro"]})[0] == "suspicious"
@@ -201,7 +249,8 @@ def test_a_suspicious_lymph_node_is_one_recommendation_naming_the_most_suspiciou
     r["nodules"] += [benign, same]
     for f in r["nodules"]:
         f["rec"] = T.default_rec(r, f["n"])
-    line = "Suspektan limfni čvor: punkcija limfnog čvora i najsuspektnijeg čvora (čvor 3, EU-TIRADS 5)."
+    line = ("Suspektan limfni čvor: punkcija limfnog čvora (citologija i tireoglobulin iz ispirka igle) "
+            "i najsuspektnijeg čvora (čvor 3, EU-TIRADS 5).")
     assert T.node_recs(r) == [line] and T.evaluate(r)["node_rec"] == [line]
     assert not any("limfn" in x for f in r["nodules"] for x in f["rec"])          # not under any nodule
     for n in (1, 2, 3):
@@ -221,7 +270,8 @@ def test_a_suspicious_lymph_node_is_one_recommendation_naming_the_most_suspiciou
     # ACR-only report: the ACR level names it; no categorised nodule: the node alone; a child: P4 instead
     acr = dict(r, systems="acr", node_rec_auto=True)
     assert T.node_recs(acr)[0].endswith(f"(čvor {T.target_nodule(acr)['n']}, TR{T.acr_final(T.target_nodule(acr))}).")
-    assert T.node_recs(dict(r, nodules=[], no_nodules=True)) == ["Suspektan limfni čvor: punkcija limfnog čvora."]
+    assert T.node_recs(dict(r, nodules=[], no_nodules=True)) == [
+        "Suspektan limfni čvor: punkcija limfnog čvora (citologija i tireoglobulin iz ispirka igle)."]
     child = dict(r, answers=dict(r["answers"], age_years="12"))
     assert T.node_recs(child) == []
     assert T.blank()["node_rec"] == [] and T.blank()["node_rec_auto"] is True

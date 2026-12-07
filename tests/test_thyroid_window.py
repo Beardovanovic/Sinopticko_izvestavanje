@@ -384,6 +384,25 @@ def test_nodules_of_the_previous_examination(db, made, monkeypatch, quiet):
     assert v["prev_date"] == T.date_label(date.today().isoformat())
 
 
+def test_the_shape_row_suggests_taller_than_long_for_eu_only(db, made):
+    """Bojan, 7 Dec 2026: AP/L > 1 is suggested as „Viši nego duži” (EU-TIRADS only); the doctor confirms."""
+    u = _users(db)
+    w = made(u["nm"])
+    card = _fill(w)
+    extra = card.rows["shape"].extra
+    assert extra.isHidden()                                              # 12 × 10 × 14: AP/T 0,8, AP/L 0,7
+    card.set_values(size_mm=["14", "12", "10"])
+    w._changed()
+    assert not extra.isHidden() and extra.text().startswith("Prema merama: viši nego duži (AP/L = 1,2)")
+    assert card.nodule["values"]["shape"] == "oval"                      # nothing is set by itself
+    assert w.transverse.ratio_text() == "Čvor 1: AP/T = 0,9 · AP/L = 1,2 – viši nego duži (EU-TIRADS)"
+    card.set_values(shape="taller_long")
+    w._changed()
+    assert extra.isHidden()
+    assert card.eu_badge.text() == "EU 5" and card.acr_badge.text() == "TR 4"    # ACR: 2 + 2 + 0 + 0 + 0
+    assert "oblik: viši nego duži" in w.text.toPlainText()
+
+
 def test_the_lymph_node_part(db, made):
     from PySide6.QtWidgets import QGroupBox
     u = _users(db)
@@ -414,7 +433,8 @@ def test_a_suspicious_lymph_node_gives_one_recommendation_in_the_node_part(db, m
         node.rows[k].set_value(v)
     node.collect()
     w._changed()
-    line = "Suspektan limfni čvor: punkcija limfnog čvora i najsuspektnijeg čvora (čvor 1, EU-TIRADS 4)."
+    line = ("Suspektan limfni čvor: punkcija limfnog čvora (citologija i tireoglobulin iz ispirka igle) "
+            "i najsuspektnijeg čvora (čvor 1, EU-TIRADS 4).")
     assert [b.property("line") for b in w.form.node_rec_boxes] == [line]
     assert w.form.node_rec_boxes[0].isChecked() and not w.form.node_rec_title.isHidden()
     assert not any("limfnog" in b.property("line") for c in w.form.cards for b in c.rec_boxes)
