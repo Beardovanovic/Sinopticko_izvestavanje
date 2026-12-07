@@ -45,7 +45,12 @@ def reads(monkeypatch):
 
 
 def _has_icon(panel, i):
-    return not panel.view.item(i).icon().pixmap(200, 200).isNull()
+    """The photo's own thumbnail is on screen, not the file placeholder (which also draws a picture). Checking only
+    for a non-empty icon let the tests go on before the thumbnails came: on a slow runner (Windows CI, v0.122.5) a
+    thumbnail was still being read when the test cleared its list of reads."""
+    from PySide6.QtCore import Qt
+    it = panel.view.item(i)
+    return it.data(Qt.UserRole) in panel._icons and it.icon().cacheKey() != panel._placeholder.cacheKey()
 
 
 def test_thumbnail_is_kept_on_this_computer_and_made_again_when_the_photo_changes(qapp, tmp_path, reads):
