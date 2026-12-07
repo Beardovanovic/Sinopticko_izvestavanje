@@ -1,4 +1,4 @@
-"""Snapshots of the case audit log (audit.snapshot), stored compressed from the audit compression version on
+"""Snapshots of the case audit log (audit.snapshot), stored compressed from v0.122.7 on
 (optimisation review, 7 Dec 2026).
 
 Every save writes the full answers JSON into audit.snapshot, so the audit table grew bigger than the cases table.

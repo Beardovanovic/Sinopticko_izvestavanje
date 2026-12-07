@@ -74,7 +74,7 @@ def stored(conn, case_id=None):
 
 
 def old_row(conn, case_id, at, action, text, user="pat", reason=None):
-    """An audit row as every version up to v0.122.6 wrote it: the snapshot as plain text."""
+    """An audit row as every version before v0.122.7 wrote it: the snapshot as plain text."""
     with conn:
         return conn.execute("INSERT INTO audit (case_id, at, action, snapshot, user, reason) VALUES (?,?,?,?,?,?)",
                             (case_id, at, action, text, user, reason)).lastrowid

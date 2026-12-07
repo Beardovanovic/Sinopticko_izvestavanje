@@ -8,6 +8,18 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.122.7 — Manji dnevnik promena slučajeva (2026-12-07)
+
+- **Dnevnik promena (audit) zauzima oko tri puta manje mesta**: svako čuvanje slučaja upisuje u dnevnik ceo sadržaj
+  obrasca, pa je dnevnik bio veći od samih slučajeva. Od ove verzije se novi zapisi čuvaju sažeto (zlib), u istoj
+  koloni, bez promene šeme baze. Na probnoj bazi od 5.000 slučajeva (po dva čuvanja) dnevnik je sa 40,1 MB pao na
+  12,6 MB. Manja baza znači bržu noćnu rezervnu kopiju i povraćaj.
+- **Stari zapisi se nikad ne menjaju**: sve što je upisano ranije ostaje bajt po bajt kako je bilo i čita se kao i do
+  sada. Kratki zapisi (npr. „saopšteno”) ostaju običan tekst.
+- „Istorija izveštaja” čita stare i nove zapise na isti način. Zapis koji ne može da se pročita i dalje se prikazuje,
+  sa datumom i korisnikom, uz oznaku „nečitljiv zapis”, i beleži se u dnevnik programa; nikad se ne sakriva.
+- „Uvezi lokalnu bazu…” prenosi zapise dnevnika nepromenjene, u kom god obliku da su.
+
 ## v0.122.6 — Ispravljen test sličica fotografija (2026-12-07)
 
 - Samo test, bez promene programa: test sličica makroskopskih fotografija iz v0.122.5 je na sporom Windows računaru
