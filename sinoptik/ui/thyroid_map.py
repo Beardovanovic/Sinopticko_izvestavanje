@@ -2,7 +2,8 @@
 
 ThyroidMap, mode "gland": front view as the doctor faces the patient – the patient's right lobe on the viewer's left
 (the same convention as the breast diagram), the isthmus between the lobes, each lobe in upper, middle and lower
-thirds. A click places the selected nodule (lobe and third); a click on a marker selects that nodule. Markers are
+thirds. A click places the selected nodule (lobe and third), Ctrl+click adds a part to it (v0.124.0: several thirds,
+lobes, the whole gland – every part it takes is tinted); a click on a marker selects that nodule. Markers are
 numbered as the nodules, sized by the largest diameter, coloured by the category of the system the report prints
 (mk_* tokens), a ring for a cyst.
 Mode "neck": the cervical lymph node levels I–VI on both sides as zones; a click places the selected lymph node
@@ -39,6 +40,7 @@ class ThyroidMap(QWidget):
     """set_points(list of dicts {n, lobe, third, size, group, cyst} or {n, level, side, group}). placed(a, b):
     (lobe, third) in the gland mode, (level, side) in the neck mode; picked(n): a click on marker n."""
     placed = Signal(str, str)
+    extended = Signal(str, str)        # v0.124.0: Ctrl+click adds the part to (or takes it from) the selected nodule
     picked = Signal(int)
 
     def __init__(self, mode: str = "gland", parent=None):
@@ -75,6 +77,20 @@ class ThyroidMap(QWidget):
         h = r.height() / 3
         return QRectF(r.left(), r.top() + THIRDS.index(third) * h, r.width(), h)
 
+    @classmethod
+    def parts_rect(cls, p: dict) -> QRectF | None:
+        """Where the marker of a nodule sits: the ticked thirds of its first lobe (one rectangle, the thirds are
+        neighbours on the drawing), or the isthmus; None when it has no place."""
+        parts = [x for x in p.get("parts") or [(p.get("lobe"), p.get("third"))] if x[0] in (*LOBE_X, "isthmus")]
+        if not parts:
+            return None
+        first = parts[0][0]
+        rects = [cls.third_rect(lobe, third or None) for lobe, third in parts if lobe == first]
+        r = rects[0]
+        for x in rects[1:]:
+            r = r.united(x)
+        return r
+
     def hit(self, x: float, y: float) -> tuple[str, str] | None:
         """(lobe, third) or (level, side) at a point in drawing units."""
         pt = QPointF(x, y)
@@ -96,7 +112,7 @@ class ThyroidMap(QWidget):
             r = next((r for lvl, side, r in NECK if lvl == p.get("level") and (side == p.get("side") or lvl == "VI")),
                      None)
         else:
-            r = self.third_rect(p["lobe"], p.get("third")) if p.get("lobe") in (*LOBE_X, "isthmus") else None
+            r = self.parts_rect(p)
         if r is None:
             return QPointF(-100, -100)
         dx = ((i % 3) - 1) * 22
@@ -110,10 +126,11 @@ class ThyroidMap(QWidget):
             if (x - c.x()) ** 2 + (y - c.y()) ** 2 <= (r + 3) ** 2:
                 self.picked.emit(n)
                 return
-        if self.placing:
-            h = self.hit(x, y)
-            if h is not None:
-                self.placed.emit(*h)
+        h = self.hit(x, y)
+        if h is not None and self.mode == "gland" and e.modifiers() & Qt.ControlModifier:
+            self.extended.emit(*h)
+        elif self.placing and h is not None:
+            self.placed.emit(*h)
 
     # ---------------------------------------------------------------- painting
     def paintEvent(self, _e):
@@ -174,11 +191,28 @@ class ThyroidMap(QWidget):
             p.setPen(theme.color("accent"))
             p.drawText(QRectF(0, H - 26, W, 20), Qt.AlignCenter, "Kliknite na nivo izabranog limfnog čvora")
 
+    def _areas(self, p: QPainter):
+        """v0.124.0: every part of the gland a nodule takes is tinted in its category colour (the marker sits once)."""
+        for pt in self.points:
+            parts = pt.get("parts") or []
+            if len(parts) < 2:
+                continue
+            color = theme.color(f"mk_{pt.get('group') or 'none'}")
+            color.setAlpha(70 if pt.get("n") == self.selected else 45)
+            p.setPen(Qt.NoPen)
+            p.setBrush(QBrush(color))
+            for lobe, third in parts:
+                if lobe in (*LOBE_X, "isthmus"):
+                    p.drawRoundedRect(self.third_rect(lobe, third or None).adjusted(4, 3, -4, -3), 10, 10)
+
     def _markers(self, p: QPainter):
         self._hits = []
+        if self.mode == "gland":
+            self._areas(p)
         seen: dict = {}
         for pt in self.points:
-            key = (pt.get("level"), pt.get("side")) if self.mode == "neck" else (pt.get("lobe"), pt.get("third"))
+            key = (pt.get("level"), pt.get("side")) if self.mode == "neck" else \
+                tuple(pt.get("parts") or [(pt.get("lobe"), pt.get("third"))])[:1]
             i = seen.get(key, 0)
             seen[key] = i + 1
             c = self.anchor(pt, i)
@@ -206,11 +240,13 @@ class ThyroidMap(QWidget):
 def gland_point(report: dict, f: dict) -> dict | None:
     """A nodule as a marker: placed once its lobe is given; coloured by the category the report prints."""
     v = f.get("values") or {}
-    if not v.get("lobe"):
+    parts = T.place_parts(v)
+    if not parts:
         return None
     cat = T.eu_final(f) if T.uses(report, "eu") else T.acr_final(f)
-    return {"n": f.get("n"), "lobe": v["lobe"], "third": v.get("third") or "", "size": T.max_mm(v.get("size_mm")),
-            "group": T.group(cat), "cyst": v.get("composition") in ("pure_cyst", "almost_cystic")}
+    return {"n": f.get("n"), "lobe": parts[0][0], "third": parts[0][1], "parts": parts,
+            "size": T.max_mm(v.get("size_mm")), "group": T.group(cat),
+            "cyst": v.get("composition") in ("pure_cyst", "almost_cystic")}
 
 
 def node_point(x: dict) -> dict | None:

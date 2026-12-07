@@ -101,7 +101,8 @@ def test_markers_from_nodules_and_lymph_nodes(qapp):
     f["values"] = {"lobe": "right", "third": "lower", "size_mm": ["12", "9", "14"], "composition": "solid",
                    "echogenicity": "marked_hypo", "shape": "oval", "margin": "smooth", "foci": ["none"]}
     p = gland_point(r, f)
-    assert p == {"n": 1, "lobe": "right", "third": "lower", "size": 14.0, "group": T.group(5), "cyst": False}
+    assert p == {"n": 1, "lobe": "right", "third": "lower", "parts": [("right", "lower")], "size": 14.0,
+                 "group": T.group(5), "cyst": False}
     assert gland_point(r, T.new_nodule(2)) is None                        # not placed yet
     cyst = dict(T.new_nodule(3), values={"lobe": "left", "composition": "pure_cyst"})
     assert gland_point(r, cyst)["cyst"] is True

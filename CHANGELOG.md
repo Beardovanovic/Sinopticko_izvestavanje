@@ -8,6 +8,30 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.124.0 — Nuklearna medicina: više delova žlezde, zapremina čvora, laboratorijski nalazi (2026-12-07)
+
+Ultrazvuk štitaste žlezde, četiri dopune koje je tražio Bojan:
+
+- **Više trećina i režnjeva za jedan čvor**: „Režanj” i „Trećina režnja” su sada polja za štikliranje – čvor može
+  zauzeti dve trećine, ceo režanj ili celu žlezdu. Štampa spaja delove: „Desni režanj, srednja i donja trećina”,
+  „Ceo desni režanj”, „Desni režanj, donja trećina, i istmus”, „Cela štitasta žlezda”. Šema boji svaki zauzeti
+  deo; Ctrl + klik na šemi dodaje (ili uklanja) deo izabranom čvoru. Stari nalazi s jednom vrednošću otvaraju se s
+  tim jednim poljem štikliranim i štampaju se kao ranije.
+- **Položaj u bilo kojoj kombinaciji** (prednji, zadnji, lateralni, medijalni), štampa „prednji i lateralni deo”.
+  Nijedno pravilo ne čita položaj (naleganje na traheju je posebno polje), pa se preporuke ne menjaju.
+- **Zapremina čvora** iz tri promera (elipsoid, π/6 × AP × T × L) u ml i mm³, npr. „1,13 ml (1 131 mm³)”: na
+  ekranu ispod veličine i u štampi uz veličinu; isto za prethodni pregled, s promenom zapremine u procentima. I
+  zapremina režnjeva i ukupna zapremina prikazuju se u ml i mm³. Jedna formula u programu (i za pravilo rasta).
+- **Laboratorijski nalazi (po potrebi)**: TSH, fT4, fT3, tireoglobulin, kalcitonin, anti-TPO, anti-Tg, TRAb –
+  vrednost, jedinica, datum. Administrator u „Referentni opsezi…” (traka Nuklearne medicine) upisuje opsege svoje
+  laboratorije (granica može ostati prazna; program ne izmišlja granice), dodaje, preimenuje, isključuje i ređa
+  analite. Vrednost van opsega označava se sama („iznad/ispod referentnog opsega”, u štampi ↑/↓); bez opsega
+  lekar štiklira „van referentnog opsega” i može upisati opseg kao tekst. Prihvataju se decimalni zarez i
+  „<0,01” / „>1000”. Jedinica i opseg čuvaju se u nalazu, pa kasnija promena opsega ne menja sačuvan ni potpisan
+  nalaz. Vrednosti ne menjaju kategoriju ni preporuku. Prazni redovi se ne štampaju.
+
+Potpisani nalazi se ne menjaju. Bez promene šeme baze.
+
 ## v0.123.0 — Sva pravila ACR TI-RADS i EU-TIRADS (2026-12-07)
 
 Nuklearna medicina, ultrazvuk štitaste žlezde: dodato sve što izvori (EU-TIRADS 2017, ETA 2023, ETA 2013,

@@ -545,8 +545,9 @@ def test_report_text():
     assert lines[0] == "ULTRAZVUK ŠTITASTE ŽLEZDE – EU-TIRADS i ACR TI-RADS"
     assert "ID pacijenta: 104242" in lines[1] and "02.12.2026." in lines[1] and lines[2] == "Lekar: dr Nina Nikolić"
     assert "Indikacija: palpabilan čvor (pacijentkinja napipala)." in text
-    assert "Desni režanj 18 × 16 × 48 mm (7,2 ml), levi režanj 15 × 14 × 45 mm (4,9 ml); ukupno 12,1 ml." in text
-    assert "Čvor 1 – Desni režanj, donja trećina: 18 × 12 × 10 mm (1,1 ml)." in text
+    assert ("Desni režanj 18 × 16 × 48 mm, zapremina 7,24 ml (7 238 mm³), levi režanj 15 × 14 × 45 mm, zapremina "
+            "4,95 ml (4 948 mm³); ukupno 12,19 ml (12 186 mm³).") in text      # v0.124.0: ml and mm³
+    assert "Čvor 1 – Desni režanj, donja trećina: 18 × 12 × 10 mm, zapremina 1,13 ml (1 131 mm³)." in text
     assert "Sastav: solidan ili skoro potpuno solidan; ehogenost: izrazito hipoehogen (tamniji od pretiroidnih " \
            "mišića); oblik: ovalan, širi nego viši; ivica: glatka (dobro ograničen); ehogeni fokusi: bez." in text
     assert "Poređenje: nema prethodnih pregleda." in text
@@ -574,7 +575,8 @@ def test_previous_nodules_are_copied_for_growth():
     now = _complete()
     now["nodules"][0]["values"].update(prev_size_mm=["10", "8", "10"], prev_date="01.06.2026.")
     assert T.evaluate(now)[1]["growth"] is True
-    assert "Prethodno 10 × 8 × 10 mm (01.06.2026.); značajan rast." in T.report_text(now)
+    assert ("Prethodno 10 × 8 × 10 mm (01.06.2026.), zapremina 0,42 ml (419 mm³), promena zapremine +170 %; "
+            "značajan rast.") in T.report_text(now)
 
 
 def test_option_labels_and_ids():
