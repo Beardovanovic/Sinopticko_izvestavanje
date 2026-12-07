@@ -7,6 +7,7 @@ import os
 import shutil
 import subprocess
 import sys
+import time
 import zipfile
 from pathlib import Path
 
@@ -324,13 +325,23 @@ def test_a_lock_left_by_a_program_that_ended_does_not_block(pc):
     p.wait()
     vd = update.versions_dir(pc["root"])
     vd.mkdir(parents=True)
+    here = update._this_pc()
+    (vd / update.LOCK).write_text(f"{p.pid} 2026-12-07 07:00:00 {here}", encoding="utf-8")
+    assert not update.lock_active(pc["root"])
+    # the same dead process number from another PC (program folder on a share), or from an older version that wrote
+    # no PC name: the number means nothing here, the 15-minute rule stays
+    (vd / update.LOCK).write_text(f"{p.pid} 2026-12-07 07:00:00 drugi-racunar", encoding="utf-8")
+    assert update.lock_active(pc["root"])
     (vd / update.LOCK).write_text(f"{p.pid} 2026-12-07 07:00:00", encoding="utf-8")
+    assert update.lock_active(pc["root"])
+    old = time.time() - update.LOCK_STALE_S - 5
+    os.utime(vd / update.LOCK, (old, old))
     assert not update.lock_active(pc["root"])
     with update.InstallLock(pc["root"]):
         assert update.lock_active(pc["root"])                          # this program holds it
     live = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(30)"])
     try:
-        (vd / update.LOCK).write_text(f"{live.pid} 2026-12-07 07:00:00", encoding="utf-8")
+        (vd / update.LOCK).write_text(f"{live.pid} 2026-12-07 07:00:00 {here}", encoding="utf-8")
         assert update.lock_active(pc["root"])
         with pytest.raises(update.UpdateError, match="već instalira"):
             update.InstallLock(pc["root"]).__enter__()

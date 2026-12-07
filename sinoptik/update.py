@@ -57,6 +57,7 @@ import json
 import os
 import re
 import shutil
+import socket
 import subprocess
 import sys
 import time
@@ -798,9 +799,15 @@ def _pid_alive(pid: int) -> bool:
     return True
 
 
+def _this_pc() -> str:
+    return re.sub(r"\s+", "_", os.environ.get("COMPUTERNAME") or socket.gethostname() or "?").lower()
+
+
 def lock_active(root: Path) -> bool:
-    """An installation runs in this program folder: the lock is younger than LOCK_STALE_S and the program that took
-    it still runs (a program that ended or restarted in the middle leaves a lock nobody holds)."""
+    """An installation runs in this program folder: the lock is younger than LOCK_STALE_S and, when it was taken on
+    this PC, the program that took it still runs (a program that ended or restarted in the middle leaves a lock
+    nobody holds). A lock from another PC (program folder on a share) or from an older version, which wrote no PC
+    name, keeps the 15-minute rule: its process number means nothing here."""
     p = versions_dir(root) / LOCK
     try:
         age = time.time() - p.stat().st_mtime
@@ -809,10 +816,11 @@ def lock_active(root: Path) -> bool:
         return False
     if age >= LOCK_STALE_S:
         return False
-    m = re.match(r"\s*(\d+)", text)
-    if m and int(m.group(1)) != os.getpid():
-        return _pid_alive(int(m.group(1)))
-    return True
+    parts = text.split()
+    if len(parts) < 4 or not parts[0].isdigit() or parts[3].lower() != _this_pc():
+        return True
+    pid = int(parts[0])
+    return pid == os.getpid() or _pid_alive(pid)
 
 
 class InstallLock:
@@ -827,7 +835,7 @@ class InstallLock:
         for _ in range(2):
             try:
                 self.fd = os.open(self.path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
-                os.write(self.fd, f"{os.getpid()} {datetime.now():%Y-%m-%d %H:%M:%S}".encode())
+                os.write(self.fd, f"{os.getpid()} {datetime.now():%Y-%m-%d %H:%M:%S} {_this_pc()}".encode())
                 return self
             except FileExistsError:
                 if lock_active(self.path.parent.parent):
