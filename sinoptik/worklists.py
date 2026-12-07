@@ -240,7 +240,7 @@ def scanner_hitno_pairs(conn) -> list[tuple[int, int]]:
 
 
 def _own(db, user) -> tuple[str, list]:
-    own, args = db._own(user, "c.")
+    own, args = db._own(user, "c.", scan=True)      # the list's covering index (see CaseDB._own)
     return (own or "1"), args
 
 
@@ -284,7 +284,7 @@ def rows(db, user, criteria: dict | None = None, limit: int = 500) -> list[dict]
     cond, args = condition(base, db, user)
     own, own_args = _own(db, user)
     found = db.conn.execute(f"SELECT {_COLS} FROM cases c LEFT JOIN cases e ON e.id = c.et_case"
-                            f" WHERE {cond} AND {own} ORDER BY c.updated_at DESC LIMIT ?",
+                            f" WHERE {cond} AND {own} ORDER BY c.updated_at DESC, c.id DESC LIMIT ?",
                             (*args, *own_args, limit))
     return [{**dict(r), "et_hit": False} for r in found]
 

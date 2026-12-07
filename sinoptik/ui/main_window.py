@@ -62,6 +62,7 @@ from . import nonconformance as nc_ui
 from . import fixation as fix_ui
 
 STATUS_LABEL = {"draft": "nacrt", "final": "finalizovan"}
+SEARCH_PAUSE_MS = 300          # the case list is read again this long after the last key typed in its search
 
 
 def _local_hm(utc_iso: str | None) -> str:
@@ -399,7 +400,13 @@ class MainWindow(QMainWindow):
         self.search = QLineEdit(placeholderText="Traži: PH broj, ID pacijenta ili organ…")
         self.search.setToolTip("Pretraga liste slučajeva samo po broju patohistološkog protokola (npr. 1234/26),\n"
                                "hospitalnom ID-u pacijenta ili organu (npr. dojka, želudac).")
-        self.search.textChanged.connect(self.refresh_case_list)
+        # typing waits for a short pause before the list is read again (each read is a query on the shared
+        # database); a number set by the program (a scan, a saved list) shows at once, as before
+        self._search_timer = QTimer(self, singleShot=True, interval=SEARCH_PAUSE_MS)
+        self._search_timer.timeout.connect(self.refresh_case_list)
+        self._search_typed = False
+        self.search.textEdited.connect(self._search_edited)
+        self.search.textChanged.connect(self._search_changed)
         self.case_list = QListWidget()
         self.case_list.itemActivated.connect(self._open_from_list)
         self.case_list.itemClicked.connect(self._open_from_list)
@@ -2307,6 +2314,7 @@ class MainWindow(QMainWindow):
         self.case_list.setUpdatesEnabled(False)
         self.case_list.clear()
         locks = self.db.locks()
+        self._list_locks = set(locks)                  # _heartbeat: a lock that runs out redraws the list
         for c in wl_ui.rows(self):         # own cases (administrator: all), narrowed by the chosen worklist
             p = self.protocols.get(c["protocol_id"])
             pname = p.title.split("–")[0].strip() if p else c["protocol_id"]
@@ -2325,6 +2333,18 @@ class MainWindow(QMainWindow):
                 li.setSelected(True)
         bar.setValue(min(top, bar.maximum()))
         self.case_list.setUpdatesEnabled(True)
+
+    def _search_edited(self, _text=""):
+        """The user typed in the search (Qt sends textEdited just before textChanged)."""
+        self._search_typed = True
+        self._search_timer.start()
+
+    def _search_changed(self, _text=""):
+        if self._search_typed:                         # typing: the timer reads the list after the pause
+            self._search_typed = False
+            return
+        self._search_timer.stop()                      # set by the program: at once
+        self.refresh_case_list()
 
     def _open_from_list(self, li):
         cid = li.data(Qt.UserRole)
@@ -2630,7 +2650,7 @@ class MainWindow(QMainWindow):
         self.has_lock = False
         self.lock_holder = None
 
-    def _heartbeat(self, refresh_list: bool = True):
+    def _heartbeat(self):
         try:
             if self.has_lock and not self.db.heartbeat(self.case_id, self.user):
                 self.has_lock = False
@@ -2644,7 +2664,10 @@ class MainWindow(QMainWindow):
                 if self.db.lock_holder(self.case_id, self.user) is None:     # colleague finished
                     if not self.dirty:
                         self.open_case(self.case_id)
-            if refresh_list and not self.search.hasFocus():
+            # the case list follows the shared database through live refresh (live.py: every save, lock and
+            # release on any PC); the minute heartbeat reads it again only when a lock ran out without a release
+            # (a PC that crashed or lost the network), which no write announces – one read of the small lock table
+            if not self.search.hasFocus() and set(self.db.locks()) != getattr(self, "_list_locks", set()):
                 self.refresh_case_list()
         except Exception as e:  # noqa: BLE001 - network hiccup: try again next minute
             self.statusBar().showMessage(f"Baza trenutno nije dostupna: {e}", 30_000)

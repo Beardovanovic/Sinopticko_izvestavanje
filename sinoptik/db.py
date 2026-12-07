@@ -179,6 +179,13 @@ SCHEMA_V11 = """
 CREATE UNIQUE INDEX IF NOT EXISTS idx_cases_et_case ON cases(et_case) WHERE et_case IS NOT NULL;
 CREATE INDEX IF NOT EXISTS idx_cases_et_stage ON cases(et_stage) WHERE et_stage IS NOT NULL;
 """
+# The case list (quick_search, worklists): newest first, only the small columns. A covering index, so the list and
+# the counts never read a case's answers and report (several KB each, stored before updated_at in the row). It is
+# made at every start when missing (no schema bump), like the indexes above.
+SCHEMA_LIST_INDEX = """
+CREATE INDEX IF NOT EXISTS idx_cases_list ON cases(updated_at, id, case_number, patient_id, protocol_id, status,
+    finalized_by, et_stage, et_case, created_by, prepared_by, assigned_to, created_at);
+"""
 FIELDS = ("case_number", "patient_id", "pathologist")   # no patient names: cases stay anonymous
 WIDE_COLUMNS = 50                                        # variables shown as columns in the case_wide view
 
@@ -286,6 +293,7 @@ class CaseDB:
             self.lab.create_tables(seed=True)       # 8: its new columns (the analyses are seeded only once)
         elif version < 12:              # v0.47: the devices („Aparati”) and the stainer of an IHC order;
             self.lab.create_tables()    # v0.49: the ticks „na bojenju” of its antibody lines
+        self.lab.create_indexes()       # the board's finished column of one day (no schema bump)
         self.conn.executescript(SCHEMA_V9)
         if version < 9:                 # v0.40: the numbers of the existing cases (each one number, unchanged)
             with self.conn:
@@ -295,6 +303,7 @@ class CaseDB:
             if col not in {r[1] for r in self.conn.execute(f"PRAGMA table_info({table})")}:
                 self.conn.execute(f"ALTER TABLE {table} ADD COLUMN {col} {typ}")
         self.conn.executescript(SCHEMA_V11)
+        self.conn.executescript(SCHEMA_LIST_INDEX)  # after the v3, v6 and v11 columns it covers
         if version < 11:                # old automatic nnnn+1 pairs -> linked pairs where that is unambiguous
             from . import frozen
             with self.conn:
@@ -755,18 +764,22 @@ class CaseDB:
 
     # ---------------------------------------------------------------- own cases (v0.33)
     @staticmethod
-    def _own(user, prefix: str = "") -> tuple[str, list]:
+    def _own(user, prefix: str = "", scan: bool = False) -> tuple[str, list]:
         """SQL condition (and its arguments) that keeps only the cases the user may see; empty for the
         administrator and when there are no users (see auth.sees_case). prefix: table alias with the dot
-        ("c.") when the cases table is joined."""
+        ("c.") when the cases table is joined.
+        scan=True (the case list and its counts): the columns are written +c.col, so that SQLite does not pick the
+        four owner indexes (which then read every own case whole) but walks idx_cases_list, which holds every
+        column the list needs. The rows are the same either way."""
         from .auth import OWNER_COLUMNS
         from .auth import UNASSIGNED
         if user is None or user.can("see_all"):
             return "", []
-        cond = [f"{prefix}{c}=?" for c in OWNER_COLUMNS]
+        plus = "+" if scan else ""
+        cond = [f"{plus}{prefix}{c}=?" for c in OWNER_COLUMNS]
         args = [user.username] * len(OWNER_COLUMNS)
         if user.can("see_unassigned"):            # v0.43: a technician's case without a pathologist
-            cond.append(f"{prefix}assigned_to=?")
+            cond.append(f"{plus}{prefix}assigned_to=?")
             args.append(UNASSIGNED)
         return "(" + " OR ".join(cond) + ")", args
 
@@ -994,10 +1007,10 @@ class CaseDB:
         cols = ("c.id, c.case_number, c.patient_id, c.protocol_id, c.status, c.updated_at, c.finalized_by,"
                 " c.et_stage, c.et_case, e.case_number AS et_number")
         base = "FROM cases c LEFT JOIN cases e ON e.id = c.et_case"
-        own, own_args = self._own(user, "c.")
+        own, own_args = self._own(user, "c.", scan=True)
         if not text:
             rows = self.conn.execute(f"SELECT {cols} {base}{' WHERE ' + own if own else ''}"
-                                     " ORDER BY c.updated_at DESC LIMIT ?", (*own_args, limit))
+                                     " ORDER BY c.updated_at DESC, c.id DESC LIMIT ?", (*own_args, limit))
             return [{**dict(r), "et_hit": False} for r in rows]
         likes = {f"%{text}%"}
         if re.fullmatch(r"\d+\s*[-_]\s*\d+", text):          # 1234-26 is the same case as 1234/26
@@ -1025,7 +1038,7 @@ class CaseDB:
         if own:
             cond, cond_args = f"{cond} AND {own}", cond_args + own_args
         rows = self.conn.execute(f"SELECT {cols}, CASE WHEN {where} THEN 0 ELSE 1 END AS et_hit {base}"
-                                 f" WHERE {cond} ORDER BY et_hit, c.updated_at DESC LIMIT ?",
+                                 f" WHERE {cond} ORDER BY et_hit, c.updated_at DESC, c.id DESC LIMIT ?",
                                  (*args, *cond_args, limit))
         return [{**dict(r), "et_hit": bool(r["et_hit"])} for r in rows]
 

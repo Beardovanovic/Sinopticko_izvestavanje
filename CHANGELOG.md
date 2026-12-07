@@ -8,6 +8,35 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.122.2 — Brži spisak slučajeva i tabla laboratorije na deljenoj bazi (2026-12-06)
+
+- **Spisak slučajeva** i brojevi radnih lista čitaju novi indeks umesto cele tabele slučajeva: na bazi od 60.000
+  slučajeva jedno osvežavanje spiska čita 0,2 MB umesto 615 MB (administrator), odnosno 0,8 MB umesto 62 MB (patolog);
+  brojevi radnih lista 6,5 MB umesto 62 MB. Na deljenoj bazi to je saobraćaj mreže pri svakom osvežavanju. Spisak je
+  isti kao ranije (slučajevi istog vremena izmene uvek u istom redu).
+- Polje za pretragu spiska čeka kratku pauzu u kucanju (0,3 s) pre nego što pretraži; tekst koji postavi program
+  (sačuvana lista, skener) pretražuje odmah.
+- Spisak se više ne čita ponovo svakog minuta: osvežava se kao i do sada pri svakoj izmeni na bilo kom računaru, a
+  minutna provera ga čita samo kada istekne zaključavanje računara koji je ostao bez mreže.
+- **Tabla laboratorije**: kolona „Završeno” za jedan dan čita samo kartice tog dana (0,6 MB umesto 71 MB); pretraga po
+  celom PH broju pamti nađene kartice dok se u registru nešto ne promeni.
+- Prozori imidžinga i nuklearne medicine proveravaju izmene bez čitanja cele tabele.
+- Indeksi se prave sami pri prvom pokretanju ove verzije (na bazi od 60.000 slučajeva jednom pročita oko 660 MB);
+  bez promene šeme baze. Izgled i rad programa se ne menjaju.
+
+## v0.122.1 — Program za instalaciju (.exe) za završenu verziju, na zahtev (2026-12-06)
+
+- Kada se neka verzija proglasi **završenom**, u njen Release se pored zip-a može dodati
+  `BRPIS-<verzija>-setup-win64.exe`: GitHub → Actions → „Windows .exe” → polje „verzija”. Obične verzije i dalje imaju
+  samo zip; zip, njegovo ime i folder `BRPIS\` u njemu se ne menjaju.
+- `.exe` se pravi od već objavljenog zip-a te verzije (isti fajlovi, bez modela za diktiranje) i pre otpremanja se na
+  GitHub-u proba: instalacija, provera instalirane verzije, nadogradnja preko istog foldera, deinstalacija.
+- Na računaru: bez administratorskih prava, folder `C:\BRPIS` ili stari folder programa. Ostaju `modeli\`,
+  `sinoptik.ini`, `diktiranje_recnik.txt`, `diktiranje_uzorci\` i `verzije\`; baza, ključ, dnevnici i indeksi su van
+  foldera programa i ne diraju se. Otvoren BRPIS se ne gasi (traži se da se zatvori). Prečica BRPIS na Desktop-u i u
+  Start meniju. Nije potpisan: SmartScreen → „Više informacija” → „Ipak pokreni”. Uputstvo: `tools/exe/README.md`.
+- Program se ne menja.
+
 ## v0.122.0 — Uvoz stare lokalne baze u bazu odeljenja (2026-12-06)
 
 - **Podešavanje servera… → „Uvezi lokalnu bazu…”** (administrator): slučajevi sa računara koji su pre zajedničke baze

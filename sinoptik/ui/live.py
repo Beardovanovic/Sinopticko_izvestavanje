@@ -342,7 +342,7 @@ def _open_case(win, areas: set[str]) -> None:
         win.statusBar().showMessage("Otvoreni slučaj je u međuvremenu obrisan na drugom računaru.", 30_000)
         return
     if live.LOCKS in areas:
-        win._heartbeat(refresh_list=False)     # taken over / colleague finished: as the minute heartbeat does
+        win._heartbeat()                       # taken over / colleague finished: as the minute heartbeat does
         if win.case_id is None:
             return
     mine = (st["rev"], st["n_addenda"])
