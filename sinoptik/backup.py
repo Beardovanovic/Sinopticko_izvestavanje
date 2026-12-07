@@ -19,6 +19,12 @@
   (`export_reports_plain`). An optional second folder (setting "backup_mirror_dir", e.g. a share on another PC) gets
   a checked copy of every good backup; a failure is kept in "backup_mirror_error" for the Administrator's next start
   and never stops the backup itself.
+- Worker thread (PR B, speed review 6 Dec 2026): the start-of-day copy runs in a thread of its own with its own
+  database connection (start_background), so the window stays usable; it copies in steps (STEP_PAGES pages,
+  storage.backup_into) so other computers can save between the steps. The zip is written under a ".part" name
+  and renamed only when it is complete, so a copy cut short (program closed, PC switched off) never looks like a
+  backup. The copy on closing and the scheduled one stay as they were; a run() while the worker is busy waits for
+  it first.
 """
 from __future__ import annotations
 
@@ -31,6 +37,7 @@ import re
 import secrets
 import shutil
 import tempfile
+import threading
 import zipfile
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -45,6 +52,42 @@ MIRROR_KEY, MIRROR_ERROR_KEY = "backup_mirror_dir", "backup_mirror_error"
 REPORTS_MEMBER = "izvestaji.sifrovano"   # the weekly readable export of an encrypted database, inside the zip
 REPORTS_MAGIC = b"BRIZ1"
 EXPORT_DAYS = 7
+STEP_PAGES = 4096                        # pages per step of the copy in the worker thread (16 MB of 4 KB pages)
+PART = ".part"                           # a zip still being written
+
+
+class _WorkerDB:
+    """What a BackupManager needs of CaseDB, on a connection of the worker thread's own (an sqlite connection
+    may only be used by the thread that opened it)."""
+
+    def __init__(self, path: Path, key: bytes | None):
+        self.path, self.key = Path(path), key
+        self.conn = storage.connect(self.path, key)
+
+    def count(self) -> int:
+        return self.conn.execute("SELECT COUNT(*) FROM cases").fetchone()[0]
+
+    def setting(self, key: str, default: str | None = None) -> str | None:
+        r = self.conn.execute("SELECT value FROM settings WHERE key=?", (key,)).fetchone()
+        return r[0] if r and r[0] is not None else default
+
+    def set_setting(self, key: str, value: str | None) -> None:
+        with self.conn:
+            self.conn.execute("INSERT OR REPLACE INTO settings (key, value) VALUES (?,?)", (key, value))
+
+    def addenda(self, case_id: int) -> list[dict]:
+        from .db import CaseDB
+        return CaseDB.addenda(self, case_id)
+
+    def full_report(self, case_id: int) -> str:
+        from .db import CaseDB
+        return CaseDB.full_report(self, case_id)
+
+    def close(self) -> None:
+        try:
+            self.conn.close()
+        except Exception:                       # noqa: BLE001
+            pass
 
 
 class BackupError(Exception):
@@ -55,11 +98,25 @@ def _now() -> datetime:
     return datetime.now().replace(microsecond=0)
 
 
+def _drop_old_parts(folder: Path, hours: float = 2) -> None:
+    """Zips left half-written by a copy that was cut short (older than `hours`: never a copy still running)."""
+    limit = datetime.now().timestamp() - hours * 3600
+    for f in folder.glob(f"sinoptik_*.zip{PART}"):
+        try:
+            if f.stat().st_mtime < limit:
+                f.unlink()
+        except OSError:
+            pass
+
+
 class BackupManager:
     def __init__(self, db, backup_dir: str | Path | None = None, active: bool = True):
         self.db = db
         self._dir = Path(backup_dir) if backup_dir else None
         self.active = active          # False on workstations of a shared database
+        self.pages: int | None = None  # copy in steps (the worker thread); None: one step, as before PR B
+        self._worker: threading.Thread | None = None
+        self.last_result: dict | Exception | None = None    # what the last background run ended with
 
     # ------------------------------------------------------------ settings
     @property
@@ -116,8 +173,58 @@ class BackupManager:
     def _release(self) -> None:
         self.db.set_setting("backup_lock", None)
 
+    # ------------------------------------------------------------ backup in a worker thread (PR B)
+    @property
+    def busy(self) -> bool:
+        return self._worker is not None and self._worker.is_alive()
+
+    def start_background(self, kind: str = "auto", on_done=None) -> bool:
+        """Starts run(kind) and the weekly export in a worker thread with its own connection. on_done(result) is
+        called from that thread with the backup record (dict) or the exception. False when one is running already.
+        The thread is not a daemon: a program closed during the copy finishes it before it exits."""
+        if self.busy:
+            return False
+        folder, path, key, active = self.folder, self.db.path, self.db.key, self.active
+
+        def work():
+            result: dict | Exception
+            wdb = None
+            try:
+                wdb = _WorkerDB(path, key)
+                bm = BackupManager(wdb, folder, active=active)
+                bm.pages = STEP_PAGES
+                result = bm.run(kind)
+                bm.export_reports()
+            except Exception as e:              # noqa: BLE001 - reported to the window like a failed run()
+                result = e if isinstance(e, BackupError) else BackupError(f"Rezervna kopija nije uspela: {e}")
+            finally:
+                if wdb is not None:
+                    wdb.close()
+            self.last_result = result
+            if on_done is not None:
+                try:
+                    on_done(result)
+                except Exception:               # noqa: BLE001 - the window is gone
+                    pass
+
+        self.last_result = None
+        self._worker = threading.Thread(target=work, name="rezervna-kopija", daemon=False)
+        self._worker.start()
+        return True
+
+    def wait(self, timeout: float | None = None) -> bool:
+        """Waits for the worker thread; True when none is running (any more)."""
+        w = self._worker
+        if w is not None and w.is_alive() and w is not threading.current_thread():
+            w.join(timeout)
+        return not self.busy
+
     # ------------------------------------------------------------ backup
     def run(self, kind: str = "auto", holder: str | None = None) -> dict:
+        if self.busy:                           # PR B: the start-of-day copy is still running in its thread
+            self.wait()
+            if kind == "auto" and isinstance(self.last_result, dict) and not self.needed():
+                return self.last_result
         folder = self.folder
         if not folder:
             raise BackupError("Folder za rezervne kopije nije podešen (Podešavanja → Rezervne kopije).")
@@ -141,21 +248,31 @@ class BackupManager:
         while zpath.exists():
             zpath = folder / f"{name}-{n}.zip"
             n += 1
+        _drop_old_parts(folder)
+        part = zpath.with_name(zpath.name + PART)
         live_cases = self.db.count()
         ok, msg, size = False, "", 0
         with tempfile.TemporaryDirectory() as tmp:
             raw = Path(tmp) / f"{name}.db"
             try:
-                storage.copy_database(self.db.conn, raw, self.db.key)
+                storage.copy_database(self.db.conn, raw, self.db.key, pages=self.pages)
             except (storage.StorageError, *storage.Errors) as e:
                 raise BackupError(f"Kopiranje baze nije uspelo: {e}") from e
             ok, msg, copied = verify_file(raw, live_cases, self.db.key)
             reports = self._encrypted_reports() if ok else None
             if ok:
-                with zipfile.ZipFile(zpath, "w", zipfile.ZIP_DEFLATED) as z:
-                    z.write(raw, "sinoptik.db")
-                    if reports is not None:
-                        z.writestr(REPORTS_MEMBER, reports)
+                try:                                     # complete under the .part name, then the real one
+                    with zipfile.ZipFile(part, "w", zipfile.ZIP_DEFLATED) as z:
+                        z.write(raw, "sinoptik.db")
+                        if reports is not None:
+                            z.writestr(REPORTS_MEMBER, reports)
+                    os.replace(part, zpath)
+                except OSError:
+                    try:
+                        part.unlink()
+                    except OSError:
+                        pass
+                    raise
                 if reports is not None:
                     try:                                 # read back from the disk before it counts as this week's
                         read_report_export(zpath, self.db.key)

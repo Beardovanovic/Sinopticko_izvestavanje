@@ -116,8 +116,12 @@ def refresh(win) -> list[dict]:
         strip.fill([], False)
         return []
     sts = current(win)
+    written = getattr(win, "_reminders_written", None)       # PR B: written once per (case, rule) per open case
+    if written is None or written[0] != win.case_id:
+        written = (win.case_id, set())
+        win._reminders_written = written
     try:
-        R.remember(win.db.conn, win.case_id, sts)
+        R.remember(win.db.conn, win.case_id, sts, written[1])
     except (storage.StorageError, *storage.Errors):
         pass
     strip.fill(sts, win.case_id is not None)

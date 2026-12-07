@@ -8,6 +8,40 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.122.4 — Manje mrežnog saobraćaja pri objavljivanju indeksa preparata (2026-12-07)
+
+- **Prolaz bez promena**: kada prolaz indeksiranja ništa ne promeni u fajlu indeksa, računar koji indeksira više ne
+  pravi kopiju indeksa niti računa njegov kontrolni zbir; samo upisuje da je proverio (vreme provere se i dalje vidi).
+- **Serija skeniranih preparata**: dok stižu novi preparati, indeks preparata se objavljuje ostalim računarima
+  najviše jednom u 10 minuta, a odmah čim prolaz ne nađe ništa novo (serija je gotova). Novi preparat se na ostalim
+  računarima i dalje pojavi sam, najkasnije oko 12 minuta posle skeniranja. Prolaz zatražen sa drugog računara
+  („Indeksiraj ponovo”) i ponovno čitanje nalepnica objavljuju se odmah. Indeksiranje se **ne pauzira**.
+  Fotografije se objavljuju kao i do sada.
+- **Bez ponovnog čitanja preko mreže**: objavljena kopija se više ne čita nazad (proverava se samo njena veličina).
+  Svaki računar proverava kontrolni zbir (SHA-256) onoga što preuzme i nikad ne stavlja oštećenu kopiju – zadržava
+  indeks koji ima. Računar koji dva puta zaredom nađe isti oštećen objavljeni fajl traži da se indeks objavi ponovo,
+  i računar koji indeksira to uradi pri sledećem pogledu.
+- Provera organa (obuka) koristi objavljeni indeks fotografija samo kada odgovara svom pečatu, inače indeks ovog
+  računara. Bez promene šeme baze.
+
+## v0.122.3 — Pozadinski poslovi ustupaju mesto radu ljudi (2026-12-07)
+
+- **Računar za skenirane preparate (Storage PC)**: čitanje nalepnica preparata koristi dva jezgra procesora umesto
+  svih, a program bez prozora (indeksiranje) radi u pozadinskom režimu Windows-a (niži prioritet procesora, diska i
+  memorije); u otvorenom programu nit koja čita nalepnice radi isto tako, a Tesseract se pokreće ispod normalnog
+  prioriteta, kao GLM-OCR. SlideViewer tako brže dobija preparate sa tog računara. Indeksiranje se **ne pauzira** i
+  radi u svako doba kao i do sada. U `sinoptik.log` posle svakog prolaza stoji koliko sekundi traje jedan preparat.
+- **Diktiranje**: modeli za diktiranje (oko 2,5 GB memorije) učitavaju se tek kada se uđe u polje sa diktiranjem ili
+  pritisne „Diktiraj”, a ne pri svakom otvaranju slučaja, i oslobađaju memoriju posle 20 minuta bez diktiranja. Prvo
+  diktiranje posle učitavanja ne gubi prve reči: snimanje teče dok se model učitava. Prikaz teksta uživo koristi pola
+  jezgara procesora; konačni prepis je isti kao do sada.
+- **Podsetnici** se upisuju u bazu jednom po slučaju i pravilu, a ne pri svakoj pauzi u kucanju.
+- **Rezervna kopija na početku dana** pravi se u pozadini: prozor ostaje upotrebljiv, a baza se kopira u delovima
+  da bi drugi računari mogli da čuvaju za to vreme (ako drugi računari stalno upisuju, kopija se završi u jednom
+  koraku kao ranije). Provera kopije je ista kao do sada; neuspela kopija se javlja u statusnoj traci kao ranije.
+  Kopija prekinuta zatvaranjem programa ili gašenjem računara nikada ne izgleda kao ispravna kopija. Rezervna kopija
+  pri zatvaranju programa i noćna kopija rade kao ranije. Bez promene šeme baze.
+
 ## v0.122.2 — Brži spisak slučajeva i tabla laboratorije na deljenoj bazi (2026-12-06)
 
 - **Spisak slučajeva** i brojevi radnih lista čitaju novi indeks umesto cele tabele slučajeva: na bazi od 60.000

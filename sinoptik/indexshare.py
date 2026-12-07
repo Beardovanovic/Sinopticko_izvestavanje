@@ -28,6 +28,12 @@ days when the indexing computer is off (shared setting index_takeover_<kind>). A
 and finds no published index of its own folder behaves exactly like v0.52.
 
 Nothing is ever written to the photo or scanner folders.
+
+Less traffic (v0.122.4): a pass that changed nothing in the index file makes no copy of it and no checksum, only
+the stamp; while a batch of slides is being scanned the slide index is published at most every 10 minutes, and
+at once by the first pass that finds nothing new (the batch is over); the published copy is not read back over
+the network – every computer checks the checksum of what it copies and never puts a broken copy in place, and a
+computer that finds the published file broken twice asks the indexing computer to publish it again.
 """
 from __future__ import annotations
 
@@ -52,6 +58,7 @@ TAKEOVER_DAYS = 7
 PASS_SECONDS = 120                    # an indexing computer goes through its folder every 2 minutes
 QUIET_SECONDS = 30 * 60               # an indexing computer not heard of for this long is shown in red
 OTHER_ACTIVE = 15 * 60                # another computer that published within this time is still indexing
+BATCH_SECONDS = 10 * 60               # v0.122.4: while a scan batch comes in, a new slide index at most this often
 
 PUBLISH, FOLLOW, OWN = "publish", "follow", "own"
 
@@ -96,6 +103,7 @@ def for_folder(folder) -> Kind:
 TAKEOVER_KEY = "index_takeover_{}"    # shared setting: 'HOST|2026-12-04T10:00:00'
 REQUEST_KEY = "index_request_{}"      # shared setting: a pass asked for from another computer (time)
 REREAD_KEY = "index_reread_slides"    # shared setting: read all labels again, asked from another computer
+REPUBLISH_KEY = "index_republish_{}"  # v0.122.4 shared setting: a computer found the published file broken (time)
 HANDLED_KEY = "indeksiranje/obradjeno_{}"   # QSettings on the indexing computer: last request carried out
 
 
@@ -349,6 +357,25 @@ def content_hash(conn: sqlite3.Connection, kind: Kind) -> tuple[str, int]:
     return h.hexdigest(), rows
 
 
+def fingerprint(path: Path) -> tuple | None:
+    """(size, time, change counter) of a local index file, or None while a write is under way. SQLite raises the
+    change counter in the file's header with every write that changes it (the ordinary journal, localindex.
+    connect), so an unchanged fingerprint means not one byte of the index changed since it was taken."""
+    try:
+        if Path(f"{path}-journal").exists() or Path(f"{path}-wal").exists():
+            return None
+        st = os.stat(path)
+        with open(path, "rb") as fh:
+            fh.seek(24)
+            counter = fh.read(4)
+    except OSError:
+        return None
+    return (st.st_size, st.st_mtime_ns, counter) if len(counter) == 4 else None
+
+
+_SNAPPED: dict[tuple[str, str], tuple] = {}   # (index file, published file) -> what the last snapshot of it found
+
+
 def snapshot(kind: Kind, dst: Path, share_root: str | None, src: Path | None = None) -> tuple[str, int]:
     """A complete copy of this computer's index file (SQLite backup: consistent even while a pass writes),
     with the folder set to the shared one, as other computers see it. Returns content_hash()."""
@@ -372,37 +399,66 @@ def snapshot(kind: Kind, dst: Path, share_root: str | None, src: Path | None = N
         source.close()
 
 
+def _recent(when: str | None, now: datetime, seconds: float) -> bool:
+    try:
+        age = (now - datetime.fromisoformat(when or "")).total_seconds()
+    except (TypeError, ValueError):
+        return False
+    return 0 <= age < seconds
+
+
 def publish(db, kind: Kind, share_root: str | None, info: dict | None = None, folder: Path | None = None,
-            src: Path | None = None, force: bool = False, bump: bool = True) -> dict:
+            src: Path | None = None, force: bool = False, bump: bool = True, hold: bool = False) -> dict:
     """Publishes this computer's index of `kind` to the shared folder. The .db is written only when what it
     says changed; the stamp is written every time (its 'checked_at' shows the indexing computer is working).
-    Returns the stamp with 'changed' added."""
+    v0.122.4: no copy and no checksum when the index file has not changed since the last copy; `hold` (a pass
+    that read new slides: a scan batch is coming in) keeps a new index back while this computer published one
+    less than BATCH_SECONDS ago; `force` publishes in any case. Returns the stamp with 'changed' added ('held'
+    when it was kept back)."""
     folder = folder or publish_dir(db)
     if folder is None:
         raise OSError("Baza nije u fajlu: nema gde da se objavi indeks.")
     folder.mkdir(parents=True, exist_ok=True)
     me = hostname()
-    now = datetime.now().isoformat(timespec="seconds")
-    snap = localindex.index_dir() / f"{kind.file}.objava"
-    content, rows = snapshot(kind, snap, share_root, src)
+    when = datetime.now()
+    now = when.isoformat(timespec="seconds")
+    src = src or localindex.index_path(kind.file)
     old = read_stamp(folder, kind)
     target = folder / kind.file
     base = {"format": FORMAT, "kind": kind.key, "app": _app_version(), "rules": _rules(kind), "host": me,
             "share_root": share_root, "checked_at": now, "info": info or {}}
+    ours = bool(old and same_host(old.get("host"), me) and target.is_file()
+                and target.stat().st_size == old.get("size"))
+
+    def stamp_only(**extra) -> dict:
+        stamp = dict(old, **base)
+        _write_json(folder / kind.stamp, stamp)
+        return dict(stamp, changed=False, **extra)
+
+    key = (str(src), str(target))
+    if ours and not force:
+        if hold and _recent(old.get("published_at"), when, BATCH_SECONDS):
+            return stamp_only(held=True)              # the batch goes on: the next pass or the next 10 minutes
+        fp = fingerprint(src)
+        if fp is not None and _SNAPPED.get(key) == (fp, share_root, base["rules"], old.get("content")):
+            return stamp_only()                       # not one byte changed since the last copy
+    snap = localindex.index_dir() / f"{kind.file}.objava"
     try:
-        if (old and not force and old.get("content") == content and same_host(old.get("host"), me)
-                and target.is_file() and target.stat().st_size == old.get("size")):
-            stamp = dict(old, **base)
-            _write_json(folder / kind.stamp, stamp)
-            return dict(stamp, changed=False)
+        fp = fingerprint(src)                         # before the copy: a write during it only means one more copy
+        content, rows = snapshot(kind, snap, share_root, src)
+        if fp is not None:
+            _SNAPPED[key] = (fp, share_root, base["rules"], content)
+        if ours and not force and old.get("content") == content:
+            return stamp_only()
         sha = file_sha(snap)
+        size = snap.stat().st_size
         tmp = folder / f"{kind.file}.{me}.tmp"
         shutil.copyfile(snap, tmp)
-        if file_sha(tmp) != sha:                          # read back over the network before it counts
+        if tmp.stat().st_size != size:                # cut short; not read back: every computer checks the sha
             tmp.unlink(missing_ok=True)
             raise OSError(f"Kopija indeksa u {folder} nije ista kao original (mreža?).")
         _replace(tmp, target)
-        stamp = dict(base, sha256=sha, size=snap.stat().st_size, content=content, rows=rows, published_at=now)
+        stamp = dict(base, sha256=sha, size=size, content=content, rows=rows, published_at=now)
         _write_json(folder / kind.stamp, stamp)
         if bump:                                          # the open program calls it in its main thread
             _bump(db, kind)
@@ -473,6 +529,7 @@ class Follower:
         self._stat: tuple | None = None
         self.stamp: dict | None = None        # the stamp now in the shared folder (last read)
         self.have: dict | None = self._mine()  # the stamp of the copy this computer has
+        self.bad: tuple[str, int] | None = None   # v0.122.4: (sha, times) of a published file that failed the check
 
     def _mine_path(self) -> Path:
         return localindex.index_dir() / f"{self.kind.stamp}.preuzeto"
@@ -505,11 +562,29 @@ class Follower:
     def fetch(self, stamp: dict) -> Path:
         """Copies the published file next to this computer's index file and checks it (worker thread)."""
         dst = localindex.index_dir() / f"{self.kind.file}.novi"
-        shutil.copyfile(Path(self.folder) / self.kind.file, dst)
-        if file_sha(dst) != stamp.get("sha256"):
+        sha = stamp.get("sha256")
+        try:
+            shutil.copyfile(Path(self.folder) / self.kind.file, dst)
+            ok = file_sha(dst) == sha
+        except OSError:
             dst.unlink(missing_ok=True)
+            raise
+        if not ok:                                # never put in place; this computer keeps the index it has
+            dst.unlink(missing_ok=True)
+            self.bad = (sha, self.bad[1] + 1 if self.bad and self.bad[0] == sha else 1)
             raise OSError("indeks je upravo objavljen ponovo, preuzima se sledeći put")
+        self.bad = None
         return dst
+
+    def broken(self) -> bool:
+        """v0.122.4: the same published stamp failed the check twice, so it is not a copy caught while it was
+        being replaced: the published file itself does not match its stamp (ask_republish)."""
+        return bool(self.bad) and self.bad[1] >= 2
+
+    def ask_republish(self, db) -> None:
+        """Asks the indexing computer to publish the index again (it does at its next look)."""
+        request(db, REPUBLISH_KEY.format(self.kind.slot))
+        self.bad = None
 
     def install(self, new: Path, stamp: dict, root: str | None = None) -> None:
         """Puts the checked copy in place of this computer's index file (nobody may hold it open). `root` = the
@@ -822,6 +897,8 @@ class Indexer:
             if not kind.photos:
                 counted.append((kind.src, root))
             asked = take_request(self.db, self.settings, REQUEST_KEY.format(kind.slot))
+            again = take_request(self.db, self.settings, REPUBLISH_KEY.format(kind.slot))   # v0.122.4
+            asked = asked or again
             if kind.key == "slides" and take_request(self.db, self.settings, f"{REREAD_KEY}_{kind.src}"):
                 n = self._slide_index(kind).forget_ocr()
                 self.log(f"{kind.label}: {n} nalepnica se čita ponovo (zatraženo sa drugog računara).")
@@ -840,7 +917,9 @@ class Indexer:
                 if info.get("unreachable"):
                     self._say(kind.slot + "!", f"{kind.label}: folder {root} je {sources.UNREACHABLE}; "
                                                 "indeks ostaje kakav je.")
-                stamp = publish(self.db, kind, f.path if f is not None else shared_root(self.db, kind), info)
+                hold = not kind.photos and not asked and bool(info.get("read"))    # a scan batch is coming in
+                stamp = publish(self.db, kind, f.path if f is not None else shared_root(self.db, kind), info,
+                                force=again, hold=hold)
                 done[kind.slot] = stamp
                 if stamp.get("changed"):
                     self.log(f"Objavljen indeks za {kind.label}: {stamp.get('rows')} redova, "
@@ -892,7 +971,11 @@ class Indexer:
         start = time.time()
         index = self._slide_index(kind)
         index.sync_manual()
-        n = S.index_new(index, root, self._engine, limit=limit, stop=stop, second=self._second)
+        times: list[float] = []
+        n = S.index_new(index, root, self._engine, limit=limit, stop=stop, second=self._second, times=times)
+        if times:                                        # PR B: how long a slide takes, seen in sinoptik.log
+            from .background import slide_times_line
+            self.log(slide_times_line(self.who, len(times), sum(times), max(times)))
         third = index.sync_third()                       # v0.60: GLM-OCR's readings in, new labels out
         orders = index.sync_orders(root)                 # v0.62: orders for the Skener workplace
         if n >= limit:
