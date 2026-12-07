@@ -94,6 +94,7 @@ class DictationBar(QWidget):
         lay.addWidget(self.label, 1)
 
         st = status or dictation_status()
+        self._status_ok, self._status_message = st.ok, ("" if st.ok else st.message)
         if st.ok:
             self.button.setToolTip("Držite pritisnuto dok govorite, ili kliknite za početak i ponovo za kraj. "
                                    "Govor se prepisuje na ovom računaru (bez interneta).")
@@ -108,6 +109,26 @@ class DictationBar(QWidget):
             self.button.setToolTip(st.message)
             self.label.setText(st.message)
         self._wait = QTimer(self, interval=500, timeout=self._poll_loading)
+        self._sync_play()
+
+    def busy(self) -> bool:
+        """Recording, transcribing or playing back."""
+        return self.state != "idle" or self._play_timer.isActive() or self._wait.isActive()
+
+    def reset(self) -> None:
+        """As a newly built bar (its form is reused for another case, optimisation review finding 5): the last
+        dictation and the message are forgotten. Only when not busy()."""
+        self.last_audio = None
+        self._anchor = self._span = 0
+        self._prefix = ""
+        self._toggle_mode = False
+        self.button.setText("🎤 Diktiraj")
+        self.button.setEnabled(self._status_ok)
+        self.play_btn.setText("▶ Reprodukuj")
+        for part in (self.button, self.play_btn, self.label):
+            part.setVisible(True)
+        self.train_btn.setVisible(self.TRAIN_VISIBLE)
+        self.label.setText(self._status_message)
         self._sync_play()
 
     def eventFilter(self, obj, event):

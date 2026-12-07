@@ -28,6 +28,7 @@ from .. import external as X
 from .. import storage
 from ..auth import AUTO_LOCK_MINUTES, AuthError, User, ui_visible
 from . import hitno as hitno_ui
+from . import appfilter
 from . import theme
 from .auth_dialogs import ChangePasswordDialog, LoginDialog
 
@@ -72,7 +73,7 @@ class ExternalWindow(QMainWindow):
             self._live.changed.connect(self._live_changed)
         if standalone and user is not None:
             self._activity = _Activity(self)
-            QApplication.instance().installEventFilter(self._activity)
+            appfilter.install(self._activity, appfilter.ACTIVITY)   # one filter for the program (finding 5)
             self._idle = QTimer(self, interval=30_000)
             self._idle.timeout.connect(self._check_idle)
             self._idle.start()

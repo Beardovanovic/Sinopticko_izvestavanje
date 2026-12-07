@@ -28,6 +28,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QApplication, QCheckBox, QComb
 
 from .. import bugreport as B
 from .. import live, storage
+from . import appfilter
 from . import theme
 
 SHOT_MAX_SIDE = 1600          # px: the picture is scaled down to this before it is stored
@@ -630,7 +631,7 @@ def install(win, db, user=None) -> HelpButton | None:
     _state["user_fn"] = lambda: getattr(win, "user", None) or user
     if _state.get("filter") is None and app is not None:
         f = _state["filter"] = _Filter(app)
-        app.installEventFilter(f)
+        appfilter.install(f, (QEvent.KeyPress, QEvent.Show), app)   # one filter for the program (finding 5)
         try:
             from . import live as live_ui
             r = live_ui.shared(db)
@@ -646,7 +647,7 @@ def uninstall() -> None:
     app = QApplication.instance()
     f = _state.pop("filter", None)
     if f is not None and app is not None:
-        app.removeEventFilter(f)
+        appfilter.uninstall(f)
     r = _state.pop("live", None)
     if r is not None:
         try:
