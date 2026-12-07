@@ -77,6 +77,11 @@ class LabSection(QGroupBox):
         self.grid.setHorizontalSpacing(8)
         self.grid.setVerticalSpacing(2)
         v.addLayout(self.grid)
+        self.hints = QLabel()                    # v0.125.0: thyroid.lab_hints – on screen only, never printed
+        self.hints.setObjectName("hint")
+        self.hints.setWordWrap(True)
+        self.hints.hide()
+        v.addWidget(self.hints)
         self._rows: list[_Row] = []
 
     def _changed(self):
@@ -94,6 +99,11 @@ class LabSection(QGroupBox):
 
     def rows(self) -> list[dict]:
         return [r.collect() for r in self._rows]
+
+    def set_hints(self, lines: list[str]):
+        self.hints.setText("\n".join(lines))
+        self.hints.setVisible(bool(lines))
+        theme.set_tone(self.hints, "warn" if lines else None)
 
     def row(self, analyte_id: str) -> _Row | None:
         return next((r for r in self._rows if r.row.get("id") == analyte_id), None)

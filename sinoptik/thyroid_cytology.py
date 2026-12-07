@@ -133,12 +133,41 @@ def management_note(report: dict, nodule: dict, result: dict | None) -> str:
         return ""
     if cat == "iii":
         return "Betezda III: ponoviti punkciju (ETA 2023)."
+    size = T.max_mm(((nodule or {}).get("values") or {}).get("size_mm"))
+    small = size is not None and 5 <= size <= 10
     if cat == "iv":
-        return ("Betezda IV: bez obzira na kategoriju EU-TIRADS ponuditi operaciju; molekularno testiranje ako je "
+        text = ("Betezda IV: bez obzira na kategoriju EU-TIRADS ponuditi operaciju; molekularno testiranje ako je "
                 "dostupno (ETA 2023).")
+        if small and T.eu_final(nodule or {}) == 5:
+            # ETA23 Fig. 2B note 6: "5–10 mm EU-TIRADS 5 nodules ... Bethesda class IV, surveillance may be offered"
+            text += " Kod čvora EU-TIRADS 5 od 5–10 mm može se ponuditi i aktivno praćenje (ETA 2023)."
+        return text
     if cat in ("v", "vi"):
-        return f"Betezda {roman}: preporučuje se operacija (ETA 2023)."
+        text = f"Betezda {roman}: preporučuje se operacija (ETA 2023)."
+        v = (nodule or {}).get("values") or {}
+        if small and T.eu_final(nodule or {}) in (3, 4, 5) and not T.suspicious_nodes(report) and not T.ete_of(v):
+            # ETA23 Fig. 2B note 7: "surveillance or minimally invasive treatment may be offered as alternative options
+            # in the absence of suspected lymph node involvement or extra-thyroidal extension"
+            text += (" Kod čvora 5–10 mm bez suspektnih limfnih čvorova i bez ekstratireoidnog širenja može se ponuditi "
+                     "i aktivno praćenje ili minimalno invazivno lečenje (ETA 2023).")
+        return text
     return ""
+
+
+TWO_BENIGN = "Dva benigna nalaza (Betezda II): ponovna punkcija nije potrebna (ETA 2023)."
+
+
+def management_notes(report: dict, nodule: dict, results: list[dict]) -> list[str]:
+    """Every on-screen line under the Betezda badges of a nodule (management_note per result, once each). v0.125.0
+    (RC7): with two signed Betezda II results of this nodule the program can see (its orders in this examination),
+    ETA23 Fig. 2B note 3 "No need to repeat the biopsy after two Bethesda class II results." replaces the
+    „repeat within 3 months” line; with one result nothing changes."""
+    if not results or T.is_child(report):
+        return []
+    notes = [x for x in dict.fromkeys(management_note(report, nodule, r) for r in results) if x]
+    if sum(1 for r in results if (r or {}).get("category") == "ii") >= 2:
+        notes = [x for x in notes if not x.startswith("EU-TIRADS 5 i benigna citologija")] + [TWO_BENIGN]
+    return notes
 
 
 def _answers(conn, order_id: int) -> dict:

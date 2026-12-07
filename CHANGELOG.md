@@ -8,6 +8,31 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.125.0 — Nuklearna medicina: provera prema najnovijim smernicama ETA, ATA i ACR (2026-12-07)
+
+Provera svih pravila prema najnovijim izdanjima (decembar 2026): EU-TIRADS 2017 i ETA 2023 i dalje važe (nema
+EU-TIRADS 2.0), ACR TI-RADS 2017 nije menjan, ATA 2015 je i dalje smernica ATA za čvorove (ATA 2025 je samo za
+karcinom). Ispravke i dopune:
+
+- **ACR: 3 boda za ivicu samo kod očigledne invazije** okolnih struktura („Definite extra-thyroidal extension”);
+  sumnja (izbočenje, prekid, naleganje) zadržava bodove same ivice. EU-TIRADS se ne menja (punkcija bez obzira na
+  kategoriju).
+- **EU-TIRADS 5, čvor 5–10 mm uz traheju**: „Punkciju razmotriti” i kada čvor naleže na traheju (ETA 2023).
+- **Posle citologije (samo na ekranu)**: kod čvora 5–10 mm uz Betezda V/VI, bez suspektnih limfnih čvorova i bez
+  ekstratireoidnog širenja, i uz Betezda IV kod EU-TIRADS 5, navodi se i mogućnost aktivnog praćenja (ETA 2023);
+  dva benigna nalaza istog čvora: „ponovna punkcija nije potrebna”; ACR TI-RADS za punktiran čvor upućuje na
+  citološki nalaz.
+- **ATA 2015 na ekranu**: obrazac suspektnosti (visoka, srednja, niska, vrlo niska, benigni) i granica za punkciju
+  iz istih štiklova – samo na ekranu, ne boduje se i ne štampa; kada štiklovi ne odgovaraju jasno obrascu, red se
+  ne prikazuje.
+- **Laboratorijski nalazi, napomene na ekranu**: TSH ispod referentnog opsega bez scintigrafije – „scintigrafija pre
+  punkcije”; povišen kalcitonin – niska kategorija TIRADS ne isključuje medularni karcinom, vrednost potvrditi
+  (ETA 2026). Bez graničnih vrednosti u pg/mL; ništa se ne štampa.
+- **Indikacija „Fokalno nakupljanje na PET-CT”**: čvor veći od 10 mm – punkcija bez obzira na kategoriju (ACR).
+- Dopunjena objašnjenja polja (najsumnjivija ivica, spongiforman sastav, rep komete u solidnom tkivu, speckle).
+
+Nalazi potpisani po ranijim pravilima računaju se kao pri potpisu (verzija pravila 3). Bez promene šeme baze.
+
 ## v0.124.0 — Nuklearna medicina: više delova žlezde, zapremina čvora, laboratorijski nalazi (2026-12-07)
 
 Ultrazvuk štitaste žlezde, četiri dopune koje je tražio Bojan:

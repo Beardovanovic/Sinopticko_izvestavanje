@@ -271,6 +271,9 @@ MULTI_HINT = ("Koje čvorove opisati (EU-TIRADS): visokog rizika bez obzira na v
               "oni sa suspektnim obeležjima.")
 
 
+PUNCTURED = "ACR TI-RADS: čvor je punktiran – dalji postupak prema citološkom nalazu."
+
+
 def _set_extra(row, text: str) -> None:
     """The hint line under a row (FieldRow.add_extra): shown with text, hidden without."""
     row.extra.setText(text)
@@ -381,6 +384,7 @@ class NoduleCard(QGroupBox):
         self.bt_row.addStretch(1)
         self.bt_box.hide()
         v.addWidget(self.bt_box)
+        self._results: list[dict] = []
         self.bt_note = QLabel()                  # P4: what the sources advise after this Betezda result (not printed)
         self.bt_note.setObjectName("hint")
         self.bt_note.setWordWrap(True)
@@ -416,6 +420,11 @@ class NoduleCard(QGroupBox):
         self.eu4_line.hide()
         bl.addWidget(self.eu4_line)
         bl.addWidget(self.acr_line)
+        self.ata_line = QLabel()                 # v0.125.0 (RD2): the ATA 2015 pattern, on screen only, no score
+        self.ata_line.setObjectName("hint")
+        self.ata_line.setWordWrap(True)
+        self.ata_line.hide()
+        bl.addWidget(self.ata_line)
         g = QGridLayout()
         g.addWidget(QLabel("EU-TIRADS (lekar):"), 0, 0)
         self.eu_pick = QComboBox()
@@ -504,6 +513,9 @@ class NoduleCard(QGroupBox):
         tag = f" – {T.CHILD_TAG}" if child else ""
         self.eu_line.setText(T.eu_line(v) + tag + ("" if T.uses(report, "eu") else "  (ne štampa se)"))
         self.acr_line.setText(T.acr_sum_text(v) + tag + ("" if T.uses(report, "acr") else "  (prikaz, ne štampa se)"))
+        ata = T.ata_line(v, child)
+        self.ata_line.setText(ata)
+        self.ata_line.setVisible(bool(ata))
         note = T.eu4_note(v) if ev.get("eu") == 4 else ""
         self.eu4_line.setText(note)
         self.eu4_line.setVisible(bool(note))
@@ -528,11 +540,17 @@ class NoduleCard(QGroupBox):
         self._fill_recs(report, ev, child)
 
     def _offered(self, ev: dict, child: bool) -> list[tuple[str, str]]:
-        """(line as stored, line as shown) of every recommendation the doctor may tick."""
+        """(line as stored, line as shown) of every recommendation the doctor may tick. v0.125.0 (RD5): once the
+        nodule has a signed Betezda result, the ACR TI-RADS size lines of a report that does not print ACR give way to
+        PUNCTURED (ACR TI-RADS FAQ: management "at least partially guided by the biopsy results"); a report that prints
+        ACR keeps its lines, so nothing printed changes."""
         if child:
             return [(T.PAED_LINES[k], f"{k}. {T.PAED_LINES[k]}") for k in T.PAED_LINES]
         out = []
+        acr_away = bool(self._results) and not T.uses(getattr(self, "report", None) or {}, "acr")
         for name, recs in (("EU-TIRADS", ev.get("rec_eu") or []), ("ACR TI-RADS", ev.get("rec_acr") or [])):
+            if name == "ACR TI-RADS" and acr_away:
+                continue                         # PUNCTURED is shown under the Betezda badges
             for kind, text in recs:
                 if kind != T.NOTE or "mikrokarcinom" in text:
                     out.append((f"{name}: {text}", f"{name}: {text}"))
@@ -541,6 +559,7 @@ class NoduleCard(QGroupBox):
         return out
 
     def _fill_recs(self, report: dict, ev: dict, child: bool):
+        self._last = (report, ev, child)
         f = self.nodule
         offered = self._offered(ev, child)
         if f.get("rec_auto", True) and not child:
@@ -597,9 +616,16 @@ class NoduleCard(QGroupBox):
             self.bt_row.insertWidget(self.bt_row.count() - 1, lab)
         self.bt_box.setVisible(bool(results))
         report = getattr(self, "report", None) or {}
-        notes = [x for x in dict.fromkeys(C.management_note(report, self.nodule, res) for res in results) if x]
+        notes = C.management_notes(report, self.nodule, results)
+        if results:                              # v0.125.0 (RD5): ACR TI-RADS does not manage biopsied nodules
+            notes.append(PUNCTURED)
         self.bt_note.setText("\n".join(notes))
         self.bt_note.setVisible(bool(notes))
+        if bool(results) != bool(self._results):
+            self._rec_key = None                 # the ACR lines give way (or come back) at the next refresh
+        self._results = list(results)
+        if getattr(self, "_last", None) is not None:
+            self._fill_recs(*self._last)
 
     def set_open(self, on: bool):
         self.body.setVisible(on)
@@ -953,6 +979,7 @@ class ReportForm(QWidget):
         ev = T.evaluate(report)
         child = ev.get("child")
         self.paed.setVisible(bool(child))
+        self.lab.set_hints(T.lab_hints(report))         # v0.125.0: TSH and calcitonin hints, on screen only
         a = report.get("answers") or {}
         for key in ("lobe_r_mm", "lobe_l_mm"):           # v0.124.0: lobe volume in ml and mm³
             vol = T.volume_text(a.get(key))

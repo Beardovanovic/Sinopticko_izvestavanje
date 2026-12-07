@@ -112,7 +112,8 @@ COMPOSITION = TField("composition", "Sastav", "radio", _o(
     ("mixed_cystic", "Mešovit, pretežno cističan", 1),
     ("solid", "Solidan ili skoro potpuno solidan", 2),
     ("undetermined", "Ne može se odrediti (kalcifikacija)", 2)),
-    "Spongiforman: sitni cistični prostori u > 50 % čvora (ACR) ili u celom čvoru (EU-TIRADS 2).")
+    "Spongiforman: sitni cistični prostori u > 50 % čvora (ACR) ili u celom čvoru (EU-TIRADS 2). Kod nepravilne ivice "
+    "ili tačkastih fokusa preispitati izbor spongiformnog sastava (ACR).")
 ECHOGENICITY = TField("echogenicity", "Ehogenost (najtamniji deo solidne komponente)", "radio", _o(
     ("anechoic", "Anehogen", 0),
     ("hyperechoic", "Hiperehogen", 1),
@@ -140,14 +141,16 @@ MARGIN = TField("margin", "Ivica", "radio", _o(
     # before v0.123.0 ETE was a margin option; now it has its own field (ETE below), the old value reads as before
     ("ete", "Ekstratireoidno širenje", 3, True)),
     "Nejasna ivica ne menja kategoriju; režnjevita i nepravilna su obeležja visokog rizika. Prekinute rubne "
-    "kalcifikacije s protruzijom mekog tkiva = režnjevita ivica (ACR).")
+    "kalcifikacije s protruzijom mekog tkiva = režnjevita ivica (ACR). Ako postoji više tipova ivice, izabrati "
+    "najsumnjiviji (ACR).")
 FOCI = TField("foci", "Ehogeni fokusi (sve što postoji)", "check", _o(
     ("none", "Bez", 0),
     ("comet", "Veliki artefakti repa komete", 0),
     ("macro", "Makrokalcifikacije", 1),
     ("rim", "Periferne (rubne) kalcifikacije", 2),
     ("punctate", "Tačkasti ehogeni fokusi (mikrokalcifikacije)", 3)),
-    "Veliki rep komete (> 1 mm, u cističnom delu) govori za benignu promenu.")
+    "Veliki rep komete (> 1 mm, u cističnom delu) govori za benignu promenu; rep komete u solidnom tkivu nije znak "
+    "benignosti. Zrnasta (speckle) struktura tkiva nisu tačkasti fokusi (ACR).")
 SCORED = (COMPOSITION, ECHOGENICITY, SHAPE, MARGIN, FOCI)
 
 # ---------------------------------------------------------------- the nodule: place, size and what is not scored
@@ -169,8 +172,8 @@ NODULE_PLACE = (
 ETE_OPTS = _o(("no", "Ne"), ("suspected", "Sumnja – izbočenje, prekid ili naleganje na kapsulu"),
               ("obvious", "Očigledna invazija okolnih struktura"))
 ETE = TField("ete", "Ekstratireoidno širenje", "radio", ETE_OPTS,
-             "Opisati ga u nalazu (EU-TIRADS); punkcija bez obzira na kategoriju. ACR TI-RADS: ivica 3 boda; minimalno "
-             "širenje prijavljivati s oprezom.")
+             "Opisati ga u nalazu (EU-TIRADS); punkcija bez obzira na kategoriju. ACR TI-RADS: ivica 3 boda samo kod "
+             "očigledne invazije; izbočenje bez invazije boduje se kao režnjevita ivica.")
 NODULE_OTHER = (
     ETE,
     TField("hr_uncertain", "Obeležje visokog rizika nije sigurno", "check",
@@ -226,6 +229,7 @@ INDICATION = (
         ("palpable", "Palpabilan čvor"), ("incidental", "Slučajno otkriven čvor (drugi pregled)"),
         ("follow_up", "Kontrola poznatog čvora"), ("goitre", "Uvećana štitasta žlezda / struma"),
         ("function", "Poremećaj funkcije štitaste žlezde"), ("treatment", "Pre ili posle lečenja"),
+        ("pet", "Fokalno nakupljanje na PET-CT (slučajni nalaz)"),
         ("other", "Drugo (navesti)"))),
     TField("history", "Anamneza", "check", _o(
         ("family", "Karcinom štitaste žlezde u porodici"), ("irradiation", "Zračenje vrata u detinjstvu"),
@@ -309,11 +313,23 @@ def group(cat: int | None) -> str:
 # an entirely calcified nodule is EU-TIRADS 3, punctate foci in a mostly spongiform nodule are not microcalcifications,
 # a lymph node with a hilum but round is left to the doctor. A report signed before (no "rules" in its data) keeps the
 # old calculation: NmStore._row marks its nodules and lymph nodes with "_rules": 1, so nothing signed ever changes.
-RULES = 2
+# v0.125.0 (the recheck against the newest ETA, ATA and ACR guidelines, coordinator's decisions 7 Dec 2026): rules 3 –
+# ACR scores the margin 3 only for OBVIOUS extrathyroidal extension (ACR Alternative Chart "Definite extra-thyroidal
+# extension", User's Guide Fig. 11: a bulge is a lobulated margin), and a 5–10 mm EU-TIRADS 5 nodule next to the
+# trachea gets the „consider FNA” line (ETA 2023 Fig. 2A note 4). A report signed under rules 2 is marked "_rules": 2.
+RULES = 3
+
+
+def _rules(v: dict | None) -> int:
+    return int((v or {}).get("_rules") or RULES)
 
 
 def _new_rules(v: dict | None) -> bool:
-    return int((v or {}).get("_rules") or RULES) >= 2
+    return _rules(v) >= 2
+
+
+def _rules3(v: dict | None) -> bool:
+    return _rules(v) >= 3
 
 
 # ------------------------------------------------------------------------------------------------ small helpers
@@ -452,7 +468,8 @@ def acr_points(values: dict) -> tuple[int | None, dict, list[str]]:
             gaps.append(f.label)
         else:
             parts[f.key] = p
-    if "margin" in parts and v.get("ete") in ("suspected", "obvious"):
+    ete_acr = ("obvious",) if _rules3(v) else ("suspected", "obvious")
+    if "margin" in parts and v.get("ete") in ete_acr:
         parts["margin"] = 3                  # ACR17 picks one margin; extrathyroidal extension is the highest (3)
     foci = [x for x in (v.get("foci") or []) if x]
     if not foci:
@@ -686,7 +703,12 @@ def recommend_eu(values: dict, cat: int | None, nodes_suspicious: bool = False) 
             # intensity of follow-up."
             out.append((FOLLOW, "Aktivno praćenje (ultrazvuk na 6–12 meseci) ili punkcija, po dogovoru s pacijentom. "
                                 "Ako posle 2 godine nema promena, kontrole mogu biti ređe."))
-            if nodes_suspicious or ete_of(v):
+            if _rules3(v) and (nodes_suspicious or ete_of(v) or v.get("trachea") == "yes"):
+                # ETA23 Fig. 2A note 4: "suspicious lymph nodes, risk of extra-thyroidal extension, or location in
+                # worrisome areas (e.g. close to trachea, laryngeal nerve area)"
+                out.append((FNA, "Punkciju razmotriti: suspektan limfni čvor, sumnja na ekstratireoidno širenje ili "
+                                 "položaj uz traheju / u predelu povratnog laringealnog živca (ETA 2023)."))
+            elif nodes_suspicious or ete_of(v):
                 out.append((FNA, "Punkciju razmotriti: suspektan limfni čvor ili sumnja na ekstratireoidno širenje."))
     if v.get("scintigraphy") != "hot" and not any(k == FNA for k, _t in out) and ete_of(v):
         out.append((FNA, "Sumnja na ekstratireoidno širenje: punkcija bez obzira na kategoriju."))
@@ -777,7 +799,8 @@ def acr_selection(report: dict) -> dict:
 # a description of the features, labelled as not validated in children; no adult size-threshold line is offered or
 # pre-ticked; the doctor ticks the lines below. Sources: Lebbink et al., Eur Thyroid J 2022;11:e220146 (ETA22-PED);
 # Francis et al., Thyroid 2015;25:716-759 (ATA15-PED); quotes in izvori-tirads.md, section C. Lines resting only on
-# ATA15-PED (PAED_ATA_ONLY) wait for a check of the quotes against the original before they are merged.
+# ATA15-PED (PAED_ATA_ONLY) were checked against the primary text on 7 Dec 2026 (izvori-tirads-2026.md, A.6: Rec 5e,
+# "a minimum of 3 months", the diffuse infiltrative form "associated with microcalcifications").
 CHILD_AGE = 18                 # Bojan, 5 Dec 2026: adult from the 18th birthday in Serbian law and medicine
 CHILD_TAG = "opis karakteristika, sistem nije validiran kod dece"
 PAED_NOTE = ("Pacijent je mlađi od 18 godina. Sistemi EU-TIRADS i ACR TI-RADS razvijeni su za odrasle i nisu "
@@ -909,7 +932,7 @@ def evaluate(report: dict) -> dict:
             "eu_calc": ec, "eu_why": why, "eu": e, "acr_total": total, "acr_parts": parts, "acr_calc": ac, "acr": a,
             # a child: the adult size-threshold lines are not offered (the doctor ticks the PAED_LINES)
             "rec_eu": (rec_eu := [] if child else recommend_eu(v, e, nodes_bad)),
-            "rec_acr": (rec_acr := [] if child else recommend_acr(v, a, sel.get(f.get("n")))),
+            "rec_acr": (rec_acr := [] if child else pet_acr(report, v, recommend_acr(v, a, sel.get(f.get("n"))))),
             "fna_differs": fna_differs(rec_eu, rec_acr),
             "growth": growth(v.get("prev_size_mm"), v.get("size_mm")), "taller": taller_suggestion(v.get("size_mm")),
             "longer": longer_suggestion(v.get("size_mm"))}
@@ -921,6 +944,115 @@ def evaluate(report: dict) -> dict:
         eu_max = 1
     out["eu_max"], out["acr_max"], out["child"] = eu_max, acr_max, child
     out["node_rec"] = node_recs(report)
+    return out
+
+
+PET_LINE = "PET-pozitivan čvor veći od 10 mm: punkcija bez obzira na kategoriju (ACR)."
+
+
+def pet_acr(report: dict, values: dict, recs: list[tuple[str, str]]) -> list[tuple[str, str]]:
+    """v0.125.0 (RD6), ACR TI-RADS FAQ: "a biopsy should be performed for nodules >1cm regardless of the ACR TI-RADS
+    risk category" for a PET-positive nodule – indication „Fokalno nakupljanje na PET-CT”. The line replaces the ACR
+    follow-up / no-FNA lines (notes stay); an ACR FNA line already there stays as it is."""
+    size = max_mm((values or {}).get("size_mm"))
+    if (report.get("answers") or {}).get("indication") != "pet" or size is None or size <= 10:
+        return recs
+    if any(k == FNA for k, _t in recs):
+        return recs
+    return [x for x in recs if x[0] == NOTE] + [(FNA, PET_LINE)]
+
+
+# ---------------------------------------------------------------- ATA 2015 (on screen only, never printed, no score)
+ATA_HYPO = ("mild_hypo", "marked_hypo")
+ATA_SOLID = ("solid", "mixed_solid")              # "solid hypoechoic nodule or solid hypoechoic component"
+
+
+def ata_pattern(values: dict) -> str | None:
+    """v0.125.0 (RD2): the ATA 2015 sonographic pattern (Haugen, Table 6) from the same ticks – 'high', 'intermediate',
+    'low', 'very_low', 'benign' – or None where the ticks do not map cleanly (coordinator: no line rather than a guess):
+    - benign: "Purely cystic nodules (no solid component)";
+    - very low: "Spongiform or partially cystic nodules without any of the sonographic features described in low,
+      intermediate, or high suspicion patterns" – here spongiform without a suspicious feature;
+    - high: "Solid hypoechoic nodule or solid hypoechoic component of a partially cystic nodule with one or more of":
+      irregular margins (infiltrative, microlobulated), microcalcifications, taller than wide, evidence of ETE;
+    - intermediate: "Hypoechoic solid nodule with smooth margins without microcalcifications, ETE, or taller than wide";
+    - low: "Isoechoic or hyperechoic solid nodule ... without microcalcification, irregular margin or ETE, or taller
+      than wide shape". Partly cystic nodules without features (low or very low by the eccentric solid part, which the
+      form does not record), an undetermined feature, an irregular shape or rim calcifications give None."""
+    v = values or {}
+    comp, echo, shape, margin = v.get("composition"), v.get("echogenicity"), v.get("shape"), v.get("margin")
+    foci = set(v.get("foci") or [])
+    if not all(_filled(v.get(f.key)) for f in SCORED):
+        return None
+    if comp == "pure_cyst":
+        return "benign"
+    micro = "punctate" in foci and comp not in ("spongiform_entire", "spongiform_mostly")
+    irregular = margin in ("irregular", "lobulated")
+    ete = v.get("ete") in ("suspected", "obvious") or margin == "ete"
+    suspicious = micro or irregular or ete or shape == "taller"
+    if comp in ("spongiform_entire", "spongiform_mostly"):
+        return "very_low" if not suspicious else None
+    if echo in ATA_HYPO and comp in ATA_SOLID + ("mixed_cystic",) and suspicious:
+        return "high"
+    if suspicious or "rim" in foci or shape not in ("oval", "round", "taller_long"):
+        return None
+    if comp != "solid" or margin == "undetermined":
+        return None
+    if echo in ATA_HYPO:
+        return "intermediate" if margin == "smooth" else None
+    if echo in ("isoechoic", "hyperechoic"):
+        return "low"
+    return None
+
+
+ATA_NAMES = {"high": "visoka suspektnost", "intermediate": "srednja suspektnost", "low": "niska suspektnost",
+             "very_low": "vrlo niska suspektnost", "benign": "benigni obrazac (čista cista)"}
+ATA_FNA = {"high": 10, "intermediate": 10, "low": 15, "very_low": 20}          # Rec 8: "≥1 cm", "≥1.5 cm", "≥2 cm"
+ATA_FOLLOW = {"high": "kontrolni ultrazvuk za 6–12 meseci",                      # Rec 24 A-D
+              "intermediate": "razmotriti kontrolni ultrazvuk za 12–24 meseca",
+              "low": "razmotriti kontrolni ultrazvuk za 12–24 meseca"}
+
+
+def ata_line(values: dict, child: bool = False) -> str:
+    """The on-screen line „ATA 2015 (samo na ekranu, ne boduje se): obrazac visoke suspektnosti – punkcija od ≥ 10 mm;
+    čvor 18 mm ispunjava kriterijum.” – '' for a child (ATA 2015 for children uses no size cut-off) or when the
+    pattern is not clear. Never printed."""
+    pat = None if child else ata_pattern(values)
+    if pat is None:
+        return ""
+    head = f"ATA 2015 (samo na ekranu, ne boduje se): {ATA_NAMES[pat]}"
+    if pat == "benign":
+        return head + " – punkcija nije potrebna; praćenje nije rutinski potrebno."
+    size = max_mm((values or {}).get("size_mm"))
+    limit = ATA_FNA[pat]
+    text = head + f" – punkcija od ≥ {limit} mm" + (" (ili praćenje bez punkcije)" if pat == "very_low" else "")
+    if size is None:
+        return text + "."
+    if size >= limit:
+        return text + f"; čvor {_num(size)} mm ispunjava kriterijum."
+    if pat == "very_low":
+        rest = "rutinsko praćenje nije potrebno" if size <= 10 else "ako se kontroliše, ne pre 24 meseca"
+    else:
+        rest = ATA_FOLLOW[pat]
+    return text + f"; čvor {_num(size)} mm ne ispunjava kriterijum – {rest}."
+
+
+def lab_hints(report: dict) -> list[str]:
+    """v0.125.0 (RD3, RD4): on-screen hints from the laboratory rows, never printed and changing nothing else.
+    TSH below the Administrator's range and no scintigraphy on any nodule: ETA23 "Thyroid scintigraphy should be
+    performed when serum TSH is subnormal"; ATA15 Rec 2B "If the serum TSH is subnormal, a radionuclide ... scan should
+    be performed". Calcitonin above the range: ETA 2026 consensus – "Mildly elevated Ctn concentrations should be
+    investigated by excluding causes of non-thyroidal origin and confirmed by a repeated Ctn measurement"; TIRADS "has
+    been validated primarily for papillary thyroid carcinoma". No pg/mL bands (coordinator)."""
+    flags = {r.get("id"): thyroid_lab.row_flag(r) for r in report.get("lab") or [] if isinstance(r, dict)}
+    out = []
+    nodules = report.get("nodules") or []
+    scinti = any((f.get("values") or {}).get("scintigraphy") in ("hot", "cold", "indeterminate") for f in nodules)
+    if flags.get("tsh") == "low" and nodules and not scinti:
+        out.append("TSH ispod referentnog opsega: scintigrafija pre punkcije (ETA 2023; ATA 2015).")
+    if flags.get("ctn") == "high":
+        out.append("Povišen kalcitonin: niska kategorija TIRADS ne isključuje medularni karcinom; povišenu vrednost "
+                   "potvrditi ponovljenim merenjem i isključiti netireoidne uzroke (ETA 2026).")
     return out
 
 
@@ -1477,10 +1609,10 @@ class NmStore:
         d["nodes_clear"] = bool(data.get("nodes_clear"))
         d["rules"] = data.get("rules")
         d["lab"] = [x for x in data.get("lab") or [] if isinstance(x, dict)]
-        if d.get("status") == "final" and not d["rules"]:
-            # signed before v0.123.0: calculated exactly as when it was signed (see RULES)
+        if d.get("status") == "final" and int(d["rules"] or 1) < RULES:
+            # signed under older rules (none = before v0.123.0): calculated exactly as when it was signed (see RULES)
             for x in d["nodules"] + d["nodes"]:
-                x["values"] = dict(x.get("values") or {}, _rules=1)
+                x["values"] = dict(x.get("values") or {}, _rules=int(d["rules"] or 1))
         return d
 
     def get(self, report_id: int) -> dict | None:
