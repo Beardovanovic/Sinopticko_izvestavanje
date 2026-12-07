@@ -521,3 +521,13 @@ def test_workstation_makes_no_copy(tmp_path, protocols, qapp):
     db = _db(tmp_path, protocols)
     win = _Win(BackupManager(db, tmp_path / "bak", active=False))
     assert not W.run_auto(win) and win.updates == 1 and not win.backups.busy
+
+
+def test_main_window_start_of_day_backup_goes_through_the_worker(monkeypatch):
+    from sinoptik.ui import backup_worker as W
+    from sinoptik.ui.main_window import MainWindow
+    seen = []
+    monkeypatch.setattr(W, "run_auto", seen.append)
+    win = object()
+    MainWindow.auto_backup(win)
+    assert seen == [win]

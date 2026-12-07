@@ -2798,13 +2798,8 @@ class MainWindow(QMainWindow):
         self.backup_label.setStyleSheet("" if level == "ok" else "font-weight: bold;")
 
     def auto_backup(self):
-        if self.backups.active and self.backups.folder and self.backups.needed():
-            try:
-                self.backups.run("auto")
-                self.backups.export_reports()
-            except BackupError as e:
-                self.statusBar().showMessage(str(e), 8000)
-        self._update_backup_label()
+        from .backup_worker import run_auto              # PR B: the day's first copy in a worker thread
+        run_auto(self)
 
     def show_backups(self):
         if self.user is None or not self._settings_allowed():
