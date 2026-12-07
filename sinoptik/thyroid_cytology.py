@@ -77,7 +77,8 @@ def prefill(order: dict, report: dict | None = None) -> dict:
     f = N._nodule(report, order.get("nodule_n")) if report else None
     if f is not None:
         v = f.get("values") or {}
-        site = CY_SITE.get(v.get("lobe") or "")
+        lobes = T.lobes_of(v)                   # v0.124.0: several lobes -> no single site
+        site = CY_SITE.get(lobes[0]) if len(lobes) == 1 else None
         if site:
             out["specimen_site"] = site
         mm = T.max_mm(v.get("size_mm"))

@@ -30,11 +30,13 @@ from .. import __version__, storage
 from .. import order_links as L
 from .. import thyroid as T
 from .. import thyroid_cytology as C
+from .. import thyroid_lab as TL
 from .. import thyroid_orders as N
 from ..auth import AUTO_LOCK_MINUTES, User, ui_visible
 from . import appfilter
 from . import theme, tirads_icons
 from .auth_dialogs import ChangePasswordDialog, LoginDialog, confirm_password
+from .thyroid_lab import LabSection, open_ranges
 from .thyroid_map import ThyroidMap, TransverseView, gland_point, node_point
 
 TITLE = T.TITLE
@@ -117,7 +119,10 @@ class Choices(QWidget):
         return chosen if self.multi else (chosen[0] if chosen else "")
 
     def set_value(self, v):
-        want = set(v or []) if self.multi else {v} if v else set()
+        if self.multi:
+            want = set(T.as_list(v))             # v0.124.0: a single id saved before (lobe, third) ticks its one box
+        else:
+            want = {v} if v else set()
         legacy = {o.id for o in self.field.options if o.legacy}
         for k, b in self.buttons.items():
             b.blockSignals(True)
@@ -266,6 +271,12 @@ MULTI_HINT = ("Koje čvorove opisati (EU-TIRADS): visokog rizika bez obzira na v
               "oni sa suspektnim obeležjima.")
 
 
+def _set_extra(row, text: str) -> None:
+    """The hint line under a row (FieldRow.add_extra): shown with text, hidden without."""
+    row.extra.setText(text)
+    row.extra.setVisible(bool(text))
+
+
 def _sub(text: str) -> QLabel:
     lab = QLabel(text)
     lab.setObjectName("subHeader")
@@ -391,6 +402,8 @@ class NoduleCard(QGroupBox):
                 self.rows[f.key] = row
                 bl.addWidget(row)
         self.rows["shape"].add_extra()
+        self.rows["size_mm"].add_extra()         # v0.124.0: the volume in ml and mm³
+        self.rows["prev_size_mm"].add_extra()    # the previous volume and the change in percent
         bl.addWidget(_sub("Kategorija"))
         self.acr_line = QLabel()
         self.acr_line.setWordWrap(True)
@@ -494,6 +507,12 @@ class NoduleCard(QGroupBox):
         note = T.eu4_note(v) if ev.get("eu") == 4 else ""
         self.eu4_line.setText(note)
         self.eu4_line.setVisible(bool(note))
+        _set_extra(self.rows["size_mm"], f"Zapremina: {T.volume_text(v.get('size_mm'))}"
+                   if T.volume_text(v.get("size_mm")) else "")
+        pvol = T.volume_text(v.get("prev_size_mm"))
+        chg = T.change_text(T.volume_change(v.get("prev_size_mm"), v.get("size_mm")))
+        _set_extra(self.rows["prev_size_mm"], f"Prethodna zapremina: {pvol}" + (f"; {chg}" if chg else "")
+                   if pvol else "")
         sug = T.shape_suggestion(v)              # AP/T for both systems, AP/L for EU-TIRADS only
         if sug:
             self.rows["shape"].extra.setText(sug)
@@ -683,6 +702,7 @@ class ReportForm(QWidget):
         self.cards: list[NoduleCard] = []
         self.node_cards: list[NodeCard] = []
         self._fna_allowed = False
+        self.lab_ranges = TL.defaults           # the window gives the Administrator's list (thyroid_lab.ranges)
         v = QVBoxLayout(self)
         v.setSpacing(10)
         self.paed = QLabel(T.PAED_NOTE)
@@ -690,8 +710,12 @@ class ReportForm(QWidget):
         self.paed.setWordWrap(True)
         self.paed.hide()
         v.addWidget(self.paed)
-        for key, title, fields in T.SECTIONS[:4]:
+        for i, (key, title, fields) in enumerate(T.SECTIONS[:4]):
             v.addWidget(self._group(title, fields))
+            if i == 0:                           # v0.124.0: hormones and antibodies, after the indication
+                self.lab = LabSection()
+                self.lab.changed.connect(self.changed)
+                v.addWidget(self.lab)
         nb = QGroupBox("5. Čvorovi")
         nl = QVBoxLayout(nb)
         multi = QLabel(MULTI_HINT)               # P12: which nodules to describe (EU17, ETA23 Table 2)
@@ -754,6 +778,8 @@ class ReportForm(QWidget):
             row.changed.connect(self.changed)
             self.rows[f.key] = row
             lay.addWidget(row)
+            if f.key in ("lobe_r_mm", "lobe_l_mm"):
+                row.add_extra()
         return g
 
     def _node_rec_changed(self):
@@ -910,6 +936,7 @@ class ReportForm(QWidget):
         self.node_rec_auto = report.get("node_rec_auto", True) is not False
         self.node_rec = list(report.get("node_rec") or [])
         self._node_rec_key = None
+        self.lab.set_rows(TL.form_rows(report.get("lab"), self.lab_ranges()))
 
     def collect(self, report: dict) -> dict:
         report["answers"], report["comments"] = _collect_rows(self.rows)
@@ -917,6 +944,7 @@ class ReportForm(QWidget):
         report["nodes"] = [c.collect() for c in self.node_cards]
         report["no_nodules"] = self.no_nodules.isChecked() and not self.cards
         report["nodes_clear"] = self.nodes_clear.isChecked() and not self.node_cards
+        report["lab"] = self.lab.rows()
         report["node_rec_auto"] = self.node_rec_auto
         report["node_rec"] = list(self.node_rec) if not self.node_rec_auto else T.node_recs(report)
         return report
@@ -925,6 +953,10 @@ class ReportForm(QWidget):
         ev = T.evaluate(report)
         child = ev.get("child")
         self.paed.setVisible(bool(child))
+        a = report.get("answers") or {}
+        for key in ("lobe_r_mm", "lobe_l_mm"):           # v0.124.0: lobe volume in ml and mm³
+            vol = T.volume_text(a.get(key))
+            _set_extra(self.rows[key], f"Zapremina: {vol}" if vol else "")
         for c in self.cards:
             c.refresh(report, ev.get(c.nodule.get("n")) or {}, bool(child))
         for c in self.node_cards:
@@ -1037,6 +1069,9 @@ class ThyroidWindow(QMainWindow):
         self.a_print = tb.addWidget(self.print_btn)
         self.a_print.setVisible(ui_visible(self.user, "nm_print"))         # residents print nothing
         self.a_copy = act("Kopiraj nalaz", self.copy_report, "Ctrl+Shift+C")
+        self.a_ranges = act("Referentni opsezi…", self.edit_ranges,
+                            tip="Referentni opsezi laboratorije za hormone i antitela (samo administrator)")
+        self.a_ranges.setVisible(TL.may_edit(self.user))
         spacer = QWidget()
         spacer.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
         tb.addWidget(spacer)
@@ -1100,6 +1135,7 @@ class ThyroidWindow(QMainWindow):
         self.status_label = QLabel()
         self.statusBar().addWidget(self.status_label, 1)
         self.form = ReportForm()
+        self.form.lab_ranges = self._lab_ranges        # v0.124.0: the Administrator's reference ranges
         self.form.changed.connect(self._changed)
         self.form.selected.connect(self.select_nodule)
         self.form.node_selected.connect(self.select_node)
@@ -1205,6 +1241,7 @@ class ThyroidWindow(QMainWindow):
         self.map_tabs = QTabWidget()
         self.map = ThyroidMap("gland")
         self.map.placed.connect(self._map_placed)
+        self.map.extended.connect(self._map_extended)
         self.map.picked.connect(self.select_nodule)
         self.neck = ThyroidMap("neck")
         self.neck.placed.connect(self._neck_placed)
@@ -1224,11 +1261,32 @@ class ThyroidWindow(QMainWindow):
         leg.addStretch(1)
         v.addLayout(leg)
         hint = QLabel("Šema je pogled spreda: desni režanj pacijenta je levo. Krug = čvor (veličina prema najvećem "
-                      "promeru), prsten = cista; boja prema kategoriji sistema koji se štampa.")
+                      "promeru), prsten = cista; boja prema kategoriji sistema koji se štampa. Ctrl + klik dodaje (ili uklanja) "
+                      "deo žlezde izabranom čvoru: dve trećine, ceo režanj ili cela žlezda.")
         hint.setObjectName("hint")
         hint.setWordWrap(True)
         v.addWidget(hint)
         return w
+
+    # ---------------------------------------------------------------- laboratory (v0.124.0)
+    def _lab_ranges(self) -> list[dict]:
+        try:
+            return TL.ranges(self.db.setting)
+        except storage.Errors:
+            return TL.defaults()
+
+    def edit_ranges(self):
+        """The Administrator's „Referentni opsezi (hormoni i antitela)”; the rows not filled yet take the new list,
+        filled rows keep the range they were entered with."""
+        try:
+            saved = open_ranges(self.db, self.user, self)
+        except storage.Errors:
+            QMessageBox.information(self, TITLE, DB_AWAY)
+            return
+        if saved and self.report.get("status") != "final":
+            rows = [r for r in self.form.lab.rows() if TL.filled(r)]
+            self.form.lab.set_rows(TL.form_rows(rows, self._lab_ranges()))
+            self._refresh()
 
     # ---------------------------------------------------------------- the list
     def _names(self) -> dict:
@@ -1533,8 +1591,33 @@ class ThyroidWindow(QMainWindow):
         card = self.form.card(self.selected)
         if card is None:
             card = self.form.add_nodule()
-        card.set_values(lobe=lobe, third=third if lobe != "isthmus" else "")
+        card.set_values(lobe=[lobe], third=[third] if lobe != "isthmus" and third else [])
         self.selected = card.nodule["n"]
+        self._show_in_form(card, 0, 40)
+        self._refresh()
+
+    def _map_extended(self, lobe: str, third: str):
+        """Ctrl+click (v0.124.0): adds the lobe and the third to the selected nodule's ticks (or takes the part away
+        when it is already the nodule's), so one nodule can cover two thirds, a whole lobe or the whole gland."""
+        if self.report.get("status") == "final":
+            return
+        card = self.form.card(self.selected)
+        if card is None:
+            self._map_placed(lobe, third)
+            return
+        v = card.collect().get("values") or {}
+        lobes, thirds = T.lobes_of(v), T.thirds_of(v)
+        part = (lobe, third if lobe != "isthmus" else "")
+        if part in T.place_parts(v) and len(T.place_parts(v)) > 1:
+            if lobe != "isthmus" and len(thirds) > 1:
+                thirds = [t for t in thirds if t != third]
+            elif len(lobes) > 1:
+                lobes = [x for x in lobes if x != lobe]
+        else:
+            lobes = lobes + [lobe] if lobe not in lobes else lobes
+            if lobe != "isthmus" and third and third not in thirds:
+                thirds = thirds + [third]
+        card.set_values(lobe=T.lobes_of({"lobe": lobes}), third=T.thirds_of({"third": thirds}))
         self._show_in_form(card, 0, 40)
         self._refresh()
 

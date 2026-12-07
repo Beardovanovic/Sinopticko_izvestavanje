@@ -91,9 +91,9 @@ def test_a_raised_acr_level_brings_the_next_ultrasound_in_one_year():
 def test_the_previous_categories_are_printed_for_the_printed_system():
     r = _report([_nod(prev_size_mm=["10", "8", "8"], prev_date="01.12.2025.", prev_eu="3", prev_acr="3")])
     text = T.report_text(r)
-    assert "Prethodno 10 × 8 × 8 mm (01.12.2025.), EU-TIRADS 3" in text and "TR3" not in text
+    assert "Prethodno 10 × 8 × 8 mm (01.12.2025.), zapremina 0,34 ml (335 mm³), EU-TIRADS 3," in text and "TR3" not in text
     both = T.report_text(dict(r, systems="both"))
-    assert "(01.12.2025.), EU-TIRADS 3, TR3" in both
+    assert "(335 mm³), EU-TIRADS 3, TR3" in both
     only = _report([_nod(prev_eu="4")])
     assert "Prethodno EU-TIRADS 4." in T.report_text(only)
 

@@ -316,10 +316,10 @@ def test_the_diagrams_place_nodules_and_lymph_nodes(db, made):
     assert w.map.placing and not w.neck.placing
     w.selected = None
     w._map_placed("left", "lower")                                       # a click places a new nodule
-    assert len(w.form.cards) == 2 and w.form.cards[1].nodule["values"]["lobe"] == "left"
-    assert w.form.cards[1].nodule["values"]["third"] == "lower"
+    assert len(w.form.cards) == 2 and w.form.cards[1].nodule["values"]["lobe"] == ["left"]
+    assert w.form.cards[1].nodule["values"]["third"] == ["lower"]
     w._map_placed("isthmus", "")                                         # the selected nodule moves to the isthmus
-    assert w.form.cards[1].nodule["values"]["lobe"] == "isthmus" and not w.form.cards[1].nodule["values"].get("third")
+    assert w.form.cards[1].nodule["values"]["lobe"] == ["isthmus"] and not w.form.cards[1].nodule["values"].get("third")
     w.map_tabs.setCurrentIndex(1)
     assert w.neck.placing and not w.map.placing
     w.selected_node = None
@@ -381,7 +381,7 @@ def test_nodules_of_the_previous_examination(db, made, monkeypatch, quiet):
     w.form.previous.emit()
     assert len(w.form.cards) == 1
     v = w.form.cards[0].nodule["values"]
-    assert v["lobe"] == "right" and v["prev_size_mm"] == ["12", "10", "14"] and "composition" not in v
+    assert v["lobe"] == ["right"] and v["prev_size_mm"] == ["12", "10", "14"] and "composition" not in v
     assert v["prev_date"] == T.date_label(date.today().isoformat())
 
 

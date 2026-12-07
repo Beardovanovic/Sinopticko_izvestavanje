@@ -44,6 +44,7 @@ from html import escape
 
 from .imaging import PATIENT_ID_RULE, ImagingError, date_label, number, valid_patient_id  # noqa: F401
 from .imaging import patient_id as _patient_id
+from . import thyroid_lab
 
 EDITION_EU = "EU-TIRADS (ETA 2017)"
 EDITION_ACR = "ACR TI-RADS (2017)"
@@ -154,11 +155,15 @@ LOBES = _o(("right", "Desni režanj"), ("left", "Levi režanj"), ("isthmus", "Is
 THIRDS = _o(("upper", "Gornja trećina"), ("middle", "Srednja trećina"), ("lower", "Donja trećina"))
 CHANGE = _o(("new", "Novo"), ("larger", "Povećan"), ("stable", "Stabilan"), ("smaller", "Smanjen"),
             ("not_compared", "Nije poređeno"))
+# v0.124.0 (Bojan, 7 Dec 2026): a nodule may take more than one third, more than one lobe (up to the whole gland) and
+# any combination of positions – lobe and third are check fields now; a report saved before keeps a single id (a
+# string), read everywhere through lobes_of() / thirds_of() and printed as before
 NODULE_PLACE = (
-    TField("lobe", "Režanj", "radio", LOBES),
-    TField("third", "Trećina režnja", "radio", THIRDS),
-    TField("position", "Položaj (po potrebi)", "check", _o(("medial", "Medijalno"), ("lateral", "Lateralno"),
-                                                         ("anterior", "Prednje"), ("posterior", "Zadnje"))),
+    TField("lobe", "Režanj (jedan ili više)", "check", LOBES),
+    TField("third", "Trećina režnja (jedna ili više)", "check", THIRDS,
+           "Sve tri trećine = ceo režanj. Važi za označene režnjeve (ne za istmus)."),
+    TField("position", "Položaj (po potrebi, jedan ili više)", "check", _o(
+        ("anterior", "Prednji"), ("posterior", "Zadnji"), ("lateral", "Lateralni"), ("medial", "Medijalni"))),
     TField("size_mm", "Veličina: transverzalni × AP × longitudinalni", "mm3", hint="Sa halom, ako postoji (ACR)."),
 )
 ETE_OPTS = _o(("no", "Ne"), ("suspected", "Sumnja – izbočenje, prekid ili naleganje na kapsulu"),
@@ -329,12 +334,43 @@ def max_mm(v) -> float | None:
     return max(d) if d else None
 
 
-def volume_ml(v) -> float | None:
-    """Ellipsoid volume π/6 · a · b · c, from mm to ml (one decimal); None unless all three are given."""
+def volume_mm3(v) -> float | None:
+    """THE volume formula of the program: ellipsoid π/6 · a · b · c (≈ 0,524 · a · b · c) in mm³, unrounded; None
+    unless all three diameters are given. volume_ml, the growth rule and every volume shown use it."""
     a, b, c = dims(v)
     if None in (a, b, c):
         return None
-    return round(math.pi / 6 * a * b * c / 1000, 1)
+    return math.pi / 6 * a * b * c
+
+
+def volume_ml(v) -> float | None:
+    """volume_mm3 in ml, one decimal (the lobes and the growth rule, as before v0.124.0)."""
+    mm3 = volume_mm3(v)
+    return None if mm3 is None else round(mm3 / 1000, 1)
+
+
+def _thousands(n: int) -> str:
+    return f"{n:,}".replace(",", " ")
+
+
+def volume_text(v) -> str:
+    """„1,13 ml (1 131 mm³)” (Bojan, 7 Dec 2026: ml and mm³), '' without three diameters."""
+    mm3 = volume_mm3(v)
+    if mm3 is None:
+        return ""
+    return f"{mm3 / 1000:.2f}".replace(".", ",") + f" ml ({_thousands(round(mm3))} mm³)"
+
+
+def volume_change(prev, now) -> int | None:
+    """The change of the volume against the previous examination in whole percent (+60, -12), None without both."""
+    a, b = volume_mm3(prev), volume_mm3(now)
+    if not a or b is None:
+        return None
+    return round((b - a) / a * 100)
+
+
+def change_text(pct: int | None) -> str:
+    return "" if pct is None else f"promena zapremine {'+' if pct > 0 else ''}{pct} %"
 
 
 def _num(x: float) -> str:
@@ -799,7 +835,7 @@ def is_child(report: dict) -> bool:
 def blank(patient: str = "", exam_date: str | None = None, doctor: str = "", systems: str = DEFAULT_SYSTEMS) -> dict:
     return {"id": None, "patient_id": patient, "exam_date": exam_date or date.today().isoformat(), "doctor": doctor,
             "status": "draft", "systems": systems, "answers": {}, "comments": {}, "nodules": [], "nodes": [],
-            "no_nodules": False, "node_rec": [], "node_rec_auto": True, "nodes_clear": False, "report_text": None,
+            "no_nodules": False, "node_rec": [], "node_rec_auto": True, "nodes_clear": False, "lab": [], "report_text": None,
             "eu_max": None, "acr_max": None, "version": 0, "rules": RULES}
 
 
@@ -976,9 +1012,9 @@ def missing(report: dict) -> list[tuple[str, str]]:
         out.append(("nodules", "Čvorovi: dodajte čvor ili označite „Bez čvorova”"))
     for f in nodules:
         v, n = f.get("values") or {}, f.get("n")
-        if not _filled(v.get("lobe")):
+        if not lobes_of(v):
             out.append((f"n{n}.lobe", f"Čvor {n}: režanj"))
-        elif v["lobe"] != "isthmus" and not _filled(v.get("third")):
+        elif any(x != "isthmus" for x in lobes_of(v)) and not thirds_of(v):
             out.append((f"n{n}.third", f"Čvor {n}: trećina režnja"))
         if None in dims(v.get("size_mm")):
             out.append((f"n{n}.size_mm", f"Čvor {n}: tri promera u mm"))
@@ -1064,25 +1100,92 @@ def _int(x) -> int | None:
     return int(n) if n is not None and n == int(n) and 1 <= n <= 5 else None
 
 
+def as_list(x) -> list[str]:
+    """A check value as a list: a single id saved before v0.124.0 (a string) becomes [id]; '' / None -> []."""
+    if isinstance(x, (list, tuple)):
+        return [str(i) for i in x if i]
+    return [str(x)] if x not in (None, "") else []
+
+
+def lobes_of(v: dict) -> list[str]:
+    """The ticked lobes in the order right, isthmus, left (the order of the drawing)."""
+    got = set(as_list((v or {}).get("lobe")))
+    return [k for k in ("right", "isthmus", "left") if k in got]
+
+
+def thirds_of(v: dict) -> list[str]:
+    got = set(as_list((v or {}).get("third")))
+    return [k for k in ("upper", "middle", "lower") if k in got]
+
+
+def place_parts(v: dict) -> list[tuple[str, str]]:
+    """Every part of the gland the nodule takes: (lobe, third) – third '' for the isthmus or a lobe without a third."""
+    thirds = thirds_of(v)
+    out = []
+    for lobe in lobes_of(v):
+        if lobe == "isthmus" or not thirds:
+            out.append((lobe, ""))
+        else:
+            out.extend((lobe, t) for t in thirds)
+    return out
+
+
+def _and(words: list[str]) -> str:
+    """'a', 'a i b', 'a, b i c'."""
+    return words[0] if len(words) == 1 else ", ".join(words[:-1]) + " i " + words[-1]
+
+
+_LOBE_ADJ = {"right": "desni", "left": "levi"}
+_THIRD_ADJ = {"upper": "gornja", "middle": "srednja", "lower": "donja"}
+_POS_ADJ = {"anterior": "prednji", "posterior": "zadnji", "lateral": "lateralni", "medial": "medijalni"}
+
+
+def lobe_place_text(v: dict) -> str:
+    """„Desni režanj, srednja i donja trećina”, „Ceo desni režanj”, „Desni i levi režanj, gornja trećina”,
+    „Desni režanj, donja trećina, i istmus”, „Cela štitasta žlezda”. One lobe and one third print as before v0.124.0
+    („Desni režanj, donja trećina”); the isthmus alone „Istmus”."""
+    lobes, thirds = lobes_of(v), thirds_of(v)
+    sides = [x for x in lobes if x != "isthmus"]
+    isthmus = "isthmus" in lobes
+    whole = len(thirds) == 3
+    if len(sides) == 2 and isthmus and whole:
+        return "Cela štitasta žlezda"
+    if not sides:
+        return "Istmus" if isthmus else ""
+    adj = [_LOBE_ADJ[x] for x in sides]
+    if whole:
+        text = ("ceo " + " i ceo ".join(adj)) + " režanj"
+    else:
+        text = _and(adj) + " režanj"
+        if thirds:
+            text += ", " + _and([_THIRD_ADJ[t] for t in thirds]) + " trećina"
+    if isthmus:
+        text += (", i istmus" if thirds and not whole else " i istmus")
+    return text[0].upper() + text[1:]
+
+
+def position_text(v: dict) -> str:
+    """„prednji i lateralni deo” (any combination, in the order anterior, posterior, lateral, medial)."""
+    got = set(as_list((v or {}).get("position")))
+    words = [_POS_ADJ[k] for k in ("anterior", "posterior", "lateral", "medial") if k in got]
+    return _and(words) + " deo" if words else ""
+
+
 def place_text(v: dict) -> str:
-    lobe = label_of(NODULE_PLACE[0], v.get("lobe"))
-    parts = [lobe] if lobe else []
-    if v.get("lobe") != "isthmus" and _filled(v.get("third")):
-        parts.append(_lc(label_of(NODULE_PLACE[1], v["third"])))
-    if _filled(v.get("position")):
-        parts.append(_lc(label_of(NODULE_PLACE[2], v["position"])))
+    parts = [p for p in (lobe_place_text(v), position_text(v)) if p]
     return ", ".join(parts)
 
 
 def nodule_text(report: dict, f: dict, ev: dict | None = None) -> list[str]:
-    """„Čvor 1 – desni režanj, donja trećina: 18 × 12 × 10 mm (1,1 ml). Solidan …” and its categories."""
+    """„Čvor 1 – desni režanj, donja trećina: 18 × 12 × 10 mm, zapremina 1,13 ml (1 131 mm³). Solidan …” and its
+    categories."""
     v, c = f.get("values") or {}, f.get("comments") or {}
     ev = ev if ev is not None else evaluate(report).get(f.get("n"), {})
     head = f"Čvor {f.get('n')} – {_with_comment(place_text(v), c.get('lobe'))}"
     size = size_text(v.get("size_mm"))
     if size:
-        vol = volume_ml(v.get("size_mm"))
-        head += f": {_with_comment(size + (f' ({_num(vol)} ml)' if vol is not None else ''), c.get('size_mm'))}"
+        vol = volume_text(v.get("size_mm"))
+        head += f": {_with_comment(size + (f', zapremina {vol}' if vol else ''), c.get('size_mm'))}"
     feats = [f"{_lc(fl.label.split(' (')[0])}: {_with_comment(_val(fl, v.get(fl.key)), c.get(fl.key))}"
              for fl in SCORED if _filled(v.get(fl.key))]
     lines = [head + "."]
@@ -1095,9 +1198,13 @@ def nodule_text(report: dict, f: dict, ev: dict | None = None) -> list[str]:
                  if uses(report, sys_key) and _int(v.get(f"prev_{sys_key}"))]
     if _filled(v.get("prev_size_mm")):
         prev = size_text(v["prev_size_mm"])
+        pvol = volume_text(v["prev_size_mm"])
+        chg = change_text(volume_change(v["prev_size_mm"], v.get("size_mm")))
         g = ev.get("growth")
         other.append(f"prethodno {prev}" + (f" ({v['prev_date']})" if _filled(v.get("prev_date")) else "")
-                     + "".join(f", {t}" for t in prev_cats) + ("; značajan rast" if g else ""))
+                     + (f", zapremina {pvol}" if pvol else "")
+                     + "".join(f", {t}" for t in prev_cats) + (f", {chg}" if chg else "")
+                     + ("; značajan rast" if g else ""))
     elif prev_cats:
         other.append("prethodno " + ", ".join(prev_cats))
     if other:
@@ -1177,13 +1284,14 @@ def _gland_lines(a: dict, c: dict) -> list[str]:
     for key, name in (("lobe_r_mm", "desni režanj"), ("lobe_l_mm", "levi režanj")):
         s = size_text(a.get(key))
         if s:
-            vol = volume_ml(a.get(key))
-            lobes.append(_with_comment(f"{name} {s}" + (f" ({_num(vol)} ml)" if vol is not None else ""), c.get(key)))
-    vols = [volume_ml(a.get(k)) for k in ("lobe_r_mm", "lobe_l_mm")]
+            vol = volume_text(a.get(key))
+            lobes.append(_with_comment(f"{name} {s}" + (f", zapremina {vol}" if vol else ""), c.get(key)))
+    vols = [volume_mm3(a.get(k)) for k in ("lobe_r_mm", "lobe_l_mm")]
     if lobes:
         text = ", ".join(lobes)
         if None not in vols:
-            text += f"; ukupno {_num(round(sum(vols), 1))} ml"
+            total = sum(vols)
+            text += f"; ukupno {f'{total / 1000:.2f}'.replace('.', ',')} ml ({_thousands(round(total))} mm³)"
         out.append(text[0].upper() + text[1:] + ".")
     rest = _pairs(GLAND[2:], a, c)
     if rest:
@@ -1215,6 +1323,7 @@ def report_text(report: dict, names: dict | None = None) -> str:
     tech = _pairs(TECHNIQUE, a, c)
     if tech:
         lines.append("Tehnika: " + "; ".join(tech) + ".")
+    lines += thyroid_lab.lines(report)            # v0.124.0: hormones and antibodies, only the filled rows
     lines += _gland_lines(a, c)
     lines.append("")
     ev = evaluate(report)
@@ -1339,7 +1448,9 @@ def _stamped(report: dict) -> dict:
     return {"answers": report.get("answers") or {}, "comments": report.get("comments") or {}, "nodules": nodules,
             "nodes": renumber(list(report.get("nodes") or [])), "no_nodules": bool(report.get("no_nodules")),
             "node_rec": list(report.get("node_rec") or []), "node_rec_auto": report.get("node_rec_auto", True) is not False,
-            "nodes_clear": bool(report.get("nodes_clear")), "rules": RULES}
+            "nodes_clear": bool(report.get("nodes_clear")), "rules": RULES,
+            # v0.124.0: only the filled laboratory rows, each with the unit and range in force (thyroid_lab)
+            "lab": [dict(x) for x in report.get("lab") or [] if isinstance(x, dict) and thyroid_lab.filled(x)]}
 
 
 class NmStore:
@@ -1365,6 +1476,7 @@ class NmStore:
         d["node_rec_auto"] = data.get("node_rec_auto", True) is not False
         d["nodes_clear"] = bool(data.get("nodes_clear"))
         d["rules"] = data.get("rules")
+        d["lab"] = [x for x in data.get("lab") or [] if isinstance(x, dict)]
         if d.get("status") == "final" and not d["rules"]:
             # signed before v0.123.0: calculated exactly as when it was signed (see RULES)
             for x in d["nodules"] + d["nodes"]:
