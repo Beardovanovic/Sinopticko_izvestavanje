@@ -55,7 +55,7 @@ def test_a_report_signed_under_rules_2_keeps_its_score(tmp_path):
     signed = store.finalize(store.save(r, DOC), DOC)
     import json
     data = json.loads(d.conn.execute("SELECT data FROM nm_reports WHERE id=?", (signed["id"],)).fetchone()[0])
-    assert data["rules"] == T.RULES == 3
+    assert data["rules"] == T.RULES >= 3                    # 4 since v0.126.0
     data["rules"] = 2                                       # as v0.123.0/v0.124.0 signed it
     d.conn.execute("UPDATE nm_reports SET data=? WHERE id=?", (json.dumps(data), signed["id"]))
     d.conn.commit()

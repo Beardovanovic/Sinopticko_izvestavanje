@@ -119,7 +119,8 @@ def test_live_line_shows_the_sum_and_the_level():
     (_nod(echogenicity="mild_hypo"), 4),
     (_nod(composition="mixed_cystic", echogenicity="marked_hypo"), 4),
     (_nod(echogenicity="marked_hypo"), 5),
-    (_nod(composition="mixed_solid", echogenicity="marked_hypo"), 5),
+    (_nod(composition="mixed_solid", echogenicity="marked_hypo"), 4),     # v0.126.0 (D8): EU17 "(and solid)"
+    (_nod(composition="mixed_solid", echogenicity="marked_hypo", _rules=3), 5),   # signed under rules 3
     (_nod(shape="taller"), 5),
     (_nod(shape="irregular"), 5),
     (_nod(shape="round"), 5),                     # coordinator, 2 Dec: round counts as non-oval
@@ -439,7 +440,7 @@ def test_children_get_the_note_and_the_paediatric_lines_instead_of_adult_thresho
     assert "Preporuka: Čvor sa suspektnim ultrazvučnim karakteristikama: preporučuje se FNA" in text
     assert "veći od 10 mm" not in text and "≥ 15 mm" not in text
     assert "Indikacija: palpabilan čvor (pacijentkinja napipala); anamneza:" in text
-    assert set(T.PAED_LINES) == {"P1", "P2", "P3", "P4", "P5", "P6", "P7", "P8a", "P8b", "P9"}
+    assert set(T.PAED_LINES) == {"P1", "P2", "P3", "P4", "P5", "P6", "P7", "P8a", "P8b", "P9", "P10", "P11"}
     assert T.PAED_ATA_ONLY <= set(T.PAED_LINES)
     # Bojan, 5 Dec 2026: Betezda III/IV in a child – ETA and ATA as two lines to tick, one or both, each with its source
     assert T.PAED_LINES["P8a"] == "Neodređena citologija (Betezda III ili IV), " + T.PAED_P8_ETA

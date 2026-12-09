@@ -116,7 +116,8 @@ def test_tr5_microcarcinoma_note_says_whether_it_can_be_measured():
     ("i", "I", 4, "Betezda I (nedijagnostički uzorak): ponoviti punkciju, osim kod solitarne ciste (ETA 2023)."),
     ("ii", "II", 5, "EU-TIRADS 5 i benigna citologija (Betezda II): ponoviti punkciju u roku od 3 meseca "
                     "(EU-TIRADS 2017; ETA 2023)."),
-    ("ii", "II", 4, ""),
+    ("ii", "II", 4, C.BENIGN_EU34),                                            # v0.126.0 (D5)
+    ("ii", "II", 2, ""),
     ("iii", "III", 3, "Betezda III: ponoviti punkciju (ETA 2023)."),
     ("iv", "IV", 3, "Betezda IV: bez obzira na kategoriju EU-TIRADS ponuditi operaciju; molekularno testiranje ako je "
                     "dostupno (ETA 2023)."),
