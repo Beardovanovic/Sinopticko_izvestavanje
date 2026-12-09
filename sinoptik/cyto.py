@@ -168,13 +168,63 @@ OFF = {"any": []}                     # a condition that never holds: the sectio
 
 
 def apply(protocol) -> None:
-    """Shows or hides the ROM and the codes section of a cytology template (Protocol.load and load_settings)."""
+    """Shows or hides the ROM and the codes section of a cytology template (Protocol.load and load_settings), and the
+    risk of malignancy in its explanatory notes (v0.126.0, Bojan 9 Dec 2026 "Code D12": the notes follow ROM_KEY too,
+    so with it off, the default, no percentage is shown; with it on the original note text comes back)."""
     if not is_cytology(protocol):
         return
     for key, sid in SECTIONS.items():
         for sec in protocol.sections:
             if sec.id == sid:
                 sec.show_if = None if ENABLED[key] else OFF
+    notes = getattr(protocol, "notes", None)
+    if not notes:
+        return
+    full = protocol.__dict__.setdefault("_notes_with_rom", {k: dict(n) for k, n in notes.items()})
+    shown = full if ENABLED[ROM_KEY] else notes_without_rom(full)
+    for k, n in shown.items():                   # the same dict object: an open notes panel keeps its reference
+        notes[k] = dict(n)
+
+
+ROM_COLUMN = "rizik maligniteta"
+
+
+def _cells(line: str) -> list[str]:
+    return [c.strip() for c in line.strip().strip("|").split("|")]
+
+
+def note_without_rom(note: dict) -> dict:
+    """The note without the risk of malignancy: the table column whose heading begins „Rizik maligniteta”, the
+    paragraphs that speak of the risk or its ranges, and „rizik maligniteta” in the title („Kategorije, rizik
+    maligniteta i preporuke” -> „Kategorije i preporuke”). The management column and the rest stay; a note without
+    such a column is returned as it is."""
+    lines = str(note.get("text") or "").split("\n")
+    if not any(line.lstrip().startswith("|") and any(c.lower().startswith(ROM_COLUMN) for c in _cells(line))
+               for line in lines):
+        return note
+    out, col = [], None
+    for line in lines:
+        if line.lstrip().startswith("|"):
+            cells = _cells(line)
+            if col is None and any(c.lower().startswith(ROM_COLUMN) for c in cells):
+                col = next(i for i, c in enumerate(cells) if c.lower().startswith(ROM_COLUMN))
+            if col is not None and col < len(cells):
+                cells = cells[:col] + cells[col + 1:]
+                rule = all(set(c) <= set("-: ") for c in cells)
+                line = "|" + "|".join(cells) + "|" if rule else "| " + " | ".join(cells) + " |"
+            out.append(line)
+            continue
+        col = None
+        low = line.lower()
+        if ROM_COLUMN in low or low.startswith("rasponi su"):
+            continue
+        out.append(line)
+    title = str(note.get("title") or "").replace(", rizik maligniteta i ", " i ")
+    return dict(note, title=title, text="\n".join(out).strip("\n"))
+
+
+def notes_without_rom(notes: dict) -> dict:
+    return {k: note_without_rom(n) for k, n in notes.items()}
 
 
 def load_settings(db, protocols: dict | None = None) -> None:

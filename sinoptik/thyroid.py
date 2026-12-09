@@ -317,7 +317,12 @@ def group(cat: int | None) -> str:
 # ACR scores the margin 3 only for OBVIOUS extrathyroidal extension (ACR Alternative Chart "Definite extra-thyroidal
 # extension", User's Guide Fig. 11: a bulge is a lobulated margin), and a 5–10 mm EU-TIRADS 5 nodule next to the
 # trachea gets the „consider FNA” line (ETA 2023 Fig. 2A note 4). A report signed under rules 2 is marked "_rules": 2.
-RULES = 3
+# v0.126.0 (the second check against the guidelines, tirads-druga-provera.md D1-D12, coordinator 9 Dec 2026): rules 4 –
+# growth compares the unrounded volumes (D1), proven growth changes the EU-TIRADS line (D2), a hot nodule that looks
+# highly suspicious may be punctured (D3), marked hypoechogenicity is high risk only in a solid nodule (D8), the PET
+# line names the ACR condition (D9), the target nodule of the lymph node line (D6) and the calcitonin washout (D10).
+# A report signed under rules 3 is marked "_rules": 3 and keeps all of it as signed.
+RULES = 4
 
 
 def _rules(v: dict | None) -> int:
@@ -330,6 +335,17 @@ def _new_rules(v: dict | None) -> bool:
 
 def _rules3(v: dict | None) -> bool:
     return _rules(v) >= 3
+
+
+def _rules4(v: dict | None) -> bool:
+    return _rules(v) >= 4
+
+
+def report_rules4(report: dict) -> bool:
+    """The report-level rules (the lymph node line, D6 and D10): a draft always uses the newest rules, a signed report
+    those it was signed under (its "rules"; none = before v0.123.0)."""
+    r = report or {}
+    return r.get("status") != "final" or int(r.get("rules") or 1) >= 4
 
 
 # ------------------------------------------------------------------------------------------------ small helpers
@@ -433,9 +449,11 @@ def shape_suggestion(values: dict) -> str | None:
     return None
 
 
-def growth(prev, now) -> bool | None:
+def growth(prev, now, exact: bool = True) -> bool | None:
     """ACR17 / ETA23: ≥ 20 % in at least two diameters with at least 2 mm more, or the volume ≥ 50 % larger.
-    None when there is not enough to compare."""
+    None when there is not enough to compare. v0.126.0 (D1): the volumes are compared unrounded (volume_mm3); before,
+    in ml rounded to 0,1 ml, which decided small nodules wrongly (5 × 5 × 5 -> 6 × 6 × 6 mm, +73 %, was no growth).
+    exact=False is the old comparison, for reports signed under rules 1-3."""
     p, n = dims(prev), dims(now)
     pairs = [(a, b) for a, b in zip(p, n) if a is not None and b is not None]
     if len(pairs) < 2:
@@ -443,7 +461,7 @@ def growth(prev, now) -> bool | None:
     grown = sum(1 for a, b in pairs if b - a >= 2 and (a == 0 or (b - a) / a >= 0.2))
     if grown >= 2:
         return True
-    vp, vn = volume_ml(prev), volume_ml(now)
+    vp, vn = (volume_mm3(prev), volume_mm3(now)) if exact else (volume_ml(prev), volume_ml(now))
     return bool(vp and vn is not None and vn >= vp * 1.5)
 
 
@@ -519,7 +537,10 @@ def bodova(n: int | None) -> str:
 
 
 # ------------------------------------------------------------------------------------------------ EU-TIRADS
-SOLID = ("solid", "mixed_solid", "undetermined")     # marked hypoechogenicity counts as high risk only here (EU17)
+SOLID = ("solid", "mixed_solid", "undetermined")     # marked hypoechogenicity counted as high risk here (rules 1-3)
+# v0.126.0 (D8): EU17 Table 2 "Marked hypoechogenicity (and solid)", "only specific if the nodule is solid"; the lexicon
+# "Solid: … <10% of liquid", "Mixed predominantly solid: liquid >10 but <50%" – a mixed nodule is not solid (EU 4)
+SOLID4 = ("solid", "undetermined")
 
 
 def ete_of(values: dict) -> bool:
@@ -544,7 +565,7 @@ def high_risk(values: dict) -> list[str]:
     not_micro = ("pure_cyst", "spongiform_entire") + (("spongiform_mostly",) if _new_rules(v) else ())
     if "punctate" in (v.get("foci") or []) and v.get("composition") not in not_micro:
         out.append("mikrokalcifikacije")
-    if v.get("echogenicity") == "marked_hypo" and v.get("composition") in SOLID:
+    if v.get("echogenicity") == "marked_hypo" and v.get("composition") in (SOLID4 if _rules4(v) else SOLID):
         out.append("izrazito hipoehogen")
     return out
 
@@ -680,8 +701,15 @@ def recommend_eu(values: dict, cat: int | None, nodes_suspicious: bool = False) 
     out: list[tuple[str, str]] = []
     if cat is None:
         return out
+    new = _rules4(v)
+    grown = new and growth(v.get("prev_size_mm"), v.get("size_mm")) is True
     if v.get("scintigraphy") == "hot":
-        out.append((NONE, "Scintigrafski topao čvor: punkcija se ne radi."))
+        if new and (cat == 5 or ete_of(v)):
+            # v0.126.0 (D3), ETA23: "Unless highly suspicious for malignancy, hyperfunctioning thyroid nodules should
+            # not be biopsied"
+            out.append((FNA, HOT_SUSPICIOUS))
+        else:
+            out.append((NONE, "Scintigrafski topao čvor: punkcija se ne radi."))
     elif cat == 2:
         out.append((NONE, "Punkcija nije indikovana (osim terapijske, kod kompresivnih tegoba)."))
         if size is not None:
@@ -698,6 +726,10 @@ def recommend_eu(values: dict, cat: int | None, nodes_suspicious: bool = False) 
                        else (NONE, "Dalje praćenje nije potrebno."))
         elif cat == 4:
             out.append((FOLLOW, "Kontrolni ultrazvuk za godinu dana."))
+        elif grown:
+            # v0.126.0 (D2), EU17: "In case of proven growth or detection of a suspicious lymph node during
+            # surveillance, FNA should be performed"; ETA23 Fig. 2A EU-5 5-10 mm: "FNA: significant growth …"
+            out.append((FNA, GROWTH_FNA))
         else:
             # ETA23 Table 1 footnote e: "If no changes are observed after 2 years, one may consider decreasing the
             # intensity of follow-up."
@@ -712,7 +744,19 @@ def recommend_eu(values: dict, cat: int | None, nodes_suspicious: bool = False) 
                 out.append((FNA, "Punkciju razmotriti: suspektan limfni čvor ili sumnja na ekstratireoidno širenje."))
     if v.get("scintigraphy") != "hot" and not any(k == FNA for k, _t in out) and ete_of(v):
         out.append((FNA, "Sumnja na ekstratireoidno širenje: punkcija bez obzira na kategoriju."))
+    if grown and v.get("scintigraphy") != "hot" and out and not any(k in (FNA, NOTE) for k, _t in out):
+        # v0.126.0 (D2), ETA23 Fig. 2A EU-TIRADS 2, 3 and 4: "FNA: significant growth or new US worrisome features";
+        # the „no FNA / no follow-up” lines give way, a follow-up line stays as the alternative
+        out = [x for x in out if x[0] != NONE] + [(FNA, GROWTH_CONSIDER)]
     return out
+
+
+HOT_SUSPICIOUS = "Scintigrafski topao čvor visoko suspektnog izgleda: razmotriti punkciju (ETA 2023)."
+GROWTH_FNA = ("Dokazan rast tokom praćenja čvora koji do sada nije punktiran: indikovana punkcija "
+              "(EU-TIRADS 2017; ETA 2023).")
+GROWTH_CONSIDER = "Značajan rast čvora koji do sada nije punktiran: razmotriti punkciju (ETA 2023)."
+# coordinator 9 Dec 2026 (third reading): the growth lines are for a nodule without cytology so far (ETA 2023); a
+# nodule with a known Betezda result is left out by the wording itself
 
 
 ACR_FNA = {3: 25, 4: 15, 5: 10}
@@ -839,8 +883,14 @@ PAED_LINES = {
     "P8a": PAED_P8A,
     "P8b": PAED_P8B,
     "P9": "Nedijagnostički uzorak (Betezda I): ponovljena FNA moguća je najranije posle 3 meseca.",
+    # v0.126.0 (D11): ETA22-PED Fig. 1 "Suspicious Bethesda 5" -> hemithyroidectomy, "Malignant Bethesda 6" -> total
+    # thyroidectomy; ATA15-PED Rec 11 "For the majority of children, TT is recommended"
+    "P10": "Betezda V ili VI: hirurško lečenje u centru sa iskustvom u lečenju dece (kod Betezda V najčešće "
+           "hemitireoidektomija, kod Betezda VI totalna tireoidektomija; ETA 2022, ATA 2015).",
+    # ATA15-PED Rec 8: lobectomy "should be considered in all apparently benign solid thyroid nodules >4 cm"
+    "P11": "Benigan solidan čvor veći od 40 mm: razmotriti lobektomiju (ATA 2015).",
 }
-PAED_ATA_ONLY = frozenset({"P6", "P8b", "P9"})      # and the last sentence of P5 and P8b
+PAED_ATA_ONLY = frozenset({"P6", "P8b", "P9", "P11"})      # and the last sentence of P5 and P8b
 
 
 def age_of(report: dict) -> int | None:
@@ -934,7 +984,8 @@ def evaluate(report: dict) -> dict:
             "rec_eu": (rec_eu := [] if child else recommend_eu(v, e, nodes_bad)),
             "rec_acr": (rec_acr := [] if child else pet_acr(report, v, recommend_acr(v, a, sel.get(f.get("n"))))),
             "fna_differs": fna_differs(rec_eu, rec_acr),
-            "growth": growth(v.get("prev_size_mm"), v.get("size_mm")), "taller": taller_suggestion(v.get("size_mm")),
+            "growth": growth(v.get("prev_size_mm"), v.get("size_mm"), _rules4(v)),
+            "taller": taller_suggestion(v.get("size_mm")),
             "longer": longer_suggestion(v.get("size_mm"))}
         if e and (eu_max is None or e > eu_max):
             eu_max = e
@@ -944,10 +995,40 @@ def evaluate(report: dict) -> dict:
         eu_max = 1
     out["eu_max"], out["acr_max"], out["child"] = eu_max, acr_max, child
     out["node_rec"] = node_recs(report)
+    _node_target(report, out)
     return out
 
 
-PET_LINE = "PET-pozitivan čvor veći od 10 mm: punkcija bez obzira na kategoriju (ACR)."
+NODE_TARGET_EU = "Punkcija – videti preporuku za limfne čvorove (EU-TIRADS 2017; ETA 2023)."
+NODE_TARGET_ACR = "Punkcija – videti preporuku za limfne čvorove."
+
+
+def _node_target(report: dict, out: dict) -> None:
+    """v0.126.0 (D6): the lymph node line of the report names the most suspicious nodule for FNA (EU17 R6 "FNA of the
+    lymph node and FNA of the most suspicious thyroid nodule(s)"; ETA23 Table 3 fn b "FNA should be performed in
+    nodules irrespectively of EU-TIRADS score if either pathological lymph nodes are present"), so that nodule's own
+    follow-up / no-FNA lines give way to one line pointing there (the 3 Dec rule – one line, in the lymph node part –
+    stays). Not for a hot nodule, a child, or once the doctor removed the lymph node line."""
+    if out.get("child") or not report_rules4(report) or not node_rec_chosen(report):
+        return
+    f = target_nodule(report)
+    if f is None or (f.get("values") or {}).get("scintigraphy") == "hot" or not suspicious_nodes(report):
+        return
+    ev = out.get(f.get("n"))
+    if not ev:
+        return
+    for key, line in (("rec_eu", NODE_TARGET_EU), ("rec_acr", NODE_TARGET_ACR)):
+        recs = ev.get(key) or []
+        if recs and not any(k == FNA for k, _t in recs) and any(k in (FOLLOW, NONE) for k, _t in recs):
+            ev[key] = [x for x in recs if x[0] not in (FOLLOW, NONE)] + [(FNA, line)]
+    ev["fna_differs"] = fna_differs(ev.get("rec_eu") or [], ev.get("rec_acr") or [])
+
+
+PET_LINE_OLD = "PET-pozitivan čvor veći od 10 mm: punkcija bez obzira na kategoriju (ACR)."
+# v0.126.0 (D9), ACR FAQ: "In a patient with normal life expectancy, a biopsy should be performed for nodules >1cm
+# regardless of the ACR TI-RADS risk category"; ATA15 Rec 5A "FNA is recommended for those nodules ≥1 cm"
+PET_LINE = ("PET-pozitivan čvor veći od 10 mm: kod pacijenta s očekivanim normalnim trajanjem života punkcija bez "
+            "obzira na kategoriju (ACR; ATA 2015).")
 
 
 def pet_acr(report: dict, values: dict, recs: list[tuple[str, str]]) -> list[tuple[str, str]]:
@@ -959,7 +1040,7 @@ def pet_acr(report: dict, values: dict, recs: list[tuple[str, str]]) -> list[tup
         return recs
     if any(k == FNA for k, _t in recs):
         return recs
-    return [x for x in recs if x[0] == NOTE] + [(FNA, PET_LINE)]
+    return [x for x in recs if x[0] == NOTE] + [(FNA, PET_LINE if _rules4(values) else PET_LINE_OLD)]
 
 
 # ---------------------------------------------------------------- ATA 2015 (on screen only, never printed, no score)
@@ -1081,6 +1162,16 @@ def target_nodule(report: dict) -> dict | None:
 # EU17 R6: lymph node FNA "for cytological analysis and thyroglobulin or calcitonin washouts"; ETA13 R12: "FNA
 # cytology and FNA-Tg" (design ulazi.md 2.5)
 NODE_FNA = "(citologija i tireoglobulin iz ispirka igle)"
+# v0.126.0 (D10): EU17 R6 "thyroglobulin or calcitonin washouts"; ETA23 Table 1 "with thyroglobulin or calcitonin
+# washout dependent on phenotype" – calcitonin when the laboratory row is above the Administrator's range
+NODE_FNA_CTN = "(citologija i kalcitonin iz ispirka igle)"
+
+
+def node_fna(report: dict) -> str:
+    if report_rules4(report) and any(isinstance(r, dict) and r.get("id") == "ctn" and thyroid_lab.row_flag(r) == "high"
+                                     for r in report.get("lab") or []):
+        return NODE_FNA_CTN
+    return NODE_FNA
 
 
 def node_recs(report: dict) -> list[str]:
@@ -1090,10 +1181,11 @@ def node_recs(report: dict) -> list[str]:
     if not suspicious_nodes(report) or is_child(report):
         return []
     f = target_nodule(report)
+    wash = node_fna(report)
     if f is None:
-        return [f"Suspektan limfni čvor: punkcija limfnog čvora {NODE_FNA}."]
+        return [f"Suspektan limfni čvor: punkcija limfnog čvora {wash}."]
     cat = f"EU-TIRADS {eu_final(f)}" if uses(report, "eu") else f"TR{acr_final(f)}"
-    return [f"Suspektan limfni čvor: punkcija limfnog čvora {NODE_FNA} i najsuspektnijeg čvora "
+    return [f"Suspektan limfni čvor: punkcija limfnog čvora {wash} i najsuspektnijeg čvora "
             f"(čvor {f.get('n')}, {cat})."]
 
 
@@ -1118,6 +1210,11 @@ def default_rec(report: dict, n: int) -> list[str]:
             if kind != NOTE or "mikrokarcinom" in text:
                 lines.append(f"{sys_name}: {text}")
     return lines
+
+
+# v0.126.0 (D7), ACR17: "Anechoic: Applies to cystic or almost completely cystic nodules"; ACR Atlas "Mixed: … Base
+# all other lexicon nodule characteristics on the solid component" (a spongiform nodule is made of cystic spaces)
+ANECHOIC_OK = ("pure_cyst", "almost_cystic", "spongiform_entire", "spongiform_mostly")
 
 
 def missing(report: dict) -> list[tuple[str, str]]:
@@ -1155,6 +1252,10 @@ def missing(report: dict) -> list[tuple[str, str]]:
                 out.append((f"n{n}.{fld.key}", f"Čvor {n}: {fld.label.split(' (')[0].lower()}"))
         if "none" in (v.get("foci") or []) and len([x for x in v.get("foci") or [] if x]) > 1:
             out.append((f"n{n}.foci", f"Čvor {n}: „Bez” ehogenih fokusa ne ide uz druge fokuse"))
+        if v.get("echogenicity") == "anechoic" and _filled(v.get("composition")) \
+                and v.get("composition") not in ANECHOIC_OK:
+            out.append((f"n{n}.echogenicity", f"Čvor {n}: anehogen se bira samo kod cističnog ili skoro potpuno "
+                                               "cističnog čvora – za mešovit čvor oceniti solidni deo (ACR)"))
         if uses(report, "eu"):
             calc = eu_category(v)[0]
             fin = eu_final(f)

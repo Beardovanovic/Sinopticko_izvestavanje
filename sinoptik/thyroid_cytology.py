@@ -130,6 +130,10 @@ def management_note(report: dict, nodule: dict, result: dict | None) -> str:
         if T.eu_final(nodule or {}) == 5:
             return ("EU-TIRADS 5 i benigna citologija (Betezda II): ponoviti punkciju u roku od 3 meseca "
                     "(EU-TIRADS 2017; ETA 2023).")
+        if T.eu_final(nodule or {}) in (3, 4):
+            # v0.126.0 (D5), ETA23 Table 1 "EU-TIRADS 3 (>20 mm) and 4 (>15 mm): re-evaluate the nodule in 3-5 years";
+            # Fig. 2B "Repeat FNA if significant growth or new worrisome features"
+            return BENIGN_EU34
         return ""
     if cat == "iii":
         return "Betezda III: ponoviti punkciju (ETA 2023)."
@@ -155,6 +159,32 @@ def management_note(report: dict, nodule: dict, result: dict | None) -> str:
 
 
 TWO_BENIGN = "Dva benigna nalaza (Betezda II): ponovna punkcija nije potrebna (ETA 2023)."
+BENIGN_EU34 = ("Betezda II (EU-TIRADS 3 ili 4): kontrolni ultrazvuk za 3–5 godina; ponoviti punkciju kod značajnog "
+               "rasta ili novih suspektnih obeležja (ETA 2023).")
+# v0.126.0 (D4), ETA23 Table 1: Bethesda I "If still non-diagnostic, consider CNB" (EU-TIRADS 4/5 also "molecular
+# testing"), then "re-evaluate the nodule within 1 year or offer surgery" (EU 3) / "offer active surveillance or
+# surgery" (EU 4/5); Bethesda III "EU-TIRADS 3 (>10 mm), with repeat Bethesda III: re-evaluate the nodule within 1
+# year, consider molecular testing if available or offer surgery"; "EU-TIRADS 4 and 5 (>10 mm), with repeat Bethesda
+# III: offer surgery or active surveillance; molecular testing if available". ATA15 Rec 10B/C and 15B agree.
+SECOND_I = "Ponovo nedijagnostički uzorak (Betezda I): razmotriti biopsiju širokom iglom (CNB)"
+SECOND_I_EU3 = SECOND_I + ("; ako je nalaz i dalje nedijagnostički, ponovna procena čvora u roku od godinu dana ili "
+                           "ponuditi operaciju (ETA 2023).")
+SECOND_I_EU45 = SECOND_I + (" ili molekularno testiranje; ako je nalaz i dalje nedijagnostički, ponuditi aktivno "
+                            "praćenje ili operaciju (ETA 2023).")
+SECOND_III_EU3 = ("Ponovo Betezda III (EU-TIRADS 3): ponovna procena čvora u roku od godinu dana, molekularno "
+                  "testiranje ako je dostupno ili ponuditi operaciju (ETA 2023).")
+SECOND_III_EU45 = ("Ponovo Betezda III (EU-TIRADS 4 ili 5): ponuditi operaciju ili aktivno praćenje; molekularno "
+                   "testiranje ako je dostupno (ETA 2023).")
+
+
+def second_note(nodule: dict, cat: str) -> str:
+    """The line for a second Betezda I or III result of the same nodule ('' where ETA 2023 gives none)."""
+    eu = T.eu_final(nodule or {})
+    if cat == "i":
+        return SECOND_I_EU3 if eu == 3 else SECOND_I_EU45 if eu in (4, 5) else SECOND_I + " (ETA 2023)."
+    if cat == "iii":
+        return SECOND_III_EU3 if eu == 3 else SECOND_III_EU45 if eu in (4, 5) else ""
+    return ""
 
 
 def management_notes(report: dict, nodule: dict, results: list[dict]) -> list[str]:
@@ -165,8 +195,14 @@ def management_notes(report: dict, nodule: dict, results: list[dict]) -> list[st
     if not results or T.is_child(report):
         return []
     notes = [x for x in dict.fromkeys(management_note(report, nodule, r) for r in results) if x]
-    if sum(1 for r in results if (r or {}).get("category") == "ii") >= 2:
+    count = {c: sum(1 for r in results if (r or {}).get("category") == c) for c in ("i", "ii", "iii")}
+    if count["ii"] >= 2:
         notes = [x for x in notes if not x.startswith("EU-TIRADS 5 i benigna citologija")] + [TWO_BENIGN]
+    for cat in ("i", "iii"):
+        second = second_note(nodule, cat) if count[cat] >= 2 else ""
+        if second:                               # v0.126.0 (D4): the „repeat FNA” line gives way
+            first = management_note(report, nodule, {"category": cat, "roman": "I" if cat == "i" else "III"})
+            notes = [x for x in notes if x != first] + [second]
     return notes
 
 

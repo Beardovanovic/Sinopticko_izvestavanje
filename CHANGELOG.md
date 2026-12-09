@@ -8,6 +8,28 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.126.0 — Nuklearna medicina: druga provera prema smernicama (2026-12-09)
+
+Druga, nezavisna provera pravila za štitastu žlezdu prema smernicama (EU-TIRADS 2017, ETA 2023, ACR TI-RADS 2017,
+ATA 2015, Betezda 2023). Potpisani izveštaji se ne menjaju (pravila verzija 4).
+
+- **Rast čvora** se računa iz nezaokruženih zapremina: mali čvorovi su ranije pogrešno ocenjivani (npr.
+  5 × 5 × 5 → 6 × 6 × 6 mm, +73 %, nije bio „značajan rast”).
+- **Dokazan rast menja preporuku EU-TIRADS** za čvor koji do sada nije punktiran: EU-TIRADS 5 do 10 mm – indikovana
+  punkcija; EU-TIRADS 2–4 – „razmotriti punkciju”.
+- **Topao čvor** visoko suspektnog izgleda (EU-TIRADS 5 ili sumnja na ekstratireoidno širenje): „razmotriti
+  punkciju” (ETA 2023); ostali topli čvorovi kao ranije.
+- **Posle citologije (samo na ekranu)**: drugi nedijagnostički nalaz (Betezda I) i drugi nalaz Betezda III daju
+  sledeći korak prema kategoriji EU-TIRADS; Betezda II uz EU-TIRADS 3 ili 4 – kontrolni ultrazvuk za 3–5 godina.
+- **Suspektan limfni čvor**: najsuspektniji čvor naveden u preporuci za limfne čvorove više nema liniju praćenja,
+  već „Punkcija – videti preporuku za limfne čvorove”; kod povišenog kalcitonina ispirak igle je za kalcitonin.
+- **Anehogen** se bira samo kod cističnog ili spongiformnog čvora; **izrazito hipoehogen** mešovit, pretežno solidan
+  čvor je EU-TIRADS 4 (EU-TIRADS 2017: „samo solidan”).
+- **PET-CT**: linija navodi uslov ACR (očekivano normalno trajanje života).
+- **Deca**: dve nove linije za izbor – Betezda V ili VI (hirurško lečenje) i benigni solidan čvor veći od 40 mm.
+- **Citološki šabloni**: napomene („ⓘ Napomena B”) ne prikazuju rizik maligniteta dok je podešavanje
+  administratora „rizik maligniteta” isključeno (podrazumevano); uključeno – kao ranije.
+
 ## v0.125.0 — Nuklearna medicina: provera prema najnovijim smernicama ETA, ATA i ACR (2026-12-07)
 
 Provera svih pravila prema najnovijim izdanjima (decembar 2026): EU-TIRADS 2017 i ETA 2023 i dalje važe (nema
