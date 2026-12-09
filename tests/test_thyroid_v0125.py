@@ -163,7 +163,7 @@ def _lab(tsh=None, ctn=None):
 
 
 def test_low_tsh_hint_only_without_scintigraphy():
-    hint = "TSH ispod referentnog opsega: scintigrafija pre punkcije (ETA 2023; ATA 2015)."
+    hint = "TSH ispod referentnog opsega: ponoviti određivanje; scintigrafija pre punkcije (ETA 2023; ATA 2015)."  # v0.127.0
     assert T.lab_hints(_report(_nod(), lab=_lab(tsh="0,05"))) == [hint]
     assert T.lab_hints(_report(_nod(scintigraphy="not_done"), lab=_lab(tsh="<0,01"))) == [hint]
     assert T.lab_hints(_report(_nod(scintigraphy="hot"), lab=_lab(tsh="0,05"))) == []

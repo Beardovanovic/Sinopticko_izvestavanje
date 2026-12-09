@@ -49,7 +49,7 @@ def _texts(recs) -> list[str]:
 
 
 def test_rules_version_is_4():
-    assert T.RULES == 4 and T.blank()["rules"] == 4
+    assert T.RULES >= 4 and T.blank()["rules"] == T.RULES               # 5 since v0.127.0
     assert T._rules4({}) and not T._rules4({"_rules": 3})
     assert T.report_rules4({"status": "draft", "rules": 1}) and T.report_rules4({"status": "final", "rules": 4})
     assert not T.report_rules4({"status": "final", "rules": 3}) and not T.report_rules4({"status": "final"})
@@ -225,7 +225,7 @@ def test_a_report_signed_under_rules_3_keeps_its_category(tmp_path):
     r = _report(_nod(composition="mixed_solid", echogenicity="marked_hypo", size_mm=["8", "6", "7"]), nodes_clear=True)
     signed = store.finalize(store.save(r, DOC), DOC)
     data = json.loads(d.conn.execute("SELECT data FROM nm_reports WHERE id=?", (signed["id"],)).fetchone()[0])
-    assert data["rules"] == 4
+    assert data["rules"] == T.RULES >= 4
     data["rules"] = 3                                       # as v0.125.0 signed it
     d.conn.execute("UPDATE nm_reports SET data=? WHERE id=?", (json.dumps(data), signed["id"]))
     d.conn.commit()

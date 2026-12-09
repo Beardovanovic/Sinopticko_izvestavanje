@@ -8,6 +8,22 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.127.0 — Nuklearna medicina: trudnoća, ranija citologija, položaj čvora (2026-12-09)
+
+Treće čitanje smernica (ETA, ESMO, ASCO, ATA, uključujući ATA 2026 za trudnoću). Sva nova polja su neobavezna i ne
+sprečavaju potpisivanje; potpisani izveštaji se ne menjaju (pravila verzija 5).
+
+- **Trudnoća i dojenje** (1. Indikacija): štiklovi „Trudnoća” (uz izbor trimestra) i „Dojenje”; štampaju se jednim
+  redom samo kada su označeni. U trudnoći: napomena za nizak TSH kaže da je scintigrafija kontraindikovana i da važe
+  vrednosti za trimestar; preporuke posle citologije ne pominju molekularno testiranje (nije validirano u trudnoći);
+  kod Betezda V/VI operacija se može odložiti do posle porođaja; uz punkciju se navodi da se vreme punkcije dogovara
+  s pacijentkinjom. Dojenje: pravila prekida dojenja posle scintigrafije (ATA 2026).
+- **Ranija citologija (Betezda)** po čvoru, upisuje se ručno iz ranije dokumentacije i prenosi na sledeći pregled.
+  Kod Betezda IV, V ili VI i rasta čvora za 3 mm ili više: indikovano hirurško lečenje (ATA 2025; ESMO 2019).
+- **Položaj i žarišta** po čvoru („Uz traheju ili povratni nerv”, „Više žarišta”): posle Betezda V/VI aktivno
+  praćenje se tada ne nudi i navodi se zašto.
+- **Nizak TSH**: napomena dodaje „ponoviti određivanje”.
+
 ## v0.126.0 — Nuklearna medicina: druga provera prema smernicama (2026-12-09)
 
 Druga, nezavisna provera pravila za štitastu žlezdu prema smernicama (EU-TIRADS 2017, ETA 2023, ACR TI-RADS 2017,

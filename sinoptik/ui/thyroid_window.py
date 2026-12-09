@@ -981,6 +981,8 @@ class ReportForm(QWidget):
         self.paed.setVisible(bool(child))
         self.lab.set_hints(T.lab_hints(report))         # v0.125.0: TSH and calcitonin hints, on screen only
         a = report.get("answers") or {}
+        # v0.127.0 (coordinator 9 Dec 2026): the trimester only with „Trudnoća” ticked
+        self.rows["trimester"].setVisible(T.pregnant(report))
         for key in ("lobe_r_mm", "lobe_l_mm"):           # v0.124.0: lobe volume in ml and mm³
             vol = T.volume_text(a.get(key))
             _set_extra(self.rows[key], f"Zapremina: {vol}" if vol else "")

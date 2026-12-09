@@ -150,15 +150,42 @@ def management_note(report: dict, nodule: dict, result: dict | None) -> str:
         text = f"Betezda {roman}: preporučuje se operacija (ETA 2023)."
         v = (nodule or {}).get("values") or {}
         if small and T.eu_final(nodule or {}) in (3, 4, 5) and not T.suspicious_nodes(report) and not T.ete_of(v):
-            # ETA23 Fig. 2B note 7: "surveillance or minimally invasive treatment may be offered as alternative options
-            # in the absence of suspected lymph node involvement or extra-thyroidal extension"
-            text += (" Kod čvora 5–10 mm bez suspektnih limfnih čvorova i bez ekstratireoidnog širenja može se ponuditi "
-                     "i aktivno praćenje ili minimalno invazivno lečenje (ETA 2023).")
+            limits = T.as_list(v.get("surv_limits"))
+            if limits:
+                # v0.127.0 (N2): ATA 2025 "active surveillance of posteriorly located tumors may be inappropriate",
+                # not for tumours that "invade the recurrent laryngeal nerve, trachea, or esophagus"; ESMO 2019
+                # surveillance "for unifocal papillary microcarcinomas"
+                why = [w for k, w in (("trachea_nerve", "čvor je uz traheju ili povratni nerv"),
+                                      ("multifocal", "postoji više žarišta")) if k in limits]
+                text += f" Aktivno praćenje se ne nudi: {' i '.join(why)} (ATA 2025; ESMO 2019)."
+            else:
+                # ETA23 Fig. 2B note 7: "surveillance or minimally invasive treatment may be offered as alternative
+                # options in the absence of suspected lymph node involvement or extra-thyroidal extension"
+                text += (" Kod čvora 5–10 mm bez suspektnih limfnih čvorova i bez ekstratireoidnog širenja može se "
+                         "ponuditi i aktivno praćenje ili minimalno invazivno lečenje (ETA 2023).")
+        if T.pregnant(report):
+            text += " " + PREG_SURGERY
         return text
     return ""
 
 
 TWO_BENIGN = "Dva benigna nalaza (Betezda II): ponovna punkcija nije potrebna (ETA 2023)."
+# v0.127.0 (third reading N1c, N1d), ATA 2026 pregnancy guideline: "molecular marker tests of cytologically indeterminate
+# thyroid nodules have not been validated for use in pregnancy"; pregnant women with biopsy-suspicious nodules or DTC
+# "who do not have a high risk of thyroid cancer progression … may be counseled to delay thyroid surgery until the
+# postpartum period"
+PREG_SURGERY = ("U trudnoći se operacija može odložiti do posle porođaja ako nema visokog rizika napredovanja bolesti "
+                "(ATA 2026).")
+PREG_MOLECULAR = "Trudnoća: molekularni testovi neodređenih citoloških nalaza nisu validirani u trudnoći (ATA 2026)."
+MOLECULAR = ((", molekularno testiranje ako je dostupno ili ponuditi operaciju", " ili ponuditi operaciju"),
+             ("; molekularno testiranje ako je dostupno", ""),
+             (" ili molekularno testiranje;", ";"))
+
+
+def without_molecular(text: str) -> str:
+    for old, new in MOLECULAR:
+        text = text.replace(old, new)
+    return text
 BENIGN_EU34 = ("Betezda II (EU-TIRADS 3 ili 4): kontrolni ultrazvuk za 3–5 godina; ponoviti punkciju kod značajnog "
                "rasta ili novih suspektnih obeležja (ETA 2023).")
 # v0.126.0 (D4), ETA23 Table 1: Bethesda I "If still non-diagnostic, consider CNB" (EU-TIRADS 4/5 also "molecular
@@ -203,6 +230,10 @@ def management_notes(report: dict, nodule: dict, results: list[dict]) -> list[st
         if second:                               # v0.126.0 (D4): the „repeat FNA” line gives way
             first = management_note(report, nodule, {"category": cat, "roman": "I" if cat == "i" else "III"})
             notes = [x for x in notes if x != first] + [second]
+    if T.pregnant(report):                       # v0.127.0 (N1c): no molecular testing in pregnancy
+        bare = [without_molecular(x) for x in notes]
+        if bare != notes:
+            notes = bare + [PREG_MOLECULAR]
     return notes
 
 

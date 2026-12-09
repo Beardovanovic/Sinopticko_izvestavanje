@@ -199,6 +199,15 @@ NODULE_OTHER = (
     TField("prev_eu", "Prethodna kategorija EU-TIRADS", "num"),
     TField("prev_acr", "Prethodni nivo ACR TI-RADS (TR)", "num",
            "ACR TI-RADS: ako je nivo sada viši, sledeći ultrazvuk za godinu dana."),
+    # v0.127.0 (third reading N3, coordinator 9 Dec 2026): filled by hand from the old hospital system, copied to the
+    # next examination; Betezda IV-VI with growth of 3 mm or more -> surgery (ATA 2025 Rec 14, ESMO 2019)
+    TField("prior_bethesda", "Ranija citologija, Betezda (iz ranije dokumentacije)", "radio", _o(
+        ("none", "Nije rađena"), ("i", "I (nedijagnostički)"), ("ii", "II (benigno)"), ("iii", "III (AUS)"),
+        ("iv", "IV (folikularna neoplazma)"), ("v", "V (suspektno na malignitet)"), ("vi", "VI (maligno)")),
+           "Po potrebi, iz starog informacionog sistema; prenosi se na sledeći pregled."),
+    # v0.127.0 (N2): either tick takes away the active-surveillance option after Betezda V/VI (ATA 2025, ESMO 2019)
+    TField("surv_limits", "Položaj i žarišta (za aktivno praćenje)", "check", _o(
+        ("trachea_nerve", "Uz traheju ili povratni nerv"), ("multifocal", "Više žarišta"))),
 )
 NODULE_FIELDS = NODULE_PLACE + SCORED + NODULE_OTHER
 
@@ -235,6 +244,11 @@ INDICATION = (
         ("family", "Karcinom štitaste žlezde u porodici"), ("irradiation", "Zračenje vrata u detinjstvu"),
         ("surgery", "Ranija operacija štitaste žlezde ili vrata"), ("prior_fna", "Raniji nalaz punkcije"),
         ("syndrome", "Sindrom predispozicije (npr. PTEN, DICER1, FAP, Karni kompleks)"))),
+    # v0.127.0 (third reading N1, ATA 2026 pregnancy guideline; coordinator 9 Dec 2026: always shown, optional, the
+    # trimester only with „Trudnoća”; printed as one line only when ticked)
+    TField("pregnancy", "Trudnoća i dojenje (po potrebi)", "check", _o(
+        ("pregnant", "Trudnoća"), ("breastfeeding", "Dojenje"))),
+    TField("trimester", "Trimestar trudnoće", "radio", _o(("1", "I"), ("2", "II"), ("3", "III"))),
     TField("clinical", "Klinički podaci", "text"),
 )
 COMPARISON = (
@@ -322,7 +336,10 @@ def group(cat: int | None) -> str:
 # highly suspicious may be punctured (D3), marked hypoechogenicity is high risk only in a solid nodule (D8), the PET
 # line names the ACR condition (D9), the target nodule of the lymph node line (D6) and the calcitonin washout (D10).
 # A report signed under rules 3 is marked "_rules": 3 and keeps all of it as signed.
-RULES = 4
+# v0.127.0 (the third reading, tirads-treca-provera.md N1-N5, coordinator 9 Dec 2026): rules 5 – an earlier Betezda IV-VI
+# result entered by hand and growth of 3 mm or more give the surgery line (N3), and in pregnancy the FNA lines add that
+# the timing is agreed with the patient (N1). A report signed under rules 4 is marked "_rules": 4.
+RULES = 5
 
 
 def _rules(v: dict | None) -> int:
@@ -339,6 +356,15 @@ def _rules3(v: dict | None) -> bool:
 
 def _rules4(v: dict | None) -> bool:
     return _rules(v) >= 4
+
+
+def _rules5(v: dict | None) -> bool:
+    return _rules(v) >= 5
+
+
+def report_rules5(report: dict) -> bool:
+    r = report or {}
+    return r.get("status") != "final" or int(r.get("rules") or 1) >= 5
 
 
 def report_rules4(report: dict) -> bool:
@@ -463,6 +489,22 @@ def growth(prev, now, exact: bool = True) -> bool | None:
         return True
     vp, vn = (volume_mm3(prev), volume_mm3(now)) if exact else (volume_ml(prev), volume_ml(now))
     return bool(vp and vn is not None and vn >= vp * 1.5)
+
+
+def growth3(prev, now) -> bool:
+    """ATA 2025 Rec 14 "growth of the primary tumor by ≥3 mm"; ESMO 2019 "significant tumour growth (≥3 mm)": any
+    diameter at least 3 mm larger than at the previous examination."""
+    return any(a is not None and b is not None and b - a >= 3 for a, b in zip(dims(prev), dims(now)))
+
+
+KNOWN_NEOPLASM = ("iv", "v", "vi")
+ROMAN = {"i": "I", "ii": "II", "iii": "III", "iv": "IV", "v": "V", "vi": "VI"}
+
+
+def known_neoplasm(values: dict) -> bool:
+    """An earlier Betezda IV, V or VI result entered by hand (rules 5)."""
+    v = values or {}
+    return _rules5(v) and v.get("prior_bethesda") in KNOWN_NEOPLASM
 
 
 # ------------------------------------------------------------------------------------------------ ACR TI-RADS
@@ -686,6 +728,7 @@ def suspicious_nodes(report: dict) -> list[dict]:
 
 # ------------------------------------------------------------------------------------------------ recommendations
 FNA, FOLLOW, NONE, NOTE = "fna", "follow", "none", "note"
+SURGERY = "surgery"                  # v0.127.0 (N3): the line for a known Betezda IV-VI nodule that grew ≥ 3 mm
 
 
 def _mm(x: float) -> str:
@@ -702,7 +745,8 @@ def recommend_eu(values: dict, cat: int | None, nodes_suspicious: bool = False) 
     if cat is None:
         return out
     new = _rules4(v)
-    grown = new and growth(v.get("prev_size_mm"), v.get("size_mm")) is True
+    # the D2 growth lines are for a nodule not punctured so far: not with a known Betezda IV-VI (that one: SURGERY)
+    grown = new and growth(v.get("prev_size_mm"), v.get("size_mm")) is True and not known_neoplasm(v)
     if v.get("scintigraphy") == "hot":
         if new and (cat == 5 or ete_of(v)):
             # v0.126.0 (D3), ETA23: "Unless highly suspicious for malignancy, hyperfunctioning thyroid nodules should
@@ -937,7 +981,7 @@ def nodules_from(previous: dict, exam_date: str | None = None) -> list[dict]:
     for f in previous.get("nodules") or []:
         v = f.get("values") or {}
         nf = new_nodule(f.get("n") or len(out) + 1)
-        nf["values"] = {k: v[k] for k in ("lobe", "third", "position") if k in v}
+        nf["values"] = {k: v[k] for k in ("lobe", "third", "position", "prior_bethesda") if k in v}
         if _filled(v.get("size_mm")):
             nf["values"]["prev_size_mm"] = list(v["size_mm"])
             nf["values"]["prev_date"] = date_label(previous.get("exam_date"))
@@ -996,7 +1040,70 @@ def evaluate(report: dict) -> dict:
     out["eu_max"], out["acr_max"], out["child"] = eu_max, acr_max, child
     out["node_rec"] = node_recs(report)
     _node_target(report, out)
+    _known_neoplasm_growth(report, out)
+    _pregnancy_fna(report, out)
     return out
+
+
+def surgery_line(values: dict) -> str:
+    roman = ROMAN.get((values or {}).get("prior_bethesda"), "")
+    return (f"Raniji citološki nalaz Betezda {roman} i rast čvora za 3 mm ili više: indikovano hirurško lečenje "
+            "(ATA 2025; ESMO 2019).")
+
+
+def _known_neoplasm_growth(report: dict, out: dict) -> None:
+    """v0.127.0 (N3): a nodule with an earlier Betezda IV, V or VI result (entered by hand) that grew by 3 mm or more in
+    any diameter: ATA 2025 Rec 14 "surgical resection is indicated if there is evidence of … growth of the primary
+    tumor by ≥3 mm"; ESMO 2019 "significant tumour growth (≥3 mm)". The surgery line replaces the FNA and follow-up
+    lines of both systems (notes stay)."""
+    if out.get("child"):
+        return
+    for f in report.get("nodules") or []:
+        v, ev = f.get("values") or {}, out.get(f.get("n"))
+        if not ev or not known_neoplasm(v) or not growth3(v.get("prev_size_mm"), v.get("size_mm")):
+            continue
+        for key in ("rec_eu", "rec_acr"):
+            if ev.get(key):
+                ev[key] = [x for x in ev[key] if x[0] == NOTE] + [(SURGERY, surgery_line(v))]
+        ev["fna_differs"] = fna_differs(ev.get("rec_eu") or [], ev.get("rec_acr") or [])
+
+
+def pregnant(report: dict) -> bool:
+    return "pregnant" in as_list(((report or {}).get("answers") or {}).get("pregnancy"))
+
+
+def breastfeeding(report: dict) -> bool:
+    return "breastfeeding" in as_list(((report or {}).get("answers") or {}).get("pregnancy"))
+
+
+PREG_FNA = "U trudnoći vreme punkcije (tokom trudnoće ili posle porođaja) dogovoriti s pacijentkinjom (ATA 2026)."
+
+
+def _pregnancy_fna(report: dict, out: dict) -> None:
+    """v0.127.0 (N1e), ATA 2026: "If the patient is pregnant when a nodule is identified, FNA biopsy may be performed
+    after shared decision-making"; "patient preference for the timing of FNA biopsy (i.e., during pregnancy or
+    postpartum) … should be taken into account". Every FNA line adds the sentence; the scoring is unchanged ("the
+    sonographic risk of malignancy … is not different between pregnant and nonpregnant individuals")."""
+    if out.get("child") or not pregnant(report) or not report_rules5(report):
+        return
+    for f in report.get("nodules") or []:
+        ev = out.get(f.get("n"))
+        for key in ("rec_eu", "rec_acr"):
+            if ev and ev.get(key):
+                ev[key] = [(k, f"{t} {PREG_FNA}" if k == FNA else t) for k, t in ev[key]]
+
+
+def pregnancy_text(answers: dict) -> str:
+    """„Trudnoća, II trimestar; dojenje.” – the one printed line, '' when nothing is ticked."""
+    a = answers or {}
+    ticks = as_list(a.get("pregnancy"))
+    parts = []
+    if "pregnant" in ticks:
+        tri = {"1": "I", "2": "II", "3": "III"}.get(str(a.get("trimester") or ""))
+        parts.append("Trudnoća" + (f", {tri} trimestar" if tri else ""))
+    if "breastfeeding" in ticks:
+        parts.append("dojenje" if parts else "Dojenje")
+    return "; ".join(parts) + "." if parts else ""
 
 
 NODE_TARGET_EU = "Punkcija – videti preporuku za limfne čvorove (EU-TIRADS 2017; ETA 2023)."
@@ -1130,7 +1237,21 @@ def lab_hints(report: dict) -> list[str]:
     nodules = report.get("nodules") or []
     scinti = any((f.get("values") or {}).get("scintigraphy") in ("hot", "cold", "indeterminate") for f in nodules)
     if flags.get("tsh") == "low" and nodules and not scinti:
-        out.append("TSH ispod referentnog opsega: scintigrafija pre punkcije (ETA 2023; ATA 2015).")
+        if pregnant(report):
+            # v0.127.0 (N1a, N1b), ATA 2026: "Thyroid scintigraphy is contraindicated during pregnancy"; "A lab and
+            # trimester-specific reference interval for TSH and FT4 is suggested"
+            out.append("TSH ispod referentnog opsega: ponoviti određivanje; u trudnoći važe referentne vrednosti za "
+                       "trimestar (u prvom trimestru TSH je normalno niži). Scintigrafija je kontraindikovana u "
+                       "trudnoći (ATA 2026).")
+        else:
+            # v0.127.0 (N5): one value – repeat it (ETA 2026: assay interference)
+            line = "TSH ispod referentnog opsega: ponoviti određivanje; scintigrafija pre punkcije (ETA 2023; ATA 2015)."
+            if breastfeeding(report):
+                # ATA 2026: "breastmilk should be pumped and discarded for 3-4 days after administering I-123 and 36
+                # hours after administering Tc-99m"
+                line += (" Dojenje: posle scintigrafije mleko izdajati i bacati 3–4 dana (I-123), odnosno 36 sati "
+                         "(Tc-99m) (ATA 2026).")
+            out.append(line)
     if flags.get("ctn") == "high":
         out.append("Povišen kalcitonin: niska kategorija TIRADS ne isključuje medularni karcinom; povišenu vrednost "
                    "potvrditi ponovljenim merenjem i isključiti netireoidne uzroke (ETA 2026).")
@@ -1547,9 +1668,11 @@ def report_text(report: dict, names: dict | None = None) -> str:
              f"Lekar: {names.get(who, who) or '—'}", ""]
     if is_child(report):
         lines += [PAED_NOTE, ""]
-    ind = _pairs(INDICATION, a, c, skip=("age_years",), bare=("indication",))
+    ind = _pairs(INDICATION, a, c, skip=("age_years", "pregnancy", "trimester"), bare=("indication",))
     if ind:
         lines.append("Indikacija: " + "; ".join(ind) + ".")
+    if pregnancy_text(a):
+        lines.append(_with_comment(pregnancy_text(a)[:-1], c.get("pregnancy") or c.get("trimester")) + ".")
     cmp = _pairs(COMPARISON, a, c, bare=("cmp",))
     if cmp:
         lines.append("Poređenje: " + "; ".join(cmp) + ".")
