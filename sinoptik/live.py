@@ -78,6 +78,8 @@ _TRIGGERS = (
     ("board_notices", BOARD, ("INSERT", "UPDATE", "DELETE")),         # „Oglasna tabla” (board.py)
     ("board_reads", BOARD, ("INSERT", "UPDATE", "DELETE")),
     ("positivity_settings", CASES, ("INSERT", "UPDATE", "DELETE")),   # „Stope pozitivnosti” (positivity.py)
+    ("konz_boards", CASES, ("INSERT", "UPDATE", "DELETE")),           # Konzilijum (konzilijum.py)
+    ("konz_entries", CASES, ("INSERT", "UPDATE", "DELETE")),
     ("second_looks", CASES, ("INSERT", "UPDATE", "DELETE")),          # Drugo mišljenje (second_look.py)
 )
 # a running PC's first row (no role yet) is no change for the others
