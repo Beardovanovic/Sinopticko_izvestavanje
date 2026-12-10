@@ -589,6 +589,12 @@ class ImagingWindow(QMainWindow):
         pbtn.setPopupMode(QToolButton.InstantPopup)
         self.a_print = tb.addWidget(pbtn)
         self.a_copy = act("Kopiraj izveštaj", self.copy_report, "Ctrl+Shift+C")
+        # LI-RADS CT/MR jetre (plan step 4, 10 Dec 2026): its own window, radiologist and Administrator only
+        from ..auth import ui_visible
+        tb.addSeparator()
+        self.a_lirads = act("LI-RADS…", self.open_lirads,
+                            tip="LI-RADS izveštaj CT ili MR pregleda jetre (LI-RADS CT/MR v2018) u posebnom prozoru")
+        self.a_lirads.setVisible(ui_visible(self.user, "lirads"))
         spacer = QWidget()
         spacer.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
         tb.addWidget(spacer)
@@ -1346,6 +1352,11 @@ class ImagingWindow(QMainWindow):
         QGuiApplication.clipboard().setText(self.text.toPlainText())
         self.statusBar().showMessage("Izveštaj je kopiran u clipboard.", 4000)
 
+    def open_lirads(self):
+        """„LI-RADS…”: the LI-RADS CT/MR window (sinoptik/ui/lirads_window.py), one per imaging window."""
+        from . import lirads_window
+        return lirads_window.open_window(self.db, self.user, self)
+
     # ---------------------------------------------------------------- who works here
     def change_password(self):
         if self.user is not None and ChangePasswordDialog(self.db.users, self.user, self).exec():
@@ -1389,6 +1400,18 @@ class ImagingWindow(QMainWindow):
 
     def closeEvent(self, e):
         watcher = getattr(self, "_update_watcher", None)
+        lw = getattr(self, "_lirads_window", None)            # the LI-RADS window closes with this one
+        try:
+            if lw is not None and lw.isVisible():
+                if (watcher is not None and watcher.restarting) or self._locked:
+                    if lw.dirty:
+                        lw.save(quiet=True)
+                    lw.dirty = False
+                if not lw.close():
+                    e.ignore()
+                    return
+        except RuntimeError:                                  # already deleted
+            pass
         if self.dirty and self.report.get("status") != "final":
             if watcher is not None and watcher.restarting or self._locked:
                 self.save(quiet=True)       # the forced update: no questions, the draft goes to the database

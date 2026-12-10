@@ -101,6 +101,7 @@ ROLE_OPTIONS[PATHOLOGIST] = ROLE_OPTIONS[PATHOLOGIST] | {"konzilijum", "konz_edi
 # Drugo mišljenje (second_look.py): where pathologists report
 ROLE_OPTIONS[PATHOLOGIST] = ROLE_OPTIONS[PATHOLOGIST] | {"second_look"}
 ROLE_OPTIONS[PATHOLOGIST] = ROLE_OPTIONS[PATHOLOGIST] | {"research_export"}   # „Izvoz za istraživanje…” (research.py)
+ROLE_OPTIONS[IMAGING] = ROLE_OPTIONS[IMAGING] | {"lirads"}     # „LI-RADS…” in the imaging centre window (lirads.py)
 
 # „Arhiva kalupa i pločica” (archive.py): the laboratory files and issues, the pathologists look things up
 for _role in (PATHOLOGIST, MAKROSKOP, LAB):

@@ -84,7 +84,8 @@ LABELS = {
     "emb": "provera organa", "archive_places": "arhiva kalupa i pločica", "archive_items": "arhiva kalupa i pločica",
     "archive_loans": "arhiva kalupa i pločica", "archive_loan_items": "arhiva kalupa i pločica",
     "archive_log": "arhiva kalupa i pločica", "konz_boards": "konzilijumi", "konz_entries": "konzilijumi",
-    "second_looks": "druga mišljenja", "second_look_rules": "druga mišljenja", "second_look_passes": "druga mišljenja"}
+    "second_looks": "druga mišljenja", "second_look_rules": "druga mišljenja", "second_look_passes": "druga mišljenja",
+    "lirads_reports": "nalazi LI-RADS", "lirads_log": "nalazi LI-RADS"}
 
 
 class MergeError(Exception):

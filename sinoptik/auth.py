@@ -136,6 +136,12 @@ PERMISSIONS = {
     "second_look": {"admin", "pathologist"},   # „Drugo mišljenje” (second_look.py): asks, is asked, answers
     # „Izvoz za istraživanje…” (research.py): the Administrator always, a pathologist only when the Administrator named him
     "research_export": {"admin", "pathologist"},
+    # LI-RADS CT/MR jetre (lirads.py, plan step 4, 10 Dec 2026): the radiologist specialist and the Administrator write,
+    # sign and print; residents have no access (Bojan: "Specialists only, no residents"). Pathologists read the signed
+    # reports in „Radiologija” with imaging_view, as BI-RADS (coordinator 10 Dec 2026).
+    "lirads": {"admin", "radiologist"},
+    "lirads_reopen": {"admin"},                # changes a signed LI-RADS report at any time
+    "lirads_reopen_own": {"radiologist"},      # own signature, up to lirads.REOPEN_DAYS days
 }
 PRINT_REFUSED = "Lekar na specijalizaciji ne štampa. Štampa patolog (ili tehničar, administrator)."
 # What each level sees (v0.45): an option of the windows -> the permissions of which any one lets the user use it.
@@ -228,6 +234,7 @@ UI_OPTIONS = {
     "second_look": ("second_look",),          # „Drugo mišljenje ▾”, the strip on the case (second_look.py)
     "second_look_admin": ("manage",),         # Podešavanja → „Druga mišljenja…”, the rules (Administrator)
     "research_export": ("research_export",),  # Izvoz ▾ → „Izvoz za istraživanje…” (named pathologists, research.py)
+    "lirads": ("lirads",),                    # „LI-RADS…” in the imaging centre window (lirads.py)
 }
 
 
