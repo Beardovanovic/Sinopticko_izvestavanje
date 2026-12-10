@@ -78,6 +78,10 @@ _TRIGGERS = (
     ("board_notices", BOARD, ("INSERT", "UPDATE", "DELETE")),         # „Oglasna tabla” (board.py)
     ("board_reads", BOARD, ("INSERT", "UPDATE", "DELETE")),
     ("positivity_settings", CASES, ("INSERT", "UPDATE", "DELETE")),   # „Stope pozitivnosti” (positivity.py)
+    ("archive_places", LAB, ("INSERT", "UPDATE", "DELETE")),          # „Arhiva kalupa i pločica” (archive.py)
+    ("archive_items", LAB, ("INSERT", "UPDATE", "DELETE")),
+    ("archive_loans", LAB, ("INSERT", "UPDATE", "DELETE")),
+    ("archive_loan_items", LAB, ("INSERT", "UPDATE", "DELETE")),
 )
 # a running PC's first row (no role yet) is no change for the others
 _WHEN = {("workplaces", "INSERT"): "NEW.role IS NOT NULL"}

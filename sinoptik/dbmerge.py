@@ -81,7 +81,9 @@ LABELS = {
     "rfzo_codes": "RFZO šifre", "rfzo_workplaces": "RFZO radna mesta", "rfzo_workplace_codes": "RFZO radna mesta",
     "rfzo_map": "RFZO šifre", "positivity_settings": "stope pozitivnosti", "ab_panels": "paneli antitela",
     "wording_terms": "predlozi formulacija", "slide_fragments": "broj fragmenata", "ocr3_queue": "čitanje nalepnica",
-    "emb": "provera organa"}
+    "emb": "provera organa", "archive_places": "arhiva kalupa i pločica", "archive_items": "arhiva kalupa i pločica",
+    "archive_loans": "arhiva kalupa i pločica", "archive_loan_items": "arhiva kalupa i pločica",
+    "archive_log": "arhiva kalupa i pločica"}
 
 
 class MergeError(Exception):

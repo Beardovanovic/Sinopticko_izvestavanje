@@ -745,7 +745,8 @@ def test_window_of_the_administrator(lab, windows, ui, monkeypatch):
                               "Biopsije iz Centra za imidžing…",          # the imaging centre's biopsies
                               "RFZO usluge…",                             # RFZO 4a: the code sheet
                               "Verifikacija lotova…",                     # L2: confirms new antibody lots
-                              "Neusaglašenosti…"]                         # L5: the laboratory's process errors
+                              "Neusaglašenosti…",                         # L5: the laboratory's process errors
+                              "Arhiva kalupa i pločica…"]                 # where blocks and slides are kept
     w.show_lab_registry()
     w.show_lab_printers()
     assert opened == ["registry", "printers"]

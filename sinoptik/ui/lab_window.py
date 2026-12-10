@@ -1832,6 +1832,8 @@ class LabWindow(QMainWindow):
         chem_ui.install(self, tb)
         from . import temp_log as temp_ui               # L4: „Temperature…” and its badge (ui/temp_log.py)
         temp_ui.install(self, tb)
+        from . import archive as archive_ui           # „Arhiva kalupa i pločica…” and its overdue counter
+        archive_ui.install_board(self, tb)
         self.a_refresh = act("Osveži", lambda: self.reload(force=True), "F5")
         from . import scan_open as scan_open_ui      # P9: a scanned label marks its cards (Ctrl+K)
         scan_open_ui.install(self, "lab")
@@ -1949,6 +1951,8 @@ class LabWindow(QMainWindow):
         self.a_nm.setVisible(self.a_cyto.isVisible())        # NM-3: only the cytology bench receives NM smears
         from . import chemicals as chem_ui            # L13: whoever works here reads the chemicals register
         chem_ui.update_board(self)
+        from . import archive as archive_ui           # „Arhiva kalupa i pločica…”: files, issues, returns
+        archive_ui.update_board(self)
         if user is not None:
             self.user_btn.setText(f"{user.display} · {user.level_label} ▾")
         self.a_gross.setVisible(self.standalone and user is not None and ui_visible(user, "lab_grossing"))

@@ -97,6 +97,10 @@ for _role, _more in ((GROSSING, {"nonconformance"}), (MAKROSKOP, {"nonconformanc
                      (LAB, {"nonconformance"}), (EXTERNAL, {"nonconformance"})):
     ROLE_OPTIONS[_role] = ROLE_OPTIONS[_role] | _more
 
+# „Arhiva kalupa i pločica” (archive.py): the laboratory files and issues, the pathologists look things up
+for _role in (PATHOLOGIST, MAKROSKOP, LAB):
+    ROLE_OPTIONS[_role] = ROLE_OPTIONS[_role] | {"archive"}
+
 # Which levels have any work on a PC of the role (sign-in refuses the others, with the reason)
 _WORKS_HERE = {
     GROSSING: {"pathologist", "resident", "technician"},
