@@ -8,6 +8,15 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.136.0 — Registar izvora uputnica: priprema za O-RADS i LI-RADS (2026-12-11)
+
+- **Bez vidljive promene za korisnika.** Veza uputnice centra i patološkog slučaja do sada je poznavala samo dva
+  izvora po imenu (Centar za imidžing dijagnostiku i Nuklearna medicina), na šest mesta u programu. Sada je to jedan
+  spisak izvora (`sinoptik/order_sources.py`): tabela uputnica, dnevnik, dozvoljeni protokoli, kartica za ručno
+  povezivanje, početak „Novi slučaj po uputnici”, oznaka Hitno, nazivi za uvoz lokalne baze, citološki sto i vremena
+  fiksacije. Novi izvori uputnica (O-RADS, LI-RADS) dodaju se jednim unosom, bez menjanja provere pri čuvanju slučaja.
+- Imidžing centar i Nuklearna medicina rade potpuno isto kao pre. Bez promene šeme baze.
+
 ## v0.135.0 — Praćenje uzoraka: skeniranje po mestima rada, pregled slučaja, „Nije viđeno” (2026-12-10)
 
 - **Mesta rada** (administrator, kartica „Mesta rada”): poređan spisak, na početku Prijem, Makroskopija, Kalupljenje,
