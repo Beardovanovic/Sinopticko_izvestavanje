@@ -401,6 +401,8 @@ class CaseDB:
         positivity.create(self.conn)
         from . import fixation                       # P6: fixation times of breast specimens (no schema bump)
         fixation.create(self.conn)
+        from . import archive                        # „Arhiva kalupa i pločica” (no schema bump)
+        archive.create(self.conn)
         from . import konzilijum                     # Konzilijum: boards, cases per meeting, conclusions (no bump)
         konzilijum.create(self.conn)
         from . import second_look                    # Drugo mišljenje: requests, rules, passes (no schema bump)

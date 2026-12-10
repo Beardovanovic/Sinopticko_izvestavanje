@@ -165,6 +165,8 @@ class MainWindow(QMainWindow):
         self._load_sources()                          # v0.66: the photo and slide folders of the department
         self._build_toolbar()
         self._build_ui()
+        from . import archive as archive_ui            # the case list's right-click „Kalupi i pločice u arhivi…”
+        archive_ui.install_case_menu(self)
         self.refresh_case_list()
         self.apply_role()
         self.new_case(ask=False)
@@ -382,6 +384,8 @@ class MainWindow(QMainWindow):
             "rfzo_sheet": [self.a_rfzo], "rfzo_admin": [self.a_rfzo_admin],                 # RFZO 4a
         }
         nc_ui.install_main(self)                       # L5: Neusaglašenosti (Laboratorija ▾, grossing window)
+        from . import archive as archive_ui            # Laboratorija ▾ → „Arhiva kalupa i pločica…” (look up)
+        archive_ui.install_main(self)
         konz_ui.install(self)                          # Konzilijum ▾ and Podešavanja → Konzilijumi…
         sl_ui.install(self)                            # Drugo mišljenje ▾ and Podešavanja → Druga mišljenja…
 

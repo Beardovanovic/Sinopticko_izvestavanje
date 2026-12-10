@@ -101,6 +101,10 @@ ROLE_OPTIONS[PATHOLOGIST] = ROLE_OPTIONS[PATHOLOGIST] | {"konzilijum", "konz_edi
 # Drugo mišljenje (second_look.py): where pathologists report
 ROLE_OPTIONS[PATHOLOGIST] = ROLE_OPTIONS[PATHOLOGIST] | {"second_look"}
 
+# „Arhiva kalupa i pločica” (archive.py): the laboratory files and issues, the pathologists look things up
+for _role in (PATHOLOGIST, MAKROSKOP, LAB):
+    ROLE_OPTIONS[_role] = ROLE_OPTIONS[_role] | {"archive"}
+
 # Which levels have any work on a PC of the role (sign-in refuses the others, with the reason)
 _WORKS_HERE = {
     GROSSING: {"pathologist", "resident", "technician"},

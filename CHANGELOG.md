@@ -8,6 +8,41 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.130.0 — Drugo mišljenje: kolega patolog pregleda slučaj, obavezno drugo čitanje (2026-12-10)
+
+- **Traži drugo mišljenje…** („Drugo mišljenje ▾”): na sačuvanom, nepotpisanom slučaju patolog kome je slučaj dodeljen
+  (ili administrator) bira kolegu sa nivoom patologa, vrstu („Konsultacija” ili „Obavezno drugo čitanje”) i, po želji,
+  pitanje. Zahtev koji još nije odgovoren može da se povuče.
+- **Za drugo mišljenje (N)…**: kolega na traci alata vidi broj zahteva koji čekaju odgovor (osvežava se odmah). Slučaj
+  otvara samo za čitanje u prozoru „Pregled slučaja”: sačuvani tekst izveštaja, makroskopske fotografije i skenirani
+  preparati (SlideViewer). Odgovor: „Saglasan”, „Delimično saglasan” ili „Nisam saglasan”, uz komentar (obavezan ako
+  nije potpuno saglasan).
+- Na slučaju traka sa zahtevima i odgovorima; posle odgovora „Završna napomena…” (kako je razmimoilaženje razrešeno).
+- **Obavezno drugo čitanje** (administrator): pravila po grupi protokola ili po protokolu, po želji i po vrednosti
+  jednog polja; lista je prazna dok je administrator ne popuni. Kada pravilo važi, a odgovor na „Obavezno drugo
+  čitanje” nije zabeležen, potpis traži upisan razlog (čuva se); podešavanjem potpis može i da se ne dozvoli.
+- Na izveštaju se ništa ne štampa, osim ako administrator uključi red „Slučaj je pregledao i drugi patolog” sa imenom
+  kolege; potpisani izveštaji se nikada ne menjaju.
+- Podešavanja → **„Druga mišljenja…”**: svi zahtevi u periodu (vrsta, oba lekara, saglasnost, završna napomena), izvoz
+  u Excel. Lekar na specijalizaciji ne traži i ne daje drugo mišljenje. Bez imena pacijenata, bez promene šeme baze.
+
+## v0.129.0 — Arhiva kalupa i pločica: mesta čuvanja, arhiviranje, izdavanje i povraćaj (2026-12-10)
+
+- **Mesta čuvanja** (administrator, kartica „Mesta čuvanja”): stablo prostorija, ormara, fioka i kutija. Mesto u kome
+  je nešto arhivirano ne može da se ukine.
+- **Arhiviranje** (laborant, administrator): izbor mesta, pa skeniranje nalepnica kalupa i pločica jedno za drugim, ili
+  ručni unos PH broja i oznake. Premeštanje na drugo mesto se beleži; izdat materijal ne može da se arhivira dok se ne
+  vrati.
+- **Pretraga**: po PH broju ili skeniranjem nalepnice – svaki kalup i pločica slučaja sa mestom i stanjem („U arhivi”,
+  „Izdato”, „Izdato – rok je prošao”, „Ne vraća se”, „Nije u arhivi”) i istorijom.
+- **Izdavanje**: primalac, razlog (drugo mišljenje, zahtev pacijenta, istraživanje, molekularna analiza, sudski
+  postupak, ostalo), datum i rok vraćanja; „Revers” za štampu ili PDF (samo PH brojevi, mesta za potpis). Kartica
+  „Izdato”: povraćaj skeniranjem ili izborom, „Ne vraća se” uz napomenu. Na tabli laboratorije broj izdatog materijala
+  kome je prošao rok.
+- Patolog i lekar na specijalizaciji samo gledaju: desni klik na slučaj → „Kalupi i pločice u arhivi…”. Sve promene
+  upisuju se u dnevnik arhive i u istoriju slučaja; ostali računari ih vide odmah. Bez imena pacijenata, bez promene
+  šeme baze.
+
 ## v0.128.0 — Konzilijum: lista za konzilijum i zaključak konzilijuma (2026-12-10)
 
 - **Konzilijumi** (Podešavanja → „Konzilijumi…”, administrator): nazivi konzilijuma odeljenja (npr. dojka,
