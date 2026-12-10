@@ -84,3 +84,26 @@ def rows(conn, case_id: int) -> list[dict]:
         out.append({"id": r["id"], "at": r["at"], "action": r["action"], "user": r["user"], "reason": r["reason"],
                     "snapshot": text, "readable": ok})
     return out
+
+
+def rows_of_cases(conn, case_ids, actions=None, chunk: int = 400) -> dict[int, list[dict]]:
+    """rows() for many cases at once (the resident's logbook, logbook.py): {case_id: [row, …]} oldest first, the same
+    keys as rows(); actions: only the rows with one of these actions (None: every row). Cases without rows are left
+    out. Read in chunks of `chunk` case ids."""
+    ids = list(case_ids)
+    acts = list(actions) if actions is not None else None
+    out: dict[int, list[dict]] = {}
+    for i in range(0, len(ids), chunk):
+        part = ids[i:i + chunk]
+        sql = (f"SELECT id, case_id, at, action, user, reason, snapshot FROM audit"
+               f" WHERE case_id IN ({','.join('?' * len(part))})")
+        args = list(part)
+        if acts is not None:
+            sql += f" AND action IN ({','.join('?' * len(acts))})"
+            args += acts
+        for r in conn.execute(sql + " ORDER BY case_id, id", args):
+            text, ok = read(r["snapshot"], row_id=r["id"], case_id=r["case_id"])
+            out.setdefault(r["case_id"], []).append({"id": r["id"], "at": r["at"], "action": r["action"],
+                                                     "user": r["user"], "reason": r["reason"], "snapshot": text,
+                                                     "readable": ok})
+    return out
