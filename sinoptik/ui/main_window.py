@@ -37,6 +37,7 @@ from .. import lab as lab_register
 from .. import case_sections, casenum
 from .auth_dialogs import BackupDialog, ChangePasswordDialog, LoginDialog, UsersDialog, confirm_password
 from .lab_orders import LabOrderPanel
+from .wrap_toolbar import WrapToolBar
 from .lab_results import IhcSection, ihc_ready
 from .. import ihc as IHC
 from . import wording as wording_ui
@@ -59,6 +60,9 @@ from . import raniji_nalazi as prior_ui
 from . import template_versions as tv_ui
 from . import amendments as amend_ui
 from . import konzilijum as konz_ui
+from . import second_look as sl_ui
+from . import teaching as teach_ui
+from . import logbook as logbook_ui
 from . import server_setup as server_ui
 from . import nonconformance as nc_ui
 from . import fixation as fix_ui
@@ -164,6 +168,8 @@ class MainWindow(QMainWindow):
         self._load_sources()                          # v0.66: the photo and slide folders of the department
         self._build_toolbar()
         self._build_ui()
+        from . import archive as archive_ui            # the case list's right-click „Kalupi i pločice u arhivi…”
+        archive_ui.install_case_menu(self)
         self.refresh_case_list()
         self.apply_role()
         self.new_case(ask=False)
@@ -190,7 +196,7 @@ class MainWindow(QMainWindow):
 
     # ------------------------------------------------------------------ UI
     def _build_toolbar(self):
-        tb = QToolBar("Glavna")
+        tb = WrapToolBar("Glavna")                # wraps onto a second row instead of » (Bojan 10 Dec)
         tb.setMovable(False)
         tb.setToolButtonStyle(Qt.ToolButtonTextOnly)
         self.addToolBar(tb)
@@ -349,7 +355,7 @@ class MainWindow(QMainWindow):
         from . import scan_open as scan_open_ui      # P9: „Skeniraj ili upiši broj” (Ctrl+K), label scans
         scan_open_ui.install(self, "main")
         if self.user is not None:
-            umenu = QMenu(self)
+            umenu = self.user_menu = QMenu(self)   # also „Dnevnik specijalizanta…” (logbook.py)
             umenu.addAction("Promeni lozinku…", self.change_password)
             umenu.addAction("Zaključaj (Ctrl+L)", self.lock, QKeySequence("Ctrl+L"))
             self.theme_menu = theme.add_menu(umenu, lambda: self.user)     # v0.55: Svetla / Tamna / Kao sistem
@@ -381,7 +387,14 @@ class MainWindow(QMainWindow):
             "rfzo_sheet": [self.a_rfzo], "rfzo_admin": [self.a_rfzo_admin],                 # RFZO 4a
         }
         nc_ui.install_main(self)                       # L5: Neusaglašenosti (Laboratorija ▾, grossing window)
+        from . import archive as archive_ui            # Laboratorija ▾ → „Arhiva kalupa i pločica…” (look up)
+        archive_ui.install_main(self)
         konz_ui.install(self)                          # Konzilijum ▾ and Podešavanja → Konzilijumi…
+        sl_ui.install(self)                            # Drugo mišljenje ▾ and Podešavanja → Druga mišljenja…
+        from . import research as research_ui          # „Izvoz za istraživanje…” (Izvoz ▾, research.py)
+        research_ui.install_main(self)
+        teach_ui.install(self)                         # Nastavna zbirka ▾ (teaching.py)
+        logbook_ui.install(self)                       # user menu → Dnevnik specijalizanta…
 
     def _build_ui(self):
         split = QSplitter()
@@ -523,6 +536,7 @@ class MainWindow(QMainWindow):
         meta.addRow("ID pacijenta:", self.f_pid)
         prior_ui.build(self, meta)                     # P12: the patient's earlier signed cases (strip)
         konz_ui.build(self, meta)                      # Konzilijum: boards, questions and conclusions of the case
+        sl_ui.build(self, meta)                        # Drugo mišljenje: requests and answers of the case
         self.f_view = QComboBox()
         self.f_view.addItem("Ceo protokol", "all")
         self.f_view.addItem("Makroskopski opis", "gross")
@@ -718,6 +732,9 @@ class MainWindow(QMainWindow):
         fixation = fix_ui.line(self)                # P6: part of the signed report text (empty when times are missing)
         if fixation:
             m["fixation"] = fixation
+        second = sl_ui.report_line(self)            # „Slučaj je pregledao i drugi patolog: …” (Administrator's choice)
+        if second:
+            m["second_look"] = second
         return m
 
     def report_text(self, meta: dict | None = None) -> str:
@@ -1103,6 +1120,8 @@ class MainWindow(QMainWindow):
         many = sum(a.isVisible() for a in self.lab_menu.actions()) > 1
         self.lab_btn.setMenu(self.lab_menu if many else None)
         self.lab_btn.setPopupMode(QToolButton.InstantPopup if many else QToolButton.DelayedPopup)
+        from . import research as research_ui      # Izvoz ▾ → „Izvoz za istraživanje…”: the level and the grant
+        research_ui.refresh_menu(self)
         for menu in (self.export_menu, self.settings_menu):
             tidy_separators(menu.actions())
         tidy_separators(self.toolbar.actions())
@@ -1263,6 +1282,8 @@ class MainWindow(QMainWindow):
         tv_ui.refresh(self)                        # P14: the template changed since the case was started
         ch_ui.refresh(self)                        # cytology versus histology
         konz_ui.refresh(self)                      # Konzilijum: the strip and „Za konzilijum…”
+        sl_ui.refresh(self)                        # Drugo mišljenje: the strip, „Traži drugo mišljenje…”, the count
+        teach_ui.refresh(self)                     # Nastavna zbirka: „Dodaj u nastavnu zbirku…”
 
     def _update_title(self):
         name = self.f_case.text().strip() or "novi slučaj"
@@ -1793,6 +1814,8 @@ class MainWindow(QMainWindow):
             return                                   # P4: the kind of change of an amended report, a required choice
         if (self.user is None or self.can("finalize")) and not ch_ui.sign_check(self):
             return                                   # cytology versus histology: „Kasnije” never blocks
+        if (self.user is None or self.can("finalize")) and not sl_ui.sign_check(self):
+            return                                   # Drugo mišljenje: required second reading, warning (or block)
         if self.user is not None:
             if not self.can("finalize"):
                 QMessageBox.information(self, "Finalizacija", "Izveštaj finalizuje (potpisuje) patolog.")
@@ -1813,6 +1836,7 @@ class MainWindow(QMainWindow):
             prior_ui.after_signed(self)              # P12: „Provereno” marks of a case saved by the signature
             amend_ui.after_signed(self)              # P4: the kind of change chosen before the signature
             ch_ui.after_signed(self)                 # cytology versus histology, judged before the signature
+            sl_ui.after_signed(self)                 # Drugo mišljenje: the reason of a signature without it
             comm_ui.after_signed(self, was_frozen)   # ex tempore: offer the record of who was told
 
     def apply_suggestions(self):
