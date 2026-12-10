@@ -130,6 +130,8 @@ PERMISSIONS = {
     "board_post": {"admin"},                   # „Oglasna tabla”: posts, withdraws and corrects notices (board.py)
     "konzilijum": {"admin", "pathologist", "resident"},   # Konzilijum (konzilijum.py): sees boards and conclusions
     "konzilijum_edit": {"admin", "pathologist"},          # ... puts cases on a meeting, orders them, the conclusion
+    "logbook": {"admin", "pathologist", "resident"},      # „Dnevnik specijalizanta” (logbook.py): a resident their own
+    "logbook_all": {"admin", "pathologist"},              # ... any resident's logbook
 }
 PRINT_REFUSED = "Lekar na specijalizaciji ne štampa. Štampa patolog (ili tehničar, administrator)."
 # What each level sees (v0.45): an option of the windows -> the permissions of which any one lets the user use it.
@@ -217,6 +219,7 @@ UI_OPTIONS = {
     "konzilijum": ("konzilijum",),            # „Konzilijum ▾” → „Konzilijum…”, the strip on the case (konzilijum.py)
     "konz_edit": ("konzilijum_edit",),        # „Za konzilijum…”, add, remove, order, „Zaključak konzilijuma”
     "konz_boards": ("manage",),               # Podešavanja → „Konzilijumi…”: the boards (Administrator)
+    "logbook": ("logbook",),                  # user menu → „Dnevnik specijalizanta…” (logbook.py)
 }
 
 
