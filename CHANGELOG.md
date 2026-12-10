@@ -8,6 +8,23 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.131.0 — Izvoz za istraživanje: anonimni strukturisani podaci potpisanih slučajeva u Excel (2026-12-10)
+
+- **Izvoz ▾ → „Izvoz za istraživanje…”**: potpisani slučajevi grupe protokola (organskog sistema) ili jednog
+  protokola, potpisani u izabranom periodu; po želji samo slučajevi sa rezultatom za jedan marker (markeri „Stopa
+  pozitivnosti”) i samo sa jednom vrednošću jednog polja protokola.
+- Excel: jedan list po protokolu, jedan red po slučaju – nasumična šifra studije (nova pri svakom izvozu), godina
+  potpisivanja, verzija protokola, svi odgovori protokola (višestruki izbor spojen sa „; ”, brojevi ostaju brojevi),
+  potpisani dodaci sa biomarkerima, pTNM i po jedna kolona za svako antitelo imunohistohemije. List „Opis”: filteri,
+  datum izvoza, broj redova i verzije protokola.
+- Anonimnost: bez broja protokola i ID pacijenta, datumi samo kao godina. Slobodan tekst (tekst izveštaja, komentari,
+  makroskopski opis, napomene) je isključen; „Uključi slobodan tekst” ga dodaje posle upozorenja, a broj protokola i ID
+  pacijenta se i tada uklanjaju iz teksta.
+- Ključ „šifra – PH broj” čuva samo administrator, u posebnoj datoteci (podrazumevano isključeno).
+- Ko izvozi: administrator uvek; patolog samo kada ga administrator označi („Patolozi sa pravom izvoza…”). Svaki izvoz
+  se beleži (ko, kada, filteri, broj redova, slobodan tekst, ključ) i u istoriji svakog izvezenog slučaja. Bez promene
+  šeme baze.
+
 ## v0.130.0 — Drugo mišljenje: kolega patolog pregleda slučaj, obavezno drugo čitanje (2026-12-10)
 
 - **Traži drugo mišljenje…** („Drugo mišljenje ▾”): na sačuvanom, nepotpisanom slučaju patolog kome je slučaj dodeljen
