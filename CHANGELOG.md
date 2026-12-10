@@ -8,6 +8,23 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.134.0 — Obdukcija: perinatalna (fetus i novorođenče) i pedijatrijska (2026-12-10)
+
+- **Dva nova šablona u grupi „Obdukcija”**: „Obdukcija – perinatalna (fetus i novorođenče)” (14 odeljaka, 140 stavki)
+  i „Obdukcija – pedijatrijska” (11 odeljaka, 103 stavke). Sopstveni šabloni BRPIS-a, napisani prema objavljenim
+  smernicama za perinatalnu i pedijatrijsku obdukciju (RCPath i drugi; spisak izvora u projektnim fajlovima).
+- **Perinatalna**: klinički i akušerski podaci (gestacijska starost, vreme nastanka smrti antepartalno, intrapartalno
+  ili neonatalno, trudnoća i porođaj), fotografisanje i snimanje, spoljašnji pregled sa merama i stepenom maceracije,
+  dismorfološki pregled po regijama, unutrašnji pregled po organskim sistemima, mase organa, CNS, posteljica,
+  pupčanik i ovojci, dodatna ispitivanja, patohistološki nalaz, zaključak i uzrok smrti (Ia–II), komentari.
+- **Pedijatrijska**: anamneza i okolnosti smrti (okruženje spavanja samo za novorođenče i odojče), spoljašnji pregled
+  sa merama rasta, unutrašnji pregled, mase organa, CNS i oči, dodatna ispitivanja (skelet, toksikologija,
+  mikrobiologija, metabolizam, genetika), patohistološki nalaz, kategorija uzroka smrti (SIDS, SUDI, SUDC…) i uzrok
+  smrti, komentari.
+- Kao obdukcija odraslih: bez ICD-O predloga, bez provere organa, bez RFZO „Pregled” reda, bez okvira Makroskopski
+  opis. Mere celog tela u cm, dužina stopala, pupčanik i posteljica u mm, mase organa u g. Bez polja za ime i bez
+  referentnih vrednosti – percentile i procenu rasta upisuje patolog, program ništa ne računa. Bez promene šeme baze.
+
 ## v0.133.0 — Dnevnik specijalizanta: broj slučajeva po organu i vrsti i izmene specijaliste (2026-12-10)
 
 - **Korisnički meni (ime · nivo ▾) → „Dnevnik specijalizanta…”**: lekar na specijalizaciji vidi samo svoj dnevnik;
