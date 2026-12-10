@@ -25,6 +25,15 @@ git switch -c moja-grana origin/release/v0.5
   se beleži (ko, kada, filteri, broj redova, slobodan tekst, ključ) i u istoriji svakog izvezenog slučaja. Bez promene
   šeme baze.
 
+## v0.130.1 — Traka sa alatkama u dva reda umesto » (2026-12-10)
+
+- Kada dugmad gornje trake ne staju u širinu prozora, prelaze u **drugi red** (treći samo u vrlo uskom prozoru) umesto
+  da se sakriju iza dugmeta », čiji se meni zatvarao čim miš izađe iz njega. Dugme » se više ne prikazuje.
+- Po širini prozora, ne po nivou naloga: administrator ima dva reda, a traka koja staje u jedan red (patolog, lekar na
+  specijalizaciji) izgleda kao ranije. Redosled dugmadi, meniji (▾), opisi i prečice su isti; redovi se ponovo slažu
+  pri promeni veličine prozora i kada se opcije pokažu ili sakriju.
+- Isto važi za traku prozora laboratorije.
+
 ## v0.130.0 — Drugo mišljenje: kolega patolog pregleda slučaj, obavezno drugo čitanje (2026-12-10)
 
 - **Traži drugo mišljenje…** („Drugo mišljenje ▾”): na sačuvanom, nepotpisanom slučaju patolog kome je slučaj dodeljen
