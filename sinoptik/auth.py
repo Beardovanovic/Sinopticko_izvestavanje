@@ -144,6 +144,9 @@ PERMISSIONS = {
     "lirads": {"admin", "radiologist"},
     "lirads_reopen": {"admin"},                # changes a signed LI-RADS report at any time
     "lirads_reopen_own": {"radiologist"},      # own signature, up to lirads.REOPEN_DAYS days
+    # v0.145.0: the liver biopsy order from a LI-RADS observation and the signed pathology report of own orders
+    "lirads_order": {"admin", "radiologist"},
+    "lirads_pathology_view": {"admin", "radiologist"},
     "teaching": {"admin", "pathologist", "resident"},     # „Nastavna zbirka” (teaching.py): looks at the collection
     "teaching_add": {"admin", "pathologist"},             # ... adds cases, edits and removes own entries
     # O-RADS ultrazvuk (orads.py; Bojan, 10 Dec 2026: radiologists and gynaecologists write it, "Specialists only,
@@ -251,6 +254,8 @@ UI_OPTIONS = {
     "second_look_admin": ("manage",),         # Podešavanja → „Druga mišljenja…”, the rules (Administrator)
     "research_export": ("research_export",),  # Izvoz ▾ → „Izvoz za istraživanje…” (named pathologists, research.py)
     "lirads": ("lirads",),                    # „LI-RADS…” in the imaging centre window (lirads.py)
+    "lirads_order": ("lirads_order",),        # „Uputnica za biopsiju…” on a LI-RADS observation (lirads_orders.py)
+    "lirads_pathology": ("lirads_pathology_view",),   # „Patologija” tab of the LI-RADS window (signed, read only)
     "teaching": ("teaching",),                # „Nastavna zbirka ▾” → „Nastavna zbirka…” (teaching.py)
     "teaching_add": ("teaching_add",),        # „Dodaj u nastavnu zbirku…” on the open case
     "orads": ("orads_report",),               # O-RADS ultrazvuk: the gynaecologist's window, „O-RADS ultrazvuk…” (imaging)

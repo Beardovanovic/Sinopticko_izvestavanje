@@ -46,8 +46,9 @@ def report_title(r: dict, names: dict) -> str:
             + (f" · BI-RADS {cat}" if cat else ""))
 
 
-# Other signed radiology reports of the patient shown in the same tab, read only (no diagram, no orders): one entry per
-# report kind – key, of_patient(conn, pid) -> signed reports, title(report, names), text(report, names).
+# Other signed radiology reports of the patient shown in the same tab, read only (no diagram): one entry per report
+# kind – key, of_patient(conn, pid) -> signed reports, title(report, names), text(report, names); with orders to
+# pathology (v0.145.0, LI-RADS) also orders(conn, report_id), summary(order, names, link) and the order_links source.
 # LI-RADS jetre (plan step 4, 10 Dec 2026). O-RADS has its own branch below (its orders are listed too).
 def _lirads_signed(conn, pid: str) -> list[dict]:
     from .. import lirads as LR
@@ -64,8 +65,35 @@ def _lirads_title(r: dict, names: dict) -> str:
     return LR.short_title(r, names)
 
 
+def _lirads_orders(conn, report_id: int) -> list[dict]:
+    """v0.145.0: the liver biopsy orders of a LI-RADS report (lirads_orders, source "lirads" of order_links)."""
+    from .. import lirads_orders as LRO
+    return LRO.LiradsOrderStore(conn).of_report(report_id)
+
+
+def lirads_summary(o: dict, names: dict, link: str = "") -> str:
+    """„Uputnica IMG-0107/26: Opservacija 2 – segment VII, 24 mm, LR-5 · biopsija jetre → Histolab” and its times."""
+    from .. import lirads_orders as LRO
+    first = (f"{H.BADGE} · " if H.is_on(o) and o.get("stage") in LRO.WAITING else "") \
+        + f"Uputnica {o['number']}: {o.get('obs') or ''} · biopsija jetre → Histolab".replace(":  · ", ": ")
+    times = []
+    if o.get("taken_at"):
+        times.append(f"uzeto {LRO.when(o['taken_at'], year=False)}")
+    if o.get("formalin_at"):
+        times.append(f"u fiksativu {LRO.when(o['formalin_at'], year=False)}")
+    if o.get("received_at"):
+        rb = o.get("received_by") or ""
+        times.append(f"primio/la {names.get(rb, rb)} {LRO.when(o['received_at'], year=False)}")
+    else:
+        times.append("još nije primljeno u laboratoriji")
+    if link:
+        times.append(link)
+    return first + "\n" + " · ".join(times)
+
+
 EXTRA_REPORTS: list[dict] = [
-    {"key": "lirads", "of_patient": _lirads_signed, "title": _lirads_title, "text": _lirads_text},
+    {"key": "lirads", "of_patient": _lirads_signed, "title": _lirads_title, "text": _lirads_text,
+     "orders": _lirads_orders, "summary": lirads_summary, "source": "lirads"},
 ]
 
 
@@ -357,7 +385,8 @@ class RadiologyPanel(QWidget):
         self.link_btn.setVisible(bool(free) and bool(number) and may)
         self.new_menu.clear()
         for o in free:
-            what = o.get("finding") or o.get("lesion") or (RO.kind_word(o) if self._source == RO.ORADS else "")
+            what = o.get("finding") or o.get("lesion") or o.get("obs") \
+                or (RO.kind_word(o) if self._source == RO.ORADS else "")
             self.new_menu.addAction(f"Uputnica {o['number']}: {what or ''}".rstrip(": "),
                                     lambda o=o: self.open_order.emit(o))
         self.new_btn.setVisible(bool(free) and may)
@@ -378,7 +407,9 @@ class RadiologyPanel(QWidget):
     def _hitno_menu(self) -> None:
         """„Hitno ▾”: one entry per order still waiting for the laboratory (a pathologist or the Administrator)."""
         self.hitno_menu.clear()
-        waiting = [o for o in self._orders if o.get("stage") in (RO.WAITING if self._source == RO.ORADS else WAITING)]
+        from .. import lirads_orders as LRO
+        stages = {RO.ORADS: RO.WAITING, LRO.LIRADS: LRO.WAITING}.get(self._source, WAITING)
+        waiting = [o for o in self._orders if o.get("stage") in stages]
         for o in waiting:
             text = f"{H.UNSET_TEXT if H.is_on(o) else H.SET_TEXT}: uputnica {o['number']}"
             self.hitno_menu.addAction(text, lambda o=o: self.switch_hitno(o, not H.is_on(o)))
@@ -386,9 +417,12 @@ class RadiologyPanel(QWidget):
 
     def switch_hitno(self, o: dict, on: bool) -> bool:
         try:
-            store = RO.OradsOrderStore(self.db.conn) if o.get("_source") == RO.ORADS else O.OrderStore(self.db.conn)
+            from .. import lirads as LR
+            from .. import lirads_orders as LRO
+            store = RO.OradsOrderStore(self.db.conn) if o.get("_source") == RO.ORADS \
+                else LRO.LiradsOrderStore(self.db.conn) if o.get("_source") == LRO.LIRADS else O.OrderStore(self.db.conn)
             changed = store.set_hitno(o["id"], self.user, on)
-        except (I.ImagingError, OR.OradsError) as e:
+        except (I.ImagingError, OR.OradsError, LR.LiradsError) as e:
             QMessageBox.warning(self, "Radiologija", str(e))
             changed = False
         except storage.Errors:

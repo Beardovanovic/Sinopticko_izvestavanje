@@ -270,3 +270,36 @@ register(Source(
     tab="Radiologija", start=_orads_start, fixation=_orads_fixation,
     labels={"orads_orders": "O-RADS uputi", "orads_order_log": "O-RADS uputi"},
     cyto_rank=2))
+
+
+# ================================================================ 'lirads': LI-RADS (radiologija, biopsija jetre)
+def _lirads_store(conn):
+    from .lirads_orders import LiradsOrderStore
+    return LiradsOrderStore(conn)
+
+
+def _lirads_allowed(order: dict | None) -> frozenset | None:
+    from .lirads_orders import allowed
+    return allowed(order)
+
+
+def _lirads_start(conn, order: dict) -> dict:
+    from .lirads_orders import start
+    return start(conn, order)
+
+
+def _lirads_fixation(order: dict) -> dict | None:
+    from .lirads_orders import fixation
+    return fixation(order)
+
+
+# v0.145.0 (plan step 8): a liver needle biopsy of a LI-RADS observation, received at Histolab; numbers IMG-nnnn/yy
+# (the imaging centre's series). The case: the liver needle biopsy template, CAP HCC or CAP intrahepatic bile ducts.
+LIRADS_BIOPSY = frozenset({"nt_liver_bx", "liver_hcc", "bileductih"})
+register(Source(
+    key="lirads", name="LI-RADS (radiologija)", order_table="lirads_orders", store=_lirads_store,
+    log_table="lirads_order_log", allowed=_lirads_allowed,
+    what_allowed={LIRADS_BIOPSY: "šablon „Jetra – iglena biopsija”, CAP protokol hepatocelularnog karcinoma ili "
+                                 "CAP protokol intrahepatičnih žučnih vodova"},
+    tab="Radiologija", start=_lirads_start, fixation=_lirads_fixation,
+    labels={"lirads_orders": "LI-RADS uputi", "lirads_order_log": "LI-RADS uputi"}))

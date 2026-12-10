@@ -107,7 +107,8 @@ def test_built_in_sources_keep_their_old_names_and_rules():
     built_in = ("img", "nm")                             # v0.143.0: the O-RADS source is registered beside them
     assert {k: v for k, v in L.SOURCES.items() if k in built_in} == {"img": "Centar za imidžing dijagnostiku",
                                                                        "nm": "Nuklearna medicina"}
-    assert {k: v for k, v in L.WHAT_ALLOWED.items() if k not in OS.get("orads").what_allowed} == {
+    assert {k: v for k, v in L.WHAT_ALLOWED.items() if k not in OS.get("orads").what_allowed
+                                                 and k not in OS.get("lirads").what_allowed} == {
         L.BREAST_BX: "samo CAP protokoli biopsije dojke (invazivni karcinom ili DCIS)",
         L.BREAST_BX | L.LYMPH_NODE: "CAP protokoli biopsije dojke ili obrazac limfnog čvora",
         L.THYROID_CYTOLOGY: "samo Betezda citologija štitaste žlezde",
@@ -117,7 +118,7 @@ def test_built_in_sources_keep_their_old_names_and_rules():
     assert (L.source_tab(L.IMG), L.source_tab(L.NM), L.source_tab("nepoznat")) == \
         ("Radiologija", "Nuklearna medicina", "Radiologija")
     assert L.source_name("nepoznat") == "" and L.what_allowed(None) == ""
-    assert set(H.TABLES) - {"orads_orders"} == {"lab_orders", "imaging_orders", "scanner_orders", "external_cases",
+    assert set(H.TABLES) - {"orads_orders", "lirads_orders"} == {"lab_orders", "imaging_orders", "scanner_orders", "external_cases",
                                                 "nm_orders"}
     labels = dbmerge.LABELS
     assert {t: labels[t] for t in ("imaging_reports", "imaging_orders", "imaging_log", "imaging_order_log",

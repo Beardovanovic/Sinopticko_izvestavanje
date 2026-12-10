@@ -15,9 +15,9 @@ diagram serves all three report kinds (CT/MR, ultrasound surveillance, treatment
 """
 from __future__ import annotations
 
-from PySide6.QtCore import QPointF, QRectF, Qt, Signal
+from PySide6.QtCore import QEvent, QPointF, QRectF, Qt, Signal
 from PySide6.QtGui import QBrush, QFont, QPainter, QPainterPath, QPen
-from PySide6.QtWidgets import QSizePolicy, QWidget
+from PySide6.QtWidgets import QSizePolicy, QToolTip, QWidget
 
 from .. import lirads as LR
 from . import theme
@@ -86,9 +86,10 @@ def obs_category(report: dict, ev: dict, n) -> str | None:
     return e.get("final") if isinstance(e, dict) else None
 
 
-def obs_point(report: dict, obs: dict, ev: dict) -> dict | None:
-    """An observation as a marker: {n, seg, pos or None, size, group}; None while it has no segment. The clicked place
-    counts only while it lies in one of the observation's segments (a segment changed in the form moves the marker)."""
+def obs_point(report: dict, obs: dict, ev: dict, result: str = "") -> dict | None:
+    """An observation as a marker: {n, seg, pos or None, size, group, result}; None while it has no segment. result:
+    the pathology result line(s) of the observation (v0.145.0), '' while no case is signed. The clicked place counts
+    only while it lies in one of the observation's segments (a segment changed in the form moves the marker)."""
     v = obs.get("values") or {}
     segs = [s for s in LR.as_list(v.get("segments")) if s in HOME]
     if not segs:
@@ -101,7 +102,7 @@ def obs_point(report: dict, obs: dict, ev: dict) -> dict | None:
         pos = None
     size = LR.number(v.get("size_mm") or v.get("mass_mm"))
     return {"n": obs.get("n"), "seg": segs[0], "pos": pos, "size": size,
-            "group": LR.group(obs_category(report, ev, obs.get("n")))}
+            "group": LR.group(obs_category(report, ev, obs.get("n"))), "result": result or ""}
 
 
 class LiverMap(QWidget):
@@ -173,6 +174,25 @@ class LiverMap(QWidget):
         return None
 
     # ---------------------------------------------------------------- events
+    def tip_at(self, x: float, y: float) -> str:
+        """The tooltip of the marker at (x, y) drawing units: the observation and its pathology result, if any."""
+        n = self.marker_at(x, y)
+        if n is None:
+            return ""
+        pt = next((p for p in self.points if p.get("n") == n), {})
+        return f"Opservacija {n}" + (f"\n{pt['result']}" if pt.get("result") else "")
+
+    def event(self, e):
+        if e.type() == QEvent.ToolTip:
+            tip = self.tip_at(*self.to_design(e.pos()))
+            if tip:
+                QToolTip.showText(e.globalPos(), tip, self)
+            else:
+                QToolTip.hideText()
+                e.ignore()
+            return True
+        return super().event(e)
+
     def mousePressEvent(self, e):
         x, y = self.to_design(e.position())
         n = self.marker_at(x, y)
@@ -248,3 +268,10 @@ class LiverMap(QWidget):
             p.drawEllipse(c, r, r)
             p.setPen(theme.color("mk_text"))
             p.drawText(QRectF(c.x() - r, c.y() - r, 2 * r, 2 * r), Qt.AlignCenter, str(n))
+            if pt.get("result"):                                       # v0.145.0: a signed pathology case
+                tag = QRectF(c.x() + r * 0.55, c.y() - r - 6, 13, 13)
+                p.setPen(QPen(theme.color("map_line"), 1))
+                p.setBrush(QBrush(theme.color("base")))
+                p.drawRoundedRect(tag, 3, 3)
+                p.setPen(theme.color("accent"))
+                p.drawText(tag, Qt.AlignCenter, "P")

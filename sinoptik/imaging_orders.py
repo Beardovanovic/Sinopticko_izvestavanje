@@ -432,12 +432,14 @@ def _has_table(conn, name: str) -> bool:
 
 # v0.143.0: every table that gives IMG numbers, with the condition that picks its IMG rows. One series: a new IMG
 # number is the largest of all of them plus one. Another order table of the radiologist joins with one line here.
-IMG_TABLES: list[tuple[str, str]] = [("imaging_orders", "1=1"), ("orads_orders", "series='IMG'")]
+IMG_TABLES: list[tuple[str, str]] = [("imaging_orders", "1=1"), ("orads_orders", "series='IMG'"),
+                                     ("lirads_orders", "1=1")]       # v0.145.0: LI-RADS liver biopsy orders
 
 
 def next_seq(conn, year: int) -> int:
     """The next IMG number of the year, counted over every table of IMG_TABLES (the imaging centre's own orders and,
-    since v0.143.0, the radiologist's O-RADS orders), so one IMG number is never given twice."""
+    since v0.143.0, the radiologist's O-RADS orders; since v0.145.0, the LI-RADS liver biopsy orders), so one IMG
+    number is never given twice."""
     n = 0
     for table, cond in IMG_TABLES:
         if _has_table(conn, table):
