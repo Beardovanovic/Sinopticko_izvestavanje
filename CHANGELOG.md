@@ -8,6 +8,21 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.141.0 — LI-RADS ultrazvučno praćenje jetre (US v2024) (2026-12-10)
+
+- U prozoru **„LI-RADS…”** dugme **„Novi pregled ▾”** nudi i **ultrazvuk jetre – praćenje** po pravilima LI-RADS US
+  v2024 (izdanje se čuva u izveštaju; ista tabela, isti prozor, ista prava: Radiolog i administrator).
+- Pregled: starost, razlog visokog rizika, okolnosti pregleda (ambulantno, hospitalizovan, hitno), oznaka kada se
+  praćenje ne preporučuje, poređenje, AFP (ručno, bez tumačenja), **prikazivost VIS-A/B/C** sa razlozima ograničenja
+  i činiocima rizika da i sledeći pregled bude VIS-C.
+- Opservacije: segmenti, najveći promer i ostala dva promera, ehogenost, sigurno benigna promena, „posle dve kontrole i
+  dalje manja od 10 mm”, kolor dopler. Jetra i krvni sudovi: parenhimska distorzija, novi tromb (vena porta, hepatična
+  vena) sa protokom, protok u veni porti, holedohus, žučna kesa, slezina, ascites.
+- **Program računa jednu kategoriju za ceo pregled** (US-1 negativan, US-2 ispod praga, US-3 pozitivan) i daje
+  preporuku po kategoriji i VIS (naš tekst, kvačica za štampu); lekar može izabrati drugu kategoriju uz pisani
+  razlog. Mlađi od 18 godina ili bez razloga visokog rizika: bez kategorije.
+- Potpisan ultrazvučni izveštaj patolozi vide u kartici „Radiologija”, samo za čitanje. Bez promene šeme baze.
+
 ## v0.138.0 — LI-RADS CT/MR jetre (v2018): izveštaj radiologa sa izračunatom kategorijom (2026-12-10)
 
 - **Centar za imidžing → „LI-RADS…”** (samo Radiolog i administrator; specijalizanti nemaju pristup): poseban prozor

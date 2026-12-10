@@ -593,7 +593,7 @@ class ImagingWindow(QMainWindow):
         from ..auth import ui_visible
         tb.addSeparator()
         self.a_lirads = act("LI-RADS…", self.open_lirads,
-                            tip="LI-RADS izveštaj CT ili MR pregleda jetre (LI-RADS CT/MR v2018) u posebnom prozoru")
+                            tip="LI-RADS izveštaji jetre (CT/MR v2018, ultrazvučno praćenje v2024) u posebnom prozoru")
         self.a_lirads.setVisible(ui_visible(self.user, "lirads"))
         spacer = QWidget()
         spacer.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)

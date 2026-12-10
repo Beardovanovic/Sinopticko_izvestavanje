@@ -417,3 +417,132 @@ def test_tables_made_on_first_use_and_labelled_for_the_merge(db):
     plan = [r[3] for r in db.conn.execute("EXPLAIN QUERY PLAN SELECT MAX(updated_at) FROM lirads_reports")]
     assert any("lirads_reports_updated" in p for p in plan)
 
+
+
+# ================================================================ US surveillance v2024 (plan step 5)
+def _us(**answers) -> dict:
+    r = LR.us_blank("104242", "2026-12-10", "rad")
+    r["answers"] = {"age_years": "58", "risk": ["cirrhosis"], "vis": "A", **answers}
+    return r
+
+
+def _uo(n=1, **values) -> dict:
+    o = LR.us_new_obs(n)
+    o["values"].update({"segments": ["VI"], **values})
+    return o
+
+
+def _us_cat(r) -> str | None:
+    return LR.evaluate(r)["final"]
+
+
+@pytest.mark.parametrize("values, cat", [
+    ({"size_mm": "9.9"}, "US-2"), ({"size_mm": "10"}, "US-3"), ({"size_mm": "25"}, "US-3"),
+    ({"size_mm": "30", "us_benign": "cyst"}, "US-1"), ({"size_mm": "15", "us_benign": "hemangioma"}, "US-1"),
+    ({"size_mm": "7", "followed": True}, "US-1"),
+])
+def test_us_category_of_one_observation(values, cat):
+    r = _us()
+    r["observations"] = [_uo(1, **values)]
+    assert _us_cat(r) == cat
+
+
+def test_us_whole_examination_takes_the_highest_and_distortion_or_thrombus_is_positive():
+    r = _us()
+    r["no_obs"] = True
+    assert _us_cat(r) == "US-1"
+    r = _us()
+    r["observations"] = [_uo(1, size_mm="6"), _uo(2, size_mm="40", us_benign="cyst")]
+    assert _us_cat(r) == "US-2"
+    r["observations"].append(_uo(3, size_mm="12"))
+    ev = LR.evaluate(r)
+    assert ev["final"] == "US-3" and ev["why"] == ["opservacija 3: 12 mm, nije sigurno benigna (10 mm i više)"]
+    r = _us(distortion=True)
+    r["no_obs"] = True
+    assert _us_cat(r) == "US-3"
+    r = _us(thrombus=["portal"])
+    r["no_obs"] = True
+    assert _us_cat(r) == "US-3"
+
+
+def test_us_not_scored_under_18_or_without_risk():
+    r = _us(age_years="17")
+    r["observations"] = [_uo(1, size_mm="12")]
+    ev = LR.evaluate(r)
+    assert ev["final"] is None and "mlađi od 18" in ev["na"] and LR.highest(r) is None
+    r = _us(risk=[])
+    r["observations"] = [_uo(1, size_mm="12")]
+    assert "visokog rizika" in LR.evaluate(r)["na"]
+    assert "LI-RADS kategorije se ne primenjuju" in LR.report_text(r)
+
+
+def test_us_advice_by_category_and_visualisation_score():
+    def adv(cat_values, **a):
+        r = _us(**a)
+        r["observations"] = [_uo(1, **cat_values)] if cat_values else []
+        r["no_obs"] = not cat_values
+        return LR.evaluate(r)["advice"]
+    assert adv(None) == LR.US_ADVICE["US-1"]
+    assert adv(None, vis="B", vis_reason=["shadowing"]) == LR.US_ADVICE["US-1"]      # VIS-B: routine 6 months
+    assert adv({"size_mm": "6"}) == LR.US_ADVICE["US-2"]
+    assert adv({"size_mm": "6"}, vis="C") == LR.US_ADVICE_VISC                       # no risk factor: within 3 months
+    assert adv(None, vis="C", visc_risk=["bmi"]) == LR.US_ADVICE_VISC_ALT            # a risk factor: another way now
+    assert adv(None, vis="C", prev_visc=True) == LR.US_ADVICE_VISC_ALT               # VIS-C again
+    assert adv({"size_mm": "15"}, vis="C", visc_risk=["mash"]) == LR.US_ADVICE["US-3"]   # US-3 whatever the score
+    assert adv(None, not_rec=["ctp_c"]).endswith(LR.US_ADVICE_NOT_REC)
+
+
+def test_us_override_needs_a_reason_and_changes_the_advice():
+    r = _us()
+    r["observations"] = [_uo(1, size_mm="8")]
+    r["summary"]["cat_final"] = "US-3"
+    ev = LR.evaluate(r)
+    assert ev["cat"] == "US-2" and ev["final"] == "US-3" and ev["changed"]
+    assert ev["advice"] == LR.US_ADVICE["US-3"]
+    assert ("summary.reason", "Razlog promene US-2 u US-3") in LR.missing(r)
+    r["summary"]["reason"] = "nejasna ivica, verovatno veća"
+    assert LR.missing(r) == []
+    assert "izračunata US-2, razlog lekara: nejasna ivica, verovatno veća" in LR.report_text(r)
+
+
+def test_us_missing_items():
+    r = LR.us_blank("", "2026-12-10", "rad")
+    keys = {k for k, _t in LR.missing(r)}
+    assert {"patient_id", "age_years", "risk", "vis", "observations"} <= keys
+    r = _us(vis="C", distortion=True)
+    r["observations"] = [_uo(1, size_mm="12", followed=True), _uo(2, segments=[], us_benign="other")]
+    keys = {k for k, _t in LR.missing(r)}
+    assert {"vis_reason", "distortion_segments", "o1.followed", "o2.segments", "o2.size_mm", "o2.note"} <= keys
+
+
+def test_us_report_text_without_percentages():
+    r = _us(vis="B", vis_reason=["attenuation"], setting="inpatient", spleen_mm="140", ascites="small",
+            thrombus=["portal"], thrombus_flow="arterial")
+    r["observations"] = [_uo(1, size_mm="11.5", dims="10 x 9", echo="hypo")]
+    r["afp"] = {"id": "afp", "name": "AFP", "value": "35", "unit": "µg/L", "low": "", "high": "7", "date": ""}
+    t = LR.report_text(r)
+    assert t.startswith("ULTRAZVUK JETRE – LI-RADS US praćenje v2024")
+    assert "Prikazivost: VIS-B – slabljenje snopa (npr. steatoza)." in t
+    assert "Opservacija 1 (segment VI): 11,5 mm (ostali promeri 10 x 9 mm); hipoehogena." in t
+    assert "Novi tromb: vena porta (stablo ili grana); arterijski protok u trombu." in t
+    assert "Kategorija: US-3 (pozitivan nalaz), VIS-B." in t and "AFP: 35" in t
+    assert "%" not in t
+    assert LR.short_title(dict(r, lr_max="US-3")).startswith("UZ jetre (praćenje) 10.12.2026.")
+
+
+def test_us_store_kind_summary_and_take_over_only_from_ct_mr(db):
+    u = _users(db)
+    s = LR.LiradsStore(db.conn)
+    r = _us()
+    r["observations"] = [_uo(1, size_mm="8")]
+    r["summary"]["cat_final"] = "US-3"
+    r["summary"]["reason"] = "razlog"
+    f = s.finalize(r, u["rad"])
+    assert f["kind"] == "us" and f["rules"] == "us2024" and f["lr_max"] == "US-3"
+    assert f["summary"]["cat_calc"] == "US-2" and f["summary"]["cat_final"] == "US-3"
+    assert "LI-RADS US praćenje v2024" in f["report_text"]
+    assert s.previous("104242") is None                            # „Preuzmi lezije” reads CT/MR reports only
+    assert s.previous("104242", kind="us")["id"] == f["id"]
+    assert s.list()[0]["kind"] == "us"
+    with pytest.raises(LR.LiradsError):
+        s.finalize(dict(_us(), id=None, observations=[]), u["rad"])   # no observation and no „Bez opservacija”

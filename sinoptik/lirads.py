@@ -26,6 +26,10 @@ of the coordinator (10 Dec 2026, 18:31-18:33 Belgrade) are noted where they are 
 - The rules edition is stored in every report (data["rules"]); the table has a column kind so the US surveillance
   v2024 and treatment response v2024 forms can be added later as other kinds in the same table and module.
 
+Second kind (plan step 5, v0.141.0): LI-RADS US Surveillance v2024 (kind "us", us_* functions): one category for
+the whole ultrasound examination (US-1/2/3) with the visualisation score VIS-A/B/C; evaluate(), missing(),
+report_text() and short_title() pick the kind from report["kind"].
+
 The reports live in the shared database in the tables lirads_reports and lirads_log, made when first needed, so no
 schema version is needed.
 
@@ -562,7 +566,10 @@ def final_category(report: dict, obs: dict, ev: dict | None = None) -> str | Non
 
 
 def evaluate(report: dict) -> dict:
-    """{n: evaluate_obs + final, advice} for every observation, plus 'na' (the reason no category applies)."""
+    """{n: evaluate_obs + final, advice} for every observation, plus 'na' (the reason no category applies).
+    US surveillance: us_evaluate() (one category for the whole examination)."""
+    if kind_of(report) == KIND_US:
+        return us_evaluate(report)
     na = not_applicable(report)
     out = {"na": na}
     for o in report.get("observations") or []:
@@ -589,6 +596,8 @@ def advice(obs: dict, cat: str | None) -> str:
 
 def highest(report: dict, ev: dict | None = None) -> str | None:
     ev = ev if ev is not None else evaluate(report)
+    if kind_of(report) == KIND_US:
+        return ev.get("final")
     cats = [ev[o.get("n")]["final"] for o in report.get("observations") or [] if ev.get(o.get("n"))]
     cats = [c for c in cats if c]
     return max(cats, key=lambda c: SEVERITY[c]) if cats else None
@@ -685,6 +694,8 @@ def observations_from(previous: dict, exam_date: str | None = None) -> list[dict
 
 def missing(report: dict) -> list[tuple[str, str]]:
     """What must be filled (or is contradictory) before signing: (key or 'o<n>.<key>', text)."""
+    if kind_of(report) == KIND_US:
+        return us_missing(report)
     out = []
     a = report.get("answers") or {}
     if not valid_patient_id(report.get("patient_id")):
@@ -871,6 +882,8 @@ def obs_text(report: dict, o: dict, ev: dict) -> list[str]:
 
 def report_text(report: dict, names: dict | None = None) -> str:
     """The report as plain text (shown, copied, stored at the signature). No risk percentage, no code."""
+    if kind_of(report) == KIND_US:
+        return us_report_text(report, names)
     names = names or {}
     a, c = report.get("answers") or {}, report.get("comments") or {}
     who = report.get("finalized_by") or report.get("doctor") or ""
@@ -947,12 +960,399 @@ def report_html(report: dict, names: dict | None = None) -> str:
 
 def short_title(r: dict, names: dict | None = None) -> str:
     """„CT/MR jetre 10.12.2026. · dr X · LI-RADS LR-5” (lists, the Radiologija tab)."""
+    if kind_of(r) == KIND_US:
+        return us_short_title(r, names)
     names = names or {}
     who = r.get("finalized_by") or r.get("doctor") or ""
     m = {"ct": "CT", "mri_eca": "MR", "mri_hba": "MR"}.get((r.get("answers") or {}).get("modality"), "CT/MR")
     cat = r.get("lr_max")
     return (f"{m} jetre {date_label(r.get('exam_date'))} · {names.get(who, who)}"
             + (f" · LI-RADS {cat}" if cat else " · LI-RADS"))
+
+
+# ================================================================================================ US surveillance v2024
+# Coordinator's plan step 5 (10 Dec 2026, slot v0.141.0): LI-RADS US Surveillance v2024 as a second report kind in the
+# same module, table and window. ACR "LI-RADS US Surveillance v2024 Core" restated in our own words: one category for
+# the whole examination (US-1 negative, US-2 subthreshold, US-3 positive) and a visualisation score (VIS-A/B/C, with
+# its reasons for B and C). The advice line follows the category and the score; the doctor may set another category
+# with a written reason. Under 18 years or without a high-risk reason: no category (as for CT/MRI).
+KIND_US = "us"
+US_EDITION = "LI-RADS US praćenje v2024"
+US_RULES = "us2024"
+EDITIONS[US_RULES] = US_EDITION
+
+US_SETTING = TField("setting", "Okolnosti pregleda", "radio", _o(
+    ("outpatient", "Ambulantno"),
+    ("inpatient", "Hospitalizovan pacijent"),
+    ("emergency", "Hitan pregled")),
+    hint="Za praćenje se preporučuje ambulantni pregled; kod hospitalizovanog ili hitnog pacijenta nalaz se tumači "
+         "sa oprezom.")
+US_NOT_REC = TField("not_rec", "Praćenje ultrazvukom se po LI-RADS ne preporučuje", "check", _o(
+    ("ctp_c", "Child-Pugh C, nije kandidat za transplantaciju"),
+    ("life", "Druga bolest: očekivani život kraći od 1–2 godine")),
+    hint="Samo za opis: kategorija se i dalje daje, a uz preporuku se štampa da o daljem praćenju odlučuje "
+         "ordinirajući lekar.")
+US_VIS = TField("vis", "Prikazivost jetre (VIS)", "radio", _o(
+    ("A", "VIS-A: bez ograničenja ili minimalna"),
+    ("B", "VIS-B: umerena ograničenja"),
+    ("C", "VIS-C: teška ograničenja")),
+    hint="VIS-B: ograničenja mogu sakriti promene manje od 10 mm. VIS-C: osetljivost je znatno smanjena, npr. izrazito nehomogena jetra, jako slabljenje snopa ili senke, ili više od polovine levog ili "
+         "desnog režnja ili dijafragme nije prikazano.")
+US_VIS_REASON = TField("vis_reason", "Razlog ograničenja", "check", _o(
+    ("heterogeneity", "Nehomogen parenhim jetre"),
+    ("attenuation", "Slabljenje snopa (npr. steatoza)"),
+    ("shadowing", "Akustične senke (rebra, crevo, pluća)"),
+    ("liver", "Deo jetre nije prikazan"),
+    ("diaphragm", "Deo dijafragme nije prikazan"),
+    ("habitus", "Građa tela"),
+    ("other", "Drugo (u komentaru)")),
+    hint="Obavezno uz VIS-B i VIS-C.")
+US_VISC_RISK = TField("visc_risk", "Činioci rizika da i sledeći pregled bude VIS-C", "check", _o(
+    ("mash", "Ciroza zbog MASH"),
+    ("alcohol", "Alkoholna ciroza"),
+    ("ctp_bc", "Ciroza Child-Pugh B ili C"),
+    ("bmi", "BMI ≥ 35 kg/m²")),
+    hint="Uz bar jedan činilac (ili ako je i raniji pregled bio VIS-C) predlaže se drugi način praćenja odmah.")
+US_PREV_VISC = TField("prev_visc", "I prethodni ultrazvuk praćenja bio je VIS-C", "bool")
+US_MORPH = TField("morphology", "Izgled jetre (veličina, kontura, ehostruktura)", "text")
+US_DISTORTION = TField("distortion", "Područje izmenjene građe parenhima ≥ 10 mm (parenhimska distorzija)", "bool",
+                       hint="Područje od najmanje 10 mm koje se razlikuje od okolne jetre: nejasna nehomogenost, "
+                            "senke na ivicama ili gubitak normalne građe. Daje US-3.")
+US_DISTORTION_SEG = TField("distortion_segments", "Distorzija: segment(i)", "check", SEGMENTS.options)
+US_THROMBUS = TField("thrombus", "Novi tromb u veni", "check", _o(
+    ("portal", "Vena porta (stablo ili grana)"),
+    ("hepatic", "Hepatična vena")),
+    hint="Novi u odnosu na raniji pregled. Daje US-3.")
+US_THROMBUS_FLOW = TField("thrombus_flow", "Protok u trombu (kolor dopler)", "radio", _o(
+    ("arterial", "Arterijski protok u trombu"),
+    ("none", "Bez protoka u trombu"),
+    ("unknown", "Nije moguće proceniti")),
+    hint="Arterijski protok u okludiranoj veni ukazuje na tumor u veni.")
+US_PORTAL = TField("portal_flow", "Protok u veni porti", "radio", _o(
+    ("hepatopetal", "Hepatopetalan"),
+    ("hepatofugal", "Hepatofugalan"),
+    ("absent", "Bez protoka")))
+US_CBD = TField("cbd_mm", "Holedohus u hilusu jetre (mm)", "mm")
+US_GALLBLADDER = TField("gallbladder", "Žučna kesa", "text")
+US_SPLEEN = TField("spleen_mm", "Slezina – dužina (mm)", "mm")
+US_ASCITES = TField("ascites", "Ascites", "radio", _o(
+    ("none", "Nema"), ("small", "Mala količina"), ("moderate", "Umerena količina"), ("large", "Velika količina")))
+US_OTHER = TField("other_findings", "Ostali nalaz", "text")
+US_EXAM_FIELDS = (AGE, RISK, INDICATION, US_SETTING, US_NOT_REC, COMPARISON)
+US_VIS_FIELDS = (US_VIS, US_VIS_REASON, US_VISC_RISK, US_PREV_VISC)
+US_FINDING_FIELDS = (US_MORPH, US_DISTORTION, US_DISTORTION_SEG, US_THROMBUS, US_THROMBUS_FLOW, US_PORTAL, US_CBD,
+                     US_GALLBLADDER, US_SPLEEN, US_ASCITES, US_OTHER)
+US_ALL_EXAM = US_EXAM_FIELDS + US_VIS_FIELDS + US_FINDING_FIELDS
+US_EXAM_BY_KEY = {f.key: f for f in US_ALL_EXAM + (CONCLUSION,)}
+
+US_SIZE = TField("size_mm", "Najveći promer (mm)", "mm",
+                 hint="Prag od 10 mm odnosi se na najveći promer. Ostala dva promera upišite ispod.")
+US_DIMS = TField("dims", "Ostala dva promera (mm)", "text")
+US_ECHO = TField("echo", "Ehogenost", "radio", _o(
+    ("hypo", "Hipoehogena"), ("hyper", "Hiperehogena"), ("iso", "Izoehogena"), ("mixed", "Mešovita"),
+    ("anechoic", "Anehogena")))
+US_BENIGN = TField("us_benign", "Sigurno benigna promena", "radio", _o(
+    ("none", "Nije sigurno benigna"),
+    ("cyst", "Prosta cista"),
+    ("fat_sparing", "Fokalno pošteđen deo masne jetre uz ležište žučne kese"),
+    ("hemangioma", "Ranije potvrđen hemangiom"),
+    ("other", "Druga sigurno benigna promena (navesti u napomeni)")),
+    hint="Sigurno benigna promena ne menja kategoriju (US-1).")
+US_FOLLOWED = TField("followed", "Ranije US-2: posle dve kontrole i dalje manja od 10 mm", "bool",
+                     hint="Promena koja je na dve kontrole zaredom ostala manja od 10 mm smatra se benignom (US-1). "
+                          "Promena koja je nestala ne upisuje se kao opservacija.")
+US_DOPPLER = TField("doppler", "Kolor dopler", "text")
+US_RELATION = TField("relation", "Odnos prema krvnim sudovima, kapsuli i žučnim putevima", "text")
+US_OBS_FIELDS = (SEGMENTS, US_SIZE, US_DIMS, US_ECHO, US_BENIGN, US_FOLLOWED, US_DOPPLER, US_RELATION, NOTE)
+US_OBS_BY_KEY = {f.key: f for f in US_OBS_FIELDS}
+
+US_CATS = ("US-1", "US-2", "US-3")
+US_NAMES = {"US-1": "negativan nalaz", "US-2": "ispod praga", "US-3": "pozitivan nalaz"}
+US_SEVERITY = {"US-1": 1, "US-2": 2, "US-3": 3}
+_US_GROUP = {"US-1": "benign", "US-2": "probably", "US-3": "suspicious"}
+_GROUP.update(_US_GROUP)
+US_ADVICE = {
+    "US-1": "Negativan nalaz ultrazvučnog praćenja. Nastaviti ultrazvučno praćenje za 6 meseci.",
+    "US-2": "Promena manja od 10 mm koja nije sigurno benigna. Ponoviti ultrazvuk za 3 do 6 meseci, najviše dva puta; "
+            "ako promena nestane ili ostane manja od 10 mm, smatra se benignom i nastavlja se praćenje na 6 meseci.",
+    "US-3": "Pozitivan nalaz ultrazvučnog praćenja. Predlaže se dijagnostički višefazni CT ili MR jetre sa "
+            "kontrastnim sredstvom.",
+}
+US_ADVICE_VISC = ("Pregled je bio znatno ograničen (VIS-C). Ponoviti ultrazvuk u roku od 3 meseca; ako i tada bude "
+                  "VIS-C, razmotriti drugi način praćenja (skraćeni MR ili višefazni CT ili MR).")
+US_ADVICE_VISC_ALT = ("Pregled je bio znatno ograničen (VIS-C), a verovatno će i sledeći biti ograničen. Razmotriti "
+                      "drugi način praćenja (skraćeni MR ili višefazni CT ili MR).")
+US_ADVICE_NOT_REC = ("Po LI-RADS praćenje ultrazvukom se kod ovog pacijenta ne preporučuje; o daljem praćenju odlučuje "
+                     "ordinirajući lekar.")
+
+
+def kind_of(report: dict) -> str:
+    return (report or {}).get("kind") or KIND_CTMR
+
+
+def us_not_applicable(report: dict) -> str | None:
+    """Below 18 years or no high-risk reason: no US category (coordinator: as for CT/MRI)."""
+    a = report.get("answers") or {}
+    age = age_of(report)
+    if age is not None and age < CHILD_AGE:
+        return "pacijent je mlađi od 18 godina"
+    if not as_list(a.get("risk")):
+        return "nije naveden razlog za grupu visokog rizika (ciroza, hronični hepatitis B, sadašnji ili raniji HCC)"
+    return None
+
+
+def us_obs_category(obs: dict) -> tuple[str | None, str]:
+    """(US-1 / US-2 / US-3 or None without a size, why) for one observation."""
+    v = obs.get("values") or {}
+    if (v.get("us_benign") or "none") != "none":
+        return "US-1", "sigurno benigna promena"
+    size = number(v.get("size_mm"))
+    if size is None:
+        return None, "nema veličine"
+    if size >= 10:
+        return "US-3", f"{_num(size)} mm, nije sigurno benigna (10 mm i više)"
+    if v.get("followed"):
+        return "US-1", f"{_num(size)} mm, posle dve kontrole i dalje manja od 10 mm (smatra se benignom)"
+    return "US-2", f"{_num(size)} mm, nije sigurno benigna (manja od 10 mm)"
+
+
+def us_advice(report: dict, cat: str | None) -> str:
+    """By category and visualisation score: US-3 always recall; VIS-C (US-1/2) repeat in 3 months or, with a risk
+    factor for another VIS-C or a VIS-C before, another way of surveillance; else by category."""
+    if cat is None:
+        return ""
+    a = report.get("answers") or {}
+    if cat == "US-3":
+        text = US_ADVICE["US-3"]
+    elif a.get("vis") == "C":
+        text = US_ADVICE_VISC_ALT if (as_list(a.get("visc_risk")) or a.get("prev_visc")) else US_ADVICE_VISC
+    else:
+        text = US_ADVICE.get(cat, "")
+    if as_list(a.get("not_rec")):
+        text += " " + US_ADVICE_NOT_REC
+    return text
+
+
+def us_evaluate(report: dict) -> dict:
+    """{na, cat (calculated), why: [steps], final, changed, advice, obs: {n: (cat, why)}} for the whole examination."""
+    a = report.get("answers") or {}
+    na = us_not_applicable(report)
+    out = {"na": na, "cat": None, "why": [], "final": None, "changed": False, "advice": "", "obs": {}, "notes": []}
+    for o in report.get("observations") or []:
+        out["obs"][o.get("n")] = us_obs_category(o)
+    if na:
+        return out
+    found = []
+    for o in report.get("observations") or []:
+        c, why = out["obs"][o.get("n")]
+        if c:
+            found.append((c, f"opservacija {o.get('n')}: {why}"))
+    if a.get("distortion"):
+        found.append(("US-3", "parenhimska distorzija"))
+    if as_list(a.get("thrombus")):
+        found.append(("US-3", "novi tromb u veni"))
+    obs = report.get("observations") or []
+    if not found and obs:
+        out["notes"].append("Upišite veličinu opservacije – bez nje kategorija ne može da se odredi.")
+        return out
+    if not found:
+        out["cat"] = "US-1"
+        out["why"].append("bez opservacija")
+    else:
+        top = max(US_SEVERITY[c] for c, _w in found)
+        out["cat"] = US_CATS[top - 1]
+        out["why"] = [w for c, w in found if US_SEVERITY[c] == top]
+    if any(c is None for c, _w in out["obs"].values()):
+        out["notes"].append("Neka opservacija nema veličinu; kategorija je izračunata bez nje.")
+    s = report.get("summary") or {}
+    fin = s.get("cat_final")
+    out["final"] = fin if fin in US_CATS else out["cat"]
+    out["changed"] = fin in US_CATS and fin != out["cat"]
+    out["advice"] = us_advice(report, out["final"])
+    return out
+
+
+def us_missing(report: dict) -> list[tuple[str, str]]:
+    out = []
+    a, c = report.get("answers") or {}, report.get("comments") or {}
+    if not valid_patient_id(report.get("patient_id")):
+        out.append(("patient_id", "ID pacijenta (broj od 1 do 999999)"))
+    if _iso(report.get("exam_date")) is None:
+        out.append(("exam_date", "Datum pregleda"))
+    if age_of(report) is None:
+        out.append(("age_years", "Starost pacijenta (navršene godine)"))
+    if not as_list(a.get("risk")):
+        out.append(("risk", "Grupa visokog rizika (razlog)"))
+    if not _filled(a.get("vis")):
+        out.append(("vis", "Prikazivost jetre (VIS-A, VIS-B ili VIS-C)"))
+    elif a.get("vis") in ("B", "C") and not as_list(a.get("vis_reason")):
+        out.append(("vis_reason", f"Razlog ograničenja uz VIS-{a['vis']}"))
+    if "other" in as_list(a.get("vis_reason")) and not _filled(c.get("vis_reason")):
+        out.append(("vis_reason", "Razlog ograničenja „Drugo”: opišite u komentaru"))
+    if a.get("distortion") and not as_list(a.get("distortion_segments")):
+        out.append(("distortion_segments", "Parenhimska distorzija: segment(i)"))
+    obs = report.get("observations") or []
+    if not obs and not report.get("no_obs"):
+        out.append(("observations", "Opservacije: dodajte opservaciju ili označite „Bez opservacija u jetri”"))
+    ns = [o.get("n") for o in obs]
+    for o in obs:
+        v, n = o.get("values") or {}, o.get("n")
+        if ns.count(n) > 1:
+            out.append((f"o{n}.n", f"Opservacija {n}: broj se ponavlja"))
+        if not as_list(v.get("segments")):
+            out.append((f"o{n}.segments", f"Opservacija {n}: segment"))
+        if number(v.get("size_mm")) is None:
+            out.append((f"o{n}.size_mm", f"Opservacija {n}: najveći promer u mm"))
+        if v.get("us_benign") == "other" and not _filled(v.get("note")):
+            out.append((f"o{n}.note", f"Opservacija {n}: navedite benignu promenu u napomeni"))
+        if v.get("followed") and (number(v.get("size_mm")) or 0) >= 10:
+            out.append((f"o{n}.followed", f"Opservacija {n}: „posle dve kontrole manja od 10 mm” ne slaže se sa "
+                                          "veličinom od 10 mm ili više"))
+    ev = us_evaluate(report)
+    if ev["na"]:
+        return out
+    s = report.get("summary") or {}
+    if ev["final"] is None:
+        out.append(("summary.cat", "Kategorija pregleda"))
+    elif ev["changed"] and not (s.get("reason") or "").strip():
+        out.append(("summary.reason", f"Razlog promene {ev['cat'] or 'izračunate kategorije'} u {s.get('cat_final')}"))
+    return out
+
+
+def us_obs_text(o: dict, cat_why: tuple) -> str:
+    v, n = o.get("values") or {}, o.get("n")
+    head = segments_text(v)
+    parts = []
+    size = number(v.get("size_mm"))
+    if size is not None:
+        parts.append(f"{_num(size)} mm" + (f" (ostali promeri {v['dims'].strip()} mm)" if _filled(v.get("dims")) else ""))
+    if _filled(v.get("echo")):
+        parts.append(_lc(label_of(US_ECHO, v["echo"])))
+    if (v.get("us_benign") or "none") != "none":
+        parts.append("sigurno benigna – " + _lc(label_of(US_BENIGN, v["us_benign"]).split(" (")[0]))
+    if v.get("followed"):
+        parts.append("ranije US-2, posle dve kontrole i dalje manja od 10 mm")
+    for k, word in (("doppler", "kolor dopler"), ("relation", "odnos prema okolnim strukturama")):
+        if _filled(v.get(k)):
+            parts.append(f"{word}: {v[k].strip()}")
+    if _filled(v.get("note")):
+        parts.append(v["note"].strip())
+    return (f"Opservacija {n}" + (f" ({head})" if head else "") + ": " + "; ".join(parts) + ".").replace(": .", ".")
+
+
+def us_report_text(report: dict, names: dict | None = None) -> str:
+    names = names or {}
+    a, c = report.get("answers") or {}, report.get("comments") or {}
+    who = report.get("finalized_by") or report.get("doctor") or ""
+    age = age_of(report)
+    lines = [f"ULTRAZVUK JETRE – {EDITIONS.get(report.get('rules') or US_RULES, US_EDITION)}",
+             (f"ID pacijenta: {report.get('patient_id') or '—'}      "
+              f"Datum pregleda: {date_label(report.get('exam_date'))}"
+              + (f"      Starost: {age} god." if age is not None else "")),
+             f"Lekar: {names.get(who, who) or '—'}", ""]
+    if _filled(a.get("indication")):
+        lines.append(_with_comment(f"Indikacija: {a['indication'].strip()}", c.get("indication")).rstrip(".") + ".")
+    risk = _labels(RISK, a.get("risk"))
+    if risk:
+        lines.append(_with_comment("Grupa visokog rizika: " + risk, c.get("risk")) + ".")
+    if _filled(a.get("setting")):
+        lines.append(_with_comment("Pregled: " + _lc(label_of(US_SETTING, a["setting"])), c.get("setting")) + ".")
+    if as_list(a.get("not_rec")):
+        lines.append(_with_comment("Praćenje se po LI-RADS ne preporučuje: " + _labels(US_NOT_REC, a.get("not_rec")),
+                                   c.get("not_rec")) + ".")
+    if _filled(a.get("comparison")):
+        lines.append(f"Poređenje: {a['comparison'].strip().rstrip('.')}.")
+    if afp_line(report):
+        lines.append(afp_line(report))
+    if _filled(a.get("vis")):
+        t = "Prikazivost: " + label_of(US_VIS, a["vis"]).split(":")[0]
+        reasons = [x for x in as_list(a.get("vis_reason")) if x != "other"]
+        if reasons and a["vis"] in ("B", "C"):
+            t += " – " + _labels(US_VIS_REASON, reasons)
+        t = _with_comment(t, c.get("vis_reason") or c.get("vis"))
+        if a["vis"] == "C" and as_list(a.get("visc_risk")):
+            t += "; činioci rizika za ponovo ograničen pregled: " + _labels(US_VISC_RISK, a.get("visc_risk"))
+        if a["vis"] == "C" and a.get("prev_visc"):
+            t += "; i prethodni pregled je bio VIS-C"
+        lines.append(t + ".")
+    lines.append("")
+    ev = us_evaluate(report)
+    if ev["na"]:
+        lines += [ADVICE_NA.format(reason=ev["na"]), ""]
+    if _filled(a.get("morphology")):
+        lines.append(_with_comment(f"Jetra: {a['morphology'].strip().rstrip('.')}", c.get("morphology")) + ".")
+    obs = report.get("observations") or []
+    for o in obs:
+        lines.append(us_obs_text(o, ev["obs"].get(o.get("n")) or (None, "")))
+    if not obs and report.get("no_obs"):
+        lines.append("U jetri nema opservacija.")
+    if a.get("distortion"):
+        segs = as_list(a.get("distortion_segments"))
+        lines.append(_with_comment("Parenhimska distorzija" + (f" ({'segment ' if len(segs) == 1 else 'segmenti '}"
+                                                                f"{', '.join(segs)})" if segs else ""),
+                                   c.get("distortion")) + ".")
+    if as_list(a.get("thrombus")):
+        t = "Novi tromb: " + _labels(US_THROMBUS, a.get("thrombus"))
+        if _filled(a.get("thrombus_flow")):
+            t += "; " + _lc(label_of(US_THROMBUS_FLOW, a["thrombus_flow"]))
+        lines.append(_with_comment(t, c.get("thrombus")) + ".")
+    small = []
+    if _filled(a.get("portal_flow")):
+        small.append(_with_comment("protok u veni porti " + _lc(label_of(US_PORTAL, a["portal_flow"])), c.get("portal_flow")))
+    if number(a.get("cbd_mm")) is not None:
+        small.append(_with_comment(f"holedohus {_num(number(a['cbd_mm']))} mm", c.get("cbd_mm")))
+    if _filled(a.get("gallbladder")):
+        small.append(_with_comment(f"žučna kesa: {a['gallbladder'].strip()}", c.get("gallbladder")))
+    if number(a.get("spleen_mm")) is not None:
+        small.append(_with_comment(f"slezina {_num(number(a['spleen_mm']))} mm", c.get("spleen_mm")))
+    if _filled(a.get("ascites")):
+        small.append(_with_comment("ascites: " + _lc(label_of(US_ASCITES, a["ascites"])), c.get("ascites")))
+    if small:
+        lines.append(small[0][:1].upper() + "; ".join(small)[1:] + ".")
+    if _filled(a.get("other_findings")):
+        lines.append(_with_comment(f"Ostalo: {a['other_findings'].strip().rstrip('.')}", c.get("other_findings")) + ".")
+    lines.append("")
+    s = report.get("summary") or {}
+    if ev["final"]:
+        vis = f", VIS-{a['vis']}" if _filled(a.get("vis")) else ""
+        t = f"Kategorija: {ev['final']} ({US_NAMES[ev['final']]}){vis}"
+        if ev["changed"]:
+            t += f"; izračunata {ev['cat'] or '—'}, razlog lekara: {(s.get('reason') or '').strip()}"
+        lines.append(t + ".")
+        if s.get("advice_print", True) is not False and ev["advice"]:
+            lines.append(f"Preporuka: {ev['advice']}")
+    concl = _with_comment(str(a.get("conclusion") or "").strip(), c.get("conclusion"))
+    if concl:
+        lines.append("ZAKLJUČAK: " + concl[0].upper() + concl[1:].rstrip(".") + ".")
+    text = "\n".join(lines).rstrip() + "\n"
+    if report.get("status") == "final" and report.get("finalized_at"):
+        at = datetime.fromisoformat(report["finalized_at"])
+        text += f"\nElektronski potpisao: {names.get(who, who)}, {at:%d.%m.%Y. %H:%M}\n"
+    return text
+
+
+def us_short_title(r: dict, names: dict | None = None) -> str:
+    names = names or {}
+    who = r.get("finalized_by") or r.get("doctor") or ""
+    cat = r.get("lr_max")
+    return (f"UZ jetre (praćenje) {date_label(r.get('exam_date'))} · {names.get(who, who)}"
+            + (f" · LI-RADS {cat}" if cat else " · LI-RADS"))
+
+
+def us_blank(patient: str = "", exam_date: str | None = None, doctor: str = "") -> dict:
+    return dict(blank(patient, exam_date, doctor), kind=KIND_US, rules=US_RULES,
+                summary={"cat_final": None, "reason": "", "advice_print": True})
+
+
+def us_new_obs(n: int) -> dict:
+    return {"n": n, "values": {}}
+
+
+KIND_LABELS = {KIND_CTMR: "CT/MR jetre – dijagnostika (v2018)", KIND_US: "Ultrazvuk jetre – praćenje (US v2024)"}
+
+
+def blank_of(kind: str, patient: str = "", exam_date: str | None = None, doctor: str = "") -> dict:
+    return us_blank(patient, exam_date, doctor) if kind == KIND_US else blank(patient, exam_date, doctor)
 
 
 # ------------------------------------------------------------------------------------------------ the database
@@ -1015,11 +1415,16 @@ def _stamped(report: dict) -> dict:
     beside the doctor's own."""
     ev = evaluate(report)
     obs = []
-    for o in report.get("observations") or []:
-        e = ev.get(o.get("n")) or {}
-        obs.append(dict(o, cat_calc=e.get("cat"), no_cat=e.get("no_cat")))
+    extra = {}
+    if kind_of(report) == KIND_US:
+        obs = [dict(o) for o in report.get("observations") or []]
+        extra["summary"] = dict(report.get("summary") or {}, cat_calc=ev.get("cat"), no_cat=ev.get("na"))
+    else:
+        for o in report.get("observations") or []:
+            e = ev.get(o.get("n")) or {}
+            obs.append(dict(o, cat_calc=e.get("cat"), no_cat=e.get("no_cat")))
     afp = report.get("afp")
-    return {"rules": report.get("rules") or RULES, "answers": report.get("answers") or {},
+    return {**extra, "rules": report.get("rules") or RULES, "answers": report.get("answers") or {},
             "comments": report.get("comments") or {}, "observations": obs, "no_obs": bool(report.get("no_obs")),
             "advice_none": report.get("advice_none", True) is not False,
             "afp": dict(afp) if isinstance(afp, dict) and TL.filled(afp) else None}
@@ -1046,6 +1451,8 @@ class LiradsStore:
         d["no_obs"] = bool(data.get("no_obs"))
         d["advice_none"] = data.get("advice_none", True) is not False
         d["afp"] = data.get("afp") if isinstance(data.get("afp"), dict) else None
+        if isinstance(data.get("summary"), dict):
+            d["summary"] = data["summary"]
         return d
 
     def get(self, report_id: int) -> dict | None:
@@ -1068,10 +1475,12 @@ class LiradsStore:
                                  (patient_id(patient),))
         return [self._row(r) for r in rows]
 
-    def previous(self, patient: str, before_id: int | None = None, exam_date: str | None = None) -> dict | None:
-        """The newest SIGNED CT/MRI report of the patient other than before_id, on or before exam_date."""
+    def previous(self, patient: str, before_id: int | None = None, exam_date: str | None = None,
+                 kind: str = KIND_CTMR) -> dict | None:
+        """The newest SIGNED report of the kind (default CT/MRI) of the patient other than before_id, on or before
+        exam_date."""
         for r in self.of_patient(patient):
-            if r["id"] == before_id or r.get("status") != "final" or r.get("kind") != KIND_CTMR:
+            if r["id"] == before_id or r.get("status") != "final" or r.get("kind") != kind:
                 continue
             if exam_date and (r.get("exam_date") or "") > exam_date:
                 continue
