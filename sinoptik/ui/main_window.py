@@ -1580,17 +1580,8 @@ class MainWindow(QMainWindow):
             if self.case_id is not None or self.dirty:
                 return False                           # the user stayed with the open case
         source = order.get("_source") or order_links.IMG
-        start = {"protocol": None, "answers": {}, "case_number": ""}
-        if source == order_links.NM:
-            from .. import thyroid_cytology
-            try:
-                start = thyroid_cytology.order_start(self.db.conn, order)
-            except (storage.StorageError, *storage.Errors):
-                start = {"protocol": thyroid_cytology.NM_PROTOCOL, "answers": thyroid_cytology.prefill(order),
-                         "case_number": ""}
-            pid = start["protocol"]
-        else:
-            pid = order_links.suggested_protocol(order)
+        start = order_links.order_start(self.db.conn, order, source)     # the source's own start (order_sources)
+        pid = start["protocol"]
         if pid in self.protocols and pid != self.f_protocol.currentData(Qt.UserRole):
             self.f_protocol.setCurrentIndex(self.f_protocol.findData(pid, Qt.UserRole))
             self._protocol_changed(0)
@@ -1622,7 +1613,7 @@ class MainWindow(QMainWindow):
         mine = order_links.allowed_for_order(source, o)
         why = None
         if mine is not None and self.protocol.id not in mine:
-            why = (f"Slučaj po uputnici {o.get('number')} može imati samo: {order_links.WHAT_ALLOWED.get(mine, '')}. "
+            why = (f"Slučaj po uputnici {o.get('number')} može imati samo: {order_links.what_allowed(mine)}. "
                    "Izaberite takav protokol.")
         else:
             try:
@@ -1647,7 +1638,7 @@ class MainWindow(QMainWindow):
         except order_links.LinkError as e:
             QMessageBox.warning(self, "Uputnica", f"Slučaj je sačuvan, ali uputnica nije povezana: {e}")
         except (storage.StorageError, *storage.Errors):
-            tab = "Nuklearna medicina" if o.get("_source") == order_links.NM else "Radiologija"
+            tab = order_links.source_tab(o.get("_source") or order_links.IMG)
             QMessageBox.information(self, "Uputnica", "Slučaj je sačuvan; baza nije bila dostupna za vezu sa "
                                     f"uputnicom – povežite je iz kartice {tab}.")
         else:
@@ -1672,8 +1663,8 @@ class MainWindow(QMainWindow):
             mine = order_links.allowed_for_order(source, o)
             if mine is not None:
                 allowed = mine if allowed is None else allowed & mine
-            line = (f"Uputnica {o.get('number')} · {order_links.SOURCES[source]} · "
-                    + (order_links.WHAT_ALLOWED.get(mine, "") if mine else "protokol po izboru patologa")
+            line = (f"Uputnica {o.get('number')} · {order_links.source_name(source)} · "
+                    + (order_links.what_allowed(mine) if mine else "protokol po izboru patologa")
                     + " · povezuje se pri čuvanju") + (f"\n{line}" if line else "")
         model = self.f_protocol.model()
         for i in range(model.rowCount()):
