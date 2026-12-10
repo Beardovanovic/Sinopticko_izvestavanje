@@ -430,29 +430,30 @@ def _has_table(conn, name: str) -> bool:
     return conn.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", (name,)).fetchone() is not None
 
 
+# v0.143.0: every table that gives IMG numbers, with the condition that picks its IMG rows. One series: a new IMG
+# number is the largest of all of them plus one. Another order table of the radiologist joins with one line here.
+IMG_TABLES: list[tuple[str, str]] = [("imaging_orders", "1=1"), ("orads_orders", "series='IMG'")]
+
+
 def next_seq(conn, year: int) -> int:
-    """The next IMG number of the year. v0.143.0: the radiologist's O-RADS orders (orads_orders.py, series IMG) are
-    counted in the same series, so one IMG number is never given twice."""
+    """The next IMG number of the year, counted over every table of IMG_TABLES (the imaging centre's own orders and,
+    since v0.143.0, the radiologist's O-RADS orders), so one IMG number is never given twice."""
     n = 0
-    if _has_table(conn, "imaging_orders"):
-        n = conn.execute("SELECT COALESCE(MAX(seq), 0) FROM imaging_orders WHERE year=?", (year,)).fetchone()[0]
-    if _has_table(conn, "orads_orders"):
-        n = max(n, conn.execute("SELECT COALESCE(MAX(seq), 0) FROM orads_orders WHERE series='IMG' AND year=?",
-                                (year,)).fetchone()[0])
+    for table, cond in IMG_TABLES:
+        if _has_table(conn, table):
+            n = max(n, conn.execute(f"SELECT COALESCE(MAX(seq), 0) FROM {table} WHERE {cond} AND year=?",
+                                    (year,)).fetchone()[0])
     return n + 1
 
 
 def img_taken_elsewhere(conn, year: int, seq: int, own: str) -> bool:
-    """Inside the writer's transaction, after its INSERT: the same IMG number in the other table of the series (two
+    """Inside the writer's transaction, after its INSERT: the same IMG number in another table of IMG_TABLES (two
     PCs at the same moment) – the writer rolls back and takes the next number."""
-    if own != "imaging_orders":
-        if not _has_table(conn, "imaging_orders"):
-            return False
-        return conn.execute("SELECT 1 FROM imaging_orders WHERE year=? AND seq=?", (year, seq)).fetchone() is not None
-    if not _has_table(conn, "orads_orders"):
-        return False
-    return conn.execute("SELECT 1 FROM orads_orders WHERE series='IMG' AND year=? AND seq=?",
-                        (year, seq)).fetchone() is not None
+    for table, cond in IMG_TABLES:
+        if table != own and _has_table(conn, table) and conn.execute(
+                f"SELECT 1 FROM {table} WHERE {cond} AND year=? AND seq=?", (year, seq)).fetchone() is not None:
+            return True
+    return False
 
 
 def _now() -> str:
