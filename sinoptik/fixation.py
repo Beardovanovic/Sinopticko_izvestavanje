@@ -126,18 +126,22 @@ def saved(conn, case_id: int | None) -> dict:
 
 
 def from_order(conn, case_id: int | None, case_number: str | None) -> dict:
-    """removed_at / formalin_in of the linked order of the imaging centre (B1), {} when there is none."""
-    from . import imaging_orders, order_links
+    """removed_at / formalin_in of the linked order of the imaging centre (B1), {} when there is none. Which orders
+    give these times, and how, is the source's fixation() in order_sources.py (today only a tissue biopsy of the
+    imaging centre)."""
+    from . import order_links, order_sources
     try:
         links = order_links.links_of_case(conn, case_id, case_number)
     except storage.Errors:
         return {}
     for link in links:
         o = link.get("order")
-        if link.get("source") != order_links.IMG or not o or o.get("status") == "cancelled" or imaging_orders.is_fna(o):
+        src = order_sources.get(link.get("source"))
+        if src is None or src.fixation is None or not o or o.get("status") == "cancelled":
             continue
-        if o.get("taken_at") or o.get("formalin_at"):
-            return {k: v for k, v in (("removed_at", o.get("taken_at")), ("formalin_in", o.get("formalin_at"))) if v}
+        times = src.fixation(o)
+        if times:
+            return times
     return {}
 
 
