@@ -38,6 +38,7 @@ from ..auth import AUTO_LOCK_MINUTES, User, ui_visible
 from . import hitno as hitno_ui
 from . import appfilter
 from . import theme
+from .wrap_toolbar import WrapToolBar
 from .auth_dialogs import ChangePasswordDialog, LoginDialog
 
 REFRESH_MS = 20_000
@@ -1757,7 +1758,7 @@ class LabWindow(QMainWindow):
         return not self.locked
 
     def _build(self):
-        tb = QToolBar("Laboratorija")
+        tb = WrapToolBar("Laboratorija")          # wraps onto a second row instead of »
         tb.setMovable(False)
         tb.setToolButtonStyle(Qt.ToolButtonTextOnly)
         self.addToolBar(tb)

@@ -8,6 +8,124 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.135.0 — Praćenje uzoraka: skeniranje po mestima rada, pregled slučaja, „Nije viđeno” (2026-12-10)
+
+- **Mesta rada** (administrator, kartica „Mesta rada”): poređan spisak, na početku Prijem, Makroskopija, Kalupljenje,
+  Sečenje, Bojenje i Predato patologu; preimenovanje, redosled, isključivanje. Svaki računar pamti svoje mesto rada.
+- **„Praćenje uzoraka…”** na traci table laboratorije (laborant, administrator): neprekidno skeniranje nalepnica
+  kaseta, pločica ili koda slučaja; svako skeniranje beleži materijal, mesto rada, vreme, korisnika i računar, uz jasnu
+  potvrdu. Nepoznata ili nečitljiva nalepnica daje upozorenje i ništa se ne upisuje. Ručni unos: PH broj i oznaka
+  kalupa ili pločice.
+- **Pregled slučaja**: svaki kalup i pločica slučaja sa skeniranjima po vremenu i mestom gde je poslednji put viđen.
+  Štampa nalepnica, sačuvana makroskopija, završeno bojenje i arhiviranje / izdavanje iz arhive ulaze iz postojećih
+  tabela, bez dupliranja. Arhiviranje se računa kao poslednje mesto.
+- **„Nije viđeno”**: materijal čije je poslednje skeniranje starije od broja sati koji zadaje administrator (podrazumevano
+  48), a nije stigao do poslednjeg mesta rada ni u arhivu. Broj se vidi na traci.
+- Patolog i lekar na specijalizaciji vide praćenje samo za čitanje, u kartici „Praćenje uzoraka” prozora „Kalupi i
+  pločice u arhivi…”. Skeniranje nije obavezno i ništa ne blokira. Bez imena pacijenata, bez promene šeme baze.
+
+## v0.134.0 — Obdukcija: perinatalna (fetus i novorođenče) i pedijatrijska (2026-12-10)
+
+- **Dva nova šablona u grupi „Obdukcija”**: „Obdukcija – perinatalna (fetus i novorođenče)” (14 odeljaka, 140 stavki)
+  i „Obdukcija – pedijatrijska” (11 odeljaka, 103 stavke). Sopstveni šabloni BRPIS-a, napisani prema objavljenim
+  smernicama za perinatalnu i pedijatrijsku obdukciju (RCPath i drugi; spisak izvora u projektnim fajlovima).
+- **Perinatalna**: klinički i akušerski podaci (gestacijska starost, vreme nastanka smrti antepartalno, intrapartalno
+  ili neonatalno, trudnoća i porođaj), fotografisanje i snimanje, spoljašnji pregled sa merama i stepenom maceracije,
+  dismorfološki pregled po regijama, unutrašnji pregled po organskim sistemima, mase organa, CNS, posteljica,
+  pupčanik i ovojci, dodatna ispitivanja, patohistološki nalaz, zaključak i uzrok smrti (Ia–II), komentari.
+- **Pedijatrijska**: anamneza i okolnosti smrti (okruženje spavanja samo za novorođenče i odojče), spoljašnji pregled
+  sa merama rasta, unutrašnji pregled, mase organa, CNS i oči, dodatna ispitivanja (skelet, toksikologija,
+  mikrobiologija, metabolizam, genetika), patohistološki nalaz, kategorija uzroka smrti (SIDS, SUDI, SUDC…) i uzrok
+  smrti, komentari.
+- Kao obdukcija odraslih: bez ICD-O predloga, bez provere organa, bez RFZO „Pregled” reda, bez okvira Makroskopski
+  opis. Mere celog tela u cm, dužina stopala, pupčanik i posteljica u mm, mase organa u g. Bez polja za ime i bez
+  referentnih vrednosti – percentile i procenu rasta upisuje patolog, program ništa ne računa. Bez promene šeme baze.
+
+## v0.133.0 — Dnevnik specijalizanta: broj slučajeva po organu i vrsti i izmene specijaliste (2026-12-10)
+
+- **Korisnički meni (ime · nivo ▾) → „Dnevnik specijalizanta…”**: lekar na specijalizaciji vidi samo svoj dnevnik;
+  patolog i administrator biraju bilo kog specijalizanta (i bivše specijalizante, po slučajevima koje su pripremili).
+  Ostali nivoi ga ne vide.
+- **Broj slučajeva** koje je specijalizant pripremio, za izabrani period (po datumu potpisivanja, nepotpisan po datumu
+  unosa), po organskom sistemu i vrsti: resekcija, biopsija, biomarkeri, obdukcija, citologija, ex tempore i kolona
+  „Makroskopski opis” (slučajevi u kojima je specijalizant pisao makroskopski opis; već su u ukupnom broju). Klik na
+  broj prikazuje te slučajeve (PH broj); dvoklik otvara slučaj po uobičajenom pravilu ko sme da ga otvori.
+- **„Izmene specijaliste”**: za svaki slučaj koji je specijalizant pripremio a specijalista potpisao – poslednja
+  sačuvana verzija specijalizanta pre predaje prema potpisanoj verziji: broj izmenjenih sinoptičkih stavki od
+  odgovorenih, da li je izmenjena dijagnoza i približan udeo izmenjenog teksta. „Izmene…” prikazuje stavku po stavku,
+  vrednost specijalizanta pored potpisane. Računa se iz postojeće istorije slučaja, pa važi i za stare slučajeve;
+  ništa novo se ne čuva.
+- **Sažetak** za period: broj slučajeva, izmenjenih stavki po slučaju (medijana), udeo potpisanih bez izmena. Bez
+  poređenja specijalizanata i bez ičega o specijalistima (potpisnik se nigde ne prikazuje).
+- **Excel** (specijalizant može da izveze svoj dnevnik) i **strana za specijalizantsku knjižicu** (specijalizant,
+  period, broj slučajeva po organu i vrsti, linija za potpis mentora) – štampa i PDF samo za nivoe koji štampaju.
+  Bez imena pacijenata. Indeks istorije pravi se tek kada se dnevnik prvi put otvori, ne pri pokretanju programa.
+  Bez promene šeme baze.
+
+## v0.132.0 — Nastavna zbirka: anonimni nastavni slučajevi sa fotografijama i preparatima (2026-12-10)
+
+- **„Nastavna zbirka ▾” → „Dodaj u nastavnu zbirku…”** (patolog, administrator): otvoren, sačuvan slučaj (i
+  nepotpisan) dodaje se u zbirku odeljenja sa naslovom, dijagnozom (unapred popunjena iz sačuvanog izveštaja, može se
+  menjati), organskim sistemom (iz šablona), slobodnim oznakama, nastavnom napomenom i izabranim makroskopskim
+  fotografijama i skeniranim preparatima slučaja. Slike ostaju gde jesu – ništa se ne kopira i ništa ne napušta mrežu
+  bolnice. Isti slučaj može biti u zbirci više puta.
+- **Prozor „Nastavna zbirka…”** (patolog, lekar na specijalizaciji, administrator): pretraga po dijagnozi ili
+  naslovu (bez obzira na velika slova i kvačice), organskom sistemu i oznaci. Izabran unos se vidi samo za čitanje:
+  napomena, fotografije i preparati; dvoklik otvara sliku (uvećanje, okretanje).
+- **Anonimno**: u zbirci se ne vide PH broj, ID pacijenta ni datumi. Izvorni slučaj (i „Otvori izvorni slučaj”) vide
+  samo patolog koji je dodao unos i administrator. Naslov, dijagnoza, oznake i napomena sa brojem slučaja ili ID-om
+  pacijenta se ne čuvaju. Preparati se prikazuju bez nalepnice – samo sken tkiva; „Otvori u SlideViewer-u (puna
+  rezolucija)” ostaje, uz napomenu da SlideViewer prikazuje i nalepnicu. Fotografije se ne menjaju, pa pri izboru
+  stoji upozorenje da se biraju fotografije na kojima se ne čita pločica sa brojem.
+- **Kviz**: „Sakrij dijagnozu” krije naslov, dijagnozu i napomenu svih unosa dok se ne pritisne „Prikaži dijagnozu”.
+- Slika ili preparat koji više nije dostupan (premešten, obrisan, računar isključen) označen je „nije više dostupno”,
+  bez greške. Unos menja i uklanja patolog koji ga je dodao ili administrator; lekar na specijalizaciji samo gleda,
+  ostali nivoi ne vide zbirku. Promene vide i ostali računari (osvežavanje uživo); dodavanje, izmena i uklanjanje
+  upisuju se u istoriju izvornog slučaja. Bez promene šeme baze.
+## v0.131.0 — Izvoz za istraživanje: anonimni strukturisani podaci potpisanih slučajeva u Excel (2026-12-10)
+
+- **Izvoz ▾ → „Izvoz za istraživanje…”**: potpisani slučajevi grupe protokola (organskog sistema) ili jednog
+  protokola, potpisani u izabranom periodu; po želji samo slučajevi sa rezultatom za jedan marker (markeri „Stopa
+  pozitivnosti”) i samo sa jednom vrednošću jednog polja protokola.
+- Excel: jedan list po protokolu, jedan red po slučaju – nasumična šifra studije (nova pri svakom izvozu), godina
+  potpisivanja, verzija protokola, svi odgovori protokola (višestruki izbor spojen sa „; ”, brojevi ostaju brojevi),
+  potpisani dodaci sa biomarkerima, pTNM i po jedna kolona za svako antitelo imunohistohemije. List „Opis”: filteri,
+  datum izvoza, broj redova i verzije protokola.
+- Anonimnost: bez broja protokola i ID pacijenta, datumi samo kao godina. Slobodan tekst (tekst izveštaja, komentari,
+  makroskopski opis, napomene) je isključen; „Uključi slobodan tekst” ga dodaje posle upozorenja, a broj protokola i ID
+  pacijenta se i tada uklanjaju iz teksta.
+- Ključ „šifra – PH broj” čuva samo administrator, u posebnoj datoteci (podrazumevano isključeno).
+- Ko izvozi: administrator uvek; patolog samo kada ga administrator označi („Patolozi sa pravom izvoza…”). Svaki izvoz
+  se beleži (ko, kada, filteri, broj redova, slobodan tekst, ključ) i u istoriji svakog izvezenog slučaja. Bez promene
+  šeme baze.
+
+## v0.130.1 — Traka sa alatkama u dva reda umesto » (2026-12-10)
+
+- Kada dugmad gornje trake ne staju u širinu prozora, prelaze u **drugi red** (treći samo u vrlo uskom prozoru) umesto
+  da se sakriju iza dugmeta », čiji se meni zatvarao čim miš izađe iz njega. Dugme » se više ne prikazuje.
+- Po širini prozora, ne po nivou naloga: administrator ima dva reda, a traka koja staje u jedan red (patolog, lekar na
+  specijalizaciji) izgleda kao ranije. Redosled dugmadi, meniji (▾), opisi i prečice su isti; redovi se ponovo slažu
+  pri promeni veličine prozora i kada se opcije pokažu ili sakriju.
+- Isto važi za traku prozora laboratorije.
+
+## v0.130.0 — Drugo mišljenje: kolega patolog pregleda slučaj, obavezno drugo čitanje (2026-12-10)
+
+- **Traži drugo mišljenje…** („Drugo mišljenje ▾”): na sačuvanom, nepotpisanom slučaju patolog kome je slučaj dodeljen
+  (ili administrator) bira kolegu sa nivoom patologa, vrstu („Konsultacija” ili „Obavezno drugo čitanje”) i, po želji,
+  pitanje. Zahtev koji još nije odgovoren može da se povuče.
+- **Za drugo mišljenje (N)…**: kolega na traci alata vidi broj zahteva koji čekaju odgovor (osvežava se odmah). Slučaj
+  otvara samo za čitanje u prozoru „Pregled slučaja”: sačuvani tekst izveštaja, makroskopske fotografije i skenirani
+  preparati (SlideViewer). Odgovor: „Saglasan”, „Delimično saglasan” ili „Nisam saglasan”, uz komentar (obavezan ako
+  nije potpuno saglasan).
+- Na slučaju traka sa zahtevima i odgovorima; posle odgovora „Završna napomena…” (kako je razmimoilaženje razrešeno).
+- **Obavezno drugo čitanje** (administrator): pravila po grupi protokola ili po protokolu, po želji i po vrednosti
+  jednog polja; lista je prazna dok je administrator ne popuni. Kada pravilo važi, a odgovor na „Obavezno drugo
+  čitanje” nije zabeležen, potpis traži upisan razlog (čuva se); podešavanjem potpis može i da se ne dozvoli.
+- Na izveštaju se ništa ne štampa, osim ako administrator uključi red „Slučaj je pregledao i drugi patolog” sa imenom
+  kolege; potpisani izveštaji se nikada ne menjaju.
+- Podešavanja → **„Druga mišljenja…”**: svi zahtevi u periodu (vrsta, oba lekara, saglasnost, završna napomena), izvoz
+  u Excel. Lekar na specijalizaciji ne traži i ne daje drugo mišljenje. Bez imena pacijenata, bez promene šeme baze.
+
 ## v0.129.0 — Arhiva kalupa i pločica: mesta čuvanja, arhiviranje, izdavanje i povraćaj (2026-12-10)
 
 - **Mesta čuvanja** (administrator, kartica „Mesta čuvanja”): stablo prostorija, ormara, fioka i kutija. Mesto u kome

@@ -133,6 +133,13 @@ PERMISSIONS = {
     "archive_work": {"admin", "technician"},
     "konzilijum": {"admin", "pathologist", "resident"},   # Konzilijum (konzilijum.py): sees boards and conclusions
     "konzilijum_edit": {"admin", "pathologist"},          # ... puts cases on a meeting, orders them, the conclusion
+    "second_look": {"admin", "pathologist"},   # „Drugo mišljenje” (second_look.py): asks, is asked, answers
+    # „Izvoz za istraživanje…” (research.py): the Administrator always, a pathologist only when the Administrator named him
+    "research_export": {"admin", "pathologist"},
+    "teaching": {"admin", "pathologist", "resident"},     # „Nastavna zbirka” (teaching.py): looks at the collection
+    "teaching_add": {"admin", "pathologist"},             # ... adds cases, edits and removes own entries
+    "logbook": {"admin", "pathologist", "resident"},      # „Dnevnik specijalizanta” (logbook.py): a resident their own
+    "logbook_all": {"admin", "pathologist"},              # ... any resident's logbook
 }
 PRINT_REFUSED = "Lekar na specijalizaciji ne štampa. Štampa patolog (ili tehničar, administrator)."
 # What each level sees (v0.45): an option of the windows -> the permissions of which any one lets the user use it.
@@ -222,6 +229,12 @@ UI_OPTIONS = {
     "konzilijum": ("konzilijum",),            # „Konzilijum ▾” → „Konzilijum…”, the strip on the case (konzilijum.py)
     "konz_edit": ("konzilijum_edit",),        # „Za konzilijum…”, add, remove, order, „Zaključak konzilijuma”
     "konz_boards": ("manage",),               # Podešavanja → „Konzilijumi…”: the boards (Administrator)
+    "second_look": ("second_look",),          # „Drugo mišljenje ▾”, the strip on the case (second_look.py)
+    "second_look_admin": ("manage",),         # Podešavanja → „Druga mišljenja…”, the rules (Administrator)
+    "research_export": ("research_export",),  # Izvoz ▾ → „Izvoz za istraživanje…” (named pathologists, research.py)
+    "teaching": ("teaching",),                # „Nastavna zbirka ▾” → „Nastavna zbirka…” (teaching.py)
+    "teaching_add": ("teaching_add",),        # „Dodaj u nastavnu zbirku…” on the open case
+    "logbook": ("logbook",),                  # user menu → „Dnevnik specijalizanta…” (logbook.py)
 }
 
 
