@@ -411,6 +411,8 @@ class CaseDB:
         research.create(self.conn)
         from . import teaching                       # Nastavna zbirka: entries and their pictures (no schema bump)
         teaching.create(self.conn)
+        from . import track                          # „Praćenje uzoraka”: scans per station (no schema bump)
+        track.create(self.conn)
         live.create(self.conn)                       # last: its triggers need every table above
         if version < SCHEMA_VERSION:
             self.conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")

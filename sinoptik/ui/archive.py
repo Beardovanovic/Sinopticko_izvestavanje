@@ -338,10 +338,14 @@ class ArchiveDialog(PlainDialog):
             row.addWidget(b)
         row.addStretch(1)
         lay.addLayout(row)
-        lay.addWidget(QLabel("Istorija:"))
+        from .track import TimelineView               # „Praćenje uzoraka”: scans and events of the case
+        self.l_tabs = QTabWidget()
+        self.l_tabs.setMaximumHeight(230)
         self.l_history = QPlainTextEdit(readOnly=True)
-        self.l_history.setMaximumHeight(130)
-        lay.addWidget(self.l_history)
+        self.l_tabs.addTab(self.l_history, "Istorija arhive")
+        self.l_timeline = TimelineView()
+        self.l_tabs.addTab(self.l_timeline, "Praćenje uzoraka")
+        lay.addWidget(self.l_tabs)
         self.shown_case = ""
         self.tabs.addTab(w, "Pretraga")
 
@@ -392,6 +396,7 @@ class ArchiveDialog(PlainDialog):
             lines += [f"{A.when_text(h['at'])}  {h['user_name'] or h['username'] or ''} – {h['action']}: {h['text']}"
                       for h in A.log_rows(self.conn, n)]
         self.l_history.setPlainText("\n".join(lines) or "Nema zapisa.")
+        self.l_timeline.show_case(self.conn, case)
         return True
 
     def _issue_selected(self):
