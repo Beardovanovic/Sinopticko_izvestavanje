@@ -105,6 +105,8 @@ ROLE_OPTIONS[PATHOLOGIST] = ROLE_OPTIONS[PATHOLOGIST] | {"research_export"}   # 
 # „Arhiva kalupa i pločica” (archive.py): the laboratory files and issues, the pathologists look things up
 for _role in (PATHOLOGIST, MAKROSKOP, LAB):
     ROLE_OPTIONS[_role] = ROLE_OPTIONS[_role] | {"archive"}
+# Nastavna zbirka (teaching.py): where pathologists and residents report
+ROLE_OPTIONS[PATHOLOGIST] = ROLE_OPTIONS[PATHOLOGIST] | {"teaching", "teaching_add"}
 
 # Dnevnik specijalizanta (logbook.py): where pathologists and residents report
 ROLE_OPTIONS[PATHOLOGIST] = ROLE_OPTIONS[PATHOLOGIST] | {"logbook"}
