@@ -8,6 +8,22 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.135.0 — Praćenje uzoraka: skeniranje po mestima rada, pregled slučaja, „Nije viđeno” (2026-12-10)
+
+- **Mesta rada** (administrator, kartica „Mesta rada”): poređan spisak, na početku Prijem, Makroskopija, Kalupljenje,
+  Sečenje, Bojenje i Predato patologu; preimenovanje, redosled, isključivanje. Svaki računar pamti svoje mesto rada.
+- **„Praćenje uzoraka…”** na traci table laboratorije (laborant, administrator): neprekidno skeniranje nalepnica
+  kaseta, pločica ili koda slučaja; svako skeniranje beleži materijal, mesto rada, vreme, korisnika i računar, uz jasnu
+  potvrdu. Nepoznata ili nečitljiva nalepnica daje upozorenje i ništa se ne upisuje. Ručni unos: PH broj i oznaka
+  kalupa ili pločice.
+- **Pregled slučaja**: svaki kalup i pločica slučaja sa skeniranjima po vremenu i mestom gde je poslednji put viđen.
+  Štampa nalepnica, sačuvana makroskopija, završeno bojenje i arhiviranje / izdavanje iz arhive ulaze iz postojećih
+  tabela, bez dupliranja. Arhiviranje se računa kao poslednje mesto.
+- **„Nije viđeno”**: materijal čije je poslednje skeniranje starije od broja sati koji zadaje administrator (podrazumevano
+  48), a nije stigao do poslednjeg mesta rada ni u arhivu. Broj se vidi na traci.
+- Patolog i lekar na specijalizaciji vide praćenje samo za čitanje, u kartici „Praćenje uzoraka” prozora „Kalupi i
+  pločice u arhivi…”. Skeniranje nije obavezno i ništa ne blokira. Bez imena pacijenata, bez promene šeme baze.
+
 ## v0.134.0 — Obdukcija: perinatalna (fetus i novorođenče) i pedijatrijska (2026-12-10)
 
 - **Dva nova šablona u grupi „Obdukcija”**: „Obdukcija – perinatalna (fetus i novorođenče)” (14 odeljaka, 140 stavki)

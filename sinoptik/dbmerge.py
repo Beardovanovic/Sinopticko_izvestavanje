@@ -85,7 +85,8 @@ LABELS = {
     "archive_loans": "arhiva kalupa i pločica", "archive_loan_items": "arhiva kalupa i pločica",
     "archive_log": "arhiva kalupa i pločica", "konz_boards": "konzilijumi", "konz_entries": "konzilijumi",
     "second_looks": "druga mišljenja", "second_look_rules": "druga mišljenja", "second_look_passes": "druga mišljenja",
-    "teach_entries": "nastavna zbirka", "teach_items": "nastavna zbirka"}
+    "teach_entries": "nastavna zbirka", "teach_items": "nastavna zbirka",
+    "track_stations": "praćenje uzoraka", "track_scans": "praćenje uzoraka", "track_log": "praćenje uzoraka"}
 
 
 class MergeError(Exception):
