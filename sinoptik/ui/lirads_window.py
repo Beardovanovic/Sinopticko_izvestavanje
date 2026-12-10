@@ -34,7 +34,7 @@ LIST_REFRESH_MS = 20_000
 DB_AWAY = "Baza trenutno nije dostupna, pa izmena nije sačuvana. Pokušajte ponovo za nekoliko trenutaka."
 STATUS = {"draft": "Nacrt", "final": "Potpisan"}
 CALCULATED = "— izračunata —"
-KIND_SHORT = {LR.KIND_CTMR: "CT/MR", LR.KIND_US: "UZ praćenje"}
+KIND_SHORT = {LR.KIND_CTMR: "CT/MR", LR.KIND_US: "UZ praćenje", LR.KIND_TRA: "posle lečenja"}
 
 
 def _cols(options) -> int:
@@ -264,6 +264,16 @@ US_OBS_GROUPS = (
 )
 
 
+TRA_OBS_GROUPS = (
+    ("Mesto", ("segments", "series")),
+    ("Pre lečenja i lečenje", ("pre_cat", "pre_size_mm", "pre_date", "treatment", "treat_date")),
+    ("Nalaz u lečenoj zoni", ("noneval", "noneval_reason", "masslike", "location", "mass_mm", "prev_mass_mm",
+                              "prev_mass_date", "trend")),
+    ("Pomoćne osobine (MR)", ("af_dwi", "af_t2", "af_new", "apply_af")),
+    ("Promena i napomena", ("change", "note")),
+)
+
+
 class ObsCard(QGroupBox):
     """One observation: its fields, the calculated category with the steps, the doctor's category with a reason,
     the advice line with its print tick. US surveillance (kind "us"): the fields and what the observation adds to
@@ -295,8 +305,9 @@ class ObsCard(QGroupBox):
         v.addWidget(self.prev)
         self.rows: dict[str, FieldRow] = {}
         us = kind == LR.KIND_US
-        by_key = LR.US_OBS_BY_KEY if us else LR.OBS_BY_KEY
-        for title, keys in (US_OBS_GROUPS if us else OBS_GROUPS):
+        by_key = {LR.KIND_US: LR.US_OBS_BY_KEY, LR.KIND_TRA: LR.TRA_OBS_BY_KEY}.get(kind, LR.OBS_BY_KEY)
+        groups = {LR.KIND_US: US_OBS_GROUPS, LR.KIND_TRA: TRA_OBS_GROUPS}.get(kind, OBS_GROUPS)
+        for title, keys in groups:
             v.addWidget(_sub(title))
             for k in keys:
                 row = FieldRow(by_key[k], comment=False)
@@ -310,8 +321,10 @@ class ObsCard(QGroupBox):
         fin.addWidget(fin_label)
         self.final = QComboBox()
         self.final.addItem(CALCULATED, "")
-        for c in LR.CATS:
-            self.final.addItem(f"{c} – {LR.NAMES[c]}", c)
+        self.cats = LR.TRA_CATS if kind == LR.KIND_TRA else LR.CATS
+        names = LR.TRA_NAMES if kind == LR.KIND_TRA else LR.NAMES
+        for c in self.cats:
+            self.final.addItem(f"{c} – {names[c]}", c)
         self.final.currentIndexChanged.connect(lambda _i: self._row_changed())
         fin.addWidget(self.final)
         fin.addStretch(1)
@@ -385,20 +398,43 @@ class ObsCard(QGroupBox):
         size = LR.number(vals.get("size_mm"))
         self.rows["followed"].setVisible(bool(vals.get("followed")) or (size is not None and size < 10))
 
+    def _tra_rows(self, report: dict, vals: dict):
+        """Treatment response: show what the chosen treatment and findings need (radiation: the trend)."""
+        rad = LR.tra_radiation(vals)
+        noneval = bool(vals.get("noneval"))
+        mass = vals.get("masslike") or ""
+        mri = (report.get("answers") or {}).get("modality") in ("mri_eca", "mri_hba")
+        self.rows["noneval_reason"].setVisible(noneval)
+        for k in ("masslike", "location", "mass_mm", "prev_mass_mm", "prev_mass_date", "trend", "af_dwi", "af_t2",
+                  "af_new", "apply_af"):
+            self.rows[k].setVisible(not noneval)
+        if noneval:
+            return
+        self.rows["location"].setVisible(mass in ("present", "uncertain"))
+        self.rows["mass_mm"].setVisible(mass in ("present", "uncertain"))
+        for k in ("prev_mass_mm", "prev_mass_date", "trend"):
+            self.rows[k].setVisible(rad and mass == "present")         # kept, but neither used nor printed otherwise
+        for k in ("af_dwi", "af_t2", "apply_af"):
+            self.rows[k].setVisible(mri or bool(vals.get(k) and k != "apply_af"))
+        self.rows["af_new"].setVisible(rad and mri)
+
     def refresh(self, report: dict, ev: dict, show_risk: bool):
         if self.kind == LR.KIND_US:
             return
         vals = self.obs.get("values") or {}
-        tiv = vals.get("tiv") == "definite"
-        benign = (vals.get("benign") or "none") != "none"
-        hba = (report.get("answers") or {}).get("modality") == "mri_hba"
-        self.rows["tiv_vessels"].setVisible(tiv)
-        self.rows["tiv_contig"].setVisible(tiv)
-        self.rows["benign_entity"].setVisible(benign and vals.get("benign") not in ("distinctive", "disappeared"))
-        self.rows["pseudo"].setVisible(bool(ev.get("growth")))
-        for k, oid in (("af_mal", "tp"), ("af_mal", "hbp"), ("af_ben", "hbp"), ("targetoid", "hbp")):
-            b = self.rows[k].choices.buttons[oid]
-            b.setVisible(hba or b.isChecked())
+        if self.kind == LR.KIND_TRA:
+            self._tra_rows(report, vals)
+        else:
+            tiv = vals.get("tiv") == "definite"
+            benign = (vals.get("benign") or "none") != "none"
+            hba = (report.get("answers") or {}).get("modality") == "mri_hba"
+            self.rows["tiv_vessels"].setVisible(tiv)
+            self.rows["tiv_contig"].setVisible(tiv)
+            self.rows["benign_entity"].setVisible(benign and vals.get("benign") not in ("distinctive", "disappeared"))
+            self.rows["pseudo"].setVisible(bool(ev.get("growth")))
+            for k, oid in (("af_mal", "tp"), ("af_mal", "hbp"), ("af_ben", "hbp"), ("targetoid", "hbp")):
+                b = self.rows[k].choices.buttons[oid]
+                b.setVisible(hba or b.isChecked())
         no_cat = ev.get("no_cat")
         calc = ev.get("cat")
         fin = ev.get("final")
@@ -406,13 +442,13 @@ class ObsCard(QGroupBox):
             set_badge(self.badge, None, "bez kategorije")
             self.why.setText(f"Bez LI-RADS kategorije: {no_cat}.")
         else:
-            changed = self.obs.get("cat_final") in LR.CATS and self.obs["cat_final"] != calc
+            changed = self.obs.get("cat_final") in self.cats and self.obs["cat_final"] != calc
             set_badge(self.badge, fin, fin or "–")
             steps = "; ".join(ev.get("why") or [])
             self.why.setText((f"Izračunato: {calc or '—'}" + (f" ({steps})" if steps else "")
                               + (f". U izveštaju: {fin} (promenio lekar)." if changed else ".")))
         self.final.setEnabled(not no_cat and not self._ro)
-        changed = not no_cat and self.obs.get("cat_final") in LR.CATS and self.obs["cat_final"] != calc
+        changed = not no_cat and self.obs.get("cat_final") in self.cats and self.obs["cat_final"] != calc
         self.reason.setVisible(changed)
         notes = list(ev.get("notes") or [])
         self.notes.setText("\n".join(notes))
@@ -551,7 +587,9 @@ class ReportForm(QWidget):
         self.na.hide()
         v.addWidget(self.na)
         self.rows: dict[str, FieldRow] = {}
-        v.addWidget(self._group("1. Pregled i pacijent", LR.US_EXAM_FIELDS if us else LR.EXAM_FIELDS))
+        tra = kind == LR.KIND_TRA
+        v.addWidget(self._group("1. Pregled i pacijent",
+                                LR.US_EXAM_FIELDS if us else LR.TRA_EXAM_FIELDS if tra else LR.EXAM_FIELDS))
         lab = QGroupBox("2. AFP (po potrebi)")
         lv = QVBoxLayout(lab)
         lv.addWidget(_hint("Samo za opis; vrednost ne menja kategoriju ni preporuku. Prazno se ne štampa. Referentni "
@@ -562,7 +600,7 @@ class ReportForm(QWidget):
         v.addWidget(lab)
         if us:
             v.addWidget(self._group("3. Prikazivost jetre (VIS)", LR.US_VIS_FIELDS))
-        obs = QGroupBox("4. Opservacije" if us else "3. Opservacije")
+        obs = QGroupBox("4. Opservacije" if us else "3. Lečene opservacije" if tra else "3. Opservacije")
         self.obs_box = QVBoxLayout(obs)
         nrow = QHBoxLayout()
         self.no_obs = QCheckBox("Bez opservacija u jetri")
@@ -577,6 +615,11 @@ class ReportForm(QWidget):
         self.add_btn.clicked.connect(lambda: self.add_obs())
         self.obs_box.addWidget(self.add_btn, 0, Qt.AlignLeft)
         v.addWidget(obs)
+        if tra:
+            self.no_obs.hide()                    # a treatment-response report needs a treated observation
+            self.advice_none.hide()
+            self.obs_box.insertWidget(0, _hint("Samo lečene opservacije. Nove ili nelečene opservacije van lečene "
+                                               "zone opisuju se u izveštaju CT/MR jetre – dijagnostika."))
         self.summary: SummaryBox | None = None
         if us:
             self.advice_none.hide()               # the advice of US-1 is on the category box
@@ -630,7 +673,7 @@ class ReportForm(QWidget):
     def add_obs(self, obs: dict | None = None) -> ObsCard:
         if obs is None:
             n = LR.next_n([c.collect() for c in self.cards])
-            obs = LR.us_new_obs(n) if self.kind == LR.KIND_US else LR.new_obs(n)
+            obs = {LR.KIND_US: LR.us_new_obs, LR.KIND_TRA: LR.tra_new_obs}.get(self.kind, LR.new_obs)(n)
         card = ObsCard(obs, kind=self.kind)
         card.changed.connect(self._changed)
         card.remove.connect(self.remove_obs)
@@ -714,7 +757,8 @@ class ReportForm(QWidget):
                 card.refresh_us(ev["obs"].get(card.n))
             self.summary.refresh(ev)
         else:
-            self.rows["hbp_ok"].setVisible("hbp" in LR.as_list(a.get("phases")))
+            self.rows["hbp_ok"].setVisible("hbp" in LR.as_list(a.get("phases")) and self.kind == LR.KIND_CTMR
+                                           or self.kind == LR.KIND_TRA and "hbp" in LR.as_list(a.get("phases")))
             for card in self.cards:
                 card.refresh(report, ev.get(card.n) or {}, show_risk)
         if self.afp is not None:
@@ -1119,7 +1163,7 @@ class LiradsWindow(QMainWindow):
             w.setEnabled(not ro)
         self.a_save.setEnabled(not ro)
         self.a_final.setEnabled(not ro)
-        self.a_take.setEnabled(not ro and LR.kind_of(r) == LR.KIND_CTMR)
+        self.a_take.setEnabled(not ro and LR.kind_of(r) in (LR.KIND_CTMR, LR.KIND_TRA))
         self.a_add.setEnabled(not ro)
         self.a_reopen.setEnabled(final and LR.may_reopen(self.user, r))
         if final:
@@ -1158,19 +1202,22 @@ class LiradsWindow(QMainWindow):
         if not LR.valid_patient_id(r.get("patient_id")):
             QMessageBox.information(self, "Preuzmi lezije", "Prvo upišite ID pacijenta.")
             return 0
+        tra = LR.kind_of(r) == LR.KIND_TRA
+        kinds = (LR.KIND_TRA, LR.KIND_CTMR) if tra else LR.KIND_CTMR
         try:
-            prev = self.store.previous(r["patient_id"], r.get("id"), r.get("exam_date"))
+            prev = self.store.previous(r["patient_id"], r.get("id"), r.get("exam_date"), kind=kinds)
         except storage.Errors:
             QMessageBox.information(self, TITLE, DB_AWAY)
             return 0
         if prev is None:
             QMessageBox.information(self, "Preuzmi lezije", "Za ovog pacijenta nema ranijeg potpisanog LI-RADS "
-                                    "izveštaja u BRPIS-u. Stariji pregledi porede se ručno.")
+                                    "izveštaja u BRPIS-u. Stariji pregledi porede se ručno"
+                                    + (" (lečene lezije upišite ručno)." if tra else "."))
             return 0
-        obs = LR.observations_from(prev, r.get("exam_date"))
+        obs = LR.tra_observations_from(prev) if tra else LR.observations_from(prev, r.get("exam_date"))
         if not obs:
             QMessageBox.information(self, "Preuzmi lezije", f"Izveštaj od {LR.date_label(prev['exam_date'])} nema "
-                                    "opservacija.")
+                                    + ("opservacija LR-4, LR-5 ili LR-M." if tra else "opservacija."))
             return 0
         if self.form.cards and QMessageBox.question(
                 self, "Preuzmi lezije", "Zameniti sadašnje opservacije opservacijama iz izveštaja od "

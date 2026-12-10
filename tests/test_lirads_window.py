@@ -233,7 +233,7 @@ def test_us_report_in_the_same_window(db, qapp, quiet, monkeypatch):
     monkeypatch.setattr(LW, "confirm_password", lambda *a, **k: True)
     u = _users(db)
     w = _win(db, u["rad"])
-    assert set(w.a_new_kind) == {LR.KIND_CTMR, LR.KIND_US}
+    assert set(w.a_new_kind) == {LR.KIND_CTMR, LR.KIND_US, LR.KIND_TRA}
     w.a_new_kind[LR.KIND_US].trigger()
     assert w.form.kind == LR.KIND_US and w.f_rules.text() == "LI-RADS US praćenje v2024"
     assert not w.a_take.isEnabled()                               # „Preuzmi lezije” is for CT/MR
@@ -293,6 +293,75 @@ def test_us_choices_fit_their_room(db, qapp):
     u = _users(db)
     w = _win(db, u["rad"])
     w.new_exam(ask=False, kind=LR.KIND_US)
+    w.form.add_obs()
+    for row in list(w.form.rows.values()) + list(w.form.cards[0].rows.values()):
+        ch = row.choices
+        if ch is None:
+            continue
+        room = LW.CHOICES_W - (LW.COMMENT_W + 10 if row._comment else 0)
+        widest = max(b.sizeHint().width() for b in ch.buttons.values())
+        assert ch.cols == 1 or ch.cols * widest + (ch.cols - 1) * 14 <= room, row.field.key
+    w.dirty = False
+    w.close()
+
+
+# ================================================================ treatment response v2024 (plan step 6)
+def test_tra_report_takes_treated_lesions_and_calculates(db, qapp, quiet, monkeypatch):
+    from sinoptik.ui import lirads_window as LW
+    monkeypatch.setattr(LW, "confirm_password", lambda *a, **k: True)
+    u = _users(db)
+    s = LR.LiradsStore(db.conn)
+    diag = _exam()
+    diag["exam_date"] = "2026-06-01"
+    diag["observations"] = [_obs(1, size_mm="24", aphe="nonrim", washout="nonperipheral"),
+                            _obs(2, segments=["II"], size_mm="8", benign="definite", benign_entity="cyst")]
+    s.finalize(diag, u["rad"])
+    w = _win(db, u["rad"])
+    w.a_new_kind[LR.KIND_TRA].trigger()
+    assert w.form.kind == LR.KIND_TRA and w.f_rules.text() == "LI-RADS CT/MR odgovor na lečenje v2024"
+    assert w.a_take.isEnabled() and w.form.no_obs.isHidden()
+    w.f_patient.setText("104242")
+    rows = w.form.rows
+    rows["age_years"].set_value("62")
+    rows["risk"].set_value(["cirrhosis"])
+    rows["modality"].set_value("mri_eca")
+    rows["phases"].set_value(["arterial", "pvp", "delayed", "dwi"])
+    rows["adequacy"].set_value("adequate")
+    assert w.take_previous() == 1                                 # the LR-5, not the cyst
+    card = w.form.card(1)
+    assert card.rows["pre_cat"].value() == "LR-5" and card.rows["pre_size_mm"].value() == "24"
+    names = [card.final.itemData(i) for i in range(card.final.count())]
+    assert "LR-TR Nonprogressing" in names and "LR-5" not in names
+    card.rows["treatment"].set_value("tare")
+    card.rows["treat_date"].set_value("2026-07-01")
+    card.rows["masslike"].set_value("present")
+    card._row_changed()
+    assert card.rows["trend"].isVisibleTo(card) and card.rows["af_new"].isVisibleTo(card)
+    card.rows["trend"].set_value("stable")
+    card.rows["mass_mm"].set_value("18")
+    card._row_changed()
+    assert card.badge.text() == "LR-TR Nonprogressing"
+    assert card.advice.text() == LR.TRA_ADVICE["LR-TR Nonprogressing"]
+    card.rows["treatment"].set_value("rfa")
+    card._row_changed()
+    assert card.badge.text() == "LR-TR Viable" and not card.rows["trend"].isVisibleTo(card)
+    card.rows["noneval"].set_value(True)
+    card._row_changed()
+    assert card.badge.text() == "LR-TR Nonevaluable" and not card.rows["masslike"].isVisibleTo(card)
+    assert any("razlog zašto" in w.missing_list.item(i).text() for i in range(w.missing_list.count()))
+    card.rows["noneval_reason"].set_value(["motion"])
+    card._row_changed()
+    w.finalize()
+    assert w.report["status"] == "final" and w.report["lr_max"] == "LR-TR Nonevaluable", quiet
+    assert "posle lečenja" in w.list.item(0).text()
+    w.close()
+
+
+def test_tra_choices_fit_their_room(db, qapp):
+    from sinoptik.ui import lirads_window as LW
+    u = _users(db)
+    w = _win(db, u["rad"])
+    w.new_exam(ask=False, kind=LR.KIND_TRA)
     w.form.add_obs()
     for row in list(w.form.rows.values()) + list(w.form.cards[0].rows.values()):
         ch = row.choices

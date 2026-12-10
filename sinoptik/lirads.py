@@ -29,6 +29,8 @@ of the coordinator (10 Dec 2026, 18:31-18:33 Belgrade) are noted where they are 
 Second kind (plan step 5, v0.141.0): LI-RADS US Surveillance v2024 (kind "us", us_* functions): one category for
 the whole ultrasound examination (US-1/2/3) with the visualisation score VIS-A/B/C; evaluate(), missing(),
 report_text() and short_title() pick the kind from report["kind"].
+Third kind (plan step 6, v0.142.0): LI-RADS CT/MRI Treatment Response v2024, nonradiation and radiation (kind "tra",
+tra_* functions): an LR-TR category per treated observation, taken over from the earlier signed report.
 
 The reports live in the shared database in the tables lirads_reports and lirads_log, made when first needed, so no
 schema version is needed.
@@ -168,7 +170,7 @@ STATUS = TField("status", "Status opservacije", "radio", _o(
     ("path_malignant", "Patohistološki dokazan malignitet (bez kategorije)"),
     ("path_benign", "Patohistološki dokazana benigna nehepatocelularna lezija (bez kategorije)"),
     ("treated", "Lečena lezija (bez kategorije)")),
-    hint="Procena odgovora na lečenje (LI-RADS TRA) nije deo ovog obrasca.")
+    hint="Lečena lezija se opisuje u izveštaju „Procena odgovora na lečenje” (Novi pregled ▾).")
 NC = TField("nc", "Kategorija ne može da se odredi: ključne faze nedostaju ili su loše (LR-NC)", "bool",
             hint="Samo kad je moguć širok raspon (od benigne do maligne). Kad ostaju samo susedne kategorije (npr. "
                  "LR-4 ili LR-5), koristi se „Nesigurno između”, ne LR-NC.")
@@ -306,7 +308,7 @@ TIV_CAUSE = {"lr5": "sigurno poreklom od hepatocelularnog karcinoma",
              "other": "verovatno poreklom od hepatocelularnog karcinoma"}
 NO_CAT = {"path_malignant": "patohistološki dokazan malignitet – navodi se patohistološka dijagnoza",
           "path_benign": "patohistološki dokazana benigna nehepatocelularna lezija – navodi se patohistološka dijagnoza",
-          "treated": "lečena lezija – procena odgovora na lečenje nije deo ovog obrasca"}
+          "treated": "lečena lezija – odgovor na lečenje se procenjuje u posebnom izveštaju (LI-RADS TRA)"}
 
 # published proportions (on the screen only, Administrator's RISK_KEY): van der Pol et al., Gastroenterology
 # 2019;156:976-986 (17 studies, 3556 observations), % HCC / % any malignancy
@@ -570,6 +572,8 @@ def evaluate(report: dict) -> dict:
     US surveillance: us_evaluate() (one category for the whole examination)."""
     if kind_of(report) == KIND_US:
         return us_evaluate(report)
+    if kind_of(report) == KIND_TRA:
+        return tra_evaluate(report)
     na = not_applicable(report)
     out = {"na": na}
     for o in report.get("observations") or []:
@@ -598,6 +602,8 @@ def highest(report: dict, ev: dict | None = None) -> str | None:
     ev = ev if ev is not None else evaluate(report)
     if kind_of(report) == KIND_US:
         return ev.get("final")
+    if kind_of(report) == KIND_TRA:
+        return tra_highest(report, ev)
     cats = [ev[o.get("n")]["final"] for o in report.get("observations") or [] if ev.get(o.get("n"))]
     cats = [c for c in cats if c]
     return max(cats, key=lambda c: SEVERITY[c]) if cats else None
@@ -696,6 +702,8 @@ def missing(report: dict) -> list[tuple[str, str]]:
     """What must be filled (or is contradictory) before signing: (key or 'o<n>.<key>', text)."""
     if kind_of(report) == KIND_US:
         return us_missing(report)
+    if kind_of(report) == KIND_TRA:
+        return tra_missing(report)
     out = []
     a = report.get("answers") or {}
     if not valid_patient_id(report.get("patient_id")):
@@ -884,6 +892,8 @@ def report_text(report: dict, names: dict | None = None) -> str:
     """The report as plain text (shown, copied, stored at the signature). No risk percentage, no code."""
     if kind_of(report) == KIND_US:
         return us_report_text(report, names)
+    if kind_of(report) == KIND_TRA:
+        return tra_report_text(report, names)
     names = names or {}
     a, c = report.get("answers") or {}, report.get("comments") or {}
     who = report.get("finalized_by") or report.get("doctor") or ""
@@ -962,6 +972,8 @@ def short_title(r: dict, names: dict | None = None) -> str:
     """„CT/MR jetre 10.12.2026. · dr X · LI-RADS LR-5” (lists, the Radiologija tab)."""
     if kind_of(r) == KIND_US:
         return us_short_title(r, names)
+    if kind_of(r) == KIND_TRA:
+        return tra_short_title(r, names)
     names = names or {}
     who = r.get("finalized_by") or r.get("doctor") or ""
     m = {"ct": "CT", "mri_eca": "MR", "mri_hba": "MR"}.get((r.get("answers") or {}).get("modality"), "CT/MR")
@@ -1352,7 +1364,471 @@ KIND_LABELS = {KIND_CTMR: "CT/MR jetre – dijagnostika (v2018)", KIND_US: "Ultr
 
 
 def blank_of(kind: str, patient: str = "", exam_date: str | None = None, doctor: str = "") -> dict:
+    if kind == KIND_TRA:
+        return tra_blank(patient, exam_date, doctor)
     return us_blank(patient, exam_date, doctor) if kind == KIND_US else blank(patient, exam_date, doctor)
+
+
+# ================================================================================================ treatment response v2024
+# Coordinator's plan step 6 (10 Dec 2026, slot v0.142.0): LI-RADS CT/MRI Treatment Response v2024 as a third report
+# kind. ACR "CT/MRI Nonradiation TRA v2024 Core" and "CT/MRI Radiation TRA v2024 Core" restated in our own words. One
+# report = one multiphase CT or MRI after locoregional treatment; every TREATED observation gets its own LR-TR
+# category (calculated, the doctor may set another with a written reason) and its advice line. New or untreated
+# observations outside the treatment zone belong to the diagnostic (CT/MR) report.
+KIND_TRA = "tra"
+TRA_EDITION = "LI-RADS CT/MR odgovor na lečenje v2024"
+TRA_RULES = "tra2024"
+EDITIONS[TRA_RULES] = TRA_EDITION
+
+TRA_SYSTEMIC = TField("systemic", "Uz lokoregionalno lečenje i sistemska terapija", "bool",
+                      hint="Pravila za procenu odgovora tada se primenjuju sa oprezom. Sama sistemska terapija nije "
+                           "predmet ovog obrasca.")
+TRA_EXAM_FIELDS = (AGE, RISK, INDICATION, MODALITY, PHASES, HBP_OK, ADEQUACY, TRA_SYSTEMIC, COMPARISON, TECH_NOTE)
+TRA_EXAM_BY_KEY = {f.key: f for f in TRA_EXAM_FIELDS + (CONCLUSION,)}
+
+TRA_PRE_CAT = TField("pre_cat", "Kategorija pre lečenja", "radio", _o(
+    ("LR-4", "LR-4"), ("LR-5", "LR-5"), ("LR-M", "LR-M"), ("path_hcc", "Patohistološki dokazan HCC")),
+    hint="Procena odgovora važi za lečene opservacije LR-4, LR-5, LR-M ili patohistološki dokazan HCC.")
+TRA_PRE_SIZE = TField("pre_size_mm", "Veličina pre lečenja (mm)", "mm")
+TRA_PRE_DATE = TField("pre_date", "Datum pregleda pre lečenja", "date")
+TRA_TREATMENT = TField("treatment", "Vrsta lečenja", "radio", _o(
+    ("rfa", "Radiofrekventna ablacija (RFA)"),
+    ("mwa", "Mikrotalasna ablacija (MWA)"),
+    ("cryo", "Krioablacija"),
+    ("pei", "Perkutana injekcija etanola"),
+    ("tae", "Transarterijska embolizacija (TAE)"),
+    ("ctace", "Konvencionalna TACE (sa lipiodolom)"),
+    ("debtace", "TACE sa česticama koje otpuštaju lek (DEB-TACE)"),
+    ("resection", "Hirurška resekcija – ivica resekcije"),
+    ("tare", "Radioembolizacija (TARE, Y-90)"),
+    ("sbrt", "Stereotaksična radioterapija (SBRT)")),
+    hint="TARE i SBRT se procenjuju po pravilima za zračenje (kategorija „bez progresije”); ostalo po pravilima "
+         "bez zračenja.")
+TRA_TREAT_DATE = TField("treat_date", "Datum (poslednjeg) lečenja", "date")
+TRA_NONEVAL = TField("noneval", "Prebojavanje ne može da se proceni (LR-TR Nonevaluable)", "bool",
+                     hint="Samo kad je slika loša ili faza nedostaje (pokreti, artefakt, neuspelo ubrizgavanje, jako "
+                          "pogrešno vreme arterijske faze). Ne koristi se kad su faze dobre, a nalaz je samo neobičan.")
+TRA_NONEVAL_REASON = TField("noneval_reason", "Razlog", "check", _o(
+    ("motion", "Pokreti ili drugi artefakt"),
+    ("phase", "Nedostaje potrebna faza"),
+    ("injection", "Neuspelo ubrizgavanje kontrasta"),
+    ("timing", "Pogrešno vreme arterijske faze"),
+    ("other", "Drugo (navesti u napomeni)")))
+TRA_MASSLIKE = TField("masslike", "Masoliko prebojavanje u lečenoj leziji ili uz njenu ivicu", "radio", _o(
+    ("absent", "Nema"),
+    ("uncertain", "Nesigurno (da li postoji ili kakvog je oblika)"),
+    ("present", "Postoji (bilo kog stepena, u bilo kojoj fazi)")),
+    hint="Masoliko = prebojavanje koje zauzima prostor (čvorasto, glatko ili nepravilno). Tanak gladak obod oko "
+         "lečene zone, perfuzione promene, potpun nestanak ili izostanak prebojavanja nisu masoliko prebojavanje.")
+TRA_LOCATION = TField("location", "Mesto prebojavanja", "check", _o(
+    ("inside", "Unutar lečene lezije"), ("margin", "Uz ivicu lečene lezije"), ("surgical", "Uz ivicu resekcije")))
+TRA_MASS_SIZE = TField("mass_mm", "Najveći masoliki deo (mm, jedna dimenzija)", "mm",
+                       hint="Jedna dimenzija najvećeg područja koje se prebojava, bez delova koji se ne prebojavaju; "
+                            "bilo koja faza i bilo koja standardna ravan.")
+TRA_PREV_MASS = TField("prev_mass_mm", "Raniji pregled posle lečenja: masoliki deo (mm)", "mm")
+TRA_PREV_MASS_DATE = TField("prev_mass_date", "Raniji pregled posle lečenja: datum", "date")
+TRA_TREND = TField("trend", "Masoliko prebojavanje u odnosu na raniji pregled posle lečenja", "radio", _o(
+    ("new", "Novo"), ("increased", "Povećano"), ("stable", "Stabilno"), ("decreased", "Smanjeno"),
+    ("unsure", "Nesigurno (stabilno ili povećano)")),
+    hint="Samo posle zračenja (TARE, SBRT). ACR ne daje brojčani prag povećanja: procenjuje radiolog; ranija i "
+         "sadašnja veličina se štampaju.")
+TRA_AF_DWI = TField("af_dwi", "Restrikcija difuzije u istom području (MR)", "bool")
+TRA_AF_T2 = TField("af_t2", "Blag do umeren T2 hiperintenzitet u istom području (MR)", "bool",
+                   hint="Svetliji od jetre, kao slezina bez gvožđa ili tamniji od nje, tamniji od tečnosti.")
+TRA_AF_NEW = TField("af_new", "Pomoćna osobina je nova ili izraženija nego ranije", "bool",
+                    hint="Posle zračenja pomoćna osobina se računa samo ako je nova ili izraženija.")
+TRA_APPLY_AF = TField("apply_af", "Primeni pomoćne osobine na kategoriju", "bool",
+                      hint="Po izboru radiologa, samo MR. Bez zračenja: „neodređeno” postaje „vijabilan tumor”. Posle "
+                           "zračenja: „bez progresije” postaje „vijabilan tumor”. Nema pomoćnih osobina u prilog "
+                           "odsustva tumora.")
+TRA_CHANGE = TField("change", "Promena od ranijeg pregleda", "text")
+TRA_OBS_FIELDS = (SEGMENTS, SERIES, TRA_PRE_CAT, TRA_PRE_SIZE, TRA_PRE_DATE, TRA_TREATMENT, TRA_TREAT_DATE,
+                  TRA_NONEVAL, TRA_NONEVAL_REASON, TRA_MASSLIKE, TRA_LOCATION, TRA_MASS_SIZE, TRA_PREV_MASS,
+                  TRA_PREV_MASS_DATE, TRA_TREND, TRA_AF_DWI, TRA_AF_T2, TRA_AF_NEW, TRA_APPLY_AF, TRA_CHANGE, NOTE)
+TRA_OBS_BY_KEY = {f.key: f for f in TRA_OBS_FIELDS}
+RADIATION = ("tare", "sbrt")
+
+TRA_CATS = ("LR-TR Nonevaluable", "LR-TR Nonviable", "LR-TR Equivocal", "LR-TR Nonprogressing", "LR-TR Viable")
+TRA_NAMES = {"LR-TR Nonevaluable": "ne može da se proceni", "LR-TR Nonviable": "bez vijabilnog tumora",
+             "LR-TR Equivocal": "neodređeno", "LR-TR Nonprogressing": "bez progresije",
+             "LR-TR Viable": "vijabilan tumor"}
+TRA_SEVERITY = {"LR-TR Nonviable": 1, "LR-TR Nonevaluable": 2, "LR-TR Nonprogressing": 3, "LR-TR Equivocal": 4,
+                "LR-TR Viable": 5}
+_GROUP.update({"LR-TR Nonviable": "benign", "LR-TR Nonevaluable": "none", "LR-TR Nonprogressing": "probably",
+               "LR-TR Equivocal": "suspicious", "LR-TR Viable": "malignant"})
+TRA_ADVICE = {
+    "LR-TR Nonevaluable": "Odgovor na lečenje ne može da se proceni zbog tehničkog ograničenja ({reason}). Predlaže se "
+                          "ponovljen višefazni pregled u roku od 3 meseca, istom metodom ako se problem može otkloniti, "
+                          "inače drugom metodom.",
+    "LR-TR Nonviable": "Nema znakova vijabilnog tumora u lečenoj zoni. Nastaviti praćenje višefaznim pregledom za oko "
+                       "3 meseca, po pravilu istom metodom; neobične slučajeve razmotriti na multidisciplinarnom "
+                       "konzilijumu.",
+    "LR-TR Equivocal": "Nalaz u lečenoj zoni je neodređen. Predlaže se kontrolni višefazni pregled za oko 3 meseca, po "
+                       "pravilu istom metodom; neobične slučajeve razmotriti na multidisciplinarnom konzilijumu.",
+    "LR-TR Nonprogressing": "Masoliko prebojavanje posle zračenja je stabilno ili manje, što je posle zračenja često i "
+                            "samo po sebi ne znači vijabilan tumor. Nastaviti praćenje za oko 3 meseca uz ponovljeno "
+                            "merenje.",
+    "LR-TR Viable": "Vijabilan tumor u lečenoj zoni. Predlaže se multidisciplinarni konzilijum; često je indikovano "
+                    "ponovno lečenje.",
+}
+
+
+def tra_radiation(v: dict) -> bool:
+    return (v.get("treatment") or "") in RADIATION
+
+
+def tra_not_applicable(report: dict) -> str | None:
+    """Below 18, no high-risk reason, or fewer than two contrast phases (noncontrast or single-phase imaging)."""
+    a = report.get("answers") or {}
+    age = age_of(report)
+    if age is not None and age < CHILD_AGE:
+        return "pacijent je mlađi od 18 godina"
+    if not as_list(a.get("risk")):
+        return "nije naveden razlog za grupu visokog rizika (ciroza, hronični hepatitis B, sadašnji ili raniji HCC)"
+    phases = as_list(a.get("phases"))
+    if phases and sum(1 for p in phases if p in CONTRAST_PHASES) < 2:
+        return "pregled ima manje od dve faze posle kontrasta"
+    return None
+
+
+def tra_evaluate_obs(report: dict, obs: dict, na: str | None = ...) -> dict:
+    """{cat, why, no_cat, notes, radiation} of one treated observation."""
+    v = obs.get("values") or {}
+    out = {"cat": None, "why": [], "no_cat": None, "notes": [], "radiation": tra_radiation(v)}
+    if na is ...:
+        na = tra_not_applicable(report)
+    if na:
+        out["no_cat"] = na
+        return out
+    if not _filled(v.get("treatment")):
+        out["notes"].append("Izaberite vrstu lečenja – od nje zavise pravila (sa zračenjem ili bez njega).")
+        return out
+    rad = out["radiation"]
+    out["why"].append("pravila posle zračenja" if rad else "pravila bez zračenja")
+    if v.get("noneval"):
+        out["cat"] = "LR-TR Nonevaluable"
+        out["why"].append("prebojavanje ne može da se proceni")
+        return out
+    mass = v.get("masslike") or ""
+    mri = (report.get("answers") or {}).get("modality") in ("mri_eca", "mri_hba")
+    af = bool(v.get("af_dwi") or v.get("af_t2")) and v.get("apply_af", True) is not False and mri
+    if (v.get("af_dwi") or v.get("af_t2")) and not mri:
+        out["notes"].append("Pomoćne osobine postoje samo na MR; na CT se ne računaju.")
+    if not mass:
+        out["notes"].append("Označite da li postoji masoliko prebojavanje.")
+        return out
+    if mass == "absent":
+        out["cat"] = "LR-TR Nonviable"
+        out["why"].append("nema masolikog prebojavanja")
+        return out
+    if not rad:
+        if mass == "present":
+            out["cat"] = "LR-TR Viable"
+            out["why"].append("masoliko prebojavanje postoji")
+        else:
+            out["cat"] = "LR-TR Equivocal"
+            out["why"].append("nesigurno masoliko prebojavanje")
+            if af:
+                out["cat"] = "LR-TR Viable"
+                out["why"].append("pomoćna osobina na MR u istom području: neodređeno → vijabilan tumor")
+        return out
+    # radiation: persistence alone is not viability
+    if mass == "uncertain":
+        out["cat"] = "LR-TR Nonprogressing"
+        out["why"].append("nesigurno masoliko prebojavanje (između „bez vijabilnog tumora” i „bez progresije” bira se "
+                          "manja sigurnost)")
+        return out
+    trend = v.get("trend") or ""
+    if not trend:
+        out["notes"].append("Posle zračenja izaberite da li je masoliko prebojavanje novo, povećano, stabilno ili "
+                            "smanjeno.")
+        return out
+    if trend in ("new", "increased"):
+        out["cat"] = "LR-TR Viable"
+        out["why"].append("masoliko prebojavanje je " + ("novo" if trend == "new" else "povećano"))
+        return out
+    out["cat"] = "LR-TR Nonprogressing"
+    out["why"].append({"stable": "masoliko prebojavanje je stabilno", "decreased": "masoliko prebojavanje je smanjeno",
+                       "unsure": "nesigurno stabilno ili povećano: bira se manja sigurnost"}[trend])
+    if af and trend != "unsure":
+        if v.get("af_new"):
+            out["cat"] = "LR-TR Viable"
+            out["why"].append("nova ili izraženija pomoćna osobina na MR u istom području: bez progresije → "
+                              "vijabilan tumor")
+        else:
+            out["notes"].append("Posle zračenja pomoćna osobina menja kategoriju samo ako je nova ili izraženija.")
+    return out
+
+
+def tra_advice(obs: dict, cat: str | None) -> str:
+    if cat is None:
+        return ""
+    v = obs.get("values") or {}
+    if cat == "LR-TR Nonevaluable":
+        reasons = ", ".join(_lc(label_of(TRA_NONEVAL_REASON, x)).split(" (")[0]
+                            for x in as_list(v.get("noneval_reason"))) or "razlog nije naveden"
+        return TRA_ADVICE[cat].format(reason=reasons)
+    return TRA_ADVICE.get(cat, "")
+
+
+def tra_evaluate(report: dict) -> dict:
+    na = tra_not_applicable(report)
+    out = {"na": na}
+    for o in report.get("observations") or []:
+        ev = tra_evaluate_obs(report, o, na)
+        fin = None
+        if not ev["no_cat"]:
+            f = o.get("cat_final")
+            fin = f if f in TRA_CATS else ev["cat"]
+        ev["final"] = fin
+        ev["advice"] = tra_advice(o, fin)
+        out[o.get("n")] = ev
+    return out
+
+
+def tra_highest(report: dict, ev: dict | None = None) -> str | None:
+    ev = ev if ev is not None else tra_evaluate(report)
+    cats = [ev[o.get("n")]["final"] for o in report.get("observations") or [] if ev.get(o.get("n"))]
+    cats = [c for c in cats if c]
+    return max(cats, key=lambda c: TRA_SEVERITY[c]) if cats else None
+
+
+def tra_missing(report: dict) -> list[tuple[str, str]]:
+    out = []
+    a = report.get("answers") or {}
+    if not valid_patient_id(report.get("patient_id")):
+        out.append(("patient_id", "ID pacijenta (broj od 1 do 999999)"))
+    if _iso(report.get("exam_date")) is None:
+        out.append(("exam_date", "Datum pregleda"))
+    if age_of(report) is None:
+        out.append(("age_years", "Starost pacijenta (navršene godine)"))
+    if not as_list(a.get("risk")):
+        out.append(("risk", "Grupa visokog rizika (razlog)"))
+    if not _filled(a.get("modality")):
+        out.append(("modality", "Metoda (CT ili MR i kontrastno sredstvo)"))
+    phases = as_list(a.get("phases"))
+    if not phases:
+        out.append(("phases", "Urađene faze"))
+    if not _filled(a.get("adequacy")):
+        out.append(("adequacy", "Kvalitet pregleda"))
+    obs = report.get("observations") or []
+    if not obs:
+        out.append(("observations", "Lečena opservacija: dodajte je ili preuzmite iz ranijeg izveštaja"))
+    ev = tra_evaluate(report)
+    ns = [o.get("n") for o in obs]
+    for o in obs:
+        v, n = o.get("values") or {}, o.get("n")
+        e = ev.get(n) or {}
+        if ns.count(n) > 1:
+            out.append((f"o{n}.n", f"Opservacija {n}: broj se ponavlja"))
+        if not as_list(v.get("segments")):
+            out.append((f"o{n}.segments", f"Opservacija {n}: segment"))
+        if not _filled(v.get("pre_cat")):
+            out.append((f"o{n}.pre_cat", f"Opservacija {n}: kategorija pre lečenja"))
+        if number(v.get("pre_size_mm")) is None:
+            out.append((f"o{n}.pre_size_mm", f"Opservacija {n}: veličina pre lečenja"))
+        if not _filled(v.get("treatment")):
+            out.append((f"o{n}.treatment", f"Opservacija {n}: vrsta lečenja"))
+        if _iso(v.get("treat_date")) is None:
+            out.append((f"o{n}.treat_date", f"Opservacija {n}: datum lečenja"))
+        if e.get("no_cat"):
+            continue
+        if v.get("noneval") and not as_list(v.get("noneval_reason")):
+            out.append((f"o{n}.noneval_reason", f"Opservacija {n}: razlog zašto prebojavanje ne može da se proceni"))
+        if "other" in as_list(v.get("noneval_reason")) and not _filled(v.get("note")):
+            out.append((f"o{n}.note", f"Opservacija {n}: navedite razlog u napomeni"))
+        fin = e.get("final")
+        if fin is None:
+            out.append((f"o{n}.cat", f"Opservacija {n}: kategorija odgovora na lečenje"))
+            continue
+        rad = e.get("radiation")
+        if fin == "LR-TR Equivocal" and rad:
+            out.append((f"o{n}.cat", f"Opservacija {n}: posle zračenja nema kategorije „neodređeno” (koristi se "
+                                     "„bez progresije”)"))
+        if fin == "LR-TR Nonprogressing" and not rad:
+            out.append((f"o{n}.cat", f"Opservacija {n}: „bez progresije” postoji samo posle zračenja (TARE, SBRT)"))
+        if o.get("cat_final") in TRA_CATS and o["cat_final"] != e.get("cat") and not (o.get("reason") or "").strip():
+            out.append((f"o{n}.reason", f"Opservacija {n}: razlog promene {e.get('cat') or 'izračunate kategorije'} "
+                                        f"u {o['cat_final']}"))
+        if fin in ("LR-TR Viable", "LR-TR Equivocal", "LR-TR Nonprogressing") \
+                and number(v.get("mass_mm")) is None and not v.get("noneval"):
+            out.append((f"o{n}.mass_mm", f"Opservacija {n}: veličina najvećeg masolikog dela"))
+    return out
+
+
+def tra_obs_text(report: dict, o: dict, ev: dict) -> list[str]:
+    v, n = o.get("values") or {}, o.get("n")
+    head = [x for x in (segments_text(v),
+                        f"serija/slika {v['series'].strip()}" if _filled(v.get("series")) else "") if x]
+    parts = []
+    pre = label_of(TRA_PRE_CAT, v.get("pre_cat")) if _filled(v.get("pre_cat")) else ""
+    if pre or number(v.get("pre_size_mm")) is not None:
+        t = "pre lečenja " + (pre if pre.startswith("LR") else _lc(pre))
+        if number(v.get("pre_size_mm")) is not None:
+            t += f", {_num(number(v['pre_size_mm']))} mm"
+        if _iso(v.get("pre_date")):
+            t += f" ({date_label(_iso(v['pre_date']))})"
+        parts.append(t.replace("pre lečenja , ", "pre lečenja "))
+    if _filled(v.get("treatment")):
+        t = "lečenje: " + _lc(label_of(TRA_TREATMENT, v["treatment"]))
+        if _iso(v.get("treat_date")):
+            t += f" {date_label(_iso(v['treat_date']))}"
+        parts.append(t)
+    if v.get("noneval"):
+        r = _labels(TRA_NONEVAL_REASON, [x for x in as_list(v.get("noneval_reason")) if x != "other"])
+        parts.append("prebojavanje ne može da se proceni" + (f" ({r})" if r else ""))
+    elif _filled(v.get("masslike")):
+        m = {"absent": "bez masolikog prebojavanja", "uncertain": "nesigurno masoliko prebojavanje",
+             "present": "masoliko prebojavanje"}[v["masslike"]]
+        if v["masslike"] != "absent" and as_list(v.get("location")):
+            m += " (" + _labels(TRA_LOCATION, v.get("location")) + ")"
+        if v["masslike"] != "absent" and number(v.get("mass_mm")) is not None:
+            m += f", najveći masoliki deo {_num(number(v['mass_mm']))} mm"
+        parts.append(m)
+        if tra_radiation(v) and v["masslike"] == "present" and _filled(v.get("trend")):
+            t = "u odnosu na raniji pregled posle lečenja: " + _lc(label_of(TRA_TREND, v["trend"]).split(" (")[0])
+            if number(v.get("prev_mass_mm")) is not None:
+                t += f" (ranije {_num(number(v['prev_mass_mm']))} mm"
+                t += f", {date_label(_iso(v['prev_mass_date']))})" if _iso(v.get("prev_mass_date")) else ")"
+            parts.append(t)
+    afs = [w for k, w in (("af_dwi", "restrikcija difuzije"), ("af_t2", "blag do umeren T2 hiperintenzitet"))
+           if v.get(k)]
+    if afs:
+        parts.append("pomoćne osobine: " + ", ".join(afs) + (" (nove ili izraženije)" if v.get("af_new") else "")
+                     + (" (nisu primenjene na kategoriju)" if v.get("apply_af", True) is False else ""))
+    if _filled(v.get("change")):
+        parts.append(f"promena od ranijeg pregleda: {v['change'].strip()}")
+    if _filled(v.get("note")):
+        parts.append(v["note"].strip())
+    out = [f"Lečena opservacija {n}" + (f" ({'; '.join(head)})" if head else "") + ": "
+           + ("; ".join(parts) + "." if parts else "")]
+    if ev.get("no_cat"):
+        out.append(f"Bez LI-RADS kategorije: {ev['no_cat']}.")
+        return [x.rstrip() for x in out]
+    fin = ev.get("final")
+    if fin:
+        t = f"Kategorija: {fin} ({TRA_NAMES[fin]})"
+        if o.get("cat_final") in TRA_CATS and o["cat_final"] != ev.get("cat"):
+            t += f"; izračunata {ev.get('cat') or '—'}, razlog lekara: {(o.get('reason') or '').strip()}"
+        out.append(t + ".")
+        if o.get("advice_print", True) is not False and ev.get("advice"):
+            out.append(f"Preporuka: {ev['advice']}")
+    return [x.rstrip() for x in out]
+
+
+def tra_report_text(report: dict, names: dict | None = None) -> str:
+    names = names or {}
+    a, c = report.get("answers") or {}, report.get("comments") or {}
+    who = report.get("finalized_by") or report.get("doctor") or ""
+    age = age_of(report)
+    lines = [f"CT/MR JETRE – {EDITIONS.get(report.get('rules') or TRA_RULES, TRA_EDITION)}",
+             (f"ID pacijenta: {report.get('patient_id') or '—'}      "
+              f"Datum pregleda: {date_label(report.get('exam_date'))}"
+              + (f"      Starost: {age} god." if age is not None else "")),
+             f"Lekar: {names.get(who, who) or '—'}", ""]
+    if _filled(a.get("indication")):
+        lines.append(_with_comment(f"Indikacija: {a['indication'].strip()}", c.get("indication")).rstrip(".") + ".")
+    risk = _labels(RISK, a.get("risk"))
+    if risk:
+        lines.append(_with_comment("Grupa visokog rizika: " + risk, c.get("risk")) + ".")
+    if a.get("systemic"):
+        lines.append(_with_comment("Uz lokoregionalno lečenje i sistemska terapija (procena sa oprezom)",
+                                   c.get("systemic")) + ".")
+    tech = []
+    if _filled(a.get("modality")):
+        tech.append(label_of(MODALITY, a["modality"]))
+    if as_list(a.get("phases")):
+        tech.append("faze i sekvence: " + _labels(PHASES, a.get("phases")))
+    if _filled(a.get("adequacy")):
+        tech.append(_with_comment("kvalitet " + _lc(label_of(ADEQUACY, a["adequacy"]).split(" (")[0]), c.get("adequacy")))
+    if _filled(a.get("tech_note")):
+        tech.append(a["tech_note"].strip())
+    if tech:
+        lines.append("Tehnika: " + "; ".join(tech) + ".")
+    if _filled(a.get("comparison")):
+        lines.append(f"Poređenje: {a['comparison'].strip().rstrip('.')}.")
+    if afp_line(report):
+        lines.append(afp_line(report))
+    lines.append("")
+    ev = tra_evaluate(report)
+    if ev.get("na"):
+        lines += [ADVICE_NA.format(reason=ev["na"]), ""]
+    obs = report.get("observations") or []
+    for o in obs:
+        lines += tra_obs_text(report, o, ev.get(o.get("n")) or {})
+        lines.append("")
+    summary = [f"lečena opservacija {o.get('n')}: {ev[o.get('n')]['final']}" for o in obs
+               if (ev.get(o.get("n")) or {}).get("final")]
+    concl = _with_comment(str(a.get("conclusion") or "").strip(), c.get("conclusion"))
+    if concl or summary:
+        tail = "; ".join(summary) + "." if summary else ""
+        text = (concl.rstrip(".") + ". " if concl else "") + (tail[:1].upper() + tail[1:] if concl else tail)
+        lines.append("ZAKLJUČAK: " + text[0].upper() + text[1:])
+    text = "\n".join(lines).rstrip() + "\n"
+    if report.get("status") == "final" and report.get("finalized_at"):
+        at = datetime.fromisoformat(report["finalized_at"])
+        text += f"\nElektronski potpisao: {names.get(who, who)}, {at:%d.%m.%Y. %H:%M}\n"
+    return text
+
+
+def tra_short_title(r: dict, names: dict | None = None) -> str:
+    names = names or {}
+    who = r.get("finalized_by") or r.get("doctor") or ""
+    m = {"ct": "CT", "mri_eca": "MR", "mri_hba": "MR"}.get((r.get("answers") or {}).get("modality"), "CT/MR")
+    cat = r.get("lr_max")
+    return (f"{m} jetre posle lečenja {date_label(r.get('exam_date'))} · {names.get(who, who)}"
+            + (f" · {cat}" if cat else " · LI-RADS TR"))
+
+
+def tra_blank(patient: str = "", exam_date: str | None = None, doctor: str = "") -> dict:
+    return dict(blank(patient, exam_date, doctor), kind=KIND_TRA, rules=TRA_RULES)
+
+
+def tra_new_obs(n: int) -> dict:
+    return {"n": n, "values": {"apply_af": True}, "cat_final": None, "reason": "", "advice_print": True}
+
+
+def tra_observations_from(previous: dict) -> list[dict]:
+    """„Preuzmi lečene lezije”: from a signed CT/MR report the observations with LR-4, LR-5 or LR-M (category,
+    size and date become the pre-treatment values); from a signed treatment-response report every treated
+    observation with its pre-treatment values and treatment, and its masslike size as the earlier post-treatment
+    size (for the trend after radiation). Same numbers and segments."""
+    out = []
+    if kind_of(previous) == KIND_TRA:
+        for o in previous.get("observations") or []:
+            v = o.get("values") or {}
+            no = tra_new_obs(o.get("n") or next_n(out))
+            nv = no["values"]
+            for k in ("segments", "series", "pre_cat", "pre_size_mm", "pre_date", "treatment", "treat_date"):
+                if _filled(v.get(k)):
+                    nv[k] = list(v[k]) if isinstance(v[k], list) else v[k]
+            if number(v.get("mass_mm")) is not None:
+                nv["prev_mass_mm"] = v["mass_mm"]
+                nv["prev_mass_date"] = previous.get("exam_date")
+            nv["prev_report"] = previous.get("id")
+            out.append(no)
+        return out
+    ev = evaluate(previous)
+    for o in previous.get("observations") or []:
+        e = ev.get(o.get("n")) or {}
+        if e.get("final") not in ("LR-4", "LR-5", "LR-M"):
+            continue
+        v = o.get("values") or {}
+        no = tra_new_obs(o.get("n"))
+        nv = no["values"]
+        for k in ("segments", "series"):
+            if _filled(v.get(k)):
+                nv[k] = list(v[k]) if isinstance(v[k], list) else v[k]
+        nv["pre_cat"] = e["final"]
+        if number(v.get("size_mm")) is not None:
+            nv["pre_size_mm"] = v["size_mm"]
+        nv["pre_date"] = previous.get("exam_date")
+        nv["prev_report"] = previous.get("id")
+        out.append(no)
+    return out
+
+
+KIND_LABELS[KIND_TRA] = "CT/MR jetre – odgovor na lečenje (TRA v2024)"
 
 
 # ------------------------------------------------------------------------------------------------ the database
@@ -1476,11 +1952,12 @@ class LiradsStore:
         return [self._row(r) for r in rows]
 
     def previous(self, patient: str, before_id: int | None = None, exam_date: str | None = None,
-                 kind: str = KIND_CTMR) -> dict | None:
+                 kind: str | tuple = KIND_CTMR) -> dict | None:
         """The newest SIGNED report of the kind (default CT/MRI) of the patient other than before_id, on or before
         exam_date."""
         for r in self.of_patient(patient):
-            if r["id"] == before_id or r.get("status") != "final" or r.get("kind") != kind:
+            kinds = kind if isinstance(kind, (tuple, list, set)) else (kind,)
+            if r["id"] == before_id or r.get("status") != "final" or (r.get("kind") or KIND_CTMR) not in kinds:
                 continue
             if exam_date and (r.get("exam_date") or "") > exam_date:
                 continue
