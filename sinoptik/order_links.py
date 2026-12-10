@@ -27,6 +27,8 @@ Stable API:
     link_line(conn, case_id, case_number) / order_case_text(conn, source, order_id)
     B2: signed_report(conn, source, order_id) / keep_released(conn, case_id, user, reason) /
     suggested_protocol(order)
+    Registry (order_sources.py, plan-integracije.md step 1): source_name(source) / source_tab(source) /
+    what_allowed(allowed) / order_start(conn, order, source)
 
 B2 (coordinator, 2 Dec 2026, after Bojan: "Nuklearna medicina sees our whole report when we Finalizuj report" and
 "Forward same change to coordinator for Radiology and breast biopsies"): the centre that wrote the order sees the
@@ -40,24 +42,47 @@ from __future__ import annotations
 from datetime import datetime
 
 from . import casenum
+from . import order_sources as OS
+# the sources and the rules of the two first ones live in order_sources.py; their old names stay importable here
+from .order_sources import (BREAST_BX, BREAST_CYTOLOGY, FNA, IMG, LN_CORE, LYMPH_NODE, NM,  # noqa: F401
+                            SUGGESTED, THYROID_CYTOLOGY)
 
-IMG, NM = "img", "nm"
-SOURCES = {IMG: "Centar za imidžing dijagnostiku", NM: "Nuklearna medicina"}
 
-BREAST_BX = frozenset({"breast_invasive_bx", "breast_dcis_bx"})
-LYMPH_NODE = frozenset({"nt_lymph_node", "heme_lymphoid_bx_res"})
-THYROID_CYTOLOGY = frozenset({"cy_thyroid"})
-BREAST_CYTOLOGY = frozenset({"cy_breast"})
-# imaging_orders.PROCEDURES (kept as text there): what each kind of biopsy may be reported on
-LN_CORE = "Biopsija limfnog čvora (core)"
-FNA = "Aspiracija tankom iglom (citologija)"
+def __getattr__(name):
+    """SOURCES ({key: centre's name}) and WHAT_ALLOWED, read from the registry at the time of use, so a source
+    registered later is in them too."""
+    if name == "SOURCES":
+        return OS.names()
+    if name == "WHAT_ALLOWED":
+        return OS.what_allowed_texts()
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
-WHAT_ALLOWED = {
-    BREAST_BX: "samo CAP protokoli biopsije dojke (invazivni karcinom ili DCIS)",
-    BREAST_BX | LYMPH_NODE: "CAP protokoli biopsije dojke ili obrazac limfnog čvora",
-    THYROID_CYTOLOGY: "samo Betezda citologija štitaste žlezde",
-    BREAST_CYTOLOGY: "samo citologija dojke (Jokohama sistem)",
-}
+
+def source_name(source: str | None) -> str:
+    """„Centar za imidžing dijagnostiku” ('' for an unknown source)."""
+    s = OS.get(source)
+    return s.name if s else ""
+
+
+def source_tab(source: str | None) -> str:
+    """The read-only tab of the reporting window where an order of the source is linked by hand."""
+    s = OS.get(source)
+    return s.tab if s else "Radiologija"
+
+
+def what_allowed(allowed: frozenset | None) -> str:
+    """The Serbian words for a set of protocols an order allows ('' for none)."""
+    if not allowed:
+        return ""
+    return OS.what_allowed_texts().get(allowed, "")
+
+
+def order_start(conn, order: dict, source: str | None = None) -> dict:
+    """„Novi slučaj po uputnici”: {protocol, answers, case_number} a new case answering the order starts with."""
+    s = OS.get(source or order.get("_source") or IMG)
+    if s is None or s.start is None:
+        return {"protocol": None, "answers": {}, "case_number": ""}
+    return s.start(conn, order)
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS order_cases (
@@ -103,31 +128,20 @@ def _who(user) -> str | None:
 
 # ---------------------------------------------------------------- the orders
 def _order(conn, source: str, order_id: int) -> dict | None:
-    if source == IMG:
-        from .imaging_orders import OrderStore
-        return OrderStore(conn).get(order_id)
-    if source == NM:
-        from .thyroid_orders import NmOrderStore
-        return NmOrderStore(conn).get(order_id)
-    return None
+    s = OS.get(source)
+    return s.store(conn).get(order_id) if s is not None else None
 
 
 def allowed_for_order(source: str, order: dict | None) -> frozenset | None:
     """The protocol ids a case answering this order may have; None = no restriction (an order of another source)."""
-    if source == NM:
-        return THYROID_CYTOLOGY
-    if source != IMG or order is None:
+    s = OS.get(source)
+    if s is None or s.allowed is None:
         return None
-    proc = (order.get("answers") or {}).get("o_procedure")
-    if proc == FNA:
-        return BREAST_CYTOLOGY
-    if proc == LN_CORE:
-        return BREAST_BX | LYMPH_NODE
-    return BREAST_BX
+    return s.allowed(order)
 
 
 def _what(allowed: frozenset) -> str:
-    return WHAT_ALLOWED.get(allowed) or "samo: " + ", ".join(sorted(allowed))
+    return what_allowed(allowed) or "samo: " + ", ".join(sorted(allowed))
 
 
 def _numbers(case_number: str | None) -> set[tuple[int, int]]:
@@ -163,18 +177,11 @@ def links_of_case(conn, case_id: int | None, case_number: str | None = None) -> 
     return rows
 
 
-def _fna_before_rule(conn, link: dict, case_id: int | None) -> bool:
-    """Task B (coordinator, 5 Dec 2026): an existing case is never blocked by the breast cytology rule. A breast FNA
-    linked before the rule to a case saved with another protocol keeps that case as it was (save, sign, reopen as
-    before, no warning). Every link made from now on already needs cy_breast (check_link), and a link that still waits
-    for its number makes the first save cy_breast, so the rule holds for them."""
-    if link["source"] != IMG or link["order"] is None or allowed_for_order(IMG, link["order"]) != BREAST_CYTOLOGY:
-        return False
-    cid = link.get("case_id") if link.get("case_id") is not None else case_id
-    if cid is None:
-        return False
-    row = conn.execute("SELECT protocol_id FROM cases WHERE id=?", (cid,)).fetchone()
-    return row is not None and row[0] not in BREAST_CYTOLOGY
+def _exempt(conn, link: dict, case_id: int | None) -> bool:
+    """An old link that does not restrict its case (for 'img': a breast FNA linked before the cytology rule, task B,
+    order_sources.img_fna_before_rule)."""
+    s = OS.get(link["source"])
+    return bool(s is not None and s.exempt is not None and s.exempt(conn, link, case_id))
 
 
 def allowed_for_case(conn, case_id: int | None, case_number: str | None = None) -> tuple[frozenset | None, list]:
@@ -185,7 +192,7 @@ def allowed_for_case(conn, case_id: int | None, case_number: str | None = None) 
     for r in links_of_case(conn, case_id, case_number):
         if r["order"] is not None and r["order"].get("status") == "cancelled":
             continue
-        if _fna_before_rule(conn, r, case_id):
+        if _exempt(conn, r, case_id):
             continue
         a = allowed_for_order(r["source"], r["order"])
         if a is None:
@@ -201,7 +208,7 @@ def protocol_error(conn, case_id: int | None, case_number: str | None, protocol_
     if allowed is None or protocol_id in allowed:
         return None
     labels = ", ".join(r["label"] for r in limiting)
-    src = SOURCES.get(limiting[0]["source"], "") if limiting else ""
+    src = source_name(limiting[0]["source"]) if limiting else ""
     if not allowed:
         return (f"Slučaj je povezan sa uputnicama {labels}, koje ne dozvoljavaju isti protokol – administrator treba "
                 "da ukloni pogrešnu vezu.")
@@ -216,7 +223,7 @@ def link_line(conn, case_id: int | None, case_number: str | None = None) -> str:
         return ""
     allowed, _lim = allowed_for_case(conn, case_id, case_number)
     labels = ", ".join(r["label"] for r in rows)
-    src = SOURCES.get(rows[0]["source"], "")
+    src = source_name(rows[0]["source"])
     word = "Uputnica" if len(rows) == 1 else "Uputnice"
     return f"{word} {labels} · {src} · " + (_what(allowed) if allowed else "protokol po izboru patologa")
 
@@ -326,35 +333,18 @@ def resolve(conn, case_id: int, case_number: str | None) -> int:
 
 
 def _order_log(conn, source: str, order_id: int, user, action: str, reason: str) -> None:
-    table = {IMG: "imaging_order_log", NM: "nm_order_log"}.get(source)
+    s = OS.get(source)
+    table = s.log_table if s is not None else None
     if table:
         conn.execute(f"INSERT INTO {table} (order_id, at, user, action, reason) VALUES (?,?,?,?,?)",
                      (order_id, _now(), _who(user), action, reason))
 
 
 # ---------------------------------------------------------------- B2: the signed report back at the centre
-# imaging_orders.PROTOCOLS (the radiologist's suggestion, kept as text) -> the protocol a new case starts with
-SUGGESTED = {
-    "Dojka – invazivni karcinom (biopsija)": "breast_invasive_bx",
-    "Dojka – DCIS (biopsija)": "breast_dcis_bx",
-    "Limfni čvor (netumorski obrazac)": "nt_lymph_node",
-    "Citologija (bez CAP protokola)": "cy_breast",          # imaging_orders.PROTOCOL_CYTOLOGY, chosen with an FNA
-}
-
-
 def suggested_protocol(order: dict | None) -> str | None:
-    """„Otvori slučaj po uputnici”: the protocol a new case starts with (the pathologist may change it within what
-    the order allows). A breast tissue biopsy without a suggestion starts as an invasive carcinoma biopsy, a breast
-    FNA always as the breast cytology template."""
-    if order is None:
-        return None
-    pid = SUGGESTED.get((order.get("answers") or {}).get("o_protocol") or "")
-    allowed = allowed_for_order(IMG, order)
-    if allowed is None:
-        return pid
-    if pid in allowed:
-        return pid
-    return "cy_breast" if allowed == BREAST_CYTOLOGY else "breast_invasive_bx"
+    """„Otvori slučaj po uputnici” for an order of the imaging centre: the protocol a new case starts with
+    (order_sources.img_suggested)."""
+    return OS.img_suggested(order)
 
 
 def keep_released(conn, case_id: int, user=None, reason: str = "") -> None:
