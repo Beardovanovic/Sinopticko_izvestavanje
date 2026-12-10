@@ -58,6 +58,7 @@ from . import spell as spell_ui
 from . import raniji_nalazi as prior_ui
 from . import template_versions as tv_ui
 from . import amendments as amend_ui
+from . import konzilijum as konz_ui
 from . import server_setup as server_ui
 from . import nonconformance as nc_ui
 from . import fixation as fix_ui
@@ -380,6 +381,7 @@ class MainWindow(QMainWindow):
             "rfzo_sheet": [self.a_rfzo], "rfzo_admin": [self.a_rfzo_admin],                 # RFZO 4a
         }
         nc_ui.install_main(self)                       # L5: Neusaglašenosti (Laboratorija ▾, grossing window)
+        konz_ui.install(self)                          # Konzilijum ▾ and Podešavanja → Konzilijumi…
 
     def _build_ui(self):
         split = QSplitter()
@@ -520,6 +522,7 @@ class MainWindow(QMainWindow):
         ch_ui.build(self, meta)                        # cytology versus histology: the line of the correlation
         meta.addRow("ID pacijenta:", self.f_pid)
         prior_ui.build(self, meta)                     # P12: the patient's earlier signed cases (strip)
+        konz_ui.build(self, meta)                      # Konzilijum: boards, questions and conclusions of the case
         self.f_view = QComboBox()
         self.f_view.addItem("Ceo protokol", "all")
         self.f_view.addItem("Makroskopski opis", "gross")
@@ -1259,6 +1262,7 @@ class MainWindow(QMainWindow):
         et_ui.refresh(self)                        # 1b: ex tempore versus the final diagnosis
         tv_ui.refresh(self)                        # P14: the template changed since the case was started
         ch_ui.refresh(self)                        # cytology versus histology
+        konz_ui.refresh(self)                      # Konzilijum: the strip and „Za konzilijum…”
 
     def _update_title(self):
         name = self.f_case.text().strip() or "novi slučaj"
