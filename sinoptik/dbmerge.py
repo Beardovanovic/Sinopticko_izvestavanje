@@ -81,7 +81,7 @@ LABELS = {
     "rfzo_codes": "RFZO šifre", "rfzo_workplaces": "RFZO radna mesta", "rfzo_workplace_codes": "RFZO radna mesta",
     "rfzo_map": "RFZO šifre", "positivity_settings": "stope pozitivnosti", "ab_panels": "paneli antitela",
     "wording_terms": "predlozi formulacija", "slide_fragments": "broj fragmenata", "ocr3_queue": "čitanje nalepnica",
-    "emb": "provera organa"}
+    "emb": "provera organa", "konz_boards": "konzilijumi", "konz_entries": "konzilijumi"}
 
 
 class MergeError(Exception):

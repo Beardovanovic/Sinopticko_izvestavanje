@@ -128,6 +128,8 @@ PERMISSIONS = {
     "sop_manage": {"admin"},                   # „Procedure (SOP)”: adds procedures and versions (sop.py)
     "nm_cytology_view": {"admin", "nuclear"},  # NM-4: the signed cytology of the department's own orders, read only
     "board_post": {"admin"},                   # „Oglasna tabla”: posts, withdraws and corrects notices (board.py)
+    "konzilijum": {"admin", "pathologist", "resident"},   # Konzilijum (konzilijum.py): sees boards and conclusions
+    "konzilijum_edit": {"admin", "pathologist"},          # ... puts cases on a meeting, orders them, the conclusion
     # „Izvoz za istraživanje…” (research.py): the Administrator always, a pathologist only when the Administrator named him
     "research_export": {"admin", "pathologist"},
 }
@@ -214,6 +216,9 @@ UI_OPTIONS = {
     "rfzo_sheet": ("lab_work",),              # RFZO 4a: „RFZO usluge…” – the code sheet for BIRPIS
     "rfzo_admin": ("manage",),                # „RFZO šifre…”: codes per workplace and per event (Administrator)
     "board_post": ("board_post",),            # „Oglasna tabla”: „Novo obaveštenje…” (everyone reads)
+    "konzilijum": ("konzilijum",),            # „Konzilijum ▾” → „Konzilijum…”, the strip on the case (konzilijum.py)
+    "konz_edit": ("konzilijum_edit",),        # „Za konzilijum…”, add, remove, order, „Zaključak konzilijuma”
+    "konz_boards": ("manage",),               # Podešavanja → „Konzilijumi…”: the boards (Administrator)
     "research_export": ("research_export",),  # Izvoz ▾ → „Izvoz za istraživanje…” (named pathologists, research.py)
 }
 

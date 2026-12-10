@@ -96,6 +96,8 @@ NOWHERE: frozenset[str] = frozenset()      # options no workplace role offers (o
 for _role, _more in ((GROSSING, {"nonconformance"}), (MAKROSKOP, {"nonconformance"}),
                      (LAB, {"nonconformance"}), (EXTERNAL, {"nonconformance"})):
     ROLE_OPTIONS[_role] = ROLE_OPTIONS[_role] | _more
+# Konzilijum (konzilijum.py): where pathologists and residents report
+ROLE_OPTIONS[PATHOLOGIST] = ROLE_OPTIONS[PATHOLOGIST] | {"konzilijum", "konz_edit"}
 ROLE_OPTIONS[PATHOLOGIST] = ROLE_OPTIONS[PATHOLOGIST] | {"research_export"}   # „Izvoz za istraživanje…” (research.py)
 
 # Which levels have any work on a PC of the role (sign-in refuses the others, with the reason)
