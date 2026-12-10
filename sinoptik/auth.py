@@ -145,6 +145,8 @@ PERMISSIONS = {
     "orads_reopen": {"admin"},                 # changes a signed O-RADS report at any time
     "orads_reopen_own": {"radiologist", "gynecologist"},   # own signature, up to orads.REOPEN_DAYS days
     "orads_print": {"admin", "radiologist", "gynecologist"},
+    # O-RADS MRI (v0.139.0, coordinator 10 Dec 2026): radiologists and the Administrator only, not the Ginekolog level
+    "orads_mri": {"admin", "radiologist"},
 }
 PRINT_REFUSED = "Lekar na specijalizaciji ne štampa. Štampa patolog (ili tehničar, administrator)."
 # What each level sees (v0.45): an option of the windows -> the permissions of which any one lets the user use it.

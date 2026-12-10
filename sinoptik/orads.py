@@ -254,7 +254,11 @@ PAED_NOTE = ("NAPOMENA: Pacijentkinja je mlađa od 18 godina. O-RADS nije namenj
              "nije određena; nalaz se tumači klinički.")
 
 
-def cat_text(cat: int | None, risk: bool = False) -> str:
+def cat_text(cat: int | None, risk: bool = False, report: dict | None = None) -> str:
+    if is_mri(report):
+        if cat is None:
+            return "O-RADS MRI –"
+        return f"O-RADS MRI {cat} – {MR_LABELS[cat]}" + (f" ({MR_RISK[cat]})" if risk and cat in MR_RISK else "")
     if cat is None:
         return "O-RADS –"
     text = f"O-RADS {cat} – {LABELS[cat]}"
@@ -354,6 +358,8 @@ def _cs(v: dict) -> int | None:
 
 def category(values: dict, report: dict) -> tuple[int | None, str]:
     """(calculated category 0-5 or None, why / what is missing) of one lesion."""
+    if is_mri(report):
+        return mr_category(values, report)
     a = report.get("answers") or {}
     if is_child(report):
         return None, NOT_SCORED
@@ -469,6 +475,8 @@ def peritoneal_five(report: dict) -> bool:
 def report_category(report: dict) -> int | None:
     """The highest category of the report: the lesions' final categories, O-RADS 1 with no lesion, 0 for an
     inadequate examination, 5 for ascites / peritoneal nodules not explained by another cause."""
+    if is_mri(report):
+        return mr_report_category(report)
     if is_child(report):
         return None
     a = report.get("answers") or {}
@@ -484,7 +492,7 @@ def report_category(report: dict) -> int | None:
 
 def peritoneal_note(report: dict) -> str:
     """On screen: ascites / nodules with lesions that alone are O-RADS 0-2 (ACR: consider another cause there)."""
-    if not peritoneal_five(report):
+    if is_mri(report) or not peritoneal_five(report):
         return ""
     cats = [c for c in (final_category(x, report) for x in report.get("lesions") or []) if c is not None]
     if max(cats, default=0) <= 2:
@@ -548,7 +556,7 @@ ADV = {
 
 def offered(report: dict, lesion: dict) -> list[tuple[str, str]]:
     """[(code, line)] the doctor may tick for one lesion (from its final category, menopause, size and kind)."""
-    if is_child(report):
+    if is_child(report) or is_mri(report):           # O-RADS MRI: no advice lines (ACR has none), free text only
         return []
     v = lesion.get("values") or {}
     cat = final_category(lesion, report)
@@ -601,7 +609,7 @@ def offered(report: dict, lesion: dict) -> list[tuple[str, str]]:
 
 def report_offered(report: dict) -> list[tuple[str, str]]:
     """Lines of the whole report: inadequate examination, no lesion, ascites / nodules not explained."""
-    if is_child(report):
+    if is_child(report) or is_mri(report):
         return []
     a = report.get("answers") or {}
     out = []
@@ -626,13 +634,451 @@ def evaluate(report: dict) -> dict:
         calc, why = category(x.get("values") or {}, report)
         out[x.get("n")] = {"calc": calc, "why": why, "final": final_category(x, report)}
     out["max"] = report_category(report)
-    out["meno"] = meno_class(report)
+    out["meno"] = mr_meno(report) if is_mri(report) else meno_class(report)
     return out
 
 
+# ================================================================================================ O-RADS MRI
+# Step 3 of the coordinator's plan (10 Dec 2026): the O-RADS MRI score as a second kind of report in the same table
+# and window (report["modality"] = "mri"); radiologists and the Administrator only (PERM_MRI). Sources (content,
+# paraphrased, our own wording): ACR O-RADS MRI Risk Score (2020, © 2024), Governing Concepts (rev. May 2024),
+# Lexicon (rev. Oct 2023), O-RADS MRI FAQ (contrast and time-intensity curves; lesion characteristics), Sadowski et
+# al., Radiology 2022;303:35-47. The ACR flowchart (Feb 2024) could not be read; the order below follows the table.
+# No management advice lines (ACR has none for MRI): one free-text recommendation field.
+MR = "mri"
+MR_RULES = "MRI 2020, rev. 2024"
+MR_EDITION = "O-RADS MRI 2020, rev. 2024"
+MR_TITLE = "O-RADS MR"
+MR_HEADING = "MAGNETNA REZONANCA MALE KARLICE – JAJNICI I ADNEKSE (O-RADS MRI)"
+PERM_MRI = "orads_mri"             # radiologists and the Administrator (the Ginekolog level does not get MRI)
+
+MR_ACUTE = TField("acute", "Akutni simptomi", "check", _o(
+    ("yes", "Akutni simptomi ili sumnja na infekciju (piosalpinks, apsces)")),
+    "Tada se O-RADS MRI skor ne primenjuje.")
+MR_UTERUS = TField("uterus", "Materica", "radio", _o(
+    ("present", "Prisutna"), ("absent", "Odstranjena (histerektomija)")),
+    "Bez materice nema poređenja sa spoljašnjim miometrijumom: srednja i visoka kriva se ne razlikuju.")
+MR_SEQUENCES = TField("sequences", "Snimljene sekvence (minimalni protokol)", "check", _o(
+    ("sag_t2", "Sagitalni T2 bez saturacije masti (do 4 mm)"),
+    ("ax_t2", "Aksijalni T2 bez saturacije masti (do 3 mm)"),
+    ("t1_io", "Aksijalni T1 u fazi i van faze (do 4 mm)"),
+    ("dwi", "Aksijalni DWI sa visokom b-vrednošću (oko 1000 s/mm² ili više, do 4 mm)"),
+    ("post_t1", "Postkontrastni T1 sa saturacijom masti")),
+    "Štiklirajte snimljene sekvence. Ako neka nedostaje, nalaz to navodi i tačnost skora je manja.")
+MR_CONTRAST = TField("contrast", "Kontrast", "radio", _o(
+    ("dce", "Dinamsko snimanje (DCE, vremenska rezolucija do 15 s) – kriva intenzitet/vreme"),
+    ("nondce", "Bez dinamskog snimanja – postkontrastni T1 30–40 s posle davanja kontrasta"),
+    ("none", "Kontrast nije dat")),
+    "Gadolinijumski kontrast je deo minimalnog protokola; bez njega se skor ne određuje. Bez dinamskog snimanja "
+    "tačnost je manja i skor 3 za solidno tkivo nije moguć.")
+MR_ADEQUACY = TField("adequacy", "Tehnička procena", "radio", _o(
+    ("adequate", "Pregled adekvatan"),
+    ("inadequate", "Neadekvatan – promena nije cela snimljena ili artefakti onemogućavaju procenu")),
+    "Neadekvatan pregled daje O-RADS MRI 0. Razlog upišite u komentar.")
+MR_EXAM = (AGE, LMP, MENO_UNKNOWN, INDICATION, MR_ACUTE, MR_UTERUS, MR_SEQUENCES, MR_CONTRAST, MR_ADEQUACY)
+MR_ASCITES = TField("ascites", "Slobodna tečnost", "radio", _o(
+    ("none", "Nema"), ("physiologic", "Fiziološka količina"), ("ascites", "Ascites")),
+    "Ascites sam ne menja skor.")
+MR_PERITONEAL = TField("peritoneal", "Peritonealna, mezenterijalna ili omentalna nodularnost ili nepravilno "
+                       "zadebljanje", "radio", _o(("no", "Nema"), ("yes", "Prisutna")),
+                       "Prisutna: ukupni skor O-RADS MRI 5, sa ascitesom ili bez njega.")
+MR_REC = TField("rec_text", "Preporuka (slobodan tekst, po potrebi)", "text", (),
+                "ACR nema preporuke za postupanje uz O-RADS MRI skor; upišite sopstvenu ako je potrebna.")
+MR_PERITONEUM = (MR_ASCITES, MR_PERITONEAL)
+MR_REPORT = (MR_REC, CONCLUSION)
+
+MR_KIND = TField("mr_kind", "Vrsta promene", "radio", _o(
+    ("follicle", "Folikul (do 30 mm)"),
+    ("corpus_luteum", "Žuto telo (do 30 mm, sa krvlju ili bez nje)"),
+    ("uni", "Unilokularna cista"),
+    ("multi", "Multilokularna cista"),
+    ("tube", "Proširen jajovod"),
+    ("paraovarian", "Paraovarijalna cista"),
+    ("lipid", "Promena sa mašću (lipidni sadržaj, npr. dermoid)"),
+    ("solid", "Solidna promena (80 % ili više solidnog tkiva)")),
+    "Hemoragičnu cistu i endometriom opišite kao unilokularnu ili multilokularnu cistu sa odgovarajućim sadržajem. "
+    "Više susednih unilokularnih endometrioma su unilokularne ciste.")
+MR_SOLID = TField("mr_solid", "Solidno tkivo koje se imbibira kontrastom", "radio", _o(
+    ("no", "Nema"), ("yes", "Ima")),
+    "Solidno tkivo: papilarna projekcija, muralni nodus (3 mm ili veći), nepravilna pregrada ili zid, ili veći "
+    "solidni deo – i imbibira se kontrastom. Ne računaju se glatki zid i pregrade (ni kad su debeli), ugrušak, "
+    "detritus, mast, kosa, kalcifikati i Rokitanski nodus.")
+MR_SIGNAL = TField("mr_signal", "Signal solidnog tkiva na T2 i DWI", "radio", _o(
+    ("dark", "Sve solidno tkivo homogeno tamno i na T2 i na DWI"),
+    ("other", "Bar deo solidnog tkiva nije tamno (srednji ili visok signal na T2 i/ili DWI)")),
+    "Tamno samo kad je SVE solidno tkivo tamno na obe sekvence (npr. fibrom). Neki karcinomi su tamni na T2, a "
+    "svetli na DWI.")
+MR_TIC = TField("mr_tic", "Kriva intenzitet/vreme", "radio", _o(
+    ("low", "Niskog rizika – postepen porast, bez ramena i platoa"),
+    ("intermediate", "Srednjeg rizika – umeren porast (nagib do nagiba miometrijuma), zatim plato"),
+    ("high", "Visokog rizika – strm porast (nagib veći od miometrijuma), zatim plato")),
+    "Prema spoljašnjem miometrijumu. ROI na solidnom tkivu sa najranijom i najjačom imbibicijom; kod više ROI "
+    "važi kriva najvišeg rizika.")
+MR_ENH30 = TField("mr_enh30", "Imbibicija solidnog tkiva 30–40 s posle kontrasta", "radio", _o(
+    ("le", "Jednaka ili slabija od spoljašnjeg miometrijuma"), ("gt", "Jača od spoljašnjeg miometrijuma")))
+MR_FLUID = TField("mr_fluid", "Sadržaj", "radio", _o(
+    ("simple", "Prost (kao urin i likvor na svim sekvencama)"),
+    ("endometriotic", "Endometriotični (svetao na T1, tamniji na T2 – senčenje)"),
+    ("haemorrhagic", "Hemoragični"),
+    ("proteinaceous", "Proteinski ili mucinozni")))
+MR_WALL = TField("mr_wall", "Zid ciste", "radio", _o(
+    ("none", "Ne imbibira se kontrastom"), ("smooth", "Gladak zid koji se imbibira kontrastom")))
+MR_TUBE_WALL = TField("mr_tube_wall", "Zid i nabori jajovoda", "radio", _o(
+    ("thin", "Tanak i gladak (nabori se mogu imbibirati)"), ("thick", "Zadebljan, gladak")))
+MR_LIPID_TISSUE = TField("mr_lipid_tissue", "Tkivo u promeni sa mašću", "radio", _o(
+    ("none", "Nema solidnog tkiva ili samo Rokitanski nodus (i minimalna imbibicija)"),
+    ("large", "Velika količina solidnog tkiva koje se imbibira, a nije Rokitanski nodus")),
+    "Pregrade i Rokitanski nodus koji se imbibiraju ne podižu skor.")
+MR_DX = TField("mr_dx", "Konkretna dijagnoza (po potrebi)", "text", (),
+               "Npr. endometriom, dermoid, fibrom, hidrosalpinks; ne menja skor.")
+MR_LESION_FIELDS = (SIDE, MR_KIND, SIZE, MR_SOLID, MR_SIGNAL, MR_TIC, MR_ENH30, MR_FLUID, MR_WALL, MR_TUBE_WALL,
+                    MR_LIPID_TISSUE, MR_DX)
+FIELDS.update({f.key: f for f in MR_EXAM + MR_PERITONEUM + MR_REPORT + MR_LESION_FIELDS})
+MR_OPTIONAL = {"mr_dx"}
+MR_LABELS = {0: "Nepotpuna procena", 1: "Normalni jajnici", 2: "Gotovo sigurno benigna promena", 3: "Nizak rizik",
+             4: "Srednji rizik", 5: "Visok rizik"}
+# ACR: approximate positive predictive value of each score (on screen only, with the Administrator's switch)
+MR_RISK = {2: "PPV < 0,5 %", 3: "PPV oko 5 %", 4: "PPV oko 50 %", 5: "PPV oko 90 %"}
+MR_NOT_APPLIED = "Akutni simptomi ili sumnja na infekciju: O-RADS MRI skor se ne primenjuje."
+MR_NO_CONTRAST = "Kontrast nije dat: O-RADS MRI skor se ne određuje (gadolinijum je deo minimalnog protokola)."
+SEQ_ALL = tuple(o.id for o in MR_SEQUENCES.options)
+
+
+def modality(report: dict | None) -> str:
+    return MR if (report or {}).get("modality") == MR else "us"
+
+
+def is_mri(report: dict | None) -> bool:
+    return modality(report) == MR
+
+
+def mr_meno(report: dict) -> tuple[str | None, str]:
+    """O-RADS MRI knows only pre- and postmenopause (no early / late): ('pre' | 'post' | None, the printed text)."""
+    if report.get("status") == "final" and isinstance(report.get("meno"), dict):
+        m = report["meno"]
+        return m.get("class"), m.get("text") or ""
+    cls, how = meno_class(report)
+    if cls is None:
+        return None, how
+    for word in (MENO_WORDS["post_early"], MENO_WORDS["post_late"]):
+        how = how.replace(word, "postmenopauza")
+    return ("pre" if cls == "pre" else "post"), how
+
+
+def mr_needs(values: dict, report: dict) -> tuple[str, ...]:
+    """The keys an MRI lesion needs: by its kind, whether it has solid tissue, its signal and the contrast used."""
+    kind = values.get("mr_kind") or ""
+    base = ("side", "mr_kind", "size_mm")
+    if not kind:
+        return base
+    if kind in ("follicle", "corpus_luteum"):
+        return base + ("mr_dx",)
+    if kind == "lipid":
+        return base + ("mr_lipid_tissue", "mr_dx")
+    keys = list(base)
+    solid = kind == "solid" or values.get("mr_solid") == "yes"
+    if kind != "solid":
+        keys.append("mr_solid")
+    if solid:
+        keys.append("mr_signal")
+        if values.get("mr_signal") == "other":
+            contrast = (report.get("answers") or {}).get("contrast")
+            if contrast == "dce":
+                keys.append("mr_tic")
+            elif contrast == "nondce":
+                keys.append("mr_enh30")
+    elif values.get("mr_solid") == "no":
+        if kind == "uni":
+            keys += ["mr_fluid", "mr_wall"]
+        elif kind == "tube":
+            keys += ["mr_fluid", "mr_tube_wall"]
+    return tuple(keys) + ("mr_dx",)
+
+
+def mr_category(values: dict, report: dict) -> tuple[int | None, str]:
+    """(O-RADS MRI score 0-5 or None, why / what is missing) of one lesion."""
+    a = report.get("answers") or {}
+    if is_child(report):
+        return None, NOT_SCORED
+    if a.get("adequacy") == "inadequate":
+        return 0, "Pregled tehnički neadekvatan."
+    if ticked(a.get("acute")):
+        return None, MR_NOT_APPLIED
+    kind = values.get("mr_kind") or ""
+    if not kind:
+        return None, "Izaberite vrstu promene."
+    size = number(values.get("size_mm"))
+    meno, _how = mr_meno(report)
+    if kind in ("follicle", "corpus_luteum"):
+        if meno is None:
+            return None, "Upišite poslednju menstruaciju (ili označite da je status nepoznat)."
+        if meno != "pre":
+            return None, ("Posle menopauze opišite promenu kao cistu; mali zaostali folikul možete ručno označiti kao "
+                          "O-RADS MRI 1 uz razlog.")
+        if size is None:
+            return None, "Upišite najveći prečnik."
+        if size > 30:
+            return None, "Fiziološki nalaz je do 30 mm – veću promenu opišite kao cistu."
+        return 1, "Fiziološki nalaz u premenopauzi (do 30 mm)."
+    contrast = a.get("contrast")
+    if not contrast:
+        return None, "Izaberite način davanja kontrasta."
+    if contrast == "none":
+        return None, MR_NO_CONTRAST
+    if kind == "lipid":
+        lt = values.get("mr_lipid_tissue")
+        if not lt:
+            return None, "Izaberite izgled tkiva u promeni sa mašću."
+        return (4, "Promena sa mašću i velikom količinom solidnog tkiva koje se imbibira.") if lt == "large" else \
+            (2, "Promena sa mašću bez solidnog tkiva koje se imbibira (Rokitanski nodus se ne računa).")
+    solid = kind == "solid" or values.get("mr_solid") == "yes"
+    if kind != "solid" and not values.get("mr_solid"):
+        return None, "Označite da li postoji solidno tkivo koje se imbibira."
+    if solid:
+        sig = values.get("mr_signal")
+        if not sig:
+            return None, "Izaberite signal solidnog tkiva na T2 i DWI."
+        if sig == "dark":
+            if "dwi" not in as_list(a.get("sequences")):
+                return None, "Bez DWI se ne može proceniti da li je solidno tkivo tamno i na DWI."
+            return 2, "Sve solidno tkivo homogeno tamno na T2 i DWI."
+        uterus = a.get("uterus")
+        if contrast == "dce":
+            tic = values.get("mr_tic")
+            if not tic:
+                return None, "Izaberite krivu intenzitet/vreme."
+            if tic == "low":
+                return 3, "Solidno tkivo sa krivom niskog rizika."
+            if uterus == "absent":
+                return None, ("Bez materice se krive srednjeg i visokog rizika ne razlikuju: izaberite O-RADS MRI 4 "
+                              "ili 5 ručno uz razlog.")
+            return (4, "Solidno tkivo sa krivom srednjeg rizika.") if tic == "intermediate" else \
+                (5, "Solidno tkivo sa krivom visokog rizika.")
+        if uterus == "absent":
+            return None, ("Bez materice nema poređenja sa miometrijumom: izaberite O-RADS MRI 4 ili 5 ručno uz "
+                          "razlog.")
+        enh = values.get("mr_enh30")
+        if not enh:
+            return None, "Izaberite imbibiciju solidnog tkiva 30–40 s posle kontrasta."
+        return (5, "Bez dinamskog snimanja: solidno tkivo se imbibira jače od miometrijuma.") if enh == "gt" else \
+            (4, "Bez dinamskog snimanja: solidno tkivo se imbibira kao miometrijum ili slabije.")
+    if kind == "multi":
+        return 3, "Multilokularna cista bez masti i bez solidnog tkiva (glatke pregrade)."
+    if kind == "paraovarian":
+        return 2, "Paraovarijalna cista tankog glatkog zida, bez solidnog tkiva."
+    fluid = values.get("mr_fluid")
+    if not fluid:
+        return None, "Izaberite sadržaj."
+    if kind == "tube":
+        tw = values.get("mr_tube_wall")
+        if not tw:
+            return None, "Izaberite izgled zida jajovoda."
+        if fluid == "simple" and tw == "thin":
+            return 2, "Proširen jajovod sa prostim sadržajem i tankim zidom."
+        return 3, "Proširen jajovod sa sadržajem koji nije prost ili sa zadebljanim zidom."
+    if kind == "uni":
+        wall = values.get("mr_wall")
+        if not wall:
+            return None, "Izaberite da li se zid ciste imbibira."
+        if fluid == "haemorrhagic":
+            if meno is None:
+                return None, "Upišite poslednju menstruaciju (ili označite da je status nepoznat)."
+            if size is None:
+                return None, "Upišite najveći prečnik."
+            if meno == "pre" and size <= 30:
+                return 1, "Hemoragična cista do 30 mm u premenopauzi."
+        if wall == "none":
+            return 2, "Unilokularna cista čiji se zid ne imbibira."
+        if fluid in ("simple", "endometriotic"):
+            return 2, "Unilokularna cista prostog ili endometriotičnog sadržaja, gladak zid koji se imbibira."
+        return 3, "Unilokularna cista hemoragičnog, proteinskog ili mucinoznog sadržaja, gladak zid koji se imbibira."
+    return None, "Nepoznata vrsta promene."
+
+
+def mr_protocol_missing(report: dict) -> list[str]:
+    """Labels of the minimum-protocol sequences not ticked (warned on screen and printed)."""
+    done = set(as_list((report.get("answers") or {}).get("sequences")))
+    return [o.label for o in MR_SEQUENCES.options if o.id not in done]
+
+
+def mr_report_category(report: dict) -> int | None:
+    a = report.get("answers") or {}
+    if is_child(report) or (ticked(a.get("acute")) and a.get("adequacy") != "inadequate"):
+        return None
+    cats = [c for c in (final_category(x, report) for x in report.get("lesions") or []) if c is not None]
+    if a.get("adequacy") == "inadequate" and not cats:
+        cats.append(0)
+    if report.get("no_lesions") and a.get("adequacy") != "inadequate":
+        cats.append(1)
+    if a.get("peritoneal") == "yes":
+        cats.append(5)
+    return max(cats) if cats else None
+
+
+def mr_missing(report: dict) -> list[tuple[str, str]]:
+    gaps: list[tuple[str, str]] = []
+    a = report.get("answers") or {}
+    if not valid_patient_id(str(report.get("patient_id") or "")):
+        gaps.append(("patient_id", f"ID pacijenta ({PATIENT_ID_RULE})"))
+    try:
+        date.fromisoformat(report.get("exam_date") or "")
+    except ValueError:
+        gaps.append(("exam_date", "Datum pregleda"))
+    age = age_of(a)
+    if age is None or not 0 <= age <= 120:
+        gaps.append(("age", "Starost (godine)"))
+    child = is_child(report)
+    if not child:
+        cls, how = mr_meno(report)
+        if cls is None:
+            if ticked(a.get("meno_unknown")):
+                gaps.append(("age", "Starost (za nepoznat menopauzni status)"))
+            else:
+                gaps.append(("lmp", "Poslednja menstruacija (ili „Nepoznato / materica uklonjena”)"
+                             + (f": {how}" if how else "")))
+    for f in (MR_UTERUS, MR_CONTRAST, MR_ADEQUACY, MR_ASCITES, MR_PERITONEAL):
+        if not a.get(f.key):
+            gaps.append((f.key, f.label))
+    if not as_list(a.get("sequences")):
+        gaps.append(("sequences", MR_SEQUENCES.label))
+    lesions = report.get("lesions") or []
+    inadequate = a.get("adequacy") == "inadequate"
+    if not lesions and not report.get("no_lesions") and not inadequate:
+        gaps.append(("lesions", "Promene (ili „Bez promena na jajnicima i adneksama”)"))
+    not_scored = child or ticked(a.get("acute")) or a.get("contrast") == "none"
+    for x in lesions:
+        n, v = x.get("n"), x.get("values") or {}
+        for key in mr_needs(v, report):
+            if key in MR_OPTIONAL:
+                continue
+            if v.get(key) in (None, "", []):
+                gaps.append((f"l{n}.{key}", f"Promena {n}: {FIELDS[key].label.lower()}"))
+        if child:
+            continue
+        calc, why = mr_category(v, report)
+        final = x.get("final")
+        if calc is None and not isinstance(final, int) and not not_scored \
+                and all(f"l{n}." not in k for k, _t in gaps):
+            gaps.append((f"l{n}.mr_kind", f"Promena {n}: {why}"))
+        if isinstance(final, int) and final != calc and not str(x.get("reason") or "").strip():
+            gaps.append((f"l{n}.final", f"Promena {n}: razlog promene izračunatog skora"))
+    return gaps
+
+
+def mr_lesion_text(report: dict, lesion: dict) -> list[str]:
+    v, c = lesion.get("values") or {}, lesion.get("comments") or {}
+    n = lesion.get("n")
+    head = f"Promena {n} ({SIDE_WORD.get(v.get('side'), '')})".replace(" ()", "")
+    first = _with_comment(label_of(MR_KIND, v.get("mr_kind")), c.get("mr_kind"))
+    parts = [first] if first else []
+    for key in mr_needs(v, report):
+        if key in ("side", "mr_kind"):
+            continue
+        label = {"size_mm": "najveći prečnik", "mr_dx": "dijagnoza"}.get(key) or _lc(FIELDS[key].label)
+        p = _pair(FIELDS[key], v, c, label)
+        if p:
+            parts.append(p)
+    if c.get("side"):
+        parts.append(f"strana: {c['side']}")
+    lines = [f"{head}: " + "; ".join(parts) + "."]
+    if is_child(report):
+        return lines
+    calc = mr_category(v, report)[0]
+    final = final_category(lesion, report)
+    if final is not None:
+        cat = f"Skor: O-RADS MRI {final} – {_lc(MR_LABELS[final])}"
+        if isinstance(lesion.get("final"), int) and lesion["final"] != calc:
+            was = f"O-RADS MRI {calc}" if calc is not None else "nije izračunat"
+            cat += f" (izračunato: {was}; promenjeno: {str(lesion.get('reason') or '').strip()})"
+        lines.append(cat + ".")
+    return lines
+
+
+def mr_report_text(report: dict, names: dict | None = None) -> str:
+    names = names or {}
+    a, c = report.get("answers") or {}, report.get("comments") or {}
+    who = report.get("finalized_by") or report.get("doctor") or ""
+    age = age_of(a)
+    lines = [MR_HEADING,
+             f"ID pacijenta: {report.get('patient_id') or ''}    Datum pregleda: {date_label(report.get('exam_date'))}"
+             + (f"    Starost: {age} god." if age is not None else ""),
+             f"Lekar: {names.get(who, who)}", ""]
+    child = is_child(report)
+    if child:
+        lines += [PAED_NOTE.replace("O-RADS nije", "O-RADS MRI nije").replace("kategorija", "skor"), ""]
+    meno, how = mr_meno(report)
+    if meno is not None and not child:
+        line = how if how.startswith("Menopauzni status") else f"Menopauzni status: {how[0].lower() + how[1:]}"
+        lines.append(_with_comment(line, c.get("lmp") or c.get("meno_unknown")))
+    for f in (INDICATION, MR_ACUTE, MR_UTERUS, MR_SEQUENCES, MR_CONTRAST, MR_ADEQUACY):
+        p = _pair(f, a, c)
+        if p:
+            lines.append(p + ("" if p.endswith(".") else "."))
+    gone = mr_protocol_missing(report)
+    if gone and as_list(a.get("sequences")):
+        lines.append("Minimalni protokol nije ispunjen (nedostaje: " + "; ".join(_lc(g) for g in gone)
+                     + "); tačnost skora je manja.")
+    if a.get("contrast") == "nondce":
+        lines.append("Bez dinamskog snimanja tačnost O-RADS MRI skora je manja.")
+    lines.append("")
+    lesions = renumber(list(report.get("lesions") or []))
+    if report.get("no_lesions") and not lesions:
+        lines.append(_with_comment("Bez promena na jajnicima i adneksama.", c.get("no_lesions")))
+    for x in lesions:
+        lines += mr_lesion_text(report, x)
+        lines.append("")
+    per = [p for p in (_pair(f, a, c) for f in MR_PERITONEUM) if p]
+    if per:
+        lines.append("Peritoneum: " + "; ".join(_lc(p) if i else p for i, p in enumerate(per)) + ".")
+    rec = _with_comment(str(a.get("rec_text") or "").strip(), c.get("rec_text"))
+    if rec:
+        lines.append("Preporuka: " + (rec if rec.endswith(".") else rec + "."))
+    lines.append("")
+    cat = mr_report_category(report)
+    concl = _with_comment(str(a.get("conclusion") or "").strip(), c.get("conclusion"))
+    if cat is not None:
+        summary = f"Ukupni skor O-RADS MRI {cat} – {_lc(MR_LABELS[cat])} ({MR_EDITION})."
+    elif ticked(a.get("acute")) and not child:
+        summary = MR_NOT_APPLIED
+    elif a.get("contrast") == "none" and not child:
+        summary = MR_NO_CONTRAST
+    else:
+        summary = ""
+    if concl or summary:
+        text = (concl.rstrip(".") + ". " if concl else "") + summary
+        lines.append("ZAKLJUČAK: " + text.strip())
+    text = "\n".join(lines).rstrip() + "\n"
+    if report.get("status") == "final" and report.get("finalized_at"):
+        at = datetime.fromisoformat(report["finalized_at"])
+        text += f"\nElektronski potpisao: {names.get(who, who)}, {at:%d.%m.%Y. %H:%M}\n"
+    return re.sub(r"\n{3,}", "\n\n", text)
+
+
+def lesion_needs(values: dict, report: dict) -> tuple[str, ...]:
+    """The keys a lesion of this report needs (the form shows only these)."""
+    return mr_needs(values, report) if is_mri(report) else needs(values.get("kind"))
+
+
+def lesion_fields(report: dict | None) -> tuple:
+    return MR_LESION_FIELDS if is_mri(report) else LESION_FIELDS
+
+
+def labels(report: dict | None) -> dict:
+    return MR_LABELS if is_mri(report) else LABELS
+
+
+def title_of(report: dict | None) -> str:
+    return MR_TITLE if is_mri(report) else TITLE
+
+
+def badge_text(cat: int | None, report: dict | None = None) -> str:
+    name = "O-RADS MRI" if is_mri(report) else "O-RADS"
+    return f"{name} {cat}" if cat is not None else f"{name} –"
+
+
 # ------------------------------------------------------------------------------------------------ the report
-def blank(patient: str = "", exam_date: str | None = None, doctor: str | None = None) -> dict:
-    return {"id": None, "patient_id": patient, "exam_date": exam_date or date.today().isoformat(), "doctor": doctor,
+def blank(patient: str = "", exam_date: str | None = None, doctor: str | None = None, kind: str = "us") -> dict:
+    return {"id": None, "modality": MR if kind == MR else "us", "patient_id": patient, "exam_date": exam_date or date.today().isoformat(), "doctor": doctor,
             "status": "draft", "answers": {}, "comments": {}, "lesions": [], "no_lesions": False,
             "report_rec": [], "report_rec_auto": True, "lab": [], "version": None}
 
@@ -648,6 +1094,8 @@ def renumber(lesions: list[dict]) -> list[dict]:
 
 def missing(report: dict) -> list[tuple[str, str]]:
     """[(key, Serbian text)] still needed before signing. Keys: field keys, 'l<n>.<key>' for a lesion."""
+    if is_mri(report):
+        return mr_missing(report)
     gaps: list[tuple[str, str]] = []
     a = report.get("answers") or {}
     if not valid_patient_id(str(report.get("patient_id") or "")):
@@ -742,6 +1190,8 @@ def _pair(field: TField, values: dict, comments: dict, label: str | None = None)
 
 
 def lesion_text(report: dict, lesion: dict) -> list[str]:
+    if is_mri(report):
+        return mr_lesion_text(report, lesion)
     v, c = lesion.get("values") or {}, lesion.get("comments") or {}
     n = lesion.get("n")
     kind = v.get("kind") or ""
@@ -777,6 +1227,8 @@ def lesion_text(report: dict, lesion: dict) -> list[str]:
 
 def report_text(report: dict, names: dict | None = None) -> str:
     """The report as plain text (Serbian), stored at signing and printed."""
+    if is_mri(report):
+        return mr_report_text(report, names)
     names = names or {}
     a, c = report.get("answers") or {}, report.get("comments") or {}
     who = report.get("finalized_by") or report.get("doctor") or ""
@@ -840,7 +1292,7 @@ def report_html(report: dict, names: dict | None = None) -> str:
     title, rest = (lines[0], lines[1:]) if lines else ("", [])
     draft = "" if report.get("status") == "final" else "<p><b>NACRT – izveštaj nije potpisan</b></p>"
     body = "".join(f"<p>{escape(x).replace('  ', '&nbsp; ')}</p>" if x.strip() else "<p>&nbsp;</p>" for x in rest)
-    return f"<html><body><p>{escape(TITLE)}</p><h3>{escape(title)}</h3>{draft}{body}</body></html>"
+    return f"<html><body><p>{escape(title_of(report))}</p><h3>{escape(title)}</h3>{draft}{body}</body></html>"
 
 
 # ------------------------------------------------------------------------------------------------ the database
@@ -878,12 +1330,17 @@ def _now() -> str:
     return datetime.now().replace(microsecond=0).isoformat()
 
 
-def may_edit(user) -> bool:
-    return user is None or user.can(PERM_EDIT)
+def may_mri(user) -> bool:
+    """O-RADS MRI: radiologists and the Administrator (coordinator, 10 Dec 2026)."""
+    return user is None or user.can(PERM_MRI)
 
 
-def may_sign(user) -> bool:
-    return user is None or user.can(PERM_SIGN)
+def may_edit(user, report: dict | None = None) -> bool:
+    return (user is None or user.can(PERM_EDIT)) and (not is_mri(report) or may_mri(user))
+
+
+def may_sign(user, report: dict | None = None) -> bool:
+    return (user is None or user.can(PERM_SIGN)) and (not is_mri(report) or may_mri(user))
 
 
 def may_print(user) -> bool:
@@ -896,6 +1353,8 @@ def may_reopen(user, report: dict, now: datetime | None = None) -> bool:
         return False
     if user is None or user.can(PERM_REOPEN):
         return True
+    if is_mri(report) and not may_mri(user):
+        return False
     if not user.can(PERM_REOPEN_OWN) or report.get("finalized_by") != user.username:
         return False
     try:
@@ -912,12 +1371,14 @@ def _stamped(report: dict) -> dict:
     for x in renumber(list(report.get("lesions") or [])):
         calc = category(x.get("values") or {}, report)[0]
         lesions.append(dict(x, calc=calc))
-    return {"answers": report.get("answers") or {}, "comments": report.get("comments") or {}, "lesions": lesions,
+    mri = is_mri(report)
+    return {"modality": modality(report),
+            "answers": report.get("answers") or {}, "comments": report.get("comments") or {}, "lesions": lesions,
             "no_lesions": bool(report.get("no_lesions")), "report_rec": list(report.get("report_rec") or []),
-            "report_rec_auto": report.get("report_rec_auto", True) is not False, "rules": RULES,
-            "lab": [dict(x) for x in report.get("lab") or [] if isinstance(x, dict) and TL.filled(x)],
+            "report_rec_auto": report.get("report_rec_auto", True) is not False, "rules": MR_RULES if mri else RULES,
+            "lab": [] if mri else [dict(x) for x in report.get("lab") or [] if isinstance(x, dict) and TL.filled(x)],
             # the typed date of the last period stays in answers; the status worked out from it is stored too
-            "meno": dict(zip(("class", "text"), meno_class(dict(report, status="draft"))))}
+            "meno": dict(zip(("class", "text"), (mr_meno if mri else meno_class)(dict(report, status="draft"))))}
 
 
 class OradsStore:
@@ -933,13 +1394,14 @@ class OradsStore:
             data = json.loads(d.pop("data") or "{}")
         except ValueError:
             data = {}
+        d["modality"] = MR if data.get("modality") == MR else "us"
         for k in ("answers", "comments"):
             d[k] = data.get(k) or {}
         d["lesions"] = data.get("lesions") or []
         d["no_lesions"] = bool(data.get("no_lesions"))
         d["report_rec"] = list(data.get("report_rec") or [])
         d["report_rec_auto"] = data.get("report_rec_auto", True) is not False
-        d["rules"] = data.get("rules") or RULES
+        d["rules"] = data.get("rules") or (MR_RULES if d["modality"] == MR else RULES)
         d["meno"] = data.get("meno") if isinstance(data.get("meno"), dict) else None
         d["lab"] = [x for x in data.get("lab") or [] if isinstance(x, dict)]
         return d
@@ -947,16 +1409,24 @@ class OradsStore:
     def get(self, report_id: int) -> dict | None:
         return self._row(self.conn.execute("SELECT * FROM orads_reports WHERE id=?", (report_id,)).fetchone())
 
-    def list(self, search: str = "", limit: int = 300) -> list[dict]:
+    def list(self, search: str = "", limit: int = 300, kinds: tuple = ("us", MR)) -> list[dict]:
+        """The newest reports (each with its modality); kinds: the modalities the user may see."""
         s = re.sub(r"\D", "", search or "")
-        sql = "SELECT id, patient_id, exam_date, doctor, status, category, updated_at FROM orads_reports"
+        sql = "SELECT id, patient_id, exam_date, doctor, status, category, updated_at, data FROM orads_reports"
         args: list = []
         if s:
             sql += " WHERE patient_id LIKE ?"
             args.append(f"{int(s)}%" if s.strip("0") else s + "%")
         sql += " ORDER BY exam_date DESC, id DESC LIMIT ?"
         args.append(limit)
-        return [dict(r) for r in self.conn.execute(sql, args)]
+        out = []
+        for r in self.conn.execute(sql, args):
+            d = dict(r)
+            blob = d.pop("data") or ""
+            d["modality"] = MR if blob.startswith('{"modality": "mri"') else "us"   # _stamped puts it first
+            if d["modality"] in kinds:
+                out.append(d)
+        return out
 
     def of_patient(self, patient: str) -> list[dict]:
         rows = self.conn.execute("SELECT * FROM orads_reports WHERE patient_id=? ORDER BY exam_date DESC, id DESC",
@@ -989,6 +1459,8 @@ class OradsStore:
         """A draft: new (id None) or over the version that was opened. Returns the stored report."""
         if not may_edit(user):
             raise OradsError("O-RADS nalaz piše radiolog ili ginekolog (ili administrator).")
+        if not may_edit(user, report):
+            raise OradsError("O-RADS MRI nalaz piše radiolog (ili administrator).")
         pid, day = self._check(report)
         data = _stamped(report)
         cat = report_category(report)
@@ -1021,8 +1493,8 @@ class OradsStore:
 
     def finalize(self, report: dict, user=None, names: dict | None = None) -> dict:
         """Saves and signs: the report must be complete (missing()); the signer becomes the doctor."""
-        if not may_sign(user):
-            raise OradsError("Nalaz potpisuje radiolog ili ginekolog (ili administrator).")
+        if not may_sign(user, report):
+            raise OradsError("Nalaz potpisuje radiolog ili ginekolog (ili administrator); O-RADS MRI samo radiolog.")
         gaps = missing(report)
         if gaps:
             raise OradsError("Nedostaje: " + "; ".join(t for _k, t in gaps[:6]) + ("…" if len(gaps) > 6 else ""))
