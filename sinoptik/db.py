@@ -409,6 +409,8 @@ class CaseDB:
         second_look.create(self.conn)
         from . import research                       # „Izvoz za istraživanje”: the log of exports (no schema bump)
         research.create(self.conn)
+        from . import teaching                       # Nastavna zbirka: entries and their pictures (no schema bump)
+        teaching.create(self.conn)
         live.create(self.conn)                       # last: its triggers need every table above
         if version < SCHEMA_VERSION:
             self.conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")

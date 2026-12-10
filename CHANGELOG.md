@@ -8,6 +8,26 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.132.0 — Nastavna zbirka: anonimni nastavni slučajevi sa fotografijama i preparatima (2026-12-10)
+
+- **„Nastavna zbirka ▾” → „Dodaj u nastavnu zbirku…”** (patolog, administrator): otvoren, sačuvan slučaj (i
+  nepotpisan) dodaje se u zbirku odeljenja sa naslovom, dijagnozom (unapred popunjena iz sačuvanog izveštaja, može se
+  menjati), organskim sistemom (iz šablona), slobodnim oznakama, nastavnom napomenom i izabranim makroskopskim
+  fotografijama i skeniranim preparatima slučaja. Slike ostaju gde jesu – ništa se ne kopira i ništa ne napušta mrežu
+  bolnice. Isti slučaj može biti u zbirci više puta.
+- **Prozor „Nastavna zbirka…”** (patolog, lekar na specijalizaciji, administrator): pretraga po dijagnozi ili
+  naslovu (bez obzira na velika slova i kvačice), organskom sistemu i oznaci. Izabran unos se vidi samo za čitanje:
+  napomena, fotografije i preparati; dvoklik otvara sliku (uvećanje, okretanje).
+- **Anonimno**: u zbirci se ne vide PH broj, ID pacijenta ni datumi. Izvorni slučaj (i „Otvori izvorni slučaj”) vide
+  samo patolog koji je dodao unos i administrator. Naslov, dijagnoza, oznake i napomena sa brojem slučaja ili ID-om
+  pacijenta se ne čuvaju. Preparati se prikazuju bez nalepnice – samo sken tkiva; „Otvori u SlideViewer-u (puna
+  rezolucija)” ostaje, uz napomenu da SlideViewer prikazuje i nalepnicu. Fotografije se ne menjaju, pa pri izboru
+  stoji upozorenje da se biraju fotografije na kojima se ne čita pločica sa brojem.
+- **Kviz**: „Sakrij dijagnozu” krije naslov, dijagnozu i napomenu svih unosa dok se ne pritisne „Prikaži dijagnozu”.
+- Slika ili preparat koji više nije dostupan (premešten, obrisan, računar isključen) označen je „nije više dostupno”,
+  bez greške. Unos menja i uklanja patolog koji ga je dodao ili administrator; lekar na specijalizaciji samo gleda,
+  ostali nivoi ne vide zbirku. Promene vide i ostali računari (osvežavanje uživo); dodavanje, izmena i uklanjanje
+  upisuju se u istoriju izvornog slučaja. Bez promene šeme baze.
 ## v0.131.0 — Izvoz za istraživanje: anonimni strukturisani podaci potpisanih slučajeva u Excel (2026-12-10)
 
 - **Izvoz ▾ → „Izvoz za istraživanje…”**: potpisani slučajevi grupe protokola (organskog sistema) ili jednog

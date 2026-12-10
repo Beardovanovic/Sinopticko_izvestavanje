@@ -61,6 +61,7 @@ from . import template_versions as tv_ui
 from . import amendments as amend_ui
 from . import konzilijum as konz_ui
 from . import second_look as sl_ui
+from . import teaching as teach_ui
 from . import server_setup as server_ui
 from . import nonconformance as nc_ui
 from . import fixation as fix_ui
@@ -391,6 +392,7 @@ class MainWindow(QMainWindow):
         sl_ui.install(self)                            # Drugo mišljenje ▾ and Podešavanja → Druga mišljenja…
         from . import research as research_ui          # „Izvoz za istraživanje…” (Izvoz ▾, research.py)
         research_ui.install_main(self)
+        teach_ui.install(self)                         # Nastavna zbirka ▾ (teaching.py)
 
     def _build_ui(self):
         split = QSplitter()
@@ -1279,6 +1281,7 @@ class MainWindow(QMainWindow):
         ch_ui.refresh(self)                        # cytology versus histology
         konz_ui.refresh(self)                      # Konzilijum: the strip and „Za konzilijum…”
         sl_ui.refresh(self)                        # Drugo mišljenje: the strip, „Traži drugo mišljenje…”, the count
+        teach_ui.refresh(self)                     # Nastavna zbirka: „Dodaj u nastavnu zbirku…”
 
     def _update_title(self):
         name = self.f_case.text().strip() or "novi slučaj"
