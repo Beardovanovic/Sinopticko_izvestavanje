@@ -1,0 +1,2133 @@
+{
+  "id": "nt_liver_bx",
+  "title": "Jetra – iglena biopsija",
+  "report_title": "Patohistološki nalaz: iglena biopsija jetre",
+  "source": "BRPIS – šablon za iglenu biopsiju jetre (SZO 2019, 5. izdanje; RCPath G064 2020; sistemi bodovanja po izboru)",
+  "version": "1.0.0",
+  "staging": "",
+  "summary": null,
+  "category": "Gastrointestinalni trakt",
+  "kind": "Biopsija",
+  "notes": {},
+  "code_rules": [],
+  "sections": [
+    {
+      "id": "clinical",
+      "title": "Klinički podaci",
+      "items": [
+        {
+          "id": "clinical_data",
+          "label": "Klinički podaci i pitanje kliničara",
+          "type": "text",
+          "required": false,
+          "hint": "Iz LI-RADS uputnice (opservacija, segment, kategorija, faktori rizika, AFP); može se izmeniti."
+        },
+        {
+          "id": "lirads_ref",
+          "label": "Veza sa LI-RADS izveštajem",
+          "type": "text",
+          "required": false,
+          "hint": "Popunjava program kada biopsija dolazi po LI-RADS uputnici: broj uputnice, opservacija, segment, kategorija."
+        }
+      ]
+    },
+    {
+      "id": "specimen",
+      "title": "Uzorak",
+      "items": [
+        {
+          "id": "bx_type",
+          "label": "Vrsta biopsije",
+          "type": "choice",
+          "required": true,
+          "options": [
+            {
+              "id": "targeted",
+              "label": "Ciljana – fokalna lezija"
+            },
+            {
+              "id": "nontargeted",
+              "label": "Neciljana – parenhim jetre"
+            },
+            {
+              "id": "both",
+              "label": "Ciljana lezija i posebno pozadinska jetra"
+            }
+          ]
+        },
+        {
+          "id": "procedure",
+          "label": "Način uzimanja",
+          "type": "choice",
+          "required": false,
+          "options": [
+            {
+              "id": "perc_us",
+              "label": "Perkutano, vođeno ultrazvukom"
+            },
+            {
+              "id": "perc_ct",
+              "label": "Perkutano, vođeno CT-om"
+            },
+            {
+              "id": "transjugular",
+              "label": "Transjugularno"
+            },
+            {
+              "id": "surgical",
+              "label": "Laparoskopski / hirurški"
+            },
+            {
+              "id": "ns",
+              "label": "Nije navedeno"
+            }
+          ]
+        },
+        {
+          "id": "segment",
+          "label": "Segment / mesto (po Couinaud-u)",
+          "type": "multi",
+          "required": false,
+          "options": [
+            {
+              "id": "I",
+              "label": "I"
+            },
+            {
+              "id": "II",
+              "label": "II"
+            },
+            {
+              "id": "III",
+              "label": "III"
+            },
+            {
+              "id": "IVa",
+              "label": "IVa"
+            },
+            {
+              "id": "IVb",
+              "label": "IVb"
+            },
+            {
+              "id": "V",
+              "label": "V"
+            },
+            {
+              "id": "VI",
+              "label": "VI"
+            },
+            {
+              "id": "VII",
+              "label": "VII"
+            },
+            {
+              "id": "VIII",
+              "label": "VIII"
+            }
+          ]
+        },
+        {
+          "id": "cores_lesion",
+          "label": "Broj cilindara (lezija)",
+          "type": "number",
+          "required": false,
+          "show_if": {
+            "item": "bx_type",
+            "in": [
+              "targeted",
+              "both"
+            ]
+          }
+        },
+        {
+          "id": "cores_bg",
+          "label": "Broj cilindara (pozadinska jetra)",
+          "type": "number",
+          "required": false,
+          "show_if": {
+            "item": "bx_type",
+            "in": [
+              "nontargeted",
+              "both"
+            ]
+          }
+        },
+        {
+          "id": "length_total",
+          "label": "Ukupna dužina cilindara",
+          "type": "number",
+          "required": false,
+          "unit": "mm"
+        },
+        {
+          "id": "length_max",
+          "label": "Najduži cilindar",
+          "type": "number",
+          "required": false,
+          "unit": "mm"
+        },
+        {
+          "id": "fragmentation",
+          "label": "Fragmentacija",
+          "type": "choice",
+          "required": false,
+          "options": [
+            {
+              "id": "none",
+              "label": "Bez fragmentacije"
+            },
+            {
+              "id": "partial",
+              "label": "Delimično fragmentovano"
+            },
+            {
+              "id": "marked",
+              "label": "Jako fragmentovano"
+            }
+          ]
+        },
+        {
+          "id": "portal_tracts",
+          "label": "Broj portnih prostora (približno, u jednom preseku)",
+          "type": "number",
+          "required": false
+        },
+        {
+          "id": "adequacy",
+          "label": "Adekvatnost uzorka",
+          "type": "choice",
+          "required": true,
+          "options": [
+            {
+              "id": "adequate",
+              "label": "Adekvatan"
+            },
+            {
+              "id": "limited",
+              "label": "Ograničeno adekvatan"
+            },
+            {
+              "id": "inadequate",
+              "label": "Neadekvatan za dijagnozu"
+            }
+          ],
+          "suggest": "liver_bx_adequacy"
+        },
+        {
+          "id": "adequacy_reason",
+          "label": "Razlog ograničenja",
+          "type": "multi",
+          "required": true,
+          "options": [
+            {
+              "id": "short",
+              "label": "Kratak uzorak"
+            },
+            {
+              "id": "few_tracts",
+              "label": "Malo portnih prostora"
+            },
+            {
+              "id": "fragmented",
+              "label": "Fragmentacija"
+            },
+            {
+              "id": "necrosis",
+              "label": "Samo nekroza"
+            },
+            {
+              "id": "blood",
+              "label": "Samo krv / fibrin"
+            },
+            {
+              "id": "off_target",
+              "label": "Lezija nije zahvaćena"
+            },
+            {
+              "id": "artefact",
+              "label": "Artefakt"
+            },
+            {
+              "id": "other",
+              "label": "Drugo (navesti)",
+              "input": "text"
+            }
+          ],
+          "show_if": {
+            "item": "adequacy",
+            "in": [
+              "limited",
+              "inadequate"
+            ]
+          }
+        },
+        {
+          "id": "stains",
+          "label": "Urađena specijalna bojenja",
+          "type": "multi",
+          "required": false,
+          "options": [
+            {
+              "id": "he_levels",
+              "label": "HE (više nivoa)"
+            },
+            {
+              "id": "reticulin",
+              "label": "Retikulin"
+            },
+            {
+              "id": "collagen",
+              "label": "Kolagen (van Gieson / Masson / pikrosirius)"
+            },
+            {
+              "id": "orcein",
+              "label": "Orcein"
+            },
+            {
+              "id": "pas",
+              "label": "PAS"
+            },
+            {
+              "id": "pasd",
+              "label": "PAS-D"
+            },
+            {
+              "id": "perls",
+              "label": "Perls"
+            },
+            {
+              "id": "rhodanine",
+              "label": "Rodanin"
+            },
+            {
+              "id": "other",
+              "label": "Drugo (navesti)",
+              "input": "text"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lesion",
+      "title": "I. Fokalna lezija",
+      "show_if": {
+        "item": "bx_type",
+        "in": [
+          "targeted",
+          "both"
+        ]
+      },
+      "items": [
+        {
+          "id": "lesion_present",
+          "label": "Lezija u uzorku",
+          "type": "choice",
+          "required": true,
+          "options": [
+            {
+              "id": "yes",
+              "label": "Zahvaćena"
+            },
+            {
+              "id": "no",
+              "label": "Nije zahvaćena (samo okolna jetra)"
+            },
+            {
+              "id": "unsure",
+              "label": "Nesigurno"
+            }
+          ]
+        },
+        {
+          "id": "finding",
+          "label": "Nalaz",
+          "type": "choice",
+          "required": true,
+          "options": [
+            {
+              "id": "malignant",
+              "label": "Maligni tumor"
+            },
+            {
+              "id": "benign",
+              "label": "Benigna ili premaligna lezija"
+            },
+            {
+              "id": "no_tumor",
+              "label": "Bez tumora (nespecifičan nalaz)"
+            },
+            {
+              "id": "cannot",
+              "label": "Ne može da se proceni"
+            }
+          ],
+          "show_if": {
+            "item": "lesion_present",
+            "in": [
+              "yes",
+              "unsure"
+            ]
+          }
+        },
+        {
+          "id": "no_tumor_text",
+          "label": "Šta uzorak sadrži",
+          "type": "text",
+          "required": false,
+          "show_if": {
+            "any": [
+              {
+                "item": "finding",
+                "in": [
+                  "no_tumor"
+                ]
+              },
+              {
+                "item": "lesion_present",
+                "in": [
+                  "no"
+                ]
+              }
+            ]
+          },
+          "hint": "npr. jetreni parenhim bez značajnih promena, fibrozno tkivo, nekroza"
+        },
+        {
+          "id": "h_malignant",
+          "label": "Maligni tumor",
+          "type": "header",
+          "required": false,
+          "show_if": {
+            "all": [
+              {
+                "item": "lesion_present",
+                "in": [
+                  "yes",
+                  "unsure"
+                ]
+              },
+              {
+                "item": "finding",
+                "in": [
+                  "malignant"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "mal_type",
+          "label": "Vrsta malignog tumora",
+          "type": "choice",
+          "required": true,
+          "options": [
+            {
+              "id": "hcc",
+              "label": "Hepatocelularni karcinom (HCC)"
+            },
+            {
+              "id": "icc",
+              "label": "Intrahepatični holangiokarcinom"
+            },
+            {
+              "id": "chcc",
+              "label": "Kombinovani hepatocelularni-holangiokarcinom"
+            },
+            {
+              "id": "met",
+              "label": "Metastaza"
+            },
+            {
+              "id": "nen",
+              "label": "Neuroendokrina neoplazma"
+            },
+            {
+              "id": "lymphoma",
+              "label": "Limfom"
+            },
+            {
+              "id": "sarcoma",
+              "label": "Sarkom / vaskularni tumor (angiosarkom, epiteloidni hemangioendoteliom)"
+            },
+            {
+              "id": "other",
+              "label": "Drugi maligni tumor (navesti)",
+              "input": "text"
+            }
+          ],
+          "show_if": {
+            "all": [
+              {
+                "item": "lesion_present",
+                "in": [
+                  "yes",
+                  "unsure"
+                ]
+              },
+              {
+                "item": "finding",
+                "in": [
+                  "malignant"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "hcc_subtype",
+          "label": "HCC – podtip",
+          "type": "choice",
+          "required": false,
+          "options": [
+            {
+              "id": "nos",
+              "label": "Bez posebnog podtipa"
+            },
+            {
+              "id": "steatohepatitic",
+              "label": "Steatohepatitični"
+            },
+            {
+              "id": "clear",
+              "label": "Svetloćelijski"
+            },
+            {
+              "id": "macrotrabecular",
+              "label": "Makrotrabekularni-masivni"
+            },
+            {
+              "id": "scirrhous",
+              "label": "Skirozni"
+            },
+            {
+              "id": "chromophobe",
+              "label": "Hromofobni"
+            },
+            {
+              "id": "fibrolamellar",
+              "label": "Fibrolamelarni"
+            },
+            {
+              "id": "neutrophil",
+              "label": "Bogat neutrofilima"
+            },
+            {
+              "id": "lymphocyte",
+              "label": "Bogat limfocitima"
+            }
+          ],
+          "show_if": {
+            "item": "mal_type",
+            "in": [
+              "hcc"
+            ]
+          }
+        },
+        {
+          "id": "hcc_grade",
+          "label": "HCC – gradus (SZO, tri stepena)",
+          "type": "choice",
+          "required": true,
+          "options": [
+            {
+              "id": "well",
+              "label": "Dobro diferentovan"
+            },
+            {
+              "id": "moderate",
+              "label": "Srednje diferentovan"
+            },
+            {
+              "id": "poor",
+              "label": "Slabo diferentovan"
+            },
+            {
+              "id": "cannot",
+              "label": "Ne može se odrediti u biopsiji"
+            }
+          ],
+          "show_if": {
+            "item": "mal_type",
+            "in": [
+              "hcc",
+              "chcc"
+            ]
+          }
+        },
+        {
+          "id": "icc_type",
+          "label": "Holangiokarcinom – tip",
+          "type": "choice",
+          "required": false,
+          "options": [
+            {
+              "id": "large",
+              "label": "Tip velikih vodova"
+            },
+            {
+              "id": "small",
+              "label": "Tip malih vodova"
+            },
+            {
+              "id": "cannot",
+              "label": "Ne može da se odredi na biopsiji"
+            }
+          ],
+          "show_if": {
+            "item": "mal_type",
+            "in": [
+              "icc"
+            ]
+          }
+        },
+        {
+          "id": "icc_grade",
+          "label": "Holangiokarcinom – gradus",
+          "type": "choice",
+          "required": true,
+          "options": [
+            {
+              "id": "well",
+              "label": "Dobro diferentovan"
+            },
+            {
+              "id": "moderate",
+              "label": "Srednje diferentovan"
+            },
+            {
+              "id": "poor",
+              "label": "Slabo diferentovan"
+            },
+            {
+              "id": "cannot",
+              "label": "Ne može se odrediti u biopsiji"
+            }
+          ],
+          "show_if": {
+            "item": "mal_type",
+            "in": [
+              "icc",
+              "chcc"
+            ]
+          }
+        },
+        {
+          "id": "met_origin",
+          "label": "Metastaza – verovatno poreklo",
+          "type": "choice",
+          "required": true,
+          "options": [
+            {
+              "id": "colorectal",
+              "label": "Debelo crevo / rektum"
+            },
+            {
+              "id": "breast",
+              "label": "Dojka"
+            },
+            {
+              "id": "lung",
+              "label": "Pluća"
+            },
+            {
+              "id": "pancreatobiliary",
+              "label": "Pankreas / žučni putevi"
+            },
+            {
+              "id": "upper_gi",
+              "label": "Želudac / jednjak"
+            },
+            {
+              "id": "neuroendocrine",
+              "label": "Neuroendokrino"
+            },
+            {
+              "id": "melanoma",
+              "label": "Melanom"
+            },
+            {
+              "id": "kidney",
+              "label": "Bubreg"
+            },
+            {
+              "id": "other",
+              "label": "Drugo (navesti)",
+              "input": "text"
+            },
+            {
+              "id": "unknown",
+              "label": "Ne može da se odredi"
+            }
+          ],
+          "show_if": {
+            "item": "mal_type",
+            "in": [
+              "met"
+            ]
+          }
+        },
+        {
+          "id": "nen_grade",
+          "label": "Neuroendokrina neoplazma",
+          "type": "choice",
+          "required": true,
+          "options": [
+            {
+              "id": "net_g1",
+              "label": "NET G1"
+            },
+            {
+              "id": "net_g2",
+              "label": "NET G2"
+            },
+            {
+              "id": "net_g3",
+              "label": "NET G3"
+            },
+            {
+              "id": "nec",
+              "label": "NEC (sitnoćelijski / krupnoćelijski)"
+            },
+            {
+              "id": "cannot",
+              "label": "Nije moguće gradirati na biopsiji"
+            }
+          ],
+          "show_if": {
+            "item": "mal_type",
+            "in": [
+              "nen"
+            ]
+          }
+        },
+        {
+          "id": "ki67",
+          "label": "Ki-67 (pozitivnih jedara na 100 tumorskih ćelija)",
+          "type": "number",
+          "required": false,
+          "show_if": {
+            "item": "mal_type",
+            "in": [
+              "nen"
+            ]
+          },
+          "hint": "Za gradus neuroendokrine neoplazme; nije procena rizika."
+        },
+        {
+          "id": "necrosis",
+          "label": "Nekroza tumora",
+          "type": "choice",
+          "required": false,
+          "options": [
+            {
+              "id": "absent",
+              "label": "Nema"
+            },
+            {
+              "id": "present",
+              "label": "Prisutna"
+            },
+            {
+              "id": "cannot",
+              "label": "Ne može da se proceni"
+            }
+          ],
+          "show_if": {
+            "all": [
+              {
+                "item": "lesion_present",
+                "in": [
+                  "yes",
+                  "unsure"
+                ]
+              },
+              {
+                "item": "finding",
+                "in": [
+                  "malignant"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "lvi",
+          "label": "Invazija krvnog suda u uzorku",
+          "type": "choice",
+          "required": false,
+          "options": [
+            {
+              "id": "not_seen",
+              "label": "Nije viđena"
+            },
+            {
+              "id": "present",
+              "label": "Prisutna"
+            }
+          ],
+          "show_if": {
+            "all": [
+              {
+                "item": "lesion_present",
+                "in": [
+                  "yes",
+                  "unsure"
+                ]
+              },
+              {
+                "item": "finding",
+                "in": [
+                  "malignant"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "treated",
+          "label": "Posle lokoregionalnog lečenja",
+          "type": "choice",
+          "required": false,
+          "options": [
+            {
+              "id": "untreated",
+              "label": "Nije lečeno"
+            },
+            {
+              "id": "viable",
+              "label": "Vijabilan tumor prisutan"
+            },
+            {
+              "id": "nonviable",
+              "label": "Samo nekroza, vijabilan tumor nije nađen"
+            }
+          ],
+          "show_if": {
+            "item": "lesion_present",
+            "in": [
+              "yes",
+              "unsure"
+            ]
+          }
+        },
+        {
+          "id": "h_benign",
+          "label": "Benigna ili premaligna lezija",
+          "type": "header",
+          "required": false,
+          "show_if": {
+            "all": [
+              {
+                "item": "lesion_present",
+                "in": [
+                  "yes",
+                  "unsure"
+                ]
+              },
+              {
+                "item": "finding",
+                "in": [
+                  "benign"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "ben_type",
+          "label": "Vrsta lezije",
+          "type": "choice",
+          "required": true,
+          "options": [
+            {
+              "id": "fnh",
+              "label": "Fokalna nodularna hiperplazija"
+            },
+            {
+              "id": "hca",
+              "label": "Hepatocelularni adenom"
+            },
+            {
+              "id": "lgdn",
+              "label": "Displastični nodus niskog stepena"
+            },
+            {
+              "id": "hgdn",
+              "label": "Displastični nodus visokog stepena"
+            },
+            {
+              "id": "regen",
+              "label": "Regenerativni nodus u cirozi"
+            },
+            {
+              "id": "hemangioma",
+              "label": "Hemangiom"
+            },
+            {
+              "id": "bda",
+              "label": "Adenom žučnog voda"
+            },
+            {
+              "id": "vmc",
+              "label": "Von Meyenburg kompleks"
+            },
+            {
+              "id": "aml",
+              "label": "Angiomiolipom"
+            },
+            {
+              "id": "nrh",
+              "label": "Nodularna regenerativna hiperplazija"
+            },
+            {
+              "id": "abscess",
+              "label": "Apsces / zapaljenjska lezija"
+            },
+            {
+              "id": "cyst",
+              "label": "Cista"
+            },
+            {
+              "id": "other",
+              "label": "Drugo (navesti)",
+              "input": "text"
+            }
+          ],
+          "show_if": {
+            "all": [
+              {
+                "item": "lesion_present",
+                "in": [
+                  "yes",
+                  "unsure"
+                ]
+              },
+              {
+                "item": "finding",
+                "in": [
+                  "benign"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "hca_subtype",
+          "label": "Hepatocelularni adenom – podtip",
+          "type": "choice",
+          "required": false,
+          "options": [
+            {
+              "id": "hnf1a",
+              "label": "HNF1A inaktivisan"
+            },
+            {
+              "id": "inflammatory",
+              "label": "Inflamatorni"
+            },
+            {
+              "id": "bcat",
+              "label": "Sa aktivacijom β-katenina"
+            },
+            {
+              "id": "bcat_infl",
+              "label": "Inflamatorni sa aktivacijom β-katenina"
+            },
+            {
+              "id": "shh",
+              "label": "Sonic hedgehog"
+            },
+            {
+              "id": "unclassified",
+              "label": "Neklasifikovan"
+            },
+            {
+              "id": "nd",
+              "label": "Nije određen"
+            }
+          ],
+          "show_if": {
+            "item": "ben_type",
+            "in": [
+              "hca"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ancillary",
+      "title": "Dodatna ispitivanja",
+      "items": [
+        {
+          "id": "ihc",
+          "label": "Imunohistohemija",
+          "type": "choice",
+          "required": true,
+          "options": [
+            {
+              "id": "not_done",
+              "label": "Nije rađena"
+            },
+            {
+              "id": "done",
+              "label": "Rađena"
+            }
+          ]
+        },
+        {
+          "id": "ihc_results",
+          "label": "Markeri i rezultati",
+          "type": "text",
+          "required": true,
+          "show_if": {
+            "item": "ihc",
+            "in": [
+              "done"
+            ]
+          },
+          "hint": "Prema diferencijalnoj dijagnozi, npr. HepPar-1, arginaza-1, glipikan-3, HSP70, glutamin sintetaza (obrazac), CD34 (sinusoidi), CK7, CK19, CK20, CDX2, SATB2, TTF-1, GATA3, PAX8, sinaptofizin, hromogranin, β-katenin (jedarno), SAA / CRP, LFABP, Ki-67."
+        },
+        {
+          "id": "reticulin",
+          "label": "Retikulinska mreža u leziji",
+          "type": "choice",
+          "required": false,
+          "options": [
+            {
+              "id": "preserved",
+              "label": "Očuvana"
+            },
+            {
+              "id": "reduced",
+              "label": "Smanjena"
+            },
+            {
+              "id": "lost",
+              "label": "Izgubljena"
+            },
+            {
+              "id": "not_stained",
+              "label": "Nije bojeno"
+            }
+          ],
+          "show_if": {
+            "item": "lesion_present",
+            "in": [
+              "yes",
+              "unsure"
+            ]
+          }
+        },
+        {
+          "id": "molecular",
+          "label": "Molekularna ispitivanja",
+          "type": "text",
+          "required": false,
+          "hint": "Urađeno ili poslato, i rezultat."
+        }
+      ]
+    },
+    {
+      "id": "background_sec",
+      "title": "Pozadinska jetra uz leziju",
+      "show_if": {
+        "item": "bx_type",
+        "in": [
+          "targeted"
+        ]
+      },
+      "items": [
+        {
+          "id": "background",
+          "label": "Pozadinska jetra u uzorku",
+          "type": "choice",
+          "required": false,
+          "options": [
+            {
+              "id": "full",
+              "label": "Prisutna – opisana u delu II"
+            },
+            {
+              "id": "short",
+              "label": "Prisutna – kratko"
+            },
+            {
+              "id": "absent",
+              "label": "Nije u uzorku"
+            }
+          ]
+        },
+        {
+          "id": "background_short",
+          "label": "Pozadinska jetra – kratko",
+          "type": "multi",
+          "required": false,
+          "options": [
+            {
+              "id": "normal",
+              "label": "Bez značajnih promena"
+            },
+            {
+              "id": "fibrosis",
+              "label": "Fibroza bez ciroze"
+            },
+            {
+              "id": "cirrhosis",
+              "label": "Ciroza"
+            },
+            {
+              "id": "steatosis",
+              "label": "Steatoza"
+            },
+            {
+              "id": "steatohepatitis",
+              "label": "Steatohepatitis"
+            },
+            {
+              "id": "chronic_hepatitis",
+              "label": "Hronični hepatitis"
+            },
+            {
+              "id": "lcc",
+              "label": "Displazija velikih ćelija"
+            },
+            {
+              "id": "scc",
+              "label": "Displazija malih ćelija"
+            },
+            {
+              "id": "other",
+              "label": "Drugo (navesti)",
+              "input": "text"
+            }
+          ],
+          "show_if": {
+            "item": "background",
+            "in": [
+              "short"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "nontumour",
+      "title": "II. Netumorska jetra",
+      "show_if": {
+        "any": [
+          {
+            "item": "bx_type",
+            "in": [
+              "nontargeted",
+              "both"
+            ]
+          },
+          {
+            "item": "background",
+            "in": [
+              "full"
+            ]
+          }
+        ]
+      },
+      "items": [
+        {
+          "id": "architecture",
+          "label": "Arhitektura",
+          "type": "choice",
+          "required": false,
+          "options": [
+            {
+              "id": "preserved",
+              "label": "Očuvana"
+            },
+            {
+              "id": "fibrosis",
+              "label": "Narušena fibrozom"
+            },
+            {
+              "id": "cirrhosis",
+              "label": "Nodularna (ciroza)"
+            },
+            {
+              "id": "cannot",
+              "label": "Ne može da se proceni"
+            }
+          ]
+        },
+        {
+          "id": "pattern",
+          "label": "Obrazac oštećenja",
+          "type": "multi",
+          "required": false,
+          "options": [
+            {
+              "id": "hepatitic",
+              "label": "Hepatitisni"
+            },
+            {
+              "id": "biliary",
+              "label": "Holestatski / bilijarni"
+            },
+            {
+              "id": "steatotic",
+              "label": "Steatoza / steatohepatitis"
+            },
+            {
+              "id": "vascular",
+              "label": "Vaskularni / cirkulatorni"
+            },
+            {
+              "id": "deposition",
+              "label": "Taloženje (gvožđe, bakar, druge materije)"
+            },
+            {
+              "id": "granulomatous",
+              "label": "Granulomski"
+            },
+            {
+              "id": "minimal",
+              "label": "Minimalne promene"
+            },
+            {
+              "id": "other",
+              "label": "Drugo (navesti)",
+              "input": "text"
+            }
+          ]
+        },
+        {
+          "id": "etiology",
+          "label": "Etiologija (prema kliničkim podacima i nalazu)",
+          "type": "multi",
+          "required": false,
+          "options": [
+            {
+              "id": "hbv",
+              "label": "Hronični hepatitis B"
+            },
+            {
+              "id": "hcv",
+              "label": "Hronični hepatitis C"
+            },
+            {
+              "id": "aih",
+              "label": "Autoimuni hepatitis"
+            },
+            {
+              "id": "masld",
+              "label": "MASLD / MASH (metaboličke disfunkcije)"
+            },
+            {
+              "id": "alcohol",
+              "label": "Alkohol"
+            },
+            {
+              "id": "pbc",
+              "label": "Primarni bilijarni holangitis"
+            },
+            {
+              "id": "psc",
+              "label": "Primarni sklerozirajući holangitis"
+            },
+            {
+              "id": "dili",
+              "label": "Oštećenje lekom ili toksinom"
+            },
+            {
+              "id": "hh",
+              "label": "Hemohromatoza"
+            },
+            {
+              "id": "wilson",
+              "label": "Wilsonova bolest"
+            },
+            {
+              "id": "a1at",
+              "label": "Deficit alfa-1 antitripsina"
+            },
+            {
+              "id": "unknown",
+              "label": "Nije moguće odrediti"
+            },
+            {
+              "id": "other",
+              "label": "Drugo (navesti)",
+              "input": "text"
+            }
+          ]
+        },
+        {
+          "id": "score_system",
+          "label": "Sistem bodovanja aktivnosti i fibroze",
+          "type": "choice",
+          "required": true,
+          "options": [
+            {
+              "id": "metavir",
+              "label": "METAVIR"
+            },
+            {
+              "id": "ishak",
+              "label": "Ishak (modifikovani HAI)"
+            },
+            {
+              "id": "batts",
+              "label": "Batts-Ludwig"
+            },
+            {
+              "id": "nash_crn",
+              "label": "NASH CRN (Kleiner)"
+            },
+            {
+              "id": "saf",
+              "label": "SAF"
+            },
+            {
+              "id": "nakanuma",
+              "label": "Nakanuma (PBC)"
+            },
+            {
+              "id": "descriptive",
+              "label": "Opisno, bez sistema"
+            }
+          ],
+          "hint": "Sistem se bira u svakom nalazu (dogovor patologa i kliničara); gradus i stadijum se pišu uz ime sistema."
+        },
+        {
+          "id": "grade_metavir",
+          "label": "Aktivnost (METAVIR)",
+          "type": "choice",
+          "required": true,
+          "options": [
+            {
+              "id": "A0",
+              "label": "A0"
+            },
+            {
+              "id": "A1",
+              "label": "A1"
+            },
+            {
+              "id": "A2",
+              "label": "A2"
+            },
+            {
+              "id": "A3",
+              "label": "A3"
+            }
+          ],
+          "show_if": {
+            "item": "score_system",
+            "in": [
+              "metavir"
+            ]
+          }
+        },
+        {
+          "id": "grade_ishak",
+          "label": "Aktivnost (Ishak, zbir 0–18)",
+          "type": "number",
+          "required": true,
+          "show_if": {
+            "item": "score_system",
+            "in": [
+              "ishak"
+            ]
+          },
+          "hint": "Zbir delova A–D modifikovanog HAI."
+        },
+        {
+          "id": "grade_batts",
+          "label": "Aktivnost (Batts-Ludwig)",
+          "type": "choice",
+          "required": true,
+          "options": [
+            {
+              "id": "g0",
+              "label": "Gradus 0"
+            },
+            {
+              "id": "g1",
+              "label": "Gradus 1"
+            },
+            {
+              "id": "g2",
+              "label": "Gradus 2"
+            },
+            {
+              "id": "g3",
+              "label": "Gradus 3"
+            },
+            {
+              "id": "g4",
+              "label": "Gradus 4"
+            }
+          ],
+          "show_if": {
+            "item": "score_system",
+            "in": [
+              "batts"
+            ]
+          }
+        },
+        {
+          "id": "grade_saf",
+          "label": "Aktivnost (SAF)",
+          "type": "choice",
+          "required": true,
+          "options": [
+            {
+              "id": "A0",
+              "label": "A0"
+            },
+            {
+              "id": "A1",
+              "label": "A1"
+            },
+            {
+              "id": "A2",
+              "label": "A2"
+            },
+            {
+              "id": "A3",
+              "label": "A3"
+            },
+            {
+              "id": "A4",
+              "label": "A4"
+            }
+          ],
+          "show_if": {
+            "item": "score_system",
+            "in": [
+              "saf"
+            ]
+          }
+        },
+        {
+          "id": "grade_desc",
+          "label": "Aktivnost",
+          "type": "choice",
+          "required": false,
+          "options": [
+            {
+              "id": "none",
+              "label": "Bez aktivnosti"
+            },
+            {
+              "id": "mild",
+              "label": "Blaga"
+            },
+            {
+              "id": "moderate",
+              "label": "Umerena"
+            },
+            {
+              "id": "marked",
+              "label": "Izražena"
+            }
+          ],
+          "show_if": {
+            "item": "score_system",
+            "in": [
+              "descriptive",
+              "nash_crn",
+              "nakanuma"
+            ]
+          }
+        },
+        {
+          "id": "stage_metavir",
+          "label": "Fibroza (METAVIR)",
+          "type": "choice",
+          "required": true,
+          "options": [
+            {
+              "id": "F0",
+              "label": "F0"
+            },
+            {
+              "id": "F1",
+              "label": "F1"
+            },
+            {
+              "id": "F2",
+              "label": "F2"
+            },
+            {
+              "id": "F3",
+              "label": "F3"
+            },
+            {
+              "id": "F4",
+              "label": "F4"
+            }
+          ],
+          "show_if": {
+            "item": "score_system",
+            "in": [
+              "metavir"
+            ]
+          }
+        },
+        {
+          "id": "stage_ishak",
+          "label": "Fibroza (Ishak)",
+          "type": "choice",
+          "required": true,
+          "options": [
+            {
+              "id": "s0",
+              "label": "Stadijum 0"
+            },
+            {
+              "id": "s1",
+              "label": "Stadijum 1"
+            },
+            {
+              "id": "s2",
+              "label": "Stadijum 2"
+            },
+            {
+              "id": "s3",
+              "label": "Stadijum 3"
+            },
+            {
+              "id": "s4",
+              "label": "Stadijum 4"
+            },
+            {
+              "id": "s5",
+              "label": "Stadijum 5"
+            },
+            {
+              "id": "s6",
+              "label": "Stadijum 6"
+            }
+          ],
+          "show_if": {
+            "item": "score_system",
+            "in": [
+              "ishak"
+            ]
+          }
+        },
+        {
+          "id": "stage_batts",
+          "label": "Fibroza (Batts-Ludwig)",
+          "type": "choice",
+          "required": true,
+          "options": [
+            {
+              "id": "s0",
+              "label": "Stadijum 0"
+            },
+            {
+              "id": "s1",
+              "label": "Stadijum 1"
+            },
+            {
+              "id": "s2",
+              "label": "Stadijum 2"
+            },
+            {
+              "id": "s3",
+              "label": "Stadijum 3"
+            },
+            {
+              "id": "s4",
+              "label": "Stadijum 4"
+            }
+          ],
+          "show_if": {
+            "item": "score_system",
+            "in": [
+              "batts"
+            ]
+          }
+        },
+        {
+          "id": "stage_nash",
+          "label": "Fibroza (NASH CRN)",
+          "type": "choice",
+          "required": true,
+          "options": [
+            {
+              "id": "0",
+              "label": "0"
+            },
+            {
+              "id": "1a",
+              "label": "1a"
+            },
+            {
+              "id": "1b",
+              "label": "1b"
+            },
+            {
+              "id": "1c",
+              "label": "1c"
+            },
+            {
+              "id": "2",
+              "label": "2"
+            },
+            {
+              "id": "3",
+              "label": "3"
+            },
+            {
+              "id": "4",
+              "label": "4"
+            }
+          ],
+          "show_if": {
+            "item": "score_system",
+            "in": [
+              "nash_crn"
+            ]
+          }
+        },
+        {
+          "id": "stage_saf",
+          "label": "Fibroza (SAF)",
+          "type": "choice",
+          "required": true,
+          "options": [
+            {
+              "id": "F0",
+              "label": "F0"
+            },
+            {
+              "id": "F1",
+              "label": "F1"
+            },
+            {
+              "id": "F2",
+              "label": "F2"
+            },
+            {
+              "id": "F3",
+              "label": "F3"
+            },
+            {
+              "id": "F4",
+              "label": "F4"
+            }
+          ],
+          "show_if": {
+            "item": "score_system",
+            "in": [
+              "saf"
+            ]
+          }
+        },
+        {
+          "id": "stage_nakanuma",
+          "label": "Stadijum (Nakanuma)",
+          "type": "choice",
+          "required": true,
+          "options": [
+            {
+              "id": "s1",
+              "label": "Stadijum 1"
+            },
+            {
+              "id": "s2",
+              "label": "Stadijum 2"
+            },
+            {
+              "id": "s3",
+              "label": "Stadijum 3"
+            },
+            {
+              "id": "s4",
+              "label": "Stadijum 4"
+            }
+          ],
+          "show_if": {
+            "item": "score_system",
+            "in": [
+              "nakanuma"
+            ]
+          }
+        },
+        {
+          "id": "stage_desc",
+          "label": "Fibroza",
+          "type": "choice",
+          "required": true,
+          "options": [
+            {
+              "id": "none",
+              "label": "Bez fibroze"
+            },
+            {
+              "id": "mild",
+              "label": "Blaga, bez premošćavanja"
+            },
+            {
+              "id": "bridging",
+              "label": "Premošćavajuća"
+            },
+            {
+              "id": "cirrhosis",
+              "label": "Ciroza"
+            }
+          ],
+          "show_if": {
+            "item": "score_system",
+            "in": [
+              "descriptive"
+            ]
+          }
+        },
+        {
+          "id": "steatosis_grade",
+          "label": "Steatoza – stepen",
+          "type": "choice",
+          "required": true,
+          "options": [
+            {
+              "id": "s0",
+              "label": "< 5 % (0)"
+            },
+            {
+              "id": "s1",
+              "label": "5–33 % (1)"
+            },
+            {
+              "id": "s2",
+              "label": "34–66 % (2)"
+            },
+            {
+              "id": "s3",
+              "label": "> 66 % (3)"
+            }
+          ],
+          "hint": "Udeo hepatocita sa steatozom (histološki prag, nije procena rizika)."
+        },
+        {
+          "id": "steatosis_type",
+          "label": "Steatoza – tip",
+          "type": "choice",
+          "required": false,
+          "options": [
+            {
+              "id": "macro",
+              "label": "Makrovezikularna"
+            },
+            {
+              "id": "micro",
+              "label": "Mikrovezikularna"
+            },
+            {
+              "id": "mixed",
+              "label": "Mešovita"
+            }
+          ],
+          "show_if": {
+            "item": "steatosis_grade",
+            "in": [
+              "s1",
+              "s2",
+              "s3"
+            ]
+          }
+        },
+        {
+          "id": "steatosis_zone",
+          "label": "Steatoza – raspored",
+          "type": "choice",
+          "required": false,
+          "options": [
+            {
+              "id": "z3",
+              "label": "Zona 3"
+            },
+            {
+              "id": "z1",
+              "label": "Zona 1"
+            },
+            {
+              "id": "azonal",
+              "label": "Azonalno"
+            },
+            {
+              "id": "panacinar",
+              "label": "Panacinusno"
+            }
+          ],
+          "show_if": {
+            "item": "steatosis_grade",
+            "in": [
+              "s1",
+              "s2",
+              "s3"
+            ]
+          }
+        },
+        {
+          "id": "lobular_inflammation",
+          "label": "Lobularna inflamacija (NASH CRN)",
+          "type": "choice",
+          "required": true,
+          "options": [
+            {
+              "id": "0",
+              "label": "0 – nema"
+            },
+            {
+              "id": "1",
+              "label": "1 – < 2 žarišta na polju 20×"
+            },
+            {
+              "id": "2",
+              "label": "2 – 2–4 žarišta na polju 20×"
+            },
+            {
+              "id": "3",
+              "label": "3 – > 4 žarišta na polju 20×"
+            }
+          ],
+          "show_if": {
+            "item": "score_system",
+            "in": [
+              "nash_crn",
+              "saf"
+            ]
+          }
+        },
+        {
+          "id": "ballooning",
+          "label": "Baloniranje hepatocita (NASH CRN)",
+          "type": "choice",
+          "required": true,
+          "options": [
+            {
+              "id": "0",
+              "label": "0 – nema"
+            },
+            {
+              "id": "1",
+              "label": "1 – malo"
+            },
+            {
+              "id": "2",
+              "label": "2 – mnogo / izraženo"
+            }
+          ],
+          "show_if": {
+            "item": "score_system",
+            "in": [
+              "nash_crn",
+              "saf"
+            ]
+          }
+        },
+        {
+          "id": "nas",
+          "label": "NAS (zbir 0–8)",
+          "type": "number",
+          "required": false,
+          "show_if": {
+            "item": "score_system",
+            "in": [
+              "nash_crn"
+            ]
+          },
+          "suggest": "liver_bx_nas",
+          "hint": "Steatoza + lobularna inflamacija + baloniranje; program predlaže zbir."
+        },
+        {
+          "id": "mallory",
+          "label": "Mallory-Denk telašca",
+          "type": "choice",
+          "required": false,
+          "options": [
+            {
+              "id": "no",
+              "label": "Ne"
+            },
+            {
+              "id": "yes",
+              "label": "Da"
+            }
+          ]
+        },
+        {
+          "id": "iron_grade",
+          "label": "Gvožđe (Perls) – hepatociti",
+          "type": "choice",
+          "required": false,
+          "options": [
+            {
+              "id": "g0",
+              "label": "Stepen 0"
+            },
+            {
+              "id": "g1",
+              "label": "Stepen 1"
+            },
+            {
+              "id": "g2",
+              "label": "Stepen 2"
+            },
+            {
+              "id": "g3",
+              "label": "Stepen 3"
+            },
+            {
+              "id": "g4",
+              "label": "Stepen 4"
+            }
+          ]
+        },
+        {
+          "id": "iron_pattern",
+          "label": "Gvožđe – raspored",
+          "type": "choice",
+          "required": false,
+          "options": [
+            {
+              "id": "zone1",
+              "label": "Periportno (zona 1)"
+            },
+            {
+              "id": "zone2",
+              "label": "Prelazi u zonu 2"
+            },
+            {
+              "id": "panacinar",
+              "label": "Panacinusno"
+            },
+            {
+              "id": "kupffer",
+              "label": "Pretežno u Kupferovim ćelijama / makrofagima"
+            }
+          ],
+          "show_if": {
+            "item": "iron_grade",
+            "in": [
+              "g1",
+              "g2",
+              "g3",
+              "g4"
+            ]
+          }
+        },
+        {
+          "id": "cholestasis",
+          "label": "Holestaza",
+          "type": "multi",
+          "required": false,
+          "options": [
+            {
+              "id": "none",
+              "label": "Nema"
+            },
+            {
+              "id": "hepatocellular",
+              "label": "Hepatocelularna"
+            },
+            {
+              "id": "canalicular",
+              "label": "Kanalikularna"
+            },
+            {
+              "id": "ductular",
+              "label": "Duktularna"
+            }
+          ]
+        },
+        {
+          "id": "ductular_reaction",
+          "label": "Duktularna reakcija",
+          "type": "choice",
+          "required": false,
+          "options": [
+            {
+              "id": "none",
+              "label": "Nema"
+            },
+            {
+              "id": "mild",
+              "label": "Blaga"
+            },
+            {
+              "id": "marked",
+              "label": "Izražena"
+            }
+          ]
+        },
+        {
+          "id": "ductopenia",
+          "label": "Gubitak žučnih vodova (duktopenija)",
+          "type": "choice",
+          "required": false,
+          "options": [
+            {
+              "id": "none",
+              "label": "Nema"
+            },
+            {
+              "id": "present",
+              "label": "Prisutan (navesti udeo portnih prostora bez voda)",
+              "input": "text"
+            }
+          ]
+        },
+        {
+          "id": "copper",
+          "label": "Bakar / bakar-vezujući protein (orcein, rodanin)",
+          "type": "choice",
+          "required": false,
+          "options": [
+            {
+              "id": "negative",
+              "label": "Negativno"
+            },
+            {
+              "id": "periportal",
+              "label": "Pozitivno periportno"
+            },
+            {
+              "id": "diffuse",
+              "label": "Pozitivno difuzno"
+            },
+            {
+              "id": "not_stained",
+              "label": "Nije bojeno"
+            }
+          ]
+        },
+        {
+          "id": "pasd_globules",
+          "label": "PAS-D pozitivne globule",
+          "type": "choice",
+          "required": false,
+          "options": [
+            {
+              "id": "absent",
+              "label": "Nema"
+            },
+            {
+              "id": "present",
+              "label": "Prisutne"
+            }
+          ]
+        },
+        {
+          "id": "granulomas",
+          "label": "Granulomi",
+          "type": "choice",
+          "required": false,
+          "options": [
+            {
+              "id": "absent",
+              "label": "Nema"
+            },
+            {
+              "id": "present",
+              "label": "Prisutni (tip u komentaru)"
+            }
+          ]
+        },
+        {
+          "id": "vascular",
+          "label": "Promene krvnih sudova",
+          "type": "multi",
+          "required": false,
+          "options": [
+            {
+              "id": "none",
+              "label": "Nema"
+            },
+            {
+              "id": "sinusoidal",
+              "label": "Sinusoidna dilatacija"
+            },
+            {
+              "id": "congestion",
+              "label": "Kongestija zone 3"
+            },
+            {
+              "id": "opv",
+              "label": "Obliterativna portna venopatija"
+            },
+            {
+              "id": "nrh",
+              "label": "Nodularna regenerativna hiperplazija"
+            },
+            {
+              "id": "other",
+              "label": "Drugo (navesti)",
+              "input": "text"
+            }
+          ]
+        },
+        {
+          "id": "prior_biopsy",
+          "label": "Poređenje sa ranijom biopsijom",
+          "type": "text",
+          "required": false
+        },
+        {
+          "id": "nt_comment",
+          "label": "Komentar (netumorska jetra)",
+          "type": "text",
+          "required": false
+        }
+      ]
+    },
+    {
+      "id": "diagnosis",
+      "title": "Zaključak",
+      "items": [
+        {
+          "id": "diagnosis_line",
+          "label": "Zaključak",
+          "type": "text",
+          "required": true,
+          "suggest": "liver_bx_dx",
+          "hint": "Jedan red; predlog se sastavlja iz vrste biopsije, nalaza, tipa i gradusa, i sistema bodovanja. Ovaj red se vraća u LI-RADS prozor kao kratak rezultat na opservaciji (bez tumačenja)."
+        }
+      ]
+    },
+    {
+      "id": "micro",
+      "title": "Mikroskopski opis",
+      "items": [
+        {
+          "id": "micro_description",
+          "label": "Mikroskopski opis",
+          "type": "text",
+          "required": false,
+          "hint": "Slobodan patohistološki opis (nije obavezan)."
+        }
+      ]
+    },
+    {
+      "id": "comment",
+      "title": "Komentar",
+      "items": [
+        {
+          "id": "comment",
+          "label": "Komentar i preporuka",
+          "type": "text",
+          "required": false
+        },
+        {
+          "id": "consult",
+          "label": "Konsultacija / drugo mišljenje",
+          "type": "text",
+          "required": false
+        }
+      ]
+    }
+  ]
+}

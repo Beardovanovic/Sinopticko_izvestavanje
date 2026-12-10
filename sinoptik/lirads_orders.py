@@ -386,8 +386,9 @@ class LiradsOrderStore:
         except ValueError:
             data = {}
         d["answers"] = data.get("answers") or {}
-        for k in ("obs", "exam_date", "report_kind"):
+        for k in ("obs", "exam_date", "report_kind", "category"):
             d[k] = data.get(k)
+        d["segments"] = data.get("segments") or []
         d["series"] = SERIES
         d["number"] = number_text(d)
         d["stage"] = stage(d)
@@ -463,7 +464,8 @@ class LiradsOrderStore:
         if hitno and not H.may_set(user):
             raise OrderError(HITNO_REFUSED)
         data = json.dumps({"answers": _clean(order), "obs": obs_label(report, o), "exam_date": report.get("exam_date"),
-                           "report_kind": LR.kind_of(report)}, ensure_ascii=False)
+                           "report_kind": LR.kind_of(report), "category": obs_category(report, o),
+                           "segments": LR.as_list((o.get("values") or {}).get("segments"))}, ensure_ascii=False)
         taken = order.get("taken_at") or None
         formalin = order.get("formalin_at") or None
         now, who = _now(), getattr(user, "username", None)
@@ -658,14 +660,37 @@ def stamp(conn) -> tuple:
 
 
 # ---------------------------------------------------------------- order_sources
+START_BX_TYPE = {TARGETS[0]: "targeted", TARGETS[1]: "both"}
+START_PROCEDURE = {"Ultrazvuk": "perc_us", "CT": "perc_ct"}
+
+
 def start(conn, order: dict) -> dict:
-    """„Novi slučaj po uputnici”: the liver biopsy template, the clinical text in its clinical field, and the PH number
-    the laboratory gave at the reception."""
+    """„Novi slučaj po uputnici”: the liver biopsy template with what the order gives – the clinical text, the link
+    line (order number, observation, segment, category), the kind of biopsy, the way it was taken and the segments –
+    and the PH number the laboratory gave at the reception."""
     from . import order_links as L
     row = L.case_of(conn, LIRADS, order["id"]) if order.get("id") is not None else None
-    clinical = (order.get("answers") or {}).get("o_clinical") or ""
-    answers = {"clinical_data": f"Uputnica {order.get('number') or number_text(order)}: {clinical}".strip(": ")} \
-        if clinical else {}
+    a = order.get("answers") or {}
+    number = order.get("number") or number_text(order)
+    answers: dict = {}
+    if a.get("o_clinical"):
+        answers["clinical_data"] = f"Uputnica {number}: {a['o_clinical']}"
+    ref = [number, order.get("obs") or ""]
+    answers["lirads_ref"] = " · ".join(x for x in ref if x)
+    if a.get("o_target") in START_BX_TYPE:
+        answers["bx_type"] = START_BX_TYPE[a["o_target"]]
+    if a.get("o_procedure") == PROCEDURES[1]:
+        answers["procedure"] = "transjugular"
+    elif a.get("o_procedure") == PROCEDURES[2]:
+        answers["procedure"] = "surgical"
+    elif a.get("o_guidance") in START_PROCEDURE:
+        answers["procedure"] = START_PROCEDURE[a["o_guidance"]]
+    if order.get("segments"):
+        answers["segment"] = list(order["segments"])
+    if a.get("o_cores"):
+        answers["cores_lesion"] = str(a["o_cores"])
+    if a.get("o_bg_cores") and a.get("o_target") == TARGETS[1]:
+        answers["cores_bg"] = str(a["o_bg_cores"])
     return {"protocol": BIOPSY_PROTOCOL, "answers": answers, "case_number": (row or {}).get("case_number") or ""}
 
 
