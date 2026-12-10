@@ -426,6 +426,35 @@ CREATE INDEX IF NOT EXISTS imaging_order_log_order ON imaging_order_log (order_i
 """
 
 
+def _has_table(conn, name: str) -> bool:
+    return conn.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", (name,)).fetchone() is not None
+
+
+def next_seq(conn, year: int) -> int:
+    """The next IMG number of the year. v0.143.0: the radiologist's O-RADS orders (orads_orders.py, series IMG) are
+    counted in the same series, so one IMG number is never given twice."""
+    n = 0
+    if _has_table(conn, "imaging_orders"):
+        n = conn.execute("SELECT COALESCE(MAX(seq), 0) FROM imaging_orders WHERE year=?", (year,)).fetchone()[0]
+    if _has_table(conn, "orads_orders"):
+        n = max(n, conn.execute("SELECT COALESCE(MAX(seq), 0) FROM orads_orders WHERE series='IMG' AND year=?",
+                                (year,)).fetchone()[0])
+    return n + 1
+
+
+def img_taken_elsewhere(conn, year: int, seq: int, own: str) -> bool:
+    """Inside the writer's transaction, after its INSERT: the same IMG number in the other table of the series (two
+    PCs at the same moment) – the writer rolls back and takes the next number."""
+    if own != "imaging_orders":
+        if not _has_table(conn, "imaging_orders"):
+            return False
+        return conn.execute("SELECT 1 FROM imaging_orders WHERE year=? AND seq=?", (year, seq)).fetchone() is not None
+    if not _has_table(conn, "orads_orders"):
+        return False
+    return conn.execute("SELECT 1 FROM orads_orders WHERE series='IMG' AND year=? AND seq=?",
+                        (year, seq)).fetchone() is not None
+
+
 def _now() -> str:
     return datetime.now().replace(microsecond=0).isoformat()
 
@@ -569,14 +598,15 @@ class OrderStore:
             for _try in range(5):                       # two PCs at the same moment: the unique number decides
                 try:
                     with self.conn:
-                        seq = self.conn.execute("SELECT COALESCE(MAX(seq), 0) + 1 FROM imaging_orders WHERE year=?",
-                                                (year,)).fetchone()[0]
+                        seq = next_seq(self.conn, year)
                         cur = self.conn.execute(
                             "INSERT INTO imaging_orders (year, seq, patient_id, report_id, finding_n, side, status, "
                             "data, ordered_by, ordered_at, taken_at, formalin_at, updated_by, updated_at, version) "
                             "VALUES (?,?,?,?,?,?,'open',?,?,?,?,?,?,?,1)",
                             (year, seq, pid, report["id"], f["n"], report["side"], data, who, now, taken, formalin,
                              who, now))
+                        if img_taken_elsewhere(self.conn, year, seq, "imaging_orders"):
+                            raise sqlite3.IntegrityError("IMG number taken by an O-RADS order")
                         oid = cur.lastrowid
                         self._log(oid, user, "created")
                     break

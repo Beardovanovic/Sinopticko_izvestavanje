@@ -104,8 +104,10 @@ def _case(db, number, protocol, user, case_id=None):
 
 # ================================================================ the two built-in sources, as they were
 def test_built_in_sources_keep_their_old_names_and_rules():
-    assert L.SOURCES == {"img": "Centar za imidžing dijagnostiku", "nm": "Nuklearna medicina"}
-    assert L.WHAT_ALLOWED == {
+    built_in = ("img", "nm")                             # v0.143.0: the O-RADS source is registered beside them
+    assert {k: v for k, v in L.SOURCES.items() if k in built_in} == {"img": "Centar za imidžing dijagnostiku",
+                                                                       "nm": "Nuklearna medicina"}
+    assert {k: v for k, v in L.WHAT_ALLOWED.items() if k not in OS.get("orads").what_allowed} == {
         L.BREAST_BX: "samo CAP protokoli biopsije dojke (invazivni karcinom ili DCIS)",
         L.BREAST_BX | L.LYMPH_NODE: "CAP protokoli biopsije dojke ili obrazac limfnog čvora",
         L.THYROID_CYTOLOGY: "samo Betezda citologija štitaste žlezde",
@@ -115,7 +117,8 @@ def test_built_in_sources_keep_their_old_names_and_rules():
     assert (L.source_tab(L.IMG), L.source_tab(L.NM), L.source_tab("nepoznat")) == \
         ("Radiologija", "Nuklearna medicina", "Radiologija")
     assert L.source_name("nepoznat") == "" and L.what_allowed(None) == ""
-    assert set(H.TABLES) == {"lab_orders", "imaging_orders", "scanner_orders", "external_cases", "nm_orders"}
+    assert set(H.TABLES) - {"orads_orders"} == {"lab_orders", "imaging_orders", "scanner_orders", "external_cases",
+                                                "nm_orders"}
     labels = dbmerge.LABELS
     assert {t: labels[t] for t in ("imaging_reports", "imaging_orders", "imaging_log", "imaging_order_log",
                                    "nm_reports", "nm_orders", "nm_log", "nm_order_log", "order_cases")} == {
@@ -123,8 +126,8 @@ def test_built_in_sources_keep_their_old_names_and_rules():
         "imaging_order_log": "uputi imidžinga", "nm_reports": "nalazi nuklearne medicine",
         "nm_orders": "uputi nuklearne medicine", "nm_log": "nuklearna medicina",
         "nm_order_log": "nuklearna medicina", "order_cases": "veze sa uputima"}
-    assert list(CB.SOURCES.items()) == [("nm", "Nuklearna medicina"), ("img", "Centar za imidžing dijagnostiku"),
-                                        ("other", "Prijem (drugo odeljenje)")]
+    assert [x for x in CB.SOURCES.items() if x[0] != "orads"] == [
+        ("nm", "Nuklearna medicina"), ("img", "Centar za imidžing dijagnostiku"), ("other", "Prijem (drugo odeljenje)")]
     from sinoptik import imaging_orders as O
     assert L.suggested_protocol({"answers": {"o_procedure": O.FNA}}) == "cy_breast"
     assert L.suggested_protocol({"answers": {}}) == "breast_invasive_bx" and L.suggested_protocol(None) is None
@@ -207,7 +210,7 @@ def test_without_the_third_source_nothing_of_it_is_left():
 
 
 def test_third_source_on_the_cytology_bench_and_in_the_fixation_times(db, third):
-    assert list(CB.sources()) == ["nm", "img", KEY, "other"]
+    assert [k for k in CB.sources() if k != "orads"] == ["nm", "img", KEY, "other"]
     assert CB.request_text(KEY, "fluid").startswith("Probni centar · ")
     u = _users(db)
     _tables(db.conn)

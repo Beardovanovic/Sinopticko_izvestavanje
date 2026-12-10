@@ -8,6 +8,31 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.143.0 — O-RADS: uputnica za patologiju i potpisan nalaz nazad (2026-12-10)
+
+- **„Uputnica za patologiju…”** na svakoj promeni u prozoru O-RADS (ultrazvuk i MR) i **„Uputnica za citologiju
+  ascitesa…”** kod peritoneuma. Vrste: biopsija jajnika / adneksa (prima Histolab) i tečnost – sadržaj ciste ili
+  ascites (prima Citologija). Nalaz se prvo čuva; uputnica preuzima stranu, vrstu, veličinu i O-RADS kategoriju
+  promene, menopauzni status i tumorske markere kao kliničke podatke.
+- Broj uputnice: **GIN-nnnn/yy** za uputnice napisane na radnom mestu Ginekolog, **IMG-nnnn/yy** za radiologa (isti
+  niz brojeva kao uputnice Centra za imidžing dijagnostiku). Uputnicu iz O-RADS MR nalaza piše samo radiolog.
+- Polja po vrsti (vrsta biopsije, navođenje, igla, broj uzoraka, fiksativ; tečnost, način uzimanja, količina,
+  izgled), vreme uzimanja uzorka i stavljanja u fiksativ, „Hitno” (patolog ili administrator), poništavanje uz
+  razlog, dnevnik uputnice, štampa uputnice (A4, ID pacijenta kao bar-kod) i nalepnice za posudu (56 × 30 mm).
+- **„Prijem O-RADS uzoraka…”** na tabli laboratorije: tehničar Histolaba prima biopsiju, tehničar Citologije
+  tečnost (kartica ide u „Primljeno” na tabli Citologije); upisuje se broj slučaja (PH) i potvrđuje sopstvenom
+  lozinkom. Uputnica se povezuje sa slučajem; slučaj može imati samo šablone koje uputnica dozvoljava: za biopsiju
+  šablon „Jajnik – biopsija” ili CAP protokol jajnika, jajovoda i peritoneuma, za tečnost citologiju seroznih
+  tečnosti ili drugih tečnosti. Administrator može poništiti pogrešan prijem uz razlog.
+- **Potpisan nalaz patologije nazad**: kartica „Patologija” u prozoru O-RADS prikazuje ceo potpisan izveštaj
+  slučaja povezanog sa uputnicom (samo čitanje, kao kod Centra za imidžing i Nuklearne medicine). Na promeni stoji
+  kratka oznaka „Patologija – PH nnnn/yy: …” sa dijagnozom kako je napisana (bez tumačenja), a na šemi oznaka „P”
+  uz promenu (dijagnoza u opisu pri prelasku mišem).
+- Kartica „Radiologija” kod patologa prikazuje i uputnice O-RADS nalaza, sa „Poveži sa ovim slučajem”, „Novi slučaj
+  po uputnici” i „Hitno”, kao za uputnice Centra za imidžing.
+- Bez imena pacijenta i bez matičnog broja prijema na uputnici: samo bolnički ID pacijenta i broj slučaja (PH). Bez
+  MKB šifre i bez rizika. Bez promene šeme baze.
+
 ## v0.140.0 — O-RADS: šema materice i adneksa u prozoru O-RADS (2026-12-10)
 
 - **Nova kartica „Šema”** u prozoru O-RADS (ultrazvuk i MR): materica sa desnim i levim adneksama, pogled spreda –
