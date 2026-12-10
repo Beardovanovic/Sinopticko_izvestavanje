@@ -28,6 +28,11 @@ git switch -c moja-grana origin/release/v0.5
   slučaja povezanog sa uputnicom (samo čitanje, kao kod Centra za imidžing i Nuklearne medicine). Na promeni stoji
   kratka oznaka „Patologija – PH nnnn/yy: …” sa dijagnozom kako je napisana (bez tumačenja), a na šemi oznaka „P”
   uz promenu (dijagnoza u opisu pri prelasku mišem).
+- **Novi šablon „Jajnik – biopsija”** (Ginekologija, biopsija; nije resekcija): klinički podaci iz uputa, vrsta i
+  mesto uzorka, broj i dužina cilindara, adekvatnost sa razlogom, tumor nađen / nije nađen, ponašanje tumora,
+  histološki tip po grupama SZO 2020, gradus samo gde postoji (endometrioidni karcinom, nezreli teratom, tumor
+  Sertoli-Lejdigovih ćelija), udeo tumorskih ćelija, imunohistohemija, molekularna ispitivanja, dijagnoza u jednom
+  redu (program je predlaže; taj red se vraća u O-RADS prozor). Naša srpska formulacija, bez MKB šifre i bez rizika.
 - Kartica „Radiologija” kod patologa prikazuje i uputnice O-RADS nalaza, sa „Poveži sa ovim slučajem”, „Novi slučaj
   po uputnici” i „Hitno”, kao za uputnice Centra za imidžing.
 - Bez imena pacijenta i bez matičnog broja prijema na uputnici: samo bolnički ID pacijenta i broj slučaja (PH). Bez
