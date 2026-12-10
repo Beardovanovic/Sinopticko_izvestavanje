@@ -8,6 +8,27 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.133.0 — Dnevnik specijalizanta: broj slučajeva po organu i vrsti i izmene specijaliste (2026-12-10)
+
+- **Korisnički meni (ime · nivo ▾) → „Dnevnik specijalizanta…”**: lekar na specijalizaciji vidi samo svoj dnevnik;
+  patolog i administrator biraju bilo kog specijalizanta (i bivše specijalizante, po slučajevima koje su pripremili).
+  Ostali nivoi ga ne vide.
+- **Broj slučajeva** koje je specijalizant pripremio, za izabrani period (po datumu potpisivanja, nepotpisan po datumu
+  unosa), po organskom sistemu i vrsti: resekcija, biopsija, biomarkeri, obdukcija, citologija, ex tempore i kolona
+  „Makroskopski opis” (slučajevi u kojima je specijalizant pisao makroskopski opis; već su u ukupnom broju). Klik na
+  broj prikazuje te slučajeve (PH broj); dvoklik otvara slučaj po uobičajenom pravilu ko sme da ga otvori.
+- **„Izmene specijaliste”**: za svaki slučaj koji je specijalizant pripremio a specijalista potpisao – poslednja
+  sačuvana verzija specijalizanta pre predaje prema potpisanoj verziji: broj izmenjenih sinoptičkih stavki od
+  odgovorenih, da li je izmenjena dijagnoza i približan udeo izmenjenog teksta. „Izmene…” prikazuje stavku po stavku,
+  vrednost specijalizanta pored potpisane. Računa se iz postojeće istorije slučaja, pa važi i za stare slučajeve;
+  ništa novo se ne čuva.
+- **Sažetak** za period: broj slučajeva, izmenjenih stavki po slučaju (medijana), udeo potpisanih bez izmena. Bez
+  poređenja specijalizanata i bez ičega o specijalistima (potpisnik se nigde ne prikazuje).
+- **Excel** (specijalizant može da izveze svoj dnevnik) i **strana za specijalizantsku knjižicu** (specijalizant,
+  period, broj slučajeva po organu i vrsti, linija za potpis mentora) – štampa i PDF samo za nivoe koji štampaju.
+  Bez imena pacijenata. Indeks istorije pravi se tek kada se dnevnik prvi put otvori, ne pri pokretanju programa.
+  Bez promene šeme baze.
+
 ## v0.132.0 — Nastavna zbirka: anonimni nastavni slučajevi sa fotografijama i preparatima (2026-12-10)
 
 - **„Nastavna zbirka ▾” → „Dodaj u nastavnu zbirku…”** (patolog, administrator): otvoren, sačuvan slučaj (i

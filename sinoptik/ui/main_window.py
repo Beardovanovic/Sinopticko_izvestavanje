@@ -62,6 +62,7 @@ from . import amendments as amend_ui
 from . import konzilijum as konz_ui
 from . import second_look as sl_ui
 from . import teaching as teach_ui
+from . import logbook as logbook_ui
 from . import server_setup as server_ui
 from . import nonconformance as nc_ui
 from . import fixation as fix_ui
@@ -354,7 +355,7 @@ class MainWindow(QMainWindow):
         from . import scan_open as scan_open_ui      # P9: „Skeniraj ili upiši broj” (Ctrl+K), label scans
         scan_open_ui.install(self, "main")
         if self.user is not None:
-            umenu = QMenu(self)
+            umenu = self.user_menu = QMenu(self)   # also „Dnevnik specijalizanta…” (logbook.py)
             umenu.addAction("Promeni lozinku…", self.change_password)
             umenu.addAction("Zaključaj (Ctrl+L)", self.lock, QKeySequence("Ctrl+L"))
             self.theme_menu = theme.add_menu(umenu, lambda: self.user)     # v0.55: Svetla / Tamna / Kao sistem
@@ -393,6 +394,7 @@ class MainWindow(QMainWindow):
         from . import research as research_ui          # „Izvoz za istraživanje…” (Izvoz ▾, research.py)
         research_ui.install_main(self)
         teach_ui.install(self)                         # Nastavna zbirka ▾ (teaching.py)
+        logbook_ui.install(self)                       # user menu → Dnevnik specijalizanta…
 
     def _build_ui(self):
         split = QSplitter()
