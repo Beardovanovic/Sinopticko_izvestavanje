@@ -60,6 +60,7 @@ def test_levels_and_permissions(protocols, tmp_path):
                    "archive_view",    # „Arhiva kalupa i pločica…”: looks up (archive.py)
                    "konzilijum", "konzilijum_edit",      # Konzilijum (konzilijum.py)
                    "second_look",     # „Drugo mišljenje” (second_look.py)
+                   "research_export",      # „Izvoz za istraživanje…”: only when the Administrator named him
                    "teaching", "teaching_add"}           # Nastavna zbirka (teaching.py)
     # no signing, no export, no delete; to the laboratory he only proposes
     assert {a for a in PERMISSIONS if rez.can(a)} == {"read", "edit", "lab_propose", "gross", "see_unassigned",

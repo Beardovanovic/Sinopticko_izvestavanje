@@ -8,7 +8,7 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
-## v0.X.0 — Nastavna zbirka (2026-12-10)
+## v0.132.0 — Nastavna zbirka: anonimni nastavni slučajevi sa fotografijama i preparatima (2026-12-10)
 
 - **„Nastavna zbirka ▾” → „Dodaj u nastavnu zbirku…”** (patolog, administrator): otvoren, sačuvan slučaj (i
   nepotpisan) dodaje se u zbirku odeljenja sa naslovom, dijagnozom (unapred popunjena iz sačuvanog izveštaja, može se
@@ -28,6 +28,32 @@ git switch -c moja-grana origin/release/v0.5
   bez greške. Unos menja i uklanja patolog koji ga je dodao ili administrator; lekar na specijalizaciji samo gleda,
   ostali nivoi ne vide zbirku. Promene vide i ostali računari (osvežavanje uživo); dodavanje, izmena i uklanjanje
   upisuju se u istoriju izvornog slučaja. Bez promene šeme baze.
+## v0.131.0 — Izvoz za istraživanje: anonimni strukturisani podaci potpisanih slučajeva u Excel (2026-12-10)
+
+- **Izvoz ▾ → „Izvoz za istraživanje…”**: potpisani slučajevi grupe protokola (organskog sistema) ili jednog
+  protokola, potpisani u izabranom periodu; po želji samo slučajevi sa rezultatom za jedan marker (markeri „Stopa
+  pozitivnosti”) i samo sa jednom vrednošću jednog polja protokola.
+- Excel: jedan list po protokolu, jedan red po slučaju – nasumična šifra studije (nova pri svakom izvozu), godina
+  potpisivanja, verzija protokola, svi odgovori protokola (višestruki izbor spojen sa „; ”, brojevi ostaju brojevi),
+  potpisani dodaci sa biomarkerima, pTNM i po jedna kolona za svako antitelo imunohistohemije. List „Opis”: filteri,
+  datum izvoza, broj redova i verzije protokola.
+- Anonimnost: bez broja protokola i ID pacijenta, datumi samo kao godina. Slobodan tekst (tekst izveštaja, komentari,
+  makroskopski opis, napomene) je isključen; „Uključi slobodan tekst” ga dodaje posle upozorenja, a broj protokola i ID
+  pacijenta se i tada uklanjaju iz teksta.
+- Ključ „šifra – PH broj” čuva samo administrator, u posebnoj datoteci (podrazumevano isključeno).
+- Ko izvozi: administrator uvek; patolog samo kada ga administrator označi („Patolozi sa pravom izvoza…”). Svaki izvoz
+  se beleži (ko, kada, filteri, broj redova, slobodan tekst, ključ) i u istoriji svakog izvezenog slučaja. Bez promene
+  šeme baze.
+
+## v0.130.1 — Traka sa alatkama u dva reda umesto » (2026-12-10)
+
+- Kada dugmad gornje trake ne staju u širinu prozora, prelaze u **drugi red** (treći samo u vrlo uskom prozoru) umesto
+  da se sakriju iza dugmeta », čiji se meni zatvarao čim miš izađe iz njega. Dugme » se više ne prikazuje.
+- Po širini prozora, ne po nivou naloga: administrator ima dva reda, a traka koja staje u jedan red (patolog, lekar na
+  specijalizaciji) izgleda kao ranije. Redosled dugmadi, meniji (▾), opisi i prečice su isti; redovi se ponovo slažu
+  pri promeni veličine prozora i kada se opcije pokažu ili sakriju.
+- Isto važi za traku prozora laboratorije.
+
 ## v0.130.0 — Drugo mišljenje: kolega patolog pregleda slučaj, obavezno drugo čitanje (2026-12-10)
 
 - **Traži drugo mišljenje…** („Drugo mišljenje ▾”): na sačuvanom, nepotpisanom slučaju patolog kome je slučaj dodeljen
