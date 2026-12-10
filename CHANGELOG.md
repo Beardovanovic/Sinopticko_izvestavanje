@@ -8,6 +8,45 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.129.0 — Arhiva kalupa i pločica: mesta čuvanja, arhiviranje, izdavanje i povraćaj (2026-12-10)
+
+- **Mesta čuvanja** (administrator, kartica „Mesta čuvanja”): stablo prostorija, ormara, fioka i kutija. Mesto u kome
+  je nešto arhivirano ne može da se ukine.
+- **Arhiviranje** (laborant, administrator): izbor mesta, pa skeniranje nalepnica kalupa i pločica jedno za drugim, ili
+  ručni unos PH broja i oznake. Premeštanje na drugo mesto se beleži; izdat materijal ne može da se arhivira dok se ne
+  vrati.
+- **Pretraga**: po PH broju ili skeniranjem nalepnice – svaki kalup i pločica slučaja sa mestom i stanjem („U arhivi”,
+  „Izdato”, „Izdato – rok je prošao”, „Ne vraća se”, „Nije u arhivi”) i istorijom.
+- **Izdavanje**: primalac, razlog (drugo mišljenje, zahtev pacijenta, istraživanje, molekularna analiza, sudski
+  postupak, ostalo), datum i rok vraćanja; „Revers” za štampu ili PDF (samo PH brojevi, mesta za potpis). Kartica
+  „Izdato”: povraćaj skeniranjem ili izborom, „Ne vraća se” uz napomenu. Na tabli laboratorije broj izdatog materijala
+  kome je prošao rok.
+- Patolog i lekar na specijalizaciji samo gledaju: desni klik na slučaj → „Kalupi i pločice u arhivi…”. Sve promene
+  upisuju se u dnevnik arhive i u istoriju slučaja; ostali računari ih vide odmah. Bez imena pacijenata, bez promene
+  šeme baze.
+
+## v0.128.0 — Konzilijum: lista za konzilijum i zaključak konzilijuma (2026-12-10)
+
+- **Konzilijumi** (Podešavanja → „Konzilijumi…”, administrator): nazivi konzilijuma odeljenja (npr. dojka,
+  digestivni, ginekološki), slobodan tekst, nijedan nije unapred upisan. Ukinut konzilijum ne prima nove slučajeve, a
+  njegovi raniji sastanci ostaju.
+- **„Konzilijum ▾” → „Za konzilijum…”** (patolog, administrator): otvoren, sačuvan slučaj se prijavljuje za
+  konzilijum i datum sastanka, uz pitanje ili napomenu po želji. Slučaj može biti na više konzilijuma i sastanaka.
+- **Prozor „Konzilijum…”**: izbor konzilijuma i datuma (i spisak sastanaka sa slučajevima); slučajevi sastanka sa
+  organom, dijagnozom, pTNM / stadijumom, ključnim markerima, pitanjem i zaključkom. Dodavanje po PH broju,
+  uklanjanje, redosled (Gore / Dole), pitanje, „Zaključak…”; dvoklik otvara slučaj (po uobičajenom pravilu ko sme da
+  ga otvori). „Štampaj listu…” i „Sačuvaj PDF…” – „Lista za konzilijum”.
+- **Lista za konzilijum**: PH broj, hospitalni ID pacijenta, organ, dijagnoza, pTNM / FIGO stadijum i ključni markeri
+  (ER, PR, HER2, HER2 ISH, Ki-67, MMR, PD-L1, p16 iz sinoptičkog izveštaja i biomarkerskih dodataka, inače iz
+  imunohistohemije; i ostali markeri koje prate „Stope pozitivnosti”), samo iz sačuvanih vrednosti – gde šablon nema
+  polje, ostaje prazno. Nepotpisani slučajevi su označeni „nije potpisano”. Bez imena pacijenata.
+- **Zaključak konzilijuma** se upisuje po slučaju i sastanku i vidi se na slučaju (traka ispod ranijih nalaza) i na
+  listi. Potpisani izveštaj se ne menja i zaključak se ne štampa na njemu. Slučaj sa upisanim zaključkom ne uklanja se
+  sa sastanka dok se zaključak ne obriše.
+- Lekar na specijalizaciji vidi konzilijume i zaključke, ništa ne menja i ne štampa; ostali nivoi ne vide ništa.
+  Promene vide i ostali računari (osvežavanje uživo); prijava, uklanjanje, pitanje i zaključak upisuju se u istoriju
+  slučaja. Bez promene šeme baze.
+
 ## v0.127.0 — Nuklearna medicina: trudnoća, ranija citologija, položaj čvora (2026-12-09)
 
 Treće čitanje smernica (ETA, ESMO, ASCO, ATA, uključujući ATA 2026 za trudnoću). Sva nova polja su neobavezna i ne

@@ -83,7 +83,7 @@ LABELS = {
     "wording_terms": "predlozi formulacija", "slide_fragments": "broj fragmenata", "ocr3_queue": "čitanje nalepnica",
     "emb": "provera organa", "archive_places": "arhiva kalupa i pločica", "archive_items": "arhiva kalupa i pločica",
     "archive_loans": "arhiva kalupa i pločica", "archive_loan_items": "arhiva kalupa i pločica",
-    "archive_log": "arhiva kalupa i pločica"}
+    "archive_log": "arhiva kalupa i pločica", "konz_boards": "konzilijumi", "konz_entries": "konzilijumi"}
 
 
 class MergeError(Exception):
