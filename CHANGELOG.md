@@ -8,6 +8,28 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.128.0 — Konzilijum: lista za konzilijum i zaključak konzilijuma (2026-12-10)
+
+- **Konzilijumi** (Podešavanja → „Konzilijumi…”, administrator): nazivi konzilijuma odeljenja (npr. dojka,
+  digestivni, ginekološki), slobodan tekst, nijedan nije unapred upisan. Ukinut konzilijum ne prima nove slučajeve, a
+  njegovi raniji sastanci ostaju.
+- **„Konzilijum ▾” → „Za konzilijum…”** (patolog, administrator): otvoren, sačuvan slučaj se prijavljuje za
+  konzilijum i datum sastanka, uz pitanje ili napomenu po želji. Slučaj može biti na više konzilijuma i sastanaka.
+- **Prozor „Konzilijum…”**: izbor konzilijuma i datuma (i spisak sastanaka sa slučajevima); slučajevi sastanka sa
+  organom, dijagnozom, pTNM / stadijumom, ključnim markerima, pitanjem i zaključkom. Dodavanje po PH broju,
+  uklanjanje, redosled (Gore / Dole), pitanje, „Zaključak…”; dvoklik otvara slučaj (po uobičajenom pravilu ko sme da
+  ga otvori). „Štampaj listu…” i „Sačuvaj PDF…” – „Lista za konzilijum”.
+- **Lista za konzilijum**: PH broj, hospitalni ID pacijenta, organ, dijagnoza, pTNM / FIGO stadijum i ključni markeri
+  (ER, PR, HER2, HER2 ISH, Ki-67, MMR, PD-L1, p16 iz sinoptičkog izveštaja i biomarkerskih dodataka, inače iz
+  imunohistohemije; i ostali markeri koje prate „Stope pozitivnosti”), samo iz sačuvanih vrednosti – gde šablon nema
+  polje, ostaje prazno. Nepotpisani slučajevi su označeni „nije potpisano”. Bez imena pacijenata.
+- **Zaključak konzilijuma** se upisuje po slučaju i sastanku i vidi se na slučaju (traka ispod ranijih nalaza) i na
+  listi. Potpisani izveštaj se ne menja i zaključak se ne štampa na njemu. Slučaj sa upisanim zaključkom ne uklanja se
+  sa sastanka dok se zaključak ne obriše.
+- Lekar na specijalizaciji vidi konzilijume i zaključke, ništa ne menja i ne štampa; ostali nivoi ne vide ništa.
+  Promene vide i ostali računari (osvežavanje uživo); prijava, uklanjanje, pitanje i zaključak upisuju se u istoriju
+  slučaja. Bez promene šeme baze.
+
 ## v0.127.0 — Nuklearna medicina: trudnoća, ranija citologija, položaj čvora (2026-12-09)
 
 Treće čitanje smernica (ETA, ESMO, ASCO, ATA, uključujući ATA 2026 za trudnoću). Sva nova polja su neobavezna i ne
