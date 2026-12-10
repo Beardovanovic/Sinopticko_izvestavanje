@@ -142,6 +142,8 @@ PERMISSIONS = {
     "lirads": {"admin", "radiologist"},
     "lirads_reopen": {"admin"},                # changes a signed LI-RADS report at any time
     "lirads_reopen_own": {"radiologist"},      # own signature, up to lirads.REOPEN_DAYS days
+    "teaching": {"admin", "pathologist", "resident"},     # „Nastavna zbirka” (teaching.py): looks at the collection
+    "teaching_add": {"admin", "pathologist"},             # ... adds cases, edits and removes own entries
 }
 PRINT_REFUSED = "Lekar na specijalizaciji ne štampa. Štampa patolog (ili tehničar, administrator)."
 # What each level sees (v0.45): an option of the windows -> the permissions of which any one lets the user use it.
@@ -235,6 +237,8 @@ UI_OPTIONS = {
     "second_look_admin": ("manage",),         # Podešavanja → „Druga mišljenja…”, the rules (Administrator)
     "research_export": ("research_export",),  # Izvoz ▾ → „Izvoz za istraživanje…” (named pathologists, research.py)
     "lirads": ("lirads",),                    # „LI-RADS…” in the imaging centre window (lirads.py)
+    "teaching": ("teaching",),                # „Nastavna zbirka ▾” → „Nastavna zbirka…” (teaching.py)
+    "teaching_add": ("teaching_add",),        # „Dodaj u nastavnu zbirku…” on the open case
 }
 
 

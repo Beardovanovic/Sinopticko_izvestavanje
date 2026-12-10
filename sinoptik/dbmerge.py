@@ -55,7 +55,7 @@ HANDLED = ({"cases", "users", "case_nums", "lab_orders", "wording_docs", "wordin
 # internal tables of a database: never imported and never reported as left out
 SYSTEM = {"settings", "backups", "variables", "variable_map", "case_locks", "changes", "workplaces", "sqlite_sequence",
           "proba", "gross_activity"}
-LABELS = {
+_LABELS = {      # the order tables of the centres are labelled in order_sources.py (labels())
     "dictation_clips": "snimci diktata", "dictation_words": "učenje diktata", "dictation_subs": "učenje diktata",
     "dictation_rounds": "obuka diktata", "dictation_models": "modeli diktata", "dictation_fix_off": "učenje diktata",
     "lab_antibodies": "spisak antitela", "lab_services": "usluge laboratorije", "lab_stock_moves": "zalihe antitela",
@@ -70,10 +70,8 @@ LABELS = {
     "sop_versions": "procedure (SOP)", "sop_files": "procedure (SOP)", "sop_signs": "procedure (SOP)",
     "board_notices": "oglasna tabla", "board_reads": "oglasna tabla", "phrases": "biblioteka fraza",
     "spell_words": "rečnik odeljenja", "rot_stations": "rotacija reagenasa", "rot_log": "rotacija reagenasa",
-    "external_senders": "pošiljaoci spoljašnjeg materijala", "imaging_reports": "nalazi imidžinga",
-    "imaging_orders": "uputi imidžinga", "imaging_log": "nalazi imidžinga", "imaging_order_log": "uputi imidžinga",
-    "nm_reports": "nalazi nuklearne medicine", "nm_orders": "uputi nuklearne medicine", "nm_log": "nuklearna medicina",
-    "nm_order_log": "nuklearna medicina", "order_cases": "veze sa uputima", "slide_index": "indeks preparata",
+    "external_senders": "pošiljaoci spoljašnjeg materijala", "order_cases": "veze sa uputima",
+    "slide_index": "indeks preparata",
     "slide_meta": "indeks preparata", "scanner_orders": "nalozi skenera", "scanner_order_log": "nalozi skenera",
     "photo_file": "indeks fotografija", "photo_meta": "indeks fotografija", "photo_folder": "indeks fotografija",
     "photo_assign": "fotografije", "photo_pending": "fotografije", "source_folders": "izvorni folderi",
@@ -85,7 +83,21 @@ LABELS = {
     "archive_loans": "arhiva kalupa i pločica", "archive_loan_items": "arhiva kalupa i pločica",
     "archive_log": "arhiva kalupa i pločica", "konz_boards": "konzilijumi", "konz_entries": "konzilijumi",
     "second_looks": "druga mišljenja", "second_look_rules": "druga mišljenja", "second_look_passes": "druga mišljenja",
-    "lirads_reports": "nalazi LI-RADS", "lirads_log": "nalazi LI-RADS"}
+    "lirads_reports": "nalazi LI-RADS", "lirads_log": "nalazi LI-RADS",
+    "teach_entries": "nastavna zbirka", "teach_items": "nastavna zbirka"}
+
+
+def labels() -> dict[str, str]:
+    """{table: the words of the import report}: the tables above and those of every order source (order_sources)."""
+    from . import order_sources
+    return {**_LABELS, **order_sources.table_labels()}
+
+
+def __getattr__(name):
+    """LABELS: labels() at the time of use, so a source registered later is in it too."""
+    if name == "LABELS":
+        return labels()
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 
 class MergeError(Exception):
@@ -322,7 +334,7 @@ def _left_out(s) -> list[tuple[str, int]]:
         except storage.OperationalErrors:
             continue
         if n:
-            label = LABELS.get(t, t)
+            label = labels().get(t, t)
             counts[label] = counts.get(label, 0) + n
     return sorted(counts.items())
 
