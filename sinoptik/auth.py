@@ -128,6 +128,8 @@ PERMISSIONS = {
     "sop_manage": {"admin"},                   # „Procedure (SOP)”: adds procedures and versions (sop.py)
     "nm_cytology_view": {"admin", "nuclear"},  # NM-4: the signed cytology of the department's own orders, read only
     "board_post": {"admin"},                   # „Oglasna tabla”: posts, withdraws and corrects notices (board.py)
+    # „Izvoz za istraživanje…” (research.py): the Administrator always, a pathologist only when the Administrator named him
+    "research_export": {"admin", "pathologist"},
 }
 PRINT_REFUSED = "Lekar na specijalizaciji ne štampa. Štampa patolog (ili tehničar, administrator)."
 # What each level sees (v0.45): an option of the windows -> the permissions of which any one lets the user use it.
@@ -212,6 +214,7 @@ UI_OPTIONS = {
     "rfzo_sheet": ("lab_work",),              # RFZO 4a: „RFZO usluge…” – the code sheet for BIRPIS
     "rfzo_admin": ("manage",),                # „RFZO šifre…”: codes per workplace and per event (Administrator)
     "board_post": ("board_post",),            # „Oglasna tabla”: „Novo obaveštenje…” (everyone reads)
+    "research_export": ("research_export",),  # Izvoz ▾ → „Izvoz za istraživanje…” (named pathologists, research.py)
 }
 
 

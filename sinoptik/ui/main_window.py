@@ -380,6 +380,8 @@ class MainWindow(QMainWindow):
             "rfzo_sheet": [self.a_rfzo], "rfzo_admin": [self.a_rfzo_admin],                 # RFZO 4a
         }
         nc_ui.install_main(self)                       # L5: Neusaglašenosti (Laboratorija ▾, grossing window)
+        from . import research as research_ui          # „Izvoz za istraživanje…” (Izvoz ▾, research.py)
+        research_ui.install_main(self)
 
     def _build_ui(self):
         split = QSplitter()
@@ -1100,6 +1102,8 @@ class MainWindow(QMainWindow):
         many = sum(a.isVisible() for a in self.lab_menu.actions()) > 1
         self.lab_btn.setMenu(self.lab_menu if many else None)
         self.lab_btn.setPopupMode(QToolButton.InstantPopup if many else QToolButton.DelayedPopup)
+        from . import research as research_ui      # Izvoz ▾ → „Izvoz za istraživanje…”: the level and the grant
+        research_ui.refresh_menu(self)
         for menu in (self.export_menu, self.settings_menu):
             tidy_separators(menu.actions())
         tidy_separators(self.toolbar.actions())
