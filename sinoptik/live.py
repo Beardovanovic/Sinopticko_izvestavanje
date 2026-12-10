@@ -21,6 +21,8 @@ BOARD = "board"                                                        # „Ogla
 AREAS += (BOARD,)
 SOP = "sop"                                                            # „Procedure (SOP)” (sop.py)
 AREAS += (SOP,)
+TEACHING = "teaching"                                                  # „Nastavna zbirka” (teaching.py)
+AREAS += (TEACHING,)
 INTERVAL_KEY = "live_refresh_seconds"
 DEFAULT_SECONDS = 15
 MIN_SECONDS, MAX_SECONDS = 2, 120
@@ -80,6 +82,8 @@ _TRIGGERS = (
     ("positivity_settings", CASES, ("INSERT", "UPDATE", "DELETE")),   # „Stope pozitivnosti” (positivity.py)
     ("konz_boards", CASES, ("INSERT", "UPDATE", "DELETE")),           # Konzilijum (konzilijum.py)
     ("konz_entries", CASES, ("INSERT", "UPDATE", "DELETE")),
+    ("teach_entries", TEACHING, ("INSERT", "UPDATE", "DELETE")),      # „Nastavna zbirka” (teaching.py)
+    ("teach_items", TEACHING, ("INSERT", "UPDATE", "DELETE")),
 )
 # a running PC's first row (no role yet) is no change for the others
 _WHEN = {("workplaces", "INSERT"): "NEW.role IS NOT NULL"}

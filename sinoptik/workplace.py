@@ -98,6 +98,8 @@ for _role, _more in ((GROSSING, {"nonconformance"}), (MAKROSKOP, {"nonconformanc
     ROLE_OPTIONS[_role] = ROLE_OPTIONS[_role] | _more
 # Konzilijum (konzilijum.py): where pathologists and residents report
 ROLE_OPTIONS[PATHOLOGIST] = ROLE_OPTIONS[PATHOLOGIST] | {"konzilijum", "konz_edit"}
+# Nastavna zbirka (teaching.py): where pathologists and residents report
+ROLE_OPTIONS[PATHOLOGIST] = ROLE_OPTIONS[PATHOLOGIST] | {"teaching", "teaching_add"}
 
 # Which levels have any work on a PC of the role (sign-in refuses the others, with the reason)
 _WORKS_HERE = {

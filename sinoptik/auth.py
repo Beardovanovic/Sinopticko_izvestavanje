@@ -130,6 +130,8 @@ PERMISSIONS = {
     "board_post": {"admin"},                   # „Oglasna tabla”: posts, withdraws and corrects notices (board.py)
     "konzilijum": {"admin", "pathologist", "resident"},   # Konzilijum (konzilijum.py): sees boards and conclusions
     "konzilijum_edit": {"admin", "pathologist"},          # ... puts cases on a meeting, orders them, the conclusion
+    "teaching": {"admin", "pathologist", "resident"},     # „Nastavna zbirka” (teaching.py): looks at the collection
+    "teaching_add": {"admin", "pathologist"},             # ... adds cases, edits and removes own entries
 }
 PRINT_REFUSED = "Lekar na specijalizaciji ne štampa. Štampa patolog (ili tehničar, administrator)."
 # What each level sees (v0.45): an option of the windows -> the permissions of which any one lets the user use it.
@@ -217,6 +219,8 @@ UI_OPTIONS = {
     "konzilijum": ("konzilijum",),            # „Konzilijum ▾” → „Konzilijum…”, the strip on the case (konzilijum.py)
     "konz_edit": ("konzilijum_edit",),        # „Za konzilijum…”, add, remove, order, „Zaključak konzilijuma”
     "konz_boards": ("manage",),               # Podešavanja → „Konzilijumi…”: the boards (Administrator)
+    "teaching": ("teaching",),                # „Nastavna zbirka ▾” → „Nastavna zbirka…” (teaching.py)
+    "teaching_add": ("teaching_add",),        # „Dodaj u nastavnu zbirku…” on the open case
 }
 
 

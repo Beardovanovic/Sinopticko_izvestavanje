@@ -59,6 +59,7 @@ from . import raniji_nalazi as prior_ui
 from . import template_versions as tv_ui
 from . import amendments as amend_ui
 from . import konzilijum as konz_ui
+from . import teaching as teach_ui
 from . import server_setup as server_ui
 from . import nonconformance as nc_ui
 from . import fixation as fix_ui
@@ -382,6 +383,7 @@ class MainWindow(QMainWindow):
         }
         nc_ui.install_main(self)                       # L5: Neusaglašenosti (Laboratorija ▾, grossing window)
         konz_ui.install(self)                          # Konzilijum ▾ and Podešavanja → Konzilijumi…
+        teach_ui.install(self)                         # Nastavna zbirka ▾ (teaching.py)
 
     def _build_ui(self):
         split = QSplitter()
@@ -1263,6 +1265,7 @@ class MainWindow(QMainWindow):
         tv_ui.refresh(self)                        # P14: the template changed since the case was started
         ch_ui.refresh(self)                        # cytology versus histology
         konz_ui.refresh(self)                      # Konzilijum: the strip and „Za konzilijum…”
+        teach_ui.refresh(self)                     # Nastavna zbirka: „Dodaj u nastavnu zbirku…”
 
     def _update_title(self):
         name = self.f_case.text().strip() or "novi slučaj"

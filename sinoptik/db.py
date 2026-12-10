@@ -403,6 +403,8 @@ class CaseDB:
         fixation.create(self.conn)
         from . import konzilijum                     # Konzilijum: boards, cases per meeting, conclusions (no bump)
         konzilijum.create(self.conn)
+        from . import teaching                       # Nastavna zbirka: entries and their pictures (no schema bump)
+        teaching.create(self.conn)
         live.create(self.conn)                       # last: its triggers need every table above
         if version < SCHEMA_VERSION:
             self.conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
