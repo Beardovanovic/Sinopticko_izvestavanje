@@ -58,7 +58,8 @@ def test_levels_and_permissions(protocols, tmp_path):
                    "see_unassigned", "print", "slide_assign", "scanner_work", "imaging_view",
                    "positivity",      # „Stope pozitivnosti…” (positivity.py)
                    "archive_view",    # „Arhiva kalupa i pločica…”: looks up (archive.py)
-                   "konzilijum", "konzilijum_edit"}      # Konzilijum (konzilijum.py)
+                   "konzilijum", "konzilijum_edit",      # Konzilijum (konzilijum.py)
+                   "second_look"}     # „Drugo mišljenje” (second_look.py)
     # no signing, no export, no delete; to the laboratory he only proposes
     assert {a for a in PERMISSIONS if rez.can(a)} == {"read", "edit", "lab_propose", "gross", "see_unassigned",
                                                       "slide_assign", "scanner_work", "imaging_view",   # v0.62: slides

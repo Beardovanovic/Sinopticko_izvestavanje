@@ -84,6 +84,7 @@ _TRIGGERS = (
     ("archive_loan_items", LAB, ("INSERT", "UPDATE", "DELETE")),
     ("konz_boards", CASES, ("INSERT", "UPDATE", "DELETE")),           # Konzilijum (konzilijum.py)
     ("konz_entries", CASES, ("INSERT", "UPDATE", "DELETE")),
+    ("second_looks", CASES, ("INSERT", "UPDATE", "DELETE")),          # Drugo mišljenje (second_look.py)
 )
 # a running PC's first row (no role yet) is no change for the others
 _WHEN = {("workplaces", "INSERT"): "NEW.role IS NOT NULL"}

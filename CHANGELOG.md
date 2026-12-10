@@ -8,7 +8,7 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
-## v0.129.1 — Traka sa alatkama u dva reda umesto » (2026-12-10)
+## v0.130.1 — Traka sa alatkama u dva reda umesto » (2026-12-10)
 
 - Kada dugmad gornje trake ne staju u širinu prozora, prelaze u **drugi red** (treći samo u vrlo uskom prozoru) umesto
   da se sakriju iza dugmeta », čiji se meni zatvarao čim miš izađe iz njega. Dugme » se više ne prikazuje.
@@ -16,6 +16,24 @@ git switch -c moja-grana origin/release/v0.5
   specijalizaciji) izgleda kao ranije. Redosled dugmadi, meniji (▾), opisi i prečice su isti; redovi se ponovo slažu
   pri promeni veličine prozora i kada se opcije pokažu ili sakriju.
 - Isto važi za traku prozora laboratorije.
+
+## v0.130.0 — Drugo mišljenje: kolega patolog pregleda slučaj, obavezno drugo čitanje (2026-12-10)
+
+- **Traži drugo mišljenje…** („Drugo mišljenje ▾”): na sačuvanom, nepotpisanom slučaju patolog kome je slučaj dodeljen
+  (ili administrator) bira kolegu sa nivoom patologa, vrstu („Konsultacija” ili „Obavezno drugo čitanje”) i, po želji,
+  pitanje. Zahtev koji još nije odgovoren može da se povuče.
+- **Za drugo mišljenje (N)…**: kolega na traci alata vidi broj zahteva koji čekaju odgovor (osvežava se odmah). Slučaj
+  otvara samo za čitanje u prozoru „Pregled slučaja”: sačuvani tekst izveštaja, makroskopske fotografije i skenirani
+  preparati (SlideViewer). Odgovor: „Saglasan”, „Delimično saglasan” ili „Nisam saglasan”, uz komentar (obavezan ako
+  nije potpuno saglasan).
+- Na slučaju traka sa zahtevima i odgovorima; posle odgovora „Završna napomena…” (kako je razmimoilaženje razrešeno).
+- **Obavezno drugo čitanje** (administrator): pravila po grupi protokola ili po protokolu, po želji i po vrednosti
+  jednog polja; lista je prazna dok je administrator ne popuni. Kada pravilo važi, a odgovor na „Obavezno drugo
+  čitanje” nije zabeležen, potpis traži upisan razlog (čuva se); podešavanjem potpis može i da se ne dozvoli.
+- Na izveštaju se ništa ne štampa, osim ako administrator uključi red „Slučaj je pregledao i drugi patolog” sa imenom
+  kolege; potpisani izveštaji se nikada ne menjaju.
+- Podešavanja → **„Druga mišljenja…”**: svi zahtevi u periodu (vrsta, oba lekara, saglasnost, završna napomena), izvoz
+  u Excel. Lekar na specijalizaciji ne traži i ne daje drugo mišljenje. Bez imena pacijenata, bez promene šeme baze.
 
 ## v0.129.0 — Arhiva kalupa i pločica: mesta čuvanja, arhiviranje, izdavanje i povraćaj (2026-12-10)
 
