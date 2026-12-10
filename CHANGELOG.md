@@ -8,6 +8,23 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.129.0 — Arhiva kalupa i pločica: mesta čuvanja, arhiviranje, izdavanje i povraćaj (2026-12-10)
+
+- **Mesta čuvanja** (administrator, kartica „Mesta čuvanja”): stablo prostorija, ormara, fioka i kutija. Mesto u kome
+  je nešto arhivirano ne može da se ukine.
+- **Arhiviranje** (laborant, administrator): izbor mesta, pa skeniranje nalepnica kalupa i pločica jedno za drugim, ili
+  ručni unos PH broja i oznake. Premeštanje na drugo mesto se beleži; izdat materijal ne može da se arhivira dok se ne
+  vrati.
+- **Pretraga**: po PH broju ili skeniranjem nalepnice – svaki kalup i pločica slučaja sa mestom i stanjem („U arhivi”,
+  „Izdato”, „Izdato – rok je prošao”, „Ne vraća se”, „Nije u arhivi”) i istorijom.
+- **Izdavanje**: primalac, razlog (drugo mišljenje, zahtev pacijenta, istraživanje, molekularna analiza, sudski
+  postupak, ostalo), datum i rok vraćanja; „Revers” za štampu ili PDF (samo PH brojevi, mesta za potpis). Kartica
+  „Izdato”: povraćaj skeniranjem ili izborom, „Ne vraća se” uz napomenu. Na tabli laboratorije broj izdatog materijala
+  kome je prošao rok.
+- Patolog i lekar na specijalizaciji samo gledaju: desni klik na slučaj → „Kalupi i pločice u arhivi…”. Sve promene
+  upisuju se u dnevnik arhive i u istoriju slučaja; ostali računari ih vide odmah. Bez imena pacijenata, bez promene
+  šeme baze.
+
 ## v0.128.0 — Konzilijum: lista za konzilijum i zaključak konzilijuma (2026-12-10)
 
 - **Konzilijumi** (Podešavanja → „Konzilijumi…”, administrator): nazivi konzilijuma odeljenja (npr. dojka,

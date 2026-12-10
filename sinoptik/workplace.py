@@ -100,6 +100,10 @@ for _role, _more in ((GROSSING, {"nonconformance"}), (MAKROSKOP, {"nonconformanc
 ROLE_OPTIONS[PATHOLOGIST] = ROLE_OPTIONS[PATHOLOGIST] | {"konzilijum", "konz_edit"}
 ROLE_OPTIONS[PATHOLOGIST] = ROLE_OPTIONS[PATHOLOGIST] | {"research_export"}   # „Izvoz za istraživanje…” (research.py)
 
+# „Arhiva kalupa i pločica” (archive.py): the laboratory files and issues, the pathologists look things up
+for _role in (PATHOLOGIST, MAKROSKOP, LAB):
+    ROLE_OPTIONS[_role] = ROLE_OPTIONS[_role] | {"archive"}
+
 # Which levels have any work on a PC of the role (sign-in refuses the others, with the reason)
 _WORKS_HERE = {
     GROSSING: {"pathologist", "resident", "technician"},
