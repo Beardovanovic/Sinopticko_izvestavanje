@@ -326,7 +326,7 @@ class Protocol:
             lines.append(f"{row['label']}{row.get('sep', ': ')}{value}")
         text = case_sections.frozen_text(answers)
         lines += ["", case_sections.FROZEN_TITLE.upper(), *(text.split("\n") if text else [])]
-        sign = [meta[k] for k in ("prepared", "signature") if meta.get(k)]
+        sign = [meta[k] for k in ("second_look", "prepared", "signature") if meta.get(k)]   # second_look.py
         if sign:
             lines += [""] + sign
         return "\n".join(lines).strip() + "\n"
@@ -417,7 +417,7 @@ class Protocol:
                 lines += ["", s]
         if meta.get("fixation"):                     # P6: cold ischaemia and fixation of a breast specimen
             lines += ["", meta["fixation"]]
-        sign = [meta[k] for k in ("prepared", "signature") if meta.get(k)]
+        sign = [meta[k] for k in ("second_look", "prepared", "signature") if meta.get(k)]   # second_look.py
         if sign:
             lines += [""] + sign
         return "\n".join(lines).strip() + "\n"

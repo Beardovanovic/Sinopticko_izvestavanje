@@ -58,6 +58,7 @@ from . import spell as spell_ui
 from . import raniji_nalazi as prior_ui
 from . import template_versions as tv_ui
 from . import amendments as amend_ui
+from . import second_look as sl_ui
 from . import server_setup as server_ui
 from . import nonconformance as nc_ui
 from . import fixation as fix_ui
@@ -380,6 +381,7 @@ class MainWindow(QMainWindow):
             "rfzo_sheet": [self.a_rfzo], "rfzo_admin": [self.a_rfzo_admin],                 # RFZO 4a
         }
         nc_ui.install_main(self)                       # L5: Neusaglašenosti (Laboratorija ▾, grossing window)
+        sl_ui.install(self)                            # Drugo mišljenje ▾ and Podešavanja → Druga mišljenja…
 
     def _build_ui(self):
         split = QSplitter()
@@ -520,6 +522,7 @@ class MainWindow(QMainWindow):
         ch_ui.build(self, meta)                        # cytology versus histology: the line of the correlation
         meta.addRow("ID pacijenta:", self.f_pid)
         prior_ui.build(self, meta)                     # P12: the patient's earlier signed cases (strip)
+        sl_ui.build(self, meta)                        # Drugo mišljenje: requests and answers of the case
         self.f_view = QComboBox()
         self.f_view.addItem("Ceo protokol", "all")
         self.f_view.addItem("Makroskopski opis", "gross")
@@ -715,6 +718,9 @@ class MainWindow(QMainWindow):
         fixation = fix_ui.line(self)                # P6: part of the signed report text (empty when times are missing)
         if fixation:
             m["fixation"] = fixation
+        second = sl_ui.report_line(self)            # „Slučaj je pregledao i drugi patolog: …” (Administrator's choice)
+        if second:
+            m["second_look"] = second
         return m
 
     def report_text(self, meta: dict | None = None) -> str:
@@ -1259,6 +1265,7 @@ class MainWindow(QMainWindow):
         et_ui.refresh(self)                        # 1b: ex tempore versus the final diagnosis
         tv_ui.refresh(self)                        # P14: the template changed since the case was started
         ch_ui.refresh(self)                        # cytology versus histology
+        sl_ui.refresh(self)                        # Drugo mišljenje: the strip, „Traži drugo mišljenje…”, the count
 
     def _update_title(self):
         name = self.f_case.text().strip() or "novi slučaj"
@@ -1789,6 +1796,8 @@ class MainWindow(QMainWindow):
             return                                   # P4: the kind of change of an amended report, a required choice
         if (self.user is None or self.can("finalize")) and not ch_ui.sign_check(self):
             return                                   # cytology versus histology: „Kasnije” never blocks
+        if (self.user is None or self.can("finalize")) and not sl_ui.sign_check(self):
+            return                                   # Drugo mišljenje: required second reading, warning (or block)
         if self.user is not None:
             if not self.can("finalize"):
                 QMessageBox.information(self, "Finalizacija", "Izveštaj finalizuje (potpisuje) patolog.")
@@ -1809,6 +1818,7 @@ class MainWindow(QMainWindow):
             prior_ui.after_signed(self)              # P12: „Provereno” marks of a case saved by the signature
             amend_ui.after_signed(self)              # P4: the kind of change chosen before the signature
             ch_ui.after_signed(self)                 # cytology versus histology, judged before the signature
+            sl_ui.after_signed(self)                 # Drugo mišljenje: the reason of a signature without it
             comm_ui.after_signed(self, was_frozen)   # ex tempore: offer the record of who was told
 
     def apply_suggestions(self):

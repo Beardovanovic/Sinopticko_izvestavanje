@@ -96,6 +96,8 @@ NOWHERE: frozenset[str] = frozenset()      # options no workplace role offers (o
 for _role, _more in ((GROSSING, {"nonconformance"}), (MAKROSKOP, {"nonconformance"}),
                      (LAB, {"nonconformance"}), (EXTERNAL, {"nonconformance"})):
     ROLE_OPTIONS[_role] = ROLE_OPTIONS[_role] | _more
+# Drugo mišljenje (second_look.py): where pathologists report
+ROLE_OPTIONS[PATHOLOGIST] = ROLE_OPTIONS[PATHOLOGIST] | {"second_look"}
 
 # Which levels have any work on a PC of the role (sign-in refuses the others, with the reason)
 _WORKS_HERE = {

@@ -128,6 +128,7 @@ PERMISSIONS = {
     "sop_manage": {"admin"},                   # „Procedure (SOP)”: adds procedures and versions (sop.py)
     "nm_cytology_view": {"admin", "nuclear"},  # NM-4: the signed cytology of the department's own orders, read only
     "board_post": {"admin"},                   # „Oglasna tabla”: posts, withdraws and corrects notices (board.py)
+    "second_look": {"admin", "pathologist"},   # „Drugo mišljenje” (second_look.py): asks, is asked, answers
 }
 PRINT_REFUSED = "Lekar na specijalizaciji ne štampa. Štampa patolog (ili tehničar, administrator)."
 # What each level sees (v0.45): an option of the windows -> the permissions of which any one lets the user use it.
@@ -212,6 +213,8 @@ UI_OPTIONS = {
     "rfzo_sheet": ("lab_work",),              # RFZO 4a: „RFZO usluge…” – the code sheet for BIRPIS
     "rfzo_admin": ("manage",),                # „RFZO šifre…”: codes per workplace and per event (Administrator)
     "board_post": ("board_post",),            # „Oglasna tabla”: „Novo obaveštenje…” (everyone reads)
+    "second_look": ("second_look",),          # „Drugo mišljenje ▾”, the strip on the case (second_look.py)
+    "second_look_admin": ("manage",),         # Podešavanja → „Druga mišljenja…”, the rules (Administrator)
 }
 
 
