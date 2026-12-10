@@ -401,8 +401,12 @@ class CaseDB:
         positivity.create(self.conn)
         from . import fixation                       # P6: fixation times of breast specimens (no schema bump)
         fixation.create(self.conn)
+        from . import archive                        # „Arhiva kalupa i pločica” (no schema bump)
+        archive.create(self.conn)
         from . import konzilijum                     # Konzilijum: boards, cases per meeting, conclusions (no bump)
         konzilijum.create(self.conn)
+        from . import second_look                    # Drugo mišljenje: requests, rules, passes (no schema bump)
+        second_look.create(self.conn)
         live.create(self.conn)                       # last: its triggers need every table above
         if version < SCHEMA_VERSION:
             self.conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")

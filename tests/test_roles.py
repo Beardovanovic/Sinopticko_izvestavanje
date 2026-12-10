@@ -57,12 +57,15 @@ def test_levels_and_permissions(protocols, tmp_path):
     assert can == {"read", "edit", "finalize", "reopen_own", "delete", "export", "lab_order", "gross",
                    "see_unassigned", "print", "slide_assign", "scanner_work", "imaging_view",
                    "positivity",      # „Stope pozitivnosti…” (positivity.py)
+                   "archive_view",    # „Arhiva kalupa i pločica…”: looks up (archive.py)
                    "konzilijum", "konzilijum_edit",      # Konzilijum (konzilijum.py)
+                   "second_look",     # „Drugo mišljenje” (second_look.py)
                    "logbook", "logbook_all"}             # Dnevnik specijalizanta (logbook.py)
     # no signing, no export, no delete; to the laboratory he only proposes
     assert {a for a in PERMISSIONS if rez.can(a)} == {"read", "edit", "lab_propose", "gross", "see_unassigned",
                                                       "slide_assign", "scanner_work", "imaging_view",   # v0.62: slides
                                                       "nm_report",      # NM-2: drafts at Nuklearna medicina
+                                                      "archive_view",   # „Arhiva kalupa i pločica…”: looks up
                                                       "konzilijum",     # Konzilijum: looks, changes nothing
                                                       "logbook"}        # Dnevnik specijalizanta: their own
     assert prepared_line(rez) == "Pripremio: dr Rade Rezident (lekar na specijalizaciji)"

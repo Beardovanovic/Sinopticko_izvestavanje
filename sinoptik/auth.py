@@ -128,8 +128,12 @@ PERMISSIONS = {
     "sop_manage": {"admin"},                   # „Procedure (SOP)”: adds procedures and versions (sop.py)
     "nm_cytology_view": {"admin", "nuclear"},  # NM-4: the signed cytology of the department's own orders, read only
     "board_post": {"admin"},                   # „Oglasna tabla”: posts, withdraws and corrects notices (board.py)
+    # „Arhiva kalupa i pločica” (archive.py): the laboratory files, issues and returns; doctors only look
+    "archive_view": {"admin", "pathologist", "resident", "technician"},
+    "archive_work": {"admin", "technician"},
     "konzilijum": {"admin", "pathologist", "resident"},   # Konzilijum (konzilijum.py): sees boards and conclusions
     "konzilijum_edit": {"admin", "pathologist"},          # ... puts cases on a meeting, orders them, the conclusion
+    "second_look": {"admin", "pathologist"},   # „Drugo mišljenje” (second_look.py): asks, is asked, answers
     "logbook": {"admin", "pathologist", "resident"},      # „Dnevnik specijalizanta” (logbook.py): a resident their own
     "logbook_all": {"admin", "pathologist"},              # ... any resident's logbook
 }
@@ -187,6 +191,8 @@ UI_OPTIONS = {
     "lab_usage": ("lab_usage",),              # „Potrošnja antitela…”, the slide marks 1/3 · 2/3 · cela, stock
     "nonconformance": ("lab_work",),          # L5: „Neusaglašenost…” / „Neusaglašenosti…” (nonconformance.py)
     "positivity": ("positivity",),            # Laboratorija ▾ → „Stope pozitivnosti…” (positivity.py)
+    "archive": ("archive_view",),             # „Arhiva kalupa i pločica…” (archive.py): the board, a case's right-click
+    "archive_menu": ("manage",),              # … and Laboratorija ▾ of the reporting window (the Administrator)
     # report form (v0.49)
     "ihc_results": ("lab_order", "lab_propose"),   # the section „Imunohistohemija”: rows of the ordered antibodies
     # workplace role of the PC (v0.52): parts a workplace may leave out (workplace.ROLE_OPTIONS)
@@ -219,6 +225,8 @@ UI_OPTIONS = {
     "konzilijum": ("konzilijum",),            # „Konzilijum ▾” → „Konzilijum…”, the strip on the case (konzilijum.py)
     "konz_edit": ("konzilijum_edit",),        # „Za konzilijum…”, add, remove, order, „Zaključak konzilijuma”
     "konz_boards": ("manage",),               # Podešavanja → „Konzilijumi…”: the boards (Administrator)
+    "second_look": ("second_look",),          # „Drugo mišljenje ▾”, the strip on the case (second_look.py)
+    "second_look_admin": ("manage",),         # Podešavanja → „Druga mišljenja…”, the rules (Administrator)
     "logbook": ("logbook",),                  # user menu → „Dnevnik specijalizanta…” (logbook.py)
 }
 
