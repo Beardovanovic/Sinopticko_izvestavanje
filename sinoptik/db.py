@@ -405,6 +405,8 @@ class CaseDB:
         archive.create(self.conn)
         from . import konzilijum                     # Konzilijum: boards, cases per meeting, conclusions (no bump)
         konzilijum.create(self.conn)
+        from . import track                          # „Praćenje uzoraka”: scans per station (no schema bump)
+        track.create(self.conn)
         live.create(self.conn)                       # last: its triggers need every table above
         if version < SCHEMA_VERSION:
             self.conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
