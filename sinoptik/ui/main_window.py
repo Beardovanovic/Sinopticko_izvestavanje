@@ -389,6 +389,8 @@ class MainWindow(QMainWindow):
         archive_ui.install_main(self)
         konz_ui.install(self)                          # Konzilijum ▾ and Podešavanja → Konzilijumi…
         sl_ui.install(self)                            # Drugo mišljenje ▾ and Podešavanja → Druga mišljenja…
+        from . import research as research_ui          # „Izvoz za istraživanje…” (Izvoz ▾, research.py)
+        research_ui.install_main(self)
 
     def _build_ui(self):
         split = QSplitter()
@@ -1114,6 +1116,8 @@ class MainWindow(QMainWindow):
         many = sum(a.isVisible() for a in self.lab_menu.actions()) > 1
         self.lab_btn.setMenu(self.lab_menu if many else None)
         self.lab_btn.setPopupMode(QToolButton.InstantPopup if many else QToolButton.DelayedPopup)
+        from . import research as research_ui      # Izvoz ▾ → „Izvoz za istraživanje…”: the level and the grant
+        research_ui.refresh_menu(self)
         for menu in (self.export_menu, self.settings_menu):
             tidy_separators(menu.actions())
         tidy_separators(self.toolbar.actions())
