@@ -100,6 +100,7 @@ for _role, _more in ((GROSSING, {"nonconformance"}), (MAKROSKOP, {"nonconformanc
 ROLE_OPTIONS[PATHOLOGIST] = ROLE_OPTIONS[PATHOLOGIST] | {"konzilijum", "konz_edit"}
 # Drugo mišljenje (second_look.py): where pathologists report
 ROLE_OPTIONS[PATHOLOGIST] = ROLE_OPTIONS[PATHOLOGIST] | {"second_look"}
+ROLE_OPTIONS[PATHOLOGIST] = ROLE_OPTIONS[PATHOLOGIST] | {"research_export"}   # „Izvoz za istraživanje…” (research.py)
 
 # „Arhiva kalupa i pločica” (archive.py): the laboratory files and issues, the pathologists look things up
 for _role in (PATHOLOGIST, MAKROSKOP, LAB):

@@ -134,6 +134,8 @@ PERMISSIONS = {
     "konzilijum": {"admin", "pathologist", "resident"},   # Konzilijum (konzilijum.py): sees boards and conclusions
     "konzilijum_edit": {"admin", "pathologist"},          # ... puts cases on a meeting, orders them, the conclusion
     "second_look": {"admin", "pathologist"},   # „Drugo mišljenje” (second_look.py): asks, is asked, answers
+    # „Izvoz za istraživanje…” (research.py): the Administrator always, a pathologist only when the Administrator named him
+    "research_export": {"admin", "pathologist"},
     "logbook": {"admin", "pathologist", "resident"},      # „Dnevnik specijalizanta” (logbook.py): a resident their own
     "logbook_all": {"admin", "pathologist"},              # ... any resident's logbook
 }
@@ -227,6 +229,7 @@ UI_OPTIONS = {
     "konz_boards": ("manage",),               # Podešavanja → „Konzilijumi…”: the boards (Administrator)
     "second_look": ("second_look",),          # „Drugo mišljenje ▾”, the strip on the case (second_look.py)
     "second_look_admin": ("manage",),         # Podešavanja → „Druga mišljenja…”, the rules (Administrator)
+    "research_export": ("research_export",),  # Izvoz ▾ → „Izvoz za istraživanje…” (named pathologists, research.py)
     "logbook": ("logbook",),                  # user menu → „Dnevnik specijalizanta…” (logbook.py)
 }
 
