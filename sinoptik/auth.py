@@ -133,6 +133,7 @@ PERMISSIONS = {
     "archive_work": {"admin", "technician"},
     "konzilijum": {"admin", "pathologist", "resident"},   # Konzilijum (konzilijum.py): sees boards and conclusions
     "konzilijum_edit": {"admin", "pathologist"},          # ... puts cases on a meeting, orders them, the conclusion
+    "second_look": {"admin", "pathologist"},   # „Drugo mišljenje” (second_look.py): asks, is asked, answers
     # „Izvoz za istraživanje…” (research.py): the Administrator always, a pathologist only when the Administrator named him
     "research_export": {"admin", "pathologist"},
 }
@@ -224,6 +225,8 @@ UI_OPTIONS = {
     "konzilijum": ("konzilijum",),            # „Konzilijum ▾” → „Konzilijum…”, the strip on the case (konzilijum.py)
     "konz_edit": ("konzilijum_edit",),        # „Za konzilijum…”, add, remove, order, „Zaključak konzilijuma”
     "konz_boards": ("manage",),               # Podešavanja → „Konzilijumi…”: the boards (Administrator)
+    "second_look": ("second_look",),          # „Drugo mišljenje ▾”, the strip on the case (second_look.py)
+    "second_look_admin": ("manage",),         # Podešavanja → „Druga mišljenja…”, the rules (Administrator)
     "research_export": ("research_export",),  # Izvoz ▾ → „Izvoz za istraživanje…” (named pathologists, research.py)
 }
 

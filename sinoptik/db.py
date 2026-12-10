@@ -405,6 +405,8 @@ class CaseDB:
         archive.create(self.conn)
         from . import konzilijum                     # Konzilijum: boards, cases per meeting, conclusions (no bump)
         konzilijum.create(self.conn)
+        from . import second_look                    # Drugo mišljenje: requests, rules, passes (no schema bump)
+        second_look.create(self.conn)
         from . import research                       # „Izvoz za istraživanje”: the log of exports (no schema bump)
         research.create(self.conn)
         live.create(self.conn)                       # last: its triggers need every table above
