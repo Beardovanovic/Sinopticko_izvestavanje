@@ -128,6 +128,9 @@ PERMISSIONS = {
     "sop_manage": {"admin"},                   # „Procedure (SOP)”: adds procedures and versions (sop.py)
     "nm_cytology_view": {"admin", "nuclear"},  # NM-4: the signed cytology of the department's own orders, read only
     "board_post": {"admin"},                   # „Oglasna tabla”: posts, withdraws and corrects notices (board.py)
+    # „Arhiva kalupa i pločica” (archive.py): the laboratory files, issues and returns; doctors only look
+    "archive_view": {"admin", "pathologist", "resident", "technician"},
+    "archive_work": {"admin", "technician"},
     "konzilijum": {"admin", "pathologist", "resident"},   # Konzilijum (konzilijum.py): sees boards and conclusions
     "konzilijum_edit": {"admin", "pathologist"},          # ... puts cases on a meeting, orders them, the conclusion
 }
@@ -185,6 +188,8 @@ UI_OPTIONS = {
     "lab_usage": ("lab_usage",),              # „Potrošnja antitela…”, the slide marks 1/3 · 2/3 · cela, stock
     "nonconformance": ("lab_work",),          # L5: „Neusaglašenost…” / „Neusaglašenosti…” (nonconformance.py)
     "positivity": ("positivity",),            # Laboratorija ▾ → „Stope pozitivnosti…” (positivity.py)
+    "archive": ("archive_view",),             # „Arhiva kalupa i pločica…” (archive.py): the board, a case's right-click
+    "archive_menu": ("manage",),              # … and Laboratorija ▾ of the reporting window (the Administrator)
     # report form (v0.49)
     "ihc_results": ("lab_order", "lab_propose"),   # the section „Imunohistohemija”: rows of the ordered antibodies
     # workplace role of the PC (v0.52): parts a workplace may leave out (workplace.ROLE_OPTIONS)
