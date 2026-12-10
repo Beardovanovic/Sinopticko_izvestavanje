@@ -71,7 +71,7 @@ _LABELS = {      # the order tables of the centres are labelled in order_sources
     "board_notices": "oglasna tabla", "board_reads": "oglasna tabla", "phrases": "biblioteka fraza",
     "spell_words": "rečnik odeljenja", "rot_stations": "rotacija reagenasa", "rot_log": "rotacija reagenasa",
     "external_senders": "pošiljaoci spoljašnjeg materijala", "order_cases": "veze sa uputima",
-    "slide_index": "indeks preparata",
+    "orads_reports": "O-RADS nalazi", "orads_log": "O-RADS nalazi", "slide_index": "indeks preparata",
     "slide_meta": "indeks preparata", "scanner_orders": "nalozi skenera", "scanner_order_log": "nalozi skenera",
     "photo_file": "indeks fotografija", "photo_meta": "indeks fotografija", "photo_folder": "indeks fotografija",
     "photo_assign": "fotografije", "photo_pending": "fotografije", "source_folders": "izvorni folderi",

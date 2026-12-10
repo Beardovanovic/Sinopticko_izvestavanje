@@ -235,3 +235,38 @@ register(Source(
     labels={"nm_reports": "nalazi nuklearne medicine", "nm_orders": "uputi nuklearne medicine",
             "nm_log": "nuklearna medicina", "nm_order_log": "nuklearna medicina"},
     cyto_rank=0))
+
+
+# ================================================================ 'orads': O-RADS (ginekologija i radiologija)
+def _orads_store(conn):
+    from .orads_orders import OradsOrderStore
+    return OradsOrderStore(conn)
+
+
+def _orads_allowed(order: dict | None) -> frozenset | None:
+    from .orads_orders import allowed
+    return allowed(order)
+
+
+def _orads_start(conn, order: dict) -> dict:
+    from .orads_orders import start
+    return start(conn, order)
+
+
+def _orads_fixation(order: dict) -> dict | None:
+    from .orads_orders import fixation
+    return fixation(order)
+
+
+# v0.143.0 (plan step 8): a biopsy of the ovary / adnexa (Histolab) or the cyst fluid / ascites (Citologija) ordered
+# from an O-RADS report; numbers GIN-nnnn/yy (Ginekolog) or IMG-nnnn/yy (radiologist, the imaging centre's series)
+ORADS_BIOPSY = frozenset({"nt_ovary_bx", "ovary_ft_perit"})
+ORADS_FLUID = frozenset({"cy_serous", "cy_other_fluid"})
+register(Source(
+    key="orads", name="O-RADS (ginekologija i radiologija)", order_table="orads_orders", store=_orads_store,
+    log_table="orads_order_log", allowed=_orads_allowed,
+    what_allowed={ORADS_BIOPSY: "šablon „Jajnik – biopsija” ili CAP protokol jajnika, jajovoda i peritoneuma",
+                  ORADS_FLUID: "citologija seroznih tečnosti ili citologija drugih tečnosti"},
+    tab="Radiologija", start=_orads_start, fixation=_orads_fixation,
+    labels={"orads_orders": "O-RADS uputi", "orads_order_log": "O-RADS uputi"},
+    cyto_rank=2))

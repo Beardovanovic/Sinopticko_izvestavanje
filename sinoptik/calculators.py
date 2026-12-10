@@ -723,3 +723,6 @@ SUGGESTERS.update(_cyto.SUGGESTERS)
 
 from . import cyto_link as _cyto_link  # noqa: E402  (serous fluid cytology -> CAP gyn fluid field)
 SUGGESTERS.update(_cyto_link.SUGGESTERS)
+
+from . import ovary_bx as _ovary_bx  # noqa: E402  (v0.143.0: „Jajnik – biopsija”, the one-line diagnosis)
+SUGGESTERS.update(_ovary_bx.SUGGESTERS)

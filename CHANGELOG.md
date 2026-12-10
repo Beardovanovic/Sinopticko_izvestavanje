@@ -21,6 +21,36 @@ git switch -c moja-grana origin/release/v0.5
 - **Šema je samo na ekranu i nikad se ne štampa**; mesto se čuva u podacima izveštaja. Potpisan izveštaj: klik samo
   bira opservaciju. Bez promene šeme baze.
 
+## v0.143.0 — O-RADS: uputnica za patologiju i potpisan nalaz nazad (2026-12-10)
+
+- **„Uputnica za patologiju…”** na svakoj promeni u prozoru O-RADS (ultrazvuk i MR) i **„Uputnica za citologiju
+  ascitesa…”** kod peritoneuma. Vrste: biopsija jajnika / adneksa (prima Histolab) i tečnost – sadržaj ciste ili
+  ascites (prima Citologija). Nalaz se prvo čuva; uputnica preuzima stranu, vrstu, veličinu i O-RADS kategoriju
+  promene, menopauzni status i tumorske markere kao kliničke podatke.
+- Broj uputnice: **GIN-nnnn/yy** za uputnice napisane na radnom mestu Ginekolog, **IMG-nnnn/yy** za radiologa (isti
+  niz brojeva kao uputnice Centra za imidžing dijagnostiku). Uputnicu iz O-RADS MR nalaza piše samo radiolog.
+- Polja po vrsti (vrsta biopsije, navođenje, igla, broj uzoraka, fiksativ; tečnost, način uzimanja, količina,
+  izgled), vreme uzimanja uzorka i stavljanja u fiksativ, „Hitno” (patolog ili administrator), poništavanje uz
+  razlog, dnevnik uputnice, štampa uputnice (A4, ID pacijenta kao bar-kod) i nalepnice za posudu (56 × 30 mm).
+- **„Prijem O-RADS uzoraka…”** na tabli laboratorije: tehničar Histolaba prima biopsiju, tehničar Citologije
+  tečnost (kartica ide u „Primljeno” na tabli Citologije); upisuje se broj slučaja (PH) i potvrđuje sopstvenom
+  lozinkom. Uputnica se povezuje sa slučajem; slučaj može imati samo šablone koje uputnica dozvoljava: za biopsiju
+  šablon „Jajnik – biopsija” ili CAP protokol jajnika, jajovoda i peritoneuma, za tečnost citologiju seroznih
+  tečnosti ili drugih tečnosti. Administrator može poništiti pogrešan prijem uz razlog.
+- **Potpisan nalaz patologije nazad**: kartica „Patologija” u prozoru O-RADS prikazuje ceo potpisan izveštaj
+  slučaja povezanog sa uputnicom (samo čitanje, kao kod Centra za imidžing i Nuklearne medicine). Na promeni stoji
+  kratka oznaka „Patologija – PH nnnn/yy: …” sa dijagnozom kako je napisana (bez tumačenja), a na šemi oznaka „P”
+  uz promenu (dijagnoza u opisu pri prelasku mišem).
+- **Novi šablon „Jajnik – biopsija”** (Ginekologija, biopsija; nije resekcija): klinički podaci iz uputa, vrsta i
+  mesto uzorka, broj i dužina cilindara, adekvatnost sa razlogom, tumor nađen / nije nađen, ponašanje tumora,
+  histološki tip po grupama SZO 2020, gradus samo gde postoji (endometrioidni karcinom, nezreli teratom, tumor
+  Sertoli-Lejdigovih ćelija), udeo tumorskih ćelija, imunohistohemija, molekularna ispitivanja, dijagnoza u jednom
+  redu (program je predlaže; taj red se vraća u O-RADS prozor). Naša srpska formulacija, bez MKB šifre i bez rizika.
+- Kartica „Radiologija” kod patologa prikazuje i uputnice O-RADS nalaza, sa „Poveži sa ovim slučajem”, „Novi slučaj
+  po uputnici” i „Hitno”, kao za uputnice Centra za imidžing.
+- Bez imena pacijenta i bez matičnog broja prijema na uputnici: samo bolnički ID pacijenta i broj slučaja (PH). Bez
+  MKB šifre i bez rizika. Bez promene šeme baze.
+
 ## v0.142.0 — LI-RADS odgovor na lečenje (CT/MR TRA v2024) (2026-12-10)
 
 - U prozoru **„LI-RADS…” → „Novi pregled ▾”** i **CT/MR jetre – odgovor na lečenje** po pravilima LI-RADS CT/MR
@@ -53,6 +83,35 @@ git switch -c moja-grana origin/release/v0.5
   razlog. Mlađi od 18 godina ili bez razloga visokog rizika: bez kategorije.
 - Potpisan ultrazvučni izveštaj patolozi vide u kartici „Radiologija”, samo za čitanje. Bez promene šeme baze.
 
+## v0.140.0 — O-RADS: šema materice i adneksa u prozoru O-RADS (2026-12-10)
+
+- **Nova kartica „Šema”** u prozoru O-RADS (ultrazvuk i MR): materica sa desnim i levim adneksama, pogled spreda –
+  desna strana pacijentkinje je levo, kao na šemi dojke i štitaste žlezde. Sopstveni crtež, boje iz teme (svetla i
+  tamna).
+- Klik na šemu postavlja izabranu promenu i upisuje njenu stranu: desne adnekse = „Desno”, leve = „Levo”, sredina
+  (materica) = „Središnje / nejasno”. Kad nijedna promena nije izabrana, klik dodaje novu. Dugmad „Postavi klikom”
+  i „Nova promena”; na svakoj promeni dugme „Na šemi”.
+- Oznake su numerisane kao promene i obojene prema kategoriji (iste boje kao oznake O-RADS); klik na oznaku bira
+  promenu u obrascu. Promena kojoj je strana promenjena u obrascu prelazi na tu stranu.
+- Šema je samo na ekranu: mesto se čuva u nalazu, ali se nikada ne štampa niti ulazi u tekst nalaza. Potpisan nalaz
+  se na šemi ne menja. Bez promene šeme baze.
+
+## v0.139.0 — O-RADS MRI: skor magnetne rezonance jajnika i adneksa (2026-12-10)
+
+- **Novi nalaz „O-RADS MR”** u istom prozoru O-RADS („Novi MR pregled”, Ctrl+Shift+N) – samo radiolog i
+  administrator; nivo „Ginekolog” ga ne piše i ne vidi. Pravila O-RADS MRI 2020 (rev. 2024), čuvaju se u nalazu;
+  naša srpska formulacija.
+- Pregled: menopauzni status (samo pre- i postmenopauza), akutni simptomi (skor se tada ne primenjuje), materica,
+  snimljene sekvence minimalnog protokola (upozorenje kad neka nedostaje), kontrast (DCE, bez dinamskog snimanja,
+  bez kontrasta – tada nema skora), tehnička procena (neadekvatan = 0), ascites i peritonealna bolest (= 5).
+- Promena: vrsta, najveći prečnik, solidno tkivo koje se imbibira, signal na T2 i DWI (sve tamno = 2), kriva
+  intenzitet/vreme (3/4/5) ili imbibicija 30–40 s prema miometrijumu (4/5), sadržaj i zid ciste, zid jajovoda,
+  tkivo u promeni sa mašću, konkretna dijagnoza (po potrebi). Program izračunava skor 0–5; lekar ga menja samo uz
+  razlog. Bez materice krive srednjeg i visokog rizika se ne razlikuju – skor 4 ili 5 bira lekar uz razlog.
+- Bez ponuđenih rečenica preporuke (ACR ih za MRI nema): jedno polje „Preporuka” slobodnim tekstom. PPV samo na
+  ekranu uz administratorov prekidač; ispod 18 godina bez skora.
+- Patolog vidi potpisane O-RADS MR nalaze u kartici „Radiologija”. Bez promene šeme baze.
+
 ## v0.138.0 — LI-RADS CT/MR jetre (v2018): izveštaj radiologa sa izračunatom kategorijom (2026-12-10)
 
 - **Centar za imidžing → „LI-RADS…”** (samo Radiolog i administrator; specijalizanti nemaju pristup): poseban prozor
@@ -74,6 +133,31 @@ git switch -c moja-grana origin/release/v0.5
 - Potpisan izveštaj: radiolog ga može ponovo otvoriti u roku od 3 dana, administrator uvek; svaka izmena ostaje u
   istoriji. Patolozi vide potpisane LI-RADS izveštaje u kartici „Radiologija”, samo za čitanje. Bez promene šeme baze
   (tabele se prave pri prvoj upotrebi).
+
+## v0.137.0 — O-RADS ultrazvuk jajnika i adneksa; novi nivo naloga „Ginekolog” (2026-12-10)
+
+- **Novi izveštaj „O-RADS ultrazvuk”** (pravila O-RADS US v2022; naša srpska formulacija, bez prepisanog ACR teksta):
+  menopauzni status, opciono trudnoća, tumorski markeri CA-125 i HE4, tehnika i tehnička procena pregleda, slobodna
+  tečnost i peritonealni čvorovi, zatim proizvoljan broj promena (strana, vrsta, najveći prečnik i samo ona obeležja
+  koja izabrana vrsta traži).
+- **Menopauzni status iz datuma poslednje menstruacije** (mesec i godina dovoljni): manje od 12 meseci premenopauza,
+  1 do manje od 5 godina rana, 5 godina i više kasna postmenopauza. Kvačica „Nepoznato / materica uklonjena” prelazi na
+  pravilo prema godinama (preko 50 postmenopauza; 51–54 rana, 55 i više kasna; 50 i manje premenopauza). Izvedeni
+  status stoji pored polja, štampa se i čuva u potpisanom nalazu.
+- Program **izračunava kategoriju O-RADS 0–5** svake promene; ukupna kategorija je najviša. Ascites ili peritonealni
+  čvorovi bez drugog objašnjenja daju O-RADS 5 (drugi uzrok se upisuje). Lekar može promeniti kategoriju samo uz
+  upisan razlog; čuvaju se, beleže i štampaju i izračunata i izabrana kategorija.
+- **Rečenice preporuke** prema kategoriji, menopauznom statusu, veličini i vrsti promene, svaka sa kvačicom.
+- **CA-125 i HE4**: upisane vrednosti sa referentnim opsezima koje unosi administrator (Podešavanja ▾ → „Referentni
+  opsezi (tumorski markeri)…”, poseban spisak); program ih ne tumači.
+- Bez procenata rizika u nalazu (administrator ih može uključiti samo na ekranu), bez MKB-10 šifre; mlađe od 18
+  godina: kategorija se ne određuje, štampa se napomena. Pacijent samo kao bolnički ID.
+- **Ko piše**: radiolog (dugme „O-RADS ultrazvuk…” u prozoru Centra za imidžing dijagnostiku) i novi nivo naloga
+  **„Ginekolog”** sa sopstvenim radnim mestom „Ginekologija”, čiji prozor otvara samo O-RADS. Samo specijalisti i
+  administrator pišu, potpisuju i štampaju; specijalizanti nemaju pristup. Potpisivanje lozinkom, ponovno otvaranje
+  sopstvenog nalaza u roku od 3 dana uz razlog (administrator uvek). Štampa i PDF kao kod BI-RADS.
+- **Patolog** vidi potpisane O-RADS nalaze istog ID pacijenta u kartici „Radiologija” (samo tekst, samo čitanje).
+- Bez promene šeme baze (tabele `orads_reports` i `orads_log` se prave pri prvoj upotrebi).
 
 ## v0.132.0 — Nastavna zbirka: anonimni nastavni slučajevi sa fotografijama i preparatima (2026-12-10)
 

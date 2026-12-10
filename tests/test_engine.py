@@ -242,7 +242,8 @@ def test_all_protocols_metadata_and_text(protocols):
     for p in protocols.values():
         assert p.category in CATEGORY_ORDER, (p.id, p.category)
         assert p.kind in ("Resekcija", "Biopsija", "Biomarkeri", "Obdukcija", "Citologija"), p.id
-        if p.category not in ("Netumorski nalazi", "Citologija"):   # own templates (v0.36), not converted from CAP
+        if p.category not in ("Netumorski nalazi", "Citologija") and not p.id.startswith("nt_"):   # own templates
+            # (v0.36; v0.143.0 nt_ovary_bx „Jajnik – biopsija” in Ginekologija), not converted from CAP
             assert p.cap_file and p.cap_file.endswith(".docx"), p.id
         for it in p.items():
             assert it.label and not re.search(r"[\u0400-\u04FF]", it.label), (p.id, it.id)
@@ -1024,7 +1025,7 @@ def test_v23_gross_template():
     from sinoptik import gross
     P = load_all(ROOT / "protocols")
     tissue = [p for p in P.values() if p.kind != "Citologija"]
-    assert sum(gross.applies(p) for p in tissue) == 94 + 9            # + 9 non-tumour templates (v0.36)
+    assert sum(gross.applies(p) for p in tissue) == 94 + 10           # + 9 non-tumour templates (v0.36), nt_ovary_bx
     assert all(gross.applies(p) for p in P.values() if p.kind == "Citologija")   # short cytology gross section
     assert not any(s.id == gross.SECTION_ID for s in P["breast_bmk"].sections)
     p = P["colorectal_res"]

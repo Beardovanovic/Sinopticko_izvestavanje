@@ -12,7 +12,12 @@ whether it is linked to a case, and „Poveži sa ovim slučajem ▾” links an
 (order_links; the case's protocol must be one the order allows).
 
 B2: „Novi slučaj po uputnici ▾” starts a new case from an order not linked yet – the patient ID and the suggested
-protocol are filled in and the order is linked at the first save (MainWindow.open_from_order)."""
+protocol are filled in and the order is linked at the first save (MainWindow.open_from_order).
+
+O-RADS (v0.137.0, Bojan 10 Dec 2026): the signed O-RADS ultrasound reports of the same patient ID (radiologists and
+gynaecologists) are listed with the BI-RADS ones, newest first; for them the text is shown (no breast diagram).
+v0.143.0: their orders to pathology (GIN-… / IMG-…, orads_orders) are listed too, with the same „Poveži sa ovim
+slučajem ▾”, „Novi slučaj po uputnici ▾” and „Hitno ▾” as the BI-RADS orders (source "orads" of order_links)."""
 from __future__ import annotations
 
 from PySide6.QtCore import Qt, Signal
@@ -24,14 +29,26 @@ from .. import hitno as H
 from .. import imaging as I
 from .. import imaging_orders as O
 from .. import order_links as L
+from .. import orads as OR
+from .. import orads_orders as RO
 from .. import storage
 from . import hitno as hitno_ui
 from .breast_map import LEGEND, SHAPES, BreastMap
 
 
+def report_title(r: dict, names: dict) -> str:
+    """„Ultrazvuk desne dojke 29.11.2026. · dr Ivana Ivić · BI-RADS 4C”."""
+    m = I.MODALITIES.get(r.get("modality"))
+    side = {"R": "desne", "L": "leve"}.get(r.get("side"), "")
+    who = r.get("finalized_by") or r.get("radiologist") or ""
+    cat = I.cat_short(r.get("category"))
+    return (f"{m.label if m else ''} {side} dojke {I.date_label(r.get('exam_date'))} · {names.get(who, who)}"
+            + (f" · BI-RADS {cat}" if cat else ""))
+
+
 # Other signed radiology reports of the patient shown in the same tab, read only (no diagram, no orders): one entry per
 # report kind – key, of_patient(conn, pid) -> signed reports, title(report, names), text(report, names).
-# LI-RADS CT/MR jetre (plan step 4, 10 Dec 2026); further kinds (O-RADS) add their own entry the same way.
+# LI-RADS jetre (plan step 4, 10 Dec 2026). O-RADS has its own branch below (its orders are listed too).
 def _lirads_signed(conn, pid: str) -> list[dict]:
     from .. import lirads as LR
     return [r for r in LR.LiradsStore(conn).of_patient(pid) if r.get("status") == "final"]
@@ -52,14 +69,16 @@ EXTRA_REPORTS: list[dict] = [
 ]
 
 
-def report_title(r: dict, names: dict) -> str:
-    """„Ultrazvuk desne dojke 29.11.2026. · dr Ivana Ivić · BI-RADS 4C”."""
-    m = I.MODALITIES.get(r.get("modality"))
-    side = {"R": "desne", "L": "leve"}.get(r.get("side"), "")
-    who = r.get("finalized_by") or r.get("radiologist") or ""
-    cat = I.cat_short(r.get("category"))
-    return (f"{m.label if m else ''} {side} dojke {I.date_label(r.get('exam_date'))} · {names.get(who, who)}"
-            + (f" · BI-RADS {cat}" if cat else ""))
+def orads_title(r: dict, names: dict) -> str:
+    """„O-RADS ultrazvuk 10.12.2026. · dr Gina Ginić · O-RADS 3” (O-RADS MR … · O-RADS MRI 4 for an MRI report)."""
+    who = r.get("finalized_by") or r.get("doctor") or ""
+    cat = r.get("category")
+    return (f"{OR.title_of(r)} {I.date_label(r.get('exam_date'))} · {names.get(who, who)}"
+            + (f" · {OR.badge_text(cat, r)}" if cat is not None else ""))
+
+
+def is_orads(r: dict | None) -> bool:
+    return bool(r) and r.get("_kind") == "orads"
 
 
 WAITING = ("ordered", "biopsied")      # stages in which the laboratory has not received the sample yet
@@ -85,6 +104,28 @@ def order_summary(o: dict, names: dict, link: str = "") -> str:
     if o.get("received_at"):
         rb = o.get("received_by") or ""
         times.append(f"primio/la {names.get(rb, rb)} {O.when(o['received_at'], year=False)}")
+    else:
+        times.append("još nije primljeno u laboratoriji")
+    if link:
+        times.append(link)
+    return first + "\n" + " · ".join(times)
+
+
+def orads_summary(o: dict, names: dict, link: str = "") -> str:
+    """„Uputnica GIN-0042/26: Promena 2 – levo, … · biopsija → Histolab” and its times (v0.143.0)."""
+    a = o.get("answers") or {}
+    where = "Citologija" if o.get("kind") == RO.FLUID else "Histolab"
+    what = o.get("lesion") or ("Ascites" if a.get("o_fluid") == RO.ASCITES else "")
+    first = (f"{H.BADGE} · " if H.is_on(o) and o.get("stage") in RO.WAITING else "") \
+        + f"Uputnica {o['number']}: {what} · {RO.kind_word(o)} → {where}".replace(":  · ", ": ")
+    times = []
+    if o.get("taken_at"):
+        times.append(f"uzeto {RO.when(o['taken_at'], year=False)}")
+    if o.get("formalin_at"):
+        times.append(f"u fiksativu {RO.when(o['formalin_at'], year=False)}")
+    if o.get("received_at"):
+        rb = o.get("received_by") or ""
+        times.append(f"primio/la {names.get(rb, rb)} {RO.when(o['received_at'], year=False)}")
     else:
         times.append("još nije primljeno u laboratoriji")
     if link:
@@ -149,13 +190,14 @@ class RadiologyPanel(QWidget):
         v.addLayout(hrow)
         self.hitno_btn.hide()
         self._orders: list[dict] = []
+        self._source = L.IMG                       # v0.143.0: RO.ORADS while an O-RADS report is shown
+        self.breast_box = QWidget()                # the breast diagram, its legend and shapes (hidden for O-RADS)
+        bv = QVBoxLayout(self.breast_box)
+        bv.setContentsMargins(0, 0, 0, 0)
         self.map = BreastMap("R")
         self.map.setMinimumSize(280, 340)
         self.map.picked.connect(self._picked)
-        v.addWidget(self.map, 3)
-        self.legend = QWidget()                # hidden for a report without a breast diagram (EXTRA_REPORTS)
-        lgv = QVBoxLayout(self.legend)
-        lgv.setContentsMargins(0, 0, 0, 0)
+        bv.addWidget(self.map, 3)
         leg = QHBoxLayout()
         for group, text in LEGEND:
             sw = QLabel(text)
@@ -163,15 +205,15 @@ class RadiologyPanel(QWidget):
             sw.setProperty("cat", group)
             leg.addWidget(sw)
         leg.addStretch(1)
-        lgv.addLayout(leg)
+        bv.addLayout(leg)
         shapes = QLabel(SHAPES)
         shapes.setObjectName("hint")
         shapes.setWordWrap(True)
-        lgv.addWidget(shapes)
-        v.addWidget(self.legend)
+        bv.addWidget(shapes)
+        v.addWidget(self.breast_box, 3)
         brow = QHBoxLayout()
         self.copy_btn = QPushButton("Kopiraj nalaz radiologa")
-        self.copy_btn.setToolTip("Tekst potpisanog izveštaja radiologa u clipboard (npr. za klinički podatak)")
+        self.copy_btn.setToolTip("Tekst potpisanog BI-RADS ili O-RADS izveštaja u clipboard (npr. za klinički podatak)")
         self.copy_btn.clicked.connect(self.copy)
         brow.addWidget(self.copy_btn)
         brow.addStretch(1)
@@ -195,20 +237,26 @@ class RadiologyPanel(QWidget):
                 self.names = {u.username: u.display for u in self.db.users.all()}
             except storage.Errors:
                 self.reports = []
+            try:
+                gyn = [dict(r, _kind="orads") for r in OR.OradsStore(self.db.conn).of_patient(self.pid)
+                       if r.get("status") == "final"]
+            except storage.Errors:
+                gyn = []
             for extra in EXTRA_REPORTS:
                 try:
-                    more = [dict(r, _kind=extra["key"]) for r in extra["of_patient"](self.db.conn, self.pid)]
+                    gyn += [dict(r, _kind=extra["key"]) for r in extra["of_patient"](self.db.conn, self.pid)]
                 except storage.Errors:
-                    more = []
-                self.reports += more
-            self.reports.sort(key=lambda r: r.get("exam_date") or "", reverse=True)
+                    pass
+            if gyn:
+                self.reports = sorted(self.reports + gyn, key=lambda r: (r.get("exam_date") or "",
+                                                                         r.get("finalized_at") or ""), reverse=True)
         if not self.pid:
             self.head.setText("Radiološki nalazi pacijenta – upišite ID pacijenta u slučaju.")
         elif not I.valid_patient_id(self.pid):
             self.head.setText(f"„{self.pid}” nije bolnički ID pacijenta ({I.PATIENT_ID_RULE})")
         elif not self.reports:
-            self.head.setText(f"Za pacijenta <b>{self.pid}</b> nema potpisanih izveštaja Centra za imidžing "
-                              "dijagnostiku.")
+            self.head.setText(f"Za pacijenta <b>{self.pid}</b> nema potpisanih BI-RADS izveštaja Centra za imidžing "
+                              "dijagnostiku ni potpisanih O-RADS i LI-RADS izveštaja.")
         else:
             self.head.setText(f"Radiološki nalazi pacijenta <b>{self.pid}</b> · samo čitanje")
         self.pick.blockSignals(True)
@@ -221,33 +269,23 @@ class RadiologyPanel(QWidget):
         self.counted.emit(len(self.reports))
         return len(self.reports)
 
-    def current(self) -> dict | None:
-        i = self.pick.currentIndex()
-        return self.reports[i] if 0 <= i < len(self.reports) else None
-
     @staticmethod
     def _extra(r: dict | None) -> dict | None:
         return next((x for x in EXTRA_REPORTS if r is not None and x["key"] == r.get("_kind")), None)
 
     def _title(self, r: dict) -> str:
         x = self._extra(r)
-        return x["title"](r, self.names) if x else report_title(r, self.names)
+        if x:
+            return x["title"](r, self.names)
+        return orads_title(r, self.names) if is_orads(r) else report_title(r, self.names)
+
+    def current(self) -> dict | None:
+        i = self.pick.currentIndex()
+        return self.reports[i] if 0 <= i < len(self.reports) else None
 
     def _show(self, _i=None):
         r = self.current()
         self.copy_btn.setEnabled(r is not None)
-        extra = self._extra(r)
-        self.map.setVisible(extra is None)
-        self.legend.setVisible(extra is None)
-        if extra is not None:                  # a LI-RADS (or other) report: its text only, read only
-            self.text.setPlainText(extra["text"](r, self.names))
-            self.orders.clear()
-            self.orders.hide()
-            self._orders = []
-            self._links = {}
-            self._hitno_menu()
-            self._link_menu()
-            return
         if r is None:
             self.text.clear()
             self.orders.clear()
@@ -257,6 +295,39 @@ class RadiologyPanel(QWidget):
             self._link_menu()
             self.map.set_points([], None)
             return
+        extra = self._extra(r)
+        self.breast_box.setVisible(not is_orads(r) and extra is None)
+        if extra is not None:                      # a LI-RADS report: its text (and its orders, extra["orders"])
+            self.text.setPlainText(extra["text"](r, self.names))
+            self._source = extra.get("source") or L.IMG
+            orders, links = [], {}
+            if extra.get("orders"):
+                try:
+                    orders = [o for o in extra["orders"](self.db.conn, r["id"]) if o["stage"] != "cancelled"]
+                    links = {o["id"]: L.order_case_text(self.db.conn, self._source, o["id"]) for o in orders}
+                except storage.Errors:
+                    orders, links = [], {}
+            self.orders.setText("\n".join(extra["summary"](o, self.names, links.get(o["id"], "")) for o in orders))
+            self.orders.setVisible(bool(orders))
+            self._orders, self._links = orders, links
+            self._hitno_menu()
+            self._link_menu()
+            return
+        if is_orads(r):                            # the text and the orders to pathology (no breast diagram)
+            self.text.setPlainText(r.get("report_text") or OR.report_text(r, self.names))
+            self._source = RO.ORADS
+            try:
+                orders = [o for o in RO.OradsOrderStore(self.db.conn).of_report(r["id"]) if o["stage"] != "cancelled"]
+                links = {o["id"]: L.order_case_text(self.db.conn, RO.ORADS, o["id"]) for o in orders}
+            except storage.Errors:
+                orders, links = [], {}
+            self.orders.setText("\n".join(orads_summary(o, self.names, links.get(o["id"], "")) for o in orders))
+            self.orders.setVisible(bool(orders))
+            self._orders, self._links = orders, links
+            self._hitno_menu()
+            self._link_menu()
+            return
+        self._source = L.IMG
         self.map.set_side(r["side"])
         self.map.set_points([I.map_point(r, f) for f in r.get("findings") or []], None)
         self.text.setPlainText(r.get("report_text") or I.report_text(r, self.names))
@@ -286,13 +357,14 @@ class RadiologyPanel(QWidget):
         self.link_btn.setVisible(bool(free) and bool(number) and may)
         self.new_menu.clear()
         for o in free:
-            self.new_menu.addAction(f"Uputnica {o['number']}: {o.get('finding') or ''}".rstrip(": "),
+            what = o.get("finding") or o.get("lesion") or (RO.kind_word(o) if self._source == RO.ORADS else "")
+            self.new_menu.addAction(f"Uputnica {o['number']}: {what or ''}".rstrip(": "),
                                     lambda o=o: self.open_order.emit(o))
         self.new_btn.setVisible(bool(free) and may)
 
     def link_order(self, o: dict) -> bool:
         try:
-            L.link(self.db.conn, L.IMG, o["id"], self.case_ref[1], self.user)
+            L.link(self.db.conn, o.get("_source") or self._source, o["id"], self.case_ref[1], self.user)
         except L.LinkError as e:
             QMessageBox.warning(self, "Radiologija", str(e))
             return False
@@ -306,7 +378,7 @@ class RadiologyPanel(QWidget):
     def _hitno_menu(self) -> None:
         """„Hitno ▾”: one entry per order still waiting for the laboratory (a pathologist or the Administrator)."""
         self.hitno_menu.clear()
-        waiting = [o for o in self._orders if o.get("stage") in WAITING]
+        waiting = [o for o in self._orders if o.get("stage") in (RO.WAITING if self._source == RO.ORADS else WAITING)]
         for o in waiting:
             text = f"{H.UNSET_TEXT if H.is_on(o) else H.SET_TEXT}: uputnica {o['number']}"
             self.hitno_menu.addAction(text, lambda o=o: self.switch_hitno(o, not H.is_on(o)))
@@ -314,8 +386,9 @@ class RadiologyPanel(QWidget):
 
     def switch_hitno(self, o: dict, on: bool) -> bool:
         try:
-            changed = O.OrderStore(self.db.conn).set_hitno(o["id"], self.user, on)
-        except I.ImagingError as e:
+            store = RO.OradsOrderStore(self.db.conn) if o.get("_source") == RO.ORADS else O.OrderStore(self.db.conn)
+            changed = store.set_hitno(o["id"], self.user, on)
+        except (I.ImagingError, OR.OradsError) as e:
             QMessageBox.warning(self, "Radiologija", str(e))
             changed = False
         except storage.Errors:
@@ -326,7 +399,7 @@ class RadiologyPanel(QWidget):
 
     def _picked(self, n: int):
         r = self.current()
-        if r is not None and self._extra(r) is None:
+        if r is not None and not is_orads(r) and self._extra(r) is None:
             self.map.set_points([I.map_point(r, f) for f in r.get("findings") or []], n)
 
     def copy(self):
