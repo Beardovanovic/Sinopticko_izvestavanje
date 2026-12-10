@@ -8,6 +8,31 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.137.0 — O-RADS ultrazvuk jajnika i adneksa; novi nivo naloga „Ginekolog” (2026-12-10)
+
+- **Novi izveštaj „O-RADS ultrazvuk”** (pravila O-RADS US v2022; naša srpska formulacija, bez prepisanog ACR teksta):
+  menopauzni status, opciono trudnoća, tumorski markeri CA-125 i HE4, tehnika i tehnička procena pregleda, slobodna
+  tečnost i peritonealni čvorovi, zatim proizvoljan broj promena (strana, vrsta, najveći prečnik i samo ona obeležja
+  koja izabrana vrsta traži).
+- **Menopauzni status iz datuma poslednje menstruacije** (mesec i godina dovoljni): manje od 12 meseci premenopauza,
+  1 do manje od 5 godina rana, 5 godina i više kasna postmenopauza. Kvačica „Nepoznato / materica uklonjena” prelazi na
+  pravilo prema godinama (preko 50 postmenopauza; 51–54 rana, 55 i više kasna; 50 i manje premenopauza). Izvedeni
+  status stoji pored polja, štampa se i čuva u potpisanom nalazu.
+- Program **izračunava kategoriju O-RADS 0–5** svake promene; ukupna kategorija je najviša. Ascites ili peritonealni
+  čvorovi bez drugog objašnjenja daju O-RADS 5 (drugi uzrok se upisuje). Lekar može promeniti kategoriju samo uz
+  upisan razlog; čuvaju se, beleže i štampaju i izračunata i izabrana kategorija.
+- **Rečenice preporuke** prema kategoriji, menopauznom statusu, veličini i vrsti promene, svaka sa kvačicom.
+- **CA-125 i HE4**: upisane vrednosti sa referentnim opsezima koje unosi administrator (Podešavanja ▾ → „Referentni
+  opsezi (tumorski markeri)…”, poseban spisak); program ih ne tumači.
+- Bez procenata rizika u nalazu (administrator ih može uključiti samo na ekranu), bez MKB-10 šifre; mlađe od 18
+  godina: kategorija se ne određuje, štampa se napomena. Pacijent samo kao bolnički ID.
+- **Ko piše**: radiolog (dugme „O-RADS ultrazvuk…” u prozoru Centra za imidžing dijagnostiku) i novi nivo naloga
+  **„Ginekolog”** sa sopstvenim radnim mestom „Ginekologija”, čiji prozor otvara samo O-RADS. Samo specijalisti i
+  administrator pišu, potpisuju i štampaju; specijalizanti nemaju pristup. Potpisivanje lozinkom, ponovno otvaranje
+  sopstvenog nalaza u roku od 3 dana uz razlog (administrator uvek). Štampa i PDF kao kod BI-RADS.
+- **Patolog** vidi potpisane O-RADS nalaze istog ID pacijenta u kartici „Radiologija” (samo tekst, samo čitanje).
+- Bez promene šeme baze (tabele `orads_reports` i `orads_log` se prave pri prvoj upotrebi).
+
 ## v0.131.0 — Izvoz za istraživanje: anonimni strukturisani podaci potpisanih slučajeva u Excel (2026-12-10)
 
 - **Izvoz ▾ → „Izvoz za istraživanje…”**: potpisani slučajevi grupe protokola (organskog sistema) ili jednog

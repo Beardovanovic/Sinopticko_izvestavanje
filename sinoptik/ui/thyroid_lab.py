@@ -66,10 +66,10 @@ class LabSection(QGroupBox):
     """set_rows(thyroid_lab.form_rows(...)); rows() -> the rows (filled or not; the store keeps the filled ones)."""
     changed = Signal()
 
-    def __init__(self, parent=None):
-        super().__init__(TITLE, parent)
+    def __init__(self, parent=None, title: str = TITLE, hint: str = HINT):
+        super().__init__(title, parent)
         v = QVBoxLayout(self)
-        hint = QLabel(HINT)
+        hint = QLabel(hint)
         hint.setObjectName("hint")
         hint.setWordWrap(True)
         v.addWidget(hint)
@@ -117,10 +117,12 @@ class RangesDialog(QDialog):
     """„Referentni opsezi (hormoni i antitela)” – Administrator only; saved in the shared settings (every PC the same).
     Limits may stay empty (the program invents none); a switched-off analyte is hidden on new reports only."""
 
-    def __init__(self, db, user, parent=None):
+    def __init__(self, db, user, parent=None, key: str = TL.RANGES_KEY, base=TL.DEFAULTS,
+                 title: str = "Referentni opsezi (hormoni i antitela)"):
         super().__init__(parent)
         self.db, self.user = db, user
-        self.setWindowTitle("Referentni opsezi (hormoni i antitela)")
+        self.key, self.base = key, base                  # O-RADS (v0.137.0) keeps its own list under its own key
+        self.setWindowTitle(title)
         self.resize(640, 420)
         v = QVBoxLayout(self)
         hint = QLabel("Referentni opsezi laboratorije čije se vrednosti upisuju. Granica može ostati prazna (npr. anti-TPO "
@@ -153,7 +155,7 @@ class RangesDialog(QDialog):
         bb.rejected.connect(self.reject)
         v.addWidget(bb)
         self._ids: list[str] = []
-        self.load(TL.ranges(db.setting))
+        self.load(TL.ranges(db.setting, key, base))
 
     def load(self, rows: list[dict]):
         self.table.setRowCount(0)
@@ -201,16 +203,16 @@ class RangesDialog(QDialog):
 
     def save(self):
         try:
-            TL.save_ranges(self.db.set_setting, self.user, self.rows())
+            TL.save_ranges(self.db.set_setting, self.user, self.rows(), self.key)
         except TL.LabError as e:
             QMessageBox.warning(self, self.windowTitle(), str(e))
             return
         self.accept()
 
 
-def open_ranges(db, user, parent=None) -> bool:
-    """The Administrator's dialog; True when the list was saved."""
+def open_ranges(db, user, parent=None, **kind) -> bool:
+    """The Administrator's dialog; True when the list was saved. kind: key / base / title of another report kind."""
     if not TL.may_edit(user):
         QMessageBox.information(parent, "Referentni opsezi", "Referentne opsege menja samo administrator.")
         return False
-    return RangesDialog(db, user, parent).exec() == QDialog.Accepted
+    return RangesDialog(db, user, parent, **kind).exec() == QDialog.Accepted
