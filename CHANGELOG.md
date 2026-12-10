@@ -8,6 +8,15 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.129.1 — Traka sa alatkama u dva reda umesto » (2026-12-10)
+
+- Kada dugmad gornje trake ne staju u širinu prozora, prelaze u **drugi red** (treći samo u vrlo uskom prozoru) umesto
+  da se sakriju iza dugmeta », čiji se meni zatvarao čim miš izađe iz njega. Dugme » se više ne prikazuje.
+- Po širini prozora, ne po nivou naloga: administrator ima dva reda, a traka koja staje u jedan red (patolog, lekar na
+  specijalizaciji) izgleda kao ranije. Redosled dugmadi, meniji (▾), opisi i prečice su isti; redovi se ponovo slažu
+  pri promeni veličine prozora i kada se opcije pokažu ili sakriju.
+- Isto važi za traku prozora laboratorije.
+
 ## v0.129.0 — Arhiva kalupa i pločica: mesta čuvanja, arhiviranje, izdavanje i povraćaj (2026-12-10)
 
 - **Mesta čuvanja** (administrator, kartica „Mesta čuvanja”): stablo prostorija, ormara, fioka i kutija. Mesto u kome
