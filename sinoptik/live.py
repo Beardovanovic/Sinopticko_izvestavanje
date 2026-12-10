@@ -80,8 +80,13 @@ _TRIGGERS = (
     ("board_notices", BOARD, ("INSERT", "UPDATE", "DELETE")),         # „Oglasna tabla” (board.py)
     ("board_reads", BOARD, ("INSERT", "UPDATE", "DELETE")),
     ("positivity_settings", CASES, ("INSERT", "UPDATE", "DELETE")),   # „Stope pozitivnosti” (positivity.py)
+    ("archive_places", LAB, ("INSERT", "UPDATE", "DELETE")),          # „Arhiva kalupa i pločica” (archive.py)
+    ("archive_items", LAB, ("INSERT", "UPDATE", "DELETE")),
+    ("archive_loans", LAB, ("INSERT", "UPDATE", "DELETE")),
+    ("archive_loan_items", LAB, ("INSERT", "UPDATE", "DELETE")),
     ("konz_boards", CASES, ("INSERT", "UPDATE", "DELETE")),           # Konzilijum (konzilijum.py)
     ("konz_entries", CASES, ("INSERT", "UPDATE", "DELETE")),
+    ("second_looks", CASES, ("INSERT", "UPDATE", "DELETE")),          # Drugo mišljenje (second_look.py)
     ("teach_entries", TEACHING, ("INSERT", "UPDATE", "DELETE")),      # „Nastavna zbirka” (teaching.py)
     ("teach_items", TEACHING, ("INSERT", "UPDATE", "DELETE")),
 )
