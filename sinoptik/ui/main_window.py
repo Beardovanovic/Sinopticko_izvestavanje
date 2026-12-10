@@ -37,6 +37,7 @@ from .. import lab as lab_register
 from .. import case_sections, casenum
 from .auth_dialogs import BackupDialog, ChangePasswordDialog, LoginDialog, UsersDialog, confirm_password
 from .lab_orders import LabOrderPanel
+from .wrap_toolbar import WrapToolBar
 from .lab_results import IhcSection, ihc_ready
 from .. import ihc as IHC
 from . import wording as wording_ui
@@ -192,7 +193,7 @@ class MainWindow(QMainWindow):
 
     # ------------------------------------------------------------------ UI
     def _build_toolbar(self):
-        tb = QToolBar("Glavna")
+        tb = WrapToolBar("Glavna")                # wraps onto a second row instead of » (Bojan 10 Dec)
         tb.setMovable(False)
         tb.setToolButtonStyle(Qt.ToolButtonTextOnly)
         self.addToolBar(tb)
