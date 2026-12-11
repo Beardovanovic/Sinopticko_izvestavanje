@@ -156,6 +156,9 @@ PERMISSIONS = {
     # v0.143.0: the order to pathology from an O-RADS report (biopsy or fluid) – who writes the report
     "orads_order": {"admin", "radiologist", "gynecologist"},
     "orads_pathology_view": {"admin", "radiologist", "gynecologist"},   # the signed report of their own orders
+    # v0.145.0: the liver biopsy order from a LI-RADS observation and the signed pathology report of own orders
+    "lirads_order": {"admin", "radiologist"},
+    "lirads_pathology_view": {"admin", "radiologist"},
     "teaching": {"admin", "pathologist", "resident"},     # „Nastavna zbirka” (teaching.py): looks at the collection
     "teaching_add": {"admin", "pathologist"},             # ... adds cases, edits and removes own entries
     "logbook": {"admin", "pathologist", "resident"},      # „Dnevnik specijalizanta” (logbook.py): a resident their own
@@ -257,6 +260,8 @@ UI_OPTIONS = {
     "orads_print": ("orads_print",),          # its „Štampa ▾”
     "orads_order": ("orads_order",),          # „Uputnica za patologiju…” on a lesion card and for the ascites
     "orads_pathology": ("orads_pathology_view",),   # „Patologija” tab of the O-RADS window (signed report, read only)
+    "lirads_order": ("lirads_order",),        # „Uputnica za biopsiju…” on a LI-RADS observation (lirads_orders.py)
+    "lirads_pathology": ("lirads_pathology_view",),   # „Patologija” tab of the LI-RADS window (signed, read only)
     "teaching": ("teaching",),                # „Nastavna zbirka ▾” → „Nastavna zbirka…” (teaching.py)
     "teaching_add": ("teaching_add",),        # „Dodaj u nastavnu zbirku…” on the open case
     "logbook": ("logbook",),                  # user menu → „Dnevnik specijalizanta…” (logbook.py)

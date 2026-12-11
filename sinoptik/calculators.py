@@ -726,3 +726,6 @@ SUGGESTERS.update(_cyto_link.SUGGESTERS)
 
 from . import ovary_bx as _ovary_bx  # noqa: E402  (v0.143.0: „Jajnik – biopsija”, the one-line diagnosis)
 SUGGESTERS.update(_ovary_bx.SUGGESTERS)
+
+from . import liver_bx as _liver_bx  # noqa: E402  (v0.145.0: „Jetra – iglena biopsija”, conclusion, adequacy, NAS)
+SUGGESTERS.update(_liver_bx.SUGGESTERS)
