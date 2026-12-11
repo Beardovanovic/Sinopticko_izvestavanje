@@ -53,7 +53,7 @@ def _tsh(value):
 
 
 def test_rules_version_is_5():
-    assert T.RULES == 5 and T.blank()["rules"] == 5
+    assert T.RULES >= 5 and T.blank()["rules"] == T.RULES                  # 6 since v0.146.0
     assert T._rules5({}) and not T._rules5({"_rules": 4})
     assert T.report_rules5({"status": "draft", "rules": 1}) and not T.report_rules5({"status": "final", "rules": 4})
 
@@ -187,7 +187,7 @@ def test_a_report_signed_under_rules_4_keeps_its_lines(tmp_path):
     r = _report(v, nodes_clear=True)
     signed = store.finalize(store.save(r, DOC), DOC)
     data = json.loads(d.conn.execute("SELECT data FROM nm_reports WHERE id=?", (signed["id"],)).fetchone()[0])
-    assert data["rules"] == 5 and data["answers"]["indication"] == "palpable"
+    assert data["rules"] == T.RULES >= 5 and data["answers"]["indication"] == "palpable"
     assert data["nodules"][0]["values"]["prior_bethesda"] == "v"                   # in the report JSON, no new column
     data["rules"] = 4
     d.conn.execute("UPDATE nm_reports SET data=? WHERE id=?", (json.dumps(data), signed["id"]))

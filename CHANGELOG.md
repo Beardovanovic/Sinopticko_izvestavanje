@@ -8,6 +8,22 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.146.0 — Ispravke pravila: PET po čvoru (štitasta žlezda) i pozitivan AFP (LI-RADS UZ praćenje) (2026-12-11)
+
+- **Štitasta žlezda (Nuklearna medicina): PET-CT važi za jedan čvor.** Svaki čvor ima novo polje **„Nakupljanje FDG
+  na PET-CT”** (u „Ostalo”). Preporuka ACR TI-RADS „PET-pozitivan čvor veći od 10 mm: punkcija bez obzira na
+  kategoriju” daje se samo označenom čvoru (ACR TI-RADS FAQ-111); ostali čvorovi dobijaju redovnu ACR preporuku.
+  Ranije je indikacija „Fokalno nakupljanje na PET-CT” davala tu preporuku svakom čvoru većem od 10 mm.
+- Uz indikaciju PET-CT izveštaj se ne može potpisati dok se ne označi bar jedan čvor koji odgovara PET nalazu (i u
+  starom nepotpisanom izveštaju). **Potpisani izveštaji se ne menjaju** (pravila verzija 6; potpisani po verziji 5
+  zadržavaju preporuku kakva je bila).
+- **LI-RADS ultrazvučno praćenje v2024: pozitivan AFP.** Novo polje **„AFP po proceni lekara koji je uputio
+  pacijenta”** (Pozitivan / Negativan / Nije procenjen) ispod vrednosti AFP. Uz „Pozitivan” i nalaz koji nije US-3
+  (US-1, US-2, i uz VIS-C) preporuka je **dijagnostički višefazni MR ili CT jetre**, kako predviđa ACR LI-RADS US
+  Surveillance v2024 Core; kategorija ostaje ista. Program sam ne tumači vrednost AFP. Ako je AFP upisan bez procene,
+  uz preporuku se dodaje napomena da AFP tumači lekar koji je uputio pacijenta. Bez procenata rizika. Bez promene
+  šeme baze.
+
 ## v0.144.0 — LI-RADS šema jetre sa segmentima po Couinaud-u (2026-12-10)
 
 - U prozoru **„LI-RADS…”** nova kartica **„Šema”** (desno, pored „Izveštaj” i „Nedostaje”): jetra spreda (desni
