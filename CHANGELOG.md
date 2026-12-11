@@ -8,6 +8,13 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.136.1 — Testovi RFZO šifara posle ponoći (2026-12-11)
+
+- Samo testovi, program se ne menja. Tri testa RFZO šifara (`test_rfzo_labels`, `test_rfzo_pregled`, `test_rfzo_unos`)
+  računala su današnji datum kada se fajl učita; izgradnja koja pređe ponoć po UTC-u upisivala je redove pod novim
+  danom, a tražila ih pod starim, pa je padala (izgradnja v0.136.0 na grani main, 11.12.2026). Sada se datum čita
+  u samom testu.
+
 ## v0.136.0 — Registar izvora uputnica: priprema za O-RADS i LI-RADS (2026-12-11)
 
 - **Bez vidljive promene za korisnika.** Veza uputnice centra i patološkog slučaja do sada je poznavala samo dva
