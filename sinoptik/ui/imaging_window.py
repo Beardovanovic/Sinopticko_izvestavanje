@@ -20,7 +20,7 @@ from PySide6.QtWidgets import (QApplication, QButtonGroup, QCheckBox, QComboBox,
 
 from .. import __version__, storage
 from .. import imaging as I
-from ..auth import AUTO_LOCK_MINUTES, User
+from ..auth import AUTO_LOCK_MINUTES, User, ui_visible
 from . import appfilter
 from . import theme
 from .auth_dialogs import ChangePasswordDialog, LoginDialog, confirm_password
@@ -578,6 +578,9 @@ class ImagingWindow(QMainWindow):
                             tip=f"Potpisan izveštaj menja radiolog koji ga je potpisao (do {I.REOPEN_DAYS} dana) ili "
                                 "administrator, uz razlog")
         tb.addSeparator()
+        self.a_orads = act("O-RADS ultrazvuk…", self.show_orads,
+                           tip="Ultrazvuk jajnika i adneksa sa O-RADS kategorijom (O-RADS US v2022), poseban prozor")
+        self.a_orads.setVisible(ui_visible(self.user, "orads"))
         self.a_order = act("Uputnica za biopsiju…", lambda: self.new_order(), "Ctrl+B",
                            tip="Uputnica patologiji za biopsiju ili citologiju izabranog nalaza (IMG-broj, bar kod "
                                "ID pacijenta na uputnici i nalepnici za posudu)")
@@ -1358,6 +1361,18 @@ class ImagingWindow(QMainWindow):
         return lirads_window.open_window(self.db, self.user, self)
 
     # ---------------------------------------------------------------- who works here
+    def show_orads(self):
+        """O-RADS ultrazvuk (orads.py) in its own window, next to the BI-RADS reports of the centre."""
+        if not ui_visible(self.user, "orads"):
+            return
+        from .orads_window import OradsWindow
+        win = getattr(self, "_orads_win", None)
+        if win is None:
+            win = self._orads_win = OradsWindow(self.db, self.user, standalone=False, parent=self)
+        win.show()
+        win.raise_()
+        win.activateWindow()
+
     def change_password(self):
         if self.user is not None and ChangePasswordDialog(self.db.users, self.user, self).exec():
             self.statusBar().showMessage("Lozinka je promenjena.", 4000)
@@ -1412,6 +1427,12 @@ class ImagingWindow(QMainWindow):
                     return
         except RuntimeError:                                  # already deleted
             pass
+        orads = getattr(self, "_orads_win", None)          # an unsaved O-RADS report: asked (or saved) first
+        if orads is not None and orads.isVisible():
+            orads._update_watcher = watcher
+            if not orads.close():
+                e.ignore()
+                return
         if self.dirty and self.report.get("status") != "final":
             if watcher is not None and watcher.restarting or self._locked:
                 self.save(quiet=True)       # the forced update: no questions, the draft goes to the database
