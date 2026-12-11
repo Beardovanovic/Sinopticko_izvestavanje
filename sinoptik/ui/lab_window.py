@@ -1829,6 +1829,10 @@ class LabWindow(QMainWindow):
         self.a_cyto = act("Prijem citološkog uzorka…", self.show_cyto_receipt,
                           tip="Citološki uzorci bez uputnice Nuklearne medicine (drugo odeljenje, Centar za imidžing "
                               "dijagnostiku): kartica ide u „Primljeno” na tabli Citologije")
+        self.a_orads = act("Prijem O-RADS uzoraka…", self.show_orads_receipt,
+                           tip="Biopsija jajnika / adneksa (Histolab) ili tečnost – sadržaj ciste, ascites (Citologija)"
+                               " po O-RADS uputnici (GIN-… / IMG-…): upišite broj slučaja (PH) i potvrdite prijem "
+                               "svojom lozinkom")
         from . import chemicals as chem_ui            # L13: „Hemikalije…” with its quiet counter (ui/chemicals.py)
         chem_ui.install(self, tb)
         from . import temp_log as temp_ui               # L4: „Temperature…” and its badge (ui/temp_log.py)
@@ -1952,6 +1956,9 @@ class LabWindow(QMainWindow):
         self.a_biopsies.setVisible(ui_visible(user, "imaging_receive"))
         self.a_cyto.setVisible(CB.LAB in labs and (user is None or user.can("lab_work")))
         self.a_nm.setVisible(self.a_cyto.isVisible())        # NM-3: only the cytology bench receives NM smears
+        from . import orads_orders as orads_ui         # v0.143.0: the bench that receives the kind (Histolab, Citologija)
+        self.a_orads.setVisible(orads_ui.may_receive_any(user) and (self.a_biopsies.isVisible()
+                                                                     or self.a_cyto.isVisible()))
         from . import chemicals as chem_ui            # L13: whoever works here reads the chemicals register
         chem_ui.update_board(self)
         from . import archive as archive_ui           # „Arhiva kalupa i pločica…”: files, issues, returns
@@ -2000,6 +2007,21 @@ class LabWindow(QMainWindow):
         if show_receive(self, self.db, self.user):
             if self.scope not in (CB.LAB, L.ALL) and CB.LAB in L.user_labs(self.user):
                 self.scope = CB.LAB                      # the technician sees the cards where they went
+                self.scope_box.setCurrentIndex(max(0, self.scope_box.findData(self.scope)))
+                self._title()
+            self.reload(force=True)
+
+    def show_orads_receipt(self):
+        """v0.143.0 „Prijem O-RADS uzoraka…”: the biopsy at Histolab, the fluid at Citologija (ui/orads_orders.py)."""
+        if not self.can_act:
+            return
+        from .orads_orders import show_receive
+        got = show_receive(self, self.db, self.user)
+        if got:
+            from .. import orads_orders as R
+            if any(o.get("kind") == R.FLUID for o in got) and self.scope not in (CB.LAB, L.ALL) \
+                    and CB.LAB in L.user_labs(self.user):
+                self.scope = CB.LAB                      # the technician sees the fluid's card where it went
                 self.scope_box.setCurrentIndex(max(0, self.scope_box.findData(self.scope)))
                 self._title()
             self.reload(force=True)

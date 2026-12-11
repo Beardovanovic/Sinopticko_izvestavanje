@@ -1,0 +1,1169 @@
+{
+  "id": "nt_ovary_bx",
+  "title": "Jajnik – biopsija",
+  "report_title": "Patohistološki nalaz: biopsija jajnika / adneksa",
+  "source": "BRPIS – šablon za biopsiju jajnika i adneksa (SZO 2020, 5. izdanje)",
+  "version": "1.0.0",
+  "staging": "",
+  "summary": null,
+  "category": "Ginekologija",
+  "kind": "Biopsija",
+  "notes": {},
+  "code_rules": [],
+  "sections": [
+    {
+      "id": "clinical",
+      "title": "Klinički podaci",
+      "items": [
+        {
+          "id": "clinical_data",
+          "label": "Klinički podaci i uputna dijagnoza",
+          "type": "text",
+          "required": false,
+          "hint": "Iz O-RADS uputa (strana, vrsta, veličina, kategorija promene); može se izmeniti."
+        },
+        {
+          "id": "orads_category",
+          "label": "O-RADS kategorija promene iz uputa",
+          "type": "choice",
+          "required": false,
+          "options": [
+            {
+              "id": "us_0",
+              "label": "O-RADS 0"
+            },
+            {
+              "id": "us_1",
+              "label": "O-RADS 1"
+            },
+            {
+              "id": "us_2",
+              "label": "O-RADS 2"
+            },
+            {
+              "id": "us_3",
+              "label": "O-RADS 3"
+            },
+            {
+              "id": "us_4",
+              "label": "O-RADS 4"
+            },
+            {
+              "id": "us_5",
+              "label": "O-RADS 5"
+            },
+            {
+              "id": "mr_0",
+              "label": "O-RADS MRI 0"
+            },
+            {
+              "id": "mr_1",
+              "label": "O-RADS MRI 1"
+            },
+            {
+              "id": "mr_2",
+              "label": "O-RADS MRI 2"
+            },
+            {
+              "id": "mr_3",
+              "label": "O-RADS MRI 3"
+            },
+            {
+              "id": "mr_4",
+              "label": "O-RADS MRI 4"
+            },
+            {
+              "id": "mr_5",
+              "label": "O-RADS MRI 5"
+            },
+            {
+              "id": "not_stated",
+              "label": "Nije navedeno"
+            }
+          ],
+          "hint": "Samo informacija; ne utiče na nalaz."
+        },
+        {
+          "id": "markers",
+          "label": "CA-125 / HE4",
+          "type": "text",
+          "required": false,
+          "hint": "Vrednosti iz O-RADS nalaza, bez tumačenja."
+        },
+        {
+          "id": "prior_therapy",
+          "label": "Prethodna terapija",
+          "type": "choice",
+          "required": false,
+          "options": [
+            {
+              "id": "none",
+              "label": "Bez terapije"
+            },
+            {
+              "id": "neoadjuvant",
+              "label": "Neoadjuvantna hemioterapija"
+            },
+            {
+              "id": "other",
+              "label": "Drugo (navesti)",
+              "input": "text"
+            },
+            {
+              "id": "unknown",
+              "label": "Nije poznato"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "specimen",
+      "title": "Preparat",
+      "items": [
+        {
+          "id": "procedure",
+          "label": "Vrsta uzorka",
+          "type": "choice",
+          "required": true,
+          "options": [
+            {
+              "id": "us_tv",
+              "label": "Biopsija iglom vođena ultrazvukom (transvaginalno)"
+            },
+            {
+              "id": "us_ta",
+              "label": "Biopsija iglom vođena ultrazvukom (transabdominalno)"
+            },
+            {
+              "id": "ct",
+              "label": "Biopsija iglom vođena CT-om"
+            },
+            {
+              "id": "laparoscopic",
+              "label": "Laparoskopska biopsija"
+            },
+            {
+              "id": "incisional",
+              "label": "Incizijska biopsija tokom operacije"
+            },
+            {
+              "id": "other",
+              "label": "Drugo (navesti)",
+              "input": "text"
+            }
+          ]
+        },
+        {
+          "id": "site",
+          "label": "Mesto uzorka",
+          "type": "choice",
+          "required": true,
+          "options": [
+            {
+              "id": "right_ovary",
+              "label": "Desni jajnik"
+            },
+            {
+              "id": "left_ovary",
+              "label": "Levi jajnik"
+            },
+            {
+              "id": "adnexa_unclear",
+              "label": "Adneksa, strana nejasna"
+            },
+            {
+              "id": "right_tube",
+              "label": "Desni jajovod"
+            },
+            {
+              "id": "left_tube",
+              "label": "Levi jajovod"
+            },
+            {
+              "id": "peritoneum",
+              "label": "Peritoneum ili omentum"
+            },
+            {
+              "id": "pelvic_mass",
+              "label": "Karlična masa nejasnog porekla"
+            },
+            {
+              "id": "other",
+              "label": "Drugo (navesti)",
+              "input": "text"
+            }
+          ]
+        },
+        {
+          "id": "cores",
+          "label": "Broj cilindara (ili fragmenata)",
+          "type": "number",
+          "required": true
+        },
+        {
+          "id": "core_length",
+          "label": "Dužina cilindara",
+          "type": "text",
+          "required": false,
+          "hint": "npr. „12, 15 i 9 mm” ili ukupno",
+          "unit": "mm"
+        }
+      ]
+    },
+    {
+      "id": "adequacy_sec",
+      "title": "Adekvatnost",
+      "items": [
+        {
+          "id": "adequacy",
+          "label": "Adekvatnost uzorka",
+          "type": "choice",
+          "required": true,
+          "options": [
+            {
+              "id": "adequate",
+              "label": "Adekvatan za dijagnozu"
+            },
+            {
+              "id": "limited",
+              "label": "Ograničeno adekvatan"
+            },
+            {
+              "id": "inadequate",
+              "label": "Neadekvatan"
+            }
+          ]
+        },
+        {
+          "id": "adequacy_reason",
+          "label": "Razlog",
+          "type": "multi",
+          "required": true,
+          "options": [
+            {
+              "id": "scant",
+              "label": "Premalo tkiva"
+            },
+            {
+              "id": "necrosis",
+              "label": "Samo nekroza"
+            },
+            {
+              "id": "blood",
+              "label": "Samo krv ili fibrin"
+            },
+            {
+              "id": "off_target",
+              "label": "Bez tkiva promene (samo okolno tkivo)"
+            },
+            {
+              "id": "artefact",
+              "label": "Artefakti obrade"
+            },
+            {
+              "id": "other",
+              "label": "Drugo (navesti)",
+              "input": "text"
+            }
+          ],
+          "show_if": {
+            "item": "adequacy",
+            "in": [
+              "limited",
+              "inadequate"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "finding",
+      "title": "Nalaz",
+      "items": [
+        {
+          "id": "tumor",
+          "label": "Tumor",
+          "type": "choice",
+          "required": true,
+          "options": [
+            {
+              "id": "absent",
+              "label": "Nije nađen"
+            },
+            {
+              "id": "present",
+              "label": "Nađen"
+            },
+            {
+              "id": "cannot",
+              "label": "Ne može se proceniti"
+            }
+          ]
+        },
+        {
+          "id": "no_tumor_text",
+          "label": "Šta uzorak sadrži",
+          "type": "text",
+          "required": false,
+          "show_if": {
+            "item": "tumor",
+            "in": [
+              "absent"
+            ]
+          },
+          "hint": "npr. stroma jajnika, fibrozno tkivo, endometrioza, zid ciste"
+        },
+        {
+          "id": "behaviour",
+          "label": "Ponašanje tumora",
+          "type": "choice",
+          "required": true,
+          "options": [
+            {
+              "id": "benign",
+              "label": "Benigni"
+            },
+            {
+              "id": "borderline",
+              "label": "Granični (borderline)"
+            },
+            {
+              "id": "malignant",
+              "label": "Maligni"
+            },
+            {
+              "id": "cannot",
+              "label": "Ne može se odrediti u biopsiji"
+            }
+          ],
+          "show_if": {
+            "item": "tumor",
+            "in": [
+              "present"
+            ]
+          },
+          "hint": "Biopsija ne isključuje invazivnu komponentu u neuzorkovanom delu promene."
+        },
+        {
+          "id": "tumor_group",
+          "label": "Grupa tumora (SZO 2020)",
+          "type": "choice",
+          "required": true,
+          "options": [
+            {
+              "id": "serous",
+              "label": "Serozni tumori"
+            },
+            {
+              "id": "mucinous",
+              "label": "Mucinozni tumori"
+            },
+            {
+              "id": "endometrioid",
+              "label": "Endometrioidni tumori"
+            },
+            {
+              "id": "clear",
+              "label": "Svetloćelijski tumori"
+            },
+            {
+              "id": "seromucinous",
+              "label": "Seromucinozni tumori"
+            },
+            {
+              "id": "brenner",
+              "label": "Brenerovi tumori"
+            },
+            {
+              "id": "other_ca",
+              "label": "Drugi karcinomi"
+            },
+            {
+              "id": "mesenchymal",
+              "label": "Mezenhimni tumori"
+            },
+            {
+              "id": "mixed_em",
+              "label": "Mešoviti epitelni i mezenhimni tumori"
+            },
+            {
+              "id": "sex_cord",
+              "label": "Tumori strome polnog tračka"
+            },
+            {
+              "id": "germ",
+              "label": "Germinativni tumori"
+            },
+            {
+              "id": "misc",
+              "label": "Ostali tumori"
+            },
+            {
+              "id": "metastasis",
+              "label": "Metastaza u jajniku"
+            },
+            {
+              "id": "hemato",
+              "label": "Hematolimfoidna neoplazma"
+            },
+            {
+              "id": "meso",
+              "label": "Mezoteliom / tumor peritoneuma"
+            },
+            {
+              "id": "tumor_like",
+              "label": "Promene slične tumoru (ne tumor)"
+            }
+          ],
+          "show_if": {
+            "item": "tumor",
+            "in": [
+              "present"
+            ]
+          }
+        },
+        {
+          "id": "type_serous",
+          "label": "Histološki tip – serozni tumori",
+          "type": "choice",
+          "required": true,
+          "options": [
+            {
+              "id": "cystadenoma",
+              "label": "Serozni cistadenom / adenofibrom / površinski papilom"
+            },
+            {
+              "id": "borderline",
+              "label": "Serozni granični tumor"
+            },
+            {
+              "id": "lgsc",
+              "label": "Serozni karcinom niskog gradusa"
+            },
+            {
+              "id": "hgsc",
+              "label": "Serozni karcinom visokog gradusa"
+            },
+            {
+              "id": "other",
+              "label": "Drugo (navesti)",
+              "input": "text"
+            }
+          ],
+          "show_if": {
+            "item": "tumor_group",
+            "in": [
+              "serous"
+            ]
+          }
+        },
+        {
+          "id": "type_mucinous",
+          "label": "Histološki tip – mucinozni tumori",
+          "type": "choice",
+          "required": true,
+          "options": [
+            {
+              "id": "cystadenoma",
+              "label": "Mucinozni cistadenom / adenofibrom"
+            },
+            {
+              "id": "borderline",
+              "label": "Mucinozni granični tumor"
+            },
+            {
+              "id": "carcinoma",
+              "label": "Mucinozni karcinom"
+            },
+            {
+              "id": "other",
+              "label": "Drugo (navesti)",
+              "input": "text"
+            }
+          ],
+          "show_if": {
+            "item": "tumor_group",
+            "in": [
+              "mucinous"
+            ]
+          }
+        },
+        {
+          "id": "type_endometrioid",
+          "label": "Histološki tip – endometrioidni tumori",
+          "type": "choice",
+          "required": true,
+          "options": [
+            {
+              "id": "cystadenoma",
+              "label": "Endometrioidni cistadenom / adenofibrom"
+            },
+            {
+              "id": "borderline",
+              "label": "Endometrioidni granični tumor"
+            },
+            {
+              "id": "carcinoma",
+              "label": "Endometrioidni karcinom"
+            },
+            {
+              "id": "other",
+              "label": "Drugo (navesti)",
+              "input": "text"
+            }
+          ],
+          "show_if": {
+            "item": "tumor_group",
+            "in": [
+              "endometrioid"
+            ]
+          }
+        },
+        {
+          "id": "type_clear",
+          "label": "Histološki tip – svetloćelijski tumori",
+          "type": "choice",
+          "required": true,
+          "options": [
+            {
+              "id": "cystadenoma",
+              "label": "Svetloćelijski cistadenom / adenofibrom"
+            },
+            {
+              "id": "borderline",
+              "label": "Svetloćelijski granični tumor"
+            },
+            {
+              "id": "carcinoma",
+              "label": "Svetloćelijski karcinom"
+            },
+            {
+              "id": "other",
+              "label": "Drugo (navesti)",
+              "input": "text"
+            }
+          ],
+          "show_if": {
+            "item": "tumor_group",
+            "in": [
+              "clear"
+            ]
+          }
+        },
+        {
+          "id": "type_seromucinous",
+          "label": "Histološki tip – seromucinozni tumori",
+          "type": "choice",
+          "required": true,
+          "options": [
+            {
+              "id": "cystadenoma",
+              "label": "Seromucinozni cistadenom / adenofibrom"
+            },
+            {
+              "id": "borderline",
+              "label": "Seromucinozni granični tumor"
+            },
+            {
+              "id": "carcinoma",
+              "label": "Seromucinozni karcinom"
+            },
+            {
+              "id": "other",
+              "label": "Drugo (navesti)",
+              "input": "text"
+            }
+          ],
+          "show_if": {
+            "item": "tumor_group",
+            "in": [
+              "seromucinous"
+            ]
+          }
+        },
+        {
+          "id": "type_brenner",
+          "label": "Histološki tip – brenerovi tumori",
+          "type": "choice",
+          "required": true,
+          "options": [
+            {
+              "id": "benign",
+              "label": "Brenerov tumor"
+            },
+            {
+              "id": "borderline",
+              "label": "Granični Brenerov tumor"
+            },
+            {
+              "id": "malignant",
+              "label": "Maligni Brenerov tumor"
+            },
+            {
+              "id": "other",
+              "label": "Drugo (navesti)",
+              "input": "text"
+            }
+          ],
+          "show_if": {
+            "item": "tumor_group",
+            "in": [
+              "brenner"
+            ]
+          }
+        },
+        {
+          "id": "type_other_ca",
+          "label": "Histološki tip – drugi karcinomi",
+          "type": "choice",
+          "required": true,
+          "options": [
+            {
+              "id": "mesonephric",
+              "label": "Mezonefroidni adenokarcinom"
+            },
+            {
+              "id": "undiff",
+              "label": "Nediferentovani ili dediferentovani karcinom"
+            },
+            {
+              "id": "carcinosarcoma",
+              "label": "Karcinosarkom"
+            },
+            {
+              "id": "mixed",
+              "label": "Mešoviti karcinom"
+            },
+            {
+              "id": "nos",
+              "label": "Karcinom, tip se ne može odrediti u biopsiji"
+            },
+            {
+              "id": "other",
+              "label": "Drugo (navesti)",
+              "input": "text"
+            }
+          ],
+          "show_if": {
+            "item": "tumor_group",
+            "in": [
+              "other_ca"
+            ]
+          }
+        },
+        {
+          "id": "type_mesenchymal",
+          "label": "Histološki tip – mezenhimni tumori",
+          "type": "choice",
+          "required": true,
+          "options": [
+            {
+              "id": "ess",
+              "label": "Endometrioidni stromalni sarkom"
+            },
+            {
+              "id": "smooth",
+              "label": "Tumor glatkih mišića"
+            },
+            {
+              "id": "myxoma",
+              "label": "Miksom"
+            },
+            {
+              "id": "other",
+              "label": "Drugo (navesti)",
+              "input": "text"
+            }
+          ],
+          "show_if": {
+            "item": "tumor_group",
+            "in": [
+              "mesenchymal"
+            ]
+          }
+        },
+        {
+          "id": "type_mixed_em",
+          "label": "Histološki tip – mešoviti epitelni i mezenhimni tumori",
+          "type": "choice",
+          "required": true,
+          "options": [
+            {
+              "id": "adenosarcoma",
+              "label": "Adenosarkom"
+            },
+            {
+              "id": "other",
+              "label": "Drugo (navesti)",
+              "input": "text"
+            }
+          ],
+          "show_if": {
+            "item": "tumor_group",
+            "in": [
+              "mixed_em"
+            ]
+          }
+        },
+        {
+          "id": "type_sex_cord",
+          "label": "Histološki tip – tumori strome polnog tračka",
+          "type": "choice",
+          "required": true,
+          "options": [
+            {
+              "id": "fibroma",
+              "label": "Fibrom"
+            },
+            {
+              "id": "thecoma",
+              "label": "Tekom"
+            },
+            {
+              "id": "luteinized",
+              "label": "Luteinizovani tekom sa sklerozirajućim peritonitisom"
+            },
+            {
+              "id": "sclerosing",
+              "label": "Sklerozirajući stromalni tumor"
+            },
+            {
+              "id": "microcystic",
+              "label": "Mikrocistični stromalni tumor"
+            },
+            {
+              "id": "signet",
+              "label": "Stromalni tumor sa ćelijama prstena pečatnjaka"
+            },
+            {
+              "id": "leydig",
+              "label": "Tumor Lejdigovih ćelija"
+            },
+            {
+              "id": "steroid",
+              "label": "Tumor steroidnih ćelija"
+            },
+            {
+              "id": "fibrosarcoma",
+              "label": "Fibrosarkom"
+            },
+            {
+              "id": "agct",
+              "label": "Adultni tumor granuloza ćelija"
+            },
+            {
+              "id": "jgct",
+              "label": "Juvenilni tumor granuloza ćelija"
+            },
+            {
+              "id": "sertoli",
+              "label": "Tumor Sertolijevih ćelija"
+            },
+            {
+              "id": "sctat",
+              "label": "Tumor polnog tračka sa prstenastim tubulima"
+            },
+            {
+              "id": "sertoli_leydig",
+              "label": "Tumor Sertoli-Lejdigovih ćelija"
+            },
+            {
+              "id": "nos",
+              "label": "Tumor strome polnog tračka, bliže neodređen"
+            },
+            {
+              "id": "gynandroblastoma",
+              "label": "Ginandroblastom"
+            },
+            {
+              "id": "other",
+              "label": "Drugo (navesti)",
+              "input": "text"
+            }
+          ],
+          "show_if": {
+            "item": "tumor_group",
+            "in": [
+              "sex_cord"
+            ]
+          }
+        },
+        {
+          "id": "type_germ",
+          "label": "Histološki tip – germinativni tumori",
+          "type": "choice",
+          "required": true,
+          "options": [
+            {
+              "id": "mature_teratoma",
+              "label": "Zreli teratom"
+            },
+            {
+              "id": "immature_teratoma",
+              "label": "Nezreli teratom"
+            },
+            {
+              "id": "dysgerminoma",
+              "label": "Disgerminom"
+            },
+            {
+              "id": "yolk_sac",
+              "label": "Tumor žumančane kese"
+            },
+            {
+              "id": "embryonal",
+              "label": "Embrionalni karcinom"
+            },
+            {
+              "id": "choriocarcinoma",
+              "label": "Negestacijski horiokarcinom"
+            },
+            {
+              "id": "mixed",
+              "label": "Mešoviti germinativni tumor"
+            },
+            {
+              "id": "struma",
+              "label": "Struma ovarii"
+            },
+            {
+              "id": "carcinoid",
+              "label": "Karcinoid (monodermalni teratom)"
+            },
+            {
+              "id": "neuroectodermal",
+              "label": "Neuroektodermalni tumor"
+            },
+            {
+              "id": "gonadoblastoma",
+              "label": "Gonadoblastom"
+            },
+            {
+              "id": "other",
+              "label": "Drugo (navesti)",
+              "input": "text"
+            }
+          ],
+          "show_if": {
+            "item": "tumor_group",
+            "in": [
+              "germ"
+            ]
+          }
+        },
+        {
+          "id": "type_misc",
+          "label": "Histološki tip – ostali tumori",
+          "type": "choice",
+          "required": true,
+          "options": [
+            {
+              "id": "rete",
+              "label": "Tumor rete ovarii"
+            },
+            {
+              "id": "wolffian",
+              "label": "Volfov tumor"
+            },
+            {
+              "id": "spn",
+              "label": "Solidni pseudopapilarni tumor"
+            },
+            {
+              "id": "scchc",
+              "label": "Mikrocelularni karcinom hiperkalcemijskog tipa"
+            },
+            {
+              "id": "wilms",
+              "label": "Vilmsov tumor"
+            },
+            {
+              "id": "other",
+              "label": "Drugo (navesti)",
+              "input": "text"
+            }
+          ],
+          "show_if": {
+            "item": "tumor_group",
+            "in": [
+              "misc"
+            ]
+          }
+        },
+        {
+          "id": "type_metastasis",
+          "label": "Verovatno primarno sedište",
+          "type": "text",
+          "required": true,
+          "show_if": {
+            "item": "tumor_group",
+            "in": [
+              "metastasis"
+            ]
+          }
+        },
+        {
+          "id": "type_hemato",
+          "label": "Hematolimfoidna neoplazma – opis",
+          "type": "text",
+          "required": true,
+          "show_if": {
+            "item": "tumor_group",
+            "in": [
+              "hemato"
+            ]
+          }
+        },
+        {
+          "id": "type_meso",
+          "label": "Mezoteliom / tumor peritoneuma – opis",
+          "type": "text",
+          "required": true,
+          "show_if": {
+            "item": "tumor_group",
+            "in": [
+              "meso"
+            ]
+          }
+        },
+        {
+          "id": "type_tumor_like",
+          "label": "Promena slična tumoru",
+          "type": "choice",
+          "required": true,
+          "options": [
+            {
+              "id": "follicular",
+              "label": "Folikularna cista"
+            },
+            {
+              "id": "luteal",
+              "label": "Cista žutog tela"
+            },
+            {
+              "id": "endometriosis",
+              "label": "Endometrioza / endometriom"
+            },
+            {
+              "id": "hyperplasia",
+              "label": "Stromalna hiperplazija i hipertekoza"
+            },
+            {
+              "id": "fibromatosis",
+              "label": "Fibromatoza ili masivni edem"
+            },
+            {
+              "id": "other",
+              "label": "Drugo (navesti)",
+              "input": "text"
+            }
+          ],
+          "show_if": {
+            "item": "tumor_group",
+            "in": [
+              "tumor_like"
+            ]
+          }
+        },
+        {
+          "id": "grade_endometrioid",
+          "label": "Gradus (FIGO)",
+          "type": "choice",
+          "required": true,
+          "options": [
+            {
+              "id": "g1",
+              "label": "Gradus 1"
+            },
+            {
+              "id": "g2",
+              "label": "Gradus 2"
+            },
+            {
+              "id": "g3",
+              "label": "Gradus 3"
+            },
+            {
+              "id": "cannot",
+              "label": "Ne može se odrediti u biopsiji"
+            }
+          ],
+          "show_if": {
+            "item": "type_endometrioid",
+            "in": [
+              "carcinoma"
+            ]
+          }
+        },
+        {
+          "id": "grade_teratoma",
+          "label": "Gradus nezrelog teratoma",
+          "type": "choice",
+          "required": true,
+          "options": [
+            {
+              "id": "low",
+              "label": "Niski gradus"
+            },
+            {
+              "id": "high",
+              "label": "Visoki gradus"
+            },
+            {
+              "id": "cannot",
+              "label": "Ne može se odrediti u biopsiji"
+            }
+          ],
+          "show_if": {
+            "item": "type_germ",
+            "in": [
+              "immature_teratoma"
+            ]
+          }
+        },
+        {
+          "id": "grade_sl",
+          "label": "Diferencijacija",
+          "type": "choice",
+          "required": true,
+          "options": [
+            {
+              "id": "well",
+              "label": "Dobro diferentovan"
+            },
+            {
+              "id": "moderate",
+              "label": "Srednje diferentovan"
+            },
+            {
+              "id": "poor",
+              "label": "Slabo diferentovan"
+            },
+            {
+              "id": "retiform",
+              "label": "Retiformni oblik"
+            }
+          ],
+          "show_if": {
+            "item": "type_sex_cord",
+            "in": [
+              "sertoli_leydig"
+            ]
+          }
+        },
+        {
+          "id": "tumor_cells",
+          "label": "Udeo tumorskih ćelija u uzorku",
+          "type": "number",
+          "required": false,
+          "unit": "%",
+          "show_if": {
+            "item": "tumor",
+            "in": [
+              "present"
+            ]
+          },
+          "hint": "Za molekularna ispitivanja (npr. BRCA/HRD); nije procena rizika."
+        }
+      ]
+    },
+    {
+      "id": "ancillary",
+      "title": "Dodatna ispitivanja",
+      "items": [
+        {
+          "id": "ihc",
+          "label": "Imunohistohemija",
+          "type": "choice",
+          "required": true,
+          "options": [
+            {
+              "id": "not_done",
+              "label": "Nije rađena"
+            },
+            {
+              "id": "done",
+              "label": "Rađena"
+            }
+          ]
+        },
+        {
+          "id": "ihc_results",
+          "label": "Markeri i rezultati",
+          "type": "text",
+          "required": true,
+          "show_if": {
+            "item": "ihc",
+            "in": [
+              "done"
+            ]
+          },
+          "hint": "Prema diferencijalnoj dijagnozi, npr. WT1, p53 (obrazac), PAX8, ER, PR, napsin A, SALL4, inhibin, kalretinin, CK7/CK20, SATB2."
+        },
+        {
+          "id": "molecular",
+          "label": "Molekularna ispitivanja",
+          "type": "choice",
+          "required": false,
+          "options": [
+            {
+              "id": "not_done",
+              "label": "Nisu rađena"
+            },
+            {
+              "id": "done",
+              "label": "Rađena",
+              "input": "text"
+            },
+            {
+              "id": "block",
+              "label": "Blok predložen za BRCA/HRD ili drugo testiranje",
+              "input": "text"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "diagnosis",
+      "title": "Dijagnoza",
+      "items": [
+        {
+          "id": "diagnosis_line",
+          "label": "Dijagnoza",
+          "type": "text",
+          "required": true,
+          "hint": "Jedan red; predlog se sastavlja iz mesta uzorka, nalaza, tipa i gradusa. Ovaj red se vraća u O-RADS prozor kao kratak rezultat na promeni.",
+          "suggest": "ovary_bx_dx"
+        }
+      ]
+    },
+    {
+      "id": "micro",
+      "title": "Mikroskopski opis",
+      "items": [
+        {
+          "id": "micro_description",
+          "label": "Mikroskopski opis",
+          "type": "text",
+          "required": false,
+          "hint": "Slobodan patohistološki opis (nije obavezan). „Predlog…” nudi tekst koji za ovu dijagnozu obično pišete."
+        }
+      ]
+    },
+    {
+      "id": "comment",
+      "title": "Komentar",
+      "items": [
+        {
+          "id": "comment",
+          "label": "Komentar / preporuka",
+          "type": "text",
+          "required": false,
+          "hint": "npr. „Biopsija ne isključuje invazivnu komponentu u neuzorkovanom delu promene.”"
+        }
+      ]
+    }
+  ]
+}

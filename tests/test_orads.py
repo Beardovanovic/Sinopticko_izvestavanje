@@ -269,7 +269,7 @@ def test_levels_permissions_and_workplace():
     assert auth.PERMISSIONS["orads_sign"] == {"admin", "radiologist", "gynecologist"}
     assert auth.PERMISSIONS["orads_print"] == {"admin", "radiologist", "gynecologist"}
     assert auth.PERMISSIONS["orads_reopen"] == {"admin"}
-    assert W.ROLE_OPTIONS[W.GYNECOLOGY] == {"orads", "orads_print"}
+    assert W.ROLE_OPTIONS[W.GYNECOLOGY] == {"orads", "orads_print", "orads_order", "orads_pathology"}   # v0.143.0
     assert {"orads", "orads_print"} <= W.ROLE_OPTIONS[W.IMAGING]
     assert W._WORKS_HERE[W.GYNECOLOGY] == {"gynecologist"}
 
