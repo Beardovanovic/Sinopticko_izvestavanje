@@ -21,7 +21,22 @@ from __future__ import annotations
 
 COLUMN = "hitno"
 COLUMN_DEF = "INTEGER NOT NULL DEFAULT 0"
-TABLES = ("lab_orders", "imaging_orders", "scanner_orders", "external_cases", "nm_orders")
+# the tables of the laboratory's own orders; the order tables of the centres come from order_sources.py
+OWN_TABLES = ("lab_orders", "scanner_orders", "external_cases")
+
+
+def tables() -> tuple[str, ...]:
+    """Every table of orders that carries the column (the centres' tables as registered in order_sources)."""
+    from . import order_sources
+    return OWN_TABLES + order_sources.order_tables(only_hitno=True)
+
+
+def __getattr__(name):
+    """TABLES: tables() at the time of use, so a source registered later is in it too."""
+    if name == "TABLES":
+        return tables()
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
 
 LABEL = "Hitno"                      # the check box in every form that makes an order
 BADGE = "HITNO"                      # the mark on a card, a row and the printed order
@@ -36,7 +51,7 @@ def add_columns(conn) -> list[str]:
     at every start (CaseDB.upgrade): a table made later by its own module already has the column in its SCHEMA."""
     added = []
     have = {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
-    for table in TABLES:
+    for table in tables():
         if table in have and COLUMN not in {r[1] for r in conn.execute(f"PRAGMA table_info({table})")}:
             conn.execute(f"ALTER TABLE {table} ADD COLUMN {COLUMN} {COLUMN_DEF}")
             added.append(table)

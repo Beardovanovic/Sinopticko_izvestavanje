@@ -37,7 +37,23 @@ LAB = "cyto"                          # lab_orders.lab, lab_services.lab, users.
 TITLE = "Citologija"
 SERVICE = "Citološki uzorak – obrada i bojenje"     # the analysis as the card names it
 ORDER_KIND = "cytology"               # lab_orders.kind of a received sample
-SOURCES = {"nm": "Nuklearna medicina", "img": "Centar za imidžing dijagnostiku", "other": "Prijem (drugo odeljenje)"}
+OTHER = {"other": "Prijem (drugo odeljenje)"}     # cytology brought to the reception from anywhere else
+
+
+def sources() -> dict[str, str]:
+    """{key: name} of where a sample comes from: the order sources that send cytology (order_sources.cyto_sources,
+    Nuklearna medicina and the imaging centre), then „drugo odeljenje”."""
+    from . import order_sources
+    return {**order_sources.cyto_sources(), **OTHER}
+
+
+def __getattr__(name):
+    """SOURCES: sources() at the time of use, so a source registered later is in it too."""
+    if name == "SOURCES":
+        return sources()
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
+
 MATERIALS = {"smears": "razmazi", "fluid": "tečnost", "rinse": "ispirak igle / tečna citologija", "other": "drugo"}
 # the bench's own names of the three columns – the statuses are those of every card
 COLUMN_TITLES = {"ordered": "Primljeno", "working": "Bojenje – u radu", "done": "Predato patologu"}
@@ -95,7 +111,7 @@ def request_text(source: str, material: str, smears: int = 0, order_ref: str = "
     what = MATERIALS.get(material, material)
     if smears:
         what += f", {smears_text(smears)}"
-    return " · ".join(p for p in (SOURCES.get(source, source), what, _line(order_ref), _line(note)) if p)
+    return " · ".join(p for p in (sources().get(source, source), what, _line(order_ref), _line(note)) if p)
 
 
 def receive(conn, user, *, number: str, source: str, material: str = "smears", smears: int = 0,
@@ -111,8 +127,9 @@ def receive(conn, user, *, number: str, source: str, material: str = "smears", s
     k = casenum.parse(_line(number))
     if k is None:
         raise CytoError("Upišite PH broj uzorka (npr. 1234/26).")
-    if source not in SOURCES:
-        raise CytoError("Izaberite odakle je uzorak: " + ", ".join(SOURCES.values()) + ".")
+    known = sources()
+    if source not in known:
+        raise CytoError("Izaberite odakle je uzorak: " + ", ".join(known.values()) + ".")
     if material not in MATERIALS:
         raise CytoError("Izaberite vrstu materijala: " + ", ".join(MATERIALS.values()) + ".")
     try:

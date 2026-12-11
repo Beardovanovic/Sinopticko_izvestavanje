@@ -21,7 +21,11 @@ from sinoptik.db import CaseDB  # noqa: E402
 from sinoptik.engine import load_all  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
-YEAR = date.today().year
+
+
+def _year() -> int:
+    """This year, read when a test runs (never at import: a run across midnight UTC on 31 Dec would mix two years)."""
+    return date.today().year
 BREAST = "breast_invasive_res"
 
 
@@ -62,7 +66,7 @@ def _breast(**a):
 
 
 def _f(**kw):
-    base = {"start": date(YEAR, 1, 1), "end": date(YEAR, 12, 31)}
+    base = {"start": date(_year(), 1, 1), "end": date(_year(), 12, 31)}
     return R.Filters(**{**base, **kw})
 
 
@@ -86,15 +90,15 @@ def test_only_signed_cases_of_the_period_and_protocol(env, protocols):
     a = _case(db, protocols, BREAST, _breast(er="positive"), user=u["pat"])
     _case(db, protocols, BREAST, _breast(er="negative"), status="draft", user=u["pat"])
     old = _case(db, protocols, BREAST, _breast(er="negative"), user=u["pat"])
-    db.conn.execute("UPDATE cases SET finalized_at=? WHERE id=?", (f"{YEAR - 2}-05-03T10:00:00", old))
+    db.conn.execute("UPDATE cases SET finalized_at=? WHERE id=?", (f"{_year() - 2}-05-03T10:00:00", old))
     db.conn.commit()
     got = R.select(db.conn, protocols, _f(protocol=BREAST))
     assert [c["id"] for c in got] == [a]
     assert R.count(db.conn, protocols, _f(group="Dojka")) == 1
     assert R.count(db.conn, protocols, _f(group="Gastrointestinalni trakt")) == 0
-    assert R.count(db.conn, protocols, _f(protocol=BREAST, start=date(YEAR - 2, 1, 1))) == 2
+    assert R.count(db.conn, protocols, _f(protocol=BREAST, start=date(_year() - 2, 1, 1))) == 2
     # dates the wrong way round are swapped
-    assert R.count(db.conn, protocols, _f(protocol=BREAST, start=date(YEAR, 12, 31), end=date(YEAR - 3, 1, 1))) == 2
+    assert R.count(db.conn, protocols, _f(protocol=BREAST, start=date(_year(), 12, 31), end=date(_year() - 3, 1, 1))) == 2
 
 
 def test_marker_and_choice_item_filters(env, protocols):
@@ -135,7 +139,7 @@ def test_export_is_anonymous_one_row_per_case(env, protocols, tmp_path):
     codes = _col(data, R.CODE_HEAD)
     assert all(re.fullmatch(r"S-[A-Z2-9]{6}", c) for c in codes) and len(set(codes)) == 2
     assert codes == sorted(codes)                                     # the order tells nothing
-    assert _col(data, R.YEAR_HEAD) == [YEAR, YEAR]
+    assert _col(data, R.YEAR_HEAD) == [_year(), _year()]
     text = _all_text(sheets)
     for secret in ("7999/26", "7999-26", "8000/26", "BOL-99999", "BOL-88888", "7101/26", "Nalaz"):
         assert secret not in text, secret
