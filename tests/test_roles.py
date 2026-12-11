@@ -53,7 +53,8 @@ def test_levels_and_permissions(protocols, tmp_path):
     # – he sees every case anyway)
     assert all(admin.can(a) for a in PERMISSIONS
                if a not in ("reopen_own", "lab_propose", "gross_only", "gross_any_case", "see_unassigned",
-                            "imaging_reopen_own", "nm_reopen_own", "lirads_reopen_own", "orads_reopen_own"))
+                            "imaging_reopen_own", "nm_reopen_own", "lirads_reopen_own",
+                            "orads_reopen_own"))
     can = {a for a in PERMISSIONS if pat.can(a)}
     assert can == {"read", "edit", "finalize", "reopen_own", "delete", "export", "lab_order", "gross",
                    "see_unassigned", "print", "slide_assign", "scanner_work", "imaging_view",
