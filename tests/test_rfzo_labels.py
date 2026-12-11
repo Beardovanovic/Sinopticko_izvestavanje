@@ -17,7 +17,12 @@ from sinoptik import labels as LB  # noqa: E402
 from sinoptik import rfzo as R  # noqa: E402
 from sinoptik.engine import load_all  # noqa: E402
 
-TODAY = date.today().isoformat()
+
+@pytest.fixture
+def today():
+    """Today's date when the test runs (not when the file is imported: a run that crosses midnight UTC saved the rows
+    under the new day and looked them up under the old one – v0.136.0 main build, 11 Dec 2026)."""
+    return date.today().isoformat()
 
 
 @pytest.fixture(scope="module")
@@ -47,7 +52,8 @@ def qapp():
 
 
 def _codes(db, wp, number):
-    rows = [r for r in R.sheet(db.conn, wp, TODAY, TODAY) if r["case_number"] == number]
+    day = date.today().isoformat()                 # read when called, never at import (midnight UTC)
+    rows = [r for r in R.sheet(db.conn, wp, day, day) if r["case_number"] == number]
     return {c["code"]: c["count"] for c in rows[0]["codes"]} if rows else {}
 
 
@@ -55,7 +61,7 @@ def _slides(number, specs):
     return LB.slide_labels(number, [LB.SlideSpec(*s) for s in specs])
 
 
-def test_cassettes_and_slides(lab):
+def test_cassettes_and_slides(lab, today):
     db, u = lab
     S.new_case(db, u["pat"], number="800/26", patient="P800")
     S.add_antibodies(db, u["imu"])
@@ -69,9 +75,9 @@ def test_cassettes_and_slides(lab):
     assert _codes(db, "makroskopija", "800/26") == {"L025555": 3}
     assert _codes(db, "histolab", "800/26") == {"L026534": 3, "L029744": 1, "L029827": 1}
     assert db.conn.execute("SELECT host FROM label_prints WHERE kind=? LIMIT 1", (LB.CASSETTE,)).fetchone()[0] == "PC1"
-    rows = R.sheet(db.conn, "histolab", TODAY, TODAY)
+    rows = R.sheet(db.conn, "histolab", today, today)
     assert rows[0]["patient_id"] == "P800"
-    assert R.labels_since(db.conn) == TODAY
+    assert R.labels_since(db.conn) == today
     assert R.since_text(db.conn).startswith("Kalupi i pločice su potpuni od ")
     # the Administrator gives Giemsa its code
     keys = {r["key"]: r for r in R.event_rows(db.conn)}
@@ -81,11 +87,11 @@ def test_cassettes_and_slides(lab):
     assert _codes(db, "histolab", "800/26")["L029686"] == 1
 
 
-def test_range_number_finds_its_patient(lab):
+def test_range_number_finds_its_patient(lab, today):
     db, u = lab
     S.new_case(db, u["pat"], number="810-812/26", patient="P810")
     R.record_labels(db.conn, u["his"], LB.cassette_labels("811/26", ["1", "2"]))
-    rows = R.sheet(db.conn, "makroskopija", TODAY, TODAY)
+    rows = R.sheet(db.conn, "makroskopija", today, today)
     assert [(r["case_number"], r["patient_id"]) for r in rows] == [("811/26", "P810")]
 
 

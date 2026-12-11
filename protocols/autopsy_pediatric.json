@@ -1,0 +1,1746 @@
+{
+ "id": "autopsy_pediatric",
+ "title": "Obdukcija – pedijatrijska",
+ "report_title": "Obdukcioni nalaz – pedijatrijska",
+ "source": "BRPIS – šablon za pedijatrijsku obdukciju",
+ "version": "1.0.0",
+ "staging": "",
+ "summary": null,
+ "category": "Obdukcija",
+ "kind": "Obdukcija",
+ "notes": {},
+ "sections": [
+  {
+   "id": "identification",
+   "title": "Identifikacija i saglasnost",
+   "items": [
+    {
+     "id": "unique_identifiers_reviewed",
+     "label": "Provereni identifikatori",
+     "type": "multi",
+     "hint": "bez imena i prezimena",
+     "options": [
+      {
+       "id": "hospital_patient_id",
+       "label": "Hospitalni ID"
+      },
+      {
+       "id": "date_of_birth",
+       "label": "Datum rođenja"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "authorisation",
+     "label": "Osnov obdukcije",
+     "type": "choice",
+     "options": [
+      {
+       "id": "clinical",
+       "label": "Klinička obdukcija (saglasnost roditelja ili staratelja)"
+      },
+      {
+       "id": "ordered",
+       "label": "Po nalogu suda ili tužilaštva"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "examination_type",
+     "label": "Vrsta obdukcije",
+     "type": "choice",
+     "options": [
+      {
+       "id": "paediatric",
+       "label": "Pedijatrijska patološka"
+      },
+      {
+       "id": "joint",
+       "label": "Zajednička sa sudskim lekarom (sumnja na nasilje ili zanemarivanje)"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "extent_done",
+     "label": "Izvršeni obim pregleda",
+     "type": "choice",
+     "options": [
+      {
+       "id": "full",
+       "label": "Kompletna obdukcija"
+      },
+      {
+       "id": "limited",
+       "label": "Ograničena obdukcija (navesti)",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "tissue_retention",
+     "label": "Čuvanje tkiva i organa (prema saglasnosti)",
+     "type": "multi",
+     "options": [
+      {
+       "id": "blocks_slides",
+       "label": "Kalupi i pločice kao deo medicinske dokumentacije"
+      },
+      {
+       "id": "frozen",
+       "label": "Zamrznuto tkivo"
+      },
+      {
+       "id": "dna",
+       "label": "Uzorak za DNK"
+      },
+      {
+       "id": "organs",
+       "label": "Zadržan organ (navesti)",
+       "input": "text"
+      },
+      {
+       "id": "no_organs",
+       "label": "Organi nisu zadržani"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "input": "text"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "history",
+   "title": "Anamneza i okolnosti smrti",
+   "items": [
+    {
+     "id": "age_group",
+     "label": "Uzrasna grupa",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "neonate",
+       "label": "Novorođenče (prvih 28 dana)"
+      },
+      {
+       "id": "infant",
+       "label": "Odojče (do navršenih 12 meseci)"
+      },
+      {
+       "id": "child",
+       "label": "Dete (od 1 do 18 godina)"
+      }
+     ]
+    },
+    {
+     "id": "age",
+     "label": "Starost (dani, meseci ili godine)",
+     "type": "text"
+    },
+    {
+     "id": "death_type",
+     "label": "Smrt je bila",
+     "type": "choice",
+     "options": [
+      {
+       "id": "expected",
+       "label": "Očekivana (poznata bolest)"
+      },
+      {
+       "id": "sudden_unexpected",
+       "label": "Iznenadna i neočekivana"
+      },
+      {
+       "id": "unknown",
+       "label": "Nepoznato"
+      }
+     ]
+    },
+    {
+     "id": "death_place",
+     "label": "Mesto smrti ili pronalaska",
+     "type": "choice",
+     "options": [
+      {
+       "id": "home",
+       "label": "Kod kuće"
+      },
+      {
+       "id": "other_residence",
+       "label": "U drugom stanu ili kući"
+      },
+      {
+       "id": "childcare",
+       "label": "U vrtiću ili kod staratelja"
+      },
+      {
+       "id": "vehicle",
+       "label": "U vozilu"
+      },
+      {
+       "id": "public",
+       "label": "Na javnom mestu"
+      },
+      {
+       "id": "hospital",
+       "label": "U bolnici"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "death_datetime",
+     "label": "Datum i vreme smrti ili utvrđivanja smrti",
+     "type": "text"
+    },
+    {
+     "id": "circumstances",
+     "label": "Okolnosti (kada je dete poslednji put viđeno živo, ko ga je i kako pronašao)",
+     "type": "text"
+    },
+    {
+     "id": "sleep_surface",
+     "label": "Mesto spavanja",
+     "type": "choice",
+     "show_if": {
+      "item": "age_group",
+      "in": [
+       "neonate",
+       "infant"
+      ]
+     },
+     "options": [
+      {
+       "id": "cot",
+       "label": "Krevetac ili kolevka"
+      },
+      {
+       "id": "adult_bed",
+       "label": "Krevet odraslih"
+      },
+      {
+       "id": "sofa",
+       "label": "Kauč ili fotelja"
+      },
+      {
+       "id": "car_seat",
+       "label": "Auto-sedište ili kolica"
+      },
+      {
+       "id": "arms",
+       "label": "U naručju odrasle osobe"
+      },
+      {
+       "id": "unknown",
+       "label": "Nepoznato"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "position_placed",
+     "label": "Položaj u kome je dete ostavljeno",
+     "type": "choice",
+     "show_if": {
+      "item": "age_group",
+      "in": [
+       "neonate",
+       "infant"
+      ]
+     },
+     "options": [
+      {
+       "id": "supine",
+       "label": "Na leđima"
+      },
+      {
+       "id": "side",
+       "label": "Na boku"
+      },
+      {
+       "id": "prone",
+       "label": "Na stomaku"
+      },
+      {
+       "id": "unknown",
+       "label": "Nepoznato"
+      }
+     ]
+    },
+    {
+     "id": "position_found",
+     "label": "Položaj u kome je dete pronađeno",
+     "type": "choice",
+     "show_if": {
+      "item": "age_group",
+      "in": [
+       "neonate",
+       "infant"
+      ]
+     },
+     "options": [
+      {
+       "id": "supine",
+       "label": "Na leđima"
+      },
+      {
+       "id": "side",
+       "label": "Na boku"
+      },
+      {
+       "id": "prone",
+       "label": "Na stomaku"
+      },
+      {
+       "id": "unknown",
+       "label": "Nepoznato"
+      }
+     ]
+    },
+    {
+     "id": "co_sleeping",
+     "label": "Zajedničko spavanje",
+     "type": "choice",
+     "show_if": {
+      "item": "age_group",
+      "in": [
+       "neonate",
+       "infant"
+      ]
+     },
+     "options": [
+      {
+       "id": "no",
+       "label": "Ne"
+      },
+      {
+       "id": "yes",
+       "label": "Da (s kim; alkohol ili lekovi kod odraslih – navesti)",
+       "input": "text"
+      },
+      {
+       "id": "unknown",
+       "label": "Nepoznato"
+      }
+     ]
+    },
+    {
+     "id": "airway_covered",
+     "label": "Prekrivenost lica ili disajnih puteva",
+     "type": "choice",
+     "show_if": {
+      "item": "age_group",
+      "in": [
+       "neonate",
+       "infant"
+      ]
+     },
+     "options": [
+      {
+       "id": "no",
+       "label": "Ne"
+      },
+      {
+       "id": "yes",
+       "label": "Da (čime – opisati)",
+       "input": "text"
+      },
+      {
+       "id": "unknown",
+       "label": "Nepoznato"
+      }
+     ]
+    },
+    {
+     "id": "wedging",
+     "label": "Uklještenje (npr. između dušeka i zida)",
+     "type": "choice",
+     "show_if": {
+      "item": "age_group",
+      "in": [
+       "neonate",
+       "infant"
+      ]
+     },
+     "options": [
+      {
+       "id": "no",
+       "label": "Ne"
+      },
+      {
+       "id": "yes",
+       "label": "Da (opisati)",
+       "input": "text"
+      },
+      {
+       "id": "unknown",
+       "label": "Nepoznato"
+      }
+     ]
+    },
+    {
+     "id": "sleep_other",
+     "label": "Drugo o okruženju (temperatura prostorije, odeća, povijanje, duvanski dim)",
+     "type": "text",
+     "show_if": {
+      "item": "age_group",
+      "in": [
+       "neonate",
+       "infant"
+      ]
+     }
+    },
+    {
+     "id": "found_condition",
+     "label": "Stanje pri pronalasku (disanje, boja, sekret, mrtvačke pege, ukočenost)",
+     "type": "text"
+    },
+    {
+     "id": "resuscitation",
+     "label": "Reanimacija",
+     "type": "choice",
+     "options": [
+      {
+       "id": "none",
+       "label": "Nije rađena"
+      },
+      {
+       "id": "attempted",
+       "label": "Pokušana (ko, postupci, trajanje – navesti)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "birth_history",
+     "label": "Anamneza rođenja (gestacijska starost, porođajna masa, komplikacije)",
+     "type": "text"
+    },
+    {
+     "id": "medical_history",
+     "label": "Ranije bolesti, rast i razvoj, hospitalizacije",
+     "type": "text"
+    },
+    {
+     "id": "recent_illness",
+     "label": "Simptomi u poslednja 72 sata",
+     "type": "multi",
+     "options": [
+      {
+       "id": "none",
+       "label": "Bez simptoma"
+      },
+      {
+       "id": "fever",
+       "label": "Povišena temperatura"
+      },
+      {
+       "id": "vomiting",
+       "label": "Povraćanje"
+      },
+      {
+       "id": "diarrhoea",
+       "label": "Proliv"
+      },
+      {
+       "id": "breathing",
+       "label": "Otežano disanje"
+      },
+      {
+       "id": "lethargy",
+       "label": "Pospanost ili malaksalost"
+      },
+      {
+       "id": "poor_feeding",
+       "label": "Slabo uzimanje hrane"
+      },
+      {
+       "id": "seizures",
+       "label": "Konvulzije"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "medications",
+     "label": "Lekovi (uključujući kućne preparate)",
+     "type": "text"
+    },
+    {
+     "id": "immunisation",
+     "label": "Vakcinacija",
+     "type": "choice",
+     "options": [
+      {
+       "id": "up_to_date",
+       "label": "Po kalendaru"
+      },
+      {
+       "id": "incomplete",
+       "label": "Nepotpuna"
+      },
+      {
+       "id": "unknown",
+       "label": "Nepoznato"
+      }
+     ]
+    },
+    {
+     "id": "recent_vaccine",
+     "label": "Vakcina u poslednja 72 sata",
+     "type": "choice",
+     "options": [
+      {
+       "id": "no",
+       "label": "Ne"
+      },
+      {
+       "id": "yes",
+       "label": "Da (navesti)",
+       "input": "text"
+      },
+      {
+       "id": "unknown",
+       "label": "Nepoznato"
+      }
+     ]
+    },
+    {
+     "id": "feeding",
+     "label": "Ishrana i poslednji obrok",
+     "type": "text"
+    },
+    {
+     "id": "family_history",
+     "label": "Porodična anamneza (iznenadne smrti dece ili mladih, nasledne i srčane bolesti, srodstvo roditelja)",
+     "type": "text"
+    },
+    {
+     "id": "social_history",
+     "label": "Socijalne okolnosti i zabrinutost za bezbednost deteta (ako su poznate)",
+     "type": "text"
+    },
+    {
+     "id": "retinal_exam",
+     "label": "Pregled očnog dna pre obdukcije",
+     "type": "choice",
+     "options": [
+      {
+       "id": "not_done",
+       "label": "Nije urađen"
+      },
+      {
+       "id": "no_haemorrhage",
+       "label": "Urađen, bez krvarenja"
+      },
+      {
+       "id": "haemorrhage",
+       "label": "Urađen, krvarenja u mrežnjači (navesti stranu)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "clinical_question",
+     "label": "Klinička sumnja na uzrok smrti i pitanja za patologa",
+     "type": "text"
+    }
+   ]
+  },
+  {
+   "id": "imaging",
+   "title": "Fotografisanje i snimanje",
+   "items": [
+    {
+     "id": "photographs",
+     "label": "Fotografisanje",
+     "type": "choice",
+     "options": [
+      {
+       "id": "done",
+       "label": "Urađeno"
+      },
+      {
+       "id": "not_done",
+       "label": "Nije urađeno"
+      }
+     ]
+    },
+    {
+     "id": "skeletal_survey",
+     "label": "Snimanje celog skeleta",
+     "type": "choice",
+     "hint": "preporučuje se kod iznenadne smrti deteta mlađeg od 2 godine",
+     "options": [
+      {
+       "id": "not_done",
+       "label": "Nije urađeno"
+      },
+      {
+       "id": "no_fracture",
+       "label": "Urađeno, bez preloma"
+      },
+      {
+       "id": "fracture",
+       "label": "Urađeno, prelom(i) (opisati)",
+       "input": "text"
+      },
+      {
+       "id": "other_finding",
+       "label": "Urađeno, drugi nalaz (opisati)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "pm_imaging",
+     "label": "Postmortalni CT ili MR",
+     "type": "choice",
+     "options": [
+      {
+       "id": "not_done",
+       "label": "Nije urađeno"
+      },
+      {
+       "id": "done",
+       "label": "Urađeno (navesti vrstu i nalaz)",
+       "input": "text"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "external",
+   "title": "Spoljašnji pregled",
+   "items": [
+    {
+     "id": "body_weight",
+     "label": "Telesna masa",
+     "type": "number",
+     "unit": "kg"
+    },
+    {
+     "id": "body_length",
+     "label": "Telesna dužina ili visina",
+     "type": "number",
+     "unit": "cm"
+    },
+    {
+     "id": "head_circumference",
+     "label": "Obim glave",
+     "type": "number",
+     "unit": "cm"
+    },
+    {
+     "id": "growth_note",
+     "label": "Percentili i procena rasta",
+     "type": "text",
+     "hint": "procena patologa prema tablicama koje odeljenje koristi; program ništa ne računa"
+    },
+    {
+     "id": "nutrition",
+     "label": "Uhranjenost",
+     "type": "choice",
+     "options": [
+      {
+       "id": "good",
+       "label": "Dobra"
+      },
+      {
+       "id": "adequate",
+       "label": "Zadovoljavajuća"
+      },
+      {
+       "id": "poor",
+       "label": "Loša (opisati)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "hygiene",
+     "label": "Higijena i nega",
+     "type": "choice",
+     "options": [
+      {
+       "id": "good",
+       "label": "Dobra"
+      },
+      {
+       "id": "adequate",
+       "label": "Zadovoljavajuća"
+      },
+      {
+       "id": "poor",
+       "label": "Loša (opisati)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "dysmorphic",
+     "label": "Dismorfične crte",
+     "type": "choice",
+     "options": [
+      {
+       "id": "none",
+       "label": "Nisu prisutne"
+      },
+      {
+       "id": "present",
+       "label": "Prisutne (opisati po regijama)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "livor_rigor",
+     "label": "Mrtvačke pege i mrtvačka ukočenost (raspored, fiksiranost)",
+     "type": "text"
+    },
+    {
+     "id": "face_orifices",
+     "label": "Lice i telesni otvori",
+     "type": "multi",
+     "options": [
+      {
+       "id": "unremarkable",
+       "label": "Bez osobenosti"
+      },
+      {
+       "id": "secretions",
+       "label": "Sekret ili pena u nosu i ustima (opisati)",
+       "input": "text"
+      },
+      {
+       "id": "blood",
+       "label": "Krv u nosu ili ustima"
+      },
+      {
+       "id": "petechiae",
+       "label": "Petehije lica, konjunktiva ili sluznice usta"
+      },
+      {
+       "id": "frenulum",
+       "label": "Povreda frenuluma"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "injuries",
+     "label": "Povrede",
+     "type": "choice",
+     "options": [
+      {
+       "id": "absent",
+       "label": "Nije nađeno"
+      },
+      {
+       "id": "present",
+       "label": "Prisutne (vrsta, mesto, veličina, procena starosti – opisati)",
+       "input": "text"
+      },
+      {
+       "id": "not_assessable",
+       "label": "Nije moguće proceniti"
+      }
+     ]
+    },
+    {
+     "id": "intervention_marks",
+     "label": "Tragovi medicinskih intervencija i reanimacije",
+     "type": "text"
+    }
+   ]
+  },
+  {
+   "id": "internal",
+   "title": "Unutrašnji pregled po organskim sistemima",
+   "items": [
+    {
+     "id": "int_subcutaneous",
+     "label": "Slojevita disekcija potkožja",
+     "type": "choice",
+     "hint": "kod sumnje na povredu",
+     "options": [
+      {
+       "id": "not_done",
+       "label": "Nije rađena"
+      },
+      {
+       "id": "no_injury",
+       "label": "Bez povreda"
+      },
+      {
+       "id": "injury",
+       "label": "Nađene povrede (opisati)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "int_neck",
+     "label": "Vrat i disajni putevi (epiglotis, larinks, strano telo)",
+     "type": "choice",
+     "options": [
+      {
+       "id": "not_examined",
+       "label": "Nije pregledano (prema saglasnosti ili zbog autolize)"
+      },
+      {
+       "id": "unremarkable",
+       "label": "Bez osobenosti",
+       "define": "uobičajene građe, bez makroskopski vidljivih promena"
+      },
+      {
+       "id": "abnormal",
+       "label": "Promena (opisati)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "int_cavities",
+     "label": "Telesne duplje (izlivi, krvarenje)",
+     "type": "choice",
+     "options": [
+      {
+       "id": "not_examined",
+       "label": "Nije pregledano (prema saglasnosti ili zbog autolize)"
+      },
+      {
+       "id": "unremarkable",
+       "label": "Bez osobenosti",
+       "define": "uobičajene građe, bez makroskopski vidljivih promena"
+      },
+      {
+       "id": "abnormal",
+       "label": "Promena (opisati)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "int_heart",
+     "label": "Srce i veliki krvni sudovi",
+     "type": "choice",
+     "options": [
+      {
+       "id": "not_examined",
+       "label": "Nije pregledano (prema saglasnosti ili zbog autolize)"
+      },
+      {
+       "id": "unremarkable",
+       "label": "Bez osobenosti",
+       "define": "uobičajene građe, bez makroskopski vidljivih promena"
+      },
+      {
+       "id": "abnormal",
+       "label": "Promena (opisati)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "int_lungs",
+     "label": "Traheja, bronhi i pluća",
+     "type": "choice",
+     "options": [
+      {
+       "id": "not_examined",
+       "label": "Nije pregledano (prema saglasnosti ili zbog autolize)"
+      },
+      {
+       "id": "unremarkable",
+       "label": "Bez osobenosti",
+       "define": "uobičajene građe, bez makroskopski vidljivih promena"
+      },
+      {
+       "id": "abnormal",
+       "label": "Promena (opisati)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "int_thymus",
+     "label": "Timus",
+     "type": "choice",
+     "options": [
+      {
+       "id": "not_examined",
+       "label": "Nije pregledano (prema saglasnosti ili zbog autolize)"
+      },
+      {
+       "id": "unremarkable",
+       "label": "Bez osobenosti",
+       "define": "uobičajene građe, bez makroskopski vidljivih promena"
+      },
+      {
+       "id": "abnormal",
+       "label": "Promena (opisati)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "int_gi",
+     "label": "Jednjak, želudac i creva",
+     "type": "choice",
+     "options": [
+      {
+       "id": "not_examined",
+       "label": "Nije pregledano (prema saglasnosti ili zbog autolize)"
+      },
+      {
+       "id": "unremarkable",
+       "label": "Bez osobenosti",
+       "define": "uobičajene građe, bez makroskopski vidljivih promena"
+      },
+      {
+       "id": "abnormal",
+       "label": "Promena (opisati)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "int_liver",
+     "label": "Jetra i žučni putevi",
+     "type": "choice",
+     "options": [
+      {
+       "id": "not_examined",
+       "label": "Nije pregledano (prema saglasnosti ili zbog autolize)"
+      },
+      {
+       "id": "unremarkable",
+       "label": "Bez osobenosti",
+       "define": "uobičajene građe, bez makroskopski vidljivih promena"
+      },
+      {
+       "id": "abnormal",
+       "label": "Promena (opisati)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "int_pancreas",
+     "label": "Pankreas",
+     "type": "choice",
+     "options": [
+      {
+       "id": "not_examined",
+       "label": "Nije pregledano (prema saglasnosti ili zbog autolize)"
+      },
+      {
+       "id": "unremarkable",
+       "label": "Bez osobenosti",
+       "define": "uobičajene građe, bez makroskopski vidljivih promena"
+      },
+      {
+       "id": "abnormal",
+       "label": "Promena (opisati)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "int_spleen_nodes",
+     "label": "Slezina i limfni čvorovi",
+     "type": "choice",
+     "options": [
+      {
+       "id": "not_examined",
+       "label": "Nije pregledano (prema saglasnosti ili zbog autolize)"
+      },
+      {
+       "id": "unremarkable",
+       "label": "Bez osobenosti",
+       "define": "uobičajene građe, bez makroskopski vidljivih promena"
+      },
+      {
+       "id": "abnormal",
+       "label": "Promena (opisati)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "int_urinary",
+     "label": "Bubrezi, ureteri i mokraćna bešika",
+     "type": "choice",
+     "options": [
+      {
+       "id": "not_examined",
+       "label": "Nije pregledano (prema saglasnosti ili zbog autolize)"
+      },
+      {
+       "id": "unremarkable",
+       "label": "Bez osobenosti",
+       "define": "uobičajene građe, bez makroskopski vidljivih promena"
+      },
+      {
+       "id": "abnormal",
+       "label": "Promena (opisati)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "int_genital",
+     "label": "Genitalni organi",
+     "type": "choice",
+     "options": [
+      {
+       "id": "not_examined",
+       "label": "Nije pregledano (prema saglasnosti ili zbog autolize)"
+      },
+      {
+       "id": "unremarkable",
+       "label": "Bez osobenosti",
+       "define": "uobičajene građe, bez makroskopski vidljivih promena"
+      },
+      {
+       "id": "abnormal",
+       "label": "Promena (opisati)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "int_endocrine",
+     "label": "Štitasta i nadbubrežne žlezde",
+     "type": "choice",
+     "options": [
+      {
+       "id": "not_examined",
+       "label": "Nije pregledano (prema saglasnosti ili zbog autolize)"
+      },
+      {
+       "id": "unremarkable",
+       "label": "Bez osobenosti",
+       "define": "uobičajene građe, bez makroskopski vidljivih promena"
+      },
+      {
+       "id": "abnormal",
+       "label": "Promena (opisati)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "int_musculoskeletal",
+     "label": "Kosti i mišići (rebra, uključujući zadnje delove, kostohondralni spoj)",
+     "type": "choice",
+     "options": [
+      {
+       "id": "not_examined",
+       "label": "Nije pregledano (prema saglasnosti ili zbog autolize)"
+      },
+      {
+       "id": "unremarkable",
+       "label": "Bez osobenosti",
+       "define": "uobičajene građe, bez makroskopski vidljivih promena"
+      },
+      {
+       "id": "abnormal",
+       "label": "Promena (opisati)",
+       "input": "text"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "organ_weights",
+   "title": "Mase organa",
+   "items": [
+    {
+     "id": "heart_weight",
+     "label": "Masa srca",
+     "type": "number",
+     "unit": "g"
+    },
+    {
+     "id": "right_lung_weight",
+     "label": "Masa desnog plućnog krila",
+     "type": "number",
+     "unit": "g"
+    },
+    {
+     "id": "left_lung_weight",
+     "label": "Masa levog plućnog krila",
+     "type": "number",
+     "unit": "g"
+    },
+    {
+     "id": "liver_weight",
+     "label": "Masa jetre",
+     "type": "number",
+     "unit": "g"
+    },
+    {
+     "id": "spleen_weight",
+     "label": "Masa slezine",
+     "type": "number",
+     "unit": "g"
+    },
+    {
+     "id": "right_kidney_weight",
+     "label": "Masa desnog bubrega",
+     "type": "number",
+     "unit": "g"
+    },
+    {
+     "id": "left_kidney_weight",
+     "label": "Masa levog bubrega",
+     "type": "number",
+     "unit": "g"
+    },
+    {
+     "id": "thymus_weight",
+     "label": "Masa timusa",
+     "type": "number",
+     "unit": "g"
+    },
+    {
+     "id": "adrenals_weight",
+     "label": "Masa nadbubrežnih žlezda (obe)",
+     "type": "number",
+     "unit": "g"
+    },
+    {
+     "id": "pancreas_weight",
+     "label": "Masa pankreasa",
+     "type": "number",
+     "unit": "g"
+    },
+    {
+     "id": "thyroid_weight",
+     "label": "Masa štitaste žlezde",
+     "type": "number",
+     "unit": "g"
+    },
+    {
+     "id": "weights_note",
+     "label": "Poređenje sa tablicama",
+     "type": "text",
+     "hint": "procena patologa prema tablicama koje odeljenje koristi; program ništa ne računa"
+    }
+   ]
+  },
+  {
+   "id": "cns",
+   "title": "Centralni nervni sistem i oči",
+   "items": [
+    {
+     "id": "scalp_skull",
+     "label": "Poglavina i kosti lobanje (krvni podliv, prelom)",
+     "type": "choice",
+     "options": [
+      {
+       "id": "absent",
+       "label": "Nije nađeno"
+      },
+      {
+       "id": "present",
+       "label": "Nalaz (opisati)",
+       "input": "text"
+      },
+      {
+       "id": "not_assessable",
+       "label": "Nije moguće proceniti"
+      }
+     ]
+    },
+    {
+     "id": "dura",
+     "label": "Tvrda moždanica i venski sinusi",
+     "type": "choice",
+     "options": [
+      {
+       "id": "unremarkable",
+       "label": "Bez osobenosti",
+       "define": "uobičajene građe, bez makroskopski vidljivih promena"
+      },
+      {
+       "id": "subdural",
+       "label": "Subduralno krvarenje (opisati)",
+       "input": "text"
+      },
+      {
+       "id": "epidural",
+       "label": "Epiduralno krvarenje (opisati)",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "brain_weight",
+     "label": "Masa mozga",
+     "type": "number",
+     "unit": "g"
+    },
+    {
+     "id": "brain_weight_state",
+     "label": "Masa mozga izmerena",
+     "type": "choice",
+     "options": [
+      {
+       "id": "fresh",
+       "label": "Na svežem mozgu"
+      },
+      {
+       "id": "fixed",
+       "label": "Posle fiksacije"
+      }
+     ]
+    },
+    {
+     "id": "brain_fixation",
+     "label": "Fiksacija mozga pre pregleda",
+     "type": "choice",
+     "options": [
+      {
+       "id": "no",
+       "label": "Ne"
+      },
+      {
+       "id": "yes",
+       "label": "Da (navesti trajanje)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "cns_brain",
+     "label": "Mozak (edem, hernijacija, krvarenje, malformacije)",
+     "type": "choice",
+     "options": [
+      {
+       "id": "not_examined",
+       "label": "Nije pregledano (prema saglasnosti ili zbog autolize)"
+      },
+      {
+       "id": "unremarkable",
+       "label": "Bez osobenosti",
+       "define": "uobičajene građe, bez makroskopski vidljivih promena"
+      },
+      {
+       "id": "abnormal",
+       "label": "Promena (opisati)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "cns_spinal_cord",
+     "label": "Kičmena moždina",
+     "type": "choice",
+     "options": [
+      {
+       "id": "not_examined",
+       "label": "Nije pregledano (prema saglasnosti ili zbog autolize)"
+      },
+      {
+       "id": "unremarkable",
+       "label": "Bez osobenosti",
+       "define": "uobičajene građe, bez makroskopski vidljivih promena"
+      },
+      {
+       "id": "abnormal",
+       "label": "Promena (opisati)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "eyes",
+     "label": "Oči",
+     "type": "choice",
+     "options": [
+      {
+       "id": "not_examined",
+       "label": "Nisu pregledane"
+      },
+      {
+       "id": "no_haemorrhage",
+       "label": "Bez krvarenja"
+      },
+      {
+       "id": "haemorrhage",
+       "label": "Krvarenje u mrežnjači ili omotaču očnog živca (opisati)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "specialist_review",
+     "label": "Upućeno na neuropatološki ili oftalmopatološki pregled",
+     "type": "choice",
+     "options": [
+      {
+       "id": "no",
+       "label": "Ne"
+      },
+      {
+       "id": "yes",
+       "label": "Da (navesti)",
+       "input": "text"
+      },
+      {
+       "id": "unknown",
+       "label": "Nepoznato"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ancillary",
+   "title": "Dodatna ispitivanja",
+   "items": [
+    {
+     "id": "anc_toxicology",
+     "label": "Toksikološka ispitivanja (krv, urin, staklasto telo, sadržaj želuca)",
+     "type": "choice",
+     "hint": "uzorci i rezultati; tumačenje upisuje patolog",
+     "options": [
+      {
+       "id": "not_done",
+       "label": "Nije rađeno"
+      },
+      {
+       "id": "pending",
+       "label": "Uzorak uzet, rezultat se čeka (navesti uzorak)",
+       "input": "text"
+      },
+      {
+       "id": "result",
+       "label": "Urađeno, rezultat (navesti)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "anc_microbiology",
+     "label": "Bakteriološka ispitivanja (hemokultura, likvor, brisevi, tkivo)",
+     "type": "choice",
+     "options": [
+      {
+       "id": "not_done",
+       "label": "Nije rađeno"
+      },
+      {
+       "id": "pending",
+       "label": "Uzorak uzet, rezultat se čeka (navesti uzorak)",
+       "input": "text"
+      },
+      {
+       "id": "result",
+       "label": "Urađeno, rezultat (navesti)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "anc_virology",
+     "label": "Virusološka ispitivanja (bris nazofarinksa, pluća, creva)",
+     "type": "choice",
+     "options": [
+      {
+       "id": "not_done",
+       "label": "Nije rađeno"
+      },
+      {
+       "id": "pending",
+       "label": "Uzorak uzet, rezultat se čeka (navesti uzorak)",
+       "input": "text"
+      },
+      {
+       "id": "result",
+       "label": "Urađeno, rezultat (navesti)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "anc_metabolic",
+     "label": "Metabolička ispitivanja (suva kap krvi, urin, fibroblasti kože, zamrznuti preseci na mast)",
+     "type": "choice",
+     "options": [
+      {
+       "id": "not_done",
+       "label": "Nije rađeno"
+      },
+      {
+       "id": "pending",
+       "label": "Uzorak uzet, rezultat se čeka (navesti uzorak)",
+       "input": "text"
+      },
+      {
+       "id": "result",
+       "label": "Urađeno, rezultat (navesti)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "anc_genetics",
+     "label": "Genetska ispitivanja (uključujući srčane aritmije i kardiomiopatije kad je indikovano)",
+     "type": "choice",
+     "options": [
+      {
+       "id": "not_done",
+       "label": "Nije rađeno"
+      },
+      {
+       "id": "pending",
+       "label": "Uzorak uzet, rezultat se čeka (navesti uzorak)",
+       "input": "text"
+      },
+      {
+       "id": "result",
+       "label": "Urađeno, rezultat (navesti)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "anc_vitreous",
+     "label": "Biohemija staklastog tela",
+     "type": "choice",
+     "options": [
+      {
+       "id": "not_done",
+       "label": "Nije rađeno"
+      },
+      {
+       "id": "pending",
+       "label": "Uzorak uzet, rezultat se čeka (navesti uzorak)",
+       "input": "text"
+      },
+      {
+       "id": "result",
+       "label": "Urađeno, rezultat (navesti)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "anc_other",
+     "label": "Druga ispitivanja",
+     "type": "text"
+    }
+   ]
+  },
+  {
+   "id": "histology",
+   "title": "Patohistološki nalaz",
+   "items": [
+    {
+     "id": "histology_blocks",
+     "label": "Spisak kalupa (oznaka i tkivo)",
+     "type": "text"
+    },
+    {
+     "id": "histology_summary",
+     "label": "Sažetak patohistološkog nalaza po organima",
+     "type": "text"
+    }
+   ]
+  },
+  {
+   "id": "summary",
+   "title": "Zaključak i uzrok smrti",
+   "items": [
+    {
+     "id": "main_findings",
+     "label": "Glavni nalazi",
+     "type": "text"
+    },
+    {
+     "id": "suspicious",
+     "label": "Okolnosti sumnjive na nasilje ili zanemarivanje",
+     "type": "choice",
+     "options": [
+      {
+       "id": "no",
+       "label": "Ne"
+      },
+      {
+       "id": "yes",
+       "label": "Da (navesti)",
+       "input": "text"
+      },
+      {
+       "id": "uncertain",
+       "label": "Nije moguće isključiti"
+      }
+     ]
+    },
+    {
+     "id": "risk_factors",
+     "label": "Faktori rizika za iznenadnu smrt odojčeta (prema anamnezi)",
+     "type": "multi",
+     "show_if": {
+      "item": "age_group",
+      "in": [
+       "neonate",
+       "infant"
+      ]
+     },
+     "options": [
+      {
+       "id": "none",
+       "label": "Nisu poznati"
+      },
+      {
+       "id": "prone",
+       "label": "Spavanje na stomaku ili boku"
+      },
+      {
+       "id": "co_sleeping",
+       "label": "Zajedničko spavanje"
+      },
+      {
+       "id": "soft_bedding",
+       "label": "Meka posteljina ili predmeti oko lica"
+      },
+      {
+       "id": "smoke",
+       "label": "Izloženost duvanskom dimu"
+      },
+      {
+       "id": "prematurity",
+       "label": "Prevremeno rođenje ili mala porođajna masa"
+      },
+      {
+       "id": "overheating",
+       "label": "Pregrevanje"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "explained",
+     "label": "Nalazi objašnjavaju smrt",
+     "type": "choice",
+     "options": [
+      {
+       "id": "fully",
+       "label": "Potpuno"
+      },
+      {
+       "id": "partially",
+       "label": "Delimično"
+      },
+      {
+       "id": "no",
+       "label": "Ne"
+      }
+     ]
+    },
+    {
+     "id": "clinicopathological",
+     "label": "Kliničko-patološka korelacija",
+     "type": "text"
+    },
+    {
+     "id": "cod_category",
+     "label": "Kategorija uzroka smrti",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "explained",
+       "label": "Objašnjena smrt (uzrok naveden ispod)"
+      },
+      {
+       "id": "sids",
+       "label": "Sindrom iznenadne smrti odojčeta (SIDS)"
+      },
+      {
+       "id": "sudi",
+       "label": "Iznenadna neočekivana smrt odojčeta, neobjašnjena (SUDI)"
+      },
+      {
+       "id": "suend",
+       "label": "Iznenadna neočekivana smrt novorođenčeta u prvoj nedelji (SUEND)"
+      },
+      {
+       "id": "sudc",
+       "label": "Iznenadna neobjašnjena smrt deteta od 1 do 18 godina (SUDC)"
+      },
+      {
+       "id": "sudep",
+       "label": "Iznenadna neočekivana smrt kod epilepsije (SUDEP)"
+      },
+      {
+       "id": "unascertained",
+       "label": "Uzrok smrti nije utvrđen"
+      },
+      {
+       "id": "pending",
+       "label": "Neodređeno – čeka se završetak ispitivanja (preliminarni nalaz)"
+      }
+     ]
+    },
+    {
+     "id": "san_diego",
+     "label": "Kategorija SIDS (San Diego definicija)",
+     "type": "choice",
+     "hint": "neobavezno",
+     "show_if": {
+      "item": "cod_category",
+      "in": [
+       "sids"
+      ]
+     },
+     "options": [
+      {
+       "id": "ia",
+       "label": "IA"
+      },
+      {
+       "id": "ib",
+       "label": "IB"
+      },
+      {
+       "id": "ii",
+       "label": "II"
+      },
+      {
+       "id": "unclassified",
+       "label": "Neklasifikovana iznenadna smrt odojčeta"
+      }
+     ]
+    },
+    {
+     "id": "manner",
+     "label": "Vrsta smrti",
+     "type": "choice",
+     "options": [
+      {
+       "id": "natural",
+       "label": "Prirodna"
+      },
+      {
+       "id": "non_natural",
+       "label": "Nasilna"
+      },
+      {
+       "id": "undetermined",
+       "label": "Nije moguće odrediti"
+      }
+     ]
+    },
+    {
+     "id": "cod_1a",
+     "label": "Uzrok smrti Ia (neposredni uzrok)",
+     "type": "text",
+     "required": true,
+     "hint": "ako uzrok nije utvrđen, upisati: nije utvrđen"
+    },
+    {
+     "id": "cod_1b",
+     "label": "Uzrok smrti Ib (prethodni uzrok)",
+     "type": "text"
+    },
+    {
+     "id": "cod_1c",
+     "label": "Uzrok smrti Ic (osnovni uzrok)",
+     "type": "text"
+    },
+    {
+     "id": "cod_2",
+     "label": "Uzrok smrti II (druga značajna stanja)",
+     "type": "text"
+    },
+    {
+     "id": "family_implications",
+     "label": "Značaj za porodicu (genetsko savetovanje, pregled članova porodice)",
+     "type": "choice",
+     "options": [
+      {
+       "id": "no",
+       "label": "Ne"
+      },
+      {
+       "id": "yes",
+       "label": "Da (navesti)",
+       "input": "text"
+      },
+      {
+       "id": "unknown",
+       "label": "Nepoznato"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "comments",
+   "title": "Komentari",
+   "items": [
+    {
+     "id": "comments",
+     "label": "Komentar",
+     "type": "text"
+    }
+   ]
+  }
+ ]
+}

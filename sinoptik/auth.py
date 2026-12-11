@@ -161,6 +161,8 @@ PERMISSIONS = {
     # v0.143.0: the order to pathology from an O-RADS report (biopsy or fluid) – who writes the report
     "orads_order": {"admin", "radiologist", "gynecologist"},
     "orads_pathology_view": {"admin", "radiologist", "gynecologist"},   # the signed report of their own orders
+    "logbook": {"admin", "pathologist", "resident"},      # „Dnevnik specijalizanta” (logbook.py): a resident their own
+    "logbook_all": {"admin", "pathologist"},              # ... any resident's logbook
 }
 PRINT_REFUSED = "Lekar na specijalizaciji ne štampa. Štampa patolog (ili tehničar, administrator)."
 # What each level sees (v0.45): an option of the windows -> the permissions of which any one lets the user use it.
@@ -262,6 +264,7 @@ UI_OPTIONS = {
     "orads_print": ("orads_print",),          # its „Štampa ▾”
     "orads_order": ("orads_order",),          # „Uputnica za patologiju…” on a lesion card and for the ascites
     "orads_pathology": ("orads_pathology_view",),   # „Patologija” tab of the O-RADS window (signed report, read only)
+    "logbook": ("logbook",),                  # user menu → „Dnevnik specijalizanta…” (logbook.py)
 }
 
 

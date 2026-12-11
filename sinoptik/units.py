@@ -7,7 +7,8 @@ before v0.57. CaseDB.upgrade (schema 16) uses that list to multiply the stored a
 exactly once, so an old case opens and prints in mm with the same real size.
 
 Kept in cm on purpose (coordinator, 29 Nov): whole-body measurements of the adult autopsy – body length, calf
-circumference and the thickness of the abdominal panniculus (KEEP_CM). Volumes (cm³) in the CAP notes are kept too.
+circumference and the thickness of the abdominal panniculus (KEEP_CM), and the whole-body lengths and circumferences
+of the perinatal and paediatric autopsy templates (foot length and the placenta stay in mm). Volumes (cm³) in the CAP notes are kept too.
 
 No Qt in this module.
 """
@@ -24,7 +25,12 @@ MIGRATION_KEY = "cm_to_mm_v16"          # settings row written by the schema 16 
 # (protocol id, item id) of whole-body measurements that stay in cm
 KEEP_CM = {("autopsy_adult", "body_length_in_centimeters"),
            ("autopsy_adult", "mid_calf_circumference"),
-           ("autopsy_adult", "greatest_abdominal_panniculus_thickness")}
+           ("autopsy_adult", "greatest_abdominal_panniculus_thickness"),
+           # own perinatal and paediatric autopsy templates: whole-body lengths and circumferences
+           ("autopsy_perinatal", "crown_heel_length"), ("autopsy_perinatal", "crown_rump_length"),
+           ("autopsy_perinatal", "head_circumference"), ("autopsy_perinatal", "chest_circumference"),
+           ("autopsy_perinatal", "abdominal_circumference"),
+           ("autopsy_pediatric", "body_length"), ("autopsy_pediatric", "head_circumference")}
 
 _NUM = r"\d+(?:[.,]\d+)?"
 _JOIN = r"(?:\s*[–—-]\s*|\s+do\s+|\s+to\s+|\s*[x×X*]\s*|\s*/\s*)(?:[<>≤≥]\s*)?"   # 2–5, 2 do ≤ 5, 3 x 2, 3 / 5
