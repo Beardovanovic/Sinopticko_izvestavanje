@@ -82,7 +82,23 @@ _LABELS = {      # the order tables of the centres are labelled in order_sources
     "emb": "provera organa", "archive_places": "arhiva kalupa i pločica", "archive_items": "arhiva kalupa i pločica",
     "archive_loans": "arhiva kalupa i pločica", "archive_loan_items": "arhiva kalupa i pločica",
     "archive_log": "arhiva kalupa i pločica", "konz_boards": "konzilijumi", "konz_entries": "konzilijumi",
-    "second_looks": "druga mišljenja", "second_look_rules": "druga mišljenja", "second_look_passes": "druga mišljenja"}
+    "second_looks": "druga mišljenja", "second_look_rules": "druga mišljenja", "second_look_passes": "druga mišljenja",
+    "teach_entries": "nastavna zbirka", "teach_items": "nastavna zbirka",
+    "track_stations": "praćenje uzoraka", "track_scans": "praćenje uzoraka", "track_log": "praćenje uzoraka"}
+
+
+
+def labels() -> dict[str, str]:
+    """{table: the words of the import report}: the tables above and those of every order source (order_sources)."""
+    from . import order_sources
+    return {**_LABELS, **order_sources.table_labels()}
+
+
+def __getattr__(name):
+    """LABELS: labels() at the time of use, so a source registered later is in it too."""
+    if name == "LABELS":
+        return labels()
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 
 
