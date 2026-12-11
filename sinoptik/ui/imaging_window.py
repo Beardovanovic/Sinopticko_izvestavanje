@@ -593,7 +593,6 @@ class ImagingWindow(QMainWindow):
         self.a_print = tb.addWidget(pbtn)
         self.a_copy = act("Kopiraj izveštaj", self.copy_report, "Ctrl+Shift+C")
         # LI-RADS CT/MR jetre (plan step 4, 10 Dec 2026): its own window, radiologist and Administrator only
-        from ..auth import ui_visible
         tb.addSeparator()
         self.a_lirads = act("LI-RADS…", self.open_lirads,
                             tip="LI-RADS izveštaj CT ili MR pregleda jetre (LI-RADS CT/MR v2018) u posebnom prozoru")
