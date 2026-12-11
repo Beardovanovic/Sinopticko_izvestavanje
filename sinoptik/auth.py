@@ -48,10 +48,12 @@ AUTO_LOCK_MINUTES = 15
 
 ROLES = {"admin": "Administrator", "pathologist": "Patolog", "resident": "Lekar na specijalizaciji",
          "technician": "Laboratorijski tehničar", "radiologist": "Radiolog",
-         "nuclear": "Lekar nuklearne medicine"}                  # NM-2: Nuklearna medicina (thyroid.py)
+         "nuclear": "Lekar nuklearne medicine",                  # NM-2: Nuklearna medicina (thyroid.py)
+         "gynecologist": "Ginekolog"}                            # O-RADS ultrazvuk (orads.py, 10 Dec 2026)
 LAB_ROLE = "technician"       # this level opens the laboratory environment instead of the reporting one
 RAD_ROLE = "radiologist"      # this level opens the imaging window (Centar za imidžing dijagnostiku) only
 NM_ROLE = "nuclear"           # this level opens the Nuklearna medicina window (thyroid ultrasound) only
+GYN_ROLE = "gynecologist"     # this level opens the O-RADS ultrasound window only (orads.py)
 USER_LABS = {"imuno": "Imunolab", "histo": "Histolab", "both": "Imunolab i Histolab",
              "cyto": "Citologija"}           # cyto: the cytology bench (3 Dec 2026, cyto_bench.py)
 # Levels that are no longer offered (v0.33). An account that still has one can sign in, sees no cases and
@@ -136,6 +138,13 @@ PERMISSIONS = {
     "second_look": {"admin", "pathologist"},   # „Drugo mišljenje” (second_look.py): asks, is asked, answers
     # „Izvoz za istraživanje…” (research.py): the Administrator always, a pathologist only when the Administrator named him
     "research_export": {"admin", "pathologist"},
+    # O-RADS ultrazvuk (orads.py; Bojan, 10 Dec 2026: radiologists and gynaecologists write it, "Specialists only,
+    # no residents": residents have no access at all)
+    "orads_report": {"admin", "radiologist", "gynecologist"},
+    "orads_sign": {"admin", "radiologist", "gynecologist"},
+    "orads_reopen": {"admin"},                 # changes a signed O-RADS report at any time
+    "orads_reopen_own": {"radiologist", "gynecologist"},   # own signature, up to orads.REOPEN_DAYS days
+    "orads_print": {"admin", "radiologist", "gynecologist"},
     "teaching": {"admin", "pathologist", "resident"},     # „Nastavna zbirka” (teaching.py): looks at the collection
     "teaching_add": {"admin", "pathologist"},             # ... adds cases, edits and removes own entries
     "logbook": {"admin", "pathologist", "resident"},      # „Dnevnik specijalizanta” (logbook.py): a resident their own
@@ -232,6 +241,8 @@ UI_OPTIONS = {
     "second_look": ("second_look",),          # „Drugo mišljenje ▾”, the strip on the case (second_look.py)
     "second_look_admin": ("manage",),         # Podešavanja → „Druga mišljenja…”, the rules (Administrator)
     "research_export": ("research_export",),  # Izvoz ▾ → „Izvoz za istraživanje…” (named pathologists, research.py)
+    "orads": ("orads_report",),               # O-RADS ultrazvuk: the gynaecologist's window, „O-RADS ultrazvuk…” (imaging)
+    "orads_print": ("orads_print",),          # its „Štampa ▾”
     "teaching": ("teaching",),                # „Nastavna zbirka ▾” → „Nastavna zbirka…” (teaching.py)
     "teaching_add": ("teaching_add",),        # „Dodaj u nastavnu zbirku…” on the open case
     "logbook": ("logbook",),                  # user menu → „Dnevnik specijalizanta…” (logbook.py)

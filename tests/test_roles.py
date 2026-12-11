@@ -44,7 +44,8 @@ def test_levels_and_permissions(protocols, tmp_path):
     assert ROLES == {"admin": "Administrator", "pathologist": "Patolog", "resident": "Lekar na specijalizaciji",
                      "technician": "Laboratorijski tehničar",                   # the fourth level: v0.34
                      "radiologist": "Radiolog",                                 # Centar za imidžing dijagnostiku
-                     "nuclear": "Lekar nuklearne medicine"}                     # Nuklearna medicina (NM-2)
+                     "nuclear": "Lekar nuklearne medicine",                     # Nuklearna medicina (NM-2)
+                     "gynecologist": "Ginekolog"}                               # O-RADS ultrazvuk (orads.py)
     db = CaseDB(tmp_path / "r.db", protocols)
     admin, pat, _pat2, rez = _users(db)
     # the administrator: everything (he orders from the laboratory directly, so he has nothing to propose)
@@ -52,7 +53,7 @@ def test_levels_and_permissions(protocols, tmp_path):
     # – he sees every case anyway)
     assert all(admin.can(a) for a in PERMISSIONS
                if a not in ("reopen_own", "lab_propose", "gross_only", "gross_any_case", "see_unassigned",
-                            "imaging_reopen_own", "nm_reopen_own"))
+                            "imaging_reopen_own", "nm_reopen_own", "orads_reopen_own"))
     can = {a for a in PERMISSIONS if pat.can(a)}
     assert can == {"read", "edit", "finalize", "reopen_own", "delete", "export", "lab_order", "gross",
                    "see_unassigned", "print", "slide_assign", "scanner_work", "imaging_view",
@@ -507,6 +508,6 @@ def test_account_with_a_retired_level(windows, protocols, tmp_path, qapp):
     assert w.case_list.count() == 0 and not w.a_new.isEnabled() and not w.a_save.isEnabled()
     assert "ukinut" in w.banner.text()
     d = UserEditDialog(db.users, old)
-    assert d.role.count() == 7 and d.role.currentData() == "readonly"       # the six levels and his retired one
-    assert UserEditDialog(db.users, pat).role.count() == 6 and UserEditDialog(db.users).role.count() == 6
+    assert d.role.count() == 8 and d.role.currentData() == "readonly"       # the seven levels and his retired one
+    assert UserEditDialog(db.users, pat).role.count() == 7 and UserEditDialog(db.users).role.count() == 7
     assert auth.RETIRED_ROLES["readonly"] in d.role.currentText()
