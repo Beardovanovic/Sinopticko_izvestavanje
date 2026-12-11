@@ -18,8 +18,13 @@ from sinoptik.db import SCHEMA_VERSION, CaseDB  # noqa: E402
 from sinoptik.engine import load_all  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
-DEC = P.period_of("month", date.today().year, date.today().month)
-YEAR = P.period_of("year", date.today().year)
+
+
+def _month():
+    """The current month as a period, read when a test runs (never at import: a run across midnight UTC at a month's
+    end would count in one month and look in the other)."""
+    today = date.today()
+    return P.period_of("month", today.year, today.month)
 
 
 @pytest.fixture(scope="module")
@@ -143,10 +148,10 @@ def test_er_and_pr_separate_with_low_positive(env, protocols):
     for er in ("positive", "low", "negative", "negative"):
         _case(db, protocols, "breast_invasive_res", _breast(er=er, pr="positive"), user=u["pat"])
     res = _res(db)
-    s = P.stat(P.BY_KEY["er_breast"], res["er_breast"], DEC, None, protocols)
+    s = P.stat(P.BY_KEY["er_breast"], res["er_breast"], _month(), None, protocols)
     assert (s.n, s.evaluable, s.positive, s.rate) == (4, 4, 2, 50.0)
     assert {c: k for c, _l, k, _p in s.cats} == {"pos": 1, "low": 1, "neg": 2, P.ND: 0}
-    s = P.stat(P.BY_KEY["pr_breast"], res["pr_breast"], DEC, None, protocols)
+    s = P.stat(P.BY_KEY["pr_breast"], res["pr_breast"], _month(), None, protocols)
     assert (s.n, s.rate) == (4, 100.0)
 
 
@@ -154,7 +159,7 @@ def test_ki67_in_5_percent_bands_and_median(env, protocols):
     db, u = env
     for v in (3, 14, 17, 40):
         _case(db, protocols, "breast_invasive_res", _breast(ki67="exact", **{"ki67:exact": v}), user=u["pat"])
-    s = P.stat(P.BY_KEY["ki67_breast"], _res(db)["ki67_breast"], DEC, None, protocols)
+    s = P.stat(P.BY_KEY["ki67_breast"], _res(db)["ki67_breast"], _month(), None, protocols)
     counts = {c: k for c, _l, k, _p in s.cats if k}
     assert counts == {"0-4": 1, "10-14": 1, "15-19": 1, "40-44": 1}
     assert s.median == 15.5 and P.headline_text(s) == "medijana 15,5 %"
@@ -173,7 +178,7 @@ def test_her2_categories_low_ultralow_positive(env, protocols):
     assert st[ids["3+"]].cat == st[ids["pos2"]].cat == "positive"
     assert st[ids["low1"]].cat == st[ids["low2"]].cat == "low"
     assert st[ids["noish"]].cat == "2plus_noish" and st[ids["ul"]].cat == "ultralow" and st[ids["null"]].cat == "null"
-    s = P.stat(P.BY_KEY["her2_breast"], res["her2_breast"], DEC, None, protocols)
+    s = P.stat(P.BY_KEY["her2_breast"], res["her2_breast"], _month(), None, protocols)
     assert {c: k for c, _l, k, _p in s.cats}["ultralow"] == 1 and s.positive == 1
 
 
@@ -187,7 +192,7 @@ def test_mmr_each_and_together(env, protocols):
     assert res["mlh1"][lost].cat == "loss" and res["msh2"][lost].cat == "intact"
     assert res["mmr_any"][lost].cat == "dmmr" and res["mmr_any"][kept].cat == "pmmr"
     assert res["mmr_any"][part].cat == "incomplete"
-    s = P.stat(P.BY_KEY["mlh1"], res["mlh1"], DEC, None, protocols)
+    s = P.stat(P.BY_KEY["mlh1"], res["mlh1"], _month(), None, protocols)
     assert (s.n, s.positive) == (3, 1)
 
 
@@ -271,9 +276,9 @@ def test_site_filter_and_period(env, protocols):
     _case(db, protocols, "uterus", {}, user=u["pat"], rows=[_row("MLH1", "pozitivan", None, "jak")])
     res = _res(db)
     m = P.BY_KEY["mlh1"]
-    assert P.stat(m, res["mlh1"], DEC, None, protocols).n == 2
-    assert P.stat(m, res["mlh1"], DEC, "p:colorectal_res", protocols).positive == 1
-    assert P.stat(m, res["mlh1"], DEC, "cat:Ginekologija", protocols).n == 1
+    assert P.stat(m, res["mlh1"], _month(), None, protocols).n == 2
+    assert P.stat(m, res["mlh1"], _month(), "p:colorectal_res", protocols).positive == 1
+    assert P.stat(m, res["mlh1"], _month(), "cat:Ginekologija", protocols).n == 1
     old = P.period_of("year", date.today().year - 3)
     assert P.stat(m, res["mlh1"], old, None, protocols).n == 0
     keys = [k for k, _l in P.sites_with_results(res, protocols)]
@@ -293,7 +298,7 @@ def test_settings_admin_only_range_and_flag(env, protocols):
     assert "cd20" not in [m.key for m in P.enabled_markers(conf)]
     for er in ("positive", "negative"):
         _case(db, protocols, "breast_invasive_res", _breast(er=er), user=u["pat"])
-    s = P.stat(P.BY_KEY["er_breast"], _res(db)["er_breast"], DEC, None, protocols, conf)
+    s = P.stat(P.BY_KEY["er_breast"], _res(db)["er_breast"], _month(), None, protocols, conf)
     assert s.rate == 50.0 and s.flag == "low" and P.range_text(s) == "70–90 %"
 
 
@@ -346,7 +351,7 @@ def test_excel_export(env, protocols, tmp_path):
     db, u = env
     _case(db, protocols, "breast_invasive_res", _breast(er="positive", her2_ihc="0plus"), user=u["pat"])
     path = tmp_path / "s.xlsx"
-    P.export_xlsx(path, db.conn, protocols, "month", DEC, None)
+    P.export_xlsx(path, db.conn, protocols, "month", _month(), None)
     wb = load_workbook(path)
     assert wb.sheetnames == ["Pregled", "Kategorije", "Trend"]
     rows = list(wb["Pregled"].iter_rows(values_only=True))
