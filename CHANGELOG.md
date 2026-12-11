@@ -38,6 +38,37 @@ git switch -c moja-grana origin/release/v0.5
 - Bez imena pacijenta i bez matičnog broja prijema na uputnici: samo bolnički ID pacijenta i broj slučaja (PH). Bez
   MKB šifre i bez rizika. Bez promene šeme baze.
 
+## v0.142.0 — LI-RADS odgovor na lečenje (CT/MR TRA v2024) (2026-12-10)
+
+- U prozoru **„LI-RADS…” → „Novi pregled ▾”** i **CT/MR jetre – odgovor na lečenje** po pravilima LI-RADS CT/MR
+  TRA v2024 (bez zračenja i posle zračenja; izdanje se čuva u izveštaju; ista tabela, ista prava).
+- **„Preuzmi lezije”** uzima lečene lezije iz poslednjeg potpisanog BRPIS LI-RADS izveštaja istog pacijenta: iz
+  CT/MR izveštaja opservacije LR-4, LR-5 i LR-M (kategorija, veličina i datum postaju vrednosti pre lečenja), iz
+  ranijeg izveštaja o odgovoru na lečenje i vrstu i datum lečenja i raniju veličinu masolikog dela. Bez ranijeg
+  izveštaja lezija se upisuje ručno.
+- Po lečenoj opservaciji: kategorija i veličina pre lečenja, vrsta lečenja (RFA, MWA, krioablacija, etanol, TAE, TACE,
+  DEB-TACE, ivica resekcije, TARE, SBRT) i datum, nalaz u lečenoj zoni (ne može da se proceni sa razlogom, masoliko
+  prebojavanje, mesto, veličina), posle zračenja promena prema ranijem pregledu, pomoćne osobine na MR.
+- **Program računa kategoriju** (LR-TR Nonevaluable, Nonviable, Equivocal, Nonprogressing, Viable) sa pomoćnim
+  osobinama samo na MR i izborom manje sigurnosti; lekar može izabrati drugu uz pisani razlog. Preporuka po kategoriji
+  (naš tekst, kvačica za štampu).
+- U dijagnostičkom CT/MR izveštaju status „Lečena lezija” sada upućuje na izveštaj o odgovoru na lečenje. Bez promene
+  šeme baze.
+
+## v0.141.0 — LI-RADS ultrazvučno praćenje jetre (US v2024) (2026-12-10)
+
+- U prozoru **„LI-RADS…”** dugme **„Novi pregled ▾”** nudi i **ultrazvuk jetre – praćenje** po pravilima LI-RADS US
+  v2024 (izdanje se čuva u izveštaju; ista tabela, isti prozor, ista prava: Radiolog i administrator).
+- Pregled: starost, razlog visokog rizika, okolnosti pregleda (ambulantno, hospitalizovan, hitno), oznaka kada se
+  praćenje ne preporučuje, poređenje, AFP (ručno, bez tumačenja), **prikazivost VIS-A/B/C** sa razlozima ograničenja
+  i činiocima rizika da i sledeći pregled bude VIS-C.
+- Opservacije: segmenti, najveći promer i ostala dva promera, ehogenost, sigurno benigna promena, „posle dve kontrole i
+  dalje manja od 10 mm”, kolor dopler. Jetra i krvni sudovi: parenhimska distorzija, novi tromb (vena porta, hepatična
+  vena) sa protokom, protok u veni porti, holedohus, žučna kesa, slezina, ascites.
+- **Program računa jednu kategoriju za ceo pregled** (US-1 negativan, US-2 ispod praga, US-3 pozitivan) i daje
+  preporuku po kategoriji i VIS (naš tekst, kvačica za štampu); lekar može izabrati drugu kategoriju uz pisani
+  razlog. Mlađi od 18 godina ili bez razloga visokog rizika: bez kategorije.
+- Potpisan ultrazvučni izveštaj patolozi vide u kartici „Radiologija”, samo za čitanje. Bez promene šeme baze.
 ## v0.140.0 — O-RADS: šema materice i adneksa u prozoru O-RADS (2026-12-10)
 
 - **Nova kartica „Šema”** u prozoru O-RADS (ultrazvuk i MR): materica sa desnim i levim adneksama, pogled spreda –

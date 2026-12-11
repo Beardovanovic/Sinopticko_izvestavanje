@@ -27,13 +27,14 @@ from . import theme
 from .auth_dialogs import confirm_password
 from .thyroid_lab import _Row as LabRow
 
-TITLE = "LI-RADS – CT/MR jetre"
+TITLE = "LI-RADS – jetra"
 LABEL_W, COMMENT_W = 210, 160
 CHOICES_W = 560            # room for the choices of an observation row (an exam row also has its comment box)
 LIST_REFRESH_MS = 20_000
 DB_AWAY = "Baza trenutno nije dostupna, pa izmena nije sačuvana. Pokušajte ponovo za nekoliko trenutaka."
 STATUS = {"draft": "Nacrt", "final": "Potpisan"}
 CALCULATED = "— izračunata —"
+KIND_SHORT = {LR.KIND_CTMR: "CT/MR", LR.KIND_US: "UZ praćenje", LR.KIND_TRA: "posle lečenja"}
 
 
 def _cols(options) -> int:
@@ -257,15 +258,33 @@ OBS_GROUPS = (
 )
 
 
+US_OBS_GROUPS = (
+    ("Mesto i veličina", ("segments", "size_mm", "dims")),
+    ("Opis", ("echo", "us_benign", "followed", "doppler", "relation", "note")),
+)
+
+
+TRA_OBS_GROUPS = (
+    ("Mesto", ("segments", "series")),
+    ("Pre lečenja i lečenje", ("pre_cat", "pre_size_mm", "pre_date", "treatment", "treat_date")),
+    ("Nalaz u lečenoj zoni", ("noneval", "noneval_reason", "masslike", "location", "mass_mm", "prev_mass_mm",
+                              "prev_mass_date", "trend")),
+    ("Pomoćne osobine (MR)", ("af_dwi", "af_t2", "af_new", "apply_af")),
+    ("Promena i napomena", ("change", "note")),
+)
+
+
 class ObsCard(QGroupBox):
     """One observation: its fields, the calculated category with the steps, the doctor's category with a reason,
-    the advice line with its print tick."""
+    the advice line with its print tick. US surveillance (kind "us"): the fields and what the observation adds to
+    the one category of the examination (the category, its reason and advice are on the form, not on the card)."""
     changed = Signal()
     remove = Signal(object)
 
-    def __init__(self, obs: dict, parent=None):
+    def __init__(self, obs: dict, parent=None, kind: str = LR.KIND_CTMR):
         super().__init__(parent)
         self.obs = dict(obs)
+        self.kind = kind
         self._ro = False
         v = QVBoxLayout(self)
         top = QHBoxLayout()
@@ -285,20 +304,27 @@ class ObsCard(QGroupBox):
         self.prev.hide()
         v.addWidget(self.prev)
         self.rows: dict[str, FieldRow] = {}
-        for title, keys in OBS_GROUPS:
+        us = kind == LR.KIND_US
+        by_key = {LR.KIND_US: LR.US_OBS_BY_KEY, LR.KIND_TRA: LR.TRA_OBS_BY_KEY}.get(kind, LR.OBS_BY_KEY)
+        groups = {LR.KIND_US: US_OBS_GROUPS, LR.KIND_TRA: TRA_OBS_GROUPS}.get(kind, OBS_GROUPS)
+        for title, keys in groups:
             v.addWidget(_sub(title))
             for k in keys:
-                row = FieldRow(LR.OBS_BY_KEY[k], comment=False)
+                row = FieldRow(by_key[k], comment=False)
                 row.changed.connect(self._row_changed)
                 self.rows[k] = row
                 v.addWidget(row)
-        v.addWidget(_sub("Kategorija"))
+        self._cat_title = _sub("Kategorija")
+        v.addWidget(self._cat_title)
         fin = QHBoxLayout()
-        fin.addWidget(QLabel("Kategorija u izveštaju:"))
+        fin_label = QLabel("Kategorija u izveštaju:")
+        fin.addWidget(fin_label)
         self.final = QComboBox()
         self.final.addItem(CALCULATED, "")
-        for c in LR.CATS:
-            self.final.addItem(f"{c} – {LR.NAMES[c]}", c)
+        self.cats = LR.TRA_CATS if kind == LR.KIND_TRA else LR.CATS
+        names = LR.TRA_NAMES if kind == LR.KIND_TRA else LR.NAMES
+        for c in self.cats:
+            self.final.addItem(f"{c} – {names[c]}", c)
         self.final.currentIndexChanged.connect(lambda _i: self._row_changed())
         fin.addWidget(self.final)
         fin.addStretch(1)
@@ -318,6 +344,11 @@ class ObsCard(QGroupBox):
         self.advice.setWordWrap(True)
         arow.addWidget(self.advice, 1)
         v.addLayout(arow)
+        self._cat_widgets = [self._cat_title, self.final, self.reason, self.risk, self.advice_box, self.advice]
+        if us:
+            fin_label.setParent(None)
+            for w in self._cat_widgets:
+                w.hide()
         self.set_values()
 
     @property
@@ -352,22 +383,58 @@ class ObsCard(QGroupBox):
             val = row.value()
             if val not in ("", [], None, False) or k == "apply_af":
                 vals[k] = val
-        self.obs.update(values=vals, cat_final=self.final.currentData() or None, reason=self.reason.text().strip(),
-                        advice_print=self.advice_box.isChecked())
+        if self.kind == LR.KIND_US:
+            self.obs.update(values=vals)
+        else:
+            self.obs.update(values=vals, cat_final=self.final.currentData() or None,
+                            reason=self.reason.text().strip(), advice_print=self.advice_box.isChecked())
         return dict(self.obs)
 
-    def refresh(self, report: dict, ev: dict, show_risk: bool):
+    def refresh_us(self, cat_why: tuple):
+        cat, why = cat_why if cat_why else (None, "")
+        set_badge(self.badge, cat, cat or "–")
+        self.why.setText(f"Doprinos kategoriji pregleda: {cat} ({why})." if cat else "Upišite najveći promer.")
         vals = self.obs.get("values") or {}
-        tiv = vals.get("tiv") == "definite"
-        benign = (vals.get("benign") or "none") != "none"
-        hba = (report.get("answers") or {}).get("modality") == "mri_hba"
-        self.rows["tiv_vessels"].setVisible(tiv)
-        self.rows["tiv_contig"].setVisible(tiv)
-        self.rows["benign_entity"].setVisible(benign and vals.get("benign") not in ("distinctive", "disappeared"))
-        self.rows["pseudo"].setVisible(bool(ev.get("growth")))
-        for k, oid in (("af_mal", "tp"), ("af_mal", "hbp"), ("af_ben", "hbp"), ("targetoid", "hbp")):
-            b = self.rows[k].choices.buttons[oid]
-            b.setVisible(hba or b.isChecked())
+        size = LR.number(vals.get("size_mm"))
+        self.rows["followed"].setVisible(bool(vals.get("followed")) or (size is not None and size < 10))
+
+    def _tra_rows(self, report: dict, vals: dict):
+        """Treatment response: show what the chosen treatment and findings need (radiation: the trend)."""
+        rad = LR.tra_radiation(vals)
+        noneval = bool(vals.get("noneval"))
+        mass = vals.get("masslike") or ""
+        mri = (report.get("answers") or {}).get("modality") in ("mri_eca", "mri_hba")
+        self.rows["noneval_reason"].setVisible(noneval)
+        for k in ("masslike", "location", "mass_mm", "prev_mass_mm", "prev_mass_date", "trend", "af_dwi", "af_t2",
+                  "af_new", "apply_af"):
+            self.rows[k].setVisible(not noneval)
+        if noneval:
+            return
+        self.rows["location"].setVisible(mass in ("present", "uncertain"))
+        self.rows["mass_mm"].setVisible(mass in ("present", "uncertain"))
+        for k in ("prev_mass_mm", "prev_mass_date", "trend"):
+            self.rows[k].setVisible(rad and mass == "present")         # kept, but neither used nor printed otherwise
+        for k in ("af_dwi", "af_t2", "apply_af"):
+            self.rows[k].setVisible(mri or bool(vals.get(k) and k != "apply_af"))
+        self.rows["af_new"].setVisible(rad and mri)
+
+    def refresh(self, report: dict, ev: dict, show_risk: bool):
+        if self.kind == LR.KIND_US:
+            return
+        vals = self.obs.get("values") or {}
+        if self.kind == LR.KIND_TRA:
+            self._tra_rows(report, vals)
+        else:
+            tiv = vals.get("tiv") == "definite"
+            benign = (vals.get("benign") or "none") != "none"
+            hba = (report.get("answers") or {}).get("modality") == "mri_hba"
+            self.rows["tiv_vessels"].setVisible(tiv)
+            self.rows["tiv_contig"].setVisible(tiv)
+            self.rows["benign_entity"].setVisible(benign and vals.get("benign") not in ("distinctive", "disappeared"))
+            self.rows["pseudo"].setVisible(bool(ev.get("growth")))
+            for k, oid in (("af_mal", "tp"), ("af_mal", "hbp"), ("af_ben", "hbp"), ("targetoid", "hbp")):
+                b = self.rows[k].choices.buttons[oid]
+                b.setVisible(hba or b.isChecked())
         no_cat = ev.get("no_cat")
         calc = ev.get("cat")
         fin = ev.get("final")
@@ -375,13 +442,13 @@ class ObsCard(QGroupBox):
             set_badge(self.badge, None, "bez kategorije")
             self.why.setText(f"Bez LI-RADS kategorije: {no_cat}.")
         else:
-            changed = self.obs.get("cat_final") in LR.CATS and self.obs["cat_final"] != calc
+            changed = self.obs.get("cat_final") in self.cats and self.obs["cat_final"] != calc
             set_badge(self.badge, fin, fin or "–")
             steps = "; ".join(ev.get("why") or [])
             self.why.setText((f"Izračunato: {calc or '—'}" + (f" ({steps})" if steps else "")
                               + (f". U izveštaju: {fin} (promenio lekar)." if changed else ".")))
         self.final.setEnabled(not no_cat and not self._ro)
-        changed = not no_cat and self.obs.get("cat_final") in LR.CATS and self.obs["cat_final"] != calc
+        changed = not no_cat and self.obs.get("cat_final") in self.cats and self.obs["cat_final"] != calc
         self.reason.setVisible(changed)
         notes = list(ev.get("notes") or [])
         self.notes.setText("\n".join(notes))
@@ -413,33 +480,116 @@ class ObsCard(QGroupBox):
         self._ro = ro
         for row in self.rows.values():
             row.set_read_only(ro)
-        self.final.setEnabled(not ro)
+        self.final.setEnabled(not ro and self.kind != LR.KIND_US)
         self.reason.setReadOnly(ro)
         self.advice_box.setEnabled(not ro)
         self.rm.setVisible(not ro)
 
 
-# ------------------------------------------------------------------------------------------------ the form
-class ReportForm(QWidget):
+class SummaryBox(QGroupBox):
+    """US surveillance: the one category of the examination – calculated with its steps, the doctor's category with
+    a reason, the advice line (by category and visualisation score) with its print tick."""
     changed = Signal()
 
-    def __init__(self, parent=None):
+    def __init__(self, title: str, parent=None):
+        super().__init__(title, parent)
+        v = QVBoxLayout(self)
+        top = QHBoxLayout()
+        self.badge = _badge()
+        top.addWidget(self.badge)
+        self.why = _hint()
+        top.addWidget(self.why, 1)
+        v.addLayout(top)
+        self.notes = _hint()
+        self.notes.hide()
+        v.addWidget(self.notes)
+        fin = QHBoxLayout()
+        fin.addWidget(QLabel("Kategorija u izveštaju:"))
+        self.final = QComboBox()
+        self.final.addItem(CALCULATED, "")
+        for c in LR.US_CATS:
+            self.final.addItem(f"{c} – {LR.US_NAMES[c]}", c)
+        self.final.currentIndexChanged.connect(lambda _i: self.changed.emit())
+        fin.addWidget(self.final)
+        fin.addStretch(1)
+        v.addLayout(fin)
+        self.reason = QLineEdit(placeholderText="razlog promene izračunate kategorije (obavezan, ide u izveštaj)")
+        self.reason.textEdited.connect(lambda _t: self.changed.emit())
+        v.addWidget(self.reason)
+        arow = QHBoxLayout()
+        self.advice_box = QCheckBox("Štampaj preporuku:")
+        self.advice_box.setChecked(True)
+        self.advice_box.toggled.connect(lambda _on: self.changed.emit())
+        arow.addWidget(self.advice_box, 0, Qt.AlignTop)
+        self.advice = QLabel()
+        self.advice.setWordWrap(True)
+        arow.addWidget(self.advice, 1)
+        v.addLayout(arow)
+        self._ro = False
+
+    def set_values(self, summary: dict | None):
+        s = summary or {}
+        for w in (self.final, self.advice_box):
+            w.blockSignals(True)
+        self.final.setCurrentIndex(max(0, self.final.findData(s.get("cat_final") or "")))
+        self.advice_box.setChecked(s.get("advice_print", True) is not False)
+        for w in (self.final, self.advice_box):
+            w.blockSignals(False)
+        self.reason.setText(s.get("reason") or "")
+
+    def collect(self) -> dict:
+        return {"cat_final": self.final.currentData() or None, "reason": self.reason.text().strip(),
+                "advice_print": self.advice_box.isChecked()}
+
+    def refresh(self, ev: dict):
+        na = ev.get("na")
+        if na:
+            set_badge(self.badge, None, "bez kategorije")
+            self.why.setText(f"Bez LI-RADS kategorije: {na}.")
+        else:
+            calc, fin = ev.get("cat"), ev.get("final")
+            set_badge(self.badge, fin, fin or "–")
+            steps = "; ".join(ev.get("why") or [])
+            self.why.setText(f"Izračunato: {calc or '—'}" + (f" ({steps})" if steps else "")
+                             + (f". U izveštaju: {fin} (promenio lekar)." if ev.get("changed") else "."))
+        notes = list(ev.get("notes") or [])
+        self.notes.setText("\n".join(notes))
+        self.notes.setVisible(bool(notes))
+        theme.set_tone(self.notes, "warn" if notes else None)
+        self.final.setEnabled(not na and not self._ro)
+        self.reason.setVisible(bool(ev.get("changed")))
+        adv = ev.get("advice") or ""
+        self.advice.setText(adv or ("—" if not na else "Bez preporuke po kategoriji."))
+        self.advice_box.setEnabled(bool(adv) and not self._ro)
+
+    def set_read_only(self, ro: bool):
+        self._ro = ro
+        self.final.setEnabled(not ro)
+        self.reason.setReadOnly(ro)
+        self.advice_box.setEnabled(not ro)
+
+
+# ------------------------------------------------------------------------------------------------ the form
+class ReportForm(QWidget):
+    """The form of one report kind: CT/MRI diagnosis (exam, AFP, observations, conclusion) or US surveillance (exam,
+    AFP, visualisation score, observations, liver and vessels, the category of the examination, conclusion)."""
+    changed = Signal()
+
+    def __init__(self, parent=None, kind: str = LR.KIND_CTMR):
         super().__init__(parent)
+        self.kind = kind
+        self._loading = False
+        us = kind == LR.KIND_US
         v = QVBoxLayout(self)
         self.na = QLabel()
         self.na.setWordWrap(True)
         self.na.setObjectName("banner")
         self.na.hide()
         v.addWidget(self.na)
-        exam = QGroupBox("1. Pregled i pacijent")
-        ev = QVBoxLayout(exam)
         self.rows: dict[str, FieldRow] = {}
-        for f in LR.EXAM_FIELDS:
-            row = FieldRow(f)
-            row.changed.connect(self._changed)
-            self.rows[f.key] = row
-            ev.addWidget(row)
-        v.addWidget(exam)
+        tra = kind == LR.KIND_TRA
+        v.addWidget(self._group("1. Pregled i pacijent",
+                                LR.US_EXAM_FIELDS if us else LR.TRA_EXAM_FIELDS if tra else LR.EXAM_FIELDS))
         lab = QGroupBox("2. AFP (po potrebi)")
         lv = QVBoxLayout(lab)
         lv.addWidget(_hint("Samo za opis; vrednost ne menja kategoriju ni preporuku. Prazno se ne štampa. Referentni "
@@ -448,7 +598,9 @@ class ReportForm(QWidget):
         lv.addLayout(self.lab_grid)
         self.afp: LabRow | None = None
         v.addWidget(lab)
-        obs = QGroupBox("3. Opservacije")
+        if us:
+            v.addWidget(self._group("3. Prikazivost jetre (VIS)", LR.US_VIS_FIELDS))
+        obs = QGroupBox("4. Opservacije" if us else "3. Lečene opservacije" if tra else "3. Opservacije")
         self.obs_box = QVBoxLayout(obs)
         nrow = QHBoxLayout()
         self.no_obs = QCheckBox("Bez opservacija u jetri")
@@ -463,7 +615,20 @@ class ReportForm(QWidget):
         self.add_btn.clicked.connect(lambda: self.add_obs())
         self.obs_box.addWidget(self.add_btn, 0, Qt.AlignLeft)
         v.addWidget(obs)
-        concl = QGroupBox("4. Zaključak")
+        if tra:
+            self.no_obs.hide()                    # a treatment-response report needs a treated observation
+            self.advice_none.hide()
+            self.obs_box.insertWidget(0, _hint("Samo lečene opservacije. Nove ili nelečene opservacije van lečene "
+                                               "zone opisuju se u izveštaju CT/MR jetre – dijagnostika."))
+        self.summary: SummaryBox | None = None
+        if us:
+            self.advice_none.hide()               # the advice of US-1 is on the category box
+            self.advice_none.setChecked(False)
+            v.addWidget(self._group("5. Jetra, krvni sudovi i ostali nalaz", LR.US_FINDING_FIELDS))
+            self.summary = SummaryBox("6. Kategorija i preporuka")
+            self.summary.changed.connect(self._changed)
+            v.addWidget(self.summary)
+        concl = QGroupBox("7. Zaključak" if us else "4. Zaključak")
         cv = QVBoxLayout(concl)
         self.conclusion = FieldRow(LR.CONCLUSION)
         self.conclusion.changed.connect(self._changed)
@@ -472,6 +637,16 @@ class ReportForm(QWidget):
         v.addStretch(1)
         self.cards: list[ObsCard] = []
         self._loading = False
+
+    def _group(self, title: str, fields) -> QGroupBox:
+        box = QGroupBox(title)
+        lay = QVBoxLayout(box)
+        for f in fields:
+            row = FieldRow(f)
+            row.changed.connect(self._changed)
+            self.rows[f.key] = row
+            lay.addWidget(row)
+        return box
 
     def _changed(self):
         if not self._loading:
@@ -487,7 +662,7 @@ class ReportForm(QWidget):
             for c in list(self.cards):
                 self._drop(c)
         self.add_btn.setEnabled(not on)
-        self.advice_none.setVisible(on)
+        self.advice_none.setVisible(on and self.kind != LR.KIND_US)
         self._changed()
 
     def _drop(self, card: ObsCard):
@@ -497,8 +672,9 @@ class ReportForm(QWidget):
 
     def add_obs(self, obs: dict | None = None) -> ObsCard:
         if obs is None:
-            obs = LR.new_obs(LR.next_n([c.collect() for c in self.cards]))
-        card = ObsCard(obs)
+            n = LR.next_n([c.collect() for c in self.cards])
+            obs = {LR.KIND_US: LR.us_new_obs, LR.KIND_TRA: LR.tra_new_obs}.get(self.kind, LR.new_obs)(n)
+        card = ObsCard(obs, kind=self.kind)
         card.changed.connect(self._changed)
         card.remove.connect(self.remove_obs)
         self.cards.append(card)
@@ -541,7 +717,9 @@ class ReportForm(QWidget):
             self.no_obs.setChecked(bool(report.get("no_obs")))
             self.add_btn.setEnabled(not report.get("no_obs"))
             self.advice_none.setChecked(report.get("advice_none", True) is not False)
-            self.advice_none.setVisible(bool(report.get("no_obs")))
+            self.advice_none.setVisible(bool(report.get("no_obs")) and self.kind != LR.KIND_US)
+            if self.summary is not None:
+                self.summary.set_values(report.get("summary"))
             self.set_afp(LR.afp_row(report.get("afp"), afp_setting))
         finally:
             self._loading = False
@@ -555,9 +733,12 @@ class ReportForm(QWidget):
             if row.comment.text().strip():
                 c[k] = row.comment.text().strip()
         afp = self.afp.collect() if self.afp is not None else None
-        return dict(report, answers=a, comments=c, observations=[card.collect() for card in self.cards],
-                    no_obs=self.no_obs.isChecked(), advice_none=self.advice_none.isChecked(),
-                    afp=afp if afp and TL.filled(afp) else None)
+        out = dict(report, answers=a, comments=c, observations=[card.collect() for card in self.cards],
+                   no_obs=self.no_obs.isChecked(), advice_none=self.advice_none.isChecked(),
+                   afp=afp if afp and TL.filled(afp) else None)
+        if self.summary is not None:
+            out["summary"] = self.summary.collect()
+        return out
 
     def refresh(self, report: dict, show_risk: bool):
         ev = LR.evaluate(report)
@@ -565,9 +746,21 @@ class ReportForm(QWidget):
         self.na.setText(f"LI-RADS kategorije se ne primenjuju: {na}." if na else "")
         self.na.setVisible(bool(na))
         a = report.get("answers") or {}
-        self.rows["hbp_ok"].setVisible("hbp" in LR.as_list(a.get("phases")))
-        for card in self.cards:
-            card.refresh(report, ev.get(card.n) or {}, show_risk)
+        if self.kind == LR.KIND_US:
+            vis = a.get("vis")
+            self.rows["vis_reason"].setVisible(vis in ("B", "C") or bool(LR.as_list(a.get("vis_reason"))))
+            for k in ("visc_risk", "prev_visc"):
+                self.rows[k].setVisible(vis == "C" or bool(a.get(k)))
+            self.rows["distortion_segments"].setVisible(bool(a.get("distortion")))
+            self.rows["thrombus_flow"].setVisible(bool(LR.as_list(a.get("thrombus"))))
+            for card in self.cards:
+                card.refresh_us(ev["obs"].get(card.n))
+            self.summary.refresh(ev)
+        else:
+            self.rows["hbp_ok"].setVisible("hbp" in LR.as_list(a.get("phases")) and self.kind == LR.KIND_CTMR
+                                           or self.kind == LR.KIND_TRA and "hbp" in LR.as_list(a.get("phases")))
+            for card in self.cards:
+                card.refresh(report, ev.get(card.n) or {}, show_risk)
         if self.afp is not None:
             self.afp.update_flag()
 
@@ -579,6 +772,8 @@ class ReportForm(QWidget):
         self.no_obs.setEnabled(not ro)
         self.advice_none.setEnabled(not ro)
         self.add_btn.setVisible(not ro)
+        if self.summary is not None:
+            self.summary.set_read_only(ro)
         if self.afp is not None:
             for w in self.afp.widgets():
                 w.setEnabled(not ro)
@@ -635,7 +830,19 @@ class LiradsWindow(QMainWindow):
             a.setToolTip(tip or (f"{text} ({shortcut})" if shortcut else text))
             tb.addAction(a)
             return a
-        self.a_new = act("Novi pregled", lambda: self.new_exam(), "Ctrl+N")
+        nmenu = QMenu(self)
+        self.a_new_kind = {}
+        for kind, label in LR.KIND_LABELS.items():
+            self.a_new_kind[kind] = nmenu.addAction(label, lambda k=kind: self.new_exam(kind=k))
+        nbtn = QToolButton(text="Novi pregled ▾")
+        nbtn.setToolTip("Novi izveštaj: CT/MR jetre ili ultrazvuk jetre (praćenje). Ctrl+N: nova vrsta kao sadašnja.")
+        nbtn.setMenu(nmenu)
+        nbtn.setPopupMode(QToolButton.InstantPopup)
+        tb.addWidget(nbtn)
+        self.a_new = QAction("Novi pregled", self)
+        self.a_new.setShortcut(QKeySequence("Ctrl+N"))
+        self.a_new.triggered.connect(lambda: self.new_exam())
+        self.addAction(self.a_new)
         self.a_save = act("Sačuvaj", lambda: self.save(), "Ctrl+S")
         self.a_final = act("Finalizuj", self.finalize, "Ctrl+Shift+F",
                            tip="Potpisuje izveštaj (traži se vaša BRPIS lozinka)")
@@ -695,9 +902,7 @@ class LiradsWindow(QMainWindow):
         mv.addWidget(self._build_header())
         self.scroll = QScrollArea()
         self.scroll.setWidgetResizable(True)
-        self.form = ReportForm()
-        self.form.changed.connect(self._changed)
-        self.scroll.setWidget(self.form)
+        self._set_form(LR.KIND_CTMR)
         mv.addWidget(self.scroll, 1)
         split.addWidget(mid)
         self.tabs = QTabWidget()
@@ -718,6 +923,12 @@ class LiradsWindow(QMainWindow):
         self.setCentralWidget(split)
         self.status_label = QLabel()
         self.statusBar().addWidget(self.status_label, 1)
+
+    def _set_form(self, kind: str):
+        """A form for the report kind (a report of another kind gets a new form)."""
+        self.form = ReportForm(kind=kind)
+        self.form.changed.connect(self._changed)
+        self.scroll.setWidget(self.form)          # the old form is deleted by the scroll area
 
     def _build_header(self) -> QWidget:
         w = QWidget()
@@ -807,7 +1018,8 @@ class LiradsWindow(QMainWindow):
         self.list.blockSignals(True)
         self.list.clear()
         for r in rows:
-            it = QListWidgetItem(f"{r['patient_id']} · {LR.date_label(r['exam_date'])}\n"
+            it = QListWidgetItem(f"{r['patient_id']} · {LR.date_label(r['exam_date'])} · "
+                                 f"{KIND_SHORT.get(r.get('kind') or LR.KIND_CTMR, '')}\n"
                                  f"{r.get('lr_max') or '—'} · {STATUS.get(r['status'], r['status'])}")
             it.setData(Qt.UserRole, r["id"])
             if r["status"] != "final":
@@ -859,11 +1071,12 @@ class LiradsWindow(QMainWindow):
         self.f_doctor.setCurrentIndex(max(0, self.f_doctor.findData(username or "")))
         self.f_doctor.blockSignals(False)
 
-    def new_exam(self, ask: bool = True):
+    def new_exam(self, ask: bool = True, kind: str | None = None):
         if ask and not self._confirm_discard():
             return
         me = self.user.username if self.user is not None and self.user.role != "admin" else ""
-        self.load(LR.blank("", date.today().isoformat(), me))
+        keep = self.f_patient.text().strip() if kind is not None and self.report.get("id") is None else ""
+        self.load(LR.blank_of(kind or self.form.kind, keep, date.today().isoformat(), me))
         self.f_patient.setFocus()
 
     def open_report(self, report_id: int):
@@ -890,6 +1103,8 @@ class LiradsWindow(QMainWindow):
                 self.f_date.setDate(QDate.currentDate())
             self._fill_doctors(report.get("doctor"))
             self.f_rules.setText(LR.EDITIONS.get(report.get("rules") or LR.RULES, LR.EDITION))
+            if LR.kind_of(report) != self.form.kind:
+                self._set_form(LR.kind_of(report))
             self.form.load(report, self._afp_setting())
         finally:
             self._loading = False
@@ -948,7 +1163,7 @@ class LiradsWindow(QMainWindow):
             w.setEnabled(not ro)
         self.a_save.setEnabled(not ro)
         self.a_final.setEnabled(not ro)
-        self.a_take.setEnabled(not ro)
+        self.a_take.setEnabled(not ro and LR.kind_of(r) in (LR.KIND_CTMR, LR.KIND_TRA))
         self.a_add.setEnabled(not ro)
         self.a_reopen.setEnabled(final and LR.may_reopen(self.user, r))
         if final:
@@ -976,6 +1191,8 @@ class LiradsWindow(QMainWindow):
                 self.scroll.ensureWidgetVisible(row if row is not None and row.isVisible() else card, 0, 40)
         elif key in self.form.rows:
             self.scroll.ensureWidgetVisible(self.form.rows[key], 0, 40)
+        elif key.startswith("summary.") and self.form.summary is not None:
+            self.scroll.ensureWidgetVisible(self.form.summary, 0, 40)
         elif key == "patient_id":
             self.f_patient.setFocus()
 
@@ -985,19 +1202,22 @@ class LiradsWindow(QMainWindow):
         if not LR.valid_patient_id(r.get("patient_id")):
             QMessageBox.information(self, "Preuzmi lezije", "Prvo upišite ID pacijenta.")
             return 0
+        tra = LR.kind_of(r) == LR.KIND_TRA
+        kinds = (LR.KIND_TRA, LR.KIND_CTMR) if tra else LR.KIND_CTMR
         try:
-            prev = self.store.previous(r["patient_id"], r.get("id"), r.get("exam_date"))
+            prev = self.store.previous(r["patient_id"], r.get("id"), r.get("exam_date"), kind=kinds)
         except storage.Errors:
             QMessageBox.information(self, TITLE, DB_AWAY)
             return 0
         if prev is None:
             QMessageBox.information(self, "Preuzmi lezije", "Za ovog pacijenta nema ranijeg potpisanog LI-RADS "
-                                    "izveštaja u BRPIS-u. Stariji pregledi porede se ručno.")
+                                    "izveštaja u BRPIS-u. Stariji pregledi porede se ručno"
+                                    + (" (lečene lezije upišite ručno)." if tra else "."))
             return 0
-        obs = LR.observations_from(prev, r.get("exam_date"))
+        obs = LR.tra_observations_from(prev) if tra else LR.observations_from(prev, r.get("exam_date"))
         if not obs:
             QMessageBox.information(self, "Preuzmi lezije", f"Izveštaj od {LR.date_label(prev['exam_date'])} nema "
-                                    "opservacija.")
+                                    + ("opservacija LR-4, LR-5 ili LR-M." if tra else "opservacija."))
             return 0
         if self.form.cards and QMessageBox.question(
                 self, "Preuzmi lezije", "Zameniti sadašnje opservacije opservacijama iz izveštaja od "

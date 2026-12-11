@@ -417,3 +417,258 @@ def test_tables_made_on_first_use_and_labelled_for_the_merge(db):
     plan = [r[3] for r in db.conn.execute("EXPLAIN QUERY PLAN SELECT MAX(updated_at) FROM lirads_reports")]
     assert any("lirads_reports_updated" in p for p in plan)
 
+
+
+# ================================================================ US surveillance v2024 (plan step 5)
+def _us(**answers) -> dict:
+    r = LR.us_blank("104242", "2026-12-10", "rad")
+    r["answers"] = {"age_years": "58", "risk": ["cirrhosis"], "vis": "A", **answers}
+    return r
+
+
+def _uo(n=1, **values) -> dict:
+    o = LR.us_new_obs(n)
+    o["values"].update({"segments": ["VI"], **values})
+    return o
+
+
+def _us_cat(r) -> str | None:
+    return LR.evaluate(r)["final"]
+
+
+@pytest.mark.parametrize("values, cat", [
+    ({"size_mm": "9.9"}, "US-2"), ({"size_mm": "10"}, "US-3"), ({"size_mm": "25"}, "US-3"),
+    ({"size_mm": "30", "us_benign": "cyst"}, "US-1"), ({"size_mm": "15", "us_benign": "hemangioma"}, "US-1"),
+    ({"size_mm": "7", "followed": True}, "US-1"),
+])
+def test_us_category_of_one_observation(values, cat):
+    r = _us()
+    r["observations"] = [_uo(1, **values)]
+    assert _us_cat(r) == cat
+
+
+def test_us_whole_examination_takes_the_highest_and_distortion_or_thrombus_is_positive():
+    r = _us()
+    r["no_obs"] = True
+    assert _us_cat(r) == "US-1"
+    r = _us()
+    r["observations"] = [_uo(1, size_mm="6"), _uo(2, size_mm="40", us_benign="cyst")]
+    assert _us_cat(r) == "US-2"
+    r["observations"].append(_uo(3, size_mm="12"))
+    ev = LR.evaluate(r)
+    assert ev["final"] == "US-3" and ev["why"] == ["opservacija 3: 12 mm, nije sigurno benigna (10 mm i više)"]
+    r = _us(distortion=True)
+    r["no_obs"] = True
+    assert _us_cat(r) == "US-3"
+    r = _us(thrombus=["portal"])
+    r["no_obs"] = True
+    assert _us_cat(r) == "US-3"
+
+
+def test_us_not_scored_under_18_or_without_risk():
+    r = _us(age_years="17")
+    r["observations"] = [_uo(1, size_mm="12")]
+    ev = LR.evaluate(r)
+    assert ev["final"] is None and "mlađi od 18" in ev["na"] and LR.highest(r) is None
+    r = _us(risk=[])
+    r["observations"] = [_uo(1, size_mm="12")]
+    assert "visokog rizika" in LR.evaluate(r)["na"]
+    assert "LI-RADS kategorije se ne primenjuju" in LR.report_text(r)
+
+
+def test_us_advice_by_category_and_visualisation_score():
+    def adv(cat_values, **a):
+        r = _us(**a)
+        r["observations"] = [_uo(1, **cat_values)] if cat_values else []
+        r["no_obs"] = not cat_values
+        return LR.evaluate(r)["advice"]
+    assert adv(None) == LR.US_ADVICE["US-1"]
+    assert adv(None, vis="B", vis_reason=["shadowing"]) == LR.US_ADVICE["US-1"]      # VIS-B: routine 6 months
+    assert adv({"size_mm": "6"}) == LR.US_ADVICE["US-2"]
+    assert adv({"size_mm": "6"}, vis="C") == LR.US_ADVICE_VISC                       # no risk factor: within 3 months
+    assert adv(None, vis="C", visc_risk=["bmi"]) == LR.US_ADVICE_VISC_ALT            # a risk factor: another way now
+    assert adv(None, vis="C", prev_visc=True) == LR.US_ADVICE_VISC_ALT               # VIS-C again
+    assert adv({"size_mm": "15"}, vis="C", visc_risk=["mash"]) == LR.US_ADVICE["US-3"]   # US-3 whatever the score
+    assert adv(None, not_rec=["ctp_c"]).endswith(LR.US_ADVICE_NOT_REC)
+
+
+def test_us_override_needs_a_reason_and_changes_the_advice():
+    r = _us()
+    r["observations"] = [_uo(1, size_mm="8")]
+    r["summary"]["cat_final"] = "US-3"
+    ev = LR.evaluate(r)
+    assert ev["cat"] == "US-2" and ev["final"] == "US-3" and ev["changed"]
+    assert ev["advice"] == LR.US_ADVICE["US-3"]
+    assert ("summary.reason", "Razlog promene US-2 u US-3") in LR.missing(r)
+    r["summary"]["reason"] = "nejasna ivica, verovatno veća"
+    assert LR.missing(r) == []
+    assert "izračunata US-2, razlog lekara: nejasna ivica, verovatno veća" in LR.report_text(r)
+
+
+def test_us_missing_items():
+    r = LR.us_blank("", "2026-12-10", "rad")
+    keys = {k for k, _t in LR.missing(r)}
+    assert {"patient_id", "age_years", "risk", "vis", "observations"} <= keys
+    r = _us(vis="C", distortion=True)
+    r["observations"] = [_uo(1, size_mm="12", followed=True), _uo(2, segments=[], us_benign="other")]
+    keys = {k for k, _t in LR.missing(r)}
+    assert {"vis_reason", "distortion_segments", "o1.followed", "o2.segments", "o2.size_mm", "o2.note"} <= keys
+
+
+def test_us_report_text_without_percentages():
+    r = _us(vis="B", vis_reason=["attenuation"], setting="inpatient", spleen_mm="140", ascites="small",
+            thrombus=["portal"], thrombus_flow="arterial")
+    r["observations"] = [_uo(1, size_mm="11.5", dims="10 x 9", echo="hypo")]
+    r["afp"] = {"id": "afp", "name": "AFP", "value": "35", "unit": "µg/L", "low": "", "high": "7", "date": ""}
+    t = LR.report_text(r)
+    assert t.startswith("ULTRAZVUK JETRE – LI-RADS US praćenje v2024")
+    assert "Prikazivost: VIS-B – slabljenje snopa (npr. steatoza)." in t
+    assert "Opservacija 1 (segment VI): 11,5 mm (ostali promeri 10 x 9 mm); hipoehogena." in t
+    assert "Novi tromb: vena porta (stablo ili grana); arterijski protok u trombu." in t
+    assert "Kategorija: US-3 (pozitivan nalaz), VIS-B." in t and "AFP: 35" in t
+    assert "%" not in t
+    assert LR.short_title(dict(r, lr_max="US-3")).startswith("UZ jetre (praćenje) 10.12.2026.")
+
+
+def test_us_store_kind_summary_and_take_over_only_from_ct_mr(db):
+    u = _users(db)
+    s = LR.LiradsStore(db.conn)
+    r = _us()
+    r["observations"] = [_uo(1, size_mm="8")]
+    r["summary"]["cat_final"] = "US-3"
+    r["summary"]["reason"] = "razlog"
+    f = s.finalize(r, u["rad"])
+    assert f["kind"] == "us" and f["rules"] == "us2024" and f["lr_max"] == "US-3"
+    assert f["summary"]["cat_calc"] == "US-2" and f["summary"]["cat_final"] == "US-3"
+    assert "LI-RADS US praćenje v2024" in f["report_text"]
+    assert s.previous("104242") is None                            # „Preuzmi lezije” reads CT/MR reports only
+    assert s.previous("104242", kind="us")["id"] == f["id"]
+    assert s.list()[0]["kind"] == "us"
+    with pytest.raises(LR.LiradsError):
+        s.finalize(dict(_us(), id=None, observations=[]), u["rad"])   # no observation and no „Bez opservacija”
+
+
+# ================================================================ treatment response v2024 (plan step 6)
+def _tra(**answers) -> dict:
+    r = LR.tra_blank("104242", "2026-12-10", "rad")
+    r["answers"] = {"age_years": "62", "risk": ["cirrhosis"], "modality": "mri_eca",
+                    "phases": ["arterial", "pvp", "delayed", "t2", "dwi"], "adequacy": "adequate", **answers}
+    return r
+
+
+def _to(n=1, **values) -> dict:
+    o = LR.tra_new_obs(n)
+    o["values"].update({"segments": ["VII"], "pre_cat": "LR-5", "pre_size_mm": "24", "pre_date": "2026-06-01",
+                        "treat_date": "2026-07-01", **values})
+    return o
+
+
+def _tra_cat(r=None, **values):
+    r = r or _tra()
+    r["observations"] = [_to(1, **values)]
+    return LR.evaluate(r)[1]["final"]
+
+
+@pytest.mark.parametrize("values, cat", [
+    # without radiation (ablation, embolisation, TACE, resection margin)
+    ({"treatment": "rfa", "masslike": "absent"}, "LR-TR Nonviable"),
+    ({"treatment": "mwa", "masslike": "uncertain"}, "LR-TR Equivocal"),
+    ({"treatment": "ctace", "masslike": "present"}, "LR-TR Viable"),
+    ({"treatment": "rfa", "masslike": "uncertain", "af_dwi": True}, "LR-TR Viable"),           # MRI AF: up
+    ({"treatment": "rfa", "masslike": "uncertain", "af_t2": True, "apply_af": False}, "LR-TR Equivocal"),
+    ({"treatment": "resection", "noneval": True}, "LR-TR Nonevaluable"),
+    # radiation (TARE, SBRT)
+    ({"treatment": "tare", "masslike": "absent"}, "LR-TR Nonviable"),
+    ({"treatment": "tare", "masslike": "uncertain"}, "LR-TR Nonprogressing"),                  # lower certainty
+    ({"treatment": "sbrt", "masslike": "present", "trend": "stable"}, "LR-TR Nonprogressing"),
+    ({"treatment": "sbrt", "masslike": "present", "trend": "decreased"}, "LR-TR Nonprogressing"),
+    ({"treatment": "sbrt", "masslike": "present", "trend": "unsure"}, "LR-TR Nonprogressing"),
+    ({"treatment": "tare", "masslike": "present", "trend": "new"}, "LR-TR Viable"),
+    ({"treatment": "tare", "masslike": "present", "trend": "increased"}, "LR-TR Viable"),
+    ({"treatment": "tare", "masslike": "present", "trend": "stable", "af_dwi": True}, "LR-TR Nonprogressing"),
+    ({"treatment": "tare", "masslike": "present", "trend": "stable", "af_dwi": True, "af_new": True}, "LR-TR Viable"),
+])
+def test_tra_category(values, cat):
+    assert _tra_cat(**values) == cat
+
+
+def test_tra_ancillary_features_count_only_on_mri_and_no_equivocal_after_radiation():
+    assert _tra_cat(_tra(modality="ct"), treatment="rfa", masslike="uncertain", af_dwi=True) == "LR-TR Equivocal"
+    r = _tra()
+    r["observations"] = [_to(1, treatment="tare", masslike="present", trend="stable", mass_mm="18")]
+    r["observations"][0]["cat_final"] = "LR-TR Equivocal"
+    r["observations"][0]["reason"] = "r"
+    assert any("posle zračenja nema kategorije" in t for _k, t in LR.missing(r))
+    r["observations"] = [_to(1, treatment="rfa", masslike="present", mass_mm="18")]
+    r["observations"][0]["cat_final"] = "LR-TR Nonprogressing"
+    r["observations"][0]["reason"] = "r"
+    assert any("samo posle zračenja" in t for _k, t in LR.missing(r))
+
+
+def test_tra_not_applicable_and_missing():
+    assert _tra_cat(_tra(age_years="16"), treatment="rfa", masslike="absent") is None
+    assert _tra_cat(_tra(phases=["pvp"]), treatment="rfa", masslike="absent") is None
+    r = _tra()
+    r["observations"] = [LR.tra_new_obs(1)]
+    keys = {k for k, _t in LR.missing(r)}
+    assert {"o1.segments", "o1.pre_cat", "o1.pre_size_mm", "o1.treatment", "o1.treat_date", "o1.cat"} <= keys
+    r["observations"] = [_to(1, treatment="rfa", masslike="present"), _to(2, treatment="rfa", noneval=True)]
+    keys = {k for k, _t in LR.missing(r)}
+    assert {"o1.mass_mm", "o2.noneval_reason"} <= keys
+    r = _tra()
+    assert ("observations", "Lečena opservacija: dodajte je ili preuzmite iz ranijeg izveštaja") in LR.missing(r)
+
+
+def test_tra_override_advice_and_text():
+    r = _tra(systemic=True)
+    r["observations"] = [_to(1, treatment="tare", masslike="present", trend="stable", mass_mm="18",
+                             prev_mass_mm="21", prev_mass_date="2026-09-01", location=["inside"]),
+                         _to(2, segments=["II"], treatment="rfa", noneval=True, noneval_reason=["timing"])]
+    ev = LR.evaluate(r)
+    assert ev[1]["advice"] == LR.TRA_ADVICE["LR-TR Nonprogressing"]
+    assert "pogrešno vreme arterijske faze" in ev[2]["advice"]
+    r["observations"][0]["cat_final"] = "LR-TR Viable"
+    assert ("o1.reason", "Opservacija 1: razlog promene LR-TR Nonprogressing u LR-TR Viable") in LR.missing(r)
+    r["observations"][0]["reason"] = "nova restrikcija na DWI, uz skraćen pregled"
+    t = LR.report_text(r)
+    assert t.startswith("CT/MR JETRE – LI-RADS CT/MR odgovor na lečenje v2024")
+    assert "Uz lokoregionalno lečenje i sistemska terapija (procena sa oprezom)." in t
+    assert ("Lečena opservacija 1 (segment VII): pre lečenja LR-5, 24 mm (01.06.2026.); lečenje: radioembolizacija "
+            "(TARE, Y-90) 01.07.2026.; masoliko prebojavanje (unutar lečene lezije), najveći masoliki deo 18 mm; u odnosu "
+            "na raniji pregled posle lečenja: stabilno (ranije 21 mm, 01.09.2026.).") in t
+    assert "Kategorija: LR-TR Viable (vijabilan tumor); izračunata LR-TR Nonprogressing, razlog lekara" in t
+    assert "ZAKLJUČAK: Lečena opservacija 1: LR-TR Viable; lečena opservacija 2: LR-TR Nonevaluable." in t
+    assert "%" not in t
+    assert LR.highest(r) == "LR-TR Viable"
+
+
+def test_tra_take_over_from_ct_mr_and_from_tra(db):
+    u = _users(db)
+    s = LR.LiradsStore(db.conn)
+    diag = _exam()
+    diag["exam_date"] = "2026-06-01"
+    diag["observations"] = [_obs(1, size_mm="24", aphe="nonrim", washout="nonperipheral"),
+                            _obs(2, segments=["II"], size_mm="8", benign="definite", benign_entity="cyst")]
+    diag = s.finalize(diag, u["rad"])
+    obs = LR.tra_observations_from(diag)
+    assert len(obs) == 1                                          # only LR-4, LR-5, LR-M are treated lesions
+    v = obs[0]["values"]
+    assert obs[0]["n"] == 1 and v["pre_cat"] == "LR-5" and v["pre_size_mm"] == "24" and v["pre_date"] == "2026-06-01"
+    assert s.previous("104242", kind=("tra", "ctmr"))["id"] == diag["id"]
+    t1 = _tra()
+    t1["exam_date"] = "2026-09-01"
+    t1["observations"] = [dict(obs[0], values=dict(v, treatment="tare", treat_date="2026-07-01", masslike="present",
+                                                   trend="stable", mass_mm="21"))]
+    t1 = s.finalize(t1, u["rad"])
+    assert t1["kind"] == "tra" and t1["lr_max"] == "LR-TR Nonprogressing"
+    assert s.previous("104242", kind=("tra", "ctmr"))["id"] == t1["id"]
+    assert s.previous("104242")["id"] == diag["id"]             # CT/MR „Preuzmi lezije” still reads CT/MR only
+    again = LR.tra_observations_from(t1)
+    w = again[0]["values"]
+    assert w["treatment"] == "tare" and w["prev_mass_mm"] == "21" and w["prev_mass_date"] == "2026-09-01"
+    assert w["pre_cat"] == "LR-5" and "masslike" not in w and "trend" not in w
+
+
+def test_treated_status_points_to_the_treatment_response_report():
+    assert "Procena odgovora na lečenje" in LR.STATUS.hint
+    assert "LI-RADS TRA" in LR.NO_CAT["treated"] and "nije deo ovog obrasca" not in LR.NO_CAT["treated"]
