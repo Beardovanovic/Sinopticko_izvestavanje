@@ -85,7 +85,8 @@ _LABELS = {      # the order tables of the centres are labelled in order_sources
     "archive_log": "arhiva kalupa i pločica", "konz_boards": "konzilijumi", "konz_entries": "konzilijumi",
     "second_looks": "druga mišljenja", "second_look_rules": "druga mišljenja", "second_look_passes": "druga mišljenja",
     "teach_entries": "nastavna zbirka", "teach_items": "nastavna zbirka",
-    "track_stations": "praćenje uzoraka", "track_scans": "praćenje uzoraka", "track_log": "praćenje uzoraka"}
+    "track_stations": "praćenje uzoraka", "track_scans": "praćenje uzoraka", "track_log": "praćenje uzoraka",
+    "lirads_reports": "nalazi LI-RADS", "lirads_log": "nalazi LI-RADS"}
 
 
 
