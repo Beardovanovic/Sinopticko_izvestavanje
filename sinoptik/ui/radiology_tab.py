@@ -34,6 +34,29 @@ from . import hitno as hitno_ui
 from .breast_map import LEGEND, SHAPES, BreastMap
 
 
+# Other signed radiology reports of the patient shown in the same tab, read only (no diagram, no orders): one entry per
+# report kind – key, of_patient(conn, pid) -> signed reports, title(report, names), text(report, names).
+# LI-RADS CT/MR jetre (plan step 4, 10 Dec 2026); further kinds (O-RADS) add their own entry the same way.
+def _lirads_signed(conn, pid: str) -> list[dict]:
+    from .. import lirads as LR
+    return [r for r in LR.LiradsStore(conn).of_patient(pid) if r.get("status") == "final"]
+
+
+def _lirads_text(r: dict, names: dict) -> str:
+    from .. import lirads as LR
+    return r.get("report_text") or LR.report_text(r, names)
+
+
+def _lirads_title(r: dict, names: dict) -> str:
+    from .. import lirads as LR
+    return LR.short_title(r, names)
+
+
+EXTRA_REPORTS: list[dict] = [
+    {"key": "lirads", "of_patient": _lirads_signed, "title": _lirads_title, "text": _lirads_text},
+]
+
+
 def report_title(r: dict, names: dict) -> str:
     """„Ultrazvuk desne dojke 29.11.2026. · dr Ivana Ivić · BI-RADS 4C”."""
     m = I.MODALITIES.get(r.get("modality"))
@@ -165,7 +188,7 @@ class RadiologyPanel(QWidget):
         v.addWidget(self.breast_box, 3)
         brow = QHBoxLayout()
         self.copy_btn = QPushButton("Kopiraj nalaz radiologa")
-        self.copy_btn.setToolTip("Tekst potpisanog BI-RADS ili O-RADS izveštaja u clipboard (npr. za klinički podatak)")
+        self.copy_btn.setToolTip("Tekst potpisanog BI-RADS, O-RADS ili LI-RADS izveštaja u clipboard (npr. za klinički podatak)")
         self.copy_btn.clicked.connect(self.copy)
         brow.addWidget(self.copy_btn)
         brow.addStretch(1)
@@ -194,6 +217,11 @@ class RadiologyPanel(QWidget):
                        if r.get("status") == "final"]
             except storage.Errors:
                 gyn = []
+            for extra in EXTRA_REPORTS:
+                try:
+                    gyn += [dict(r, _kind=extra["key"]) for r in extra["of_patient"](self.db.conn, self.pid)]
+                except storage.Errors:
+                    pass
             if gyn:
                 self.reports = sorted(self.reports + gyn, key=lambda r: (r.get("exam_date") or "",
                                                                          r.get("finalized_at") or ""), reverse=True)
@@ -203,13 +231,13 @@ class RadiologyPanel(QWidget):
             self.head.setText(f"„{self.pid}” nije bolnički ID pacijenta ({I.PATIENT_ID_RULE})")
         elif not self.reports:
             self.head.setText(f"Za pacijenta <b>{self.pid}</b> nema potpisanih BI-RADS izveštaja Centra za imidžing "
-                              "dijagnostiku ni potpisanih O-RADS izveštaja.")
+                              "dijagnostiku ni potpisanih O-RADS i LI-RADS izveštaja.")
         else:
             self.head.setText(f"Radiološki nalazi pacijenta <b>{self.pid}</b> · samo čitanje")
         self.pick.blockSignals(True)
         self.pick.clear()
         for r in self.reports:
-            self.pick.addItem(orads_title(r, self.names) if is_orads(r) else report_title(r, self.names), r["id"])
+            self.pick.addItem(self._title(r), r["id"])
         self.pick.blockSignals(False)
         self.pick.setEnabled(bool(self.reports))
         self._show()
@@ -220,9 +248,30 @@ class RadiologyPanel(QWidget):
         i = self.pick.currentIndex()
         return self.reports[i] if 0 <= i < len(self.reports) else None
 
+    @staticmethod
+    def _extra(r: dict | None) -> dict | None:
+        return next((x for x in EXTRA_REPORTS if r is not None and x["key"] == r.get("_kind")), None)
+
+    def _title(self, r: dict) -> str:
+        x = self._extra(r)
+        if x:
+            return x["title"](r, self.names)
+        return orads_title(r, self.names) if is_orads(r) else report_title(r, self.names)
+
     def _show(self, _i=None):
         r = self.current()
         self.copy_btn.setEnabled(r is not None)
+        extra = self._extra(r)
+        if extra is not None:                  # a LI-RADS (or other) report: its text only, read only
+            self.breast_box.setVisible(False)
+            self.text.setPlainText(extra["text"](r, self.names))
+            self.orders.clear()
+            self.orders.hide()
+            self._orders = []
+            self._links = {}
+            self._hitno_menu()
+            self._link_menu()
+            return
         if r is None:
             self.text.clear()
             self.orders.clear()
@@ -310,7 +359,7 @@ class RadiologyPanel(QWidget):
 
     def _picked(self, n: int):
         r = self.current()
-        if r is not None and not is_orads(r):
+        if r is not None and not is_orads(r) and self._extra(r) is None:
             self.map.set_points([I.map_point(r, f) for f in r.get("findings") or []], n)
 
     def copy(self):

@@ -1,0 +1,419 @@
+"""LI-RADS CT/MR jetre (plan step 4, 10 Dec 2026): the rules of the ACR CT/MRI v2018 Core in our own words, the
+applicability, threshold growth, the ancillary features and tie-break, the doctor's override, AFP, the report text and
+the store (version-checked saves, full-snapshot log, signed text, own reopen within 3 days)."""
+import json
+from datetime import datetime, timedelta
+
+import pytest
+
+from sinoptik import lirads as LR
+from sinoptik.db import CaseDB
+
+PW = "lozinka12345"
+
+
+@pytest.fixture
+def db(tmp_path):
+    d = CaseDB(tmp_path / "lr.db", {})
+    yield d
+    d.conn.close()
+
+
+def _users(db):
+    u = db.users
+    return {"admin": u.create("admin", "Ana Admin", "admin", PW, must_change=False),
+            "rad": u.create("rad", "Ivana Ivić", "radiologist", PW, title="dr", must_change=False),
+            "rad2": u.create("rad2", "Marko Marić", "radiologist", PW, title="dr", must_change=False),
+            "rez": u.create("rez", "Rada Rezident", "resident", PW, must_change=False),
+            "pat": u.create("pat", "Petar Patolog", "pathologist", PW, title="dr", must_change=False)}
+
+
+def _exam(**answers) -> dict:
+    r = LR.blank("104242", "2026-12-10", "rad")
+    r["answers"] = {"age_years": "62", "risk": ["cirrhosis"], "modality": "ct",
+                    "phases": ["arterial", "pvp", "delayed"], "adequacy": "adequate", **answers}
+    return r
+
+
+def _obs(n=1, **values) -> dict:
+    o = LR.new_obs(n)
+    o["values"].update({"segments": ["VII"], **values})
+    return o
+
+
+def _cat(report, obs) -> str | None:
+    return LR.evaluate_obs(report, obs)["cat"]
+
+
+def _complete() -> dict:
+    r = _exam()
+    r["observations"] = [_obs(1, size_mm="23", aphe="nonrim", washout="nonperipheral", capsule=True)]
+    return r
+
+
+# ---------------------------------------------------------------- the diagnostic table (research Part B 2.5)
+@pytest.mark.parametrize("aphe, size, wash, cap, thr, cat", [
+    # no nonrim APHE, < 20 mm
+    (False, 15, False, False, False, "LR-3"), (False, 15, True, False, False, "LR-3"),
+    (False, 15, True, True, False, "LR-4"), (False, 15, True, True, True, "LR-4"),
+    # no nonrim APHE, >= 20 mm
+    (False, 20, False, False, False, "LR-3"), (False, 25, True, False, False, "LR-4"),
+    (False, 25, True, True, True, "LR-4"),
+    # nonrim APHE, < 10 mm: never LR-5
+    (True, 9.9, False, False, False, "LR-3"), (True, 9, True, False, False, "LR-4"),
+    (True, 9, True, True, True, "LR-4"),
+    # nonrim APHE, 10-19 mm
+    (True, 10, False, False, False, "LR-3"), (True, 15, False, True, False, "LR-4"),
+    (True, 15, True, False, False, "LR-5"), (True, 15, False, False, True, "LR-5"),
+    (True, 19.9, True, True, False, "LR-5"), (True, 15, False, True, True, "LR-5"),
+    # nonrim APHE, >= 20 mm
+    (True, 20, False, False, False, "LR-4"), (True, 30, False, True, False, "LR-5"),
+    (True, 30, True, True, True, "LR-5"),
+])
+def test_table(aphe, size, wash, cap, thr, cat):
+    assert LR.table_category(aphe, size, wash, cap, thr) == cat
+
+
+def test_table_from_the_form():
+    r = _exam()
+    assert _cat(r, _obs(size_mm="15", aphe="nonrim", washout="nonperipheral")) == "LR-5"
+    assert _cat(r, _obs(size_mm="15", aphe="nonrim", capsule=True)) == "LR-4"
+    assert _cat(r, _obs(size_mm="8", aphe="nonrim", washout="nonperipheral", capsule=True)) == "LR-4"
+    assert _cat(r, _obs(size_mm="25")) == "LR-3"
+
+
+# ---------------------------------------------------------------- step 1: special categories
+def test_lr_nc_tiv_and_benign_come_first():
+    r = _exam()
+    big = {"size_mm": "30", "aphe": "nonrim", "washout": "nonperipheral"}
+    assert _cat(r, _obs(nc=True, **big)) == "LR-NC"
+    assert _cat(r, _obs(tiv="definite", tiv_vessels=["mpv"], **big)) == "LR-TIV"
+    assert _cat(r, _obs(tiv="suspected", **big)) == "LR-5"           # unsure TIV never gives LR-TIV
+    assert _cat(r, _obs(size_mm="12", benign="definite", benign_entity="cyst")) == "LR-1"
+    assert _cat(r, _obs(benign="disappeared")) == "LR-1"
+    assert _cat(r, _obs(size_mm="12", benign="probable", benign_entity="hemangioma")) == "LR-2"
+    assert _cat(r, _obs(size_mm="12", benign="distinctive")) == "LR-2"
+
+
+def test_lr_m_when_lr5_criteria_are_not_met():
+    r = _exam()
+    assert _cat(r, _obs(size_mm="25", aphe="rim")) == "LR-M"                       # rim APHE = targetoid
+    assert _cat(r, _obs(size_mm="25", washout="peripheral")) == "LR-M"
+    assert _cat(r, _obs(size_mm="25", targetoid=["central"])) == "LR-M"
+    assert _cat(r, _obs(size_mm="25", nontargetoid=["necrosis"])) == "LR-M"
+    # table LR-4 with an LR-M feature: LR-M
+    assert _cat(r, _obs(size_mm="25", aphe="nonrim", nontargetoid=["infiltrative"])) == "LR-M"
+
+
+def test_lr5_criteria_win_over_lr_m_features():
+    """ACR CT/MRI v2018 Core p.22 (LR-M: "Not meeting LR-5 criteria"), p.28 and p.39 FAQ; coordinator 10 Dec 2026."""
+    r = _exam()
+    o = _obs(size_mm="25", aphe="nonrim", washout="nonperipheral", nontargetoid=["infiltrative"])
+    ev = LR.evaluate_obs(r, o)
+    assert ev["cat"] == "LR-5"
+    assert any("kriterijumi LR-5" in n for n in ev["notes"])
+    o["values"]["unsure"] = "5-M"                     # the doctor's own doubt: the lower certainty
+    assert _cat(r, o) == "LR-M"
+
+
+def test_tiv_cause_and_advice():
+    o = _obs(size_mm="30", tiv="definite", tiv_vessels=["mpv", "rpv"], tiv_contig="lr5")
+    ev = LR.evaluate(dict(_exam(), observations=[o]))[1]
+    assert ev["final"] == "LR-TIV"
+    assert "glavno stablo vene porte, desna grana vene porte" in ev["advice"]
+    assert "sigurno poreklom od hepatocelularnog karcinoma" in ev["advice"]
+    o["values"]["tiv_contig"] = "targetoid"
+    assert "nije hepatocelularni" in LR.advice(o, "LR-TIV")
+    o["values"]["tiv_contig"] = "other"
+    assert "verovatno poreklom" in LR.advice(o, "LR-TIV")
+
+
+# ---------------------------------------------------------------- applicability
+def test_no_category_without_high_risk_or_for_children():
+    r = _exam(risk=[])
+    o = _obs(size_mm="25", aphe="nonrim", washout="nonperipheral")
+    ev = LR.evaluate_obs(r, o)
+    assert ev["cat"] is None and "visokog rizika" in ev["no_cat"]
+    assert LR.final_category(r, dict(o, cat_final="LR-5")) is None          # no override around it
+    r = _exam(age_years="17")
+    assert LR.evaluate_obs(r, o)["no_cat"] == "pacijent je mlađi od 18 godina"
+    assert LR.not_applicable(_exam(age_years="18")) is None
+    assert "kongenitalne" in LR.not_applicable(_exam(excluded=True))
+    assert "dve faze" in LR.not_applicable(_exam(phases=["pvp", "t2"]))
+    assert LR.not_applicable(_exam(phases=[])) is None                      # missing() asks for the phases
+    text = LR.report_text(dict(_exam(risk=[]), observations=[o]))
+    assert "LI-RADS kategorije se ne primenjuju" in text and "Kategorija:" not in text
+
+
+def test_observations_without_a_category():
+    r = _exam()
+    for status, word in (("path_malignant", "malignitet"), ("path_benign", "nehepatocelularna"),
+                         ("treated", "lečena")):
+        ev = LR.evaluate_obs(r, _obs(size_mm="25", aphe="nonrim", washout="nonperipheral", status=status))
+        assert ev["cat"] is None and word in ev["no_cat"]
+    assert _cat(r, _obs(size_mm="25", aphe="nonrim", washout="nonperipheral", status="path_hep")) == "LR-5"
+
+
+# ---------------------------------------------------------------- growth
+def test_threshold_growth_from_unrounded_sizes():
+    g = LR.growth("15", "10", "2026-12-10", "2026-06-10")
+    assert g["threshold"] and round(g["pct"]) == 50
+    # 14.96 / 9.98 = +49.9 %: rounding both to whole mm (15 / 10) would wrongly give 50 %
+    assert not LR.growth("14.96", "9.98", "2026-12-10", "2026-06-10")["threshold"]
+    assert LR.growth("14.96", "9.98", "2026-12-10", "2026-06-10")["subthreshold"]
+    assert not LR.growth("20", "10", "2026-12-11", "2026-06-10")["threshold"]          # over 6 months
+    assert LR.growth("20", "10", "2026-12-11", "2026-06-10")["subthreshold"]
+    assert LR.growth("20", "10", "2026-06-10", "2026-12-10") is None                 # earlier exam later
+    assert LR.growth("20", "", "2026-12-10", "2026-06-10") is None
+    assert LR.growth("20", "10", "2026-12-10", "10.06.2026.")["threshold"]           # a typed date
+
+
+def test_threshold_growth_counts_as_a_major_feature():
+    r = _exam()
+    o = _obs(size_mm="15", aphe="nonrim", prev_size_mm="9.5", prev_date="2026-08-01")
+    ev = LR.evaluate_obs(r, o)
+    assert ev["threshold"] and ev["cat"] == "LR-5"
+    o["values"]["pseudo"] = True                       # possible pseudolesion: the calculated growth is not counted
+    assert _cat(r, o) == "LR-3"
+    o["values"]["threshold"] = True                    # the doctor ticks it by hand (older exam compared manually)
+    assert _cat(r, o) == "LR-5"
+    o2 = _obs(size_mm="15", aphe="nonrim", prev_threshold=True)       # carried from the earlier report
+    assert _cat(r, o2) == "LR-5"
+    o3 = _obs(size_mm="15", aphe="nonrim", prev_size_mm="12", prev_date="2026-08-01")
+    assert any("Rast ispod praga" in n for n in LR.evaluate_obs(r, o3)["notes"])
+
+
+# ---------------------------------------------------------------- ancillary features and tie-break
+def test_ancillary_features():
+    r = _exam()
+    base = {"size_mm": "25"}                                                   # LR-3 by the table
+    assert _cat(r, _obs(af_mal=["dwi"], **base)) == "LR-4"
+    assert _cat(r, _obs(af_hcc=["mosaic"], **base)) == "LR-4"
+    assert _cat(r, _obs(af_ben=["stable"], **base)) == "LR-2"
+    assert _cat(r, _obs(af_mal=["dwi"], af_ben=["stable"], **base)) == "LR-3"
+    assert _cat(r, _obs(af_mal=["dwi"], apply_af=False, **base)) == "LR-3"
+    # never up to LR-5
+    assert _cat(r, _obs(size_mm="25", aphe="nonrim", af_mal=["dwi", "t2"])) == "LR-4"
+    # LR-5 down to LR-4 with a benign feature (the Core does not forbid it; coordinator point 5)
+    assert _cat(r, _obs(size_mm="25", aphe="nonrim", washout="nonperipheral", af_ben=["blood_pool"])) == "LR-4"
+    # LR-1 cannot go lower; LR-M and LR-TIV are not adjusted
+    assert _cat(r, _obs(size_mm="12", benign="definite", benign_entity="cyst", af_ben=["t2"])) == "LR-1"
+    assert _cat(r, _obs(size_mm="25", aphe="rim", af_ben=["t2"])) == "LR-M"
+    assert _cat(r, _obs(size_mm="25", tiv="definite", af_ben=["t2"])) == "LR-TIV"
+
+
+@pytest.mark.parametrize("values, pair, cat", [
+    ({"size_mm": "12", "benign": "definite", "benign_entity": "cyst"}, "1-2", "LR-2"),
+    ({"size_mm": "12", "benign": "probable", "benign_entity": "cyst"}, "2-3", "LR-3"),
+    ({"size_mm": "25", "aphe": "nonrim"}, "3-4", "LR-3"),
+    ({"size_mm": "25", "aphe": "nonrim", "washout": "nonperipheral"}, "4-5", "LR-4"),
+    ({"size_mm": "25", "aphe": "nonrim", "washout": "nonperipheral"}, "5-M", "LR-M"),
+])
+def test_tie_break_takes_the_lower_certainty(values, pair, cat):
+    assert _cat(_exam(), _obs(unsure=pair, **values)) == cat
+
+
+def test_tie_break_pair_not_about_the_category_is_ignored():
+    ev = LR.evaluate_obs(_exam(), _obs(size_mm="25", unsure="4-5"))
+    assert ev["cat"] == "LR-3" and any("nije primenjeno" in n for n in ev["notes"])
+
+
+# ---------------------------------------------------------------- the doctor's category, missing items
+def test_override_needs_a_reason_and_is_printed():
+    r = _complete()
+    o = r["observations"][0]
+    o["cat_final"] = "LR-4"
+    assert ("o1.reason", "Opservacija 1: razlog promene LR-5 u LR-4") in LR.missing(r)
+    o["reason"] = "artefakt pokreta u kasnoj fazi"
+    assert not LR.missing(r)
+    text = LR.report_text(r)
+    assert "Kategorija: LR-4 (verovatno HCC); izračunata LR-5, razlog lekara: artefakt pokreta u kasnoj fazi." in text
+
+
+def test_lr5_below_10_mm_is_refused():
+    r = _exam()
+    o = _obs(size_mm="8", aphe="nonrim", washout="nonperipheral", cat_final="LR-5", reason="x")
+    o["cat_final"] = "LR-5"
+    r["observations"] = [o]
+    assert any(k == "o1.cat" and "10 mm" in t for k, t in LR.missing(r))
+
+
+def test_missing_items():
+    r = LR.blank("", "2026-12-10")
+    keys = {k for k, _t in LR.missing(r)}
+    assert {"patient_id", "age_years", "risk", "modality", "phases", "adequacy", "observations"} <= keys
+    r = _exam(adequacy="limited")
+    r["no_obs"] = True
+    assert [k for k, _t in LR.missing(r)] == ["adequacy"]               # the reason in the comment
+    r["comments"] = {"adequacy": "artefakti disanja"}
+    assert LR.missing(r) == []
+    r = _exam()
+    r["observations"] = [_obs(size_mm="25", aphe="rim")]                 # LR-M needs the likely etiology
+    assert [k for k, _t in LR.missing(r)] == ["o1.etiology"]
+    r["observations"] = [_obs(size_mm="25", tiv="definite")]
+    assert {"o1.tiv_vessels", "o1.tiv_contig"} <= {k for k, _t in LR.missing(r)}
+    r["observations"] = [_obs(size_mm="22", benign="distinctive")]
+    assert any("manji od 20 mm" in t for _k, t in LR.missing(r))
+    r = _exam(modality="ct", phases=["arterial", "pvp", "hbp"])
+    r["no_obs"] = True
+    assert any("hepatobilijarno sredstvo" in t for _k, t in LR.missing(r))
+    r = _exam(modality="mri_hba", phases=["arterial", "transitional", "hbp"])
+    r["observations"] = [_obs(size_mm="15", aphe="nonrim", washout="nonperipheral")]
+    keys = {k for k, _t in LR.missing(r)}
+    assert "hbp_ok" in keys and "o1.washout" in keys                     # gadoxetate: washout only in PVP
+
+
+# ---------------------------------------------------------------- AFP and the settings
+def test_afp_line_with_the_administrators_range(db):
+    u = _users(db)
+    assert LR.afp_setting(db.setting) == {"unit": "µg/L", "low": "", "high": ""}
+    with pytest.raises(LR.LiradsError):
+        LR.save_afp_setting(db.set_setting, u["rad"], "µg/L", "", "7")
+    LR.save_afp_setting(db.set_setting, u["admin"], "µg/L", "", "7,0")
+    s = LR.afp_setting(db.setting)
+    assert s == {"unit": "µg/L", "low": "", "high": "7"}
+    row = LR.afp_row(None, s)
+    row.update(value="350", date="01.12.2026.")
+    r = dict(_complete(), afp=row)
+    assert "AFP: 350 µg/L (< 7) ↑ 01.12.2026." in LR.report_text(r)
+    # the saved row keeps its range after the Administrator changes the setting
+    LR.save_afp_setting(db.set_setting, u["admin"], "µg/L", "", "10")
+    assert LR.afp_row(row, LR.afp_setting(db.setting))["high"] == "7"
+    assert LR.evaluate(r)[1]["final"] == "LR-5"                         # no interpretation: no change
+
+
+def test_risk_percentages_only_with_the_setting_and_never_printed(db):
+    u = _users(db)
+    assert not LR.risk_shown(db.setting)
+    with pytest.raises(LR.LiradsError):
+        LR.save_risk_setting(db.set_setting, u["rad"], True)
+    LR.save_risk_setting(db.set_setting, u["admin"], True)
+    assert LR.risk_shown(db.setting)
+    text = LR.report_text(_complete())
+    assert "94 %" not in text and "HCC 94" not in text and "%" not in text
+
+
+# ---------------------------------------------------------------- the text
+def test_report_text():
+    r = _complete()
+    r["answers"].update(indication="ciroza, HBV, skrining", comparison="CT 01.06.2026.", conclusion="Nova lezija")
+    r["observations"].append(_obs(2, segments=["II", "III"], size_mm="7", benign="definite", benign_entity="cyst"))
+    r["observations"][1]["advice_print"] = False
+    text = LR.report_text(r, {"rad": "dr Ivana Ivić"})
+    assert text.startswith("CT/MR JETRE – LI-RADS CT/MR v2018\n")
+    assert "Lekar: dr Ivana Ivić" in text
+    assert "Grupa visokog rizika: ciroza jetre." in text
+    assert "Opservacija 1 (segment VII): 23 mm; glavne osobine: ne-rubno arterijsko pojačanje, ne-periferno " \
+           "ispiranje, kapsula koja se prebojava." in text
+    assert "Kategorija: LR-5 (HCC)." in text
+    assert "Preporuka: Hepatocelularni karcinom prema slikovnim kriterijumima" in text
+    assert "Opservacija 2 (segmenti II, III): 7 mm; sigurno benigna – cista." in text
+    assert text.count("Preporuka:") == 1                                # observation 2: not printed
+    assert "ZAKLJUČAK: Nova lezija. Opservacija 1: LR-5; opservacija 2: LR-1." in text
+    assert "MKB" not in text
+    r = _exam()
+    r["no_obs"] = True
+    assert LR.ADVICE_NONE in LR.report_text(r)
+    html = LR.report_html(_complete())
+    assert "NACRT" in html and "LI-RADS CT/MR v2018" in html
+
+
+def test_advice_lines_are_our_own_and_complete():
+    assert set(LR.ADVICE) == set(LR.CATS)
+    for c in LR.CATS:
+        assert LR.ADVICE[c] and "ACR" not in LR.ADVICE[c]
+
+
+# ---------------------------------------------------------------- the store
+def test_store_save_sign_reopen_and_log(db):
+    u = _users(db)
+    s = LR.LiradsStore(db.conn)
+    with pytest.raises(LR.LiradsError):
+        s.save(_complete(), u["rez"])                                   # residents have no access
+    with pytest.raises(LR.LiradsError):
+        s.save(_complete(), u["pat"])
+    r = s.save(_complete(), u["rad"])
+    assert r["version"] == 1 and r["lr_max"] == "LR-5" and r["rules"] == LR.RULES and r["kind"] == "ctmr"
+    assert r["observations"][0]["cat_calc"] == "LR-5"
+    stale = dict(r)
+    r = s.save(dict(r, answers=dict(r["answers"], conclusion="x")), u["rad"])
+    with pytest.raises(LR.ConflictError):
+        s.save(stale, u["rad2"])
+    signed = s.finalize(r, u["rad"], {"rad": "dr Ivana Ivić"})
+    assert signed["status"] == "final" and "Elektronski potpisao: dr Ivana Ivić" in signed["report_text"]
+    with pytest.raises(LR.ConflictError):
+        s.save(signed, u["rad"])
+    assert not LR.may_reopen(u["rad2"], signed)
+    assert LR.may_reopen(u["rad"], signed)
+    late = datetime.now() + timedelta(days=LR.REOPEN_DAYS, hours=1)
+    assert not LR.may_reopen(u["rad"], signed, late) and LR.may_reopen(u["admin"], signed, late)
+    with pytest.raises(LR.LiradsError):
+        s.reopen(signed["id"], u["rad"], "  ")
+    back = s.reopen(signed["id"], u["rad"], "ispravka segmenta")
+    assert back["status"] == "draft" and back["report_text"] is None
+    log = s.log(signed["id"])
+    assert [x["action"] for x in log] == ["created", "saved", "saved", "finalized", "reopened"]
+    assert log[-1]["reason"] == "ispravka segmenta"
+    assert json.loads(log[3]["snapshot"])["report_text"].startswith("CT/MR JETRE")
+    assert s.list("1042")[0]["id"] == signed["id"] and s.list("999") == []
+
+
+def test_finalize_refuses_an_incomplete_report(db):
+    u = _users(db)
+    s = LR.LiradsStore(db.conn)
+    r = _complete()
+    r["answers"].pop("adequacy")
+    with pytest.raises(LR.LiradsError, match="Kvalitet pregleda"):
+        s.finalize(r, u["rad"])
+
+
+def test_override_is_stored_and_logged(db):
+    u = _users(db)
+    s = LR.LiradsStore(db.conn)
+    r = _complete()
+    r["observations"][0].update(cat_final="LR-4", reason="nesiguran arterijski talas")
+    signed = s.finalize(r, u["rad"])
+    o = signed["observations"][0]
+    assert (o["cat_calc"], o["cat_final"], o["reason"]) == ("LR-5", "LR-4", "nesiguran arterijski talas")
+    snap = json.loads(s.log(signed["id"])[-1]["snapshot"])
+    assert snap["observations"][0]["cat_calc"] == "LR-5"
+    assert "izračunata LR-5, razlog lekara: nesiguran arterijski talas" in signed["report_text"]
+    assert signed["lr_max"] == "LR-4"
+
+
+def test_take_over_observations_from_the_previous_signed_report(db):
+    u = _users(db)
+    s = LR.LiradsStore(db.conn)
+    first = _exam()
+    first["exam_date"] = "2026-08-01"
+    first["observations"] = [_obs(1, size_mm="9.6", aphe="nonrim"),
+                             _obs(3, segments=["II"], size_mm="20", status="treated"),
+                             _obs(4, segments=["V"], size_mm="12", aphe="nonrim", threshold=True)]
+    signed = s.finalize(first, u["rad"])
+    draft = s.save(dict(_exam(), observations=[]), u["rad"])
+    assert s.previous("104242", draft["id"], "2026-12-10")["id"] == signed["id"]
+    assert s.previous("104242", draft["id"], "2026-07-01") is None
+    obs = LR.observations_from(signed, "2026-12-10")
+    assert [o["n"] for o in obs] == [1, 3, 4]                            # the numbers stay
+    v1 = obs[0]["values"]
+    assert v1["segments"] == ["VII"] and v1["prev_size_mm"] == "9.6" and v1["prev_date"] == "2026-08-01"
+    assert v1["prev_cat"] == "LR-3" and "aphe" not in v1                  # features described anew
+    assert obs[1]["values"]["status"] == "treated"
+    assert obs[2]["values"]["prev_threshold"] is True                     # once present, it stays
+    now = dict(_exam(), observations=obs)
+    obs[0]["values"].update(size_mm="15", aphe="nonrim")                  # +56 % in 4 months
+    assert LR.evaluate(now)[1]["final"] == "LR-5"
+    obs[2]["values"].update(size_mm="12", aphe="nonrim")
+    assert LR.evaluate(now)[4]["final"] == "LR-5"
+    assert LR.next_n(obs) == 5
+
+
+def test_tables_made_on_first_use_and_labelled_for_the_merge(db):
+    from sinoptik import dbmerge
+    LR.LiradsStore(db.conn)
+    names = {r[0] for r in db.conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+    assert {"lirads_reports", "lirads_log"} <= names
+    assert "lirads_reports" in dbmerge.LABELS and "lirads_log" in dbmerge.LABELS
+    plan = [r[3] for r in db.conn.execute("EXPLAIN QUERY PLAN SELECT MAX(updated_at) FROM lirads_reports")]
+    assert any("lirads_reports_updated" in p for p in plan)
+
