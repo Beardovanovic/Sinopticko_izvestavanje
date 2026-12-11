@@ -24,6 +24,30 @@ git switch -c moja-grana origin/release/v0.5
   uz preporuku se dodaje napomena da AFP tumači lekar koji je uputio pacijenta. Bez procenata rizika. Bez promene
   šeme baze.
 
+## v0.145.0 — LI-RADS: uputnica za biopsiju jetre i potpisan nalaz nazad (2026-12-10)
+
+- **„Uputnica za biopsiju…”** na svakoj opservaciji u prozoru **„LI-RADS…”** (CT/MR, ultrazvučno praćenje, odgovor
+  na lečenje), i na potpisanom izveštaju. Nacrt izveštaja se prvo čuva; uputnica preuzima segment, veličinu i LI-RADS
+  kategoriju opservacije, vrstu i datum pregleda, faktore rizika i AFP kao kliničke podatke (lekar ih može menjati).
+- Broj uputnice **IMG-nnnn/yy** – isti niz brojeva kao uputnice Centra za imidžing dijagnostiku i radiološke O-RADS
+  uputnice. Piše je samo radiolog specijalista (ili administrator).
+- Polja: vrsta biopsije, šta se uzima (opservacija, ili opservacija i posebno pozadinska jetra), navođenje, igla,
+  broj cilindara, fiksativ, vreme uzimanja i stavljanja u fiksativ; „Hitno” (patolog ili administrator),
+  poništavanje uz razlog, dnevnik uputnice, štampa uputnice (A4, ID pacijenta kao bar-kod) i nalepnice (56 × 30 mm).
+- **„Prijem LI-RADS biopsija…”** na tabli laboratorije: tehničar Histolaba upisuje broj slučaja (PH) i potvrđuje
+  sopstvenom lozinkom; uputnica se povezuje sa slučajem. Slučaj može imati samo šablon „Jetra – iglena biopsija”,
+  CAP protokol hepatocelularnog karcinoma ili CAP protokol intrahepatičnih žučnih vodova.
+- **Potpisan nalaz patologije nazad**: kartica „Patologija” u prozoru LI-RADS (samo čitanje), ispod opservacije
+  kratka linija „Patologija – PH …: dijagnoza” (dijagnoza slučaja kako je napisana, bez tumačenja) i oznaka „P” na
+  markeru šeme jetre (tekst u opisu oznake).
+- Kartica „Radiologija” u slučaju patologije prikazuje i LI-RADS uputnice uz potpisan izveštaj („Poveži sa ovim
+  slučajem ▾”, „Novi slučaj po uputnici ▾”, „Hitno ▾”).
+- Novi histološki šablon **„Jetra – iglena biopsija”**: fokalna lezija (adekvatnost, cilindri, tip tumora i
+  gradus, IHH, pozadinska jetra) i netumorska jetra (aktivnost, fibroza sa imenovanim sistemom, steatoza, gvožđe),
+  sa predlogom jednolinijske dijagnoze.
+- Bez imena pacijenta i broja prijema, bez MKB-10 i bez procenata rizika. Bez promene šeme baze (nove tabele se
+  prave pri prvoj upotrebi).
+
 ## v0.144.0 — LI-RADS šema jetre sa segmentima po Couinaud-u (2026-12-10)
 
 - U prozoru **„LI-RADS…”** nova kartica **„Šema”** (desno, pored „Izveštaj” i „Nedostaje”): jetra spreda (desni

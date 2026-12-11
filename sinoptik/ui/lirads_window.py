@@ -12,7 +12,8 @@ from __future__ import annotations
 from datetime import date
 
 from PySide6.QtCore import QDate, QRegularExpression, Qt, QTimer, Signal
-from PySide6.QtGui import QAction, QDoubleValidator, QFont, QGuiApplication, QKeySequence, QRegularExpressionValidator
+from PySide6.QtGui import (QAction, QCursor, QDoubleValidator, QFont, QGuiApplication, QKeySequence,
+                           QRegularExpressionValidator)
 from PySide6.QtWidgets import (QApplication, QButtonGroup, QCheckBox, QComboBox, QDateEdit, QDialog,
                                QDialogButtonBox, QFileDialog, QFormLayout, QFrame, QGridLayout, QGroupBox,
                                QHBoxLayout, QInputDialog, QLabel, QLineEdit, QListWidget, QListWidgetItem,
@@ -21,9 +22,10 @@ from PySide6.QtWidgets import (QApplication, QButtonGroup, QCheckBox, QComboBox,
                                QWidget)
 
 from .. import lirads as LR
+from .. import lirads_orders as LRO
 from .. import storage
 from .. import thyroid_lab as TL
-from ..auth import User
+from ..auth import User, ui_visible
 from . import theme
 from .auth_dialogs import confirm_password
 from .lirads_map import LiverMap, obs_point
@@ -282,6 +284,7 @@ class ObsCard(QGroupBox):
     the one category of the examination (the category, its reason and advice are on the form, not on the card)."""
     changed = Signal()
     remove = Signal(object)
+    order = Signal(object)                     # v0.145.0: „Uputnica za biopsiju…” of this observation
 
     def __init__(self, obs: dict, parent=None, kind: str = LR.KIND_CTMR):
         super().__init__(parent)
@@ -295,6 +298,12 @@ class ObsCard(QGroupBox):
         top.addWidget(self.badge)
         self.why = _hint()
         top.addWidget(self.why, 1)
+        self.order_btn = QPushButton("Uputnica za biopsiju…")
+        self.order_btn.setObjectName("labSmall")
+        self.order_btn.setToolTip("Iglena biopsija ove opservacije (prijem u Histolabu); izveštaj se prvo čuva")
+        self.order_btn.clicked.connect(lambda: self.order.emit(self))
+        self.order_btn.hide()
+        top.addWidget(self.order_btn, 0, Qt.AlignTop)
         self.rm = QToolButton(text="Ukloni")
         self.rm.setToolTip("Ukloni ovu opservaciju iz izveštaja")
         self.rm.clicked.connect(lambda: self.remove.emit(self))
@@ -306,6 +315,16 @@ class ObsCard(QGroupBox):
         self.prev = _hint()
         self.prev.hide()
         v.addWidget(self.prev)
+        self.orders_line = _hint()                # v0.145.0: the orders of this observation and their stage
+        self.orders_line.hide()
+        v.addWidget(self.orders_line)
+        self.result_line = QLabel()               # v0.145.0: the diagnosis line of each signed case (no interpretation)
+        self.result_line.setObjectName("labTag")
+        self.result_line.setWordWrap(True)
+        self.result_line.setToolTip("Potpisan izveštaj patologije slučaja povezanog sa uputnicom ove opservacije – "
+                                    "dijagnoza kako je napisana; ceo izveštaj je na kartici „Patologija”")
+        self.result_line.hide()
+        v.addWidget(self.result_line)
         self.rows: dict[str, FieldRow] = {}
         us = kind == LR.KIND_US
         by_key = {LR.KIND_US: LR.US_OBS_BY_KEY, LR.KIND_TRA: LR.TRA_OBS_BY_KEY}.get(kind, LR.OBS_BY_KEY)
@@ -480,6 +499,13 @@ class ObsCard(QGroupBox):
         for k, row in self.rows.items():
             row.set_missing(f"o{self.n}.{k}" in keys)
 
+    def set_orders(self, lines: list[str], results: list[str]):
+        """v0.145.0: the observation's orders (number, stage) and the result of each signed case."""
+        self.orders_line.setText("\n".join(lines))
+        self.orders_line.setVisible(bool(lines))
+        self.result_line.setText("\n".join(f"Patologija – {r}" for r in results))
+        self.result_line.setVisible(bool(results))
+
     def set_read_only(self, ro: bool):
         self._ro = ro
         for row in self.rows.values():
@@ -578,6 +604,7 @@ class ReportForm(QWidget):
     """The form of one report kind: CT/MRI diagnosis (exam, AFP, observations, conclusion) or US surveillance (exam,
     AFP, visualisation score, observations, liver and vessels, the category of the examination, conclusion)."""
     changed = Signal()
+    order = Signal(object)                     # v0.145.0: observation n („Uputnica za biopsiju…”)
 
     def __init__(self, parent=None, kind: str = LR.KIND_CTMR):
         super().__init__(parent)
@@ -651,6 +678,8 @@ class ReportForm(QWidget):
         v.addWidget(concl)
         v.addStretch(1)
         self.cards: list[ObsCard] = []
+        self._order_allowed = False
+        self._orders: tuple[dict, dict] = ({}, {})
         self._loading = False
 
     def _group(self, title: str, fields) -> QGroupBox:
@@ -692,6 +721,10 @@ class ReportForm(QWidget):
         card = ObsCard(obs, kind=self.kind)
         card.changed.connect(self._changed)
         card.remove.connect(self.remove_obs)
+        card.order.connect(lambda c: self.order.emit(c.n))
+        card.order_btn.setVisible(self._order_allowed)
+        lines, results = self._orders
+        card.set_orders(lines.get(card.n) or [], results.get(card.n) or [])
         self.cards.append(card)
         self.obs_box.insertWidget(self.obs_box.count() - 1, card)
         if not self._loading:
@@ -704,6 +737,18 @@ class ReportForm(QWidget):
             return
         self._drop(card)
         self._changed()
+
+    def set_order_allowed(self, on: bool):
+        """v0.145.0: „Uputnica za biopsiju…” on each observation card (who may order)."""
+        self._order_allowed = on
+        for c in self.cards:
+            c.order_btn.setVisible(on)
+
+    def set_orders(self, lines: dict, results: dict):
+        """{observation n: [order lines]} and {n: [result lines]} under the cards."""
+        self._orders = (lines, results)
+        for c in self.cards:
+            c.set_orders(lines.get(c.n) or [], results.get(c.n) or [])
 
     def card(self, n) -> ObsCard | None:
         return next((c for c in self.cards if c.n == n), None)
@@ -814,6 +859,8 @@ class LiradsWindow(QMainWindow):
         self._loading = False
         self._stamp = None
         self.selected: int | None = None          # the observation selected on the diagram
+        self._results: dict = {}                  # v0.145.0: {observation n: [result lines]} of the signed cases
+        self._orders_stamp = None
         self.setWindowTitle(f"BRPIS – {TITLE}")
         self.resize(1600, 960)
         self._build_toolbar()
@@ -934,6 +981,10 @@ class LiradsWindow(QMainWindow):
         self.tabs.addTab(self.missing_list, "Nedostaje")
         self.map_panel = self._build_map_panel()
         self.tabs.addTab(self.map_panel, "Šema")
+        self.path_tab = None
+        if self._sees_pathology():                   # v0.145.0: the signed report of the case of each order
+            self.path_tab = self._build_path_tab()
+            self.tabs.addTab(self.path_tab, "Patologija")
         self.tabs.setMaximumWidth(560)
         split.addWidget(self.tabs)
         split.setSizes([220, 1000, 480])
@@ -1031,7 +1082,8 @@ class LiradsWindow(QMainWindow):
         except Exception:                          # a half-filled form must never break the diagram
             ev = {}
         obs = r.get("observations") or []
-        self.map.set_points([obs_point(r, o, ev) for o in obs], self.selected)
+        res = self._results or {}
+        self.map.set_points([obs_point(r, o, ev, "\n".join(res.get(o.get("n")) or [])) for o in obs], self.selected)
         legend = {LR.KIND_US: (("US-1", "US-1"), ("US-2", "US-2"), ("US-3", "US-3")),
                   LR.KIND_TRA: (("LR-TR Nonviable", "Nonviable"), ("LR-TR Nonprogressing", "Nonprogressing"),
                                 ("LR-TR Equivocal", "Equivocal"), ("LR-TR Viable", "Viable"))
@@ -1054,7 +1106,125 @@ class LiradsWindow(QMainWindow):
         """A form for the report kind (a report of another kind gets a new form)."""
         self.form = ReportForm(kind=kind)
         self.form.changed.connect(self._changed)
+        self.form.order.connect(self.order_biopsy)
         self.scroll.setWidget(self.form)          # the old form is deleted by the scroll area
+
+    # ---------------------------------------------------------------- v0.145.0: the liver biopsy order
+    def _sees_pathology(self) -> bool:
+        return ui_visible(self.user, "lirads_pathology")
+
+    def _may_order(self) -> bool:
+        return LRO.may_order(self.user) and ui_visible(self.user, "lirads_order")
+
+    def _build_path_tab(self) -> QWidget:
+        """„Patologija”: the signed pathology report of the case linked to an order of this report, read only."""
+        from .pathology_panel import PathologyPanel
+        w = QWidget()
+        v = QVBoxLayout(w)
+        v.setContentsMargins(4, 4, 4, 4)
+        row = QHBoxLayout()
+        row.addWidget(QLabel("Uputnica:"))
+        self.path_pick = QComboBox()
+        self.path_pick.currentIndexChanged.connect(self._path_picked)
+        row.addWidget(self.path_pick, 1)
+        v.addLayout(row)
+        self.path_panel = PathologyPanel(self.db, LRO.LIRADS, self._names())
+        v.addWidget(self.path_panel, 1)
+        self._path_orders: list[dict] = []
+        return w
+
+    def _fill_path_pick(self, orders: list[dict]):
+        keep = self.path_pick.currentData()
+        self._path_orders = [o for o in orders if o["stage"] != "cancelled"]
+        self.path_pick.blockSignals(True)
+        self.path_pick.clear()
+        for o in self._path_orders:
+            self.path_pick.addItem(f"{o['number']} · opservacija {o.get('obs_n')} · biopsija jetre · "
+                                   f"{LRO.STAGES.get(o['stage'], '')}", o["id"])
+        i = self.path_pick.findData(keep) if keep is not None else -1
+        self.path_pick.setCurrentIndex(i if i >= 0 else (0 if self._path_orders else -1))
+        self.path_pick.blockSignals(False)
+        self.path_pick.setEnabled(bool(self._path_orders))
+        self._path_picked()
+
+    def _path_picked(self, _i=None):
+        i = self.path_pick.currentIndex()
+        o = self._path_orders[i] if 0 <= i < len(self._path_orders) else None
+        if o is not None or self.path_panel.order is not None:
+            self.path_panel.set_order(o)
+        if o is None:
+            self.path_panel.line.setText("Za ovaj pregled nema uputnica za biopsiju." if self.report.get("id")
+                                         else "Sačuvajte izveštaj; uputnica za biopsiju je na svakoj opservaciji.")
+
+    def _load_orders(self):
+        """Under each observation card: its orders with their stage, and the diagnosis line of each signed case; the
+        markers of the diagram; the picker of „Patologija”."""
+        lines: dict = {}
+        results: dict = {}
+        orders: list[dict] = []
+        rid = self.report.get("id")
+        sees = self._sees_pathology()
+        if rid is not None:
+            try:
+                orders = LRO.LiradsOrderStore(self.db.conn).of_report(rid)
+                for o in orders:
+                    text = LRO.stage_line(o)
+                    if o["stage"] == "received":
+                        from .. import order_links as L
+                        text += " · " + L.order_case_text(self.db.conn, LRO.LIRADS, o["id"])
+                    lines.setdefault(o.get("obs_n"), []).append(text)
+                if sees:
+                    results = LRO.results_of_report(self.db.conn, rid, getattr(self.db, "protocols", None))
+            except storage.Errors:
+                lines, results, orders = {}, {}, []
+        self._results = results
+        self.form.set_orders(lines, results)
+        self._refresh_map(self.collect() if self.report.get("status") != "final" else self.report)
+        if sees and self.path_tab is not None:
+            self._fill_path_pick(orders)
+
+    def _pick_order(self, orders: list[dict]):
+        """An open order of the observation exists: which one to open, or a new one (None); False: nothing."""
+        menu = QMenu(self)
+        for o in orders:
+            menu.addAction(f"Otvori {o['number']}").setData(o["id"])
+        menu.addSeparator()
+        new = menu.addAction("Nova uputnica…")
+        chosen = menu.exec(QCursor.pos())
+        if chosen is None:
+            return False
+        if chosen is new:
+            return None
+        return next((o for o in orders if o["id"] == chosen.data()), False)
+
+    def order_biopsy(self, n: int):
+        """„Uputnica za biopsiju…” on an observation card: the report is saved first (the order needs it), then the
+        order dialog; with an open order of the observation the doctor picks it or a new one."""
+        if not self._may_order():
+            return
+        if self.report.get("status") != "final" and (self.report.get("id") is None or self.dirty):
+            if not self.save():
+                return
+        if self.report.get("id") is None:
+            return
+        from .lirads_orders import LiradsOrderDialog
+        try:
+            report = self.store.get(self.report["id"])
+            mine = [o for o in LRO.LiradsOrderStore(self.db.conn).of_report(self.report["id"])
+                    if o.get("obs_n") == n and o["stage"] in LRO.WAITING]
+        except storage.Errors:
+            QMessageBox.information(self, TITLE, DB_AWAY)
+            return
+        if report is None:
+            return
+        order = None
+        if mine:
+            order = self._pick_order(mine)
+            if order is False:
+                return
+        dlg = LiradsOrderDialog(self.db, self.user, report, order=order, n=n, parent=self)
+        dlg.exec()
+        self._load_orders()
 
     def _build_header(self) -> QWidget:
         w = QWidget()
@@ -1168,6 +1338,16 @@ class LiradsWindow(QMainWindow):
             return
         if stamp != self._stamp:
             self.refresh_list()
+        if self.report.get("id") is not None:          # v0.145.0: an order received or a case signed meanwhile
+            try:
+                orders = (LRO.LiradsOrderStore(self.db.conn).stamp(), LRO.stamp(self.db.conn))
+            except storage.Errors:
+                orders = self._orders_stamp
+            if orders != self._orders_stamp:
+                self._orders_stamp = orders
+                self._load_orders()
+            elif self.path_tab is not None and self.path_panel.order is not None:
+                self.path_panel.refresh()
 
     def _list_open(self, item):
         rid = item.data(Qt.UserRole)
@@ -1236,8 +1416,10 @@ class LiradsWindow(QMainWindow):
         finally:
             self._loading = False
         self.dirty = False
+        self._results = {}
         self._apply_status()
         self._refresh()
+        self._load_orders()
         self.refresh_list()
 
     def collect(self) -> dict:
@@ -1294,6 +1476,7 @@ class LiradsWindow(QMainWindow):
         self.a_take.setEnabled(not ro and LR.kind_of(r) in (LR.KIND_CTMR, LR.KIND_TRA))
         self.a_add.setEnabled(not ro)
         self.a_reopen.setEnabled(final and LR.may_reopen(self.user, r))
+        self.form.set_order_allowed(self._may_order())
         self._placing()
         if final:
             who = r.get("finalized_by") or ""
