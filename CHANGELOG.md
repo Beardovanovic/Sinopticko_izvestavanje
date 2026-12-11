@@ -8,6 +8,23 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.142.0 — LI-RADS odgovor na lečenje (CT/MR TRA v2024) (2026-12-10)
+
+- U prozoru **„LI-RADS…” → „Novi pregled ▾”** i **CT/MR jetre – odgovor na lečenje** po pravilima LI-RADS CT/MR
+  TRA v2024 (bez zračenja i posle zračenja; izdanje se čuva u izveštaju; ista tabela, ista prava).
+- **„Preuzmi lezije”** uzima lečene lezije iz poslednjeg potpisanog BRPIS LI-RADS izveštaja istog pacijenta: iz
+  CT/MR izveštaja opservacije LR-4, LR-5 i LR-M (kategorija, veličina i datum postaju vrednosti pre lečenja), iz
+  ranijeg izveštaja o odgovoru na lečenje i vrstu i datum lečenja i raniju veličinu masolikog dela. Bez ranijeg
+  izveštaja lezija se upisuje ručno.
+- Po lečenoj opservaciji: kategorija i veličina pre lečenja, vrsta lečenja (RFA, MWA, krioablacija, etanol, TAE, TACE,
+  DEB-TACE, ivica resekcije, TARE, SBRT) i datum, nalaz u lečenoj zoni (ne može da se proceni sa razlogom, masoliko
+  prebojavanje, mesto, veličina), posle zračenja promena prema ranijem pregledu, pomoćne osobine na MR.
+- **Program računa kategoriju** (LR-TR Nonevaluable, Nonviable, Equivocal, Nonprogressing, Viable) sa pomoćnim
+  osobinama samo na MR i izborom manje sigurnosti; lekar može izabrati drugu uz pisani razlog. Preporuka po kategoriji
+  (naš tekst, kvačica za štampu).
+- U dijagnostičkom CT/MR izveštaju status „Lečena lezija” sada upućuje na izveštaj o odgovoru na lečenje. Bez promene
+  šeme baze.
+
 ## v0.141.0 — LI-RADS ultrazvučno praćenje jetre (US v2024) (2026-12-10)
 
 - U prozoru **„LI-RADS…”** dugme **„Novi pregled ▾”** nudi i **ultrazvuk jetre – praćenje** po pravilima LI-RADS US

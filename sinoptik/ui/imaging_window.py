@@ -595,7 +595,8 @@ class ImagingWindow(QMainWindow):
         # LI-RADS CT/MR jetre (plan step 4, 10 Dec 2026): its own window, radiologist and Administrator only
         tb.addSeparator()
         self.a_lirads = act("LI-RADS…", self.open_lirads,
-                            tip="LI-RADS izveštaji jetre (CT/MR v2018, ultrazvučno praćenje v2024) u posebnom prozoru")
+                            tip="LI-RADS izveštaji jetre (CT/MR v2018, ultrazvučno praćenje v2024, odgovor na lečenje v2024) "
+                                "u posebnom prozoru")
         self.a_lirads.setVisible(ui_visible(self.user, "lirads"))
         spacer = QWidget()
         spacer.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
