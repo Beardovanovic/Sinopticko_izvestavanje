@@ -8,6 +8,18 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.144.0 — LI-RADS šema jetre sa segmentima po Couinaud-u (2026-12-10)
+
+- U prozoru **„LI-RADS…”** nova kartica **„Šema”** (desno, pored „Izveštaj” i „Nedostaje”): jetra spreda (desni
+  režanj pacijenta je levo) sa segmentima I–VIII (IVa i IVb; segment I iza, isprekidano), naš crtež.
+- **Klik na šemu** postavlja izabranu opservaciju (bez izabrane dodaje novu) i upisuje njen segment; ako je kliknuti
+  segment već označen, ostali označeni segmenti ostaju (opservacija preko više segmenata se samo pomera). Klik na
+  oznaku bira opservaciju u obrascu. Dugmad „Postavi klikom” i „Nova opservacija”.
+- Oznake su numerisane kao opservacije i obojene prema grupi kategorije (iste boje kao značke); opservacija bez
+  kliknutog mesta stoji u svom segmentu. Radi za sva tri izveštaja (CT/MR, ultrazvučno praćenje, odgovor na lečenje);
+  „Preuzmi lezije” zadržava mesto.
+- **Šema je samo na ekranu i nikad se ne štampa**; mesto se čuva u podacima izveštaja. Potpisan izveštaj: klik samo
+  bira opservaciju. Bez promene šeme baze.
 ## v0.143.0 — O-RADS: uputnica za patologiju i potpisan nalaz nazad (2026-12-10)
 
 - **„Uputnica za patologiju…”** na svakoj promeni u prozoru O-RADS (ultrazvuk i MR) i **„Uputnica za citologiju

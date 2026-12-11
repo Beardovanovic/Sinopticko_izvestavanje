@@ -4,7 +4,8 @@ Opened from the imaging centre window by the toolbar button „LI-RADS…” (le
 residents have no access). Its own window, the same frame as the thyroid and BI-RADS windows: on the left the LI-RADS
 examinations (searched by the patient ID), in the middle the report – patient ID, date, doctor – with the exam part,
 AFP and one card per observation (the calculated category, the steps that led to it, the doctor's own category with a
-required reason, the advice line with its print tick), on the right the report text and what is still missing.
+required reason, the advice line with its print tick), on the right the report text, what is still missing and the
+liver diagram („Šema”, v0.144.0: Couinaud segments, a click places the selected observation; on screen only).
 Rules and store: sinoptik/lirads.py (no Qt). Colours only from the theme (QLabel#biradsBadge, theme.set_tone)."""
 from __future__ import annotations
 
@@ -25,6 +26,7 @@ from .. import thyroid_lab as TL
 from ..auth import User
 from . import theme
 from .auth_dialogs import confirm_password
+from .lirads_map import LiverMap, obs_point
 from .thyroid_lab import _Row as LabRow
 
 TITLE = "LI-RADS – jetra"
@@ -286,6 +288,7 @@ class ObsCard(QGroupBox):
         self.obs = dict(obs)
         self.kind = kind
         self._ro = False
+        self.picked = False                       # the observation selected on the diagram
         v = QVBoxLayout(self)
         top = QHBoxLayout()
         self.badge = _badge()
@@ -357,7 +360,8 @@ class ObsCard(QGroupBox):
 
     def retitle(self):
         segs = LR.segments_text(self.obs.get("values") or {})
-        self.setTitle(f"Opservacija {self.n}" + (f" – {segs}" if segs else ""))
+        self.setTitle(f"Opservacija {self.n}" + (f" – {segs}" if segs else "")
+                      + (" – izabrana na šemi" if self.picked else ""))
 
     def set_values(self):
         vals = self.obs.get("values") or {}
@@ -798,6 +802,7 @@ class LiradsWindow(QMainWindow):
         self.dirty = False
         self._loading = False
         self._stamp = None
+        self.selected: int | None = None          # the observation selected on the diagram
         self.setWindowTitle(f"BRPIS – {TITLE}")
         self.resize(1600, 960)
         self._build_toolbar()
@@ -916,6 +921,8 @@ class LiradsWindow(QMainWindow):
         self.missing_list.itemActivated.connect(self._missing_clicked)
         self.missing_list.itemClicked.connect(self._missing_clicked)
         self.tabs.addTab(self.missing_list, "Nedostaje")
+        self.map_panel = self._build_map_panel()
+        self.tabs.addTab(self.map_panel, "Šema")
         self.tabs.setMaximumWidth(560)
         split.addWidget(self.tabs)
         split.setSizes([220, 1000, 480])
@@ -923,6 +930,114 @@ class LiradsWindow(QMainWindow):
         self.setCentralWidget(split)
         self.status_label = QLabel()
         self.statusBar().addWidget(self.status_label, 1)
+
+    def _build_map_panel(self) -> QWidget:
+        """v0.144.0: the liver diagram – Couinaud segments, front view; a click places the selected observation (a new
+        one when none is selected) and sets its segment; a click on a marker selects the observation. On screen only."""
+        w = QWidget()
+        v = QVBoxLayout(w)
+        v.setContentsMargins(4, 4, 4, 4)
+        top = QHBoxLayout()
+        self.place_btn = QPushButton("Postavi klikom")
+        self.place_btn.setCheckable(True)
+        self.place_btn.setChecked(True)
+        self.place_btn.setToolTip("Klik na šemu upisuje mesto i segment izabrane opservacije; klik na oznaku bira "
+                                  "opservaciju")
+        self.place_btn.toggled.connect(lambda _on: self._placing())
+        top.addWidget(self.place_btn)
+        self.map_new_btn = QPushButton("Nova opservacija")
+        self.map_new_btn.setToolTip("Dodaje novu opservaciju; sledeći klik na šemu upisuje njeno mesto i segment")
+        self.map_new_btn.clicked.connect(self._map_new)
+        top.addWidget(self.map_new_btn)
+        self.map_pick_label = _hint()
+        top.addWidget(self.map_pick_label, 1)
+        v.addLayout(top)
+        self.map = LiverMap()
+        self.map.placed.connect(self._map_placed)
+        self.map.picked.connect(lambda n: self.select_obs(n, show_map=False))
+        v.addWidget(self.map, 1)
+        leg = QHBoxLayout()
+        self.map_legend = []
+        for _i in range(4):
+            sw = _badge()
+            leg.addWidget(sw)
+            self.map_legend.append(sw)
+        leg.addStretch(1)
+        v.addLayout(leg)
+        hint = _hint("Šema je pogled spreda: desni režanj pacijenta je levo. Klik upisuje mesto i segment izabrane "
+                     "opservacije (ako je segment već označen, ostali označeni segmenti ostaju); klik na oznaku bira "
+                     "opservaciju u obrascu. Oznake su numerisane kao opservacije, boja prema kategoriji. "
+                     "Šema se ne štampa.")
+        hint.setWordWrap(True)
+        v.addWidget(hint)
+        return w
+
+    def _editable(self) -> bool:
+        return self.report.get("status") != "final" and LR.may_edit(self.user)
+
+    def _placing(self):
+        self.map.set_placing(self.place_btn.isChecked() and self._editable())
+        self.map_new_btn.setEnabled(self._editable())
+
+    def select_obs(self, n: int | None, show_map: bool = True):
+        """The observation selected on the diagram: its marker ringed, its card titled and shown in the form."""
+        card = self.form.card(n)
+        self.selected = n if card is not None else None
+        for c in self.form.cards:
+            c.picked = c is card
+            c.retitle()
+        if card is not None:
+            QTimer.singleShot(0, lambda: self.scroll.ensureWidgetVisible(card, 0, 40))
+        if show_map:
+            self.tabs.setCurrentWidget(self.map_panel)
+        self._refresh()
+
+    def _map_new(self):
+        if not self._editable():
+            return
+        card = self.form.add_obs()
+        self.select_obs(card.n)
+
+    def _map_placed(self, x: float, y: float, seg: str):
+        """A click on the liver: the selected observation (a new one when none is selected) takes the place; its
+        segments become the clicked one, unless that segment is already ticked (then the others stay)."""
+        if not self._editable():
+            return
+        card = self.form.card(self.selected)
+        if card is None:
+            card = self.form.add_obs()
+        card.obs["pos"] = [round(x), round(y)]            # drawing units, whole numbers; never printed
+        segs = LR.as_list((card.obs.get("values") or {}).get("segments"))
+        if seg not in segs:
+            card.rows["segments"].set_value([seg])
+        card.collect()
+        self.select_obs(card.n, show_map=False)
+        self._changed()
+
+    def _refresh_map(self, r: dict):
+        try:
+            ev = LR.evaluate(r)
+        except Exception:                          # a half-filled form must never break the diagram
+            ev = {}
+        obs = r.get("observations") or []
+        self.map.set_points([obs_point(r, o, ev) for o in obs], self.selected)
+        legend = {LR.KIND_US: (("US-1", "US-1"), ("US-2", "US-2"), ("US-3", "US-3")),
+                  LR.KIND_TRA: (("LR-TR Nonviable", "Nonviable"), ("LR-TR Nonprogressing", "Nonprogressing"),
+                                ("LR-TR Equivocal", "Equivocal"), ("LR-TR Viable", "Viable"))
+                  }.get(LR.kind_of(r), (("LR-2", "LR-1/2"), ("LR-3", "LR-3"), ("LR-4", "LR-4"),
+                                         ("LR-5", "LR-5/M/TIV")))
+        for i, sw in enumerate(self.map_legend):
+            if i < len(legend):
+                set_badge(sw, *legend[i])
+            sw.setVisible(i < len(legend))
+        no_seg = [str(o.get("n")) for o in obs if not LR.as_list((o.get("values") or {}).get("segments"))]
+        text = (f"Izabrana: opservacija {self.selected}" if self.selected
+                else "Nijedna opservacija nije izabrana – klik dodaje novu")
+        if not self._editable():
+            text = "Izveštaj se ne menja – klik na oznaku bira opservaciju"
+        if no_seg:
+            text += f" · bez segmenta: {', '.join(no_seg)}"
+        self.map_pick_label.setText(text)
 
     def _set_form(self, kind: str):
         """A form for the report kind (a report of another kind gets a new form)."""
@@ -1093,6 +1208,7 @@ class LiradsWindow(QMainWindow):
 
     def load(self, report: dict):
         self._loading = True
+        self.selected = None
         try:
             self.report = report
             self.f_patient.setText(report.get("patient_id") or "")
@@ -1148,6 +1264,7 @@ class LiradsWindow(QMainWindow):
             self.missing_list.addItem(it)
         self.tabs.setTabText(1, f"Nedostaje ({len(gaps)})" if gaps else "Nedostaje")
         self.form.mark_missing({k for k, _t in gaps})
+        self._refresh_map(r)
         top = LR.highest(r)
         self.status_label.setText(
             f"{STATUS.get(r.get('status'), '')} · " + (f"najozbiljnija kategorija {top}" if top else "bez kategorije")
@@ -1166,6 +1283,7 @@ class LiradsWindow(QMainWindow):
         self.a_take.setEnabled(not ro and LR.kind_of(r) in (LR.KIND_CTMR, LR.KIND_TRA))
         self.a_add.setEnabled(not ro)
         self.a_reopen.setEnabled(final and LR.may_reopen(self.user, r))
+        self._placing()
         if final:
             who = r.get("finalized_by") or ""
             self.state_banner.setText(f"Potpisan izveštaj ({self._names().get(who, who)}, "

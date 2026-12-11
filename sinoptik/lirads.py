@@ -694,6 +694,8 @@ def observations_from(previous: dict, exam_date: str | None = None) -> list[dict
         if e.get("final"):
             nv["prev_cat"] = e["final"]
         nv["prev_report"] = previous.get("id")
+        if o.get("pos"):                       # the place on the diagram (screen only)
+            no["pos"] = list(o["pos"])
         out.append(no)
     return out
 
@@ -1806,6 +1808,8 @@ def tra_observations_from(previous: dict) -> list[dict]:
                 nv["prev_mass_mm"] = v["mass_mm"]
                 nv["prev_mass_date"] = previous.get("exam_date")
             nv["prev_report"] = previous.get("id")
+            if o.get("pos"):                       # the place on the diagram (screen only)
+                no["pos"] = list(o["pos"])
             out.append(no)
         return out
     ev = evaluate(previous)
@@ -1824,6 +1828,8 @@ def tra_observations_from(previous: dict) -> list[dict]:
             nv["pre_size_mm"] = v["size_mm"]
         nv["pre_date"] = previous.get("exam_date")
         nv["prev_report"] = previous.get("id")
+        if o.get("pos"):                       # the place on the diagram (screen only)
+            no["pos"] = list(o["pos"])
         out.append(no)
     return out
 
