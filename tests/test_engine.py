@@ -242,7 +242,8 @@ def test_all_protocols_metadata_and_text(protocols):
     for p in protocols.values():
         assert p.category in CATEGORY_ORDER, (p.id, p.category)
         assert p.kind in ("Resekcija", "Biopsija", "Biomarkeri", "Obdukcija", "Citologija"), p.id
-        if p.category not in ("Netumorski nalazi", "Citologija"):   # own templates (v0.36), not converted from CAP
+        own = p.category in ("Netumorski nalazi", "Citologija") or p.source.startswith("BRPIS")
+        if not own:   # own templates (v0.36, perinatal and paediatric autopsy) are not converted from CAP
             assert p.cap_file and p.cap_file.endswith(".docx"), p.id
         for it in p.items():
             assert it.label and not re.search(r"[\u0400-\u04FF]", it.label), (p.id, it.id)
