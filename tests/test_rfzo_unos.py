@@ -18,7 +18,12 @@ from sinoptik import rfzo_unos as U  # noqa: E402
 from sinoptik.auth import AuthError  # noqa: E402
 from sinoptik.engine import load_all  # noqa: E402
 
-TODAY = date.today().isoformat()
+
+@pytest.fixture
+def today():
+    """Today's date when the test runs (not when the file is imported: a run that crosses midnight UTC saved the rows
+    under the new day and looked them up under the old one – v0.136.0 main build, 11 Dec 2026)."""
+    return date.today().isoformat()
 
 
 @pytest.fixture(scope="module")
@@ -94,10 +99,10 @@ def test_settings_and_match(lab):
 
 
 # ---------------------------------------------------------------- the pastes of a case
-def test_queue_code_then_quantity_skip_undo(lab):
+def test_queue_code_then_quantity_skip_undo(lab, today):
     db, u = lab
     _ihc(db, u, ("ER", "PR", "CD3"))
-    q = U.day_queues(db.conn, "imunolab", TODAY, TODAY, True)[0]
+    q = U.day_queues(db.conn, "imunolab", today, today, True)[0]
     assert [s.text() for s in q.todo] == ["L025179", "2", "L029587", "1"]
     assert q.todo[1].label() == "količina 2 (L025179)"
     q.skip()                                          # a code moves with its quantity
@@ -105,25 +110,25 @@ def test_queue_code_then_quantity_skip_undo(lab):
     q.taken("2026-12-04T10:00:00")
     assert q.next.text() == "1" and [s.text() for s in q.done] == ["L029587"]
     assert q.undo().text() == "L029587" and q.next.text() == "L029587" and not q.done
-    only_codes = U.day_queues(db.conn, "imunolab", TODAY, TODAY, False)[0]
+    only_codes = U.day_queues(db.conn, "imunolab", today, today, False)[0]
     assert [s.text() for s in only_codes.todo] == ["L025179", "L029587"]
 
 
-def test_correction_pastes_only_what_was_added(lab):
+def test_correction_pastes_only_what_was_added(lab, today):
     db, u = lab
     _ihc(db, u, ("ER", "CD3", "CK7"))
     R.mark_entered(db.conn, u["imu"], "imunolab", ["77/26"])
-    assert U.day_queues(db.conn, "imunolab", TODAY, TODAY, True) == []
+    assert U.day_queues(db.conn, "imunolab", today, today, True) == []
     _ihc(db, u, ("CD20",))
     db.conn.execute("UPDATE lab_orders SET status='cancelled' WHERE id=(SELECT MIN(id) FROM lab_orders)")
     db.conn.commit()
-    q = U.day_queues(db.conn, "imunolab", TODAY, TODAY, True)[0]
+    q = U.day_queues(db.conn, "imunolab", today, today, True)[0]
     assert [s.text() for s in q.todo] == []
     assert [(c, k) for c, _name, k in q.remove] == [("L025179", 1), ("L029587", 1)]
 
 
 # ---------------------------------------------------------------- the panel
-def test_panel_pastes_into_birpis_only(lab, qapp, monkeypatch):
+def test_panel_pastes_into_birpis_only(lab, qapp, monkeypatch, today):
     from sinoptik.ui import rfzo_unos as P
     # what the panel sees as BRPIS's own active window is set by the test: a window an earlier test on the same
     # worker left active would make every paste below count as "BRPIS itself" (flaky, 6 Dec 2026)
@@ -134,7 +139,7 @@ def test_panel_pastes_into_birpis_only(lab, qapp, monkeypatch):
     _ihc(db, u, ("CK7",), number="701/26")
     front = {"title": "BIRPIS – unos usluga", "exe": "birpis.exe"}
     clip = FakeClipboard()
-    w = P.PastePanel(db, u["imu"], "imunolab", TODAY, TODAY, foreground=lambda: (front["title"], front["exe"]),
+    w = P.PastePanel(db, u["imu"], "imunolab", today, today, foreground=lambda: (front["title"], front["exe"]),
                      clipboard=clip)
     assert w.case_label.text().startswith("Slučaj 1 od 2") and "77/26" in w.case_label.text()
     assert w.todo.count() == 4 and w.todo.item(0).text().startswith("▶ L025179")
@@ -191,13 +196,13 @@ def test_sheet_opens_the_panel_and_admin_tab(lab, qapp):
 
 
 @pytest.mark.serial                                   # the system clipboard is shared by the parallel test workers
-def test_real_clipboard_asks_only_when_pasted(lab, qapp, monkeypatch):
+def test_real_clipboard_asks_only_when_pasted(lab, qapp, monkeypatch, today):
     from sinoptik.ui import rfzo_unos as P
     # no window of BRPIS is active (an earlier test's window could be): the paste comes from the program in front
     monkeypatch.setattr(P.QApplication, "activeWindow", staticmethod(lambda: None))
     db, u = lab
     _ihc(db, u, ("CD3",))
-    w = P.PastePanel(db, u["imu"], "imunolab", TODAY, TODAY, foreground=lambda: ("BIRPIS", "birpis.exe"))
+    w = P.PastePanel(db, u["imu"], "imunolab", today, today, foreground=lambda: ("BIRPIS", "birpis.exe"))
     w.copy_next()
     assert len(w.queue.done) == 0                     # on the clipboard, nobody has asked yet
     assert qapp.clipboard().text() == "L029587"       # asked = pasted into BIRPIS
