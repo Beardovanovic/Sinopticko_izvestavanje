@@ -275,7 +275,6 @@ git switch -c moja-grana origin/release/v0.5
   bez greške. Unos menja i uklanja patolog koji ga je dodao ili administrator; lekar na specijalizaciji samo gleda,
   ostali nivoi ne vide zbirku. Promene vide i ostali računari (osvežavanje uživo); dodavanje, izmena i uklanjanje
   upisuju se u istoriju izvornog slučaja. Bez promene šeme baze.
-
 ## v0.131.0 — Izvoz za istraživanje: anonimni strukturisani podaci potpisanih slučajeva u Excel (2026-12-10)
 
 - **Izvoz ▾ → „Izvoz za istraživanje…”**: potpisani slučajevi grupe protokola (organskog sistema) ili jednog
