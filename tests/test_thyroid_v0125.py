@@ -185,16 +185,16 @@ def test_raised_calcitonin_hint_without_bands():
 
 # ---------------------------------------------------------------- RD6: PET-positive nodule
 def test_pet_positive_nodule_over_10_mm_gets_fna_regardless():
-    r = _report(_nod(size_mm=["14", "8", "9"]), systems="both")
+    r = _report(_nod(size_mm=["14", "8", "9"], pet=["yes"]), systems="both")      # v0.146.0: ticked per nodule
     r["answers"]["indication"] = "pet"
     ev = T.evaluate(r)[1]
     assert ev["acr"] == 3 and ev["rec_acr"] == [(T.FNA, T.PET_LINE)]
-    small = _report(_nod(size_mm=["9", "8", "7"]))
+    small = _report(_nod(size_mm=["9", "8", "7"], pet=["yes"]))
     small["answers"]["indication"] = "pet"
     assert T.PET_LINE not in [t for _k, t in T.evaluate(small)[1]["rec_acr"]]
     plain = _report(_nod(size_mm=["14", "8", "9"]))
     assert T.PET_LINE not in [t for _k, t in T.evaluate(plain)[1]["rec_acr"]]
-    big = _report(_nod(size_mm=["30", "8", "9"]))
+    big = _report(_nod(size_mm=["30", "8", "9"], pet=["yes"]))
     big["answers"]["indication"] = "pet"
     assert T.evaluate(big)[1]["rec_acr"] == [(T.FNA, "Indikovana punkcija (FNA): čvor ≥ 25 mm.")]
     assert "pet" in [o.id for o in T.INDICATION[1].options]
