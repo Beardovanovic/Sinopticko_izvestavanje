@@ -147,7 +147,6 @@ git switch -c moja-grana origin/release/v0.5
   bez greške. Unos menja i uklanja patolog koji ga je dodao ili administrator; lekar na specijalizaciji samo gleda,
   ostali nivoi ne vide zbirku. Promene vide i ostali računari (osvežavanje uživo); dodavanje, izmena i uklanjanje
   upisuju se u istoriju izvornog slučaja. Bez promene šeme baze.
-
 ## v0.131.0 — Izvoz za istraživanje: anonimni strukturisani podaci potpisanih slučajeva u Excel (2026-12-10)
 
 - **Izvoz ▾ → „Izvoz za istraživanje…”**: potpisani slučajevi grupe protokola (organskog sistema) ili jednog
@@ -543,7 +542,6 @@ ACR TI-RADS 2017) definišu, a program do sada nije imao. Bez procenata rizika i
   korelaciju…” na slučaju. Red sa ocenom vidi se na oba slučaja i ne štampa se.
 - Administrator: Podešavanja → „Citologija – histologija…” (spisak sa ukupnim brojem i izvoz u Excel).
 - Bez promene šeme (ostaje 22).
-
 ## v0.117.0 — Rotacija reagenasa, provera pravopisa, crtanje na fotografijama i registar hemikalija (2026-12-05)
 
 - **Rotacija reagenasa procesora** („Rotacija reagenasa…”, administrator i Histolab): stanice svakog procesora
@@ -566,7 +564,6 @@ ACR TI-RADS 2017) definišu, a program do sada nije imao. Bez procenata rizika i
   oznakama (zvanični tekstovi Pravilnika), bezbednosni listovi (PDF) sa starošću, prijem, otvaranje, utrošak i
   predaja otpada (kategorije iz Kataloga otpada), lotovi i rokovi, brojač onoga što traži pažnju, izvoz u Excel.
   Merodavan je bezbednosni list dobavljača.
-
 ## v0.114.0 — Procedure (SOP) sa potpisom, verzije šablona i spoljašnja kontrola kvaliteta (EQA) (2026-12-06)
 
 ### Procedure (SOP): verzije i potvrda čitanja potpisom
@@ -616,7 +613,6 @@ ACR TI-RADS 2017) definišu, a program do sada nije imao. Bez procenata rizika i
   „Izvor:” (stari upisi ostaju kakvi su bili).
 
 - Bez promene šeme baze (nove tabele se prave same).
-
 ## v0.111.1 — Windows provera sme da traje 150 minuta (2026-12-06)
 
 - GitHub Actions (Windows): posao sa testovima, prenosivom verzijom i proverom zip-a sme da traje **150 minuta**
@@ -725,7 +721,6 @@ Nema promene šeme baze (ostaje 22).
   kad je vreme van granica.
 
 - Bez promene šeme baze (šema ostaje 22; nove tabele se prave same).
-
 ## v0.105.0 — Laboratorija: temperature, verifikacija lotova antitela i neusaglašenosti (2026-12-05)
 
 ### Temperature (L4)
@@ -812,6 +807,7 @@ Bez promene šeme baze: nove tabele (`temp_points`, `temp_readings`, `temp_signo
 
 Bez promene šeme (nove tabele slide_fragments, report_amendments i rfzo_pregled, CREATE TABLE IF NOT EXISTS).
 
+
 ## v0.99.0 — Radne liste i „Na čekanju”, Biblioteka fraza, Prijavi grešku, bez PDF-a na štampi (2026-12-05)
 
 **Radne liste i status „Na čekanju”**
@@ -844,6 +840,7 @@ Bez promene šeme (nove tabele slide_fragments, report_amendments i rfzo_pregled
 
 Bez promene šeme baze (ostaje 22; nove tabele se same prave).
 
+
 ## v0.97.0 — Citologija: svi preostali citološki šabloni i veza sa ginekološkim protokolima (2026-12-05)
 
 - Grupa **„Citologija”** u izboru protokola sada ima svih 12 šablona. Novih 10:
@@ -862,6 +859,7 @@ Bez promene šeme baze (ostaje 22; nove tabele se same prave).
   odvojena reda za štikliranje; lekar bira jednu ili obe (ništa nije unapred štiklirano). Obe zajedno se štampaju
   kao u v0.93.1, naslov jednom i dva reda ispod. Nalazi sačuvani u v0.93.1 ostaju kakvi su.
 - Bez promene baze.
+
 
 ## v0.95.0 — RFZO unos u BIRPIS jedna po jedna i kalupi i pločice iz odštampanih nalepnica (2026-12-05)
 
@@ -890,6 +888,7 @@ Bez promene šeme baze (ostaje 22; nove tabele se same prave).
 - Administrator u **Podešavanja → „RFZO šifre…”** bira koje šifre koristi svako radno mesto (Makroskopija,
   Histolab, Imunolab, Citologija, Ex tempore, Spoljašnji materijal, Obdukcije i nova koja doda) i menja šifru svakog
   događaja. Spisak od 361 šifre je RFZO cenovnik laboratorijskih usluga, oblast X, bez cena.
+
 
 ## v0.93.1 — Nuklearna medicina: kod dece obe preporuke za Betezda III/IV (2026-12-05)
 
@@ -1165,7 +1164,6 @@ Bez promene šeme baze (ostaje 22; nove tabele se same prave).
 - Stari slučajevi: SNOMED vrednost sačuvana u ranijim verzijama ostaje u bazi netaknuta, ali se više ne prikazuje,
   ne štampa i ne izvozi (JSON, HL7); takav slučaj se otvara i čuva kao i ranije.
 - Bez promene baze.
-
 ## v0.73.1 — „Betezda” umesto „Bethesda” (2026-12-03)
 
 - U citološkom šablonu za štitastu žlezdu piše **Betezda**: naziv šablona u izboru protokola, naslov nalaza
@@ -1206,7 +1204,6 @@ Bez promene šeme baze (ostaje 22; nove tabele se same prave).
 - Računaru koji indeksira fotografije treba isti model (`Preuzmi model za proveru organa.bat`); bez modela,
   klasifikatora ili uključene grupe provera se ne radi. Najviše oko 20 s provere po prolazu indeksiranja.
 - Bez promene baze (šema ostaje 20): dve nove kolone samo u lokalnom indeksu fotografija i jedno podešavanje.
-
 ## v0.71.1 — Ispravka testova koji padaju kad prođu ponoć (2026-12-03)
 
 - **Samo testovi, program se ne menja.** Testovi slanja materijala na stranu (`test_lab_sendout.py`,
@@ -1229,7 +1226,6 @@ Bez promene šeme baze (ostaje 22; nove tabele se same prave).
   `%APPDATA%\IOV\Sinoptik\`, deljeni folder baze, kopije, zakazani zadaci i ime zip-a u folderu za ažuriranje
   ostaju ista, jer ih čita program koji je na svakom računaru. Ažuriranje radi kao i do sada.
 - Bez promene baze.
-
 ## v0.70.0 — „Hitno” i na Skeneru, u Centru za imidžing i u Spoljašnjem materijalu (2026-12-02)
 
 - **Skener:** patolog ili administrator na kartici narudžbenice za skener ima dugme „Označi kao hitno / Ukloni oznaku
@@ -1423,7 +1419,6 @@ Bez promene šeme baze (ostaje 22; nove tabele se same prave).
 - Kartica je na radnim mestima „Patolog” i „Makroskopija”; tehničar i radiolog je ne vide.
 - Uputnice su u tabelama `imaging_orders` i `imaging_order_log`, koje se takođe prave pri prvom korišćenju – **bez
   promene šeme baze** (ostaje 19).
-
 ## v0.64.3 — Imunolab: izvoz potrošnje izgleda kao „Plava sveska” (2026-11-30)
 
 - „Izvoz u Excel…” u prozoru „Potrošnja antitela” sada pravi svesku istog izgleda i sa istim mogućnostima kao
@@ -1748,7 +1743,6 @@ Bez promene šeme baze (ostaje 22; nove tabele se same prave).
   redom kojim su naručeni: „Imunofenotip (kalup A1): CK7 pozitivan (jak); CK20 negativan.” Sa jednim kalupom red
   je potpuno isti kao ranije. Potpisani izveštaji se ne menjaju.
 - Nema promene šeme baze (ostaje 15).
-
 ## v0.55.0 — Tamni izgled programa (2026-11-27)
 
 - **Izgled: Svetla / Tamna / Kao sistem** (Bojan, 27.11.2026): u meniju korisnika (dugme sa imenom, gore desno)
@@ -1906,7 +1900,6 @@ Bez promene šeme baze (ostaje 22; nove tabele se same prave).
 - **Za kasnije učenje sopstvenog modela**: pamti se svaki prihvaćeni predlog i tekst koji je na kraju potpisan
   (bez brojeva).
 - Šema baze 13 (tabele wording_*). Uputstvo: `docs/PREDLOG_TEKSTA.md`.
-
 ## v0.49.0 — Imunohistohemija u obrascu izveštaja: polje za svako antitelo i red „Imunofenotip” (2026-11-27)
 
 - **Polja dolaze sa narudžbenicom.** Kad patolog pošalje imunohistohemiju (ili potvrdi predlog lekara na
@@ -2236,7 +2229,6 @@ Bez promene šeme baze (ostaje 22; nove tabele se same prave).
 - **Novi modeli za poređenje:** whisper-large-v3-sr-cmb (najnoviji srpski) i whisper-large-v3-turbo-hr
   (hrvatski turbo) pretvaraju se pri preuzimanju (potrebni su `transformers` i `torch`); osnovni
   whisper-large-v3-turbo se sada poredi kao drugi osnovni model.
-
 ## v0.38.2 — Dvostruko čitanje nalepnica preparata (2026-11-26)
 
 - **Svaku nalepnicu čitaju dva programa:** noviji RapidOCR (3.10, modeli PP-OCRv6) nalazi redove i čita ih, a
