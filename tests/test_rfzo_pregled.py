@@ -20,7 +20,12 @@ from sinoptik import rfzo_unos as U  # noqa: E402
 from sinoptik.auth import AuthError  # noqa: E402
 from sinoptik.engine import load_all  # noqa: E402
 
-TODAY = date.today().isoformat()
+
+@pytest.fixture
+def today():
+    """Today's date when the test runs (not when the file is imported: a run that crosses midnight UTC saved the rows
+    under the new day and looked them up under the old one – v0.136.0 main build, 11 Dec 2026)."""
+    return date.today().isoformat()
 
 
 @pytest.fixture(scope="module")
@@ -127,7 +132,7 @@ def test_workplace_and_ticks(lab):
     assert "L029488" in R.ticks(db.conn, "citologija")
 
 
-def test_several_codes_range_line_sheet_and_queue(lab):
+def test_several_codes_range_line_sheet_and_queue(lab, today):
     db, u = lab
     _cid, ctx = _case(db, u, "11123-11125/26", "colorectal_res", patient="0042")
     with pytest.raises(P.PregledError):
@@ -141,13 +146,13 @@ def test_several_codes_range_line_sheet_and_queue(lab):
     assert [(x["num"], x["scope"], x["code"]) for x in lines] == [
         ("11124/26", "num", "L027748"), ("11123/26", "range", "L027375"), ("11124/26", "num", "L027748")]
     assert P.line_text(lines[1]).endswith("(ceo raspon 11123-11125/26)")
-    rows = {r["case_number"]: r for r in R.sheet(db.conn, "pregled", TODAY, TODAY)}
+    rows = {r["case_number"]: r for r in R.sheet(db.conn, "pregled", today, today)}
     assert set(rows) == {"11123/26", "11124/26"}                          # never once per number of the range
     assert rows["11123/26"]["range"] == "11123-11125/26" and rows["11123/26"]["patient_id"] == "0042"
     assert rows["11124/26"]["codes"] == [dict(code="L027748", name=R.code_names(db.conn)["L027748"], count=2)]
-    flat = R.flat(R.sheet(db.conn, "pregled", TODAY, TODAY))
+    flat = R.flat(R.sheet(db.conn, "pregled", today, today))
     assert flat[0][1] == "11123/26 (raspon 11123-11125/26)"
-    qs = {q.case_number: q for q in U.day_queues(db.conn, "pregled", TODAY, TODAY, True)}
+    qs = {q.case_number: q for q in U.day_queues(db.conn, "pregled", today, today, True)}
     assert qs["11123/26"].range == "11123-11125/26"
     assert [s.text() for s in qs["11124/26"].todo] == ["L027748", "2"]
     # entered, then one line removed: a correction
@@ -155,28 +160,28 @@ def test_several_codes_range_line_sheet_and_queue(lab):
     P.remove(db.conn, u["his"], a)
     fix = R.corrections(db.conn, "pregled")
     assert [(f["case_number"], f["code"], f["was"], f["now"]) for f in fix] == [("11124/26", "L027748", 2, 1)]
-    q = [q for q in U.day_queues(db.conn, "pregled", TODAY, TODAY, True) if q.case_number == "11124/26"][0]
+    q = [q for q in U.day_queues(db.conn, "pregled", today, today, True) if q.case_number == "11124/26"][0]
     assert q.todo == [] and q.remove[0][0] == "L027748"
 
 
-def test_cytology_code_goes_to_citologija(lab):
+def test_cytology_code_goes_to_citologija(lab, today):
     db, u = lab
     _cid, ctx = _case(db, u, "55/26", "cy_thyroid")
     P.add(db.conn, u["pat"], "55/26", "L029488", ctx=ctx)
-    assert [r["case_number"] for r in R.sheet(db.conn, "citologija", TODAY, TODAY)] == ["55/26"]
-    assert R.sheet(db.conn, "pregled", TODAY, TODAY) == []
+    assert [r["case_number"] for r in R.sheet(db.conn, "citologija", today, today)] == ["55/26"]
+    assert R.sheet(db.conn, "pregled", today, today) == []
 
 
-def test_missing_list_and_permissions(lab):
+def test_missing_list_and_permissions(lab, today):
     db, u = lab
     _case(db, u, "70/26", "nt_skin")
     _case(db, u, "71-72/26", "nt_skin")
     _case(db, u, "73/26", "breast_bmk")                                  # a biomarker case: no Pregled line
-    miss = [m["num"] for m in P.missing(db.conn, TODAY, TODAY)]
+    miss = [m["num"] for m in P.missing(db.conn, today, today)]
     assert miss == ["70/26", "71/26", "72/26"]
     P.add(db.conn, u["rez"], "71-72/26", "L027938", scope=P.RANGE)
     P.add(db.conn, u["imu"], "70/26", "L027938")
-    assert P.missing(db.conn, TODAY, TODAY) == []
+    assert P.missing(db.conn, today, today) == []
     with pytest.raises(AuthError):
         P.add(db.conn, Nobody(), "70/26", "L027938")
     with pytest.raises(AuthError):
