@@ -61,6 +61,8 @@ from . import template_versions as tv_ui
 from . import amendments as amend_ui
 from . import konzilijum as konz_ui
 from . import second_look as sl_ui
+from . import teaching as teach_ui
+from . import logbook as logbook_ui
 from . import server_setup as server_ui
 from . import nonconformance as nc_ui
 from . import fixation as fix_ui
@@ -353,7 +355,7 @@ class MainWindow(QMainWindow):
         from . import scan_open as scan_open_ui      # P9: „Skeniraj ili upiši broj” (Ctrl+K), label scans
         scan_open_ui.install(self, "main")
         if self.user is not None:
-            umenu = QMenu(self)
+            umenu = self.user_menu = QMenu(self)   # also „Dnevnik specijalizanta…” (logbook.py)
             umenu.addAction("Promeni lozinku…", self.change_password)
             umenu.addAction("Zaključaj (Ctrl+L)", self.lock, QKeySequence("Ctrl+L"))
             self.theme_menu = theme.add_menu(umenu, lambda: self.user)     # v0.55: Svetla / Tamna / Kao sistem
@@ -391,6 +393,8 @@ class MainWindow(QMainWindow):
         sl_ui.install(self)                            # Drugo mišljenje ▾ and Podešavanja → Druga mišljenja…
         from . import research as research_ui          # „Izvoz za istraživanje…” (Izvoz ▾, research.py)
         research_ui.install_main(self)
+        teach_ui.install(self)                         # Nastavna zbirka ▾ (teaching.py)
+        logbook_ui.install(self)                       # user menu → Dnevnik specijalizanta…
 
     def _build_ui(self):
         split = QSplitter()
@@ -1279,6 +1283,7 @@ class MainWindow(QMainWindow):
         ch_ui.refresh(self)                        # cytology versus histology
         konz_ui.refresh(self)                      # Konzilijum: the strip and „Za konzilijum…”
         sl_ui.refresh(self)                        # Drugo mišljenje: the strip, „Traži drugo mišljenje…”, the count
+        teach_ui.refresh(self)                     # Nastavna zbirka: „Dodaj u nastavnu zbirku…”
 
     def _update_title(self):
         name = self.f_case.text().strip() or "novi slučaj"
@@ -1575,17 +1580,8 @@ class MainWindow(QMainWindow):
             if self.case_id is not None or self.dirty:
                 return False                           # the user stayed with the open case
         source = order.get("_source") or order_links.IMG
-        start = {"protocol": None, "answers": {}, "case_number": ""}
-        if source == order_links.NM:
-            from .. import thyroid_cytology
-            try:
-                start = thyroid_cytology.order_start(self.db.conn, order)
-            except (storage.StorageError, *storage.Errors):
-                start = {"protocol": thyroid_cytology.NM_PROTOCOL, "answers": thyroid_cytology.prefill(order),
-                         "case_number": ""}
-            pid = start["protocol"]
-        else:
-            pid = order_links.suggested_protocol(order)
+        start = order_links.order_start(self.db.conn, order, source)     # the source's own start (order_sources)
+        pid = start["protocol"]
         if pid in self.protocols and pid != self.f_protocol.currentData(Qt.UserRole):
             self.f_protocol.setCurrentIndex(self.f_protocol.findData(pid, Qt.UserRole))
             self._protocol_changed(0)
@@ -1617,7 +1613,7 @@ class MainWindow(QMainWindow):
         mine = order_links.allowed_for_order(source, o)
         why = None
         if mine is not None and self.protocol.id not in mine:
-            why = (f"Slučaj po uputnici {o.get('number')} može imati samo: {order_links.WHAT_ALLOWED.get(mine, '')}. "
+            why = (f"Slučaj po uputnici {o.get('number')} može imati samo: {order_links.what_allowed(mine)}. "
                    "Izaberite takav protokol.")
         else:
             try:
@@ -1642,7 +1638,7 @@ class MainWindow(QMainWindow):
         except order_links.LinkError as e:
             QMessageBox.warning(self, "Uputnica", f"Slučaj je sačuvan, ali uputnica nije povezana: {e}")
         except (storage.StorageError, *storage.Errors):
-            tab = "Nuklearna medicina" if o.get("_source") == order_links.NM else "Radiologija"
+            tab = order_links.source_tab(o.get("_source") or order_links.IMG)
             QMessageBox.information(self, "Uputnica", "Slučaj je sačuvan; baza nije bila dostupna za vezu sa "
                                     f"uputnicom – povežite je iz kartice {tab}.")
         else:
@@ -1667,8 +1663,8 @@ class MainWindow(QMainWindow):
             mine = order_links.allowed_for_order(source, o)
             if mine is not None:
                 allowed = mine if allowed is None else allowed & mine
-            line = (f"Uputnica {o.get('number')} · {order_links.SOURCES[source]} · "
-                    + (order_links.WHAT_ALLOWED.get(mine, "") if mine else "protokol po izboru patologa")
+            line = (f"Uputnica {o.get('number')} · {order_links.source_name(source)} · "
+                    + (order_links.what_allowed(mine) if mine else "protokol po izboru patologa")
                     + " · povezuje se pri čuvanju") + (f"\n{line}" if line else "")
         model = self.f_protocol.model()
         for i in range(model.rowCount()):

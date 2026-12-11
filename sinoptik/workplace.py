@@ -106,6 +106,11 @@ ROLE_OPTIONS[IMAGING] = ROLE_OPTIONS[IMAGING] | {"lirads"}     # „LI-RADS…�
 # „Arhiva kalupa i pločica” (archive.py): the laboratory files and issues, the pathologists look things up
 for _role in (PATHOLOGIST, MAKROSKOP, LAB):
     ROLE_OPTIONS[_role] = ROLE_OPTIONS[_role] | {"archive"}
+# Nastavna zbirka (teaching.py): where pathologists and residents report
+ROLE_OPTIONS[PATHOLOGIST] = ROLE_OPTIONS[PATHOLOGIST] | {"teaching", "teaching_add"}
+
+# Dnevnik specijalizanta (logbook.py): where pathologists and residents report
+ROLE_OPTIONS[PATHOLOGIST] = ROLE_OPTIONS[PATHOLOGIST] | {"logbook"}
 
 # Which levels have any work on a PC of the role (sign-in refuses the others, with the reason)
 _WORKS_HERE = {
