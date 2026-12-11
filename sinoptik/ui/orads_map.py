@@ -7,12 +7,15 @@ the breast and thyroid diagrams). A click places the selected lesion and sets it
 Markers are numbered as the lesions and coloured by the category group (the mk_* tokens of the badges); the place
 (lesion["pos"], drawing units) is kept in the report data for the screen only: it is never printed. The same diagram
 serves the ultrasound and the MRI report.
+
+v0.143.0: a lesion whose order to pathology has a signed case carries a small „P” tag at its marker; the tooltip of
+the marker gives the case's diagnosis line (orads_orders.result_line, no interpretation).
 """
 from __future__ import annotations
 
-from PySide6.QtCore import QPointF, QRectF, Qt, Signal
+from PySide6.QtCore import QEvent, QPointF, QRectF, Qt, Signal
 from PySide6.QtGui import QBrush, QFont, QPainter, QPainterPath, QPen
-from PySide6.QtWidgets import QSizePolicy, QWidget
+from PySide6.QtWidgets import QSizePolicy, QToolTip, QWidget
 
 from .. import orads as O
 from . import theme
@@ -36,8 +39,9 @@ def side_at(x: float, y: float) -> str | None:
     return "mid"
 
 
-def lesion_point(report: dict, lesion: dict) -> dict | None:
-    """A lesion as a marker: {n, side, pos or None, size, group}; None while it has no side. The clicked place counts
+def lesion_point(report: dict, lesion: dict, result: str = "") -> dict | None:
+    """A lesion as a marker: {n, side, pos or None, size, group, result}; None while it has no side. result: the
+    pathology result line(s) of the lesion (v0.143.0), '' while no case is signed. The clicked place counts
     only while it still lies on the lesion's side (the side changed in the form moves the marker to that side)."""
     v = lesion.get("values") or {}
     side = v.get("side")
@@ -54,7 +58,7 @@ def lesion_point(report: dict, lesion: dict) -> dict | None:
     except ValueError:
         size = None
     return {"n": lesion.get("n"), "side": side, "pos": pos, "size": size,
-            "group": O.group(O.final_category(lesion, report))}
+            "group": O.group(O.final_category(lesion, report)), "result": result or ""}
 
 
 class OradsMap(QWidget):
@@ -126,6 +130,25 @@ class OradsMap(QWidget):
         return None
 
     # ---------------------------------------------------------------- events
+    def tip_at(self, x: float, y: float) -> str:
+        """The tooltip of the marker at (x, y) drawing units: the lesion and its pathology result, if any."""
+        n = self.marker_at(x, y)
+        if n is None:
+            return ""
+        pt = next((p for p in self.points if p.get("n") == n), {})
+        return f"Promena {n}" + (f"\n{pt['result']}" if pt.get("result") else "")
+
+    def event(self, e):
+        if e.type() == QEvent.ToolTip:
+            tip = self.tip_at(*self.to_design(e.pos()))
+            if tip:
+                QToolTip.showText(e.globalPos(), tip, self)
+            else:
+                QToolTip.hideText()
+                e.ignore()
+            return True
+        return super().event(e)
+
     def mousePressEvent(self, e):
         x, y = self.to_design(e.position())
         n = self.marker_at(x, y)
@@ -214,3 +237,10 @@ class OradsMap(QWidget):
             p.drawEllipse(c, r, r)
             p.setPen(theme.color("mk_text"))
             p.drawText(QRectF(c.x() - r, c.y() - r, 2 * r, 2 * r), Qt.AlignCenter, str(n))
+            if pt.get("result"):                                       # v0.143.0: a signed pathology case
+                tag = QRectF(c.x() + r * 0.55, c.y() - r - 6, 13, 13)
+                p.setPen(QPen(theme.color("map_line"), 1))
+                p.setBrush(QBrush(theme.color("base")))
+                p.drawRoundedRect(tag, 3, 3)
+                p.setPen(theme.color("accent"))
+                p.drawText(tag, Qt.AlignCenter, "P")

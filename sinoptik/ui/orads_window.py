@@ -18,7 +18,7 @@ from __future__ import annotations
 from datetime import date, datetime
 
 from PySide6.QtCore import QDate, QEvent, QObject, QRegularExpression, Qt, QTimer, Signal
-from PySide6.QtGui import QAction, QFont, QGuiApplication, QKeySequence, QRegularExpressionValidator
+from PySide6.QtGui import QAction, QCursor, QFont, QGuiApplication, QKeySequence, QRegularExpressionValidator
 from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QDateEdit, QDialog, QFileDialog, QGridLayout,
                                QGroupBox, QHBoxLayout, QInputDialog, QLabel, QLineEdit, QListWidget, QListWidgetItem,
                                QMainWindow, QMenu, QMessageBox, QPlainTextEdit, QPushButton, QScrollArea, QSizePolicy,
@@ -26,6 +26,7 @@ from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QDateEdit, QD
 
 from .. import __version__, storage
 from .. import orads as O
+from .. import orads_orders as R
 from ..auth import AUTO_LOCK_MINUTES, User, ui_visible
 from . import appfilter
 from . import theme
@@ -114,6 +115,7 @@ class LesionCard(QGroupBox):
     changed = Signal()
     remove = Signal(object)
     show_on_map = Signal(object)               # v0.140.0: „Na šemi” – select this lesion on the diagram
+    order = Signal(object)                     # v0.143.0: „Uputnica za patologiju…” of this lesion
 
     def __init__(self, lesion: dict, parent=None, kind: str = "us"):
         super().__init__(parent)
@@ -134,12 +136,30 @@ class LesionCard(QGroupBox):
         self.map_btn.setToolTip("Izaberi ovu promenu na šemi; klik na šemu upisuje njeno mesto i stranu")
         self.map_btn.clicked.connect(lambda: self.show_on_map.emit(self))
         head.addWidget(self.map_btn)
+        self.order_btn = QPushButton("Uputnica za patologiju…")
+        self.order_btn.setObjectName("labSmall")
+        self.order_btn.setToolTip("Biopsija ove promene (Histolab) ili sadržaj ciste (Citologija); nalaz se prvo čuva")
+        self.order_btn.clicked.connect(lambda: self.order.emit(self))
+        self.order_btn.hide()
+        head.addWidget(self.order_btn)
         self.remove_btn = QPushButton("Ukloni")
         self.remove_btn.setObjectName("labSmall")
         self.remove_btn.setToolTip("Ukloni ovu promenu iz nalaza")
         self.remove_btn.clicked.connect(lambda: self.remove.emit(self))
         head.addWidget(self.remove_btn)
         v.addLayout(head)
+        self.orders_line = QLabel()               # v0.143.0: the orders of this lesion and their stage
+        self.orders_line.setObjectName("hint")
+        self.orders_line.setWordWrap(True)
+        self.orders_line.hide()
+        v.addWidget(self.orders_line)
+        self.result_line = QLabel()               # v0.143.0: the diagnosis line of each signed case (no interpretation)
+        self.result_line.setObjectName("labTag")
+        self.result_line.setWordWrap(True)
+        self.result_line.setToolTip("Potpisan izveštaj patologije slučaja povezanog sa uputnicom ove promene – "
+                                    "dijagnoza kako je napisana; ceo izveštaj je na kartici „Patologija”")
+        self.result_line.hide()
+        v.addWidget(self.result_line)
         vals, coms = lesion.setdefault("values", {}), lesion.setdefault("comments", {})
         for f in O.lesion_fields({"modality": kind}):
             row = FieldRow(f)
@@ -190,6 +210,13 @@ class LesionCard(QGroupBox):
     def _row_changed(self):
         self.collect()
         self.changed.emit()
+
+    def set_orders(self, lines: list[str], results: list[str]):
+        """v0.143.0: the lesion's orders (number, kind, stage) and the result of each signed case."""
+        self.orders_line.setText("\n".join(lines))
+        self.orders_line.setVisible(bool(lines))
+        self.result_line.setText("\n".join(f"Patologija – {r}" for r in results))
+        self.result_line.setVisible(bool(results))
 
     def _pick_changed(self, *_a):
         self.lesion["final"] = self.pick.currentData()
@@ -257,6 +284,7 @@ class ReportForm(QWidget):
     a free-text recommendation). The window makes a new form when it opens a report of the other kind."""
     changed = Signal()
     selected = Signal(int)                     # v0.140.0: a lesion's „Na šemi”, or a lesion just added
+    order = Signal(object)                     # v0.143.0: lesion n („Uputnica za patologiju…”), None: the ascites
 
     def __init__(self, parent=None, kind: str = "us"):
         super().__init__(parent)
@@ -300,6 +328,27 @@ class ReportForm(QWidget):
         self.peri_note.setWordWrap(True)
         self.peri_note.hide()
         self.peri_box.layout().addWidget(self.peri_note)
+        prow = QHBoxLayout()                       # v0.143.0: the ascites to cytology, and its orders
+        self.fluid_btn = QPushButton("Uputnica za citologiju ascitesa…")
+        self.fluid_btn.setObjectName("labSmall")
+        self.fluid_btn.setToolTip("Ascites ili peritonealna tečnost na Citologiju (serozne tečnosti); nalaz se prvo čuva")
+        self.fluid_btn.clicked.connect(lambda: self.order.emit(None))
+        self.fluid_btn.hide()
+        prow.addWidget(self.fluid_btn)
+        prow.addStretch(1)
+        self.peri_box.layout().addLayout(prow)
+        self.fluid_orders = QLabel()
+        self.fluid_orders.setObjectName("hint")
+        self.fluid_orders.setWordWrap(True)
+        self.fluid_orders.hide()
+        self.peri_box.layout().addWidget(self.fluid_orders)
+        self.fluid_result = QLabel()
+        self.fluid_result.setObjectName("labTag")
+        self.fluid_result.setWordWrap(True)
+        self.fluid_result.hide()
+        self.peri_box.layout().addWidget(self.fluid_result)
+        self._order_allowed = False
+        self._orders: tuple[dict, dict] = ({}, {})
         self.rec_group = QGroupBox("Preporuka za ceo nalaz (štiklirane rečenice idu u nalaz)")
         rv = QVBoxLayout(self.rec_group)
         self.report_recs = RecLines()
@@ -339,6 +388,10 @@ class ReportForm(QWidget):
         card.changed.connect(self.changed)
         card.remove.connect(self.remove_lesion)
         card.show_on_map.connect(lambda c: self.selected.emit(c.lesion.get("n")))
+        card.order.connect(lambda c: self.order.emit(c.lesion.get("n")))
+        card.order_btn.setVisible(self._order_allowed)
+        lines, results = self._orders
+        card.set_orders(lines.get(lesion.get("n")) or [], results.get(lesion.get("n")) or [])
         self.cards.append(card)
         self.cards_box.addWidget(card)
         return card
@@ -364,6 +417,24 @@ class ReportForm(QWidget):
 
     def card(self, n: int | None) -> LesionCard | None:
         return next((c for c in self.cards if c.lesion.get("n") == n), None)
+
+    def set_order_allowed(self, on: bool):
+        """v0.143.0: „Uputnica za patologiju…” on each lesion and the ascites button (who may order)."""
+        self._order_allowed = on
+        self.fluid_btn.setVisible(on)
+        for c in self.cards:
+            c.order_btn.setVisible(on)
+
+    def set_orders(self, lines: dict, results: dict):
+        """{lesion n (None: the ascites): [order lines]} and {n: [result lines]} under the cards."""
+        self._orders = (lines, results)
+        for c in self.cards:
+            n = c.lesion.get("n")
+            c.set_orders(lines.get(n) or [], results.get(n) or [])
+        self.fluid_orders.setText("\n".join(lines.get(None) or []))
+        self.fluid_orders.setVisible(bool(lines.get(None)))
+        self.fluid_result.setText("\n".join(f"Patologija – {r}" for r in results.get(None) or []))
+        self.fluid_result.setVisible(bool(results.get(None)))
 
     def load(self, report: dict):
         self.report = report
@@ -470,6 +541,8 @@ class OradsWindow(QMainWindow):
         self._locked = False
         self._stamp = None
         self.selected: int | None = None             # v0.140.0: the lesion selected on the diagram
+        self._results: dict = {}                     # v0.143.0: {lesion n: [result lines]} of the signed cases
+        self._orders_stamp = None
         self.risk = O.show_risk(db)
         self.last_activity = datetime.now()
         self.setWindowTitle(f"BRPIS – {TITLE}")
@@ -596,6 +669,10 @@ class OradsWindow(QMainWindow):
         self.missing_list.itemActivated.connect(self._missing_clicked)
         self.missing_list.itemClicked.connect(self._missing_clicked)
         self.tabs.addTab(self.missing_list, "Nedostaje")
+        self.path_tab = None
+        if self._sees_pathology():                   # v0.143.0: the signed report of the case of each order
+            self.path_tab = self._build_path_tab()
+            self.tabs.addTab(self.path_tab, "Patologija")
         self.tabs.setMaximumWidth(560)
         split.addWidget(self.tabs)
         split.setSizes([220, 900, 480])
@@ -611,6 +688,7 @@ class OradsWindow(QMainWindow):
         self.form.lab_ranges = self._lab_ranges          # the Administrator's CA-125 / HE4 reference ranges
         self.form.changed.connect(self._changed)
         self.form.selected.connect(lambda n: self.select_lesion(n))
+        self.form.order.connect(self.order_pathology)
         old = self.scroll.takeWidget()
         self.scroll.setWidget(self.form)
         if old is not None:
@@ -659,6 +737,130 @@ class OradsWindow(QMainWindow):
         v.addWidget(hint)
         return w
 
+    # ---------------------------------------------------------------- v0.143.0: orders to pathology
+    def _sees_pathology(self) -> bool:
+        return ui_visible(self.user, "orads_pathology")
+
+    def _may_order(self) -> bool:
+        return R.may_order_report(self.user, self.report) and ui_visible(self.user, "orads_order")
+
+    def _series(self) -> str:
+        """GIN on the Ginekolog workplace (the gynaecologist, or the Administrator on that PC), else IMG."""
+        from .. import workplace
+        return R.series_for(self.user, gynecology=workplace.current_role() == workplace.GYNECOLOGY)
+
+    def _build_path_tab(self) -> QWidget:
+        """„Patologija”: the signed pathology report of the case linked to an order of this report, read only."""
+        from .pathology_panel import PathologyPanel
+        w = QWidget()
+        v = QVBoxLayout(w)
+        v.setContentsMargins(4, 4, 4, 4)
+        row = QHBoxLayout()
+        row.addWidget(QLabel("Uputnica:"))
+        self.path_pick = QComboBox()
+        self.path_pick.currentIndexChanged.connect(self._path_picked)
+        row.addWidget(self.path_pick, 1)
+        v.addLayout(row)
+        self.path_panel = PathologyPanel(self.db, R.ORADS, self._names())
+        v.addWidget(self.path_panel, 1)
+        self._path_orders: list[dict] = []
+        return w
+
+    def _fill_path_pick(self, orders: list[dict]):
+        keep = self.path_pick.currentData()
+        self._path_orders = [o for o in orders if o["stage"] != "cancelled"]
+        self.path_pick.blockSignals(True)
+        self.path_pick.clear()
+        for o in self._path_orders:
+            where = f"promena {o['lesion_n']}" if o.get("lesion_n") is not None else "ascites"
+            self.path_pick.addItem(f"{o['number']} · {where} · {R.kind_word(o)} · {R.STAGES.get(o['stage'], '')}",
+                                   o["id"])
+        i = self.path_pick.findData(keep) if keep is not None else -1
+        self.path_pick.setCurrentIndex(i if i >= 0 else (0 if self._path_orders else -1))
+        self.path_pick.blockSignals(False)
+        self.path_pick.setEnabled(bool(self._path_orders))
+        self._path_picked()
+
+    def _path_picked(self, _i=None):
+        i = self.path_pick.currentIndex()
+        o = self._path_orders[i] if 0 <= i < len(self._path_orders) else None
+        if o is not None or self.path_panel.order is not None:
+            self.path_panel.set_order(o)
+        if o is None:
+            self.path_panel.line.setText("Za ovaj pregled nema uputnica za patologiju." if self.report.get("id")
+                                         else "Sačuvajte nalaz; uputnice za patologiju su pri promenama i ascitesu.")
+
+    def _load_orders(self):
+        """Under each lesion card (and the ascites): its orders with their stage, and the diagnosis line of each
+        signed case; the markers of the diagram; the picker of „Patologija”."""
+        lines: dict = {}
+        results: dict = {}
+        orders: list[dict] = []
+        rid = self.report.get("id")
+        sees = self._sees_pathology()
+        if rid is not None:
+            try:
+                orders = R.OradsOrderStore(self.db.conn).of_report(rid)
+                for o in orders:
+                    text = R.stage_line(o)
+                    if o["stage"] == "received":
+                        from .. import order_links as L
+                        text += " · " + L.order_case_text(self.db.conn, R.ORADS, o["id"])
+                    lines.setdefault(o.get("lesion_n"), []).append(text)
+                if sees:
+                    results = R.results_of_report(self.db.conn, rid, getattr(self.db, "protocols", None))
+            except storage.Errors:
+                lines, results, orders = {}, {}, []
+        self._results = results
+        self.form.set_orders(lines, results)
+        self._refresh_map(self.collect())
+        if sees and self.path_tab is not None:
+            self._fill_path_pick(orders)
+
+    def _pick_order(self, orders: list[dict]):
+        """An open order of the lesion exists: which one to open, or a new one (None); False: nothing."""
+        menu = QMenu(self)
+        for o in orders:
+            menu.addAction(f"Otvori {o['number']} ({R.kind_word(o)})").setData(o["id"])
+        menu.addSeparator()
+        new = menu.addAction("Nova uputnica…")
+        chosen = menu.exec(QCursor.pos())
+        if chosen is None:
+            return False
+        if chosen is new:
+            return None
+        return next((o for o in orders if o["id"] == chosen.data()), False)
+
+    def order_pathology(self, n: int | None):
+        """„Uputnica za patologiju…” on a lesion card (n) or for the ascites (None): the report is saved first (the
+        order needs it), then the order dialog; with an open order of the lesion the doctor picks it or a new one."""
+        if not self._may_order():
+            return
+        if self.report.get("status") != "final" and (self.report.get("id") is None or self.dirty):
+            if not self.save():
+                return
+        if self.report.get("id") is None:
+            return
+        from .orads_orders import OradsOrderDialog
+        try:
+            store = R.OradsOrderStore(self.db.conn)
+            report = self.store.get(self.report["id"])
+            mine = [o for o in store.of_report(self.report["id"]) if o.get("lesion_n") == n
+                    and o["stage"] in R.WAITING]
+        except storage.Errors:
+            QMessageBox.information(self, TITLE, DB_AWAY)
+            return
+        order = None
+        if mine:
+            order = self._pick_order(mine)
+            if order is False:
+                return
+        kind = R.BIOPSY if n is not None else R.FLUID
+        dlg = OradsOrderDialog(self.db, self.user, report, order=order, n=n, kind=kind,
+                               fluid="" if n is not None else R.ASCITES, series=self._series(), parent=self)
+        dlg.exec()
+        self._load_orders()
+
     def _editable(self) -> bool:
         return self.report.get("status") != "final" and O.may_edit(self.user, self.report) and not self._locked
 
@@ -697,7 +899,9 @@ class OradsWindow(QMainWindow):
         self._changed()
 
     def _refresh_map(self, r: dict):
-        self.map.set_points([lesion_point(r, x) for x in r.get("lesions") or []], self.selected)
+        res = getattr(self, "_results", {}) or {}
+        self.map.set_points([lesion_point(r, x, "\n".join(res.get(x.get("n")) or [])) for x in r.get("lesions") or []],
+                            self.selected)
         for k, sw in self.map_legend:
             sw.setText(O.badge_text(k, r))
         unplaced = [str(x.get("n")) for x in r.get("lesions") or [] if not (x.get("values") or {}).get("side")]
@@ -816,6 +1020,16 @@ class OradsWindow(QMainWindow):
             return
         if stamp != self._stamp:
             self.refresh_list()
+        if self.report.get("id") is not None:          # v0.143.0: an order received or a case signed meanwhile
+            try:
+                orders = (R.OradsOrderStore(self.db.conn).stamp(), R.stamp(self.db.conn))
+            except storage.Errors:
+                orders = self._orders_stamp
+            if orders != self._orders_stamp:
+                self._orders_stamp = orders
+                self._load_orders()
+            elif self.path_tab is not None and self.path_panel.order is not None:
+                self.path_panel.refresh()
 
     def _list_open(self, item):
         rid = item.data(Qt.UserRole)
@@ -892,6 +1106,7 @@ class OradsWindow(QMainWindow):
         self.dirty = False
         self._apply_status()
         self._refresh()
+        self._load_orders()
         self.refresh_list()
 
     def collect(self) -> dict:
@@ -949,6 +1164,7 @@ class OradsWindow(QMainWindow):
         self.form.set_read_only(final or not edit)
         self.map_new_btn.setEnabled(edit and not final)
         self.place_btn.setEnabled(edit and not final)
+        self.form.set_order_allowed(self._may_order() and not self._locked)
         self._placing()
         self.a_new.setEnabled(edit)
         self.a_save.setEnabled(edit and not final)

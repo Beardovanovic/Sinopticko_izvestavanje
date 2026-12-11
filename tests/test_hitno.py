@@ -129,6 +129,8 @@ def test_new_database_has_the_column_on_every_table_of_orders(lab):
     NmOrderStore(db.conn)
     scanner_orders.ensure(db.conn)
     external.create(db.conn)
+    from sinoptik import orads_orders                 # v0.143.0: the O-RADS orders (order_sources, hitno=True)
+    orads_orders.ensure(db.conn)
     assert SCHEMA_VERSION == 22
     assert db.conn.execute("PRAGMA user_version").fetchone()[0] == 22
     for table in H.TABLES:
@@ -146,6 +148,8 @@ def test_upgrade_from_schema_20_adds_the_column_and_keeps_the_orders(base, proto
     NmOrderStore(db.conn)
     scanner_orders.ensure(db.conn)
     external.create(db.conn)
+    from sinoptik import orads_orders                 # v0.143.0: the O-RADS orders (order_sources, hitno=True)
+    orads_orders.ensure(db.conn)
     oid = _view(db, u["pat"], "A1")
     for table in H.TABLES:                            # as a database of v0.66 (schema 20) has them
         db.conn.execute(f"ALTER TABLE {table} DROP COLUMN {H.COLUMN}")
