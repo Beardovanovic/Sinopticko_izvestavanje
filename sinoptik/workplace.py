@@ -111,6 +111,9 @@ ROLE_OPTIONS[IMAGING] = ROLE_OPTIONS[IMAGING] | {"lirads"}     # „LI-RADS…�
 # O-RADS ultrazvuk (orads.py): the radiologist writes it in the imaging centre window too
 ROLE_OPTIONS[IMAGING] = ROLE_OPTIONS[IMAGING] | {"orads", "orads_print"}
 
+# O-RADS ultrazvuk (orads.py): the radiologist writes it in the imaging centre window too
+ROLE_OPTIONS[IMAGING] = ROLE_OPTIONS[IMAGING] | {"orads", "orads_print"}
+
 # „Arhiva kalupa i pločica” (archive.py): the laboratory files and issues, the pathologists look things up
 for _role in (PATHOLOGIST, MAKROSKOP, LAB):
     ROLE_OPTIONS[_role] = ROLE_OPTIONS[_role] | {"archive"}

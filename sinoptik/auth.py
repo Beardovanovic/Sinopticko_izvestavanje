@@ -151,6 +151,8 @@ PERMISSIONS = {
     "orads_reopen": {"admin"},                 # changes a signed O-RADS report at any time
     "orads_reopen_own": {"radiologist", "gynecologist"},   # own signature, up to orads.REOPEN_DAYS days
     "orads_print": {"admin", "radiologist", "gynecologist"},
+    # O-RADS MRI (v0.139.0, coordinator 10 Dec 2026): radiologists and the Administrator only, not the Ginekolog level
+    "orads_mri": {"admin", "radiologist"},
     "teaching": {"admin", "pathologist", "resident"},     # „Nastavna zbirka” (teaching.py): looks at the collection
     "teaching_add": {"admin", "pathologist"},             # ... adds cases, edits and removes own entries
     "logbook": {"admin", "pathologist", "resident"},      # „Dnevnik specijalizanta” (logbook.py): a resident their own

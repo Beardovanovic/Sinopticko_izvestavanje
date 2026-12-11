@@ -8,6 +8,22 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.139.0 — O-RADS MRI: skor magnetne rezonance jajnika i adneksa (2026-12-10)
+
+- **Novi nalaz „O-RADS MR”** u istom prozoru O-RADS („Novi MR pregled”, Ctrl+Shift+N) – samo radiolog i
+  administrator; nivo „Ginekolog” ga ne piše i ne vidi. Pravila O-RADS MRI 2020 (rev. 2024), čuvaju se u nalazu;
+  naša srpska formulacija.
+- Pregled: menopauzni status (samo pre- i postmenopauza), akutni simptomi (skor se tada ne primenjuje), materica,
+  snimljene sekvence minimalnog protokola (upozorenje kad neka nedostaje), kontrast (DCE, bez dinamskog snimanja,
+  bez kontrasta – tada nema skora), tehnička procena (neadekvatan = 0), ascites i peritonealna bolest (= 5).
+- Promena: vrsta, najveći prečnik, solidno tkivo koje se imbibira, signal na T2 i DWI (sve tamno = 2), kriva
+  intenzitet/vreme (3/4/5) ili imbibicija 30–40 s prema miometrijumu (4/5), sadržaj i zid ciste, zid jajovoda,
+  tkivo u promeni sa mašću, konkretna dijagnoza (po potrebi). Program izračunava skor 0–5; lekar ga menja samo uz
+  razlog. Bez materice krive srednjeg i visokog rizika se ne razlikuju – skor 4 ili 5 bira lekar uz razlog.
+- Bez ponuđenih rečenica preporuke (ACR ih za MRI nema): jedno polje „Preporuka” slobodnim tekstom. PPV samo na
+  ekranu uz administratorov prekidač; ispod 18 godina bez skora.
+- Patolog vidi potpisane O-RADS MR nalaze u kartici „Radiologija”. Bez promene šeme baze.
+
 ## v0.138.0 — LI-RADS CT/MR jetre (v2018): izveštaj radiologa sa izračunatom kategorijom (2026-12-10)
 
 - **Centar za imidžing → „LI-RADS…”** (samo Radiolog i administrator; specijalizanti nemaju pristup): poseban prozor
