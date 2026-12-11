@@ -45,8 +45,11 @@ CATEGORIES = [
 ]
 CATEGORY_LABELS = [c[1] for c in CATEGORIES]
 _CAT_BY_LABEL = {label: key for key, label in CATEGORIES}
-# the order of suspicion: the final category of the breast is its most suspicious finding (0 stands apart)
-CAT_RANK = {"1": 1, "2": 2, "3": 3, "4A": 4, "4B": 5, "4C": 6, "5": 7, "6": 8}
+# the order of suspicion: the final category of the breast is its most suspicious finding (0 stands apart).
+# A known cancer (6) ranks just above 3: a separate suspicious finding in the same breast makes the breast 4 or 5
+# (BI-RADS MRI 2013 p.142), while a final 6 may also cover additional close findings (v2025 What's New p.8), so a
+# final 6 is never blocked (rules audit, 11 Dec 2026).
+CAT_RANK = {"1": 1, "2": 2, "3": 3, "6": 3.5, "4A": 4, "4B": 5, "4C": 6, "5": 7}
 
 
 def cat_key(label: str | None) -> str | None:
@@ -232,8 +235,10 @@ US_FINDINGS = {
         _f("us_post", "Zadnje akustične osobine", "radio", ["Bez", "Pojačanje", "Senka"]),
     ],
     "Nemasena lezija": [
-        _f("us_nml_dist", "Raspored", "radio", ["Fokalni", "Linearni", "Segmentni", "Regionalni", "Difuzni"]),
-        _f("us_nml_echo", "Eho obrazac", "radio", ["Anehogen", "Hipoehogen", "Heterogen", "Hiperehogen"]),
+        # v2025 ultrasound summary form C (rules audit, 11 Dec 2026): no "diffuse", no "anechoic"; posterior features
+        _f("us_nml_dist", "Raspored", "radio", ["Fokalni", "Linearni", "Segmentni", "Regionalni"]),
+        _f("us_nml_echo", "Eho obrazac", "radio", ["Hipoehogen", "Heterogen", "Hiperehogen"]),
+        _f("us_nml_post", "Zadnje akustične osobine", "radio", ["Bez", "Pojačanje", "Senka"]),
     ],
     "Kalcifikacije": [
         _f("us_calc_size", "Veličina", "radio", ["Makrokalcifikacije", "Mikrokalcifikacije"]),
@@ -296,7 +301,7 @@ MR_FINDINGS = {
     "Implantat": [
         _f("mr_impl_mat", "Materijal i lumen", "combo", ["Fiziološki rastvor", "Silikon", "Drugo", "Jedan lumen",
                                                          "Dvostruki lumen"]),
-        _f("mr_impl_pos", "Položaj", "radio", ["Retroglandularni", "Retropektoralni"]),
+        _f("mr_impl_pos", "Položaj", "radio", ["Prepektoralni", "Retropektoralni"]),     # v2025 MRI form J
         _f("mr_impl_intra", "Intrakapsularni znaci", "check",
            ["Radijalni nabori", "Subkapsularna linija", "Znak ključaonice", "Znak lingvine", "Kapljice vode"]),
         _f("mr_impl_extra", "Ekstrakapsularni silikon", "check", ["U dojci", "U limfnim čvorovima"]),
@@ -555,7 +560,7 @@ def missing(report: dict) -> list[tuple[str, str]]:
         out.append(("cat_final", "Konačna kategorija (ova dojka)"))
     else:
         top = most_suspicious(report)
-        if final in CAT_RANK and top is not None and CAT_RANK[top] > CAT_RANK[final]:
+        if final in CAT_RANK and final != "6" and top is not None and CAT_RANK[top] > CAT_RANK[final]:
             out.append(("cat_final", f"Konačna kategorija je niža od najsuspektnijeg nalaza (BI-RADS {top})"))
         if report.get("no_findings") and not findings and final not in ("1", "0b"):
             out.append(("cat_final", "Bez značajnih nalaza: konačna kategorija je 1"))
@@ -708,7 +713,8 @@ def _body(report: dict) -> list[str]:
     lines.append("")
     final = cat_key(a.get("cat_final"))
     if final:
-        label = dict(CATEGORIES)[final].split(" – ", 1)[1]
+        # never the likelihood of malignancy on the report (Bojan 9 Dec 2026); the screen keeps it
+        label = re.sub(r"\s*\([^)]*%[^)]*\)", "", dict(CATEGORIES)[final].split(" – ", 1)[1])
         lines.append(f"PROCENA: {_with_comment(f'BI-RADS {cat_short(final)} – {label}', c.get('cat_final'))}.")
     rec = _pairs(RECOMMENDATION, a, c, title="Preporuka")
     if rec:

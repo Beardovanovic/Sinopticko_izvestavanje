@@ -577,9 +577,11 @@ def offered(report: dict, lesion: dict) -> list[tuple[str, str]]:
         elif kind == "haemorrhagic":
             codes = ["haem_post"] if post else (["haem_small"] if size is not None and size <= 50 else ["haem_large"])
         elif kind == "dermoid":
-            codes = ["dermoid_small"] if size is not None and size <= 30 else ["dermoid", "classic_surv"]
+            # footnote † of the Classic Benign Lesions table belongs to both dermoid lines (audit 11 Dec 2026)
+            codes = ["dermoid_small" if size is not None and size <= 30 else "dermoid", "classic_surv"]
         elif kind == "endometrioma":
-            codes = (["endo_post", "classic_surv", "endo_note"] if post else ["endo_pre", "classic_surv"])
+            # † also carries "present greater than 10 years", true before menopause too (audit 11 Dec 2026)
+            codes = ["endo_post" if post else "endo_pre", "classic_surv", "endo_note"]
         elif kind == "uni" and v.get("fluid") == "simple":
             if size is None:
                 codes = []
@@ -700,7 +702,7 @@ MR_KIND = TField("mr_kind", "Vrsta promene", "radio", _o(
     "Više susednih unilokularnih endometrioma su unilokularne ciste.")
 MR_SOLID = TField("mr_solid", "Solidno tkivo koje se imbibira kontrastom", "radio", _o(
     ("no", "Nema"), ("yes", "Ima")),
-    "Solidno tkivo: papilarna projekcija, muralni nodus (3 mm ili veći), nepravilna pregrada ili zid, ili veći "
+    "Solidno tkivo: papilarna projekcija, muralni nodus (veći od 3 mm), nepravilna pregrada ili zid, ili veći "
     "solidni deo – i imbibira se kontrastom. Ne računaju se glatki zid i pregrade (ni kad su debeli), ugrušak, "
     "detritus, mast, kosa, kalcifikati i Rokitanski nodus.")
 MR_SIGNAL = TField("mr_signal", "Signal solidnog tkiva na T2 i DWI", "radio", _o(
