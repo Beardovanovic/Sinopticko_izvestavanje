@@ -458,6 +458,11 @@ class ObsCard(QGroupBox):
             for k, oid in (("af_mal", "tp"), ("af_mal", "hbp"), ("af_ben", "hbp"), ("targetoid", "hbp")):
                 b = self.rows[k].choices.buttons[oid]
                 b.setVisible(hba or b.isChecked())
+            ct = (report.get("answers") or {}).get("modality") == "ct"
+            for k, ids in LR.MRI_ONLY.items():          # diffusion, T2, iron sparing: MRI only
+                for oid in ids:
+                    b = self.rows[k].choices.buttons[oid]
+                    b.setVisible(not ct or b.isChecked())
         no_cat = ev.get("no_cat")
         calc = ev.get("cat")
         fin = ev.get("final")
