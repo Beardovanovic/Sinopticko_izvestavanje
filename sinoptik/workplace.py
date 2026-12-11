@@ -28,6 +28,7 @@ GROSSING, MAKROSKOP, PATHOLOGIST, LAB, STORAGE, STRONG, SCANNER = (
 EXTERNAL = "external"         # Spoljašnji materijal: material from outside the Institute (external.py)
 IMAGING = "imaging"           # Centar za imidžing dijagnostiku: the radiologist (imaging.py)
 NUCLEAR = "nuclear"           # Nuklearna medicina: thyroid ultrasound with EU-TIRADS / ACR TI-RADS (thyroid.py)
+GYNECOLOGY = "gynecology"     # Ginekologija: O-RADS ultrasound of the ovaries and adnexa (orads.py)
 ROLES = {
     GROSSING: "Makroskopija (sto za uzorkovanje)",
     MAKROSKOP: "Makroskop (tabla laboratorije i nalepnice)",
@@ -39,6 +40,7 @@ ROLES = {
     EXTERNAL: "Spoljašnji materijal (prijem materijala iz drugih ustanova)",
     IMAGING: "Imidžing (Centar za imidžing dijagnostiku)",
     NUCLEAR: "Nuklearna medicina (ultrazvuk štitaste žlezde)",
+    GYNECOLOGY: "Ginekologija (ultrazvuk jajnika, O-RADS)",
 }
 ROLE_HINTS = {
     GROSSING: "Diktiranje, fotografije, makroskopski opis, nalepnice i kod slučaja. Ovde je deljeni folder "
@@ -61,6 +63,8 @@ ROLE_HINTS = {
              "prijavljuje samo radiolog.",
     NUCLEAR: "Računar nuklearne medicine: ultrazvuk štitaste žlezde sa EU-TIRADS i ACR TI-RADS, šema štitaste žlezde "
              "i vrata. Rade specijalista (piše i potpisuje) i specijalizant (piše nacrt, ne štampa).",
+    GYNECOLOGY: "Računar ginekologa: ultrazvuk jajnika i adneksa sa O-RADS kategorijom. Radi ginekolog "
+                "(specijalista); specijalizanti nemaju pristup.",
 }
 NO_ROLE_LABEL = "— bez uloge (sve kao do sada) —"
 
@@ -89,6 +93,7 @@ ROLE_OPTIONS: dict[str, frozenset[str]] = {
     EXTERNAL: frozenset({"external_material"}),
     IMAGING: frozenset({"imaging", "imaging_pathology"}),
     NUCLEAR: frozenset({"nuclear", "nm_print", "nm_order", "nm_cytology"}),
+    GYNECOLOGY: frozenset({"orads", "orads_print"}),
 }
 NOWHERE: frozenset[str] = frozenset()      # options no workplace role offers (only a PC without a role)
 # L5 Neusaglašenosti (nonconformance.py): recorded where the laboratory works – the board, the grossing table, the
@@ -102,6 +107,9 @@ ROLE_OPTIONS[PATHOLOGIST] = ROLE_OPTIONS[PATHOLOGIST] | {"konzilijum", "konz_edi
 ROLE_OPTIONS[PATHOLOGIST] = ROLE_OPTIONS[PATHOLOGIST] | {"second_look"}
 ROLE_OPTIONS[PATHOLOGIST] = ROLE_OPTIONS[PATHOLOGIST] | {"research_export"}   # „Izvoz za istraživanje…” (research.py)
 ROLE_OPTIONS[IMAGING] = ROLE_OPTIONS[IMAGING] | {"lirads"}     # „LI-RADS…” in the imaging centre window (lirads.py)
+
+# O-RADS ultrazvuk (orads.py): the radiologist writes it in the imaging centre window too
+ROLE_OPTIONS[IMAGING] = ROLE_OPTIONS[IMAGING] | {"orads", "orads_print"}
 
 # „Arhiva kalupa i pločica” (archive.py): the laboratory files and issues, the pathologists look things up
 for _role in (PATHOLOGIST, MAKROSKOP, LAB):
@@ -124,6 +132,7 @@ _WORKS_HERE = {
     EXTERNAL: {"technician"},
     IMAGING: {"radiologist"},
     NUCLEAR: {"nuclear", "resident"},
+    GYNECOLOGY: {"gynecologist"},
 }
 
 ONLINE_SECONDS = 180          # a PC that wrote its row within this time counts as running
@@ -285,7 +294,7 @@ def refusal(user) -> str | None:
     if role is None or user is None or _admin(user):
         return None
     if user.role in _WORKS_HERE[role] or user.role not in ("pathologist", "resident", "technician", "radiologist",
-                                                                    "nuclear"):
+                                                                    "nuclear", "gynecologist"):
         return None
     where = ", ".join(ROLES[r].split(" (")[0] for r, levels in _WORKS_HERE.items() if user.role in levels)
     return (f"Ovaj računar ({storage.hostname()}) je radno mesto „{ROLES[role]}” i za vaš nivo naloga ovde nema "
@@ -314,6 +323,12 @@ def opens_nuclear(user) -> bool:
     if user is None or _admin(user):
         return False
     return user.role == "nuclear" or (current_role() == NUCLEAR and user.role == "resident")
+
+
+def opens_gynecology(user) -> bool:
+    """The O-RADS ultrasound window is the whole program of the gynaecologist (level „gynecologist”). Bojan, 10 Dec
+    2026: specialists only, no residents."""
+    return user is not None and not _admin(user) and user.role == "gynecologist"
 
 
 def opens_grossing(user) -> bool:
