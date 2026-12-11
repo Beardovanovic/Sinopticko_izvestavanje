@@ -53,7 +53,7 @@ def _tsh(value):
 
 
 def test_rules_version_is_5():
-    assert T.RULES == 5 and T.blank()["rules"] == 5
+    assert T.RULES >= 5 and T.blank()["rules"] == T.RULES          # rules 6: the recheck by test cases (11 Dec 2026)
     assert T._rules5({}) and not T._rules5({"_rules": 4})
     assert T.report_rules5({"status": "draft", "rules": 1}) and not T.report_rules5({"status": "final", "rules": 4})
 
@@ -143,9 +143,14 @@ def test_known_betezda_iv_to_vi_that_grew_3_mm_gets_surgery(prior):
     assert ev["rec_eu"] == [(T.SURGERY, line)]
     assert (T.SURGERY, line) in ev["rec_acr"] and not any(k in (T.FNA, T.FOLLOW) for k, _t in ev["rec_acr"])
     assert T.default_rec(_report(v), 1) == ["EU-TIRADS: " + line]
-    small = T.evaluate(_report(dict(v, prev_size_mm=["7", "7", "8"])))[1]["rec_eu"]       # 2 mm: no surgery …
-    assert not any(k == T.SURGERY for k, _t in small)
+    small = T.evaluate(_report(dict(v, prev_size_mm=["7", "7", "8"])))[1]["rec_eu"]       # 2 mm: no growth line …
+    assert not any(t == line for _k, t in small)
     assert not any(t == T.GROWTH_FNA for _k, t in small)                                  # … and no D2 line
+    # rules 6 (T3): the earlier Betezda result itself decides the line (ETA 2023 Table 1)
+    assert [t for _k, t in small] == [T.PRIOR + C.management_note(_report(v), _report(v)["nodules"][0],
+                                                                  {"category": prior, "roman": prior.upper()})]
+    assert not any(k == T.SURGERY for k, _t in T.evaluate(_report(dict(v, prev_size_mm=["7", "7", "8"],
+                                                                        _rules=5)))[1]["rec_eu"])
     old = T.evaluate(_report(dict(v, _rules=4)))[1]["rec_eu"]
     assert not any(k == T.SURGERY for k, _t in old)
 
@@ -155,6 +160,13 @@ def test_growth_line_stays_without_a_known_neoplasm(prior):
     v = _nod(echogenicity="marked_hypo", size_mm=["9", "7", "8"], prev_size_mm=["6", "5", "6"])
     if prior:
         v["prior_bethesda"] = prior
+    if prior in ("i", "ii", "iii"):
+        # rules 6 (T3): a nodule punctured before gets the line of its Betezda result („ponoviti punkciju”), not the
+        # line for a nodule "koji do sada nije punktiran"; under rules 5 as signed
+        assert T.evaluate(_report(dict(v, _rules=5)))[1]["rec_eu"] == [(T.FNA, T.GROWTH_FNA)]
+        recs = T.evaluate(_report(v))[1]["rec_eu"]
+        assert len(recs) == 1 and recs[0][0] == T.FNA and recs[0][1].startswith(T.PRIOR)
+        return
     assert T.evaluate(_report(v))[1]["rec_eu"] == [(T.FNA, T.GROWTH_FNA)]
 
 
@@ -187,7 +199,7 @@ def test_a_report_signed_under_rules_4_keeps_its_lines(tmp_path):
     r = _report(v, nodes_clear=True)
     signed = store.finalize(store.save(r, DOC), DOC)
     data = json.loads(d.conn.execute("SELECT data FROM nm_reports WHERE id=?", (signed["id"],)).fetchone()[0])
-    assert data["rules"] == 5 and data["answers"]["indication"] == "palpable"
+    assert data["rules"] == T.RULES and data["answers"]["indication"] == "palpable"
     assert data["nodules"][0]["values"]["prior_bethesda"] == "v"                   # in the report JSON, no new column
     data["rules"] = 4
     d.conn.execute("UPDATE nm_reports SET data=? WHERE id=?", (json.dumps(data), signed["id"]))

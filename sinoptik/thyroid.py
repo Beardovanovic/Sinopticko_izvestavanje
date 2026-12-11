@@ -339,7 +339,13 @@ def group(cat: int | None) -> str:
 # v0.127.0 (the third reading, tirads-treca-provera.md N1-N5, coordinator 9 Dec 2026): rules 5 – an earlier Betezda IV-VI
 # result entered by hand and growth of 3 mm or more give the surgery line (N3), and in pregnancy the FNA lines add that
 # the timing is agreed with the patient (N1). A report signed under rules 4 is marked "_rules": 4.
-RULES = 5
+# Recheck by test cases (Bojan 11 Dec 2026, /mnt/project-files/provera-pravila/tireoidea.md): rules 6 – a
+# hot nodule that does not look highly suspicious is never the nodule the lymph node line sends to FNA (T1), a nodule
+# with an earlier cytology result is left out of the ACR count of two FNAs and four follow-ups (T2), an earlier Betezda
+# result entered by hand decides the line of that nodule instead of the size lines (T3), and growth exactly at the
+# 20 % / 2 mm / 50 % limits counts as growth (T4, rounding of decimals). A report signed under rules 5 is marked
+# "_rules": 5.
+RULES = 6
 
 
 def _rules(v: dict | None) -> int:
@@ -360,6 +366,15 @@ def _rules4(v: dict | None) -> bool:
 
 def _rules5(v: dict | None) -> bool:
     return _rules(v) >= 5
+
+
+def _rules6(v: dict | None) -> bool:
+    return _rules(v) >= 6
+
+
+def report_rules6(report: dict) -> bool:
+    r = report or {}
+    return r.get("status") != "final" or int(r.get("rules") or 1) >= 6
 
 
 def report_rules5(report: dict) -> bool:
@@ -475,20 +490,26 @@ def shape_suggestion(values: dict) -> str | None:
     return None
 
 
-def growth(prev, now, exact: bool = True) -> bool | None:
+_EPS = 1e-9
+
+
+def growth(prev, now, exact: bool = True, edge: bool = False) -> bool | None:
     """ACR17 / ETA23: ≥ 20 % in at least two diameters with at least 2 mm more, or the volume ≥ 50 % larger.
     None when there is not enough to compare. v0.126.0 (D1): the volumes are compared unrounded (volume_mm3); before,
     in ml rounded to 0,1 ml, which decided small nodules wrongly (5 × 5 × 5 -> 6 × 6 × 6 mm, +73 %, was no growth).
-    exact=False is the old comparison, for reports signed under rules 1-3."""
+    exact=False is the old comparison, for reports signed under rules 1-3. edge=True (rules 6, T4): a change exactly at a
+    limit counts (11 -> 13,2 mm is +20 %, 10 × 10 × 10 -> 10 × 10 × 15 mm is +50 %; decimals in the computer made such
+    a change a hair short of the limit before)."""
     p, n = dims(prev), dims(now)
     pairs = [(a, b) for a, b in zip(p, n) if a is not None and b is not None]
     if len(pairs) < 2:
         return None
-    grown = sum(1 for a, b in pairs if b - a >= 2 and (a == 0 or (b - a) / a >= 0.2))
+    e = _EPS if edge else 0.0
+    grown = sum(1 for a, b in pairs if b - a >= 2 - e and (a == 0 or b - a >= 0.2 * a - e))
     if grown >= 2:
         return True
     vp, vn = (volume_mm3(prev), volume_mm3(now)) if exact else (volume_ml(prev), volume_ml(now))
-    return bool(vp and vn is not None and vn >= vp * 1.5)
+    return bool(vp and vn is not None and vn >= vp * 1.5 - (e * vp))
 
 
 def growth3(prev, now) -> bool:
@@ -746,7 +767,7 @@ def recommend_eu(values: dict, cat: int | None, nodes_suspicious: bool = False) 
         return out
     new = _rules4(v)
     # the D2 growth lines are for a nodule not punctured so far: not with a known Betezda IV-VI (that one: SURGERY)
-    grown = new and growth(v.get("prev_size_mm"), v.get("size_mm")) is True and not known_neoplasm(v)
+    grown = new and growth(v.get("prev_size_mm"), v.get("size_mm"), edge=_rules6(v)) is True and not known_neoplasm(v)
     if v.get("scintigraphy") == "hot":
         if new and (cat == 5 or ete_of(v)):
             # v0.126.0 (D3), ETA23: "Unless highly suspicious for malignancy, hyperfunctioning thyroid nodules should
@@ -868,6 +889,10 @@ def acr_selection(report: dict) -> dict:
     rows = []
     for f in report.get("nodules") or []:
         v = f.get("values") or {}
+        if _rules6(v) and v.get("prior_bethesda") in ROMAN:
+            # rules 6 (T2), ACR TI-RADS FAQ: a biopsied nodule's management is "guided by the biopsy results"; it does
+            # not take one of the two FNA or four follow-up places from the nodules not punctured so far
+            continue
         total, _p, _g = acr_points(v)
         level = acr_final(f)
         need = acr_need(level, max_mm(v.get("size_mm")))
@@ -1028,7 +1053,7 @@ def evaluate(report: dict) -> dict:
             "rec_eu": (rec_eu := [] if child else recommend_eu(v, e, nodes_bad)),
             "rec_acr": (rec_acr := [] if child else pet_acr(report, v, recommend_acr(v, a, sel.get(f.get("n"))))),
             "fna_differs": fna_differs(rec_eu, rec_acr),
-            "growth": growth(v.get("prev_size_mm"), v.get("size_mm"), _rules4(v)),
+            "growth": growth(v.get("prev_size_mm"), v.get("size_mm"), _rules4(v), _rules6(v)),
             "taller": taller_suggestion(v.get("size_mm")),
             "longer": longer_suggestion(v.get("size_mm"))}
         if e and (eu_max is None or e > eu_max):
@@ -1041,6 +1066,7 @@ def evaluate(report: dict) -> dict:
     out["node_rec"] = node_recs(report)
     _node_target(report, out)
     _known_neoplasm_growth(report, out)
+    _prior_cytology(report, out)
     _pregnancy_fna(report, out)
     return out
 
@@ -1065,6 +1091,48 @@ def _known_neoplasm_growth(report: dict, out: dict) -> None:
         for key in ("rec_eu", "rec_acr"):
             if ev.get(key):
                 ev[key] = [x for x in ev[key] if x[0] == NOTE] + [(SURGERY, surgery_line(v))]
+        ev["fna_differs"] = fna_differs(ev.get("rec_eu") or [], ev.get("rec_acr") or [])
+
+
+PRIOR = "Ranija citologija: "
+PRIOR_BENIGN = ("Betezda II (benigan nalaz): ponovna punkcija nije potrebna, osim kod značajnog rasta ili novih "
+                "suspektnih obeležja (ETA 2023).")
+PRIOR_BENIGN_GROWTH = ("Betezda II i značajan rast čvora tokom praćenja: ponoviti punkciju (ETA 2023; ATA 2015).")
+
+
+def _prior_cytology(report: dict, out: dict) -> None:
+    """rules 6 (T3): an earlier Betezda result entered by hand („Ranija citologija, Betezda”) decides the lines of that
+    nodule in both systems; the size lines give way (notes stay). ETA23 Table 1 manages by EU-TIRADS AND Betezda
+    together ("Bethesda II … EU-TIRADS 3 (>20 mm) and 4 (>15 mm): re-evaluate the nodule in 3-5 years"; IV "offer
+    surgery"; V-VI "recommend surgery"); ETA23 Fig. 2B "Repeat FNA if significant growth or new worrisome features";
+    ATA15 Rec 23B "If a nodule … grows … repeat FNA … may be considered"; ACR TI-RADS FAQ: management of a biopsied
+    nodule "guided by the biopsy results". The texts are those shown under a signed Betezda badge
+    (thyroid_cytology.management_note). A nodule that already has the surgery line (IV-VI and growth ≥ 3 mm) keeps it."""
+    if out.get("child"):
+        return
+    from sinoptik import thyroid_cytology as C   # here: thyroid_cytology imports this module
+    for f in report.get("nodules") or []:
+        v, ev = f.get("values") or {}, out.get(f.get("n"))
+        cat = v.get("prior_bethesda")
+        if not ev or not _rules6(v) or cat not in ROMAN:
+            continue
+        if any(k == SURGERY for key in ("rec_eu", "rec_acr") for k, _t in ev.get(key) or []):
+            continue
+        grown = growth(v.get("prev_size_mm"), v.get("size_mm"), True, True) is True
+        if cat == "ii" and grown:
+            line = (FNA, PRIOR_BENIGN_GROWTH)
+        elif cat == "ii":
+            text = C.management_note(report, f, {"category": "ii", "roman": "II"})
+            line = ((FNA if eu_final(f) == 5 else FOLLOW), text) if text else (NONE, PRIOR_BENIGN)
+        else:
+            text = C.management_note(report, f, {"category": cat, "roman": ROMAN[cat]})
+            if pregnant(report) and C.without_molecular(text) != text:
+                text = f"{C.without_molecular(text)} {C.PREG_MOLECULAR}"
+            line = (FNA if cat in ("i", "iii") else SURGERY, text)
+        line = (line[0], PRIOR + line[1])
+        for key in ("rec_eu", "rec_acr"):
+            if ev.get(key):
+                ev[key] = [x for x in ev[key] if x[0] == NOTE] + [line]
         ev["fna_differs"] = fna_differs(ev.get("rec_eu") or [], ev.get("rec_acr") or [])
 
 
@@ -1270,9 +1338,15 @@ def target_nodule(report: dict) -> dict | None:
     both), ties broken by the largest diameter; None without a categorised nodule."""
     key_cat = eu_final if uses(report, "eu") else acr_final
     best, best_key = None, None
+    skip_hot = report_rules6(report)
     for f in report.get("nodules") or []:
         cat = key_cat(f)
         if cat is None:
+            continue
+        v = f.get("values") or {}
+        if skip_hot and v.get("scintigraphy") == "hot" and not (eu_final(f) == 5 or ete_of(v)):
+            # rules 6 (T1), ETA23: "Unless highly suspicious for malignancy, hyperfunctioning thyroid nodules should not
+            # be biopsied" – the next most suspicious nodule is named instead (or only the lymph node)
             continue
         k = (cat, max_mm((f.get("values") or {}).get("size_mm")) or 0)
         if best_key is None or k > best_key:
