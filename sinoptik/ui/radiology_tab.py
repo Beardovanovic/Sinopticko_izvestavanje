@@ -68,11 +68,11 @@ def report_title(r: dict, names: dict) -> str:
 
 
 def orads_title(r: dict, names: dict) -> str:
-    """„O-RADS ultrazvuk 10.12.2026. · dr Gina Ginić · O-RADS 3”."""
+    """„O-RADS ultrazvuk 10.12.2026. · dr Gina Ginić · O-RADS 3” (O-RADS MR … · O-RADS MRI 4 for an MRI report)."""
     who = r.get("finalized_by") or r.get("doctor") or ""
     cat = r.get("category")
-    return (f"{OR.TITLE} {I.date_label(r.get('exam_date'))} · {names.get(who, who)}"
-            + (f" · O-RADS {cat}" if cat is not None else ""))
+    return (f"{OR.title_of(r)} {I.date_label(r.get('exam_date'))} · {names.get(who, who)}"
+            + (f" · {OR.badge_text(cat, r)}" if cat is not None else ""))
 
 
 def is_orads(r: dict | None) -> bool:

@@ -5,7 +5,8 @@ Bojan, 10 Dec 2026: the reports are written by radiologists and gynaecologists. 
 the administrator) open it from the imaging centre window („O-RADS ultrazvuk…”), next to BI-RADS. Same frame as the
 BI-RADS and TI-RADS windows: on the left the examinations (searched by the patient ID), in the middle the report –
 patient ID, date, doctor – and its form, every field with its own comment; on the right the report text and what is
-still missing.
+still missing, and the diagram („Šema”, v0.140.0): the uterus with both adnexa, where a click places the selected
+lesion and sets its side (on screen only, never printed; sinoptik/ui/orads_map.py).
 
 The program calculates each lesion's category; the doctor may change it only with a written reason. Advice lines are
 ticked to print (all ticked when first offered). No risk percentage is shown unless the Administrator turned it on
@@ -29,6 +30,7 @@ from ..auth import AUTO_LOCK_MINUTES, User, ui_visible
 from . import appfilter
 from . import theme
 from .auth_dialogs import ChangePasswordDialog, LoginDialog, confirm_password
+from .orads_map import OradsMap, lesion_point
 from .. import thyroid_lab as TL
 from .thyroid_lab import LabSection, open_ranges
 from .thyroid_window import FieldRow, _collect_rows, _sub, rec_line
@@ -40,8 +42,8 @@ STATUS = {"draft": "Nacrt", "final": "Potpisan"}
 DOCTOR_ROLES = ("radiologist", "gynecologist")
 
 
-def set_badge(lab: QLabel, cat: int | None) -> None:
-    lab.setText(f"O-RADS {cat}" if cat is not None else "O-RADS –")
+def set_badge(lab: QLabel, cat: int | None, report: dict | None = None) -> None:
+    lab.setText(O.badge_text(cat, report))
     g = O.group(cat)
     if lab.property("cat") != g:
         lab.setProperty("cat", g)
@@ -111,10 +113,13 @@ class LesionCard(QGroupBox):
     and why; the doctor's category (changed only with a reason); the advice lines to tick."""
     changed = Signal()
     remove = Signal(object)
+    show_on_map = Signal(object)               # v0.140.0: „Na šemi” – select this lesion on the diagram
 
-    def __init__(self, lesion: dict, parent=None):
+    def __init__(self, lesion: dict, parent=None, kind: str = "us"):
         super().__init__(parent)
         self.lesion = lesion
+        self.kind = kind                          # "us" or O.MR: which fields, rules and texts
+        self.picked = False                       # the lesion selected on the diagram
         self.rows: dict[str, FieldRow] = {}
         self._risk = False
         v = QVBoxLayout(self)
@@ -124,6 +129,11 @@ class LesionCard(QGroupBox):
         self.summary = QLabel()
         self.summary.setObjectName("hint")
         head.addWidget(self.summary, 1)
+        self.map_btn = QPushButton("Na šemi")
+        self.map_btn.setObjectName("labSmall")
+        self.map_btn.setToolTip("Izaberi ovu promenu na šemi; klik na šemu upisuje njeno mesto i stranu")
+        self.map_btn.clicked.connect(lambda: self.show_on_map.emit(self))
+        head.addWidget(self.map_btn)
         self.remove_btn = QPushButton("Ukloni")
         self.remove_btn.setObjectName("labSmall")
         self.remove_btn.setToolTip("Ukloni ovu promenu iz nalaza")
@@ -131,19 +141,19 @@ class LesionCard(QGroupBox):
         head.addWidget(self.remove_btn)
         v.addLayout(head)
         vals, coms = lesion.setdefault("values", {}), lesion.setdefault("comments", {})
-        for f in O.LESION_FIELDS:
+        for f in O.lesion_fields({"modality": kind}):
             row = FieldRow(f)
             row.set_value(vals.get(f.key))
             row.set_comment(coms.get(f.key))
             row.changed.connect(self._row_changed)
             self.rows[f.key] = row
             v.addWidget(row)
-        v.addWidget(_sub("Kategorija"))
+        v.addWidget(_sub("Skor" if kind == O.MR else "Kategorija"))
         self.calc_line = QLabel()
         self.calc_line.setWordWrap(True)
         v.addWidget(self.calc_line)
         g = QGridLayout()
-        g.addWidget(QLabel("O-RADS (lekar):"), 0, 0)
+        g.addWidget(QLabel("O-RADS MRI (lekar):" if kind == O.MR else "O-RADS (lekar):"), 0, 0)
         self.pick = QComboBox()
         self.pick.addItem("kao izračunato", None)
         for k in range(6):
@@ -156,16 +166,26 @@ class LesionCard(QGroupBox):
         g.addWidget(self.reason, 0, 2)
         g.setColumnStretch(2, 1)
         v.addLayout(g)
-        v.addWidget(_sub("Preporuka (štiklirane rečenice idu u nalaz)"))
+        self.rec_head = _sub("Preporuka (štiklirane rečenice idu u nalaz)")
+        v.addWidget(self.rec_head)
         self.recs = RecLines()
         self.recs.changed.connect(self._rec_changed)
         v.addWidget(self.recs)
-        orow = QHBoxLayout()
+        self.rec_row = QWidget()                  # O-RADS MRI: no advice lines (one free-text field per report)
+        orow = QHBoxLayout(self.rec_row)
+        orow.setContentsMargins(0, 0, 0, 0)
         orow.addWidget(QLabel("Druga preporuka:"))
         self.rec_other = QLineEdit(lesion.get("rec_other") or "")
         self.rec_other.textEdited.connect(lambda _t: self._rec_changed())
         orow.addWidget(self.rec_other, 1)
-        v.addLayout(orow)
+        v.addWidget(self.rec_row)
+        mri = kind == O.MR
+        for w in (self.rec_head, self.recs, self.rec_row):
+            w.setVisible(not mri)
+        if mri:
+            self.pick.setItemText(0, "kao izračunato")
+            for k in range(6):
+                self.pick.setItemText(k + 1, f"O-RADS MRI {k} – {O.MR_LABELS[k]}")
 
     def _row_changed(self):
         self.collect()
@@ -188,24 +208,25 @@ class LesionCard(QGroupBox):
 
     def refresh(self, report: dict, risk: bool):
         x, v = self.lesion, self.lesion.get("values") or {}
-        self.setTitle(f"Promena {x.get('n')}")
-        kind = v.get("kind")
-        need = set(O.needs(kind))
+        self.setTitle(f"Promena {x.get('n')}" + (" – izabrana na šemi" if self.picked else ""))
+        kind_key = "mr_kind" if self.kind == O.MR else "kind"
+        kind = v.get(kind_key)
+        need = set(O.lesion_needs(v, report))
         for key, row in self.rows.items():
-            row.setVisible(key in need or (not kind and key in ("side", "kind")))
+            row.setVisible(key in need or (not kind and key in ("side", kind_key)))
         child = O.is_child(report)
         calc, why = O.category(v, report)
         final = O.final_category(x, report)
-        set_badge(self.badge, final)
+        set_badge(self.badge, final, report)
         self.summary.setText(", ".join(s for s in (O.SIDE_WORD.get(v.get("side"), ""),
-                                                   O.label_of(O.KIND, kind),
+                                                   O.label_of(O.MR_KIND if self.kind == O.MR else O.KIND, kind),
                                                    f"{v['size_mm']} mm" if v.get("size_mm") else "") if s))
         if child:
             self.calc_line.setText(O.NOT_SCORED)
         elif calc is None:
             self.calc_line.setText(f"Izračunato: – ({why})")
         else:
-            self.calc_line.setText(f"Izračunato: {O.cat_text(calc, risk)}. {why}")
+            self.calc_line.setText(f"Izračunato: {O.cat_text(calc, risk, report)}. {why}")
         self.pick.setEnabled(not child and self._editable)
         self.reason.setVisible(isinstance(x.get("final"), int) and x.get("final") != calc)
         offered = O.offered(report, x)
@@ -232,25 +253,36 @@ class LesionCard(QGroupBox):
 
 # ------------------------------------------------------------------------------------------------ the form
 class ReportForm(QWidget):
+    """The form of one kind of report: O-RADS ultrasound ("us") or O-RADS MRI (O.MR; no markers, no advice lines,
+    a free-text recommendation). The window makes a new form when it opens a report of the other kind."""
     changed = Signal()
+    selected = Signal(int)                     # v0.140.0: a lesion's „Na šemi”, or a lesion just added
 
-    def __init__(self, parent=None):
+    def __init__(self, parent=None, kind: str = "us"):
         super().__init__(parent)
+        self.kind = kind
+        mri = kind == O.MR
         self.rows: dict[str, FieldRow] = {}
         self.cards: list[LesionCard] = []
-        self.report: dict = O.blank()
+        self.report: dict = O.blank(kind=kind)
         self._read_only = False
         v = QVBoxLayout(self)
-        v.addWidget(self._group("Pregled", O.EXAM))
+        v.addWidget(self._group("Pregled", O.MR_EXAM if mri else O.EXAM))
         self.meno_note = QLabel()
         self.meno_note.setObjectName("hint")
         self.meno_note.setWordWrap(True)
         self.meno_note.hide()
         self.exam_box.layout().addWidget(self.meno_note)
+        self.protocol_note = QLabel()              # O-RADS MRI: missing sequences, no contrast, acute (on screen)
+        self.protocol_note.setObjectName("banner")
+        self.protocol_note.setWordWrap(True)
+        self.protocol_note.hide()
+        self.exam_box.layout().addWidget(self.protocol_note)
         self.lab_ranges = lambda: TL.defaults(O.LAB_ANALYTES)    # the window gives the Administrator's list
         self.lab = LabSection(title=O.LAB_TITLE, hint=O.LAB_HINT)
         self.lab.changed.connect(self.changed)
         v.addWidget(self.lab)
+        self.lab.setVisible(not mri)
         self.lesions_group = QGroupBox("Promene na jajnicima i adneksama")
         lv = QVBoxLayout(self.lesions_group)
         self.no_lesions = QCheckBox("Bez promena na jajnicima i adneksama (O-RADS 1)")
@@ -259,10 +291,10 @@ class ReportForm(QWidget):
         self.cards_box = QVBoxLayout()
         lv.addLayout(self.cards_box)
         self.add_btn = QPushButton("Dodaj promenu")
-        self.add_btn.clicked.connect(lambda: self.add_lesion())
+        self.add_btn.clicked.connect(lambda: self.selected.emit(self.add_lesion().lesion["n"]))
         lv.addWidget(self.add_btn, 0, Qt.AlignLeft)
         v.addWidget(self.lesions_group)
-        v.addWidget(self._group("Peritoneum", O.PERITONEUM, attr="peri_box"))
+        v.addWidget(self._group("Peritoneum", O.MR_PERITONEUM if mri else O.PERITONEUM, attr="peri_box"))
         self.peri_note = QLabel()
         self.peri_note.setObjectName("banner")
         self.peri_note.setWordWrap(True)
@@ -274,7 +306,8 @@ class ReportForm(QWidget):
         self.report_recs.changed.connect(self._report_rec_changed)
         rv.addWidget(self.report_recs)
         v.addWidget(self.rec_group)
-        v.addWidget(self._group("Zaključak", (O.CONCLUSION,), attr="concl_box"))
+        v.addWidget(self._group("Preporuka i zaključak" if mri else "Zaključak",
+                                O.MR_REPORT if mri else (O.CONCLUSION,), attr="concl_box"))
         v.addStretch(1)
 
     def _group(self, title, fields, attr="exam_box") -> QGroupBox:
@@ -302,9 +335,10 @@ class ReportForm(QWidget):
         self.changed.emit()
 
     def _card(self, lesion: dict) -> LesionCard:
-        card = LesionCard(lesion)
+        card = LesionCard(lesion, kind=self.kind)
         card.changed.connect(self.changed)
         card.remove.connect(self.remove_lesion)
+        card.show_on_map.connect(lambda c: self.selected.emit(c.lesion.get("n")))
         self.cards.append(card)
         self.cards_box.addWidget(card)
         return card
@@ -354,7 +388,7 @@ class ReportForm(QWidget):
         report["answers"], report["comments"] = _collect_rows(self.rows)
         report["lesions"] = [c.collect() for c in self.cards]
         report["no_lesions"] = self.no_lesions.isChecked() and not self.cards
-        report["lab"] = self.lab.rows()
+        report["lab"] = [] if self.kind == O.MR else self.lab.rows()
         report.setdefault("report_rec_auto", True)
         if report.get("report_rec_auto", True):
             report["report_rec"] = O.default_rec(O.report_offered(report))
@@ -363,12 +397,26 @@ class ReportForm(QWidget):
     def refresh(self, report: dict, risk: bool):
         self.report = report
         a = report.get("answers") or {}
-        _cls, how = O.meno_class(report)
+        _cls, how = (O.mr_meno if self.kind == O.MR else O.meno_class)(report)
         self.meno_note.setText(O.NOT_SCORED if O.is_child(report) else how)
         self.meno_note.setVisible(bool(self.meno_note.text()))
         explained = a.get("other_cause") == "yes"
         for key in ("other_cause", "cause_text"):
-            self.rows[key].setVisible(O.peritoneal_finding(report) and (key == "other_cause" or explained))
+            if key in self.rows:
+                self.rows[key].setVisible(O.peritoneal_finding(report) and (key == "other_cause" or explained))
+        if self.kind == O.MR:
+            gone = O.mr_protocol_missing(report) if O.as_list(a.get("sequences")) else []
+            notes = []
+            if gone:
+                notes.append("Minimalni protokol nije ispunjen – nedostaje: " + "; ".join(gone) + ".")
+            if a.get("contrast") == "none":
+                notes.append(O.MR_NO_CONTRAST)
+            elif a.get("contrast") == "nondce":
+                notes.append("Bez dinamskog snimanja tačnost je manja; skor 3 za solidno tkivo nije moguć.")
+            if O.ticked(a.get("acute")):
+                notes.append(O.MR_NOT_APPLIED)
+            self.protocol_note.setText("\n".join(notes))
+            self.protocol_note.setVisible(bool(notes))
         note = O.peritoneal_note(report)
         self.peri_note.setText(note)
         self.peri_note.setVisible(bool(note))
@@ -421,6 +469,7 @@ class OradsWindow(QMainWindow):
         self._loading = False
         self._locked = False
         self._stamp = None
+        self.selected: int | None = None             # v0.140.0: the lesion selected on the diagram
         self.risk = O.show_risk(db)
         self.last_activity = datetime.now()
         self.setWindowTitle(f"BRPIS – {TITLE}")
@@ -449,7 +498,7 @@ class OradsWindow(QMainWindow):
         tb.setMovable(False)
         tb.setToolButtonStyle(Qt.ToolButtonTextOnly)
         self.addToolBar(tb)
-        title = QLabel(f" {TITLE} ")
+        title = QLabel(f" {'O-RADS ultrazvuk i MR' if O.may_mri(self.user) else TITLE} ")
         title.setObjectName("itemTitle")
         tb.addWidget(title)
         tb.addSeparator()
@@ -462,7 +511,11 @@ class OradsWindow(QMainWindow):
             a.setToolTip(tip or (f"{text} ({shortcut})" if shortcut else text))
             tb.addAction(a)
             return a
-        self.a_new = act("Novi pregled", lambda: self.new_exam(), "Ctrl+N")
+        self.a_new = act("Novi pregled", lambda: self.new_exam(), "Ctrl+N",
+                         tip="Novi O-RADS ultrazvučni pregled (Ctrl+N)")
+        self.a_new_mr = act("Novi MR pregled", lambda: self.new_exam(kind=O.MR), "Ctrl+Shift+N",
+                            tip="Novi O-RADS MRI nalaz – radiolog i administrator (Ctrl+Shift+N)")
+        self.a_new_mr.setVisible(O.may_mri(self.user))
         self.a_save = act("Sačuvaj", lambda: self.save(), "Ctrl+S")
         self.a_final = act("Finalizuj", self.finalize, "Ctrl+Shift+F",
                            tip="Potpisuje nalaz (traži se vaša BRPIS lozinka)")
@@ -537,6 +590,8 @@ class OradsWindow(QMainWindow):
         self.text = QPlainTextEdit(readOnly=True)
         self.text.setFont(QFont("Consolas", 9))
         self.tabs.addTab(self.text, "Nalaz")
+        self.map_panel = self._build_map_panel()
+        self.tabs.addTab(self.map_panel, "Šema")
         self.missing_list = QListWidget()
         self.missing_list.itemActivated.connect(self._missing_clicked)
         self.missing_list.itemClicked.connect(self._missing_clicked)
@@ -548,10 +603,110 @@ class OradsWindow(QMainWindow):
         self.setCentralWidget(split)
         self.status_label = QLabel()
         self.statusBar().addWidget(self.status_label, 1)
-        self.form = ReportForm()
+        self._make_form("us")
+
+    def _make_form(self, kind: str):
+        """A new form for this kind of report (ultrasound or MRI); the old one is dropped."""
+        self.form = ReportForm(kind=kind)
         self.form.lab_ranges = self._lab_ranges          # the Administrator's CA-125 / HE4 reference ranges
         self.form.changed.connect(self._changed)
+        self.form.selected.connect(lambda n: self.select_lesion(n))
+        old = self.scroll.takeWidget()
         self.scroll.setWidget(self.form)
+        if old is not None:
+            old.deleteLater()
+
+    def _build_map_panel(self) -> QWidget:
+        """v0.140.0: the diagram – uterus with both adnexa, front view; a click places the selected lesion (a new one
+        when none is selected) and sets its side; a click on a marker selects the lesion. On screen only."""
+        w = QWidget()
+        v = QVBoxLayout(w)
+        v.setContentsMargins(4, 4, 4, 4)
+        top = QHBoxLayout()
+        self.place_btn = QPushButton("Postavi klikom")
+        self.place_btn.setCheckable(True)
+        self.place_btn.setChecked(True)
+        self.place_btn.setToolTip("Klik na šemu upisuje mesto i stranu izabrane promene; klik na oznaku bira promenu")
+        self.place_btn.toggled.connect(lambda _on: self._placing())
+        top.addWidget(self.place_btn)
+        self.map_new_btn = QPushButton("Nova promena")
+        self.map_new_btn.setToolTip("Dodaje novu promenu; sledeći klik na šemu upisuje njeno mesto i stranu")
+        self.map_new_btn.clicked.connect(self._map_new)
+        top.addWidget(self.map_new_btn)
+        self.map_pick_label = QLabel()
+        self.map_pick_label.setObjectName("hint")
+        top.addWidget(self.map_pick_label, 1)
+        v.addLayout(top)
+        self.map = OradsMap()
+        self.map.placed.connect(self._map_placed)
+        self.map.picked.connect(lambda n: self.select_lesion(n, show_map=False))
+        v.addWidget(self.map, 1)
+        leg = QHBoxLayout()
+        self.map_legend = []
+        for k in (2, 3, 4, 5):
+            sw = QLabel()
+            sw.setObjectName("biradsBadge")
+            sw.setProperty("cat", O.group(k))
+            leg.addWidget(sw)
+            self.map_legend.append((k, sw))
+        leg.addStretch(1)
+        v.addLayout(leg)
+        hint = QLabel("Šema je pogled spreda: desna strana pacijentkinje je levo. Klik upisuje mesto i stranu "
+                      "izabrane promene (sredina = materica: središnje / nejasno); klik na oznaku bira promenu u "
+                      "obrascu. Oznake su numerisane kao promene, boja prema kategoriji. Šema se ne štampa.")
+        hint.setObjectName("hint")
+        hint.setWordWrap(True)
+        v.addWidget(hint)
+        return w
+
+    def _editable(self) -> bool:
+        return self.report.get("status") != "final" and O.may_edit(self.user, self.report) and not self._locked
+
+    def _placing(self):
+        self.map.set_placing(self.place_btn.isChecked() and self._editable())
+
+    def select_lesion(self, n: int | None, show_map: bool = True):
+        """The lesion selected on the diagram: its marker ringed, its card titled and shown in the form."""
+        card = self.form.card(n)
+        self.selected = n if card is not None else None
+        for c in self.form.cards:
+            c.picked = c is card
+        if card is not None:
+            self._show_in_form(card)
+        if show_map:
+            self.tabs.setCurrentWidget(self.map_panel)
+        self._refresh()
+
+    def _map_new(self):
+        if not self._editable():
+            return
+        card = self.form.add_lesion()
+        self.select_lesion(card.lesion["n"])
+
+    def _map_placed(self, x: float, y: float, side: str):
+        """A click on the diagram: the selected lesion (a new one when none is selected) takes the place and the side."""
+        if not self._editable():
+            return
+        card = self.form.card(self.selected)
+        if card is None:
+            card = self.form.add_lesion()
+        card.lesion["pos"] = [round(x), round(y)]          # drawing units, whole numbers
+        card.rows["side"].set_value(side)
+        card.collect()
+        self.select_lesion(card.lesion["n"], show_map=False)
+        self._changed()
+
+    def _refresh_map(self, r: dict):
+        self.map.set_points([lesion_point(r, x) for x in r.get("lesions") or []], self.selected)
+        for k, sw in self.map_legend:
+            sw.setText(O.badge_text(k, r))
+        unplaced = [str(x.get("n")) for x in r.get("lesions") or [] if not (x.get("values") or {}).get("side")]
+        text = f"Izabrana: promena {self.selected}" if self.selected else "Nijedna promena nije izabrana – klik dodaje novu"
+        if not self._editable():
+            text = "Nalaz se ne menja – klik na oznaku bira promenu"
+        if unplaced:
+            text += f" · bez strane: {', '.join(unplaced)}"
+        self.map_pick_label.setText(text)
 
     def _build_header(self) -> QWidget:
         w = QWidget()
@@ -626,7 +781,7 @@ class OradsWindow(QMainWindow):
 
     def refresh_list(self):
         try:
-            rows = self.store.list(self.search.text())
+            rows = self.store.list(self.search.text(), kinds=("us", O.MR) if O.may_mri(self.user) else ("us",))
             self._stamp = self.store.stamp()
         except storage.Errors:
             self.status_label.setText("Baza trenutno nije dostupna – spisak pregleda se ne osvežava.")
@@ -635,7 +790,8 @@ class OradsWindow(QMainWindow):
         self.list.blockSignals(True)
         self.list.clear()
         for r in rows:
-            cat = f"O-RADS {r['category']}" if r.get("category") is not None else "—"
+            cat = O.badge_text(r["category"], r) if r.get("category") is not None else \
+                ("O-RADS MRI –" if O.is_mri(r) else "—")
             it = QListWidgetItem(f"{r['patient_id']} · {O.date_label(r['exam_date'])}\n{cat} · "
                                  f"{STATUS.get(r['status'], r['status'])}")
             it.setData(Qt.UserRole, r["id"])
@@ -674,7 +830,8 @@ class OradsWindow(QMainWindow):
     def _doctors(self) -> list[User]:
         me = getattr(self.user, "username", None)
         try:
-            return [u for u in self.db.users.all() if u.active and (u.role in DOCTOR_ROLES or u.username == me)]
+            roles = ("radiologist",) if O.is_mri(self.report) else DOCTOR_ROLES     # MRI: radiologists only
+            return [u for u in self.db.users.all() if u.active and (u.role in roles or u.username == me)]
         except storage.Errors:
             return []
 
@@ -690,12 +847,14 @@ class OradsWindow(QMainWindow):
         self.f_doctor.setCurrentIndex(max(0, self.f_doctor.findData(username or "")))
         self.f_doctor.blockSignals(False)
 
-    def new_exam(self, ask: bool = True):
+    def new_exam(self, ask: bool = True, kind: str = "us"):
+        if kind == O.MR and not O.may_mri(self.user):
+            return
         if ask and not self._confirm_discard():
             return
         me = self.user.username if self.user is not None and self.user.can(O.PERM_EDIT) \
             and self.user.role != "admin" else ""
-        self.load(O.blank("", date.today().isoformat(), me))
+        self.load(O.blank("", date.today().isoformat(), me, kind=kind))
         self.f_patient.setFocus()
 
     def open_report(self, report_id: int):
@@ -707,6 +866,9 @@ class OradsWindow(QMainWindow):
         if r is None:
             QMessageBox.information(self, TITLE, "Nalaz više ne postoji.")
             self.refresh_list()
+            return
+        if O.is_mri(r) and not O.may_mri(self.user):
+            QMessageBox.information(self, TITLE, "O-RADS MRI nalaze otvara radiolog ili administrator.")
             return
         self.load(r)
 
@@ -721,7 +883,10 @@ class OradsWindow(QMainWindow):
             except ValueError:
                 self.f_date.setDate(QDate.currentDate())
             self._fill_doctors(report.get("doctor"))
+            if self.form.kind != O.modality(report):
+                self._make_form(O.modality(report))
             self.form.load(report)
+            self.selected = None
         finally:
             self._loading = False
         self.dirty = False
@@ -746,10 +911,15 @@ class OradsWindow(QMainWindow):
 
     def _refresh(self):
         r = self.collect()
+        if self.form.card(self.selected) is None:      # the selected lesion was removed
+            self.selected = None
+        for c in self.form.cards:
+            c.picked = c.lesion.get("n") == self.selected
         self.form.refresh(r, self.risk)
         self.form.collect(r)                          # the advice lines ticked just now
-        set_badge(self.total, O.report_category(r))
-        self.total.setToolTip(O.cat_text(O.report_category(r), self.risk))
+        self._refresh_map(r)
+        set_badge(self.total, O.report_category(r), r)
+        self.total.setToolTip(O.cat_text(O.report_category(r), self.risk, r))
         names = self._names()
         shown = r.get("report_text") if r.get("status") == "final" and r.get("report_text") else O.report_text(r, names)
         if self.text.toPlainText() != shown:
@@ -773,13 +943,16 @@ class OradsWindow(QMainWindow):
     def _apply_status(self):
         r = self.report
         final = r.get("status") == "final"
-        edit = O.may_edit(self.user) and not self._locked
+        edit = O.may_edit(self.user, r) and not self._locked
         for w in (self.f_patient, self.f_date, self.f_doctor):
             w.setEnabled(edit and not final)
         self.form.set_read_only(final or not edit)
+        self.map_new_btn.setEnabled(edit and not final)
+        self.place_btn.setEnabled(edit and not final)
+        self._placing()
         self.a_new.setEnabled(edit)
         self.a_save.setEnabled(edit and not final)
-        self.a_final.setEnabled(edit and not final and O.may_sign(self.user))
+        self.a_final.setEnabled(edit and not final and O.may_sign(self.user, r))
         self.a_final.setVisible(O.may_sign(self.user))
         self.a_reopen.setVisible(final)
         self.a_reopen.setEnabled(final and O.may_reopen(self.user, r))
@@ -831,7 +1004,7 @@ class OradsWindow(QMainWindow):
         return b == QMessageBox.Discard
 
     def save(self, quiet: bool = False) -> bool:
-        if not O.may_edit(self.user) or self._locked or self.report.get("status") == "final":
+        if not O.may_edit(self.user, self.report) or self._locked or self.report.get("status") == "final":
             return False
         r = self.collect()
         try:
@@ -865,7 +1038,7 @@ class OradsWindow(QMainWindow):
             self.open_report(self.report["id"])
 
     def finalize(self):
-        if not O.may_sign(self.user) or self.report.get("status") == "final":
+        if not O.may_sign(self.user, self.report) or self.report.get("status") == "final":
             return
         r = self.collect()
         gaps = O.missing(r)
@@ -875,7 +1048,7 @@ class OradsWindow(QMainWindow):
                                 + "\n• ".join(t for _k, t in gaps[:12]))
             return
         if self.user is not None and not confirm_password(self, self.db.users, self.user,
-                                                          "Potpisivanje O-RADS nalaza ultrazvuka"):
+                                                          "Potpisivanje O-RADS MRI nalaza" if O.is_mri(r) else "Potpisivanje O-RADS nalaza ultrazvuka"):
             return
         try:
             stored = self.store.finalize(r, self.user, self._names())
