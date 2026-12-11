@@ -8,6 +8,19 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.140.0 — O-RADS: šema materice i adneksa u prozoru O-RADS (2026-12-10)
+
+- **Nova kartica „Šema”** u prozoru O-RADS (ultrazvuk i MR): materica sa desnim i levim adneksama, pogled spreda –
+  desna strana pacijentkinje je levo, kao na šemi dojke i štitaste žlezde. Sopstveni crtež, boje iz teme (svetla i
+  tamna).
+- Klik na šemu postavlja izabranu promenu i upisuje njenu stranu: desne adnekse = „Desno”, leve = „Levo”, sredina
+  (materica) = „Središnje / nejasno”. Kad nijedna promena nije izabrana, klik dodaje novu. Dugmad „Postavi klikom”
+  i „Nova promena”; na svakoj promeni dugme „Na šemi”.
+- Oznake su numerisane kao promene i obojene prema kategoriji (iste boje kao oznake O-RADS); klik na oznaku bira
+  promenu u obrascu. Promena kojoj je strana promenjena u obrascu prelazi na tu stranu.
+- Šema je samo na ekranu: mesto se čuva u nalazu, ali se nikada ne štampa niti ulazi u tekst nalaza. Potpisan nalaz
+  se na šemi ne menja. Bez promene šeme baze.
+
 ## v0.139.0 — O-RADS MRI: skor magnetne rezonance jajnika i adneksa (2026-12-10)
 
 - **Novi nalaz „O-RADS MR”** u istom prozoru O-RADS („Novi MR pregled”, Ctrl+Shift+N) – samo radiolog i
