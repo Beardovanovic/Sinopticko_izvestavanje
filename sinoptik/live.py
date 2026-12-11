@@ -21,6 +21,8 @@ BOARD = "board"                                                        # „Ogla
 AREAS += (BOARD,)
 SOP = "sop"                                                            # „Procedure (SOP)” (sop.py)
 AREAS += (SOP,)
+TEACHING = "teaching"                                                  # „Nastavna zbirka” (teaching.py)
+AREAS += (TEACHING,)
 INTERVAL_KEY = "live_refresh_seconds"
 DEFAULT_SECONDS = 15
 MIN_SECONDS, MAX_SECONDS = 2, 120
@@ -85,6 +87,10 @@ _TRIGGERS = (
     ("konz_boards", CASES, ("INSERT", "UPDATE", "DELETE")),           # Konzilijum (konzilijum.py)
     ("konz_entries", CASES, ("INSERT", "UPDATE", "DELETE")),
     ("second_looks", CASES, ("INSERT", "UPDATE", "DELETE")),          # Drugo mišljenje (second_look.py)
+    ("teach_entries", TEACHING, ("INSERT", "UPDATE", "DELETE")),      # „Nastavna zbirka” (teaching.py)
+    ("teach_items", TEACHING, ("INSERT", "UPDATE", "DELETE")),
+    ("track_stations", LAB, ("INSERT", "UPDATE", "DELETE")),          # „Praćenje uzoraka” (track.py)
+    ("track_scans", LAB, ("INSERT",)),
 )
 # a running PC's first row (no role yet) is no change for the others
 _WHEN = {("workplaces", "INSERT"): "NEW.role IS NOT NULL"}

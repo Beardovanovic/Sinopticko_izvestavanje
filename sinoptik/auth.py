@@ -145,6 +145,10 @@ PERMISSIONS = {
     "orads_reopen": {"admin"},                 # changes a signed O-RADS report at any time
     "orads_reopen_own": {"radiologist", "gynecologist"},   # own signature, up to orads.REOPEN_DAYS days
     "orads_print": {"admin", "radiologist", "gynecologist"},
+    "teaching": {"admin", "pathologist", "resident"},     # „Nastavna zbirka” (teaching.py): looks at the collection
+    "teaching_add": {"admin", "pathologist"},             # ... adds cases, edits and removes own entries
+    "logbook": {"admin", "pathologist", "resident"},      # „Dnevnik specijalizanta” (logbook.py): a resident their own
+    "logbook_all": {"admin", "pathologist"},              # ... any resident's logbook
 }
 PRINT_REFUSED = "Lekar na specijalizaciji ne štampa. Štampa patolog (ili tehničar, administrator)."
 # What each level sees (v0.45): an option of the windows -> the permissions of which any one lets the user use it.
@@ -239,6 +243,9 @@ UI_OPTIONS = {
     "research_export": ("research_export",),  # Izvoz ▾ → „Izvoz za istraživanje…” (named pathologists, research.py)
     "orads": ("orads_report",),               # O-RADS ultrazvuk: the gynaecologist's window, „O-RADS ultrazvuk…” (imaging)
     "orads_print": ("orads_print",),          # its „Štampa ▾”
+    "teaching": ("teaching",),                # „Nastavna zbirka ▾” → „Nastavna zbirka…” (teaching.py)
+    "teaching_add": ("teaching_add",),        # „Dodaj u nastavnu zbirku…” on the open case
+    "logbook": ("logbook",),                  # user menu → „Dnevnik specijalizanta…” (logbook.py)
 }
 
 
