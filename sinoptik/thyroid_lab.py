@@ -110,8 +110,9 @@ def flag(text, low: float | None, high: float | None) -> str | None:
 
 
 # ---------------------------------------------------------------- the Administrator's list
-def defaults() -> list[dict]:
-    return [{"id": i, "name": n, "unit": u, "low": "", "high": "", "active": True} for i, n, u in DEFAULTS]
+def defaults(base=DEFAULTS) -> list[dict]:
+    """base: (id, name, unit) rows; another report kind (O-RADS, v0.137.0) passes its own analytes."""
+    return [{"id": i, "name": n, "unit": u, "low": "", "high": "", "active": True} for i, n, u in base]
 
 
 def _clean(rows) -> list[dict]:
@@ -129,17 +130,18 @@ def _clean(rows) -> list[dict]:
     return out
 
 
-def ranges(get_setting) -> list[dict]:
+def ranges(get_setting, key: str = RANGES_KEY, base=DEFAULTS) -> list[dict]:
     """The list in force, in the Administrator's order. get_setting: db.setting (key -> str | None).
-    Nothing saved yet (or unreadable): the eight defaults with empty limits."""
-    raw = get_setting(RANGES_KEY)
+    Nothing saved yet (or unreadable): the eight defaults with empty limits. key/base: another report kind's own
+    list (O-RADS, v0.137.0: its own settings key and analytes)."""
+    raw = get_setting(key)
     if not raw:
-        return defaults()
+        return defaults(base)
     try:
         rows = _clean(json.loads(raw))
     except (TypeError, ValueError):
-        return defaults()
-    return rows or defaults()
+        return defaults(base)
+    return rows or defaults(base)
 
 
 def validate(rows: list[dict]) -> list[dict]:
@@ -166,12 +168,12 @@ def may_edit(user) -> bool:
     return user is None or user.can("settings")
 
 
-def save_ranges(set_setting, user, rows: list[dict]) -> list[dict]:
+def save_ranges(set_setting, user, rows: list[dict], key: str = RANGES_KEY) -> list[dict]:
     """Administrator only. set_setting: db.set_setting (key, value)."""
     if not may_edit(user):
         raise LabError("Referentne opsege menja samo administrator.")
     rows = validate(rows)
-    set_setting(RANGES_KEY, json.dumps(rows, ensure_ascii=False))
+    set_setting(key, json.dumps(rows, ensure_ascii=False))
     return rows
 
 

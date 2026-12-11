@@ -197,7 +197,7 @@ def test_radiologija_tab_shows_signed_lirads_read_only(db, qapp):
     assert p.set_patient("104242") == 1
     assert "LI-RADS LR-5" in p.pick.itemText(0)
     assert p.text.toPlainText() == signed["report_text"]
-    assert not p.map.isVisibleTo(p) and not p.legend.isVisibleTo(p)
+    assert not p.map.isVisibleTo(p) and not p.breast_box.isVisibleTo(p)
     assert p.text.isReadOnly()
     for k in ("pat", "rez", "admin"):
         assert ui_visible(u[k], "radiology"), k                         # imaging_view, as BI-RADS
