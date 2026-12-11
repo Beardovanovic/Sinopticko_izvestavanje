@@ -109,18 +109,6 @@ def is_orads(r: dict | None) -> bool:
     return bool(r) and r.get("_kind") == "orads"
 
 
-def orads_title(r: dict, names: dict) -> str:
-    """„O-RADS ultrazvuk 10.12.2026. · dr Gina Ginić · O-RADS 3”."""
-    who = r.get("finalized_by") or r.get("doctor") or ""
-    cat = r.get("category")
-    return (f"{OR.TITLE} {I.date_label(r.get('exam_date'))} · {names.get(who, who)}"
-            + (f" · O-RADS {cat}" if cat is not None else ""))
-
-
-def is_orads(r: dict | None) -> bool:
-    return bool(r) and r.get("_kind") == "orads"
-
-
 WAITING = ("ordered", "biopsied")      # stages in which the laboratory has not received the sample yet
 
 
