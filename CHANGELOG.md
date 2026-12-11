@@ -14,6 +14,8 @@ git switch -c moja-grana origin/release/v0.5
   računala su današnji datum kada se fajl učita; izgradnja koja pređe ponoć po UTC-u upisivala je redove pod novim
   danom, a tražila ih pod starim, pa je padala (izgradnja v0.136.0 na grani main, 11.12.2026). Sada se datum čita
   u samom testu.
+- Isto za testove istraživačkog izvoza (godina) i stopa pozitivnosti (mesec): godina i mesec se čitaju u testu, pa
+  izgradnja koja pređe ponoć 31. decembra ili poslednjeg dana u mesecu ne pada.
 
 ## v0.136.0 — Registar izvora uputnica: priprema za O-RADS i LI-RADS (2026-12-11)
 
