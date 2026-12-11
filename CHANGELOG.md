@@ -67,6 +67,28 @@ git switch -c moja-grana origin/release/v0.5
   ekranu uz administratorov prekidač; ispod 18 godina bez skora.
 - Patolog vidi potpisane O-RADS MR nalaze u kartici „Radiologija”. Bez promene šeme baze.
 
+## v0.138.0 — LI-RADS CT/MR jetre (v2018): izveštaj radiologa sa izračunatom kategorijom (2026-12-10)
+
+- **Centar za imidžing → „LI-RADS…”** (samo Radiolog i administrator; specijalizanti nemaju pristup): poseban prozor
+  za CT/MR jetre po pravilima **LI-RADS CT/MR v2018** (izdanje se čuva u svakom izveštaju). Pregled: starost, razlog
+  za grupu visokog rizika (ciroza, hronični hepatitis B, sadašnji ili raniji HCC), metoda (CT, MR sa ekstracelularnim
+  ili hepatobilijarnim sredstvom), urađene faze, kvalitet pregleda, AFP (ručno, referentni opseg postavlja
+  administrator, bez tumačenja).
+- Po opservaciji: segmenti po Couinaud-u, veličina, glavne osobine, osobine LR-M, tumor u veni, benigne promene i
+  pomoćne osobine (tri grupe). **Program računa kategoriju** (LR-NC, LR-1 do LR-5, LR-M, LR-TIV), sa podizanjem i
+  spuštanjem po pomoćnim osobinama (nikad do LR-5) i izborom pri nesigurnosti; svaki korak se vidi na ekranu. Lekar
+  može izabrati drugu kategoriju samo uz pisani razlog; u izveštaju stoje izračunata i konačna kategorija i razlog.
+- Bez kategorije (sa razlogom u izveštaju): mlađi od 18 godina, bez razloga visokog rizika, ciroza zbog kongenitalne
+  fibroze ili vaskularnog poremećaja, manje od dve faze posle kontrasta, patohistološki dokazana ili lečena lezija.
+- **„Preuzmi lezije”**: opservacije iz poslednjeg potpisanog LI-RADS izveštaja istog pacijenta; prag rasta se računa
+  iz nezaokruženih veličina i datuma pregleda (lekar ga može označiti i ručno).
+- Preporuka po kategoriji (naš tekst) sa kvačicom za štampu; štampa i PDF kao BI-RADS. Udeli HCC se ne štampaju
+  (administratorsko podešavanje ih prikazuje samo na ekranu, podrazumevano isključeno). Bez MKB-10; pacijent samo po
+  ID broju bolnice.
+- Potpisan izveštaj: radiolog ga može ponovo otvoriti u roku od 3 dana, administrator uvek; svaka izmena ostaje u
+  istoriji. Patolozi vide potpisane LI-RADS izveštaje u kartici „Radiologija”, samo za čitanje. Bez promene šeme baze
+  (tabele se prave pri prvoj upotrebi).
+
 ## v0.137.0 — O-RADS ultrazvuk jajnika i adneksa; novi nivo naloga „Ginekolog” (2026-12-10)
 
 - **Novi izveštaj „O-RADS ultrazvuk”** (pravila O-RADS US v2022; naša srpska formulacija, bez prepisanog ACR teksta):

@@ -138,6 +138,12 @@ PERMISSIONS = {
     "second_look": {"admin", "pathologist"},   # „Drugo mišljenje” (second_look.py): asks, is asked, answers
     # „Izvoz za istraživanje…” (research.py): the Administrator always, a pathologist only when the Administrator named him
     "research_export": {"admin", "pathologist"},
+    # LI-RADS CT/MR jetre (lirads.py, plan step 4, 10 Dec 2026): the radiologist specialist and the Administrator write,
+    # sign and print; residents have no access (Bojan: "Specialists only, no residents"). Pathologists read the signed
+    # reports in „Radiologija” with imaging_view, as BI-RADS (coordinator 10 Dec 2026).
+    "lirads": {"admin", "radiologist"},
+    "lirads_reopen": {"admin"},                # changes a signed LI-RADS report at any time
+    "lirads_reopen_own": {"radiologist"},      # own signature, up to lirads.REOPEN_DAYS days
     # O-RADS ultrazvuk (orads.py; Bojan, 10 Dec 2026: radiologists and gynaecologists write it, "Specialists only,
     # no residents": residents have no access at all)
     "orads_report": {"admin", "radiologist", "gynecologist"},
@@ -246,6 +252,7 @@ UI_OPTIONS = {
     "second_look": ("second_look",),          # „Drugo mišljenje ▾”, the strip on the case (second_look.py)
     "second_look_admin": ("manage",),         # Podešavanja → „Druga mišljenja…”, the rules (Administrator)
     "research_export": ("research_export",),  # Izvoz ▾ → „Izvoz za istraživanje…” (named pathologists, research.py)
+    "lirads": ("lirads",),                    # „LI-RADS…” in the imaging centre window (lirads.py)
     "orads": ("orads_report",),               # O-RADS ultrazvuk: the gynaecologist's window, „O-RADS ultrazvuk…” (imaging)
     "orads_print": ("orads_print",),          # its „Štampa ▾”
     "orads_order": ("orads_order",),          # „Uputnica za patologiju…” on a lesion card and for the ascites

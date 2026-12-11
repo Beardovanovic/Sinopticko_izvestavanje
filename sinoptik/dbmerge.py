@@ -71,7 +71,8 @@ _LABELS = {      # the order tables of the centres are labelled in order_sources
     "board_notices": "oglasna tabla", "board_reads": "oglasna tabla", "phrases": "biblioteka fraza",
     "spell_words": "rečnik odeljenja", "rot_stations": "rotacija reagenasa", "rot_log": "rotacija reagenasa",
     "external_senders": "pošiljaoci spoljašnjeg materijala", "order_cases": "veze sa uputima",
-    "orads_reports": "O-RADS nalazi", "orads_log": "O-RADS nalazi", "slide_index": "indeks preparata",
+    "slide_index": "indeks preparata",
+    "orads_reports": "O-RADS nalazi", "orads_log": "O-RADS nalazi",
     "slide_meta": "indeks preparata", "scanner_orders": "nalozi skenera", "scanner_order_log": "nalozi skenera",
     "photo_file": "indeks fotografija", "photo_meta": "indeks fotografija", "photo_folder": "indeks fotografija",
     "photo_assign": "fotografije", "photo_pending": "fotografije", "source_folders": "izvorni folderi",
@@ -84,21 +85,8 @@ _LABELS = {      # the order tables of the centres are labelled in order_sources
     "archive_log": "arhiva kalupa i pločica", "konz_boards": "konzilijumi", "konz_entries": "konzilijumi",
     "second_looks": "druga mišljenja", "second_look_rules": "druga mišljenja", "second_look_passes": "druga mišljenja",
     "teach_entries": "nastavna zbirka", "teach_items": "nastavna zbirka",
-    "track_stations": "praćenje uzoraka", "track_scans": "praćenje uzoraka", "track_log": "praćenje uzoraka"}
-
-
-
-def labels() -> dict[str, str]:
-    """{table: the words of the import report}: the tables above and those of every order source (order_sources)."""
-    from . import order_sources
-    return {**_LABELS, **order_sources.table_labels()}
-
-
-def __getattr__(name):
-    """LABELS: labels() at the time of use, so a source registered later is in it too."""
-    if name == "LABELS":
-        return labels()
-    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+    "track_stations": "praćenje uzoraka", "track_scans": "praćenje uzoraka", "track_log": "praćenje uzoraka",
+    "lirads_reports": "nalazi LI-RADS", "lirads_log": "nalazi LI-RADS"}
 
 
 
