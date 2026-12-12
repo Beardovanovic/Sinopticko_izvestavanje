@@ -188,7 +188,7 @@ def test_pet_positive_nodule_over_10_mm_gets_fna_regardless():
     r = _report(_nod(size_mm=["14", "8", "9"], pet=["yes"]), systems="both")      # v0.146.0: ticked per nodule
     r["answers"]["indication"] = "pet"
     ev = T.evaluate(r)[1]
-    assert ev["acr"] == 3 and ev["rec_acr"] == [(T.FNA, T.PET_LINE)]
+    assert ev["acr"] == 3 and ev["rec_acr"] == [(T.FNA, T.PET_LINE_10)]        # rules 8 wording (≥ 10 mm)
     small = _report(_nod(size_mm=["9", "8", "7"], pet=["yes"]))
     small["answers"]["indication"] = "pet"
     assert T.PET_LINE not in [t for _k, t in T.evaluate(small)[1]["rec_acr"]]

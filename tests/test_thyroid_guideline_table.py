@@ -175,6 +175,22 @@ def test_t1_lymph_node_line_never_names_a_hot_nodule_that_is_not_highly_suspicio
     assert "čvor 1, EU-TIRADS 4" in T.evaluate(old)["node_rec"][0]
 
 
+def test_q2_hot_nodule_acr_line_says_no_fna_unless_highly_suspicious():
+    """Bojan 12 Dec 2026, card Q2: "Yes, no FNA unless highly suspicious" (ATA 2015 Rec 2; ETA 2023)."""
+    assert _one(TR4, 30, "acr", scintigraphy="hot") == [("none", T.HOT_NONE)]
+    assert _one(EU5, 30, "acr", scintigraphy="hot") == [("fna", T.HOT_SUSPICIOUS)]
+    assert _one(TR4, 30, "acr", scintigraphy="hot", ete="obvious")[-1] == ("fna", T.HOT_SUSPICIOUS)
+    assert _one(TR4, 30, "acr", scintigraphy="cold") == [("fna", "Indikovana punkcija (FNA): čvor ≥ 15 mm.")]
+    # a hot nodule takes none of ACR's two FNA places
+    tr5_eu4 = dict(TR4, foci=["rim", "macro"])           # 7 points (TR5) without an EU-TIRADS high-risk feature
+    ev = T.evaluate(_exam(_f(1, tr5_eu4, 30, scintigraphy="hot"), _f(2, TR5, 20), _f(3, TR5, 18)))
+    assert ev[1]["rec_acr"] == [("none", T.HOT_NONE)]
+    assert _kinds(ev[2]["rec_acr"]) == ["fna"] and _kinds(ev[3]["rec_acr"]) == ["fna"]
+    # signed under rules 7 (v0.147.0): as signed
+    old = T.evaluate(_exam(_f(1, TR4, 30, scintigraphy="hot"), status="final", rules=7))[1]
+    assert _kinds(old["rec_acr"]) == ["fna"]
+
+
 # ------------------------------------------------------------------ earlier cytology (ETA23 Table 1, Fig. 2B; ACR FAQ)
 def test_t2_a_nodule_with_earlier_cytology_takes_no_acr_fna_place():
     """Finding T2: three TR5 nodules ≥ 10 mm, the first with Betezda VI and growth (surgery line): the third still got
@@ -238,12 +254,25 @@ def test_t3_child_gets_no_adult_line():
 
 
 # ------------------------------------------------------------------ PET (ACR FAQ-111; ATA15 Rec 5A) – size > 10 mm
-@pytest.mark.parametrize("size, pet", [(10, False), (11, True)])
-def test_p1_pet_line_above_10_mm_only_on_the_ticked_nodule(size, pet):
-    """v0.146.0: only the nodule ticked „Nakupljanje FDG na PET-CT”; 10 mm exactly = card Q3 to Bojan."""
+@pytest.mark.parametrize("size, pet", [(9, False), (10, True), (11, True)])
+def test_p1_pet_line_from_10_mm_only_on_the_ticked_nodule(size, pet):
+    """v0.146.0: only the nodule ticked „Nakupljanje FDG na PET-CT”. Bojan 12 Dec 2026, card Q3: "Yes, from 10 mm
+    (ATA)" – ATA15 Rec 5A "≥1 cm" (ACR FAQ-111 says ">1cm")."""
     ev = T.evaluate(_exam(_f(1, TR3, size, pet=["yes"]), _f(2, TR3, size), indication="pet"))
-    assert any(t == T.PET_LINE for _k, t in ev[1]["rec_acr"]) is pet
-    assert not any(t == T.PET_LINE for _k, t in ev[2]["rec_acr"])
+    assert any(t == T.PET_LINE_10 for _k, t in ev[1]["rec_acr"]) is pet
+    assert not any("PET" in t for _k, t in ev[2]["rec_acr"])
+    old = T.evaluate(_exam(_f(1, TR3, size, pet=["yes"]), indication="pet", status="final", rules=7))[1]
+    assert any(t == T.PET_LINE for _k, t in old["rec_acr"]) is (size > 10)
+
+
+def test_q4_suspicious_node_pointer_only_on_the_eu_side():
+    """Bojan 12 Dec 2026, card Q4: ACR17 p.7 "FNA of suspicious nodes, in addition to up to two nodules that warrant
+    biopsy on the basis of the ACR TI-RADS" – the ACR side keeps its own size line."""
+    ev = T.evaluate(_exam(_f(1, EU4, 12), nodes=[SUSPICIOUS_NODE]))
+    assert ev[1]["rec_eu"] == [("fna", T.NODE_TARGET_EU)]
+    assert ev[1]["rec_acr"] == [("follow", T.ACR_FOLLOW[4][1])]
+    old = T.evaluate(_exam(_f(1, EU4, 12), nodes=[SUSPICIOUS_NODE], status="final", rules=7))
+    assert old[1]["rec_acr"] == [("fna", T.NODE_TARGET_ACR)]
 
 
 # ------------------------------------------------------------------ missing fields and children
@@ -275,7 +304,7 @@ def test_s1_report_signed_under_rules_6_keeps_its_calculation(store):
         f["rec"] = T.default_rec(r, f["n"]) or ["Kontrola."]
     signed = store.finalize(r, DOC)
     data = json.loads(store.conn.execute("SELECT data FROM nm_reports WHERE id=?", (signed["id"],)).fetchone()[0])
-    assert data["rules"] == T.RULES == 7
+    assert data["rules"] == T.RULES >= 7
     data["rules"] = 6
     with store.conn:
         store.conn.execute("UPDATE nm_reports SET data=? WHERE id=?", (json.dumps(data), signed["id"]))
@@ -287,3 +316,8 @@ def test_s1_report_signed_under_rules_6_keeps_its_calculation(store):
     r["nodules"][0]["rec"] = ["Kontrola."]
     new = store.get(store.finalize(r, DOC)["id"])
     assert T.evaluate(new)[1]["rec_eu"][0][0] == "surgery"
+
+
+def test_new_lines_carry_no_percentage_or_code():
+    for line in (T.HOT_NONE, T.PET_LINE_10, T.PRIOR_BENIGN, T.PRIOR_BENIGN_GROWTH):
+        assert "%" not in line and "MKB" not in line

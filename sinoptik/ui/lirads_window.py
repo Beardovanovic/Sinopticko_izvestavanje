@@ -426,7 +426,7 @@ class ObsCard(QGroupBox):
         rad = LR.tra_radiation(vals)
         noneval = bool(vals.get("noneval"))
         mass = vals.get("masslike") or ""
-        mri = (report.get("answers") or {}).get("modality") in ("mri_eca", "mri_hba")
+        mri = (report.get("answers") or {}).get("modality") in LR.MRI_MODALITIES
         self.rows["noneval_reason"].setVisible(noneval)
         for k in ("masslike", "location", "mass_mm", "prev_mass_mm", "prev_mass_date", "trend", "af_dwi", "af_t2",
                   "af_new", "apply_af"):
@@ -451,13 +451,14 @@ class ObsCard(QGroupBox):
             tiv = vals.get("tiv") == "definite"
             benign = (vals.get("benign") or "none") != "none"
             hba = (report.get("answers") or {}).get("modality") == "mri_hba"
+            hbp = LR.hbp_features_allowed(report.get("answers") or {})       # gadoxetate, or gadobenate with HBP
             self.rows["tiv_vessels"].setVisible(tiv)
             self.rows["tiv_contig"].setVisible(tiv)
             self.rows["benign_entity"].setVisible(benign and vals.get("benign") not in ("distinctive", "disappeared"))
             self.rows["pseudo"].setVisible(bool(ev.get("growth")))
             for k, oid in (("af_mal", "tp"), ("af_mal", "hbp"), ("af_ben", "hbp"), ("targetoid", "hbp")):
                 b = self.rows[k].choices.buttons[oid]
-                b.setVisible(hba or b.isChecked())
+                b.setVisible((hba if oid == "tp" else hbp) or b.isChecked())
             ct = (report.get("answers") or {}).get("modality") == "ct"
             for k, ids in LR.MRI_ONLY.items():          # diffusion, T2, iron sparing: MRI only
                 for oid in ids:

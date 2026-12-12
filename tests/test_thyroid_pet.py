@@ -57,18 +57,18 @@ def test_pet_field_is_per_nodule():
 def test_the_colleagues_example_only_the_avid_nodule_gets_the_pet_line():
     ev = T.evaluate(_colleague())
     assert ev[1]["acr"] == 3 and ev[2]["acr"] == 3
-    assert ev[1]["rec_acr"] == [(T.FNA, T.PET_LINE)]
+    assert ev[1]["rec_acr"] == [(T.FNA, T.PET_LINE_10)]                        # rules 8: „od 10 mm ili veći”
     assert ev[2]["rec_acr"] == [NONE_LINE]                                     # the ordinary ACR TI-RADS line
     r = _colleague()
-    assert any(T.PET_LINE in x for x in r["nodules"][0]["rec"])
+    assert any(T.PET_LINE_10 in x for x in r["nodules"][0]["rec"])
     assert not any("PET" in x for x in r["nodules"][1]["rec"])
 
 
 def test_both_ticked_both_get_it_and_size_still_counts():
     ev = T.evaluate(_colleague(second_ticked=True))
-    assert ev[1]["rec_acr"] == ev[2]["rec_acr"] == [(T.FNA, T.PET_LINE)]
-    small = _report(_nod(["10", "8", "7"], pet=["yes"]))                         # not > 10 mm
-    assert T.PET_LINE not in [t for _k, t in T.evaluate(small)[1]["rec_acr"]]
+    assert ev[1]["rec_acr"] == ev[2]["rec_acr"] == [(T.FNA, T.PET_LINE_10)]
+    small = _report(_nod(["9", "8", "7"], pet=["yes"]))                          # under 10 mm (rules 8: ≥ 10 mm)
+    assert not any("PET" in t for _k, t in T.evaluate(small)[1]["rec_acr"])
     big = _report(_nod(["30", "8", "9"], pet=["yes"]))                          # an ACR FNA line stays as it is
     assert T.evaluate(big)[1]["rec_acr"] == [(T.FNA, "Indikovana punkcija (FNA): čvor ≥ 25 mm.")]
     child = _colleague()
@@ -79,7 +79,7 @@ def test_both_ticked_both_get_it_and_size_still_counts():
 def test_the_tick_counts_whatever_the_indication():
     r = _report(_nod(["14", "10", "9"], pet=["yes"]), _nod(["13", "9", "8"]), indication="follow_up")
     ev = T.evaluate(r)
-    assert ev[1]["rec_acr"] == [(T.FNA, T.PET_LINE)] and ev[2]["rec_acr"] == [NONE_LINE]
+    assert ev[1]["rec_acr"] == [(T.FNA, T.PET_LINE_10)] and ev[2]["rec_acr"] == [NONE_LINE]
     assert not T.pet_unassigned(r)
 
 
