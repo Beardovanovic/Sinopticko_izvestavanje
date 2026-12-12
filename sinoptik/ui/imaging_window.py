@@ -1013,6 +1013,11 @@ class ImagingWindow(QMainWindow):
             it = QListWidgetItem("Sve obavezno je popunjeno." if r.get("status") != "final" else "Izveštaj je potpisan.")
             it.setFlags(Qt.NoItemFlags)
             self.missing_list.addItem(it)
+        # warnings worth a look, which never stop the signature (Bojan 12 Dec 2026: "Warn, but allow signing")
+        for key, text in (I.warnings(r) if r.get("status") != "final" else []):
+            it = QListWidgetItem(text)
+            it.setData(Qt.UserRole, key)
+            self.missing_list.addItem(it)
         self.tabs.setTabText(2, f"Nedostaje ({len(gaps)})" if gaps else "Nedostaje")
         if self.form is not None:
             self.form.mark_missing({k for k, _t in gaps})

@@ -129,38 +129,72 @@ def test_the_exam_level_fields_do_not_leak_into_another_exam_and_lesion_fields_s
 
 
 # ---------------------------------------------------------------- departures from the text: wait for Bojan's card
-def test_departure_inadequate_exam_turns_every_lesion_into_zero():
+def test_inadequate_exam_still_scores_each_lesion_and_zero_only_for_an_undescribable_one():
     # ACR O-RADS 0: "Lesion features relevant for risk stratification cannot be accurately characterized due to
-    # technical factors" (a lesion-level reason). The program asks adequacy for the whole exam and then scores EVERY
-    # lesion 0, even a well-seen irregular solid lesion (ACR: O-RADS 5). Our reading (orads-stavke.md, section 7).
+    # technical factors" (a lesion-level reason). Bojan 12 Dec 2026 (card): "Score each lesion; 0 only if unseen".
     r = us(adequacy="inadequate")
     x = add(r, kind="solid", contour="irregular", colour="4", size_mm="60")
-    assert O.final_category(x, r) == 0 and O.report_category(r) == 0
-
-
-def test_departure_ascites_keeps_the_lesion_at_three_or_four_while_the_report_says_five():
-    # Algorithm and Report Template (O-RADS 3 and 4 management): unexplained ascites / peritoneal nodules "upgrades
-    # O-RADS 3 and 4 lesions to O-RADS 5". The program keeps the lesion's own 3/4 and its advice line, and adds 5 only
-    # to the report category (our reading 13), so a low-risk advice line prints under ZAKLJUČAK O-RADS 5.
-    r = us(ascites="ascites")
-    x = add(r, kind="multi", wall="smooth", colour="2", size_mm="50")
-    assert O.final_category(x, r) == 3 and O.report_category(r) == 5
-    assert codes(r, x) == ["3", "3_surv"]
-
-
-def test_gap_ovaries_not_seen_or_absent_have_no_not_applicable():
-    # GC 2: "Most nonvisualized and all absent ovaries are classified as 'O-RADS: not applicable'". The form has no
-    # such choice: with no lesion ticked the report says O-RADS 1 (normal ovary), or 0 when inadequate.
+    assert O.final_category(x, r) == 5 and O.report_category(r) == 5
+    y = add(r, side="R", kind="solid", size_mm="40", unseen="yes")
+    assert O.final_category(y, r) == 0 and codes(r, y) == ["0"]
+    # an undescribable lesion needs only its side: no descriptors are asked for it
+    assert not [k for k, _t in O.missing(r) if k.startswith("l2.") and k not in ("l2.side", "l2.rec")]
+    # nothing seen at all on an inadequate exam: the report is O-RADS 0
+    assert O.report_category(us(adequacy="inadequate")) == 0
+    # an adequate exam with one undescribable lesion: that lesion 0, the report takes the highest
     r = us()
+    add(r, kind="uni", fluid="simple", wall="smooth", size_mm="40")
+    add(r, side="R", kind="solid", size_mm="40", unseen="yes")
+    assert [O.final_category(x, r) for x in r["lesions"]] == [2, 0] and O.report_category(r) == 2
+
+
+def test_ascites_raises_lesions_three_and_four_to_five():
+    # Algorithm and Report Template: unexplained ascites / peritoneal nodules "upgrades O-RADS 3 and 4 lesions to
+    # O-RADS 5". Bojan 12 Dec 2026 (card): "Raise those lesions to 5".
+    r = us(ascites="ascites")
+    x = add(r, kind="multi", wall="smooth", colour="2", size_mm="50")           # alone O-RADS 3
+    y = add(r, side="R", kind="bi", wall="irregular", size_mm="40")             # alone O-RADS 4
+    z = add(r, side="R", kind="uni", fluid="simple", wall="smooth", size_mm="40")   # alone O-RADS 2: unchanged
+    assert [O.final_category(v, r) for v in (x, y, z)] == [5, 5, 2] and O.report_category(r) == 5
+    assert codes(r, x) == ["5"] and codes(r, y) == ["5"]
+    assert "ascites" in O.category(x["values"], r)[1]
+    r = us(peritoneal="yes")
+    assert O.final_category(add(r, kind="multi", wall="smooth", colour="2", size_mm="50"), r) == 5
+    # explained by another cause: the lesion keeps its own category
+    r = us(ascites="ascites", other_cause="yes", cause_text="ciroza")
+    x = add(r, kind="multi", wall="smooth", colour="2", size_mm="50")
+    assert O.final_category(x, r) == O.category(x["values"], us())[0] == 3
+
+
+def test_ovary_not_seen_or_absent_is_not_applicable_per_side():
+    # GC 2: "Most nonvisualized and all absent ovaries are classified as 'O-RADS: not applicable'".
+    # Bojan 12 Dec 2026 (card): "Add it, per side".
+    assert {o.id for o in O.OVARY_R.options} == {o.id for o in O.OVARY_L.options} == {"not_seen", "absent"}
+    r = us(ovary_r="absent", ovary_l="not_seen")
     r["no_lesions"] = True
-    assert O.report_category(r) == 1
-    assert not any("ne primenjuje" in o.label for o in O.ADEQUACY.options)
+    assert O.not_applicable(r) and O.report_category(r) is None
+    text = O.report_text(r)
+    assert "Desni jajnik" in text and "Levi jajnik" in text and "O-RADS: ne primenjuje se" in text
+    assert "O-RADS 1" not in text
+    # one ovary absent, the other normal: the report is still O-RADS 1
+    r = us(ovary_r="absent")
+    r["no_lesions"] = True
+    assert not O.not_applicable(r) and O.report_category(r) == 1
+    assert "Desni jajnik" in O.report_text(r)
+    # one ovary not seen, a lesion on the other side: the lesion decides
+    r = us(ovary_l="not_seen")
+    add(r, side="R", kind="bi", wall="irregular", size_mm="40")
+    assert O.report_category(r) == 4 and not O.not_applicable(r)
+    # ascites with both ovaries absent: not "not applicable", the report is 5
+    r = us(ovary_r="absent", ovary_l="absent", ascites="ascites")
+    r["no_lesions"] = True
+    assert not O.not_applicable(r) and O.report_category(r) == 5
 
 
-def test_gap_only_the_largest_diameter_no_average_linear_dimension_no_take_over():
-    # GC 7 and the Report Template: three dimensions and the average linear dimension ([L+W+H]/3) for interval change;
-    # Bojan's answer 21 (odgovori-pitanja.md): take over lesions from an earlier BRPIS report and calculate growth.
-    assert O.SIZE.kind == "mm" and not hasattr(O, "average_linear")
+def test_three_dimensions_and_average_linear_dimension_exist():
+    # GC 7 and the Report Template: three dimensions and the average linear dimension ([L+W+H]/3) for interval change.
+    # Bojan 12 Dec 2026 (card "Build it now"): take-over from an earlier report + growth (tests/test_orads_takeover.py).
+    assert O.SIZE.kind == "mm" and O.DIMS.kind == "mm3" and O.average_linear({"dims_mm": [30, 30, 30]}) == 30.0
 
 
 # ================================================================ O-RADS MRI
@@ -227,9 +261,9 @@ def test_known_cancer_with_a_separate_suspicious_finding_may_be_four_or_five():
     # MRI finding that requires biopsy for diagnosis, the appropriate category 4 or 5 assessment should be rendered,
     # and this would be the overall assessment". v2025 What's New p.8: category 6 MAY also be used for additional
     # close findings (within 2 cm, extent not +2 cm, management unchanged) - the radiologist's call either way.
-    assert not blocked(breast("mr", final="4A", findings=("6", "4A")))
+    assert not blocked(breast("mr", final="4", findings=("6", "4")))
     assert not blocked(breast("mr", final="5", findings=("6", "5")))
-    assert not blocked(breast("mr", final="6", findings=("6", "4A")))     # additional close finding
+    assert not blocked(breast("mr", final="6", findings=("6", "4")))      # additional close finding
     assert not blocked(breast("mg", final="6", findings=("6",)))
     assert blocked(breast("mg", final="3", findings=("6", "4A")))         # still never below the suspicious one
 
@@ -260,3 +294,49 @@ def test_lexicon_terms_follow_the_v2025_summary_forms():
     # mammography mass shape lobulated is back, margin microlobulated is gone (v2025 form A)
     mg = {f.key: f.options for f in I.MG_FINDINGS["Masa"]}
     assert "Lobuliran" in mg["mg_shape"] and not any("ikrolob" in o for o in mg["mg_margin"])
+
+
+def test_breast_mri_offers_only_category_four_and_the_other_methods_four_a_to_c():
+    # BI-RADS MRI 2013 p.141: "category 4 is not currently divided into 4A, 4B, 4C"; v2025 MRI summary form.
+    # Bojan 12 Dec 2026 (card): "MRI: only 4; US keeps 4A-4C" (mammography too).
+    def keys(fields, key):
+        return [I.cat_key(o) for f in fields if f.key == key for o in f.options]
+    mr_final = keys(dict((k, f) for k, _t, f in I.sections("mr"))["assessment"], "cat_final")
+    assert mr_final == ["0a", "0b", "1", "2", "3", "4", "5", "6"]
+    for m in ("us", "mg"):
+        final = keys(dict((k, f) for k, _t, f in I.sections(m))["assessment"], "cat_final")
+        assert final == ["0a", "0b", "1", "2", "3", "4A", "4B", "4C", "5", "6"], m
+    assert keys(I.finding_fields("mr", "Masa")[0], "finding_cat") == mr_final
+    assert "4" not in keys(I.finding_fields("us", "Masa")[0], "finding_cat")
+    # a 4 on MRI ranks as suspicious and blocks a lower final category like 4A does elsewhere
+    assert I.cat_group("4") == "suspicious" and blocked(breast("mr", final="3", findings=("4",)))
+    assert not breast_gaps(breast("mr", final="4", findings=("2", "4")))
+    # a subcategory on MRI (an old draft) or a plain 4 on ultrasound must be changed before signing
+    assert any("ne postoji za ovu metodu" in t for _k, t in I.missing(breast("mr", final="4B", findings=("4B",))))
+    assert any("ne postoji za ovu metodu" in t for _k, t in I.missing(breast("us", final="4", findings=("4",))))
+    # the printed line names the plain 4 without a percentage
+    text = I.report_text(breast("mr", final="4", findings=("4",)), {})
+    assert "BI-RADS 4" in text and "%" not in text
+
+
+def breast_gaps(r):
+    return [t for _k, t in I.missing(r)]
+
+
+def test_recommendation_that_does_not_match_the_category_warns_but_never_blocks():
+    # Mammography 2013 p.134: assessment categories are designed to be concordant with management; v2025 forms give
+    # each category its management. Bojan 12 Dec 2026 (card): "Warn, but allow signing".
+    pairs = {"0a": "Dodatna slikovna obrada", "0b": "Poređenje s prethodnim snimcima", "1": "Redovni skrining",
+             "2": "Redovni skrining", "3": "Kontrola u kratkom intervalu", "4A": "Biopsija (tkivna dijagnoza)",
+             "4C": "Biopsija (tkivna dijagnoza)", "5": "Biopsija (tkivna dijagnoza)",
+             "6": "Klinička kontrola i konačno lokalno lečenje (BI-RADS 6)"}
+    for cat, rec in pairs.items():
+        assert I.warnings(breast(final=cat, rec=[rec])) == [], cat
+    r = breast(final="2", findings=("2",), rec=["Biopsija (tkivna dijagnoza)"])
+    w = I.warnings(r)
+    assert len(w) == 1 and w[0][0] == "rec" and "Redovni skrining" in w[0][1]
+    assert not breast_gaps(r)                       # nothing is missing: signing is allowed
+    assert I.warnings(breast("mr", final="4", findings=("4",), rec=["Kontrola u kratkom intervalu"]))
+    # the matching line among several ticked lines is enough; no recommendation ticked yet = no warning
+    assert I.warnings(breast(final="3", rec=["Kontrola u kratkom intervalu", "Drugo (navesti)"])) == []
+    assert I.warnings(breast(final="3", rec=[])) == []

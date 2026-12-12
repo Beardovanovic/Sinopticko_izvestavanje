@@ -110,10 +110,20 @@ TECHNIQUE = TField("technique", "Tehnika pregleda", "radio", _o(
 ADEQUACY = TField("adequacy", "Tehnička procena", "radio", _o(
     ("adequate", "Pregled adekvatan"),
     ("limited", "Ograničen, ali promene se mogu opisati"),
-    ("inadequate", "Neadekvatan – promene se ne mogu opisati")),
-    "Neadekvatan pregled (gasovi, konstitucija, odbijen transvaginalni pregled, prevelika promena…) daje "
-    "O-RADS 0. Razlog upišite u komentar.")
-EXAM = (AGE, LMP, MENO_UNKNOWN, PREGNANT, INDICATION, TECHNIQUE, ADEQUACY)
+    ("inadequate", "Neadekvatan – jajnici / promene se ne mogu pouzdano prikazati")),
+    "Neadekvatan pregled (gasovi, konstitucija, odbijen transvaginalni pregled, prevelika promena…): bez opisane "
+    "promene ukupna kategorija je O-RADS 0. Promena koja se jasno vidi ipak dobija svoju kategoriju; promenu čija "
+    "se obeležja ne mogu opisati označite u njoj – samo ona dobija O-RADS 0. Razlog upišite u komentar.")
+# Bojan 12 Dec 2026 (card), ACR GC 2: "Most nonvisualized and all absent ovaries are classified as 'O-RADS: not
+# applicable'". Empty = the ovary was seen.
+_OVARY = _o(("not_seen", "Nije prikazan"), ("absent", "Odsutan (hirurški odstranjen)"))
+OVARY_HINT = ("Samo kad se jajnik ne vidi ili ga nema: za tu stranu „O-RADS: ne primenjuje se”. Ako je prikaz jajnika "
+              "bio neophodan zbog indikacije, izaberite i „Neadekvatan” (O-RADS 0).")
+OVARY_R = TField("ovary_r", "Desni jajnik", "radio", _OVARY, OVARY_HINT)
+OVARY_L = TField("ovary_l", "Levi jajnik", "radio", _OVARY, OVARY_HINT)
+OVARY_WORD = {"ovary_r": "Desni jajnik", "ovary_l": "Levi jajnik"}
+NA_TEXT = "O-RADS: ne primenjuje se"
+EXAM = (AGE, LMP, MENO_UNKNOWN, PREGNANT, INDICATION, TECHNIQUE, ADEQUACY, OVARY_R, OVARY_L)
 
 # Tumour markers (Bojan's card 10 Dec 2026: optional, typed, Administrator's reference ranges, no interpretation):
 # the rows live in report["lab"] like the thyroid report's (thyroid_lab), with this report kind's own list and key.
@@ -169,6 +179,13 @@ KIND = TField("kind", "Vrsta promene", "radio", KINDS,
               "računaju). Tipična (klasična) benigna promena: sva tipična obeležja prisutna, nijedno atipično, "
               "bez protoka u unutrašnjosti; inače je opišite kao cistu ili solidnu promenu.")
 SIZE = TField("size_mm", "Najveći prečnik", "mm", (), "Najveća dimenzija promene u bilo kojoj ravni.")
+# Bojan 12 Dec 2026 (card "Build it now"): three dimensions and the average linear dimension for interval change
+# (ACR O-RADS US v2022 GC 7: "Reporting three dimensions is helpful to assess interval change, for which average
+# linear dimension ([L+W+H]/3) should be used"; Report Template: "Size: # x # x #; average linear dimension: #,
+# previously #"). The largest diameter alone still decides the category.
+DIMS = TField("dims_mm", "Tri dimenzije (opciono)", "mm3", (),
+              "Dužina × širina × visina. Iz njih se računa prosečna linearna dimenzija (D+Š+V)/3 za praćenje promene "
+              "veličine (ACR); kategoriju određuje samo najveći prečnik.")
 FLUID = TField("fluid", "Sadržaj ciste", "radio", _o(
     ("simple", "Prosta (anehogena)"),
     ("nonsimple", "Nije prosta (unutrašnji eho i/ili nepotpune pregrade)")))
@@ -191,7 +208,12 @@ COLOUR = TField("colour", "Kolor skor (protok u promeni)", "radio", _o(
     "Kad ste između dve ocene, izaberite višu.")
 SUGGESTIVE = TField("suggestive", "Procena tipične promene", "check", _o(
     ("yes", "Obeležja su samo sugestivna, procena nesigurna")))
-LESION_FIELDS = (SIDE, KIND, SIZE, FLUID, WALL, PAPILLARY, CONTOUR, SHADOW, COLOUR, SUGGESTIVE)
+# Bojan 12 Dec 2026 (card): O-RADS 0 belongs to the lesion whose features cannot be characterized (ACR table p.1),
+# not to the whole examination
+UNSEEN = TField("unseen", "Tehnička procena promene", "check", _o(
+    ("yes", "Obeležja se ne mogu pouzdano opisati (tehnički razlozi) – O-RADS 0")),
+    "Samo za ovu promenu: daje O-RADS 0 (ponoviti ultrazvuk ili MR). Ostale promene se kategorišu normalno.")
+LESION_FIELDS = (SIDE, KIND, SIZE, DIMS, FLUID, WALL, PAPILLARY, CONTOUR, SHADOW, COLOUR, SUGGESTIVE, UNSEEN)
 FIELDS = {f.key: f for f in EXAM + PERITONEUM + (CONCLUSION,) + LESION_FIELDS}
 
 PHYSIOLOGIC = ("follicle", "corpus_luteum")
@@ -204,7 +226,7 @@ CYST_SOLID = ("uni_solid", "bi_solid", "multi_solid")
 
 def needs(kind: str | None) -> tuple[str, ...]:
     """The descriptor keys a lesion of this kind needs (the form shows only these; missing() asks for them)."""
-    base = ("side", "kind", "size_mm")
+    base = ("side", "kind", "size_mm", "dims_mm", "unseen")
     if kind in CLASSIC:
         return base + ("suggestive",)
     if kind == "uni":
@@ -222,7 +244,7 @@ def needs(kind: str | None) -> tuple[str, ...]:
     return base
 
 
-OPTIONAL = {"suggestive", "shadow"}      # never asked for (shadow only matters with colour score 2-3: see missing())
+OPTIONAL = {"suggestive", "shadow", "unseen", "dims_mm"}      # never asked for (shadow only matters with colour score 2-3: see missing())
 
 
 def label_of(field: TField, value) -> str:
@@ -360,11 +382,21 @@ def category(values: dict, report: dict) -> tuple[int | None, str]:
     """(calculated category 0-5 or None, why / what is missing) of one lesion."""
     if is_mri(report):
         return mr_category(values, report)
-    a = report.get("answers") or {}
     if is_child(report):
         return None, NOT_SCORED
-    if a.get("adequacy") == "inadequate":
-        return 0, "Pregled tehnički neadekvatan."
+    if ticked(values.get("unseen")):
+        return 0, "Obeležja promene se ne mogu pouzdano opisati iz tehničkih razloga."
+    cat, why = _us_category(values, report)
+    # Bojan 12 Dec 2026 (card), ACR algorithm and report template: unexplained ascites / peritoneal nodules
+    # "upgrades O-RADS 3 and 4 lesions to O-RADS 5"
+    if cat in (3, 4) and peritoneal_five(report):
+        return 5, (f"Izračunato O-RADS {cat}; ascites / peritonealni čvorovi bez drugog uzroka podižu kategoriju "
+                   "na O-RADS 5.")
+    return cat, why
+
+
+def _us_category(values: dict, report: dict) -> tuple[int | None, str]:
+    """category() of an ultrasound lesion before the ascites / peritoneal-nodule upgrade."""
     kind = values.get("kind") or ""
     if not kind:
         return None, "Izaberite vrstu promene."
@@ -461,6 +493,19 @@ def final_category(lesion: dict, report: dict) -> int | None:
     return category(lesion.get("values") or {}, report)[0]
 
 
+def ovaries_na(report: dict) -> list[str]:
+    """The sides ("ovary_r", "ovary_l") whose ovary was not seen or is absent (O-RADS: not applicable there)."""
+    a = report.get("answers") or {}
+    return [k for k in ("ovary_r", "ovary_l") if a.get(k) in ("not_seen", "absent")]
+
+
+def not_applicable(report: dict) -> bool:
+    """Neither ovary seen or present, nothing else to score: the whole report is 'O-RADS: not applicable'."""
+    a = report.get("answers") or {}
+    return (not is_mri(report) and len(ovaries_na(report)) == 2 and not report.get("lesions")
+            and a.get("adequacy") != "inadequate" and not peritoneal_five(report))
+
+
 def peritoneal_finding(report: dict) -> bool:
     """Ascites and/or peritoneal nodules present (the O-RADS 5 descriptor, unless another cause explains them)."""
     a = report.get("answers") or {}
@@ -483,8 +528,8 @@ def report_category(report: dict) -> int | None:
     cats = [c for c in (final_category(x, report) for x in report.get("lesions") or []) if c is not None]
     if a.get("adequacy") == "inadequate" and not cats:
         cats.append(0)
-    if report.get("no_lesions") and a.get("adequacy") != "inadequate":
-        cats.append(1)
+    if report.get("no_lesions") and a.get("adequacy") != "inadequate" and len(ovaries_na(report)) < 2:
+        cats.append(1)                    # a seen ovary without a lesion is normal; none seen = not applicable
     if peritoneal_five(report):
         cats.append(5)
     return max(cats) if cats else None
@@ -617,7 +662,7 @@ def report_offered(report: dict) -> list[tuple[str, str]]:
     out = []
     if a.get("adequacy") == "inadequate":
         out.append(("0", ADV["0"]))
-    elif report.get("no_lesions"):
+    elif report.get("no_lesions") and len(ovaries_na(report)) < 2:
         out.append(("1", ADV["1"]))
     if peritoneal_five(report):
         out.append(("peritoneal", ADV["peritoneal"]))
@@ -1133,17 +1178,21 @@ def missing(report: dict) -> list[tuple[str, str]]:
             gaps.append(("cause_text", "Drugi uzrok ascitesa / čvorova (koji)"))
     lesions = report.get("lesions") or []
     inadequate = a.get("adequacy") == "inadequate"
-    if not lesions and not report.get("no_lesions") and not inadequate:
+    if not lesions and not report.get("no_lesions") and not inadequate and len(ovaries_na(report)) < 2:
         gaps.append(("lesions", "Promene (ili „Bez promena na jajnicima i adneksama”)"))
     for x in lesions:
         n, v = x.get("n"), x.get("values") or {}
+        unseen = ticked(v.get("unseen"))
         for key in needs(v.get("kind")):
-            if key in OPTIONAL:
+            if key in OPTIONAL or (unseen and key != "side"):
                 continue
             val = v.get(key)
             if val in (None, "", []):
                 gaps.append((f"l{n}.{key}", f"Promena {n}: {FIELDS[key].label.lower()}"))
-        if v.get("kind") == "solid" and v.get("contour") == "smooth" and _cs(v) in (2, 3) and not v.get("shadow"):
+        if any(dims_of(v)) and not all(dims_of(v)):
+            gaps.append((f"l{n}.dims_mm", f"Promena {n}: sve tri dimenzije (ili nijedna)"))
+        if not unseen and v.get("kind") == "solid" and v.get("contour") == "smooth" and _cs(v) in (2, 3) \
+                and not v.get("shadow"):
             gaps.append((f"l{n}.shadow", f"Promena {n}: akustična senka"))
         if child:
             continue
@@ -1159,6 +1208,118 @@ def missing(report: dict) -> list[tuple[str, str]]:
 
 
 SIDE_WORD = {"R": "desno", "L": "levo", "mid": "središnje / nejasne strane"}
+
+
+# ------------------------------------------------------------------------------------------------ size over time
+def _mm(x) -> float | None:
+    try:
+        f = float(str(x).replace(",", ".").strip())
+    except (TypeError, ValueError):
+        return None
+    return f if f > 0 else None
+
+
+def dims_of(values: dict) -> list[float | None]:
+    """The three dimensions in mm (None where not typed)."""
+    d = list(as_list(values.get("dims_mm")))[:3] + [None, None, None]
+    return [_mm(x) for x in d[:3]]
+
+
+def average_linear(values: dict) -> float | None:
+    """ACR GC 7: (L + W + H) / 3 in mm, one decimal; None unless all three are typed."""
+    d = dims_of(values)
+    return round(sum(d) / 3, 1) if all(d) else None
+
+
+def _num(x: float) -> str:
+    return (f"{x:.1f}".rstrip("0").rstrip(".")).replace(".", ",")
+
+
+def date_sr(iso: str | None) -> str:
+    try:
+        return date.fromisoformat(iso or "").strftime("%d.%m.%Y")
+    except ValueError:
+        return str(iso or "")
+
+
+def prior_of(report: dict, lesion: dict) -> dict:
+    """What a lesion taken over from an earlier signed report keeps from it: report id, date, its number there, the
+    largest diameter, the three dimensions and the average linear dimension (None where the earlier report had none)."""
+    v = lesion.get("values") or {}
+    return {"report_id": report.get("id"), "exam_date": report.get("exam_date"), "n": lesion.get("n"),
+            "size_mm": _mm(v.get("size_mm")), "dims_mm": [d for d in dims_of(v)] if all(dims_of(v)) else None,
+            "ald": average_linear(v)}
+
+
+def size_parts(lesion: dict) -> list[str]:
+    """The printed size words after the largest diameter (ACR Report Template): the three dimensions, the average
+    linear dimension and, for a lesion taken over, the earlier value with its date. No percentage, no verdict."""
+    v, prior = lesion.get("values") or {}, lesion.get("prior") or {}
+    out, ald = [], average_linear(v)
+    when = date_sr(prior.get("exam_date")) if prior else ""
+    if ald is not None:
+        out.append("dimenzije: " + " × ".join(_num(d) for d in dims_of(v)) + " mm")
+        line = f"prosečna linearna dimenzija: {_num(ald)} mm"
+        if prior.get("ald") is not None:
+            line += f", ranije {_num(prior['ald'])} mm ({when})"
+        out.append(line)
+    if prior and (ald is None or prior.get("ald") is None) and prior.get("size_mm") is not None:
+        out.append(f"najveći prečnik ranije: {_num(prior['size_mm'])} mm ({when})")
+    return out
+
+
+def growth(report: dict, lesion: dict) -> dict | None:
+    """On screen only: the change since the earlier report - by the average linear dimension when both reports have
+    three dimensions, else by the largest diameter. {measure, was, now, pct, months}; None without a comparison."""
+    prior, v = lesion.get("prior") or {}, lesion.get("values") or {}
+    if not prior:
+        return None
+    now, was, measure = average_linear(v), prior.get("ald"), "ald"
+    if now is None or was is None:
+        now, was, measure = _mm(v.get("size_mm")), prior.get("size_mm"), "size"
+    if now is None or not was:
+        return None
+    try:
+        a, b = date.fromisoformat(prior.get("exam_date") or ""), date.fromisoformat(report.get("exam_date") or "")
+        months = (b.year - a.year) * 12 + b.month - a.month - (1 if b.day < a.day else 0)
+    except ValueError:
+        months = None
+    return {"measure": measure, "was": was, "now": now, "pct": round((now - was) / was * 100), "months": months}
+
+
+def growth_text(report: dict, lesion: dict) -> str:
+    """The screen line of growth(); never printed."""
+    g = growth(report, lesion)
+    prior = lesion.get("prior") or {}
+    if not prior:
+        return ""
+    head = f"Ranije: nalaz od {date_sr(prior.get('exam_date'))}, promena {prior.get('n')}"
+    if g is None:
+        return head + " (veličina za poređenje nije uneta)."
+    what = "prosečna linearna dimenzija" if g["measure"] == "ald" else "najveći prečnik"
+    sign = "+" if g["pct"] > 0 else ""
+    since = f", posle {g['months']} mes." if g["months"] is not None else ""
+    return (f"{head}: {what} {_num(g['was'])} mm → sada {_num(g['now'])} mm ({sign}{g['pct']} %{since}). "
+            "ACR: smanjenje ili porast od 10–15 % prosečne linearne dimenzije menja praćenje.")
+
+
+def take_over(report: dict, earlier: dict) -> list[dict]:
+    """The lesions of an earlier signed O-RADS US report as new lesions of this report (renumbered after the ones
+    already here): side, kind and descriptors are copied for the doctor to check; the sizes stay empty to be measured
+    again and the earlier sizes go to lesion["prior"]. The diagram place is kept. Nothing in the earlier report
+    changes."""
+    if is_mri(report) or is_mri(earlier) or earlier.get("status") != "final":
+        return []
+    out, start = [], len(report.get("lesions") or [])
+    for i, x in enumerate(earlier.get("lesions") or [], 1):
+        y = new_lesion(start + i)
+        vals = {k: val for k, val in (x.get("values") or {}).items() if k not in ("size_mm", "dims_mm", "unseen")}
+        y["values"] = vals
+        y["prior"] = prior_of(earlier, x)
+        if x.get("pos"):
+            y["pos"] = list(x["pos"])
+        out.append(y)
+    return out
 
 
 def _lc(s: str) -> str:
@@ -1202,6 +1363,9 @@ def lesion_text(report: dict, lesion: dict) -> list[str]:
     parts = [first] if first else []
     for key in needs(kind):
         if key in ("side", "kind"):
+            continue
+        if key == "dims_mm":
+            parts.extend(size_parts(lesion))
             continue
         p = _pair(FIELDS[key], v, c, {"size_mm": "najveći prečnik"}.get(key) or _lc(FIELDS[key].label))
         if p:
@@ -1253,6 +1417,8 @@ def report_text(report: dict, names: dict | None = None) -> str:
             ex.append(p + ("" if p.endswith(".") else "."))
         if f is PREGNANT:
             ex += [t.replace("Laboratorijski nalazi:", "Tumorski markeri:", 1) for t in TL.lines(report)]
+    for k in ovaries_na(report):
+        ex.append(_with_comment(f"{OVARY_WORD[k]}: {_lc(label_of(FIELDS[k], a.get(k)))} – {NA_TEXT}", c.get(k)) + ".")
     lines += ex
     lines.append("")
     lesions = renumber(list(report.get("lesions") or []))
@@ -1276,6 +1442,8 @@ def report_text(report: dict, names: dict | None = None) -> str:
     cat = report_category(report)
     concl = _with_comment(str(a.get("conclusion") or "").strip(), c.get("conclusion"))
     summary = "" if cat is None else f"Ukupna kategorija O-RADS {cat} – {_lc(LABELS[cat])} ({EDITION})."
+    if cat is None and not child and not_applicable(report):
+        summary = f"{NA_TEXT} (jajnici nisu prikazani ili su odstranjeni; {EDITION})."
     if concl or summary:
         text = (concl.rstrip(".") + ". " if concl else "") + summary
         lines.append("ZAKLJUČAK: " + text.strip())
@@ -1434,6 +1602,16 @@ class OradsStore:
         rows = self.conn.execute("SELECT * FROM orads_reports WHERE patient_id=? ORDER BY exam_date DESC, id DESC",
                                  (patient_id(patient),))
         return [self._row(r) for r in rows]
+
+    def earlier_for(self, report: dict) -> list[dict]:
+        """The signed O-RADS ultrasound reports of the same patient that a report can take lesions over from: not
+        itself, examined on or before its date, newest first."""
+        if is_mri(report) or not valid_patient_id(str(report.get("patient_id") or "")):
+            return []
+        day = report.get("exam_date") or ""
+        return [r for r in self.of_patient(report["patient_id"])
+                if r and r.get("status") == "final" and not is_mri(r) and r.get("id") != report.get("id")
+                and (r.get("exam_date") or "") <= day and r.get("lesions")]
 
     def stamp(self) -> tuple:
         return tuple(self.conn.execute("SELECT COUNT(*), MAX(updated_at), MAX(id) FROM orads_reports").fetchone())

@@ -168,6 +168,11 @@ class LesionCard(QGroupBox):
             row.changed.connect(self._row_changed)
             self.rows[f.key] = row
             v.addWidget(row)
+        self.prior_line = QLabel()               # taken over from an earlier report: size then and now (screen only)
+        self.prior_line.setObjectName("hint")
+        self.prior_line.setWordWrap(True)
+        self.prior_line.hide()
+        v.addWidget(self.prior_line)
         v.addWidget(_sub("Skor" if kind == O.MR else "Kategorija"))
         self.calc_line = QLabel()
         self.calc_line.setWordWrap(True)
@@ -245,6 +250,9 @@ class LesionCard(QGroupBox):
         calc, why = O.category(v, report)
         final = O.final_category(x, report)
         set_badge(self.badge, final, report)
+        prior = "" if self.kind == O.MR else O.growth_text(report, x)
+        self.prior_line.setText(prior)
+        self.prior_line.setVisible(bool(prior))
         self.summary.setText(", ".join(s for s in (O.SIDE_WORD.get(v.get("side"), ""),
                                                    O.label_of(O.MR_KIND if self.kind == O.MR else O.KIND, kind),
                                                    f"{v['size_mm']} mm" if v.get("size_mm") else "") if s))
@@ -285,6 +293,7 @@ class ReportForm(QWidget):
     changed = Signal()
     selected = Signal(int)                     # v0.140.0: a lesion's „Na šemi”, or a lesion just added
     order = Signal(object)                     # v0.143.0: lesion n („Uputnica za patologiju…”), None: the ascites
+    take_over = Signal()                       # „Preuzmi iz ranijeg nalaza…” (ultrasound only)
 
     def __init__(self, parent=None, kind: str = "us"):
         super().__init__(parent)
@@ -320,7 +329,16 @@ class ReportForm(QWidget):
         lv.addLayout(self.cards_box)
         self.add_btn = QPushButton("Dodaj promenu")
         self.add_btn.clicked.connect(lambda: self.selected.emit(self.add_lesion().lesion["n"]))
-        lv.addWidget(self.add_btn, 0, Qt.AlignLeft)
+        self.take_btn = QPushButton("Preuzmi iz ranijeg nalaza…")
+        self.take_btn.setToolTip("Promene iz ranijeg potpisanog O-RADS ultrazvučnog nalaza iste pacijentkinje: opis se "
+                                 "preuzima za proveru, veličina se meri ponovo, a ranija veličina ostaje za poređenje")
+        self.take_btn.clicked.connect(self.take_over)
+        self.take_btn.setVisible(not mri)
+        brow = QHBoxLayout()
+        brow.addWidget(self.add_btn)
+        brow.addWidget(self.take_btn)
+        brow.addStretch(1)
+        lv.addLayout(brow)
         v.addWidget(self.lesions_group)
         v.addWidget(self._group("Peritoneum", O.MR_PERITONEUM if mri else O.PERITONEUM, attr="peri_box"))
         self.peri_note = QLabel()
@@ -376,6 +394,7 @@ class ReportForm(QWidget):
 
     def _no_lesions(self, on: bool):
         self.add_btn.setEnabled(not on and not self._read_only)
+        self.take_btn.setEnabled(not on and not self._read_only)
         self.changed.emit()
 
     def _report_rec_changed(self):
@@ -404,6 +423,18 @@ class ReportForm(QWidget):
         self.no_lesions.setChecked(False)
         self.changed.emit()
         return card
+
+    def add_taken(self, lesions: list[dict]) -> list[LesionCard]:
+        """Lesions taken over from an earlier report (O.take_over), numbered after the ones already here."""
+        start = max((c.lesion.get("n") or 0 for c in self.cards), default=0)
+        cards = []
+        for i, x in enumerate(lesions, 1):
+            x["n"] = start + i
+            cards.append(self._card(x))
+        if cards:
+            self.no_lesions.setChecked(False)
+            self.changed.emit()
+        return cards
 
     def remove_lesion(self, card: LesionCard):
         if card in self.cards:
@@ -505,6 +536,7 @@ class ReportForm(QWidget):
         self.no_lesions.setEnabled(not ro)
         self.lab.setEnabled(not ro)
         self.add_btn.setEnabled(not ro and not self.no_lesions.isChecked())
+        self.take_btn.setEnabled(not ro and not self.no_lesions.isChecked())
         for c in self.cards:
             c.set_read_only(ro)
         self.report_recs.set_read_only(ro)
@@ -689,6 +721,7 @@ class OradsWindow(QMainWindow):
         self.form.changed.connect(self._changed)
         self.form.selected.connect(lambda n: self.select_lesion(n))
         self.form.order.connect(self.order_pathology)
+        self.form.take_over.connect(lambda: self.take_over_lesions())
         old = self.scroll.takeWidget()
         self.scroll.setWidget(self.form)
         if old is not None:
@@ -860,6 +893,42 @@ class OradsWindow(QMainWindow):
                                fluid="" if n is not None else R.ASCITES, series=self._series(), parent=self)
         dlg.exec()
         self._load_orders()
+
+    def take_over_lesions(self, report_id: int | None = None) -> int:
+        """„Preuzmi iz ranijeg nalaza…”: the lesions of an earlier signed O-RADS ultrasound report of the same patient
+        come into this report (O.take_over); the earlier report does not change. Returns how many were taken."""
+        if not self._editable() or O.is_mri(self.report):
+            return 0
+        r = self.collect()
+        try:
+            earlier = self.store.earlier_for(r)
+        except storage.Errors:
+            QMessageBox.information(self, TITLE, DB_AWAY)
+            return 0
+        if not earlier:
+            QMessageBox.information(self, TITLE, "Za ovaj ID pacijenta nema ranijeg potpisanog O-RADS ultrazvučnog "
+                                                 "nalaza sa promenama (upišite ID pacijenta i datum pregleda).")
+            return 0
+        if report_id is None:
+            names = [f"{O.date_sr(e.get('exam_date'))} – {O.badge_text(e.get('category'), e)} – promena: "
+                     f"{len(e.get('lesions') or [])}" for e in earlier]
+            name, ok = QInputDialog.getItem(self, "Preuzmi iz ranijeg nalaza", "Raniji potpisani nalaz:", names, 0,
+                                            False)
+            if not ok:
+                return 0
+            chosen = earlier[names.index(name)]
+        else:
+            chosen = next((e for e in earlier if e.get("id") == report_id), None)
+            if chosen is None:
+                return 0
+        if any((x.get("prior") or {}).get("report_id") == chosen.get("id") for x in r.get("lesions") or []):
+            if QMessageBox.question(self, TITLE, "Promene iz tog nalaza su već preuzete. Preuzeti ih ponovo?") \
+                    != QMessageBox.Yes:
+                return 0
+        cards = self.form.add_taken(O.take_over(r, chosen))
+        if cards:
+            self.select_lesion(cards[0].lesion.get("n"))
+        return len(cards)
 
     def _editable(self) -> bool:
         return self.report.get("status") != "final" and O.may_edit(self.user, self.report) and not self._locked
