@@ -190,6 +190,10 @@ NODULE_OTHER = (
            "čvorova (EU-TIRADS)."),
     TField("scintigraphy", "Scintigrafija", "radio", _o(("hot", "Topao (vruć) čvor"), ("cold", "Hladan čvor"),
                                                         ("indeterminate", "Neodređeno"), ("not_done", "Nije rađena"))),
+    # v0.146.0 (a colleague's report via Bojan, 11 Dec 2026; ACR TI-RADS FAQ-111): PET avidity belongs to one nodule
+    TField("pet", "Nakupljanje FDG na PET-CT", "check", _o(("yes", "Da – ovaj čvor odgovara PET nalazu")),
+           "ACR TI-RADS: čvor veći od 10 mm koji nakuplja FDG punktira se bez obzira na kategoriju (kod očekivanog "
+           "normalnog trajanja života). Označite samo čvor(ove) koji odgovaraju nakupljanju na PET-CT."),
     TField("trachea", "Naleže na traheju ili traheoezofagealni žleb", "radio", _o(("no", "Ne"), ("yes", "Da"))),
     TField("measurable", "Može se ponovljivo meriti na kontrolama", "radio", _o(("yes", "Da"), ("no", "Ne")),
            "ACR TI-RADS: navesti kod čvora TR5 od 5–9 mm."),
@@ -339,13 +343,17 @@ def group(cat: int | None) -> str:
 # v0.127.0 (the third reading, tirads-treca-provera.md N1-N5, coordinator 9 Dec 2026): rules 5 – an earlier Betezda IV-VI
 # result entered by hand and growth of 3 mm or more give the surgery line (N3), and in pregnancy the FNA lines add that
 # the timing is agreed with the patient (N1). A report signed under rules 4 is marked "_rules": 4.
-# Recheck by test cases (Bojan 11 Dec 2026, /mnt/project-files/provera-pravila/tireoidea.md): rules 6 – a
+# v0.146.0 (a colleague's report, 11 Dec 2026, ACR TI-RADS FAQ-111 "How do you handle PET positive thyroid
+# nodules?"): rules 6 – the PET line goes only to a nodule ticked „Nakupljanje FDG na PET-CT” (field pet), no longer to
+# every nodule over 10 mm of an examination with the indication „PET-CT”; with that indication at least one nodule must
+# be ticked before signing. A report signed under rules 5 is marked "_rules": 5 and keeps the exam-level PET line.
+# Recheck by test cases (Bojan 11 Dec 2026, /mnt/project-files/provera-pravila/tireoidea.md): rules 7 – a
 # hot nodule that does not look highly suspicious is never the nodule the lymph node line sends to FNA (T1), a nodule
 # with an earlier cytology result is left out of the ACR count of two FNAs and four follow-ups (T2), an earlier Betezda
 # result entered by hand decides the line of that nodule instead of the size lines (T3), and growth exactly at the
-# 20 % / 2 mm / 50 % limits counts as growth (T4, rounding of decimals). A report signed under rules 5 is marked
-# "_rules": 5.
-RULES = 6
+# 20 % / 2 mm / 50 % limits counts as growth (T4, rounding of decimals). A report signed under rules 6 is marked
+# "_rules": 6.
+RULES = 7
 
 
 def _rules(v: dict | None) -> int:
@@ -375,6 +383,15 @@ def _rules6(v: dict | None) -> bool:
 def report_rules6(report: dict) -> bool:
     r = report or {}
     return r.get("status") != "final" or int(r.get("rules") or 1) >= 6
+
+
+def _rules7(v: dict | None) -> bool:
+    return _rules(v) >= 7
+
+
+def report_rules7(report: dict) -> bool:
+    r = report or {}
+    return r.get("status") != "final" or int(r.get("rules") or 1) >= 7
 
 
 def report_rules5(report: dict) -> bool:
@@ -497,7 +514,7 @@ def growth(prev, now, exact: bool = True, edge: bool = False) -> bool | None:
     """ACR17 / ETA23: ≥ 20 % in at least two diameters with at least 2 mm more, or the volume ≥ 50 % larger.
     None when there is not enough to compare. v0.126.0 (D1): the volumes are compared unrounded (volume_mm3); before,
     in ml rounded to 0,1 ml, which decided small nodules wrongly (5 × 5 × 5 -> 6 × 6 × 6 mm, +73 %, was no growth).
-    exact=False is the old comparison, for reports signed under rules 1-3. edge=True (rules 6, T4): a change exactly at a
+    exact=False is the old comparison, for reports signed under rules 1-3. edge=True (rules 7, T4): a change exactly at a
     limit counts (11 -> 13,2 mm is +20 %, 10 × 10 × 10 -> 10 × 10 × 15 mm is +50 %; decimals in the computer made such
     a change a hair short of the limit before)."""
     p, n = dims(prev), dims(now)
@@ -767,7 +784,7 @@ def recommend_eu(values: dict, cat: int | None, nodes_suspicious: bool = False) 
         return out
     new = _rules4(v)
     # the D2 growth lines are for a nodule not punctured so far: not with a known Betezda IV-VI (that one: SURGERY)
-    grown = new and growth(v.get("prev_size_mm"), v.get("size_mm"), edge=_rules6(v)) is True and not known_neoplasm(v)
+    grown = new and growth(v.get("prev_size_mm"), v.get("size_mm"), edge=_rules7(v)) is True and not known_neoplasm(v)
     if v.get("scintigraphy") == "hot":
         if new and (cat == 5 or ete_of(v)):
             # v0.126.0 (D3), ETA23: "Unless highly suspicious for malignancy, hyperfunctioning thyroid nodules should
@@ -889,8 +906,8 @@ def acr_selection(report: dict) -> dict:
     rows = []
     for f in report.get("nodules") or []:
         v = f.get("values") or {}
-        if _rules6(v) and v.get("prior_bethesda") in ROMAN:
-            # rules 6 (T2), ACR TI-RADS FAQ: a biopsied nodule's management is "guided by the biopsy results"; it does
+        if _rules7(v) and v.get("prior_bethesda") in ROMAN:
+            # rules 7 (T2), ACR TI-RADS FAQ: a biopsied nodule's management is "guided by the biopsy results"; it does
             # not take one of the two FNA or four follow-up places from the nodules not punctured so far
             continue
         total, _p, _g = acr_points(v)
@@ -1053,7 +1070,7 @@ def evaluate(report: dict) -> dict:
             "rec_eu": (rec_eu := [] if child else recommend_eu(v, e, nodes_bad)),
             "rec_acr": (rec_acr := [] if child else pet_acr(report, v, recommend_acr(v, a, sel.get(f.get("n"))))),
             "fna_differs": fna_differs(rec_eu, rec_acr),
-            "growth": growth(v.get("prev_size_mm"), v.get("size_mm"), _rules4(v), _rules6(v)),
+            "growth": growth(v.get("prev_size_mm"), v.get("size_mm"), _rules4(v), _rules7(v)),
             "taller": taller_suggestion(v.get("size_mm")),
             "longer": longer_suggestion(v.get("size_mm"))}
         if e and (eu_max is None or e > eu_max):
@@ -1101,7 +1118,7 @@ PRIOR_BENIGN_GROWTH = ("Betezda II i značajan rast čvora tokom praćenja: pono
 
 
 def _prior_cytology(report: dict, out: dict) -> None:
-    """rules 6 (T3): an earlier Betezda result entered by hand („Ranija citologija, Betezda”) decides the lines of that
+    """rules 7 (T3): an earlier Betezda result entered by hand („Ranija citologija, Betezda”) decides the lines of that
     nodule in both systems; the size lines give way (notes stay). ETA23 Table 1 manages by EU-TIRADS AND Betezda
     together ("Bethesda II … EU-TIRADS 3 (>20 mm) and 4 (>15 mm): re-evaluate the nodule in 3-5 years"; IV "offer
     surgery"; V-VI "recommend surgery"); ETA23 Fig. 2B "Repeat FNA if significant growth or new worrisome features";
@@ -1114,7 +1131,7 @@ def _prior_cytology(report: dict, out: dict) -> None:
     for f in report.get("nodules") or []:
         v, ev = f.get("values") or {}, out.get(f.get("n"))
         cat = v.get("prior_bethesda")
-        if not ev or not _rules6(v) or cat not in ROMAN:
+        if not ev or not _rules7(v) or cat not in ROMAN:
             continue
         if any(k == SURGERY for key in ("rec_eu", "rec_acr") for k, _t in ev.get(key) or []):
             continue
@@ -1206,12 +1223,32 @@ PET_LINE = ("PET-pozitivan čvor veći od 10 mm: kod pacijenta s očekivanim nor
             "obzira na kategoriju (ACR; ATA 2015).")
 
 
+def pet_avid(values: dict | None) -> bool:
+    return "yes" in as_list((values or {}).get("pet"))
+
+
+PET_MISSING = ("Indikacija PET-CT: kod čvora koji odgovara nakupljanju FDG označite „Nakupljanje FDG na PET-CT” "
+               "(PET preporuka važi samo za taj čvor)")
+
+
+def pet_unassigned(report: dict) -> bool:
+    """Rules 6: the indication is „PET-CT”, there are nodules, and none is ticked as FDG-avid (also an old unsigned
+    report written when the PET line went to every nodule): the doctor must say which nodule it is."""
+    nodules = report.get("nodules") or []
+    return (report_rules6(report) and (report.get("answers") or {}).get("indication") == "pet" and bool(nodules)
+            and not any(pet_avid(f.get("values")) for f in nodules))
+
+
 def pet_acr(report: dict, values: dict, recs: list[tuple[str, str]]) -> list[tuple[str, str]]:
     """v0.125.0 (RD6), ACR TI-RADS FAQ: "a biopsy should be performed for nodules >1cm regardless of the ACR TI-RADS
     risk category" for a PET-positive nodule – indication „Fokalno nakupljanje na PET-CT”. The line replaces the ACR
     follow-up / no-FNA lines (notes stay); an ACR FNA line already there stays as it is."""
     size = max_mm((values or {}).get("size_mm"))
-    if (report.get("answers") or {}).get("indication") != "pet" or size is None or size <= 10:
+    if _rules6(values):
+        # rules 6: only the nodule ticked as FDG-avid; the others keep the ordinary ACR TI-RADS line
+        if not pet_avid(values) or size is None or size <= 10:
+            return recs
+    elif (report.get("answers") or {}).get("indication") != "pet" or size is None or size <= 10:
         return recs
     if any(k == FNA for k, _t in recs):
         return recs
@@ -1338,14 +1375,14 @@ def target_nodule(report: dict) -> dict | None:
     both), ties broken by the largest diameter; None without a categorised nodule."""
     key_cat = eu_final if uses(report, "eu") else acr_final
     best, best_key = None, None
-    skip_hot = report_rules6(report)
+    skip_hot = report_rules7(report)
     for f in report.get("nodules") or []:
         cat = key_cat(f)
         if cat is None:
             continue
         v = f.get("values") or {}
         if skip_hot and v.get("scintigraphy") == "hot" and not (eu_final(f) == 5 or ete_of(v)):
-            # rules 6 (T1), ETA23: "Unless highly suspicious for malignancy, hyperfunctioning thyroid nodules should not
+            # rules 7 (T1), ETA23: "Unless highly suspicious for malignancy, hyperfunctioning thyroid nodules should not
             # be biopsied" – the next most suspicious nodule is named instead (or only the lymph node)
             continue
         k = (cat, max_mm((f.get("values") or {}).get("size_mm")) or 0)
@@ -1431,6 +1468,8 @@ def missing(report: dict) -> list[tuple[str, str]]:
         out.append(("indication", "Indikacija"))
     if not _filled(a.get("cmp")):
         out.append(("cmp", "Poređenje s prethodnim pregledom"))
+    if pet_unassigned(report):
+        out.append(("n1.pet", PET_MISSING))
     nodules = report.get("nodules") or []
     if not nodules and not report.get("no_nodules"):
         out.append(("nodules", "Čvorovi: dodajte čvor ili označite „Bez čvorova”"))

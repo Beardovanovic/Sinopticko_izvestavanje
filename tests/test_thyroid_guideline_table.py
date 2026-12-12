@@ -239,9 +239,11 @@ def test_t3_child_gets_no_adult_line():
 
 # ------------------------------------------------------------------ PET (ACR FAQ-111; ATA15 Rec 5A) – size > 10 mm
 @pytest.mark.parametrize("size, pet", [(10, False), (11, True)])
-def test_p1_pet_line_above_10_mm(size, pet):
-    ev = T.evaluate(_exam(_f(1, TR3, size), indication="pet"))[1]
-    assert any(t == T.PET_LINE for _k, t in ev["rec_acr"]) is pet
+def test_p1_pet_line_above_10_mm_only_on_the_ticked_nodule(size, pet):
+    """v0.146.0: only the nodule ticked „Nakupljanje FDG na PET-CT”; 10 mm exactly = card Q3 to Bojan."""
+    ev = T.evaluate(_exam(_f(1, TR3, size, pet=["yes"]), _f(2, TR3, size), indication="pet"))
+    assert any(t == T.PET_LINE for _k, t in ev[1]["rec_acr"]) is pet
+    assert not any(t == T.PET_LINE for _k, t in ev[2]["rec_acr"])
 
 
 # ------------------------------------------------------------------ missing fields and children
@@ -266,19 +268,19 @@ def store(tmp_path):
     d.conn.close()
 
 
-def test_s1_report_signed_under_rules_5_keeps_its_calculation(store):
+def test_s1_report_signed_under_rules_6_keeps_its_calculation(store):
     r = _exam(_f(1, EU5, 15, prior_bethesda="vi"))
     r["nodes_clear"] = True
     for f in r["nodules"]:
         f["rec"] = T.default_rec(r, f["n"]) or ["Kontrola."]
     signed = store.finalize(r, DOC)
     data = json.loads(store.conn.execute("SELECT data FROM nm_reports WHERE id=?", (signed["id"],)).fetchone()[0])
-    assert data["rules"] == T.RULES == 6
-    data["rules"] = 5
+    assert data["rules"] == T.RULES == 7
+    data["rules"] = 6
     with store.conn:
         store.conn.execute("UPDATE nm_reports SET data=? WHERE id=?", (json.dumps(data), signed["id"]))
     old = store.get(signed["id"])
-    assert old["nodules"][0]["values"]["_rules"] == 5
+    assert old["nodules"][0]["values"]["_rules"] == 6
     assert "Indikovana punkcija" in T.evaluate(old)[1]["rec_eu"][0][1]
     r = _exam(_f(1, EU5, 15, prior_bethesda="vi"))
     r["nodes_clear"] = True
