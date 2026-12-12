@@ -43,7 +43,7 @@ def _colleague(first_ticked=True, second_ticked=False, **extra):
 
 
 def test_rules_version_is_6():
-    assert T.RULES == 6 and T.blank()["rules"] == 6
+    assert T.RULES >= 6 and T.blank()["rules"] == T.RULES              # 7 since the recheck by test cases
     assert T._rules6({}) and not T._rules6({"_rules": 5})
     assert T.report_rules6({"status": "draft", "rules": 5}) and not T.report_rules6({"status": "final", "rules": 5})
 
@@ -108,7 +108,7 @@ def test_a_report_signed_under_rules_5_keeps_the_exam_level_line(tmp_path):
     r = _colleague()
     signed = store.finalize(store.save(r, DOC), DOC)
     data = json.loads(d.conn.execute("SELECT data FROM nm_reports WHERE id=?", (signed["id"],)).fetchone()[0])
-    assert data["rules"] == 6 and data["nodules"][0]["values"]["pet"] == ["yes"]
+    assert data["rules"] == T.RULES >= 6 and data["nodules"][0]["values"]["pet"] == ["yes"]
     # as signed before v0.146.0: no tick, rules 5
     data["rules"] = 5
     for f in data["nodules"]:

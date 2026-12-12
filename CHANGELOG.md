@@ -8,6 +8,28 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.147.0 — Provera pravila po test slučajevima: štitasta žlezda, jetra, jajnik i dojka (2026-12-12)
+
+Sva pravila preporuka u Nuklearnoj medicini (EU-TIRADS, ACR TI-RADS), LI-RADS i biopsiji jetre, O-RADS i BI-RADS
+pretvorena su u test preglede (granične veličine, više čvorova/lezija, nedostajuća polja, potpisani izveštaji) prema
+smernicama pročitanim u celini (PDF-ovi u `smernice/`). Ispravljene greške programa; **potpisani izveštaji se ne
+menjaju**. Bez procenata rizika, bez promene šeme baze.
+
+- **Štitasta žlezda (pravila verzija 7).** Topao čvor koji nije visoko suspektan više nije „najsuspektniji čvor” za
+  punkciju uz suspektan limfni čvor (ETA 2023); čvor sa ranijom citologijom ne zauzima jedno od dva mesta za punkciju
+  ni četiri za praćenje po ACR TI-RADS; **ranija citologija (Betezda) upisana rukom određuje preporuku za taj čvor** u
+  oba sistema (npr. Betezda VI – operacija, Betezda II uz EU-TIRADS 3/4 – kontrola za 3–5 godina, Betezda II uz rast –
+  ponoviti punkciju), umesto preporuke po veličini; rast tačno na granici (20 % i 2 mm, 50 % zapremine) se računa.
+- **LI-RADS CT/MR i biopsija jetre.** Targetoidna masa je LR-M i kada ispunjava LR-5 kriterijume; dodati izbori
+  „LR-3 ili LR-M” i „LR-4 ili LR-M”; distinktivni nodus < 20 mm s pomoćnim obeležjem maligniteta je LR-3; ispiranje ili
+  kapsula isključuju LR-1/LR-2; difuzija, T2 i pošteda gvožđa samo na MR; prag rasta najmanje 5 mm; adekvatnost
+  iglene biopsije po **ukupnoj** dužini cilindara (RCPath G064), bez minimuma za ciljanu biopsiju lezije.
+- **O-RADS i BI-RADS.** Štampana procena BI-RADS bez procenta rizika; kategorija 6 uz drugi nalaz 4/5 se može
+  potpisati; dermoid ≤ 3 cm i endometriom dobijaju liniju praćenja za 24 meseca; muralni nodus „veći od 3 mm”;
+  ispravljene opcije leksikona BI-RADS v2025 (ultrazvuk bez mase, implant).
+- Novi trajni testovi: `test_thyroid_guideline_table.py`, `test_lirads_rules_audit.py`,
+  `test_rules_audit_ovary_breast.py`.
+
 ## v0.146.0 — Ispravke pravila: PET po čvoru (štitasta žlezda) i pozitivan AFP (LI-RADS UZ praćenje) (2026-12-11)
 
 - **Štitasta žlezda (Nuklearna medicina): PET-CT važi za jedan čvor.** Svaki čvor ima novo polje **„Nakupljanje FDG
