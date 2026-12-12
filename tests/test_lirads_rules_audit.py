@@ -225,6 +225,32 @@ def test_hbp_isointensity_not_used_when_the_hbp_is_poor():               # ch.13
     assert "o1.af_mal" not in keys(exam(ob(size_mm="15", aphe="nonrim", af_mal=["hbp"]), hbp_ok="no", **hba))
 
 
+def test_gadobenate_hbp_features_only_with_an_hbp_done():
+    # Bojan's card 12 Dec 2026 ("Allow at 1-3 hours"): ch.13 p.13-1, 13-7, Lexicon HBP terms "gadoxetate or
+    # gadobenate"; the transitional phase stays gadoxetate only (ch.13 p.13-5, 13-39).
+    gdb_hbp = dict(modality="mri_gdb", phases=["arterial", "pvp", "delayed", "hbp"], hbp_ok="yes")
+    gdb = dict(modality="mri_gdb", phases=["arterial", "pvp", "delayed"])
+    hypo = ob(size_mm="15", aphe="nonrim", af_mal=["hbp"])
+    r = exam(hypo, **gdb_hbp)
+    assert keys(r) == set() and cat(r) == "LR-4"                 # LR-3 + HBP hypointensity, one step up
+    assert "o1.af_mal" in keys(exam(hypo, **gdb))               # no HBP done: the feature cannot be used
+    assert "o1.af_mal" in keys(exam(hypo, modality="mri_eca", phases=gdb_hbp["phases"]))
+    assert "phases" in keys(exam(hypo, modality="mri_eca", phases=gdb_hbp["phases"]))
+    iso = ob(size_mm="15", aphe="nonrim", washout="nonperipheral", af_ben=["hbp"])
+    assert cat(exam(iso, **gdb_hbp)) == "LR-4"                  # LR-5 by table, HBP isointensity one step down
+    assert "o1.af_ben" in keys(exam(iso, **{**gdb_hbp, "hbp_ok": "no"}))
+    assert "hbp_ok" in keys(exam(hypo, modality="mri_gdb", phases=gdb_hbp["phases"]))
+    target = ob(size_mm="25", aphe="nonrim", washout="nonperipheral", targetoid=["hbp"])
+    assert cat(exam(target, **gdb_hbp)) == "LR-M"
+    tp = exam(ob(size_mm="15", aphe="nonrim", af_mal=["tp"]), **gdb_hbp)
+    assert "o1.af_mal" in keys(tp)                              # transitional phase: gadoxetate only
+    assert "phases" in keys(exam(hypo, modality="mri_gdb", phases=["arterial", "pvp", "transitional", "hbp"],
+                                 hbp_ok="yes"))
+    old = exam(ob(size_mm="25", aphe="nonrim", washout="nonperipheral"), modality="mri_eca")
+    assert cat(old) == "LR-5" and keys(old) == set()             # old reports with gadobenate as ECA still sign
+    assert LR.short_title(exam(hypo, **gdb_hbp)).startswith("MR jetre")
+
+
 # ================================================================ the whole exam: several observations
 def test_several_observations_each_with_its_own_category_and_advice():
     r = exam(ob(1, size_mm="25", aphe="nonrim", washout="nonperipheral"),

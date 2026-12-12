@@ -372,3 +372,26 @@ def test_tra_choices_fit_their_room(db, qapp):
         assert ch.cols == 1 or ch.cols * widest + (ch.cols - 1) * 14 <= room, row.field.key
     w.dirty = False
     w.close()
+
+
+def test_gadobenate_shows_hbp_boxes_only_with_an_hbp(db, qapp, quiet):
+    # Bojan's card 12 Dec 2026: HBP features with gadobenate when the HBP (1-3 h) was done; TP stays gadoxetate only
+    u = _users(db)
+    w = _win(db, u["rad"])
+    rows = w.form.rows
+    rows["age_years"].set_value("62")
+    rows["risk"].set_value(["cirrhosis"])
+    rows["modality"].set_value("mri_gdb")
+    rows["phases"].set_value(["arterial", "pvp", "delayed"])
+    card = w.form.add_obs()
+    card._row_changed()
+    hbp = card.rows["af_mal"].choices.buttons["hbp"]
+    tp = card.rows["af_mal"].choices.buttons["tp"]
+    assert hbp.isHidden() and tp.isHidden()
+    rows["phases"].set_value(["arterial", "pvp", "delayed", "hbp"])
+    card._row_changed()
+    assert not hbp.isHidden() and tp.isHidden()
+    assert not card.rows["af_ben"].choices.buttons["hbp"].isHidden()
+    assert not card.rows["targetoid"].choices.buttons["hbp"].isHidden()
+    assert not rows["hbp_ok"].isHidden()
+    w.close()

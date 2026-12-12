@@ -128,15 +128,29 @@ INDICATION = TField("indication", "Indikacija / klinički podatak", "text")
 MODALITY = TField("modality", "Metoda", "radio", _o(
     ("ct", "CT"),
     ("mri_eca", "MR – ekstracelularno kontrastno sredstvo"),
+    ("mri_gdb", "MR – gadobenat (MultiHance)"),
     ("mri_hba", "MR – hepatobilijarno kontrastno sredstvo (gadoksetat)")),
-    hint="Gadobenat se ovde računa kao ekstracelularno sredstvo.")
+    hint="Gadobenat: ispiranje se ocenjuje u portnoj venskoj i kasnoj fazi kao uz ekstracelularno sredstvo; "
+         "hepatobilijarna faza, ako je urađena, snima se 1–3 h posle davanja i tada važe i njene osobine.")
+# Bojan's card 12 Dec 2026 10:48 Belgrade ("Allow at 1-3 hours"): Manual ch.13 p.13-1, 13-7 and Lexicon (HBP, HBP
+# hypo/isointensity "gadoxetate or gadobenate"; "If obtained with gadobenate, the HBP is acquired 1-3 hours after
+# injection"). The transitional phase stays gadoxetate only (ch.13 p.13-5, 13-39: not routinely acquired with
+# gadobenate). Old reports with "mri_eca" for gadobenate keep their meaning.
+MRI_MODALITIES = ("mri_eca", "mri_gdb", "mri_hba")
+
+
+def hbp_features_allowed(answers: dict) -> bool:
+    """HBP features (HBP hypo/isointensity, HBP targetoid): gadoxetate, or gadobenate with an HBP done (1-3 h)."""
+    m = answers.get("modality")
+    return m == "mri_hba" or (m == "mri_gdb" and "hbp" in as_list(answers.get("phases")))
+
 PHASES = TField("phases", "Urađene faze i sekvence", "check", _o(
     ("pre", "Nativna (pre kontrasta)"),
     ("arterial", "Arterijska (poželjno kasna arterijska)"),
     ("pvp", "Portna venska"),
     ("delayed", "Kasna (odložena)"),
     ("transitional", "Prelazna (hepatobilijarno sredstvo)"),
-    ("hbp", "Hepatobilijarna (hepatobilijarno sredstvo)"),
+    ("hbp", "Hepatobilijarna (gadoksetat; gadobenat posle 1–3 h)"),
     ("t2", "T2"),
     ("dwi", "Difuzija (DWI)"),
     ("ipop", "T1 u fazi i van faze")),
@@ -761,10 +775,12 @@ def missing(report: dict) -> list[tuple[str, str]]:
     phases = as_list(a.get("phases"))
     if not phases:
         out.append(("phases", "Urađene faze"))
-    if a.get("modality") == "mri_hba" and "hbp" in phases and not _filled(a.get("hbp_ok")):
+    if a.get("modality") in ("mri_hba", "mri_gdb") and "hbp" in phases and not _filled(a.get("hbp_ok")):
         out.append(("hbp_ok", "Hepatobilijarna faza: adekvatna ili ne"))
-    if a.get("modality") != "mri_hba" and any(p in phases for p in ("transitional", "hbp")):
-        out.append(("phases", "Prelazna i hepatobilijarna faza postoje samo uz hepatobilijarno sredstvo"))
+    if a.get("modality") != "mri_hba" and "transitional" in phases:
+        out.append(("phases", "Prelazna faza postoji samo uz gadoksetat"))
+    if a.get("modality") not in ("mri_hba", "mri_gdb") and "hbp" in phases:
+        out.append(("phases", "Hepatobilijarna faza postoji samo uz gadoksetat ili gadobenat"))
     if not _filled(a.get("adequacy")):
         out.append(("adequacy", "Kvalitet pregleda"))
     elif a.get("adequacy") in ("limited", "inadequate") and not _filled((report.get("comments") or {}).get("adequacy")):
@@ -812,12 +828,17 @@ def missing(report: dict) -> list[tuple[str, str]]:
             out.append((f"o{n}.washout", f"Opservacija {n}: uz gadoksetat ispiranje se ocenjuje samo u portnoj "
                                          "venskoj fazi, a ona nije označena kao urađena"))
         if a.get("modality") != "mri_hba":
-            bad = [x for x in as_list(v.get("af_mal")) if x in ("tp", "hbp")] + \
-                  [x for x in as_list(v.get("af_ben")) if x == "hbp"] + \
-                  [x for x in as_list(v.get("targetoid")) if x == "hbp"]
-            if bad:
-                out.append((f"o{n}.af_mal", f"Opservacija {n}: osobine prelazne i hepatobilijarne faze postoje samo "
-                                            "uz hepatobilijarno sredstvo"))
+            if "tp" in as_list(v.get("af_mal")):
+                out.append((f"o{n}.af_mal", f"Opservacija {n}: hipointenzitet u prelaznoj fazi postoji samo uz "
+                                            "gadoksetat"))
+            if not hbp_features_allowed(a):
+                bad = [x for x in as_list(v.get("af_mal")) if x == "hbp"] + \
+                      [x for x in as_list(v.get("af_ben")) if x == "hbp"] + \
+                      [x for x in as_list(v.get("targetoid")) if x == "hbp"]
+                if bad:
+                    out.append((f"o{n}.af_mal", f"Opservacija {n}: osobine hepatobilijarne faze postoje samo uz "
+                                                "gadoksetat ili uz gadobenat kad je urađena hepatobilijarna faza "
+                                                "(1–3 h)"))
         if a.get("modality") == "ct":
             # Manual ch.16 p.16-234, 16-278, 16-283, 16-289, 16-362 ("Applicable modalities"): MRI only
             bad = [x for x in as_list(v.get("af_mal")) if x in MRI_ONLY["af_mal"]] + \
@@ -1038,7 +1059,7 @@ def short_title(r: dict, names: dict | None = None) -> str:
         return tra_short_title(r, names)
     names = names or {}
     who = r.get("finalized_by") or r.get("doctor") or ""
-    m = {"ct": "CT", "mri_eca": "MR", "mri_hba": "MR"}.get((r.get("answers") or {}).get("modality"), "CT/MR")
+    m = {"ct": "CT", "mri_eca": "MR", "mri_gdb": "MR", "mri_hba": "MR"}.get((r.get("answers") or {}).get("modality"), "CT/MR")
     cat = r.get("lr_max")
     return (f"{m} jetre {date_label(r.get('exam_date'))} · {names.get(who, who)}"
             + (f" · LI-RADS {cat}" if cat else " · LI-RADS"))
@@ -1594,7 +1615,7 @@ def tra_evaluate_obs(report: dict, obs: dict, na: str | None = ...) -> dict:
         out["why"].append("prebojavanje ne može da se proceni")
         return out
     mass = v.get("masslike") or ""
-    mri = (report.get("answers") or {}).get("modality") in ("mri_eca", "mri_hba")
+    mri = (report.get("answers") or {}).get("modality") in MRI_MODALITIES
     af = bool(v.get("af_dwi") or v.get("af_t2")) and v.get("apply_af", True) is not False and mri
     if (v.get("af_dwi") or v.get("af_t2")) and not mri:
         out["notes"].append("Pomoćne osobine postoje samo na MR; na CT se ne računaju.")
@@ -1858,7 +1879,7 @@ def tra_report_text(report: dict, names: dict | None = None) -> str:
 def tra_short_title(r: dict, names: dict | None = None) -> str:
     names = names or {}
     who = r.get("finalized_by") or r.get("doctor") or ""
-    m = {"ct": "CT", "mri_eca": "MR", "mri_hba": "MR"}.get((r.get("answers") or {}).get("modality"), "CT/MR")
+    m = {"ct": "CT", "mri_eca": "MR", "mri_gdb": "MR", "mri_hba": "MR"}.get((r.get("answers") or {}).get("modality"), "CT/MR")
     cat = r.get("lr_max")
     return (f"{m} jetre posle lečenja {date_label(r.get('exam_date'))} · {names.get(who, who)}"
             + (f" · {cat}" if cat else " · LI-RADS TR"))
