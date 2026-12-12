@@ -4,8 +4,9 @@
   origin of a metastasis, the benign lesion) and, for the non-tumour liver, activity and fibrosis written with the
   name of the scoring system and the steatosis grade. This line goes back to the LI-RADS window as the short result
   on the observation (lirads_orders.result_line), so it carries no interpretation.
-- liver_bx_adequacy: adequate / limited / inadequate from the longest core (RCPath G064, 2020: at least 20 mm,
-  10–19 mm, under 10 mm) – a help only, the pathologist decides.
+- liver_bx_adequacy: adequate / limited / inadequate from the total core length (RCPath G064, 2020, p.8: above
+  20 mm, 10–20 mm, under 10 mm); none for a targeted biopsy that holds the lesion (G064 p.13) – a help only, the
+  pathologist decides.
 - liver_bx_nas: NAS = steatosis + lobular inflammation + ballooning (0–8), only with NASH CRN.
 No MKB-10 code and no risk figure – the template has neither.
 """
@@ -194,19 +195,28 @@ def suggest_dx(answers: dict, protocol):
 
 
 def suggest_adequacy(answers: dict, protocol=None):
-    """RCPath G064 (2020): the longest core at least 20 mm adequate, 10–19 mm limited, under 10 mm inadequate."""
+    """RCPath G064 (2020) p.8: the TOTAL core length above 20 mm good (adequate), 10–20 mm compromised (limited),
+    under 10 mm inadequate. Without the total, only a longest core above 20 mm says enough (the total is at least
+    that). A targeted biopsy that holds the lesion gets no size-based suggestion: G064 p.13 §9.1, there is no minimum
+    size for a focal lesion biopsy (rules audit 11 Dec 2026)."""
+    if answers.get("bx_type") == "targeted" and answers.get("lesion_present") == "yes" \
+            and answers.get("finding") in ("malignant", "benign"):
+        return None
+    total = _num(answers, "length_total")
     longest = _num(answers, "length_max")
-    if longest is None:
+    if total is None and (longest is None or longest <= 20):
         return None
     tracts = _num(answers, "portal_tracts")
     note = ""
     if tracts is not None and tracts < 11 and answers.get("bx_type") in ("nontargeted", "both"):
         note = f"; {int(tracts)} portnih prostora – fibroza i aktivnost mogu biti potcenjene"
-    if longest >= 20:
-        return "adequate", f"najduži cilindar {longest:g} mm (≥ 20 mm){note}"
-    if longest >= 10:
-        return "limited", f"najduži cilindar {longest:g} mm (10–19 mm){note}"
-    return "inadequate", f"najduži cilindar {longest:g} mm (< 10 mm){note}"
+    if total is None:
+        return "adequate", f"najduži cilindar {longest:g} mm, pa je ukupna dužina iznad 20 mm{note}"
+    if total > 20:
+        return "adequate", f"ukupna dužina cilindara {total:g} mm (> 20 mm){note}"
+    if total >= 10:
+        return "limited", f"ukupna dužina cilindara {total:g} mm (10–20 mm){note}"
+    return "inadequate", f"ukupna dužina cilindara {total:g} mm (< 10 mm){note}"
 
 
 def suggest_nas(answers: dict, protocol=None):
