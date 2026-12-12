@@ -1112,11 +1112,21 @@ US_SPLEEN = TField("spleen_mm", "Slezina – dužina (mm)", "mm")
 US_ASCITES = TField("ascites", "Ascites", "radio", _o(
     ("none", "Nema"), ("small", "Mala količina"), ("moderate", "Umerena količina"), ("large", "Velika količina")))
 US_OTHER = TField("other_findings", "Ostali nalaz", "text")
+# v0.146.0 (a colleague's report via Bojan, 11 Dec 2026; finding /mnt/project-files/rads/provera-pet-afp.md): the v2024
+# Core sends a positive AFP without US-3 to diagnostic MRI or CT (p.1-2, 4) and leaves the judgement whether AFP is
+# positive to the referrer (p.13; template p.30 "Referrer should review AFP values, determine if AFP is positive, and
+# alter management recommendations accordingly"). Bojan's rule "AFP only, no interpretation" stays: the program never
+# judges the number; the doctor ticks the referrer's judgement, and only that tick changes the advice.
+US_AFP_POS = TField("afp_pos", "AFP po proceni lekara koji je uputio pacijenta", "radio", _o(
+    ("pos", "Pozitivan"), ("neg", "Negativan"), ("unknown", "Nije procenjen")),
+    hint="Pozitivan AFP po LI-RADS US v2024 (usklađeno sa AASLD): ≥ 20 ng/mL, udvostručenje ili porast na dva "
+         "uzastopna merenja. Procenu daje lekar koji je uputio pacijenta; program vrednost ne tumači. Pozitivan AFP "
+         "ne menja kategoriju, ali bez nalaza US-3 preporuka postaje dijagnostički višefazni MR ili CT.")
 US_EXAM_FIELDS = (AGE, RISK, INDICATION, US_SETTING, US_NOT_REC, COMPARISON)
 US_VIS_FIELDS = (US_VIS, US_VIS_REASON, US_VISC_RISK, US_PREV_VISC)
 US_FINDING_FIELDS = (US_MORPH, US_DISTORTION, US_DISTORTION_SEG, US_THROMBUS, US_THROMBUS_FLOW, US_PORTAL, US_CBD,
                      US_GALLBLADDER, US_SPLEEN, US_ASCITES, US_OTHER)
-US_ALL_EXAM = US_EXAM_FIELDS + US_VIS_FIELDS + US_FINDING_FIELDS
+US_ALL_EXAM = US_EXAM_FIELDS + (US_AFP_POS,) + US_VIS_FIELDS + US_FINDING_FIELDS
 US_EXAM_BY_KEY = {f.key: f for f in US_ALL_EXAM + (CONCLUSION,)}
 
 US_SIZE = TField("size_mm", "Najveći promer (mm)", "mm",
@@ -1156,6 +1166,10 @@ US_ADVICE_VISC = ("Pregled je bio znatno ograničen (VIS-C). Ponoviti ultrazvuk 
                   "VIS-C, razmotriti drugi način praćenja (skraćeni MR ili višefazni CT ili MR).")
 US_ADVICE_VISC_ALT = ("Pregled je bio znatno ograničen (VIS-C), a verovatno će i sledeći biti ograničen. Razmotriti "
                       "drugi način praćenja (skraćeni MR ili višefazni CT ili MR).")
+US_ADVICE_AFP = ("AFP je pozitivan po proceni lekara koji je uputio pacijenta, a ultrazvukom nije nađena promena "
+                 "kategorije US-3. Predlaže se dijagnostički višefazni MR ili CT jetre sa kontrastnim sredstvom.")
+US_AFP_NOTE = ("Vrednost AFP tumači lekar koji je uputio pacijenta: ako je AFP pozitivan, umesto navedenog predlaže se "
+               "dijagnostički višefazni MR ili CT jetre.")
 US_ADVICE_NOT_REC = ("Po LI-RADS praćenje ultrazvukom se kod ovog pacijenta ne preporučuje; o daljem praćenju odlučuje "
                      "ordinirajući lekar.")
 
@@ -1198,10 +1212,15 @@ def us_advice(report: dict, cat: str | None) -> str:
     a = report.get("answers") or {}
     if cat == "US-3":
         text = US_ADVICE["US-3"]
+    elif a.get("afp_pos") == "pos":
+        # v0.146.0: every exam that is not US-3 (US-1, US-2, also VIS-C) – Core p.1-2; no CEUS without a target
+        text = US_ADVICE_AFP
     elif a.get("vis") == "C":
         text = US_ADVICE_VISC_ALT if (as_list(a.get("visc_risk")) or a.get("prev_visc")) else US_ADVICE_VISC
     else:
         text = US_ADVICE.get(cat, "")
+    if cat != "US-3" and a.get("afp_pos") not in ("pos", "neg") and afp_line(report):
+        text += " " + US_AFP_NOTE                    # AFP entered, the referrer's judgement not ticked (Core p.30)
     if as_list(a.get("not_rec")):
         text += " " + US_ADVICE_NOT_REC
     return text
@@ -1338,6 +1357,9 @@ def us_report_text(report: dict, names: dict | None = None) -> str:
         lines.append(f"Poređenje: {a['comparison'].strip().rstrip('.')}.")
     if afp_line(report):
         lines.append(afp_line(report))
+    if a.get("afp_pos") in ("pos", "neg"):
+        lines.append(_with_comment("AFP po proceni lekara koji je uputio pacijenta: "
+                                   + _lc(label_of(US_AFP_POS, a["afp_pos"])), c.get("afp_pos")) + ".")
     if _filled(a.get("vis")):
         t = "Prikazivost: " + label_of(US_VIS, a["vis"]).split(":")[0]
         reasons = [x for x in as_list(a.get("vis_reason")) if x != "other"]

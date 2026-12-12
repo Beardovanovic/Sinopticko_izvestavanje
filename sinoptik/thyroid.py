@@ -190,6 +190,10 @@ NODULE_OTHER = (
            "čvorova (EU-TIRADS)."),
     TField("scintigraphy", "Scintigrafija", "radio", _o(("hot", "Topao (vruć) čvor"), ("cold", "Hladan čvor"),
                                                         ("indeterminate", "Neodređeno"), ("not_done", "Nije rađena"))),
+    # v0.146.0 (a colleague's report via Bojan, 11 Dec 2026; ACR TI-RADS FAQ-111): PET avidity belongs to one nodule
+    TField("pet", "Nakupljanje FDG na PET-CT", "check", _o(("yes", "Da – ovaj čvor odgovara PET nalazu")),
+           "ACR TI-RADS: čvor veći od 10 mm koji nakuplja FDG punktira se bez obzira na kategoriju (kod očekivanog "
+           "normalnog trajanja života). Označite samo čvor(ove) koji odgovaraju nakupljanju na PET-CT."),
     TField("trachea", "Naleže na traheju ili traheoezofagealni žleb", "radio", _o(("no", "Ne"), ("yes", "Da"))),
     TField("measurable", "Može se ponovljivo meriti na kontrolama", "radio", _o(("yes", "Da"), ("no", "Ne")),
            "ACR TI-RADS: navesti kod čvora TR5 od 5–9 mm."),
@@ -339,7 +343,11 @@ def group(cat: int | None) -> str:
 # v0.127.0 (the third reading, tirads-treca-provera.md N1-N5, coordinator 9 Dec 2026): rules 5 – an earlier Betezda IV-VI
 # result entered by hand and growth of 3 mm or more give the surgery line (N3), and in pregnancy the FNA lines add that
 # the timing is agreed with the patient (N1). A report signed under rules 4 is marked "_rules": 4.
-RULES = 5
+# v0.146.0 (a colleague's report, 11 Dec 2026, ACR TI-RADS FAQ-111 "How do you handle PET positive thyroid
+# nodules?"): rules 6 – the PET line goes only to a nodule ticked „Nakupljanje FDG na PET-CT” (field pet), no longer to
+# every nodule over 10 mm of an examination with the indication „PET-CT”; with that indication at least one nodule must
+# be ticked before signing. A report signed under rules 5 is marked "_rules": 5 and keeps the exam-level PET line.
+RULES = 6
 
 
 def _rules(v: dict | None) -> int:
@@ -360,6 +368,15 @@ def _rules4(v: dict | None) -> bool:
 
 def _rules5(v: dict | None) -> bool:
     return _rules(v) >= 5
+
+
+def _rules6(v: dict | None) -> bool:
+    return _rules(v) >= 6
+
+
+def report_rules6(report: dict) -> bool:
+    r = report or {}
+    return r.get("status") != "final" or int(r.get("rules") or 1) >= 6
 
 
 def report_rules5(report: dict) -> bool:
@@ -1138,12 +1155,32 @@ PET_LINE = ("PET-pozitivan čvor veći od 10 mm: kod pacijenta s očekivanim nor
             "obzira na kategoriju (ACR; ATA 2015).")
 
 
+def pet_avid(values: dict | None) -> bool:
+    return "yes" in as_list((values or {}).get("pet"))
+
+
+PET_MISSING = ("Indikacija PET-CT: kod čvora koji odgovara nakupljanju FDG označite „Nakupljanje FDG na PET-CT” "
+               "(PET preporuka važi samo za taj čvor)")
+
+
+def pet_unassigned(report: dict) -> bool:
+    """Rules 6: the indication is „PET-CT”, there are nodules, and none is ticked as FDG-avid (also an old unsigned
+    report written when the PET line went to every nodule): the doctor must say which nodule it is."""
+    nodules = report.get("nodules") or []
+    return (report_rules6(report) and (report.get("answers") or {}).get("indication") == "pet" and bool(nodules)
+            and not any(pet_avid(f.get("values")) for f in nodules))
+
+
 def pet_acr(report: dict, values: dict, recs: list[tuple[str, str]]) -> list[tuple[str, str]]:
     """v0.125.0 (RD6), ACR TI-RADS FAQ: "a biopsy should be performed for nodules >1cm regardless of the ACR TI-RADS
     risk category" for a PET-positive nodule – indication „Fokalno nakupljanje na PET-CT”. The line replaces the ACR
     follow-up / no-FNA lines (notes stay); an ACR FNA line already there stays as it is."""
     size = max_mm((values or {}).get("size_mm"))
-    if (report.get("answers") or {}).get("indication") != "pet" or size is None or size <= 10:
+    if _rules6(values):
+        # rules 6: only the nodule ticked as FDG-avid; the others keep the ordinary ACR TI-RADS line
+        if not pet_avid(values) or size is None or size <= 10:
+            return recs
+    elif (report.get("answers") or {}).get("indication") != "pet" or size is None or size <= 10:
         return recs
     if any(k == FNA for k, _t in recs):
         return recs
@@ -1357,6 +1394,8 @@ def missing(report: dict) -> list[tuple[str, str]]:
         out.append(("indication", "Indikacija"))
     if not _filled(a.get("cmp")):
         out.append(("cmp", "Poređenje s prethodnim pregledom"))
+    if pet_unassigned(report):
+        out.append(("n1.pet", PET_MISSING))
     nodules = report.get("nodules") or []
     if not nodules and not report.get("no_nodules"):
         out.append(("nodules", "Čvorovi: dodajte čvor ili označite „Bez čvorova”"))
