@@ -8,6 +8,25 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.148.0 — Odgovori na pitanja iz provere pravila: štitasta žlezda, jetra, jajnik i dojka (2026-12-12)
+
+Bojanovi odgovori na kartice iz provere pravila (v0.147.0). **Potpisani izveštaji se ne menjaju.** Bez procenata
+rizika, bez promene šeme baze.
+
+- **Štitasta žlezda (pravila verzija 8).** Topao čvor i na strani ACR TI-RADS dobija „Scintigrafski topao čvor:
+  punkcija se ne radi” (osim kod visoko suspektnog izgleda) i ne zauzima mesto za punkciju ili praćenje (ATA 2015,
+  ETA 2023); PET-pozitivan čvor dobija preporuku za punkciju **od 10 mm** (ATA 2015 „≥ 1 cm”); uz suspektan limfni čvor
+  samo strana EU-TIRADS najsuspektnijeg čvora upućuje na preporuku za limfne čvorove, a ACR TI-RADS zadržava svoju
+  preporuku po veličini (ACR 2017).
+- **LI-RADS CT/MR.** Gadobenat (MultiHance) kao posebna metoda; osobine hepatobilijarne faze uz gadobenat kad je
+  urađena hepatobilijarna faza (1–3 h).
+- **O-RADS ultrazvuk.** O-RADS 0 za pojedinačnu leziju čija se obeležja ne mogu pouzdano opisati (ne za ceo pregled);
+  nerazjašnjen ascites ili peritonealni noduli podižu lezije O-RADS 3 i 4 na 5; novo polje po strani „Nije prikazan” /
+  „Odsutan” sa „O-RADS: ne primenjuje se”; tri dimenzije lezije i **„Preuzmi iz ranijeg nalaza…”** (lezije iz ranijeg
+  potpisanog nalaza, ranija veličina sačuvana).
+- **BI-RADS.** MR dojke nudi samo kategoriju 4 (bez 4A–4C; mamografija i ultrazvuk ih zadržavaju); upozorenje (ne
+  blokira potpis) kada označena preporuka ne odgovara kategoriji po ACR.
+
 ## v0.147.0 — Provera pravila po test slučajevima: štitasta žlezda, jetra, jajnik i dojka (2026-12-12)
 
 Sva pravila preporuka u Nuklearnoj medicini (EU-TIRADS, ACR TI-RADS), LI-RADS i biopsiji jetre, O-RADS i BI-RADS
