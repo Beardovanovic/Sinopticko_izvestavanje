@@ -180,10 +180,13 @@ def test_lymph_node_line_target_nodule_loses_its_follow_up_line():
     ev = T.evaluate(r)
     assert ev["node_rec"] and "(čvor 1, EU-TIRADS 3)" in ev["node_rec"][0]
     assert ev[1]["rec_eu"] == [(T.FNA, T.NODE_TARGET_EU)]
-    assert (T.FNA, T.NODE_TARGET_ACR) in ev[1]["rec_acr"]
-    assert not any("Kontrolni ultrazvuk" in t for t in _texts(ev[1]["rec_eu"] + ev[1]["rec_acr"]))
-    assert ev[1]["fna_differs"] is False
-    assert T.default_rec(r, 1) == ["EU-TIRADS: " + T.NODE_TARGET_EU, "ACR TI-RADS: " + T.NODE_TARGET_ACR]
+    # rules 8 (Bojan 12 Dec 2026, card Q4): the ACR side keeps its own size line; under rules 7 both pointed there
+    assert (T.FNA, T.NODE_TARGET_ACR) not in ev[1]["rec_acr"]
+    assert not any("Kontrolni ultrazvuk" in t for t in _texts(ev[1]["rec_eu"]))
+    assert T.default_rec(r, 1)[0] == "EU-TIRADS: " + T.NODE_TARGET_EU
+    old = dict(r, status="final", rules=7, nodules=[dict(r["nodules"][0], values=dict(r["nodules"][0]["values"],
+                                                                                        _rules=7))])
+    assert (T.FNA, T.NODE_TARGET_ACR) in T.evaluate(old)[1]["rec_acr"]
     # without the suspicious node, after the doctor removed the node line, or for a hot nodule: as before
     assert T.evaluate(dict(r, nodes=[]))[1]["rec_eu"] == [(T.FOLLOW, "Kontrolni ultrazvuk za 3–5 godina.")]
     assert T.evaluate(dict(r, node_rec_auto=False, node_rec=[]))[1]["rec_eu"][0][0] == T.FOLLOW
@@ -240,6 +243,8 @@ def test_pet_line_names_the_acr_condition():
     assert "normalnim trajanjem života" in T.PET_LINE and "(ACR; ATA 2015)" in T.PET_LINE
     r = _report(_nod(size_mm=["14", "8", "9"], pet=["yes"]), systems="both")     # v0.146.0: ticked per nodule
     r["answers"]["indication"] = "pet"
+    assert T.evaluate(r)[1]["rec_acr"] == [(T.FNA, T.PET_LINE_10)]                # rules 8: „od 10 mm ili veći”
+    r["nodules"][0]["values"]["_rules"] = 7
     assert T.evaluate(r)[1]["rec_acr"] == [(T.FNA, T.PET_LINE)]
     r["nodules"][0]["values"]["_rules"] = 3
     assert T.evaluate(r)[1]["rec_acr"] == [(T.FNA, T.PET_LINE_OLD)]

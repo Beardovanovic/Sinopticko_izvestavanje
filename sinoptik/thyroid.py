@@ -192,8 +192,8 @@ NODULE_OTHER = (
                                                         ("indeterminate", "Neodređeno"), ("not_done", "Nije rađena"))),
     # v0.146.0 (a colleague's report via Bojan, 11 Dec 2026; ACR TI-RADS FAQ-111): PET avidity belongs to one nodule
     TField("pet", "Nakupljanje FDG na PET-CT", "check", _o(("yes", "Da – ovaj čvor odgovara PET nalazu")),
-           "ACR TI-RADS: čvor veći od 10 mm koji nakuplja FDG punktira se bez obzira na kategoriju (kod očekivanog "
-           "normalnog trajanja života). Označite samo čvor(ove) koji odgovaraju nakupljanju na PET-CT."),
+           "ATA 2015 i ACR TI-RADS: čvor od 10 mm ili veći koji nakuplja FDG punktira se bez obzira na kategoriju (kod "
+           "očekivanog normalnog trajanja života). Označite samo čvor(ove) koji odgovaraju nakupljanju na PET-CT."),
     TField("trachea", "Naleže na traheju ili traheoezofagealni žleb", "radio", _o(("no", "Ne"), ("yes", "Da"))),
     TField("measurable", "Može se ponovljivo meriti na kontrolama", "radio", _o(("yes", "Da"), ("no", "Ne")),
            "ACR TI-RADS: navesti kod čvora TR5 od 5–9 mm."),
@@ -353,7 +353,13 @@ def group(cat: int | None) -> str:
 # result entered by hand decides the line of that nodule instead of the size lines (T3), and growth exactly at the
 # 20 % / 2 mm / 50 % limits counts as growth (T4, rounding of decimals). A report signed under rules 6 is marked
 # "_rules": 6.
-RULES = 7
+# Bojan's answers on the cards of that recheck (12 Dec 2026): rules 8 – a hot nodule gets the „no FNA” line also on the
+# ACR TI-RADS side unless it looks highly suspicious (Q2: ATA 2015 Rec 2, ETA 2023); the PET line from 10 mm (Q3: ATA 2015
+# Rec 5A "≥1 cm", stricter than ACR FAQ-111 ">1cm"); with a suspicious lymph node only the EU-TIRADS side of the most
+# suspicious nodule points to the lymph node line, the ACR side keeps its own size line (Q4: ACR17 "FNA of suspicious
+# nodes, in addition to up to two nodules that warrant biopsy on the basis of the ACR TI-RADS"). A report signed under
+# rules 7 is marked "_rules": 7.
+RULES = 8
 
 
 def _rules(v: dict | None) -> int:
@@ -387,6 +393,15 @@ def report_rules6(report: dict) -> bool:
 
 def _rules7(v: dict | None) -> bool:
     return _rules(v) >= 7
+
+
+def _rules8(v: dict | None) -> bool:
+    return _rules(v) >= 8
+
+
+def report_rules8(report: dict) -> bool:
+    r = report or {}
+    return r.get("status") != "final" or int(r.get("rules") or 1) >= 8
 
 
 def report_rules7(report: dict) -> bool:
@@ -791,7 +806,7 @@ def recommend_eu(values: dict, cat: int | None, nodes_suspicious: bool = False) 
             # not be biopsied"
             out.append((FNA, HOT_SUSPICIOUS))
         else:
-            out.append((NONE, "Scintigrafski topao čvor: punkcija se ne radi."))
+            out.append((NONE, HOT_NONE))
     elif cat == 2:
         out.append((NONE, "Punkcija nije indikovana (osim terapijske, kod kompresivnih tegoba)."))
         if size is not None:
@@ -831,6 +846,22 @@ def recommend_eu(values: dict, cat: int | None, nodes_suspicious: bool = False) 
         # the „no FNA / no follow-up” lines give way, a follow-up line stays as the alternative
         out = [x for x in out if x[0] != NONE] + [(FNA, GROWTH_CONSIDER)]
     return out
+
+
+HOT_NONE = "Scintigrafski topao čvor: punkcija se ne radi."
+
+
+def hot_acr(values: dict, eu_cat: int | None, recs: list[tuple[str, str]]) -> list[tuple[str, str]]:
+    """rules 8 (Bojan 12 Dec 2026, card Q2): ACR TI-RADS does not mention scintigraphy; for a hot nodule its size lines
+    give way to the same line as EU-TIRADS (ATA15 Rec 2: "if one is found that corresponds to the nodule in question,
+    no cytologic evaluation is necessary"; ETA23: "Unless highly suspicious for malignancy, hyperfunctioning thyroid
+    nodules should not be biopsied"). Highly suspicious = EU-TIRADS 5 or extrathyroidal extension, as on the EU side.
+    Notes stay."""
+    v = values or {}
+    if not recs or v.get("scintigraphy") != "hot" or not _rules8(v):
+        return recs
+    line = (FNA, HOT_SUSPICIOUS) if (eu_cat == 5 or ete_of(v)) else (NONE, HOT_NONE)
+    return [x for x in recs if x[0] == NOTE] + [line]
 
 
 HOT_SUSPICIOUS = "Scintigrafski topao čvor visoko suspektnog izgleda: razmotriti punkciju (ETA 2023)."
@@ -910,6 +941,8 @@ def acr_selection(report: dict) -> dict:
             # rules 7 (T2), ACR TI-RADS FAQ: a biopsied nodule's management is "guided by the biopsy results"; it does
             # not take one of the two FNA or four follow-up places from the nodules not punctured so far
             continue
+        if _rules8(v) and v.get("scintigraphy") == "hot" and not (eu_final(f) == 5 or ete_of(v)):
+            continue                     # rules 8 (Q2): a hot nodule is not punctured or followed by size
         total, _p, _g = acr_points(v)
         level = acr_final(f)
         need = acr_need(level, max_mm(v.get("size_mm")))
@@ -1068,7 +1101,8 @@ def evaluate(report: dict) -> dict:
             "eu_calc": ec, "eu_why": why, "eu": e, "acr_total": total, "acr_parts": parts, "acr_calc": ac, "acr": a,
             # a child: the adult size-threshold lines are not offered (the doctor ticks the PAED_LINES)
             "rec_eu": (rec_eu := [] if child else recommend_eu(v, e, nodes_bad)),
-            "rec_acr": (rec_acr := [] if child else pet_acr(report, v, recommend_acr(v, a, sel.get(f.get("n"))))),
+            "rec_acr": (rec_acr := [] if child else hot_acr(v, e, pet_acr(report, v,
+                                                                          recommend_acr(v, a, sel.get(f.get("n")))))),
             "fna_differs": fna_differs(rec_eu, rec_acr),
             "growth": growth(v.get("prev_size_mm"), v.get("size_mm"), _rules4(v), _rules7(v)),
             "taller": taller_suggestion(v.get("size_mm")),
@@ -1209,7 +1243,10 @@ def _node_target(report: dict, out: dict) -> None:
     ev = out.get(f.get("n"))
     if not ev:
         return
-    for key, line in (("rec_eu", NODE_TARGET_EU), ("rec_acr", NODE_TARGET_ACR)):
+    pairs = [("rec_eu", NODE_TARGET_EU)]
+    if not report_rules8(report):
+        pairs.append(("rec_acr", NODE_TARGET_ACR))     # rules 8 (Q4): the ACR side keeps its own size line
+    for key, line in pairs:
         recs = ev.get(key) or []
         if recs and not any(k == FNA for k, _t in recs) and any(k in (FOLLOW, NONE) for k, _t in recs):
             ev[key] = [x for x in recs if x[0] not in (FOLLOW, NONE)] + [(FNA, line)]
@@ -1221,6 +1258,9 @@ PET_LINE_OLD = "PET-pozitivan čvor veći od 10 mm: punkcija bez obzira na kateg
 # regardless of the ACR TI-RADS risk category"; ATA15 Rec 5A "FNA is recommended for those nodules ≥1 cm"
 PET_LINE = ("PET-pozitivan čvor veći od 10 mm: kod pacijenta s očekivanim normalnim trajanjem života punkcija bez "
             "obzira na kategoriju (ACR; ATA 2015).")
+# rules 8 (Bojan 12 Dec 2026, card Q3: "Yes, from 10 mm (ATA)")
+PET_LINE_10 = ("PET-pozitivan čvor od 10 mm ili veći: kod pacijenta s očekivanim normalnim trajanjem života punkcija bez "
+               "obzira na kategoriju (ATA 2015; ACR).")
 
 
 def pet_avid(values: dict | None) -> bool:
@@ -1244,7 +1284,11 @@ def pet_acr(report: dict, values: dict, recs: list[tuple[str, str]]) -> list[tup
     risk category" for a PET-positive nodule – indication „Fokalno nakupljanje na PET-CT”. The line replaces the ACR
     follow-up / no-FNA lines (notes stay); an ACR FNA line already there stays as it is."""
     size = max_mm((values or {}).get("size_mm"))
-    if _rules6(values):
+    if _rules8(values):
+        # rules 8 (Q3): from 10 mm, ATA15 Rec 5A "FNA is recommended for those nodules ≥1 cm"
+        if not pet_avid(values) or size is None or size < 10:
+            return recs
+    elif _rules6(values):
         # rules 6: only the nodule ticked as FDG-avid; the others keep the ordinary ACR TI-RADS line
         if not pet_avid(values) or size is None or size <= 10:
             return recs
@@ -1252,7 +1296,8 @@ def pet_acr(report: dict, values: dict, recs: list[tuple[str, str]]) -> list[tup
         return recs
     if any(k == FNA for k, _t in recs):
         return recs
-    return [x for x in recs if x[0] == NOTE] + [(FNA, PET_LINE if _rules4(values) else PET_LINE_OLD)]
+    line = PET_LINE_10 if _rules8(values) else PET_LINE if _rules4(values) else PET_LINE_OLD
+    return [x for x in recs if x[0] == NOTE] + [(FNA, line)]
 
 
 # ---------------------------------------------------------------- ATA 2015 (on screen only, never printed, no score)
