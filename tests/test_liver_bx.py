@@ -74,15 +74,17 @@ def test_what_shows_when(p):
 
 def test_adequacy_and_nas_are_suggested(p):
     ad = C.SUGGESTERS["liver_bx_adequacy"]
-    assert ad({"length_max": "22"})[0] == "adequate"
-    assert ad({"length_max": "15"})[0] == "limited" and ad({"length_max": "8"})[0] == "inadequate"
-    why = ad({"length_max": "25", "portal_tracts": "7", "bx_type": "nontargeted"})[1]
+    # RCPath G064 p.8: the TOTAL core length (> 20 / 10-20 / < 10 mm); rules audit 11 Dec 2026
+    assert ad({"length_total": "22"})[0] == "adequate" and ad({"length_max": "22"})[0] == "adequate"
+    assert ad({"length_total": "15"})[0] == "limited" and ad({"length_total": "8"})[0] == "inadequate"
+    assert ad({"length_max": "15"}) is None                   # the total is unknown and may be longer
+    why = ad({"length_total": "25", "portal_tracts": "7", "bx_type": "nontargeted"})[1]
     assert "potcenjene" in why and ad({}) is None
     nas = C.SUGGESTERS["liver_bx_nas"]
     assert nas({"steatosis_grade": "s2", "lobular_inflammation": "1", "ballooning": "2"})[0] == "5"
     assert nas({"steatosis_grade": "s2"}) is None
     sug = p.suggestions({"bx_type": "nontargeted", "score_system": "nash_crn", "steatosis_grade": "s1",
-                         "lobular_inflammation": "2", "ballooning": "1", "length_max": "18"})
+                         "lobular_inflammation": "2", "ballooning": "1", "length_total": "18"})
     assert sug["nas"][0] == "4" and sug["adequacy"][0] == "limited"
 
 

@@ -186,7 +186,7 @@ TIV_VESSELS = TField("tiv_vessels", "Zahvaćene vene", "check", _o(
     ("lhv", "Leva hepatična vena"), ("ivc", "Donja šuplja vena"), ("other", "Druga (navesti u napomeni)")))
 TIV_CONTIG = TField("tiv_contig", "Tumor u veni se nastavlja na", "radio", _o(
     ("lr5", "masu koja ispunjava kriterijume LR-5"),
-    ("targetoid", "targetoidnu masu ili masu LR-M"),
+    ("targetoid", "targetoidnu masu"),
     ("other", "drugu masu ili nema vidljive mase")))
 BENIGN = TField("benign", "Benigna promena", "radio", _o(
     ("none", "Nije benigna promena"),
@@ -260,7 +260,7 @@ APPLY_AF = TField("apply_af", "Primeni pomoćne osobine na kategoriju", "bool",
                        "obe vrste, kategorija se ne menja.")
 UNSURE = TField("unsure", "Nesigurno između", "radio", _o(
     ("none", "—"), ("1-2", "LR-1 i LR-2"), ("2-3", "LR-2 i LR-3"), ("3-4", "LR-3 i LR-4"), ("4-5", "LR-4 i LR-5"),
-    ("5-M", "LR-5 i LR-M")),
+    ("3-M", "LR-3 i LR-M"), ("4-M", "LR-4 i LR-M"), ("5-M", "LR-5 i LR-M")),
     hint="Kad niste sigurni između dve kategorije, bira se ona koja izražava manju sigurnost.")
 ETIOLOGY = TField("etiology", "Verovatna etiologija (LR-M)", "text")
 NOTE = TField("note", "Napomena", "text")
@@ -268,6 +268,8 @@ OBS_FIELDS = (SEGMENTS, SERIES, SIZE, STATUS, NC, TIV, TIV_VESSELS, TIV_CONTIG, 
               CAPSULE, THRESHOLD, PSEUDO, PREV_SIZE, PREV_DATE, TARGETOID, NONTARGETOID, AF_MAL, AF_HCC, AF_BEN,
               APPLY_AF, UNSURE, ETIOLOGY, NOTE)
 OBS_BY_KEY = {f.key: f for f in OBS_FIELDS}
+# features seen only on MRI (Manual ch.16 "Applicable modalities"): not allowed on a CT examination
+MRI_ONLY = {"af_mal": ("dwi", "t2", "iron_sparing"), "af_ben": ("t2",), "targetoid": ("dwi",), "nontargetoid": ("dwi",)}
 
 # ------------------------------------------------------------------------------------------------ categories
 CATS = ("LR-NC", "LR-1", "LR-2", "LR-3", "LR-4", "LR-5", "LR-M", "LR-TIV")
@@ -277,9 +279,12 @@ NAMES = {"LR-NC": "ne može da se kategorizuje", "LR-1": "sigurno benigna", "LR-
 SEVERITY = {"LR-1": 1, "LR-2": 2, "LR-NC": 3, "LR-3": 4, "LR-4": 5, "LR-5": 6, "LR-M": 7, "LR-TIV": 8}
 _NUM = {"LR-1": 1, "LR-2": 2, "LR-3": 3, "LR-4": 4, "LR-5": 5}
 _CAT = {v: k for k, v in _NUM.items()}
-# the tie-break pairs and the member that reflects the lower certainty (coordinator 10 Dec 2026, point 2)
+# the tie-break pairs and the member that reflects the lower certainty (Core p.10 step 3 diagram; Manual ch.8
+# p.8-10, 8-11, 8-14: LR-3 vs LR-M -> LR-3, LR-4 vs LR-M -> LR-M, LR-5 vs LR-M -> LR-M; rules audit 11 Dec 2026)
 UNSURE_PICK = {"1-2": ("LR-1", "LR-2", "LR-2"), "2-3": ("LR-2", "LR-3", "LR-3"), "3-4": ("LR-3", "LR-4", "LR-3"),
-               "4-5": ("LR-4", "LR-5", "LR-4"), "5-M": ("LR-5", "LR-M", "LR-M")}
+               "4-5": ("LR-4", "LR-5", "LR-4"), "3-M": ("LR-3", "LR-M", "LR-3"), "4-M": ("LR-4", "LR-M", "LR-M"),
+               "5-M": ("LR-5", "LR-M", "LR-M")}
+GROWTH_MIN_MM = 5          # Core p.31: "LI-RADS suggests a 5-mm size increase threshold" (measurement error)
 
 # advice lines – our own wording (coordinator: own Serbian wording, Bojan checks lirads-stavke.md)
 ADVICE = {
@@ -405,8 +410,10 @@ def not_applicable(report: dict) -> str | None:
 
 def growth(size_mm, prev_mm, exam_date, prev_date) -> dict | None:
     """Growth from the UNROUNDED sizes: {pct, days, within6, threshold, subthreshold} or None when it cannot be
-    worked out. Threshold growth: at least 50 % within at most 6 months. Below that, any real growth, or 100 % over
-    more than 6 months, is subthreshold growth (an ancillary feature, not a major one)."""
+    worked out. Threshold growth: at least 50 % within at most 6 months, and (Core p.31) an increase of at least 5 mm
+    so that measurement error is not taken for growth ("below_5mm": 50 % reached with less than 5 mm). Below that,
+    any real growth, or 100 % over more than 6 months, is subthreshold growth (an ancillary feature, not a major
+    one)."""
     now, before = number(size_mm), number(prev_mm)
     d1, d0 = _iso(exam_date), _iso(prev_date)
     if now is None or before is None or before <= 0 or d1 is None or d0 is None:
@@ -416,9 +423,10 @@ def growth(size_mm, prev_mm, exam_date, prev_date) -> dict | None:
         return None
     pct = (now - before) / before * 100
     within6 = d1 <= add_months(d0, 6)
-    threshold = pct >= 50 and within6
+    small = pct >= 50 and within6 and now - before < GROWTH_MIN_MM
+    threshold = pct >= 50 and within6 and not small
     return {"pct": pct, "days": (d1 - d0).days, "within6": within6, "threshold": threshold,
-            "subthreshold": not threshold and pct > 0}
+            "subthreshold": not threshold and pct > 0, "below_5mm": small, "mm": now - before}
 
 
 def growth_text(g: dict | None) -> str:
@@ -471,6 +479,16 @@ def lrm_features(v: dict) -> list[str]:
     return out
 
 
+def targetoid_features(v: dict) -> list[str]:
+    """The targetoid LR-M features only (rim APHE, peripheral washout and the targetoid list)."""
+    out = []
+    if v.get("aphe") == "rim":
+        out.append("rubno arterijsko pojačanje")
+    if v.get("washout") == "peripheral":
+        out.append("periferno ispiranje")
+    return out + [label_of(TARGETOID, x).lower() for x in as_list(v.get("targetoid"))]
+
+
 def evaluate_obs(report: dict, obs: dict, na: str | None = ...) -> dict:
     """{cat (calculated, None = no category), why: [steps], no_cat: reason, threshold, growth, table, notes: [screen
     notes]} for one observation."""
@@ -491,7 +509,12 @@ def evaluate_obs(report: dict, obs: dict, na: str | None = ...) -> dict:
         out["notes"].append(f"Rast ispod praga ({growth_text(g)}): razmotrite pomoćnu osobinu „Rast ispod praga”.")
     if g and g["threshold"] and v.get("pseudo") and not thr:
         out["notes"].append("Izračunat prag rasta nije uračunat (moguća pseudolezija).")
-    # step 1 (coordinator 10 Dec 2026, point 6 and the Core p.22: LR-M only when the table does not give LR-5)
+    if g and g.get("below_5mm") and not thr:
+        out["notes"].append(f"Rast {growth_text(g)} je manji od 5 mm: ACR predlaže povećanje od najmanje 5 mm da se "
+                            "greška merenja ne bi uzela za rast, pa prag rasta nije izračunat (po proceni ga označite "
+                            "ručno).")
+    # step 1 (Core p.8; LR-M: Manual ch.16 p.16-9/16-38/16-207 - a targetoid mass is LR-M regardless of the other
+    # features; only the nontargetoid LR-M features yield to LR-5 criteria, Core p.22, ch.16 p.16-10/16-240)
     if v.get("nc"):
         out["cat"] = "LR-NC"
         out["why"].append("ključne faze nedostaju ili su loše")
@@ -501,12 +524,29 @@ def evaluate_obs(report: dict, obs: dict, na: str | None = ...) -> dict:
         out["why"].append("sigurno tkivo koje se prebojava u lumenu vene")
         return out
     benign = v.get("benign") or "none"
+    mal_af = as_list(v.get("af_mal")) + as_list(v.get("af_hcc"))
+    ben_af = as_list(v.get("af_ben"))
+    use_af = v.get("apply_af", True) is not False
+    lrm_cat = False
     if benign in ("definite", "disappeared"):
         cat = "LR-1"
         out["why"].append("sigurno benigna promena" if benign == "definite" else "promena je spontano nestala")
-    elif benign in ("probable", "distinctive"):
+    elif benign == "probable":
         cat = "LR-2"
-        out["why"].append("verovatno benigna promena" if benign == "probable" else "izdvojen nodus bez malignih osobina")
+        out["why"].append("verovatno benigna promena")
+    elif benign == "distinctive" and mal_af and not (use_af and ben_af):
+        # Core p.41 FAQ: an ancillary feature of malignancy excludes LR-2 and places the nodule in the top left
+        # cell of the table, LR-3 (with features of both kinds and AFs applied it stays LR-2)
+        cat = "LR-3"
+        out["why"].append("izdvojen nodus, ali sa pomoćnom osobinom u prilog maligniteta: isključuje LR-2 (tabela, "
+                          "LR-3)")
+        mal_af = ben_af = []
+    elif benign == "distinctive":
+        cat = "LR-2"
+        out["why"].append("izdvojen nodus bez malignih osobina")
+        if mal_af and ben_af:
+            out["why"].append("pomoćne osobine obe vrste: bez promene")
+            mal_af = ben_af = []
     else:
         size = number(v.get("size_mm"))
         if size is None:
@@ -521,28 +561,28 @@ def evaluate_obs(report: dict, obs: dict, na: str | None = ...) -> dict:
                                  ("kapsula", cap), (f"prag rasta ({src})", thr)) if on]
         band = "< 10 mm" if size < 10 else "10–19 mm" if size < 20 else "≥ 20 mm"
         lrm = lrm_features(v)
-        if lrm and table != "LR-5":
-            out["cat"] = "LR-M"
-            out["why"].append("osobine LR-M: " + ", ".join(lrm))
-            return out
-        if lrm:
-            out["notes"].append("Osobine LR-M su prisutne (" + ", ".join(lrm) + "), ali su ispunjeni kriterijumi "
-                                "LR-5, pa je kategorija LR-5 (ACR). Ako niste sigurni, izaberite „Nesigurno između "
-                                "LR-5 i LR-M”.")
-        cat = table
-        out["why"].append(f"tabela: veličina {band}; " + (", ".join(feats) if feats else "bez glavnih osobina"))
-    # step 2: ancillary features (optional)
-    if v.get("apply_af", True) is not False:
-        mal = as_list(v.get("af_mal")) + as_list(v.get("af_hcc"))
-        ben = as_list(v.get("af_ben"))
+        targetoid = targetoid_features(v)
+        if targetoid or (lrm and table != "LR-5"):
+            cat, lrm_cat = "LR-M", True
+            out["why"].append(("targetoidna masa (LR-M bez obzira na ostale osobine): " if targetoid and
+                               table == "LR-5" else "osobine LR-M: ") + ", ".join(lrm))
+        else:
+            if lrm:
+                out["notes"].append("Osobine LR-M koje nisu targetoidne su prisutne (" + ", ".join(lrm) + "), ali su "
+                                    "ispunjeni kriterijumi LR-5, pa je kategorija LR-5 (ACR). Ako niste sigurni, "
+                                    "izaberite „Nesigurno između LR-5 i LR-M”.")
+            cat = table
+            out["why"].append(f"tabela: veličina {band}; " + (", ".join(feats) if feats else "bez glavnih osobina"))
+    # step 2: ancillary features (optional; never for LR-M or LR-TIV - Manual ch.16 p.16-12)
+    if use_af and not lrm_cat:
         n = _NUM[cat]
-        if mal and not ben and n < 4:
+        if mal_af and not ben_af and n < 4:
             cat = _CAT[n + 1]
             out["why"].append("pomoćne osobine u prilog maligniteta: jedan stepen više (najviše LR-4)")
-        elif ben and not mal and n > 1:
+        elif ben_af and not mal_af and n > 1:
             cat = _CAT[n - 1]
             out["why"].append("pomoćne osobine u prilog benigne promene: jedan stepen niže")
-        elif mal and ben:
+        elif mal_af and ben_af:
             out["why"].append("pomoćne osobine obe vrste: bez promene")
     # step 3: tie-break
     pair = UNSURE_PICK.get(v.get("unsure") or "none")
@@ -757,10 +797,17 @@ def missing(report: dict) -> list[tuple[str, str]]:
             if (number(v.get("size_mm")) or 0) >= 20:
                 out.append((f"o{n}.benign", f"Opservacija {n}: izdvojen nodus bez malignih osobina mora biti manji "
                                             "od 20 mm (20 mm i više: LR-3 ili više)"))
-            if as_list(v.get("af_mal")) or as_list(v.get("af_hcc")) or lrm_features(v) \
-                    or v.get("aphe") == "nonrim" or v.get("washout") == "nonperipheral" or v.get("capsule"):
+            if lrm_features(v) or v.get("aphe") == "nonrim" or v.get("washout") == "nonperipheral" \
+                    or v.get("capsule") or e.get("threshold"):
                 out.append((f"o{n}.benign", f"Opservacija {n}: izdvojen nodus bez malignih osobina ne sme imati "
-                                            "glavne osobine, osobine LR-M ni pomoćne osobine u prilog maligniteta"))
+                                            "glavne osobine (ni prag rasta) ni osobine LR-M"))
+        elif (v.get("benign") or "none") != "none" and (v.get("washout") == "nonperipheral" or v.get("capsule")):
+            # Manual ch.16 p.16-141, 16-185, 16-190: washout and capsule exclude LR-1 and LR-2
+            out.append((f"o{n}.benign", f"Opservacija {n}: ispiranje ili kapsula isključuju LR-1 i LR-2 "
+                                        "(sigurno ili verovatno benignu promenu)"))
+        if v.get("status") == "path_hep" and v.get("benign") in ("definite", "disappeared"):
+            # Manual ch.5 p.5-2, 5-15: regenerative and dysplastic nodules are never LR-1
+            out.append((f"o{n}.benign", f"Opservacija {n}: regenerativni ili displastični nodus ne može biti LR-1"))
         if v.get("washout") == "nonperipheral" and a.get("modality") == "mri_hba" and "pvp" not in phases:
             out.append((f"o{n}.washout", f"Opservacija {n}: uz gadoksetat ispiranje se ocenjuje samo u portnoj "
                                          "venskoj fazi, a ona nije označena kao urađena"))
@@ -771,6 +818,19 @@ def missing(report: dict) -> list[tuple[str, str]]:
             if bad:
                 out.append((f"o{n}.af_mal", f"Opservacija {n}: osobine prelazne i hepatobilijarne faze postoje samo "
                                             "uz hepatobilijarno sredstvo"))
+        if a.get("modality") == "ct":
+            # Manual ch.16 p.16-234, 16-278, 16-283, 16-289, 16-362 ("Applicable modalities"): MRI only
+            bad = [x for x in as_list(v.get("af_mal")) if x in MRI_ONLY["af_mal"]] + \
+                  [x for x in as_list(v.get("af_ben")) if x in MRI_ONLY["af_ben"]] + \
+                  [x for x in as_list(v.get("targetoid")) if x in MRI_ONLY["targetoid"]] + \
+                  [x for x in as_list(v.get("nontargetoid")) if x in MRI_ONLY["nontargetoid"]]
+            if bad:
+                out.append((f"o{n}.af_mal", f"Opservacija {n}: difuzija, T2 i pošteda gvožđa ocenjuju se samo na MR, "
+                                            "ne na CT"))
+        if "hbp" in as_list(v.get("af_ben")) and a.get("hbp_ok") == "no":
+            # Manual ch.13 p.13-34, Lexicon: HBP isointensity is not applied when the HBP is suboptimal
+            out.append((f"o{n}.af_ben", f"Opservacija {n}: izointenzitet u hepatobilijarnoj fazi ne primenjuje se kad "
+                                        "je ta faza neadekvatna"))
         if "other" in as_list(v.get("nontargetoid")) and not _filled(v.get("note")):
             out.append((f"o{n}.note", f"Opservacija {n}: navedite drugu osobinu maligniteta u napomeni"))
         fin = e.get("final")

@@ -162,9 +162,9 @@ def test_advice_for_category_two_by_menopause_and_size():
     assert codes(pre, kind="haemorrhagic", size_mm="50") == ["haem_small"]
     assert codes(rep(), kind="haemorrhagic", size_mm="51") == ["haem_large"]
     assert codes(post, kind="haemorrhagic", size_mm="40") == ["haem_post"]
-    assert codes(rep(), kind="dermoid", size_mm="30") == ["dermoid_small"]
+    assert codes(rep(), kind="dermoid", size_mm="30") == ["dermoid_small", "classic_surv"]
     assert codes(rep(), kind="dermoid", size_mm="31") == ["dermoid", "classic_surv"]
-    assert codes(rep(), kind="endometrioma", size_mm="40") == ["endo_pre", "classic_surv"]
+    assert codes(rep(), kind="endometrioma", size_mm="40") == ["endo_pre", "classic_surv", "endo_note"]
     assert codes(rep(POST_LATE), kind="endometrioma", size_mm="40") == ["endo_post", "classic_surv", "endo_note"]
     assert codes(rep(), kind="hydrosalpinx", size_mm="80", suggestive=["yes"]) == ["extra", "suggestive"]
 
