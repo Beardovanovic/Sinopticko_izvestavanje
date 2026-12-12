@@ -112,7 +112,10 @@ def test_classic_benign_and_physiologic_lesions():
 
 def test_inadequate_exam_children_and_the_report_category():
     r = rep(adequacy="inadequate")
-    assert cat({"kind": "solid", "size_mm": "40"}, r) == 0 and O.report_category(r) == 0
+    assert O.report_category(r) == 0                  # nothing could be seen: O-RADS 0
+    # Bojan 12 Dec 2026 (card): each lesion is still scored; 0 only for a lesion ticked as not describable
+    assert cat({"kind": "solid", "size_mm": "40"}, r) is None
+    assert cat({"kind": "solid", "size_mm": "40", "unseen": "yes"}, r) == 0
     child = rep("", "16")
     assert cat({"kind": "uni_solid", "papillary": "pp_4", "size_mm": "40"}, child) is None
     assert O.report_category(child) is None and O.offered(child, lesion(child, kind="solid")) == []
@@ -170,7 +173,7 @@ def test_advice_for_category_two_by_menopause_and_size():
 
 
 def test_advice_for_categories_zero_three_four_five_and_pregnancy():
-    assert codes(rep(adequacy="inadequate"), kind="solid", size_mm="40") == ["0"]
+    assert codes(rep(adequacy="inadequate"), kind="solid", size_mm="40", unseen="yes") == ["0"]
     assert codes(rep(), kind="uni", fluid="simple", wall="irregular", size_mm="40") == ["3", "3_surv"]
     assert codes(rep(), kind="solid", contour="smooth", colour="1", size_mm="40") == ["3", "3_solid", "3_surv"]
     assert codes(rep(), kind="bi", wall="irregular", size_mm="40") == ["4"]

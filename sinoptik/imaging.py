@@ -42,14 +42,25 @@ CATEGORIES = [
     ("4C", "4C – Visoka sumnja na malignitet (> 50 % do < 95 %)"),
     ("5", "5 – Visoko suspektno na malignitet (≥ 95 %)"),
     ("6", "6 – Biopsijom dokazan malignitet"),
+    # breast MRI: category 4 is not divided (BI-RADS MRI p.141; v2025 MRI form) - Bojan 12 Dec 2026 (card)
+    ("4", "4 – Suspektan nalaz (> 2 % do < 95 %)"),
 ]
 CATEGORY_LABELS = [c[1] for c in CATEGORIES]
+_MR_KEYS = ("0a", "0b", "1", "2", "3", "4", "5", "6")
+_SUB4 = ("4A", "4B", "4C")
+
+
+def category_labels(modality: str | None) -> list[str]:
+    """The categories offered for one method: MRI has a single category 4, mammography and ultrasound 4A-4C."""
+    keys = _MR_KEYS if modality == "mr" else [k for k, _l in CATEGORIES if k != "4"]
+    labels = dict(CATEGORIES)
+    return [labels[k] for k in keys]
 _CAT_BY_LABEL = {label: key for key, label in CATEGORIES}
 # the order of suspicion: the final category of the breast is its most suspicious finding (0 stands apart).
 # A known cancer (6) ranks just above 3: a separate suspicious finding in the same breast makes the breast 4 or 5
 # (BI-RADS MRI 2013 p.142), while a final 6 may also cover additional close findings (v2025 What's New p.8), so a
 # final 6 is never blocked (rules audit, 11 Dec 2026).
-CAT_RANK = {"1": 1, "2": 2, "3": 3, "6": 3.5, "4A": 4, "4B": 5, "4C": 6, "5": 7}
+CAT_RANK = {"1": 1, "2": 2, "3": 3, "6": 3.5, "4": 4, "4A": 4, "4B": 5, "4C": 6, "5": 7}
 
 
 def cat_key(label: str | None) -> str | None:
@@ -68,7 +79,7 @@ def cat_group(key: str | None) -> str:
         return "benign"
     if key == "3":
         return "probably"
-    if key in ("0a", "0b", "4A", "4B", "4C"):
+    if key in ("0a", "0b", "4", "4A", "4B", "4C"):
         return "suspicious"
     if key == "5":
         return "malignant"
@@ -347,12 +358,19 @@ STATUS_LABELS = {"draft": "nacrt", "final": "finalizovan"}
 SECTION_TITLES = ("1. Indikacija", "2. Poređenje", "3. Tehnika", "4. ", "5. Nalazi", "6. Procena", "7. Preporuka")
 
 
+def _cats_for(fields: list, modality: str) -> list:
+    """The fields with the category combos (finding_cat, cat_final) offering only this method's categories."""
+    opts = tuple(category_labels(modality))
+    return [Field(f.key, f.label, f.kind, opts) if f.key in ("finding_cat", "cat_final") else f for f in fields]
+
+
 def sections(modality: str) -> list[tuple[str, str, list]]:
     """The report's sections except the findings: (key, title, fields)."""
     m = MODALITIES[modality]
     return [("indication", "1. Indikacija", INDICATION), ("comparison", "2. Poređenje", COMPARISON),
             ("technique", "3. Tehnika", m.technique), ("composition", f"4. {m.composition_title}", m.composition),
-            ("assessment", "6. Procena (konačna kategorija = najsuspektniji nalaz u ovoj dojci)", ASSESSMENT),
+            ("assessment", "6. Procena (konačna kategorija = najsuspektniji nalaz u ovoj dojci)",
+             _cats_for(ASSESSMENT, modality)),
             ("management", "7. Preporuka", RECOMMENDATION)]
 
 
@@ -365,9 +383,9 @@ def finding_fields(modality: str, kind: str) -> tuple[list, list, list]:
     m = MODALITIES[modality]
     desc = m.findings.get(kind, [])
     if kind == LN_KIND:
-        return LN_LOCATION, desc, []
+        return _cats_for(LN_LOCATION, modality), desc, []
     loc = LOCATION + (LOCATION_US_EXTRA if modality == "us" else [])
-    return loc, desc, m.common
+    return _cats_for(loc, modality), desc, m.common
 
 
 def all_fields(modality: str) -> dict[str, Field]:
@@ -555,7 +573,14 @@ def missing(report: dict) -> list[tuple[str, str]]:
             out.append((f"f{n}.clock", f"Nalaz {n}: položaj (sat ili kvadrant)"))
         if not _filled(v.get("finding_cat")):
             out.append((f"f{n}.finding_cat", f"Nalaz {n}: kategorija ovog nalaza"))
+    allowed = {cat_key(x) for x in category_labels(m.key)}
+    for f in findings:
+        k = cat_key((f.get("values") or {}).get("finding_cat"))
+        if k is not None and k not in allowed:
+            out.append((f"f{f.get('n')}.finding_cat", f"Nalaz {f.get('n')}: kategorija {k} ne postoji za ovu metodu"))
     final = cat_key(a.get("cat_final"))
+    if final is not None and final not in allowed:
+        out.append(("cat_final", f"Konačna kategorija {final} ne postoji za ovu metodu (MR: samo 4)"))
     if final is None:
         out.append(("cat_final", "Konačna kategorija (ova dojka)"))
     else:
@@ -567,6 +592,28 @@ def missing(report: dict) -> list[tuple[str, str]]:
     if not _filled(a.get("rec")):
         out.append(("rec", "Preporuka"))
     return out
+
+
+# Bojan 12 Dec 2026 (card): warn, never block, when the recommendation does not match the final category
+# (BI-RADS: "assessment categories are designed to be concordant with specific management recommendations";
+# v2025 forms: 0 additional imaging / prior images, 1-2 routine screening, 3 short-interval follow-up,
+# 4-5 tissue diagnosis, 6 clinical follow-up and definitive local therapy)
+CONCORDANT = {"0a": "Dodatna slikovna obrada", "0b": "Poređenje s prethodnim snimcima", "1": "Redovni skrining",
+              "2": "Redovni skrining", "3": "Kontrola u kratkom intervalu", "4": "Biopsija (tkivna dijagnoza)",
+              "4A": "Biopsija (tkivna dijagnoza)", "4B": "Biopsija (tkivna dijagnoza)",
+              "4C": "Biopsija (tkivna dijagnoza)", "5": "Biopsija (tkivna dijagnoza)",
+              "6": "Klinička kontrola i konačno lokalno lečenje (BI-RADS 6)"}
+
+
+def warnings(report: dict) -> list[tuple[str, str]]:
+    """[(field key, Serbian text)] worth a look before signing, which never stop the signature."""
+    a = report.get("answers") or {}
+    final = cat_key(a.get("cat_final"))
+    rec = [x for x in (a.get("rec") or []) if x]
+    want = CONCORDANT.get(final or "")
+    if not want or not rec or want in rec:
+        return []
+    return [("rec", f"Upozorenje: za BI-RADS {cat_short(final)} preporuka po ACR je „{want}”")]
 
 
 # ------------------------------------------------------------------------------------------------ the report text

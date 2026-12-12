@@ -343,6 +343,6 @@ class BreastMap(QWidget):
             p.setFont(f)
 
 
-LEGEND = (("benign", "BI-RADS 1–2"), ("probably", "3"), ("suspicious", "0 / 4A–4C"), ("malignant", "5"),
+LEGEND = (("benign", "BI-RADS 1–2"), ("probably", "3"), ("suspicious", "0 / 4 / 4A–4C"), ("malignant", "5"),
           ("known", "6"))
 SHAPES = "● masa   ⁘ kalcifikacije   ▭ nemasena lezija / NME   ▲ asimetrija / distorzija   ⬭ limfni čvor"
