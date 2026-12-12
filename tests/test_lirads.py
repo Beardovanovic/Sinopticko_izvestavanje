@@ -256,7 +256,7 @@ def test_missing_items():
     assert any("manji od 20 mm" in t for _k, t in LR.missing(r))
     r = _exam(modality="ct", phases=["arterial", "pvp", "hbp"])
     r["no_obs"] = True
-    assert any("hepatobilijarno sredstvo" in t for _k, t in LR.missing(r))
+    assert any("samo uz gadoksetat ili gadobenat" in t for _k, t in LR.missing(r))
     r = _exam(modality="mri_hba", phases=["arterial", "transitional", "hbp"])
     r["observations"] = [_obs(size_mm="15", aphe="nonrim", washout="nonperipheral")]
     keys = {k for k, _t in LR.missing(r)}
