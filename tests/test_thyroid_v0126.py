@@ -238,7 +238,7 @@ def test_a_report_signed_under_rules_3_keeps_its_category(tmp_path):
 # ---------------------------------------------------------------- D9: the PET line
 def test_pet_line_names_the_acr_condition():
     assert "normalnim trajanjem života" in T.PET_LINE and "(ACR; ATA 2015)" in T.PET_LINE
-    r = _report(_nod(size_mm=["14", "8", "9"]), systems="both")
+    r = _report(_nod(size_mm=["14", "8", "9"], pet=["yes"]), systems="both")     # v0.146.0: ticked per nodule
     r["answers"]["indication"] = "pet"
     assert T.evaluate(r)[1]["rec_acr"] == [(T.FNA, T.PET_LINE)]
     r["nodules"][0]["values"]["_rules"] = 3

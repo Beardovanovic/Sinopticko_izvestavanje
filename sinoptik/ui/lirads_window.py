@@ -623,10 +623,21 @@ class ReportForm(QWidget):
                                 LR.US_EXAM_FIELDS if us else LR.TRA_EXAM_FIELDS if tra else LR.EXAM_FIELDS))
         lab = QGroupBox("2. AFP (po potrebi)")
         lv = QVBoxLayout(lab)
-        lv.addWidget(_hint("Samo za opis; vrednost ne menja kategoriju ni preporuku. Prazno se ne štampa. Referentni "
-                           "opseg postavlja administrator."))
+        if us:
+            # v0.146.0: the referrer's judgement (LI-RADS US v2024 Core p.13, p.30); only the tick changes the advice
+            lv.addWidget(_hint("Vrednost se ne tumači i ne menja kategoriju. Preporuku menja samo procena „Pozitivan” "
+                               "lekara koji je uputio pacijenta. Prazno se ne štampa. Referentni opseg postavlja "
+                               "administrator."))
+        else:
+            lv.addWidget(_hint("Samo za opis; vrednost ne menja kategoriju ni preporuku. Prazno se ne štampa. "
+                               "Referentni opseg postavlja administrator."))
         self.lab_grid = QGridLayout()
         lv.addLayout(self.lab_grid)
+        if us:
+            row = FieldRow(LR.US_AFP_POS)
+            row.changed.connect(self._changed)
+            self.rows[LR.US_AFP_POS.key] = row
+            lv.addWidget(row)
         self.afp: LabRow | None = None
         v.addWidget(lab)
         if us:
