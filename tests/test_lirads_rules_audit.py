@@ -293,13 +293,26 @@ def test_us_under_18_or_without_risk_not_scored_and_followed_needs_under_10():
 
 
 def test_afp_is_printed_without_interpretation_and_does_not_change_the_category():
-    # US p.1 footnote c: the referrer decides whether AFP is positive. The advice change for a positive AFP is
-    # coded by the thread "Check PET and AFP rule reports" (v0.146.0); its tests come with that version.
+    # US p.1 footnote c, p.13, template p.30: the referrer decides whether AFP is positive (v0.146.0 tick afp_pos).
     r = us(ob(size_mm="6"))
     r["afp"] = {"id": "afp", "name": "AFP", "value": "350", "unit": "µg/L", "low": "", "high": "7"}
     ev = LR.us_evaluate(r)
     assert ev["final"] == "US-2"
     assert "AFP:" in LR.report_text(r) and "350" in LR.report_text(r)
+    assert LR.US_ADVICE_AFP not in ev["advice"]          # the number alone never changes the advice
+
+
+def test_positive_afp_in_a_whole_us_exam():
+    # US p.1-2: positive AFP without US-3 -> diagnostic MRI/CT, also with VIS-C and several observations;
+    # US-3 keeps its own line; the category never changes.
+    r = us(ob(1, size_mm="6"), ob(2, size_mm="9.9"), afp_pos="pos")
+    ev = LR.us_evaluate(r)
+    assert ev["final"] == "US-2" and LR.US_ADVICE_AFP in ev["advice"] and "%" not in LR.report_text(r)
+    rc = us(ob(1, size_mm="6"), vis="C", afp_pos="pos")
+    assert LR.US_ADVICE_AFP in LR.us_evaluate(rc)["advice"]
+    r3 = us(ob(1, size_mm="6"), ob(2, size_mm="10"), afp_pos="pos")
+    ev3 = LR.us_evaluate(r3)
+    assert ev3["final"] == "US-3" and LR.US_ADVICE_AFP not in ev3["advice"]
 
 
 # ================================================================ treatment response v2024 (NR p.1-3, RAD p.1-4)
