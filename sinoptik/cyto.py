@@ -29,8 +29,8 @@ ROM: dict[str, tuple[str, dict[str, tuple[str | None, str]]]] = {
         "ii": ("4 % (2–7 %)", "kliničko i ultrazvučno praćenje"),
         "iii": ("22 % (13–30 %)", "ponovna punkcija, molekularno testiranje, dijagnostička lobektomija ili praćenje"),
         "iv": ("30 % (23–34 %)", "molekularno testiranje ili dijagnostička lobektomija"),
-        "v": ("74 % (67–83 %)", "molekularno testiranje, lobektomija ili tireoidektomija"),
-        "vi": ("97 % (97–100 %)", "lobektomija ili tireoidektomija"),
+        "v": ("74 % (67–83 %)", "molekularno testiranje, lobektomija ili skoro totalna tireoidektomija"),
+        "vi": ("97 % (97–100 %)", "lobektomija ili skoro totalna tireoidektomija"),
     }),
     "cy_serous": ("Međunarodni sistem 2020", {
         "nd": ("17 %", "ponoviti uzorkovanje ako je klinički indikovano"),

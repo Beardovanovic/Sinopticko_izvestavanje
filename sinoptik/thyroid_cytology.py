@@ -114,13 +114,14 @@ def bethesda_group(result: dict | None) -> str:
     return BETHESDA_GROUP.get((result or {}).get("category"), "none")
 
 
-def management_note(report: dict, nodule: dict, result: dict | None) -> str:
+def management_note(report: dict, nodule: dict, result: dict | None, meta: bool = True) -> str:
     """The on-screen line under the Betezda badge of a nodule at Nuklearna medicina (never printed; adults only –
     children keep the paediatric lines P7-P9). Coordinator, 7 Dec 2026 (P4), each line naming its source:
     EU17 "In case of a first benign cytological result, FNA should be repeated within 3 months"; ETA23 repeat FNA "in
     case of a first non-diagnostic sample (excluding the solitary cyst), a Bethesda class III cytology"; ETA23 Table 1
     Bethesda IV "All nodules, regardless of EU-TIRADS class: offer surgery; molecular testing if available", V and VI
-    "recommend surgery". No risk percentage, no code."""
+    "recommend surgery". No risk percentage, no code. V and VI add Bethesda 2023 Table 1.2 footnote i (META_NOTE)
+    unless `meta` is False."""
     if not result or T.is_child(report):
         return ""
     cat, roman = result.get("category"), result.get("roman") or ""
@@ -148,6 +149,11 @@ def management_note(report: dict, nodule: dict, result: dict | None) -> str:
         return text
     if cat in ("v", "vi"):
         text = f"Betezda {roman}: preporučuje se operacija (ETA 2023)."
+        # Bethesda 2023 Table 1.2 footnote i: "In the case of “Suspicious for metastatic tumor” or a “Malignant”
+        # interpretation indicating metastatic tumor rather than a primary thyroid malignancy, surgery may not be
+        # indicated" (the result here carries the category only, so the line names the case in words)
+        if meta:                                 # False: a report signed under rules 8 or older (thyroid._rules9)
+            text += " " + META_NOTE
         v = (nodule or {}).get("values") or {}
         if small and T.eu_final(nodule or {}) in (3, 4, 5) and not T.suspicious_nodes(report) and not T.ete_of(v):
             limits = T.as_list(v.get("surv_limits"))
@@ -167,6 +173,10 @@ def management_note(report: dict, nodule: dict, result: dict | None) -> str:
             text += " " + PREG_SURGERY
         return text
     return ""
+
+
+META_NOTE = ("Ako citološki nalaz ukazuje na metastazu tumora druge lokalizacije, operacija štitaste žlezde možda nije "
+             "indikovana (Betezda 2023).")
 
 
 TWO_BENIGN = "Dva benigna nalaza (Betezda II): ponovna punkcija nije potrebna (ETA 2023)."

@@ -121,8 +121,8 @@ def test_tr5_microcarcinoma_note_says_whether_it_can_be_measured():
     ("iii", "III", 3, "Betezda III: ponoviti punkciju (ETA 2023)."),
     ("iv", "IV", 3, "Betezda IV: bez obzira na kategoriju EU-TIRADS ponuditi operaciju; molekularno testiranje ako je "
                     "dostupno (ETA 2023)."),
-    ("v", "V", 5, "Betezda V: preporučuje se operacija (ETA 2023)."),
-    ("vi", "VI", 5, "Betezda VI: preporučuje se operacija (ETA 2023)."),
+    ("v", "V", 5, "Betezda V: preporučuje se operacija (ETA 2023). " + C.META_NOTE),        # + Betezda 2023 Table
+    ("vi", "VI", 5, "Betezda VI: preporučuje se operacija (ETA 2023). " + C.META_NOTE),      # 1.2 footnote i
 ])
 def test_betezda_advice_on_screen(cat, roman, eu, text):
     r = _report([_nod()])

@@ -11,11 +11,11 @@
  "notes": {
   "A": {
    "title": "Adekvatnost (Betezda 2023)",
-   "text": "- Uzorak je adekvatan kada ima najmanje **šest grupa** dobro očuvanih folikulskih ćelija, sa po najmanje deset ćelija.\n- Broj grupa se ne traži kada ima obilno koloida, kod limfocitnog tireoiditisa i kada postoji atipija: takav uzorak se ne proglašava nedijagnostičkim.\n- Samo cistična tečnost (makrofagi) je kategorija I, uz napomenu o kliničkoj korelaciji."
+   "text": "- Uzorak je adekvatan kada ima najmanje **šest grupa** dobro očuvanih folikulskih ćelija, sa po najmanje deset ćelija.\n- Najmanji broj folikulskih ćelija se ne traži: kod značajne nuklearne ili ćelijske atipije (kategorije III–VI), kod solidnog čvora sa zapaljenjem (limfocitni – Hashimoto ili granulomatozni tireoiditis, apsces; kategorija II) i kada preovlađuje obilan koloid (kategorija II). Takav uzorak se ne proglašava nedijagnostičkim.\n- Samo cistična tečnost (makrofagi) je kategorija I, uz napomenu o kliničkoj korelaciji."
   },
   "B": {
    "title": "Kategorije, rizik maligniteta i preporuke (Betezda 2023)",
-   "text": "| Kategorija | Rizik maligniteta (odrasli) | Uobičajen postupak |\n|---|---|---|\n| I Nedijagnostički | 13 % (5–20 %) | ponovna punkcija pod kontrolom ultrazvuka |\n| II Benigno | 4 % (2–7 %) | kliničko i ultrazvučno praćenje |\n| III AUS | 22 % (13–30 %) | ponovna punkcija, molekularno testiranje, lobektomija ili praćenje |\n| IV Folikularna neoplazma | 30 % (23–34 %) | molekularno testiranje ili dijagnostička lobektomija |\n| V Suspektno na malignitet | 74 % (67–83 %) | molekularno testiranje, lobektomija ili tireoidektomija |\n| VI Maligno | 97 % (97–100 %) | lobektomija ili tireoidektomija |\n\nIzdanje 2023 daje svakoj kategoriji jedan naziv (bez alternativnih naziva), a NIFTP svrstava uz folikularnu neoplazmu."
+   "text": "| Kategorija | Rizik maligniteta (odrasli) | Uobičajen postupak |\n|---|---|---|\n| I Nedijagnostički | 13 % (5–20 %) | ponovna punkcija pod kontrolom ultrazvuka |\n| II Benigno | 4 % (2–7 %) | kliničko i ultrazvučno praćenje |\n| III AUS | 22 % (13–30 %) | ponovna punkcija, molekularno testiranje, lobektomija ili praćenje |\n| IV Folikularna neoplazma | 30 % (23–34 %) | molekularno testiranje ili dijagnostička lobektomija |\n| V Suspektno na malignitet | 74 % (67–83 %) | molekularno testiranje, lobektomija ili skoro totalna tireoidektomija |\n| VI Maligno | 97 % (97–100 %) | lobektomija ili skoro totalna tireoidektomija |\n\nKod sumnje na metastatski tumor ili nalaza metastaze (a ne primarnog tumora štitaste žlezde) operacija možda nije indikovana.\n\nDeca (Betezda 2023, tabela za decu):\n\n| Kategorija | Rizik maligniteta (deca) | Mogući postupak |\n|---|---|---|\n| I Nedijagnostički | 14 % (0–33 %) | ponovna punkcija pod kontrolom ultrazvuka |\n| II Benigno | 6 % (0–27 %) | kliničko i ultrazvučno praćenje |\n| III AUS | 28 % (11–54 %) | ponovna punkcija ili hirurška resekcija |\n| IV Folikularna neoplazma | 50 % (28–100 %) | hirurška resekcija |\n| V Suspektno na malignitet | 81 % (40–100 %) | hirurška resekcija |\n| VI Maligno | 98 % (86–100 %) | hirurška resekcija |\n\nIzdanje 2023 daje svakoj kategoriji jedan naziv (bez alternativnih naziva). Kada se posumnja na NIFTP, uzorak se svrstava u kategoriju IV (folikularna neoplazma), uz napomenu o toj mogućnosti; NIFTP se ne može dijagnostikovati citološki."
   },
   "C": {
    "title": "AUS: dve podgrupe",
@@ -400,7 +400,7 @@
       },
       {
        "id": "hgfdc",
-       "label": "Folikularni karcinom visokog gradusa (uklj. slabo diferentovani)",
+       "label": "Visokogradusni neanaplastični karcinom porekla folikulskih ćelija (uklj. slabo diferentovani)",
        "icd10": "C73"
       },
       {
@@ -416,6 +416,12 @@
       {
        "id": "scc",
        "label": "Planocelularni karcinom",
+       "icd10": "C73"
+      },
+      {
+       "id": "mixed",
+       "label": "Karcinom mešovitih obeležja (navesti)",
+       "input": "text",
        "icd10": "C73"
       },
       {

@@ -359,7 +359,11 @@ def group(cat: int | None) -> str:
 # suspicious nodule points to the lymph node line, the ACR side keeps its own size line (Q4: ACR17 "FNA of suspicious
 # nodes, in addition to up to two nodules that warrant biopsy on the basis of the ACR TI-RADS"). A report signed under
 # rules 7 is marked "_rules": 7.
-RULES = 8
+# The three sources Bojan uploaded on 13 Dec 2026 (ATA 2015 paediatric, ATA 2026 pregnancy, Bethesda 2023; report
+# /mnt/project-files/provera-pravila/tireoidea.md): rules 9 – an earlier Betezda V or VI entered by hand adds Bethesda
+# 2023 Table 1.2 footnote i (a metastasis to the thyroid: surgery may not be indicated) to its printed line. A report
+# signed under rules 8 is marked "_rules": 8.
+RULES = 9
 
 
 def _rules(v: dict | None) -> int:
@@ -397,6 +401,10 @@ def _rules7(v: dict | None) -> bool:
 
 def _rules8(v: dict | None) -> bool:
     return _rules(v) >= 8
+
+
+def _rules9(v: dict | None) -> bool:
+    return _rules(v) >= 9
 
 
 def report_rules8(report: dict) -> bool:
@@ -1176,7 +1184,7 @@ def _prior_cytology(report: dict, out: dict) -> None:
             text = C.management_note(report, f, {"category": "ii", "roman": "II"})
             line = ((FNA if eu_final(f) == 5 else FOLLOW), text) if text else (NONE, PRIOR_BENIGN)
         else:
-            text = C.management_note(report, f, {"category": cat, "roman": ROMAN[cat]})
+            text = C.management_note(report, f, {"category": cat, "roman": ROMAN[cat]}, meta=_rules9(v))
             if pregnant(report) and C.without_molecular(text) != text:
                 text = f"{C.without_molecular(text)} {C.PREG_MOLECULAR}"
             line = (FNA if cat in ("i", "iii") else SURGERY, text)
@@ -1403,9 +1411,24 @@ def lab_hints(report: dict) -> list[str]:
                          "(Tc-99m) (ATA 2026).")
             out.append(line)
     if flags.get("ctn") == "high":
-        out.append("Povišen kalcitonin: niska kategorija TIRADS ne isključuje medularni karcinom; povišenu vrednost "
-                   "potvrditi ponovljenim merenjem i isključiti netireoidne uzroke (ETA 2026).")
+        line = ("Povišen kalcitonin: niska kategorija TIRADS ne isključuje medularni karcinom; povišenu vrednost "
+                "potvrditi ponovljenim merenjem i isključiti netireoidne uzroke (ETA 2026).")
+        if pregnant(report) or breastfeeding(report):
+            # ATA 2026 pregnancy guideline (Rec Table 23 text, p.525): calcitonin "can increase as much as two to three
+            # times the upper limit of normal during pregnancy and remain elevated during the postpartum period,
+            # especially if breastfeeding"
+            line += " " + CTN_PREGNANCY
+        if is_child(report):
+            # ATA 2015 paediatric guideline (p.724): "calcitonin reference ranges in children have not yet been widely
+            # validated"
+            line += " " + CTN_CHILD
+        out.append(line)
     return out
+
+
+CTN_PREGNANCY = ("U trudnoći kalcitonin može porasti i do 2–3 puta iznad gornje granice normale i ostati povišen posle "
+                 "porođaja, naročito tokom dojenja (ATA 2026).")
+CTN_CHILD = "Referentne vrednosti kalcitonina kod dece još nisu široko validirane (ATA 2015, deca)."
 
 
 def fna_differs(rec_eu: list, rec_acr: list) -> bool:
