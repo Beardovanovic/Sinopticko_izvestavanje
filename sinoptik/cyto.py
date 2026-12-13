@@ -29,8 +29,8 @@ ROM: dict[str, tuple[str, dict[str, tuple[str | None, str]]]] = {
         "ii": ("4 % (2–7 %)", "kliničko i ultrazvučno praćenje"),
         "iii": ("22 % (13–30 %)", "ponovna punkcija, molekularno testiranje, dijagnostička lobektomija ili praćenje"),
         "iv": ("30 % (23–34 %)", "molekularno testiranje ili dijagnostička lobektomija"),
-        "v": ("74 % (67–83 %)", "molekularno testiranje, lobektomija ili tireoidektomija"),
-        "vi": ("97 % (97–100 %)", "lobektomija ili tireoidektomija"),
+        "v": ("74 % (67–83 %)", "molekularno testiranje, lobektomija ili skoro totalna tireoidektomija"),
+        "vi": ("97 % (97–100 %)", "lobektomija ili skoro totalna tireoidektomija"),
     }),
     "cy_serous": ("Međunarodni sistem 2020", {
         "nd": ("17 %", "ponoviti uzorkovanje ako je klinički indikovano"),
@@ -128,12 +128,32 @@ ROM: dict[str, tuple[str, dict[str, tuple[str | None, str]]]] = {
 }
 
 
+# Bethesda 2023 Table 1.3 (paediatric patients; Bojan 13 Dec 2026, card S3): used instead of the adult row when the
+# case is ticked „Uzrast pacijenta: Mlađi od 18 godina” (item, option) – filled from the Nuklearna medicina order.
+CHILD_ROM: dict[str, tuple[str, str, tuple[str, dict[str, tuple[str | None, str]]]]] = {
+    "cy_thyroid": ("age_group", "child", ("Betezda 2023, deca", {
+        "i": ("14 % (0–33 %)", "ponoviti punkciju pod kontrolom ultrazvuka"),
+        "ii": ("6 % (0–27 %)", "kliničko i ultrazvučno praćenje"),
+        "iii": ("28 % (11–54 %)", "ponovna punkcija ili hirurška resekcija"),
+        "iv": ("50 % (28–100 %)", "hirurška resekcija"),
+        "v": ("81 % (40–100 %)", "hirurška resekcija"),
+        "vi": ("98 % (86–100 %)", "hirurška resekcija"),
+    })),
+}
+
+
+def is_child_case(protocol_id: str, answers: dict | None) -> bool:
+    item, option, _table = CHILD_ROM.get(protocol_id, (None, None, None))
+    value = (answers or {}).get(item) if item else None
+    return bool(item) and (option in value if isinstance(value, (list, tuple)) else value == option)
+
+
 def is_cytology(protocol) -> bool:
     return protocol.category == CATEGORY
 
 
-def rom_text(protocol_id: str, category: str | None) -> str | None:
-    system, table = ROM.get(protocol_id, (None, {}))
+def rom_text(protocol_id: str, category: str | None, child: bool = False) -> str | None:
+    system, table = CHILD_ROM[protocol_id][2] if child and protocol_id in CHILD_ROM else ROM.get(protocol_id, (None, {}))
     row = table.get(category or "")
     if not row:
         return None
@@ -148,7 +168,7 @@ def suggest_rom(answers: dict, protocol):
     if not ENABLED[ROM_KEY]:
         return None
     cat = answers.get(CATEGORY_ITEM)
-    text = rom_text(protocol.id, cat if isinstance(cat, str) else None)
+    text = rom_text(protocol.id, cat if isinstance(cat, str) else None, is_child_case(protocol.id, answers))
     if not text:
         return None
     return text, "prema dijagnostičkoj kategoriji"
