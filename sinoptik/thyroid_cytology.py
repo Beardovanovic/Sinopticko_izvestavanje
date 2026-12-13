@@ -40,7 +40,7 @@ PERM_NM_VIEW = "imaging_view"                  # the pathologist reads the signe
 # the order's answers / the nodule -> the ids of protocols/cy_thyroid.json (stable, the cytology thread, 2 Dec)
 CY_PROCEDURE = {"Ultrazvuk": "fna_us", "Palpacija": "fna_palp"}
 CY_SITE = {"right": "right_lobe", "left": "left_lobe", "isthmus": "isthmus"}
-PREFILLED = ("procedure", "specimen_site", "nodule_size", "imaging_finding", "clinical_data")
+PREFILLED = ("procedure", "specimen_site", "nodule_size", "imaging_finding", "clinical_data", "age_group")
 
 # the colour group of the Betezda badge (theme tokens bt_*): I and III grey-blue, II green, IV and V orange, VI red
 BETHESDA_GROUP = {"i": "unsure", "iii": "unsure", "ii": "benign", "iv": "suspicious", "v": "suspicious",
@@ -90,6 +90,8 @@ def prefill(order: dict, report: dict | None = None) -> dict:
     clinical = (a.get("o_clinical") or "").strip()
     if clinical:
         out["clinical_data"] = clinical
+    if report and T.is_child(report):            # Bojan 13 Dec 2026 (card S3): Bethesda 2023 table for children
+        out["age_group"] = ["child"]
     return out
 
 

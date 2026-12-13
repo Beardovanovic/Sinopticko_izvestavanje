@@ -8,6 +8,23 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.149.0 — Štitasta žlezda: provera prema ATA 2015 za decu, ATA 2026 za trudnoću i Betezda 2023 (2026-12-13)
+
+Tri izvora koja je Bojan poslao pročitana su cela (iz Betezde 2023, koja je stigla kao tekst, nedostaju slike).
+**Potpisani izveštaji se ne menjaju** (pravila verzija 9). Bez procenata rizika u izveštaju, bez promene šeme baze.
+
+- **Citologija štitaste žlezde (Betezda 2023).** Ispravan naziv „Visokogradusni neanaplastični karcinom porekla
+  folikulskih ćelija (uklj. slabo diferentovani)” umesto „Folikularni karcinom visokog gradusa”; nova opcija „Karcinom
+  mešovitih obeležja (navesti)”; napomena o adekvatnosti navodi sve izuzetke (atipija, zapaljenje – limfocitni ili
+  granulomatozni tireoiditis, apsces – i obilan koloid); za V i VI „lobektomija ili skoro totalna tireoidektomija”, uz
+  napomenu da kod metastaze operacija možda nije indikovana; tabela za decu i ispravna rečenica o NIFTP u napomeni.
+- **Dete u citologiji.** Novo polje „Uzrast pacijenta: Mlađi od 18 godina”, popunjeno iz uputa Nuklearne medicine;
+  kada je uključen prikaz rizika i preporuke (Administrator), predlog sledi tabelu Betezda 2023 za decu.
+- **Nuklearna medicina.** Uz Betezda V i VI rečenica da kod metastaze tumora druge lokalizacije operacija možda nije
+  indikovana (i u štampanom redu za raniju citologiju, pravila 9). Na ekranu: u I i II trimestru trudnoće TSH je nizak
+  tek ispod 0,1 mU/L (ATA 2026); uz povišen kalcitonin napomena za trudnoću i dojenje (ATA 2026) i za decu (ATA 2015).
+  Dete ostaje mlađe od 18 godina.
+
 ## v0.148.0 — Odgovori na pitanja iz provere pravila: štitasta žlezda, jetra, jajnik i dojka (2026-12-12)
 
 Bojanovi odgovori na kartice iz provere pravila (v0.147.0). **Potpisani izveštaji se ne menjaju.** Bez procenata

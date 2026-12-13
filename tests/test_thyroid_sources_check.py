@@ -169,3 +169,60 @@ def test_raised_calcitonin_in_pregnancy_breastfeeding_and_children():
         assert "%" not in hint and "pg/mL" not in hint
     text = T.report_text(_exam(_f(1, EU4, 18), lab=_ctn("35"), pregnancy=["pregnant"], trimester="1"))
     assert "2–3 puta" not in text                                                   # on screen only, never printed
+
+
+# ---------------------------------------------------------------- Bojan's answers on cards S1-S3 (13 Dec 2026)
+def _tsh(value: str) -> list[dict]:
+    return [dict(TL.row_from({"id": "tsh", "name": "TSH", "unit": "mIU/L", "low": "0,4", "high": "4"}), value=value)]
+
+
+@pytest.mark.parametrize("trimester, value, hint", [
+    ("1", "0,25", None),                          # S2: 0.1-0.4 is normal in trimesters I-II (ATA 2026 Rec Table 1)
+    ("2", "0,1", None),
+    ("1", "0,05", "early"),
+    ("2", "<0,01", "early"),
+    ("3", "0,25", "pregnant"),                    # trimester III: the laboratory's range (ATA: non-pregnant suffices)
+    ("", "0,25", "pregnant"),                     # trimester not given: the laboratory's range
+])
+def test_s2_low_tsh_in_early_pregnancy_means_below_0_1(trimester, value, hint):
+    exam = _exam(_f(1, EU4, 18), lab=_tsh(value), pregnancy=["pregnant"], trimester=trimester)
+    hints = T.lab_hints(exam)
+    if hint is None:
+        assert hints == []
+    elif hint == "early":
+        assert hints == [T.TSH_EARLY_PREGNANCY] and "Scintigrafija je kontraindikovana" in hints[0]
+    else:
+        assert len(hints) == 1 and hints[0].startswith("TSH ispod referentnog opsega") and "trudnoći" in hints[0]
+    not_pregnant = T.lab_hints(_exam(_f(1, EU4, 18), lab=_tsh("0,25")))
+    assert len(not_pregnant) == 1 and "scintigrafija pre punkcije" in not_pregnant[0]
+    text = T.report_text(exam)
+    assert "0,1 mU/L" not in text                                                  # on screen only
+
+
+def test_s2_scintigraphy_done_or_no_nodule_gives_no_hint():
+    assert T.lab_hints(_exam(lab=_tsh("0,05"), pregnancy=["pregnant"], trimester="1")) == []
+    hot = _exam(_f(1, EU4, 18, scintigraphy="hot"), lab=_tsh("0,05"), pregnancy=["pregnant"], trimester="1")
+    assert T.lab_hints(hot) == []
+
+
+def test_s1_an_18_year_old_stays_an_adult():
+    assert not T.is_child(_exam(_f(1, EU4, 18), age="18")) and T.is_child(_exam(_f(1, EU4, 18), age="17"))
+
+
+def test_s3_child_tick_filled_from_the_order_and_children_table_used(rom_off):
+    p = _template()
+    item = p.item("age_group")
+    assert [o.id for o in item.options] == ["child"] and not item.required
+    order = {"answers": {"o_guidance": "Ultrazvuk"}, "nodule_n": 1}
+    assert C.prefill(order, _exam(_f(1, EU4, 18), age="15"))["age_group"] == ["child"]
+    assert "age_group" not in C.prefill(order, _exam(_f(1, EU4, 18), age="18"))
+    assert set(C.prefill(order, _exam(_f(1, EU4, 18), age="15"))) <= set(C.PREFILLED)
+    assert cyto.suggest_rom({"category": "iv", "age_group": ["child"]}, p) is None    # Admin switch off: nothing
+    cyto.ENABLED[cyto.ROM_KEY] = True
+    child = cyto.suggest_rom({"category": "iv", "age_group": ["child"]}, p)[0]
+    adult = cyto.suggest_rom({"category": "iv"}, p)[0]
+    assert child == "Rizik maligniteta (Betezda 2023, deca): 50 % (28–100 %). Preporuka: Hirurška resekcija."
+    assert "odrasli" in adult and "Molekularno testiranje" in adult
+    assert cyto.rom_text("cy_thyroid", "iii", child=True).endswith("Ponovna punkcija ili hirurška resekcija.")
+    assert cyto.rom_text("cy_breast", "b1", child=True) == cyto.rom_text("cy_breast", "b1")  # thyroid only
+    assert "Uzrast pacijenta: Mlađi od 18 godina" in p.render_text({"category": "iv", "age_group": ["child"]})

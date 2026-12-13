@@ -1394,8 +1394,19 @@ def lab_hints(report: dict) -> list[str]:
     out = []
     nodules = report.get("nodules") or []
     scinti = any((f.get("values") or {}).get("scintigraphy") in ("hot", "cold", "indeterminate") for f in nodules)
+    early = pregnant(report) and str(((report.get("answers") or {}).get("trimester")) or "") in ("1", "2")
+    if early:
+        # Bojan 13 Dec 2026 (card S2), ATA 2026 Rec Table 1: "If a lab and trimester-specific reference interval for TSH
+        # is unavailable, a TSH reference interval of 0.1-4.0 mU/L can be used during the first and second trimesters"
+        # (the Administrator's ranges are not trimester-specific). On screen only: the printed lab line keeps its range.
+        tsh = next((r for r in report.get("lab") or [] if isinstance(r, dict) and r.get("id") == "tsh"), None)
+        if tsh is not None and flags.get("tsh") != "manual":
+            flags["tsh"] = thyroid_lab.flag(tsh.get("value"), TSH_LOW_EARLY_PREGNANCY,
+                                            thyroid_lab.limit(tsh.get("high")))
     if flags.get("tsh") == "low" and nodules and not scinti:
-        if pregnant(report):
+        if early:
+            out.append(TSH_EARLY_PREGNANCY)
+        elif pregnant(report):
             # v0.127.0 (N1a, N1b), ATA 2026: "Thyroid scintigraphy is contraindicated during pregnancy"; "A lab and
             # trimester-specific reference interval for TSH and FT4 is suggested"
             out.append("TSH ispod referentnog opsega: ponoviti određivanje; u trudnoći važe referentne vrednosti za "
@@ -1426,6 +1437,10 @@ def lab_hints(report: dict) -> list[str]:
     return out
 
 
+TSH_LOW_EARLY_PREGNANCY = 0.1          # mU/L (= mIU/L), ATA 2026 Rec Table 1, trimesters I and II
+TSH_EARLY_PREGNANCY = ("TSH ispod 0,1 mU/L (granica za I i II trimestar trudnoće kada laboratorija nema referentne "
+                       "vrednosti za trimestar): ponoviti određivanje. Scintigrafija je kontraindikovana u trudnoći "
+                       "(ATA 2026).")
 CTN_PREGNANCY = ("U trudnoći kalcitonin može porasti i do 2–3 puta iznad gornje granice normale i ostati povišen posle "
                  "porođaja, naročito tokom dojenja (ATA 2026).")
 CTN_CHILD = "Referentne vrednosti kalcitonina kod dece još nisu široko validirane (ATA 2015, deca)."

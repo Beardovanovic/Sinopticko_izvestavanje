@@ -38,6 +38,19 @@
      "label": "Ultrazvučni nalaz",
      "type": "text",
      "hint": "npr. TI-RADS 4, hipoehogen čvor 18 mm"
+    },
+    {
+     "id": "age_group",
+     "label": "Uzrast pacijenta",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "child",
+       "label": "Mlađi od 18 godina"
+      }
+     ],
+     "hint": "kod deteta preporuka sledi tabelu Betezda 2023 za decu"
     }
    ]
   },
