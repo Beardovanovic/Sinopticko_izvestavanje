@@ -241,17 +241,9 @@
       }
      ],
      "show_if": {
-      "any": [
-       {
-        "item": "histologic_type_groups",
-        "in": [
-         "urothelial"
-        ]
-       },
-       {
-        "item": "histologic_type_groups",
-        "answered": false
-       }
+      "item": "histologic_type_groups",
+      "in": [
+       "urothelial"
       ]
      }
     },
@@ -279,17 +271,9 @@
       }
      ],
      "show_if": {
-      "any": [
-       {
-        "item": "histologic_type_groups",
-        "in": [
-         "squamous"
-        ]
-       },
-       {
-        "item": "histologic_type_groups",
-        "answered": false
-       }
+      "item": "histologic_type_groups",
+      "in": [
+       "squamous"
       ]
      }
     },
@@ -332,17 +316,9 @@
       }
      ],
      "show_if": {
-      "any": [
-       {
-        "item": "histologic_type_groups",
-        "in": [
-         "glandular"
-        ]
-       },
-       {
-        "item": "histologic_type_groups",
-        "answered": false
-       }
+      "item": "histologic_type_groups",
+      "in": [
+       "glandular"
       ]
      }
     },
@@ -365,17 +341,9 @@
       }
      ],
      "show_if": {
-      "any": [
-       {
-        "item": "histologic_type_groups",
-        "in": [
-         "m_llerian"
-        ]
-       },
-       {
-        "item": "histologic_type_groups",
-        "answered": false
-       }
+      "item": "histologic_type_groups",
+      "in": [
+       "m_llerian"
       ]
      }
     },
@@ -415,17 +383,9 @@
       }
      ],
      "show_if": {
-      "any": [
-       {
-        "item": "histologic_type_groups",
-        "in": [
-         "neuroendocrine"
-        ]
-       },
-       {
-        "item": "histologic_type_groups",
-        "answered": false
-       }
+      "item": "histologic_type_groups",
+      "in": [
+       "neuroendocrine"
       ]
      }
     },
@@ -646,17 +606,9 @@
       }
      ],
      "show_if": {
-      "any": [
-       {
-        "item": "histologic_grade_system",
-        "in": [
-         "for_urothelial_carcinoma_other_subtypes"
-        ]
-       },
-       {
-        "item": "histologic_grade_system",
-        "answered": false
-       }
+      "item": "histologic_grade_system",
+      "in": [
+       "for_urothelial_carcinoma_other_subtypes"
       ]
      }
     },
@@ -690,17 +642,9 @@
       }
      ],
      "show_if": {
-      "any": [
-       {
-        "item": "histologic_grade_system",
-        "in": [
-         "for_squamous_cell_carcinoma_or_adenocarc"
-        ]
-       },
-       {
-        "item": "histologic_grade_system",
-        "answered": false
-       }
+      "item": "histologic_grade_system",
+      "in": [
+       "for_squamous_cell_carcinoma_or_adenocarc"
       ]
      }
     },
@@ -731,17 +675,9 @@
       }
      ],
      "show_if": {
-      "any": [
-       {
-        "item": "histologic_grade_system",
-        "in": [
-         "other"
-        ]
-       },
-       {
-        "item": "histologic_grade_system",
-        "answered": false
-       }
+      "item": "histologic_grade_system",
+      "in": [
+       "other"
       ]
      }
     },
